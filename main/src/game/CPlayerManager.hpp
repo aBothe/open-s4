@@ -19,6 +19,10 @@
 
 /* hook thunk of game::CPlayerManager::SetVtableOnly (0x004F0E40) */
 void CC_CDECL S4R_CPlayerManager_SetVtableOnly();
+/* hook thunks of the reset, the query and the flag clear (CPlayerManager.cpp) */
+void CC_CDECL S4R_CPlayerManager_ResetPlayers();  /* 0x4F11C0 (cdecl, no arguments; ret 0) */
+bool CC_CDECL S4R_CPlayerManager_Query();         /* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al) */
+void CC_CDECL S4R_CPlayerManager_ResetFlags();    /* 0x4F1420 (cdecl, no arguments; ret 0) */
 
 namespace game {
 
@@ -44,6 +48,23 @@ public:
     /* the team of player i, the global table at 0x8076DC (0 when the player is not active); players with the same team
        are allied */
     static int &Team(int player) { return reinterpret_cast<int *>(0x008076DC)[player]; }
+
+    /* the flags of the reset (the names are guessed from the code): 0x7D2070 is set to 1 at the end of ResetPlayers and
+       cleared by ResetFlags; 0x7D2074 is cleared by ResetPlayers and ResetFlags and set by Query; 0x7D2078 is only
+       cleared by ResetPlayers (its use is not known) */
+    static int &ResetDone() { return *reinterpret_cast<int *>(0x007D2070); }
+    static int &QueryDone() { return *reinterpret_cast<int *>(0x007D2074); }
+    static int &Field2078() { return *reinterpret_cast<int *>(0x007D2078); }
+
+    /* 0x4F11C0 (cdecl, no arguments; ret 0): calls ResetFlags, clears Field2078, NumPlayers and LocalPlayer, then for each
+       of the nine records (i = 0 to 8) the CPlayerInfo reset (CPlayerInfo::Reset, rebuilt) and the game data's reset
+       (0x4B88C0, not rebuilt: called as an original, thiscall, no arguments); last, QueryDone = 0 and ResetDone = 1. */
+    static void ResetPlayers();
+    /* 0x4F13F0 (cdecl, no arguments; ret 0; returns bool in al): false when ResetDone is 0, when QueryDone is set or when
+       LocalPlayer is 0; otherwise sets QueryDone and returns true. */
+    static bool Query();
+    /* 0x4F1420 (cdecl, no arguments; ret 0): clears ResetDone and QueryDone. */
+    static void ResetFlags();
 
     /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
        the stride is kept as bytes) */

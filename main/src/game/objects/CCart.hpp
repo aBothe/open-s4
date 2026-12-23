@@ -242,6 +242,10 @@ public:
     /* 0x45FA50 (thiscall, no arguments; ret 0). Virtual slot 0 of CCart. It returns the dword at the global 0x62C114, which nothing else
        in the rebuild names yet. It does not use this, so it is static. The name is a guess. */
     static uint32_t ReadGlobal62C114();
+    /* 0x4B7B10 (cdecl, one id, plain ret; static): the object of the id when it is a vehicle (CObjectList::VehicleWithField14Bit2000000,
+       0x4B7AD0), cast by __RTDynamicCast from CVehicle (0x62C198) to CCart (0x62C1C8); null when there is none or the cast fails.
+       The original's name is not known; the target is CCart, not CVehicle. */
+    static CCart *CartOfVehicleId(uint32_t id);
     /* 0x45FA40 (thiscall, no arguments; ret 0). Virtual slot 38 of CCart. It does nothing. The name is a guess. */
     void NoOp38();
     /* 0x45FA20 (thiscall, one argument; ret 4). Virtual slot 45 of CCart. It does nothing. The name is a guess. */
@@ -413,5 +417,6 @@ void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, u
 void CC_THISCALL S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *stream); /* 0x460280 (slot 1) */
+game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id); /* 0x4B7B10 (cdecl, plain ret) */
 
 #endif

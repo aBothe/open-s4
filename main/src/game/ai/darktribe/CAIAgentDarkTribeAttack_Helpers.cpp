@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
@@ -82,7 +83,7 @@ uint8_t CAIAgentDarkTribeAttack::HasKindNode(uint32_t wanted)
 uint8_t CAIAgentDarkTribeAttack::Locate()
 {
     uint32_t value = this->owner->sectorNumber;
-    return FUN_00508C90_Locate(&this->pos.x, &this->pos.y, value, AI_DT_ATTACK_KIND_RANGE);
+    return game::ai::RingFindsRecordLow(&this->pos.x, &this->pos.y, value, AI_DT_ATTACK_KIND_RANGE) ? 1 : 0;
 }
 
 /* 0x501DE0 (ret 0, thiscall): the nodes of bucket 8 whose mode is 1 (flags & 0xFF0 == 0x10) must have kind 1 (+0x37); returns

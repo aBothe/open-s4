@@ -105,6 +105,27 @@ ObjectBase *CObjectList::BuildingOfGroupWithoutField14Bit4000000(uint32_t id, ui
     return object;
 }
 
+/* 0x4B7A60 (cdecl, one argument, plain ret): the building of the id when bit 0x04000000 (OutOfAction) of field14 is clear; null
+   otherwise. The listing has no owner check (the group test of 0x4B7A90 is not in it). */
+ObjectBase *CObjectList::BuildingWithoutField14Bit4000000(uint32_t id)
+{
+    ObjectBase *object = Instance()[id];
+    if (object == nullptr || object->kind != ObjectKind::Building || object->HasFlag(ObjectFlags::OutOfAction))
+        return nullptr;
+    return object;
+}
+
+/* 0x4B7AD0 (cdecl, one argument, plain ret): the object of the id when its kind is 2 or 4 (vehicle kinds) and bit 0x02000000
+   (Bit25) of field14 is set; null otherwise */
+ObjectBase *CObjectList::VehicleWithField14Bit2000000(uint32_t id)
+{
+    ObjectBase *object = Instance()[id];
+    if (object == nullptr || (object->kind != ObjectKind::Vehicle && object->kind != ObjectKind::VehicleAlt) ||
+        object->HasNoFlag(ObjectFlags::Bit25))
+        return nullptr;
+    return object;
+}
+
 }
 
 /* the hook entries */
@@ -147,6 +168,20 @@ game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group)
 {
     game::simulation::ObjectBase *const result = game::simulation::CObjectList::BuildingOfGroupWithoutField14Bit4000000(id, group);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingWithoutField14Bit4000000(uint32_t id)
+{
+    game::simulation::ObjectBase *const result = game::simulation::CObjectList::BuildingWithoutField14Bit4000000(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_VehicleWithField14Bit2000000(uint32_t id)
+{
+    game::simulation::ObjectBase *const result = game::simulation::CObjectList::VehicleWithField14Bit2000000(id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

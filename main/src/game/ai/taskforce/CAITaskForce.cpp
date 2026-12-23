@@ -450,6 +450,59 @@ void CAITaskForce::DeleteAll()
     }
 }
 
+/* 0x515010 (cdecl, no arguments, ret 0): DeleteAll, then the flag at 0x80727C is set to 1 and the 0x82 dwords from 0x807070 are zeroed
+   (rep stosd; the range ends below the flag). The caller is CAIMain::Start. */
+void CAITaskForce::Reset()
+{
+    DeleteAll();
+    GAME_VAR(uint32_t, 0x0080727Cu) = 1u;
+    __builtin_memset(reinterpret_cast<void *>(0x00807070u), 0, 0x82u * 4u);
+}
+
+/* 0x5153F0 (cdecl, no arguments, ret 0): the step of the global list. count = [0x807070]; the remainder is count % 8 (C) plus the
+   phase at 0x807074; the budget is count / 8 (C), plus one when the remainder reaches 8 (then 8 is taken off it). The phase is stored
+   before the budget test. With a budget above zero the walk starts at the cursor 0x80707C (the head when the cursor is null; an empty
+   list returns). Each task force: byte +0x34 becomes byte - 8 (0 when it was 8 or less); the next task force is read first; a zero
+   byte calls slot 10 (thiscall, no arguments). A null next sends the cursor back to the head and ends the step; else the walk
+   goes on until the budget is used, and the cursor is the last next task force. */
+void CAITaskForce::Step()
+{
+    const int32_t count = GlobalCount();
+    int32_t acc = count % 8 + GAME_VAR(int32_t, 0x00807074u);
+    int32_t budget = count / 8;
+    if (acc >= 8) {
+        ++budget;
+        acc -= 8;
+    }
+    GAME_VAR(int32_t, 0x00807074u) = acc;
+    if (budget <= 0)
+        return;
+
+    CAITaskForce *node = GAME_VAR(CAITaskForce *, 0x0080707Cu);
+    if (node == nullptr) {
+        node = GlobalHead();
+        if (node == nullptr)
+            return;
+    }
+    for (int32_t done = 0;;) {
+        const uint8_t v = node->byte34;
+        const uint8_t nv = (v > 8u) ? static_cast<uint8_t>(v - 8u) : static_cast<uint8_t>(0u);
+        node->byte34 = nv;
+        CAITaskForce *next = node->globalNext;
+        if (nv == 0u)
+            ((void (CC_THISCALL *)(void *))VFUNC(node, 10))(node);
+        if (next == nullptr) {
+            GAME_VAR(CAITaskForce *, 0x0080707Cu) = GlobalHead();
+            return;
+        }
+        node = next;
+        ++done;
+        if (done >= budget)
+            break;
+    }
+    GAME_VAR(CAITaskForce *, 0x0080707Cu) = node;
+}
+
 /* 0x515490 (cdecl, one argument: the id, ret 0): for an id above zero (a signed test, as the original), the id's record (AttachRecord,
    0x508400, flag 0) is taken out of its task force: when it has an owner, the owner's slot 6 (RemoveChild) runs on the record. */
 void CAITaskForce::RemoveOwnedById(int32_t id)
@@ -639,6 +692,18 @@ void CC_CDECL S4R_CAITaskForce_DeleteAll() {
 
 void CC_CDECL S4R_CAITaskForce_RemoveOwnedById(int32_t id) {
     CAITaskForce::RemoveOwnedById(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x515010 */
+void CC_CDECL S4R_CAITaskForce_Reset_515010() {
+    CAITaskForce::Reset();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5153F0 */
+void CC_CDECL S4R_CAITaskForce_Step_5153F0() {
+    CAITaskForce::Step();
     S4R_NO_TAIL_JUMP();
 }
 

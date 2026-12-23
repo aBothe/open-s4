@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
+#include "game/ai/CAIEvaluationTable.hpp"
 #include "util/CTraceRing.hpp"
 
 using game::ai::agents::CAIAgent;
@@ -26,8 +27,6 @@ using game::ai::agents::CAIAgentEvaluation;
 
 #define g_evalPlayerLast  GAME_VAR(int, 0x008076D0)              /* the last player of the cycle (the save writes the same count) */
 
-/* 0x50A4E0 (ret 4, thiscall: this = the player's entry, one argument: the player index): the per-player evaluation, not rebuilt */
-#define FUN_0050A4E0_EvaluatePlayer ((void (CC_THISCALL *)(void *, uint32_t))0x0050A4E0)
 
 namespace game::ai::agents {
 /* 0x505440 (ret 4): the constructor (thiscall; the argument is the entries array). The base's constructor stores the
@@ -90,7 +89,7 @@ uint32_t CAIAgentEvaluation::Tick(uint32_t arg1, uint32_t arg2)
     if (next > g_evalPlayerLast)
         this->index = 1;
     /* the entry of the player: entries + 0x58 * index (the original computes it as base + 11 * index * 8) */
-    FUN_0050A4E0_EvaluatePlayer(this->entries + 0x58 * this->index, this->index);
+    reinterpret_cast<game::ai::CAIEvaluationTable::Entry *>(this->entries + 0x58 * this->index)->Evaluate(this->index);
 
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
         e->format = AI_EVAL_TRACE_FORMAT;

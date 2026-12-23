@@ -150,6 +150,22 @@ public:
        for the take of one item. The role is not checked for NULL (as the original). */
     void TakeAmount(int count);
 
+    /* 0x41A400 (thiscall, one argument: an owner's id; ret 4): the object of that id (CObjectList) gets this pile's id through
+       its virtual slot 29 (a building appends it to its list, see CBuilding). The slot's eax is not kept (the original does not
+       use it). */
+    void GivePileToOwner(uint32_t ownerId);
+
+    /* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): an entry goes into the sub-record at
+       +0x5C (0x41BAC0, thiscall on the sub-record with four arguments: the flag, this pile's id, the object id and the negated
+       amount; ret 0x10; not rebuilt, the sub-record's class is not known), then the amount is counted by 0x41A5F0 (thiscall, one
+       argument, ret 4; not rebuilt). The name is a guess. */
+    void AddEntry(int objectId, int amount, int flag);
+
+    /* 0x41C050 (static: the pile is the first stack argument and ecx is not read; two stack arguments; ret 8): the pile's kind
+       change of 0x41AA70 (thiscall on the pile with the kind, one argument, ret 4; not rebuilt). Returns the eax of 0x41AA70 in
+       full (its bool is the low byte). Called by the any-where role's slot 18 and by the trade role's 0x41CA50. The name is a guess. */
+    static uint32_t ChangeKind(CPile *pile, int kind);
+
     /* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the pile's statistics of the amount. A zero amount
        does nothing. With a sector index not above 0 the sector is the one of the pile's cell: the cell's object id (the word at
        0x9A4124[cell]) gives the TileRecord whose ecoSector is the index into the sector table 0x7798A4; index 0 or
@@ -257,5 +273,8 @@ void CC_THISCALL S4R_CPile_WriteImageRecord(game::simulation::CPile *self, int32
 void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId); /* 0x41A8C0 (ret 4) */
 void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream); /* 0x419EF0 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self); /* 0x41A130 (ret 0; slot 4) */
+void CC_THISCALL S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32_t ownerId); /* 0x41A400 (ret 4) */
+void CC_THISCALL S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag); /* 0x41A910 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPile *pile, int kind); /* 0x41C050 (static; ret 8) */
 
 #endif

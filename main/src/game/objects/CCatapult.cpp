@@ -203,6 +203,26 @@ void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x463BF0 (thiscall, no arguments; ret 0): see CCatapult.hpp. The original has no null check on the record at +0x60, and
+   the same is kept here. The search 0x463C20 is called by address; its SEH frame stays in the original. */
+void game::simulation::CCatapult::AcquireTarget()
+{
+    if (mixin.targetId != 0) {
+        return;
+    }
+    if (static_cast<uint32_t>(ammoCount) >= typeData->ammoCapacity54) {
+        return;
+    }
+    const uint32_t found = ((uint32_t(CC_THISCALL *)(void *))0x00463C20u)(this);
+    mixin.targetId = static_cast<int32_t>(found);
+}
+
+CC_THISCALL void S4R_CCatapult_AcquireTarget(game::simulation::CCatapult *self)
+{
+    self->AcquireTarget();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+}
+
 CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB)
 {
     const uint32_t result = self->FindNeighbourCell(unusedA, unusedB);

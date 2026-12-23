@@ -26,8 +26,6 @@ namespace game::ai::taskforce {
 /* clears the target queue (0x515C30, thiscall, no arguments) */
 /* pops the first target (0x515C40, thiscall, no arguments) */
 #define FUN_00515C40_PopTarget ((void (CC_THISCALL *)(void *self))0x00515C40)
-/* the route (0x516080, thiscall, no arguments; returns a bool that RunStates does not use) */
-#define FUN_00516080_Route ((bool (CC_THISCALL *)(void *self))0x00516080)
 
 /* 0x5176D0 (thiscall, one stack argument, ret 4): the kind must be AI_TF_WAR_MACHINE_KIND and the member count must be
    below the limit. The log texts are the game's own strings at 0x660374 and 0x6603BC. */
@@ -75,7 +73,7 @@ void CTaskForceWarMachines::RunStates() {
             continue;
         }
         case AI_TF_WM_SUB_ROUTE:
-            FUN_00516080_Route(this);
+            this->Route();
             S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
             byte34 = 0x20;
             byte35 = AI_TF_WM_SUB_CHECK;
@@ -93,7 +91,7 @@ void CTaskForceWarMachines::RunStates() {
                 return;
             }
             S4R_CAITaskForceDerived_SubStep_5177D0(this);
-            FUN_00516080_Route(this);
+            this->Route();
             if (target[0] >= 0) {
                 S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
                 return;

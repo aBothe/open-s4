@@ -97,6 +97,12 @@ public:
        whose slot 15 gives the key and whose byte47 is below 8 minus its slot 10 value; 0 when none does. See the .cpp */
     uint32_t FindPileIdForKey(int32_t key);
 
+    /* 0x43AE10 (thiscall, one argument: the key; ret 4; not virtual; returns the sum in eax). Over the listed ids (the vector at +0x1B0),
+       for footprint count (byte +0x39, signed) entries: the object must be a pile (kind 0x10; else null, and the role read crashes as
+       the original does). The pile's role (+0x58) gives its state through 0x41CB60 (the byte +8 of the role): state 0 adds 8; state 1
+       or 2 adds 8 - byte47 - slot 10 when the pile's slot 15 equals the key; other states add nothing. See the .cpp */
+    uint32_t SumForKey(int32_t key);
+
     /* 0x43A480 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
        Sets the globals 0x7945A0 to 0x7945A9 and the pairs at 0x7945AC from the listed objects, then sends the event 0x25C (flag)
        or 0x25A. See the .cpp */
@@ -145,5 +151,6 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorage
 void CC_THISCALL S4R_CStorageBuildingRole_Slot6(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x43A150 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43A6F0 */
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
 
 #endif

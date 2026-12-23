@@ -1,7 +1,7 @@
 /* CStorageBuildingRole.cpp - CStorageBuildingRole (CStorageBuildingRole.hpp): 0x439DE0 (slot 2, the scalar deleting destructor),
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
    0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5), 0x43A2C0 (slot 7),
-   0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey). Not rebuilt: see the header. */
+   0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -209,6 +209,33 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
             return ids[i];
     }
     return 0;
+}
+
+/* 0x43AE10 (thiscall, one argument: the key; ret 4; not virtual). The loop is the one of FindPileIdForKey (the footprint count, the
+   ids at +0x1B0, the kind 0x10 test). The role of the pile (+0x58) goes to 0x41CB60 once; state 0 adds 8 with no key test; states 1
+   and 2 add 8 - byte47 - slot 10 (unsigned, wrapping as the original does) when slot 15 equals the key. The original's second call of
+   0x41CB60 (for state 2) is a plain read and is not repeated here. The null pile is read at +0x58 (a crash, kept). */
+uint32_t CStorageBuildingRole::SumForKey(int32_t key)
+{
+    uint32_t sum = 0;
+    for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;
+        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
+        const uint32_t state = ((uint32_t (CC_THISCALL *)(void *))0x0041CB60)(cpile->role);
+        if (state == 0) {
+            sum += 8u;
+        } else if (state == 1 || state == 2) {
+            if (static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile)) == key) {
+                const uint32_t byte47 = static_cast<uint32_t>(cpile->byte47);
+                const uint32_t slot10 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+                sum += 8u - byte47 - slot10;
+            }
+        }
+    }
+    return sum;
 }
 
 /* 0x43A150 (thiscall, one argument: the object; ret 4): virtual slot 6. The base init, the 43 bytes at +0x180 cleared, the id vector
@@ -431,6 +458,13 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot8(game::roles::buildings::CStorage
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key)
 {
     uint32_t r = self->FindPileIdForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key)
+{
+    uint32_t r = self->SumForKey(key);
     S4R_NO_TAIL_JUMP();
     return r;
 }

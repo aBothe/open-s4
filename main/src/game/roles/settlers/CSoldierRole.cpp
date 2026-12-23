@@ -255,7 +255,6 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Primar
 #define ORIG_454590(s, v)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x00454590)(s, v)
 /* the shared follow-up of the secondary slots (thiscall on the primary object, the settler and a value; ret 8; not rebuilt). Its
    result is not used by the callers. */
-#define ORIG_45CC70(owner, s, v)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0045CC70)(owner, s, v)
 
 /* 0x45CD60 (on the mixin, one argument: the settler; ret 4; returns eax). Steps, as the original:
    1. r = 0x454550 on the settler (ecx = settler; the full eax is kept).
@@ -264,7 +263,7 @@ game::roles::settlers::CSoldierRole *game::roles::settlers::CSoldierRole::Primar
 uint32_t game::roles::settlers::CSoldierRole::SecondarySlot1(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler)
 {
     const uint32_t r = ORIG_454550(settler);
-    ORIG_45CC70(PrimaryOfSecondary(sub), settler, r);
+    static_cast<game::roles::ISettlerRole *>(PrimaryOfSecondary(sub))->StartSettlerStep(settler, r);
     return r;
 }
 
@@ -281,7 +280,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot2(game::roles::CWarri
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
     const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, posBits, 0);
     const uint32_t r = ORIG_454590(settler, v);
-    ORIG_45CC70(PrimaryOfSecondary(sub), settler, r);
+    static_cast<game::roles::ISettlerRole *>(PrimaryOfSecondary(sub))->StartSettlerStep(settler, r);
     return r;
 }
 

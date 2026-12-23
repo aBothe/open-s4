@@ -62,7 +62,66 @@ void CPlayerManager::Save(void *stream)
         Info(player).Save(stream);
 }
 
+/* 0x4F1420 (cdecl, no arguments; ret 0): clears the two flags. eax is 0 at the ret and the caller does not read it. */
+void CPlayerManager::ResetFlags()
+{
+    ResetDone() = 0;
+    QueryDone() = 0;
+}
+
+/* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al): the checks in the order of the listing. */
+bool CPlayerManager::Query()
+{
+    if (ResetDone() == 0)
+        return false;
+    if (QueryDone() != 0)
+        return false;
+    if (LocalPlayer() == 0)
+        return false;
+    QueryDone() = 1;
+    return true;
+}
+
+/* 0x4F11C0 (cdecl, no arguments; ret 0). The game data reset 0x4B88C0 is not rebuilt: it is called through its address
+   with the record as this. The loop body runs for i = 0 to 8 (the listing stops when the CPlayerInfo pointer reaches
+   0x7D1B60, which is nine records); record 0 is reset too, as in the original. */
+void CPlayerManager::ResetPlayers()
+{
+    ResetFlags();
+    Field2078() = 0;
+    NumPlayers() = 0;
+    LocalPlayer() = 0;
+    for (int i = 0; i < 9; ++i) {
+        Info(i).Reset();
+        ((void (CC_THISCALL *)(void *))0x004B88C0)(&GameData(i));
+    }
+    QueryDone() = 0;
+    ResetDone() = 1;
+}
+
 } /* namespace game */
+
+/* 0x4F11C0 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_CPlayerManager_ResetPlayers()
+{
+    game::CPlayerManager::ResetPlayers();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al) */
+bool CC_CDECL S4R_CPlayerManager_Query()
+{
+    const bool r = game::CPlayerManager::Query();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4F1420 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_CPlayerManager_ResetFlags()
+{
+    game::CPlayerManager::ResetFlags();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x4F1430 (slot 0) */
 void CC_STDCALL S4R_CPlayerManager_Load(game::CPlayerManager *self, void *stream)

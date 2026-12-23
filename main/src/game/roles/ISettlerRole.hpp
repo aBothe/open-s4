@@ -216,6 +216,18 @@ public:
        and 0x3C, and the settler is registered with it. */
     void BaseStepBody(game::simulation::ObjectBase *settler);
 
+    /* 0x459880 (static: the settler is the one stack argument, ecx is not read; ret 4): the settler's goal check 0x454550
+       (thiscall on the settler, no arguments, ret 0; a MovingEntity function, not rebuilt). Returns its eax in full; the
+       callers read the low byte (CFleeRole). */
+    static uint32_t SettlerGoalCheck(game::simulation::ObjectBase *settler);
+
+    /* 0x45CC70 (thiscall, two arguments: the settler, the value; ret 8): the role's byte +5 gets the value. When the low nibble
+       of the value is below 6, the role's duration (+6) becomes 9, or 7 when the settler's flags have the low nibble 2; the
+       settler's logic update is registered with the duration (0x470C70, the settler's RegisterForLogicUpdate) and its step
+       remaining (+0x45 of the moving entity) becomes 0xFF. Otherwise the registration is with 1. Then the settler's action
+       (+0x46) is 0 when the value has bit 0x10, else 5. The name is a guess. */
+    void StartSettlerStep(game::simulation::ObjectBase *settler, uint32_t value);
+
     /* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store of the interface. Each stores the
        vptr 0x5C67A8 at +0x00 and nothing else; the destructor bodies of the derived roles (CBuilderRole, CDiggerRole,
        CDonkeyRole) call them. */
@@ -290,5 +302,7 @@ uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero26(game::roles::ISettlerRole
 int CC_THISCALL S4R_ISettlerRole_BaseReturnArg(game::roles::ISettlerRole *self, int value);
 game::roles::ISettlerRole *CC_THISCALL S4R_ISettlerRole_ScalarDeleting(game::roles::ISettlerRole *self, unsigned flags);
 void CC_THISCALL S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+uint32_t CC_THISCALL S4R_ISettlerRole_SettlerGoalCheck(void *unusedEcx, game::simulation::ObjectBase *settler); /* 0x459880 (static; ret 4) */
+void CC_THISCALL S4R_ISettlerRole_StartSettlerStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, uint32_t value); /* 0x45CC70 (ret 8) */
 
 #endif

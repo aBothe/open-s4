@@ -928,3 +928,44 @@ CC_THISCALL int S4R_ISettlerRole_Word22ObjectPos(game::roles::ISettlerRole *self
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x459880 (static: the settler is the one stack argument, ecx is not read; ret 4): the settler's goal check 0x454550 (thiscall on the
+   settler, no arguments, ret 0; not rebuilt). The whole eax of 0x454550 is returned (the callers read the low byte). */
+uint32_t game::roles::ISettlerRole::SettlerGoalCheck(game::simulation::ObjectBase *settler)
+{
+    return ((uint32_t (CC_THISCALL *)(void *))0x00454550)(settler);
+}
+
+/* 0x45CC70 (thiscall, two arguments: the settler, the value; ret 8): see ISettlerRole.hpp. The settler's step byte (+0x45) and action
+   (+0x46) are the moving entity's fields; the logic update goes through ObjectBase::RegisterForLogicUpdate (0x470C70). */
+void game::roles::ISettlerRole::StartSettlerStep(game::simulation::ObjectBase *settler, uint32_t value)
+{
+    byte5 = static_cast<int8_t>(value);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    if ((value & 0x0F) < 6)
+    {
+        duration = 9;
+        if ((static_cast<uint32_t>(settler->flags) & 0x0F) == 2)
+            duration = 7;
+        settler->RegisterForLogicUpdate(duration);
+        mover.stepRemaining = 0xFF;
+    }
+    else
+    {
+        settler->RegisterForLogicUpdate(1);
+    }
+    mover.action = static_cast<game::EntityAction>((value & 0x10) ? 0 : 5);
+}
+
+CC_THISCALL uint32_t S4R_ISettlerRole_SettlerGoalCheck(void *unusedEcx, game::simulation::ObjectBase *settler)
+{
+    uint32_t result = game::roles::ISettlerRole::SettlerGoalCheck(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_ISettlerRole_StartSettlerStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, uint32_t value)
+{
+    self->StartSettlerStep(settler, value);
+    S4R_NO_TAIL_JUMP();
+}

@@ -1,7 +1,8 @@
 /* CResidenceBuildingRole.cpp - CResidenceBuildingRole (CResidenceBuildingRole.hpp): 0x425520 (ScalarDeleting), 0x425540 (Release),
    0x4254F0 (TypeId), 0x4254E0 (Kind), 0x425500 (ReturnTrue), 0x4254B0 (Zero13), 0x4254C0 (Zero14), 0x4254D0 (NoOp17),
    0x425510 (NoOp23), 0x4378F0 (StepAndDraw), 0x437630 (SetEntry).
-   0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6), 0x437690 (RunState, slot 3).
+   0x4374E0 (Dump, slot 1), 0x437930 (SubtractLimitFromStatistic, slot 11), 0x437540 (Start, slot 6), 0x437690 (RunState, slot 3),
+   0x437670 (FreeCount).
    Not rebuilt yet (original code):
    the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). Slot 22 (0x437970) is rebuilt below;
    its helper 0x437670 is not. */
@@ -165,8 +166,8 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
 /* 0x437970 (thiscall, two arguments: the object and the flag (only its low byte is read); ret 8): virtual slot 22. The original's
    EH frame (fs:[0]) is not reproduced: its FuncInfo (0x60F070) has no try block, so the frame only unwinds. The state goes to the
    info record CBuildingInfoEx (0x794648): +0x04 = 0 (field04); the other bytes are not named yet, so they are written as globals.
-   Then the event 0x25C (flag not zero) or 0x25A is sent with the record as lParam. The helper 0x437670 (not rebuilt; thiscall, no
-   arguments) gives the residence's free count: max(0, the entry's limit at +0x1F0 minus the count byte at +0x17C). The original
+   Then the event 0x25C (flag not zero) or 0x25A is sent with the record as lParam. The helper 0x437670 (FreeCount) gives the
+   residence's free count: max(0, the entry's limit at +0x1F0 minus the count byte at +0x17C). The original
    also stores 0 at esp+0x20 before the call: the EH state write, not reproduced. */
 void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
@@ -181,7 +182,7 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     GAME_VAR(uint8_t, 0x00794655) = 0;
     GAME_VAR(uint8_t, 0x00794652) = 0;
     GAME_VAR(uint8_t, 0x00794656) = 0xFF;
-    GAME_VAR(uint8_t, 0x0079465B) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))0x00437670)(this));
+    GAME_VAR(uint8_t, 0x0079465B) = static_cast<uint8_t>(FreeCount());
 
     /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
     const int32_t player = static_cast<int32_t>(obj->Player());
@@ -217,6 +218,14 @@ void CResidenceBuildingRole::Dump(msvc6::OStream &stream)
 void CResidenceBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
     typeEntry = BuildingTypeEntryOf(obj);
+}
+
+/* 0x437670 (thiscall, no arguments; ret 0; not virtual): the limit (dword at +0x1F0 of the type entry at +0x178) minus the count byte
+   at +0x17C, computed as a signed 32-bit difference; a negative result gives 0 (jns). */
+int32_t CResidenceBuildingRole::FreeCount()
+{
+    const int32_t remaining = EntryLimit(typeEntry) - static_cast<int32_t>(count);
+    return remaining < 0 ? 0 : remaining;
 }
 
 }
@@ -454,4 +463,11 @@ CC_THISCALL void S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CRe
 {
     self->SetEntry(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CResidenceBuildingRole_FreeCount(game::roles::buildings::CResidenceBuildingRole *self)
+{
+    int32_t r = self->FreeCount();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

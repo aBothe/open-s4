@@ -156,6 +156,42 @@ void CBuildingLists::TakeOut(int player, int kind, uint32_t id)
     building->prevInList = 0;
 }
 
+/* 0x424A40 (thiscall, one stack argument: the building id; ret 4). The listing, in order:
+   - the object is CObjectList[id]; player = its Player() (the high nibble of byte +0x20); kind = its type word (+0x0C);
+   - when cursor[player][kind] equals id, NextObject(player, kind) runs (0x426090, rebuilt), and if the cursor still holds
+     id it is set to 0;
+   - TakeOut(player, kind, id) (0x426150, rebuilt);
+   - owned = (the role at +0x58 gives a nonzero virtual slot 28; the call has no arguments, as in the original, so the slot's
+     ret is taken as 0). When owned, the statistic at 0x795938 gets 0x4B9330 (thiscall, player, kind, 1; not rebuilt);
+   - AddToCounter(player, kind, owned, -1) (0x426250, rebuilt), then buildingCount is decremented.
+   The object is read without a null check, as in the original (a missing id crashes in both). */
+void CBuildingLists::Remove(uint32_t id)
+{
+    game::simulation::ObjectBase *obj = ObjectOfId(id);
+    const int player = static_cast<int>(obj->Player());
+    const int kind = static_cast<int>(obj->type);
+    if (id == cursor[player][kind]) {
+        NextObject(player, kind);
+        if (id == cursor[player][kind])
+            cursor[player][kind] = 0;
+    }
+    TakeOut(player, kind, id);
+
+    game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(obj)->role;
+    const uint32_t owned = ((uint32_t(CC_THISCALL *)(void *))VFUNC(role, 28))(role) != 0 ? 1u : 0u;
+    if (owned != 0)
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x004B9330)(reinterpret_cast<void *>(0x00795938), player, kind, 1);
+    AddToCounter(player, kind, owned, -1);
+    --buildingCount;
+}
+
+/* 0x424A40 (thiscall, one stack argument; ret 4) */
+void CC_THISCALL S4R_CBuildingLists_Remove424A40(CBuildingLists *self, uint32_t id)
+{
+    self->Remove(id);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the under-construction count (mode 0), the finished count (mode 1) or the sum of both
    counts (mode 2) of the player and kind; 0 for another mode. The player and kind are not checked, as in the original. */
 int32_t CBuildingLists::CountOf(int player, int kind, int mode)

@@ -376,7 +376,7 @@ int32_t StepPriority(int32_t kind)
 /* 0x41A910 (thiscall, three arguments: the id, the amount, the flag; ret 0xC) on a pile */
 void StepPileCall(game::simulation::ObjectBase *pile, int32_t id, int32_t amount, int32_t flag)
 {
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0041A910)(pile, id, amount, flag);
+    static_cast<game::simulation::CPile *>(static_cast<void *>(pile))->AddEntry(id, amount, flag);
 }
 
 /* 0x454770 and 0x454780 (thiscall, no arguments; ret 0): the settler's calls with the flag 3 and 4 */

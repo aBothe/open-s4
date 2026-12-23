@@ -31,7 +31,6 @@ using game::simulation::CObjectList;
 #define ORIG_49D980(o, p)     ((void (CC_THISCALL *)(void *, void *))0x0049D980)(o, p)           /* the sector object's produce; ret 4 */
 #define ORIG_420300(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x00420300)(o, a)         /* the building's release; ret 4 */
 #define ORIG_41A320(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041A320)(p, a)              /* ret 4 */
-#define ORIG_41C050(r, p, v)  ((uint32_t (CC_THISCALL *)(void *, void *, uint32_t))0x0041C050)(r, p, v) /* ret 8; the pile is read as the first argument */
 #define ORIG_43C490(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043C490)(o, a)         /* ret 4 */
 #define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
 #define ORIG_43AFD0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043AFD0)(o, a, b, c) /* ret 0xC */
@@ -352,7 +351,7 @@ void CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
 uint8_t CTradePileRole::Slot18(game::simulation::CPile *pile, uint32_t value)
 {
     uint32_t result = PILE_VT_15(pile);
-    uint8_t answer = static_cast<uint8_t>(ORIG_41C050(this, pile, value));
+    uint8_t answer = static_cast<uint8_t>(game::simulation::CPile::ChangeKind(static_cast<game::simulation::CPile *>(pile), static_cast<int>(value)));
     game::simulation::ObjectBase *entry = ListEntry(pile->word52);
     if (entry->type == 0x22)
         ORIG_43AFD0(EntryObject58(entry), pile->id, result, value);

@@ -19,7 +19,7 @@ REGISTER, PREDICATE = STUB + 0x200, STUB + 0x210
 OBJECT_TABLE = 0x738A4C
 REGISTER_AT = 0x4767E0          # the object manager's event registration (delta, id), behind ObjectBase 0x470C70
 # the barrack step's callees: address -> number of stack arguments the stub pops (0x4F5E80 is cdecl: it pops none)
-BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x41A910: 3, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
+BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x41BAC0: 4, 0x41A5F0: 1, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
                  0x47DE90: 2}
 BARRACK_ARGS = dict(BARRACK_CALLS, **{})
 BARRACK_ARGS[0x4F5E80] = 4

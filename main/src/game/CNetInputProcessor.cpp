@@ -4,6 +4,9 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
+#include "game/roles/buildings/CWorkshopBuildingRole.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CNetInputProcessor.hpp"
@@ -12,6 +15,9 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/objects/CCatapult.hpp"
 #include "game/RaceKind.hpp"
 #include "CInputProcessor.hpp"
 
@@ -67,41 +73,6 @@ void *DynamicCast(const void *obj, uintptr_t src, uintptr_t dst)
 void *RoleCast(const ObjectBase *obj, uintptr_t dst)
 {
     return DynamicCast(RoleOf(obj), 0x00627AE0u, dst);
-}
-
-/* 0x4B7A60 (cdecl, one id; plain ret; not rebuilt): the object of the id when it is a building (kind 8) and its flag
-   0x4000000 is clear, else null */
-ObjectBase *BuildingWithoutFlag26(uint32_t id)
-{
-    return ((ObjectBase *(CC_CDECL *)(uint32_t))0x004B7A60)(id);
-}
-
-/* 0x4B7AD0 (cdecl, one id; plain ret; not rebuilt): the object of the id when it is kind 2 or 4 and its flag 0x2000000 is
-   set, else null */
-ObjectBase *VehicleOrAnimalOfId(uint32_t id)
-{
-    return ((ObjectBase *(CC_CDECL *)(uint32_t))0x004B7AD0)(id);
-}
-
-/* 0x4B7B10 (cdecl, one id; plain ret; not rebuilt): VehicleOrAnimalOfId, cast to the class at 0x62C1C8 (from 0x62C198) */
-void *CastVehicleOrAnimalOfId(uint32_t id)
-{
-    return ((void *(CC_CDECL *)(uint32_t))0x004B7B10)(id);
-}
-
-/* 0x4B7B40 (cdecl, the table index and the owner; plain ret; not rebuilt): the object at the index (signed > 0) whose owner
-   byte (+0x12) equals the owner, else null */
-ObjectBase *ObjectOfIndexOwnedBy(uint32_t index, uint32_t owner)
-{
-    return ((ObjectBase *(CC_CDECL *)(uint32_t, uint32_t))0x004B7B40)(index, owner);
-}
-
-/* 0x4B7B70 (cdecl, one object; plain ret; not rebuilt): null when the object is null; else the object's cell (CellOfPoint4C
-   at 0x420290, thiscall on the object) gives the tile, the tile's record high word gives the table index, and the table
-   object at that index is returned (or null when the index is not positive) */
-ObjectBase *ObjectOnCellOf(const void *obj)
-{
-    return ((ObjectBase *(CC_CDECL *)(const void *))0x004B7B70)(obj);
 }
 
 } /* namespace */
@@ -172,7 +143,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x138D: { /* slot 4 */
         ObjectBase *first = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
-        ObjectBase *second = BuildingWithoutFlag26(lParam);
+        ObjectBase *second = CObjectList::BuildingWithoutField14Bit4000000(lParam);
         if (first == nullptr || second == nullptr)
             break;
         void *castFirst = RoleCast(first, 0x00628898u);
@@ -199,7 +170,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *cast = RoleCast(obj, 0x00628898u);
         if (cast == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0043D500)(cast, lParam);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->NotifyOwnerList(lParam);
         break;
     }
     case 0x1390: { /* slot 7 */
@@ -213,34 +184,34 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x1391: { /* slot 8 */
-        ObjectBase *obj = VehicleOrAnimalOfId(wParam);
+        ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(obj, 38))(obj);
         break;
     }
     case 0x1392: { /* slot 9 */
-        ObjectBase *obj = VehicleOrAnimalOfId(wParam);
+        ObjectBase *obj = CObjectList::VehicleWithField14Bit2000000(wParam);
         if (obj == nullptr)
             break;
         void *cast = DynamicCast(obj, 0x0062C198u, 0x0062C220u);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *))0x00463BF0)(cast);
+            reinterpret_cast<game::simulation::CCatapult *>(cast)->AcquireTarget();
         break;
     }
     case 0x1393: { /* slot 10 */
-        void *cast = CastVehicleOrAnimalOfId(wParam);
+        void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
             ((void (CC_THISCALL *)(void *))0x00461180)(cast);
         break;
     }
     case 0x1394: { /* slot 11 */
-        void *cast = CastVehicleOrAnimalOfId(wParam);
+        void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
             ((void (CC_THISCALL *)(void *))0x00461350)(cast);
         break;
     }
     case 0x1395: { /* slot 12 */
-        void *cast = CastVehicleOrAnimalOfId(wParam);
+        void *cast = game::simulation::CCart::CartOfVehicleId(wParam);
         if (cast != nullptr)
             ((void (CC_THISCALL *)(void *))0x00461090)(cast);
         break;
@@ -295,20 +266,20 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x13A3: { /* slot 16 */
-        ObjectBase *obj = ObjectOfIndexOwnedBy(wParam >> 16, sender);
+        game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(wParam >> 16), sender);
         if (obj != nullptr)
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C370)(obj, wParam & 0xFFFFu, lParam);
         break;
     }
     case 0x13A4: { /* slot 17 */
-        ObjectBase *obj = ObjectOfIndexOwnedBy(lParam >> 16, sender);
+        game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam >> 16), sender);
         if (obj != nullptr)
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t))0x0049CC90)(
                 obj, wParam >> 16, wParam & 0xFFFFu, static_cast<int32_t>(static_cast<int16_t>(lParam & 0xFFFFu)));
         break;
     }
     case 0x13A5: { /* slot 18 */
-        ObjectBase *obj = ObjectOfIndexOwnedBy(lParam, sender);
+        game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam), sender);
         if (obj != nullptr)
             ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t))0x004A1B00)(
                 wParam >> 16, static_cast<int32_t>(static_cast<int16_t>(wParam & 0xFFFFu)), lParam);
@@ -318,7 +289,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         void *cast = RoleCast(obj, 0x00628900u);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *))0x004439C0)(cast);
+            static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->ReleaseHolder();
         break;
     }
     case 0x13A7: { /* slot 20: only with lParam -1 */
@@ -344,21 +315,21 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         void *role = RoleOf(obj);
         if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(role, 28))(role) != 4u)
             break;
-        void *cell = ObjectOnCellOf(obj);
+        void *cell = game::ecosector::CEcoSectorManager::SectorOfObjectCell(obj);
         if (cell == nullptr)
             break;
         if (obj->type == 0x15) {
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DD80)(cell, wParam & 0xFFFFu, lParam);
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddAmountByKey374(wParam & 0xFFFFu, lParam);
         } else if (obj->type == 0x16) {
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DC50)(cell, wParam & 0xFFFFu, lParam);
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddAmountByKey398(wParam & 0xFFFFu, lParam);
         }
         break;
     }
     case 0x13AA: { /* slot 23 */
-        void *cell = ObjectOnCellOf(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
+        void *cell = game::ecosector::CEcoSectorManager::SectorOfObjectCell(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
         if (cell == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0049DD10)(cell, lParam);
+        static_cast<game::ecosector::CEcoSector *>(cell)->StoreDwordV3A8(lParam);
         *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3B8) = 0;
         *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3BC) = 0;
         *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(cell) + 0x3C0) = 0;
@@ -366,14 +337,14 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x13AB: { /* slot 24 */
-        void *cell = ObjectOnCellOf(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
+        void *cell = game::ecosector::CEcoSectorManager::SectorOfObjectCell(CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender));
         if (cell == nullptr)
             break;
-        ((void (CC_THISCALL *)(void *, uint32_t))0x0049DCF0)(cell, lParam != 1u ? 1u : 0u);
+        static_cast<game::ecosector::CEcoSector *>(cell)->SetByte384(lParam != 1u ? 1u : 0u);
         break;
     }
     case 0x13AF: { /* slot 25 */
-        ObjectBase *obj = ObjectOfIndexOwnedBy(wParam >> 16, sender);
+        game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(wParam >> 16), sender);
         if (obj != nullptr)
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049BF00)(obj, wParam & 0xFFFFu, lParam);
         break;
@@ -384,7 +355,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         void *cast = RoleCast(obj, 0x00628900u);
         if (cast != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00443370)(cast, wParam & 0xFFFFu, lParam);
+            static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->AdjustField194(wParam & 0xFFFFu, static_cast<int32_t>(lParam));
         break;
     }
     case 0x13B1: { /* slot 27: a list of ids (the buffer is freed; a null buffer returns before the manager call) */
@@ -425,9 +396,9 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (obj == nullptr)
             break;
         if (obj->Race() != game::RaceKind(3)) {
-            void *cell = ObjectOnCellOf(obj);
+            void *cell = game::ecosector::CEcoSectorManager::SectorOfObjectCell(obj);
             if (cell != nullptr)
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049DBB0)(cell, wParam & 0xFFFFu, lParam);
+                static_cast<game::ecosector::CEcoSector *>(cell)->AddToBytes358(wParam & 0xFFFFu, lParam);
         } else {
             void *cast = RoleCast(obj, 0x00628878u);
             if (cast != nullptr)
@@ -472,7 +443,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (cast == nullptr)
             break;
         const uint32_t packed = (wParam & 0xFFFFFF00u) | (lParam != 0 ? 1u : 0u);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00441750)(cast, wParam & 0xFFFFu, packed);
+        static_cast<game::roles::buildings::CTradingBuildingRole *>(cast)->NotifyOwnerListPair(wParam & 0xFFFFu, packed);
         break;
     }
     case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */

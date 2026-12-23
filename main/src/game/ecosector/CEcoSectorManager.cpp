@@ -22,6 +22,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/objects/CBuilding.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -97,9 +98,50 @@ uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id)
     return CEcoSectorManager::SectorWord24One(id);
 }
 
+/* 0x4B7B40 (cdecl, the table index and the owner; plain ret): the sector at the index when the index is positive (a signed compare,
+   so 0 and negative indices give null), the entry is not empty and its owner byte (+0x12) equals the owner (a full dword compare
+   against the byte) */
+CEcoSector *CEcoSectorManager::SectorOfIndexOwnedBy(int index, uint32_t owner)
+{
+    if (index <= 0)
+        return nullptr;
+    CEcoSector *const sector = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+    if (sector == nullptr || static_cast<uint32_t>(sector->owner) != owner)
+        return nullptr;
+    return sector;
+}
+
+/* 0x4B7B70 (cdecl, one object; plain ret): null for a null object; else the high word of the object's cell record
+   (CBuilding::CellRecordHighWord: the cell's tile word, then the record at 0x9040FC, which is the same read as the original's
+   inline code) indexes the sector table at 0x7798A4 (the manager's slots); a zero index gives null. The original reads the point
+   at +0x4C of any object, so the cast to CBuilding is the same read. */
+CEcoSector *CEcoSectorManager::SectorOfObjectCell(const game::simulation::ObjectBase *obj)
+{
+    if (obj == nullptr)
+        return nullptr;
+    const uint32_t index = static_cast<const game::simulation::CBuilding *>(obj)->CellRecordHighWord();
+    if (index == 0)
+        return nullptr;
+    return reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+}
+
 uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
 {
     return CEcoSectorManager::SectorOwner(id);
+}
+
+game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfIndexOwnedBy(int index, uint32_t owner)
+{
+    game::ecosector::CEcoSector *const result = CEcoSectorManager::SectorOfIndexOwnedBy(index, owner);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfObjectCell(const game::simulation::ObjectBase *obj)
+{
+    game::ecosector::CEcoSector *const result = CEcoSectorManager::SectorOfObjectCell(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id)

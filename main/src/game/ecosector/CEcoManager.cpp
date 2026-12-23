@@ -53,6 +53,8 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
+#include "game/roles/buildings/CResidenceBuildingRole.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -1385,7 +1387,7 @@ uint32_t CEcoManager::Slot23(uint32_t, uint32_t id)
         return 0;
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
-    return ((uint32_t(CC_THISCALL *)(void *))0x00437670)(subObject);
+    return static_cast<uint32_t>(static_cast<game::roles::buildings::CResidenceBuildingRole *>(static_cast<void *>(subObject))->FreeCount());
 }
 
 /* the 42-byte cell record at cell * 42 of the table at 0x7DB3A8 (the table of slot 41), copied into dst (the original copies it into its frame) */
@@ -2596,7 +2598,7 @@ uint32_t CEcoManager::Slot81(uint32_t id, uint32_t arg2)
     void *role = object != nullptr
         ? static_cast<void *>(static_cast<game::simulation::CBuilding *>(object)->role)
         : *reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x58u));
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0043AE10)(role, arg2);
+    return static_cast<game::roles::buildings::CStorageBuildingRole *>(static_cast<void *>(role))->SumForKey(static_cast<int32_t>(arg2));
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot81(uint32_t id, uint32_t arg2)

@@ -68,6 +68,23 @@ public:
        KeyValueStep(3, a) and then KeyValueStep(2, b), with a and b the clamped deficits of words2A and words28 (see the .cpp). */
     void StepEachSlot();
 
+    /* the byte writes of CEcoSector_ByteWrites.cpp (the clamp AddClampedByte is shared by the first three) */
+    /* 0x49DBB0 (thiscall, two stack arguments: the key and the amount; ret 8): the key's slot comes from the table at 0x627FF8
+       (8-byte entries, key then slot; a zero key ends it). Key 0x43 changes nothing but a zero amount, which clears bytes358.
+       A key missing from the table gets the terminator's slot -1 and writes at +0x357 (bug of the original, kept). Otherwise the
+       signed byte at +0x358 + slot takes the amount. */
+    void AddToBytes358(uint32_t key, int32_t amount);
+    /* 0x49DC50 (thiscall, two stack arguments; ret 8): the index of the first byte of v398 equal to the key (the size when none).
+       A zero byte there changes nothing; otherwise the unsigned byte at that index of v388 takes the amount. */
+    void AddAmountByKey398(uint32_t key, int32_t amount);
+    /* 0x49DD80 (thiscall, two stack arguments; ret 8): the same code as AddAmountByKey398 on v374 (keys) and v364 (amounts). */
+    void AddAmountByKey374(uint32_t key, int32_t amount);
+    /* 0x49DCF0 (thiscall, one stack argument, read as a byte; ret 4): byte384 = 0x64 when the byte is 1, else 0. */
+    void SetByte384(uint8_t flag);
+    /* 0x49DD10 (thiscall, one stack argument, a dword; ret 4): stores bytes 0..2 of the value at the begin of v3A8 (unconditionally,
+       as the original does); byte 3 is stored only when v3A8 holds exactly four bytes. */
+    void StoreDwordV3A8(uint32_t value);
+
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
        widths and the array lengths. */
     void    *vtbl;                       /* +0x00 */
@@ -160,5 +177,10 @@ void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSec
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
+void CC_THISCALL S4R_CEcoSector_AddToBytes358(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DBB0 */
+void CC_THISCALL S4R_CEcoSector_AddAmountByKey398(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DC50 */
+void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DD80 */
+void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
+void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
 
 #endif

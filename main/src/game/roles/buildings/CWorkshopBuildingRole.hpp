@@ -107,6 +107,18 @@ public:
        reproduced (see the .cpp). */
     bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
 
+    /* 0x443370 (thiscall, two arguments: the key and the delta; ret 8; void; not virtual). The table at 0x629408 holds (key, index)
+       pairs of dwords: the entries are read in order until a key equals the key or a key is zero. When the entry's key is -1 nothing
+       runs. Else the byte at this + index + 0x194 (the five bytes of field194) changes: 0 for a delta of 0; 100 for a delta of 100, or
+       when the byte is 100 or more; else byte + delta, 0 when that is negative, 99 when it is 100 or more. Called by Step (delta -1). */
+    void AdjustField194(uint32_t key, int32_t delta);
+
+    /* 0x4439C0 (thiscall, no arguments; ret 0; not virtual). Unlike slot 11, nothing runs when the holder id (+0x17E) is zero. Else the
+       logic object's sub-object gets the message (0x3E, 3, the holder's x, y, 0, 0, 0) through its virtual slot 4, the id is released
+       (0x46C350 on 0x731EF8), +0x17E is cleared, and the owner gets RegisterForLogicUpdate(1). al is 0 on every exit (the caller
+       ignores it); this port returns 0. */
+    uint8_t ReleaseHolder();
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *tableEntry;  /* +0x178: the table entry (a 0x350-byte record), read by slot 5 at +0x1DC; set by slot 7 (SetTableEntry) */
     uint8_t   field17C;     /* +0x17C: a byte, printed by the dump (int) */
@@ -157,5 +169,7 @@ bool CC_THISCALL S4R_CWorkshopBuildingRole_Slot11(game::roles::buildings::CWorks
 void CC_THISCALL S4R_CWorkshopBuildingRole_SetIdsFlag10(game::roles::buildings::CWorkshopBuildingRole *self, int unused, uint8_t set); /* 0x4438F0 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x443BA0 */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x442F40 */
+void CC_THISCALL S4R_CWorkshopBuildingRole_AdjustField194(game::roles::buildings::CWorkshopBuildingRole *self, uint32_t key, int32_t delta); /* 0x443370 (ret 8) */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4439C0 (ret 0) */
 
 #endif

@@ -36,6 +36,10 @@ struct CBuildingLists {
        previous building (or the list head when it has none) gets the next one; the next building gets the previous one; the
        building's own links are cleared. */
     void TakeOut(int player, int kind, uint32_t id);
+    /* 0x424A40 (thiscall, one stack argument: the building id; ret 4): the building leaves its list (TakeOut) and the counts.
+       Its object's cursor moves on when the cursor held it; the counter of the owned flag (1 when the role's virtual slot 28
+       gives a nonzero value, else 0) goes down by one; buildingCount goes down by one. */
+    void Remove(uint32_t id);
 
     uint32_t         first[kPlayers][kBuildingTypes];         /* +0x1C: object id of the first building, 0 none */
     BuildingCount    counts[kPlayers][kBuildingTypes];        /* +0xBC8 */
@@ -124,6 +128,7 @@ void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
 void CC_THISCALL S4R_CBuildingLists_PushFront(game::buildings::CBuildingLists *self, int player, int kind, uint32_t id); /* 0x426100 (ret 0xC) */
 void CC_THISCALL S4R_CBuildingLists_TakeOut(game::buildings::CBuildingLists *self, int player, int kind, uint32_t id); /* 0x426150 (ret 0xC) */
+void CC_THISCALL S4R_CBuildingLists_Remove424A40(game::buildings::CBuildingLists *self, uint32_t id); /* 0x424A40 (ret 4) */
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::buildings::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
 uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */

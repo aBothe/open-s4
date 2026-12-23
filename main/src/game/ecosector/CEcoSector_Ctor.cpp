@@ -8,7 +8,7 @@
  *
  * Boundary (original code, called at the original address):
  *  - 0x476FA0 (vector size), 0x476FD0 (vector insert), 0x4775A0 (vector erase, UNKNOWN node handling), 0x4780A0
- *    (deque-style iterator advance, likely), 0x423B60 (byte vector insert, likely), 0x423B50 (range destroy, no-op),
+ *    (deque-style iterator advance, likely), 0x423B60 (byte vector insert, likely), (0x423B50, range destroy, no-op: EcoRangeDestroy),
  *    0x49E800 / 0x49E830 (byte copy and fill, verified), 0x488090 and 0x4A5A60 (the sub-object constructors),
  *    0x4A0080 (registry set, likely), 0x5B0242 (operator new) and 0x5AFEF6 (operator delete).
  *
@@ -23,6 +23,7 @@
 #include "util/ByteRanges.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
+#include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
@@ -164,7 +165,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
 #define ORIG_423B60_ByteInsert ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00423B60)
-#define ORIG_423B50_RangeDestroy ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00423B50)
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
@@ -215,7 +215,7 @@ void ByteAppend1(S4R_EcoCtorVector *v, uint8_t value)
     const uint32_t p = util::CopyBytes(oldBegin, oldEnd, newBuf);       /* copy the old bytes */
     util::FillBytes(p, 1, (uint32_t)(uintptr_t)&tmp);                   /* the new byte at p */
     util::CopyBytes(oldEnd, v->end, p + 1);                             /* the suffix (empty) */
-    ORIG_423B50_RangeDestroy(v, oldBegin, v->end);                           /* 0x497B16: no-op */
+    game::ecosector::EcoRangeDestroy(v, oldBegin, v->end);                   /* 0x497B16 (0x423B50): no-op */
     game_delete((void *)(uintptr_t)oldBegin);                               /* 0x497B1F */
     v->capacity = newBuf + (uint32_t)newCount;
     v->begin = newBuf;

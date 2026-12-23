@@ -48,6 +48,15 @@ void CAnimalManager::Clear()
     }
 }
 
+/* 0x415870 (thiscall, no arguments; ret 0): the listing clears nine dwords at +0x18 (rep stosd) and nine at +0x3C */
+void CAnimalManager::ClearBlocks()
+{
+    for (int i = 0; i < 9; ++i)
+        block18[i] = 0;
+    for (int i = 0; i < 9; ++i)
+        block3C[i] = 0;
+}
+
 }
 }
 
@@ -55,4 +64,11 @@ void CAnimalManager::Clear()
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self)
 {
     self->Clear();
+}
+
+/* 0x415870 (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAnimalManager_ClearBlocks(game::animals::CAnimalManager *self)
+{
+    self->ClearBlocks();
+    S4R_NO_TAIL_JUMP();
 }

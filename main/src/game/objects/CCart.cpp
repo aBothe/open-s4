@@ -1710,6 +1710,18 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
 #define CART_TD_NEAREST_TO ((const void *)0x0062A048)   /* the target type of the first cast (not named yet) */
 #define CART_TD_INNER      ((const void *)0x00629480)   /* the source type of the second cast (not named yet) */
 #define CART_TD_INNER_TO   ((const void *)0x00629660)   /* the target type of the second cast (not named yet) */
+#define CART_TD_VEHICLE    ((const void *)0x0062C198)   /* CVehicle, the source type of CartOfVehicleId */
+#define CART_TD_CART       ((const void *)0x0062C1C8)   /* CCart, the target type of CartOfVehicleId */
+
+/* 0x4B7B10 (cdecl, one id; plain ret; static): the vehicle or animal of the id (0x4B7AD0, CObjectList::VehicleWithField14Bit2000000),
+   cast with __RTDynamicCast from CVehicle to CCart; null when the object is null or the cast fails */
+game::simulation::CCart *game::simulation::CCart::CartOfVehicleId(uint32_t id)
+{
+    ObjectBase *const object = CObjectList::VehicleWithField14Bit2000000(id);
+    if (object == nullptr)
+        return nullptr;
+    return static_cast<CCart *>(CART_RTDYNAMICCAST(object, 0, CART_TD_VEHICLE, CART_TD_CART, 0));
+}
 
 /* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40): see the header. The name is a guess. */
 void game::simulation::CCart::Slot40()
@@ -1913,4 +1925,12 @@ CC_THISCALL void S4R_CCart_Dump(game::simulation::CCart *self, msvc6::OStream *s
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of CCart::CartOfVehicleId (0x4B7B10, cdecl, one argument; plain ret; static) */
+game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id)
+{
+    game::simulation::CCart *const result = game::simulation::CCart::CartOfVehicleId(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -63,9 +63,6 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define HDR_U16(s, off) (((const PackedU16 *)((s) + (off)))->v)
 #define HDR_U8(s, off)  (*(const uint8_t *)((s) + (off)))
 
-#define FUN_004f11c0_ResetPlayers ((void (CC_CDECL *)(void))0x004F11C0) /* original: resets the player globals */
-#define FUN_004f13f0_Query        ((bool (CC_CDECL *)(void))0x004F13F0) /* original: its result is not used here */
-#define FUN_004f1420_ResetFlags   ((void (CC_CDECL *)(void))0x004F1420) /* original: clears two flags */
 #define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
 
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
@@ -81,10 +78,10 @@ static __attribute__((noinline)) void ReadSettingsTry(CMapFile *f, const MsvcStr
 {
     S4R_CMapFile_Open(f, path, 1, 0);
     BBSupportTracePrintF(1, "\tOpen map file\t\tok");
-    FUN_004f11c0_ResetPlayers();
+    game::CPlayerManager::ResetPlayers();
     S4R_CMapFile_ReadChunk(f, 0x8C, 0, G_SAVE_DATA, 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
-    FUN_004f13f0_Query();
+    game::CPlayerManager::Query(); /* the result is not used here */
     S4R_CMapFile_Close(f);
     BBSupportTracePrintF(1, "\tDone\t\tok");
 }
@@ -205,7 +202,7 @@ void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hd
         for (int i = 0; i < gs->m_058; i++)
             gs->m_race[i] = game::CPlayerManager::Info(i + 1).race;
     }
-    FUN_004f1420_ResetFlags();
+    game::CPlayerManager::ResetFlags();
 }
 
 /* the body of the try block: open the save and read its header and logo chunk (the logo is

@@ -88,10 +88,8 @@ using game::ai::CAIMain;
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
 #define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
-#define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
 #define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
-#define FUN_005153F0_Step         ((void (CC_CDECL *)(void))0x005153F0)  /* ret 0 */
 
 namespace game::ai {
 
@@ -131,7 +129,7 @@ void CAIMain::Start()
     CAIPlayerSlotTable::Instance().Reset();
     FUN_00508590_Start();
     CAIResourceMap::Init();
-    FUN_00515010_Start();
+    game::ai::taskforce::CAITaskForce::Reset();
     this->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
     this->active = 1;
     ApplyMachineTrace();
@@ -205,7 +203,7 @@ void CAIMain::Update()
     if (this->flags == 0)
         return;
     int tick = static_cast<int>(AI_GAME_TICK);
-    FUN_005153F0_Step();
+    game::ai::taskforce::CAITaskForce::Step();
     /* the scheduler's slot 1 (0x5033A0, ret 8) with the tick and 0x1FF */
     void *sched = this->Scheduler();
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(sched, 1))(sched, tick, 0x1FF);
@@ -278,7 +276,6 @@ bool CAIMain::HasPlayer(int player)
    The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
-#define FUN_0050E430_Cell ((void (CC_CDECL *)(int, int))0x0050E430)  /* ret 0: (cell x, cell y); not rebuilt yet */
 #define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
 
 static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
@@ -360,18 +357,18 @@ void CAIMain::UpdateCellNeighbourhood(int cellX, int cellY)
     const int lastColumn = 0x3F;   /* the last column of the 64-wide grid of the cells (the original compares with 0x3F) */
 
     CAIResourceMap::Block(cellX, cellY);
-    FUN_0050E430_Cell(cellX, cellY - 1);
-    FUN_0050E430_Cell(cellX, cellY);
-    FUN_0050E430_Cell(cellX, cellY + 1);
+    CAIResourceMap::SumNeighbours(cellX, cellY - 1);
+    CAIResourceMap::SumNeighbours(cellX, cellY);
+    CAIResourceMap::SumNeighbours(cellX, cellY + 1);
     if (cellX > 0) {
-        FUN_0050E430_Cell(cellX - 1, cellY - 1);
-        FUN_0050E430_Cell(cellX - 1, cellY);
-        FUN_0050E430_Cell(cellX - 1, cellY + 1);
+        CAIResourceMap::SumNeighbours(cellX - 1, cellY - 1);
+        CAIResourceMap::SumNeighbours(cellX - 1, cellY);
+        CAIResourceMap::SumNeighbours(cellX - 1, cellY + 1);
     }
     if (cellX < lastColumn) {
-        FUN_0050E430_Cell(cellX + 1, cellY - 1);
-        FUN_0050E430_Cell(cellX + 1, cellY);
-        FUN_0050E430_Cell(cellX + 1, cellY + 1);
+        CAIResourceMap::SumNeighbours(cellX + 1, cellY - 1);
+        CAIResourceMap::SumNeighbours(cellX + 1, cellY);
+        CAIResourceMap::SumNeighbours(cellX + 1, cellY + 1);
     }
 }
 

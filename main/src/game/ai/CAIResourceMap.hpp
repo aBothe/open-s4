@@ -37,6 +37,11 @@ public:
     /* 0x50EAC0 (cdecl, two arguments x and y in cells, ret 0): the block's record byte before and after the block work and test;
      * the threshold 0x805E2C is set to -1 when the byte crosses it. Static. */
     static void CheckBlockThreshold(int32_t x, int32_t y);
+    /* 0x50E430 (cdecl, two arguments x and y, ret 0): the second pass for the block (x, y). Does nothing unless x and y are below 64
+     * (unsigned). Else the eight words of the 3 by 3 neighbourhood (cells y - 1 .. y + 1; a neighbour's x must be below 64, its row is
+     * not checked) are summed; the low words go to words 8..15 of the centre's record, and the byte +0x28 of the centre gets the OR of
+     * the byte +0x27 of the neighbours. Static. */
+    static void SumNeighbours(int x, int y);
 };
 
 }
@@ -47,5 +52,6 @@ void CC_CDECL S4R_CAIResourceMap_Stop();           /* 0x50E880 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_SetupConstants(); /* 0x50DFD0 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_Block_50E390(int x, int y); /* 0x50E390 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_CheckBlockThreshold(int32_t x, int32_t y); /* 0x50EAC0 (ret 0) */
+void CC_CDECL S4R_CAIResourceMap_SumNeighbours_50E430(int x, int y); /* 0x50E430 (cdecl, ret 0) */
 
 #endif

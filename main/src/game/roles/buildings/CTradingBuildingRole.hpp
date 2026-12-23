@@ -5,6 +5,7 @@
    slot 13, slot 14, slot 17, slot 19 (SetTarget), slot 23, slot 28 (kind).
    Also rebuilt: the dump (slot 1, 0x43BB40).
    Also rebuilt: slot 22 (0x43D800; its EH frame is not reproduced).
+   Also rebuilt: the two list notifications called by the net command dispatch (0x43D500 and 0x441750, not virtual).
    Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
@@ -124,6 +125,15 @@ public:
        event 0x25C (flag) or 0x25A. See the .cpp */
     void Slot22(game::simulation::ObjectBase *object, uint8_t flag);
 
+    /* 0x43D500 (thiscall, one argument: the value; ret 4; not virtual). When list2AC is set and the owner (the object of ownerId) is a
+       building, 0x4B1680 runs on list2AC with (the owner's player, the value). Else nothing runs. The list's meaning is not known. */
+    void NotifyOwnerList(uint32_t value);
+
+    /* 0x441750 (thiscall, two arguments: a, b; ret 8; not virtual). With list2AC set and a building owner: 0x4B1660 runs on list2AC with
+       (the owner's player, a, b); when 0x4B16D0 (list2AC, the player) answers false, 0x441D30 runs on the role; then the owner gets
+       RegisterForLogicUpdate(1). */
+    void NotifyOwnerListPair(uint32_t a, uint32_t b);
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -231,5 +241,7 @@ void CC_THISCALL S4R_CTradingBuildingRole_Slot6(game::roles::buildings::CTrading
 void CC_THISCALL S4R_CTradingBuildingRole_Slot3(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43C8C0 */
 void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingBuildingRole *self, void *stream); /* 0x43BB40 */
 void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43D800 */
+void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerList(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43D500 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::buildings::CTradingBuildingRole *self, uint32_t a, uint32_t b); /* 0x441750 (ret 8) */
 
 #endif

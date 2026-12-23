@@ -390,3 +390,41 @@ int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int3
     }
     return -1;
 }
+
+namespace game::ai {
+
+/* 0x508C90 (cdecl, four arguments: x and y (pointers to the start cell's coordinates, read only), the value and the ring index;
+ * ret 0): needs a positive value (signed), else false. The offsets 0..count of the ring (count = the word at 0x66E5BE + 4 * ring)
+ * are added to the start; each offset whose x and y are both below the width (unsigned) has its table-A word (the cell's record
+ * index) read, and the record's low word (dword at 0x9040FC + 20 * word, masked to 16 bits) compared with the value. The first match
+ * returns true. The start's coordinates are not changed. */
+bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range)
+{
+    if (static_cast<int32_t>(value) <= 0)
+        return false;
+    const int32_t x0 = static_cast<int32_t>(*x);
+    const int32_t y0 = static_cast<int32_t>(*y);
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + range * 4));
+    const uint32_t width = MapWidthCells();
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    for (int32_t i = 0; i <= count; ++i) {
+        const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x0;
+        const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y0;
+        if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width)
+            continue;
+        const game::map::CellIndex cell(static_cast<uint32_t>(cy) * width + static_cast<uint32_t>(cx));
+        if (MapCellRecordLow(cell) == value)
+            return true;
+    }
+    return false;
+}
+
+} /* namespace game::ai */
+
+/* 0x508C90: thunk to game::ai::RingFindsRecordLow (cdecl, four arguments; ret 0) */
+uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range)
+{
+    const uint8_t r = game::ai::RingFindsRecordLow(x, y, value, range) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -17,6 +17,8 @@ public:
     static CAnimalManager &Instance() { return GAME_VAR(CAnimalManager, 0x0068CDB8); } /* the object at 0x68CDB8 (g_animals; its first member is the pool) */
     /* 0x4157E0 (fastcall): frees the quota object and the two lists (17 entries each, +0x60 and +0xA4) */
     void Clear();
+    /* 0x415870 (thiscall, no arguments; ret 0): zeroes the two blocks of nine dwords at +0x18 and +0x3C (block18, block3C) */
+    void ClearBlocks();
     /* 0x416390 (fastcall): the animal settings of the config (the sections of the kinds and the effects), the
        kind and effect tables, the lists by land type */
     void LoadAnimalData();
@@ -64,7 +66,8 @@ public:
     int PlaceKind(int x, int y, int n, int kind);
 
     util::BlockPool pool;               /* +0x00: the block pool of the animal objects */
-    uint8_t         pad18[0x60 - 0x18]; /* +0x18: not named by the rebuilt code */
+    uint32_t        block18[9];         /* +0x18: zeroed by ClearBlocks (0x415870); meaning not known */
+    uint32_t        block3C[9];         /* +0x3C: zeroed by ClearBlocks; meaning not known */
     /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
     util::DwordVector *tableA[17];      /* +0x60 */
     util::DwordVector *tableB[17];      /* +0xA4 */
@@ -94,6 +97,8 @@ public:
     CAnimalQuotas  *quotas;             /* +0x184 */
 };
 
+static_assert(offsetof(CAnimalManager, block18) == 0x18, "block18");
+static_assert(offsetof(CAnimalManager, block3C) == 0x3C, "block3C");
 static_assert(offsetof(CAnimalManager, tableA) == 0x60, "tableA");
 static_assert(offsetof(CAnimalManager, tableB) == 0xA4, "tableB");
 static_assert(offsetof(CAnimalManager, plainTrees) == 0xE8, "plainTrees");
@@ -112,6 +117,7 @@ static_assert(offsetof(CAnimalManager, quotas) == 0x184, "quotas");
 
 /* the hook entries (fastcall, the manager in ECX) */
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self);
+void CC_THISCALL S4R_CAnimalManager_ClearBlocks(game::animals::CAnimalManager *self); /* 0x415870 (thiscall, ret 0) */
 void CC_FASTCALL S4R_CAnimalManager_LoadAnimalData(game::animals::CAnimalManager *self);
 void CC_FASTCALL S4R_CAnimalManager_Initialise(game::animals::CAnimalManager *self);
 int CC_THISCALL S4R_CAnimalManager_PlaceAnimal(game::animals::CAnimalManager *self, int x, int y, int kind);

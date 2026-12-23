@@ -145,6 +145,14 @@ public:
     /* 0x515030 (cdecl, no arguments, ret 0): when the flag at 0x80727C is set, the flag is cleared and every task force of the global
        list is deleted (slot 2 with flag 1, the scalar deleting destructor) until the list is empty. */
     static void DeleteAll();
+    /* 0x515010 (cdecl, no arguments, ret 0): the reset of the globals. DeleteAll runs first; then the flag at 0x80727C is 1 and the
+       0x82 dwords from 0x807070 (count, step remainder, head, cursor and the table at 0x807080) are zeroed. */
+    static void Reset();
+    /* 0x5153F0 (cdecl, no arguments, ret 0): the step of the global list. The budget is count / 8, plus one when the remainder
+       (count % 8 plus the phase at 0x807074) reaches 8. The walk starts at the cursor (0x80707C; the head when it is null) and
+       visits budget task forces: byte +0x34 drops by 8 (not below 0), a zero result calls slot 10, and the walk goes on through
+       +0x1C. At the end of the list the cursor goes back to the head. */
+    static void Step();
     /* 0x515490 (cdecl, one argument: the id, ret 0): for an id above zero, the id's record (AttachRecord with flag 0) is taken out of
        its task force through the owner's slot 6 (RemoveChild), when the record has an owner. */
     static void RemoveOwnedById(int32_t id);
@@ -214,6 +222,8 @@ int32_t CC_CDECL S4R_CAITaskForce_TotalNumberOfTaskForces();                    
 void CC_CDECL S4R_CAITaskForce_CheckGlobalCount();                                                                           /* 0x5155A0 (cdecl, ret 0) */
 void CC_CDECL S4R_CAITaskForce_DeleteAll();                                                                                  /* 0x515030 (cdecl, ret 0) */
 void CC_CDECL S4R_CAITaskForce_RemoveOwnedById(int32_t id);                                                                  /* 0x515490 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_Reset_515010();                                                                               /* 0x515010 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForce_Step_5153F0();                                                                                /* 0x5153F0 (cdecl, ret 0) */
 /* the persistence of CAITaskForceEx, shared by the eleven derived task force vtables */
 void CC_STDCALL S4R_TaskForceFields_Load(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */

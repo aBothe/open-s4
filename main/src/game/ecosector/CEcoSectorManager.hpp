@@ -11,6 +11,10 @@
    under an Eco / Sector name; named after its job). It is a registry of the CEcoSector objects by index
    (slots 1..count, set and cleared by 0x4A0080 / 0x4A00C0), with a value and a settler id vector per
    player: per player p (1..8) it keeps the settlers taken from the sectors for building work in ids[p]. */
+namespace game::simulation {
+class ObjectBase;
+}
+
 namespace game::ecosector {
 class CEcoSector;
 class CEcoSectorManager {
@@ -39,6 +43,12 @@ public:
     static uint32_t SectorSerial(uint32_t id);                     /* 0x5097C0 (cdecl, one argument, ret 0) */
     static bool     SerialMatches(uint32_t id, uint32_t serial);   /* 0x509790 (cdecl, two arguments, ret 0) */
     static uint32_t SectorWord24One(uint32_t id);                  /* 0x509810 (cdecl, one argument, ret 0): the sector's Word24(1), 0 when none */
+    /* 0x4B7B40 (cdecl, the table index and the owner; plain ret; static): the sector at the index when the index is positive (signed)
+       and its owner byte (+0x12) equals the owner; null otherwise */
+    static CEcoSector *SectorOfIndexOwnedBy(int index, uint32_t owner);
+    /* 0x4B7B70 (cdecl, one object; plain ret; static): null for a null object; else the sector at the index that the object's cell
+       gives (CBuilding::CellRecordHighWord, the high word of the cell's tile record), null when that index is 0 */
+    static CEcoSector *SectorOfObjectCell(const game::simulation::ObjectBase *obj);
 
     int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
     int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
@@ -68,6 +78,8 @@ uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id);                
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id);                /* 0x5097C0 (ret 0) */
 uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t serial); /* 0x509790 (ret 0) */
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id);             /* 0x509810 (ret 0) */
+game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfIndexOwnedBy(int index, uint32_t owner); /* 0x4B7B40 (plain ret) */
+game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfObjectCell(const game::simulation::ObjectBase *obj); /* 0x4B7B70 (plain ret) */
 
 void CC_THISCALL S4R_CEcoSectorManager_Update(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(game::ecosector::CEcoSectorManager *self);

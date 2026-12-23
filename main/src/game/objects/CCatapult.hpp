@@ -58,6 +58,12 @@ public:
        result (its low byte). The name is a guess from the take. */
     void LoadFromNeighbourPile();
 
+    /* 0x463BF0 (thiscall, no arguments; ret 0; not a virtual slot; the net command dispatch calls it, see CNetInputProcessor).
+       Does nothing when the target index at +0xCC is not zero, or when the byte at +0x6B (ammoCount) is not below the dword at
+       the record's +0x54 (ammoCapacity54, unsigned compare). Otherwise the target index becomes the result of 0x463C20
+       (thiscall, no arguments, ret 0, not rebuilt: the target search, called by address). The name is a guess. */
+    void AcquireTarget();
+
     /* 0x4643B0 (thiscall, two arguments, not read; ret 8): virtual slot 35 of CCatapult 0x5C9D58. Walks six cells of the
        ring 0x66E6EC (signed x and y offsets, indexed from the byte at +0x44 modulo 6) around the position at +0x18 and returns
        the packed position (y << 16) + x of the first cell that is empty or holds an object whose kind byte is not zero; 0
@@ -153,6 +159,7 @@ int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
 void CC_THISCALL S4R_CCatapult_DtorBody(game::simulation::CCatapult *self); /* 0x463830 (thiscall, ret 0) */
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
+void CC_THISCALL S4R_CCatapult_AcquireTarget(game::simulation::CCatapult *self); /* 0x463BF0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);

@@ -55,11 +55,11 @@ inline void RoleBaseInit(void *role, game::simulation::ObjectBase *object)
     ((void (CC_THISCALL *)(void *, void *))0x0042A160)(role, object);
 }
 
-/* 0x41A400 (thiscall, the pile, one argument: an owner's id; ret 4; not rebuilt): calls virtual slot 29 of the object of that id
+/* 0x41A400 (thiscall, the pile, one argument: an owner's id; ret 4; CPile::GivePileToOwner): calls virtual slot 29 of the object of that id
    with the pile's id */
 inline void GivePileToOwner(game::simulation::ObjectBase *pile, uint32_t ownerId)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))0x0041A400)(pile, ownerId);
+    static_cast<game::simulation::CPile *>(pile)->GivePileToOwner(ownerId);
 }
 
 /* one id appended at `pos` of a word vector (SUShortVector::InsertN, 0x41E3F0) */

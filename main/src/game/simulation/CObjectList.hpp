@@ -60,6 +60,14 @@ public:
        group; null otherwise (an empty id gives null too) */
     static ObjectBase *BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group);
 
+    /* 0x4B7A60 (cdecl, one id, plain ret; static): the object of the id when it is a building (kind byte +0x0A is 8) and bit
+       0x04000000 of field14 (+0x14) is clear; null otherwise (an empty id gives null too) */
+    static ObjectBase *BuildingWithoutField14Bit4000000(uint32_t id);
+
+    /* 0x4B7AD0 (cdecl, one id, plain ret; static): the object of the id when it is a vehicle (kind byte +0x0A is 2 or 4, the
+       ObjectKind::Vehicle and ObjectKind::VehicleAlt kinds) and bit 0x02000000 of field14 (+0x14) is set; null otherwise */
+    static ObjectBase *VehicleWithField14Bit2000000(uint32_t id);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -75,5 +83,7 @@ uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (c
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_SettlerWithField14Bit2000000(uint32_t id); /* 0x4B7A00 (cdecl, plain ret) */
 game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingOfGroupWithoutField14Bit4000000(uint32_t id, uint32_t group); /* 0x4B7A90 (cdecl, plain ret) */
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_BuildingWithoutField14Bit4000000(uint32_t id); /* 0x4B7A60 (cdecl, plain ret) */
+game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_VehicleWithField14Bit2000000(uint32_t id); /* 0x4B7AD0 (cdecl, plain ret) */
 
 #endif

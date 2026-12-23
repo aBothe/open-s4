@@ -185,5 +185,10 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 180 | `CNetInputProcessor` slot 0, command 0x13A6 (0x4B7BB0; `game/CNetInputProcessor.cpp`) | The building looked up by the command's id is read at +0x58 (its role) with no null check (0x4B8172), unlike the other commands, so an unknown or foreign id would fault. Whether such a command can arrive is not known. | kept |
 | 181 | `CAIWatchTowers::UpdateEntry` (0x518000) | Both neighbour coordinates are computed from the low word of the entry's first dword (`and edi, 0xffff`); the high word, presumably y, is never read. | kept |
 | 182 | `CTiling::ResetOwnerGrid` (0x51FD20) | Zeroes 2 * width bytes of the second grid, one row of its words, not the whole grid. Possibly intended. | kept |
+| 183 | `CEcoSector::AddToBytes358` (0x49DBB0) | The key table at 0x627FF8 ends with entry 19 (key 0, slot -1). An unknown key stops there, so the byte at this+0x357, one before the array, is changed. | kept |
+| 184 | `CEcoSector::AddAmountByKey398` / `374` (0x49DC50, 0x49DD80) | With no matching key, the key vector is read one element past its end and the amount at that index may be written past the amount vector. | kept |
+| 185 | `CEcoSector::StoreDwordV3A8` (0x49DD10) | Bytes 0 to 2 of the vector are written with no size check. | kept |
+| 186 | `CWorkshopBuildingRole::AdjustField194` (0x443370) | The table at 0x629408 ends with key 0, index -1, but the code tests the key against -1. An unknown key therefore uses the terminator and changes the byte at this+0x193, one before the five bytes of `field194`. | kept |
+| 187 | `CAIResourceMap::SumNeighbours` (0x50E430) | Only x and y themselves are range-checked: the row y-1 of y = 0 reads before the record table and the row y+1 of y = 63 reads past it. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

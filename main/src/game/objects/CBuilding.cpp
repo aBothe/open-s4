@@ -790,7 +790,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     ((void (CC_THISCALL *)(void *, int, int))0x00476940)(manager, managerAnswer, static_cast<int>(id));
 
     /* the id leaves the count of its role (0x424A40 on the table at 0x6E4F80, one argument: the id word) */
-    ((void (CC_THISCALL *)(void *, int))0x00424A40)(&game::buildings::CBuildingLists::Instance(), static_cast<int>(id));
+    game::buildings::CBuildingLists::Instance().Remove(static_cast<uint32_t>(id));
 
     /* the AI manager (g_pAI at 0x65F01C) gets its slot 11 (the event call, CAIMain::Event): type 4, the owner (playerAndRace >> 4), the id word, 0 */
     void *const ai = game::ai::CAIMain::Current();

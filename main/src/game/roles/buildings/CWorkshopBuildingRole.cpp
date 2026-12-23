@@ -1,6 +1,7 @@
 /* CWorkshopBuildingRole.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x442980 (slot 2, the scalar deleting
    destructor), 0x4429A0 (its body), 0x442950 (slot 0), 0x442960 (slot 10), 0x443100 (slot 17), 0x442970 (slot 23),
-   0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5). Not rebuilt: see the header. */
+   0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder).
+   Not rebuilt: see the header. */
 #include "game/objects/CBuilding.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -99,7 +100,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
             0x0046BD00)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, field17C, kind, 1u);
         field17E = result;
         if (result != 0)
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, int32_t)>(0x00443370)(this, field17C, -1);
+            AdjustField194(field17C, -1);
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -601,6 +602,72 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorks
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x443370 (thiscall, two arguments: the key and the delta; ret 8; void; not virtual). The table walk and the byte rule are in the
+   header comment. The table at 0x629408 has 8-byte entries (key, index); the byte is this + index + 0x194 (the index is not checked). */
+void game::roles::buildings::CWorkshopBuildingRole::AdjustField194(uint32_t key, int32_t delta)
+{
+    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x00629408u);
+    uint32_t i = 0;
+    if (table[0] != 0) {
+        for (;;) {
+            if (table[2 * i] == key)
+                break;
+            ++i;
+            if (table[2 * i] == 0)
+                break;
+        }
+    }
+    if (table[2 * i] == 0xFFFFFFFFu)
+        return;
+
+    uint8_t *const cell = field194 + static_cast<int32_t>(table[2 * i + 1]);
+    const uint32_t b = *cell;
+    if (delta == 0) {
+        *cell = 0;
+        return;
+    }
+    if (delta == 100) {
+        *cell = 100;
+        return;
+    }
+    if (b >= 100) {
+        *cell = 100;
+        return;
+    }
+    const int32_t sum = static_cast<int32_t>(b + static_cast<uint32_t>(delta));
+    if (sum < 0) {
+        *cell = 0;
+        return;
+    }
+    if (sum >= 100) {
+        *cell = 99;
+        return;
+    }
+    *cell = static_cast<uint8_t>(sum);
+}
+
+/* 0x4439C0 (thiscall, no arguments; ret 0; not virtual). The same message and release as slot 11 (0x443950, above), but the owner gets
+   RegisterForLogicUpdate(1) at the end, and nothing runs when the holder id is zero (the result is 0 then as well). The owner is read
+   without a null check, as the original does. */
+uint8_t game::roles::buildings::CWorkshopBuildingRole::ReleaseHolder()
+{
+    const uint16_t id = field17E;
+    if (id == 0)
+        return 0;
+    void *logic = game::simulation::CLogic::Current();
+    void *sub = *(void **)((uint8_t *)logic + 0x24);
+    const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
+    const int x = (int)(pos & 0xFFFFu);
+    const int y = (int)pos >> 16;
+    ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x3E, 3, x, y, 0, 0, 0);
+    ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+    field17E = 0;
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    owner->RegisterForLogicUpdate(1);
+    return 0;
+}
+
 /* 0x442F40 (thiscall, two arguments: the object and the target id; ret 8; returns true): virtual slot 19 (see the header) */
 bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
 {
@@ -631,6 +698,19 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)
 {
     uint8_t result = self->Slot19(obj, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CWorkshopBuildingRole_AdjustField194(game::roles::buildings::CWorkshopBuildingRole *self, uint32_t key, int32_t delta)
+{
+    self->AdjustField194(key, delta);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    uint8_t result = self->ReleaseHolder();
     S4R_NO_TAIL_JUMP();
     return result;
 }

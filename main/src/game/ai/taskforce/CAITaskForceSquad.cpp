@@ -83,7 +83,6 @@ void CAITaskForceSquad::ClearMembers()
 #define FUN_00515C40_PopTarget     ((void (CC_THISCALL *)(void *self))0x00515C40)
 #define FUN_00515DA0_PartnerTest   ((bool (CC_THISCALL *)(void *self))0x00515DA0)
 #define FUN_00515F40_FirstAtTarget ((bool (CC_THISCALL *)(void *self))0x00515F40)
-#define FUN_00516080_Route         ((bool (CC_THISCALL *)(void *self))0x00516080)
 #define FUN_00516250_NotSix        ((void (CC_THISCALL *)(void *self))0x00516250)
 #define FUN_00516150_Arg1          ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
 
@@ -211,7 +210,7 @@ void CAITaskForceSquad::RunSubState()
         }
         FUN_00515C40_PopTarget(this);
         if (!FUN_00515F40_FirstAtTarget(this)) {
-            if (!FUN_00516080_Route(this)) {
+            if (!this->Route()) {
                 byte35 = byte36;
                 return;
             }
@@ -221,7 +220,7 @@ void CAITaskForceSquad::RunSubState()
         return;
     }
     case AI_TF_SUB_66:  /* 0x516294 */
-        FUN_00516080_Route(this);
+        this->Route();
         FUN_00516250_NotSix(this);
         flags &= ~AI_TF_FLAG_10000; /* read after the calls, as the original does */
         byte34 = AI_TF_RUN_BYTE34_DONE;
@@ -343,7 +342,7 @@ void CAITaskForceSquad::Tick()
     if (state == AI_TF_STATE_SIX) {
         return;
     }
-    FUN_00516080_Route(this);
+    this->Route();
     FUN_00516150_Arg1(this, 1);
     SetState(AI_TF_STATE_SIX);
     byte34 = AI_TF_TICK_BYTE34;

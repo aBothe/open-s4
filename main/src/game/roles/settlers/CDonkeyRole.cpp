@@ -11,6 +11,7 @@
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
+#include "game/objects/CPile.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDonkeyRole.hpp"
@@ -537,7 +538,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         }
         SetTarget(settler, r35);
         game::roles::GoalTable::Send(settler, settler->Race(), 0xA4);
-        ((void (CC_THISCALL *)(void *, int, unsigned, int))0x0041A910)(obj4A, id, static_cast<unsigned>(target), 2);
+        static_cast<game::simulation::CPile *>(obj4A)->AddEntry(id, static_cast<int>(target), 2);
         field44 = static_cast<uint32_t>(target);
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj4C, 41))(obj4C, id);
         /* slot 15 of the pile takes no argument (the material); the push of the amount before it is slot 30's second */

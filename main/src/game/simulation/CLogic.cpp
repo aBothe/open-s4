@@ -313,7 +313,7 @@ void CLogic::Update()
 void CLogic::DtorBody()
 {
     *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
-    ((void (CC_THISCALL *)(void *))0x00415870)(&game::animals::CAnimalManager::Instance());
+    game::animals::CAnimalManager::Instance().ClearBlocks();
     ((void (CC_THISCALL *)(void *))0x0040E100)(&game::simulation::CDecoObjects::Instance());
     ((void (CC_THISCALL *)(void *))0x0041B1C0)(game::simulation::CPileManager::Instance());
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */

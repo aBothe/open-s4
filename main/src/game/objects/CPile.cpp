@@ -622,3 +622,47 @@ void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream)
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x41A400 (thiscall, one argument: an owner's id; ret 4): the object of that id (CObjectList) gets this pile's id (the word at +8,
+   zero-extended) through its virtual slot 29, one argument, which cleans it up (ret 4). The slot's eax is not kept. */
+void game::simulation::CPile::GivePileToOwner(uint32_t ownerId)
+{
+    ObjectBase *owner = CObjectList::Instance()[ownerId];
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 29))(owner, static_cast<uint32_t>(id));
+}
+
+/* 0x41A910 (thiscall, three arguments: the object id, the amount, the flag; ret 0xC): the four arguments of 0x41BAC0 are pushed in
+   the order flag, this pile's id, the object id, the negated amount (so 0x41BAC0 sees them as its first to fourth parameters).
+   Then 0x41A5F0 with the amount. Both are original functions (not rebuilt); the sub-record's class is not known. */
+void game::simulation::CPile::AddEntry(int objectId, int amount, int flag)
+{
+    ((void (CC_THISCALL *)(void *, int, uint32_t, int, int))0x0041BAC0)(subRecord, flag, static_cast<uint32_t>(id), objectId, -amount);
+    ((void (CC_THISCALL *)(void *, int))0x0041A5F0)(this, amount);
+}
+
+/* 0x41C050 (static; two stack arguments: the pile and the kind; ret 8; ecx is not read): forwards to 0x41AA70 (thiscall on the pile,
+   one argument, ret 4; not rebuilt) and returns its eax in full. */
+uint32_t game::simulation::CPile::ChangeKind(CPile *pile, int kind)
+{
+    return ((uint32_t (CC_THISCALL *)(void *, int))0x0041AA70)(pile, kind);
+}
+
+CC_THISCALL void S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32_t ownerId)
+{
+    self->GivePileToOwner(ownerId);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag)
+{
+    self->AddEntry(objectId, amount, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the static 0x41C050: ecx (the caller's role) is not read */
+CC_THISCALL uint32_t S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPile *pile, int kind)
+{
+    uint32_t result = game::simulation::CPile::ChangeKind(pile, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

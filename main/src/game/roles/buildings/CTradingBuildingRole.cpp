@@ -1,7 +1,7 @@
 /* CTradingBuildingRole.cpp - CTradingBuildingRole (CTradingBuildingRole.hpp): 0x43B3D0 (slot 2), 0x43B3B0 (slot 0), 0x43CA70 (slot 5),
    0x43C0B0 (slot 7), 0x43C100 (slot 8), 0x4415A0 (slot 11), 0x43C2B0 (slot 14), 0x43C440 (slot 17), 0x43C610 (slot 19),
    0x43B3C0 (slot 10), 0x43B390 (slot 13), 0x441640 (slot 23), 0x43B3A0 (slot 28), 0x43C180 (slot 12), 0x43C6F0 (slot 6),
-   0x43C8C0 (slot 3). Not rebuilt: see the header. */
+   0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
@@ -582,6 +582,35 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 
+/* 0x43D500 (thiscall, one argument: the value; ret 4; not virtual). The owner is the object of ownerId; it must be a building and the
+   list at +0x2AC must be set. Then 0x4B1680 runs on the list with (the owner's player, the value). The list's name is not known. */
+void game::roles::buildings::CTradingBuildingRole::NotifyOwnerList(uint32_t value)
+{
+    if (list2AC == nullptr)
+        return;
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner == nullptr || static_cast<uint8_t>(owner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
+        return;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B1680)(list2AC, static_cast<uint32_t>(owner->Player()), value);
+}
+
+/* 0x441750 (thiscall, two arguments: a, b; ret 8; not virtual). The same owner and list test as NotifyOwnerList. 0x4B1660 runs on the
+   list with (the owner's player, a, b). The list is read again for 0x4B16D0 (list, player) after that call, as the original does; when
+   it answers false (al = 0), 0x441D30 runs on the role. Then the owner gets RegisterForLogicUpdate(1) (0x470C70, rebuilt). */
+void game::roles::buildings::CTradingBuildingRole::NotifyOwnerListPair(uint32_t a, uint32_t b)
+{
+    if (list2AC == nullptr)
+        return;
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    if (owner == nullptr || static_cast<uint8_t>(owner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
+        return;
+    const uint32_t player = static_cast<uint32_t>(owner->Player());
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B1660)(list2AC, player, a, b);
+    if (((uint8_t (CC_THISCALL *)(void *, uint32_t))0x004B16D0)(list2AC, player) == 0)
+        ((void (CC_THISCALL *)(void *))0x00441D30)(this);
+    owner->RegisterForLogicUpdate(1);
+}
+
 /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header). The tables are
    43 signed bytes each (movsx in the original), the run at +0x257 is 8 bytes written as bools. */
 void game::roles::buildings::CTradingBuildingRole::Dump(msvc6::OStream &os)
@@ -659,5 +688,17 @@ void CC_THISCALL S4R_CTradingBuildingRole_Dump(game::roles::buildings::CTradingB
 void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag)
 {
     self->Slot22(object, static_cast<uint8_t>(flag));
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_NotifyOwnerList(game::roles::buildings::CTradingBuildingRole *self, uint32_t value)
+{
+    self->NotifyOwnerList(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::buildings::CTradingBuildingRole *self, uint32_t a, uint32_t b)
+{
+    self->NotifyOwnerListPair(a, b);
     S4R_NO_TAIL_JUMP();
 }

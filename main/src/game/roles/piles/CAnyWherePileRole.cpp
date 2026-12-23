@@ -23,7 +23,6 @@ using game::simulation::ObjectFlags;
 
 #define ORIG_41AA00(p)        ((void (CC_THISCALL *)(void *))0x00041AA00)(p)        /* ret 0 */
 #define ORIG_41B5E0(p, a)     ((uint32_t (CC_THISCALL *)(void *, unsigned))0x0041B5E0)(p, a) /* ret 4 */
-#define ORIG_41C050(p, a, b)  ((uint32_t (CC_THISCALL *)(void *, void *, void *))0x0041C050)(p, a, b) /* ret 8 */
 
 /* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
@@ -118,7 +117,7 @@ void CAnyWherePileRole::NoOpSlot8(void *a)
 /* 0x4195B0 (thiscall, two arguments; ret 8): virtual slot 18, forwards to 0x41C050 */
 uint32_t CAnyWherePileRole::Slot18(void *a, void *b)
 {
-    return ORIG_41C050(this, a, b);
+    return game::simulation::CPile::ChangeKind(static_cast<game::simulation::CPile *>(a), static_cast<int>(reinterpret_cast<uintptr_t>(b)));
 }
 
 /* 0x419470 (thiscall, one argument: the flags; ret 4): virtual slot 19, the scalar deleting destructor. The vtable is the

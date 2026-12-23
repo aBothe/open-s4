@@ -24,6 +24,14 @@ public:
     /* 0x515C40 (thiscall, no arguments, ret 0): pops the first queued target: target[0] = target[1], target[1] = target[2],
        target[2] = -1. */
     void PopTarget();
+
+    /* 0x516080 (thiscall, no arguments, ret 0; returns a bool): the route. ClearTargets (0x515C30) and ResolveTarget (0x515FD0) run
+       first; when ResolveTarget fails, or the child list is empty, the result is false. Else the start is the packed position of
+       the first member's object (ObjectPackedPosition of the member's id word), the goal is position50, and the flags are
+       (flags & 0xF) | 0x80. FindPath fills a 0x58-byte result (count +0xC, ring index +0x10, ring of 16 dwords at +0x14). When it
+       fails the result is false. Else the last up to three entries of the ring are copied to target[0..2], walking backwards from
+       the index while the count lasts; the function returns true. Used by CAITaskForceSquad and CTaskForceWarMachines. */
+    bool Route();
 };
 
 static_assert(offsetof(CAITaskForceEx, position50) == 0x50, "CAITaskForceEx::position50");
@@ -35,5 +43,6 @@ static_assert(sizeof(CAITaskForceEx) == 0x60, "CAITaskForceEx size");
 /* hook entry point (CAITaskForceEx.cpp). The task-force wrappers of CAITaskForce.cpp call it too. */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB70 (slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForceEx_PopTarget(game::ai::taskforce::CAITaskForce *self); /* 0x515C40 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CAITaskForceEx_Route_516080(game::ai::taskforce::CAITaskForceEx *self); /* 0x516080 (thiscall, no arguments, ret 0; bool) */
 
 #endif

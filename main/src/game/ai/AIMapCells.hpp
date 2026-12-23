@@ -25,6 +25,9 @@ uint32_t MapCellRecordNibble(game::map::CellIndex cell);
 uint32_t MapCellIsRock(game::map::CellIndex cell);
 /* 0x5080A0 (cdecl, two signed offsets): |a| + |b| when a and b have opposite signs, else the larger of |a| and |b| (the compare is signed) */
 int32_t MapCellDistance(int32_t a, int32_t b);
+/* 0x508C90 (cdecl, four arguments: the start's x and y (read only), the value and the ring index; ret 0): true when a cell of the
+   ring (its offsets from the start, on the map) has a record whose low word is the value. Needs a positive value. */
+bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range);
 }
 
 /* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */
@@ -39,6 +42,7 @@ int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int3
 int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask); /* 0x51CAE0 (cdecl, five arguments) */
 int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y); /* 0x509370 (cdecl, two pointer arguments) */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring); /* 0x508D50 (cdecl, four arguments, plain ret) */
+uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range); /* 0x508C90 (cdecl, four arguments, ret 0) */
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D150 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D180 (cdecl, four arguments) */

@@ -20,7 +20,6 @@ namespace {
 
 #define FUN_0050E530_Test        ((uint8_t (CC_CDECL *)(int, int))0x0050E530)         /* ret 0: (x, y); the result is in al */
 #define FUN_0050E6A0_Block       ((void (CC_CDECL *)(int, int))0x0050E6A0)            /* ret 0: (x, y), run when the test is set */
-#define FUN_0050E430_Block       ((void (CC_CDECL *)(int, int))0x0050E430)            /* ret 0: (x, y) of the block (second pass) */
 
 /* BBSupportDbgReport (stdcall, the import at 0x5C1054): (int, const char *, unsigned, const char *); it answers an int */
 #define BBSupportDbgReport_Import ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
@@ -54,6 +53,40 @@ void CAIResourceMap::Block(int x, int y)
     uint16_t *dst = reinterpret_cast<uint16_t *>(0x007DB3A8u + cell * 42u);
     for (int i = 0; i < 8; ++i)
         dst[i] = static_cast<uint16_t>(buckets[i]);
+}
+
+/* 0x50E430 (cdecl, two arguments x and y, ret 0): the second pass. Only when x < 64 and y < 64 (unsigned compares). The 3 by 3
+ * neighbourhood is walked row by row (dy = -1, 0, 1; the row is not range checked, so y = 0 reads the records before the table, as the
+ * original does), dx = -1, 0, 1 with x + dx below 64 (unsigned). Each neighbour record is 42 bytes at 0x7DB3A8 + 42 * cell; its eight
+ * words (0 .. 7) are added into eight 32-bit sums, and its byte +0x27 is ORed into a flag. The centre record gets the low words of the
+ * sums at +0x10 (eight words) and the flag at +0x28. The original's frame keeps the sums and the flag in a local area; no SEH frame. */
+void CAIResourceMap::SumNeighbours(int x, int y)
+{
+    if (static_cast<uint32_t>(x) >= 0x40u || static_cast<uint32_t>(y) >= 0x40u)
+        return;
+
+    uint32_t sums[8] = {};
+    uint32_t flagBits = 0;
+    const uint32_t centre = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
+    uint32_t rowBase = centre - 64u;
+    for (int row = 0; row < 3; ++row) {
+        for (int32_t dx = -1; dx <= 1; ++dx) {
+            if (static_cast<uint32_t>(x) + static_cast<uint32_t>(dx) >= 0x40u)
+                continue;
+            const uint32_t cell = rowBase + static_cast<uint32_t>(dx);
+            const uint8_t *record = reinterpret_cast<const uint8_t *>(0x007DB3A8u + 42u * cell);
+            for (int k = 0; k < 8; ++k)
+                sums[k] += *reinterpret_cast<const uint16_t *>(record + 2 * k);
+            flagBits |= record[0x27];
+        }
+        rowBase += 64u;
+    }
+
+    uint8_t *record = reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre);
+    uint16_t *words = reinterpret_cast<uint16_t *>(record + 0x10);
+    for (int k = 0; k < 8; ++k)
+        words[k] = static_cast<uint16_t>(sums[k]);
+    record[0x28] = static_cast<uint8_t>(flagBits);
 }
 
 /* 0x50EAC0 (cdecl, two arguments x and y in cells, ret 0). The block is (x >> 4, y >> 4); its record byte at 0x7DB3C8 + 42 * cell
@@ -147,7 +180,7 @@ void CAIResourceMap::Init()
         }
         for (int y = 0; y < blocks; ++y) {
             for (int x = 0; x < blocks; ++x)
-                FUN_0050E430_Block(x, y);
+                SumNeighbours(x, y);
         }
     }
     GAME_VAR(uint32_t, 0x00805EC0) = 1;
@@ -159,6 +192,13 @@ void CC_CDECL S4R_CAIResourceMap_Init()
 {
     game::ai::CAIResourceMap::Init();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+/* 0x50E430: thunk to CAIResourceMap::SumNeighbours (cdecl, two arguments; ret 0) */
+void CC_CDECL S4R_CAIResourceMap_SumNeighbours_50E430(int x, int y)
+{
+    game::ai::CAIResourceMap::SumNeighbours(x, y);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50E390: thunk to CAIResourceMap::Block (cdecl, two arguments; ret 0) */
