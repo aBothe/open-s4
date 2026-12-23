@@ -90,6 +90,10 @@ public:
     /* 0x41A5D0 (thiscall, one argument; ret 4; virtual slot 6): returns 0 (xor eax,eax). The argument is not read. */
     int32_t ReturnZero(int32_t unused);
 
+    /* 0x41A760 (thiscall, no arguments; plain ret): ((8 - amount byte) * 2 - the reserved room byte at +0x47) * 4000, a signed
+       score of the pile's free room. The name is a guess: its one caller (0x49D2EB) divides a shifted value by another one. */
+    int32_t RoomScore();
+
     /* 0x41A5E0 (thiscall, one argument; ret 4; virtual slot 8): a no-op. The name is a guess. */
     void NoOpSlot8(int32_t unused);
 
@@ -310,6 +314,7 @@ void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self);
 int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t unused); /* 0x41A5D0 */
+int32_t CC_THISCALL S4R_CPile_RoomScore(game::simulation::CPile *self); /* 0x41A760 (thiscall, no arguments, plain ret) */
 int32_t CC_THISCALL S4R_CPile_HasAvailable(game::simulation::CPile *self, int32_t unused1, int32_t unused2); /* 0x41A5C0 (ret 8) */
 void CC_THISCALL S4R_CPile_NoOpSlot8(game::simulation::CPile *self, int32_t unused); /* 0x41A5E0 */
 void CC_THISCALL S4R_CPile_QueueStepSlot16(game::simulation::CPile *self, int32_t objectId); /* 0x41A890 */

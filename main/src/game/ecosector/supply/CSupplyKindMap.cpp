@@ -500,3 +500,51 @@ void CC_FASTCALL S4R_CSupplyKindMap_DecrementNode(game::ecosector::supply::Suppl
 {
     game::ecosector::supply::CSupplyKindMap::DecrementNode(it);
 }
+
+/* 0x48EA10 (cdecl, ret 0): CSupplyKindMap::Leftmost, the walk to the left until the left child is the nil sentinel */
+game::ecosector::supply::SupplyKindNode *game::ecosector::supply::CSupplyKindMap::Leftmost(SupplyKindNode *node)
+{
+    SupplyKindNode *nil = SupplyKindMapNil::Node();
+    while (node->left != nil)
+        node = node->left;
+    return node;
+}
+
+/* 0x48E9B0 (thiscall, ret 4): CSupplyKindMap::RotateLeft. eax is y, the right child that takes x's place */
+game::ecosector::supply::SupplyKindNode *game::ecosector::supply::CSupplyKindMap::RotateLeft(SupplyKindNode *x)
+{
+    SupplyKindNode *y = x->right;
+    RotateLeftAt(map, x);
+    return y;
+}
+
+/* 0x48EA30 (thiscall, ret 4): CSupplyKindMap::RotateRight. eax is y, the left child that takes x's place */
+game::ecosector::supply::SupplyKindNode *game::ecosector::supply::CSupplyKindMap::RotateRight(SupplyKindNode *x)
+{
+    SupplyKindNode *y = x->left;
+    RotateRightAt(map, x);
+    return y;
+}
+
+game::ecosector::supply::SupplyKindNode *CC_CDECL S4R_CSupplyKindMap_Leftmost(game::ecosector::supply::SupplyKindNode *node)
+{
+    game::ecosector::supply::SupplyKindNode *r = game::ecosector::supply::CSupplyKindMap::Leftmost(node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateLeft(game::ecosector::supply::CSupplyKindMap *self,
+                                                                                   game::ecosector::supply::SupplyKindNode *x)
+{
+    game::ecosector::supply::SupplyKindNode *r = self->RotateLeft(x);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateRight(game::ecosector::supply::CSupplyKindMap *self,
+                                                                                    game::ecosector::supply::SupplyKindNode *x)
+{
+    game::ecosector::supply::SupplyKindNode *r = self->RotateRight(x);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

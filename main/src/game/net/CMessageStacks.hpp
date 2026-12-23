@@ -67,6 +67,13 @@ struct CMessageStacks {
        whose channel-0 stack has flag 0, the stack at channel (tick - tick658) is checked by CMessageStack::CountMatchesState (0x57D790); when that fails,
        the result is false and bit player is set in *mask. The mask is never cleared here. */
     bool CheckTick(int tick, uint32_t *mask);
+    /* 0x57e310 (thiscall, two stack arguments: the tick, the player (its low byte); ret 8; returns al) (name is a guess): with
+       diff = tick - tick658 below 1 the result is true; else it is the stack At(diff, player) whose state (+0x10) is not -1. */
+    bool HasStateAt(int tick, uint8_t player);
+    /* 0x57df90 (thiscall, one stack argument: the event; ret 4; returns al) (name is a guess): false when the event's tick (extra)
+       minus tick658 is below 0 or above the channel count; else the stack At(diff, player - 1) is searched for the event's message
+       number (handled) by the list scan at 0x57d7e0 (a thiscall with one byte argument, ret 4). */
+    bool HasQueuedMessage(engine::CEvn_Logic *ev);
     int  Tick() const { return tick654; }        /* used by CGameHost::Tick */
     int  Tick2() const { return tick658; }
 };
@@ -90,5 +97,7 @@ bool CC_THISCALL S4R_CMessageStacks_ChannelEmpty(game::net::CMessageStacks *self
 bool CC_THISCALL S4R_CMessageStacks_CheckTick(game::net::CMessageStacks *self, int tick, uint32_t *mask);             /* 0x57e350 (ret 8) */
 game::net::CMessageStack *CC_THISCALL S4R_CMessageStacks_Stack(game::net::CMessageStacks *self, int channel, int player); /* 0x57e0e0 (ret 8) */
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStacks_FrontOfFirstBusyStack(game::net::CMessageStacks *self, engine::CEvn_Logic *out); /* 0x57dfd0 (ret 4) */
+bool CC_THISCALL S4R_CMessageStacks_HasStateAt(game::net::CMessageStacks *self, int tick, uint32_t player); /* 0x57e310 (ret 8) */
+bool CC_THISCALL S4R_CMessageStacks_HasQueuedMessage(game::net::CMessageStacks *self, engine::CEvn_Logic *ev); /* 0x57df90 (ret 4) */
 
 #endif

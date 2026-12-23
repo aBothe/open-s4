@@ -56,6 +56,15 @@ struct MapTree {
        arguments, ret 8). *out = the successor of node; the return value is out. The node's value is not freed. */
     io::MapNode **EraseNode1(io::MapNode **out, io::MapNode *node);
     io::MapNode **EraseNode2(io::MapNode **out, io::MapNode *node);
+
+    /* 0x406810 (tree 2, nil g_nil2; thiscall, one argument: the pointer to the key; ret 4; eax = the node): VC6 lower_bound.
+       The result is the head when no key is >= the key. */
+    io::MapNode *LowerBound2(const uint32_t *key);
+
+    /* 0x406690 (tree 1, nil g_nil1) and 0x406840 (tree 2, nil g_nil2): VC6 _Lrotate of the node x (thiscall, one argument;
+       ret 4; eax = the right child y, which takes x's place). The same body as the rotation inside the erase. */
+    io::MapNode *RotateLeftNode1(io::MapNode *x);
+    io::MapNode *RotateLeftNode2(io::MapNode *x);
 };
 }
 
@@ -109,6 +118,8 @@ public:
     /* the tree helpers of the chunk trees (the nil node is the global of the tree, see io/CMapFile.cpp) */
     static void      IterInc1(io::MapNode **it);                  /* 0x4054A0 (thiscall, the iterator in ecx, ret 0) */
     static void      IterInc2(io::MapNode **it);                  /* 0x4069A0 (thiscall, ret 0) */
+    static void      IterDec1(io::MapNode **it);                  /* 0x406770 (thiscall, the iterator in ecx, ret 0): VC6 _Tree_iterator::operator-- (tree 1) */
+    static void      IterDec2(io::MapNode **it);                  /* 0x406940 (thiscall, ret 0): the same for tree 2 */
     static io::MapNode *TreeMin1(io::MapNode *node);              /* 0x405F00 (cdecl, one argument, ret 0) */
     static io::MapNode *TreeMin2(io::MapNode *node);              /* 0x4068A0 (cdecl, one argument, ret 0; eax = the node) */
     static void      ClearRoot1(io::MapNode *node);               /* 0x405C50 (thiscall, the tree in ecx is not read, ret 4) */
@@ -182,6 +193,11 @@ void CC_THISCALL S4R_CMapFile_WriteObject(io::CMapFile *self, unsigned id, unsig
 /* the tree helpers (io/CMapFile.cpp): the thiscall ones get the object (or the iterator) in ecx, unused where noted */
 void CC_THISCALL S4R_CMapFile_IterInc1(io::MapNode **it);                                  /* 0x4054a0 (ret 0) */
 void CC_THISCALL S4R_CMapFile_IterInc2(io::MapNode **it);                                  /* 0x4069a0 (ret 0) */
+void CC_THISCALL S4R_CMapFile_IterDec1(io::MapNode **it);                                  /* 0x406770 (ret 0) */
+void CC_THISCALL S4R_CMapFile_IterDec2(io::MapNode **it);                                  /* 0x406940 (ret 0) */
+io::MapNode *CC_THISCALL S4R_MapTree_LowerBound2(io::MapTree *self, const uint32_t *key); /* 0x406810 (ret 4) */
+io::MapNode *CC_THISCALL S4R_MapTree_RotateLeftNode1(io::MapTree *self, io::MapNode *x); /* 0x406690 (ret 4) */
+io::MapNode *CC_THISCALL S4R_MapTree_RotateLeftNode2(io::MapTree *self, io::MapNode *x); /* 0x406840 (ret 4) */
 io::MapNode *CC_CDECL S4R_CMapFile_TreeMin1(io::MapNode *node);                            /* 0x405f00 (cdecl, ret 0) */
 io::MapNode *CC_CDECL S4R_CMapFile_TreeMin2(io::MapNode *node);                            /* 0x4068a0 (cdecl, ret 0) */
 void CC_THISCALL S4R_CMapFile_ClearRoot1(void *ecx, io::MapNode *node);                    /* 0x405c50 (ret 4) */

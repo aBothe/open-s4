@@ -193,6 +193,32 @@ static void IterIncNode(MapNode **it, MapNode *nil)
         *it = y;
 }
 
+/* 0x406770 (tree 1, nil g_nil1) and 0x406940 (tree 2): VC6 _Tree_iterator::operator-- on *it. A red header-like node whose
+   parent's parent is itself moves to its right child; else the predecessor is the rightmost node of the left subtree, or
+   the first ancestor that is not a left child (the node itself when it has no left child). */
+static void DecNode(MapNode **it, MapNode *nil)
+{
+    MapNode *x = *it;
+    if (x->color == 0 && x->parent->parent == x) {
+        *it = x->right;
+        return;
+    }
+    if (x->left != nil) {
+        MapNode *y = x->left;
+        while (y->right != nil)
+            y = y->right;
+        *it = y;
+        return;
+    }
+    MapNode *child = x;
+    MapNode *y     = x->parent;
+    while (child == y->left) {
+        child = y;
+        y     = y->parent;
+    }
+    *it = y;
+}
+
 /* 0x405f00 (tree 1, nil g_nil1; cdecl, ret 0) and 0x4068a0 (tree 2): the leftmost node below node */
 static MapNode *MinNode(MapNode *node, MapNode *nil)
 {
@@ -478,6 +504,30 @@ void CMapFile::IterInc1(MapNode **it) { IterIncNode(it, g_nil1); }
 /* 0x4069a0: the same for tree 2 */
 void CMapFile::IterInc2(MapNode **it) { IterIncNode(it, g_nil2); }
 
+/* 0x406770: the iterator of tree 1 moves to its predecessor */
+void CMapFile::IterDec1(MapNode **it) { DecNode(it, g_nil1); }
+
+/* 0x406940: the same for tree 2 */
+void CMapFile::IterDec2(MapNode **it) { DecNode(it, g_nil2); }
+
+/* 0x406810 (tree 2, nil g_nil2; thiscall, one argument: the key pointer; ret 4): VC6 lower_bound. The search starts at the
+   root (head->parent); a node whose key is >= the key becomes the result and the search goes left, else right. The result
+   starts as the head (eax = head when nothing qualifies). */
+MapNode *io::MapTree::LowerBound2(const uint32_t *key)
+{
+    MapNode *result = head;
+    MapNode *node   = head->parent;
+    while (node != g_nil2) {
+        if (node->key >= *key) {
+            result = node;
+            node   = node->left;
+        } else {
+            node = node->right;
+        }
+    }
+    return result;
+}
+
 /* 0x405f00 (cdecl): the leftmost node below node, tree 1 */
 MapNode *CMapFile::TreeMin1(MapNode *node) { return MinNode(node, g_nil1); }
 
@@ -665,6 +715,22 @@ static MapNode **EraseNode(io::MapTree *tree, MapNode *nil, MapNode **out, MapNo
     return out;
 }
 
+/* 0x406690 (tree 1, nil g_nil1; thiscall, one argument: x; ret 4; eax = y): the left rotation of x, returns the right child */
+io::MapNode *io::MapTree::RotateLeftNode1(MapNode *x)
+{
+    MapNode *y = x->right;
+    RotateLeft(this, x, g_nil1);
+    return y;
+}
+
+/* 0x406840 (tree 2, nil g_nil2): the same for tree 2 */
+io::MapNode *io::MapTree::RotateLeftNode2(MapNode *x)
+{
+    MapNode *y = x->right;
+    RotateLeft(this, x, g_nil2);
+    return y;
+}
+
 io::MapNode **io::MapTree::EraseNode1(MapNode **out, MapNode *node) { return EraseNode(this, g_nil1, out, node); }
 
 io::MapNode **io::MapTree::EraseNode2(MapNode **out, MapNode *node) { return EraseNode(this, g_nil2, out, node); }
@@ -770,6 +836,26 @@ bool CC_THISCALL S4R_MapFileSub_OpenWithSivMap(io::MapFileSub *self, const MsvcS
 /* hook entry points of the tree helpers (the thiscall ones take the object or the iterator in ecx) */
 void CC_THISCALL S4R_CMapFile_IterInc1(MapNode **it) { CMapFile::IterInc1(it); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CMapFile_IterInc2(MapNode **it) { CMapFile::IterInc2(it); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMapFile_IterDec1(MapNode **it) { CMapFile::IterDec1(it); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMapFile_IterDec2(MapNode **it) { CMapFile::IterDec2(it); S4R_NO_TAIL_JUMP(); }
+MapNode *CC_THISCALL S4R_MapTree_LowerBound2(io::MapTree *self, const uint32_t *key)
+{
+    MapNode *r = self->LowerBound2(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode *CC_THISCALL S4R_MapTree_RotateLeftNode1(io::MapTree *self, MapNode *x)
+{
+    MapNode *r = self->RotateLeftNode1(x);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode *CC_THISCALL S4R_MapTree_RotateLeftNode2(io::MapTree *self, MapNode *x)
+{
+    MapNode *r = self->RotateLeftNode2(x);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 MapNode *CC_CDECL S4R_CMapFile_TreeMin1(MapNode *node)
 {
     MapNode *r = CMapFile::TreeMin1(node);

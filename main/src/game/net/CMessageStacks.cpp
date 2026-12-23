@@ -274,6 +274,41 @@ bool CC_THISCALL S4R_CMessageStacks_CheckTick(CMessageStacks *self, int tick, ui
     return r;
 }
 
+/* 0x57E310 (thiscall, two stack arguments: the tick, the player; ret 8; returns al) (name is a guess; see the header). */
+bool CMessageStacks::HasStateAt(int tick, uint8_t player)
+{
+    const int32_t diff = tick - tick658;
+    if (diff < 1)
+        return true;
+    return (*At(diff, player))->state != -1;
+}
+
+/* 0x57DF90 (thiscall, one stack argument: the event; ret 4; returns al) (name is a guess; see the header). The original's scan
+ * is the thiscall 0x57D7E0 with the message number as a byte argument. The index is player - 1 as a signed value, as in the original. */
+bool CMessageStacks::HasQueuedMessage(CEvn_Logic *ev)
+{
+    const int32_t index = static_cast<int32_t>(ev->player) - 1;
+    const int32_t diff  = static_cast<int32_t>(ev->extra - static_cast<uint32_t>(tick658));
+    if (diff < 0 || diff > channels)
+        return false;
+    CMessageStack *const s = *At(diff, index);
+    return ((bool(CC_THISCALL *)(void *, uint32_t))0x0057D7E0)(s, static_cast<uint32_t>(ev->handled));
+}
+
+bool CC_THISCALL S4R_CMessageStacks_HasStateAt(CMessageStacks *self, int tick, uint32_t player)
+{
+    const bool r = self->HasStateAt(tick, static_cast<uint8_t>(player));
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CMessageStacks_HasQueuedMessage(CMessageStacks *self, CEvn_Logic *ev)
+{
+    const bool r = self->HasQueuedMessage(ev);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x57E440 (ret 4) */
 void CMessageStacks::ResetPlayer(int player)
 {

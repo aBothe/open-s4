@@ -535,6 +535,21 @@ int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t 
     return result;
 }
 
+/* 0x41A760 (thiscall, no arguments; plain ret): ((8 - amountByte) * 2 - byte47) * 4000 (the original's lea/shl chain: x5 three
+   times is x125, shl 5 is x32). Both bytes are read zero-extended; the result is signed. The name is a guess. */
+int32_t game::simulation::CPile::RoomScore()
+{
+    const int32_t room = (8 - static_cast<int32_t>(amountByte)) * 2 - static_cast<int32_t>(byte47);
+    return static_cast<int32_t>(static_cast<uint32_t>(room) * 4000u);
+}
+
+int32_t CC_THISCALL S4R_CPile_RoomScore(game::simulation::CPile *self)
+{
+    const int32_t result = self->RoomScore();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x41A5C0 (direct call; thiscall, two arguments that are not read; ret 8): true when the amount byte (+0x45) is above the
  * byte at +0x46 (the available count of TakeAmount), as the original's cmp, sbb, neg sequence computes it */
 bool game::simulation::CPile::HasAvailable(int32_t unused1, int32_t unused2)

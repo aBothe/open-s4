@@ -52,6 +52,16 @@ struct CSupplyKindMap {
     static void IncrementNode(SupplyKindNode **it);
     /* 0x48EAC0 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order predecessor of *it */
     static void DecrementNode(SupplyKindNode **it);
+    /* 0x48EA10 (cdecl, one stack argument: the node; ret 0; eax = the leftmost node under it, the walk to the left until the
+       left child is the nil sentinel). The map's copy of CSupplyKindTable::Leftmost, on the map's nil (guess: unused by callers
+       that were seen). */
+    static SupplyKindNode *Leftmost(SupplyKindNode *node);
+    /* 0x48E9B0 (thiscall, one stack argument: the node x; ret 4; eax = y, the new subtree root): the left rotation around x, the
+       same code as RotateLeftAt of the insert fixup (CSupplyKindMap.cpp). */
+    SupplyKindNode *RotateLeft(SupplyKindNode *x);
+    /* 0x48EA30 (thiscall, one stack argument: the node x; ret 4; eax = y, the new subtree root): the right rotation around x,
+       the mirror of RotateLeft (the same code as RotateRightAt). */
+    SupplyKindNode *RotateRight(SupplyKindNode *x);
 };
 
 static_assert(sizeof(CSupplyKindMap) == 0x10, "CSupplyKindMap is 0x10 bytes");
@@ -81,5 +91,10 @@ void CC_THISCALL S4R_CSupplyKindMap_EraseSubtree(game::ecosector::supply::CSuppl
 game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_CopySubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *src, game::ecosector::supply::SupplyKindNode *parent); /* 0x48E680 */
 void CC_FASTCALL S4R_CSupplyKindMap_IncrementNode(game::ecosector::supply::SupplyKindNode **it);  /* 0x48E1E0 */
 void CC_FASTCALL S4R_CSupplyKindMap_DecrementNode(game::ecosector::supply::SupplyKindNode **it);  /* 0x48EAC0 */
+game::ecosector::supply::SupplyKindNode *CC_CDECL S4R_CSupplyKindMap_Leftmost(game::ecosector::supply::SupplyKindNode *node); /* 0x48EA10 (ret 0) */
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateLeft(game::ecosector::supply::CSupplyKindMap *self,
+    game::ecosector::supply::SupplyKindNode *x); /* 0x48E9B0 (ret 4) */
+game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_RotateRight(game::ecosector::supply::CSupplyKindMap *self,
+    game::ecosector::supply::SupplyKindNode *x); /* 0x48EA30 (ret 4) */
 
 #endif

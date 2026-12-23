@@ -94,6 +94,10 @@ public:
     /* 0x513290 (thiscall, four stack arguments: the record a, b, c, d; ret 0x10): PushRecordToChildren. The record is pushed
        (PushBack) onto the record vector of each child in kChildren, in child order; nothing when the child count is not positive. */
     void PushRecordToChildren(uint32_t a, uint32_t b, uint32_t c, uint32_t d);
+    /* 0x513260 (thiscall, four stack arguments: the agent, its number, a, b; ret 0x10): RegisterAgent (the name is a guess). The
+       agent's owner becomes this sector AI (CAIAgentEvalDefence::SetOwner, 0x5057D0), then the scheduler at the object of
+       kSectorRef + 0x1C takes the agent with the three numbers (0x503240, not rebuilt). The constructor calls it for thirteen agents. */
+    void RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b);
     /* 0x5122E0 (thiscall, one stack argument: the object id; ret 4): DefencePair (CAINormalSectorAI_DefencePair.cpp). Pairs the object
        with a partner from the towers list (TakeNode with kind 2, limit 9999). The result in eax differs per exit and no caller reads it. */
     void DefencePair(uint32_t id);
@@ -258,5 +262,6 @@ void CC_THISCALL S4R_CAINormalSectorAI_DefencePair(game::ai::sectors::CAINormalS
 void CC_THISCALL S4R_CAINormalSectorAI_TakeNearestForList(game::ai::sectors::CAINormalSectorAI *self, uint32_t packedPos, uint32_t listIndex, uint32_t onlyIfEmpty); /* 0x510970 (thiscall, ret 0xC) */
 uint32_t CC_THISCALL S4R_CAINormalSectorAI_DefencePosition(const game::ai::sectors::CAINormalSectorAI *self, uint32_t packedPos); /* 0x510A50 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAINormalSectorAI_RegisterAgent(game::ai::sectors::CAINormalSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x513260 (thiscall, ret 0x10) */
 
 #endif

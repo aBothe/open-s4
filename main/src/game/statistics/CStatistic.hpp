@@ -183,6 +183,22 @@ struct CStatistic {
     /* the fighting strength of a player: the value at +0xBC0 of the record, set by S4R_PlayerStat_Update (read by the script
        command GetOffenceFightingStrength). Players 1..8 only. */
     int         PlayerFightingStrength(int player);
+
+    /* 0x4B8D40 (thiscall, no arguments; ret 0): Reset, then the two statistic passes 0x4B9F50 and 0x4BA040 (UpdatePlayers) on
+       this, in that order. The names of the two passes are not known; they are called through their addresses. */
+    void        ResetAll();
+    /* 0x4B9560 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0x764 + 4 * kind of the player's
+       block (stride 0x1128). The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerKindWord764(uint32_t player, uint32_t kind);
+    /* 0x4B9470 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0x614 + 4 * kind of the player's
+       block (stride 0x1128): the kind table that AddToKindCounters adds to. The name is a guess. */
+    uint32_t    PlayerKindWord614(uint32_t player, uint32_t kind);
+    /* 0x4B91F0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0x114 + 4 * slot of the player's
+       block (stride 0x1128): the slot table that CountPlayerSlot counts in. The name is a guess. */
+    uint32_t    PlayerSlotWord114(uint32_t player, uint32_t slot);
+    /* 0x4B97D0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0xB84 + 4 * slot of the player's
+       block (stride 0x1128): the third slot table of AddToSlotTable3. The name is a guess. */
+    uint32_t    PlayerSlotWordB84(uint32_t player, uint32_t slot);
 };
 }
 
@@ -278,5 +294,16 @@ uint32_t CC_THISCALL S4R_CStatistic_StartKindCount(game::statistics::CStatistic 
 
 /* 0x4B9BD0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::SetFightingStrength */
 void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::statistics::CStatistic *self, int player, int value);
+
+/* 0x4B8D40 (thiscall, no arguments; ret 0): thunk to CStatistic::ResetAll */
+void CC_THISCALL S4R_CStatistic_ResetAll(game::statistics::CStatistic *self);
+/* 0x4B9560 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerKindWord764 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerKindWord764(game::statistics::CStatistic *self, uint32_t player, uint32_t kind);
+/* 0x4B9470 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerKindWord614 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerKindWord614(game::statistics::CStatistic *self, uint32_t player, uint32_t kind);
+/* 0x4B91F0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerSlotWord114 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWord114(game::statistics::CStatistic *self, uint32_t player, uint32_t slot);
+/* 0x4B97D0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerSlotWordB84 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWordB84(game::statistics::CStatistic *self, uint32_t player, uint32_t slot);
 
 #endif

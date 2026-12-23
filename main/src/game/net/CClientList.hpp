@@ -23,6 +23,9 @@ struct CClientList {
     /* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603C74, the scalar deleting
        destructor: DestructBody (0x572E60), then game_delete when bit 0 of the flags is set. */
     CClientList *ScalarDeleting(uint8_t flags);
+    /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set, and true for
+       an empty list. The name is a guess: the byte is read as a flag and nothing else is named yet. */
+    bool AllFlagged() const;
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -33,5 +36,6 @@ static_assert(offsetof(CClientList, capacityEnd) == 0x10, "capacityEnd");
 bool CC_THISCALL S4R_CClientList_Remove(game::net::CClientList *self, unsigned addr);
 void CC_THISCALL S4R_CClientList_DestructBody(game::net::CClientList *self); /* 0x572E60 (ret 0) */
 game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CClientList *self, uint8_t flags); /* 0x572E40 (ret 4) */
+bool CC_THISCALL S4R_CClientList_AllFlagged(const game::net::CClientList *self); /* 0x5732B0 (ret 0) */
 
 #endif

@@ -43,3 +43,45 @@ CClient *CC_THISCALL S4R_CClient_ScalarDeleting(CClient *self, uint8_t flags)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x572CE0 (thiscall, one argument: the source client; ret 4; returns this): the copy constructor */
+CClient *CClient::CopyConstruct(const CClient *src)
+{
+    StoreVtable<0x00603B98u>(this);
+    address = src->address;
+    f10     = src->f10;
+    f14     = src->f14;
+    f1c     = src->f1c;
+    f0c     = 0;
+    b04     = src->b04;
+    return this;
+}
+
+CClient *CC_THISCALL S4R_CClient_CopyConstruct(CClient *self, const CClient *src)
+{
+    CClient *result = self->CopyConstruct(src);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x572D20 (thiscall, two stack arguments: the address and arg2; ret 8; returns this): the constructor. timeGetTime is
+   read through the import slot 0x5C194C, as CGameHost_Session.cpp does. */
+CClient *CClient::Construct(unsigned addr, unsigned arg2)
+{
+    f14 = 0;
+    StoreVtable<0x00603B98u>(this);
+    address = addr;
+    f10     = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))(); /* timeGetTime */
+    f14     = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))(); /* timeGetTime */
+    f1c     = arg2;
+    f0c     = 0;
+    b04     = 0;
+    return this;
+}
+
+CClient *CC_THISCALL S4R_CClient_Construct(CClient *self, unsigned addr, unsigned arg2)
+{
+    CClient *result = self->Construct(addr, arg2);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

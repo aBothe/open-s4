@@ -435,6 +435,31 @@ bool CDonkeyRole::CanAcceptKind(int32_t kind)
     return false;
 }
 
+/* 0x448C50 (thiscall, one argument: the kind; ret 4; returns int). See CDonkeyRole.hpp. The name is a guess. */
+int CDonkeyRole::KindFreeCapacity(int32_t kind)
+{
+    int32_t total = 0;
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) == static_cast<uint32_t>(kind)) {
+            const int32_t room = static_cast<int32_t>(8u - entries[k].first);
+            if (room > 0)
+                total += room;
+        }
+    }
+    return total;
+}
+
+/* 0x448C90 (thiscall, no arguments; ret 0; returns int). See CDonkeyRole.hpp. The name is a guess. */
+int CDonkeyRole::EmptyRecordCapacity()
+{
+    int total = 0;
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) == 0)
+            total += 8;
+    }
+    return total;
+}
+
 /* 0x448CB0 (thiscall, no arguments; ret 0; returns bool). See CDonkeyRole.hpp. The name is a guess. The byte +0x68 (entries[1].byte08)
    picks the test: set, the counts are summed in order; clear, every record needs a key and 8 - count not positive. */
 bool CDonkeyRole::IsLoadFull()
@@ -1210,6 +1235,22 @@ bool CC_THISCALL S4R_CDonkeyRole_CanAcceptKind(game::roles::settlers::CDonkeyRol
 bool CC_THISCALL S4R_CDonkeyRole_IsLoadFull(game::roles::settlers::CDonkeyRole *self)
 {
     const bool result = self->IsLoadFull();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook entry of CDonkeyRole::KindFreeCapacity (0x448C50, thiscall, one argument; ret 4) */
+int CC_THISCALL S4R_CDonkeyRole_KindFreeCapacity(game::roles::settlers::CDonkeyRole *self, int32_t kind)
+{
+    const int result = self->KindFreeCapacity(kind);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+/* the hook entry of CDonkeyRole::EmptyRecordCapacity (0x448C90, thiscall, no arguments; ret 0) */
+int CC_THISCALL S4R_CDonkeyRole_EmptyRecordCapacity(game::roles::settlers::CDonkeyRole *self)
+{
+    const int result = self->EmptyRecordCapacity();
     S4R_NO_TAIL_JUMP();
     return result;
 }

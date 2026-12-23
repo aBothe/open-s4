@@ -887,6 +887,77 @@ void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::statistics::CStatistic
     self->SetFightingStrength(player, value);
 }
 
+/* 0x4B8D40 (thiscall, ret 0): Reset, then the passes at 0x4B9F50 and 0x4BA040 (UpdatePlayers), on this */
+void game::statistics::CStatistic::ResetAll()
+{
+    Reset();
+    ((void (CC_THISCALL *)(void *))0x004B9F50)(this);
+    S4R_Statistic_UpdatePlayers(reinterpret_cast<char *>(this));
+}
+
+/* 0x4B9560 (thiscall, ret 8): the dword at +0x764 + 4 * kind of the player's block; the index is kind + 0x44A * player */
+uint32_t game::statistics::CStatistic::PlayerKindWord764(uint32_t player, uint32_t kind)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x764u + 4u * kind);
+}
+
+/* 0x4B9470 (thiscall, ret 8): the dword at +0x614 + 4 * kind of the player's block */
+uint32_t game::statistics::CStatistic::PlayerKindWord614(uint32_t player, uint32_t kind)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x614u + 4u * kind);
+}
+
+/* 0x4B91F0 (thiscall, ret 8): the dword at +0x114 + 4 * slot of the player's block */
+uint32_t game::statistics::CStatistic::PlayerSlotWord114(uint32_t player, uint32_t slot)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x114u + 4u * slot);
+}
+
+/* 0x4B97D0 (thiscall, ret 8): the dword at +0xB84 + 4 * slot of the player's block */
+uint32_t game::statistics::CStatistic::PlayerSlotWordB84(uint32_t player, uint32_t slot)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xB84u + 4u * slot);
+}
+
+/* 0x4B8D40: thunk to CStatistic::ResetAll (thiscall, ret 0) */
+void CC_THISCALL S4R_CStatistic_ResetAll(game::statistics::CStatistic *self)
+{
+    self->ResetAll();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B9560: thunk to CStatistic::PlayerKindWord764 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerKindWord764(game::statistics::CStatistic *self, uint32_t player, uint32_t kind)
+{
+    const uint32_t result = self->PlayerKindWord764(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9470: thunk to CStatistic::PlayerKindWord614 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerKindWord614(game::statistics::CStatistic *self, uint32_t player, uint32_t kind)
+{
+    const uint32_t result = self->PlayerKindWord614(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B91F0: thunk to CStatistic::PlayerSlotWord114 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWord114(game::statistics::CStatistic *self, uint32_t player, uint32_t slot)
+{
+    const uint32_t result = self->PlayerSlotWord114(player, slot);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B97D0: thunk to CStatistic::PlayerSlotWordB84 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWordB84(game::statistics::CStatistic *self, uint32_t player, uint32_t slot)
+{
+    const uint32_t result = self->PlayerSlotWordB84(player, slot);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4BA120: CStatistic::Update; once in a game, when the settings' +0x2C0 is positive, the 0xAC bytes
    at +0xA08 of each of the 9 records are copied to +0x107C */
 void CC_THISCALL S4R_Statistic_Update(char *self)

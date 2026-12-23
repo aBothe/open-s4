@@ -851,3 +851,21 @@ void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(CAINormalSectorAI *self,
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
 }
+
+/* 0x513260 (thiscall, four stack arguments: the agent, its number, a, b; ret 0x10): RegisterAgent, see the header. The order is
+   the original's: the agent's owner is set first (CAIAgentEvalDefence::SetOwner, 0x5057D0), then the scheduler at the object of
+   kSectorRef + 0x1C takes the agent (0x503240, still original). The thirteen calls of the constructor pass the same numbers. */
+void CAINormalSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b)
+{
+    reinterpret_cast<agents::CAIAgentEvalDefence *>(agent)->SetOwner(this);
+    char *sectorRef = *reinterpret_cast<char **>(reinterpret_cast<char *>(this) + kSectorRef);
+    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00503240u)(sectorRef + 0x1C, agent, number, a, b);
+}
+
+/* 0x513260: thunk to CAINormalSectorAI::RegisterAgent (thiscall, four stack arguments, ret 0x10) */
+void CC_THISCALL S4R_CAINormalSectorAI_RegisterAgent(CAINormalSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b)
+{
+    self->RegisterAgent(agent, number, a, b);
+    /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}

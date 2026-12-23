@@ -78,3 +78,22 @@ CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(CClientList *self, uint8
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set. The list starts
+   at first; an empty list (a null first) gives true, as the original does. The name is a guess. */
+bool CClientList::AllFlagged() const
+{
+    if (!first)
+        return true;
+    for (const CClient *c = first; c != last; c++)
+        if (c->b04 == 0)
+            return false;
+    return true;
+}
+
+bool CC_THISCALL S4R_CClientList_AllFlagged(const CClientList *self)
+{
+    bool result = self->AllFlagged();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
