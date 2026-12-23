@@ -1,4 +1,5 @@
-# usage: python -I tools\test\unit_diff.py [S4_Main.exe] [build\S4Rebuild.dll]
+# usage: python -I tools\test\unit_diff.py [S4_Main.exe] [build\S4Rebuild.dll] [-j workers]
+# The cases are shared out among -j processes (default 4) at idle priority; -j 1 runs them all in this process.
 # Differential unit test of small rebuilt functions, run in a CPU emulator (no game is started; needs pefile and unicorn).
 # Each scenario runs twice: on the untouched exe, and with the DLL's kHooks entries patched in as the launcher does.
 # Compared per call: the return value (eax), the stack pointer after the call, the callee-saved registers, and the memory
@@ -11,7 +12,7 @@
 #   the cursor owner search 0x458000 (ring scan over the grid and the object table)
 #   the entry object chain sum 0x49A960 (linked chain of objects, vtable slot 0x28)
 #   the site search of CBuildingLists 0x427610 (random sites, records and grids; its callees are stubs in both runs)
-import random, struct, sys, os
+import collections, json, random, struct, subprocess, sys, os
 import pefile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rebuilt_entries import rebuilt_entries
@@ -20,6 +21,26 @@ from unicorn import x86_const as X
 
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(os.path.dirname(here))
+JOBS = 4
+if '-j' in sys.argv:
+    i = sys.argv.index('-j')
+    JOBS = int(sys.argv[i + 1])
+    del sys.argv[i:i + 2]
+SHARD = os.environ.get('UNIT_DIFF_SHARD')       # "k/n" in a worker process
+SHARD_K, SHARD_N = (int(v) for v in SHARD.split('/')) if SHARD else (0, 1)
+LOW_PRIORITY = getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0)  # Windows "Low": the machine stays usable
+STATS = collections.Counter()
+case_number = 0
+
+
+def mine():
+    """True when the next case is this process's: the cases are dealt out in turn, so every worker builds the same
+    random parameters and runs its share."""
+    global case_number
+    case_number += 1
+    return case_number % SHARD_N == SHARD_K
+
+
 EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
 DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
 
@@ -1297,6 +1318,36 @@ def cluster_pair(case):
     return pair
 
 
+def report(count, allok, stats):
+    for key in sorted(stats):
+        print(key % stats[key] if '%d' in key else '%s: %d times' % (key, stats[key]))
+    print('%d scenarios' % count)
+    print('ALL IDENTICAL' if allok else 'FAILURES')
+
+
+def run_parallel():
+    """Starts JOBS copies of this script, one share of the cases each, and sums their results."""
+    cmd = [sys.executable, '-I', os.path.abspath(__file__), EXE, DLL, '-j', '1']
+    workers = [subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, creationflags=LOW_PRIORITY,
+                                env=dict(os.environ, UNIT_DIFF_SHARD='%d/%d' % (k, JOBS))) for k in range(JOBS)]
+    count, allok, stats = 0, True, collections.Counter()
+    for worker in workers:
+        out = worker.communicate()[0]
+        finished = False
+        for line in out.splitlines():
+            if line.startswith('SHARD '):
+                n, ok, s = json.loads(line[6:])
+                count, allok, finished = count + n, allok and ok, True
+                stats.update(s)
+            else:
+                print(line)
+        if not finished:
+            print('a worker stopped before its end (exit %s)' % worker.returncode)
+            allok = False
+    report(count, allok, stats)
+    return 0 if allok else 1
+
+
 def main():
     rnd = random.Random(1)
     allok = True
@@ -1305,6 +1356,8 @@ def main():
         for size in (0, 1, 4, 12, 100):
             for per in (0, 1, 16):
                 for debug in (0, 1, 0x100):
+                    if not mine():
+                        continue
                     pair = [scenario_blockpool(Machine(r), addr, size, per, debug) for r in (False, True)]
                     allok &= compare('BlockPool %X size %d per %d debug %X' % (addr, size, per, debug), pair)
                     count += 1
@@ -1321,6 +1374,8 @@ def main():
         grid_vals = [rnd.randrange(0, 4) for _ in range(8)]
         owners = [rnd.randrange(0, 1 << 32) for _ in range(8)]
         owners = [(o & 0xFFFF0000) | rnd.randrange(0, 4) for o in owners]
+        if not mine():
+            continue
         pair = [scenario_pair(Machine(r), 5, 9, objs, slot_ret, grid_vals, owners) for r in (False, True)]
         allok &= compare('ObjectPairOwner trial %d' % trial, pair)
         count += 1
@@ -1328,10 +1383,11 @@ def main():
         for trial in range(6):
             a, b = rnd.randrange(0, 1 << 32), rnd.randrange(0, 1 << 32)
             ident = rnd.choice([3, 7, 12])
+            if not mine():
+                continue
             pair = [scenario_forward(Machine(r), index, a, b, ident) for r in (False, True)]
             allok &= compare('forwarder %X trial %d' % (FORWARDERS[index], trial), [(p[0], p[1]) for p in pair])
             count += 1
-    cursor_hits = 0
     for trial in range(120):
         r = random.Random(1000 + trial)
         width = r.randrange(2, 7)
@@ -1341,13 +1397,13 @@ def main():
         recs = [r.randrange(0, 6) if r.random() < 0.8 else 0 for _ in range(64)]
         owner_bytes = [r.randrange(0, 4) for _ in range(6)]
         player = r.randrange(0, 4)
+        if not mine():
+            continue
         pair = [scenario_cursor(Machine(x), fields, width, grid_vals, recs, owner_bytes, player) for x in (False, True)]
         if pair[0]:
-            cursor_hits += 1
+            STATS['cursor trials that returned an object: %d of 120'] += 1
         allok &= compare('cursor owner 0x458000 trial %d' % trial, pair)
         count += 1
-    print('cursor trials that returned an object: %d of 120' % cursor_hits)
-    chain_hits = 0
     for trial in range(120):
         r = random.Random(2000 + trial)
         self_ids = [r.randrange(0, 9) for _ in range(4)]
@@ -1356,13 +1412,13 @@ def main():
             nxt = r.choice([0] + list(range(oid + 1, 9)))   # strictly increasing chains: no cycles
             objects[oid] = (r.randrange(0, 0x10000), nxt)
         index = r.randrange(0, 4)
+        if not mine():
+            continue
         pair = [scenario_chain(Machine(x), self_ids, objects, index) for x in (False, True)]
         if pair[0]:
-            chain_hits += 1
+            STATS['chain trials with a nonzero sum: %d of 120'] += 1
         allok &= compare('chain sum 0x49A960 trial %d' % trial, pair)
         count += 1
-    print('chain trials with a nonzero sum: %d of 120' % chain_hits)
-    cmd_sent = 0
     for trial in range(120):
         r = random.Random(3000 + trial)
         width = r.randrange(2, 7)
@@ -1376,14 +1432,14 @@ def main():
             chain[oid] = (r.randrange(0, 0x10000), r.choice([0] + list(range(oid + 1, 9))))
         flag = r.choice([0, 1, 0x100])
         engine_mode = r.choice([0, 1, 2, 3])
+        if not mine():
+            continue
         pair = [scenario_command(Machine(x), fields, width, grid_vals, recs, player, trial, chain, flag, engine_mode, trial)
                 for x in (False, True)]
         if pair[0][2]:
-            cmd_sent += 1
+            STATS['command trials that sent an event: %d of 120'] += 1
         allok &= compare('command 0x457800 trial %d' % trial, pair)
         count += 1
-    print('command trials that sent an event: %d of 120' % cmd_sent)
-    settler_hits = 0
     for trial in range(120):
         r = random.Random(4000 + trial)
         width = r.randrange(2, 7)
@@ -1398,67 +1454,91 @@ def main():
         flag = r.choice([0, 1, 0x100])
         engine_mode = r.choice([0, 1, 2, 3])
         c_value = r.randrange(0, 4)
+        if not mine():
+            continue
         pair = [scenario_command(Machine(x), fields, width, grid_vals, recs, player, trial, chain, flag, engine_mode, trial,
                                  target=0x457620, size=0xA0, c_value=c_value) for x in (False, True)]
         if pair[0][2]:
-            settler_hits += 1
+            STATS['settler command trials that sent an event: %d of 120'] += 1
         allok &= compare('settler command 0x457620 trial %d' % trial, pair)
         count += 1
-    print('settler command trials that sent an event: %d of 120' % settler_hits)
-    lookup_hits = 0
     for key in list(range(0, 0x60)) + [0x30, 0x32, 0x31, 0x2E, 0x2F, 0xFFFF]:
+        if not mine():
+            continue
         pair = [scenario_lookup(Machine(x), key, key) for x in (False, True)]
         if pair[0]:
-            lookup_hits += 1
+            STATS['lookup keys with a nonzero value: %d'] += 1
         allok &= compare('lookup 0x49BEB0 key %X' % key, pair)
         count += 1
-    print('lookup keys with a nonzero value: %d' % lookup_hits)
-    site_results = {}
     for trial in range(400):
         setup = make_site_setup(random.Random(5000 + trial))
+        if not mine():
+            continue
         pair = scenario_site_pair(setup)
-        site_results[pair[0][0]] = site_results.get(pair[0][0], 0) + 1
+        STATS['site search returned %s (exe run)' % pair[0][0]] += 1
         allok &= compare('site search 0x427610 trial %d' % trial, pair)
         count += 1
-    print('site search return values (exe run): %s' % sorted(site_results.items()))
-    fp_outcomes = {}
     for trial in range(300):
+        if not mine():
+            continue
         flags, pair = fp_trial(7000 + trial)
         key = pair[0][0] if pair[0][0] == 'exception' else 'return %d' % pair[0][0]
-        fp_outcomes[key] = fp_outcomes.get(key, 0) + 1
+        STATS['FindPath outcome %s (exe run)' % key] += 1
         allok &= compare('FindPath 0x518730 trial %d flags %X' % (trial, flags), pair)
-    print('FindPath outcomes (exe run): %s' % sorted(fp_outcomes.items(), key=str))
     for i, case in enumerate(removeid_cases()):
+        if not mine():
+            continue
         allok &= compare('RemoveId 0x4AF230 case %d %r' % (i, case[2]), removeid_pair(case))
     for i, case in enumerate(clearids_cases()):
+        if not mine():
+            continue
         allok &= compare('ClearIds 0x4B0240 case %d ids %r' % (i, case[0]), clearids_pair(case))
     for case in small_member_cases():
+        if not mine():
+            continue
         allok &= compare('small member 0x%06X mode %d flag69 %d' % (case[0], case[1], case[2]), small_member_pair(case))
     for value, lo, hi in clamp_cases():
+        if not mine():
+            continue
         pair = []
         for dll in (False, True):
             pair.append(scenario_clamp(Machine(dll), value, lo, hi))
         allok &= compare('ClampToRange 0x4AFE70 value %d lo %d hi %d' % (value, lo, hi), pair)
     for index, value in record_kind_cases():
+        if not mine():
+            continue
         pair = [scenario_record_kind(Machine(dll), index, value) for dll in (False, True)]
         allok &= compare('RecordKindIsSeven 0x4262C0 index %d value %d' % (index, value), pair)
     for i, case in enumerate(reset_member_cases()):
+        if not mine():
+            continue
         allok &= compare('reset member 0x%06X case %d ids %r' % (case[0], i, case[1]), reset_member_pair(case))
     for i, case in enumerate(send_cases()):
+        if not mine():
+            continue
         allok &= compare('send member 0x%06X case %d' % (case[0], i), send_pair(case))
     for i, case in enumerate(table_member_cases()):
+        if not mine():
+            continue
         allok &= compare('table member 0x%06X case %d' % (case[0], i), table_member_pair(case))
     for i, case in enumerate(register_cases()):
+        if not mine():
+            continue
         allok &= compare('register member 0x%06X callee 0x%06X flag69 %d' % (case[0], case[1], case[3]), register_pair(case))
     for i, case in enumerate(cluster_cases()):
+        if not mine():
+            continue
         allok &= compare('cluster member %s case %d' % (case[0], i), cluster_pair(case))
-    budget_port = fp_port_budget_address()
-    for i, row in enumerate(fp_budget_chains(budget_port, 40)):
-        allok &= compare('budget callback 0x519160 chain %d' % i, row)
-    print('%d scenarios' % count)
-    print('ALL IDENTICAL' if allok else 'FAILURES')
+    if mine():
+        budget_port = fp_port_budget_address()
+        for i, row in enumerate(fp_budget_chains(budget_port, 40)):
+            allok &= compare('budget callback 0x519160 chain %d' % i, row)
+    if SHARD:
+        print('SHARD ' + json.dumps([count, allok, STATS]))
+    else:
+        report(count, allok, STATS)
     return 0 if allok else 1
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(run_parallel() if JOBS > 1 and not SHARD else main())
