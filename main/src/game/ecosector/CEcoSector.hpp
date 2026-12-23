@@ -72,6 +72,19 @@ public:
        KeyValueStep(3, a) and then KeyValueStep(2, b), with a and b the clamped deficits of words2A and words28 (see the .cpp). */
     void StepEachSlot();
 
+    /* 0x49DA90 (thiscall, one stack argument: a byte; ret 4): true when Word24(1) (the word at +0x26) is above word22 + word20,
+       plus byte1E when the argument is nonzero (the original returns it in al; the caller reads the low byte) */
+    uint8_t ExceedsLimit(uint8_t withByte1E);
+    /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
+       role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then word22 goes up by one */
+    void MoveToSlot(uint32_t id, int32_t kind);
+    /* 0x49B870 (thiscall, three stack arguments: the slot, x and y; ret 0xC): the object of the slot's chain with flag 0x1000 that is
+       nearest to (x, y) by game::map::HexDistance of the differences; returns its id, or 0 when none has the flag */
+    int32_t NearestFlagged(int32_t slot, int32_t x, int32_t y);
+    /* 0x49B8F0 (thiscall, two stack arguments: the object id and the kind; ret 8): the nearest flagged object of the kind's slot to
+       the object's position leaves its slot, takes the id (GiveOwnIdTo) and gets event 1 through slot 20; returns its id, or 0 */
+    uint32_t ClaimNearest(uint32_t objectId, int32_t kind);
+
     /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
        the pile, not rebuilt) gives a value; when it is nonzero, 0x49B780 (thiscall, two arguments: the pile's word +8, that value;
        ret 8; not rebuilt) runs. The name is a guess from the callers' comments ("the sector object's produce"). The eax left by the
@@ -187,6 +200,10 @@ void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSec
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
+uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */
+void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind); /* 0x49A8A0 (ret 8) */
+int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToBytes358(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DBB0 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey398(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DC50 */
 void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DD80 */

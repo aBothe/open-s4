@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "util/DumpEscapedChar.hpp"
 #include "util/TSparseMapU8.hpp"
 #include "CGuiEventHandler.hpp"
 #include "game/ai/SAIBuildingChainCursor.hpp"
@@ -26,6 +27,7 @@
 #include "game/net/CNet_Event.hpp"
 #include "io/IFSNode.hpp"
 #include "config/TStaticConfigIntArray.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "CClipboard.hpp"
 #include "game/persistence/SerialError.hpp"
@@ -5077,6 +5079,32 @@ static const hooks::Hook kHooks[] = {
     {0x0043CC40, {0x56, 0x8B, 0xF1, 0x66, 0x8B}, (void *)S4R_CTradingBuildingRole_SetWord17C, "game::roles::buildings::CTradingBuildingRole::SetWord17C (0x43CC40)"},
     {0x0043D3A0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CTradingBuildingRole_AddToTable180, "game::roles::buildings::CTradingBuildingRole::AddToTable180 (0x43D3A0)"},
     {0x0043D540, {0x55, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CTradingBuildingRole_RefreshTable1D6Entry, "game::roles::buildings::CTradingBuildingRole::RefreshTable1D6Entry (0x43D540)"},
+    {0x0051CDB0, {0x81, 0xEC, 0xF0, 0x00, 0x00}, (void *)S4R_AIMapCell_EnemyInArea_51CDB0, "game::ai::AIMapCell::EnemyInArea (0x51CDB0; cdecl; five arguments; returns al)"},
+    {0x0046BCD0, {0x8B, 0xD1, 0x57, 0xB9, 0x51}, (void *)S4R_ClearOwnerTables, "game::simulation::ClearOwnerTables (0x46BCD0; thiscall; ret 0)"},
+    {0x00428390, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CBuildingLists_CountChainAtKey428390, "game::buildings::CBuildingLists::CountChainAtKey (0x428390; thiscall; ret 0x14)"},
+    {0x0041A320, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CPile_ReplaceRole41A320, "game::simulation::CPile::ReplaceRole (0x41A320; thiscall; ret 4)"},
+    {0x004A1B00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify, "game::ecosector::CEcoSectorManager::ChangeTransportPriorityAndNotify (0x4A1B00; cdecl)"},
+    {0x0057C880, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CNetGame_SendNetMessage, "game::net::CNetGame::SendNetMessage (0x57C880; thiscall; ret 0x10)"},
+    {0x00454700, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectBase_GiveOwnIdTo, "game::simulation::ObjectBase::GiveOwnIdTo (0x454700; thiscall; ret 4)"},
+    {0x0040E8D0, {0x8B, 0x44, 0x24, 0x14, 0x53}, (void *)S4R_CDecoObjects_MarkCell, "game::simulation::CDecoObjects::MarkCell (0x40E8D0; thiscall; ret 0x14)"},
+    {0x0040BAA0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_DumpEscapedChar, "util::DumpEscapedChar (0x40BAA0; cdecl; debug dump char writer)"},
+    {0x004355F0, {0x83, 0xEC, 0x38, 0x33, 0xC0}, (void *)S4R_CMineRole_FillSecondList, "CMineRole::FillSecondList (0x4355F0; thiscall; ret 4)"},
+    {0x00441150, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_PlaceKeyOnPiles, "game::roles::buildings::CTradingBuildingRole::PlaceKeyOnPiles (0x441150)"},
+    {0x004417C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CTradingBuildingRole_SetDonkeyTarget, "game::roles::buildings::CTradingBuildingRole::SetDonkeyTarget (0x4417C0)"},
+    {0x0043E030, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CTradingBuildingRole_SumAmountsForIndexState4, "game::roles::buildings::CTradingBuildingRole::SumAmountsForIndexState4 (0x43E030)"},
+    {0x0043F440, {0x8B, 0x91, 0xB0, 0x02, 0x00}, (void *)S4R_CTradingBuildingRole_HasShipAssigned, "game::roles::buildings::CTradingBuildingRole::HasShipAssigned (0x43F440)"},
+    {0x00440F30, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CTradingBuildingRole_ServeCarrierGoods, "game::roles::buildings::CTradingBuildingRole::ServeCarrierGoods (0x440F30)"},
+    {0x00434930, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_SUShortVector_DestroyRange, "util::SUShortVector::DestroyRange (0x434930)"},
+    {0x00434940, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_WordCopyUnchecked, "util::CopyWordsUnchecked (0x434940)"},
+    {0x004A09E0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CEcoSectorManager_ReassignSector, "CEcoSectorManager::ReassignSector (0x4A09E0; thiscall; ret 0xC)"},
+    {0x00521420, {0x81, 0xEC, 0x0C, 0x04, 0x00}, (void *)S4R_CTiling_ReassignEcoCells, "CTiling::ReassignEcoCells (0x521420; cdecl)"},
+    {0x0048F020, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CDarkTribe_SettlerTakesBuilding, "CDarkTribe::SettlerTakesBuilding (0x48F020; stdcall; ret 8)"},
+    {0x0048F410, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_CDarkTribe_DarkLandRing, "CDarkTribe::DarkLandRing (0x48F410; thiscall; ret 0x10)"},
+    {0x0048F500, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CDarkTribe_SetDarkLandCell, "CDarkTribe::SetDarkLandCell (0x48F500; thiscall; ret 0x10)"},
+    {0x0049A8A0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSector_MoveToSlot, "CEcoSector::MoveToSlot (0x49A8A0; thiscall; ret 8)"},
+    {0x0049B870, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CEcoSector_NearestFlagged, "CEcoSector::NearestFlagged (0x49B870; thiscall; ret 0xC)"},
+    {0x0049B8F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CEcoSector_ClaimNearest, "CEcoSector::ClaimNearest (0x49B8F0; thiscall; ret 8)"},
+    {0x0049DA90, {0x8A, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_ExceedsLimit, "CEcoSector::ExceedsLimit (0x49DA90; thiscall; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

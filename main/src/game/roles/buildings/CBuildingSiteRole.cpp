@@ -1049,7 +1049,7 @@ void CBuildingSiteRole::AssignDiggerToSite(game::simulation::ObjectBase *obj)
         return;
     if (static_cast<int32_t>(field184) - static_cast<int32_t>(counter18D) <= 0)
         return;
-    if (((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B8F0)(sector, static_cast<uint32_t>(obj->id), 2u) == 0)
+    if (static_cast<game::ecosector::CEcoSector *>(sector)->ClaimNearest(static_cast<uint32_t>(obj->id), 2) == 0)
         return;
     counter18D = static_cast<uint8_t>(counter18D + 1);
 }
@@ -1081,7 +1081,7 @@ void CBuildingSiteRole::AssignBuilderToSite(game::simulation::ObjectBase *obj)
     }
     if (static_cast<int32_t>(byte190) - static_cast<int32_t>(counter191) <= 0)
         return;
-    if (((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B8F0)(sector, static_cast<uint32_t>(obj->id), 3u) == 0)
+    if (static_cast<game::ecosector::CEcoSector *>(sector)->ClaimNearest(static_cast<uint32_t>(obj->id), 3) == 0)
         return;
     counter191 = static_cast<uint8_t>(counter191 + 1);
 }

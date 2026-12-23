@@ -40,6 +40,7 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell);       /* 0x508180 */
 int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b); /* 0x5080A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best); /* 0x51D1E0 (cdecl) */
 int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask); /* 0x51CAE0 (cdecl, five arguments) */
+uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player); /* 0x51CDB0 (cdecl, five arguments, ret 0; the result is al) */
 int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y); /* 0x509370 (cdecl, two pointer arguments) */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring); /* 0x508D50 (cdecl, four arguments, plain ret) */
 uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range); /* 0x508C90 (cdecl, four arguments, ret 0) */

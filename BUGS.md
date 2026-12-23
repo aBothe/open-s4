@@ -216,5 +216,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 211 | `CGeologistRole` deposit report (0x44D940) | A search-ring cell off the map does not advance the ring entry (0x44DAC0 jumps to 0x44DB22), so the loop repeats the same cell forever. Not reproduced in the game. | kept |
 | 212 | `CGeologistRole` deposit report (0x44D940) | The level byte's high nibble is compared with itself (0x44D995), so the branch for "different" never runs. | kept |
 | 213 | `CDonkeyRole` cargo adder (0x448AE0) | A missing target, or one that is not a settler, leaves a null pointer whose flags at +0x14 are then read (0x448B67). Not reproduced in the game. | kept |
+| 214 | `CPile` role replacement (0x41A320) | A role type the factory 0x41B2D0 does not know gives a null role, which is stored and then called through its vtable (0x41A3BB). No such caller is known. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

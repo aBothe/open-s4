@@ -42,6 +42,9 @@ public:
        event 0xF runs (slot 11), the survivor's byte and word fields take the loser's, the byte vectors are added, the loser's
        object lists move to the survivor, and the 67 words at +0x24 are added. See the .cpp. */
     void          AbsorbSector(int survivor, int loser);
+    /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC): the map cell leaves eco sector `from` for `to` (0 = none),
+       with its pile and its object. See the .cpp. */
+    void          ReassignSector(int cell, int from, int to);
     /* the sector table at 0x7798A4 (sectors by id, below 0x4000; an empty entry gives 0 or false). The serial is the dword at +0xC
        of the sector (SetSlot writes it), the owner is the byte at +0x12 (CEcoSector::owner). */
     static uint8_t SectorOwner(uint32_t id);                       /* 0x5097E0 (cdecl, one argument, ret 0) */
@@ -54,6 +57,11 @@ public:
     /* 0x4B7B70 (cdecl, one object; plain ret; static): null for a null object; else the sector at the index that the object's cell
        gives (CBuilding::CellRecordHighWord, the high word of the cell's tile record), null when that index is 0 */
     static CEcoSector *SectorOfObjectCell(const game::simulation::ObjectBase *obj);
+    /* 0x4A1B00 (cdecl, three stack arguments: the good, the change, the sector index; plain ret; static): the sector at the index
+       (the table at 0x7798A4, no range check) gets ChangeTransportPriority (0x49CCE0), then the event 0x25C with the transport
+       priority record (0x7944C8) as lParam goes to the event engine, when there is one. The event's extra word is the first dword
+       of the engine's current handle (the CEvn_Event constructor). The caller (0x4B815B) does not read eax. */
+    static void ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index);
 
     int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
     int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
@@ -85,6 +93,7 @@ uint8_t CC_CDECL S4R_CEcoSectorManager_SerialMatches(uint32_t id, uint32_t seria
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorWord24One(uint32_t id);             /* 0x509810 (ret 0) */
 game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfIndexOwnedBy(int index, uint32_t owner); /* 0x4B7B40 (plain ret) */
 game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfObjectCell(const game::simulation::ObjectBase *obj); /* 0x4B7B70 (plain ret) */
+void CC_CDECL S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index); /* 0x4A1B00 (plain ret) */
 
 void CC_THISCALL S4R_CEcoSectorManager_Update(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(game::ecosector::CEcoSectorManager *self);
@@ -105,4 +114,5 @@ void CC_THISCALL S4R_CEcoSectorManager_Reset(game::ecosector::CEcoSectorManager 
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorManager *self, int sector);
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::ecosector::CEcoSectorManager *self, int owner, unsigned id);
 void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(game::ecosector::CEcoSectorManager *self, int survivor, int loser); /* 0x4A0F30 (ret 8) */
+void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(game::ecosector::CEcoSectorManager *self, int cell, int from, int to); /* 0x4A09E0 (ret 0xC) */
 #endif

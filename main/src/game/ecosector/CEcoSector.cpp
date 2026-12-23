@@ -12,6 +12,10 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/tasks/CEntityEvent.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -353,4 +357,104 @@ void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *s
 {
     self->ProducePile(pile);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49DA90 (thiscall, one stack argument: a byte; ret 4). Word24(1) (the word at +0x26) is compared (signed) with word22 + word20,
+   plus byte1E when the argument is nonzero; the result is true when the word is above that sum. */
+uint8_t game::ecosector::CEcoSector::ExceedsLimit(uint8_t withByte1E)
+{
+    int32_t sum = static_cast<int32_t>(word22) + static_cast<int32_t>(word20);
+    if (withByte1E != 0)
+        sum += static_cast<int32_t>(byte1E);
+    return static_cast<int32_t>(Word24(1)) > sum ? 1 : 0;
+}
+
+uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E)
+{
+    const uint8_t result = self->ExceedsLimit(withByte1E);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8). The role of the settler is read at +0x64 (CSettler::role);
+   the original calls its virtual slot 29 with the kind and drops the answer. */
+void game::ecosector::CEcoSector::MoveToSlot(uint32_t id, int32_t kind)
+{
+    Remove(id);
+    game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
+    ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, kind);
+    ++word22;
+}
+
+void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind)
+{
+    self->MoveToSlot(id, kind);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49B870 (thiscall, three stack arguments: the slot, x and y; ret 0xC). The slot's chain is walked from FirstId, each object's next
+   id is the word at +0x2A (MovingEntity::nextListId). Only objects with flag 0x1000 count. The distance is game::map::HexDistance of
+   (x - objX, y - objY), x in the low word of the position and y in the high word (signed); a smaller distance replaces the best. */
+int32_t game::ecosector::CEcoSector::NearestFlagged(int32_t slot, int32_t x, int32_t y)
+{
+    uint32_t bestDistance = 0xFFFFFFFFu;
+    int32_t best = 0;
+    uint32_t id = static_cast<uint32_t>(FirstId(slot));
+    while (id != 0) {
+        game::simulation::MovingEntity *const obj = static_cast<game::simulation::MovingEntity *>(CObjectList::Instance()[id]);
+        if ((static_cast<uint32_t>(obj->flags) & 0x1000u) != 0) {
+            const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
+            const int32_t objX = static_cast<int32_t>(packed & 0xFFFFu);
+            const int32_t objY = static_cast<int32_t>(packed) >> 16;
+            const uint32_t distance = static_cast<uint32_t>(game::map::HexDistance(x - objX, y - objY));
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = static_cast<int32_t>(id);
+            }
+        }
+        id = obj->nextListId;
+    }
+    return best;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y)
+{
+    const int32_t result = self->NearestFlagged(slot, x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49B8F0 (thiscall, two stack arguments: the object id and the kind; ret 8). The original calls CellOfPoint4C (0x420290) on the object
+   and drops the result: that is a pure computation, so it is left out. The object's position goes to NearestFlagged (the kind is the
+   slot); a found object leaves its slot (Remove), takes the id (ObjectBase::GiveOwnIdTo) and gets the event 1 (data0 the id, the other
+   data words zero) through its virtual slot 20. Returns the found id, or 0 when none. */
+uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t kind)
+{
+    game::simulation::ObjectBase *const obj = CObjectList::Instance()[objectId];
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
+    const int32_t found = NearestFlagged(kind, static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16);
+    if (found == 0)
+        return 0;
+    const uint32_t foundId = static_cast<uint32_t>(found);
+    Remove(foundId);
+    CObjectList::Instance()[foundId]->GiveOwnIdTo(objectId);
+
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = 1;
+    event.type = 0;
+    event.data0 = static_cast<int>(objectId);
+    event.data1 = 0;
+    event.data2 = 0;
+    game::simulation::ObjectBase *const target = CObjectList::Instance()[foundId];
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+    return foundId;
+}
+
+uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind)
+{
+    const uint32_t result = self->ClaimNearest(objectId, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

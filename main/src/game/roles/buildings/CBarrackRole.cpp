@@ -11,6 +11,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -505,8 +506,8 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     if (bestIndex < 0)
         return;
 
-    /* the sector's flag: 0x49DA90 (thiscall, one argument 1; ret 4) */
-    const uint8_t flagged = ((uint8_t(CC_THISCALL *)(void *, int32_t))0x0049DA90)(sector, 1);
+    /* the sector's flag: 0x49DA90 (thiscall, one argument 1; ret 4), rebuilt as CEcoSector::ExceedsLimit */
+    const uint8_t flagged = static_cast<game::ecosector::CEcoSector *>(sector)->ExceedsLimit(1);
     if (flagged == 0) {
         /* the message when the object belongs to the local player (the high nibble of byte +0x20 is the player) */
         const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
@@ -521,8 +522,9 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     const int32_t posX = static_cast<int32_t>(packedPos & 0xFFFFu);
     const int32_t posY = static_cast<int32_t>(packedPos) >> 16;
 
-    /* 0x49B870 (thiscall, arguments 1, x, y; ret 0xC): the id found in the sector; the tail when it is not positive */
-    const int32_t id = ((int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0049B870)(sector, 1, posX, posY);
+    /* the id found in the sector (0x49B870, thiscall, arguments 1, x, y; ret 0xC; rebuilt as CEcoSector::NearestFlagged);
+       the tail when it is not positive */
+    const int32_t id = static_cast<game::ecosector::CEcoSector *>(sector)->NearestFlagged(1, posX, posY);
     if (id <= 0)
         return;
 
@@ -547,8 +549,10 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
         StepPileCall(game::simulation::CObjectList::Instance()[goodBId], id, 1, 4);
     else
         StepSettlerCall(settler, 0x00454780u);
-    ((void(CC_THISCALL *)(void *, int32_t))0x00454700u)(settler, static_cast<int32_t>(obj->id));
-    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x0049A8A0u)(sector, id, bestKind);
+    /* 0x454700 (thiscall, ret 4), rebuilt as ObjectBase::GiveOwnIdTo */
+    settler->GiveOwnIdTo(static_cast<uint32_t>(obj->id));
+    /* 0x49A8A0 (thiscall, ret 8), rebuilt as CEcoSector::MoveToSlot */
+    static_cast<game::ecosector::CEcoSector *>(sector)->MoveToSlot(static_cast<uint32_t>(id), bestKind);
 
     /* the event 0x1A (data0 the kind, data1 the first good's id, data2 the object's id) to the settler's slot 20 */
     game::tasks::CEntityEvent event;

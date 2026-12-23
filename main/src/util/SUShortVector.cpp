@@ -36,3 +36,12 @@ uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x434930 (thiscall, two stack arguments: first and last; ret 8): a bare ret 8 on disk. Destroying uint16 elements does nothing,
+   so the port has no effect and eax is left as it is. */
+void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint16_t *first, uint16_t *last)
+{
+    (void)self;
+    (void)first;
+    (void)last;
+}

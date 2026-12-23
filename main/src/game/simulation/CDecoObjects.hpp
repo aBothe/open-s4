@@ -54,6 +54,10 @@ public:
     {
         return reinterpret_cast<int (CC_THISCALL *)(CDecoObjects *, int, int, uint32_t, int, int)>(0x0040E9A0)(this, x, y, old, arg4, arg5);
     }
+
+    /* 0x40E8D0 (thiscall, five arguments x, y, value, a4, a5; ret 0x14; not virtual): 0x40EFD0 (x, y, value, a4, a5, 0, 0; ret 0x1C)
+       and then 0x40EB20 (x, y, value, 0; ret 0x10) run; returns the eax of 0x40EFD0 (CDecoObjects.cpp) */
+    uint32_t MarkCell(int x, int y, int value, int a4, int a5);
 };
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
@@ -67,5 +71,6 @@ void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
+uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5); /* 0x40E8D0 (ret 0x14) */
 
 #endif

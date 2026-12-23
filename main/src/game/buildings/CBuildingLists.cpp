@@ -1541,3 +1541,50 @@ uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterSite425D50(game::buildings
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x428390 (thiscall, five stack arguments: player, kind, key, unflaggedCount, flaggedCount; ret 0x14; returns eax). See the header.
+   Both counters are cleared before the first id is tested, as the original does. The cell of an object is y * width + x of its
+   point4C, computed inline as the original does (0x420290 is the same formula). The original has no exception frame. */
+uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t key, uint32_t *unflaggedCount, uint32_t *flaggedCount)
+{
+    *unflaggedCount = 0;
+    *flaggedCount = 0;
+    uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
+    while (id != 0) {
+        game::simulation::ObjectBase *const obj =
+            reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
+        if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u) {
+            return id; /* the original leaves the loop with eax = this id */
+        }
+        const auto *const building = static_cast<const game::simulation::CBuilding *>(obj);
+        const uint32_t flags = game::simulation::Bits(obj->flags);
+        if ((flags & 0x03000000u) != 0) {
+            const int32_t point = building->point4C;
+            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+            const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(point >> 16) * static_cast<uint32_t>(width) +
+                                                      static_cast<uint32_t>(point & 0xFFFF));
+            const uint16_t *const cellOwners = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
+            const uint32_t owner = cellOwners[cell];
+            const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * owner);
+            if ((record >> 16) == key) {
+                if ((flags & 0x02000000u) != 0) {
+                    ++*flaggedCount;
+                } else {
+                    ++*unflaggedCount;
+                }
+            }
+        }
+        id = building->nextInList;
+    }
+    return id; /* 0 at the end of the list */
+}
+
+/* 0x428390 (thiscall, five stack arguments; ret 0x14; returns eax): the hook entry of CountChainAtKey */
+uint32_t CC_THISCALL S4R_CBuildingLists_CountChainAtKey428390(game::buildings::CBuildingLists *self, int32_t player, int32_t kind,
+                                                               uint32_t key, uint32_t *unflaggedCount, uint32_t *flaggedCount)
+{
+    const uint32_t r = self->CountChainAtKey(player, kind, key, unflaggedCount, flaggedCount);
+    /* not a tail call: the result is returned after this function's own ret 0x14 */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

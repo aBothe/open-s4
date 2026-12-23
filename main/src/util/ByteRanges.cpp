@@ -37,6 +37,15 @@ uint32_t CopyWords(uint32_t first, uint32_t last, uint32_t dst)
     return out;
 }
 
+uint16_t *CopyWordsUnchecked(const uint16_t *first, const uint16_t *last, uint16_t *dst)
+{
+    /* 0x434940: the loop stops at last (equality); the writes are not checked for null (as the original); an empty range gives dst */
+    uint16_t *out = dst;
+    for (const uint16_t *src = first; src != last; ++src, ++out)
+        *out = *src;
+    return out;
+}
+
 uint32_t FillBytes(uint32_t dst, uint32_t count, uint32_t src)
 {
     /* 0x49E830: count 0 returns 0 (the original returns the count register); otherwise the result is dst + count */
@@ -64,6 +73,13 @@ uint32_t CC_STDCALL S4R_WordCopy(uint32_t first, uint32_t last, uint32_t dst)
 {
     uint32_t r = util::CopyWords(first, last, dst);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
+    return r;
+}
+
+uint16_t *CC_CDECL S4R_WordCopyUnchecked(uint16_t *first, uint16_t *last, uint16_t *dst)
+{
+    uint16_t *const r = util::CopyWordsUnchecked(first, last, dst);
+    S4R_NO_TAIL_JUMP();   /* keeps the plain ret here (no tail jump to the namespace function) */
     return r;
 }
 

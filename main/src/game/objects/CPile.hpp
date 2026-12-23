@@ -174,6 +174,16 @@ public:
        use it). */
     void GivePileToOwner(uint32_t ownerId);
 
+    /* 0x41A320 (thiscall, one stack argument: the role type; ret 4; returns eax): replaces the pile's role. When the word at +0x52 is
+       not 0, the object of that id (CObjectList) gets this pile's id through its virtual slot 16. The new role comes from the factory
+       CreatePileRole (0x41B2D0, rebuilt). When the new role differs from the old one, the old one is freed through its slot 19 with 1
+       when the owned flag (+0x54) is set and the old role is not null; the owned flag then becomes (new role is not null). When both
+       are the same, the owned flag is set to 1 only when the new role is not null. The new role's slot 9 gets this pile, and the eax of
+       that call is returned (the callers pass it on, so the result is not void). The original's EH frame only guards the owned flag
+       while an exception unwinds, with no catch: it is not reproduced. The original's test of the pile's own address against the
+       stack guard can never hold, so it is not reproduced either. The name is a guess. */
+    uint32_t ReplaceRole(unsigned roleType);
+
     /* 0x41A5F0 (thiscall, one stack argument: the count; ret 4; a direct call, not a vtable slot): for each of the count items the
        byte at +0x46 goes up by one (8 bits) and the role's virtual slot 5 gets this. The name is a guess (the byte is the number of
        items claimed by a worker, see TakeAmount). */
@@ -303,6 +313,7 @@ void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId
 void CC_THISCALL S4R_CPile_Dump(game::simulation::CPile *self, void *stream); /* 0x419EF0 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseFromWorld(game::simulation::CPile *self); /* 0x41A130 (ret 0; slot 4) */
 void CC_THISCALL S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32_t ownerId); /* 0x41A400 (ret 4) */
+uint32_t CC_THISCALL S4R_CPile_ReplaceRole41A320(game::simulation::CPile *self, unsigned roleType); /* 0x41A320 (ret 4; returns eax) */
 void CC_THISCALL S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag); /* 0x41A910 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CPile_ChangeKind(void *unusedEcx, game::simulation::CPile *pile, int kind); /* 0x41C050 (static; ret 8) */
 bool CC_THISCALL S4R_CPile_ChangeKindTo(game::simulation::CPile *self, int kind); /* 0x41AA70 (ret 4) */

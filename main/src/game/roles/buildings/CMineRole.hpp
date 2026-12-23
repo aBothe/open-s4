@@ -71,6 +71,14 @@ public:
        and the counter +0x1B8 is zeroed. See the .cpp */
     void Slot6(game::simulation::ObjectBase *obj);
 
+    /* 0x4355F0 (thiscall, one argument: the object; ret 4; not virtual). The object's type (obj->type, 14..18; any other type does
+       nothing) selects three keys, FindIdForKey(key) for each, appended to the second list (+0x19C, through the vector insert of
+       0x41E3F0 at its end, the vector object starting at listWord198, +0x198). The keys in order, and the byte +0x17C set after them:
+       type 14: 9, 0x18, 0x0B, byte 0x50; 15: 0x18, 9, 0x0B, 0x20; 16: 0x0B, 9, 0x18, 0x30; 17: 9, 0x18, 0x0B, 0x10;
+       18: 0x18, 9, 0x0B, 0x40. The jump table at 0x435860 holds, for types 14..18, the cases 0x435773, 0x435689, 0x4356FE,
+       0x435614, 0x4357E8 in that order */
+    void FillSecondList(game::simulation::ObjectBase *obj);
+
     /* 0x435CA0 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
        Sets the globals 0x794AB8 to 0x794AE6 (the record of the object, the table values and the value of 0x435EE0), the pairs at
        0x794ACC from the listed ids and the word +0x17E object, then sends the event 0x25C (flag) or 0x25A. See the .cpp */
@@ -116,7 +124,7 @@ public:
     uint16_t *idsBegin;       /* +0x18C: the list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *idsEnd;         /* +0x190: the list end (the count is (end - begin) / 2) */
     uint16_t *idsStorageEnd;  /* +0x194: the storage end of the list at +0x18C */
-    char     pad198[0x19C - 0x198];   /* +0x198: not named by the rebuilt code */
+    uint32_t listWord198;     /* +0x198: the first dword of the second list's vector object (msvc6::Vector: first at +0x19C, last at +0x1A0) */
     uint16_t *ids2Begin;      /* +0x19C: the second list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *ids2End;        /* +0x1A0: the end of the second list */
     uint16_t *ids2StorageEnd; /* +0x1A4: the storage end of the second list */
@@ -150,6 +158,7 @@ static_assert(offsetof(CMineRole, counter1B8) == 0x1B8, "counter1B8");
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 int CC_THISCALL S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self);
 void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self); /* 0x434B50 */
+void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x4355F0 */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags);
 int CC_THISCALL S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self);
 void CC_THISCALL S4R_CMineRole_SetTableEntry(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object);

@@ -18,6 +18,7 @@
 /* game/objects/ObjectBase_Events.cpp - see ObjectBase.hpp. */
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "util/CTraceRing.hpp"
 
 using game::simulation::ObjectFlags;
@@ -28,6 +29,17 @@ namespace game::simulation {
 #define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
 #define EVENT_VTBL             ((void *)0x005C2524)  /* CEntityEvent */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
+
+/* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual). The original reads the object of the index
+   from the table (no null check: a null object is called through its vtable, an access violation), then passes this object's
+   id word (+0x08, zero-extended) to its virtual slot 29 (0x74, thiscall, one argument; the callee cleans it). The result is
+   eax of that call, which the original leaves in eax. */
+uint32_t ObjectBase::GiveOwnIdTo(uint32_t objectIndex)
+{
+    ObjectBase *target = game::simulation::CObjectList::Instance()[objectIndex];
+    const uint32_t ownId = static_cast<uint32_t>(id);
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(ObjectBase *, uint32_t)>(VFUNC(target, 29))(target, ownId);
+}
 
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is
    cleared, the trace line is written and the entity's slot 27 gets the copy. Returns true when the last event's handler left
@@ -77,4 +89,11 @@ bool ObjectBase::ConvertEventIntoGoal()
 uint8_t CC_THISCALL S4R_ObjectBase_ConvertEventIntoGoal(game::simulation::ObjectBase *self)
 {
     return self->game::simulation::ObjectBase::ConvertEventIntoGoal() ? 1 : 0;
+}
+
+uint32_t CC_THISCALL S4R_ObjectBase_GiveOwnIdTo(game::simulation::ObjectBase *self, uint32_t objectIndex)
+{
+    uint32_t result = self->game::simulation::ObjectBase::GiveOwnIdTo(objectIndex);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

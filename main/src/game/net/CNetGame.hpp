@@ -28,6 +28,10 @@ public:
 
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x4ca690 (ret 8) */
     void        SendTo(engine::CEvn_Event *ev, uint8_t mask);        /* 0x57ca90 (ret 8): to the players of the mask */
+    /* 0x57C880 (thiscall, four stack arguments: the message type, wParam, lParam and the player; ret 0x10; returns eax): traces
+     * the message (0x664980), then, when the player is active or the type is 0xFA2, queues a CNet_Event (vtable 0x603F70) on the
+     * host (0x57A050). The callers ignore the result; the eax is kept as the original leaves it. */
+    uint32_t    SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player);
     /* 0x57C710 (thiscall, no stack argument): stores the vtable, then releases the host (+8) through slot 0 of its vtable
      * with flag 1, and clears the pointer */
     void        DtorBody();
@@ -54,6 +58,7 @@ void *CC_THISCALL S4R_CNetGame_ctor(game::net::CNetGame *self, bool flag);
 /* 0x57C6F0: the scalar deleting destructor (see CNetGame::DeletingDestructor) */
 void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uint8_t flags);
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
+uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player); /* 0x57C880 (ret 0x10) */
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
 bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);

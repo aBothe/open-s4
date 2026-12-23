@@ -18,5 +18,7 @@ void CC_THISCALL S4R_SUShortVector_InsertN(util::SUShortVector *self, uint16_t *
 uint32_t CC_THISCALL S4R_SUShortVector_Size(util::SUShortVector *self);
 /* 0x4348F0 (thiscall, two stack arguments: dest and src; ret 8): msvc6::Vector::CopyDown, the same as 0x4632A0 and 0x4635C0 */
 uint16_t *CC_THISCALL S4R_SUShortVector_CopyDown(util::SUShortVector *self, uint16_t *dest, uint16_t *src);
+/* 0x434930 (thiscall, two stack arguments: first and last; ret 8): a bare ret 8 on disk, so destroying a uint16 range does nothing */
+void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint16_t *first, uint16_t *last);
 
 #endif

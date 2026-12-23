@@ -431,8 +431,8 @@ void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
     default: break;
     }
     const int32_t arg = (high >= 1 && high <= 5) ? base + level : 0xC1;
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
-        static_cast<void *>(&game::simulation::CDecoObjects::Instance()), x, y - 1, arg, 0, 1);
+    /* 0x0040E8D0 (thiscall, five arguments, ret 0x14; rebuilt as CDecoObjects::MarkCell; the result is not read here) */
+    game::simulation::CDecoObjects::Instance().MarkCell(x, y - 1, arg, 0, 1);
     if (arg == 0xC1)
         return;
 

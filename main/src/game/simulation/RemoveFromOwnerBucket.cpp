@@ -69,6 +69,18 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
     SubtractStatTable5(&game::statistics::CStatistic::Instance(), static_cast<int>(owner), kind, 1);
 }
 
+/* 0x46BCD0 (thiscall, no arguments; ret 0; eax is 0 on return and no caller reads it): clears the tables of the object at
+ * self (the global at 0x731EF8, whose first member is the block pool): the dword at +0x18, the uint16 counters at +0x1C
+ * (162 words = 0x144 bytes, the array of RemoveFromOwnerBucket) and the 27 dwords at +0x160 (0x6C bytes; their meaning is
+ * not known). Names are by offset. */
+void ClearOwnerTables(void *self)
+{
+    uint8_t *base = static_cast<uint8_t *>(self);
+    *reinterpret_cast<uint32_t *>(base + 0x18) = 0;
+    __builtin_memset(base + 0x1C, 0, 0x144);
+    __builtin_memset(base + 0x160, 0, 0x6C);
+}
+
 }
 
 CC_THISCALL void S4R_SubtractStatTable5(void *self, int player, uint32_t kind, int amount)
@@ -79,5 +91,11 @@ CC_THISCALL void S4R_SubtractStatTable5(void *self, int player, uint32_t kind, i
 CC_THISCALL void S4R_RemoveFromOwnerBucket(void *self, uint32_t id)
 {
     game::simulation::RemoveFromOwnerBucket(self, id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_ClearOwnerTables(void *self)
+{
+    game::simulation::ClearOwnerTables(self);
     S4R_NO_TAIL_JUMP();
 }

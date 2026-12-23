@@ -11,6 +11,8 @@
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/CPlayerManager.hpp"
+#include "util/CTraceRing.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CGameHost;
@@ -32,6 +34,32 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
     net.logic1c = src->logic1c;
     net.vtable  = (const void *)0x00603F70;
     host->SendAsyncMessage(&net, mask);
+}
+
+/* 0x57C880 (thiscall, four stack arguments; ret 0x10): the message is traced into the sync ring (format 0x664980: type, player,
+ * wParam, lParam). A player whose record is not active gets nothing, unless the type is 0xFA2. Otherwise a CEvn_Logic-shaped
+ * event with the vtable 0x603F70 (CNet_Event), the player byte and the lParam goes to the host's queue (0x57A050, thiscall with
+ * the event as one stack argument, ret 4). The result is the eax of the original: (eax & ~0xFF) | 1 on every path, where eax is
+ * the queue's result when the message is sent, and the player index times 48 when it is not. The SEH frame of the original
+ * holds only the old fs:[0] and the state word (set to 0 before the event is built); the frame is not reproduced. */
+uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player)
+{
+    if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
+        entry->format = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x00664980u));
+        entry->a = type;
+        entry->b = player;
+        entry->c = wParam;
+        entry->d = lParam;
+    }
+    const bool active = game::CPlayerManager::Info(static_cast<int>(player)).active != 0;
+    if (!active && type != 0x0FA2u)
+        return ((player * 0x30u) & 0xFFFFFF00u) | 1u;
+
+    engine::CEvn_Logic ev(type, wParam, static_cast<uint8_t>(player));
+    ev.lParam = lParam;
+    ev.vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    const uint32_t queued = ((uint32_t (CC_THISCALL *)(void *, void *))0x0057A050)(host, &ev);
+    return (queued & 0xFFFFFF00u) | 1u;
 }
 
 /* two dwords the constructor copies into the object (+0x10, +0x14); the original uses them nowhere else in the code
@@ -110,6 +138,14 @@ void CC_THISCALL S4R_CNetGame_NetSaveDone(CNetGame *self)
 {
     self->NetSaveDone();
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of 0x57C880 (thiscall, ret 0x10; the eax of the original is returned) */
+uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player)
+{
+    const uint32_t result = self->SendNetMessage(type, wParam, lParam, player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */

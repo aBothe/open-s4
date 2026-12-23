@@ -22,6 +22,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/map/Landscape.hpp"
+#include "util/DumpEscapedChar.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -295,7 +296,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
 
     /* 0x4355F0 (thiscall, one argument: the object; ret 4); the global flag at 0x794AC6 is cleared before it */
     GAME_VAR(uint8_t, 0x00794AC6) = 0;
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004355F0)(this, obj);
+    FillSecondList(obj);
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
@@ -473,14 +474,50 @@ void game::roles::buildings::CMineRole::Dump(msvc6::OStream &os)
     for (uint32_t j = 0; j < count2; ++j) {
         os << ' '; os << ids2Begin[j]; os << ' ';
     }
-    /* the 15 bytes of table1A8 go through the original's char writer (cdecl: the stream, the byte, the separator ' ') */
+    /* the 15 bytes of table1A8 go through the original's char writer 0x40BAA0 (cdecl: the stream, the byte, the separator ' ') */
     for (int k = 0; k < 15; ++k)
-        ((void (CC_CDECL *)(void *, int, int))(uintptr_t)0x0040BAA0)(&os, static_cast<int>(table1A8[k]), 0x20);
+        util::DumpEscapedChar(os, static_cast<char>(table1A8[k]), ' ');
 }
 
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4355F0 (thiscall, one argument: the object; ret 4; no EH frame): the keys of the object's type (see the header). Each key's id
+ * (FindIdForKey, virtual slot 14) is appended at the end of the second list (the vector object at +0x198, its end read after the
+ * lookup), then byte +0x17C is set. A type outside 14..18 changes nothing. */
+void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectBase *obj)
+{
+    const uint16_t type = obj->type;
+    if (type < 0xE || type > 0x12) {
+        return;
+    }
+
+    /* the jump table at 0x435860 in the order of the types 14..18, and the keys and the byte of each case */
+    static const uint8_t kKeys[5][3] = {
+        {9, 0x18, 0x0B},
+        {0x18, 9, 0x0B},
+        {0x0B, 9, 0x18},
+        {9, 0x18, 0x0B},
+        {0x18, 9, 0x0B},
+    };
+    static const uint8_t kByte17C[5] = {0x50, 0x20, 0x30, 0x10, 0x40};
+
+    const int index = type - 0xE;
+    for (int i = 0; i < 3; ++i) {
+        /* the lookup is slot 14 of the vtable (FindIdForKey, 0x435560) */
+        const int id = static_cast<int>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, kKeys[index][i]));
+        InsertOneWord(&listWord198, ids2End, id);
+    }
+    byte17C = kByte17C[index];
+}
+
+/* 0x4355F0 (thiscall, one argument: the object; ret 4): the thunk of CMineRole::FillSecondList */
+void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
+{
+    self->FillSecondList(obj);
     S4R_NO_TAIL_JUMP();
 }
 

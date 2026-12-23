@@ -109,8 +109,8 @@ int32_t CDarkTribe::Slot0(uint32_t id)
         return 0;
     }
     ObjectBase *target = CObjectList::Instance()[static_cast<uint32_t>(found)];
-    /* 0x00454700 (thiscall: the object in ecx, one argument: the id; ret 4; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(target, id);
+    /* 0x00454700 (thiscall: the object in ecx, one argument: the id; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
+    target->GiveOwnIdTo(id);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(id), 0, 0};
     void **vtbl = *reinterpret_cast<void ***>(target);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(target, &event);
@@ -179,6 +179,39 @@ int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
     return result;
 }
 
+/* 0x0048F020 (stdcall, two arguments: the settler id (first) and the building id (second); ret 8; reads no ecx, so it is
+   static). The settler is the object of the settler id when its kind is Settler, else null; the building is the object of the
+   building id when its kind is Building, else null. Then 0x42E610 runs (thiscall on the building's role, the dword at +0x58,
+   with the building and the settler id; ret 8; not rebuilt: it raises the role's counter at +0x18C). Then the settler gets the
+   event {0x5C2524, 1, 0, building id, 0, 0} through its vtable slot 20 (0x50), and the result is eax of that call: the original
+   sets no eax after it. Bugs of the original kept: a null building is read at +0x58 (access violation), and a null settler is
+   called through its vtable (access violation); the callers never pass either. The EH frame is not reproduced: its only
+   unwind action stores the event's vtable, and nothing runs on the normal path. */
+uint32_t CDarkTribe::SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId)
+{
+    ObjectBase *settler = CObjectList::Instance()[settlerId];
+    if (settler != nullptr && settler->kind != ObjectKind::Settler) {
+        settler = nullptr;
+    }
+    ObjectBase *building = CObjectList::Instance()[buildingId];
+    if (building != nullptr && building->kind != ObjectKind::Building) {
+        building = nullptr;
+    }
+    void *role = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(building) + 0x58);
+    /* 0x0042E610 (thiscall on the role: the building and the settler id; ret 8; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, ObjectBase *, uint32_t))0x0042E610)(role, building, settlerId);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
+    void **vtbl = *reinterpret_cast<void ***>(settler);
+    return ((uint32_t(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(settler, &event);
+}
+
+uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId)
+{
+    uint32_t result = CDarkTribe::SettlerTakesBuilding(settlerId, buildingId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x0048F1F0 (thiscall, two arguments: the id and the flag; ret 8; vtable slot 1). The result is eax at every exit: -1 when the
    object of the id is null or not a settler (kind 1); 0 when Slot6 gives no building for the settler's player (then the settler
    gets its goal, 0x454010 = GoalTable::SendOwnGoal); otherwise 1, after 0x454700 with the building's id and the event
@@ -196,8 +229,8 @@ int32_t CDarkTribe::Slot1(uint32_t id, uint32_t flag)
         game::roles::GoalTable::SendOwnGoal(obj);
         return 0;
     }
-    /* 0x00454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(obj, building->id);
+    /* 0x00454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; rebuilt as ObjectBase::GiveOwnIdTo) */
+    obj->GiveOwnIdTo(building->id);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 2, 0, static_cast<int>(building->id), static_cast<int>(flag & 0xFF), 0};
     void **vtbl = *reinterpret_cast<void ***>(obj);
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(obj, &event);
@@ -226,13 +259,158 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
     /* 0x0048EED0 (stdcall, one argument: the id; ret 4; rebuilt as SearchNearestId) */
     int32_t r = SearchNearestId(id);
     if (r > 0) {
-        /* 0x0048F020 (stdcall, the id and r; ret 8; not rebuilt; uses C++ EH) */
-        return ((uint32_t(CC_STDCALL *)(uint32_t, int32_t))0x0048F020)(id, r);
+        /* 0x0048F020 (stdcall, the id and r; ret 8; rebuilt as SettlerTakesBuilding) */
+        return SettlerTakesBuilding(id, static_cast<uint32_t>(r));
     }
     /* the vtable slot 1 of this (0x0048F1F0, Slot1, rebuilt; thiscall, the id and 0; the callee cleans its arguments); still
        called through its address, as the original does */
     void **vtbl = *reinterpret_cast<void ***>(this);
     return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[1])(this, id, 0);
+}
+
+/* 0x0048F500 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual). The cell index is y * W + x (W at 0x6829A8).
+   The cell's flag byte (0x681CF0) gets bit 0x04 set when the flag's low byte is nonzero, else cleared, unless bit 0x04 already
+   has that value: then the result is (x & ~0xFF) | the old byte (the original's al at the exit) and nothing else runs. Otherwise
+   the engine's SetDarkLand (the IAT entry at 0x5C1220, stdcall with the engine at 0xA32A08 as the first argument, then x, y and
+   the flag) runs, and the cell's word (0x6829A4) decides:
+   - a nonzero word: 0x48F670 (thiscall, the word, x, y, flag; ret 0x10; not rebuilt);
+   - a zero word: bit 6 of the cell's flag byte (the new one) gives bit6Clear. Slot7 (virtual slot 7 of this, 0x48F9A0, thiscall
+     with the cell and the flag) must be true, else the function goes to the tail. With bit6Clear zero, 0x410740 (stdcall, ret
+     0x14, not rebuilt: x, y, kind 3, the out pointers for x2 and y2; it returns the found object id or 0 and writes both outs
+     only when it finds one) runs; when it found an id and the cell (x2, y2) has bit 0x04 different from the flag's low byte
+     nonzero test, 0x48F670 runs with (id, x2, y2, flag). With bit6Clear nonzero, the flag's low byte must be zero and extra
+     positive (signed): CBuildingLists::FindManakopterSite (0x425D50, the object at 0x6E4F80; ret 0xC) runs with (x, y, extra).
+   The tail always runs: the AI manager at 0x65F01C gets its virtual slot 11 (0x2C) with (0x1D, x, y, flag & 0xFF), and the
+   result is eax of that call. The EH frame of the original is not in these paths. Notes: the original stores bit6Clear in the
+   slot of the y argument, and reads extra from the argument slot of extra; both are local values here. */
+uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)
+{
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t cell = width * y + x;
+    const uint8_t want = static_cast<uint8_t>(flag);
+    uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+    const uint8_t oldFlags = flagBytes[cell];
+    if (static_cast<uint8_t>((oldFlags >> 2) & 1) == want) {
+        return (x & 0xFFFFFF00u) | oldFlags;
+    }
+    flagBytes[cell] = (want != 0) ? static_cast<uint8_t>(oldFlags | 0x04u) : static_cast<uint8_t>(oldFlags & 0xFBu);
+
+    /* the engine: IGfxEngine::SetDarkLand (GfxEngine.dll, mangled QAG: stdcall, the engine first); the IAT slot at 0x5C1220 */
+    using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
+    const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
+    setDarkLand(GAME_VAR(void *, 0x00A32A08u), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+
+    const uint16_t word = GAME_VAR(uint16_t *, 0x006829A4u)[cell];
+    if (word != 0) {
+        /* 0x0048F670 (thiscall, four arguments: the word, x, y, flag; ret 0x10; not rebuilt) */
+        ((void (CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F670)(this, word, x, y, flag);
+    } else {
+        const uint8_t bit6Clear = static_cast<uint8_t>((~flagBytes[cell] >> 6) & 1);
+        const uint32_t mask4 = (want != 0) ? 4u : 0u;
+        /* virtual slot 7 of this (0x48F9A0, Slot7 of this class; thiscall, the cell and the flag; ret 8) */
+        void **vtbl = *reinterpret_cast<void ***>(this);
+        const uint32_t slot7 = ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t))vtbl[0x1C / 4])(this, cell, flag);
+        if (static_cast<uint8_t>(slot7) != 0) {
+            if (bit6Clear == 0) {
+                int32_t x2 = 0;
+                int32_t y2 = 0;
+                /* 0x00410740 (stdcall, ret 0x14, not rebuilt; ecx is not read): x, y, kind 3, &x2, &y2 */
+                const uint32_t id = ((uint32_t(CC_STDCALL *)(int32_t, int32_t, uint32_t, int32_t *, int32_t *))0x00410740)(
+                    static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &x2, &y2);
+                if (id != 0) {
+                    const uint32_t width2 = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+                    const uint32_t bit2 = GAME_VAR(uint8_t *, 0x00681CF0u)[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
+                    if (bit2 != mask4) {
+                        ((void (CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F670)(
+                            this, id, static_cast<uint32_t>(x2), static_cast<uint32_t>(y2), flag);
+                    }
+                }
+            } else if (want == 0) {
+                if (static_cast<int32_t>(extra) > 0) {
+                    /* 0x00425D50 (thiscall on 0x6E4F80, three arguments x, y, player; ret 0xC): FindManakopterSite */
+                    game::buildings::CBuildingLists::Instance().FindManakopterSite(
+                        static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<int32_t>(extra));
+                }
+            }
+        }
+    }
+
+    /* the AI manager (g_pAI at 0x65F01C): virtual slot 11 (0x2C), thiscall, four arguments: 0x1D, x, y, flag & 0xFF; ret 0x10 */
+    void *ai = GAME_VAR(void *, 0x0065F01Cu);
+    void **aiVtbl = *reinterpret_cast<void ***>(ai);
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))aiVtbl[0x2C / 4])(ai, 0x1Du, x, y, flag & 0xFFu);
+}
+
+uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)
+{
+    uint32_t result = self->SetDarkLandCell(x, y, flag, extra);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x0048F410 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual). The ring of the cell (x, y): the six
+   offsets (dx, dy) at 0x66E6F0 + 4k (dx at p - 1, dy at p, for p = 0x66E6F1, 0x66E6F5, ..., 0x66E705) give each neighbour
+   (x', y') = (x + dx, y + dy). For a neighbour inside the map (both coordinates below W, unsigned) whose bit 0x04 differs from
+   the flag's low byte, the same six offsets are walked from (x', y') (the inner pair gives (x2, y2) = (x' + dx, y' + dy)):
+   a neighbour (x2, y2) inside the map whose bit 0x04 differs from the flag's low byte stops the walk, else the walk runs to its
+   end and SetDarkLandCell (0x48F500) runs with (x', y', flag, extra). The eax of the original is kept at every exit:
+   - the outer neighbour outside the map: -1 when y' is below W, else 0 (the sbb of the y test);
+   - the neighbour's bit already equal: the flag table address plus W * y';
+   - the inner stop: (x2 & ~0xFF) | (its flag & 4);
+   - a finished walk: the result of SetDarkLandCell.
+   The result is eax after the last outer neighbour. W is read again after each call, as the original does. */
+uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)
+{
+    uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t want = static_cast<uint8_t>(flag);
+    uint32_t eax = 0;
+    for (uintptr_t p = 0x0066E6F1u; p < 0x0066E709u; p += 4) {
+        const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
+        const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
+        const bool yIn = static_cast<uint32_t>(yp) < width;
+        eax = yIn ? 0xFFFFFFFFu : 0u;
+        const bool xIn = static_cast<uint32_t>(xp) < width;
+        if (!(xIn && yIn)) {
+            continue;
+        }
+        const uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+        eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(flagBytes)) + width * static_cast<uint32_t>(yp);
+        const uint8_t cellFlag = flagBytes[width * static_cast<uint32_t>(yp) + static_cast<uint32_t>(xp)];
+        if (static_cast<uint8_t>((cellFlag >> 2) & 1) == want) {
+            continue;
+        }
+        bool stopped = false;
+        for (uintptr_t q = 0x0066E6F1u; q < 0x0066E709u; q += 4) {
+            const int32_t x2 = xp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[-1]);
+            const int32_t y2 = yp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[0]);
+            eax = static_cast<uint32_t>(x2);
+            const bool x2In = static_cast<uint32_t>(x2) < width;
+            const bool y2In = static_cast<uint32_t>(y2) < width;
+            if (!(x2In && y2In)) {
+                continue;
+            }
+            const uint8_t f = GAME_VAR(uint8_t *, 0x00681CF0u)[width * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)];
+            eax = (static_cast<uint32_t>(x2) & 0xFFFFFF00u) | f;
+            eax = (eax & 0xFFFFFF00u) | (f & 0x04u);
+            const uint8_t bit2 = static_cast<uint8_t>((eax & 0xFFu) == 4u ? 1 : 0);
+            if (bit2 != want) {
+                stopped = true;
+                break;
+            }
+        }
+        if (!stopped) {
+            eax = SetDarkLandCell(static_cast<uint32_t>(xp), static_cast<uint32_t>(yp), flag, extra);
+            width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        }
+    }
+    return eax;
+}
+
+uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)
+{
+    uint32_t result = self->DarkLandRing(x, y, flag, extra);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x0048F330 (thiscall, three arguments a, b and flag; ret 0xC; vtable slot 3). See CDarkTribe.hpp. The loop counter is
@@ -263,10 +441,10 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
         if ((kind & 0xF0) == 0x20) {
             continue;
         }
-        /* 0x0048F500 (ret 0x10; not rebuilt): the pair (x, y), 1 and 0; ecx is this */
-        ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F500)(this, static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
-        /* 0x0048F410 (thiscall, ret 0x10; not rebuilt): the same arguments */
-        ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F410)(this, static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
+        /* 0x0048F500 (ret 0x10; rebuilt as SetDarkLandCell): the pair (x, y), 1 and 0 */
+        SetDarkLandCell(static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
+        /* 0x0048F410 (thiscall, ret 0x10; rebuilt as DarkLandRing): the same arguments */
+        DarkLandRing(static_cast<uint32_t>(x), static_cast<uint32_t>(y), 1, 0);
     }
     return 0;
 }
@@ -275,10 +453,10 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
    arguments (a, b, 0, c), ecx left as this for both; the result is eax of 0x48F410. */
 uint32_t CDarkTribe::Slot4(uint32_t a, uint32_t b, uint32_t c)
 {
-    /* 0x0048F500 (ret 0x10; not rebuilt; its convention is not checked: ecx is passed as this, as the original leaves it) */
-    ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F500)(this, a, b, 0, c);
-    /* 0x0048F410 (thiscall, ret 0x10; not rebuilt) */
-    return ((uint32_t(CC_THISCALL *)(CDarkTribe *, uint32_t, uint32_t, uint32_t, uint32_t))0x0048F410)(this, a, b, 0, c);
+    /* 0x0048F500 (ret 0x10; rebuilt as SetDarkLandCell) */
+    SetDarkLandCell(a, b, 0, c);
+    /* 0x0048F410 (thiscall, ret 0x10; rebuilt as DarkLandRing) */
+    return DarkLandRing(a, b, 0, c);
 }
 
 /* 0x0048EE30 (thiscall, one argument: the id; ret 4; vtable slot 6). The building of the id from FirstObjectOfKind32Or33,

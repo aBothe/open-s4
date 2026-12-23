@@ -498,10 +498,15 @@ public:
        ReplaceOrAddLinkWord (0x51F190; index word, value b, replacement a). */
     static void MergeTileLinks(uint32_t a, uint32_t b);
     /* 0x521700 (cdecl, two stack arguments: tile, then survivor; plain ret): a walk from tile over the link lists. A record whose eco
-       sector is the eco sector of tile gets the low word of survivor as its eco sector, 0x521420 (cdecl, not rebuilt; record, eco
+       sector is the eco sector of tile gets the low word of survivor as its eco sector, 0x521420 (cdecl; ReassignEcoCells; record, eco
        sector of tile, survivor) runs, and the entries of its link list whose owner is the owner of tile join the walk. The original's
        frame is 0x20008 bytes: a queue of 0x8000 record indexes, not masked. */
     static void MoveEcoSectorTiles(uint32_t tile, uint32_t survivor);
+    /* 0x521420 (cdecl, three stack arguments: record, eco, survivor; plain ret; no callers read eax): a walk from the packed position of
+       record over the cells whose grid word is record. Each visited cell is marked, the eco sector's cell count moves (0x8F3E0C: eco
+       down, survivor up) and CEcoSectorManager::ReassignSector (0x4A09E0) runs with (cell, eco, survivor). The walk queue is a ring of
+       256 local indexes, as the original's 0x40C-byte frame. */
+    static void ReassignEcoCells(uint32_t record, uint32_t eco, uint32_t survivor);
     /* 0x520CC0 (cdecl, one stack argument: the tile; plain ret): a 0x100-byte set is reset and filled by TileWalkQueue::FloodFill from
        the tile's pass and packed position. The old link list is released (TileLinks::ReleaseEntries, read after the flood), a new one
        is created from the set (TileLinks::Create), stored at +0x10 and added (TileLinks::AddEntries). */
@@ -635,6 +640,7 @@ void CC_CDECL S4R_CTiling_GatherProbe();                                        
 void CC_CDECL S4R_CTiling_FloodTileWords(uint32_t tile, uint32_t newTile);                  /* 0x521570 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_MergeTileLinks(uint32_t a, uint32_t b);                           /* 0x51F2B0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_MoveEcoSectorTiles(uint32_t tile, uint32_t survivor);             /* 0x521700 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_ReassignEcoCells(uint32_t record, uint32_t eco, uint32_t survivor); /* 0x521420 (cdecl, plain ret) */
 void CC_CDECL S4R_CTiling_RebuildTileLinks(uint32_t tile);                                  /* 0x520CC0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_SplitCellTile(uint32_t pass, uint32_t pos);                   /* 0x520E60 (cdecl, ret 0; eax result) */
 uint32_t CC_CDECL S4R_CTiling_SectorOfCell(int32_t x, int32_t y);                           /* 0x462940 (cdecl, ret 0; eax result) */

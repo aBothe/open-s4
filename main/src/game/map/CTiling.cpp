@@ -2515,6 +2515,58 @@ void CC_CDECL S4R_CTiling_FloodTileWords(uint32_t tile, uint32_t newTile)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x521420 (cdecl, three stack arguments: record, eco, survivor; plain ret; no callers read eax). The original's frame is 0x40C bytes:
+ * the walk queue is a ring of 256 local indexes (head and tail masked with 0xFF), kept here as a local array. The start is the packed
+ * position of record (low word x, high word y) pushed into the TileWalkQueue; its local index is the first item, marked with the queue's
+ * mark. Each item: the cell is cell_ + row * W + column (the local index as 32-wide rows, C division and remainder); the eco sector's
+ * cell count (0x8F3E0C) drops for eco and rises for survivor when they are not 0; the manager's routine 0x4A09E0 runs with (cell, eco,
+ * survivor). Then the six neighbours: the local index + 0x5F91B4[k] is marked (unless already marked), and when the grid word of
+ * cell + 0x86AD48[k] equals record, that local index joins the queue. The eight-bit mark is read again for each neighbour. */
+void game::map::CTiling::ReassignEcoCells(uint32_t record, uint32_t eco, uint32_t survivor)
+{
+    const uint32_t packed = GAME_VAR(uint32_t, kTileRecords + 8u + 20u * record);
+    game::map::TileWalkQueue *const queue = game::map::TileWalkQueue::Instance();
+    queue->Push(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16));
+
+    uint8_t *const marks = queue->Marks();
+    int32_t list[0x100];
+    list[0] = static_cast<int32_t>(queue->local_);
+    marks[list[0]] = queue->count_;
+    const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
+    uint32_t head = 0;
+    uint32_t tail = 1;
+    do {
+        const int32_t local = list[head];
+        head = (head + 1) & 0xFFu;
+        const uint32_t cell = queue->cell_ + static_cast<uint32_t>(local / 32) * width + static_cast<uint32_t>(local % 32);
+        if (eco != 0)
+            GAME_VAR(int32_t, 0x008F3E0Cu + 4u * eco) -= 1;
+        if (survivor != 0)
+            GAME_VAR(int32_t, 0x008F3E0Cu + 4u * survivor) += 1;
+        game::ecosector::CEcoSectorManager::Instance().ReassignSector(static_cast<int>(cell), static_cast<int>(eco),
+                                                                      static_cast<int>(survivor));
+        const uint16_t *const grid = GAME_VAR(const uint16_t *, kTileIdGrids);
+        for (uint32_t k = 0; k < 6; ++k) {
+            const int32_t next = local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k);
+            const uint8_t mark = queue->count_;
+            if (marks[next] == mark)
+                continue;
+            marks[next] = mark;
+            const uint32_t neighbourCell = cell + GAME_VAR(uint32_t, kNeighbourOffsets6 + 4u * k);
+            if (static_cast<uint32_t>(grid[neighbourCell]) == record) {
+                list[tail] = next;
+                tail = (tail + 1) & 0xFFu;
+            }
+        }
+    } while (head != tail);
+}
+
+void CC_CDECL S4R_CTiling_ReassignEcoCells(uint32_t record, uint32_t eco, uint32_t survivor)
+{
+    game::map::CTiling::ReassignEcoCells(record, eco, survivor);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x51F2B0 (cdecl, two stack arguments: a, then b; plain ret). The list of b (a count byte at +0, the words from +4) is walked. A word
  * that a's list does not hold, and that is not a, is added to a's list (TileLinks::AddWord, 0x51F100), then ReplaceOrAddLinkWord
  * (0x51F190) runs with (word, b, a). b's count and words are read through its list pointer as the original does; a's list is read

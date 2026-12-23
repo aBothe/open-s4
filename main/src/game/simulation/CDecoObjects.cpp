@@ -63,6 +63,27 @@ void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *sel
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x40E8D0 (thiscall on this, five arguments x, y, value, a4, a5; ret 0x14; not virtual). Two calls, both not rebuilt and both
+   on this (ecx): first 0x40EFD0 with the five arguments and two zeros (seven stack arguments, ret 0x1C; it uses a C++ EH frame,
+   which is not in this code), then 0x40EB20 with (x, y, value, 0) (ret 0x10). The result is the eax of the first call: the
+   original stores it in the fifth argument's slot and reads it back after the second call. */
+uint32_t game::simulation::CDecoObjects::MarkCell(int x, int y, int value, int a4, int a5)
+{
+    /* 0x0040EFD0 (thiscall, seven stack arguments: x, y, value, a4, a5, 0, 0; ret 0x1C; not rebuilt) */
+    const uint32_t result = reinterpret_cast<uint32_t (CC_THISCALL *)(CDecoObjects *, int, int, int, int, int, int, int)>(0x0040EFD0)(
+        this, x, y, value, a4, a5, 0, 0);
+    /* 0x0040EB20 (thiscall, four stack arguments: x, y, value, 0; ret 0x10; not rebuilt) */
+    reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int, int, int)>(0x0040EB20)(this, x, y, value, 0);
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5)
+{
+    uint32_t result = self->MarkCell(x, y, value, a4, a5);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x40EA10 (thiscall, one argument: the id; ret 4): see the header. The original reads the table entry and its position and word0C
    before the call, and passes its ecx (this) on to 0x40ECA0 without writing it first; the deletion gets the global object list. */
 void game::simulation::CDecoObjects::RemoveObject(int id)

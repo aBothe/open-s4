@@ -54,6 +54,10 @@ public:
        (ObjectBase_Members.cpp) */
     void ReplaceAiMember(ai::taskforce::CAITaskForceMember *value);
 
+    /* 0x454700 (thiscall on this, one argument: the object index; ret 4; not virtual): the object at the index gets this object's
+       id (the word at +0x08) through its virtual slot 29 (0x74); returns the eax of that call (ObjectBase_Events.cpp). */
+    uint32_t GiveOwnIdTo(uint32_t objectIndex);
+
     /* the class's vtable in the binary */
     static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0); }
     /* the global that slot 0 (StampValue) returns */
@@ -202,6 +206,7 @@ unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::ObjectBase *self, void *stream);
 void CC_THISCALL S4R_ObjectBase_ReplaceAiMember(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value);
+uint32_t CC_THISCALL S4R_ObjectBase_GiveOwnIdTo(game::simulation::ObjectBase *self, uint32_t objectIndex); /* 0x454700 (ret 4) */
 void CC_THISCALL S4R_ObjectBase_ReleaseIdInManager(game::simulation::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_WriteStamp(game::simulation::ObjectBase *self, void *stream);

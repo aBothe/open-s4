@@ -32,6 +32,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/roles/piles/PileRoleFactory.hpp"
 
 using game::simulation::ObjectFlags;
 using game::persistence::ThrowInvalidEntityVersion;
@@ -721,6 +722,30 @@ void game::simulation::CPile::GivePileToOwner(uint32_t ownerId)
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 29))(owner, static_cast<uint32_t>(id));
 }
 
+/* 0x41A320 (thiscall, one stack argument: the role type; ret 4; returns eax). See CPile.hpp. The role factory 0x41B2D0 is the rebuilt
+   CreatePileRole. Both the owned flag and the role pointer are read again after each call, as in the original. */
+uint32_t game::simulation::CPile::ReplaceRole(unsigned roleType)
+{
+    if (word52 != 0) {
+        ObjectBase *const owner = CObjectList::Instance()[word52];
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 16))(owner, static_cast<uint32_t>(id));
+    }
+    game::roles::IPileRole *const newRole = game::roles::piles::CreatePileRole(roleType);
+    const bool haveRole = newRole != nullptr;
+    if (newRole == role) {
+        if (haveRole) {
+            roleOwned = 1;
+        }
+    } else {
+        if (roleOwned != 0 && role != nullptr) {
+            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 19))(role, 1);
+        }
+        roleOwned = haveRole ? 1 : 0;
+    }
+    role = newRole;
+    return ((uint32_t (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
+}
+
 /* 0x41A5F0 (thiscall, one stack argument: the count; ret 4): see CPile.hpp. The byte +0x46 is incremented per item (the original's
    inc al, 8 bits), and the role is read again for each item (its slot 5 gets this). */
 void game::simulation::CPile::ReserveItems(int count)
@@ -773,6 +798,15 @@ CC_THISCALL void S4R_CPile_GivePileToOwner(game::simulation::CPile *self, uint32
 {
     self->GivePileToOwner(ownerId);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41A320 (thiscall, one stack argument; ret 4; returns eax): the hook entry of ReplaceRole */
+CC_THISCALL uint32_t S4R_CPile_ReplaceRole41A320(game::simulation::CPile *self, unsigned roleType)
+{
+    const uint32_t r = self->ReplaceRole(roleType);
+    /* not a tail call: the result is returned after this function's own ret 4 */
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 CC_THISCALL void S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag)

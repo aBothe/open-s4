@@ -245,6 +245,59 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
     return bestDist <= radius ? bestPos : -1;
 }
 
+/* 0x51CDB0 (cdecl, five arguments: x, y, radius, flagArg, player; ret 0; the result is al): the enemy test around (x, y).
+ * The per-player tables: the team at 0x8076DC (a dword) and the enemy mask at 0x807724 (a dword; a bit is tested as
+ * (1 << owner) >> 1, the same as 0x51CAE0). The word table 0x820324 has 9 words per 16 x 16 block (block = (y >> 4) * 64 +
+ * (x >> 4)); the word W[9 * block + team] is compared with W[9 * block].
+ * - radius 16 or less and W[9 * block] == W[9 * block + team]: false at once.
+ * - Otherwise BlockList::Collect gives the blocks of the 5 x 5 window. A block with W[9b] - W[9b + team] below 16 (signed) is
+ *   skipped. The objects of its sector chain (0x9A4690, the next id at +0x1E) count when the owner bit is in the enemy mask,
+ *   the bit 1 << (flags & 0xF) is in flagArg, and the HexDistance of the position from (x, y) is at most the radius. The
+ *   first such object gives true.
+ * The name is a guess from the use (the military building and lookout tower area checks). */
+uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player)
+{
+    const int32_t team = reinterpret_cast<const int32_t *>(0x008076DCu)[player];
+    const uint32_t enemyMask = reinterpret_cast<const uint32_t *>(0x00807724u)[player];
+    const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
+    if (radius <= 0x10) {
+        const int32_t cell = (y >> 4) * 64 + (x >> 4);
+        const int32_t same = static_cast<int32_t>(weights[9 * cell]) - static_cast<int32_t>(weights[9 * cell + team]);
+        if (same == 0)
+            return 0;
+    }
+
+    game::map::BlockList list;
+    list.Collect(x, y, radius);
+    const int32_t count = static_cast<int32_t>(list.count);
+    for (int32_t k = 0; k < count; ++k) {
+        const int32_t block = list.cells[k].y * 64 + list.cells[k].x;
+        const int32_t blockWord = static_cast<int32_t>(weights[9 * block]);
+        const int32_t teamWord = static_cast<int32_t>(weights[9 * block + team]);
+        if (blockWord - teamWord < 0x10)
+            continue;
+        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
+        while (oid != 0) {
+            const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
+            const int32_t ownerBit = (1 << obj->Player()) >> 1;
+            if ((static_cast<uint32_t>(ownerBit) & enemyMask) != 0) {
+                const ObjectFlags kind = obj->flags;
+                const uint32_t kindBit = 1u << Bits(kind & ObjectFlags::ClassMask);
+                if ((flagArg & kindBit) != 0) {
+                    const game::map::MapPosition pos = obj->pos;
+                    const int32_t packed = static_cast<int32_t>(static_cast<int>(pos));
+                    const int32_t dx = (packed & 0xFFFF) - x;
+                    const int32_t dy = (packed >> 16) - y;
+                    if (game::map::HexDistance(dx, dy) <= radius)
+                        return 1;
+                }
+            }
+            oid = obj->hdr.nextId;
+        }
+    }
+    return 0;
+}
+
 /* 0x509370 (cdecl, two pointer arguments): the search for an unflagged cell near (*x, *y). The offsets are signed byte pairs
  * (ox at 0x66E6EC + 4k, oy at 0x66E6ED + 4k) for k while the address is below 0x681CB1. The first offset whose cell is on the
  * map (both coordinates below the width, unsigned compare) and has flag bit 0 clear (the flag byte table at 0x681CF0) is the

@@ -2,7 +2,7 @@
  * @file CEcoSectorManager.cpp
  * @brief CEcoSectorManager, CMapObject
  * @details
- *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530, 0x4A09E0, 0x4A0D70, 0x4A1BA0
+ *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530, 0x4A0D70, 0x4A1BA0
  */
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
@@ -16,6 +16,7 @@
 #include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/objects/CMapObject.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -26,6 +27,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/info/CTransportpriorityInfo.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -127,6 +129,21 @@ CEcoSector *CEcoSectorManager::SectorOfObjectCell(const game::simulation::Object
     return reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
 }
 
+/* 0x4A1B00 (cdecl, the good, the change and the sector index; plain ret): the sector of the table entry gets ChangeTransportPriority
+   (0x49CCE0, rebuilt), and then the event 0x25C goes to the event engine with the transport priority record as lParam. The original
+   has no null check on the sector (kept). The SEH frame of the original (0x5B61B9) only holds the state word and is not reproduced. */
+void CEcoSectorManager::ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index)
+{
+    CEcoSector *const sector = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+    if (sector == nullptr)
+        return; /* no sector: no change and no event */
+    sector->ChangeTransportPriority(static_cast<game::GoodKind>(good), change);
+    engine::IEventEngine *const events = engine::IEventEngine::Current();
+    CEvn_Event ev(0x25C, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CTransportpriorityInfo::Instance())));
+    if (events != nullptr)
+        events->SendAMessage(ev);
+}
+
 uint8_t CC_CDECL S4R_CEcoSectorManager_SectorOwner(uint32_t id)
 {
     return CEcoSectorManager::SectorOwner(id);
@@ -144,6 +161,13 @@ game::ecosector::CEcoSector *CC_CDECL S4R_CEcoSectorManager_SectorOfObjectCell(c
     game::ecosector::CEcoSector *const result = CEcoSectorManager::SectorOfObjectCell(obj);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* the hook entry of 0x4A1B00 (cdecl, plain ret) */
+void CC_CDECL S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index)
+{
+    CEcoSectorManager::ChangeTransportPriorityAndNotify(good, change, index);
+    S4R_NO_TAIL_JUMP();
 }
 
 uint32_t CC_CDECL S4R_CEcoSectorManager_SectorSerial(uint32_t id)
@@ -558,6 +582,118 @@ void CEcoSectorManager::AbsorbSector(int survivor, int loser)
 void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(CEcoSectorManager *self, int survivor, int loser)
 {
     self->AbsorbSector(survivor, loser);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the object table at 0x738A4C (ObjectBase pointers by index, as the original reads it) */
+static game::simulation::ObjectBase *ObjectTableAt(uint32_t index)
+{
+    return reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+}
+
+/* the sub-object at +0x64 of an object: its vtable is called by ReassignSector (the field has no name yet) */
+static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
+{
+    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(obj) + 0x64);
+}
+
+/* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC). Moves a map cell from eco sector `from` to eco sector `to`
+ * (0 = none). The owner byte of sector[from] is read first (the original keeps it in the stack slot of `from`), then slot 11 of the AI
+ * manager gets (0xC, cell, from, to). The pile of the cell (table 0x6829A4) and its kind-one object (table 0x681E08) follow the cell.
+ * Calls not rebuilt (0x49A700, 0x49A710, 0x49A8D0, 0x41ABD0, 0x41AB70, 0x41AC00) are called by their address. No EH frame. */
+void CEcoSectorManager::ReassignSector(int cell, int from, int to)
+{
+    CEcoSector *const *const sectors = reinterpret_cast<CEcoSector *const *>(0x007798A4u);
+    const uint32_t owner = (from != 0) ? static_cast<uint32_t>(sectors[from]->owner) : 0u; /* read before the event */
+    game::ai::CAIMain::Current()->Event(0xC, cell, from, to);
+
+    if (to == 0) {
+        /* the cell leaves the sector: the pile of the cell, then its kind-one object */
+        ((void (CC_THISCALL *)(void *))0x0049A710u)(sectors[from]);
+        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        if (pileWord != 0) {
+            const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
+            if (idx != 0)
+                ((void (CC_THISCALL *)(void *, int))0x0041ABD0u)(ObjectTableAt(idx), from);
+        }
+        const uint16_t objectWord = GAME_VAR(const uint16_t *, 0x00681E08u)[cell];
+        if (objectWord == 0)
+            return;
+        const uint32_t id = S4R_CObjectList_KindOneIdOrZero(objectWord);
+        if (id == 0)
+            return;
+        game::simulation::ObjectBase *const obj = ObjectTableAt(id);
+        if ((static_cast<uint32_t>(obj->flags) & 0x0Fu) != 0)
+            return;
+        CEcoSector *const sector = sectors[from];
+        if ((static_cast<uint32_t>(obj->flags) & 0x40u) != 0)
+            sector->Remove(id);
+        void *const sub = ObjectSubAt64(obj);
+        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub, 18))(sub) != 0x12u)
+            sector->AddToWord24(static_cast<int>(obj->type), -1);
+        void *const sub2 = ObjectSubAt64(obj);
+        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0)
+            ((void (CC_THISCALL *)(void *, uint32_t))0x0049A8D0u)(sector, id);
+        obj->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(obj->flags) | 0x80u);
+        return;
+    }
+
+    if (from == 0) {
+        /* the cell joins the sector: only its pile moves */
+        ((void (CC_THISCALL *)(void *))0x0049A700u)(sectors[to]);
+        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        if (pileWord != 0) {
+            const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
+            if (idx != 0)
+                ((void (CC_THISCALL *)(void *, int))0x0041AB70u)(ObjectTableAt(idx), to);
+        }
+        return;
+    }
+
+    ((void (CC_THISCALL *)(void *))0x0049A700u)(sectors[to]);
+    ((void (CC_THISCALL *)(void *))0x0049A710u)(sectors[from]);
+    if (sectors[from]->owner != sectors[to]->owner)
+        return;
+    {
+        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        if (pileWord != 0) {
+            const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
+            if (idx != 0)
+                ((void (CC_THISCALL *)(void *, int, int))0x0041AC00u)(ObjectTableAt(idx), from, to);
+        }
+    }
+
+    if (flag0 != 0)
+        return;
+    const uint16_t objectWord = GAME_VAR(const uint16_t *, 0x00681E08u)[cell];
+    if (objectWord == 0)
+        return;
+    const uint32_t id = S4R_CObjectList_KindOneIdOrZero(objectWord);
+    if (id == 0)
+        return;
+    game::simulation::ObjectBase *const obj = ObjectTableAt(id);
+    if (obj->Player() != owner || (static_cast<uint32_t>(obj->flags) & 0x0Fu) != 0)
+        return;
+
+    void *const sub = ObjectSubAt64(obj);
+    if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub, 18))(sub) != 0x12u) {
+        sectors[to]->AddToWord24(static_cast<int>(obj->type), 1);
+        sectors[from]->AddToWord24(static_cast<int>(obj->type), -1);
+    }
+    void *const sub2 = ObjectSubAt64(obj);
+    if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0) {
+        --sectors[from]->word22;
+        ++sectors[to]->word22;
+    }
+    if ((static_cast<uint32_t>(ObjectTableAt(id)->flags) & 0x40u) == 0)
+        return;
+    sectors[from]->Remove(id);
+    sectors[to]->Push(static_cast<int>(obj->type), id);
+}
+
+void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(CEcoSectorManager *self, int cell, int from, int to)
+{
+    self->ReassignSector(cell, from, to);
     S4R_NO_TAIL_JUMP();
 }
 

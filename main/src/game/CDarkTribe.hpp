@@ -60,6 +60,21 @@ public:
     /* 0x0048EED0 (stdcall, one argument: the id; ret 4; static): the id of the best building candidate near the object of the id
        (see CDarkTribe.cpp), 0 when none */
     static int32_t SearchNearestId(uint32_t id);
+
+    /* 0x0048F020 (stdcall, two arguments: the settler id and the building id; ret 8; static, reads no ecx; not virtual): the
+       building's role gets 0x42E610 (its counter at +0x18C goes up), then the settler gets the event {0x5C2524, 1, 0, building id,
+       0, 0} through its vtable slot 20. Returns the eax of that call (see CDarkTribe.cpp) */
+    static uint32_t SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId);
+
+    /* 0x0048F500 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual): sets or clears bit 0x04 of the cell's
+       flag byte (0 when the flag's low byte is 0), tells the engine (SetDarkLand) and then does the cell's update; returns the
+       eax of the last step (see CDarkTribe.cpp; on the early exit it is (x & ~0xFF) | the old flag byte) */
+    uint32_t SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra);
+
+    /* 0x0048F410 (thiscall, four arguments x, y, flag and extra; ret 0x10; not virtual): for the six ring neighbours (x', y') of
+       (x, y) whose bit 0x04 differs from the flag, and for each of their six neighbours, the walk of SetDarkLandCell; returns
+       the eax of the last step (see CDarkTribe.cpp) */
+    uint32_t DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra);
 };
 
 /* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 0, 1, 2, 3, 4, 5, 6 and 7 */
@@ -73,5 +88,8 @@ bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_
 game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
 bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag); /* 0x0048F9A0 */
 int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id); /* 0x0048EED0 (stdcall, ret 4) */
+uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId); /* 0x0048F020 (stdcall, ret 8) */
+uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F410 (ret 0x10) */
+uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F500 (ret 0x10) */
 
 #endif

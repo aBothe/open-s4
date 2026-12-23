@@ -15,8 +15,11 @@ namespace game::simulation {
 
 void SubtractStatTable5(void *stat, int player, uint32_t kind, int amount);
 void RemoveFromOwnerBucket(void *self, uint32_t id);
+/* 0x46BCD0 (thiscall, no arguments; ret 0): clears the counter tables of the object at self (see the .cpp) */
+void ClearOwnerTables(void *self);
 
 }
 
 CC_THISCALL void S4R_SubtractStatTable5(void *self, int player, uint32_t kind, int amount);
 CC_THISCALL void S4R_RemoveFromOwnerBucket(void *self, uint32_t id);
+CC_THISCALL void S4R_ClearOwnerTables(void *self); /* 0x46BCD0 (thiscall, ret 0) */

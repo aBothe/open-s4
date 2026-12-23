@@ -22,6 +22,8 @@ REGISTER_AT = 0x4767E0          # the object manager's event registration (delta
 BARRACK_CALLS = {0x49DA90: 1, 0x49B870: 3, 0x454770: 0, 0x454780: 0, 0x454700: 1, 0x49A8A0: 2, 0x4F5E80: 0,
                  0x47DE90: 2}
 BARRACK_ARGS = dict(BARRACK_CALLS, **{})
+# callees that rebuilt code reaches as members, not through the hooked address
+INLINED = (0x47DE90, 0x49DA90, 0x49B870, 0x49A8A0, 0x454700)
 BARRACK_ARGS[0x4F5E80] = 4
 TRIALS, IDS = 400, 8
 
@@ -166,8 +168,8 @@ def run(address, seed, patched):
     for i, a in enumerate(predicates):
         if a in d.HOOKS:                                 # the thunk and, when it is a plain jmp, the member behind it
             stubbed.append((d.HOOKS[a], PREDICATE + i))
-            if a == 0x47DE90:                            # the thunk holds an inlined copy; stub the member's body too
-                head = bytes(d.dimg[d.HOOKS[a] - d.DBASE:d.HOOKS[a] - d.DBASE + 0x20])
+            if a in INLINED:                              # the thunk holds an inlined copy; stub the member's body too
+                head = bytes(d.dimg[d.HOOKS[a] - d.DBASE:d.HOOKS[a] - d.DBASE + (0x10 if a == 0x454700 else 0x20)])
                 at = d.dimg.find(head)
                 while at >= 0:
                     if d.DBASE + at != d.HOOKS[a]:

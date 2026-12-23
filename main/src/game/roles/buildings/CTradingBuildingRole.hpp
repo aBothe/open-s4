@@ -208,6 +208,24 @@ public:
        role and vtable at address 0 (a fault), kept as it is. */
     int32_t SumAmountsForIndex(int32_t index);
 
+    /* 0x43E030 (thiscall, one argument: the index; ret 4; not virtual): SumAmountsForIndex with the State 4 test in place of State 3. */
+    int32_t SumAmountsForIndexState4(int32_t index);
+
+    /* 0x441150 (thiscall, three stack arguments: the key, the count, the flag (a byte); ret 0xC; not virtual). Places up to count goods of
+       the key on the trade piles and returns the count LEFT (see the .cpp). The name is a guess. */
+    int32_t PlaceKeyOnPiles(int32_t key, int32_t count, uint32_t flag);
+
+    /* 0x440F30 (thiscall, no arguments; ret 0; not virtual): the carrier of field298 (kind 2 or 4) hands its goods to the trade piles or to
+       the building's pile manager (see the .cpp). Run by RunFlagActions when flag295 is set. The name is a guess. */
+    void ServeCarrierGoods();
+
+    /* 0x4417C0 (thiscall, one argument: the id; ret 4; not virtual): the donkey of the id becomes the donkey target (field284, flag288)
+       and its task gets the owner's id and the key pair (see the .cpp). The name is a guess. */
+    void SetDonkeyTarget(uint32_t id);
+
+    /* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when field2B0 is positive. */
+    bool HasShipAssigned();
+
     /* 0x43E710 (static, two arguments: the word and the index; ret 8; the ecx of the original is not read). The object of the word
        (object table 0x738A4C) is the target when it is of kind 8; its role gets KindShortfall (index). A word of 0 answers 0. A
        missing target or one that is not a building reads the role at address 0x58, a fault kept as in the original. The name is a
@@ -530,5 +548,10 @@ void CC_THISCALL S4R_CTradingBuildingRole_MovePileCells(game::roles::buildings::
 void CC_THISCALL S4R_CTradingBuildingRole_SetPileStatesFive(game::roles::buildings::CTradingBuildingRole *self, int32_t count); /* 0x441AC0 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_TakeFromPiles(game::roles::buildings::CTradingBuildingRole *self, uint32_t unused, int32_t index, int32_t count); /* 0x441A20 (ret 0xC) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetShipField278(game::roles::buildings::CTradingBuildingRole *self, uint32_t shipId); /* 0x4418C0 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountsForIndexState4(game::roles::buildings::CTradingBuildingRole *self, int32_t index); /* 0x43E030 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_PlaceKeyOnPiles(game::roles::buildings::CTradingBuildingRole *self, int32_t key, int32_t count, uint32_t flag); /* 0x441150 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_ServeCarrierGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440F30 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_SetDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4417C0 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasShipAssigned(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F440 (ret 0) */
 
 #endif
