@@ -206,5 +206,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 201 | `CTradingBuildingRole` target link clear (0x441960) | When the target is a building and the owner id names no building, the owner id is read through a null pointer (address 8). | kept |
 | 202 | `CTransportShip` position post (0x4689F0) | A nonzero object id that does not name a building makes the point be read through a null pointer (address 0x50). | kept |
 | 203 | `CTradingBuildingRole` shortfall count (0x43C510) | A pile id that does not name a pile leaves a null pointer whose vtable is read. | kept |
+| 204 | `CBuildingSiteRole` cell setup (0x42CEE0) | The owner ring search over the table at 0x66E6EC has no end: a footprint cell that is in no ring record runs past the table. | kept |
+| 205 | `CMilitaryBuildingRole` garrison search (0x433E70) | The id list is indexed up to the building type's limit byte (+0xDC), not the list's size; a limit above the size reads past the list. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

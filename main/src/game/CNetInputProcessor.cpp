@@ -268,14 +268,14 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case 0x13A3: { /* slot 16 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(wParam >> 16), sender);
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C370)(obj, wParam & 0xFFFFu, lParam);
+            obj->StepMode(static_cast<int32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
         break;
     }
     case 0x13A4: { /* slot 17 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam >> 16), sender);
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t))0x0049CC90)(
-                obj, wParam >> 16, wParam & 0xFFFFu, static_cast<int32_t>(static_cast<int16_t>(lParam & 0xFFFFu)));
+            obj->ChangeSupplyPriority(static_cast<game::GoodKind>(wParam >> 16),
+                                      static_cast<game::BuildingKind>(wParam & 0xFFFFu), static_cast<int8_t>(lParam & 0xFFu));
         break;
     }
     case 0x13A5: { /* slot 18 */
@@ -346,7 +346,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case 0x13AF: { /* slot 25 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(wParam >> 16), sender);
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049BF00)(obj, wParam & 0xFFFFu, lParam);
+            obj->KeyedSectorByte(wParam & 0xFFFFu, static_cast<int32_t>(lParam));
         break;
     }
     case 0x13B0: { /* slot 26 */

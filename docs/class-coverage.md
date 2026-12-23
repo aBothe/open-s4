@@ -87,7 +87,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingInfoEx | 5D7390 | covered (declared, hooked) | game/info/CBuildingInfoEx.hpp | 2 |
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 7 |
-| CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 41 |
+| CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 44 |
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 13 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 21 |
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 67 |
@@ -165,12 +165,12 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 14 |
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 17 |
 | CMapCheck | 5E894C | covered (declared, hooked) | game/CMapCheck.hpp | 6 |
-| CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 8 |
+| CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 14 |
 | CMapGeneratorHost | 5E8DF8 | covered (declared, hooked) | game/CMapGeneratorHost.hpp | 10 |
 | CMayaCatapult | 5CA04C | covered (declared, hooked) | game/objects/CMayaCatapult.hpp | 6 |
 | CMayaWarShip | 5CB52C | covered (declared, hooked) | game/objects/CMayaWarShip.hpp | 4 |
 | CMilitaryBuildingInfo | 5D73C0 | covered (declared, hooked) | game/info/CMilitaryBuildingInfo.hpp | 2 |
-| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 35 |
+| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 40 |
 | CMineRole | 5C5C98 | covered (declared, hooked) | game/roles/buildings/CMineRole.hpp | 18 |
 | CMissionCD | 5DC270 | covered (declared, hooked) | addons/CMissionCD.hpp | 4 |
 | CMissionCD2 | 5DC2A8 | covered (declared, hooked) | addons/CMissionCD2.hpp | 3 |
@@ -283,7 +283,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 18 |
 | CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 6 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 25 |
-| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 35 |
+| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 44 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 21 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 10 |

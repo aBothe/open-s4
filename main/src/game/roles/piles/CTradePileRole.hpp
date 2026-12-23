@@ -105,8 +105,9 @@ public:
 
     /* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): virtual slot 15. For a positive id whose entry has
        type 0x22, the entry's object gets 0x43B040 with the pile's id; in flag50 1 with a positive GetHealth: pile->0x41A6F0(
-       GetHealth, 0) and flag50 = 0; then pile->0x41A320(3). */
-    void Slot15(game::simulation::CPile *pile, uint32_t id);
+       GetHealth, 0) and flag50 = 0; then pile->0x41A320(3). The eax of 0x41A320 is the result (the original's tail is the
+       call, so the result is returned, as IPileRole::Slot15 does). */
+    uint32_t Slot15(game::simulation::CPile *pile, uint32_t id);
 
     /* 0x41CA50 (thiscall, two arguments: the pile, the value; ret 8, returns a byte): virtual slot 18. 0x41C050 with the pile
        and the value (the low byte of its result is returned); then the entry of the pile's word +0x52 gets 0x43AFD0 when its
@@ -178,7 +179,7 @@ void CC_THISCALL S4R_CTradePileRole_Slot2(game::roles::piles::CTradePileRole *se
 void CC_THISCALL S4R_CTradePileRole_Slot3(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t ignored); /* 0x41C830 */
 void CC_THISCALL S4R_CTradePileRole_Slot10(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile); /* 0x41C660 */
 void CC_THISCALL S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t cellA, uint32_t cellB); /* 0x41CC50 */
-void CC_THISCALL S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id); /* 0x41C950 */
+uint32_t CC_THISCALL S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id); /* 0x41C950, ret 8 */
 uint8_t CC_THISCALL S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value); /* 0x41CA50 */
 game::roles::piles::CTradePileRole *CC_THISCALL S4R_CTradePileRole_ScalarDeleting(game::roles::piles::CTradePileRole *self, uint8_t flags);
 uint32_t CC_THISCALL S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self);

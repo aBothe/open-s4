@@ -11,8 +11,10 @@
  * wrappers around the CFile (0x406C50, 0x407500, 0x407520, 0x407560, 0x407580).
  *
  * Written from the assembly; the Ghidra output was used for the order of the calls. The VC6 tree code
- * the members use (the std::map of chunks, its node factory and its erase / successor helpers) stays
- * original and is called through its addresses below, so the nodes and the shared nil nodes keep their
+ * the members use is rebuilt where it is verified in full: the iterator increments (0x4054A0, 0x4069A0),
+ * the minimum (0x405F00), the subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the range
+ * erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20) and the minimum of tree 2 (0x4068A0)
+ * stay original and are called through their addresses, so the nodes and the shared nil nodes keep their
  * layout exactly. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650); the
  * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.
  */
@@ -35,6 +37,7 @@ using msvc6::MsvcString;
 #define g_nilCount2 GAME_VAR(int, 0x006829B4)
 #define CRC_TABLE   ((const uint32_t *)0x00A34120)
 
+#define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
 #define VTBL_CMapFile     ((const void *)0x005C1B40)
 #define VTBL_IFile_base   ((const void *)0x005C1B48)
 #define VTBL_CBBException ((const void *)0x005C1B88)
@@ -43,21 +46,8 @@ using msvc6::MsvcString;
 /* the original functions, with the conventions of their disassembly */
 #define Map_SelfTest(self, name, mode) \
     ((bool (CC_THISCALL *)(void *, const MsvcString *, unsigned))0x00406DE0)(self, name, mode)
-#define Map_TreeClearRange1(self, out, first, last) \
-    ((void (CC_THISCALL *)(void *, void *, MapNode *, MapNode *))0x004053D0)(self, out, first, last)
-#define Map_TreeClearRange2(self, out, first, last) \
-    ((void (CC_THISCALL *)(void *, void *, MapNode *, MapNode *))0x00405740)(self, out, first, last)
 #define Map_TreeErase1(self, out, node) ((void (CC_THISCALL *)(void *, void *, MapNode *))0x00405850)(self, out, node)
 #define Map_TreeErase2(self, out, node) ((void (CC_THISCALL *)(void *, void *, MapNode *))0x00405F20)(self, out, node)
-#define Map_TreeInc1(iter) ((void (CC_THISCALL *)(MapNode **))0x004054A0)(iter)
-#define Map_TreeInc2(iter) ((void (CC_THISCALL *)(MapNode **))0x004069A0)(iter)
-#define Map_TreeMin(node)  ((MapNode * (CC_CDECL *)(MapNode *))0x00405F00)(node)
-#define Map_TreeClearRoot1(self, root) ((void (CC_THISCALL *)(void *, MapNode *))0x00405C50)(self, root)
-#define Map_TreeClearRoot2(self, root) ((void (CC_THISCALL *)(void *, MapNode *))0x00406360)(self, root)
-#define Map_NodeFactory(nil, flag) \
-    ((MapNode * (CC_THISCALL *)(void *, MapNode *, unsigned))0x00406920)(NULL, nil, flag)
-#define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
-
 /* the exception of Open and Close: the object is its vtable only (0x404200 writes it) */
 void __attribute__((noinline)) S4R_ThrowCBBException()
 {
@@ -182,6 +172,49 @@ static void ReleaseNil(MapNode **nil, int *count)
         util::Free(dead);
 }
 
+/* 0x4054a0 (tree 1, nil g_nil1) and 0x4069a0 (tree 2): VC6 _Tree_iterator::operator++ on *it. The successor of the
+   node: the leftmost node of its right subtree, else the first ancestor whose left child is on the path. */
+static void IterIncNode(MapNode **it, MapNode *nil)
+{
+    MapNode *node = *it;
+    if (node->right != nil) {
+        MapNode *x = node->right;
+        while (x->left != nil)
+            x = x->left;
+        *it = x;
+        return;
+    }
+    MapNode *y = node->parent;
+    if (node == y->right) {
+        do {
+            *it = y;
+            y   = y->parent;
+        } while (*it == y->right);
+    }
+    if ((*it)->right != y)
+        *it = y;
+}
+
+/* 0x405f00 (tree 1, nil g_nil1; cdecl, ret 0) and 0x4068a0 (tree 2): the leftmost node below node */
+static MapNode *MinNode(MapNode *node, MapNode *nil)
+{
+    while (node->left != nil)
+        node = node->left;
+    return node;
+}
+
+/* 0x405c50 (tree 1) and 0x406360 (tree 2): frees the nodes of the subtree at node, the right subtree first, then the
+   node itself; the left child is read after the right subtree is freed, as the original does. */
+static void ClearSubtree(MapNode *node, MapNode *nil)
+{
+    while (node != nil) {
+        ClearSubtree(node->right, nil);
+        MapNode *next = node->left;
+        util::Free(node);
+        node = next;
+    }
+}
+
 /* 0x403810 */
 CMapFile *CC_THISCALL S4R_CMapFile_ctor(CMapFile *self, int flag)
 {
@@ -220,7 +253,7 @@ void CMapFile::Construct(uint8_t a)
     trees1.head   = h1;
 
     MapNode *nil2 = AcquireNil(&g_nil2, &g_nilCount2);
-    MapNode *h2   = Map_NodeFactory(nil2, 0);
+    MapNode *h2   = NewNode(nil2, 0);
     h2->left      = h2;
     h2->right     = h2;
     trees2.head   = h2;
@@ -259,14 +292,14 @@ void CMapFile::Destruct()
 
     MapNode *out = NULL;
     /* tree 2 */
-    Map_TreeClearRange2(&trees2, &out, trees2.head->left, trees2.head);
+    trees2.EraseRange2(&out, trees2.head->left, trees2.head);
     util::Free(trees2.head);
     trees2.head = NULL;
     trees2.size = 0;
     ReleaseNil(&g_nil2, &g_nilCount2);
 
     /* tree 1 */
-    Map_TreeClearRange1(&trees1, &out, trees1.head->left, trees1.head);
+    trees1.EraseRange1(&out, trees1.head->left, trees1.head);
     util::Free(trees1.head);
     trees1.head = NULL;
     trees1.size = 0;
@@ -345,7 +378,7 @@ void CMapFile::Close()
         util::Free(n->value);
         MapNode *r = n->right;
         if (r != g_nil1) {
-            n = Map_TreeMin(r);
+            n = TreeMin1(r);
         } else {
             MapNode *y = n->parent;
             if (n == y->right) {
@@ -365,11 +398,11 @@ void CMapFile::Close()
         MapNode *cur = trees1.head->left;
         while (cur != trees1.head) {
             MapNode *node = cur;
-            Map_TreeInc1(&cur);
+            IterInc1(&cur);
             Map_TreeErase1(&trees1, &out, node);
         }
     } else {
-        Map_TreeClearRoot1(&trees1, trees1.head->parent);
+        ClearRoot1(trees1.head->parent);
         MapNode *h  = trees1.head;
         h->parent   = g_nil1;
         trees1.size = 0;
@@ -385,11 +418,11 @@ void CMapFile::Close()
         MapNode *cur = h2->left;
         while (cur != h2) {
             MapNode *node = cur;
-            Map_TreeInc2(&cur);
+            IterInc2(&cur);
             Map_TreeErase2(&trees2, &out, node);
         }
     } else {
-        Map_TreeClearRoot2(&trees2, h2->parent);
+        ClearRoot2(h2->parent);
         MapNode *h  = trees2.head;
         h->parent   = g_nil2;
         trees2.size = 0;
@@ -428,6 +461,97 @@ void CC_THISCALL S4R_MapTree_First(io::MapTree *self, io::MapNode **out)
     self->First(out);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4054a0: the iterator of tree 1 moves to its successor */
+void CMapFile::IterInc1(MapNode **it) { IterIncNode(it, g_nil1); }
+
+/* 0x4069a0: the same for tree 2 */
+void CMapFile::IterInc2(MapNode **it) { IterIncNode(it, g_nil2); }
+
+/* 0x405f00 (cdecl): the leftmost node below node, tree 1 */
+MapNode *CMapFile::TreeMin1(MapNode *node) { return MinNode(node, g_nil1); }
+
+/* 0x405c50: frees the subtree of tree 1 at node (the tree in ecx is not read by the original) */
+void CMapFile::ClearRoot1(MapNode *node) { ClearSubtree(node, g_nil1); }
+
+/* 0x406360: the same for tree 2 */
+void CMapFile::ClearRoot2(MapNode *node) { ClearSubtree(node, g_nil2); }
+
+/* 0x406920: a block of 0x18 bytes (util::Alloc, the game's operator new): the parent and the color are set, the
+   links are left as they are (the callers set them). The ecx of the original is not read. */
+MapNode *CMapFile::NewNode(MapNode *parent, unsigned color)
+{
+    MapNode *n = util::Alloc<MapNode>();
+    n->parent  = parent;
+    n->color   = (int)color;
+    return n;
+}
+
+/* 0x4053d0 (tree 1) and 0x405740 (tree 2): VC6 erase(first, last). Each node of [first, last) is erased by the
+   tree's single-node erase (still original, called by its address) after its successor is taken. A range that is the
+   whole non-empty tree frees every node instead and resets the header. *out = the iterator after the range. eax = out. */
+static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, uint32_t eraseNode, MapNode **out, MapNode *first, MapNode *last)
+{
+    MapNode *head = tree->head;
+    if (tree->size != 0 && first == head->left && last == head) {
+        ClearSubtree(head->parent, nil);
+        head->parent = nil;
+        tree->size   = 0;
+        head->left   = head;
+        head->right  = head;
+        *out         = head->left;
+        return out;
+    }
+    MapNode *cur = first;
+    while (cur != last) {
+        MapNode *node = cur;
+        IterIncNode(&cur, nil);
+        MapNode *erased = NULL;
+        ((void (CC_THISCALL *)(void *, void *, MapNode *))eraseNode)(tree, &erased, node);
+    }
+    *out = cur;
+    return out;
+}
+
+io::MapNode **io::MapTree::EraseRange1(MapNode **out, MapNode *first, MapNode *last)
+{
+    return EraseRange(this, g_nil1, 0x00405850, out, first, last);
+}
+
+io::MapNode **io::MapTree::EraseRange2(MapNode **out, MapNode *first, MapNode *last)
+{
+    return EraseRange(this, g_nil2, 0x00405F20, out, first, last);
+}
+
+/* hook entry points of the tree helpers (the thiscall ones take the object or the iterator in ecx) */
+void CC_THISCALL S4R_CMapFile_IterInc1(MapNode **it) { CMapFile::IterInc1(it); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMapFile_IterInc2(MapNode **it) { CMapFile::IterInc2(it); S4R_NO_TAIL_JUMP(); }
+MapNode *CC_CDECL S4R_CMapFile_TreeMin1(MapNode *node)
+{
+    MapNode *r = CMapFile::TreeMin1(node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+void CC_THISCALL S4R_CMapFile_ClearRoot1(void *, MapNode *node) { CMapFile::ClearRoot1(node); S4R_NO_TAIL_JUMP(); }
+void CC_THISCALL S4R_CMapFile_ClearRoot2(void *, MapNode *node) { CMapFile::ClearRoot2(node); S4R_NO_TAIL_JUMP(); }
+MapNode *CC_THISCALL S4R_CMapFile_NewNode(void *, MapNode *parent, unsigned color)
+{
+    MapNode *r = CMapFile::NewNode(parent, color);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode **CC_THISCALL S4R_MapTree_EraseRange1(io::MapTree *self, MapNode **out, MapNode *first, MapNode *last)
+{
+    MapNode **r = self->EraseRange1(out, first, last);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, MapNode **out, MapNode *first, MapNode *last)
+{
+    MapNode **r = self->EraseRange2(out, first, last);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* The CRC-32 (table at 0xA34120) of the bytes from `from` to `to`, read through the file; the result

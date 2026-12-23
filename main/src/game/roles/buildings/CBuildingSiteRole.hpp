@@ -6,7 +6,7 @@
    Rebuilt here (vtable slot, index = offset / 4):
      0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
      5  0x42B2F0 StepAndDraw (no base step; see the .cpp)
-     6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, 0x42CEE0, 0x470C70, the AI manager's slot 11 by address)
+     6  0x42B170 Slot6 (the table entry, the needs, the sums; calls 0x585FA0, PlaceCellsAndPiles, 0x470C70, the AI manager's slot 11 by address)
      24 0x42C8F0 SendDeliveries (the delivered material of the three piles, sent in batches of eight; calls 0x41B6F0 by address)
      9  0x42C6D0 Slot9 (toggles flag1B8 and runs one of two groups of helpers; calls the members OwnerCellRecordWord, ReleaseFlaggedSector, ReleaseSectorByFlagC, ReleaseSectorByFlag9, CheckDeactivateUrgentBuilder; 0x42CAE0, 0x42CBA0, 0x42CCF0, 0x42CC60 by address)
      7  0x42B0F0 SetFrameTable (the type table record; calls 0x42A690, not rebuilt)
@@ -23,7 +23,9 @@
    0x42CA90 (ClearGridSlot), 0x42CAE0 (ClaimSectorFor7), 0x42CBA0 (ClaimSectorFor32), 0x42CC60 (ClaimSectorByFlagA) and
    0x42CCF0 (ClaimSectorByFlag9) are members now. Helper 0x42C3B0 is not
    rebuilt as a member; 0x42AC60 (OwnerCellRecordWord), 0x42CDA0, 0x42CDE0, 0x42CE10, 0x42CEA0 and 0x42C9E0 (ReleaseOwnerCellSectors)
-   are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize. Still by address: 0x42CEE0, 0x42A690, 0x41F3D0, 0x47A1D0, 0x402970.
+   are members now; 0x42B2A0 is rebuilt as SetSiteSlotAndSize; 0x42C740 (AnyPileHasAvailable), 0x42CEE0 (PlaceCellsAndPiles) and
+   0x42D460 (ProgressPercent) are members too. Still by address: 0x41F3D0, 0x47A1D0, 0x402970. 0x42A690 is not a member of this
+   class: it reads the typeRecord of TypedBuildingRole (+0x178) and CBuilding::Refresh calls it on any building role; it stays raw.
    The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
 
    Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
@@ -141,6 +143,21 @@ public:
        of 1 or less zeroes +0x184 (the size class) and +0x188 (the size) and leaves gridSlot as it is. Otherwise it stores the
        slot at gridSlot (+0x180) and the size at +0x188, and the size class at +0x184 = (size + 16) / 32 + 1, at most 8 */
     void SetSiteSlotAndSize(int slot, int size);
+
+    /* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in eax): true when one of the piles that are set (pile7,
+       pile32, pile14, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). The name is a guess. */
+    bool AnyPileHasAvailable();
+
+    /* 0x42CEE0 (thiscall, one stack argument: the object; ret 4; not virtual; no result). Called by Slot6 only. The object's type
+       word 0x31 or 0x50 takes a short branch (the footprint rows only, mode 6). Otherwise the cells of the footprint are laid out
+       (the ground change, the flags, the owner ring that fills six records), the lists at +0x330 and +0x340 follow, the records
+       with a value of at least 1 go to 0x40E8D0 (not rebuilt), the three piles are created and given to the object, and the mode
+       is 4 or 2 by the record kind. See the .cpp */
+    void PlaceCellsAndPiles(game::simulation::ObjectBase *obj);
+
+    /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; returns the value in eax): the site's progress in percent, 0 to 100.
+       The x87 chain is inline asm in the .cpp. The name is a guess. */
+    int32_t ProgressPercent();
 
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
     void     *tableEntry;      /* +0x178: the type table record (0x68CFB0, 848-byte records) chosen by slot 7 */
@@ -338,5 +355,8 @@ void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor7(game::roles::buildings::C
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor32(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CBA0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlagA(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CC60 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CCF0 (ret 4) */
+uint32_t CC_THISCALL S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C740 (ret 0) */
+void CC_THISCALL S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42CEE0 (ret 4) */
+int32_t CC_THISCALL S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self); /* 0x42D460 (ret 0) */
 
 #endif

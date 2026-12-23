@@ -30,7 +30,7 @@ using game::simulation::CObjectList;
 #define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
 #define ORIG_49D980(o, p)     ((void (CC_THISCALL *)(void *, void *))0x0049D980)(o, p)           /* the sector object's produce; ret 4 */
 #define ORIG_420300(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x00420300)(o, a)         /* the building's release; ret 4 */
-#define ORIG_41A320(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041A320)(p, a)              /* ret 4 */
+#define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
 #define ORIG_43C490(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043C490)(o, a)         /* ret 4 */
 #define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
 #define ORIG_43AFD0(o, a, b, c) ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0043AFD0)(o, a, b, c) /* ret 0xC */
@@ -329,8 +329,8 @@ void CTradePileRole::Slot14(game::simulation::CPile *pile, uint32_t cellA, uint3
         ORIG_43A8D0(EntryObject58(entry), pile, cellA, cellB);
 }
 
-/* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): slot 15 */
-void CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
+/* 0x41C950 (thiscall, two arguments: the pile, the object id; ret 8): slot 15. Returns the eax of 0x41A320 (its tail is the call) */
+uint32_t CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
 {
     if (static_cast<int32_t>(id) > 0) {
         game::simulation::ObjectBase *entry = ListEntry(id);
@@ -344,7 +344,7 @@ void CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
             pile->flag50 = 0;
         }
     }
-    ORIG_41A320(pile, 3);
+    return ORIG_41A320(pile, 3);
 }
 
 /* 0x41CA50 (thiscall, two arguments: the pile, the value; ret 8; returns the low byte of 0x41C050): slot 18 */
@@ -533,10 +533,11 @@ CC_THISCALL void S4R_CTradePileRole_Slot14(game::roles::piles::CTradePileRole *s
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id)
+CC_THISCALL uint32_t S4R_CTradePileRole_Slot15(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t id)
 {
-    self->Slot15(pile, id);
+    auto result = self->Slot15(pile, id);
     S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL uint8_t S4R_CTradePileRole_Slot18(game::roles::piles::CTradePileRole *self, game::simulation::CPile *pile, uint32_t value)

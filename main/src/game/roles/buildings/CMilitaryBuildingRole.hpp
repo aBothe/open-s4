@@ -168,10 +168,10 @@ public:
     static uint8_t AreaCheckOfObject(game::simulation::ObjectBase *obj);
 
     /* 0x433E40 (thiscall, no arguments; ret 0): clears the word field182, the byte of soundSlots[9] (+0x150), and jobs[9] (+0x94 and
-       +0x98), then runs the state code 0x433E70 (not rebuilt; a jump in the original, a call here). Called by Slot20. */
+       +0x98), then runs SeekGarrisonTarget (0x433E70; a jump in the original, a call here). Called by Slot20. */
     void ClearField182AndRunState();
 
-    /* 0x433E60 (thiscall, no arguments; ret 0): clears the word field184, then runs the state code 0x433E70 (not rebuilt; a jump in
+    /* 0x433E60 (thiscall, no arguments; ret 0): clears the word field184, then runs SeekGarrisonTarget (0x433E70; a jump in
        the original, a call here). Called by Slot20. */
     void ClearField184AndRunState();
 
@@ -218,6 +218,38 @@ public:
        gives the index. A negative index returns. Else 0x4335C0 runs with (object, index); then, when the first branch found, 0x4337C0
        (RefillClassTwoSlots) runs, otherwise 0x4336F0 (FillReservedSlot). The name is a guess. */
     void ReconcileGarrison(game::simulation::ObjectBase *obj);
+
+    /* 0x4329F0 (thiscall, four arguments: the object, an index, a mode and a flag byte; ret 0x10; returns the eax of the callee).
+       The name is a guess. The role of the object (+0x64) gets two floats from the type entry (x87 in the original, here a plain
+       int32 to float conversion): with the flag zero, +0x24 and +0x28 are the entry's dwords at +0xE0 and +0xE4 (12 bytes per
+       index); else both are zero. The index is idx, or the role's byte +0x2C when the index is negative. The mode is B, or the
+       entry's byte +0xE8 when the mode is negative. The object's byte +0x44 becomes B (skipped when the mode is -2 and the role's
+       byte +4 is not 0x11). Then the role's 0x45F540 runs (thiscall, three arguments): with the flag (idx, 3, B); without it
+       (idx, 0, B) when the entry's byte +0xE9 is zero, else (idx, 1 or 2, B), 1 when idx equals the signed byte +0xDF. */
+    int32_t AssignSlot(game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag);
+
+    /* 0x432AE0 (thiscall, two arguments: a value and an unused argument; ret 8). The name is a guess. The value times 100 is
+       compared with the level limits of the table for field18C (five cases and a default, from the jump table at 0x432BE4):
+       below the lower limit, field18C goes up; at or above the upper limit, it goes down. The limits are multiplied by the
+       entry's byte +0x1F4. When field190 is zero and field18C is not, field190 is set, field194 gets 0x586810 (resource 0x4F)
+       and the level and the cycle are zeroed. At or above 100 times the factor, field190 and field18C are zeroed. */
+    void AdjustLevel(int32_t value, int32_t unused);
+
+    /* 0x434680 (thiscall, two arguments: a record flag and a flag that skips field184; ret 8; returns int32). The name is a guess.
+       From the end of the id list down to index 0: the first index whose record flag (+0xE9, 12-byte records) equals the first
+       argument and whose id is nonzero, and, when the second argument is nonzero, whose id is not field184. Else -1. */
+    int32_t FindGarrisonSlot(uint8_t recordFlag, uint8_t skipField184);
+
+    /* 0x4338D0 (thiscall, one argument: the object; ret 4). The name is a guess. Updates the four counters field17D, field17E,
+       field17F (the class counters) and field180, field181 (their limits) and calls the 0x455B50 and 0x4558E0 checks on the
+       settler table for the owner. When every counter is zero and the object's player is the local one, 0x4F5E80 shows the
+       message 0x99D at the object's position. */
+    void UpdateGarrisonCounters(game::simulation::ObjectBase *obj);
+
+    /* 0x433E70 (thiscall, no arguments; ret 0; reached by the jumps of ClearField182AndRunState and ClearField184AndRunState).
+       The name is a guess. Finds the garrison slot to refill (field184, the index, the count), then either finds a settler cell
+       near the owner's position (NeighbourWalk) or takes the id of the list, and calls AssignSlot with the free direction. */
+    void SeekGarrisonTarget();
 
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
@@ -314,5 +346,10 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_AssignField182Target(game::roles::bui
 void CC_THISCALL S4R_CMilitaryBuildingRole_RefillClassTwoSlots(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4337C0 (ret 0) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField184Target(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t flag); /* 0x432710 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4332C0 (ret 4) */
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_AssignSlot(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag); /* 0x4329F0 (ret 0x10) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_AdjustLevel(game::roles::buildings::CMilitaryBuildingRole *self, int32_t value, int32_t unused); /* 0x432AE0 (ret 8) */
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_FindGarrisonSlot(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t recordFlag, uint8_t skipField184); /* 0x434680 (ret 8) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_UpdateGarrisonCounters(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4338D0 (ret 4) */
+void CC_THISCALL S4R_CMilitaryBuildingRole_SeekGarrisonTarget(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x433E70 (ret 0) */
 
 #endif

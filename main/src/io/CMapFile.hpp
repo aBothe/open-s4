@@ -8,10 +8,11 @@
  * The members that are rebuilt (io/CMapFile.cpp): the constructor (0x403810), the destructor (0x403CE0,
  * the deleting one 0x4039D0 (ScalarDtor) calls it), Open (0x403F90), Close (0x404220), the CRC of a
  * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the io::CFile
- * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk). Still original:
- * the tree helpers (the VC6 std::map code at 0x4053D0-0x406940, the node factory 0x406920 and the chunk reader
- * 0x4043E0-0x404AF0), the
- * self-test of a file system (0x406DE0) and GetPosition (0x4075A0, a virtual call).
+ * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk), and the tree
+ * helpers of the chunk trees: the iterator increments (0x4054A0, 0x4069A0), the minimum (0x405F00), the subtree
+ * clears (0x405C50, 0x406360), the node factory (0x406920) and the range erases (0x4053D0, 0x405740).
+ * Still original: the single-node erases (0x405850, 0x405F20, red-black rebalancing), the minimum of tree 2
+ * (0x4068A0), the self-test of a file system (0x406DE0, an EH frame) and GetPosition (0x4075A0, a virtual call).
  */
 #ifndef S4R_CMAPFILE_HPP
 #define S4R_CMAPFILE_HPP
@@ -43,6 +44,12 @@ struct MapTree {
 
     /* 0x405180 (thiscall, one argument: the out pointer; ret 4): *out = the first node of the tree, head->left */
     void First(io::MapNode **out);
+
+    /* 0x4053D0 (tree 1, nil g_nil1) and 0x405740 (tree 2, nil g_nil2): VC6 erase(first, last) (thiscall, three stack
+       arguments, ret 0xC). *out = the iterator after the range; the return value is out (eax at every exit: a caller
+       that returns straight away passes it on). */
+    io::MapNode **EraseRange1(io::MapNode **out, io::MapNode *first, io::MapNode *last);
+    io::MapNode **EraseRange2(io::MapNode **out, io::MapNode *first, io::MapNode *last);
 };
 }
 
@@ -87,6 +94,14 @@ public:
     void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
+
+    /* the tree helpers of the chunk trees (the nil node is the global of the tree, see io/CMapFile.cpp) */
+    static void      IterInc1(io::MapNode **it);                  /* 0x4054A0 (thiscall, the iterator in ecx, ret 0) */
+    static void      IterInc2(io::MapNode **it);                  /* 0x4069A0 (thiscall, ret 0) */
+    static io::MapNode *TreeMin1(io::MapNode *node);              /* 0x405F00 (cdecl, one argument, ret 0) */
+    static void      ClearRoot1(io::MapNode *node);               /* 0x405C50 (thiscall, the tree in ecx is not read, ret 4) */
+    static void      ClearRoot2(io::MapNode *node);               /* 0x406360 (thiscall, ret 4) */
+    static io::MapNode *NewNode(io::MapNode *parent, unsigned color); /* 0x406920 (thiscall, ecx not read, ret 8; eax = node) */
 
     /* the chunk reader (io/CMapFile_Read.cpp): the chunk (id, a) is handed to dst's vfunc 0 as a memory stream;
        without the chunk, optional == 0 throws CBBException, else false (0x404ea0) */
@@ -143,5 +158,15 @@ unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n);           
 /* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
 void CC_THISCALL S4R_CMapFile_WriteSection(io::CMapFile *self, const char *name);     /* 0x405020 */
 void CC_THISCALL S4R_CMapFile_WriteObject(io::CMapFile *self, unsigned id, unsigned a, void *obj, unsigned zero); /* 0x404F80 */
+
+/* the tree helpers (io/CMapFile.cpp): the thiscall ones get the object (or the iterator) in ecx, unused where noted */
+void CC_THISCALL S4R_CMapFile_IterInc1(io::MapNode **it);                                  /* 0x4054a0 (ret 0) */
+void CC_THISCALL S4R_CMapFile_IterInc2(io::MapNode **it);                                  /* 0x4069a0 (ret 0) */
+io::MapNode *CC_CDECL S4R_CMapFile_TreeMin1(io::MapNode *node);                            /* 0x405f00 (cdecl, ret 0) */
+void CC_THISCALL S4R_CMapFile_ClearRoot1(void *ecx, io::MapNode *node);                    /* 0x405c50 (ret 4) */
+void CC_THISCALL S4R_CMapFile_ClearRoot2(void *ecx, io::MapNode *node);                    /* 0x406360 (ret 4) */
+io::MapNode *CC_THISCALL S4R_CMapFile_NewNode(void *ecx, io::MapNode *parent, unsigned color); /* 0x406920 (ret 8) */
+io::MapNode **CC_THISCALL S4R_MapTree_EraseRange1(io::MapTree *self, io::MapNode **out, io::MapNode *first, io::MapNode *last); /* 0x4053d0 (ret 0xc) */
+io::MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, io::MapNode **out, io::MapNode *first, io::MapNode *last); /* 0x405740 (ret 0xc) */
 
 #endif

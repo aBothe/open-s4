@@ -212,6 +212,48 @@ public:
        eax at the ret is not reproduced: its only caller (slot 11) sets its own result. The name is a guess. */
     void ClearTargetLinks();
 
+    /* 0x4419C0 (thiscall, one argument: the id; ret 4; not virtual). When word17E equals the id, word17E is cleared. The eax left at
+       the ret (the old word17E) is not reproduced: its only caller, ClearTargetLinks, does not read it. The name is a guess. */
+    void ClearWord17EIfEquals(uint32_t id);
+
+    /* 0x43E9C0 (thiscall, no arguments; ret 0; not virtual). 0x441690 (raw, thiscall, returns eax) picks the action: 1 runs 0x43F860,
+       2 runs 0x440280, 3 runs 0x440C60, else nothing. The name is a guess. */
+    void RunOwnerRoleAction();
+
+    /* 0x43ECF0 (thiscall, no arguments; ret 0; not virtual). 0x441690 (raw) picks the action: 1 runs ClearShipTarget, 2 runs
+       ClearDonkeyTarget, 3 runs RouteCartGoods, else nothing. The name is a guess. */
+    void RunDispatchAction();
+
+    /* 0x43ED30 (thiscall, no arguments; ret 0; not virtual). Byte +0x27D runs 0x43FC80 (raw), byte +0x289 runs 0x440620 (raw), byte
+       +0x295 runs 0x440F30 (raw); each callee gets this in ecx. The name is a guess. */
+    void RunFlagActions();
+
+    /* 0x43E370 (thiscall, no arguments; ret 0; not virtual). When word17E is nonzero, 0x4B17F0 (ownerId, word17E) and 0x4B0F70
+       (ownerId, word17E), both stdcall, are run; RefreshTradePiles (0x441D30) runs when the second answers al 0 or the first
+       answers bl 0. The name is a guess. */
+    void RefreshIfUnmatched();
+
+    /* 0x43E160 (thiscall, two arguments: the index, the flag (a byte); ret 8; not virtual). Returns the sum of the byte +0x47 of the
+       trade piles whose State is 1 (flag 0) or 3 (flag nonzero) and whose slot 15 value is the index; 0 when the index is outside
+       0..0x2A or both table180 and table201 are zero at it. The name is a guess. */
+    int32_t CountPilesForIndex(int32_t index, uint8_t flag);
+
+    /* 0x43E3D0 (thiscall, no arguments; ret 0; not virtual). Returns eax as the original leaves it: 0 when the owner (ownerId) is null,
+       the owner's pointer when its kind is not 8, the owner's pointer with its low byte replaced by the footprint's pile count when
+       that count is not positive, else the eax of the last pile's last call (0, the pile's slot 15 value, the role's State, or the
+       pile's LogicUpdateSlot after RegisterForLogicUpdate). The piles' states are changed on the way. The name is a guess. */
+    uint32_t UpdatePileStates();
+
+    /* 0x43E870 (thiscall, two arguments: the building, the flag; ret 8; answers al; not virtual). The target is the object of word17C
+       (flag 0) or word17E (flag nonzero) when it is of kind 8. A target of type 0x20 with a building of type 0x20 answers
+       KeyPairCount(1, flag) != 0; else, when one of the two types is 0x21, KeyPairCount(3, flag) or KeyPairCount(2, flag) answers
+       nonzero. The name is a guess. */
+    uint8_t HasTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
+
+    /* 0x43E750 (thiscall, two arguments: the building, the flag; ret 8; not virtual). Void: the original's al is not read by its
+       callers (a failed path leaves a stack byte the callers never test). See the .cpp for the steps. The name is a guess. */
+    void TryTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
+
     /* 0x43B3F0 (thiscall, no arguments; ret 0; not virtual): the body of the destructor (the scalar deleting destructor runs it first).
        Sets the vptr 0x5C639C; when list2AC is set, CInternationalTrader::SetVtableOnly runs on it, it is freed (0x5AFEF6) and cleared;
        the entries at +0x2A0 and the pile ids at +0x264 are freed and their fields cleared, with the pad dwords at +0x26C and +0x2A8;
@@ -340,5 +382,14 @@ int32_t CC_THISCALL S4R_CTradingBuildingRole_KindShortfall(game::roles::building
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_SweepTargetsForBuilding(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43ED70 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearTargetLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x441960 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_ReleaseOwnedBlocks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B3F0 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ClearWord17EIfEquals(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4419C0 (ret 4) */
+void CC_THISCALL S4R_CTradingBuildingRole_RunOwnerRoleAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E9C0 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_RunDispatchAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x43ECF0 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_RunFlagActions(game::roles::buildings::CTradingBuildingRole *self); /* 0x43ED30 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_RefreshIfUnmatched(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E370 (ret 0) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_CountPilesForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index, uint32_t flag); /* 0x43E160 (ret 8) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_UpdatePileStates(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E3D0 (ret 0) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E870 (ret 8) */
+void CC_THISCALL S4R_CTradingBuildingRole_TryTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E750 (ret 8) */
 
 #endif

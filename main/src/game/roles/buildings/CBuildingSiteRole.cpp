@@ -9,6 +9,9 @@
 #include "CInputProcessor.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "util/Ftol.hpp"
+#include "game/objects/CPile.hpp"
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -42,6 +45,9 @@ using game::simulation::CObjectList;
 #define SITE_ATOF(p)            ((double (CC_CDECL *)(const char *))IAT_PTR(0x005C173C))(p)                     /* MSVCRT atof */
 
 #define SITE_PILE_AMOUNT_SLOT  10     /* 0x28: the pile object's virtual slot: the amount the pile holds (no arguments) */
+
+/* the clobbers of the x87 blocks: the ftol call uses eax, ecx and edx; the stack of the FPU is left empty */
+#define SITE_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 
 namespace game {
@@ -126,7 +132,7 @@ void *SectorOf(int32_t sectorId)
    record word of the cell (row width 0x6829A8), and the high word of the record dword 0x9040FC + 20 * word is the id */
 uint32_t PointSectorId(game::simulation::ObjectBase *obj)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t cellWord = GAME_VAR(uint16_t *, 0x009A4124)[(point >> 16) * width +
                                                                static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
@@ -140,6 +146,53 @@ int32_t PileReach(uint16_t pileId)
     const int32_t amount = PileAmount(pileId);
     const void *pile = CObjectList::Instance()[pileId];
     return amount + static_cast<int32_t>(reinterpret_cast<const uint8_t *>(pile)[0x47]);
+}
+
+/* IGfxEngine::CanChangeGround (0x5C11F0, stdcall member: the engine, then x, y and z); the engine is IGfxEngine::Current() */
+bool CanChangeGroundXY(int32_t x, int32_t y, int32_t z)
+{
+    return ((bool(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t, int32_t))IAT_PTR(0x005C11F0))(engine::IGfxEngine::Current(), x, y, z);
+}
+
+/* IGfxEngine::UpdateWorldPosition with x and y (0x5C1228, stdcall member: the engine, then x and y) */
+void UpdateWorldPositionXY(int32_t x, int32_t y)
+{
+    ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(0x005C1228))(engine::IGfxEngine::Current(), x, y);
+}
+
+/* a footprint cell: its word of the table 0x6829A4 is cleared and its flag byte (0x681CF0) gets 8; the index is y * width + x, the
+   width at 0x6829A8 */
+void ClearCellWordAndFlag(int32_t x, int32_t y)
+{
+    const int32_t index = game::map::Landscape::Get().Size() * y + x;
+    game::map::Landscape::Get().ObjectStore()[index] = 0;
+    game::map::Landscape::Get().CellFlags()[index] = static_cast<uint8_t>(game::map::Landscape::Get().CellFlags()[index] | 8);
+}
+
+/* a cell of a list: its flag byte gets 8 (index y * width + x) */
+void SetCellFlag(int32_t x, int32_t y)
+{
+    const int32_t index = game::map::Landscape::Get().Size() * y + x;
+    game::map::Landscape::Get().CellFlags()[index] = static_cast<uint8_t>(game::map::Landscape::Get().CellFlags()[index] | 8);
+}
+
+/* the set bits of a list of dword rows: the rows are the dwords from begin (inclusive) to end (exclusive). Row r is walked by its
+   bits from the top (bit 31) down; each set bit calls action(x, y) with x = x0 + (31 - bit) and y = y0 + r. The four row walks of
+   0x42CEE0 (the footprint rows at +0x2D4 and the lists at +0x330 and +0x340) all use this x0 = (low word of the position) - the
+   table's dx and this y0 = (high word) - the table's dy. */
+template <typename Action>
+void ForEachRowBit(uintptr_t begin, uintptr_t end, int32_t x0, int32_t y0, Action action)
+{
+    if (begin == 0 || end <= begin)
+        return;
+    const uint32_t count = static_cast<uint32_t>(end - begin) >> 2;
+    for (uint32_t r = 0; r < count; r++) {
+        const uint32_t bits = DwordAt(begin + 4 * r);
+        for (int32_t bit = 31; bit >= 0; bit--) {
+            if ((bits & (1u << bit)) != 0)
+                action(x0 + (31 - bit), y0 + static_cast<int32_t>(r));
+        }
+    }
 }
 
 }
@@ -282,7 +335,7 @@ const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase 
 /* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. Clears amount1C4 and the delivered amounts, takes the
    table record (SelectTableEntry), sets field1A8 from the helper 0x585FA0 (kind, 0x35, 2), sets field1A0 to 200 times the
    sum of the needs and field1A4 to 0x1FFFE divided by field1A0, then the object's flags (+0x14, bit 0x2000000 cleared,
-   0x1001000 set), targetId 0 and ownerId the object's id. Then the helpers 0x42CEE0 (the object) and 0x470C70 (0x10 on the
+   0x1001000 set), targetId 0 and ownerId the object's id. Then PlaceCellsAndPiles (0x42CEE0, a member) and 0x470C70 (0x10 on the
    object), and the AI manager's slot 11 with (5, the object's group, the object's id, 0). The helpers are not rebuilt; they are
    called by address. */
 void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
@@ -306,7 +359,7 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
     targetId = 0;
     ownerId = obj->id;
 
-    ((void (CC_THISCALL *)(void *, void *))0x0042CEE0)(this, obj);
+    PlaceCellsAndPiles(obj);
     ((void (CC_THISCALL *)(void *, uint32_t))0x00470C70)(obj, 0x10u);
 
     void *manager = game::ai::CAIMain::Current();
@@ -413,7 +466,7 @@ bool CBuildingSiteRole::CrushBuilding()
                     continue;
                 const int32_t cellX = x + xi - 15;
                 const int32_t cellY = y + yi - 15;
-                uint8_t *cellFlags = GAME_VAR(uint8_t *, 0x00681CF0) + cellX + cellY * GAME_VAR(int32_t, 0x006829A8);
+                uint8_t *cellFlags = game::map::Landscape::Get().CellFlags() + cellX + cellY * GAME_VAR(int32_t, 0x006829A8);
                 *cellFlags &= 0xEF;
             }
         }
@@ -477,7 +530,7 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
    0 and 1), the site's helper 0x42D460 and the three materials: each with a pile gives the gap (MaterialGap) and the pile's amount
    and slot-15 value. The event is 0x25C when the flag's low byte is not zero, else 0x25A; lParam is the block, wParam 0.
    The original's fs:[0] frame (handler 0x5B2969) is not reproduced: its state word is set to 0 before the event and the normal path
-   destroys nothing, so the frame only unwinds. The helper 0x42D460 is x87 code and is called by address.
+   destroys nothing, so the frame only unwinds. The helper 0x42D460 is ProgressPercent (x87 code, inline asm).
    Bug of the original kept: the sector ids are read from the record of the owner's cell, but the object's type entry is the site's. */
 void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
@@ -520,7 +573,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     const int32_t type = static_cast<int32_t>(obj->type);
     SITE_STAT_COUNT_0 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 0));
     SITE_STAT_COUNT_1 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 1));
-    SITE_STAT_CELL_FLAG = static_cast<uint8_t>(((int32_t (CC_THISCALL *)(void *))0x0042D460)(this));
+    SITE_STAT_CELL_FLAG = static_cast<uint8_t>(ProgressPercent());
 
     /* the three gaps first (0x42D64D, 0x42D6C0, 0x42D731), then the three piles' amounts and slot 15 (0x42D7A4, 0x42D7F2, 0x42D840) */
     if (pile7 != 0) {
@@ -705,6 +758,177 @@ int CBuildingSiteRole::Stock(int kind)
     return 0;
 }
 
+/* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in full eax): true when one of the piles that are set (pile7,
+   pile32, pile14, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). CPile::HasAvailable
+   is the same test as CPile::HasAvailable(0, 0), so the bytes are read here. The name is a guess. */
+bool CBuildingSiteRole::AnyPileHasAvailable()
+{
+    const uint16_t piles[3] = {pile7, pile32, pile14};
+    for (const uint16_t id : piles) {
+        if (id == 0)
+            continue;
+        const uint8_t *pile = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
+        if (pile[0x45] > pile[0x46])
+            return true;
+    }
+    return false;
+}
+
+/* 0x42CEE0 (thiscall, one stack argument: the object; ret 4; not virtual; no result). Called by Slot6 only (the result is not read).
+   The object's type word (+0xC) 0x31 or 0x50 takes the short branch: the footprint rows (+0x2D4) clear their cell words and flags,
+   the object's cell gets its id in the word table, and mode 6 is set. Otherwise:
+   - the footprint rows: CanChangeGround (x, y, 0x1C) and, when it allows, 0x401C90 (x, y, 0x1C) and UpdateWorldPosition (x, y); then the
+     cell word and flag, and, unless x and y are both zero (absolute, as the listing tests them), the owner ring search: the ring
+     table at 0x66E6EC (4-byte records dx, dy, distance, slot) finds the offset of (x, y) from the object, and the record of the
+     slot (six records) keeps the largest distance (the distance replaces the record when it is not below its value, signed);
+     each record with a value of at least 1 goes to 0x40E8D0
+     (object 0x682A38, five arguments; not rebuilt);
+   - the cell of the object gets its id in the word table; then the piles of need7 (x+1, kind 7), need32 (x-1, kind 0x20) and need14
+     (x, kind 0xE) are created by CPileManager::Create at the cell plus the entry's bytes +0x26 and +0x27 and given to the object;
+   - the mode is 4 or 2 by RecordKindIsSeven (0x4262C0) on the type word; when the entry's byte +6 is zero nothing more happens;
+   - the lists at +0x330 (cell words and flags) and +0x340 (flags only) are walked with the same origin.
+   The ring search has no bound (as the original): a cell that is not in the ring table never ends it. The records' x and y are set
+   only with their value, so the fields that are not set are never read. */
+void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
+{
+    const uint16_t objType = obj->type;
+    const uint8_t *entry = static_cast<const uint8_t *>(tableEntry);
+    const uintptr_t entryAddress = reinterpret_cast<uintptr_t>(entry);
+    const int32_t objPos = static_cast<int32_t>(obj->pos);
+    const int32_t lowX = static_cast<int32_t>(static_cast<uint32_t>(objPos) & 0xFFFFu);
+    const int32_t highY = objPos >> 16;
+    const int32_t x0 = lowX - static_cast<int8_t>(entry[0]);
+    const int32_t y0 = highY - static_cast<int8_t>(entry[1]);
+
+    if (objType == 0x31 || objType == 0x50) {
+        ForEachRowBit(DwordAt(entryAddress + 0x2D4), DwordAt(entryAddress + 0x2D8), x0, y0, ClearCellWordAndFlag);
+        game::map::Landscape::Get().ObjectStore()[static_cast<int32_t>(obj->CellIndex())] = obj->id;
+        mode18C = 6;
+        return;
+    }
+
+    struct CellRecord {
+        int32_t value;
+        int32_t x;
+        int32_t y;
+    };
+    CellRecord best[6];
+    for (CellRecord &record : best) {
+        record.value = 0;
+        record.x = 0;
+        record.y = 0;
+    }
+
+    /* the owner ring search of one cell (x, y): the first ring offset whose cell is (x, y) when added to the object's position */
+    const auto recordOwnerRing = [&](int32_t x, int32_t y) {
+        for (uintptr_t a = 0x0066E6ECu;; a += 4) {
+            if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a))) + lowX != x)
+                continue;
+            if (static_cast<int32_t>(static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(a + 1))) + highY != y)
+                continue;
+            const int32_t distance = *reinterpret_cast<const uint8_t *>(a + 2);
+            const int32_t slot = *reinterpret_cast<const uint8_t *>(a + 3);
+            if (distance >= best[slot].value) {
+                best[slot].value = distance;
+                best[slot].x = x;
+                best[slot].y = y;
+            }
+            return;
+        }
+    };
+
+    ForEachRowBit(DwordAt(entryAddress + 0x2D4), DwordAt(entryAddress + 0x2D8), x0, y0,
+                  [&](int32_t x, int32_t y) {
+                      if (CanChangeGroundXY(x, y, 0x1C)) {
+                          ((void(CC_CDECL *)(int32_t, int32_t, int32_t))0x00401C90)(x, y, 0x1C);
+                          UpdateWorldPositionXY(x, y);
+                      }
+                      ClearCellWordAndFlag(x, y);
+                      if (x != 0 || y != 0)
+                          recordOwnerRing(x, y);
+                  });
+
+    for (const CellRecord &record : best) {
+        if (record.value >= 1)
+            ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
+                reinterpret_cast<void *>(0x00682A38u), record.x, record.y, 0x7B, 0, 1);
+    }
+
+    const int32_t cell = static_cast<int32_t>(obj->CellIndex());
+    game::map::Landscape::Get().ObjectStore()[cell] = obj->id;
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t pileX = cell % width + static_cast<int8_t>(entry[0x26]);
+    const int32_t pileY = cell / width + static_cast<int8_t>(entry[0x27]);
+
+    if (need7 != 0) {
+        pile7 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX + 1, pileY, 7, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile7])->GivePileToOwner(obj->id);
+    }
+    if (need32 != 0) {
+        pile32 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX - 1, pileY, 0x20, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile32])->GivePileToOwner(obj->id);
+    }
+    if (need14 != 0) {
+        pile14 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX, pileY, 0xE, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile14])->GivePileToOwner(obj->id);
+    }
+
+    mode18C = S4R_CInputProcessor_RecordKindIsSeven(objType) ? 4 : 2;
+    if (entry[6] == 0)
+        return;
+
+    ForEachRowBit(DwordAt(entryAddress + 0x330 + 4), DwordAt(entryAddress + 0x330 + 8), x0, y0, ClearCellWordAndFlag);
+    ForEachRowBit(DwordAt(entryAddress + 0x340 + 4), DwordAt(entryAddress + 0x340 + 8), x0, y0, SetCellFlag);
+}
+
+/* 0x42D460 (thiscall, no arguments; ret 0; not virtual; the value in eax). The progress of the site in percent, 0 to 100:
+   1. when amount1C4 is 0 (fcomp: C3 set, equal or unordered), amount1C4 becomes (field1A0 + field188) * 0.01 (the product is
+      compared unrounded, as the original does); when that compares equal as well, it becomes 1.0;
+   2. the result is 100 - (field1A0 - field19C + field188) / amount1C4, truncated by _ftol (0x5B043E) and clamped to 0..100.
+   The chains are inline asm that repeats the original's instructions. */
+int32_t CBuildingSiteRole::ProgressPercent()
+{
+    uint32_t status = 0;
+    __asm__ volatile("flds %[amount]\n\t"
+                     "fcomps %[zero]\n\t"
+                     "fnstsw %%ax\n\t"
+                     "movl %%eax, %[status]\n\t"
+                     : [status] "=m"(status)
+                     : [amount] "m"(amount1C4), [zero] "m"(GAME_VAR(float, 0x005C5168))
+                     : SITE_X87_CLOBBERS);
+    if ((status & 0x4000u) != 0) {
+        const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(field1A0) + static_cast<uint32_t>(field188));
+        __asm__ volatile("fildl %[sum]\n\t"
+                         "fmuls %[k2]\n\t"
+                         "fsts %[amount]\n\t"
+                         "fcomps %[zero]\n\t"
+                         "fnstsw %%ax\n\t"
+                         "movl %%eax, %[status]\n\t"
+                         : [amount] "=m"(amount1C4), [status] "=m"(status)
+                         : [sum] "m"(sum), [k2] "m"(GAME_VAR(float, 0x005C5164)), [zero] "m"(GAME_VAR(float, 0x005C5168))
+                         : SITE_X87_CLOBBERS);
+        if ((status & 0x4000u) != 0)
+            amount1C4 = 1.0f;
+    }
+
+    const int32_t numerator = static_cast<int32_t>(static_cast<uint32_t>(field1A0) - static_cast<uint32_t>(field19C) +
+                                                   static_cast<uint32_t>(field188));
+    int32_t percent = 0;
+    __asm__ volatile("fildl %[num]\n\t"
+                     "fdivs %[amount]\n\t"
+                     "fsubrs %[k3]\n\t"
+                     "calll *%[ftol]\n\t"
+                     "movl %%eax, %[percent]\n\t"
+                     : [percent] "=m"(percent)
+                     : [num] "m"(numerator), [amount] "m"(amount1C4), [k3] "m"(GAME_VAR(float, 0x005C5160)), [ftol] "m"(kFtol)
+                     : SITE_X87_CLOBBERS);
+    if (percent > 100)
+        return 100;
+    if (percent < 0)
+        return 0;
+    return percent;
+}
+
 /* 0x42B2A0 (thiscall, two arguments: the grid slot and the size; ret 8; not virtual): a size of 1 or less zeroes the size class
    (+0x184) and the size (+0x188) and leaves gridSlot; otherwise the slot goes to gridSlot (+0x180), the size to +0x188 and the
    size class (size + 16) / 32 + 1, at most 8, to +0x184 */
@@ -731,8 +955,8 @@ void CBuildingSiteRole::ClearFootprintWords(game::simulation::ObjectBase *obj)
 {
     const uintptr_t entryAddress = reinterpret_cast<uintptr_t>(tableEntry);
     const uint8_t *entry = static_cast<const uint8_t *>(tableEntry);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    uint16_t *words = GAME_VAR(uint16_t *, 0x006829A4);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint16_t *words = game::map::Landscape::Get().ObjectStore();
     uint32_t elem = DwordAt(entryAddress + 0x2D4);
     if (elem == DwordAt(entryAddress + 0x2D8))
         return;
@@ -786,12 +1010,12 @@ void CBuildingSiteRole::AssignDiggerToSite(game::simulation::ObjectBase *obj)
 }
 
 /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): a builder takes a place on the site. The gate is the helper
-   0x42C740 (thiscall, no arguments; not rebuilt; its eax is tested). Then, as in AssignDiggerToSite, with the word +0x1A against
+   AnyPileHasAvailable (0x42C740, a member; its result is the gate). Then, as in AssignDiggerToSite, with the word +0x1A against
    Word24(3) (unless flag 0x1BA is set); when the mode is below 4, field188 must be below 0x28 and counter18D non-zero; the room
    byte190 - counter191 must be above zero; the helper 0x49B8F0 with kind 3 must return non-zero, then counter191 is incremented. */
 void CBuildingSiteRole::AssignBuilderToSite(game::simulation::ObjectBase *obj)
 {
-    if (((uint32_t(CC_THISCALL *)(void *))0x0042C740)(this) == 0)
+    if (!AnyPileHasAvailable())
         return;
     if (obj == nullptr)
         return;
@@ -1517,7 +1741,7 @@ void Site3Mode6(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         value <<= 1;
         const int32_t cell = y * GAME_VAR(int32_t, 0x006829A8) + x;
         GAME_VAR(uint8_t *, 0x00681E04)[cell] |= 7;
-        GAME_VAR(uint8_t *, 0x00681CF0)[cell] |= 2;
+        game::map::Landscape::Get().CellFlags()[cell] |= 2;
     }
 done:
     self->mode18C = 7;
@@ -1588,7 +1812,7 @@ void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     const uint32_t cellId = obj->CellIndex();
     GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
     const uint32_t cellZero = obj->CellIndex();
-    GAME_VAR(uint16_t *, 0x006829A4)[cellZero] = 0;
+    game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
     obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
     ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
 }
@@ -1599,7 +1823,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
 {
     self->UpdateSectorsOf(obj);
     const uint8_t *rec = static_cast<const uint8_t *>(self->tableEntry);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     bool flag = false;
     int32_t count = 0;
     int32_t lastX = 0;   /* edi after the bit loop (the last set bit) */
@@ -1621,7 +1845,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
                     const int32_t row = cellY / width - Site3RecS8(rec, 1) + count - 1;
                     lastRow = row;
                     GAME_VAR(uint8_t *, 0x00681E04)[row * width + x] |= 7;
-                    GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+                    game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
                     if (Site3Call402970(x, row) == 0)
                         flag = true;
                 }
@@ -1666,7 +1890,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
             value <<= 1;
             xCur++;
             const int32_t cell = yCur * width + xCur;
-            if ((GAME_VAR(uint8_t *, 0x00681CF0)[cell] & 1) != 0) {
+            if ((game::map::Landscape::Get().CellFlags()[cell] & 1) != 0) {
                 GAME_VAR(uint8_t *, 0x00A094C8)[2 * cell + 1] |= 0x10;
                 if (GAME_VAR(uint16_t *, 0x00681E08)[cell] != 0)
                     flag = true;
@@ -1674,12 +1898,12 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
                 /* bug of the original kept: the cell and the 0x402970 arguments are the x and row left in edi and ebx by the
                    first loop, not the values of this walk */
                 GAME_VAR(uint8_t *, 0x00681E04)[lastRow * width + lastX] |= 7;
-                GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+                game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
                 if (Site3Call402970(lastX, lastRow) == 0)
                     flag = true;
             }
-            GAME_VAR(uint16_t *, 0x006829A4)[cell] = 0;
-            GAME_VAR(uint8_t *, 0x00681CF0)[cell] |= 8;
+            game::map::Landscape::Get().ObjectStore()[cell] = 0;
+            game::map::Landscape::Get().CellFlags()[cell] |= 8;
         }
     walk_done:;
         const int32_t pos2 = static_cast<int32_t>(obj->pos);
@@ -1695,7 +1919,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
         const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
         GAME_VAR(uint8_t *, 0x00681E04)[y0 * width + x0] |= 7;
-        GAME_VAR(uint8_t *, 0x00681CF0)[obj->CellIndex()] |= 2;
+        game::map::Landscape::Get().CellFlags()[obj->CellIndex()] |= 2;
         if (Site3Call402970(x0, y0) == 0)
             return;
     }
@@ -1718,7 +1942,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     GAME_VAR(uint16_t *, 0x00681E08)[cellId] = static_cast<uint16_t>(id);
     static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
     const uint32_t cellZero = obj->CellIndex();
-    GAME_VAR(uint16_t *, 0x006829A4)[cellZero] = 0;
+    game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
 }
 
 }
@@ -1735,7 +1959,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
 
     /* the record of the object's second point (+0x4C: x low word, y high word): the sector id in the table 0x9A4124 (row width
        0x6829A8), then the dword of the record 0x9040FC + 20 * id; only its high word is used, and only for a zero test */
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t sector = GAME_VAR(uint16_t *, 0x009A4124)[(point >> 16) * width +
                                                              static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
@@ -1843,4 +2067,24 @@ CC_THISCALL void S4R_CBuildingSiteRole_Dump(game::roles::buildings::CBuildingSit
 {
     self->Dump(*stream);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self)
+{
+    uint32_t result = self->AnyPileHasAvailable() ? 1u : 0u;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
+{
+    self->PlaceCellsAndPiles(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self)
+{
+    auto result = self->ProgressPercent();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

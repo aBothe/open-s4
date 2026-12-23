@@ -4,8 +4,9 @@
    0x433120 (Slot27).
    Also here: 0x432C00 (Slot3), 0x432F80 (Slot10), 0x432FD0 (Slot11), 0x433340 (Slot20), 0x4341C0 (Slot23), 0x433000 (Slot25),
    0x433070 (Slot29), 0x434750 (Slot31), all shared with CCastleRole.
-   Also here: 0x432270 (Slot6, the setup), 0x432790 (Slot19) and 0x434300 (Slot22). Not rebuilt yet (original code): 0x432CA0
-   (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+   Also here: 0x432270 (Slot6, the setup), 0x432790 (Slot19) and 0x434300 (Slot22). Also here: the members AssignSlot (0x4329F0),
+   AdjustLevel (0x432AE0), SeekGarrisonTarget (0x433E70), UpdateGarrisonCounters (0x4338D0) and FindGarrisonSlot (0x434680).
+   Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -18,6 +19,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/NeighbourWalk.hpp"
 #include "util/CRandom.hpp"
 #include "util/SUShortVector.hpp"
 #include "engine/IEventEngine.hpp"
@@ -191,7 +194,7 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     /* the cell ring of the object: its cell is split by the map width (0x6829A8); the column gets the entry's +0x28 and the row
        its +0x29, and the tiling object's slot 5 (x, y) runs with them */
     const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t width = game::map::Landscape::Get().Size();
     const int32_t column = static_cast<int32_t>(obj->CellIndex()) % width + static_cast<int8_t>(entry[0x28]);
     const int32_t row = static_cast<int32_t>(obj->CellIndex()) / width + static_cast<int8_t>(entry[0x29]);
     game::map::CTiling *const tiling = game::map::CTiling::Current();
@@ -242,11 +245,11 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
             ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, 1);            /* slot 6 (AddHealth) with 1 */
             const uint32_t health2 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
             /* the 10 pushed before the slot 10 call stays on the stack: it is the second argument here */
-            ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x00432AE0)(this, health2, 10);
+            AdjustLevel(static_cast<int32_t>(health2), 10);
         }
     }
     ReconcileGarrison(obj);
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004338D0)(this, obj);
+    UpdateGarrisonCounters(obj);
     if ((static_cast<uint32_t>(obj->flags) & 0x200u) != 0)
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 1);
     obj->RegisterForLogicUpdate(0x0F);
@@ -273,15 +276,14 @@ uint8_t CMilitaryBuildingRole::AreaCheckOfObject(game::simulation::ObjectBase *o
 }
 
 /* 0x433E40 (thiscall, no arguments; ret 0). The word field182, the byte of soundSlots[9] (+0x150) and jobs[9] (+0x94 and +0x98)
-   are cleared, then the state code at 0x433E70 runs. The original jumps there; the state code is not rebuilt, so it is called
-   here and its ret returns to the caller of this function. */
+   are cleared, then SeekGarrisonTarget (0x433E70) runs. The original jumps there; here it is a call. */
 void CMilitaryBuildingRole::ClearField182AndRunState()
 {
     field182 = 0;
     soundSlots[9].active = 0;
     jobs[9].job = 0;
     jobs[9].counter = 0;
-    ((void (CC_THISCALL *)(void *))0x00433E70)(this);
+    SeekGarrisonTarget();
 }
 
 /* 0x433E60 (thiscall, no arguments; ret 0). The word field184 is cleared, then the state code at 0x433E70 runs (see
@@ -289,7 +291,7 @@ void CMilitaryBuildingRole::ClearField182AndRunState()
 void CMilitaryBuildingRole::ClearField184AndRunState()
 {
     field184 = 0;
-    ((void (CC_THISCALL *)(void *))0x00433E70)(this);
+    SeekGarrisonTarget();
 }
 
 /* 0x432F80 (thiscall, no arguments; ret 0; slot 10). See the header. */
@@ -454,7 +456,7 @@ int32_t CMilitaryBuildingRole::Slot27(int32_t size)
     if (object != nullptr && static_cast<int>(object->kind) == 8 && object->HasNoFlag(ObjectFlags::OutOfAction)) {
         const int32_t difference = static_cast<int32_t>(object->health) - count;
         if (difference > 0)
-            ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);
+            AdjustLevel(difference, 0);
     }
     return count;
 }
@@ -775,7 +777,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
             while (index < limit) {
                 if (*record != 0 && idsBegin[index] == 0) {
                     idsBegin[index] = static_cast<uint16_t>(other->id);
-                    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(this, other, index, -1, 0u);
+                    AssignSlot(other, index, -1, 0);
                     break;
                 }
                 ++index;
@@ -794,7 +796,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
             while (index < limit) {
                 if (*record == 0 && idsBegin[index] == 0) {
                     idsBegin[index] = static_cast<uint16_t>(other->id);
-                    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(this, other, index, -1, 0u);
+                    AssignSlot(other, index, -1, 0);
                     break;
                 }
                 ++index;
@@ -988,8 +990,7 @@ void game::roles::buildings::CMilitaryBuildingRole::FillReservedSlot()
     const uint16_t moved = ids[best];
     ids[best] = 0;
     ids[reserved] = moved;
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(
-        this, game::simulation::CObjectList::Instance()[moved], reserved, -2, 0u);
+    AssignSlot(game::simulation::CObjectList::Instance()[moved], reserved, -2, 0);
 }
 
 /* 0x433CF0 (thiscall, the building and the flag; ret 8). See the header. The original reads the building's point48 (+0x48), so
@@ -1065,8 +1066,7 @@ void game::roles::buildings::CMilitaryBuildingRole::RefillClassTwoSlots()
             }
         }
         idsBegin[k] = id;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(
-            this, obj, k, -1, 0u);
+        AssignSlot(obj, k, -1, 0);
     }
 }
 
@@ -1080,8 +1080,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_
     target->UnregisterFromLogicUpdate();
     game::roles::GoalTable::SendOwnGoal(target);
     target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & 0xFFFCFFFFu);
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t, int32_t, uint32_t))0x004329F0)(
-        this, target, -1, -1, 0u);
+    AssignSlot(target, -1, -1, 0);
     field184 = 0;
     if (flag != 0)
         AssignField182Target(static_cast<game::simulation::CBuilding *>(owner), 0);
@@ -1095,11 +1094,11 @@ void game::roles::buildings::CMilitaryBuildingRole::ReconcileGarrison(game::simu
     int32_t index = -1;
     bool first = false;
     if (field17D > field181) {
-        index = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x00434680)(this, 0, 1);
+        index = FindGarrisonSlot(0, 1);
         first = index >= 0;
     }
     if (!first && count > field180)
-        index = ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t))0x00434680)(this, 1, 1);
+        index = FindGarrisonSlot(1, 1);
     if (index < 0)
         return;
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))0x004335C0)(this, obj, index);
@@ -1107,6 +1106,277 @@ void game::roles::buildings::CMilitaryBuildingRole::ReconcileGarrison(game::simu
         RefillClassTwoSlots();
     else
         FillReservedSlot();
+}
+
+/* the settler table at 0x72C450: 0x455B50 (thiscall, two arguments: the owner id and a number; ret 8). The name is a guess. */
+static int32_t SettlerTableCheck(uint32_t ownerId, int32_t number)
+{
+    return ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t))0x00455B50)(reinterpret_cast<void *>(0x0072C450), ownerId, number);
+}
+
+/* the settler table at 0x72C450: 0x4558E0 (thiscall, three arguments: the owner id, then a and b; ret 0xC). The original pushes b
+   first, so b is the third argument. The name is a guess. */
+static int32_t SettlerTableCheckPair(uint32_t ownerId, int32_t a, int32_t b)
+{
+    return ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))0x004558E0)(reinterpret_cast<void *>(0x0072C450), ownerId, a, b);
+}
+
+/* 0x4329F0 (thiscall, four arguments: the object, an index, a mode and a flag byte; ret 0x10). The name is a guess. The x87 code of
+   the original is a single int32 to float store (fild, fstp dword), which is a plain conversion here. The answer is the eax of the
+   0x45F540 call that ends the function. See the header. */
+int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag)
+{
+    game::simulation::CSettler *const settler = static_cast<game::simulation::CSettler *>(obj);
+    game::roles::ISettlerRole *const role = settler->role;
+    const int32_t idx = index >= 0 ? index : static_cast<int32_t>(role->byte2C);
+    uint8_t *const entry = static_cast<uint8_t *>(typeEntry);
+    uint8_t *const record = entry + 12u * static_cast<uint32_t>(idx);
+    if (flag != 0) {
+        role->walkX = 0.0f;
+        role->walkY = 0.0f;
+    } else {
+        role->walkX = static_cast<float>(*reinterpret_cast<const int32_t *>(record + 0xE0));
+        role->walkY = static_cast<float>(*reinterpret_cast<const int32_t *>(record + 0xE4));
+    }
+    const int32_t b = mode >= 0 ? mode : static_cast<int32_t>(record[0xE8]);
+    if (mode != -2 || role->state == 0x11)
+        settler->heading = static_cast<game::map::Heading>(static_cast<uint8_t>(b));
+    if (flag != 0)
+        return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, 3, b);
+    if (record[0xE9] == 0)
+        return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, 0, b);
+    const int32_t limit = static_cast<int8_t>(entry[0xDF]);
+    return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, idx == limit ? 1 : 2, b);
+}
+
+/* 0x432AE0 (thiscall, two arguments: a value and an unused argument; ret 8). The name is a guess. The jump table at 0x432BE4 has
+   five cases (field18C - 1 unsigned: 0 to 4) and a default; each gives the low and the high limit (before the factor). */
+void game::roles::buildings::CMilitaryBuildingRole::AdjustLevel(int32_t value, int32_t unused)
+{
+    (void)unused;
+    uint8_t *const entry = static_cast<uint8_t *>(typeEntry);
+    const int32_t factor = static_cast<int32_t>(entry[0x1F4]);
+    const int32_t level100 = static_cast<int32_t>(static_cast<uint32_t>(value) * 100u);
+    int32_t low = 0x50;
+    int32_t high = 0x64;
+    switch (static_cast<uint32_t>(field18C - 1)) {
+    case 0: low = 0x41; high = 0x64; break;
+    case 1: low = 0x32; high = 0x50; break;
+    case 2: low = 0x23; high = 0x41; break;
+    case 3: low = 0x14; high = 0x32; break;
+    case 4: low = 0x00; high = 0x23; break;
+    default: break;
+    }
+    if (level100 < low * factor)
+        ++field18C;
+    if (level100 >= high * factor)
+        --field18C;
+    if (field190 == 0 && field18C != 0) {
+        field190 = 1;
+        field194 = static_cast<int32_t>(S4R_GfxResourceFrames(resources::CGfxManager::Current(), 0x4Fu));
+        cycle = 0;
+        level = 0;
+    }
+    if (level100 >= 100 * factor) {
+        field190 = 0;
+        field18C = 0;
+    }
+}
+
+/* 0x434680 (thiscall, two arguments: a record flag and a flag that skips field184; ret 8; returns the index or -1). The name is a
+   guess. Walks the id list from its last index (the count is the byte count over 2) down to 0. */
+int32_t game::roles::buildings::CMilitaryBuildingRole::FindGarrisonSlot(uint8_t recordFlag, uint8_t skipField184)
+{
+    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    int32_t count = 0;
+    if (idsBegin != nullptr)
+        count = static_cast<int32_t>(idsEnd - idsBegin);
+    for (int32_t i = count - 1; i >= 0; --i) {
+        if (entry[0xE9 + 12 * i] == recordFlag && idsBegin[i] != 0) {
+            if (skipField184 == 0 || idsBegin[i] != field184)
+                return i;
+        }
+    }
+    return -1;
+}
+
+/* 0x4338D0 (thiscall, one argument: the object; ret 4). The name is a guess. See the header. The cond flags are read in the order of
+   the original: the first counters are read once, then the checks run. */
+void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game::simulation::ObjectBase *obj)
+{
+    const uint32_t id = ownerId;
+    const bool c1 = (static_cast<int32_t>(count) + field17D) == 0;
+    const bool b1 = (static_cast<int32_t>(field17E) + field17F) == 0;
+    const bool b2 = (static_cast<int32_t>(field180) + field181) == 0;
+    const bool bl = b1 && b2 && c1;
+    if ((static_cast<int32_t>(field17F) + field17D < field181) || bl) {
+        const bool fail = SettlerTableCheck(id, 2) != 0 || SettlerTableCheckPair(id, 0x1F, 0x14) != 0
+            || SettlerTableCheckPair(id, 0x1E, 0x14) != 0 || SettlerTableCheckPair(id, 0x1D, 0x14) != 0
+            || SettlerTableCheckPair(id, 0x1F, 0x28) != 0 || SettlerTableCheckPair(id, 0x1E, 0x28) != 0
+            || SettlerTableCheckPair(id, 0x1D, 0x28) != 0 || SettlerTableCheckPair(id, 0x1F, 0x50) != 0
+            || SettlerTableCheckPair(id, 0x1E, 0x50) != 0 || SettlerTableCheckPair(id, 0x1D, 0x50) != 0;
+        if (fail) {
+            ++field17F;
+            if (bl)
+                field181 = 1;
+        }
+    }
+    const bool bl2 = (field17F == 0) && bl;
+    if ((static_cast<int32_t>(field17E) + count < field180) || bl2) {
+        const bool fail2 = SettlerTableCheck(id, 3) != 0 || SettlerTableCheckPair(id, 0x22, 0x14) != 0
+            || SettlerTableCheckPair(id, 0x21, 0x14) != 0 || SettlerTableCheckPair(id, 0x20, 0x14) != 0
+            || SettlerTableCheckPair(id, 0x22, 0x28) != 0 || SettlerTableCheckPair(id, 0x21, 0x28) != 0
+            || SettlerTableCheckPair(id, 0x20, 0x28) != 0 || SettlerTableCheckPair(id, 0x22, 0x50) != 0
+            || SettlerTableCheckPair(id, 0x21, 0x50) != 0 || SettlerTableCheckPair(id, 0x20, 0x50) != 0;
+        if (fail2) {
+            ++field17E;
+            if (bl2)
+                field180 = 1;
+        }
+    }
+    if (c1 && (static_cast<int32_t>(field17F) + field17E == 0)) {
+        if (static_cast<uint32_t>(obj->Player()) == GAME_VAR(uint32_t, 0x007D2080)) {
+            const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
+            const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+            const int32_t y = static_cast<int32_t>(packed) >> 16;
+            ((void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x004F5E80)(0x99D, static_cast<int32_t>(obj->Player()), x, y);
+        }
+    }
+}
+
+/* 0x433E70 (thiscall, no arguments; ret 0). The name is a guess. Two searches of the id list (the records with flag 0 first, then
+   the records with flag 1, which also clear field17C when nothing is found) pick the id and the index; field184 takes the id.
+   Phase B (an id found) sends the object of the id to the free direction (AssignSlot with flag 1). Phase A (no id) walks the
+   NeighbourWalk cells around the owner's point48 and takes the first settler of class 2 or 3 with the flag 0x2000 whose player
+   bit is in the owner's word at 0x807724. The walk object and the cell reads follow the original's frame. See the header. */
+void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
+{
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    const uint8_t *const entry = static_cast<const uint8_t *>(typeEntry);
+    const int32_t limit = static_cast<int32_t>(entry[0xDC]);
+    int32_t index = -1;
+    uint32_t id = 0;
+    bool found = false;
+    for (int32_t i = limit - 1; i >= 0; --i) {
+        if (entry[0xE9 + 12 * i] == 0 && idsBegin[i] > 0) {
+            id = idsBegin[i];
+            index = i;
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        field17D = 0;
+        for (int32_t i = limit - 1; i >= 0; --i) {
+            if (entry[0xE9 + 12 * i] != 0 && idsBegin[i] > 0) {
+                id = idsBegin[i];
+                index = i;
+                found = true;
+                break;
+            }
+        }
+        if (!found)
+            count = 0;
+    }
+    field184 = static_cast<uint16_t>(id);
+
+    game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(owner);
+    const int32_t point48 = building->point48;
+    const uint32_t owner48 = static_cast<uint32_t>(point48);
+    const int32_t width = game::map::Landscape::Get().Size();
+
+    if (static_cast<int32_t>(id) > 0) {
+        /* Phase B */
+        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+        const int32_t cell = (point48 >> 16) * width + static_cast<int32_t>(owner48 & 0xFFFFu);
+        uint8_t *const flagMap = game::map::Landscape::Get().CellFlags();
+        int32_t dir = 2;
+        for (int32_t j = 5; j >= 0; --j) {
+            const int32_t offset = reinterpret_cast<const int32_t *>(0x00681E20)[j];
+            if ((flagMap[cell + offset] & 1) == 0) {
+                dir = j;
+                break;
+            }
+        }
+        ((void (CC_THISCALL *)(void *))VFUNC(obj, 26))(obj);
+        obj->UnregisterFromLogicUpdate();
+        obj->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFFFDFFFDu) | 0x1010Du);
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 13))(obj, owner48);
+        game::roles::GoalTable::SendOwnGoal(obj);
+        AssignSlot(obj, index, dir, 1);
+        return;
+    }
+
+    /* Phase A */
+    byte1D = 0;
+    const uint32_t ownerPlayer = static_cast<uint32_t>(owner->Player());
+    const uint32_t P = reinterpret_cast<const uint32_t *>(0x00807724)[ownerPlayer];
+    game::map::NeighbourWalk walk = {0, static_cast<int32_t>(owner48 & 0xFFFFu), point48 >> 16,
+                                     static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CA))};
+    const uint16_t *const objectIds = game::map::Landscape::Get().CellWords();
+    int32_t x = 0;
+    int32_t y = 0;
+    while (walk.Step(&x, &y)) {
+        const uint16_t cellId = objectIds[y * width + x];
+        const uint32_t settlerId = cellId > 0 ? game::simulation::CObjectList::KindOneIdOrZero(cellId) : 0u;
+        if (settlerId == 0)
+            continue;
+        game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[settlerId];
+        const uint32_t flags = static_cast<uint32_t>(settler->flags);
+        const uint32_t cls = flags & 0xFu;
+        if (cls != 2 && cls != 3)
+            continue;
+        if ((flags & 0x2020u) != 0x2000u)
+            continue;
+        const int32_t settlerBit = static_cast<int32_t>(1u << static_cast<uint32_t>(settler->Player())) >> 1;
+        if ((P & static_cast<uint32_t>(settlerBit)) == 0)
+            continue;
+        if (cls == 0) {
+            /* not reached: the class is 2 or 3 here; kept as the original's branch */
+            AssignField182Target(building, 0);
+            return;
+        }
+        AssignField182Target(building, 1);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004347D0)(this, owner);
+        field180 = 0;
+        field181 = 0;
+        ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x00433180)(this, cls, 0);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455A90)(reinterpret_cast<void *>(0x0072C450), ownerId, settlerId);
+        return;
+    }
+    AssignField182Target(building, 0);
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_AssignSlot(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index, int32_t mode, uint8_t flag)
+{
+    const int32_t result = self->AssignSlot(obj, index, mode, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_AdjustLevel(game::roles::buildings::CMilitaryBuildingRole *self, int32_t value, int32_t unused)
+{
+    self->AdjustLevel(value, unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_FindGarrisonSlot(game::roles::buildings::CMilitaryBuildingRole *self, uint8_t recordFlag, uint8_t skipField184)
+{
+    const int32_t r = self->FindGarrisonSlot(recordFlag, skipField184);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_UpdateGarrisonCounters(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)
+{
+    self->UpdateGarrisonCounters(obj);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_SeekGarrisonTarget(game::roles::buildings::CMilitaryBuildingRole *self)
+{
+    self->SeekGarrisonTarget();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_ReleaseField182Target(game::roles::buildings::CMilitaryBuildingRole *self, uintptr_t unused)
