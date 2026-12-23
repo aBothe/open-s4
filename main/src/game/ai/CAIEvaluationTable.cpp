@@ -1,6 +1,7 @@
 /*
  * CAIEvaluationTable.cpp - the per-player evaluation records of the AI; see CAIEvaluationTable.hpp.
  */
+#include "game/statistics/CStatistic.hpp"
 #include "s4.h"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/CGameType.hpp"
@@ -10,8 +11,6 @@
 #include "util/CTraceRing.hpp"
 
 #define g_aiPlayerCount  GAME_VAR(int, 0x008076D0)  /* the number of players; the loop runs 1..count */
-/* 0x4B8F00 (thiscall on the statistics object at 0x795938, two stack arguments: player, kind; ret 8; not rebuilt) */
-#define FUN_004B8F00_StatCount ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00)
 #define AI_EVAL_TICK_FORMAT ((const char *)0x0065ED70)  /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
 #define AI_EVAL_GOODS_FORMAT ((const char *)0x0065EE2C)  /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
 #define AI_EVAL_MILUNITS_FORMAT ((const char *)0x0065EE60)  /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
@@ -42,7 +41,7 @@ struct KindWeightRow {
 /* the statistic of the player and the kind (0x4B8F00 on the statistics object at 0x795938) */
 uint32_t StatisticCount(uint32_t player, uint32_t kind)
 {
-    return FUN_004B8F00_StatCount(reinterpret_cast<void *>(0x00795938), player, kind);
+    return game::statistics::CStatistic::Instance().KindCount(player, kind);
 }
 
 } /* namespace */

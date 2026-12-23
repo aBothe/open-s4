@@ -1,7 +1,8 @@
 /* game/tasks/CTaskEntryList.hpp - the fixed task list of 8 entries that a pile keeps as its sub-record at +0x5C (CPile::subRecord,
    0x21 bytes): four bytes per entry (the object id as a little-endian word, the amount byte, the flag byte), the count at +0x20.
    Clear (0x41BBF0), VisitSlot20 (0x41BB60) and VisitSlot17 (0x41BBA0) are
-   defined in TaskEntryList.cpp, Add (0x41BAC0) and Load (0x41BC40, the sub-record load of CPile's load) in CTaskEntryList.cpp. The name is a guess from the use (a list of tasks for the objects it names).
+   defined in TaskEntryList.cpp, Add (0x41BAC0), Remove (0x41BB10), Load (0x41BC40, the sub-record load of CPile's load) and Save
+   (0x41BCF0) in CTaskEntryList.cpp. The name is a guess from the use (a list of tasks for the objects it names).
 
    The original has no capacity check: a ninth entry (count 8) writes over the count byte itself, and the entries past 8 are
    outside the 0x21 bytes. That is kept (see the comments of Add). */
@@ -47,6 +48,17 @@ public:
        byte). Returns this (the original returns the object in eax). */
     CTaskEntryList *Load(msvc6::IStream &stream);
 
+    /* 0x41BB10 (thiscall, one stack argument: the object id; ret 4): the index of the entry with that id from 0x41BC10 (not rebuilt;
+       -1 when none, then the result is 0). Otherwise the count goes down by one, the entry's flag and amount are read, the last entry
+       is copied over the gap (when the gap is not the last one), and the object of the id (CObjectList) gets its slot 17 with
+       (flag, 0). Returns the amount, a signed byte. No NULL check on the object, as the original. */
+    int32_t Remove(uint32_t objectId);
+
+    /* 0x41BCF0 (thiscall, one stack argument: the stream; ret 4): the debug and text save of the sub-record: ' ', 1 (unsigned), ' ', then
+       ' ', the count (int), ' '; per entry ' ', the id (unsigned short), ' ', ' ', the amount (int, signed), ' ', ' ', the flag (int),
+       ' '. The eax left at the ret is not reproduced: CPile::Dump, the only caller in the code, does not read it. */
+    void Save(msvc6::OStream &stream);
+
     void Clear();                      /* 0x41BBF0: the 32 bytes and the count set to 0 */
     void VisitSlot20(uint32_t arg);    /* 0x41BB60: virtual slot 20 of each entry's object with the argument */
     void VisitSlot17();                /* 0x41BBA0: virtual slot 17 of each entry's object with (flag, 0), then Clear */
@@ -64,5 +76,7 @@ static_assert(offsetof(CTaskEntryList, count) == 0x20, "count");
 CC_THISCALL void S4R_CTaskEntryList_Add(game::tasks::CTaskEntryList *self, int32_t flag, uint32_t pileId, uint32_t objectId,
                                         int32_t amount); /* 0x41BAC0 (ret 0x10) */
 CC_THISCALL game::tasks::CTaskEntryList *S4R_CTaskEntryList_Load(game::tasks::CTaskEntryList *self, void *stream); /* 0x41BC40 (ret 4) */
+CC_THISCALL int32_t S4R_CTaskEntryList_Remove(game::tasks::CTaskEntryList *self, uint32_t objectId); /* 0x41BB10 (ret 4) */
+CC_THISCALL void S4R_CTaskEntryList_Save(game::tasks::CTaskEntryList *self, void *stream); /* 0x41BCF0 (ret 4) */
 
 #endif

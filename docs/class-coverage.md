@@ -90,7 +90,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 31 |
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 13 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 21 |
-| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 64 |
+| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 67 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 11 |
 | CCatapult | 5C9D40 | covered (declared, hooked) | game/objects/CCatapult.hpp | 19 |
 | CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 5 |
@@ -106,7 +106,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CDeliverPileRole | 5C3958 | covered (declared, hooked) | game/roles/piles/CDeliverPileRole.hpp | 8 |
 | CDestructor | 5D6AE0 | not declared |  | 0 |
 | CDiggerRole | 5C6BBC | covered (declared, hooked) | game/roles/settlers/CDiggerRole.hpp | 14 |
-| CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 23 |
+| CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 24 |
 | CDoorRole | 5C6EA4 | covered (declared, hooked) | game/roles/settlers/CDoorRole.hpp | 16 |
 | CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 93 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
@@ -264,7 +264,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateXMD3Briefing | 5DA740 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Briefing.hpp | 4 |
 | CStateXMD3Campaigns | 5DA824 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Campaigns.hpp | 4 |
 | CStaticConfigVarInt | 5C6E78 | covered (declared, hooked) | config/CConfigVar.hpp | 3 |
-| CStatistic | 5D7D1C | covered (declared, hooked) | game/statistics/CStatistic.hpp | 32 |
+| CStatistic | 5D7D1C | covered (declared, hooked) | game/statistics/CStatistic.hpp | 34 |
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/statistics/CStatisticArchive.hpp | 4 |
 | CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 2 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
@@ -279,11 +279,11 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTaskForceWarShips | 5F76D4 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarShips.hpp | 1 |
 | CTextMsgHandler | 5F4F04 | covered (declared, hooked) | game/CTextMsgHandler.hpp | 12 |
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 18 |
-| CTiling | 5F9210 | covered (declared, hooked) | game/map/CTiling.hpp | 61 |
+| CTiling | 5F9210 | covered (declared, hooked) | game/map/CTiling.hpp | 67 |
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 18 |
 | CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 6 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 24 |
-| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 22 |
+| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 27 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 18 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 10 |

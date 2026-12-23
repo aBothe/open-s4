@@ -1118,15 +1118,14 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildin
 }
 /* 0x4B92C0 (thiscall on the object at 0x795938; three stack arguments: player, kind, value; ret 0xC). Adds value to the
    dword at +0x22C of slot kind + 1098*player and to the dword at +0x610 of slot 549*player (8-byte stride), then calls the
-   original 0x4B9FC0 (stdcall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */
+   CStatistic::AddWeightedAmount (0x4B9FC0, thiscall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */
 uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value)
 {
     game::statistics::StatisticKindBlock *const blocks = static_cast<game::statistics::StatisticKindBlock *>(self);
     blocks[player].byKind[kind] += value;
     blocks[player].total610 += value;
     const uint32_t table = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
-    /* the original leaves ecx at the object 0x795938 for this call: the thiscall pointer passes self in ecx; the four stack arguments are cleaned by the callee */
-    const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))0x004B9FC0u)(self, player, table, kind, value);
+    const uint32_t r = static_cast<game::statistics::CStatistic *>(self)->AddWeightedAmount(static_cast<uint32_t>(player), table, static_cast<uint32_t>(kind), value);
     /* not a tail call: the original's eax is returned after the call */
     S4R_NO_TAIL_JUMP();
     return r;

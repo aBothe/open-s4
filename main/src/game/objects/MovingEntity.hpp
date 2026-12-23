@@ -29,16 +29,23 @@ public:
     void WalkTo(int pos, int flags);
     /* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the walker's
        function is not documented; the name is a guess). Not checked for NULL, as in the original. */
-    void WalkerSlot6(int arg);
+    uint32_t WalkerSlot6(int arg);   /* the walker's eax: callers test al */
     /* 0x479FF0 (thiscall, one argument: the amount; ret 4): the step still to go (stepRemaining, +0x45) is reduced by the amount.
        It becomes 0 when the amount is at least the value; otherwise value - amount, and for the value 0xFF one more than that.
        The name is a guess. */
     void ReduceStepRemaining(uint32_t amount);
     /* 0x454550 (thiscall, no arguments; ret 0): the goal check of the entity (the settlers and soldiers call it on the settler).
        0xFFFFFFFF when the flag OutOfAction (0x04000000) is set; 0x48 without a walker (+0x54); else the walker's virtual slot 3
-       (CWalking::Walk) gets the position (+0x18), and its result goes to 0x454590 (thiscall, one argument, ret 4; not rebuilt),
+       (CWalking::Walk) gets the position (+0x18), and its result goes to GoalValue (0x454590),
        whose whole eax is the answer. */
     uint32_t GoalCheck();
+    /* 0x454590 (thiscall, one argument: the value of the goal check, its low nibble is the state; ret 4): 0xFFFFFFFF when the flag
+       OutOfAction (0x04000000) is set; the argument itself when its state is 6 or more. Otherwise the cells of the state's step
+       (the encoded deltas at 0x5F7FC8, the offsets at 0x681E1C / 0x681E20) are asked of the walker (virtual slots 5 and 6). When the
+       step is free, the settler moves: the cell words, the heading (the state), the position, the registry (0x526060), the step
+       remaining 0xFF and, for the object of type 1, 0x4019E0 on the cell. Otherwise the answer is the argument with 0x88 in its low
+       byte (or the state's low nibble with 0xF0 kept, on the move). The result is returned whole (the callers read the low byte). */
+    uint32_t GoalValue(uint32_t value);
     /* 0x479EC0 (thiscall, one argument: the stream; ret 4; slot 1 of the vtable, the object's Save): the moving record.
        The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
@@ -108,11 +115,12 @@ void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *se
 void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *self);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
-void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
+uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
 void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self); /* 0x454550 (ret 0) */
+uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *self, uint32_t value); /* 0x454590 (ret 4) */
 
 /* 0x46E230 (thiscall, one argument: the event (CEntityEvent: type +4, +8, +0xC, +0x10, +0x14); ret 4): the base event handler of the moving
    entities (CCart and CCatapult call it by address). Types 7, 0x11 (with +8 = 0xD), 0x18 and 0x19 have their own code; the others go to 0x46A8F0.

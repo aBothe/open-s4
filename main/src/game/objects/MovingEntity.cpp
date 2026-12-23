@@ -14,6 +14,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -105,7 +106,7 @@ void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self
 namespace game::simulation {
 
 /* 0x454550 (thiscall, no arguments; ret 0): the goal check. The flag OutOfAction (0x04000000) gives 0xFFFFFFFF; no walker gives
-   0x48. Otherwise the walker's virtual slot 3 (CWalking::Walk, the position +0x18) gives the value, and 0x454590 (thiscall on this,
+   0x48. Otherwise the walker's virtual slot 3 (CWalking::Walk, the position +0x18) gives the value, and GoalValue (0x454590, thiscall on this,
    one argument; ret 4; not rebuilt) gives the answer, which is returned whole. */
 uint32_t MovingEntity::GoalCheck()
 {
@@ -115,7 +116,7 @@ uint32_t MovingEntity::GoalCheck()
     if (w == nullptr)
         return 0x48u;
     const int walkResult = ((int(CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(pos));
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x00454590u)(this, static_cast<uint32_t>(walkResult));
+    return GoalValue(static_cast<uint32_t>(walkResult));
 }
 
 }
@@ -124,6 +125,90 @@ uint32_t MovingEntity::GoalCheck()
 uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self)
 {
     const uint32_t result = self->GoalCheck();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+namespace game::simulation {
+
+namespace {
+
+/* the tables of GoalValue: six encoded deltas (dy << 16 | dx) of the states 0..5 (the same table as the animals' move), and the
+   cell offsets: 0x681E1C is read at 1..6 and 0x681E20 at 0..5 (the entry before 0x681E20 is 0x681E1C) */
+#define GOAL_DELTA_TABLE    ((const int32_t *)0x005F7FC8)
+#define GOAL_OFFSET_BEFORE  ((const int32_t *)0x00681E1C)
+#define GOAL_OFFSET_AFTER   ((const int32_t *)0x00681E20)
+
+/* 0x526060 (cdecl, the object and its old position; ret 0): the registry follows an object that moved (a hook, CWalking::UpdateRegistration) */
+#define GOAL_UPDATE_REGISTRY(self, oldPos) (((void(CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
+
+/* 0x4019E0 (cdecl, one argument: the cell; ret 0; not rebuilt) */
+#define GOAL_CELL_HELPER(cell) (((void(CC_CDECL *)(int))0x004019E0)((cell)))
+
+/* the walker's virtual slot 5 (CellFlagClear: non-zero when the cell is free) and slot 6 (the cell's step); the original reads
+   the low byte of eax, as these helpers do */
+bool WalkerCellFree(game::movement::CWalking *w, int32_t cell)
+{
+    return static_cast<uint8_t>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(w, 5))(w, cell)) != 0;
+}
+
+bool WalkerCellStep(game::movement::CWalking *w, int32_t cell)
+{
+    return static_cast<uint8_t>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(w, 6))(w, cell)) != 0;
+}
+
+} /* namespace */
+
+/* 0x454590 (thiscall, one argument: the goal value; ret 4). No EH frame. */
+uint32_t MovingEntity::GoalValue(uint32_t value)
+{
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return 0xFFFFFFFFu;
+    const uint32_t state = value & 0x0Fu;
+    if (state >= 6u)
+        return value;
+
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t packed = static_cast<int32_t>(static_cast<int>(pos));
+    const int32_t cell = (packed >> 16) * width + (packed & 0xFFFF);
+    const int32_t stepped = GOAL_DELTA_TABLE[state] + packed;
+    const int32_t steppedCell = (stepped >> 16) * width + (stepped & 0xFFFF);
+
+    game::movement::CWalking *const w = walker;
+    if (WalkerCellFree(w, steppedCell) && WalkerCellStep(w, steppedCell)) {
+        /* the move: the cell words of the old and the new cell, the heading, the position, the registry */
+        game::map::Landscape::Get().CellWords()[cell] = 0;
+        const int32_t targetCell = GOAL_OFFSET_AFTER[state] + cell;
+        game::map::Landscape::Get().CellWords()[targetCell] = id;
+        heading = static_cast<game::map::Heading>(static_cast<uint8_t>(state));
+        pos = game::map::MapPosition(stepped);
+        GOAL_UPDATE_REGISTRY(this, packed);
+        stepRemaining = 0xFFu;
+        /* type is read after the registry call (the callee may change it): only the object of type 1 gets the helper */
+        if (type == 1 && (value & 0x10u) == 0)
+            GOAL_CELL_HELPER(targetCell);
+        return (value & ~0xFFu) | (value & 0xF0u) | state;
+    }
+
+    /* no move: the walker's cells of the state (index 6 for state 0) and the next state's cell (index after 5 is 0) */
+    const uint32_t firstIndex = state != 0 ? state : 6u;
+    const int32_t firstCell = cell + GOAL_OFFSET_BEFORE[firstIndex];
+    if (WalkerCellFree(walker, firstCell) && WalkerCellStep(walker, firstCell))
+        return value | 0x88u;
+
+    const uint32_t secondIndex = state == 5u ? 0u : state + 1u;
+    const int32_t secondCell = cell + GOAL_OFFSET_AFTER[secondIndex];
+    if (WalkerCellFree(walker, secondCell))
+        WalkerCellStep(walker, secondCell);
+    return value | 0x88u;
+}
+
+} /* namespace game::simulation */
+
+/* the hook entry of MovingEntity::GoalValue (0x454590, thiscall, one argument; ret 4) */
+uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *self, uint32_t value)
+{
+    const uint32_t result = self->GoalValue(value);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -193,7 +193,11 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 188 | `CTaskEntryList::Add` (0x41BAC0) | No capacity check: a ninth entry of the eight-entry list is written over the count byte. | kept |
 | 189 | `CTaskEntryList::Load` (0x41BC40) | The count byte of the save is not checked against 8: a damaged save writes past the sub-record into the pile's fields. | kept |
 | 190 | `SAIBuildingChainCursor::Next` (0x5099B0) | A missing object, or one that is not a building, is replaced by 0, and the word at +0x2A of address 0 is then read. | kept |
-| 191 | `0x4490A0` (donkey role, start towards a cart) | When the object of this+0x30 is missing or not a vehicle kind, the code reads byte +0x20 of address 0. | not rebuilt |
+| 191 | `0x4490A0` (donkey role, start towards a cart) | When the object of this+0x30 is missing or not a vehicle kind, the code reads byte +0x20 of address 0. | kept |
 | 192 | `CTiling::MergePendingRecord` (0x522010) | The loop that replaces later duplicates of an entry starts two entries further on, so a duplicate right after it is left for the next pass, which calls 0x5217D0 for it again. | kept |
+| 193 | `CTradingBuildingRole` entry sweep (0x43F000) | A cart entry (kind 3) whose object is missing or not a vehicle is removed without stepping the index back, so the next entry is skipped. | kept |
+| 194 | `CTradingBuildingRole` entry sweep (0x43EE50) | Entries of kind 1 and 2 can be removed twice in one step, and the index then steps back one place too far. On the first entry the unsigned index wraps and the sweep ends early. | kept |
+| 195 | `CTiling` region test (0x520EC0) | The walk list on the stack (frame of 0x914 bytes) is written without a bounds check. | fixed: the rebuild has 0x1000 entries |
+| 196 | `CTradingBuildingRole` target probe (0x43F190) | The object of this+0x17C is read without a null check, and the donkey branch reads +0x64 of address 0 when the object of this+0x284 is missing or not a settler. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

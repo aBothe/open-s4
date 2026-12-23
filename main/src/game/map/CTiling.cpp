@@ -41,6 +41,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/movement/ship/CShipRegistry.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/CellKind.hpp"
+#include "game/map/TileWalkQueue.hpp"
 
 namespace game::map {
 
@@ -1685,7 +1686,7 @@ void game::map::CTiling::MergePendingRecord()
         if (tile != pending && tile != 0) {
             const uint32_t curFlags = TileRecord::At(tile).Flags();
             if ((curFlags & 0xFFC01FFFu) == newFlags) {
-                ((void(CC_CDECL *)(uint32_t, uint32_t))0x005217D0)(pending, tile);
+                MergeTileRecords(pending, tile);
                 GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)) = pending;
                 const int32_t count = GAME_VAR(int32_t, kRecordCount);
                 for (int32_t j = i + 2; j <= count; ++j) {
@@ -1707,11 +1708,11 @@ void game::map::CTiling::MergePendingRecord()
                     const uint16_t ecoT = TileRecord::At(tile).EcoSector();
                     const uint16_t sectorP = TileRecord::At(pending).Sector();
                     if (sectorP != sectorT && sectorP != 0 && sectorT != 0)
-                        ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521E90)(pending, tile);
+                        MergeSectors(pending, tile);
 
                     const uint32_t newOwner = newFlags & 0xFu;
                     if (newOwner == (curFlags & 0xFu) && newOwner != 0 && ecoT != TileRecord::At(pending).EcoSector())
-                        ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521F30)(pending, tile);
+                        MergeEcoSectors(pending, tile);
                 }
             }
         }
@@ -1745,8 +1746,8 @@ void game::map::CTiling::UnlinkRecordsFromCurrent()
             if (tile - 10u <= 0x7FF4u && tile != cur) {
                 const uint32_t index = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uintptr_t>(i));
                 const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * static_cast<uintptr_t>(index)) + GAME_VAR(uint32_t, kProbePos);
-                const uint8_t kept = ((uint8_t(CC_CDECL *)(uint32_t, uint32_t))0x00520EC0)(delta, cur);
-                if (kept == 0) {
+                const bool kept = RegionTouchesTile(delta, cur);
+                if (!kept) {
                     game::map::TileLinks::RemoveFromRecord(GAME_VAR(uint32_t, kCurrentRecord), tile);
                     game::map::TileLinks::RemoveFromRecord(tile, GAME_VAR(uint32_t, kCurrentRecord));
                 }
@@ -1754,13 +1755,212 @@ void game::map::CTiling::UnlinkRecordsFromCurrent()
             ++i;
         } while (i <= GAME_VAR(int32_t, kRecordCount));
     } else if (matches > 1) {
-        ((void(CC_CDECL *)())0x00521A60)();
-        ((void(CC_CDECL *)())0x00521980)();
+        MarkProbeNeighbours();
+        GatherProbe();
     }
 }
 
 void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent()
 {
     game::map::CTiling::UnlinkRecordsFromCurrent();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* The six functions below are the record merge and probe helpers of the record list (0x5217D0, 0x521E90, 0x521F30, 0x520EC0,
+ * 0x521A60, 0x521980). All are cdecl with plain ret. Names are guesses after their use. */
+
+namespace {
+
+/* the local index of a packed position in the walk queue's 32-wide window: (high word, signed) << 5 plus the low word, both taken
+ * from the position minus the queue key (the key of the last Push), as 0x521A60 computes it */
+int32_t WalkLocalIndexOf(uint32_t pos)
+{
+    const uint32_t diff = pos - game::map::TileWalkQueue::Instance()->key_;
+    const int32_t high = static_cast<int32_t>(diff) >> 16;
+    const uint32_t low = diff & 0xFFFFu;
+    return static_cast<int32_t>((static_cast<uint32_t>(high) << 5) + low);
+}
+
+} /* namespace */
+
+/* 0x5217D0 (cdecl, two stack arguments: a, then b; plain ret): see the header */
+void game::map::CTiling::MergeTileRecords(uint32_t a, uint32_t b)
+{
+    if (TileRecord::At(a).Sector() != TileRecord::At(b).Sector())
+        MergeSectors(a, b);
+    if (TileRecord::At(a).EcoSector() != TileRecord::At(b).EcoSector())
+        MergeEcoSectors(a, b);
+    /* the original pushes b first, so the callee's first argument is b */
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521570)(b, a);
+    const uint32_t flagsA = TileRecord::At(a).Flags();
+    const uint32_t flagsB = TileRecord::At(b).Flags();
+    int32_t sum = static_cast<int32_t>((flagsB >> 13) & 0x1FFu) + static_cast<int32_t>((flagsA >> 13) & 0x1FFu);
+    if (sum < 0)
+        sum = 0;
+    else if (sum > 0x100)
+        sum = 0x100;
+    TileRecord::At(a).SetFlags((flagsA & 0xFFC01FFFu) | (static_cast<uint32_t>(sum) << 13));
+    /* b is read again after the store to a, as the original does (a and b may be the same record) */
+    TileRecord::At(b).SetFlags(TileRecord::At(b).Flags() & 0xFFC01FFFu);
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x0051F2B0)(a, b);
+    TileRecord::Release(b);
+}
+
+void CC_CDECL S4R_CTiling_MergeTileRecords(uint32_t a, uint32_t b)
+{
+    game::map::CTiling::MergeTileRecords(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521E90 (cdecl, two stack arguments: a, then b; plain ret): see the header. Both sectors are read before the relabel. */
+void game::map::CTiling::MergeSectors(uint32_t a, uint32_t b)
+{
+    const uint32_t sectorA = TileRecord::At(a).Sector();
+    const uint32_t sectorB = TileRecord::At(b).Sector();
+    RelabelSector(static_cast<int32_t>(b), sectorA);
+    ((void(CC_THISCALL *)(void *, int32_t))0x00523280)(reinterpret_cast<void *>(0x00841D30u), static_cast<int32_t>(sectorB));
+}
+
+void CC_CDECL S4R_CTiling_MergeSectors(uint32_t a, uint32_t b)
+{
+    game::map::CTiling::MergeSectors(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521F30 (cdecl, two stack arguments: a, then b; eax = the survivor at the ret): see the header. */
+uint32_t game::map::CTiling::MergeEcoSectors(uint32_t a, uint32_t b)
+{
+    uint32_t tile = a;
+    uint32_t loser = TileRecord::At(a).EcoSector();
+    uint32_t survivor = TileRecord::At(b).EcoSector();
+    if (EcoSectorCells::At(loser).CellCount() > EcoSectorCells::At(survivor).CellCount()) {
+        tile = b;
+        const uint32_t swap = loser;
+        loser = survivor;
+        survivor = swap;
+    }
+    game::ecosector::CEcoSectorManager &manager = game::ecosector::CEcoSectorManager::Instance();
+    manager.SetFlag0(static_cast<int>(survivor), static_cast<int>(loser));
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x00521700)(tile, survivor);
+    ((void(CC_THISCALL *)(void *, int32_t, int32_t))0x004A0F30)(&manager, static_cast<int32_t>(survivor), static_cast<int32_t>(loser));
+    EcoSectorCells::At(loser).SetCellCount(-1);
+    /* 0x4A0C70 is a forward of CEcoSectorManager::RemoveSector (0x4A0D10, rebuilt): the same call */
+    manager.RemoveSector(static_cast<int>(loser));
+    return survivor;
+}
+
+uint32_t CC_CDECL S4R_CTiling_MergeEcoSectors(uint32_t a, uint32_t b)
+{
+    const uint32_t r = game::map::CTiling::MergeEcoSectors(a, b);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x520EC0 (cdecl, two stack arguments: pos, then tile; bool in al; plain ret): see the header. The walk list is a local
+ * array; the original's frame of 0x914 bytes holds about 570 entries and has no bound check, the port's array holds 4096
+ * and has none either. The marks at the walk queue's +0xD (Marks) and the queue's count byte are read and written at the
+ * same addresses, in the same order, as the original (a local index of -1 reaches the count byte). */
+bool game::map::CTiling::RegionTouchesTile(uint32_t pos, uint32_t tile)
+{
+    const uint32_t pass = (TileRecord::At(tile).Flags() >> 27) & 1u;
+    const uint16_t *const grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4u * pass);
+    const uint32_t x = pos & 0xFFFFu;
+    const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
+    const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
+    const uint32_t startCell = y * width + x;
+    const uint32_t seed = grid[startCell];
+    game::map::TileWalkQueue *const queue = game::map::TileWalkQueue::Instance();
+    queue->Push(x, y);
+
+    uint8_t *const marks = queue->Marks();
+    int32_t list[0x1000];
+    list[0] = static_cast<int32_t>(queue->local_);
+    uint32_t count = 1;
+    uint32_t head = 0;
+    do {
+        const int32_t local = list[head];
+        head += 1;
+        /* the cell of the local index: the walk's base cell plus row * W + column (C division and remainder) */
+        const uint32_t cell = queue->cell_ + static_cast<uint32_t>(local / 32) * width + static_cast<uint32_t>(local % 32);
+        const uint8_t mark = queue->count_;
+        if (marks[local] == mark)
+            continue;
+        marks[local] = mark;
+        bool allSeed = true;
+        uint32_t added = 0;
+        for (uint32_t k = 0; k < 6; ++k) {
+            const uint32_t offset = GAME_VAR(uint32_t, kNeighbourOffsets6 + 4u * k);
+            const uint32_t word = grid[cell + offset];
+            if (word == tile)
+                return true;
+            if (word != seed) {
+                allSeed = false;
+                continue;
+            }
+            const int32_t neighbour = local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k);
+            if (marks[neighbour] == queue->count_)
+                continue;
+            list[count] = neighbour;
+            count += 1;
+            added += 1;
+        }
+        if (allSeed)
+            count -= added;
+    } while (head != count);
+    return false;
+}
+
+bool CC_CDECL S4R_CTiling_RegionTouchesTile(uint32_t pos, uint32_t tile)
+{
+    const bool r = game::map::CTiling::RegionTouchesTile(pos, tile);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x521A60 (cdecl, no arguments; plain ret): see the header. The first pass reads the six marks around the probe's local index;
+ * the second pass runs after each call of 0x520E60 and or-s its marks into the same six flags. */
+void game::map::CTiling::MarkProbeNeighbours()
+{
+    ((void(CC_CDECL *)(uint32_t))0x00520CC0)(GAME_VAR(uint32_t, kCurrentRecord));
+    game::map::TileWalkQueue *const queue = game::map::TileWalkQueue::Instance();
+    uint8_t hit[6];
+    {
+        const int32_t local = WalkLocalIndexOf(GAME_VAR(uint32_t, kProbePos));
+        uint8_t *const marks = queue->Marks();
+        const uint8_t mark = queue->count_;
+        for (uint32_t k = 0; k < 6; ++k)
+            hit[k] = (marks[local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k)] == mark) ? 1 : 0;
+    }
+    for (uint32_t k = 0; k < 6; ++k) {
+        const bool probeIsCurrent = GAME_VAR(uint32_t, kProbeValues + 4u * k) == GAME_VAR(uint32_t, kCurrentRecord);
+        if (hit[k] == 0 && probeIsCurrent) {
+            const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * k);
+            ((void(CC_CDECL *)(uint32_t, uint32_t))0x00520E60)(GAME_VAR(uint32_t, kProbeIndex), GAME_VAR(uint32_t, kProbePos) + delta);
+            const int32_t local = WalkLocalIndexOf(GAME_VAR(uint32_t, kProbePos));
+            uint8_t *const marks = queue->Marks();
+            const uint8_t mark = queue->count_;
+            for (uint32_t k2 = 0; k2 < 6; ++k2)
+                hit[k2] = static_cast<uint8_t>(hit[k2] | ((marks[local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k2)] == mark) ? 1 : 0));
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_MarkProbeNeighbours()
+{
+    game::map::CTiling::MarkProbeNeighbours();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521980 (cdecl, no arguments; plain ret): see the header. The probe position is split into its low word (x, unsigned) and its
+ * high word (y, signed) as the original pushes them. */
+void game::map::CTiling::GatherProbe()
+{
+    const uint32_t probe = GAME_VAR(uint32_t, kProbePos);
+    GatherNeighbourhood(GAME_VAR(uint32_t, kProbeIndex), static_cast<int32_t>(probe & 0xFFFFu), static_cast<int32_t>(probe) >> 16);
+}
+
+void CC_CDECL S4R_CTiling_GatherProbe()
+{
+    game::map::CTiling::GatherProbe();
     S4R_NO_TAIL_JUMP();
 }

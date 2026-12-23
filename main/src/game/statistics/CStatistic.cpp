@@ -100,6 +100,21 @@ void CStatistic::Subtract(int player, int kind, int amount)
     *(int *)(rec + 0xAB4) -= taken;
 }
 
+/* 0x4B8F00 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0xA08 + 4 * kind of the player's block
+   (stride 0x1128). The original indexes the table with kind + 1098 * player, which is the same offset. Add and Subtract change
+   this dword; the eax is the value. */
+uint32_t CStatistic::KindCount(uint32_t player, uint32_t kind)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xA08u + 4u * kind);
+}
+
+uint32_t CC_THISCALL S4R_CStatistic_KindCount(CStatistic *self, uint32_t player, uint32_t kind)
+{
+    const uint32_t result = self->KindCount(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 void CC_THISCALL S4R_CStatistic_Add(CStatistic *self, int player, int kind, int amount) { self->Add(player, kind, amount); }
 void CC_THISCALL S4R_CStatistic_Subtract(CStatistic *self, int player, int kind, int amount) { self->Subtract(player, kind, amount); }
 
@@ -623,11 +638,43 @@ void game::statistics::CStatistic::RemoveOfKind(int player, int kind, int amount
     blocks[player].total610 -= amount;
     blocks[player].byKind[kind] -= amount;
     const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(player).race);
-    ((void (CC_THISCALL *)(void *, int, uint32_t, int, int))0x004B9FC0)(this, player, race, kind, -amount);
+    AddWeightedAmount(static_cast<uint32_t>(player), race, static_cast<uint32_t>(kind), -amount);
 }
 
 void CC_THISCALL S4R_CStatistic_RemoveOfKind(game::statistics::CStatistic *self, int player, int kind, int amount)
 {
     self->RemoveOfKind(player, kind, amount);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B9FC0 (thiscall, four stack arguments: the player, the race, the kind and the amount; ret 0x10). The record is
+   0x68CFB0 + 848 * (kind + 83 * race) (the building-type table). Its signed bytes +2, +3 and +4 each times the amount go to the
+   player's sums in 0x4B9C50 (not rebuilt; the block is this + 4 + 0x1128 * player, as ecx for that call), with the flag 1 for a
+   kind from 0x40 to 0x4B (signed compares) and 0 otherwise. The call is the last thing 0x4B9FC0 does, so its eax is the eax of
+   0x4B9C50, which is the eax of 0x4B9CE0 (PlayerStat_Update). That function ends with the block's dword at +0x1074 in eax (loaded
+   before it stores the maximum back, and no earlier step writes +0x1074), so the value is read here before the call: the hook
+   S4R_PlayerStat_Update returns void and leaves no eax of its own. */
+uint32_t game::statistics::CStatistic::AddWeightedAmount(uint32_t player, uint32_t race, uint32_t kind, int32_t amount)
+{
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * (kind + 83u * race));
+    const uint32_t flag = (static_cast<int32_t>(kind) >= 0x40 && static_cast<int32_t>(kind) <= 0x4B) ? 1u : 0u;
+    const uint32_t value = static_cast<uint32_t>(amount);
+    const uint32_t weight2 = static_cast<uint32_t>(static_cast<int8_t>(entry[2])) * value;
+    const uint32_t weight3 = static_cast<uint32_t>(static_cast<int8_t>(entry[3])) * value;
+    const uint32_t weight4 = static_cast<uint32_t>(static_cast<int8_t>(entry[4])) * value;
+
+    char *block = reinterpret_cast<char *>(this) + 4u + 0x1128u * player;
+    const uint32_t eaxAtReturn = *reinterpret_cast<const uint32_t *>(block + 0x1074);
+
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x004B9C50)(block, player, weight3, weight2,
+                                                                                               weight4, flag);
+    return eaxAtReturn;
+}
+
+uint32_t CC_THISCALL S4R_CStatistic_AddWeightedAmount(game::statistics::CStatistic *self, uint32_t player, uint32_t race,
+                                                      uint32_t kind, int32_t amount)
+{
+    const uint32_t result = self->AddWeightedAmount(player, race, kind, amount);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

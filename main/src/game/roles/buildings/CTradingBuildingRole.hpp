@@ -6,6 +6,8 @@
    Also rebuilt: the dump (slot 1, 0x43BB40).
    Also rebuilt: slot 22 (0x43D800; its EH frame is not reproduced).
    Also rebuilt: the two list notifications called by the net command dispatch (0x43D500 and 0x441750, not virtual).
+   Also rebuilt (not virtual): the entry sweeps 0x43EE50 and 0x43F000, the probe 0x43F190, the icon links 0x43CD30 and the
+   table1D6 clear 0x442190.
    Still original: the destructor body (0x43B3F0, EH-framed, it frees the vector at +0x2AC), and the shared slots of the interface.
 
    Fields after the interface's 0x178 bytes (only the ones used by the rebuilt slots are named):
@@ -86,6 +88,10 @@ public:
        have a common bit, else 0. The listing's neg, sbb, neg gives the 0/1 result. */
     int32_t TestTable1D6(int32_t index, int32_t mask);
 
+    /* 0x442190 (thiscall, two arguments: the index and the mask; ret 8; not virtual): table1D6[index] loses the bits of the mask
+       (the low byte of the mask). eax is the index at the ret, so it is returned. The name is a guess. */
+    int32_t ClearTable1D6Bits(int32_t index, int32_t mask);
+
     /* 0x43C440 (thiscall, one argument: the index; ret 4): virtual slot 17. When 0x4421B0 with mask 2 holds and table180[index]
        is positive and not 100, it is counted down; when 0x4421B0 with mask 8 holds, table201[index] is counted down. Returns the
        result of the second test (0 or 1). */
@@ -138,6 +144,23 @@ public:
        NotifyOwnerListPair. Nothing runs while word17E is zero. See the .cpp for the steps. The name is a guess. */
     void RefreshTradePiles();
 
+    /* 0x43EE50 (thiscall, no arguments; ret 0; not virtual): sweep of the 12-byte entries at +0x2A0 by their kind (dword +4): kind 1
+       (0x43EF70), kind 2 (0x43EF03) and kind 3 (0x43EEB6) act on the object of the entry's id; the entry is removed with
+       KeyPairRemove (0x43D230) in the cases the original removes it. The name is a guess. See the .cpp for the steps. */
+    void SweepEntriesA();
+
+    /* 0x43F000 (thiscall, no arguments; ret 0; not virtual): the same sweep as SweepEntriesA for the other side of the entries (kind 1
+       at 0x43F117, kind 2 at 0x43F0D6, kind 3 at 0x43F06E). The name is a guess. */
+    void SweepEntriesB();
+
+    /* 0x43F190 (thiscall, no arguments; ret 0; not virtual): probes the object of word17C (its flags 0x3000000 block the branches),
+       then the flags 0x27C, 0x294 and 0x288 of the role call one of the object routines (see the .cpp). The name is a guess. */
+    void ProbeTradeTargets();
+
+    /* 0x43CD30 (thiscall, no arguments; ret 0; not virtual): DrawIconLinkTo for word17C, then for word17E, each only when the word is
+       nonzero. Called by slot 3 and slot 12 (when the owner is selected) and by RefreshTradePiles. */
+    void DrawIconLinks();
+
     /* 0x43BB40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        the fields in the order of the original's dump (see the .cpp): the word at +0x17C, the tables at +0x180, +0x1AB, +0x1D6,
        +0x201 and +0x22C (43 signed bytes each), the run at +0x257, the pile ids, the ints and bools up to +0x298, the 12-byte
@@ -187,6 +210,10 @@ private:
     /* the tail of slots 8 and 11: the owner's cell (0x420290 of the owner, when it is a building), the word of the table at 0x681DFC,
        and the cleanup of ownerId in the sector of the record at 0x9040FC (0x49C8A0) */
     void CleanUpOwnerNeed();
+
+    /* one of the two blocks of 0x43CD30, for the object id `word` (word17C or word17E): the link lines of the owner and the object
+       (0x4029C0 and 0x519F80), then the icon layer is switched on. */
+    void DrawIconLinkTo(uint16_t word);
 };
 
 /* IBuildingRole has fields, so the class is not standard layout; the offsets are the original's */
@@ -248,5 +275,10 @@ void CC_THISCALL S4R_CTradingBuildingRole_Slot22(game::roles::buildings::CTradin
 void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerList(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43D500 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::buildings::CTradingBuildingRole *self, uint32_t a, uint32_t b); /* 0x441750 (ret 8) */
 void CC_THISCALL S4R_CTradingBuildingRole_RefreshTradePiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x441D30 (ret 0) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_ClearTable1D6Bits(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask); /* 0x442190 (ret 8) */
+void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesA(game::roles::buildings::CTradingBuildingRole *self); /* 0x43EE50 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_SweepEntriesB(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F000 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ProbeTradeTargets(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F190 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43CD30 (ret 0) */
 
 #endif

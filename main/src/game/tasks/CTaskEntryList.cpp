@@ -57,6 +57,40 @@ CTaskEntryList *CTaskEntryList::Load(msvc6::IStream &stream)
     return this;
 }
 
+/* 0x41BB10 (thiscall, one stack argument: the object id; ret 4). The index comes from 0x41BC10 (the find, not rebuilt). The flag and
+   the amount are read before the gap is filled, as in the original; the object is called without a NULL check. */
+int32_t CTaskEntryList::Remove(uint32_t objectId)
+{
+    const int32_t index = ((int32_t(CC_THISCALL *)(void *, uint32_t))0x0041BC10u)(this, objectId);
+    if (index < 0)
+        return 0;
+
+    const uint8_t last = static_cast<uint8_t>(count - 1);
+    count = last;
+    const uint32_t flag = entries[index].flag;
+    const int32_t amount = static_cast<int8_t>(entries[index].amount);
+    if (index < static_cast<int32_t>(last))
+        entries[index] = entries[last];
+
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(obj, 17))(obj, flag, 0u);
+    return amount;
+}
+
+/* 0x41BCF0 (thiscall, one stack argument: the stream; ret 4). The writes are those of the original, in its order: the ' ' char, the
+   unsigned 1, ' ', then ' ' and the count (int) and ' '. Each entry: ' ', the id (unsigned short), ' ', then ' ', the amount (int,
+   signed) and ' ', then ' ', the flag (int) and ' '. The eax left at the ret is not reproduced (see the header). */
+void CTaskEntryList::Save(msvc6::OStream &stream)
+{
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(count) << ' ';
+    for (unsigned i = 0; i < count; ++i) {
+        stream << ' ' << static_cast<uint16_t>(entries[i].ObjectId()) << ' ';
+        stream << ' ' << static_cast<int>(static_cast<int8_t>(entries[i].amount)) << ' ';
+        stream << ' ' << static_cast<int>(entries[i].flag) << ' ';
+    }
+}
+
 }
 
 /* the hook entries */
@@ -72,4 +106,17 @@ CC_THISCALL game::tasks::CTaskEntryList *S4R_CTaskEntryList_Load(game::tasks::CT
     game::tasks::CTaskEntryList *result = self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL int32_t S4R_CTaskEntryList_Remove(game::tasks::CTaskEntryList *self, uint32_t objectId)
+{
+    const int32_t result = self->Remove(objectId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CTaskEntryList_Save(game::tasks::CTaskEntryList *self, void *stream)
+{
+    self->Save(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }

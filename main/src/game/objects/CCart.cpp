@@ -57,6 +57,8 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
@@ -1226,11 +1228,89 @@ bool CCart::ReleaseDirectDamage()
 {
     if (directDamageD4 == 0)
         return false;
-    if (((uint8_t (CC_THISCALL *)(void *))0x004626F0)(this) == 0)
+    if (!RingCellsReachLimit())
         return false;
-    ((void (CC_THISCALL *)(void *))0x00462830)(this);
+    ClaimRingCells();
     ReleaseGarrisonAndPlans();
-    ((void (CC_THISCALL *)(void *))0x00461280)(this);
+    ReplaceWithPile();
+    return true;
+}
+
+/* the ring of the cart's cell: the signed (dx, dy) byte pairs at 0x66E6EC + 4i (dy after dx); the word 0x66E5CA (36) is the last
+   index, so the ring has 37 offsets */
+#define CART_RING_OFFSETS ((const int8_t *)0x0066E6ECu)
+
+/* 0x4626F0 (thiscall, no arguments; returns bool in al; ret 0). See CCart.hpp. The cart's position and the tile of its cell are read
+   once. The owner nibble of the cart (byte +0x20, high nibble) is read for each cell that has the sector. The count is compared
+   with 28 as a signed value. */
+bool CCart::RingCellsReachLimit() const
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t x = pos.X();
+    const int32_t y = pos.Y();
+    const uint32_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector();
+    int32_t counted = 0;
+    const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
+    for (unsigned i = 0; i <= lastIndex; ++i) {
+        const int32_t nx = x + CART_RING_OFFSETS[4 * i];
+        const int32_t ny = y + CART_RING_OFFSETS[4 * i + 1];
+        /* unsigned compares: a negative coordinate is outside the map */
+        if (static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width))
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(width * ny + nx);
+        const game::map::TileRecord &tile = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]);
+        if (tile.Sector() != sector)
+            continue;
+        /* the owner nibble of the tile is the cart's owner, or zero */
+        const uint32_t tileOwner = tile.OwningPlayer();
+        if (tileOwner != Player() && tileOwner != 0)
+            continue;
+        if ((game::map::Landscape::Get().CellFlags()[cell] & 1) != 0)
+            continue;
+        if (game::map::Landscape::Get().CellWords()[cell] != 0)
+            continue;
+        ++counted;
+    }
+    return counted >= 28;
+}
+
+/* 0x462830 (thiscall, no arguments; ret 0). See CCart.hpp. The sector of the cart's cell is read first; the ring cells with that
+   sector and an owner nibble that is the cart's owner or zero get the cart's owner. The sector of each ring cell is read by the
+   original's helper 0x462940 (cdecl, two arguments x and y; not rebuilt), called by its address. */
+void CCart::ClaimRingCells()
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t x = pos.X();
+    const int32_t y = pos.Y();
+    const uint32_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector();
+    const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
+    for (unsigned i = 0; i <= lastIndex; ++i) {
+        const int32_t nx = x + CART_RING_OFFSETS[4 * i];
+        const int32_t ny = y + CART_RING_OFFSETS[4 * i + 1];
+        if (static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width))
+            continue;
+        const uint32_t cellSector = ((uint32_t (CC_CDECL *)(int32_t, int32_t))0x00462940)(nx, ny);
+        if (cellSector != sector)
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(width * ny + nx);
+        const uint32_t tileOwner = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).OwningPlayer();
+        const uint32_t owner = Player();
+        if (tileOwner != owner && tileOwner != 0)
+            continue;
+        /* the original calls the tiling object's virtual slot 7 (ChangeCellOwner, 0x522B40), so the call goes through the vtable */
+        game::map::CTiling *const tiling = game::map::CTiling::Current();
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))VFUNC(tiling, 7))(tiling, nx, ny, owner);
+    }
+}
+
+/* 0x461280 (thiscall, no arguments; ret 0; returns true in al). See CCart.hpp. The amount of the pile is the global 0x731E68 (not
+   named yet), read before the creation as the original loads it. The flags are read and written after the creation. */
+bool CCart::ReplaceWithPile()
+{
+    const int32_t amount = GAME_VAR(int32_t, 0x00731E68);
+    game::simulation::CPileManager::Instance()->Create(pos.X(), pos.Y(), 7, amount, 3, 0, 0, 0, 0);
+    RemoveFlag(ObjectFlags::Visible);
+    S4R_CInputProcessor_RemoveAndKill46C350(static_cast<uint32_t>(id));
     return true;
 }
 
@@ -1334,6 +1414,29 @@ CC_THISCALL bool S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self
 CC_THISCALL bool S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self)
 {
     const bool result = self->ReleaseDirectDamage();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook entry of CCart::RingCellsReachLimit (0x4626F0, thiscall, no arguments; ret 0; bool) */
+CC_THISCALL bool S4R_CCart_RingCellsReachLimit(game::simulation::CCart *self)
+{
+    const bool result = self->RingCellsReachLimit();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook entry of CCart::ClaimRingCells (0x462830, thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CCart_ClaimRingCells(game::simulation::CCart *self)
+{
+    self->ClaimRingCells();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of CCart::ReplaceWithPile (0x461280, thiscall, no arguments; ret 0; returns true) */
+CC_THISCALL bool S4R_CCart_ReplaceWithPile(game::simulation::CCart *self)
+{
+    const bool result = self->ReplaceWithPile();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -1881,11 +1984,12 @@ void game::simulation::CCart::Slot40()
             if (second != nullptr) {
                 const uint32_t firstId = *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(first) + 8);
                 /* slot 57 (SearchFreeCellSecondRing, ret 8) takes two arguments: 1 and the first object's id. The original pushes
-                   this cart's id as a third one, which the callee leaves on the stack; the next call (0x4490A0, ret 8) takes it
-                   as its second argument, so it is passed there. */
+                   this cart's id as a third one, which the callee leaves on the stack; the next call (0x4490A0, ret 8, now
+                   AssignWalk) takes it as its second argument, so it is passed there. */
                 const uint32_t packed = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 57))(
                     this, 1u, firstId);
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004490A0)(second, packed, static_cast<uint32_t>(id));
+                /* 0x4490A0 is CDonkeyRole::AssignWalk (the second cast's target type is CDonkeyRole, 0x629660) */
+                reinterpret_cast<game::roles::settlers::CDonkeyRole *>(second)->AssignWalk(packed, static_cast<uint32_t>(id));
                 linked = true;
             }
         }
@@ -1926,7 +2030,7 @@ void game::simulation::CCart::Slot37(uint8_t flag)
         const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
         GAME_VAR(uint32_t, 0x0079438C) = static_cast<uint32_t>(counterD1) + static_cast<uint32_t>(counterD0);
         GAME_VAR(uint32_t, 0x00794390) = GAME_VAR(uint32_t, 0x00731E78) + static_cast<uint32_t>(limit);
-        GAME_VAR(uint8_t, 0x00794388) = ((uint8_t (CC_THISCALL *)(void *))0x004626F0)(this);
+        GAME_VAR(uint8_t, 0x00794388) = RingCellsReachLimit() ? 1 : 0;
         const unsigned planCount = garrisonPlans.Size();
         for (unsigned i = 0; i < planCount; ++i) {
             const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];

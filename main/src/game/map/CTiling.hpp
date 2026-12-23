@@ -426,6 +426,37 @@ public:
        0x7FFE other than the current one, for which 0x520EC0 returns 0, unlinks the current record and that record from each other
        (TileLinks::RemoveFromRecord both ways); when the count is above 1, calls 0x521A60 and 0x521980. See the .cpp. */
     static void UnlinkRecordsFromCurrent();
+
+    /* 0x5217D0 (cdecl, two stack arguments: a, then b; plain ret; name a guess): merges the record b into a. When the sectors
+       differ, MergeSectors(a, b); when the eco sectors differ, MergeEcoSectors(a, b). Then 0x521570 (cdecl, not rebuilt) runs
+       with (b, a), the flood that puts a into the grid words of b. The cell count (bits 13..21) of a becomes the sum of both
+       counts, clamped to 0x100; b's count is cleared. Then 0x51F2B0 (cdecl, not rebuilt) runs with (a, b) and
+       TileRecord::Release(b). */
+    static void MergeTileRecords(uint32_t a, uint32_t b);
+    /* 0x521E90 (cdecl, two stack arguments: a, then b; plain ret; name a guess): RelabelSector(b, the sector of a); then the
+       block at 0x841D30 releases the old sector of b (0x523280, thiscall, one argument, not rebuilt). */
+    static void MergeSectors(uint32_t a, uint32_t b);
+    /* 0x521F30 (cdecl, two stack arguments: a, then b; returns the surviving eco sector in eax; plain ret; name a guess): the
+       eco sector with the smaller cell count (a's own when the counts are equal) loses. The tile of the loser (a or b) goes to
+       the survivor (0x521700, cdecl, not rebuilt), SetFlag0 runs, 0x4A0F30 (thiscall, two arguments, not rebuilt) runs with
+       (survivor, loser), the loser's count becomes -1 and CEcoSectorManager::RemoveSector(loser) runs. */
+    static uint32_t MergeEcoSectors(uint32_t a, uint32_t b);
+    /* 0x520EC0 (cdecl, two stack arguments: pos, then tile; returns bool in al; plain ret; name a guess): a walk from the
+       packed position pos over the grid of the pass (bit 27 of the flags of the tile). It starts with Push(x, y) of the walk
+       queue and the grid word of that cell as the seed. The walk takes the queued local indexes; a cell whose six neighbours
+       hold the tile index returns true at once. Neighbours that hold the seed are queued (their marks are not set yet) and
+       their queue entries are dropped again when all six neighbours hold the seed. Returns false when the queue runs out.
+       The original's frame (0x914 bytes) is not reproduced: the walk list is a local array. */
+    static bool RegionTouchesTile(uint32_t pos, uint32_t tile);
+    /* 0x521A60 (cdecl, no arguments; plain ret; name a guess): 0x520CC0 (cdecl, not rebuilt) runs with the current record, then
+       for the six deltas of 0x5F91B4 the probe's local index (from the probe position and the walk queue key) gives a mark
+       flag per neighbour. For each neighbour k whose mark is clear and whose probe value (0x9040BC + 4k) is the current record,
+       0x520E60 (cdecl, two arguments, not rebuilt) runs with the pass and the probe position plus the delta of 0x5F7FC8 + 4k,
+       then the marks are read again and or-ed into the flags. */
+    static void MarkProbeNeighbours();
+    /* 0x521980 (cdecl, no arguments; plain ret; name a guess): GatherNeighbourhood(pass, x, y) with the pass at 0x904064 and the
+       probe position at 0x9040B8 (x the low word, y the high word, signed). */
+    static void GatherProbe();
 };
 
 } /* namespace game::map */
@@ -492,5 +523,11 @@ void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x
 uint32_t CC_CDECL S4R_CTiling_ScanRecordList(uint32_t tile, uint32_t owner);                /* 0x5219B0 (cdecl, ret 0; eax result) */
 void CC_CDECL S4R_CTiling_MergePendingRecord();                                             /* 0x522010 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent();                                       /* 0x522500 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_MergeTileRecords(uint32_t a, uint32_t b);                         /* 0x5217D0 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_MergeSectors(uint32_t a, uint32_t b);                             /* 0x521E90 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTiling_MergeEcoSectors(uint32_t a, uint32_t b);                      /* 0x521F30 (cdecl, ret 0; eax result) */
+bool CC_CDECL S4R_CTiling_RegionTouchesTile(uint32_t pos, uint32_t tile);                   /* 0x520EC0 (cdecl, ret 0; bool in al) */
+void CC_CDECL S4R_CTiling_MarkProbeNeighbours();                                            /* 0x521A60 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_GatherProbe();                                                    /* 0x521980 (cdecl, ret 0) */
 
 #endif

@@ -159,6 +159,22 @@ void CDonkeyRole::StartWalk(int pos, int flags)
     BaseStep(target);
 }
 
+/* 0x4490A0 (thiscall, two arguments: the position, the id; ret 8). See CDonkeyRole.hpp. The goal is sent by GoalTable::Send (the
+   original's lookup with the race and the word 0xED, then the settler's virtual slot 28 with the result and the word), the logic
+   step is LogicStep (virtual slot 10), then StartWalk with flags 0. The race is read without a null test, as the original does. */
+void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
+{
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
+        target = nullptr;
+    }
+    game::roles::GoalTable::Send(target, target->Race(), static_cast<uint16_t>(0xED));
+    LogicStep(target);
+    StartWalk(static_cast<int>(pos), 0);
+    field40 = 5;
+    field3C = static_cast<int>(id);
+}
+
 /* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
    object of targetId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
    target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStepBody on it. A target of none with the
@@ -609,6 +625,13 @@ CC_THISCALL void S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole
 CC_THISCALL void S4R_CDonkeyRole_StartWalk(game::roles::settlers::CDonkeyRole *self, int pos, int flags)
 {
     self->StartWalk(pos, flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+}
+
+/* the hook entry of CDonkeyRole::AssignWalk (0x4490A0, thiscall, two arguments; ret 8) */
+CC_THISCALL void S4R_CDonkeyRole_AssignWalk(game::roles::settlers::CDonkeyRole *self, uint32_t pos, uint32_t id)
+{
+    self->AssignWalk(pos, id);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
 }
 

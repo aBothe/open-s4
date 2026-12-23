@@ -333,7 +333,7 @@ void game::simulation::CPile::WriteImageRecord(int32_t *record)
 /* 0x41A8C0 (thiscall, one argument: the object id; ret 4): see CPile.hpp. */
 void game::simulation::CPile::QueueStep(int objectId)
 {
-    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(&subRecord, objectId);
+    const int32_t value = subRecord.Remove(static_cast<uint32_t>(objectId));
     if (value < 0) {
         ((void(CC_THISCALL *)(void *, int32_t))0x0041A490u)(this, -value);
     } else if (value > 0) {
@@ -346,7 +346,7 @@ void game::simulation::CPile::QueueStep(int objectId)
    negated value, above 0 gives 0x41A670 (no argument), 0 does nothing. */
 void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
 {
-    const int32_t value = ((int32_t(CC_THISCALL *)(void *, int32_t))0x0041BB10u)(&subRecord, objectId);
+    const int32_t value = subRecord.Remove(static_cast<uint32_t>(objectId));
     if (value < 0) {
         ((void(CC_THISCALL *)(void *, int32_t))0x0041A620u)(this, static_cast<int32_t>(0u - static_cast<uint32_t>(value)));
     } else if (value > 0) {
@@ -547,7 +547,7 @@ game::simulation::DrawRecord *game::simulation::CPile::StepAndDraw()
 void game::simulation::CPile::Dump(msvc6::OStream &os)
 {
     ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, &os);
-    ((void (CC_THISCALL *)(void *, void *))0x0041BCF0)(&subRecord, &os);
+    subRecord.Save(os);
     os << ' '; os << 1u; os << ' ';
     os << ' '; os << static_cast<int>(pileKind); os << ' ';
     os << ' '; os << static_cast<int>(amountByte); os << ' ';

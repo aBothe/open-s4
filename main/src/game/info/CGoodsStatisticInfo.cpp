@@ -51,8 +51,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
         for (uint32_t k = 1; k < 0x2Bu; ++k) {
             uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
             *reinterpret_cast<uint32_t *>(entry) = k;
-            const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(
-                &game::statistics::CStatistic::Instance(), player, k);
+            const uint32_t value = game::statistics::CStatistic::Instance().KindCount(player, k);
             *reinterpret_cast<uint32_t *>(entry + 4) = value;
         }
     } else {
@@ -140,7 +139,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794618u)) = sum;
     const uint32_t a = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004A1620u)(&game::ecosector::CEcoSectorManager::Instance(), player);
     auto kindSum = [self, player](uint32_t kind) {
-        return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F00u)(self, player, kind);
+        return static_cast<game::statistics::CStatistic *>(self)->KindCount(player, kind);
     };
     *reinterpret_cast<uint32_t *>(uintptr_t(0x0079461Cu)) = a;
     const uint32_t v07 = kindSum(7u);

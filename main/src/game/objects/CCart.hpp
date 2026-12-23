@@ -183,10 +183,28 @@ public:
     bool ReleaseGarrisonAndPlans();
 
     /* 0x461180 (thiscall, no arguments; returns bool in al; ret 0). When directDamageD4 is zero it returns false. Otherwise, when
-       0x4626F0 (not rebuilt, thiscall, returns al, the same call as Slot37) is true: 0x462830 (not rebuilt, no arguments, ret 0), then
-       ReleaseGarrisonAndPlans, then 0x461280 (not rebuilt, no arguments, ret 0) run and it returns true. Otherwise false. Called by
-       address from CNetInputProcessor (event 0x1393, slot 10). The name is a guess. */
+       RingCellsReachLimit (0x4626F0) is true: ClaimRingCells (0x462830), then ReleaseGarrisonAndPlans, then ReplaceWithPile
+       (0x461280) run and it returns true. Otherwise false. Called by address from CNetInputProcessor (event 0x1393, slot 10).
+       The name is a guess. */
     bool ReleaseDirectDamage();
+
+    /* 0x4626F0 (thiscall, no arguments; returns bool in al; ret 0). Counts the cells of the 37-cell ring around the cart's cell
+       (offsets 0x66E6EC, the last index is the word 0x66E5CA = 36) that take part: the cell is inside the map, its tile has the sector
+       of the cart's cell, its owner nibble is the cart's owner or zero, its flag byte (0x681CF0) bit 0 is clear and its cell word
+       (0x681E08) is zero. True when 28 cells take part. Called by Slot37 and ReleaseDirectDamage. The name is a guess. */
+    bool RingCellsReachLimit() const;
+
+    /* 0x462830 (thiscall, no arguments; ret 0). The same ring as RingCellsReachLimit, but only the sector and the owner nibble are
+       tested (no flag or cell word test). Each cell that passes gets the cart's owner through CTiling::ChangeCellOwner (slot 7 of
+       the tiling object at 0x5F916C). The sector of a cell is read through 0x462940 (cdecl, not rebuilt, the sector of the tile of
+       (x, y)). The name is a guess. */
+    void ClaimRingCells();
+
+    /* 0x461280 (thiscall, no arguments; ret 0; returns true in al). CPileManager::Create at the cart's position (pile kind 7, the
+       amount of the global 0x731E68 (not named yet), role kind 3, zeros for the rest). Then the flag bit 0x100 (ObjectFlags::Visible,
+       a guess) is cleared and the cart's id is removed through the stdcall 0x46C350 (rebuilt, RemoveAndKill). The flags are read after
+       the pile creation, as the original does. The name is a guess. */
+    bool ReplaceWithPile();
 
     /* 0x461090 (thiscall, no arguments; returns bool in al; ret 0). Its fs:[0] frame (the handler pushed is 0x5B3D28) only holds the
        local task event; the frame is not reproduced, and the listing has no catch. When directDamageD4 is zero it returns false.
@@ -407,6 +425,9 @@ void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::task
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_ReleaseDirectDamage(game::simulation::CCart *self); /* 0x461180 (ret 0; bool) */
+bool CC_THISCALL S4R_CCart_RingCellsReachLimit(game::simulation::CCart *self); /* 0x4626F0 (ret 0; bool) */
+void CC_THISCALL S4R_CCart_ClaimRingCells(game::simulation::CCart *self); /* 0x462830 (ret 0) */
+bool CC_THISCALL S4R_CCart_ReplaceWithPile(game::simulation::CCart *self); /* 0x461280 (ret 0; bool) */
 bool CC_THISCALL S4R_CCart_ReleaseDirectDamageSlots(game::simulation::CCart *self); /* 0x461090 (ret 0; bool; EH frame not reproduced) */
 bool CC_THISCALL S4R_CCart_BeginDirectDamage(game::simulation::CCart *self); /* 0x461350 (ret 0; bool) */
 bool CC_THISCALL S4R_CCart_SectorLevelsReached(game::simulation::CCart *self); /* 0x4612D0 (ret 0; bool) */

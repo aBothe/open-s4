@@ -33,3 +33,5 @@ Fixed difference of the rebuild: CAITaskForceDerived::TimedRetarget (0x516DD0) p
 Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divided the object offset by 24 where the original divides by the 48-byte node size (0x2AAAAAAB, sar 3). A freed child went back to the pool as the wrong slot (child 1 as slot 2), so the pool free list held a live node, and the next CAINormalSectorAI destructor (ChildArray::Destroy, 0x513F40) called slot 0 on a child whose first dword was the free-list marker 0xFFFFFFFF: C0000005 at the end of 2-building-test.map via the in-game exit. Fixed with 48; the same exit route now ends in "main loop left, normal exit".
 
 `CFreeWorkerRole::LogicStep` (0x44AB80) computes the walk steps of state 0 in double precision where the original keeps them on the x87 stack; the seed traces of three maps were identical, but other inputs were not compared.
+
+`CTiling::RegionTouchesTile` (0x520EC0) keeps its walk list in 0x1000 local entries; the original writes past the list in its 0x914-byte frame without a check (BUGS.md 195).

@@ -23,6 +23,13 @@
 #include "game/map/CellRecordMap.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/astar/AStarTiling.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/objects/CTransportShip.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/simulation/ObjectByteFields.hpp"
+#include "game/tasks/KeyPairList.hpp"
+#include "game/tasks/TaskOwnerFields.hpp"
 
 /* game globals and constants */
 #define TRADING_TYPE_ID        GAME_VAR(int, 0x006293E4)                /* the role's type id (slot 0) */
@@ -30,6 +37,26 @@
 
 /* the rebuilt table forwarder 0x4B16D0 (CInputProcessor_Slots.cpp; stdcall, one argument: the player; ret 4) */
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index);
+
+/* the object of an id in the object table (0x738A4C: an array of object pointers indexed by the id) */
+static game::simulation::ObjectBase *TradingObjectAt(uint32_t id)
+{
+    return reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[id];
+}
+
+/* the kind byte (+0x0A) of an object, read as the original reads it (a null object crashes here, as in the original) */
+static uint8_t TradingKindOf(const game::simulation::ObjectBase *obj)
+{
+    return static_cast<uint8_t>(obj->kind);
+}
+
+/* a field of an object at a byte offset; the offsets past the ObjectBase header (+0x4C, +0x50, +0x64, +0xBD) are read raw, as the
+   original reads them; a null base reads the address of the offset, as the original does */
+template <typename T>
+static T TradingFieldAt(const void *base, uintptr_t offset)
+{
+    return *reinterpret_cast<const T *>(static_cast<const uint8_t *>(base) + offset);
+}
 
 namespace game {
 namespace roles {
@@ -104,8 +131,8 @@ void CTradingBuildingRole::Slot8()
     /* the owner's flags (0x1000 unset: 0x43EE50 and 0x43F000 run on the role) */
     game::simulation::ObjectBase *const owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
     if ((static_cast<uint32_t>(owner->flags) & 0x1000u) == 0) {
-        ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
-        ((void (CC_THISCALL *)(void *))0x0043F000)(this);
+        SweepEntriesA();
+        SweepEntriesB();
     }
 
     CleanUpOwnerNeed();
@@ -115,9 +142,9 @@ void CTradingBuildingRole::Slot8()
 bool CTradingBuildingRole::Slot11()
 {
     RefreshTradePiles();
-    ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
-    ((void (CC_THISCALL *)(void *))0x0043F000)(this);
-    ((void (CC_THISCALL *)(void *))0x0043F190)(this);
+    SweepEntriesA();
+    SweepEntriesB();
+    ProbeTradeTargets();
 
     if (list2AC != nullptr) {
         /* 0x4B1720 (stdcall, one argument; ret 4) gets the owner, or null when it is not a building */
@@ -203,7 +230,7 @@ void CTradingBuildingRole::Slot23(game::simulation::ObjectBase *obj, game::tasks
 {
     if (ev->event == 9 && ev->data0 == static_cast<int>(word17C)) {
         word17C = 0;
-        ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
+        SweepEntriesA();
         RefreshTradePiles();
     }
     obj->RegisterForLogicUpdate(0x0E);
@@ -267,8 +294,7 @@ void CTradingBuildingRole::Slot12()
         if (iconLayerFlag != 0) {
             return;
         }
-        /* 0x43CD30 (thiscall, no arguments; ret 0) */
-        ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+        DrawIconLinks();
         iconLayerFlag = 1;
         return;
     }
@@ -361,8 +387,7 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
     if (building->HasFlag(game::simulation::ObjectFlags::Selected)) {
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, building, 1);
         if (iconLayerFlag == 0) {
-            /* 0x43CD30 (thiscall, no arguments; ret 0) */
-            ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+            DrawIconLinks();
             iconLayerFlag = 1;
         }
     } else if (iconLayerFlag != 0) {
@@ -611,11 +636,11 @@ void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
     if (word17E == 0)
         return;
 
-    ((void (CC_THISCALL *)(void *))0x0043F190)(this);
-    ((void (CC_THISCALL *)(void *))0x0043EE50)(this);
-    ((void (CC_THISCALL *)(void *))0x0043F000)(this);
+    ProbeTradeTargets();
+    SweepEntriesA();
+    SweepEntriesB();
     word17E = 0;
-    ((void (CC_THISCALL *)(void *))0x0043CD30)(this);
+    DrawIconLinks();
     CleanUpOwnerNeed();
 
     if (static_cast<int8_t>(footprint->tradePileCount) <= 0)
@@ -636,14 +661,274 @@ void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
             ((void (CC_THISCALL *)(void *, uint32_t))0x0041CAC0)(role, slot10 > 0 ? 1u : 0u);
 
             const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00442190)(this, value, 8u);
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00442190)(this, value, 4u);
+            ClearTable1D6Bits(static_cast<int32_t>(value), 8);
+            ClearTable1D6Bits(static_cast<int32_t>(value), 4);
             table201[value] = 0;
             table22C[value] = 0;
             field2B0 = 0;
         }
         ++i;
     } while (i < static_cast<int32_t>(static_cast<int8_t>(footprint->tradePileCount)));
+}
+
+/* 0x442190 (thiscall, two arguments: the index and the mask; ret 8; not virtual). table1D6[index] loses the bits of the mask (its low
+   byte). The original loads the index into eax first and nothing changes eax after, so the index is returned (the callers of
+   the original ignore it, as far as the listings show). */
+int32_t game::roles::buildings::CTradingBuildingRole::ClearTable1D6Bits(int32_t index, int32_t mask)
+{
+    const uint8_t clearBits = static_cast<uint8_t>(~static_cast<uint8_t>(mask));
+    table1D6[index] = static_cast<int8_t>(static_cast<uint8_t>(table1D6[index]) & clearBits);
+    return index;
+}
+
+/* 0x43EE50 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The entries are the 12-byte records from entries2A0 to
+   entries2A4; begin and end are read again at every step, and the record is read by its index i (the original's ebx). A removal
+   (KeyPairRemove, 0x43D230, with the id and the kind) steps i back by one before the step's increment, so the record that moved into
+   the place is handled next; the second removal of the same step steps back once more. The eax left at the ret is not reproduced:
+   none of the callers reads it.
+   Kind 1: the object of the id must be of kind 2. Its GetDwordB8 (0x468BD0) equal to 2 runs ClearSecondaryIdAndDispatch and
+   RunSecondaryDispatch (CTransportShip, 0x4688C0, 0x4687F0) and removes the record with kind 1. Then the byte +0xBD of the object, when
+   set, removes it again with kind 1.
+   Kind 2: the object of the id must be of kind 1; its dword +0x64 is the task owner. When GetDwordAt40 of the owner is 2, 0x448EC0 and
+   0x448DE0 run and the record is removed with kind 2. Then when the owner's byte +0x68 is set, the record is removed with kind 2
+   again, SetOwnerValue(1) runs and 0x449240.
+   Kind 3: the object of the id must be of kind 2 or 4 and CCart::GetPending138 must be 2; then ReleaseObjectB and Notify run and the
+   record is removed with kind 3.
+   Bugs of the original kept: a null object or a kind-1 object with a null +0x64 reads address 0x64 (kind 2) or crashes on the kind
+   byte (kind 1); GetDwordB8 of a null object reads address 0xB8. */
+void game::roles::buildings::CTradingBuildingRole::SweepEntriesA()
+{
+    uint32_t i = 0;
+    for (;;) {
+        if (entries2A0 == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(entries2A4 - entries2A0);
+        if (i >= static_cast<uint32_t>(count))
+            break;
+
+        const uint32_t id = static_cast<uint32_t>(entries2A0[i].dword0);
+        const int32_t kind = entries2A0[i].dword4;
+        if (kind == 1) {
+            /* 0x43EF70 */
+            game::simulation::ObjectBase *const obj = TradingObjectAt(id);
+            if (TradingKindOf(obj) == 2 && obj != nullptr) {
+                if (game::simulation::GetDwordB8(obj) == 2) {
+                    /* 0x4688C0 (ClearSecondaryIdAndDispatch), then 0x4687F0 (RunSecondaryDispatch) on the ship */
+                    game::simulation::CTransportShip *const ship = reinterpret_cast<game::simulation::CTransportShip *>(obj);
+                    ship->ClearSecondaryIdAndDispatch();
+                    ship->RunSecondaryDispatch();
+                    game::tasks::KeyPairRemove(this, id, 1u);
+                    --i;
+                }
+                if (TradingFieldAt<uint8_t>(obj, 0xBD) != 0) {
+                    game::tasks::KeyPairRemove(this, id, 1u);
+                    --i;
+                }
+            }
+        } else if (kind == 2) {
+            /* 0x43EF03 */
+            game::simulation::ObjectBase *obj = TradingObjectAt(id);
+            if (obj == nullptr || TradingKindOf(obj) != 1)
+                obj = nullptr;
+            void *const owner = TradingFieldAt<void *>(obj, 0x64);
+            if (game::tasks::GetDwordAt40(owner) == 2) {
+                ((void (CC_THISCALL *)(void *))0x00448EC0)(owner);
+                ((void (CC_THISCALL *)(void *))0x00448DE0)(owner);
+                game::tasks::KeyPairRemove(this, id, 2u);
+                --i;
+            }
+            if (TradingFieldAt<uint8_t>(owner, 0x68) != 0) {
+                game::tasks::KeyPairRemove(this, id, 2u);
+                game::tasks::SetOwnerValue(owner, 1u);
+                ((void (CC_THISCALL *)(void *))0x00449240)(owner);
+                --i;
+            }
+        } else if (kind == 3) {
+            /* 0x43EEB6 */
+            game::simulation::ObjectBase *const obj = TradingObjectAt(id);
+            if (obj != nullptr && (TradingKindOf(obj) == 4 || TradingKindOf(obj) == 2)) {
+                game::simulation::CCart *const cart = reinterpret_cast<game::simulation::CCart *>(obj);
+                if (cart->GetPending138() == 2) {
+                    cart->ReleaseObjectB();
+                    cart->Notify();
+                    game::tasks::KeyPairRemove(this, id, 3u);
+                    --i;
+                }
+            }
+        }
+        ++i;
+    }
+}
+
+/* 0x43F000 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The same record walk as SweepEntriesA (begin and end read
+   at every step, the index i, a removal steps i back). The eax left at the ret is not reproduced.
+   Kind 1: the object of the id is kept when its kind is 2 or 4 (else null, the original's select). GetDwordB8 of it (0x468BD0, a null
+   object crashes there) equal to 1 runs RunSecondaryDispatch (0x4687F0) and removes the record with kind 1.
+   Kind 2: the object of the id must be of kind 1; its dword +0x64 is the task owner. When GetDwordAt40 of the owner is 1, 0x448DE0
+   runs and the record is removed with kind 2.
+   Kind 3: the object of the id must be of kind 2 or 4 and CCart::GetPending138 must be 1; then Notify runs and the record is removed
+   with kind 3. For a null object or another kind the record is removed with kind 3 and the index is NOT stepped back, so the next
+   record is skipped (bug of the original kept). */
+void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
+{
+    uint32_t i = 0;
+    for (;;) {
+        if (entries2A0 == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(entries2A4 - entries2A0);
+        if (i >= static_cast<uint32_t>(count))
+            break;
+
+        const uint32_t id = static_cast<uint32_t>(entries2A0[i].dword0);
+        const int32_t kind = entries2A0[i].dword4;
+        if (kind == 1) {
+            /* 0x43F117 */
+            game::simulation::ObjectBase *obj = TradingObjectAt(id);
+            if (obj != nullptr) {
+                const uint8_t objKind = TradingKindOf(obj);
+                if (objKind != 4 && objKind != 2)
+                    obj = nullptr;
+            }
+            if (game::simulation::GetDwordB8(obj) == 1) {
+                /* 0x4687F0 (RunSecondaryDispatch) on the ship */
+                reinterpret_cast<game::simulation::CTransportShip *>(obj)->RunSecondaryDispatch();
+                game::tasks::KeyPairRemove(this, id, 1u);
+                --i;
+            }
+        } else if (kind == 2) {
+            /* 0x43F0D6 */
+            game::simulation::ObjectBase *obj = TradingObjectAt(id);
+            if (obj == nullptr || TradingKindOf(obj) != 1)
+                obj = nullptr;
+            void *const owner = TradingFieldAt<void *>(obj, 0x64);
+            if (game::tasks::GetDwordAt40(owner) == 1) {
+                ((void (CC_THISCALL *)(void *))0x00448DE0)(owner);
+                game::tasks::KeyPairRemove(this, id, 2u);
+                --i;
+            }
+        } else if (kind == 3) {
+            /* 0x43F06E */
+            game::simulation::ObjectBase *const obj = TradingObjectAt(id);
+            if (obj != nullptr && (TradingKindOf(obj) == 4 || TradingKindOf(obj) == 2)) {
+                game::simulation::CCart *const cart = reinterpret_cast<game::simulation::CCart *>(obj);
+                if (cart->GetPending138() == 1) {
+                    cart->Notify();
+                    game::tasks::KeyPairRemove(this, id, 3u);
+                    --i;
+                }
+            } else {
+                /* the removal without the step back (0x43F092): the index moves on, so the next record is skipped */
+                game::tasks::KeyPairRemove(this, id, 3u);
+            }
+        }
+        ++i;
+    }
+}
+
+/* 0x43F190 (thiscall, no arguments; ret 0; not virtual). The name is a guess. blocked is true when the object of word17C has the flags
+   0x3000000 (read from the object, which is not checked for null, as in the original). Then, in this order, only the first one set acts:
+   flag27C: blocked runs 0x43FBB0 on the role; else 0x468AC0 gets the object of field278 when it is of kind 2 or 4 (else null).
+   flag294: blocked runs 0x440DF0 on the role; else CCart::RefreshSectorLink (0x460B60) gets the object of field290 when it is of kind 2
+   or 4 (else null).
+   flag288: blocked runs 0x4405A0 on the role; else CDonkeyRole::TaskEndCheck (0x449370) runs on the dword +0x64 of the object of
+   field284 when that object is of kind 1 (else null: the read of address 0x64, a crash, as in the original). Its bool is not kept.
+   The eax left at the ret is not reproduced: the callers (0x4415B8, 0x441D44) do not read it. */
+void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
+{
+    bool blocked = false;
+    if (word17C != 0) {
+        const game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
+        if ((static_cast<uint32_t>(target->flags) & 0x3000000u) != 0)
+            blocked = true;
+    }
+
+    if (flag27C != 0) {
+        if (blocked) {
+            /* 0x43FBB0 (thiscall, no arguments; ret 0) */
+            ((void (CC_THISCALL *)(void *))0x0043FBB0)(this);
+            return;
+        }
+        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(field278));
+        if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
+            arg = nullptr;
+        /* 0x468AC0 (thiscall, no arguments; ret 0) */
+        ((void (CC_THISCALL *)(void *))0x00468AC0)(arg);
+        return;
+    }
+
+    if (flag294 != 0) {
+        if (blocked) {
+            /* 0x440DF0 (thiscall, no arguments; ret 0) */
+            ((void (CC_THISCALL *)(void *))0x00440DF0)(this);
+            return;
+        }
+        game::simulation::ObjectBase *arg = TradingObjectAt(static_cast<uint32_t>(field290));
+        if (arg != nullptr && TradingKindOf(arg) != 4 && TradingKindOf(arg) != 2)
+            arg = nullptr;
+        /* 0x460B60 is CCart::RefreshSectorLink (rebuilt) */
+        reinterpret_cast<game::simulation::CCart *>(arg)->RefreshSectorLink();
+        return;
+    }
+
+    if (flag288 != 0) {
+        if (blocked) {
+            /* 0x4405A0 (thiscall, no arguments; ret 0) */
+            ((void (CC_THISCALL *)(void *))0x004405A0)(this);
+            return;
+        }
+        game::simulation::ObjectBase *obj = TradingObjectAt(static_cast<uint32_t>(field284));
+        if (obj == nullptr || TradingKindOf(obj) != 1)
+            obj = nullptr;
+        void *const role = TradingFieldAt<void *>(obj, 0x64);
+        /* 0x449370 is CDonkeyRole::TaskEndCheck (rebuilt) */
+        reinterpret_cast<game::roles::settlers::CDonkeyRole *>(role)->TaskEndCheck();
+    }
+}
+
+/* 0x43CD30 (thiscall, no arguments; ret 0; not virtual). The name is a guess. DrawIconLinkTo runs for word17C when it is nonzero, then for
+   word17E when it is nonzero. The eax left at the ret is not reproduced: the callers that return it (0x43CCCB, 0x441A17) are not
+   part of this port, and the value depends on the last word read, so it is not defined by the listing. */
+void game::roles::buildings::CTradingBuildingRole::DrawIconLinks()
+{
+    if (word17C != 0)
+        DrawIconLinkTo(word17C);
+    if (word17E != 0)
+        DrawIconLinkTo(word17E);
+}
+
+/* one block of 0x43CD30 for the object id `word`. The owner is the object of ownerId and the object is the one of `word`. When both are
+   buildings (type 0x20), their +0x50 points are used with the mode 0x100; else their +0x4C points with the mode 0. The owner's point
+   is kept in the globals 0x72C3B0 (x) and 0x72C3B4 (y) and the link is drawn by 0x4029C0 with the owner's position (+0x18: x, y)
+   after the point of the object 0x519F80 draws the path (the callback 0x43DA20); the globals are read again for the object's
+   point after that call. Then the icon layer is switched on (IGfxEngine::EnableIconLayer, true). */
+void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
+{
+    game::simulation::ObjectBase *const target = TradingObjectAt(word);
+    game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
+    const bool bothBuildings = owner->type == 0x20 && target->type == 0x20;
+    const uintptr_t pointOffset = bothBuildings ? 0x50u : 0x4Cu;
+    const int32_t ownerPoint = TradingFieldAt<int32_t>(owner, pointOffset);
+    const int32_t targetPoint = TradingFieldAt<int32_t>(target, pointOffset);
+    const uint32_t mode = bothBuildings ? 0x100u : 0u;
+
+    GAME_VAR(uint32_t, 0x0072C3B0) = static_cast<uint32_t>(ownerPoint) & 0xFFFFu;
+    GAME_VAR(int32_t, 0x0072C3B4) = ownerPoint >> 16;
+    const int32_t ownerPos = static_cast<int>(owner->pos);
+    /* 0x4029C0 (cdecl, four arguments: x, y, the low and the high word of the position; ret 0) */
+    ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t, int32_t))0x004029C0)(
+        static_cast<uint32_t>(ownerPoint) & 0xFFFFu, ownerPoint >> 16,
+        static_cast<uint32_t>(ownerPos) & 0xFFFFu, ownerPos >> 16);
+
+    /* 0x519F80 is game::astar::EnumeratePath (rebuilt; cdecl, four arguments: start, goal, the callback 0x43DA20, the mode) */
+    game::astar::EnumeratePath(game::map::MapPosition(ownerPoint), game::map::MapPosition(targetPoint),
+                               reinterpret_cast<void *>(static_cast<uintptr_t>(0x0043DA20u)), mode);
+
+    const int32_t targetPos = static_cast<int>(target->pos);
+    ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t, int32_t))0x004029C0)(
+        GAME_VAR(uint32_t, 0x0072C3B0), GAME_VAR(int32_t, 0x0072C3B4),
+        static_cast<uint32_t>(targetPos) & 0xFFFFu, targetPos >> 16);
+
+    engine::IGfxEngine::Current()->EnableIconLayer(true);
 }
 
 /* 0x43D500 (thiscall, one argument: the value; ret 4; not virtual). The owner is the object of ownerId; it must be a building and the
@@ -770,5 +1055,41 @@ CC_THISCALL void S4R_CTradingBuildingRole_NotifyOwnerListPair(game::roles::build
 CC_THISCALL void S4R_CTradingBuildingRole_RefreshTradePiles(game::roles::buildings::CTradingBuildingRole *self)
 {
     self->RefreshTradePiles();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x442190 (thiscall, two arguments; ret 8): the thunk of CTradingBuildingRole::ClearTable1D6Bits; eax is the index */
+CC_THISCALL int32_t S4R_CTradingBuildingRole_ClearTable1D6Bits(game::roles::buildings::CTradingBuildingRole *self, int32_t index, int32_t mask)
+{
+    const int32_t r = self->ClearTable1D6Bits(index, mask);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x43EE50 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_SweepEntriesA(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->SweepEntriesA();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43F000 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_SweepEntriesB(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->SweepEntriesB();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43F190 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_ProbeTradeTargets(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->ProbeTradeTargets();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x43CD30 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::CTradingBuildingRole *self)
+{
+    self->DrawIconLinks();
     S4R_NO_TAIL_JUMP();
 }
