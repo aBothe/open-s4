@@ -143,12 +143,12 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 
     if (byte2D != 0) {
         if (settler->HasFlag(ObjectFlags::Bit5)) {
-            game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
             if (settler->HasFlag(ObjectFlags::Bit5))
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
-            word20 = 0;
+            targetId = 0;
         }
         void *sector = reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[group];
         if (sector != NULL) {
@@ -161,8 +161,8 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     }
 
     byte2D = 0;
-    if (word20 != 0) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
     }
     ReleaseBase(settler, value);
@@ -191,14 +191,14 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
    the settler's slot 20. */
 void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 {
-    if (byte2D == 0 || word20 == 0 || word14 == 0 ||
+    if (byte2D == 0 || targetId == 0 || word14 == 0 ||
         word30 == 0 || word32 == 0) {
         Release(settler);
         return;
     }
-    game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
-    word12 = settler->id;
+    settlerId = settler->id;
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 2, 1);
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 3, 1);
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 4, 1);
@@ -357,11 +357,11 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case CarrierState::CarryToObject: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */
-        if (word20 == 0)
+        if (targetId == 0)
             return;
         MovingOf(settler).RemoveFlag(ObjectFlags::Visible);
         MovingOf(settler).action = game::EntityAction::InPlace;
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         if (obj == NULL)
             return;
         if (obj->kind == game::simulation::ObjectKind::Building) {
@@ -381,13 +381,13 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case CarrierState::CarryTaskSubType0: {                           /* 0x445A30: the object's carry task (sub-type 0), by the manager of the settler */
-        if (byte2D == 0 || word20 == 0) {
+        if (byte2D == 0 || targetId == 0) {
             Release(settler);
             return;
         }
         CarryOrRelease(settler, 1, 0);
         void *ctx = static_cast<game::simulation::CSettler *>(settler)->role;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(ctx, 12))(ctx, (int)word20);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(ctx, 12))(ctx, (int)targetId);
         struct {
             void *vtbl;
             uint32_t one;
@@ -395,7 +395,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             uint32_t object;
             uint32_t zero1;
             uint32_t zero2;
-        } task = { CARRIER_TASK_VTABLE, 1, 0, word20, 0, 0 };
+        } task = { CARRIER_TASK_VTABLE, 1, 0, targetId, 0, 0 };
         ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &task);
         return;
     }
@@ -475,11 +475,11 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
     }
 
     case 23: {                                                 /* 0x44563C: the object of word +0x20 takes the settler */
-        if (word20 == 0) {
+        if (targetId == 0) {
             Release(settler);
             return;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte2C, 1);
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
         byte2C = 0;
@@ -535,13 +535,13 @@ CCarrierRole *CCarrierRole::DeletingDestructor(uint32_t flags)
    without OR-ing any bit (the donkey's Assign adds 0x4000; this one does not). */
 void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
 {
-    word12 = settler->id;
+    settlerId = settler->id;
     byte2C = 0;
     byte2D = 0;
     word2E = 0;
     word30 = 0;
     word32 = 0;
-    word20 = 0;
+    targetId = 0;
     word14 = 0;
     settler->Reregister();
     settler->flags &= static_cast<ObjectFlags>(0xFFFCDDFFu);
@@ -568,7 +568,7 @@ void CCarrierRole::RandomGoal(game::simulation::ObjectBase *settler)
         return;
     }
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the base step */
-    if ((byte5 & 8) == 0) {
+    if ((goalFlags & 8) == 0) {
         return;
     }
     uint16_t gfx = MovingOf(settler).gfxJob;
@@ -595,14 +595,14 @@ void CCarrierRole::AdvanceFrame(game::simulation::ObjectBase *settler)
     }
     uint8_t &walk = MovingOf(settler).frame;
     if (index == 1) {
-        if (walk > word8) {
-            walk = (uint8_t)(walk - word8);
+        if (walk > elapsedTicks) {
+            walk = (uint8_t)(walk - elapsedTicks);
         } else {
             walk = 0;
         }
         return;
     }
-    int sum = (int)word8 + (int)walk;
+    int sum = (int)elapsedTicks + (int)walk;
     int limit = (int)(uint8_t)frames;
     if (sum < limit) {
         walk = (uint8_t)sum;
@@ -618,7 +618,7 @@ void CCarrierRole::SetWordByIndex(uint32_t index, uint32_t value)
 {
     uint16_t v = (uint16_t)value;
     switch (index) {
-    case 0: word20 = v; break;
+    case 0: targetId = v; break;
     case 1: word2E = v; break;
     case 2: word14 = v; break;
     case 3: word30 = v; break;
@@ -631,7 +631,7 @@ void CCarrierRole::SetWordByIndex(uint32_t index, uint32_t value)
 int32_t CCarrierRole::GetWordByIndex(uint32_t index)
 {
     switch (index) {
-    case 0: return word20;
+    case 0: return targetId;
     case 1: return word2E;
     case 2: return word14;
     case 3: return word30;
@@ -721,11 +721,11 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
 {
     switch (ev->type) {
     case 1: {                                   /* 0x4462A2: the object of word +0x20 must be the event's object; its +0x48 is the target */
-        if (static_cast<uint32_t>(word20) != ev->objectId) {
+        if (static_cast<uint32_t>(targetId) != ev->objectId) {
             Release16(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         SetTarget(settler, ObjectField48(obj));
         game::roles::GoalTable::SendIndexed(settler, 0);
         return;
@@ -733,7 +733,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
 
     case 7:                                     /* 0x446020 (and 9): a type 7 event with word +0x20 waits; the others release */
     case 9:
-        if (word20 != 0 && ev->type == 7) {
+        if (targetId != 0 && ev->type == 7) {
             settler->RegisterForLogicUpdate(1);
             return;
         }
@@ -751,7 +751,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     case 11: {                                  /* 0x446095: the objects of the entity and the flags are waited for */
         game::simulation::ObjectBase *a = CObjectList::Instance()[ev->entity];
         game::simulation::ObjectBase *b = CObjectList::Instance()[ev->flags];
-        if (word20 == 0) {
+        if (targetId == 0) {
             Release16(settler, -1);
             SlotTail(a, b);
             return;
@@ -789,11 +789,11 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         return;
 
     case 22: {                                  /* 0x4461CD: byte +0x2D and word +0x20 match the event: carry, the role's slot 12, a task */
-        if (static_cast<uint32_t>(byte2D) != ev->objectId || static_cast<uint32_t>(word20) != ev->entity) {
+        if (static_cast<uint32_t>(byte2D) != ev->objectId || static_cast<uint32_t>(targetId) != ev->entity) {
             Release16(settler, -1);
             return;
         }
-        const uint16_t target = word20; /* read before the carry, which may change it */
+        const uint16_t target = targetId; /* read before the carry, which may change it */
         CarryOrRelease(settler, 1, 0);
         game::roles::ISettlerRole *role = RoleOf(settler);
         ((void (CC_THISCALL *)(void *, int))VFUNC(role, 12))(role, target);
@@ -811,7 +811,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
 
     case 23:                                    /* 0x4462DA: byte +0x2D, word +0x14 and word +0x20 match the event: the goal 0xF0 */
         if (static_cast<uint32_t>(byte2D) != ev->objectId || static_cast<uint32_t>(word14) != ev->entity
-            || static_cast<uint32_t>(word20) != ev->flags) {
+            || static_cast<uint32_t>(targetId) != ev->flags) {
             Release16(settler, -1);
             return;
         }
@@ -829,7 +829,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 41))(obj, static_cast<unsigned>(settler->id));
             settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
-            NotifyCarrierManager(0x12, settler, word20);
+            NotifyCarrierManager(0x12, settler, targetId);
             return;
         }
         settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x2000u);
@@ -845,7 +845,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         settler->Reregister();
         settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x100u);
         game::roles::GoalTable::SendOwnGoal(settler);
-        NotifyCarrierManager(0x15, settler, word20);
+        NotifyCarrierManager(0x15, settler, targetId);
 
         const unsigned cell = settler->CellIndex();
         const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
@@ -868,11 +868,11 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
     }
 
     case 26:                                    /* 0x44623D: byte +0x2D and the words +0x20, +0x14, +0x30 and +0x32 set: the target, goal 3 */
-        if (byte2D == 0 || word20 == 0 || word14 == 0 || word30 == 0 || word32 == 0) {
+        if (byte2D == 0 || targetId == 0 || word14 == 0 || word30 == 0 || word32 == 0) {
             Release16(settler, -1);
             return;
         }
-        SetTarget(settler, ObjectField48(CObjectList::Instance()[word20]));
+        SetTarget(settler, ObjectField48(CObjectList::Instance()[targetId]));
         game::roles::GoalTable::SendIndexed(settler, 3);
         return;
 
@@ -978,7 +978,7 @@ void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarri
    The original reads the table without an id check (the word is 16 bit, the table holds 0x10000 ids). */
 void game::roles::settlers::CCarrierRole::SetSettlerTarget(int value)
 {
-    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[word12];
+    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
     if (settler == nullptr || settler->kind != game::simulation::ObjectKind::Settler) {
         return;
     }

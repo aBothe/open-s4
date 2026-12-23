@@ -42,7 +42,7 @@ public:
     void ReregisterWalkerClearMark(void *walker);
 
     /* 0x44FFB0 (thiscall, one argument: the settler; ret 4; virtual slot 8): for the states 4 and 0x15 the settler's animation
-       frame (MovingEntity::frame, +0x24 of the settler) is reduced by the role's word8: frame - word8 (as bytes) when the frame is
+       frame (MovingEntity::frame, +0x24 of the settler) is reduced by the role's elapsedTicks: frame - elapsedTicks (as bytes) when the frame is
        larger, else 0. Any other state: the trace "HunterJob - Update unknown task" (0x629E90) and nothing else. */
     void ReduceFrame(game::simulation::MovingEntity *settler);
 

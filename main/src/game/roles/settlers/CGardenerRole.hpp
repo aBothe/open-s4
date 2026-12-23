@@ -38,7 +38,7 @@ public:
        (0x452CC0) first; then the byte +0x30 from the stream argument's stack slot (BUGS.md row 140: the low byte of the stream
        pointer); the queue sentinel at +0x34; the count +0x38 = 0; the vtable 0x5C72C8; the version (unsigned) must be 1, else
        the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, EntityTaskList::PushBack); the byte +0x0C
-       (byteC, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
+       (queueSkipCount, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
        (0x5B3413) is not rebuilt: it only frees a partly read queue when a read throws (see README). */
     CGardenerRole &Load(msvc6::IStream &stream);
 
@@ -66,8 +66,8 @@ public:
     int TypeId();
 
     /* 0x44BB70 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
-       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x0D: when word22 is set, its object gets slot 8 with 1
-       (when the object exists), the cell marks (cellX, cellY) become -1 and the settler's cell loses bit 0x20; word22 is
+       settler's step byte (+0x45) is cleared and BaseStep runs. State 0x0D: when taskObjectId is set, its object gets slot 8 with 1
+       (when the object exists), the cell marks (cellX, cellY) become -1 and the settler's cell loses bit 0x20; taskObjectId is
        zeroed; then ReleaseStep. State 0x10: the settler's cell loses bit 0x20, the cell marks become -1, the manager at
        0x64F0C0 gets slot 4 with (x, y, kind) and then ReleaseStep. State 0x1F: ReleaseStep. Other states log (0x4F69B0). */
     void StateSwitch(game::simulation::ObjectBase *settler);

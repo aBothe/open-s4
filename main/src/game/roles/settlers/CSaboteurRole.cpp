@@ -122,7 +122,7 @@ void CSaboteurRole::BeginWalk(game::simulation::ObjectBase *settler)
 /* 0x452AE0 (thiscall, one argument: the settler; ret 4). Name unknown. Steps, as the original:
    1. tick = CGameType::Current()->tick (the dword at 0xA326C0 + 0). When the tick is not below field64 (unsigned),
       field64 = tick + 0x452FF0(settler).
-   2. When the state byte (+0x04) is 0x10 it becomes 0x1B, and the target is CObjectList[word +0x22] (the word22 of the role).
+   2. When the state byte (+0x04) is 0x10 it becomes 0x1B, and the target is CObjectList[word +0x22] (the taskObjectId of the role).
    3. The target must be non-null, with flags 0x2000000 and 0x30000 both set.
    4. The generator (the CRandom at 0xA32A04 + 0x4C) makes one step; its high word must be below the dword at 0x72E144 (unsigned).
    5. When the target's owner (byte +0x20 >> 4) is the local player, the message 0x990 is shown at the target's position
@@ -138,7 +138,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
 
     if (static_cast<int8_t>(state) == 0x10) {
         state = 0x1B;
-        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word22];
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[taskObjectId];
         const uint32_t targetFlags = target != nullptr ? static_cast<uint32_t>(target->flags) : 0;
         if (target != nullptr && (targetFlags & 0x2000000u) != 0 && (targetFlags & 0x30000u) != 0) {
             ::util::CRandom *rng = &game::CGameType::Running().random;

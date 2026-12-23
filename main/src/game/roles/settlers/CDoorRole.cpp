@@ -117,7 +117,7 @@ void CDoorRole::Assign(game::simulation::ObjectBase *settler)
 {
     if (settler == nullptr)
         return;
-    word12 = settler->id;
+    settlerId = settler->id;
     settler->Reregister();
     settler->health = (uint8_t)DOOR_LIMIT_GLOBAL;
 }
@@ -133,8 +133,8 @@ void CDoorRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev
 uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
-    if (word20 != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         /* the target building's role */
         void *manager = static_cast<game::simulation::CBuilding *>(target)->role;
         ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 20))(manager, (int)settler->id);
@@ -146,7 +146,7 @@ uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
 int CDoorRole::CheckTask(int value)
 {
     if (value > 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word12];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[settlerId];
         if (target->HasNoFlag(ObjectFlags::EventHandled))
             target->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }

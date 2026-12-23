@@ -18,7 +18,7 @@ namespace settlers {
 
 class CPioneerRole : public ISelectableSettlerRole {
 public:
-    /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): word12 = the settler's id (+8); the settler's
+    /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): settlerId = the settler's id (+8); the settler's
        field14 gets the flags 0x32000; then the cdecl registration of CWalking (0x526010). The name is a guess. */
     void PrepareWalk(game::simulation::ObjectBase *settler);
     /* 0x451250 (thiscall, one argument: the walker; ret 4; virtual slot 3): the cdecl re-registration (0x526010, hooked as
@@ -34,7 +34,7 @@ public:
     /* 0x450F80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list
        sentinel at +0x44, the dword +0x48 = 0, the vtable 0x5C7CB0, the version 1 check (settler exception), the ints +0x30
-       to +0x3C, the entries via ReadEntityObject and EntityTaskList::PushBack (the list counts them), byteC.
+       to +0x3C, the entries via ReadEntityObject and EntityTaskList::PushBack (the list counts them), queueSkipCount.
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 

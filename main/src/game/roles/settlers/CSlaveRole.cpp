@@ -167,7 +167,7 @@ uint8_t CSlaveRole::Slot15(int unused)
 /* 0x45AD90 (thiscall; ret 0) */
 int CSlaveRole::IsFree()
 {
-    if (word20 != 0)
+    if (targetId != 0)
         return 0;
     if (state == ROLE_STATE_1B)
         return 0;
@@ -179,9 +179,9 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     ReleaseCellFlag();
-    if (word20 != 0) {
-        S4R_Trace(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        S4R_Trace(SLAVE_TEXT_FREEING, (int)settler->id, (int)targetId);
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }
@@ -326,14 +326,14 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
     const int state8 = state;
     if (state8 == 13 || state8 == 16) {
         /* 0x45A58D: (word +8 + byte +0x24) modulo byte +7 */
-        int sum = static_cast<int>(word8) + MovingOf(settler).frame;
+        int sum = static_cast<int>(elapsedTicks) + MovingOf(settler).frame;
         MovingOf(settler).frame = static_cast<uint8_t>(sum % static_cast<int>(frames & 0xFF));
     } else if (state8 == 21) {
         /* 0x45A5AE: byte +0x24 minus the low byte of word +8 */
-        MovingOf(settler).frame = static_cast<uint8_t>(MovingOf(settler).frame - (word8 & 0xFF));
+        MovingOf(settler).frame = static_cast<uint8_t>(MovingOf(settler).frame - (elapsedTicks & 0xFF));
     } else if (state8 == 22) {
         /* 0x45A5BD: byte +0x24 plus the low byte of word +8; reaching byte +7 sets it to 0 */
-        uint8_t sum = static_cast<uint8_t>(MovingOf(settler).frame + (word8 & 0xFF));
+        uint8_t sum = static_cast<uint8_t>(MovingOf(settler).frame + (elapsedTicks & 0xFF));
         MovingOf(settler).frame = sum;
         if (sum >= static_cast<uint8_t>(frames))
             MovingOf(settler).frame = 0;
@@ -434,7 +434,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
    rebuilt yet); other kinds do nothing. A missing target, or a flying entity that is too far or kept, releases the settler. */
 void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 {
-    if (word20 == 0) {
+    if (targetId == 0) {
         game::simulation::ReleaseObjectInCell(settler);
         return;
     }
@@ -446,7 +446,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     game::simulation::CMapObjectMgr::Current()
         ->UnregisterFromLogicUpdate(task, settler->id);
 
-    game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
     if (target == nullptr) {
         game::simulation::ReleaseObjectInCell(settler);
         return;
@@ -458,7 +458,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
         return;
     }
     if (target->kind == game::simulation::ObjectKind::FlyingEntity) {
-        game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(word20);
+        game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(targetId);
         int32_t settlerPos = settler->pos;
         int dx = (flying->pos & 0xFFFF) - (settlerPos & 0xFFFF);
         int dy = (flying->pos >> 16) - (settlerPos >> 16);
@@ -594,10 +594,10 @@ void CSlaveRole::ReserveCell(int x, int y)
 bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
 {
     ReleaseCellFlag();
-    uint16_t targetId = word20;
-    if (targetId == 0)
+    uint16_t heldId = targetId;
+    if (heldId == 0)
         return false;
-    game::simulation::ObjectBase *building = CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *building = CObjectList::Instance()[heldId];
     if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->buildingKind != BuildingKind::Mushroomfarm)
         return false;
     game::simulation::CBuilding *bld = static_cast<game::simulation::CBuilding *>(building);
@@ -665,8 +665,8 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     switch (event->type) {
     case 1: /* 0x45AA12: an object goal; a building target gives the settler its goal 1 */
         ReleaseCellFlag();
-        if (word20 != 0) {
-            game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        if (targetId != 0) {
+            game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
             if (target == nullptr || target->kind != game::simulation::ObjectKind::Building)
                 break;
             SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point50);
@@ -677,8 +677,8 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         break;
 
     case 2: /* 0x45AA7D: a second object goal. Bug of the original kept: the object is used without a null or a kind check. */
-        if (word20 != 0) {
-            game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        if (targetId != 0) {
+            game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
             SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
             game::roles::GoalTable::SendIndexed(settler, 0);
         } else {

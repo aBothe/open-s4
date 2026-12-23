@@ -121,7 +121,7 @@ CThiefRole *CThiefRole::Construct()
    5. The count (unsigned). For each entry: the persistence registry reads an object (S4R_PersistenceRegistry_ReadObject),
       the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its CEntityTask
       copy at +8; the count +0x38 goes up by one per entry.
-   6. The byte +0x0C (byteC) is a 16-bit value (its low byte). */
+   6. The byte +0x0C (queueSkipCount) is a 16-bit value (its low byte). */
 CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
@@ -147,13 +147,13 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
         queue.PushBack(entity);
     }
 
-    byteC = game::roles::ReadByteField(stream);
+    queueSkipCount = game::roles::ReadByteField(stream);
     return *this;
 }
 
 /* 0x45DB70 (thiscall, one argument: the settler; ret 4): the queue reset, the same routine as the gardener's
    CGardenerRole::ResetQueue (0x44BA10) with this role's list. The cursor +0x5C of the settler is moved on by the role's
-   byte +0x0C (byteC) entries (the original's do-while: it runs once per count, not for a count of 0). */
+   byte +0x0C (queueSkipCount) entries (the original's do-while: it runs once per count, not for a count of 0). */
 void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     settler->Reregister();
@@ -243,7 +243,7 @@ void *CThiefRole::CreateTask(game::simulation::ObjectBase *settler)
 /* 0x45DBD0 (thiscall, one argument: the event; ret 4) */
 void CThiefRole::Assign(game::roles::RoleEvent *ev)
 {
-    word12 = (uint16_t)ev->subType;
+    settlerId = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
     reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
     count3C = 0;
@@ -292,7 +292,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
-        byte5 = (int8_t)0x88;
+        goalFlags = (int8_t)0x88;
         settler->RegisterForLogicUpdate(1);
         return;
     }
@@ -319,7 +319,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
             MovingOf(settler).action = game::EntityAction::Walk;
-            byte5 = (int8_t)0x88;
+            goalFlags = (int8_t)0x88;
             settler->RegisterForLogicUpdate(1);
             return;
         }
@@ -371,7 +371,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case THIEF_STATE_OBJECT: {
         /* 0x45E0DF: the object of the role (word at +0x20) is told the settler's id (slot 32); no target change */
-        uint16_t objId = word20;
+        uint16_t objId = targetId;
         if (objId == 0)
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[objId];
@@ -456,7 +456,7 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 {
     if (state == THIEF_STATE_TARGET) {
         uint32_t limit = static_cast<uint8_t>(frames);
-        uint32_t sum = static_cast<uint32_t>(word8) + MovingOf(settler).frame;
+        uint32_t sum = static_cast<uint32_t>(elapsedTicks) + MovingOf(settler).frame;
         if (static_cast<int>(sum) < static_cast<int>(limit)) {
             MovingOf(settler).frame = static_cast<uint8_t>(sum);
             return;
@@ -466,10 +466,10 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
     }
     if (state == THIEF_STATE_GIVE) {
         int value = MovingOf(settler).frame;
-        if (value <= static_cast<int>(word8))
+        if (value <= static_cast<int>(elapsedTicks))
             MovingOf(settler).frame = 0;
         else
-            MovingOf(settler).frame = static_cast<uint8_t>(value - static_cast<uint8_t>(word8));
+            MovingOf(settler).frame = static_cast<uint8_t>(value - static_cast<uint8_t>(elapsedTicks));
     }
 }
 
@@ -506,7 +506,7 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 /* 0x45DA60 (thiscall, one argument: the stream; ret 4). Steps as the original: 1. the base dump 0x452D30
    (ISelectableSettlerRole::Dump, called directly); 2. ' ' 1 ' '; 3. ' ' the carry (byte +0x40, as int) ' '; 4. ' ' the queue's
    size (unsigned) ' '; 5. each queue entry gets its virtual slot 1 with the stream; 6. ' ' the index of the owner's cursor
-   (a byte, as int) ' '. Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[word12])
+   (a byte, as int) ' '. Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[settlerId])
    in the queue, as in CGeologistRole::Dump: 0 when the list or the size at the start is empty, and 0 when it is not below the
    size. */
 void CThiefRole::Dump(msvc6::OStream &stream)
@@ -524,7 +524,7 @@ void CThiefRole::Dump(msvc6::OStream &stream)
 
     uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
     if (startSize != 0 && sentinel->next != sentinel) {
-        game::simulation::ObjectBase *owner = CObjectList::Instance()[word12];
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[settlerId];
         game::tasks::EntityTaskNode *cursor = MovingOf(owner).task;
         game::tasks::EntityTaskNode *node = sentinel->next;
         do {
@@ -752,7 +752,7 @@ void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler,
     settler->RemoveFlag(ObjectFlags::Held);
     settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     game::roles::GoalTable::SendOwnGoal(settler);
-    AIEvent(0x15, OwnerOf(settler), settler->id, self->word20);
+    AIEvent(0x15, OwnerOf(settler), settler->id, self->targetId);
 }
 
 /* 0x45E450 (event type 7): the settler's own goal, then the AI event with the event's object */
@@ -787,7 +787,7 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     if (static_cast<int>(owner) == game::CPlayerManager::LocalPlayer()) {
         TailCall(settler->id);
     }
-    AIEvent(0x12, owner, settler->id, self->word20);
+    AIEvent(0x12, owner, settler->id, self->targetId);
 }
 
 }

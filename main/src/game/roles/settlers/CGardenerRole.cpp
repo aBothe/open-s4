@@ -3,7 +3,7 @@
  * @brief CGardenerRole (RTTI, vtable 0x5C72C8, role id 0xD = GARDENER), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CGardenerRole.cpp` (with `CGardenerRole.hpp`)
- *   Construct (0x44B5B0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the queue sentinel at +0x34, dword +0x38 = 0; hooked). Its stream constructor Load (0x44B730: ISelectableSettlerRole::Load 0x452CC0 first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the queue sentinel, the vtable, the version 1 check (settler exception), the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC, and the ints +0x3C to +0x50; hooked). Not rebuilt: the EH cleanup frame of 0x44B730 (0x5B3413, it frees a partly read queue when a read throws). Original: the logic step, the goal handler, the destructor body 0x44B660 (called by address by the rebuilt scalar deleting destructor 0x44B640) and the save (see the .cpp header). Checked: checkrets 2156 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test (no gardener save).
+ *   Construct (0x44B5B0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the queue sentinel at +0x34, dword +0x38 = 0; hooked). Its stream constructor Load (0x44B730: ISelectableSettlerRole::Load 0x452CC0 first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the queue sentinel, the vtable, the version 1 check (settler exception), the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, queueSkipCount, and the ints +0x3C to +0x50; hooked). Not rebuilt: the EH cleanup frame of 0x44B730 (0x5B3413, it frees a partly read queue when a read throws). Original: the logic step, the goal handler, the destructor body 0x44B660 (called by address by the rebuilt scalar deleting destructor 0x44B640) and the save (see the .cpp header). Checked: checkrets 2156 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test (no gardener save).
  */
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
@@ -71,7 +71,7 @@ CGardenerRole *CGardenerRole::Construct()
    5. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
    6. The count (unsigned): for each entry, the object of the persistence registry as a CEntityTask, inserted after the
       sentinel (0x447470, the same as the thief's list), the count +0x38 goes up by one.
-   7. The byte +0x0C (byteC) is a 16-bit value (its low byte).
+   7. The byte +0x0C (queueSkipCount) is a 16-bit value (its low byte).
    8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, dword4C, dword50). */
 CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 {
@@ -94,7 +94,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
         fields.queue.PushBack(entity);
     }
 
-    byteC = game::roles::ReadByteField(stream);
+    queueSkipCount = game::roles::ReadByteField(stream);
     stream >> &fields.targetX;
     stream >> &fields.targetY;
     stream >> &fields.cellX;
@@ -144,7 +144,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    uint8_t *skip = &byteC;
+    uint8_t *skip = &queueSkipCount;
     while (*skip != 0) {
         MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);
@@ -155,7 +155,7 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
    the role's target and marks are cleared. */
 void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
-    word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
+    settlerId = settler->id;                                    /* ISettlerRole::settlerId: the settler's id (carrier field, same use) */
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     settler->Reregister();
 
@@ -165,7 +165,7 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
     fields.targetY = 0;
     fields.dword4C = 0;
     fields.dword50 = 0;
-    word22 = 0;
+    taskObjectId = 0;
 }
 
 /* 0x44BAC0 (thiscall, one argument: the settler; ret 4). Virtual slot 5: creates the task of the settler's kind (the
@@ -179,12 +179,12 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 }
 
 /* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release. When the role's target
-   object (word22) is a deco object (kind 0x20) whose buildOver (+0x44) is 0, the object's slot 10 gives a value and the cell
+   object (taskObjectId) is a deco object (kind 0x20) whose buildOver (+0x44) is 0, the object's slot 10 gives a value and the cell
    marks (0x40FC10) are set for its position; then the target word is cleared and the base release runs. */
 void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
-    if (word22 != 0) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
+    if (taskObjectId != 0) {
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
             static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
@@ -192,7 +192,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
             game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->type, result);
         }
-        word22 = 0;
+        taskObjectId = 0;
     }
     /* no tail jump: the hook thunk keeps its own ret 8 (tools\checkrets.py cannot follow a jump through eax) */
     ReleaseBase(settler, value);
@@ -225,15 +225,15 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         return;
     }
     if (state == 0x0D) {
-        if (word22 != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        if (taskObjectId != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr) {
                 ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
                 fields.cellX = -1;
                 fields.cellY = -1;
                 ClearSettlerCellBit20(settler);
             }
-            word22 = 0;
+            taskObjectId = 0;
         }
         ReleaseStep(settler);
         return;
@@ -302,8 +302,8 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     }
     case 17: {
         /* 0x44C09B: the first cell mark is released; only the event with subType 13 goes on. The taking helper (0x452E80)
-           may take the event. Otherwise the role's target object (word22) loses its cell mark when it is a deco object
-           without buildOver, its word22 is cleared, the second cell mark is released, and the goal goes out at the
+           may take the event. Otherwise the role's target object (taskObjectId) loses its cell mark when it is a deco object
+           without buildOver, its taskObjectId is cleared, the second cell mark is released, and the goal goes out at the
            entity's position: the flag 4 of the event's objectId picks the goal word 0xB0 (no target stored) or 0xAE (the
            target is stored, and dword4C and dword50 are zeroed). */
         ClearCellMark(this);
@@ -311,8 +311,8 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
             return;
         if (game::roles::CEventHelper::Take(this, settler, ev))
             return;
-        if (word22 != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        if (taskObjectId != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
                 static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
                 const int x = obj->pos.X();
@@ -321,7 +321,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
                 const int mark = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
                 game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, type, mark);
             }
-            word22 = 0;
+            taskObjectId = 0;
         }
         ClearCellMark(this);
         const uint32_t entity = ev->entity;
@@ -346,7 +346,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
            its slot 35 with (1, the settler's id). When the answer is not 0 and the target has a flag of 0x3000000, the role's
            target becomes the answer; the goal goes out with the entry's first word; the settler leaves the selection of the
            local player; the target gets its slot 41; the settler's flags lose 0x2200; the object manager at 0x62C8DC gets its
-           slot 7 with the settler's id; the manager gets 0x12, with the role's word20 read at that point. Otherwise the
+           slot 7 with the settler's id; the manager gets 0x12, with the role's targetId read at that point. Otherwise the
            settler's flags gain 0x2000 and its own goal goes out. */
         uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
@@ -361,7 +361,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
             settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
             void *objects = GAME_VAR(void *, 0x0062C8DC);
             ((void (CC_THISCALL *)(void *, int))VFUNC(objects, 7))(objects, static_cast<int>(settler->id));
-            NotifyManager(0x12, settler, word20);
+            NotifyManager(0x12, settler, targetId);
             return;
         }
         settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x2000u);
@@ -369,18 +369,18 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         return;
     }
     case 25: {
-        /* 0x44C310: the role's word20 is zeroed; CSettlers::Report (0x455660, on the settler table at 0x72C450) gets the settler's
+        /* 0x44C310: the role's targetId is zeroed; CSettlers::Report (0x455660, on the settler table at 0x72C450) gets the settler's
            id and the entity's x (low word) and y (high word); the settler is re-registered; its flags lose 0x8000 and gain 0x2100;
-           the state becomes 0x1B; the manager gets 0x15 with word20 (zero) */
+           the state becomes 0x1B; the manager gets 0x15 with targetId (zero) */
         const uint32_t entity = ev->entity;
         const int x = static_cast<int>(entity & 0xFFFFu);
         const int y = static_cast<int>(entity) >> 16;
-        word20 = 0;
+        targetId = 0;
         (&game::simulation::CSettlers::Instance())->Report(static_cast<int>(settler->id), x, y);
         settler->Reregister();
         settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2100u);
         state = 0x1B;
-        NotifyManager(0x15, settler, word20);
+        NotifyManager(0x15, settler, targetId);
         return;
     }
     default:
@@ -548,7 +548,7 @@ void CGardenerRole::DestroyBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
 
-    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[word12];
+    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
 
@@ -672,7 +672,7 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case 24: {                              /* 0x44BF6C: the object of word +0x20 gets the settler's id (its slot 32) */
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 32))(obj, static_cast<unsigned>(settler->id));
         return;
     }
@@ -853,7 +853,7 @@ void game::roles::settlers::CGardenerRole::Dump(msvc6::OStream &stream)
     const unsigned count = static_cast<unsigned>(fields.queue.size);
     stream << ' ' << count << ' ';
     DumpQueueTasks(fields.queue.sentinel, stream);
-    stream << ' ' << DumpTaskIndex(fields.queue.sentinel, count, word12) << ' ';
+    stream << ' ' << DumpTaskIndex(fields.queue.sentinel, count, settlerId) << ' ';
     stream << ' ' << fields.targetX << ' ';
     stream << ' ' << fields.targetY << ' ';
     stream << ' ' << fields.cellX << ' ';

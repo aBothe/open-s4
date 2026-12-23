@@ -3,7 +3,7 @@
  * @brief ISettlerRole (RTTI, vtable 0x5C67A8)
  * @details
  *   `src/game/roles/ISettlerRole.cpp` (class ISettlerRole, `game/roles/ISettlerRole.hpp`)
- *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception object (vtable 0x5C1B88, throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `byteC` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
+ *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception object (vtable 0x5C1B88, throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `queueSkipCount` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
  *   `ISettlerRole::FindCellNear` (0x459630, thiscall, the object and an index; ret 8): the ring search of a settler role. It walks the
  *   neighbour offsets of the index range (words 0x66E5B8 / 0x66E5BE, int8 pairs at 0x66E6EC + 4n), takes the first neighbour that is
  *   on the map, in the start cell's sector (high word of the records at 0x9040FC) and has no 0x77 flag bit, and stores (ny << 16) + nx
@@ -69,27 +69,27 @@ namespace game {
 namespace roles {
 
 /* 0x4586C0 (thiscall, no arguments; ret 0). The fields are set in the original's order; the bytes +0x0A and +0x0C
-   are the bytes forward and byteC (padD is the byte after byteC). The float walk values are zeroed as the original's dwords (0.0f is 0). */
+   are the bytes forward and queueSkipCount (padD is the byte after queueSkipCount). The float walk values are zeroed as the original's dwords (0.0f is 0). */
 void ISettlerRole::Construct()
 {
     vtable = (void *)ISETTLER_VTABLE;
     state = 0;
-    byte5 = 0;
+    goalFlags = 0;
     duration = 1;
     frames = 1;
-    word8 = 0;
+    elapsedTicks = 0;
     forward = 1;
     entity = 0;
-    byteC = 0;
+    queueSkipCount = 0;
     padD = 0;
     stepX = 0;
     stepY = 0;
-    word12 = 0;
+    settlerId = 0;
     word14 = 0;
     targetPos = 0;
     prevPos = 0;
-    word20 = 0;
-    word22 = 0;
+    targetId = 0;
+    taskObjectId = 0;
     walkX = 0.0f;
     walkY = 0.0f;
 }
@@ -166,24 +166,24 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     if (version == 0)
         ThrowSettlerLoadError();
     state = (int8_t)ReadByteField(stream);
-    byte5 = (int8_t)ReadByteField(stream);
+    goalFlags = (int8_t)ReadByteField(stream);
     duration = (int8_t)ReadByteField(stream);
     frames = (int8_t)ReadByteField(stream);
-    stream >> &word8;
+    stream >> &elapsedTicks;
     forward = ReadByteField(stream);
     entity = ReadByteField(stream);
     stream >> &stepX;
     stream >> &stepY;
-    stream >> &word12;
+    stream >> &settlerId;
     stream >> &targetPos; /* the packed int, read by msvc6's MapPosition overload */
     stream >> &prevPos;
-    stream >> &word20;
-    stream >> &word22;
+    stream >> &targetId;
+    stream >> &taskObjectId;
     walkX = ReadFloatToken(stream);
     walkY = ReadFloatToken(stream);
     if (version >= 2) {
         stream >> &word14;
-        byteC = ReadByteField(stream);
+        queueSkipCount = ReadByteField(stream);
     }
     if (version >= 3)
         ThrowSettlerLoadError();
@@ -239,18 +239,18 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
     uint8_t kindObj = record.trigger;
-    if (kindObj != 0 && word20 != 0) {
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+    if (kindObj != 0 && targetId != 0) {
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
             ORIG_42A3C0(static_cast<game::simulation::CBuilding *>(obj)->role, kindObj);
     }
 
-    byte5 = 0x48;
+    goalFlags = 0x48;
     state = (int8_t)record.type;
     duration = (int8_t)record.duration;
     frames = (int8_t)record.frames;
     if (record.word10 != 0)
-        word22 = record.word10;
+        taskObjectId = record.word10;
     if (record.entity != 0)
         entity = record.entity;
     MovingOf(settler).frame = 0;
@@ -282,14 +282,14 @@ void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 /* 0x444AA0 (thiscall, one argument; ret 4) */
 void ISettlerRole::SetWord22(uint16_t value)
 {
-    word22 = value;
+    taskObjectId = value;
 }
 
 /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22; the object
    table gives the object of the id (0 when there is none, and the id 0 has none, so the result is 0 then) */
 game::map::MapPosition ISettlerRole::Word22ObjectPos() const
 {
-    game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
     if (obj == nullptr)
         return game::map::MapPosition();
     return obj->pos;
@@ -334,7 +334,7 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
 
 bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
 {
-    if (word20 != 0)
+    if (targetId != 0)
         return true;
     ReleaseVirtual(settler, -1);
     return false;
@@ -365,7 +365,7 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     state = 6;
 
     if (MovingOf(settler).events.Size() != 0) {    /* the original divides the byte span by 24 (imul 0x2AAAAAAB, sar 2) */
-        byte5 = (int8_t)0x88;
+        goalFlags = (int8_t)0x88;
         settler->RegisterForLogicUpdate(1);
         return true;
     }
@@ -414,14 +414,14 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     ReleaseKind(settler, 3, 0);
     ReleaseKind(settler, 4, 0);
 
-    if (word20 != 0) {
-        if (CObjectList::Instance()[word20]->kind == game::simulation::ObjectKind::Building) {
-            void *sub = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[word20])->role;
+    if (targetId != 0) {
+        if (CObjectList::Instance()[targetId]->kind == game::simulation::ObjectKind::Building) {
+            void *sub = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[targetId])->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
         }
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
-        word20 = 0;
+        targetId = 0;
     }
 
     if (targetPos != 0) {
@@ -487,16 +487,16 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
       map cell (x, y) of the settler's position) plays its sound at the position. The flags check follows: when the
       settler's flag nibble (+0x14) is 2 to 5 (mask 0x3C), the logic object (0xA32A28) gets its dword +0x34 set to 1.
    Case B and C: the role's flag byte +5 with 0x08 sets the walk byte to 0 and returns. Else the walk byte becomes the
-      remainder of (word8 + walk byte) / frames (1 when it is 0), and the settler's move/speed (0x479FF0) gets
-      (word8 << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
+      remainder of (elapsedTicks + walk byte) / frames (1 when it is 0), and the settler's move/speed (0x479FF0) gets
+      (elapsedTicks << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
    Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     uint32_t now = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
-    word8 = (uint16_t)(now - lastStep);
+    elapsedTicks = (uint16_t)(now - lastStep);
     MovingOf(settler).dword2C = now;
-    if (word8 == 0)
+    if (elapsedTicks == 0)
         return;
 
     uint8_t &walkByte = MovingOf(settler).frame;                   /* the settler's animation frame (+0x24) */
@@ -510,10 +510,10 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     switch (kWalkStateCase[index]) {
     case WALK_CASE_A:
         if (forward != 0) {
-            walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)frames);
+            walkByte = (uint8_t)(((unsigned)elapsedTicks + walkByte) % (uint8_t)frames);
         } else {
             unsigned divisor = (uint8_t)frames;
-            unsigned rem = word8 % divisor;
+            unsigned rem = elapsedTicks % divisor;
             if (walkByte >= rem)
                 walkByte = (uint8_t)(walkByte - rem);
             else
@@ -521,29 +521,29 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
         }
         break;
     case WALK_CASE_B: {
-        if ((byte5 & 8) != 0) {
+        if ((goalFlags & 8) != 0) {
             walkByte = 0;
             return;
         }
-        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)frames;
+        unsigned rem = ((unsigned)elapsedTicks + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)
             walkByte = 1;
-        int speed = (int)((uint32_t)word8 << 8) / (int)duration;
+        int speed = (int)((uint32_t)elapsedTicks << 8) / (int)duration;
         MovingOf(settler).ReduceStepRemaining(speed);
         return;
     }
     case WALK_CASE_C: {
-        if ((byte5 & 8) != 0) {
+        if ((goalFlags & 8) != 0) {
             walkByte = 0;
             return;
         }
-        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)frames;
+        unsigned rem = ((unsigned)elapsedTicks + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)
             walkByte = 1;
         int divisor = (uint8_t)frames > 1 ? (int)(uint8_t)frames - 1 : 1;
-        int speed = (int)((uint32_t)word8 << 8) / divisor;
+        int speed = (int)((uint32_t)elapsedTicks << 8) / divisor;
         MovingOf(settler).ReduceStepRemaining(speed);
         return;
     }
@@ -857,7 +857,7 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
 void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
 {
     const uint8_t answer = static_cast<uint8_t>(static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck());
-    byte5 = (int8_t)answer;
+    goalFlags = (int8_t)answer;
     if (answer & STEP_FLAG_RELEASE_STEP) {
         ReleaseStep(settler);
         return;
@@ -943,7 +943,7 @@ uint32_t game::roles::ISettlerRole::SettlerGoalCheck(game::simulation::ObjectBas
    (+0x46) are the moving entity's fields; the logic update goes through ObjectBase::RegisterForLogicUpdate (0x470C70). */
 void game::roles::ISettlerRole::StartSettlerStep(game::simulation::ObjectBase *settler, uint32_t value)
 {
-    byte5 = static_cast<int8_t>(value);
+    goalFlags = static_cast<int8_t>(value);
     game::simulation::MovingEntity &mover = MovingOf(settler);
     if ((value & 0x0F) < 6)
     {

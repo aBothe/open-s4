@@ -152,7 +152,7 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
 
     /* other owner: 0x459880 (ISettlerRole method, not rebuilt, called by address) gives the byte +5 */
     const uint8_t al = static_cast<uint8_t>(game::roles::ISettlerRole::SettlerGoalCheck(static_cast<game::simulation::ObjectBase *>(settler)));
-    byte5 = static_cast<int8_t>(al);
+    goalFlags = static_cast<int8_t>(al);
     if ((al & 0x70) == 0) {
         settler->RegisterForLogicUpdate((al & 8) != 0 ? 1 : 9);
         return;

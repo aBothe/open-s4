@@ -59,8 +59,8 @@ public:
     void TickStep(game::simulation::ObjectBase *settler);
 
     /* 0x44F300 (thiscall, one argument: the settler; ret 4): the walk advance. State 0: the settler's byte +0x24 becomes
-       (frame + word8) mod frames (1 if that is 0 and frames > 1), then the walk floats +0x24 and +0x28 are added the
-       floats +0x2C and +0x30 word8 times. State 4: frame - word8 (0 if not positive). State 5: frame + word8 when
+       (frame + elapsedTicks) mod frames (1 if that is 0 and frames > 1), then the walk floats +0x24 and +0x28 are added the
+       floats +0x2C and +0x30 elapsedTicks times. State 4: frame - elapsedTicks (0 if not positive). State 5: frame + elapsedTicks when
        below frames, else frames - 1. Other states: nothing. Virtual slot 8. */
     void WalkAdvance(game::simulation::ObjectBase *settler);
 

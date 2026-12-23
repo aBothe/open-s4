@@ -210,7 +210,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
         /* the original divides the byte span of the event vector by 12, not 24: the same truth for whole records */
         if (MovingOf(settler).events.Size() != 0) {
-            byte5 = (int8_t)0x88;
+            goalFlags = (int8_t)0x88;
             settler->RegisterForLogicUpdate(1);
             return;
         }
@@ -261,7 +261,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case PRIEST_STATE_OBJECT: {
         /* 0x452436: the object of the role (word at +0x20) is told the settler's id (slot 32); the target is cleared */
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
         target3C = -1;
         return;
@@ -275,7 +275,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 /* 0x4520D0 (thiscall, one argument: the event; ret 4) */
 void CPriestRole::Assign(game::roles::RoleEvent *ev)
 {
-    word12 = (uint16_t)ev->subType;
+    settlerId = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
     reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
     target3C = -1;
@@ -341,7 +341,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
         settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
         NotifyManagerSlot7((int)settler->id);
-        NotifyGui(0x12, settler->Player(), (int)settler->id, (int)word20);
+        NotifyGui(0x12, settler->Player(), (int)settler->id, (int)targetId);
         target3C = -1;
         return;
     }
@@ -353,8 +353,8 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         state = 0x1B;
-        NotifyGui(0x15, settler->Player(), (int)settler->id, (int)word20);
-        word20 = 0;
+        NotifyGui(0x15, settler->Player(), (int)settler->id, (int)targetId);
+        targetId = 0;
         target3C = -1;
         return;
     }

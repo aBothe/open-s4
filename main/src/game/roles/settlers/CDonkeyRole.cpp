@@ -130,7 +130,7 @@ void CDonkeyRole::WalkAdvance(game::simulation::ObjectBase *settler)
     if (state != DONKEY_STATE_WALK)
         return;
     uint8_t &walkByte = MovingOf(settler).frame;
-    walkByte = (uint8_t)(walkByte + (uint8_t)word8);
+    walkByte = (uint8_t)(walkByte + (uint8_t)elapsedTicks);
     if (walkByte >= (uint8_t)frames)
         walkByte = 0;
 }
@@ -138,7 +138,7 @@ void CDonkeyRole::WalkAdvance(game::simulation::ObjectBase *settler)
 /* 0x448590 (thiscall, one argument: the settler; ret 4). The settler's flags keep the bits of 0xFFFCDDFF and get 0x4000. */
 void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
 {
-    targetId = settler->id;
+    donkeyId = settler->id;
     settler->Reregister();
     settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     settler->AddFlag(ObjectFlags::SelectableAux);
@@ -147,17 +147,17 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
     field40 = 0;
 }
 
-/* 0x449110 (thiscall, two arguments: the position, the flags; ret 8). Does nothing when the position or targetId is zero. The
-   target is the object of targetId when it is of kind 1, else none. The walk goes to the position (MovingEntity::WalkTo with
+/* 0x449110 (thiscall, two arguments: the position, the flags; ret 8). Does nothing when the position or donkeyId is zero. The
+   target is the object of donkeyId when it is of kind 1, else none. The walk goes to the position (MovingEntity::WalkTo with
    the flags), then the role's state (byte +4) becomes 6, the target's action (byte +0x46) becomes Walk (5), and the role's
    slot 4 (BaseStep) runs with the target. As in SetTargetPos, the target is not tested again: a none target gets the walk
    and the action write at a null address (a crash, kept). */
 void CDonkeyRole::StartWalk(int pos, int flags)
 {
-    if (pos == 0 || targetId == 0) {
+    if (pos == 0 || donkeyId == 0) {
         return;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
@@ -172,7 +172,7 @@ void CDonkeyRole::StartWalk(int pos, int flags)
    step is LogicStep (virtual slot 10), then StartWalk with flags 0. The race is read without a null test, as the original does. */
 void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 {
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
@@ -184,7 +184,7 @@ void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 }
 
 /* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
-   object of targetId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
+   object of donkeyId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
    target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStepBody on it. A target of none with the
    byte set is a null walk, as in the original. */
 void CDonkeyRole::SetTargetPos(uint32_t pos)
@@ -192,7 +192,7 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
     if (word4C == 0) {
         return;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
@@ -279,7 +279,7 @@ void CallTask43D230(void *owner, uint32_t id)
 void CDonkeyRole::ReleaseTarget34()
 {
     if (byte2F != 0 && field34 != 0)
-        CallTask43D230(Owner58(BuildingOf(static_cast<uint32_t>(field34))), targetId);
+        CallTask43D230(Owner58(BuildingOf(static_cast<uint32_t>(field34))), donkeyId);
     field34 = 0;
 
     const uint32_t oldField38 = static_cast<uint32_t>(field38);   /* read after the call above, as the original does */
@@ -289,7 +289,7 @@ void CDonkeyRole::ReleaseTarget34()
             field38 = 0;
             field34 = static_cast<int>(oldField38);
             /* 0x43CFC0 is KeyPairAdd; it loads the flag as a byte, so the zero-extended byte +0x68 (entries[1].byte08) is enough */
-            game::tasks::KeyPairAdd(Owner58(building), targetId, 2u, static_cast<uint32_t>(entries[1].byte08));
+            game::tasks::KeyPairAdd(Owner58(building), donkeyId, 2u, static_cast<uint32_t>(entries[1].byte08));
             StartWalk(static_cast<int>(Position4C(BuildingOf(static_cast<uint32_t>(field34)))), 0);
             return;
         }
@@ -305,7 +305,7 @@ void CDonkeyRole::ReleaseTarget38()
     const uint32_t oldField38 = static_cast<uint32_t>(field38);
     field38 = 0;
     if (byte2E != 0)
-        CallTask43D230(Owner58(BuildingOf(oldField38)), targetId);
+        CallTask43D230(Owner58(BuildingOf(oldField38)), donkeyId);
     if (ReturnField34() == 0) {
         game::tasks::SetOwnerValue(this, 0);
         ReturnTargetToPrev();
@@ -315,7 +315,7 @@ void CDonkeyRole::ReleaseTarget38()
 /* 0x449240 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. */
 void CDonkeyRole::SwapTargets()
 {
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target == nullptr || target->kind != game::simulation::ObjectKind::Settler)
         return;
 
@@ -342,11 +342,11 @@ void CDonkeyRole::SwapTargets()
    of 0x440620 (0x43ED4E) overwrites al and returns void. Higher callers of the other pass-through chains were not all checked. */
 void CDonkeyRole::ReturnTargetToPrev()
 {
-    if (targetId == 0)
+    if (donkeyId == 0)
         return;
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t prevRecord = CellRecordDword(game::map::PositionIndex(game::map::MapPosition(prevPos), width).value);
-    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     const uint32_t targetRecord = CellRecordDword(target->CellIndex());
     if (((prevRecord ^ targetRecord) & 0xFFFF0000u) != 0)
         return;
@@ -363,9 +363,9 @@ void CDonkeyRole::ReturnTargetToPrev()
    with the scheduler's result in eax), or 0 without a target; not reproduced (see the report). */
 void CDonkeyRole::WakeTarget()
 {
-    if (targetId == 0)
+    if (donkeyId == 0)
         return;
-    TargetSettler(targetId)->RegisterForLogicUpdate(1);
+    TargetSettler(donkeyId)->RegisterForLogicUpdate(1);
 }
 
 /* 0x448EA0 (thiscall, one argument: the id; ret 4). The original leaves the argument in eax; not reproduced. */
@@ -458,7 +458,7 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
         left -= taken;
     }
 
-    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     const uint32_t flags = static_cast<uint32_t>(target->flags);
     if ((flags & 0x00000600u) != 0)
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
@@ -491,7 +491,7 @@ int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
         left -= take;
     }
 
-    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     const uint32_t flags = static_cast<uint32_t>(target->flags);
     if ((flags & 0x00000600u) != 0)
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
@@ -512,7 +512,7 @@ bool CDonkeyRole::HasCarried(int32_t kind)
    trading building, so the player is returned as a full dword. */
 uint32_t CDonkeyRole::TargetPlayer()
 {
-    game::simulation::ObjectBase *target = TargetSettler(targetId);
+    game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     if (target == nullptr)
         return 0u;
     return static_cast<uint32_t>(target->Player());
@@ -545,28 +545,28 @@ void CDonkeyRole::CleanupJob()
         if (field38 != 0) {
             game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field38));
             if (building != nullptr)
-                game::tasks::DispatchTaskKindA(Owner58(building), targetId, 2u);
+                game::tasks::DispatchTaskKindA(Owner58(building), donkeyId, 2u);
         }
         if (byte2D != 0 && byte48 == 0) {
             game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[word4A];
             byte48 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
             /* the pile of word +0x4A is read again after the slot 15 call, as the original does */
             pile = game::simulation::CObjectList::Instance()[word4A];
-            static_cast<game::simulation::CPile *>(pile)->QueueStep(static_cast<int>(targetId));
+            static_cast<game::simulation::CPile *>(pile)->QueueStep(static_cast<int>(donkeyId));
             word4A = 0;
-            ReleaseStep(TargetSettler(targetId));
+            ReleaseStep(TargetSettler(donkeyId));
         }
     }
     if (byte2F != 0) {
         if (field34 != 0) {
             game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field34));
             if (building != nullptr)
-                game::tasks::DispatchTaskKindA(Owner58(building), targetId, 2u);
+                game::tasks::DispatchTaskKindA(Owner58(building), donkeyId, 2u);
         }
         if (field38 != 0) {
             game::simulation::ObjectBase *building = BuildingOf(static_cast<uint32_t>(field38));
             if (building != nullptr)
-                game::tasks::DispatchTaskKindB(Owner58(building), targetId, 2u);
+                game::tasks::DispatchTaskKindB(Owner58(building), donkeyId, 2u);
         }
     }
     if (field3C > 0) {
@@ -581,7 +581,7 @@ void CDonkeyRole::CleanupJob()
             return;
         }
         /* CBuilding::ReleaseSettler (0x462AE0) runs on the object for kinds 2 and 4 too: the original does not test the type */
-        reinterpret_cast<game::simulation::CBuilding *>(object)->ReleaseSettler(targetId);
+        reinterpret_cast<game::simulation::CBuilding *>(object)->ReleaseSettler(donkeyId);
         field3C = 0;
     }
     if (byte78 != 0) {
@@ -595,9 +595,9 @@ void CDonkeyRole::CleanupJob()
    for Race and word without a null test, so a missing target faults in the original as it does here. */
 bool CDonkeyRole::TaskEndCheck()
 {
-    if (targetId == 0)
+    if (donkeyId == 0)
         return false;
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler)
         target = nullptr;
     if (HasTableEntry())
@@ -626,13 +626,13 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
     if (!HasTableEntry()) {
         return 0;
     }
-    if (targetId == 0) {
+    if (donkeyId == 0) {
         return 0;
     }
     if (state == DONKEY_STATE_WALK) {
         return 0;
     }
-    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[donkeyId];
     if (target != nullptr && target->kind != game::simulation::ObjectKind::Settler) {
         target = nullptr;
     }
@@ -765,7 +765,7 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
             obj = NULL;
         uint8_t b68 = entries[1].byte08;
         void *mgr = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x58);
-        S4R_KeyPairList_Add(mgr, targetId, 2, b68); /* 0x43CFC0 */
+        S4R_KeyPairList_Add(mgr, donkeyId, 2, b68); /* 0x43CFC0 */
         int pos = *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
         StartWalk(pos, 0);
         if (!HasTableEntry())
@@ -840,21 +840,21 @@ bool CDonkeyRole::Slot33(bool flag)
 void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     const uint32_t idx = ev->type - 7u;
-    const uint32_t settlerId = settler->id;
+    const uint32_t ownId = settler->id;
 
     if (idx == 0 || idx == 2) {
         /* 0x4494B1: types 7 and 9 */
         if (byte2D != 0) {
             if (ev->objectId == word4A) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4A];
-                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(settlerId));
+                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(ownId));
                 word4A = 0;
             }
             if (ev->objectId == word4C) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
                 const int kind = static_cast<int>(obj->kind);
                 if (kind == 2 || kind == 4 || kind == 0x10)
-                    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(settlerId));
+                    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(ownId));
                 word4C = 0;
                 ReturnTargetToPrev();
             }
@@ -900,7 +900,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const uint32_t state = game::tasks::GetDwordAt40(this);
         if (state != 0 && state != 5) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[ev->flags];
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 31))(obj, static_cast<int>(word12));
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 31))(obj, static_cast<int>(settlerId));
             return;
         }
         /* 0x449634: the two targets take the event's entity and flags words; the target is the event's objectId, cut to the
@@ -916,7 +916,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             target = r10;
         if (target == 0)
             return;
-        const int id = static_cast<int>(settlerId);
+        const int id = static_cast<int>(ownId);
         const int kind = static_cast<int>(settler->kind);
         const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
         if ((static_cast<uint32_t>(obj4C->flags) & 0x03000000u) == 0 || r35 == 0) {
@@ -1083,7 +1083,7 @@ void game::roles::settlers::CDonkeyRole::Dump(msvc6::OStream &stream)
     stream << ' '; stream.OutBoolByte(byte2D); stream << ' ';
     stream << ' '; stream.OutBoolByte(byte2E); stream << ' ';
     stream << ' '; stream.OutBoolByte(byte2F); stream << ' ';
-    stream << ' ' << static_cast<int>(targetId) << ' ';
+    stream << ' ' << static_cast<int>(donkeyId) << ' ';
     stream << ' ' << field34 << ' ';
     stream << ' ' << field38 << ' ';
     stream << ' ' << field3C << ' ';

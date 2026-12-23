@@ -134,7 +134,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     settler->RegisterForLogicUpdate(job);
     frames = 1;
 
-    game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
     void *manager = ManagerOf(target);
     if (reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->AnyPileHasAvailable()) { /* 0x42C740 */
         job = MovingOf(settler).task->record.frames;
@@ -180,7 +180,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case BUILDER_STATE_GET_JOB: {
         if (!CheckGoal(settler))
             return;
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
@@ -208,7 +208,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if (target->HasNoFlag(ObjectFlags::Bit12) || word20 == 0) {
+        if (target->HasNoFlag(ObjectFlags::Bit12) || targetId == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }
@@ -239,8 +239,8 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 /* 0x444EB0 (thiscall, two arguments: the settler, the value; ret 8; returns true when the base release did) */
 uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 {
-    if (word20 != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         void *cast = ORIG_RTDYNAMICCAST(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
         if (cast != 0)

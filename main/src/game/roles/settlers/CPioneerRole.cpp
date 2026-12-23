@@ -3,7 +3,7 @@
  * @brief CPioneerRole (RTTI, vtable 0x5C7CB0, role id 0xB = PIONEER; the forester's role), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CPioneerRole.cpp` (with `CPioneerRole.hpp`)
- *   Construct (0x450DA0: ISelectableSettlerRole::Construct, the byte +0x40 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x44, dwords +0x30 and +0x34 = -1, +0x38, +0x3C, +0x48, +0x18 = 0; hooked). Its stream constructor Load (0x450F80: ISelectableSettlerRole::Load first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the ints +0x30 to +0x3C, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC; hooked). Not rebuilt: the EH cleanup frame of 0x450F80 (0x5B35E3). Original: LogicUpdate and HandleEvent are rebuilt earlier (0x4513E0, 0x451650 are hooked). Checked: checkrets 2158 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
+ *   Construct (0x450DA0: ISelectableSettlerRole::Construct, the byte +0x40 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x44, dwords +0x30 and +0x34 = -1, +0x38, +0x3C, +0x48, +0x18 = 0; hooked). Its stream constructor Load (0x450F80: ISelectableSettlerRole::Load first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the ints +0x30 to +0x3C, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, queueSkipCount; hooked). Not rebuilt: the EH cleanup frame of 0x450F80 (0x5B35E3). Original: LogicUpdate and HandleEvent are rebuilt earlier (0x4513E0, 0x451650 are hooked). Checked: checkrets 2158 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
  */
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
@@ -105,7 +105,7 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
         queue.PushBack(entity);
     }
 
-    byteC = game::roles::ReadByteField(stream);
+    queueSkipCount = game::roles::ReadByteField(stream);
     return *this;
 }
 
@@ -185,9 +185,9 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case PIONEER_STATE_OBJECT: {
-        if (word20 == 0)
+        if (targetId == 0)
             return;
-        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, OBJECT_VT_STATE))(obj, (int)settler->id);
         return;
     }
@@ -267,7 +267,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
             ((void (CC_THISCALL *)(void *, int))VFUNC(ROLE_MANAGER_OBJ, GUI_VT_OBJECT))(ROLE_MANAGER_OBJ, (int)settler->id);
-            NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)word20);
+            NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)targetId);
             return;
         }
         /* no object: the goal is the settler's own word at +0x0C */
@@ -283,7 +283,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         settler->RemoveFlag(ObjectFlags::Held);
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
         game::roles::GoalTable::SendOwnGoal(settler);
-        NotifyGui(0x15, (int)settler->Player(), (int)settler->id, (int)word20);
+        NotifyGui(0x15, (int)settler->Player(), (int)settler->id, (int)targetId);
         return;
     }
 
@@ -298,7 +298,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
    (ISelectableSettlerRole::Dump, called directly); 2. ' ' 1 ' '; 3. ' ' dword +0x30, ' ' dword +0x34, ' ' dword +0x38 and
    ' ' dword +0x3C (each as int); 4. ' ' the queue's size (+0x48, unsigned) ' '; 5. each queue entry (the list at +0x44) gets
    its virtual slot 1 with the stream; 6. ' ' the index of the owner's cursor (a byte) ' ', as int.
-   Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[word12]) in the queue, as
+   Step 6 is the search of the owner's cursor (MovingEntity task, +0x5C; the owner is CObjectList[settlerId]) in the queue, as
    in CGeologistRole::Dump: the index is 0 when the list or the size at the start is empty, and 0 when it is not below the
    size. */
 void CPioneerRole::Dump(msvc6::OStream &stream)
@@ -319,7 +319,7 @@ void CPioneerRole::Dump(msvc6::OStream &stream)
 
     uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
     if (startSize != 0 && sentinel->next != sentinel) {
-        game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[word12];
+        game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[settlerId];
         game::tasks::EntityTaskNode *cursor = MovingOf(owner).task;
         game::tasks::EntityTaskNode *node = sentinel->next;
         do {
@@ -392,10 +392,10 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
     return result;
 }
 
-/* 0x4512B0 (virtual slot 11; thiscall, one argument; ret 4): the settler's id to word12, the flags 0x32000 into its field14, then the registration */
+/* 0x4512B0 (virtual slot 11; thiscall, one argument; ret 4): the settler's id to settlerId, the flags 0x32000 into its field14, then the registration */
 void game::roles::settlers::CPioneerRole::PrepareWalk(game::simulation::ObjectBase *settler)
 {
-    word12 = settler->id;
+    settlerId = settler->id;
     static_cast<game::simulation::MovingEntity *>(settler)->AddFlag(ObjectFlags::Selectable | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister(); /* 0x526010 */
 }
@@ -425,9 +425,9 @@ void game::roles::settlers::CPioneerRole::ReregisterAndPopQueue(game::simulation
     if (head != nullptr)
         first = head->sentinel->next;
     entity->task = first;
-    while (byteC != 0) {
+    while (queueSkipCount != 0) {
         entity->task = entity->task->next;
-        byteC = static_cast<uint8_t>(byteC - 1u);
+        queueSkipCount = static_cast<uint8_t>(queueSkipCount - 1u);
     }
 }
 

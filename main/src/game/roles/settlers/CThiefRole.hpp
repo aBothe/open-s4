@@ -59,7 +59,7 @@ public:
 
     /* 0x45DB70 (slot 3, thiscall, one argument: the settler; ret 4): the queue reset. The settler's walk registration
        (0x526010), then, when the list has entries, the settler's mark word +0x48 = 0xFFFF and its queue ref +0x58 = the
-       role's kind30 field; the cursor +0x5C becomes the first node, moved on by the role's byteC count; the counter and the
+       role's kind30 field; the cursor +0x5C becomes the first node, moved on by the role's queueSkipCount count; the counter and the
        role's entity (+0x0B) take the carry (count3C = 0, entity = carry40). */
     void ResetQueue(game::simulation::ObjectBase *settler);
 

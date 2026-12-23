@@ -1,7 +1,7 @@
 /* game/roles/settlers/CDoorRole.hpp - the door settler role (RTTI CDoorRole, vtable 0x5C6EA4, role id 0x15 = DOOR, see RoleCatalog.hpp).
    The object is allocated with 0x2C bytes (the factory at 0x455420 pushes 0x2C), so the walk floats of ISettlerRole at
-   +0x24 to +0x2C are not part of the object; the door does not use them. The fields are the base interface's: word12
-   (the settler id given by Assign), word20 (the target object id), the settler's bytes.
+   +0x24 to +0x2C are not part of the object; the door does not use them. The fields are the base interface's: settlerId
+   (the settler id given by Assign), targetId (the target object id), the settler's bytes.
    Rebuilt: the load (0x449940) and the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18 (the goal counter, the release,
    the assignment).
    Also rebuilt: the deleting destructor (slot 2, 0x449A30; its body 0x449A50 is still called by address).
@@ -54,18 +54,18 @@ public:
     /* 0x449A20 (thiscall, one argument: the settler; ret 4): virtual slot 10 (the logic step), empty */
     void LogicStep(game::simulation::ObjectBase *settler);
 
-    /* 0x449A90 (thiscall, one argument: the settler; ret 4): virtual slot 11: the settler's id becomes word12 of the door, the
+    /* 0x449A90 (thiscall, one argument: the settler; ret 4): virtual slot 11: the settler's id becomes settlerId of the door, the
        cell link is cleared (0x526010) and the settler's health takes the global limit (0x72C3E8) */
     void Assign(game::simulation::ObjectBase *settler);
 
     /* 0x4499E0 (thiscall, two arguments: the settler, the event; ret 8): virtual slot 14, empty */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
-    /* 0x449B70 (thiscall, two arguments: the settler, the value; ret 8): virtual slot 16 (the release). When word20 is set,
+    /* 0x449B70 (thiscall, two arguments: the settler, the value; ret 8): virtual slot 16 (the release). When targetId is set,
        the manager of the target object (+0x58) gets the settler's id (its slot 20). Returns false. */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
-    /* 0x449B40 (thiscall, one argument: the value; ret 4): virtual slot 17. When the value is positive and the object of word12
+    /* 0x449B40 (thiscall, one argument: the value; ret 4): virtual slot 17. When the value is positive and the object of settlerId
        has no ObjectFlags::EventHandled, that object gets the manager task 0xF. Returns the value. */
     int CheckTask(int value);
 

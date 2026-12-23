@@ -128,7 +128,7 @@ void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::r
     if (ev->type == 1) {
         uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
-        word20 = target->id;
+        targetId = target->id;
         if (!CheckGoal(settler))
             return;
         SetTarget(settler, static_cast<game::simulation::CBuilding *>(target)->point48);
@@ -168,8 +168,8 @@ void CFreeWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, game::r
 uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (byte2D == 0) {
-        if (word22 != 0) {
-            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        if (taskObjectId != 0) {
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject
                 && static_cast<game::simulation::CDecoObject *>(obj)->buildOver == game::simulation::BuildOverRule::TooBig) {
                 const int x = obj->pos.X();
@@ -178,7 +178,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
                 const int mark = reinterpret_cast<int (CC_THISCALL *)(game::simulation::ObjectBase *)>(VFUNC(obj, 10))(obj);
                 game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, type, mark);
             }
-            word22 = 0;
+            taskObjectId = 0;
         }
         settler->AddFlag(game::simulation::ObjectFlags::Visible);
     }
@@ -210,7 +210,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
 /* 0x44AA70 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance. The original's x87 code is written
    with float members: each fld / fadd / fstp of the walk floats is one float add with a store. The state (+4, signed) is tested
    as unsigned against 0x16, then the jump table gives the case: 0 (the frame of the settler modulo frames), 4 and 21 (the frame
-   minus word8), 5 and 22 (the frame plus word8 against frames); the other states return at once. */
+   minus elapsedTicks), 5 and 22 (the frame plus elapsedTicks against frames); the other states return at once. */
 void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 {
     uint8_t &frame = MovingOf(settler).frame;
@@ -222,7 +222,7 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
     case 0: {
         const unsigned b7 = static_cast<uint8_t>(frames);
         if (b7 != 0) {
-            const unsigned sum = static_cast<uint16_t>(word8) + frame;
+            const unsigned sum = static_cast<uint16_t>(elapsedTicks) + frame;
             const uint8_t rem = static_cast<uint8_t>(sum % b7);
             frame = rem;
             if (rem == 0 && b7 > 1)
@@ -230,8 +230,8 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
         } else {
             frame = 0;
         }
-        /* word8 times: the walk target (+0x24, +0x28) gains the steps (+0x30, +0x34) */
-        const unsigned count = static_cast<uint16_t>(word8);
+        /* elapsedTicks times: the walk target (+0x24, +0x28) gains the steps (+0x30, +0x34) */
+        const unsigned count = static_cast<uint16_t>(elapsedTicks);
         for (unsigned i = 0; i < count; ++i) {
             walkX = walkX + __builtin_bit_cast(float, field30);
             walkY = walkY + __builtin_bit_cast(float, field34);
@@ -241,7 +241,7 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
     case 4:
     case 21: {
         const uint8_t a = frame;
-        const uint16_t w = static_cast<uint16_t>(word8);
+        const uint16_t w = static_cast<uint16_t>(elapsedTicks);
         if (a <= w)
             frame = 0;
         else
@@ -250,7 +250,7 @@ void CFreeWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
     }
     case 5:
     case 22: {
-        const unsigned t = static_cast<uint16_t>(word8) + frame;
+        const unsigned t = static_cast<uint16_t>(elapsedTicks) + frame;
         const unsigned b = static_cast<uint8_t>(frames);
         if (t < b)
             frame = static_cast<uint8_t>(t);
@@ -363,7 +363,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        game::simulation::ObjectBase *source = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *source = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(source)->role;
         const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
         static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileId])->AddAmount(1);
@@ -382,7 +382,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             LogNotRegistered("LogicUpdateJob - GetGood ready - not registered settler", settler);
             return;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
         const uint8_t got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
         byte2C = got;
         if (got >= 0x2B)
@@ -408,7 +408,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             LogNotRegistered("LogicUpdateJob - ResourceGather - not registered settler", settler);
             return;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
         uint8_t got = 0;
         if (obj != nullptr) {
             got = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
@@ -417,7 +417,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
         byte2C = got;
         const int pos = static_cast<int>(targetPos);
-        word22 = 0;
+        taskObjectId = 0;
         byte2D = 0;
         if (pos >= 0)
             ClearCellBit20(pos);
@@ -464,7 +464,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
             LogNotRegistered("LogicUpdateJob - Work - not registered settler", settler);
             return;
         }
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word22];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
         if (obj != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
         const int pos = static_cast<int>(targetPos);
@@ -497,7 +497,7 @@ void StartWalkThenBaseStep(CFreeWorkerRole *role, game::simulation::ObjectBase *
     role->BaseStep(settler);
 }
 
-/* 0x44AE0A (the tail of states 25, and 28 and 29 when the search finds the word22): the settler's action becomes 10 and the logic
+/* 0x44AE0A (the tail of states 25, and 28 and 29 when the search finds the taskObjectId): the settler's action becomes 10 and the logic
    update is registered with the frame count minus one (the frame byte, unsigned, as an int) */
 void RegisterFrameMinusOne(game::simulation::ObjectBase *settler, uint8_t frames)
 {
@@ -665,7 +665,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         if (!CheckGoal(settler))
             return;
         mover.frame = 0;
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         StartWalkThenBaseStep(this, settler, ObjectPoint48(obj), 0);
         return;
     }
@@ -679,7 +679,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
     case 19: {                                /* 0x44AF99: the building's slot 14 gives the pile, which the settler walks to */
         if (!CheckGoal(settler))
             return;
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
         const uint32_t pileId = ((uint32_t (CC_THISCALL *)(void *, unsigned))VFUNC(role, 14))(role, static_cast<unsigned>(byte2C));
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
@@ -695,7 +695,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         targetPos = game::map::MapPosition(0);
         byte2D = 0;
         mover.action = static_cast<game::EntityAction>(10);
-        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         void *role = static_cast<game::simulation::CBuilding *>(obj)->role;
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, obj, static_cast<unsigned>(settler->id));
         return;
@@ -709,10 +709,10 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
     }
 
     case 28:
-    case 29: {                                /* 0x44AD4C: the search 0x44B460 against word22 */
+    case 29: {                                /* 0x44AD4C: the search 0x44B460 against taskObjectId */
         if (!CheckGoal(settler))
             return;
-        const uint16_t word22Value = word22;
+        const uint16_t word22Value = taskObjectId;
         const uint32_t found = ((uint32_t (CC_STDCALL *)(void *, uint32_t))0x0044B460)(settler, 0u);
         if (found == word22Value) {
             byte2D = 1;
@@ -723,7 +723,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         S4R_Trace(FREE_WORKER_TEXT_ENTITY_DIFFERS, static_cast<unsigned>(settler->type), static_cast<unsigned>(race),
                   static_cast<unsigned>(word22Value));
         uint8_t *entry = game::roles::GoalTable::Entry(race, settler->type);
-        SetTarget(settler, ObjectPoint48(game::simulation::CObjectList::Instance()[word20]));
+        SetTarget(settler, ObjectPoint48(game::simulation::CObjectList::Instance()[targetId]));
         /* the word is pushed first, as the second argument of the goal slot; the lookup 0x4742F0 pops only its own two */
         game::roles::GoalTable::Send(settler, race, game::roles::GoalTable::Word(entry, 0));
         return;

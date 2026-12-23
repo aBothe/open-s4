@@ -84,14 +84,14 @@ void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
     game::roles::ISettlerRole::LogicStep(settler); /* the base wrapper: dispatches through the vtable slot 10 */
 }
 
-/* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16. The role's target object (word20,
+/* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16. The role's target object (targetId,
    CObjectList) gets its slot 16 with the settler's id when the target is set; then the settler's slot 26
    runs with no arguments. Returns 0 (the original's `xor al, al`). */
 uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value; /* the original never reads the value */
-    if (word20 != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
     }
     ((void (CC_THISCALL *)(void *))VFUNC(settler, SETTLER_VT_RELEASE_CALLBACK))(settler);
@@ -131,8 +131,8 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     }
 
     if (state == 0x10) {
-        if (word22 != 0) {
-            game::simulation::ObjectBase *target = CObjectList::Instance()[word22];
+        if (taskObjectId != 0) {
+            game::simulation::ObjectBase *target = CObjectList::Instance()[taskObjectId];
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 8))(target, 1); /* SubHealth(1) */
         }
     } else {
@@ -154,16 +154,16 @@ void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
     game::simulation::MovingEntity &mover = MovingOf(settler);
     switch (state) {
     case 0x0D: {
-        int value = static_cast<int>(word8) + static_cast<int>(mover.frame);
+        int value = static_cast<int>(elapsedTicks) + static_cast<int>(mover.frame);
         int divisor = static_cast<int>(static_cast<uint8_t>(frames));
         mover.frame = static_cast<uint8_t>(value % divisor); /* idiv: the remainder; divisor 0 faults as in the original */
         return;
     }
     case 0x15:
-        mover.frame = static_cast<uint8_t>(mover.frame - static_cast<uint8_t>(word8));
+        mover.frame = static_cast<uint8_t>(mover.frame - static_cast<uint8_t>(elapsedTicks));
         return;
     case 0x16: {
-        uint8_t sum = static_cast<uint8_t>(mover.frame + static_cast<uint8_t>(word8));
+        uint8_t sum = static_cast<uint8_t>(mover.frame + static_cast<uint8_t>(elapsedTicks));
         mover.frame = sum;
         if (sum < static_cast<uint8_t>(frames))
             return;
@@ -337,13 +337,13 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
         return;
     case 24: {
         /* the target building's role gets the settler's id (slot 19, two arguments: the target and the id); no target: nothing */
-        if (word20 == 0)
+        if (targetId == 0)
             return;
         targetPos = game::map::MapPosition();
         walkX = 0.0f;
         walkY = 0.0f;
         mover.action = game::EntityAction::InPlace;
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(target)->role;
         reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, unsigned)>(VFUNC(role, 19))(role, target, settler->id);
         return;
@@ -378,7 +378,7 @@ void game::roles::settlers::CMushroomFarmerRole::HandleEvent(game::simulation::O
     }
 
     if (ev->type == 1 || ev->type == 2) {
-        if (word20 == 0) {
+        if (targetId == 0) {
             MushroomReleaseToFinder(this, settler);
             return;
         }

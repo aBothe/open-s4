@@ -340,7 +340,7 @@ game::movement::CWalking *CShamanRole::CreateWalk(game::simulation::ObjectBase *
 /* 0x45B7D0 (thiscall, one argument: the settler; ret 4) */
 void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    word12 = settler->id;
+    settlerId = settler->id;
     field50 = 0;
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(SHAMAN_SETTLER_FLAGS[settler->type]));
     /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
@@ -356,8 +356,8 @@ void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
 uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
-    if (word20 != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }
@@ -407,28 +407,28 @@ int game::roles::settlers::CShamanRole::GoalWordCode(game::simulation::ObjectBas
 
 /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update, by the state at +0x04. The states
    JOB_STATE_MODULO_LOW and JOB_STATE_MODULO_HIGH set the settler's byte +0x24 (MovingEntity::frame) to
-   (word8 + frame) % frames. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when byte5 has bit 8 set, frame becomes 0;
+   (elapsedTicks + frame) % frames. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when goalFlags has bit 8 set, frame becomes 0;
    otherwise frame becomes the same remainder (or 1 when that is 0) and the settler step 0x479FF0 (original) runs with
-   (word8 << 8) / duration. Any other state traces the message; the message text is the soldier's, copied by the original. */
+   (elapsedTicks << 8) / duration. Any other state traces the message; the message text is the soldier's, copied by the original. */
 void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     switch (state) {
     case JOB_STATE_MODULO_LOW:
     case JOB_STATE_MODULO_HIGH:
-        mover->frame = static_cast<uint8_t>((word8 + mover->frame) % static_cast<uint8_t>(frames));
+        mover->frame = static_cast<uint8_t>((elapsedTicks + mover->frame) % static_cast<uint8_t>(frames));
         break;
     case JOB_STATE_IDLE:
         break;
     case ROLE_STATE_1B:
-        if ((byte5 & 8) != 0) {
+        if ((goalFlags & 8) != 0) {
             mover->frame = 0;
             break;
         }
         {
-            const int remainder = (word8 + mover->frame) % static_cast<uint8_t>(frames);
+            const int remainder = (elapsedTicks + mover->frame) % static_cast<uint8_t>(frames);
             mover->frame = static_cast<uint8_t>(remainder != 0 ? remainder : 1);
-            MovingOf(settler).ReduceStepRemaining((static_cast<int>(word8) << 8) / duration);
+            MovingOf(settler).ReduceStepRemaining((static_cast<int>(elapsedTicks) << 8) / duration);
         }
         break;
     default:
@@ -542,7 +542,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);
 
     const uint8_t low = static_cast<uint8_t>(MovingOf(settler).GoalValue(static_cast<uint32_t>(result))); /* 0x454590 */
-    byte5 = static_cast<int8_t>(low);
+    goalFlags = static_cast<int8_t>(low);
 
     if ((low & 0xF) >= 6) {
         MovingOf(settler).frame = 0;
@@ -591,7 +591,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         }
         const int32_t x = TakeJobField<int16_t>(this, 0x0E);
         const int32_t y = TakeJobField<int16_t>(this, 0x10);
-        byte5 = static_cast<int8_t>(0x80);
+        goalFlags = static_cast<int8_t>(0x80);
         CShamanJobCellList list = {};
         ORIG_474440(&list, x, y, 1, 1, settler->pos);
         const int32_t entry = list.entries[list.index];
@@ -611,8 +611,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         MovingOf(settler).action = game::EntityAction::Walk;
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         mover->frame = 1;
-        byte5 = 1;
-        /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
+        goalFlags = 1;
+        /* the original ends in the same way (goalFlags is 1) whatever the lookup returns, so only the call is kept */
         S4R_GfxSettlerFirstJob(resources::CGfxManager::Current(), static_cast<unsigned>(settler->Race()), settler->type);
         break;
     }
@@ -621,7 +621,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         MovingOf(settler).action = game::EntityAction::InPlace;
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(duration));
         const int32_t settlerPos = settler->pos;
-        game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(word22)];
+        game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(taskObjectId)];
         const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
@@ -644,7 +644,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const uint32_t cell = settler->CellIndex();
         ::game::map::Landscape::Get().CellWords()[cell] = 0;
         settler->AddFlag(ObjectFlags::Held);
-        game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(word20)];
+        game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(targetId)];
         if (object == nullptr) {
             void **roleVtbl = *reinterpret_cast<void ***>(this);
             reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(roleVtbl[16])(this, settler, -1);
@@ -664,7 +664,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
             break;
         }
         case 64: {
-            void *made = S4R_FlyingEntityOfId(static_cast<int>(static_cast<uint16_t>(word20)));
+            void *made = S4R_FlyingEntityOfId(static_cast<int>(static_cast<uint16_t>(targetId)));
             reinterpret_cast<game::simulation::IFlyingEntity *>(made)->AddPassenger(settler->id);
             break;
         }

@@ -1,5 +1,5 @@
 /* game/roles/settlers/CMushroomFarmerRole.hpp - the mushroom farmer settler role (RTTI CMushroomFarmerRole, vtable 0x5C7B54, role id
-   0xF = MUSHROOMFARMER). No own fields are named yet: the rebuilt functions use the ISettlerRole fields only (state, word20,
+   0xF = MUSHROOMFARMER). No own fields are named yet: the rebuilt functions use the ISettlerRole fields only (state, targetId,
    and the settler's id and flags through the pointer).
    Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0), the type id (slot 18, 0x450570) and the walker (slot 5, 0x4506D0).
    Also rebuilt: the logic step (slot 10, 0x4508D0) and the goal handler (slot 14, 0x450AC0).
@@ -58,11 +58,11 @@ public:
 
     /* 0x450AC0 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal events (type 1 an object goal,
        2 an object goal with an optional entity, 6 a goal with the entity dword, 9 release; the others set the EventPending flag).
-       Without a target (word20 zero) the release path runs: the role's slot 16 with -1, then the goal finder's slot 1 with (id, 0). */
+       Without a target (targetId zero) the release path runs: the role's slot 16 with -1, then the goal finder's slot 1 with (id, 0). */
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release: when the role's target
-       object (word20) is set, that object's slot 16 gets the settler's id; then the settler's slot 26 is called. The value
+       object (targetId) is set, that object's slot 16 gets the settler's id; then the settler's slot 26 is called. The value
        is not read. Returns 0. The base release (0x459470) is not called by this role. */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
@@ -82,7 +82,7 @@ public:
     void WorkStep(game::simulation::ObjectBase *settler);
 
     /* 0x450850 (thiscall, one argument: the settler; ret 4). Virtual slot 8: the update of the settler's frame byte (+0x24)
-       (the name is from the trace text "MushroomfarmerRole - Update unknown task"). State 0x0D: frame = (word8 + frame) % the
+       (the name is from the trace text "MushroomfarmerRole - Update unknown task"). State 0x0D: frame = (elapsedTicks + frame) % the
        byte at +0x07 (a division by zero when that byte is 0, as in the original). State 0x15: frame -= the byte at +0x08.
        State 0x16: frame += the byte at +0x08; when the sum is not below the byte at +0x07, frame becomes 0. Other states:
        the trace and nothing else. */

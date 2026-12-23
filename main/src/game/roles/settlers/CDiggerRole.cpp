@@ -109,7 +109,7 @@ void CDiggerRole::ReleaseWalk(game::movement::CWalking *walk)
 void CDiggerRole::ReleaseWalkAndClear(game::movement::CWalking *walk)
 {
     walk->Reregister();
-    word20 = 0;
+    targetId = 0;
     Byte2E() = 0;
 }
 
@@ -175,7 +175,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case DIGGER_STATE_FIND_CELL: {
         Byte2E() = 1;
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         int c1 = target->CellIndex();
         int size = (game::map::Landscape::Get().Size());
@@ -203,7 +203,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case DIGGER_STATE_GOAL: {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         MovingOf(settler).action = game::EntityAction::InPlace;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
@@ -247,8 +247,8 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 /* 0x447A60 (thiscall, two arguments: the settler, the value; ret 8; returns the base release's result) */
 uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
-    if (word20 != 0) {
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
         if (((int (CC_THISCALL *)(void *))VFUNC(manager, 28))(manager) == 0)
             reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->DecrementCountersOf(settler->id);

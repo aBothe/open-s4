@@ -3,7 +3,7 @@
  * @brief CGeologistRole (RTTI, vtable 0x5C7424, role id 0xC; the geologist), derived from ISelectableSettlerRole
  * @details
  *   `src/game/roles/settlers/CGeologistRole.cpp` (with `CGeologistRole.hpp`)
- *   Construct (0x44C8D0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, the dword +0x38 = 0; hooked). Its stream constructor Load (0x44CA90: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, byteC and the ints +0x3C to +0x4C; hooked). Not rebuilt: the EH cleanup frame of 0x44CA90 (0x5B3493). Original: the destructor body 0x44C980 (called by address by the rebuilt scalar deleting destructor 0x44C960), the save, the state machines (see the .cpp header). Checked: checkrets 2157 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
+ *   Construct (0x44C8D0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, the dword +0x38 = 0; hooked). Its stream constructor Load (0x44CA90: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`, queueSkipCount and the ints +0x3C to +0x4C; hooked). Not rebuilt: the EH cleanup frame of 0x44CA90 (0x5B3493). Original: the destructor body 0x44C980 (called by address by the rebuilt scalar deleting destructor 0x44C960), the save, the state machines (see the .cpp header). Checked: checkrets 2157 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
  */
 
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
@@ -86,7 +86,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
         queue.PushBack(entity);
     }
 
-    byteC = game::roles::ReadByteField(stream);
+    queueSkipCount = game::roles::ReadByteField(stream);
     stream >> &field3C;
     stream >> &field40;
     stream >> &field44;
@@ -110,7 +110,7 @@ game::roles::SettlerRoleId CGeologistRole::Kind()
 /* 0x44CDC0 (thiscall, one argument: the settler; ret 4) */
 void CGeologistRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
-    word12 = settler->id;
+    settlerId = settler->id;
     targetPos = 0;
     settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
     /* the walk's cleanup on the settler (0x526010, the walker's Reregister; the original passes the settler here too) */
@@ -143,11 +143,11 @@ void CGeologistRole::ResetQueue(game::simulation::ObjectBase *settler)
         mover.taskList = &queue;
     }
     mover.task = (mover.taskList != nullptr) ? mover.taskList->sentinel->next : nullptr;
-    if (byteC != 0) {
+    if (queueSkipCount != 0) {
         do {
             mover.task = mover.task->next;
-            byteC--;
-        } while (byteC != 0);
+            queueSkipCount--;
+        } while (queueSkipCount != 0);
     }
     field50 = GEOLOGIST_FIELD50_WALK;
 }
@@ -169,7 +169,7 @@ void CGeologistRole::ReleaseStep(game::simulation::ObjectBase *settler)
    (ISelectableSettlerRole::Dump, called directly); 2. ' ' 1 ' '; 3. ' ' the queue's size (unsigned) ' '; 4. each queue
    entry's virtual slot 1 with the stream, in list order; 5. ' ' the index of the owner's cursor (a byte) ' ', as int; 6. the
    ints +0x3C, +0x40, +0x44, +0x48, +0x4C, each as ' ' value ' '.
-   Step 5 (0x44CC3E to 0x44CCC0): the owner is CObjectList[word12]; its cursor (MovingEntity task, +0x5C) is searched in the
+   Step 5 (0x44CC3E to 0x44CCC0): the owner is CObjectList[settlerId]; its cursor (MovingEntity task, +0x5C) is searched in the
    queue from the first entry: the index is the number of entries before it, or the whole count when it is not in the list.
    The index is 0 when the list (or the size at the start) is empty, and when it is not below the size (the byte is then 0). */
 void CGeologistRole::Dump(msvc6::OStream &stream)
@@ -186,7 +186,7 @@ void CGeologistRole::Dump(msvc6::OStream &stream)
 
     uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
     if (startSize != 0 && sentinel->next != sentinel) {
-        game::simulation::ObjectBase *owner = CObjectList::Instance()[word12];
+        game::simulation::ObjectBase *owner = CObjectList::Instance()[settlerId];
         game::tasks::EntityTaskNode *cursor = MovingOf(owner).task;
         game::tasks::EntityTaskNode *node = sentinel->next;
         do {
@@ -559,7 +559,7 @@ void CGeologistRole::LogicStep(game::simulation::ObjectBase *settler)
         return;
 
     case 24: { /* 0x44D100: the target object's slot 32 with the settler's id */
-        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 32))(target, settler->id);
         return;
     }
@@ -649,7 +649,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
             void *g = GAME_VAR(void *, 0x0062C8DC);
             ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
             void *ai = static_cast<void *>(game::ai::CAIMain::Current());
-            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, word20);
+            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, targetId);
             return;
         }
         settler->flags = settler->flags | ObjectFlags::SettlerGoal;
@@ -666,8 +666,8 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
         state = 0x1B;
         void *ai = static_cast<void *>(game::ai::CAIMain::Current());
-        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, word20);
-        word20 = 0;
+        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, targetId);
+        targetId = 0;
         return;
     }
 
@@ -778,7 +778,7 @@ void game::roles::settlers::CGeologistRole::DestroyBody()
 {
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7424);
 
-    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[word12];
+    game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
     if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
 

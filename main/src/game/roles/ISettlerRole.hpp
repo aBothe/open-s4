@@ -145,22 +145,23 @@ public:
 
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
-    int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
+    int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStepBody), or StartSettlerStep's value; bits 8,
+                             0x20 and 0x40 are tested */
     int8_t   duration; /* +0x06: the task's duration (CEntityTask; the argument of the job step) */
     int8_t   frames; /* +0x07: the task's frame count */
-    uint16_t word8;     /* +0x08: a count of the walk (CHouseWorkerRole's slot 8 integrates the walk this many times) */
+    uint16_t elapsedTicks; /* +0x08: the ticks since the settler's last step (WalkStep); the frame advances by this */
     uint8_t  forward; /* +0x0A: the task's forward flag (non-zero: the frames count up from 0); the constructor sets 1 */
     uint8_t  entity; /* +0x0B: the task's entity byte, when not 0 (the house worker's work place mark) */
-    uint8_t  byteC;     /* +0x0C: the number of queue entries ResetQueue skips (gardener, dark gardener, thief) */
+    uint8_t  queueSkipCount; /* +0x0C: the number of queue entries ResetQueue skips (gardener, dark gardener, thief) */
     char     padD;      /* +0x0D: zeroed by the constructor, not read */
     int16_t  stepX; /* +0x0E: the task's x, a signed step */
     int16_t  stepY; /* +0x10: the task's y, a signed step */
-    uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
+    uint16_t settlerId;  /* +0x12: the id of the settler that has the role (the Assign functions store settler->id) */
     uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
     game::map::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
-    uint16_t word20;     /* +0x20: the id of the target object (0 = none) */
-    uint16_t word22;     /* +0x22: see SetWord22 */
+    uint16_t targetId;    /* +0x20: the id of the target object (0 = none; CheckGoal releases the settler then) */
+    uint16_t taskObjectId; /* +0x22: the id of the object of the current task (SetWord22; the queue record's word +0x10) */
     float    walkX;     /* +0x24: the house worker's walk target, x (CHouseWorkerRole) */
     float    walkY;     /* +0x28: the house worker's walk target, y (CHouseWorkerRole) */
     union {
@@ -250,10 +251,10 @@ static_assert(offsetof(ISettlerRole, stepX) == 0x0E, "stepX");
 static_assert(offsetof(ISettlerRole, stepY) == 0x10, "stepY");
 static_assert(offsetof(ISettlerRole, targetPos) == 0x18, "targetPos");
 static_assert(offsetof(ISettlerRole, prevPos) == 0x1C, "prevPos");
-static_assert(offsetof(ISettlerRole, word20) == 0x20, "word20");
-static_assert(offsetof(ISettlerRole, word22) == 0x22, "word22");
+static_assert(offsetof(ISettlerRole, targetId) == 0x20, "targetId");
+static_assert(offsetof(ISettlerRole, taskObjectId) == 0x22, "taskObjectId");
 static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
-static_assert(offsetof(ISettlerRole, word12) == 0x12, "word12");
+static_assert(offsetof(ISettlerRole, settlerId) == 0x12, "settlerId");
 static_assert(offsetof(ISettlerRole, word14) == 0x14, "word14");
 static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
 static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");

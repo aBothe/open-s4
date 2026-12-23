@@ -66,7 +66,7 @@ ISelectableSettlerRole &ISelectableSettlerRole::Load(msvc6::IStream &stream)
 /* 0x444A90 (thiscall, one argument: the word; ret 4) */
 void ISelectableSettlerRole::SetWord20(uint16_t value)
 {
-    word20 = value;
+    targetId = value;
 }
 
 /* 0x444AC0 (thiscall, no arguments; ret 0) */
@@ -118,7 +118,7 @@ uint32_t ISelectableSettlerRole::ClearFlags(uint32_t bits)
 void ISelectableSettlerRole::SetByKind(int kind, int value)
 {
     if (kind == 0)
-        word20 = (uint16_t)value;
+        targetId = (uint16_t)value;
     else if (kind == 2)
         word14 = (uint16_t)value;
 }
@@ -127,7 +127,7 @@ void ISelectableSettlerRole::SetByKind(int kind, int value)
 uint32_t ISelectableSettlerRole::GetByKind(int kind)
 {
     if (kind == 0)
-        return word20;
+        return targetId;
     if (kind == 2)
         return word14;
     return 0;
@@ -138,7 +138,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
 {
     if (value <= 0)
         return 0;
-    game::simulation::ObjectBase *goal = CObjectList::Instance()[word12];
+    game::simulation::ObjectBase *goal = CObjectList::Instance()[settlerId];
     if (goal == nullptr)
         return value;
     if (static_cast<uint32_t>(goal->serial) & 0x20000000u)

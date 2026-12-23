@@ -53,7 +53,7 @@ public:
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* 0x44B330 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16: the release. Clears the cell mark of
-       the word22 deco object (0x40FC10), sets the Visible flag when byte2D is zero, removes the word2E deco (0x40ECA0), the
+       the taskObjectId deco object (0x40FC10), sets the Visible flag when byte2D is zero, removes the word2E deco (0x40ECA0), the
        byte2C pile deposit (0x41B6F0), then the base release (0x459470); returns its result. */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
@@ -74,7 +74,7 @@ public:
 
     /* 0x44AA70 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance. The state (+4, signed) selects the
        case: 0 the settler's frame (+0x24 of the settler) is taken modulo frames (+7) and the walk floats +0x24 and +0x28 are
-       advanced by the floats +0x30 and +0x34, word8 times; 4 and 21 the frame minus word8; 5 and 22 the frame plus word8 with a
+       advanced by the floats +0x30 and +0x34, elapsedTicks times; 4 and 21 the frame minus elapsedTicks; 5 and 22 the frame plus elapsedTicks with a
        limit of frames; the other states, and the states outside 0..22, do nothing. */
     void WalkAdvance(game::simulation::ObjectBase *settler);
 

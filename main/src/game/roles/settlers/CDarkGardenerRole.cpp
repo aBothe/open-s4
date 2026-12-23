@@ -75,7 +75,7 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
         MovingOf(settler).task = nullptr;
     }
 
-    uint8_t *skip = &byteC;
+    uint8_t *skip = &queueSkipCount;
     while (*skip != 0) {
         MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);
@@ -95,8 +95,8 @@ void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
     fields.dword3C = 0;
     fields.dword48 = 0;
     fields.dword4C = 0;
-    word22 = 0;
-    word12 = settler->id;
+    taskObjectId = 0;
+    settlerId = settler->id;
 }
 
 /* 0x446C50 (thiscall, one argument: the settler; ret 4). Virtual slot 5: the same as CGardenerRole::NewTask. */
@@ -573,7 +573,7 @@ void game::roles::settlers::CDarkGardenerRole::Dump(msvc6::OStream &stream)
     stream << ' ' << count << ' ';
     game::tasks::EntityTaskNode *head = static_cast<game::tasks::EntityTaskNode *>(fields.queueList);
     DumpQueueTasks(head, stream);
-    stream << ' ' << DumpTaskIndex(head, count, word12) << ' ';
+    stream << ' ' << DumpTaskIndex(head, count, settlerId) << ' ';
     stream << ' ' << fields.dword38 << ' ';
     stream << ' ' << fields.dword3C << ' ';
     stream << ' ' << fields.dword40 << ' ';

@@ -35,7 +35,7 @@ public:
     void Dump(msvc6::OStream &stream);
 
     /* 0x444A90 (thiscall, one argument: the word; ret 4): virtual slot 12 of the interface, sets the word at +0x20
-       (the target object's id, see ISettlerRole::word20) */
+       (the target object's id, see ISettlerRole::targetId) */
     void SetWord20(uint16_t value);
 
     /* 0x444AC0 (thiscall, no arguments; ret 0): virtual slot 19, returns false (name is a guess from the result) */
@@ -88,7 +88,7 @@ public:
 };
 
 static_assert(offsetof(ISelectableSettlerRole, word14) == 0x14, "word14");
-static_assert(offsetof(ISelectableSettlerRole, word20) == 0x20, "word20");
+static_assert(offsetof(ISelectableSettlerRole, targetId) == 0x20, "targetId");
 static_assert(sizeof(ISelectableSettlerRole) == 0x30, "the interface adds no fields to ISettlerRole");
 
 }

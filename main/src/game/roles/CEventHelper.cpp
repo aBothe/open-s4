@@ -49,10 +49,10 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
         }
     }
     /* the role's target object, cast to the ferry ship type: its slots 31 and 16 get the settler's id */
-    if (self->word20 == 0) {
+    if (self->targetId == 0) {
         return false;
     }
-    void *target = HELPER_RTDYNAMICCAST(CObjectList::Instance()[self->word20], 0, HELPER_SRC_TYPE, HELPER_DST_TYPE, 0);
+    void *target = HELPER_RTDYNAMICCAST(CObjectList::Instance()[self->targetId], 0, HELPER_SRC_TYPE, HELPER_DST_TYPE, 0);
     if (target != nullptr) {
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 31))(target, settler->id);
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);

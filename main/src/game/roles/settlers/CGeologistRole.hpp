@@ -33,7 +33,7 @@ public:
     /* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
        sentinel, the vtable 0x5C7424, the version 1 check (settler exception), the entries via ReadEntityObject and
-       EntityTaskList::PushBack, byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
+       EntityTaskList::PushBack, queueSkipCount, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
     CGeologistRole &Load(msvc6::IStream &stream);
 
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
@@ -53,8 +53,8 @@ public:
 
     /* 0x44CD50 (virtual slot 3; thiscall, one argument: the settler; ret 4): the queue reset. The settler's walk registration
        (0x526010, cdecl), then, when this role's queue has entries, the settler's mark word +0x48 = 0xFFFF and its queue ref +0x58
-       = &queue; the settler's cursor +0x5C becomes the first node (or 0 when the queue ref is 0), moved on by byteC nodes, and
-       byteC ends at 0. Field +0x50 becomes 0xC1. */
+       = &queue; the settler's cursor +0x5C becomes the first node (or 0 when the queue ref is 0), moved on by queueSkipCount nodes, and
+       queueSkipCount ends at 0. Field +0x50 becomes 0xC1. */
     void ResetQueue(game::simulation::ObjectBase *settler);
 
     /* 0x44D1B0 (virtual slot 9; thiscall, one argument: the settler; ret 4): the step after a release. The settler's cursor (+0x5C)
