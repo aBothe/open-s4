@@ -33,7 +33,7 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
 
       - name: Check out (with tags, so the nightly tag can be compared)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -60,7 +60,7 @@ jobs:
 
       - name: Set up Python
         if: steps.check.outputs.new == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
