@@ -19,7 +19,7 @@ public:
     uintptr_t vtable;
     uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */
     uint8_t  pad05[0x12 - 0x05];
-    uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole's word12 is at the same offset) */
+    uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole::settlerId is at the same offset) */
     uint8_t  pad14[0x38 - 0x14];
     uint8_t  mode38;    /* +0x38: the mode byte of the second base at +0x30 (its +0x08); slot 7 tests it for 0 */
     uint8_t  pad39[0x50 - 0x39];

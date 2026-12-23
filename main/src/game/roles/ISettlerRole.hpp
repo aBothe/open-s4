@@ -1,7 +1,7 @@
 /* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
    rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
    The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
-   settler had before at +0x1C, the target object's id at +0x20, a word at +0x22 and a byte at +0x2C. See s4.h. */
+   settler had before at +0x1C, the target object's id at +0x20, the current task's object id at +0x22 and a byte at +0x2C. See s4.h. */
 #ifndef S4R_ISETTLERROLE_HPP
 #define S4R_ISETTLERROLE_HPP
 
@@ -49,10 +49,10 @@ public:
     /* 0x479FD0 as the roles call it: the settler's walker goes to pos with flags (MovingEntity::WalkTo) */
     static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);
 
-    /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
+    /* 0x444AA0 (thiscall, one argument; ret 4): sets taskObjectId (+0x22) */
     void SetTaskObject(uint16_t value);
 
-    /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is the word at +0x22 (the
+    /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is taskObjectId (+0x22; the
        CObjectList at that id); 0 when the id is 0 or there is no object for it */
     game::map::MapPosition TaskObjectPos() const;
 
