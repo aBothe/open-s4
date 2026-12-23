@@ -41,8 +41,8 @@ inline int32_t  &FrameViewOriginY()     { return GAME_VAR(int32_t, 0x18C38FF4); 
 inline uint32_t &ViewScaleBits()        { return GAME_VAR(uint32_t, 0x18C3A508); } /* floats, moved as dwords */
 inline uint32_t &CameraScaleBits()      { return GAME_VAR(uint32_t, 0x18C3A50C); }
 inline uint32_t &ObjectPassValue()      { return GAME_VAR(uint32_t, 0x18C407A0); } /* set for the camera object draw */
-inline uint32_t &ObjectPassCamera()     { return GAME_VAR(uint32_t, 0x18C39060); }
-inline uint32_t &ObjectPassMain()       { return GAME_VAR(uint32_t, 0x18C39064); }
+inline uint32_t &MainScaleBits()        { return GAME_VAR(uint32_t, 0x18C39060); } /* SetTriangleSize writes it */
+inline uint32_t &SmallViewScaleBits()   { return GAME_VAR(uint32_t, 0x18C39064); } /* SetCameraTriangleSize writes it */
 inline uint8_t  &FrameMiniMapOn()       { return GAME_VAR(uint8_t, 0x18C3906D); }
 inline uint8_t  &MiniMapRefresh()       { return GAME_VAR(uint8_t, 0x18C39078); }
 inline RECT     &MiniMapSourceRect()    { return GAME_VAR(RECT, 0x18C386F0); }
@@ -270,11 +270,11 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
         SwapViewState(1);
         d = GfxDevice::Current();
         if (d != NULL && DeviceField6FC(d) != 0)
-            ObjectPassValue() = ObjectPassCamera();
+            ObjectPassValue() = MainScaleBits();
         DrawObjects(1);
         d = GfxDevice::Current();
         if (d != NULL && DeviceField6FC(d) != 0)
-            ObjectPassValue() = ObjectPassMain();
+            ObjectPassValue() = SmallViewScaleBits();
         SwapViewState(0);
         int32_t screenHeight = cfg.height;
         int32_t screenWidth = cfg.width;
