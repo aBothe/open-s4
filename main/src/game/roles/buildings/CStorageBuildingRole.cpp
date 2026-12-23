@@ -302,7 +302,7 @@ namespace {
    building table. Slot 22 stores its low byte. The mode is the last argument, as the original pushes it first. */
 uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode)
 {
-    return static_cast<uint32_t>(S4R_CBuildingLists_CountOf(reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player),
+    return static_cast<uint32_t>(S4R_CBuildingLists_CountOf((&game::buildings::CBuildingLists::Instance()), static_cast<int>(player),
                                                             static_cast<int>(word), static_cast<int>(mode)));
 }
 

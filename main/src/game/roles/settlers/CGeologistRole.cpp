@@ -33,6 +33,7 @@
 #include "CInputProcessor.hpp"
 #include "msvc6_stream.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -431,7 +432,7 @@ void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
     }
     const int32_t arg = (high >= 1 && high <= 5) ? base + level : 0xC1;
     ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
-        reinterpret_cast<void *>(0x00682A38u), x, y - 1, arg, 0, 1);
+        static_cast<void *>(&game::simulation::CDecoObjects::Instance()), x, y - 1, arg, 0, 1);
     if (arg == 0xC1)
         return;
 

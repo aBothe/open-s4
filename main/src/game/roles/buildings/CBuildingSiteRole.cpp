@@ -31,6 +31,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -895,7 +896,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
     for (const CellRecord &record : best) {
         if (record.value >= 1)
             ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
-                reinterpret_cast<void *>(0x00682A38u), record.x, record.y, 0x7B, 0, 1);
+                static_cast<void *>(&game::simulation::CDecoObjects::Instance()), record.x, record.y, 0x7B, 0, 1);
     }
 
     const int32_t cell = static_cast<int32_t>(obj->CellIndex());

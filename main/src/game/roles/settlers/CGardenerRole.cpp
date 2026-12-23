@@ -375,7 +375,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         const int x = static_cast<int>(entity & 0xFFFFu);
         const int y = static_cast<int>(entity) >> 16;
         word20 = 0;
-        reinterpret_cast<game::simulation::CSettlers *>(0x0072C450)->Report(static_cast<int>(settler->id), x, y);
+        (&game::simulation::CSettlers::Instance())->Report(static_cast<int>(settler->id), x, y);
         settler->Reregister();
         settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2100u);
         state = 0x1B;

@@ -19,6 +19,7 @@
 #include "game/info/CResourceCollectorInfo.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -127,9 +128,9 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
         const uint32_t helperResult = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
-            reinterpret_cast<void *>(0x00682A38u), slotByte6, static_cast<uint32_t>(pileKind), cellByte);
+            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), slotByte6, static_cast<uint32_t>(pileKind), cellByte);
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x0040EB20)(
-            reinterpret_cast<void *>(0x00682A38u), cellX, cellY, helperResult, 0u);
+            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), cellX, cellY, helperResult, 0u);
         pile->AddFlag(ObjectFlags::Visible);
         game::simulation::ObjectBase *t2 = CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helperResult), field10};

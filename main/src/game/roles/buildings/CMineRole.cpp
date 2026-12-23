@@ -425,9 +425,9 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     /* 0x4261D0 with the player (the byte +0x20 >> 4), the type and the mode 0, then 1 */
     const uint32_t player = static_cast<uint32_t>(object->Player());
     GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
-        reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player), static_cast<int>(object->type), 0));
+        (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 0));
     GAME_VAR(uint8_t, 0x00794AC8) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
-        reinterpret_cast<game::buildings::CBuildingLists *>(0x006E4F80), static_cast<int>(player), static_cast<int>(object->type), 1));
+        (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 1));
     GAME_VAR(uint8_t, 0x00794AC2) = byte1D;
     if (byte1D != 0)
         GAME_VAR(uint8_t, 0x00794AC9) = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];

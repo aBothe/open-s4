@@ -6,7 +6,7 @@
 #include "game/movement/WalkTables.hpp"
 
 /* the two tables only the catapult reads (their owners are not known; the names are by use) */
-#define WALK_CATAPULT_CELL_WORD  (*(uint16_t **)0x0068299C)  /* a word per cell (CellFlagClear) */
+#define WALK_CATAPULT_CELL_WORD  (game::map::Landscape::Get().PassWords())  /* a word per cell (CellFlagClear) */
 #define WALK_CATAPULT_INDEX      (*(uint16_t **)0x009A4128)  /* a walker index per cell (RecordValue, RecordIndex) */
 
 namespace game {

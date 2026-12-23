@@ -26,6 +26,7 @@
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "game/states/lobby/CMapEntry.hpp"
+#include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -59,7 +60,7 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define g_msSingleText   (*(msvc6::MsvcString *)0x007B7758) /* "Singleplayer" */
 #define g_msMultiText    (*(msvc6::MsvcString *)0x007B7768) /* "Multiplayer" */
 #define g_msUserText     (*(msvc6::MsvcString *)0x007B7778) /* "User" */
-#define g_msTitleW       (*(msvc6::MsvcWString *)0x007B772C) /* the wide game name: the format with the player's name */
+#define g_msTitleW       (::game::states::addons::CStateMDRandomMapParameters::GameName()) /* the wide game name: the format with the player's name */
 #define g_msFrameInit    GAME_VAR(uint8_t, 0x007B872E)  /* bit 0: the last render time is set (RunFrame) */
 #define g_msLastRender   GAME_VAR(DWORD, 0x007B8730)   /* the last render (timeGetTime) */
 

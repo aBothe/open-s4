@@ -17,6 +17,7 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CSoundManager.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -361,7 +362,7 @@ void CManakopter::Slot25()
         {
             const uint32_t cellX = packed & 0xFFFFu;
             const int32_t rowY = static_cast<int32_t>(packed) >> 16;
-            const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+            const int32_t width = game::map::Landscape::Get().Size();
             const uintptr_t cellAddr = reinterpret_cast<uintptr_t>(*reinterpret_cast<uint8_t *const *>(0x00681CF0u))
                                        + (static_cast<uint32_t>(rowY) * static_cast<uint32_t>(width)) + cellX;
             if ((*reinterpret_cast<const uint8_t *>(cellAddr) & 4u) != 0)

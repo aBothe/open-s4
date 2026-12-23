@@ -25,6 +25,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
 using game::BuildingKind;
 
@@ -167,13 +168,13 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t cellByte = cells[(cellWidth * cellY + cellX) * 4 + 1];
         const uint32_t helper = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0040EE20)(
-            reinterpret_cast<void *>(0x00682A38u), slotByte6, race, cellByte);
+            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), slotByte6, race, cellByte);
         if (helper == 0) {
             obj->RegisterForLogicUpdate(0x0E);
             return;
         }
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t))0x0040EB20)(
-            reinterpret_cast<void *>(0x00682A38u), cellX, cellY, helper, 0u);
+            static_cast<void *>(&game::simulation::CDecoObjects::Instance()), cellX, cellY, helper, 0u);
 
         auto *building = static_cast<game::simulation::CBuilding *>(obj);
         pile->pos = game::map::MapPosition(building->point48);

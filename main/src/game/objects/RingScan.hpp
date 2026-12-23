@@ -3,6 +3,7 @@
 
 #include "s4.h"
 #include "msvc6.h"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace simulation {
@@ -24,7 +25,7 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
         const uint32_t ny = static_cast<uint32_t>(y) + static_cast<uint32_t>(dy);
         if (nx < width && ny < width) {
             const uint32_t index = width * ny + nx;
-            const uint16_t *grid = *reinterpret_cast<const uint16_t **>(0x00681E08u);
+            const uint16_t *grid = game::map::Landscape::Get().CellWords();
             const uint32_t cell = grid[index];
             if (cell != 0) {
                 void *entry = reinterpret_cast<void *const *>(0x00738A4Cu)[cell];

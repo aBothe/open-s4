@@ -21,6 +21,7 @@
 #include "game/objects/ObjectFlags.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6_stream.h"
+#include "game/simulation/CDecoObjects.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -136,10 +137,10 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     bool hit = false;
     if (fields.dword40 != -1) {
         hit = ((uint8_t (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E730)(
-                  reinterpret_cast<void *>(0x00682A38), fields.dword40, fields.dword44, 0xD8, 0, 0) != 0;
+                  static_cast<void *>(&game::simulation::CDecoObjects::Instance()), fields.dword40, fields.dword44, 0xD8, 0, 0) != 0;
         if (hit) {
             ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E8D0)(
-                reinterpret_cast<void *>(0x00682A38), fields.dword40, fields.dword44, 0xD8, 1, 1);
+                static_cast<void *>(&game::simulation::CDecoObjects::Instance()), fields.dword40, fields.dword44, 0xD8, 1, 1);
         }
     }
 
@@ -229,7 +230,7 @@ void game::roles::settlers::CDarkGardenerRole::LogicUpdate(game::simulation::Obj
             /* the cell probe ProbeCell (0x447190) and the cell test 0x40E730 (ret 0x14, on the deco manager 0x682A38) */
             if (ProbeCell(x, y, false) &&
                 ((uint8_t (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E730)(
-                    reinterpret_cast<void *>(0x00682A38), x, y, 0xD8, 0, 0) != 0) {
+                    static_cast<void *>(&game::simulation::CDecoObjects::Instance()), x, y, 0xD8, 0, 0) != 0) {
                 found = true;
                 tx = x;
                 ty = y;
