@@ -23,6 +23,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/DrawRecord.hpp"
+#include "game/buildings/BuildingFootprint.hpp"
 
 /* IBuildingRole.cpp */
 
@@ -173,6 +174,12 @@ public:
     static void StorePlayerColour(game::simulation::DrawRecord &record, uint32_t player); /* the player's colour byte */
     void StoreLevelImage(game::simulation::DrawRecord &record) const;         /* levels[0] when the level is set (0x586770) */
     void StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player); /* 0x429930 (thiscall, ret 8); the name is a guess */
+
+    /* 0x42A160 (thiscall, one argument: the object; ret 4): the common first step of the buildings' slot 6. Clears the target and
+       the flags of the role, clears its walk words (RoleClearFields), sets the object's flags (Bit25 on, Bit24 off), stores the
+       object's id as the owner and in the cell word of its position, takes the footprint record (into +0x178, a member of each derived class), calls the object's
+       virtual slot 6 with the footprint's byte1F4, then runs the worker 0x42A210 (not rebuilt, thiscall, no arguments). */
+    uint32_t BaseInit(game::simulation::ObjectBase *object);
     void StoreTargetImage(game::simulation::DrawRecord::TargetImage &at);     /* when byte1D is 1: the object image (0x4544B0) of
                                                                        the target object */
 
@@ -226,6 +233,7 @@ game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_ScalarDeleting(game::r
 void CC_THISCALL S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self);
 void CC_THISCALL S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream);
 void CC_THISCALL S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building);
+uint32_t CC_THISCALL S4R_IBuildingRole_BaseInit(game::roles::IBuildingRole *self, game::simulation::ObjectBase *object); /* 0x42A160 (ret 4) */
 void CC_THISCALL S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int unused);
 int CC_THISCALL S4R_IBuildingRole_ScaledCount(game::roles::IBuildingRole *self, int n);
 void CC_THISCALL S4R_IBuildingRole_NoOpSlot9(game::roles::IBuildingRole *self);

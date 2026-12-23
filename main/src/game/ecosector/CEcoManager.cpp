@@ -1700,9 +1700,20 @@ CEcoManager *CEcoManager::Singleton()
     if (SingletonSlot() == nullptr) {
         void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x1038u);
         if (block != nullptr)
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F70A0)(block);
+            reinterpret_cast<CEcoManager *>(block)->Construct();
     }
     return SingletonSlot();
+}
+
+/* 0x4F70A0 (thiscall, ret 0; eax = this): the singleton slot gets this first, then the three table initialisers run on this (0x4F7220,
+   0x4F7280, 0x4F7330: thiscall, no arguments, ret 0, not rebuilt, called by address). The constructor has no SEH frame of its own. */
+CEcoManager *CEcoManager::Construct()
+{
+    SingletonSlot() = this;
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7220)(this);
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7280)(this);
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7330)(this);
+    return this;
 }
 
 /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count at 0x7D2804 goes down by one, and the new count is returned */
@@ -2213,6 +2224,14 @@ uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(CEcoManager *self, int32_t row
     const uint32_t value = self->TableByteB5A(row, column);
     S4R_NO_TAIL_JUMP();
     return value;
+}
+
+/* 0x4F70A0 (thiscall, ret 0; returns this) */
+CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(CEcoManager *self)
+{
+    CEcoManager *const constructed = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return constructed;
 }
 
 /* 0x4F70C0 (cdecl, ret 0) */

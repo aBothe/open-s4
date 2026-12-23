@@ -14,24 +14,44 @@
 namespace game::net {
 struct CMessageStacks {
     const void     *vtable;         /* +0x00: VTBL_CMessageStacks (RTTI CMsgStacks) */
-    char           pad04[8];
-    int            channels;       /* +0x0C: the rows (the outer count of the destructor body) */
-    int            players;        /* +0x10: the entries of a row (the inner count of the destructor body) */
+    uint8_t         ready04;        /* +0x04: the result of 0x57DDE0 (the stacks are made), stored by Construct */
+    char            pad05[3];
+    int             reserved08;     /* +0x08: the second argument of Construct (0 in the callers; its use is not known) */
+    int             channels;       /* +0x0C: the rows (the outer count of the destructor body) */
+    int             players;        /* +0x10: the entries of a row (the inner count of the destructor body) */
+    char            stacks14[0x654 - 0x14]; /* +0x14: the stacks, [channel][player], 0x20 bytes per channel; see At() */
+    int             tick654;        /* +0x654: the counter Tick() returns (Construct sets it to the tick argument + 1) */
+    int             tick658;        /* +0x658: the counter Tick2() returns (Construct sets it to the tick argument) */
+
     /* +0x14: the stacks, [channel][player], 0x20 bytes per channel (up to the counters at +0x654) */
     CMessageStack **At(int channel, int player) { return (CMessageStack **)((char *)this + 0x14 + 0x20 * channel + 4 * player); }
+
+    /* 0x57DCF0 (thiscall, three stack arguments: the players, reserved, tick; ret 0xC; returns this): the rows are the x87
+     * value of ChannelCount (1 becomes 2), the stacks are made by 0x57DDE0 (its result goes to ready04), the counters are set. */
+    CMessageStacks *Construct(int playerCount, int reserved, int tick);
+    /* 0x57E480 (thiscall, two stack arguments: the player count, the delay; ret 8): for each player, the stacks of the channels
+     * 1 .. channels-1 get the stamp timeGetTime() + delay. Returns the count when it is not positive, else 0 (eax of the original). */
+    int  SetTimers(int playerCount, uint32_t delay);
 
     CMessageStacks *ScalarDeleting(uint32_t flags); /* 0x57dd60 (ret 4): slot 0; bit 0 of flags deletes the object */
     void DestructBody();                         /* 0x57dd80 (ret 0): the vtable, then every stack is destroyed and its pointer cleared */
     void ResetPlayer(int player);                /* 0x57e440 (ret 4): empty the player's stacks */
     void SetPlayerFlag(int player, uint8_t flag); /* 0x57e410 (ret 8): CMessageStack::flag in all channels */
-    int  Tick() const { return *(const int *)((const char *)this + 0x654); }  /* used by CGameHost::Tick */
-    int  Tick2() const { return *(const int *)((const char *)this + 0x658); }
+    int  Tick() const { return tick654; }        /* used by CGameHost::Tick */
+    int  Tick2() const { return tick658; }
 };
+static_assert(sizeof(CMessageStacks) == 0x65C, "CMessageStacks: game_new(0x65C) in CNetGame");
+static_assert(offsetof(CMessageStacks, channels) == 0x0C, "CMessageStacks::channels");
+static_assert(offsetof(CMessageStacks, players) == 0x10, "CMessageStacks::players");
+static_assert(offsetof(CMessageStacks, tick654) == 0x654, "CMessageStacks::tick654");
+static_assert(offsetof(CMessageStacks, tick658) == 0x658, "CMessageStacks::tick658");
 }
 
 void CC_THISCALL S4R_CMessageStacks_ResetPlayer(game::net::CMessageStacks *self, int player);
 void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(game::net::CMessageStacks *self, int player, uint8_t flag);
 game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_ScalarDeleting(game::net::CMessageStacks *self, uint32_t flags); /* 0x57dd60 */
 void CC_THISCALL S4R_CMessageStacks_DestructBody(game::net::CMessageStacks *self);                                        /* 0x57dd80 */
+game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_Construct(game::net::CMessageStacks *self, int players, int reserved, int tick); /* 0x57dcf0 (ret 0xC) */
+int CC_THISCALL S4R_CMessageStacks_SetTimers(game::net::CMessageStacks *self, int players, uint32_t delay);                /* 0x57e480 (ret 8) */
 
 #endif

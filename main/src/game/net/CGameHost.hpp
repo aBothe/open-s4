@@ -26,6 +26,15 @@ public:
     void           *engine;        /* +0xC4: the network engine (INetworkEngine) */
     char            padC8[0x108 - 0xC8];
     uint8_t         refusesStart;  /* +0x108: NetGame::Start returns false while set (the name is a guess) */
+    char            pad109[0x11C - 0x109];
+    /* +0x11C: the sentinel of the queue of events (QueueEvent appends at its prev); +0x120: the count of the queue */
+    struct QueueNode {
+        QueueNode *next;     /* +0x00 */
+        QueueNode *prev;     /* +0x04 */
+        unsigned char event[0x20]; /* +0x08: a copy of the whole CEvn_Logic (0x57C0B0), with the vtable 0x603F70 */
+    };
+    QueueNode      *queueSentinel; /* +0x11C */
+    uint32_t        queueCount;    /* +0x120 */
 
     bool  DropPlayer(unsigned addr);                       /* 0x579ab0 (ret 4): a player left the session */
     void  SendAsyncMessage(engine::CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */
@@ -41,10 +50,18 @@ public:
     /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
     bool  SendMessagePairB(uint32_t flag);
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
-    /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get 0x57E480 (not rebuilt) with the
-       player count of the game settings (+0x58) and the delay. Returns what 0x57E480 leaves in eax (0 after its loop, or the
+    /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers with the
+       player count of the game settings (+0x58) and the delay. Returns what SetTimers returns (0 after its loop, or the
        count when the count is not positive). NetSaveDone of CNetGame calls it. */
     int   SetStackTimers(uint32_t delay);
+    /* 0x57A050 (thiscall, one stack argument: the event; ret 4; returns eax): a computer player (type 2 or 3) of the event's
+       sender gets the event in the message stacks (0x57DF40, its eax is returned as it is). Any other event is appended to the
+       queue at +0x11C, and the result is (count + 1) with the low byte set to 1 (the eax of the original). */
+    uint32_t QueueEvent(engine::CEvn_Logic *ev);
+    /* 0x57B090 (thiscall, no stack argument; ret 0; the eax of the original is not kept, its callers ignore it): with
+       deliverAsync clear, the engine gets an event 0x19 (no data; the name is a guess); otherwise the sendTarget gets
+       S4R_ListDispatch (0x3FC, 0). */
+    void  SendTickEvent();
     /* 0x4D3160 (cdecl, no arguments; ret 0; eax result): the AI level, the global at 0x7B8DF8. The map generation reads it through
        this getter (the meaning of the value: the level that the game setup uses, see CGameHost.cpp). */
     static int CC_CDECL AILevel();
@@ -74,5 +91,7 @@ uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(game::net::CGameHost *self);    
 bool CC_THISCALL S4R_CGameHost_SendMessagePairA(game::net::CGameHost *self, uint32_t flag);   /* 0x574680 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_SendMessagePairB(game::net::CGameHost *self, uint32_t flag);   /* 0x5795E0 (ret 4) */
 int  CC_THISCALL S4R_CGameHost_SetStackTimers(game::net::CGameHost *self, uint32_t delay);     /* 0x57BF60 (ret 4) */
+uint32_t CC_THISCALL S4R_CGameHost_QueueEvent(game::net::CGameHost *self, engine::CEvn_Logic *ev); /* 0x57A050 (ret 4) */
+void CC_THISCALL S4R_CGameHost_SendTickEvent(game::net::CGameHost *self);                       /* 0x57B090 (ret 0) */
 
 #endif

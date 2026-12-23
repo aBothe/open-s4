@@ -49,10 +49,10 @@ inline void AddListedRecords(const uint16_t *begin, const uint16_t *end, game::s
         AddObjectRecord(begin[i], next);
 }
 
-/* the common first step of the buildings' slot 6 (0x42A160: thiscall, the role, one argument: the object; ret 4; not rebuilt) */
+/* the common first step of the buildings' slot 6 (0x42A160, IBuildingRole::BaseInit: the role, one argument: the object) */
 inline void RoleBaseInit(void *role, game::simulation::ObjectBase *object)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(role, object);
+    static_cast<game::roles::IBuildingRole *>(role)->BaseInit(object);
 }
 
 /* 0x41A400 (thiscall, the pile, one argument: an owner's id; ret 4; CPile::GivePileToOwner): calls virtual slot 29 of the object of that id

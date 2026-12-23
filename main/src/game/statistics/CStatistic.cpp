@@ -252,6 +252,62 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+/* the global int of AddClampedAmountB (an int; its name is not known) */
+#define g_clampedAddendB GAME_VAR(int32_t, 0x00795058)
+
+/* 0x4B7480 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 0..999 (signed compares: below 0 gives 0,
+   above 999 gives 999). AddToValueA takes it on the player's first value (it checks the player); then the word at +8 of the
+   record (0x7D1B68 + 0x90 * p) gets it added, XOR 0x17A65B3C coded, with no range check on the player. The original leaves the
+   record address in eax after its last computation, so the result is 0x7D1B68 + 0x90 * p. */
+uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
+{
+    int32_t amount = g_clampedAddendB;
+    if (amount < 0)
+        amount = 0;
+    else if (amount > 999)
+        amount = 999;
+    AddToValueA(player, static_cast<uint32_t>(amount));
+    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
+    rec[2] = ((rec[2] ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+    return 0x007D1B68u + 0x90u * player;
+}
+
+/* 0x4B7480: thunk to CStatistic::AddClampedAmountB (cdecl, ret 0; returns the eax of the original) */
+uint32_t CC_CDECL S4R_CStatistic_AddClampedAmountB(uint32_t player)
+{
+    const uint32_t result = CStatistic::AddClampedAmountB(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0). The eax is kept whole, as the original leaves it:
+   (1) the player outside 1..count: eax is the player, its low byte cleared (the xor al, al of the exit);
+   (2) the decoded value (the dword at +4, XOR 0x27356334) below the value: eax is the record address, low byte cleared; nothing
+       is written;
+   (3) else the word at +0 gets bit 0 set, the value at +4 becomes (decoded - value) coded again, and eax is the record address
+       with the low byte 1 (mov al, 1). */
+uint32_t game::statistics::CStatistic::TrySubtractFromValueA(uint32_t player, uint32_t value)
+{
+    if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
+        return player & 0xFFFFFF00u;
+    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
+    const uint32_t address = (uint32_t)(uintptr_t)rec;
+    const uint32_t counter = rec[1] ^ 0x27356334u;
+    if (counter < value)
+        return address & 0xFFFFFF00u;
+    rec[0] |= 1u;
+    rec[1] = (counter - value) ^ 0x27356334u;
+    return (address & 0xFFFFFF00u) | 1u;
+}
+
+/* 0x4B7800: thunk to CStatistic::TrySubtractFromValueA (cdecl, ret 0; returns the whole eax of the original) */
+uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t value)
+{
+    const uint32_t result = CStatistic::TrySubtractFromValueA(player, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* the global int of SubtractClampedAmount (its name is not known) */
 #define g_clampedSubtrahend GAME_VAR(int32_t, 0x007955D0)
 

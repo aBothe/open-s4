@@ -41,7 +41,6 @@ using game::simulation::ObjectFlags;
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
-#define ORIG_SETTLER_FIND_CELL ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)
 namespace game {
 namespace roles {
 namespace buildings {
@@ -330,7 +329,7 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
     {
         int32_t cellX = x;
         int32_t cellY = y;
-        if (ORIG_SETTLER_FIND_CELL(&game::simulation::CSettlers::Instance(), &cellX, &cellY, ecoSector))
+        if (game::simulation::CSettlers::FindSettlerCell(&cellX, &cellY, ecoSector))
         {
             const int32_t kind = EntryS8(typeEntry, 0x1DE);
             const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(

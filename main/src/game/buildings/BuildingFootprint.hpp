@@ -25,7 +25,9 @@ struct BuildingFootprint {
     int8_t           tradePileCount; /* +0x039: the number of piles of a trading building */
     uint8_t          pad03A[0x1DD - 0x03A];
     uint8_t          byte1DD;     /* +0x1DD: read by the role factory (0x424AF0) */
-    uint8_t          pad1DE[0x2D0 - 0x1DE];
+    uint8_t          pad1DE[0x1F4 - 0x1DE];
+    uint8_t          byte1F4;     /* +0x1F4: the argument of the object's virtual slot 6 at the role's base init (0x42A160) */
+    uint8_t          pad1F5[0x2D0 - 0x1F5];
     BuildingMaskList siteMask;    /* +0x2D0: the cells that must be free */
     BuildingMaskList heightMask;  /* +0x2E0: the cells whose heights are averaged */
     uint8_t          pad2F0[0x310 - 0x2F0];
@@ -34,6 +36,7 @@ struct BuildingFootprint {
     BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when byte06 is set) */
     BuildingMaskList mask340;     /* +0x340: meaning not known */
 };
+static_assert(offsetof(BuildingFootprint, byte1F4) == 0x1F4, "BuildingFootprint::byte1F4");
 static_assert(offsetof(BuildingFootprint, siteMask) == 0x2D0, "BuildingFootprint::siteMask");
 static_assert(offsetof(BuildingFootprint, mask310) == 0x310, "BuildingFootprint::mask310");
 static_assert(offsetof(BuildingFootprint, testDx) == 0x2A, "BuildingFootprint::testDx");

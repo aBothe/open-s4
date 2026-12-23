@@ -61,6 +61,10 @@ public:
        (see CDarkTribe.cpp), 0 when none */
     static int32_t SearchNearestId(uint32_t id);
 
+    /* 0x00410740 (stdcall, five arguments: x, y, kind, &x2, &y2; ret 0x14; static): the ring search of the kind's offsets (see
+       CDarkTribe.cpp). Writes the found cell to x2 and y2 and returns the object id; 0 when no cell fits */
+    static uint32_t SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2);
+
     /* 0x0048F020 (stdcall, two arguments: the settler id and the building id; ret 8; static, reads no ecx; not virtual): the
        building's role gets 0x42E610 (its counter at +0x18C goes up), then the settler gets the event {0x5C2524, 1, 0, building id,
        0, 0} through its vtable slot 20. Returns the eax of that call (see CDarkTribe.cpp) */
@@ -88,6 +92,7 @@ bool CC_THISCALL S4R_CDarkTribe_Slot5(CDarkTribe *self, uint32_t player, uint32_
 game::simulation::ObjectBase *CC_THISCALL S4R_CDarkTribe_Slot6(CDarkTribe *self, uint32_t id); /* 0x0048EE30 */
 bool CC_THISCALL S4R_CDarkTribe_Slot7(CDarkTribe *self, uint32_t cell, uint8_t flag); /* 0x0048F9A0 */
 int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id); /* 0x0048EED0 (stdcall, ret 4) */
+uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2); /* 0x00410740 (stdcall, ret 0x14) */
 uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId); /* 0x0048F020 (stdcall, ret 8) */
 uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F410 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F500 (ret 0x10) */

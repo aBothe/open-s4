@@ -2,7 +2,7 @@
  * @file CNetGame.cpp
  * @brief CNetGame
  * @details
- *   CNetGame (CNetGame.hpp): the front of the session at g_pNetGame (vtable 0x604058, RTTI name INetworkEngine); its constructor (0x57C6B0) and NetGame::Start (0x57C730, ret 0x10) are rebuilt. Start keeps five original helpers as direct calls: CGameHost ctor 0x573B00 (0x765 bytes), 0x57DCF0 (x87 arithmetic with _ftol), the netgame.ini reader 0x5754C0 (0x1A2C-byte frame), and 0x574680 / 0x5795E0 (messages on the object at +0xC, whose class is not known yet). CGameHost::SetStacksOnce (0x579620) is rebuilt in CGameHost.cpp
+ *   CNetGame (CNetGame.hpp): the front of the session at g_pNetGame (vtable 0x604058, RTTI name INetworkEngine); its constructor (0x57C6B0) and NetGame::Start (0x57C730, ret 0x10) are rebuilt. Start keeps three original helpers as direct calls: CGameHost ctor 0x573B00 (0x765 bytes), the netgame.ini reader 0x5754C0 (0x1A2C-byte frame), and 0x574680 / 0x5795E0 (messages on the object at +0xC, whose class is not known yet). CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp. CGameHost::SetStacksOnce (0x579620) is rebuilt in CGameHost.cpp
  */
 
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
@@ -58,7 +58,7 @@ uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lPara
     engine::CEvn_Logic ev(type, wParam, static_cast<uint8_t>(player));
     ev.lParam = lParam;
     ev.vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
-    const uint32_t queued = ((uint32_t (CC_THISCALL *)(void *, void *))0x0057A050)(host, &ev);
+    const uint32_t queued = host->QueueEvent(&ev);
     return (queued & 0xFFFFFF00u) | 1u;
 }
 
@@ -83,11 +83,10 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 
 /* Original helpers that Start calls (direct calls to their addresses; each is kept for the reason given):
  *   0x573B00  CGameHost constructor (THISCALL, bool, returns the object): 0x765 bytes, the session's host
- *   0x57DCF0  THISCALL (3 args, ret 0xC), returns the object: x87 arithmetic with the CRT's _ftol (0x5B043E)
  *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
- *   CGameHost::SendMessagePairA (0x574680) and SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
+ *   CMessageStacks::Construct (0x57DCF0) is rebuilt in CMessageStacks.cpp; CGameHost::SendMessagePairA (0x574680) and
+ *   SendMessagePairB (0x5795E0) are rebuilt in CGameHost.cpp; Start calls them */
 #define CGameHost_ctor_Original      ((void *(CC_THISCALL *)(void *, bool))0x00573B00)
-#define NetSession_57DCF0_Original   ((void *(CC_THISCALL *)(void *, int, int, int))0x0057DCF0)
 #define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0)
 
 /* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
@@ -109,11 +108,11 @@ bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, i
         return true;
     }
     if (!self->flag0C && a3) {
-        /* the object of 0x65C bytes (game_new) is made and set up by 0x57DCF0 */
+        /* the object of 0x65C bytes (game_new) is made and set up by CMessageStacks::Construct (0x57DCF0) */
         void *obj = game_new(0x65C);
         void *made = NULL;
         if (obj)
-            made = NetSession_57DCF0_Original(obj, a3, 0, game::CGameSettings::Current()->m_298);
+            made = reinterpret_cast<CMessageStacks *>(obj)->Construct(a3, 0, game::CGameSettings::Current()->m_298);
         S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
         return true;
     }
@@ -137,6 +136,53 @@ void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mas
 void CC_THISCALL S4R_CNetGame_NetSaveDone(CNetGame *self)
 {
     self->NetSaveDone();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x57C860 (thiscall, no argument; plain ret): with flag0C and a host, the host's 0x574970 answers (the original jumps there, and
+ * the callers test al only); otherwise true. The callers in the lobby states still call the address. */
+bool CNetGame::Poll()
+{
+    if (flag0C && host)
+        return ((bool (CC_THISCALL *)(void *))0x00574970)(host);
+    return true;
+}
+
+/* 0x57CB40 (thiscall, no argument; ret 0). The C++ exception frame of the original (no catch block) is not reproduced. The
+ * event is taken from the host by 0x57CC30 (not rebuilt: thiscall with the event as one argument, ret 4; its host is the one at +8).
+ * The copy is a CEvn_Logic with the fields of the event: type, wParam, lParam, extra, the 0x18 and 0x1C words, the player byte, and
+ * the handled byte 0 (the constructor). The original's eax at the exit is the address of the local event (with its low byte set to
+ * 1); no caller reads it, so the function is void here. */
+void CNetGame::Pump()
+{
+    while (flag0C && Poll()) {
+    }
+    for (;;) {
+        /* the event buffer of the original (its vtable is set by the host's fetch, nothing is constructed here) */
+        alignas(8) unsigned char raw[sizeof(engine::CEvn_Logic)];
+        engine::CEvn_Logic *const out = reinterpret_cast<engine::CEvn_Logic *>(raw);
+        ((void *(CC_THISCALL *)(void *, void *))0x0057CC30)(this, out);
+        if (out->player == 0)
+            return;
+        engine::CEvn_Logic copy(out->type, out->wParam, out->player);
+        copy.lParam  = out->lParam;
+        copy.extra   = out->extra;
+        copy.logic18 = out->logic18;
+        copy.logic1c = out->logic1c;
+        engine::IEventEngine::Current()->SendAMessage(copy);
+    }
+}
+
+bool CC_THISCALL S4R_CNetGame_Poll(CNetGame *self)
+{
+    const bool result = self->Poll();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CNetGame_Pump(CNetGame *self)
+{
+    self->Pump();
     S4R_NO_TAIL_JUMP();
 }
 

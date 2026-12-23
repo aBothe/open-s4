@@ -30,15 +30,19 @@ public:
        elements; kind 0x10 sums the dword at +0x5C of each element (0x4FDED0, called by address); any other kind gives 0. */
     uint32_t CountByKind(uint32_t kind) const;
 
+    /* 0x4FE2F0 (thiscall, one argument: the index; ret 4): when the index is in range the element there is destroyed
+       (CEcoTreeNode::Destroy) and freed (cdecl delete 0x5AFEF6), the last element takes its slot and end moves back by one; true.
+       An index out of range (the element is null) gives false. */
+    bool RemoveAt(int32_t index);
+
     /* 0x4FE360 (thiscall, one argument: the key; ret 4): node = Lookup(key). When an element equals node, that element is removed
-       from the list by 0x4FE2F0 (called by address) and its result is returned. Otherwise, for each element in order, when the
-       element's subtree contains node (0x4FE670, called by address, with the list as its ecx), true is returned. Otherwise false. */
+       by RemoveAt and its result is returned. Otherwise, for each element in order, when the element's subtree holds node
+       (CEcoTreeNode::RemoveFromSubtree, 0x4FE670), true is returned. Otherwise false. */
     bool RemoveLookupMatch(const LookupKey *key);
 
-    /* 0x4FE0F0 (thiscall, no arguments; ret 0): destroys each non-null element (the node destructor 0x4FD920, called by address,
-       then the cdecl delete), frees the storage at begin with the cdecl delete, and zeroes begin, end and storageEnd. The
-       list's own SEH frame is not reproduced: it has no try state changes and no catch. The dead copy loop of the original is
-       not reproduced (it never runs). */
+    /* 0x4FE0F0 (thiscall, no arguments; ret 0): destroys each non-null element (CEcoTreeNode::Destroy, then the cdecl delete),
+       frees the storage at begin with the cdecl delete, and zeroes begin, end and storageEnd. The list's own SEH frame is not
+       reproduced: it has no try state changes and no catch. The dead copy loop of the original is not reproduced (it never runs). */
     void ReleaseNodes();
 
     uint8_t unknown00[4];                   /* +0x00: not known */
@@ -59,6 +63,8 @@ uint32_t CC_THISCALL S4R_CEcoPointerList_FindByKey(const game::ecosector::CEcoPo
 uint32_t CC_THISCALL S4R_CEcoPointerList_Lookup(const game::ecosector::CEcoPointerList *self, int32_t kind, int32_t x, int32_t y);
 uint32_t CC_THISCALL S4R_CEcoPointerList_LookupInRange(const game::ecosector::CEcoPointerList *self, int32_t kind, int32_t x, int32_t y, int32_t radius);
 uint32_t CC_THISCALL S4R_CEcoPointerList_CountByKind(const game::ecosector::CEcoPointerList *self, uint32_t kind); /* 0x4FE450 */
+bool CC_THISCALL S4R_CEcoPointerList_RemoveAt(game::ecosector::CEcoPointerList *self, int32_t index); /* 0x4FE2F0 (ret 4) */
+bool CC_THISCALL S4R_CEcoPointerList_RemoveFromSubtree(void *list, uint32_t element, uint32_t target); /* 0x4FE670 (ecx: the list, unused; ret 8) */
 bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key); /* 0x4FE360 */
 void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self); /* 0x4FE0F0 */
 

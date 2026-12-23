@@ -401,8 +401,8 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     /* the table of entries at 0x72C32C: the value at +8 of the entry of the timer's index */
     void *const entry = reinterpret_cast<void *const *>(0x0072C32Cu)[timer];
     const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
-    /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0): eax is kept whole */
-    eax = ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))0x004B7800)(player, value);
+    /* eax is kept whole, as the original leaves it (the flag is its low byte) */
+    eax = game::statistics::CStatistic::TrySubtractFromValueA(player, value);
     if (static_cast<uint8_t>(eax) == 0) {
         field198 = timer;
         return eax;
@@ -411,8 +411,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     if (counters[timer] < 100)
         counters[timer] -= 1;
     const uint32_t key = *reinterpret_cast<const uint32_t *>(0x005C53F0u + 4u * static_cast<uint32_t>(timer));
-    /* 0x42EE30 (thiscall, three arguments: the player, the key and 1; ret 0xC; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0042EE30)(this, player, key, 1);
+    PlaceSettler(player, key, 1);
     game::statistics::CStatistic::Instance().CountPlayerSlot(player, key);
     if (timer == 1)
         field19C = static_cast<int32_t>(tick);
@@ -426,7 +425,38 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
 uint32_t game::roles::buildings::CDarkTempleRole::SearchPlayerKind35(game::simulation::ObjectBase *building)
 {
     const uint32_t player = building->Player();
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0042EE30)(this, player, 0x35, 0);
+    return PlaceSettler(player, 0x35, 0);
+}
+
+/* 0x42E610 (thiscall, two arguments: the building and the settler id; ret 8). See the header. */
+int32_t game::roles::buildings::CDarkTempleRole::CountVisit(game::simulation::ObjectBase *building, uint32_t settlerId)
+{
+    /* the building's virtual slot 29 (0x74) with the settler id; the callee cleans its argument */
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(building, 29))(building, settlerId);
+    return ++counters[3];
+}
+
+/* 0x42EE30 (thiscall, three arguments: the player, the kind and the flag; ret 0xC). See the header. The cell is
+   W * y + x from typeKey (y is the signed high word); the cell word selects a 20-byte record whose low word is the key.
+   0x457D50 (stdcall, not rebuilt) is tested by its al; when it is zero, 0x457DE0 (stdcall, not rebuilt; x and y by
+   pointer, so they can move) decides, and its zero al returns 0 without a settler. Both are called by address. */
+uint32_t game::roles::buildings::CDarkTempleRole::PlaceSettler(uint32_t player, uint32_t kind, uint32_t flag)
+{
+    uint32_t x = typeKey & 0xFFFFu;
+    uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(typeKey) >> 16);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint32_t cell = static_cast<uint32_t>(width * static_cast<int32_t>(y) + static_cast<int32_t>(x));
+    const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) & 0xFFFFu;
+
+    using PlaceTest = uint32_t(CC_STDCALL *)(uint32_t, uint32_t, uint32_t);
+    using PlaceAdjust = uint32_t(CC_STDCALL *)(uint32_t *, uint32_t *, uint32_t, uint32_t);
+    const bool placeable = static_cast<uint8_t>(((PlaceTest)0x00457D50)(x, y, 0u)) != 0;
+    if (!placeable) {
+        if (static_cast<uint8_t>(((PlaceAdjust)0x00457DE0)(&x, &y, key, 0x22u)) == 0)
+            return 0;
+    }
+    return game::simulation::CSettlers::Instance().AddSettler(x, y, player, kind, static_cast<int>(flag));
 }
 
 /* 0x42F650 (stdcall-like: one stack argument, the object; ret 4; the caller's ecx is not read). The settler lookup of the
@@ -461,7 +491,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
 /* 0x42EC90 (thiscall, one argument: the object; ret 4): virtual slot 6, the reset of the building's state. */
 void game::roles::buildings::CDarkTempleRole::Slot6(game::simulation::ObjectBase *obj)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    RoleBaseInit(this, obj);                                      /* 0x42A160 */
     byte1D = 1;
     const uint32_t first = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     typeKey = first + 0x10001u;
@@ -524,6 +554,22 @@ CC_THISCALL uint32_t S4R_CDarkTempleRole_SearchPlayerKind35(game::roles::buildin
 CC_STDCALL uint32_t S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::ObjectBase *obj)
 {
     uint32_t result = game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x42E610: thunk to CDarkTempleRole::CountVisit (thiscall, ret 8; returns the new counter as the original's eax) */
+CC_THISCALL int32_t S4R_CDarkTempleRole_CountVisit(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building, uint32_t settlerId)
+{
+    int32_t result = self->CountVisit(building, settlerId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x42EE30: thunk to CDarkTempleRole::PlaceSettler (thiscall, ret 0xC; returns the eax of the original) */
+CC_THISCALL uint32_t S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CDarkTempleRole *self, uint32_t player, uint32_t kind, uint32_t flag)
+{
+    uint32_t result = self->PlaceSettler(player, kind, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -36,6 +36,9 @@ static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
 static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost layout");
 static_assert(offsetof(CGameHost, handlerTable) == 4, "CGameHost layout");
 static_assert(offsetof(CGameHost, sendTarget) == 0x0C, "CGameHost layout");
+static_assert(offsetof(CGameHost, queueSentinel) == 0x11C, "CGameHost layout");
+static_assert(offsetof(CGameHost, queueCount) == 0x120, "CGameHost layout");
+static_assert(sizeof(CGameHost::QueueNode) == 0x28, "a queued event node is 0x28 bytes");
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size)                                                                         \
@@ -233,13 +236,12 @@ MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *o
     return self->AddressText(out, addr);
 }
 
-/* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get 0x57E480 (not rebuilt, thiscall, two
- * arguments: the player count, then the delay) with the count of the game settings (+0x58). The eax that 0x57E480 leaves is
- * the result, and it is returned as it is. */
+/* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers (0x57E480)
+ * with the count of the game settings (+0x58) and the delay. The result is the one of SetTimers, returned as it is. */
 int CGameHost::SetStackTimers(uint32_t delay)
 {
     const int players = game::CGameSettings::Current()->m_sessionPlayerCount;
-    return ((int (CC_THISCALL *)(void *, int, uint32_t))0x0057E480)(stacks, players, delay);
+    return stacks->SetTimers(players, delay);
 }
 
 int CC_THISCALL S4R_CGameHost_SetStackTimers(CGameHost *self, uint32_t delay)
@@ -247,6 +249,58 @@ int CC_THISCALL S4R_CGameHost_SetStackTimers(CGameHost *self, uint32_t delay)
     const int result = self->SetStackTimers(delay);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x57A050 (thiscall, one stack argument: the event; ret 4; the eax of the original is returned). The sender's player type decides:
+ * 2 or 3 (a computer player) gives the event to the message stacks (0x57DF40, not rebuilt; its eax is returned unchanged).
+ * Any other event is appended after the sentinel's last node (the sentinel is at +0x11C, its prev is the last node) and the
+ * count goes up; the eax is then (count + 1) with its low byte set to 1, as the original leaves it. */
+uint32_t CGameHost::QueueEvent(CEvn_Logic *ev)
+{
+    const int kind = game::CPlayerManager::Info(ev->player).type;
+    if (kind == 2 || kind == 3)
+        return ((uint32_t (CC_THISCALL *)(void *, CEvn_Logic *))0x0057DF40)(stacks, ev);
+
+    QueueNode *const head = queueSentinel;
+    QueueNode *const tail = head->prev;
+    QueueNode *const node = reinterpret_cast<QueueNode *>(game_new(0x28));
+    node->next = head ? head : node;
+    node->prev = tail ? tail : node;
+    head->prev = node;
+    node->prev->next = node;
+    /* 0x57C0B0 (cdecl): the whole event is copied into the node, the player byte at +0x1E included; the drain loop (0x579F1A)
+       hands node + 8 to the message stacks. The copy's vtable is S4_Main's own 0x603F70. */
+    static_assert(sizeof(CEvn_Logic) == sizeof(node->event), "the queued event is 0x20 bytes");
+    __builtin_memcpy(node->event, ev, sizeof(node->event));
+    *reinterpret_cast<uint32_t *>(node->event) = 0x00603F70u;
+    const uint32_t count = queueCount + 1u;
+    queueCount = count;
+    return (count & 0xFFFFFF00u) | 1u;
+}
+
+uint32_t CC_THISCALL S4R_CGameHost_QueueEvent(CGameHost *self, CEvn_Logic *ev)
+{
+    const uint32_t result = self->QueueEvent(ev);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x57B090 (thiscall, no stack argument; ret 0). With deliverAsync set, the send target gets the list dispatch of 0x3FC with 0. Else
+ * the engine gets a CEvn_Event of type 0x19 (its constructor reads the current handle, as the original's inline constructor does). */
+void CGameHost::SendTickEvent()
+{
+    if (deliverAsync != 0) {
+        S4R_ListDispatch(sendTarget, 0x3FCu, 0);
+        return;
+    }
+    CEvn_Event ev(0x19u, 0u, 0u);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+void CC_THISCALL S4R_CGameHost_SendTickEvent(CGameHost *self)
+{
+    self->SendTickEvent();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x579620 - stores the stacks object at +0x14 the first time only: false when it is already set (the name follows the use) */

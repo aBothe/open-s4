@@ -881,7 +881,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     for (uint32_t i = 0; idsBegin != nullptr && i < static_cast<uint32_t>(idsEnd - idsBegin); ++i, ++place) {
         const uint16_t id = idsBegin[i];
         if (id != 0 && id != field184)
-            ((void (CC_THISCALL *)(void *, void *))0x004544B0)(game::simulation::CObjectList::Instance()[id], place);
+            static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id])->StoreTargetImage(place);
     }
 
     if (byte1D == 0)

@@ -74,9 +74,11 @@ public:
     bool WalkCheck(game::simulation::ObjectBase *settler);
 
     /* 0x4530C0 (stdcall, one argument: the settler; ret 4; ecx not read; eax = the settler at the ret): the settler's flags get
-       0x30000 and lose bit 28 (0x10000000). The reverse, 0x4530E0 (not rebuilt, by address), sets bit 28 and clears 0x30000.
-       The name is a guess from the use (the area watch of the saboteur and the thief). */
+       0x30000 and lose bit 28 (0x10000000). The name is a guess from the use (the area watch of the saboteur and the thief). */
     static game::simulation::ObjectBase *SetAreaWatchFlags(game::simulation::ObjectBase *settler);
+    /* 0x4530E0 (stdcall, one argument: the settler; ret 4; ecx not read; eax = the settler at the ret): the reverse of
+       SetAreaWatchFlags: 0x30000 is cleared and bit 28 (0x10000000) is set. */
+    static game::simulation::ObjectBase *ClearAreaWatchFlags(game::simulation::ObjectBase *settler);
 
     /* 0x452FF0 (thiscall, one argument: the settler; ret 4): the area watch of the settler roles (the saboteur's and the thief's
        field64 interval). The settler's tile cell (its tile record's owner, the team table 0x8076DC) decides whether the enemy
@@ -298,6 +300,7 @@ void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, 
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::tasks::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_SetAreaWatchFlags(game::simulation::ObjectBase *settler); /* 0x4530C0 (ret 4) */
+game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_ClearAreaWatchFlags(game::simulation::ObjectBase *settler); /* 0x4530E0 (ret 4) */
 int32_t CC_THISCALL S4R_ISettlerRole_WatchAreaInterval(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler); /* 0x452FF0 (ret 4) */
 void CC_THISCALL S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self);

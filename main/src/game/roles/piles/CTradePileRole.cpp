@@ -12,6 +12,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
@@ -32,7 +33,6 @@ using game::simulation::CObjectList;
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 #define ORIG_49C6E0(o, a, b)  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C6E0)(o, a, b) /* the sector object's deliver; ret 8 */
 #define ORIG_41A320(p, a)     ((uint32_t (CC_THISCALL *)(void *, int))0x0041A320)(p, a)          /* ret 4; returns eax */
-#define ORIG_43B040(o, a)     ((void (CC_THISCALL *)(void *, uint32_t))0x0043B040)(o, a)         /* ret 4 */
 
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
@@ -326,7 +326,7 @@ uint32_t CTradePileRole::Slot15(game::simulation::CPile *pile, uint32_t id)
     if (static_cast<int32_t>(id) > 0) {
         game::simulation::ObjectBase *entry = ListEntry(id);
         if (entry->type == 0x22)
-            ORIG_43B040(EntryObject58(entry), pile->id);
+            static_cast<game::roles::buildings::CStorageBuildingRole *>(EntryObject58(entry))->ClearListedPile(pile->id);
     }
     if (pile->flag50 == 1) {
         uint32_t health = PILE_VT_GETBYTE21(pile);

@@ -270,7 +270,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::StepAndDraw(game::simulation
    not rebuilt; they are called by address. */
 void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::ObjectBase *obj)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    RoleBaseInit(this, obj);                                      /* 0x42A160 */
     active = 1;
     const game::RaceKind kind = obj->Race();
     const uint32_t job = soundSlots[2].job;

@@ -14,6 +14,7 @@
 #define S4R_CPLAYERGAMEDATA_HPP
 
 #include "msvc6.h"
+#include "game/SPlayerBlock.hpp"
 
 namespace game {
 
@@ -24,14 +25,14 @@ class CPlayerGameData {
 public:
     const void *vtable;      /* +0x00: VTBL_CPlayerGameData (stored by the constructor, not rebuilt) */
     uint32_t    field04;     /* +0x04: not read or written by Load and Save; use not known */
-    uint8_t     block08[0x70]; /* +0x08: the first saved counted block (max 0x70 bytes) */
+    SPlayerBlock block08;      /* +0x08: the first saved counted block (max 0x70 bytes); its layout is SPlayerBlock's (0x4B8860) */
     uint8_t     block78[8];    /* +0x78: the second saved counted block (max 8 bytes) */
     uint8_t     flag80;        /* +0x80: set from an argument of the EH constructor 0x4F0F90; not used by Load and Save */
     void       *listSentinel84; /* +0x84: the list sentinel node made by 0x4F0F90 (its next and previous point to itself) */
     int32_t     count88;       /* +0x88: zero after 0x4F0F90 */
     void       *listHead8C;    /* +0x8C: the first node of the slot list, stored by Reset (the sentinel itself when the list is empty) */
 
-    /* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. Sets field04 to 0x536034CF, runs the original 0x4B8860 on block08 (not rebuilt),
+    /* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. Sets field04 to 0x536034CF, runs SPlayerBlock::Init (0x4B8860) on block08,
        zeroes block78, frees every node of the slot list (count88 goes down by one per node) and stores the list's first node at +0x8C. */
     void Reset();
 

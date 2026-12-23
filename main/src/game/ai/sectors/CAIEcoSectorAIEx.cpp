@@ -16,6 +16,7 @@
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
 
 using game::ai::sectors::CAIEcoSectorAIEx;
@@ -90,7 +91,7 @@ void CAIEcoSectorAIEx::Execute()
 {
     if (this->ownedB == nullptr)
         return;
-    if (!S4R_CEcoSectorManager_SerialMatches(static_cast<uint32_t>(this->sector), static_cast<uint32_t>(this->player)))
+    if (!S4R_CEcoSectorManager_SerialMatches(static_cast<uint32_t>(this->sector), static_cast<uint32_t>(this->serial)))
         return;
 
     TraceBefore(this, AIRandom().counter);
@@ -100,6 +101,56 @@ void CAIEcoSectorAIEx::Execute()
     reinterpret_cast<void (CC_STDCALL *)(void *)>(vtable[1])(object);
 
     TraceAfter(AIRandom().counter);
+}
+
+/* 0x507AC0 (thiscall, two stack arguments: the parent sector, the sector id; ret 8; eax = this): the constructor (see the header).
+   The original's exception frame only cleans up a failed construction, and it is not reproduced. The order of the stores and calls
+   is the original's: the vptr is 0x5F6114 while the item vector is built (0x509C10 is called on this + 0x10, its byte argument is
+   read from the callee's own frame and is not rebuilt), then the vptr is 0x5F6108. */
+CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_t sectorId)
+{
+    vptr = 0x005F6114u;
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x00509C10u)(reinterpret_cast<char *>(this) + 0x10);
+    vptr = 0x005F6108u;
+    sector = static_cast<int32_t>(sectorId);
+    serial = static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorSerial(sectorId));
+
+    game::ecosector::CEcoSector *const table = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorId];
+    if (table != nullptr)
+        table->SetByte384(0);
+
+    tick = GAME_VAR(uint32_t, 0x007D8950u);
+    /* 0x4F7410 is thiscall with three stack arguments (sector id, parent, the item vector); its ecx is saved and overwritten, so
+       the tick is passed as ecx only to keep the registers the original had */
+    ownedA = reinterpret_cast<void *(CC_THISCALL *)(void *, uint32_t, void *, void *)>(0x004F7410u)(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(tick)), sectorId, static_cast<void *>(parent),
+        reinterpret_cast<char *>(this) + 0x10);
+    /* IAIEcoSectorAI::CreateEcoSectorAI from EconomyAI.dll (the import slot 0x5C1084, stdcall, one argument) */
+    ownedB = reinterpret_cast<void *(CC_STDCALL *)(void *)>(GAME_VAR(void *, 0x005C1084u))(ownedA);
+
+    void *object = ownedB;
+    void **vtable = *reinterpret_cast<void ***>(object);
+    /* slot 4 of the object's vtable, stdcall with the object and the dword at 0x7D8940 (the callee is not known) */
+    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(vtable[4])(object, GAME_VAR(uint32_t, 0x007D8940u));
+    return this;
+}
+
+/* 0x507D00 (cdecl, two arguments: the parent sector, the sector id; ret 0): the free list of the pool at 0x7D2938. The head is a signed
+   index; when it is negative the result is null. Otherwise the head's node gives its next index (+8) as the new head, and the next
+   node's +4 gets -1 (when the next index is not negative). The object at the node's +4 is constructed with Construct. The original's
+   exception frame is not reproduced (it only undoes a failed construction). */
+CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t sectorId)
+{
+    const int32_t head = GAME_VAR(int32_t, AI_ECO_POOL_BASE);
+    if (head < 0)
+        return nullptr;
+    int32_t *node = PoolNode(head);
+    CAIEcoSectorAIEx *object = reinterpret_cast<CAIEcoSectorAIEx *>(reinterpret_cast<char *>(node) + 4);
+    const int32_t next = node[2];
+    GAME_VAR(int32_t, AI_ECO_POOL_BASE) = next;
+    if (next >= 0)
+        PoolNode(next)[1] = -1;
+    return object->Construct(parent, sectorId);
 }
 
 /* 0x507BA0 (thiscall, no arguments; ret 0): the destructor body (see the header). The item vector's copy loop of the original runs
@@ -146,4 +197,20 @@ void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)
 void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(CAIEcoSectorAIEx *self)
 {
     self->Execute();
+}
+
+/* 0x507AC0: thunk to CAIEcoSectorAIEx::Construct (thiscall, two stack arguments, ret 8; eax = this) */
+CAIEcoSectorAIEx *CC_THISCALL S4R_CAIEcoSectorAIEx_Construct(CAIEcoSectorAIEx *self, game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId)
+{
+    CAIEcoSectorAIEx *result = self->Construct(parent, sectorId);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x507D00: thunk to CAIEcoSectorAIEx::Create (cdecl, two arguments, ret 0; eax = the object or null) */
+CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId)
+{
+    CAIEcoSectorAIEx *result = CAIEcoSectorAIEx::Create(parent, sectorId);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

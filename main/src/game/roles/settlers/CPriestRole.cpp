@@ -31,6 +31,7 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "msvc6_stream.h"
+#include "msvc6.h"
 
 using game::simulation::ObjectFlags;
 
@@ -55,8 +56,8 @@ using game::simulation::CObjectList;
 /* the settler flags (ObjectBase::field14) used here */
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-#define ORIG_451D90      ((void (CC_THISCALL *)(void *))0x00451D90)                                   /* ret 0: the base destructor */
-#define ORIG_4B6D30(kind, index) ((int (*)(int, int))0x004B6D30)(kind, index)                           /* cdecl: threshold of (kind, index) */
+/* the global int of CPriestRole::Threshold (its name is not known) */
+#define g_thresholdValue GAME_VAR(int32_t, 0x00795068)
 #define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
 
 namespace game {
@@ -90,11 +91,65 @@ unsigned NextSeed()
 /* 0x451EA0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
 {
-    ORIG_451D90(this);
+    DestroyBody();
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
 }
+
+/* 0x451D90 (thiscall, no arguments; ret 0): the destructor body, see the header. The EH frame of the original is not reproduced: it
+   only cleans up while unwinding, and nothing here throws on the normal path. The list is the queue at +0x30 (sentinel at +0x34,
+   size at +0x38); its nodes are freed without running their task destructors, as the original does. */
+void CPriestRole::DestroyBody()
+{
+    *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005C7E0Cu);   /* the vtable of CPriestRole */
+
+    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[settlerId];
+    if (!settler->HasFlag(game::simulation::ObjectFlags::Held))
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
+
+    if (targetId != 0) {
+        game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+        if (target != nullptr
+            && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt)) {
+            /* the target's virtual slot 31 (0x7C) with the settler's id, thiscall; the callee cleans its argument */
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(target, 31))(target, settler->id);
+        }
+    }
+
+    /* the queue: each node is unlinked and freed (operator delete 0x5AFEF6), the size drops by one; then the sentinel is freed */
+    game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
+    game::tasks::EntityTaskNode *node = sentinel->next;
+    while (node != sentinel) {
+        game::tasks::EntityTaskNode *cur = node;
+        node = node->next;
+        cur->prev->next = cur->next;
+        cur->next->prev = cur->prev;
+        CALL_OPERATOR_DELETE(cur);
+        queue.size -= 1;
+    }
+    CALL_OPERATOR_DELETE(sentinel);
+    queue.sentinel = nullptr;
+    queue.size = 0;
+
+    /* the base destructor body of ISelectableSettlerRole (0x452CB0), which stores the base vtable */
+    ResetBaseVtable();
+}
+
+/* 0x4B6D30 (cdecl, two arguments: the race kind and the index; ret 0): see the header. The result is eax, which Slot7 and LogicStep
+   read. */
+int32_t CPriestRole::Threshold(uint32_t kind, int32_t index)
+{
+    if ((kind == 2 && index == 4) || (kind == 4 && index == 7))
+        return 0x800;
+    const int32_t value = g_thresholdValue;
+    if (value < 5)
+        return 5;
+    if (value > 50)
+        return 50;
+    return value;
+}
+
 
 /* 0x451EC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load), see the header.
    The byte +0x30 is copied from the stale stream slot (BUGS.md row 140). The EH cleanup frame of the original (0x5B3634) is
@@ -198,7 +253,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         MovingOf(settler).action = game::EntityAction::Walk;
 
         if (target3C != -1) {
-            int threshold = ORIG_4B6D30(static_cast<unsigned>(settler->Race()), target3C);
+            int threshold = Threshold(static_cast<unsigned>(settler->Race()), target3C);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
@@ -387,6 +442,21 @@ void CPriestRole::Dump(msvc6::OStream &stream)
 }
 }
 
+/* 0x451D90: thunk to CPriestRole::DestroyBody (thiscall, ret 0) */
+CC_THISCALL void S4R_CPriestRole_DestroyBody(game::roles::settlers::CPriestRole *self)
+{
+    self->DestroyBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B6D30: thunk to CPriestRole::Threshold (cdecl, ret 0; returns the eax of the original) */
+CC_CDECL int32_t S4R_CPriestRole_Threshold(uint32_t kind, int32_t index)
+{
+    const int32_t result = game::roles::settlers::CPriestRole::Threshold(kind, index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL void S4R_CPriestRole_QueueStep(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler)
 {
     self->QueueStep(settler);
@@ -480,7 +550,7 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
         MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
         if (target3C != -1) {
-            int threshold = ORIG_4B6D30(static_cast<unsigned>(settler->Race()), target3C);
+            int threshold = Threshold(static_cast<unsigned>(settler->Race()), target3C);
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();

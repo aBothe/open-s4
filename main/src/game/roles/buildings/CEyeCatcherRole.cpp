@@ -99,7 +99,7 @@ void game::roles::buildings::CEyeCatcherRole::StepAndDraw(game::simulation::CBui
    argument, this in ECX). Then the role's slot 22 is called with the object and 0 when bit 9 of the object's word at +0x14 is set. */
 void CEyeCatcherRole::Slot6(game::simulation::ObjectBase *object)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
+    RoleBaseInit(this, object);                                   /* 0x42A160 */
     if (object->HasFlag(ObjectFlags::Selected)) {
         void **vt = *reinterpret_cast<void ***>(this);
         ((void (CC_THISCALL *)(void *, void *, int))vt[22])(this, object, 0);

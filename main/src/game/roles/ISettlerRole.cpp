@@ -287,8 +287,16 @@ static uint32_t TeamOfPlayer(unsigned player)
     return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008076DCu + 4u * player));
 }
 
+/* 0x4530E0 (stdcall, the settler; ret 4; eax = the settler at the ret): bit 28 set, 0x30000 cleared */
+game::simulation::ObjectBase *ISettlerRole::ClearAreaWatchFlags(game::simulation::ObjectBase *settler)
+{
+    settler->RemoveFlag(game::simulation::ObjectFlags::Bit16 | game::simulation::ObjectFlags::Bit17);
+    settler->AddFlag(game::simulation::ObjectFlags::Bit28);
+    return settler;
+}
+
 /* 0x452FF0 (thiscall, the settler; ret 4): the area watch, see the header. The enemy checks are the area check 0x51CDB0 (rebuilt,
-   S4R_AIMapCell_EnemyInArea_51CDB0); the clear 0x4530E0 (not rebuilt) is called by its address. */
+   S4R_AIMapCell_EnemyInArea_51CDB0); the clear is ClearAreaWatchFlags (0x4530E0; the original's caller ignores its eax). */
 int32_t ISettlerRole::WatchAreaInterval(game::simulation::ObjectBase *settler)
 {
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
@@ -302,7 +310,7 @@ int32_t ISettlerRole::WatchAreaInterval(game::simulation::ObjectBase *settler)
     if (!settler->HasFlag(game::simulation::ObjectFlags::Bit28)) {
         if (cellTeam == TeamOfPlayer(static_cast<unsigned>(player)) || cellTeam == 0) {
             if (!S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 15, 0x3C, player))
-                ((void (CC_STDCALL *)(game::simulation::ObjectBase *))0x004530E0)(settler);
+                ClearAreaWatchFlags(settler);
         }
     } else {
         if (S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 6, 0x3C, player))
@@ -634,6 +642,14 @@ void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *s
 game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_SetAreaWatchFlags(game::simulation::ObjectBase *settler)
 {
     game::simulation::ObjectBase *result = game::roles::ISettlerRole::SetAreaWatchFlags(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4530E0: thunk to ISettlerRole::ClearAreaWatchFlags (stdcall, one argument, ret 4; eax = the settler) */
+game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_ClearAreaWatchFlags(game::simulation::ObjectBase *settler)
+{
+    game::simulation::ObjectBase *result = game::roles::ISettlerRole::ClearAreaWatchFlags(settler);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -852,12 +852,11 @@ CC_THISCALL void S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CS
 
 /* ===== 0x45B8C0: the soldier's slot 7 (the settler's attack step; the primary vtable 0x5C967C at +0x1C, shared with CSaboteurRole) ===== */
 
-/* the mixin's secondary virtual slot 0 is not used here: 0x47D3B0 (thiscall on the mixin, two arguments: the settler and the
-   object; ret 8; returns al; not rebuilt) */
+/* the mixin's secondary virtual slot 0 is not used here: 0x47D3B0 (CWarriorBehavior::Accepts, thiscall on the mixin, two arguments:
+   the settler and the object; ret 8; returns al) */
 static bool SoldierCanHit(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
 {
-    return ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::simulation::ObjectBase *))0x0047D3B0)(
-               mixin, settler, obj) != 0;
+    return mixin->Accepts(settler, obj);
 }
 
 /* 0x47B780 (thiscall on the mixin, three arguments: the settler, the tick, 0; ret 0xC; returns eax; not rebuilt) */

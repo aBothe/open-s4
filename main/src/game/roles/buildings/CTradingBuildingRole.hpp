@@ -413,6 +413,22 @@ public:
        table1D6 value). Finally, when v is nonzero, 0x4420A0 (index, v) runs. */
     void RefreshTable1D6Entry(uint32_t index);
 
+    /* 0x43F7A0 (one stack argument: the ship type; ret 4; ecx unused; static): al = 1 for the types 1, 2 and 3, else 0. */
+    static uint8_t IsActiveShipType(uint32_t shipType);
+
+    /* 0x4420A0 (thiscall, two arguments: the index and the kind; ret 8; not virtual). For each id of pileIds (the count is the footprint's
+       tradePileCount, re-read at every step) whose object is a pile (kind 0x10, else null: the role read faults, as the original does):
+       kind 8 with State 3 and slot 15 equal to the index runs ReleaseTaskLists on the pile, SetState(2), table22C[index] = 0,
+       table201[index] = 0 and SetCounter(0). Kind 4 only reads the State. Returns the loop count (the eax at the ret: the count when it
+       is positive, else 0). The name is a guess. */
+    int32_t ApplyIndexKind(uint32_t index, uint32_t kind);
+
+    /* 0x441BA0 (thiscall, one argument: the building, may be null; ret 4; returns the signed sum in eax). 0 for a null building or when
+       list2AC is null. Else 0x4B0CB0 collects the slots of the building into a block; for each 8-byte entry (its first dword is not
+       read), each id word of the BUILDING's role pileIds (the count comes from this footprint: the original mixes the two, kept)
+       whose object is a pile (kind 0x10) with slot 15 equal to the entry's second dword adds its slot 10 value. The block is freed. */
+    int32_t SumMatchedPileSlot10(game::simulation::ObjectBase *building);
+
     /* fields after the interface's 0x178 bytes; only those used by rebuilt code are named */
     game::buildings::BuildingFootprint *footprint; /* +0x178 */
     uint16_t  word17C;                             /* +0x17C */
@@ -574,5 +590,8 @@ int32_t CC_THISCALL S4R_CTradingBuildingRole_PlaceKeyOnPiles(game::roles::buildi
 void CC_THISCALL S4R_CTradingBuildingRole_ServeCarrierGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440F30 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4417C0 (ret 4) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasShipAssigned(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F440 (ret 0) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_IsActiveShipType(void *unusedEcx, uint32_t shipType); /* 0x43F7A0 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_ApplyIndexKind(game::roles::buildings::CTradingBuildingRole *self, uint32_t index, uint32_t kind); /* 0x4420A0 (ret 8) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumMatchedPileSlot10(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *building); /* 0x441BA0 (ret 4) */
 
 #endif

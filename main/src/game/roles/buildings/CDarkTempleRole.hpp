@@ -85,6 +85,18 @@ public:
        and 0; returns its eax */
     uint32_t SearchPlayerKind35(game::simulation::ObjectBase *building);
 
+    /* 0x42E610 (thiscall, two arguments: the building and the settler id; ret 8; not virtual): the building's virtual slot 29 (0x74)
+       gets the settler id (the call that GiveOwnIdTo makes; the callee cleans its argument), then counters[3] (+0x18C) goes up by
+       one. Returns the new counter (the original's eax); SettlerTakesBuilding does not read it. */
+    int32_t CountVisit(game::simulation::ObjectBase *building, uint32_t settlerId);
+
+    /* 0x42EE30 (thiscall, three arguments: the player, the kind and the flag; ret 0xC; not virtual): places a settler of the kind at
+       the cell of typeKey (+0x17C, x low word, y high word). The cell's object word selects a record at 0x9040FC; its low word is the
+       key. 0x457D50 (stdcall, x, y and 0; not rebuilt) decides; when it is false, 0x457DE0 (stdcall, not rebuilt: x and y by pointer,
+       the key, 0x22) decides, and false there returns 0. Then CSettlers::AddSettler (0x4551D0) with (x, y, player, kind, flag). Its
+       eax is the result (the caller SearchPlayerKind35 returns it). */
+    uint32_t PlaceSettler(uint32_t player, uint32_t kind, uint32_t flag);
+
     /* 0x42F650 (stdcall-like, one argument: the object; ret 4; static): the settlers of the object's player (kind 0x37) get the
        virtual calls described in the .cpp; returns the original's eax */
     static uint32_t NotifyOwnerSettlers(game::simulation::ObjectBase *obj);
@@ -161,5 +173,7 @@ uint8_t CC_THISCALL S4R_CDarkTempleRole_Slot19(game::roles::buildings::CDarkTemp
 uint32_t CC_THISCALL S4R_CDarkTempleRole_ChooseAndSpendCounter(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *obj); /* 0x42EEE0 */
 uint32_t CC_THISCALL S4R_CDarkTempleRole_SearchPlayerKind35(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building); /* 0x42F630 */
 uint32_t CC_STDCALL S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::ObjectBase *obj); /* 0x42F650 (stdcall, ret 4) */
+int32_t CC_THISCALL S4R_CDarkTempleRole_CountVisit(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building, uint32_t settlerId); /* 0x42E610 (ret 8) */
+uint32_t CC_THISCALL S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CDarkTempleRole *self, uint32_t player, uint32_t kind, uint32_t flag); /* 0x42EE30 (ret 0xC) */
 
 #endif

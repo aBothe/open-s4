@@ -129,31 +129,48 @@ uint32_t CEcoPointerList::CountByKind(uint32_t kind) const
     return 0;
 }
 
-/* 0x4FE360 (ret 4): node = Lookup(key). The elements are walked in order: an element equal to node is removed by 0x4FE2F0 (thiscall,
-   the index, called by address), and that call's bool is the result; an element whose subtree holds node (0x4FE670, called by
-   address, thiscall with this as ecx, the element and node as stack arguments, ret 8) gives true. Otherwise false. */
+/* 0x4FE2F0 (thiscall, one argument, ret 4): the element at index (At, which checks the range) is null: false. Otherwise it is destroyed
+   (CEcoTreeNode::Destroy) and freed with the cdecl delete (0x5AFEF6). The last element then takes its slot (begin[index] = the last one,
+   computed after the free from Size()), and end moves back by one element. The original's copy loop after that starts at its end and
+   ends at once, so it runs no step and is not reproduced. The original's stack store of the new end into the argument slot is dead. */
+bool CEcoPointerList::RemoveAt(int32_t index)
+{
+    const uint32_t element = At(index);
+    if (element == 0)
+        return false;
+    reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(element))->Destroy();
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+    const int32_t last = static_cast<int32_t>(Size()) - 1;
+    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin));
+    words[index] = words[last];
+    end -= 4;
+    return true;
+}
+
+/* 0x4FE360 (ret 4): node = Lookup(key). The elements are walked in order: an element equal to node is removed by RemoveAt, and that
+   call's bool is the result; an element whose subtree holds node (CEcoTreeNode::RemoveFromSubtree, 0x4FE670) gives true. Otherwise false. */
 bool CEcoPointerList::RemoveLookupMatch(const LookupKey *key)
 {
     const uint32_t node = Lookup(key->kind, key->x, key->y);
     for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
         const uint32_t element = At(i);
         if (element == node)
-            return reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FE2F0)(this, i);
-        if (reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t, uint32_t)>(0x004FE670)(this, element, node))
+            return RemoveAt(i);
+        if (reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(element))->RemoveFromSubtree(node))
             return true;
     }
     return false;
 }
 
-/* 0x4FE0F0 (ret 0): each non-null element is destroyed by 0x4FD920 (thiscall, called by address) and freed with the cdecl delete
-   (0x5AFEF6). The storage at begin is then freed, and begin, end and storageEnd are zeroed. The original's end is set to begin
-   before the free; the free does not read the list, so that store is not kept. */
+/* 0x4FE0F0 (ret 0): each non-null element is destroyed (CEcoTreeNode::Destroy) and freed with the cdecl delete (0x5AFEF6). The storage
+   at begin is then freed, and begin, end and storageEnd are zeroed. The original's end is set to begin before the free; the free does
+   not read the list, so that store is not kept. */
 void CEcoPointerList::ReleaseNodes()
 {
     for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
         const uint32_t element = At(i);
         if (element != 0) {
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FD920)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+            reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(element))->Destroy();
             reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
         }
     }
@@ -195,6 +212,22 @@ uint32_t CC_THISCALL S4R_CEcoPointerList_CountByKind(const game::ecosector::CEco
     const uint32_t count = self->CountByKind(kind);
     S4R_NO_TAIL_JUMP();
     return count;
+}
+
+bool CC_THISCALL S4R_CEcoPointerList_RemoveAt(game::ecosector::CEcoPointerList *self, int32_t index)
+{
+    const bool removed = self->RemoveAt(index);
+    S4R_NO_TAIL_JUMP();
+    return removed;
+}
+
+/* 0x4FE670 hook: the original's list ecx is not read by the search, so the thunk passes the element and the target on to the node */
+bool CC_THISCALL S4R_CEcoPointerList_RemoveFromSubtree(void *list, uint32_t element, uint32_t target)
+{
+    (void)list;
+    const bool removed = reinterpret_cast<game::ecosector::CEcoTreeNode *>(static_cast<uintptr_t>(element))->RemoveFromSubtree(target);
+    S4R_NO_TAIL_JUMP();
+    return removed;
 }
 
 bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key)

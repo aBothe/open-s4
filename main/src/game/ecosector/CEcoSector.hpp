@@ -30,11 +30,18 @@ public:
        gets 1 more (AddToWord24(slot, 1)). The name is a guess from the one caller (CCarrierRole, the sector's count of a settler). */
     void PushCounted(int slot, unsigned id);
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
+    /* 0x49B4E0 (thiscall, two stack arguments: the owner and the id; ret 8): the index of the first 8-byte pair of v1A8 whose first
+       dword is owner and whose second is id; -1 when there is none. A vector whose byte size has no bit above 2 set (0 to 7 bytes)
+       gives -1 at once, as does a null begin. */
+    int32_t FindPairV1A8(uint32_t owner, uint32_t id);
     /* 0x49AD10 (thiscall, two stack arguments: the owner, the pile id; ret 8; returns true when a pair was removed). The index of the pair
-       (owner, id) in v1A8 comes from 0x49B4E0 (not rebuilt; -1 when none). The last pair (8-byte items, count from the begin and end of
+       (owner, id) in v1A8 comes from FindPairV1A8 (0x49B4E0). The last pair (8-byte items, count from the begin and end of
        v1A8) takes the index's place and the end moves back by one pair. The original's copy loop after that starts at the end and
        ends at once: it runs no step and is not reproduced. */
     uint8_t RemovePairV1A8(uint32_t owner, uint32_t id);
+    /* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al): the index of the triple (12-byte records of v1B8)
+       comes from 0x49B550 (not rebuilt; -1 when none). The last record takes the index's place and the end goes back by one record. */
+    bool RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
     void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
     /* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8): 0 for a kind outside 1 to 0x2A; part 0 gives the stock
        word (+0x2AC), part 1 the word of +0x302, any other part the sum of the two (zero-extended words). */
@@ -203,6 +210,8 @@ static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
+uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B010, ret 0xC */
+int32_t CC_THISCALL S4R_CEcoSector_FindPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49B4E0, ret 8 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(game::ecosector::CEcoSector *self, uint32_t key); /* 0x49C2C0 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49BF00 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49C310 */

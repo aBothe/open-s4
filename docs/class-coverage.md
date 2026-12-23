@@ -44,12 +44,12 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIDarkTribe | 5F5790 | covered (declared, hooked) | game/ai/darktribe/CAIDarkTribe.hpp | 38 |
 | CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/players/CAIDarkTribePlayerAI.hpp | 5 |
 | CAIDarkTribeSectorAI | 5F7178 | covered (declared, hooked) | game/ai/sectors/CAIDarkTribeSectorAI.hpp | 9 |
-| CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/sectors/CAIEcoSectorAIEx.hpp | 3 |
+| CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/sectors/CAIEcoSectorAIEx.hpp | 5 |
 | CAIEntityInfoEx | 5F61FC | covered (declared, hooked) | game/ai/entities/CAIEntityInfoEx.hpp | 1 |
 | CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/entities/CAIEntityInfoTower.hpp | 3 |
 | CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 6 |
 | CAIGoalCache | 5F73FC | covered (declared, hooked) | game/ai/CAIGoalCache.hpp | 2 |
-| CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 31 |
+| CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 32 |
 | CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/players/CAINormalPlayerAI.hpp | 3 |
 | CAINormalSectorAI | 5F7324 | covered (declared, hooked) | game/ai/sectors/CAINormalSectorAI.hpp | 21 |
 | CAIPlayerAI | 5F6924 | covered (declared, hooked) | game/ai/players/CAIPlayerAI.hpp | 9 |
@@ -100,17 +100,17 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 20 |
 | CDarkGardenerRole | 5C6A60 | covered (declared, hooked) | game/roles/settlers/CDarkGardenerRole.hpp | 14 |
 | CDarkMushroomFarmRole | 5C4908 | covered (declared, hooked) | game/roles/buildings/CDarkMushroomFarmRole.hpp | 19 |
-| CDarkTempleRole | 5C540C | covered (declared, hooked) | game/roles/buildings/CDarkTempleRole.hpp | 20 |
-| CDarkTribe | 5D69E0 | covered (declared, hooked) | game/CDarkTribe.hpp | 13 |
+| CDarkTempleRole | 5C540C | covered (declared, hooked) | game/roles/buildings/CDarkTempleRole.hpp | 22 |
+| CDarkTribe | 5D69E0 | covered (declared, hooked) | game/CDarkTribe.hpp | 14 |
 | CDecoObject | 5C25A4 | covered (declared, hooked) | game/objects/CDecoObject.hpp | 19 |
 | CDeliverPileRole | 5C3958 | covered (declared, hooked) | game/roles/piles/CDeliverPileRole.hpp | 8 |
 | CDestructor | 5D6AE0 | not declared |  | 0 |
 | CDiggerRole | 5C6BBC | covered (declared, hooked) | game/roles/settlers/CDiggerRole.hpp | 14 |
 | CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 41 |
 | CDoorRole | 5C6EA4 | covered (declared, hooked) | game/roles/settlers/CDoorRole.hpp | 16 |
-| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 94 |
+| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 95 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
-| CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 36 |
+| CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 38 |
 | CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 44 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | covered (declared, hooked) | game/tasks/CEntityEvent.hpp | 4 |
@@ -133,7 +133,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFutureEvents | 5D71A0 | covered (declared, hooked) | CFutureEvents.hpp | 11 |
 | CGame_InitNetwork | 603D50 | covered (declared, hooked) | CGame_InitNetwork.hpp | 3 |
 | CGameChunkGeneral | 5D91B0 | covered (declared, hooked) | game/savegame/CGameChunkGeneral.hpp | 1 |
-| CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 12 |
+| CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 14 |
 | CGameScriptManager | 5CC810 | covered (declared, hooked) | game/script/CGameScriptManager.hpp | 17 |
 | CGameState | 5D816C | covered (declared, hooked) | game/states/CGameState.hpp | 5 |
 | CGameStateEventHandle | 5DC640 | not declared |  | 0 |
@@ -192,7 +192,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPortGoodsOutBarInfo | 5D74EC | covered (declared, hooked) | game/info/CPortGoodsOutBarInfo.hpp | 2 |
 | CPortGoodsTradeBarInfo | 5D74F8 | covered (declared, hooked) | game/info/CPortGoodsTradeBarInfo.hpp | 2 |
 | CPortInfo | 5D73CC | covered (declared, hooked) | game/info/CPortInfo.hpp | 2 |
-| CPriestRole | 5C7E0C | covered (declared, hooked) | game/roles/settlers/CPriestRole.hpp | 13 |
+| CPriestRole | 5C7E0C | covered (declared, hooked) | game/roles/settlers/CPriestRole.hpp | 15 |
 | CProductionBuildingRole | 5C4DAC | covered (declared, hooked) | game/roles/buildings/CProductionBuildingRole.hpp | 19 |
 | CProductionPileRole | 5C3C20 | covered (declared, hooked) | game/roles/piles/CProductionPileRole.hpp | 7 |
 | CRandomMaps | 5E8EF8 | covered (declared, hooked) | CRandomMaps.hpp | 17 |
@@ -207,7 +207,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CS4MemChunk | 5C1E90 | not declared |  | 0 |
 | CSaboteurRole | 5C7F68 | covered (declared, hooked) | game/roles/settlers/CSaboteurRole.hpp | 9 |
 | CScriptManager | 5D6724 | covered (declared, hooked) | game/script/CScriptManager.hpp | 3 |
-| CSettler | 5C8238 | covered (declared, hooked) | game/objects/CSettler.hpp | 25 |
+| CSettler | 5C8238 | covered (declared, hooked) | game/objects/CSettler.hpp | 26 |
 | CSettlerProductionInfo | 5D745C | covered (declared, hooked) | game/info/CSettlerProductionInfo.hpp | 2 |
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
 | CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/objects/CShadowHerb.hpp | 8 |
@@ -264,12 +264,12 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateXMD3Briefing | 5DA740 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Briefing.hpp | 4 |
 | CStateXMD3Campaigns | 5DA824 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Campaigns.hpp | 4 |
 | CStaticConfigVarInt | 5C6E78 | covered (declared, hooked) | config/CConfigVar.hpp | 3 |
-| CStatistic | 5D7D1C | covered (declared, hooked) | game/statistics/CStatistic.hpp | 40 |
+| CStatistic | 5D7D1C | covered (declared, hooked) | game/statistics/CStatistic.hpp | 42 |
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/statistics/CStatisticArchive.hpp | 5 |
 | CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 2 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
 | CStone | 5C2CF4 | covered (declared, hooked) | game/objects/CStone.hpp | 10 |
-| CStorageBuildingRole | 5C6244 | covered (declared, hooked) | game/roles/buildings/CStorageBuildingRole.hpp | 22 |
+| CStorageBuildingRole | 5C6244 | covered (declared, hooked) | game/roles/buildings/CStorageBuildingRole.hpp | 23 |
 | CStorageInfo | 5D73D8 | covered (declared, hooked) | game/info/CStorageInfo.hpp | 2 |
 | CStoragePileRole | 5C3BCC | covered (declared, hooked) | game/roles/piles/CStoragePileRole.hpp | 4 |
 | CStorageSideBarInfo | 5D7510 | covered (declared, hooked) | game/info/CStorageSideBarInfo.hpp | 2 |
@@ -283,7 +283,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 19 |
 | CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 6 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 26 |
-| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 75 |
+| CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 78 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 26 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 10 |
@@ -305,7 +305,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CWalkingNormal | 5F93C8 | covered (declared, hooked) | game/movement/CWalkingNormal.hpp | 3 |
 | CWalkingShip | 5F94AC | covered (declared, hooked) | game/movement/ship/CWalkingShip.hpp | 7 |
 | CWalkingWorker | 5F9414 | covered (declared, hooked) | game/movement/CWalkingWorker.hpp | 6 |
-| CWarriorBehavior | 5CC704 | covered (declared, hooked) | game/roles/CWarriorBehavior.hpp | 2 |
+| CWarriorBehavior | 5CC704 | covered (declared, hooked) | game/roles/CWarriorBehavior.hpp | 3 |
 | CWarShip | 5CB238 | covered (declared, hooked) | game/objects/CWarShip.hpp | 12 |
 | CWeaponSideBarInfo | 5D74E0 | covered (declared, hooked) | game/info/CWeaponSideBarInfo.hpp | 2 |
 | CWheeler | 5CB800 | covered (declared, hooked) | game/objects/CWheeler.hpp | 7 |
@@ -319,7 +319,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IAISectorAI | 5F7090 | not declared |  | 0 |
 | IAIUnknown | 5F6114 | not declared |  | 0 |
 | IAnimatedEntity | 5C2530 | covered (declared, hooked) | game/objects/IAnimatedEntity.hpp | 2 |
-| IBuildingRole | 5C4244 | covered (declared, hooked) | game/roles/IBuildingRole.hpp | 23 |
+| IBuildingRole | 5C4244 | covered (declared, hooked) | game/roles/IBuildingRole.hpp | 24 |
 | IDecoObject | 5C24AC | not declared |  | 0 |
 | IEntity | 5CBEE0 | not declared |  | 0 |
 | IEventEngine | 604958 | covered (declared, hooked) | engine/IEventEngine.hpp | 1 |
@@ -335,7 +335,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IS4ChunkObject | 5CC820 | not declared |  | 0 |
 | IScriptFile | 5D6634 | covered (declared, hooked) | game/script/IScriptFile.hpp | 2 |
 | ISelectableSettlerRole | 5C80DC | covered (declared, hooked) | game/roles/ISelectableSettlerRole.hpp | 10 |
-| ISettlerRole | 5C67A8 | covered (declared, hooked) | game/roles/ISettlerRole.hpp | 42 |
+| ISettlerRole | 5C67A8 | covered (declared, hooked) | game/roles/ISettlerRole.hpp | 43 |
 | ISimpleNet | 604518 | not declared |  | 0 |
 | ISoundEngine | 5E879C | covered (declared, hooked) | engine/ISoundEngine.hpp | 1 |
 | istrstream | 5C91A0 | not declared |  | 0 |

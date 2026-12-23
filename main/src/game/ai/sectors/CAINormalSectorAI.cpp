@@ -50,6 +50,7 @@
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -656,7 +657,7 @@ bool CAINormalSectorAI::OwnsSectorStrongly(uint32_t key)
 
 /* 0x513B00 (thiscall, two stack arguments: the key and the value, ret 8): AddChild. The pair must pass SerialMatches; the children
    are pruned; a key that is already a child is left alone; the sector of the key must be this object's sector number; the
-   sector must pass OwnsSectorStrongly. The child made by 0x507D00 (the original, cdecl: this, then the key) is stored at the
+   sector must pass OwnsSectorStrongly. The child made by 0x507D00 (CAIEcoSectorAIEx::Create, rebuilt) is stored at the
    count, and the count rises by one. */
 void CAINormalSectorAI::AddChild(uint32_t key, uint32_t value)
 {
@@ -671,7 +672,7 @@ void CAINormalSectorAI::AddChild(uint32_t key, uint32_t value)
         return;
     if (!OwnsSectorStrongly(key))
         return;
-    void *child = ((void *(CC_CDECL *)(CAINormalSectorAI *, uint32_t))0x00507D00)(this, key);
+    void *child = CAIEcoSectorAIEx::Create(this, key);
     int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
     reinterpret_cast<void **>(self + kChildren)[count] = child;
     ++count;

@@ -124,6 +124,12 @@ public:
        0x49AB10 (owner, id); the pile's kind becomes 0, and its role gets SetCounter(0) and SetState(0). See the .cpp */
     void ReleaseListedPile(uint32_t id);
 
+    /* 0x43B040 (thiscall, one argument: the pile id; ret 4; void in its callers): the id is searched in the listed ids (count: byte +0x39,
+       signed, read once). When found, the pile's trade role gives State (0x41CB60): 0 runs RemovePairV1A8 on the owner's sector (owner, id);
+       1 or 2 (State read again) runs RemoveTripleV1B8 (owner, id, slot 15 value). The owner's sector is the table entry of 0x7798A4 for the
+       owner's CellRecordHighWord (0x4202D0; the owner is not checked for its kind). An owner id of 0 returns first. The name is a guess. */
+    void ClearListedPile(uint32_t id);
+
     /* 0x43AED0 (thiscall, one argument: the sector index; ret 4): the sector of the index (0x7798A4) gets, for each listed pile, 0x49AB10 when
        the pile's role state is 0 (owner, id), else 0x49ADA0 (owner, id, slot 15 value) when the state is 1 or 2; then 0x49B0D0 (owner, index)
        for each index 1 to 42 whose byte in field180 is not zero. (The name is a guess from the calls.) */
@@ -181,6 +187,7 @@ void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CS
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdToRelease(game::roles::buildings::CStorageBuildingRole *self, uint32_t key); /* 0x43AC20 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B120 (ret 4) */
+void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B040 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_RefreshSectorEntries(game::roles::buildings::CStorageBuildingRole *self, uint32_t sectorIndex); /* 0x43AED0 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_SendSideBarInfo(game::roles::buildings::CStorageBuildingRole *self, game::info::CStorageSideBarInfo *info, uint8_t flag); /* 0x43A630 (ret 8) */
 

@@ -17,6 +17,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
@@ -28,7 +29,6 @@ using game::simulation::ObjectFlags;
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
 #define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
 
-#define ORIG_KIND_CALL       ((void (CC_CDECL *)(unsigned))0x004B7480)                        /* cdecl(kind), ret 0 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -129,7 +129,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);                                       /* 0x42A160 */
     active = 3;
-    ORIG_KIND_CALL(obj->Player());                                     /* 0x4B7480 */
+    game::statistics::CStatistic::AddClampedAmountB(obj->Player());   /* 0x4B7480; the eax is not read */
     if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
     obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
@@ -157,9 +157,9 @@ void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
     uint32_t target = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->point48);
     int x = (int)(target & 0xFFFF);
     int y = (int)((int32_t)target >> 16);
-    int kind = obj->Player();
+    int player = obj->Player();
     int entryValue = static_cast<int8_t>(entry[0x1DE]);
-    game::simulation::CSettlers::Instance().PlaceOrder(x, y, kind, entryValue, 1, 2); /* 0x455370, original */
+    game::simulation::CSettlers::Instance().PlaceOrder(x, y, player, entryValue, 1, 2); /* 0x455370: the player, then the kind */
     orders17C = (uint8_t)(orders17C + 1);
 }
 

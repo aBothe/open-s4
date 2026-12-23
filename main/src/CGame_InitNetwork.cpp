@@ -74,7 +74,7 @@ bool CGame_InitNetwork::PumpFrame()
     }
     game::net::CNetGame *const net = game::net::CNetGame::Current();
     if (net != nullptr)
-        ((bool(CC_THISCALL *)(void *))0x0057C860)(net);
+        net->Poll();
     return true;
 }
 

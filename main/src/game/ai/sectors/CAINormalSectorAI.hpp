@@ -75,7 +75,7 @@ public:
     bool OwnsSectorStrongly(uint32_t key);
     /* 0x513B00 (thiscall, two stack arguments: the key and the value, ret 8): AddChild. Nothing happens unless SerialMatches holds
        for the pair, the key is not yet a child after PruneChildren, the sector of the key is this object's sector number
-       (kSectorNumber) and OwnsSectorStrongly holds. Then the child made by 0x507D00 (the original, cdecl: this, the key) is appended. */
+       (kSectorNumber) and OwnsSectorStrongly holds. Then the child made by 0x507D00 (CAIEcoSectorAIEx::Create) is appended. */
     void AddChild(uint32_t key, uint32_t value);
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable

@@ -27,6 +27,11 @@ public:
        the state to the object's notify slot (see CWarriorBehavior.cpp). */
     void Init(game::simulation::ObjectBase *obj, int target, unsigned flags);
 
+    /* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al): the target test
+       of the warrior (and of the catapult and the warship mixins, which share its layout: not verified here). The record's dword
+       at +0x14 and the search mask of the settler's player decide it; see CWarriorBehavior.cpp. */
+    bool Accepts(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry);
+
     void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
     uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
     uint8_t mode;         /* +0x08: the mode (0 default, 1, 4, 5 special, 6, 7) */
@@ -53,5 +58,7 @@ static_assert(offsetof(CWarriorBehavior, field14) == 0x14, "field14");
 game::roles::CWarriorBehavior *CC_THISCALL S4R_CWarriorBehavior_Construct(game::roles::CWarriorBehavior *self);
 void CC_THISCALL S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *obj,
                                            int target, unsigned flags);
+bool CC_THISCALL S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              game::simulation::ObjectBase *entry); /* 0x47D3B0 (ret 8) */
 
 #endif

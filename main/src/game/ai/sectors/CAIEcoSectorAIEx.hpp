@@ -1,10 +1,12 @@
 /* game/ai/CAIEcoSectorAIEx.hpp - CAIEcoSectorAIEx (vtable 0x5F6108; the RTTI name "CAIEcoSectorAIEx" is in the exe): the AI
-   of one eco sector of a player. It holds an eco sector id (+4), its player (+8), a list of 16-byte items (+0x1C, +0x20,
-   +0x24: begin, end, capacity) and two owned objects: +0x28 (released with flag 1 by the body) and +0x2C (run by Execute
-   and released by the body). Its pool at 0x7D2938 keeps free slots in a list (the slot's +8 is the next one).
-   Rebuilt: the two virtual slots. Slot 0 (0x507DA0) is the deleting destructor: it runs the body (0x507BA0, kept as a
-   call) and returns the object's slot to the pool. Slot 1 (0x507C60) is Execute: when the eco sector belongs to the
-   player (0x509790, kept as a call) it writes the sync trace line before and after the run of the object at +0x2C.
+   of one eco sector of a player. It holds an eco sector id (+4), the sector's serial (+8, SerialMatches compares it with the
+   sector's serial), a list of 16-byte items (+0x1C, +0x20, +0x24: begin, end, capacity) and two owned objects: +0x28 (released
+   with flag 1 by the body) and +0x2C (run by Execute and released by the body). Its pool at 0x7D2938 keeps free slots in a list
+   (the slot's +8 is the next one). The child records of CAINormalSectorAI are objects of this class (the same vtable).
+   Rebuilt: the two virtual slots, the constructor (0x507AC0, Construct) and the pool allocation (0x507D00, Create). Slot 0
+   (0x507DA0) is the deleting destructor: it runs the body (0x507BA0, kept as a call) and returns the object's slot to the pool.
+   Slot 1 (0x507C60) is Execute: when SerialMatches holds for the sector and the serial (0x509790, kept as a call) it writes the
+   sync trace line before and after the run of the object at +0x2C.
    Both slots are stdcall with the object on the stack (ret 4). The field names are guesses from the code.
    The class has no base. Namespace game::ai. */
 #ifndef S4R_CAIECOSECTORAIEX_HPP
@@ -13,11 +15,25 @@
 #include "msvc6.h"
 
 namespace game::ai::sectors {
+class CAINormalSectorAI;
+
 class CAIEcoSectorAIEx {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     static void DeletingDtor(CAIEcoSectorAIEx *self);                    /* 0x507DA0 (slot 0), ret 4 */
     void Execute();                                                      /* 0x507C60 (slot 1), ret 4 */
+    /* 0x507AC0 (thiscall, two stack arguments: the parent sector and the sector id; ret 8; returns this): the constructor.
+     * Sets the vptr 0x5F6114, then 0x509C10 (thiscall on this + 0x10, not rebuilt: the item vector), then the vptr 0x5F6108.
+     * The sector id goes to +4 and SectorSerial (0x5097C0) to +8. When the table entry 0x7798A4[id] is not null, its
+     * SetByte384(0) runs. The AI tick (the dword at 0x7D8950) goes to +0xC. ownedA (+0x28) = 0x4F7410(id, parent, this + 0x10)
+     * (thiscall with the tick as ecx, which the callee does not read; ret 0xC). ownedB (+0x2C) = IAIEcoSectorAI::CreateEcoSectorAI
+     * (IAT 0x5C1084, stdcall, one argument: ownedA). Then slot 4 of ownedB's vtable runs stdcall with (ownedB, the dword at 0x7D8940).
+     * The original's exception frame is not reproduced: it only cleans up a failed construction. */
+    CAIEcoSectorAIEx *Construct(CAINormalSectorAI *parent, uint32_t sectorId);
+    /* 0x507D00 (cdecl, two arguments: the parent sector and the sector id; ret 0): takes the head of the free list at 0x7D2938 (a
+     * signed index; the node is 48 bytes; its +8 is the next index), gives the next index's +4 the value -1, and constructs the object
+     * at the node's +4 with Construct. Returns it, or null when the list is empty. The exception frame is not reproduced. */
+    static CAIEcoSectorAIEx *Create(CAINormalSectorAI *parent, uint32_t sectorId);
     /* 0x507BA0 (thiscall, no arguments; ret 0): the body of the destructor. Sets the vtable 0x5F6108; releases the owned object at
      * +0x2C (its vtable slot 0, stdcall with the object) and the one at +0x28 (its vtable slot 1, thiscall with flag 1); then clears
      * the item vector (end = begin, the count +0x14 zero) and frees its block (begin). The original's exception frame is not
@@ -26,8 +42,9 @@ public:
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6108 (the body sets it) */
     int32_t  sector;        /* +0x04: the eco sector id (an index of the table at 0x7798A4, below 0x4000) */
-    int32_t  player;        /* +0x08: the player index (the sector's owner is checked against it) */
-    uint8_t  pad0C[0x08];   /* +0x0C */
+    int32_t  serial;        /* +0x08: the serial of the sector (SectorSerial when made); SerialMatches(sector, serial) checks it */
+    uint32_t tick;          /* +0x0C: the AI tick (0x7D8950) when the object was made (the constructor stores it) */
+    uint8_t  pad10[0x04];   /* +0x10: the item vector's constructor runs on this + 0x10 (0x509C10); its layout is not named yet */
     int32_t  unk14;         /* +0x14: zeroed by the body */
     uint8_t  pad18[0x04];   /* +0x18 */
     void    *listBegin;     /* +0x1C: the items (16 bytes each); the body frees the block */
@@ -40,7 +57,8 @@ public:
 
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, vptr) == 0x00, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, sector) == 0x04, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, player) == 0x08, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, serial) == 0x08, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, tick) == 0x0C, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, unk14) == 0x14, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listBegin) == 0x1C, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listCap) == 0x24, "CAIEcoSectorAIEx layout");
@@ -51,5 +69,7 @@ static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedB) == 0x2C, "CA
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507DA0 (slot 0) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(game::ai::sectors::CAIEcoSectorAIEx *self);      /* 0x507C60 (slot 1) */
 void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(game::ai::sectors::CAIEcoSectorAIEx *self);    /* 0x507BA0 (thiscall, ret 0) */
+game::ai::sectors::CAIEcoSectorAIEx *CC_THISCALL S4R_CAIEcoSectorAIEx_Construct(game::ai::sectors::CAIEcoSectorAIEx *self, game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507AC0 (thiscall, ret 8) */
+game::ai::sectors::CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507D00 (cdecl, ret 0) */
 
 #endif

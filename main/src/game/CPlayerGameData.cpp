@@ -50,7 +50,7 @@ namespace game {
 void CPlayerGameData::Load(void *stream)
 {
     STREAM_READ_INDEX(stream, CPLAYERGAMEDATA_TAG, CPLAYERGAMEDATA_TAG);
-    S4R_CPlayerGameData_LoadBlock(stream, block08, 0x70);
+    S4R_CPlayerGameData_LoadBlock(stream, &block08, 0x70);
     S4R_CPlayerGameData_LoadBlock(stream, block78, 8);
 }
 
@@ -58,17 +58,18 @@ void CPlayerGameData::Load(void *stream)
 void CPlayerGameData::Save(void *stream)
 {
     STREAM_WRITE_DWORD(stream, CPLAYERGAMEDATA_TAG);
-    S4R_CPlayerGameData_SaveBlock(stream, block08, 0x70);
+    S4R_CPlayerGameData_SaveBlock(stream, &block08, 0x70);
     S4R_CPlayerGameData_SaveBlock(stream, block78, 8);
 }
 
-/* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. The order of the original: field04 is set, then the original 0x4B8860 runs on block08
-   (its address is this + 8, passed as ecx), block78 is zeroed, every node of the slot list is unlinked and freed (the count goes down
-   by one for each), and the first node of the list is stored at +0x8C. The original has no exception frame. */
+/* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. The order of the original: field04 is set, then block08 is initialised by
+   SPlayerBlock::Init (0x4B8860; its address is this + 8, passed as ecx), block78 is zeroed, every node of the slot list is unlinked
+   and freed (the count goes down by one for each), and the first node of the list is stored at +0x8C. The original has no
+   exception frame. */
 void CPlayerGameData::Reset()
 {
     field04 = 0x536034CFu;
-    ((void (CC_THISCALL *)(void *))0x004B8860u)(&block08);
+    block08.Init();
     __builtin_memset(block78, 0, sizeof block78);
     SlotNode *const sentinel = static_cast<SlotNode *>(listSentinel84);
     SlotNode *node = sentinel->next;

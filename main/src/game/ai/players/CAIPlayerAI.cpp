@@ -43,6 +43,7 @@
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/players/CAIFreeObjectChain.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -262,12 +263,6 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
     AI_RELEASE_HEAD = index;
 }
 
-/* the original's list walkers of AddFreeObjectsToSlotList (cdecl; not rebuilt): the first id of a player's value and the next id */
-#define FUN_00508F00_First ((uint32_t(CC_CDECL *)(uint32_t player, uint32_t value))0x00508F00)
-#define FUN_00508E50_First ((uint32_t(CC_CDECL *)(uint32_t player, uint32_t value))0x00508E50)
-#define FUN_00508F40_Next  ((uint32_t(CC_CDECL *)(uint32_t id))0x00508F40)
-#define FUN_00508EA0_Next  ((uint32_t(CC_CDECL *)(uint32_t id))0x00508EA0)
-
 /* the free-object test of AddFreeObjectsToSlotList: the holder record of the id (AttachRecord with flag 0) is null, or its dword at
    +8 is 0; then the id is added to the task force (AddCandidate with mode 0). Returns true when the id was added. */
 static bool AddWhenFree(game::ai::taskforce::CAITaskForce *slots, uint32_t id)
@@ -279,9 +274,9 @@ static bool AddWhenFree(game::ai::taskforce::CAITaskForce *slots, uint32_t id)
     return true;
 }
 
-/* 0x50D380 (thiscall, no arguments; returns the count): AddFreeObjectsToSlotList (see the header). The original's cdecl helpers:
-   0x508F00 and 0x508E50 give the first id of a player's value, 0x508F40 and 0x508EA0 the next id of an id (0 at the end). They are
-   not rebuilt, so they are called at their addresses. */
+/* 0x50D380 (thiscall, no arguments; returns the count): AddFreeObjectsToSlotList (see the header). The chain walks are
+   CAIFreeObjectChain: 0x508F00 gives the first id of a player's value (the settler lookup), 0x508F40 the next id of an id, and
+   0x508E50 and 0x508EA0 the same for the second list. */
 int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
 {
     /* the task force at +0x84 (the sub-object of the original's AddCandidate calls) */
@@ -290,7 +285,8 @@ int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
 
     int32_t firstPass = 0;
     for (const uint32_t *value = valueList14; *value != 0; ++value) {
-        for (uint32_t id = FUN_00508F00_First(playerIndex, *value); id != 0; id = FUN_00508F40_Next(id)) {
+        for (uint32_t id = game::ai::players::CAIFreeObjectChain::FirstOfSettlerLookup(playerIndex, *value); id != 0;
+             id = game::ai::players::CAIFreeObjectChain::NextAfter(id)) {
             if (AddWhenFree(slots, id))
                 ++firstPass;
         }
@@ -298,7 +294,8 @@ int32_t CAIPlayerAI::AddFreeObjectsToSlotList()
 
     int32_t secondPass = 0;
     for (const uint32_t *value = valueList18; *value != 0; ++value) {
-        for (uint32_t id = FUN_00508E50_First(playerIndex, *value); id != 0; id = FUN_00508EA0_Next(id)) {
+        for (uint32_t id = game::ai::players::CAIFreeObjectChain::FirstOfPlayerValue(playerIndex, *value); id != 0;
+             id = game::ai::players::CAIFreeObjectChain::NextAfter(id)) {
             if (AddWhenFree(slots, id))
                 ++secondPass;
         }

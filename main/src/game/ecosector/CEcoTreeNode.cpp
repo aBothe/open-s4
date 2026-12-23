@@ -1,6 +1,7 @@
 /* game/ecosector/CEcoTreeNode.cpp - CEcoTreeNode: ChildCount (0x4FDE80, mov eax, 4), Child (0x4FDEE0, 0 when out of range),
    NonNullChildCount (0x4FDE90), ReadKey (0x4FD9D0, reads the first two dwords as a key pair) and FindChild (0x4FDF60, thiscall,
-   two arguments: the index of the first non-null child whose key equals the two arguments, -1 when none), with their thunks. */
+   two arguments: the index of the first non-null child whose key equals the two arguments, -1 when none), Destroy (0x4FD920, the
+   node's destructor) and RemoveFromSubtree (0x4FE670, the search that removes a descendant), with their thunks. */
 #include "game/ecosector/CEcoTreeNode.hpp"
 
 namespace game::ecosector {
@@ -68,7 +69,53 @@ int32_t CEcoTreeNode::FindChild(uint32_t a, uint32_t b) const
     return -1;
 }
 
+/* 0x4FD920 (thiscall, ret 0): the node's destructor. The children are visited in order; a non-null one is removed by 0x4FDF10
+   (not rebuilt, called by address: thiscall, one stack argument, ret 4). Then the block at +0x40 is freed (cdecl delete 0x5AFEF6,
+   also for zero) and +0x40, +0x44 and +0x48 are zeroed. The SEH frame of the original only unwinds and is not reproduced. */
+void CEcoTreeNode::Destroy()
+{
+    const int32_t total = static_cast<int32_t>(ChildCount());
+    for (int32_t i = 0; i < total; ++i) {
+        if (Child(i) != 0)
+            reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FDF10)(this, i);
+    }
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(buffer40)));
+    buffer40 = 0;
+    unknown44 = 0;
+    unknown48 = 0;
+}
+
+/* 0x4FE670 (ret 8; the list is the ecx of the original and is not read): the children are tried in two passes. Pass one: a non-null
+   child equal to target is removed by 0x4FDF10 (its result is not used) and true is returned. Pass two: each non-null child is
+   searched the same way by this function (the recursion passes the child and target), and the first true is returned. Otherwise false.
+   The original's list in ecx is only passed on to the recursion, so it is not kept here. */
+bool CEcoTreeNode::RemoveFromSubtree(uint32_t target)
+{
+    const int32_t total = static_cast<int32_t>(ChildCount());
+    for (int32_t i = 0; i < total; ++i) {
+        const uint32_t child = Child(i);
+        if (child != 0 && child == target) {
+            reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FDF10)(this, i);
+            return true;
+        }
+    }
+    for (int32_t i = 0; i < total; ++i) {
+        const uint32_t child = Child(i);
+        if (child == 0)
+            continue;
+        if (reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(child))->RemoveFromSubtree(target))
+            return true;
+    }
+    return false;
+}
+
 } /* namespace game::ecosector */
+
+void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self)
+{
+    self->Destroy();
+    S4R_NO_TAIL_JUMP();
+}
 
 uint32_t CC_THISCALL S4R_CEcoTreeNode_ChildCount(const game::ecosector::CEcoTreeNode *)
 {

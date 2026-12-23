@@ -11,6 +11,7 @@
 #include "msvc6.h"
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
@@ -59,7 +60,7 @@ void game::roles::buildings::CSimpleBuildingRole::StepAndDraw(game::simulation::
    with (the object, 0). */
 void CSimpleBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, obj);
+    RoleBaseInit(this, obj);                                      /* 0x42A160 */
     byte17C = 0;
     byte1C = 0;
     active = 1;

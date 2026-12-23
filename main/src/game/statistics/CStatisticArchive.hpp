@@ -63,9 +63,33 @@ public:
        advance: head18 (wraps at head08, then head0C counts up to head10) and head2C with head20 (head2C wraps at head1C or while
        head20 is -1; head20 counts up to head24), and head40 with head34 (the same with head30 and head38). Then the per-player
        updates 0x4BAD30, 0x4BAD80, 0x4BADD0, 0x4BAE20, 0x4BAE70, 0x4BAEC0, 0x4BAF10 and 0x4BAF60 run for players 1..NumPlayers (not
-       rebuilt; thiscall, one stack argument each). head04 goes up by 10 and becomes 0 above 100. Then event 0x277 goes to the engine.
+       one stack argument each; 0x4BAF60 is not rebuilt and stays an address call; the other seven are the members below).
+       head04 goes up by 10 and becomes 0 above 100. Then event 0x277 goes to the engine.
        The counter names are guesses. */
     void Tick();
+
+    /* The per-player updates of Tick. Each takes the player (thiscall, one stack argument; ret 4), gets one value of the statistics
+       object (CStatistic::Instance()) for that player, stores it with StoreSeries and returns it (the eax the original leaves). */
+
+    /* 0x4BAD30: series 0; the value from 0x4B9B40 (not rebuilt): it calls 0x4BA0B0 first, then reads the dword at +0xBA0 of the
+       player's block (stride 0x1128); the same field as CStatistic::PlayerStrengthBase (0x4B9B00), which does not call 0x4BA0B0 */
+    uint32_t ArchiveStrengthBase(uint32_t player);
+    /* 0x4BAD80: series 2; CStatistic::PlayerSettlerEventsClass0 (0x4B9240) */
+    uint32_t ArchiveSettlerEventsClass0(uint32_t player);
+    /* 0x4BADD0: series 1; CStatistic::PlayerWordBC8 (0x4B9BB0) */
+    uint32_t ArchivePlayerWordBC8(uint32_t player);
+    /* 0x4BAE20: series 3; CStatistic::PlayerSettlerEventsOther (0x4B92A0) */
+    uint32_t ArchiveSettlerEventsOther(uint32_t player);
+    /* 0x4BAE70: series 4; CStatistic::PlayerKind1ByAttackerTotal (0x4B98A0) */
+    uint32_t ArchiveKind1ByAttackerTotal(uint32_t player);
+    /* 0x4BAEC0: series 5; CStatistic::PlayerKind1ByOwnerTotal (0x4B9940) */
+    uint32_t ArchiveKind1ByOwnerTotal(uint32_t player);
+    /* 0x4BAF10: series 6; CStatistic::PlayerWordE40 (0x4B9980) */
+    uint32_t ArchivePlayerWordE40(uint32_t player);
+
+    /* Stores the value for the player in the three tables: tableA, tableB and tableC, each at [player][series][sample], where the
+       sample is head0C (tableA), head20 (tableB) or head34 (tableC) and a series is 16 dwords. Returns the value. */
+    uint32_t StoreSeries(uint32_t value, uint32_t player, uint32_t series);
 };
 
 static_assert(offsetof(CStatisticArchive, vtable) == 0x00, "CStatisticArchive::vtable");
@@ -84,5 +108,13 @@ void CC_THISCALL S4R_CStatisticArchive_SetVtableOnly(game::statistics::CStatisti
 void CC_STDCALL S4R_CStatisticArchive_Load(game::statistics::CStatisticArchive *self, void *stream);                    /* 0x4BAA20 */
 void CC_STDCALL S4R_CStatisticArchive_Save(game::statistics::CStatisticArchive *self, void *stream);                    /* 0x4BAAE0 */
 void CC_THISCALL S4R_CStatisticArchive_Tick(game::statistics::CStatisticArchive *self);                                /* 0x4BABC0 (ret 0) */
+/* the per-player updates of Tick (thiscall, one stack argument; ret 4; eax = the value) */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveStrengthBase(game::statistics::CStatisticArchive *self, uint32_t player);        /* 0x4BAD30 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveSettlerEventsClass0(game::statistics::CStatisticArchive *self, uint32_t player); /* 0x4BAD80 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchivePlayerWordBC8(game::statistics::CStatisticArchive *self, uint32_t player);      /* 0x4BADD0 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveSettlerEventsOther(game::statistics::CStatisticArchive *self, uint32_t player);  /* 0x4BAE20 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByAttackerTotal(game::statistics::CStatisticArchive *self, uint32_t player); /* 0x4BAE70 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchiveKind1ByOwnerTotal(game::statistics::CStatisticArchive *self, uint32_t player);    /* 0x4BAEC0 */
+uint32_t CC_THISCALL S4R_CStatisticArchive_ArchivePlayerWordE40(game::statistics::CStatisticArchive *self, uint32_t player);       /* 0x4BAF10 */
 
 #endif

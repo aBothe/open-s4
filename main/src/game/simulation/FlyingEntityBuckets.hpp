@@ -14,7 +14,7 @@ namespace simulation {
 
 class FlyingEntityBuckets {
 public:
-    uint32_t unknown0;   /* +0: not read by the rebuilt functions */
+    uint32_t unknown0;   /* +0: the id of the last spawned entity (set by Spawn; not read by the rebuilt functions) */
     uint32_t heads[18];  /* +4 */
     uint32_t counts[18]; /* +0x4C */
 
@@ -39,6 +39,14 @@ public:
     /* 0x46EDE0 (thiscall: this is the list; no arguments; ret 0): zeroes the 18 heads (+4) and the 18 counts (+0x4C). The
        dword at +0 is not touched. */
     void ClearBuckets();
+
+    /* 0x46F280 (thiscall: this is the list; five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). A new id comes from
+       CObjectList::AllocId first, also when the kind is not 1 (then false is returned). For kind 1: a 0x94-byte block is allocated
+       (operator new) and built by 0x46F6C0 (thiscall, four arguments: id, lo, hi, owner; ret 0x10; not rebuilt) when the allocation
+       succeeds. Then the id goes to unknown0, is inserted into the bucket owner + 2 by 0x46F3F0 (thiscall; not rebuilt), the bucket's count
+       goes up by one, and when flag is nonzero the AI manager (the pointer at 0x65F01C) gets its virtual slot 11 with (0x14, owner, id, 0).
+       Returns true. The EH frame of the original only frees the block when the constructor throws; it is not reproduced. The name is a guess. */
+    bool Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
 };
 
 }
@@ -53,5 +61,7 @@ void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBu
 void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id);
 /* the hook entry of ClearBuckets: thiscall, the list in ecx, no stack arguments (ret 0; 0x46EDE0) */
 void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self);
+/* the hook entry of Spawn: thiscall, the list in ecx, five stack arguments (ret 0x14; 0x46F280) */
+uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntityBuckets *self, int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
 
 #endif

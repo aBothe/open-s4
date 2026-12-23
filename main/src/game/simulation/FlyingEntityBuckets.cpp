@@ -43,6 +43,29 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     return result;
 }
 
+/* 0x46F280 (thiscall, five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). See the header. The ids come from
+   CObjectList::AllocId (rebuilt, member); the constructor 0x46F6C0 and the insert 0x46F3F0 are the original's; the AI manager's slot 11
+   (0x2C) takes the event with (0x14, owner, id, 0). */
+bool FlyingEntityBuckets::Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag)
+{
+    const int32_t id = CObjectList::Instance().AllocId();
+    if (kind != 1)
+        return false;
+
+    /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
+    void *const block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x94u);
+    if (block != nullptr)
+        ((void (CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, int32_t))0x0046F6C0u)(block, id, lo, hi, owner);
+    unknown0 = static_cast<uint32_t>(id);
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))0x0046F3F0u)(this, owner, 1, static_cast<uint32_t>(id));
+    counts[1 + 2 * owner] += 1;
+    if (flag != 0) {
+        void *const ai = GAME_VAR(void *, 0x0065F01Cu);
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))VFUNC(ai, 11))(ai, 0x14, owner, id, 0);
+    }
+    return true;
+}
+
 /* 0x46F440 (thiscall, three stack arguments: owner, sub, id; ret 0xC). See the header. */
 void FlyingEntityBuckets::Remove(int owner, int sub, uint32_t id)
 {
@@ -113,4 +136,11 @@ int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEnti
     const int result = self->FindNearest(owner, sub, x, y, mask);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x46F280 (thiscall, five stack arguments; ret 0x14): returns al */
+uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntityBuckets *self, int kind, uint32_t lo, uint32_t hi,
+                                                  int owner, uint8_t flag)
+{
+    return self->Spawn(kind, lo, hi, owner, flag) ? 1 : 0;
 }

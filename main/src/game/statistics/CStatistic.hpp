@@ -68,6 +68,16 @@ struct CStatistic {
     /* 0x4B7430 (cdecl, one argument; ret 0): adds the global amount (the int at 0x795770, clamped to 1..99) to the player's
        first coded value (AddToValueA) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
     static void AddClampedAmount(uint32_t player);
+    /* 0x4B7480 (cdecl, one argument: the player; ret 0): the global int at 0x795058 clamped to 0..999 (signed compares; its name is
+       not known) is added to the player's first coded value (AddToValueA, which checks the player), then to the word at +8 of the
+       record (XOR 0x17A65B3C coded; no range check on the player, as the original). Returns the eax the original leaves: the record
+       address 0x7D1B68 + 0x90 * p (recomputed after the calls). Static. */
+    static uint32_t AddClampedAmountB(uint32_t player);
+    /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0): takes the value off the first coded value of player p when
+       the decoded value is at least the value (unsigned compare). The word at +0 of the record gets bit 0 set and the value is
+       coded again. Returns the whole eax the original leaves: the player with the low byte cleared when the player is outside
+       1..count; else the record address with the low byte cleared, and with the low byte 1 when the value was taken. Static. */
+    static uint32_t TrySubtractFromValueA(uint32_t player, uint32_t value);
     /* 0x4B9610 (thiscall, one stack argument: the player; ret 4): the dword at +8 of the player's block (stride 0x1128).
        The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord8(uint32_t player);
@@ -189,6 +199,10 @@ int CC_CDECL S4R_StatValueA(int player);
 int CC_CDECL S4R_StatValueB(int player);
 /* 0x4B7760 (cdecl, ret 0): thunk to CStatistic::AddToValueA */
 void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
+/* 0x4B7480 (cdecl, ret 0): thunk to CStatistic::AddClampedAmountB; returns the eax of the original */
+uint32_t CC_CDECL S4R_CStatistic_AddClampedAmountB(uint32_t player);
+/* 0x4B7800 (cdecl, ret 0): thunk to CStatistic::TrySubtractFromValueA; returns the whole eax of the original */
+uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t value);
 /* 0x4B7430 (cdecl, ret 0): thunk to CStatistic::AddClampedAmount */
 void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
 /* 0x4B77A0 (cdecl, ret 0): thunk to CStatistic::SubtractFromValueA */

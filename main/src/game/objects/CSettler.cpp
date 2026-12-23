@@ -829,6 +829,33 @@ uintptr_t *CSettler::FillDrawRecord()
     return out;
 }
 
+/* the truncation that the original's _ftol does: the low dword of the 64-bit result (used for the role's walk floats) */
+static uint32_t FtolLowDword(float value)
+{
+    return static_cast<uint32_t>(static_cast<int64_t>(value));
+}
+
+/* 0x4544B0 (thiscall, one stack argument: the target image record; ret 4; returns eax, see CSettler.hpp). The record's word 2 and 3
+   are the role's walk values (+0x24 and +0x28) truncated, the word 3 value is the result. The image call's arguments, in the order
+   pushed: the record, the race (low nibble of +0x20), the gfx job word (+0x26), the frame byte (+0x24) and the heading byte (+0x44,
+   sign-extended); the global at 0xA32A1C is the object of the call (ecx). */
+uint32_t CSettler::StoreTargetImage(game::simulation::DrawRecord::TargetImage *out)
+{
+    role->WalkStep(this);
+    if (!HasFlag(ObjectFlags::Visible))
+        return Bits(flags);
+
+    ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, int32_t))0x00585F20)(
+        GAME_VAR(void *, 0x00A32A1C), out, static_cast<uint32_t>(Race()), gfxJob, frame,
+        static_cast<int32_t>(static_cast<int8_t>(heading)));
+
+    /* the role is read again after the image call, as the original does */
+    out->words[2] = FtolLowDword(role->walkX);
+    const uint32_t second = FtolLowDword(role->walkY);
+    out->words[3] = second;
+    return second;
+}
+
 } /* namespace game::simulation */
 
 /* the hook entry of CSettler::Write (0x4538D0, thiscall, one argument; ret 4) */
@@ -842,6 +869,14 @@ void CC_THISCALL S4R_CSettler_Write(game::simulation::CSettler *self, msvc6::OSt
 uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self)
 {
     uintptr_t *result = self->FillDrawRecord();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook entry of CSettler::StoreTargetImage (0x4544B0, thiscall, one stack argument; ret 4; returns eax) */
+uint32_t CC_THISCALL S4R_CSettler_StoreTargetImage(game::simulation::CSettler *self, game::simulation::DrawRecord::TargetImage *out)
+{
+    const uint32_t result = self->StoreTargetImage(out);
     S4R_NO_TAIL_JUMP();
     return result;
 }

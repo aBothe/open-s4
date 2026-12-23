@@ -370,6 +370,42 @@ uint32_t CStorageBuildingRole::FindIdToRelease(uint32_t key)
     return 0;
 }
 
+/* 0x43B040 (thiscall, one stack argument: the pile id; ret 4; void in its callers). See the header. The owner is not checked for its kind
+   (the original passes the table entry to CellRecordHighWord as it is, so a null owner faults there). The EH frame of the original is
+   not involved (no local object). The name is a guess. */
+void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
+{
+    if (ownerId == 0)
+        return;
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    const uint32_t sectorIndex = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
+    game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
+
+    const int32_t count = static_cast<int32_t>(static_cast<game::buildings::BuildingFootprint *>(footprint)->tradePileCount);
+    if (count <= 0)
+        return;
+    for (int32_t i = 0; i < count; ++i) {
+        if (static_cast<uint32_t>(ids[i]) != id)
+            continue;
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;                /* a null pile faults at its role, as the original does */
+        auto *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(static_cast<game::simulation::CPile *>(pile)->role);
+        if (role->State() == 0) {
+            sector->RemovePairV1A8(ownerId, id);
+            return;
+        }
+        /* the State is read again: once for 1, and once more for 2 */
+        if (role->State() != 1) {
+            if (role->State() != 2)
+                return;
+        }
+        const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        sector->RemoveTripleV1B8(ownerId, id, value);
+        return;
+    }
+}
+
 /* 0x43B120 (thiscall, one argument: the pile id; ret 4; void). Nothing runs when the pile's slot 10 is not zero. Else the owner's
    sector (the owner is kept only when it is a building; its CellRecordHighWord) gives the cell (the entry of 0x7798A4); the cell gets
    0x49B010 (ownerId, id, the pile's slot 15 value) and 0x49AB10 (ownerId, id); the pile's kind (+0x44) becomes 0, and its trade role
@@ -389,7 +425,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
     void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sector];
 
     const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B010)(cell, ownerId, id, value);
+    static_cast<game::ecosector::CEcoSector *>(cell)->RemoveTripleV1B8(ownerId, id, value);
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(cell, ownerId, id);
 
     /* the pile is read again after the calls, as the original does */
@@ -628,6 +664,12 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdToRelease(game::roles::build
 void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id)
 {
     self->ReleaseListedPile(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id)
+{
+    self->ClearListedPile(id);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -25,6 +25,7 @@
 #include "game/CEndStatistic.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CNetGame.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
@@ -289,9 +290,7 @@ void CStateGame::OnGameEnd()
 #define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 
-#define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
-#define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
 
 #define CMD_RANDOM_SEED 0xFA3
 #define CMD_SYNC_FA6    0xFA6
@@ -358,7 +357,7 @@ bool CStateGame::Run()
     }
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
-    FUN_0057cb40_Session_Poll(::game::net::CNetGame::Current());
+    ::game::net::CNetGame::Current()->Pump();
 
     if (!Timed()) {
         engine::IGuiEngine::Current()->RenderGui();
@@ -404,7 +403,7 @@ bool CStateGame::Run()
             if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                 return false;
             for (;;) {
-                FUN_0057cb40_Session_Poll(::game::net::CNetGame::Current());
+                ::game::net::CNetGame::Current()->Pump();
                 net = (char *)::game::net::CNetGame::Current();
                 if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
                     net    = (char *)::game::net::CNetGame::Current();
@@ -473,7 +472,7 @@ bool CStateGame::Run()
         Field10() = 0;
     }
     if (!Started()) {
-        FUN_0057b090(*(void **)((char *)::game::net::CNetGame::Current() + 8));
+        ::game::net::CNetGame::Current()->host->SendTickEvent();
         Started() = 1;
     }
     return true;

@@ -48,11 +48,33 @@ void CEcoSector::Push(int slot, unsigned id)
     obj->AddFlag(ObjectFlags::InCellList);
 }
 
-/* 0x49AD10 (thiscall, ret 8). See the header. The index comes from 0x49B4E0 (thiscall, two arguments, ret 8, not rebuilt), called with
-   this in ecx. The copy loop of the original runs zero steps (its start equals its end) and is left out. */
+/* 0x49B4E0 (thiscall, two stack arguments, ret 8): the walk over v1A8 in index order. The byte size (end - begin) must have a bit above
+   2 set (so 0 to 7 bytes give -1; the test is the original's mask of 0xFFFFFFF8). The count is the byte size shifted right by 3 (signed),
+   compared as unsigned with the index, so a negative count ends the walk at once. */
+int32_t CEcoSector::FindPairV1A8(uint32_t owner, uint32_t id)
+{
+    const uint32_t begin = v1A8.begin;
+    if (begin == 0)
+        return -1;
+    if (((v1A8.end - begin) & 0xFFFFFFF8u) == 0)
+        return -1;
+    uint32_t index = 0;
+    for (;;) {
+        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(v1A8.end - begin) >> 3);
+        if (index >= count)
+            return -1;
+        const uint32_t *pair = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin)) + index * 2;
+        if (pair[0] == owner && pair[1] == id)
+            return static_cast<int32_t>(index);
+        ++index;
+    }
+}
+
+/* 0x49AD10 (thiscall, ret 8). See the header. The index comes from FindPairV1A8 (0x49B4E0). The copy loop of the original runs zero
+   steps (its start equals its end) and is left out. */
 uint8_t CEcoSector::RemovePairV1A8(uint32_t owner, uint32_t id)
 {
-    const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B4E0)(this, owner, id);
+    const int32_t index = FindPairV1A8(owner, id);
     if (index == -1)
         return 0;
     const uint32_t begin = v1A8.begin;
@@ -63,6 +85,29 @@ uint8_t CEcoSector::RemovePairV1A8(uint32_t owner, uint32_t id)
     words[index * 2 + 1] = words[count * 2 - 1];
     v1A8.end -= 8;
     return 1;
+}
+
+/* 0x49B010 (thiscall, three stack arguments: owner, id, value; ret 0xC; returns al). The index of the triple (12-byte records of v1B8:
+   owner, id, value) comes from 0x49B550 (thiscall, three arguments; ret 0xC; not rebuilt; -1 when none); when it is -1 nothing runs and
+   al is 0. Else the last record takes the index's place and the end of v1B8 goes back by one record. The copy loop of the original
+   starts at the end and runs zero steps, so it is left out. The record is read through the begin (+4) and the end (+8) of v1B8. */
+bool CEcoSector::RemoveTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
+{
+    const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B550u)(this, owner, id, value);
+    if (index == -1)
+        return false;
+    const uint32_t begin = v1B8.begin;
+    uint32_t count = 0;
+    if (begin != 0)
+        count = static_cast<uint32_t>(static_cast<int32_t>(v1B8.end - begin) / 12);
+    /* the last record (count - 1) takes the place of the removed one */
+    uint32_t *const last = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin + 12u * count - 12u));
+    uint32_t *const dst = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin + 12u * static_cast<uint32_t>(index)));
+    dst[0] = last[0];
+    dst[1] = last[1];
+    dst[2] = last[2];
+    v1B8.end -= 12;
+    return true;
 }
 
 /* 0x49A7E0 (ret 4) */
@@ -342,6 +387,20 @@ uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(CEcoSector *self, uint32_t own
     const uint8_t result = self->RemovePairV1A8(owner, id);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value)
+{
+    const uint8_t result = self->RemoveTripleV1B8(owner, id, value) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEcoSector_FindPairV1A8(CEcoSector *self, uint32_t owner, uint32_t id)
+{
+    const int32_t index = self->FindPairV1A8(owner, id);
+    S4R_NO_TAIL_JUMP();
+    return index;
 }
 void CC_THISCALL S4R_CEcoSector_AddStock(CEcoSector *self, int kind, int amount) { self->AddStock(kind, amount); }
 

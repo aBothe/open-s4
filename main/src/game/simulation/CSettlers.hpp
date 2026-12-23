@@ -11,6 +11,8 @@
 
 namespace game::simulation {
 
+class ObjectBase;
+
 class CSettlers {
 public:
     static CSettlers &Instance() { return GAME_VAR(CSettlers, 0x0072C450); } /* the object at 0x72C450 */
@@ -75,11 +77,32 @@ public:
        becomes 0 when it equals the id. */
     void ReleaseById(unsigned id);
 
-    /* 0x455370 (thiscall, six arguments; ret 0x18; still the original): the placement order of the big temple role */
-    void PlaceOrder(int x, int y, int kind, int entryValue, int arg5, int arg6)
-    {
-        reinterpret_cast<void (CC_THISCALL *)(CSettlers *, int, int, int, int, int, int)>(0x00455370)(this, x, y, kind, entryValue, arg5, arg6);
-    }
+    /* 0x455370 (thiscall, six stack arguments: x, y, the player, the kind, left (the number still to place) and addCount (the
+       count given to AddSettler); ret 0x18; returns left at the end, which the caller 0x47FC02 returns on): the placement order of
+       the big temple role. Walks the 20000 neighbour offsets from 0x66E6ED (4-byte stride, dx at -1, dy at 0) around (x, y). A cell
+       inside the square map (both coordinates unsigned below the width at 0x6829A8) with no id in the cell word table (0x681E08)
+       and no bit 0x39 in its flag byte (0x681CF0) gets a settler from AddSettler(x, y, player, kind, addCount); each success takes
+       one from left. The walk stops at left 0 or at the table end 0x681F6D. */
+    uint32_t PlaceOrder(int x, int y, int player, int kind, int left, int addCount);
+
+    /* 0x4558A0 (thiscall, two stack arguments: the player and the kind; ret 8; no value read by the callers): the count of
+       (player, kind) at grids[1] (index kind + player * 67) goes down when it is above zero, then the statistics object (0x795938)
+       takes the same event back through 0x4B90B0 (not rebuilt; a jump table on the kind's class). */
+    void UncountSettler(unsigned player, unsigned kind);
+
+    /* 0x4557C0 (thiscall, one stack argument: the object; ret 4; no value read by the callers): the object's flags lose bits 6 and
+       30; grids[2] (index type + player * 67) goes down when above zero; then the object's two list words (+0x28 and +0x2A, the
+       neighbour ids) are handed over: a word +0x28 of zero writes the +0x2A word into grids[0] at the index, else into the
+       +0x2A word of the neighbour object with the id +0x28 (a null neighbour is written at address 0x2A, as the original does).
+       A nonzero +0x2A word writes the +0x28 word into the +0x28 word of the neighbour with the id +0x2A (a null neighbour at
+       address 0x28). Both words of the object end at zero. */
+    void UnlinkFromGrid(game::simulation::ObjectBase *obj);
+
+    /* 0x457F10 (stdcall, three stack arguments: the x and the y pointers (read, then written on success) and the sector; ret 0xC;
+       returns bool): searches the neighbour offsets (the count is the word at 0x66E5FA, inclusive) around (*x, *y) for a cell inside
+       the map with no id in 0x681E08, no bit 0x21 in its flag byte, and an owner word (0x9A4124) whose record (20 bytes at 0x9040FC)
+       has the sector in its high word. On success *x and *y get that cell. No `this`: ecx is overwritten before it is read. */
+    static bool FindSettlerCell(int *x, int *y, int sector);
 };
 
 static_assert(offsetof(CSettlers, pool) == 0x00, "pool");
@@ -99,5 +122,9 @@ void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
 void CC_THISCALL S4R_CSettlers_ReleaseById(game::simulation::CSettlers *self, unsigned id); /* 0x455570 (ret 4) */
+uint32_t CC_THISCALL S4R_CSettlers_PlaceOrder(game::simulation::CSettlers *self, int x, int y, int player, int kind, int left, int addCount); /* 0x455370 (ret 0x18) */
+void CC_THISCALL S4R_CSettlers_UncountSettler(game::simulation::CSettlers *self, unsigned player, unsigned kind); /* 0x4558A0 (ret 8) */
+void CC_THISCALL S4R_CSettlers_UnlinkFromGrid(game::simulation::CSettlers *self, game::simulation::ObjectBase *obj); /* 0x4557C0 (ret 4) */
+bool CC_STDCALL S4R_CSettlers_FindSettlerCell(int *x, int *y, int sector); /* 0x457F10 (ret 0xC) */
 
 #endif

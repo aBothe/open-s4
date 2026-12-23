@@ -1371,8 +1371,7 @@ void CTradingBuildingRole::ServeShipPiles()
             game::simulation::ObjectBase *t = TradingObjectAt(word17E);
             if (t == nullptr || TradingKindOf(t) != 8)
                 t = nullptr;
-            /* 0x441BA0 (thiscall, one argument: the building; ret 4; the role's method) */
-            const int32_t m = ((int32_t (CC_THISCALL *)(void *, void *))0x00441BA0)(this, t);
+            const int32_t m = SumMatchedPileSlot10(t);
             if (m < count)
                 count = m;
         }
@@ -1492,8 +1491,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             game::simulation::ObjectBase *t = TradingObjectAt(word17E);
             if (t == nullptr || TradingKindOf(t) != 8)
                 t = nullptr;
-            /* 0x441BA0 (thiscall, one argument: the building; ret 4; the role's method) */
-            const int32_t m = ((int32_t (CC_THISCALL *)(void *, void *))0x00441BA0)(this, t);
+            const int32_t m = SumMatchedPileSlot10(t);
             if (m < count)
                 count = m;
         }
@@ -1879,7 +1877,7 @@ void CTradingBuildingRole::PileIndexStep(uint32_t pileId, uint32_t oldGood, uint
     /* 0x4202D0 (CBuilding::CellRecordHighWord, thiscall on the object; called with null as the original does) */
     const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
     void *target = SectorObjectAt(sector);
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B010)(target, ownerId, pileId, oldGood);
+    static_cast<game::ecosector::CEcoSector *>(target)->RemoveTripleV1B8(ownerId, pileId, oldGood);
     if (table180[newGood] != 0)
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(target, ownerId, pileId, newGood);
 }
@@ -1900,7 +1898,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
         static_cast<game::ecosector::CEcoSector *>(sectorA)->RemovePairV1A8(ownerId, pileId);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(sectorB, ownerId, pileId);
     } else if (state == 1 || state == 2) {
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B010)(sectorA, ownerId, pileId, value);
+        static_cast<game::ecosector::CEcoSector *>(sectorA)->RemoveTripleV1B8(ownerId, pileId, value);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(sectorB, ownerId, pileId, value);
     }
     for (uint32_t i = 1; i < 0x2B; ++i) {
@@ -1965,7 +1963,7 @@ bool game::roles::buildings::CTradingBuildingRole::BlockShipActive(game::simulat
     if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
         return false;
     game::simulation::ObjectBase *ship = TradingShipOfBlockHead(*reinterpret_cast<const uint16_t *>(record + 4));
-    return ((uint8_t (CC_THISCALL *)(void *, uint32_t))0x0043F7A0)(this, ship->type) != 0;
+    return IsActiveShipType(ship->type) != 0;
 }
 
 /* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax). See the header. */
@@ -1975,7 +1973,7 @@ uint32_t game::roles::buildings::CTradingBuildingRole::BlockShipId(game::simulat
     if (*reinterpret_cast<const int16_t *>(record + 6) != 0) {
         const uint16_t head = *reinterpret_cast<const uint16_t *>(record + 4);
         game::simulation::ObjectBase *ship = TradingShipOfBlockHead(head);
-        if (((uint8_t (CC_THISCALL *)(void *, uint32_t))0x0043F7A0)(this, ship->type) != 0)
+        if (IsActiveShipType(ship->type) != 0)
             return head;
     }
     return static_cast<uint32_t>(field280 != 0 ? field280 : field278);
@@ -2107,7 +2105,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
 }
 
 /* 0x43D540 (thiscall, one stack argument: the index; ret 4; not virtual). 0x4421D0 (one argument; ret 4) is the value with its low two bits
-   cleared, sign-extended; 0x4420A0 (thiscall, index and value; ret 8) is not rebuilt. The argument slot is written by the original and
+   cleared, sign-extended; 0x4420A0 (thiscall, index and value; ret 8) is the member ApplyIndexKind. The argument slot is written by the original and
    reloaded for the value v, which is the same value the code uses. */
 void CTradingBuildingRole::RefreshTable1D6Entry(uint32_t index)
 {
@@ -2128,7 +2126,83 @@ void CTradingBuildingRole::RefreshTable1D6Entry(uint32_t index)
                                      static_cast<uint32_t>(i), static_cast<uint32_t>(v2));
     }
     if (v != 0)
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004420A0)(this, static_cast<uint32_t>(i), static_cast<uint32_t>(v));
+        ApplyIndexKind(static_cast<uint32_t>(i), static_cast<uint32_t>(v));
+}
+
+/* 0x43F7A0 (one stack argument: the ship type; ret 4; ecx unused; static). al = 1 for the types 1, 2 and 3. */
+uint8_t game::roles::buildings::CTradingBuildingRole::IsActiveShipType(uint32_t shipType)
+{
+    return (shipType == 1u || shipType == 2u || shipType == 3u) ? 1 : 0;
+}
+
+/* 0x4420A0 (thiscall, two stack arguments: the index and the kind; ret 8; not virtual). See the header. The loop counter is the eax
+   at the ret: it is returned, and it is 0 when the footprint has no piles. The pile role's State is read before the kind test, as the
+   original reads it (the role is read for every entry). */
+int32_t game::roles::buildings::CTradingBuildingRole::ApplyIndexKind(uint32_t index, uint32_t kind)
+{
+    int32_t j = 0;
+    while (j < static_cast<int32_t>(footprint->tradePileCount)) {
+        const uint32_t id = pileIds[j];
+        game::simulation::ObjectBase *pile = TradingObjectAt(id);
+        if (pile == nullptr || TradingKindOf(pile) != 0x10)
+            pile = nullptr;                /* a null pile reads address 0x58, as the original does */
+        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+        if (kind == 8) {
+            if (role->State() == 3) {
+                const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+                if (value == index) {
+                    game::tasks::ReleaseTaskLists(pile);
+                    role->SetState(2);
+                    table22C[value] = 0;
+                    table201[value] = 0;
+                    role->SetCounter(0);
+                }
+            }
+        } else if (kind == 4) {
+            (void)role->State();
+        }
+        ++j;
+    }
+    return j;
+}
+
+/* 0x441BA0 (thiscall, one stack argument: the building, may be null; ret 4; returns the signed sum in eax). See the header. The
+   block of 0x4B0CB0 is freed at the end (0x5AFEF6), as the original does; the EH frame of the original (a cleanup only) is not
+   reproduced. */
+int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game::simulation::ObjectBase *building)
+{
+    if (building == nullptr)
+        return 0;
+    if (list2AC == nullptr)
+        return 0;
+
+    uint8_t block[16] = {};
+    S4R_CollectByTable4B0CB0(block, reinterpret_cast<uint8_t *>(building));
+    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(block + 4);
+    uint8_t *const end = *reinterpret_cast<uint8_t *const *>(block + 8);
+
+    uint32_t acc = 0;
+    for (uint8_t *p = begin; p != end; p += 8) {
+        /* the first dword of the entry is not read by the original */
+        const uint32_t key = *reinterpret_cast<const uint32_t *>(p + 4);
+        /* the building's role is read for each entry; its pileIds are the ones the loop reads (the count is this footprint's) */
+        auto *const other = reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(
+            *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(building) + 0x58));
+        int32_t j = 0;
+        while (j < static_cast<int32_t>(footprint->tradePileCount)) {
+            const uint32_t id = other->pileIds[j];
+            game::simulation::ObjectBase *pile = TradingObjectAt(id);
+            if (pile == nullptr || TradingKindOf(pile) != 0x10)
+                pile = nullptr;            /* a null pile faults at its vtable, as the original does */
+            const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+            if (value == key)
+                acc += ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+            ++j;
+        }
+    }
+    /* 0x5AFEF6: operator delete (cdecl, one argument: the block's begin; called even when it is null) */
+    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    return static_cast<int32_t>(acc);
 }
 
 }
@@ -3187,6 +3261,28 @@ CC_THISCALL void S4R_CTradingBuildingRole_RefreshTable1D6Entry(game::roles::buil
 {
     self->RefreshTable1D6Entry(index);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_IsActiveShipType(void *unusedEcx, uint32_t shipType)
+{
+    (void)unusedEcx;
+    const uint8_t result = game::roles::buildings::CTradingBuildingRole::IsActiveShipType(shipType);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+CC_THISCALL int32_t S4R_CTradingBuildingRole_ApplyIndexKind(game::roles::buildings::CTradingBuildingRole *self, uint32_t index, uint32_t kind)
+{
+    const int32_t result = self->ApplyIndexKind(index, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int32_t S4R_CTradingBuildingRole_SumMatchedPileSlot10(game::roles::buildings::CTradingBuildingRole *self, game::simulation::ObjectBase *building)
+{
+    const int32_t result = self->SumMatchedPileSlot10(building);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x43E030 (thiscall, one stack argument; ret 4) */

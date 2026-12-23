@@ -8,6 +8,7 @@
 
 #include "msvc6.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/DrawRecord.hpp"
 
 namespace game {
 namespace roles {
@@ -127,6 +128,13 @@ public:
        (nothing written) when the flags do not pass the gate. */
     uintptr_t *FillDrawRecord();
 
+    /* 0x4544B0 (thiscall, one stack argument: the target image record; ret 4; returns eax, which is the flags word when the settler
+       is not visible (bit 0x100 clear) and else the truncated role float at +0x28). Runs the role's WalkStep on the settler first.
+       When visible: the settler's image (0x585F20 on the global at 0xA32A1C: the race, the gfx job word, the frame byte and the
+       heading byte) and the two words +8 and +0xC of the record from the role's walk floats (see CSettler.cpp). Called on objects
+       of the shared table, which are settlers (the role at +0x64 is an ISettlerRole). */
+    __attribute__((noinline)) uint32_t StoreTargetImage(game::simulation::DrawRecord::TargetImage *out);
+
     /* 0x4538D0 (thiscall, one argument: the stream; ret 4; virtual slot 1, the object's Save): a debug dump. MovingEntity::Write
        first, then ' ' 1 ' ', then ' ' word48 ' ' (the word +0x48 as a signed short). When word48 is not 0xFFFF: ' ' index ' ', the
        index being the position of the task +0x5C in the task list +0x58 (the nodes counted as a byte before the task; the list's
@@ -179,5 +187,6 @@ unsigned CC_THISCALL S4R_CSettler_AddHealthCapped(game::simulation::CSettler *se
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 uintptr_t *CC_THISCALL S4R_CSettler_FillDrawRecord(game::simulation::CSettler *self); /* 0x4540A0 (slot 5) */
+uint32_t CC_THISCALL S4R_CSettler_StoreTargetImage(game::simulation::CSettler *self, game::simulation::DrawRecord::TargetImage *out); /* 0x4544B0 (ret 4) */
 
 #endif

@@ -179,6 +179,42 @@ int32_t CC_STDCALL S4R_CDarkTribe_SearchNearestId(uint32_t id)
     return result;
 }
 
+/* 0x00410740 (stdcall, five arguments: x, y, kind, &x2, &y2; ret 0x14; static, the original never reads ecx). The kind's
+   count word at 0x66E5BE + 4 * kind bounds the offsets: for i from 1 below the count, the signed bytes at 0x66E6EC + 4 * i (dx)
+   and + 1 (dy) give the cell (x + dx, y + dy) (no bounds check, as the original). A cell with bit 0x40 of its flags whose object
+   word (0x6829A4) names an object of kind DecoObject, whose type word at +0xC is not 0xD8, gets its cell written to x2 and y2,
+   and its id is the result; else 0. The object of a null id is read at +0xC when the object is null: the original's
+   access violation, kept. */
+uint32_t CDarkTribe::SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2)
+{
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * kind);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
+    const uint16_t *objectWords = game::map::Landscape::Get().ObjectStore();
+    for (uint32_t i = 1; i < count; ++i) {
+        const int32_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
+        const int32_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
+        const int32_t cx = x + dx;
+        const int32_t cy = y + dy;
+        const uint32_t cell = static_cast<uint32_t>(width * cy + cx);
+        if ((flags[cell] & 0x40u) == 0)
+            continue;
+        const uint16_t id = objectWords[cell];
+        if (id == 0)
+            continue;
+        ObjectBase *obj = CObjectList::Instance()[id];
+        if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
+            obj = nullptr;
+        const uint16_t type = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(obj) + 0xC);
+        if (type != 0xD8u) {
+            *x2 = cx;
+            *y2 = cy;
+            return id;
+        }
+    }
+    return 0;
+}
+
 /* 0x0048F020 (stdcall, two arguments: the settler id (first) and the building id (second); ret 8; reads no ecx, so it is
    static). The settler is the object of the settler id when its kind is Settler, else null; the building is the object of the
    building id when its kind is Building, else null. Then 0x42E610 runs (thiscall on the building's role, the dword at +0x58,
@@ -198,8 +234,8 @@ uint32_t CDarkTribe::SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingI
         building = nullptr;
     }
     void *role = *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(building) + 0x58);
-    /* 0x0042E610 (thiscall on the role: the building and the settler id; ret 8; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, ObjectBase *, uint32_t))0x0042E610)(role, building, settlerId);
+    /* the role of the building is a CDarkTempleRole (0x42E610, its counter goes up); its eax is not read here */
+    reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(role)->CountVisit(building, settlerId);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
     void **vtbl = *reinterpret_cast<void ***>(settler);
     return ((uint32_t(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))vtbl[0x50 / 4])(settler, &event);
@@ -314,9 +350,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
             if (bit6Clear == 0) {
                 int32_t x2 = 0;
                 int32_t y2 = 0;
-                /* 0x00410740 (stdcall, ret 0x14, not rebuilt; ecx is not read): x, y, kind 3, &x2, &y2 */
-                const uint32_t id = ((uint32_t(CC_STDCALL *)(int32_t, int32_t, uint32_t, int32_t *, int32_t *))0x00410740)(
-                    static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &x2, &y2);
+                const uint32_t id = SearchRing(static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &x2, &y2);
                 if (id != 0) {
                     const uint32_t width2 = static_cast<uint32_t>(game::map::Landscape::Get().Size());
                     const uint32_t bit2 = GAME_VAR(uint8_t *, 0x00681CF0u)[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
@@ -339,6 +373,14 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     void *ai = GAME_VAR(void *, 0x0065F01Cu);
     void **aiVtbl = *reinterpret_cast<void ***>(ai);
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))aiVtbl[0x2C / 4])(ai, 0x1Du, x, y, flag & 0xFFu);
+}
+
+/* 0x00410740: thunk to CDarkTribe::SearchRing (stdcall, ret 0x14) */
+uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kind, int32_t *x2, int32_t *y2)
+{
+    uint32_t result = CDarkTribe::SearchRing(x, y, kind, x2, y2);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra)

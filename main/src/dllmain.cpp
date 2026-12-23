@@ -17,6 +17,8 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/ai/players/CAIFreeObjectChain.hpp"
+#include "game/SPlayerBlock.hpp"
 #include "game/ai/agents/SAIIntruderIterator.hpp"
 #include "util/DumpEscapedChar.hpp"
 #include "util/TSparseMapU8.hpp"
@@ -5184,6 +5186,53 @@ static const hooks::Hook kHooks[] = {
     {0x00452FF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_ISettlerRole_WatchAreaInterval, "game::roles::ISettlerRole::WatchAreaInterval (0x452FF0)"},
     {0x004530C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetAreaWatchFlags, "game::roles::ISettlerRole::SetAreaWatchFlags (0x4530C0)"},
     {0x0044FE80, {0x53, 0x56, 0x57, 0x8B, 0xD9}, (void *)S4R_CHunterRole_Harvest, "game::roles::settlers::CHunterRole::Harvest (0x44FE80)"},
+    {0x004BAD30, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchiveStrengthBase, "game::statistics::CStatisticArchive::ArchiveStrengthBase (0x4BAD30)", true},
+    {0x004BAD80, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchiveSettlerEventsClass0, "game::statistics::CStatisticArchive::ArchiveSettlerEventsClass0 (0x4BAD80)", true},
+    {0x004BADD0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchivePlayerWordBC8, "game::statistics::CStatisticArchive::ArchivePlayerWordBC8 (0x4BADD0)", true},
+    {0x004BAE20, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchiveSettlerEventsOther, "game::statistics::CStatisticArchive::ArchiveSettlerEventsOther (0x4BAE20)", true},
+    {0x004BAE70, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchiveKind1ByAttackerTotal, "game::statistics::CStatisticArchive::ArchiveKind1ByAttackerTotal (0x4BAE70)", true},
+    {0x004BAEC0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchiveKind1ByOwnerTotal, "game::statistics::CStatisticArchive::ArchiveKind1ByOwnerTotal (0x4BAEC0)", true},
+    {0x004BAF10, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CStatisticArchive_ArchivePlayerWordE40, "game::statistics::CStatisticArchive::ArchivePlayerWordE40 (0x4BAF10)", true},
+    {0x004B8860, {0x56, 0x8B, 0xF1, 0x57, 0xBA}, (void *)S4R_SPlayerBlock_Init, "game::SPlayerBlock::Init (0x4B8860)"},
+    {0x004FE2F0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CEcoPointerList_RemoveAt, "CEcoPointerList::RemoveAt (0x4FE2F0)"},
+    {0x004FD920, {0x6A, 0xFF, 0x68, 0x08, 0xA2}, (void *)S4R_CEcoTreeNode_Destroy, "CEcoTreeNode::Destroy (0x4FD920)"},
+    {0x004FE670, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CEcoPointerList_RemoveFromSubtree, "CEcoTreeNode::RemoveFromSubtree (0x4FE670)"},
+    {0x0049B4E0, {0x8B, 0x81, 0xAC, 0x01, 0x00}, (void *)S4R_CEcoSector_FindPairV1A8, "CEcoSector::FindPairV1A8 (0x49B4E0)"},
+    {0x004F70A0, {0x56, 0x8B, 0xF1, 0x89, 0x35}, (void *)S4R_CEcoManager_Construct, "CEcoManager::Construct (0x4F70A0)"},
+    {0x00508E50, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIFreeObjectChain_FirstOfPlayerValue, "game::ai::players::CAIFreeObjectChain::FirstOfPlayerValue (0x508E50)"},
+    {0x00508F00, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIFreeObjectChain_FirstOfSettlerLookup, "game::ai::players::CAIFreeObjectChain::FirstOfSettlerLookup (0x508F00)"},
+    {0x00508EA0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAIFreeObjectChain_NextAfter, "game::ai::players::CAIFreeObjectChain::NextAfter (0x508EA0)"},
+    {0x00508F40, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAIFreeObjectChain_NextAfter, "game::ai::players::CAIFreeObjectChain::NextAfter (0x508F40)"},
+    {0x004530E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_ClearAreaWatchFlags, "game::roles::ISettlerRole::ClearAreaWatchFlags (0x4530E0)"},
+    {0x00507950, {0x8B, 0x0D, 0x1C, 0xF0, 0x65}, (void *)S4R_CAIMain_AiPlayerValue, "game::ai::CAIMain::AiPlayerValue (0x507950)"},
+    {0x00507AC0, {0x6A, 0xFF, 0x68, 0xBB, 0xA4}, (void *)S4R_CAIEcoSectorAIEx_Construct, "game::ai::sectors::CAIEcoSectorAIEx::Construct (0x507AC0)"},
+    {0x00507D00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAIEcoSectorAIEx_Create, "game::ai::sectors::CAIEcoSectorAIEx::Create (0x507D00)"},
+    {0x0043F7A0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CTradingBuildingRole_IsActiveShipType, "CTradingBuildingRole::IsActiveShipType (0x43F7A0)"},
+    {0x004420A0, {0x51, 0x53, 0x8B, 0xD9, 0x33}, (void *)S4R_CTradingBuildingRole_ApplyIndexKind, "CTradingBuildingRole::ApplyIndexKind (0x4420A0)"},
+    {0x00441BA0, {0x6A, 0xFF, 0x68, 0xC8, 0x30}, (void *)S4R_CTradingBuildingRole_SumMatchedPileSlot10, "CTradingBuildingRole::SumMatchedPileSlot10 (0x441BA0)"},
+    {0x0043B040, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CStorageBuildingRole_ClearListedPile, "CStorageBuildingRole::ClearListedPile (0x43B040)"},
+    {0x0049B010, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CEcoSector_RemoveTripleV1B8, "CEcoSector::RemoveTripleV1B8 (0x49B010)"},
+    {0x0046F280, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_FlyingEntityBuckets_Spawn, "FlyingEntityBuckets::Spawn (0x46F280)"},
+    {0x0057E480, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CMessageStacks_SetTimers, "CMessageStacks::SetTimers (0x57E480)"},
+    {0x0057DCF0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CMessageStacks_Construct, "CMessageStacks::Construct (0x57DCF0)"},
+    {0x0057A050, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_CGameHost_QueueEvent, "CGameHost::QueueEvent (0x57A050)"},
+    {0x0057B090, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_SendTickEvent, "CGameHost::SendTickEvent (0x57B090)"},
+    {0x0057CB40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CNetGame_Pump, "CNetGame::Pump (0x57CB40)"},
+    {0x0057C860, {0x8A, 0x41, 0x0C, 0x84, 0xC0}, (void *)S4R_CNetGame_Poll, "CNetGame::Poll (0x57C860)"},
+    {0x00410740, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)S4R_CDarkTribe_SearchRing, "CDarkTribe::SearchRing (0x410740)"},
+    {0x0042E610, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_CDarkTempleRole_CountVisit, "CDarkTempleRole::CountVisit (0x42E610)"},
+    {0x0042EE30, {0x83, 0xEC, 0x08, 0x8B, 0x81}, (void *)S4R_CDarkTempleRole_PlaceSettler, "CDarkTempleRole::PlaceSettler (0x42EE30)"},
+    {0x004B7800, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_TrySubtractFromValueA, "CStatistic::TrySubtractFromValueA (0x4B7800)"},
+    {0x004B7480, {0x56, 0x8B, 0x35, 0x58, 0x50}, (void *)S4R_CStatistic_AddClampedAmountB, "CStatistic::AddClampedAmountB (0x4B7480)"},
+    {0x004B6D30, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CPriestRole_Threshold, "CPriestRole::Threshold (0x4B6D30)"},
+    {0x00451D90, {0x6A, 0xFF, 0x68, 0x03, 0x36}, (void *)S4R_CPriestRole_DestroyBody, "CPriestRole::DestroyBody (0x451D90)"},
+    {0x004558A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSettlers_UncountSettler, "CSettlers::UncountSettler (0x4558A0)"},
+    {0x004557C0, {0x8B, 0x54, 0x24, 0x04, 0x55}, (void *)S4R_CSettlers_UnlinkFromGrid, "CSettlers::UnlinkFromGrid (0x4557C0)"},
+    {0x00455370, {0x51, 0x8B, 0x44, 0x24, 0x18}, (void *)S4R_CSettlers_PlaceOrder, "CSettlers::PlaceOrder (0x455370)"},
+    {0x00457F10, {0x8B, 0x44, 0x24, 0x0C, 0x83}, (void *)S4R_CSettlers_FindSettlerCell, "CSettlers::FindSettlerCell (0x457F10)"},
+    {0x0047D3B0, {0x8B, 0x41, 0x04, 0x55, 0x56}, (void *)S4R_CWarriorBehavior_Accepts, "CWarriorBehavior::Accepts (0x47D3B0)"},
+    {0x004544B0, {0x56, 0x8B, 0xF1, 0x56, 0x8B}, (void *)S4R_CSettler_StoreTargetImage, "CSettler::StoreTargetImage (0x4544B0)"},
+    {0x0042A160, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_IBuildingRole_BaseInit, "IBuildingRole::BaseInit (0x42A160)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

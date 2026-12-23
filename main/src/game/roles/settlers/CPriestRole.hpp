@@ -81,6 +81,18 @@ public:
        settler's slot 28 with (the value, the type word). Other states do nothing. See CPriestRole.cpp */
     void Slot7(game::simulation::ObjectBase *settler);
 
+    /* 0x451D90 (thiscall, no arguments; ret 0; not virtual): the destructor body that the scalar deleting destructor runs first.
+       Stores the vtable 0x5C7E0C; unregisters the settler (its id at +0x12) from the walk (0x526040) unless its flag 0x8000 is set;
+       when the target (+0x20) is an object of kind Vehicle or VehicleAlt, calls its virtual slot 31 with the settler's id; then
+       frees the queue's nodes (operator delete; the size drops by one for each) and its sentinel, clears both, and runs
+       ResetBaseVtable (0x452CB0). The EH frame of the original (0x5B3603) is not reproduced: it only cleans up while unwinding. */
+    void DestroyBody();
+
+    /* 0x4B6D30 (cdecl, two arguments: the race kind and the index; ret 0): the threshold of the distance check of Slot7 and
+       LogicStep. 0x800 for the kind 2 with the index 4 and for the kind 4 with the index 7; else the global int at 0x795068
+       (its name is not known) clamped to 5..50 (signed compares). Static. */
+    static int32_t Threshold(uint32_t kind, int32_t index);
+
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
     game::tasks::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
@@ -112,5 +124,7 @@ void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self,
 void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452100, ret 4 */
 void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream); /* 0x452030, ret 4 */
 void CC_THISCALL S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452130, ret 4 */
+void CC_THISCALL S4R_CPriestRole_DestroyBody(game::roles::settlers::CPriestRole *self); /* 0x451D90, ret 0 */
+int32_t CC_CDECL S4R_CPriestRole_Threshold(uint32_t kind, int32_t index); /* 0x4B6D30, cdecl, ret 0 */
 
 #endif

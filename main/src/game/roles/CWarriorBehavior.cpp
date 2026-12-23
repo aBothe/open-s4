@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/ai/AIConstants.hpp"
 #include "util/SoldierWatch.hpp"
 
 using game::simulation::SettlerKind;
@@ -118,6 +119,32 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
     ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(notify, NOTIFY_SLOT))(notify, this->target, value);
 }
 
+/* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al). Steps, as the original:
+   1. The search mask of the settler's player (AI_SEARCH_MASK_TABLE, by the player) must contain the bit (1 << entry player) >> 1.
+      Player 0 gives the bit 0, so it never passes.
+   2. An entry of type 1 and kind 0x40 passes when its flag Bit25 is set; nothing else is tested.
+   3. Else: the entry's class nibble (flags & 0xF) and the flags of the entry with its bits 0x2030100 cleared give the mask
+      (1 << nibble) | (~flags & 0x2030100). A zero nibble passes only for kind 1. Bit27 of the entry's flags refuses.
+   4. Passes when the mixin's record (+4) has no bit of that mask in its dword at +0x14. */
+bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry)
+{
+    const uint32_t recordMask = *reinterpret_cast<const uint32_t *>(record + 0x14);
+    const uint32_t playerBit = (1u << entry->Player()) >> 1;
+    if ((AI_SEARCH_MASK_TABLE[settler->Player()] & playerBit) == 0)
+        return false;
+    if (entry->type == 1 && static_cast<uint8_t>(entry->kind) == 0x40)
+        return entry->HasFlag(game::simulation::ObjectFlags::Bit25);
+
+    const uint32_t entryFlags = game::simulation::Bits(entry->flags);
+    const uint32_t nibble = entryFlags & 0xFu;
+    if (nibble == 0 && static_cast<uint8_t>(entry->kind) != 1)
+        return false;
+    if ((entryFlags & 0x8000000u) != 0)
+        return false;
+    const uint32_t mask = (1u << nibble) | (~entryFlags & 0x2030100u);
+    return (recordMask & mask) == 0;
+}
+
 }
 }
 
@@ -126,6 +153,15 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
 CC_THISCALL game::roles::CWarriorBehavior *S4R_CWarriorBehavior_Construct(game::roles::CWarriorBehavior *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x47D3B0 (thiscall on the mixin, two stack arguments; ret 8) */
+CC_THISCALL bool S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              game::simulation::ObjectBase *entry)
+{
+    const bool accepted = self->Accepts(settler, entry);
+    S4R_NO_TAIL_JUMP();
+    return accepted;
 }
 
 /* hook entry: 0x47B350 (thiscall, three arguments; ret 0xC) */

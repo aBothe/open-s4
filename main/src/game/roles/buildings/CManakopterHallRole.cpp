@@ -9,7 +9,9 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/simulation/FlyingEntityBuckets.hpp"
 #include "resources/CGfxManager.hpp"
 
 /* game globals and constants */
@@ -184,7 +186,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings
 /* 0x431780 (thiscall, one argument: the object; ret 4): virtual slot 6, the setup (see the header) */
 void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::ObjectBase *object)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0042A160)(this, object);
+    RoleBaseInit(this, object);                                   /* 0x42A160 */
     active = 2;
     field17C = GAME_VAR(uint32_t, 0x0072C388);
     counter180 = GAME_VAR(uint32_t, 0x0072C368);
@@ -273,7 +275,7 @@ void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuildi
     {
         const int lo = static_cast<int>(static_cast<uint32_t>(building->point4C) & 0xFFFFu);
         const int hi = building->point4C >> 16;
-        ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0046F280)(reinterpret_cast<void *>(0x00732BC0), 1, lo, hi,
+        GAME_VAR(game::simulation::FlyingEntityBuckets, 0x00732BC0).Spawn(1, static_cast<uint32_t>(lo), static_cast<uint32_t>(hi),
             static_cast<int>(building->Player()), 1);
         field188 = 0;
         field18C = 0;

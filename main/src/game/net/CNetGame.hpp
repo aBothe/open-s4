@@ -43,6 +43,13 @@ public:
     /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
        host's SetStackTimers (0x57BF60) gets the dword at 0xA31BE0 */
     void        NetSaveDone();
+    /* 0x57C860 (thiscall, no arguments; plain ret; returns al): with flag0C and a host, the host's 0x574970 gives the result
+       (the original jumps there; the callers test al only); otherwise true */
+    bool        Poll();
+    /* 0x57CB40 (thiscall, no arguments; ret 0): while flag0C and Poll() hold, Poll runs; then each event the host hands out
+       (0x57CC30, the host's fetch) with a player is sent to the engine as a CEvn_Logic copy, until one has no player.
+       The eax of the original is a stack address and the callers ignore it. */
+    void        Pump();
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");
@@ -58,6 +65,8 @@ void *CC_THISCALL S4R_CNetGame_ctor(game::net::CNetGame *self, bool flag);
 /* 0x57C6F0: the scalar deleting destructor (see CNetGame::DeletingDestructor) */
 void *CC_THISCALL S4R_CNetGame_DeletingDestructor(game::net::CNetGame *self, uint8_t flags);
 void CC_THISCALL S4R_CNetGame_NetSaveDone(game::net::CNetGame *self); /* 0x57CC60 (ret 0) */
+bool CC_THISCALL S4R_CNetGame_Poll(game::net::CNetGame *self);       /* 0x57C860 (ret 0) */
+void CC_THISCALL S4R_CNetGame_Pump(game::net::CNetGame *self);       /* 0x57CB40 (ret 0) */
 uint32_t CC_THISCALL S4R_CNetGame_SendNetMessage(game::net::CNetGame *self, uint32_t type, uint32_t wParam, uint32_t lParam, uint32_t player); /* 0x57C880 (ret 0x10) */
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */

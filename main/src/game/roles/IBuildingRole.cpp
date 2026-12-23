@@ -4,12 +4,15 @@
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
+#include "game/buildings/BuildingFootprint.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -24,6 +27,7 @@
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/ai/CAIMain.hpp"
 
 using game::simulation::CObjectList;
 
@@ -118,11 +122,11 @@ bool SectorUsable(uint32_t id, const game::simulation::ObjectBase *target)
     return entry->owner == target->Player();
 }
 
-/* 0x457F10 (thiscall on the settler manager at 0x72C450; the x and y by pointer, in and out, then the sector; ret 0xC; bool):
-   finds a free cell near (x, y) for the sector. Not rebuilt yet. */
+/* 0x457F10 (the x and y by pointer, in and out, then the sector; ret 0xC; bool): finds a free cell near (x, y) for the sector.
+   The settler manager's static member (CSettlers::FindSettlerCell). */
 bool FindSettlerCell(int *x, int *y, uint32_t sector)
 {
-    return ((bool (CC_THISCALL *)(void *, int *, int *, int))0x00457F10)(&game::simulation::CSettlers::Instance(), x, y, (int)sector);
+    return game::simulation::CSettlers::FindSettlerCell(x, y, static_cast<int>(sector));
 }
 
 /* a run of goods of one kind at the object's position: DepositNear (0x41B6F0) in batches of eight. A count of zero does nothing;
@@ -340,12 +344,11 @@ uint16_t &IBuildingRole::PairLimit(int n)
 }
 
 /* 0x429A50 (thiscall, two arguments: the building, n; ret 8; the result is al): virtual slot 26 (see the header).
-   Name is a guess. No EH frame in the listing; the callee 0x507950 (cdecl, one argument, plain ret) is not rebuilt and is
-   called by its address; its result is not used. The callback in field20 is a function pointer, called cdecl with
-   (cx, cy, 0). */
+   Name is a guess. No EH frame in the listing; the callee 0x507950 (CAIMain::AiPlayerValue, rebuilt) gives a value that is
+   not used here. The callback in field20 is a function pointer, called cdecl with (cx, cy, 0). */
 bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n)
 {
-    ((void (CC_CDECL *)(uint32_t))0x00507950)(building->Player());
+    game::ai::CAIMain::AiPlayerValue(static_cast<int32_t>(building->Player()));
 
     const game::map::MapPosition origin(building->point50);
     const int32_t x = origin.X();
@@ -615,7 +618,39 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
 void IBuildingRole::StoreTargetImage(game::simulation::DrawRecord::TargetImage &at)
 {
     if (byte1D == 1)
-        ((void (CC_THISCALL *)(void *, void *))0x004544B0)(::game::simulation::CObjectList::Instance()[targetId], &at);
+        static_cast<::game::simulation::CSettler *>(::game::simulation::CObjectList::Instance()[targetId])->StoreTargetImage(&at);
+}
+
+/* 0x42A160 (thiscall, one argument: the object; ret 4; see IBuildingRole.hpp). The object is the building of the role: its
+   footprint is the record of its race and building type, and its cell word (Y * width + X of its position) gets its id. */
+uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
+{
+    targetId = 0;
+    byte1D = 0;
+    flag05 = 0;
+    S4R_RoleClearFields429A30(this);
+
+    object->RemoveFlag(game::simulation::ObjectFlags::Bit24);
+    object->AddFlag(game::simulation::ObjectFlags::Bit25);
+
+    const game::map::MapPosition pos = object->pos;
+    const int width = game::map::Landscape::Get().Size();
+    game::map::Landscape::Get().CellWords()[pos.Y() * width + pos.X()] = object->id;
+
+    const uint32_t race = static_cast<uint32_t>(object->Race());
+    const uint32_t buildingType = static_cast<game::simulation::CBuilding *>(object)->buildingType;
+    /* +0x178 is past IBuildingRole: every derived class declares its own member there (footprint or typeEntry) */
+    const game::buildings::BuildingFootprint *&footprint =
+        *reinterpret_cast<const game::buildings::BuildingFootprint **>(reinterpret_cast<char *>(this) + 0x178);
+    footprint = reinterpret_cast<const game::buildings::BuildingFootprint *>(
+        static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * race + buildingType)));
+    ownerId = object->id;
+
+    /* the object's virtual slot 6, with the footprint's byte as its one argument (cdecl-free: thiscall, the object is ecx) */
+    reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t)>(VFUNC(object, 6))(object, footprint->byte1F4);
+
+    /* the worker (0x42A210, not rebuilt): thiscall, no arguments, it reads this; its eax is left to our caller */
+    return reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(static_cast<uintptr_t>(0x0042A210u))(this);
 }
 
 /* 0x41CEC0 (thiscall; ret 0): virtual slot 9, empty */
@@ -704,6 +739,14 @@ CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of IBuildingRole::BaseInit (0x42A160, thiscall, one stack argument; ret 4) */
+uint32_t CC_THISCALL S4R_IBuildingRole_BaseInit(game::roles::IBuildingRole *self, game::simulation::ObjectBase *object)
+{
+    const uint32_t result = self->BaseInit(object);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
