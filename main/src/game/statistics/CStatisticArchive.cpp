@@ -13,6 +13,8 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
+#include "game/CPlayerManager.hpp"
+#include "engine/IEventEngine.hpp"
 
 #define STREAM_READ(stream, buf, count) \
     (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 0))((stream), (buf), (count)))
@@ -96,7 +98,76 @@ void CStatisticArchive::Save(void *stream)
     STREAM_WRITE(stream, &tail04, 0xC4);
 }
 
+/* 0x4BABC0 (thiscall, no arguments; ret 0): Tick. Read in full. The original has an EH frame (fs:[0], the CRT handler 0x5B6BA9)
+   whose only local is an engine::CEvn_Event: it has no destructor, so the normal path has nothing to clean up and the frame is not
+   reproduced. The event's extra word is the first dword of the engine's child (+0x18), as the CEvn_Event constructor computes it.
+   The original calls SendAMessage without a null check on the engine; this port does the same (bug of the original kept). */
+void CStatisticArchive::Tick()
+{
+    /* the first counter pair: head18 counts up to head08; on a wrap head0C counts up to head10 */
+    if (++head18 >= head08) {
+        head18 = 0;
+        const int32_t next0C = head0C + 1;
+        head0C = next0C;
+        if (next0C >= head10) {
+            head0C = 0;
+        }
+    }
+
+    /* the second pair: head2C counts up to head1C and head20 advances when it wraps or while head20 is -1 */
+    const int32_t next2C = ++head2C;
+    if (next2C >= head1C || head20 == -1) {
+        head2C = 0;
+        const int32_t next20 = head20 + 1;
+        head20 = next20;
+        if (next20 >= head24) {
+            head20 = 0;
+        }
+    }
+
+    /* the third pair: head40 counts up to head30 and head34 advances when it wraps or while head34 is -1 */
+    const int32_t next40 = ++head40;
+    if (next40 >= head30 || head34 == -1) {
+        head40 = 0;
+        const int32_t next34 = head34 + 1;
+        head34 = next34;
+        if (next34 >= head38) {
+            head34 = 0;
+        }
+    }
+
+    /* the per-player updates; the player count is read again after each round, as the original does */
+    for (int32_t player = 1; player <= game::CPlayerManager::NumPlayers(); ++player) {
+        const uint32_t p = static_cast<uint32_t>(player);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAD30u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAD80u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BADD0u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAE20u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAE70u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAEC0u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAF10u)(this, p);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x004BAF60u)(this, p);
+    }
+
+    /* head04 goes up by 10; above 100 it becomes 0 (signed compare) */
+    head04 += 10;
+    if (head04 > 100) {
+        head04 = 0;
+    }
+
+    engine::CEvn_Event ev(0x277u, 0u, 0u);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 } /* namespace game::statistics */
+
+/* 0x4BABC0 (thiscall, ret 0): thunk to CStatisticArchive::Tick */
+void CC_THISCALL S4R_CStatisticArchive_Tick(game::statistics::CStatisticArchive *self)
+{
+    self->Tick();
+    /* not a tail call: keeps the ret 0 of this function visible to tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x4BA960 */
 game::statistics::CStatisticArchive *CC_THISCALL S4R_CStatisticArchive_Init(game::statistics::CStatisticArchive *self)

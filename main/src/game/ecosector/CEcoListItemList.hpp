@@ -15,6 +15,10 @@ struct CEcoListItemList {
        allocates size + max(size, count) elements and moves the old ones. A count of 0 does nothing. */
     void Insert(CEcoListItem *pos, uint32_t count, const CEcoListItem *value);
 
+    /* 0x4FC1B0 (thiscall, no arguments; ret 0): ReleaseVectors on each element, the storage at begin freed with the cdecl delete,
+       and begin, end and storageEnd zeroed. */
+    void ReleaseStorage();
+
     uint32_t unknown00;            /* +0x00: not known */
     CEcoListItem *begin;           /* +0x04: first element; 0 when empty */
     CEcoListItem *end;             /* +0x08: one past the last element */
@@ -29,5 +33,6 @@ static_assert(offsetof(CEcoListItemList, storageEnd) == 0x0C, "CEcoListItemList:
 } /* namespace game::ecosector */
 
 void CC_THISCALL S4R_CEcoListItemList_Insert(game::ecosector::CEcoListItemList *self, game::ecosector::CEcoListItem *pos, uint32_t count, const game::ecosector::CEcoListItem *value);
+void CC_THISCALL S4R_CEcoListItemList_ReleaseStorage(game::ecosector::CEcoListItemList *self); /* 0x4FC1B0 */
 
 #endif

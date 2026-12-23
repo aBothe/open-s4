@@ -19,11 +19,11 @@ void SAIKindIterator::Init(uint32_t p, uint32_t k)
 }
 
 /* 0x50BBE0 (thiscall, ret 0). current becomes CSettlers::Lookup(player, kind) (the settler manager at 0x72C450, its grid at
-   67 * player + kind); then the original 0x50BC30 runs on this and its result (eax) is returned. */
+   67 * player + kind); then KeepOrNext runs on this and its result (eax) is returned. */
 void *SAIKindIterator::First()
 {
     current = game::simulation::CSettlers::Instance().Lookup(player, kind);
-    return reinterpret_cast<void *(CC_THISCALL *)(void *)>(0x0050BC30)(this);
+    return KeepOrNext();
 }
 
 /* 0x50BC00 (thiscall, ret 0). The objects are chained by id: the next id of an object is the word at +0x2A, and an object
@@ -43,6 +43,18 @@ void *SAIKindIterator::Next()
     }
     current = id;
     return reinterpret_cast<void *>(static_cast<uintptr_t>(id));
+}
+
+/* 0x50BC30 (thiscall, ret 0). The listing: current is read; 0 returns 0 at once. Otherwise the object of current is tested with
+   the flags 24 and 25 (0x3000000): when one of them is set, current is returned. Else the original jumps to Next (0x50BC00). */
+void *SAIKindIterator::KeepOrNext()
+{
+    if (current != 0) {
+        const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[current];
+        if (!object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25))
+            return Next();
+    }
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(current));
 }
 
 }
@@ -66,6 +78,14 @@ void *CC_THISCALL S4R_SAIKindIterator_Next(game::ai::darktribe::SAIKindIterator 
 void *CC_THISCALL S4R_SAIKindIterator_First(game::ai::darktribe::SAIKindIterator *self)
 {
     void *found = self->First();
+    S4R_NO_TAIL_JUMP();
+    return found;
+}
+
+/* 0x50BC30 */
+void *CC_THISCALL S4R_SAIKindIterator_KeepOrNext(game::ai::darktribe::SAIKindIterator *self)
+{
+    void *found = self->KeepOrNext();
     S4R_NO_TAIL_JUMP();
     return found;
 }

@@ -80,9 +80,9 @@ CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
 CCatapult *CCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                                 uint32_t runSlot47Flag)
 {
-    /* base constructor 0x46DEA0 (thiscall, ret 0x1C): the same seven arguments in the same order */
-    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x0046DEA0)(
-        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    /* base constructor 0x46DEA0 (thiscall, ret 0x1C): the CWheeler constructor, the same seven arguments in the same order (the
+       binary treats a catapult as a CWheeler; CWheeler::ConstructCreated is not virtual, so the call is not dispatched) */
+    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructCreated(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
 
     CCatapultMixin *const mixinPtr = &mixin;   /* lea edi, [esi+0xB0] */
 

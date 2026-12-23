@@ -47,9 +47,32 @@ constexpr uint32_t kSuccessDelay = 0x2D;
 
 /* the helpers that stay unrebuilt, called at their original addresses (the same argument pushes as the original) */
 #define FUN_0051D380_Fill ((void (CC_CDECL *)(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner))0x0051D380)
-#define FUN_005081A0_Result ((void (CC_CDECL *)(uint32_t id, int32_t a, int32_t b))0x005081A0)
 
 } /* namespace */
+
+/* 0x5081A0 (cdecl, three stack arguments; ret 0): SendResult (see the header). */
+void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
+{
+    game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (object == nullptr)
+        return;
+    if (object->kind != game::simulation::ObjectKind::Settler)
+        return;
+    if (!object->HasFlag(game::simulation::ObjectFlags::Bit25))
+        return;
+    if (object->type != 0x2D)
+        return;
+
+    uint32_t record[9] = {};
+    record[0] = 0x005C2524;
+    record[1] = 3;
+    record[2] = static_cast<uint32_t>(a);
+    record[3] = object->Player();
+    record[4] = 0;
+    record[5] = static_cast<uint32_t>(b);
+    record[8] = 0;
+    reinterpret_cast<void(CC_THISCALL *)(void *, const uint32_t *)>(VFUNC(static_cast<void *>(object), 20))(object, record);
+}
 
 /* 0x516DD0 (vtable slot 10): see the header. The clock is read once; the candidate loop runs over the child list. */
 void CAITaskForceDerived::TimedRetarget() {
@@ -95,7 +118,7 @@ void CAITaskForceDerived::TimedRetarget() {
             const int32_t second =
                 ((int32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))VFUNC(this, 13))(this, first, x, y, 0);
             if (second >= 0) {
-                FUN_005081A0_Result(id, first, second);
+                SendResult(id, first, second);
                 /* the random step (the AI generator, its draw is the upper 16 bits of the new seed), low five bits */
                 const uint32_t draw = AIRandom().Next() & 0x1F;
                 nextTime60 = now + kSuccessDelay + draw;
@@ -112,6 +135,13 @@ void CAITaskForceDerived::TimedRetarget() {
 }
 
 } /* namespace game::ai::taskforce */
+
+/* 0x5081A0: thunk to CAITaskForceDerived::SendResult (cdecl, three stack arguments; ret 0) */
+void CC_CDECL S4R_CAITaskForceDerived_SendResult(uint32_t id, int32_t a, int32_t b) {
+    game::ai::taskforce::CAITaskForceDerived::SendResult(id, a, b);
+    /* not a tail call: a jump at the end would hide this plain ret from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
 
 void CC_THISCALL S4R_CAITaskForceDerived_TimedRetarget_516DD0(game::ai::taskforce::CAITaskForceDerived *self) {
     self->TimedRetarget();

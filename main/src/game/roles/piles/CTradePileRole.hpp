@@ -127,6 +127,11 @@ public:
     /* 0x41CB70 (thiscall, one argument: the value; ret 4): sets the counter */
     void SetCounter(uint32_t value);
 
+    /* 0x41CD50 (thiscall, three stack arguments: count, index, pile; ret 0xC; returns the amount taken). The index is not read. A null
+       pile returns count. Else the amount is the pile's slot 10 value minus field10; a nonpositive amount returns 0; field10 takes the
+       amount (or the count when it is smaller) and that is returned. */
+    int32_t TakeAmountFromPile(int32_t count, int32_t index, game::simulation::ObjectBase *pile);
+
     /* 0x41CAC0 (thiscall, one argument: the new state; ret 4): sets the state (+0x08). Leaving state 4 is not special, but entering
        it clears field10 first when the old state was 4. In state 1 or 3 the pile of the id at +0x04 (the sub-record of the object
        table) with flag50 set and an amount (slot 10) above its byte +0x46 gets pile->0x41A6F0(amount, 0) and flag50 = 0. In state 2
@@ -185,6 +190,7 @@ game::roles::piles::CTradePileRole *CC_THISCALL S4R_CTradePileRole_ScalarDeletin
 uint32_t CC_THISCALL S4R_CTradePileRole_State(game::roles::piles::CTradePileRole *self);
 uint32_t CC_THISCALL S4R_CTradePileRole_Counter(game::roles::piles::CTradePileRole *self);
 void CC_THISCALL S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRole *self, uint32_t value);
+int32_t CC_THISCALL S4R_CTradePileRole_TakeAmountFromPile(game::roles::piles::CTradePileRole *self, int32_t count, int32_t index, game::simulation::ObjectBase *pile); /* 0x41CD50, ret 0xC */
 void CC_THISCALL S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole *self, uint32_t value); /* 0x41CAC0, ret 4 */
 uint32_t CC_THISCALL S4R_CTradePileRole_Field10(game::roles::piles::CTradePileRole *self); /* 0x41CDA0 */
 void CC_THISCALL S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *self, void *stream); /* 0x41C5A0 */

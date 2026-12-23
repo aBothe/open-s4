@@ -85,6 +85,21 @@ void CEcoListItemList::Insert(CEcoListItem *pos, uint32_t count, const CEcoListI
     storageEnd = storage + newSize;
 }
 
+/* 0x4FC1B0 (thiscall, no arguments; ret 0): each element from begin up to end (stride 0x24) is released with ReleaseVectors
+   (0x4F7AF0), then the storage at begin is freed with the cdecl delete (0x5AFEF6), even when it is null, and begin, end and
+   storageEnd are zeroed. The function has no SEH frame. It is the element destructor of the entry headers of CEcoManager. */
+void CEcoListItemList::ReleaseStorage()
+{
+    constexpr uintptr_t kItemSize = 0x24;
+    const uintptr_t last = reinterpret_cast<uintptr_t>(end);
+    for (uintptr_t item = reinterpret_cast<uintptr_t>(begin); item != last; item += kItemSize)
+        reinterpret_cast<CEcoListItem *>(item)->ReleaseVectors();
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(begin);
+    begin = nullptr;
+    end = nullptr;
+    storageEnd = nullptr;
+}
+
 } /* namespace game::ecosector */
 
 void CC_THISCALL S4R_CEcoListItemList_Insert(game::ecosector::CEcoListItemList *self, game::ecosector::CEcoListItem *pos, uint32_t count, const game::ecosector::CEcoListItem *value)
@@ -92,4 +107,10 @@ void CC_THISCALL S4R_CEcoListItemList_Insert(game::ecosector::CEcoListItemList *
     self->Insert(pos, count, value);
     /* the last call is not a tail jump, so the thunk keeps its own thiscall return (see the checkrets note in SKILL.md) */
     __asm__ __volatile__("" ::: "memory");
+}
+
+void CC_THISCALL S4R_CEcoListItemList_ReleaseStorage(game::ecosector::CEcoListItemList *self)
+{
+    self->ReleaseStorage();
+    S4R_NO_TAIL_JUMP();
 }

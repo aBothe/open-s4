@@ -713,7 +713,7 @@ void CFreeWorkerRole::LogicStep(game::simulation::ObjectBase *settler)
         if (!CheckGoal(settler))
             return;
         const uint16_t word22Value = taskObjectId;
-        const uint32_t found = ((uint32_t (CC_STDCALL *)(void *, uint32_t))0x0044B460)(settler, 0u);
+        const uint32_t found = GoalTable::OffsetObjectId(settler, 0u);
         if (found == word22Value) {
             byte2D = 1;
             RegisterFrameMinusOne(settler, static_cast<uint8_t>(frames));

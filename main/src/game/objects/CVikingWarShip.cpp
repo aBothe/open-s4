@@ -74,7 +74,7 @@ uint32_t CVikingWarShip::OwnerStatShare()
 /* 0x46DB10 (thiscall, no arguments; ret 0): see CVikingWarShip.hpp */
 uint32_t CVikingWarShip::OwnerStatValue()
 {
-    return ((uint32_t(CC_CDECL *)(uint32_t))0x004B7500u)(OwnerOf(this));
+    return game::statistics::CStatistic::SubtractClampedAmount(OwnerOf(this));
 }
 
 } /* namespace game::simulation */

@@ -134,14 +134,24 @@ void CAISectorAI::Slot2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint
 } /* namespace game::ai::sectors */
 
 /* 0x5104E0 (ret 0xC): slot 3. Returns 0; the arguments are not read. */
-#define FUN_005104F0_DtorBody ((void(CC_THISCALL *)(void *))0x005104F0)
-
 namespace game::ai::sectors {
+
+/* 0x5104F0 (thiscall, no arguments; ret 0): the base body (see the header). The group's destructor body (0x514CC0) runs before
+   the free of the event queue's block, as the listing does. */
+void CAISectorAI::DtorBody()
+{
+    vptr = 0x005F7060;
+    group.DtorBody();
+    game_delete(events.items.first);
+    events.items.first = nullptr;
+    events.items.last = nullptr;
+    events.items.end = nullptr;
+}
 
 /* 0x5101B0 (slot 4, ret 4): scalar deleting destructor. Runs the base body 0x5104F0, then frees the object when bit 0 is set */
 CAISectorAI *CAISectorAI::ScalarDtor(uint32_t flags)
 {
-    FUN_005104F0_DtorBody(this);
+    DtorBody();
     if (flags & 1)
         game_delete(this);
     return this;
@@ -320,5 +330,12 @@ CAISectorAI * CC_THISCALL S4R_CAISectorAI_ScalarDtor(CAISectorAI *self, uint32_t
 void CC_THISCALL S4R_CAISectorAI_ResolvePosition(CAISectorAI *self)
 {
     self->ResolvePosition();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5104F0: thunk to CAISectorAI::DtorBody (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAISectorAI_DtorBody(CAISectorAI *self)
+{
+    self->DtorBody();
     S4R_NO_TAIL_JUMP();
 }

@@ -18,6 +18,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "util/ByteRanges.hpp"
 
 namespace game::simulation {
 
@@ -260,8 +261,8 @@ void CManakopter::Delete()
 
         SettlerEntry *end = listEnd;
         last = end - 1;
-        ((uintptr_t (CC_CDECL *)(uintptr_t, uintptr_t, uintptr_t))0x004708E0u)(
-            reinterpret_cast<uintptr_t>(end), reinterpret_cast<uintptr_t>(end), reinterpret_cast<uintptr_t>(last));
+        util::CopyTriples(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(end)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(end)),
+                          static_cast<uint32_t>(reinterpret_cast<uintptr_t>(last)));
         ((void (CC_THISCALL *)(void *, uintptr_t, uintptr_t))0x004705D0u)(
             &listHeader, reinterpret_cast<uintptr_t>(last), reinterpret_cast<uintptr_t>(end));
         listEnd = last;
@@ -270,7 +271,7 @@ void CManakopter::Delete()
     /* the list is emptied: 0x4708E0 (end, end, begin) gives the new end (begin, as first == last), 0x4705D0 does nothing */
     const uintptr_t begin = reinterpret_cast<uintptr_t>(listBegin);
     const uintptr_t end = reinterpret_cast<uintptr_t>(listEnd);
-    const uintptr_t kept = ((uintptr_t (CC_CDECL *)(uintptr_t, uintptr_t, uintptr_t))0x004708E0u)(end, end, begin);
+    const uintptr_t kept = util::CopyTriples(static_cast<uint32_t>(end), static_cast<uint32_t>(end), static_cast<uint32_t>(begin));
     ((void (CC_THISCALL *)(void *, uintptr_t, uintptr_t))0x004705D0u)(&listHeader, kept, end);
     listEnd = reinterpret_cast<SettlerEntry *>(kept);
 

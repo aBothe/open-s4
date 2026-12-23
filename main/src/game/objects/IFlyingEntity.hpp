@@ -5,6 +5,7 @@
 #define S4R_IFLYINGENTITY_HPP
 
 #include "msvc6.h"
+#include "msvc6/MsvcListHead.hpp"
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/simulation/FlyingPassengerList.hpp"
 #include "game/map/Heading.hpp"
@@ -15,6 +16,8 @@ namespace game::simulation {
 
 class IFlyingEntity {
 public:
+    struct DetachRecord;
+
     char pad00[0x08];                           /* +0x00: the vtable and the object's base part, not read here */
     uint16_t objectId;                          /* +0x08: the object's id (the word ObjectBase::id has; DetachAllObservers reads it) */
     char pad0A[0x0E];                           /* +0x0A: the object's kind (FlyingEntity) and the rest of the base part */
@@ -22,7 +25,12 @@ public:
                                                    layout as the objects' pos) */
     char pad1C[0x09];                           /* +0x1C */
     uint8_t field25;                            /* +0x25: not named yet; DetachAllObservers copies it into the notification record */
-    char pad26[0x1E];                           /* +0x26 */
+    char pad26[0x12];                           /* +0x26 */
+    /* the array of 0x18-byte records (each with the task vtable 0x5C2524, like DetachRecord); the destructor only stores the vtable
+       and frees the array. Begin, end and the end of the block. */
+    DetachRecord *taskRecordsBegin;             /* +0x38 */
+    DetachRecord *taskRecordsEnd;               /* +0x3C */
+    DetachRecord *taskRecordsCapacity;          /* +0x40 */
     uint32_t field44;                           /* +0x44: not named yet (the debug dump writes it as an unsigned) */
     uint32_t field48;                           /* +0x48: not named yet (the debug dump writes it as an unsigned) */
     uint16_t targetX;                           /* +0x4C: the target's x (SetTarget) */
@@ -31,7 +39,7 @@ public:
                                                    three words below are zero */
     game::map::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
     char pad53[0x01];                           /* +0x53 */
-    char objectIdList54[0x0C];                  /* +0x54: the object id list (WriteObjectIds, 0x47A480) */
+    msvc6::MsvcListHead objectIdList54;         /* +0x54: the object id list (WriteObjectIds, 0x47A480); its head sentinel is at +0x58 */
     FlyingPassengerList passengers;             /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
     char pad70[0x08];                           /* +0x70 */
     uint32_t field78;                           /* +0x78: tested for zero by AddPassenger (named after the test) */
@@ -52,9 +60,13 @@ public:
     /* 0x46EC00 (thiscall, two stack arguments: x and y, the low words; ret 8): the flags word gets 1, the target words are set,
        and the object is registered for the logic update (0x470C70 with 1). */
     void SetTarget(uint32_t x, uint32_t y);
+    /* 0x46E990 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes IFlyingEntity's; the list at +0x54 is
+       emptied (each node erased through MsvcListHead::Erase, then the head is freed); the vtable becomes 0x5C2530's; the task records
+       get their vtable 0x5C2524 and the array is freed; then ObjectBase::Destruct (0x472570). The original's EH frame (handler
+       0x5B43C8) is not reproduced, as in the other destructors. */
+    void DestructBody();
     /* 0x46E970 (thiscall, one stack argument: the flags; ret 4; virtual slot 2 of IFlyingEntity 0x5CB9BC): the scalar deleting
-       destructor. The destructor body 0x46E990 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs; with bit 0
-       of the flags the object is freed through 0x5AFEF6. Returns this. */
+       destructor. DestructBody runs; with bit 0 of the flags the object is freed through 0x5AFEF6. Returns this. */
     IFlyingEntity *ScalarDeleting(uint32_t flags);
     /* 0x46EB10 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The base record (0x470B10, called by
        address), WriteObjectIds of the list at +0x54, then ' ' 1 ' ', the heading (signed byte), the unsigned words at +0x44 and
@@ -114,5 +126,7 @@ void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, v
 
 /* the hook entry for 0x46EC80 (thiscall: the flying entity in ecx; no stack argument; ret 0) */
 void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingEntity *self);
+/* 0x46E990 (thiscall, no arguments; ret 0): the destructor body, see IFlyingEntity::DestructBody */
+void CC_THISCALL S4R_IFlyingEntity_DestructBody(game::simulation::IFlyingEntity *self);
 
 #endif

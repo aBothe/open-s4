@@ -113,11 +113,12 @@ public:
        not rebuilt, called by address) runs first; then ' ' 3 ' ', ' ' the byte +0x2C (int) ' ', ' ' the byte +0x2D (int) ' ' and
        ' ' the words +0x14, +0x2E, +0x30, +0x32, +0x34 and +0x36 (16 bits) ' ' each. */
     void Dump(msvc6::OStream &stream);
+    /* 0x445DF0 (thiscall, one argument: the settler; ret 4): the walk back to the previous position (see CCarrierRole.cpp) */
+    void ReturnToPrevPos(game::simulation::ObjectBase *settler);
 
 private:
     void WalkStep(game::simulation::ObjectBase *settler);      /* states 10 and 37 */
     void WordTargetStep(game::simulation::ObjectBase *settler, int half);   /* 0x445735: the tail of states 20 and 22 */
-    void ReturnToPrevPos(game::simulation::ObjectBase *settler);            /* 0x445DF0 (not rebuilt; by address) */
     void PileSearch(game::simulation::ObjectBase *settler);    /* state 39 */
     void Release(game::simulation::ObjectBase *settler);       /* the release (slot 16 with -1) */
 
@@ -132,6 +133,7 @@ private:
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_HandleEvent(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x445FE0, ret 8 */
+void CC_THISCALL S4R_CCarrierRole_ReturnToPrevPos(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x445DF0, ret 4 */
 void CC_THISCALL S4R_CCarrierRole_StateSwitch(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4455F0, ret 4 */
 void *CC_THISCALL S4R_CCarrierRole_MakeWalker(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler); /* 0x4454E0, ret 4 */
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);

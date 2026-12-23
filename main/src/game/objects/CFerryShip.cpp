@@ -139,6 +139,22 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
     return result;
 }
 
+/* 0x466100 (thiscall, no arguments; ret 0): see the declaration. The predicate 0x466140 is called by address (not rebuilt). Both
+   branches end with al = 1 (the original's mov al, 1 before its ret). */
+bool game::simulation::CFerryShip::UpdatePendingState()
+{
+    if (dwordCC == 1u) {
+        const bool done = reinterpret_cast<bool(CC_THISCALL *)(void *)>(static_cast<uintptr_t>(0x00466140u))(this);
+        if (done) {
+            dwordCC = 0u;
+        } else {
+            dwordCC = 2u;
+            RegisterForLogicUpdate(0x10);
+        }
+    }
+    return true;
+}
+
 /* 0x465990 (thiscall, one argument: the id; ret 4): see the declaration. Both exits of the original return with ret 4. */
 void CFerryShip::NotifyUnflagged(uint32_t id)
 {
@@ -242,6 +258,13 @@ uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
     return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
 }
 
+}
+
+bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip *self)
+{
+    const bool result = self->UpdatePendingState();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key)
@@ -559,7 +582,7 @@ void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip
    original pushes one more value for these walker calls: slot 3 pops only its position, slot 4 pops two of its three values, so
    the extra value stays on the stack and is the flag that AdvanceWalkResult reads. It is passed here as that flag.
    Then, when OutOfAction (0x4000000) is clear, the kind byte is compared with the dword at +0xD0: equal stores it; with +0xD0 = 6
-   0x466100 (thiscall, not rebuilt) runs; a kind other than 6 then stores the kind. Kind 6 walks the entries (24 bytes each, the
+   UpdatePendingState (0x466100) runs; a kind other than 6 then stores the kind. Kind 6 walks the entries (24 bytes each, the
    count re-read each step): a live entry (count above zero, flag clear) gets its handle from the table at 0x738A4C (by its object
    id) and its object by RTTI (IMovingEntity). Without an object the entry's id goes to virtual slot 16 and the entry is spent and
    the function ends without the store. With an object, a CEntityEvent (event 7, data0 = this's word at +8) goes to its slot 20
@@ -600,7 +623,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         return;
     }
     if (previous == 6)
-        ((void(CC_THISCALL *)(void *))0x00466100u)(this);
+        UpdatePendingState();
     if (kindByte != 6) {
         dwordD0 = kindByte;
         return;

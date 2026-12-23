@@ -25,7 +25,7 @@ public:
 
     /* 0x467EE0 (thiscall, one argument: the flags, bit 0 frees; ret 4; slot 2): the deleting destructor. The vtable is set to
        CTransportShip 0x5CA698, the ship destructor 0x467500 (CShip::~CShip) runs, and bit 0 frees the object through the
-       allocator's free path 0x468510 (called at its address, as the original does). Returns this. */
+       allocator's free path 0x468510 (util::BlockPool::FreeShipPool). Returns this. */
     CTransportShip *DeletingDestructor(unsigned flags);
 
     /* 0x4682C0 (thiscall, one argument: the stream; ret 4; slot 1): the save side of the transport ship. CShip::Write runs first

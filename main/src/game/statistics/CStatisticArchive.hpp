@@ -58,6 +58,14 @@ public:
 
     /* 0x4BAAE0 (stdcall, the object and the stream as two arguments; ret 8): slot 1 */
     void Save(void *stream);
+
+    /* 0x4BABC0 (thiscall, no arguments; ret 0): Tick, called by CLogic every 0x348 ticks and at the start. Three counter pairs
+       advance: head18 (wraps at head08, then head0C counts up to head10) and head2C with head20 (head2C wraps at head1C or while
+       head20 is -1; head20 counts up to head24), and head40 with head34 (the same with head30 and head38). Then the per-player
+       updates 0x4BAD30, 0x4BAD80, 0x4BADD0, 0x4BAE20, 0x4BAE70, 0x4BAEC0, 0x4BAF10 and 0x4BAF60 run for players 1..NumPlayers (not
+       rebuilt; thiscall, one stack argument each). head04 goes up by 10 and becomes 0 above 100. Then event 0x277 goes to the engine.
+       The counter names are guesses. */
+    void Tick();
 };
 
 static_assert(offsetof(CStatisticArchive, vtable) == 0x00, "CStatisticArchive::vtable");
@@ -75,5 +83,6 @@ game::statistics::CStatisticArchive *CC_THISCALL S4R_CStatisticArchive_Init(game
 void CC_THISCALL S4R_CStatisticArchive_SetVtableOnly(game::statistics::CStatisticArchive *self);                       /* 0x4BAA10 */
 void CC_STDCALL S4R_CStatisticArchive_Load(game::statistics::CStatisticArchive *self, void *stream);                    /* 0x4BAA20 */
 void CC_STDCALL S4R_CStatisticArchive_Save(game::statistics::CStatisticArchive *self, void *stream);                    /* 0x4BAAE0 */
+void CC_THISCALL S4R_CStatisticArchive_Tick(game::statistics::CStatisticArchive *self);                                /* 0x4BABC0 (ret 0) */
 
 #endif

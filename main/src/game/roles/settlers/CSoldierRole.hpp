@@ -94,6 +94,13 @@ public:
     static uint32_t SecondarySlot3(game::roles::CWarriorBehavior *sub, game::simulation::ObjectBase *settler, uint32_t targetId,
                                    uint32_t mode);
 
+    /* 0x45CCD0 (thiscall on the role, two arguments: the settler, the target id; ret 8): the role's goal for a target object. The
+       mixin's Init (virtual slot 0, with the target's dword +0x48 and the flags 0x200000); the goal word of the entry at field60
+       (GoalTable::Word(entry, 0)) gives the lookup, sent to the settler's slot 28 with the word; the settler's flags lose 0x2200;
+       unless the target's type is 0x18, the AI is told (SendAiEvent 0x12) with the settler's player and id and this role's targetId.
+       The name is a guess from the use. */
+    void SetTargetGoal(game::simulation::ObjectBase *settler, uint32_t targetId);
+
     /* the primary object (this - 0x30) of a secondary sub-object (the mixin at +0x30) */
     static CSoldierRole *PrimaryOfSecondary(game::roles::CWarriorBehavior *sub);
 
@@ -142,6 +149,7 @@ game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_ScalarDeleting
 void CC_THISCALL S4R_CSoldierRole_SecondarySlot4(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CF80 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot1(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CD60 */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot2(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler); /* 0x45CFB0 */
+void CC_THISCALL S4R_CSoldierRole_SetTargetGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler, uint32_t targetId); /* 0x45CCD0 (ret 8) */
 uint32_t CC_THISCALL S4R_CSoldierRole_SecondarySlot3(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId, uint32_t mode); /* 0x45CD90 */
 void CC_THISCALL S4R_CSoldierRole_Dump(game::roles::settlers::CSoldierRole *self, void *stream); /* 0x45B590 */
 void CC_THISCALL S4R_CSoldierRole_ConvertEventIntoGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler,

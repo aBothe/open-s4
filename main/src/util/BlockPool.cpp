@@ -149,6 +149,13 @@ void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x468510 (cdecl, one argument, ret 0): the same code as 0x4653A0 (only the displacement of the call to 0x588910 differs) */
+void CC_CDECL S4R_BlockPool_FreeShipPool_468510(void *block)
+{
+    util::BlockPool::FreeShipPool(block);
+    S4R_NO_TAIL_JUMP();
+}
+
 namespace util {
 
 /* 0x588820 (thiscall, three stack arguments; ret 0xC): the size is kept raw in tailOffset; blockSize is the size, at least 4,

@@ -138,11 +138,25 @@ public:
        and UpdateWorldPosition runs. Then, when the step byte masked with 0xF8 is 0x78, the same with 0x1D. The name is a guess.
        The file is Landscape.cpp. */
     static void UpdateCellGround(int32_t cell);
+
+    /* 0x401AD0 (cdecl, one argument: the cell index; ret 0): the sibling of UpdateCellGround. The step byte's high five bits count
+       down (wrapping), and the kinds 0x1C (for the masked byte 0x50) and 0x10 (for 0x30) are set when CanChangeGround allows it.
+       The name is a guess. The file is Landscape.cpp. */
+    static void UpdateCellGroundDown(int32_t cell);
+
+    /* 0x437B10 (cdecl, one argument: the cell index; ret 0; ecx is not used): the largest of three height differences around the
+       cell, each the absolute difference of the heights (MapCell::height) of two cells: the west and east neighbours, the cells one
+       row above and below (Size() is the row stride), and the diagonal pair one step beyond those. The result is an int. */
+    static int32_t MaxSlopeAt(int32_t cell);
 };
 
 } /* namespace game::map */
 
 /* the hook entry of Landscape::UpdateCellGround (0x4019E0, cdecl, one argument; ret 0) */
 void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);
+/* the hook entry of Landscape::UpdateCellGroundDown (0x401AD0, cdecl, one argument; ret 0) */
+void CC_CDECL S4R_Landscape_UpdateCellGroundDown(int32_t cell);
+/* the hook entry of Landscape::MaxSlopeAt (0x437B10, cdecl, one argument; ret 0) */
+int32_t CC_CDECL S4R_Landscape_MaxSlopeAt(int32_t cell);
 
 #endif

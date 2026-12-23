@@ -110,11 +110,11 @@ void CAINormalPlayerAI::Save(io::stream::CMemStream &stream)
 
 /* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
 /* 0x50DCB0 (slot 5): the base no-op (0x50D510, called as CAIPlayerAI::NoOpSlot5 on this; the vptr is at offset 0 in both
-   classes), then the helpers 0x50D380 and 0x50CCE0, thiscall on this, called by address. */
+   classes), then AddFreeObjectsToSlotList (0x50D380, a CAIPlayerAI member) and 0x50CCE0, thiscall on this, the latter called by address. */
 void game::ai::players::CAINormalPlayerAI::Slot5()
 {
     reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
-    ((void (CC_THISCALL *)(void *))0x0050D380)(this);
+    reinterpret_cast<CAIPlayerAI *>(this)->AddFreeObjectsToSlotList();
     ((void (CC_THISCALL *)(void *))0x0050CCE0)(this);
 }
 

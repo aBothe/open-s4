@@ -68,6 +68,12 @@ public:
        list (count rounded up to even, plus two words) with FindFreeRun, raises the top mark to the end of the block, and returns
        its first index, or 0. */
     static int32_t AllocateWords(int32_t count);
+
+    /* 0x51F030 (cdecl, one stack argument: the entry count; returns the record's address in the word pool at 0x873E04): AllocateWords
+       (0x51EB10) first; when that fails, CompactWordPool(0x10) and a second AllocateWords, whose success runs CompactWordPool(0x7FFFFFFF)
+       (the second block is then not used: the original's quirk, kept); then a third AllocateWords. When all fail, the debug report
+       "Tiling: Out of links!" (BBSupportDbgReport, the stdcall import 0x5C1054) runs, an int3 when it answers 1, and the pool base is returned. */
+    static uint8_t *AllocateLinks(uint32_t count);
 };
 
 } // namespace game::map
@@ -83,5 +89,6 @@ CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value);
 CC_CDECL void S4R_TileLinks_RemoveFromRecord(uint32_t index, uint32_t value);
 CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words);
 CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count);
+CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count); /* 0x51F030 (cdecl, ret 0) */
 
 #endif

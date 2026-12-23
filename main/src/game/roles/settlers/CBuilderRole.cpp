@@ -41,7 +41,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_42BB50(m, job)            ((void (CC_THISCALL *)(void *, int))0x0042BB50)(m, job)            /* ret 4: the manager's job call */
-#define ORIG_42BF30(m, xy)             ((uint8_t (CC_THISCALL *)(void *, int *))0x0042BF30)(m, xy)         /* ret 4: writes x and y (xy[0], xy[1]) */
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
@@ -214,9 +213,8 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         }
         prevPos = settler->pos;
         int xy[3];
-        /* the manager writes x and y; the third word of the original's stack frame is never written by it
-           (bug of the original kept: byte2C takes its low byte, the stale word of this frame) */
-        ORIG_42BF30(ManagerOf(target), xy);
+        /* the site's next offset: x, y and the third word (byte2C takes its low byte) */
+        reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(ManagerOf(target))->NextOffset(xy);
         game::roles::ISettlerRole::SetTargetPos(settler, xy[0], xy[1]);
         GoalTable::Send(settler, settler->Race(), BUILDER_GOAL_WORD);
         byte2C = (uint8_t)xy[2];

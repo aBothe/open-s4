@@ -26,8 +26,19 @@ public:
     uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
     int  FirstId(int slot);              /* 0x49a7c0 */
     void Push(int slot, unsigned id);    /* 0x49a730: put object id at the front of the slot */
+    /* 0x49A790 (thiscall, two arguments: the slot and the id; ret 8): Push(slot, id), then the word of the slot in the table at +0x24
+       gets 1 more (AddToWord24(slot, 1)). The name is a guess from the one caller (CCarrierRole, the sector's count of a settler). */
+    void PushCounted(int slot, unsigned id);
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
+    /* 0x49AD10 (thiscall, two stack arguments: the owner, the pile id; ret 8; returns true when a pair was removed). The index of the pair
+       (owner, id) in v1A8 comes from 0x49B4E0 (not rebuilt; -1 when none). The last pair (8-byte items, count from the begin and end of
+       v1A8) takes the index's place and the end moves back by one pair. The original's copy loop after that starts at the end and
+       ends at once: it runs no step and is not reproduced. */
+    uint8_t RemovePairV1A8(uint32_t owner, uint32_t id);
     void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
+    /* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8): 0 for a kind outside 1 to 0x2A; part 0 gives the stock
+       word (+0x2AC), part 1 the word of +0x302, any other part the sum of the two (zero-extended words). */
+    uint32_t KindWordSum(int kind, uint32_t part);
     /* 0x49A910 (thiscall, two arguments: the index and the amount; ret 8): the word of the index in the table at +0x24 (not a named
        field yet) gets the amount, clamped to 0..0xFFFF */
     void AddToWord24(int index, int amount);
@@ -78,12 +89,23 @@ public:
     /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
        role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then word22 goes up by one */
     void MoveToSlot(uint32_t id, int32_t kind);
+    /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4): the counterpart of MoveToSlot. The role of the object (+0x64) gets
+       virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not zero. Does not unlink the id. */
+    void LeaveSlot(uint32_t id);
     /* 0x49B870 (thiscall, three stack arguments: the slot, x and y; ret 0xC): the object of the slot's chain with flag 0x1000 that is
        nearest to (x, y) by game::map::HexDistance of the differences; returns its id, or 0 when none has the flag */
     int32_t NearestFlagged(int32_t slot, int32_t x, int32_t y);
     /* 0x49B8F0 (thiscall, two stack arguments: the object id and the kind; ret 8): the nearest flagged object of the kind's slot to
        the object's position leaves its slot, takes the id (GiveOwnIdTo) and gets event 1 through slot 20; returns its id, or 0 */
     uint32_t ClaimNearest(uint32_t objectId, int32_t kind);
+
+    /* the (owner, key) pairs of v1C8 (8 bytes each: the owner id, then the key); see CEcoSector_OwnerKeys.cpp */
+    /* 0x49B5F0 (thiscall, two stack arguments: the owner and the key; ret 8; returns eax): the index of the first pair equal to both,
+       or -1 when there is none (also when v1C8 holds less than one pair) */
+    int32_t FindOwnerKeyEntry(uint32_t owner, uint32_t key);
+    /* 0x49B2D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al): when FindOwnerKeyEntry finds the pair, the last
+       pair of v1C8 is copied over it and the end of v1C8 goes back by one pair; true when it was found, else false */
+    bool RemoveOwnerKeyEntry(uint32_t owner, uint32_t key);
 
     /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
        the pile, not rebuilt) gives a value; when it is nonzero, 0x49B780 (thiscall, two arguments: the pile's word +8, that value;
@@ -180,6 +202,7 @@ static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
+uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueByte(game::ecosector::CEcoSector *self, uint32_t key); /* 0x49C2C0 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyedSectorByte(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49BF00 */
 int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(game::ecosector::CEcoSector *self, uint32_t key, int32_t value); /* 0x49C310 */
@@ -188,8 +211,10 @@ int32_t CC_THISCALL S4R_CEcoSector_StepMode(game::ecosector::CEcoSector *self, i
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
 void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot, unsigned id);
+void CC_THISCALL S4R_CEcoSector_PushCounted(game::ecosector::CEcoSector *self, int slot, unsigned id); /* 0x49A790 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
 void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
+uint32_t CC_THISCALL S4R_CEcoSector_KindWordSum(game::ecosector::CEcoSector *self, int kind, uint32_t part); /* 0x49D9B0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToWord24(game::ecosector::CEcoSector *self, int index, int amount); /* 0x49A910 */
 uint32_t CC_THISCALL S4R_CEcoSector_Word24(game::ecosector::CEcoSector *self, int index); /* 0x49A900 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_GetSupplyPriorities(game::ecosector::CEcoSector *self, game::info::CGoodDistributionInfo *record);
@@ -202,6 +227,7 @@ void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoS
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
 uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind); /* 0x49A8A0 (ret 8) */
+void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49A8D0 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */
 void CC_THISCALL S4R_CEcoSector_AddToBytes358(game::ecosector::CEcoSector *self, uint32_t key, int32_t amount); /* 0x49DBB0 */
@@ -210,5 +236,7 @@ void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *s
 void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
 void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
 void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49D980 (ret 4) */
+int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B5F0 (ret 8) */
+uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
 
 #endif

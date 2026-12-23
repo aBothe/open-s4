@@ -1542,6 +1542,44 @@ uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterSite425D50(game::buildings
     return r;
 }
 
+/* 0x428250 (thiscall, two stack arguments: the player and the limit; ret 8; the result is al). The original's eax keeps the upper bits
+   of the limit on a true result (mov al, 1), so the result is built the same way; on a false result its eax is 0. The walk: for each of
+   the five kinds of the table at 0x5C4890 (0x2E, 0x2F, 0x30, 0x32, 0x33) the list of (player, kind) from FirstObject goes on through
+   nextInList (+0x2A, a word); an object with flag 0x2000000 whose role's byte +0x1D is nonzero is counted, and the result is true as
+   soon as the count reaches the limit. A limit of 0 or less is true at once. The original has no exception frame and no null check. */
+uint32_t CBuildingLists::ReachedFlaggedCount(int player, int limit)
+{
+    const uint32_t trueResult = (static_cast<uint32_t>(limit) & 0xFFFFFF00u) | 1u;
+    if (limit <= 0) {
+        return trueResult;
+    }
+    static constexpr int kFlaggedKinds[5] = {0x2E, 0x2F, 0x30, 0x32, 0x33};
+    int count = 0;
+    for (const int kind : kFlaggedKinds) {
+        uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
+        while (id != 0) {
+            const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(
+                reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id]);
+            if ((game::simulation::Bits(building->flags) & 0x02000000u) != 0 && building->role->byte1D != 0) {
+                ++count;
+                if (count >= limit) {
+                    return trueResult;
+                }
+            }
+            id = building->nextInList;
+        }
+    }
+    return 0;
+}
+
+uint32_t CC_THISCALL S4R_CBuildingLists_ReachedFlaggedCount(game::buildings::CBuildingLists *self, int player, int limit)
+{
+    const uint32_t result = self->ReachedFlaggedCount(player, limit);
+    /* not a tail call: keeps the ret 8 of this function visible to tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x428390 (thiscall, five stack arguments: player, kind, key, unflaggedCount, flaggedCount; ret 0x14; returns eax). See the header.
    Both counters are cleared before the first id is tested, as the original does. The cell of an object is y * width + x of its
    point4C, computed inline as the original does (0x420290 is the same formula). The original has no exception frame. */

@@ -27,6 +27,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/RaceKind.hpp"
 #include "game/roles/CEventHelper.hpp"
@@ -579,10 +580,27 @@ CC_THISCALL bool S4R_CSoldierRole_StartGoalPath(game::roles::settlers::CSoldierR
     return result;
 }
 
-/* 0x45CCD0 (thiscall on the role, two arguments: the settler, the id; ret 8; not rebuilt) */
-static void CallGoalById(void *role, game::simulation::ObjectBase *settler, uint32_t id)
+/* 0x45CCD0 (thiscall on the role, two arguments: the settler, the target id; ret 8): see CSoldierRole.hpp */
+void game::roles::settlers::CSoldierRole::SetTargetGoal(game::simulation::ObjectBase *settler, uint32_t targetId)
 {
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, uint32_t))0x0045CCD0)(role, settler, id);
+    game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
+    const int targetWord48 = static_cast<int>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x48));
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, unsigned))VFUNC(&mixin, 0))(&mixin, settler, targetWord48, 0x200000u);
+
+    uint8_t *entry = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(field60));
+    const uint16_t word = game::roles::GoalTable::Word(entry, 0);
+    const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), settler->Race(), word);
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, word);
+    settler->RemoveFlag(static_cast<game::simulation::ObjectFlags>(0x2200u));
+
+    if (target->type != 0x18)
+        SendAiEvent(0x12, settler->Player(), static_cast<uint32_t>(settler->id), static_cast<uint32_t>(this->targetId));   /* the role's word +0x20, not the argument */
+}
+
+void CC_THISCALL S4R_CSoldierRole_SetTargetGoal(game::roles::settlers::CSoldierRole *self, game::simulation::ObjectBase *settler, uint32_t targetId)
+{
+    self->SetTargetGoal(settler, targetId);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x454700 (thiscall on the settler, one argument: the id; ret 4; not rebuilt) */
@@ -642,7 +660,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     switch (caseIndex) {
     case 0: /* type 1 */
         if (targetId != 0)
-            CallGoalById(this, settler, targetId);
+            SetTargetGoal(settler, targetId);
         else
             ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, -1);
         return;
@@ -735,11 +753,11 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[foundId];
                         const uint8_t classByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u))[settler->type];
                         const uint32_t objOwner = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
-                        const uint8_t allowed = ((uint8_t(CC_THISCALL *)(void *, uint32_t))0x00433C20)(
-                            reinterpret_cast<void *>(static_cast<uintptr_t>(objOwner)), classByte);
+                        const uint8_t allowed = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(static_cast<uintptr_t>(objOwner))
+                                                 ->ReserveClassPlace(static_cast<int32_t>(classByte)) ? 1 : 0;
                         if (allowed != 0) {
                             CallSettlerId(settler, foundId);
-                            CallGoalById(this, settler, foundId);
+                            SetTargetGoal(settler, foundId);
                             return;
                         }
                     }

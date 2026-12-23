@@ -39,6 +39,12 @@ public:
      * signed; items from kListItems, each a CAISectorAI) are scanned in order; the first one whose sectorNumber (+0x104) equals word
      * gets NotifyItem(id, kind), then the scan ends. Nothing runs when no item matches. */
     void NotifySector(uint32_t id, uint32_t kind, uint32_t word);
+    /* 0x50D380 (thiscall, no arguments; ret 0; returns the count in eax): AddFreeObjectsToSlotList. For each value of the list at
+     * +0x14 (up to the zero), the objects of the first list of the player's value (0x508F00 then 0x508F40 for the next) are
+     * passed to AddWhenFree; then the same for the list at +0x18 (0x508E50 and 0x508EA0). AddWhenFree adds the id to the task
+     * force at +0x84 (CAITaskForce::AddCandidate, 0x514870, mode 0) when its holder record is null or its dword at +8 is 0.
+     * Returns the number of ids of the first pass plus those of the second. The callers ignore the result. */
+    int32_t AddFreeObjectsToSlotList();
     /* slot 3 (0x50C890, shared by the three player AI classes, stdcall with the object, ret 4). Runs DtorBody on the object,
      * then pushes the object's index onto the free list headed at 0x7D9070 (nodes of 692 bytes from 0x7D9074: field a at +0
      * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
@@ -83,7 +89,10 @@ public:
     uint32_t vptr;          /* +0x00: the vtable 0x5F6924 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  pad04[0x0C - 0x04];
     uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
-    uint8_t  pad10[0x48 - 0x10];
+    uint8_t  pad10[0x14 - 0x10];
+    uint32_t *valueList14;  /* +0x14: the zero-terminated values of the first pass of AddFreeObjectsToSlotList */
+    uint32_t *valueList18;  /* +0x18: the zero-terminated values of the second pass of AddFreeObjectsToSlotList */
+    uint8_t  pad1C[0x48 - 0x1C];
     int32_t  listCount;     /* +0x48: the count of the list at kListItems (signed; the tick and the destructor read it) */
     uint8_t  pad4C[0x78 - 0x4C];
     void    *ptr78;         /* +0x78: freed by the destructor (game_delete), then cleared */
@@ -100,6 +109,8 @@ public:
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList14) == 0x14, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, valueList18) == 0x18, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, listCount) == 0x48, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, ptr78) == 0x78, "CAIPlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIPlayerAI, word7C) == 0x7C, "CAIPlayerAI layout");
@@ -116,5 +127,6 @@ void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);
 void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */
+int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::CAIPlayerAI *self); /* 0x50D380 (ret 0) */
 
 #endif

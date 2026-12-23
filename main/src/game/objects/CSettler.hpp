@@ -99,7 +99,7 @@ public:
        and the role's slot 16 gets (the settler, -1). For a type below 0x43 the event path runs when the flags allow it (a low
        nibble of zero needs the role's slot 18 to answer 0x12; bit 8 must be set): a random count of 1, 2 or 3 goes to the
        event manager's sender (0xA32A28, its +0x24 object, slot 5) with the cell, 0x29 and the owner. Last, the settler is released
-       from the settler manager by its id (0x455570, not rebuilt). Returns the flags with 0x10000000 cleared. The name is a
+       from the settler manager by its id (0x455570, CSettlers::ReleaseById). Returns the flags with 0x10000000 cleared. The name is a
        guess. */
     uint32_t ReleaseFromWorld();
 

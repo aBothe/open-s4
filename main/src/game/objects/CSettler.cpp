@@ -552,9 +552,8 @@ uint32_t CSettler::ReleaseFromWorld()
             sender, count, 0x29, pos.X(), pos.Y(), static_cast<int>(Player()), 0);
     }
 
-    /* the settler manager (0x72C450) releases the settler by its id (0x455570, not rebuilt: it reads the object of the id from
-       the table at 0x738A4C, then its player and type) */
-    ((void (CC_THISCALL *)(void *, unsigned))0x00455570)(&game::simulation::CSettlers::Instance(), static_cast<unsigned>(id));
+    /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */
+    game::simulation::CSettlers::Instance().ReleaseById(static_cast<unsigned>(id));
     flagBits = Bits(flags) & ~Bits(ObjectFlags::Bit28);
     flags = static_cast<ObjectFlags>(flagBits);
     return flagBits;

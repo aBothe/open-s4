@@ -23,6 +23,12 @@ public:
     /* the word at the given byte offset (0 or 2) of the words the entry points to (its pointer at +0x1C) */
     static uint16_t Word(uint8_t *entry, int offset);
 
+    /* 0x44B460 (stdcall, two arguments: the object, the index; ret 8; ecx not read; the result in eax): the entry of the object's
+       race and its word +0x0C (Entry); the pointer at the entry's +0x0C points to 8-byte records, and record index gives the signed
+       offsets dx (+5) and dy (+6). The cell is (x - dx, y - dy) of the object's position (x the low word, y the high word); the
+       result is the object id word of that cell in the object store (Landscape::ObjectStore). The name is a guess. */
+    static uint16_t OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index);
+
     /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 as (result, word) */
     static void Send(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16_t word);
 
@@ -42,6 +48,9 @@ public:
 
 /* the hook entry (thiscall, two arguments) */
 int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word);
+
+/* 0x44B460 (stdcall, the object and the index; ret 8; ecx not read) */
+uint32_t CC_STDCALL S4R_GoalTable_OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index);
 
 /* the hook entry (thiscall, the settler in ecx, no stack arguments) */
 void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler);

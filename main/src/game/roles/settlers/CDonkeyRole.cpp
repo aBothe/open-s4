@@ -381,6 +381,24 @@ void CDonkeyRole::ResetSwapState()
     field74 = 0;
 }
 
+/* 0x449790 (thiscall, one stack argument: the flag byte; ret 4). See the header. eax is not reproduced. */
+void CDonkeyRole::SetTaskFlag(uint8_t flag)
+{
+    game::simulation::ObjectBase *target = TargetSettler(donkeyId);
+    if (target == nullptr)
+        return;
+    if (flag == 0) {
+        field74 = 0;
+    } else {
+        target->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(target->flags) & 0xFFFCFFFFu);
+        if (field74 == 0 || field74 == 2)
+            field74 = 1;
+        else if (field74 == 1)
+            field74 = 2;
+    }
+    entries[1].byte08 = flag;
+}
+
 namespace {
 
 /* the key of carry record k: +0x50 for record 0 (field50), +0x5C for record 1 (the same dword as entries[0].field08); the count
@@ -1149,6 +1167,12 @@ void CC_THISCALL S4R_CDonkeyRole_WakeTarget(game::roles::settlers::CDonkeyRole *
 void CC_THISCALL S4R_CDonkeyRole_SetField38(game::roles::settlers::CDonkeyRole *self, uint32_t value)
 {
     self->SetField38(value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+void CC_THISCALL S4R_CDonkeyRole_SetTaskFlag(game::roles::settlers::CDonkeyRole *self, uint32_t flag)
+{
+    self->SetTaskFlag(static_cast<uint8_t>(flag));
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 

@@ -18,13 +18,38 @@ public:
     uint32_t Lookup(int32_t kind, int32_t x, int32_t y) const;  /* 0x4FE4E0 (thiscall, three arguments, ret 0xC): the node at (x, y) for the kind (see the .cpp); 0 when none */
     uint32_t LookupInRange(int32_t kind, int32_t x, int32_t y, int32_t radius) const;  /* 0x4FE580 (thiscall, four arguments, ret 0x10): Lookup at (x, y), then every (x', y') in [x - radius, x + radius) */
 
+    /* the key of Lookup as the caller stores it: the position x and y, the kind (see Lookup) at +0x0C; +0x08 is not known */
+    struct LookupKey {
+        int32_t x;                          /* +0x00 */
+        int32_t y;                          /* +0x04 */
+        int32_t unknown08;                  /* +0x08: not known */
+        int32_t kind;                       /* +0x0C */
+    };
+
+    /* 0x4FE450 (thiscall, one argument: the kind; ret 4): kind 0x40 gives Size(); kind 0x20 sums NonNullChildCount over the
+       elements; kind 0x10 sums the dword at +0x5C of each element (0x4FDED0, called by address); any other kind gives 0. */
+    uint32_t CountByKind(uint32_t kind) const;
+
+    /* 0x4FE360 (thiscall, one argument: the key; ret 4): node = Lookup(key). When an element equals node, that element is removed
+       from the list by 0x4FE2F0 (called by address) and its result is returned. Otherwise, for each element in order, when the
+       element's subtree contains node (0x4FE670, called by address, with the list as its ecx), true is returned. Otherwise false. */
+    bool RemoveLookupMatch(const LookupKey *key);
+
+    /* 0x4FE0F0 (thiscall, no arguments; ret 0): destroys each non-null element (the node destructor 0x4FD920, called by address,
+       then the cdecl delete), frees the storage at begin with the cdecl delete, and zeroes begin, end and storageEnd. The
+       list's own SEH frame is not reproduced: it has no try state changes and no catch. The dead copy loop of the original is
+       not reproduced (it never runs). */
+    void ReleaseNodes();
+
     uint8_t unknown00[4];                   /* +0x00: not known */
     uint32_t begin;                         /* +0x04: first element; 0 when the list is empty */
     uint32_t end;                           /* +0x08: one past the last element */
+    uint32_t storageEnd;                    /* +0x0C: end of the storage (zeroed by ReleaseNodes) */
 };
 
 static_assert(offsetof(CEcoPointerList, begin) == 0x04, "CEcoPointerList::begin");
 static_assert(offsetof(CEcoPointerList, end) == 0x08, "CEcoPointerList::end");
+static_assert(offsetof(CEcoPointerList, storageEnd) == 0x0C, "CEcoPointerList::storageEnd");
 
 } /* namespace game::ecosector */
 
@@ -33,5 +58,8 @@ uint32_t CC_THISCALL S4R_CEcoPointerList_At(const game::ecosector::CEcoPointerLi
 uint32_t CC_THISCALL S4R_CEcoPointerList_FindByKey(const game::ecosector::CEcoPointerList *self, uint32_t a, uint32_t b);
 uint32_t CC_THISCALL S4R_CEcoPointerList_Lookup(const game::ecosector::CEcoPointerList *self, int32_t kind, int32_t x, int32_t y);
 uint32_t CC_THISCALL S4R_CEcoPointerList_LookupInRange(const game::ecosector::CEcoPointerList *self, int32_t kind, int32_t x, int32_t y, int32_t radius);
+uint32_t CC_THISCALL S4R_CEcoPointerList_CountByKind(const game::ecosector::CEcoPointerList *self, uint32_t kind); /* 0x4FE450 */
+bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key); /* 0x4FE360 */
+void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self); /* 0x4FE0F0 */
 
 #endif

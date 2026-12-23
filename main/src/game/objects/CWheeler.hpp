@@ -11,6 +11,14 @@ namespace game::simulation {
 
 class CWheeler : public CVehicle {
 public:
+    /* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): the constructor of a new wheeled object, called by the
+       catapult's constructor (CCatapult::Construct), which the binary treats as a CWheeler. Not a C++ constructor. The base
+       constructor 0x468F60 (not rebuilt, by address) takes (id, arg2), or (3, 1) when id is -1, then arg3 to arg7. Then the vtable
+       0x5CB800, the words fieldA4, fieldA8 and fieldAC are zeroed. When id is not negative: the position dword goes to 0x46E530
+       (CCart::MarkCellAndNeighbours, by address) and the CWalking registration 0x526010 runs on this; when id is negative the flag
+       Visible is cleared and Held set. The original's SEH frame is not reproduced. Argument names are guesses. */
+    CWheeler *ConstructCreated(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7);
+
     /* 0x46E5E0 (thiscall, no arguments; ret 0; returns the result buffer 0x732C98). Virtual slot 5 of CWheeler 0x5CB800. The same
        body as CCart::StepAndDraw (0x460C30), except that the job is the word +0x26 with no HasWork bump. The flags 0x794C02 /
        0x794BCC run 0x470E50, and 0x46A020 always runs. The speed byte +0x65 selects the virtual slot 46 call; otherwise the sprite is
@@ -58,6 +66,7 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulat
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
 void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7); /* 0x46DEA0 (ret 0x1C) */
 void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg);
 void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg);
 

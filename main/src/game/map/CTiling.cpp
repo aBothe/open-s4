@@ -1392,8 +1392,8 @@ int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t
  * the cell leaves the tile. The owner (low nibble of the tile's flags) is read BEFORE GatherNeighbourhood, as the original does.
  * Then GatherNeighbourhood(pass, x, y), ScanRecordList(tile, owner), the cell word takes the owner (not 0), and the tile's cell
  * count (bits 13..21) drops by one, clamped to 0..0x100. For a non-zero owner the eco sector of the tile loses a cell (when it
- * has one) and the eco manager's routine 0x4A09E0 runs (cell, eco, 0). Then, when the scan count is 0, 0x5221B0 (cdecl, no
- * arguments, not rebuilt) and TileRecord::Release(tile) run, else AdjustCurrentRecordPos. When the record count is 3 or more:
+ * has one) and the eco manager's routine 0x4A09E0 runs (cell, eco, 0). Then, when the scan count is 0, ReleaseCurrentSector
+ * (0x5221B0) and TileRecord::Release(tile) run, else AdjustCurrentRecordPos. When the record count is 3 or more:
  * UnlinkRecordsFromCurrent, 0x521D60 (cdecl, no arguments, not rebuilt) and, for a non-zero owner, 0x521BA0(owner).
  * The EH frame: none. */
 void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
@@ -1427,7 +1427,7 @@ void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
     }
 
     if (GAME_VAR(uint32_t, kScanMatches) == 0) {
-        ((void(CC_CDECL *)())0x005221B0)();
+        ReleaseCurrentSector();
         TileRecord::Release(tile); /* 0x51F270, rebuilt */
     } else {
         AdjustCurrentRecordPos();
@@ -1502,7 +1502,7 @@ void CC_THISCALL S4R_CTiling_SetCellBit9(game::map::CTiling *self, int32_t x, in
  * probe GatherNeighbourhood(pass, x, y) runs, then the packed flags of a new tile go to PlaceFlaggedTile. For pass 0 they are
  * ((((table 0x681CF8[kind] << 9) | (y & 0x10)) << 1) | (x & 0x10)) << 18 | (0x10 << tile) | tile, kind = byte +1 of the cell's
  * record; for pass 1 they are ((((y & 0x10) | 0x100) << 1) | (x & 0x10)) << 18. The flags are not read from the record.
- * Then, when the pending flag 0x9040D4 is set: 0x522490 (cdecl, no arguments, not rebuilt) runs and a tile word of 0 returns;
+ * Then, when the pending flag 0x9040D4 is set: AssignPendingSector (0x522490) runs and a tile word of 0 returns;
  * otherwise PendingEcoSectorForOwner(tile). Without the pending flag, a tile word other than 0 gives the pending record's eco
  * sector a cell and runs 0x4A09E0 (cell, 0, eco), then MergePendingRecord runs.
  * The EH frame: none. */
@@ -1526,7 +1526,7 @@ void game::map::CTiling::CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t 
     PlaceFlaggedTile(flags);
 
     if (GAME_VAR(uint32_t, kPendingFlag) != 0) {
-        ((void(CC_CDECL *)())0x00522490)();
+        AssignPendingSector();
         if (tile == 0)
             return;
         PendingEcoSectorForOwner(tile);
@@ -2086,6 +2086,73 @@ void CC_CDECL S4R_CTiling_ReleaseEcoSectorIfUnused()
 {
     game::map::CTiling::ReleaseEcoSectorIfUnused();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5221B0 (cdecl, no arguments, ret 0): the sector and the eco sector of the current record K (its +4 dword: the low word is the
+   sector, the high word the eco sector). The loop over the list (kRecordCount + 1 entries; none when the count is negative) clears
+   sectorFree when a record has the same sector, and ecoFree when one has the same eco sector; ecoFree starts as kScanOwner != 0.
+   Then the sector's block is freed (FreeSlot on 0x841D30) when sectorFree is set, and the eco sector's entry becomes -1 and the eco
+   manager removes it (RemoveSector, the forward 0x4A0C70) when ecoFree is set. */
+void game::map::CTiling::ReleaseCurrentSector()
+{
+    const TileRecord &current = TileRecord::At(GAME_VAR(uint32_t, kCurrentRecord));
+    const uint16_t sector = current.Sector();
+    const uint16_t eco = current.EcoSector();
+    bool sectorFree = true;
+    bool ecoFree = GAME_VAR(uint32_t, kScanOwner) != 0;
+    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    for (int32_t i = 0; i <= count; ++i) {
+        const TileRecord &other = TileRecord::At(GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)));
+        if (other.Sector() == sector)
+            sectorFree = false;
+        if (other.EcoSector() == eco)
+            ecoFree = false;
+    }
+    if (sectorFree)
+        FreeSlot(reinterpret_cast<void *>(0x00841D30u), static_cast<int32_t>(sector));
+    if (ecoFree) {
+        GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) = 0xFFFFFFFFu;
+        /* 0x4A0C70 is a forward of CEcoSectorManager::RemoveSector (0x4A0D10, rebuilt): the same call */
+        game::ecosector::CEcoSectorManager::Instance().RemoveSector(static_cast<int>(eco));
+    }
+}
+
+void CC_CDECL S4R_CTiling_ReleaseCurrentSector()
+{
+    game::map::CTiling::ReleaseCurrentSector();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x522490 (cdecl, no arguments; returns eax). The first record index of the list that is not 0 is looked up (the list has
+   kRecordCount + 1 entries, none when the count is negative; only the first non-zero index is tested). When there is one and its
+   sector (low word of +4) is not 0, the pending record (kPendingRecord) takes that sector, and 0x521ED0 (cdecl, one argument: the
+   sector; ret 0; not rebuilt) runs with it; its eax is the result. Otherwise a slot of the block 0x841D30 is allocated (AllocateSlot,
+   flag 2), and the pending record, read after the allocation, takes the slot as its sector; the slot is the result. The callers do
+   not read eax. */
+uint32_t game::map::CTiling::AssignPendingSector()
+{
+    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    for (int32_t i = 0; i <= count; ++i) {
+        const uint32_t index = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
+        if (index == 0)
+            continue;
+        const uint16_t sector = TileRecord::At(index).Sector();
+        if (sector != 0) {
+            TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).SetSector(sector);
+            return reinterpret_cast<uint32_t (CC_CDECL *)(uint32_t)>(0x00521ED0u)(sector);
+        }
+        break;
+    }
+    const uint32_t slot = AllocateSlot(reinterpret_cast<void *>(0x00841D30u), 2);
+    TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).SetSector(static_cast<uint16_t>(slot));
+    return slot;
+}
+
+uint32_t CC_CDECL S4R_CTiling_AssignPendingSector()
+{
+    const uint32_t result = game::map::CTiling::AssignPendingSector();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x521B60 (cdecl, no arguments, ret 0): see the header. The record's position is compared with the probe position first; the

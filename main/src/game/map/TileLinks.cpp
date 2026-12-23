@@ -10,22 +10,17 @@
    AddWord (0x51F100, two arguments: record index, value): appends the value to the record's word list unless it is there; a full list is
    copied to a block from 0x51F030 and the old one is released through Release; calls the no-op 0x51EDD0. The caller 0x51F234 (takes its
    list in eax) is not rebuilt.
-   The allocator 0x51F030 and the free 0x51E920 are still original.
+   The allocator 0x51F030 is AllocateLinks (a static of TileLinks, ported); the free 0x51E920 is still original.
    Checked: checkrets 0 mismatches; random map 3190 of 3190 installed, 27 E06D7363 lines (baseline); with S4REBUILD_COUNT=1 the hooks counted
    Create 114, ReplaceEntry 2, Release 142, ReleaseEntries 52, AppendEntry 1776, RemoveFromRecord 1236. */
 #include "s4.h"
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 
 namespace game::map {
 
 namespace {
-
-/* 0x51F030 (cdecl, one stack argument: the entry count; returns the record in the word pool at 0x873E04). Still original. */
-uint8_t *AllocateLinks(uint32_t count)
-{
-    return reinterpret_cast<uint8_t *(CC_CDECL *)(uint32_t)>(0x0051F030u)(count);
-}
 
 /* 0x51EDD0 (cdecl, no arguments, plain ret): does nothing in this build. Still original. */
 void TouchLinks()
@@ -238,6 +233,28 @@ void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
     RemoveEntry(list, value);
 }
 
+/* 0x51F030 (cdecl, one stack argument: the entry count; returns the record's address in the word pool). See the header for the steps.
+   The second AllocateWords succeeding runs CompactWordPool(0x7FFFFFFF) and its block is then left unused (the original's quirk). The
+   report is BBSupportDbgReport (stdcall import 0x5C1054, the file, line 0x558 and the text); answer 1 runs an int3. */
+uint8_t *TileLinks::AllocateLinks(uint32_t count)
+{
+    const int32_t first = AllocateWords(static_cast<int32_t>(count));
+    if (first != 0)
+        return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + first);
+    CTiling::CompactWordPool(0x10);
+    const int32_t second = AllocateWords(static_cast<int32_t>(count));
+    if (second != 0)
+        CTiling::CompactWordPool(0x7FFFFFFF);
+    const int32_t third = AllocateWords(static_cast<int32_t>(count));
+    if (third != 0)
+        return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
+    if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+            1, reinterpret_cast<const char *>(0x006606E0u), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
+        __asm__ __volatile__("int3");
+    }
+    return reinterpret_cast<uint8_t *>(TileRecord::WordPool());
+}
+
 /* 0x51F100 (cdecl, two stack arguments: the record index, the value; plain ret). The list of the record is the count byte at +0,
    the head word at +2 and one word per entry from +4. When the value is among the entries nothing changes. Otherwise, when the
    slot after the last entry is free (its high byte is 0xFF), the value is appended. Else the list is copied to a block from
@@ -352,4 +369,11 @@ CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count)
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return start;
+}
+
+CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count)
+{
+    uint8_t *const record = game::map::TileLinks::AllocateLinks(count);
+    S4R_NO_TAIL_JUMP();
+    return record;
 }

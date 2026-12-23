@@ -33,6 +33,11 @@ public:
     /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the sequence, driven by a roll of the game's
        random generator. Name is a guess. */
     void RollSequence(int32_t unused);
+    /* 0x411270 (thiscall, no arguments; ret 0; bool in al): true when a cell of the ring of 80 offsets (the signed (dx, dy) pairs
+       at 0x66E6EC + 4i, i from the start index word at 0x66E5C4) lies inside the map (both coordinates unsigned below the width at
+       0x6829A8) and its object (the shared table 0x738A4C by the cell word) is a deco object whose type is an animal type
+       (animals::IsAnimalTypeId). The name is a guess. */
+    bool HasAnimalNeighbour();
     /* 0x410FC0 (thiscall, no arguments; ret 0; virtual slot 25): the logic update of a hive. The predicate 0x411270 (original) runs
        first: true makes the step 3, false 1. The state byte at +0x49 selects the case (jump table 0x411190); above 5 nothing
        happens. The counter dword at +0x4C grows by the step (states 0 to 2) or by 1 (states 4 and 5); state 3 counts the dword at
@@ -53,6 +58,7 @@ void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
 game::simulation::DrawRecord *CC_THISCALL S4R_CHive_StepAndDraw(game::simulation::CHive *self); /* 0x410F40 */
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
 void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self); /* 0x410FC0 */
+bool CC_THISCALL S4R_CHive_HasAnimalNeighbour(game::simulation::CHive *self); /* 0x411270 (thiscall, ret 0) */
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */
 
 #endif

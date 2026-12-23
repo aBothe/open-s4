@@ -397,6 +397,12 @@ public:
     static int32_t RestSign(int32_t value);
     /* 0x4B0730: the value of the first selected object, or zero (static, cdecl; see CInputProcessor_Slots.cpp) */
     static uint32_t FirstSelectedValue();
+    /* 0x4BC580 (cdecl, no arguments; ret 0; returns al): 1 when a selected object has the kind byte 1, else 0 (static; see
+       CInputProcessor_Selection.cpp). Used by CTutorial::HandleEvent. */
+    static uint8_t AnySelectedFlag1();
+    /* 0x4BC620 (cdecl, no arguments; ret 0; returns eax): the type word of the first selected object with the kind byte 8, or 0
+       (static; see CInputProcessor_Selection.cpp). Used by CTutorial::HandleEvent. */
+    static int32_t SelectedFlag8Word();
     /* 0x4A9790: the value of an object through 0x4A9710 (static, cdecl; see CInputProcessor_Slots.cpp) */
     static uint32_t ObjectValue(const uint8_t *obj);
     /* 0x4A97C0: the object value of an id (zero for an id of zero or less; static, cdecl; see CInputProcessor_Slots.cpp) */
@@ -614,6 +620,8 @@ uint32_t CC_THISCALL S4R_CInputProcessor_PickObjectIdAt(game::CInputProcessor *s
 uint32_t CC_STDCALL S4R_CInputProcessor_FindCandidateAt(void *candidates, int32_t x, int32_t y); /* 0x4AEBE0 */
 int32_t CC_CDECL S4R_CInputProcessor_RestSign(int32_t value); /* 0x4AD140 */
 uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue(); /* 0x4B0730 */
+uint8_t CC_CDECL S4R_CInputProcessor_AnySelectedFlag1();     /* 0x4BC580 (cdecl, no arguments; ret 0) */
+int32_t CC_CDECL S4R_CInputProcessor_SelectedFlag8Word();    /* 0x4BC620 (cdecl, no arguments; ret 0) */
 uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t row, const uint8_t *value); /* 0x4B0940 */
 void CC_THISCALL S4R_CStateGame_FetchEvent(void *state, uint8_t *out); /* 0x4AABD0 */
 void CC_THISCALL S4R_ListAppend(void *list, uint32_t type, uint32_t out); /* 0x59B920 */

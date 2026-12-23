@@ -45,6 +45,29 @@ int CC_THISCALL S4R_CMushroom_ClassWord(game::simulation::CMushroom *self) { ret
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simulation::CMushroom *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self) { self->Destruct(); }
 
+/* 0x4114D0 (thiscall, record, id, x, y; ret 0x10; returns this): the constructor, as listed. The original's exception frame (fs:[0])
+   only restores the chain on the way out; it is not reproduced. */
+game::simulation::CMushroom *game::simulation::CMushroom::Construct(const uint8_t *record, int id, int x, int y)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceConstruct(record, id, x, y);
+    vtbl = MUSHROOM_VTBL;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    deco->flag49 = 3;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxSeqJob5(gfx, static_cast<int>(this->type));
+    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
+    deco->byte4A = record[0x4A];
+    deco->byte24 = record[0x24];
+    deco->flag48 = 1;
+    return this;
+}
+
+game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_Construct(game::simulation::CMushroom *self, const uint8_t *record, int id, int x, int y)
+{
+    return self->Construct(record, id, x, y);
+}
+
 /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
 int32_t game::simulation::CMushroom::ReturnOne(int32_t unused)
 {

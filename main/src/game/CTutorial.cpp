@@ -7,6 +7,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CTutorial.hpp"
+#include "CInputProcessor.hpp"
 #include "game/script/CGameScriptManager.hpp"
 
 using game::script::CGameScriptManager;
@@ -23,20 +24,6 @@ void CC_CDECL S4R_CTutorial_SetVtableOnly()
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x004BC580 (cdecl, no arguments; ret 0; returns al): not rebuilt. It writes ecx before it reads it, so no object is passed.
-   It tests the selection (0x794C0C..0x794C10) for an object whose flag byte at +0x0A is 1. */
-uint8_t CTutorial::AnySelectedFlag1()
-{
-    return reinterpret_cast<uint8_t (CC_CDECL *)()>(0x004BC580u)();
-}
-
-/* 0x004BC620 (cdecl, no arguments; ret 0; returns eax): not rebuilt. Same selection walk, for the flag byte value 8:
-   the result is the word at +0x0C of the first such object, 0 when there is none. */
-int32_t CTutorial::SelectedFlag8Word()
-{
-    return reinterpret_cast<int32_t (CC_CDECL *)()>(0x004BC620u)();
-}
-
 int32_t CTutorial::ManagerInt(uint32_t offset)
 {
     return GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(CGameScriptManager::OfGameRun()) + offset);
@@ -51,7 +38,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
 {
     switch (msg->kind) {
     case 0x09: /* 0x004BC0DB: a selected object with flag 1 and the manager's int +0x280 > 0: FireEvent(9) */
-        if (AnySelectedFlag1() == 0) break;
+        if (game::CInputProcessor::AnySelectedFlag1() == 0) break;
         if (ManagerInt(0x280) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x09);
         break;
 
@@ -84,20 +71,20 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x193: { /* 0x004BC1D0: sel = the 0x4BC620 word; +0x3D4 > 0: FireEvent(0x0E, sel) */
-        const int32_t sel = SelectedFlag8Word();
+        const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x3D4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0E, sel);
         break;
     }
 
     case 0x195: { /* 0x004BC19A: only when a != 0; sel; +0x2C4 > 0: FireEvent(0x0A, sel) */
         if (msg->a == 0) break;
-        const int32_t sel = SelectedFlag8Word();
+        const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x2C4) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0A, sel);
         break;
     }
 
     case 0x197: { /* 0x004BC16F: sel; +0x308 > 0: FireEvent(0x0B, sel) */
-        const int32_t sel = SelectedFlag8Word();
+        const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x308) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0B, sel);
         break;
     }
@@ -141,13 +128,13 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x1389: { /* 0x004BC3B9: sel; +0x390 > 0: FireEvent(0x0D, sel) */
-        const int32_t sel = SelectedFlag8Word();
+        const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x390) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0D, sel);
         break;
     }
 
     case 0x138B: { /* 0x004BC3E7: sel; +0x34C > 0: FireEvent(0x0C, sel) */
-        const int32_t sel = SelectedFlag8Word();
+        const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x34C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0C, sel);
         break;
     }

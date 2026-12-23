@@ -67,6 +67,14 @@ public:
        only unwinds). */
     static uint32_t ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId);
 
+    /* 0x455570 (thiscall, one stack argument: the object id; ret 4): the manager releases the object of the id. Its player (high
+       nibble of +0x20) and type (+0x0C) decide the work: for a type below 0x43 and flags with low nibble 0, the eco sector of the
+       object's cell (tile word table 0x681DFC, record of TileRecord) loses the object (flag 0x40) and gets AddToWord24 (unless the
+       flags or the role's slot 18 say no); flags with a low nibble go to 0x4557C0 (not rebuilt). Then 0x4558A0 (not rebuilt) runs
+       with the player and the type when the type is below 0x43. The counter settlerCount goes down, and the global at 0x629BC8
+       becomes 0 when it equals the id. */
+    void ReleaseById(unsigned id);
+
     /* 0x455370 (thiscall, six arguments; ret 0x18; still the original): the placement order of the big temple role */
     void PlaceOrder(int x, int y, int kind, int entryValue, int arg5, int arg6)
     {
@@ -90,5 +98,6 @@ void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, v
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
 uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
+void CC_THISCALL S4R_CSettlers_ReleaseById(game::simulation::CSettlers *self, unsigned id); /* 0x455570 (ret 4) */
 
 #endif

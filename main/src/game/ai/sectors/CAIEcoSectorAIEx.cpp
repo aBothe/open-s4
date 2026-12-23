@@ -8,7 +8,6 @@
 /*
  * CAIEcoSectorAIEx.cpp - the AI of one eco sector (CAIEcoSectorAIEx.hpp). Rebuilt: slot 0 (the deleting destructor)
  * and slot 1 (Execute). Helpers, kept as calls to the original code:
- *   0x507BA0  the body (thiscall, SEH frame): releases the two owned objects and the list block
  *   0x509790  the check of a sector against a player (cdecl; bool): the sector's table entry at 0x7798A4 has +0xC equal
  *             to the player; a sector id of 0x4000 or more, or an empty entry, gives false
  * The sync trace ring is read through util::CTraceRing (CTraceRing.cpp), the AI random counter through AIRandom().
@@ -23,8 +22,6 @@ using game::ai::sectors::CAIEcoSectorAIEx;
 
 namespace {
 
-/* the body (0x507BA0): thiscall with ecx = the object; kept as the original code */
-#define FUN_00507BA0_Body   ((void (CC_THISCALL *)(CAIEcoSectorAIEx *self))0x00507BA0)
 /* the check of a sector against a player (0x509790): cdecl, two stack arguments */
 
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
@@ -74,7 +71,7 @@ void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
 {
     if (self == nullptr)
         return;
-    FUN_00507BA0_Body(self);
+    self->DtorBody();
 
     const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(self) - AI_ECO_POOL_BASE - 4u) / AI_ECO_POOL_OBJECT;
     int32_t *node = PoolNode(n);
@@ -105,7 +102,39 @@ void CAIEcoSectorAIEx::Execute()
     TraceAfter(AIRandom().counter);
 }
 
+/* 0x507BA0 (thiscall, no arguments; ret 0): the destructor body (see the header). The item vector's copy loop of the original runs
+   from the begin to the end, and both are the same value at its start, so it never copies: only the end is set to the begin. */
+void CAIEcoSectorAIEx::DtorBody()
+{
+    vptr = 0x005F6108;
+    if (ownedB != nullptr) {
+        void *object = ownedB;
+        void **vtable = *reinterpret_cast<void ***>(object);
+        reinterpret_cast<void (CC_STDCALL *)(void *)>(vtable[0])(object);
+        ownedB = nullptr;
+    }
+    if (ownedA != nullptr) {
+        void *object = ownedA;
+        void **vtable = *reinterpret_cast<void ***>(object);
+        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(vtable[1])(object, 1);
+        ownedA = nullptr;
+    }
+    listEnd = listBegin;
+    unk14 = 0;
+    game_delete(listBegin);
+    listBegin = nullptr;
+    listEnd = nullptr;
+    listCap = nullptr;
+}
+
 } /* namespace game::ai::sectors */
+
+/* 0x507BA0: thunk to CAIEcoSectorAIEx::DtorBody (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(CAIEcoSectorAIEx *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x507DA0: thunk to CAIEcoSectorAIEx::DeletingDtor */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)

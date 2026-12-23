@@ -57,8 +57,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(sub));
         if (static_cast<const game::roles::IBuildingRole *>(sub)->byte1D != 0u) {
             const uint32_t nibble = object->Player();
-            eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x00428250u)(
-                &game::buildings::CBuildingLists::Instance(), nibble, 2u);
+            eax = game::buildings::CBuildingLists::Instance().ReachedFlaggedCount(static_cast<int>(nibble), 2);
             if (static_cast<uint8_t>(eax) == 0) {
                 *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 1u;
             }

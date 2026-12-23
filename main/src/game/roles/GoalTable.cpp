@@ -11,6 +11,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game {
 namespace roles {
@@ -31,6 +32,21 @@ uint16_t GoalTable::Word(uint8_t *entry, int offset)
 {
     return *(uint16_t *)(*(uint8_t **)(entry + ROLE_GOAL_PTR_OFFSET) + offset);
 }
+
+/* 0x44B460 (stdcall, object and index; ret 8; ecx not read): the object id word on the cell at the record's offset, see the header */
+uint16_t GoalTable::OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index)
+{
+    uint8_t *entry = Entry(obj->Race(), obj->type);
+    const uint8_t *records = *reinterpret_cast<const uint8_t *const *>(entry + 0x0C);
+    const int8_t dx = static_cast<int8_t>(records[8 * index + 5]);
+    const int8_t dy = static_cast<int8_t>(records[8 * index + 6]);
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+    const int x = static_cast<int>(pos & 0xFFFFu);
+    const int y = static_cast<int>(static_cast<int32_t>(pos) >> 16);
+    const int cell = (y - dy) * static_cast<int>(game::map::Landscape::Get().Size()) + (x - dx);
+    return game::map::Landscape::Get().ObjectStore()[cell];
+}
+
 
 void GoalTable::Send(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16_t word)
 {
@@ -54,6 +70,13 @@ void GoalTable::SendIndexed(game::simulation::ObjectBase *settler, unsigned inde
 }
 
 }
+}
+
+uint32_t CC_STDCALL S4R_GoalTable_OffsetObjectId(game::simulation::ObjectBase *obj, unsigned index)
+{
+    const uint32_t result = game::roles::GoalTable::OffsetObjectId(obj, index);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word)

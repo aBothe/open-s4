@@ -20,6 +20,12 @@ public:
        the virtual slots 12 and 13 about it, and on success calls 0x5081A0 with (the object id, the two answers), stores
        nextTime60 = clock + 0x2D + a random 0..31 and runs RunSubState. With no candidate it stores clock + 0x1E and runs it too. */
     void TimedRetarget();
+    /* 0x5081A0 (cdecl, three stack arguments: the object id, a, b; ret 0): SendResult. The object of the id (CObjectList) must be a
+       settler (ObjectKind::Settler) with the flag Bit25 and the type 0x2D; then a record of nine dwords is built from the two answers
+       (the first dword is 0x5C2524, the second 3, the third a, the fourth the owner player, the sixth b, the last 0; the record's
+       dwords 6 and 7 are not set by the original and are zeroed here) and the object's vtable slot 0x50 is called with it
+       (thiscall on the object, one stack argument). Other objects return at once. */
+    static void SendResult(uint32_t id, int32_t a, int32_t b);
 };
 
 static_assert(offsetof(CAITaskForceDerived, nextTime60) == 0x60, "CAITaskForceDerived::nextTime60");
@@ -28,5 +34,6 @@ static_assert(offsetof(CAITaskForceDerived, nextTime60) == 0x60, "CAITaskForceDe
 
 /* hook entry point (CAITaskForceDerived.cpp) */
 void CC_THISCALL S4R_CAITaskForceDerived_TimedRetarget_516DD0(game::ai::taskforce::CAITaskForceDerived *self); /* 0x516DD0 (ret 0) */
+void CC_CDECL S4R_CAITaskForceDerived_SendResult(uint32_t id, int32_t a, int32_t b); /* 0x5081A0 (cdecl, ret 0) */
 
 #endif

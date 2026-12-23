@@ -64,6 +64,10 @@ public:
     static uint32_t &LiveCount() { return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007D2804u)); }
     /* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer (0x7D27FC); the object is not freed here */
     static void ClearSingleton();
+    /* 0x4F70D0 (cdecl, no arguments; ret 0): the singleton, created when the pointer is null (operator new of 0x1038 bytes, then the
+       constructor 0x4F70A0, which stores the singleton itself); returns the pointer at 0x7D27FC. The SEH frame that guards the
+       constructor is not reproduced: it only frees the block when the constructor throws. */
+    static CEcoManager *Singleton();
     /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count goes down by one; the new count is returned (eax) */
     static uint32_t DecrementLiveCount();
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
@@ -245,6 +249,7 @@ int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49B
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
 void CC_CDECL S4R_CEcoManager_ClearSingleton(); /* 0x4F70C0 (cdecl, ret 0) */
+game::ecosector::CEcoManager *CC_CDECL S4R_CEcoManager_Singleton(); /* 0x4F70D0 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CEcoManager_DecrementLiveCount(); /* 0x4FAEE0 (cdecl, ret 0) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */

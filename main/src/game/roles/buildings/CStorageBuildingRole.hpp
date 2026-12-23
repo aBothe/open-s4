@@ -23,6 +23,9 @@ namespace game {
 namespace simulation {
 class CBuilding;
 }
+namespace info {
+class CStorageSideBarInfo;
+}
 }
 
 namespace game {
@@ -112,6 +115,25 @@ public:
        byte of the value, with the cell work of the owner before it. See the .cpp */
     void SetKeyState(uint32_t key, uint32_t value);
 
+    /* 0x43AC20 (thiscall, one argument: the key; ret 4; returns eax): the first listed pile (kind 0x10, else null) whose slot 15 gives the
+       key and whose slot 10 gives zero, as its id (a word); 0 when none. Walks the id vector like FindPileIdForKey. See the .cpp */
+    uint32_t FindIdToRelease(uint32_t key);
+
+    /* 0x43B120 (thiscall, one argument: the pile id; ret 4): releases one listed pile. Nothing runs when its slot 10 is not zero. Else the
+       owner's sector (0x4202D0 of the owner, a building) gives the cell (0x7798A4); the cell gets 0x49B010 (owner, id, slot 15 value) and
+       0x49AB10 (owner, id); the pile's kind becomes 0, and its role gets SetCounter(0) and SetState(0). See the .cpp */
+    void ReleaseListedPile(uint32_t id);
+
+    /* 0x43AED0 (thiscall, one argument: the sector index; ret 4): the sector of the index (0x7798A4) gets, for each listed pile, 0x49AB10 when
+       the pile's role state is 0 (owner, id), else 0x49ADA0 (owner, id, slot 15 value) when the state is 1 or 2; then 0x49B0D0 (owner, index)
+       for each index 1 to 42 whose byte in field180 is not zero. (The name is a guess from the calls.) */
+    void RefreshSectorEntries(uint32_t sectorIndex);
+
+    /* 0x43A630 (thiscall, two stack arguments: the info record and the flag; ret 8): fills the record as 0x0F in its first dword and the 43
+       pairs (index, field180[index]) after it, then sends the event 0x25E (flag nonzero) or 0x25F with the record as its lParam, when the
+       event engine exists. The EH frame of the original is not reproduced (no catch; the local event has no destructor). */
+    void SendSideBarInfo(game::info::CStorageSideBarInfo *info, uint8_t flag);
+
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
@@ -157,5 +179,9 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buil
 void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object, int32_t flag); /* 0x43A480 */
 void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CStorageBuildingRole *self, uint32_t key, uint32_t value); /* 0x43A7A0 */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
+uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdToRelease(game::roles::buildings::CStorageBuildingRole *self, uint32_t key); /* 0x43AC20 (ret 4) */
+void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B120 (ret 4) */
+void CC_THISCALL S4R_CStorageBuildingRole_RefreshSectorEntries(game::roles::buildings::CStorageBuildingRole *self, uint32_t sectorIndex); /* 0x43AED0 (ret 4) */
+void CC_THISCALL S4R_CStorageBuildingRole_SendSideBarInfo(game::roles::buildings::CStorageBuildingRole *self, game::info::CStorageSideBarInfo *info, uint8_t flag); /* 0x43A630 (ret 8) */
 
 #endif

@@ -29,6 +29,11 @@ public:
     uint8_t     flag80;        /* +0x80: set from an argument of the EH constructor 0x4F0F90; not used by Load and Save */
     void       *listSentinel84; /* +0x84: the list sentinel node made by 0x4F0F90 (its next and previous point to itself) */
     int32_t     count88;       /* +0x88: zero after 0x4F0F90 */
+    void       *listHead8C;    /* +0x8C: the first node of the slot list, stored by Reset (the sentinel itself when the list is empty) */
+
+    /* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. Sets field04 to 0x536034CF, runs the original 0x4B8860 on block08 (not rebuilt),
+       zeroes block78, frees every node of the slot list (count88 goes down by one per node) and stores the list's first node at +0x8C. */
+    void Reset();
 
     /* 0x4B89B0 (stdcall, the object and the stream as two arguments; ret 8): slot 0 */
     void Load(void *stream);
@@ -60,6 +65,7 @@ static_assert(offsetof(CPlayerGameData, block78) == 0x78, "CPlayerGameData::bloc
 static_assert(offsetof(CPlayerGameData, flag80) == 0x80, "CPlayerGameData::flag80");
 static_assert(offsetof(CPlayerGameData, listSentinel84) == 0x84, "CPlayerGameData::listSentinel84");
 static_assert(offsetof(CPlayerGameData, count88) == 0x88, "CPlayerGameData::count88");
+static_assert(offsetof(CPlayerGameData, listHead8C) == 0x8C, "CPlayerGameData::listHead8C");
 static_assert(sizeof(CPlayerGameData::SlotNode) == 0xC, "CPlayerGameData::SlotNode");
 
 } /* namespace game */
@@ -74,5 +80,6 @@ void CC_STDCALL S4R_CPlayerGameData_SaveBlock(void *stream, const void *src, uin
 void CC_THISCALL S4R_CPlayerGameData_ResetSlotList(game::CPlayerGameData *self, int player); /* 0x4B8A30 */
 void CC_THISCALL S4R_CPlayerGameData_AppendSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8AB0 */
 void CC_THISCALL S4R_CPlayerGameData_RemoveSlot(game::CPlayerGameData *self, uint16_t slot); /* 0x4B8B10 */
+void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self); /* 0x4B88C0 (ret 0) */
 
 #endif

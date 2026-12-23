@@ -64,9 +64,6 @@ using game::simulation::CLogic;
 
 #define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
 
-#define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
-#define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
-
 #define LG_INT(off)  (*(int *)((char *)this + (off)))
 #define LG_BYTE(off) (*(uint8_t *)((char *)this + (off)))
 
@@ -123,7 +120,7 @@ void CLogic::SpreadLevels()
                 LG_INT(0x2C) -= size;
         }
         int cell = LG_INT(0x2C) * game::map::Landscape::Get().Size() + LG_INT(0x28);
-        FUN_00401ad0(cell);
+        game::map::Landscape::UpdateCellGroundDown(cell);
         uint8_t level = game::map::Landscape::Get().LevelBytes()[cell];
         if (!(level & 0xF0) && (level & 0x0F) > 0) {
             int dir = S4R_RandomDirection();
@@ -293,7 +290,7 @@ void CLogic::Update()
     }
     unsigned tick = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
     if (tick % 0x348 == 0 || tick == 1) /* at the start and every 840 ticks */
-        FUN_004babc0(&game::statistics::CStatisticArchive::Instance());
+        game::statistics::CStatisticArchive::Instance().Tick();
 
     SpreadLevels();
     void *a = *(void **)((char *)this + 0x20), *b = *(void **)((char *)this + 0x24);

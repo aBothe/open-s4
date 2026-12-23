@@ -19,8 +19,12 @@ struct SAIKindIterator {
     void *Next();
 
     /* 0x50BBE0 (thiscall, ret 0): the first object of the kind: current becomes CSettlers::Lookup(player, kind) (0x455720), then
-       0x50BC30 (original, called by address) runs on this and its result is returned. */
+       KeepOrNext runs on this and its result is returned. */
     void *First();
+
+    /* 0x50BC30 (thiscall, ret 0): when current is not 0 and its object lacks the flags 24 and 25, Next() is the result; otherwise
+       current (0 when none) is returned. */
+    void *KeepOrNext();
 };
 }
 
@@ -35,5 +39,7 @@ void CC_THISCALL S4R_SAIKindIterator_Init(game::ai::darktribe::SAIKindIterator *
 void *CC_THISCALL S4R_SAIKindIterator_Next(game::ai::darktribe::SAIKindIterator *self);
 /* hook entry point (thiscall, ret 0; 0x50BBE0; SAIKindIterator.cpp) */
 void *CC_THISCALL S4R_SAIKindIterator_First(game::ai::darktribe::SAIKindIterator *self);
+/* hook entry point (thiscall, ret 0; 0x50BC30; SAIKindIterator.cpp) */
+void *CC_THISCALL S4R_SAIKindIterator_KeepOrNext(game::ai::darktribe::SAIKindIterator *self);
 
 #endif

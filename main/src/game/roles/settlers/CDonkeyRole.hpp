@@ -147,6 +147,11 @@ public:
        the source of the walk position in SwapTargets. The name is a guess. */
     void ResetSwapState();
 
+    /* 0x449790 (thiscall, one stack argument: the flag byte; ret 4; eax not reproduced, every caller ignores it). When the target
+       (TargetSettler of donkeyId) is found: flag 0 sets field74 to 0; another flag clears the bits 0x30000 of the target's flags, and
+       field74 becomes 1 when it was 0 or 2, 2 when it was 1 (other values stay). Then entries[1].byte08 takes the flag. */
+    void SetTaskFlag(uint8_t flag);
+
     /* 0x448D50 (thiscall, one argument: the settler; ret 4): the role's carried goods are dropped at the settler's position. For each
        of the 0x2B kinds, the count of the kind (CarriedCount) is dropped in batches of at most eight: DepositNear (0x41B6F0) at the
        settler's position, then TakeCarried takes the batch from the role. Last, the settler's flags lose the bits 0x30000.
@@ -264,6 +269,7 @@ void CC_THISCALL S4R_CDonkeyRole_ReturnTargetToPrev(game::roles::settlers::CDonk
 void CC_THISCALL S4R_CDonkeyRole_WakeTarget(game::roles::settlers::CDonkeyRole *self); /* 0x448640, ret 0 */
 void CC_THISCALL S4R_CDonkeyRole_SetField38(game::roles::settlers::CDonkeyRole *self, uint32_t value); /* 0x448EA0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_ResetSwapState(game::roles::settlers::CDonkeyRole *self); /* 0x449800, ret 0 */
+void CC_THISCALL S4R_CDonkeyRole_SetTaskFlag(game::roles::settlers::CDonkeyRole *self, uint32_t flag); /* 0x449790, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_DropCargo(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler); /* 0x448D50, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_CleanupJob(game::roles::settlers::CDonkeyRole *self); /* 0x448F20, ret 0 */
 int CC_THISCALL S4R_CDonkeyRole_ReturnField34(game::roles::settlers::CDonkeyRole *self); /* 0x448DD0 */

@@ -18,6 +18,11 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     static void DeletingDtor(CAIEcoSectorAIEx *self);                    /* 0x507DA0 (slot 0), ret 4 */
     void Execute();                                                      /* 0x507C60 (slot 1), ret 4 */
+    /* 0x507BA0 (thiscall, no arguments; ret 0): the body of the destructor. Sets the vtable 0x5F6108; releases the owned object at
+     * +0x2C (its vtable slot 0, stdcall with the object) and the one at +0x28 (its vtable slot 1, thiscall with flag 1); then clears
+     * the item vector (end = begin, the count +0x14 zero) and frees its block (begin). The original's exception frame is not
+     * reproduced: the body only destroys members. */
+    void DtorBody();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6108 (the body sets it) */
     int32_t  sector;        /* +0x04: the eco sector id (an index of the table at 0x7798A4, below 0x4000) */
@@ -28,8 +33,8 @@ public:
     void    *listBegin;     /* +0x1C: the items (16 bytes each); the body frees the block */
     void    *listEnd;       /* +0x20 */
     void    *listCap;       /* +0x24 */
-    void    *ownedA;        /* +0x28: released by the body (its vtable slot 0 is called with flag 1) */
-    void    *ownedB;        /* +0x2C: run by Execute (its vtable slot 1, stdcall with the object) and released by the body */
+    void    *ownedA;        /* +0x28: released by the body (its vtable slot 1 is called thiscall with flag 1) */
+    void    *ownedB;        /* +0x2C: run by Execute (its vtable slot 1, stdcall with the object) and released by the body (slot 0, stdcall) */
 };
 }
 
@@ -45,5 +50,6 @@ static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedB) == 0x2C, "CA
 /* hook entry points (the rebuilt code of CAIEcoSectorAIEx.cpp; stdcall with the object as the first argument, ret 4) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507DA0 (slot 0) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(game::ai::sectors::CAIEcoSectorAIEx *self);      /* 0x507C60 (slot 1) */
+void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(game::ai::sectors::CAIEcoSectorAIEx *self);    /* 0x507BA0 (thiscall, ret 0) */
 
 #endif

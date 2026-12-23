@@ -38,39 +38,57 @@ public:
        is no check of the table entry, as in the original. The callers pass the manager as this. */
     void RemoveObject(int id);
 
-    /* The cell functions, still the original (names are guesses from the callers): */
-    /* 0x40FC10 (thiscall, four arguments: x, y, the object's word0C and its slot-10 answer; ret 0x10): the cell marks of a deco object at (x, y) */
-    void SetCellMarks(int x, int y, int word0C, int slot10Answer)
-    {
-        reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int, int, int)>(0x0040FC10)(this, x, y, word0C, slot10Answer);
-    }
+    /* The cell functions (names are guesses from the callers): */
     /* 0x40FCC0 (thiscall, two arguments: the cell index and a second value, 0 in the landscape tick; ret 8): the tick's work on a cell */
     void UpdateCell(int cell, int arg)
     {
         reinterpret_cast<void (CC_THISCALL *)(CDecoObjects *, int, int)>(0x0040FCC0)(this, cell, arg);
     }
-    /* 0x40E9A0 (thiscall, five arguments: x, y, the old value and two zeros; ret 0x14): the mushroom farmer's removal at (x, y) */
-    int RemoveAt(int x, int y, uint32_t old, int arg4, int arg5)
-    {
-        return reinterpret_cast<int (CC_THISCALL *)(CDecoObjects *, int, int, uint32_t, int, int)>(0x0040E9A0)(this, x, y, old, arg4, arg5);
-    }
+
+    /* 0x40FC10 (thiscall, four arguments: x, y, the object's word0C and its slot-10 answer; ret 0x10): the cell marks of a deco
+       object at (x, y). It deletes the object of the cell's word (DeleteCellObject), then RemoveAt (x, y, word0C, slot10Answer, 1).
+       Returns the eax of RemoveAt; the original's callers that return straight away pass it on, so it is not made void. */
+    int32_t SetCellMarks(int x, int y, int word0C, int slot10Answer);
+
+    /* 0x40E9A0 (thiscall, five arguments: x, y, the old value and two zeros; ret 0x14): the mushroom farmer's removal at (x, y).
+       Calls 0x40EFD0 with (x, y, old, arg4, arg5, 0, 0) and returns its eax. */
+    int RemoveAt(int x, int y, uint32_t old, int arg4, int arg5);
 
     /* 0x40E8D0 (thiscall, five arguments x, y, value, a4, a5; ret 0x14; not virtual): 0x40EFD0 (x, y, value, a4, a5, 0, 0; ret 0x1C)
        and then 0x40EB20 (x, y, value, 0; ret 0x10) run; returns the eax of 0x40EFD0 (CDecoObjects.cpp) */
     uint32_t MarkCell(int x, int y, int value, int a4, int a5);
+
+    /* the 8-byte records of the table at +0x962C (indexed by the kind, the table follows the cell arrays of ClearCells) */
+    struct KindRecord {
+        uint8_t flag;       /* +0: the flag byte */
+        uint8_t unknown1[2];
+        uint8_t endA;       /* +3 */
+        uint8_t endB;       /* +4 */
+        uint8_t unknown5[3];
+    };
+
+    /* 0x40EAE0 (thiscall, four stack arguments: kind, the byte flag, the dword endA, the dword endB; ret 0x10): reads the record
+       of kind: the flag byte, and endA and endB as dwords (each zero-extended) through the three pointers. */
+    void ReadKindRecord(uint32_t kind, uint8_t *flag, uint32_t *endA, uint32_t *endB);
 };
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
 static_assert(offsetof(CDecoObjects, flag1C) == 0x1C, "flag1C");
+static_assert(sizeof(CDecoObjects::KindRecord) == 8, "KindRecord is 8 bytes (the table at +0x962C)");
 
 }
 
 /* the hook entries (cdecl) */
 void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
+/* 0x4116E0 (cdecl, one argument: the size; ret 0): the same code as 0x40DCD0 (a second copy of AllocBlock in the original, the same pool) */
+void *CC_CDECL S4R_CDecoObjects_AllocBlock_4116E0(int size);
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */
 void CC_STDCALL S4R_CDecoObjects_DeleteCellObject(int id); /* 0x40EA50 (ret 4) */
 uint32_t CC_THISCALL S4R_CDecoObjects_MarkCell(game::simulation::CDecoObjects *self, int x, int y, int value, int a4, int a5); /* 0x40E8D0 (ret 0x14) */
+int32_t CC_THISCALL S4R_CDecoObjects_SetCellMarks(game::simulation::CDecoObjects *self, int x, int y, int word0C, int slot10Answer); /* 0x40FC10 (ret 0x10) */
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveAt(game::simulation::CDecoObjects *self, int x, int y, uint32_t old, int arg4, int arg5); /* 0x40E9A0 (ret 0x14) */
+void CC_THISCALL S4R_CDecoObjects_ReadKindRecord(game::simulation::CDecoObjects *self, uint32_t kind, uint8_t *flag, uint32_t *endA, uint32_t *endB); /* 0x40EAE0 (ret 0x10) */
 
 #endif

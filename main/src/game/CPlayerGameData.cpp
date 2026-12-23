@@ -62,6 +62,28 @@ void CPlayerGameData::Save(void *stream)
     S4R_CPlayerGameData_SaveBlock(stream, block78, 8);
 }
 
+/* 0x4B88C0 (thiscall, no arguments; ret 0): Reset. The order of the original: field04 is set, then the original 0x4B8860 runs on block08
+   (its address is this + 8, passed as ecx), block78 is zeroed, every node of the slot list is unlinked and freed (the count goes down
+   by one for each), and the first node of the list is stored at +0x8C. The original has no exception frame. */
+void CPlayerGameData::Reset()
+{
+    field04 = 0x536034CFu;
+    ((void (CC_THISCALL *)(void *))0x004B8860u)(&block08);
+    __builtin_memset(block78, 0, sizeof block78);
+    SlotNode *const sentinel = static_cast<SlotNode *>(listSentinel84);
+    SlotNode *node = sentinel->next;
+    while (node != sentinel) {
+        SlotNode *const next = node->next;
+        node->prev->next = next;
+        next->prev = node->prev;
+        OPERATOR_DELETE(node);
+        count88 -= 1;
+        node = next;
+    }
+    listHead8C = sentinel->next;
+}
+
+
 /* 0x4B8A30 (thiscall, ret 4): the list is emptied first (each node is unlinked, freed and the count goes down), then
    a node is appended for every eco sector slot of the player, found by FindSlotOfOwner and FindSlotOfOwnerAfter. */
 void CPlayerGameData::ResetSlotList(int player)
@@ -117,6 +139,12 @@ void CPlayerGameData::RemoveSlot(uint16_t slot)
 }
 
 } /* namespace game */
+
+void CC_THISCALL S4R_CPlayerGameData_Reset(game::CPlayerGameData *self)
+{
+    self->Reset();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x4B89B0 (slot 0) */
 void CC_STDCALL S4R_CPlayerGameData_Load(game::CPlayerGameData *self, void *stream)

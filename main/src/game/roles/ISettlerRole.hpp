@@ -73,6 +73,18 @@ public:
        ISettlerRole.cpp) */
     bool WalkCheck(game::simulation::ObjectBase *settler);
 
+    /* 0x4530C0 (stdcall, one argument: the settler; ret 4; ecx not read; eax = the settler at the ret): the settler's flags get
+       0x30000 and lose bit 28 (0x10000000). The reverse, 0x4530E0 (not rebuilt, by address), sets bit 28 and clears 0x30000.
+       The name is a guess from the use (the area watch of the saboteur and the thief). */
+    static game::simulation::ObjectBase *SetAreaWatchFlags(game::simulation::ObjectBase *settler);
+
+    /* 0x452FF0 (thiscall, one argument: the settler; ret 4): the area watch of the settler roles (the saboteur's and the thief's
+       field64 interval). The settler's tile cell (its tile record's owner, the team table 0x8076DC) decides whether the enemy
+       check runs: with bit 28 clear, when the owner's team is the settler's team or none, an enemy within 15 cells (the
+       area check 0x51CDB0, flag 0x3C) clears the watch state (0x4530E0, by address); with bit 28 set, an enemy within 6 cells
+       sets it (SetAreaWatchFlags). Returns 15 when bit 28 is set afterwards, otherwise 45. The name is a guess. */
+    int32_t WatchAreaInterval(game::simulation::ObjectBase *settler);
+
     /* the record of the walk table at 0x732F80 (8 bytes each): the dword at +0 (the sound id), the byte at +4 (the chance
        of the step, 100 = always) and the byte at +5 (the settler's walk byte +0x24 must match it) */
     struct WalkRecord {
@@ -285,6 +297,8 @@ void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *s
 void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::tasks::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
+game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_SetAreaWatchFlags(game::simulation::ObjectBase *settler); /* 0x4530C0 (ret 4) */
+int32_t CC_THISCALL S4R_ISettlerRole_WatchAreaInterval(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler); /* 0x452FF0 (ret 4) */
 void CC_THISCALL S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self);
 void CC_THISCALL S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self); /* 0x444B60, 0x447620, 0x448100 */

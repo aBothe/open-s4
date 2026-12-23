@@ -104,6 +104,65 @@ uint32_t CEcoPointerList::LookupInRange(int32_t kind, int32_t x, int32_t y, int3
     return 0;
 }
 
+/* 0x4FE450 (ret 4): kind 0x40 returns Size(). Kind 0x20 adds NonNullChildCount of each element, kind 0x10 adds the dword at +0x5C
+   of each element (0x4FDED0, called by address), and any other kind gives 0. */
+uint32_t CEcoPointerList::CountByKind(uint32_t kind) const
+{
+    if (kind == 0x40u)
+        return Size();
+    uint32_t total = 0;
+    if (kind == 0x20u) {
+        for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
+            const CEcoTreeNode *const node = reinterpret_cast<const CEcoTreeNode *>(static_cast<uintptr_t>(At(i)));
+            total += node->NonNullChildCount();
+        }
+        return total;
+    }
+    if (kind == 0x10u) {
+        for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
+            const uint32_t element = At(i);
+            total += reinterpret_cast<uint32_t (CC_THISCALL *)(const void *)>(0x004FDED0)(
+                reinterpret_cast<const void *>(static_cast<uintptr_t>(element)));
+        }
+        return total;
+    }
+    return 0;
+}
+
+/* 0x4FE360 (ret 4): node = Lookup(key). The elements are walked in order: an element equal to node is removed by 0x4FE2F0 (thiscall,
+   the index, called by address), and that call's bool is the result; an element whose subtree holds node (0x4FE670, called by
+   address, thiscall with this as ecx, the element and node as stack arguments, ret 8) gives true. Otherwise false. */
+bool CEcoPointerList::RemoveLookupMatch(const LookupKey *key)
+{
+    const uint32_t node = Lookup(key->kind, key->x, key->y);
+    for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
+        const uint32_t element = At(i);
+        if (element == node)
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(0x004FE2F0)(this, i);
+        if (reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t, uint32_t)>(0x004FE670)(this, element, node))
+            return true;
+    }
+    return false;
+}
+
+/* 0x4FE0F0 (ret 0): each non-null element is destroyed by 0x4FD920 (thiscall, called by address) and freed with the cdecl delete
+   (0x5AFEF6). The storage at begin is then freed, and begin, end and storageEnd are zeroed. The original's end is set to begin
+   before the free; the free does not read the list, so that store is not kept. */
+void CEcoPointerList::ReleaseNodes()
+{
+    for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
+        const uint32_t element = At(i);
+        if (element != 0) {
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FD920)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+            reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+        }
+    }
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
+    begin = 0;
+    end = 0;
+    storageEnd = 0;
+}
+
 } /* namespace game::ecosector */
 
 uint32_t CC_THISCALL S4R_CEcoPointerList_Size(const game::ecosector::CEcoPointerList *self)
@@ -129,4 +188,24 @@ uint32_t CC_THISCALL S4R_CEcoPointerList_Lookup(const game::ecosector::CEcoPoint
 uint32_t CC_THISCALL S4R_CEcoPointerList_LookupInRange(const game::ecosector::CEcoPointerList *self, int32_t kind, int32_t x, int32_t y, int32_t radius)
 {
     return self->LookupInRange(kind, x, y, radius);
+}
+
+uint32_t CC_THISCALL S4R_CEcoPointerList_CountByKind(const game::ecosector::CEcoPointerList *self, uint32_t kind)
+{
+    const uint32_t count = self->CountByKind(kind);
+    S4R_NO_TAIL_JUMP();
+    return count;
+}
+
+bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key)
+{
+    const bool removed = self->RemoveLookupMatch(key);
+    S4R_NO_TAIL_JUMP();
+    return removed;
+}
+
+void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self)
+{
+    self->ReleaseNodes();
+    S4R_NO_TAIL_JUMP();
 }

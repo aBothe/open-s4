@@ -63,7 +63,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
             for (uint32_t k = 1; k < 0x2Bu; ++k) {
                 uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
                 *reinterpret_cast<uint32_t *>(entry) = k;
-                const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049D9B0u)(cursor, k, 2u);
+                const uint32_t value = static_cast<game::ecosector::CEcoSector *>(cursor)->KindWordSum(static_cast<int>(k), 2u);
                 *reinterpret_cast<uint32_t *>(entry + 4) = value;
             }
         } else {
@@ -97,8 +97,7 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
         const uint32_t count = game::CPlayerManager::NumPlayers();
         const uint32_t *flags = reinterpret_cast<const uint32_t *>(uintptr_t(0x008076E0u));
         for (uint32_t player = 1; player <= count; ++player) {
-            const uint32_t value = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004B8F30u)(
-                &game::statistics::CStatistic::Instance(), player, kind);
+            const uint32_t value = game::statistics::CStatistic::Instance().StartKindCount(player, kind);
             if (flags[player - 1] == 1u) {
                 entry[0] += value;
             } else {
@@ -174,7 +173,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     const int32_t y = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(row + 0xBC0u));
     *reinterpret_cast<int32_t *>(uintptr_t(0x00794638u)) = static_cast<int32_t>(static_cast<uint32_t>(x) * 100u) >> 8;
     *reinterpret_cast<int32_t *>(uintptr_t(0x0079463Cu)) = static_cast<int32_t>(static_cast<uint32_t>(y) * 100u) >> 8;
-    const uint32_t lastValue = ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x004B9B70u)(self, player);
+    const uint32_t lastValue = static_cast<game::statistics::CStatistic *>(self)->PlayerWord1064(player);
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794640u)) = lastValue;
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794614u)) = 0x25u;
     engine::IEventEngine *const events = engine::IEventEngine::Current();

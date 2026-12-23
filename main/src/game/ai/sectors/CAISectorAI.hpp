@@ -51,6 +51,11 @@ public:
     void ResolvePosition();
     static void Slot0(void *p);                                        /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
     CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
+    /* 0x5104F0 (thiscall, no arguments; ret 0): the base body of the destructors. Stores the vtable 0x5F7060, runs the group's
+     * destructor body (CAITaskForceGroup::DtorBody, 0x514CC0) on +0x5C, frees the event queue's block (+0x14, the items' first
+     * pointer) and clears the queue's first, last and end pointers (+0x14, +0x18, +0x1C). The original's exception frame is not
+     * reproduced: the body only destroys members. */
+    void DtorBody();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
@@ -97,5 +102,6 @@ uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::sectors::CAISectorAI *self,
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
 game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAISectorAI_ResolvePosition(game::ai::sectors::CAISectorAI *self); /* 0x510740 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAISectorAI_DtorBody(game::ai::sectors::CAISectorAI *self); /* 0x5104F0 (thiscall, ret 0) */
 
 #endif

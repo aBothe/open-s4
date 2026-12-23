@@ -89,3 +89,33 @@ uint32_t CC_STDCALL S4R_ByteFill(uint32_t dst, uint32_t count, uint32_t src)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
     return r;
 }
+
+/* 0x4708E0 (cdecl, three stack arguments; plain ret): see ByteRanges.hpp. The three dwords of each element are read and written
+   in the original's order (read the first, write it, and so on), so an overlap of the ranges copies the same way. */
+uint32_t util::CopyTriples(uint32_t first, uint32_t last, uint32_t dst)
+{
+    if (first == last)
+        return dst;
+    uint32_t src = first;
+    uint32_t out = dst;
+    do {
+        const uint32_t *s = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(src));
+        uint32_t *d = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(out));
+        const uint32_t a = s[0];
+        d[0] = a;
+        const uint32_t b = s[1];
+        d[1] = b;
+        const uint32_t c = s[2];
+        d[2] = c;
+        src += 12u;
+        out += 12u;
+    } while (src != last);
+    return out;
+}
+
+uint32_t CC_CDECL S4R_CopyTriples(uint32_t first, uint32_t last, uint32_t dst)
+{
+    uint32_t r = util::CopyTriples(first, last, dst);
+    S4R_NO_TAIL_JUMP();   /* keeps the plain ret here (no tail jump to the namespace function) */
+    return r;
+}

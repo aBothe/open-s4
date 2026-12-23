@@ -194,6 +194,17 @@ public:
        The name is a guess. */
     void AddEntry(int objectId, int amount, int flag);
 
+    /* 0x41ABD0 (thiscall, one stack argument: the sector index; ret 4): the pile leaves the sector. The role's slot 13 gets (this,
+       sector) and CountAmount(-amount, sector) runs. Called by CEcoSectorManager::ReassignSector. Void: no caller reads eax. */
+    void LeaveSector(int sector);
+    /* 0x41AB70 (thiscall, one stack argument: the sector index; ret 4): the pile joins the sector. The kind (+0x44) becomes
+       CellRecordMap::Find(GetPileKind(), the owner's dword of the sector's owner), then the role's slot 12 gets (this, sector) and
+       CountAmount(amount, sector) runs. */
+    void EnterSector(int sector);
+    /* 0x41AC00 (thiscall, two stack arguments: from, to; ret 8): CountAmount(-amount, from), CountAmount(amount, to), then the role's
+       slot 14 gets (this, from, to). Called by CEcoSectorManager::ReassignSector. */
+    void MoveBetweenSectors(int from, int to);
+
     /* 0x41AA70 (thiscall, one stack argument: the kind; ret 4): the pile's kind change. Returns false, and does nothing, when the
        kind is not in 1..0x2A or is the current kind (GetPileKind, the virtual slot 15). Otherwise: ReleaseTaskLists, the old amount
        is read, RemoveIfListed (cell 0), CountAmount(-old amount, 0) with the old kind, the kind is stored at +0x44, CountAmount(old
@@ -322,5 +333,8 @@ void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int cou
 void CC_THISCALL S4R_CPile_TakeClaimed(game::simulation::CPile *self, int count); /* 0x41A490 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseClaimed(game::simulation::CPile *self, int count); /* 0x41A620 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseReserve(game::simulation::CPile *self); /* 0x41A670 (ret 0) */
+void CC_THISCALL S4R_CPile_LeaveSector(game::simulation::CPile *self, int sector); /* 0x41ABD0 (ret 4) */
+void CC_THISCALL S4R_CPile_EnterSector(game::simulation::CPile *self, int sector); /* 0x41AB70 (ret 4) */
+void CC_THISCALL S4R_CPile_MoveBetweenSectors(game::simulation::CPile *self, int from, int to); /* 0x41AC00 (ret 8) */
 
 #endif

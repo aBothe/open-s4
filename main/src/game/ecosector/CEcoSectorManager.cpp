@@ -15,6 +15,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
+#include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -37,7 +38,6 @@ using util::SUShortVector;
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
-#define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 
 static_assert(offsetof(CEcoSectorManager, tickCounter) == 0x10014, "manager layout");
 static_assert(offsetof(CEcoSectorManager, ids) == 0x1003C, "manager layout");
@@ -600,7 +600,8 @@ static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
 /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC). Moves a map cell from eco sector `from` to eco sector `to`
  * (0 = none). The owner byte of sector[from] is read first (the original keeps it in the stack slot of `from`), then slot 11 of the AI
  * manager gets (0xC, cell, from, to). The pile of the cell (table 0x6829A4) and its kind-one object (table 0x681E08) follow the cell.
- * Calls not rebuilt (0x49A700, 0x49A710, 0x49A8D0, 0x41ABD0, 0x41AB70, 0x41AC00) are called by their address. No EH frame. */
+ * Calls not rebuilt (0x49A700, 0x49A710) are called by their address; the sector's LeaveSlot and the pile's LeaveSector, EnterSector and
+ * MoveBetweenSectors are members now. No EH frame. */
 void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 {
     CEcoSector *const *const sectors = reinterpret_cast<CEcoSector *const *>(0x007798A4u);
@@ -614,7 +615,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
-                ((void (CC_THISCALL *)(void *, int))0x0041ABD0u)(ObjectTableAt(idx), from);
+                static_cast<game::simulation::CPile *>(ObjectTableAt(idx))->LeaveSector(static_cast<int>(from));
         }
         const uint16_t objectWord = GAME_VAR(const uint16_t *, 0x00681E08u)[cell];
         if (objectWord == 0)
@@ -633,7 +634,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
             sector->AddToWord24(static_cast<int>(obj->type), -1);
         void *const sub2 = ObjectSubAt64(obj);
         if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0)
-            ((void (CC_THISCALL *)(void *, uint32_t))0x0049A8D0u)(sector, id);
+            sector->LeaveSlot(id);
         obj->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(obj->flags) | 0x80u);
         return;
     }
@@ -645,7 +646,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
-                ((void (CC_THISCALL *)(void *, int))0x0041AB70u)(ObjectTableAt(idx), to);
+                static_cast<game::simulation::CPile *>(ObjectTableAt(idx))->EnterSector(to);
         }
         return;
     }
@@ -659,7 +660,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
-                ((void (CC_THISCALL *)(void *, int, int))0x0041AC00u)(ObjectTableAt(idx), from, to);
+                static_cast<game::simulation::CPile *>(ObjectTableAt(idx))->MoveBetweenSectors(from, to);
         }
     }
 
@@ -697,10 +698,60 @@ void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(CEcoSectorManager *self, i
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A0040 (thiscall, no arguments; ret 0): the first empty slot at or after the hint minCleared (1 when the hint is not positive).
+   The hint takes the index found. When every slot up to 0x3FFF is taken, the hint becomes 0x4000 and the result is -1. */
+int CEcoSectorManager::FindFreeSlot()
+{
+    int index = minCleared;
+    if (index <= 0)
+        index = 1;
+    while (index < 0x4000) {
+        if (slots[index] == nullptr) {
+            minCleared = index;
+            return index;
+        }
+        ++index;
+    }
+    minCleared = 0x4000;
+    return -1;
+}
+
+/* 0x4A0C80 (thiscall, one stack argument: the owner; ret 4; eax is the index). The index comes from FindFreeSlot. A block of 0x3C8 bytes
+   (operator new, 0x5B0242) becomes a CEcoSector through its constructor (owner byte, index); the index is appended to the owner's list
+   (CPlayerGameData::AppendSlot on 0x7D1B60 + 0x90 * owner); the AI manager's event 0xD gets (owner, index, the sector's field 0C).
+   The original's EH frame only guards the block while the constructor runs (no catch): it is not reproduced. operator new does not
+   return null (it throws), so the null test of the original is not kept: the constructor is always run. */
+int CEcoSectorManager::AddSector(int owner)
+{
+    const int index = FindFreeSlot();
+    void *const block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x3C8u);
+    CEcoSector *const created = static_cast<CEcoSector *>(
+        S4R_CEcoSector_Ctor(block, static_cast<uint8_t>(owner), static_cast<uint32_t>(index)));
+    reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * static_cast<uint32_t>(owner)))
+        ->AppendSlot(static_cast<uint16_t>(index));
+    const int32_t field0C = created->field0C;
+    game::ai::CAIMain::Current()->Event(0xD, owner, index, field0C);
+    return index;
+}
+
+int CC_THISCALL S4R_CEcoSectorManager_FindFreeSlot(CEcoSectorManager *self)
+{
+    const int result = self->FindFreeSlot();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int CC_THISCALL S4R_CEcoSectorManager_AddSector(CEcoSectorManager *self, int owner)
+{
+    const int result = self->AddSector(owner);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4A09C0 (ret 4) and 0x4A0C70 (ret 4) are plain forwards: 0x4A0C80 (AddSector, its result returned) and 0x4A0D10 */
 int  CC_THISCALL S4R_CEcoSectorManager_AddSectorWrap(CEcoSectorManager *self, int owner)
 {
-    volatile int result = FUN_004A0C80_AddSector(self, owner);  /* not a tail call: the wrapper ends in ret 4 */
+    volatile int result = self->AddSector(owner);  /* not a tail call: the wrapper ends in ret 4 */
     return result;
 }
 void CC_THISCALL S4R_CEcoSectorManager_RemoveSectorWrap(CEcoSectorManager *self, int index) { self->RemoveSector(index); }

@@ -6,6 +6,8 @@
 
 #include "s4.h"
 #include "game/CMapGeneratorHost.hpp"
+#include "game/simulation/CDecoObjects.hpp"
+#include "io/CMapFile.hpp"
 
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 #define OPERATOR_NEW(bytes) ((void *(CC_CDECL *)(uint32_t))0x005B0242)((bytes))
@@ -22,15 +24,13 @@ int32_t CMapGeneratorHost::Slot0(int32_t unused)
 int32_t CMapGeneratorHost::Init(uint32_t unused)
 {
     (void)unused;
-    /* 0x4F17D0: the cleanup of the cell arrays (not rebuilt, called by its address) */
-    ((void (CC_THISCALL *)(CMapGeneratorHost *))0x004F17D0u)(this);
+    Cleanup();
 
     const int32_t dim = dim14;
     flag04 = 1;
     count08 = static_cast<int32_t>(static_cast<uint32_t>(dim) * static_cast<uint32_t>(dim));
 
-    /* 0x4F1820: resets the sub-object at +0xC4 (not rebuilt, called by its address) */
-    ((void (CC_THISCALL *)(CMapGeneratorHost *))0x004F1820u)(this);
+    ResetSubBlock();
 
     field0D4 = field2C;
     field120 = 0;
@@ -66,8 +66,7 @@ void CMapGeneratorHost::MarkCellsByKindTable()
     uint8_t *kinds = cells138 + 1;
     uint8_t *marks = cells13C + 2;
     for (int32_t i = 0; i < count08; ++i) {
-        /* 0x4F1760 (thiscall, one argument, ret 4): its result is not read */
-        ((void (CC_THISCALL *)(CMapGeneratorHost *, int32_t))0x004F1760u)(this, i);
+        SetVerticalNibble(i);
         const uint8_t kind = *kinds;
         if ((GAME_VAR(uint8_t, 0x00681CF8u + kind) & 0x10) != 0)
             *marks |= 1;
@@ -163,7 +162,7 @@ void CC_THISCALL S4R_CMapGeneratorHost_SetTablePair(CMapGeneratorHost *self, int
 CMapGeneratorHost *CMapGeneratorHost::ScalarDeletingDtor(uint32_t flags)
 {
     vtable = 0x005E8DF8u;
-    ((void (CC_THISCALL *)(CMapGeneratorHost *))0x004F17D0u)(this);
+    Cleanup();
     if (flags & 1)
         OPERATOR_DELETE(this);
     return this;
@@ -221,14 +220,11 @@ bool CMapGeneratorHost::TryPlaceKind(uint32_t x, uint32_t y, uint32_t kind)
     if (cell[0] != 0 || (cell[2] & 0x43) != 0)
         return false;
 
-    /* 0x40EAE0 (thiscall, the object at 0x682A38, four stack arguments: kind, the byte flag, the dword endA, the dword endB;
-       ret 0x10): the byte flag is the byte at +0x962C of the record of kind, endA the byte at +0x962F, endB the byte at +0x9630
-       (each zero-extended) */
+    /* the record of the kind in the deco table: the flag byte, endA (byte 3) and endB (byte 4), zero-extended */
     uint8_t flag = 0;
     uint32_t endA = 0;
     uint32_t endB = 0;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint8_t *, uint32_t *, uint32_t *))0x0040EAE0u)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(0x00682A38u)), kind, &flag, &endA, &endB);
+    game::simulation::CDecoObjects::Instance().ReadKindRecord(kind, &flag, &endA, &endB);
 
     /* flag 0: the offsets 0 .. OffsetListEnd(endA) - 1 must be inside the map and free (no kind, no mark 0x43) */
     if (flag == 0) {
@@ -283,4 +279,130 @@ bool CC_THISCALL S4R_CMapGeneratorHost_TryPlaceKind(CMapGeneratorHost *self, uin
     const bool result = self->TryPlaceKind(x, y, kind);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4F1640 (thiscall, one argument: the parameter block; ret 4; returns this). The steps follow the listing: the vtable, then 0x40EAC0
+   on the deco table (thiscall, no arguments, not rebuilt), flag04 and count08 cleared, ResetSubBlock, the parameter block (0x2E
+   dwords) copied to +0x0C, both cell array pointers cleared, dim14 clamped to 0x40 .. 0x400 (signed) and its low six bits cleared,
+   and field2C clamped to 1 .. 9 (signed). The listing has no EH frame. */
+CMapGeneratorHost *CMapGeneratorHost::Construct(const void *params)
+{
+    vtable = 0x005E8DF8u;
+    /* 0x0040EAC0 (thiscall on the deco table, no arguments; ret 0; not rebuilt) */
+    reinterpret_cast<void (CC_THISCALL *)(game::simulation::CDecoObjects *)>(0x0040EAC0u)(&game::simulation::CDecoObjects::Instance());
+    flag04 = 0;
+    count08 = 0;
+    ResetSubBlock();
+    __builtin_memcpy(reinterpret_cast<uint8_t *>(this) + 0x0C, params, 0x2E * 4);
+    cells138 = nullptr;
+    cells13C = nullptr;
+
+    int32_t dim = dim14;
+    if (dim < 0x40)
+        dim = 0x40;
+    else if (dim > 0x400)
+        dim = 0x400;
+    dim14 = dim & ~0x3F;
+
+    if (field2C < 1)
+        field2C = 1;
+    else if (field2C > 9)
+        field2C = 9;
+    return this;
+}
+
+CMapGeneratorHost *CC_THISCALL S4R_CMapGeneratorHost_Construct(CMapGeneratorHost *self, const void *params)
+{
+    CMapGeneratorHost *const result = self->Construct(params);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4F1820 (thiscall, no arguments; ret 0): the 0x5C bytes at +0xC4 are zeroed (rep stosd of 0x17 dwords), then the size 0x5C, 1 and 9
+   are stored at +0xC4, +0xC8 and +0xCC. eax is 0 at the exit (the original's callers do not read it). */
+void CMapGeneratorHost::ResetSubBlock()
+{
+    __builtin_memset(reinterpret_cast<uint8_t *>(this) + 0xC4, 0, 0x17 * 4);
+    subBlockSize = 0x5C;
+    subBlockC8 = 1;
+    subBlockCC = 9;
+}
+
+void CC_THISCALL S4R_CMapGeneratorHost_ResetSubBlock(CMapGeneratorHost *self)
+{
+    self->ResetSubBlock();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F17D0 (thiscall, no arguments; ret 0): the cleanup. Does nothing when flag04 is 0. The second cell array (+0x13C) is deleted
+   first, then the first (+0x138); each pointer is cleared after its delete. Then ResetSubBlock, count08 and flag04 are cleared. */
+void CMapGeneratorHost::Cleanup()
+{
+    if (flag04 == 0)
+        return;
+    if (cells13C != nullptr) {
+        OPERATOR_DELETE(cells13C);
+        cells13C = nullptr;
+    }
+    if (cells138 != nullptr) {
+        OPERATOR_DELETE(cells138);
+        cells138 = nullptr;
+    }
+    ResetSubBlock();
+    count08 = 0;
+    flag04 = 0;
+}
+
+void CC_THISCALL S4R_CMapGeneratorHost_Cleanup(CMapGeneratorHost *self)
+{
+    self->Cleanup();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F1760 (thiscall, one argument i; ret 4). The first array's record i is e (4 bytes, byte 0 is the kind). up is the kind of record
+   i - dim14 when i >= dim14 (signed), otherwise e's kind; down is the kind of record i + dim14 when i < count08 - dim14 (signed),
+   otherwise e's kind. d = up - down; n = 8 when d is 0, else (d >> 1) + 8 (arithmetic shift). The low nibble of byte 2 becomes n. */
+void CMapGeneratorHost::SetVerticalNibble(int32_t i)
+{
+    uint8_t *const cells = cells138;
+    uint8_t *const e = cells + 4 * i;
+    const int32_t kind = e[0];
+    const int32_t dim = dim14;
+
+    const int32_t up = (i >= dim) ? cells[4 * (i - dim)] : kind;
+    const int32_t down = (i < count08 - dim) ? cells[4 * (i + dim)] : kind;
+
+    const int32_t d = up - down;
+    int32_t n = 8;
+    if (d != 0)
+        n = (d >> 1) + 8;
+    e[2] = static_cast<uint8_t>((e[2] & 0xF0) | (n & 0x0F));
+}
+
+void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self, int32_t i)
+{
+    self->SetVerticalNibble(i);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F1C60 (thiscall, one argument: the file; ret 4). Four calls of the file's writer 0x404950 (thiscall on the file, five stack
+   arguments: kind, sub-kind, data, size, zero; ret 0x14; not rebuilt): kind 1 with the 0x18 bytes at +0x120, kind 0xD with
+   cells138 (count08 * 4 bytes), kind 6 with cells13C (count08 * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
+void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
+{
+    using WriteBlockFn = void (CC_THISCALL *)(io::CMapFile *, uint32_t, uint32_t, const void *, uint32_t, uint32_t);
+    const WriteBlockFn write = reinterpret_cast<WriteBlockFn>(0x00404950u);
+    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
+    const uint32_t cellBytes = static_cast<uint32_t>(count08) << 2;
+
+    write(file, 1u, 0u, base + 0x120, 0x18u, 0u);
+    write(file, 0xDu, 0u, cells138, cellBytes, 0u);
+    write(file, 6u, 0u, cells13C, cellBytes, 0u);
+    write(file, 0xDCu, 0u, base + 0xC4, 0x5Cu, 0u);
+}
+
+void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file)
+{
+    self->WriteBlocks(file);
+    S4R_NO_TAIL_JUMP();
 }

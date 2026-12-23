@@ -11,6 +11,7 @@
 #include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "game/objects/CMushroom.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGardenerRole.hpp"
@@ -595,8 +596,8 @@ static void FunghiTail(CGardenerRole *self, game::simulation::ObjectBase *settle
    17 draws a random goal, 24 sends the settler's job to the object of word +0x20 (slot 32), 31 counts the steps of the
    job; every other state (and the states outside 7..31) writes "GardenerRole - TakeJob unknown task".
    The EH frame of the original (0x5B342B) is not reproduced: it only frees the block of the job object when its constructor
-   throws, and the block is a raw pointer here. The original's callees 0x44C470, 0x44C5A0, 0x44C440, 0x4114D0 (the job
-   object's constructor), 0x4116E0 (the allocation of 0x50 bytes) are called by their addresses. */
+   throws, and the block is a raw pointer here. The job object's constructor (0x4114D0) is CMushroom::Construct and its
+   allocation (0x4116E0) is CDecoObjects::AllocBlock. The original's callees 0x44C470, 0x44C5A0, 0x44C440 are called by their addresses. */
 void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     if (WalkCheck(settler))
@@ -644,10 +645,11 @@ void CGardenerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
 
         const int id = game::simulation::CObjectList::Instance().AllocId();
-        void *block = ((void *(CC_CDECL *)(size_t))0x004116E0)(0x50);
+        /* the job object: a block of 0x50 bytes of the deco pool (the second copy of AllocBlock, 0x4116E0), constructed as a
+           mushroom from the object at obj (its bytes +0x24 and +0x4A are read by the constructor) */
+        void *block = game::simulation::CDecoObjects::AllocBlock(0x50);
         if (block != nullptr) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x004114D0)(
-                block, obj, id, x + 1, y - 1);
+            static_cast<game::simulation::CMushroom *>(block)->Construct(reinterpret_cast<const uint8_t *>(obj), id, x + 1, y - 1);
         }
         SetTask(id);
         return;

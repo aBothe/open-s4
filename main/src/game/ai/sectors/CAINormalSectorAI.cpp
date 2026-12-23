@@ -387,7 +387,7 @@ void CAINormalSectorAI::DtorBody()
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart964)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart914)->DtorBody();
     reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart8C4)->DtorBody();
-    ((void (CC_THISCALL *)(void *))0x005104F0)(this);
+    CAISectorAI::DtorBody();
 }
 
 /* 0x512CD0 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of

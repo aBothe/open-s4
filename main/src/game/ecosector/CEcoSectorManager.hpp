@@ -45,6 +45,13 @@ public:
     /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC): the map cell leaves eco sector `from` for `to` (0 = none),
        with its pile and its object. See the .cpp. */
     void          ReassignSector(int cell, int from, int to);
+    /* 0x4A0040 (thiscall, no arguments; ret 0): the first empty slot at or after the hint minCleared (1 when the hint is not positive);
+       the hint takes the index. When every slot up to 0x3FFF is taken, the hint becomes 0x4000 and the result is -1. */
+    int           FindFreeSlot();
+    /* 0x4A0C80 (thiscall, one stack argument: the owner; ret 4): creates a sector in FindFreeSlot's index (operator new of 0x3C8 bytes and
+       the constructor), appends the index to the owner's list (CPlayerGameData::AppendSlot), and the AI manager's event 0xD goes out.
+       Returns the index. See the .cpp. */
+    int           AddSector(int owner);
     /* the sector table at 0x7798A4 (sectors by id, below 0x4000; an empty entry gives 0 or false). The serial is the dword at +0xC
        of the sector (SetSlot writes it), the owner is the byte at +0x12 (CEcoSector::owner). */
     static uint8_t SectorOwner(uint32_t id);                       /* 0x5097E0 (cdecl, one argument, ret 0) */
@@ -115,4 +122,6 @@ int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorM
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::ecosector::CEcoSectorManager *self, int owner, unsigned id);
 void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(game::ecosector::CEcoSectorManager *self, int survivor, int loser); /* 0x4A0F30 (ret 8) */
 void CC_THISCALL S4R_CEcoSectorManager_ReassignSector(game::ecosector::CEcoSectorManager *self, int cell, int from, int to); /* 0x4A09E0 (ret 0xC) */
+int  CC_THISCALL S4R_CEcoSectorManager_FindFreeSlot(game::ecosector::CEcoSectorManager *self); /* 0x4A0040 (ret 0) */
+int  CC_THISCALL S4R_CEcoSectorManager_AddSector(game::ecosector::CEcoSectorManager *self, int owner); /* 0x4A0C80 (ret 4) */
 #endif

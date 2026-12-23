@@ -113,6 +113,28 @@ public:
        when the byte is 100 or more; else byte + delta, 0 when that is negative, 99 when it is 100 or more. Called by Step (delta -1). */
     void AdjustField194(uint32_t key, int32_t delta);
 
+    /* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of field194 is not zero, else false */
+    bool AnyField194Set();
+
+    /* 0x443400 (thiscall, no stack arguments; ret 0; returns al): round robin over the five bytes of field194, from the index in field17D.
+       The first nonzero byte sets field17C to the entry of the table 0x629460 at that index (1 to 5), moves field17D on past it and returns
+       true. When no byte is nonzero, field17C becomes 0 and the answer is false. */
+    bool TakeNextField194Kind();
+
+    /* 0x4434B0 (thiscall, two stack arguments after the object: the x and the y pointer; ret 0xC; void): the footprint point of the object.
+       x = the signed byte +0x2A of tableEntry + the object's x cell (unsigned word of pos); y = the signed byte +0x2B + the object's y
+       (signed high word of pos). */
+    void FootprintPoint(game::simulation::ObjectBase *obj, int32_t *x, int32_t *y);
+
+    /* 0x443460 (thiscall, two stack arguments: the object and the index; ret 8; returns al): false for an index below 1 or 6 and above;
+       else the footprint point of the object (FootprintPoint) goes to the pool at 0x731EF8 (0x46C1F0 with the point and the index as its
+       three stack arguments; the pool ignores ecx) and the low byte of its answer is the result. */
+    uint8_t CheckPoolPosition(game::simulation::ObjectBase *obj, int32_t index);
+
+    /* 0x4434F0 (stdcall, one stack argument: the object; ret 4; returns eax): the product kind of the building (its +0x44 byte, the
+       building type less 0x3A). A type outside 0x3A to 0x4D gives 2. Static, because it reads no member (the only caller is Step). */
+    static int32_t CC_STDCALL ProductKindOfBuilding(game::simulation::ObjectBase *obj);
+
     /* 0x4439C0 (thiscall, no arguments; ret 0; not virtual). Unlike slot 11, nothing runs when the holder id (+0x17E) is zero. Else the
        logic object's sub-object gets the message (0x3E, 3, the holder's x, y, 0, 0, 0) through its virtual slot 4, the id is released
        (0x46C350 on 0x731EF8), +0x17E is cleared, and the owner gets RegisterForLogicUpdate(1). al is 0 on every exit (the caller
@@ -171,5 +193,10 @@ void CC_THISCALL S4R_CWorkshopBuildingRole_Slot22(game::roles::buildings::CWorks
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x442F40 */
 void CC_THISCALL S4R_CWorkshopBuildingRole_AdjustField194(game::roles::buildings::CWorkshopBuildingRole *self, uint32_t key, int32_t delta); /* 0x443370 (ret 8) */
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReleaseHolder(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4439C0 (ret 0) */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_AnyField194Set(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4435D0 (ret 0) */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_TakeNextField194Kind(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x443400 (ret 0) */
+void CC_THISCALL S4R_CWorkshopBuildingRole_FootprintPoint(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t *x, int32_t *y); /* 0x4434B0 (ret 0xC) */
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_CheckPoolPosition(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x443460 (ret 8) */
+int32_t CC_STDCALL S4R_CWorkshopBuildingRole_ProductKindOfBuilding(game::simulation::ObjectBase *obj); /* 0x4434F0 (stdcall, ret 4) */
 
 #endif

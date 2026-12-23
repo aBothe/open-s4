@@ -511,13 +511,30 @@ void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int hal
     settler->RegisterForLogicUpdate(half);
 }
 
-/* 0x445DF0 (thiscall, one argument: the settler; ret 4; not rebuilt, called by address): the walk back to the settler's previous
-   position (+0x1C): the settler's +0x24 is 1, its walk runs (0x479FD0 with the position and 0), the role's state becomes 6, the
-   settler's action 5, and the role's base step runs. The name is a guess from the use. */
+/* 0x445DF0 (thiscall, one argument: the settler; ret 4): the walk back to the settler's previous position (prevPos, +0x1C).
+   When the tile records of the previous cell and of the settler's cell have different eco sectors (the high word of +4, read
+   as the record at 0x9040FC + 20 * tile word) nothing happens. Otherwise the settler's frame is 1, its walk runs (WalkSettler
+   with prevPos and 0), the role's state becomes 6, the settler's action Walk (5), and the role's base step runs. The name is a
+   guess from the use. */
 void CCarrierRole::ReturnToPrevPos(game::simulation::ObjectBase *settler)
 {
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00445DF0)(this, settler);
+    const uint32_t prev = static_cast<uint32_t>(prevPos);
+    const int prevX = static_cast<int>(prev & 0xFFFFu);
+    const int prevY = static_cast<int>(static_cast<int32_t>(prev) >> 16);
+    const int width = static_cast<int>(game::map::Landscape::Get().Size());
+    const uint16_t *tiles = game::map::Landscape::Get().TileIds();
+    const uint16_t prevTile = tiles[prevY * width + prevX];
+    const uint16_t settlerTile = tiles[settler->CellIndex()];
+    if (game::map::TileRecord::At(prevTile).EcoSector() != game::map::TileRecord::At(settlerTile).EcoSector())
+        return;
+
+    MovingOf(settler).frame = 1;
+    WalkSettler(settler, prevPos, 0);
+    state = 6;
+    MovingOf(settler).action = game::EntityAction::Walk;
+    BaseStep(settler);
 }
+
 
 /* 0x445160 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2): the scalar deleting destructor. The base body
    (0x445180 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
@@ -658,6 +675,12 @@ void CCarrierRole::Dump(msvc6::OStream &stream)
 
 }
 }
+}
+
+void CC_THISCALL S4R_CCarrierRole_ReturnToPrevPos(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReturnToPrevPos(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler)
@@ -855,7 +878,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             if (sector == nullptr)
                 return;
             if (sector->owner == static_cast<uint8_t>(settler->Player()))
-                ((void (CC_THISCALL *)(void *, int, unsigned))0x0049A790)(sector, 1, static_cast<unsigned>(settler->id));
+                sector->PushCounted(1, static_cast<unsigned>(settler->id));
         }
 
         const int index = hi * static_cast<int>(game::map::Landscape::Get().Size()) + lo;

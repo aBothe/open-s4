@@ -213,6 +213,12 @@ public:
        site has room; the material kind 2 goes through 0x49B8F0. See the .cpp */
     void AssignDiggerToSite(game::simulation::ObjectBase *obj);
 
+    /* 0x42BF30 (thiscall, one argument: xy, an int[3]; ret 4; returns al): the next offset of the site. c = counter191 - 1 is stored
+       in byte192; the position of the building (the object of ownerId, +0x18: x low word, y high word) plus the type record's
+       3-byte entry c (tableEntry, bytes +8 and +9, signed) give xy[0] and xy[1]; xy[2] is the signed byte +10 of the entry. Then
+       byte192 = c + 1, and the result is c + 1 (the old counter191). The name is a guess. */
+    uint8_t NextOffset(int *xy);
+
     /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): counts a builder on the site (counter191), the kind 3
        through 0x49B8F0. Starts with the test 0x42C740 (its result is the gate). See the .cpp */
     void AssignBuilderToSite(game::simulation::ObjectBase *obj);
@@ -358,6 +364,7 @@ void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor7(game::roles::buildings::C
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorFor32(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CBA0 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlagA(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CC60 (ret 4) */
 void CC_THISCALL S4R_CBuildingSiteRole_ClaimSectorByFlag9(game::roles::buildings::CBuildingSiteRole *self, int32_t sectorId); /* 0x42CCF0 (ret 4) */
+uint8_t CC_THISCALL S4R_CBuildingSiteRole_NextOffset(game::roles::buildings::CBuildingSiteRole *self, int *xy); /* 0x42BF30 (ret 4) */
 uint32_t CC_THISCALL S4R_CBuildingSiteRole_AnyPileHasAvailable(game::roles::buildings::CBuildingSiteRole *self); /* 0x42C740 (ret 0) */
 void CC_THISCALL S4R_CBuildingSiteRole_PlaceCellsAndPiles(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj); /* 0x42CEE0 (ret 4) */
 int32_t CC_THISCALL S4R_CBuildingSiteRole_ProgressPercent(game::roles::buildings::CBuildingSiteRole *self); /* 0x42D460 (ret 0) */

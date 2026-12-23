@@ -48,6 +48,23 @@ void CEcoSector::Push(int slot, unsigned id)
     obj->AddFlag(ObjectFlags::InCellList);
 }
 
+/* 0x49AD10 (thiscall, ret 8). See the header. The index comes from 0x49B4E0 (thiscall, two arguments, ret 8, not rebuilt), called with
+   this in ecx. The copy loop of the original runs zero steps (its start equals its end) and is left out. */
+uint8_t CEcoSector::RemovePairV1A8(uint32_t owner, uint32_t id)
+{
+    const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B4E0)(this, owner, id);
+    if (index == -1)
+        return 0;
+    const uint32_t begin = v1A8.begin;
+    const int32_t count = (begin == 0) ? 0 : static_cast<int32_t>(v1A8.end - begin) >> 3;
+    uint32_t *words = reinterpret_cast<uint32_t *>(begin);
+    /* the last pair (count - 1) takes the place of the removed one */
+    words[index * 2] = words[count * 2 - 2];
+    words[index * 2 + 1] = words[count * 2 - 1];
+    v1A8.end -= 8;
+    return 1;
+}
+
 /* 0x49A7E0 (ret 4) */
 void CEcoSector::Remove(unsigned id)
 {
@@ -320,10 +337,51 @@ int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id) { self->Remove(id); }
+uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(CEcoSector *self, uint32_t owner, uint32_t id)
+{
+    const uint8_t result = self->RemovePairV1A8(owner, id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 void CC_THISCALL S4R_CEcoSector_AddStock(CEcoSector *self, int kind, int amount) { self->AddStock(kind, amount); }
+
+/* 0x49D9B0 (thiscall, two stack arguments: the kind and the part; ret 8). A kind outside 1 to 0x2A (signed) gives 0. Part 0 is the
+   stock word (+0x2AC), part 1 the word at +0x302, and any other part the sum of the two, zero-extended like the original's xor/mov ax. */
+uint32_t CEcoSector::KindWordSum(int kind, uint32_t part)
+{
+    if (kind <= 0 || kind >= 0x2B) {
+        return 0;
+    }
+    if (part == 0) {
+        return stock[kind];
+    }
+    if (part == 1) {
+        return words302[kind];
+    }
+    return static_cast<uint32_t>(words302[kind]) + static_cast<uint32_t>(stock[kind]);
+}
+
+uint32_t CC_THISCALL S4R_CEcoSector_KindWordSum(CEcoSector *self, int kind, uint32_t part)
+{
+    const uint32_t result = self->KindWordSum(kind, part);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 void CC_THISCALL S4R_CEcoSector_AddToWord24(CEcoSector *self, int index, int amount)
 {
     self->AddToWord24(index, amount);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49A790 (thiscall, slot and id; ret 8): Push, then AddToWord24(slot, 1) */
+void CEcoSector::PushCounted(int slot, unsigned id)
+{
+    Push(slot, id);
+    AddToWord24(slot, 1);
+}
+void CC_THISCALL S4R_CEcoSector_PushCounted(CEcoSector *self, int slot, unsigned id)
+{
+    self->PushCounted(slot, id);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -390,6 +448,24 @@ void game::ecosector::CEcoSector::MoveToSlot(uint32_t id, int32_t kind)
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind)
 {
     self->MoveToSlot(id, kind);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4). The counterpart of MoveToSlot: the role of the object (CSettler::role at
+   +0x64, read as MoveToSlot reads it) gets virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not
+   zero. The original's eax is not kept: no caller reads it. */
+void game::ecosector::CEcoSector::LeaveSlot(uint32_t id)
+{
+    game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    game::roles::ISettlerRole *const role = static_cast<game::simulation::CSettler *>(obj)->role;
+    ((void (CC_THISCALL *)(void *, int32_t))VFUNC(role, 29))(role, 0);
+    if (word22 != 0)
+        --word22;
+}
+
+void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id)
+{
+    self->LeaveSlot(id);
     S4R_NO_TAIL_JUMP();
 }
 

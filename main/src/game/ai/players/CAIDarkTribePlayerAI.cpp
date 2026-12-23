@@ -55,9 +55,6 @@ const uint32_t kTagBegin = 0xA5911000;
 const uint32_t kTagVersion2 = 0xA5911002;
 const uint32_t kTagEnd = 0xA5911001;
 
-/* the original code of the base and the factory */
-#define FUN_005103A0_Create     ((void *(CC_CDECL *)(void *secondary, uint32_t value))0x005103A0)
-
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 typedef void (CC_THISCALL *ReleaseFn)(void *self);
 
@@ -72,6 +69,16 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 } /* namespace */
 
 namespace game::ai::players {
+
+/* 0x5103A0 (cdecl, two stack arguments; returns eax): the list object factory (see the header). The block of 0x418 bytes is
+   allocated by operator new (0x5B0242); the constructor 0x511040 runs on it and its eax is the result. */
+void *CAIDarkTribePlayerAI::CreateListObject(void *secondary, uint32_t value)
+{
+    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x418u);
+    if (block == nullptr)
+        return nullptr;
+    return ((void *(CC_THISCALL *)(void *, void *, uint32_t))0x00511040)(block, secondary, value);
+}
 
 /* 0x50D790 (ret 8): slot 0, Load. The tag, a version (check 0..2). For a version other than 0 the base is loaded, a tag,
    two dwords (+0x2A8, +0x2AC). For version 2 or more a check (0..1) decides whether one list object is made by the factory
@@ -91,7 +98,7 @@ void CAIDarkTribePlayerAI::Load(io::stream::CMemStream &stream)
         if (version != 1 && stream.ReadIndex(0, 1) != 0) {
             /* one list object: the secondary base at this-4 is the factory's argument, with the value at +0x2A8 */
             void *secondary = reinterpret_cast<char *>(this) - 4;
-            void *object = FUN_005103A0_Create(secondary, this->value2A8);
+            void *object = CreateListObject(secondary, this->value2A8);
             this->items[this->count] = object;
             this->count += 1;
             PartStreamFn loadObject = VtableSlot<PartStreamFn>(object, 0x14);
@@ -181,7 +188,7 @@ const uint32_t kRecordD = 0x44;
 void game::ai::players::CAIDarkTribePlayerAI::Slot5()
 {
     reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
-    ((void (CC_THISCALL *)(void *))0x0050D380)(this);
+    reinterpret_cast<CAIPlayerAI *>(this)->AddFreeObjectsToSlotList();
 
     const uint32_t arg = value0C;
     uint32_t result = game::buildings::CBuildingLists::FirstFor(arg, 0x32);
@@ -195,7 +202,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot5()
     }
 
     if (value2AC != 0) {
-        void *obj = ((void *(CC_CDECL *)(void *, uint32_t))0x005103A0)(this, value2AC);
+        void *obj = CreateListObject(this, value2AC);
         char *base = reinterpret_cast<char *>(this);
         const uint32_t index = *reinterpret_cast<uint32_t *>(base + kListCount);
         *reinterpret_cast<void **>(base + kListItems + index * 4) = obj;
@@ -269,6 +276,14 @@ void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(CAIDarkTribePlayerAI *self)
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x5103A0: thunk to CAIDarkTribePlayerAI::CreateListObject (cdecl, two stack arguments; returns eax) */
+void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32_t value)
+{
+    void *created = CAIDarkTribePlayerAI::CreateListObject(secondary, value);
+    S4R_NO_TAIL_JUMP();
+    return created;
 }
 
 /* 0x50D8E0 (slot 4): thunk to CAIDarkTribePlayerAI::Slot4 (stdcall, the object first, ret 4) */

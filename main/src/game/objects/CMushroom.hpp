@@ -21,6 +21,11 @@ public:
        of the flags the object goes back to the deco pool. Returns the object. */
     CMushroom *ScalarDeleting(unsigned flags);
 
+    /* 0x4114D0 (thiscall, four arguments: the record, the id, x, y; ret 0x10; returns this): the mushroom's constructor. The
+       interface's constructor (CDecoObject::InterfaceConstruct), the vtable 0x5C2910, flag48 = 1, flag49 = 3, byte24 and byte4A
+       from the record (+0x24, +0x4A), the sequence job word26 = GfxSeqJob5(word0C) + flag49. The original's exception frame that
+       only restores the chain is not reproduced. */
+    CMushroom *Construct(const uint8_t *record, int id, int x, int y);
     /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
     /* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence. The same
@@ -52,6 +57,7 @@ int CC_THISCALL S4R_CMushroom_ClassWord(game::simulation::CMushroom *self);
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simulation::CMushroom *self, unsigned flags);
 int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, int32_t unused);
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
+game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_Construct(game::simulation::CMushroom *self, const uint8_t *record, int id, int x, int y); /* 0x4114D0 (ret 0x10) */
 void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
 game::simulation::DrawRecord *CC_THISCALL S4R_CMushroom_StepAndDraw(game::simulation::CMushroom *self); /* 0x411790 */
 void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */

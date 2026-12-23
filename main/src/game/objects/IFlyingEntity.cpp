@@ -136,8 +136,8 @@ void IFlyingEntity::DetachAllObservers()
     static void *const kRecordVtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524));
 
     DetachRecord record = {kRecordVtable, 9, 0, objectId, field25, 0};
-    NotifyObjectIdsSlot20(objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
-    NotifyObjectIdsAndClear(objectIdList54);                                                             /* 0x47A160 */
+    NotifyObjectIdsSlot20(&objectIdList54, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&record))); /* 0x47A240 */
+    NotifyObjectIdsAndClear(&objectIdList54);                                                             /* 0x47A160 */
 
     S4R_Trace("FlyingEntity: DetachAllObservers for ID %i called!", static_cast<int>(objectId));         /* 0x4F69B0 */
     GAME_VAR(FlyingEntityBuckets, 0x00732BC0).RemoveCounted(objectId);                                   /* 0x46F540 */
@@ -182,11 +182,55 @@ void CC_THISCALL S4R_IFlyingEntity_SetTarget(game::simulation::IFlyingEntity *se
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46E990 (thiscall, no arguments; ret 0): the destructor body (see IFlyingEntity.hpp). The vtable becomes IFlyingEntity's; the
+   list at +0x54 is emptied (each node erased through MsvcListHead::Erase, which is rebuilt at 0x420500, then the head is freed);
+   the vtable becomes 0x5C2530's (no virtual call can see it); the task records get the vtable 0x5C2524 and the array is freed;
+   then ObjectBase::Destruct (0x472570). The original's EH frame (handler 0x5B43C8) is not reproduced: its cleanups only free and
+   store vtables, as in CBuilding::Destruct. */
+void game::simulation::IFlyingEntity::DestructBody()
+{
+    static void *const kFlyingEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CB9BCu));
+    static void *const kAnimatedEntityVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2530u));
+    static void *const kTaskVtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+
+    *reinterpret_cast<void **>(this) = kFlyingEntityVtbl;
+
+    msvc6::MsvcListNode *const sentinel = objectIdList54.head;
+    msvc6::MsvcListNode *node = sentinel->next;
+    while (node != sentinel) {
+        msvc6::MsvcListNode *const next = node->next;
+        msvc6::MsvcListNode *out = nullptr;
+        objectIdList54.Erase(&out, node);
+        node = next;
+    }
+    game_delete(sentinel);
+    objectIdList54.head = nullptr;
+    objectIdList54.size = 0;
+
+    *reinterpret_cast<void **>(this) = kAnimatedEntityVtbl;
+
+    for (DetachRecord *record = taskRecordsBegin; record != taskRecordsEnd; record++)
+        *reinterpret_cast<void **>(record) = kTaskVtbl;
+    game_delete(taskRecordsBegin);
+    taskRecordsBegin = nullptr;
+    taskRecordsEnd = nullptr;
+    taskRecordsCapacity = nullptr;
+
+    reinterpret_cast<game::simulation::ObjectBase *>(this)->Destruct();
+}
+
+void CC_THISCALL S4R_IFlyingEntity_DestructBody(game::simulation::IFlyingEntity *self)
+{
+    self->DestructBody();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x46E970 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor (see IFlyingEntity.hpp). The body
-   0x46E990 runs on this; the block is freed with bit 0 of the flags. */
+   DestructBody runs on this; the block is freed with bit 0 of the flags. */
 game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ScalarDeleting(uint32_t flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0046E990)(this);
+    DestructBody();
     if ((flags & 1u) != 0)
         game_delete(this);
     return this;
@@ -204,7 +248,7 @@ game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ScalarDeleting(ga
 void game::simulation::IFlyingEntity::Dump(msvc6::OStream &os)
 {
     S4R_MovingEntity_WriteBase(reinterpret_cast<game::simulation::MovingEntity *>(this), &os); /* 0x470B10 */
-    WriteObjectIds(objectIdList54, os);
+    WriteObjectIds(&objectIdList54, os);
     os << ' ' << 1u << ' ' << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ' << ' ' << static_cast<unsigned>(field44)
        << ' ' << ' ' << static_cast<unsigned>(field48) << ' ' << ' ' << static_cast<uint16_t>(targetX) << ' ' << ' '
        << static_cast<uint16_t>(targetY) << ' ' << ' ' << static_cast<short>(flags) << ' ';

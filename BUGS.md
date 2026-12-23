@@ -217,5 +217,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 212 | `CGeologistRole` deposit report (0x44D940) | The level byte's high nibble is compared with itself (0x44D995), so the branch for "different" never runs. | kept |
 | 213 | `CDonkeyRole` cargo adder (0x448AE0) | A missing target, or one that is not a settler, leaves a null pointer whose flags at +0x14 are then read (0x448B67). Not reproduced in the game. | kept |
 | 214 | `CPile` role replacement (0x41A320) | A role type the factory 0x41B2D0 does not know gives a null role, which is stored and then called through its vtable (0x41A3BB). No such caller is known. | kept |
+| 215 | `CTradingBuildingRole` block lookups (0x43F5E0, 0x43F680, 0x43F720) | When a block has entries but its head object is missing or of another kind, the null pointer's word at +0xC is read (0x43F646, 0x43F6FB). Not reproduced in the game. | kept |
+| 216 | `CTradingBuildingRole` pile reset (0x43CEE0) | A listed id that is not a pile gives a null pointer whose role at +0x58 is read (0x43CF18). Not reproduced in the game. | kept |
+| 217 | `CSettlers` release by id (0x455570) | The object of the id is read without a null check (0x455584). No caller with a stale id is known. | kept |
+| 218 | Tiling link allocation (0x51F030) | When the second allocation (0x51F056) succeeds, its block is dropped and a third one is taken (0x51F070). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

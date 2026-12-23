@@ -38,8 +38,8 @@ struct BlockPool {
     /* The free of the pools (0x4536B0, 0x41A0F0, 0x41EFB0, 0x40DD40 on their own pool): with the debug flag the block is checked first
        (Unmark moves the pointer back to the header); the block goes to the head of the free list (its first dword is the link). */
     void FreeBlock(void *block);
-    /* 0x4653A0 and 0x4609F0 (cdecl, one argument, ret 0; the same code at both addresses): FreeBlock on the global pool at 0x731EF8,
-       the pool of the ship and cart blocks (CFerryShip and CCart give their blocks to it). */
+    /* 0x4653A0, 0x4609F0 and 0x468510 (cdecl, one argument, ret 0; the same code at all three addresses): FreeBlock on the global
+       pool at 0x731EF8, the pool of the ship and cart blocks (CFerryShip, CCart and CTransportShip give their blocks to it). */
     static void FreeShipPool(void *block) __attribute__((noinline));
 
     /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
@@ -61,6 +61,7 @@ int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
 void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block); /* 0x4653A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block); /* 0x4609F0 (cdecl, ret 0) */
+void CC_CDECL S4R_BlockPool_FreeShipPool_468510(void *block); /* 0x468510 (cdecl, ret 0; the same code as 0x4653A0) */
 void CC_THISCALL S4R_BlockPool_FreeBlock(util::BlockPool *self, void *block); /* 0x43CA40 (a pool of its own, the same code) */
 void *CC_THISCALL S4R_BlockPool_Init588820(util::BlockPool *self, uint32_t size, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x588820 (ret 0xC) */
 void *CC_THISCALL S4R_BlockPool_InitWrapper4036E0(util::BlockPool *self, int32_t blocksPerChunk, uint32_t debugFlag); /* 0x4036E0 (ret 8): Init with size 12 */

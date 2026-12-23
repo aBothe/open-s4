@@ -1054,6 +1054,24 @@ void CBuildingSiteRole::AssignDiggerToSite(game::simulation::ObjectBase *obj)
     counter18D = static_cast<uint8_t>(counter18D + 1);
 }
 
+/* 0x42BF30 (thiscall, xy; ret 4; returns al): see the header. The building is read from CObjectList by ownerId; the counter
+   byte192 is written before the record is read, as the original does. */
+uint8_t CBuildingSiteRole::NextOffset(int *xy)
+{
+    const uint8_t c = static_cast<uint8_t>(counter191 - 1);
+    byte192 = c;
+    const game::simulation::ObjectBase *building = game::simulation::CObjectList::Instance()[ownerId];
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&building->pos);
+    const int8_t *record = reinterpret_cast<const int8_t *>(tableEntry) + 3 * static_cast<int>(c);
+    xy[0] = static_cast<int>(pos & 0xFFFFu) + record[8];
+    xy[1] = static_cast<int>(static_cast<int32_t>(pos) >> 16) + record[9];
+    xy[2] = record[10];
+    const uint8_t next = static_cast<uint8_t>(c + 1);
+    byte192 = next;
+    return next;
+}
+
+
 /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): a builder takes a place on the site. The gate is the helper
    AnyPileHasAvailable (0x42C740, a member; its result is the gate). Then, as in AssignDiggerToSite, with the word +0x1A against
    Word24(3) (unless flag 0x1BA is set); when the mode is below 4, field188 must be below 0x28 and counter18D non-zero; the room
@@ -1286,6 +1304,13 @@ void CBuildingSiteRole::ClaimSectorByFlag9(int32_t sectorId)
 }
 
 /* the hook thunks of the members above (each ends in its own ret N: no tail jump) */
+
+uint8_t CC_THISCALL S4R_CBuildingSiteRole_NextOffset(game::roles::buildings::CBuildingSiteRole *self, int *xy)
+{
+    const uint8_t result = self->NextOffset(xy);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 CC_THISCALL void S4R_CBuildingSiteRole_ClearFootprintWords(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {

@@ -115,6 +115,21 @@ uint32_t CC_THISCALL S4R_CStatistic_KindCount(CStatistic *self, uint32_t player,
     return result;
 }
 
+/* 0x4B8F30 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0x107C + 4 * kind of the player's block,
+   stride 0x1128 (index kind + 1098 * player). The original computes the address as this + 0x107C + 4 * (kind + 1098 * player). */
+uint32_t game::statistics::CStatistic::StartKindCount(uint32_t player, uint32_t kind)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x107Cu + 4u * kind);
+}
+
+/* 0x4B8F30: thunk to CStatistic::StartKindCount (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_StartKindCount(game::statistics::CStatistic *self, uint32_t player, uint32_t kind)
+{
+    const uint32_t result = self->StartKindCount(player, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 void CC_THISCALL S4R_CStatistic_Add(CStatistic *self, int player, int kind, int amount) { self->Add(player, kind, amount); }
 void CC_THISCALL S4R_CStatistic_Subtract(CStatistic *self, int player, int kind, int amount) { self->Subtract(player, kind, amount); }
 
@@ -235,6 +250,33 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
 {
     CStatistic::AddClampedAmount(player);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+/* the global int of SubtractClampedAmount (its name is not known) */
+#define g_clampedSubtrahend GAME_VAR(int32_t, 0x007955D0)
+
+/* 0x4B7500 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 1..999 (signed compares, as the original);
+   SubtractFromValueA takes it off the player's first value. The eax left by 0x4B77A0 is the return value: the player when the
+   player is outside 1..count (the callee leaves before the record), else the record address 0x7D1B68 + 0x90 * p. */
+uint32_t game::statistics::CStatistic::SubtractClampedAmount(uint32_t player)
+{
+    int32_t amount = g_clampedSubtrahend;
+    if (amount < 1)
+        amount = 1;
+    else if (amount > 999)
+        amount = 999;
+    SubtractFromValueA(player, static_cast<uint32_t>(amount));
+    if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
+        return player;
+    return 0x007D1B68u + 0x90u * player;
+}
+
+/* 0x4B7500: thunk to CStatistic::SubtractClampedAmount (cdecl, returns the eax of the original) */
+uint32_t CC_CDECL S4R_CStatistic_SubtractClampedAmount(uint32_t player)
+{
+    const uint32_t result = CStatistic::SubtractClampedAmount(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4B9610 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +8 of the player's
@@ -447,6 +489,22 @@ uint32_t game::statistics::CStatistic::PlayerMaxDisplayStrength(uint32_t player)
 uint32_t game::statistics::CStatistic::PlayerWord1068(uint32_t player)
 {
     return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1068u);
+}
+
+/* 0x4B9B70 (thiscall on the statistics object, one stack argument: the player; ret 4): the dword at +0x1064 of the player's
+   block, the blocks have a stride of 0x1128 (the player index is not checked, as the original). The name is a guess:
+   the field's meaning is not known. */
+uint32_t game::statistics::CStatistic::PlayerWord1064(uint32_t player)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x1064u);
+}
+
+/* 0x4B9B70: thunk to CStatistic::PlayerWord1064 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1064(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerWord1064(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4B94A0: thunk to CStatistic::PlayerWord760 (thiscall, ret 4) */

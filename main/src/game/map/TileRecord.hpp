@@ -37,6 +37,7 @@ public:
     uint32_t CellCount() const { return (flags_ >> 13) & 0x1FF; }
     /* the sector id */
     uint16_t Sector() const { return sector_; }
+    void SetSector(uint16_t sector) { sector_ = sector; }
     /* the index of the eco sector in the table 0x7798A4; 0 for none */
     uint16_t EcoSector() const { return ecoSector_; }
     /* the position of the tile */

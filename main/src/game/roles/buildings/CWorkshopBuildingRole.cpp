@@ -33,6 +33,75 @@ namespace game {
 namespace roles {
 namespace buildings {
 
+/* 0x4435D0 (thiscall, no stack arguments; ret 0; returns al): true when one of the five bytes of field194 is not zero. */
+bool CWorkshopBuildingRole::AnyField194Set()
+{
+    for (int32_t i = 0; i < 5; ++i) {
+        if (field194[i] != 0)
+            return true;
+    }
+    return false;
+}
+
+/* 0x443400 (thiscall, no stack arguments; ret 0; returns al): the round robin over field194, from the index in field17D (mod 5). The
+   first nonzero byte, at index, sets field17C to the table 0x629460 entry at index (1 to 5), moves field17D to the index after it and
+   returns true. When no byte is nonzero, field17C becomes 0 and the answer is false (field17D is kept). */
+bool CWorkshopBuildingRole::TakeNextField194Kind()
+{
+    uint32_t index = field17D % 5u;
+    for (int32_t i = 0; i < 5; ++i) {
+        if (field194[index] != 0) {
+            field17C = static_cast<uint8_t>(reinterpret_cast<const uint32_t *>(0x00629460)[index]);
+            index = (index + 1) % 5u;
+            field17D = static_cast<uint8_t>(index);
+            return true;
+        }
+        index = (index + 1) % 5u;
+    }
+    field17C = 0;
+    return false;
+}
+
+/* 0x4434B0 (thiscall, two stack arguments after the object: the x and y pointers; ret 0xC; void): the footprint point of the object.
+   The signed bytes +0x2A and +0x2B of tableEntry are added to the object's cell x (unsigned low word of pos) and cell y (signed high
+   word of pos). */
+void CWorkshopBuildingRole::FootprintPoint(game::simulation::ObjectBase *obj, int32_t *x, int32_t *y)
+{
+    const int32_t dx = static_cast<int8_t>(static_cast<uint8_t *>(tableEntry)[0x2A]);
+    const int32_t dy = static_cast<int8_t>(static_cast<uint8_t *>(tableEntry)[0x2B]);
+    *x = dx + obj->pos.X();
+    *y = dy + obj->pos.Y();
+}
+
+/* 0x443460 (thiscall, two stack arguments: the object and the index; ret 8; returns al): false for an index below 1 or from 6 on.
+   Else the footprint point goes to the pool at 0x731EF8 (0x46C1F0; it takes the point and the index as three stack arguments and
+   ignores ecx); the low byte of its answer is the result. */
+uint8_t CWorkshopBuildingRole::CheckPoolPosition(game::simulation::ObjectBase *obj, int32_t index)
+{
+    if (index < 1 || index >= 6)
+        return 0;
+    int32_t x = 0;
+    int32_t y = 0;
+    FootprintPoint(obj, &x, &y);
+    const uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0046C1F0)(
+        reinterpret_cast<void *>(0x00731EF8u), x, y, index);
+    return static_cast<uint8_t>(answer);
+}
+
+/* 0x4434F0 (stdcall, one stack argument: the object; ret 4; returns eax): the product kind of the building, from its type (+0x44,
+   the building type less 0x3A). Two tables: the class of each type (the byte table at 0x443564, types 0x3A to 0x4D) and the result of
+   each class (the jump table at 0x443544: class 0 gives 4, class 1 gives -1, 2 gives 5, 3 gives 1, 4 gives 2, 5 gives 0, 6 gives 3,
+   7 gives 2). A type outside 0x3A to 0x4D gives 2. */
+int32_t CWorkshopBuildingRole::ProductKindOfBuilding(game::simulation::ObjectBase *obj)
+{
+    static const uint8_t kClassOfType[20] = {0, 1, 2, 3, 1, 4, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 5, 6};
+    static const int32_t kResultOfClass[8] = {4, -1, 5, 1, 2, 0, 3, 2};
+    const uint32_t k = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->buildingType) - 0x3Au;
+    if (k > 0x13u)
+        return 2;
+    return kResultOfClass[kClassOfType[k]];
+}
+
 /* 0x443110 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine. The EH frame of the original (fs:[0],
    handler 0x5B3148, no catch block) is not reproduced: it only unwinds plain locals. Selected objects get slot 22 with the flag 1
    first. The states (the byte +0x04 of the role):
@@ -84,18 +153,18 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
     }
 
     if (field17E == 0) {
-        if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(0x00443400)(this)) {
+        if (!TakeNextField194Kind()) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }
-        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, uint8_t)>(0x00443460)(this, obj, field17C)) {
+        if (!CheckPoolPosition(obj, field17C)) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }
         int32_t a = 0;
         int32_t b = 0;
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int32_t *, int32_t *)>(0x004434B0)(this, obj, &a, &b);
-        const uint32_t kind = reinterpret_cast<uint32_t (CC_STDCALL *)(void *)>(0x004434F0)(obj);
+        FootprintPoint(obj, &a, &b);
+        const uint32_t kind = static_cast<uint32_t>(ProductKindOfBuilding(obj));
         const uint32_t player = obj->Player();
         const uint16_t result = reinterpret_cast<uint16_t (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
             0x0046BD00)(reinterpret_cast<void *>(0x00731EF8u), a, b, player, field17C, kind, 1u);
@@ -687,13 +756,46 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
             field17C = 0;
         }
     }
-    /* 0x4435D0 (not rebuilt; thiscall, no stack arguments): when it answers false, the AI manager gets the event (7, the player,
-       the object id, 0) */
-    if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(0x004435D0)(this))
+    /* AnyField194Set (0x4435D0): when it answers false, the AI manager gets the event (7, the player, the object id, 0) */
+    if (!AnyField194Set())
         game::ai::CAIMain::Current()->Event(7, static_cast<int>(obj->Player()), static_cast<int>(obj->id), 0);
     StartEnteredWork(*this, *obj, tableEntry);
     ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
     return true;
+}
+
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_AnyField194Set(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    const uint8_t result = self->AnyField194Set() ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_TakeNextField194Kind(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    const uint8_t result = self->TakeNextField194Kind() ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CWorkshopBuildingRole_FootprintPoint(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t *x, int32_t *y)
+{
+    self->FootprintPoint(obj, x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_CheckPoolPosition(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index)
+{
+    const uint8_t result = self->CheckPoolPosition(obj, index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_STDCALL S4R_CWorkshopBuildingRole_ProductKindOfBuilding(game::simulation::ObjectBase *obj)
+{
+    const int32_t result = game::roles::buildings::CWorkshopBuildingRole::ProductKindOfBuilding(obj);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_Slot19(game::roles::buildings::CWorkshopBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id)

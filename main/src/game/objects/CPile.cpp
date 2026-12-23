@@ -12,6 +12,7 @@
  * is rebuilt too (Dump), the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CellRecordMap.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -764,6 +765,39 @@ void game::simulation::CPile::AddEntry(int objectId, int amount, int flag)
     ReserveItems(amount);
 }
 
+/* 0x41ABD0 (thiscall, one stack argument: the sector index; ret 4). The pile leaves the sector: the role's slot 13 gets (this, sector)
+   (its answer is dropped), then CountAmount(-amount, sector). The original ends with al = 0 (xor al, al); no caller reads eax (the
+   only callers are the ReassignSector of CEcoSectorManager, which drops it), so the function is void. */
+void game::simulation::CPile::LeaveSector(int sector)
+{
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 13))(role, this, sector);
+    CountAmount(-static_cast<int>(amountByte), sector);
+}
+
+/* 0x41AB70 (thiscall, one stack argument: the sector index; ret 4). The pile joins the sector. The kind is read from the owner of the
+   sector: CellRecordMap::Find(GetPileKind(), the owner's dword at 0x7D19B4 + 48 * owner) gives the new kind (the low byte, stored at
+   +0x44). Then the role's slot 12 gets (this, sector), and CountAmount(amount, sector) runs. The owner dword is read from a table of
+   48-byte records (the first dword of each), and the original calls GetPileKind with that dword still on the stack, which Find then pops. */
+void game::simulation::CPile::EnterSector(int sector)
+{
+    const uint32_t owner = static_cast<uint32_t>(reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sector]->owner);
+    const uint32_t record = reinterpret_cast<const uint32_t *>(0x007D19B4u)[owner * 12u];
+    const uint32_t kind = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 15))(this);
+    pileKind = static_cast<uint8_t>(game::map::CellRecordMap::Find(kind, record));
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 12))(role, this, sector);
+    CountAmount(static_cast<int>(amountByte), sector);
+}
+
+/* 0x41AC00 (thiscall, two stack arguments: the sector it leaves and the sector it joins; ret 8). The statistics move: CountAmount(-amount,
+   from), then CountAmount(amount, to) with the amount byte (+0x45), then the role's slot 14 gets (this, from, to). */
+void game::simulation::CPile::MoveBetweenSectors(int from, int to)
+{
+    const int amount = static_cast<int>(amountByte);
+    CountAmount(-amount, from);
+    CountAmount(amount, to);
+    ((void (CC_THISCALL *)(void *, CPile *, int, int))VFUNC(role, 14))(role, this, from, to);
+}
+
 /* 0x41AA70 (thiscall, one stack argument: the kind; ret 4): see CPile.hpp. The original's order is kept: the kind test (signed), the
    virtual slot 15 compare, ReleaseTaskLists, then the old amount byte is read (after the call), RemoveIfListed (cell 0), the statistics
    with -old, the kind store, the statistics with old, and the cell add when flag50 is set. The flag is read after the statistics.
@@ -812,6 +846,24 @@ CC_THISCALL uint32_t S4R_CPile_ReplaceRole41A320(game::simulation::CPile *self, 
 CC_THISCALL void S4R_CPile_AddEntry(game::simulation::CPile *self, int objectId, int amount, int flag)
 {
     self->AddEntry(objectId, amount, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CPile_LeaveSector(game::simulation::CPile *self, int sector)
+{
+    self->LeaveSector(sector);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CPile_EnterSector(game::simulation::CPile *self, int sector)
+{
+    self->EnterSector(sector);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CPile_MoveBetweenSectors(game::simulation::CPile *self, int from, int to)
+{
+    self->MoveBetweenSectors(from, to);
     S4R_NO_TAIL_JUMP();
 }
 

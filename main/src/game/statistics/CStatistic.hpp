@@ -27,6 +27,9 @@ struct CStatistic {
     /* 0x4B8F00 (thiscall, two stack arguments: the player and the kind; ret 8): the player's count of the kind, the dword at
        +0xA08 + 4 * kind of the player's block (stride 0x1128). */
     uint32_t    KindCount(uint32_t player, uint32_t kind);
+    /* 0x4B8F30 (thiscall, two stack arguments: the player and the kind; ret 8): the start value of the player's kind, the dword at
+       +0x107C + 4 * kind of the player's block (stride 0x1128), the copy that CopyStartValues makes of +0xA08. */
+    uint32_t    StartKindCount(uint32_t player, uint32_t kind);
     /* 0x4B9FC0 (thiscall, four stack arguments: the player, the race, the kind and the amount; ret 0x10): adds the amount, times the
        signed bytes +2, +3 and +4 of the building-type record (0x68CFB0 + 848 * (kind + 83 * race)), to the player's sums through
        AddToPlayerSums (0x4B9C50), with the flag for kinds 0x40..0x4B. Returns the eax the original leaves (see the .cpp). */
@@ -58,6 +61,10 @@ struct CStatistic {
        clamped at 0 (the decoded value below the amount becomes 0). The record and the flag are those of AddToValueA: the word
        at +0 gets bit 0 set, the value at +4 is XOR 0x27356334 coded. Players outside 1..count do nothing. Static. */
     static void SubtractFromValueA(uint32_t player, uint32_t amount);
+    /* 0x4B7500 (cdecl, one argument: the player; ret 0): SubtractFromValueA of the player by the global int at 0x7955D0 clamped to
+       1..999 (signed compares). The return value is the eax that 0x4B77A0 leaves: the player when it is outside 1..count, else the
+       record address 0x7D1B68 + 0x90 * p. The name is a guess (the global is not named). Static. */
+    static uint32_t SubtractClampedAmount(uint32_t player);
     /* 0x4B7430 (cdecl, one argument; ret 0): adds the global amount (the int at 0x795770, clamped to 1..99) to the player's
        first coded value (AddToValueA) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
     static void AddClampedAmount(uint32_t player);
@@ -134,6 +141,10 @@ struct CStatistic {
        (stride 0x1128). The name is a guess: the field's meaning is not known. */
     uint32_t    PlayerWord1068(uint32_t player);
 
+    /* 0x4B9B70 (thiscall, one stack argument: the player; ret 4): the dword at +0x1064 of the player's block (stride 0x1128).
+       The name is a guess: the field's meaning is not known. */
+    uint32_t    PlayerWord1064(uint32_t player);
+
     /* 0x4B9BD0 (thiscall, two stack arguments: the player and the value; ret 8): the fighting strength of a player, set by
        the script command SetFightingStrength. Players 1..8 only. A value above 0 is scaled to the record (value * 256 / 100,
        signed); the result is raised to the record's +0xBA0 when it is below it and capped at 0x180 otherwise; a value of 0
@@ -182,6 +193,8 @@ void CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
 void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
 /* 0x4B77A0 (cdecl, ret 0): thunk to CStatistic::SubtractFromValueA */
 void CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount);
+/* 0x4B7500 (cdecl, ret 0): thunk to CStatistic::SubtractClampedAmount; returns the eax of 0x4B77A0 as the original */
+uint32_t CC_CDECL S4R_CStatistic_SubtractClampedAmount(uint32_t player);
 /* 0x4B9610 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord8 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord8(game::statistics::CStatistic *self, uint32_t player);
 
@@ -216,6 +229,10 @@ uint32_t CC_THISCALL S4R_CStatistic_StrengthBase(game::statistics::CStatistic *s
 uint32_t CC_THISCALL S4R_CStatistic_MaxDisplayStrength(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9B90 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1068 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4B9B70 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord1064 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1064(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4B8F30 (thiscall, two stack arguments; ret 8): thunk to CStatistic::StartKindCount */
+uint32_t CC_THISCALL S4R_CStatistic_StartKindCount(game::statistics::CStatistic *self, uint32_t player, uint32_t kind);
 
 /* 0x4B9BD0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::SetFightingStrength */
 void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::statistics::CStatistic *self, int player, int value);

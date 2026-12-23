@@ -25,6 +25,7 @@
 #include "game/map/TileRecord.hpp"
 #include "StoreVtable.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "s4.h"
 #include "game/CGameClock.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -271,6 +272,45 @@ void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, i
 {
     MovingOf(settler).WalkTo(pos, flags);
 }
+
+/* 0x4530C0 (stdcall, the settler; ret 4; ecx not read; eax = the settler at the ret): bit 28 cleared, 0x30000 set */
+game::simulation::ObjectBase *ISettlerRole::SetAreaWatchFlags(game::simulation::ObjectBase *settler)
+{
+    settler->RemoveFlag(game::simulation::ObjectFlags::Bit28);
+    settler->AddFlag(static_cast<game::simulation::ObjectFlags>(0x30000u));
+    return settler;
+}
+
+/* the team of a player: the dword of the team table 0x8076DC at 4 * player */
+static uint32_t TeamOfPlayer(unsigned player)
+{
+    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008076DCu + 4u * player));
+}
+
+/* 0x452FF0 (thiscall, the settler; ret 4): the area watch, see the header. The enemy checks are the area check 0x51CDB0 (rebuilt,
+   S4R_AIMapCell_EnemyInArea_51CDB0); the clear 0x4530E0 (not rebuilt) is called by its address. */
+int32_t ISettlerRole::WatchAreaInterval(game::simulation::ObjectBase *settler)
+{
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&settler->pos);
+    const int x = static_cast<int>(pos & 0xFFFFu);
+    const int y = static_cast<int>(static_cast<int32_t>(pos) >> 16);
+    const int width = static_cast<int>(game::map::Landscape::Get().Size());
+    const uint16_t cell = game::map::Landscape::Get().TileIds()[y * width + x];
+    const uint32_t cellTeam = TeamOfPlayer(game::map::TileRecord::At(cell).OwningPlayer());
+    const int32_t player = static_cast<int32_t>(settler->Player());
+
+    if (!settler->HasFlag(game::simulation::ObjectFlags::Bit28)) {
+        if (cellTeam == TeamOfPlayer(static_cast<unsigned>(player)) || cellTeam == 0) {
+            if (!S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 15, 0x3C, player))
+                ((void (CC_STDCALL *)(game::simulation::ObjectBase *))0x004530E0)(settler);
+        }
+    } else {
+        if (S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 6, 0x3C, player))
+            SetAreaWatchFlags(settler);
+    }
+    return settler->HasFlag(game::simulation::ObjectFlags::Bit28) ? 15 : 45;
+}
+
 
 /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC) */
 void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
@@ -589,6 +629,20 @@ void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *s
     self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+game::simulation::ObjectBase *CC_STDCALL S4R_ISettlerRole_SetAreaWatchFlags(game::simulation::ObjectBase *settler)
+{
+    game::simulation::ObjectBase *result = game::roles::ISettlerRole::SetAreaWatchFlags(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_ISettlerRole_WatchAreaInterval(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    const int32_t result = self->WatchAreaInterval(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused)

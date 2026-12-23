@@ -39,10 +39,6 @@ public:
 
 private:
 
-    /* 0x004BC580 (cdecl, no arguments; ret 0; the result is al): original, not rebuilt */
-    static uint8_t AnySelectedFlag1();
-    /* 0x004BC620 (cdecl, no arguments; ret 0; the result is eax): original, not rebuilt */
-    static int32_t SelectedFlag8Word();
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
     static int32_t ManagerInt(uint32_t offset);
 

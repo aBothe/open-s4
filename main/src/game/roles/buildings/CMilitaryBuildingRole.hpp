@@ -262,6 +262,9 @@ public:
        field17D + field17F. When the counter is below its limit and the sum is below the limit, a zero flag takes the place (the
        counter and the class counter go up by one); a nonzero flag only tests. Any other class gives false. */
     bool TryReservePlace(int32_t cls, uint8_t testOnly);
+    /* 0x433C20 (thiscall, one argument: the class; ret 4; returns bool): TryReservePlace(cls, 0), the test flag clear. The name is a
+       guess from the use (the soldier's class check of the building). */
+    bool ReserveClassPlace(int32_t cls) { return TryReservePlace(cls, 0); }
 
     /* 0x4335C0 (thiscall, two arguments: the building and an index into the id list; ret 8; void). The name is a guess. Takes the
        id at the index out of the list (the word is zeroed) and lowers the class counter of the record: count when the record flag
@@ -395,6 +398,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_FillReservedSlot(game::roles::buildin
 void CC_THISCALL S4R_CMilitaryBuildingRole_AssignField182Target(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, uint8_t flag); /* 0x433CF0 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_RefillClassTwoSlots(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x4337C0 (ret 0) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuildingObjects(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x4347D0 (ret 4) */
+bool CC_THISCALL S4R_CMilitaryBuildingRole_ReserveClassPlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls); /* 0x433C20 (ret 4) */
 bool CC_THISCALL S4R_CMilitaryBuildingRole_TryReservePlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls, uint8_t testOnly); /* 0x433180 (ret 8) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseIdToSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, int32_t index); /* 0x4335C0 (ret 8) */
 bool CC_THISCALL S4R_CMilitaryBuildingRole_ApproachSettler(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x432430 (ret 8) */

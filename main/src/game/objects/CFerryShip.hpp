@@ -30,6 +30,11 @@ public:
        of the flags is set, gives the object to 0x4653A0 (cdecl; the free-list push that the allocator uses), and returns this. */
     CFerryShip *DeletingDestructor(uint32_t flags);
 
+    /* 0x466100 (thiscall, no arguments; ret 0): when the dword at +0xCC is 1, the predicate 0x466140 (thiscall, not rebuilt, bool)
+       runs: true clears +0xCC; false sets it to 2 and registers the ferry for the logic update (RegisterForLogicUpdate with 0x10).
+       Always returns true in al. The name is a guess. */
+    bool UpdatePendingState();
+
     /* 0x4667B0 (thiscall, one argument: the key; ret 4; CFerryShip vtable slot 32). Walks the 24-byte entries between the
        pointers at +0xB4 and +0xB8. The last entry whose dword at +0xC equals the key gets the byte at +0x14 set to 1. If an entry
        was found, the dword at +0xCC is read; when it is 2 or 0, or the byte at +0x67 is 0x11, 0x466140 (thiscall, not rebuilt)
@@ -137,5 +142,6 @@ void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, u
 void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip *self, uint32_t flag); /* 0x466500 (thiscall, ret 4; slot 37) */
 
 void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream); /* 0x465110 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip *self); /* 0x466100 (thiscall, ret 0) */
 
 #endif

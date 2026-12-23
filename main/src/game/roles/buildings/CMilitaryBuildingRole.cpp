@@ -1551,6 +1551,13 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_ReleaseBuildingObjects(game::roles::b
     self->ReleaseBuildingObjects(static_cast<game::simulation::CBuilding *>(obj));
 }
 
+CC_THISCALL bool S4R_CMilitaryBuildingRole_ReserveClassPlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls)
+{
+    const bool result = self->ReserveClassPlace(cls);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL bool S4R_CMilitaryBuildingRole_TryReservePlace(game::roles::buildings::CMilitaryBuildingRole *self, int32_t cls, uint8_t testOnly)
 {
     return self->TryReservePlace(cls, testOnly);

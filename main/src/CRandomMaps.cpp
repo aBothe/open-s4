@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
+#include "game/CMapGeneratorHost.hpp"
 
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 
@@ -82,7 +83,7 @@ void CRandomMaps::Init(void *params)
     void *const hostMemory = game_new(0x140);
     void *host = nullptr;
     if (hostMemory != nullptr)
-        host = ((void *(CC_THISCALL *)(void *, void *))0x004F1640u)(hostMemory, params);
+        host = reinterpret_cast<CMapGeneratorHost *>(hostMemory)->Construct(params);
     dword08 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(host));
 
     void *const buffer = game_new(0xC800);
@@ -139,14 +140,14 @@ void CRandomMaps::ReleaseOwned()
 }
 
 /* 0x4F1EE0 (thiscall, no arguments; ret 0; vtable slot 2): the host at +0x08 is passed to MapGenerator.dll (stdcall, the
- * import slot 0x5C17D8); then the host's method 0x4F1C60 runs with the dword at +0x10 (its result is not read). */
+ * import slot 0x5C17D8); then the host's method WriteBlocks (0x4F1C60) runs with the dword at +0x10 (its result is not read). */
 bool CRandomMaps::RunGenerator()
 {
     if (flag04 == 0)
         return false;
     void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
     ((void (CC_STDCALL *)(void *))IAT_PTR(0x005C17D8))(host);
-    ((void (CC_THISCALL *)(void *, uint32_t))0x004F1C60u)(host, dword10);
+    reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
     return true;
 }
 

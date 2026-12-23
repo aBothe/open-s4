@@ -57,6 +57,12 @@ public:
        at +0x20) and GoalTable::Send(settler, its race, 0x4D). */
     void ReleaseTarget(game::simulation::ObjectBase *settler);
 
+    /* 0x44FE80 (thiscall, one argument: the settler; ret 4): the hunter's harvest of the target at the task object's position
+       (TaskObjectPos). Without a target, or when the target's cell and the settler's cell have different eco sectors (the high word
+       of the tile record's +4), the target is released (ReleaseTarget). Otherwise SetTarget(settler, target) and the goal
+       GoalTable::Lookup(race, 0xB5) is sent to the settler's slot 28 with the word 0xB5. The name is a guess from the use. */
+    void Harvest(game::simulation::ObjectBase *settler);
+
     /* 0x44FAA0 (thiscall, one argument: the settler; ret 4; virtual slot 5): creates the settler's walker (0x5257F0 with
        type 1 and the settler's player, the byte at +0x20 shifted by 4), calls its slot 2 (CWalking::SetPosition) with
        (-1, 0) and returns the walker. The this pointer is not read. */
@@ -107,5 +113,6 @@ void CC_THISCALL S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *se
 void CC_THISCALL S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450000, ret 4 */
 bool CC_THISCALL S4R_CHunterRole_HasChaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FAD0, ret 4 */
 void CC_THISCALL S4R_CHunterRole_ReleaseTarget(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FF50, ret 4 */
+void CC_THISCALL S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FE80, ret 4 */
 
 #endif

@@ -9,6 +9,8 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGameType.hpp"
+#include "game/animals/AnimalSpots.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
 
 using game::simulation::ObjectFlags;
@@ -70,6 +72,43 @@ game::simulation::DrawRecord *game::simulation::CHive::StepAndDraw()
     return deco.DrawImage(0x10, deco.byte24, 1);
 }
 
+/* 0x411270 (thiscall, no arguments; ret 0; bool in al): see CHive.hpp. The start index is the word at 0x66E5C4 (read as a dword and
+   masked to 16 bits); the 80 ring offsets from it are tested, as the original (the index does not wrap). The offsets are signed
+   bytes: dx at 0x66E6EC + 4i, dy at 0x66E6ED + 4i. The position is the packed dword of +0x18 (x the low word, unsigned; y the high
+   word, signed); both coordinates must be below the width (0x6829A8) as unsigned values. The cell word is the index into the
+   shared table, its object must be a deco object (kind byte 0x20) and its type is passed to animals::IsAnimalTypeId. */
+bool game::simulation::CHive::HasAnimalNeighbour()
+{
+    const uint32_t start = GAME_VAR(uint32_t, 0x0066E5C4) & 0xFFFFu;
+    const uint32_t end = start + 0x50u;
+    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    for (uint32_t i = start; i < end; ++i) {
+        const int32_t dx = ring[4 * i];
+        const int32_t dy = ring[4 * i + 1];
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
+        const int32_t x = static_cast<int32_t>(packed & 0xFFFFu) + dx;
+        const int32_t y = (static_cast<int32_t>(packed) >> 16) + dy;
+        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+        if (static_cast<uint32_t>(y) >= width || static_cast<uint32_t>(x) >= width)
+            continue;
+        const uint32_t index = static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x);
+        const uint16_t cell = GAME_VAR(uint16_t *, 0x006829A4)[index];
+        ObjectBase *const obj = CObjectList::Instance()[cell];
+        if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
+            continue;
+        if (game::animals::IsAnimalTypeId(static_cast<int>(obj->type)))
+            return true;
+    }
+    return false;
+}
+
+bool CC_THISCALL S4R_CHive_HasAnimalNeighbour(game::simulation::CHive *self)
+{
+    const bool result = self->HasAnimalNeighbour();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4111B0 (thiscall, one argument, unused; ret 4; virtual slot 8): one roll of the game's random generator (CGameType at
    0xA326C0). When the upper word of the new seed is at most 0x1000 (unsigned, (seed & 0xFFFF0000) <= 0x10000000) the hive registers
    for the logic update (0x1F) and nothing else happens. Otherwise bit 0x02000000 is cleared and the predicate 0x411270 (thiscall, no
@@ -85,7 +124,7 @@ void game::simulation::CHive::RollSequence(int32_t unused)
         return;
     }
     RemoveFlag(ObjectFlags::Bit25);
-    const bool first = ((bool (CC_THISCALL *)(void *))0x00411270)(this);
+    const bool first = HasAnimalNeighbour();
     deco->flag49 = first ? 1 : 0;
     deco->byte24 = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
@@ -131,7 +170,7 @@ int32_t AddCounter4C(void *obj, uint32_t add)
 void game::simulation::CHive::LogicUpdate()
 {
     CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
-    const int32_t step = ((bool (CC_THISCALL *)(void *))0x00411270)(this) ? 3 : 1;
+    const int32_t step = HasAnimalNeighbour() ? 3 : 1;
     const uint8_t state = deco->flag49;
     switch (state) {
     case 0:

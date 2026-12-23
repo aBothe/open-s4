@@ -373,3 +373,74 @@ void CC_STDCALL S4R_CInputProcessor_RemoveAndKill46C350(uint32_t objectId)
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+
+namespace {
+
+/* the search of 0x4BC580 (flag 1) and 0x4BC620 (flag 8). The selection (begin 0x794C0C, end 0x794C10, u16 ids) is copied first:
+   operator new of two bytes per id (0x5B0242; zero bytes when the selection is empty), then each id is copied by 0x442810
+   (dst, src: it writes only when dst is not null; the cursors move on either way). A null block is freed (0x5AFEF6) and gives
+   null. Otherwise the copy is scanned from its start: the first id whose object (CObjectList, one pointer per id) is not null
+   and has the kind byte equal to flag is the result. The block is freed before the result is returned. */
+game::simulation::ObjectBase *FindSelectedOfKindByte(uint8_t flag)
+{
+    const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
+    const uint16_t *const begin = selection.first;
+    const uint16_t *const end = selection.last;
+    int32_t count = begin != nullptr ? static_cast<int32_t>(end - begin) : 0;
+    if (count < 0)
+        count = 0;
+
+    uint16_t *const block = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 2u));
+    uint16_t *dst = block;
+    for (const uint16_t *src = begin; src != end; ++src, ++dst)
+        ((void(CC_CDECL *)(uint16_t *, const uint16_t *))0x00442810u)(dst, src);
+
+    if (block == nullptr) {
+        ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
+        return nullptr;
+    }
+
+    const int32_t words = static_cast<int32_t>(dst - block);
+    game::simulation::ObjectBase *found = nullptr;
+    for (int32_t i = 0; i < words; ++i) {
+        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[block[i]];
+        if (obj != nullptr && static_cast<uint8_t>(obj->kind) == flag) {
+            found = obj;
+            break;
+        }
+    }
+    ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
+    return found;
+}
+
+} /* namespace */
+
+/* 0x4BC580 (cdecl, no arguments; ret 0; returns al): 1 when a selected object has the kind byte 1, else 0 */
+uint8_t game::CInputProcessor::AnySelectedFlag1()
+{
+    return FindSelectedOfKindByte(1u) != nullptr ? static_cast<uint8_t>(1u) : static_cast<uint8_t>(0u);
+}
+
+/* 0x4BC620 (cdecl, no arguments; ret 0; returns eax): the type word (+0x0C, zero-extended) of the first selected object with the
+   kind byte 8, else 0 */
+int32_t game::CInputProcessor::SelectedFlag8Word()
+{
+    const game::simulation::ObjectBase *const obj = FindSelectedOfKindByte(8u);
+    if (obj == nullptr)
+        return 0;
+    return static_cast<int32_t>(static_cast<uint16_t>(obj->type));
+}
+
+uint8_t CC_CDECL S4R_CInputProcessor_AnySelectedFlag1()
+{
+    const uint8_t r = game::CInputProcessor::AnySelectedFlag1();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+    return r;
+}
+
+int32_t CC_CDECL S4R_CInputProcessor_SelectedFlag8Word()
+{
+    const int32_t r = game::CInputProcessor::SelectedFlag8Word();
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret (checkrets) */
+    return r;
+}

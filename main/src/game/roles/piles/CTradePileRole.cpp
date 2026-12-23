@@ -384,6 +384,26 @@ void CTradePileRole::SetCounter(uint32_t value)
     counter = value;
 }
 
+/* 0x41CD50 (thiscall, three stack arguments: count, index, pile; ret 0xC; returns the amount taken). The index is not read by the
+   original. A null pile returns count. Otherwise the amount is the pile's slot 10 value minus field10 (read before the call); a
+   nonpositive amount returns 0; else field10 takes the amount (or the count, when the count is the smaller) and that is returned. */
+int32_t CTradePileRole::TakeAmountFromPile(int32_t count, int32_t index, game::simulation::ObjectBase *pile)
+{
+    (void)index;
+    if (pile == nullptr)
+        return count;
+    const uint32_t old = field10;
+    const int32_t amount = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile)) - static_cast<int32_t>(old);
+    if (amount <= 0)
+        return 0;
+    if (amount < count) {
+        field10 = old + static_cast<uint32_t>(amount);
+        return amount;
+    }
+    field10 = old + static_cast<uint32_t>(count);
+    return count;
+}
+
 /* 0x41CAC0 (thiscall, one argument: the new state; ret 4). See CTradePileRole.hpp. The second part reads the pile again, as the
    original does; the amount getter (slot 10) only reads a byte, so the amount of the first part is reused in the first part only. */
 void CTradePileRole::SetState(uint32_t value)
@@ -569,6 +589,14 @@ CC_THISCALL void S4R_CTradePileRole_SetCounter(game::roles::piles::CTradePileRol
 {
     self->SetCounter(value);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41CD50 (thiscall, three stack arguments; ret 0xC) */
+CC_THISCALL int32_t S4R_CTradePileRole_TakeAmountFromPile(game::roles::piles::CTradePileRole *self, int32_t count, int32_t index, game::simulation::ObjectBase *pile)
+{
+    const int32_t result = self->TakeAmountFromPile(count, index, pile);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CTradePileRole_SetState(game::roles::piles::CTradePileRole *self, uint32_t value)

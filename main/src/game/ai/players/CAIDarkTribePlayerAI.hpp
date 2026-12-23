@@ -31,8 +31,13 @@ public:
      * slot 1. Otherwise 0x50DAA0 (thiscall on +0x74, with +0x78 and +0x7C) and +0x70 = 0. The list here uses count +0x48 and
      * items from +0x4C, as slot 5 does; +0x70 to +0x7C lie in the declared items array, which is still open. */
     void Slot4();
+    /* 0x5103A0 (cdecl, two stack arguments: the secondary base and the value; returns eax): the list object factory. A block of
+     * 0x418 bytes is allocated (operator new 0x5B0242); when the allocation succeeds the constructor 0x511040 (thiscall with the
+     * block, the two arguments; ret 8; not rebuilt) runs on it and its eax is returned; otherwise nullptr. The original's
+     * exception frame is cleanup-only (it frees the block when the constructor throws); this port does not reproduce it. */
+    static void *CreateListObject(void *secondary, uint32_t value);
 
-    uint32_t vptr;          /* +0x00: the vtable 0x5F6A90 */
+    uint32_t vptr;         /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x08];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
 uint32_t value0C;       /* +0x0C: the value slot 5 passes to 0x508AF0 */
 uint8_t  base10[0x34];  /* +0x10: the base's fields as far as the rebuilt code does not use them */
@@ -58,5 +63,6 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePla
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D840 (slot 1) */
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50DA20 (slot 5, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50D8E0 (slot 4, ret 4) */
+void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32_t value);                                  /* 0x5103A0 (cdecl) */
 
 #endif

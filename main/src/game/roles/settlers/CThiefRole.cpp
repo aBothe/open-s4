@@ -64,7 +64,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
-#define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 #define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
@@ -186,7 +185,7 @@ void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
 {
     uint32_t tick = static_cast<uint32_t>(*reinterpret_cast<int *>(game::CGameType::Current()));
     if (tick >= static_cast<uint32_t>(count3C))
-        count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
+        count3C = static_cast<int>(static_cast<uint32_t>(WatchAreaInterval(settler)) + tick);
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the settler-role step (slot 6) */
 }
 

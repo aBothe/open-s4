@@ -18,6 +18,7 @@
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "util/BlockPool.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/tasks/KeyPairList.hpp"
@@ -71,7 +72,7 @@ game::simulation::CTransportShip *game::simulation::CTransportShip::DeletingDest
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA698u));
     this->CShip::~CShip();
     if (flags & 1u) {
-        ((void(CC_CDECL *)(void *))(uintptr_t)0x00468510u)(this);
+        util::BlockPool::FreeShipPool(this);
     }
     return this;
 }

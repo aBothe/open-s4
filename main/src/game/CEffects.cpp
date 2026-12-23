@@ -1360,12 +1360,40 @@ uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame,
     return r;
 }
 
+/* 0x4A3060 (thiscall, no arguments, ret 0): the destructor body of the secondary base; the secondary is the this (object + 8).
+   The original's EH frame (fs:[0], handler 0x5B6238) only links itself in and out and sets a state word: no local object has a
+   destructor, so the frame is cleanup-only and is not reproduced. The body stores the vtables 0x5D6F74 at secondary - 8, 0x5D6F68
+   at secondary - 4 and 0x5D6F60 at secondary. When the engine (0xA32A08) is set, its effect system interface is set to null
+   (IGfxEngine::SetEffectSystemInterfacePtr, stdcall, the IAT slot 0x5C11F8, the engine as this and null as the argument).
+   Then the dword at secondary is 0x5D6FE0, which overwrites the 0x5D6F60 store. If the secondary is 8 the first store already
+   writes to address 0 (an access violation in the original, the same here). */
+void game::CEffects::DestroySecondaryBody(void *secondary)
+{
+    uint8_t *const base = static_cast<uint8_t *>(secondary);
+    *reinterpret_cast<uint32_t *>(base - 8) = 0x005D6F74u;
+    *reinterpret_cast<uint32_t *>(base - 4) = 0x005D6F68u;
+    *reinterpret_cast<uint32_t *>(base) = 0x005D6F60u;
+
+    engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
+    if (engine != nullptr)
+        ((void(CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11F8))(engine, nullptr);
+
+    *reinterpret_cast<uint32_t *>(base) = 0x005D6FE0u;
+}
+
+/* 0x4A3060 (thiscall, no arguments; ret 0): thunk to CEffects::DestroySecondaryBody */
+void CC_THISCALL S4R_CEffects_DestroySecondaryBody(void *secondary)
+{
+    game::CEffects::DestroySecondaryBody(secondary);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the secondary base. The caller's
    this is the object + 8. The destructor body 0x4A3060 (thiscall, no arguments, ret 0; the original's EH frame, not rebuilt) runs
    on that this; with bit 0 of the flags the object (this - 8) is freed through 0x5AFEF6, and the object is returned. */
 void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags)
 {
-    ((void (CC_THISCALL *)(void *))0x004A3060)(self);
+    game::CEffects::DestroySecondaryBody(self);
     uint8_t *object = static_cast<uint8_t *>(self) - 8;
     if ((flags & 1u) != 0)
         game_delete(object);

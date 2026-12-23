@@ -390,6 +390,23 @@ public:
        0x1000 and the new table1AB value is 0. */
     void AddToTable180(uint32_t index, int32_t delta);
 
+    /* 0x43CEE0 (thiscall, one stack argument: the index; ret 4; not virtual). For each trade pile of the footprint (pileIds, up to the
+       signed tradePileCount) whose role has a nonzero counter, the counter becomes 0 when table1AB[index] is 0. The original's eax at the
+       ret (the footprint) is not reproduced: every caller ignores it. */
+    void ClearPileCounters(int32_t index);
+
+    /* 0x43F720 (one stack argument: the building; ret 4; ecx unused; static): true when the ship of the block of the building's point50
+       has the type 3 (the block's head must be a ship of kind 2 or 4; a null head faults, as in the original). */
+    static bool BlockShipInState3(game::simulation::CBuilding *building);
+
+    /* 0x43F680 (thiscall, one stack argument: the building; ret 4; bool in al): true when field280 or field278 is nonzero; else false when
+       the block has no entries; else the ship's type is 1, 2 or 3 (through 0x43F7A0). */
+    bool BlockShipActive(game::simulation::CBuilding *building);
+
+    /* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax): the head id of the block when its ship is active (see
+       BlockShipActive); else field280 when nonzero, else field278. */
+    uint32_t BlockShipId(game::simulation::CBuilding *building);
+
     /* 0x43D540 (thiscall, one stack argument: the index; ret 4; not virtual). v = table1D6[index] (signed) with its low two bits cleared
        (0x4421D0). table1D6 loses the bits of v (0x442190). When v >= 8, table1D6 becomes 0; otherwise mask 4 (v 0) or 8 (v nonzero) is ORed
        in (0x442160). Then, when the owner is a building (kind 8), 0x4B1750 runs with (owner's high nibble of +0x20, owner, index, the masked
@@ -511,6 +528,10 @@ void CC_THISCALL S4R_CTradingBuildingRole_ProbeTradeTargets(game::roles::buildin
 void CC_THISCALL S4R_CTradingBuildingRole_DrawIconLinks(game::roles::buildings::CTradingBuildingRole *self); /* 0x43CD30 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetWord17C(game::roles::buildings::CTradingBuildingRole *self, uint32_t value); /* 0x43CC40 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_AddToTable180(game::roles::buildings::CTradingBuildingRole *self, uint32_t index, int32_t delta); /* 0x43D3A0 (ret 8) */
+void CC_THISCALL S4R_CTradingBuildingRole_ClearPileCounters(game::roles::buildings::CTradingBuildingRole *self, int32_t index); /* 0x43CEE0 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_BlockShipInState3(void *unusedEcx, game::simulation::CBuilding *building); /* 0x43F720 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_BlockShipActive(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43F680 (ret 4) */
+uint32_t CC_THISCALL S4R_CTradingBuildingRole_BlockShipId(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building); /* 0x43F5E0 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_RefreshTable1D6Entry(game::roles::buildings::CTradingBuildingRole *self, uint32_t index); /* 0x43D540 (ret 4) */
 void CC_THISCALL S4R_CTradingBuildingRole_ClearShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FBB0 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RouteCartGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440DF0 (ret 0) */

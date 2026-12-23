@@ -82,8 +82,7 @@ bool CPlayerManager::Query()
     return true;
 }
 
-/* 0x4F11C0 (cdecl, no arguments; ret 0). The game data reset 0x4B88C0 is not rebuilt: it is called through its address
-   with the record as this. The loop body runs for i = 0 to 8 (the listing stops when the CPlayerInfo pointer reaches
+/* 0x4F11C0 (cdecl, no arguments; ret 0). The game data reset is CPlayerGameData::Reset (0x4B88C0, rebuilt) on each record. The loop body runs for i = 0 to 8 (the listing stops when the CPlayerInfo pointer reaches
    0x7D1B60, which is nine records); record 0 is reset too, as in the original. */
 void CPlayerManager::ResetPlayers()
 {
@@ -93,7 +92,7 @@ void CPlayerManager::ResetPlayers()
     LocalPlayer() = 0;
     for (int i = 0; i < 9; ++i) {
         Info(i).Reset();
-        ((void (CC_THISCALL *)(void *))0x004B88C0)(&GameData(i));
+        GameData(i).Reset();
     }
     QueryDone() = 0;
     ResetDone() = 1;

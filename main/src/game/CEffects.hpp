@@ -134,6 +134,9 @@ public:
         static uint32_t DirectionCode(float a, float b);
     };
 
+    /* 0x4A3060 (thiscall, no arguments, ret 0): the destructor body of the secondary base. The this of the original is the
+       secondary base (object + 8), not a CEffects at this, so it is static and takes the secondary. See CEffects.cpp. */
+    static void DestroySecondaryBody(void *secondary);
     /* 0x4A3B40 (thiscall, one argument, ret 4; vtable slot 12 of the 0x5D6F60 table): the frame counter of frame id 'index'
        (the dword at +0x441B8 + 4 * index): the number of live kind-8 entries of that frame. */
     int32_t ReadFrameCount(int32_t index);
@@ -395,6 +398,8 @@ uint32_t CC_THISCALL S4R_CEffects_AddEntry(game::CEffects *self, uint32_t frame,
 /* 0x4A3030 (thiscall, one stack argument: the flags; ret 4): the scalar deleting destructor of the CEffects secondary base
    (its vtable is 0x5D6F60; the this the caller passes is the object + 8). Returns the object (this - 8). */
 void *CC_THISCALL S4R_CEffects_SecondaryScalarDeleting(void *self, uint32_t flags);
+/* 0x4A3060 (thiscall, no arguments; ret 0): the destructor body of the secondary base (the this is object + 8) */
+void CC_THISCALL S4R_CEffects_DestroySecondaryBody(void *secondary);
 /* 0x4A33B0 and 0x4A34A0 (stdcall, the secondary base as the first argument, the stream as the second, ret 8): the base is at
    object + 4 in their listings (the sweep is called with object = self - 4), so the thunks pass self - 4 to Load and Save. */
 void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *stream);

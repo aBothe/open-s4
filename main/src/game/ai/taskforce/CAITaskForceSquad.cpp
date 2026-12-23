@@ -17,12 +17,38 @@
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AIMapCells.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
 
 using game::simulation::ObjectFlags;
 
 namespace game::ai::taskforce {
+
+/* 0x515F40 (thiscall, no arguments, ret 0; returns al): InTargetSector (see the header). The stride of the map is 0x7D8948; the
+   packed target is x in the low word and y in the high word. The sector of the target cell and the sector of the squad's first
+   member position (FirstMemberPosition writes x then y) are compared. */
+bool CAITaskForceSquad::InTargetSector()
+{
+    const int32_t packedTarget = target[0];
+    if (packedTarget <= 0)
+        return false;
+    const int32_t stride = GAME_VAR(int32_t, 0x007D8948);
+    const int32_t targetX = packedTarget & 0xFFFF;
+    const int32_t targetY = packedTarget >> 16;
+    const int32_t targetSector = static_cast<int32_t>(
+        game::ai::MapCellRecordLow(game::map::CellIndex(static_cast<uint32_t>(targetY * stride + targetX))));
+    if (targetSector <= 0)
+        return false;
+
+    uint32_t x = 0;
+    int32_t y = 0;
+    if (!FirstMemberPosition(&x, &y))
+        return false;
+    const int32_t memberSector = static_cast<int32_t>(
+        game::ai::MapCellRecordLow(game::map::CellIndex(static_cast<uint32_t>(y * stride + static_cast<int32_t>(x)))));
+    return targetSector == memberSector;
+}
 
 /* 0x516480 (thiscall, three stack arguments, ret 0xC; returns this): the Squad constructor. The base constructor (0x514690)
    gets flagsA, the list index 2, the subtype and flagsB; then the vtable 0x5F7810 is stored and the four counters are cleared. */
@@ -80,8 +106,7 @@ void CAITaskForceSquad::ClearMembers()
 }
 
 /* the original functions that the squad's state machine calls at their addresses (not rebuilt) */
-#define FUN_00515F40_FirstAtTarget ((bool (CC_THISCALL *)(void *self))0x00515F40)
-#define FUN_00516150_Arg1          ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
+#define FUN_00516150_Arg1         ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 /* 0x508960 (cdecl, one argument: the member id; ret 0; returns eax): see CAITaskForceSquad.hpp. The cast is the original's
@@ -206,7 +231,7 @@ void CAITaskForceSquad::RunSubState()
             return;
         }
         S4R_CAITaskForceEx_PopTarget(this);
-        if (!FUN_00515F40_FirstAtTarget(this)) {
+        if (!InTargetSector()) {
             if (!this->Route()) {
                 byte35 = byte36;
                 return;
@@ -388,6 +413,14 @@ uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId)
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self)
 {
     self->RunSubState();
+}
+
+/* 0x515F40: thunk to CAITaskForceSquad::InTargetSector (thiscall, no arguments; ret 0) */
+bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITaskForceSquad *self)
+{
+    const bool inside = self->InTargetSector();
+    S4R_NO_TAIL_JUMP();
+    return inside;
 }
 
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self)

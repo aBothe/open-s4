@@ -44,7 +44,7 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(game::ai::agents::CAIAgentI
 void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t id);                  /* 0x505BE0 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(game::ai::agents::CAIAgentIntruderCombat *self);                                 /* 0x505C70 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(game::ai::agents::CAIAgentIntruderCombat *self, uint32_t kind);                   /* 0x505CA0 (ret 4) */
-/* 0x509A40 (the scan iterator's init, defined in CAIAgentIntruderCombat.cpp with the struct SAIIntruderIterator; thiscall, three stack
+/* 0x509A40 (the scan iterator's init, defined in CAIAgentIntruderCombat.cpp with the struct SAIIntruderIterator (SAIIntruderIterator.hpp); thiscall, three stack
    arguments, ret 0xC; returns the iterator in eax). The iterator is a void pointer here. */
 void *CC_THISCALL S4R_SAIIntruderIterator_Init(void *iter, uint32_t playerId, uint32_t kind, uint32_t value);
 

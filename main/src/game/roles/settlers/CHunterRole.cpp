@@ -26,6 +26,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CPile.hpp"
 #include "msvc6_stream.h"
@@ -392,7 +393,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1); /* SubHealth(1) */
         if ((game::simulation::Bits(obj->flags) & 0x03000000u) == 0) {
             S4R_Trace(TEXT_KILLED_ANIMAL, (int)settler->id, (int)obj->id);
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0044FE80)(this, settler);
+            Harvest(settler);
             return;
         }
         S4R_Trace(TEXT_MISSED_ANIMAL, (int)settler->id, (int)obj->id);
@@ -418,6 +419,43 @@ bool game::roles::settlers::CHunterRole::HasChaseTarget(game::simulation::Object
         return false;
     }
     return (game::simulation::Bits(chased->flags) & 0x03000000u) != 0;
+}
+
+/* 0x44FE80 (thiscall, one argument: the settler; ret 4): the harvest, see CHunterRole.hpp. The settler's cell and the target's
+   cell come from their positions (x low word, y high word) and the cell word grid TileIds; the eco sectors of their tile records
+   are compared. */
+void game::roles::settlers::CHunterRole::Harvest(game::simulation::ObjectBase *settler)
+{
+    const int target = static_cast<int>(TaskObjectPos());
+    if (target == 0) {
+        ReleaseTarget(settler);
+        return;
+    }
+    const int width = static_cast<int>(game::map::Landscape::Get().Size());
+    const uint16_t *tiles = game::map::Landscape::Get().TileIds();
+    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
+    const int sx = static_cast<int>(settlerPos & 0xFFFFu);
+    const int sy = static_cast<int>(static_cast<int32_t>(settlerPos) >> 16);
+    const uint32_t targetPos = static_cast<uint32_t>(target);
+    const int tx = static_cast<int>(targetPos & 0xFFFFu);
+    const int ty = static_cast<int>(static_cast<int32_t>(targetPos) >> 16);
+    const uint16_t settlerTile = tiles[sy * width + sx];
+    const uint16_t targetTile = tiles[ty * width + tx];
+    if (game::map::TileRecord::At(settlerTile).EcoSector() != game::map::TileRecord::At(targetTile).EcoSector()) {
+        ReleaseTarget(settler);
+        return;
+    }
+
+    SetTarget(settler, target);
+    const game::RaceKind race = settler->Race();
+    const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), race, 0xB5u);
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, 0xB5);
+}
+
+CC_THISCALL void S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Harvest(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x44FF50 (thiscall, one argument: the settler; ret 4): the release of the job's target (see CHunterRole.hpp). The dword at

@@ -159,8 +159,7 @@ const uint32_t kObjectVtableSlot88 = 0x00000088;
 const uint32_t kSlot22Table = 0x0068D1A0;
 const uint32_t kSlot22Stride = 848;
 /* slot 15: the three helpers at 0x4F7190, 0x4F71C0 and 0x4F71F0 (thiscall on the singleton, with the value r and arg2 as stack
-   arguments, ret 8), selected by the third argument 0, 1 or 2; the singleton comes from the getter at 0x4F70D0 (cdecl, no arguments) */
-const uint32_t kSlot15Getter = 0x004F70D0;
+   arguments, ret 8), selected by the third argument 0, 1 or 2; the singleton comes from CEcoManager::Singleton (0x4F70D0) */
 const uint32_t kSlot15Helper[3] = {0x004F7190, 0x004F71C0, 0x004F71F0};
 /* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
    the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
@@ -267,8 +266,7 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
         callSlot4();
         return 1;
     }
-    const uint32_t check = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(0x004FE450)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(*playerDword)), 0x40u);
+    const uint32_t check = reinterpret_cast<game::ecosector::CEcoPointerList *>(static_cast<uintptr_t>(*playerDword))->CountByKind(0x40u);
     if (check != 0) {
         tables->active[player] = 0;
         return 0;
@@ -311,7 +309,7 @@ bool CEcoManager::ClearPlayer(void *object, uint32_t player)
     uint32_t *const playerObject = &tables->playerDword[player];
     if (*playerObject == 0)
         return false;
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FE0F0)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
+    reinterpret_cast<game::ecosector::CEcoPointerList *>(static_cast<uintptr_t>(*playerObject))->ReleaseNodes();
     reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
     *playerObject = 0;
     return true;
@@ -331,7 +329,7 @@ void CEcoManager::DtorBody()
         ClearPlayer(this, player);
     const uint32_t remaining = CEcoManager::DecrementLiveCount();
     if (remaining == 0) {
-        void *const singleton = reinterpret_cast<void *(CC_CDECL *)()>(0x004F70D0)();
+        void *const singleton = CEcoManager::Singleton();
         if (singleton != nullptr) {
             CEcoManager::ClearSingleton();
             reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(singleton);
@@ -340,7 +338,7 @@ void CEcoManager::DtorBody()
     S4R_EhVectorDestructorIterator(
         tables->pairLists, 0x10, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     S4R_EhVectorDestructorIterator(
-        tables->entryVector, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0));
+        tables->entryVector, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     S4R_EhVectorDestructorIterator(
         tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
     *reinterpret_cast<uint32_t *>(tables) = kBaseVtable;
@@ -380,8 +378,8 @@ bool CEcoManager::Slot5(void *object, uint32_t player, uint32_t arg)
     const uint32_t value = static_cast<const game::ecosector::CEcoPlayerTables *>(object)->playerDword[player];
     if (value == 0)
         return true;
-    return reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t)>(0x004FE360)(
-        reinterpret_cast<void *>(static_cast<uintptr_t>(value)), arg);
+    return reinterpret_cast<game::ecosector::CEcoPointerList *>(static_cast<uintptr_t>(value))
+        ->RemoveLookupMatch(reinterpret_cast<const game::ecosector::CEcoPointerList::LookupKey *>(static_cast<uintptr_t>(arg)));
 }
 
 /* 0x4F7790 (slot 0): mov eax, 2; ret 4 */
@@ -834,7 +832,7 @@ static uint32_t CountNeighbourCells(uint32_t x, uint32_t y, int32_t last, uint8_
             continue;
         if ((game::map::Landscape::Get().CellFlags()[cell] & 0x0Du) != 0)
             continue;
-        const int32_t v = reinterpret_cast<int32_t (CC_CDECL *)(uint32_t)>(0x00437B10)(cell);
+        const int32_t v = game::map::Landscape::MaxSlopeAt(static_cast<int32_t>(cell));
         if (countAbove ? (v > 7) : (v <= 7))
             ++count;
     }
@@ -1224,7 +1222,7 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
-    void *const singleton = reinterpret_cast<void *(*)()>(kSlot15Getter)();
+    void *const singleton = CEcoManager::Singleton();
     typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value, uint32_t arg2);
     return reinterpret_cast<Helper>(kSlot15Helper[selector])(singleton, r, arg2);
 }
@@ -1693,6 +1691,20 @@ void CEcoManager::ClearSingleton()
     SingletonSlot() = nullptr;
 }
 
+/* 0x4F70D0 (cdecl, no arguments; ret 0): when the singleton pointer is null, a block of 0x1038 bytes is allocated (the cdecl
+   operator new 0x5B0242) and, when that succeeds, the constructor 0x4F70A0 (thiscall, the block as this) is run; it stores the
+   block into the singleton pointer. The pointer is returned in every case. The SEH frame that guards the constructor is not
+   reproduced (it frees the block only when the constructor throws). */
+CEcoManager *CEcoManager::Singleton()
+{
+    if (SingletonSlot() == nullptr) {
+        void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x1038u);
+        if (block != nullptr)
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F70A0)(block);
+    }
+    return SingletonSlot();
+}
+
 /* 0x4FAEE0 (cdecl, no arguments; ret 0): the live count at 0x7D2804 goes down by one, and the new count is returned */
 uint32_t CEcoManager::DecrementLiveCount()
 {
@@ -1713,12 +1725,10 @@ bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uin
     const uint32_t t = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
 
-    using SingletonFn = void *(CC_CDECL *)();
     using IndexFn = uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t);
-    const SingletonFn singleton = reinterpret_cast<SingletonFn>(0x004F70D0);
     const IndexFn index = reinterpret_cast<IndexFn>(0x004F7130);
-    const int8_t *const b1 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg2));
-    const int8_t *const b2 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg4));
+    const int8_t *const b1 = reinterpret_cast<const int8_t *>(index(CEcoManager::Singleton(), t, arg2));
+    const int8_t *const b2 = reinterpret_cast<const int8_t *>(index(CEcoManager::Singleton(), t, arg4));
 
     const int32_t x1 = static_cast<int32_t>(pos1 & 0xFFFFu);
     const int32_t y1 = static_cast<int32_t>(pos1) >> 16;
@@ -2210,6 +2220,14 @@ void CC_CDECL S4R_CEcoManager_ClearSingleton()
 {
     CEcoManager::ClearSingleton();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F70D0 (cdecl, ret 0) */
+CEcoManager *CC_CDECL S4R_CEcoManager_Singleton()
+{
+    CEcoManager *const singleton = CEcoManager::Singleton();
+    S4R_NO_TAIL_JUMP();
+    return singleton;
 }
 
 /* 0x4FAEE0 (cdecl, ret 0) */

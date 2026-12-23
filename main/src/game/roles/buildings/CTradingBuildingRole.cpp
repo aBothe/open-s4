@@ -81,6 +81,25 @@ static game::roles::settlers::CDonkeyRole *DonkeyTaskOf(game::simulation::Object
     return static_cast<game::roles::settlers::CDonkeyRole *>(static_cast<game::simulation::CSettler *>(donkey)->role);
 }
 
+/* the 20-byte block record (at 0x9A4690) of a point: the row (the signed high word shifted by 4) times 64 plus the column (the low word
+   shifted by 4). Word +4 is the head object id, signed word +6 the count. */
+static uint8_t *TradingBlockRecordOf(int32_t point)
+{
+    const int32_t row = (point >> 16) >> 4;
+    const int32_t column = static_cast<int32_t>((static_cast<uint32_t>(point) & 0xFFFFu) >> 4);
+    return reinterpret_cast<uint8_t *>(0x009A4690u + static_cast<uint32_t>((row * 64 + column) * 20));
+}
+
+/* the ship of a block head: the object of the id when it is of kind 2 or 4, else null (a null head is read as null, as the original) */
+static game::simulation::ObjectBase *TradingShipOfBlockHead(uint16_t headId)
+{
+    game::simulation::ObjectBase *obj = TradingObjectAt(headId);
+    if (obj == nullptr)
+        return nullptr;
+    const uint8_t kind = TradingKindOf(obj);
+    return (kind == 2 || kind == 4) ? obj : nullptr;
+}
+
 namespace game {
 namespace roles {
 namespace buildings {
@@ -545,10 +564,9 @@ uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *bui
 
     game::simulation::ObjectBase *ship = nullptr;
     /* 0x43F720 (building; ret 4; ecx unused) and 0x43F680 (building; ret 4; reads this in ecx): both must answer nonzero */
-    if (((uint8_t (CC_THISCALL *)(void *, game::simulation::CBuilding *))0x0043F720)(this, building) != 0 &&
-        ((uint8_t (CC_THISCALL *)(void *, game::simulation::CBuilding *))0x0043F680)(this, building) != 0) {
-        /* 0x43F5E0 (thiscall, one argument: the building; ret 4; not rebuilt): the id of the ship */
-        const uint32_t id = ((uint32_t (CC_THISCALL *)(void *, game::simulation::CBuilding *))0x0043F5E0)(this, building);
+    if (BlockShipInState3(building) && BlockShipActive(building)) {
+        /* the id of the block's ship (0x43F5E0) */
+        const uint32_t id = BlockShipId(building);
         if (id == 0)
             return 0;
         ship = TradingObjectAt(id);
@@ -1108,8 +1126,8 @@ void CTradingBuildingRole::SetDonkeyTarget(uint32_t id)
     record.data1 = 0;
     record.data2 = static_cast<int32_t>(ownerId);
     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(donkey, 20))(donkey, &record);
-    /* 0x449790 (thiscall, one argument: the flag; ret 4; not rebuilt): the task gets the flag 1 */
-    ((uint32_t (CC_THISCALL *)(void *, uint32_t))0x00449790)(task, 1u);
+    /* 0x449790 (CDonkeyRole::SetTaskFlag): the task gets the flag 1 */
+    task->SetTaskFlag(1);
 }
 
 /* 0x43F440 (thiscall, no arguments; ret 0; not virtual; answers al): true when field2B0 is positive, the count of the ships that
@@ -1880,7 +1898,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
     const uint16_t pileId = pile->id;
     const uint32_t state = pileRole->State();
     if (state == 0) {
-        ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AD10)(sectorA, ownerId, pileId);
+        static_cast<game::ecosector::CEcoSector *>(sectorA)->RemovePairV1A8(ownerId, pileId);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049AB10)(sectorB, ownerId, pileId);
     } else if (state == 1 || state == 2) {
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049B010)(sectorA, ownerId, pileId, value);
@@ -1913,6 +1931,57 @@ void CTradingBuildingRole::SetPileStatesFive(int32_t count)
     }
 }
 
+/* 0x43CEE0 (thiscall, one stack argument: the index; ret 4; not virtual). See the header. The original's loop reads the pile ids and
+   tests every pile's role, as here; the eax of the original at the ret (the footprint) is not reproduced. */
+void game::roles::buildings::CTradingBuildingRole::ClearPileCounters(int32_t index)
+{
+    for (int32_t i = 0; i < footprint->tradePileCount; ++i) {
+        game::simulation::ObjectBase *pile = TradingObjectAt(pileIds[i]);
+        if (pile == nullptr || TradingKindOf(pile) != 0x10)
+            pile = nullptr;
+        auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
+        if (role->Counter() != 0 && table1AB[index] == 0)
+            role->SetCounter(0);
+    }
+}
+
+/* 0x43F720 (one stack argument: the building; ret 4; ecx unused; static). See the header. The block head is read without a null check
+   as the original does: a head that is not a ship of kind 2 or 4 faults at the type read. */
+bool game::roles::buildings::CTradingBuildingRole::BlockShipInState3(game::simulation::CBuilding *building)
+{
+    const uint8_t *record = TradingBlockRecordOf(building->point50);
+    if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
+        return false;
+    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(*reinterpret_cast<const uint16_t *>(record + 4));
+    return ship->type == 3;
+}
+
+/* 0x43F680 (thiscall, one stack argument: the building; ret 4; bool in al). See the header. Also 0x43F7A0 (not rebuilt; ret 4; ecx
+   unused): al = 1 for the types 1, 2 and 3; it is called by its address with this in ecx. */
+bool game::roles::buildings::CTradingBuildingRole::BlockShipActive(game::simulation::CBuilding *building)
+{
+    if (field280 != 0 || field278 != 0)
+        return true;
+    const uint8_t *record = TradingBlockRecordOf(building->point50);
+    if (*reinterpret_cast<const int16_t *>(record + 6) == 0)
+        return false;
+    game::simulation::ObjectBase *ship = TradingShipOfBlockHead(*reinterpret_cast<const uint16_t *>(record + 4));
+    return ((uint8_t (CC_THISCALL *)(void *, uint32_t))0x0043F7A0)(this, ship->type) != 0;
+}
+
+/* 0x43F5E0 (thiscall, one stack argument: the building; ret 4; returns eax). See the header. */
+uint32_t game::roles::buildings::CTradingBuildingRole::BlockShipId(game::simulation::CBuilding *building)
+{
+    const uint8_t *record = TradingBlockRecordOf(building->point50);
+    if (*reinterpret_cast<const int16_t *>(record + 6) != 0) {
+        const uint16_t head = *reinterpret_cast<const uint16_t *>(record + 4);
+        game::simulation::ObjectBase *ship = TradingShipOfBlockHead(head);
+        if (((uint8_t (CC_THISCALL *)(void *, uint32_t))0x0043F7A0)(this, ship->type) != 0)
+            return head;
+    }
+    return static_cast<uint32_t>(field280 != 0 ? field280 : field278);
+}
+
 /* 0x441A20 (thiscall, three stack arguments; ret 0xC; not virtual). The first argument is not read by the original. */
 void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t count)
 {
@@ -1930,8 +1999,8 @@ void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t
         if (static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile)) <= 0)
             continue;
         role->SetState(4);
-        /* 0x41CD50 (thiscall, three stack arguments: count, index, pile; ret 0xC; not rebuilt) returns the amount taken */
-        count -= ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, void *))0x0041CD50)(role, count, index, pile);
+        /* CTradePileRole::TakeAmountFromPile (0x41CD50) returns the amount taken */
+        count -= role->TakeAmountFromPile(count, index, pile);
     }
 }
 
@@ -1994,7 +2063,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
     const auto refreshUnlessOwnerFlag = [this, i]() {
         game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
         if (!owner->HasFlag(static_cast<game::simulation::ObjectFlags>(0x1000)))
-            ((void (CC_THISCALL *)(void *, uint32_t))0x0043CEE0)(this, static_cast<uint32_t>(i));
+            ClearPileCounters(i);
     };
     if (delta == 0) {
         ClearTable1D6Bits(i, 2);
@@ -2023,7 +2092,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
         table1AB[i] = static_cast<uint8_t>(table1AB[i] + delta);
         game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
         if (!owner->HasFlag(static_cast<game::simulation::ObjectFlags>(0x1000)) && table1AB[i] == 0)
-            ((void (CC_THISCALL *)(void *, uint32_t))0x0043CEE0)(this, static_cast<uint32_t>(i));
+            ClearPileCounters(i);
         return;
     }
     if (i >= 0 && i <= 0x2B)
@@ -3157,4 +3226,36 @@ CC_THISCALL uint8_t S4R_CTradingBuildingRole_HasShipAssigned(game::roles::buildi
     const bool result = self->HasShipAssigned();
     S4R_NO_TAIL_JUMP();
     return result ? 1 : 0;
+}
+
+/* 0x43CEE0 (thiscall, ret 4) */
+CC_THISCALL void S4R_CTradingBuildingRole_ClearPileCounters(game::roles::buildings::CTradingBuildingRole *self, int32_t index)
+{
+    self->ClearPileCounters(index);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+/* 0x43F720 (static; ret 4; ecx unused) */
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_BlockShipInState3(void *unusedEcx, game::simulation::CBuilding *building)
+{
+    (void)unusedEcx;
+    const bool result = game::roles::buildings::CTradingBuildingRole::BlockShipInState3(building);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result ? 1 : 0;
+}
+
+/* 0x43F680 (thiscall, ret 4) */
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_BlockShipActive(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building)
+{
+    const bool result = self->BlockShipActive(building);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result ? 1 : 0;
+}
+
+/* 0x43F5E0 (thiscall, ret 4) */
+CC_THISCALL uint32_t S4R_CTradingBuildingRole_BlockShipId(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building)
+{
+    const uint32_t result = self->BlockShipId(building);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
 }

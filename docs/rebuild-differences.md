@@ -37,3 +37,5 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 `CTiling::RegionTouchesTile` (0x520EC0) keeps its walk list in 0x1000 local entries; the original writes past the list in its 0x914-byte frame without a check (BUGS.md 195).
 
 `CTiling::ReplaceCellTile` (0x520D20) keeps its walk list in 0x8000 local entries; the original writes past the list in its 0x40C-byte frame without a check (BUGS.md 200).
+
+- `CAITaskForceDerived::SendResult` (0x5081A0): the port zeroes the two record dwords the original leaves unset.

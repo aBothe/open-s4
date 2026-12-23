@@ -7,7 +7,8 @@
    slot 10 (0x5167F0, StepState: the state machine by byte35), and the state function 0x516260 (RunSubState: the switch on
    byte35 with the shared tail).
    Not rebuilt, called at their addresses: the RTTI-style test 0x5086A0, the queue pop 0x515C40,
-   the tests 0x515DA0 and 0x515F40, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
+   the test 0x515DA0, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
+   Rebuilt here too: InTargetSector (0x515F40).
    Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCESQUAD_HPP
 #define S4R_CAITASKFORCESQUAD_HPP
@@ -71,6 +72,11 @@ public:
     /* 0x515DA0 (thiscall, no arguments; ret 0): PartnerTest. Compares the squad's first position (0x514A30 of the object at +0x2C)
        and its own position with the sector of the cell at +0x50; returns al = 1 when the partner check passes (see the port). */
     bool PartnerTest();
+    /* 0x515F40 (thiscall, no arguments; ret 0; returns al): InTargetSector. False when the first queued target (target[0], packed
+       as y * 0x10000 + x) is not positive, or its cell is in no sector (MapCellRecordLow <= 0). Else the squad's first member
+       position (CAITaskForce::FirstMemberPosition, 0x514A30) must be valid, and the sector of that position must equal the
+       sector of the target. */
+    bool InTargetSector();
     /* 0x516530 (thiscall, two stack arguments (the member, the mode), ret 8): the base add (CAITaskForce::AddChild,
        0x5147B0); when it returns 3 (the member was linked), the counter of the member's kind goes up; returns the result */
     uint32_t AddMember(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode);
@@ -132,6 +138,8 @@ uint32_t CC_CDECL S4R_CAITaskForceSquad_MemberValue(uint32_t memberId);         
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_CallNotSixFlag(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516250 (ret 0) */
 bool CC_THISCALL S4R_CAITaskForceSquad_PartnerTest(game::ai::taskforce::CAITaskForceSquad *self);                     /* 0x515DA0 (ret 0) */
+
+bool CC_THISCALL S4R_CAITaskForceSquad_InTargetSector(game::ai::taskforce::CAITaskForceSquad *self); /* 0x515F40 (thiscall, ret 0) */
 
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5164C0 (slot 2, ret 4) */
 #endif

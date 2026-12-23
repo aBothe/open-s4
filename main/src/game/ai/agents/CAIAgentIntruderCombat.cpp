@@ -18,6 +18,8 @@
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CSettlers.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
@@ -35,29 +37,8 @@ using game::ai::agents::CAIAgentIntruderCombat;
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
-#define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
 
-namespace game::ai::agents {
-/* the iterator of the scan (the class of 0x509A40 and 0x509A90; 0x509A90 is not rebuilt, so the struct stays 0x14 bytes, the room of
-   the frame). The fields are those that 0x509A40 writes: the node of the player (table 0x8076DC, 32 bytes a node from 0x8078B0), the kind,
-   the value, and two flags derived from the node's first dword. The next-step fields (+0x0C, +0x10) are the ones 0x509A90 reads. */
-struct SAIIntruderIterator {
-    uint8_t  *node;         /* +0x00: the node of the player (0x8078B0 + 32 * table[playerId]) */
-    uint32_t  kind;         /* +0x04: the kind argument */
-    uint32_t  value;        /* +0x08: the third argument (the owner's sector number in the scan) */
-    int32_t   activeMask;   /* +0x0C: 0 when the node's first dword is 0, else -1 */
-    int32_t   index;        /* +0x10: -1 when the node's first dword is 0, else 0 (signed, read by 0x509A90) */
-
-    /* 0x509A40 (thiscall, three stack arguments: playerId, kind, value; ret 0xC; returns this in eax). The player id argument is not
-       read by the original. */
-    SAIIntruderIterator *Init(uint32_t playerId, uint32_t kind, uint32_t value);
-};
-}
-
-static_assert(sizeof(game::ai::agents::SAIIntruderIterator) == 0x14, "SAIIntruderIterator is 0x14 bytes");
-static_assert(offsetof(game::ai::agents::SAIIntruderIterator, node) == 0x00, "SAIIntruderIterator layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderIterator, value) == 0x08, "SAIIntruderIterator layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderIterator, index) == 0x10, "SAIIntruderIterator layout");
+#include "game/ai/agents/SAIIntruderIterator.hpp"
 
 using game::ai::agents::SAIIntruderIterator;
 using game::ai::taskforce::CAITaskForceMember;
@@ -165,6 +146,14 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat 
     return self->NextScan();
 }
 
+/* 0x509A90: thunk to SAIIntruderIterator::Next (thiscall, one stack argument; ret 4; returns al) */
+uint8_t CC_THISCALL S4R_SAIIntruderIterator_Next(void *iter, uint32_t *id)
+{
+    const bool found = reinterpret_cast<game::ai::agents::SAIIntruderIterator *>(iter)->Next(id);
+    S4R_NO_TAIL_JUMP();
+    return found ? 1 : 0;
+}
+
 /* 0x509A40: thunk to SAIIntruderIterator::Init (thiscall, three stack arguments; ret 0xC; eax = the iterator) */
 void *CC_THISCALL S4R_SAIIntruderIterator_Init(void *iter, uint32_t playerId, uint32_t kind, uint32_t value)
 {
@@ -174,9 +163,66 @@ void *CC_THISCALL S4R_SAIIntruderIterator_Init(void *iter, uint32_t playerId, ui
 }
 
 namespace game::ai::agents {
+
+/* the word at +0x2A of an object (the next id of the scan's list; the field is named by the kinds: nextInList of a building, word2A
+   of a deco object and of a pile; the base has no name for it) */
+static uint16_t ScanListNext(uint32_t id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    return *reinterpret_cast<const uint16_t *>(object + 0x2A);
+}
+
+/* the candidate test of the scan (the object's flags and the cell's record low word against the value) */
+static bool IsScanCandidate(uint32_t id, uint32_t value)
+{
+    const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
+    if (!object->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25))
+        return false;
+    if (object->HasFlag(game::simulation::ObjectFlags::Held))
+        return false;
+    const uint32_t packed = static_cast<uint32_t>(static_cast<int>(object->pos));
+    const uint32_t x = packed & 0xFFFF;
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t stride = GAME_VAR(int32_t, 0x006829A8);
+    const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
+    const uint32_t tile = cellTiles[y * stride + static_cast<int32_t>(x)];
+    const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * tile);
+    return (record & 0xFFFF) == value;
+}
+
+/* 0x509A90 (thiscall, one stack argument (the id out pointer); ret 4; returns al): Next (see the header). From current the walk
+   follows the list of the object (ScanListNext); a candidate ends the walk. When the list ends, the cursor takes the next dword of
+   the node and its settler (CSettlers::Lookup with the kind) starts a new list; a zero dword ends the scan. */
+bool SAIIntruderIterator::Next(uint32_t *id)
+{
+    if (current < 0) {
+        *id = 0;
+        return false;
+    }
+    uint32_t next = (current > 0) ? ScanListNext(static_cast<uint32_t>(current)) : 0u;
+    for (;;) {
+        while (next != 0) {
+            if (IsScanCandidate(next, value)) {
+                *id = next;
+                current = static_cast<int32_t>(next);
+                return true;
+            }
+            next = ScanListNext(next);
+        }
+        cursor += 1;
+        const uint32_t nodeId = reinterpret_cast<const uint32_t *>(node)[cursor];
+        if (nodeId == 0) {
+            *id = 0;
+            current = -1;
+            return false;
+        }
+        next = game::simulation::CSettlers::Instance().Lookup(nodeId, kind);
+    }
+}
+
 /* 0x509A40 (thiscall, three stack arguments; ret 0xC; eax = this on return): the kind and the value are stored; the node is
-   the table entry of the player (0x8076DC, the entry times 32 plus 0x8078B0); its first dword decides the two flags: zero gives
-   activeMask 0 and index -1, otherwise activeMask -1 and index 0. */
+   the table entry of the player (0x8076DC, the entry times 32 plus 0x8078B0); its first dword decides the two fields: zero gives
+   cursor 0 and current -1, otherwise cursor -1 and current 0. */
 SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind, uint32_t value)
 {
         this->kind = kind;
@@ -185,11 +231,11 @@ SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind,
     uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(0x008078B0u + entry * 32u);
     this->node = nodeAddr;
     if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {
-        this->activeMask = 0;
-        this->index = -1;
+        this->cursor = 0;
+        this->current = -1;
     } else {
-        this->activeMask = -1;
-        this->index = 0;
+        this->cursor = -1;
+        this->current = 0;
     }
     return this;
 }
@@ -214,7 +260,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
     uint32_t unitId = 0;
     uint32_t attacked = 0;
     iter.Init(playerId, kind, owner.sectorNumber);
-    if (!FUN_00509A90_IterNext(&iter, &unitId))
+    if (!iter.Next(&unitId))
         return 0;
 
     do {
@@ -296,7 +342,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                 }
             }
         }
-    } while (FUN_00509A90_IterNext(&iter, &unitId));
+    } while (iter.Next(&unitId));
     return attacked;
 }
 } /* namespace game::ai::agents */

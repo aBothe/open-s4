@@ -73,6 +73,10 @@ struct CBuildingLists {
        the ret (the statistic's, or the object's) is not kept: the only original caller (ApproachSettler) overwrites it. */
     void ChangeOwner(uint32_t id, int32_t player);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
+    /* 0x428250 (thiscall, two stack arguments: the player and the limit; ret 8): true (al = 1) when the (player, kind) lists of the five
+       kinds 0x2E, 0x2F, 0x30, 0x32 and 0x33 hold at least `limit` objects with flag 0x2000000 whose role's byte +0x1D is set (a limit
+       of 0 or less is true at once). The name is a guess. The result is returned as the original's eax (see the .cpp). */
+    uint32_t ReachedFlaggedCount(int player, int limit);
     /* 0x428390 (thiscall, five stack arguments: player, kind, key, unflaggedCount, flaggedCount; ret 0x14; returns eax): walks the
        list of (player, kind) through nextInList (+0x2A) from FirstObject. Each object of the list gets the checks below; the walk
        ends at a zero id (the result is then 0) or at an id whose object is null or not a building (the result is that id).
@@ -136,6 +140,7 @@ static_assert(offsetof(CBuildingLists, manakopterHallTime) == 0x472D0, "manakopt
 static_assert(sizeof(CBuildingLists) == 0x472F4, "CBuildingLists size");
 }
 int CC_THISCALL S4R_CBuildingLists_FirstObject(game::buildings::CBuildingLists *self, int player, int kind);
+uint32_t CC_THISCALL S4R_CBuildingLists_ReachedFlaggedCount(game::buildings::CBuildingLists *self, int player, int limit); /* 0x428250 (ret 8) */
 uint8_t *CC_THISCALL S4R_CBuildingLists_NextObject(game::buildings::CBuildingLists *self, int player, int kind); /* 0x426090 (ret 8) */
 uint8_t *CC_THISCALL S4R_CBuildingLists_CurrentObject(game::buildings::CBuildingLists *self, int player, int kind); /* 0x426040 (ret 8) */
 bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(game::buildings::CBuildingLists *self, int packed, int player); /* 0x428BE0 (ret 8) */

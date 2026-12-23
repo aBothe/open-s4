@@ -83,6 +83,39 @@ void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OSt
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46DEA0 (thiscall, seven stack arguments; ret 0x1C; returns this): see CWheeler.hpp. The EH frame of the original (fs:[0]) only
+   restores the handler chain on return here; it is not reproduced. */
+game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                                                         uint32_t arg5, uint32_t arg6, uint32_t arg7)
+{
+    const int32_t baseId = (id == -1) ? 3 : id;
+    const uint32_t baseArg2 = (id == -1) ? 1u : arg2;
+    ((void(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00468F60)(
+        this, baseId, baseArg2, arg3, arg4, arg5, arg6, arg7);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB800);
+    fieldA4 = 0;
+    fieldA8 = 0;
+    fieldAC = 0;
+    if (id >= 0) {
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
+        ((void(CC_THISCALL *)(void *, uint32_t))0x0046E530)(this, pos);
+        ((void(CC_CDECL *)(void *))0x00526010)(this);
+    } else {
+        RemoveFlag(ObjectFlags::Visible);
+        AddFlag(ObjectFlags::Held);
+    }
+    return this;
+}
+
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructCreated(game::simulation::CWheeler *self, int32_t id, uint32_t arg2,
+                                                                      uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                                                                      uint32_t arg7)
+{
+    game::simulation::CWheeler *const result = self->ConstructCreated(id, arg2, arg3, arg4, arg5, arg6, arg7);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x46DF80 (the load side): the base loader 0x469300 runs on this, then the vtable is set to 0x5CB800. The version must be 1;
    otherwise the entity-version error throws. Then the three ints at +0xA4, +0xA8 and +0xAC. */
 game::simulation::CWheeler *game::simulation::CWheeler::ConstructForLoad(msvc6::IStream &stream)

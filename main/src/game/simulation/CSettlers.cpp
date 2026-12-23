@@ -28,6 +28,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/CPlayerManager.hpp"
@@ -122,12 +123,59 @@ void CSettlers::ClearGrids()
     ((void (CC_THISCALL *)(void *))VFUNC(mgr, 5))(mgr);
 }
 
+/* 0x455570 (thiscall, one stack argument: the object id; ret 4): see CSettlers.hpp. The object's +0x64 is read as a role for every
+   type (the original does the same); the role's slot 18 answers 0x12 to block the AddToWord24 step. */
+void CSettlers::ReleaseById(unsigned id)
+{
+    game::simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    const unsigned player = obj->playerAndRace >> 4;
+    const unsigned type = obj->type;
+    if (type < 0x43u) {
+        if ((static_cast<uint32_t>(obj->flags) & 0xFu) != 0u) {
+            ((void (CC_THISCALL *)(void *, void *))0x004557C0)(this, obj);
+        } else {
+            const unsigned cell = obj->CellIndex();
+            const uint16_t tileWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+            const unsigned sectorIndex = game::map::TileRecord::At(tileWord).EcoSector();
+            if (sectorIndex > 0u) {
+                game::ecosector::CEcoSector *const sector =
+                    reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+                if (static_cast<unsigned>(sector->owner) == player) {
+                    if ((static_cast<uint32_t>(obj->flags) & 0x40u) != 0u)
+                        sector->Remove(id);
+                    /* the role at +0x64 and its virtual slot 18 (+0x48) */
+                    void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x64);
+                    void **const roleVtbl = *reinterpret_cast<void ***>(role);
+                    const uint32_t roleAnswer =
+                        reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(roleVtbl[18])(role);
+                    const uint32_t flags = static_cast<uint32_t>(obj->flags);
+                    if (roleAnswer != 0x12u && (flags & 0x80u) == 0u && ((flags & 0x8000u) == 0u || (flags & 0x10000000u) != 0u)) {
+                        sector->AddToWord24(static_cast<int>(type), -1);
+                        obj->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(obj->flags) & ~0x10000000u);
+                    }
+                }
+            }
+        }
+        ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x004558A0)(this, player, type);
+    }
+    --settlerCount;
+    if (GAME_VAR(int32_t, 0x00629BC8) == static_cast<int32_t>(id))
+        GAME_VAR(int32_t, 0x00629BC8) = 0;
+}
+
 } /* namespace game::simulation */
 
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self)
 {
     self->ClearGrids();
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+}
+
+/* hook entry: 0x455570 (thiscall, one stack argument: the id; ret 4; see CSettlers::ReleaseById) */
+void CC_THISCALL S4R_CSettlers_ReleaseById(game::simulation::CSettlers *self, unsigned id)
+{
+    self->ReleaseById(id);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x455A90 (see CSettlers::ReleaseSettlerToBuilding); the manager is not read, so self is unused */

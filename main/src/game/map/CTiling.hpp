@@ -388,6 +388,16 @@ public:
        forward 0x4A0C70 is the same call). */
     static void ReleaseEcoSectorIfUnused();
 
+    /* 0x5221B0 (cdecl, no arguments, ret 0): the current record's sector (low word of +4) is freed (FreeSlot on 0x841D30) when no
+       record of the list has it, and its eco sector (high word) is released (0x8F3E0C entry -1 and RemoveSector) when kScanOwner is
+       not 0 and no record of the list has it. */
+    static void ReleaseCurrentSector();
+
+    /* 0x522490 (cdecl, no arguments; returns eax): gives the pending record (kPendingRecord) a sector. The first non-zero record of the
+       list with a sector gives its sector and 0x521ED0 runs with it (its eax is returned); otherwise AllocateSlot (0x841D30, flag 2) gives
+       a new one, and that slot is returned. */
+    static uint32_t AssignPendingSector();
+
     /* 0x521B60 (cdecl, no arguments, ret 0): when the position of the current record is the probe position (0x9040B8), the record's
        position takes the delta at 0x5F7FC8 + 4 * index, where index is 0x9040A0 + 4 * slot and slot is the dword at 0x904074. */
     static void AdjustCurrentRecordPos();
@@ -605,6 +615,8 @@ void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 void CC_CDECL S4R_CTiling_ResetOwnerGrid();                     /* 0x51FD20 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_ReleaseEcoSectorIfUnused();           /* 0x522260 (cdecl, ret 0) */
+void CC_CDECL S4R_CTiling_ReleaseCurrentSector();               /* 0x5221B0 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTiling_AssignPendingSector();            /* 0x522490 (cdecl; returns eax) */
 void CC_CDECL S4R_CTiling_AdjustCurrentRecordPos();             /* 0x521B60 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y); /* 0x521910 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);

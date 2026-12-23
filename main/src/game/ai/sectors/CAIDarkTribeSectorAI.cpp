@@ -141,7 +141,7 @@ void CAIDarkTribeSectorAI::DtorBody()
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart174));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart14C));
     S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart108));
-    ((void (CC_THISCALL *)(void *))0x005104F0)(this);
+    CAISectorAI::DtorBody();
 }
 
 /* 0x511540 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of flags

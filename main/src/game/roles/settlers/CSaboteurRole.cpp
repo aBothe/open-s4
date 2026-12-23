@@ -35,10 +35,6 @@
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
-/* the random interval of the settler (stdcall, one argument; ret 4; returns eax; not rebuilt, as in CThiefRole) */
-#define ORIG_452FF0(s)  ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)
-/* the primary object's settler step (thiscall on the primary object, one argument: the settler; ret 4; not rebuilt) */
-#define ORIG_4530C0(owner, s)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x004530C0)(owner, s)
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
 
@@ -134,7 +130,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
 {
     const uint32_t tick = static_cast<uint32_t>(game::CGameType::Current()->tick);
     if (tick >= field64)
-        field64 = tick + ORIG_452FF0(settler);
+        field64 = tick + static_cast<uint32_t>(WatchAreaInterval(settler));
 
     if (static_cast<int8_t>(state) == 0x10) {
         state = 0x1B;
@@ -166,7 +162,7 @@ uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorB
     CSaboteurRole *owner = static_cast<CSaboteurRole *>(CSoldierRole::PrimaryOfSecondary(sub));
     owner->field64 = static_cast<uint32_t>(game::CGameType::Current()->tick) + 0x2D;
     if ((static_cast<uint32_t>(settler->flags) & 0x10000000u) != 0)
-        ORIG_4530C0(owner, settler);
+        game::roles::ISettlerRole::SetAreaWatchFlags(settler);
     return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
 }
 
