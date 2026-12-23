@@ -12,6 +12,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"
+#include "game/objects/CCatapultMixin.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
@@ -125,7 +126,8 @@ void game::simulation::CWarShip::Slot36()
         }
         timerA4 = clock;
     }
-    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(&mixin, this, clock, flags);
+    /* the warship mixin has the same layout as the catapult mixin for this function (0x47BC10 is shared by both) */
+    reinterpret_cast<game::simulation::CCatapultMixin *>(&mixin)->StepState(this, clock, flags);
 }
 
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self)

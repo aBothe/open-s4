@@ -1,6 +1,7 @@
 /**
  * @file CEcoSector_PairInsert.cpp
- * @brief CEcoSector: the appends of 8-byte pairs to v1A8 (AddPairV1A8, 0x49AB10) and to v1C8 (AddOwnerKeyEntry, 0x49B0D0)
+ * @brief CEcoSector: the appends of 8-byte pairs to v1A8 (AddPairV1A8, 0x49AB10) and to v1C8 (AddOwnerKeyEntry, 0x49B0D0), and of
+ *        the 12-byte records to v1B8 (AddTripleV1B8, 0x49ADA0)
  * @details
  *   The two originals are the same code on two EcoVectors; only the search and the helper addresses differ (PairCallees).
  *   Steps, as the listings give them:
@@ -102,6 +103,26 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     return true;
 }
 
+/* 12-byte records (v1B8, AddTripleV1B8): the original's helpers, called by address with their conventions */
+/* 0x49FC50 (cdecl, two arguments: dst, src; ret 0): copies one 12-byte record when dst is not null */
+void Copy12(uint32_t dst, uint32_t src)
+{
+    ((void (CC_CDECL *)(uint32_t, uint32_t))0x0049FC50)(dst, src);
+}
+
+/* 0x49E990 (thiscall on the vector, three stack arguments: pos, count, the value's address; ret 0xC): fills count copies of
+   the record at value from pos on (the eax it returns is not used by the caller) */
+void Fill12(EcoVector *vec, uint32_t pos, uint32_t count, uint32_t value)
+{
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049E990)(vec, pos, count, value);
+}
+
+/* 0x49E940 (thiscall on the vector, three stack arguments: first, last, dest; ret 0xC): copies [first, last) to dest */
+void CopyRange12(EcoVector *vec, uint32_t first, uint32_t last, uint32_t dest)
+{
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049E940)(vec, first, last, dest);
+}
+
 } /* namespace */
 
 /* 0x49B0D0 (thiscall, two stack arguments: the owner and the key; ret 8; returns al) */
@@ -120,6 +141,78 @@ bool CEcoSector::AddPairV1A8(uint32_t owner, uint32_t id)
     return AppendPair(v1A8, owner, id, kPairCallees);
 }
 
+/* 0x49ADA0 (thiscall, three stack arguments: the owner, the id and the value; ret 0xC; returns al). The search (FindTripleV1B8,
+   0x49B550) answers -1: the 12-byte record (owner, id, value) is appended to v1B8 and al is 1; otherwise al is 0 and nothing runs.
+   Same steps as AppendPair, with 12-byte records:
+   - room (capacity - end is at least one record, unsigned): the empty tail is copied (0x49E940, first = end), the fill runs at the
+     end with a count of 1 minus the records it moved (0x49E990), and the end goes up by one record. The shifting branch of the
+     original (0x49AF9A) needs a position before the end; the position is always the end here, so it is not reproduced.
+   - no room: a block of rawCount records is allocated, rawCount = size + max(size, 1), size the record count when begin is set, else 0
+     (the allocation uses max(rawCount, 0)). The old records, from begin to the old end, are copied to it (0x49FC50 each), the record is
+     filled in after them (0x49E990), the empty tail is copied (0x49E940), EcoRangeDestroy runs (0x49E770, a bare ret 8), the old block is
+     freed (0x5AFEF6), and the vector takes the new block: capacity = block + rawCount * 12, end = block + (size + 1) * 12.
+   The original keeps the record (owner, id, value) at [esp+0x10] and the raw count in the argument slot at [esp+0x28]; the eax it leaves
+   at the ret is not reproduced beyond al (the wrapper at 0x43B030 in CTradingBuildingRole returns it, see the note there). The
+   original's SEH frame: none. */
+bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
+{
+    if (FindTripleV1B8(owner, id, value) != -1)
+        return false;
+
+    /* the record the original keeps at [esp+0x10]: owner, id, value */
+    uint32_t record[3] = {owner, id, value};
+    const uint32_t recordAddress = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(record));
+
+    EcoVector &vec = v1B8;
+    const uint32_t end = vec.end;
+    const uint32_t freeCount = static_cast<uint32_t>(static_cast<int32_t>(vec.capacity - end) / 12);
+    if (freeCount >= 1u) {
+        /* room: the position is the end (0x49AF22) */
+        const uint32_t pos = end;
+        CopyRange12(&vec, pos, end, pos + 12u);                             /* 0x49AF3B: empty range */
+        const uint32_t endNow = vec.end;
+        const uint32_t count = 1u - static_cast<uint32_t>(static_cast<int32_t>(endNow - pos) / 12);
+        Fill12(&vec, endNow, count, recordAddress);                         /* 0x49AF6E */
+        vec.end = vec.end + 12u;                                            /* 0x49AFF5 */
+        return true;
+    }
+
+    /* no room (0x49AE09) */
+    const uint32_t begin = vec.begin;
+    const uint32_t oldSize = (begin != 0) ? static_cast<uint32_t>(static_cast<int32_t>(end - begin) / 12) : 0u;
+    const uint32_t grow = (begin != 0 && oldSize > 1u) ? oldSize : 1u;
+    const int32_t rawCount = static_cast<int32_t>(oldSize + grow);
+    const uint32_t allocCount = (rawCount < 0) ? 0u : static_cast<uint32_t>(rawCount);
+    const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
+        ((void *(CC_CDECL *)(uint32_t))0x005B0242)(allocCount * 12u)));
+
+    /* the old records, from begin up to the old end, go to the new block */
+    uint32_t cursor = block;
+    for (uint32_t src = begin; src != end; src += 12u, cursor += 12u)
+        Copy12(cursor, src);
+
+    Fill12(&vec, cursor, 1u, recordAddress);                                /* the new record after them */
+    cursor += 12u;
+
+    /* the tail after the old end: empty (the old end is read again here, as the original does) */
+    CopyRange12(&vec, end, vec.end, cursor);
+    EcoRangeDestroy(&vec, vec.begin, vec.end);                              /* 0x49E770: a bare ret 8 */
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
+
+    /* the capacity is taken from the raw count (stored before the new begin is written) */
+    vec.capacity = block + static_cast<uint32_t>(rawCount) * 12u;
+    if (vec.begin != 0) {
+        /* the old begin is still in the field here: the size is read from it */
+        const uint32_t oldCount = static_cast<uint32_t>(static_cast<int32_t>(vec.end - vec.begin) / 12);
+        vec.begin = block;
+        vec.end = block + (oldCount + 1u) * 12u;
+    } else {
+        vec.begin = block;
+        vec.end = block + 12u;
+    }
+    return true;
+}
+
 } /* namespace game::ecosector */
 
 /* the hook entries (thiscall; the stack cleanup of the original, ret 8) */
@@ -133,6 +226,14 @@ uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector 
 uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id)
 {
     const uint8_t result = self->AddPairV1A8(owner, id) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49ADA0: the hook of CEcoSector::AddTripleV1B8 (thiscall, ret 0xC) */
+uint8_t CC_THISCALL S4R_CEcoSector_AddTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value)
+{
+    const uint8_t result = self->AddTripleV1B8(owner, id, value) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
 }

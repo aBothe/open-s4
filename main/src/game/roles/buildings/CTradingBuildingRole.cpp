@@ -102,6 +102,139 @@ static game::simulation::ObjectBase *TradingShipOfBlockHead(uint16_t headId)
     return (kind == 2 || kind == 4) ? obj : nullptr;
 }
 
+/* one node of the icon map for the line drawer 0x4029C0: a node of the pool at 0xA34540 (12 bytes). The pool guard is bit 0 of the byte at
+   0xA34520 (not the guard of the other icon code), the pool init 0x4036E0 (perChunk 0x10, debug 0) and the atexit 0x4036C0 run once.
+   The free head is at 0xA34550, the debug flag at 0xA34554 (the mark 0x5888E0 replaces the node). The size check of the wrapper
+   0x402D10 (size 12 against the block size 12) cannot fail. Returns the node, or nullptr when the pool gives none. */
+static uint8_t *AllocLineNode()
+{
+    const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A34520u);
+    if ((guard & 1u) == 0) {
+        *reinterpret_cast<uint8_t *>(0x00A34520u) = static_cast<uint8_t>(guard | 1u);
+        S4R_BlockPool_InitWrapper4036E0(&util::TSparseMapU8::Nodes(), 0x10, 0u);
+        ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+    }
+    uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
+    if (slot == 0) {
+        /* 0x5888A0 (refill; thiscall-like on the pool, fastcall in the header) */
+        util::TSparseMapU8::Nodes().Refill();
+        slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
+    }
+    *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
+    uint32_t node = slot;
+    if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0) {
+        /* 0x5888E0 (the debug mark; its eax is the wrapper's result) */
+        node = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, uint32_t *))0x005888E0u)(reinterpret_cast<void *>(0x00A34540u), &slot));
+    }
+    return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
+}
+
+/* the plot of one cell of the line: the node with key x and value 0x11 is linked after the last node of the bucket row with a smaller
+   key (the walk of 0x402A46..0x402A66, unsigned compares) and the count of the map (+0x20) grows by one. A null node from the pool
+   skips the link and the count. */
+static void PlotLineCell(int32_t x, int32_t row)
+{
+    util::TSparseMapU8 *const map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    util::TSparseMapU8::Node *prev = map->bucketsBegin[row];
+    util::TSparseMapU8::Node *node = prev->next;
+    while (node->key < static_cast<uint32_t>(x)) {
+        prev = node;
+        node = node->next;
+    }
+    util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(AllocLineNode());
+    if (block == nullptr) {
+        return;
+    }
+    block->value = 0x11;
+    block->key = static_cast<uint32_t>(x);
+    block->next = prev->next;
+    prev->next = block;
+    map->field20 += 1;
+}
+
+/* 0x4029C0 (cdecl, four arguments: x0, y0, x1, y1; ret 0): the Bresenham line of the icon map. The end with the smaller x is the start
+   (xa, ya); the other is (xb, yb). With |yb - ya| < dx (a shallow line) the x runs from xa to xb and the row (the bucket) moves by the
+   sign of yb - ya when the error (starting at -(dx >> 1)) reaches zero; otherwise (a steep line) the row runs from the start to the end
+   and the x moves when the error (starting at -(|dy| >> 1)) reaches zero: the x goes up from xa for yb >= ya and down from xb for
+   yb < ya. The error steps are +|dy| / -dx (shallow) and +dx / -|dy| (steep). Each step plots (x, row) before the step. Written with
+   signed compares, as the listing has jl / jge / jg. The EH frame: none. */
+static void DrawIconLine(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
+{
+    int32_t xa = x0;
+    int32_t ya = y0;
+    int32_t xb = x1;
+    int32_t yb = y1;
+    if (x1 < x0) {
+        xa = x1;
+        ya = y1;
+        xb = x0;
+        yb = y0;
+    }
+    const int32_t dx = xb - xa;
+    int32_t absDy = yb - ya;
+    if (absDy < 0) {
+        absDy = -absDy;
+    }
+
+    if (absDy < dx) {
+        /* shallow: x steps by one, the row by the sign of yb - ya */
+        int32_t err = -(dx >> 1);
+        if (yb >= ya) {
+            int32_t row = ya;
+            for (int32_t x = xa; x <= xb; ++x) {
+                PlotLineCell(x, row);
+                err += absDy;
+                if (err >= 0) {
+                    row += 1;
+                    err -= dx;
+                }
+            }
+        } else {
+            int32_t row = ya;
+            for (int32_t x = xa; x <= xb; ++x) {
+                PlotLineCell(x, row);
+                err += absDy;
+                if (err >= 0) {
+                    row -= 1;
+                    err -= dx;
+                }
+            }
+        }
+        return;
+    }
+
+    /* steep: the row steps by one, the x by the sign of xb - xa (from xa up for yb >= ya, from xb down for yb < ya) */
+    int32_t err = -(absDy >> 1);
+    if (yb >= ya) {
+        int32_t x = xa;
+        for (int32_t row = ya; row <= yb; ++row) {
+            PlotLineCell(x, row);
+            err += dx;
+            if (err >= 0) {
+                ++x;
+                err -= absDy;
+            }
+        }
+    } else {
+        int32_t x = xb;
+        for (int32_t row = yb; row <= ya; ++row) {
+            PlotLineCell(x, row);
+            err += dx;
+            if (err >= 0) {
+                --x;
+                err -= absDy;
+            }
+        }
+    }
+}
+
+/* the hook of 0x4029C0 (cdecl, four arguments, ret 0). See DrawIconLine. */
+void CC_CDECL S4R_DrawIconLine_4029C0(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
+{
+    DrawIconLine(x0, y0, x1, y1);
+    S4R_NO_TAIL_JUMP();
+}
+
 namespace game {
 namespace roles {
 namespace buildings {
@@ -2141,7 +2274,7 @@ void CTradingBuildingRole::PileIndexStep(uint32_t pileId, uint32_t oldGood, uint
     void *target = SectorObjectAt(sector);
     static_cast<game::ecosector::CEcoSector *>(target)->RemoveTripleV1B8(ownerId, pileId, oldGood);
     if (table180[newGood] != 0)
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(target, ownerId, pileId, newGood);
+        static_cast<game::ecosector::CEcoSector *>(target)->AddTripleV1B8(ownerId, pileId, newGood);
 }
 
 /* 0x43A8D0 (thiscall, three stack arguments: the pile, cellA, cellB; ret 0xC; not virtual). cellA and cellB index the sector objects
@@ -2161,7 +2294,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
         static_cast<game::ecosector::CEcoSector *>(sectorB)->AddPairV1A8(ownerId, pileId);
     } else if (state == 1 || state == 2) {
         static_cast<game::ecosector::CEcoSector *>(sectorA)->RemoveTripleV1B8(ownerId, pileId, value);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(sectorB, ownerId, pileId, value);
+        static_cast<game::ecosector::CEcoSector *>(sectorB)->AddTripleV1B8(ownerId, pileId, value);
     }
     for (uint32_t i = 1; i < 0x2B; ++i) {
         if (table180[i] != 0) {
@@ -2943,18 +3076,16 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
     GAME_VAR(int32_t, 0x0072C3B4) = ownerPoint >> 16;
     const int32_t ownerPos = static_cast<int>(owner->pos);
     /* 0x4029C0 (cdecl, four arguments: x, y, the low and the high word of the position; ret 0) */
-    ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t, int32_t))0x004029C0)(
-        static_cast<uint32_t>(ownerPoint) & 0xFFFFu, ownerPoint >> 16,
-        static_cast<uint32_t>(ownerPos) & 0xFFFFu, ownerPos >> 16);
+    S4R_DrawIconLine_4029C0(static_cast<int32_t>(static_cast<uint32_t>(ownerPoint) & 0xFFFFu), ownerPoint >> 16,
+                            static_cast<int32_t>(static_cast<uint32_t>(ownerPos) & 0xFFFFu), ownerPos >> 16);
 
     /* 0x519F80 is game::astar::EnumeratePath (rebuilt; cdecl, four arguments: start, goal, the callback 0x43DA20, the mode) */
     game::astar::EnumeratePath(game::map::MapPosition(ownerPoint), game::map::MapPosition(targetPoint),
                                reinterpret_cast<void *>(static_cast<uintptr_t>(0x0043DA20u)), mode);
 
     const int32_t targetPos = static_cast<int>(target->pos);
-    ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t, int32_t))0x004029C0)(
-        GAME_VAR(uint32_t, 0x0072C3B0), GAME_VAR(int32_t, 0x0072C3B4),
-        static_cast<uint32_t>(targetPos) & 0xFFFFu, targetPos >> 16);
+    S4R_DrawIconLine_4029C0(static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C3B0)), GAME_VAR(int32_t, 0x0072C3B4),
+                            static_cast<int32_t>(static_cast<uint32_t>(targetPos) & 0xFFFFu), targetPos >> 16);
 
     engine::IGfxEngine::Current()->EnableIconLayer(true);
 }

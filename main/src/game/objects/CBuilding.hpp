@@ -204,6 +204,12 @@ public:
     /* 0x426340 (cdecl, one argument (the building type); ret 0): true when the type is 0x3A to 0x3F or 0x4C to 0x4D (signed
        compares). The meaning of the group is not known. Static. */
     static bool IsTypeGroupB(unsigned typeIndex);
+    /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader. Static. The persistence
+       reader 0x4088D0 (S4R_PersistenceRegistry_ReadObject) reads an object from the stream; it is cast by __RTDynamicCast
+       (0x5B03B0, the isReference flag 1) to the role class of the type (the 22 type descriptors of the .cpp, types 0..0x15).
+       The eax of that cast is the result, null included. A type above 0x15 does not read the stream: it runs the original's
+       throw path at 0x425CD0 (not rebuilt). */
+    static game::roles::IBuildingRole *LoadRole(void *stream, unsigned type);
 
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code); the meaning is not known */
@@ -271,6 +277,7 @@ void CC_THISCALL S4R_CBuilding_SubHealthByRole(game::simulation::CBuilding *self
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex); /* 0x4262E0 */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupA(unsigned typeIndex); /* 0x426310 (ret 0) */
 bool CC_CDECL S4R_CBuilding_IsTypeGroupB(unsigned typeIndex); /* 0x426340 (ret 0) */
+game::roles::IBuildingRole *CC_CDECL S4R_CBuilding_LoadRole(void *stream, unsigned type); /* 0x425A40 (ret 0) */
 void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
 game::simulation::DrawRecord *CC_THISCALL S4R_CBuilding_StepAndDraw(game::simulation::CBuilding *self);

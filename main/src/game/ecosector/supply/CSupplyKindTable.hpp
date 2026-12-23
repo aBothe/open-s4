@@ -26,6 +26,10 @@ struct CSupplyKindTable {
     SupplyInsertResult<SupplyKindTableNode> *InsertBalanced(SupplyInsertResult<SupplyKindTableNode> *result,
                                                             const SupplyKindTableEntry *entry);
 
+    /* 0x48E2B0 (thiscall, four stack arguments: the result slot out, the node, the parent and the entry; ret 0x10; eax = out):
+       the insert at a position, with the red-black fixup inline. Writes the new node to *out and returns out */
+    SupplyKindTableNode **InsertAt(SupplyKindTableNode **out, SupplyKindTableNode *node, SupplyKindTableNode *parent,
+                                   const SupplyKindTableEntry *entry);
     /* 0x48E5B0 (cdecl, one argument; ret 0): the node of the tree under node whose left child is the nil sentinel (the
        leftmost node; node itself when its left child is nil) */
     static SupplyKindTableNode *Leftmost(SupplyKindTableNode *node);
@@ -74,5 +78,8 @@ void CC_THISCALL S4R_CSupplyKindTable_RotateLeft(game::ecosector::supply::CSuppl
                                                  game::ecosector::supply::SupplyKindTableNode *x); /* 0x48E550 (ret 4) */
 void CC_THISCALL S4R_CSupplyKindTable_RotateRight(game::ecosector::supply::CSupplyKindTable *self,
                                                   game::ecosector::supply::SupplyKindTableNode *x); /* 0x48E5D0 (ret 4) */
+game::ecosector::supply::SupplyKindTableNode **CC_THISCALL S4R_CSupplyKindTable_InsertAt(game::ecosector::supply::CSupplyKindTable *self,
+    game::ecosector::supply::SupplyKindTableNode **out, game::ecosector::supply::SupplyKindTableNode *node,
+    game::ecosector::supply::SupplyKindTableNode *parent, const game::ecosector::supply::SupplyKindTableEntry *entry); /* 0x48E2B0 (ret 0x10) */
 
 #endif

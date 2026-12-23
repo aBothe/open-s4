@@ -556,7 +556,7 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
         return bestId;
     RemovePairV1A8(bestOwner, bestId);
     const uint32_t pileKind3 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
-    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(this, bestOwner, bestId, pileKind3);
+    AddTripleV1B8(bestOwner, bestId, pileKind3);
     game::roles::IBuildingRole *const ownerRole = BuildingRoleOf(game::simulation::CObjectList::Instance()[bestOwner]);
     const uint32_t pileKind4 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
     static_cast<game::roles::buildings::CStorageBuildingRole *>(ownerRole)->SetPileKindAndState(static_cast<uint8_t>(pileKind4), bestId);

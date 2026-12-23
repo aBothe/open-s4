@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectIdList.hpp"
@@ -69,8 +70,6 @@ namespace game::simulation {
    CBuilding::IsTypeGroupB */
 /* 0x526010 is CWalking::Reregister (S4R_CWalking_Reregister) */
 /* 0x41F880 is CBuilding::AfterLoadStep (S4R_CBuilding_AfterLoadStep) */
-/* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
-#define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
 
 /* The flag bits of the field14 word (+0x14) that the building code tests or sets (the original's numbers). */
 
@@ -172,7 +171,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
     buildingType = (uint8_t)typeWord;
     short roleWord = 0;
     stream >> (&roleWord);
-    game::roles::IBuildingRole *newRole = CALL_ROLE_FACTORY(&stream, (unsigned)((uint8_t)roleWord));
+    game::roles::IBuildingRole *newRole = LoadRole(&stream, (unsigned)((uint8_t)roleWord));
 
     game::roles::IBuildingRole *oldRole = role;
     bool haveRole = newRole != 0;
@@ -1247,6 +1246,46 @@ bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
 bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
 {
     const bool r = game::simulation::CBuilding::StateTest(typeIndex);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* the original's __RTDynamicCast import (0x5B03B0, cdecl: the object, the virtual base offset 0, the source and the target type
+   descriptors, the isReference flag) and the source descriptor 0x626890 (CPersistence) */
+#define CBUILDING_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define CBUILDING_TD_CPERSISTENCE ((const void *)0x00626890)
+
+/* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader (see CBuilding.hpp). The
+   jump table of the original has 22 entries (types 0..0x15); the entries below are the target type descriptors, in order, read
+   from the exe (the names are the class names in the RTTI: CBuildingSiteRole, CSimpleBuildingRole, CWorkUpBuildingRole,
+   CAnimalRanchRole, CProductionBuildingRole, CWorkshopBuildingRole, CGatherBuildingRole, CMineRole, CFarmBuildingRole,
+   CLookoutTowerRole, CMilitaryBuildingRole, CBarrackRole, CStorageBuildingRole, CTradingBuildingRole, CResidenceBuildingRole,
+   CCastleRole, CSmallTempleRole, CBigTempleRole, CDarkTempleRole, CEyeCatcherRole, CDarkMushroomFarmRole, CManakopterHallRole).
+   Every case reads the object with the persistence reader 0x4088D0 and casts it with __RTDynamicCast. The original's default
+   (a type above 0x15) runs the throw code at 0x425CD0 without reading the stream; that code is called by address. */
+game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)
+{
+    static const uintptr_t kRoleTypeDescriptors[22] = {
+        0x00628928, 0x006286B8, 0x00627B00, 0x00627B28, 0x00628748, 0x00628900, 0x00628690, 0x006288E8,
+        0x00628728, 0x00628670, 0x00628770, 0x00628140, 0x006288C0, 0x00628898, 0x00628648, 0x00628708,
+        0x00628628, 0x00628160, 0x00628878, 0x00628798, 0x006286E0, 0x00628850,
+    };
+    if (type > 0x15u) {
+        /* the original's default: a throw (not rebuilt); it does not return */
+        ((void (CC_CDECL *)(void))0x00425CD0)();
+        return nullptr;
+    }
+    void *const object = S4R_PersistenceRegistry_ReadObject(stream);
+    void *const cast = CBUILDING_RTDYNAMICCAST(object, 0, CBUILDING_TD_CPERSISTENCE,
+                                               reinterpret_cast<const void *>(kRoleTypeDescriptors[type]), 1);
+    return reinterpret_cast<game::roles::IBuildingRole *>(cast);
+}
+
+/* 0x425A40 (cdecl, two arguments; ret 0): the thunk */
+game::roles::IBuildingRole *CC_CDECL S4R_CBuilding_LoadRole(void *stream, unsigned type)
+{
+    game::roles::IBuildingRole *const r = game::simulation::CBuilding::LoadRole(stream, type);
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
 }

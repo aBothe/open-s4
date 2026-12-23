@@ -13,6 +13,7 @@
 #include "game/simulation/OwnerNotify.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -167,4 +168,223 @@ void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self
 {
     self->Slot4(unusedA);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+namespace game::simulation {
+
+namespace {
+
+/* the object at +4 of the mixin (called P here; its name is not known): the fields StepState reads */
+struct StepTable {
+    uint8_t  pad00[0x10];
+    uint32_t dword10;      /* +0x10: the flags word that StepState passes to the mixin's slot 3 */
+    uint32_t dword14;      /* +0x14: read by the callee 0x47B630 and by the kind 0 and 1 search */
+    uint8_t  pad18[0x20 - 0x18];
+    uint32_t dword20;      /* +0x20: the distance limit that the distance test compares with */
+    uint32_t table28[16];  /* +0x28: indexed by the entry's flags & 0xF */
+};
+static_assert(offsetof(StepTable, dword10) == 0x10, "dword10");
+static_assert(offsetof(StepTable, dword20) == 0x20, "dword20");
+static_assert(offsetof(StepTable, table28) == 0x28, "table28");
+
+/* the block that 0x47D090 fills (four dwords; StepState reads the first three) */
+struct StepSearch {
+    uint32_t count;   /* +0x00: the number of results (zero: none) */
+    uint32_t first;   /* +0x04 */
+    uint32_t second;  /* +0x08 */
+    uint32_t third;   /* +0x0C */
+};
+
+/* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
+typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
+typedef uint32_t (CC_THISCALL *StepTwoArgFn)(void *self, void *owner, void *entry);
+typedef void (CC_THISCALL *StepSearchFn)(void *self, void *owner, StepSearch *result);
+typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t index, uint32_t flagsWord);
+typedef uint32_t (CC_CDECL *StepDistanceOkFn)(void *entry, uint32_t value);
+
+/* the object table of the game (0x738A4C, one object pointer per id) */
+ObjectBase *StepObjectAt(uint32_t index)
+{
+    return reinterpret_cast<ObjectBase *const *>(0x00738A4C)[index];
+}
+
+}
+
+}
+
+/* 0x47BC10 (thiscall, three stack arguments: the owner, the clock, the flags; ret 0xC): see CCatapultMixin.hpp. The eax returned
+   is the eax of the last call made on each path (every path of the original ends with a call), so the result type is kept. The
+   original's search 0x47D090 writes four dwords; the callees are called by address. The walker (owner+0x54) is a CWalking. */
+uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t clock, uint32_t flags)
+{
+    void *const self = this;
+    void *const ownerPtr = owner;
+    StepTable *const P = reinterpret_cast<StepTable *>(table04);
+    const uint8_t kind = kind08;
+
+    /* the mixin's slot 4 with the owner (the default paths; they do not clear the kind) */
+    const auto slot4 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 4))(self, ownerPtr); };
+    /* the mixin's slot 2 with the owner */
+    const auto slot2 = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(VFUNC(self, 2))(self, ownerPtr); };
+
+    if (kind == 4) {
+        /* 0x47BE48: 0x47BB30 with the owner */
+        return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB30))(self, ownerPtr);
+    }
+
+    if (kind == 5) {
+        /* 0x47BE5E: the table search of the object id and the walker */
+        const uint32_t limit = GAME_VAR(uint32_t, 0x00778A50);
+        const uint32_t idx = index0A;
+        if (idx > limit)
+            return slot4();
+        ObjectBase *entry = StepObjectAt(idx);
+        if (entry == nullptr)
+            return slot4();
+
+        if (dword0C == 0)
+            dword0C = reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D4B0))(self, ownerPtr, entry);
+        if (static_cast<int32_t>(dword0C) > 0) {
+            flags09 = static_cast<uint8_t>(flags09 | 1);
+            const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+            game::movement::CWalking *const w = owner->walker;
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, dword0C, b);
+        }
+
+        /* 0x47BED3 */
+        if (clock >= dword14) {
+            const uint32_t limit2 = GAME_VAR(uint32_t, 0x00778A50);
+            const uint32_t idx2 = index0A;
+            if (idx2 > limit2 || StepObjectAt(idx2) == nullptr)
+                return slot4();
+            /* the flags are read from the entry found above (ebp), not from the new lookup */
+            if ((static_cast<uint32_t>(entry->flags) & 0x2000000u) == 0)
+                return slot4();
+            const uint32_t r = reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D4B0))(self, ownerPtr, entry);
+            if (r != 0 && r != dword0C) {
+                dword0C = r;
+                flags09 = static_cast<uint8_t>(flags09 | 1);
+                const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+                game::movement::CWalking *const w = owner->walker;
+                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, r, b);
+            }
+        }
+
+        /* 0x47BF36 */
+        if (static_cast<int32_t>(dword0C) <= 0)
+            return slot4();
+        if ((flags & 2u) != 0)
+            return slot4();
+        if ((reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D450))(self, ownerPtr, entry) & 0xFFu) == 0)
+            return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB30))(self, ownerPtr);
+        if ((flags & 1u) != 0)
+            return slot2();
+        /* 0x47BF7C */
+        flags09 = static_cast<uint8_t>(flags09 | 1);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, static_cast<uint32_t>(index0A), P->dword10);
+    }
+
+    if (kind != 0 && kind != 1 && kind != 7) {
+        /* 0x47BFC8: the default (kinds 2, 3, 6, 8 and the values above 8); the kind is cleared first */
+        kind08 = 0;
+        return slot4();
+    }
+
+    /* 0x47BC34: kinds 0, 1 and 7 pick the callback: 0x47BB20, 0x47BB30 or 0x47BB80 */
+    const uintptr_t callbackAddr = kind == 0 ? static_cast<uintptr_t>(0x0047BB20)
+                                             : (kind == 1 ? static_cast<uintptr_t>(0x0047BB30) : static_cast<uintptr_t>(0x0047BB80));
+    const auto callback = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(callbackAddr)(self, ownerPtr); };
+
+    if ((flags & 2u) != 0) {
+        /* 0x47BC5D */
+        index0A = 0;
+        return callback();
+    }
+
+    /* 0x47BC78: the flag is the clock at or above the stored clock (unsigned) */
+    bool geFlag = clock >= dword14;
+    uint32_t index = index0A;
+    uint32_t middle = 0;   /* edi: only read when index is not zero */
+    uint32_t dist = 0;     /* [esp+0x18]: only read when index is not zero */
+
+    if (index != 0) {
+        ObjectBase *const entry = StepObjectAt(index);
+        bool ok = entry != nullptr;
+        if (ok) {
+            /* the mask test of the player nibbles (0x807724 by the owner's player) */
+            const uint32_t k1 = entry->Player();
+            const int32_t testMask = static_cast<int32_t>(1u << k1) >> 1;
+            const uint32_t k2 = owner->Player();
+            ok = (reinterpret_cast<const uint32_t *>(0x00807724)[k2] & static_cast<uint32_t>(testMask)) != 0;
+        }
+        if (ok) {
+            ok = (reinterpret_cast<StepDistanceOkFn>(static_cast<uintptr_t>(0x0047B630))(entry, P->dword14) & 0xFFu) != 0;
+        }
+        if (ok) {
+            /* the distance from the owner (HexDistance of the differences; x is the low word, y the high word) */
+            const int32_t entryPos = static_cast<int32_t>(entry->pos);
+            const int32_t ownerPos = static_cast<int32_t>(owner->pos);
+            const int32_t dx = (entryPos & 0xFFFF) - (ownerPos & 0xFFFF);
+            const int32_t dy = (entryPos >> 16) - (ownerPos >> 16);
+            dist = static_cast<uint32_t>(game::map::HexDistance(dx, dy));
+            const bool cf = P->dword20 < dist;
+            const uint32_t sel = P->table28[static_cast<uint32_t>(entry->flags) & 0xFu];
+            middle = sel + (cf ? 0u : 10u);
+        } else {
+            /* 0x47BD1D: no target; the flag is set and the index is zero */
+            index = 0;
+            geFlag = true;
+        }
+    }
+
+    /* 0x47BD28 */
+    if ((flags & 1u) != 0) {
+        if (index != 0)
+            return slot2();
+        return callback();
+    }
+
+    if (geFlag) {
+        /* 0x47BD5E on the flag: the search 0x47D090 */
+        StepSearch search = {0, 0, 0, 0};
+        reinterpret_cast<StepSearchFn>(static_cast<uintptr_t>(0x0047D090))(self, ownerPtr, &search);
+        if (search.count == 0) {
+            dword14 = clock + 0x28;
+            index0A = 0;
+            return callback();
+        }
+        dword14 = clock + 0x14;
+        if (search.first <= 0xAu) {
+            index0A = 0;
+            return callback();
+        }
+        uint32_t eax = search.count;
+        if (index != 0) {
+            const bool c1 = !((2u * search.third) < dist);
+            const bool c2 = !(middle < search.first);
+            if (c1 && c2)
+                eax = index;
+        }
+        /* 0x47BDB6 */
+        flags09 = static_cast<uint8_t>(flags09 | 1);
+        index0A = static_cast<uint16_t>(eax);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, eax, P->dword10);
+    }
+
+    /* 0x47BDFE: no flag */
+    if (index != 0 && middle > 0xAu) {
+        flags09 = static_cast<uint8_t>(flags09 | 1);
+        return reinterpret_cast<StepSlot3Fn>(VFUNC(self, 3))(self, ownerPtr, index, P->dword10);
+    }
+    /* 0x47BE2D */
+    index0A = 0;
+    return callback();
+}
+
+/* 0x47BC10 (thiscall, three stack arguments; ret 0xC): the thunk. The eax of the StepState call is kept. */
+uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags)
+{
+    const uint32_t result = self->StepState(static_cast<game::simulation::CVehicle *>(owner), clock, flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC of this function */
+    return result;
 }

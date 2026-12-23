@@ -490,7 +490,7 @@ void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
         if (role->State() == 0)
             static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, ids[i]);
         else if (role->State() == 1 || role->State() == 2)
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(cell, ownerId, ids[i], key);
+            static_cast<game::ecosector::CEcoSector *>(cell)->AddTripleV1B8(ownerId, ids[i], key);
     }
     for (int32_t j = 1; j < 0x2B; ++j) {
         if (field180[j] != 0)

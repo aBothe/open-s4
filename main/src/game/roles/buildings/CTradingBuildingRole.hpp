@@ -630,6 +630,7 @@ void CC_THISCALL S4R_CTradingBuildingRole_SetPileStatesFive(game::roles::buildin
 void CC_THISCALL S4R_CTradingBuildingRole_TakeFromPiles(game::roles::buildings::CTradingBuildingRole *self, uint32_t unused, int32_t index, int32_t count); /* 0x441A20 (ret 0xC) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetShipField278(game::roles::buildings::CTradingBuildingRole *self, uint32_t shipId); /* 0x4418C0 (ret 4) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountsForIndexState4(game::roles::buildings::CTradingBuildingRole *self, int32_t index); /* 0x43E030 (ret 4) */
+void CC_CDECL S4R_DrawIconLine_4029C0(int32_t x0, int32_t y0, int32_t x1, int32_t y1); /* 0x4029C0 (cdecl, four arguments; ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_PlaceKeyOnPiles(game::roles::buildings::CTradingBuildingRole *self, int32_t key, int32_t count, uint32_t flag); /* 0x441150 (ret 0xC) */
 void CC_THISCALL S4R_CTradingBuildingRole_ServeCarrierGoods(game::roles::buildings::CTradingBuildingRole *self); /* 0x440F30 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_SetDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self, uint32_t id); /* 0x4417C0 (ret 4) */

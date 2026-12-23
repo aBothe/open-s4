@@ -40,15 +40,26 @@ public:
        id 1 (the carrier) gets the owner's slot 35 result for (1, the owner's word +8) as its target (CCarrierRole::SetSettlerTarget).
        Then the owner's record ring steps (CVehicle::StepRecordRing), on every path. The name is a guess. */
     void Slot4(uint32_t unusedA);
+
+    /* 0x47BC10 (thiscall, three stack arguments: the owner vehicle, the clock, the flags; ret 0xC): the state step of the
+       mixin (the name is a guess). It switches on the kind byte at +0x08 (0 to 8): kinds 0, 1 and 7 pick a callback
+       (0x47BB20, 0x47BB30 or 0x47BB80) and kind 4 calls 0x47BB30; kind 5 searches the object table and forwards to the
+       walker and the mixin's slots; the other kinds and the values above 8 call the mixin's slot 4. The eax left by the
+       original is the result of the last call it made; StepState returns the same value. Callees by address: the
+       callbacks, 0x47B630 (cdecl), 0x47D090, 0x47D4B0 and 0x47D450 (thiscall). See CCatapultMixin.cpp. */
+    uint32_t StepState(game::simulation::CVehicle *owner, uint32_t clock, uint32_t flags);
     /* 0x4639E0 (slot 10, thiscall, no argument, ret 0): a jump to NotifyOwnerObject (0x46E0D0) with the same this (the mixin's
        address, as the original passes it). Shared by the four other catapult kinds (their mixin vtables list it too). */
     void NotifyOwner();
 
     void    *vtbl;       /* +0x00 (owner +0xB0) */
-    uint8_t  pad04[0x0C - 0x04];
-    uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known) */
-    uint32_t dword10;    /* +0x10 (owner +0xC0): third argument of slot 0 */
-    uint8_t  pad14[0x18 - 0x14];
+    void    *table04;    /* +0x04: the object the state step reads (its +0x10, +0x14, +0x20 and the 16 dwords at +0x28); the name is not known */
+    uint8_t  kind08;     /* +0x08: the state kind (0 to 8) that StepState switches on */
+    uint8_t  flags09;    /* +0x09: bit 0 is set by StepState on the paths that change the state */
+    uint16_t index0A;    /* +0x0A: the object table index of the current target (0 when none) */
+    uint32_t dword0C;    /* +0x0C (owner +0xBC): second argument of the mixin's slot 0 (meaning not known); the count of StepState */
+    uint32_t dword10;    /* +0x10 (owner +0xC0): third argument of slot 0; a flags word that StepState reads */
+    uint32_t dword14;    /* +0x14: the clock of the state step (StepState stores the clock plus 0x14 or 0x28 here) */
     uint8_t  byte18;     /* +0x18 (owner +0xC8): LoadFromNeighbourPile runs while it is set */
     uint8_t  pad19[0x1C - 0x19];
     int32_t  targetId;   /* +0x1C (owner +0xCC): the object id of the target */
@@ -65,5 +76,6 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *
 void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags); /* 0x47BC10 (ret 0xC; eax kept) */
 
 #endif

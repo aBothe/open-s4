@@ -488,7 +488,7 @@ void game::simulation::CCatapult::Slot36()
     const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     if (this->HasNoFlag(ObjectFlags::Held)) {
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))0x0047BC10u)(&mixin, this, edi, flags);
+        mixin.StepState(this, edi, flags);
     }
 }
 

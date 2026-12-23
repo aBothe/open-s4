@@ -2,7 +2,7 @@
  * @file CSupplyKindMap.cpp
  * @brief CSupplyKindMap (CSupplyKindMap.hpp, guess: the std::map<int, int> of the supply priorities, MSVC6 _Tree layout, nil 0x779864)
  * @details
- *   Hooks: `Construct` (0x48CC50), `ConstructUnique` (0x48C520), `Destroy` (0x48C6F0), `Insert` (0x48CB60), `At` (0x48C5D0, `operator[]`), `Assign` (0x48CC80, `operator=`). Ported tree internals: NewNode (0x48EA90), EraseSubtree (0x48E0F0), CopySubtree (0x48E680), IncrementNode (0x48E1E0), DecrementNode (0x48EAC0); InitHeader is 0x48E130 and CopyElements is 0x48E000. Boundary, original: the tree internals 0x48DC00, 0x48E710, 0x48ED40.
+ *   Hooks: `Construct` (0x48CC50), `ConstructUnique` (0x48C520), `Destroy` (0x48C6F0), `Insert` (0x48CB60), `At` (0x48C5D0, `operator[]`), `Assign` (0x48CC80, `operator=`). Ported tree internals: NewNode (0x48EA90), EraseSubtree (0x48E0F0), CopySubtree (0x48E680), IncrementNode (0x48E1E0), DecrementNode (0x48EAC0); InitHeader is 0x48E130 and CopyElements is 0x48E000. Ported here too: `InsertAt` (0x48E710); the element copy is SupplyKindEntry::CopyEntry (0x48ED40, rebuilt). Boundary, original: the tree erase 0x48DC00.
  */
 
 /*
@@ -21,7 +21,45 @@ namespace {
 /* the tree internals of the map, still original */
 typedef SupplyKindNode Node;
 #define ORIG_48DC00_EraseNode   ((void (CC_THISCALL *)(CSupplyKindMap *, Node **, Node *))0x0048DC00)
-#define ORIG_48E710_InsertAt    ((Node **(CC_THISCALL *)(CSupplyKindMap *, Node **, Node *, Node *, const SupplyKindEntry *))0x0048E710)
+
+/* the left rotation around x of the insert fixup (inlined in 0x48E710, the same code as CSupplyKindTable::RotateLeft): the right
+   child y takes x's place under x's parent or the header, and x becomes y's left child */
+void RotateLeftAt(msvc6::Tree<Node> &tree, Node *x)
+{
+    Node *nil = SupplyKindMapNil::Node();
+    Node *y = x->right;
+    x->right = y->left;
+    if (y->left != nil)
+        y->left->parent = x;
+    y->parent = x->parent;
+    if (x == tree.head->parent)
+        tree.head->parent = y;
+    else if (x == x->parent->left)
+        x->parent->left = y;
+    else
+        x->parent->right = y;
+    y->left = x;
+    x->parent = y;
+}
+
+/* the mirror of RotateLeftAt: x's left child y takes x's place, and x becomes y's right child */
+void RotateRightAt(msvc6::Tree<Node> &tree, Node *x)
+{
+    Node *nil = SupplyKindMapNil::Node();
+    Node *y = x->left;
+    x->left = y->right;
+    if (y->right != nil)
+        y->right->parent = x;
+    y->parent = x->parent;
+    if (x == tree.head->parent)
+        tree.head->parent = y;
+    else if (x == x->parent->right)
+        x->parent->right = y;
+    else
+        x->parent->left = y;
+    y->right = x;
+    x->parent = y;
+}
 
 /* erase every element and leave the header empty: the inlined clear of 0x48C6F0 and 0x48CC80 */
 void Clear(CSupplyKindMap &self)
@@ -50,6 +88,91 @@ void Clear(CSupplyKindMap &self)
     }
 }
 
+}
+
+/* 0x48E710 (thiscall, four stack arguments: out, node, parent, entry; ret 0x10; eax = out): the _Tree insert at a position, the
+   map's copy of CSupplyKindTable::InsertAt: a red 0x18-byte node with nil children and a copy of the entry (SupplyKindEntry::CopyEntry,
+   0x48ED40), the size grows by one, the node goes under parent as CSupplyKindTable::InsertAt places it, then the fixup runs inline
+   and *out receives the new node. The original's frame is not reproduced: nothing in it throws. */
+SupplyKindNode **CSupplyKindMap::InsertAt(Node **out, Node *node, Node *parent, const SupplyKindEntry *entry)
+{
+    Node *const nil = SupplyKindMapNil::Node();
+    Node *const head = map.head;
+
+    Node *newNode = util::NewBytes<Node>(sizeof(Node));
+    newNode->parent = parent;
+    newNode->color = 0;
+    newNode->left = nil;
+    newNode->right = nil;
+    SupplyKindEntry::CopyEntry(&newNode->value, entry);
+    map.size += 1;
+
+    if (parent == head || node != nil || entry->kind < parent->value.kind) {
+        /* 0x48E784: the left child */
+        parent->left = newNode;
+        if (parent == head) {
+            /* 0x48E78D: the first node: the root and the rightmost */
+            head->parent = newNode;
+            head->right = newNode;
+        } else if (parent == head->left) {
+            head->left = newNode;
+        }
+    } else {
+        /* 0x48E774: the right child; the head's rightmost follows it */
+        parent->right = newNode;
+        if (parent == head->right)
+            head->right = newNode;
+    }
+
+    /* 0x48E79E: the fixup, the same loop as in the table's insert */
+    Node *x = newNode;
+    while (x != head->parent) {
+        Node *const p = x->parent;
+        if (p->color != 0)
+            break;
+        Node *const g = p->parent;
+        if (p == g->left) {
+            Node *const uncle = g->right;
+            if (uncle->color == 0) {
+                /* 0x48E7DA: red uncle */
+                p->color = 1;
+                uncle->color = 1;
+                g->color = 0;
+                x = g;
+            } else {
+                /* 0x48E7EE: black uncle; the inner child is rotated outward first */
+                if (x == p->right) {
+                    x = p;
+                    RotateLeftAt(map, x);
+                }
+                x->parent->color = 1;
+                x->parent->parent->color = 0;
+                RotateRightAt(map, x->parent->parent);
+            }
+        } else {
+            /* 0x48E894: p is the right child of g */
+            Node *const uncle = g->left;
+            if (uncle->color == 0) {
+                p->color = 1;
+                uncle->color = 1;
+                g->color = 0;
+                x = g;
+            } else {
+                /* 0x48E8B8: black uncle */
+                if (x == p->left) {
+                    x = p;
+                    RotateRightAt(map, x);
+                }
+                x->parent->color = 1;
+                x->parent->parent->color = 0;
+                RotateLeftAt(map, x->parent->parent);
+            }
+        }
+    }
+    head->parent->color = 1;    /* 0x48E95B: the root is black */
+
+    *out = newNode;
+    return out;
 }
 
 /* 0x48EA90 (stdcall, ret 8; the ecx it is given is not read): operator new of 0x18 bytes, then parent (+4) and colour (+0x14) */
@@ -263,7 +386,7 @@ SupplyInsertResult<SupplyKindNode> *CSupplyKindMap::Insert(SupplyInsertResult<Su
             return result;
         }
     }
-    result->node = *ORIG_48E710_InsertAt(this, &slot, node, parent, entry);
+    result->node = *InsertAt(&slot, node, parent, entry);
     result->inserted = 1;
     return result;
 }
@@ -348,6 +471,14 @@ CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(CSupplyKindMap *self, cons
 game::ecosector::supply::SupplyKindNode *CC_STDCALL S4R_CSupplyKindMap_NewNode(game::ecosector::supply::SupplyKindNode *parent, int color)
 {
     return game::ecosector::supply::CSupplyKindMap::NewNode(parent, color);
+}
+
+SupplyKindNode **CC_THISCALL S4R_CSupplyKindMap_InsertAt(CSupplyKindMap *self, SupplyKindNode **out, SupplyKindNode *node,
+                                                         SupplyKindNode *parent, const SupplyKindEntry *entry)
+{
+    SupplyKindNode **r = self->InsertAt(out, node, parent, entry);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 void CC_THISCALL S4R_CSupplyKindMap_EraseSubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *node)

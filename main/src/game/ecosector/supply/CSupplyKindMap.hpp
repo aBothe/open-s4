@@ -37,6 +37,9 @@ struct CSupplyKindMap {
        elements of source. */
     void CopyElements(const CSupplyKindMap &source);
 
+    /* 0x48E710 (thiscall, four stack arguments: the result slot out, the node, the parent and the entry; ret 0x10; eax = out):
+       the insert at a position of the tree, with the red-black fixup inline. Writes the new node to *out and returns out */
+    SupplyKindNode **InsertAt(SupplyKindNode **out, SupplyKindNode *node, SupplyKindNode *parent, const SupplyKindEntry *entry);
     /* 0x48EA90 (stdcall, two stack arguments: the parent node and the colour; ret 8; ecx is not read): a new 0x18-byte node with
        its parent at +4 and its colour at +0x14. The left, right and value fields are left as allocated. */
     static SupplyKindNode *NewNode(SupplyKindNode *parent, int color);
@@ -70,6 +73,9 @@ int *CC_THISCALL S4R_CSupplyKindMap_At(game::ecosector::supply::CSupplyKindMap *
 game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(game::ecosector::supply::CSupplyKindMap *self,
     const game::ecosector::supply::CSupplyKindMap *source);                                       /* 0x48CC80 */
 
+game::ecosector::supply::SupplyKindNode **CC_THISCALL S4R_CSupplyKindMap_InsertAt(game::ecosector::supply::CSupplyKindMap *self,
+    game::ecosector::supply::SupplyKindNode **out, game::ecosector::supply::SupplyKindNode *node,
+    game::ecosector::supply::SupplyKindNode *parent, const game::ecosector::supply::SupplyKindEntry *entry); /* 0x48E710 (ret 0x10) */
 game::ecosector::supply::SupplyKindNode *CC_STDCALL S4R_CSupplyKindMap_NewNode(game::ecosector::supply::SupplyKindNode *parent, int color); /* 0x48EA90 */
 void CC_THISCALL S4R_CSupplyKindMap_EraseSubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *node);    /* 0x48E0F0 */
 game::ecosector::supply::SupplyKindNode *CC_THISCALL S4R_CSupplyKindMap_CopySubtree(game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyKindNode *src, game::ecosector::supply::SupplyKindNode *parent); /* 0x48E680 */

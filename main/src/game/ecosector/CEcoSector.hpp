@@ -103,6 +103,8 @@ public:
     /* 0x49A8A0 (thiscall, two stack arguments: the object id and the kind; ret 8): the id leaves its slot (Remove), the settler's
        role (CSettler::role) gets virtual slot 29 with the kind (its answer is not used), then word22 goes up by one */
     void MoveToSlot(uint32_t id, int32_t kind);
+    /* 0x49BF80 (thiscall, no arguments; ret 0): one pass over the five kinds of the table at 0x64FFB0 with the flags at +0x2A4 (see the .cpp) */
+    void ProcessPendingKinds();
     /* 0x49A8D0 (thiscall, one stack argument: the object id; ret 4): the counterpart of MoveToSlot. The role of the object (+0x64) gets
        virtual slot 29 with 0 (the answer is dropped), then word22 goes down by one when it is not zero. Does not unlink the id. */
     void LeaveSlot(uint32_t id);
@@ -141,6 +143,9 @@ public:
     /* 0x49AB10 (thiscall, two stack arguments: the owner and the id; ret 8; returns al): the same as AddOwnerKeyEntry on v1A8, with
        FindPairV1A8 (0x49B4E0) as the search. See CEcoSector_PairInsert.cpp. */
     bool AddPairV1A8(uint32_t owner, uint32_t id);
+    /* 0x49ADA0 (thiscall, three stack arguments: the owner, the id and the value; ret 0xC; returns al): the 12-byte record
+       (owner, id, value) is appended to v1B8 unless FindTripleV1B8 finds one; true when it was appended. See CEcoSector_PairInsert.cpp. */
+    bool AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value);
 
     /* 0x49D980 (thiscall, one argument: the pile; ret 4): does nothing for a null pile. Otherwise 0x49B360 (thiscall, one argument:
        the pile, not rebuilt) gives a value; when it is nonzero, ProduceEntry runs with the pile's id and that value.
@@ -286,6 +291,7 @@ void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoS
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
 uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_MoveToSlot(game::ecosector::CEcoSector *self, uint32_t id, int32_t kind); /* 0x49A8A0 (ret 8) */
+void CC_THISCALL S4R_CEcoSector_ProcessPendingKinds(game::ecosector::CEcoSector *self); /* 0x49BF80 (ret 0) */
 void CC_THISCALL S4R_CEcoSector_LeaveSlot(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49A8D0 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_NearestFlagged(game::ecosector::CEcoSector *self, int32_t slot, int32_t x, int32_t y); /* 0x49B870 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoSector_ClaimNearest(game::ecosector::CEcoSector *self, uint32_t objectId, int32_t kind); /* 0x49B8F0 (ret 8) */
@@ -304,5 +310,6 @@ int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B0D0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddPairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AB10 (ret 8) */
+uint8_t CC_THISCALL S4R_CEcoSector_AddTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49ADA0 (ret 0xC) */
 
 #endif
