@@ -15,6 +15,7 @@
  */
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
+#include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -373,21 +374,17 @@ bool CGuiEventHandler::SetNoticeText(uint32_t which)
 
 namespace {
 
-/* the menu object at 0xA18278 and its counter at 0xA30C7C (neither is named yet); the callees are thiscall on the object */
-void *MenuObject() { return reinterpret_cast<void *>(0x00A18278); }
-/* 0x562360 (thiscall, two stack arguments; ret 8) */
-void MenuAdd(uint32_t a, uint32_t b) { ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00562360)(MenuObject(), a, b); }
-/* 0x562420 (thiscall, one stack argument; ret 4): the argument is the counter minus one */
-void MenuLast() { ((void (CC_THISCALL *)(void *, int32_t))0x00562420)(MenuObject(), GAME_VAR(int32_t, 0x00A30C7C) - 1); }
-/* 0x5624C0 (thiscall, one stack argument; ret 4) */
-void MenuCall5624C0(uint32_t a) { ((void (CC_THISCALL *)(void *, uint32_t))0x005624C0)(MenuObject(), a); }
-/* 0x562540 (thiscall, no arguments; ret 0): stores 0 at object+0x18A04 and -1 at object+0x18A00 */
-void MenuReset() { ((void (CC_THISCALL *)(void *))0x00562540)(MenuObject()); }
+/* the menu item list (CMenuItemList, 0xA18278): the refresh shows the last item, the one at count - 1 */
+void MenuLast()
+{
+    CMenuItemList &menu = CMenuItemList::Instance();
+    menu.Refresh(menu.count - 1);
+}
 
 } /* namespace */
 
 /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax). Messages 0x264 and 0x265 add the pair (lParam,
- * wParam) and then call MenuLast. 0x266 calls 0x5624C0 with wParam. 0x267, 0x268, 0x279 and 0x27A call MenuReset, then, when
+ * wParam) and then call MenuLast. 0x266 calls 0x5624C0 with wParam. 0x267, 0x268, 0x279 and 0x27A call CMenuItemList::Reset, then, when
  * wParam is not null, add one pair per unit of the low word of lParam from the array at wParam (pair[1] first, then pair[0]),
  * then MenuLast. Other types do nothing. The original's dispatch is a jump table: type - 0x264 indexes a byte table at 0x5629E0. */
 void CGuiEventHandler::MenuMessage(const engine::CEvn_Event *message)
@@ -399,22 +396,22 @@ void CGuiEventHandler::MenuMessage(const engine::CEvn_Event *message)
     switch (message->type) {
     case 0x264:
     case 0x265:
-        MenuAdd(lParam, wParam);
+        CMenuItemList::Instance().Add(lParam, reinterpret_cast<const char *>(wParam));
         MenuLast();
         return;
     case 0x266:
-        MenuCall5624C0(wParam);
+        CMenuItemList::Instance().RemoveAt(static_cast<int32_t>(wParam));
         return;
     case 0x267:
     case 0x268:
     case 0x279:
     case 0x27A: {
-        MenuReset();
+        CMenuItemList::Instance().Reset();
         const uint32_t *pair = reinterpret_cast<const uint32_t *>(wParam);
         if (pair == NULL)
             return;
         for (uint32_t i = 0; i < (lParam & 0xFFFF); ++i, pair += 2)
-            MenuAdd(pair[1], pair[0]);
+            CMenuItemList::Instance().Add(pair[1], reinterpret_cast<const char *>(pair[0]));
         MenuLast();
         return;
     }

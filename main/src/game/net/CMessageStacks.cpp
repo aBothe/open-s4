@@ -14,10 +14,6 @@ using engine::CEvn_Logic;
 using game::net::CMessageStack;
 using game::net::CMessageStacks;
 
-/* the callees of the original that are not rebuilt, called by their address */
-#define CMessageStack_Ctor_Original   ((CMessageStack *(CC_THISCALL *)(void *))0x0057D4B0)  /* thiscall, no argument; returns this */
-#define CMessageStack_Append_Original ((uint32_t(CC_THISCALL *)(void *, CEvn_Logic *))0x0057D580) /* thiscall, one argument (the event); ret 4; eax = timeGetTime() */
-
 /* the x87 helpers of the original: _CIpow (0x5B060A, no C++ equivalent is used: the chain is repeated instruction by
  * instruction) and _ftol (util/Ftol.hpp). The global 0x66480C is the int that g_syncPlayerMask names in CStateGame_Run.cpp. */
 static void *const kCIpow = (void *)0x005B060A;
@@ -68,7 +64,7 @@ bool CMessageStacks::MakeStacks()
             void          *block = game_new(0x1C);
             CMessageStack *made  = NULL;
             if (block)
-                made = CMessageStack_Ctor_Original(block);
+                made = reinterpret_cast<CMessageStack *>(block)->Construct();
             *At(channel, player) = made;
         }
     }
@@ -92,7 +88,7 @@ uint32_t CMessageStacks::AddEvent(CEvn_Logic *ev)
                   static_cast<int>(ev->handled));
         return 1u;
     }
-    const uint32_t stamp = CMessageStack_Append_Original(*At(diff, index), ev);
+    const uint32_t stamp = (*At(diff, index))->Append(ev);
     return (stamp & 0xFFFFFF00u) | 1u;
 }
 
@@ -135,6 +131,82 @@ CMessageStacks *CC_THISCALL S4R_CMessageStacks_Construct(CMessageStacks *self, i
 int CC_THISCALL S4R_CMessageStacks_SetTimers(CMessageStacks *self, int players, uint32_t delay)
 {
     const int r = self->SetTimers(players, delay);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x57E110 (thiscall, no argument; ret 0; returns true). For each player: the first channel's stack is saved, the channels 0 .. n-2
+ * take the next channel's stack, the saved one goes to channel n-1 (state -1, then CMessageStack::Clear, 0x57D720). The original reads
+ * the channel count again at each step; with a channel count below 2 there is no copy. */
+bool CMessageStacks::ShiftChannels()
+{
+    for (int pl = 0; pl < players; ++pl) {
+        CMessageStack *const first = *At(0, pl);
+        for (int ch = 0; ch < channels - 1; ++ch)
+            *At(ch, pl) = *At(ch + 1, pl);
+        *At(channels - 1, pl) = first;
+        CMessageStack *const last = *At(channels - 1, pl);
+        last->state               = -1;
+        last->Clear();
+    }
+    return true;
+}
+
+/* 0x57E180 (thiscall, one stack argument: the channel; ret 4; returns al). The stacks come from 0x57E0E0 (not rebuilt; it returns
+ * the stack of (channel, player) with the player taken as a byte). False at the first player whose stack has a count. */
+bool CMessageStacks::ChannelEmpty(int channel)
+{
+    for (int pl = 0; pl < players; ++pl) {
+        CMessageStack *const s = ((CMessageStack *(CC_THISCALL *)(void *, int, int))0x0057E0E0)(this, channel, pl);
+        if (s->count != 0)
+            return false;
+    }
+    return true;
+}
+
+/* 0x57E350 (thiscall, two stack arguments: the tick, the mask pointer; ret 8; returns al). The original keeps its result byte in the
+ * first argument's slot, starting at 1. diff = tick - tick658 and now = timeGetTime() are taken first. For each player with a flag-0
+ * channel-0 stack, the stack at (diff, player) is checked by 0x57D790 (not rebuilt, returns al); when the check fails, the result is 0
+ * and the player's bit is set in *mask (the mask is not cleared). The original then reads the row-1 stack's stamp and compares
+ * 71 * reserved08 + stamp with now (unsigned, jae skips): on the taken branch it sets the same bit again, so nothing changes. That
+ * comparison is kept here as the reads it makes; the result is not used. */
+bool CMessageStacks::CheckTick(int tick, uint32_t *mask)
+{
+    const int      diff = tick - tick658;
+    const uint32_t now  = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    bool           ok   = true;
+    for (int pl = 0; pl < players; ++pl) {
+        CMessageStack *const row0 = *At(0, pl);
+        if (row0->flag != 0)
+            continue;
+        CMessageStack *const s = *At(diff, pl);
+        if (((bool (CC_THISCALL *)(void *))0x0057D790)(s))
+            continue;
+        ok = false;
+        *mask |= 1u << pl;
+        const uint32_t timeout = static_cast<uint32_t>(reserved08) * 71u + (*At(1, pl))->stamp18;
+        (void)(timeout < now); /* the original sets the same bit again here: no change */
+    }
+    return ok;
+}
+
+bool CC_THISCALL S4R_CMessageStacks_ShiftChannels(CMessageStacks *self)
+{
+    const bool r = self->ShiftChannels();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CMessageStacks_ChannelEmpty(CMessageStacks *self, int channel)
+{
+    const bool r = self->ChannelEmpty(channel);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CMessageStacks_CheckTick(CMessageStacks *self, int tick, uint32_t *mask)
+{
+    const bool r = self->CheckTick(tick, mask);
     S4R_NO_TAIL_JUMP();
     return r;
 }

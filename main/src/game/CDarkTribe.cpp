@@ -316,8 +316,8 @@ uint32_t CDarkTribe::Slot2(uint32_t id)
    CDecoObjects::TestKindCells(x, y, k, 0, 0) holds, CDecoObjects::MarkCell(x, y, k, t, 1) runs; otherwise the event sender
    (CLogic::Current() + 0x24, its virtual slot 4) gets (0x40, 0x45, x, y, 0, 0, 0). Then the cell's flag bit 0x04 gets the
    flag's low byte (set when nonzero) unless it has that value already, and the engine's SetDarkLand runs (stdcall, the engine
-   first, then x, y and the flag). The helper 0x4105E0 (thiscall on the deco manager, three arguments x, y, 0; ret 0xC; not
-   rebuilt) runs before the cell test. */
+   first, then x, y and the flag). The helper 0x4105E0 (CDecoObjects::RemoveCellObject, three arguments x, y, 0; ret 0xC)
+   runs before the cell test. */
 void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
     ObjectBase *obj = CObjectList::Instance()[id];
@@ -336,8 +336,8 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
         : game::simulation::CDecoObject::LookupTableKeySecond(static_cast<int32_t>(type));
 
     game::simulation::CDecoObjects &decos = game::simulation::CDecoObjects::Instance();
-    /* 0x004105E0 (thiscall on the deco manager 0x682A38, three arguments x, y and 0; ret 0xC; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004105E0)(&decos, x, y, 0u);
+    /* 0x004105E0: the deco manager's RemoveCellObject (x, y, flag 0); the result is not read here */
+    decos.RemoveCellObject(static_cast<int32_t>(x), static_cast<int32_t>(y), 0u);
     if (k > 0 && decos.TestKindCells(static_cast<int32_t>(x), static_cast<int32_t>(y), static_cast<uint32_t>(k), 0u, 0u)) {
         decos.MarkCell(static_cast<int32_t>(x), static_cast<int32_t>(y), k, static_cast<int32_t>(t), 1);
     } else {

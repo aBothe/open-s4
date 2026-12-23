@@ -24,6 +24,7 @@
 #include "game/script/SScriptRefs.hpp"
 #include "game/script/SScriptHandlers.hpp"
 #include "game/CGameType.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 
 using game::script::CGameScriptManager;
@@ -405,6 +406,48 @@ static const uint32_t *TeamPlayers(int team)
     return reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008077B0u + static_cast<uint32_t>(team - 1) * 0x20u));
 }
 
+/* 0x485090 (cdecl, one argument (the player); ret 0): the building lists (the object at 0x6E4F80) answer ReachedFlaggedCount
+   (0x428250, rebuilt) with the limit 1, and the result is negated: true when the player has no such object. The original's eax
+   is exactly 0 or 1 (neg al / sbb / inc), so the result is returned as a bool here and widened by the thunk. */
+bool CC_CDECL CGameScriptManager::PlayerHasNoListedBuilding(int player)
+{
+    const uint8_t reached = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().ReachedFlaggedCount(player, 1));
+    return reached == 0;
+}
+
+/* the entry of the name table of 0x484B90: the value, then the name (a pointer), eight bytes per entry */
+namespace {
+struct NameTableEntry {
+    int32_t     value; /* +0 */
+    const char *name;  /* +4 */
+};
+static_assert(sizeof(NameTableEntry) == 8, "a name table entry is eight bytes");
+}
+
+/* 0x484B90 (cdecl, one argument (the name); ret 0): the entries of the table at 0x5CC9D8 are compared in order (the name is
+   compared byte by byte up to its terminator, with each entry's name). The first equal entry gives its value; with no equal
+   entry, or a null or empty name, the result is 0xEFC. The table holds 0xEFC entries (0x5CC9D8 .. 0x5D41BC): the original's two
+   loops are one loop over the contiguous entries. */
+int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
+{
+    static constexpr unsigned kNotFound = 0xEFCu;
+    static constexpr unsigned kEntries = 0xEFCu;
+    if (name == nullptr || *name == '\0')
+        return static_cast<int>(kNotFound);
+    const NameTableEntry *table = reinterpret_cast<const NameTableEntry *>(static_cast<uintptr_t>(0x005CC9D8u));
+    for (unsigned i = 0; i < kEntries; i++) {
+        const char *a = name;
+        const char *b = table[i].name;
+        while (*a == *b && *a != '\0') {
+            a++;
+            b++;
+        }
+        if (*a == *b)
+            return table[i].value;
+    }
+    return static_cast<int>(kNotFound);
+}
+
 /* 0x4850B0 (cdecl, no arguments; ret 0): every player (1 .. the count at 0x8076D0) whose state flag is odd, and for whom
    0x485090 (the building lists 0x428250 with limit 1, negated) answers nonzero, gets its first dword changed to
    ((x - 0x536034CF) | 1) + 0x536034CF, and the event 0x38 (the player, 0) is sent. The name is a guess from the use.
@@ -416,7 +459,7 @@ void CC_CDECL CGameScriptManager::SendPlayerStateEvents()
         uint8_t *rec = PlayerRecord(static_cast<uint32_t>(i));
         if (((static_cast<uint32_t>(*rec) - 1u) & 1u) != 0)  /* the flag is even: skip */
             continue;
-        if (((int (CC_CDECL *)(int))0x00485090)(i) == 0)
+        if (!PlayerHasNoListedBuilding(i))
             continue;
         uint32_t *head = reinterpret_cast<uint32_t *>(rec);
         *head = ((*head - 0x536034CFu) | 1u) + 0x536034CFu;
@@ -435,8 +478,8 @@ void CC_CDECL CGameScriptManager::SendPlayerStateEvents()
    Without the winner event the result is false. The name is a guess. The EH frame of the original is not reproduced. */
 bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
 {
-    const int first = ((int (CC_CDECL *)(const char *))0x00484B90)(a);
-    const int second = ((int (CC_CDECL *)(const char *))0x00484B90)(b);
+    const int first = LookupNameValue(a);
+    const int second = LookupNameValue(b);
     const uint32_t idA = first != 0xEFC ? static_cast<uint32_t>(first) : 0u;
     const uint32_t idB = second != 0xEFC ? static_cast<uint32_t>(second) : 0u;
     const uint32_t packed = (idB << 16) | idA;
@@ -519,6 +562,22 @@ void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents()
 bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b)
 {
     const bool result = game::script::CGameScriptManager::CheckVictory(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x485090 (cdecl, one argument; ret 0): the thunk; the result is 0 or 1 in the whole eax */
+int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player)
+{
+    const int result = game::script::CGameScriptManager::PlayerHasNoListedBuilding(player) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x484B90 (cdecl, one argument; ret 0): the thunk of LookupNameValue */
+int CC_CDECL S4R_CGameScriptManager_LookupNameValue(const char *name)
+{
+    const int result = game::script::CGameScriptManager::LookupNameValue(name);
     S4R_NO_TAIL_JUMP();
     return result;
 }

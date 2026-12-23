@@ -91,13 +91,12 @@ uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
     return (queued & 0xFFFFFF00u) | 1u;
 }
 
-/* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out). The host's next event goes into out through 0x57A2F0
- * (CGameHost, thiscall, one stack argument, ret 4; not rebuilt: it takes the message stacks at +0x14 and calls their 0x57DFD0). The
- * original leaves ecx at 0 on return (a saved copy is restored from the stack); no caller reads ecx. */
+/* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out). The host's next event goes into out through
+ * CGameHost::NextEvent (0x57A2F0, thiscall, one stack argument, ret 4). The original leaves ecx at 0 on return (a saved copy is
+ * restored from the stack); no caller reads ecx. */
 engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
 {
-    ((void (CC_THISCALL *)(void *, engine::CEvn_Logic *))0x0057A2F0)(host, out);
-    return out;
+    return host->NextEvent(out);
 }
 
 /* two dwords the constructor copies into the object (+0x10, +0x14); the original uses them nowhere else in the code

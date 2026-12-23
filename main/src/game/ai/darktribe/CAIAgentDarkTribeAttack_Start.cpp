@@ -27,10 +27,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/simulation/ObjectIds.hpp"
-
-/* 0x5087A0 (cdecl, four stack arguments: the player, x, y, mode; ret 0): FlyingEntityBuckets::FindNearest (0x46F4C0) with the
-   owner's bucket 1, the position x and y and the mask 2 when the mode's low byte is not zero, else 0. Not rebuilt; by address. */
-#define FUN_005087A0_FindNearest ((uint32_t (CC_CDECL *)(uint32_t player, uint32_t x, uint32_t y, uint32_t mode))0x005087A0)
+#include "game/simulation/FlyingEntityBuckets.hpp"
 
 namespace {
 
@@ -44,6 +41,16 @@ uint32_t CallOrderSlot(game::ai::taskforce::CAITaskForce *node, uint32_t a, uint
 } /* namespace */
 
 namespace game::ai::darktribe {
+
+/* 0x5087A0 (cdecl, four stack arguments: player, x, y, mode; ret 0; eax is the result). The FlyingEntityBuckets of the global at
+   0x732BC0 is searched with owner = player, sub 1, the position (x, y) and the mask 2 when the low byte of mode is not zero, else 0.
+   The original's frame has no EH. */
+uint32_t CAIAgentDarkTribeAttack::NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode)
+{
+    const unsigned mask = (static_cast<uint8_t>(mode) != 0) ? 2u : 0u;
+    return static_cast<uint32_t>(GAME_VAR(game::simulation::FlyingEntityBuckets, 0x00732BC0)
+        .FindNearest(static_cast<int>(player), 1, static_cast<int>(x), static_cast<int>(y), mask));
+}
 
 /* 0x5023F0 (thiscall, two stack arguments: mode, flag; ret 8). See the file comment. */
 uint32_t CAIAgentDarkTribeAttack::StartAttack(uint32_t mode, uint32_t flag)
@@ -87,7 +94,7 @@ uint32_t CAIAgentDarkTribeAttack::StartAttack(uint32_t mode, uint32_t flag)
         return 0;
 
     const uint32_t player = ownerSector->PlayerIndex();
-    const uint32_t id = FUN_005087A0_FindNearest(player, x, static_cast<uint32_t>(y), mode);
+    const uint32_t id = NearestFlyingObject(player, x, static_cast<uint32_t>(y), mode);
     if (id == 0)
         return 0;
 
@@ -131,6 +138,14 @@ uint32_t CAIAgentDarkTribeAttack::StartAttack(uint32_t mode, uint32_t flag)
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_StartAttack(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode, uint32_t flag)
 {
     const uint32_t result = self->StartAttack(mode, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x5087A0: thunk to CAIAgentDarkTribeAttack::NearestFlyingObject (cdecl, four stack arguments, ret 0) */
+uint32_t CC_CDECL S4R_CAIAgentDarkTribeAttack_NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode)
+{
+    const uint32_t result = game::ai::darktribe::CAIAgentDarkTribeAttack::NearestFlyingObject(player, x, y, mode);
     S4R_NO_TAIL_JUMP();
     return result;
 }

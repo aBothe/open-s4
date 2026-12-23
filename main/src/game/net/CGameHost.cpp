@@ -88,19 +88,19 @@ bool CGameHost::TickReady(bool commit)
     /* the sync mask (0x66480C, the player bits) against tick658: only with deliverAsync */
     if ((GAME_VAR(uint32_t, 0x0066480C) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
         uint32_t mask = 0;
-        if (!((bool (CC_THISCALL *)(void *, int, uint32_t *))0x0057E350)(stacks, Tick2() + 1, &mask)) {
+        if (!stacks->CheckTick(Tick2() + 1, &mask)) {
             ((void (CC_THISCALL *)(void *, int))0x00579750)(this, static_cast<int>(mask));
             return false;
         }
     }
-    if (!((bool (CC_THISCALL *)(void *, int))0x0057E180)(stacks, 0)) {
+    if (!stacks->ChannelEmpty(0)) {
         if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
                 1, reinterpret_cast<const char *>(0x00663D10), 0xBCA, reinterpret_cast<const char *>(0x006640F0)) == 1)
             __asm__ volatile("int3");
         return false;
     }
     if (commit) {
-        ((void (CC_THISCALL *)(void *))0x0057E110)(stacks);
+        stacks->ShiftChannels();
         stacks->tick658++;
         stacks->tick654++;
         unk40 = 0;
@@ -393,6 +393,66 @@ int CC_CDECL S4R_CGameHost_AILevel()
     return level;
 }
 
+/* 0x57A2F0 (thiscall, one stack argument: out; ret 4; returns out). The message stacks are at +0x14 (ecx); their 0x57DFD0 (thiscall,
+ * one stack argument, ret 4; not rebuilt) fills out. The original's zero store to a dead slot is not kept. */
+engine::CEvn_Logic *CGameHost::NextEvent(CEvn_Logic *out)
+{
+    ((void (CC_THISCALL *)(void *, CEvn_Logic *))0x0057DFD0)(stacks, out);
+    return out;
+}
+
+engine::CEvn_Logic *CC_THISCALL S4R_CGameHost_NextEvent(CGameHost *self, CEvn_Logic *out)
+{
+    CEvn_Logic *const r = self->NextEvent(out);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x57C070 (thiscall, two stack arguments: out, node; ret 8; returns out). The list object is at +0x118: its sentinel is at +0x11C and its
+ * count at +0x120 (queueCount). The node is unlinked; the payload at node + 8 gets slot 2 with flag 0 (the thiscall call of the original,
+ * one stack argument, ret 4, presumed as the caller does not clean up); the node is deleted; the count goes down; *out = the old next. */
+CGameHost::QueueNode **CGameHost::EraseQueueNode(QueueNode **out, QueueNode *node)
+{
+    QueueNode *const next = node->next;
+    node->prev->next      = next;
+    next->prev            = node->prev;
+    void *const payload   = node->event;
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(payload, 2))(payload, 0);
+    game_delete(node);
+    queueCount--;
+    *out = next;
+    return out;
+}
+
+game::net::CGameHost::QueueNode **CC_THISCALL S4R_CGameHost_EraseQueueNode(CGameHost *self, CGameHost::QueueNode **out, CGameHost::QueueNode *node)
+{
+    CGameHost::QueueNode **const r = self->EraseQueueNode(out, node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x57BFD0 (thiscall, two stack arguments: out, node; ret 8; returns out). The list object is at +0x10C: its sentinel is at +0x110 and its
+ * count at +0x114 (listBCount). The node is unlinked and deleted (no payload call); the count goes down; *out = the old next. */
+void **CGameHost::EraseListBNode(void **out, void *node)
+{
+    void **const n    = static_cast<void **>(node);
+    void *const  next = n[0];
+    void *const  prev = n[1];
+    static_cast<void **>(prev)[0] = next;
+    static_cast<void **>(next)[1] = prev;
+    game_delete(node);
+    listBCount--;
+    *out = next;
+    return out;
+}
+
+void **CC_THISCALL S4R_CGameHost_EraseListBNode(CGameHost *self, void **out, void *node)
+{
+    void **const r = self->EraseListBNode(out, node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* the operator delete of the original (cdecl, one argument) */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
 
@@ -442,8 +502,8 @@ void CGameHost::DestructBody()
     while (node != sentinel) {
         QueueNode *const victim = node;
         node                    = node->next;
-        uint32_t         iter[2] = {0, 0};
-        ((void (CC_THISCALL *)(void *, void *, void *))0x0057C070)(reinterpret_cast<uint8_t *>(this) + 0x118, iter, victim);
+        QueueNode        *iter  = NULL;
+        EraseQueueNode(&iter, victim);
     }
     OPERATOR_DELETE(queueSentinel);
     queueSentinel = NULL;
@@ -454,8 +514,8 @@ void CGameHost::DestructBody()
     while (nodeB != sentinelB) {
         void *const victimB = nodeB;
         nodeB               = *static_cast<void **>(victimB);
-        uint32_t    iterB[2] = {0, 0};
-        ((void (CC_THISCALL *)(void *, void *, void *))0x0057BFD0)(reinterpret_cast<uint8_t *>(this) + 0x10C, iterB, victimB);
+        void       *iterB   = NULL;
+        EraseListBNode(&iterB, victimB);
     }
     OPERATOR_DELETE(listBHead);
     listBHead  = NULL;

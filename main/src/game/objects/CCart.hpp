@@ -281,8 +281,12 @@ public:
        the dword at +0xA8; otherwise 0. The name is a guess from the behaviour. */
     int32_t GetValueA8(uint32_t gate) const;
 
+    /* 0x45FA90 (thiscall, no arguments; ret 0): the bare destructor body of CCart (the name is a guess). It frees the garrison
+       slot and plan blocks and runs CVehicle::DestroyBase (0x469250); see CCart.cpp. */
+    void DestructorBody();
+
     /* 0x45FA60 (thiscall, one argument, the flags; ret 4). Virtual slot 2 of CCart: the scalar deleting destructor. The destructor body
-       0x45FA90 (the CCart destructor, not rebuilt) runs first, by address. Then, when bit 1 of flags is set, the object is freed through
+       DestructorBody (0x45FA90) runs first. Then, when bit 1 of flags is set, the object is freed through
        0x4609F0 (cdecl, the pool free list). It returns this. */
     CCart *DeletingDestructor(unsigned flags);
 
@@ -445,6 +449,7 @@ void CC_THISCALL S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t i
 int32_t CC_THISCALL S4R_CCart_GetObjectIdA(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value);
 game::simulation::CCart *CC_THISCALL S4R_CCart_DeletingDestructor(game::simulation::CCart *self, unsigned flags);
+void CC_THISCALL S4R_CCart_DestructorBody(game::simulation::CCart *self); /* 0x45FA90 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CCart_ReadGlobal62C114(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NoOp38(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NoOp45(game::simulation::CCart *self, uint32_t arg);

@@ -187,6 +187,115 @@ int CC_CDECL S4R_StatValueB(int player)
     return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70 + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
 }
 
+/* 0x4B7310 (cdecl, two arguments: the player and the slot; ret 0). The player must be in 1..NumPlayers and the slot in 0..7, else
+   the value is 1. The coded word is the dword at 0x7D1B78 + 4 * (slot + 36 * player), i.e. +0x10 + 4 * slot of the player's record,
+   XOR the key (-1 - slot) * 0x6CB89CBB. The decoded value is returned when it is at least 1, else 1. */
+int32_t game::statistics::CStatistic::SlotWordOrOne(uint32_t player, uint32_t slot)
+{
+    if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()))
+        return 1;
+    if (slot >= 8u)
+        return 1;
+    const uint32_t key = (0xFFFFFFFFu - slot) * 0x6CB89CBBu;
+    const uint32_t word = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D1B78u + 4u * (slot + 36u * player)));
+    const int32_t value = static_cast<int32_t>(word ^ key);
+    return value >= 1 ? value : 1;
+}
+
+/* 0x4B7540 (cdecl, three arguments: the player, the slot and the flags; ret 0). Returns 0 when the player (1..NumPlayers), the table
+   index of the race (the dword at 0x7D19B4 + 0x30 * player, below 5) or the slot (below 8) is out of range, and 99 when flags bit 0
+   is set. Otherwise the count is cached in the record (0x7D1B68 + 0x90 * player) at +0x50 + 4 * slot: when the word at +0 has bit 0
+   set, that bit is cleared and the eight cached counts become -1; a cached count of 0 or more is returned (flags bit 1 is not looked
+   at before the cache, as in the original). The count is computed from G1 = dword 0x795338, G2 = dword 0x795868 and the table at
+   0x5D78D8 (a pointer per race; its dwords from index 2 are the weights):
+     s = (flags >> 1) & 1;  e1 = ((G1 >> s) << 8) / 100;
+     w = weight[slot] clamped to 1..1000;  q = ((G2 + 100) * w) / 100;
+     a = record word at +4 XOR 0x27356334;  d = slot word XOR (-1 - slot) * 0x6CB89CBB.
+   When e1 > 0 and a >= d >> s: do { a -= d >> s; d = min(d + (d * e1 >> 8), q) (d + 1 when that adds nothing); } while count < 99 and
+   a >= d >> s. Otherwise, when a >= d >> s: do { a -= d >> s; } while count < 99 and a >= d >> s. The count is cached and returned. */
+int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, uint32_t flags)
+{
+    if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()))
+        return 0;
+    const uint32_t race = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D19B4u + 0x30u * player));
+    if (race >= 5u)
+        return 0;
+    if (slot >= 8u)
+        return 0;
+    if ((flags & 1u) != 0)
+        return 99;
+
+    const uintptr_t rec = 0x007D1B68u + 0x90u * player;
+    uint32_t *words = reinterpret_cast<uint32_t *>(rec);
+    int32_t *cache = reinterpret_cast<int32_t *>(rec + 0x50u);
+    if ((words[0] & 1u) != 0) {
+        words[0] &= ~1u; /* and al,0xFE: only bit 0 changes */
+        for (uint32_t k = 0; k < 8; ++k)
+            cache[k] = -1;
+    }
+    if (cache[slot] >= 0)
+        return cache[slot];
+
+    const int32_t s = static_cast<int32_t>((flags >> 1) & 1u);
+    const int32_t g1 = GAME_VAR(int32_t, 0x00795338);
+    const int32_t x1 = static_cast<int32_t>(static_cast<uint32_t>(g1 >> s) << 8);
+    const int32_t e1 = x1 / 100;
+    const int32_t *weights = reinterpret_cast<int32_t *const *>(static_cast<uintptr_t>(0x005D78D8u))[race];
+    int32_t w = weights[2 + slot];
+    if (w >= 1) {
+        if (w > 1000)
+            w = 1000;
+    } else {
+        w = 1;
+    }
+    const int32_t g2 = GAME_VAR(int32_t, 0x00795868);
+    const int32_t x2 = static_cast<int32_t>((static_cast<uint32_t>(g2) + 100u) * static_cast<uint32_t>(w));
+    const int32_t q = x2 / 100;
+    const uint32_t slotWord = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D1B78u + 4u * (slot + 36u * player)));
+    int32_t d = static_cast<int32_t>(slotWord ^ ((0xFFFFFFFFu - slot) * 0x6CB89CBBu));
+    int32_t a = static_cast<int32_t>(words[1] ^ 0x27356334u);
+
+    int32_t result = 0;
+    if (e1 > 0) {
+        if (a >= (d >> s)) {
+            do {
+                a -= d >> s;
+                ++result;
+                int32_t next = static_cast<int32_t>(static_cast<uint32_t>(d) * static_cast<uint32_t>(e1)) >> 8;
+                next = d + next;
+                if (next == d)
+                    next = d + 1;
+                if (next > q)
+                    next = q;
+                d = next;
+            } while (result < 99 && a >= (d >> s));
+        }
+    } else if (a >= (d >> s)) {
+        do {
+            a -= d >> s;
+            ++result;
+        } while (result < 99 && a >= (d >> s));
+    }
+    cache[slot] = result;
+    return result;
+}
+
+/* 0x4B7310: thunk to CStatistic::SlotWordOrOne (cdecl, ret 0) */
+int32_t CC_CDECL S4R_CStatistic_SlotWordOrOne(uint32_t player, uint32_t slot)
+{
+    int32_t result = game::statistics::CStatistic::SlotWordOrOne(player, slot);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B7540: thunk to CStatistic::SlotCount (cdecl, ret 0) */
+int32_t CC_CDECL S4R_CStatistic_SlotCount(uint32_t player, uint32_t slot, uint32_t flags)
+{
+    int32_t result = game::statistics::CStatistic::SlotCount(player, slot, flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4B7760 (cdecl, two arguments; ret 0): the add to the first coded value of player p; the record at 0x7D1B68 + 0x90 * p
    (the word at +0 gets bit 0 set; the value at +4 is decoded, the amount is added (32 bits) and it is coded again).
    Players outside 1..count do nothing (the unsigned test as the original). */

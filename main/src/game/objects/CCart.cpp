@@ -1673,9 +1673,49 @@ CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t ga
 
 /* 0x45FA60 (virtual slot 2): the scalar deleting destructor; see CCart.hpp. The bare destructor 0x45FA90 and the cdecl free 0x4609F0
    are called by address. */
+/* 0x45FA90 (thiscall, no arguments; ret 0): DestructorBody (the bare destructor of CCart; the name is a guess). The vtable is set
+   to 0x5C9B78. The original's copy loop of the plan list runs zero times (it compares a pointer with itself), so only its end
+   store is kept: the plan list's last becomes its first. Each garrison slot gets the record destructor 0x463660 with flags 0, which
+   frees nothing. The slot list is emptied and its block freed (operator delete 0x5AFEF6, called even when null); the plan list
+   block is freed the same way and its three pointers are zeroed; the slot list's three pointers are zeroed. Then CVehicle::DestroyBase
+   (0x469250) runs. The EH frame of the original (no catch block) is not reproduced. */
+void game::simulation::CCart::DestructorBody()
+{
+    using ElementDtorFn = void *(CC_THISCALL *)(void *, uint32_t);
+    using FreeFn = void(CC_CDECL *)(void *);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C9B78u));
+    garrisonPlans.last = garrisonPlans.first;
+
+    uint8_t *slot = reinterpret_cast<uint8_t *>(garrisonSlots.first);
+    while (slot != reinterpret_cast<uint8_t *>(garrisonSlots.last)) {
+        reinterpret_cast<ElementDtorFn>(static_cast<uintptr_t>(0x00463660u))(slot, 0u);
+        slot += 0x10;
+    }
+    garrisonSlots.last = garrisonSlots.first;
+
+    const FreeFn freeBlock = reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u));
+    freeBlock(garrisonPlans.first);
+    garrisonPlans.first = nullptr;
+    garrisonPlans.last = nullptr;
+    garrisonPlans.end = nullptr;
+
+    freeBlock(garrisonSlots.first);
+    garrisonSlots.first = nullptr;
+    garrisonSlots.last = nullptr;
+    garrisonSlots.end = nullptr;
+
+    CVehicle::DestroyBase();
+}
+
+void CC_THISCALL S4R_CCart_DestructorBody(game::simulation::CCart *self)
+{
+    self->DestructorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
 game::simulation::CCart *game::simulation::CCart::DeletingDestructor(unsigned flags)
 {
-    ((void(CC_THISCALL *)(void *))(uintptr_t)0x0045FA90u)(this);
+    DestructorBody();
     if (flags & 1u)
         util::BlockPool::FreeShipPool(this);
     return this;

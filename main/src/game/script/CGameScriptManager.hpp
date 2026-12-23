@@ -45,6 +45,12 @@ public:
     static void CC_CDECL ScriptIdle();                /* 0x485460 (cdecl, no arguments; ret 0): the idle step, see the .cpp */
     static void CC_CDECL SendPlayerStateEvents();     /* 0x4850B0 (cdecl, no arguments; ret 0): the player state events, see the .cpp */
     static bool CC_CDECL CheckVictory(const char *a, const char *b); /* 0x485230 (cdecl, two arguments; ret 0; the result is al), see the .cpp */
+    /* 0x485090 (cdecl, one argument (the player); ret 0; the result is 0 or 1 in eax): true when CBuildingLists::ReachedFlaggedCount
+       (player, 1) answers false, i.e. the player has no flagged object of the five kinds. The name is a guess from the use. */
+    static bool CC_CDECL PlayerHasNoListedBuilding(int player);
+    /* 0x484B90 (cdecl, one argument (the name); ret 0): the value of the name table entry (table at 0x5CC9D8, 0xEFC entries of
+       {value, name}) whose name equals the argument; 0xEFC when none does, or when the argument is null or empty. */
+    static int CC_CDECL LookupNameValue(const char *name);
     void Update(unsigned tick);                              /* 0x47dd10 (ret 4): the script part of a game tick */
 private:
     static void ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add);
@@ -102,5 +108,7 @@ void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScript
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
 void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents(); /* 0x4850B0 */
 bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b); /* 0x485230 */
+int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player); /* 0x485090 */
+int CC_CDECL S4R_CGameScriptManager_LookupNameValue(const char *name); /* 0x484B90 */
 
 #endif

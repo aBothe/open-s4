@@ -18,6 +18,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/objects/CDecoObject.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/CGameType.hpp"
@@ -394,6 +395,37 @@ bool game::simulation::CDecoObjects::TestKindCells(int32_t x, int32_t y, uint32_
 bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5)
 {
     const bool result = self->TestKindCells(x, y, kind, a4, a5);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4105E0 (thiscall on this, three stack arguments: x, y, flag; ret 0xC; returns eax; see the header). The cell index is
+   width * y + x (signed). The id of the cell is cleared only on the buildOver path, as the original does. The byte table of
+   0x681E0C is cleared on both paths at the end. */
+int32_t game::simulation::CDecoObjects::RemoveCellObject(int32_t x, int32_t y, uint32_t flag)
+{
+    const int32_t cell = MapWidth() * y + x;
+    uint16_t *const ids = WordTable6829A4();
+    const uint32_t id = ids[cell];
+    if (id == 0)
+        return 0;
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::DecoObject)
+        return -1;
+    const uint8_t buildOver = static_cast<uint8_t>(static_cast<const game::simulation::CDecoObject *>(obj)->buildOver);
+    if (buildOver != 0) {
+        ids[cell] = 0;
+        ClearKindCells(x, y, static_cast<uint32_t>(obj->type), 0);
+    } else if (static_cast<uint8_t>(flag) == 0) {
+        RemoveObject(static_cast<int>(id));
+    }
+    GAME_VAR(uint8_t *, 0x00681E0C)[cell] = 0;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag)
+{
+    const int32_t result = self->RemoveCellObject(x, y, flag);
     S4R_NO_TAIL_JUMP();
     return result;
 }

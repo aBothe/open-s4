@@ -1,8 +1,7 @@
 /* game/roles/settlers/CDiggerRole.hpp - the digger's settler role (RTTI CDiggerRole, vtable 0x5C6BBC), see s4.h.
    The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole. The word at +0x2C (the walk's byte2C
    and byte2D together) and the byte at +0x2E are not named by ISettlerRole: Word2C() and Byte2E() read them.
-   Still the original code: the stream constructor (0x447630), the cell check (0x447D70,
-   the digger's search of a free cell: boundary) and the base functions. */
+   Still the original code: the stream constructor (0x447630) and the base functions. The cell check 0x447D70 is LevelSiteCell. */
 #ifndef S4R_CDIGGERROLE_HPP
 #define S4R_CDIGGERROLE_HPP
 
@@ -66,6 +65,14 @@ public:
        then the base release 0x459470 */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x447D70 (thiscall, one argument: the settler; ret 4; answers al): the digger's cell check for its target site. The cell
+       of the settler (index y * width + x) has the height in byte 0; it is compared with the word +0x2C (the step's value).
+       Unequal and nonzero: the height moves one step towards the value unless a neighbour blocks it (true when it moved: the
+       site's counter +0x188 drops, CanChangeGround (x, y, 0x1C) allows the kind 0x1C, and the kind is then set). Otherwise the
+       walk-table entry of the site's slot (gridSlot + 30 * player) is cleared, and the flag byte loses 0x10 and 0x20; false.
+       A blocked move clears 0x20 only. Both false paths end with the settler's walk step 0x447AB0 (called by address). */
+    bool LevelSiteCell(game::simulation::ObjectBase *settler);
+
     /* 0x4476D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ', ' ' the word +0x2C ' ', ' ' the byte +0x2E (int) ' ' */
     void Dump(msvc6::OStream &stream);
@@ -95,5 +102,6 @@ void CC_THISCALL S4R_CDiggerRole_QueueStep(game::roles::settlers::CDiggerRole *s
 void CC_THISCALL S4R_CDiggerRole_HandleEvent(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 uint8_t CC_THISCALL S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x4476D0 */
+uint8_t CC_THISCALL S4R_CDiggerRole_LevelSiteCell(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447D70 (ret 4) */
 
 #endif

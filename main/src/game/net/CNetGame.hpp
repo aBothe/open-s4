@@ -43,8 +43,8 @@ public:
        the host (CGameHost::QueueEvent). The eax is (value & ~0xFF) | 1: the event pointer on the skip path, else the queue's result.
        The send-event family (CStateGame_Run, CInputProcessor, CEcoManager, CAIDarkTribe) calls it. */
     uint32_t    Send(engine::CEvn_Event *ev);
-    /* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out): the host's next event is taken into out by 0x57A2F0
-       (a CGameHost method, not rebuilt; it reads the message stacks at +0x14). */
+    /* 0x57CC30 (thiscall, one stack argument: the event out; ret 4; returns out): the host's next event is taken into out by
+       CGameHost::NextEvent (0x57A2F0; it reads the message stacks at +0x14). */
     engine::CEvn_Logic *FetchHostEvent(engine::CEvn_Logic *out);
     /* 0x57CC60 (thiscall, no arguments; ret 0): called after a save when the session exists: when the host (+8) is set, the
        host's SetStackTimers (0x57BF60) gets the dword at 0xA31BE0 */

@@ -30,6 +30,19 @@ struct CSupplyKindTable {
        leftmost node; node itself when its left child is nil) */
     static SupplyKindTableNode *Leftmost(SupplyKindTableNode *node);
 
+    /* 0x48E630 (stdcall, two stack arguments: the parent node and the colour; ret 8; ecx is not read): a new 0x24-byte node with
+       its parent at +4 and its colour at +0x20. The left, right and value fields are left as allocated. */
+    static SupplyKindTableNode *NewNode(SupplyKindTableNode *parent, int color);
+    /* 0x48D8D0 (thiscall, one stack argument: the subtree root; ret 4; eax is the nil sentinel, no caller reads it): erases the
+       subtree, the right parts first, destroying the value of each node (0x48C7D0) and freeing the node */
+    void EraseSubtree(SupplyKindTableNode *node);
+    /* 0x48E550 (thiscall, one stack argument: the node x; ret 4; eax is the new subtree root, no caller reads it): the left
+       rotation around x; x's right child takes its place under x's parent or the header */
+    void RotateLeft(SupplyKindTableNode *x);
+    /* 0x48E5D0 (thiscall, one stack argument: the node x; ret 4; eax is the new subtree root, no caller reads it): the right
+       rotation around x, the mirror of RotateLeft */
+    void RotateRight(SupplyKindTableNode *x);
+
     /* 0x48E240 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order successor of *it */
     static void IncrementNode(SupplyKindTableNode **it);
     /* 0x48EB20 (thiscall, the iterator's address in ecx; ret 0; no this): the in-order predecessor of *it */
@@ -53,5 +66,13 @@ void CC_THISCALL S4R_CSupplyKindTable_Destroy(game::ecosector::supply::CSupplyKi
 game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *CC_THISCALL S4R_CSupplyKindTable_InsertBalanced(
     game::ecosector::supply::CSupplyKindTable *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *result,
     const game::ecosector::supply::SupplyKindTableEntry *entry); /* 0x48D080 (ret 8) */
+game::ecosector::supply::SupplyKindTableNode *CC_STDCALL S4R_CSupplyKindTable_NewNode(game::ecosector::supply::SupplyKindTableNode *parent,
+                                                                                      int color); /* 0x48E630 (ret 8) */
+void CC_THISCALL S4R_CSupplyKindTable_EraseSubtree(game::ecosector::supply::CSupplyKindTable *self,
+                                                   game::ecosector::supply::SupplyKindTableNode *node); /* 0x48D8D0 (ret 4) */
+void CC_THISCALL S4R_CSupplyKindTable_RotateLeft(game::ecosector::supply::CSupplyKindTable *self,
+                                                 game::ecosector::supply::SupplyKindTableNode *x); /* 0x48E550 (ret 4) */
+void CC_THISCALL S4R_CSupplyKindTable_RotateRight(game::ecosector::supply::CSupplyKindTable *self,
+                                                  game::ecosector::supply::SupplyKindTableNode *x); /* 0x48E5D0 (ret 4) */
 
 #endif

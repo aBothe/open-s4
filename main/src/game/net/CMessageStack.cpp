@@ -15,6 +15,45 @@
 using game::net::CMessageStack;
 using game::net::SMsgNode;
 
+/* 0x57D4B0 (thiscall, no argument; plain ret; returns this). Byte +4 is the top byte of this: the original pushes ecx and reads
+ * byte 3 of that stack slot, so it is not a parameter. The sentinel is allocated (operator new 0x28, cdecl) and points to itself;
+ * the vtable is stored last. The original's new is not checked for null. */
+CMessageStack *CMessageStack::Construct()
+{
+    topByte04 = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+    SMsgNode *const sentinel = static_cast<SMsgNode *>(game_new(0x28));
+    sentinel->next = sentinel;
+    sentinel->prev = sentinel;
+    head           = sentinel;
+    count          = 0;
+    flag           = 0;
+    stamp18        = 0;
+    state          = -1;
+    vtable         = VTBL_CMessageStack;
+    return this;
+}
+
+/* 0x57D580 (thiscall, one stack argument: the event; ret 4; returns eax = timeGetTime()). The new node's next is the head (the node
+ * itself when there is no head), its prev is the old tail (the node itself when there is none); head->prev = node; the old tail's
+ * next = node. The event is copied to node + 8 (0x57C0B0, cdecl: dst, src), count goes up, and the stamp is the time. The tail is
+ * read before the allocation, as the original does. */
+uint32_t CMessageStack::Append(engine::CEvn_Logic *ev)
+{
+    SMsgNode *const headNode = head;
+    SMsgNode *const tail     = headNode->prev;
+    SMsgNode *const node     = static_cast<SMsgNode *>(game_new(0x28));
+    node->next               = headNode ? headNode : node;
+    node->prev               = tail ? tail : node;
+    headNode->prev           = node;
+    node->prev->next         = node;
+    /* 0x57C0B0 (cdecl, dst then src): the whole event goes to the node's payload at +8 */
+    ((void (CC_CDECL *)(void *, const void *))0x0057C0B0)(reinterpret_cast<uint8_t *>(node) + 8, ev);
+    count++;
+    const uint32_t now = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    stamp18            = now;
+    return now;
+}
+
 /* 0x57D720: take every node out of the list, release its object (slot 2) and delete the node */
 void CMessageStack::Clear()
 {
@@ -60,6 +99,20 @@ CMessageStack *CMessageStack::ScalarDeleting(uint32_t flags)
     if (flags & 1)
         game_delete(this);
     return this;
+}
+
+CMessageStack *CC_THISCALL S4R_CMessageStack_Construct(CMessageStack *self)
+{
+    CMessageStack *const r = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CMessageStack_Append(CMessageStack *self, engine::CEvn_Logic *ev)
+{
+    const uint32_t r = self->Append(ev);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 void CC_THISCALL S4R_CMessageStack_Clear(CMessageStack *self) { self->Clear(); }

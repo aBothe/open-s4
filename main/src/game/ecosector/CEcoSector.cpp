@@ -9,6 +9,9 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/CMapObject.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
@@ -484,17 +487,95 @@ void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self)
     self->StepEachSlot();
 }
 
-/* 0x49D980 (thiscall, one argument: the pile; ret 4). The original's eax is not kept: no caller reads it. The two callees are
-   not rebuilt and are called by address with their stack cleanup: 0x49B360 (ret 4, thiscall) and 0x49B780 (ret 8, thiscall, its
-   own EH frame stays in the original). */
-#define ORIG_49B360_FIND_FOR_PILE(s, p) ((uint32_t (CC_THISCALL *)(void *, void *))0x0049B360)(s, p)
+/* The building role of an object: +0x58 of a building (kind 8, ObjectKind::Building). For any other object (or none) the original
+   reads the dword at address 0x58 (its eax is zero there), which faults; the port reads the same address. */
+static game::roles::IBuildingRole *BuildingRoleOf(game::simulation::ObjectBase *obj)
+{
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Building)
+        return static_cast<game::simulation::CBuilding *>(obj)->role;
+    return *reinterpret_cast<game::roles::IBuildingRole *volatile *>(static_cast<uintptr_t>(0x58u));
+}
+
+/* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax; see the header). The loop keeps bestId (esi in the original),
+   bestOwner (the pair's first dword of the best candidate) and bestDistance (starts at 0xFFFF, compared as signed). The pile's kind
+   is read by its virtual slot 15 (no arguments) each time the original reads it. The role's slot 14 and 0x43ADA0 are called as
+   the original does; 0x43AD30 gets (the kind, bestId) as its two stack arguments, as the original pushes them. */
+uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
+{
+    using PileKindFn = uint32_t (CC_THISCALL *)(void *);
+    uint32_t bestId = 0;
+    uint32_t bestOwner = 0;
+    int32_t bestDistance = 0xFFFF;
+    uint32_t i = 0;
+    for (;;) {
+        const uint32_t begin = v1C8.begin;
+        if (begin == 0)
+            break;
+        const int32_t count = static_cast<int32_t>(v1C8.end - begin) >> 3;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        const uint32_t *const pairs = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
+        const uint32_t pileKind = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
+        if (pairs[i * 2 + 1] != pileKind) {
+            ++i;
+            continue;
+        }
+        const uint32_t owner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
+        game::simulation::ObjectBase *const obj = CObjectList::Instance()[owner];
+        game::roles::IBuildingRole *const role = BuildingRoleOf(obj);
+        const uint32_t pileKind2 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
+        uint32_t found = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(role, 14))(role, pileKind2);
+        if (found == 0)
+            found = ((uint32_t(CC_THISCALL *)(void *))0x0043ADA0)(role);
+        if (found == 0) {
+            ++i;
+            continue;
+        }
+        game::simulation::ObjectBase *const other = CObjectList::Instance()[found];
+        const uint32_t pilePos = static_cast<uint32_t>(static_cast<int>(pile->pos));
+        const int32_t px = static_cast<int32_t>(pilePos & 0xFFFFu);
+        const int32_t py = static_cast<int32_t>(pilePos) >> 16;
+        const uint32_t otherPos = static_cast<uint32_t>(static_cast<int>(other->pos));
+        const int32_t ox = static_cast<int32_t>(otherPos & 0xFFFFu);
+        const int32_t oy = static_cast<int32_t>(otherPos) >> 16;
+        const int32_t distance = game::map::HexDistance(ox - px, oy - py);
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            bestId = found;
+            bestOwner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
+        }
+        ++i;
+    }
+
+    if (bestId == 0)
+        return bestId;
+    if (FindPairV1A8(bestOwner, bestId) == -1)
+        return bestId;
+    RemovePairV1A8(bestOwner, bestId);
+    const uint32_t pileKind3 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
+    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049ADA0)(this, bestOwner, bestId, pileKind3);
+    game::roles::IBuildingRole *const ownerRole = BuildingRoleOf(CObjectList::Instance()[bestOwner]);
+    const uint32_t pileKind4 = reinterpret_cast<PileKindFn>(VFUNC(pile, 15))(pile);
+    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043AD30)(ownerRole, pileKind4, bestId);
+    return bestId;
+}
+
+uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile)
+{
+    const uint32_t result = self->FindForPile(pile);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49D980 (thiscall, one argument: the pile; ret 4). The original's eax is not kept: no caller reads it. The callee 0x49B780 (ret 8,
+   thiscall, its own EH frame stays in the original) is still called by address. */
 #define ORIG_49B780_PRODUCE(s, id, v)   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B780)(s, id, v)
 
 void game::ecosector::CEcoSector::ProducePile(game::simulation::CPile *pile)
 {
     if (pile == nullptr)
         return;
-    const uint32_t found = ORIG_49B360_FIND_FOR_PILE(this, pile);
+    const uint32_t found = FindForPile(pile);
     if (found == 0)
         return;
     ORIG_49B780_PRODUCE(this, static_cast<uint32_t>(pile->id), found);

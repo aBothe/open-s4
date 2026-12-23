@@ -298,6 +298,13 @@ public:
        (0x43DA60 and 0x441F00, not rebuilt) subtract the result. The name is a guess. */
     int32_t SumCountersForIndex(int32_t index, uint8_t flag);
 
+    /* 0x441F00 (thiscall, two stack arguments: the building (never read by the original), the index; ret 8; answers al). The
+       shortfall of the index (table201[index] less SumCountersForIndex and CountPilesForIndex, both with flag 1) is taken by the
+       idle trade piles (State 0) whose cell's sector has a nonzero KindLink for the index: the pile's kind byte (+0x44) becomes the
+       index, its State 3, its Counter grows by the room (8 - byte47 - slot 10 - Counter, at most the shortfall left), and it is
+       registered for the logic update. True when a pile was taken. The name is a guess. */
+    bool AssignIdlePilesForIndex(game::simulation::CBuilding *building, int32_t index);
+
     /* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). True when the dispatch action may run (the only caller, the sweep
        0x43ED70, runs 0x43ECF0 on it): the carrier of the trade (the ship of field278, the donkey of field284 or the cart of field290) is
        ready, or no trade pile is served. The name is a guess. See the .cpp for the steps. */
@@ -570,6 +577,7 @@ uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasTradeTarget(game::roles::buildin
 void CC_THISCALL S4R_CTradingBuildingRole_TryTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E750 (ret 8) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_IsDispatchDue(game::roles::buildings::CTradingBuildingRole *self); /* 0x43EA00 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumCountersForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index, uint32_t flag); /* 0x43E230 (ret 8) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignIdlePilesForIndex(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, int32_t index); /* 0x441F00 (ret 8) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_ChooseOwnerAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x441690 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTradeAmounts(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x441430 (ret 4) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignShipToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43F450 (ret 0xC) */

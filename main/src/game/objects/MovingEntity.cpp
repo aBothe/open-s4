@@ -18,6 +18,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CShip.hpp"
+#include "game/objects/CFerryShip.hpp"
 #include "game/CFerrySearch.hpp"
 
 using game::simulation::ObjectFlags;
@@ -300,8 +301,8 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
             }
         }
         reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
-        ((void(CC_THISCALL *)(void *, uint32_t))0x00466E30u)(target,
-                                                           moving->id);
+        /* 0x466E30 (CFerryShip::AddFlaggedEntry; the result is not used, as in the original) */
+        reinterpret_cast<game::simulation::CFerryShip *>(target)->AddFlaggedEntry(moving->id);
         break;
     }
     default:

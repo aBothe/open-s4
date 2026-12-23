@@ -43,10 +43,8 @@ using ::game::states::lobby::RunFrame;
 #define GS_APPLY_CHANGE  ((void (CC_THISCALL *)(void *, int, int))0x004CEF90) /* ret 8: the apply of one change, args -1, -1 */
 #define g_guiSoundObject GAME_VAR(char *, 0x00A31BF8)                           /* the GUI sound object (its flag at +8, its list at +0xC) */
 #define g_gsCodeFlag     GAME_VAR(uint8_t, 0x007B76C4)                           /* set by CodeStep (its name is not known) */
-/* original code called by the dtor body (thiscall, ret 0): the clear of the strings at +0x41D0.. (0x4CDA80, not decoded) and the
- * original destructor of a player record (0x4CD650: the listing clears the string at record +8, see DtorBody) */
-#define GS_CLEAR_STRINGS ((void (CC_THISCALL *)(void *))0x004CDA80)
-#define REC_DTOR         ((void (CC_THISCALL *)(void *))0x004CD650)
+/* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
+#define MSVCP60_Copy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
 #define MSVCP60_CharDtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1530))
 #define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
@@ -142,6 +140,75 @@ void CC_CDECL CStateLobbyGameSettings::CodeStep()
     g_gsCodeFlag = records[index].m_text24.len != 6;
 }
 
+/* 0x4CD650 (thiscall, no argument; ret 0): the record destructor, called by DtorBody for each record. The listing releases the
+ * wide string whose object is at element +8 (buffer pointer +0xC, length +0x10, capacity +0x14): the MSVC6 wstring release,
+ * with the count byte at buffer[-1] and the block starting one wchar (2 bytes) before the buffer. NOTE: the element
+ * constructor 0x4D0550 builds that string at +8, but the Record struct of the header (used by FillRecord) names a string at
+ * +4; the two layouts are not reconciled. */
+void CStateLobbyGameSettings::Record::Destroy()
+{
+    msvc6::MsvcString *text = reinterpret_cast<msvc6::MsvcString *>(reinterpret_cast<uint8_t *>(this) + 0x08);
+    if (text->ptr != nullptr) {
+        const uint8_t count = static_cast<uint8_t>(text->ptr[-1]);
+        if (count == 0 || count == 0xFF)
+            game_delete(text->ptr - 2);
+        else
+            text->ptr[-1] = static_cast<char>(count - 1);
+    }
+    text->ptr = nullptr;
+    text->len = 0;
+    text->res = 0;
+}
+
+/* 0x4CDA80 (thiscall, no argument; ret 0): clears the 1000 strings at +0x41D0 (m_texts) to the constant text at 0x6829C4.
+ * Per string (the listing's branches): a buffer with a count byte in 1..0xFE and a non-empty text gets _Copy(len) and the copy;
+ * a count-0/0xFF or missing buffer with an empty text is Tidy(true); with a non-empty text the buffer is reused when its
+ * capacity is at most 0x1F and at least len, else Tidy(true) and _Copy(len). An empty text with a shared buffer drops one
+ * reference and clears the three words. The copy writes the text, its length and the terminator. The listing measures the
+ * constant with repne scasb on every pass; here it is measured once (the bytes never change). The listing's length_error
+ * check (len above npos - 2) cannot fire for this constant. Finally +0x41C8 is cleared. */
+void CStateLobbyGameSettings::ClearTexts()
+{
+    const char *text = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x006829C4u));
+    unsigned len = 0;
+    while (text[len] != '\0')
+        len++;
+    const int count = static_cast<int>(sizeof(m_texts) / sizeof(m_texts[0]));
+    for (int i = 0; i < count; i++) {
+        msvc6::MsvcString &s = m_texts[i];
+        const bool shared = s.ptr != nullptr && s.ptr[-1] != 0 && static_cast<uint8_t>(s.ptr[-1]) != 0xFF;
+        if (shared) {
+            if (len == 0) {
+                s.ptr[-1] = static_cast<char>(static_cast<uint8_t>(s.ptr[-1]) - 1);
+                s.ptr = nullptr;
+                s.len = 0;
+                s.res = 0;
+                continue;
+            }
+            MSVCP60_Copy(&s, len);
+        } else {
+            if (len == 0) {
+                s.Free();
+                continue;
+            }
+            if (s.res > 0x1Fu || s.res < len) {
+                s.Free();
+                MSVCP60_Copy(&s, len);
+            }
+        }
+        __builtin_memcpy(s.ptr, text, len);
+        s.len = len;
+        s.ptr[len] = '\0';
+    }
+    m_41c8 = 0;
+}
+
+/* the element destructor of the record array (0x4CD650, Record::Destroy): thiscall, one argument (the record) */
+static void CC_THISCALL CStateLobbyGameSettings_DestroyRecord(void *record)
+{
+    static_cast<CStateLobbyGameSettings::Record *>(record)->Destroy();
+}
+
 /* 0x4CD690 (thiscall, no stack argument; ret 0): the body of the deleting dtor. The original's SEH frame only cleans up while
  * unwinding, so it is not reproduced; the normal path keeps the order of the listing. The vtable of this class is stored
  * first; when the byte 0x7B7673 and the byte 0x7B76C0 are both set, the change apply (0x4CEF90, thiscall) runs with (0, 0).
@@ -156,9 +223,9 @@ void CStateLobbyGameSettings::DtorBody()
     if (g_gsSkipApply != 0 && g_gsApplyOnDtor != 0)
         GS_APPLY_CHANGE(this, 0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
-    GS_CLEAR_STRINGS(this);
+    ClearTexts();
     msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), MSVCP60_CharDtor);
-    msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, REC_DTOR);
+    msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
     StoreVtable<0x005D816C>(this);
 }
 
@@ -227,4 +294,18 @@ int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(CStateLobbyGameSettings *
     int r = self->FillRecord(rec, name);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* hook entry point for 0x4CDA80: ClearTexts, thiscall, ret 0 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_ClearTexts(CStateLobbyGameSettings *self)
+{
+    self->ClearTexts();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x4CD650: Record::Destroy, thiscall, ret 0 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_RecordDestroy(CStateLobbyGameSettings::Record *rec)
+{
+    rec->Destroy();
+    S4R_NO_TAIL_JUMP();
 }

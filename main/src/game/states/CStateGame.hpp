@@ -30,6 +30,11 @@ public:
     /* 0x4c5340 (thiscall, no argument; ret 0): the destructor body that DeletingDestructor runs (CStateGame_Dtor.cpp). The
        original's EH frame only cleans up while unwinding and is not reproduced; the vtable is stored at the start and the end. */
     void DestructBody();
+    /* 0x4c6430 (cdecl, no argument, ret 0; the ecx is not read): releases the GUI objects of the game. The GUI controller (the
+       global at 0xA32A30) is unregistered from the event engine and deleted through its slot 1 with flag 1; the GUI engine (0xA32A0C)
+       gets its destructor and operator delete; the start screens' GUI set (0x7B875C) gets operator delete. Each pointer is cleared.
+       (CStateGame_Dtor.cpp) */
+    static void ReleaseGuiObjects();
     /* the two strings (objects at +0x60 and +0x74, the buffer pointer at +4 of each) and the record array that the body
        releases; their members are not named yet */
     msvc6::MsvcString &StringAt60() { return *reinterpret_cast<msvc6::MsvcString *>((char *)this + 0x60); }
@@ -121,5 +126,6 @@ void CC_THISCALL S4R_CStateGame_SendOrder(::game::states::game::CStateGame *self
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 void *CC_THISCALL S4R_CStateGame_DeletingDestructor(::game::states::game::CStateGame *self, uint8_t flags); /* 0x4c5230 (slot 0, ret 4) */
 void CC_THISCALL S4R_CStateGame_DestructBody(::game::states::game::CStateGame *self); /* 0x4c5340 (ret 0) */
+void CC_CDECL S4R_CStateGame_ReleaseGuiObjects(); /* 0x4c6430 (ret 0) */
 
 #endif

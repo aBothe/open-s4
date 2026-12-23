@@ -127,6 +127,14 @@ public:
        original is not read by any caller (each caller calls 0x470C70 after it or the result is dropped). */
     void ProducePile(game::simulation::CPile *pile);
 
+    /* 0x49B360 (thiscall, one argument: the pile; ret 4; returns eax): walks the (owner, key) pairs of v1C8 in index order. A pair
+       whose key is the pile's kind (virtual slot 15) gives its object's building role (BuildingRoleOf) and the role's slot 14 with
+       the kind (0x43ADA0 when that is zero). The candidate's position is compared with the pile's by HexDistance; the nearest
+       (first on ties) is kept as bestId, with the pair's owner as bestOwner. When bestId is nonzero and FindPairV1A8 finds
+       (bestOwner, bestId), that pair is removed (RemovePairV1A8), the 0x49ADA0 call runs with (bestOwner, bestId, kind), and the
+       role of bestOwner gets 0x43AD30 with (kind, bestId). Returns bestId (0 when no pair matched). */
+    uint32_t FindForPile(game::simulation::CPile *pile);
+
     /* the byte writes of CEcoSector_ByteWrites.cpp (the clamp AddClampedByte is shared by the first three) */
     /* 0x49DBB0 (thiscall, two stack arguments: the key and the amount; ret 8): the key's slot comes from the table at 0x627FF8
        (8-byte entries, key then slot; a zero key ends it). Key 0x43 changes nothing but a zero amount, which clears bytes358.
@@ -254,6 +262,7 @@ void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *s
 void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
 void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
 void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49D980 (ret 4) */
+uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49B360 (ret 4) */
 int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B5F0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
 

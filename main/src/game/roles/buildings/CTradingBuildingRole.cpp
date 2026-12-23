@@ -771,6 +771,74 @@ int32_t CTradingBuildingRole::SumCountersForIndex(int32_t index, uint8_t flag)
     return sum;
 }
 
+/* 0x441F00 (thiscall, two stack arguments: the building, which the original never reads, and the index; ret 8; answers al). See the
+   header. The shortfall (table201[index] read after the calls, less SumCountersForIndex and CountPilesForIndex with flag 1) is taken by
+   the idle piles of pileIds (State 0). Each pile: a pile object (kind 0x10; a missing one reads its role at address 0x58, as the original
+   does), the cell's tile word (Landscape TileIds at CellIndex), the record at 0x9040FC (high word: the sector, 0 = none), the sector object
+   (0x7798A4) and its AINode::KindLink for the index (must be nonzero). Room = 8 - byte47 - slot 10 - Counter(), the byte47 read first;
+   the room is cut to the shortfall left; a zero room skips the pile before slot 15 is read. Slot 15 must be zero. Then the pile's kind byte
+   (+0x44) becomes the index, SetState(3), SetCounter(Counter + room), RegisterForLogicUpdate(1). The sum 0x43DEE0 is called and its result
+   dropped (it runs for its side effects). The name is a guess. The EH frame of the original: none. */
+bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *building, int32_t index)
+{
+    (void)building;
+    if (index < 0 || index >= 0x2B)
+        return false;
+    if (table201[index] == 0)
+        return false;
+    /* 0x43DEE0 (thiscall, one argument: the index; ret 4): called for its side effects, its result is not used here */
+    (void)S4R_SumMatchedSlots43DEE0(this, index);
+    const int32_t countPiles = CountPilesForIndex(index, 1);
+    const int32_t sumCounters = SumCountersForIndex(index, 1);
+    /* table201 is read again here, after the calls, as the original does */
+    int32_t remaining = static_cast<int8_t>(table201[index]) - sumCounters - countPiles;
+    if (remaining <= 0)
+        return false;
+
+    bool taken = false;
+    for (int32_t i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
+        game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(TradingObjectAt(pileIds[i]));
+        if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
+            pile = nullptr;
+        /* the role (+0x58) is read first; a null pile reads address 0x58, as the original does */
+        game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
+        if (tradeRole->State() != 0)
+            continue;
+
+        /* the sector of the pile's cell: the cell word, the high word of the record's first dword (20 bytes each) and the sector object */
+        const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
+        const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
+        const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
+        if (sectorIndex == 0)
+            continue;
+        game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+        if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
+            continue;
+
+        /* the room: the byte +0x47 is read before slot 10, then slot 10 and Counter() are taken off the 8 */
+        const int32_t byte47 = pile->byte47;
+        int32_t room = 8 - byte47;
+        room -= static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        room -= static_cast<int32_t>(tradeRole->Counter());
+        if (remaining < room)
+            room = remaining;
+        if (room == 0)
+            continue;
+        /* virtual slot 15 of the pile must be zero */
+        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile) != 0)
+            continue;
+
+        pile->pileKind = static_cast<uint8_t>(index);
+        tradeRole->SetState(3);
+        const uint32_t counter = tradeRole->Counter();
+        tradeRole->SetCounter(counter + static_cast<uint32_t>(room));
+        pile->RegisterForLogicUpdate(1);
+        taken = true;
+        remaining -= room;
+    }
+    return taken;
+}
+
 /* 0x43EA00 (thiscall, no arguments; ret 0; not virtual; answers al). See the header. The carriers: the ship of field278 (kind 2 or 4; the
    IsLoadFull (0x468710) of the ship answers true: 1), the donkey of field284 (kind 1; its task at +0x64; IsLoadFull (0x448CB0) of the task
    answers true: 1) or the cart of field290 (kind 2 or 4; AllGoodsSlotsFull: 1; a missing cart clears field290 and flag294 and answers 0).
@@ -1223,9 +1291,10 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
     for (int32_t index = 0; index < 0x2B; ++index) {
         if (table1D6[index] == 0)
             continue;
-        /* 0x43DA60 and 0x441F00 (thiscall, two arguments: the building, the index; ret 8; not rebuilt) */
+        /* 0x43DA60 (thiscall, two arguments: the building, the index; ret 8; not rebuilt) */
         ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x0043DA60)(this, building, index);
-        ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *, int32_t))0x00441F00)(this, building, index);
+        /* 0x441F00 (AssignIdlePilesForIndex; its answer is not used here) */
+        AssignIdlePilesForIndex(building, index);
         if (word17C == 0)
             continue;
         /* 0x43DEE0 (thiscall, one argument: the index; ret 4; rebuilt in CInputProcessor_Slots.cpp) */
@@ -3123,6 +3192,14 @@ CC_THISCALL void S4R_CTradingBuildingRole_TryTradeTarget(game::roles::buildings:
 {
     self->TryTradeTarget(building, flag);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x441F00 (thiscall, two stack arguments: the building, the index; ret 8; answers al) */
+CC_THISCALL uint8_t S4R_CTradingBuildingRole_AssignIdlePilesForIndex(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, int32_t index)
+{
+    const uint8_t r = self->AssignIdlePilesForIndex(building, index) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x43EA00 (thiscall, no arguments; ret 0; answers al) */

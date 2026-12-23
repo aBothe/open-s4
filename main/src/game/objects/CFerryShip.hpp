@@ -30,14 +30,25 @@ public:
        of the flags is set, gives the object to 0x4653A0 (cdecl; the free-list push that the allocator uses), and returns this. */
     CFerryShip *DeletingDestructor(uint32_t flags);
 
-    /* 0x466100 (thiscall, no arguments; ret 0): when the dword at +0xCC is 1, the predicate 0x466140 (thiscall, not rebuilt, bool)
+    /* 0x466100 (thiscall, no arguments; ret 0): when the dword at +0xCC is 1, the predicate ReleaseUnmarkedEntries (0x466140, bool)
        runs: true clears +0xCC; false sets it to 2 and registers the ferry for the logic update (RegisterForLogicUpdate with 0x10).
        Always returns true in al. The name is a guess. */
     bool UpdatePendingState();
 
+    /* 0x466140 (thiscall, no arguments; ret 0; bool in al): ReleaseUnmarkedEntries (the name is a guess). Handles the entries that
+       MarkEntry marked and that are not flagged yet: a vehicle goes to CWheeler and a settler to CSettler (both by RTTI); each is
+       released, the counter at +0xC0 takes 5 or 1, and the entry is flagged. Returns false when neither cast gives an object. The
+       walk and the cases are in the .cpp. */
+    bool ReleaseUnmarkedEntries();
+
+    /* 0x466E30 (thiscall, one argument: the object id; ret 4; bool in al): AddFlaggedEntry (the name is a guess). Pushes an entry
+       for the object of the id, marks the first entry with that key (marked and flag bytes), gives the object bit 15 and adds
+       5 or 1 to the counter at +0xC0. False when the object is missing. Called by MovingEntity's event 3. */
+    bool AddFlaggedEntry(uint32_t id);
+
     /* 0x4667B0 (thiscall, one argument: the key; ret 4; CFerryShip vtable slot 32). Walks the 24-byte entries between the
        pointers at +0xB4 and +0xB8. The last entry whose dword at +0xC equals the key gets the byte at +0x14 set to 1. If an entry
-       was found, the dword at +0xCC is read; when it is 2 or 0, or the byte at +0x67 is 0x11, 0x466140 (thiscall, not rebuilt)
+       was found, the dword at +0xCC is read; when it is 2 or 0, or the byte at +0x67 is 0x11, ReleaseUnmarkedEntries (0x466140)
        runs, the dword at +0xCC is cleared, and the result is the call's return value. Otherwise the result is the dword at +0xCC.
        With no entry the result is 0. The result is the leftover eax of the original; its users are not known. */
     uint32_t MarkEntry(uint32_t key);
@@ -143,5 +154,7 @@ void CC_THISCALL S4R_CFerryShip_ReportSubkindCounts(game::simulation::CFerryShip
 
 void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *stream); /* 0x465110 (thiscall, ret 4) */
 bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip *self); /* 0x466100 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryShip *self); /* 0x466140 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id); /* 0x466E30 (thiscall, ret 4) */
 
 #endif

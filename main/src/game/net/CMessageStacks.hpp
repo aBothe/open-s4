@@ -48,6 +48,16 @@ struct CMessageStacks {
     void DestructBody();                         /* 0x57dd80 (ret 0): the vtable, then every stack is destroyed and its pointer cleared */
     void ResetPlayer(int player);                /* 0x57e440 (ret 4): empty the player's stacks */
     void SetPlayerFlag(int player, uint8_t flag); /* 0x57e410 (ret 8): CMessageStack::flag in all channels */
+    /* 0x57e110 (thiscall, no argument; ret 0; returns true in al): for each player, the stack of channel 0 moves to the last channel,
+       the others move down one channel; that stack gets state -1 and is cleared (0x57D720). */
+    bool ShiftChannels();
+    /* 0x57e180 (thiscall, one stack argument: the channel; ret 4; returns al): true when every player's stack of the channel is
+       empty (count 0). The stacks come from 0x57E0E0 (not rebuilt). */
+    bool ChannelEmpty(int channel);
+    /* 0x57e350 (thiscall, two stack arguments: the tick, the mask pointer; ret 8; returns al): the result starts true. For each player
+       whose channel-0 stack has flag 0, the stack at channel (tick - tick658) is checked by 0x57D790 (not rebuilt); when that fails,
+       the result is false and bit player is set in *mask. The mask is never cleared here. */
+    bool CheckTick(int tick, uint32_t *mask);
     int  Tick() const { return tick654; }        /* used by CGameHost::Tick */
     int  Tick2() const { return tick658; }
 };
@@ -66,5 +76,8 @@ game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_Construct(game::net::C
 int CC_THISCALL S4R_CMessageStacks_SetTimers(game::net::CMessageStacks *self, int players, uint32_t delay);                /* 0x57e480 (ret 8) */
 bool CC_THISCALL S4R_CMessageStacks_MakeStacks(game::net::CMessageStacks *self);                                          /* 0x57dde0 (ret 0) */
 uint32_t CC_THISCALL S4R_CMessageStacks_AddEvent(game::net::CMessageStacks *self, engine::CEvn_Logic *ev);               /* 0x57df40 (ret 4) */
+bool CC_THISCALL S4R_CMessageStacks_ShiftChannels(game::net::CMessageStacks *self);                                    /* 0x57e110 (ret 0) */
+bool CC_THISCALL S4R_CMessageStacks_ChannelEmpty(game::net::CMessageStacks *self, int channel);                        /* 0x57e180 (ret 4) */
+bool CC_THISCALL S4R_CMessageStacks_CheckTick(game::net::CMessageStacks *self, int tick, uint32_t *mask);             /* 0x57e350 (ret 8) */
 
 #endif

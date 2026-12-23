@@ -7,6 +7,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/info/CGroupSideBarInfo.hpp"
 #include "game/info/CMagicSpellSideBarInfo.hpp"
+#include "game/statistics/CStatistic.hpp"
 #include "engine/IEventEngine.hpp"
 
 using game::simulation::SettlerKind;
@@ -134,8 +135,8 @@ void CGroupMgr::FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unu
     for (uint32_t i = 0; i < 8; ++i) {
         game::info::CMagicSpellSideBarInfo::Entry &entry = info->entries[i];
         entry.index = i;
-        entry.first = ((uint32_t(CC_CDECL *)(int32_t, uint32_t, uint32_t))0x004B7540u)(player, i, 0u);
-        const uint32_t second = ((uint32_t(CC_CDECL *)(int32_t, uint32_t))0x004B7310u)(player, i);
+        entry.first = static_cast<uint32_t>(game::statistics::CStatistic::SlotCount(static_cast<uint32_t>(player), i, 0u));
+        const uint32_t second = static_cast<uint32_t>(game::statistics::CStatistic::SlotWordOrOne(static_cast<uint32_t>(player), i));
         const int32_t divisor = static_cast<int32_t>(((uint32_t(CC_CDECL *)(int32_t))0x004B72F0u)(player));
         entry.second = second;
         /* imul by 100 with no shift, then a signed division; a divisor that is not positive gives 0 */

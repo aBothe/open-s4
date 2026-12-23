@@ -20,6 +20,7 @@
 #include "CInputProcessor.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/tasks/ReleaseObjectTasks.hpp"
 #include "engine/IEventEngine.hpp"
@@ -112,7 +113,6 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game
 namespace game::simulation {
 uint32_t CFerryShip::MarkEntry(uint32_t key)
 {
-    using CallFn = uint32_t(CC_THISCALL *)(void *);
     FerryEntry *const begin = entries.first;
     FerryEntry *found = nullptr;
     if (begin != nullptr) {
@@ -133,18 +133,18 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
     found->marked = 1;
     uint32_t result = dwordCC;
     if (result == 2u || result == 0u || kindByte == 0x11) {
-        result = reinterpret_cast<CallFn>(static_cast<uintptr_t>(0x00466140u))(this);
+        result = ReleaseUnmarkedEntries();
         dwordCC = 0u;
     }
     return result;
 }
 
-/* 0x466100 (thiscall, no arguments; ret 0): see the declaration. The predicate 0x466140 is called by address (not rebuilt). Both
+/* 0x466100 (thiscall, no arguments; ret 0): see the declaration. The predicate is ReleaseUnmarkedEntries (0x466140). Both
    branches end with al = 1 (the original's mov al, 1 before its ret). */
 bool game::simulation::CFerryShip::UpdatePendingState()
 {
     if (dwordCC == 1u) {
-        const bool done = reinterpret_cast<bool(CC_THISCALL *)(void *)>(static_cast<uintptr_t>(0x00466140u))(this);
+        const bool done = ReleaseUnmarkedEntries();
         if (done) {
             dwordCC = 0u;
         } else {
@@ -391,6 +391,11 @@ using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const voi
 constexpr uintptr_t kRtDynamicCast = 0x005B03B0;
 constexpr uintptr_t kTypeIEntity = 0x00626AD8;
 constexpr uintptr_t kTypeIMovingEntity = 0x00626D00;
+/* the type descriptors of ReleaseUnmarkedEntries (0x466140): the vehicle cast from CVehicle to CWheeler, the settler cast from
+   CSettler to CSettler */
+constexpr uintptr_t kTypeCVehicle = 0x0062C198;
+constexpr uintptr_t kTypeCWheeler = 0x0062C1B0;
+constexpr uintptr_t kTypeCSettler = 0x0062A048;
 /* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
 constexpr uintptr_t kHandleByKey = 0x00738A4C;
 /* ReportSubkindCounts: the counter that gets the count of an entry, by subkind - 4 (subkinds 4 to 63); 0 = none. The table is
@@ -409,6 +414,144 @@ constexpr uintptr_t kCounterOfSubkind[0x3C] = {
 };
 
 } /* namespace */
+
+/* 0x466140 (thiscall, no arguments; ret 0; bool in al): ReleaseUnmarkedEntries (the name is a guess; see the declaration). The
+   entries are walked with the count re-read on each step. Only an entry that MarkEntry marked (byte +0x14 set) and that is not
+   flagged yet (byte +0x15 clear) is handled. Its object is looked up in the table at 0x738A4C by the entry's key:
+   - a vehicle (kind 2 or 4) is cast to CWheeler (__RTDynamicCast, source CVehicle 0x62C198, target CWheeler 0x62C1B0). The
+     wheeler's virtual slot 50 gets its position; the position is then cleared, its logic update is released by the object
+     manager (0xA32A2C, 0x476940) with its slot (+0x30) and key (word +8), its bit 15 (Held) is set, and this's slot 16 gets the key;
+   - a settler (kind 1) is cast to CSettler (__RTDynamicCast, the same type twice, 0x62A048). It leaves the walker lists
+     (0x526040), its cell word is cleared, bit 15 is set, it leaves the selection (CInputProcessor::RemoveId) when bit 9 is set,
+     and this's slot 16 gets the key.
+   When neither cast gives an object the function returns false at once. Otherwise the counter at +0xC0 gets 5 for a kind 4
+   object of type 4 or 5 and 1 for any other, and the entry's flag byte is set. After the walk, when bit 9 (Selected) of the
+   state word is set, this's slot 37 gets 1. The SEH frame is not reproduced: the original has no catch block. The original's
+   eax on the true path is the loop counter with its low byte set to 1; the bool gives 1 for fewer than 256 entries. */
+bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
+{
+    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
+    using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
+    using Slot50Fn = void(CC_THISCALL *)(void *, int);
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    for (uint32_t i = 0;; ++i) {
+        FerryEntry *const begin = entries.first;
+        if (begin == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(begin)) / 24;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        FerryEntry *const entry = begin + i;
+        if (entry->marked == 0 || entry->flag != 0)
+            continue;
+
+        ObjectBase *const vehicleIn = CObjectList::Instance()[entry->objectId];
+        ObjectBase *const vehicleCandidate =
+            (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
+        void *const wheeler = rtDynamicCast(vehicleCandidate, 0, reinterpret_cast<const void *>(kTypeCVehicle),
+                                            reinterpret_cast<const void *>(kTypeCWheeler), 0);
+
+        ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
+        ObjectBase *const settlerCandidate =
+            (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
+        void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
+                                            reinterpret_cast<const void *>(kTypeCSettler), 0);
+
+        if (wheeler == nullptr && settler == nullptr)
+            return false;
+
+        if (wheeler != nullptr) {
+            ObjectBase *const w = reinterpret_cast<ObjectBase *>(wheeler);
+            reinterpret_cast<Slot50Fn>(VFUNC(wheeler, 50))(wheeler, static_cast<int>(w->pos));
+            const int slot = w->LogicUpdateSlot();
+            const uint32_t wheelerId = w->id;
+            w->pos = game::map::MapPosition(0);
+            CMapObjectMgr::Current()->UnregisterFromLogicUpdate(slot, static_cast<int>(wheelerId));
+            w->AddFlag(ObjectFlags::Held);
+            reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, wheelerId);
+        }
+
+        if (settler != nullptr) {
+            S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
+            ObjectBase *const s = reinterpret_cast<ObjectBase *>(settler);
+            GAME_VAR(uint16_t *, 0x00681E08)[s->CellIndex()] = 0;
+            s->AddFlag(ObjectFlags::Held);
+            if (s->HasFlag(ObjectFlags::Selected))
+                game::CInputProcessor::Instance().RemoveId(static_cast<int>(s->id));
+            reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, s->id);
+        }
+
+        /* the object that is counted: the settler when there is one (the original's esi), else the wheeler */
+        const ObjectBase *const counted = reinterpret_cast<const ObjectBase *>(settler != nullptr ? settler : wheeler);
+        const bool heavy = counted->kind == ObjectKind::VehicleAlt && (counted->type == 4 || counted->type == 5);
+        dwordC0 += heavy ? 5u : 1u;
+        entry->flag = 1;
+    }
+    if (HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<Slot37Fn>(VFUNC(this, 37))(this, 1u);
+    return true;
+}
+
+bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryShip *self)
+{
+    const bool result = self->ReleaseUnmarkedEntries();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x466E30 (thiscall, one argument: the object id; ret 4; bool in al): AddFlaggedEntry (the name is a guess). MovingEntity's
+   event 3 calls it on the vehicle that the event names (null when that object is not a vehicle; the original then faults on
+   this, and so does this port). When the table has no object for the id the result is false. Otherwise a new entry is pushed
+   at the end: kind = the object's kind byte, subkind = its type word, count 1, key = its word at +8, packed 0, marked 0, flag 0.
+   The first entry whose key is the id gets its marked and flag bytes set (the search stops at the first hit). The object gets
+   bit 15 (Held); the counter at +0xC0 takes 5 or 1 as in ReleaseUnmarkedEntries; when bit 9 is set, slot 37 gets 1. The SEH
+   frame is not used here. The pushed entry is always found, since the table holds the object under its own id. */
+bool game::simulation::CFerryShip::AddFlaggedEntry(uint32_t id)
+{
+    using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
+    ObjectBase *const obj = CObjectList::Instance()[id];
+    if (obj == nullptr)
+        return false;
+    FerryEntry record{};
+    record.kind = static_cast<uint32_t>(obj->kind);
+    record.subkind = obj->type;
+    record.count = 1;
+    record.objectId = obj->id;
+    entries.PushBack(record);
+
+    FerryEntry *found = nullptr;
+    for (uint32_t i = 0;; ++i) {
+        FerryEntry *const begin = entries.first;
+        if (begin == nullptr)
+            break;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(begin)) / 24;
+        if (i >= static_cast<uint32_t>(count))
+            break;
+        FerryEntry *const entry = begin + i;
+        if (entry->objectId == id)
+            found = entry;
+        if (found != nullptr)
+            break;
+    }
+    if (found == nullptr)
+        return false;
+    found->marked = 1;
+    found->flag = 1;
+
+    obj->AddFlag(ObjectFlags::Held);
+    const bool heavy = obj->kind == ObjectKind::VehicleAlt && (obj->type == 4 || obj->type == 5);
+    dwordC0 += heavy ? 5u : 1u;
+    if (HasFlag(ObjectFlags::Selected))
+        reinterpret_cast<Slot37Fn>(VFUNC(this, 37))(this, 1u);
+    return true;
+}
+
+bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id)
+{
+    const bool result = self->AddFlaggedEntry(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* 0x465680 (thiscall, no arguments; ret 0; virtual slot 4): ApplyEntries, see CFerryShip.hpp. The SEH frame of the original is not
    reproduced: it has no catch block, and the normal path destroys nothing (the CEntityEvent temporary has no destructor call). The

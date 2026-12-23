@@ -2,9 +2,10 @@
  * @file CSupplyKindTable.cpp
  * @brief CSupplyKindTable (CSupplyKindTable.hpp, guess: the std::map<int, map<int, int>> of CBuildingSupplyPriority)
  * @details
- *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20); the new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`) and 0x49E120 (the table's destructor). Boundary, original: 0x48E2B0 (insert at a position), 0x48E630, 0x48EB80, 0x48E550, 0x48E5D0, 0x48D8D0, 0x48ED60, 0x48D2C0.
+ *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20), NewNode (0x48E630), RotateLeft (0x48E550), RotateRight (0x48E5D0), EraseSubtree (0x48D8D0); the value's destructor is SupplyKindTableEntry::DeletingDestructor (0x48ED60) and its copy is SupplyKindTableEntry::CopyEntry (0x48EB80). The new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`) and 0x49E120 (the table's destructor). Boundary, original: 0x48E2B0 (insert at a position), 0x48D2C0.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
 #include "game/ecosector/supply/SupplyKindTableNil.hpp"
 #include "game/persistence/PersistenceMapNil.hpp"
@@ -16,13 +17,6 @@ namespace {
 /* tree internals, still original */
 typedef SupplyKindTableNode Node;
 #define ORIG_48E2B0_InsertAt  ((Node **(CC_THISCALL *)(CSupplyKindTable *, Node **, Node *, Node *, const SupplyKindTableEntry *))0x0048E2B0)
-/* the tree helpers that InsertBalanced and Destroy still call at their addresses (not rebuilt) */
-#define ORIG_48E630_NewNode    ((Node *(CC_THISCALL *)(CSupplyKindTable *, Node *, int))0x0048E630)
-#define ORIG_48EB80_CopyEntry  ((void (CC_CDECL *)(void *, const SupplyKindTableEntry *))0x0048EB80)
-#define ORIG_48E550_RotateLeft ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048E550)
-#define ORIG_48E5D0_RotateRight ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048E5D0)
-#define ORIG_48D8D0_EraseSubtree ((void (CC_THISCALL *)(CSupplyKindTable *, Node *))0x0048D8D0)
-#define ORIG_48ED60_DestroyValue ((void (CC_THISCALL *)(void *, int))0x0048ED60)
 #define ORIG_48D2C0_EraseAt    ((void (CC_THISCALL *)(CSupplyKindTable *, Node **, Node *))0x0048D2C0)
 
 }
@@ -120,6 +114,69 @@ void CSupplyKindTable::DecrementNode(Node **it)
     *it = p;
 }
 
+/* 0x48E630 (stdcall, two stack arguments; ret 8; ecx is not read): operator new of 0x24 bytes, then parent (+4) and colour (+0x20) */
+SupplyKindTableNode *CSupplyKindTable::NewNode(Node *parent, int color)
+{
+    Node *node = util::NewBytes<Node>(sizeof(Node));
+    node->parent = parent;
+    node->color = color;
+    return node;
+}
+
+/* 0x48D8D0 (thiscall, one stack argument; ret 4): the right parts first, then the value (0x48C7D0), the node is freed, then the left child */
+void CSupplyKindTable::EraseSubtree(Node *node)
+{
+    Node *nil = SupplyKindTableNil::Node();
+    while (node != nil) {
+        EraseSubtree(node->right);
+        Node *left = node->left;
+        node->value.DeletingDestructor(0);
+        game_delete(node);
+        node = left;
+    }
+}
+
+/* 0x48E550 (thiscall, one stack argument; ret 4): x's right child y takes x's place; x becomes y's left child. The header's root
+   or the parent's left or right field is repointed to y, as the original does (the root test comes first). */
+void CSupplyKindTable::RotateLeft(Node *x)
+{
+    Node *nil = SupplyKindTableNil::Node();
+    Node *y = x->right;
+    x->right = y->left;
+    if (y->left != nil)
+        y->left->parent = x;
+    y->parent = x->parent;
+    Node *head = map.head;
+    if (x == head->parent)
+        head->parent = y;
+    else if (x == x->parent->left)
+        x->parent->left = y;
+    else
+        x->parent->right = y;
+    y->left = x;
+    x->parent = y;
+}
+
+/* 0x48E5D0 (thiscall, one stack argument; ret 4): the mirror of RotateLeft: x's left child y takes x's place; x becomes y's right child */
+void CSupplyKindTable::RotateRight(Node *x)
+{
+    Node *nil = SupplyKindTableNil::Node();
+    Node *y = x->left;
+    x->left = y->right;
+    if (y->right != nil)
+        y->right->parent = x;
+    y->parent = x->parent;
+    Node *head = map.head;
+    if (x == head->parent)
+        head->parent = y;
+    else if (x == x->parent->right)
+        x->parent->right = y;
+    else
+        x->parent->left = y;
+    y->right = x;
+    x->parent = y;
+}
+
 /* 0x48C370: value_type(kind, map()) with its two temporaries, then insert */
 CSupplyKindMap *CSupplyKindTable::At(const int *kind)
 {
@@ -160,9 +217,9 @@ void CSupplyKindTable::Destroy()
         Node *x = head->parent;
         if (x != nil) {
             do {
-                ORIG_48D8D0_EraseSubtree(this, x->right);
+                EraseSubtree(x->right);
                 Node *const left = x->left;
-                ORIG_48ED60_DestroyValue(&x->value, 0);
+                x->value.DeletingDestructor(0);
                 game_delete(x);
                 x = left;
             } while (x != nil);
@@ -216,10 +273,10 @@ SupplyInsertResult<SupplyKindTableNode> *CSupplyKindTable::InsertBalanced(Supply
 
     if (map.multi) {
         /* 0x48D0C4: the node comes from 0x48E630 with the walk's parent and a zero; its children are nil, its value is the entry */
-        Node *newNode = ORIG_48E630_NewNode(this, parent, 0);
+        Node *newNode = NewNode(parent, 0);
         newNode->left = nil;
         newNode->right = nil;
-        ORIG_48EB80_CopyEntry(&newNode->value, entry);
+        SupplyKindTableEntry::CopyEntry(&newNode->value, entry);
         map.size += 1;
 
         if (parent == head || entry->kind < parent->value.kind) {
@@ -258,11 +315,11 @@ SupplyInsertResult<SupplyKindTableNode> *CSupplyKindTable::InsertBalanced(Supply
                     /* 0x48D195: black uncle, rotate */
                     if (x == p->right) {
                         x = p;
-                        ORIG_48E550_RotateLeft(this, x);
+                        RotateLeft(x);
                     }
                     x->parent->color = 1;
                     x->parent->parent->color = 0;
-                    ORIG_48E5D0_RotateRight(this, x->parent->parent);
+                    RotateRight(x->parent->parent);
                 }
             } else {
                 /* 0x48D1C7: p is the right child of g */
@@ -276,11 +333,11 @@ SupplyInsertResult<SupplyKindTableNode> *CSupplyKindTable::InsertBalanced(Supply
                     /* 0x48D1E8: black uncle */
                     if (x == p->left) {
                         x = p;
-                        ORIG_48E5D0_RotateRight(this, x);
+                        RotateRight(x);
                     }
                     x->parent->color = 1;
                     x->parent->parent->color = 0;
-                    ORIG_48E550_RotateLeft(this, x->parent->parent);
+                    RotateLeft(x->parent->parent);
                 }
             }
         }
@@ -362,4 +419,37 @@ game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindT
     const game::ecosector::supply::SupplyKindTableEntry *entry)
 {
     return self->InsertBalanced(result, entry);
+}
+
+/* 0x48E630 (stdcall, ret 8; eax = the node): the hook of CSupplyKindTable::NewNode */
+game::ecosector::supply::SupplyKindTableNode *CC_STDCALL S4R_CSupplyKindTable_NewNode(game::ecosector::supply::SupplyKindTableNode *parent,
+                                                                                      int color)
+{
+    game::ecosector::supply::SupplyKindTableNode *r = game::ecosector::supply::CSupplyKindTable::NewNode(parent, color);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x48D8D0 (thiscall, ret 4): the hook of CSupplyKindTable::EraseSubtree */
+void CC_THISCALL S4R_CSupplyKindTable_EraseSubtree(game::ecosector::supply::CSupplyKindTable *self,
+                                                   game::ecosector::supply::SupplyKindTableNode *node)
+{
+    self->EraseSubtree(node);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x48E550 (thiscall, ret 4): the hook of CSupplyKindTable::RotateLeft */
+void CC_THISCALL S4R_CSupplyKindTable_RotateLeft(game::ecosector::supply::CSupplyKindTable *self,
+                                                 game::ecosector::supply::SupplyKindTableNode *x)
+{
+    self->RotateLeft(x);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x48E5D0 (thiscall, ret 4): the hook of CSupplyKindTable::RotateRight */
+void CC_THISCALL S4R_CSupplyKindTable_RotateRight(game::ecosector::supply::CSupplyKindTable *self,
+                                                  game::ecosector::supply::SupplyKindTableNode *x)
+{
+    self->RotateRight(x);
+    S4R_NO_TAIL_JUMP();
 }

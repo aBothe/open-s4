@@ -95,6 +95,14 @@ public:
        ring (the offsets between the record's words) are inside the map and free of the blocking flags (flag bits 0x7B); a4 == 0 also
        wants the word table (0x6829A4) at (x, y) to be zero. The eax of the original is a bool (al). */
     bool TestKindCells(int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5);
+
+    /* 0x4105E0 (thiscall on this, three stack arguments: x, y, flag; ret 0xC; returns eax): the id of the cell (x, y) is read from the
+       id table 0x6829A4 (index y * width + x). A zero id returns 0. An id whose object is missing or not a deco object (kind 0x20)
+       returns -1. A deco object with buildOver (+0x44) set has its cell id cleared and ClearKindCells (x, y, its type, 0) runs; any
+       other deco object runs RemoveObject (the id) when the flag's low byte is zero, and its cell id stays as it is. Then the byte
+       of the table 0x681E0C at the cell is cleared, and the result is 1. Called from the landscape code (0x40FD5F and others) and
+       CDarkTribe::SetDarkLandFromDeco; the callers return eax on. */
+    int32_t RemoveCellObject(int32_t x, int32_t y, uint32_t flag);
 };
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
@@ -120,5 +128,6 @@ uint32_t CC_STDCALL S4R_CDecoObjects_ChooseCode(uint32_t kind, uint32_t a, uint3
 void CC_THISCALL S4R_CDecoObjects_MarkKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4); /* 0x40EB20 (ret 0x10) */
 void CC_THISCALL S4R_CDecoObjects_ClearKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4); /* 0x40ECA0 (ret 0x10) */
 bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t kind, uint32_t a4, uint32_t a5); /* 0x40E730 (ret 0x14) */
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x4105E0 (ret 0xC) */
 
 #endif

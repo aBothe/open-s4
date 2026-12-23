@@ -14,7 +14,7 @@
  * dtor call its code; the RTTI base list was not read.
  *
  * Rebuilt here: the factory 0x4D1120, the ctor 0x4D1180 (Construct), Run 0x4D1280, the body 0x4D1260, the deleting dtor 0x4D1240 and HandleEvent 0x4D1270
- * (a forwarder to 0x4CE550). Still original: slot 4 0x4D14C0 (called by address from the ctor). */
+ * (a forwarder to 0x4CE550), and SetupSettings 0x4D1300. Still original: slot 4 0x4D14C0 (called by address from the ctor). */
 namespace game::states::lobby {
 class CStateLobbyLoadMP : public CStateLobbyGameSettings {
 public:
@@ -22,6 +22,8 @@ public:
     bool Run() override;                     /* 0x4d1280 */
     /* 0x4d1180 (thiscall, one stack argument: the int; ret 4; returns this): the ctor (the SEH frame is not reproduced) */
     CStateLobbyLoadMP *Construct(int unused);
+    /* 0x4d1300 (cdecl, no arguments; ret 0; reads no ecx): the global settings' player table for the lobby (see the cpp) */
+    static void CC_CDECL SetupSettings();
 
 protected:
     uint8_t m_805C;                          /* +0x805C: set to 0 by the ctor (0x4D11B3) */
@@ -36,5 +38,6 @@ void CC_THISCALL S4R_CStateLobbyLoadMP_dtor(::game::states::lobby::CStateLobbyLo
 ::game::states::lobby::CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_DeletingDtor(::game::states::lobby::CStateLobbyLoadMP *self, int flags); /* 0x4d1240 */
 ::game::states::lobby::CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_Construct(::game::states::lobby::CStateLobbyLoadMP *self, int unused); /* 0x4d1180 */
 bool CC_THISCALL S4R_CStateLobbyLoadMP_HandleEvent(::game::states::lobby::CStateLobbyLoadMP *self, const engine::CEvn_Event *ev); /* 0x4d1270 */
+void CC_CDECL S4R_CStateLobbyLoadMP_SetupSettings(void); /* 0x4d1300 */
 
 #endif

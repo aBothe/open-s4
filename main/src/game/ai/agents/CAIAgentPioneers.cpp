@@ -27,7 +27,8 @@
  *      position (0x5085F0, flag 1). Without a refresh the node must also pass ObjectListKindIs11 (0x508940). The walk has no
  *      count limit. Returns 0.
  *
- * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x434140, 0x506010, 0x5085F0.
+ * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x434140, 0x505F70 (the refresh's candidate check), 0x5085F0.
+ * The refresh 0x506010 is rebuilt as CAIAgentPioneers::Refresh.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
 #include "game/map/TileRecord.hpp"
@@ -36,6 +37,7 @@
 #include "game/map/CellIndex.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
@@ -49,8 +51,9 @@ using game::ai::agents::CAIAgentPioneers;
 
 namespace {
 
-/* boundary calls: the originals, with their conventions (thiscall with ecx = the object; cdecl for the create) */
-#define FUN_00506010_Refresh   ((bool (CC_THISCALL *)(void *self, int32_t *x, int32_t *y))0x00506010)
+/* boundary call: the candidate check of the refresh, the original (thiscall on the agent, two stack arguments (x, y), ret 8).
+   It reads +0x34 (the record low word) and +0x38 (the team), which Refresh sets first. */
+#define FUN_00505F70_Candidate ((void (CC_THISCALL *)(void *self, int32_t x, int32_t y))0x00505F70)
 
 /* the neighbour walk (game/map/NeighbourWalk.hpp) with the field that this agent keeps behind it: the owner's key (owner+0x104) */
 struct PioneerWalk : game::map::NeighbourWalk {
@@ -107,6 +110,71 @@ CAIAgentPioneers *CAIAgentPioneers::DeletingDtor(uint32_t flags)
     if (flags & 1)
         game_delete(this);
     return this;
+}
+
+/* 0x506010 (thiscall, two stack arguments: the x and y pointers; ret 8; returns bool). The original's order is kept:
+   the record low word of the cell (*y) * stride + *x; 0 returns false at once, before any store. Then candidateX and
+   candidateY are 0, candidateDistance is 0x7FFFFFFF, and scanRecordLow and scanTeam are set. The 49 ring offsets (the
+   pairs (dx, dy) at 0x65E790, in order) are walked from the block of (*x, *y): an offset whose block lies outside the
+   map (the block coordinates, unsigned, below stride >> 4) is done. Inside, when the block's flag byte 0 has a bit of the
+   player's enemy mask (0x807724), the offset stays open; otherwise it is done, and when byte 1 has a bit of the player's
+   mask (0x807700) the candidate check 0x505F70 gets the block (x, y). Then the open offsets are checked too when
+   candidateDistance is above 20 or candidateX is not positive. A candidateX above 0 gives *x = candidateX, *y = candidateY
+   and true. The block flags are the 2-byte records of the 64 by 64 block grid at 0x832828 (CTiling::kBlockOwnerBits).
+   The original's frame has no EH. */
+bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
+{
+    const int32_t x0 = *x;
+    const int32_t y0 = *y;
+    const uint32_t stride = game::map::CellStride();
+    const uint32_t lowWord = game::ai::MapCellRecordLow(game::map::GridIndex(static_cast<uint32_t>(x0), static_cast<uint32_t>(y0), stride));
+    if (lowWord == 0)
+        return false;
+
+    candidateX = 0;
+    candidateY = 0;
+    candidateDistance = 0x7FFFFFFF;
+    scanRecordLow = lowWord;
+    const int32_t player = static_cast<int32_t>(owner->PlayerIndex());
+    scanTeam = static_cast<uint32_t>(game::CPlayerManager::Team(player));
+
+    const uint8_t enemyBits = static_cast<uint8_t>(AI_SEARCH_MASK_TABLE[player]);
+    const uint8_t ownBits = static_cast<uint8_t>(AI_PLAYER_MASK_TABLE[player]);
+    const int32_t blockX = x0 >> 4;
+    const int32_t blockY = y0 >> 4;
+    const uint32_t blockLimit = static_cast<uint32_t>(static_cast<int32_t>(stride) >> 4);
+    const int32_t *ring = reinterpret_cast<const int32_t *>(0x0065E790u);
+    const uint8_t *blockBits = reinterpret_cast<const uint8_t *>(0x00832828u);
+
+    bool done[49] = {};
+    for (int k = 0; k < 49; ++k) {
+        const int32_t bx = blockX + ring[2 * k];
+        const int32_t by = blockY + ring[2 * k + 1];
+        if (!(static_cast<uint32_t>(by) < blockLimit && static_cast<uint32_t>(bx) < blockLimit)) {
+            done[k] = true;
+            continue;
+        }
+        const uint32_t index = static_cast<uint32_t>((by << 6) + bx) * 2u;
+        if ((blockBits[index] & enemyBits) != 0)
+            continue;
+        done[k] = true;
+        if ((blockBits[index + 1] & ownBits) != 0)
+            FUN_00505F70_Candidate(this, bx, by);
+    }
+
+    if (candidateDistance > 0x14 || candidateX <= 0) {
+        for (int k = 0; k < 49; ++k) {
+            if (done[k])
+                continue;
+            FUN_00505F70_Candidate(this, blockX + ring[2 * k], blockY + ring[2 * k + 1]);
+        }
+    }
+
+    if (candidateX <= 0)
+        return false;
+    *x = candidateX;
+    *y = candidateY;
+    return true;
 }
 
 /* 0x5061A0 (ret 8): slot 1, the tick. See the file comment for the steps. */
@@ -180,12 +248,12 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     if (!keepCache) {
-        /* the refresh: the owner's position, through 0x506010 */
+        /* the refresh: the owner's position, through Refresh */
         refreshed = true;
         this->cacheStamp = 0;
         this->cacheX = static_cast<int32_t>(owner.posX);
         this->cacheY = static_cast<int32_t>(owner.posY);
-        if (FUN_00506010_Refresh(this, &this->cacheX, &this->cacheY)) {
+        if (this->Refresh(&this->cacheX, &this->cacheY)) {
             this->cacheStamp = time;
         } else {
             /* the fallback: the first candidate's packed position, in locals */
@@ -195,7 +263,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
                 const game::map::MapPosition packed = game::ai::ObjectPackedPosition(id);
                 int32_t x = packed.X();
                 int32_t y = packed.Y();
-                if (FUN_00506010_Refresh(this, &x, &y)) {
+                if (this->Refresh(&x, &y)) {
                     this->cacheX = x;
                     this->cacheY = y;
                     this->cacheStamp = time;
@@ -224,3 +292,10 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
 CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
 uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+/* 0x506010: thunk to CAIAgentPioneers::Refresh (thiscall, two stack arguments, ret 8; returns bool in al) */
+bool CC_THISCALL S4R_CAIAgentPioneers_Refresh(CAIAgentPioneers *self, int32_t *x, int32_t *y)
+{
+    const bool result = self->Refresh(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

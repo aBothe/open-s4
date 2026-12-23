@@ -5,6 +5,10 @@
 #include "msvc6.h"
 #include "game/net/SMsgNode.hpp"
 
+namespace engine {
+struct CEvn_Logic;
+}
+
 /* CMessageStack.cpp */
 
 /* A stack of messages of one player (the name is a guess): a std::list in +8 / +0xC */
@@ -13,13 +17,20 @@
 namespace game::net {
 struct CMessageStack {
     const void *vtable; /* +0x00: VTBL_CMessageStack (RTTI CMsgStack) */
-    char      pad04[4];
+    uint8_t    topByte04; /* +0x04: the top byte of this, stored by Construct (the original reads it from the stack; not used) */
+    char       pad05[3];
     SMsgNode  *head;  /* +0x08: the list's head node */
     int        count; /* +0x0C */
     int        state; /* +0x10 */
     uint8_t    flag;  /* +0x14: set for a player taken over by the computer */
     uint32_t   stamp18; /* +0x18: timeGetTime() + delay, set by CMessageStacks::SetTimers (the object is 0x1C bytes) */
 
+    /* 0x57d4b0 (thiscall, no argument; plain ret; returns this): the constructor. Byte +4 gets the top byte of this; the list's
+       sentinel node (0x28 bytes, from operator new) points to itself; count 0, flag 0, stamp 0, state -1, the vtable. */
+    CMessageStack *Construct();
+    /* 0x57d580 (thiscall, one stack argument: the event; ret 4; returns eax = timeGetTime()): a new node (0x28 bytes) goes to the
+       end of the list and gets a copy of the event at +8 (0x57C0B0); count goes up; the stamp (+0x18) is the time. */
+    uint32_t Append(engine::CEvn_Logic *ev);
     CMessageStack *ScalarDeleting(uint32_t flags); /* 0x57d4f0 (ret 4): slot 0; bit 0 of flags deletes the object */
     void DestructBody();                           /* 0x57d510: the vtable, all nodes released, the head deleted */
     void Clear(); /* 0x57d720: remove and release all */
@@ -33,6 +44,8 @@ static_assert(offsetof(CMessageStack, stamp18) == 0x18, "CMessageStack::stamp18"
 }
 
 void CC_THISCALL S4R_CMessageStack_Clear(game::net::CMessageStack *self);
+game::net::CMessageStack *CC_THISCALL S4R_CMessageStack_Construct(game::net::CMessageStack *self); /* 0x57d4b0 (ret 0) */
+uint32_t CC_THISCALL S4R_CMessageStack_Append(game::net::CMessageStack *self, engine::CEvn_Logic *ev); /* 0x57d580 (ret 4) */
 game::net::CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(game::net::CMessageStack *self, uint32_t flags); /* 0x57d4f0 */
 void CC_THISCALL S4R_CMessageStack_DestructBody(game::net::CMessageStack *self);                                        /* 0x57d510 */
 

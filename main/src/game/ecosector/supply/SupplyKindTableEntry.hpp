@@ -14,6 +14,14 @@ struct SupplyKindTableEntry {
 
     /* 0x48C9C0 (thiscall, ret 8): pair(const int &, const map &), with the map's copy constructor inlined; returns this */
     SupplyKindTableEntry *Construct(const int *kindIn, const CSupplyKindMap *source);
+
+    /* 0x48ED60 (thiscall, one stack argument: the flags; ret 4; eax = this): the entry's destructor (0x48C7D0, not rebuilt, it
+       destroys the inner map), then operator delete of the entry when bit 0 of flags is set */
+    SupplyKindTableEntry *DeletingDestructor(uint32_t flags);
+
+    /* 0x48EB80 (cdecl, two arguments: the destination and the source; ret 0): static, a copy of the entry: the key, the inner
+       map's compare, alloc and multi bytes, a new header and the elements. A null destination is skipped. */
+    static void CopyEntry(SupplyKindTableEntry *dst, const SupplyKindTableEntry *src);
 };
 
 static_assert(sizeof(SupplyKindTableEntry) == 0x14, "SupplyKindTableEntry is 0x14 bytes");
@@ -25,5 +33,12 @@ static_assert(offsetof(SupplyKindTableEntry, priorities) == 0x04, "SupplyKindTab
 game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_Construct(game::ecosector::supply::SupplyKindTableEntry *self,
                                                                                       const int *kind,
                                                                                       const game::ecosector::supply::CSupplyKindMap *source);
+
+/* 0x48ED60 hook entry (thiscall, one stack argument) */
+game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_DeletingDestructor(
+    game::ecosector::supply::SupplyKindTableEntry *self, uint32_t flags);
+/* 0x48EB80 hook entry (cdecl) */
+void CC_CDECL S4R_SupplyKindTableEntry_CopyEntry(game::ecosector::supply::SupplyKindTableEntry *dst,
+                                                 const game::ecosector::supply::SupplyKindTableEntry *src);
 
 #endif

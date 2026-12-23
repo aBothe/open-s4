@@ -59,6 +59,9 @@ public:
     /* 0x5023F0 (thiscall, two stack arguments: the mode and the flag; ret 8): StartAttack. Picks a node of bucket 7 (see the .cpp), orders
        it and its partner, and returns 1 when the attack starts, else 0. */
     uint32_t StartAttack(uint32_t mode, uint32_t flag);
+    /* 0x5087A0 (cdecl, four stack arguments: the player, x, y, mode; ret 0; the result is eax): the nearest flying object of the
+       player's bucket 1 to (x, y), with the mask 2 when the low byte of mode is not zero, else 0 (FlyingEntityBuckets::FindNearest). */
+    static uint32_t NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode);
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x502BC0 (slot 1, ret 8) */
 
 private:
@@ -105,5 +108,6 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetFlagByMode(game::ai::darktribe::
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_ClearFlags(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                   /* 0x502740 (ret 0) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetCandidate(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t kind, uint32_t rank, uint32_t urgent); /* 0x5027A0 (ret 0xC) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_StartAttack(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode, uint32_t flag); /* 0x5023F0 (ret 8) */
+uint32_t CC_CDECL S4R_CAIAgentDarkTribeAttack_NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode); /* 0x5087A0 (cdecl, ret 0) */
 
 #endif

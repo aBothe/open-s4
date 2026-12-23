@@ -17,6 +17,8 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/ai/sectors/AssignPicker.hpp"
+#include "CMenuItemList.hpp"
 #include "util/Crc32.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/ai/players/CAIFreeObjectChain.hpp"
@@ -5323,6 +5325,45 @@ static const hooks::Hook kHooks[] = {
     {0x004C5340, {0x6A, 0xFF, 0x68, 0xA1, 0x76}, (void *)S4R_CStateGame_DestructBody, "CStateGame::DestructBody (0x4C5340)"},
     {0x00534AF0, {0x51, 0xA1, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateCredits_UpdateTexts, "CStateCredits::UpdateTexts (0x534AF0)"},
     {0x00579640, {0x55, 0x8B, 0xEC, 0x51, 0x53}, (void *)S4R_CGameHost_TickReady, "CGameHost::TickReady (0x579640)"},
+    {0x0048E630, {0x6A, 0x24, 0xE8, 0x0B, 0x1C}, (void *)S4R_CSupplyKindTable_NewNode, "CSupplyKindTable::NewNode (0x48E630)"},
+    {0x0048ED60, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_SupplyKindTableEntry_DeletingDestructor, "SupplyKindTableEntry::DeletingDestructor (0x48ED60)"},
+    {0x0048D8D0, {0xA1, 0x5C, 0x98, 0x77, 0x00}, (void *)S4R_CSupplyKindTable_EraseSubtree, "CSupplyKindTable::EraseSubtree (0x48D8D0)"},
+    {0x0048E550, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSupplyKindTable_RotateLeft, "CSupplyKindTable::RotateLeft (0x48E550)"},
+    {0x0048E5D0, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSupplyKindTable_RotateRight, "CSupplyKindTable::RotateRight (0x48E5D0)"},
+    {0x0048EB80, {0x6A, 0xFF, 0x68, 0x91, 0x51}, (void *)S4R_SupplyKindTableEntry_CopyEntry, "SupplyKindTableEntry::CopyEntry (0x48EB80)"},
+    {0x004105E0, {0x53, 0x55, 0x56, 0x8B, 0x35}, (void *)S4R_CDecoObjects_RemoveCellObject, "game::simulation::CDecoObjects::RemoveCellObject (0x4105E0)"},
+    {0x0049B360, {0x83, 0xEC, 0x14, 0x53, 0x8B}, (void *)S4R_CEcoSector_FindForPile49B360, "game::ecosector::CEcoSector::FindForPile (0x49B360)"},
+    {0x0057D4B0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_CMessageStack_Construct, "CMessageStack::Construct (0x57D4B0)"},
+    {0x0057D580, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CMessageStack_Append, "CMessageStack::Append (0x57D580)"},
+    {0x0057E110, {0x56, 0x8B, 0xF1, 0x57, 0x33}, (void *)S4R_CMessageStacks_ShiftChannels, "CMessageStacks::ShiftChannels (0x57E110)"},
+    {0x0057E180, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CMessageStacks_ChannelEmpty, "CMessageStacks::ChannelEmpty (0x57E180)"},
+    {0x0057E350, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CMessageStacks_CheckTick, "CMessageStacks::CheckTick (0x57E350)"},
+    {0x0057A2F0, {0x51, 0x8B, 0x49, 0x14, 0x56}, (void *)S4R_CGameHost_NextEvent, "CGameHost::NextEvent (0x57A2F0)"},
+    {0x0057C070, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CGameHost_EraseQueueNode, "CGameHost::EraseQueueNode (0x57C070)"},
+    {0x0057BFD0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CGameHost_EraseListBNode, "CGameHost::EraseListBNode (0x57BFD0)"},
+    {0x00466140, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CFerryShip_ReleaseUnmarkedEntries, "game::simulation::CFerryShip::ReleaseUnmarkedEntries (0x466140)"},
+    {0x00466E30, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CFerryShip_AddFlaggedEntry, "game::simulation::CFerryShip::AddFlaggedEntry (0x466E30)"},
+    {0x0045FA90, {0x6A, 0xFF, 0x68, 0x94, 0x3C}, (void *)S4R_CCart_DestructorBody, "game::simulation::CCart::DestructorBody (0x45FA90)"},
+    {0x00562540, {0xC7, 0x81, 0x04, 0x8A, 0x01}, (void *)S4R_CMenuItemList_Reset, "CMenuItemList::Reset (0x562540)"},
+    {0x005624C0, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CMenuItemList_RemoveAt, "CMenuItemList::RemoveAt (0x5624C0)"},
+    {0x00562360, {0x8B, 0xD1, 0x56, 0x57, 0x8B}, (void *)S4R_CMenuItemList_Add, "CMenuItemList::Add (0x562360)"},
+    {0x00562420, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CMenuItemList_Refresh, "CMenuItemList::Refresh (0x562420)"},
+    {0x004B7310, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_SlotWordOrOne, "CStatistic::SlotWordOrOne (0x4B7310)"},
+    {0x004B7540, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStatistic_SlotCount, "CStatistic::SlotCount (0x4B7540)"},
+    {0x00441F00, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CTradingBuildingRole_AssignIdlePilesForIndex, "game::roles::buildings::CTradingBuildingRole::AssignIdlePilesForIndex (0x441F00)"},
+    {0x00447D70, {0x83, 0xEC, 0x10, 0x8B, 0x44}, (void *)S4R_CDiggerRole_LevelSiteCell, "game::roles::settlers::CDiggerRole::LevelSiteCell (0x447D70)"},
+    {0x005087A0, {0x8A, 0x4C, 0x24, 0x10, 0x33}, (void *)S4R_CAIAgentDarkTribeAttack_NearestFlyingObject, "CAIAgentDarkTribeAttack::NearestFlyingObject (0x5087A0)"},
+    {0x0050B7B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AssignPicker_Init, "AssignPicker::Init (0x50B7B0)"},
+    {0x0050B850, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_AssignPicker_AddList, "AssignPicker::AddList (0x50B850)"},
+    {0x0050B8F0, {0x8B, 0x81, 0x4C, 0x33, 0x00}, (void *)S4R_AssignPicker_Pick, "AssignPicker::Pick (0x50B8F0)"},
+    {0x0050B7F0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_AssignPicker_Push, "AssignPicker::Push (0x50B7F0)"},
+    {0x00506010, {0x83, 0xEC, 0x48, 0x8B, 0x15}, (void *)S4R_CAIAgentPioneers_Refresh, "CAIAgentPioneers::Refresh (0x506010)"},
+    {0x004D1300, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyLoadMP_SetupSettings, "game::states::lobby::CStateLobbyLoadMP::SetupSettings (0x4D1300)"},
+    {0x004CD650, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CStateLobbyGameSettings_RecordDestroy, "game::states::lobby::CStateLobbyGameSettings::Record::Destroy (0x4CD650)"},
+    {0x004CDA80, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CStateLobbyGameSettings_ClearTexts, "game::states::lobby::CStateLobbyGameSettings::ClearTexts (0x4CDA80)"},
+    {0x004C6430, {0xA1, 0x30, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateGame_ReleaseGuiObjects, "game::states::CStateGame::ReleaseGuiObjects (0x4C6430)"},
+    {0x00485090, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_CGameScriptManager_PlayerHasNoListedBuilding, "CGameScriptManager::PlayerHasNoListedBuilding (0x485090)"},
+    {0x00484B90, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_CGameScriptManager_LookupNameValue, "CGameScriptManager::LookupNameValue (0x484B90)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
