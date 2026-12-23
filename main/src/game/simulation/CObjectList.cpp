@@ -66,6 +66,21 @@ void CObjectList::Delete(int id)
     LastId() = last;
 }
 
+/* 0x476030 (cdecl, one argument; ret 0). The signed compares: an id of 0 or less, or 0xFFFF or more, does nothing. The serial
+   (+4) is tested with bit 0x20000000 (jne skips), then it takes the counter (0x62C97C, NextSerial) and the counter goes up. */
+void CObjectList::AssignSerialIfUnmarked(int id)
+{
+    if (id <= 0 || id >= 0xFFFF)
+        return;
+    ObjectBase *const obj = Instance()[static_cast<unsigned>(id)];
+    if (obj == nullptr)
+        return;
+    if ((static_cast<uint32_t>(obj->serial) & 0x20000000u) != 0)
+        return;
+    obj->serial = NextSerial();
+    NextSerial() = NextSerial() + 1;
+}
+
 /* 0x402D90 (cdecl, one id, plain ret): the id when the object of that id has the kind Building (+0x0A = 8), else 0 */
 uint32_t CObjectList::KindEightIdOrZero(uint32_t id)
 {
@@ -184,4 +199,11 @@ game::simulation::ObjectBase *CC_CDECL S4R_CObjectList_VehicleWithField14Bit2000
     game::simulation::ObjectBase *const result = game::simulation::CObjectList::VehicleWithField14Bit2000000(id);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x476030 (see CObjectList::AssignSerialIfUnmarked); eax is not kept (see the header) */
+void CC_CDECL S4R_CObjectList_AssignSerialIfUnmarked(int id)
+{
+    game::simulation::CObjectList::AssignSerialIfUnmarked(id);
+    S4R_NO_TAIL_JUMP();
 }

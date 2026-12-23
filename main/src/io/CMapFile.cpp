@@ -12,8 +12,8 @@
  *
  * Written from the assembly; the Ghidra output was used for the order of the calls. The VC6 tree code
  * the members use is rebuilt where it is verified in full: the iterator increments (0x4054A0, 0x4069A0),
- * the minimum (0x405F00), the subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the range
- * erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20)
+ * the minimums (0x405F00, 0x4068A0), the subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the
+ * range erases (0x4053D0, 0x405740). The single-node erases (0x405850, 0x405F20)
  * stay original and are called through their addresses, so the nodes and the shared nil nodes keep their
  * layout exactly. Errors are thrown as the original does (CBBException, ThrowInfo 0x60C650); the
  * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.
@@ -472,6 +472,9 @@ void CMapFile::IterInc2(MapNode **it) { IterIncNode(it, g_nil2); }
 /* 0x405f00 (cdecl): the leftmost node below node, tree 1 */
 MapNode *CMapFile::TreeMin1(MapNode *node) { return MinNode(node, g_nil1); }
 
+/* 0x4068a0 (cdecl, one argument, ret 0): the same for tree 2. eax = the leftmost node (the caller at 0x4057cd reads it). */
+MapNode *CMapFile::TreeMin2(MapNode *node) { return MinNode(node, g_nil2); }
+
 /* 0x405c50: frees the subtree of tree 1 at node (the tree in ecx is not read by the original) */
 void CMapFile::ClearRoot1(MapNode *node) { ClearSubtree(node, g_nil1); }
 
@@ -530,6 +533,12 @@ void CC_THISCALL S4R_CMapFile_IterInc2(MapNode **it) { CMapFile::IterInc2(it); S
 MapNode *CC_CDECL S4R_CMapFile_TreeMin1(MapNode *node)
 {
     MapNode *r = CMapFile::TreeMin1(node);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+MapNode *CC_CDECL S4R_CMapFile_TreeMin2(MapNode *node)
+{
+    MapNode *r = CMapFile::TreeMin2(node);
     S4R_NO_TAIL_JUMP();
     return r;
 }

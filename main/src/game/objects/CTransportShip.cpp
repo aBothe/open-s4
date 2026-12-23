@@ -180,6 +180,66 @@ bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip
     return r;
 }
 
+/* 0x468670 (thiscall, one argument: the key; ret 4; returns bool). See CTransportShip.hpp. The name is a guess.
+   Each element: key 0 answers true; a key equal to the argument answers true when 8 - count is positive (the signed result of the
+   subtraction is tested, as the original's test of the sign flag does). */
+bool game::simulation::CTransportShip::CanAcceptKey(uint32_t key)
+{
+    for (const TransportCargo &slot : cargo)
+    {
+        if (slot.key == 0)
+            return true;
+        if (slot.key == key && static_cast<int32_t>(8u - slot.count) > 0)
+            return true;
+    }
+    return false;
+}
+
+bool CC_THISCALL S4R_CTransportShip_CanAcceptKey(game::simulation::CTransportShip *self, uint32_t key)
+{
+    const bool r = self->CanAcceptKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x468710 (thiscall, no arguments; ret 0; returns bool). See CTransportShip.hpp. The name is a guess. The byte +0xBD picks the
+   scan: nonzero adds the signed counts and counts the positive ones; zero needs every key nonzero and 8 - count not positive. */
+bool game::simulation::CTransportShip::IsLoadFull()
+{
+    if (byteBD != 0)
+    {
+        int32_t total = 0;
+        int32_t positives = 0;
+        for (const TransportCargo &slot : cargo)
+        {
+            const int32_t count = static_cast<int32_t>(slot.count);
+            if (count > 0)
+                ++positives;
+            total += count;
+            if (total >= 0x10)
+                return true;
+            if (positives >= 2)
+                return true;
+        }
+        return false;
+    }
+    for (const TransportCargo &slot : cargo)
+    {
+        if (slot.key == 0)
+            return false;
+        if (static_cast<int32_t>(8u - slot.count) > 0)
+            return false;
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_CTransportShip_IsLoadFull(game::simulation::CTransportShip *self)
+{
+    const bool r = self->IsLoadFull();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x468A60 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
 void game::simulation::CTransportShip::DrainAllKeys()
 {

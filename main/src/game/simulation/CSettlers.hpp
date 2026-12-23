@@ -58,6 +58,15 @@ public:
        object of the settler index of the player (CSettlers_Role.cpp). */
     static void *CreateRole(int player, int index);
 
+    /* 0x455A90 (thiscall in the original, but the manager (ecx = 0x72C450) is never read: a static here; two stack arguments:
+       the building id and the settler id; ret 8; returns eax, which is the result of the settler's virtual slot 20). The settler
+       (the object of the id, a settler of kind 1; a null object is read anyway, as the original does) loses the flag 0x2000; when
+       its owner is the local player the id leaves the selection (CInputProcessor::RemoveId); the settler releases its id in the
+       manager (ObjectBase::ReleaseIdInManager); 0x454700 (not rebuilt) gives the settler the building id; then the settler gets
+       the CEntityEvent {0x5C2524, event 1, type 0, data0 = building id, 0, 0} through its vtable slot 20. No EH catch (the frame
+       only unwinds). */
+    static uint32_t ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId);
+
     /* 0x455370 (thiscall, six arguments; ret 0x18; still the original): the placement order of the big temple role */
     void PlaceOrder(int x, int y, int kind, int entryValue, int arg5, int arg6)
     {
@@ -80,5 +89,6 @@ void CC_THISCALL S4R_CSettlers_CountSettler(game::simulation::CSettlers *self, i
 void CC_THISCALL S4R_CSettlers_PlaceSettler(game::simulation::CSettlers *self, void *settler);
 void *CC_STDCALL S4R_CSettlers_CreateRole(int player, int index);
 void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self); /* 0x454AF0 (ret 0) */
+uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId); /* 0x455A90 (ret 8) */
 
 #endif

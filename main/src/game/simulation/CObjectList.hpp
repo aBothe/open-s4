@@ -68,6 +68,11 @@ public:
        ObjectKind::Vehicle and ObjectKind::VehicleAlt kinds) and bit 0x02000000 of field14 (+0x14) is set; null otherwise */
     static ObjectBase *VehicleWithField14Bit2000000(uint32_t id);
 
+    /* 0x476030 (cdecl, one argument: the id; ret 0; static): when the id is above 0 and below 0xFFFF (signed compares), the object
+       of the id exists and bit 0x20000000 of its serial (+4) is clear, the object gets the next serial number (NextSerial) and the
+       counter goes up by one. Nothing else. The eax at the ret is not kept (the one original caller, ApproachSettler, overwrites it). */
+    static void AssignSerialIfUnmarked(int id);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -78,6 +83,7 @@ static_assert(sizeof(CObjectList) == 0x40000, "one pointer per 16-bit id");
 /* the hook entries */
 void CC_CDECL S4R_CObjectList_Register(int id, game::simulation::ObjectBase *obj, int serial);
 int CC_CDECL S4R_CObjectList_AllocId();
+void CC_CDECL S4R_CObjectList_AssignSerialIfUnmarked(int id); /* 0x476030 (ret 0) */
 void CC_STDCALL S4R_CObjectList_Delete(int id);
 uint32_t CC_CDECL S4R_CObjectList_KindEightIdOrZero(uint32_t id); /* 0x402D90 (cdecl, plain ret) */
 uint32_t CC_CDECL S4R_CObjectList_KindOneIdOrZero(uint32_t id);   /* 0x402D70 (cdecl, plain ret) */

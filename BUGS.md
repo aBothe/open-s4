@@ -209,5 +209,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 204 | `CBuildingSiteRole` cell setup (0x42CEE0) | The owner ring search over the table at 0x66E6EC has no end: a footprint cell that is in no ring record runs past the table. | kept |
 | 205 | `CMilitaryBuildingRole` garrison search (0x433E70) | The id list is indexed up to the building type's limit byte (+0xDC), not the list's size; a limit above the size reads past the list. | kept |
 | 206 | `CTradingBuildingRole` dispatch test (0x43EA00) | With the donkey flag set, an id that names no donkey leaves a null pointer whose field at +0x64 is read. | kept |
+| 207 | `CDonkeyRole` cargo take (0x448B90) | The target's flags are read with no test: a target id that names no settler reads address 0x14. | kept |
+| 208 | `CTradingBuildingRole` pile serving (0x43F860, 0x440280, 0x440C60) | A listed pile id that names no trade pile leaves a null pointer whose role (+0x58) is read. | kept |
+| 209 | `CTradingBuildingRole` target shortfall (0x43E710) | A nonzero target id that names no building leaves a null pointer whose role (+0x58) is read. | kept |
+| 210 | `CSettlers` release to building (0x455A90), `CBuildingLists` owner change (0x4282D0) | An id of the wrong kind leaves a null pointer that is read (+0x14, +0x20). | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

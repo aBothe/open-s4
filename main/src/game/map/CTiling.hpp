@@ -95,6 +95,14 @@ public:
     static constexpr uintptr_t kScanMatches = 0x00904098;
     /* 0x90409C (dword): the pending record index that MergePendingRecord joins with the record list. */
     static constexpr uintptr_t kPendingRecord = 0x0090409C;
+    /* 0x904070 (dword): the flags of the pending record, stored by SetPendingRecord (the name is a guess). */
+    static constexpr uintptr_t kPendingFlags = 0x00904070;
+    /* 0x9040D4 (dword): the flag of the pending record, stored as flag & 0xFF by SetPendingRecord; the original's callers of
+       PlaceFlaggedTile read it after the call. The name is a guess. */
+    static constexpr uintptr_t kPendingFlag = 0x009040D4;
+    /* 0x869D48 (0x400 dwords, one bit per record index): the visit marks of FloodEcoSectorCells. The callers clear them (0x521BA0 does, with
+       rep stosd of 0x400 dwords). */
+    static constexpr uintptr_t kVisitBits = 0x00869D48;
     /* 0x9040A0 (dwords, by slot): the index into kDeltaTable for each slot. */
     static constexpr uintptr_t kDeltaIndexOfSlot = 0x009040A0;
     /* 0x5F7FC8 (dwords, by index): the position deltas that AdjustCurrentRecordPos adds to a record's position. */
@@ -518,6 +526,20 @@ public:
        record 0x90409C, its cell count is updated, and the eco manager's routine 0x4A09E0 runs for the probe cell. The callers do not
        read eax. */
     static void PendingEcoSectorForOwner(uint32_t owner);
+    /* 0x521A30 (cdecl, three stack arguments: flags, index, flag; plain ret; eax = flags at the ret; name a guess): stores the flags at
+       0x904070, the index at 0x90409C (the pending record) and flag & 0xFF at 0x9040D4 (a dword each). PlaceFlaggedTile is its caller in
+       the rebuild; the original's callers overwrite eax before they return. */
+    static uint32_t SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag);
+    /* 0x521FB0 (cdecl, two stack arguments: owner, ecoSector; plain ret; eax result; name a guess): for each entry k = 0 .. count of the
+       record list (count at 0x904068, signed; the bound is read again after each entry) whose owner is the argument and whose eco sector
+       differs from eax, eax = MergeEcoSectors(pending, entry) runs. eax starts as ecoSector and is the survivor of the last merge
+       afterwards (the original compares with that, see the .cpp). The pending index is read once on entry. A negative count is the result. */
+    static uint32_t MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);
+    /* 0x521330 (cdecl, one stack argument: the seed tile; eax = the sum of the cell counts of the walk; plain ret; name a guess): a queue
+       walk from the seed over the link lists (count byte at +0 of the list at record +0x10, words from +4). The seed's eco sector is kept;
+       a tile is skipped when its bit in kVisitBits is set, else the bit is set and each linked tile with the seed's eco sector is queued
+       (no visit test when queued) and adds its cell count. The queue holds 0x8000 entries and has no bound check, as the original. */
+    static uint32_t FloodEcoSectorCells(uint32_t seed);
 };
 
 } /* namespace game::map */
@@ -603,5 +625,8 @@ void CC_CDECL S4R_CTiling_ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t
 void CC_CDECL S4R_CTiling_ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement); /* 0x51F190 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_PlaceFlaggedTile(uint32_t flags);                                          /* 0x5222C0 (cdecl, ret 0) */
 void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner);                                  /* 0x5223B0 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag);       /* 0x521A30 (cdecl, ret 0; eax = flags) */
+uint32_t CC_CDECL S4R_CTiling_MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector);              /* 0x521FB0 (cdecl, ret 0; eax result) */
+uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed);                                    /* 0x521330 (cdecl, ret 0; eax result) */
 
 #endif

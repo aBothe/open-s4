@@ -17,6 +17,7 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/CPlayerManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -1149,12 +1150,14 @@ int32_t game::roles::buildings::CMilitaryBuildingRole::AssignSlot(game::simulati
     const int32_t b = mode >= 0 ? mode : static_cast<int32_t>(record[0xE8]);
     if (mode != -2 || role->state == 0x11)
         settler->heading = static_cast<game::map::Heading>(static_cast<uint8_t>(b));
+    /* the garrison settler's role is a tower soldier: SetAssignment writes its +0x2C..+0x2E bytes and its field30 */
+    game::roles::settlers::CTowerSoldier *const soldier = static_cast<game::roles::settlers::CTowerSoldier *>(role);
     if (flag != 0)
-        return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, 3, b);
+        return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), 3u, static_cast<uint8_t>(b)));
     if (record[0xE9] == 0)
-        return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, 0, b);
+        return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), 0u, static_cast<uint8_t>(b)));
     const int32_t limit = static_cast<int8_t>(entry[0xDF]);
-    return ((int32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))0x0045F540)(role, idx, idx == limit ? 1 : 2, b);
+    return static_cast<int32_t>(soldier->SetAssignment(static_cast<uint8_t>(idx), idx == limit ? 1u : 2u, static_cast<uint8_t>(b)));
 }
 
 /* 0x432AE0 (thiscall, two arguments: a value and an unused argument; ret 8). The name is a guess. The jump table at 0x432BE4 has
@@ -1349,7 +1352,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         field180 = 0;
         field181 = 0;
         TryReservePlace(static_cast<int32_t>(cls), 0);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00455A90)(reinterpret_cast<void *>(0x0072C450), ownerId, settlerId);
+        game::simulation::CSettlers::ReleaseSettlerToBuilding(ownerId, settlerId);
         return;
     }
     AssignField182Target(building, 0);
@@ -1454,7 +1457,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
             events->SendAMessage(event);
     } else {
         /* another owner: the building's id is marked (0x476030, cdecl), the message 0x99E for the local player, the event 0x2BF */
-        ((void (CC_CDECL *)(uint32_t))0x00476030)(building->id);
+        game::simulation::CObjectList::AssignSerialIfUnmarked(static_cast<int>(building->id));
         if (player == local)
             game::CTextMsgHandler::ShowMessageAt(0x99E, static_cast<int>(player), x, y);
         engine::CEvn_Logic event(0x2BFu, building->id, static_cast<uint8_t>(player));
@@ -1465,8 +1468,8 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         const uint32_t otherPlayer = other->Player();
         if (player == local)
             game::CInputProcessor::Instance().RemoveId(static_cast<int>(building->id));
-        /* the building lists (0x6E4F80, no name yet) get the id and the other player (0x4282D0, thiscall) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004282D0)(reinterpret_cast<void *>(0x006E4F80u), building->id, otherPlayer);
+        /* the building lists (CBuildingLists, 0x6E4F80) give the building to the other player (0x4282D0, ChangeOwner) */
+        game::buildings::CBuildingLists::Instance().ChangeOwner(static_cast<uint32_t>(building->id), static_cast<int32_t>(otherPlayer));
 
         /* the footprint is walked and marked again; the cell of the position gets the building's id */
         const int32_t cell = y * game::map::Landscape::Get().Size() + x;

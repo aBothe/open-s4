@@ -200,6 +200,19 @@ public:
        byte +0x47. Then 8 is added for each pile whose State is 0 or 5. The sum is returned. The name is a guess. */
     int32_t KindShortfall(int32_t kind);
 
+    /* 0x43DF80 (thiscall, one argument: the index; ret 4; not virtual). The sum of the slot 10 values of the trade piles (pileIds,
+       footprint tradePileCount of them) whose object is a pile (kind 0x10), whose slot 15 value passes TestTable1D6 (mask 8) and
+       whose State is 3, and whose slot 15 value equals the index. 0 when the index is outside 0..0x2A. The name is a guess. Its
+       near sibling SumCountersForIndex (0x43E230) takes Counter() and the state by the flag. The original reads a missing pile's
+       role and vtable at address 0 (a fault), kept as it is. */
+    int32_t SumAmountsForIndex(int32_t index);
+
+    /* 0x43E710 (static, two arguments: the word and the index; ret 8; the ecx of the original is not read). The object of the word
+       (object table 0x738A4C) is the target when it is of kind 8; its role gets KindShortfall (index). A word of 0 answers 0. A
+       missing target or one that is not a building reads the role at address 0x58, a fault kept as in the original. The name is a
+       guess. */
+    static int32_t TargetKindShortfall(uint32_t word, int32_t index);
+
     /* 0x43ED70 (thiscall, one argument: the building; ret 4; not virtual). Runs only when the building's flags have 0x1000 and
        (the building's role byte1D is nonzero or the building's type is 0x21). For each index 0..0x2A with table1D6[index] nonzero:
        0x43DA60 and 0x441F00 run on (building, index); when word17C is nonzero and 0x43DEE0 (index) or 0x43E160 (index, 0) is
@@ -229,6 +242,27 @@ public:
     /* 0x43ED30 (thiscall, no arguments; ret 0; not virtual). Byte +0x27D runs 0x43FC80 (raw), byte +0x289 runs 0x440620 (raw), byte
        +0x295 runs 0x440F30 (raw); each callee gets this in ecx. The name is a guess. */
     void RunFlagActions();
+
+    /* 0x43FC80 (thiscall, no arguments; ret 0; not virtual): the ship of field280 (kind 2 or 4): its counts are handed over and taken off,
+       and the flags and the ship's target are cleared when nothing is left. Run by RunFlagActions when flag27D is set. The name is a guess;
+       see the .cpp. */
+    void SweepShipTarget();
+
+    /* 0x43F860 (thiscall, no arguments; ret 0; not virtual): choice 1 of RunOwnerRoleAction. Serves the trade piles to the ship of
+       field278 (kind 2 or 4) when flag27C is set; the tables table1AB or table22C lose the amounts. The name is a guess; see the .cpp. */
+    void ServeShipPiles();
+
+    /* 0x440280 (thiscall, no arguments; ret 0; not virtual): choice 2 of RunOwnerRoleAction. The donkey of field284 (its task) serves the
+       trade piles when flag288 is set; the same shape as ServeShipPiles. The name is a guess; see the .cpp. */
+    void ServeDonkeyPiles();
+
+    /* 0x440C60 (thiscall, no arguments; ret 0; not virtual): choice 3 of RunOwnerRoleAction. The cart of field290 (kind 2 or 4) serves the
+       trade piles while flag294 is set; flag294 is cleared when the cart is not of those kinds. The name is a guess; see the .cpp. */
+    void ServeCartPiles();
+
+    /* 0x440620 (thiscall, no arguments; ret 0; not virtual): run by RunFlagActions when flag289 is set. The donkey of field28C (its task)
+       hands its carried counts over and is woken, or the owner's targets are swept. The name is a guess; see the .cpp. */
+    void SweepDonkeyTarget();
 
     /* 0x43E370 (thiscall, no arguments; ret 0; not virtual). When word17E is nonzero, 0x4B17F0 (ownerId, word17E) and 0x4B0F70
        (ownerId, word17E), both stdcall, are run; RefreshTradePiles (0x441D30) runs when the second answers al 0 or the first
@@ -272,6 +306,10 @@ public:
        KeyPairCount(1, flag) != 0; else, when one of the two types is 0x21, KeyPairCount(3, flag) or KeyPairCount(2, flag) answers
        nonzero. The name is a guess. */
     uint8_t HasTradeTarget(game::simulation::CBuilding *building, uint32_t flag);
+
+    /* 0x43F450 (thiscall, three stack arguments: the building, the target, the flag; ret 0xC; answers al; not virtual). Assigns a
+       ship to a trade for a building of type 0x20 (see the .cpp). The name is a guess. */
+    uint8_t AssignShipToTrade(game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag);
 
     /* 0x43E750 (thiscall, two arguments: the building, the flag; ret 8; not virtual). Void: the original's al is not read by its
        callers (a failed path leaves a stack byte the callers never test). See the .cpp for the steps. The name is a guess. */
@@ -411,6 +449,8 @@ void CC_THISCALL S4R_CTradingBuildingRole_RunDispatchAction(game::roles::buildin
 void CC_THISCALL S4R_CTradingBuildingRole_RunFlagActions(game::roles::buildings::CTradingBuildingRole *self); /* 0x43ED30 (ret 0) */
 void CC_THISCALL S4R_CTradingBuildingRole_RefreshIfUnmatched(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E370 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_CountPilesForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index, uint32_t flag); /* 0x43E160 (ret 8) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_SumAmountsForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index); /* 0x43DF80 (ret 4) */
+int32_t CC_THISCALL S4R_CTradingBuildingRole_TargetKindShortfall(void *unusedEcx, uint32_t word, int32_t index); /* 0x43E710 (ret 8) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_UpdatePileStates(game::roles::buildings::CTradingBuildingRole *self); /* 0x43E3D0 (ret 0) */
 uint8_t CC_THISCALL S4R_CTradingBuildingRole_HasTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E870 (ret 8) */
 void CC_THISCALL S4R_CTradingBuildingRole_TryTradeTarget(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, uint32_t flag); /* 0x43E750 (ret 8) */
@@ -418,5 +458,11 @@ uint8_t CC_THISCALL S4R_CTradingBuildingRole_IsDispatchDue(game::roles::building
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumCountersForIndex(game::roles::buildings::CTradingBuildingRole *self, int32_t index, uint32_t flag); /* 0x43E230 (ret 8) */
 uint32_t CC_THISCALL S4R_CTradingBuildingRole_ChooseOwnerAction(game::roles::buildings::CTradingBuildingRole *self); /* 0x441690 (ret 0) */
 int32_t CC_THISCALL S4R_CTradingBuildingRole_SumTradeAmounts(game::roles::buildings::CTradingBuildingRole *self, uint32_t flag); /* 0x441430 (ret 4) */
+uint8_t CC_THISCALL S4R_CTradingBuildingRole_AssignShipToTrade(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::ObjectBase *target, uint32_t flag); /* 0x43F450 (ret 0xC) */
+void CC_THISCALL S4R_CTradingBuildingRole_SweepShipTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x43FC80 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ServeShipPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x43F860 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ServeDonkeyPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x440280 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_ServeCartPiles(game::roles::buildings::CTradingBuildingRole *self); /* 0x440C60 (ret 0) */
+void CC_THISCALL S4R_CTradingBuildingRole_SweepDonkeyTarget(game::roles::buildings::CTradingBuildingRole *self); /* 0x440620 (ret 0) */
 
 #endif

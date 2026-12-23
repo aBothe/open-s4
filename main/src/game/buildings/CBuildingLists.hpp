@@ -65,6 +65,13 @@ struct CBuildingLists {
     uint8_t AddManakopterHall(uint32_t packed, int player);
     /* 0x426250 (thiscall, four stack arguments: player, kind, owned flag, delta; ret 0x10): adds delta to the owned (1) or unowned (0) counter of the slot kind + 83*player. */
     void AddToCounter(int player, int kind, uint32_t owned, int32_t delta);
+    /* 0x4282D0 (thiscall, two stack arguments: the building id and the new player; ret 8): the building changes its owner. Its
+       player and kind (the type word) are read first; a building of the new player is left alone. Otherwise: the old owner's
+       counter goes down (AddToCounter with owned 1 and -1), the id leaves the old list (TakeOut), the old owner's statistic
+       goes down (CStatistic::RemoveOfKind), the owner nibble of the object becomes the new player, the id goes to the front of
+       the new list (PushFront), the new owner's counter goes up and its statistic gets 1 (S4R_Add4B92C0). The original's eax at
+       the ret (the statistic's, or the object's) is not kept: the only original caller (ApproachSettler) overwrites it. */
+    void ChangeOwner(uint32_t id, int32_t player);
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
     /* 0x426090 (thiscall, two stack arguments: the player and the kind; ret 8): NextObject. The cursor of the pair, cursor[player][kind],
        moves on: the object it holds gives its next id (the word at +0x2A) when it is a building of kind 8 (the byte at +0xA); at the
@@ -139,6 +146,7 @@ uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::buildings::CBu
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::buildings::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */
 void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterSite425D50(game::buildings::CBuildingLists *self, int x, int y, int player); /* 0x425D50 (ret 0xC) */
+void CC_THISCALL S4R_CBuildingLists_ChangeOwner4282D0(game::buildings::CBuildingLists *self, uint32_t id, int32_t player); /* 0x4282D0 (ret 8) */
 /* 0x4B92C0 (thiscall on the object at 0x795938, not a CBuildingLists; three stack args: player, kind, value; ret 0xC): adds the value to two dword counters of the player and kind. */
 uint32_t CC_THISCALL S4R_Add4B92C0(void *self, int32_t player, int32_t kind, int32_t value); /* 0x4B92C0 (ret 0xC) */
 /* 0x424AF0 (cdecl; three args: index, group, flag; ret 0): the building role factory. Returns the new building role object, 0, or the callee result of the armed path. */

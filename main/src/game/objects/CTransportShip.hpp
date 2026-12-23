@@ -58,6 +58,17 @@ public:
        when the byte +0x124 was set. The name is a guess. */
     void DrainIfAnyCount();
 
+    /* 0x468670 (thiscall, one argument: the key; ret 4; returns bool): true when one of the eight elements has key 0 (free), or the
+       element whose key is the argument has a count below 8 (8 - count > 0, signed). The scan answers at the first such element.
+       The name is a guess. */
+    bool CanAcceptKey(uint32_t key);
+
+    /* 0x468710 (thiscall, no arguments; ret 0; returns bool): when byteBD is set, the scan adds the counts (signed) and counts the
+       positive ones; true as soon as the total reaches 0x10 or two elements are positive; false at the end. When byteBD is zero:
+       false at the first element with key 0 or with 8 - count > 0 (signed); true when all eight pass. So true means the list is full
+       (the trading building's dispatch test). The name is a guess. */
+    bool IsLoadFull();
+
     /* 0x468D60 (virtual slot 37, one argument: the byte at +4, ret 4): the cargo notification. The byte 0x794389 is cleared and the
        record CVehicleLoadInfo (0x794290) gets firstDword 0x16 and the eight (key, count) pairs of the elements at +0xC0 (the key at
        record +0x08 + 12k, the count at +0x0C + 12k). Then the event 0x25C runs when the argument is nonzero, else 0x25A, with the
@@ -164,6 +175,8 @@ uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTr
 bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self);
+bool CC_THISCALL S4R_CTransportShip_CanAcceptKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x468670 (ret 4) */
+bool CC_THISCALL S4R_CTransportShip_IsLoadFull(game::simulation::CTransportShip *self); /* 0x468710 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportShip *self, bool alt);
 void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation::CTransportShip *self);

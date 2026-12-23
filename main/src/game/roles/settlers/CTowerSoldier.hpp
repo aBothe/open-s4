@@ -1,6 +1,6 @@
 /* game/roles/settlers/CTowerSoldier.hpp - the tower soldier's settler role (RTTI CTowerSoldier, vtable 0x5C9A1C).
    Derives from ISettlerRole (0x30 bytes). The stream constructor reads four bytes (+0x2C to +0x2F) and a dword (+0x30). Rebuilt: the default constructor 0x45E820 (Construct), the stream constructor 0x45E8B0 (Load) and the scalar deleting destructor 0x45E880.
-   The other CTowerSoldier functions (0x45E850 to 0x45F580) are not rebuilt yet. */
+   The other CTowerSoldier functions (0x45E850 to 0x45F580, except 0x45F540 SetAssignment) are not rebuilt yet. */
 #ifndef S4R_CTOWERSOLDIER_HPP
 #define S4R_CTOWERSOLDIER_HPP
 
@@ -83,6 +83,13 @@ public:
        copied to the role's +0x30 (field30). The argument is not read. */
     void Slot17(int unused);
 
+    /* 0x45F540 (thiscall, three arguments: the index (byte), the mode (dword), the flag (byte); ret 0xC): the index goes to the
+       byte +0x2C, the low byte of the mode to +0x2D and the flag to +0x2E; then field30 becomes 0, or, when the mode is 3, the
+       clock's tick (the same value as Slot17). Returns eax: the mode for the other modes, the clock object's pointer for mode 3.
+       The original calls it on any settler role; CMilitaryBuildingRole::AssignSlot passes a tower soldier's role (the one
+       whose +0x30 field exists). */
+    uint32_t SetAssignment(uint8_t index, uint32_t mode, uint8_t flag);
+
     /* 0x45EEA0 (virtual slot 9, thiscall, one argument: the settler; ret 4): the release step on the settler's +0x5C
        cursor (the same as CSlaveRole::ReleaseStep): the cursor moves to the next node; when that equals the node at the
        record's +4, the cursor is set to the node after it (0 when the settler's record at +0x58 is 0); then the logic step
@@ -138,6 +145,7 @@ int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *sel
 uint8_t CC_THISCALL S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused);
 void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+uint32_t CC_THISCALL S4R_CTowerSoldier_SetAssignment(game::roles::settlers::CTowerSoldier *self, uint8_t index, uint32_t mode, uint8_t flag); /* 0x45F540 (ret 0xC) */
 int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos);
 int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos);
 void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);

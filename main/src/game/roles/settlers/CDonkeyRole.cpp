@@ -403,6 +403,41 @@ int CDonkeyRole::CarriedCount(int kind)
     return static_cast<int>(sum);
 }
 
+/* 0x448C10 (thiscall, one argument: the kind; ret 4; returns bool). See CDonkeyRole.hpp. The name is a guess. The record key is
+   CarryKey (+0x50, +0x5C) and the count is entries[k].first (+0x54, +0x60). */
+bool CDonkeyRole::CanAcceptKind(int32_t kind)
+{
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) == 0)
+            return true;
+        if (CarryKey(*this, k) == static_cast<uint32_t>(kind) && static_cast<int32_t>(8u - entries[k].first) > 0)
+            return true;
+    }
+    return false;
+}
+
+/* 0x448CB0 (thiscall, no arguments; ret 0; returns bool). See CDonkeyRole.hpp. The name is a guess. The byte +0x68 (entries[1].byte08)
+   picks the test: set, the counts are summed in order; clear, every record needs a key and 8 - count not positive. */
+bool CDonkeyRole::IsLoadFull()
+{
+    if (entries[1].byte08 != 0) {
+        int32_t total = 0;
+        for (int k = 0; k < 2; ++k) {
+            total += static_cast<int32_t>(entries[k].first);
+            if (total >= 0x10)
+                return true;
+        }
+        return false;
+    }
+    for (int k = 0; k < 2; ++k) {
+        if (CarryKey(*this, k) == 0)
+            return false;
+        if (static_cast<int32_t>(8u - entries[k].first) > 0)
+            return false;
+    }
+    return true;
+}
+
 /* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). See CDonkeyRole.hpp. The
    original reads the target's flags with no test, so a missing target faults at +0x14, as here. */
 int CDonkeyRole::TakeCarried(int kind, int amount)
@@ -1086,6 +1121,20 @@ int CC_THISCALL S4R_CDonkeyRole_CarriedCount(game::roles::settlers::CDonkeyRole 
 {
     const int result = self->CarriedCount(kind);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_CanAcceptKind(game::roles::settlers::CDonkeyRole *self, int32_t kind)
+{
+    const bool result = self->CanAcceptKind(kind);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_IsLoadFull(game::roles::settlers::CDonkeyRole *self)
+{
+    const bool result = self->IsLoadFull();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 

@@ -157,6 +157,15 @@ public:
        the two records whose key equals the kind (keys at +0x50 and +0x5C, counts at +0x54 and +0x60). The name is a guess. */
     int CarriedCount(int kind);
 
+    /* 0x448C10 (thiscall, one argument: the kind; ret 4; returns bool): true when a carry record has key 0 (free), or the record whose
+       key is the kind has 8 - count positive (signed). The scan answers at the first record that passes. The name is a guess. */
+    bool CanAcceptKind(int32_t kind);
+
+    /* 0x448CB0 (thiscall, no arguments; ret 0; returns bool): when the byte +0x68 (entries[1].byte08) is set, the counts are added in
+       order and true is returned as soon as the sum reaches 0x10; otherwise false at the first record with key 0 or with 8 - count
+       positive, and true when both pass. So true means the carry is full (the trading building's dispatch test). The name is a guess. */
+    bool IsLoadFull();
+
     /* 0x448B90 (thiscall, two arguments: the kind, the amount; ret 8; returns the amount left, in eax). A negative amount does nothing
        and returns 0. Otherwise each record of the kind gives up min(count, amount) (its key is cleared when its count reaches zero),
        the taken amount is added to field6C, and the amount left is returned. Then, when the target (targetId, read at +0x14 with no
@@ -257,6 +266,8 @@ void CC_THISCALL S4R_CDonkeyRole_Dump(game::roles::settlers::CDonkeyRole *self, 
 bool CC_THISCALL S4R_CDonkeyRole_Slot33(game::roles::settlers::CDonkeyRole *self, bool flag); /* 0x4493D0, ret 4 */
 void CC_THISCALL S4R_CDonkeyRole_HandleEvent(game::roles::settlers::CDonkeyRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev); /* 0x449490, ret 8 */
 int CC_THISCALL S4R_CDonkeyRole_CarriedCount(game::roles::settlers::CDonkeyRole *self, int kind); /* 0x448AC0, ret 4 */
+bool CC_THISCALL S4R_CDonkeyRole_CanAcceptKind(game::roles::settlers::CDonkeyRole *self, int32_t kind); /* 0x448C10, ret 4 */
+bool CC_THISCALL S4R_CDonkeyRole_IsLoadFull(game::roles::settlers::CDonkeyRole *self); /* 0x448CB0, ret 0 */
 int CC_THISCALL S4R_CDonkeyRole_TakeCarried(game::roles::settlers::CDonkeyRole *self, int kind, int amount); /* 0x448B90, ret 8 */
 
 #endif

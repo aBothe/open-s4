@@ -9,10 +9,10 @@
  * the deleting one 0x4039D0 (ScalarDtor) calls it), Open (0x403F90), Close (0x404220), the CRC of a
  * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the io::CFile
  * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk), and the tree
- * helpers of the chunk trees: the iterator increments (0x4054A0, 0x4069A0), the minimum (0x405F00), the subtree
- * clears (0x405C50, 0x406360), the node factory (0x406920) and the range erases (0x4053D0, 0x405740).
- * Still original: the single-node erases (0x405850, 0x405F20, red-black rebalancing), the minimum of tree 2
- * (0x4068A0), the self-test of a file system (0x406DE0, an EH frame) and GetPosition (0x4075A0, a virtual call).
+ * helpers of the chunk trees: the iterator increments (0x4054A0, 0x4069A0), the minimums (0x405F00, 0x4068A0), the
+ * subtree clears (0x405C50, 0x406360), the node factory (0x406920) and the range erases (0x4053D0, 0x405740).
+ * Still original: the single-node erases (0x405850, 0x405F20, red-black rebalancing), the self-test of a file
+ * system (0x406DE0, an EH frame) and GetPosition (0x4075A0, a virtual call).
  */
 #ifndef S4R_CMAPFILE_HPP
 #define S4R_CMAPFILE_HPP
@@ -99,6 +99,7 @@ public:
     static void      IterInc1(io::MapNode **it);                  /* 0x4054A0 (thiscall, the iterator in ecx, ret 0) */
     static void      IterInc2(io::MapNode **it);                  /* 0x4069A0 (thiscall, ret 0) */
     static io::MapNode *TreeMin1(io::MapNode *node);              /* 0x405F00 (cdecl, one argument, ret 0) */
+    static io::MapNode *TreeMin2(io::MapNode *node);              /* 0x4068A0 (cdecl, one argument, ret 0; eax = the node) */
     static void      ClearRoot1(io::MapNode *node);               /* 0x405C50 (thiscall, the tree in ecx is not read, ret 4) */
     static void      ClearRoot2(io::MapNode *node);               /* 0x406360 (thiscall, ret 4) */
     static io::MapNode *NewNode(io::MapNode *parent, unsigned color); /* 0x406920 (thiscall, ecx not read, ret 8; eax = node) */
@@ -163,6 +164,7 @@ void CC_THISCALL S4R_CMapFile_WriteObject(io::CMapFile *self, unsigned id, unsig
 void CC_THISCALL S4R_CMapFile_IterInc1(io::MapNode **it);                                  /* 0x4054a0 (ret 0) */
 void CC_THISCALL S4R_CMapFile_IterInc2(io::MapNode **it);                                  /* 0x4069a0 (ret 0) */
 io::MapNode *CC_CDECL S4R_CMapFile_TreeMin1(io::MapNode *node);                            /* 0x405f00 (cdecl, ret 0) */
+io::MapNode *CC_CDECL S4R_CMapFile_TreeMin2(io::MapNode *node);                            /* 0x4068a0 (cdecl, ret 0) */
 void CC_THISCALL S4R_CMapFile_ClearRoot1(void *ecx, io::MapNode *node);                    /* 0x405c50 (ret 4) */
 void CC_THISCALL S4R_CMapFile_ClearRoot2(void *ecx, io::MapNode *node);                    /* 0x406360 (ret 4) */
 io::MapNode *CC_THISCALL S4R_CMapFile_NewNode(void *ecx, io::MapNode *parent, unsigned color); /* 0x406920 (ret 8) */

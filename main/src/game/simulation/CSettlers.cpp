@@ -28,6 +28,10 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/tasks/CEntityEvent.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/CPlayerManager.hpp"
+#include "CInputProcessor.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 
 namespace game::simulation {
@@ -88,6 +92,26 @@ CC_THISCALL uint32_t S4R_CSettlers_Lookup(game::simulation::CSettlers *self, uns
 
 namespace game::simulation {
 
+/* 0x455A90 (thiscall with the manager's ecx never read: static here; two stack arguments: the building id and the settler id;
+   ret 8; eax at the ret is the slot-20 result). The original keeps an EH frame whose handler (0x5B3898, FuncInfo 0x60FFB8) has no
+   try block: it only unwinds, so it is not reproduced. The record is a CEntityEvent (0x18 bytes) on the stack, as the original's
+   local, and no destructor runs on the normal path. Bug of the original kept: a settler id whose object is not of kind 1 gives
+   a null object here (the original reads its +0x14 at address 0x14: a crash). */
+uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settlerId)
+{
+    game::simulation::ObjectBase *const candidate = CObjectList::Instance()[settlerId];
+    game::simulation::ObjectBase *const settler =
+        (candidate != nullptr && static_cast<uint8_t>(candidate->kind) == 1) ? candidate : nullptr;
+    settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & ~0x2000u);
+    if (static_cast<int>(settler->Player()) == game::CPlayerManager::LocalPlayer())
+        game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
+    settler->ReleaseIdInManager();
+    /* 0x454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; not rebuilt) */
+    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(settler, buildingId);
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
+    return ((uint32_t (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &event);
+}
+
 /* 0x454AF0 (thiscall, no arguments; ret 0): the three grids (+0x1C, +0x988, +0x12F4, 603 dwords each, back to back) are zeroed;
    then virtual slot 5 (+0x14) of the CHJBMgr object at the global 0x629BCC runs with that object as ecx. */
 void CSettlers::ClearGrids()
@@ -103,4 +127,13 @@ void CC_THISCALL S4R_CSettlers_ClearGrids(game::simulation::CSettlers *self)
 {
     self->ClearGrids();
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+}
+
+/* hook entry: 0x455A90 (see CSettlers::ReleaseSettlerToBuilding); the manager is not read, so self is unused */
+uint32_t CC_THISCALL S4R_CSettlers_ReleaseSettlerToBuilding(game::simulation::CSettlers *self, uint32_t buildingId, uint32_t settlerId)
+{
+    (void)self;
+    const uint32_t result = game::simulation::CSettlers::ReleaseSettlerToBuilding(buildingId, settlerId);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

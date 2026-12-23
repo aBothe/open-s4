@@ -7,7 +7,7 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 ## Status
 - **Works end to end:** start, main menu, configuration, graphics and sound setup, shutdown; single-player "The Three Races" campaign into a mission and back via the statistics; the running game (frame loop, input, tick order, logic step, camera, sound, statistics); writing a save that the original game loads; "Load Game" up to the loaded game, the loader included; Add-On and Mission CD campaign menus and briefings.
 - **Not yet reached:** the Settle and Bonus Add-On screens and the MD2/XMD3 screens.
-- **Counts** (2026-12-23): 4539 hooks, `checkrets.py` 0 mismatches; 308 of the 338 RTTI class names are declared and hooked.
+- **Counts** (2026-12-23): 4559 hooks, `checkrets.py` 0 mismatches; 308 of the 338 RTTI class names are declared and hooked.
 
 ## Documentation
 | File | Content |

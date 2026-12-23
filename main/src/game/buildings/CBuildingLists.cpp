@@ -185,6 +185,13 @@ void CBuildingLists::Remove(uint32_t id)
     --buildingCount;
 }
 
+/* 0x4282D0 (thiscall, two stack arguments; ret 8): the thunk of CBuildingLists::ChangeOwner; eax is not kept (see the header) */
+void CC_THISCALL S4R_CBuildingLists_ChangeOwner4282D0(CBuildingLists *self, uint32_t id, int32_t player)
+{
+    self->ChangeOwner(id, player);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x424A40 (thiscall, one stack argument; ret 4) */
 void CC_THISCALL S4R_CBuildingLists_Remove424A40(CBuildingLists *self, uint32_t id)
 {
@@ -1116,6 +1123,28 @@ void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildin
     /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+/* 0x4282D0 (thiscall, two stack arguments: the building id and the new player; ret 8). See the header. The object is read without
+   a null check, as in the original: a non-building id (kind byte +0x0A not 8) gives a null object, and the read of its +0x20 crashes
+   in both. The original reads the type word (+0xC) and the owner nibble (+0x20) before any call, then compares the owner with the
+   new player (equal: nothing more). The nibble is read again after the TakeOut and RemoveOfKind calls, as the original does. */
+void CBuildingLists::ChangeOwner(uint32_t id, int32_t player)
+{
+    game::simulation::ObjectBase *const found = game::simulation::CObjectList::Instance()[id];
+    game::simulation::ObjectBase *const building = (found != nullptr && static_cast<uint8_t>(found->kind) == 8) ? found : nullptr;
+    const int32_t kind = static_cast<int32_t>(building->type);
+    const int32_t oldPlayer = static_cast<int32_t>(building->Player());
+    if (oldPlayer == player)
+        return;
+    AddToCounter(oldPlayer, kind, 1, -1);
+    TakeOut(oldPlayer, kind, id);
+    game::statistics::CStatistic::Instance().RemoveOfKind(oldPlayer, kind, 1);
+    building->SetPlayer(static_cast<unsigned>(player));
+    PushFront(player, kind, id);
+    AddToCounter(player, kind, 1, 1);
+    /* 0x4B92C0 on the statistic at 0x795938: (new player, kind, 1); its eax is not kept here (see the header) */
+    S4R_Add4B92C0(&game::statistics::CStatistic::Instance(), player, kind, 1);
+}
+
 /* 0x4B92C0 (thiscall on the object at 0x795938; three stack arguments: player, kind, value; ret 0xC). Adds value to the
    dword at +0x22C of slot kind + 1098*player and to the dword at +0x610 of slot 549*player (8-byte stride), then calls the
    CStatistic::AddWeightedAmount (0x4B9FC0, thiscall, four arguments: player, the player's word of 0x7D19B4 at 48*player, kind, value) and returns its eax. */

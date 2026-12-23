@@ -120,6 +120,23 @@ CTowerSoldier *CTowerSoldier::Construct()
     return this;
 }
 
+/* 0x45F540 (thiscall, three arguments: the index (byte), the mode (dword) and the flag (byte); ret 0xC). The stores come in the
+   order of the listing: +0x2C, +0x2D (the low byte of the mode), +0x2E; then the mode is compared with 3 (dword compare). Other
+   modes: field30 = 0 and eax = the mode. Mode 3: field30 = the clock's tick and eax = the clock object's pointer (the global
+   0xA32A04). No EH frame. */
+uint32_t CTowerSoldier::SetAssignment(uint8_t index, uint32_t mode, uint8_t flag)
+{
+    byte2C = index;
+    byte2D = static_cast<uint8_t>(mode);
+    byte2E = flag;
+    if (mode != 3) {
+        field30 = 0;
+        return mode;
+    }
+    field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::CGameClock::Instance()));
+}
+
 /* the type id global of the class (0x62C0C0; nothing in this tree writes it) */
 #define TOWER_SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062C0C0)
 
@@ -820,4 +837,12 @@ void CC_THISCALL S4R_CTowerSoldier_Slot14(game::roles::settlers::CTowerSoldier *
 {
     self->ConvertEventIntoGoal(settler, event);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45F540 (see CTowerSoldier::SetAssignment); eax is the result, as the caller (AssignSlot) reads it */
+uint32_t CC_THISCALL S4R_CTowerSoldier_SetAssignment(game::roles::settlers::CTowerSoldier *self, uint8_t index, uint32_t mode, uint8_t flag)
+{
+    const uint32_t result = self->SetAssignment(index, mode, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
