@@ -4,7 +4,7 @@
 # All calls out of the function (GfxEngine helpers, imports) are stubs that record their arguments. Compared: the bytes of
 # GfxEngine's writable data and of a scratch arena (object, out pointers), the calls, eax (by return type) and esp.
 # The random state is arbitrary, so a run that faults in both is not counted. "covered" = iterations that ran to the
-# end in both; a hook with 0 covered iterations is NOT tested. -j runs each hook in its own process, that many at once. A difference can come from the port or from the harness
+# end in both; a hook with 0 covered iterations is NOT tested. Each hook runs in its own process, -j at once (default 4; -j 1: in this process). A difference can come from the port or from the harness
 # (an inlined helper, a cdecl argument count it cannot see): read the listing before changing code.
 import concurrent.futures, os, random, re, struct, subprocess, sys
 import pefile
@@ -22,7 +22,7 @@ if '-n' in argv:
     i = argv.index('-n')
     ITER = int(argv[i + 1])
     del argv[i:i + 2]
-JOBS = 1
+JOBS = 4
 if '-j' in argv:
     i = argv.index('-j')
     JOBS = int(argv[i + 1])
@@ -301,7 +301,7 @@ LOW_PRIORITY = getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0)  # Windows "Low": t
 def run_parallel():
     """One child process per hook, JOBS at a time; prints their lines as they finish and sums their summaries."""
     def one(address):
-        cmd = [sys.executable, '-I', os.path.abspath(__file__), GFX, DLL, '%#x' % address, '-n', str(ITER)]
+        cmd = [sys.executable, '-I', os.path.abspath(__file__), GFX, DLL, '%#x' % address, '-n', str(ITER), '-j', '1']
         return subprocess.run(cmd + (['-v'] if VERBOSE else []), capture_output=True, text=True, creationflags=LOW_PRIORITY)
 
     addresses = [h[0] for h in HOOKS if not ONLY or h[0] in ONLY]
