@@ -160,6 +160,299 @@ bool CC_STDCALL HookIsSoftwareRenderingPossible(IGfxEngine *self)
     return RebuiltGfxEngine::From(self)->IsSoftwareRenderingPossible();
 }
 
+int CC_STDCALL HookGetClosestMapPoint2(IGfxEngine *self, int x, int y)
+{
+    return RebuiltGfxEngine::From(self)->GetClosestMapPoint(x, y);
+}
+int CC_STDCALL HookGetClosestMapPoint4(IGfxEngine *self, int x, int y, int *mx, int *my)
+{
+    return RebuiltGfxEngine::From(self)->GetClosestMapPoint(x, y, *mx, *my);
+}
+int CC_STDCALL HookGetClosestMapPointOutside(IGfxEngine *self, int x, int y, int *mx, int *my)
+{
+    return RebuiltGfxEngine::From(self)->GetClosestMapPointOutsideMap(x, y, *mx, *my);
+}
+int CC_STDCALL HookGetScreenOffsetsXY(int x, int y, int *ox, int *oy)
+{
+    return RebuiltGfxEngine::GetScreenOffsetsByMapIndices(x, y, *ox, *oy);
+}
+int CC_STDCALL HookGetScreenOffsetsIndex(int i, int *ox, int *oy)
+{
+    return RebuiltGfxEngine::GetScreenOffsetsByMapIndices(i, *ox, *oy);
+}
+uint16_t CC_STDCALL HookConvertRgbToHicol(int r, int g, int b)
+{
+    return RebuiltGfxEngine::ConvertRgbToHicol(r, g, b);
+}
+void CC_STDCALL HookConvertMapPosF(IGfxEngine *self, int x, int y, float *ox, float *oy)
+{
+    RebuiltGfxEngine::From(self)->ConvertMapPositionToWorldScreenOffsets(x, y, *ox, *oy);
+}
+void CC_STDCALL HookConvertMapPosI(IGfxEngine *self, int x, int y, int *ox, int *oy)
+{
+    RebuiltGfxEngine::From(self)->ConvertMapPositionToWorldScreenOffsets(x, y, *ox, *oy);
+}
+void CC_STDCALL HookSetDarkLand(IGfxEngine *self, int x, int y, uint32_t flag)
+{
+    RebuiltGfxEngine::From(self)->SetDarkLand(x, y, flag);
+}
+void CC_STDCALL HookSetScrollOffsets(IGfxEngine *, int x, int y)
+{
+    RebuiltGfxEngine::SetScrollOffsets(x, y);
+}
+void CC_STDCALL HookSetCameraMode(IGfxEngine *, int mode)
+{
+    RebuiltGfxEngine::SetCameraMode(mode);
+}
+void CC_STDCALL HookSetTriangleSize(IGfxEngine *self, int size)
+{
+    RebuiltGfxEngine::From(self)->SetTriangleSize(size);
+}
+void CC_STDCALL HookSetWindowPosition(IGfxEngine *, int x, int y)
+{
+    RebuiltGfxEngine::SetWindowPosition(x, y);
+}
+void CC_STDCALL HookUpdateWorldPositionXY(IGfxEngine *, int x, int y)
+{
+    RebuiltGfxEngine::UpdateWorldPosition(x, y);
+}
+void CC_STDCALL HookUpdateWorldPositionCell(IGfxEngine *, int index)
+{
+    RebuiltGfxEngine::UpdateWorldPositionByIndex(index);
+}
+void CC_STDCALL HookSetCameraViewPosition(IGfxEngine *, int x, int y)
+{
+    RebuiltGfxEngine::SetCameraViewPosition(x, y);
+}
+void CC_STDCALL HookSetCameraTriangleSize(IGfxEngine *self, int size)
+{
+    RebuiltGfxEngine::From(self)->SetCameraTriangleSize(size);
+}
+bool CC_STDCALL HookEnableCameraWindow(IGfxEngine *, uint32_t flag, int x, int y, int w, int h)
+{
+    return RebuiltGfxEngine::EnableCameraWindow((uint8_t)flag, x, y, w, h);
+}
+void CC_STDCALL HookShowCachePage(IGfxEngine *, uint32_t page, uint32_t flags)
+{
+    RebuiltGfxEngine::ShowCachePage(page, (uint8_t)flags);
+}
+bool CC_STDCALL HookCanChangeGround(IGfxEngine *, int x, int y, int value)
+{
+    return RebuiltGfxEngine::CanChangeGround(x, y, value);
+}
+void CC_STDCALL HookDrawRectangle(IGfxEngine *, RECT *rect, uint32_t color)
+{
+    RebuiltGfxEngine::DrawRectangle(rect, (uint16_t)color);
+}
+int CC_STDCALL HookGuiSurfaceCreate(IGfxEngine *self, GfxGuiSurfaceDescription *desc)
+{
+    return RebuiltGfxEngine::From(self)->CreateGuiSurface(desc);
+}
+int CC_STDCALL HookGuiSurfaceCreateAt(IGfxEngine *self, int surface, GfxGuiSurfaceDescription *desc)
+{
+    return RebuiltGfxEngine::From(self)->CreateGuiSurface(surface, desc);
+}
+bool CC_STDCALL HookGuiSurfaceDestroy(IGfxEngine *self, int surface)
+{
+    return RebuiltGfxEngine::From(self)->DestroyGuiSurface(surface);
+}
+bool CC_STDCALL HookGuiSurfaceSetVisibility(IGfxEngine *self, int surface, uint32_t visible)
+{
+    return RebuiltGfxEngine::From(self)->SetVisibilityOfGuiSurface(surface, (uint8_t)visible);
+}
+bool CC_STDCALL HookGuiSurfaceSetPosition(IGfxEngine *self, int surface, int x, int y)
+{
+    return RebuiltGfxEngine::From(self)->SetGuiSurfacePosition(surface, x, y);
+}
+bool CC_STDCALL HookGuiSurfaceGetPosition(IGfxEngine *self, int surface, RECT *rect)
+{
+    return RebuiltGfxEngine::From(self)->GetGuiSurfacePosition(surface, *rect);
+}
+uint32_t CC_STDCALL HookBeginWriteToSurface(IGfxEngine *, int index, uint32_t lockArg)
+{
+    return RebuiltGfxEngine::BeginWriteToSurface(index, lockArg);
+}
+bool CC_STDCALL HookEndWriteToSurface(IGfxEngine *, int index)
+{
+    return RebuiltGfxEngine::EndWriteToSurface(index);
+}
+bool CC_STDCALL HookGetGuiSurfaceDC(IGfxEngine *, int index, HDC *dc)
+{
+    return RebuiltGfxEngine::GetGuiSurfaceDC(index, dc);
+}
+bool CC_STDCALL HookReleaseGuiSurfaceDC(IGfxEngine *, int index, HDC dc)
+{
+    return RebuiltGfxEngine::ReleaseGuiSurfaceDC(index, dc);
+}
+bool CC_STDCALL HookSolidColorFillGuiSurface(IGfxEngine *, int index, uint32_t r, uint32_t g, uint32_t b)
+{
+    return RebuiltGfxEngine::SolidColorFillGuiSurface(index, r, g, b);
+}
+bool CC_STDCALL HookSolidColorFillGuiSurfaceRect(IGfxEngine *, int index, uint32_t r, uint32_t g, uint32_t b, uint32_t l, uint32_t t, uint32_t rt, uint32_t bt)
+{
+    return RebuiltGfxEngine::SolidColorFillGuiSurfaceRect(index, r, g, b, l, t, rt, bt);
+}
+bool CC_STDCALL HookBlitFrameToDIB(IGfxEngine *, uint32_t dib)
+{
+    return RebuiltGfxEngine::BlitFrameToDIB(dib);
+}
+bool CC_STDCALL HookSetPlayerColor(IGfxEngine *self, int index, const uint32_t *color)
+{
+    return RebuiltGfxEngine::From(self)->SetPlayerColor(index, color);
+}
+bool CC_STDCALL HookGetPlayerColor(IGfxEngine *self, int index, uint32_t *color)
+{
+    return RebuiltGfxEngine::From(self)->GetPlayerColor(index, color);
+}
+bool CC_STDCALL HookEnableMiniMap(IGfxEngine *self, bool on, int a, int b, HWND wnd)
+{
+    return RebuiltGfxEngine::From(self)->EnableMiniMap(on, a, b, wnd);
+}
+bool CC_STDCALL HookPutAccessoryIcon(IGfxEngine *self, int index, void *icon, void *paletteIndex)
+{
+    return RebuiltGfxEngine::From(self)->PutAccessoryIcon(index, icon, paletteIndex);
+}
+bool CC_STDCALL HookSetTemporaryText(IGfxEngine *self, const char *text, int x, int y, int fontHeight, int fontWidth, uint32_t color)
+{
+    return RebuiltGfxEngine::From(self)->SetTemporaryText(text, x, y, fontHeight, fontWidth, color);
+}
+void CC_STDCALL HookRenderCursor(IGfxEngine *self)
+{
+    RebuiltGfxEngine::From(self)->RenderCursor();
+}
+bool CC_STDCALL HookPutLandscapeObject(IGfxEngine *self, uint32_t id, uint32_t b, uint32_t c)
+{
+    return RebuiltGfxEngine::From(self)->PutLandscapeObject(id, b, c);
+}
+void CC_STDCALL HookSetIndexWave2(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave2(index, value);
+}
+void CC_STDCALL HookSetIndexWave3(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave3(index, value);
+}
+void CC_STDCALL HookSetIndexWave4(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave4(index, value);
+}
+void CC_STDCALL HookSetIndexWave5(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave5(index, value);
+}
+void CC_STDCALL HookSetIndexWave6(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave6(index, value);
+}
+void CC_STDCALL HookSetIndexWave7(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave7(index, value);
+}
+void CC_STDCALL HookSetIndexWave8(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave8(index, value);
+}
+void CC_STDCALL HookSetIndexWave9(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave9(index, value);
+}
+void CC_STDCALL HookSetIndexWave10(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave10(index, value);
+}
+void CC_STDCALL HookSetIndexWave11(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave11(index, value);
+}
+void CC_STDCALL HookSetIndexWave12(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave12(index, value);
+}
+void CC_STDCALL HookSetIndexWave13(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave13(index, value);
+}
+void CC_STDCALL HookSetIndexWave14(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave14(index, value);
+}
+void CC_STDCALL HookSetIndexWave15(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave15(index, value);
+}
+void CC_STDCALL HookSetIndexWave16(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave16(index, value);
+}
+void CC_STDCALL HookSetIndexWave17(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave17(index, value);
+}
+void CC_STDCALL HookSetIndexWave18(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave18(index, value);
+}
+void CC_STDCALL HookSetFoggingRange(IGfxEngine *self, int32_t lo, int32_t hi)
+{
+    RebuiltGfxEngine::From(self)->SetFoggingRange(lo, hi);
+}
+void CC_STDCALL HookSetGfxObject(IGfxEngine *self, const uint32_t *info)
+{
+    RebuiltGfxEngine::From(self)->SetGfxObject(info);
+}
+void CC_STDCALL HookSetEffectSystemInterfacePtr(IGfxEngine *self, void *ptr)
+{
+    RebuiltGfxEngine::From(self)->SetEffectSystemInterfacePtr(ptr);
+}
+uint8_t CC_STDCALL HookUse4444Palettes(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->Use4444Palettes();
+}
+bool CC_STDCALL HookIsInitialized(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->IsInitialized();
+}
+float CC_STDCALL HookGetCurrentZoomFactor(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->GetCurrentZoomFactor();
+}
+unsigned CC_STDCALL HookGetGfxInterfaceVersion()
+{
+    return RebuiltGfxEngine::InterfaceVersion();
+}
+uint16_t * CC_STDCALL HookBeginWriteToVideoSurface(IGfxEngine *self, unsigned *pitch)
+{
+    return RebuiltGfxEngine::From(self)->BeginWriteToVideoSurface(pitch);
+}
+bool CC_STDCALL HookEndWriteToVideoSurface(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->EndWriteToVideoSurface();
+}
+void CC_STDCALL HookSetObjectLayerAccess(IGfxEngine *self, GfxObjectInfoProc proc, uint16_t *objects, uint16_t *layer2)
+{
+    RebuiltGfxEngine::From(self)->SetObjectLayerAccess(proc, objects, layer2);
+}
+void CC_STDCALL HookSetGfxLayerAccess(IGfxEngine *self, int32_t mapSize, void *landscape)
+{
+    RebuiltGfxEngine::From(self)->SetGfxLayerAccess(mapSize, landscape);
+}
+bool CC_STDCALL HookRebuildRenderEnvironment(IGfxEngine *self, SGfxRenderConfiguration cfg)
+{
+    return RebuiltGfxEngine::From(self)->RebuildRenderEnvironment(cfg);
+}
+bool CC_STDCALL HookEnableVideoMode(IGfxEngine *self, uint32_t on)
+{
+    return RebuiltGfxEngine::From(self)->EnableVideoMode((uint8_t)on);
+}
+bool CC_THISCALL HookIsHardwareRenderingAvailable(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->IsHardwareRenderingAvailable();
+}
+bool CC_STDCALL HookRenderFrame(IGfxEngine *self, uint32_t forceRedraw, uint32_t landscapeChanged)
+{
+    return RebuiltGfxEngine::From(self)->RenderFrame((uint8_t)forceRedraw, (uint8_t)landscapeChanged);
+}
+
 struct GfxHook {
     uintptr_t addr;         /* original entry (GfxEngine.dll, image base 0x18C00000) */
     uint8_t expect[5];      /* the first 5 bytes of the original, checked before anything is written */
@@ -209,6 +502,79 @@ const GfxHook kGfxHooks[] = {
     {0x18C2BA60, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)HookVertexBuffer, "VertexBuffer"},
     {0x18C0DEA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitHardware, "HardwareInit"},
     {0x18C25610, {0xA1, 0x80, 0x90, 0xC3, 0x18}, (void *)HookDeltaDraw, "DeltaDraw"},
+    {0x18C05E30, {0x8B, 0x54, 0x24, 0x0C, 0x8D}, (void *)HookGetClosestMapPoint2, "GetClosestMapPoint(2)"},
+    {0x18C05E60, {0x8B, 0x44, 0x24, 0x14, 0x8B}, (void *)HookGetClosestMapPoint4, "GetClosestMapPoint(4)"},
+    {0x18C05E90, {0x8B, 0x44, 0x24, 0x14, 0x8B}, (void *)HookGetClosestMapPointOutside, "GetClosestMapPointOutsideMap"},
+    {0x18C06910, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)HookGetScreenOffsetsXY, "GetScreenOffsetsByMapIndices(xy)"},
+    {0x18C06980, {0x8B, 0x0D, 0x08, 0x90, 0xC3}, (void *)HookGetScreenOffsetsIndex, "GetScreenOffsetsByMapIndices(index)"},
+    {0x18C06B60, {0xDB, 0x44, 0x24, 0x04, 0xA1}, (void *)HookConvertRgbToHicol, "ConvertRgbToHicol"},
+    {0x18C07A80, {0x83, 0xEC, 0x08, 0x8B, 0x4C}, (void *)HookConvertMapPosF, "ConvertMapPosition(float)"},
+    {0x18C07B20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)HookConvertMapPosI, "ConvertMapPosition(int)"},
+    {0x18C07BE0, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)HookSetDarkLand, "SetDarkLand"},
+    {0x18C050B0, {0xA1, 0xF8, 0x8F, 0xC3, 0x18}, (void *)HookSetScrollOffsets, "SetScrollOffsets"},
+    {0x18C05120, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)HookSetCameraMode, "SetCameraMode"},
+    {0x18C05160, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)HookSetTriangleSize, "SetTriangleSize"},
+    {0x18C053F0, {0x8A, 0x0D, 0xC9, 0x8F, 0xC3}, (void *)HookSetWindowPosition, "SetWindowPosition"},
+    {0x18C06C10, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)HookUpdateWorldPositionXY, "UpdateWorldPositionXY"},
+    {0x18C06C90, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)HookUpdateWorldPositionCell, "UpdateWorldPositionCell"},
+    {0x18C07D90, {0xA1, 0x00, 0x90, 0xC3, 0x18}, (void *)HookSetCameraViewPosition, "SetCameraViewPosition"},
+    {0x18C07E00, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)HookSetCameraTriangleSize, "SetCameraTriangleSize"},
+    {0x18C07D10, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)HookEnableCameraWindow, "EnableCameraWindow"},
+    {0x18C07BB0, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookShowCachePage, "ShowCachePage"},
+    {0x18C07A40, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)HookCanChangeGround, "CanChangeGround"},
+    {0x18C06DC0, {0x8B, 0x44, 0x24, 0x08, 0x66}, (void *)HookDrawRectangle, "DrawRectangle"},
+    {0x18C07EE0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookGuiSurfaceCreate, "GuiSurfaceCreate"},
+    {0x18C080B0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookGuiSurfaceCreateAt, "GuiSurfaceCreateAt"},
+    {0x18C08270, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookGuiSurfaceDestroy, "GuiSurfaceDestroy"},
+    {0x18C08430, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)HookGuiSurfaceSetVisibility, "GuiSurfaceSetVisibility"},
+    {0x18C08470, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookGuiSurfaceSetPosition, "GuiSurfaceSetPosition"},
+    {0x18C08500, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)HookGuiSurfaceGetPosition, "GuiSurfaceGetPosition"},
+    {0x18C082F0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookBeginWriteToSurface, "BeginWriteToSurface"},
+    {0x18C083F0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookEndWriteToSurface, "EndWriteToSurface"},
+    {0x18C087E0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookGetGuiSurfaceDC, "GetGuiSurfaceDC"},
+    {0x18C088D0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookReleaseGuiSurfaceDC, "ReleaseGuiSurfaceDC"},
+    {0x18C10720, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookSolidColorFillGuiSurface, "SolidFillGuiSurface"},
+    {0x18C10800, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookSolidColorFillGuiSurfaceRect, "SolidFillGuiSurfaceRect"},
+    {0x18C05DB0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)HookBlitFrameToDIB, "BlitFrameToDIB"},
+    {0x18C069F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)HookSetPlayerColor, "SetPlayerColor"},
+    {0x18C06A60, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)HookGetPlayerColor, "GetPlayerColor"},
+    {0x18C06AA0, {0x8A, 0x44, 0x24, 0x08, 0x8B}, (void *)HookEnableMiniMap, "EnableMiniMap"},
+    {0x18C06DE0, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)HookPutAccessoryIcon, "PutAccessoryIcon"},
+    {0x18C07540, {0x8B, 0x54, 0x24, 0x08, 0x57}, (void *)HookSetTemporaryText, "SetTemporaryText"},
+    {0x18C05C40, {0x56, 0x8B, 0x35, 0xF4, 0x64}, (void *)HookRenderCursor, "RenderCursor"},
+    {0x18C070A0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)HookPutLandscapeObject, "PutLandscapeObject"},
+    {0x18C06E60, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave2, "SetIndexWave2"},
+    {0x18C06E80, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave3, "SetIndexWave3"},
+    {0x18C06EA0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave4, "SetIndexWave4"},
+    {0x18C06EC0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave5, "SetIndexWave5"},
+    {0x18C06EE0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave6, "SetIndexWave6"},
+    {0x18C06F00, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave7, "SetIndexWave7"},
+    {0x18C06F20, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave8, "SetIndexWave8"},
+    {0x18C06F40, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave9, "SetIndexWave9"},
+    {0x18C06F60, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave10, "SetIndexWave10"},
+    {0x18C06F80, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave11, "SetIndexWave11"},
+    {0x18C06FA0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave12, "SetIndexWave12"},
+    {0x18C06FC0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave13, "SetIndexWave13"},
+    {0x18C06FE0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave14, "SetIndexWave14"},
+    {0x18C07000, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave15, "SetIndexWave15"},
+    {0x18C07020, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave16, "SetIndexWave16"},
+    {0x18C07040, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave17, "SetIndexWave17"},
+    {0x18C07060, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave18, "SetIndexWave18"},
+    {0x18C07CC0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetFoggingRange, "SetFoggingRange"},
+    {0x18C076E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)HookSetGfxObject, "SetGfxObject"},
+    {0x18C22F20, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetEffectSystemInterfacePtr, "SetEffectSystemInterfacePtr"},
+    {0x18C07B90, {0xA0, 0xCC, 0x8F, 0xC3, 0x18}, (void *)HookUse4444Palettes, "Use4444Palettes"},
+    {0x18C05DD0, {0xF6, 0x05, 0xCC, 0x8F, 0xC3}, (void *)HookIsInitialized, "IsInitialized"},
+    {0x18C07710, {0xD9, 0x05, 0x60, 0x90, 0xC3}, (void *)HookGetCurrentZoomFactor, "GetCurrentZoomFactor"},
+    {0x18C05210, {0xB8, 0xE5, 0x00, 0x00, 0x00}, (void *)HookGetGfxInterfaceVersion, "GetGfxInterfaceVersion"},
+    {0x18C07500, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookBeginWriteToVideoSurface, "BeginWriteToVideoSurface"},
+    {0x18C07520, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookEndWriteToVideoSurface, "EndWriteToVideoSurface"},
+    {0x18C05090, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetObjectLayerAccess, "SetObjectLayerAccess"},
+    {0x18C05020, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)HookSetGfxLayerAccess, "SetGfxLayerAccess"},
+    {0x18C05CD0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)HookRebuildRenderEnvironment, "RebuildRenderEnvironment"},
+    {0x18C07380, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookEnableVideoMode, "EnableVideoMode"},
+    {0x18C07720, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookIsHardwareRenderingAvailable, "IsHardwareRenderingAvailable"},
+    {0x18C055C0, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookRenderFrame, "RenderFrame"},
     /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
      * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };
@@ -217,7 +583,13 @@ const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
 
 bool Skipped(const char *tag, const char *skip)
 {
-    return skip[0] != 0 && strstr(skip, tag) != NULL;
+    /* whole comma-separated names only: "SetIndexWave1" must not match "SetIndexWave10" */
+    size_t len = strlen(tag);
+    for (const char *at = strstr(skip, tag); at != NULL; at = strstr(at + 1, tag)) {
+        if ((at == skip || at[-1] == ',') && (at[len] == 0 || at[len] == ','))
+            return true;
+    }
+    return false;
 }
 
 } /* namespace */
