@@ -140,7 +140,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x138C: { /* slot 3 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
-        if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x01000000u) == 0)
+        if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit24))
             break;
         void *cast = RoleCast(obj, 0x00628928u);
         if (cast != nullptr)
@@ -242,8 +242,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(*ids);
                 if (settler == nullptr || settler->Player() != sender)
                     continue;
-                const uint32_t flags = static_cast<uint32_t>(settler->flags);
-                if ((flags & 0x8000u) != 0 || (flags & 0x0Fu) != 7u)
+                if (settler->HasFlag(game::simulation::ObjectFlags::Held) || settler->FlagClass() != 7u)
                     continue;
                 const uint32_t pos = PackedPosOf(settler);
                 const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
@@ -316,7 +315,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x13A9: { /* slot 22 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
-        if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+        if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit25))
             break;
         void *role = RoleOf(obj);
         if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(role, 28))(role) != 4u)
@@ -376,7 +375,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             for (uint32_t n = count; n != 0; --n, ++ids) {
                 const uint32_t id = *ids;
                 ObjectBase *obj = reinterpret_cast<ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
-                if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+                if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit25))
                     continue;
                 if (obj->Player() != sender)
                     continue;
@@ -428,7 +427,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         const uint8_t kind = static_cast<uint8_t>(obj->kind);
         if (kind != 4u && kind != 2u)
             break;
-        if ((static_cast<uint32_t>(obj->flags) & 0x04000000u) != 0 || obj->Player() != sender)
+        if (obj->HasFlag(game::simulation::ObjectFlags::OutOfAction) || obj->Player() != sender)
             break;
         if (DynamicCast(obj, 0x0062C198u, 0x0062C1B0u) == nullptr)
             break;

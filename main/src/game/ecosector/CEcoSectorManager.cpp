@@ -624,10 +624,10 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         if (id == 0)
             return;
         game::simulation::ObjectBase *const obj = ObjectTableAt(id);
-        if ((static_cast<uint32_t>(obj->flags) & 0x0Fu) != 0)
+        if (obj->FlagClass() != 0)
             return;
         CEcoSector *const sector = sectors[from];
-        if ((static_cast<uint32_t>(obj->flags) & 0x40u) != 0)
+        if (obj->HasFlag(game::simulation::ObjectFlags::InCellList))
             sector->Remove(id);
         void *const sub = ObjectSubAt64(obj);
         if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub, 18))(sub) != 0x12u)
@@ -635,7 +635,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         void *const sub2 = ObjectSubAt64(obj);
         if (((uint32_t (CC_THISCALL *)(void *))VFUNC(sub2, 28))(sub2) != 0)
             sector->LeaveSlot(id);
-        obj->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(obj->flags) | 0x80u);
+        obj->AddFlag(game::simulation::ObjectFlags::RoleFirst);
         return;
     }
 
@@ -673,7 +673,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (id == 0)
         return;
     game::simulation::ObjectBase *const obj = ObjectTableAt(id);
-    if (obj->Player() != owner || (static_cast<uint32_t>(obj->flags) & 0x0Fu) != 0)
+    if (obj->Player() != owner || obj->FlagClass() != 0)
         return;
 
     void *const sub = ObjectSubAt64(obj);

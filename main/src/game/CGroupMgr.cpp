@@ -19,7 +19,7 @@ namespace {
 /* an object of the dispatch: it exists, its flags (+0x14) have bit 0x2000000 set (Bit25) and bit 0x8000 clear (Held) */
 bool IsUsableForDispatch(game::simulation::ObjectBase *obj)
 {
-    return obj != nullptr && (static_cast<uint32_t>(obj->flags) & 0x2008000u) == 0x2000000u;
+    return obj != nullptr && obj->HasFlag(game::simulation::ObjectFlags::Bit25) && obj->HasNoFlag(game::simulation::ObjectFlags::Held);
 }
 
 /* the object's virtual slot 20 with the record (the task handler of the object) */

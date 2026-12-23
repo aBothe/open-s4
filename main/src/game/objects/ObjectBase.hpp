@@ -123,14 +123,12 @@ public:
     int &LogicUpdateSlot() { return *reinterpret_cast<int *>(reinterpret_cast<uint8_t *>(this) + 0x30); }
 
     /* the flag dword. HasFlag: any of the bits is set; HasNoFlag: none is. */
-    bool HasFlag(ObjectFlags f) const { return Any(flags & f); }
-    bool HasNoFlag(ObjectFlags f) const { return !Any(flags & f); }
+    bool HasFlag(ObjectFlags f) const { return (flags & f) != ObjectFlags{}; }
+    bool HasNoFlag(ObjectFlags f) const { return (flags & f) == ObjectFlags{}; }
     void AddFlag(ObjectFlags f) { flags |= f; }
     void RemoveFlag(ObjectFlags f) { flags &= ~f; }
     /* the low nibble of the flags; the meaning of the values is not known */
     unsigned FlagClass() const { return Bits(flags & ObjectFlags::ClassMask); }
-    /* the whole dword, for values handed on as a number */
-    uint32_t FlagBits() const { return Bits(flags); }
 
     /* playerAndRace in halves: the owning player, and the race */
     unsigned Player() const { return playerAndRace >> 4; }

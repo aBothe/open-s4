@@ -210,7 +210,7 @@ void game::simulation::CTransportShip::SetFlagBD(uint8_t flag)
         dword120 = 0;
         return;
     }
-    flags = static_cast<ObjectFlags>(static_cast<uint32_t>(flags) & 0xFFFCFFFFu);
+    RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     if (dword120 == 0 || dword120 == 2)
         dword120 = 1;
     else if (dword120 == 1)

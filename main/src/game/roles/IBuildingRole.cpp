@@ -268,7 +268,8 @@ void IBuildingRole::ReleaseTarget(game::simulation::ObjectBase *obj)
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 13))(target, packed); /* the target's virtual slot 13 */
     }
     /* the target's flags: bit 0x100 set, bits 0x8000 and 0x80000 cleared (the names of these bits are not known) */
-    target->flags = static_cast<decltype(target->flags)>((static_cast<uint32_t>(target->flags) & 0xFFF77FFFu) | 0x100u);
+    target->RemoveFlag(game::simulation::ObjectFlags::Held | game::simulation::ObjectFlags::Hidden);
+    target->AddFlag(game::simulation::ObjectFlags::Visible);
     targetId = 0;
 }
 

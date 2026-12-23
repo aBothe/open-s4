@@ -285,7 +285,7 @@ namespace {
    line is "%s %u" with the text and the settler's id (word +8), unless the settler's flag 0x20000000 is set. */
 void LogNotRegistered(const char *text, game::simulation::ObjectBase *settler)
 {
-    if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0)
+    if (settler->HasNoFlag(game::simulation::ObjectFlags::EventHandled))
         S4R_Trace("%s %u", text, static_cast<unsigned>(settler->id));
 }
 

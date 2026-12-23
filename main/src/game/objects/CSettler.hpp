@@ -101,7 +101,7 @@ public:
        event manager's sender (0xA32A28, its +0x24 object, slot 5) with the cell, 0x29 and the owner. Last, the settler is released
        from the settler manager by its id (0x455570, CSettlers::ReleaseById). Returns the flags with 0x10000000 cleared. The name is a
        guess. */
-    uint32_t ReleaseFromWorld();
+    ObjectFlags ReleaseFromWorld();
 
     /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
        virtual slot 17 (ISelectableSettlerRole::AdjustForGoal, 0x452DF0) turns the amount into the damage, which
@@ -170,7 +170,7 @@ uint32_t CC_THISCALL S4R_CSettler_RoleSlot23(game::simulation::CSettler *self); 
 void CC_THISCALL S4R_CSettler_SetGoal(game::simulation::CSettler *self, game::tasks::EntityTaskList *goal, unsigned word); /* 0x453FB0 */
 int32_t CC_THISCALL S4R_CSettler_ReleaseKindFlag(game::simulation::CSettler *self, int roleKind, int value); /* 0x454720 */
 uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self, int roleKind); /* 0x454760 */
-uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self); /* 0x4539D0 */
+game::simulation::ObjectFlags CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self); /* 0x4539D0 */
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);

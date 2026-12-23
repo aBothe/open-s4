@@ -463,7 +463,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.type = static_cast<uint8_t>(obj->type);
     rec.one = 1;
-    rec.flagBit = (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
     rec.zero = 0;
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
@@ -491,8 +491,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
    The original's EH frame only cleans up (no catch block) and is not reproduced. */
 void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    const uint32_t objFlags = static_cast<uint32_t>(obj->flags);
-    if ((objFlags & 0x200u) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     if (active == 1) {
@@ -511,7 +510,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
+        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Bit12) /* read again: slot 22 ran above */
             && SumListASlot10BelowEight()
             && AllListBSlot10Hold()
             && ((bool (CC_THISCALL *)(void *))0x00436860)(this);

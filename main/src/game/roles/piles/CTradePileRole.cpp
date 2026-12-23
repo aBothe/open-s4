@@ -226,12 +226,6 @@ static uint32_t SectorOfCell(uint32_t cell)
     return reinterpret_cast<uint32_t *>(0x009040FC)[record * 5] >> 16;
 }
 
-/* the dword at +0x14 of an entry (its flags); a null entry faults, as the original */
-static uint32_t EntryFlags(game::simulation::ObjectBase *entry)
-{
-    return static_cast<uint32_t>(entry->flags);
-}
-
 /* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): slot 2 */
 void CTradePileRole::Slot2(game::simulation::CPile *pile, uint32_t value)
 {
@@ -296,7 +290,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
                 game::simulation::ObjectBase *entry = ListEntry(index);
                 if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
                     entry = nullptr;               /* the original reads +0x14 of null here and faults */
-                if ((EntryFlags(entry) & 0x1000u) != 0) {
+                if (entry->HasFlag(game::simulation::ObjectFlags::Bit12)) {
                     void *target = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                     uint32_t result = PILE_VT_15(pile);
                     ORIG_49C6E0(target, index, result);
@@ -308,7 +302,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
     if (State() == TRADE_STATE_2) {
         game::simulation::ObjectBase *entry = ListEntry(pile->word52);
         if (entry != nullptr && static_cast<uint8_t>(entry->kind) == 8 && entry->type != 0x22
-            && (EntryFlags(entry) & 0x1000u) != 0
+            && entry->HasFlag(game::simulation::ObjectFlags::Bit12)
             && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->byte46) >= 1) {
             game::ecosector::CEcoSector *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
             target->ProducePile(pile);

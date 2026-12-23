@@ -590,7 +590,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     SITE_STAT_RACE = static_cast<uint8_t>(obj->Race());
     SITE_STAT_FLAG_B = 1;
     game::simulation::ObjectBase *ownerObj = CObjectList::Instance()[ownerId];
-    SITE_STAT_OWNER_BIT12 = static_cast<uint8_t>((static_cast<uint32_t>(ownerObj->flags) >> 12) & 1u);
+    SITE_STAT_OWNER_BIT12 = ownerObj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
     SITE_STAT_FLAG_1B8 = flag1B8;
 
     const int8_t *entry = reinterpret_cast<const int8_t *>(tableEntry);
@@ -1193,7 +1193,8 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
     static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
     S4R_NotifyObjectIdsAndClear(list);
-    obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
+    obj->RemoveFlag(ObjectFlags::Bit24);
+    obj->AddFlag(ObjectFlags::Bit25);
     ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
 }
 
@@ -1876,7 +1877,8 @@ void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     game::map::Landscape::Get().CellWords()[cellId] = static_cast<uint16_t>(id);
     const uint32_t cellZero = obj->CellIndex();
     game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
-    obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFEFFFFFFu) | 0x02000000u);
+    obj->RemoveFlag(ObjectFlags::Bit24);
+    obj->AddFlag(ObjectFlags::Bit25);
     ((void(CC_THISCALL *)(void *))0x0041F3D0)(obj);
 }
 

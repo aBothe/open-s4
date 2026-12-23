@@ -157,7 +157,9 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     RoleBaseInit(this, obj);                                           /* 0x42A160: the base init, the object as the argument */
 
     /* the object's flags: the low two bits are cleared, then 0x0203000C is or-ed in */
-    obj->flags = static_cast<game::simulation::ObjectFlags>((static_cast<uint32_t>(obj->flags) & ~0x3u) | 0x0203000Cu);
+    /* the class nibble gets 0xC on top: bits 2 and 3 are set, bits 0 and 1 cleared */
+    obj->RemoveFlag(game::simulation::ClassValue(0x3u));
+    obj->AddFlag(game::simulation::ClassValue(0xCu) | ObjectFlags::Bit16 | ObjectFlags::Bit17 | ObjectFlags::Bit25);
 
     count = 0;
     field17D = 0;
@@ -202,7 +204,7 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     }
 
     /* the object's flag 0x200: the role's slot 22 with (object, 0) */
-    if ((static_cast<uint32_t>(obj->flags) & 0x200u) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
 
     /* the cell ring of the object: its cell is split by the map width (0x6829A8); the column gets the entry's +0x28 and the row
@@ -264,7 +266,7 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     }
     ReconcileGarrison(obj);
     UpdateGarrisonCounters(obj);
-    if ((static_cast<uint32_t>(obj->flags) & 0x200u) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 1);
     obj->RegisterForLogicUpdate(0x0F);
 }
@@ -392,8 +394,8 @@ uint32_t CMilitaryBuildingRole::Slot23(game::simulation::ObjectBase *obj, const 
                 field181 = static_cast<uint8_t>(field181 - 1);
         }
     }
-    obj->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(obj->flags) | 0x80000000u);
-    return static_cast<uint32_t>(obj->flags);
+    obj->AddFlag(ObjectFlags::EventPending);
+    return Bits(obj->flags);
 }
 
 /* 0x433000 (thiscall, one argument; ret 4; slot 25). See the header. */
@@ -430,7 +432,7 @@ void CMilitaryBuildingRole::Slot29(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         void *child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
         ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
-        target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
+        target->RemoveFlag(ObjectFlags::Visible);
         static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         idsBegin[i] = 0;
     }
@@ -778,7 +780,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     game::roles::GoalTable::SendOwnGoal(other);
 
     /* the flags lose the bit 0x20 and the bits 0x30000 */
-    other->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(other->flags) & 0xFFFCFFDFu);
+    other->RemoveFlag(ObjectFlags::Bit5 | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
     /* the per-type byte table at 0x72E0B4 (indexed by the type word, zero-extended) picks the list */
     const uint8_t listKind = reinterpret_cast<const uint8_t *>(0x0072E0B4u)[other->type];
@@ -1005,7 +1007,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField182Target(uintpt
     jobs[9].job = 0;
     jobs[9].counter = 0;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[id];
-    target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & ~0x100u);
+    target->RemoveFlag(ObjectFlags::Visible);
     void *const child = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x64);
     ((void (CC_THISCALL *)(void *, int32_t))VFUNC(child, 12))(child, 0);
     /* CMapObjectMgr::Kill (thiscall on the manager at 0xA32A2C; the id and 0) */
@@ -1019,7 +1021,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ArmField182Target(uintptr_t 
     if (field182 == 0)
         return;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[field182];
-    target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) | 0x10000u);
+    target->AddFlag(ObjectFlags::Bit16);
     const uint32_t job = soundSlots[9].job;
     soundSlots[9].active = 1;
     jobs[9].job = job;
@@ -1075,13 +1077,13 @@ void game::roles::buildings::CMilitaryBuildingRole::AssignField182Target(game::s
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(role, 12))(role, static_cast<uint32_t>(ownerId));
     /* the flags are read after the virtual call, as the original does */
     if (flag == 0) {
-        target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) | 0x10000u);
+        target->AddFlag(ObjectFlags::Bit16);
         const uint32_t job = soundSlots[9].job;
         soundSlots[9].active = 1;
         jobs[9].job = job;
         jobs[9].counter = 0;
     } else {
-        target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & 0xFFFCFFFFu);
+        target->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
         soundSlots[9].active = 0;
         jobs[9].job = 0;
         jobs[9].counter = 0;
@@ -1145,7 +1147,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_
     ((void (CC_THISCALL *)(void *))VFUNC(target, 26))(target);
     target->UnregisterFromLogicUpdate();
     game::roles::GoalTable::SendOwnGoal(target);
-    target->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(target->flags) & 0xFFFCFFFFu);
+    target->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     AssignSlot(target, -1, -1, 0);
     field184 = 0;
     if (flag != 0)
@@ -1368,7 +1370,8 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         }
         ((void (CC_THISCALL *)(void *))VFUNC(obj, 26))(obj);
         obj->UnregisterFromLogicUpdate();
-        obj->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(obj->flags) & 0xFFFDFFFDu) | 0x1010Du);
+        obj->RemoveFlag(game::simulation::ClassValue(0x2u) | ObjectFlags::Bit17);
+        obj->AddFlag(game::simulation::ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 13))(obj, owner48);
         game::roles::GoalTable::SendOwnGoal(obj);
         AssignSlot(obj, index, dir, 1);
@@ -1390,11 +1393,10 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         if (settlerId == 0)
             continue;
         game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[settlerId];
-        const uint32_t flags = static_cast<uint32_t>(settler->flags);
-        const uint32_t cls = flags & 0xFu;
+        const uint32_t cls = settler->FlagClass();
         if (cls != 2 && cls != 3)
             continue;
-        if ((flags & 0x2020u) != 0x2000u)
+        if (settler->HasNoFlag(ObjectFlags::SettlerGoal) || settler->HasFlag(ObjectFlags::Bit5))
             continue;
         const int32_t settlerBit = static_cast<int32_t>(1u << static_cast<uint32_t>(settler->Player())) >> 1;
         if ((P & static_cast<uint32_t>(settlerBit)) == 0)
@@ -1473,7 +1475,8 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
     const uint32_t cls = *reinterpret_cast<const uint8_t *>(0x0072E0B4u + settler->type);
     ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
     settler->UnregisterFromLogicUpdate();
-    settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & ~0x0Fu) | cls | 0x30000u);
+    settler->RemoveFlag(ObjectFlags::ClassMask);
+    settler->AddFlag(static_cast<ObjectFlags>(cls) | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
     /* a new role of the settler's race and type; the settler takes it (AssignFleeRole owns it) */
     void *const role = game::simulation::CSettlers::CreateRole(static_cast<int32_t>(settler->Race()), static_cast<int32_t>(settler->type));
@@ -1483,7 +1486,8 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
     const int32_t point48 = building->point48;
     game::simulation::CSettlers::Instance().Report(static_cast<int32_t>(id), point48 & 0xFFFF, point48 >> 16);
     settler->Reregister();
-    settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & ~0x8000u) | 0x2100u);
+    settler->RemoveFlag(ObjectFlags::Held);
+    settler->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     game::ai::CAIMain::Current()->Event(0x15, static_cast<int>(settler->Player()), static_cast<int>(id), static_cast<int>(building->id));
 }
 

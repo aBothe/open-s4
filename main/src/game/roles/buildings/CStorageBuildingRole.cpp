@@ -281,7 +281,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, obj->id);
         if (rec[5] == 1) {
-            pile->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(pile->flags) & ~0x100u);
+            pile->RemoveFlag(ObjectFlags::Visible);
         }
         InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x1AC, idsEnd, pileIndex);
     }
@@ -476,7 +476,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
         }
     } else {
         const game::simulation::ObjectBase *const o = game::simulation::CObjectList::Instance()[ownerId];
-        if ((static_cast<uint32_t>(o->flags) & 0x1000u) != 0)
+        if (o->HasFlag(ObjectFlags::Bit12))
             ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x0049B0D0)(cell, static_cast<int32_t>(ownerId), static_cast<int32_t>(key));
     }
 
@@ -488,7 +488,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
     const uint32_t localPlayer = static_cast<uint32_t>(game::CPlayerManager::LocalPlayer());
     if (static_cast<uint32_t>(ownerObj->Player()) != localPlayer)
         return;
-    if ((static_cast<uint32_t>(ownerObj->flags) & 0x200u) == 0)
+    if (ownerObj->HasNoFlag(ObjectFlags::Selected))
         return;
     SendSideBarInfo(&game::info::CStorageSideBarInfo::Instance(), 1);
 }

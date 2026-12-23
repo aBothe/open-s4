@@ -162,7 +162,7 @@ void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
     EYE_STATS_DWORD_4C = 0;
     EYE_STATS_RACE = static_cast<uint8_t>(object->Race());
     EYE_STATS_TYPE_LOW = static_cast<uint8_t>(object->type);
-    EYE_STATS_FLAG_AFC = static_cast<uint8_t>((static_cast<uint32_t>(object->flags) >> 12) & 1u);
+    EYE_STATS_FLAG_AFC = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
     EYE_STATS_FLAG_AFB = 0;
     EYE_STATS_BYTE_D = 0;
     EYE_STATS_BYTE_A = 0;

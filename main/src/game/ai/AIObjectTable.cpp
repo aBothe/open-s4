@@ -252,7 +252,7 @@ bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind)
 
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id)
 {
-    return game::simulation::CObjectList::Instance()[id]->FlagBits();
+    return game::simulation::Bits(CObjectList::Instance()[id]->flags);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)

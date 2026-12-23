@@ -509,7 +509,7 @@ int32_t CSettler::ReleaseKindFlag(int roleKind, int value)
         AddFlag(ObjectFlags::Bit5);
     else
         RemoveFlag(ObjectFlags::Bit5);
-    return static_cast<int32_t>(FlagBits());
+    return static_cast<int32_t>(Bits(flags));
 }
 
 /* 0x454760 (thiscall, one argument; ret 4; virtual slot 18): the role's slot 21 with the kind */
@@ -521,7 +521,7 @@ uint32_t CSettler::KindObjectId(int roleKind)
 /* 0x4539D0 (thiscall, no arguments; ret 0; virtual slot 4). See CSettler.hpp. Order kept: the flag, the walk, the logic
    update, the role's release with -1, the event (random draw first), then the type's release (0x455570). The flags are read
    again after each call, as the original does. */
-uint32_t CSettler::ReleaseFromWorld()
+ObjectFlags CSettler::ReleaseFromWorld()
 {
     RemoveFlag(ObjectFlags::Bit28);
     if (type < CSETTLER_TYPE_BOUND && FlagClass() == 0 && HasNoFlag(ObjectFlags::Held))
@@ -549,7 +549,7 @@ uint32_t CSettler::ReleaseFromWorld()
     /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */
     game::simulation::CSettlers::Instance().ReleaseById(static_cast<unsigned>(id));
     RemoveFlag(ObjectFlags::Bit28);
-    return FlagBits();
+    return flags;
 }
 
 }
@@ -621,9 +621,9 @@ uint32_t CC_THISCALL S4R_CSettler_KindObjectId(game::simulation::CSettler *self,
     return result;
 }
 
-uint32_t CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self)
+game::simulation::ObjectFlags CC_THISCALL S4R_CSettler_ReleaseFromWorld(game::simulation::CSettler *self)
 {
-    const uint32_t result = self->ReleaseFromWorld();
+    const game::simulation::ObjectFlags result = self->ReleaseFromWorld();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -694,16 +694,15 @@ inline uint32_t PlayerMaskOf(uint32_t player)
    fields +0x24 and +0x28, converted with _ftol (truncation, low dword of the 64-bit result). */
 uintptr_t *CSettler::FillDrawRecord()
 {
-    if ((static_cast<uint32_t>(flags) & 0x04000000u) != 0)
+    if (HasFlag(ObjectFlags::OutOfAction))
         return nullptr;
-    if ((static_cast<uint32_t>(flags) & 0x00080100u) != 0x100u)
+    if (!(HasFlag(ObjectFlags::Visible) && HasNoFlag(ObjectFlags::Hidden)))
         return nullptr;
     if (GAME_VAR(uint8_t, 0x00794C02) != 0 || GAME_VAR(uint8_t, 0x00794BCC) != 0)
         reinterpret_cast<game::simulation::CBuilding *>(this)->RecordOnScreenValue(); /* 0x470E50: CBuilding::RecordOnScreenValue, called with the settler */
 
     role->WalkStep(this);
 
-    uint32_t f = static_cast<uint32_t>(flags);
     int32_t race = static_cast<int32_t>(playerAndRace & 0x0Fu);
     const uint32_t owner = playerAndRace >> 4;
     const int32_t local = game::CPlayerManager::LocalPlayer();
@@ -712,7 +711,7 @@ uintptr_t *CSettler::FillDrawRecord()
     uint32_t drawFrame = 0;      /* the frame (ebp) */
     uint32_t playerDword = 0;    /* the dword at [esp+0x10]: the player record of the owner or of the cell's player */
 
-    if ((f & 0x10000000u) != 0) {
+    if (HasFlag(ObjectFlags::Bit28)) {
         if (TeamOf(static_cast<uint32_t>(local)) == TeamOf(owner)) {
             playerDword = PlayerRecordDword(0x007D19C4u, owner);
             job = gfxJob;
@@ -751,7 +750,7 @@ uintptr_t *CSettler::FillDrawRecord()
         }
     } else {
         bool gateOk = false;
-        if ((f & 0x08000000u) != 0) {
+        if (HasFlag(ObjectFlags::Bit27)) {
             int32_t first = ((int32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
             gateOk = first == 7;
             if (!gateOk) {
@@ -790,8 +789,7 @@ uintptr_t *CSettler::FillDrawRecord()
     uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
     S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
 
-    f = static_cast<uint32_t>(flags);
-    if ((f & 0x00000800u) != 0) {
+    if (HasFlag(ObjectFlags::Bit11)) {
         GAME_VAR(uint8_t, 0x00732F65) = 0xFF;
         GAME_VAR(int32_t, 0x00732CB0) = static_cast<int32_t>(static_cast<int64_t>(role->walkX));
         GAME_VAR(int32_t, 0x00732CB4) = static_cast<int32_t>(static_cast<int64_t>(role->walkY));
@@ -802,34 +800,31 @@ uintptr_t *CSettler::FillDrawRecord()
     }
     GAME_VAR(uint8_t, 0x00732CAE) = 0;
 
-    f = static_cast<uint32_t>(flags);
-    if ((f & 0x00000200u) != 0) {
+    if (HasFlag(ObjectFlags::Selected)) {
         GAME_VAR(uint8_t, 0x00732CAE) = ((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this);
         const uint32_t cap = HealthCap();
         if (cap != 0) {
             const uint32_t q = (7u * static_cast<uint32_t>(health)) / cap;
             GAME_VAR(uint8_t, 0x00732CAC) = static_cast<uint8_t>(9u - static_cast<uint8_t>(q));
         }
-    } else if ((f & 0x00000400u) != 0) {
+    } else if (HasFlag(ObjectFlags::SelectedAux)) {
         GAME_VAR(uint8_t, 0x00732CAE) = 0x5B;
     }
 
-    f = static_cast<uint32_t>(flags);
-    if ((f & 0x00F00000u) != 0) {
+    if (HasFlag(ObjectFlags::SettlerTask | ObjectFlags::Bit21 | ObjectFlags::Bit22 | ObjectFlags::Bit23)) {
         uint8_t mark;
-        if ((f & 0x00100000u) != 0)
+        if (HasFlag(ObjectFlags::SettlerTask))
             mark = 0x20;
-        else if ((f & 0x00200000u) != 0)
+        else if (HasFlag(ObjectFlags::Bit21))
             mark = 0x23;
         else
-            mark = (f & 0x00400000u) != 0 ? 0x21 : 0x22;
+            mark = HasFlag(ObjectFlags::Bit22) ? 0x21 : 0x22;
         GAME_VAR(uint8_t, 0x00732CAD) = mark;
     }
 
     GAME_VAR(uint8_t, 0x00732F64) = stepRemaining;
     GAME_VAR(uint8_t, 0x00732F63) = static_cast<uint8_t>(playerDword);
-    f = static_cast<uint32_t>(flags);
-    GAME_VAR(uint8_t, 0x00732F62) = (f & 0x00080100u) == 0x100u ? 1 : 0;
+    GAME_VAR(uint8_t, 0x00732F62) = HasFlag(ObjectFlags::Visible) && HasNoFlag(ObjectFlags::Hidden) ? 1 : 0;
     GAME_VAR(uint8_t, 0x00732F60) = static_cast<uint8_t>(kind);
     return out;
 }

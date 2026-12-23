@@ -580,7 +580,7 @@ void game::roles::settlers::CSoldierRole::SetTargetGoal(game::simulation::Object
     const uint16_t word = game::roles::GoalTable::Word(entry, 0);
     const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), settler->Race(), word);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, word);
-    settler->RemoveFlag(static_cast<game::simulation::ObjectFlags>(0x2200u));
+    settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
 
     if (target->type != 0x18)
         SendAiEvent(0x12, settler->Player(), static_cast<uint32_t>(settler->id), static_cast<uint32_t>(this->targetId));   /* the role's word +0x20, not the argument */

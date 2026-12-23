@@ -495,7 +495,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.active = byte1D;
     rec.one = 1;
-    rec.flagBit = (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
     rec.flagD = 0;
     if (*reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC) > 0)
         rec.flagD = 1;

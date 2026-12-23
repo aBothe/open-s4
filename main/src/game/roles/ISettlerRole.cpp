@@ -277,7 +277,7 @@ void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, i
 game::simulation::ObjectBase *ISettlerRole::SetAreaWatchFlags(game::simulation::ObjectBase *settler)
 {
     settler->RemoveFlag(game::simulation::ObjectFlags::Bit28);
-    settler->AddFlag(static_cast<game::simulation::ObjectFlags>(0x30000u));
+    settler->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return settler;
 }
 
@@ -1002,7 +1002,7 @@ void game::roles::ISettlerRole::StartSettlerStep(game::simulation::ObjectBase *s
     if ((value & 0x0F) < 6)
     {
         duration = 9;
-        if ((static_cast<uint32_t>(settler->flags) & 0x0F) == 2)
+        if (settler->FlagClass() == 2)
             duration = 7;
         settler->RegisterForLogicUpdate(duration);
         mover.stepRemaining = 0xFF;

@@ -278,7 +278,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileIndex];
         GivePileToOwner(pile, obj->id);
         if (rec[5] == 1) {
-            pile->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(pile->flags) & ~0x100u);
+            pile->RemoveFlag(ObjectFlags::Visible);
         }
         const int8_t roleKind = static_cast<int8_t>(rec[3]);
         if (roleKind == 0) {

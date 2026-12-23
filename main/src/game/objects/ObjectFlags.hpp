@@ -47,7 +47,6 @@ constexpr ObjectFlags ClassValue(unsigned v) { return static_cast<ObjectFlags>(v
 
 /* the bits as an integer, for save, load, printing and calls into the original */
 constexpr uint32_t Bits(ObjectFlags f) { return static_cast<uint32_t>(f); }
-constexpr bool Any(ObjectFlags f) { return Bits(f) != 0; }
 
 constexpr ObjectFlags operator|(ObjectFlags a, ObjectFlags b) { return static_cast<ObjectFlags>(Bits(a) | Bits(b)); }
 constexpr ObjectFlags operator&(ObjectFlags a, ObjectFlags b) { return static_cast<ObjectFlags>(Bits(a) & Bits(b)); }

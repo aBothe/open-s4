@@ -287,7 +287,8 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     case 7: {
         /* 0x44C37F: the flags lose 0x8000 and gain 0x2000; the settler's own goal goes out (its kind and the word at +0x0C);
            the state becomes 0x1B; the manager gets 0x15 with the event's objectId as the word */
-        settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2000u);
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
         state = 0x1B;
         NotifyManager(0x15, settler, static_cast<int>(ev->objectId));
@@ -353,19 +354,19 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
         const int answer = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, 35))(
             target, 1, static_cast<int>(settler->id));
-        if (answer != 0 && (static_cast<uint32_t>(target->flags) & 0x03000000u) != 0) {
+        if (answer != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             SetTarget(settler, answer);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
             if (game::CPlayerManager::LocalPlayer() == static_cast<int32_t>(settler->Player()))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
-            settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
+            settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
             void *objects = GAME_VAR(void *, 0x0062C8DC);
             ((void (CC_THISCALL *)(void *, int))VFUNC(objects, 7))(objects, static_cast<int>(settler->id));
             NotifyManager(0x12, settler, targetId);
             return;
         }
-        settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x2000u);
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         game::roles::GoalTable::SendOwnGoal(settler);
         return;
     }
@@ -379,7 +380,8 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         targetId = 0;
         (&game::simulation::CSettlers::Instance())->Report(static_cast<int>(settler->id), x, y);
         settler->Reregister();
-        settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x2100u);
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::Visible | ObjectFlags::SettlerGoal);
         state = 0x1B;
         NotifyManager(0x15, settler, targetId);
         return;
@@ -387,7 +389,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
     default:
         /* 0x44C3DD: unless the settler's flag 0x20000000 is set, the trace line with the type, then the settler is registered
            for one logic step */
-        if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0) {
+        if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
             S4R_Trace(reinterpret_cast<const char *>(0x00629ACCu), ev->type);
             settler->RegisterForLogicUpdate(1);
         }
@@ -432,7 +434,7 @@ bool CGardenerRole::TestCell(int x, int y, int searchType, bool flag)
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[tile];
         if (obj->kind != game::simulation::ObjectKind::DecoObject)
             return false;
-        if ((static_cast<uint32_t>(obj->flags) & 0x02000000u) == 0)
+        if (obj->HasNoFlag(ObjectFlags::Bit25))
             return false;
         const uint16_t type = obj->type;
         if (type != 0xD4 && type != 0xD5 && type != 0xD6)
@@ -550,7 +552,7 @@ void CGardenerRole::DestroyBody()
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C72C8);
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
-    if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
+    if (kindObject->HasNoFlag(ObjectFlags::Held))
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
 
     if (fields.cellX != -1) {

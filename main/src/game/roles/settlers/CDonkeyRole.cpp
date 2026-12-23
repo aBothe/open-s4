@@ -390,7 +390,7 @@ void CDonkeyRole::SetTaskFlag(uint8_t flag)
     if (flag == 0) {
         field74 = 0;
     } else {
-        target->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(target->flags) & 0xFFFCFFFFu);
+        target->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
         if (field74 == 0 || field74 == 2)
             field74 = 1;
         else if (field74 == 1)
@@ -477,8 +477,7 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
     }
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
-    const uint32_t flags = static_cast<uint32_t>(target->flags);
-    if ((flags & 0x00000600u) != 0)
+    if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
     return left;
 }
@@ -510,8 +509,7 @@ int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
     }
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
-    const uint32_t flags = static_cast<uint32_t>(target->flags);
-    if ((flags & 0x00000600u) != 0)
+    if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
         ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
     return left;
 }
@@ -551,7 +549,7 @@ void CDonkeyRole::DropCargo(game::simulation::ObjectBase *settler)
             remaining -= batch;
         }
     }
-    settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFCFFFFu);
+    settler->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
 }
 
 /* 0x448F20 (thiscall, no arguments; ret 0). See CDonkeyRole.hpp. The eax left at the ret is not reproduced (the callers
@@ -790,12 +788,12 @@ void CDonkeyRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         if (entries[1].byte08 != 0)
             return;
-        settler->flags |= static_cast<game::simulation::ObjectFlags>(0x00030000u);
+        settler->flags |= ObjectFlags::Bit16 | ObjectFlags::Bit17;
         return;
     }
 
     case 21:                                                       /* 0x4488BD */
-        settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFCFFFFu);
+        settler->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
         MovingOf(settler).action = game::EntityAction::InPlace;
         CleanupJob();
         return;
@@ -899,8 +897,8 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             return;
         game::simulation::ObjectBase *obj38 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field38)];
         game::simulation::ObjectBase *obj34 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field34)];
-        const bool a = (static_cast<uint32_t>(obj38->flags) & 0x03000000u) != 0;
-        const bool b = (static_cast<uint32_t>(obj34->flags) & 0x03000000u) != 0;
+        const bool a = obj38->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+        const bool b = obj34->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
         if (a && b) {
             game::roles::GoalTable::Send(settler, settler->Race(), 0xA3);
             return;
@@ -937,7 +935,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const int id = static_cast<int>(ownId);
         const int kind = static_cast<int>(settler->kind);
         const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
-        if ((static_cast<uint32_t>(obj4C->flags) & 0x03000000u) == 0 || r35 == 0) {
+        if (obj4C->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25) || r35 == 0) {
             TaskEndCheck();
             return;
         }
@@ -955,7 +953,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     }
 
     /* 0x449744: the other types */
-    if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0) {
+    if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
         S4R_Trace(reinterpret_cast<const char *>(0x006296C4u), ev->type);
         settler->RegisterForLogicUpdate(1);
     }

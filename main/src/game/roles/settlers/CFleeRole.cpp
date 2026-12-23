@@ -143,7 +143,7 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
         const uint8_t owns = role != nullptr ? 1 : 0;
         ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
         reinterpret_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(owns, static_cast<game::roles::ISettlerRole *>(role));
-        if (settler->HasNoFlag(static_cast<ObjectFlags>(0x40u))) {
+        if (settler->HasNoFlag(ObjectFlags::InCellList)) {
             sector->Push(type, settler->id);
         }
         game::roles::GoalTable::SendOwnGoal(settler);

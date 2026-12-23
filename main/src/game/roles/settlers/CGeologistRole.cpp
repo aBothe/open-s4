@@ -779,7 +779,7 @@ void game::roles::settlers::CGeologistRole::DestroyBody()
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C7424);
 
     game::simulation::ObjectBase *kindObject = game::simulation::CObjectList::Instance()[settlerId];
-    if ((static_cast<uint32_t>(kindObject->flags) & 0x8000u) == 0)
+    if (kindObject->HasNoFlag(ObjectFlags::Held))
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(kindObject));
 
     if (static_cast<int>(targetPos) != 0) {

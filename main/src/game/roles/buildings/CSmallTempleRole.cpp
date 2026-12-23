@@ -191,14 +191,14 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
         GivePileToOwner(CObjectList::Instance()[pile], obj->id);   /* 0x41A400 */
         if (row[0x41] == 1) {
             game::simulation::ObjectBase *created = CObjectList::Instance()[pile];
-            created->flags = static_cast<decltype(created->flags)>(static_cast<uint32_t>(created->flags) & 0xFFFFFEFFu);
+            created->RemoveFlag(ObjectFlags::Visible);
         }
         if (static_cast<int8_t>(row[0x3f]) == 1)
             word17C = static_cast<uint16_t>(pile);
     }
     /* virtual slot 30 on this (the object as the argument, 0x429520 for this class: its answer is not used) */
     ((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj);
-    if ((static_cast<uint32_t>(obj->flags) & 0x200u) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(this, 22))(this, obj, 0);
 }
 
@@ -342,7 +342,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.active = byte1D;
     rec.one = 1;
-    rec.flagBit = (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
     rec.flagD = 0;
     if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
         rec.flagD = 1;
@@ -402,8 +402,7 @@ bool game::roles::buildings::CSmallTempleRole::TargetSlot10NonZero()
    object is registered with 0x1F. The original's EH frame only cleans up (no catch block) and is not reproduced here. */
 void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    const uint32_t objFlags = static_cast<uint32_t>(obj->flags);
-    if ((objFlags & 0x200u) != 0)
+    if (obj->HasFlag(ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
 
     if (active == 1) {
@@ -422,7 +421,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && (static_cast<uint32_t>(obj->flags) & 0x1000u) != 0 /* read again: slot 22 ran above */
+        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Bit12) /* read again: slot 22 ran above */
             && TargetSlot10NonZero();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);

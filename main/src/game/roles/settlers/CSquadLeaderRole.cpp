@@ -140,8 +140,7 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
 {
     const uint32_t r = CSoldierRole::SecondarySlot1(sub, settler);
     CSquadLeaderRole *owner = static_cast<CSquadLeaderRole *>(CSoldierRole::PrimaryOfSecondary(sub));
-    const uint32_t settlerFlags = static_cast<uint32_t>(settler->flags);
-    if ((r & 0x10u) != 0 && (owner->word2C & 0xF000u) != 0 && (settlerFlags & 0x2000u) != 0) {
+    if ((r & 0x10u) != 0 && (owner->word2C & 0xF000u) != 0 && settler->HasFlag(game::simulation::ObjectFlags::SettlerGoal)) {
         const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
         if (owner->field70 <= 0) {
             owner->field70 = static_cast<int32_t>(settlerPos);

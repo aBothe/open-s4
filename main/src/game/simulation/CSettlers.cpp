@@ -104,7 +104,7 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
     game::simulation::ObjectBase *const candidate = CObjectList::Instance()[settlerId];
     game::simulation::ObjectBase *const settler =
         (candidate != nullptr && static_cast<uint8_t>(candidate->kind) == 1) ? candidate : nullptr;
-    settler->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(settler->flags) & ~0x2000u);
+    settler->RemoveFlag(ObjectFlags::SettlerGoal);
     if (static_cast<int>(settler->Player()) == game::CPlayerManager::LocalPlayer())
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
     settler->ReleaseIdInManager();
@@ -131,7 +131,7 @@ void CSettlers::ReleaseById(unsigned id)
     const unsigned player = obj->playerAndRace >> 4;
     const unsigned type = obj->type;
     if (type < 0x43u) {
-        if ((static_cast<uint32_t>(obj->flags) & 0xFu) != 0u) {
+        if (obj->FlagClass() != 0) {
             ((void (CC_THISCALL *)(void *, void *))0x004557C0)(this, obj);
         } else {
             const unsigned cell = obj->CellIndex();
@@ -141,17 +141,16 @@ void CSettlers::ReleaseById(unsigned id)
                 game::ecosector::CEcoSector *const sector =
                     reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
                 if (static_cast<unsigned>(sector->owner) == player) {
-                    if ((static_cast<uint32_t>(obj->flags) & 0x40u) != 0u)
+                    if (obj->HasFlag(ObjectFlags::InCellList))
                         sector->Remove(id);
                     /* the role at +0x64 and its virtual slot 18 (+0x48) */
                     void *const role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(obj) + 0x64);
                     void **const roleVtbl = *reinterpret_cast<void ***>(role);
                     const uint32_t roleAnswer =
                         reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(roleVtbl[18])(role);
-                    const uint32_t flags = static_cast<uint32_t>(obj->flags);
-                    if (roleAnswer != 0x12u && (flags & 0x80u) == 0u && ((flags & 0x8000u) == 0u || (flags & 0x10000000u) != 0u)) {
+                    if (roleAnswer != 0x12u && obj->HasNoFlag(ObjectFlags::RoleFirst) && (obj->HasNoFlag(ObjectFlags::Held) || obj->HasFlag(ObjectFlags::Bit28))) {
                         sector->AddToWord24(static_cast<int>(type), -1);
-                        obj->flags = static_cast<game::simulation::ObjectFlags>(static_cast<uint32_t>(obj->flags) & ~0x10000000u);
+                        obj->RemoveFlag(ObjectFlags::Bit28);
                     }
                 }
             }

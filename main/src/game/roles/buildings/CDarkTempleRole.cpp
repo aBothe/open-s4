@@ -250,12 +250,10 @@ CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTem
 /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3 (see the header) */
 void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    uint32_t flags = static_cast<uint32_t>(obj->flags);
-    if ((flags & 0x800000u) != 0)
-        flags &= 0xFF7FFFFFu;
+    if (obj->HasFlag(game::simulation::ObjectFlags::Bit23))
+        obj->RemoveFlag(game::simulation::ObjectFlags::Bit23);
     else
-        flags &= 0xFFDFFFFFu;
-    obj->flags = static_cast<decltype(obj->flags)>(flags);
+        obj->RemoveFlag(game::simulation::ObjectFlags::Bit21);
 
     /* 0x42EEE0 (thiscall, one argument: the object; ret 4; rebuilt as ChooseAndSpendCounter; its eax is not read here) */
     ChooseAndSpendCounter(obj);
@@ -264,7 +262,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         game::simulation::ObjectBase *target = CObjectList::Instance()[static_cast<unsigned>(itemsEnd[-1])];
         target->pos = game::map::MapPosition(static_cast<int>(typeKey));
         game::map::Landscape::Get().CellWords()[typeKey] = targetId;
-        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) | 0x100u);
+        target->AddFlag(game::simulation::ObjectFlags::Visible);
         const game::RaceKind kind = target->Race();
         const uint32_t type = target->type;
         const int result = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, type);
@@ -289,7 +287,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         field1A0 += 1;
         /* 0x42A660 (thiscall, two arguments: the object and the id; ret 8; not rebuilt) */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
-        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        target->RemoveFlag(game::simulation::ObjectFlags::Visible);
         static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         return true;
     }
@@ -297,12 +295,12 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
         game::ai::CAIMain *ai = game::ai::CAIMain::Current();
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
-        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        target->RemoveFlag(game::simulation::ObjectFlags::Visible);
         static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);
         return true;
     }
     if (type == 0x34) {
-        target->flags = static_cast<decltype(target->flags)>(static_cast<uint32_t>(target->flags) & 0xFFFFFEFFu);
+        target->RemoveFlag(game::simulation::ObjectFlags::Visible);
         const uint32_t cell = target->CellIndex();
         game::map::Landscape::Get().CellWords()[cell] = 0;
         target->pos = obj->pos;

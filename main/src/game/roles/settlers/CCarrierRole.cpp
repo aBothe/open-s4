@@ -561,7 +561,7 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
     targetId = 0;
     word14 = 0;
     settler->Reregister();
-    settler->flags &= static_cast<ObjectFlags>(0xFFFCDDFFu);
+    settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
     unsigned cell = settler->CellIndex();
     uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
@@ -702,7 +702,7 @@ CC_THISCALL void S4R_CCarrierRole_StateSwitch(game::roles::settlers::CCarrierRol
 /* the default of the goal handler (0x446561): the settler is registered for the logic step unless its flags have 0x20000000 */
 static void RegisterUnlessFlagged(game::simulation::ObjectBase *settler)
 {
-    if ((static_cast<uint32_t>(settler->flags) & 0x20000000u) == 0)
+    if (settler->HasNoFlag(ObjectFlags::EventHandled))
         settler->RegisterForLogicUpdate(1);
 }
 
@@ -846,16 +846,16 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         const int r = ((int (CC_THISCALL *)(void *, unsigned, unsigned))VFUNC(obj, 35))(
             obj, static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id));
-        if (r != 0 && (static_cast<uint32_t>(obj->flags) & 0x3000000u) != 0) {
+        if (r != 0 && obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
             SetTarget(settler, r);
-            settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x100000u);
+            settler->AddFlag(ObjectFlags::SettlerTask);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(obj, 41))(obj, static_cast<unsigned>(settler->id));
-            settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) & 0xFFFFDDFFu);
+            settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
             NotifyCarrierManager(0x12, settler, targetId);
             return;
         }
-        settler->flags = static_cast<ObjectFlags>(static_cast<uint32_t>(settler->flags) | 0x2000u);
+        settler->AddFlag(ObjectFlags::SettlerGoal);
         game::roles::GoalTable::Send(settler, settler->Race(), settler->type);
         return;
     }
@@ -866,7 +866,8 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         const int hi = static_cast<int>(entity) >> 16;
         game::simulation::CSettlers::Instance().Report(static_cast<unsigned>(settler->id), lo, hi);
         settler->Reregister();
-        settler->flags = static_cast<ObjectFlags>((static_cast<uint32_t>(settler->flags) & 0xFFFF7FFFu) | 0x100u);
+        settler->RemoveFlag(ObjectFlags::Held);
+        settler->AddFlag(ObjectFlags::Visible);
         game::roles::GoalTable::SendOwnGoal(settler);
         NotifyCarrierManager(0x15, settler, targetId);
 
