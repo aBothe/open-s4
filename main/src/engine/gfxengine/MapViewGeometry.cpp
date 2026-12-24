@@ -15,7 +15,7 @@ uint32_t MapViewGeometry::UpdateCellScreenScale()
                      "fmuls %[b]\n\t"
                      "fistpll %[r]"
                      : [r] "=m"(scaled)
-                     : [a] "m"(GAME_VAR(float, 0x18C333F0)), [b] "m"(GAME_VAR(float, 0x18C31138))
+                     : [a] "m"(MapViewGeometry::ScreenScaleFactor()), [b] "m"(GAME_VAR(float, 0x18C31138))
                      : "st");
     const uint32_t low = uint32_t(scaled);
     CellScreenScale() = int32_t(low);

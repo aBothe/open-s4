@@ -53,7 +53,7 @@ bool Draw::Prologue(bool &enterBody)
         return true; /* 0x18C2311B: mov al,1; ret */
 
     /* 0x18C23128..0x18C2313B: the float constant is 1/512 (bit 2 set) or 1/256 */
-    uint8_t mode = GAME_VAR(uint8_t, 0x18C38FCC);
+    uint8_t mode = LandscapeHwByte();
     GAME_VAR(uint32_t, 0x18C3A514) = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
     GfxDevice *device = GfxDevice::Current();

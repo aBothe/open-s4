@@ -4,6 +4,7 @@
  * to the buffer plus 0x1E00, and in software mode allocates the luminance tables (0x16800 bytes, the pointer aligned up
  * to 2 KiB: TextureBatch::Bind addresses them as base + slot << 11).
  */
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
@@ -20,13 +21,8 @@ struct Vertex {
 };
 static_assert(sizeof(Vertex) == 0x20, "Vertex");
 
-/* 0x18CA11DC: the cursor limit of the batch, the vertex buffer plus 0x1E00 (compared with the cursor in
- * Body_EmitSecondTriangle.cpp) */
-inline uint32_t &VertexCursorLimit() { return GAME_VAR(uint32_t, 0x18CA11DC); }
 /* 0x18CA11E8: the luminance tables as GfxNew returned them (the pointer that is freed) */
 inline uint32_t &LuminanceAllocation() { return GAME_VAR(uint32_t, 0x18CA11E8); }
-/* 0x18CA11EC: the luminance tables, 2 KiB aligned (TextureBatch.cpp Bind: base + (slot << 11)) */
-inline uint32_t &LuminanceTables() { return GAME_VAR(uint32_t, 0x18CA11EC); }
 
 inline void *Pointer(uint32_t address) { return reinterpret_cast<void *>(static_cast<uintptr_t>(address)); }
 
@@ -45,12 +41,12 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
         GfxDelete(Pointer(*bufferSlot));
         *bufferSlot = 0;
         const uint32_t oldLuminance = LuminanceAllocation();
-        VertexCursorLimit() = 0;
+        GfxDrawBuffers::VertexCursorLimit() = 0;
         VertexEnd() = 0;
         if (oldLuminance != 0) {
             GfxDelete(Pointer(oldLuminance));
             LuminanceAllocation() = 0;
-            LuminanceTables() = 0;
+            GfxDrawBuffers::LuminanceTables() = 0;
         }
     }
 
@@ -72,7 +68,7 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
     }
 
     /* the cursor limit (the buffer is never null here, the check above returned already) */
-    VertexCursorLimit() = *bufferSlot + 0x1E00u;
+    GfxDrawBuffers::VertexCursorLimit() = *bufferSlot + 0x1E00u;
 
     /* software mode only: bit 0 of the render configuration set (LandscapeHwBit) skips the luminance tables */
     if (LandscapeHwBit() == 0) {
@@ -80,10 +76,10 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
         LuminanceAllocation() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(luminance));
         if (luminance == nullptr) {
             TraceLevel0(0x18C3A638u);  /* "GFX ENGINE: Not enough memory to allocate luminance tables!" */
-            LuminanceTables() = 0;
+            GfxDrawBuffers::LuminanceTables() = 0;
             return false;
         }
-        LuminanceTables() = (LuminanceAllocation() + 0x7FFu) & 0xFFFFF800u;
+        GfxDrawBuffers::LuminanceTables() = (LuminanceAllocation() + 0x7FFu) & 0xFFFFF800u;
     }
 
     return true;

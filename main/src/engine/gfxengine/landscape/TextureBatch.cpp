@@ -7,6 +7,7 @@
 #include "engine/directx/IDirectDrawSurface7.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
@@ -43,7 +44,7 @@ void Bind(GfxDevice *device, int32_t slot)
         setTexture(d3d, 0, handle);
     } else {
         TexturePixels() = GAME_VAR(uint32_t, 0x18CA0804u + static_cast<uint32_t>(slot) * 4u);
-        GAME_VAR(uint32_t, 0x18CA155C) = (static_cast<uint32_t>(slot) << 11) + GAME_VAR(uint32_t, 0x18CA11EC);
+        TemplateWord() = (static_cast<uint32_t>(slot) << 11) + GfxDrawBuffers::LuminanceTables();
     }
 }
 

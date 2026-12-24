@@ -63,7 +63,7 @@ L18C23ADB:
 
     /* 0x18C23AE7..0x18C23BC7: the second corner */
     {
-        const CornerSample c = CornerSample::At(edi, GAME_VAR(int32_t, 0x18CA11F8));
+        const CornerSample c = CornerSample::At(edi, CornerPhase());
         S[0x44 / 4] = (uint32_t)c.lift;
         S[0x98 / 4] = c.diffuse;
         S[0x94 / 4] = c.specular;
@@ -139,12 +139,12 @@ L18C23C77:
     al = 0;
 
 L18C23C79:
-    ecx = GAME_VAR(int32_t, 0x18C3A510);
+    ecx = ColumnCount();
     B[0x1B] = al;
     ecx = (int32_t)((uint32_t)ecx - 1u);                  /* dec ecx */
     if (edi != ecx)
         goto L18C23C92;                                   /* cmp edi,ecx; jne */
-    GAME_VAR(int32_t, 0x18CA11F8) = 0xF;
+    CornerPhase() = 0xF;
 
 L18C23C92:
     /* 0x18C23C92..0x18C23C9B: ebp = [esp+0x70] + 4, the tile pointer of the column; al and dl must both be set */
@@ -156,7 +156,7 @@ L18C23C92:
 
     /* 0x18C23CA9..0x18C23D88: the third corner; its drawn kind stays in edi */
     {
-        const CornerSample c = CornerSample::At(ebp, GAME_VAR(int32_t, 0x18CA11F8));
+        const CornerSample c = CornerSample::At(ebp, CornerPhase());
         S[0xA4 / 4] = (uint32_t)c.lift;
         S[0x34 / 4] = c.diffuse;
         S[0x68 / 4] = c.specular;

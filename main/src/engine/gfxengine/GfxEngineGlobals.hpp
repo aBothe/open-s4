@@ -29,6 +29,12 @@ inline engine::SGfxRenderConfiguration &RenderConfig() { return GAME_VAR(engine:
 /* the landscape hardware bit (GFX_CFG_LANDSCAPE_HW, bit 0 of RenderConfig().flags, which the original reads as the low
  * byte at 0x18C38FCC): nonzero when the landscape draw takes the Direct3D path */
 inline uint32_t LandscapeHwBit() { return RenderConfig().flags & GFX_CFG_LANDSCAPE_HW; }
+/* the low byte of RenderConfig().flags at 0x18C38FCC, read by the landscape and camera draws as a byte */
+inline uint8_t &LandscapeHwByte() { return GAME_VAR(uint8_t, 0x18C38FCC); }
+/* 0x18C331B8: the constant 0.5 (its uses are the halves of the minimap and the coordinate code) */
+inline float &HalfConstant() { return GAME_VAR(float, 0x18C331B8); }
+/* 0x18C3345C: the constant 1/32 (MapProjection's comment; the name is a GUESS) */
+inline float &ThirtySecondScale() { return GAME_VAR(float, 0x18C3345C); }
 
 /* the map layer of IGfxEngine::SetGfxLayerAccess (GfxLayerAccess.hpp) */
 inline int32_t &LayerMapSize() { return GfxLayerAccess::MapSize(); }

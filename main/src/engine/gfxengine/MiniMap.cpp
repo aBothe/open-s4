@@ -8,6 +8,7 @@
 #include "engine/gfxengine/FpuControl.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 
@@ -62,7 +63,7 @@ void MiniMap::UpdateScale()
 void MiniMap::UpdateViewFrameSize()
 {
     /* the triangle size is 16.16 (0x18C38FF8 / 0x18C38FFC); the divisions are signed (cdq, idiv) */
-    const int32_t triangleWidth = GAME_VAR(int32_t, 0x18C38FF8) >> 16;
+    const int32_t triangleWidth = MapViewGeometry::ViewWidth() >> 16;
     const int32_t triangleHeight = GAME_VAR(int32_t, 0x18C38FFC) >> 16;
     const int32_t rows = static_cast<int32_t>(RenderConfig().height) / triangleHeight;
     const int32_t columns = static_cast<int32_t>(RenderConfig().width) / triangleWidth;
@@ -80,9 +81,9 @@ void MiniMap::CountCells()
     for (int32_t passY = 0; passY < 8; ++passY) {
         for (int32_t passX = 0; passX < 8; ++passX) {
             for (int32_t y = passY; y < mapSize; y += 8) {
-                const int32_t pixelY = ScaleToPixels(y, PixelsPerCell(), GAME_VAR(float, 0x18C331B8));
+                const int32_t pixelY = ScaleToPixels(y, PixelsPerCell(), HalfConstant());
                 for (int32_t x = passX; x < mapSize; x += 8) {
-                    const int32_t pixelX = ScaleToPixels(x, PixelsPerCell(), GAME_VAR(float, 0x18C331B8));
+                    const int32_t pixelX = ScaleToPixels(x, PixelsPerCell(), HalfConstant());
                     ++(&Counts()[0][0])[pixelX * kGridSide + pixelY];
                 }
             }

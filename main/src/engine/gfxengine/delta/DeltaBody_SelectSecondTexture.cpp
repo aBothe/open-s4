@@ -207,7 +207,7 @@ L18C26C12:
 L18C26C62:
     /* 0x18C26C62..0x18C26C74: dl = the flag at 0x18CA11F0; [esp+0x20] = ecx; a clear flag leaves to 0x18C26DBA, a set one to
      * 0x18C26ED2 */
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18CA11F0u));
+    edx = SetLow8(edx, landscape::TextureFlagByte());
     S[0x20 / 4] = (uint32_t)ecx;
     if ((uint8_t)edx == 0)
         DELTA_C2_EXIT(0x18C26DBAu);
@@ -254,7 +254,7 @@ L18C26D20:
 
     /* 0x18C26D40..0x18C26D48: al = the flag at 0x18CA11F0 (the low byte of the returned eax); the caller pops 0x18;
      * a set flag goes to 0x18C26EC8 */
-    eax = SetLow8((int32_t)callRet, GAME_VAR(uint8_t, 0x18CA11F0u));
+    eax = SetLow8((int32_t)callRet, landscape::TextureFlagByte());
     if ((uint8_t)eax != 0)
         DELTA_C2_EXIT(0x18C26EC8u);
     /* 0x18C26D50..0x18C26D5A: ecx = [esp+0x30], edx = [esp+0x48]; a difference goes to 0x18C26E20 */

@@ -31,6 +31,7 @@
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 
 namespace engine::gfxengine::camera {
 
@@ -220,7 +221,7 @@ L18C2DE98:
 L18C2DEA2:
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* mov byte [0x18ca11f0],0 */
+    TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
     if (ebp == eax)                                        /* cmp ebp,eax; je 0x18c2e0d9 */
@@ -479,7 +480,7 @@ L18C2E14D:
     MemF((uint32_t)ecx) = FPOP();                          /* fstp [ecx] */
     edx = (int32_t)VertexEnd();
     MemF(EA(edx, 4)) = FPOP();                             /* fstp [edx+4] */
-    FPUSH(GAME_VAR(float, 0x18C33978));                    /* fld dword [0x18c33978] */
+    FPUSH(ColumnThreshold());                    /* fld dword [0x18c33978] */
     eax = (int32_t)VertexEnd();
     MemF(EA(eax, 0x18)) = FPOP();                          /* fstp [eax+0x18] */
     eax = (int32_t)VertexEnd();
@@ -508,10 +509,10 @@ L18C2E44D:
 
 /* 0x18C2E453: the compare of the row end (entered from C2 at 0x18C2DAC0 and 0x18C2DAEE with the store done) */
 L18C2E453:
-    if ((uint32_t)esi < GAME_VAR(uint32_t, 0x18CA11DC))    /* cmp esi,[0x18ca11dc]; jb */
+    if ((uint32_t)esi < GfxDrawBuffers::VertexCursorLimit())    /* cmp esi,[0x18ca11dc]; jb */
         goto L18C2E54C;
     /* 0x18C2E45F: the flush at the end of the draw; the batch is [device->vertices, VertexEnd()) */
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                    /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                    /* mov al,[0x18c38fcc] */
     ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();   /* mov ebx,[0x18c664f4] */
     if (al & 1)                                            /* test al,1; jg 0x18c2e4a5 */
         goto L18C2E4A5;
@@ -543,16 +544,16 @@ L18C2E544:
 
 /* ---- 0x18C2E54C: the float steps of the column, the flag byte at [esp+0xC4] and the compare with 0x18C3397C ---- */
 L18C2E54C:
-    FPUSH(GAME_VAR(float, 0x18C76788));                    /* fld dword [0x18c76788] */
-    ST0() = ST0() + GAME_VAR(float, 0x18C3396C);           /* fadd dword [0x18c3396c] */
+    FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
+    ST0() = ST0() + ColumnStep();           /* fadd dword [0x18c3396c] */
     eax = (int32_t)S[0xC0 / 4];                            /* mov eax,[esp+0xC0] */
     ecx = (int32_t)S[0x4C / 4];                            /* mov ecx,[esp+0x4C] */
     ecx = Add32(ecx, eax);
     al = B[0xC4];                                          /* mov al,[esp+0xC4] */
     /* test al,al: the flags of this test feed sete below (the x87 instructions do not change the flags) */
     fv = ST0();
-    GAME_VAR(float, 0x18C76788) = fv;                      /* fst dword [0x18c76788] */
-    c0 = (ST0() < GAME_VAR(float, 0x18C3397C)) ? 1u : 0u;  /* fcomp dword [0x18c3397c]: C0 = st0 < m */
+    ColumnTempB() = fv;                      /* fst dword [0x18c76788] */
+    c0 = (ST0() < ColumnScale()) ? 1u : 0u;  /* fcomp dword [0x18c3397c]: C0 = st0 < m */
     FPOP();
     S[0x4C / 4] = (uint32_t)ecx;                           /* mov [esp+0x4C],ecx */
     cl = (al == 0) ? 1 : 0;                                /* sete cl */
@@ -561,9 +562,9 @@ L18C2E54C:
     ecx = (int32_t)(((uint32_t)ecx & 0xFFFFFF00u) | cl);
     if (eax & 0x100)                                       /* test ah,1; jne */
         goto L18C2E5A1;
-    FPUSH(GAME_VAR(float, 0x18C76788));                    /* fld dword [0x18c76788] */
-    ST0() = ST0() - GAME_VAR(float, 0x18C3397C);           /* fsub dword [0x18c3397c] */
-    GAME_VAR(float, 0x18C76788) = FPOP();                  /* fstp dword [0x18c76788] */
+    FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
+    ST0() = ST0() - ColumnScale();           /* fsub dword [0x18c3397c] */
+    ColumnTempB() = FPOP();                  /* fstp dword [0x18c76788] */
     /* falls into L18C2E5A1 */
 
 /* ---- 0x18C2E5A1: the next column: the pointers and the stack copies of the loop ---- */
@@ -630,7 +631,7 @@ L18C2E679:
 
 /* ---- 0x18C2E690: the final batch flush (flag bit 0 at [0x18C38FCC] picks the hardware path) ---- */
 L18C2E690:
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                    /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                    /* mov al,[0x18c38fcc] */
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();   /* mov edi,[0x18c664f4] */
     if (al & 1) {                                          /* test al,1; jg 0x18c2e6d7 */
         esi = (int32_t)FlushHardwareWithOrigin((uint32_t)edi, (uint32_t)esi);
@@ -660,7 +661,7 @@ L18C2E776:
 /* ---- 0x18C2E77F: the screen's record pointer and the final flag test ---- */
 L18C2E77F:
     VertexEnd() = (uint32_t)eax;                           /* mov [0x18ca11d8],eax */
-    al = GAME_VAR(uint8_t, 0x18C38FCC);
+    al = LandscapeHwByte();
     if (al & 1)                                            /* test al,1; jg */
         goto L18C2E7BA;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();

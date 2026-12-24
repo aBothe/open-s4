@@ -29,6 +29,7 @@
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -175,7 +176,7 @@ L18C24D39:
 L18C24D43:
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
-    GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* mov byte [0x18ca11f0],0 */
+    TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
         goto L18C24F7A;
@@ -433,7 +434,7 @@ L18C24FEE:
     MemF((uint32_t)ecx) = FPOP();                          /* fstp [ecx] */
     edx = (int32_t)VertexEnd();
     MemF(EA(edx, 4)) = FPOP();                             /* fstp [edx+4] */
-    FPUSH(GAME_VAR(float, 0x18C33978));                    /* fld dword [0x18c33978] */
+    FPUSH(ColumnThreshold());                    /* fld dword [0x18c33978] */
     eax = (int32_t)VertexEnd();
     MemF(EA(eax, 0x18)) = FPOP();                          /* fstp [eax+0x18] */
     eax = (int32_t)VertexEnd();
@@ -462,7 +463,7 @@ L18C252FA:
 
 /* 0x18C25300: the compare of the row end (entered from C2 at 0x18C24961 and 0x18C2498F with the store done) */
 L18C25300:
-    if ((uint32_t)esi < GAME_VAR(uint32_t, 0x18CA11DC))    /* cmp esi,[0x18ca11dc]; jb */
+    if ((uint32_t)esi < GfxDrawBuffers::VertexCursorLimit())    /* cmp esi,[0x18ca11dc]; jb */
         goto L18C2538F;
     TextureBatch::Flush(GfxDevice::Current(), false);      /* 0x18C2530C..0x18C25387 */
     esi = (int32_t)GfxDevice::Current()->vertices;
@@ -471,16 +472,16 @@ L18C25300:
 
 /* ---- 0x18C2538F: the float steps of the column, the flag byte at [esp+0xBC] and the compare with 0x18C3397C ---- */
 L18C2538F:
-    FPUSH(GAME_VAR(float, 0x18C76788));                    /* fld dword [0x18c76788] */
-    ST0() = ST0() + GAME_VAR(float, 0x18C3396C);           /* fadd dword [0x18c3396c] */
+    FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
+    ST0() = ST0() + ColumnStep();           /* fadd dword [0x18c3396c] */
     eax = (int32_t)S[0xC0 / 4];                            /* mov eax,[esp+0xc0] */
     ecx = (int32_t)S[0x48 / 4];                            /* mov ecx,[esp+0x48] */
     ecx = Add32(ecx, eax);
     al = B[0xBC];                                          /* mov al,[esp+0xbc] */
     /* test al,al: the flags of this test feed sete below (the x87 instructions do not change the flags) */
     fv = ST0();
-    GAME_VAR(float, 0x18C76788) = fv;                      /* fst dword [0x18c76788] */
-    c0 = (ST0() < GAME_VAR(float, 0x18C3397C)) ? 1u : 0u;  /* fcomp dword [0x18c3397c]: C0 = st0 < m */
+    ColumnTempB() = fv;                      /* fst dword [0x18c76788] */
+    c0 = (ST0() < ColumnScale()) ? 1u : 0u;  /* fcomp dword [0x18c3397c]: C0 = st0 < m */
     FPOP();
     S[0x48 / 4] = (uint32_t)ecx;                           /* mov [esp+0x48],ecx */
     cl = (al == 0) ? 1 : 0;                                /* sete cl */
@@ -489,9 +490,9 @@ L18C2538F:
     ecx = (int32_t)(((uint32_t)ecx & 0xFFFFFF00u) | cl);
     if (eax & 0x100)                                       /* test ah,1; jne */
         goto L18C253E4;
-    FPUSH(GAME_VAR(float, 0x18C76788));                    /* fld dword [0x18c76788] */
-    ST0() = ST0() - GAME_VAR(float, 0x18C3397C);           /* fsub dword [0x18c3397c] */
-    GAME_VAR(float, 0x18C76788) = FPOP();                  /* fstp dword [0x18c76788] */
+    FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
+    ST0() = ST0() - ColumnScale();           /* fsub dword [0x18c3397c] */
+    ColumnTempB() = FPOP();                  /* fstp dword [0x18c76788] */
     /* falls into L18C253E4 */
 
 /* ---- 0x18C253E4: the next column: the pointers and the stack copies of the loop ---- */
@@ -563,7 +564,7 @@ L18C254D6:
 L18C25552:
     eax = (int32_t)Mem32((uint32_t)ebx);                   /* mov eax,[ebx] */
     VertexEnd() = (uint32_t)eax;
-    al = GAME_VAR(uint8_t, 0x18C38FCC);
+    al = LandscapeHwByte();
     if (al & 1)                                            /* test al,1; jg */
         goto L18C2557E;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();

@@ -205,11 +205,11 @@ inline uint32_t PostDword(uint64_t d1, uint64_t d2)
     uint64_t b = Psraw(d2, 6);
     uint64_t m = Packuswb(a, b);            /* packuswb mm0,mm1 */
     uint64_t m1 = m;                        /* movq mm1,mm0 */
-    uint64_t m0 = m & GAME_VAR(uint64_t, 0x18CB8010);   /* pand mm0,[8010] */
-    m0 = Pmaddwd(m0, GAME_VAR(uint64_t, 0x18CB8018));   /* pmaddwd mm0,[8018] */
-    m1 = m1 & GAME_VAR(uint64_t, 0x18CB8020);           /* pand mm1,[8020] */
+    uint64_t m0 = m & SoftwareTriangle::MaskLow();   /* pand mm0,[8010] */
+    m0 = Pmaddwd(m0, SoftwareTriangle::Multiplier());   /* pmaddwd mm0,[8018] */
+    m1 = m1 & SoftwareTriangle::MaskHigh();           /* pand mm1,[8020] */
     m0 = m0 | m1;                                       /* por mm0,mm1 */
-    m0 = Psrld(m0, GAME_VAR(uint64_t, 0x18CB8028));     /* psrld mm0,[8028] */
+    m0 = Psrld(m0, SoftwareTriangle::ShiftCount());     /* psrld mm0,[8028] */
     uint64_t sh = m0 >> 16;                             /* movq mm1,mm0; psrlq mm1,16 */
     m0 = m0 | sh;                                       /* por mm0,mm1 */
     return (uint32_t)m0;                                /* movd [edi],mm0 */
@@ -221,11 +221,11 @@ inline uint16_t PostWord(uint64_t d1)
     uint64_t a = Psraw(d1, 6);
     uint64_t m = Packuswb(a, a);            /* packuswb mm0,mm0 */
     uint64_t m1 = m;
-    uint64_t m0 = m & GAME_VAR(uint64_t, 0x18CB8010);
-    m0 = Pmaddwd(m0, GAME_VAR(uint64_t, 0x18CB8018));
-    m1 = m1 & GAME_VAR(uint64_t, 0x18CB8020);
+    uint64_t m0 = m & SoftwareTriangle::MaskLow();
+    m0 = Pmaddwd(m0, SoftwareTriangle::Multiplier());
+    m1 = m1 & SoftwareTriangle::MaskHigh();
     m0 = m0 | m1;
-    m0 = Psrld(m0, GAME_VAR(uint64_t, 0x18CB8028));
+    m0 = Psrld(m0, SoftwareTriangle::ShiftCount());
     return (uint16_t)(uint32_t)m0;          /* movd ebp,mm0; mov word [edi],bp */
 }
 
@@ -471,8 +471,8 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
         GAME_VAR(uint32_t, v + 0x1C) += 0xC000000u;
     }
 
-    GAME_VAR(int32_t, 0x18CA1544) = 0x7FFF;             /* minY */
-    GAME_VAR(int32_t, 0x18CA1548) = (int32_t)0xFFFF8001u;   /* maxY */
+    SoftwareTriangle::MinY() = 0x7FFF;             /* minY */
+    SoftwareTriangle::MaxY() = (int32_t)0xFFFF8001u;   /* maxY */
 
     for (uint32_t i = 0; i < n; ++i) {                  /* the pair loop: esi = list + 4i; pairs (esi, esi + 4) */
         uint32_t P = GAME_VAR(uint32_t, list + 4u * i);
@@ -494,10 +494,10 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
         /* fld top.y; fistp Y0; fld bot.y; fistp Y1; min/max; rows = Y1 - Y0 */
         int32_t Y0 = FistDword(GAME_VAR(float, top + 4));
         int32_t Y1 = FistDword(GAME_VAR(float, bot + 4));
-        if (Y1 > GAME_VAR(int32_t, 0x18CA1548))
-            GAME_VAR(int32_t, 0x18CA1548) = Y1;
-        if (Y0 < GAME_VAR(int32_t, 0x18CA1544))
-            GAME_VAR(int32_t, 0x18CA1544) = Y0;
+        if (Y1 > SoftwareTriangle::MaxY())
+            SoftwareTriangle::MaxY() = Y1;
+        if (Y0 < SoftwareTriangle::MinY())
+            SoftwareTriangle::MinY() = Y0;
         int32_t rows = (int32_t)((uint32_t)Y1 - (uint32_t)Y0);
         if (rows <= 0)
             continue;
@@ -583,8 +583,8 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
  */
 void Rasterize()
 {
-    const int32_t minY = GAME_VAR(int32_t, 0x18CA1544);
-    const int32_t rows = GAME_VAR(int32_t, 0x18CA1548) - minY;
+    const int32_t minY = SoftwareTriangle::MinY();
+    const int32_t rows = SoftwareTriangle::MaxY() - minY;
     if (rows <= 0)
         return;                                                   /* jle 0x18c2fde9: emms; ret */
 

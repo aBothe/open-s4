@@ -104,7 +104,7 @@ void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, floa
                          "fmuls  %[k2]\n\t"
                          "fistpll %[prod]\n\t"
                          : [prod] "=m"(prod)
-                         : [v] "m"(tmp), [k1] "m"(GAME_VAR(float, 0x18C333F0)), [k2] "m"(GAME_VAR(float, 0x18C33468))
+                         : [v] "m"(tmp), [k1] "m"(MapViewGeometry::ScreenScaleFactor()), [k2] "m"(GAME_VAR(float, 0x18C33468))
                          : "st", "memory");
         tmp = static_cast<int32_t>(prod); /* mov edx,[esp+4]: the low dword */
     }
@@ -124,7 +124,7 @@ void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, floa
                      "fstps  %[ox]\n\t"
                      : [ox] "=m"(ox), [oy] "=m"(oy)
                      : [x] "m"(xv), [y] "m"(yv), [tmp] "m"(tmp), [k12] "m"(GAME_VAR(float, 0x18C331B4)),
-                       [k05] "m"(GAME_VAR(float, 0x18C331B8)), [k24] "m"(GAME_VAR(float, 0x18C33464))
+                       [k05] "m"(HalfConstant()), [k24] "m"(GAME_VAR(float, 0x18C33464))
                      : "st", "st(1)", "st(2)", "memory");
     offsetX = ox;
     offsetY = oy;

@@ -21,6 +21,8 @@
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
+#include "engine/gfxengine/FoggingState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -97,11 +99,11 @@ L18C23620:
 
 L18C23590:
     /* 0x18C23590..0x18C235D1: the view origin, the row bias and the argument compared with the column limit */
-    ebp = GAME_VAR(int32_t, 0x18C39028);
+    ebp = MapViewGeometry::LeftGuiBorderWidth();
     edx = GAME_VAR(int32_t, 0x18C3901C);
     eax = (int32_t)S[0xD0 / 4];
     esi = VertexEndSigned();
-    ebx = (int32_t)GAME_VAR(int32_t, 0x18C38FF8) >> 16;   /* 0x18C235A9 sar ebx,16 */
+    ebx = (int32_t)MapViewGeometry::ViewWidth() >> 16;   /* 0x18C235A9 sar ebx,16 */
     ebp = ebp - ebx;
     ebx = (int32_t)arg2;                                   /* 0x18C235AE */
     ebp = ebp - edx;
@@ -241,8 +243,8 @@ L18C23781:
     }
 
     /* 0x18C23796..0x18C237B5: the value saved at [esp+0x9C] is zero below the row limit */
-    eax = GAME_VAR(int32_t, 0x18C3A510);
-    edx = GAME_VAR(int32_t, 0x18CA11F4);
+    eax = ColumnCount();
+    edx = FoggingState::Unk18CA11F4();
     S[0x9C / 4] = (uint32_t)edx;
     if (ebx < eax)
         S[0x9C / 4] = 0;
@@ -277,7 +279,7 @@ L18C23781:
         eax = RenderConfig().width;
         if (ecx == eax) {
             /* 0x18C23826..0x18C2384F: edx = [0x88] + ((((view y - ecx) + edx) << 16) / W) - 1 */
-            eax = GAME_VAR(int32_t, 0x18C39028);
+            eax = MapViewGeometry::LeftGuiBorderWidth();
             edx = (int32_t)S[0x54 / 4];
             eax = eax - ecx;
             ecx = (int32_t)S[0x88 / 4];
@@ -290,7 +292,7 @@ L18C23781:
             /* 0x18C23852..0x18C23887: the y step along the column, added to the tile pointer and the running sum */
             edx = (int32_t)S[0x54 / 4];
             eax = ecx;
-            ecx = GAME_VAR(int32_t, 0x18C39028);
+            ecx = MapViewGeometry::LeftGuiBorderWidth();
             eax = eax - ecx;
             ecx = (int32_t)S[0xC0 / 4];
             eax = eax - edx;
@@ -315,27 +317,27 @@ L18C23781:
         int32_t m = Mod8Fixup(absB);                       /* 0x18C238A5..0x18C238B1 */
         S[0x14 / 4] = (uint32_t)m;
         /* 0x18C238B5..0x18C238C7: st0 = m * 0x3396C + 0x3A514 (float), stored to 0x18C76784 */
-        float v = (float)m * GAME_VAR(float, 0x18C3396C) + GAME_VAR(float, 0x18C3A514);
-        GAME_VAR(float, 0x18C76784) = v;
+        float v = (float)m * ColumnStep() + ColumnOffset();
+        ColumnTempA() = v;
         float f;
         if (cl != 0) {
             /* 0x18C238CF..0x18C238F5: the row-minus-ebp value, plus 0x18C33970 */
             eax = (int32_t)S[0x34 / 4] - ebp;
             int32_t m2 = Mod8Fixup(eax);
             S[0x14 / 4] = (uint32_t)m2;
-            f = (float)m2 * GAME_VAR(float, 0x18C3396C) + GAME_VAR(float, 0x18C33970);
+            f = (float)m2 * ColumnStep() + ColumnBase();
         } else {
             /* 0x18C238F7..0x18C23912: the same without the constant add */
             ecx = (int32_t)S[0x34 / 4] - ebp;
             int32_t m2 = Mod8Fixup(ecx);
             S[0x14 / 4] = (uint32_t)m2;
-            f = (float)m2 * GAME_VAR(float, 0x18C3396C);
+            f = (float)m2 * ColumnStep();
         }
         /* 0x18C23918..0x18C2392B: if f < 0x18C33978 then f += 0x18C3397C; f += 0x18C3A514; store 0x18C76788 */
-        if (f < GAME_VAR(float, 0x18C33978))
-            f = f + GAME_VAR(float, 0x18C3397C);
-        f = f + GAME_VAR(float, 0x18C3A514);
-        GAME_VAR(float, 0x18C76788) = f;
+        if (f < ColumnThreshold())
+            f = f + ColumnScale();
+        f = f + ColumnOffset();
+        ColumnTempB() = f;
     }
 
     /* 0x18C23931..0x18C2394E: dl = 0 <= ebx < stride (before the increment); ebx is incremented and saved */
@@ -353,7 +355,7 @@ L18C23781:
     al = (eax >= 0 && eax < ecx) ? 1 : 0;
     ebp = (int32_t)S[0x9C / 4];
     B[0x13] = al;
-    GAME_VAR(int32_t, 0x18CA11F8) = ebp;                   /* 0x18C2398A, before the branch below */
+    CornerPhase() = ebp;                   /* 0x18C2398A, before the branch below */
     if (dl == 0 || al == 0)
         goto L18C23A72;                                    /* 0x18C23990 / 0x18C23996 */
 
@@ -383,10 +385,10 @@ L18C23A72:
 
 L18C23AA1:
     /* 0x18C23AA1..0x18C23ABD: the last column sets the flag 0x18CA11F8 to 15 */
-    edx = (int32_t)GAME_VAR(int32_t, 0x18C3A510) - 1;
+    edx = (int32_t)ColumnCount() - 1;
     eax = (int32_t)S[0xB8 / 4];
     if (eax == edx)
-        GAME_VAR(int32_t, 0x18CA11F8) = 0xF;
+        CornerPhase() = 0xF;
 
     /* 0x18C23ABD..0x18C23ACF: the tile pointer advances by one row of the stride; the flag at [esp+0x13] picks the path */
     eax = MapStride() << 2;

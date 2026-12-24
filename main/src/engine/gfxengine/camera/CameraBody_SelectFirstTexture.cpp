@@ -89,7 +89,7 @@ L18C2CF1E:
     ecx = (int32_t)S[0x90 / 4];                            /* 0x18C2CF1E mov ecx,[esp+9c] */
     al = B[0x1B];                                          /* 0x18C2CF25 mov al,[esp+1b] */
     eax = SetLow8(eax, al);
-    GAME_VAR(int32_t, 0x18CA11F8) = ecx;                   /* 0x18C2CF29 mov [0x18ca11f8],ecx */
+    CornerPhase() = ecx;                   /* 0x18C2CF29 mov [0x18ca11f8],ecx */
     ecx = (int32_t)S[0x14 / 4];                            /* 0x18C2CF2F mov ecx,[esp+14] */
     ebp = (int32_t)((uint32_t)ebp - (uint32_t)ecx);        /* 0x18C2CF33 sub ebp,ecx */
     S[0xA8 / 4] = (uint32_t)edi;                           /* 0x18C2CF35 mov [esp+a8],edi */
@@ -244,7 +244,7 @@ L18C2D1BA:
 
     /* 0x18C2D208..0x18C2D21A: the flag at 0x18CA11F0 picks the exit; [esp+0x20] takes the record address */
 L18C2D208:
-    dl = GAME_VAR(uint8_t, 0x18CA11F0);                    /* 0x18C2D208 mov dl,[0x18ca11f0] */
+    dl = TextureFlagByte();                    /* 0x18C2D208 mov dl,[0x18ca11f0] */
     edx = SetLow8(edx, dl);
     S[0x20 / 4] = (uint32_t)ecx;                           /* 0x18C2D20E mov [esp+20],ecx */
     if (dl == 0)
@@ -278,11 +278,11 @@ L18C2D2CA:
     ret = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),   /* p1 = [esp+30] */
                                    reinterpret_cast<int32_t *>(&S[0x40 / 4]),   /* p2 = [esp+40] */
                                    reinterpret_cast<int32_t *>(&S[0x3C / 4]),   /* p3 = [esp+3c] */
-                                   &GAME_VAR(uint8_t, 0x18CA11F0),              /* p4 = the flag byte */
+                                   &TextureFlagByte(),              /* p4 = the flag byte */
                                    0u,                                          /* sel */
                                    &S[0x20 / 4]);                               /* out = [esp+20] */
     eax = (int32_t)ret;                                    /* the callee's eax at its ret */
-    al = GAME_VAR(uint8_t, 0x18CA11F0);                    /* 0x18C2D2EA mov al,[0x18ca11f0] */
+    al = TextureFlagByte();                    /* 0x18C2D2EA mov al,[0x18ca11f0] */
     eax = SetLow8(eax, al);
     /* 0x18C2D2EF add esp,0x18: the cdecl cleanup */
     if (al != 0)

@@ -31,8 +31,8 @@ inline int32_t ExtentLift(uint8_t height)
                      "fistpll %[lift]\n\t"
                      : [lift] "=m"(lift)
                      : [v] "m"(value), [k1] "m"(MapViewGeometry::ViewWidthFloat()),
-                       [k2] "m"(GAME_VAR(float, 0x18C333F0)),  /* 1.65 */
-                       [k3] "m"(GAME_VAR(float, 0x18C3345C))   /* 1/32 */
+                       [k2] "m"(MapViewGeometry::ScreenScaleFactor()),  /* 1.65 */
+                       [k3] "m"(ThirtySecondScale())   /* 1/32 */
                      : "st", "memory");
     return S(static_cast<uint32_t>(lift)) >> 16;
 }
@@ -100,7 +100,7 @@ void CC_CDECL MapProjection::ScreenOffsetOfCell(int32_t x, int32_t y, int32_t *o
                      "fistpll %[lift]\n\t"
                      : [lift] "=m"(lift)
                      : [v] "m"(heightValue), [k1] "m"(MapViewGeometry::ViewWidthFloat()),
-                       [k2] "m"(GAME_VAR(float, 0x18C333F0)),  /* 1.65 */
+                       [k2] "m"(MapViewGeometry::ScreenScaleFactor()),  /* 1.65 */
                        [k3] "m"(GAME_VAR(float, 0x18C33460))   /* -1/32 */
                      : "st", "memory");
     *offY = S(U(oldY) + static_cast<uint32_t>(lift));
@@ -233,8 +233,8 @@ int32_t CC_CDECL MapProjection::ClosestMapPoint(int32_t x, int32_t y, int32_t *m
                          "fistpll %[p]\n\t"
                          "fstp   %%st(0)\n\t"
                          : [p] "=m"(product)
-                         : [w] "m"(pixels), [n] "m"(fromY), [k1] "m"(GAME_VAR(float, 0x18C3345C)),
-                           [k2] "m"(GAME_VAR(float, 0x18C333F0))
+                         : [w] "m"(pixels), [n] "m"(fromY), [k1] "m"(ThirtySecondScale()),
+                           [k2] "m"(MapViewGeometry::ScreenScaleFactor())
                          : "st", "st(1)", "st(2)", "memory");
         const int32_t rawRows = S(static_cast<uint32_t>(product));
         const int32_t rows = rawRows / 7; /* imul 0x92492493; add edx; sar 2; add the sign */
@@ -246,7 +246,7 @@ int32_t CC_CDECL MapProjection::ClosestMapPoint(int32_t x, int32_t y, int32_t *m
                          : "st", "memory");
         const int32_t stepRows = S(static_cast<uint32_t>(product));
         const int32_t fromX = S(U(x) - U(cellX));
-        const float half = GAME_VAR(float, 0x18C331B8); /* 0.5 */
+        const float half = HalfConstant(); /* 0.5 */
         if (fromX < 0) {
             __asm__ volatile("fildl  %[w]\n\t"
                              "fildl  %[n]\n\t"

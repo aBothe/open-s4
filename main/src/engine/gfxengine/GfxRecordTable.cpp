@@ -6,6 +6,7 @@
 #include "engine/gfxengine/GfxDeviceFields.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 
 namespace engine::gfxengine {
 
@@ -97,7 +98,7 @@ void GfxRecordTable::Flush()
         if ((flagD & kFlagDPictureBit) != 0) {
             /* the flag argument is 1 when float 0x18C39060 < float 0x18C331BC and flagD has 0x40; the compare is written
              * as !(A >= B), which is true for an unordered pair as the original's fcomp is */
-            const bool smaller = !(GAME_VAR(float, 0x18C39060) >= GAME_VAR(float, 0x18C331BC));
+            const bool smaller = !(CameraViewState::TriangleScale() >= GAME_VAR(float, 0x18C331BC));
             const uint32_t slow = (smaller && (flagD & kFlagDSlowBit) != 0) ? 1 : 0;
             void *manager = device->pictureManagers[record.flagA];
             AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, record.flagC, slow);

@@ -20,6 +20,8 @@ struct MapViewGeometry {
     static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
     static int32_t &CameraMode() { return GAME_VAR(int32_t, 0x18C386E8); }         /* SetCameraMode */
     static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }         /* float(view width) */
+    /* 0x18C333F0: the factor 1.65 (GUESS: the name is from the comment of its uses) */
+    static float &ScreenScaleFactor() { return GAME_VAR(float, 0x18C333F0); }
     /* 1.65 * [0x18C31138] as an integer, written by 0x18C068D0 */
     static int32_t &CellScreenScale() { return GAME_VAR(int32_t, 0x18C40938); }
     static int32_t RenderWidth() { return static_cast<int32_t>(RenderConfig().width); }   /* 0x18C38FD8 */

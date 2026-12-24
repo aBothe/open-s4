@@ -13,6 +13,8 @@
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::delta {
 
@@ -62,7 +64,7 @@ uint32_t DeltaBody::Prologue(uint32_t addr)
     }
 
     /* 0x18C25610..0x18C2562B: the map size of the landscape (0x18C39080) is compared with 2000; the draw flag is set */
-    eax = GAME_VAR(int32_t, 0x18C39080);
+    eax = CameraViewState::RowMin();
     DrawOk() = 1;                                          /* 0x18C25620: mov byte [0x18c3a504],1 */
     if (eax != 0x7d0) goto L18C2563A;                      /* 0x18C2562B: jne */
     return Finish(true);                                   /* 0x18C25630: mov al,1; ret */
@@ -80,7 +82,7 @@ L18C2563A:
 L18C25661:
     /* 0x18C25661..0x18C25674: the mode byte (bit 2 picks 1/512, else 1/256 as float, or 0 when the software path clears
      * it below) */
-    eax = SetLow8(eax, GAME_VAR(uint8_t, 0x18C38FCC));     /* mov al,[0x18c38fcc] */
+    eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
     GAME_VAR(uint32_t, 0x18C3A514) = 0x3B000000u;          /* 0x18C25666 */
     if (((uint8_t)eax & 4) != 0) goto L18C2567E;           /* 0x18C25672: test al,4; jg */
     GAME_VAR(uint32_t, 0x18C3A514) = 0x3B800000u;          /* 0x18C25674 */
@@ -112,12 +114,12 @@ L18C256B1:
 L18C256E5:
     /* 0x18C256E5..0x18C256F3: the first dword of the device is the vertex end; the view values */
     eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
-    ebp = GAME_VAR(int32_t, 0x18C39028);
-    edi = GAME_VAR(int32_t, 0x18C38FF8);
+    ebp = MapViewGeometry::LeftGuiBorderWidth();
+    edi = MapViewGeometry::ViewWidth();
     VertexEnd() = (uint32_t)eax;                           /* mov [0x18ca11d8],eax */
 
     /* 0x18C256F8..0x18C2572C: the view scale, (((0x18C38FD8 - ebp) << 14) + edi) << 2) / edi; the y offset */
-    eax = GAME_VAR(int32_t, 0x18C38FD8);
+    eax = MapViewGeometry::RenderWidth();
     ecx = GAME_VAR(int32_t, 0x18C38FFC);
     eax = Sub32(eax, ebp);                                 /* sub eax,ebp */
     ebx = ecx;                                             /* mov ebx,ecx */
@@ -130,7 +132,7 @@ L18C256E5:
     S[0xD8 / 4] = (uint32_t)eax;                           /* mov [esp+0xd8],eax */
 
     /* 0x18C25724..0x18C2573C: the column count (0x18C38FDC << 16 + ecx) / ecx, and the row base ebp */
-    eax = GAME_VAR(int32_t, 0x18C38FDC);
+    eax = MapViewGeometry::RenderHeight();
     eax = Shl32(eax, 16);                                  /* shl eax,0x10 */
     eax = Add32(eax, ecx);                                 /* add eax,ecx */
     eax = eax / ecx;                                       /* cdq; idiv ecx */
@@ -173,7 +175,7 @@ L18C25774:
     S[0xB4 / 4] = (uint32_t)eax;                           /* mov [esp+0xb4],eax */
 
     /* 0x18C257A2..0x18C257A9: bit 0 of the mode byte picks the Direct3D path at 0x18C25852 */
-    eax = SetLow8(eax, GAME_VAR(uint8_t, 0x18C38FCC));     /* mov al,[0x18c38fcc] */
+    eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
     if (((uint8_t)eax & 1) != 0) goto L18C25852;           /* test al,1; jg */
 
     /* 0x18C257AF..0x18C257CB: the software path: Lock on the landscape surface (+0x38, slot 7 at +0x1C), this = esi,
@@ -194,9 +196,9 @@ L18C257DD:
 L18C257EA:
     /* 0x18C257EA..0x18C2580E: the grid setter (cdecl, four arguments): [esp+0xC4] (mode), 0x18C38FD8 + 1, 0x18C38FDC + 1
      * and [esp+0xC8] (the last argument, pushed first) */
-    eax = GAME_VAR(int32_t, 0x18C38FDC);
+    eax = MapViewGeometry::RenderHeight();
     edx = (int32_t)S[0xC8 / 4];                            /* mov edx,[esp+0xc8] */
-    ecx = GAME_VAR(int32_t, 0x18C38FD8);
+    ecx = MapViewGeometry::RenderWidth();
     eax = Add32(eax, 1);                                   /* inc eax */
     ecx = Add32(ecx, 1);                                   /* inc ecx (after the first push) */
     ((GridSetFn)0x18C2E89A)((uint32_t)S[0xC4 / 4], ecx, eax, (uint32_t)S[0xC8 / 4]);
@@ -208,12 +210,12 @@ L18C25811:
     S[0x80 / 4] = (uint32_t)ebx;                           /* mov [esp+0x80],ebx */
     if (ebx >= ebp) return Exit(0x18C27649u);              /* cmp ebx,ebp; jge */
     ecx = GAME_VAR(int32_t, 0x18C3901C);
-    eax = GAME_VAR(int32_t, 0x18C39028);
-    esi = GAME_VAR(int32_t, 0x18CA11D8);
+    eax = MapViewGeometry::LeftGuiBorderWidth();
+    esi = VertexEndSigned();
 
 L18C25838:
     /* 0x18C25838..0x18C25843: the row end is the map size (0x18C39080) minus two */
-    edx = GAME_VAR(int32_t, 0x18C39080);
+    edx = CameraViewState::RowMin();
     edx = Add32(edx, -2);
     if (ebx >= edx) return Exit(0x18C258C0u);              /* cmp ebx,edx; jge: the cell block */
 

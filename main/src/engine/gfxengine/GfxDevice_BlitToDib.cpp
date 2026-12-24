@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxGdi32.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 
@@ -35,8 +36,8 @@ bool GfxDevice::BlitToDib(HWND hwnd, uint32_t dib)
     HDC memoryDc = GfxGdi32::CreateCompatibleDC(windowDc);
     GfxGdi32::SelectObject(memoryDc, reinterpret_cast<HGDIOBJ>(uintptr_t(dib)));
 
-    const int32_t width = GAME_VAR(int32_t, 0x18C38FD8);
-    const int32_t height = GAME_VAR(int32_t, 0x18C38FDC);
+    const int32_t width = MapViewGeometry::RenderWidth();
+    const int32_t height = MapViewGeometry::RenderHeight();
     const BOOL copied = ((BOOL(CC_STDCALL *)(HDC, int, int, int, int, HDC, int, int, uint32_t))IAT_PTR(0x18C31014))(
         memoryDc, 0, 0, width, height, surfaceDc, 0, 0, kSrcCopy);
     if (copied == 0)

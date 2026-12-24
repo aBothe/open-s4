@@ -31,6 +31,7 @@
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 
 namespace engine::gfxengine::delta {
 
@@ -151,7 +152,7 @@ L18C263A4:
         goto L18C26731;                                    /* je 0x18c26731 */
     /* 0x18C263CB..0x18C26419: the hardware path (jg after test: the landscape hardware bit) or the software triangles */
     eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] runs before the jg */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)
+    if (LandscapeHwByte() & 1)
         goto L18C26641;                                    /* test byte [0x18c38fcc],1; jg 0x18c26641 */
     eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi]: the vertex buffer */
     S[6] = (uint32_t)eax;                                  /* mov [esp+0x18],eax */
@@ -195,7 +196,7 @@ L18C26477:
 
 L18C264CA:
     /* 0x18C264CA..0x18C264D3: entry from the jne of SelectFirstTexture */
-    esi = (int32_t)GAME_VAR(uint32_t, 0x18CA11D8);         /* mov esi,[0x18ca11d8] */
+    esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[7];                                   /* mov ecx,[esp+0x1c] */
 
 L18C264D4:
@@ -205,13 +206,13 @@ L18C264D4:
     edi = (int32_t)(uintptr_t)engine::gfxengine::GfxDevice::Current();  /* mov edi,[0x18c664f4] */
     eax = landscape::Add32(eax, 5);                        /* add eax,5 */
     /* cmp eax,edx */
-    GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* mov byte [0x18ca11f0],0 */
+    landscape::TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     S[5] = (uint32_t)eax;                                  /* mov [esp+0x14],eax */
     if (eax == edx)
         goto L18C26731;                                    /* je 0x18c26731 */
     /* 0x18C26504..0x18C26515: the same choice of path as at 0x18C263CB */
     eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] runs before the jg */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1)
+    if (LandscapeHwByte() & 1)
         goto L18C2654F;                                    /* test; jg 0x18c2654f (the flag is read after the mov below) */
     eax = (int32_t)Rd32((uint32_t)edi);                    /* mov eax,[edi] */
     S[6] = (uint32_t)eax;                                  /* mov [esp+0x18],eax */
@@ -248,7 +249,7 @@ L18C2654F:
         goto L18C265C2;                                    /* cmp eax,esi; jae 0x18c265c2 */
 L18C2656D:
     eax = (int32_t)AddViewOriginPair(fpu, (uint32_t)eax);  /* 0x18C2656D..0x18C265B5 */
-    esi = (int32_t)GAME_VAR(uint32_t, 0x18CA11D8);         /* mov esi,[0x18ca11d8] */
+    esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */
     if ((uint32_t)eax < (uint32_t)esi)
         goto L18C2656D;                                    /* cmp eax,esi; jb 0x18c2656d */
 
@@ -275,7 +276,7 @@ L18C265F6:
 
 L18C265FA:
     /* 0x18C265FA..0x18C26615: the batch's vertex end and slot are stored; the hardware bit picks the next block */
-    edx = landscape::SetLow8(edx, GAME_VAR(uint8_t, 0x18C38FCC));    /* mov dl,[0x18c38fcc] */
+    edx = landscape::SetLow8(edx, LandscapeHwByte());    /* mov dl,[0x18c38fcc] */
     esi = (int32_t)Rd32((uint32_t)edi);                    /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
     landscape::VertexEnd() = (uint32_t)esi;                /* mov [0x18ca11d8],esi */
@@ -286,10 +287,10 @@ L18C26616:
     /* 0x18C26616..0x18C26630: the software path, the texture pixels of the slot */
     edx = (int32_t)Rd32(0x18CA0804u + (uint32_t)eax * 4u); /* mov edx,[eax*4+0x18ca0804] */
     landscape::TexturePixels() = (uint32_t)edx;            /* mov [0x18ca11e0],edx */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18CA11EC);         /* mov edx,[0x18ca11ec] */
+    edx = (int32_t)GfxDrawBuffers::LuminanceTables();         /* mov edx,[0x18ca11ec] */
     eax = landscape::Shl32(eax, 11);                       /* shl eax,0xb */
     eax = landscape::Add32(eax, edx);                      /* add eax,edx */
-    GAME_VAR(uint32_t, 0x18CA155C) = (uint32_t)eax;        /* mov [0x18ca155c],eax */
+    landscape::TemplateWord() = (uint32_t)eax;        /* mov [0x18ca155c],eax */
     goto L18C26731;                                        /* jmp 0x18c26731 */
 
 L18C26638:
@@ -308,7 +309,7 @@ L18C26641:
         goto L18C266B4;                                    /* cmp eax,esi; jae 0x18c266b4 */
 L18C2665F:
     eax = (int32_t)AddViewOriginPair(fpu, (uint32_t)eax);  /* 0x18C2665F..0x18C266A7 */
-    esi = (int32_t)GAME_VAR(uint32_t, 0x18CA11D8);         /* mov esi,[0x18ca11d8] */
+    esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */
     if ((uint32_t)eax < (uint32_t)esi)
         goto L18C2665F;                                    /* cmp eax,esi; jb 0x18c2665f */
 
@@ -333,7 +334,7 @@ L18C266E8:
 
 L18C266EC:
     /* 0x18C266EC..0x18C2670B: the vertex end and the slot again; the hardware bit picks the bind of the texture */
-    edx = landscape::SetLow8(edx, GAME_VAR(uint8_t, 0x18C38FCC));   /* mov dl,[0x18c38fcc] */
+    edx = landscape::SetLow8(edx, LandscapeHwByte());   /* mov dl,[0x18c38fcc] */
     esi = (int32_t)Rd32((uint32_t)edi);                    /* mov esi,[edi] */
     eax = (int32_t)S[5];                                   /* mov eax,[esp+0x14] */
     landscape::VertexEnd() = (uint32_t)esi;                /* mov [0x18ca11d8],esi */
@@ -364,7 +365,7 @@ L18C2670C:
         reinterpret_cast<SetTextureFn>(static_cast<uintptr_t>(slot8c))(
             reinterpret_cast<void *>(static_cast<uintptr_t>((uint32_t)ecx)), 0u, (uint32_t)eax);
     }
-    esi = (int32_t)GAME_VAR(uint32_t, 0x18CA11D8);         /* mov esi,[0x18ca11d8] */
+    esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[7];                                   /* mov ecx,[esp+0x1c] */
 
 L18C26731:

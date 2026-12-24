@@ -26,6 +26,7 @@
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 namespace {
@@ -183,8 +184,8 @@ bool RebuiltGfxEngine::RenderResource(int p1, int p2, void *p3, void *p4, void *
     const uint32_t oldScaleBits = GfxViewState::TriangleScaleBits();
     ScaleFloatByFloat(CameraViewState::TriangleScale(), ConstantC1());
 
-    const int32_t halfWidth2 = GAME_VAR(int32_t, 0x18C38FD8) * 2;
-    const int32_t rows = GAME_VAR(int32_t, 0x18C38FDC) - 1;
+    const int32_t halfWidth2 = MapViewGeometry::RenderWidth() * 2;
+    const int32_t rows = MapViewGeometry::RenderHeight() - 1;
     const uint32_t pitch = ResourcePitch();
     const uint32_t bits = ResourceBits();
     DrawPitch() = pitch;
@@ -266,8 +267,8 @@ bool RebuiltGfxEngine::RenderObject(int p1, int p2, SGfxObjectInfo *info, int sc
         ScaleFloatByInt(CameraViewState::TriangleScale(), k);
     }
 
-    const int32_t halfWidth2 = GAME_VAR(int32_t, 0x18C38FD8) * 2;
-    const int32_t rows = GAME_VAR(int32_t, 0x18C38FDC) - 1;
+    const int32_t halfWidth2 = MapViewGeometry::RenderWidth() * 2;
+    const int32_t rows = MapViewGeometry::RenderHeight() - 1;
     const uint32_t pitch = ObjectPitch();
     const uint32_t bits = ObjectBits();
     DrawPitch() = pitch;

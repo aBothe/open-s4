@@ -34,21 +34,21 @@ void TextureBatch::SelectFirst(GfxDevice *self, int32_t index)
 
     /* 0x18C27A30..0x18C27ADA: the u and v of the three vertices at P, P+0x20 and P+0x40 (+0x18 u, +0x1C v).
      * fld A; fld B; fadd st(1) leaves st0 = A + B and st1 = A, so the first store takes the sum and later ones take A. */
-    float A = GAME_VAR(float, 0x18C76788);
-    float B = GAME_VAR(float, 0x18C3396C);
+    float A = ColumnTempB();
+    float B = ColumnStep();
     float S = A + B;
-    float C = GAME_VAR(float, 0x18C3397C);
+    float C = ColumnScale();
 
     /* 0x18C27A41..0x18C27A71: past the texture edge (S > C) with [0x18CA11F1] set, the first u is E + C and the split
      * flag [0x18CA11F2] is set; otherwise the first u is S */
     bool wrap = S > C && OddColumn() != 0;
-    GAME_VAR(float, P + 0x18u) = wrap ? GAME_VAR(float, 0x18C3A514) + C : S;
+    GAME_VAR(float, P + 0x18u) = wrap ? ColumnOffset() + C : S;
     if (wrap)
         UvWrapped() = 1;
 
     /* 0x18C27A74..0x18C27AD3: the other u and v values */
-    float D = GAME_VAR(float, 0x18C76784);
-    float G = GAME_VAR(float, 0x18C33970);
+    float D = ColumnTempA();
+    float G = ColumnBase();
     GAME_VAR(float, P + 0x1Cu) = D + B;
     GAME_VAR(float, P + 0x38u) = A;
     GAME_VAR(float, P + 0x3Cu) = D + B;

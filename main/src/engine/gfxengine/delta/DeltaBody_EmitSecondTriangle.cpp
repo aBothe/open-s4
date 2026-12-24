@@ -34,8 +34,11 @@
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 
 namespace engine::gfxengine::delta {
+
+using namespace engine::gfxengine::landscape;
 
 namespace {
 
@@ -154,7 +157,7 @@ L18C26DBA:
     edx = landscape::TextureSlotBias();                         /* mov edx,[0x18ca11d4] */
     ebp = Add32(ebp, edx);                                      /* add ebp,edx */
     if (ebp == eax) goto L18C27109;                             /* cmp ebp,eax; je */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1) goto L18C27002;      /* test byte [0x18c38fcc],1; jg */
+    if (LandscapeHwByte() & 1) goto L18C27002;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi) goto L18C270AF;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
@@ -196,11 +199,11 @@ L18C26EC8:
 L18C26ED2:
     eax = landscape::TextureSlotBias();                         /* mov eax,[0x18ca11d4] */
     edi = (int32_t)(uint32_t)(uintptr_t)gfxengine::GfxDevice::Current();   /* mov edi,[0x18c664f4] */
-    GAME_VAR(uint8_t, 0x18CA11F0) = 0;                          /* mov byte [0x18ca11f0],0 */
+    TextureFlagByte() = 0;                          /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                        /* lea ebp,[eax+5] */
     eax = landscape::TextureSlot();                             /* mov eax,[0x18ca11cc] */
     if (ebp == eax) goto L18C27109;                             /* cmp ebp,eax; je */
-    if (GAME_VAR(uint8_t, 0x18C38FCC) & 1) goto L18C26F35;      /* test byte [0x18c38fcc],1; jg */
+    if (LandscapeHwByte() & 1) goto L18C26F35;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi) goto L18C26FE2;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
@@ -256,7 +259,7 @@ L18C26FDE:
 
 /* 0x18C26FE2: the common tail of the path: the vertex end, the slot and the flag test */
 L18C26FE2:
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                         /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
@@ -304,7 +307,7 @@ L18C270AB:
 
 /* 0x18C270AF: the common tail (the vertex end, the slot and the flag test), entered from DBA and 27002 */
 L18C270AF:
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                         /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
@@ -315,10 +318,10 @@ L18C270AF:
 L18C270C6:
     eax = (int32_t)GAME_VAR(uint32_t, 0x18CA0804u + (uint32_t)ebp * 4u);   /* mov eax,[ebp*4+0x18ca0804] */
     landscape::TexturePixels() = (uint32_t)eax;                 /* mov [0x18ca11e0],eax */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11ECu);             /* mov eax,[0x18ca11ec] */
+    eax = (int32_t)GfxDrawBuffers::LuminanceTables();             /* mov eax,[0x18ca11ec] */
     ebp = Shl32(ebp, 0xb);                                      /* shl ebp,0xb */
     ebp = Add32(ebp, eax);                                      /* add ebp,eax */
-    GAME_VAR(uint32_t, 0x18CA155Cu) = (uint32_t)ebp;            /* mov [0x18ca155c],ebp */
+    TemplateWord() = (uint32_t)ebp;            /* mov [0x18ca155c],ebp */
     goto L18C27109;                                             /* jmp 0x18c27109 */
 
 /* ---- 0x18C270E4: the texture of the slot from its surface object (the flagged tail) ---- */
@@ -584,7 +587,7 @@ L18C2717D:
     MemF((uint32_t)ecx) = FPOP();                               /* fstp [ecx] */
     edx = (int32_t)landscape::VertexEnd();                      /* mov edx,[0x18ca11d8] */
     MemF(EA(edx, 4)) = FPOP();                                  /* fstp [edx+4] */
-    FPUSH(GAME_VAR(float, 0x18C33978));                         /* fld dword [0x18c33978] */
+    FPUSH(ColumnThreshold());                         /* fld dword [0x18c33978] */
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     MemF(EA(eax, 0x18)) = FPOP();                               /* fstp [eax+0x18] */
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
@@ -613,8 +616,8 @@ L18C27471:
 
 /* 0x18C27477: entered from SelectSecondTexture (jne 0x18c26add) with esi set */
 L18C27477:
-    if ((uint32_t)esi <= GAME_VAR(uint32_t, 0x18CA11DCu)) goto L18C27506;   /* cmp esi,[0x18ca11dc]; jbe */
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                         /* mov al,[0x18c38fcc] */
+    if ((uint32_t)esi <= GfxDrawBuffers::VertexCursorLimit()) goto L18C27506;   /* cmp esi,[0x18ca11dc]; jbe */
+    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32(0x18C664F4u);                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C274C2;                                 /* test al,1; jg */
@@ -653,15 +656,15 @@ L18C274FE:
 
 /* 0x18C27506: the float step of the column (the flag byte at [esp+0x8c] and the compare with 0x18C3397C) */
 L18C27506:
-    FPUSH(GAME_VAR(float, 0x18C76788));                         /* fld dword [0x18c76788] */
-    ST0() = FAdd(ST0(), GAME_VAR(float, 0x18C3396C));           /* fadd dword [0x18c3396c] */
+    FPUSH(ColumnTempB());                         /* fld dword [0x18c76788] */
+    ST0() = FAdd(ST0(), ColumnStep());           /* fadd dword [0x18c3396c] */
     eax = (int32_t)S[0xA4 / 4];                                 /* mov eax,[esp+0xa4] */
     ecx = (int32_t)S[0x60 / 4];                                 /* mov ecx,[esp+0x60] */
     ecx = Add32(ecx, eax);                                      /* add ecx,eax */
     eax = SetLow8(eax, B[0x8C]);                                /* mov al,[esp+0x8c] */
     /* test al,al: the flags feed sete below; the x87 instructions do not change them */
-    GAME_VAR(float, 0x18C76788) = ST0();                        /* fst dword [0x18c76788] */
-    c0 = (ST0() >= GAME_VAR(float, 0x18C3397C)) ? 0u : 1u;      /* fcomp dword [0x18c3397c]: C0 = st0 < m (or unordered) */
+    ColumnTempB() = ST0();                        /* fst dword [0x18c76788] */
+    c0 = (ST0() >= ColumnScale()) ? 0u : 1u;      /* fcomp dword [0x18c3397c]: C0 = st0 < m (or unordered) */
     FPOP();
     S[0x60 / 4] = (uint32_t)ecx;                                /* mov [esp+0x60],ecx */
     cl = (Lo8(eax) == 0) ? 1 : 0;                               /* sete cl */
@@ -669,9 +672,9 @@ L18C27506:
     B[0x8C] = cl;                                               /* mov [esp+0x8c],cl */
     eax = (int32_t)(((uint32_t)eax & 0xFFFF0000u) | (c0 ? 0x0100u : 0u));   /* fnstsw ax: C0 is bit 8 */
     if (eax & 0x100) goto L18C2755B;                            /* test ah,1; jne */
-    FPUSH(GAME_VAR(float, 0x18C76788));                         /* fld dword [0x18c76788] */
-    ST0() = FSub(ST0(), GAME_VAR(float, 0x18C3397C));           /* fsub dword [0x18c3397c] */
-    GAME_VAR(float, 0x18C76788) = FPOP();                       /* fstp dword [0x18c76788] */
+    FPUSH(ColumnTempB());                         /* fld dword [0x18c76788] */
+    ST0() = FSub(ST0(), ColumnScale());           /* fsub dword [0x18c3397c] */
+    ColumnTempB() = FPOP();                       /* fstp dword [0x18c76788] */
 
 /* 0x18C2755B: the column's pointers, the stack copies and the loop of the cells (inc and the compare) */
 L18C2755B:
@@ -736,7 +739,7 @@ L18C27649:
 
 /* 0x18C2764F: the final flush of the batch and the epilogue (entered from the row loop with esi set) */
 L18C2764F:
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                         /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32(0x18C664F4u);                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C2768F;                                 /* test al,1; jg */
@@ -772,7 +775,7 @@ L18C2768F:
 L18C276CB:
     eax = (int32_t)Mem32(EA(ebx, 0));                           /* mov eax,[ebx] */
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
-    al = GAME_VAR(uint8_t, 0x18C38FCC);                         /* mov al,[0x18c38fcc] */
+    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C276F7;                                 /* test al,1; jg */
     ecx = (int32_t)Mem32(0x18C664F4u);                          /* mov ecx,[0x18c664f4] */

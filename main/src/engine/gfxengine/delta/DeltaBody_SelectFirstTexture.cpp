@@ -29,6 +29,8 @@
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/gfxengine/landscape/TileTriple.hpp"
+#include "engine/gfxengine/LandscapeColourRamps.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::delta {
 
@@ -53,9 +55,9 @@ inline uint8_t &Byte(uint32_t address) { return *reinterpret_cast<uint8_t *>(sta
  * an int yet): each product is cut to single precision */
 inline double LiftScale(int32_t value)
 {
-    double v = ChopToFloat(static_cast<double>(value) * static_cast<double>(GAME_VAR(float, 0x18C3A508)));
+    double v = ChopToFloat(static_cast<double>(value) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
     v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C33974)));
-    return ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C3345C)));
+    return ChopToFloat(v * static_cast<double>(ThirtySecondScale()));
 }
 
 /* fistp qword: the truncated 64-bit integer of v goes to [esp+off] (low dword) and [esp+off+4] (high dword) */
@@ -132,7 +134,7 @@ L18C25D52:
     ecx = SetLow8(ecx, cl);
 
     /* 0x18C25DB5..0x18C25DDD: the flag is kept; the last row (edx = [0x18c3a510] - 1) of the map sets [0x18ca11f8] */
-    edx = Sub32(GAME_VAR(int32_t, 0x18C3A510), 1);         /* mov edx,[0x18c3a510]; dec edx */
+    edx = Sub32(landscape::ColumnCount(), 1);         /* mov edx,[0x18c3a510]; dec edx */
     ebp = (int32_t)S[0x80 / 4];                            /* mov ebp,[esp+80] */
     B[0x13] = cl;                                          /* mov [esp+13],cl */
     if (ebp == edx)
@@ -218,8 +220,8 @@ L18C25EDD:
 
 L18C25EF2:
     /* 0x18C25EF2..0x18C25F1B: no corner: the outside corner (lift 0, the two colours of the table, drawn kind 7) */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C76B9C);         /* mov ecx,[0x18c76b9c] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C76BDC);         /* mov edx,[0x18c76bdc] */
+    ecx = (int32_t)LandscapeColourRamps::Ramp04First();         /* mov ecx,[0x18c76b9c] */
+    edx = (int32_t)LandscapeColourRamps::Ramp44First();         /* mov edx,[0x18c76bdc] */
     S[0x40 / 4] = 0;                                       /* mov dword [esp+40],0 */
     S[0x2C / 4] = 7;                                       /* mov dword [esp+2c],7 */
     S[0x4C / 4] = (uint32_t)ecx;                           /* mov [esp+4c],ecx */
@@ -315,8 +317,8 @@ L18C26050:
 
 L18C26069:
     /* 0x18C26069..0x18C2609B: a flag is clear: the outside corner of the row above */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18C76B9C);         /* mov eax,[0x18c76b9c] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C76BDC);         /* mov edx,[0x18c76bdc] */
+    eax = (int32_t)LandscapeColourRamps::Ramp04First();         /* mov eax,[0x18c76b9c] */
+    edx = (int32_t)LandscapeColourRamps::Ramp44First();         /* mov edx,[0x18c76bdc] */
     ecx = 7;                                               /* mov ecx,7 */
     S[0x84 / 4] = 0;                                       /* mov dword [esp+84],0 */
     S[0x48 / 4] = (uint32_t)ecx;                           /* mov [esp+48],ecx */
@@ -520,11 +522,11 @@ L18C2630C:
     ret = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),   /* p1 = [esp+30] */
                               reinterpret_cast<int32_t *>(&S[0x58 / 4]),   /* p2 = [esp+58] */
                               reinterpret_cast<int32_t *>(&S[0x2C / 4]),   /* p3 = [esp+2c] */
-                              &GAME_VAR(uint8_t, 0x18CA11F0),              /* p4 = the flag byte */
+                              &landscape::TextureFlagByte(),              /* p4 = the flag byte */
                               0u,                                          /* sel */
                               &S[0x1C / 4]);                               /* out = [esp+1c] */
     eax = (int32_t)ret;                                    /* the callee's eax at its ret */
-    eax = SetLow8(eax, GAME_VAR(uint8_t, 0x18CA11F0));     /* mov al,[0x18ca11f0] */
+    eax = SetLow8(eax, landscape::TextureFlagByte());     /* mov al,[0x18ca11f0] */
     if (static_cast<uint8_t>(eax) != 0)
         EXIT_TO(0x18C264CA);                               /* test al,al; jne 0x18c264ca (after add esp,0x18) */
     ecx = (int32_t)S[0x58 / 4];                            /* mov ecx,[esp+58] */
@@ -560,7 +562,7 @@ L18C2639A:   /* also jumped to from EmitFirstTriangle (0x18C26472, 0x18C264C5) *
 
 L18C2624C:
     /* 0x18C2624C..0x18C26258: the record of the triangle (ecx) is stored in [esp+1c]; the flag [0x18ca11f0] picks the exit */
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18CA11F0));     /* mov dl,[0x18ca11f0] */
+    edx = SetLow8(edx, landscape::TextureFlagByte());     /* mov dl,[0x18ca11f0] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */
     if (static_cast<uint8_t>(edx) == 0)
         EXIT_TO(0x18C263A4);                               /* test dl,dl; je 0x18c263a4 */

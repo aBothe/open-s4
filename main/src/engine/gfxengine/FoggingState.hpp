@@ -14,10 +14,10 @@ class FoggingState {
 public:
     static void SetUpdateMode(uint32_t mode);
     static void SetFadingStep(int32_t step);
-
-private:
     /* 0x18CA11F4: 0xF after SetUpdateMode, the step after SetFadingStep (meaning not known) */
     static int32_t &Unk18CA11F4() { return GAME_VAR(int32_t, 0x18CA11F4); }
+
+private:
     /* 0x18C3A510: the mode of SetUpdateMode, or 0xFFFF3CB0 (-50000) (meaning not known) */
     static uint32_t &UpdateMode() { return GAME_VAR(uint32_t, 0x18C3A510); }
     static int32_t &LastFadingStep() { return GAME_VAR(int32_t, 0x18C40A64); }

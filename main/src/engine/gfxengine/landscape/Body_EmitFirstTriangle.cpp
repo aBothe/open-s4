@@ -155,7 +155,7 @@ L18C24337:
      * SelectFirstTexture (0x18C240BB jmp) starts here with esi and ecx already set */
     edx = TextureSlotBias();                   /* 0x18C24337 */
     edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C2433D */
-    GAME_VAR(uint8_t, 0x18CA11F0) = 0;                     /* 0x18C24343 mov byte [0x18ca11f0],0 */
+    TextureFlagByte() = 0;                     /* 0x18C24343 mov byte [0x18ca11f0],0 */
     eax = (int32_t)(U(edx) + 5u);                          /* lea eax,[edx+5] */
     edx = TextureSlot();                   /* 0x18C2434D */
     S[5] = U(eax);                                         /* 0x18C24355 */

@@ -14,8 +14,14 @@
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/FoggingState.hpp"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::delta {
+
+using namespace engine::gfxengine::landscape;
 
 using landscape::Add32;
 using landscape::Sub32;
@@ -35,9 +41,9 @@ static uint8_t Lo(int32_t r)
 /* the screen y offset of a corner as fistp qword leaves it: fild; fmul a508; fmul 33974; fmul 3345c; truncated under 0x0C7F */
 static int64_t LiftOf(uint8_t height)
 {
-    double v = ChopToFloat((double)height * (double)GAME_VAR(float, 0x18C3A508));
+    double v = ChopToFloat((double)height * (double)MapViewGeometry::ViewWidthFloat());
     v = ChopToFloat(v * (double)GAME_VAR(float, 0x18C33974));
-    v = ChopToFloat(v * (double)GAME_VAR(float, 0x18C3345C));
+    v = ChopToFloat(v * (double)ThirtySecondScale());
     return (int64_t)v;
 }
 
@@ -76,7 +82,7 @@ uint32_t DeltaBody::BeginCell(uint32_t addr)
 
 L18C258C0:
     /* 0x18C258C0..0x18C258CB: the row limit [0x18C39084] + 2; a row past it leaves the range for 0x18C2764F */
-    edx = Add32(GAME_VAR(int32_t, 0x18C39084), 2);
+    edx = Add32(CameraViewState::RowMax(), 2);
     if (ebx > edx)
         LEAVE(0x18C2764F);
     /* 0x18C258D1..0x18C258D4: bit 0 of the row picks the path */
@@ -112,9 +118,9 @@ L18C25901:
     }
 
     /* 0x18C25916..0x18C25928: [esp+0x7C] = [0x18CA11F4], zero below the row limit [0x18C3A510] */
-    eax = GAME_VAR(int32_t, 0x18CA11F4);
+    eax = FoggingState::Unk18CA11F4();
     S[0x7C / 4] = (uint32_t)eax;
-    eax = GAME_VAR(int32_t, 0x18C3A510);
+    eax = ColumnCount();
     if (ebx < eax)
         S[0x7C / 4] = 0;
 
@@ -157,9 +163,9 @@ L18C25901:
     S[0x34 / 4] = (uint32_t)m;
 
     /* 0x18C259AC..0x18C259C4: st0 = m * 0x18C3396C + 0x18C3A514, chopped; stored to 0x18C76784 */
-    f = ChopToFloat((double)m * (double)GAME_VAR(float, 0x18C3396C));
-    f = ChopToFloat(f + (double)GAME_VAR(float, 0x18C3A514));
-    GAME_VAR(float, 0x18C76784) = (float)f;
+    f = ChopToFloat((double)m * (double)ColumnStep());
+    f = ChopToFloat(f + (double)ColumnOffset());
+    ColumnTempA() = (float)f;
     if (Lo(ecx) == 0)
         goto L18C259EE;
 
@@ -167,8 +173,8 @@ L18C25901:
     eax = Sub32((int32_t)S[0x40 / 4], edi);
     eax = Mod8Fixup(eax);
     S[0x34 / 4] = (uint32_t)eax;
-    f = ChopToFloat((double)eax * (double)GAME_VAR(float, 0x18C3396C));
-    f = ChopToFloat(f + (double)GAME_VAR(float, 0x18C33970));
+    f = ChopToFloat((double)eax * (double)ColumnStep());
+    f = ChopToFloat(f + (double)ColumnBase());
     goto L18C25A0F;
 
 L18C259EE:
@@ -176,14 +182,14 @@ L18C259EE:
     ecx = Sub32((int32_t)S[0x40 / 4], edi);
     ecx = Mod8Fixup(ecx);
     S[0x34 / 4] = (uint32_t)ecx;
-    f = ChopToFloat((double)ecx * (double)GAME_VAR(float, 0x18C3396C));
+    f = ChopToFloat((double)ecx * (double)ColumnStep());
 
 L18C25A0F:
     /* 0x18C25A0F..0x18C25A30: st0 < 0x18C33978 adds 0x18C3397C; then the add of 0x18C3A514; stored to 0x18C76788 */
-    if (f < (double)GAME_VAR(float, 0x18C33978))
-        f = ChopToFloat(f + (double)GAME_VAR(float, 0x18C3397C));
-    f = ChopToFloat(f + (double)GAME_VAR(float, 0x18C3A514));
-    GAME_VAR(float, 0x18C76788) = (float)f;
+    if (f < (double)ColumnThreshold())
+        f = ChopToFloat(f + (double)ColumnScale());
+    f = ChopToFloat(f + (double)ColumnOffset());
+    ColumnTempB() = (float)f;
 
     /* 0x18C25A28..0x18C25A3E: dl = 0 <= ebx < stride (before the increment) */
     ecx = landscape::MapStride();
@@ -203,7 +209,7 @@ L18C25A0F:
     /* 0x18C25A74..0x18C25A8B: [esp+0x12] = cl; [0x18CA11F8] = [esp+0x7C]; dl = 0 or cl = 0 leaves for the outside corner */
     eax = (int32_t)S[0x7C / 4];
     B[0x12] = Lo(ecx);
-    GAME_VAR(int32_t, 0x18CA11F8) = eax;
+    CornerPhase() = eax;
     if (Lo(edx) == 0)
         goto L18C25B96;
     if (Lo(ecx) == 0)
@@ -306,12 +312,12 @@ L18C25B96:
 
 L18C25BC8:
     /* 0x18C25BC8..0x18C25BD9: the row's last column ([esp+0x80] == [0x18C3A510] - 1) sets [0x18CA11F8] to 15 */
-    eax = GAME_VAR(int32_t, 0x18C3A510);
+    eax = ColumnCount();
     edx = (int32_t)S[0x80 / 4];
     eax = Sub32(eax, 1);
     if (edx != eax)
         goto L18C25BE3;
-    GAME_VAR(int32_t, 0x18CA11F8) = 0xF;
+    CornerPhase() = 0xF;
 
 L18C25BE3:
     /* 0x18C25BE3..0x18C25BFB: eax = ebp + stride * 4 (the cell below); the second corner needs cl and [esp+0x11] */
@@ -351,7 +357,7 @@ L18C25BE3:
     ecx = SetLow8(ecx, Lo(ecx) | Lo(edx));              /* or cl,dl */
 
     /* 0x18C25C63..0x18C25C78: [esp+0x12] = cl; the colour index of the second corner in edi */
-    edx = GAME_VAR(int32_t, 0x18CA11F8);                /* mov edx,[0x18ca11f8] */
+    edx = CornerPhase();                /* mov edx,[0x18ca11f8] */
     B[0x12] = Lo(ecx);                                  /* mov [esp+0x12],cl */
     ecx = Shl32(edx, 4);                                /* mov ecx,edx; shl ecx,4 */
     ecx = Add32(ecx, esi);                              /* add ecx,esi */

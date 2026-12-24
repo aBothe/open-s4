@@ -5,6 +5,7 @@
  * Floating point: the original adds with x87 under the game's control word 0x0C7F (single precision, toward zero);
  * ChopToFloat cuts the exact sum the same way.
  */
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -134,11 +135,11 @@ void VertexTemplates::Build(uint32_t arg)
 void VertexTemplates::ResetTextureSlot()
 {
     const uint32_t slotZeroPixels = GAME_VAR(uint32_t, 0x18CA0804u);
-    const uint32_t slotBase = GAME_VAR(uint32_t, 0x18CA11ECu);
+    const uint32_t slotBase = GfxDrawBuffers::LuminanceTables();
 
     TextureSlot() = 0;
     TexturePixels() = slotZeroPixels;
-    GAME_VAR(uint32_t, 0x18CA155Cu) = slotBase;
+    TemplateWord() = slotBase;
 }
 
 } /* namespace engine::gfxengine::landscape */

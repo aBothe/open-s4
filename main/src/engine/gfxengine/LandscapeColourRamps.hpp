@@ -28,6 +28,10 @@ struct LandscapeColourRamps {
 
     /* the offset of that table in the object (GUESS: the table's meaning is not known) */
     static constexpr uintptr_t kLookupTable = 0x2844;
+
+    /* the first entries of ramp04 (0x18C76B9C) and ramp44 (0x18C76BDC) of the object at Instance() */
+    static uint32_t &Ramp04First() { return Instance()->ramp04[0]; }
+    static uint32_t &Ramp44First() { return Instance()->ramp44[0]; }
 };
 
 static_assert(offsetof(LandscapeColourRamps, ramp04) == 0x04, "ramp04");

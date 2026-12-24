@@ -8,6 +8,7 @@
 #include "engine/gfxengine/FpuControl.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/HicolColour.hpp"
 #include <string.h>
 
 namespace engine::gfxengine {
@@ -29,7 +30,7 @@ struct Extended {
 /* fild v; fmul scale; fadd 0.5; fistp qword (the low dword is used) */
 inline int32_t ScaleToInt(int32_t v, const float &scale)
 {
-    const float &half = GAME_VAR(float, 0x18C331B8);
+    const float &half = HalfConstant();
     int64_t result;
     __asm__ volatile("fildl  %[v]\n\t"
                      "fmuls  %[k]\n\t"
@@ -57,7 +58,7 @@ inline void StartPosition(Extended &position, int32_t rowBase, const int32_t &x,
 /* fistp(position + 0.5) */
 inline int32_t PositionToInt(const Extended &position)
 {
-    const float &half = GAME_VAR(float, 0x18C331B8);
+    const float &half = HalfConstant();
     int64_t result;
     __asm__ volatile("fldt   %[p]\n\t"
                      "fadds  %[h]\n\t"
@@ -149,7 +150,7 @@ uint16_t MiniMapRenderer::TerrainPixel(const uint8_t *cell)
     const float &minus5 = GAME_VAR(float, 0x18C337A4); /* -31/255 */
     const float &minus6 = GAME_VAR(float, 0x18C337A0); /* -63/255 */
     const float &plus5 = GAME_VAR(float, 0x18C331A4);  /* 31/255 */
-    const bool is555 = GAME_VAR(int32_t, 0x18C39024) == 1;
+    const bool is555 = HicolColour::ColourClass() == 1;
     const uint32_t r = ChannelWord(red, minus5);
     const uint32_t g = ChannelWord(green, is555 ? minus5 : minus6);
     const uint32_t b = ChannelWord(blue, plus5);

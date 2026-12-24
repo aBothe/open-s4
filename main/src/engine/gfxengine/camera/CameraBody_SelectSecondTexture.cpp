@@ -258,7 +258,7 @@ L18C2DCF0:
 
     /* 0x18C2DD10..0x18C2DD1A: the call's caller pops 0x18; al = the flag at 0x18CA11F0 (the low byte of the returned eax);
      * a set flag leaves the draw path */
-    eax = SetLow8((int32_t)callRet, GAME_VAR(uint8_t, 0x18CA11F0u));
+    eax = SetLow8((int32_t)callRet, TextureFlagByte());
     if ((uint8_t)eax != 0)
         RANGE_C2_EXIT(0x18C2DE98u);
 
@@ -280,7 +280,7 @@ L18C2DCF0:
 
 L18C2DC2E:
     /* 0x18C2DC2E..0x18C2DC38: dl = the flag at 0x18CA11F0; [esp+0x24] = ecx; a clear flag goes to 0x18C2DD8A */
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18CA11F0u));
+    edx = SetLow8(edx, TextureFlagByte());
     S[0x24 / 4] = (uint32_t)ecx;
     if ((uint8_t)edx == 0)
         RANGE_C2_EXIT(0x18C2DD8Au);
