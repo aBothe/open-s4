@@ -313,7 +313,7 @@ static bool SameSector(int settlerPos, int targetPos)
    guards the state switch; the other states do nothing. Unrebuilt callee by address: 0x44FE80 (void, ret 4: the harvest). */
 void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *settler)
 {
-    if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+    if (!CallCheckGoal(settler))
         return;
     switch (static_cast<int>(state)) {
     case 6: { /* 0x44FB6A: walk to the target of the word at +0x22 */
@@ -331,7 +331,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             }
             const int distance = game::map::HexDistance((settlerPos & 0xFFFF) - (target & 0xFFFF), (settlerPos >> 16) - (target >> 16));
             if (distance < 12) {
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+                ReleaseStep(settler);
                 return;
             }
             if (static_cast<int>(targetPos) != target) {
@@ -340,7 +340,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             }
         }
         MovingOf(settler).stepRemaining = 0;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     }
     case 13: { /* 0x44FCDF: the heading to the target and the target object's test (slot 15); a hit takes the animal */
@@ -362,14 +362,14 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         obj->flags = obj->flags & ~ObjectFlags::Visible;
         S4R_Trace(TEXT_TOOK_ANIMAL, (int)settler->id, (int)taskObjectId);
         taskObjectId = 0;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+        ReleaseStep(settler);
         return;
     }
     case 21: { /* 0x44FC89: the frame count of the job runs down; at the half the target's role gives the pile and it takes one */
         const int half = static_cast<uint8_t>(frames) >> 1;
         duration = static_cast<int8_t>(static_cast<uint8_t>(static_cast<uint8_t>(duration) - half));
         if (static_cast<int>(duration) < half) {
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+            ReleaseStep(settler);
             return;
         }
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
@@ -386,7 +386,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             return;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[objectId];
         if (obj == nullptr) {
-            ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
+            SetTask(0);
             ReleaseTarget(settler);
             return;
         }
@@ -397,7 +397,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             return;
         }
         S4R_Trace(TEXT_MISSED_ANIMAL, (int)settler->id, (int)obj->id);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, 0);
+        SetTask(0);
         ReleaseTarget(settler);
         return;
     }
@@ -463,7 +463,7 @@ CC_THISCALL void S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *sel
    null test, as the original does. */
 void game::roles::settlers::CHunterRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 {
-    if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+    if (!CallCheckGoal(settler))
         return;
     SetTask(0);
     game::simulation::ObjectBase *job = game::simulation::CObjectList::Instance()[targetId];
@@ -482,7 +482,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
     switch (static_cast<int>(state)) {
     case 4:
     case 21: { /* 0x450046: the frame and the half of the duration */
-        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        if (!CallCheckGoal(settler))
             return;
         mover.action = game::EntityAction::InPlace;
         mover.frame = static_cast<uint8_t>(static_cast<uint8_t>(frames) - 1);
@@ -495,23 +495,23 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         WalkSettler(settler, static_cast<int>(targetPos), 0);
         state = 6;
         mover.action = game::EntityAction::Walk;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     case 10: /* 0x450128: walk to the target with flags 0x1000 */
         mover.frame = 1;
         WalkSettler(settler, static_cast<int>(targetPos), 0x1000);
         state = 6;
         mover.action = game::EntityAction::Walk;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     case 13: /* 0x450078: in place for the duration */
-        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        if (!CallCheckGoal(settler))
             return;
         mover.action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(static_cast<int>(duration));
         return;
     case 14: { /* 0x450141: walk to the position at +0x48 of the target object (not named) */
-        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        if (!CallCheckGoal(settler))
             return;
         mover.frame = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
@@ -519,7 +519,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         WalkSettler(settler, pos, 0);
         state = 6;
         mover.action = game::EntityAction::Walk;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     }
     case 16: /* 0x45022F: nothing */
@@ -529,7 +529,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         settler->RegisterForLogicUpdate(1);
         return;
     case 19: { /* 0x450184: walk to the position of the object the role's slot 14 gives for the byte at +0x2C */
-        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        if (!CallCheckGoal(settler))
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
@@ -538,11 +538,11 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         WalkSettler(settler, static_cast<int>(other->pos), 0x1000);
         state = 6;
         mover.action = game::EntityAction::Walk;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     }
     case 24: { /* 0x4501DB: the target is cleared and the target object's role (slot 19) gets the settler's id */
-        if (!((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler))
+        if (!CallCheckGoal(settler))
             return;
         walkX = 0.0f;
         walkY = 0.0f;

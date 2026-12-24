@@ -38,17 +38,6 @@ namespace movement {
 
 namespace {
 
-/* the virtual slots of the walker: 5 CellFlagClear, 6 CellClosed, 7 RecordValue */
-int CatSlotClosed(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell);
-}
-
-int CatSlotRecord(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, cell);
-}
-
 int CatBlockBits(int cell)
 {
     return (game::map::Landscape::Get().StepFlags())[cell] & 7;
@@ -89,7 +78,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x52520C: the candidate path (the record value of the position's own cell) */
-    int rec0 = CatSlotRecord(self, cell0);
+    int rec0 = self->CallRecordValue(cell0);
     int flags = self->stateFlags;
     if ((flags & CAT_FLAG_KEEP) == 0)                  /* 0x525220 */
         self->scanTarget = game::map::MapPosition::None();
@@ -102,7 +91,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {
         int c = cy * W + cx;
-        int rec = CatSlotRecord(self, c);
+        int rec = self->CallRecordValue(c);
         keep = CatBlockBits(c) != 7 && rec > 0 && rec == rec0;
     }
     if (!keep)
@@ -118,11 +107,11 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
             if ((unsigned)ny >= (unsigned)W || (unsigned)nx >= (unsigned)W)
                 continue;
             int c = ny * W + nx;
-            if (CatSlotRecord(self, c) != rec0)
+            if (self->CallRecordValue(c) != rec0)
                 continue;
             if (CatBlockBits(c) >= 7)
                 continue;
-            if (CatSlotClosed(self, c) == 0)
+            if (self->CallCellClosed(c) == 0)
                 continue;
             /* 0x5252F2: the second ring: a cell with bit 8 set must have flags below 7 (entries 1 to 18) */
             bool ringOk = true;

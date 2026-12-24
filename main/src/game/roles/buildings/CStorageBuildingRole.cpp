@@ -72,7 +72,7 @@ int CStorageBuildingRole::TypeId()
 void CStorageBuildingRole::StartObjectTask(game::simulation::ObjectBase *object)
 {
     if (object->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, STORAGE_TASK_SLOT22))(this, object, 1);
+        CallSlot22(object, 1);
     object->RegisterForLogicUpdate(STORAGE_OBJECT_TASK); /* 0x470C70 */
 }
 
@@ -372,7 +372,7 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     }
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     }
 
     /* 0x4202D0 (CBuilding::CellRecordHighWord, thiscall on the object) and 0x43AED0 (thiscall, the sector; ret 4) */

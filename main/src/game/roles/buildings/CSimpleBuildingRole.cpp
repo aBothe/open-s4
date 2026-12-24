@@ -122,11 +122,11 @@ inline uint32_t SimpleTeamOf(uint32_t player)
 void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     switch (active) {
     case 1:
-        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+        if (CallAcquireTarget(obj))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -155,7 +155,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     }
 
     if (obj->type == 2) {
-        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 1)) {
+        if (!CallSearchCandidate(obj, 1)) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }
@@ -565,7 +565,7 @@ bool game::roles::buildings::CSimpleBuildingRole::Slot19(game::simulation::Objec
     }
     active = 2;
     /* the virtual slot 18 of this role, with (the building, 0) */
-    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    CallSlot18(obj, 0);
     return true;
 }
 

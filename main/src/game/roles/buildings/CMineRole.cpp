@@ -170,11 +170,11 @@ int32_t CMineRole::AverageTable1A8()
 void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
 {
     if (object->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, object, 1);
+        CallSlot22(object, 1);
 
     switch (active) {
     case 1:
-        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, object)) {
+        if (CallAcquireTarget(object)) {
             active = 3;
             flag05 = 0;
         } else {
@@ -334,7 +334,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
     FillSecondList(obj);
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     }
 
     counter1B8 = 0;
@@ -543,7 +543,7 @@ void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectB
     const int index = type - 0xE;
     for (int i = 0; i < 3; ++i) {
         /* the lookup is slot 14 of the vtable (FindIdForKey, 0x435560) */
-        const int id = static_cast<int>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, kKeys[index][i]));
+        const int id = static_cast<int>(((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, kKeys[index][i]));
         InsertOneWord(&listWord198, ids2End, id);
     }
     byte17C = kByte17C[index];

@@ -20,6 +20,11 @@ public:
        the virtual slots 12 and 13 about it, and on success calls 0x5081A0 with (the object id, the two answers), stores
        nextTime60 = clock + 0x2D + a random 0..31 and runs RunSubState. With no candidate it stores clock + 0x1E and runs it too. */
     void TimedRetarget();
+    /* vtable slot 12 (thiscall, two stack arguments: the counts, the mask; ret 8; returns the first answer as int32). The name
+       is the same in the Maya, Roman, Trojan and Viking vtables; the priests' vtable has _purecall there. Virtual dispatch. */
+    int32_t Pick(const CAINearbyCounts *counts, int32_t mask) {
+        return reinterpret_cast<int32_t (CC_THISCALL *)(void *, const CAINearbyCounts *, int32_t)>(VFUNC(this, 12))(this, counts, mask);
+    }
     /* 0x5081A0 (cdecl, three stack arguments: the object id, a, b; ret 0): SendResult. The object of the id (CObjectList) must be a
        settler (ObjectKind::Settler) with the flag Bit25 and the type 0x2D; then a record of nine dwords is built from the two answers
        (the first dword is 0x5C2524, the second 3, the third a, the fourth the owner player, the sixth b, the last 0; the record's

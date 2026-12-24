@@ -24,12 +24,6 @@ namespace movement {
 #define WALK_DUMP_MARKER_FIRST 0x376E99C8u
 #define WALK_DUMP_MARKER_LAST  0x66ED0BD9u
 
-/* the kind of the walker: virtual slot 15 (thiscall, no argument, ret 0) */
-static int VCallKind(CWalking *w)
-{
-    return ((int (CC_THISCALL *)(void *))VFUNC(w, 15))(w);
-}
-
 /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the dump, see the file's comment */
 void CWalking::Dump(msvc6::OStream &os)
 {
@@ -42,7 +36,7 @@ void CWalking::Dump(msvc6::OStream &os)
 
     os << ' ' << (int)WALK_DUMP_MARKER_FIRST << ' ';
     os << ' ' << (short)1 << ' ';
-    os << ' ' << (short)VCallKind(this) << ' ';
+    os << ' ' << (short)CallKind() << ' ';
     os << ' ' << (int)stateFlags << ' ';
     os << ' ' << (int)stateDword << ' ';
     os << ' ' << (int)word0CDword << ' ';

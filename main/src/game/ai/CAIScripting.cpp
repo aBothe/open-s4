@@ -194,7 +194,7 @@ uint32_t CAIScripting::NewSquad()
     }
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
     const uint32_t packed = (static_cast<uint32_t>(c) << 16) | static_cast<uint32_t>(b);
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t, uint32_t))VFUNC(ai, 11))(ai, 0x1Cu, kind, a, packed);
+    return ai->DispatchEvent(0x1Cu, kind, a, static_cast<int32_t>(packed));
 }
 
 /* the flag of one AI slot: the slot's value4 (0x805F4C + slot * 0x17C) gets the bit set when the flag is 0, else it is
@@ -219,7 +219,7 @@ uint32_t CAIScripting::DarkTribeUseShamans()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    if (!((bool (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player)) {
+    if (!ai->DispatchHasPlayer(player)) {
         return 0;
     }
     const int32_t value = ArgInt(2);
@@ -235,7 +235,7 @@ uint32_t CAIScripting::DarkTribeDbgIgnoreFighters()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    if (!((bool (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player)) {
+    if (!ai->DispatchHasPlayer(player)) {
         return 0;
     }
     const int32_t value = ArgInt(2);
@@ -292,7 +292,7 @@ uint32_t CAIScripting::CastGratisSpell()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    const uint32_t hasPlayer = ai->DispatchHasPlayerWord(player);
     if ((hasPlayer & 0xFFu) == 0) {
         return hasPlayer;
     }
@@ -317,13 +317,13 @@ uint32_t CAIScripting::AttackNow()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    const uint32_t hasPlayer = ai->DispatchHasPlayerWord(player);
     if ((hasPlayer & 0xFFu) == 0) {
         return hasPlayer;
     }
     const int32_t a = ArgInt(2);
     const int32_t b = ArgInt(3);
-    return ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))VFUNC(ai, 11))(ai, 0x1B, player, a, b);
+    return ai->DispatchEvent(0x1Bu, player, a, b);
 }
 
 /* 0x50FB40 (Lua SetFlagBits, cdecl, ret 0): HasPlayer, else the raw eax. Then argument 2 (the value) is read. A player out
@@ -332,7 +332,7 @@ uint32_t CAIScripting::SetFlagBits()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    const uint32_t hasPlayer = ai->DispatchHasPlayerWord(player);
     if ((hasPlayer & 0xFFu) == 0) {
         return hasPlayer;
     }
@@ -351,7 +351,7 @@ uint32_t CAIScripting::ClearFlagBits()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    const uint32_t hasPlayer = ai->DispatchHasPlayerWord(player);
     if ((hasPlayer & 0xFFu) == 0) {
         return hasPlayer;
     }
@@ -371,7 +371,7 @@ uint32_t CAIScripting::DarkTribeUseDarkGardeners()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    const uint32_t hasPlayer = ai->DispatchHasPlayerWord(player);
     if ((hasPlayer & 0xFFu) == 0) {
         return hasPlayer;
     }

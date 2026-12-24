@@ -272,7 +272,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
             SetTargetPos(settler, xt, yt);
             const uint32_t slotNow = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
             Word2C() = static_cast<uint16_t>(grid[slotNow * 1025u + (col << 5) + row]);
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
+            ReleaseStep(settler);
             return;
         }
         if (counter > 961)
@@ -281,7 +281,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
 
     if (site->diggersOnSite == 1)
         site->ClearGridSlot(static_cast<int32_t>(player));
-    ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 16))(this, settler, -1);
+    ReleaseVirtual(settler, -1);
 }
 
 /* 0x4477A0 (thiscall, one argument: the settler; ret 4) */

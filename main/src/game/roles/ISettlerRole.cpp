@@ -789,7 +789,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::t
     if (*reinterpret_cast<uint32_t *>(w + 8) == 2)
     {
         MovingOf(settler).task = nextOf(headOf());
-        ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+        LogicStep(settler);
     }
 }
 

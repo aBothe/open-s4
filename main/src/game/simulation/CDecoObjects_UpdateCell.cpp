@@ -20,7 +20,7 @@ void *AllocGrown(int size)
 /* virtual slot 9 (thiscall, one argument; ret 4) */
 void RunSlot9(ObjectBase *obj, int value)
 {
-    reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(obj, 9))(obj, value);
+    obj->RunNoOp4(value);
 }
 
 }

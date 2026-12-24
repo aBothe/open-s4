@@ -46,11 +46,6 @@ namespace ship {
 
 namespace {
 
-int ShipSlotRecord(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, cell);
-}
-
 /* one draw of the running game's generator; returns the whole new seed */
 uint32_t ShipDraw()
 {
@@ -143,7 +138,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x5255D8: the candidate path (flag B is 1 here) */
-    int rec0 = ShipSlotRecord(self, cell0);
+    int rec0 = self->CallRecordValue(cell0);
     int flags = self->stateFlags;
     if ((flags & SHIP_FLAG_KEEP) == 0)                    /* 0x5255E8 */
         self->scanTarget = game::map::MapPosition::None();
@@ -155,7 +150,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {   /* 0x525601 */
         int c = cy * W + cx;
-        int rec = ShipSlotRecord(self, c);
+        int rec = self->CallRecordValue(c);
         /* the own cell's bit 12 (read again from cell0 by the listing; set on this path, so keep never happens) */
         keep = (game::map::Landscape::Get().ShipWords()[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
     }
@@ -172,7 +167,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             if ((unsigned)ny >= (unsigned)W || (unsigned)nx >= (unsigned)W)
                 continue;
             int c = ny * W + nx;
-            if (ShipSlotRecord(self, c) != rec0)
+            if (self->CallRecordValue(c) != rec0)
                 continue;
             int w = game::map::Landscape::Get().ShipWords()[c];
             if ((w & 0x1000) != 0)                        /* test ah, 0x10 */

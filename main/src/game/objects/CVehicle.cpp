@@ -75,7 +75,7 @@ void CVehicle::TakeDamage(int amount)
     /* the position is read before the damage, as the original does */
     const game::map::MapPosition pos0 = pos;
     SubHealth(damage);
-    if (((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this) != 0) {
+    if (RunGetHealth() != 0) {
         return;
     }
     /* the original passes (pos >> 16) and (pos & 0xFFFF) as the third and fourth arguments */
@@ -97,7 +97,7 @@ int CVehicle::HealthFrame()
     if (divisor == 0) {
         return 0;
     }
-    const uint32_t health = ((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this);
+    const uint32_t health = RunGetHealth();
     const uint32_t q = (health * 7u) / divisor;
     const uint32_t index = 7u - q;
     return *(const int *)(uintptr_t)(VEHICLE_HEALTH_FRAME_TABLE + index * 4u);
@@ -386,7 +386,7 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
     const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<unsigned>(this->Race()));
     this->typeData = &VehicleTypeData::At(index);
 
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
+    RunRegisterIfFlag25();
 
     /* kind 2 (byte +0xA) is registered with the ship search at the packed position */
     if (static_cast<uint8_t>(kind) == 2) {
@@ -407,9 +407,9 @@ void game::simulation::CVehicle::LogicUpdate()
         game::simulation::CShip::EventFlag() = 0;
         ConvertEventIntoGoal();
         if (game::simulation::CShip::EventFlag() != 0)
-            ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+            RunApplyCurrentRecord();
         else
-            ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+            RunStepWalk();
         return;
     }
 
@@ -422,7 +422,7 @@ void game::simulation::CVehicle::LogicUpdate()
 
     /* the vehicle is complete: the debug report, then the virtual slot 40 */
     S4R_Trace(reinterpret_cast<const char *>(0x0062C3A0), static_cast<uint32_t>(this->id)); /* 0x4F69B0 */
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 40))(this);
+    RunRelinkRoleAndNotify();
 }
 
 /* 0x469AF0 (see CVehicle.hpp): virtual slot 40. The vehicle leaves its bucket of the table at 0x731EF8 and joins the bucket
@@ -455,7 +455,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 
     ObjectBase::Reregister();
 
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+    RunApplyCurrentRecord();
 
     game::statistics::CStatistic::Instance().AddToSlotTable3(owner, static_cast<uint32_t>(this->type), 1u); /* 0x4B9780 */
 
@@ -677,7 +677,7 @@ void game::simulation::CVehicle::StepRecordRing()
             tasks.last = first;
         }
     }
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+    RunApplyCurrentRecord();
 }
 
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
@@ -1042,7 +1042,7 @@ void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
         return;
     }
     const uint32_t divisor = typeData->maxHealth30;
-    const uint32_t current = ((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this);
+    const uint32_t current = RunGetHealth();
     if (current < divisor) {
         this->health = static_cast<uint8_t>(this->health + *reinterpret_cast<const uint8_t *>(0x00731ED8));
     }
@@ -1169,11 +1169,11 @@ uint32_t game::simulation::CVehicle::FindOwnedNeighbour()
             continue;
         }
         void *obj = game::simulation::CObjectList::Instance()[id];
-        const uint32_t objRef = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);
+        const uint32_t objRef = static_cast<ObjectBase *>(obj)->RunReturnZero15();
         if (objRef != ownerRef) {
             continue;
         }
-        if (static_cast<int32_t>(((int32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj)) > 0) {
+        if (static_cast<int32_t>(static_cast<ObjectBase *>(obj)->RunGetHealth()) > 0) {
             return id;
         }
     }

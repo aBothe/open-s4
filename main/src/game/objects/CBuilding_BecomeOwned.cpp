@@ -50,7 +50,7 @@ void CBuilding::BecomeOwned()
     game::roles::IBuildingRole *const oldRole = role;
     if (oldRole != newRole) {
         if (roleOwned != 0 && oldRole != nullptr)
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(oldRole, 2))(oldRole, 1);
+            oldRole->CallScalarDeleting(1);
         roleOwned = (newRole != nullptr) ? 1 : 0;
     } else if (newRole != nullptr) {
         roleOwned = 1;

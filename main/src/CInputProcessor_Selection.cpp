@@ -98,7 +98,7 @@ void CInputProcessor::ClearIds()
         obj->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
         if (obj->kind == simulation::ObjectKind::Building) {
             game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
-            ((void (CC_THISCALL *)(void *))VFUNC(role, 12))(role); /* slot 12: NoOpSlot12 in the base role */
+            role->CallNoOpSlot12(); /* slot 12: NoOpSlot12 in the base role */
         }
     }
     selectedIds.last = selectedIds.first;
@@ -183,7 +183,7 @@ void CInputProcessor::ResetSelectionDisplay()
         simulation::ObjectBase *obj = simulation::CObjectList::Instance()[*selectedIds.first];
         if (obj != nullptr && obj->kind == simulation::ObjectKind::Building) {
             game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(role, 22))(role, obj, 0);
+            role->CallSlot22(obj, 0);
         }
     }
     simulation::CLogic::Current()->ClearSelectionRefresh();

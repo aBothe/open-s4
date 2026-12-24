@@ -117,11 +117,11 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
 void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
 {
     if (building->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, building, 1);
+        CallSlot22(building, 1);
 
     switch (active) {
     case 1:
-        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, building))
+        if (CallAcquireTarget(building))
             active = 3;
         else
             building->RegisterForLogicUpdate(0x1F);
@@ -163,7 +163,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         }
                     }
                 } else {
-                    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, building, 0);
+                    CallSearchCandidate(building, 0);
                 }
             }
         }
@@ -310,7 +310,7 @@ void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 }
 
 /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11 */

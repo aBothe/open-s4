@@ -55,7 +55,7 @@ int CPileManager::Create(int x, int y, uint8_t pileKind, int amount, unsigned ro
     }
     /* the owned role is freed through its slot 19 with 1 when no pile took it */
     if (ownedRole.owned != 0 && ownedRole.role != nullptr)
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(ownedRole.role, 19))(ownedRole.role, 1);
+        ownedRole.role->CallScalarDeleting(1);
     return id;
 }
 

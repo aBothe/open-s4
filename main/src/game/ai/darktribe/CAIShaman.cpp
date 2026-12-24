@@ -356,12 +356,11 @@ bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32
    (kind 0x14), slot 3 for sub-kind 3 (kind 0x19); (x, y) is read and written by the search */
 void CAIShaman::NearestOfSubKind(int32_t sel, int32_t &x, int32_t &y)
 {
-    typedef uint32_t (CC_THISCALL *NearestFn)(void *, int32_t *, int32_t *, uint32_t);
     if (sel == 1 || sel == 2) {
         uint32_t k = (sel == 1) ? SHAMAN_FIND_KIND_SUB1 : SHAMAN_FIND_KIND_SUB2;
-        reinterpret_cast<NearestFn>(VFUNC(this, 2))(this, &x, &y, k);
+        NearestObject(&x, &y, k);
     } else if (sel == 3) {
-        reinterpret_cast<NearestFn>(VFUNC(this, 3))(this, &x, &y, SHAMAN_FIND_KIND_SUB3);
+        FindNearby(&x, &y, SHAMAN_FIND_KIND_SUB3);
     }
 }
 

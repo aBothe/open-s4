@@ -61,7 +61,7 @@ void *const *VTableOf(const void *obj)
 }
 
 /* the role of a building (every caller has a building from 0x4B7A60 or 0x4B7A90) */
-void *RoleOf(const ObjectBase *obj)
+game::roles::IBuildingRole *RoleOf(const ObjectBase *obj)
 {
     return static_cast<const CBuilding *>(obj)->role;
 }
@@ -136,8 +136,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case engine::EvnEventType::kSwitchBuildingStatus: { /* slot 2 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj != nullptr) {
-            void *role = RoleOf(obj);
-            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(role, 8))(role);
+            game::roles::IBuildingRole *role = RoleOf(obj);
+            role->CallBaseSlot8();
         }
         break;
     }
@@ -305,7 +305,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (obj == nullptr || lParam != 0xFFFFFFFFu)
             break;
         LocalCommand rec = {LocalCommandVtable(), 0x12, 0, 0, 0, 0};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(obj, 20))(obj, &rec);
+        static_cast<game::simulation::ObjectBase *>(obj)->RunPostEvent(&rec);
         break;
     }
     case 0x13A8: { /* slot 21 */
@@ -313,15 +313,15 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (obj == nullptr)
             break;
         LocalCommand rec = {LocalCommandVtable(), 0x13, wParam & 0xFFFFu, lParam, 0, 0};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(obj, 20))(obj, &rec);
+        static_cast<game::simulation::ObjectBase *>(obj)->RunPostEvent(&rec);
         break;
     }
     case engine::EvnEventType::kProduceOrder: { /* slot 22 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit25))
             break;
-        void *role = RoleOf(obj);
-        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(role, 28))(role) != 4u)
+        game::roles::IBuildingRole *role = RoleOf(obj);
+        if (role->CallKind() != 4u)
             break;
         void *cell = game::ecosector::CEcoSectorManager::SectorOfObjectCell(obj);
         if (cell == nullptr)
@@ -420,7 +420,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (settler == nullptr || settler->type != 0x2D || settler->Player() != sender)
             break;
         LocalCommand rec = {LocalCommandVtable(), 3, wParam & 0xFFFFu, sender, 0, lParam};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(settler, 20))(settler, &rec);
+        static_cast<game::simulation::ObjectBase *>(settler)->RunPostEvent(&rec);
         break;
     }
     case engine::EvnEventType::kDestroyVehicles: { /* slot 31: the object of the id (not through the id checks of the list) */

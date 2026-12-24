@@ -115,8 +115,8 @@ void IFlyingEntity::UnloadPassengers()
 
             PassengerTask leave = {kTaskVtable, 0x19, 0, 0, (int)newPos, 0};
             PassengerTask carry = {kTaskVtable, 0x11, 0xD, 0, (int)newPos, 0};
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &leave);
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &carry);
+            settler->RunPostEvent(&leave);
+            settler->RunPostEvent(&carry);
         }
         passengers.last -= 1; /* the element is removed in every case */
     }

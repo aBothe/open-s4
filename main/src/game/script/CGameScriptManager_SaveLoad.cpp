@@ -7,6 +7,7 @@
  * WriteDword (all stdcall, the object first).
  */
 #include "s4.h"
+#include "io/stream/CMemStream.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
@@ -31,23 +32,23 @@ void WriteDwordSlot(void *s, int slot, unsigned v)
 }
 void ReadDwordExpect(void *s, unsigned v)
 {
-    ((void (CC_STDCALL *)(void *, unsigned))VFUNC(s, 3))(s, v);
+    reinterpret_cast<io::stream::CMemStream *>(s)->ReadDwordExpect(v);
 }
 unsigned ReadDword(void *s)
 {
-    return ((unsigned (CC_STDCALL *)(void *))VFUNC(s, 2))(s);
+    return reinterpret_cast<io::stream::CMemStream *>(s)->ReadDword();
 }
 unsigned ReadIndex(void *s, unsigned minValue, unsigned maxValue)
 {
-    return ((unsigned (CC_STDCALL *)(void *, unsigned, unsigned))VFUNC(s, 1))(s, minValue, maxValue);
+    return reinterpret_cast<io::stream::CMemStream *>(s)->ReadIndex(minValue, maxValue);
 }
 void ReadBytes(void *s, void *dst, unsigned n)
 {
-    ((void (CC_STDCALL *)(void *, void *, unsigned))VFUNC(s, 0))(s, dst, n);
+    reinterpret_cast<io::stream::CMemStream *>(s)->Read(dst, n);
 }
 void WriteBytes(void *s, const void *src, unsigned n)
 {
-    ((void (CC_STDCALL *)(void *, const void *, unsigned))VFUNC(s, 4))(s, src, n);
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteBytes(src, n);
 }
 
 /* the chunk markers */

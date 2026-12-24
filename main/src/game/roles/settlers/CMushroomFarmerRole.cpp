@@ -116,7 +116,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
 {
     if (state == 6) {
         MovingOf(settler).stepRemaining = 0;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         return;
     }
     if (state != 0x10 && state != 0x19)
@@ -146,7 +146,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         game::simulation::CDecoObjects::Instance().RemoveAt(x, y, old, 0, 0); /* 0x40E9A0, original */
         dword2C = 0;
     }
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+    ReleaseStep(settler);
 }
 
 /* 0x450850 (thiscall, one argument: the settler; ret 4). Virtual slot 8. See the header. */

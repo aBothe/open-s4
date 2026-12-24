@@ -142,7 +142,7 @@ void game::simulation::CWarShip::Slot36()
     uint8_t *counter = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     const uint32_t clock = *reinterpret_cast<const uint32_t *>(counter + 0x20);
     const bool reached = clock >= dword70;
-    const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
+    const uint8_t slotResult = static_cast<uint8_t>(RunHasByte6B());
     const uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     const uint32_t threshold = timerA4
         + *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
@@ -367,7 +367,7 @@ void game::simulation::CWarShip::Slot47()
             break;
         }
     }
-    ((void(CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+    RunStepWalk();
 }
 
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self)

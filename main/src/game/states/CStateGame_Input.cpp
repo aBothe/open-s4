@@ -20,6 +20,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/net/CGameHost.hpp"
@@ -172,7 +173,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
              o = ObjectIfBuilding(o->nextInList)) {
             if (o->HasFlag(ObjectFlags::Working)) {
                 ::game::roles::IBuildingRole *role = o->role;
-                ((void (CC_THISCALL *)(void *))VFUNC(role, 8))(role);
+                role->CallBaseSlot8();
             }
         }
     }

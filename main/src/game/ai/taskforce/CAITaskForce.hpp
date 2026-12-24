@@ -121,6 +121,26 @@ public:
     uint32_t Slot8(uint32_t a, uint32_t b, uint32_t c);
     uint32_t Slot9(uint32_t a);
 
+    /* virtual dispatch (no body here: the bodies are ScalarDtor, AddChild and RemoveChild above). Each one calls the slot of
+       this object's vtable, so a derived class's override runs. */
+    /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4) */
+    CAITaskForce *DispatchScalarDtor(uint32_t flags) {
+        return reinterpret_cast<CAITaskForce *(CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 2))(this, flags);
+    }
+    /* vtable slot 5 (AddChild; thiscall, two stack arguments (the member, the mode); ret 8) */
+    uint32_t DispatchAddChild(CAITaskForceMember *member, uint32_t mode) {
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, CAITaskForceMember *, uint32_t)>(VFUNC(this, 5))(this, member, mode);
+    }
+    /* vtable slot 6 (RemoveChild; thiscall, one stack argument (the member); ret 4) */
+    uint32_t DispatchRemoveChild(CAITaskForceMember *member) {
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, CAITaskForceMember *)>(VFUNC(this, 6))(this, member);
+    }
+    /* vtable slot 11 (SetCurrent, the hook CAITaskForceDerived::SetCurrent at 0x516130; thiscall, one stack argument (the id,
+       -1 for none); ret 4). The slot first appears in the CAITaskForceEx vtable; the base task forces call it too. */
+    void SetCurrent(int32_t id) {
+        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(this, 11))(this, id);
+    }
+
     /* 0x514690 (thiscall, four stack arguments, ret 0x10; returns this): the base constructor (the body is in CAITaskForce.cpp).
        The flags are flagsA | flagsB; the list index and the subtype are the two middle arguments. */
     CAITaskForce *Construct(uint32_t flagsA, int32_t listIndexIn, int32_t subtypeIn, uint32_t flagsB);

@@ -214,7 +214,7 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 
     /* the object's flag 0x200: the role's slot 22 with (object, 0) */
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 
     /* the cell ring of the object: its cell is split by the map width (0x6829A8); the column gets the entry's +0x28 and the row
        its +0x29, and the tiling object's slot 5 (x, y) runs with them */
@@ -276,7 +276,7 @@ void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
     ReconcileGarrison(obj);
     UpdateGarrisonCounters(obj);
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
     obj->RegisterForLogicUpdate(0x0F);
 }
 

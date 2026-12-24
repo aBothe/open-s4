@@ -290,10 +290,10 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
 void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     if (active == 1) {
-        const uint8_t acquired = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj);
+        const uint8_t acquired = CallAcquireTarget(obj);
         if (acquired == 0) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
@@ -347,7 +347,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     ev.data2 = 0;
     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &ev);
     ev.vtbl = reinterpret_cast<void *>(0x005C2524u); /* the original stores the vtable again before the next call */
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
+    CallSlot18(obj, 1);
 }
 
 }
@@ -453,7 +453,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::Object
     active = 1;
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     obj->RegisterForLogicUpdate(2);
 }
 
@@ -546,7 +546,7 @@ bool game::roles::buildings::CWorkUpBuildingRole::Slot19(game::simulation::Objec
     HideEnteredSettler(settler);
     SetWalkTargetFromFootprint(settler, *static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[ownerId]));
     StartEnteredWork(*this, *obj, tableEntry);
-    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    CallSlot18(obj, 0);
     return true;
 }
 

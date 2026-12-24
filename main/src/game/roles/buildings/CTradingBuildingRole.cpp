@@ -556,7 +556,7 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
     active = 1;
 
     if (building->HasFlag(game::simulation::ObjectFlags::Selected)) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, building, 0);
+        CallSlot22(building, 0);
     }
 
     building->RegisterForLogicUpdate(0x0E);
@@ -576,7 +576,7 @@ void CTradingBuildingRole::Slot6(game::simulation::CBuilding *building)
 void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
 {
     if (building->HasFlag(game::simulation::ObjectFlags::Selected)) {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int32_t))VFUNC(this, 22))(this, building, 1);
+        CallSlot22(building, 1);
         if (iconLayerFlag == 0) {
             DrawIconLinks();
             iconLayerFlag = 1;
@@ -591,7 +591,7 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
     case 1:
         /* the footprint's byte +0x1DE (the field name is not known) and slot 30 (IBuildingRole::AcquireTarget, rebuilt) */
         if (footprint->pad1DE[0] == 0 ||
-            ((uint8_t (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 30))(this, building) != 0) {
+            CallAcquireTarget(building) != 0) {
             active = 3;
             flag05 = 0;
         }

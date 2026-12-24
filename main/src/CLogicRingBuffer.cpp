@@ -28,24 +28,25 @@ void *CLogicRingBuffer::DeletingDestructor(uint8_t flags)
    header. The original keeps the eax of the last slot 5 call as its return; this port returns that call's eax as well. */
 uint32_t CLogicRingBuffer::DrainSaved(void *stream)
 {
-    reinterpret_cast<RingVoidFn>(VFUNC(this, 4))(this);
+    CRingBuffer_CEvn_Logic *const ring = reinterpret_cast<CRingBuffer_CEvn_Logic *>(this);
+    ring->CallSaveHead();
     uint32_t count = 0;
-    uint32_t last = reinterpret_cast<RingBoolFn>(VFUNC(this, 5))(this);
+    uint32_t last = ring->CallSavedHeadIsNotTail();
     if (static_cast<uint8_t>(last) != 0) {
         do {
-            reinterpret_cast<RingTakeFn>(VFUNC(this, 6))(this);
+            ring->CallTakeSavedEntry();
             ++count;
-            last = reinterpret_cast<RingBoolFn>(VFUNC(this, 5))(this);
+            last = ring->CallSavedHeadIsNotTail();
         } while (static_cast<uint8_t>(last) != 0);
     }
     reinterpret_cast<StreamCountFn>(VFUNC(stream, 5))(stream, count);
-    reinterpret_cast<RingVoidFn>(VFUNC(this, 4))(this);
-    last = reinterpret_cast<RingBoolFn>(VFUNC(this, 5))(this);
+    ring->CallSaveHead();
+    last = ring->CallSavedHeadIsNotTail();
     if (static_cast<uint8_t>(last) != 0) {
         do {
-            void *const entry = reinterpret_cast<RingTakeFn>(VFUNC(this, 6))(this);
+            void *const entry = ring->CallTakeSavedEntry();
             reinterpret_cast<EntryFn>(VFUNC(entry, 1))(entry, stream);
-            last = reinterpret_cast<RingBoolFn>(VFUNC(this, 5))(this);
+            last = ring->CallSavedHeadIsNotTail();
         } while (static_cast<uint8_t>(last) != 0);
     }
     return last;

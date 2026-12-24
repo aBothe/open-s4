@@ -47,6 +47,29 @@ public:
     bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
     void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
     void Event(int type, game::map::MapPosition a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
+
+    /* virtual dispatch of the slots above (their bodies are Start, PlayerRemoved, HasPlayer and Event; a derived class's
+       override runs). Each is thiscall, with the stack arguments of the call. */
+    /* vtable slot 3 (Start; ret 0) */
+    void DispatchStart() {
+        reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this);
+    }
+    /* vtable slot 8 (PlayerRemoved; one stack argument, ret 4) */
+    void DispatchPlayerRemoved(int player) {
+        reinterpret_cast<void (CC_THISCALL *)(void *, int)>(VFUNC(this, 8))(this, player);
+    }
+    /* vtable slot 10 (HasPlayer; one stack argument, ret 4; the result is the bool in al) */
+    bool DispatchHasPlayer(int player) {
+        return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
+    }
+    /* the same slot read as a full dword (the Lua callers keep eax as it is): for the callers that do not use the bool */
+    uint32_t DispatchHasPlayerWord(int player) {
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
+    }
+    /* vtable slot 11 (Event; four stack arguments, ret 0x10; the callers read a dword result) */
+    uint32_t DispatchEvent(uint32_t type, int32_t a, int32_t b, int32_t c) {
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 11))(this, type, a, b, c);
+    }
     /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
      * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
     static void ForwardPlayerRecordField(int player);

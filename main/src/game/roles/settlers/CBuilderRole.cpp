@@ -247,7 +247,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     if (ReleaseBase(settler, value))
         return 1;
 
-    if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {
+    if (wasOne && CallFindCellNear(settler, 3)) {
         MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, prevPos, static_cast<int>(Bits(ObjectFlags::SettlerGoal)));
         state = BUILDER_STATE_GOAL_WALK;

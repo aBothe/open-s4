@@ -93,12 +93,6 @@ int32_t GroupSettlerTotal(int32_t group)
     return total;
 }
 
-/* slot 22 of a role, called with (object, arg) */
-void CallSlot22(void *role, void *obj, int arg)
-{
-    ((void (CC_THISCALL *)(void *, void *, int))VFUNC(role, 22))(role, obj, arg);
-}
-
 /* the AI notice that a residence of the group reached its limit: slot 11 of the AI manager with (8, group, the object's id, 0) */
 void NoticeLimitReached(game::simulation::ObjectBase *obj, int group)
 {
@@ -279,7 +273,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
     }
     eco.Step();
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     if (static_cast<int32_t>(count) < limit)
         obj->RegisterForLogicUpdate(0x1F);
 }
@@ -294,7 +288,7 @@ void game::roles::buildings::CResidenceBuildingRole::Start(game::simulation::Obj
 void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        CallSlot22(this, obj, 1);
+        CallSlot22(obj, 1);
     if (active == 2)
     {
         if (flag05 <= EntryU8(typeEntry, 0x1E0))
@@ -344,11 +338,11 @@ void game::roles::buildings::CResidenceBuildingRole::RunState(game::simulation::
                 {
                     NoticeLimitReached(obj, group);
                     if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
-                        CallSlot22(this, obj, 1);
+                        CallSlot22(obj, 1);
                     return;
                 }
                 if ((obj->HasFlag(ObjectFlags::Selected)) && group == LocalPlayerNumber())
-                    CallSlot22(this, obj, 1);
+                    CallSlot22(obj, 1);
             }
         }
     }

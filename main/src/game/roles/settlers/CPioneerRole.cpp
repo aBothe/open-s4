@@ -585,7 +585,7 @@ void game::roles::settlers::CPioneerRole::DispatchReleaseState(game::simulation:
     switch (state) {
     case 6:
         MovingOf(settler).stepRemaining = 0;
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        BaseStep(settler);
         break;
     case 13: {
         game::simulation::MovingEntity &mover = MovingOf(settler);

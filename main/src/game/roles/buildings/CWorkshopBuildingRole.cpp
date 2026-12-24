@@ -122,11 +122,11 @@ int32_t CWorkshopBuildingRole::ProductKindOfBuilding(game::simulation::ObjectBas
 void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     switch (active) {
     case 1:
-        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+        if (CallAcquireTarget(obj))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -184,14 +184,14 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
         if (!static_cast<game::simulation::CVehicle *>(holder)->IsCounterPending(kind))
             continue;
-        const uint32_t id = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 14))(this, kind);
+        const uint32_t id = CallSlot14(kind);
         auto *building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
         if (static_cast<uint8_t>(building->byte45) > static_cast<uint8_t>(building->word46)) {
             const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, field17E};
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
+            CallSlot18(obj, 1);
             return;
         }
     }
@@ -570,7 +570,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
 
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
     uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
@@ -762,7 +762,7 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
     if (!AnyField194Set())
         game::ai::CAIMain::Current()->Event(7, static_cast<int>(obj->Player()), static_cast<int>(obj->id), 0);
     StartEnteredWork(*this, *obj, tableEntry);
-    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    CallSlot18(obj, 0);
     return true;
 }
 

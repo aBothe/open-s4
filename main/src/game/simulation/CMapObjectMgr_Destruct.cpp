@@ -43,7 +43,7 @@ void CMapObjectMgr::Destruct()
     objects[0] = nullptr;
     for (unsigned id = 1; id < 0xFFFF; ++id) {
         if (ObjectBase *obj = objects[id]) {
-            reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(obj, 2))(obj, 1);
+            obj->RunScalarDeleting(1);
             objects[id] = nullptr;
         }
     }

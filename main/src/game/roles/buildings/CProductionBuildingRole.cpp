@@ -393,7 +393,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot6(game::simulation::Ob
     workB = 0;
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 }
 
 namespace {
@@ -496,10 +496,10 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
 void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     if (active == 1) {
-        if (((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj))
+        if (CallAcquireTarget(obj))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -526,7 +526,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             rec.value = *valueSource;
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &rec);
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, 1);
+            CallSlot18(obj, 1);
         } else {
             obj->RegisterForLogicUpdate(0x1F);
         }
@@ -589,7 +589,7 @@ bool game::roles::buildings::CProductionBuildingRole::Slot19(game::simulation::O
     static_cast<const game::simulation::CBuilding *>(obj)->CellOfPoint4C();
     StartEnteredWork(*this, *obj, typeEntry);
     /* the virtual slot 18 of this role, with (the building, 0) */
-    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    CallSlot18(obj, 0);
     return true;
 }
 

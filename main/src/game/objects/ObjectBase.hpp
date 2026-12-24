@@ -111,6 +111,19 @@ public:
     /* slot 8, SubHealth, or the class's override of it */
     void RunSubHealth(int amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 8))(this, amount); }
 
+    /* virtual slot dispatch by hook name (the rebuilt body of the same slot keeps the plain name, so the wrapper takes the Run
+       prefix): slot 0 StampValue, 2 the deleting destructor (flags: 1 deletes), 4 NoOp, 9 NoOp4, 10 GetHealth, 15 ReturnZero15,
+       19 RegisterIfFlag25, 20 the event entry (PostEvent in the vehicles and buildings, NoOp4c in ObjectBase), 21 ReturnZero21 */
+    int RunStampValue() { return reinterpret_cast<int (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 0))(this); }
+    void RunScalarDeleting(unsigned flags) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, unsigned)>(VFUNC(this, 2))(this, flags); }
+    void RunNoOp() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 4))(this); }
+    void RunNoOp4(int unused) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 9))(this, unused); }
+    unsigned RunGetHealth() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 10))(this); }
+    unsigned RunReturnZero15() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 15))(this); }
+    void RunRegisterIfFlag25() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 19))(this); }
+    uint32_t RunPostEvent(void *event) { return reinterpret_cast<uint32_t (CC_THISCALL *)(ObjectBase *, void *)>(VFUNC(this, 20))(this, event); }
+    unsigned RunReturnZero21() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 21))(this); }
+
     /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
        the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.
        True when the last handler left bit 31 clear; false when there was no event. The vector is at +0x34 in MovingEntity

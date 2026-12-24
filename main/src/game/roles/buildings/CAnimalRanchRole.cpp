@@ -112,10 +112,10 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
     using game::simulation::ObjectFlags;
 
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     if (active == 1) {
-        const uint8_t acquired = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj);
+        const uint8_t acquired = CallAcquireTarget(obj);
         if (acquired == 0)
             obj->RegisterForLogicUpdate(0x1F);
         else
@@ -182,7 +182,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
             soundSlots[0].mode = 0;
             jobs[0].job = static_cast<uint32_t>(job + flag190 + 1);
         }
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
+        CallSlot18(obj, 1);
         return;
     }
 
@@ -192,7 +192,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(table[0]), 0};
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 18))(this, obj, 1);
+        CallSlot18(obj, 1);
     }
     const uint32_t seed = game::CGameType::Current()->NextRandom();
     if ((seed & 0xFFFF0000u) >= 0x40000000u)

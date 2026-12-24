@@ -12,13 +12,14 @@
  */
 #include "s4.h"
 #include "game/savegame/GeneralEntry.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::savegame::GeneralEntry;
 
 /* stream slot 0: read n bytes into p (stdcall: the stream, the buffer, the count) */
 static void ReadBytes(void *s, void *p, uint32_t n)
 {
-    ((void(CC_STDCALL *)(void *, void *, uint32_t))VFUNC(s, 0))(s, p, n);
+    reinterpret_cast<io::stream::CMemStream *>(s)->Read(p, n);
 }
 
 /* 0x407750: the version dword, then (only for version 1) the tag, the 0x40 text bytes, d44, d48, d4c and the byte b50 */

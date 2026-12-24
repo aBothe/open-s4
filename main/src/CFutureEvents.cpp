@@ -17,6 +17,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "io/stream/CMemStream.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
@@ -418,37 +419,37 @@ void **StreamSlots(void *stream)
 
 void StreamReadBlock(void *stream, void *buffer, uint32_t count)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, void *, uint32_t)>(StreamSlots(stream)[0])(stream, buffer, count);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->Read(buffer, count);
 }
 
 void StreamReadPair(void *stream, uint32_t a, uint32_t b)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t, uint32_t)>(StreamSlots(stream)[1])(stream, a, b);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->ReadIndex(a, b);
 }
 
 int32_t StreamReadCount(void *stream)
 {
-    return reinterpret_cast<int32_t(CC_STDCALL *)(void *)>(StreamSlots(stream)[2])(stream);
+    return static_cast<int32_t>(reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDword());
 }
 
 void StreamCheckTag(void *stream, uint32_t tag)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[3])(stream, tag);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect(tag);
 }
 
 void StreamWriteBlock(void *stream, const void *buffer, uint32_t count)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, const void *, uint32_t)>(StreamSlots(stream)[4])(stream, buffer, count);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes(buffer, count);
 }
 
 void StreamWriteCount(void *stream, uint32_t count)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[5])(stream, count);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword(count);
 }
 
 void StreamWriteTag(void *stream, uint32_t tag)
 {
-    reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t)>(StreamSlots(stream)[6])(stream, tag);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag(tag);
 }
 
 /* the bad-count exit of the load: an exception object with only its vtable (0x5C1B88, the invalid-map exception that the

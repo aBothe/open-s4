@@ -36,6 +36,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
+#include "game/roles/IPileRole.hpp"
 
 using game::simulation::ObjectFlags;
 using game::persistence::ThrowInvalidEntityVersion;
@@ -104,7 +105,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     game::map::Landscape::Get().CellFlags()[cellIndex] = (uint8_t)(game::map::Landscape::Get().CellFlags()[cellIndex] | 2);
     CountAmount(amount, 0);
     /* the role's slot 9 with this (no null check, as the original: the creator always passes a role) */
-    ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
+    role->CallAttach(this);
     return this;
 }
 
@@ -121,7 +122,7 @@ int CPile::AddAmount(int count)
         count = room;
     amountByte = (uint8_t)(amountByte + count);
     CountAmount(count, 0);
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 2))(role, this, count);
+    role->CallFamilyListStep(this, count);
     return count;
 }
 
@@ -137,10 +138,10 @@ void CPile::TakeAmount(int count)
         count = available;
     amountByte = (uint8_t)(amountByte - count);
     CountAmount(-count, 0);
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 3))(role, this, 1);
+    role->CallRemoveWhenEmpty(this, 1);
     if (amountByte == 0) {
         byte46 = 0;
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 4))(role, this);
+        role->CallBaseStep(this);
     }
 }
 
@@ -215,7 +216,7 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
             roleOwned = 1;
     } else {
         if (roleOwned != 0 && oldRole != 0)
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(oldRole, 19))(oldRole, 1);
+            oldRole->CallScalarDeleting(1);
         roleOwned = haveRole ? 1 : 0;
     }
     role = newRole;
@@ -229,7 +230,7 @@ void CPile::Destruct()
 {
     vtbl = CPILE_VTBL;
     if (roleOwned != 0 && role != 0)
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 19))(role, 1);
+        role->CallScalarDeleting(1);
 
     vtbl = ANIMATED_ENTITY_VTBL;
     uint8_t *record = (uint8_t *)eventsBegin;
@@ -378,7 +379,7 @@ void game::simulation::CPile::AddFromReserve(int count)
         byte47 = static_cast<uint8_t>(byte47 - n);
         amountByte = static_cast<uint8_t>(amountByte + n);
         CountAmount(n, 0);
-        ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 2))(role, this, n);
+        role->CallFamilyListStep(this, n);
     }
 }
 
@@ -396,10 +397,10 @@ void game::simulation::CPile::TakeClaimed(int count)
     amountByte = static_cast<uint8_t>(amountByte - n);
     byte46 = static_cast<uint8_t>(byte46 - n);
     CountAmount(-n, 0);
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 3))(role, this, 1);
+    role->CallRemoveWhenEmpty(this, 1);
     if (amountByte == 0) {
         byte46 = 0;
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 4))(role, this);
+        role->CallBaseStep(this);
     }
 }
 
@@ -413,7 +414,7 @@ void game::simulation::CPile::ReleaseClaimed(int count)
         n = claimed;
     for (; n > 0; --n) {
         byte46 = static_cast<uint8_t>(byte46 - 1);
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 6))(role, this);
+        role->CallListWhenFlagged(this);
     }
 }
 
@@ -422,14 +423,14 @@ void game::simulation::CPile::ReleaseClaimed(int count)
 void game::simulation::CPile::ReleaseReserve()
 {
     byte47 = static_cast<uint8_t>(byte47 - 1);
-    ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 8))(role, this);
+    role->CallNoOpSlot8(this);
 }
 
 /* 0x41A650 (thiscall, no arguments; ret 0): see CPile.hpp */
 void game::simulation::CPile::AddReserve()
 {
     byte47 = static_cast<uint8_t>(byte47 + 1);
-    ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 7))(role, this);
+    role->CallNoOpSlot7(this);
 }
 
 /* 0x41A950 (thiscall, one argument: the object id; ret 4): see CPile.hpp */
@@ -499,14 +500,13 @@ void CC_THISCALL S4R_CPile_QueueStep(game::simulation::CPile *self, int objectId
 
 namespace game::simulation {
 
-#define PILE_ROLE_SLOT_STEP 10   /* the pile role's slot 10: the role's step of the tick */
 
 /* 0x419D10 */
 void CPile::LogicUpdate()
 {
     /* the event vector is at +0x34 (its allocator byte is amountLow, which the loop does not touch) */
     if (!ConvertEventIntoGoal())
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, PILE_ROLE_SLOT_STEP))(role, this);
+        role->CallNoOpSlot10(this); /* the role's step of the tick (slot 10) */
 }
 
 }
@@ -654,7 +654,7 @@ void game::simulation::CPile::SetWord52OrRelease(int32_t skip, int32_t value)
     ReleaseTaskLists(this);
     const int old = word52;
     word52 = 0;
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 15))(role, this, old);
+    role->CallSlot15(this, old);
 }
 
 void CC_THISCALL S4R_CPile_SetWord52OrRelease(game::simulation::CPile *self, int32_t skip, int32_t value)
@@ -696,7 +696,7 @@ void game::simulation::CPile::Dump(msvc6::OStream &os)
     os << ' '; os << static_cast<short>(word4E); os << ' ';
     os << ' '; os << word52; os << ' ';
     os << ' '; os.OutBoolByte(flag50); os << ' ';
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(role, 1))(role, &os);
+    role->CallDump(&os);
 }
 
 /* 0x41A130 (virtual slot 4; thiscall, no arguments; ret 0): ReleaseFromWorld, see CPile.hpp. The original's SEH frame (its
@@ -733,9 +733,9 @@ void game::simulation::CPile::HandleRoleEvent(const CEntityEvent *entityEvent)
 {
     const int number = entityEvent->event;
     if (number == 7)
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 16))(role, this);
+        role->CallNoOpSlot16(this);
     else if (number == 8)
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 17))(role, this);
+        role->CallNoOpSlot17(this);
     this->AddFlag(ObjectFlags::EventPending);
 }
 
@@ -782,12 +782,12 @@ uint32_t game::simulation::CPile::ReplaceRole(unsigned roleType)
         }
     } else {
         if (roleOwned != 0 && role != nullptr) {
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 19))(role, 1);
+            role->CallScalarDeleting(1);
         }
         roleOwned = haveRole ? 1 : 0;
     }
     role = newRole;
-    return ((uint32_t (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
+    return role->CallAttach(this);
 }
 
 /* 0x41AA00 (thiscall, no arguments; ret 0). The cell (CellIndex, 0x472930) gives the tile word (TileIds); its TileRecord's eco
@@ -819,7 +819,7 @@ void game::simulation::CPile::ReserveItems(int count)
 {
     for (int i = 0; i < count; ++i) {
         byte46 = static_cast<uint8_t>(byte46 + 1);
-        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 5))(role, this);
+        role->CallUnlistWhenEmpty(this);
     }
 }
 
@@ -836,7 +836,7 @@ void game::simulation::CPile::AddEntry(int objectId, int amount, int flag)
    only callers are the ReassignSector of CEcoSectorManager, which drops it), so the function is void. */
 void game::simulation::CPile::LeaveSector(int sector)
 {
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 13))(role, this, sector);
+    role->CallSlot13Query(this, sector);
     CountAmount(-static_cast<int>(amountByte), sector);
 }
 
@@ -848,9 +848,9 @@ void game::simulation::CPile::EnterSector(int sector)
 {
     const uint32_t owner = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::SectorSlot(sector)->owner);
     const uint32_t record = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner)).race);
-    const uint32_t kind = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 15))(this);
+    const uint32_t kind = RunReturnZero15();
     pileKind = static_cast<uint8_t>(game::map::CellRecordMap::Find(kind, record));
-    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 12))(role, this, sector);
+    role->CallNoOpSlot12(this, sector);
     CountAmount(static_cast<int>(amountByte), sector);
 }
 
@@ -861,7 +861,7 @@ void game::simulation::CPile::MoveBetweenSectors(int from, int to)
     const int amount = static_cast<int>(amountByte);
     CountAmount(-amount, from);
     CountAmount(amount, to);
-    ((void (CC_THISCALL *)(void *, CPile *, int, int))VFUNC(role, 14))(role, this, from, to);
+    role->CallReseatInCellList(this, from, to);
 }
 
 /* 0x41AA70 (thiscall, one stack argument: the kind; ret 4): see CPile.hpp. The original's order is kept: the kind test (signed), the
@@ -872,7 +872,7 @@ bool game::simulation::CPile::ChangeKindTo(int kind)
 {
     if (kind <= 0 || kind >= 0x2B)
         return false;
-    const uint32_t current = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 15))(this);
+    const uint32_t current = RunReturnZero15();
     if (current == static_cast<uint32_t>(kind))
         return false;
 

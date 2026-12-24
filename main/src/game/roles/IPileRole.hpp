@@ -88,6 +88,80 @@ public:
        call it first. The original leaves the stream in eax; no caller reads it. */
     void Dump(msvc6::OStream &os);
 
+    /* Virtual dispatch of the slots. Each calls the slot through VFUNC(this, n), so the subclass overrides run (never a
+       direct call to the bodies above). Named by the hook method of the slot (the Call prefix keeps them apart from the
+       bodies of the same name). The argument and result types are those of the call sites. */
+
+    /* vtable slot 1 (Dump) */
+    void CallDump(void *stream) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 1))(this, stream); }
+    /* vtable slot 2 (FamilyListStep) */
+    void CallFamilyListStep(game::simulation::CPile *pile, int count)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 2))(this, pile, count);
+    }
+    /* vtable slot 3 (RemoveWhenEmpty) */
+    void CallRemoveWhenEmpty(game::simulation::CPile *pile, int ignored)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 3))(this, pile, ignored);
+    }
+    /* vtable slot 4 (BaseStep) */
+    void CallBaseStep(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 4))(this, pile); }
+    /* vtable slot 5 (UnlistWhenEmpty) */
+    void CallUnlistWhenEmpty(game::simulation::CPile *pile)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 5))(this, pile);
+    }
+    /* vtable slot 6 (ListWhenFlagged) */
+    void CallListWhenFlagged(game::simulation::CPile *pile)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 6))(this, pile);
+    }
+    /* vtable slot 7 (NoOpSlot7) */
+    void CallNoOpSlot7(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 7))(this, pile); }
+    /* vtable slot 8 (NoOpSlot8, CAnyWherePileRole) */
+    void CallNoOpSlot8(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 8))(this, pile); }
+    /* vtable slot 9 (Attach); the result is eax (the call sites that do not use it ignore it) */
+    uint32_t CallAttach(game::simulation::CPile *pile)
+    {
+        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 9))(this, pile);
+    }
+    /* vtable slot 10 (NoOpSlot10 in the base; the step of the tick in the normal pile roles) */
+    void CallNoOpSlot10(game::simulation::CPile *pile)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 10))(this, pile);
+    }
+    /* vtable slot 11 (NoOpSlot11; the distance pointer may be changed by an override) */
+    void CallNoOpSlot11(game::simulation::CPile *pile, uint32_t *distance)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, uint32_t *))VFUNC(this, 11))(this, pile, distance);
+    }
+    /* vtable slot 12 (NoOpSlot12) */
+    void CallNoOpSlot12(game::simulation::CPile *pile, int sector)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 12))(this, pile, sector);
+    }
+    /* vtable slot 13 (Slot13Query) */
+    void CallSlot13Query(game::simulation::CPile *pile, int sector)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 13))(this, pile, sector);
+    }
+    /* vtable slot 14 (ReseatInCellList) */
+    void CallReseatInCellList(game::simulation::CPile *pile, int from, int to)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int, int))VFUNC(this, 14))(this, pile, from, to);
+    }
+    /* vtable slot 15 (Slot15) */
+    void CallSlot15(game::simulation::CPile *pile, int value)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::CPile *, int))VFUNC(this, 15))(this, pile, value);
+    }
+    /* vtable slot 16 (NoOpSlot16) */
+    void CallNoOpSlot16(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 16))(this, pile); }
+    /* vtable slot 17 (NoOpSlot17) */
+    void CallNoOpSlot17(game::simulation::CPile *pile) { ((void (CC_THISCALL *)(void *, game::simulation::CPile *))VFUNC(this, 17))(this, pile); }
+    /* vtable slot 19 (ScalarDeleting); the flags are the unsigned word the call sites pass (1 frees the block) */
+    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 19))(this, flags); }
+
     /* +0x00: the vtable (kVtable); not a C++ member here, the layout of the original is kept */
     char     pad0[4];
     /* +0x04: a word of the role that the save (slot 1, 0x41BE90) writes as text and the load (0x41BE40) reads back;

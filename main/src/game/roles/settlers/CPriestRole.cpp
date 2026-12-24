@@ -701,7 +701,7 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
             if (S4R_HexDistance(dx, dy) <= threshold)      /* 0x4521C2: jg skips the call */
-                ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+                ReleaseStep(settler);
         }
     } else if (state == 0x10) {
         int value = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),

@@ -55,18 +55,6 @@ static int NextSpiral(int k)
     return k + 1 > WALK_SPIRAL_LAST ? 1 : k + 1;
 }
 
-/* the value of a walker's virtual slot 7 (RecordValue in the base; an override in Worker and Catapult) */
-static int VirtRecordValue(CWalking *w, int index)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, index);
-}
-
-/* the value of a walker's virtual slot 5 (CellFlagClear in the base; overridden in Worker, Catapult and Ship) */
-static int VirtCellFlagClear(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
-}
-
 /* the group of a registered walker's list entry (the three flag tests of 0x525DA0) */
 static int ListGroup(uint8_t flag)
 {
@@ -279,7 +267,7 @@ void CWalking::AttachTo(CWalking *target)
     target->linkNext = this;
     if (static_cast<int>(target->goal) >= 0)
         target->SetState(8); /* bug of the original kept: writes the id and flag of target (the state dword) */
-    kind = ((int (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
+    kind = target->CallKind();
 }
 
 /* 0x5237A0 (fastcall): the base destructor. The vtable is CWalkingBase while the walker detaches (the original
@@ -435,12 +423,12 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
     int y = pos.Y();
     int width = game::map::Landscape::Get().Size();
     int cell = y * width + x;
-    int v = VirtRecordValue(this, cell);
+    int v = CallRecordValue(cell);
     if (v == 0) {
         int blocked = (game::map::Landscape::Get().CellFlags())[cell] & 1;
         const game::map::TileRecord &record = ::game::map::TileRecord::At((game::map::Landscape::Get().TileIds())[cell]);
         int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
-        int flag = VirtCellFlagClear(this, cell) & 0xFF;
+        int flag = ((int (CC_THISCALL *)(void *, int))VFUNC(this, 5))(this, cell) & 0xFF;
         S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, (int)record.OwningPlayer(), (int)record.Sector(), (int)record.EcoSector(), cost, flag);
         SetState(1);
         return;
@@ -452,7 +440,7 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         }
         if ((stateFlags & 0x40) != 0)
             return;
-        if (v == VirtRecordValue(this, cell20))
+        if (v == CallRecordValue(cell20))
             return;
         SetState(1);
         return;
@@ -463,17 +451,17 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         SetState(3);
         return;
     }
-    if (v == VirtRecordValue(this, cell20)) {
+    if (v == CallRecordValue(cell20)) {
         goal14 = goal;
         return;
     }
     const game::map::MapPosition g14 = goal14;
     int cell14 = g14.Y() * width + g14.X();
-    if (v == VirtRecordValue(this, cell14))
+    if (v == CallRecordValue(cell14))
         return;
     for (int k = 0; k < 6; k++) {
         int nearCell = cell20 + WalkTables::NearOffsets()[k];
-        if (v == VirtRecordValue(this, nearCell)) {
+        if (v == CallRecordValue(nearCell)) {
             goal14 = goal.Plus(static_cast<uint32_t>(WalkTables::GoalSteps()[k]));
             return; /* the original's test "k < 6" after this store is always true here */
         }
@@ -553,8 +541,8 @@ game::map::MapPosition CWalking::NextStep(int from, int to)
     const game::map::MapPosition toAt(to);
     int cellFrom = game::map::Landscape::Get().Index(fromAt);
     int cellTo = game::map::Landscape::Get().Index(toAt);
-    int valueFrom = VirtRecordValue(this, cellFrom);
-    int valueTo = VirtRecordValue(this, cellTo);
+    int valueFrom = CallRecordValue(cellFrom);
+    int valueTo = CallRecordValue(cellTo);
     if (valueTo != valueFrom && valueFrom != 0) {
         uint8_t result[0x48];
         int flags = stateFlags | 0x40;

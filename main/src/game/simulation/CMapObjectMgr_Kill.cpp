@@ -68,7 +68,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         game::CInputProcessor::Instance().RemoveId(o->id);
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */
-    if (((int (CC_THISCALL *)(void *))VFUNC(static_cast<void *>(o), 21))(o)) {
+    if (o->RunReturnZero21()) {
         void *events = ::CGroupMgr::Current();
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(events, 7))(events, id);
     }
@@ -92,7 +92,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     }
 
     /* the object's virtual slot 4 ([eax+0x10]) */
-    ((void (CC_THISCALL *)(void *))VFUNC(static_cast<void *>(o), 4))(o);
+    o->RunNoOp();
 
     /* the record push: the id goes on the killed list before the current slot's */
     int32_t index = (currentSlot - 1) & 0x1F;

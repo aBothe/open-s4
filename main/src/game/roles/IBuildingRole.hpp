@@ -209,6 +209,25 @@ public:
     void ForwardSlot20(int unused);                     /* slot 21 (0x41CF00): calls slot 20 with the targetId */
     void NoOpSlot29(int unused);                        /* slot 29 (0x42A680), one argument */
     void NoOpSlot31(int a, int b);                      /* slot 31 (0x41CF10), two arguments */
+
+    /* The dispatch members: the building roles call these on a role. Each one goes through the vtable slot of the object
+       (not a direct call: the subclasses override the slots). Named after the hook name of the slot (CallX, as IPileRole does);
+       a slot that has no name in the vtables is CallSlotN. Same signatures as the call sites' function-pointer casts. */
+    void CallScalarDeleting(unsigned flags) { ((void (CC_THISCALL *)(void *, unsigned))VFUNC(this, 2))(this, flags); }
+    void CallStep(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 3))(this, building); }
+    void CallBaseStep(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building); }
+    void CallBaseSlot8() { ((void (CC_THISCALL *)(void *))VFUNC(this, 8))(this); }
+    void CallNoOpSlot12() { ((void (CC_THISCALL *)(void *))VFUNC(this, 12))(this); }
+    uint32_t CallSlot14(int32_t value) { return ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, value); }
+    void CallSlot18(void *obj, int flag) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, flag); }
+    void CallSlot18(int a, int b) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 18))(this, a, b); }
+    void CallInit(int unused) { ((void (CC_THISCALL *)(void *, int))VFUNC(this, 20))(this, unused); }
+    void CallSlot22(void *obj, int arg) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, arg); }
+    bool CallSearchCandidate(void *obj, int n) { return ((bool (CC_THISCALL *)(void *, void *, int))VFUNC(this, 26))(this, obj, n); }
+    bool CallAcquireTarget(void *obj) { return ((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj); }
+    uint32_t CallKind() { return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 28))(this); }
+    void CallDepositGoods(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 24))(this, building); }
+    void CallReleaseTarget(void *obj) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 25))(this, obj); }
 };
 
 static_assert(offsetof(IBuildingRole, vtable) == 0x00, "vtable");

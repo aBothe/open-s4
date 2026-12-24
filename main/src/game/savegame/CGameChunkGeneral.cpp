@@ -25,6 +25,7 @@
 #include "util/Crc32.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "io/stream/CMemStream.hpp"
 
 using game::savegame::CGameChunkGeneral;
 using game::savegame::GeneralEntry;
@@ -66,15 +67,15 @@ static void CrcBytes(uint32_t *crc, const void *p, uint32_t n)
 /* the stream's virtual slots: 4 writes bytes, 5 and 6 write a dword (the stream is a CMemStream) */
 static void WriteBytes(void *s, const void *p, uint32_t n)
 {
-    ((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(s, 4))(s, p, n);
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteBytes(p, n);
 }
 static void WriteDword5(void *s, uint32_t v)
 {
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 5))(s, v);
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteDword(v);
 }
 static void WriteDword6(void *s, uint32_t v)
 {
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 6))(s, v);
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteTag(v);
 }
 
 /* 0x407AC0: the fields in the order of the file format (stdcall: the object, the stream) */
@@ -137,15 +138,15 @@ void CC_STDCALL S4R_CGameChunkGeneral_Save(void *selfp, void *s)
  * it, 3 checks a marker dword (stdcall: the stream, the marker; the result is not used) */
 static void ReadBytes(void *s, void *p, uint32_t n)
 {
-    ((void (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(s, 0))(s, p, n);
+    reinterpret_cast<io::stream::CMemStream *>(s)->Read(p, n);
 }
 static uint32_t ReadDword(void *s)
 {
-    return ((uint32_t (CC_STDCALL *)(void *))VFUNC(s, 2))(s);
+    return reinterpret_cast<io::stream::CMemStream *>(s)->ReadDword();
 }
 static void ReadMarker(void *s, uint32_t marker)
 {
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 3))(s, marker);
+    reinterpret_cast<io::stream::CMemStream *>(s)->ReadDwordExpect(marker);
 }
 
 /* 0x4077C0: the fields in the order of the file format, each block gated by the version (3 to 8). The object's

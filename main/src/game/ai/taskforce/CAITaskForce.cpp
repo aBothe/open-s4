@@ -116,8 +116,7 @@ uint32_t CAITaskForce::AddChild(CAITaskForceMember *member, uint32_t mode) {
         }
     }
     if (CAITaskForce *oldOwner = member->owner) {
-        using ChildSlot6Fn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *);
-        reinterpret_cast<ChildSlot6Fn>(VFUNC(oldOwner, 6))(oldOwner, member);
+        oldOwner->DispatchRemoveChild(member);
     }
     member->owner = this;
     if (mode == 1) {
@@ -256,8 +255,7 @@ CAITaskForce *CAITaskForce::ScalarDtor(uint32_t flags) {
 
 /* 0x514750 (slot 3, ret 0): this->vtable[2](1), the scalar destructor that frees the object (the caller checks for null) */
 void CAITaskForce::Delete() {
-    using ScalarDtorFn = CAITaskForce *(CC_THISCALL *)(CAITaskForce *, uint32_t);
-    reinterpret_cast<ScalarDtorFn>(VFUNC(this, 2))(this, 1);
+    DispatchScalarDtor(1);
 }
 
 /* 0x5167D0 (thiscall, one stack argument, ret 4): sets the state byte to the argument, and when it changes stamps the time */
@@ -348,8 +346,7 @@ uint32_t CAITaskForce::Slot9(uint32_t a) {
 /* 0x517A20 (thiscall, three stack arguments, ret 0xC; returns a bool): the kind assignment (see the header). */
 uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     SetObjectFlags(kind, id, bits);
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, -1);
+    SetCurrent(-1);
     byte35 = 0;
     byte36 = 0;
     SetState(1);
@@ -359,7 +356,7 @@ uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     }
     if (kind == 5) {
         SetFlag2000();
-        reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        SetCurrent(static_cast<int32_t>(id));
         byte35 = 0x66;
         byte36 = 2;
         SetState(2);
@@ -373,8 +370,7 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
     /* the case of each kind 0..14 (the index table at 0x517D50); the jump table at 0x517D38 has six cases */
     static const uint8_t kKindCase[15] = {0, 1, 5, 2, 5, 5, 5, 1, 5, 3, 4, 5, 5, 5, 3};
     SetObjectFlags(kind, id, bits);
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, -1);
+    SetCurrent(-1);
     byte35 = 0;
     byte36 = 0;
     SetState(1);
@@ -387,7 +383,7 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
         return 1;
     case 1:
         SetFlag2000();
-        reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        SetCurrent(static_cast<int32_t>(id));
         byte35 = 0x66;
         byte36 = 0;
         SetState(2);
@@ -424,8 +420,7 @@ uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
     CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 1));
     if (!member)
         return 0;
-    using AddChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *, uint32_t);
-    return reinterpret_cast<AddChildSlotFn>(VFUNC(this, 5))(this, member, mode);
+    return DispatchAddChild(member, mode);
 }
 
 /* 0x514910 (thiscall, one stack argument (the id), ret 4): the object of the id (0x508400, cdecl, flag 0) is removed
@@ -434,8 +429,7 @@ uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
     CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 0));
     if (!member)
         return 2;
-    using RemoveChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *);
-    return reinterpret_cast<RemoveChildSlotFn>(VFUNC(this, 6))(this, member);
+    return DispatchRemoveChild(member);
 }
 
 /* 0x515030 (cdecl, no arguments, ret 0): when the flag at 0x80727C is set, the flag is cleared and every task force of the global
@@ -448,7 +442,7 @@ void CAITaskForce::DeleteAll()
     ResetFlag() = 0u;
     CAITaskForce *node = GlobalHead();
     while (node != nullptr) {
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1u);
+        node->DispatchScalarDtor(1u);
         node = GlobalHead();
     }
 }
@@ -493,7 +487,7 @@ void CAITaskForce::Step()
         node->byte34 = nv;
         CAITaskForce *next = node->globalNext;
         if (nv == 0u)
-            ((void (CC_THISCALL *)(void *))VFUNC(node, 10))(node);
+            ((void (CC_THISCALL *)(void *))VFUNC(node, 10))(node);  /* slot 10: name differs per vtable, left as VFUNC */
         if (next == nullptr) {
             GlobalTail() = GlobalHead();
             return;
@@ -516,7 +510,7 @@ void CAITaskForce::RemoveOwnedById(int32_t id)
     if (record == nullptr || record->owner == nullptr)
         return;
     CAITaskForce *owner = record->owner;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(owner, 6))(owner, record);
+    owner->DispatchRemoveChild(record);
 }
 
 } /* namespace game::ai::taskforce */
@@ -554,8 +548,7 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c) {
     uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
     self->SetObjectFlags(kind, b, c);
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<SlotFn>(VFUNC(self, 11))(self, -1);
+    self->SetCurrent(-1);
     self->byte35 = 0;
     self->byte36 = 0;
     if (self->state != 1) {
@@ -976,8 +969,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforc
  * true, when the accumulator is positive; otherwise false. The mask word comes from the table, not from the result. */
 bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CAITaskForceEx *self)
 {
-    using Slot11 = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(self))[11])(self, -1);
+    self->SetCurrent(-1);
     game::ai::taskforce::CAITaskForceMember *member = self->childHead;
     if (member == nullptr)
         return false;
@@ -1022,7 +1014,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
     } while (count > 0);
     if (acc <= 0)
         return false;
-    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(self))[11])(self, static_cast<int32_t>(cur));
+    self->SetCurrent(static_cast<int32_t>(cur));
     return true;
 }
 

@@ -559,7 +559,7 @@ bool game::roles::settlers::CSoldierRole::StartGoalPath(game::simulation::Object
 
     moving->task = queue.sentinel->next;
     field50 = 0;
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+    LogicStep(settler);
     return true;
 }
 
@@ -652,7 +652,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         if (targetId != 0)
             SetTargetGoal(settler, targetId);
         else
-            ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, -1);
+            ReleaseVirtual(settler, -1);
         return;
 
     case 1: /* types 7 and 9 */

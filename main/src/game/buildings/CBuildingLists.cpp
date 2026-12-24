@@ -198,7 +198,7 @@ void CBuildingLists::Remove(uint32_t id)
     TakeOut(player, kind, id);
 
     game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(obj)->role;
-    const uint32_t owned = ((uint32_t(CC_THISCALL *)(void *))VFUNC(role, 28))(role) != 0 ? 1u : 0u;
+    const uint32_t owned = role->CallKind() != 0 ? 1u : 0u;
     if (owned != 0)
         game::statistics::CStatistic::Instance().RemoveOfKind(player, kind, 1);
     AddToCounter(player, kind, owned, -1);

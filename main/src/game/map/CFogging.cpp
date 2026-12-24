@@ -25,6 +25,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/map/CellKind.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -497,13 +498,13 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, u
     self->AddRevealRecord(value1, value2, value3, level);
 }
 
-/* the stream slots (io::stream::CMemStream, stdcall with the stream first) */
-#define STREAM_READ(s, dst, n)        ((void (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(s, 0))(s, dst, n)
-#define STREAM_READ_INDEX(s, lo, hi)  ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(s, 1))(s, lo, hi)
-#define STREAM_EXPECT(s, v)           ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 3))(s, v)
-#define STREAM_WRITE_BYTES(s, p, n)   ((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(s, 4))(s, p, n)
-#define STREAM_WRITE_DWORD_5(s, v)    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 5))(s, v)
-#define STREAM_WRITE_DWORD_6(s, v)    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 6))(s, v)
+/* the save stream (io::stream::CMemStream): its members dispatch through the stream's vtable slots */
+#define STREAM_READ(s, dst, n)        (reinterpret_cast<io::stream::CMemStream *>(s)->Read((dst), (n)))
+#define STREAM_READ_INDEX(s, lo, hi)  (reinterpret_cast<io::stream::CMemStream *>(s)->ReadIndex((lo), (hi)))
+#define STREAM_EXPECT(s, v)           (reinterpret_cast<io::stream::CMemStream *>(s)->ReadDwordExpect((v)))
+#define STREAM_WRITE_BYTES(s, p, n)   (reinterpret_cast<io::stream::CMemStream *>(s)->WriteBytes((p), (n)))
+#define STREAM_WRITE_DWORD_5(s, v)    (reinterpret_cast<io::stream::CMemStream *>(s)->WriteDword((v)))
+#define STREAM_WRITE_DWORD_6(s, v)    (reinterpret_cast<io::stream::CMemStream *>(s)->WriteTag((v)))
 
 /* 0x51b750 (vfunc 0, stdcall: this, stream). The order of the reads is the original's: the grid bytes first, then the
    list is emptied, the flags are cleared, the tag (0x6eabcb05..07), the records for tags 6 and 7, the flags for tag 7
@@ -599,7 +600,8 @@ void CFogging::WriteState(void *stream)
             STREAM_WRITE_BYTES(stream, rec, 0x10);
         }
     }
-    STREAM_WRITE_DWORD_5(stream, (uint32_t)unknownFlag4D);
+    /* kept as the raw slot call: the member form schedules the flag load before the vptr load (asmcmp diff) */
+    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, (uint32_t)unknownFlag4D);
     STREAM_WRITE_DWORD_6(stream, 0x6EABCBFFu);
 }
 

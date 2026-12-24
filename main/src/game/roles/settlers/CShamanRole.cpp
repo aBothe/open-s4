@@ -855,7 +855,7 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
     field50 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u);
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = static_cast<uint16_t>(targetId);
 
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
+    LogicStep(settler);
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(field50)) + 0x10) = 0;
 
     const game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];

@@ -180,7 +180,7 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
             roleOwned = 1;
     } else {
         if (roleOwned != 0 && oldRole != 0)
-            ((void (CC_THISCALL *)(void *, unsigned))VFUNC(oldRole, 2))(oldRole, 1);
+            oldRole->CallScalarDeleting(1);
         roleOwned = haveRole ? 1 : 0;
     }
     role = newRole;
@@ -210,7 +210,7 @@ void CBuilding::Destruct()
     objects.count = 0;
 
     if (roleOwned != 0 && role != 0)
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 2))(role, 1);
+        role->CallScalarDeleting(1);
 
     for (CEntityEvent *record = events.first; record != events.last; record++)
         record->vtbl = ENTITY_EVENT_VTBL;
@@ -662,11 +662,9 @@ uint32_t CBuilding::Demolish()
     if (cellWord != 0 && game::simulation::CObjectList::KindEightIdOrZero(cellWord) != 0)
         game::map::Landscape::Get().CellWords()[CellIndex()] = 0;
 
-    void *r = role;
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 25))(r, this);
+    role->CallReleaseTarget(this);
     FootprintWalk();
-    r = role;
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 24))(r, this);
+    role->CallDepositGoods(this);
 
     const uint8_t *rec = game::roles::buildings::BuildingTypeEntry(83u * static_cast<uint32_t>(Race()) + type);
     const int area = (static_cast<int8_t>(rec[0x37]) - static_cast<int8_t>(rec[0x36]))
@@ -692,7 +690,7 @@ uint32_t CBuilding::Demolish()
     game::simulation::CMapObjectMgr *mgr = game::simulation::CMapObjectMgr::Current();
     mgr->Kill(static_cast<uint32_t>(id), 0);
 
-    r = role;
+    void *const r = role;
     return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(r, 11))(r);
 }
 
@@ -700,7 +698,7 @@ uint32_t CBuilding::Demolish()
 void CBuilding::LogicUpdate()
 {
     if (!ConvertEventIntoGoal())
-        ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, BUILDING_ROLE_SLOT_STEP))(role, this);
+        role->CallStep(this);
 }
 
 }

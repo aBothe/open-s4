@@ -88,7 +88,7 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x41EA20) with (obj, 1) first */
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     unsigned state = active;
     if (state == 2) {
@@ -132,7 +132,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
     active = 3;
     game::statistics::CStatistic::AddClampedAmountB(obj->Player());   /* 0x4B7480; the eax is not read */
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
 }
 

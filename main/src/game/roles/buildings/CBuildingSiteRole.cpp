@@ -2029,7 +2029,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
     /* flag 0x200 (Selected): slot 22 of this role with (obj, 1); then the logic update registration with 0xF; the flags are
        read again after both calls */
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
     obj->RegisterForLogicUpdate(0xF);
     if (!obj->HasFlag(game::simulation::ObjectFlags::Working))
         return;

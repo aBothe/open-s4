@@ -157,6 +157,27 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
+    /* virtual slot 30 (FindCellNear, the rebuilt member is the base body): two arguments, the settler and the index; returns the
+       byte result of the slot (uint8_t, the Builder's cast). The name has the Call prefix: the member FindCellNear is the base body. */
+    uint8_t CallFindCellNear(game::simulation::ObjectBase *settler, int index)
+    {
+        return ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, index);
+    }
+
+    /* virtual slot 31 (CheckGoal, the rebuilt member is the base body): one argument, the settler; returns bool */
+    bool CallCheckGoal(game::simulation::ObjectBase *settler)
+    {
+        return ((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler);
+    }
+
+    /* virtual slot 32 (StartWalkTasks, the rebuilt member is the base body): the settler, the walk list (a void * as the callers
+       pass it), two words and the flags; returns void */
+    void CallStartWalkTasks(game::simulation::ObjectBase *settler, void *walk, unsigned wordA, unsigned wordB, unsigned flags)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, unsigned, unsigned, unsigned))VFUNC(this, 32))(
+            this, settler, walk, wordA, wordB, flags);
+    }
+
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStepBody), or StartSettlerStep's value; bits 8,

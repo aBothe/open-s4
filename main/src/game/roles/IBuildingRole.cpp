@@ -725,7 +725,7 @@ void IBuildingRole::BaseStep(game::simulation::CBuilding *building)
 
 void IBuildingRole::RunBaseStep(game::simulation::CBuilding &building)
 {
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, &building);
+    CallBaseStep(&building);
 }
 
 void IBuildingRole::StoreBuildingImage(game::simulation::CBuilding &building, game::simulation::DrawRecord &record, uint32_t job)
@@ -1000,7 +1000,7 @@ bool IBuildingRole::ReturnFalse(int unused)
 /* 0x41CEF0 (thiscall, one argument; ret 4): virtual slot 16, calls the role's slot 14 with the value */
 void IBuildingRole::ForwardSlot14(int value)
 {
-    ((void (CC_THISCALL *)(void *, int))VFUNC(this, 14))(this, value);
+    CallSlot14(value);
 }
 
 /* 0x41CF80 (thiscall, two arguments; ret 8): virtual slot 18, empty */
@@ -1014,7 +1014,7 @@ void IBuildingRole::NoOpSlot18(int a, int b)
 bool IBuildingRole::ForwardSlot18(int a, int b)
 {
     (void)b;
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 18))(this, a, 0);
+    CallSlot18(a, 0);
     return true;
 }
 

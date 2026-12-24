@@ -833,8 +833,8 @@ void CInputProcessor::DispatchSelectedKind()
         break;
     case simulation::ObjectKind::Building:
         if (engine::IEventEngine::Current() != nullptr) {
-            void *role = static_cast<simulation::CBuilding *>(obj)->role;
-            ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 22))(role, obj, 0u);
+            game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(obj)->role;
+            role->CallSlot22(obj, 0);
         }
         break;
     default:
@@ -1245,8 +1245,8 @@ bool CInputProcessor::SelectNextBuilding(const engine::CEvn_Event &event, uint32
     }
     if (building != nullptr && building->kind == simulation::ObjectKind::Building) {
         /* the building role's virtual slot 12 (+0x30) with no arguments (original: call [edx + 0x30]) */
-        void *role = static_cast<simulation::CBuilding *>(building)->role;
-        ((void (CC_THISCALL *)(void *))VFUNC(role, 12))(role);
+        game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(building)->role;
+        role->CallNoOpSlot12();
         SendPosition13(building->pos);
     }
     return false;
@@ -1434,7 +1434,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
         if (firstBuilding == nullptr || firstBuilding->kind != simulation::ObjectKind::Building) {
             continue;
         }
-        void *role = static_cast<const simulation::CBuilding *>(firstBuilding)->role;
+        game::roles::IBuildingRole *const role = static_cast<const simulation::CBuilding *>(firstBuilding)->role;
         const uint32_t buildingId = building->id;
         /* 0x43CB10 (boundary, not a CInputProcessor member; thiscall on the role, one argument: the id; ret 4) */
         const bool paired = S4R_ObjectPairOwnerCheck43CB10(role, buildingId);
@@ -1448,7 +1448,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
             net->Send(&ev);
         }
         /* the first building's role, virtual slot 12 (+0x30), no arguments */
-        ((void (CC_THISCALL *)(void *))VFUNC(role, 12))(role);
+        role->CallNoOpSlot12();
         NotifySelectionReset(0);
         CallForwarder59BB90(this, 0x191, 0);
     }
@@ -1638,8 +1638,8 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
         const uint32_t lastId = (selectedIds.first != nullptr) ? *(selectedIds.last - 1) : 0u;
         ObjectBase *last = CObjectList::Instance()[lastId];
         if (last != nullptr && last->kind == simulation::ObjectKind::Building) {
-            void *role = static_cast<simulation::CBuilding *>(last)->role;
-            ((void (CC_THISCALL *)(void *))VFUNC(role, 12))(role);
+            game::roles::IBuildingRole *role = static_cast<simulation::CBuilding *>(last)->role;
+            role->CallNoOpSlot12();
         }
     }
     DispatchSelectedKind();

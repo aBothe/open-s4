@@ -113,7 +113,7 @@ void CAITaskForceDerived::TimedRetarget() {
         CAINearbyCounts counts;
         CAINearbyCounts::Fill(&counts, x, static_cast<uint32_t>(y), kCountRadius, nibble);
 
-        const int32_t first = ((int32_t(CC_THISCALL *)(void *, const CAINearbyCounts *, int32_t))VFUNC(this, 12))(this, &counts, mask);
+        const int32_t first = Pick(&counts, mask);
         if (first >= 0) {
             const int32_t second =
                 ((int32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))VFUNC(this, 13))(this, first, x, y, 0);

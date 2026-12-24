@@ -504,7 +504,7 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+        CallSlot33(1);
     return left;
 }
 
@@ -536,7 +536,7 @@ int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+        CallSlot33(1);
     return left;
 }
 
@@ -691,7 +691,7 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
 void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 {
     if (settler->HasFlag(game::simulation::ObjectFlags::Selected) || settler->HasFlag(game::simulation::ObjectFlags::SelectedAux))
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, 1);
+        CallSlot33(1);
 
     int st = (int)(int8_t)state;
     if ((unsigned)(st - 6) > 0x1A) {                               /* 0x44878B: the default of the job step */

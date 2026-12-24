@@ -196,9 +196,9 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
             word17C = static_cast<uint16_t>(pile);
     }
     /* virtual slot 30 on this (the object as the argument, 0x429520 for this class: its answer is not used) */
-    ((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj);
+    CallAcquireTarget(obj);
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 }
 
 }
@@ -402,10 +402,10 @@ bool game::roles::buildings::CSmallTempleRole::TargetSlot10NonZero()
 void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     if (active == 1) {
-        if (((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj))
+        if (CallAcquireTarget(obj))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -430,7 +430,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             rec.value = *valueSource;
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
             ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &rec);
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, 1);
+            CallSlot18(obj, 1);
         } else {
             obj->RegisterForLogicUpdate(0x1F);
         }
@@ -455,7 +455,7 @@ CC_THISCALL uint8_t S4R_CSmallTempleRole_TargetSlot10NonZero(game::roles::buildi
 bool game::roles::buildings::CSmallTempleRole::Slot19(game::simulation::ObjectBase *obj, uint32_t id)
 {
     game::simulation::CSettler &settler = *static_cast<game::simulation::CSettler *>(game::simulation::CObjectList::Instance()[id]);
-    ((void (CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 18))(this, obj, 0);
+    CallSlot18(obj, 0);
     if (!NoteEnteredSettler(*this, *obj, id))
         game::statistics::CStatistic::AddClampedAmount(obj->Player());
     HideEnteredSettler(settler);

@@ -91,12 +91,12 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
 {
     /* the object's flag 0x200 makes the role call its slot 22 (the original SEH frame at 0x430F80) with (obj, 1) first */
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     unsigned state = active;
     if (state == 1) {
         /* the state 1 waits for the role's slot 30 (0x430F13): on true it goes to state 3, else it sets the task only */
-        if (((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj)) {
+        if (CallAcquireTarget(obj)) {
             active = 3;
             return;
         }
@@ -151,7 +151,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
     obj->RegisterForLogicUpdate(2);
     flag17C = 0;
     if (obj->HasFlag(ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 }
 
 /* 0x430D90 (thiscall, one argument: the object; ret 4): virtual slot 7 */

@@ -277,7 +277,7 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
         InsertOneWord(reinterpret_cast<uint8_t *>(this) + 0x180, idsEnd, static_cast<int>(pile));
     }
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
     if (obj->HasFlag(game::simulation::ObjectFlags::Working)) {
         /* the local object of the original: vptr 0x5C2524, 8, 0, the owner id, 0, 0 (its type is not known) */
         struct {
@@ -419,7 +419,7 @@ int32_t StepFreeCount(const game::simulation::ObjectBase *object)
 /* the slot-14 call of the barrack (virtual slot 14, thiscall, one argument; the result is an index) */
 int32_t StepSlot14(game::roles::buildings::CBarrackRole *self, int32_t arg)
 {
-    return ((int32_t(CC_THISCALL *)(void *, int32_t))VFUNC(self, 14))(self, arg);
+    return static_cast<int32_t>(self->CallSlot14(arg));
 }
 
 /* the part of 0x41DB60 under the flag 0x1000, from 0x41DB98 to the tail: returns where the original goes to its tail */
@@ -583,7 +583,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
 void game::roles::buildings::CBarrackRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
-        ((void(CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
     if (obj->HasFlag(game::simulation::ObjectFlags::Working))
         StepUnderFlag(this, obj);
     /* the tail: one step of the game's random generator; the object is registered with 13 or 15 */

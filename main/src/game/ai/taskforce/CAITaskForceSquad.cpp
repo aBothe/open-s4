@@ -127,7 +127,7 @@ uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
 
 static void CallSlot11(CAITaskForce *tf, uint32_t value)
 {
-    reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(tf, 11))(tf, static_cast<int32_t>(value));
+    tf->SetCurrent(static_cast<int32_t>(value));
 }
 
 /* 0x516650 (thiscall, three stack arguments, ret 0xC): the object flags, the slot 11 call with -1, the state reset and a

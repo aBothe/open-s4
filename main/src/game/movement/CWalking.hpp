@@ -66,6 +66,25 @@ public:
     static game::map::CellIndex CellOf(game::map::MapPosition pos);
     /* the walker's virtual slot 5 (CellFlagClear), its low byte: non-zero when the cell is free */
     int CallCellFlagClear(int cell);
+    /* virtual dispatchers of the other slots (the subclasses override them; the base bodies are the methods below).
+       Each keeps the argument and return types of its call sites. */
+    /* slot 4 (Scan), two arguments, ret 8 */
+    int CallScan(int a, int b) { return ((int (CC_THISCALL *)(void *, int, int))VFUNC(this, 4))(this, a, b); }
+    /* slot 6 (CellClosed): the raw result; the callers keep the low byte */
+    int CallCellClosed(int cell) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 6))(this, cell); }
+    /* slot 7 (RecordValue) */
+    int CallRecordValue(int index) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 7))(this, index); }
+    /* slot 13 (Priority), one argument */
+    int CallPriority(int a) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, a); }
+    /* slot 15 (Kind), no argument */
+    int CallKind() { return ((int (CC_THISCALL *)(void *))VFUNC(this, 15))(this); }
+    /* slot 16 (RecordIndex) */
+    int CallRecordIndex(int cell) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 16))(this, cell); }
+    /* slot 17 (Search), three arguments, ret 0xC */
+    int CallSearch(int start, int goal, uint8_t *out)
+    {
+        return ((int (CC_THISCALL *)(void *, int, int, uint8_t *))VFUNC(this, 17))(this, start, goal, out);
+    }
     /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,
        see CWalking_Dump.cpp */
     void Dump(msvc6::OStream &os);

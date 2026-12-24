@@ -154,7 +154,7 @@ void CAIPlayerAI::Tick()
     ApplyNodes();
 
     void *tickPart = reinterpret_cast<char *>(this) + kTickPart;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(tickPart, 1))(tickPart, tick, 0x1FF);
+    reinterpret_cast<game::ai::agents::CAIScheduler *>(tickPart)->DispatchTick(tick, 0x1FF);
 
     const int32_t count = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + kListCount);
     void **items = reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kListItems);

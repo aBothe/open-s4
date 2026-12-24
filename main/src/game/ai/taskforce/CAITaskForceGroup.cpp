@@ -37,12 +37,11 @@ void CAITaskForceGroup::DtorBody() {
 /* 0x514D00: for each list, the first task force is saved with its next one, then deleted through slot 2 with flag 1
    (the deletion unlinks it again, so the list head changes; the saved next pointer is what the loop follows) */
 void CAITaskForceGroup::ClearAll() {
-    using ScalarDtorFn = CAITaskForce *(CC_THISCALL *)(CAITaskForce *, uint32_t);
     for (int type = 0; type < kTaskForceTypeCount; ++type) {
         CAITaskForce *node = lists[type];
         while (node) {
             CAITaskForce *next = node->listNext;
-            reinterpret_cast<ScalarDtorFn>(VFUNC(node, 2))(node, 1);
+            node->DispatchScalarDtor(1);
             node = next;
         }
     }

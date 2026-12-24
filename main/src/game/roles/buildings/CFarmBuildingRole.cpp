@@ -64,11 +64,11 @@ void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CB
 void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
+        CallSlot22(obj, 1);
 
     switch (active) {
     case 1:
-        if (reinterpret_cast<bool (CC_THISCALL *)(void *, void *)>(VFUNC(this, 30))(this, obj))
+        if (CallAcquireTarget(obj))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -96,19 +96,18 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
         game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
         const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(target, 10))(target);
-        if (slot10 < 8 && reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 0)) {
+        if (slot10 < 8 && CallSearchCandidate(obj, 0)) {
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), field10};
             reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t, 20))(t, &event);
-            reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 18))(
-                this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
+            CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
             break;
         }
 
         /* the second store of field20, then slot 26 with the flag 1 */
         field20 = *reinterpret_cast<const uint32_t *>(record + 8);
-        if (!reinterpret_cast<bool (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 26))(this, obj, 1)) {
+        if (!CallSearchCandidate(obj, 1)) {
             obj->RegisterForLogicUpdate(0x1F);
             break;
         }
@@ -132,8 +131,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *t2 = CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helperResult), field10};
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t2, 20))(t2, &event);
-        reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 18))(
-            this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
+        CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
         break;
     }
     default:
@@ -183,7 +181,7 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 
     obj->RegisterForLogicUpdate(2);
     if (obj->HasFlag(ObjectFlags::Selected))
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 0);
+        CallSlot22(obj, 0);
 }
 
 /* 0x42FF50 (thiscall, two arguments: the object and the object id; ret 8): virtual slot 19, the start of the farm's work on the
@@ -207,8 +205,7 @@ bool CFarmBuildingRole::Slot19(game::simulation::ObjectBase *obj, int id)
         obj->RegisterForLogicUpdate(0x1F);
     }
     active = 2;
-    reinterpret_cast<void (CC_THISCALL *)(void *, int, uint8_t)>(VFUNC(this, 18))(
-        this, static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 0);
+    CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 0);
     return true;
 }
 

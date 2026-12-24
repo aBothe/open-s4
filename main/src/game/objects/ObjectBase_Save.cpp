@@ -13,7 +13,7 @@ namespace game::simulation {
 /* 0x408740 (thiscall, one argument: the stream; ret 4): the stamp of the object; see ObjectBase.hpp. Slot 0 is called first. */
 void ObjectBase::WriteStamp(msvc6::OStream &stream)
 {
-    int value = ((int (CC_THISCALL *)(void *))VFUNC(this, 0))(this);
+    int value = RunStampValue();
     stream << ' ';
     stream << (unsigned)value;   /* the import at 0x5C14E4 is operator<<(unsigned int), not the int overload */
     stream << ' ';

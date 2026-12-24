@@ -52,32 +52,10 @@ game::map::CellIndex CWalking::CellOf(game::map::MapPosition at)
     return game::map::Landscape::Get().Index(at);
 }
 
-/* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
-static int VCallScan(CWalking *w, int a, int b)                /* slot 4, ret 8 */
-{
-    return ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, a, b);
-}
 int CWalking::CallCellFlagClear(int cell)           /* slot 5, ret 4: a bool in al, the original tests al */
 {
     return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 5))(this, cell) & 0xFF;
 }
-static int VCallRecordValue(CWalking *w, int index)            /* slot 7, ret 4 */
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, index);
-}
-static int VCallSlot13(CWalking *w, int a)                     /* slot 13, ret 4 */
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 13))(w, a);
-}
-static int VCallRecordIndex(CWalking *w, int cell)             /* slot 16, ret 4 */
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 16))(w, cell);
-}
-static int VCallSearch(CWalking *w, int start, int goal, uint8_t *out)   /* slot 17, ret 0xC: the search */
-{
-    return ((int (CC_THISCALL *)(void *, int, int, uint8_t *))VFUNC(w, 17))(w, start, goal, out);
-}
-
 /* the waypoint is one step away and the walker on the next cell is entitled to it (0x523F9C to 0x523FFF): true when
    the state becomes 9 (the caller stops the step); false when the waypoint check failed */
 static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
@@ -170,7 +148,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
         if (count > 0x10) {              /* 0x52458A: the scan (slot 4) with state 7 */
             w->stepCount = 0;
             w->SetState(7);
-            ret = VCallScan(w, f.arg, 0);
+            ret = w->CallScan(f.arg, 0);
             return true;
         }
         if (count <= 2) {                /* 0x523F9C */
@@ -224,7 +202,7 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
 static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 {
     const game::map::MapPosition target = (static_cast<int>(w->nextPos) == static_cast<int>(w->goal14)) ? w->goal : w->nextPos;   /* 0x5243A6 */
-    int ok = VCallSearch(w, f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
+    int ok = w->CallSearch(f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
     if (ok == 0) {                       /* 0x524466 */
         if (f.noPathOnce) {              /* 0x524480 */
             w->SetState(1);
@@ -271,13 +249,13 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                 int members = 0;
                 int big = 0;
                 for (CWalking *m = w->linkNext; m != 0; m = m->linkNext) {
-                    if (VCallSlot13(m, 0) >= 6)
+                    if (m->CallPriority(0) >= 6)
                         big++;
                     members++;
                 }
                 if (big > (members >> 2)) {   /* 0x524251 */
                     w->word44 = -1;      /* 0x5246B6 */
-                    ret = VCallScan(w, f.arg, 0) | 0x10;
+                    ret = w->CallScan(f.arg, 0) | 0x10;
                     return true;
                 }
             }
@@ -298,11 +276,11 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
     }
     /* 0x5242A3: the records of the argument's cell and of the next position's cell */
     const game::map::CellIndex argCell = CWalking::CellOf(f.arg);
-    int v1 = VCallRecordValue(w, argCell);      /* slot 7 */
-    int v2 = VCallRecordIndex(w, argCell);      /* slot 16 */
+    int v1 = w->CallRecordValue(argCell);      /* slot 7 */
+    int v2 = w->CallRecordIndex(argCell);      /* slot 16 */
     const game::map::CellIndex nextCell = CWalking::CellOf(w->nextPos);
-    int v16 = VCallRecordIndex(w, nextCell);
-    if (VCallRecordValue(w, nextCell) != v1) {  /* 0x5242F8 */
+    int v16 = w->CallRecordIndex(nextCell);
+    if (w->CallRecordValue(nextCell) != v1) {  /* 0x5242F8 */
         w->SetState(8);
         return false;
     }
@@ -341,8 +319,8 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             return false;
         }
         const game::map::CellIndex nc = CWalking::CellOf(w->nextPos);
-        v16 = VCallRecordIndex(w, nc);
-        if (VCallRecordValue(w, nc) != v1) {
+        v16 = w->CallRecordIndex(nc);
+        if (w->CallRecordValue(nc) != v1) {
             w->SetState(8);
             return false;
         }
@@ -359,7 +337,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
     }
     switch (st) {
     case 0:                              /* 0x5244B8 */
-        ret = VCallScan(w, f.arg, 0) | 0x10;
+        ret = w->CallScan(f.arg, 0) | 0x10;
         return true;
     case 1:                              /* 0x5244CD */
         w->word44 = 0;
@@ -367,7 +345,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x48;
         return true;
     case 2:                              /* 0x5244E6 */
-        ret = VCallScan(w, f.arg, 0) | 0x50;
+        ret = w->CallScan(f.arg, 0) | 0x50;
         return true;
     case 3: {                            /* 0x5244FB */
         CWalking *next = w->linkNext;
@@ -393,7 +371,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x28;
         return true;
     case 5:                              /* 0x524575 */
-        ret = VCallScan(w, f.arg, 0) | 0x30;
+        ret = w->CallScan(f.arg, 0) | 0x30;
         return true;
     case 6:                              /* 0x523F33 */
         return State6(w, f, ret);

@@ -45,6 +45,12 @@ public:
      * capacity (the same as TakeHeadEntry, with savedHead). */
     void *TakeSavedEntry();
 
+    /* virtual dispatchers of slots 4, 5 and 6 for the owners of this base (CLogicRingBuffer::DrainSaved): they keep the
+       vtable and the return types of the call sites (slot 5 returns the eax of the call, the callers keep its low byte) */
+    void CallSaveHead() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+    uint32_t CallSavedHeadIsNotTail() { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this); }
+    void *CallTakeSavedEntry() { return reinterpret_cast<void *(CC_THISCALL *)(void *)>(VFUNC(this, 6))(this); }
+
     void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
     uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */
     uint32_t head;       /* +0x08: the index of the next entry to take (0x4E7340 writes it) */

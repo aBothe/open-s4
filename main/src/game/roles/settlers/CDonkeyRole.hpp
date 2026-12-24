@@ -96,6 +96,12 @@ public:
        reproduced: its FuncInfo has no try block, and it only destroys the local event while unwinding. */
     bool Slot33(bool flag);
 
+    /* virtual slot 33 (Slot33, the rebuilt member is the donkey's body): the call sites pass an int and ignore the result */
+    void CallSlot33(int flag)
+    {
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, flag);
+    }
+
     /* 0x449490 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the event handler. Types 7 and 9
        release the targets at words +0x4A and +0x4C; type 10 sends the goal of the two targets; type 11 takes the job of the
        event's object. The other types are reported unless the settler's flag 0x20000000 is set. No try block in the original. */

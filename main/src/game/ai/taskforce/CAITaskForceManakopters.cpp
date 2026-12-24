@@ -28,8 +28,7 @@ namespace game::ai::taskforce {
 /* 0x517E20 (vtable slot 8, thiscall, three stack arguments, ret 0xC; returns a bool): the manakopter kind assignment. */
 uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t id, uint32_t bits) {
     SetObjectFlags(kind, id, bits);
-    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, -1);
+    SetCurrent(-1);
     byte35 = 0;
     byte36 = 0;
     SetState(1);
@@ -42,7 +41,7 @@ uint8_t CAITaskForceManakopters::AssignKindManakopters(uint32_t kind, uint32_t i
         return 1;
     case 1:
         SetFlag2000();
-        reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        SetCurrent(static_cast<int32_t>(id));
         byte35 = 0x6D;
         byte36 = 0;
         SetState(8);

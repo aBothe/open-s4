@@ -152,17 +152,17 @@ void game::simulation::CCatapult::LoadFromNeighbourPile()
     game::simulation::ObjectBase *pileObj = game::simulation::CObjectList::Instance()[id];
     game::simulation::CPile *pile = static_cast<game::simulation::CPile *>(pileObj);
     const int32_t freeCount = static_cast<int32_t>(pile->amountByte) - static_cast<int32_t>(pile->byte46);
-    const int32_t constant = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const int32_t constant = RunConstantFour();
     int32_t take = constant * freeCount;
     const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(ammoCount);
-    const int32_t divisor = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const int32_t divisor = RunConstantFour();
     int32_t count = take / divisor;
     if (take > room) {
-        const int32_t divisor2 = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+        const int32_t divisor2 = RunConstantFour();
         count = room / divisor2;
     }
     pile->TakeAmount(count);
-    const int32_t scale = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const int32_t scale = RunConstantFour();
     ammoCount = static_cast<uint8_t>(ammoCount + static_cast<uint8_t>(scale * count));
 }
 
@@ -246,11 +246,11 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
 
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(found)];
     int32_t limit = static_cast<int32_t>(typeData->ammoCapacity54) - static_cast<int32_t>(ammoCount);
-    const uint32_t objTerm = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
-    const uint32_t classTerm = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const uint32_t objTerm = obj->RunGetHealth();
+    const uint32_t classTerm = static_cast<uint32_t>(RunConstantFour());
     if (static_cast<uint32_t>(limit) >= objTerm * classTerm) {
-        const uint32_t again = ((uint32_t(CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
-        const uint32_t classAgain = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+        const uint32_t again = obj->RunGetHealth();
+        const uint32_t classAgain = static_cast<uint32_t>(RunConstantFour());
         limit = static_cast<int32_t>(again * classAgain);
     }
 
@@ -258,7 +258,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     const uint32_t objPos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     game::simulation::ObjectBase *const hit = game::simulation::ClaimNearestFlaggedInCellPair(
         4, player, objPos & 0xFFFFu, static_cast<int32_t>(objPos) >> 16, ownX, static_cast<uint32_t>(ownY), &out);
-    const uint32_t scaleOut = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const uint32_t scaleOut = static_cast<uint32_t>(RunConstantFour());
     const int32_t scaled = static_cast<int32_t>(scaleOut * out);
     if (scaled < limit)
         limit = scaled;
@@ -269,7 +269,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
         static_cast<game::simulation::CPile *>(obj)->AddEntry(static_cast<int>(hit->id), 1, 2);
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 41))(this, static_cast<uint32_t>(hit->id));
     }
-    const int32_t divisor = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this));
+    const int32_t divisor = RunConstantFour();
     const int32_t quotient = limit / divisor;
 
     game::tasks::CEntityEvent event;
@@ -279,7 +279,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
     event.data0 = quotient;
     event.data1 = found;
     event.data2 = static_cast<int>(id);
-    ((void(CC_THISCALL *)(void *, void *))VFUNC(hit, 20))(hit, &event);
+    hit->RunPostEvent(&event);
     return hit->id;
 }
 
@@ -343,7 +343,7 @@ void game::simulation::CCatapult::Slot47()
             ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixinPtr, 0))(mixinPtr, this, 0xFFFFFFFFu, 0u);
         }
     }
-    ((void(CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+    RunStepWalk();
 }
 
 void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self)
@@ -363,7 +363,7 @@ uint32_t game::simulation::CCatapult::RatioTableEntry()
     if (divisor == 0) {
         return 0;
     }
-    const uint32_t v = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 10))(this);
+    const uint32_t v = RunGetHealth();
     const uint32_t q = (7u * v) / divisor;
     const uint32_t idx = (q <= 7u) ? 7u - q : 0u;
     return *reinterpret_cast<uint32_t *>(0x62C1F0u + 4u * idx);
@@ -456,7 +456,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCatapult_StepAndDraw(game::simula
 void game::simulation::CCatapult::AccumulateStep(uint32_t unusedA)
 {
     (void)unusedA;
-    const uint32_t value = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 10))(this);
+    const uint32_t value = RunGetHealth();
     const VehicleTypeData *rec = typeData;
     if (value < rec->maxHealth30) {
         const uint8_t step = *reinterpret_cast<const uint8_t *>(0x732BB0u);
@@ -486,7 +486,7 @@ void game::simulation::CCatapult::Slot36()
         lastTickD0 = edi;
     }
     const bool reached = edi >= dword70;
-    const uint8_t slotResult = ((uint8_t(CC_THISCALL *)(void *))VFUNC(this, 51))(this);
+    const uint8_t slotResult = static_cast<uint8_t>(RunHasByte6B());
     uint32_t flags = (slotResult != 0 ? 0u : 2u) | (reached ? 0u : 1u);
     if (this->HasNoFlag(ObjectFlags::Held)) {
         mixin.StepState(this, edi, flags);
@@ -503,7 +503,7 @@ void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self)
 void game::simulation::CCatapult::Slot33(uint32_t unusedA, uint32_t factor)
 {
     (void)unusedA;
-    const uint32_t constant = ((uint32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    const uint32_t constant = static_cast<uint32_t>(RunConstantFour());
     const uint8_t product = static_cast<uint8_t>(static_cast<uint8_t>(constant) * static_cast<uint8_t>(factor));
     mixin.targetId = 0;
     ammoCount = static_cast<uint8_t>(ammoCount + product);
@@ -551,7 +551,7 @@ void game::simulation::CCatapult::ConvertEventIntoGoal(game::tasks::CEntityEvent
                     local.data0 = static_cast<int32_t>(id);
                     local.data1 = value;
                     local.data2 = 0;
-                    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+                    obj->RunPostEvent(&local);
                     mixin.targetId = 0;
                 }
             }
@@ -598,7 +598,7 @@ void game::simulation::CCatapult::Slot56(uint32_t objectId)
     local.data0 = static_cast<int32_t>(id);
     local.data1 = value;
     local.data2 = 0;
-    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+    obj->RunPostEvent(&local);
     mixin.targetId = 0;
 }
 

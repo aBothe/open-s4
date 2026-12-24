@@ -3,6 +3,7 @@
    (ObjectBase::aiMember). The record leaves its task force (the owner's slot 6) and its entity info is deleted (the info's slot 0
    with 1); both pointers are cleared. Checked: checkrets 0 mismatches. */
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
@@ -13,12 +14,12 @@ namespace game::ai::taskforce {
 void CAITaskForceMember::Release()
 {
     if (owner) {
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(owner, 6))(owner, this);
+        owner->DispatchRemoveChild(this);
         owner = nullptr;
     }
 
     if (info) {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(info, 0))(info, 1);
+        info->DispatchScalarDtor(1);
         info = nullptr;
     }
 }
@@ -45,7 +46,7 @@ entities::CAIEntityInfoEx *CAITaskForceMember::SetInfo(uint32_t kind)
         const entities::CAIEntityInfoTower *current = reinterpret_cast<const entities::CAIEntityInfoTower *>(info);
         if (static_cast<uint32_t>(current->kind) == kind)
             return info;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(info, 0))(info, 1);
+        info->DispatchScalarDtor(1);
         info = nullptr;
     }
     info = entities::CAIEntityInfoTower::Create(kind);

@@ -434,7 +434,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     reinterpret_cast<CAIPlayerAI *>(this)->ApplyNodes();
 
     void *scheduler = base + kSlot4Scheduler;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(scheduler, 1))(scheduler, tick, 0x1FF);
+    reinterpret_cast<game::ai::agents::CAIScheduler *>(scheduler)->DispatchTick(tick, 0x1FF);
     if (count > 0) {
         void *item = *reinterpret_cast<void **>(base + kListItems);
         ((void (CC_STDCALL *)(void *))VFUNC(item, 1))(item);
