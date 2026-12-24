@@ -79,6 +79,10 @@ public:
     /* 0x562B90 (cdecl, no arguments; ret 0; eax = true): control 0x3C9 gets the empty text and is hidden, the engine renders, the menu
      * list gets four rows (controls 0x3BE..0x3C5), then CMenuItemList::Refresh at the scroll position 0xA30C84. */
     static bool ShowMenuRows4();
+    /* 0x562A00 (cdecl, no arguments; ret 0; no result): nothing when the text manager does not exist (0xA32A3C). Otherwise control 0x3C9 of
+     * the menu dialog is hidden, four rows (controls 0x3BE..0x3C5, the item fields left 0 here) go to the menu list, CMenuItemList::Refresh
+     * runs at the scroll position 0, and the edit properties of control 0x3C9 are set to 0x60 and 0x7F. */
+    static void ShowMenuEditRows();
     /* 0x562C70 (cdecl, two stack arguments: the control 0x3BE..0x3C1 and the flag; ret 0): the font template of the controls 0x3BE..0x3C1
      * of the menu dialog. The font is 10 for a set flag, else 9. A control gets it when its font (0xA18284, 0xA18294, 0xA182A4 or 0xA182B4
      * by index) equals the font of the given control (0 when the control is outside 0x3BE..0x3C1). */
@@ -151,6 +155,7 @@ CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_Construct(CGuiEventHandler *s
 bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);                                             /* 0x554500 */
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3();                                                            /* 0x562AD0 */
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4();                                                            /* 0x562B90 */
+void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows();                                                         /* 0x562A00 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag);                          /* 0x56D5F0 */
 

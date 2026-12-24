@@ -153,6 +153,22 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t s
     return object->Construct(parent, sectorId);
 }
 
+/* 0x507A60 (cdecl, no arguments; ret 0): InitPool (see the header). The loop writes the nodes 1 to 510 in index order, as the original does. */
+void CAIEcoSectorAIEx::InitPool()
+{
+    PoolHead() = 0;
+    int32_t *first = PoolNode(0);
+    first[1] = -1;
+    first[2] = 1;
+    for (int32_t n = 1; n <= 510; ++n) {
+        int32_t *node = PoolNode(n);
+        node[1] = n - 1;
+        node[2] = n + 1;
+    }
+    GAME_VAR(int32_t, 0x007D890Cu) = 0x1FE; /* node 511, the last one: prev 510 */
+    GAME_VAR(int32_t, 0x007D8910u) = -1;    /* node 511: next */
+}
+
 /* 0x507BA0 (thiscall, no arguments; ret 0): the destructor body (see the header). The item vector's copy loop of the original runs
    from the begin to the end, and both are the same value at its start, so it never copies: only the end is set to the begin. */
 void CAIEcoSectorAIEx::DtorBody()
@@ -226,4 +242,9 @@ CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINor
 bool CC_THISCALL S4R_CAIEcoSectorAIEx_PairIsValid(const CAIEcoSectorAIEx *self)
 {
     return self->PairIsValid();
+}
+
+void CC_CDECL S4R_CAIEcoSectorAIEx_InitPool(void)
+{
+    CAIEcoSectorAIEx::InitPool();
 }

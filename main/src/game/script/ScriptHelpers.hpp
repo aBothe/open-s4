@@ -67,6 +67,8 @@ int  CC_CDECL S4R_LuaStatValueC(void);              /* 0x486960 */
 int  CC_CDECL S4R_LuaKind1ByAttackerTotal(void);    /* 0x486A20 */
 void CC_CDECL S4R_LuaSetFogFlag(void);              /* 0x486AA0 */
 void CC_CDECL S4R_LuaSelectControl(void);           /* 0x486EF0 */
+void CC_CDECL S4R_LuaReleaseSettler(void);          /* 0x47FD60 (ScriptGameGetters.cpp) */
+void CC_CDECL S4R_LuaPlayerKindCount(void);         /* 0x480010 (ScriptGameGetters.cpp) */
 }
 
 #endif

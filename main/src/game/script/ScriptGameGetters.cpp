@@ -25,6 +25,10 @@
 #include "game/map/CFogging.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/script/ScriptIntArgument.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
+#include "game/ai/CAIMain.hpp"
 
 #define lua_pushnumber lua::PushNumber
 #define lua_getparam   lua::GetParam
@@ -273,6 +277,34 @@ void CC_CDECL S4R_LuaSelectControl(void)
     int y = ReadIntArg(holder, 2);
     if (x >= 0 && x < 0x4E && y > 0 && y < 0xB8B)
         engine::IGuiEngine::Current()->SelectControl(x, y, true);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x47FD60 (cdecl, one argument; ret 0): the object of the id (argument 1, truncated like _ftol) is released through
+   CMapObjectMgr::ReleaseId (0x455550) when it is a settler (kind byte +0x0A is 1); nothing for an empty id or another kind.
+   The name is a guess. */
+void CC_CDECL S4R_LuaReleaseSettler(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int32_t id = ReadIntArgument(holder, 1);
+    const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[(uint32_t)id];
+    if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler)
+        game::simulation::CMapObjectMgr::ReleaseId(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x480010 (cdecl, two arguments: the player and the kind; ret 0): pushes the counter of the kind for the player
+   (CAIMain::PlayerKindCount, 0x508EE0) as a number when the player is 1 to the player count (signed compare, 0x7D207C);
+   pushes 0 otherwise. The kind is not range-checked, as in the original. The name is a guess. */
+void CC_CDECL S4R_LuaPlayerKindCount(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int32_t player = ReadIntArgument(holder, 1);
+    int32_t kind = ReadIntArgument(holder, 2);
+    if (player >= 1 && player < game::CPlayerManager::NumPlayers() + 1)
+        PushNumber(holder, (double)(int32_t)game::ai::CAIMain::PlayerKindCount((uint32_t)player, (uint32_t)kind));
+    else
+        PushNumber(holder, 0.0);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -21,6 +21,10 @@ class CAIPlayerAI {
 public:
     /* head of the free list of the nodes (692 bytes each, from 0x7D9074; the next index at +4), -1 when empty (global 0x7D9070) */
     static int32_t &ReleaseHead() { return GAME_VAR(int32_t, 0x007D9070); }
+    /* 0x50C4C0 (cdecl, no arguments; ret 0): InitPool (the name is a guess). Builds the free list of the nodes (692 bytes each, from
+     * 0x7D9074; the head at 0x7D9070 is 0): node 0 has field a -1 and next 1; nodes 1 to 7 have a = n - 1 and next = n + 1 (+0 and +4);
+     * node 8, the last one, has a = 7 (0x7DA614) and next = -1 (0x7DA618). */
+    static void InitPool();
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50D520 (slot 0), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
@@ -150,6 +154,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Tick(game::ai::players::CAIPlayerAI *self);     
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self);                             /* 0x50D510 (slot 5, ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_Event(game::ai::players::CAIPlayerAI *self, int32_t type, int32_t a, int32_t b, int32_t c); /* 0x50C520 (ret 0x10) */
 void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);                             /* 0x50C890 (slot 3, ret 4) */
+void CC_CDECL S4R_CAIPlayerAI_InitPool(void);                                                                /* 0x50C4C0 (cdecl, ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */

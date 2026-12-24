@@ -37,6 +37,9 @@ public:
     static CAIEcoSectorAIEx *Create(CAINormalSectorAI *parent, uint32_t sectorId);
     /* 0x7D2938: the head of the free pool of these objects (int32; a negative index is an empty pool); see AI_ECO_POOL_BASE in the .cpp */
     static int32_t &PoolHead() { return GAME_VAR(int32_t, 0x007D2938u); }
+    /* 0x507A60 (cdecl, no arguments; ret 0): InitPool. Builds the free list of the pool at 0x7D2938 (48-byte nodes): the head is node 0;
+     * node 0 has prev -1 and next 1; nodes 1 to 510 have prev n - 1 and next n + 1 (the node's +4 and +8). Node 511, the last one, has prev 510 (0x7D890C) and next -1 (0x7D8910). */
+    static void InitPool();
     /* 0x507BA0 (thiscall, no arguments; ret 0): the body of the destructor. Sets the vtable 0x5F6108; releases the owned object at
      * +0x2C (its vtable slot 0, stdcall with the object) and the one at +0x28 (its vtable slot 1, thiscall with flag 1); then clears
      * the item vector (end = begin, the count +0x14 zero) and frees its block (begin). The original's exception frame is not
@@ -76,5 +79,6 @@ void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(game::ai::sectors::CAIEcoSectorAI
 game::ai::sectors::CAIEcoSectorAIEx *CC_THISCALL S4R_CAIEcoSectorAIEx_Construct(game::ai::sectors::CAIEcoSectorAIEx *self, game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507AC0 (thiscall, ret 8) */
 game::ai::sectors::CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507D00 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAIEcoSectorAIEx_PairIsValid(const game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507E10 (thiscall, ret 0) */
+void CC_CDECL S4R_CAIEcoSectorAIEx_InitPool(void); /* 0x507A60 (cdecl, ret 0) */
 
 #endif

@@ -67,4 +67,23 @@ void CC_CDECL S4R_RefreshGoodsSelection(void);
    goods keys are stored in the table 0xA18158 (index = key, 42 keys). */
 void CC_CDECL S4R_InitGoodsControlTable(void);
 
+/* 0x554890 (dialog 9), 0x557BD0 (dialog 0xA), 0x555C10 (0xB), 0x55A420 (0xC) and 0x5590C0 (0xD) (cdecl, four arguments: value1, value2,
+   ctrl1, ctrl2; ret 0): the same body as S4R_SetRowValueTexts, on the dialog of the name. */
+void CC_CDECL S4R_SetRowValueTextsDialog9(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
+void CC_CDECL S4R_SetRowValueTextsDialog10(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
+void CC_CDECL S4R_SetRowValueTextsDialog11(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
+void CC_CDECL S4R_SetRowValueTextsDialog12(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
+void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
+
+/* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Texts 0x370 on control 0x171 and the
+   text pointer 0x7B4400 (or the empty string) on control 0x172, both of dialog 0x23. */
+void CC_CDECL S4R_RefreshDialog23Texts(void);
+
+/* 0x55EE80 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). The labels of dialog 1 get "0" and "0%". */
+void CC_CDECL S4R_RefreshDialog1Zeros(void);
+
+/* 0x55E5C0 (cdecl, no arguments; ret 0): nothing outside a game (the pointer at 0xA32A04 is NULL). The in-game save dialog 0x21: the
+   names of the saves at the scroll position, ten rows, and the enable flags of 0x39D and 0x39E when there are more than ten saves. */
+void CC_CDECL S4R_RefreshInGameSaveRows(void);
+
 #endif

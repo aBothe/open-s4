@@ -29,6 +29,17 @@ public:
     /* 0x55CB60 (cdecl, no arguments; ret): when the pointer at 0xA32A3C is set, control 0x286 of dialog 0x4D gets the text 0x7FA
        of the text table, and controls 0x29E and 0x29F get the fixed buffers 0x661720 and 0x66171C. */
     static void RefreshTexts();
+
+    /* 0x55CBC0 (cdecl, no arguments; ret): seven rows of dialog 0x4D. Row k: the record at 0x7949B8 + 12k holds (stat index, valueA,
+       valueB); the record at 0x6019F4 + 12k holds (ctrlA, ctrlB, image control). ctrlA gets font 1 when A > B, else 2; ctrlB gets font 1
+       when A < B, else 2. Both get their value as "%u"; the image control gets the image of 0x572190(index)
+       with image2 0, and the tooltip ids of the index (the first two dwords of its 20-byte record at 0x6016A4) on it. */
+    static void RefreshCountRows();
+
+    /* 0x55CD00 (GuiDialogProc of dialog 0x4D, cdecl, three arguments: event, control, param; ret; returns al): false when the event engine
+       (0xA32A10) does not exist. Events above 9 return true. 0 (open): RefreshTexts and RefreshCountRows. 1 (hover): GuiSound 1 when bit
+       16 of the control is set, else 0. 8: the plain tooltip of the text id param (-1: empty). 9: the ext tooltip. Others: true. */
+    static bool DialogProc(int32_t event, int32_t ctrl, int32_t param);
 };
 
 } /* namespace game::info */
@@ -42,5 +53,7 @@ void CC_CDECL S4R_CInfoPanel_RowDialog12(int32_t index, uint8_t blank);  /* 0x55
 void CC_CDECL S4R_CInfoPanel_RefreshSliders();                           /* 0x55D700 */
 void CC_CDECL S4R_CInfoPanel_RefreshImages();                            /* 0x55D990 */
 void CC_CDECL S4R_CInfoPanel_RefreshTexts();                             /* 0x55CB60 */
+void CC_CDECL S4R_CInfoPanel_RefreshCountRows();                         /* 0x55CBC0 */
+bool CC_CDECL S4R_CInfoPanel_DialogProc(int32_t event, int32_t ctrl, int32_t param); /* 0x55CD00 */
 
 #endif

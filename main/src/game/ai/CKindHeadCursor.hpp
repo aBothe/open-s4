@@ -28,6 +28,15 @@ public:
     /* 0x50C0A0 (thiscall; ret 0): NextWordHead. The same walk, with the first object of a kind from the word table at 0x732058. */
     uint32_t NextWordHead();
 
+    /* 0x50BD90 (thiscall; ret 0): BeginSettler. Start (CBitCursor::Start) picks the first player; when there is none, value and found
+       are 0 and the result is 0. Otherwise value = kind, found = CSettlers::Lookup(player, kind), and when that is 0 the result is
+       NextSettler(). Returns found (the value the original leaves in eax). */
+    uint32_t BeginSettler();
+
+    /* 0x50C060 (thiscall; ret 0): BeginWordHead. The same start, with found = the word table entry (kind + 6 * player) and
+       NextWordHead() when that is 0. */
+    uint32_t BeginWordHead();
+
 private:
     /* the shared walk; headOf(player, kind) gives the first object of a kind (0 when none) */
     template <typename HeadOf>
@@ -40,5 +49,7 @@ static_assert(sizeof(game::ai::CKindHeadCursor) == 0x24, "CKindHeadCursor is the
 
 uint32_t CC_THISCALL S4R_CKindHeadCursor_NextSettler(game::ai::CKindHeadCursor *self); /* 0x50BDD0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CKindHeadCursor_NextWordHead(game::ai::CKindHeadCursor *self); /* 0x50C0A0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginSettler(game::ai::CKindHeadCursor *self); /* 0x50BD90 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginWordHead(game::ai::CKindHeadCursor *self); /* 0x50C060 (thiscall, ret 0) */
 
 #endif

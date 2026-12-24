@@ -263,6 +263,27 @@ bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4()
     return CGuiEventHandler::ShowMenuRows4();
 }
 
+/* 0x562A00 (cdecl, no arguments; ret 0): see CGuiEventHandler.hpp. The rows are four Row records (dialog, ctrl, ctrlB) in the order of the
+ * original; the item field is not written by the original, so it is 0 here. */
+void CGuiEventHandler::ShowMenuEditRows()
+{
+    if (resources::CTextManager::Current() == nullptr) {
+        return;
+    }
+    const int32_t dialog = MenuDialog();
+    Gui().SetControlVisibility(dialog, 0x3C9, false);
+    const CMenuItemList::Row rows[4] = {
+        {dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}, {dialog, 0x3C1, 0x3C5, 0}};
+    SetMenuRows(4, rows);
+    CMenuItemList::Instance().Refresh(0);
+    Gui().SetEditProperties(dialog, 0x3C9, 0x60, 0x7F);
+}
+
+void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows()
+{
+    CGuiEventHandler::ShowMenuEditRows();
+}
+
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large)
 {
     CGuiEventHandler::SetMenuFonts(control, large);

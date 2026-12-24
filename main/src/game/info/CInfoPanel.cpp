@@ -9,6 +9,8 @@
 #include "game/info/CInfoPanel.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/GuiTooltips.hpp"
 
 namespace game::info {
 
@@ -90,6 +92,60 @@ void CInfoPanel::RefreshTexts()
     engine::IGuiEngine::Current()->SetText(0x4D, 0x29F, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x0066171Cu)));
 }
 
+namespace {
+
+/* the seven rows of dialog 0x4D (CInfoPanel::RefreshCountRows): word w of row k at table + 12k + 4w, and the tooltip ids of a stat index:
+   word w (0 and 1) of the 20-byte record at 0x6016A4 + 20 * index */
+constexpr int32_t kCountRows = 7;
+int32_t &CountRowWord(uintptr_t table, int32_t k, uint32_t w)
+{
+    return *reinterpret_cast<int32_t *>(table + 12u * static_cast<uint32_t>(k) + 4u * w);
+}
+int32_t TooltipTextId(int32_t index, uint32_t w)
+{
+    return *reinterpret_cast<const int32_t *>(0x006016A4u + 20u * static_cast<uint32_t>(index) + 4u * w);
+}
+
+} /* namespace */
+
+/* 0x55CBC0 (cdecl, no arguments; ret): see CInfoPanel.hpp. The order of the calls is the original's. */
+void CInfoPanel::RefreshCountRows()
+{
+    for (int32_t k = 0; k < kCountRows; ++k) {
+        const int32_t index = CountRowWord(0x007949B8u, k, 0);
+        const int32_t valueA = CountRowWord(0x007949B8u, k, 1);
+        const int32_t valueB = CountRowWord(0x007949B8u, k, 2);
+        const int32_t ctrlA = CountRowWord(0x006019F4u, k, 0);
+        const int32_t ctrlB = CountRowWord(0x006019F4u, k, 1);
+        const int32_t imageCtrl = CountRowWord(0x006019F4u, k, 2);
+        const int32_t fontA = valueA > valueB ? 1 : 2;
+        const int32_t fontB = valueA < valueB ? 1 : 2;
+
+        engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+        gui->SetFontTemplate(0x4D, ctrlA, fontA);
+        gui->SetFontTemplate(0x4D, ctrlB, fontB);
+        char buf[32];
+        wsprintfA(buf, "%u", static_cast<uint32_t>(valueA));
+        engine::IGuiEngine::Current()->SetText(0x4D, ctrlA, buf);
+        wsprintfA(buf, "%u", static_cast<uint32_t>(valueB));
+        engine::IGuiEngine::Current()->SetText(0x4D, ctrlB, buf);
+
+        /* 0x572190 (cdecl, one argument: the stat index; ret 0) gives the image id; it is not rebuilt, called at its address */
+        const int32_t image = reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(static_cast<uintptr_t>(0x00572190u))(index);
+        engine::IGuiEngine::Current()->SetImages(0x4D, imageCtrl, image, 0);
+        engine::IGuiEngine::Current()->SetTooltipID(0x4D, imageCtrl, TooltipTextId(index, 0), TooltipTextId(index, 1));
+    }
+}
+
+/* 0x55CD00 (GuiDialogProc of dialog 0x4D; see CInfoPanel.hpp): the shared shape of RefreshingDialogProc. */
+bool CInfoPanel::DialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    return RefreshingDialogProc(event, ctrl, param, [] {
+        RefreshTexts();
+        RefreshCountRows();
+    });
+}
+
 } /* namespace game::info */
 
 /* the hook entry points: each row writer passes its own dialog and first control */
@@ -139,4 +195,15 @@ void CC_CDECL S4R_CInfoPanel_RefreshTexts()
 {
     game::info::CInfoPanel::RefreshTexts();
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CInfoPanel_RefreshCountRows()
+{
+    game::info::CInfoPanel::RefreshCountRows();
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_CDECL S4R_CInfoPanel_DialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    return game::info::CInfoPanel::DialogProc(event, ctrl, param);
 }

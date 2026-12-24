@@ -84,7 +84,24 @@ uint32_t CPlayerKindCursor::NextBuilding()
         true);
 }
 
+/* 0x50C1A0 (thiscall; ret 0): SeekCounted. See the header. The loop tests found first (the original's order). */
+uint32_t CPlayerKindCursor::SeekCounted()
+{
+    uint32_t id = found;
+    while (id != 0 && !CountsForKind(id))
+        id = ChainNext(id);
+    found = id;
+    return id;
+}
+
 } /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self)
+{
+    const uint32_t result = self->SeekCounted();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextSettler(game::ai::CPlayerKindCursor *self)
 {

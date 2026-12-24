@@ -70,6 +70,36 @@ uint32_t CKindHeadCursor::NextWordHead()
     return NextWith([](uint32_t p, uint32_t k) { return WordHead(p, k); });
 }
 
+/* 0x50BD90 (thiscall; ret 0): BeginSettler. See the header. The player (index) is read after Start has set it. */
+uint32_t CKindHeadCursor::BeginSettler()
+{
+    if (Start() == 0) {
+        value = 0;
+        found = 0;
+        return 0;
+    }
+    value = kind;
+    found = game::simulation::CSettlers::Instance().Lookup(static_cast<uint32_t>(index), value);
+    if (found != 0)
+        return found;
+    return NextSettler();
+}
+
+/* 0x50C060 (thiscall; ret 0): BeginWordHead. See the header. */
+uint32_t CKindHeadCursor::BeginWordHead()
+{
+    if (Start() == 0) {
+        value = 0;
+        found = 0;
+        return 0;
+    }
+    value = kind;
+    found = WordHead(static_cast<uint32_t>(index), value);
+    if (found != 0)
+        return found;
+    return NextWordHead();
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_THISCALL S4R_CKindHeadCursor_NextSettler(game::ai::CKindHeadCursor *self)
@@ -82,6 +112,20 @@ uint32_t CC_THISCALL S4R_CKindHeadCursor_NextSettler(game::ai::CKindHeadCursor *
 uint32_t CC_THISCALL S4R_CKindHeadCursor_NextWordHead(game::ai::CKindHeadCursor *self)
 {
     const uint32_t result = self->NextWordHead();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginSettler(game::ai::CKindHeadCursor *self)
+{
+    const uint32_t result = self->BeginSettler();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CKindHeadCursor_BeginWordHead(game::ai::CKindHeadCursor *self)
+{
+    const uint32_t result = self->BeginWordHead();
     S4R_NO_TAIL_JUMP();
     return result;
 }

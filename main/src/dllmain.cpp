@@ -20,6 +20,7 @@
 #include "util/StaticStrings.hpp"
 #include "util/SSystemInfo.hpp"
 #include "msvc6_map.h"
+#include "game/GuiTooltips.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/script/ScriptFlyingNatives.hpp"
 #include "game/script/ScriptTutorialNatives.hpp"
@@ -6385,6 +6386,31 @@ static const hooks::Hook kHooks[] = {
     {0x00553FA0, {0x83, 0xEC, 0x34, 0x8B, 0x0D}, (void *)S4R_RefreshGoodsSelection, "S4R_RefreshGoodsSelection (0x553FA0; cdecl; no arguments)"},
     {0x00554030, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitGoodsControlTable, "S4R_InitGoodsControlTable (0x554030; cdecl; no arguments)"},
     {0x00595120, {0x8B, 0x01, 0x56, 0x8B, 0x50}, (void *)S4R_TreeOpaque16_DecrementNode, "TreeNode::DecrementNode (0x595120; thiscall; no arguments)"},
+    {0x0047FD60, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaReleaseSettler, "game::script::LuaReleaseSettler (0x47FD60; cdecl; one argument; ret 0; guess name)"},
+    {0x00480010, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaPlayerKindCount, "game::script::LuaPlayerKindCount (0x480010; cdecl; two arguments; ret 0; guess name)"},
+    {0x0050BD90, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CKindHeadCursor_BeginSettler, "game::ai::CKindHeadCursor::BeginSettler (0x50BD90; thiscall; ret 0)"},
+    {0x0050C060, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CKindHeadCursor_BeginWordHead, "game::ai::CKindHeadCursor::BeginWordHead (0x50C060; thiscall; ret 0)"},
+    {0x0050C1A0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CPlayerKindCursor_SeekCounted, "game::ai::CPlayerKindCursor::SeekCounted (0x50C1A0; thiscall; ret 0)"},
+    {0x00507980, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)game::ai::S4R_CAIPlayerSlotTable_SelectRow, "game::ai::CAIPlayerSlotTable::SelectRow (0x507980; stdcall; ret 8)"},
+    {0x00507A60, {0x83, 0xCA, 0xFF, 0x56, 0xC7}, (void *)S4R_CAIEcoSectorAIEx_InitPool, "game::ai::sectors::CAIEcoSectorAIEx::InitPool (0x507A60; cdecl; ret 0)"},
+    {0x0050C4C0, {0x83, 0xCA, 0xFF, 0x56, 0xC7}, (void *)S4R_CAIPlayerAI_InitPool, "game::ai::players::CAIPlayerAI::InitPool (0x50C4C0; cdecl; ret 0)"},
+    {0x004A5350, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CFutureEvents_Record_DemolishBuildingObject, "CFutureEvents::Record::DemolishBuildingObject (0x4A5350; thiscall; plain ret; expiry kind 5)"},
+    {0x004A5380, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CFutureEvents_Record_CallVehicleFlagged469EA0, "CFutureEvents::Record::CallVehicleFlagged469EA0 (0x4A5380; thiscall; plain ret; expiry kind 6)"},
+    {0x004A53D0, {0x8B, 0x41, 0x10, 0x8B, 0x49}, (void *)S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints, "CFutureEvents::Record::CountAnimalQuotaAtPoints (0x4A53D0; thiscall; plain ret; expiry kind 7)"},
+    {0x00554560, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_DialogProc_554560, "game::GuiTooltips dialog procedure (0x554560; cdecl; ret)"},
+    {0x00554720, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_DialogProc_554720, "game::GuiTooltips dialog procedure of dialog 0x23 (0x554720; cdecl; ret)"},
+    {0x0055F170, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_DialogProc_55F170, "game::GuiTooltips dialog procedure of dialog 1 (0x55F170; cdecl; ret)"},
+    {0x00554890, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTextsDialog9, "GuiRefreshDialogs SetRowValueTexts (0x554890; dialog 9; cdecl; ret)"},
+    {0x00557BD0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTextsDialog10, "GuiRefreshDialogs SetRowValueTexts (0x557BD0; dialog 0xA; cdecl; ret)"},
+    {0x00555C10, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTextsDialog11, "GuiRefreshDialogs SetRowValueTexts (0x555C10; dialog 0xB; cdecl; ret)"},
+    {0x0055A420, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTextsDialog12, "GuiRefreshDialogs SetRowValueTexts (0x55A420; dialog 0xC; cdecl; ret)"},
+    {0x005590C0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTextsDialog13, "GuiRefreshDialogs SetRowValueTexts (0x5590C0; dialog 0xD; cdecl; ret)"},
+    {0x005546D0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog23Texts, "GuiRefreshDialogs RefreshDialog23Texts (0x5546D0; cdecl; ret 0)"},
+    {0x0055EE80, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog1Zeros, "GuiRefreshDialogs RefreshDialog1Zeros (0x55EE80; cdecl; ret 0)"},
+    {0x0055E5C0, {0x51, 0xA1, 0x04, 0x2A, 0xA3}, (void *)S4R_RefreshInGameSaveRows, "GuiRefreshDialogs RefreshInGameSaveRows (0x55E5C0; cdecl; ret 0)"},
+    {0x0055CBC0, {0x83, 0xEC, 0x3C, 0x53, 0x8B}, (void *)S4R_CInfoPanel_RefreshCountRows, "game::info::CInfoPanel::RefreshCountRows (0x55CBC0; cdecl; ret 0; guess class)"},
+    {0x0055CD00, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CInfoPanel_DialogProc, "game::info::CInfoPanel::DialogProc (0x55CD00; GuiDialogProc dialog 0x4D; cdecl; ret; guess class)"},
+    {0x00562A00, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_ShowMenuEditRows, "CGuiEventHandler::ShowMenuEditRows (0x562A00; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

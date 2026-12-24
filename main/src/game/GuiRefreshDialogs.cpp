@@ -10,6 +10,10 @@
 #include "game/info/CEyeCatcherBarInfo.hpp"
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/CGameClock.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
+#include "game/savegame/LoadMenuGlobals.hpp"
+#include "game/savegame/SaveEntry.hpp"
 #include "Win32Imports.h"
 
 using game::info::CAddVehicleBarInfo;
@@ -137,16 +141,109 @@ void CC_CDECL S4R_RefreshVehicleBarLabels(void)
     }
 }
 
-/* 0x54DFF0 (cdecl, value1, value2, ctrl1, ctrl2; ret 0): dialog 0x34 */
-void CC_CDECL S4R_SetRowValueTexts(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+/* a row of two values on one dialog: value1 as "%u" on ctrl1; value2 as "+%u" on ctrl2, and ctrl2 is visible when value2 is above 0.
+   The bodies of 0x54DFF0 (dialog 0x34), 0x554890 (9), 0x557BD0 (0xA), 0x555C10 (0xB), 0x55A420 (0xC) and 0x5590C0 (0xD) are this one. */
+static void SetRowValueTextsOn(int32_t dialog, int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
 {
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     FormatUnsigned(buf, static_cast<uint32_t>(value1));
-    gui->SetText(0x34, ctrl1, buf);
+    gui->SetText(dialog, ctrl1, buf);
     winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00660A44), static_cast<uint32_t>(value2));
-    gui->SetText(0x34, ctrl2, buf);
-    gui->SetControlVisibility(0x34, ctrl2, value2 > 0);
+    gui->SetText(dialog, ctrl2, buf);
+    gui->SetControlVisibility(dialog, ctrl2, value2 > 0);
+}
+
+/* 0x54DFF0 (cdecl, value1, value2, ctrl1, ctrl2; ret 0): dialog 0x34 */
+void CC_CDECL S4R_SetRowValueTexts(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(0x34, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x554890 (cdecl, four arguments as S4R_SetRowValueTexts; ret 0): dialog 9 */
+void CC_CDECL S4R_SetRowValueTextsDialog9(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(9, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x557BD0 (cdecl, four arguments; ret 0): dialog 0xA */
+void CC_CDECL S4R_SetRowValueTextsDialog10(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(0xA, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x555C10 (cdecl, four arguments; ret 0): dialog 0xB */
+void CC_CDECL S4R_SetRowValueTextsDialog11(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(0xB, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x55A420 (cdecl, four arguments; ret 0): dialog 0xC */
+void CC_CDECL S4R_SetRowValueTextsDialog12(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(0xC, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x5590C0 (cdecl, four arguments; ret 0): dialog 0xD */
+void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2)
+{
+    SetRowValueTextsOn(0xD, value1, value2, ctrl1, ctrl2);
+}
+
+/* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x370 goes to
+   control 0x171 of dialog 0x23, and the text pointer at 0x7B4400 (or the empty string when it is NULL) to control 0x172. */
+void CC_CDECL S4R_RefreshDialog23Texts(void)
+{
+    resources::CTextManager *const texts = resources::CTextManager::Current();
+    if (texts == nullptr)
+        return;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    gui->SetText(0x23, 0x171, texts->GetText(0x370));
+    const char *const extra = GAME_VAR(const char *, 0x007B4400);
+    gui->SetText(0x23, 0x172, extra != nullptr ? extra : MsvcString_Nullstr);
+}
+
+/* 0x55EE80 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the labels of dialog 1 are
+   reset: the text "0" (0x661570) on controls 0x26E..0x271, 0x276..0x279 and 0x27F, and "0%" (0x661778) on 0x27D and 0x27E. */
+void CC_CDECL S4R_RefreshDialog1Zeros(void)
+{
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    const char *const zero = reinterpret_cast<const char *>(0x00661570);
+    const char *const zeroPercent = reinterpret_cast<const char *>(0x00661778);
+    const int32_t zeroControls[8] = {0x26E, 0x26F, 0x270, 0x271, 0x276, 0x277, 0x278, 0x279};
+    for (int32_t ctrl : zeroControls)
+        gui->SetText(1, ctrl, zero);
+    gui->SetText(1, 0x27D, zeroPercent);
+    gui->SetText(1, 0x27E, zeroPercent);
+    gui->SetText(1, 0x27F, zero);
+}
+
+/* 0x55E5C0 (cdecl, no arguments; ret 0): nothing outside a game (the pointer at 0xA32A04 is NULL). Otherwise, for the ten rows of the
+   in-game save dialog 0x21 (controls 0x601D98 table: 915..924): when the save count is above 10 the controls 0x39D and 0x39E are enabled;
+   row i shows the name of save (scroll + i) and is visible when i is below the count, else it is hidden. */
+void CC_CDECL S4R_RefreshInGameSaveRows(void)
+{
+    if (*reinterpret_cast<void *const *>(game::CGameClock::kGlobalPointer) == nullptr)
+        return;
+    const int32_t count = game::states::menus::CStateLoadGame::SaveCount();
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    gui->EnableControl(0x21, 0x39D, count > 10);
+    gui->EnableControl(0x21, 0x39E, count > 10);
+    const int32_t *const rowControls = reinterpret_cast<const int32_t *>(0x00601D98);
+    for (int32_t i = 0; i < 10; ++i) {
+        const int32_t ctrl = rowControls[i];
+        if (i < game::states::menus::CStateLoadGame::SaveCount()) {
+            const game::states::menus::SaveEntry *const entry =
+                game::states::menus::CStateLoadGame::SaveList()[game::savegame::LoadMenuGlobals::DialogScroll() + i];
+            const char *const name = entry->name.ptr != nullptr ? entry->name.ptr : MsvcString_Nullstr;
+            gui->SetText(0x21, ctrl, name);
+            gui->SetControlVisibility(0x21, ctrl, true);
+        } else {
+            gui->SetControlVisibility(0x21, ctrl, false);
+        }
+    }
 }
 
 /* 0x54E080 (cdecl, entry index and blank flag byte; ret 0): the flag bytes +0xC, +0xD and +0xE of the eye catcher entry, on dialog 0x34 */

@@ -244,5 +244,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 239 | Lua commands 0x486F80 and 0x487010 / 0x487090 (tutorial flag clears) | The ranges differ: 0x486F80 skips flag 0 (signed `jle`), the other two clear it. 0x487090 is a copy of 0x487010 whose ClearFlag call goes to 0x4BC840 instead of 0x4BC800 (same body). | kept |
 | 240 | Lua command 0x4873C0 (flying target, `S4R_LuaSetFlyingTarget`) | SetTarget is called on the object of the list's last spawned id with no null test. When that entry is empty or not kind 0x40, the write goes to a low address (access violation). Not reproduced in the game. | kept |
 | 241 | `CDarkTribe` 0x48F770 (`SpreadDarkLand`) | Nothing in the executable calls it except its own recursive call, so no test route reaches it. The port keeps the listing's behaviour; verified by reading only. | kept |
+| 242 | AI chain walk 0x50BED0 (`CPlayerKindCursor` step, not rebuilt) | When the object after found lacks the counting bits 0x3000000, the `je` (bytes 74 F0) jumps back to the id test with eax unchanged, so the loop never advances: an endless loop. Read from the bytes only; its callers were not checked. | not rebuilt |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

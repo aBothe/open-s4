@@ -51,6 +51,18 @@ public:
         /* 0x4A4E10 (thiscall, no stack argument, ret; returns the eax of the call; the name is a guess): calls 0x4B7850 (cdecl,
          * three arguments: objectId, arg4, arg5; the caller pops them) and returns what it leaves in eax. */
         int32_t ForwardToGlobal4B7850();
+        /* 0x4A5350 (expiry handler of kind 5, FUTURE_EXPIRE_HANDLERS[5]; thiscall, no stack argument, ret; the name is a guess): when
+         * objectId is not 0 and the object of that id is a building (kind 8), CBuilding::Demolish runs on it. The original jumps to
+         * Demolish, so its eax (the slot 11 result) is returned by the original only; the only caller, Sweep, discards it. */
+        void DemolishBuildingObject();
+        /* 0x4A5380 (expiry handler of kind 6, FUTURE_EXPIRE_HANDLERS[6]; thiscall, no stack argument, ret; the name is a guess): when
+         * objectId is not 0, the object of that id has kind 2 or 4 and the flag bit 0x2000000, the function 0x469EA0 (thiscall, two
+         * stack arguments arg4 and arg5, ret 8; not named yet) runs on that object. */
+        void CallVehicleFlagged469EA0();
+        /* 0x4A53D0 (expiry handler of kind 7, FUTURE_EXPIRE_HANDLERS[7]; thiscall, no stack argument, ret; the name is a guess):
+         * CAnimalManager::Instance().CountQuota4 with the two 16-bit halves of arg4 (x, then y) and of arg5 (x, then y). The result
+         * is discarded, as the only caller, Sweep, does. */
+        void CountAnimalQuotaAtPoints();
     };
 
     /* record indices of the table (the layout comment above) */
@@ -149,6 +161,9 @@ int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self); /* 0x4A4D90 */
 void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self); /* 0x4A4DD0 */
 int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents::Record *self); /* 0x4A4E10 */
+void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::Record *self); /* 0x4A5350 */
+void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self); /* 0x4A5380 */
+void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self); /* 0x4A53D0 */
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
 /* pins the layout of the object and of its record (the game's constructor and the Save/Load code depend on it) */

@@ -283,6 +283,22 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
     CAIPlayerAI::ReleaseHead() = index;
 }
 
+/* 0x50C4C0 (cdecl, no arguments; ret 0): InitPool (see the header). The nodes are written in index order, as the original does. */
+void CAIPlayerAI::InitPool()
+{
+    CAIPlayerAI::ReleaseHead() = 0;
+    int32_t *first = reinterpret_cast<int32_t *>(0x007D9074u);
+    first[0] = -1;
+    first[1] = 1;
+    for (int32_t n = 1; n <= 7; ++n) {
+        int32_t *node = reinterpret_cast<int32_t *>(0x007D9074u + static_cast<uintptr_t>(n) * 692u);
+        node[0] = n - 1;
+        node[1] = n + 1;
+    }
+    GAME_VAR(int32_t, 0x007DA614u) = 7;
+    GAME_VAR(int32_t, 0x007DA618u) = -1;
+}
+
 /* the free-object test of AddFreeObjectsToSlotList: the holder record of the id (AttachRecord with flag 0) is null, or its dword at
    +8 is 0; then the id is added to the task force (AddCandidate with mode 0). Returns true when the id was added. */
 static bool AddWhenFree(game::ai::taskforce::CAITaskForce *slots, uint32_t id)
@@ -541,6 +557,12 @@ void CC_STDCALL S4R_CAIPlayerAI_Release(CAIPlayerAI *player)
     CAIPlayerAI::Release(player);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x50C4C0: thunk to CAIPlayerAI::InitPool (cdecl, no arguments, ret 0) */
+void CC_CDECL S4R_CAIPlayerAI_InitPool(void)
+{
+    CAIPlayerAI::InitPool();
 }
 
 /* 0x50D520: thunk to CAIPlayerAI::Load */

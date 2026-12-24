@@ -139,6 +139,18 @@ void CAIPlayerSlotTable::Save(CMemStream &stream)
         slot.Save(stream);
 }
 
+/* 0x507980 (stdcall, ret 8): SelectRow. The player test is signed (1 <= player <= 8); the kind test is zero only. */
+void CAIPlayerSlotTable::SelectRow(int32_t player, uint32_t kind)
+{
+    if (kind == 0)
+        return;
+    if (player < 1 || player > 8)
+        return;
+    Slot &slot = Instance().slots[player];
+    slot.kind = kind;
+    slot.current = slot.rows[0] + static_cast<uint32_t>(kRowLength) * kind;
+}
+
 void CC_THISCALL S4R_CAIPlayerSlotTable_SlotReset(CAIPlayerSlotTable::Slot *self) { self->Reset(); }
 void CC_THISCALL S4R_CAIPlayerSlotTable_SlotLoad(CAIPlayerSlotTable::Slot *self, CMemStream *stream) { self->Load(*stream); }
 void CC_THISCALL S4R_CAIPlayerSlotTable_SlotSave(CAIPlayerSlotTable::Slot *self, CMemStream *stream) { self->Save(*stream); }
@@ -146,5 +158,6 @@ void CC_THISCALL S4R_CAIPlayerSlotTable_Reset(CAIPlayerSlotTable *self) { self->
 void CC_THISCALL S4R_CAIPlayerSlotTable_Load(CAIPlayerSlotTable *self, CMemStream *stream) { self->Load(*stream); }
 void CC_THISCALL S4R_CAIPlayerSlotTable_Save(CAIPlayerSlotTable *self, CMemStream *stream) { self->Save(*stream); }
 void CC_CDECL S4R_CAIPlayerSlotTable_InitDefaultRows(void) { CAIPlayerSlotTable::InitDefaultRows(); }
+void CC_STDCALL S4R_CAIPlayerSlotTable_SelectRow(int32_t player, uint32_t kind) { CAIPlayerSlotTable::SelectRow(player, kind); }
 
 }

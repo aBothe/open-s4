@@ -33,6 +33,11 @@ public:
        CBuildingLists::FirstObject(player, kind) (0x426020). */
     uint32_t NextBuilding();
 
+    /* 0x50C1A0 (thiscall, no arguments; ret 0): SeekCounted (the name is a guess). From found itself, the cursor walks the chain
+       (the next id is the word at +0x2A) until an object has the counting bits (0x3000000); found becomes that object, or 0 when the
+       chain ends first. Returns the new found (the value the original leaves in eax). */
+    uint32_t SeekCounted();
+
 private:
     /* the shared walk; headOf(player, kind) gives the first object of a kind (0 when none). skipChainAtZero: when found is 0, the
        chain is not read (0x50C270 only; the other two read the table entry of id 0 as it is). */
@@ -52,5 +57,6 @@ static_assert(offsetof(game::ai::CPlayerKindCursor, kindLimit) == 0x10, "CPlayer
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextSettler(game::ai::CPlayerKindCursor *self); /* 0x50BCD0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BFA0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextBuilding(game::ai::CPlayerKindCursor *self); /* 0x50C270 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self); /* 0x50C1A0 (thiscall, ret 0) */
 
 #endif

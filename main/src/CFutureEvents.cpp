@@ -13,6 +13,8 @@
 #include "CFutureEvents.hpp"
 #include "game/CGameClock.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/animals/CAnimalManager.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
@@ -289,6 +291,58 @@ void CFutureEvents::Record::NotifyObjectIfFlagged()
 int32_t CFutureEvents::Record::ForwardToGlobal4B7850()
 {
     return ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004B7850u)(objectId, arg4, arg5);
+}
+
+/* 0x4A5350 (expiry handler of kind 5; the listing: the id word at +2 indexes the object table, a null object or a kind other than
+   8 returns; otherwise it tail-jumps to CBuilding::Demolish (0x41FA60) with the object as this). The result of Demolish is not kept:
+   the only caller, Sweep, discards the handler's eax. */
+void CFutureEvents::Record::DemolishBuildingObject()
+{
+    if (objectId == 0)
+        return;
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
+        return;
+    static_cast<game::simulation::CBuilding *>(obj)->Demolish();
+}
+
+/* 0x4A5380 (expiry handler of kind 6): the object of objectId must have kind 2 or 4 and the flag bit 0x2000000, then 0x469EA0 runs on it
+   (thiscall, two stack arguments: arg4 first, arg5 second; the listing pushes +0x10 and then +0x0C). */
+void CFutureEvents::Record::CallVehicleFlagged469EA0()
+{
+    if (objectId == 0)
+        return;
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    if (obj == nullptr)
+        return;
+    if (obj->kind != game::simulation::ObjectKind::Vehicle && obj->kind != game::simulation::ObjectKind::VehicleAlt)
+        return;
+    if ((static_cast<uint32_t>(obj->flags) & 0x2000000u) == 0)
+        return;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00469EA0u)(obj, arg4, arg5);
+}
+
+/* 0x4A53D0 (expiry handler of kind 7): CAnimalManager::Instance().CountQuota4(a1, a2, a3, a4) with a1 = the low word of arg4, a2 = its
+   high word, a3 = the low word of arg5, a4 = its high word (the listing pushes them in that order; 0x415FE0, thiscall, ret 0x10). */
+void CFutureEvents::Record::CountAnimalQuotaAtPoints()
+{
+    game::animals::CAnimalManager::Instance().CountQuota4(static_cast<uint16_t>(arg4), static_cast<uint16_t>(arg4 >> 16),
+                                                          static_cast<uint16_t>(arg5), static_cast<uint16_t>(arg5 >> 16));
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::Record *self)
+{
+    self->DemolishBuildingObject();
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self)
+{
+    self->CallVehicleFlagged469EA0();
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self)
+{
+    self->CountAnimalQuotaAtPoints();
 }
 
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self)
