@@ -16,4 +16,6 @@ bool CC_CDECL S4R_DialogProc_554560(int32_t event, int32_t ctrl, int32_t param);
 bool CC_CDECL S4R_DialogProc_554720(int32_t event, int32_t ctrl, int32_t param); /* 0x554720 (dialog 0x23) */
 bool CC_CDECL S4R_DialogProc_55F170(int32_t event, int32_t ctrl, int32_t param); /* 0x55F170 (dialog 1) */
 
+bool CC_CDECL S4R_DialogProc_540B80(int32_t event, int32_t ctrl, int32_t param); /* 0x540B80 */
+
 #endif

@@ -40,5 +40,6 @@ void CC_CDECL S4R_StaticString_4E8290(void);  /* guard 0x7B8B74 bit 0x08: the st
 void CC_CDECL S4R_StaticString_4E8330(void);  /* guard 0x7B8B74 bit 0x10: the string at 0x7B8E10 */
 void CC_CDECL S4R_StaticString_4E83D0(void);  /* guard 0x7B8B74 bit 0x20: the string at 0x7B8E50 */
 void CC_CDECL S4R_StaticString_4E9EB0(void);  /* unguarded: the string at 0x7B8E80 (the Bugreport text) */
+void CC_CDECL S4R_StaticString_5326F0(void);  /* unguarded: the string at 0xA0A520 (ptr 0xA0A524; owner not known) */
 
 #endif

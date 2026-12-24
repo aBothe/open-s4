@@ -61,6 +61,14 @@ bool CC_CDECL S4R_DialogProc_554720(int32_t event, int32_t ctrl, int32_t param)
     return RefreshingDialogProc(event, ctrl, param, [] { S4R_RefreshDialog23Texts(); });
 }
 
+/* 0x540B80: the same shape, but the sound of event 1 reads bit 16 of argument 3, not of argument 2 (0x540C24). Event 0 calls 0x540B10,
+   which is not rebuilt. */
+bool CC_CDECL S4R_DialogProc_540B80(int32_t event, int32_t ctrl, int32_t param)
+{
+    return RefreshingDialogProc(event, event == 1 ? param : ctrl, param,
+                                [] { reinterpret_cast<void (CC_CDECL *)()>(0x00540B10u)(); });
+}
+
 /* 0x55F170 (event 0 resets the labels of dialog 1) */
 bool CC_CDECL S4R_DialogProc_55F170(int32_t event, int32_t ctrl, int32_t param)
 {

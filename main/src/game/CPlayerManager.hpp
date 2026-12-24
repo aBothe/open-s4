@@ -23,6 +23,8 @@ void CC_CDECL S4R_CPlayerManager_SetVtableOnly();
 void CC_CDECL S4R_CPlayerManager_ResetPlayers();  /* 0x4F11C0 (cdecl, no arguments; ret 0) */
 bool CC_CDECL S4R_CPlayerManager_Query();         /* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al) */
 void CC_CDECL S4R_CPlayerManager_ResetFlags();    /* 0x4F1420 (cdecl, no arguments; ret 0) */
+/* hook thunk of the per-player block init loop (CPlayerManager.cpp) */
+void CC_CDECL S4R_CPlayerManager_InitPlayerBlocks(); /* 0x4B6E20 (cdecl, no arguments; ret 0) */
 
 namespace game {
 
@@ -67,6 +69,11 @@ public:
     static bool Query();
     /* 0x4F1420 (cdecl, no arguments; ret 0): clears ResetDone and QueryDone. */
     static void ResetFlags();
+
+    /* 0x4B6E20 (cdecl, no arguments; ret 0): for each player i = 1 to NumPlayers (the count is read once), calls the
+       original 0x4B6D90 (cdecl, one argument: the player; not rebuilt) that initialises that player's block at
+       0x7D1B68 + 0x90 * i (block08 of GameData(i), an SPlayerBlock). */
+    static void InitPlayerBlocks();
 
     /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
        the stride is kept as bytes) */

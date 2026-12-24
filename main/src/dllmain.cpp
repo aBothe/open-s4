@@ -20,6 +20,8 @@
 #include "util/StaticStrings.hpp"
 #include "util/SSystemInfo.hpp"
 #include "msvc6_map.h"
+#include "game/GuiRefreshOptions.hpp"
+#include "game/SErrorDialogText.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/script/ScriptFlyingNatives.hpp"
@@ -6412,6 +6414,14 @@ static const hooks::Hook kHooks[] = {
     {0x0055CBC0, {0x83, 0xEC, 0x3C, 0x53, 0x8B}, (void *)S4R_CInfoPanel_RefreshCountRows, "game::info::CInfoPanel::RefreshCountRows (0x55CBC0; cdecl; ret 0; guess class)"},
     {0x0055CD00, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CInfoPanel_DialogProc, "game::info::CInfoPanel::DialogProc (0x55CD00; GuiDialogProc dialog 0x4D; cdecl; ret; guess class)"},
     {0x00562A00, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_ShowMenuEditRows, "CGuiEventHandler::ShowMenuEditRows (0x562A00; cdecl; ret 0)"},
+    {0x004B6E20, {0x56, 0x57, 0x8B, 0x3D, 0x7C}, (void *)S4R_CPlayerManager_InitPlayerBlocks, "game::CPlayerManager::InitPlayerBlocks (0x4B6E20; cdecl; no arguments; ret 0)"},
+    {0x005326F0, {0x8B, 0x0D, 0x24, 0xA5, 0xA0}, (void *)S4R_StaticString_5326F0, "StaticString destructor (0x5326F0; cdecl; no arguments; string at 0xA0A520)"},
+    {0x00540B80, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_DialogProc_540B80, "game::GuiTooltips dialog procedure (0x540B80; cdecl; ret)"},
+    {0x005646D0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshOptionsDialog26Values, "game GUI refresh options dialog 0x26 values (0x5646D0; cdecl; ret 0; free function, guess owner)"},
+    {0x005647C0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshOptionsDialog26Texts, "game GUI refresh options dialog 0x26 texts (0x5647C0; cdecl; ret 0; free function, guess owner)"},
+    {0x005669B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshSoundDialog25Values, "game GUI refresh sound dialog 0x25 values (0x5669B0; cdecl; ret 0; free function, guess owner)"},
+    {0x00566AC0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshSoundDialog25Texts, "game GUI refresh sound dialog 0x25 texts (0x566AC0; cdecl; ret 0; free function, guess owner)"},
+    {0x0053EEB0, {0x8B, 0x0D, 0x94, 0x58, 0xA1}, (void *)S4R_SErrorDialogText_Release, "game::SErrorDialogText release (0x53EEB0; cdecl; ret 0; MSVCP60 _Tidy)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -382,6 +382,9 @@ Not ported, original code runs:
   - 0x4A2A90, 0x4A2BA0, 0x4A2C70, 0x4A2CD0 (draw functions in the table 0x650080): owner not known.
   - 0x50BED0 (chain walk, BUGS 242), 0x420B10, 0x423870, 0x4238B0, 0x435980, 0x457220, 0x47B6A0, 0x47C2B0, 0x47C5C0,
     0x47F3A0, 0x47F900, 0x47F990, 0x4F57C0, 0x508BB0, 0x508E00, 0x5098F0: unnamed callees or owners.
+  - Batches 50-51: 0x4B90B0 (the candidate 0x4B9090 was not a function start), 0x480AB0, 0x480BB0, 0x4817A0, 0x481880,
+    0x481940, 0x4B6950, 0x4B6A40, 0x4DCF20 (inlined std::string assign), 0x52D090, 0x52DAF0 (GuiEngine2 calls, look
+    portable), 0x59AE90-0x59B0D0 (timer and float formatting, owner not known), 0x59EC00, 0x59F160 (look like CRT).
   Standard library tree code (0x496FC0, 0x497040, 0x4970A0, 0x595180-0x59ACB0) is not to be ported.
 - Exception-frame functions of S4_Main.exe: about 500 (a count of inline frames, which misses the __EH_prolog style).
 

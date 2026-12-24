@@ -69,6 +69,15 @@ void CPlayerManager::ResetFlags()
     QueryDone() = 0;
 }
 
+/* 0x4B6E20 (cdecl, no arguments; ret 0): the count is read once, then the original 0x4B6D90 runs for players 1 to count
+   (signed compare, as the listing's jle). */
+void CPlayerManager::InitPlayerBlocks()
+{
+    const int count = NumPlayers();
+    for (int player = 1; player <= count; ++player)
+        reinterpret_cast<void (CC_CDECL *)(int)>(0x004B6D90)(player);
+}
+
 /* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al): the checks in the order of the listing. */
 bool CPlayerManager::Query()
 {
@@ -119,6 +128,13 @@ bool CC_CDECL S4R_CPlayerManager_Query()
 void CC_CDECL S4R_CPlayerManager_ResetFlags()
 {
     game::CPlayerManager::ResetFlags();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B6E20 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_CPlayerManager_InitPlayerBlocks()
+{
+    game::CPlayerManager::InitPlayerBlocks();
     S4R_NO_TAIL_JUMP();
 }
 

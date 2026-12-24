@@ -11,4 +11,8 @@ struct SErrorDialogText {
 };
 }
 
+/* 0x53EEB0 (cdecl, no arguments; ret 0): the destructor of the error text (SErrorDialogText::Text()): the buffer is released through
+   MSVCP60 _Tidy(true), so the pointer, length and capacity are cleared (SErrorDialogText.cpp). */
+void CC_CDECL S4R_SErrorDialogText_Release(void);
+
 #endif

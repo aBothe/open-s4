@@ -97,3 +97,12 @@ void CC_CDECL S4R_StaticString_4E9EB0(void)
     ReleaseStaticString(0x007B8E80);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x5326F0 (cdecl, ret 0): the string at 0xA0A520 (ptr 0xA0A524, len 0xA0A528, res 0xA0A52C): the same release as the
+ * destructors above (the count byte at ptr - 1, the block freed at ptr - 1 when the count is 0 or 0xFF), then ptr, len and
+ * res are zeroed. The listing stores 0 to the three dwords after the release; the allocator byte at +0 is not touched. */
+void CC_CDECL S4R_StaticString_5326F0(void)
+{
+    ReleaseStaticString(0x00A0A520);
+    S4R_NO_TAIL_JUMP();
+}
