@@ -23,7 +23,7 @@ struct GfxRenderTarget {
         void *slot0To1[2];        /* QueryInterface, AddRef (not called by the rebuild) */
         uint32_t (CC_STDCALL *Release)(GfxRenderTarget *self);                     /* 2, 0x08 */
         void *slot3To7[5];        /* not called by the rebuild */
-        uint32_t (CC_THISCALL *EnumModes)(GfxRenderTarget *self, uint32_t flags, void *a, void *b, void *callback); /* 8, 0x20 (thiscall, as the original calls it) */
+        uint32_t (CC_STDCALL *EnumModes)(GfxRenderTarget *self, uint32_t flags, void *a, void *b, void *callback); /* 8, 0x20 (stdcall: the object is pushed, 0x18C0FE19) */
     };
     static_assert(offsetof(VTable, Release) == 2 * sizeof(void *), "GfxRenderTarget::Release is slot 2");
     static_assert(offsetof(VTable, EnumModes) == 8 * sizeof(void *), "GfxRenderTarget::EnumModes is slot 8");

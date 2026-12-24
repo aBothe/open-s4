@@ -57,6 +57,13 @@ CSupplyPriorityVar *CSupplyPriorityVar::InitMeatCoalmine() { return Place(0x0077
 CSupplyPriorityVar *CSupplyPriorityVar::InitMeatGoldmine() { return Place(0x00779530, At(0x0064F030), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitMeatIronmine() { return Place(0x00779778, At(0x0064F040), 0, 0, 0, 0, 0, 0); }
 
+/* 0x48B390, 0x48B480, 0x48B4F0, 0x48B560 (cdecl, plain ret; each calls the constructor 0x48B3C0 on its fixed global with its
+   key and six zeros, and returns the eax of that call, the object): the four coal variables */
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalWeaponsmith() { return Place(0x00779818, At(0x0064EDF8), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalToolsmith() { return Place(0x00779430, At(0x0064EE6C), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalIronmelt() { return Place(0x007795D8, At(0x0064EE7C), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalGoldmelt() { return Place(0x007793F0, At(0x0064EE8C), 0, 0, 0, 0, 0, 0); }
+
 /* the ten initializers at 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the same shape, all six ints 0 */
 CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarShipyard() { return Place(0x007794D0, At(0x0064EED8), 0, 0, 0, 0, 0, 0); }   /* 0x48B720 */
 CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarVehiclehall() { return Place(0x007795F8, At(0x0064EEEC), 0, 0, 0, 0, 0, 0); } /* 0x48B790 */
@@ -128,3 +135,21 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 { return game::ecosector::supply::CSupplyPriorityVar::InitFishSulfurmine(); }
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishStonemine()
 { return game::ecosector::supply::CSupplyPriorityVar::InitFishStonemine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalWeaponsmith()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitCoalWeaponsmith(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalToolsmith()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitCoalToolsmith(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalIronmelt()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitCoalIronmelt(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitCoalGoldmelt(); }
+
+/* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20): the constructor as a hook thunk; the object is returned in eax */
+game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
+    const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4)
+{
+    new (self) game::ecosector::supply::CSupplyPriorityVar(section, key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
+    /* not a tail call: the object is returned in eax, as the original leaves it there */
+    S4R_NO_TAIL_JUMP();
+    return self;
+}

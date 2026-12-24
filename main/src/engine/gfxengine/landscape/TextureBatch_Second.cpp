@@ -86,4 +86,10 @@ void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
     VertexEnd() = p2 - 0x40;
 }
 
+/* hook entry of 0x18C27AE0 (thiscall on the device, one stack argument, ret 4) */
+void CC_THISCALL S4R_TextureBatch_SelectSecond(GfxDevice *self, uint32_t index)
+{
+    TextureBatch::SelectSecond(self, index);
+}
+
 } // namespace engine::gfxengine::landscape

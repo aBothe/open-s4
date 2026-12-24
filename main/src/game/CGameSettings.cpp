@@ -935,3 +935,34 @@ int32_t CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x57D020 (see the header): the slot scan. A slot index of -1 scans every slot below m_playerCount (read first); any other index
+ * scans only that slot, as the original's range [index, index + 1) does, without a bounds check. The result is always true. */
+bool CGameSettings::ClaimSlot(int32_t address, int32_t slot)
+{
+    CGameSettings *const g = Current();
+    int32_t first = 0;
+    int32_t last  = g->m_playerCount;
+    if (slot != -1) {
+        first = slot;
+        last  = slot + 1;
+    }
+    for (int32_t i = first; i < last; ++i) {
+        if (g->m_address[i] == address) {
+            g->m_1a0[i]         = 1;
+            g->m_254            = g->m_254 - 1;
+            g->m_1ac[i]         = 6;
+            g->m_playerType[i]  = 1;
+            g->m_isFreeSlot[i]  = 1;
+            return true;
+        }
+    }
+    return true;
+}
+
+bool CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot)
+{
+    const bool r = CGameSettings::ClaimSlot(address, slot);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

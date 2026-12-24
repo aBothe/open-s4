@@ -87,6 +87,24 @@ game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTMa
     return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CA8u), 0x0065F740u, 0x258, 0x12C, 0x96);
 }
 
+/* 0x0050EC70 (cdecl; ret 0; eax = the object): the registration of "AttackMode" (value 2; the object at 0x00806F88) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackMode()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F88u), 0x0065F54Cu, 2, kNotGiven, kNotGiven);
+}
+
+/* 0x0050EDB0 (cdecl; ret 0; eax = the object): the registration of "AttackChancePartial" (value 0x14; the object at 0x00806D88) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackChancePartial()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806D88u), 0x0065F5E4u, 0x14, kNotGiven, kNotGiven);
+}
+
+/* 0x0050EE00 (cdecl; ret 0; eax = the object): the registration of "AttackThresholdPartial" (value 0xAF; the object at 0x00805EE0) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackThresholdPartial()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EE0u), 0x0065F5F8u, 0xAF, kNotGiven, kNotGiven);
+}
+
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdTotal()
 {
     game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackThresholdTotal();
@@ -132,6 +150,27 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopt
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterDelay()
 {
     game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTManakopterDelay();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackMode()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackMode();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackChancePartial()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackChancePartial();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdPartial()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackThresholdPartial();
     S4R_NO_TAIL_JUMP();
     return result;
 }

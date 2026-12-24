@@ -44,6 +44,17 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder);
    for the setter) from the Lua stack. 0x4840A0 and 0x484960. */
 int  CC_CDECL S4R_LuaGetOffenceFightingStrength(void);
 void CC_CDECL S4R_LuaSetFightingStrength(void);
+
+/* the number getters of the scripts (ScriptGameGetters.cpp): cdecl Lua C functions without arguments; each pushes one number and
+   returns the Lua state pointer in eax, as the original does. */
+int CC_CDECL S4R_LuaGetDifficulty(void);            /* 0x484070 */
+int CC_CDECL S4R_LuaLocalPlayer(void);              /* 0x4844A0 */
+int CC_CDECL S4R_LuaNumberOfPlayers(void);          /* 0x4844D0 */
+int CC_CDECL S4R_LuaWidth(void);                    /* 0x485F40 */
+int CC_CDECL S4R_LuaHeight(void);                   /* 0x485F70 */
+int CC_CDECL S4R_LuaGetCurrentZoomFactor(void);     /* 0x486BE0 */
+int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void);  /* 0x484130 */
+int CC_CDECL S4R_LuaRandom100(void);                /* 0x4845C0 */
 }
 
 #endif

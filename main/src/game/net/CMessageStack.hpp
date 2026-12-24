@@ -40,6 +40,9 @@ struct CMessageStack {
     /* 0x57d790 (thiscall, no argument; plain ret; returns al): true when the count equals the state (the expected count). False at
        once when the state is -1; the trace 0x4F69B0 runs when the count is above the state. Called by CMessageStacks::CheckTick. */
     bool CountMatchesState();
+    /* 0x57d7e0 (thiscall, one stack argument: the byte to find; ret 4; returns al): true when a node of the list has that byte at
+       +0x1C (the event's handled byte, the event being the payload at node +8). Name is a guess. */
+    bool HasHandled(uint8_t handled);
 };
 static_assert(offsetof(CMessageStack, vtable) == 0x00, "CMessageStack::vtable");
 static_assert(offsetof(CMessageStack, head) == 0x08, "CMessageStack::head");
@@ -56,5 +59,6 @@ game::net::CMessageStack *CC_THISCALL S4R_CMessageStack_ScalarDeleting(game::net
 void CC_THISCALL S4R_CMessageStack_DestructBody(game::net::CMessageStack *self);                                        /* 0x57d510 */
 bool CC_THISCALL S4R_CMessageStack_CountMatchesState(game::net::CMessageStack *self);                                    /* 0x57d790 (ret 0) */
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(game::net::CMessageStack *self, engine::CEvn_Logic *out);    /* 0x57d5e0 (ret 4) */
+bool CC_THISCALL S4R_CMessageStack_HasHandled(game::net::CMessageStack *self, uint32_t handled);                       /* 0x57d7e0 (ret 4) */
 
 #endif

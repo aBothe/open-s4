@@ -312,4 +312,10 @@ L_18C2C1D9:
     return (uint32_t)B;
 }
 
+/* hook entry of 0x18C2BE80 */
+uint32_t CC_CDECL S4R_TileTriple_Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out)
+{
+    return TileTriple::Resolve(p1, p2, p3, p4, sel, out);
+}
+
 } // namespace engine::gfxengine::landscape

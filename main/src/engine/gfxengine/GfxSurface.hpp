@@ -54,6 +54,9 @@ struct GfxSurface {
     /* 0x18C04C40, ret 4: the pixel format of the inner surface (slot 0x54); *is555 is set when its green mask is 0x3E0,
      * and the three static solid fills (DdBltFx at 0x18C40890, the objects at 0x18C3B730 and 0x18C3B6C8) are packed */
     uint32_t InitSolidFills(uint8_t *is555);
+    /* 0x18C04BD0, ret 0 (thiscall): GetAttachedSurface(DDSCAPS_BACKBUFFER) of the inner surface (slot 0x30). Returns the
+     * back buffer the call writes when its HRESULT is 0, else NULL. */
+    void *InnerBackBuffer();
     uint32_t InnerGetRgbBitCount(uint32_t *out);                                 /* 0x18C04CD0, ret 4: slot 0x54 */
     uint32_t InnerGetSize(int32_t *width, int32_t *height);                      /* 0x18C04D10, ret 8: slot 0x58 */
     uint32_t FillSurface(void *fx);                                              /* 0x18C04D40, ret 4: Blt, slot 0x14 */
@@ -75,6 +78,7 @@ static_assert(offsetof(GfxSurface, inner) == 0x08, "GfxSurface::inner");
 uint32_t CC_THISCALL S4R_GfxSurface_InnerSetClipper(GfxSurface *self, void *clipper);
 uint32_t CC_THISCALL S4R_GfxSurface_InnerSetColorKey(GfxSurface *self, uint32_t flags, void *colourKey);
 uint32_t CC_THISCALL S4R_GfxSurface_InitSolidFills(GfxSurface *self, uint8_t *is555);
+void *CC_THISCALL S4R_GfxSurface_InnerBackBuffer(GfxSurface *self);
 uint32_t CC_THISCALL S4R_GfxSurface_InnerGetRgbBitCount(GfxSurface *self, uint32_t *out);
 uint32_t CC_THISCALL S4R_GfxSurface_InnerGetSize(GfxSurface *self, int32_t *width, int32_t *height);
 uint32_t CC_THISCALL S4R_GfxSurface_FillSurface(GfxSurface *self, void *fx);

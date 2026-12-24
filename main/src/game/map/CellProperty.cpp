@@ -381,6 +381,25 @@ uint32_t CellProperty::XOrY(int32_t x, int32_t y)
     return 0;
 }
 
+/* 0x580840 (stdcall; ret 8): the record of the block of (x, y) is at 0x7DB3A8 + 42 * BlockOf. The mode global above zero selects the
+ * byte at +0x1F + mode; else the byte at +0x27 */
+uint32_t CellProperty::RecordByteForMode(int32_t x, int32_t y)
+{
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(0x007DB3A8u) + 42u * BlockOf(x, y);
+    const int32_t mode    = ModeGlobal();
+    if (mode > 0) {
+        return record[0x1Fu + static_cast<uint32_t>(mode)];
+    }
+    return record[0x27];
+}
+
+/* 0x580890 (stdcall; ret 8): the word at 0x7DB3A8 + 42 * BlockOf + 2 * mode (the original's index is 21 * block + mode in words) */
+uint32_t CellProperty::RecordWordForMode(int32_t x, int32_t y)
+{
+    const uint32_t mode = static_cast<uint32_t>(ModeGlobal());
+    return *reinterpret_cast<const uint16_t *>(0x007DB3A8u + 42u * BlockOf(x, y) + 2u * mode);
+}
+
 /* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table
    must be set; the rows are compared from the first one on while the next row's getter is not null. */
 bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
@@ -565,4 +584,18 @@ uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y)
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag)
 {
     return game::map::CellProperty::SetRowTagByName(name, tag);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_RecordByteForMode(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::RecordByteForMode(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_RecordWordForMode(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::RecordWordForMode(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

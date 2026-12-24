@@ -233,4 +233,15 @@ int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseX(RebuiltGfxEngine *self)
     return self->GetCameraBaseX();
 }
 
+/* 0x18C08BF0: the camera base y (thiscall, ret 0): the second dword of the base point (0x18C40C1C) */
+int32_t RebuiltGfxEngine::GetCameraBaseY()
+{
+    return CameraViewState::CameraBase().y;
+}
+
+int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseY(RebuiltGfxEngine *self)
+{
+    return self->GetCameraBaseY();
+}
+
 } /* namespace engine::gfxengine */

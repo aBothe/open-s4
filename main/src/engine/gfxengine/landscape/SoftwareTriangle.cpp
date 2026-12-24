@@ -718,4 +718,10 @@ void SoftwareTriangle::Draw(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_
     /* fldcw [0x18CB7D9C] and popal: NearestRounding restores the caller's state */
 }
 
+/* hook entry of 0x18C2E8CB */
+void CC_CDECL S4R_SoftwareTriangle_Draw(uint32_t vertex1, uint32_t vertex2, uint32_t vertex3, uint32_t texels, uint32_t shift)
+{
+    SoftwareTriangle::Draw(vertex1, vertex2, vertex3, texels, shift);
+}
+
 } // namespace engine::gfxengine::landscape

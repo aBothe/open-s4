@@ -24,6 +24,12 @@ public:
      * one diagonal while noRecurse is 0, then loops for the cell above (y - 1) with noRecurse set */
     static void CC_CDECL UpdateCell(int32_t index, int32_t x, int32_t y, int32_t noRecurse);
 
+    /* 0x18C02A90, cdecl, ret 0 (bool in al): the 3-bit tag of the cell (bits 3..5 of flags3, 0..7) is within one of the tags
+     * of the neighbours that lie on the map. index is y * size + x. The neighbours checked are (x-1,y-1), (x,y-1),
+     * (x-1,y), (x+1,y), (x,y+1) and (x+1,y+1); a neighbour outside the map is skipped (-1). The original does not check
+     * (x+1,y-1). GUESS: the name, from what the tags do; the original has none. */
+    static bool CC_CDECL NeighbourTagsMatch(int32_t x, int32_t y, int32_t index, int32_t tag);
+
 private:
     /* the table's size and cell array, stored by 0x18C02050 */
     static int32_t &Size() { return GAME_VAR(int32_t, 0x18C3B6B4); }
@@ -35,6 +41,8 @@ private:
 
 /* hook entry of DarkLandMap::UpdateCell (0x18C02310, cdecl; the original's eax is not read by any caller) */
 void CC_CDECL S4R_DarkLandMap_UpdateCell(int32_t index, int32_t x, int32_t y, int32_t noRecurse);
+/* hook entry of DarkLandMap::NeighbourTagsMatch (0x18C02A90, cdecl, 4 arguments, bool in al) */
+bool CC_CDECL S4R_DarkLandMap_NeighbourTagsMatch(int32_t x, int32_t y, int32_t index, int32_t tag);
 
 } /* namespace engine::gfxengine */
 

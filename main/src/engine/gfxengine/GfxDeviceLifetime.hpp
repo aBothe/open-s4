@@ -14,6 +14,8 @@ class GfxDeviceLifetime {
 public:
     static GfxDevice *Construct(GfxDevice *device);
     static void Destruct(GfxDevice *device);
+    /* 0x18C0F400 (cdecl, ret 0, bool in al): the render device teardown. GUESS: the name comes from its job. */
+    static bool ReleaseDevice();
 
 private:
     static void ReleaseManagers(GfxDeviceFields *device);
@@ -24,6 +26,7 @@ private:
 /* hook entries (thiscall) */
 GfxDevice *CC_THISCALL S4R_GfxDeviceLifetime_Construct(GfxDevice *device);
 void CC_THISCALL S4R_GfxDeviceLifetime_Destruct(GfxDevice *device);
+bool CC_CDECL S4R_GfxDeviceLifetime_ReleaseDevice();
 
 } // namespace engine::gfxengine
 

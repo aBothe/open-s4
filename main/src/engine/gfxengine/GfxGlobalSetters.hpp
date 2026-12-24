@@ -13,12 +13,20 @@ namespace engine::gfxengine {
 
 class GfxGlobalSetters {
 public:
+    /* 0x18C01930 (cdecl, ret 0): 0x18C3AF40 = (int32)(float[0x18C310D0] * float[0x18C31138]) */
+    static void Scaled3AF40();
     /* 0x18C08C10 (cdecl, ret 0): 0x18C40B80 = (int32)(float[0x18C335F8] * float[0x18C31138]) */
     static void Scaled40B80();
     /* 0x18C09F10 (cdecl, ret 0): 0x18C40EA4 = (int32)(float[0x18C33660] * float[0x18C31138]) */
     static void Scaled40EA4();
     /* 0x18C0D120 (cdecl, ret 0): 0x18C65EC4 = (int32)(float[0x18C336D0] * float[0x18C31138]) */
     static void Scaled65EC4();
+    /* 0x18C11B60 (cdecl, ret 0): 0x18C6D14C = (int32)(float[0x18C33738] * float[0x18C31138]) */
+    static void Scaled6D14C();
+    /* 0x18C15C50 (cdecl, ret 0): 0x18C7545C = (int32)(float[0x18C337B8] * float[0x18C31138]) */
+    static void Scaled7545C();
+    /* 0x18C255F0 (cdecl, ret 0): 0x18CA07F4 = (int32)(float[0x18C33974] * float[0x18C31138]); returns that value in eax */
+    static uint32_t ScaledCA07F4();
     /* 0x18C0C5A0 (stdcall, ret 0xc): stores the first argument in 0x18C665AC and returns 1 */
     static uint32_t Store665AC(uint32_t value);
 
@@ -28,9 +36,13 @@ private:
 };
 
 /* hook entries (the original conventions), installed by GfxEngineHooks.cpp */
+void CC_CDECL S4R_GfxGlobalSetters_Scaled3AF40();
 void CC_CDECL S4R_GfxGlobalSetters_Scaled40B80();
 void CC_CDECL S4R_GfxGlobalSetters_Scaled40EA4();
 void CC_CDECL S4R_GfxGlobalSetters_Scaled65EC4();
+void CC_CDECL S4R_GfxGlobalSetters_Scaled6D14C();
+void CC_CDECL S4R_GfxGlobalSetters_Scaled7545C();
+uint32_t CC_CDECL S4R_GfxGlobalSetters_ScaledCA07F4();
 uint32_t CC_STDCALL S4R_GfxGlobalSetters_Store665AC(uint32_t value, uint32_t unused1, uint32_t unused2);
 
 } // namespace engine::gfxengine

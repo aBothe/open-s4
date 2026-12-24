@@ -57,6 +57,10 @@ struct CBuildingLists {
     uint32_t SiteHeightError(int x, int y, int kind, int owner, int subIndex, int wanted);
     /* 0x427E30 (thiscall, five stack arguments; ret 0x14): the site test of a building (see CBuildingLists.cpp). */
     int32_t SiteFit427E30(int x, int y, int kind, int subIndex, int commit);
+    /* 0x428B60 (thiscall, two stack arguments: packed, kind; ret 8): SiteFit427E30 at x = the low word of packed (unsigned),
+       y = the high word (signed), subIndex 0x50 and commit 0. The result is the sign test (setg): the low byte is 1 when the
+       SiteFit result is above 0, else 0; the upper bits keep the SiteFit result. */
+    int32_t SiteFitPacked(uint32_t packed, int kind);
     /* 0x427610 (thiscall, five stack arguments x, y, player, kind, mode; ret 0x14): the site search of a building (see CBuildingLists.cpp). */
     int32_t FindSite427610(int x, int y, int player, int kind, int mode);
     /* 0x424750 (thiscall, five stack arguments; ret 0x14): places one building of a kind for a player (see CBuildingLists.cpp). */
@@ -159,6 +163,7 @@ uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /
 const char *CC_CDECL S4R_CBuildingLists_KindName(uint32_t kind); /* 0x4F3120 (ret 0) */
 uint32_t CC_THISCALL S4R_CBuildingLists_SiteHeightError426D90(game::buildings::CBuildingLists *self, int x, int y, int kind, int owner, int subIndex, int wanted); /* 0x426D90 (ret 0x18) */
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(game::buildings::CBuildingLists *self, int x, int y, int kind, int subIndex, int commit); /* 0x427E30 (ret 0x14) */
+int32_t CC_THISCALL S4R_CBuildingLists_SiteFitPacked(game::buildings::CBuildingLists *self, uint32_t packed, int kind); /* 0x428B60 (ret 8) */
 int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int mode); /* 0x427610 (ret 0x14) */
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int flag); /* 0x424750 (ret 0x14) */
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::buildings::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */

@@ -124,6 +124,10 @@ public:
      * is not above zero): zeroes n + 1 dwords of the array, then sets marks[m_team[i]] = 1 for every slot i below m_playerCount
      * (which teams are in use; a guess). */
     static int32_t MarkTeams(int32_t teamCount, int32_t *marks);
+    /* 0x57D020 (cdecl, two stack arguments (the address, the slot); ret 0; always returns true): the slot whose address (m_address)
+     * equals the argument is taken: m_1a0 of it is 1, m_254 goes down by one, m_1ac is 6, m_playerType is 1 and m_isFreeSlot is 1.
+     * The slot is the given one, or, when it is -1, the first slot below m_playerCount with that address. Names are guesses. */
+    static bool ClaimSlot(int32_t address, int32_t slot);
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -151,6 +155,7 @@ uint8_t     CC_CDECL S4R_CGameSettings_StateCode(void);            /* 0x4CF410 *
 msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *out, int index); /* 0x4CEDA0 */
 game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team); /* 0x4E54D0 */
 int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks); /* 0x4E5510 */
+bool        CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot);     /* 0x57D020 (ret 0) */
 }
 
 #endif

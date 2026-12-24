@@ -164,7 +164,80 @@ void EcoVector::DestroyQueueRecords()
     capacity = 0;
 }
 
+/* 0x423910 (thiscall, no arguments; ret 0): operator delete of begin (unconditional, as the original), then the three words are zeroed. */
+void EcoVector::ReleaseStorage()
+{
+    game_delete(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
+    begin = 0;
+    end = 0;
+    capacity = 0;
+}
+
+/* 0x423AF0 (stdcall, ret 0xC; no this): the dword copy of [first, last) to out. A null out is not written, the cursor advances. */
+uint32_t EcoVector::CopyDwords(uint32_t first, uint32_t last, uint32_t out)
+{
+    uintptr_t d = out;
+    for (uintptr_t s = first; s != last; s += 4, d += 4) {
+        if (d)
+            *reinterpret_cast<uint32_t *>(d) = *reinterpret_cast<const uint32_t *>(s);
+    }
+    return static_cast<uint32_t>(d);
+}
+
+/* 0x423B20 (stdcall, ret 0xC; no this): count copies of the dword at value into dst. count 0 gives 0 (the original's eax is the count). */
+uint32_t EcoVector::FillDwords(uint32_t dst, uint32_t count, const void *value)
+{
+    if (count == 0)
+        return 0;
+    uintptr_t d = dst;
+    for (uint32_t k = count; k != 0; --k, d += 4) {
+        if (d)
+            *reinterpret_cast<uint32_t *>(d) = *static_cast<const uint32_t *>(value);
+    }
+    return static_cast<uint32_t>(d);
+}
+
+/* 0x423D30 (cdecl, ret 0; no this): the byte copy of [first, last) to out, with no null check (as the original). */
+uint32_t EcoVector::CopyBytes(uint32_t first, uint32_t last, uint32_t out)
+{
+    uintptr_t d = out;
+    for (uintptr_t s = first; s != last; ++s, ++d)
+        *reinterpret_cast<uint8_t *>(d) = *reinterpret_cast<const uint8_t *>(s);
+    return static_cast<uint32_t>(d);
+}
+
 } /* namespace game::ecosector */
+
+/* 0x423910 (thiscall, ret 0): the hook of EcoVector::ReleaseStorage */
+void CC_THISCALL S4R_EcoVector_ReleaseStorage(game::ecosector::EcoVector *self)
+{
+    self->ReleaseStorage();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x423AF0 (stdcall, ret 0xC): the hook of EcoVector::CopyDwords */
+uint32_t CC_STDCALL S4R_EcoVector_CopyDwords(uint32_t first, uint32_t last, uint32_t out)
+{
+    const uint32_t r = game::ecosector::EcoVector::CopyDwords(first, last, out);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x423B20 (stdcall, ret 0xC): the hook of EcoVector::FillDwords */
+uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const void *value)
+{
+    const uint32_t r = game::ecosector::EcoVector::FillDwords(dst, count, value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x423D30 (cdecl, ret 0): the hook of EcoVector::CopyBytes */
+uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_t out)
+{
+    const uint32_t r = game::ecosector::EcoVector::CopyBytes(first, last, out);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 
 /* 0x423B60 (thiscall, ret 0xC): the hook of EcoVector::InsertBytes */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value)

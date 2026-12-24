@@ -66,6 +66,16 @@ uint32_t GfxSurface::InitSolidFills(uint8_t *is555)
     return hr;
 }
 
+void *GfxSurface::InnerBackBuffer()
+{
+    const uint32_t kDdsCapsBackBuffer = 0x4; /* DDSCAPS_BACKBUFFER */
+    void *backBuffer = NULL;
+    uint32_t caps = kDdsCapsBackBuffer;
+    const uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *))InnerSlot(this, 0x30))(inner, &caps,
+                                                                                           &backBuffer);
+    return hr == 0 ? backBuffer : NULL;
+}
+
 uint32_t GfxSurface::InnerGetRgbBitCount(uint32_t *out)
 {
     uint32_t format[8] = {0};
@@ -172,6 +182,11 @@ uint32_t CC_THISCALL S4R_GfxSurface_InnerSetColorKey(GfxSurface *self, uint32_t 
 uint32_t CC_THISCALL S4R_GfxSurface_InitSolidFills(GfxSurface *self, uint8_t *is555)
 {
     return self->InitSolidFills(is555);
+}
+
+void *CC_THISCALL S4R_GfxSurface_InnerBackBuffer(GfxSurface *self)
+{
+    return self->InnerBackBuffer();
 }
 
 uint32_t CC_THISCALL S4R_GfxSurface_InnerGetRgbBitCount(GfxSurface *self, uint32_t *out)

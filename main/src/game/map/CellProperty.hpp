@@ -89,6 +89,12 @@ public:
        when the table's first getter is null. Else the first row (its getter must not be null) whose name equals the name
        case-insensitively (_strnicmp, 256 characters) takes the tag byte: true. */
     static bool SetRowTagByName(const char *name, int32_t tag);
+    /* 0x580840 (stdcall; ret 8; name is a guess): the cell record of the block that holds (x, y) (records of 42 bytes at 0x7DB3A8,
+       index BlockOf); the byte at +0x1F + the mode global when the mode is above zero, else the byte at +0x27 */
+    static uint32_t RecordByteForMode(int32_t x, int32_t y);
+    /* 0x580890 (stdcall; ret 8; name is a guess): the 16-bit word at +2 * the mode global in the cell record of the block that holds
+       (x, y) (records of 42 bytes at 0x7DB3A8) */
+    static uint32_t RecordWordForMode(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -124,6 +130,8 @@ uint32_t CC_STDCALL S4R_CellProperty_WaterCount(int32_t x, int32_t y);         /
 uint32_t CC_STDCALL S4R_CellProperty_WalkingState(int32_t x, int32_t y);       /* 0x581160 */
 uint32_t CC_STDCALL S4R_CellProperty_WaterFlags(int32_t x, int32_t y);         /* 0x5811B0 */
 uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y);               /* 0x581210 */
+uint32_t CC_STDCALL S4R_CellProperty_RecordByteForMode(int32_t x, int32_t y);  /* 0x580840 */
+uint32_t CC_STDCALL S4R_CellProperty_RecordWordForMode(int32_t x, int32_t y);  /* 0x580890 */
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /* 0x581AF0 (cdecl; ret 0) */
 
 #endif

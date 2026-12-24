@@ -418,6 +418,30 @@ void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x431B30 (thiscall, two stack arguments: good, amount; ret 8). The name is a guess (see the header). */
+void game::roles::buildings::CManakopterHallRole::OnGoodsTeleported(int good, uint32_t amount)
+{
+    if (good == 7)
+    {
+        counter180 += amount;
+        return;
+    }
+    if (good == 0x14)
+    {
+        counter184 += amount;
+        return;
+    }
+    const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8);
+    ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))(1, "Shaman teleported %d invalid goods %s to ManakopterHall.",
+        static_cast<int>(amount), reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
+}
+
+void CC_THISCALL S4R_CManakopterHallRole_OnGoodsTeleported(game::roles::buildings::CManakopterHallRole *self, int good, uint32_t amount)
+{
+    self->OnGoodsTeleported(good, amount);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x431630 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump (see the header) */
 void game::roles::buildings::CManakopterHallRole::Dump(msvc6::OStream &os)
 {

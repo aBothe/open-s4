@@ -14,6 +14,9 @@ public:
     static void Draw(uint32_t vertex1, uint32_t vertex2, uint32_t vertex3, uint32_t texels, uint32_t shift);
 };
 
+/* hook entry of 0x18C2E8CB (cdecl, five stack arguments, the caller pops them) */
+void CC_CDECL S4R_SoftwareTriangle_Draw(uint32_t vertex1, uint32_t vertex2, uint32_t vertex3, uint32_t texels, uint32_t shift);
+
 } // namespace engine::gfxengine::landscape
 
 #endif

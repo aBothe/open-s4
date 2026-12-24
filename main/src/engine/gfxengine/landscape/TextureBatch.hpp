@@ -27,7 +27,16 @@ public:
      * per triangle kind; both are thiscall on the device object in the original (ret 4) */
     static void SelectFirst(GfxDevice *device, int32_t index);    /* 0x18C278C0 */
     static void SelectSecond(GfxDevice *device, uint32_t index);  /* 0x18C27AE0 */
+
+    /* 0x18C27750 (thiscall on the device, no stack argument, ret 0): clears the 44 landscape texture pointers of the
+     * device (+0x48) and the batch's texture slot, and the texture table at 0x18CA0804 (GfxDrawBuffers::TextureTable) */
+    static void ClearTable(GfxDevice *device);
 };
+
+/* hook entries (the original conventions), installed by GfxEngineHooks.cpp */
+void CC_THISCALL S4R_TextureBatch_SelectFirst(GfxDevice *self, int32_t index);
+void CC_THISCALL S4R_TextureBatch_SelectSecond(GfxDevice *self, uint32_t index);
+void CC_THISCALL S4R_TextureBatch_ClearTable(GfxDevice *self);
 
 } // namespace engine::gfxengine::landscape
 

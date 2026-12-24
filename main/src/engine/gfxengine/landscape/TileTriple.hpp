@@ -14,6 +14,9 @@ public:
     static uint32_t Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out);
 };
 
+/* hook entry of 0x18C2BE80 (cdecl, six stack arguments, returns eax) */
+uint32_t CC_CDECL S4R_TileTriple_Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out);
+
 } // namespace engine::gfxengine::landscape
 
 #endif

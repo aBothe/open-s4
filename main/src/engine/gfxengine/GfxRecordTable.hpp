@@ -38,7 +38,13 @@ public:
 
     /* 0x18C0C320 (plain ret 0, not rebuilt yet): called through its original address */
     static void Flush();
+
+    /* 0x18C0C310 (cdecl, ret 0): clears the flag byte at 0x18C60F04 (its name is not known) and the count; returns 0 in eax */
+    static uint32_t Clear();
 };
+
+/* hook entry of 0x18C0C310 (cdecl, no arguments, returns 0) */
+uint32_t CC_CDECL S4R_GfxRecordTable_Clear();
 
 /* hook entry of 0x18C0C510 (cdecl, 8 arguments) */
 void CC_CDECL S4R_GfxRecordTable_Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5,

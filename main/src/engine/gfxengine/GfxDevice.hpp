@@ -33,6 +33,10 @@ public:
     /* 0x18C0C5C0: the common init (the cursors, the DirectDraw objects, the surfaces of the render engine). */
     bool InitCommon();
 
+    /* 0x18C0E980 (thiscall, ret 8, bool in al): copies the final render surface into the DIB through a memory DC of the
+     * window's DC. Returns false when the surface is lost (DDERR_SURFACELOST). */
+    bool BlitToDib(HWND hwnd, uint32_t dib);
+
     uint32_t vertices;      /* +0x00 the address of the landscape vertex buffer (landscape::TextureBatch) */
     engine::directx::IDirectDraw7 *dd;   /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
     engine::directx::IDirectDrawClipper *primaryClipper; /* +0x08 (CreateClipper, SetHWnd) */
@@ -69,6 +73,7 @@ public:
 /* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): installed by GfxEngineHooks.cpp */
 uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd);
 bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
+bool CC_THISCALL S4R_GfxDevice_BlitToDib(GfxDevice *self, HWND hwnd, uint32_t dib);
 
 static_assert(offsetof(GfxDevice, dd) == 0x04, "GfxDevice::dd");
 static_assert(offsetof(GfxDevice, primaryClipper) == 0x08, "GfxDevice::primaryClipper");

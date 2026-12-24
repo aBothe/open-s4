@@ -43,6 +43,22 @@ struct EcoVector {
        (operator delete) and begin, end and capacity are zeroed. Called for the eco sector's list at +0x188 by ~CEcoSector. */
     void DestroyQueueRecords();
 
+    /* 0x423910 (thiscall, no arguments; ret 0): operator delete of the storage (begin), then begin, end and capacity are zeroed.
+       The original leaves the saved ecx slot holding the old begin; no caller reads ecx after the call. */
+    void ReleaseStorage();
+
+    /* 0x423AF0 (stdcall, three stack arguments first, last, out; ret 0xC; no this): copies the dwords [first, last) to out (the
+       copy is skipped when out is null, the cursor still advances). Returns out advanced by the count of dwords. */
+    static uint32_t CopyDwords(uint32_t first, uint32_t last, uint32_t out);
+
+    /* 0x423B20 (stdcall, three stack arguments dst, count, value; ret 0xC; no this): stores the dword at *value into count
+       dwords from dst (a null dst is skipped, as in CopyDwords). Returns 0 when count is 0, else dst + 4 * count. */
+    static uint32_t FillDwords(uint32_t dst, uint32_t count, const void *value);
+
+    /* 0x423D30 (cdecl, three stack arguments first, last, out; ret 0): copies the bytes [first, last) to out (no null check).
+       Returns out advanced by the number of bytes. */
+    static uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t out);
+
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
@@ -52,5 +68,9 @@ int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self
 int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self); /* 0x4FC190 */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
+void CC_THISCALL S4R_EcoVector_ReleaseStorage(game::ecosector::EcoVector *self); /* 0x423910 (ret 0) */
+uint32_t CC_STDCALL S4R_EcoVector_CopyDwords(uint32_t first, uint32_t last, uint32_t out); /* 0x423AF0 (ret 0xC) */
+uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const void *value); /* 0x423B20 (ret 0xC) */
+uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_t out); /* 0x423D30 (ret 0) */
 
 #endif

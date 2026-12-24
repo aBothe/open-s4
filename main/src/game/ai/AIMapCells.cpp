@@ -594,12 +594,67 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
     return false;
 }
 
+/* 0x51DFE0 (cdecl, three arguments: x, y and the ring index; ret 0; the result is al): false when a cell of the ring (the offsets
+ * 0..count of the ring added to (x, y); count = the word at 0x66E5BE + 4 * ring) that is on the map (both coordinates below the
+ * width, unsigned) has flag bit 2 (0x04 of the flag byte table at 0x681CF0); true when no such cell exists. */
+bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring)
+{
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const uint32_t width = MapWidthCells();
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    for (int32_t i = 0; i <= count; ++i) {
+        const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
+        const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;
+        if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width)
+            continue;
+        if ((flags[static_cast<uint32_t>(cy) * width + static_cast<uint32_t>(cx)] & 4) != 0)
+            return false;
+    }
+    return true;
+}
+
+/* 0x51E070 (cdecl, three arguments: x, y and the ring index; ret 0; the result is al): the same ring walk as RingFreeOfFlag4 but
+ * with the test inverted: false when an on-map cell of the ring has flag bit 2 clear; true when every on-map cell has it set. */
+bool RingAllFlag4(int32_t x, int32_t y, uint32_t ring)
+{
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const uint32_t width = MapWidthCells();
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    for (int32_t i = 0; i <= count; ++i) {
+        const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
+        const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;
+        if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width)
+            continue;
+        if ((flags[static_cast<uint32_t>(cy) * width + static_cast<uint32_t>(cx)] & 4) == 0)
+            return false;
+    }
+    return true;
+}
+
 } /* namespace game::ai */
 
 /* 0x508C90: thunk to game::ai::RingFindsRecordLow (cdecl, four arguments; ret 0) */
 uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range)
 {
     const uint8_t r = game::ai::RingFindsRecordLow(x, y, value, range) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51DFE0: thunk to game::ai::RingFreeOfFlag4 (cdecl, three arguments; ret 0; al) */
+uint8_t CC_CDECL S4R_AIMapCell_RingFreeOfFlag4_51DFE0(int32_t x, int32_t y, uint32_t ring)
+{
+    const uint8_t r = game::ai::RingFreeOfFlag4(x, y, ring) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51E070: thunk to game::ai::RingAllFlag4 (cdecl, three arguments; ret 0; al) */
+uint8_t CC_CDECL S4R_AIMapCell_RingAllFlag4_51E070(int32_t x, int32_t y, uint32_t ring)
+{
+    const uint8_t r = game::ai::RingAllFlag4(x, y, ring) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
 }

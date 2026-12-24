@@ -92,7 +92,63 @@ TStaticConfigIntArray *PresentConfigs::InitAmountsTrojan()
     return Construct(reinterpret_cast<void *>(0x00795378u), "MAGIC", "PresentAmountsTrojan", values);
 }
 
+/* 0x4B3DC0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *PresentConfigs::InitGoodsRoman()
+{
+    const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
+    return Construct(reinterpret_cast<void *>(0x007958D0u), "MAGIC", "PresentGoodsRoman", values);
+}
+
+/* 0x4B3E20 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *PresentConfigs::InitGoodsViking()
+{
+    const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
+    return Construct(reinterpret_cast<void *>(0x00795898u), "MAGIC", "PresentGoodsViking", values);
+}
+
+/* 0x4B3E80 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *PresentConfigs::InitGoodsMaya()
+{
+    const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
+    return Construct(reinterpret_cast<void *>(0x00795298u), "MAGIC", "PresentGoodsMaya", values);
+}
+
+/* 0x4B3EE0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *PresentConfigs::InitGoodsDark()
+{
+    const int32_t values[8] = {0x07, 0x20, 0x14, 0x0E, 0x22, 0x08, 0x19, 0x12};
+    return Construct(reinterpret_cast<void *>(0x007951C0u), "MAGIC", "PresentGoodsDark", values);
+}
+
 } /* namespace config */
+
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::PresentConfigs::InitGoodsRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::PresentConfigs::InitGoodsViking();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsMaya(void)
+{
+    config::TStaticConfigIntArray *const result = config::PresentConfigs::InitGoodsMaya();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsDark(void)
+{
+    config::TStaticConfigIntArray *const result = config::PresentConfigs::InitGoodsDark();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsTrojan(void)
 {

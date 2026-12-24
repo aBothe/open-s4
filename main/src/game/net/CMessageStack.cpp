@@ -68,6 +68,19 @@ bool CMessageStack::CountMatchesState()
     return state == n;
 }
 
+/* 0x57D7E0 (thiscall, one stack argument: the byte; ret 4; returns al): walks the list from the first node to the sentinel (the head);
+ * the node's payload is the event at +8, whose handled byte is at +0x1C of the node. True at the first node that has the byte. */
+bool CMessageStack::HasHandled(uint8_t handled)
+{
+    SMsgNode *const sentinel = head;
+    for (SMsgNode *node = sentinel->next; node != sentinel; node = node->next) {
+        const engine::CEvn_Logic *ev = reinterpret_cast<const engine::CEvn_Logic *>(reinterpret_cast<const uint8_t *>(node) + 8);
+        if (ev->handled == handled)
+            return true;
+    }
+    return false;
+}
+
 /* 0x57D720: take every node out of the list, release its object (slot 2) and delete the node */
 void CMessageStack::Clear()
 {
@@ -132,6 +145,13 @@ uint32_t CC_THISCALL S4R_CMessageStack_Append(CMessageStack *self, engine::CEvn_
 bool CC_THISCALL S4R_CMessageStack_CountMatchesState(CMessageStack *self)
 {
     const bool r = self->CountMatchesState();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CMessageStack_HasHandled(CMessageStack *self, uint32_t handled)
+{
+    const bool r = self->HasHandled(static_cast<uint8_t>(handled));
     S4R_NO_TAIL_JUMP();
     return r;
 }

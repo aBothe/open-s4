@@ -31,6 +31,12 @@ public:
     static game::ai::config::CAIConfigIntEx *RegisterDTManakopterHallDelay();
     /* 0x0050F350 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CA8u */
     static game::ai::config::CAIConfigIntEx *RegisterDTManakopterDelay();
+    /* 0x0050EC70 (cdecl, no arguments; ret 0; eax = the object): the registration of "AttackMode" at the global 0x00806F88u */
+    static game::ai::config::CAIConfigIntEx *RegisterAttackMode();
+    /* 0x0050EDB0 (cdecl, no arguments; ret 0; eax = the object): the registration of "AttackChancePartial" at 0x00806D88u */
+    static game::ai::config::CAIConfigIntEx *RegisterAttackChancePartial();
+    /* 0x0050EE00 (cdecl, no arguments; ret 0; eax = the object): the registration of "AttackThresholdPartial" at 0x00805EE0u */
+    static game::ai::config::CAIConfigIntEx *RegisterAttackThresholdPartial();
 
     const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
     uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
@@ -52,5 +58,8 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellMask(
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaLimit(); /* 0x0050F260 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterHallDelay(); /* 0x0050F300 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterDelay(); /* 0x0050F350 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackMode(); /* 0x0050EC70 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackChancePartial(); /* 0x0050EDB0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdPartial(); /* 0x0050EE00 (cdecl; ret 0; eax = the object) */
 
 #endif

@@ -28,6 +28,12 @@ int32_t MapCellDistance(int32_t a, int32_t b);
 /* 0x508C90 (cdecl, four arguments: the start's x and y (read only), the value and the ring index; ret 0): true when a cell of the
    ring (its offsets from the start, on the map) has a record whose low word is the value. Needs a positive value. */
 bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range);
+/* 0x51DFE0 (cdecl, three arguments: x, y, ring index; ret 0; al): false when an on-map cell of the ring has flag bit 2 (0x04 in the
+   flag byte table); true when none has. The name is a guess from the test. */
+bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring);
+/* 0x51E070 (cdecl, three arguments: x, y, ring index; ret 0; al): false when an on-map cell of the ring has flag bit 2 clear; true
+   when every on-map cell has it set. The name is a guess from the test. */
+bool RingAllFlag4(int32_t x, int32_t y, uint32_t ring);
 /* 0x51DD10 (cdecl, three stack arguments: player, x, y; ret 0; the result is eax: -1, 0 or 1; the name is a guess, the
    meaning is what the callers test: 0 is the cell owned by the player, 1 a player's cell found nearby, the caller
    accepts >= 0). The cell index is y * W + x with W at 0x6829A8. */
@@ -54,6 +60,8 @@ int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y
 int32_t CC_CDECL S4R_AIMapCell_FindSectorCell_5093F0(uint32_t *x, uint32_t *y, uint32_t range); /* 0x5093F0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring); /* 0x508D50 (cdecl, four arguments, plain ret) */
 uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range); /* 0x508C90 (cdecl, four arguments, ret 0) */
+uint8_t CC_CDECL S4R_AIMapCell_RingFreeOfFlag4_51DFE0(int32_t x, int32_t y, uint32_t ring); /* 0x51DFE0 (cdecl, three arguments, ret 0; al) */
+uint8_t CC_CDECL S4R_AIMapCell_RingAllFlag4_51E070(int32_t x, int32_t y, uint32_t ring); /* 0x51E070 (cdecl, three arguments, ret 0; al) */
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D150 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D180 (cdecl, four arguments) */

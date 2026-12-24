@@ -240,4 +240,39 @@ void CC_THISCALL S4R_GfxDeviceLifetime_Destruct(GfxDevice *device)
     GfxDeviceLifetime::Destruct(device);
 }
 
+/* 0x18C0F400 (cdecl, ret 0): the render device teardown, bool in al. The flags of the global render configuration
+ * (0x18C38FC9 and 0x18C38FCB, bytes of the copy at 0x18C38FC8) choose the object to release first: the DirectDraw
+ * object at +0x04 when the second flag is set, else the render target at +0x34; each is released through its
+ * vtable slot 0x4C (stdcall, the object is the only argument). Then the device is destroyed and the global cleared. */
+bool GfxDeviceLifetime::ReleaseDevice()
+{
+    GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39990)));
+
+    GfxDevice *device = GfxDevice::Current();
+    if (device != NULL && GAME_VAR(uint8_t, 0x18C38FC9) != 0) {
+        void *target = GAME_VAR(uint8_t, 0x18C38FCB) != 0 ? device->dd : NULL;
+        if (target == NULL)
+            target = device->surface34;
+        if (target != NULL) {
+            void **vtable = *reinterpret_cast<void ***>(target);
+            ((void(CC_STDCALL *)(void *))vtable[0x4C / 4])(target);
+        }
+        device = GfxDevice::Current();
+    }
+
+    if (device == NULL) {
+        GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39968)));
+        return false;
+    }
+    GfxRuntime::DeviceDtor(device);
+    GfxRuntime::Delete(device);
+    GfxDevice::Current() = NULL;
+    return true;
+}
+
+bool CC_CDECL S4R_GfxDeviceLifetime_ReleaseDevice()
+{
+    return GfxDeviceLifetime::ReleaseDevice();
+}
+
 } // namespace engine::gfxengine

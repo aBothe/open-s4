@@ -58,6 +58,11 @@
 #include "engine/gfxengine/GfxGlobalSetters.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/GfxCursorPlacement.hpp"
+#include "engine/gfxengine/GfxEmptyFunction.hpp"
+#include "engine/gfxengine/CellRunWalker.hpp"
+#include "engine/gfxengine/CellFlagTable.hpp"
+#include "engine/gfxengine/landscape/TextureBatch.hpp"
+#include "engine/gfxengine/landscape/TileTriple.hpp"
 
 namespace engine::gfxengine {
 
@@ -194,6 +199,11 @@ bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine
 bool CC_STDCALL HookIsHardwareRenderingPossible(IGfxEngine *self)
 {
     return RebuiltGfxEngine::From(self)->IsHardwareRenderingPossible();
+}
+/* __stdcall in the original (ret 8: the object, then the mode) */
+bool CC_STDCALL HookIsResolutionPossible(IGfxEngine *self, int mode)
+{
+    return RebuiltGfxEngine::From(self)->IsResolutionPossible(mode);
 }
 bool CC_STDCALL HookIsSoftwareRenderingPossible(IGfxEngine *self)
 {
@@ -686,8 +696,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C0EA50, {0x83, 0xEC, 0x2C, 0xA0, 0xCC}, (void *)engine::gfxengine::S4R_GfxFramePresenter_Present, "GfxFramePresenter::Present"},
     {0x18C0EE50, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_Construct, "GfxDeviceLifetime::Construct"},
     {0x18C0EF70, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_Destruct, "GfxDeviceLifetime::Destruct"},
-    /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
-     * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
+    {0x18C0FC90, {0x81, 0xEC, 0x88, 0x01, 0x00}, (void *)HookIsResolutionPossible, "IsResolutionPossible"},
     /* wave: surface, cache manager and helper functions (haiku agents) */
     {0x18C02030, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_CopyAssign, "RebuiltGfxEngine::CopyAssign"},
     {0x18C02240, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)engine::gfxengine::S4R_TerrainCells_MayBorder, "TerrainCells::MayBorder"},
@@ -764,6 +773,25 @@ const GfxHook kGfxHooks[] = {
     {0x18C10290, {0x8A, 0x44, 0x24, 0x0C, 0x53}, (void *)engine::gfxengine::S4R_GfxCursorPlacement_Set, "GfxCursorPlacement::Set"},
     {0x18C104E0, {0x8B, 0xC1, 0x8A, 0x48, 0x24}, (void *)engine::gfxengine::S4R_GfxCursor_Blit, "GfxCursor::Blit"},
     {0x18C11B90, {0x56, 0x57, 0xB9, 0x1B, 0x00}, (void *)engine::gfxengine::S4R_MiniMapRenderer_CopyOwnerColours, "MiniMapRenderer::CopyOwnerColours"},
+    /* wave: second pass over the skipped functions */
+    {0x18C01930, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled3AF40, "GfxGlobalSetters::Scaled3AF40"},
+    {0x18C027F0, {0x8B, 0x4C, 0x24, 0x0C, 0x33}, (void *)engine::gfxengine::S4R_CellRunWalker_Step, "CellRunWalker::Step"},
+    {0x18C02A90, {0x83, 0xEC, 0x18, 0x53, 0x55}, (void *)engine::gfxengine::S4R_DarkLandMap_NeighbourTagsMatch, "DarkLandMap::NeighbourTagsMatch"},
+    {0x18C03250, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)engine::gfxengine::S4R_GfxEmptyFunction_Run, "GfxEmptyFunction::Run"},
+    {0x18C04BD0, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)engine::gfxengine::S4R_GfxSurface_InnerBackBuffer, "GfxSurface::InnerBackBuffer"},
+    {0x18C08BF0, {0xA1, 0x1C, 0x0C, 0xC4, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_GetCameraBaseY, "RebuiltGfxEngine::GetCameraBaseY"},
+    {0x18C0C310, {0x33, 0xC0, 0xA2, 0x04, 0x0F}, (void *)engine::gfxengine::S4R_GfxRecordTable_Clear, "GfxRecordTable::Clear"},
+    {0x18C0E980, {0x51, 0x55, 0x8B, 0xE9, 0x8D}, (void *)engine::gfxengine::S4R_GfxDevice_BlitToDib, "GfxDevice::BlitToDib"},
+    {0x18C0F400, {0x56, 0x8B, 0x35, 0x00, 0x10}, (void *)engine::gfxengine::S4R_GfxDeviceLifetime_ReleaseDevice, "GfxDeviceLifetime::ReleaseDevice"},
+    {0x18C0F520, {0x8A, 0x44, 0x24, 0x0C, 0x53}, (void *)engine::gfxengine::S4R_TexturePageLoader_CopyPage, "TexturePageLoader::CopyPage"},
+    {0x18C11B60, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled6D14C, "GfxGlobalSetters::Scaled6D14C"},
+    {0x18C15C50, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_Scaled7545C, "GfxGlobalSetters::Scaled7545C"},
+    {0x18C15CA0, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)engine::gfxengine::S4R_CellFlagTable_FlagOfCell, "CellFlagTable::FlagOfCell"},
+    {0x18C255F0, {0x83, 0xEC, 0x08, 0xD9, 0x05}, (void *)engine::gfxengine::S4R_GfxGlobalSetters_ScaledCA07F4, "GfxGlobalSetters::ScaledCA07F4"},
+    {0x18C27750, {0x8B, 0xD1, 0x57, 0xB9, 0x2C}, (void *)engine::gfxengine::landscape::S4R_TextureBatch_ClearTable, "TextureBatch::ClearTable"},
+    {0x18C278C0, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)engine::gfxengine::landscape::S4R_TextureBatch_SelectFirst, "TextureBatch::SelectFirst"},
+    {0x18C27AE0, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)engine::gfxengine::landscape::S4R_TextureBatch_SelectSecond, "TextureBatch::SelectSecond"},
+    {0x18C2BE80, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)engine::gfxengine::landscape::S4R_TileTriple_Resolve, "TileTriple::Resolve"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

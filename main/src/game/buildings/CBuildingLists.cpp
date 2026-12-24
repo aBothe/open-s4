@@ -594,6 +594,25 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     return placed != 0u ? 1 : 0;
 }
 
+/* 0x428B60 (thiscall, two stack arguments packed and kind; ret 8): see CBuildingLists.hpp */
+int32_t CBuildingLists::SiteFitPacked(uint32_t packed, int kind)
+{
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t r = SiteFit427E30(x, y, kind, 0x50, 0);
+    /* setg al: the low byte becomes 1 when r > 0, else 0; the upper bits of r stay */
+    return (r & ~0xFF) | (r > 0 ? 1 : 0);
+}
+
+/* 0x428B60 (thiscall, ret 8): the hook of CBuildingLists::SiteFitPacked */
+int32_t CC_THISCALL S4R_CBuildingLists_SiteFitPacked(CBuildingLists *self, uint32_t packed, int kind)
+{
+    const int32_t r = self->SiteFitPacked(packed, kind);
+    /* not a tail call: a jump at the end would hide this function's ret 8 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x427E30 (thiscall, five stack arguments; ret 0x14) */
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFit427E30(CBuildingLists *self, int x, int y, int kind, int subIndex, int commit)
 {

@@ -46,6 +46,12 @@ public:
     static TStaticConfigIntArray *InitRadiiDark();
     /* 0x4B37C0 (cdecl, plain ret; returns eax): global 0x7952E0, key "SpellRadiiTrojan" */
     static TStaticConfigIntArray *InitRadiiTrojan();
+    /* 0x4B3CA0 (cdecl, plain ret; returns eax): global 0x7956C8, key "SpellDurationsMaya" */
+    static TStaticConfigIntArray *InitDurationsMaya();
+    /* 0x4B3D00 (cdecl, plain ret; returns eax): global 0x795028, key "SpellDurationsDark" */
+    static TStaticConfigIntArray *InitDurationsDark();
+    /* 0x4B3D60 (cdecl, plain ret; returns eax): global 0x795490, key "SpellDurationsTrojan" */
+    static TStaticConfigIntArray *InitDurationsTrojan();
 };
 }
 
@@ -66,5 +72,8 @@ config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiViking(void); 
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiMaya(void);          /* 0x4B3700 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiDark(void);          /* 0x4B3760 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiTrojan(void);        /* 0x4B37C0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsMaya(void);      /* 0x4B3CA0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsDark(void);      /* 0x4B3D00 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsTrojan(void);    /* 0x4B3D60 */
 
 #endif

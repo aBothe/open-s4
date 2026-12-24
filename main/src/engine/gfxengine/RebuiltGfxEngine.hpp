@@ -37,6 +37,9 @@ public:
     /* 0x18C08BE0: the camera base x (thiscall, ret 0; no calls, the engine is not used). Returns CameraBase().x. */
     int32_t GetCameraBaseX();
 
+    /* 0x18C08BF0: the camera base y (thiscall, ret 0; no calls). Returns CameraBase().y. */
+    int32_t GetCameraBaseY();
+
     /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; the
      * hardware check (not with isNT4: error 0x17), the software probe (only with mmx: otherwise error 0x16), the
      * reports, the hardware object flags, the render step, and the render object. */
@@ -217,6 +220,7 @@ RebuiltGfxEngine *CC_THISCALL S4R_RebuiltGfxEngine_CopyAssign(RebuiltGfxEngine *
 /* hook entries of RebuiltGfxEngine::Destruct (0x18C04FD0, thiscall, ret 0) and GetCameraBaseX (0x18C08BE0, thiscall, ret 0) */
 void CC_THISCALL S4R_RebuiltGfxEngine_Destruct(RebuiltGfxEngine *self);
 int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseX(RebuiltGfxEngine *self);
+int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseY(RebuiltGfxEngine *self);
 
 } /* namespace engine::gfxengine */
 

@@ -119,7 +119,49 @@ TStaticConfigIntArray *SpellConfigs::InitRadiiTrojan()
     return PresentConfigs::Construct(reinterpret_cast<void *>(0x007952E0u), "MAGIC", "SpellRadiiTrojan", values);
 }
 
+/* 0x4B3CA0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitDurationsMaya()
+{
+    const int32_t values[8] = {0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x00};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007956C8u), "MAGIC", "SpellDurationsMaya", values);
+}
+
+/* 0x4B3D00 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitDurationsDark()
+{
+    const int32_t values[8] = {0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x00};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795028u), "MAGIC", "SpellDurationsDark", values);
+}
+
+/* 0x4B3D60 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitDurationsTrojan()
+{
+    const int32_t values[8] = {0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0xC8};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795490u), "MAGIC", "SpellDurationsTrojan", values);
+}
+
 } /* namespace config */
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsMaya(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitDurationsMaya();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsDark(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitDurationsDark();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsTrojan(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitDurationsTrojan();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsMaya(void)
 {

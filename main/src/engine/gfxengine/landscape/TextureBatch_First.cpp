@@ -62,4 +62,10 @@ void TextureBatch::SelectFirst(GfxDevice *self, int32_t index)
     /* 0x18C27ADD: ret 4 */
 }
 
+/* hook entry of 0x18C278C0 (thiscall on the device, one stack argument, ret 4) */
+void CC_THISCALL S4R_TextureBatch_SelectFirst(GfxDevice *self, int32_t index)
+{
+    TextureBatch::SelectFirst(self, index);
+}
+
 } /* namespace engine::gfxengine::landscape */

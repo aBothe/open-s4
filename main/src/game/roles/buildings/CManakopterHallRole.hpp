@@ -105,6 +105,11 @@ public:
        with the good's name pair from the table 0x5C58B8 (8 bytes per good). */
     void OnGoodTeleported(int good);
 
+    /* 0x431B30 (thiscall, two stack arguments: the good index and the amount; ret 8): adds amount to counter180 for good 7 and to
+       counter184 for good 0x14; any other good prints "Shaman teleported %d invalid goods %s to ManakopterHall." with the amount
+       and the good's name pair (table 0x5C58B8, 8 bytes per good). The method name is a guess. */
+    void OnGoodsTeleported(int good, uint32_t amount);
+
     /* the field after IBuildingRole (0x178 bytes), offset of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint32_t field17C;     /* +0x17C: the global 0x72C388 at the setup (slot 6; the name is not known) */
@@ -142,6 +147,7 @@ void CC_THISCALL S4R_CManakopterHallRole_NoOp23(game::roles::buildings::CManakop
 void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakopterHallRole *self, int a, int b); /* 0x431A90 */
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 void CC_THISCALL S4R_CManakopterHallRole_OnGoodTeleported(game::roles::buildings::CManakopterHallRole *self, int good); /* 0x431AA0 */
+void CC_THISCALL S4R_CManakopterHallRole_OnGoodsTeleported(game::roles::buildings::CManakopterHallRole *self, int good, uint32_t amount); /* 0x431B30 (ret 8) */
 void CC_THISCALL S4R_CManakopterHallRole_Setup(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *object); /* 0x431780 */
 uint8_t CC_THISCALL S4R_CManakopterHallRole_CheckBuilding(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building); /* 0x431B90 (ret 4) */
 bool CC_THISCALL S4R_CManakopterHallRole_FindPlacement(game::roles::buildings::CManakopterHallRole *self, game::simulation::ObjectBase *building); /* 0x431C00 (ret 4) */

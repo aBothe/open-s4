@@ -54,6 +54,12 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static CSupplyPriorityVar *InitFishIronmine();        /* 0x48C210 */
     static CSupplyPriorityVar *InitFishSulfurmine();      /* 0x48C280 */
     static CSupplyPriorityVar *InitFishStonemine();       /* 0x48C2F0 */
+    /* 0x48B390 .. 0x48B560 (cdecl, no arguments; plain ret; eax is the object): the initializers of the four coal variables of
+       the smiths and the melts; all six ints 0 (the same shape as the ones above) */
+    static CSupplyPriorityVar *InitCoalWeaponsmith();     /* 0x48B390 */
+    static CSupplyPriorityVar *InitCoalToolsmith();       /* 0x48B480 */
+    static CSupplyPriorityVar *InitCoalIronmelt();        /* 0x48B4F0 */
+    static CSupplyPriorityVar *InitCoalGoldmelt();        /* 0x48B560 */
 
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
@@ -94,5 +100,12 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishIronmine();        /* 0x48C210 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishSulfurmine();      /* 0x48C280 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishStonemine();       /* 0x48C2F0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalWeaponsmith();     /* 0x48B390 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalToolsmith();       /* 0x48B480 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalIronmelt();        /* 0x48B4F0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt();        /* 0x48B560 */
+/* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20; returns this): the constructor, as a hook */
+game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
+    const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4);
 
 #endif

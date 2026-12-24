@@ -40,6 +40,14 @@ public:
     static TStaticConfigIntArray *InitAmountsDark();
     /* 0x4B4350 (cdecl, plain ret; returns eax): global 0x795378, key "PresentAmountsTrojan" */
     static TStaticConfigIntArray *InitAmountsTrojan();
+    /* 0x4B3DC0 (cdecl, plain ret; returns eax): global 0x7958D0, key "PresentGoodsRoman" */
+    static TStaticConfigIntArray *InitGoodsRoman();
+    /* 0x4B3E20 (cdecl, plain ret; returns eax): global 0x795898, key "PresentGoodsViking" */
+    static TStaticConfigIntArray *InitGoodsViking();
+    /* 0x4B3E80 (cdecl, plain ret; returns eax): global 0x795298, key "PresentGoodsMaya" */
+    static TStaticConfigIntArray *InitGoodsMaya();
+    /* 0x4B3EE0 (cdecl, plain ret; returns eax): global 0x7951C0, key "PresentGoodsDark" */
+    static TStaticConfigIntArray *InitGoodsDark();
 };
 }
 
@@ -55,5 +63,9 @@ config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitAmountsViking(voi
 config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitAmountsMaya(void);     /* 0x4B4290 */
 config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitAmountsDark(void);     /* 0x4B42F0 */
 config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitAmountsTrojan(void);   /* 0x4B4350 */
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsRoman(void);      /* 0x4B3DC0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsViking(void);     /* 0x4B3E20 */
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsMaya(void);       /* 0x4B3E80 */
+config::TStaticConfigIntArray *CC_CDECL S4R_PresentConfigs_InitGoodsDark(void);       /* 0x4B3EE0 */
 
 #endif
