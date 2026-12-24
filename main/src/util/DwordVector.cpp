@@ -26,6 +26,21 @@ uint32_t *CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest
     return dest;
 }
 
+/* 0x40DF00 (cdecl): the count is the byte size shifted right (signed), the loop runs while the index is below it */
+uint32_t MaxDword(const DwordVector *vec)
+{
+    uint32_t max = 0;
+    const uint32_t *begin = vec->first;
+    if (begin) {
+        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<const uint8_t *>(vec->last) - reinterpret_cast<const uint8_t *>(begin)) >> 2);
+        for (uint32_t i = 0; i < count; ++i) {
+            if (begin[i] > max)
+                max = begin[i];
+        }
+    }
+    return max;
+}
+
 }
 
 /* the hook entries */
@@ -44,4 +59,9 @@ void CC_THISCALL S4R_DwordVector_InsertN(util::DwordVector *self, uint32_t *pos,
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest)
 {
     return util::CopyDwords(first, last, dest);
+}
+
+uint32_t CC_CDECL S4R_DwordVector_MaxDword(const util::DwordVector *vec)
+{
+    return util::MaxDword(vec);
 }

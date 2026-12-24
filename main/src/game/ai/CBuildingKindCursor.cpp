@@ -13,6 +13,21 @@ using game::simulation::ObjectFlags;
 namespace game::ai {
 
 
+/* 0x50C2F0 (thiscall, three stack arguments; ret 0xC): Setup. See the header. */
+bool CBuildingKindCursor::Setup(uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg)
+{
+    value = 0;
+    found = 0;
+    if (!CBitCursor::Init(mask)) {
+        kind = 0;
+        kindLimit = 0;
+        return false;
+    }
+    kind = kindArg;
+    kindLimit = kindLimitArg != 0 ? kindLimitArg : kindArg;
+    return true;
+}
+
 /* 0x50C330 (thiscall, no arguments; ret 0): Begin. The base Start (0x50BB70) runs first; its leftover eax, which the original
    tests, is the start index, so a start of 0 leaves the value and the found object at 0. */
 uint32_t CBuildingKindCursor::Begin()
@@ -64,6 +79,13 @@ uint32_t CBuildingKindCursor::Next()
 }
 
 } /* namespace game::ai */
+
+bool CC_THISCALL S4R_CBuildingKindCursor_Setup(game::ai::CBuildingKindCursor *self, uint32_t mask, uint32_t kindArg, uint32_t kindLimitArg)
+{
+    const bool result = self->Setup(mask, kindArg, kindLimitArg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 uint32_t CC_THISCALL S4R_CBuildingKindCursor_Begin(game::ai::CBuildingKindCursor *self)
 {

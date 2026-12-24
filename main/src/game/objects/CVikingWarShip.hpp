@@ -13,6 +13,11 @@ namespace game::simulation {
 
 class CVikingWarShip {
 public:
+    /* 0x0046D950 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
+       constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
+       kind's vtable 0x005CB448 goes to +0 and the mixin vtable 0x005CB430 to +0xA8. */
+    CVikingWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag);
     /* 0x46DA80 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
     void Save(msvc6::OStream &stream);
     /* 0x46D9A0 (thiscall, no arguments; ret 0; virtual slot 0 of CVikingWarShip 0x5CB448): returns the dword at 0x62C514 (the
@@ -44,5 +49,8 @@ uint32_t CC_THISCALL S4R_CVikingWarShip_CompareOwnerStat(game::simulation::CViki
 uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatShare(game::simulation::CVikingWarShip *self); /* 0x46DAE0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatValue(game::simulation::CVikingWarShip *self); /* 0x46DB10 (thiscall, ret 0) */
 void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self, msvc6::OStream *stream); /* 0x46DA80 (thiscall, ret 4) */
+
+game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_Construct(game::simulation::CVikingWarShip *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x0046D950 (thiscall, ret 0x1C) */
 
 #endif

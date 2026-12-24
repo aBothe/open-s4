@@ -9,6 +9,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/ai/AILog.hpp"
 
 #define g_aiPlayerCount  GAME_VAR(int, 0x008076D0)  /* the number of players; the loop runs 1..count */
 #define AI_EVAL_TICK_FORMAT ((const char *)0x0065ED70)  /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
@@ -80,6 +81,17 @@ void CAIEvaluationTable::Entry::Evaluate(uint32_t player)
     EvaluateGoods(player);
     EvaluateSettlers(player);
     EvaluateMilBuildings(player);
+}
+
+/* 0x50A550 (thiscall, no arguments; ret 0): TraceTotals. The four lines of the totals, with the values read at call time. */
+void CAIEvaluationTable::Entry::TraceTotals() const
+{
+    S4R_AILog("F-S/B/U/L, P: %5i, %5i, %5i, %5i, %5i", static_cast<int32_t>(values[8]), static_cast<int32_t>(values[9]),
+              static_cast<int32_t>(values[10]), static_cast<int32_t>(values[11]), static_cast<int32_t>(values[12]));
+    S4R_AILog("Units (Value):     %5i, %5i", static_cast<int32_t>(values[13]), static_cast<int32_t>(values[14]));
+    S4R_AILog("Towers & castles:  %5i, %5i, %5i", static_cast<int32_t>(values[17]), static_cast<int32_t>(values[18]),
+              static_cast<int32_t>(values[19]));
+    S4R_AILog("Buildings (Value): %5i, %5i", static_cast<int32_t>(values[20]), static_cast<int32_t>(values[21]));
 }
 
 /* 0x50A5C0 (thiscall, one stack argument: the player; ret 4): the goods part. The race of the player (S4R_CPlayerManager_Race,
@@ -253,6 +265,13 @@ void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable
     S4R_NO_TAIL_JUMP();
 }
 
+}
+
+/* 0x50A550 (thiscall, no arguments; ret 0): thunk to Entry::TraceTotals */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_TraceTotals_50A550(const game::ai::CAIEvaluationTable::Entry *self)
+{
+    self->TraceTotals();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50A5C0 (thiscall, one stack argument: the player; ret 4): thunk to Entry::EvaluateGoods */

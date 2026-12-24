@@ -79,3 +79,27 @@ void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block)
     game::simulation::CTrojanCatapult::FreeBlock(block);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
 }
+namespace game::simulation {
+
+/* 0x464BC0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700
+   (CCatapult::Construct) runs first on this with the seven arguments; then the kind's vtable and the mixin vtable
+   are stored, as the original does. */
+CTrojanCatapult *CTrojanCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag)
+{
+    ((void *(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00463700u)(
+        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA168);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA150);
+    return this;
+}
+
+} /* namespace game::simulation */
+
+game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
+                                                   uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+{
+    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
+    return self;
+}

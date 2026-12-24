@@ -41,6 +41,9 @@ struct BlockPool {
     /* 0x4653A0, 0x4609F0 and 0x468510 (cdecl, one argument, ret 0; the same code at all three addresses): FreeBlock on the global
        pool at 0x731EF8, the pool of the ship and cart blocks (CFerryShip, CCart and CTransportShip give their blocks to it). */
     static void FreeShipPool(void *block) __attribute__((noinline));
+    /* 0x465330 and 0x4684A0 (cdecl, one argument: the size; ret 0; the same code at both addresses): AllocBlock on the global
+       pool at 0x731EF8 (the ship and cart blocks). */
+    static void *AllocShipPool(int size);
 
     /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
        pointer is moved back by 4 to the block's header; the dword at the old pointer + tailOffset must be 0x55555555 (else the
@@ -59,6 +62,7 @@ static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
+void *CC_CDECL S4R_BlockPool_AllocShipPool(int size); /* 0x465330 and 0x4684A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block); /* 0x4653A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block); /* 0x4609F0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_468510(void *block); /* 0x468510 (cdecl, ret 0; the same code as 0x4653A0) */

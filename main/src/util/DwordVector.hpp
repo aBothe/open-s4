@@ -16,6 +16,9 @@ using DwordVector = msvc6::Vector<uint32_t>;
 /* 0x417E80 (cdecl, three arguments): copies the dwords of [first, last) to dest and returns the end of the copy */
 uint32_t *CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
 
+/* 0x40DF00 (cdecl, one argument: the vector; ret): the largest dword of the vector (unsigned), 0 when it is empty */
+uint32_t MaxDword(const DwordVector *vec);
+
 }
 
 static_assert(sizeof(util::DwordVector) == 0x10, "util::DwordVector size");
@@ -24,5 +27,6 @@ static_assert(sizeof(util::DwordVector) == 0x10, "util::DwordVector size");
 void CC_THISCALL S4R_DwordVector_InsertN(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value);
 void CC_THISCALL S4R_DwordVector_InsertN_42F6E0(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value); /* 0x42F6E0 (thiscall, ret 0xC): the same fill insert for another dword vector (the caller of 0x500AA0) */
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
+uint32_t CC_CDECL S4R_DwordVector_MaxDword(const util::DwordVector *vec); /* 0x40DF00 (cdecl, ret): util::MaxDword */
 
 #endif

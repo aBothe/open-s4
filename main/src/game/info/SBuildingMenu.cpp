@@ -12,6 +12,13 @@
 
 namespace game::info {
 
+/* 0x004A90E0 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
+void SBuildingMenu::Construct()
+{
+    firstDword = 0;
+    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
 /* 0x004a9100 (virtual slot 1 of SBuildingMenu, thiscall, ret 0): mov eax, 0xAC; ret. */
 uint32_t SBuildingMenu::GetSize() const
 {
@@ -19,6 +26,12 @@ uint32_t SBuildingMenu::GetSize() const
 }
 
 } /* namespace game::info */
+
+/* Hook entry of the constructor 0x004A90E0: the CRT's static initializer calls it without arguments. */
+void CC_CDECL S4R_SBuildingMenu_Construct()
+{
+    game::info::SBuildingMenu::Instance().Construct();
+}
 
 uint32_t CC_THISCALL S4R_SBuildingMenu_GetSize(game::info::SBuildingMenu *self)
 {

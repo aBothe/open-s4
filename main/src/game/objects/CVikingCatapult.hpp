@@ -13,6 +13,11 @@ namespace game::simulation {
 
 class CVikingCatapult {
 public:
+    /* 0x464730 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
+       constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
+       kind's vtable 0x005C9F60 goes to +0 and the mixin vtable 0x005C9F48 to +0xB0. */
+    CVikingCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag);
     /* 0x464780 (thiscall, no arguments; ret 0): returns the dword at 0x62C214 (the Viking kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
     /* 0x4647C0 (thiscall, no arguments; ret 0): the Viking body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
@@ -51,5 +56,8 @@ uint32_t CC_THISCALL S4R_CVikingCatapult_OwnerStatShare(game::simulation::CVikin
 
 void CC_THISCALL S4R_CVikingCatapult_Dump(game::simulation::CVikingCatapult *self, void *stream); /* 0x464860 (thiscall, ret 4) */
 void CC_CDECL S4R_CVikingCatapult_FreeBlock_464900(void *block); /* 0x464900 (cdecl, ret 0) */
+
+game::simulation::CVikingCatapult *CC_THISCALL S4R_CVikingCatapult_Construct(game::simulation::CVikingCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x464730 (thiscall, ret 0x1C) */
 
 #endif

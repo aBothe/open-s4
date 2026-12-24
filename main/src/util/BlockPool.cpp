@@ -104,6 +104,12 @@ void BlockPool::FreeShipPool(void *block)
     GAME_VAR(BlockPool, 0x00731EF8).FreeBlock(block);
 }
 
+/* 0x465330 and 0x4684A0 (cdecl, one argument: the size; ret 0): AllocBlock on the global pool at 0x731EF8 */
+void *BlockPool::AllocShipPool(int size)
+{
+    return GAME_VAR(BlockPool, 0x00731EF8).AllocBlock(size);
+}
+
 /* 0x588910 (thiscall, one argument) */
 void BlockPool::Unmark(void **local)
 {
@@ -188,4 +194,11 @@ void *CC_THISCALL S4R_BlockPool_InitWrapper4036E0(util::BlockPool *self, int32_t
     self->Init(12u, blocksPerChunk, static_cast<uint8_t>(debugFlag));
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+void *CC_CDECL S4R_BlockPool_AllocShipPool(int size)
+{
+    void *block = util::BlockPool::AllocShipPool(size);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return block;
 }

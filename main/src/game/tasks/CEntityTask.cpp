@@ -115,3 +115,106 @@ void CC_STDCALL S4R_CEntityTask_FillRange(game::tasks::CEntityTask *dst, uint32_
     game::tasks::CEntityTask::FillRange(dst, count, src);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::tasks {
+
+namespace {
+
+/* the bytes +4 .. +0x15 of a record: the part the original's element copies move (the vptr at +0 is left alone) */
+void CopyRecordTail(CEntityTask *dst, const CEntityTask *src)
+{
+    const uint8_t *from = reinterpret_cast<const uint8_t *>(src);
+    uint8_t *to = reinterpret_cast<uint8_t *>(dst);
+    for (uint32_t i = 4; i < 0x16; ++i)
+        to[i] = from[i];
+}
+
+} /* namespace */
+
+/* 0x46AEC0 (thiscall; ret 0): ListCount */
+int32_t CEntityTask::ListCount(const msvc6::Vector<CEntityTask> *list)
+{
+    return static_cast<int32_t>(list->Size());
+}
+
+/* 0x46AEF0 (thiscall, two stack arguments; ret 8; returns first): ListEraseRange */
+CEntityTask *CEntityTask::ListEraseRange(msvc6::Vector<CEntityTask> *list, CEntityTask *first, CEntityTask *last)
+{
+    CEntityTask *out = first;
+    CEntityTask *end = list->last;
+    for (CEntityTask *src = last; src != end; ++src, ++out)
+        CopyRecordTail(out, src);
+    list->last = out;
+    return first;
+}
+
+/* 0x46B330 (cdecl; ret 0): CopyRecords */
+CEntityTask *CEntityTask::CopyRecords(const CEntityTask *first, const CEntityTask *last, CEntityTask *dst)
+{
+    CEntityTask *out = dst;
+    for (const CEntityTask *src = first; src != last; ++src, ++out)
+        CopyRecordTail(out, src);
+    return out;
+}
+
+/* 0x46B3B0 (cdecl; ret 0): FillRecords. The result is end. */
+CEntityTask *CEntityTask::FillRecords(CEntityTask *dst, CEntityTask *end, const CEntityTask *value)
+{
+    for (CEntityTask *out = dst; out != end; ++out)
+        CopyRecordTail(out, value);
+    return end;
+}
+
+/* 0x46B430 (cdecl; ret 0): CopyRecordsBackward */
+CEntityTask *CEntityTask::CopyRecordsBackward(const CEntityTask *first, const CEntityTask *last, CEntityTask *dstEnd)
+{
+    CEntityTask *out = dstEnd;
+    for (const CEntityTask *src = last; src != first;) {
+        --src;
+        --out;
+        CopyRecordTail(out, src);
+    }
+    return out;
+}
+
+} /* namespace game::tasks */
+
+int32_t CC_THISCALL S4R_CEntityTask_ListCount_46AEC0(msvc6::Vector<game::tasks::CEntityTask> *list)
+{
+    const int32_t count = game::tasks::CEntityTask::ListCount(list);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return count;
+}
+
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_ListEraseRange_46AEF0(msvc6::Vector<game::tasks::CEntityTask> *list,
+                                                                             game::tasks::CEntityTask *first, game::tasks::CEntityTask *last)
+{
+    game::tasks::CEntityTask *out = game::tasks::CEntityTask::ListEraseRange(list, first, last);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 8 of this function */
+    return out;
+}
+
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecords_46B330(const game::tasks::CEntityTask *first,
+                                                                       const game::tasks::CEntityTask *last, game::tasks::CEntityTask *dst)
+{
+    game::tasks::CEntityTask *out = game::tasks::CEntityTask::CopyRecords(first, last, dst);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return out;
+}
+
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_FillRecords_46B3B0(game::tasks::CEntityTask *dst, game::tasks::CEntityTask *end,
+                                                                       const game::tasks::CEntityTask *value)
+{
+    game::tasks::CEntityTask *out = game::tasks::CEntityTask::FillRecords(dst, end, value);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return out;
+}
+
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecordsBackward_46B430(const game::tasks::CEntityTask *first,
+                                                                               const game::tasks::CEntityTask *last,
+                                                                               game::tasks::CEntityTask *dstEnd)
+{
+    game::tasks::CEntityTask *out = game::tasks::CEntityTask::CopyRecordsBackward(first, last, dstEnd);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return out;
+}

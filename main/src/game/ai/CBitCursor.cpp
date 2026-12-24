@@ -7,6 +7,30 @@
 
 namespace game::ai {
 
+/* 0x50BB00 (thiscall, one stack argument: the mask; ret 4): Init. The lowest set bit among the indices 1..8 gives start, the highest
+   among 8..1 gives limit; both stay 0 when no bit is set. */
+bool CBitCursor::Init(uint32_t m)
+{
+    mask = m;
+    start = 0;
+    limit = 0;
+    uint32_t low = 1;
+    for (int32_t i = 1; i <= 8; ++i, low <<= 1) {
+        if (m & low) {
+            start = i;
+            break;
+        }
+    }
+    uint32_t high = 0x80;
+    for (int32_t i = 8; i >= 1; --i, high >>= 1) {
+        if (m & high) {
+            limit = i;
+            break;
+        }
+    }
+    return start != 0;
+}
+
 /* 0x50BB70 (thiscall, no arguments; ret 0): Start. */
 int32_t CBitCursor::Start()
 {
@@ -38,6 +62,13 @@ uint32_t CBitCursor::Advance()
 }
 
 } /* namespace game::ai */
+
+bool CC_THISCALL S4R_CBitCursor_Init(game::ai::CBitCursor *self, uint32_t mask)
+{
+    const bool result = self->Init(mask);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 int32_t CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self)
 {

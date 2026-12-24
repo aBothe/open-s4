@@ -14,6 +14,11 @@ namespace game::simulation {
 
 class CRomanWarShip {
 public:
+    /* 0x0046D800 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
+       constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
+       kind's vtable 0x005CB34C goes to +0 and the mixin vtable 0x005CB334 to +0xA8. */
+    CRomanWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag);
     /* 0x46D850 (thiscall, no arguments; ret 0; virtual slot 0): returns the dword at 0x62C510 (the Roman kind's constant; the
        name is a guess) */
     uint32_t ReturnKindWord();
@@ -30,5 +35,8 @@ public:
 uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWarShip *self); /* 0x46D850 (thiscall, ret 0) */
 void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, msvc6::OStream *stream); /* 0x46D920 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanWarShip *self, uint32_t flags); /* 0x46D860 (thiscall, ret 4) */
+
+game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_Construct(game::simulation::CRomanWarShip *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x0046D800 (thiscall, ret 0x1C) */
 
 #endif

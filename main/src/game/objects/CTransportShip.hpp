@@ -14,6 +14,13 @@ namespace game::simulation {
 
 class CTransportShip : public CShip {
 public:
+    /* 0x467E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the transport ship constructor. The ship
+       constructor 0x467400 (CShip, not rebuilt; called by address) runs first with the seven arguments. Then the ship's kind
+       byte (CVehicle::kindByte) goes to kindByteBC, the flags and the cargo keys and counts are zeroed, and
+       the vtable 0x5CA698 goes to +0. */
+    CTransportShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                              uint32_t runSlot47Flag);
+
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -206,5 +213,9 @@ void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTran
 uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount); /* 0x468580 (ret 8) */
 bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x4687A0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *self, uint8_t flag); /* 0x468E50 (ret 4) */
+
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t id,
+                                                                          uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                                                          uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x467E40 (thiscall, ret 0x1C) */
 
 #endif

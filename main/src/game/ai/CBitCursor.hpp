@@ -17,6 +17,11 @@ public:
     int32_t index;      /* +0x0C */
     uint32_t bit;       /* +0x10 */
 
+    /* 0x50BB00 (thiscall, one stack argument: the mask; ret 4): Init. Stores the mask, then start = the lowest index 1..8 whose bit
+       (1 << (index - 1)) is set in the mask (0 when none), and limit = the highest such index (0 when none). index and bit are not
+       touched. Returns start != 0 (the original's al, which its caller tests). */
+    bool Init(uint32_t mask);
+
     /* 0x50BB70 (thiscall, no arguments; ret 0): Start. The index becomes the start index, and the bit becomes (1 << start) >> 1
        (the shift count is taken modulo 32, and the shift is signed). Returns the start index, which the original leaves in eax and its callers test. */
     int32_t Start();
@@ -31,6 +36,7 @@ public:
 
 static_assert(sizeof(game::ai::CBitCursor) == 0x14, "CBitCursor is five dwords");
 
+bool CC_THISCALL S4R_CBitCursor_Init(game::ai::CBitCursor *self, uint32_t mask); /* 0x50BB00 (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CBitCursor_Start(game::ai::CBitCursor *self); /* 0x50BB70 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CBitCursor_Advance(game::ai::CBitCursor *self); /* 0x50BB90 (thiscall, ret 0) */
 

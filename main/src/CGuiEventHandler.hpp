@@ -52,6 +52,10 @@ public:
      * ids and pad dwords to -1 (+0x1C..+0x4C), clears +0x18, +4, +5, +0x50, +0x51 and +0x52. Does not touch +8..+0x17. */
     void ResetFields();
 
+    /* 0x55F7A0 (thiscall, one stack argument: netGame; ret 4; returns this): the constructor. The same stores as ResetFields
+     * (the dialog ids and pad dwords -1, +0x18, +4, +5, +0x51, +0x52 cleared), and +0x50 takes the argument. */
+    CGuiEventHandler *Construct(uint8_t netGameFlag);
+
     /* 0x554500 (cdecl, one stack argument: the message's wParam; ret 0; eax = true): the notice dialog 0x48 gets the text of
      * control 0x703: CTextManager vtable slot 1 with 0x7AC when the argument is 1, else with 0x78E. Does not use an object. */
     static bool SetNoticeText(uint32_t which);
@@ -123,6 +127,7 @@ void CC_CDECL S4R_CGuiEventHandler_UpdateWaitText(uint32_t tick);               
 void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message);                             /* 0x562920 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */
+CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_Construct(CGuiEventHandler *self, uint8_t netGameFlag);    /* 0x55F7A0 */
 bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);                                             /* 0x554500 */
 
 #endif

@@ -32,11 +32,16 @@ public:
     {
         return length > 0 ? Swapped16(Update(0, data, static_cast<uint32_t>(length))) : 0;
     }
+
+    /* 0x406A30 (and 0x407FB0, the same code; cdecl, ret): fills the 256 dwords at 0xA34120 once; the flag byte at 0xA34104
+       is set first. Each entry is a 16-bit value. Then it registers the no-op 0x406B00 with the CRT (0x5B0204, cdecl). */
+    static void InitTable();
 };
 
 }
 
 /* hook entry (cdecl, two stack arguments: the bytes and their signed count; ret 0; returns eax) */
 unsigned CC_CDECL S4R_Crc16Swapped(const void *data, int length); /* 0x4e99d0 */
+void CC_CDECL S4R_Crc32_InitTable(); /* 0x406a30 (cdecl, ret): util::Crc32::InitTable; 0x407fb0 is the same code */
 
 #endif

@@ -93,3 +93,27 @@ uint32_t CC_THISCALL S4R_CMayaCatapult_ReturnKindWord(game::simulation::CMayaCat
 {
     return self->ReturnKindWord();
 }
+namespace game::simulation {
+
+/* 0x4649B0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The catapult constructor 0x463700
+   (CCatapult::Construct) runs first on this with the seven arguments; then the kind's vtable and the mixin vtable
+   are stored, as the original does. */
+CMayaCatapult *CMayaCatapult::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag)
+{
+    ((void *(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00463700u)(
+        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA064);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005CA04C);
+    return this;
+}
+
+} /* namespace game::simulation */
+
+game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::simulation::CMayaCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3,
+                                                   uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+{
+    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
+    return self;
+}

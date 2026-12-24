@@ -16,6 +16,9 @@ uint32_t ObjectWordC(uint32_t id);
 uint32_t ObjectListKindIs11(uint32_t id);
 /* 0x5082E0: the position (+0x18) of the object with the given id; no check of the id or the pointer */
 game::map::MapPosition ObjectPackedPosition(uint32_t id);
+/* 0x508250 (cdecl, one id; plain ret): 0 when the object is missing, else MapCellRecordLow of the object's cell (the low word of the
+   tile record of its cell in table A). The id is not checked, as the original. */
+uint32_t ObjectCellRecordLow(uint32_t id);
 /* 0x508230: 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
 uint32_t ObjectDword4(int32_t id);
 /* 0x5084C0 (cdecl, one id): the kind nibble of the object, the low 4 bits of its field14 (+0x14); no check of the id */
@@ -62,6 +65,7 @@ uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id);            /* 0x5082C0 *
 uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 */
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id);            /* 0x508230 */
+uint32_t CC_CDECL S4R_AIObjectTable_CellRecordLow_508250(uint32_t id); /* 0x508250 */
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id);      /* 0x5084C0 */
 void CC_CDECL S4R_AIObjectTable_TypePosition(uint32_t id, uint32_t *type, int32_t *x, int32_t *y); /* 0x5084E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id);  /* 0x5089A0 */

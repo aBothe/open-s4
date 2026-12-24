@@ -834,3 +834,54 @@ int32_t CFerryShip::TryTakeObject(uint32_t id)
 }
 
 } /* namespace game::simulation */
+namespace game::simulation {
+
+/* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CFerryShip.hpp */
+CFerryShip *CFerryShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                                  uint32_t runSlot47Flag)
+{
+    ((void *(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00467400u)(
+        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    searchIndexA8 = 10;
+    limitAC = 50;
+    entries.alloc = static_cast<uint8_t>(runSlot47Flag);
+    entries.first = nullptr;
+    entries.last = nullptr;
+    entries.end = nullptr;
+    dwordC0 = 0;
+    dwordC4 = 0;
+    dwordC8 = 0xF;
+    dwordCC = 0;
+    dwordD0 = kindByte;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328);
+    return this;
+}
+
+/* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): HasEntryWithKey */
+bool CFerryShip::HasEntryWithKey(uint32_t key)
+{
+    const unsigned count = entries.Size();
+    for (unsigned i = 0; i < count; ++i) {
+        if (entries.first[i].objectId == key)
+            return true;
+    }
+    return false;
+}
+
+} /* namespace game::simulation */
+
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,
+                                                                   uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                                                                   uint32_t runSlot47Flag)
+{
+    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
+    return self;
+}
+
+bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key)
+{
+    const bool found = self->HasEntryWithKey(key);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return found;
+}

@@ -111,6 +111,19 @@ game::map::MapPosition ObjectPackedPosition(uint32_t id)
     return CObjectList::Instance()[id]->pos;
 }
 
+/* 0x508250 (cdecl, one id): the object's cell is the x (the low word of its position, unsigned) and the y (the high word, signed);
+   the result is MapCellRecordLow of that cell. The wrap of y * stride is the same as the original's signed multiply. */
+uint32_t ObjectCellRecordLow(uint32_t id)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (object == nullptr)
+        return 0;
+    const int raw = static_cast<int>(object->pos);
+    const uint32_t x = static_cast<uint32_t>(raw) & 0xFFFFu;
+    const uint32_t y = static_cast<uint32_t>(raw >> 16);
+    return game::ai::MapCellRecordLow(game::map::GridIndex(x, y));
+}
+
 /* 0x5084C0 (cdecl, one id): the kind nibble, the low 4 bits of field14 (+0x14) of the object */
 uint32_t ObjectKindNibble(uint32_t id)
 {
@@ -325,5 +338,13 @@ uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
     if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
         return 0xFFFFFFFFu;
     return static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
+}
+
+/* 0x508250 (cdecl, one argument: the id; plain ret): thunk to ObjectCellRecordLow */
+uint32_t CC_CDECL S4R_AIObjectTable_CellRecordLow_508250(uint32_t id)
+{
+    const uint32_t result = game::ai::ObjectCellRecordLow(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 

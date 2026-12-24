@@ -17,6 +17,15 @@ namespace game::simulation {
 
 class CFerryShip : public CShip {
 public:
+    /* 0x464E40 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ferry constructor. The ship constructor
+       0x467400 (CShip, not rebuilt; called by address) runs first. Then searchIndexA8 = 10, limitAC = 50, the allocator byte of
+       entries = the low byte of the seventh argument, the entry vector is empty, dwordC0 and dwordC4 are 0, the dword at +0xC8
+       is 0xF, dwordCC is 0, dwordD0 is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
+    CFerryShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                          uint32_t runSlot47Flag);
+    /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): true when an entry has the key as its objectId (+0xC).
+       The helper TryTakeObject uses it (the name is a guess). */
+    bool HasEntryWithKey(uint32_t key);
     /* 0x464EE0 (thiscall, no arguments; ret 0): virtual slot 0 of CFerryShip 0x5CA328. Returns the dword of the global 0x62C2B8
        (its initial value is -1; the global is the ferry's type id, the transport ship's is 0x62C30C). */
     uint32_t TypeId();
@@ -131,7 +140,7 @@ public:
     msvc6::Vector<FerryEntry> entries;  /* +0xB0: (first +0xB4, last +0xB8, end +0xBC) */
     uint32_t dwordC0;                   /* +0xC0: a counter that taken entries lower (meaning not known) */
     uint32_t dwordC4;                   /* +0xC4: a second counter (meaning not known) */
-    uint8_t padC8[0xCC - 0xC8];
+    uint32_t dwordC8;                   /* +0xC8: 0xF from the constructor (meaning not known) */
     uint32_t dwordCC;                   /* +0xCC: a pending state: 0 or 2 lets MarkEntry act (meaning not known) */
     uint32_t dwordD0;                   /* +0xD0: a dword that the debug dump writes (meaning not known) */
 };
@@ -163,5 +172,10 @@ bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip 
 bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryShip *self); /* 0x466140 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id); /* 0x466E30 (thiscall, ret 4) */
 
+
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,
+                                                                   uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                                                                   uint32_t runSlot47Flag); /* 0x464E40 (thiscall, ret 0x1C) */
+bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key); /* 0x466D10 (thiscall, ret 4) */
 
 #endif

@@ -30,6 +30,9 @@ public:
          * counts of the kinds 0x2E, 0x2F and 0x30 (CountFor with mode 2); values[20] the total count and values[21] the weighted
          * sum over the table at 0x65ECE0 (rows of kind and weight, ended by kind 0). One trace line (MilBuildings). */
         void EvaluateMilBuildings(uint32_t player);
+        /* 0x50A550 (thiscall, no arguments; ret 0): the totals trace. Four trace lines: values[8..12] (F-S/B/U/L, P), values[13..14]
+         * (Units (Value)), values[17..19] (Towers & castles) and values[20..21] (Buildings (Value)). Printed with S4R_AILog. */
+        void TraceTotals() const;
     };
 
     static constexpr int kEntryCount = 9;
@@ -57,5 +60,6 @@ void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);      /* 0x50A5C0 */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);   /* 0x50A690 */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateMilBuildings_50A9B0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player); /* 0x50A9B0 */
+void CC_THISCALL S4R_CAIEvaluationTable_Entry_TraceTotals_50A550(const game::ai::CAIEvaluationTable::Entry *self);                    /* 0x50A550 (thiscall, ret 0) */
 
 #endif

@@ -1,22 +1,77 @@
 /* game/ecosector/supply/CSupplyPriorityVar.hpp - CSupplyPriorityVar (name is a guess): a configuration variable of the section
-   BUILDINGSUPPLYPRIORITY, constructed by 0x48B3C0 (vtable 0x5D68E0): six ints after the CConfigVar base. */
+   BUILDINGSUPPLYPRIORITY, constructed by 0x48B3C0 (vtable 0x5D68E0): six ints after the CConfigVar base.
+   The eighteen static initializers (0x48B870 to 0x48BFE0, cdecl, no arguments) construct one global each of these variables. */
 #ifndef S4R_CSUPPLYPRIORITYVAR_HPP
 #define S4R_CSUPPLYPRIORITYVAR_HPP
 
 #include "config/CConfigVar.hpp"
 #include "game/RaceKind.hpp"
 
+#define VTBL_CSupplyPriorityVar ((const void *)0x005D68E0)
+
 namespace game::ecosector::supply {
 
 struct CSupplyPriorityVar : config::CConfigVar {
+    /* 0x48B3C0 (thiscall, eight stack arguments; ret 0x20): the base part with the section and the key (2 and 6 as the
+       flags of the base), the vtable 0x5D68E0, then the six ints in the order of the original: shared, then the five tribes */
+    CSupplyPriorityVar(const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3,
+        int byTribe4);
+
     int m_shared;       /* +0x08: what InitCommon reads, the same for every tribe */
     int m_byTribe[5];   /* +0x0C: indexed by RaceKind; the DarkTribe slot (+0x18) is never read */
 
     int For(game::RaceKind tribe) const { return m_byTribe[static_cast<int>(tribe)]; }
+
+    /* 0x48B870 .. 0x48BFE0 (cdecl, no arguments; plain ret; eax is the object): the static initializer of one variable. Each
+       constructs the global at its address with its key and returns it. The keys are the original strings at 0x64EF14 .. 0x64F040;
+       the section is the one at 0x64EDE0. */
+    static CSupplyPriorityVar *InitLogCharcoalmaker();   /* 0x48B870 */
+    static CSupplyPriorityVar *InitLogSawmill();          /* 0x48B8E0 */
+    static CSupplyPriorityVar *InitGrainAnimalranch();    /* 0x48B950 */
+    static CSupplyPriorityVar *InitGrainDonkeyfarm();     /* 0x48B9C0 */
+    static CSupplyPriorityVar *InitGrainMill();           /* 0x48BA30 */
+    static CSupplyPriorityVar *InitWaterBakery();         /* 0x48BAA0 */
+    static CSupplyPriorityVar *InitWaterAnimalfarm();     /* 0x48BB10 */
+    static CSupplyPriorityVar *InitWaterDonkeyfarm();     /* 0x48BB80 */
+    static CSupplyPriorityVar *InitWaterMeadmakerhut();   /* 0x48BBF0 */
+    static CSupplyPriorityVar *InitWaterTequilamakehut(); /* 0x48BC60 */
+    static CSupplyPriorityVar *InitBreadCoalmine();       /* 0x48BCD0 */
+    static CSupplyPriorityVar *InitBreadGoldmine();       /* 0x48BD40 */
+    static CSupplyPriorityVar *InitBreadIronmine();       /* 0x48BDB0 */
+    static CSupplyPriorityVar *InitBreadSulfurmine();     /* 0x48BE20 */
+    static CSupplyPriorityVar *InitBreadStonemine();      /* 0x48BE90 */
+    static CSupplyPriorityVar *InitMeatCoalmine();        /* 0x48BF00 */
+    static CSupplyPriorityVar *InitMeatGoldmine();        /* 0x48BF70 */
+    static CSupplyPriorityVar *InitMeatIronmine();        /* 0x48BFE0 */
+
+private:
+    /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
+    static CSupplyPriorityVar *Place(uint32_t address, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2,
+        int byTribe3, int byTribe4);
 };
 
 static_assert(sizeof(CSupplyPriorityVar) == 0x20, "CSupplyPriorityVar is 0x20 bytes");
 
 }
+
+/* hook entries of the static initializers (cdecl, no arguments; the object is returned in eax, as the original leaves it there) */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogCharcoalmaker();    /* 0x48B870 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogSawmill();          /* 0x48B8E0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainAnimalranch();    /* 0x48B950 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainDonkeyfarm();     /* 0x48B9C0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainMill();           /* 0x48BA30 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterBakery();         /* 0x48BAA0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterAnimalfarm();     /* 0x48BB10 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterDonkeyfarm();     /* 0x48BB80 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterMeadmakerhut();   /* 0x48BBF0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterTequilamakehut(); /* 0x48BC60 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadCoalmine();       /* 0x48BCD0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadGoldmine();       /* 0x48BD40 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadIronmine();       /* 0x48BDB0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadSulfurmine();     /* 0x48BE20 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadStonemine();      /* 0x48BE90 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatCoalmine();        /* 0x48BF00 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatGoldmine();        /* 0x48BF70 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatIronmine();        /* 0x48BFE0 */
 
 #endif

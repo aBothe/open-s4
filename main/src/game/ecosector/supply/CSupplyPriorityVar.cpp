@@ -1,0 +1,98 @@
+/**
+ * @file CSupplyPriorityVar.cpp
+ * @brief CSupplyPriorityVar (CSupplyPriorityVar.hpp): the constructor and the eighteen static initializers of the variables
+ *        of the section BUILDINGSUPPLYPRIORITY.
+ */
+#include "s4.h"
+#include "config/CConfigVar.hpp"
+#include "game/ecosector/supply/CSupplyPriorityVar.hpp"
+
+namespace game::ecosector::supply {
+
+namespace {
+
+/* the original strings: the section BUILDINGSUPPLYPRIORITY (0x64EDE0), and the keys (see the initializers) */
+const char *At(uintptr_t address) { return reinterpret_cast<const char *>(address); }
+
+}
+
+/* 0x48B3C0 (thiscall, ret 0x20): the base part with the flags 2 and 6, then the vtable 0x5D68E0 and the ints */
+CSupplyPriorityVar::CSupplyPriorityVar(const char *section, const char *key, int shared, int byTribe0, int byTribe1,
+    int byTribe2, int byTribe3, int byTribe4)
+    : config::CConfigVar(section, key, 2, 6)
+{
+    m_vptr = VTBL_CSupplyPriorityVar;
+    m_shared = shared;
+    m_byTribe[0] = byTribe0;
+    m_byTribe[1] = byTribe1;
+    m_byTribe[2] = byTribe2;
+    m_byTribe[3] = byTribe3;
+    m_byTribe[4] = byTribe4;
+}
+
+CSupplyPriorityVar *CSupplyPriorityVar::Place(uint32_t address, const char *key, int shared, int byTribe0, int byTribe1,
+    int byTribe2, int byTribe3, int byTribe4)
+{
+    CSupplyPriorityVar *var = &GAME_VAR(CSupplyPriorityVar, address);
+    return new (var) CSupplyPriorityVar(At(0x0064EDE0), key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
+}
+
+/* the eighteen initializers: the ints are the six after the two strings, the first pushed last (shared, then the tribes) */
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogCharcoalmaker() { return Place(0x00779838, At(0x0064EF14), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogSawmill() { return Place(0x00779758, At(0x0064EF28), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainAnimalranch() { return Place(0x00779590, At(0x0064EF34), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainDonkeyfarm() { return Place(0x00779450, At(0x0064EF48), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitGrainMill() { return Place(0x00779638, At(0x0064EF5C), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterBakery() { return Place(0x007794F0, At(0x0064EF68), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterAnimalfarm() { return Place(0x007796F8, At(0x0064EF78), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterDonkeyfarm() { return Place(0x00779570, At(0x0064EF8C), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterMeadmakerhut() { return Place(0x00779678, At(0x0064EFA0), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitWaterTequilamakehut() { return Place(0x00779510, At(0x0064EFB4), 0, 0, 0, 0x19, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadCoalmine() { return Place(0x007795B0, At(0x0064EFCC), 0x55, 0x55, 0x64, 0x4B, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadGoldmine() { return Place(0x00779618, At(0x0064EFDC), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadIronmine() { return Place(0x00779738, At(0x0064EFEC), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadSulfurmine() { return Place(0x007796B8, At(0x0064EFFC), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitBreadStonemine() { return Place(0x00779798, At(0x0064F010), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatCoalmine() { return Place(0x00779718, At(0x0064F020), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatGoldmine() { return Place(0x00779530, At(0x0064F030), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatIronmine() { return Place(0x00779778, At(0x0064F040), 0, 0, 0, 0, 0, 0); }
+
+}
+
+/* hook entries: the static initializers (cdecl, no arguments, plain ret), each returns the object as the original leaves it in eax */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogCharcoalmaker()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitLogCharcoalmaker(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogSawmill()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitLogSawmill(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainAnimalranch()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitGrainAnimalranch(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainDonkeyfarm()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitGrainDonkeyfarm(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitGrainMill()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitGrainMill(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterBakery()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitWaterBakery(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterAnimalfarm()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitWaterAnimalfarm(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterDonkeyfarm()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitWaterDonkeyfarm(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterMeadmakerhut()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitWaterMeadmakerhut(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitWaterTequilamakehut()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitWaterTequilamakehut(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadCoalmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitBreadCoalmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadGoldmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitBreadGoldmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadIronmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitBreadIronmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadSulfurmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitBreadSulfurmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitBreadStonemine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitBreadStonemine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatCoalmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitMeatCoalmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatGoldmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitMeatGoldmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatIronmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitMeatIronmine(); }

@@ -54,6 +54,15 @@ void CGuiEventHandler::ResetFields()
     netGame          = 0;
 }
 
+/* 0x55F7A0 (thiscall, one stack argument: netGame; ret 4; returns this): the constructor. Its stores are those of ResetFields, and
+ * +0x50 takes the argument instead of 0. */
+CGuiEventHandler *CGuiEventHandler::Construct(uint8_t netGameFlag)
+{
+    ResetFields();
+    netGame = netGameFlag;
+    return this;
+}
+
 /* 0x55F7F0 (vtable slot 1; thiscall, one argument: flags; ret 4) */
 CGuiEventHandler *CGuiEventHandler::DeletingDestructor(uint32_t flags)
 {
@@ -814,4 +823,11 @@ void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message
 {
     CGuiEventHandler::MenuMessage(message);
     S4R_NO_TAIL_JUMP();
+}
+
+CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_Construct(CGuiEventHandler *self, uint8_t netGameFlag)
+{
+    CGuiEventHandler *const result = self->Construct(netGameFlag);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

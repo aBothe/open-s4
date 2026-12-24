@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
+#include "msvc6_vector.h"
 
 namespace game::tasks {
 
@@ -40,6 +41,21 @@ struct CEntityTask {
     /* 0x46B300 (stdcall: dst, count, src; ret 0xC): copies *src into count records from dst on, with CEntityTask::Copy
        (0x413E30) for each; nothing when count is 0. Static: the array fill, not a method of one task. */
     static void FillRange(CEntityTask *dst, uint32_t count, const CEntityTask *src);
+
+    /* 0x46AEC0 (thiscall, no arguments; ret 0; the list is this): the number of records of a task list (the vector's size). */
+    static int32_t ListCount(const msvc6::Vector<CEntityTask> *list);
+    /* 0x46AEF0 (thiscall, two stack arguments: first, last; ret 8; returns first): erases [first, last) of the list. The records
+       from last to the end move down to first and the list's end becomes the new end. The original also writes the old end into
+       the first argument's stack slot; that write is not reproduced (the caller does not read it, the guess is by the code). */
+    static CEntityTask *ListEraseRange(msvc6::Vector<CEntityTask> *list, CEntityTask *first, CEntityTask *last);
+    /* 0x46B330 (cdecl, three arguments: first, last, dst; ret 0; returns the dst after the copies): copies the records of [first, last)
+       to dst, the bytes +4 .. +0x15 only (the vptr at +0 is not copied, as the original's element copy does not copy it). */
+    static CEntityTask *CopyRecords(const CEntityTask *first, const CEntityTask *last, CEntityTask *dst);
+    /* 0x46B3B0 (cdecl, three arguments: dst, end, value; ret 0; returns end): fills [dst, end) with the bytes +4 .. +0x15 of value. */
+    static CEntityTask *FillRecords(CEntityTask *dst, CEntityTask *end, const CEntityTask *value);
+    /* 0x46B430 (cdecl, three arguments: first, last, dstEnd; ret 0; returns the new dst begin): copies [first, last) backward so that
+       the last record ends at dstEnd, with the same partial copy. */
+    static CEntityTask *CopyRecordsBackward(const CEntityTask *first, const CEntityTask *last, CEntityTask *dstEnd);
 };
 
 static_assert(offsetof(CEntityTask, type) == 0x04, "type");
@@ -63,5 +79,16 @@ game::tasks::CEntityTask *CC_STDCALL S4R_CEntityTask_CopyRange(const game::tasks
 
 /* 0x46B300 (stdcall, ret 0xC): the hook thunk of CEntityTask::FillRange */
 void CC_STDCALL S4R_CEntityTask_FillRange(game::tasks::CEntityTask *dst, uint32_t count, const game::tasks::CEntityTask *src);
+
+int32_t CC_THISCALL S4R_CEntityTask_ListCount_46AEC0(msvc6::Vector<game::tasks::CEntityTask> *list); /* 0x46AEC0 (thiscall, ret 0) */
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_ListEraseRange_46AEF0(msvc6::Vector<game::tasks::CEntityTask> *list,
+                                                                             game::tasks::CEntityTask *first, game::tasks::CEntityTask *last); /* 0x46AEF0 (thiscall, ret 8) */
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecords_46B330(const game::tasks::CEntityTask *first,
+                                                                       const game::tasks::CEntityTask *last, game::tasks::CEntityTask *dst); /* 0x46B330 (cdecl, ret 0) */
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_FillRecords_46B3B0(game::tasks::CEntityTask *dst, game::tasks::CEntityTask *end,
+                                                                       const game::tasks::CEntityTask *value); /* 0x46B3B0 (cdecl, ret 0) */
+game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecordsBackward_46B430(const game::tasks::CEntityTask *first,
+                                                                               const game::tasks::CEntityTask *last,
+                                                                               game::tasks::CEntityTask *dstEnd); /* 0x46B430 (cdecl, ret 0) */
 
 #endif
