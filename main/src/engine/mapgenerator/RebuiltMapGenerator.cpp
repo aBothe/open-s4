@@ -1,0 +1,388 @@
+/*
+ * RebuiltMapGenerator.cpp - InitRandomMap (0x1A8031A0) and CreatePreview (0x1A8035C0) of MapGenerator.dll.
+ *
+ * Precision: both exports set the x87 control word with _controlfp(0x0A031F, 0x30F031F) (precision 0x20000 = 24 bit)
+ * and restore it at the end; float operations are done in the order of the listing, with float (single) operands.
+ * Integer conversions (ftol) truncate toward zero, as _ftol does.
+ *
+ * Stack slots: the listings address the locals as [esp + n]; they are named here by the variable that holds them.
+ * In InitRandomMap the slot at arg2 (params, E+8) is reused as a temporary, so it is kept as slot8 with the same values.
+ */
+#include <float.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "msvc6.h"
+#include "UnwindGuard.hpp"
+#include "engine/mapgenerator/RebuiltMapGenerator.hpp"
+#include "engine/mapgenerator/MapGenAllocator.hpp"
+#include "engine/mapgenerator/MapGenGrid.hpp"
+#include "engine/mapgenerator/MapGenRecord.hpp"
+#include "engine/mapgenerator/MapGenScanState.hpp"
+#include "engine/mapgenerator/MapGenWalkField.hpp"
+#include "engine/mapgenerator/MapGenPath.hpp"
+#include "engine/mapgenerator/MapGenPointList.hpp"
+#include "engine/mapgenerator/TerrainPasses.hpp"
+#include "engine/mapgenerator/MapGenDiamondD.hpp"
+#include "engine/mapgenerator/WordGrid.hpp"
+
+namespace engine {
+namespace mapgenerator {
+
+namespace {
+
+/* the x87 control word the exports use (precision 24 bit, the same masks as the listing) */
+const unsigned kControlSet = 0x0A031F;
+const unsigned kControlMask = 0x30F031F;
+
+/* the original's ftol (truncation toward zero) */
+int32_t Ftol(double v) { return static_cast<int32_t>(v); }
+int32_t FtolF(float v) { return static_cast<int32_t>(v); }
+
+/* the DLL's operator new / free (MapGenAllocator: 0x1A807CEC / 0x1A807CE0) */
+void *Alloc(unsigned size) { return MapGenAllocator::Allocate(size); }
+void Release(void *block) { MapGenAllocator::Free(block); }
+
+/* typed call of the original 0x1A801DC0 (thiscall with ecx = the scan state, ret 0; not ported yet) */
+typedef void (CC_THISCALL *ThisCall0)(void *self);
+void CallScanOriginal(void *scan)
+{
+    reinterpret_cast<ThisCall0>(0x1A801DC0u)(scan);
+}
+
+/* virtual slot 0 of a CellField-family object (PlacePoints for CellField 0x1A801030, the walk field's own for 0x1A8060A0) */
+void CallSlot0(void *obj)
+{
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    reinterpret_cast<ThisCall0>(vtable[0])(obj);
+}
+
+/* the palette: the three bytes of an entry, scaled by 31/255 (float 0x3DF8F8F9, read from the DLL) into 5-bit values */
+float ColorScale()
+{
+    const uint32_t bits = 0x3DF8F8F9u;
+    float f;
+    memcpy(&f, &bits, sizeof f);
+    return f;
+}
+
+uint16_t PaletteWord(uint8_t b0, uint8_t b1, uint8_t b2)
+{
+    const float c = ColorScale();
+    const uint32_t r = static_cast<uint32_t>(FtolF(static_cast<float>(b0) * c));
+    const uint32_t g = static_cast<uint32_t>(FtolF(static_cast<float>(b1) * c));
+    const uint32_t b = static_cast<uint32_t>(FtolF(static_cast<float>(b2) * c));
+    return static_cast<uint16_t>((((r << 5) + g) << 5) + b);
+}
+
+/* one draw of the generator state (0x1A80907C): calls++; state = state * 0x6C078965 + 1; (state >> 16) % divisor */
+uint32_t NextRandom(uint32_t divisor)
+{
+    TerrainPasses::RandomState *rs = TerrainPasses::Random();
+    rs->Calls += 1;
+    rs->State = rs->State * 0x6C078965u + 1u;
+    return (rs->State >> 16) % divisor;
+}
+
+/* one diamond of the preview: the stack object of the listing (0x3C bytes), constructed and drawn at once */
+void DrawShape(int32_t a1, int32_t a2, int32_t a3, int32_t a4, uint16_t color, int32_t side, WordGrid *grid)
+{
+    MapGenDiamondD shape;
+    shape.Construct(a1, a2, a3, a4, static_cast<int32_t>(color), 0x14, side, grid);
+    shape.DrawEdges();
+}
+
+} // namespace
+
+/* 0x1A8031A0 (stdcall, ret 8)
+ * Listing order: _controlfp; free the old field, scan state, point list and random state; host Init(0x200) (slot 1),
+ * slot 4 (primary grid), slot 3 (side), slot 5 (secondary grid); params into the globals; the Mode-derived
+ * height threshold; the random state; the map side scaled to n (a multiple of 4 near sqrt(side)/2); the scale and the
+ * budget; the point records; the field (CellField or walk field) with its PlacePoints; the scan state; the point
+ * positions in the host; _controlfp restore. */
+int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapParams *params)
+{
+    const unsigned saved = _controlfp(kControlSet, kControlMask);
+
+    /* free the previous map */
+    if (FieldObject() != nullptr) {
+        FieldObject()->Grid.Release();
+        Release(FieldObject());
+        FieldObject() = nullptr;
+    }
+    if (MapGenGrid::Current() != nullptr) {
+        MapGenGrid::Current()->Release();
+        Release(MapGenGrid::Current());
+        MapGenGrid::Current() = nullptr;
+    }
+    if (PointList() != nullptr) {
+        for (uint32_t i = 0; i < static_cast<uint32_t>(PointCount()); ++i) {
+            if (PointList()[i] != nullptr)
+                Release(PointList()[i]);
+        }
+        Release(PointList());
+        PointList() = nullptr;
+    }
+    if (TerrainPasses::Random() != nullptr) {
+        Release(TerrainPasses::Random());
+        TerrainPasses::Random() = nullptr;
+    }
+
+    /* host and terrain grids (the host calls: 1, 4, 3, 5) */
+    TerrainPasses::MapObject() = host;
+    host->Init(0x200);
+    TerrainPasses::PrimaryGrid() = reinterpret_cast<TerrainPasses::Cell *>(host->PrimaryGrid());
+    TerrainPasses::MapSide() = host->Side();
+    TerrainPasses::SecondaryGrid() = reinterpret_cast<TerrainPasses::Cell *>(host->SecondaryGrid());
+
+    /* the block */
+    PointCount() = params->PointCount;
+    PointList() = static_cast<MapGenPointTriple **>(Alloc(static_cast<unsigned>(PointCount()) * 4u));
+    FieldExtent() = params->Extent + 9;
+    MapGenPath::Divisor() = params->Divisor;
+    PickMode() = params->Mode;
+    Seed() = params->Seed;
+    Flags44() = params->Flags;
+
+    const int32_t side = TerrainPasses::MapSide();
+
+    /* height threshold: (side * 0x88888889 high part, shifted by 3, plus 1 when negative) + 0x50, as a byte */
+    const int64_t magic = static_cast<int64_t>(static_cast<int32_t>(0x88888889u)) * static_cast<int64_t>(side);
+    int32_t t = static_cast<int32_t>(magic >> 32) + side;
+    t >>= 3;
+    t += static_cast<uint32_t>(t) >> 31;
+    TerrainPasses::HeightThreshold() = static_cast<uint8_t>(t + 0x50);
+
+    /* the random state: {seed, 0} */
+    TerrainPasses::RandomState *rs = static_cast<TerrainPasses::RandomState *>(Alloc(8));
+    if (rs != nullptr) {
+        rs->State = Seed();
+        rs->Calls = 0;
+    }
+    TerrainPasses::Random() = rs;
+
+    /* n: sqrt(side) / 2 truncated, rounded to a multiple of 4 (up when side > 0x200, else down) */
+    const float root = static_cast<float>(sqrt(static_cast<double>(side)));
+    const int32_t n0 = Ftol(static_cast<double>(root) * 0.5);
+    int32_t n = n0;
+    const int32_t rem = n0 % 4;
+    if (rem != 0)
+        n = (side > 0x200) ? n0 + 4 - rem : n0 - rem;
+
+    MapGenPointList::Scale() = static_cast<float>(side - 100) / static_cast<float>(n);
+    Budget() = side / (0x96 - FieldExtent()) - static_cast<int32_t>(PointCount());
+
+    /* the first slot of the listing (arg2) holds side - 100 until the record loop overwrites it */
+    int32_t slot8 = side - 100;
+
+    /* the point records */
+    const int32_t count = static_cast<int32_t>(PointCount());
+    for (int32_t i = 0; i < count; ++i) {
+        RandomMapParams::Entry *entry = &params->Entries[i];
+        MapGenRecord *rec = static_cast<MapGenRecord *>(Alloc(0x20));
+        if (rec != nullptr)
+            rec->Construct(entry->Key, static_cast<uint8_t>(entry->Kind & 1));
+        PointList()[i] = reinterpret_cast<MapGenPointTriple *>(rec);
+        slot8 = static_cast<int32_t>(reinterpret_cast<intptr_t>(rec));
+    }
+
+    /* the field: a CellField when Mode & 3 is 0, a walk field otherwise */
+    if ((PickMode() & 3) == 0) {
+        CellField *field = static_cast<CellField *>(Alloc(0x10));
+        slot8 = static_cast<int32_t>(reinterpret_cast<intptr_t>(field));
+        FieldObject() = (field != nullptr) ? field->Construct(n / 2, FieldExtent()) : nullptr;
+    } else {
+        MapGenWalkField *walk = static_cast<MapGenWalkField *>(Alloc(0x10));
+        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(slot8 / 2, FieldExtent())) : nullptr;
+    }
+    CallSlot0(FieldObject());
+
+    /* the scan state */
+    MapGenScanState *scan = static_cast<MapGenScanState *>(Alloc(0x54));
+    MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(slot8)) : nullptr;
+    CallScanOriginal(MapGenGrid::Current());
+
+    /* the points: scale the field's (x, y) points into the host (SetTablePair index i + 1) */
+    if (PointCount() != 0) {
+        for (int32_t i = 0; i < static_cast<int32_t>(PointCount()); ++i) {
+            int32_t x = 0;
+            int32_t y = 0;
+            PointList()[i]->GetFirst(&x, &y);
+            float fx = static_cast<float>(x);
+            fx = fx + fx;
+            fx = fx + 1.0f;
+            fx = fx * MapGenPointList::Scale();
+            fx = fx + 50.0f;
+            const int32_t X = FtolF(fx);
+            float fy = static_cast<float>(y);
+            fy = fy + fy;
+            fy = fy + 1.0f;
+            fy = fy * MapGenPointList::Scale();
+            fy = fy + 50.0f;
+            const int32_t Y = FtolF(fy);
+            PointList()[i]->SetSecond(X, Y);
+            host->SetTablePair(i + 1, X, Y);
+        }
+    }
+
+    return static_cast<int32_t>(_controlfp(saved, kControlMask));
+}
+
+/* 0x1A8035C0 (stdcall, ret 0xC)
+ * Listing order: _controlfp; seed the random state; width W and side S = 2W; the four palette colours; the S*S buffer
+ * filled with colour 7; scale s = (S - 40) / n and the draw range; the work grid; the first pass over the scan
+ * cells (shapes with colours 0x10, drawn with random offsets); the second pass (colours by the cell value, with the
+ * extra shapes); the 2x2 downsample into out with the optional transpose (Mode & 1) and mirror (Mode & 2); cleanup;
+ * _controlfp restore. */
+int32_t RebuiltMapGenerator::CreatePreview(void *unused, uint16_t *out, int32_t width)
+{
+    (void)unused;
+    const unsigned saved = _controlfp(kControlSet, kControlMask);
+
+    TerrainPasses::Random()->State = Seed();
+    TerrainPasses::Random()->Calls = 0;
+    PreviewWidth() = width;
+    const int32_t S = 2 * width;
+
+    /* palette entries 7, 0x10, 0x20, 0x40 (byte sources of the DLL's table) */
+    const uint16_t c7 = PaletteWord(0x00, 0x16, 0x2F);
+    const uint16_t c10 = PaletteWord(0x00, 0x64, 0x00);
+    const uint16_t c20 = PaletteWord(0x28, 0x28, 0x1E);
+    const uint16_t c40 = PaletteWord(0x64, 0x46, 0x00);
+
+    uint16_t *buffer = static_cast<uint16_t *>(Alloc(static_cast<unsigned>(2 * S * S)));
+    PreviewWords() = buffer;
+    for (int32_t i = 0; i < S * S; ++i)
+        buffer[i] = c7;
+
+    MapGenGrid *cells = MapGenGrid::Current();
+    const int32_t n = cells->Side();
+    const float s = static_cast<float>(S - 40) / static_cast<float>(n);
+    const uint32_t range = static_cast<uint32_t>(FtolF(s * 0.125f));
+
+    /* the work grid, freed on a throw (funclet of state 0) and afterwards by the epilogue */
+    WordGrid *grid = nullptr;
+    {
+        WordGrid *temp = static_cast<WordGrid *>(Alloc(0xC));
+        msvc6::UnwindGuard freeTemp([&] {
+            if (temp != nullptr)
+                Release(temp);
+        });
+        grid = (temp != nullptr) ? temp->Construct(256) : nullptr;
+        freeTemp.Dismiss();
+    }
+
+    const int32_t nn = n * n;
+    /* first pass: shapes of colour 0x10 at each cell with a non-zero value */
+    for (int32_t i = 0; i < nn; ++i) {
+        const int32_t x = i % n;
+        const int32_t y = i / n;
+        const int32_t X = FtolF(static_cast<float>(x) * s + 20.0f);
+        const int32_t Y = FtolF(static_cast<float>(y) * s + 20.0f);
+        if (cells->RawAt(i) == 0)
+            continue;
+
+        const float Xf = static_cast<float>(X);
+        const float Yf = static_cast<float>(Y);
+        int32_t r = static_cast<int32_t>(NextRandom(range) + range);
+        float rf = static_cast<float>(r);
+        DrawShape(X - r, Y - r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+
+        r = static_cast<int32_t>(NextRandom(range) + range);
+        rf = static_cast<float>(r);
+        DrawShape(X - r, Y + r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+
+        const float t = Yf + s;
+        r = static_cast<int32_t>(NextRandom(range) + range);
+        rf = static_cast<float>(r);
+        DrawShape(X + r, Y - r, FtolF(Xf + rf + s), FtolF(t - rf), c10, S, grid);
+
+        r = static_cast<int32_t>(NextRandom(range) + range);
+        rf = static_cast<float>(r);
+        DrawShape(X + r, Y + r, FtolF(Xf + rf + s), FtolF(Yf + rf + s), c10, S, grid);
+
+        DrawShape(X, Y, FtolF(Xf + s), FtolF(t), c10, S, grid);
+    }
+
+    /* second pass: colour by the cell value, with the extra shapes for runs of 0x66 */
+    for (int32_t i = 0; i < nn; ++i) {
+        const int32_t xi = i % n;
+        const int32_t yi = i / n;
+        const float X2f = static_cast<float>(FtolF(static_cast<float>(xi) * s + 20.0f));
+        const float Y2f = static_cast<float>(FtolF(static_cast<float>(yi) * s + 20.0f));
+        const int32_t X2 = static_cast<int32_t>(X2f);
+        const int32_t Y2 = static_cast<int32_t>(Y2f);
+        const int32_t v = cells->RawAt(i);
+        if (v == 0)
+            continue;
+
+        const uint16_t color = (v == 0x66) ? c20 : (v == 0x6A) ? c40 : c10;
+        const int32_t x2 = FtolF(X2f + s);
+        const int32_t y2 = FtolF(Y2f + s);
+        DrawShape(X2, Y2, x2, y2, color, S, grid);
+
+        if (v == 0x66) {
+            if (xi < n - 1 && cells->RawAt(i + 1) == 0x66) {
+                const int32_t a1 = FtolF(s * 0.5f + X2f);
+                const int32_t a3 = Ftol(static_cast<double>(s) * 1.5 + static_cast<double>(X2f));
+                DrawShape(a1, Y2, a3, y2, color, S, grid);
+            }
+            if (i < (n - 1) * n && cells->RawAt(i + n) == 0x66) {
+                const int32_t a2 = FtolF(s * 0.5f + Y2f);
+                const int32_t a4 = Ftol(static_cast<double>(s) * 1.5 + static_cast<double>(Y2f));
+                DrawShape(X2, a2, x2, a4, color, S, grid);
+            }
+        }
+    }
+
+    /* downsample: each output word is the average of a 2x2 block (per channel) */
+    const uint16_t *src = buffer;
+    for (int32_t y = 0; y < width; ++y) {
+        for (int32_t x = 0; x < width; ++x) {
+            const uint32_t p00 = src[(2 * y) * S + 2 * x];
+            const uint32_t p01 = src[(2 * y) * S + 2 * x + 1];
+            const uint32_t p10 = src[(2 * y + 1) * S + 2 * x];
+            const uint32_t p11 = src[(2 * y + 1) * S + 2 * x + 1];
+            const uint32_t sumR = (p00 & 0x7C00) + (p01 & 0x7C00) + (p10 & 0x7C00) + (p11 & 0x7C00);
+            const uint32_t sumG = (p00 & 0x3E0) + (p01 & 0x3E0) + (p10 & 0x3E0) + (p11 & 0x3E0);
+            const uint32_t sumB = (p00 & 0x1F) + (p01 & 0x1F) + (p10 & 0x1F) + (p11 & 0x1F);
+            out[y * width + x] = static_cast<uint16_t>(((sumR >> 2) & 0x7C00) + ((sumG >> 2) & 0x3E0) + ((sumB >> 2) & 0x1F));
+        }
+    }
+
+    const int32_t mode = PickMode();
+    if ((mode & 1) != 0) {
+        for (int32_t i = 0; i < width; ++i)
+            for (int32_t j = 0; j < i; ++j)
+                out[j * width + i] = out[i * width + j];
+    }
+    if ((mode & 2) != 0) {
+        for (int32_t i = 0; i < width; ++i)
+            for (int32_t j = 0; j < width - i - 1; ++j)
+                out[(width - j) * width - i - 1] = out[i * width + j];
+    }
+
+    /* cleanup: the work grid, then the buffer (its pointer stays in the global, as the DLL leaves it) */
+    if (grid != nullptr) {
+        grid->Free();
+        Release(grid);
+    }
+    Release(buffer);
+
+    return static_cast<int32_t>(_controlfp(saved, kControlMask));
+}
+
+} // namespace mapgenerator
+} // namespace engine
+
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_InitRandomMap(engine::mapgenerator::IMapGeneratorHost *host,
+                                                                engine::mapgenerator::RandomMapParams *params)
+{
+    return engine::mapgenerator::RebuiltMapGenerator::InitRandomMap(host, params);
+}
+
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_CreatePreview(void *unused, uint16_t *out, int32_t width)
+{
+    return engine::mapgenerator::RebuiltMapGenerator::CreatePreview(unused, out, width);
+}

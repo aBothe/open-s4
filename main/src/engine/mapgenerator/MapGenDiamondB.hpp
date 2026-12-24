@@ -25,6 +25,12 @@ public:
      * Neighbours are read without a bounds check on the cell array (the caller keeps them inside). */
     void RelaxCell(int32_t x, int32_t y);
 
+    /* 0x1A802BB0 (thiscall, ret 8; vtable slot 0 of 0x1A808094): a boundary walk from (x, y) over the six neighbour steps.
+     * It probes the grid (Grid->Get) around the current cell, moves to the neighbour that is set in the grid (calling
+     * slot 2 and Grid->Set with the step counter on the way), and stops when the step counter reaches 7 with no move left.
+     * Ported from the listing with a goto structure (see the .cpp); the labels are the listing's blocks. */
+    void Trace(int32_t x, int32_t y);
+
     int32_t NeighbourDx[6]; /* +0x2C */
     int32_t NeighbourDy[6]; /* +0x44 */
 };
@@ -40,5 +46,6 @@ static_assert(sizeof(MapGenDiamondB) == 0x5C, "MapGenDiamondB size");
 engine::mapgenerator::MapGenDiamondB *CC_THISCALL MapGenHook_MapGenDiamondB_Construct(engine::mapgenerator::MapGenDiamondB *self,
     int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, engine::mapgenerator::WordGrid *a7);
 void CC_THISCALL MapGenHook_MapGenDiamondB_RelaxCell(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y);
+void CC_THISCALL MapGenHook_MapGenDiamondB_Trace(engine::mapgenerator::MapGenDiamondB *self, int32_t x, int32_t y);
 
 #endif

@@ -259,6 +259,83 @@ void MapGenDiamond::DrawEdges()
     reinterpret_cast<VoidPairSlot>(VTableSlot(this, kSlotFlood))(this, midX, midY);
 }
 
+/* 0x1A801A40 (thiscall, ret 8; 0x814-byte frame). Frame map (ESP after the four pushes, E = entry ESP):
+ *   queue[512] at E-0x800 (the start index is queue[0]), head at E-0x808, tail at E-0x804, count = Side*Side at E-0x810.
+ * Start: x = [E+4], y = [E+8]; queue[0] = Side*y + x; head = 0; tail = 1; slot 2 (x, y) (Bump on the start cell).
+ * Outer loop: cur = queue[head]; head = (head + 1) & 0x1FF; then for dir 0..5 (the jump table at 0x1A801B70):
+ *   dir 0: cur - Side - 1, rejected when below 0; dir 1: cur - Side, rejected when below 0;
+ *   dir 2: cur - 1, rejected when below 0;    dir 3: cur + 1, rejected at or above count;
+ *   dir 4: cur + Side, rejected at or above count; dir 5: cur + Side + 1, rejected at or above count.
+ * A rejected step keeps the candidate at 0 (cell 0 is still tested). cand -> (nx = cand % Side, ny = cand / Side)
+ * (signed idiv). When Grid->Get(nx - OriginX, ny - OriginY) is 0: queue[tail] = cand, tail = (tail + 1) & 0x1FF,
+ * slot 2 (nx, ny). The outer loop runs while head != tail. */
+void MapGenDiamond::Flood(int32_t x, int32_t y)
+{
+    const int32_t side = Side;
+    const int32_t count = side * side;
+    int32_t queue[512];
+    int32_t head = 0;
+    int32_t tail = 1;
+
+    queue[0] = side * y + x;
+    reinterpret_cast<VoidPairSlot>(VTableSlot(this, 2))(this, x, y);
+
+    do {
+        const int32_t cur = queue[head];
+        head = (head + 1) & 0x1FF;
+
+        for (int32_t dir = 0; dir < 6; ++dir) {
+            int32_t cand = 0;
+            switch (dir) {
+            case 0: {
+                const int32_t t = cur - side - 1;
+                if (t >= 0)
+                    cand = t;
+                break;
+            }
+            case 1: {
+                const int32_t t = cur - side;
+                if (t >= 0)
+                    cand = t;
+                break;
+            }
+            case 2: {
+                const int32_t t = cur - 1;
+                if (t >= 0)
+                    cand = t;
+                break;
+            }
+            case 3: {
+                const int32_t t = cur + 1;
+                if (t < count)
+                    cand = t;
+                break;
+            }
+            case 4: {
+                const int32_t t = cur + side;
+                if (t < count)
+                    cand = t;
+                break;
+            }
+            default: {
+                const int32_t t = cur + side + 1;
+                if (t < count)
+                    cand = t;
+                break;
+            }
+            }
+
+            const int32_t nx = cand % side;
+            const int32_t ny = cand / side;
+            if (Grid->Get(nx - OriginX, ny - OriginY) == 0) {
+                queue[tail] = cand;
+                tail = (tail + 1) & 0x1FF;
+                reinterpret_cast<VoidPairSlot>(VTableSlot(this, 2))(this, nx, ny);
+            }
+        }
+    } while (head != tail);
+}
+
 } /* namespace mapgenerator */
 } /* namespace engine */
 
@@ -278,4 +355,9 @@ void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenD
 void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self)
 {
     self->DrawEdges();
+}
+
+void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y)
+{
+    self->Flood(x, y);
 }

@@ -33,6 +33,12 @@ public:
      * vtable slot 0 (Flood) from the centre of the rectangle. Returns at once when the rectangle is under 14 wide or high. */
     void DrawEdges();
 
+    /* 0x1A801A40 (thiscall, ret 8; vtable slot 0): breadth-first flood from (x, y) over the 512-entry ring queue on the stack.
+     * The start cell is passed to vtable slot 2 (Bump / MarkCell of the derived class) at once. Each of the six
+     * neighbour steps (cur-Side-1, cur-Side, cur-1, cur+1, cur+Side, cur+Side+1; rejected when below 0 or at/above the
+     * cell count) is entered as cell 0 when it is rejected, and is queued and passed to slot 2 when Grid->Get is zero. */
+    void Flood(int32_t x, int32_t y);
+
     /* the vtable slot number of MarkCell and Flood (the object's own vtable is read on each call) */
     static const unsigned kSlotFlood = 0;
     static const unsigned kSlotMarkCell = 1;
@@ -71,5 +77,6 @@ engine::mapgenerator::MapGenDiamond *CC_THISCALL MapGenHook_MapGenDiamond_Constr
     int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, engine::mapgenerator::WordGrid *a8);
 void CC_THISCALL MapGenHook_MapGenDiamond_MarkCell(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
 void CC_THISCALL MapGenHook_MapGenDiamond_DrawEdges(engine::mapgenerator::MapGenDiamond *self);
+void CC_THISCALL MapGenHook_MapGenDiamond_Flood(engine::mapgenerator::MapGenDiamond *self, int32_t x, int32_t y);
 
 #endif

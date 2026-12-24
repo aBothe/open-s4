@@ -25,6 +25,11 @@ public:
      * when it differs, and its value is raised by one */
     void Stamp(int32_t x, int32_t y);
 
+    /* 0x1A803000 (thiscall, ret 8; vtable slot 2 of 0x1A8080A4): Grid->Set(x - OriginX, y - OriginY, 1). When Flag is set:
+     * d = |x - MidX| + |y - MidY|. If d * Ratio >= 20.0f the cell at y * Side + x gets its value raised by one; otherwise one
+     * LCG step gives rem = (seed >> 16) % 3 (unsigned) and the value becomes (byte)truncate(20.0 - d * Ratio + rem + value). */
+    void ShadeCell(int32_t x, int32_t y);
+
     int32_t HalfSum; /* +0x2C */
     int32_t MidX;    /* +0x30 */
     int32_t MidY;    /* +0x34 */
@@ -44,5 +49,6 @@ static_assert(sizeof(MapGenDiamondF) == 0x40, "MapGenDiamondF size");
 engine::mapgenerator::MapGenDiamondF *CC_THISCALL MapGenHook_MapGenDiamondF_Construct(engine::mapgenerator::MapGenDiamondF *self,
     int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8, engine::mapgenerator::WordGrid *a9);
 void CC_THISCALL MapGenHook_MapGenDiamondF_Stamp(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y);
+void CC_THISCALL MapGenHook_MapGenDiamondF_ShadeCell(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y);
 
 #endif

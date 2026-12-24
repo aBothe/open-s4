@@ -23,6 +23,15 @@ public:
      * to 0x10 and its value raised by 5 when the kind was 0x10 or 7; then Target->Set(x - OriginX, y - OriginY, 1). */
     void Bump(int32_t x, int32_t y);
 
+    /* 0x1A8060A0 (thiscall, ret 0; vtable slot 0 of 0x1A8080D8): the field's first rounds of PickPair (flag 1) mark free cells with
+     * 1 (count rounds), then N points are picked (flag 0, up to 40 tries each, mirrored by mode bits) and set on the point list
+     * 0x1A809068 in the order of four index lists. See MapGenWalkFieldPoints.cpp. */
+    void PlaceMirroredPoints();
+
+    /* the float constants of the count: 0.25f (0x1A8080D0, both mode bits) and 0.5f (0x1A80808C, one bit) */
+    static float &CountScaleBoth() { return *reinterpret_cast<float *>(static_cast<uintptr_t>(0x1A8080D0u)); }
+    static float &CountScaleSingle() { return *reinterpret_cast<float *>(static_cast<uintptr_t>(0x1A80808Cu)); }
+
     uint8_t Unnamed10[0x10]; /* +0x10 .. +0x1F: not written by the constructor */
     WordGrid *Target;        /* +0x20: the WordGrid that Bump marks */
     int32_t OriginX;         /* +0x24 */
@@ -39,5 +48,7 @@ static_assert(offsetof(MapGenWalkField, OriginY) == 0x28, "MapGenWalkField::Orig
 /* hook thunks (the replacements installed at 0x1A806080 and 0x1A806610) */
 engine::mapgenerator::MapGenWalkField *CC_THISCALL MapGenHook_MapGenWalkField_Construct(engine::mapgenerator::MapGenWalkField *self, int32_t size, int32_t extent);
 void CC_THISCALL MapGenHook_MapGenWalkField_Bump(engine::mapgenerator::MapGenWalkField *self, int32_t a1, int32_t a2);
+/* hook thunk (the replacement installed at 0x1A8060A0, vtable slot 0 of MapGenWalkField) */
+void CC_THISCALL MapGenHook_MapGenWalkField_PlaceMirroredPoints(engine::mapgenerator::MapGenWalkField *self);
 
 #endif

@@ -3,6 +3,7 @@
  */
 #include "engine/mapgenerator/MapGenDiamondF.hpp"
 #include "engine/mapgenerator/MapGenCellMap.hpp"
+#include "engine/mapgenerator/MapGenLcg.hpp"
 
 namespace engine {
 namespace mapgenerator {
@@ -10,6 +11,11 @@ namespace mapgenerator {
 namespace {
 /* the constant at 0x1A8080A0 (20.0f, the word before the 0x1A8080A4 table) */
 const float kTwenty = 20.0f;
+
+int32_t AbsOf(int32_t v)
+{
+    return v < 0 ? -v : v;
+}
 } /* namespace */
 
 /* 0x1A802F60 (thiscall, ret 0x24): the base gets (a1, a2, a3, a4, a6, a7, a8, a9) (the listing pushes them in that order);
@@ -54,6 +60,59 @@ void MapGenDiamondF::Stamp(int32_t x, int32_t y)
     cell->Value = static_cast<uint8_t>(cell->Value + 1);
 }
 
+/* 0x1A803000 (thiscall, ret 8). Listing (porter/dis4.txt, abridged):
+ *   push 1; Set(ecx = x - [+0x24], eax = y - [+0x28], 1) via [+0x20]
+ *   if ([+0x3C] == 0) exit
+ *   d = |x - [+0x30]| + |y - [+0x34]|
+ *   fild d; fld st0; fmul dword [+0x38]; fcomp dword [0x1A8080A0 = 20.0f]
+ *   if (st0 >= 20.0f): cell.Value++ (inc cl) and exit
+ *   random: seed = Next() (count++, seed = seed * 0x6C078965 + 1); rem = (seed >> 16) % 3 (unsigned div)
+ *           st0 = d * Ratio; fsubr 20.0f (20 - d * Ratio); fiadd rem; fiadd cell.Value; call _ftol; cell.Value = al
+ * The float work is inline x87 (the product is kept at double precision, as the 53-bit control word keeps it). */
+void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
+{
+    Grid->Set(x - OriginX, y - OriginY, 1);
+    MapGenCellMap::Cell *cells = MapGenCellMap::Cells();
+    const int32_t centre = Side * y + x;
+
+    if (Flag == 0)
+        return;
+
+    const int32_t d = AbsOf(x - MidX) + AbsOf(y - MidY);
+
+    double product = 0.0;
+    __asm__ volatile(
+        "fildl   %[d]\n\t"
+        "fmuls   %[ratio]\n\t"
+        "fstpl   %[out]\n\t"
+        : [out] "=m"(product)
+        : [d] "m"(d), [ratio] "m"(Ratio)
+        : "memory");
+
+    if (!(product < static_cast<double>(kTwenty))) {
+        cells[centre].Value = static_cast<uint8_t>(cells[centre].Value + 1);
+        return;
+    }
+
+    const uint32_t seed = MapGenLcg::Current()->Next();
+    const int32_t rem = static_cast<int32_t>((seed >> 16) % 3u);
+    const int32_t value = cells[centre].Value;
+
+    double result = 0.0;
+    __asm__ volatile(
+        "fildl   %[d]\n\t"
+        "fmuls   %[ratio]\n\t"
+        "fsubrs  %[twenty]\n\t"
+        "fiaddl  %[rem]\n\t"
+        "fiaddl  %[value]\n\t"
+        "fstpl   %[out]\n\t"
+        : [out] "=m"(result)
+        : [d] "m"(d), [ratio] "m"(Ratio), [twenty] "m"(kTwenty), [rem] "m"(rem), [value] "m"(value)
+        : "memory");
+
+    cells[centre].Value = static_cast<uint8_t>(static_cast<int32_t>(result));
+}
+
 } /* namespace mapgenerator */
 } /* namespace engine */
 
@@ -66,4 +125,9 @@ engine::mapgenerator::MapGenDiamondF *CC_THISCALL MapGenHook_MapGenDiamondF_Cons
 void CC_THISCALL MapGenHook_MapGenDiamondF_Stamp(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y)
 {
     self->Stamp(x, y);
+}
+
+void CC_THISCALL MapGenHook_MapGenDiamondF_ShadeCell(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y)
+{
+    self->ShadeCell(x, y);
 }

@@ -1,0 +1,52 @@
+/*
+ * RebuiltMapGenerator.hpp - the two random-map exports of MapGenerator.dll (image base 0x1A800000):
+ *   InitRandomMap (0x1A8031A0, stdcall, ret 8): sets up the field, the points and the scale for one map.
+ *   CreatePreview (0x1A8035C0, stdcall, ret 0xC): draws the preview words of the map into an output buffer.
+ * Both leave the _controlfp result of the restore call in eax (the stdcall return value).
+ * The DLL globals they use are accessors below; the ones owned by other classes are read through those classes.
+ */
+#ifndef S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
+#define S4R_ENGINE_MAPGENERATOR_REBUILTMAPGENERATOR_HPP
+
+#include <stdint.h>
+#include "msvc6.h"
+#include "engine/mapgenerator/IMapGeneratorHost.hpp"
+#include "engine/mapgenerator/RandomMapParams.hpp"
+#include "engine/mapgenerator/CellField.hpp"
+#include "engine/mapgenerator/MapGenPointTriple.hpp"
+
+namespace engine {
+namespace mapgenerator {
+
+class RebuiltMapGenerator {
+public:
+    /* 0x1A8031A0 (stdcall, ret 8): host is the CMapGeneratorHost object (slot calls), params the 0x2E-dword block.
+     * Returns eax of the final _controlfp(saved, 0x30F031F) call. */
+    static int32_t InitRandomMap(IMapGeneratorHost *host, RandomMapParams *params);
+
+    /* 0x1A8035C0 (stdcall, ret 0xC): unused is the first argument (never read); out receives Width*Width words; width is
+     * the preview width. Returns eax of the final _controlfp call. */
+    static int32_t CreatePreview(void *unused, uint16_t *out, int32_t width);
+
+    /* globals owned by this export pair (0x1A809xxx), read and written in place as the DLL does */
+    static CellField *&FieldObject() { return *reinterpret_cast<CellField **>(0x1A80906Cu); }           /* 0x1A80906C */
+    static MapGenPointTriple **&PointList() { return *reinterpret_cast<MapGenPointTriple ***>(0x1A809068u); } /* 0x1A809068 */
+    static uint8_t &PointCount() { return *reinterpret_cast<uint8_t *>(0x1A809038u); }                /* 0x1A809038 */
+    static int32_t &FieldExtent() { return *reinterpret_cast<int32_t *>(0x1A80903Cu); }               /* 0x1A80903C: Extent + 9 */
+    static int32_t &PickMode() { return *reinterpret_cast<int32_t *>(0x1A809054u); }                  /* 0x1A809054: Mode */
+    static int32_t &Budget() { return *reinterpret_cast<int32_t *>(0x1A80904Cu); }                    /* 0x1A80904C */
+    static uint32_t &Seed() { return *reinterpret_cast<uint32_t *>(0x1A809048u); }                    /* 0x1A809048 */
+    static uint8_t &Flags44() { return *reinterpret_cast<uint8_t *>(0x1A809044u); }                   /* 0x1A809044 */
+    static uint16_t *&PreviewWords() { return *reinterpret_cast<uint16_t **>(0x1A809074u); }          /* 0x1A809074 */
+    static int32_t &PreviewWidth() { return *reinterpret_cast<int32_t *>(0x1A809078u); }              /* 0x1A809078 */
+};
+
+} // namespace mapgenerator
+} // namespace engine
+
+/* hook thunks (the replacements installed at 0x1A8031A0 and 0x1A8035C0; stdcall, the same ret N as the originals) */
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_InitRandomMap(engine::mapgenerator::IMapGeneratorHost *host,
+                                                                engine::mapgenerator::RandomMapParams *params);
+int32_t CC_STDCALL MapGenHook_RebuiltMapGenerator_CreatePreview(void *unused, uint16_t *out, int32_t width);
+
+#endif
