@@ -9,6 +9,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
@@ -26,6 +27,22 @@
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor S4R_RoleBaseConstruct428D10
+   (0x428D10), the vptr 0x5C5A6C, then zero in the seven dwords +0x17C to +0x194 (eax is zero and the object is returned). */
+CManakopterHallRole *CManakopterHallRole::Construct()
+{
+    S4R_RoleBaseConstruct428D10(this);
+    vtable = reinterpret_cast<void *>(0x005C5A6C);
+    field17C = 0;
+    counter180 = 0;
+    counter184 = 0;
+    field188 = 0;
+    field18C = 0;
+    field190 = 0;
+    field194 = 0;
+    return this;
+}
 
 /* 0x4314A0 (thiscall, no arguments; ret 0) */
 int CManakopterHallRole::TypeId()
@@ -96,6 +113,13 @@ void CManakopterHallRole::NoOp22(int a, int b)
 }
 
 /* the hook thunks (thiscall; each ends in its own ret N) */
+CC_THISCALL game::roles::buildings::CManakopterHallRole *S4R_CManakopterHallRole_Construct(game::roles::buildings::CManakopterHallRole *self)
+{
+    auto result = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL int S4R_CManakopterHallRole_TypeId(game::roles::buildings::CManakopterHallRole *self)
 {
     auto result = self->TypeId();

@@ -76,6 +76,36 @@ void CStatistic::CopyStartValues()
 }
 void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self) { self->CopyStartValues(); }
 
+/* copies count dwords from src to dst, and adds each copied value to total (the original's copy-then-add loop: the sum uses
+   the value just copied; src and dst do not overlap in any of the four tables) */
+static void CopyAndSumDwords(const uint32_t *src, uint32_t *dst, unsigned count, uint32_t &total)
+{
+    for (unsigned k = 0; k < count; k++) {
+        dst[k] = src[k];
+        total += src[k];
+    }
+}
+
+/* 0x4BA7A0 (thiscall, no argument; ret 0): the snapshot loop of the update for players 1..8 (player 0 is not touched). For each
+   record, in this order (the listing's four loops, one after the other):
+     - the 67 dwords of pairCounts (+0x000) to slotCount (+0x110); the sum goes to slotTotal (+0x21C);
+     - the 83 dwords at +0x228 to kindCounters (+0x610); the sum goes to kindCounterTotal (+0x75C);
+     - the 6 dwords at +0xB64 to +0xB80; the sum goes to slotTotalC (+0xB98);
+     - the 43 kind counts (+0xA04) to +0xAB4; the sum goes to slotTotalB (+0xB60).
+   The totals are added to, not reset. The source at +0x228 and the source and destination at +0xB64 and +0xAB4 are record
+   fields that are not declared (padding in StatisticPlayerRecord); they are read as dwords here, as the original does. */
+void CStatistic::CopyPlayerTables()
+{
+    for (int p = 1; p <= 8; p++) {
+        StatisticPlayerRecord &r = players[p];
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.pairCounts), r.slotCount, 67, r.slotTotal);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.pad228), r.kindCounters, 83, r.kindCounterTotal);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.padB64), reinterpret_cast<uint32_t *>(r.padB80), 6, r.slotTotalC);
+        CopyAndSumDwords(reinterpret_cast<const uint32_t *>(r.kindCount), reinterpret_cast<uint32_t *>(r.padAB4), 43, r.slotTotalB);
+    }
+}
+void CC_THISCALL S4R_CStatistic_CopyPlayerTables(CStatistic *self) { self->CopyPlayerTables(); }
+
 /* The player records: the block of the player p is at this + 0x1128 * p; a kind's count is the dword at +0xA08 + 4 * kind of the
    record, and the total of the kinds is the 44th dword of the block (+0xAB4, the index 0x2B). */
 

@@ -6422,6 +6422,20 @@ static const hooks::Hook kHooks[] = {
     {0x005669B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshSoundDialog25Values, "game GUI refresh sound dialog 0x25 values (0x5669B0; cdecl; ret 0; free function, guess owner)"},
     {0x00566AC0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshSoundDialog25Texts, "game GUI refresh sound dialog 0x25 texts (0x566AC0; cdecl; ret 0; free function, guess owner)"},
     {0x0053EEB0, {0x8B, 0x0D, 0x94, 0x58, 0xA1}, (void *)S4R_SErrorDialogText_Release, "game::SErrorDialogText release (0x53EEB0; cdecl; ret 0; MSVCP60 _Tidy)"},
+    {0x0040E9D0, {0x8A, 0x44, 0x24, 0x18, 0x8B}, (void *)S4R_CDecoObjects_CreateObjectByteFlag, "game::simulation::CDecoObjects::CreateObjectByteFlag (0x40E9D0; thiscall; seven arguments; ret 0x1C)"},
+    {0x00431460, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CManakopterHallRole_Construct, "CManakopterHallRole::Construct (0x431460; thiscall; no args; ret 0)"},
+    {0x0044E450, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CHJBRole_Construct, "CHJBRole::Construct (0x44E450; thiscall; no args; ret 0)"},
+    {0x0047FA70, {0x8B, 0x44, 0x24, 0x08, 0x81}, (void *)S4R_TraceLevel, "Trace level (0x47FA70; cdecl; level and format)"},
+    {0x0049E490, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_EcoVector_DrainQueueRange, "game::ecosector::EcoVector::DrainQueueRange (0x49E490; stdcall; ret 8)"},
+    {0x0049E7D0, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_EcoVector_FillQueueRange, "game::ecosector::EcoVector::FillQueueRange (0x49E7D0; stdcall; ret 0xC)"},
+    {0x0049E8A0, {0x57, 0x8B, 0x7C, 0x24, 0x0C}, (void *)S4R_EcoVector_FillRange, "game::ecosector::EcoVector::FillRange (0x49E8A0; stdcall; ret 0xC)"},
+    {0x004BA7A0, {0x53, 0x56, 0x57, 0x8D, 0x81}, (void *)S4R_CStatistic_CopyPlayerTables, "CStatistic::CopyPlayerTables (0x4BA7A0)"},
+    {0x004CAC10, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_SaveListGlobals_dtor, "SaveListGlobals dtor (0x4CAC10)"},
+    {0x004E07D0, {0x8B, 0x4C, 0x24, 0x04, 0x32}, (void *)S4R_IsDirectory, "IsDirectory (0x4E07D0; a copy of 0x5836E0; cdecl; ret)"},
+    {0x004F06F0, {0x8B, 0xD1, 0x57, 0xB9, 0x00}, (void *)S4R_CTraceRing_Reset, "util::CTraceRing::Reset (0x4F06F0; thiscall; ret)"},
+    {0x004F0910, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_TStaticConfigIntArray_Construct4, "config::TStaticConfigIntArray::Initialise ($03; 0x4F0910; thiscall; ret 0x18)"},
+    {0x004CEEE0, {0x81, 0xEC, 0x00, 0x03, 0x00}, (void *)S4R_CStateLobbyGameSettings_AddNamedLine, "game::states::lobby::CStateLobbyGameSettings::AddNamedLine (0x4CEEE0; thiscall; ret 8)"},
+    {0x0057D350, {0xA1, 0xD4, 0x93, 0x7B, 0x00}, (void *)S4R_CStateLobbyGameSettings_ShowNamedLine, "game::states::lobby::CStateLobbyGameSettings::ShowNamedLine (0x57D350; cdecl; ret)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -30,7 +30,6 @@ public:
     static char &ScreenshotRequested() { return GAME_VAR(char, 0x007B93E4); }
     static HMODULE &StateModule() { return GAME_VAR(HMODULE, 0x007B93E0); } /* RTComp.dll, FreeLibrary at shutdown */
     static int &StateModuleAux() { return GAME_VAR(int, 0x007B93E8); } /* the instance of RTComp.dll */
-    static int &SaveListInfo() { return GAME_VAR(int, 0x007B65F0); } /* 5 after Init, meaning unknown */
     static int &PossibleResolutions() { return GAME_VAR(int, 0x007B8E74); } /* resolution modes the GfxEngine accepts (1..3) */
 };
 }

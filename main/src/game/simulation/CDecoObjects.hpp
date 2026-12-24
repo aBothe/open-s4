@@ -125,6 +125,11 @@ public:
        (x, y, kind, a4, a5, 0, 0). When the object of the cell's id (ObjectStore at y * Size() + x) is a deco object whose word
        +0xC is the kind, MarkKindCells (x, y, kind, 1) runs. The result is the eax of CreateObject. */
     int CreateObjectMarkingKind(int x, int y, int kind, int a4, int a5);
+
+    /* 0x40E9D0 (thiscall, seven stack arguments: x, y, kind, variant, id, the pooled byte, stream; ret 0x1C; returns eax): CreateObject
+       (0x40EFD0) with (x, y, kind, variant, pooled, id, stream), where pooled is the low byte of the sixth argument read as a flag
+       (test al, al: 0 or 1). The argument names are guesses from CreateObject's parameters. */
+    int CreateObjectByteFlag(int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream);
 };
 
 static_assert(offsetof(CDecoObjects, pool) == 0x00, "pool");
@@ -156,6 +161,7 @@ bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x4105E0 (ret 0xC) */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObjectWithA4(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag); /* 0x410690 (thiscall, three stack arguments, ret 0xC; a4 = 1) */
 int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int a4, int a5); /* 0x40E920 (ret 0x14) */
+int CC_THISCALL S4R_CDecoObjects_CreateObjectByteFlag(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream); /* 0x40E9D0 (ret 0x1C) */
 /* 0x410E90 (cdecl, one argument: the size; ret 0): a third copy of 0x40DCD0 (the same AllocBlock on the deco pool 0x682A38) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_410E90(int size);
 

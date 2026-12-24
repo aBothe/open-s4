@@ -111,7 +111,7 @@ void CC_THISCALL S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self)
 /* 0x4cb520 - free the entries of the list (the count is left as it is) */
 void CC_CDECL S4R_FreeSaveList()
 {
-    for (int i = 0; i < ::game::states::menus::CStateLoadGame::SaveCount(); i++) {
+    for (int i = 0; i < game::states::menus::SaveListGlobals::Instance().count; i++) {
         game::states::menus::SaveEntry *e = game::states::menus::CStateLoadGame::SaveTable()[i];
         if (e) {
             S4R_SaveEntry_dtor(e);
@@ -126,14 +126,14 @@ void CC_CDECL S4R_FreeSaveList()
 void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
 {
     S4R_FreeSaveList();
-    game::states::menus::CStateLoadGame::SaveName().Assign(engine::IGuiEngine::EmptyText());
+    game::states::menus::SaveListGlobals::Instance().saveName.Assign(engine::IGuiEngine::EmptyText());
     if (game::CGameSettings::Current()) {
-        ::game::states::menus::CStateLoadGame::SaveIsNetGame() = game::CGameSettings::Current()->m_gameMode == 2;
+        game::states::menus::SaveListGlobals::Instance().isNetGame = game::CGameSettings::Current()->m_gameMode == 2;
         if (game::CGameSettings::Current()->m_gameMode == 2) {
             MsvcString map;
             map.InitEmpty();
             map.Assign(game::CGameSettings::Current()->m_mapFile);
-            game::states::menus::CStateLoadGame::SaveName().Assign(map);
+            game::states::menus::SaveListGlobals::Instance().saveName.Assign(map);
             map.Free();
         }
     }
@@ -179,8 +179,8 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
         } while (crt_findnext(search, &fd) != -1);
         /* bug of the original kept: the search handle is never closed (_findclose) */
     }
-    ::game::states::menus::CStateLoadGame::SaveCount() = count;
-    ::game::states::menus::CStateLoadGame::SaveList()  = ::game::states::menus::CStateLoadGame::SaveTable();
+    game::states::menus::SaveListGlobals::Instance().count = count;
+    game::states::menus::SaveListGlobals::Instance().list  = ::game::states::menus::CStateLoadGame::SaveTable();
     pattern.Free();
 }
 
@@ -190,16 +190,16 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
    is enabled. Nothing happens in a network game or for a row beyond the list. */
 void CC_CDECL S4R_SelectSaveRow(int row)
 {
-    if (::game::states::menus::CStateLoadGame::SaveIsNetGame())
+    if (game::states::menus::SaveListGlobals::Instance().isNetGame)
         return;
     int i = ::game::savegame::LoadMenuGlobals::DialogScroll() + row;
-    if (i >= ::game::states::menus::CStateLoadGame::SaveCount())
+    if (i >= game::states::menus::SaveListGlobals::Instance().count)
         return;
-    const char *text = ::game::states::menus::CStateLoadGame::SaveList()[i]->name.ptr;
+    const char *text = game::states::menus::SaveListGlobals::Instance().list[i]->name.ptr;
     if (!text)
         text = MsvcString_Nullstr;
     engine::IGuiEngine::Current()->SetText(0x21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
-    game::states::menus::CStateLoadGame::SaveName().Assign(text);
+    game::states::menus::SaveListGlobals::Instance().saveName.Assign(text);
     engine::IGuiEngine::Current()->EnableControl(0x21, 0x390, true);
 }

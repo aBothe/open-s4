@@ -562,7 +562,7 @@ static void OnSave()
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
-    S4R_SendCommand(engine::EvnEventType::kPanelRefresh, 0, 0x007B65F0);
+    S4R_SendCommand(engine::EvnEventType::kPanelRefresh, 0, reinterpret_cast<uintptr_t>(&game::states::menus::SaveListGlobals::Instance()));
 }
 
 /* the game session sends a CEvn_Logic to the players in the mask (bit n = player n + 1) */
@@ -1033,7 +1033,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         }
     } else {
         MsvcString full;
-        msvcp_string_concat_cstr(&full, &::game::states::menus::CStateLoadGame::SaveName(), (const char *)0x005D9090 /* ".exe" */);
+        msvcp_string_concat_cstr(&full, &game::states::menus::SaveListGlobals::Instance().saveName, (const char *)0x005D9090 /* ".exe" */);
         name.Assign(full);
         full.Free();
     }
@@ -1047,7 +1047,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         CTextMsgHandler::ShowMessage(0x7A5, 0, 1);
     }
     S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
-    S4R_SendCommand(engine::EvnEventType::kPanelOpen, 0, 0x007B65F0);
+    S4R_SendCommand(engine::EvnEventType::kPanelOpen, 0, reinterpret_cast<uintptr_t>(&game::states::menus::SaveListGlobals::Instance()));
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;
     name.Free();

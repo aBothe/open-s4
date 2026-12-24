@@ -7,6 +7,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/savegame/SaveEntry.hpp"
+#include "game/savegame/SaveListGlobals.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
 namespace game::states::menus {
@@ -21,11 +22,7 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4cadc0 */
     void Open();                                   /* 0x4cb060 */
     static ::game::states::CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
-    static SaveEntry **&SaveList() { return GAME_VAR(SaveEntry **, 0x007B65F4); } /* = the save table once a list was built */
-    static msvc6::MsvcString &SaveName() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B65FC); } /* the save chosen in the list (without ".exe") */
     static SaveEntry **SaveTable() { return reinterpret_cast<SaveEntry **>(0x007B6618); } /* SaveEntry *[1000] */
-    static int &SaveCount() { return GAME_VAR(int, 0x007B65F8); }
-    static uint8_t &SaveIsNetGame() { return GAME_VAR(uint8_t, 0x007B660C); } /* the current game is a network game (kind 2) */
 };
 }
 
@@ -38,7 +35,7 @@ bool CC_THISCALL S4R_CStateLoadGame_Run(::game::states::menus::CStateLoadGame *s
 bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(::game::states::menus::CStateLoadGame *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateLoadGame_Open(::game::states::menus::CStateLoadGame *self);
 
-/* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
+/* the save list (SaveListGlobals.hpp and the table at 0x7B6618) */
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
 bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, msvc6::MsvcString *text); /* 0x4cb600 */
@@ -50,5 +47,4 @@ bool CC_CDECL     S4R_LoadGameDialogProc(int event, int ctrl, int param);       
 void CC_CDECL     S4R_InitLoadGameDialog();                                                     /* 0x53c040 */
 void CC_CDECL     S4R_SelectSaveRow(int row);                                                   /* 0x55e480: in-game save dialog */
 void CC_CDECL     S4R_UpdateSaveListRows();                                                     /* 0x53bd70 */
-
 #endif

@@ -20,6 +20,7 @@
 #include "resources/CTextManager.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "io/CFile.hpp"
+#include "game/CTextMsgHandler.hpp"
 #include "startup.hpp"
 
 using engine::IEventEngine;
@@ -40,6 +41,25 @@ void CC_CDECL S4R_Trace(const char *fmt, ...)
     va_end(ap);
     buf[sizeof buf - 1] = '\0'; /* not in the original: _vsnprintf does not terminate on overflow */
     BBSupportTracePrint(0, buf);
+}
+
+/* 0x47fa70 - leveled printf-style trace: the text always goes to the BB_Support log (category 1); level 0 stops there,
+ * a null format does nothing. Level 1 and up also show it on the message line (CTextMsgHandler::ShowText, 0x4f5b10), with force set from level 2. */
+extern "C" void CC_CDECL S4R_TraceLevel(int level, const char *fmt, ...)
+{
+    if (!fmt)
+        return;
+    char buf[0x800];
+    va_list ap;
+    va_start(ap, fmt);
+    crt_vsnprintf(buf, sizeof buf - 1, fmt, ap);
+    va_end(ap);
+    buf[sizeof buf - 1] = '\0';
+    BBSupportTracePrint(1, buf);
+    const uint32_t uLevel = static_cast<uint32_t>(level); /* the original compares unsigned (jb / setae) */
+    if (uLevel < 1)
+        return;
+    game::CTextMsgHandler::ShowText(buf, 0, 0, 0, uLevel >= 2 ? 1 : 0);
 }
 
 /* 0x583710 - read FILEVERSION of a module (custom __fastcall: ecx=path, edx=pMS, [esp+4]=pLS) */

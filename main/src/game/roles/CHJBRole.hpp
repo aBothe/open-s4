@@ -61,6 +61,11 @@ public:
        else step < health ? step : health - 1. The name is a guess from the slot. */
     int32_t Slot17(int32_t amount);
 
+    /* 0x44E450 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor CSquadLeaderRole::Construct
+       (0x45D170, rebuilt as S4R_CSquadLeaderRole_Construct), the vptr 0x5C768C at +0, zero in the dwords +0x74, +0x78 and +0x7C,
+       and the vptr 0x5C7674 at +0x30. */
+    CHJBRole *Construct();
+
     /* 0x44E4B0 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the vtable 0x5C768C (at +0), the scalar
        deleting destructor. It calls DestructorBody, then frees the object only when bit 0 of the flags is set. */
     CHJBRole *ScalarDeleting(unsigned flags);
@@ -94,6 +99,7 @@ static_assert(offsetof(CHJBRole, field78) == 0x78, "field78");
 static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
 
 /* the hook entries (thiscall) */
+CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self); /* 0x44E450 */
 void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream); /* 0x44E600 */
 void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E690 */
 uint32_t CC_THISCALL S4R_CHJBRole_Slot7(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E6D0 */

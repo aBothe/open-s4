@@ -34,6 +34,9 @@ struct CStatistic {
     void        AddToRecordA04(int player, int amount);
     void        Assign(CStatistic *src); /* 0x4ba180: updates src first, then copies it */
     void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
+    /* 0x4ba7a0 (thiscall, no argument; ret 0): for players 1..8, copies four tables of the record to their next table and adds
+       the copied values to the total that follows (the totals are not reset). The loop is in the .cpp. */
+    void        CopyPlayerTables();
     void        Add(int player, int kind, int amount);      /* 0x4b8e30 (ret 0xC): adds the amount to the player's count of the kind */
     void        Subtract(int player, int kind, int amount);
     /* 0x4B8F00 (thiscall, two stack arguments: the player and the kind; ret 8): the player's count of the kind, the dword at
@@ -250,6 +253,7 @@ struct CStatistic {
 
 game::statistics::CStatistic *CC_THISCALL S4R_CStatistic_Construct(game::statistics::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_CopyStartValues(game::statistics::CStatistic *self);
+void CC_THISCALL S4R_CStatistic_CopyPlayerTables(game::statistics::CStatistic *self); /* 0x4BA7A0 */
 void CC_THISCALL S4R_CStatistic_Reset(game::statistics::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_AddToRecordA04(game::statistics::CStatistic *self, int player, int amount); /* 0x4B9630 */
 void CC_THISCALL S4R_CStatistic_Assign(game::statistics::CStatistic *self, game::statistics::CStatistic *src);

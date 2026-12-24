@@ -12,7 +12,8 @@
  * the settings; not decoded further) are the original code.
  *
  * Rebuilt here: the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, the body 0x4CD690 (DtorBody), slot 4 0x4D0EF0 (FillRecord), the redraw
- * step 0x57D300 (RedrawStep) and the code step 0x4CE440 (CodeStep). Still
+ * step 0x57D300 (RedrawStep), the code step 0x4CE440 (CodeStep), the line helpers 0x4CEEE0 (AddNamedLine) and 0x57D350
+ * (ShowNamedLine). Still
  * original: the ctor 0x4CD0A0, HandleEvent 0x4CE550 and slot 3 0x4CDB60. The fields below are the ones Run, the dtor and
  * FillRecord use. The eight player records at +0x004 are the array that FillRecord and the LoadMP state fill. */
 namespace game::states::lobby {
@@ -76,6 +77,15 @@ public:
      * the event 0x403 with 0 goes to its sendTarget (0x59BB90, not rebuilt). */
     static void CC_CDECL RedrawStep();
 
+    /* 0x4ceee0 (thiscall, two stack arguments: the name and the text; ret 8; the object in ecx is not used, so this is static):
+     * the line "name: text" is added to the lobby's list (CLineList::AddLineShowLast). The name is cut after twelve
+     * characters and then ends with a '.'. The name of this function is a guess from its job. */
+    static void AddNamedLine(const wchar_t *name, const wchar_t *text);
+
+    /* 0x57d350 (cdecl, two stack arguments: the name and the text; ret 0): the current state is cast to this class (the same
+     * __RTDynamicCast as RedrawStep); when that is not null, its vtable slot 3 runs with 1. Then AddNamedLine runs. */
+    static void CC_CDECL ShowNamedLine(const wchar_t *name, const wchar_t *text);
+
     /* 0x4ce440 (cdecl, no arguments; ret 0): the code step of Run. In a network game (+0x290 == 2) with +0x294 set, the flag at
      * 0x7B76C4 becomes 1. Otherwise it is set to whether the record picked by CGameSettings::FindLocalPlayerIndex (0x4F1530) has a m_text24 length
      * other than 6. The records are the array at this + 4 (0x7B765C). */
@@ -126,5 +136,7 @@ int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CS
 void CC_THISCALL S4R_CStateLobbyGameSettings_ClearTexts(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cda80 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_RecordDestroy(::game::states::lobby::CStateLobbyGameSettings::Record *rec); /* 0x4cd650 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(::game::states::lobby::CStateLobbyGameSettings *self, int a, int b); /* 0x4cef90 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_AddNamedLine(::game::states::lobby::CStateLobbyGameSettings *self, const wchar_t *name, const wchar_t *text); /* 0x4ceee0 */
+void CC_CDECL S4R_CStateLobbyGameSettings_ShowNamedLine(const wchar_t *name, const wchar_t *text); /* 0x57d350 */
 
 #endif

@@ -108,6 +108,18 @@ struct EcoVector {
        (dst itself when first equals last). */
     static uint32_t CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst);
 
+    /* 0x49E490 (stdcall, two stack arguments first, last; ret 8; no this): Drain() of every 0x30-byte record (an EcoSectorQueue) of
+       [first, last). The inlined loop of the original is the same as DequeRecord::Drain (its pop-front and the empty case). */
+    static void DrainQueueRange(uint32_t first, uint32_t last);
+
+    /* 0x49E7D0 (stdcall, three stack arguments dst, count, value; ret 0xC; no this): copy-constructs count 0x30-byte records (EcoSectorQueue)
+       from the record at value to dst, dst + 48, ... (the deque copy constructor, 0x478290, for each). Nothing when count is 0. */
+    static void FillQueueRange(uint32_t dst, uint32_t count, uint32_t value);
+
+    /* 0x49E8A0 (stdcall, three stack arguments dst, count, value; ret 0xC; no this): copy-assigns the EcoVector at value to count
+       EcoVector records from dst, dst + 16, ... (CopyAssign, 0x49FB90, for each). Nothing when count is 0. */
+    static void FillRange(uint32_t dst, uint32_t count, uint32_t value);
+
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
@@ -133,5 +145,8 @@ void CC_STDCALL S4R_EcoVector_ReleaseRange(uint32_t first, uint32_t last); /* 0x
 uint32_t CC_STDCALL S4R_EcoVector_CopyRange(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E860 (ret 0xC) */
 uint32_t CC_STDCALL S4R_EcoVector_CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E790 (ret 0xC) */
 void CC_CDECL S4R_DequeRecord_CopyConstruct(msvc6::DequeRecord<uint16_t> *dst, const msvc6::DequeRecord<uint16_t> *src); /* 0x478290 (ret 0) */
+void CC_STDCALL S4R_EcoVector_DrainQueueRange(uint32_t first, uint32_t last); /* 0x49E490 (ret 8) */
+void CC_STDCALL S4R_EcoVector_FillQueueRange(uint32_t dst, uint32_t count, uint32_t value); /* 0x49E7D0 (ret 0xC) */
+void CC_STDCALL S4R_EcoVector_FillRange(uint32_t dst, uint32_t count, uint32_t value); /* 0x49E8A0 (ret 0xC) */
 
 #endif

@@ -2,7 +2,7 @@
  * @file CTraceRing.cpp
  * @brief util::CTraceRing: the sync trace rings
  * @details
- *   The sync trace rings: Next (0x41EDD0), Stop (0x4F0710) and Dump (0x4F0720).
+ *   The sync trace rings: Next (0x41EDD0), Stop (0x4F0710), Reset (0x4F06F0) and Dump (0x4F0720).
  */
 
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */
@@ -37,6 +37,16 @@ void CTraceRing::Stop()
         next    = -1;
     }
 }
+
+/* 0x4F06F0 (thiscall, no arguments; ret 0): the object is reset. The original stores 0 in next, -1 in stopped and zeroes the
+   0x3000 dwords from +8 (the 0x800 entries, 0xC000 bytes; the size of the object is 0xC008). */
+void CTraceRing::Reset()
+{
+    next    = 0;
+    stopped = -1;
+    __builtin_memset(entries, 0, sizeof entries);
+}
+static_assert(sizeof(CTraceRing) == 0xC008, "CTraceRing is 0xC008 bytes");
 
 /* 0x4F0720: from the oldest entry to the newest: when the last entry has been written the ring is full and
    the oldest follows the newest */
@@ -78,4 +88,5 @@ void CTraceRing::Dump(unsigned level, int)
 
 STraceEntry *CC_THISCALL S4R_CTraceRing_Next(util::CTraceRing *self) { return self->Next(); }
 void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self) { self->Stop(); }
+void CC_THISCALL S4R_CTraceRing_Reset(util::CTraceRing *self) { self->Reset(); S4R_NO_TAIL_JUMP(); }
 void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused) { self->Dump(level, unused); }

@@ -36,6 +36,10 @@ public:
     static uint32_t &SavedCounter180() { return GAME_VAR(uint32_t, 0x0072C368); } /* the global copy of counter180 (guess) */
     static uint32_t &SavedCounter184() { return GAME_VAR(uint32_t, 0x0072C378); } /* the global copy of counter184 (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8); } /* the role's type id (slot 0) */
+    /* 0x431460 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10, rebuilt as
+       S4R_RoleBaseConstruct428D10), the vptr 0x5C5A6C at +0, and zero in the seven dwords +0x17C to +0x194. */
+    CManakopterHallRole *Construct();
+
     /* 0x4314A0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB8) */
     int TypeId();
 
@@ -158,5 +162,6 @@ bool CC_THISCALL S4R_CManakopterHallRole_FindPlacement(game::roles::buildings::C
 void CC_THISCALL S4R_CManakopterHallRole_Step(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building); /* 0x4317F0 */
 void CC_THISCALL S4R_CManakopterHallRole_StepAndDraw(game::roles::buildings::CManakopterHallRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x431A10 */
 void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopterHallRole *self, void *stream); /* 0x431630 */
+game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_Construct(game::roles::buildings::CManakopterHallRole *self); /* 0x431460 */
 
 #endif

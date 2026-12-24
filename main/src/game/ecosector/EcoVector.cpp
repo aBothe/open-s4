@@ -375,6 +375,31 @@ uint32_t EcoVector::CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst)
     return d;
 }
 
+/* 0x49E490 (stdcall, ret 8; no this): Drain() of each record of [first, last), 48 bytes apart. The inlined loop of the original
+ * (count test, the iterator step, the pop-front, and the empty case that clears both iterators and frees the map without clearing
+ * the map pointer) is DequeRecord::Drain. */
+void EcoVector::DrainQueueRange(uint32_t first, uint32_t last)
+{
+    for (uint32_t p = first; p != last; p += 0x30)
+        RecordAt(p)->Drain();
+}
+
+/* 0x49E7D0 (stdcall, ret 0xC; no this): the deque copy constructor (0x478290) of value to each of count records from dst, 48 bytes apart. */
+void EcoVector::FillQueueRange(uint32_t dst, uint32_t count, uint32_t value)
+{
+    uint32_t d = dst;
+    for (uint32_t k = count; k != 0; --k, d += 0x30)
+        CopyConstructQueueRecord(QueueAt(d), QueueAt(value));
+}
+
+/* 0x49E8A0 (stdcall, ret 0xC; no this): the copy-assign (0x49FB90) of value to each of count EcoVector records from dst, 16 bytes apart. */
+void EcoVector::FillRange(uint32_t dst, uint32_t count, uint32_t value)
+{
+    uint32_t d = dst;
+    for (uint32_t k = count; k != 0; --k, d += 0x10)
+        CopyAssign(reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(d)), reinterpret_cast<const EcoVector *>(static_cast<uintptr_t>(value)));
+}
+
 /* 0x423AF0 (stdcall, ret 0xC; no this): the dword copy of [first, last) to out. A null out is not written, the cursor advances. */
 uint32_t EcoVector::CopyDwords(uint32_t first, uint32_t last, uint32_t out)
 {
@@ -550,6 +575,27 @@ uint32_t CC_STDCALL S4R_EcoVector_CopyRange(uint32_t first, uint32_t last, uint3
     const uint32_t r = game::ecosector::EcoVector::CopyRange(first, last, dst);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x49E490 (stdcall, ret 8): the hook of EcoVector::DrainQueueRange */
+void CC_STDCALL S4R_EcoVector_DrainQueueRange(uint32_t first, uint32_t last)
+{
+    game::ecosector::EcoVector::DrainQueueRange(first, last);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49E7D0 (stdcall, ret 0xC): the hook of EcoVector::FillQueueRange */
+void CC_STDCALL S4R_EcoVector_FillQueueRange(uint32_t dst, uint32_t count, uint32_t value)
+{
+    game::ecosector::EcoVector::FillQueueRange(dst, count, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49E8A0 (stdcall, ret 0xC): the hook of EcoVector::FillRange */
+void CC_STDCALL S4R_EcoVector_FillRange(uint32_t dst, uint32_t count, uint32_t value)
+{
+    game::ecosector::EcoVector::FillRange(dst, count, value);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x49E790 (stdcall, ret 0xC): the hook of EcoVector::CopyQueueRange */

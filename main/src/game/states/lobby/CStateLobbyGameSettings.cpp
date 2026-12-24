@@ -21,6 +21,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CLineList.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "CInputProcessor.hpp"
@@ -117,6 +118,47 @@ void CC_CDECL CStateLobbyGameSettings::RedrawStep()
     ::game::net::CGameHost *const host = ::game::net::CGameHost::Current();
     if (host->isHost != 0)
         S4R_ListForward(host->sendTarget, 0x403, 0);
+}
+
+/* 0x4CEEE0 (thiscall, two stack arguments: the name and the text; ret 8). The object in ecx is not used. The original frame is one
+ * block of 0x300 bytes with three 0x100-byte buffers: the name converted to narrow text (at +0), the text converted (at +0x100)
+ * and the line (at +0x200). Only the first buffer is zeroed (rep stosd of 0x40 dwords). The narrow name is cut after twelve
+ * characters: when byte 12 is not 0, it becomes '.' and byte 13 becomes 0. The line is "%s: %s" of the two narrow strings and
+ * goes to CLineList::AddLineShowLast (0x5392F0). Bug of the original kept: nothing checks the sizes, so a converted name or text
+ * of 0x100 bytes or more runs into the next buffer, and a line of 0x100 bytes or more runs past the block (BUGS.md). The C++
+ * frame has the same three buffers, but an overrun past the block is not the original's stack layout. */
+void CStateLobbyGameSettings::AddNamedLine(const wchar_t *name, const wchar_t *text)
+{
+    char frame[0x300];
+    char *nameBuf = frame;
+    char *textBuf = frame + 0x100;
+    char *line    = frame + 0x200;
+    __builtin_memset(nameBuf, 0, 0x100);
+
+    const int nameLen = (int)crt_wcstombs(nameBuf, name, crt_wcslen(name));
+    nameBuf[nameLen]  = '\0';
+    if (nameBuf[12] != '\0') {
+        nameBuf[12] = '.';
+        nameBuf[13] = '\0';
+    }
+    const int textLen = (int)crt_wcstombs(textBuf, text, crt_wcslen(text));
+    textBuf[textLen]  = '\0';
+    crt_sprintf(line, "%s: %s", nameBuf, textBuf);
+    ::game::CLineList::AddLineShowLast(line);
+}
+
+/* 0x57D350 (cdecl, two stack arguments: the name and the text; ret 0). The current state is cast to this class (__RTDynamicCast
+ * with the source type CGameState 0x651678 and the target type 0x6525E0, as RedrawStep does); when the result is not null, its
+ * vtable slot 3 runs with 1. Then AddNamedLine runs; the original passes the result in ecx, which AddNamedLine does not use. */
+void CC_CDECL CStateLobbyGameSettings::ShowNamedLine(const wchar_t *name, const wchar_t *text)
+{
+    void *lobby = msvc6::RTDynamicCast(
+        ::game::states::CGameState::Current(), 0, (const void *)0x00651678, (const void *)0x006525E0, 0);
+    if (lobby != NULL) {
+        void **vt = *(void ***)lobby;
+        ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
+    }
+    AddNamedLine(name, text);
 }
 
 /* 0x4CE440 (cdecl, no arguments; ret 0). In a network game (CGameSettings +0x290 == 2) whose byte +0x294 is set, the flag at
@@ -353,6 +395,22 @@ void CC_CDECL S4R_CStateLobbyGameSettings_CodeStep()
 void CC_CDECL S4R_CStateLobbyGameSettings_RedrawStep()
 {
     CStateLobbyGameSettings::RedrawStep();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x4CEEE0: the object in ecx is not used (AddNamedLine is static) */
+void CC_THISCALL S4R_CStateLobbyGameSettings_AddNamedLine(::game::states::lobby::CStateLobbyGameSettings *self, const wchar_t *name,
+                                                          const wchar_t *text)
+{
+    (void)self;
+    CStateLobbyGameSettings::AddNamedLine(name, text);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x57D350: the name and the text, cdecl, no result */
+void CC_CDECL S4R_CStateLobbyGameSettings_ShowNamedLine(const wchar_t *name, const wchar_t *text)
+{
+    CStateLobbyGameSettings::ShowNamedLine(name, text);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -455,6 +455,21 @@ int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDeco
     return result;
 }
 
+/* 0x40E9D0 (thiscall, seven stack arguments; ret 0x1C; returns eax): CreateObject (0x40EFD0) with the sixth argument's low byte
+   as the pooled flag. The stack order of the original: arg1 x, arg2 y, arg3 kind, arg4 variant, arg5 id, arg6 flag byte, arg7 stream.
+   The callee gets (x, y, kind, variant, flag, id, stream), the flag as 0 or 1. Checked in the listing: test al, al; je; push 0 or 1. */
+int game::simulation::CDecoObjects::CreateObjectByteFlag(int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream)
+{
+    return CreateObject(x, y, kind, variant, pooledByte != 0 ? 1 : 0, id, stream);
+}
+
+int CC_THISCALL S4R_CDecoObjects_CreateObjectByteFlag(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream)
+{
+    const int result = self->CreateObjectByteFlag(x, y, kind, variant, id, pooledByte, stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* the hook of 0x410690: its three stack arguments (ret 0xC); the a4 of ClearKindCells is 1 */
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObjectWithA4(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag)
 {

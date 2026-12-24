@@ -137,7 +137,7 @@ bool CC_CDECL CGameStateHandler::Init()
     engine::IEventEngine::Current()->RegisterHandle(handler);
 
     memset(::game::states::menus::CStateLoadGame::SaveTable(), 0, 1000 * sizeof(game::states::menus::SaveEntry *));
-    ::game::CGameStateHandler::SaveListInfo() = 5;
+    game::states::menus::SaveListGlobals::Instance().info = 5;
 
     /* started as a network game: straight to the main menu */
     if (config::CConfigManager::Current()->GetInt("COMMANDLINE", "netgame", 0)) {

@@ -227,16 +227,16 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
 {
     if (*reinterpret_cast<void *const *>(game::CGameClock::kGlobalPointer) == nullptr)
         return;
-    const int32_t count = game::states::menus::CStateLoadGame::SaveCount();
+    const int32_t count = game::states::menus::SaveListGlobals::Instance().count;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->EnableControl(0x21, 0x39D, count > 10);
     gui->EnableControl(0x21, 0x39E, count > 10);
     const int32_t *const rowControls = reinterpret_cast<const int32_t *>(0x00601D98);
     for (int32_t i = 0; i < 10; ++i) {
         const int32_t ctrl = rowControls[i];
-        if (i < game::states::menus::CStateLoadGame::SaveCount()) {
+        if (i < game::states::menus::SaveListGlobals::Instance().count) {
             const game::states::menus::SaveEntry *const entry =
-                game::states::menus::CStateLoadGame::SaveList()[game::savegame::LoadMenuGlobals::DialogScroll() + i];
+                game::states::menus::SaveListGlobals::Instance().list[game::savegame::LoadMenuGlobals::DialogScroll() + i];
             const char *const name = entry->name.ptr != nullptr ? entry->name.ptr : MsvcString_Nullstr;
             gui->SetText(0x21, ctrl, name);
             gui->SetControlVisibility(0x21, ctrl, true);

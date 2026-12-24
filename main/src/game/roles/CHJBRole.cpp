@@ -431,6 +431,27 @@ CHJBRole *CHJBRole::ScalarDeleting(unsigned flags)
     return this;
 }
 
+/* 0x44E450 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x45D170, the squad leader's
+   S4R_CSquadLeaderRole_Construct) runs on the same object, then the vptr 0x5C768C, zero in +0x74, +0x78 and +0x7C, and the
+   vptr 0x5C7674 at +0x30. */
+CHJBRole *CHJBRole::Construct()
+{
+    S4R_CSquadLeaderRole_Construct(reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this));
+    vtable = 0x005C768C;
+    field74 = 0;
+    field78 = 0;
+    field7C = 0;
+    *reinterpret_cast<uintptr_t *>(reinterpret_cast<uint8_t *>(this) + 0x30) = 0x005C7674;
+    return this;
+}
+
+CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self)
+{
+    CHJBRole *result = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x44E4D0 (thiscall, no arguments; ret 0): the stores of the original (0x5C7730 at +0, 0x5C7718 at +0x30), then the jump to the
    soldier's destructor body 0x45B2D0, here a direct call (the original's tail jump). */
 void CHJBRole::DestructorBody()

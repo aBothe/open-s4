@@ -83,6 +83,7 @@ template <class C> struct BasicString {
     const C *CStr() const { return ptr ? ptr : StringOps<C>::Nullstr(); }
     /* The release inlined in S4_Main (0x4961E0 and 0x496040, thiscall, plain ret). The buffer's reference count is the byte
      * before it: a count of 0 or 0xFF frees the buffer (operator delete at 0x5AFEF6, cdecl), anything else is decremented.
+     * The block starts one element before the buffer (ptr - 1 byte for std::string, ptr - 2 bytes for std::wstring).
      * Then ptr, len and res are cleared. */
     void ReleaseShared() {
         if (ptr) {
@@ -90,7 +91,7 @@ template <class C> struct BasicString {
             if (*count != 0 && *count != 0xFF)
                 --*count;
             else
-                msvc6::OperatorDelete(count);
+                msvc6::OperatorDelete(ptr - 1);
         }
         ptr = 0;
         len = 0;

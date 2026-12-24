@@ -5,7 +5,7 @@
 #include "msvc6.h"
 
 /* The template TStaticConfigIntArray<N> of S4_Main.exe (RTTI ".?AV?$TStaticConfigIntArray@$07@@", "@$05@" and "@$03@"; vtables
- * 0x5D7A6C, 0x5D68E0 and 0x5E8B2C). The three instances have the same code at different addresses. Its destructor body stores
+ * 0x5D7A6C, 0x5D68E0 and 0x5E8B2C). Their destructor bodies are the same code at different addresses (the constructors differ in the argument count). The destructor body stores
  * the vtable 0x5C5A40 (CConfigVar's) and nothing else. The int array it is named after starts at +8 (GUESS from the getter). */
 namespace config {
 class TStaticConfigIntArray {
@@ -18,6 +18,11 @@ public:
        CConfigVar is constructed with the section, the key, 2 and 8 (0x599320, rebuilt: S4R_ConfigVarBase_ctor), then the vptr 0x5D7A6C
        is stored and the eight values go to +8..+0x24. */
     TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&v)[8]);
+
+    /* 0x4F0910 (the $03 instance, four ints; thiscall, six stack arguments: section, key, v0..v3; ret 0x18; returns this): the base
+       CConfigVar is constructed with the section, the key, 2 and 4 (S4R_ConfigVarBase_ctor), then v[i] goes to +8 + 4 * i (i < 4)
+       and the vptr 0x5E8B2C is stored. The $03 instance has its own vptr and its own argument count, so this is an overload. */
+    TStaticConfigIntArray *Initialise(const char *section, const char *key, const int32_t (&v)[4]);
 
     /* 0x4B30C0 (the $07 instance), 0x48B430 ($05) and 0x4F0970 ($03): the destructor body; thiscall, no argument, plain ret:
        mov [ecx], 0x5C5A40 */
@@ -42,6 +47,11 @@ config::TStaticConfigIntArray *CC_THISCALL S4R_TStaticConfigIntArray_Construct(c
                                                                              const char *key, int32_t v0, int32_t v1, int32_t v2,
                                                                              int32_t v3, int32_t v4, int32_t v5, int32_t v6,
                                                                              int32_t v7);
+/* 0x4F0910 (the $03 instance; thiscall, six stack arguments: section, key, v0..v3; ret 0x18; returns self): thunk to the
+   four-int Initialise */
+config::TStaticConfigIntArray *CC_THISCALL S4R_TStaticConfigIntArray_Construct4(config::TStaticConfigIntArray *self, const char *section,
+                                                                              const char *key, int32_t v0, int32_t v1, int32_t v2,
+                                                                              int32_t v3);
 
 static_assert(offsetof(config::TStaticConfigIntArray, m_values) == 8, "TStaticConfigIntArray::m_values");
 

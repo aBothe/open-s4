@@ -100,7 +100,7 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 
 /* the state handler's globals (CGameStateHandler, StateList: accessors in their headers) */
 /* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving; the globals
-   are CStateLoadGame's and CGameStateHandler's statics: CStateLoadGame::SaveName() and SaveTable() */
+   are CStateLoadGame's and CGameStateHandler's statics: SaveListGlobals::saveName and CStateLoadGame::SaveTable() */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 
@@ -158,6 +158,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 
 /* startup.cpp */
 extern "C" void CC_CDECL S4R_Trace(const char *fmt, ...);                                    /* 0x4f69b0 */
+extern "C" void CC_CDECL S4R_TraceLevel(int level, const char *fmt, ...);                    /* 0x47fa70 */
 bool  CC_FASTCALL S4R_GetFileVersion(const char *path, DWORD *pMS, DWORD *pLS);              /* 0x583710 */
 bool  CC_CDECL    S4R_IsDirectory(const char *path);                                          /* 0x5836e0 */
 void  CC_CDECL    S4R_FixupWorkingDirectory();                                                /* 0x583500 */

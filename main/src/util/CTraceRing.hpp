@@ -30,12 +30,14 @@ struct CTraceRing {
 
     util::STraceEntry *Next();          /* 0x41edd0 (ret 0): the entry at next, which then advances modulo 0x800; null when off */
     void Stop();                        /* 0x4f0710: stop writing and remember the position */
+    void Reset();                       /* 0x4f06f0 (thiscall, no arguments; ret 0): next = 0 (on), stopped = -1, the 0x800 entries zeroed */
     void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */
 };
 }
 
 util::STraceEntry *CC_THISCALL S4R_CTraceRing_Next(util::CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self);
+void CC_THISCALL S4R_CTraceRing_Reset(util::CTraceRing *self); /* 0x4f06f0 */
 void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused);
 
 #endif

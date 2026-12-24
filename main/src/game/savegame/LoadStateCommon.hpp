@@ -27,7 +27,7 @@
 #define CMD_LT_KIND2      0x5C /* CStateLoadGame(3): kind 2 (control 0x957) */
 #define CMD_LT_BACK       0x5D
 #define CMD_LG_BACK       0x5E
-#define CMD_LG_OK         0x5F /* wParam = selected entry (not used: the name is in CStateLoadGame::SaveName()) */
+#define CMD_LG_OK         0x5F /* wParam = selected entry (not used: the name is in SaveListGlobals::saveName) */
 #define TEXT_LOAD_ERROR   0x960 /* message box when loading fails */
 #define TEXT_LOAD_TITLE   0x4D0
 
