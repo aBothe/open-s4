@@ -6716,6 +6716,14 @@ static const hooks::Hook kHooks[] = {
     {0x0049EA40, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CEcoSector_LoadWordTable, "game::ecosector::CEcoSector::LoadWordTable (0x49EA40; cdecl; ret 0)"},
     {0x0049EB00, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoSector_LoadByteTable, "game::ecosector::CEcoSector::LoadByteTable (0x49EB00; cdecl; ret 0)"},
     {0x0049EBD0, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CEcoSector_LoadWordVector, "game::ecosector::CEcoSector::LoadWordVector (0x49EBD0; cdecl; ret 0)"},
+    {0x00402D10, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_BlockPool_AllocBlock, "util::BlockPool::AllocBlock (0x402D10; thiscall; one argument; ret 4)"},
+    {0x00403670, {0x8A, 0x0D, 0x20, 0x45, 0xA3}, (void *)S4R_TSparseMapU8_SparsePool, "util::TSparseMapU8 SparsePool (0x403670; cdecl; no arguments; ret 0)"},
+    {0x0047C010, {0x83, 0xEC, 0x08, 0x89, 0x4C}, (void *)S4R_CCatapultMixin_SendWalkerToTarget, "game::simulation::CCatapultMixin::SendWalkerToTarget (0x47C010; thiscall; ret 8)"},
+    {0x004A5080, {0x8B, 0x4C, 0x24, 0x08, 0xB8}, (void *)S4R_Landscape_TransitionStep, "game::map::Landscape::TransitionStep (0x4A5080; cdecl; ret 0)"},
+    {0x004E2720, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_SSystemInfo_ConstructOsNames, "util::SSystemInfo::ConstructOsNames (0x4E2720; cdecl; ret 0)"},
+    {0x0046A520, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CVehicle_QueueWalkTasks, "game::simulation::CVehicle::QueueWalkTasks (0x46A520; thiscall; ret 0xC)"},
+    {0x0047B780, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CWarriorBehavior_Step, "game::roles::CWarriorBehavior::Step (0x47B780; thiscall; ret 0xC)"},
+    {0x004878D0, {0x6A, 0xFF, 0x68, 0xEC, 0x4C}, (void *)S4R_CStdScriptFile_Construct, "game::script::CStdScriptFile::Construct (0x4878D0; thiscall; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

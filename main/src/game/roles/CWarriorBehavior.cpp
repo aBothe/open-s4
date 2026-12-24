@@ -4,12 +4,13 @@
  * @details
  *   `src/game/roles/CWarriorBehavior.cpp` (with `CWarriorBehavior.hpp`)
  *   Construct (0x47B320: the mixin's vtable 0x5CC704, the record table 0x778A68 at +4, the fields +8 to +0x14 cleared;
- *   hooked). Init (0x47B350: the virtual slot 0, three arguments, ret 0xC; hooked). Original: the mixin's slots 1 to 4
+ *   hooked). Init (0x47B350: the virtual slot 0, three arguments, ret 0xC; hooked). Step (0x47B780; hooked). Original: 0x47CE60
+ *   (the second far search) and the mixin's slots 1 to 4
  *   (the soldier's overrides 0x45CD60, 0x45CFB0, 0x45CD90, 0x45CF80 and the catapult and warship ones; see
  *   `docs/open-points.md, section 3.5`).
  */
 
-/* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init). */
+/* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init), 0x47B780 (Step). */
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -19,6 +20,9 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/objects/CCatapultMixin.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "util/SoldierWatch.hpp"
 
@@ -51,11 +55,11 @@ const uint32_t kCaseState[6] = { 0xF, 0x10, 0x11, 0x13, 0x12, 0x14 };
 CWarriorBehavior *CWarriorBehavior::Construct()
 {
     mode = 0;
-    pad09 = 0;
-    word0A = 0;
+    stateFlags = 0;
+    enemyId = 0;
     target = 0;
     flags = 0;
-    field14 = 0;
+    searchTick = 0;
     record = reinterpret_cast<uint8_t *>(WARRIOR_RECORD_TABLE);
     vtable = reinterpret_cast<void *>(WARRIOR_BEHAVIOR_VTABLE);
     return this;
@@ -101,10 +105,10 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
         } else if (bits == 0x700000) {
             /* the special mode: the target's low word, no notify */
             this->mode = 5;
-            pad09 = 0;
-            word0A = static_cast<uint16_t>(target);
+            stateFlags = 0;
+            enemyId = static_cast<uint16_t>(target);
             this->target = 0;
-            field14 = 0;
+            searchTick = 0;
             return;
         }
     } else if (bits == 0x500000) {
@@ -116,9 +120,9 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
     }
 
     this->mode = mode;
-    pad09 = 0;
-    word0A = 0;
-    field14 = 0;
+    stateFlags = 0;
+    enemyId = 0;
+    searchTick = 0;
 
     void *notify = *reinterpret_cast<void **>(reinterpret_cast<char *>(obj) + OBJECT_NOTIFY_OFFSET);
     uint32_t value = (combined & 0x1060u) | 0x2000u;
@@ -259,10 +263,155 @@ CC_THISCALL void S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, 
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x47B780 (see CWarriorBehavior.hpp). The handlers of the record are called with the mixin as this, the mixin's own slots 1 to 4
+   through its vtable. Every path returns the eax of the last call it made. The settler is a MovingEntity (its walker is at +0x54;
+   the walker's slot 11 gives its goal, -1 for none, and slot 2 sets it). */
 uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags)
 {
-    using Fn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
-    /* 0x47B780 (thiscall on the mixin, three stack arguments; ret 0xC; returns eax). Not rebuilt: the port was not verified
-       against the listing, so the original runs, called by its address. */
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0047B780u))(this, settler, tick, stepFlags);
+    using ObjectSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *);
+    using EngageSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
+    using SecondSearchFn = int32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t *);
+    using WalkerGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *);
+    using WalkerSetGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *, int, uint32_t);
+
+    /* read again at each use, as the original does: a handler or slot may change the record */
+    auto rec = [this]() { return reinterpret_cast<const Record *>(record); };
+    auto slot1 = [&]() { return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 1))(this, settler); };
+    auto slot2 = [&]() { return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 2))(this, settler); };
+    auto engage = [&](uint32_t enemy) {
+        return reinterpret_cast<EngageSlotFn>(VFUNC(this, 3))(this, settler, enemy, rec()->engageArg);
+    };
+    auto walker = [&]() { return static_cast<game::simulation::MovingEntity *>(settler)->walker; };
+    auto walkerGoal = [&]() {
+        game::movement::CWalking *const w = walker();
+        return reinterpret_cast<WalkerGoalFn>(VFUNC(w, 11))(w);
+    };
+    auto sendWalker = [&]() {
+        game::movement::CWalking *const w = walker();
+        return reinterpret_cast<WalkerSetGoalFn>(VFUNC(w, 2))(w, target, (flags & 0x1060u) | 0x2000u);
+    };
+    /* the near search: a found enemy (above 0) is engaged and true is returned */
+    auto searchNear = [&](uint32_t &result) {
+        const int32_t found = rec()->findNear(this, settler);
+        if (found <= 0)
+            return false;
+        enemyId = static_cast<uint16_t>(found);
+        result = engage(static_cast<uint32_t>(found));
+        return true;
+    };
+
+    uint32_t result = 0;
+    switch (mode) {
+    case 0:
+    case 1: {
+        bool search = tick >= searchTick;
+        if (!search && enemyId != 0) {
+            if ((stepFlags & 0x10u) != 0) {
+                stateFlags &= static_cast<uint8_t>(~kFarEnemy);
+            } else {
+                const uint32_t enemy = enemyId;
+                if (rec()->keepsTarget(this, settler, enemy) != 0) {
+                    stateFlags &= static_cast<uint8_t>(~kFarEnemy);
+                    return engage(enemy);
+                }
+                search = (stateFlags & kFarEnemy) == 0;
+            }
+        }
+        if (search) {
+            stateFlags &= static_cast<uint8_t>(~kFarEnemy);
+            searchTick = tick + 30;
+            if (rec()->canSearch(this, settler) != 0 && (stepFlags & 0x10u) == 0) {
+                if (searchNear(result))
+                    return result;
+                /* the original passes its own settler argument slot as the out position */
+                uint32_t position = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler));
+                int32_t found = rec()->findFar(this, settler, &position);
+                if (found == 0 && rec()->level1C > 1)
+                    found = reinterpret_cast<SecondSearchFn>(static_cast<uintptr_t>(0x0047CE60u))(this, settler, &position);
+                if (found > 0) {
+                    stateFlags |= kFarEnemy;
+                    enemyId = static_cast<uint16_t>(found);
+                    const int32_t distance = reinterpret_cast<game::simulation::CCatapultMixin *>(this)->SendWalkerToTarget(
+                        static_cast<game::simulation::CVehicle *>(settler), position);
+                    if (distance <= 8)
+                        searchTick = tick + static_cast<uint32_t>(distance) * 4u - 4u;
+                }
+            }
+        }
+        if ((stateFlags & kFarEnemy) == 0 && enemyId != 0) {
+            const uint32_t previous = static_cast<uint32_t>(target);
+            enemyId = 0;
+            if (previous != walkerGoal())
+                sendWalker();
+        }
+        result = slot1();
+        if ((result & 0x70u) == 0 || target == -1)
+            return result;
+        const uint32_t destination = static_cast<uint32_t>(target);
+        result = walkerGoal();
+        if (destination != result)
+            return sendWalker();
+        mode = 8;
+        return result;
+    }
+    case 4:
+        result = slot1();
+        if ((result & 0x70u) != 0)
+            mode = 8;
+        return result;
+    case 6:
+        if (tick < searchTick) {
+            const uint32_t enemy = enemyId;
+            if (enemy == 0)
+                return slot1();
+            if (InReach(settler, enemy))
+                return engage(enemy);
+        }
+        searchTick = tick + 30;
+        if (rec()->canSearch(this, settler) != 0 && searchNear(result))
+            return result;
+        enemyId = 0;
+        return slot1();
+    case 7: {
+        if (rec()->canSearch(this, settler) != 0 && searchNear(result))
+            return result;
+        if (target > 0) {
+            const game::simulation::ObjectBase *const followed = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(target)];
+            const uint32_t entryFlags = game::simulation::Bits(followed->flags);
+            result = entryFlags;
+            if ((entryFlags & 0x2000000u) != 0) {
+                const uint32_t followedPos = static_cast<uint32_t>(static_cast<int>(followed->pos));
+                const uint32_t ownPos = static_cast<uint32_t>(static_cast<int>(settler->pos));
+                const int dx = static_cast<int>(ownPos & 0xFFFFu) - static_cast<int>(followedPos & 0xFFFFu);
+                const int dy = (static_cast<int32_t>(ownPos) >> 16) - (static_cast<int32_t>(followedPos) >> 16);
+                const int distance = game::map::HexDistance(dx, dy);
+                /* the record of the followed object's class nibble, used as a state index */
+                const Record *const followedRec = reinterpret_cast<const Record *>(static_cast<uintptr_t>(WARRIOR_RECORD_TABLE))
+                                                  + (entryFlags & 0xFu);
+                if (distance > followedRec->range18 + rec()->range18 + 1) {
+                    reinterpret_cast<game::simulation::CCatapultMixin *>(this)->SendWalkerToTarget(
+                        static_cast<game::simulation::CVehicle *>(settler), followedPos);
+                    return slot1();
+                }
+                return slot2();
+            }
+        } else {
+            result = static_cast<uint32_t>(target);
+        }
+        target = -1;
+        mode = 8;
+        return result;
+    }
+    default:
+        mode = 0;
+        return reinterpret_cast<ObjectSlotFn>(VFUNC(this, 4))(this, settler);
+    }
+}
+
+uint32_t CC_THISCALL S4R_CWarriorBehavior_Step(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              uint32_t tick, uint32_t stepFlags)
+{
+    const uint32_t result = self->Step(settler, tick, stepFlags);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

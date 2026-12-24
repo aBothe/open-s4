@@ -55,9 +55,16 @@ public:
 
     /* 0x47BB80 (thiscall, one stack argument: the owner vehicle; ret 4): the callback of kind 7 in StepState. The target (the
        object id at dword0C) must be set and carry flag 0x2000000; then a target more than 9 hex cells away first gets 0x47C010
-       (owner and target position; not rebuilt) and the virtual slot 1, a nearer one the virtual slot 2. Otherwise the virtual
+       (SendWalkerToTarget, owner and target position) and the virtual slot 1, a nearer one the virtual slot 2. Otherwise the virtual
        slot 4 is called. Each path returns the eax of its call. */
     uint32_t Callback7(game::simulation::CVehicle *owner);
+
+    /* 0x47C010 (thiscall, two stack arguments: the owner vehicle and the target position, packed; ret 8; the answer is eax): the
+       hex distance from the owner to the target (dist). The walker's goal (its virtual slot 11, -1 for none) is read first. Nothing
+       is sent when the goal is at or above 0, dist is more than 4 and the distance from the target to the goal is 2 or less.
+       Otherwise the walker's slot 2 (CallSetPosition) gets the target and the flags ((dword10 & 0x1060) | 0x2000). Returns dist.
+       The name is a guess. */
+    int32_t SendWalkerToTarget(game::simulation::CVehicle *owner, uint32_t targetPos);
 
     /* 0x47BC10 (thiscall, three stack arguments: the owner vehicle, the clock, the flags; ret 0xC): the state step of the
        mixin (the name is a guess). It switches on the kind byte at +0x08 (0 to 8): kinds 0, 1 and 7 pick a callback
@@ -108,6 +115,7 @@ void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self
 uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMixin *self, uint32_t owner); /* 0x47BB20 (ret 4) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner); /* 0x47BB30 (ret 4) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_Callback7(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner); /* 0x47BB80 (ret 4) */
+int32_t CC_THISCALL S4R_CCatapultMixin_SendWalkerToTarget(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner, uint32_t targetPos); /* 0x47C010 (ret 8) */
 uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *entry, uint32_t value); /* 0x47B630 (cdecl, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target); /* 0x47D450 (ret 8) */
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */

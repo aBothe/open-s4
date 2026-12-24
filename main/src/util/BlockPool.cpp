@@ -149,6 +149,15 @@ int32_t CC_THISCALL S4R_BlockPool_ReleaseChunks(util::BlockPool *self)
     return result;
 }
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local) { return self->Mark(local); }
+/* 0x402D10 (thiscall, one argument: the size; ret 4; returns the block): AllocBlock, verified against the listing (the size check
+ * throws only when blockSize < size, unsigned; the refill runs on an empty list; the debug mark's result is returned) */
+void *CC_THISCALL S4R_BlockPool_AllocBlock(util::BlockPool *self, int size)
+{
+    void *block = self->AllocBlock(size);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return block;
+}
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local)
 {
     self->Unmark(local);

@@ -63,6 +63,8 @@ public:
        The name is a guess. */
     uint32_t Step(game::simulation::ObjectBase *settler, uint32_t tick, uint32_t stepFlags);
 
+    static constexpr uint8_t kFarEnemy = 0x02; /* stateFlags: the enemy came from the far search */
+
     /* the table that `record` points into: the handlers of a warrior state, called with the mixin as this */
     struct Record {
         uint8_t(CC_THISCALL *canSearch)(CWarriorBehavior *, game::simulation::ObjectBase *);               /* +0x00 */
@@ -80,27 +82,30 @@ public:
     void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
     uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
     uint8_t mode;         /* +0x08: the mode (0 default, 1, 4, 5 special, 6, 7) */
-    uint8_t pad09;        /* +0x09: zero after Init; Step sets bit 1 for a target from the far search */
-    uint16_t word0A;      /* +0x0A: the low word of the target in the special mode, else zero */
+    uint8_t stateFlags;   /* +0x09: zero after Init; Step sets kFarEnemy for a target from the far search */
+    uint16_t enemyId;     /* +0x0A: the enemy Step found (0 none); the low word of the target in the special mode after Init */
     int target;           /* +0x0C: the second argument (or -1 without the flag bits 0x700000) */
     uint32_t flags;       /* +0x10: the flags of the argument, with the owner's high nibble (byte +0x20 >> 4) */
-    uint32_t field14;     /* +0x14: zero after Init */
+    uint32_t searchTick;  /* +0x14: zero after Init; Step searches again from this tick on */
 };
 
 static_assert(sizeof(CWarriorBehavior) == 0x18, "the mixin is 0x18 bytes");
+static_assert(sizeof(CWarriorBehavior::Record) == 100, "a warrior state record is 100 bytes");
 static_assert(offsetof(CWarriorBehavior, vtable) == 0x00, "vtable");
 static_assert(offsetof(CWarriorBehavior, record) == 0x04, "record");
 static_assert(offsetof(CWarriorBehavior, mode) == 0x08, "mode");
-static_assert(offsetof(CWarriorBehavior, word0A) == 0x0A, "word0A");
+static_assert(offsetof(CWarriorBehavior, enemyId) == 0x0A, "enemyId");
 static_assert(offsetof(CWarriorBehavior, target) == 0x0C, "target");
 static_assert(offsetof(CWarriorBehavior, flags) == 0x10, "flags");
-static_assert(offsetof(CWarriorBehavior, field14) == 0x14, "field14");
+static_assert(offsetof(CWarriorBehavior, searchTick) == 0x14, "searchTick");
 
 }
 }
 
 /* the hook entries (thiscall) */
 game::roles::CWarriorBehavior *CC_THISCALL S4R_CWarriorBehavior_Construct(game::roles::CWarriorBehavior *self);
+uint32_t CC_THISCALL S4R_CWarriorBehavior_Step(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              uint32_t tick, uint32_t stepFlags); /* 0x47B780 (ret 0xC) */
 void CC_THISCALL S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *obj,
                                            int target, unsigned flags);
 bool CC_THISCALL S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,

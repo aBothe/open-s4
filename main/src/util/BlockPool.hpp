@@ -72,6 +72,7 @@ void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
 int32_t CC_THISCALL S4R_BlockPool_ReleaseChunks(util::BlockPool *self); /* 0x588870 (thiscall, ret 0; eax = 0) */
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
+void *CC_THISCALL S4R_BlockPool_AllocBlock(util::BlockPool *self, int size); /* 0x402D10 (thiscall, one argument; ret 4) */
 void *CC_CDECL S4R_BlockPool_AllocShipPool(int size); /* 0x465330 and 0x4684A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4653A0(void *block); /* 0x4653A0 (cdecl, ret 0) */
 void CC_CDECL S4R_BlockPool_FreeShipPool_4609F0(void *block); /* 0x4609F0 (cdecl, ret 0) */

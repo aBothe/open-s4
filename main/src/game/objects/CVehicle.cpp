@@ -18,6 +18,7 @@
 #include "game/objects/CShip.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
+#include "game/map/SpiralSearch.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
@@ -1224,12 +1225,72 @@ CEntityTask WalkTask(uint8_t type, uint8_t frames, uint16_t x, uint16_t y, uint1
 
 } /* namespace */
 
+/* 0x46A520 (see CVehicle.hpp). The original's inserts are the vector's (0x46ACE0 one record, 0x46AFA0 the fill insert of one),
+   its clear is the erase of the whole list. */
 uint8_t game::simulation::CVehicle::QueueWalkTasks(uint32_t x, uint32_t y, uint32_t flags)
 {
-    using Fn = uint8_t(CC_THISCALL *)(CVehicle *, uint32_t, uint32_t, uint32_t);
-    /* 0x46A520 (thiscall, three stack arguments; ret 0xC; returns al). Not rebuilt: the port was not verified against the
-       listing, so the original runs, called by its address. */
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0046A520u))(this, x, y, flags);
+    const uint16_t job = static_cast<uint16_t>(typeData->job18);
+    const uint8_t frames = static_cast<uint8_t>(S4R_GfxFrames30(resources::CGfxManager::Current(),
+                                                                static_cast<int>(static_cast<unsigned>(Race())), typeData->job18));
+    auto clearTasks = [this]() {
+        CEntityTask::ListEraseRange(&tasks, tasks.first, tasks.last);
+        taskCursor = 0;
+    };
+    auto append = [this](const CEntityTask &task) { tasks.PushBack(task); };
+
+    if ((flags & 1u) != 0) {
+        /* a repeating list: the first time the present list is kept (bit 1) or cleared, and gets the loop's start record */
+        if (taskLoopStart == 0) {
+            if ((flags & 2u) == 0)
+                clearTasks();
+            append(WalkTask(8, frames, 0xFFFF, 0xFFFF, job, 0));
+            taskLoopStart = static_cast<uint8_t>(tasks.Size());
+        }
+        append(WalkTask(8, frames, static_cast<uint16_t>(x), static_cast<uint16_t>(y), job, 0));
+    } else {
+        if ((flags & 2u) == 0) {
+            clearTasks();
+            taskLoopStart = 0;
+        } else if (taskLoopStart != 0) {
+            return 0;
+        }
+        const uint8_t walkType = (flags & 4u) != 0 ? 6 : 7;
+        if ((flags & 0x10u) != 0) {
+            append(WalkTask(0x24, frames, 0, 0, job, 0));
+        } else {
+            /* with bit 2 a vehicle looks for another object near the target */
+            uint16_t otherId = 0;
+            if (kind == ObjectKind::Vehicle && (flags & 4u) != 0) {
+                game::map::SpiralSearch search;
+                search.Init(static_cast<int32_t>(x), static_cast<int32_t>(y), 10);
+                search.mask = static_cast<uint32_t>((1 << Player()) >> 1);
+                search.limit = 0xC00;
+                game::simulation::ObjectBase *found = nullptr;
+                while ((search.Step(&found) & 0xFFu) != 0) {
+                    if (found->id != id) {
+                        otherId = found->id;
+                        break;
+                    }
+                }
+            }
+            if (otherId != 0)
+                append(WalkTask(0x0A, frames, 0, 0, job, otherId));
+            else
+                append(WalkTask(walkType, frames, static_cast<uint16_t>(x), static_cast<uint16_t>(y), job, 0));
+        }
+    }
+
+    if (taskCursor != 0)
+        return 0;
+    taskCursor = 1;
+    return 1;
+}
+
+uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self, uint32_t x, uint32_t y, uint32_t flags)
+{
+    const uint8_t result = self->QueueWalkTasks(x, y, flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x468F60 (thiscall, seven stack arguments; ret 0x1C; returns this). Not rebuilt: the port did not match the listing

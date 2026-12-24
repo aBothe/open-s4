@@ -252,6 +252,15 @@ int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit()
     return r;
 }
 
+/* 0x403670 (cdecl, no arguments; ret 0; returns the pool at 0xA34540): the guarded pool accessor, the body of SparsePool above */
+void *CC_CDECL S4R_TSparseMapU8_SparsePool()
+{
+    util::BlockPool *pool = &util::SparsePool();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return pool;
+}
+
 /* 0x4036B0 (stdcall, two stack arguments; ret 8): a no-op (the bucket growth calls it and it does nothing). */
 void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second)
 {

@@ -47,6 +47,13 @@ public:
         return GAME_VAR(uint8_t, 0x00681CF8u + kind);
     }
 
+    /* 0x4A5080 (cdecl, two stack arguments: the terrain kind and the transition 0 to 5; plain ret; static): the place of the
+       kind in the four steps of a terrain transition (0 to 3), or kNoTransitionStep when the kind is not one of them.
+       Transition 4 answers 0 for every kind, a transition above 5 answers kNoTransitionStep. The only caller is the spreading
+       function 0x4A4EF0 (not rebuilt); the name is a guess. (Landscape_Transition.cpp) */
+    static int32_t TransitionStep(uint32_t kind, uint32_t transition);
+    static constexpr int32_t kNoTransitionStep = 4;
+
     /* the terrain kind of a cell */
     engine::CellKind KindAt(uint32_t cell) const
     {
@@ -260,6 +267,9 @@ public:
 };
 
 } /* namespace game::map */
+
+/* 0x4A5080: the hook thunk of Landscape::TransitionStep */
+int32_t CC_CDECL S4R_Landscape_TransitionStep(uint32_t kind, uint32_t transition);
 
 /* the hook entry of Landscape::UpdateCellGround (0x4019E0, cdecl, one argument; ret 0) */
 void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);

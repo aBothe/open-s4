@@ -85,5 +85,6 @@ void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self);     
 void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags);                /* 0x4035D0 (ret 4) */
 void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second);                                  /* 0x4036B0 (stdcall, two arguments; ret 8): a no-op */
 int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit();                                                     /* 0x4036C0 (cdecl, no arguments; ret 0) */
+void *CC_CDECL S4R_TSparseMapU8_SparsePool();                                                              /* 0x403670 (cdecl, no arguments; ret 0; returns the pool at 0xA34540) */
 
 #endif
