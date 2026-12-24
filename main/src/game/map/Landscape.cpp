@@ -15,6 +15,7 @@
 #include "game/CGameType.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace game::map {
 
@@ -185,6 +186,33 @@ bool NeighboursFree(int32_t x, int32_t y)
     return true;
 }
 
+/* the dword table at 0x5C5FA4 (eight entries): the value of the draw of DecoCellWithDraw when the low nibble of its flags is 0 */
+constexpr uint32_t kDecoDrawValues[8] = {0, 0, 1, 1, 1, 1, 1, 2};
+
+/* the shared body of 0x437C70 and 0x437D40: the cell word must be zero; one draw; TestKindCells (x, y, 1, 0, value); then the seven
+   ring neighbours, each with a kind high nibble of 0x10 (or 0x40 when allowForty) and a kind other than 0x1D. */
+int32_t DecoCellWithDrawAt(int32_t x, int32_t y, uint32_t flags, bool allowForty)
+{
+    const Landscape land = Landscape::Get();
+    const int32_t cell = y * land.Size() + x;
+    if (land.CellWords()[cell] != 0)
+        return 0;
+    const uint32_t seed = game::CGameType::Current()->random.Step();
+    const uint32_t value = (flags & 0xFu) == 0 ? kDecoDrawValues[(seed >> 16) & 7u] : ((seed & 0x30000u) == 0 ? 1u : 0u);
+    if (!game::simulation::CDecoObjects::Instance().TestKindCells(x, y, 1u, 0u, value))
+        return 0;
+    const int32_t *const ring = game::movement::WalkTables::RingOffsets();
+    const uint8_t *const bytes = land.Bytes();
+    for (int i = 0; i < 7; ++i) {
+        const uint32_t kind = bytes[(cell + ring[i]) * 4 + 1];
+        const uint32_t high = kind & 0xF0u;
+        const bool classOk = high == 0x10u || (allowForty && high == 0x40u);
+        if (!classOk || kind == 0x1Du)
+            return 0;
+    }
+    return -1;
+}
+
 } /* namespace */
 
 /* 0x437EE0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
@@ -241,6 +269,49 @@ int32_t Landscape::FlatFreeCellNot1D(int32_t x, int32_t y)
     if (land.Bytes()[cell * 4 + 1] == 0x1Du)
         return 0;
     return NeighboursFree(x, y) ? -1 : 0;
+}
+
+/* 0x437C70 (cdecl, x, y and flags; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::DecoCellWithDraw(int32_t x, int32_t y, uint32_t flags)
+{
+    return DecoCellWithDrawAt(x, y, flags, false);
+}
+
+/* 0x437D40 (cdecl, x, y and flags; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::DecoCellWithDrawOr40(int32_t x, int32_t y, uint32_t flags)
+{
+    return DecoCellWithDrawAt(x, y, flags, true);
+}
+
+/* 0x4385C0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::TakeLevelCell(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const uint32_t limit = static_cast<uint32_t>(land.Size()) - 4u;
+    if (!(static_cast<uint32_t>(x - 2) < limit) || !(static_cast<uint32_t>(y - 2) < limit))
+        return 0;
+    const int32_t base = y * land.Size() + x;
+    const int32_t *const ring = game::movement::WalkTables::RingOffsets();
+    uint8_t *const levels = land.LevelBytes();
+    const uint8_t *const flags = land.CellFlags();
+    const uint8_t *const bytes = land.Bytes();
+    for (int k = 0; k < 19; ++k) {
+        const int32_t cell = base + ring[k];
+        const uint32_t level = levels[cell];
+        if (level - 1u > 14u)
+            continue;
+        if ((flags[cell] & 0x04u) != 0)
+            continue;
+        const uint32_t high = bytes[cell * 4 + 1] & 0xF0u;
+        if (high != 0u && high != 0x60u)
+            continue;
+        const uint32_t seed = game::CGameType::Current()->random.Step();
+        if ((seed & 0xFFFF0000u) < 0x547A0000u)
+            return -1;
+        levels[cell] = static_cast<uint8_t>(level - 1u);
+        return 1;
+    }
+    return 0;
 }
 
 /* 0x438460 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
@@ -400,6 +471,28 @@ void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell)
 {
     game::map::Landscape::UpdateCellGround(cell);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entries of DecoCellWithDraw (0x437C70), DecoCellWithDrawOr40 (0x437D40) and TakeLevelCell (0x4385C0) */
+int32_t CC_CDECL S4R_Landscape_DecoCellWithDraw(int32_t x, int32_t y, uint32_t flags)
+{
+    const int32_t result = game::map::Landscape::DecoCellWithDraw(x, y, flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_DecoCellWithDrawOr40(int32_t x, int32_t y, uint32_t flags)
+{
+    const int32_t result = game::map::Landscape::DecoCellWithDrawOr40(x, y, flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_TakeLevelCell(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::TakeLevelCell(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the hook entries of the functions after MaxSlopeAt (cdecl, two arguments x and y; ret 0) */

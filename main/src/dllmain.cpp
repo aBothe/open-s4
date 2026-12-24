@@ -17,6 +17,8 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/GuiRefresh.hpp"
+#include "game/ai/CFlaggedKindCursor.hpp"
 #include "game/ai/sectors/AssignPicker.hpp"
 #include "CMenuItemList.hpp"
 #include "util/Crc32.hpp"
@@ -6305,6 +6307,20 @@ static const hooks::Hook kHooks[] = {
     {0x0045A210, {0x56, 0x57, 0x8B, 0x3D, 0xEC}, (void *)S4R_CSlaveRole_ClearReleaseList, "CSlaveRole::ClearReleaseList (0x45A210; no arguments; clears the release list at 0x731DE8)"},
     {0x00535B00, {0x8B, 0x0D, 0x88, 0xBB, 0xA0}, (void *)::game::states::menus::CStateEndStatistic::SetDetailRows, "CStateEndStatistic::SetDetailRows (0x535B00; cdecl; ret 0)"},
     {0x00535BF0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)::game::states::menus::CStateEndStatistic::SetDetailHeaders, "CStateEndStatistic::SetDetailHeaders (0x535BF0; cdecl; ret 0)"},
+    {0x004B12F0, {0x51, 0x8B, 0x0D, 0x24, 0x4F}, (void *)S4R_ClearTables4B12F0, "table reset (0x4B12F0; cdecl; no arguments; ret 0; end := begin when the byte count has a bit of 0xFFFFFFFC; flag 0x794F30 cleared)"},
+    {0x0052F7C0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshExchangeTexts, "game GUI refresh exchange texts (0x52F7C0; cdecl; ret; free function, guess owner)"},
+    {0x00530CC0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog0Texts, "game GUI refresh dialog 0 texts (0x530CC0; cdecl; ret; free function, guess owner)"},
+    {0x00533530, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog2Edits, "game GUI refresh dialog 2 edits (0x533530; cdecl; ret; free function, guess owner)"},
+    {0x0053CF10, {0xA1, 0xFC, 0x76, 0x7B, 0x00}, (void *)S4R_RefreshPlayerTeamLabels, "game GUI refresh player and team labels (0x53CF10; cdecl; ret; free function, guess owner)"},
+    {0x005477D0, {0xA1, 0xFC, 0x76, 0x7B, 0x00}, (void *)S4R_RefreshRandomMapCounts, "game GUI refresh random map counts (0x5477D0; cdecl; ret; free function, guess owner)"},
+    {0x0054CDD0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetCountText, "game GUI set count text (0x54CDD0; cdecl; 2 args; ret; free function, guess owner)"},
+    {0x0054CE70, {0x0F, 0xBE, 0x05, 0x19, 0x4A}, (void *)S4R_RefreshCountLabels, "game GUI refresh count labels (0x54CE70; cdecl; ret; free function, guess owner)"},
+    {0x0054B200, {0x56, 0x57, 0x8B, 0x3D, 0xB8}, (void *)S4R_RefreshSelectionFlags, "game GUI refresh selection flags (0x54B200; cdecl; ret; free function, guess owner)"},
+    {0x004F0A60, {0x53, 0x57, 0xB9, 0x06, 0x00}, (void *)S4R_MiniMapPalette_Initialise, "MiniMapPalette::Initialise (0x4F0A60)"},
+    {0x00437C70, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_Landscape_DecoCellWithDraw, "game::map::Landscape::DecoCellWithDraw (0x437C70; cdecl; three arguments; ret 0)"},
+    {0x00437D40, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_Landscape_DecoCellWithDrawOr40, "game::map::Landscape::DecoCellWithDrawOr40 (0x437D40; cdecl; three arguments; ret 0)"},
+    {0x004385C0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_TakeLevelCell, "game::map::Landscape::TakeLevelCell (0x4385C0; cdecl; two arguments; ret 0)"},
+    {0x0046C6B0, {0x8B, 0x01, 0x8B, 0x51, 0x04}, (void *)S4R_CFlaggedKindCursor_NextFlagged, "game::ai::CFlaggedKindCursor::NextFlagged (0x46C6B0; thiscall; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

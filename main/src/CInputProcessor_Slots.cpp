@@ -4701,6 +4701,22 @@ void CC_CDECL S4R_InitTables4B1190(void)
     *reinterpret_cast<uint8_t *>(0x00794F30u) = 1u;
 }
 
+/* 0x4B12F0 (cdecl, no arguments, ret 0): the reset that goes with S4R_InitTables4B1190. When the table begin at 0x794F24 is set and
+   the byte count (end - begin, end at 0x794F28) has a bit of 0xFFFFFFFC set (4 or more bytes, or negative), the end is set to the begin (the original's copy loop
+   between them never runs: its end compare is against the same value, so only the store of the begin stays). Then the one-time
+   flag byte at 0x794F30 is cleared. The loop's dummy store to the frame slot is not reproduced (it has no effect). */
+void CC_CDECL S4R_ClearTables4B12F0(void)
+{
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(0x00794F24u);
+    if (begin != 0u) {
+        const uint32_t end = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        if (((end - begin) & 0xFFFFFFFCu) != 0u) {
+            *reinterpret_cast<uint32_t *>(0x00794F28u) = begin;
+        }
+    }
+    *reinterpret_cast<uint8_t *>(0x00794F30u) = 0u;
+}
+
 using game::simulation::CObjectList;
 using game::simulation::ObjectBase;
 

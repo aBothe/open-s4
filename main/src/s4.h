@@ -276,6 +276,7 @@ bool  CC_CDECL    S4R_GameRun_Run();                                            
 void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
 bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
 void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
+void  CC_CDECL    S4R_MiniMapPalette_Initialise();        /* 0x4f0a60 (game/MiniMapPalette.cpp) */
 void  CC_CDECL    S4R_ApplyClassMask(unsigned mask);     /* 0x4f0b70 */
 void  CC_THISCALL S4R_Stub_00476CF0(void *self, unsigned arg); /* 0x476cf0 */
 

@@ -216,6 +216,24 @@ public:
     /* 0x438860 (cdecl, one argument: the index; ret 0; returns a pointer). The name and the table are guesses (the table at 0x629228 is
        not named elsewhere): the 16-byte record at 0x629228 + 16 * index for an index from 1 to 26, else the record at 0x629228. */
     static uint8_t *RecordOrFirst(int32_t index);
+
+    /* 0x437C70 (cdecl, three arguments x, y and flags; ret 0; entry 6 of the record table at 0x629228, see RecordOrFirst). The name is a
+       guess. 0 when the cell word (CellWords) at x, y is nonzero. Else one draw of the generator (CGameType random): the value is the
+       dword of the table 0x5C5FA4 at (seed >> 16) & 7 when the low nibble of flags is 0, else 1 when (seed & 0x30000) is 0 and 0
+       otherwise. CDecoObjects::TestKindCells (x, y, kind 1, 0, value) must be true. The seven ring neighbours (WalkTables::RingOffsets,
+       entries 0 to 6) must each have a kind byte whose high nibble is 0x10 and which is not 0x1D. -1 when all holds, else 0. */
+    static int32_t DecoCellWithDraw(int32_t x, int32_t y, uint32_t flags);
+
+    /* 0x437D40 (cdecl, the same arguments; ret 0; entry 7 of the same table). The sibling of DecoCellWithDraw: the neighbours' high
+       nibble may also be 0x40. */
+    static int32_t DecoCellWithDrawOr40(int32_t x, int32_t y, uint32_t flags);
+
+    /* 0x4385C0 (cdecl, two arguments x, y; ret 0; entry 1 of the same table). The name is a guess. 0 when x - 2 or y - 2 is not below
+       width - 4 (unsigned). Else the first of the 19 ring offsets (WalkTables::RingOffsets, entries 0 to 18) whose cell has a level byte
+       (LevelBytes) from 1 to 15, a CellFlags bit 0x04 clear and a kind high nibble of 0 or 0x60 is taken: one draw is made; when the
+       upper word of the new seed is below 0x547A the result is -1, else the level byte of that cell goes down by one and the result is
+       1. 0 when no cell qualifies (no draw). */
+    static int32_t TakeLevelCell(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -235,6 +253,9 @@ int32_t CC_CDECL S4R_Landscape_DecoKindD4Cell(int32_t x, int32_t y);        /* 0
 int32_t CC_CDECL S4R_Landscape_DecoObjectD4To6At(int32_t x, int32_t y);     /* 0x4384A0 */
 int32_t CC_CDECL S4R_Landscape_DecoObjectD9At(int32_t x, int32_t y);        /* 0x438500 */
 int32_t CC_CDECL S4R_Landscape_RandomDecoKindD9(int32_t x, int32_t y);      /* 0x438570 */
+int32_t CC_CDECL S4R_Landscape_DecoCellWithDraw(int32_t x, int32_t y, uint32_t flags);      /* 0x437C70 */
+int32_t CC_CDECL S4R_Landscape_DecoCellWithDrawOr40(int32_t x, int32_t y, uint32_t flags);  /* 0x437D40 */
+int32_t CC_CDECL S4R_Landscape_TakeLevelCell(int32_t x, int32_t y);                          /* 0x4385C0 */
 int32_t CC_CDECL S4R_Landscape_HuntableObjectAt(int32_t x, int32_t y);      /* 0x438690 */
 int32_t CC_CDECL S4R_Landscape_KindNibble60(int32_t x, int32_t y);         /* 0x4386F0 */
 int32_t CC_CDECL S4R_Landscape_LevelNibble10(int32_t x, int32_t y);        /* 0x438720 */

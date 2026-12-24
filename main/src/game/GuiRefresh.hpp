@@ -1,0 +1,41 @@
+/* game/GuiRefresh.hpp - GUI refresh functions of the game screens (GuiEngine2 texts, visibility and selection). These are free
+   functions: the original code belongs to no class that is known. The owners are guesses from the dialogs and globals they use,
+   see GuiRefresh.cpp. All are cdecl without arguments except SetCountText. */
+#ifndef S4R_GUIREFRESH_HPP
+#define S4R_GUIREFRESH_HPP
+
+#include "msvc6.h"
+
+/* 0x52F7C0 (cdecl, no arguments; ret 0): text 0x9F6 (mode 1) or 0x7B3 (other modes) on dialog 0x2B, control 0x706; text 0x58D on control 0x704 */
+void CC_CDECL S4R_RefreshExchangeTexts(void);
+
+/* 0x530CC0 (cdecl, no arguments; ret 0): texts 0x378 and 0x74 on dialog 0, controls 0x4B and 0x4A; control 0x4C hidden; radio group 0x41 reset;
+   control 0x41 selected when the global 0x7B874C is not 0, else control 0x40 */
+void CC_CDECL S4R_RefreshDialog0Texts(void);
+
+/* 0x533530 (cdecl, no arguments; ret 0): texts 0x7CF, 0x814 and 0x836 on dialog 2 (controls 0x907, 0x8E4, 0x8E2), the literal 0x660AA4 on
+   control 0x8E3, and the edit properties of controls 0x908 (0x20, 4) and 0x909 (0x20, 0xC) */
+void CC_CDECL S4R_RefreshDialog2Edits(void);
+
+/* 0x53CF10 (cdecl, no arguments; ret 0): the value of the players (0x7B76FC) and of the teams (0x7B7700) as text on the current dialog
+   (0x7B774C) at controls 0x98B and 0x98F */
+void CC_CDECL S4R_RefreshPlayerTeamLabels(void);
+
+/* 0x5477D0 (cdecl, no arguments; ret 0): the teams are cut to the players when more; the labels of the players and teams on the current
+   dialog (0x7C7, 0x7CD); the enable flags of controls 0x7C8 and 0x7C9 (global 0x7B7726) and 0x7CE and 0x7CF (0x7B7727); and control 0x7E1
+   enabled when the current dialog is 7 (as the original compares the dialog, not the players) */
+void CC_CDECL S4R_RefreshRandomMapCounts(void);
+
+/* 0x54CDD0 (cdecl, two arguments: the control and the value; ret 0): on dialog 0x2F. A value 1..99 is shown as a number, 100 and more as
+   the text 0x661574 in the format 0x654EDC, 0 and less as the text 0x661570. The control is visible for values above 0. */
+void CC_CDECL S4R_SetCountText(int ctrl, int value);
+
+/* 0x54CE70 (cdecl, no arguments; ret 0): seven signed bytes (0x794A19, 0x794A1D, 0x794A18, 0x794A1E, 0x794A1C, 0x794A1A, 0x794A1B) shown with
+   S4R_SetCountText on the controls 0xEA to 0xF0 */
+void CC_CDECL S4R_RefreshCountLabels(void);
+
+/* 0x54B200 (cdecl, no arguments; ret 0): the busy flag 0xA17AA4 is set while 43 pairs (index byte, flag byte) at 0x794080 are applied on
+   dialog 0x32: the control is the value at 0xA17AA8[index] when that is not negative, selected when the flag byte is 1 */
+void CC_CDECL S4R_RefreshSelectionFlags(void);
+
+#endif

@@ -17,15 +17,37 @@ constexpr simulation::ObjectKind kSettlerWithRoleKey = static_cast<simulation::O
 
 class MiniMapPalette {
 public:
+    /* the tables (fixed addresses of the game's data) */
+    static constexpr uint32_t kPlayerColourTable = 0x007D1404u; /* 13 MiniMapColor slots, 12 bytes each */
+    static constexpr uint32_t kGroundColourTable = 0x007D1520u; /* MiniMapColor by the player slot of the territory */
+    static constexpr uint32_t kLayerSwitchTable  = 0x007D1508u; /* 6 dwords, one per MiniMapCategory */
+    static constexpr uint32_t kKindTable         = 0x007D1580u; /* 132 dwords by object kind; its meaning is not known */
+    static constexpr uint32_t kCategoryTable     = 0x007D1790u; /* dwords by object kind; the initialiser fills kinds 0 to 131 */
+    static constexpr uint32_t kResultBuffer      = 0x00681E10u; /* the callback's result buffer */
+    static constexpr unsigned kOwnSlot           = 9;  /* the own, allied and enemy colours (CPlayerViewColors) and the other objects */
+    static constexpr unsigned kAllySlot          = 10;
+    static constexpr unsigned kEnemySlot         = 11;
+
     static MiniMapPalette Get()
     {
         return MiniMapPalette();
     }
 
+    /* 0x4F0A60 (cdecl, no arguments; ret 0): fills the palette tables, copies the own, allied, enemy and other colours, and
+       reads each player's colour from the graphics engine into the ground colour of its slot. Called at 0x4C4AEC. */
+    static void Initialise();
+
+    /* writable views of the tables (the initialiser writes them) */
+    static MiniMapColor &PlayerColourRef(unsigned slot) { return reinterpret_cast<MiniMapColor *>(kPlayerColourTable)[slot]; }
+    static MiniMapColor &GroundColourRef(unsigned slot) { return reinterpret_cast<MiniMapColor *>(kGroundColourTable)[slot]; }
+    static int &LayerSwitchRef(unsigned category) { return reinterpret_cast<int *>(kLayerSwitchTable)[category]; }
+    static int &KindRef(unsigned kind) { return reinterpret_cast<int *>(kKindTable)[kind]; }
+    static int &CategoryRef(unsigned kind) { return reinterpret_cast<int *>(kCategoryTable)[kind]; }
+
     /* the colour of a player slot (0 to 11; the table at 0x7D1404, 12 bytes each) */
     const MiniMapColor &Player(unsigned slot) const
     {
-        return reinterpret_cast<const MiniMapColor *>(0x007D1404u)[slot];
+        return reinterpret_cast<const MiniMapColor *>(kPlayerColourTable)[slot];
     }
 
     /* the colour of the other objects: slot 12 of the same table */
@@ -37,25 +59,25 @@ public:
     /* the ground colour by the player slot of the territory (the table at 0x7D1520) */
     const MiniMapColor &Ground(unsigned slot) const
     {
-        return reinterpret_cast<const MiniMapColor *>(0x007D1520u)[slot];
+        return reinterpret_cast<const MiniMapColor *>(kGroundColourTable)[slot];
     }
 
     /* the layer switch of a category (dwords at 0x7D1508, one per category) */
     bool LayerOn(MiniMapCategory category) const
     {
-        return reinterpret_cast<const int *>(0x007D1508u)[static_cast<int>(category)] != 0;
+        return reinterpret_cast<const int *>(kLayerSwitchTable)[static_cast<int>(category)] != 0;
     }
 
     /* the category of an object kind (dwords at 0x7D1790, 256 entries keyed by the kind byte) */
     MiniMapCategory CategoryOf(simulation::ObjectKind kind) const
     {
-        return static_cast<MiniMapCategory>(reinterpret_cast<const int *>(0x007D1790u)[static_cast<uint8_t>(kind)]);
+        return static_cast<MiniMapCategory>(reinterpret_cast<const int *>(kCategoryTable)[static_cast<uint8_t>(kind)]);
     }
 
     /* the callback's result buffer (0x681E10): the colour the graphics engine reads after the callback returns */
     MiniMapColor &Result() const
     {
-        return *reinterpret_cast<MiniMapColor *>(0x00681E10u);
+        return *reinterpret_cast<MiniMapColor *>(kResultBuffer);
     }
 };
 

@@ -668,6 +668,7 @@ uint32_t CC_STDCALL S4R_CompareObjectsGrid4B17F0(uint32_t id1, uint32_t id2); /*
 uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a3); /* 0x4B0CF0 */
 void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *self); /* 0x4AA550 */
 void CC_CDECL S4R_InitTables4B1190(void); /* 0x4B1190 */
+void CC_CDECL S4R_ClearTables4B12F0(void); /* 0x4B12F0 */
 bool CC_THISCALL S4R_CInputProcessor_TileWindowStep4AFB20(game::CInputProcessor *self, uint32_t player, uint32_t pos, uint32_t flag); /* 0x4AFB20 */
 uint32_t CC_THISCALL S4R_CountZeroSlotEntries441CD0(void *self); /* 0x441CD0 */
 uint32_t CC_THISCALL S4R_SumMatchedSlots43DEE0(void *self, int32_t index); /* 0x43DEE0 */
