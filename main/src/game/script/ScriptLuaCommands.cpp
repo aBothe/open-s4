@@ -26,6 +26,7 @@
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/map/Landscape.hpp"
 
 #define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
@@ -35,6 +36,7 @@
 #define SCRIPT_TEAM_TABLE       ((const int32_t *)0x008076DC)
 #define OBJECT_TABLE            ((void *const *)0x00738A4C)
 #define MAP_SIZE_GLOBAL         0x006829A8u
+#define SCRIPT_COUNT_GLOBAL     0x007D207Cu /* a count the id arguments of 0x4826D0 must stay below (not named yet) */
 #define EVENT_MANAGER_GLOBAL    0x00A32A28u
 #define GFX_ENGINE_GLOBAL       0x00A32A08u
 #define GFX_SHOW_CACHE_PAGE_IAT 0x005C121Cu
@@ -47,6 +49,7 @@
 #define OBJECT_KIND_BYTE   0x0Au
 #define OBJECT_TYPE_WORD   0x0Cu
 #define OBJECT_NEXT_WORD   0x2Au
+#define OBJECT_POSITION    0x18u
 #define OBJECT_DATA_PTR    0x58u
 #define DATA_FLAG_BYTE     0x1Du
 
@@ -334,6 +337,237 @@ void CC_CDECL S4R_LuaCommand_483D30(void)
     void *dialog = GAME_VAR(void *, DIALOG_OBJECT_GLOBAL);
     const uint32_t flag = ((uint32_t)a1 & ~0xFFu) | (a1 != 0 ? 1u : 0u);
     ((ObjectSlot13Fn)VirtualAt(dialog, SLOT_13))(dialog, (int)flag);
+}
+
+/* 0x4826D0 (cdecl; ret 0): five arguments (a1..a5). When a1 - 1 is below the count at 0x7D207C, a3 is 0..7, and a4 and a5
+   are below the map size, the spell routine 0x4B6E50 runs with (a1, a3, a4, a5, (a2 | 8) << 24, 0). Then the AI object
+   gets slot 8 with a1 when a1 is 1..8 (the same body as 0x482AB0). The arguments are all read first, in order. */
+void CC_CDECL S4R_LuaCommand_4826D0(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int a1 = ArgInt(holder, 1);
+    const int a2 = ArgInt(holder, 2);
+    const int a3 = ArgInt(holder, 3);
+    const int a4 = ArgInt(holder, 4);
+    const int a5 = ArgInt(holder, 5);
+
+    const uint32_t count = GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL);
+    const uint32_t size  = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    if ((uint32_t)(a1 - 1) < count && a3 >= 0 && a3 < 8 && (uint32_t)a4 < size && (uint32_t)a5 < size) {
+        const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
+        ((void (CC_CDECL *)(int, int, int, int, uint32_t, int))0x004B6E50u)(a1, a3, a4, a5, flags, 0);
+    }
+    AIPlayerCommand(a1);
+}
+
+/* 0x4838D0 (cdecl; ret 0): five arguments. Nothing is read when the event manager (0xA32A28) is null. a2 is set to 0
+   unless it is 0..0x6C; the call goes only when a1 is 0..0x55 and a3 and a4 are below the map size. Then the event
+   sender's slot 4 gets (a1, a2, a3, a4, a5, 0, 0). */
+void CC_CDECL S4R_LuaCommand_4838D0(void)
+{
+    if (GAME_VAR(void *, EVENT_MANAGER_GLOBAL) == nullptr)
+        return;
+
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int a1 = ArgInt(holder, 1);
+    int a2       = ArgInt(holder, 2);
+    const int a3 = ArgInt(holder, 3);
+    const int a4 = ArgInt(holder, 4);
+    const int a5 = ArgInt(holder, 5);
+
+    if (a2 < 0 || a2 >= 0x6D)
+        a2 = 0;
+    if (a1 < 0 || a1 >= 0x56)
+        return;
+
+    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    if ((uint32_t)a4 < size && (uint32_t)a3 < size) {
+        void *sender = EventSender();
+        ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, a1, a2, a3, a4, a5, 0, 0);
+    }
+}
+
+/* ---- the counting commands ---- */
+
+namespace {
+
+/* a player id 1..count of the range test of 0x4800C0 / 0x480EB0 (signed: jl 1, jge count + 1) */
+bool BelowScriptCount(int id)
+{
+    return id >= 1 && id < (int)GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL) + 1;
+}
+
+/* the word at +0x00 of the 20-byte record of the tile under `object` (+0x18: x in the low word, y in the high word).
+   The record table 0x9040FC is indexed by the cell's tile id. */
+int TileTypeUnder(const uint8_t *object)
+{
+    const int32_t position = *reinterpret_cast<const int32_t *>(object + OBJECT_POSITION);
+    const int32_t cell = (position >> 16) * (int32_t)GAME_VAR(uint32_t, MAP_SIZE_GLOBAL) + (position & 0xFFFF);
+    const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
+    return (int)(*reinterpret_cast<const uint32_t *>(0x009040FCu + tile * 20u) & 0xFFFFu);
+}
+
+/* 0x480750 / 0x4814D0: does the list 0x794C08 (a std::vector of object ids) hold `needed` objects of the player that pass
+   `kind`? The count is tested against 0 after every object of the kind, so a count of 0 is met by the first one. The
+   original walks a temporary copy of the vector; nothing changes the list during the walk, so it is read in place. */
+bool PlayerHasObjects(bool (*kind)(uint8_t), int player, int needed)
+{
+    const uint16_t *first = GAME_VAR(const uint16_t *, 0x00794C0Cu);
+    const uint16_t *last  = GAME_VAR(const uint16_t *, 0x00794C10u);
+    if (first == nullptr)
+        return false;
+    const uint32_t size = (uint32_t)(last - first);
+    for (uint32_t i = 0; i < size; ++i) {
+        const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[first[i]]);
+        if (object == nullptr || !kind(object[OBJECT_KIND_BYTE]))
+            continue;
+        if (*reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD) == (uint32_t)player)
+            --needed;
+        if (needed == 0)
+            return true;
+    }
+    return false;
+}
+
+}
+
+/* 0x4800C0 (cdecl; ret 0): three arguments (id, a2, tile type). For an id 1..count (0x7D207C), 0x455720 (thiscall on
+   0x72C450) gives the first object of (id, a2); pushes how many objects of that list stand on a tile of the type.
+   An object of the list that is not of kind 1 is read through a null pointer, as in the original. */
+int CC_CDECL S4R_LuaCommand_4800C0(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int id   = ArgInt(holder, 1);
+    const int a2   = ArgInt(holder, 2);
+    const int type = ArgInt(holder, 3);
+
+    int count = 0;
+    if (BelowScriptCount(id)) {
+        uint32_t next = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00455720u)(reinterpret_cast<void *>(0x0072C450u), id, a2);
+        while (next != 0) {
+            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[next]);
+            if (object != nullptr && object[OBJECT_KIND_BYTE] != 1)
+                object = nullptr;
+            if (TileTypeUnder(object) == type)
+                ++count;
+            next = *reinterpret_cast<const uint16_t *>(object + OBJECT_NEXT_WORD);
+        }
+    }
+    const int result = PushNumberResult((double)count);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x480EB0 (cdecl; ret 0): as 0x4800C0, the list's head being the word 0x732058[id * 6 + a2] and the objects of kind
+   4 or 2. */
+int CC_CDECL S4R_LuaCommand_480EB0(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int id   = ArgInt(holder, 1);
+    const int a2   = ArgInt(holder, 2);
+    const int type = ArgInt(holder, 3);
+
+    int count = 0;
+    if (BelowScriptCount(id)) {
+        uint32_t next = reinterpret_cast<const uint16_t *>(0x00732058u)[id * 6 + a2];
+        while (next != 0) {
+            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[next]);
+            if (object != nullptr && object[OBJECT_KIND_BYTE] != 4 && object[OBJECT_KIND_BYTE] != 2)
+                object = nullptr;
+            if (TileTypeUnder(object) == type)
+                ++count;
+            next = *reinterpret_cast<const uint16_t *>(object + OBJECT_NEXT_WORD);
+        }
+    }
+    const int result = PushNumberResult((double)count);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x480750 (cdecl; ret 0): two arguments (player, n); pushes 1 when the list 0x794C08 holds n objects of kind 1 of the
+   player, else 0. */
+int CC_CDECL S4R_LuaCommand_480750(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int player = ArgInt(holder, 1);
+    const int needed = ArgInt(holder, 2);
+    const bool met = PlayerHasObjects([](uint8_t kind) { return kind == 1; }, player, needed);
+    const int result = PushNumberResult(met ? 1.0 : 0.0);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4814D0 (cdecl; ret 0): as 0x480750 for objects of kind 4 or 2. */
+int CC_CDECL S4R_LuaCommand_4814D0(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int player = ArgInt(holder, 1);
+    const int needed = ArgInt(holder, 2);
+    const bool met = PlayerHasObjects([](uint8_t kind) { return kind == 4 || kind == 2; }, player, needed);
+    const int result = PushNumberResult(met ? 1.0 : 0.0);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x483F00 (cdecl; ret 0): three arguments (x, y, r). For a cell on the map and r 1..0x4A, the offsets 0 .. n of the
+   spiral table 0x66E6EC (signed dx, dy in the first two bytes of each dword; n = the word 0x66E5BE[r * 2]) are visited;
+   pushes how many of those cells hold an object of kind 0x20 with a type 1..0x16. */
+int CC_CDECL S4R_LuaCommand_483F00(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int x = ArgInt(holder, 1);
+    const int y = ArgInt(holder, 2);
+    const int r = ArgInt(holder, 3);
+
+    int count = 0;
+    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    if ((uint32_t)x < size && (uint32_t)y < size && r > 0 && r < 0x4B) {
+        const int last = reinterpret_cast<const uint16_t *>(0x0066E5BEu)[r * 2];
+        const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+        for (int i = 0; i <= last; ++i) {
+            const uint32_t cx = (uint32_t)(x + offsets[i * 4]);
+            const uint32_t cy = (uint32_t)(y + offsets[i * 4 + 1]);
+            if (cx >= size || cy >= size)
+                continue;
+            const uint32_t id = game::map::Landscape::Get().ObjectStore()[size * cy + cx];
+            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[id]);
+            if (object == nullptr || object[OBJECT_KIND_BYTE] != 0x20)
+                continue;
+            const int type = *reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD);
+            if (type >= 1 && type <= 0x16)
+                ++count;
+        }
+    }
+    const int result = PushNumberResult((double)count);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x485C00 (cdecl; ret 0): five arguments (a1..a5), the tests of 0x4826D0 with a team for the player: a2 below 0 is
+   replaced by the player's dword 0x7D19B4 + player * 0x30, and must be below 5. Pushes what 0x4B6E50 returns for
+   (a1, a3, a4, a5, (a2 | 8) << 24, 0), else 0. */
+int CC_CDECL S4R_LuaCommand_485C00(void)
+{
+    SLuaHolder *holder = CurrentLuaHolder();
+    const int a1 = ArgInt(holder, 1);
+    int a2       = ArgInt(holder, 2);
+    const int a3 = ArgInt(holder, 3);
+    const int a4 = ArgInt(holder, 4);
+    const int a5 = ArgInt(holder, 5);
+
+    int value = 0;
+    if ((uint32_t)(a1 - 1) <= 7u && SCRIPT_TEAM_TABLE[a1] > 0) {
+        if (a2 < 0)
+            a2 = *reinterpret_cast<const int32_t *>(0x007D19B4u + (uint32_t)a1 * 0x30u);
+        const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+        if (a2 < 5 && a3 >= 0 && a3 < 8 && (uint32_t)a5 < size && (uint32_t)a4 < size) {
+            const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
+            value = ((int (CC_CDECL *)(int, int, int, int, uint32_t, int))0x004B6E50u)(a1, a3, a4, a5, flags, 0);
+        }
+    }
+    const int result = PushNumberResult((double)value);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 } /* namespace game::script */

@@ -6075,6 +6075,27 @@ static const hooks::Hook kHooks[] = {
     {0x0057D770, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CMessageStack_SetState, "game::net::CMessageStack::SetState (0x57D770; thiscall; ret 4; name guess)"},
     {0x0058AD90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_TextLineReader_SkipBlanks, "TextLineReader::SkipBlanks (0x58AD90; thiscall; ret 0; name guess)"},
     {0x0058ADE0, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_TextLineReader_ReadEquals, "TextLineReader::ReadEquals (0x58ADE0; thiscall; ret 0; name guess)"},
+    /* wave: thirteenth wave */
+    {0x004800C0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_4800C0, "game::script::S4R_LuaCommand_4800C0 (0x4800C0; cdecl; no arguments; ret 0)"},
+    {0x00480750, {0x83, 0xEC, 0x14, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_480750, "game::script::S4R_LuaCommand_480750 (0x480750; cdecl; no arguments; ret 0)"},
+    {0x00480EB0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_480EB0, "game::script::S4R_LuaCommand_480EB0 (0x480EB0; cdecl; no arguments; ret 0)"},
+    {0x004814D0, {0x83, 0xEC, 0x1C, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_4814D0, "game::script::S4R_LuaCommand_4814D0 (0x4814D0; cdecl; no arguments; ret 0)"},
+    {0x004826D0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_4826D0, "game::script::S4R_LuaCommand_4826D0 (0x4826D0; cdecl; ret 0)"},
+    {0x004838D0, {0x51, 0xA1, 0x28, 0x2A, 0xA3}, (void *)game::script::S4R_LuaCommand_4838D0, "game::script::S4R_LuaCommand_4838D0 (0x4838D0; cdecl; ret 0)"},
+    {0x00483F00, {0x83, 0xEC, 0x20, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483F00, "game::script::S4R_LuaCommand_483F00 (0x483F00; cdecl; no arguments; ret 0)"},
+    {0x00485C00, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_485C00, "game::script::S4R_LuaCommand_485C00 (0x485C00; cdecl; no arguments; ret 0)"},
+    {0x0050F960, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAIScripting_ReadThreeArgs, "game::ai::CAIScripting::ReadThreeArgs (guess name; 0x50F960; cdecl; plain ret; eax = third value with low byte flag)"},
+    {0x0050FA10, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIScripting_ArgNonNegative, "game::ai::CAIScripting::ArgNonNegative (guess name; 0x50FA10; cdecl; ret 0)"},
+    {0x0050FA50, {0x53, 0xE8, 0x7A, 0xFD, 0xFF}, (void *)S4R_CAIScripting_CastGratisSpell, "game::ai::CAIScripting::CastGratisSpell (Lua CastGratisSpell; 0x50FA50; cdecl; ret 0)"},
+    {0x0050FAC0, {0xE8, 0x0B, 0xFD, 0xFF, 0xFF}, (void *)S4R_CAIScripting_DbgPrt, "game::ai::CAIScripting::DbgPrt (Lua DbgPrt; 0x50FAC0; cdecl; ret 0)"},
+    {0x0050FAE0, {0x57, 0xE8, 0xEA, 0xFC, 0xFF}, (void *)S4R_CAIScripting_AttackNow, "game::ai::CAIScripting::AttackNow (Lua AttackNow; 0x50FAE0; cdecl; ret 0)"},
+    {0x0050FB40, {0x56, 0xE8, 0x8A, 0xFC, 0xFF}, (void *)S4R_CAIScripting_SetFlagBits, "game::ai::CAIScripting::SetFlagBits (Lua SetFlagBits; 0x50FB40; cdecl; ret 0)"},
+    {0x0050FBA0, {0x56, 0xE8, 0x2A, 0xFC, 0xFF}, (void *)S4R_CAIScripting_ClearFlagBits, "game::ai::CAIScripting::ClearFlagBits (Lua ClearFlagBits; 0x50FBA0; cdecl; ret 0)"},
+    {0x0050FC00, {0x56, 0xE8, 0xCA, 0xFB, 0xFF}, (void *)S4R_CAIScripting_DarkTribeUseDarkGardeners, "game::ai::CAIScripting::DarkTribeUseDarkGardeners (Lua DarkTribeUseDarkGardeners; 0x50FC00; cdecl; ret 0)"},
+    {0x0058B400, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadStandalone, "TextLineReader::ReadStandalone (guess name; 0x58B400; stdcall; ret 8)"},
+    {0x0058B560, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_TextLineReader_ReadRepeated, "TextLineReader::ReadRepeated (guess name; 0x58B560; thiscall; ret 4)"},
+    {0x0058CA00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadExternalId, "TextLineReader::ReadExternalId (guess; 0x58CA00; thiscall; ret 4; owner ecx unused)"},
+    {0x0058CAA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadPublicId, "TextLineReader::ReadPublicId (guess; 0x58CAA0; thiscall; ret 4; owner ecx unused)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

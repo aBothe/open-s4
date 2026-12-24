@@ -169,6 +169,12 @@ static void RaiseParseError(TextLineReader *self, int code)
     ((void (CC_THISCALL *)(void *, int))0x0058AA20u)(self, code);
 }
 
+/* the keyword match 0x58AB50 (thiscall, one argument: the keyword; ret 4; bool in al; not rebuilt, called through a cast) */
+static bool MatchKeyword(TextLineReader *self, const char *keyword)
+{
+    return ((bool (CC_THISCALL *)(void *, const char *))0x0058AB50u)(self, keyword);
+}
+
 /*
  * Original code (0x58B7B0, stdcall, ret 4; the reader is the argument, ecx is not used):
  *   quote = NextChar(); if quote is not ' or " return false
@@ -223,6 +229,49 @@ bool TextLineReader::ReadQuotedSymbols(TextLineReader *self)
     }
 }
 
+/*
+ * Original code (0x58CA00, thiscall, one argument: the reader; ret 4; the owner in ecx is not used):
+ *   if MatchKeyword("SYSTEM"):
+ *       if !SkipBlanks or !ReadQuoted: raise 0x29
+ *       return true
+ *   if !MatchKeyword("PUBLIC") return false
+ *   if !SkipBlanks or !ReadQuotedSymbols or !SkipBlanks or !ReadQuoted: raise 0x29
+ *   return true
+ */
+bool TextLineReader::ReadExternalId(TextLineReader *self)
+{
+    if (MatchKeyword(self, "SYSTEM")) {
+        if (!self->SkipBlanks() || !ReadQuoted(self)) {
+            RaiseParseError(self, 0x29);
+        }
+        return true;
+    }
+    if (!MatchKeyword(self, "PUBLIC")) {
+        return false;
+    }
+    if (!self->SkipBlanks() || !ReadQuotedSymbols(self) || !self->SkipBlanks() || !ReadQuoted(self)) {
+        RaiseParseError(self, 0x29);
+    }
+    return true;
+}
+
+/*
+ * Original code (0x58CAA0, thiscall, one argument: the reader; ret 4; the owner in ecx is not used):
+ *   if !MatchKeyword("PUBLIC") return false
+ *   if !SkipBlanks or !ReadQuotedSymbols: raise 0x2A
+ *   return true
+ */
+bool TextLineReader::ReadPublicId(TextLineReader *self)
+{
+    if (!MatchKeyword(self, "PUBLIC")) {
+        return false;
+    }
+    if (!self->SkipBlanks() || !ReadQuotedSymbols(self)) {
+        RaiseParseError(self, 0x2A);
+    }
+    return true;
+}
+
 bool CC_CDECL S4R_TextLineReader_IsSymbolChar(uint8_t c)
 {
     const bool result = TextLineReader::IsSymbolChar(c);
@@ -240,6 +289,22 @@ bool CC_STDCALL S4R_TextLineReader_ReadQuoted(TextLineReader *self)
 bool CC_STDCALL S4R_TextLineReader_ReadQuotedSymbols(TextLineReader *self)
 {
     const bool result = TextLineReader::ReadQuotedSymbols(self);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_TextLineReader_ReadExternalId(void *owner, TextLineReader *self)
+{
+    (void)owner;
+    const bool result = TextLineReader::ReadExternalId(self);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_TextLineReader_ReadPublicId(void *owner, TextLineReader *self)
+{
+    (void)owner;
+    const bool result = TextLineReader::ReadPublicId(self);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -373,5 +438,52 @@ bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self)
 {
     const bool result = self->ReadEquals();
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x58B400 (stdcall, two arguments: the reader and the output byte; ret 8; guess: ReadStandalone): the keyword
+ * "standalone" (0x58AD30, thiscall, the reader in ecx); if it is missing its raw eax is the result. Else a quote (' or ")
+ * is read, else error 0x15 (0x58AA20). Then "yes" (0x58AB50) stores 1 in the output byte, else "no" stores 0, else error
+ * 0x16. The same quote must follow, else error 0x16. The result is 1 (the upper bits of eax are not reproduced). */
+uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint8_t *out)
+{
+    using Keyword = uint32_t (CC_THISCALL *)(void *, const char *);
+    using Raise = void (CC_THISCALL *)(void *, uint32_t);
+    const auto matchKeyword = reinterpret_cast<Keyword>(0x0058AD30u);
+    const auto matchLiteral = reinterpret_cast<Keyword>(0x0058AB50u);
+    const auto raise = reinterpret_cast<Raise>(0x0058AA20u);
+
+    const uint32_t hasKeyword = matchKeyword(self, "standalone");
+    if ((hasKeyword & 0xFFu) == 0) {
+        return hasKeyword;
+    }
+    const uint8_t quote = self->NextChar();
+    if (quote != '\'' && quote != '"') {
+        raise(self, 0x15u);
+    }
+    if ((matchLiteral(self, "yes") & 0xFFu) != 0) {
+        *out = 1;
+    } else if ((matchLiteral(self, "no") & 0xFFu) != 0) {
+        *out = 0;
+    } else {
+        raise(self, 0x16u);
+    }
+    if (self->NextChar() != quote) {
+        raise(self, 0x16u);
+    }
+    return 1u;
+}
+
+/* 0x58B560 (thiscall, one argument: the reader; ret 4; guess: ReadRepeated): 0x58B490 (thiscall, the owner in ecx and the
+ * reader as its argument; it has an SEH frame and is not rebuilt) is called, and called again while its al is not 0. The
+ * eax of the last call is the result. */
+uint32_t CC_THISCALL S4R_TextLineReader_ReadRepeated(void *owner, TextLineReader *self)
+{
+    using Step = uint32_t (CC_THISCALL *)(void *, TextLineReader *);
+    const auto step = reinterpret_cast<Step>(0x0058B490u);
+    uint32_t result = step(owner, self);
+    while ((result & 0xFFu) != 0) {
+        result = step(owner, self);
+    }
     return result;
 }

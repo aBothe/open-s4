@@ -13,6 +13,7 @@
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/roles/settlers/CPriestRole.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SScriptRegEntry.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -267,6 +268,116 @@ uint32_t CAIScripting::GuardRegion()
     return reinterpret_cast<uint32_t>(entry);
 }
 
+/* 0x50FA10 (cdecl, one argument: the Lua index; ret 0; name is a guess): the argument's stack slot (0x5A35A0) must be a
+   number (lua_isnumber, 0x5A39D0), else -1. The number (0x5A3A50) is truncated (_ftol); below 0 the result is -2. */
+int32_t CAIScripting::ArgNonNegative(int index)
+{
+    const uint32_t slot = reinterpret_cast<uint32_t (CC_CDECL *)(int)>(0x005A35A0)(index);
+    if (reinterpret_cast<int (CC_CDECL *)(uint32_t)>(0x005A39D0)(slot) == 0) {
+        return -1;
+    }
+    const double number = reinterpret_cast<double (CC_CDECL *)(uint32_t)>(0x005A3A50)(slot);
+    const int32_t value = static_cast<int32_t>(number);
+    return value >= 0 ? value : -2;
+}
+
+/* 0x50FA50 (Lua CastGratisSpell, cdecl, ret 0): the player is ReadFirstArg. Without HasPlayer (slot 10) the raw eax of that
+   call is the result. Else arguments 2, 3 and 4 are read in that order, and CPriestRole::CastSpell (0x4B6E50) is called with
+   (player, spell, x, y, flags 1, id 0); its result is the result. */
+uint32_t CAIScripting::CastGratisSpell()
+{
+    const int32_t player = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    if ((hasPlayer & 0xFFu) == 0) {
+        return hasPlayer;
+    }
+    const int32_t spell = ArgInt(2);
+    const int32_t x = ArgInt(3);
+    const int32_t y = ArgInt(4);
+    return static_cast<uint32_t>(game::roles::settlers::CPriestRole::CastSpell(player, spell, x, y, 1u, 0));
+}
+
+/* 0x50FAC0 (Lua DbgPrt, cdecl, ret 0): the first argument is passed to the AI manager's slot 14 (thiscall, ret 4, a no-op);
+   the eax of that call is the result. */
+uint32_t CAIScripting::DbgPrt()
+{
+    const int32_t arg = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    return ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 14))(ai, arg);
+}
+
+/* 0x50FAE0 (Lua AttackNow, cdecl, ret 0): HasPlayer (slot 10) for the player, else its raw eax is the result. Then the
+   arguments 2 and 3 are read and the event slot 11 is called with (0x1B, player, arg 2, arg 3); its eax is the result. */
+uint32_t CAIScripting::AttackNow()
+{
+    const int32_t player = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    if ((hasPlayer & 0xFFu) == 0) {
+        return hasPlayer;
+    }
+    const int32_t a = ArgInt(2);
+    const int32_t b = ArgInt(3);
+    return ((uint32_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))VFUNC(ai, 11))(ai, 0x1B, player, a, b);
+}
+
+/* 0x50FB40 (Lua SetFlagBits, cdecl, ret 0): HasPlayer, else the raw eax. Then argument 2 (the value) is read. A player out
+   of 1..8 gives the value; else value4 of that slot gets the value ORed in (no bit test), and the value is the result. */
+uint32_t CAIScripting::SetFlagBits()
+{
+    const int32_t player = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    if ((hasPlayer & 0xFFu) == 0) {
+        return hasPlayer;
+    }
+    const uint32_t value = static_cast<uint32_t>(ArgInt(2));
+    if (player < 1 || player > 8) {
+        return value;
+    }
+    auto &slot = game::ai::CAIPlayerSlotTable::Instance().slots[player];
+    slot.value4 |= value;
+    return value;
+}
+
+/* 0x50FBA0 (Lua ClearFlagBits, cdecl, ret 0): as SetFlagBits, but value4 gets the complement of the value ANDed in, and
+   the complement is the result. A player out of 1..8 gives the value itself. */
+uint32_t CAIScripting::ClearFlagBits()
+{
+    const int32_t player = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    if ((hasPlayer & 0xFFu) == 0) {
+        return hasPlayer;
+    }
+    const uint32_t value = static_cast<uint32_t>(ArgInt(2));
+    if (player < 1 || player > 8) {
+        return value;
+    }
+    const uint32_t complement = ~value;
+    auto &slot = game::ai::CAIPlayerSlotTable::Instance().slots[player];
+    slot.value4 &= complement;
+    return complement;
+}
+
+/* 0x50FC00 (Lua DarkTribeUseDarkGardeners, cdecl, ret 0): as DarkTribeUseShamans, with bit 0x10000000. A player out of
+   1..8 gives the value; else the bit is set for a 0 value and cleared otherwise, and the slot's address is the result. */
+uint32_t CAIScripting::DarkTribeUseDarkGardeners()
+{
+    const int32_t player = ReadFirstArg();
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    const uint32_t hasPlayer = ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(ai, 10))(ai, player);
+    if ((hasPlayer & 0xFFu) == 0) {
+        return hasPlayer;
+    }
+    const int32_t value = ArgInt(2);
+    if (player < 1 || player > 8) {
+        return static_cast<uint32_t>(value);
+    }
+    return SetSlotFlagBit(player, value, 0x10000000u);
+}
+
 /* 0x50FE20 (Lua DbgSaveCfgVars, cdecl, ret 0): the config manager (GetConfig, 0x5994E0) gets its slot 9 (0x24) with the
    section "AI" (0x628DAC) and the file "Log\AICfgVars.txt" (0x65F77C); the result is returned. */
 uint32_t CAIScripting::DbgSaveCfgVars()
@@ -274,6 +385,56 @@ uint32_t CAIScripting::DbgSaveCfgVars()
     config::CConfigManager *config = S4R_GetConfig();
     return ((uint32_t (CC_THISCALL *)(void *, const char *, const char *))VFUNC(config, 9))(
         config, reinterpret_cast<const char *>(0x00628DACu), reinterpret_cast<const char *>(0x0065F77Cu));
+}
+
+/* 0x50F960 (guess name; cdecl, six stack arguments, plain ret): the numbers of the arguments a, a+1 and a+2 come from
+   0x50FA10 (called as is: -1 when the argument is not a number, -2 when the truncated number is negative). The first
+   value is clamped to lo..hi when it is not negative; the second and third likewise. Then, when the first value is not
+   negative, a second value of -1 becomes the first, and a third value of -1 becomes the second (when that is not
+   negative). The outs receive the three values. eax is the third value with its low byte set to 1 when all three are
+   not negative, else 0. */
+uint32_t CAIScripting::ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2)
+{
+    const auto parse = reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(0x0050FA10);
+    int32_t x = parse(a);
+    int32_t y = parse(a + 1);
+    int32_t z = parse(a + 2);
+
+    if (x >= 0) {
+        if (x < lo) {
+            x = lo;
+        } else if (x > hi) {
+            x = hi;
+        }
+    }
+    if (y >= 0) {
+        if (y < lo) {
+            y = lo;
+        } else if (y > hi) {
+            y = hi;
+        }
+    }
+    if (z >= 0) {
+        if (z < lo) {
+            z = lo;
+        } else if (z > hi) {
+            z = hi;
+        }
+    }
+    if (x >= 0) {
+        if (y == -1) {
+            y = x;
+        }
+        if (y >= 0 && z == -1) {
+            z = y;
+        }
+    }
+
+    *out0 = x;
+    *out1 = y;
+    *out2 = z;
+    const bool allSet = z >= 0 && y >= 0 && x >= 0;
+    return (static_cast<uint32_t>(z) & 0xFFFFFF00u) | (allSet ? 1u : 0u);
 }
 
 int32_t CC_CDECL S4R_CAIScripting_ReadFirstArg(void)
@@ -304,4 +465,44 @@ uint32_t CC_CDECL S4R_CAIScripting_GuardRegion(void)
 uint32_t CC_CDECL S4R_CAIScripting_DbgSaveCfgVars(void)
 {
     return CAIScripting::DbgSaveCfgVars();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2)
+{
+    return CAIScripting::ReadThreeArgs(a, lo, hi, out0, out1, out2);
+}
+
+int32_t CC_CDECL S4R_CAIScripting_ArgNonNegative(int32_t index)
+{
+    return CAIScripting::ArgNonNegative(index);
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_CastGratisSpell(void)
+{
+    return CAIScripting::CastGratisSpell();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_DbgPrt(void)
+{
+    return CAIScripting::DbgPrt();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_AttackNow(void)
+{
+    return CAIScripting::AttackNow();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_SetFlagBits(void)
+{
+    return CAIScripting::SetFlagBits();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_ClearFlagBits(void)
+{
+    return CAIScripting::ClearFlagBits();
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseDarkGardeners(void)
+{
+    return CAIScripting::DarkTribeUseDarkGardeners();
 }

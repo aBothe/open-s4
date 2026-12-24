@@ -73,6 +73,17 @@ struct TextLineReader {
     /* 0x58ADE0 (thiscall, no arguments; plain ret; bool in al; guess: ReadEquals): the state (pos, line, column) is saved;
      * SkipBlanks, then NextCharIs('='), then SkipBlanks, and true. Else the state is restored and false is returned. */
     bool ReadEquals();
+
+    /* 0x58CA00 (thiscall, one argument: the reader; ret 4; bool in al; guess: ReadExternalId): the owner in ecx is not used.
+     * SYSTEM, SkipBlanks, a quoted text (ReadQuoted); or PUBLIC, SkipBlanks, a quoted symbol (ReadQuotedSymbols), SkipBlanks,
+     * a quoted text (ReadQuoted). Any other step failing raises error 0x29 (through 0x58AA20). Returns false when neither keyword
+     * matches (the keyword match is 0x58AB50, not rebuilt). */
+    static bool ReadExternalId(TextLineReader *self);
+
+    /* 0x58CAA0 (thiscall, one argument: the reader; ret 4; bool in al; guess: ReadPublicId): the owner in ecx is not used.
+     * PUBLIC, then SkipBlanks and a quoted symbol (ReadQuotedSymbols); a failed step raises error 0x2A (through 0x58AA20).
+     * Returns false when PUBLIC does not match. */
+    static bool ReadPublicId(TextLineReader *self);
 };
 
 static_assert(offsetof(TextLineReader, start) == 0x04, "start");
@@ -109,5 +120,17 @@ bool CC_THISCALL S4R_TextLineReader_ReadHex(TextLineReader *self, uint32_t *out)
 /* the thunks of 0x58AD90 (SkipBlanks) and 0x58ADE0 (ReadEquals): thiscall, no arguments, plain ret; bool in al */
 bool CC_THISCALL S4R_TextLineReader_SkipBlanks(TextLineReader *self);
 bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self);
+
+/* the thunks of 0x58CA00 (ReadExternalId) and 0x58CAA0 (ReadPublicId): thiscall, one argument (the reader), ret 4; bool in al.
+ * The owner (ecx) is not used by the original and is ignored here. */
+bool CC_THISCALL S4R_TextLineReader_ReadExternalId(void *owner, TextLineReader *self);
+bool CC_THISCALL S4R_TextLineReader_ReadPublicId(void *owner, TextLineReader *self);
+
+/* the thunk of 0x58B400 (guess: ReadStandalone): stdcall, two arguments (the reader, the output byte), ret 8; eax is 1 on success
+ * (the raw eax of the keyword test when the keyword is missing) */
+uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint8_t *out);
+
+/* the thunk of 0x58B560 (guess: ReadRepeated): thiscall, one argument (the reader), ret 4; the owner (ecx) is passed on */
+uint32_t CC_THISCALL S4R_TextLineReader_ReadRepeated(void *owner, TextLineReader *self);
 
 #endif

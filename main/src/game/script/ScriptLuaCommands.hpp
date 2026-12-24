@@ -36,6 +36,18 @@ int CC_CDECL S4R_LuaCommand_483720(void);
 int CC_CDECL S4R_LuaCommand_4837B0(void);
 /* 0x483D30 (cdecl; ret 0): one argument; the object at 0x66063C gets slot 13 with (argument != 0) */
 void CC_CDECL S4R_LuaCommand_483D30(void);
+/* 0x4826D0 (cdecl; ret 0): five arguments; 0x4B6E50 with (a1, a3, a4, a5, (a2 | 8) << 24, 0) when the tests pass, then the
+   AI object's slot 8 with a1 when a1 is 1..8 */
+void CC_CDECL S4R_LuaCommand_4826D0(void);
+/* 0x4838D0 (cdecl; ret 0): five arguments; the event sender's slot 4 with (a1, a2, a3, a4, a5, 0, 0) when the tests pass */
+void CC_CDECL S4R_LuaCommand_4838D0(void);
+/* the counting commands (cdecl; ret 0): they push a number; see ScriptLuaCommands.cpp */
+int CC_CDECL S4R_LuaCommand_4800C0(void);
+int CC_CDECL S4R_LuaCommand_480750(void);
+int CC_CDECL S4R_LuaCommand_480EB0(void);
+int CC_CDECL S4R_LuaCommand_4814D0(void);
+int CC_CDECL S4R_LuaCommand_483F00(void);
+int CC_CDECL S4R_LuaCommand_485C00(void);
 
 } /* namespace game::script */
 

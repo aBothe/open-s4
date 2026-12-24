@@ -41,6 +41,31 @@ public:
     static uint32_t GuardRegion();
     /* 0x50FE20 (Lua DbgSaveCfgVars, ret 0): the config object's slot 9 with the section "AI" and "Log\AICfgVars.txt" */
     static uint32_t DbgSaveCfgVars();
+    /* 0x50F960 (guess name; cdecl, six stack arguments (a, lo, hi, out0, out1, out2), plain ret): reads the arguments a, a+1
+       and a+2 with 0x50FA10 (-1 when not a number, -2 when negative) and clamps the first three to lo..hi (the first two
+       only when not negative). A -1 in the second or third value takes the value before it. The outs get the three values;
+       eax is the third value with its low byte replaced by 1 when all three are >= 0 */
+    static uint32_t ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2);
+
+    /* 0x50FA10 (cdecl, one argument: the Lua index; ret 0; the name is a guess, ArgNonNegative): -1 when the argument is not
+       a number (lua_isnumber, 0x5A39D0), else the truncated number, or -2 when that is below 0 */
+    static int32_t ArgNonNegative(int index);
+    /* 0x50FA50 (Lua CastGratisSpell, ret 0): the player is ReadFirstArg; without HasPlayer (slot 10) the raw eax of that
+       call is returned. Else CPriestRole::CastSpell (0x4B6E50) with (player, arg 2, arg 3, arg 4, flags 1, id 0); its result */
+    static uint32_t CastGratisSpell();
+    /* 0x50FAC0 (Lua DbgPrt, ret 0): the first argument goes to the AI manager's slot 14 (thiscall, ret 4); its eax is returned */
+    static uint32_t DbgPrt();
+    /* 0x50FAE0 (Lua AttackNow, ret 0): HasPlayer (slot 10) for the player, else its raw eax. Then the event slot 11 (Event)
+       with (0x1B, player, arg 2, arg 3) and the slot's eax is returned */
+    static uint32_t AttackNow();
+    /* 0x50FB40 (Lua SetFlagBits, ret 0): HasPlayer, else the raw eax. Then arg 2 (the value) is read; a player out of 1..8
+       returns the value; else value4 of that slot gets the value ORed in, and the value is returned */
+    static uint32_t SetFlagBits();
+    /* 0x50FBA0 (Lua ClearFlagBits, ret 0): as SetFlagBits, but value4 gets the complement of the value ANDed in, and the
+       complement is returned (the value itself for a player out of 1..8) */
+    static uint32_t ClearFlagBits();
+    /* 0x50FC00 (Lua DarkTribeUseDarkGardeners, ret 0): as DarkTribeUseShamans, with bit 0x10000000 */
+    static uint32_t DarkTribeUseDarkGardeners();
 };
 }
 
@@ -59,5 +84,13 @@ uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseShamans(void);      /* 0x50FC90 *
 uint32_t CC_CDECL S4R_CAIScripting_DarkTribeDbgIgnoreFighters(void); /* 0x50FD20 */
 uint32_t CC_CDECL S4R_CAIScripting_GuardRegion(void);              /* 0x50FDB0 */
 uint32_t CC_CDECL S4R_CAIScripting_DbgSaveCfgVars(void);           /* 0x50FE20 */
+uint32_t CC_CDECL S4R_CAIScripting_ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2); /* 0x50F960 */
+int32_t CC_CDECL S4R_CAIScripting_ArgNonNegative(int32_t index);     /* 0x50FA10 (cdecl; ret 0) */
+uint32_t CC_CDECL S4R_CAIScripting_CastGratisSpell(void);            /* 0x50FA50 */
+uint32_t CC_CDECL S4R_CAIScripting_DbgPrt(void);                     /* 0x50FAC0 */
+uint32_t CC_CDECL S4R_CAIScripting_AttackNow(void);                  /* 0x50FAE0 */
+uint32_t CC_CDECL S4R_CAIScripting_SetFlagBits(void);                /* 0x50FB40 */
+uint32_t CC_CDECL S4R_CAIScripting_ClearFlagBits(void);              /* 0x50FBA0 */
+uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseDarkGardeners(void);  /* 0x50FC00 */
 
 #endif
