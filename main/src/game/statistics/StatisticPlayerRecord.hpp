@@ -71,8 +71,27 @@ struct StatisticPlayerRecord {
     uint32_t fightingStrength;
     /* +0xBC4: the total of the sums of AddToPlayerSums (w3 + w2 + w4 added to it). */
     uint32_t sumTotal;
-    /* +0xBC8 .. +0x106F: fields that are not declared yet. */
-    uint8_t  padBC8[0x1070 - 0xBC8];
+    /* +0xBC8 .. +0xC1B: fields that are not declared yet. */
+    uint8_t  padBC8[0xC1C - 0xBC8];
+    /* +0xC1C: the kind table of CountKindTable1, 67 dwords (block +0xC20; kinds 0x43 and up are not counted). */
+    uint32_t kindTable1[67];
+    /* +0xD28: the total of CountKindTable1 (+0xD2C of the block; PlayerKind1ByAttackerTotal reads it). */
+    uint32_t kindTable1Total;
+    /* +0xD2C: the kind table of CountKindTable2, 67 dwords (block +0xD30; kinds 0x43 and up are not counted). */
+    uint32_t kindTable2[67];
+    /* +0xE38: the total of CountKindTable2 (+0xE3C of the block; PlayerKind1ByOwnerTotal reads it). */
+    uint32_t kindTable2Total;
+    /* +0xE3C .. +0xF4B: fields that are not declared yet (the table of CountKindTable3 starts at block +0xE44, no kind check,
+       extent not known; PlayerWordE40 reads the dword at +0xE3C, the original's read). */
+    uint8_t  padE3C[0xF4C - 0xE3C];
+    /* +0xF4C: the total of CountKindTable3 (+0xF50 of the block; PlayerKind24ByAttackerTotal reads it). */
+    uint32_t kindTable3Total;
+    /* +0xF50 .. +0x105B: fields that are not declared yet (the table of CountKindTable4 starts at block +0xF54, no kind check). */
+    uint8_t  padF50[0x105C - 0xF50];
+    /* +0x105C: the total of CountKindTable4 (+0x1060 of the block; PlayerKind24ByOwnerTotal reads it). */
+    uint32_t kindTable4Total;
+    /* +0x1060 .. +0x106F: fields that are not declared yet. */
+    uint8_t  pad1060[0x1070 - 0x1060];
     /* +0x1070: the maximum of the display value kept by the update (PlayerMaxDisplayStrength reads it at +0x106C). */
     uint32_t maxDisplayStrength;
     /* +0x1074: the maximum of the value of the update; AddToPlayerSums reads it before the update runs. */
@@ -106,6 +125,12 @@ static_assert(offsetof(StatisticPlayerRecord, sumTotal) == 0xBC4, "sumTotal");
 static_assert(offsetof(StatisticPlayerRecord, maxDisplayStrength) == 0x1070, "maxDisplayStrength");
 static_assert(offsetof(StatisticPlayerRecord, maxStrength) == 0x1074, "maxStrength");
 static_assert(offsetof(StatisticPlayerRecord, startKindCount) == 0x1078, "startKindCount");
+static_assert(offsetof(StatisticPlayerRecord, kindTable1) == 0xC1C, "kindTable1");
+static_assert(offsetof(StatisticPlayerRecord, kindTable1Total) == 0xD28, "kindTable1Total");
+static_assert(offsetof(StatisticPlayerRecord, kindTable2) == 0xD2C, "kindTable2");
+static_assert(offsetof(StatisticPlayerRecord, kindTable2Total) == 0xE38, "kindTable2Total");
+static_assert(offsetof(StatisticPlayerRecord, kindTable3Total) == 0xF4C, "kindTable3Total");
+static_assert(offsetof(StatisticPlayerRecord, kindTable4Total) == 0x105C, "kindTable4Total");
 static_assert(offsetof(StatisticPlayerRecord, forcedStrength) == 0x1124, "forcedStrength");
 static_assert(sizeof(StatisticPlayerRecord) == 0x1128, "StatisticPlayerRecord is 0x1128 bytes");
 

@@ -334,8 +334,8 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   assignment operator (0x4783A0) stays original, with its callee 0x478B80.
 
 ## CStatistic record layout (partial)
-- `StatisticPlayerRecord` (0x1128 bytes) names part of each player's block; `Reset`, `Assign`, `Add`, `Subtract` and the kind
-  counts use it. The update, strength, event and kind-table functions of `CStatistic*.cpp` still use raw offsets, and
-  `StatisticKindBlock.hpp` overlaps the record.
+- `StatisticPlayerRecord` (0x1128 bytes) names each player's block where type and extent are known. Still raw: the slot
+  tables, the kind tables without a bounds check (3 and 4, the unchecked counters), the event pair-count table, and a few
+  single words. `StatisticKindBlock.hpp` overlaps the record.
 - To verify: `PlayerStrengthBase` (0x4B9B00) and `PlayerMaxDisplayStrength` (0x4B9B20) appear to read the dword 4 bytes
   before the field the update writes. The rebuild keeps what the original reads.

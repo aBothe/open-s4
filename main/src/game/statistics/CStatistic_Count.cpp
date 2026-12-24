@@ -21,13 +21,13 @@ void CStatistic::CountEvent(int player, int kind)
     int index = kind + player * 0x44A;
     *(int *)((char *)this + 4 + index * 4) += 1;
 
-    /* the player's block (stride 0x1128): its total at +0x110 */
-    char *block = (char *)this + player * 0x1128;
-    *(int *)(block + 0x110) += 1;
+    /* the player's record: its total at +0x110 of the block (eventTotal), and the class counters (+0x224 and +0x228 of the block) */
+    StatisticPlayerRecord &rec = players[player];
+    rec.eventTotal += 1;
 
     switch (game::simulation::TypeByteTable::Entries()[kind]) {
     case 0:
-        *(int *)(block + 0x224) += 1;
+        rec.settlerEventsClass0 += 1;
         return;
     case 1:
     case 6:
@@ -35,7 +35,7 @@ void CStatistic::CountEvent(int player, int kind)
     case 0xE:
         break;
     default:
-        *(int *)(block + 0x228) += 1;
+        rec.settlerEventsOther += 1;
         break;
     }
 }
@@ -51,17 +51,16 @@ void game::statistics::CStatistic::UncountEvent(int player, int kind)
     if (*pair > 0)
         *pair -= 1;
 
-    /* the player's block (stride 0x1128): the total at +0x110 goes down when above zero */
-    char *block = reinterpret_cast<char *>(this) + player * 0x1128;
-    int32_t *total = reinterpret_cast<int32_t *>(block + 0x110);
-    if (*total > 0)
-        *total -= 1;
+    /* the player's record: the total (+0x110 of the block) and the class counters go down when above zero; the compares are
+       signed, as the original's, so the members (unsigned) are read through int32_t */
+    StatisticPlayerRecord &rec = players[player];
+    if (static_cast<int32_t>(rec.eventTotal) > 0)
+        rec.eventTotal -= 1;
 
     switch (game::simulation::TypeByteTable::Entries()[kind]) {
     case 0: {
-        int32_t *classZero = reinterpret_cast<int32_t *>(block + 0x224);
-        if (*classZero > 0)
-            *classZero -= 1;
+        if (static_cast<int32_t>(rec.settlerEventsClass0) > 0)
+            rec.settlerEventsClass0 -= 1;
         return;
     }
     case 1:
@@ -70,9 +69,8 @@ void game::statistics::CStatistic::UncountEvent(int player, int kind)
     case 0xE:
         return;
     default: {
-        int32_t *classOther = reinterpret_cast<int32_t *>(block + 0x228);
-        if (*classOther > 0)
-            *classOther -= 1;
+        if (static_cast<int32_t>(rec.settlerEventsOther) > 0)
+            rec.settlerEventsOther -= 1;
         return;
     }
     }

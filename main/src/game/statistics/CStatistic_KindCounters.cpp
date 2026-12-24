@@ -35,7 +35,8 @@ void CStatistic::CountKindTable1(int player, int kind)
 {
     if (kind >= 0x43)
         return;
-    CountInTable(this, player, kind, 0xC20, 0xD2C);
+    players[player].kindTable1[kind] += 1;
+    players[player].kindTable1Total += 1;
 }
 
 /* 0x4B98C0 (thiscall, two stack arguments; ret 8): the kind table at +0xD30, total at +0xE3C; nothing for kind >= 0x43 */
@@ -43,19 +44,20 @@ void CStatistic::CountKindTable2(int player, int kind)
 {
     if (kind >= 0x43)
         return;
-    CountInTable(this, player, kind, 0xD30, 0xE3C);
+    players[player].kindTable2[kind] += 1;
+    players[player].kindTable2Total += 1;
 }
 
 /* 0x4B99A0 (thiscall, two stack arguments; ret 8): the kind table at +0xE44, total at +0xF50; no kind check */
 void CStatistic::CountKindTable3(int player, int kind)
 {
-    CountInTable(this, player, kind, 0xE44, 0xF50);
+    CountInTable(this, player, kind, 0xE44, 0xF50); /* table left raw: no kind check, extent not known */
 }
 
 /* 0x4B9A40 (thiscall, two stack arguments; ret 8): the kind table at +0xF54, total at +0x1060; no kind check */
 void CStatistic::CountKindTable4(int player, int kind)
 {
-    CountInTable(this, player, kind, 0xF54, 0x1060);
+    CountInTable(this, player, kind, 0xF54, 0x1060); /* table left raw: no kind check, extent not known */
 }
 
 }
@@ -69,7 +71,7 @@ uint32_t *game::statistics::CStatistic::AddToKindCounters(uint32_t player, uint3
     uint32_t *const kindSlot = reinterpret_cast<uint32_t *>(base + 0x614) + (kind + player * 0x44Au);
     *kindSlot = *kindSlot + static_cast<uint32_t>(amount);
 
-    uint32_t *const word760 = reinterpret_cast<uint32_t *>(base + 0x760 + player * 0x1128u);
+    uint32_t *const word760 = &players[player].kindCounterTotal;
     *word760 = *word760 + static_cast<uint32_t>(amount);
     return word760;
 }
