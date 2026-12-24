@@ -34,6 +34,11 @@ uint8_t VehicleBarMode() { return GAME_VAR(uint8_t, 0x00A17B70); }
 /* the dialog rows of 0x35 (0xA17B88, four dwords: key, ctrlA, ctrlB, spare) and the art of them (0x600368, five dwords: image, image2,
    tooltip, tooltip2, spare); 42 rows */
 constexpr int kDialog35Rows = 42;
+/* dialog 0x35: the current key, the flag byte of a key and the count byte of a row (read at 0x54F510) */
+int32_t Dialog35Key() { return GAME_VAR(int32_t, 0x00A17E50); }
+uint8_t &Dialog35KeyFlag(int32_t key) { return GAME_VAR(uint8_t, 0x00A17E28 + 8 * key); }
+int8_t Dialog35Count(int32_t row) { return GAME_VAR(int8_t, 0x00793F41 + row); }
+
 int32_t *Dialog35Rows() { return reinterpret_cast<int32_t *>(0x00A17B88); }
 int32_t *Dialog35Art() { return reinterpret_cast<int32_t *>(0x00600368); }
 
@@ -46,7 +51,7 @@ int32_t *Dialog36Art() { return reinterpret_cast<int32_t *>(0x00600784); }
 int32_t *GoodsControlOfKey() { return reinterpret_cast<int32_t *>(0x00A18158); }
 
 /* 0x62CC14 = "%u", 0x660A44 = "+%u", 0x660A48 = "%u%%", 0x6829C4 = "" (the empty text), 0x661574 = "E" (100 and more), 0x661570 = "0" */
-void FormatUnsigned(char *buf, uint32_t value) { winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), value); }
+void FormatUnsigned(char *buf, uint32_t value) { winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value); }
 
 /* the value text of a control (the rule of 0x54D600 and 0x552FF0): 1..99 as a number, 100 and more as "E", 0 and less as "0"; the
    control is visible for values above 0 */
@@ -58,7 +63,7 @@ void SetValueTextOn(int32_t dialog, int32_t ctrl, int32_t value)
         if (value < 100)
             FormatUnsigned(buf, static_cast<uint32_t>(value));
         else
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), reinterpret_cast<const char *>(0x00661574));
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
         visible = true;
     } else {
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
@@ -317,7 +322,7 @@ void CC_CDECL S4R_RefreshDialog35Rows(void)
         gui->SetControlVisibility(0x35, hiddenA[i], false);
         gui->SetControlVisibility(0x35, hiddenB[i], false);
     }
-    const int32_t key = GAME_VAR(int32_t, 0x00A17E50);
+    const int32_t key = Dialog35Key();
     int32_t *const rows = Dialog35Rows();
     int32_t *const art = Dialog35Art();
     for (int32_t i = 0; i < kDialog35Rows; ++i) {
@@ -341,18 +346,18 @@ void CC_CDECL S4R_RefreshDialog35Rows(void)
 void CC_CDECL S4R_RefreshDialog35Counts(void)
 {
     for (int32_t k = 0; k < 4; ++k)
-        GAME_VAR(uint8_t, 0x00A17E28 + 8 * k) = 1;
+        Dialog35KeyFlag(k) = 1;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     int32_t *const rows = Dialog35Rows();
     for (int32_t r = 0; r < kDialog35Rows; ++r) {
         int32_t *const row = rows + 4 * r;
-        const int8_t count = GAME_VAR(int8_t, 0x00793F41 + r);
+        const int8_t count = Dialog35Count(r);
         const bool nonZero = count != 0;
         if (nonZero) {
-            GAME_VAR(uint8_t, 0x00A17E28 + 8 * row[0]) = 0;
+            Dialog35KeyFlag(row[0]) = 0;
             row[3] = count;
         }
-        if (row[0] != GAME_VAR(int32_t, 0x00A17E50))
+        if (row[0] != Dialog35Key())
             continue;
         if (!nonZero) {
             gui->SetControlVisibility(0x35, row[1], false);
@@ -363,22 +368,22 @@ void CC_CDECL S4R_RefreshDialog35Counts(void)
         if (row[3] <= 0) {
             text = game::GuiStrings::Zero();
         } else if (row[3] >= 100) {
-            text = reinterpret_cast<const char *>(0x00661574);
+            text = game::GuiStrings::CountOverflow();
         } else {
-            winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), row[3]);
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), row[3]);
             text = buf;
         }
         gui->SetText(0x35, row[1], text);
         gui->SetControlVisibility(0x35, row[1], true);
     }
     for (int32_t k = 0; k < 4; ++k)
-        gui->SetControlVisibility(0x35, 0x332 + k, GAME_VAR(uint8_t, 0x00A17E28 + 8 * k) == 0);
+        gui->SetControlVisibility(0x35, 0x332 + k, Dialog35KeyFlag(k) == 0);
 }
 
 /* 0x54FBB0 (cdecl, the ctrlB value; ret 0): the 1-based row of the current key with that ctrlB, 0 when none */
 void CC_CDECL S4R_SelectDialog35Row(int32_t value)
 {
-    const int32_t key = GAME_VAR(int32_t, 0x00A17E50);
+    const int32_t key = Dialog35Key();
     const int32_t *const rows = Dialog35Rows();
     int32_t selected = 0;
     for (int32_t i = 0; i < kDialog35Rows; ++i) {

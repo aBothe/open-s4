@@ -566,6 +566,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlParseError.hpp"
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
+#include "io/xml/XmlCDataNode.hpp"
+#include "util/DupCString.hpp"
 #include "game/script/ScriptPileNatives.hpp"
 #include "game/script/ScriptPlayerLostNatives.hpp"
 #include "game/script/ScriptScreenNatives.hpp"
@@ -6533,6 +6535,13 @@ static const hooks::Hook kHooks[] = {
     {0x00565E30, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshOptionsDialog27Texts, "game GUI refresh options dialog 0x27 texts (0x565E30; cdecl; ret 0; free function, guess owner)"},
     {0x00568260, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog1FValues, "game GUI refresh dialog 0x1F values (0x568260; cdecl; ret 0; free function, guess owner)"},
     {0x0056D530, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_SetMenuFontsAndSendEvent, "CGuiEventHandler::SetMenuFontsAndSendEvent (0x56D530; cdecl; ret 0)"},
+    {0x0058EF50, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::xml::S4R_XmlNode_Construct, "io::xml::XmlNode::Construct (0x58EF50; thiscall; two arguments; ret 8)"},
+    {0x005932A0, {0x6A, 0xFF, 0x68, 0x81, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_ConstructCDataWithDefaultOwner, "io::xml::XmlCDataNode::ConstructCDataWithDefaultOwner (0x5932A0; thiscall; one argument; ret 4)"},
+    {0x005933E0, {0x6A, 0xFF, 0x68, 0xA1, 0xFD}, (void *)io::xml::S4R_XmlCDataNode_ConstructCData, "io::xml::XmlCDataNode::ConstructCData (0x5933E0; thiscall; two arguments; ret 8)"},
+    {0x0059BC40, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)io::archive::S4R_CLibraryArchive_Init, "CLibraryArchive::Init (0x59BC40; thiscall; one argument; ret 4)"},
+    {0x0059BD10, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)io::archive::S4R_CLibraryArchive_CloseAll, "CLibraryArchive::CloseAll (0x59BD10; thiscall; no arguments)"},
+    {0x0059D5F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_ClearTables, "CLibraryArchive::ClearTables (0x59D5F0; thiscall; no arguments)"},
+    {0x0059F0B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_DupCString, "util::DupCString (0x59F0B0; cdecl)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -16,6 +16,12 @@ struct GuiStrings {
     static const char *Zero() { return reinterpret_cast<const char *>(0x00661570); }
     /* 0x62CC10: the text " " (a one-byte string; the blank of the statistics labels and the word wrap of the menu items and the scroller) */
     static const char *Space() { return reinterpret_cast<const char *>(0x0062CC10); }
+    /* 0x62CC14: the format "%u" */
+    static const char *PercentU() { return reinterpret_cast<const char *>(0x0062CC14); }
+    /* 0x66151C: the format "%u-%u" (the pair labels of the slot numbers) */
+    static const char *NumberPair() { return reinterpret_cast<const char *>(0x0066151C); }
+    /* 0x661574: the text "E", shown by the count labels for 100 and more */
+    static const char *CountOverflow() { return reinterpret_cast<const char *>(0x00661574); }
 };
 
 } /* namespace game */

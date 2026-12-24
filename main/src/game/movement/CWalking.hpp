@@ -68,10 +68,11 @@ public:
     int CallCellFlagClear(int cell);
     /* virtual dispatchers of the other slots (the subclasses override them; the base bodies are the methods below).
        Each keeps the argument and return types of its call sites. */
-    /* vtable slot 2 (SetPosition; thiscall, two stack arguments (pos, flags); ret 8; no result) */
-    void CallSetPosition(int pos, int flags) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, pos, flags); }
+    /* slot 2 (SetPosition; two arguments, ret 8). Slots 2, 3 and 13 have one body in the whole family (tools\vtcmp.py), so
+       these three call the member; slots 4 to 7 and 15 to 17 are overridden and stay virtual */
+    void CallSetPosition(int pos, int flags) { SetPosition(game::map::MapPosition(pos), flags); }
     /* vtable slot 3 (Walk; thiscall, one stack argument (pos); ret 4; the raw eax, the callers read all of it) */
-    int CallWalk(int pos) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 3))(this, pos); }
+    int CallWalk(int pos) { return Walk(game::map::MapPosition(pos)); }
     /* slot 4 (Scan), two arguments, ret 8 */
     int CallScan(int a, int b) { return ((int (CC_THISCALL *)(void *, int, int))VFUNC(this, 4))(this, a, b); }
     /* slot 6 (CellClosed): the raw result; the callers keep the low byte */
@@ -79,7 +80,7 @@ public:
     /* slot 7 (RecordValue) */
     int CallRecordValue(int index) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 7))(this, index); }
     /* slot 13 (Priority), one argument */
-    int CallPriority(int a) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, a); }
+    int CallPriority(int) { return Priority(); }
     /* slot 15 (Kind), no argument */
     int CallKind() { return ((int (CC_THISCALL *)(void *))VFUNC(this, 15))(this); }
     /* slot 16 (RecordIndex) */

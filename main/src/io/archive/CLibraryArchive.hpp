@@ -117,6 +117,13 @@ public:
     void MoveSlotToNewest(io::archive::SArchiveSlot *slot);
     /* 0x59dfe0: the open file with that key (NULL when none) */
     io::archive::SArchiveOpen *FindOpen(uint32_t key);
+    /* 0x59bc40 (thiscall, one argument, ret 4): the empty state, the slot cache of slotCount slots (at least 4 when the count is below 2 for the limit), the buckets
+       cleared, then ClearTables; returns this. Defined in CLibraryArchive_Lifetime.cpp. */
+    CLibraryArchive *Init(int32_t slotCount);
+    /* 0x59bd10: unmaps and closes the views of the libraries, releases the node lists (0x59cc20), ClearTables, then deletes the slots. */
+    void CloseAll();
+    /* 0x59d5f0 (also reached by the jump at 0x59db60): frees the libraries (names, handles), the directories with their files, the open nodes, and resets the slot list. */
+    void ClearTables();
     /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
     int OpenFile(const char *name, uint32_t size);
 
@@ -137,6 +144,9 @@ public:
 
 /* hook entry points (thiscall, the object in ECX) */
 int CC_THISCALL S4R_CLibraryArchive_Mount(io::archive::CLibraryArchive *self, const char *name, uint32_t unused);
+io::archive::CLibraryArchive *CC_THISCALL S4R_CLibraryArchive_Init(io::archive::CLibraryArchive *self, int32_t slotCount);
+void CC_THISCALL S4R_CLibraryArchive_CloseAll(io::archive::CLibraryArchive *self);
+void CC_THISCALL S4R_CLibraryArchive_ClearTables(io::archive::CLibraryArchive *self);
 io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(io::archive::CLibraryArchive *self, const char *name);
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(io::archive::CLibraryArchive *self, io::archive::SArchiveDir *dir, const char *name, const io::archive::SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(io::archive::CLibraryArchive *self);

@@ -166,6 +166,8 @@ function calling a nested original that could be rewritten.
    - `disasm.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
    - `rets.py <exe> <addr>...` - `ret N` of each function (stack cleanup = calling convention); `tbl:addr,n` dumps a vtable
    - `findstr.py <exe> <text>...`, `findptr.py <exe> <hexvalue>...`, `strs.py`, `funcinfo.py`, `pedis.py`
+   - `vtcmp.py <exe> <class>...` - the vtables of a class and its subclasses side by side; says per slot whether a direct
+     call is safe (`DIRECT`: one body) or the slot is overridden (`virtual`). Run it before replacing a `VFUNC` call.
    - `ghidra.ps1 <Script.java> <log> <args>` - headless, read-only Ghidra on `Exe\decomp\S4.gpr`:
      `Decomp.java` (decompile with callees), `Listing.java`, `Xrefs.java` / `XrefsAll.java` (callers), `Strs.java`,
      `Funcs.java <out> <start> <end>` (the functions of an address range with size, `ret` size and callers).

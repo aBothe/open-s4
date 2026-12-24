@@ -123,9 +123,9 @@ static void SetCountTextOn(int dialog, int ctrl, int value)
     bool visible;
     if (value > 0) {
         if (value < 100)
-            winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), value);
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value);
         else
-            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), reinterpret_cast<const char *>(0x00661574));
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::CountOverflow());
         visible = true;
     } else {
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
@@ -141,13 +141,14 @@ static int32_t SlotLabelDialog() { return GAME_VAR(int32_t, 0x007B76BC); }
 
 /* the control of a player's slot label: the table at 0x5FDD30 has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
    first dword of the row is the control id */
-static int32_t SlotLabelControl(int32_t player) { return reinterpret_cast<const int32_t *>(0x005FDD30)[player * 11]; }
+static const uintptr_t kSlotLabelTable = 0x005FDD30;
+static int32_t SlotLabelControl(int32_t player) { return reinterpret_cast<const int32_t *>(kSlotLabelTable)[player * 11]; }
 
 /* the single-number label of 0x539320 (the original's block at 0x53945A): the text "player + 1" on the player's control with font template 1 */
 static void ShowPlayerNumber(engine::IGuiEngine *gui, int32_t dialog, int32_t player)
 {
     char buf[0x20];
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), player + 1);
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), player + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(player), 1);
     gui->SetText(dialog, SlotLabelControl(player), buf);
 }
@@ -183,10 +184,10 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
         return;
     }
     char buf[0x20];
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0066151C), player + 1, slot + 1);
+    winapi::user32::wsprintfA(buf, game::GuiStrings::NumberPair(), player + 1, slot + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(player), 0x12);
     gui->SetText(dialog, SlotLabelControl(player), buf);
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0066151C), slot + 1, player + 1);
+    winapi::user32::wsprintfA(buf, game::GuiStrings::NumberPair(), slot + 1, player + 1);
     gui->SetFontTemplate(dialog, SlotLabelControl(slot), 0x12);
     gui->SetText(dialog, SlotLabelControl(slot), buf);
 }
@@ -226,7 +227,7 @@ void CC_CDECL S4R_RefreshDialog30Counts(void)
     }
     SetCountTextOn(0x30, 0x9F, GAME_VAR(int8_t, 0x00794101));
     char buf[0x100];
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), GAME_VAR(uint32_t, 0x00794104));
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), GAME_VAR(uint32_t, 0x00794104));
     engine::IGuiEngine::Current()->SetText(0x30, 0xA7, buf);
 }
 
