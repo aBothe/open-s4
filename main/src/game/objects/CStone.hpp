@@ -5,7 +5,7 @@
    at 0x681E0C) is cleared; then the decorative interface's destructor 0x40D800).
    The original helper has an EH frame (handler 0x5B1BB8); nothing in its body throws, so the rebuild does not reproduce it.
    Rebuilt and hooked: the image update of slot 5 (0x4129A0, StepAndDraw).
-   Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump). Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump), the constructor 0x412760 (Construct) and the load constructor 0x412840 (ConstructForLoad). Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
 #ifndef S4R_CSTONE_HPP
 #define S4R_CSTONE_HPP
 
@@ -13,7 +13,13 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+namespace msvc6 {
+class IStream;
+}
+
 namespace game::simulation {
+
+class CDecoObject;
 
 class CStone : public ObjectBase {
 public:
@@ -56,6 +62,14 @@ public:
     /* 0x4128C0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1. Nothing else. */
     void Dump(msvc6::OStream &os);
+    /* 0x412760 (thiscall, four stack arguments: the source, the id, x, y; ret 0x10; returns this): the constructor of a stone made
+       from a deco object (Landscape::GrowStone, called by address). The interface constructor 0x40D770 runs first on the source
+       (as its record), then the vptr, the job word at +0x26 (GfxObjectFirstJob of the type at +0x0C) and the health byte copied
+       from the source's byte at +0x21. */
+    CStone *Construct(const CDecoObject *source, int id, int x, int y);
+    /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The interface's load 0x40D910 runs
+       first (CDecoObject::InterfaceLoad); then the vptr, and the version (must be 1; else the invalid-map exception). */
+    CStone *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
@@ -72,5 +86,7 @@ void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412
 void CC_THISCALL S4R_CStone_CountDown(game::simulation::CStone *self, int32_t unused); /* 0x412A10 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CStone_StepAndDraw(game::simulation::CStone *self); /* 0x4129A0 */
 void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream); /* 0x4128C0 */
+game::simulation::CStone *CC_THISCALL S4R_CStone_Construct(game::simulation::CStone *self, const game::simulation::CDecoObject *source, int id, int x, int y); /* 0x412760 (ret 0x10; returns this) */
+game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructForLoad(game::simulation::CStone *self, void *stream); /* 0x412840 (ret 4; returns this) */
 
 #endif

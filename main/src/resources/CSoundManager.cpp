@@ -316,14 +316,13 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
     /* 100 at the screen centre, 0 at the corners */
     *volume = 100 - (dy * dy + dx * dx) * 100 / ((h * h + w * w) >> 2);
     /* scaled with the zoom: (int)(zoom + 20) */
+    const double zoomScale = game::states::game::CStateGame::Current()->ZoomScale();
     int zoom;
-    __asm__ volatile("movl   %[view], %%ecx\n\t"
-                     "movl   $0x004C60E0, %%eax\n\t"
-                     "calll  *%%eax\n\t"
+    __asm__ volatile("fldl   %[z]\n\t"
                      "fadds  %[k]\n\t"
                      "calll  *%[ftol]\n\t"
                      : "=&a"(zoom)
-                     : [view] "m"(game::states::game::CStateGame::Current()), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
+                     : [z] "m"(zoomScale), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
     *volume = MulFtol(*volume * zoom, kPercent);
     *pan    = sx * 127 / w;

@@ -7,12 +7,15 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
 class CTrojanCatapult {
 public:
+    /* 0x464C50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
+       runs first; then the kind's vtable 0x5CA168 at +0x00, the mixin vtable 0x5CA150 at the mixin (+0xB0), and the version (must be 1). */
+    CTrojanCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x464BC0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005CA168 goes to +0 and the mixin vtable 0x005CA150 to +0xB0. */
@@ -45,5 +48,7 @@ void CC_CDECL S4R_CTrojanCatapult_FreeBlock_464D80(void *block); /* 0x464D80 (cd
 
 game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(game::simulation::CTrojanCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
                                  uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x464BC0 (thiscall, ret 0x1C) */
+
+game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForLoad(game::simulation::CTrojanCatapult *self, void *stream); /* 0x464C50 (ret 4; returns this) */
 
 #endif

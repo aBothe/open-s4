@@ -1,5 +1,6 @@
 /* game/statistics/CPlayerStatisticGraph.cpp - 0x569E20 (dialog 0x4B) and 0x56B600 (dialog 0x1C). The axis marks (0x569D50, 0x56B530),
-   the LineDDA callbacks (0x56A960, 0x56C140) and the rescale redraws (0x56AE30, 0x56C4F0) stay original and are used by address. */
+   the LineDDA callbacks (0x56A960, 0x56C140) and the rescale redraws (0x56AE30, 0x56C4F0) are members (DrawAxisMarks, PlotPoint,
+   RedrawRescaled), each with its panel's constants. */
 #include "s4.h"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
@@ -10,8 +11,39 @@
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "resources/CTextManager.hpp"
+#include "Win32Imports.h"
 
 namespace game::statistics {
+
+namespace {
+
+/* 0x5C71E0: the float 1.0 */
+constexpr uintptr_t kOneFloat = 0x005C71E0;
+
+float FloatAt(uintptr_t address)
+{
+    return *reinterpret_cast<const float *>(address);
+}
+
+/* the panel of dialog 0x4B (0x56A960 is its LineDDA callback, 0x569D50 its axis marks, 0x56AE30 its rescale): the label controls
+ * 0x60D..0x60F with the value in 0x60B, the image 0x5EF, the floats 0x602AEC (height) and 0x602AE8 (width) */
+const CPlayerStatisticGraph::Panel &Layout4B()
+{
+    static const CPlayerStatisticGraph::Panel panel = {0x4B, 0x5EF, 0x006617BC, 0x00602AEC, 0x00602AE8, 0x60B,
+                                                       reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint4B)};
+    return panel;
+}
+
+/* the panel of dialog 0x1C (0x56C140, 0x56B530, 0x56C4F0): the labels 0x639..0x63B, the value in 0x637, the image 0x61B, the floats
+ * 0x602BC8 (height) and 0x602BC4 (width) */
+const CPlayerStatisticGraph::Panel &Layout1C()
+{
+    static const CPlayerStatisticGraph::Panel panel = {0x1C, 0x61B, 0x0066185C, 0x00602BC8, 0x00602BC4, 0x637,
+                                                       reinterpret_cast<const void *>(&S4R_CPlayerStatisticGraph_PlotPoint1C)};
+    return panel;
+}
+
+} /* namespace */
 
 /* 0x56AE90 (dialog 0x4B, label controls 0x60D..0x60F, scale 0x602AE8) and 0x56C550 (dialog 0x1C, controls 0x639..0x63B, scale 0x602BC4).
  * The mode 0, 1 or 2 picks the texts of the three controls: the format 0x661570, then for mode 0 the literal 0x62CC10 and the text 0x39D;
@@ -54,7 +86,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
     int32_t seen = 0;
     if (pixels != nullptr) {
         pitch >>= 1;
-        reinterpret_cast<void (CC_CDECL *)()>(panel.axisMarks)();
+        DrawAxisMarks(panel);
         const uint32_t white = engine::IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF);
 
         CStatisticArchive &archive = CStatisticArchive::Instance();
@@ -86,7 +118,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
                 curve.xScale = &xScale;
                 curve.yScale = &yScale;
                 curve.height = reinterpret_cast<const float *>(panel.height);
-                curve.plotProc = reinterpret_cast<const void *>(panel.plotProc);
+                curve.plotProc = panel.plot;
                 curve.dialog = panel.dialog;
                 curve.labelCtrl = reinterpret_cast<const int32_t *>(panel.labels) + 3 * i;
                 curve.largest = &seen;
@@ -100,21 +132,55 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
         largest = static_cast<float>(seen);
         if (seen < 10)
             largest = 10.0f;
-        reinterpret_cast<void (CC_CDECL *)()>(panel.redraw)();
+        RedrawRescaled(panel);
     }
 }
 
 /* 0x569E20 */
 void CPlayerStatisticGraph::Draw4B()
 {
-    static const Panel panel = {0x4B, 0x5EF, 0x006617BC, 0x00602AEC, 0x00569D50, 0x0056A960, 0x0056AE30};
-    Draw(panel);
+    Draw(Layout4B());
 }
 
 /* 0x56B600 */
 void CPlayerStatisticGraph::Draw1C()
 {
-    static const Panel panel = {0x1C, 0x61B, 0x0066185C, 0x00602BC8, 0x0056B530, 0x0056C140, 0x0056C4F0};
+    Draw(Layout1C());
+}
+
+/* 0x56A960 and 0x56C140 (stdcall, three arguments, ret 0xC): the LineDDA callback. The pixel gets the colour when y > 0. */
+void CPlayerStatisticGraph::PlotPoint(int32_t x, int32_t y, uint16_t colour)
+{
+    if (y <= 0)
+        return;
+    pixels[static_cast<int32_t>(pitch) * y + x] = colour;
+}
+
+/* 0x569D50 and 0x56B530 (cdecl, no arguments; ret 0): the axis marks of the panel */
+void CPlayerStatisticGraph::DrawAxisMarks(const Panel &panel)
+{
+    CStatisticCurve::DrawAxisMarks(FloatAt(panel.width), FloatAt(panel.height), panel.plot);
+}
+
+/* 0x56AE30 and 0x56C4F0 (cdecl, no arguments; ret 0): the rescale redraw. The quotient (height - 1) / largest is computed on the x87
+ * stack and stored as a float; the value (int)largest goes to the panel's value control through the format 0x65D96C; then the panel
+ * is drawn again (the original calls the panel's Draw4B or Draw1C through 0x56A950 and 0x56C130). */
+void CPlayerStatisticGraph::RedrawRescaled(const Panel &panel)
+{
+    const float height = FloatAt(panel.height);
+    const float one = FloatAt(kOneFloat);
+    __asm__ __volatile__("flds %1\n\t"
+                         "fsubs %2\n\t"
+                         "fdivs %3\n\t"
+                         "fstps %0"
+                         : "=m"(yScale)
+                         : "m"(height), "m"(one), "m"(largest)
+                         : "cc", "memory");
+    char buf[0x40];
+    /* ftol (truncation toward zero) of the largest value */
+    const int32_t value = static_cast<int32_t>(largest);
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), value);
+    engine::IGuiEngine::Current()->SetText(panel.dialog, panel.valueCtrl, buf);
     Draw(panel);
 }
 
@@ -143,5 +209,47 @@ void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B()
 void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C()
 {
     game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, 0x00602BC4);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56A960 (stdcall, three arguments, ret 0xC): the LineDDA callback of dialog 0x4B */
+void CC_STDCALL S4R_CPlayerStatisticGraph_PlotPoint4B(int32_t x, int32_t y, uint16_t colour)
+{
+    game::statistics::CPlayerStatisticGraph::Panel4B().PlotPoint(x, y, colour);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56C140 (stdcall, three arguments, ret 0xC): the LineDDA callback of dialog 0x1C */
+void CC_STDCALL S4R_CPlayerStatisticGraph_PlotPoint1C(int32_t x, int32_t y, uint16_t colour)
+{
+    game::statistics::CPlayerStatisticGraph::Panel1C().PlotPoint(x, y, colour);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x569D50 (cdecl, no arguments; ret 0): the axis marks of dialog 0x4B */
+void CC_CDECL S4R_CPlayerStatisticGraph_DrawAxisMarks4B()
+{
+    game::statistics::CPlayerStatisticGraph::DrawAxisMarks(game::statistics::Layout4B());
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56B530 (cdecl, no arguments; ret 0): the axis marks of dialog 0x1C */
+void CC_CDECL S4R_CPlayerStatisticGraph_DrawAxisMarks1C()
+{
+    game::statistics::CPlayerStatisticGraph::DrawAxisMarks(game::statistics::Layout1C());
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56AE30 (cdecl, no arguments; ret 0): the rescale redraw of dialog 0x4B */
+void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled4B()
+{
+    game::statistics::CPlayerStatisticGraph::Panel4B().RedrawRescaled(game::statistics::Layout4B());
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56C4F0 (cdecl, no arguments; ret 0): the rescale redraw of dialog 0x1C */
+void CC_CDECL S4R_CPlayerStatisticGraph_RedrawRescaled1C()
+{
+    game::statistics::CPlayerStatisticGraph::Panel1C().RedrawRescaled(game::statistics::Layout1C());
     S4R_NO_TAIL_JUMP();
 }

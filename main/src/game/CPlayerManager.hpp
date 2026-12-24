@@ -25,6 +25,7 @@ bool CC_CDECL S4R_CPlayerManager_Query();         /* 0x4F13F0 (cdecl, no argumen
 void CC_CDECL S4R_CPlayerManager_ResetFlags();    /* 0x4F1420 (cdecl, no arguments; ret 0) */
 /* hook thunk of the per-player block init loop (CPlayerManager.cpp) */
 void CC_CDECL S4R_CPlayerManager_InitPlayerBlocks(); /* 0x4B6E20 (cdecl, no arguments; ret 0) */
+void CC_CDECL S4R_CPlayerManager_InitPlayerBlock(int player); /* 0x4B6D90 (cdecl, one argument: the player; ret 0) */
 
 namespace game {
 
@@ -70,10 +71,16 @@ public:
     /* 0x4F1420 (cdecl, no arguments; ret 0): clears ResetDone and QueryDone. */
     static void ResetFlags();
 
-    /* 0x4B6E20 (cdecl, no arguments; ret 0): for each player i = 1 to NumPlayers (the count is read once), calls the
-       original 0x4B6D90 (cdecl, one argument: the player; not rebuilt) that initialises that player's block at
-       0x7D1B68 + 0x90 * i (block08 of GameData(i), an SPlayerBlock). */
+    /* 0x4B6E20 (cdecl, no arguments; ret 0): for each player i = 1 to NumPlayers (the count is read once), calls
+       InitPlayerBlock(i). */
     static void InitPlayerBlocks();
+
+    /* 0x4B6D90 (cdecl, one argument: the player; ret 0): for a player from 1 to NumPlayers, resets block08 of GameData(player)
+       (SPlayerBlock::Init), sets bit 0 of its first dword, and fills its seqA keys: each key is the step sequence of Init
+       (0x93476345, minus 0x6CB89CBB per entry) XOR the value of the race's table (the pointer at 0x5D78D8 + 4 * race, dwords
+       2 to 9), clamped to 1..1000. The race is Info(player).race; when it is 5 or more, the seqA keys are not written and the
+       block keeps the Init values with bit 0 set. The table of the race is not named (its meaning is not known). */
+    static void InitPlayerBlock(int player);
 
     /* the saved game data of player i: CPlayerGameData at 0x7D1B60 + 0x90 * i (the size of the record is not known, so
        the stride is kept as bytes) */

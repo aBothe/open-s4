@@ -49,6 +49,10 @@ public:
     static void *BaseDeletingDtor(void *object, uint32_t flags);
     static bool ClearPlayer(void *object, uint32_t player);                       /* 0x4F7B30 (slot 4, ret 8) */
     static int32_t Constant2();                                                   /* 0x4F7790 (slot 0, ret 4) */
+    /* 0x4FBBB0 (stdcall, one stack argument: the kind-8 entry; ret 4; the original overwrites ecx before reading it, so it is not a
+       this): the high word of the first dword of the 20-byte record 0x9040FC + 20 * id, where id is the word at 0x681DFC[tile] and tile
+       is the entry's packed position at +0x4C (y * map width + x). */
+    static uint32_t EntryRecordHighWord(const game::simulation::CBuilding *entry);
     static int32_t Lookup48(const void *object);                                  /* 0x4F9140 (slot 34, ret 4) */
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
@@ -320,6 +324,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot37(game::ecosector::CEcoManager *self, 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot38(game::ecosector::CEcoManager *self, const void *record, uint32_t argument); /* 0x4F91E0 (slot 38, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(game::ecosector::CEcoManager *self, const void *record, uint32_t argument); /* 0x4F91A0 (slot 36, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot24(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8AA0 (slot 24, ret 8) */
+uint32_t CC_STDCALL S4R_CEcoManager_EntryRecordHighWord(const game::simulation::CBuilding *entry); /* 0x4FBBB0 (stdcall, ret 4) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, void *vector); /* 0x4F9270 (slot 40, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F9200 (slot 39, ret 8) */
 uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */

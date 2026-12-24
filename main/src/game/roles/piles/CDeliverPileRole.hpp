@@ -30,6 +30,10 @@ public:
     /* the size of the object the factory allocates (the role has no fields of its own) */
     static constexpr uint32_t kAllocationSize = 8;
 
+    /* 0x419850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */
+    CDeliverPileRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x4198D0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62772C) */
     int TypeId();
 
@@ -79,5 +83,6 @@ void CC_THISCALL S4R_CDeliverPileRole_Stop(game::roles::piles::CDeliverPileRole 
 void CC_THISCALL S4R_CDeliverPileRole_Restart(game::roles::piles::CDeliverPileRole *self, game::simulation::CPile *pile);
 game::roles::piles::CDeliverPileRole *CC_THISCALL S4R_CDeliverPileRole_ScalarDeleting(game::roles::piles::CDeliverPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CDeliverPileRole_BaseDestructor(game::roles::piles::CDeliverPileRole *self);
+game::roles::piles::CDeliverPileRole *CC_THISCALL S4R_CDeliverPileRole_ConstructForLoad(game::roles::piles::CDeliverPileRole *self, void *stream); /* 0x419850 (ret 4; returns this) */
 
 #endif

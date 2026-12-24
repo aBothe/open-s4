@@ -1,6 +1,6 @@
 /* CDeliverPileRole.cpp - CDeliverPileRole (CDeliverPileRole.hpp): 0x4198D0 (TypeId), 0x419910 (Save), 0x419A20 (ReleaseTarget),
    0x419940 (Attach), 0x4199B0 (DeliverStep), 0x419960 (Stop), 0x419980 (Restart), 0x4198E0 (ScalarDeleting), 0x419900 (BaseDestructor).
-   Not rebuilt: the stream constructor 0x419850 (it reads the version and throws the game's exception otherwise). */
+   Rebuilt: the stream constructor 0x419850 (ConstructForLoad) (it reads the version and throws the game's exception otherwise). */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/piles/CDeliverPileRole.hpp"
@@ -12,6 +12,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/tasks/TaskEntryList.hpp"
@@ -182,4 +184,28 @@ CC_THISCALL void S4R_CDeliverPileRole_BaseDestructor(game::roles::piles::CDelive
 {
     self->BaseDestructor();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x419850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first;
+   the unwind action is IPileRole::SetVtableOnly (0x4193D0). */
+game::roles::piles::CDeliverPileRole *game::roles::piles::CDeliverPileRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadBase(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::piles::CDeliverPileRole *CC_THISCALL S4R_CDeliverPileRole_ConstructForLoad(game::roles::piles::CDeliverPileRole *self, void *stream)
+{
+    game::roles::piles::CDeliverPileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

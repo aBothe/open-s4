@@ -4,6 +4,8 @@
    CObjectList, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
 #include "s4.h"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -129,4 +131,28 @@ CC_THISCALL void S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSit
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x419650 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first;
+   the unwind action is IPileRole::SetVtableOnly (0x4193D0). */
+game::roles::piles::CBuildingSitePileRole *game::roles::piles::CBuildingSitePileRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadBase(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole_ConstructForLoad(game::roles::piles::CBuildingSitePileRole *self, void *stream)
+{
+    game::roles::piles::CBuildingSitePileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

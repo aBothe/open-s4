@@ -15,6 +15,7 @@ struct CEcoTreeNode {
     uint32_t Child(int32_t index) const;               /* 0x4FDEE0 (thiscall, ret 4): children[index], 0 when index is out of 0..ChildCount() */
     uint32_t NonNullChildCount() const;               /* 0x4FDE90 (thiscall, ret 0): how many of the children are non-null */
     int32_t FirstNullChildIndex() const;              /* 0x4FDFD0 (thiscall, ret 0): index of the first child that is 0, -1 when none */
+    uint32_t Unknown5C() const;                       /* 0x4FDED0 (thiscall, ret 0): the dword at +0x5C (CountByKind kind 0x10 sums it) */
     void ReadKey(uint32_t *a, uint32_t *b) const;     /* 0x4FD9D0 (thiscall, two arguments, ret 8): stores key0 and key1 through the two out pointers */
     int32_t FindChild(uint32_t a, uint32_t b) const;  /* 0x4FDF60 (thiscall, two arguments, ret 8): index of the first non-null child whose key equals (a, b); -1 when none */
     /* 0x4FDF10 (thiscall, one stack argument: the index; ret 4; returns al): when Child(index) is zero, false and nothing else. Otherwise
@@ -37,12 +38,14 @@ struct CEcoTreeNode {
     uint32_t unknown44;                                /* +0x44: zeroed by Destroy */
     uint32_t unknown48;                                /* +0x48: zeroed by Destroy */
     uint32_t children[4];                              /* +0x4C: the four child pointers */
+    uint32_t unknown5C;                                /* +0x5C: read by 0x4FDED0 (Unknown5C); meaning not known */
 };
 
 static_assert(offsetof(CEcoTreeNode, key0) == 0x00, "CEcoTreeNode::key0");
 static_assert(offsetof(CEcoTreeNode, key1) == 0x04, "CEcoTreeNode::key1");
 static_assert(offsetof(CEcoTreeNode, buffer40) == 0x40, "CEcoTreeNode::buffer40");
 static_assert(offsetof(CEcoTreeNode, children) == 0x4C, "CEcoTreeNode::children");
+static_assert(offsetof(CEcoTreeNode, unknown5C) == 0x5C, "CEcoTreeNode::unknown5C");
 
 } /* namespace game::ecosector */
 
@@ -52,6 +55,7 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_NonNullChildCount(const game::ecosector::C
 int32_t CC_THISCALL S4R_CEcoTreeNode_FirstNullChildIndex(const game::ecosector::CEcoTreeNode *self);
 void CC_THISCALL S4R_CEcoTreeNode_ReadKey(const game::ecosector::CEcoTreeNode *self, uint32_t *a, uint32_t *b);
 int32_t CC_THISCALL S4R_CEcoTreeNode_FindChild(const game::ecosector::CEcoTreeNode *self, uint32_t a, uint32_t b);
+uint32_t CC_THISCALL S4R_CEcoTreeNode_Unknown5C(const game::ecosector::CEcoTreeNode *self); /* 0x4FDED0 (ret 0) */
 void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self); /* 0x4FD920 (ret 0) */
 bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *self, int32_t index); /* 0x4FDF10 (ret 4) */
 

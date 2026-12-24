@@ -223,6 +223,11 @@ uint32_t CAIWatchTowers::NextUsed(uint32_t from)
     return 0;
 }
 
+/* 0x5182B0 (stdcall, two stack arguments: index, flags; ret 8): the no-op callback. The original does nothing. */
+void CAIWatchTowers::NoOpCallback(uint32_t, uint32_t)
+{
+}
+
 } /* namespace game::ai::entities */
 
 /* 0x518180: thunk to CAIWatchTowers::Init */
@@ -361,4 +366,11 @@ game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal(
     game::ai::entities::CAIWatchTowers *const result = game::ai::entities::CAIWatchTowers::ConstructGlobal();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x5182B0: the no-op callback (stdcall, two stack arguments; ret 8) */
+void CC_STDCALL S4R_CAIWatchTowers_NoOpCallback(uint32_t index, uint32_t flags)
+{
+    game::ai::entities::CAIWatchTowers::NoOpCallback(index, flags);
+    S4R_NO_TAIL_JUMP();
 }

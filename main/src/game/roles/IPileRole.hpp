@@ -16,6 +16,7 @@
 /* IPileRole.cpp */
 
 namespace msvc6 {
+class IStream;
 class OStream;
 }
 
@@ -82,6 +83,11 @@ public:
     /* 0x4193D0, 0x419490, 0x419700 and 0x41C4D0 (thiscall, no arguments; ret 0): the base-part store of the interface.
        Each stores the vptr only; the four pile constructors (base parts of the derived pile roles) call them. */
     void SetVtableOnly();
+
+    /* 0x41BE40 (thiscall, one argument: the stream; ret 4; returns this): the base part of the load. The vptr (0x5C3708) is
+       stored first; then the version (an unsigned int, must be 1; else the invalid-map exception) and the word at +0x04. The
+       pile role constructors (ConstructForLoad) call it first. */
+    IPileRole *LoadBase(msvc6::IStream &stream);
 
     /* 0x41BE90 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The stamp (0x408740: ' ', the
        slot 0 value, ' '), then ' ' 1 ' ', then ' ' and the word at +0x04 as an unsigned short and ' '. The derived pile roles
@@ -181,6 +187,7 @@ uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void
 game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self);
 void CC_THISCALL S4R_IPileRole_Dump(game::roles::IPileRole *self, void *stream); /* 0x41BE90 */
+game::roles::IPileRole *CC_THISCALL S4R_IPileRole_LoadBase(game::roles::IPileRole *self, void *stream); /* 0x41BE40 (ret 4; returns this) */
 
 void CC_THISCALL S4R_IPileRole_NoOpSlot7(game::roles::IPileRole *self, int32_t unused); /* 0x4193A0 */
 void CC_THISCALL S4R_IPileRole_NoOpSlot10(game::roles::IPileRole *self, int32_t unused); /* 0x4193F0 */

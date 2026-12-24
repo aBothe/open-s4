@@ -296,6 +296,19 @@ void CC_THISCALL S4R_CEcoSectorManager_Update(CEcoSectorManager *self) { self->U
 void CC_THISCALL S4R_CEcoSectorManager_Step(CEcoSectorManager *self) { self->Step(); }
 int CC_THISCALL S4R_CEcoSectorManager_Value(CEcoSectorManager *self, int player) { return self->Value(player); }
 
+/* 0x4B9660 (stdcall, one stack argument; ret 4): the original loads the registry (0x779890) into ecx itself and returns the value */
+int CEcoSectorManager::ValueOfInstance(int player)
+{
+    return Instance().Value(player);
+}
+
+int CC_STDCALL S4R_CEcoSectorManager_ValueOfInstance(int player)
+{
+    const int result = CEcoSectorManager::ValueOfInstance(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* ------------------------------------------------------------------------ */
 /* the registry part: slots (sectors by index), base values, ids             */
 /* ------------------------------------------------------------------------ */

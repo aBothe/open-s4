@@ -7,12 +7,15 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
 class CRomanCatapult {
 public:
+    /* 0x4645C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
+       runs first; then the kind's vtable 0x5C9E5C at +0x00, the mixin vtable 0x5C9E44 at the mixin (+0xB0), and the version (must be 1). */
+    CRomanCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the kind's
        vtable 0x005C9E5C goes to +0 and the mixin vtable 0x005C9E44 to +0xB0. */
@@ -44,5 +47,6 @@ void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRoman
 
 void CC_THISCALL S4R_CRomanCatapult_Dump(game::simulation::CRomanCatapult *self, void *stream); /* 0x464650 (thiscall, ret 4) */
 void CC_CDECL S4R_CRomanCatapult_FreeBlock_4646F0(void *block); /* 0x4646F0 (cdecl, ret 0) */
+game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoad(game::simulation::CRomanCatapult *self, void *stream); /* 0x4645C0 (ret 4; returns this) */
 
 #endif

@@ -32,6 +32,10 @@ public:
        *yScale becomes (height - 1) / *fit first. */
     void Draw(bool labelFirst, const float *fit);
 
+    /* the axis marks of a graph (0x568700, 0x569D50, 0x56B530; the same body with other constants): grey lines every 20 pixels
+       through LineDDA with the callback plot. width and height are the floats of the graph's image (299.0 and 179.0). */
+    static void DrawAxisMarks(float width, float height, const void *plot);
+
 private:
     int32_t Value(int32_t sample) const { return table[(row + *series) * 16 + sample]; }
     int32_t ValueY(int32_t value) const;

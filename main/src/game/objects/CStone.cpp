@@ -10,6 +10,9 @@
 #include "game/objects/BuildOverRule.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -164,4 +167,51 @@ void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x412760 (thiscall, four stack arguments: the source, the id, x, y; ret 0x10; returns this): the constructor from a deco object.
+   The interface constructor 0x40D770 runs first on the source (its record), then the vptr, the job word at +0x26 (GfxObjectFirstJob,
+   0x586030, of the type at +0x0C) and the health byte copied from the source. Nothing after the interface constructor can throw
+   (GfxObjectFirstJob is a lookup), so the rebuild has no unwind guard here. */
+game::simulation::CStone *game::simulation::CStone::Construct(const CDecoObject *source, int id, int x, int y)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
+    vtbl = STONE_VTBL;
+    deco->word26 = (uint16_t)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type); /* 0x586030 */
+    health = source->health;
+    return this;
+}
+
+game::simulation::CStone *CC_THISCALL S4R_CStone_Construct(game::simulation::CStone *self, const game::simulation::CDecoObject *source, int id, int x, int y)
+{
+    game::simulation::CStone *result = self->Construct(source, id, x, y);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x10 of this function */
+    return result;
+}
+
+/* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
+   runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr and the
+   version (must be 1; else the invalid-map exception). */
+game::simulation::CStone *game::simulation::CStone::ConstructForLoad(msvc6::IStream &stream)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceLoad(stream);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = STONE_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructForLoad(game::simulation::CStone *self, void *stream)
+{
+    game::simulation::CStone *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

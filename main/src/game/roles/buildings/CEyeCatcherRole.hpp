@@ -42,6 +42,12 @@ public:
     static uint8_t &StatByteE() { return GAME_VAR(uint8_t, 0x00794656); } /* +0xE: 0xFF */
     static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794657); } /* +0xF: CountOf(player, type, 0) */
     static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794658); } /* +0x10: CountOf(player, type, 1) */
+    /* the vtable of the class (RTTI CEyeCatcherRole); the load constructor stores it */
+    static constexpr uintptr_t kVtable = 0x005C498C;
+    /* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) first, then the vptr and the version (must be 1). */
+    CEyeCatcherRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
     int TypeId();
 
@@ -123,5 +129,7 @@ void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatc
 void CC_THISCALL S4R_CEyeCatcherRole_StepAndDraw(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
 void CC_THISCALL S4R_CEyeCatcherRole_Slot6(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object);
 void CC_THISCALL S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherRole *self, game::simulation::ObjectBase *object, uint8_t flag); /* 0x42FB40 (ret 8) */
+
+game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ConstructForLoad(game::roles::buildings::CEyeCatcherRole *self, void *stream); /* 0x42F970 (ret 4; returns this) */
 
 #endif

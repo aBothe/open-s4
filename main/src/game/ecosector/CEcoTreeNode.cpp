@@ -148,6 +148,19 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_Child(const game::ecosector::CEcoTreeNode 
     return self->Child(index);
 }
 
+/* 0x4FDED0 (thiscall, no arguments; ret 0): the dword at +0x5C of the node (a single load in the original) */
+uint32_t game::ecosector::CEcoTreeNode::Unknown5C() const
+{
+    return unknown5C;
+}
+
+uint32_t CC_THISCALL S4R_CEcoTreeNode_Unknown5C(const game::ecosector::CEcoTreeNode *self)
+{
+    const uint32_t result = self->Unknown5C();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 uint32_t CC_THISCALL S4R_CEcoTreeNode_NonNullChildCount(const game::ecosector::CEcoTreeNode *self)
 {
     return self->NonNullChildCount();

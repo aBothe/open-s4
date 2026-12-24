@@ -35,6 +35,11 @@ public:
        calls CMilitaryBuildingRole::Dump (0x431F90) with the same arguments. */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load). Calls the
+       military role's stream constructor (0x431D70, original) with the same object and stream, then stores the castle's vptr (0x5C4A94).
+       The original's frame has no unwind action. */
+    CCastleRole *ConstructFromStream(msvc6::IStream &stream);
+
     /* 0x425870 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
        with bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CCastleRole *ScalarDeleting(unsigned flags);
@@ -124,5 +129,6 @@ void CC_THISCALL S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *s
 void CC_THISCALL S4R_CCastleRole_StepAndDraw(game::roles::buildings::CCastleRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42DA30 */
 void CC_THISCALL S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj);
 int CC_THISCALL S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int n);
+game::roles::buildings::CCastleRole *CC_THISCALL S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream); /* 0x42D990 */
 
 #endif

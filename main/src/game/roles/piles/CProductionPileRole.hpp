@@ -29,6 +29,10 @@ public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD0); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CProductionPileRole); stored by the pile role factory 0x41B4D0 */
     static constexpr uintptr_t kVtable = 0x005C3C20;
+
+    /* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */
+    CProductionPileRole *ConstructForLoad(msvc6::IStream &stream);
     /* the size of the object the factory allocates (the role has no fields of its own) */
     static constexpr uint32_t kAllocationSize = 8;
 
@@ -79,5 +83,7 @@ void CC_THISCALL S4R_CProductionPileRole_ProduceStep(game::roles::piles::CProduc
 void CC_THISCALL S4R_CProductionPileRole_HalveCounter(game::roles::piles::CProductionPileRole *self, int unused, int *counter);
 game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ScalarDeleting(game::roles::piles::CProductionPileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CProductionPileRole_BaseDestructor(game::roles::piles::CProductionPileRole *self);
+
+game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ConstructForLoad(game::roles::piles::CProductionPileRole *self, void *stream); /* 0x41C0F0 (ret 4; returns this) */
 
 #endif

@@ -31,6 +31,8 @@
 #include "game/CGameType.hpp"
 #include "util/CRandom.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -338,4 +340,28 @@ CFleeRole *CFleeRole::Construct()
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self)
 {
     return self->Construct();
+}
+
+/* 0x449CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs first;
+   its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7000 and the version (must be 1). */
+game::roles::settlers::CFleeRole *game::roles::settlers::CFleeRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = (void *)0x005C7000;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_ConstructForLoad(game::roles::settlers::CFleeRole *self, void *stream)
+{
+    game::roles::settlers::CFleeRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

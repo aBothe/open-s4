@@ -2,10 +2,12 @@
    0x4194D0 (slot 9, Attach), 0x419530 (slot 10), 0x419570 (slot 12), 0x419590 (slot 13), 0x419430 / 0x419440 / 0x419450
    (slots 15 to 17), 0x4195B0 (slot 18), 0x419470 (slot 19, the scalar deleting destructor).
    0x4194A0 (slot 1, Dump: IPileRole::Dump, then ' ' 1 ' ').
-   Not rebuilt yet (original code): the load constructor (0x419320).
+   The load constructor (0x419320, ConstructForLoad) is rebuilt too.
    The pile helpers 0x41A690, 0x41AA00, 0x41AA50 and the trade role's 0x41C050 are the original's. */
 #include "s4.h"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CAnyWherePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
@@ -225,4 +227,28 @@ CC_THISCALL void S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRol
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x419320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The base part (IPileRole::LoadBase,
+   0x41BE40) runs first; its unwind action is IPileRole::SetVtableOnly (0x4193D0), run when a throw passes the rest of the body. */
+game::roles::piles::CAnyWherePileRole *game::roles::piles::CAnyWherePileRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadBase(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ConstructForLoad(game::roles::piles::CAnyWherePileRole *self, void *stream)
+{
+    game::roles::piles::CAnyWherePileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

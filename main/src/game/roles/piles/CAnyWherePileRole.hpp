@@ -28,6 +28,10 @@ public:
     /* the vtable of the class (RTTI CAnyWherePileRole); the factory case 0x41B2E0 stores it */
     static constexpr uintptr_t kVtable = 0x005C36B4;
 
+    /* 0x419320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */
+    CAnyWherePileRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x419460 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6276C4) */
     int TypeId();
 
@@ -107,5 +111,6 @@ void CC_THISCALL S4R_CAnyWherePileRole_NoOpSlot8(game::roles::piles::CAnyWherePi
 uint32_t CC_THISCALL S4R_CAnyWherePileRole_Slot18(game::roles::piles::CAnyWherePileRole *self, void *a, void *b);
 game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ScalarDeleting(game::roles::piles::CAnyWherePileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CAnyWherePileRole_Dump(game::roles::piles::CAnyWherePileRole *self, void *stream); /* 0x4194A0 */
+game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ConstructForLoad(game::roles::piles::CAnyWherePileRole *self, void *stream); /* 0x419320 (ret 4; returns this) */
 
 #endif

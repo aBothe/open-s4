@@ -4,6 +4,8 @@
  */
 #include "s4.h"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CRomanCatapult.hpp"
 #include "util/BlockPool.hpp"
@@ -103,4 +105,31 @@ game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game:
     self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
+}
+
+/* 0x4645C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Roman kind. CCatapult::ConstructForLoad
+   (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
+   vtable, and the version (must be 1; else the invalid-map exception). */
+game::simulation::CRomanCatapult *game::simulation::CRomanCatapult::ConstructForLoad(msvc6::IStream &stream)
+{
+    CCatapult *base = reinterpret_cast<CCatapult *>(this);
+    base->ConstructForLoad(stream);
+
+    msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9E5Cu);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005C9E44u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_ConstructForLoad(game::simulation::CRomanCatapult *self, void *stream)
+{
+    game::simulation::CRomanCatapult *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

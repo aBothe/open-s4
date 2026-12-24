@@ -27,6 +27,9 @@ public:
     /* 0x449C20 (fastcall: this in ecx; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then the
        vtable 0x5C7000 at +0x00 */
     CFleeRole *Construct();
+    /* 0x449CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
+       first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7000 at +0x00 and the version (must be 1). */
+    CFleeRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x449C50 (slot 18, thiscall, no arguments; ret 0): the role id of the flee role (0x12) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::FLEE); }
@@ -110,6 +113,7 @@ bool CC_THISCALL S4R_CFleeRole_Slot15(game::roles::settlers::CFleeRole *self, vo
 bool CC_THISCALL S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self);
 void CC_THISCALL S4R_CFleeRole_Dump(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449D20 */
+game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_ConstructForLoad(game::roles::settlers::CFleeRole *self, void *stream); /* 0x449CA0 (ret 4; returns this) */
 void CC_THISCALL S4R_CFleeRole_FleeSearch(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler); /* 0x449DD0, ret 4 */
 bool CC_CDECL S4R_CFleeRole_FindCellNearSector(int player, int32_t *x, int32_t *y); /* 0x51E100, cdecl, ret 0 */
 

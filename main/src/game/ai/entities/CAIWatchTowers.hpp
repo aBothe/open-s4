@@ -42,6 +42,9 @@ public:
     /* 0x517FB0 (static, thiscall: ecx = the entry, one stack argument; ret 4): the second dword's low 24 bits become value (the top
        byte is kept; value is OR-ed in unmasked). */
     static void SetEntryValue(void *entry, uint32_t value);
+    /* 0x5182B0 (stdcall, two stack arguments: index, flags; ret 8): the no-op callback. It does nothing; the tick calls the callback
+       when an entry's flags have bit 1, and nothing reads its result. */
+    static void NoOpCallback(uint32_t index, uint32_t flags);
     /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global at 0x807380 through 0x518160 */
     static CAIWatchTowers *ConstructGlobal();
     /* the global object at 0x807380 (built by ConstructGlobal) */
@@ -71,6 +74,7 @@ static_assert(offsetof(game::ai::entities::CAIWatchTowers, cursor) == 0x334, "CA
 static_assert(offsetof(game::ai::entities::CAIWatchTowers, counter) == 0x338, "CAIWatchTowers layout");
 
 /* hook entry points (the rebuilt code of CAIWatchTowers.cpp; thiscall, with the stack arguments of each slot) */
+void CC_STDCALL S4R_CAIWatchTowers_NoOpCallback(uint32_t index, uint32_t flags);                                             /* 0x5182B0 (stdcall, ret 8) */
 void CC_THISCALL S4R_CAIWatchTowers_Init(game::ai::entities::CAIWatchTowers *self);                                          /* 0x518180 (slot 0, ret 0) */
 void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(game::ai::entities::CAIWatchTowers *self);                                     /* 0x5181B0 (slot 1, ret 0) */
 void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(game::ai::entities::CAIWatchTowers *self, uint32_t suppressed);    /* 0x5182C0 (slot 2, ret 4) */

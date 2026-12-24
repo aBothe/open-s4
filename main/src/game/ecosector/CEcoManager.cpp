@@ -71,6 +71,7 @@
 #include "game/ecosector/EcoMapArea.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
@@ -622,6 +623,21 @@ const game::simulation::CBuilding *CEcoManager::KindEightObject(uint32_t id)
     if (object == 0 || object->kind != game::simulation::ObjectKind::Building)
         return 0;
     return static_cast<const game::simulation::CBuilding *>(object);
+}
+
+/* 0x4FBBB0 (stdcall, one stack argument: the kind-8 entry; ret 4). The original's first instruction loads its argument into ecx, so the
+   caller's ecx is not read. The tile index of the entry's packed position at +0x4C is y * width + x (as 0x420290 gives it, with the
+   map width of Landscape). The word of that tile in the table at 0x681DFC selects a 20-byte record at 0x9040FC; the result is the high
+   word of the record's first dword. */
+uint32_t CEcoManager::EntryRecordHighWord(const game::simulation::CBuilding *entry)
+{
+    const uint32_t packed = static_cast<uint32_t>(entry->point4C);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t tile = (static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * width) + (packed & 0xFFFFu);
+    const uint32_t id = game::map::Landscape::Get().TileIds()[tile];
+    const uint32_t *const records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
+    const uint32_t firstDword = records[id * 5u]; /* 20 bytes per record */
+    return firstDword >> 16;
 }
 
 /* 0x4F9200 (slot 39, thiscall, two stack arguments: the object and arg2; ret 8): the vtable call on the object (+0x80, with this
@@ -2210,6 +2226,14 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+/* 0x4FBBB0: the entry test (stdcall, one stack argument; ret 4) */
+uint32_t CC_STDCALL S4R_CEcoManager_EntryRecordHighWord(const game::simulation::CBuilding *entry)
+{
+    const uint32_t result = game::ecosector::CEcoManager::EntryRecordHighWord(entry);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)

@@ -11,6 +11,14 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/SPlayerBlock.hpp"
+
+namespace {
+
+/* 0x5D78D8: an array of five pointers, one per race (index = CPlayerInfo::race); each points at a table of dwords */
+constexpr uintptr_t kRaceSeedTables = 0x005D78D8;
+
+} /* namespace */
 
 /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
 void game::CPlayerManager::SetVtableOnly()
@@ -71,13 +79,39 @@ void CPlayerManager::ResetFlags()
     QueryDone() = 0;
 }
 
-/* 0x4B6E20 (cdecl, no arguments; ret 0): the count is read once, then the original 0x4B6D90 runs for players 1 to count
+/* 0x4B6E20 (cdecl, no arguments; ret 0): the count is read once, then InitPlayerBlock runs for players 1 to count
    (signed compare, as the listing's jle). */
 void CPlayerManager::InitPlayerBlocks()
 {
     const int count = NumPlayers();
     for (int player = 1; player <= count; ++player)
-        reinterpret_cast<void (CC_CDECL *)(int)>(0x004B6D90)(player);
+        InitPlayerBlock(player);
+}
+
+/* 0x4B6D90 (cdecl, one argument: the player; ret 0). The player must be 1 to NumPlayers (unsigned compare, as the listing's jae).
+ * The table of the player's race is one of five pointers at kRaceSeedTables; its dwords 2 to 9 are the seeds of seqA. */
+void CPlayerManager::InitPlayerBlock(int player)
+{
+    if (static_cast<uint32_t>(player - 1) >= static_cast<uint32_t>(NumPlayers()))
+        return;
+    game::SPlayerBlock &block = GameData(player).block08;
+    block.Init();
+    block.word00 |= 1;
+    const uint32_t race = static_cast<uint32_t>(Info(player).race);
+    if (race >= 5)
+        return;
+    const uint32_t *const *const raceTables = reinterpret_cast<const uint32_t *const *>(kRaceSeedTables);
+    const uint32_t *const seeds = raceTables[race];
+    uint32_t key = 0x93476345u;
+    for (int k = 0; k < 8; ++k) {
+        int32_t seed = static_cast<int32_t>(seeds[2 + k]);
+        if (seed < 1)
+            seed = 1;
+        else if (seed > 1000)
+            seed = 1000;
+        block.seqA[k] = key ^ static_cast<uint32_t>(seed);
+        key -= 0x6CB89CBBu;
+    }
 }
 
 /* 0x4F13F0 (cdecl, no arguments; ret 0; bool in al): the checks in the order of the listing. */
@@ -137,6 +171,13 @@ void CC_CDECL S4R_CPlayerManager_ResetFlags()
 void CC_CDECL S4R_CPlayerManager_InitPlayerBlocks()
 {
     game::CPlayerManager::InitPlayerBlocks();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B6D90 (cdecl, one argument: the player; ret 0) */
+void CC_CDECL S4R_CPlayerManager_InitPlayerBlock(int player)
+{
+    game::CPlayerManager::InitPlayerBlock(player);
     S4R_NO_TAIL_JUMP();
 }
 

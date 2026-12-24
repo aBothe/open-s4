@@ -279,6 +279,7 @@ void CC_THISCALL S4R_CStateGame_Begin(CStateGame *self)
 }
 void CC_THISCALL S4R_CStateGame_ZoomUp(CStateGame *self, int steps) { self->ZoomUp(steps); }
 void CC_THISCALL S4R_CStateGame_ZoomDown(CStateGame *self, int steps) { self->ZoomDown(steps); }
+double CC_THISCALL S4R_CStateGame_ZoomScale(CStateGame *self) { const double r = self->ZoomScale(); S4R_NO_TAIL_JUMP(); return r; }
 void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self) { self->ResetViewRect(); }
 void CC_THISCALL S4R_CStateGame_BorderScroll(CStateGame *self) { self->BorderScroll(); }
 uint8_t CC_THISCALL S4R_CStateGame_TogglePause(CStateGame *self) { return self->TogglePause(); }

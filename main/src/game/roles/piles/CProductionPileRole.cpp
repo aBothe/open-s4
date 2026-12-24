@@ -1,6 +1,6 @@
 /* CProductionPileRole.cpp - CProductionPileRole (CProductionPileRole.hpp): 0x41B450 (TypeId), 0x41C170 (Save), 0x41C240
    (CountStatistics), 0x41C1A0 (Attach), 0x41C1D0 (ProduceStep), 0x41C230 (HalveCounter), 0x41B460 (ScalarDeleting), 0x41B480
-   (BaseDestructor). Not rebuilt: the stream constructor 0x41C0F0 (it reads the version and throws the game's exception otherwise). */
+   (BaseDestructor). Rebuilt: the stream constructor 0x41C0F0 (ConstructForLoad) (it reads the version and throws the game's exception otherwise). */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -11,6 +11,8 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -157,4 +159,28 @@ CC_THISCALL void S4R_CProductionPileRole_BaseDestructor(game::roles::piles::CPro
 {
     self->BaseDestructor();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41C0F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IPileRole::LoadBase (0x41BE40) runs first;
+   the unwind action is IPileRole::SetVtableOnly (0x4193D0). */
+game::roles::piles::CProductionPileRole *game::roles::piles::CProductionPileRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadBase(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::piles::CProductionPileRole *CC_THISCALL S4R_CProductionPileRole_ConstructForLoad(game::roles::piles::CProductionPileRole *self, void *stream)
+{
+    game::roles::piles::CProductionPileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

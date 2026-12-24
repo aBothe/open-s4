@@ -239,17 +239,18 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
     return result;
 }
 
-/* 0x4B7940 (cdecl, one player argument; returns the number in eax; not rebuilt) */
-#define ScriptPlayerNumber ((int (CC_CDECL *)(int))0x004B7940)
+/* 0x4B7940 (cdecl, one player argument): a bare ret in this build, so the eax of its caller still holds the player */
+#define ScriptPlayerNumber ((void (CC_CDECL *)(int))0x004B7940)
 
-/* 0x485F00 (cdecl, arg1; plain ret; eax is the result of 0x4B7940): 0x4B7940(arg1) */
+/* 0x485F00 (cdecl, arg1; plain ret; eax stays the player): 0x4B7940(arg1) */
 int CC_CDECL S4R_LuaCall4B7940(void)
 {
     SLuaHolder *holder = CurrentHolder();
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
     const int player = (int)lua_tonumber(lua_getparam(1));
-    return ScriptPlayerNumber(player);
+    ScriptPlayerNumber(player);
+    return player;
 }
 
 }

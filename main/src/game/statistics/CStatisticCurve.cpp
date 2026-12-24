@@ -3,6 +3,7 @@
 #include "s4.h"
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "util/Ftol.hpp"
 #include "game/GuiStrings.hpp"
 #include "Win32Imports.h"
@@ -131,6 +132,32 @@ void CStatisticCurve::Draw(bool labelFirst, const float *fit)
         Point(sample, column, prevX, prevY);
     for (int32_t sample = *samples - 1; sample > *newest; --sample, --column)
         Point(sample, column, prevX, prevY);
+}
+
+/* the axis marks of a statistic graph: 0x568700 (the local graph, width 299 at 0x6029F8, height 179 at 0x6029FC), 0x569D50 (panel
+ * 0x4B: the floats at 0x602AE8 and 0x602AEC) and 0x56B530 (panel 0x1C: 0x602BC4 and 0x602BC8). The same body in all three.
+ * The colour is ConvertRgbToHicol (50, 100, 50). Vertical lines: x = 20, 40, ... from y = 0 to (int)height, while width + 1 > x.
+ * Horizontal lines: y = 20, 40, ... from x = 0 to (int)width, while y < height. The entry tests are width + 1 > 20 and 20 < height.
+ * The line callback is the graph's LineDDA plotter (plot). */
+void CStatisticCurve::DrawAxisMarks(float width, float height, const void *plot)
+{
+    const uint32_t colour = engine::IGfxEngine::ConvertRgbToHicol(0x32, 0x64, 0x32);
+    const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
+    const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
+    if (width + unit > origin) {
+        int x = 20;
+        do {
+            winapi::gdi32::LineDDA(x, 0, x, static_cast<int32_t>(height), plot, colour);
+            x += 20;
+        } while (width + unit > static_cast<float>(x));
+    }
+    if (origin < height) {
+        int y = 20;
+        do {
+            winapi::gdi32::LineDDA(0, y, static_cast<int32_t>(width), y, plot, colour);
+            y += 20;
+        } while (static_cast<float>(y) < height);
+    }
 }
 
 } /* namespace game::statistics */

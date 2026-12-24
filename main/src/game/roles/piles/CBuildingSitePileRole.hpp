@@ -26,6 +26,10 @@ public:
     /* the vtable of the class (RTTI CBuildingSitePileRole); the factory case 0x41B3D8 stores it */
     static constexpr uintptr_t kVtable = 0x005C3830;
 
+    /* 0x419650 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */
+    CBuildingSitePileRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x4196D0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x627700) */
     int TypeId();
 
@@ -74,5 +78,7 @@ void CC_THISCALL S4R_CBuildingSitePileRole_Slot16(game::roles::piles::CBuildingS
 void CC_THISCALL S4R_CBuildingSitePileRole_Slot17(game::roles::piles::CBuildingSitePileRole *self, game::simulation::CPile *pile);
 game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole_ScalarDeleting(game::roles::piles::CBuildingSitePileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CBuildingSitePileRole_Dump(game::roles::piles::CBuildingSitePileRole *self, void *stream); /* 0x419710 */
+
+game::roles::piles::CBuildingSitePileRole *CC_THISCALL S4R_CBuildingSitePileRole_ConstructForLoad(game::roles::piles::CBuildingSitePileRole *self, void *stream); /* 0x419650 (ret 4; returns this) */
 
 #endif

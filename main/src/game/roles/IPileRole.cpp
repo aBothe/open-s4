@@ -8,6 +8,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/CellObjectList.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -187,6 +188,28 @@ CC_THISCALL void S4R_IPileRole_SetVtableOnly(game::roles::IPileRole *self)
 {
     self->SetVtableOnly();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41BE40 (thiscall, one argument: the stream; ret 4; returns this): the base part of the load (see IPileRole.hpp). The vptr is
+   stored first, then the version (an unsigned int, must be 1; else the invalid-map exception), then the word at +0x04 as an
+   unsigned short. */
+game::roles::IPileRole *game::roles::IPileRole::LoadBase(msvc6::IStream &stream)
+{
+    StoreVtable<game::roles::IPileRole::kVtable>(this);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (&savedWord);
+    return this;
+}
+
+game::roles::IPileRole *CC_THISCALL S4R_IPileRole_LoadBase(game::roles::IPileRole *self, void *stream)
+{
+    game::roles::IPileRole *result = self->LoadBase(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x4193F0 (virtual slot 10; thiscall, one argument; ret 4): a no-op */

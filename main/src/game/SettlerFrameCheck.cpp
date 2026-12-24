@@ -24,11 +24,17 @@ struct JobNameEntry {
 };
 static_assert(sizeof(JobNameEntry) == 8, "JobNameEntry");
 
-/* 0x4F31A0 (cdecl; one stack argument; plain ret): the name of a job index from the table at 0x5EA05C, "<INVALID>" for an index
- * of 0x16F or more (unsigned compare) */
-using SettlerJobNameFn = const char *(CC_CDECL *)(uint32_t job);
-
 } // namespace
+
+/* 0x4F31A0 (cdecl; one stack argument; plain ret): the name of a job index from the table at 0x5EA05C, "<INVALID>" (0x5F4350) for an
+ * index of 0x16F or more (unsigned compare) */
+const char *CC_CDECL S4R_SettlerJobName(uint32_t job)
+{
+    if (job >= static_cast<uint32_t>(kJobCount))
+        return reinterpret_cast<const char *>(static_cast<uintptr_t>(0x005F4350u));
+    /* the table is read from its first name pointer, 0x5EA05C, so the entries of JobNameEntry start 4 bytes before it */
+    return reinterpret_cast<const JobNameEntry *>(static_cast<uintptr_t>(0x005EA058u))[job].name;
+}
 
 /* 0x4E0470 (see the header) */
 bool CC_CDECL S4R_CheckGfxSettlerFrames()
@@ -62,7 +68,7 @@ bool CC_CDECL S4R_CheckGfxSettlerFrames()
                     continue;
                 /* the race name first, then the job name, as the original calls them */
                 const char *const raceName = game::RaceName::Of(static_cast<uint32_t>(race));
-                const char *const jobName  = ((SettlerJobNameFn)0x004F31A0)(static_cast<uint32_t>(job));
+                const char *const jobName  = S4R_SettlerJobName(static_cast<uint32_t>(job));
                 BBSupportTracePrintF(2, "Direction %i of settler walk job %i (%s) of race %i (%s) has %u frames instead of 13 frames!",
                                      dir, job, jobName, race, raceName, frames);
                 ok = false;

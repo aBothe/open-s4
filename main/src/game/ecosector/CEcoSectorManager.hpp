@@ -28,6 +28,9 @@ public:
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */
+    /* 0x4B9660 (stdcall, one stack argument; ret 4): Instance().Value(player). The original loads the registry into ecx itself, so the
+       caller's ecx is not read. */
+    static int ValueOfInstance(int player);
 
     int           Count(int owner);                        /* 0x49ff70: ids[owner].Size() */
     int           Base(int player);                        /* 0x4a1600: base[player] (0 outside 1..8) */
@@ -124,6 +127,7 @@ void CC_CDECL S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify(uint32_t go
 void CC_THISCALL S4R_CEcoSectorManager_Update(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(game::ecosector::CEcoSectorManager *self);
 int  CC_THISCALL S4R_CEcoSectorManager_Value(game::ecosector::CEcoSectorManager *self, int player);
+int  CC_STDCALL S4R_CEcoSectorManager_ValueOfInstance(int player); /* 0x4B9660 (stdcall, ret 4) */
 int  CC_THISCALL S4R_CEcoSectorManager_Count(game::ecosector::CEcoSectorManager *self, int owner);
 int  CC_THISCALL S4R_CEcoSectorManager_Base(game::ecosector::CEcoSectorManager *self, int player);
 void CC_THISCALL S4R_CEcoSectorManager_UpdateBases(game::ecosector::CEcoSectorManager *self);

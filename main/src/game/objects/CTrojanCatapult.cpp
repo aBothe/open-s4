@@ -5,6 +5,8 @@
 #include "s4.h"
 #include "game/objects/CTrojanCatapult.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CCatapult.hpp"
 #include "util/BlockPool.hpp"
 
@@ -101,4 +103,31 @@ game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_Construct(gam
     self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
+}
+
+/* 0x464C50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Trojan kind. CCatapult::ConstructForLoad
+   (0x463850) runs first; its unwind action is the base body CCatapult::DtorBody (0x463830). Then the kind's vtable, the mixin's
+   vtable, and the version (must be 1; else the invalid-map exception). */
+game::simulation::CTrojanCatapult *game::simulation::CTrojanCatapult::ConstructForLoad(msvc6::IStream &stream)
+{
+    CCatapult *base = reinterpret_cast<CCatapult *>(this);
+    base->ConstructForLoad(stream);
+
+    msvc6::UnwindGuard onThrow([base] { base->DtorBody(); });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA168u);
+    base->mixin.vtbl = reinterpret_cast<void *>(0x005CA150u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CTrojanCatapult *CC_THISCALL S4R_CTrojanCatapult_ConstructForLoad(game::simulation::CTrojanCatapult *self, void *stream)
+{
+    game::simulation::CTrojanCatapult *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

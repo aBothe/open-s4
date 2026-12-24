@@ -16,6 +16,9 @@
 #include "resources/CGfxManager.hpp"
 #include "game/info/CBuildingInfoEx.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -272,4 +275,28 @@ CC_THISCALL void S4R_CEyeCatcherRole_Slot22(game::roles::buildings::CEyeCatcherR
 {
     self->Slot22(object, flag);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42F970 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vptr and the version (must be 1). */
+game::roles::buildings::CEyeCatcherRole *game::roles::buildings::CEyeCatcherRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ConstructForLoad(game::roles::buildings::CEyeCatcherRole *self, void *stream)
+{
+    game::roles::buildings::CEyeCatcherRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

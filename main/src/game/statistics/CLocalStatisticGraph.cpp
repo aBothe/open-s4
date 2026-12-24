@@ -1,5 +1,6 @@
 /* game/statistics/CLocalStatisticGraph.cpp - 0x5687D0: the graph of panel dialog 0x4C. The axis lines (0x568700, DrawAxisMarks) and the
-   rescale redraw (0x569260, RedrawRescaled) are members; the LineDDA callback (0x5691F0) stays original and is used by address. */
+   rescale redraw (0x569260, RedrawRescaled) are members; the LineDDA callback (0x5691F0, PlotPoint) is a member too, and the axis
+   marks use CStatisticCurve::DrawAxisMarks. */
 #include "s4.h"
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
@@ -63,27 +64,18 @@ void CLocalStatisticGraph::SetHeaderTexts()
  * The three constants are integers, so the float compares are exact. */
 void CLocalStatisticGraph::DrawAxisMarks()
 {
-    const uint32_t colour = engine::IGfxEngine::ConvertRgbToHicol(0x32, 0x64, 0x32);
-    const float width  = *reinterpret_cast<const float *>(0x006029F8u); /* 299 */
-    const float height = Height(); /* 179 */
-    const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
-    const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
-    auto lineDDA = winapi::gdi32::LineDDA;
-    void *const plot = reinterpret_cast<void *>(0x005691F0u);
-    if (width + unit > origin) {
-        int x = 20;
-        do {
-            lineDDA(x, 0, x, static_cast<int32_t>(height), plot, colour);
-            x += 20;
-        } while (width + unit > static_cast<float>(x));
-    }
-    if (origin < height) {
-        int y = 20;
-        do {
-            lineDDA(0, y, static_cast<int32_t>(width), y, plot, colour);
-            y += 20;
-        } while (static_cast<float>(y) < height);
-    }
+    const float width = *reinterpret_cast<const float *>(0x006029F8u); /* 299, the same float as the width of the panel graphs */
+    CStatisticCurve::DrawAxisMarks(width, Height(), reinterpret_cast<const void *>(&S4R_CLocalStatisticGraph_PlotPoint));
+}
+
+/* 0x5691F0 (stdcall, three arguments, ret 0xC; the LineDDA callback). The pixel (x, y) gets the colour word when y > 0 (the original's
+ * jle). The pitch is the locked image's, in pixels (the global at 0xA30CE0 is the pitch field, 0xA30CE4 the pixels). */
+void CLocalStatisticGraph::PlotPoint(int32_t x, int32_t y, uint16_t colour)
+{
+    if (y <= 0)
+        return;
+    CLocalStatisticGraph &graph = Instance();
+    graph.pixels[static_cast<int32_t>(graph.pitch) * y + x] = colour;
 }
 
 // Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fdiv/fstp, _ftol and wsprintf in 0x569260
@@ -149,7 +141,7 @@ void CLocalStatisticGraph::Draw()
             curve.xScale = &xScale;
             curve.yScale = &yScale;
             curve.height = &Height();
-            curve.plotProc = reinterpret_cast<const void *>(0x005691F0);
+            curve.plotProc = reinterpret_cast<const void *>(&S4R_CLocalStatisticGraph_PlotPoint);
             curve.dialog = DIALOG;
             curve.labelCtrl = &LABEL;
             curve.largest = &seen;
@@ -195,5 +187,12 @@ void CC_CDECL S4R_CLocalStatisticGraph_DrawAxisMarks()
 void CC_CDECL S4R_CLocalStatisticGraph_RedrawRescaled()
 {
     game::statistics::CLocalStatisticGraph::RedrawRescaled();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5691F0 (stdcall, three arguments, ret 0xC) */
+void CC_STDCALL S4R_CLocalStatisticGraph_PlotPoint(int32_t x, int32_t y, uint16_t colour)
+{
+    game::statistics::CLocalStatisticGraph::PlotPoint(x, y, colour);
     S4R_NO_TAIL_JUMP();
 }

@@ -20,6 +20,7 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/CSimpleNet.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
@@ -682,6 +683,224 @@ CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(CGameHost *self, uint8_t
 void *CC_THISCALL S4R_CGameHost_InstallHandlerTable(CGameHost *self)
 {
     void *const result = self->InstallHandlerTable();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* Message handlers of the handler table (see CGameHost.hpp for the names, which are guesses). */
+
+/* 0x574500: al = 1 */
+bool CGameHost::OnAcceptIgnored(const void *) { return true; }
+
+/* 0x575430: al = 1 */
+bool CGameHost::OnAcceptIgnoredB(const void *) { return true; }
+
+/* 0x575440: isHost = 1, al = 1 */
+bool CGameHost::OnSetHostFlag(const void *)
+{
+    isHost = 1;
+    return true;
+}
+
+/* 0x577040: isHost = 1, then 0x3F1 to the send target (with 0) */
+bool CGameHost::OnHostAnnounce(const void *)
+{
+    isHost = 1;
+    S4R_ListForward(sendTarget, 0x3F1u, 0u);
+    return true;
+}
+
+/* 0x577060: b09 = 1, then 0x3F2 to the send target (with 0) */
+bool CGameHost::OnReadyFlagA(const void *)
+{
+    b09 = 1;
+    S4R_ListForward(sendTarget, 0x3F2u, 0u);
+    return true;
+}
+
+/* 0x577080: the same body as 0x577060 */
+bool CGameHost::OnReadyFlagB(const void *)
+{
+    b09 = 1;
+    S4R_ListForward(sendTarget, 0x3F2u, 0u);
+    return true;
+}
+
+/* 0x579610: al = 0 */
+bool CGameHost::OnRejectIgnored(const void *) { return false; }
+
+/* 0x57A960: al = 1 */
+bool CGameHost::OnAcceptIgnoredC(const void *) { return true; }
+
+/* 0x57B080: al = 1 */
+bool CGameHost::OnAcceptIgnoredD(const void *) { return true; }
+
+/* 0x577E50: 0x577ED0 (not rebuilt; thiscall, one stack argument (flag), ret 4) with flag 0; al = 1 */
+bool CGameHost::OnRefreshSlots(const void *)
+{
+    ((void(CC_THISCALL *)(void *, uint32_t))0x00577ED0)(this, 0u);
+    return true;
+}
+
+/* 0x577950: 0x57B250 (not rebuilt; thiscall, six stack arguments (kind, payload, payloadLen, extra, extraLen, sendMode),
+   ret 0x18; the SendToEachClient shape) with kind 0x417, no payload, no extra and sendMode 1; al = 1 */
+bool CGameHost::OnSendToEachClient417(const void *)
+{
+    ((void(CC_THISCALL *)(void *, int32_t, const void *, uint32_t, const void *, uint32_t, uint32_t))0x0057B250)(
+        this, 0x417, NULL, 0u, NULL, 0u, 1u);
+    return true;
+}
+
+/* 0x57AA90: the same as 0x577950 with kind 0x3FA */
+bool CGameHost::OnSendToEachClient3FA(const void *)
+{
+    ((void(CC_THISCALL *)(void *, int32_t, const void *, uint32_t, const void *, uint32_t, uint32_t))0x0057B250)(
+        this, 0x3FA, NULL, 0u, NULL, 0u, 1u);
+    return true;
+}
+
+/* 0x579350: with deliverAsync, 0x577ED0 (original) with flag 1, then the clients are erased from the front while the
+   list holds a whole client (the original's test: first is not null and (last - first) has bits above 0x1F). Then 0x3F4
+   (deliverAsync) or 0x3F5 goes to the send target (with 0); al = 1 */
+bool CGameHost::OnStartLobbyMsg(const void *)
+{
+    if (deliverAsync) {
+        ((void(CC_THISCALL *)(void *, uint32_t))0x00577ED0)(this, 1u);
+        while (clients->first != NULL &&
+               ((reinterpret_cast<uintptr_t>(clients->last) - reinterpret_cast<uintptr_t>(clients->first)) & ~uintptr_t(0x1F)) != 0)
+            clients->EraseAt(0);
+        S4R_ListForward(sendTarget, 0x3F4u, 0u);
+    } else {
+        S4R_ListForward(sendTarget, 0x3F5u, 0u);
+    }
+    return true;
+}
+
+/* 0x579DA0: the stamp of channels 1 .. channels-1 for the player byte at the argument gets timeGetTime(); al = 1 */
+bool CGameHost::StampPlayerStacks(const int8_t *player)
+{
+    const uint32_t now = winapi::winmm::timeGetTime();
+    const int      p   = *player;
+    for (int channel = 1; channel < stacks->channels; ++channel)
+        (*stacks->At(channel, p))->stamp18 = now;
+    return true;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnored(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnAcceptIgnored(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredB(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnAcceptIgnoredB(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSetHostFlag(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnSetHostFlag(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnHostAnnounce(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnHostAnnounce(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnReadyFlagA(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnReadyFlagA(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnReadyFlagB(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnReadyFlagB(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnRejectIgnored(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnRejectIgnored(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredC(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnAcceptIgnoredC(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredD(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnAcceptIgnoredD(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnRefreshSlots(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnRefreshSlots(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSendToEachClient417(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnSendToEachClient417(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSendToEachClient3FA(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnSendToEachClient3FA(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnStartLobbyMsg(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnStartLobbyMsg(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_StampPlayerStacks(CGameHost *self, const int8_t *player)
+{
+    const bool result = self->StampPlayerStacks(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x577D50 (thiscall, one stack argument (not read); ret 4; al = 1): the client that the engine's slot 9 names leaves the session */
+bool CGameHost::OnClientGone(const void *)
+{
+    const unsigned address = ((uint32_t(CC_THISCALL *)(void *))VFUNC(engine, 9))(engine);
+    S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
+    ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, address);
+    if (!clients->Remove(address)) {
+        const char *const name = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, address);
+        S4R_Trace("GameHost.cpp: Unable to removed client ip %s!", name);
+    }
+    S4R_CStateLobbyGameSettings_RedrawStep();
+    return true;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnClientGone(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnClientGone(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }

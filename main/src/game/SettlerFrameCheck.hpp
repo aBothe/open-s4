@@ -10,4 +10,8 @@
  * when any report was made, or when the Gfx manager is not initialized (that one with a trace line). Free function. */
 bool CC_CDECL S4R_CheckGfxSettlerFrames();
 
+/* 0x4F31A0 (cdecl; one stack argument; plain ret): the name of a job index from the table at 0x5EA05C, "<INVALID>" for an index
+ * of 0x16F or more. Free function. */
+const char *CC_CDECL S4R_SettlerJobName(uint32_t job);
+
 #endif

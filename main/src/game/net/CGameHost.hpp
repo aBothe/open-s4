@@ -203,6 +203,45 @@ public:
     /* 0x574290 (vtable slot 1; thiscall, no stack argument; plain ret; returns the table pointer in eax): stores 51
        function addresses into the table at this+4 (see CGameHost.cpp). The name is a guess. */
     void *InstallHandlerTable();
+
+    /* Message handlers of the handler table (installed by InstallHandlerTable). Each takes one stack argument (the event
+       or its player byte), ret 4, and returns al. The names are guesses from their bodies; the table slots are not named. */
+    /* 0x574500 (table slot 0x90): al = 1, the argument is not read */
+    bool OnAcceptIgnored(const void *arg);
+    /* 0x575430: al = 1, the argument is not read */
+    bool OnAcceptIgnoredB(const void *arg);
+    /* 0x575440: isHost = 1 (+8), al = 1 */
+    bool OnSetHostFlag(const void *arg);
+    /* 0x577040: isHost = 1 (+8), then 0x3F1 to sendTarget through S4R_ListForward (with 0); al = 1 */
+    bool OnHostAnnounce(const void *arg);
+    /* 0x577060: b09 = 1 (+9), then 0x3F2 to sendTarget through S4R_ListForward (with 0); al = 1 */
+    bool OnReadyFlagA(const void *arg);
+    /* 0x577080: the same body as OnReadyFlagA */
+    bool OnReadyFlagB(const void *arg);
+    /* 0x579610: al = 0, the argument is not read */
+    bool OnRejectIgnored(const void *arg);
+    /* 0x57A960: al = 1, the argument is not read */
+    bool OnAcceptIgnoredC(const void *arg);
+    /* 0x57B080: al = 1, the argument is not read */
+    bool OnAcceptIgnoredD(const void *arg);
+    /* 0x577E50: calls the original 0x577ED0 (thiscall, one argument, ret 4) with flag 0 (not rebuilt); al = 1 */
+    bool OnRefreshSlots(const void *arg);
+    /* 0x577950: calls the original 0x57B250 (thiscall, six stack arguments, ret 0x18; the SendToEachClient shape, not
+       rebuilt) with kind 0x417, no payload, no extra and sendMode 1; al = 1 */
+    bool OnSendToEachClient417(const void *arg);
+    /* 0x57AA90: the same as OnSendToEachClient417 with kind 0x3FA */
+    bool OnSendToEachClient3FA(const void *arg);
+    /* 0x579350: when deliverAsync is set, 0x577ED0 (original) is called with flag 1 and the clients are erased from the front
+       (EraseAt(0)) while the list holds a whole client; then 0x3F4 (deliverAsync) or 0x3F5 goes to sendTarget through
+       S4R_ListForward (with 0); al = 1 */
+    bool OnStartLobbyMsg(const void *arg);
+    /* 0x579DA0: the stamp (+0x18 of the stacks) of every channel from 1 up to the channel count, for the player byte the
+       argument points to (a signed byte), is set to timeGetTime(); al = 1 */
+    bool StampPlayerStacks(const int8_t *player);
+    /* 0x577D50: a client leaves: the engine's slot 9 gives its address, the settings claim it (ClaimSlot with -1), the engine's
+       slot 13 forgets it, the list removes it (when that fails, the engine's name of the address is traced), then RedrawStep;
+       al = 1 (the argument is not read) */
+    bool OnClientGone(const void *arg);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -249,5 +288,20 @@ uint32_t CC_THISCALL S4R_CGameHost_QueueEvent(game::net::CGameHost *self, engine
 void CC_THISCALL S4R_CGameHost_SendTickEvent(game::net::CGameHost *self);                       /* 0x57B090 (ret 0) */
 bool CC_THISCALL S4R_CGameHost_TickReady(game::net::CGameHost *self, uint8_t commit);         /* 0x579640 (ret 4) */
 void CC_THISCALL S4R_CGameHost_DestructBody(game::net::CGameHost *self);                        /* 0x574510 (ret 0) */
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnored(game::net::CGameHost *self, const void *arg);    /* 0x574500 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredB(game::net::CGameHost *self, const void *arg);   /* 0x575430 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSetHostFlag(game::net::CGameHost *self, const void *arg);      /* 0x575440 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnHostAnnounce(game::net::CGameHost *self, const void *arg);     /* 0x577040 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnReadyFlagA(game::net::CGameHost *self, const void *arg);       /* 0x577060 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnReadyFlagB(game::net::CGameHost *self, const void *arg);       /* 0x577080 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnRejectIgnored(game::net::CGameHost *self, const void *arg);    /* 0x579610 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredC(game::net::CGameHost *self, const void *arg);   /* 0x57A960 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnAcceptIgnoredD(game::net::CGameHost *self, const void *arg);   /* 0x57B080 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnRefreshSlots(game::net::CGameHost *self, const void *arg);     /* 0x577E50 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSendToEachClient417(game::net::CGameHost *self, const void *arg); /* 0x577950 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSendToEachClient3FA(game::net::CGameHost *self, const void *arg); /* 0x57AA90 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnStartLobbyMsg(game::net::CGameHost *self, const void *arg);    /* 0x579350 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_StampPlayerStacks(game::net::CGameHost *self, const int8_t *player); /* 0x579DA0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnClientGone(game::net::CGameHost *self, const void *arg);       /* 0x577D50 (ret 4) */
 
 #endif

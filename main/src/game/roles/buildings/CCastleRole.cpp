@@ -108,6 +108,19 @@ int CCastleRole::Slot27(int n)
 }
 }
 
+/* CMilitaryBuildingRole's stream constructor 0x431D70 (thiscall, one argument: the stream; ret 4). Not rebuilt: still original. */
+using MilitaryStreamConstructor = void(CC_THISCALL *)(void *, void *);
+constexpr uint32_t MILITARY_STREAM_CONSTRUCTOR = 0x00431D70;
+#define CASTLE_VTABLE ((void *)0x005C4A94) /* the vptr of CCastleRole (stored by ConstructFromStream) */
+
+/* 0x42D990 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor. See the header. */
+game::roles::buildings::CCastleRole *game::roles::buildings::CCastleRole::ConstructFromStream(msvc6::IStream &stream)
+{
+    reinterpret_cast<MilitaryStreamConstructor>(MILITARY_STREAM_CONSTRUCTOR)(this, &stream);
+    vtable = CASTLE_VTABLE;
+    return this;
+}
+
 /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The castle has no dump of its own: the original
    tail-jumps to the military dump (0x431F90), so this calls it with the same arguments. */
 void game::roles::buildings::CCastleRole::Dump(msvc6::OStream &stream)
@@ -172,6 +185,13 @@ CC_THISCALL void S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self
 CC_THISCALL int S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int n)
 {
     auto result = self->Slot27(n);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ConstructFromStream(game::roles::buildings::CCastleRole *self, void *stream)
+{
+    auto result = self->ConstructFromStream(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

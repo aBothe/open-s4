@@ -245,11 +245,32 @@ constexpr uintptr_t kCtrlBitTable = 0x007B3FA8;
 constexpr uint32_t kCtrlBitWords = 0x5D;
 /* the GUI dialog that the tutorial ignores (0x24) */
 constexpr int kTutorialDialog = 0x24;
-/* the two control status callbacks that Init sets: the original code at 0x004BBEB0 and 0x004BBF10 (passed by address) */
-constexpr uintptr_t kCtrlStatusCallbackA = 0x004BBEB0;
-constexpr uintptr_t kCtrlStatusCallbackB = 0x004BBF10;
 /* the first argument of the sender's slot 10 (0x39) */
 constexpr uint32_t kSenderHandleKind = 0x39;
+
+/* the flag tables of the callbacks (words of 32 bits, indexed by the control or flag number >> 5) */
+constexpr uintptr_t kStateWord0Table = 0x007B4298;
+constexpr uintptr_t kFlagWordTable = 0x007B42A4;
+constexpr uintptr_t kFlagTable = 0x007B4120;
+
+uint32_t *WordOf(uintptr_t table, uint32_t index)
+{
+    return &reinterpret_cast<uint32_t *>(table)[index >> 5];
+}
+
+bool BitOf(uintptr_t table, uint32_t index)
+{
+    return ((*WordOf(table, index) >> (index & 0x1F)) & 1u) != 0;
+}
+
+void SetBitOf(uintptr_t table, uint32_t index, bool on)
+{
+    const uint32_t mask = 1u << (index & 0x1F);
+    if (on)
+        *WordOf(table, index) |= mask;
+    else
+        *WordOf(table, index) &= ~mask;
+}
 
 } // namespace
 
@@ -271,11 +292,11 @@ int32_t CTutorial::Init()
     for (uint32_t k = 0; k < kCtrlBitWords; ++k)
         bits[k] = 0xFFFFFFFFu;
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
-    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(kCtrlStatusCallbackA));
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusA));
     ResetGuiSize();
     engine::IEventEngine::Current()->RegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
     engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
-    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(kCtrlStatusCallbackB));
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(&S4R_CTutorial_CtrlStatusB));
     ClearStateTables();
     unknown04 = 0;
     handle = 0;
@@ -323,4 +344,43 @@ void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self)
 {
     self->ReleaseHandle();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x004BBEB0 (stdcall, five arguments; ret 0x14): the control status callback that Init sets first. The original's al is the fourth
+   argument at entry and is not written, so the ret leaves it there: the port returns enable. */
+uint8_t CTutorial::CtrlStatusA(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint32_t arg5)
+{
+    (void)arg1;
+    (void)arg3;
+    (void)arg5;
+    SetBitOf(kCtrlBitTable, control, enable != 0);
+    return enable;
+}
+
+/* 0x004BBF10 (stdcall, five arguments; ret 0x14): the control status callback that Init sets second. The original reads the fifth
+   argument (gate) before its push and the fourth (enable) after it. The bit follows enable when (gate & 6) is zero. Returns the bool
+   in al: true when the bit arg1 of 0x7B4298 or the bit arg3 of 0x7B42A4 is set, else the negation of the bit control of 0x7B4120 (sete). */
+bool CTutorial::CtrlStatusB(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint8_t gate)
+{
+    if ((gate & 6) == 0)
+        SetBitOf(kCtrlBitTable, control, enable != 0);
+    if (BitOf(kStateWord0Table, arg1))
+        return true;
+    if (BitOf(kFlagWordTable, arg3))
+        return true;
+    return !BitOf(kFlagTable, control);
+}
+
+uint8_t CC_STDCALL S4R_CTutorial_CtrlStatusA(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint32_t arg5)
+{
+    const uint8_t result = CTutorial::CtrlStatusA(arg1, control, arg3, enable, arg5);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_STDCALL S4R_CTutorial_CtrlStatusB(uint32_t arg1, uint32_t control, uint32_t arg3, uint8_t enable, uint8_t gate)
+{
+    const bool result = CTutorial::CtrlStatusB(arg1, control, arg3, enable, gate);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

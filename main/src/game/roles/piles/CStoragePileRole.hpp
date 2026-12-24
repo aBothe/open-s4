@@ -27,6 +27,10 @@ public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00627AD4); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CStoragePileRole); stored by the pile role factory 0x41B4D0 */
     static constexpr uintptr_t kVtable = 0x005C3BCC;
+
+    /* 0x41C320 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       part IPileRole::LoadBase (0x41BE40) first, then the vptr and the version (must be 1). */
+    CStoragePileRole *ConstructForLoad(msvc6::IStream &stream);
     /* the size of the object the factory allocates (the role has no fields of its own) */
     static constexpr uint32_t kAllocationSize = 8;
 
@@ -59,5 +63,7 @@ void CC_THISCALL S4R_CStoragePileRole_Save(game::roles::piles::CStoragePileRole 
 void CC_THISCALL S4R_CStoragePileRole_Attach(game::roles::piles::CStoragePileRole *self, game::simulation::CPile *pile);
 game::roles::piles::CStoragePileRole *CC_THISCALL S4R_CStoragePileRole_ScalarDeleting(game::roles::piles::CStoragePileRole *self, uint8_t flags);
 void CC_THISCALL S4R_CStoragePileRole_BaseDestructor(game::roles::piles::CStoragePileRole *self);
+
+game::roles::piles::CStoragePileRole *CC_THISCALL S4R_CStoragePileRole_ConstructForLoad(game::roles::piles::CStoragePileRole *self, void *stream); /* 0x41C320 (ret 4; returns this) */
 
 #endif

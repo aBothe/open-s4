@@ -7,12 +7,15 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
 class CMayaCatapult {
 public:
+    /* 0x464A50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CCatapult::ConstructForLoad (0x463850)
+       runs first; then the kind's vtable 0x5CA064 at +0x00, the mixin vtable 0x5CA04C at the mixin (+0xB0), and the version (must be 1). */
+    CMayaCatapult *ConstructForLoad(msvc6::IStream &stream);
     /* 0x4649B0 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
        constructor 0x463700 (not hooked; called by address on this with the seven arguments) runs first. Then the
        kind's vtable 0x005CA064 goes to +0 and the mixin vtable 0x005CA04C to +0xB0. */
@@ -49,5 +52,7 @@ void CC_CDECL S4R_CMayaCatapult_FreeBlock_464B80(void *block); /* 0x464B80 (cdec
 
 game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_Construct(game::simulation::CMayaCatapult *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
                                  uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x4649B0 (thiscall, ret 0x1C) */
+
+game::simulation::CMayaCatapult *CC_THISCALL S4R_CMayaCatapult_ConstructForLoad(game::simulation::CMayaCatapult *self, void *stream); /* 0x464A50 (ret 4; returns this) */
 
 #endif
