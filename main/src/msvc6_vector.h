@@ -36,6 +36,17 @@ template <class T> struct Vector {
      * (the body is below the struct). */
     void InsertN(T *pos, unsigned count, const T *value);
 
+    /* 0x5015F0 (thiscall, the address of the allocator byte as the stack argument; ret 4; returns this): the constructor of an
+     * empty vector. Only the allocator byte is stored (its upper three bytes are not written), then first, last and end are null. */
+    Vector *Construct(const uint8_t *allocByte)
+    {
+        alloc = *allocByte;
+        first = nullptr;
+        last = nullptr;
+        end = nullptr;
+        return this;
+    }
+
     /* the index of the first element equal to value, -1 when there is none (a linear search over Size() elements) */
     int32_t IndexOf(const T &value) const
     {

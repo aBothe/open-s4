@@ -56,6 +56,11 @@ void CC_THISCALL S4R_DwordVector_InsertN(util::DwordVector *self, uint32_t *pos,
     self->InsertN(pos, count, value);
 }
 
+util::DwordVector *CC_THISCALL S4R_DwordVector_Construct_5015F0(util::DwordVector *self, const uint8_t *allocByte)
+{
+    return self->Construct(allocByte);
+}
+
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest)
 {
     return util::CopyDwords(first, last, dest);

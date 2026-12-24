@@ -6189,6 +6189,9 @@ static const hooks::Hook kHooks[] = {
     {0x004CEF90, {0x6A, 0xFF, 0x68, 0x79, 0x7E}, (void *)S4R_CStateLobbyGameSettings_ApplyChange, "game::states::lobby::CStateLobbyGameSettings::ApplyChange (0x4CEF90; thiscall; ret 8)"},
     {0x004D14C0, {0x6A, 0xFF, 0x68, 0xC9, 0x80}, (void *)S4R_CStateLobbyLoadMP_FillMapRecord, "game::states::lobby::CStateLobbyLoadMP::FillMapRecord (0x4D14C0; thiscall; ret 8)"},
     {0x00582300, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ShowVersionTxt, "ShowVersionTxt (0x582300; cdecl; ret 0)"},
+    /* wave: twentieth wave */
+    {0x005015F0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DwordVector_Construct_5015F0, "util::DwordVector::Construct (0x5015F0; thiscall; ret 4; msvc6::Vector<T> empty constructor)"},
+    {0x00501660, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIDarkTribe_NodeList_Construct_501660, "game::ai::darktribe::CAIDarkTribe::NodeList::Construct (0x501660; thiscall; ret 4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -420,6 +420,20 @@ void CAIDarkTribe::NodeList::Stub()
 {
 }
 
+/* 0x501660 (thiscall, the address of the allocator byte as the stack argument; ret 4; returns this): the constructor. The allocator
+ * byte is stored, then a 12-byte sentinel (game_new, the original's operator new) points to itself in both links, the head is the
+ * sentinel and the count is 0. */
+CAIDarkTribe::NodeList *CAIDarkTribe::NodeList::Construct(const uint8_t *allocByte)
+{
+    alloc = *allocByte;
+    ListNode *sentinel = static_cast<ListNode *>(game_new(sizeof(ListNode)));
+    sentinel->next = sentinel;
+    sentinel->prev = sentinel;
+    head = sentinel;
+    count = 0;
+    return this;
+}
+
 /* 0x501730 (ret 8): unlinks the node, frees it and stores the old next in *outNext */
 void CAIDarkTribe::NodeList::Erase(ListNode **outNext, ListNode *node)
 {
@@ -1207,6 +1221,11 @@ void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32
     CAIDarkTribe::NodeList::PopFront(reinterpret_cast<CAIDarkTribe::ListNode **>(headSlot), reinterpret_cast<CAIDarkTribe::ListNode **>(outNode));
 }
 
+void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const uint8_t *allocByte)
+{
+    return static_cast<CAIDarkTribe::NodeList *>(self)->Construct(allocByte);
+}
+
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self) { Tribe(self)->BaseReset(); }
 void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self) { Tribe(self)->Teardown(); }
 
@@ -1312,9 +1331,10 @@ bool CAIDarkTribe::NoObjectNear(int32_t x, int32_t y)
 
 /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor. The vptr 0x5F57B0
    first; records, blocks and block counts get the player's byte as their allocator byte and no storage; the search vector
-   (0x5015F0), the node list (0x501660, which makes its sentinel) and the cell vector (0x4FEAD0) are built by their original
-   constructors, which take the allocator byte by pointer (the search one gets the low byte of the cell words' address, the list
-   one a zero: the allocator bytes are not read). Then the fields from +4 to the cell words are zeroed, the vptr 0x5F5790 is set,
+   (0x5015F0) and the node list (0x501660, which makes its sentinel) are built by their constructors, which take the allocator byte
+   by pointer (the search one gets the low byte of the cell words' address, the list one a zero: the allocator bytes are not read).
+   The cell vector (0x4FEAD0, still original) takes no argument: it reads an uninitialised stack byte as its allocator and also
+   zeroes cellSlots after the vector. Then the fields from +4 to the cell words are zeroed, the vptr 0x5F5790 is set,
    the width and height are the map width >> 4, the threshold is 1, the player dword is stored (the
    object's player byte and the three after it), the object becomes the current one (0x7D2814) and its start (0x4FF6E0, stdcall, the
    object) runs. The original's exception frame (it destroys the members built so far when a later constructor throws) is not
@@ -1337,9 +1357,9 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     blockCounts.end = nullptr;
 
     uint8_t searchAlloc = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&cellWords[0]));
-    ((void(CC_THISCALL *)(void *, const uint8_t *))0x005015F0u)(&search, &searchAlloc);
+    search.Construct(&searchAlloc);
     uint8_t listAlloc = 0;
-    ((void(CC_THISCALL *)(void *, const uint8_t *))0x00501660u)(&list, &listAlloc);
+    list.Construct(&listAlloc);
     ((void(CC_THISCALL *)(void *))0x004FEAD0u)(&cells);
 
     for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)

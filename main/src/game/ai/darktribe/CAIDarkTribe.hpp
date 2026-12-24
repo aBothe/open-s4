@@ -34,9 +34,13 @@ public:
 
     /* the list object at +0x2068 (VC6 std::list: allocator, the sentinel, the count) */
     struct NodeList {
-        uint32_t  alloc; /* +0 */
-        ListNode *head;  /* +4: the sentinel node */
-        int32_t   count; /* +8 */
+        uint8_t   alloc;   /* +0: the allocator byte (the upper three bytes of the dword are not written) */
+        uint8_t   pad1[3]; /* +1 */
+        ListNode *head;    /* +4: the sentinel node */
+        int32_t   count;   /* +8 */
+
+        /* 0x501660 (thiscall, the address of the allocator byte as the stack argument; ret 4; returns this): the constructor */
+        NodeList *Construct(const uint8_t *allocByte);
 
         /* 0x501720 (ret 8): empty stub that the teardown calls */
         static void Stub();
@@ -187,6 +191,7 @@ void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index
 void CC_THISCALL S4R_CAIDarkTribe_ListStub_501720(void *self, uint32_t unusedA, uint32_t unusedB); /* 0x501720 (ret 8, empty) */
 void CC_THISCALL S4R_CAIDarkTribe_ListErase_501730(void *self, uint32_t *outNext, uint32_t *node); /* 0x501730 (ret 8) */
 void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused); /* 0x501770 (ret 8) */
+void *CC_THISCALL S4R_CAIDarkTribe_NodeList_Construct_501660(void *self, const uint8_t *allocByte); /* 0x501660 (thiscall, ret 4; returns self) */
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self); /* 0x4FF920 (stdcall, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4) */
