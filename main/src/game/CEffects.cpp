@@ -15,6 +15,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "UnwindGuard.hpp"
 
 namespace game {
 
@@ -1077,9 +1078,31 @@ void CEffects::Save(io::stream::CMemStream &stream)
     stream.WriteTag(0x56939346u);
 }
 
+/* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. The block of sizeof(CEffects) (0x44388) bytes comes from operator new
+   (0x5B0242); a null block gives null and the constructor does not run. The constructor 0x4A2EE0 (thiscall) returns its object
+   in eax, which is the result. Its unwind action (0x5B61D0) frees the block when the constructor throws; UnwindGuard does that. */
+CEffects *CEffects::Create()
+{
+    void *const block = game_new(sizeof(CEffects));
+    if (block == nullptr)
+        return nullptr;
+    msvc6::UnwindGuard onThrow([&] { game_delete(block); });
+    void *const object = ((void *(CC_THISCALL *)(void *))0x004A2EE0)(block);
+    onThrow.Dismiss();
+    return static_cast<CEffects *>(object);
+}
+
 } /* namespace game */
 
 /* ---- the hook thunks: each calls the member of the same name; the global scope keeps the names kHooks[] uses ---- */
+
+game::CEffects *S4R_CEffects_Create(void)
+{
+    game::CEffects *const r = game::CEffects::Create();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
 
 int32_t CC_THISCALL S4R_CEffects_ReadFrameCount(game::CEffects *self, int32_t index)
 {

@@ -272,6 +272,10 @@ public:
     /* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25; a stub: the argument is not read and the result is 0. */
     int32_t ReturnZero(int32_t arg);
 
+    /* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. operator new of sizeof(CEffects) (0x44388, 0x5B0242), then the
+       original constructor 0x4A2EE0 (thiscall); the result is the constructed object, or null when the allocation fails. */
+    static CEffects *Create();
+
     /* 0x4A3B50 (thiscall, five arguments, ret 0x14; vtable slot 13): index selects the entry. *a is its id. The elapsed time is
        the clock's tick minus startTick (0 before it). When elapsed >= spanOrLevel, *b and *c are targetX and targetY; when
        elapsed <= 0 they are x and y; otherwise both are interpolated from x to targetX and from y to targetY by
@@ -402,6 +406,7 @@ int32_t CC_THISCALL S4R_CEffects_PlaceMoveEntry(game::CEffects *self, uint32_t f
 void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5);
 uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self);
 int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg);
+game::CEffects *S4R_CEffects_Create(void);
 void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 void CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(game::CEffects *self, int32_t index, int32_t frame);

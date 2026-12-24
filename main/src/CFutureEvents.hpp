@@ -5,7 +5,8 @@
  * allocation: the destructor frees the block at this-4 when bit 0 of the flags is set, and returns that block address.
  *
  * Layout of the object (the offsets are the object's, from this):
- *   +0x00 vtable      the constructor stores 0x5D71A0, the destructor body 0x5D6FE0 (the name is a guess)
+ *   +0x00 vtable      the constructor (0x4A4850) stores 0x5D71A8, the primary vptr of CFutureEvents in RTTI; the destructor
+ *                     body stores 0x5D6FE0 (the name is a guess). The vptr 0x5D71A0 is at +4 (RTTI offset 4), see unknown04
  *   +0x04 unknown04   the vtable pointer of a sub-object at +4: slot 4 (0x4A48E0) calls its slot 0 (see DeleteSubobjectAt4);
  *                     the other functions do not touch it
  *   +0x08 isSweeping  1 while Sweep runs, 0 when it ends
@@ -129,6 +130,11 @@ public:
     /* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0. The name is a guess. */
     int32_t ReturnZeroSlot7(int32_t unused);
 
+    /* 0x4A4850 (thiscall, no stack argument, ret; returns this): the constructor. Its listing first stores the CBBObject vptr
+     * 0x5D6FE0 at +4 and then overwrites it: the final state is vtable 0x5D71A8 at +0 and 0x5D71A0 at +4, and Init runs last.
+     * The rebuild writes only the final state. */
+    CFutureEvents *Construct();
+
     /* 0x4A48F0 (thiscall, no stack argument, ret; the name is a guess): clears the 0x60000 bytes of the record table, sets
      * isSweeping to 0 and usedCount to -1, and chains the event records: the free head is FirstEventRecord, record
      * FirstEventRecord has prev FreeSentinelRecord and next FirstEventRecord + 1, each record i in the middle of the range has
@@ -160,6 +166,7 @@ void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t in
 void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
 int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
 void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
+CFutureEvents *CC_THISCALL S4R_CFutureEvents_Construct(CFutureEvents *self); /* 0x4A4850 (ret; returns this) */
 int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused); /* 0x4A4D70 */
 void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self); /* 0x4A4D90 */
 void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self); /* 0x4A4DD0 */

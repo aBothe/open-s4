@@ -566,6 +566,10 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlParseError.hpp"
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
+#include "game/script/ScriptPileNatives.hpp"
+#include "game/script/ScriptPlayerLostNatives.hpp"
+#include "game/script/ScriptScreenNatives.hpp"
+#include "game/SettlerFrameCheck.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "config/CConfigVarString.hpp"
 
@@ -6498,6 +6502,25 @@ static const hooks::Hook kHooks[] = {
     {0x00479D70, {0x6A, 0xFF, 0x68, 0x1B, 0x49}, (void *)S4R_MovingEntity_Read, "game::simulation::MovingEntity::Read (0x479D70)"},
     {0x00481CF0, {0x6A, 0xFF, 0x68, 0x39, 0x4A}, (void *)game::script::S4R_SendEvent6C, "SendEvent6C (0x481CF0; cdecl; no arguments; ret 0; guess name)"},
     {0x00481D70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaSendEvent11, "game::script::LuaSendEvent11 (0x481D70; cdecl; ret 0; guess name)"},
+    {0x00485800, {0x83, 0xEC, 0x24, 0xA1, 0xA0}, (void *)game::script::S4R_LuaGetAmountInArea, "Lua GetAmountInArea (0x485800; cdecl; ret 0; five arguments; pushes the sum)"},
+    {0x00485A50, {0x83, 0xEC, 0x1C, 0xA1, 0xA0}, (void *)game::script::S4R_LuaDeletePileAmounts, "Lua Delete (0x485A50; cdecl; ret 0; four arguments; no result)"},
+    {0x00484CD0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaPlayerLost, "Lua PlayerLost (0x484CD0; cdecl; ret 0)"},
+    {0x00484DC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaEnemyPlayersLost, "Lua EnemyPlayersLost (0x484DC0; cdecl; ret 0)"},
+    {0x00484F90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaDefaultPlayerLostCheck, "Lua DefaultPlayerLostCheck (0x484F90; cdecl; ret 0)"},
+    {0x00486060, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaSetScreenPos, "Lua SetScreenPos (0x486060; cdecl; ret 0)"},
+    {0x00486AE0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_SendEvent37, "SendEvent37 (0x486AE0; cdecl; no arguments; ret 0)"},
+    {0x00486B60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_SendEvent17, "SendEvent17 (0x486B60; cdecl; no arguments; ret 0)"},
+    {0x00486D00, {0x6A, 0xFF, 0x68, 0xF9, 0x4B}, (void *)game::script::S4R_SendEvent26E, "SendEvent26E (0x486D00; cdecl; no arguments; ret 0)"},
+    {0x004871E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaSendEvent12, "game::script::LuaSendEvent12 (0x4871E0; cdecl; ret 0)"},
+    {0x004A2E80, {0x6A, 0xFF, 0x68, 0xDB, 0x61}, (void *)S4R_CEffects_Create, "CEffects::Create (0x4A2E80; cdecl no arguments; new CEffects then ctor 0x4A2EE0)"},
+    {0x004A4850, {0x6A, 0xFF, 0x68, 0xFB, 0x62}, (void *)S4R_CFutureEvents_Construct, "CFutureEvents::Construct (0x4A4850; thiscall; no arguments; ret; returns this)"},
+    {0x004E0470, {0x81, 0xEC, 0x70, 0x01, 0x00}, (void *)S4R_CheckGfxSettlerFrames, "S4CheckGfx (0x4E0470; cdecl; ret 0; bool in al)"},
+    {0x00437BA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowTree, "game::map::Landscape::GrowTree (0x437BA0; cdecl; two arguments; ret 0; returns the id)"},
+    {0x00437E10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowStone, "game::map::Landscape::GrowStone (0x437E10; cdecl; two arguments; ret 0; returns the id)"},
+    {0x00437F80, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantA2, "game::map::Landscape::GrowPlantA2 (0x437F80; cdecl; two arguments; ret 0; returns the id)"},
+    {0x004380E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantD1D2, "game::map::Landscape::GrowPlantD1D2 (0x4380E0; cdecl; two arguments; ret 0; returns the id)"},
+    {0x00438240, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantD3, "game::map::Landscape::GrowPlantD3 (0x438240; cdecl; two arguments; ret 0; returns the id)"},
+    {0x004383A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantFF, "game::map::Landscape::GrowPlantFF (0x4383A0; cdecl; two arguments; ret 0; returns the id)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

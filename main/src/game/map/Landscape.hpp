@@ -240,6 +240,23 @@ public:
        upper word of the new seed is below 0x547A the result is -1, else the level byte of that cell goes down by one and the result is
        1. 0 when no cell qualifies (no draw). */
     static int32_t TakeLevelCell(int32_t x, int32_t y);
+
+    /* 0x437BA0 (cdecl, x and y; ret 0; returns the new object id, 0 when none). The name is a guess. The cell's flag byte has no 0x24
+       bits, its level nibble is 0x70, and the object of the cell's id (no null check, as in the original) has buildOver set: a tree
+       is constructed from that object (Landscape_Spawn.cpp). */
+    static int32_t GrowTree(int32_t x, int32_t y);
+    /* 0x437E10 (cdecl, x and y; ret 0; returns the id). The name is a guess. The flag byte has no 4 bit, the level nibble is 0x60, and
+       the cell's object (null is 0) has buildOver set: a stone is constructed from it. */
+    static int32_t GrowStone(int32_t x, int32_t y);
+    /* 0x437F80 (cdecl, x and y; ret 0; returns the id). The name is a guess. No cell test: the cell's object is a deco object of type
+       0xA2 with bit 25 and buildOver set: a plant is constructed from it. */
+    static int32_t GrowPlantA2(int32_t x, int32_t y);
+    /* 0x4380E0 (cdecl, x and y; ret 0; returns the id). The name is a guess. As GrowPlantA2, with the type 0xD1 or 0xD2. */
+    static int32_t GrowPlantD1D2(int32_t x, int32_t y);
+    /* 0x438240 (cdecl, x and y; ret 0; returns the id). The name is a guess. As GrowPlantA2, with the type 0xD3. */
+    static int32_t GrowPlantD3(int32_t x, int32_t y);
+    /* 0x4383A0 (cdecl, x and y; ret 0; returns the id). The name is a guess. As GrowPlantA2, with the type 0xFF. */
+    static int32_t GrowPlantFF(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -262,6 +279,13 @@ int32_t CC_CDECL S4R_Landscape_RandomDecoKindD9(int32_t x, int32_t y);      /* 0
 int32_t CC_CDECL S4R_Landscape_DecoCellWithDraw(int32_t x, int32_t y, uint32_t flags);      /* 0x437C70 */
 int32_t CC_CDECL S4R_Landscape_DecoCellWithDrawOr40(int32_t x, int32_t y, uint32_t flags);  /* 0x437D40 */
 int32_t CC_CDECL S4R_Landscape_TakeLevelCell(int32_t x, int32_t y);                          /* 0x4385C0 */
+/* the hook entries of the six spawn helpers (cdecl, two arguments x, y; ret 0; Landscape_Spawn.cpp) */
+int32_t CC_CDECL S4R_Landscape_GrowTree(int32_t x, int32_t y);                             /* 0x437BA0 */
+int32_t CC_CDECL S4R_Landscape_GrowStone(int32_t x, int32_t y);                            /* 0x437E10 */
+int32_t CC_CDECL S4R_Landscape_GrowPlantA2(int32_t x, int32_t y);                          /* 0x437F80 */
+int32_t CC_CDECL S4R_Landscape_GrowPlantD1D2(int32_t x, int32_t y);                        /* 0x4380E0 */
+int32_t CC_CDECL S4R_Landscape_GrowPlantD3(int32_t x, int32_t y);                          /* 0x438240 */
+int32_t CC_CDECL S4R_Landscape_GrowPlantFF(int32_t x, int32_t y);                          /* 0x4383A0 */
 int32_t CC_CDECL S4R_Landscape_HuntableObjectAt(int32_t x, int32_t y);      /* 0x438690 */
 int32_t CC_CDECL S4R_Landscape_KindNibble60(int32_t x, int32_t y);         /* 0x4386F0 */
 int32_t CC_CDECL S4R_Landscape_LevelNibble10(int32_t x, int32_t y);        /* 0x438720 */

@@ -13,6 +13,9 @@ struct CellOffsetTable {
     static const int8_t *Steps() { return reinterpret_cast<const int8_t *>(0x0066E6ED); }
     /* 0x66E5C6: the number of steps after the first one (the ferry scan is inclusive: 0..count) */
     static uint16_t &StepCount() { return GAME_VAR(uint16_t, 0x0066E5C6); }
+    /* 0x66E5BE: the index of the last step of the ring of a radius (a word per radius at +4 * radius; the ring is scanned
+       inclusive, steps 0..last). The scans of GetAmountInArea and Delete (ScriptPileNatives.cpp) and of CAIAgentGeologists use it. */
+    static uint16_t LastStepOfRing(uint32_t radius) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * radius); }
 };
 
 }

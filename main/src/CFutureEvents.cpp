@@ -261,6 +261,24 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A4850 (thiscall, no stack argument, ret; returns this): see the header. The listing stores 0x5D6FE0 at +4 first and then
+ * overwrites it, so only the final vptrs are written here. The exception frame of the original guards the body only; Init
+ * cannot throw, so the frame has no effect on this path. */
+CFutureEvents *CFutureEvents::Construct()
+{
+    vtable = reinterpret_cast<const void *>(0x005D71A8);
+    unknown04 = 0x005D71A0;
+    Init();
+    return this;
+}
+
+CFutureEvents *CC_THISCALL S4R_CFutureEvents_Construct(CFutureEvents *self)
+{
+    CFutureEvents *const constructed = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return constructed;
+}
+
 /* 0x4A4D90 (thiscall, no stack argument, ret; the name is a guess): the object of objectId gets its flags (flags | arg4) & ~arg5
    when one of the bits 0x3001000 is set. The test on objectId 0 and the flags is the original's; no null test on the object. */
 void CFutureEvents::Record::ApplyFlagsToObject()
