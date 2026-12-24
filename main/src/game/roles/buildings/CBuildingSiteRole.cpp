@@ -948,7 +948,7 @@ int32_t CBuildingSiteRole::ProgressPercent()
                      "fnstsw %%ax\n\t"
                      "movl %%eax, %[status]\n\t"
                      : [status] "=m"(status)
-                     : [amount] "m"(amount1C4), [zero] "m"(GAME_VAR(float, 0x005C5168))
+                     : [amount] "m"(amount1C4), [zero] "m"(game::roles::buildings::CBuildingSiteRole::ProgressZero())
                      : SITE_X87_CLOBBERS);
     if ((status & 0x4000u) != 0) {
         const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(workTotal) + static_cast<uint32_t>(cellsToLevel));
@@ -959,7 +959,7 @@ int32_t CBuildingSiteRole::ProgressPercent()
                          "fnstsw %%ax\n\t"
                          "movl %%eax, %[status]\n\t"
                          : [amount] "=m"(amount1C4), [status] "=m"(status)
-                         : [sum] "m"(sum), [k2] "m"(GAME_VAR(float, 0x005C5164)), [zero] "m"(GAME_VAR(float, 0x005C5168))
+                         : [sum] "m"(sum), [k2] "m"(game::roles::buildings::CBuildingSiteRole::ProgressK2()), [zero] "m"(game::roles::buildings::CBuildingSiteRole::ProgressZero())
                          : SITE_X87_CLOBBERS);
         if ((status & 0x4000u) != 0)
             amount1C4 = 1.0f;
@@ -974,7 +974,7 @@ int32_t CBuildingSiteRole::ProgressPercent()
                      "calll *%[ftol]\n\t"
                      "movl %%eax, %[percent]\n\t"
                      : [percent] "=m"(percent)
-                     : [num] "m"(numerator), [amount] "m"(amount1C4), [k3] "m"(GAME_VAR(float, 0x005C5160)), [ftol] "m"(kFtol)
+                     : [num] "m"(numerator), [amount] "m"(amount1C4), [k3] "m"(game::roles::buildings::CBuildingSiteRole::ProgressK3()), [ftol] "m"(kFtol)
                      : SITE_X87_CLOBBERS);
     if (percent > 100)
         return 100;

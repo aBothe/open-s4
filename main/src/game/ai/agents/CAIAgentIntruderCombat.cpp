@@ -21,6 +21,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
@@ -182,7 +183,7 @@ static bool IsScanCandidate(uint32_t id, uint32_t value)
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(object->pos));
     const uint32_t x = packed & 0xFFFF;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const int32_t stride = GAME_VAR(int32_t, 0x006829A8);
+    const int32_t stride = game::map::Landscape::Get().Size();
     const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
     const uint32_t tile = cellTiles[y * stride + static_cast<int32_t>(x)];
     const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * tile);

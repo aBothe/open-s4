@@ -192,7 +192,7 @@ void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
 /* 0x45D870 (thiscall, no arguments; ret 0) */
 uint32_t CThiefRole::Slot0Value() const
 {
-    return GAME_VAR(uint32_t, 0x0062C03C);
+    return game::roles::settlers::CThiefRole::GlobalSlot0Value();
 }
 
 /* 0x45D880 (thiscall, one argument: the flags; ret 4) */

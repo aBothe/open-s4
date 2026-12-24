@@ -300,18 +300,18 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
    reproduced. */
 uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBase *obj, int flag)
 {
-    GAME_VAR(uint32_t, 0x00794234) = 7;
-    GAME_VAR(uint8_t, 0x00794239) = static_cast<uint8_t>(obj->Race());
-    GAME_VAR(uint8_t, 0x00794238) = static_cast<uint8_t>(obj->type);
-    GAME_VAR(uint8_t, 0x0079423B) = 1;
-    GAME_VAR(uint8_t, 0x0079423C) = obj->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
-    GAME_VAR(uint8_t, 0x0079423D) = 0;
+    game::roles::buildings::CBarrackRole::StatKind() = 7;
+    game::roles::buildings::CBarrackRole::StatRace() = static_cast<uint8_t>(obj->Race());
+    game::roles::buildings::CBarrackRole::StatTypeLow() = static_cast<uint8_t>(obj->type);
+    game::roles::buildings::CBarrackRole::StatByteB() = 1;
+    game::roles::buildings::CBarrackRole::StatWorking() = obj->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+    game::roles::buildings::CBarrackRole::StatByteD() = 0;
     const int player = static_cast<int>(obj->Player());
-    GAME_VAR(uint8_t, 0x0079423F) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
-    GAME_VAR(uint8_t, 0x00794240) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    GAME_VAR(uint8_t, 0x0079423A) = byte1D;
+    game::roles::buildings::CBarrackRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    game::roles::buildings::CBarrackRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    game::roles::buildings::CBarrackRole::StatByteA() = byte1D;
     if (byte1D != 0)
-        GAME_VAR(uint8_t, 0x00794241) = footprint[0x1DE];
+        game::roles::buildings::CBarrackRole::StatFootprint() = footprint[0x1DE];
     /* the ids: slot 10 and slot 15 of each id's object (the bytes go two apart, the first at 0x794245, the second at 0x794244) */
     for (uint32_t i = 0; ids != nullptr; ++i) {
         if (i >= static_cast<uint32_t>(idsEnd - ids))

@@ -77,7 +77,7 @@ uint32_t CameraBody::BeginColumn(uint32_t entry)
      * [esp+0xF0] + 2 * (((flags * [0x18C39044]) >> 1) + [0x18C39040]) and flags is [esp+0xFC] */
     {
         uint32_t flags = S[0xFC / 4];
-        uint32_t scaled = flags * GAME_VAR(uint32_t, 0x18C39044);   /* imul eax,[0x18C39044] */
+        uint32_t scaled = flags * CameraGridScale();   /* imul eax,[0x18C39044] */
         uint32_t mode = S[0xF0 / 4] + 2u * ((scaled >> 1) + CameraViewState::CameraWindowWord());
         Grid::Set(mode, CameraWidth() + 1, CameraHeight() + 1, flags);
     }
@@ -113,7 +113,7 @@ L18C2C77C:
 
 L18C2C6E2:
     /* 0x18C2C6E2..0x18C2C6EE: esi is [0x18C39038], ebx is the second argument */
-    esi = GAME_VAR(int32_t, 0x18C39038);
+    esi = CameraViewState::CameraScroll().fracX;
     ebx = (int32_t)arg2;                                                    /* 0x18C2C6E8 */
 
 L18C2C6EF:
@@ -177,7 +177,7 @@ L18C2C7E6:
         return HANDOFF(0x18C2E690);                                         /* 0x18C2C820 jge */
     {
         /* 0x18C2C826..0x18C2C844: edx = ebx + ((table byte * 0x66666667) >> 32) / 2, rounded to zero */
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76790 + ebx);
+        int64_t p = (int64_t)0x66666667 * (int64_t)CameraViewState::RowMaxHeight(ebx);
         int32_t hi = (int32_t)(p >> 32);
         hi >>= 1;
         hi += (int32_t)((uint32_t)hi >> 31);
@@ -225,7 +225,7 @@ L18C2C86B:
         goto L18C2C8C3;                                                     /* 0x18C2C89E jge */
     {
         /* 0x18C2C8A0..0x18C2C8BA: the same table step as at 0x18C2C826, stored to [esp+0x8C] */
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76790 + ebx);
+        int64_t p = (int64_t)0x66666667 * (int64_t)CameraViewState::RowMaxHeight(ebx);
         int32_t hi = (int32_t)(p >> 32);
         hi >>= 1;
         hi += (int32_t)((uint32_t)hi >> 31);

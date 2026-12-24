@@ -16,6 +16,10 @@ public:
     static void Destruct(GfxDevice *device);
     /* 0x18C0F400 (cdecl, ret 0, bool in al): the render device teardown. GUESS: the name comes from its job. */
     static bool ReleaseDevice();
+    /* the bytes of the render configuration copy that ReleaseDevice reads: the fullscreen flag (byte 1 of RenderConfig(),
+     * 0x18C38FC9) and the isNT4 flag (byte 3, 0x18C38FCB; the NT4 path releases the DirectDraw object) */
+    static uint8_t &FullscreenByte() { return GAME_VAR(uint8_t, 0x18C38FC9); }
+    static uint8_t &IsNT4Byte() { return GAME_VAR(uint8_t, 0x18C38FCB); }
 
 private:
     static void ReleaseManagers(GfxDeviceFields *device);

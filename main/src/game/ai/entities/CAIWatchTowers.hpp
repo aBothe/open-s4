@@ -44,6 +44,8 @@ public:
     static void SetEntryValue(void *entry, uint32_t value);
     /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global at 0x807380 through 0x518160 */
     static CAIWatchTowers *ConstructGlobal();
+    /* the global object at 0x807380 (built by ConstructGlobal) */
+    static CAIWatchTowers &Instance() { return GAME_VAR(CAIWatchTowers, 0x00807380u); }
     /* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body. The vptr becomes 0x5F7A48, flag 0 and
        callback 0x5182B0; the other fields are left as they are. Returns this (the original leaves it in eax). */
     CAIWatchTowers *ConstructInPlace();

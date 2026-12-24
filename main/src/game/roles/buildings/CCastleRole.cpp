@@ -77,7 +77,7 @@ constexpr uint32_t CASTLE_JOB  = 0xAD;
    0x72C290 (holding 0xAD), not the role's jobs. */
 void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
-    GAME_VAR(uint32_t, CASTLE_JOBS) = CASTLE_JOB;
+    ImageJobBlock() = CASTLE_JOB;
     GetBuildingImage(resources::CGfxManager::Current(), &record, building.Race(), building.type, 1,
                      reinterpret_cast<void *>(CASTLE_JOBS));
     const uint32_t kept = record.word20;

@@ -788,7 +788,7 @@ CC_THISCALL void S4R_CGardenerRole_StateSwitch(game::roles::settlers::CGardenerR
 /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x006299FC */
 int32_t game::roles::settlers::CGardenerRole::ReturnGlobal6299FC()
 {
-    return GAME_VAR(int32_t, 0x006299FC);
+    return game::roles::settlers::CGardenerRole::GlobalReturned();
 }
 
 int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self)

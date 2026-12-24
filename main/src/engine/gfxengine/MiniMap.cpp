@@ -48,14 +48,14 @@ void MiniMap::UpdateScale()
                      "fmuls  %[eight]\n\t"
                      "fstps  %[block]\n\t"
                      : [cells] "=m"(CellsPerPixel()), [block] "=m"(Scale39FA0())
-                     : [n] "m"(mapSize), [k] "m"(GAME_VAR(float, 0x18C337B0)), [eight] "m"(GAME_VAR(float, 0x18C337AC))
+                     : [n] "m"(mapSize), [k] "m"(OneOver160()), [eight] "m"(Eight())
                      : "st", "memory");
     /* fld 160; fdiv st(1) (= 160 / size; the size is exact in st(1)); fstp 39F98 */
     __asm__ volatile("flds   %[width]\n\t"
                      "fidivl %[n]\n\t"
                      "fstps  %[scale]\n\t"
                      : [scale] "=m"(PixelsPerCell())
-                     : [width] "m"(GAME_VAR(float, 0x18C337A8)), [n] "m"(mapSize)
+                     : [width] "m"(Width160()), [n] "m"(mapSize)
                      : "st", "memory");
 }
 
@@ -119,7 +119,7 @@ bool MiniMap::DrawViewFrame()
     /* addresses as integers: the original compares them unsigned */
     const uint32_t pitch = pitchBytes >> 1; /* in pixels */
     const uint32_t rowBytes = pitch * 2u;
-    const int32_t scrollY = ScaleToPixels(GAME_VAR(int32_t, 0x18C39018), PixelsPerCell());
+    const int32_t scrollY = ScaleToPixels(MapViewGeometry::ScrollY(), PixelsPerCell());
     const uint32_t start = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pixels));
     const uint32_t end = start + pitch * 159u * 2u + 0x140u;
     const int32_t halfY = scrollY / 2; /* cdq; sub; sar: toward zero */

@@ -21,6 +21,12 @@ namespace settlers {
 
 class CFreeWorkerRole : public ISettlerRole {
 public:
+    static float &ConstK255() { return GAME_VAR(float, 0x005C71EC); } /* float constant 255 */
+    static float &ConstHalf() { return GAME_VAR(float, 0x005C5D24); } /* float constant 0.5 */
+    static float &ConstK127_5() { return GAME_VAR(float, 0x005C71E8); } /* float constant 127.5 */
+    static float &ConstInvK255() { return GAME_VAR(float, 0x005C71E4); } /* float constant 1/255 */
+    static float &ConstOne() { return GAME_VAR(float, 0x005C71E0); } /* float constant 1.0 */
+    static double &ConstHalfD() { return GAME_VAR(double, 0x005C5D18); } /* double constant 0.5 */
     static int &StoredValue() { return GAME_VAR(int, 0x00629750); }
     /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30

@@ -34,6 +34,16 @@ namespace buildings {
 
 class CStorageBuildingRole : public IBuildingRole {
 public:
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x0079459C); } /* +4 of the block at 0x794598: the event kind (6) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x007945A0); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x007945A1); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x007945A2); } /* +0xA: cleared */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x007945A3); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x007945A4); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x007945A5); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x007945A7); } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x007945A8); } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatByte11() { return GAME_VAR(uint8_t, 0x007945A9); } /* +0x11: cleared */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E0); } /* the role's type id (slot 0) */
     /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */

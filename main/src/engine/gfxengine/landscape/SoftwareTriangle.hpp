@@ -25,6 +25,42 @@ public:
     static uint64_t &MaskHigh() { return GAME_VAR(uint64_t, 0x18CB8020); }     /* pand (mask) */
     static uint64_t &ShiftCount() { return GAME_VAR(uint64_t, 0x18CB8028); }   /* psrld (count) */
 
+    /* the source qwords of the two colour formats that SetColourConstants copies into MaskLow..ShiftCount (0x18CB8030..68) */
+    static uint64_t &Format555Low() { return GAME_VAR(uint64_t, 0x18CB8030); }
+    static uint64_t &Format555Multiplier() { return GAME_VAR(uint64_t, 0x18CB8038); }
+    static uint64_t &Format555High() { return GAME_VAR(uint64_t, 0x18CB8040); }
+    static uint64_t &Format555Shift() { return GAME_VAR(uint64_t, 0x18CB8048); }
+    static uint64_t &Format565Low() { return GAME_VAR(uint64_t, 0x18CB8050); }
+    static uint64_t &Format565Multiplier() { return GAME_VAR(uint64_t, 0x18CB8058); }
+    static uint64_t &Format565High() { return GAME_VAR(uint64_t, 0x18CB8060); }
+    static uint64_t &Format565Shift() { return GAME_VAR(uint64_t, 0x18CB8068); }
+
+    /* the gradient table at 0x18CB8000: one int16 per channel, index = channel - 0x10 (channels 0x10..0x12 at index 0..2,
+     * channels 0x14..0x16 at index 4..6; index 3 is not written). Written by the gradient step of Draw (GUESS on the layout) */
+    static int16_t &GradientWord(uint32_t index) { return GAME_VAR(int16_t, 0x18CB8000u + index * 2u); }
+    /* the two qwords of the table, loaded into the mm6 and mm7 of the texel loop */
+    static uint64_t &GradientQwordLow() { return GAME_VAR(uint64_t, 0x18CB8000); }
+    static uint64_t &GradientQwordHigh() { return GAME_VAR(uint64_t, 0x18CB8008); }
+
+    /* the texel steps of the row loop: TexelStep (0x18CB8074) is slope18 + (slope1C << shift), TexelStepPlusOne (0x18CB8070)
+     * is that plus 1 << shift (GUESS on the names). TexelStepAt is the same table indexed by a byte offset */
+    static uint32_t &TexelStep() { return GAME_VAR(uint32_t, 0x18CB8074); }
+    static uint32_t &TexelStepPlusOne() { return GAME_VAR(uint32_t, 0x18CB8070); }
+    static uint32_t &TexelStepAt(uint32_t offset) { return GAME_VAR(uint32_t, 0x18CB8074u + offset); }
+
+    /* the texel base pointer of the call (the texels argument, stored at entry) and the base of the current row (GUESS) */
+    static uint32_t &TexelBase() { return GAME_VAR(uint32_t, 0x18CA1538); }
+    static uint32_t &RowBase() { return GAME_VAR(uint32_t, 0x18CA153C); }
+
+    /* the float constants of the gradient and slope code (their values are read from the image; the names are GUESSES) */
+    static float &GradientNumerator() { return GAME_VAR(float, 0x18C3A718); }  /* 128: divided by the determinant */
+    static float &HalfConstant() { return GAME_VAR(float, 0x18C3A71C); }       /* 0.5 */
+    static float &FixedScale() { return GAME_VAR(float, 0x18C3A710); }         /* 2^18 */
+    static float &InverseNumerator() { return GAME_VAR(float, 0x18C3A728); }   /* divided by the row's height */
+    static float &PixelCentre() { return GAME_VAR(float, 0x18C3A720); }        /* added to the row's y */
+    /* the shift count of the texel steps (cl is taken & 31 by the shift) */
+    static uint32_t &TexelShift() { return GAME_VAR(uint32_t, 0x18C3A73C); }
+
     /* the clip bounds of the triangle's rows: 0x7FFF is set as the first (minY), 0xFFFF8001 as the second (GUESS) */
     static int32_t &MinY() { return GAME_VAR(int32_t, 0x18CA1544); }
     static int32_t &MaxY() { return GAME_VAR(int32_t, 0x18CA1548); }

@@ -183,6 +183,9 @@ public:
        of the argument is stored at +0x65 and returned. */
     int TurnToHeading(int dir);
 
+    /* the dword of the 16-step turn ring at 0x5CA84C, entry index (4 bytes each; the table's values are not named yet) */
+    static int32_t &TurnRingEntry(int index) { return GAME_VAR(int32_t, 0x005CA84C + index * 4); }
+
     /* 0x46A160 (thiscall, one argument: the amount of time; ret 4; a helper of AdvanceMotion, which still calls it by address):
        the part of the amount that the turn distance (+0x65) has, min(amount, distance), is taken from the distance and moves
        the turn ring (+0x66) by the same number of steps: forward when bit 0x80 is set (clockwise), backward otherwise. The

@@ -139,7 +139,7 @@ L18C24995:
         goto L18C249F0;
     if (eax != edi)
         goto L18C249F0;
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18C3398Cu + (uint32_t)ecx));
+    edx = SetLow8(edx, TextureSelectByte((uint32_t)ecx));
     if ((int8_t)(uint8_t)edx < 0)
         goto L18C249F0;
 

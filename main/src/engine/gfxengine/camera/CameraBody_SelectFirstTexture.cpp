@@ -168,7 +168,7 @@ L18C2D09F:
         goto L18C2D115;                                    /* 0x18C2D0F0 cmp ecx,eax; 0x18C2D0F2 jne */
     if (eax != edi)
         goto L18C2D115;                                    /* 0x18C2D0F4 cmp eax,edi; 0x18C2D0F6 jne */
-    dl = GAME_VAR(uint8_t, 0x18C3398C + (uint32_t)ecx);    /* 0x18C2D0F8 mov dl,[ecx+0x18c3398c] */
+    dl = landscape::TextureSelectByte((uint32_t)ecx);      /* 0x18C2D0F8 mov dl,[ecx+0x18c3398c] */
     edx = SetLow8(edx, dl);
     if ((int8_t)dl < 0)
         goto L18C2D115;                                    /* 0x18C2D0FE test dl,dl; 0x18C2D0FE jl */

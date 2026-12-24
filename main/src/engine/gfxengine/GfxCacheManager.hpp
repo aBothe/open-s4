@@ -48,6 +48,10 @@ struct GfxCacheManager {
     static constexpr uint32_t kDdErrSurfaceBusy = 0x887601AE;
     static Record3B7A0 *Records() { return &GAME_VAR(Record3B7A0, 0x18C3B7A0); }
     static float *Coordinates() { return &GAME_VAR(float, 0x18C3FF9C); }   /* i / 512 + 1 / 1024 */
+    /* 0x18C3319C: the float factor that UpdateTextureScale multiplies with ScaleBase (the name is a GUESS) */
+    static float &TextureScaleConstant() { return GAME_VAR(float, 0x18C3319C); }
+    /* 0x18C3FF98: the rounded texture scale that UpdateTextureScale stores (the name is a GUESS) */
+    static uint32_t &TextureScaleResult() { return GAME_VAR(uint32_t, 0x18C3FF98); }
 
     void *surface0;            /* +0x000 the second constructor argument (unlocked by 0x18C042D0) */
     void *surface4;            /* +0x004 the first constructor argument (unlocked by 0x18C04330) */

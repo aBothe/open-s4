@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/ai/CAIResourceMap.hpp"
 #include "game/statistics/CStatistic.hpp"
 
 namespace game::ai {
@@ -14,28 +15,28 @@ namespace game::ai {
    limit (0x805E3C) y advances and x goes back to 0; when y reaches the limit too, y goes back to 0 and 0x805E2C becomes -1. */
 void CAIMain::StepCursor()
 {
-    if (GAME_VAR(uint32_t, 0x00805EC0) == 0)
+    if (CAIResourceMap::ReadyFlag() == 0)
         return;
-    int32_t count = GAME_VAR(int32_t, 0x00805E28);
+    int32_t count = CAIResourceMap::StepCount();
     if (count <= 0)
         return;
 
-    int32_t x = GAME_VAR(int32_t, 0x00805EBC);
-    int32_t y = GAME_VAR(int32_t, 0x00805EB8);
+    int32_t x = CAIResourceMap::CursorX();
+    int32_t y = CAIResourceMap::CursorY();
     do {
         UpdateCellNeighbourhood(x, y);
-        const int32_t limit = GAME_VAR(int32_t, 0x00805E3C);
+        const int32_t limit = CAIResourceMap::BlockCount();
         ++x;
         if (x >= limit) {
             ++y;
             x = 0;
             if (y >= limit) {
                 y = 0;
-                GAME_VAR(int32_t, 0x00805E2C) = -1;
+                CAIResourceMap::CachedThreshold() = -1;
             }
-            GAME_VAR(int32_t, 0x00805EB8) = y;
+            CAIResourceMap::CursorY() = y;
         }
-        GAME_VAR(int32_t, 0x00805EBC) = x;
+        CAIResourceMap::CursorX() = x;
         --count;
     } while (count != 0);
 }

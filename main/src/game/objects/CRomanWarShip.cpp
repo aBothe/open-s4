@@ -11,7 +11,7 @@ namespace game::simulation {
 /* 0x46D850 (thiscall, no arguments; ret 0) */
 uint32_t CRomanWarShip::ReturnKindWord()
 {
-    return GAME_VAR(uint32_t, 0x0062C510);
+    return Global62C510();
 }
 
 /* 0x46D920 (thiscall, one stack argument; ret 4) */

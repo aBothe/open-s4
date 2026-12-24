@@ -16,6 +16,8 @@ namespace game::simulation {
 
 class CManakopter : public ObjectBase {
 public:
+    /* the dword at 0x732C78: the health takes it when it is below 256 (the name is a guess from that use) */
+    static int32_t &HealthSource() { return GAME_VAR(int32_t, 0x00732C78); }
     /* one entry of the settler list at +0x64: 12 bytes (the stride of the delete step's loop). The serial and the id are read
        by Delete; the field at +8 is not read there. */
     struct SettlerEntry {

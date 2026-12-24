@@ -58,6 +58,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "game/info/CVehicleLoadInfo.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
@@ -984,7 +986,7 @@ bool CCart::CountersWithinLimits()
 {
     if (directDamageD4 == 0)
         return true;
-    const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
+    const int32_t limit = CounterLimit();
     if (static_cast<int32_t>(counterD0) < limit)
         return false;
     return planByteD6 >= limitD7;
@@ -1303,7 +1305,7 @@ bool CCart::RingCellsReachLimit() const
     const int32_t y = pos.Y();
     const uint32_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector();
     int32_t counted = 0;
-    const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
+    const unsigned lastIndex = game::roles::buildings::CMilitaryBuildingRole::NeighbourWalkLimit();
     for (unsigned i = 0; i <= lastIndex; ++i) {
         const int32_t nx = x + game::movement::WalkTables::Spiral()[4 * i];
         const int32_t ny = y + game::movement::WalkTables::Spiral()[4 * i + 1];
@@ -1336,7 +1338,7 @@ void CCart::ClaimRingCells()
     const int32_t x = pos.X();
     const int32_t y = pos.Y();
     const uint32_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector();
-    const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
+    const unsigned lastIndex = game::roles::buildings::CMilitaryBuildingRole::NeighbourWalkLimit();
     for (unsigned i = 0; i <= lastIndex; ++i) {
         const int32_t nx = x + game::movement::WalkTables::Spiral()[4 * i];
         const int32_t ny = y + game::movement::WalkTables::Spiral()[4 * i + 1];
@@ -1360,7 +1362,7 @@ void CCart::ClaimRingCells()
    named yet), read before the creation as the original loads it. The flags are read and written after the creation. */
 bool CCart::ReplaceWithPile()
 {
-    const int32_t amount = GAME_VAR(int32_t, 0x00731E68);
+    const int32_t amount = PileAmount();
     game::simulation::CPileManager::Instance()->Create(pos.X(), pos.Y(), 7, amount, 3, 0, 0, 0, 0);
     RemoveFlag(ObjectFlags::Visible);
     S4R_CInputProcessor_RemoveAndKill46C350(static_cast<uint32_t>(id));
@@ -1378,19 +1380,19 @@ bool CCart::BeginDirectDamage()
     if (sector == 0)
         return false;
 
-    const int32_t levelA = GAME_VAR(int32_t, 0x00731E88);
+    const int32_t levelA = LevelA();
     if (SectorChainSum(sector, 7) < levelA) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A2, static_cast<int>(Player()), pos.X(), pos.Y());
         return false;
     }
-    const int32_t levelB = GAME_VAR(int32_t, 0x00731EA8);
+    const int32_t levelB = LevelB();
     if (SectorChainSum(sector, 0x20) < levelB) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A3, static_cast<int>(Player()), pos.X(), pos.Y());
         return false;
     }
-    const int32_t levelC = GAME_VAR(int32_t, 0x00731EB8);
+    const int32_t levelC = LevelC();
     if (SectorChainSum(sector, 0x12) < levelC) {
         if (static_cast<int>(Player()) == game::CPlayerManager::LocalPlayer())
             game::CTextMsgHandler::ShowMessageAt(0x9A0, static_cast<int>(Player()), pos.X(), pos.Y());
@@ -1426,13 +1428,13 @@ bool CCart::SectorLevelsReached()
     if (sector == 0)
         return false;
     /* the thresholds are loaded before each call, as the original does */
-    const int32_t levelA = GAME_VAR(int32_t, 0x00731E88);
+    const int32_t levelA = LevelA();
     if (SectorChainSum(sector, 7) < levelA)
         return false;
-    const int32_t levelB = GAME_VAR(int32_t, 0x00731EA8);
+    const int32_t levelB = LevelB();
     if (SectorChainSum(sector, 0x20) < levelB)
         return false;
-    const int32_t levelC = GAME_VAR(int32_t, 0x00731EB8);
+    const int32_t levelC = LevelC();
     return SectorChainSum(sector, 0x12) >= levelC;
 }
 
@@ -1789,7 +1791,7 @@ CC_THISCALL game::simulation::CCart *S4R_CCart_DeletingDestructor(game::simulati
 /* 0x45FA50 (virtual slot 0): reads the global dword at 0x62C114; see CCart.hpp. */
 uint32_t game::simulation::CCart::ReadGlobal62C114()
 {
-    return GAME_VAR(uint32_t, 0x0062C114u);
+    return Global62C114();
 }
 
 CC_THISCALL uint32_t S4R_CCart_ReadGlobal62C114(game::simulation::CCart *self)
@@ -2108,44 +2110,44 @@ void game::simulation::CCart::Slot40()
 void game::simulation::CCart::Slot37(uint8_t flag)
 {
     /* the first store of CountersWithinLimits is overwritten below on both paths; the call is kept for its order */
-    GAME_VAR(uint8_t, 0x00794388) = CountersWithinLimits() ? 1 : 0;
-    GAME_VAR(uint8_t, 0x00794389) = directDamageD4;
+    ResultWithinLimits() = CountersWithinLimits() ? 1 : 0;
+    ResultDirectDamage() = directDamageD4;
 
     /* 0x79438A: sectorMatchD5 and, when directDamageD4 is zero, the result of 0x4612D0 */
     if (sectorMatchD5 != 0 && directDamageD4 == 0)
-        GAME_VAR(uint8_t, 0x0079438A) = SectorLevelsReached() ? 1 : 0;
+        ResultSectorLevels() = SectorLevelsReached() ? 1 : 0;
     else
-        GAME_VAR(uint8_t, 0x0079438A) = 0;
+        ResultSectorLevels() = 0;
 
     if (directDamageD4 != 0) {
         /* the garrison plans: 0x79438C is the two counters, 0x794390 the global limit sum; the table at 0x794298 takes words 1 to 3
            of each plan (the plans are 0x14 bytes; no bound check on the table, as in the original) */
-        const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
-        GAME_VAR(uint32_t, 0x0079438C) = static_cast<uint32_t>(counterD1) + static_cast<uint32_t>(counterD0);
-        GAME_VAR(uint32_t, 0x00794390) = GAME_VAR(uint32_t, 0x00731E78) + static_cast<uint32_t>(limit);
-        GAME_VAR(uint8_t, 0x00794388) = RingCellsReachLimit() ? 1 : 0;
+        const int32_t limit = CounterLimit();
+        ResultCounters() = static_cast<uint32_t>(counterD1) + static_cast<uint32_t>(counterD0);
+        ResultLimitSum() = CounterSumBase() + static_cast<uint32_t>(limit);
+        ResultWithinLimits() = RingCellsReachLimit() ? 1 : 0;
         const unsigned planCount = garrisonPlans.Size();
         for (unsigned i = 0; i < planCount; ++i) {
             const game::garrison::CGarrisonPlan &plan = garrisonPlans.first[i];
-            GAME_VAR(uint32_t, 0x00794298 + 12 * i) = plan.word1;
-            GAME_VAR(uint32_t, 0x0079429C + 12 * i) = plan.word2;
-            GAME_VAR(uint32_t, 0x007942A0 + 12 * i) = plan.word3;
+            ResultSlotWord0(i) = plan.word1;
+            ResultSlotWord1(i) = plan.word2;
+            ResultSlotWord2(i) = plan.word3;
         }
     } else {
-        GAME_VAR(uint8_t, 0x00794388) = 0;
-        GAME_VAR(uint32_t, 0x0079438C) = 0;
-        GAME_VAR(uint32_t, 0x00794390) = 0;
+        ResultWithinLimits() = 0;
+        ResultCounters() = 0;
+        ResultLimitSum() = 0;
         /* the six goods slots: the kind and the count of each (12-byte entries at 0x794298) */
         for (unsigned i = 0; i < kGoodsSlotCount; ++i) {
-            GAME_VAR(uint32_t, 0x00794298 + 12 * i) = static_cast<uint32_t>(goods[i].kind);
-            GAME_VAR(uint32_t, 0x0079429C + 12 * i) = static_cast<uint32_t>(goods[i].count);
+            ResultSlotWord0(i) = static_cast<uint32_t>(goods[i].kind);
+            ResultSlotWord1(i) = static_cast<uint32_t>(goods[i].count);
         }
     }
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; lParam is the CVehicleLoadInfo record at 0x794290 */
-    GAME_VAR(uint32_t, 0x00794294) = 0x15;
+    game::roles::settlers::CDonkeyRole::SnapshotSize() = 0x15;
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
-    engine::CEvn_Event event(eventType, 0, 0x00794290u);
+    engine::CEvn_Event event(eventType, 0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CVehicleLoadInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(event);
 }
 

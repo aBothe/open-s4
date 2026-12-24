@@ -28,6 +28,9 @@ namespace buildings {
 class CCastleRole : public IBuildingRole {
 public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A1C); } /* the role's type id (slot 0) */
+    /* 0x0072C290: the job block of the castle's image (a global, holds 0xAD during StepAndDraw; not the role's jobs). Named after
+       its use: the name is a guess */
+    static uint32_t &ImageJobBlock() { return GAME_VAR(uint32_t, 0x0072C290); }
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The castle shares the military dump: it
        calls CMilitaryBuildingRole::Dump (0x431F90) with the same arguments. */
     void Dump(msvc6::OStream &stream);

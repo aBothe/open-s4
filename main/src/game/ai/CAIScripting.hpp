@@ -23,6 +23,8 @@ public:
     static void Slot0();
     /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
     static void InitGlobal();
+    /* 0x805F40: the vptr word of the global object (uint32; InitGlobal stores the vtable 0x5F6F78 here) */
+    static uint32_t &GlobalVPtr() { return GAME_VAR(uint32_t, 0x00805F40u); }
 
     /* The C functions of the Lua library "AI" (the tables at 0x5F6EC0 and 0x5F6EE8). Each is cdecl with no stack
        arguments (the Lua state is the global at 0x7792A0) and its eax is the count the Lua call reads, so every exit

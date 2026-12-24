@@ -45,6 +45,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIEventQueue.hpp"
+#include "game/map/CellIndex.hpp"
 
 using game::ai::sectors::CAIDarkTribeSectorAI;
 
@@ -317,7 +318,7 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
         const uint32_t pos = S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(id));
         posX = pos & 0xFFFFu;
         posY = static_cast<uint32_t>(static_cast<int32_t>(pos) >> 16);
-        cell = posY * GAME_VAR(uint32_t, 0x007D8948) + posX;
+        cell = posY * game::map::CellStride() + posX;
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
 
         /* the factory (0x501460) of the Dark Tribe object kept at +0x414, from {player, id} */

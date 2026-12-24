@@ -26,6 +26,17 @@ namespace buildings {
 
 class CMilitaryBuildingRole : public IBuildingRole {
 public:
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794254); } /* +4 of the block at 0x794250: the event kind (4) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794258); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794259); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079425A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079425B); } /* +0xB: cleared */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079425C); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079425D); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079425F); } /* +0xF: MilitaryTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794260); } /* +0x10: MilitaryTableValue(player, type, 1) */
+    static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CA); } /* the limit (fourth field) of the NeighbourWalk in SeekGarrisonTarget (guess) */
+    static uint8_t &DebugTraceFlag() { return GAME_VAR(uint8_t, 0x006E7E4C); } /* non-zero: the debug trace of ApproachSettler is written (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006291E4); } /* the role's type id (slot 0) */
     /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
     struct GarrisonImage {

@@ -56,6 +56,27 @@ public:
      * and the records whose byte +0 is at or above the threshold are counted; a row whose sum is 0 is cleared. The threshold and the
      * count are stored in 0x805E2C and 0x805EB4. Static. */
     static int32_t CountAtOrAbove(int32_t threshold);
+
+    /* the globals of the map above, as accessors (the names are guesses from their use, see the header comment) */
+    /* 0x805E3C: the block count n (int32; the cell-weight move reads it as its column limit) */
+    static int32_t &BlockCount() { return GAME_VAR(int32_t, 0x00805E3C); }
+    /* 0x805E2C: the cached threshold of CountAtOrAbove, -1 when none (int32) */
+    static int32_t &CachedThreshold() { return GAME_VAR(int32_t, 0x00805E2C); }
+    /* 0x805EB4: the cached count of CountAtOrAbove for CachedThreshold (int32) */
+    static int32_t &CachedCount() { return GAME_VAR(int32_t, 0x00805EB4); }
+    /* 0x805E74 + 4 * i: the bucket limits of the histogram (16 dwords; SetupConstants sets 7, and 1, 2, 3, 4 at entries 1, 4, 9, 2) */
+    static uint32_t &BucketLimit(uint32_t i) { return GAME_VAR(uint32_t, 0x00805E74 + 4 * i); }
+    /* 0x805EC0: the ready flag (1 after Init, 0 after Stop) */
+    static uint32_t &ReadyFlag() { return GAME_VAR(uint32_t, 0x00805EC0); }
+    /* 0x805E28: the run count of StepCursor (int32 readers; Init stores it as uint32) */
+    static int32_t &StepCount() { return GAME_VAR(int32_t, 0x00805E28); }
+    /* 0x805EBC and 0x805EB8: the StepCursor position x and y (int32 readers) */
+    static int32_t &CursorX() { return GAME_VAR(int32_t, 0x00805EBC); }
+    static int32_t &CursorY() { return GAME_VAR(int32_t, 0x00805EB8); }
+    /* 0x7DA91C: the copy of the map width that Init stores (int32) */
+    static int32_t &WidthCopy() { return GAME_VAR(int32_t, 0x007DA91C); }
+    /* 0x7DA918: a word that Init clears; its use is not known */
+    static uint16_t &ClearedWord() { return GAME_VAR(uint16_t, 0x007DA918); }
 };
 
 }

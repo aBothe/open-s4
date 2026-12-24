@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -78,11 +79,11 @@ void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
     const int32_t n = static_cast<int32_t>(reinterpret_cast<uintptr_t>(self) - AI_ECO_POOL_BASE - 4u) / AI_ECO_POOL_OBJECT;
     int32_t *node = PoolNode(n);
     node[1] = -1;
-    const int32_t head = GAME_VAR(int32_t, AI_ECO_POOL_BASE);
+    const int32_t head = CAIEcoSectorAIEx::PoolHead();
     node[2] = head;
     if (head >= 0)
         PoolNode(head)[1] = n;
-    GAME_VAR(int32_t, AI_ECO_POOL_BASE) = n;
+    CAIEcoSectorAIEx::PoolHead() = n;
 }
 
 /* 0x507C60 (ret 4): slot 1, Execute. Does nothing without the object at +0x2C or when the sector does not belong to the
@@ -120,16 +121,16 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
     if (table != nullptr)
         table->SetByte384(0);
 
-    tick = GAME_VAR(uint32_t, 0x007D8950u);
+    tick = game::ai::CAIMain::GameTick();
     /* 0x4F7410: CEcoManager::Create (three stack arguments: the sector id, the parent, the item queue; the callee does not read ecx) */
     ownedA = game::ecosector::CEcoManager::Create(sectorId, static_cast<void *>(parent), &queue);
     /* IAIEcoSectorAI::CreateEcoSectorAI from EconomyAI.dll (the import slot 0x5C1084, stdcall, one argument) */
-    ownedB = reinterpret_cast<void *(CC_STDCALL *)(void *)>(GAME_VAR(void *, 0x005C1084u))(ownedA);
+    ownedB = reinterpret_cast<void *(CC_STDCALL *)(void *)>(IAT_PTR(0x005C1084u))(ownedA);
 
     void *object = ownedB;
     void **vtable = *reinterpret_cast<void ***>(object);
     /* slot 4 of the object's vtable, stdcall with the object and the dword at 0x7D8940 (the callee is not known) */
-    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(vtable[4])(object, GAME_VAR(uint32_t, 0x007D8940u));
+    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(vtable[4])(object, game::ai::CAIMain::SaveValue());
     return this;
 }
 
@@ -139,13 +140,13 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
    exception frame is not reproduced (it only undoes a failed construction). */
 CAIEcoSectorAIEx *CAIEcoSectorAIEx::Create(CAINormalSectorAI *parent, uint32_t sectorId)
 {
-    const int32_t head = GAME_VAR(int32_t, AI_ECO_POOL_BASE);
+    const int32_t head = PoolHead();
     if (head < 0)
         return nullptr;
     int32_t *node = PoolNode(head);
     CAIEcoSectorAIEx *object = reinterpret_cast<CAIEcoSectorAIEx *>(reinterpret_cast<char *>(node) + 4);
     const int32_t next = node[2];
-    GAME_VAR(int32_t, AI_ECO_POOL_BASE) = next;
+    PoolHead() = next;
     if (next >= 0)
         PoolNode(next)[1] = -1;
     return object->Construct(parent, sectorId);

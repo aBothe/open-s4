@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/DdBltFx.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 
 namespace engine::gfxengine {
 
@@ -59,7 +60,7 @@ uint32_t GfxSurface::InitSolidFills(uint8_t *is555)
 
     const uint8_t flag = (format[0x14 / 4] == kGreen555Mask) ? 1 : 0;
     *is555 = flag;
-    GAME_VAR(DdBltFx, kStaticFillDdBltFx).SetFillColor(0, 0, 0, flag);
+    DdBltFx::StaticFill().SetFillColor(0, 0, 0, flag);
     PackFillColour(0x18C3B730, 0, 0, 0, 0);
     PackFillColour(0x18C3B6C8, 0, 0xFF, 0, 0xFF);
     return hr;
@@ -141,8 +142,8 @@ uint32_t GfxSurface::InnerLock(uint32_t *pitch, uint32_t *bits)
         hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *, uint32_t, void *))InnerSlot(this, 0x64))(
             inner, NULL, reinterpret_cast<void *>(kStaticSurfaceDesc), kLockFlags, NULL);
     } while (IsBusy(hr));
-    *pitch = GAME_VAR(uint32_t, kStaticSurfaceDesc + 0x10);
-    *bits = GAME_VAR(uint32_t, kStaticSurfaceDesc + 0x24);
+    *pitch = GfxSurfaceDescPair::StaticSurfaceDesc().pitch;
+    *bits = GfxSurfaceDescPair::StaticSurfaceDesc().surface;
     return hr;
 }
 

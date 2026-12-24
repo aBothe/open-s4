@@ -694,7 +694,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                 if ((rec0 & 0x0Fu) == settlerPlayer) {
                     const uint32_t settlerByte = settler->playerAndRace;
                     const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
-                    const int32_t count = GAME_VAR(uint16_t, 0x0066E5D2);
+                    const int32_t count = game::roles::settlers::CSoldierRole::GarrisonCount();
                     const int8_t *offsets = reinterpret_cast<const int8_t *>(static_cast<uintptr_t>(0x0066E6ECu));
                     const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
                     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(&settler->pos);
@@ -982,7 +982,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             if (dmg == 0)
                 dmg += 1;
             if (settler->HasFlag(game::simulation::ObjectFlags::SettlerTask)) {
-                const uint8_t *config = GAME_VAR(uint8_t *, 0x005D78A4);
+                const uint8_t *config = game::roles::settlers::CSoldierRole::ConfigTable();
                 const int32_t factor = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(config + 8));
                 dmg += (factor * dmg + 0x7F) >> 8;
             }
@@ -1017,7 +1017,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 const int32_t values[2] = {product / 100, product / 200};
                 const int32_t width = game::map::Landscape::Get().Size();
                 const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
-                game::map::NeighbourWalk walk = {0, targetX, targetY, static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CE))};
+                game::map::NeighbourWalk walk = {0, targetX, targetY, static_cast<int32_t>(game::roles::settlers::CSoldierRole::NeighbourWalkLimit())};
                 int32_t x2 = 0;
                 int32_t y2 = 0;
                 while (walk.Step(&x2, &y2)) {
@@ -1086,9 +1086,9 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
     const uint32_t tick = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current()));
     const uint32_t type = settler->type;
     if (type >= 0x23u && type <= 0x25u) {
-        if (tick >= field4C + GAME_VAR(uint32_t, 0x00731E08)) {
+        if (tick >= field4C + game::roles::settlers::CSoldierRole::TickDelay()) {
             field4C = tick;
-            if (static_cast<int32_t>(byte49) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x00731E18)))
+            if (static_cast<int32_t>(byte49) < static_cast<int32_t>(game::roles::settlers::CSoldierRole::Byte49Limit()))
                 byte49 = static_cast<uint8_t>(byte49 + 1);
         }
     }

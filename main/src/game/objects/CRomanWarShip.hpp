@@ -22,6 +22,8 @@ public:
     /* 0x46D850 (thiscall, no arguments; ret 0; virtual slot 0): returns the dword at 0x62C510 (the Roman kind's constant; the
        name is a guess) */
     uint32_t ReturnKindWord();
+    /* the dword at 0x62C510 (the Roman kind's constant, returned by ReturnKindWord); the name is a guess */
+    static uint32_t &Global62C510() { return GAME_VAR(uint32_t, 0x0062C510); }
     /* 0x46D920 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
     void Save(msvc6::OStream &stream);
     /* 0x46D860 (thiscall, one stack argument: the flags, ret 4; virtual slot 2): the scalar deleting destructor.

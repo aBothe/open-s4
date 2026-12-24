@@ -24,6 +24,11 @@ namespace settlers {
 
 class CDonkeyRole : public ISettlerRole {
 public:
+    static uint32_t &SnapshotSize() { return GAME_VAR(uint32_t, 0x00794294); } /* the size record of the snapshot (0x18) */
+    static uint32_t &SnapshotField50() { return GAME_VAR(uint32_t, 0x00794298); } /* snapshot of this +0x50 (see the comment at the use) */
+    static uint32_t &SnapshotFirst54() { return GAME_VAR(uint32_t, 0x0079429C); } /* snapshot of entries[0].first (this +0x54) */
+    static uint32_t &SnapshotField5C() { return GAME_VAR(uint32_t, 0x007942A4); } /* snapshot of entries[0].field08 (this +0x5C) */
+    static uint32_t &SnapshotSecond60() { return GAME_VAR(uint32_t, 0x007942A8); } /* snapshot of entries[1].first (this +0x60) */
     static int &StoredValue() { return GAME_VAR(int, 0x0062965C); }
     /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
        0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */

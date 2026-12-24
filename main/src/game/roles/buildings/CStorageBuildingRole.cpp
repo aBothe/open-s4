@@ -407,17 +407,17 @@ uint32_t StorageListCount(const uint16_t *begin, const uint16_t *end)
    0x25C when the flag is set, else 0x25A, with the lParam 0x794598, sent to the event engine. */
 void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    GAME_VAR(uint32_t, 0x0079459C) = 6;
-    GAME_VAR(uint8_t, 0x007945A1) = static_cast<uint8_t>(object->Race());
-    GAME_VAR(uint8_t, 0x007945A0) = static_cast<uint8_t>(object->type);
-    GAME_VAR(uint8_t, 0x007945A3) = 1;
-    GAME_VAR(uint8_t, 0x007945A5) = 0;
-    GAME_VAR(uint8_t, 0x007945A4) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+    game::roles::buildings::CStorageBuildingRole::StatKind() = 6;
+    game::roles::buildings::CStorageBuildingRole::StatRace() = static_cast<uint8_t>(object->Race());
+    game::roles::buildings::CStorageBuildingRole::StatTypeLow() = static_cast<uint8_t>(object->type);
+    game::roles::buildings::CStorageBuildingRole::StatByteB() = 1;
+    game::roles::buildings::CStorageBuildingRole::StatByteD() = 0;
+    game::roles::buildings::CStorageBuildingRole::StatWorking() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     const uint32_t player = static_cast<uint32_t>(object->Player());
-    GAME_VAR(uint8_t, 0x007945A7) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 0));
-    GAME_VAR(uint8_t, 0x007945A8) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 1));
-    GAME_VAR(uint8_t, 0x007945A2) = 0;
-    GAME_VAR(uint8_t, 0x007945A9) = 0;
+    game::roles::buildings::CStorageBuildingRole::StatCount0() = static_cast<uint8_t>(BuildingTableValue(player, object->type, 0));
+    game::roles::buildings::CStorageBuildingRole::StatCount1() = static_cast<uint8_t>(BuildingTableValue(player, object->type, 1));
+    game::roles::buildings::CStorageBuildingRole::StatByteA() = 0;
+    game::roles::buildings::CStorageBuildingRole::StatByte11() = 0;
 
     /* the listed objects (the id vector +0x1B0 to +0x1B4): both bytes of a pair are cleared when slot 10 gives zero */
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x007945AC);

@@ -37,6 +37,7 @@ using game::ai::agents::CAIAgentGeologists;
 
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMaskTables.hpp"
 
 namespace {
 
@@ -128,7 +129,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
     const uint32_t time = game::ai::CAIMain::GameTick();
     int32_t        used = 0;
     const uint32_t playerValue = owner.PlayerIndex();
-    const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);
+    const uint32_t T = game::ai::AIMaskTables::SearchMasks()[playerValue];
     const uint32_t stride = game::map::CellStride();
 
     while (node != nullptr && used < 10) {

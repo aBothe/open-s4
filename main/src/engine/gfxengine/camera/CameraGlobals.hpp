@@ -10,6 +10,24 @@ namespace engine::gfxengine::camera {
 
 inline int32_t &CameraWidth() { return GAME_VAR(int32_t, 0x18C39048); }  /* the width of the camera window */
 inline int32_t &CameraHeight() { return GAME_VAR(int32_t, 0x18C3904C); } /* its height */
+/* the second dword of CameraViewState::CameraWindow() (origin.y), read unsigned by the grid mode (GUESS: the name is from
+ * the column code, which multiplies the flags by it) */
+inline uint32_t &CameraGridScale() { return GAME_VAR(uint32_t, 0x18C39044); }
+
+/* the camera view of the last frame (saved by CameraDraw::SetupView after its self-blit; the Previous* names are GUESSES
+ * from that use). The values are the camera's own, not the landscape's (landscape::Previous* and Saved* are other dwords) */
+inline int32_t &CameraPreviousScrollX() { return GAME_VAR(int32_t, 0x18C76778); }
+inline int32_t &CameraPreviousScrollY() { return GAME_VAR(int32_t, 0x18CA08BC); }
+inline int32_t &CameraPreviousFracX() { return GAME_VAR(int32_t, 0x18CA07E8); }
+inline int32_t &CameraPreviousFracY() { return GAME_VAR(int32_t, 0x18CA07E4); }
+/* the origin of the last full redraw (set when the view changed; the dirty tests of the next frames compare against it) */
+inline int32_t &CameraRedrawScrollX() { return GAME_VAR(int32_t, 0x18CA0800); }
+inline int32_t &CameraRedrawScrollY() { return GAME_VAR(int32_t, 0x18CA11D0); }
+inline int32_t &CameraRedrawFracX() { return GAME_VAR(int32_t, 0x18C983DC); }
+inline int32_t &CameraRedrawFracY() { return GAME_VAR(int32_t, 0x18CA07F0); }
+/* the running sums of the scroll deltas that the dirty tests correct (GUESS: names from their use) */
+inline int32_t &CameraDeltaSumX() { return GAME_VAR(int32_t, 0x18CA08B8); }
+inline int32_t &CameraDeltaSumY() { return GAME_VAR(int32_t, 0x18CA08B4); }
 
 } // namespace engine::gfxengine::camera
 

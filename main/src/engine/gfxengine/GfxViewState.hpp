@@ -32,17 +32,19 @@ public:
     /* 0x18C76318: points to "view width / 24" of the current view (0x18C3A028 main, 0x18C3A02C camera) */
     static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, 0x18C76318); }
 
-private:
     /* 0x18C76738: a table pointer (0x18C74C5C main, 0x18C7423C camera); what the tables hold is not known */
     static uint32_t &Table76738() { return GAME_VAR(uint32_t, 0x18C76738); }
 
-public:
+    /* 0x18C408F4 and 0x18C408F8: the pair that SetPair408F4 stores (their use is not known; named after their addresses) */
+    static int32_t &Pair408F4X() { return GAME_VAR(int32_t, 0x18C408F4); }
+    static int32_t &Pair408F8Y() { return GAME_VAR(int32_t, 0x18C408F8); }
+
     /* 0x18C03310 (cdecl, x, y): stores the pair at 0x18C408F4 and 0x18C408F8 (their use is not known); returns x,
      * which the original leaves in eax */
     static int32_t SetPair408F4(int32_t x, int32_t y)
     {
-        GAME_VAR(int32_t, 0x18C408F4) = x;
-        GAME_VAR(int32_t, 0x18C408F8) = y;
+        Pair408F4X() = x;
+        Pair408F8Y() = y;
         return x;
     }
 };

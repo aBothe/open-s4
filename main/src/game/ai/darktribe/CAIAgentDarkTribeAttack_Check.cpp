@@ -31,6 +31,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
@@ -72,8 +73,6 @@ namespace game::ai::darktribe {
 #define AI_DT_CHECK_DRAW_MASK          0x7F
 #define AI_DT_CHECK_NEAR_LIMIT         8       /* the distance above which the finder's slot 1 is asked again */
 #define AI_DT_CHECK_OBJECT_TABLE       0x00738A4Cu  /* the object table (pointers by id) */
-#define AI_DT_CHECK_WORD_TABLE_GLOBAL  0x006829A4u  /* the word table of the cells (the object id of a cell) */
-#define AI_DT_CHECK_WIDTH_GLOBAL       0x006829A8u  /* the map width (the stride of the cell index) */
 
 /* the original's target search 0x5020F0 (thiscall, one argument, ret 4; not rebuilt) */
 #define AI_DT_CHECK_ORIGINAL_TARGETS ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
@@ -146,9 +145,9 @@ int32_t CAIAgentDarkTribeAttack::Check()
         }
 
         /* the cell of the agent's position: its word gives the object, or the finder's cell search */
-        const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, AI_DT_CHECK_WIDTH_GLOBAL));
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         const uint32_t cell = width * this->pos.y + this->pos.x;
-        const uint16_t word = GAME_VAR(uint16_t *, AI_DT_CHECK_WORD_TABLE_GLOBAL)[cell];
+        const uint16_t word = game::map::Landscape::Get().ObjectStore()[cell];
         bool direct = false;   /* the node is taken without the flag */
         bool viaFlag = false;  /* the node is taken when the flag is set */
         if (word == 0) {

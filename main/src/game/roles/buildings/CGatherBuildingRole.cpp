@@ -26,6 +26,7 @@
 #include "game/map/BlockList.hpp"
 #include "game/map/BlockCell.hpp"
 #include "game/animals/AnimalKind.hpp"
+#include "game/roles/buildings/CFarmBuildingRole.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -245,29 +246,29 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
     using game::info::CResourceCollectorInfo;
 
     CResourceCollectorInfo::Instance().firstDword = 2;                              /* 0x793F24 */
-    GAME_VAR(uint8_t, 0x00793F29) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
-    GAME_VAR(uint8_t, 0x00793F28) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
-    GAME_VAR(uint8_t, 0x00793F2B) = 1;
-    GAME_VAR(uint8_t, 0x00793F2D) = 1;
-    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    game::roles::buildings::CFarmBuildingRole::StatRace() = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
+    game::roles::buildings::CFarmBuildingRole::StatTypeLow() = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
+    game::roles::buildings::CFarmBuildingRole::StatByteB() = 1;
+    game::roles::buildings::CFarmBuildingRole::StatByteD() = 1;
+    game::roles::buildings::CFarmBuildingRole::StatWorking() = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
 
     /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
     const int32_t player = static_cast<int32_t>(obj->Player());
     const int32_t kind = static_cast<int32_t>(obj->type);
-    GAME_VAR(uint8_t, 0x00793F2F) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
-    GAME_VAR(uint8_t, 0x00793F30) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
-    GAME_VAR(uint8_t, 0x00793F2E) = 0xFF;
+    game::roles::buildings::CFarmBuildingRole::StatCount0() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
+    game::roles::buildings::CFarmBuildingRole::StatCount1() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
+    game::roles::buildings::CFarmBuildingRole::StatByteE() = 0xFF;
 
-    GAME_VAR(uint8_t, 0x00793F2A) = byte1D;
+    game::roles::buildings::CFarmBuildingRole::StatByteA() = byte1D;
     if (byte1D != 0)
-        GAME_VAR(uint8_t, 0x00793F31) = reinterpret_cast<const uint8_t *>(typeEntry)[0x1DE];
+        game::roles::buildings::CFarmBuildingRole::StatFootprint() = reinterpret_cast<const uint8_t *>(typeEntry)[0x1DE];
 
     /* the object of foundId: its virtual slot 10, then slot 15 (both return a byte; the object is looked up again) */
     using ByteGetter = uint8_t (CC_THISCALL *)(void *);
     game::simulation::ObjectBase *target = CObjectList::Instance()[foundId];
-    GAME_VAR(uint8_t, 0x00793F35) = reinterpret_cast<ByteGetter>(VFUNC(target, 10))(target);
+    game::roles::buildings::CFarmBuildingRole::StatSlot10() = reinterpret_cast<ByteGetter>(VFUNC(target, 10))(target);
     target = CObjectList::Instance()[foundId];
-    GAME_VAR(uint8_t, 0x00793F34) = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
+    game::roles::buildings::CFarmBuildingRole::StatSlot15() = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
 
     engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);

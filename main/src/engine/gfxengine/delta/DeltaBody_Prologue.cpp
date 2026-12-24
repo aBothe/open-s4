@@ -157,7 +157,7 @@ L18C256E5:
 
 L18C25774:
     /* 0x18C25774..0x18C2578B: the column origin (-((0x18C39020 << 16) + ebx)) and the first column extent */
-    eax = GAME_VAR(int32_t, 0x18C39020);
+    eax = MapViewGeometry::ScrollFracY();
     eax = Shl32(eax, 16);                                  /* shl eax,0x10 */
     eax = Add32(eax, ebx);                                 /* add eax,ebx */
     eax = Sub32(0, eax);                                   /* neg eax */

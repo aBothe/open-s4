@@ -157,7 +157,7 @@ int32_t game::roles::settlers::CHunterRole::ReturnEight()
 /* 0x44F9E0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x629D44 */
 int32_t game::roles::settlers::CHunterRole::ReturnGlobal()
 {
-    return GAME_VAR(int32_t, 0x00629D44);
+    return game::roles::settlers::CHunterRole::GlobalReturned();
 }
 
 /* 0x44FA70 (thiscall, one argument; ret 4; virtual slot 3): the cdecl registration 0x526010 with the argument */

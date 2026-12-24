@@ -24,6 +24,7 @@
 #include "game/script/SScriptRefs.hpp"
 #include "game/script/SScriptHandlers.hpp"
 #include "game/CGameType.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 
@@ -515,7 +516,7 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
         if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(obj, 4))(obj)) {
             checkAllOut = true;
         } else {
-            const int n = GAME_VAR(int, 0x007D207C);
+            const int n = game::CPlayerManager::NumPlayers();
             sendAllOut = true;
             for (int i = 1; i <= n; i++) {
                 obj = GAME_VAR(void *, 0x0065F01C); /* read again for every call, as the original */
@@ -531,7 +532,7 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
     }
 
     if (checkAllOut) {
-        if (outPlayers == GAME_VAR(int, 0x007D207C))
+        if (outPlayers == game::CPlayerManager::NumPlayers())
             sendAllOut = true;
         else
             return result;

@@ -525,12 +525,12 @@ int ObjectPoint48(game::simulation::ObjectBase *obj)
    constants are the exe's own (0x5C71E0 .. 0x5C71EC, 0x5C5D18). */
 int32_t WalkStepsOfStateZero(int32_t stepX, int32_t stepY, float walkX, float walkY, float *f30, float *f34)
 {
-    const double k255 = static_cast<double>(GAME_VAR(float, 0x005C71EC));   /* 255 */
-    const double kHalf = static_cast<double>(GAME_VAR(float, 0x005C5D24));  /* 0.5 */
-    const double k127_5 = static_cast<double>(GAME_VAR(float, 0x005C71E8)); /* 127.5 */
-    const double kInv255 = static_cast<double>(GAME_VAR(float, 0x005C71E4));
-    const double kOne = static_cast<double>(GAME_VAR(float, 0x005C71E0));   /* 1.0 */
-    const double kHalfQ = GAME_VAR(double, 0x005C5D18);                     /* 0.5 as a qword */
+    const double k255 = static_cast<double>(game::roles::settlers::CFreeWorkerRole::ConstK255());   /* 255 */
+    const double kHalf = static_cast<double>(game::roles::settlers::CFreeWorkerRole::ConstHalf());  /* 0.5 */
+    const double k127_5 = static_cast<double>(game::roles::settlers::CFreeWorkerRole::ConstK127_5()); /* 127.5 */
+    const double kInv255 = static_cast<double>(game::roles::settlers::CFreeWorkerRole::ConstInvK255());
+    const double kOne = static_cast<double>(game::roles::settlers::CFreeWorkerRole::ConstOne());   /* 1.0 */
+    const double kHalfQ = game::roles::settlers::CFreeWorkerRole::ConstHalfD();                     /* 0.5 as a qword */
 
     const double y1 = static_cast<double>(stepY) * k255;
     const double x1 = static_cast<double>(stepX) * k255;

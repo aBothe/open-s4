@@ -214,7 +214,7 @@ CC_THISCALL void S4R_CMushroomFarmerRole_Update(game::roles::settlers::CMushroom
 /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x629F40 */
 int32_t game::roles::settlers::CMushroomFarmerRole::ReturnGlobal629F40()
 {
-    return GAME_VAR(int32_t, 0x00629F40);
+    return game::roles::settlers::CMushroomFarmerRole::GlobalReturned();
 }
 
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self)

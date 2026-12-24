@@ -35,6 +35,13 @@ inline uint8_t &LandscapeHwByte() { return GAME_VAR(uint8_t, 0x18C38FCC); }
 inline float &HalfConstant() { return GAME_VAR(float, 0x18C331B8); }
 /* 0x18C3345C: the constant 1/32 (MapProjection's comment; the name is a GUESS) */
 inline float &ThirtySecondScale() { return GAME_VAR(float, 0x18C3345C); }
+/* the float constants of the draws and the screen coordinates (their values are not named; the names come from the use) */
+inline float &ConstantC1() { return GAME_VAR(float, 0x18C33468); }
+inline float &ConstantC2() { return GAME_VAR(float, 0x18C3385C); }
+/* 0x18C331B4: the factor of y in the screen row offset (GUESS: name from its use in ConvertMapPositionToWorldScreenOffsets) */
+inline float &ScreenRowFactor() { return GAME_VAR(float, 0x18C331B4); }
+/* 0x18C33464: the factor of (x - 0.5 * y) in the screen column offset (GUESS: name from its use) */
+inline float &ScreenColumnFactor() { return GAME_VAR(float, 0x18C33464); }
 
 /* the map layer of IGfxEngine::SetGfxLayerAccess (GfxLayerAccess.hpp) */
 inline int32_t &LayerMapSize() { return GfxLayerAccess::MapSize(); }

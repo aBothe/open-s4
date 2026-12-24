@@ -250,8 +250,8 @@ bool GfxDeviceLifetime::ReleaseDevice()
     GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39990)));
 
     GfxDevice *device = GfxDevice::Current();
-    if (device != NULL && GAME_VAR(uint8_t, 0x18C38FC9) != 0) {
-        void *target = GAME_VAR(uint8_t, 0x18C38FCB) != 0 ? device->dd : NULL;
+    if (device != NULL && FullscreenByte() != 0) {
+        void *target = IsNT4Byte() != 0 ? device->dd : NULL;
         if (target == NULL)
             target = device->surface34;
         if (target != NULL) {

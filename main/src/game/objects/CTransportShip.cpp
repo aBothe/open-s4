@@ -54,7 +54,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
 /* 0x467ED0 (slot 0): mov eax, [0x62C30C]; ret. The argument is not used. */
 uint32_t game::simulation::CTransportShip::ReadGlobal62C30C()
 {
-    return GAME_VAR(uint32_t, 0x0062C30Cu);
+    return Global62C30C();
 }
 
 uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self)

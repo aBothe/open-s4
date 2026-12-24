@@ -52,6 +52,18 @@ namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794664); } /* +4 of the block at 0x794660: the event kind (5) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794668); } /* +8: the type byte */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794669); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079466A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079466B); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079466C); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079466D); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079466F); } /* +0xF: BuildingTableValue(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794670); } /* +0x10: BuildingTableValue(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794671); } /* +0x11: the footprint byte 0x1DE, or 0 */
+    static uint32_t &IconLinkX() { return GAME_VAR(uint32_t, 0x0072C3B0); } /* the x of the icon line drawn by DrawIconLinkTo (guess) */
+    static int32_t &IconLinkY() { return GAME_VAR(int32_t, 0x0072C3B4); } /* the y of the icon line drawn by DrawIconLinkTo (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4); } /* the role's type id (slot 0) */
     /* one 12-byte entry of the list at +0x2A0 (the dump prints the two dwords and the bool) */
     struct Entry2A0 {

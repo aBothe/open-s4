@@ -16,6 +16,7 @@
 #include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/EngineSettings.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 
 namespace engine::gfxengine {
@@ -105,7 +106,7 @@ bool GfxDevice::InitCommon()
     uint32_t coop = Fullscreen() != 0 ? 0x11u : 0x08u;
     uint32_t hr = ((DDCoopFn)VT(this->dd)[0x50 / 4])(this->dd, RenderConfig().hwnd, coop);
     if (Fullscreen() != 0)
-        GAME_VAR(uint8_t, 0x18C40954) = 1; /* exclusive mode was set */
+        EngineSettings::ExclusiveModeSet() = 1; /* exclusive mode was set */
     if (hr != 0) {
         ReportError(hr, "SetCooperativeLevel");
         return false;
@@ -289,7 +290,7 @@ bool GfxDevice::InitCommon()
 
     GFX_TRACE("GFX ENGINE: Common init ok.");
     /* the vtables of the engine's objects, as the original stores them at the end of the common init */
-    GAME_VAR(uint32_t, 0x18C76738) = 0x18C74C5C;
+    GfxViewState::Table76738() = 0x18C74C5C;
     GfxViewState::TwentyFourthPointer() = 0x18C3A028;
     return true;
 }

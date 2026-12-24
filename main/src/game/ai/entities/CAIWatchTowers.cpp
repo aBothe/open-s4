@@ -353,8 +353,7 @@ game::ai::entities::CAIWatchTowers *CC_THISCALL S4R_CAIWatchTowers_ConstructInPl
 /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): the global at 0x807380 is built by ConstructInPlace (0x518160) */
 game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructGlobal()
 {
-    game::ai::entities::CAIWatchTowers *const object = &GAME_VAR(game::ai::entities::CAIWatchTowers, 0x00807380u);
-    return object->ConstructInPlace();
+    return Instance().ConstructInPlace();
 }
 
 game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal()

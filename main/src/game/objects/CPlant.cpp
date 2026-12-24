@@ -165,7 +165,7 @@ void game::simulation::CPlant::LogicUpdate()
         }
         /* 0x411F2E: with bit 0x00100000 the registration takes a delay from the anchor word at 0x5D78A8 + 8 */
         if (HasFlag(ObjectFlags::SettlerTask)) {
-            const int32_t anchor = *reinterpret_cast<int32_t *>(GAME_VAR(uint8_t *, 0x005D78A8) + 8);
+            const int32_t anchor = *reinterpret_cast<int32_t *>(AnchorRecord() + 8);
             const int32_t delay = static_cast<int32_t>(static_cast<uint32_t>(anchor) * 31u + 0x7Fu) >> 8;
             RegisterForLogicUpdate(delay);
             return;

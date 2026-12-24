@@ -34,6 +34,8 @@ public:
     static DdBltFx &GuiRectFill() { return GAME_VAR(DdBltFx, 0x18C65D68); }
     static uint8_t &GuiFillGuard() { return GAME_VAR(uint8_t, 0x18C65D60); }
     static uint8_t &GuiRectFillGuard() { return GAME_VAR(uint8_t, 0x18C65EC8); }
+    /* 0x18C40890: the DDBLTFX of the solid fills that have none (GfxSurface::FillSurface and FillRect) */
+    static DdBltFx &StaticFill() { return GAME_VAR(DdBltFx, 0x18C40890); }
 };
 static_assert(offsetof(DdBltFx, fillColor) == 0x50, "DdBltFx::fillColor");
 static_assert(sizeof(DdBltFx) == 0x64, "DdBltFx is a DDBLTFX");

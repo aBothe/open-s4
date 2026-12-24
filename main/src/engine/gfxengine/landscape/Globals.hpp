@@ -21,6 +21,7 @@ inline int32_t &MapStride() { return GAME_VAR(int32_t, 0x18CA07F8); }  /* the ma
 inline uint8_t &TextureFlagByte() { return GAME_VAR(uint8_t, 0x18CA11F0); }  /* the flag byte of the texture select (GUESS: name from its uses) */
 inline int32_t &CornerPhase() { return GAME_VAR(int32_t, 0x18CA11F8); }  /* set to ebp or 0xF by the column code, read as the corner index (GUESS) */
 inline uint32_t &TemplateWord() { return GAME_VAR(uint32_t, 0x18CA155C); }  /* a dword of the vertex templates (GUESS: name from its uses) */
+inline int32_t &TemplateWordSigned() { return GAME_VAR(int32_t, 0x18CA155C); }  /* TemplateWord, read signed (the software triangle shifts it) */
 inline float &ColumnTempA() { return GAME_VAR(float, 0x18C76784); }  /* a float temporary of the column code (GUESS) */
 inline float &ColumnTempB() { return GAME_VAR(float, 0x18C76788); }  /* the float temporary of the column code (GUESS) */
 inline float &ColumnThreshold() { return GAME_VAR(float, 0x18C33978); }  /* the column threshold (GUESS: a constant read by BeginColumn) */
@@ -48,6 +49,30 @@ inline int32_t &SampleA() { return GAME_VAR(int32_t, 0x18C76B9C); }  /* a corner
 inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, 0x18C76B9C); }  /* SampleA, read unsigned by CornerSample (GUESS) */
 inline int32_t &SampleB() { return GAME_VAR(int32_t, 0x18C76BDC); }  /* a corner sample word read by BeginCell (GUESS) */
 inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, 0x18C76BDC); }  /* SampleB, read unsigned by CornerSample (GUESS) */
+
+/* the view state of the landscape draw: the origin and the fractions of the last full redraw (Saved*), the dirty origins
+ * of the column and the row (DirtyColumnOrigin, DirtyRowOrigin), and the view of the previous frame (Previous*). The
+ * names are GUESSES from their uses in Draw.cpp; the addresses are the original's */
+inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, 0x18CA07EC); }
+inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, 0x18CA08C4); }
+inline int32_t &SavedFracX() { return GAME_VAR(int32_t, 0x18C76B90); }
+inline int32_t &SavedFracY() { return GAME_VAR(int32_t, 0x18C7678C); }
+inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, 0x18CA08C0); }
+inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, 0x18CA07FC); }
+inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, 0x18C7677C); }
+inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, 0x18C76780); }
+inline int32_t &PreviousFracX() { return GAME_VAR(int32_t, 0x18CA11C8); }
+inline int32_t &PreviousFracY() { return GAME_VAR(int32_t, 0x18C983E0); }
+
+/* the byte tables of the landscape, indexed by the offset the caller computes (the names come from their uses) */
+inline uint8_t &DrawnKindByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C33A8C + i); }   /* 0x18C33A8C: the drawn kind of a cell kind */
+inline uint8_t &TextureKindByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C33868u + i); } /* 0x18C33868: the entry pair index of a drawn kind */
+inline uint8_t &TextureSelectByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C3398Cu + i); } /* 0x18C3398C: the texture select per index */
+/* 0x18CA0804 + 4 * slot: the texel base of each texture slot (TexturePixels is the one the draw uses) */
+inline uint32_t &TexturePixelTable(uint32_t slot) { return GAME_VAR(uint32_t, 0x18CA0804u + slot * 4u); }
+/* the 8-byte colour entries (offset = index * 8): the diffuse and the specular dword of a shade and light entry */
+inline uint32_t &ColourDiffuse(uint32_t offset) { return GAME_VAR(uint32_t, 0x18C783DCu + offset); }
+inline uint32_t &ColourSpecular(uint32_t offset) { return GAME_VAR(uint32_t, 0x18C783E0u + offset); }
 
 } // namespace engine::gfxengine::landscape
 

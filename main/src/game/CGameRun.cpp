@@ -23,6 +23,7 @@
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
+#include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -55,6 +56,7 @@ using game::simulation::ObjectBase;
 #include "game/CPlayTimeReminder.hpp"
 #include "game/CPlayerViewColors.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/states/CStateGame.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 
 using game::simulation::ObjectFlags;
@@ -428,22 +430,22 @@ bool CC_CDECL S4R_GameRun_Exit()
     util::CTraceRing::Evaluation().Stop();
 
     {
-        void *fogging = GAME_VAR(void *, 0x0066063C);
+        void *fogging = game::map::CFogging::Current();
         void **vtable = *reinterpret_cast<void ***>(fogging);
         ((void (CC_THISCALL *)(void *))vtable[3])(fogging);
     }
     ::engine::IGfxEngine::Current()->SetObjectLayerAccess(nullptr, nullptr, nullptr);
     {
-        void *ai = GAME_VAR(void *, 0x0065F01C);
+        void *ai = game::ai::CAIMain::Current();
         void **vtable = *reinterpret_cast<void ***>(ai);
         ((void (CC_THISCALL *)(void *))vtable[5])(ai);
     }
-    if (void *script = GAME_VAR(void *, 0x007792A0)) {
+    if (void *script = game::script::CGameScriptManager::OfGameRun()) {
         void **vtable = *reinterpret_cast<void ***>(script);
         ((void (CC_THISCALL *)(void *, int))vtable[2])(script, 1);
-        GAME_VAR(void *, 0x007792A0) = nullptr;
+        game::script::CGameScriptManager::OfGameRun() = nullptr;
     }
-    if (void *a = GAME_VAR(void *, 0x00A32A24)) {
+    if (void *a = game::roles::GoalTable::Current()) {
         static_cast<game::roles::GoalTable *>(a)->Destruct();
         game_delete(a);
         GAME_VAR(void *, 0x00A32A24) = nullptr;
@@ -454,19 +456,19 @@ bool CC_CDECL S4R_GameRun_Exit()
         GAME_VAR(void *, 0x00A32A2C) = nullptr;
     }
     game::animals::CAnimalManager::Instance().Clear();
-    if (void *c = GAME_VAR(void *, 0x00A32A28)) {
+    if (void *c = game::simulation::CLogic::Current()) {
         void **vtable = *reinterpret_cast<void ***>(c);
         ((void (CC_THISCALL *)(void *, int))vtable[0])(c, 1);
-        GAME_VAR(void *, 0x00A32A28) = nullptr;
+        game::simulation::CLogic::Current() = nullptr;
     }
-    if (void *d = *reinterpret_cast<void **>(static_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0xB0)) {
+    if (void *d = *reinterpret_cast<void **>(static_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0xB0)) {
         void **vtable = *reinterpret_cast<void ***>(d);
         ((void (CC_THISCALL *)(void *, int))vtable[0])(d, 1);
-        *reinterpret_cast<void **>(static_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0xB0) = nullptr;
+        *reinterpret_cast<void **>(static_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0xB0) = nullptr;
     }
     game::CPlayerManager::ResetFlags();
     {
-        void *tiling = GAME_VAR(void *, 0x005F916C);
+        void *tiling = game::map::CTiling::Current();
         void **vtable = *reinterpret_cast<void ***>(tiling);
         ((void (CC_THISCALL *)(void *))vtable[1])(tiling);
     }

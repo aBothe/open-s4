@@ -29,6 +29,11 @@ namespace settlers {
 
 class CSoldierRole : public ISelectableSettlerRole {
 public:
+    static uint16_t &GarrisonCount() { return GAME_VAR(uint16_t, 0x0066E5D2); } /* the count of the object loop in ConvertEventIntoGoal (guess) */
+    static uint8_t *&ConfigTable() { return GAME_VAR(uint8_t *, 0x005D78A4); } /* the pointer to the config table of Slot7 (guess) */
+    static uint16_t &NeighbourWalkLimit() { return GAME_VAR(uint16_t, 0x0066E5CE); } /* the limit (fourth field) of the NeighbourWalk in Slot7 (guess) */
+    static uint32_t &TickDelay() { return GAME_VAR(uint32_t, 0x00731E08); } /* the tick period of the byte49 step in Slot7 (guess) */
+    static uint32_t &Byte49Limit() { return GAME_VAR(uint32_t, 0x00731E18); } /* the bound of byte49 in Slot7, read as a dword (guess) */
     static uint8_t &Flag49() { return GAME_VAR(uint8_t, 0x00731E18); }
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80); }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior

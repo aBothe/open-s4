@@ -33,6 +33,27 @@ namespace buildings {
 
 class CMineRole : public game::roles::IBuildingRole {
 public:
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794ABC); } /* +4 of the block at 0x794AB8: the event kind (3) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794AC0); } /* +8: low byte of the type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794AC1); } /* +9: the race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00794AC2); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x00794AC3); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x00794AC4); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x00794AC5); } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, 0x00794AC6); } /* +0xE: cleared, then AverageTable1A8() */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794AC7); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794AC8); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794AC9); } /* +0x11: the footprint byte 0x1DE */
+    static uint32_t &StatDword14() { return GAME_VAR(uint32_t, 0x00794ACC); } /* +0x14: cleared (guess) */
+    static uint32_t &StatDword18() { return GAME_VAR(uint32_t, 0x00794AD0); } /* +0x18: cleared (guess) */
+    static uint16_t &StatWord1C() { return GAME_VAR(uint16_t, 0x00794AD4); } /* +0x1C: cleared (guess) */
+    static uint32_t &StatDword1E() { return GAME_VAR(uint32_t, 0x00794AD6); } /* +0x1E as a dword: cleared (guess) */
+    static uint8_t &StatByte1E() { return GAME_VAR(uint8_t, 0x00794AD6); } /* +0x1E as a byte: VFUNC slot 15 of the watched object (guess) */
+    static uint8_t &StatByte1F() { return GAME_VAR(uint8_t, 0x00794AD7); } /* +0x1F: VFUNC slot 10 of the watched object (guess) */
+    static uint32_t &StatDword22() { return GAME_VAR(uint32_t, 0x00794ADA); } /* +0x22: cleared (guess) */
+    static uint32_t &StatDword26() { return GAME_VAR(uint32_t, 0x00794ADE); } /* +0x26: cleared (guess) */
+    static uint32_t &StatDword2A() { return GAME_VAR(uint32_t, 0x00794AE2); } /* +0x2A: cleared (guess) */
+    static uint32_t &StatDword2E() { return GAME_VAR(uint32_t, 0x00794AE6); } /* +0x2E: cleared (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629218); } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
     int TypeId();

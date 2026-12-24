@@ -844,7 +844,7 @@ CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *
    Bug of the original kept: the target is used without a null check after step 5 (the sends read its position). */
 uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::ObjectBase *settler, uint32_t targetId)
 {
-    goalState -= GAME_VAR(int32_t, 0x00731DC8);
+    goalState -= game::roles::settlers::CShamanRole::SecondaryStateStep();
 
     const uint16_t word = game::roles::GoalTable::Word(goalEntry, 2);
     const int32_t lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),

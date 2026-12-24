@@ -25,6 +25,11 @@ namespace buildings {
 
 class CEyeCatcherRole : public game::roles::IBuildingRole {
 public:
+    static uint32_t &StatDword4() { return GAME_VAR(uint32_t, 0x0079464C); } /* +4 of the block at 0x794648: cleared */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x00794653); } /* +0xB of the block at 0x794648: cleared (guess) */
+    static uint8_t &StatByteC() { return GAME_VAR(uint8_t, 0x00794654); } /* +0xC of the block at 0x794648: 1 (guess) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794659); } /* +0x11: the footprint byte 0x1DE */
+    static uint8_t &StatFreeCount() { return GAME_VAR(uint8_t, 0x0079465B); } /* +0x13: FreeCount() of the residence (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA8); } /* the role's type id (slot 0) */
 
     /* The statistics block of slot 22 (0x794648, the event's lParam); the names are guesses from the writes. Its dword +4 is the

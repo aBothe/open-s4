@@ -9,6 +9,9 @@ namespace {
 
 constexpr uint32_t kResolutionModeCount = 5;
 
+/* the imm32 operand at a code address of the original (the resolution table reads its immediates from the code) */
+inline int32_t &CodeImmediate(uint32_t address) { return GAME_VAR(int32_t, address); }
+
 } /* namespace */
 
 namespace engine::gfxengine {
@@ -23,8 +26,8 @@ void RenderConfigurationCheck::ResolutionSize(uint32_t mode, int32_t &width, int
     const uint32_t i = mode <= 4 ? mode : 5;
     if (i == 5)
         GFX_TRACE("GFX ENGINE: Illegal resolution requested! Default resolution assumed: 800x600.");
-    width = GAME_VAR(int32_t, kImmediates[i][0]);
-    height = GAME_VAR(int32_t, kImmediates[i][1]);
+    width = CodeImmediate(kImmediates[i][0]);
+    height = CodeImmediate(kImmediates[i][1]);
 }
 
 /* 0x18C10520 */

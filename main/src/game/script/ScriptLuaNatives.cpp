@@ -13,6 +13,7 @@
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/ScriptLuaNatives.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/map/Landscape.hpp"
 
 #define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
@@ -61,8 +62,8 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
     S4R_LuaCheckArg(holder, 2);
     int32_t y = (int32_t)lua_tonumber(lua_getparam(2));
 
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint16_t id   = GAME_VAR(uint16_t *, 0x00681E08)[width * y + x];
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t id   = game::map::Landscape::Get().CellWords()[width * y + x];
     if (id != 0) {
         const uint8_t *obj = static_cast<const uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[id]);
         if (obj != nullptr) {

@@ -23,6 +23,8 @@
 #include "util/CRandom.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "engine/IGfxEngine.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -349,7 +351,7 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
 
     /* the cell's flag bit 0x04 (the cell index is y * W + x, W at 0x6829A8; the flag bytes at 0x681CF0) */
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+    uint8_t *flagBytes = game::map::Landscape::Get().CellFlags();
     uint8_t *cellFlag = &flagBytes[width * y + x];
     const uint8_t bit2 = static_cast<uint8_t>((*cellFlag >> 2) & 1u);
     if (bit2 == want) {
@@ -360,7 +362,7 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
     /* the engine: IGfxEngine::SetDarkLand (stdcall, the engine first); the IAT slot at 0x5C1220 */
     using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
     const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
-    setDarkLand(GAME_VAR(void *, 0x00A32A08u), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+    setDarkLand(::engine::IGfxEngine::Current(), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 }
 
 /* 0x0048F670 (thiscall; four arguments: the id, x, y and flag; ret 0x10; static: the original never reads ecx) */
@@ -391,7 +393,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t cell = width * y + x;
     const uint8_t want = static_cast<uint8_t>(flag);
-    uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+    uint8_t *flagBytes = game::map::Landscape::Get().CellFlags();
     const uint8_t oldFlags = flagBytes[cell];
     if (static_cast<uint8_t>((oldFlags >> 2) & 1) == want) {
         return (x & 0xFFFFFF00u) | oldFlags;
@@ -401,9 +403,9 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     /* the engine: IGfxEngine::SetDarkLand (GfxEngine.dll, mangled QAG: stdcall, the engine first); the IAT slot at 0x5C1220 */
     using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
     const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
-    setDarkLand(GAME_VAR(void *, 0x00A32A08u), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+    setDarkLand(::engine::IGfxEngine::Current(), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 
-    const uint16_t word = GAME_VAR(uint16_t *, 0x006829A4u)[cell];
+    const uint16_t word = game::map::Landscape::Get().ObjectStore()[cell];
     if (word != 0) {
         SetDarkLandFromDeco(word, x, y, flag);
     } else {
@@ -419,7 +421,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
                 const uint32_t id = SearchRing(static_cast<int32_t>(x), static_cast<int32_t>(y), 3u, &x2, &y2);
                 if (id != 0) {
                     const uint32_t width2 = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-                    const uint32_t bit2 = GAME_VAR(uint8_t *, 0x00681CF0u)[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
+                    const uint32_t bit2 = game::map::Landscape::Get().CellFlags()[width2 * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)] & 4u;
                     if (bit2 != mask4) {
                         SetDarkLandFromDeco(id, static_cast<uint32_t>(x2), static_cast<uint32_t>(y2), flag);
                     }
@@ -435,7 +437,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     }
 
     /* the AI manager (g_pAI at 0x65F01C): virtual slot 11 (0x2C), thiscall, four arguments: 0x1D, x, y, flag & 0xFF; ret 0x10 */
-    void *ai = GAME_VAR(void *, 0x0065F01Cu);
+    void *ai = game::ai::CAIMain::Current();
     void **aiVtbl = *reinterpret_cast<void ***>(ai);
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))aiVtbl[0x2C / 4])(ai, 0x1Du, x, y, flag & 0xFFu);
 }
@@ -480,7 +482,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
         if (!(xIn && yIn)) {
             continue;
         }
-        const uint8_t *flagBytes = GAME_VAR(uint8_t *, 0x00681CF0u);
+        const uint8_t *flagBytes = game::map::Landscape::Get().CellFlags();
         eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(flagBytes)) + width * static_cast<uint32_t>(yp);
         const uint8_t cellFlag = flagBytes[width * static_cast<uint32_t>(yp) + static_cast<uint32_t>(xp)];
         if (static_cast<uint8_t>((cellFlag >> 2) & 1) == want) {
@@ -496,7 +498,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
             if (!(x2In && y2In)) {
                 continue;
             }
-            const uint8_t f = GAME_VAR(uint8_t *, 0x00681CF0u)[width * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)];
+            const uint8_t f = game::map::Landscape::Get().CellFlags()[width * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2)];
             eax = (static_cast<uint32_t>(x2) & 0xFFFFFF00u) | f;
             eax = (eax & 0xFFFFFF00u) | (f & 0x04u);
             const uint8_t bit2 = static_cast<uint8_t>((eax & 0xFFu) == 4u ? 1 : 0);

@@ -235,7 +235,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
 
     if (kind == 5) {
         /* 0x47BE5E: the table search of the object id and the walker */
-        const uint32_t limit = GAME_VAR(uint32_t, 0x00778A50);
+        const uint32_t limit = IndexLimit();
         const uint32_t idx = index0A;
         if (idx > limit)
             return slot4();
@@ -254,7 +254,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
 
         /* 0x47BED3 */
         if (clock >= dword14) {
-            const uint32_t limit2 = GAME_VAR(uint32_t, 0x00778A50);
+            const uint32_t limit2 = IndexLimit();
             const uint32_t idx2 = index0A;
             if (idx2 > limit2 || StepObjectAt(idx2) == nullptr)
                 return slot4();

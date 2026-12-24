@@ -32,6 +32,10 @@ public:
     static float &PixelsPerCell() { return GAME_VAR(float, 0x18C39F98); }  /* 160 / map size */
     static float &CellsPerPixel() { return GAME_VAR(float, 0x18C39F9C); }  /* map size * 0.00625 */
     static float &Scale39FA0() { return GAME_VAR(float, 0x18C39FA0); }      /* CellsPerPixel * 8; use not named */
+    /* the float constants of UpdateScale (0x18C337B0 = 1/160, 0x18C337AC = 8, 0x18C337A8 = 160; named after their values) */
+    static float &OneOver160() { return GAME_VAR(float, 0x18C337B0); }
+    static float &Eight() { return GAME_VAR(float, 0x18C337AC); }
+    static float &Width160() { return GAME_VAR(float, 0x18C337A8); }
     static int32_t &ViewFrameWidth() { return GAME_VAR(int32_t, 0x18C39FA4); }
     static int32_t &ViewFrameHeight() { return GAME_VAR(int32_t, 0x18C39FA8); }
     static CellCounts &Counts() { return GAME_VAR(CellCounts, 0x18C66AC8); }

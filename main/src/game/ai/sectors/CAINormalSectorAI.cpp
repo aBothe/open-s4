@@ -44,6 +44,7 @@
 #include "game/ai/AILog.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -175,7 +176,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
         S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
         posX = static_cast<uint32_t>(x);
         posY = static_cast<uint32_t>(y);
-        cell = static_cast<uint32_t>(x) + GAME_VAR(uint32_t, 0x007D8948) * static_cast<uint32_t>(y);
+        cell = static_cast<uint32_t>(x) + game::map::CellStride() * static_cast<uint32_t>(y);
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
         ((PlainFn)0x00513B80u)(this);
     }

@@ -38,13 +38,13 @@ void PixelShade::Scale(uint16_t **source, int32_t factor)
     uint16_t *const in = *source;
     const bool format565 = GfxPixelState::ColourClass() == 2;
     if (format565) {
-        GAME_VAR(uint32_t, 0x18C7671C) = static_cast<uint32_t>(uintptr_t(in));
-        GAME_VAR(uint32_t, 0x18C76730) = static_cast<uint32_t>(uintptr_t(out));
-        GAME_VAR(uint32_t, 0x18C74A3C) = f;
+        Source565() = static_cast<uint32_t>(uintptr_t(in));
+        Target565() = static_cast<uint32_t>(uintptr_t(out));
+        Factor565() = f;
     } else {
-        GAME_VAR(uint32_t, 0x18C74C58) = static_cast<uint32_t>(uintptr_t(in));
-        GAME_VAR(uint32_t, 0x18C76314) = static_cast<uint32_t>(uintptr_t(out));
-        GAME_VAR(uint32_t, 0x18C74238) = f;
+        Source555() = static_cast<uint32_t>(uintptr_t(in));
+        Target555() = static_cast<uint32_t>(uintptr_t(out));
+        Factor555() = f;
     }
 
     /* 256 pixels, read before written (the source may be the buffer itself) */

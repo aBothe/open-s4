@@ -23,6 +23,7 @@
 #include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/FoggingState.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/RowMaxHeights.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -156,7 +157,7 @@ L18C2368C:
         return HANDOFF(0x18C254D6);                 /* 0x18C236C1 jge */
     {
         /* 0x18C236C7..0x18C236E1: edx = ebx + ((table byte * 0x66666667) >> 32) / 2, rounded to zero */
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76790 + ebx);
+        int64_t p = (int64_t)0x66666667 * (int64_t)RowMaxHeights::Table()[ebx];
         int32_t hi = (int32_t)(p >> 32);
         hi >>= 1;
         hi += (int32_t)((uint32_t)hi >> 31);
@@ -198,7 +199,7 @@ L18C23706:
     if (ebx >= (int32_t)LayerMapSize())
         goto L18C23752;
     {
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76790 + ebx);
+        int64_t p = (int64_t)0x66666667 * (int64_t)RowMaxHeights::Table()[ebx];
         int32_t hi = (int32_t)(p >> 32);
         hi >>= 1;
         hi += (int32_t)((uint32_t)hi >> 31);

@@ -9,6 +9,9 @@
 #include "game/info/CMagicSpellSideBarInfo.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/movement/CWalkingCatapult.hpp"
+#include "game/roles/settlers/CCarrierRole.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -64,8 +67,8 @@ void SendSideBarEvent(void *info, uint8_t flag)
    in the cell map at 0x681DFC (row width: the int at 0x6829A8). No bounds check: the caller checks the cell. */
 uint32_t CGroupMgr::CellList::CellValue(int32_t x, int32_t y)
 {
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t id = cellWords[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
     return reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * id] & 0xFFFFu;
 }
@@ -73,8 +76,8 @@ uint32_t CGroupMgr::CellList::CellValue(int32_t x, int32_t y)
 /* 0x474400 (fastcall: x in ecx, y in edx; ret 0): as CellValue, with the cell map at 0x9A4128; a word of 0x8000 or more is id 0. */
 uint32_t CGroupMgr::CellList::MaskedCellValue(int32_t x, int32_t y)
 {
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x009A4128);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint16_t *const cellWords = game::movement::CWalkingCatapult::CatapultIndex();
     uint32_t id = cellWords[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
     if (id >= 0x8000u) {
         id = 0u;
@@ -96,7 +99,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
 {
     using ValueFn = uint32_t (*)(int32_t, int32_t);
     const ValueFn value = (mode & 2u) != 0u ? &MaskedCellValue : &CellValue;
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     count = 0;
     index = 0;
@@ -111,7 +114,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
         if (count2 <= 0 || (mode & 1u) == 0u) {
             return this;
         }
-        const uint32_t searchCount = GAME_VAR(uint16_t, 0x0066E5FA);
+        const uint32_t searchCount = game::roles::settlers::CCarrierRole::SearchCount();
         bool found = false;
         for (uint32_t k = 0; k <= searchCount && !found; ++k) {
             const int8_t *const offsets = reinterpret_cast<const int8_t *>(0x0066E6ECu) + 4u * k;

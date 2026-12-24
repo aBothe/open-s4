@@ -475,7 +475,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         if (settler != nullptr) {
             S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
             ObjectBase *const s = reinterpret_cast<ObjectBase *>(settler);
-            GAME_VAR(uint16_t *, 0x00681E08)[s->CellIndex()] = 0;
+            game::map::Landscape::Get().CellWords()[s->CellIndex()] = 0;
             s->AddFlag(ObjectFlags::Held);
             if (s->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(s->id));
@@ -675,19 +675,19 @@ void CC_THISCALL S4R_CFerryShip_EraseEntry(game::simulation::CFerryShip *self, u
    is not reproduced (no catch block in the original). The event is built the way the constructor of CEvn_Event expands. */
 void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
 {
-    GAME_VAR(uint32_t, 0x007945DC) = 0x17;
-    GAME_VAR(uint32_t, 0x00794608) = 0;
-    GAME_VAR(uint32_t, 0x0079460C) = 0;
-    GAME_VAR(uint32_t, 0x007945E0) = 0;
-    GAME_VAR(uint32_t, 0x007945E4) = 0;
-    GAME_VAR(uint32_t, 0x007945E8) = 0;
-    GAME_VAR(uint32_t, 0x007945EC) = 0;
-    GAME_VAR(uint32_t, 0x007945F0) = 0;
-    GAME_VAR(uint32_t, 0x007945F4) = 0;
-    GAME_VAR(uint32_t, 0x007945F8) = 0;
-    GAME_VAR(uint32_t, 0x007945FC) = 0;
-    GAME_VAR(uint32_t, 0x00794600) = 0;
-    GAME_VAR(uint32_t, 0x00794604) = 0;
+    ReportKind() = 0x17;
+    ReportWord(10) = 0;
+    ReportWord(11) = 0;
+    ReportWord(0) = 0;
+    ReportWord(1) = 0;
+    ReportWord(2) = 0;
+    ReportWord(3) = 0;
+    ReportWord(4) = 0;
+    ReportWord(5) = 0;
+    ReportWord(6) = 0;
+    ReportWord(7) = 0;
+    ReportWord(8) = 0;
+    ReportWord(9) = 0;
 
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const first = entries.first;
@@ -708,7 +708,7 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
     }
 
     const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
-    engine::CEvn_Event ev(eventType, 0, 0x007945D8u);
+    engine::CEvn_Event ev(eventType, 0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CFerryLoadInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

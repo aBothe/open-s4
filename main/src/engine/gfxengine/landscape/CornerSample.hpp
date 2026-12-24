@@ -10,6 +10,8 @@
 #include "game/map/CellKind.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/CellFlagTable.hpp"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::landscape {
@@ -27,7 +29,7 @@ struct CornerSample {
     {
         double v = ChopToFloat(static_cast<double>(height) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
         v = ChopToFloat(v * static_cast<double>(ColumnFactor()));
-        v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C3345C)));
+        v = ChopToFloat(v * static_cast<double>(ThirtySecondScale()));
         return static_cast<int32_t>(v);
     }
 
@@ -45,16 +47,16 @@ struct CornerSample {
         const uint32_t variationB = (variation >> 3) & 7u;
         const uint32_t row = (static_cast<uint32_t>(level) << 4) + (((light >> 7) - 1u) & light & 0xFu);
         const uint32_t colour = (row * 8u + variationA) * 8u + variationB;
-        c.diffuse = GAME_VAR(uint32_t, 0x18C783DC + colour * 8u);
-        c.specular = GAME_VAR(uint32_t, 0x18C783E0 + colour * 8u);
+        c.diffuse = ColourDiffuse(colour * 8u);
+        c.specular = ColourSpecular(colour * 8u);
         c.flagged = (light & 0x40u) != 0 ? 1 : 0;
 
         /* the table gives the kind it is drawn as: Shore as Beach, the others as themselves */
-        c.drawnKind = static_cast<game::map::CellKind>(GAME_VAR(uint8_t, 0x18C33A8C + static_cast<uint32_t>(TileByte(cell, 1))));
+        c.drawnKind = static_cast<game::map::CellKind>(DrawnKindByte(static_cast<uint32_t>(TileByte(cell, 1))));
         /* Dirt and DirtStony are drawn as Grass where the table by level and variation says so */
         if (c.drawnKind == game::map::CellKind::Dirt || c.drawnKind == game::map::CellKind::DirtStony) {
             const uint32_t index = (variationA + (static_cast<uint32_t>(level) << 7)) * 8u + variationB;
-            if ((GAME_VAR(uint32_t, 0x18C793DC + index * 8u) & 0xFFu) <= 0x3Bu)
+            if ((CellFlagTable::EntryWord(index * 8u) & 0xFFu) <= 0x3Bu)
                 c.drawnKind = game::map::CellKind::Grass;
         }
         return c;

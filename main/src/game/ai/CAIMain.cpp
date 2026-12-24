@@ -545,11 +545,11 @@ void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t va
    (the callees clean their own argument, 0xBE). */
 void CAIMain::ApplyMachineTrace()
 {
-    const uint32_t machineId = reinterpret_cast<uint32_t (CC_STDCALL *)(void)>(GAME_VAR(void *, 0x005C1038))();
+    const uint32_t machineId = reinterpret_cast<uint32_t (CC_STDCALL *)(void)>(IAT_PTR(0x005C1038))();
     if (machineId == 1)
-        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(GAME_VAR(void *, 0x005C1078))(0xBEu);
+        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(IAT_PTR(0x005C1078))(0xBEu);
     else
-        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(GAME_VAR(void *, 0x005C1074))(0xBEu);
+        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(IAT_PTR(0x005C1074))(0xBEu);
 }
 
 /* 0x508FF0 */

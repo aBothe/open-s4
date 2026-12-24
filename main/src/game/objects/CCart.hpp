@@ -303,6 +303,30 @@ public:
     /* 0x45FA50 (thiscall, no arguments; ret 0). Virtual slot 0 of CCart. It returns the dword at the global 0x62C114, which nothing else
        in the rebuild names yet. It does not use this, so it is static. The name is a guess. */
     static uint32_t ReadGlobal62C114();
+    /* the dword at 0x62C114, returned by ReadGlobal62C114; its meaning is not known yet */
+    static uint32_t &Global62C114() { return GAME_VAR(uint32_t, 0x0062C114u); }
+    /* the int32 reads of the thresholds of BeginDirectDamage and SectorLevelsReached (0x731E88, 0x731EA8, 0x731EB8); the
+       uint32 and uint8 reads of the same addresses stay raw. The names are guesses from their use. */
+    static int32_t &LevelA() { return GAME_VAR(int32_t, 0x00731E88); }
+    static int32_t &LevelB() { return GAME_VAR(int32_t, 0x00731EA8); }
+    static int32_t &LevelC() { return GAME_VAR(int32_t, 0x00731EB8); }
+    /* the amount of the pile that ReplaceWithPile creates (0x731E68) */
+    static int32_t &PileAmount() { return GAME_VAR(int32_t, 0x00731E68); }
+    /* the counter limit of CountersWithinLimits (0x731E98); the byte read of the same address stays raw */
+    static int32_t &CounterLimit() { return GAME_VAR(int32_t, 0x00731E98); }
+    /* the dword at 0x731E78 that Slot37 adds to the counter limit (the name is a guess) */
+    static uint32_t &CounterSumBase() { return GAME_VAR(uint32_t, 0x00731E78); }
+    /* the result block that Slot37 writes (0x794294..0x794390). The names are guesses from the writes; the same addresses are
+       the donkey role's snapshot in CDonkeyRole.hpp, so the two meanings are not yet proven to be one. */
+    /* the count at 0x794294 is CDonkeyRole::SnapshotSize() (the same dword) */
+    static uint32_t &ResultSlotWord0(unsigned i) { return GAME_VAR(uint32_t, 0x00794298 + 12 * i); }
+    static uint32_t &ResultSlotWord1(unsigned i) { return GAME_VAR(uint32_t, 0x0079429C + 12 * i); }
+    static uint32_t &ResultSlotWord2(unsigned i) { return GAME_VAR(uint32_t, 0x007942A0 + 12 * i); }
+    static uint8_t &ResultWithinLimits() { return GAME_VAR(uint8_t, 0x00794388); }
+    static uint8_t &ResultDirectDamage() { return GAME_VAR(uint8_t, 0x00794389); }
+    static uint8_t &ResultSectorLevels() { return GAME_VAR(uint8_t, 0x0079438A); }
+    static uint32_t &ResultCounters() { return GAME_VAR(uint32_t, 0x0079438C); }
+    static uint32_t &ResultLimitSum() { return GAME_VAR(uint32_t, 0x00794390); }
     /* 0x4B7B10 (cdecl, one id, plain ret; static): the object of the id when it is a vehicle (CObjectList::VehicleWithField14Bit2000000,
        0x4B7AD0), cast by __RTDynamicCast from CVehicle (0x62C198) to CCart (0x62C1C8); null when there is none or the cast fails.
        The original's name is not known; the target is CCart, not CVehicle. */

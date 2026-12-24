@@ -2920,25 +2920,25 @@ static uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode
 void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
     GAME_VAR(game::info::CInfoRecord, 0x00794660).Reset();
-    GAME_VAR(uint32_t, 0x00794664) = 5;
-    GAME_VAR(uint8_t, 0x00794669) = static_cast<uint8_t>(object->Race());
+    game::roles::buildings::CTradingBuildingRole::StatKind() = 5;
+    game::roles::buildings::CTradingBuildingRole::StatRace() = static_cast<uint8_t>(object->Race());
 
     const uint16_t type = object->type;
     const uint32_t player = static_cast<uint32_t>(object->Player());
     if (type == 0x20 || type == 0x21) {
-        GAME_VAR(uint8_t, 0x00794668) = static_cast<uint8_t>(type);
-        GAME_VAR(uint8_t, 0x0079466B) = 1;
-        GAME_VAR(uint8_t, 0x0079466D) = 0;
-        GAME_VAR(uint8_t, 0x0079466C) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
-        GAME_VAR(uint8_t, 0x0079466F) = static_cast<uint8_t>(BuildingTableValue(player, type, 0));
-        GAME_VAR(uint8_t, 0x00794670) = static_cast<uint8_t>(BuildingTableValue(player, type, 1));
+        game::roles::buildings::CTradingBuildingRole::StatTypeLow() = static_cast<uint8_t>(type);
+        game::roles::buildings::CTradingBuildingRole::StatByteB() = 1;
+        game::roles::buildings::CTradingBuildingRole::StatByteD() = 0;
+        game::roles::buildings::CTradingBuildingRole::StatWorking() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+        game::roles::buildings::CTradingBuildingRole::StatCount0() = static_cast<uint8_t>(BuildingTableValue(player, type, 0));
+        game::roles::buildings::CTradingBuildingRole::StatCount1() = static_cast<uint8_t>(BuildingTableValue(player, type, 1));
     }
     if (type == 0x20) {
-        GAME_VAR(uint8_t, 0x0079466A) = byte1D;
+        game::roles::buildings::CTradingBuildingRole::StatByteA() = byte1D;
         if (byte1D != 0)
-            GAME_VAR(uint8_t, 0x00794671) = footprint->pad1DE[0];
+            game::roles::buildings::CTradingBuildingRole::StatFootprint() = footprint->pad1DE[0];
     } else if (type == 0x21) {
-        GAME_VAR(uint8_t, 0x00794671) = 0;
+        game::roles::buildings::CTradingBuildingRole::StatFootprint() = 0;
     }
 
     /* the trade piles (the ids at +0x264 to +0x268): slot 10 of a pile is the test; both values are kept in the pairs */
@@ -3249,8 +3249,8 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
                                               : static_cast<game::simulation::CBuilding *>(target)->point4C;
     const uint32_t mode = bothBuildings ? 0x100u : 0u;
 
-    GAME_VAR(uint32_t, 0x0072C3B0) = static_cast<uint32_t>(ownerPoint) & 0xFFFFu;
-    GAME_VAR(int32_t, 0x0072C3B4) = ownerPoint >> 16;
+    game::roles::buildings::CTradingBuildingRole::IconLinkX() = static_cast<uint32_t>(ownerPoint) & 0xFFFFu;
+    game::roles::buildings::CTradingBuildingRole::IconLinkY() = ownerPoint >> 16;
     const int32_t ownerPos = static_cast<int>(owner->pos);
     /* 0x4029C0 (cdecl, four arguments: x, y, the low and the high word of the position; ret 0) */
     S4R_DrawIconLine_4029C0(static_cast<int32_t>(static_cast<uint32_t>(ownerPoint) & 0xFFFFu), ownerPoint >> 16,
@@ -3261,7 +3261,7 @@ void game::roles::buildings::CTradingBuildingRole::DrawIconLinkTo(uint16_t word)
                                reinterpret_cast<void *>(static_cast<uintptr_t>(0x0043DA20u)), mode);
 
     const int32_t targetPos = static_cast<int>(target->pos);
-    S4R_DrawIconLine_4029C0(static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C3B0)), GAME_VAR(int32_t, 0x0072C3B4),
+    S4R_DrawIconLine_4029C0(static_cast<int32_t>(game::roles::buildings::CTradingBuildingRole::IconLinkX()), game::roles::buildings::CTradingBuildingRole::IconLinkY(),
                             static_cast<int32_t>(static_cast<uint32_t>(targetPos) & 0xFFFFu), targetPos >> 16);
 
     engine::IGfxEngine::Current()->EnableIconLayer(true);

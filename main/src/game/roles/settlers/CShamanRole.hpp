@@ -22,6 +22,7 @@ namespace settlers {
 
 class CShamanRole : public ISettlerRole {
 public:
+    static int32_t &SecondaryStateStep() { return GAME_VAR(int32_t, 0x00731DC8); } /* the amount subtracted from goalState in SecondarySlot3 (guess) */
     static int &GoalStepA() { return GAME_VAR(int, 0x00731DA8); } /* subtracted from the goal state for the tag 2 (meaning not known) */
     static int &GoalStepB() { return GAME_VAR(int, 0x00731DB8); } /* subtracted from the goal state for the tag 7 (meaning not known) */
     static int &InitValue6C() { return GAME_VAR(int, 0x00731DD8); } /* copied to +0x6C by the constructor; meaning not known */

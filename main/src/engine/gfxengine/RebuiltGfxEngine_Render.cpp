@@ -20,6 +20,7 @@
 
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
+#include "engine/gfxengine/AccessoryIcons.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -78,10 +79,6 @@ uint32_t UnlockSurface(GfxSurface *surface)
     void *const *slots = reinterpret_cast<void *const *>(surface->vtable);
     return ((SurfaceUnlockFn)slots[0x20 / 4])(surface);
 }
-
-/* the float constants of the draws (read from the DLL; their values are not named) */
-inline float ConstantC1() { return GAME_VAR(float, 0x18C33468); }
-inline float ConstantC2() { return GAME_VAR(float, 0x18C3385C); }
 
 /* low dword of the 64-bit fistp of (int32 * float): fild, fmul, fistp qword, as the original's x87 code */
 int32_t LowDwordOfIntTimesFloat(int32_t value, float factor)
@@ -211,7 +208,7 @@ bool RebuiltGfxEngine::RenderResource(int p1, int p2, void *p3, void *p4, void *
     /* the second draw: +0 = p5, +4 = the palette index, and the x offset less k */
     const int32_t k = LowDwordOfFloatTimesFloat(CameraViewState::TriangleScale(), ConstantC2());
     FieldAt<uint32_t>(info, 0) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p5));
-    FieldAt<uint32_t>(info, 4) = GAME_VAR(uint32_t, 0x18C76758);
+    FieldAt<uint32_t>(info, 4) = AccessoryIcons::PaletteIndex();
     CallObjectDraw1D060(static_cast<uint32_t>(offX - k) << 16, static_cast<uint32_t>(offY) << 16, info);
 
     /* restore the view pointer's value and the triangle scale */

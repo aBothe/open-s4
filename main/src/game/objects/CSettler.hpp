@@ -44,6 +44,8 @@ public:
 
     /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62A044 (not named yet) */
     int32_t ReturnGlobal62A044();
+    /* the dword at 0x62A044, returned by slot 0 (ReturnGlobal62A044); its meaning is not known yet */
+    static int32_t &Global62A044() { return GAME_VAR(int32_t, 0x0062A044); }
 
     /* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type. The byte of the
        table at 0x72E14A (4 bytes per entry) at index 11 * word0C + 770 * (the low nibble of playerAndRace), the same table that

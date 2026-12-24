@@ -101,7 +101,7 @@ void CC_CDECL MapProjection::ScreenOffsetOfCell(int32_t x, int32_t y, int32_t *o
                      : [lift] "=m"(lift)
                      : [v] "m"(heightValue), [k1] "m"(MapViewGeometry::ViewWidthFloat()),
                        [k2] "m"(MapViewGeometry::ScreenScaleFactor()),  /* 1.65 */
-                       [k3] "m"(GAME_VAR(float, 0x18C33460))   /* -1/32 */
+                       [k3] "m"(NegativeThirtySecond())   /* -1/32 */
                      : "st", "memory");
     *offY = S(U(oldY) + static_cast<uint32_t>(lift));
     *offX = *offX >> 16;

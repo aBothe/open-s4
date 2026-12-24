@@ -187,7 +187,7 @@ void SetMenuRows(int32_t count, const CMenuItemList::Row *rows)
 }
 
 /* the menu dialog (the id at +0x38 of the handler at 0xA32A30) */
-int32_t MenuDialog() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30)->menuDialog; }
+int32_t MenuDialog() { return CGuiEventHandler::Current()->menuDialog; }
 
 } /* namespace */
 

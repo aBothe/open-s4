@@ -26,6 +26,7 @@ namespace settlers {
 
 class CGardenerRole : public ISelectableSettlerRole {
 public:
+    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x006299FC); } /* the value ReturnGlobal6299FC returns (guess: a role id) */
     /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006299FC (not named yet) */
     int32_t ReturnGlobal6299FC();
 

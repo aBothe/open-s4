@@ -14,6 +14,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CShip.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/CGameClock.hpp"
 #include "game/simulation/ObjectIdList.hpp"
@@ -542,8 +543,8 @@ int game::simulation::CVehicle::TurnToHeading(int dir)
     }
     heading = static_cast<game::map::Heading>(dir);
     bool clockwise = (diff > 0) ? (diff <= 3) : (diff < -3);
-    int32_t tPrev = GAME_VAR(int32_t, 0x005CA84C + prev * 4);
-    int32_t tDir = GAME_VAR(int32_t, 0x005CA84C + dir * 4);
+    int32_t tPrev = TurnRingEntry(prev);
+    int32_t tDir = TurnRingEntry(dir);
     int step = (tPrev + (clockwise ? 1 : -1)) & 0xf;
     turnState = clockwise ? (uint8_t)(step | 0x80) : (uint8_t)step;
     int d = step - tDir;
@@ -969,8 +970,6 @@ static void VehiclePutField(msvc6::OStream &s, unsigned v) { s << ' ' << v << ' 
 static void VehiclePutField(msvc6::OStream &s, bool v) { s << ' ' << v << ' '; }
 static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' '; }
 
-#define VEHICLE_GLOBAL_WRITE_BOOL      0x00731EF4u /* the global bool written after the dword at +0x70 */
-
 /* 0x469610 (see CVehicle.hpp) */
 void game::simulation::CVehicle::Write(msvc6::OStream &stream)
 {
@@ -981,7 +980,8 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     for (const uint8_t *p = &flags64; p <= &taskLoopStart; ++p)   /* +0x64..+0x6D */
         VehiclePutField(stream, (int)*p);
     VehiclePutField(stream, dword70);
-    VehiclePutField(stream, GAME_VAR(uint8_t, VEHICLE_GLOBAL_WRITE_BOOL) != 0);
+    /* the global bool 0x731EF4, written after the dword at +0x70 (CShip::EventFlag) */
+    VehiclePutField(stream, CShip::EventFlag() != 0);
     for (const uint8_t *p = &byte74; p <= &count77; ++p)   /* +0x74..+0x77 */
         VehiclePutField(stream, (int)*p);
     for (const uint16_t *p = &word78; p <= &word80; ++p)   /* +0x78..+0x80 */

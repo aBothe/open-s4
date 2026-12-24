@@ -21,15 +21,15 @@ uint32_t PlayerTeams::Reset()
     uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x008076C8u));
     for (uint32_t i = 0; i < 0xC2u; ++i)
         words[i] = 0;
-    GAME_VAR(uint32_t, 0x008079D0u) = 1;
-    GAME_VAR(uint32_t, 0x008079D4u) = 0;
+    TeamsOpen() = 1;
+    TeamsLocked() = 0;
     return 0;
 }
 
 /* 0x5183E0 (cdecl, two arguments: player, team; ret 0; al = 1 when set) */
 bool PlayerTeams::SetPlayerTeam(int32_t player, int32_t team)
 {
-    if (GAME_VAR(uint32_t, 0x008079D0u) == 0 || GAME_VAR(uint32_t, 0x008079D4u) != 0)
+    if (TeamsOpen() == 0 || TeamsLocked() != 0)
         return false;
     if (player < 1 || player > 8)
         return false;
@@ -38,9 +38,9 @@ bool PlayerTeams::SetPlayerTeam(int32_t player, int32_t team)
     int32_t &team_of_player = game::CPlayerManager::Team(player); /* the team table 0x8076DC */
     if (team_of_player != 0)
         return false;
-    GAME_VAR(int32_t, 0x008076C8u) += 1;
-    if (player > GAME_VAR(int32_t, 0x008076D0u))
-        GAME_VAR(int32_t, 0x008076D0u) = player;
+    SetPlayerCount() += 1;
+    if (player > HighestPlayer())
+        HighestPlayer() = player;
     team_of_player = team;
     if (team != 9)
         TeamCounts()[team] += 1;

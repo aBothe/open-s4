@@ -12,6 +12,7 @@
 #include "game/animals/AnimalSpots.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -91,7 +92,7 @@ bool game::simulation::CHive::HasAnimalNeighbour()
         if (static_cast<uint32_t>(y) >= width || static_cast<uint32_t>(x) >= width)
             continue;
         const uint32_t index = static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x);
-        const uint16_t cell = GAME_VAR(uint16_t *, 0x006829A4)[index];
+        const uint16_t cell = game::map::Landscape::Get().ObjectStore()[index];
         ObjectBase *const obj = CObjectList::Instance()[cell];
         if (obj == nullptr || obj->kind != ObjectKind::DecoObject)
             continue;

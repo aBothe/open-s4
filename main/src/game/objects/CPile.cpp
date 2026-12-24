@@ -518,7 +518,7 @@ void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self)
 /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x627750 */
 int32_t game::simulation::CPile::ReturnGlobal627750()
 {
-    return GAME_VAR(int32_t, 0x00627750);
+    return Global627750();
 }
 
 /* 0x41A5D0 (virtual slot 6; thiscall, one argument; ret 4): returns 0 */

@@ -20,6 +20,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/roles/buildings/CEyeCatcherRole.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -316,17 +317,17 @@ CC_THISCALL void S4R_CLookoutTowerRole_NoOp23(game::roles::buildings::CLookoutTo
    reproduced. */
 uint8_t game::roles::buildings::CLookoutTowerRole::Slot22(game::simulation::ObjectBase *obj, int flag)
 {
-    GAME_VAR(uint32_t, 0x0079464C) = 0;
-    GAME_VAR(uint8_t, 0x00794651) = static_cast<uint8_t>(obj->Race());
-    GAME_VAR(uint8_t, 0x00794650) = static_cast<uint8_t>(obj->type);
-    GAME_VAR(uint8_t, 0x00794653) = 0;
-    GAME_VAR(uint8_t, 0x00794655) = 0;
+    game::roles::buildings::CEyeCatcherRole::StatDword4() = 0;
+    game::roles::buildings::CEyeCatcherRole::StatRace() = static_cast<uint8_t>(obj->Race());
+    game::roles::buildings::CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(obj->type);
+    game::roles::buildings::CEyeCatcherRole::StatByteB() = 0;
+    game::roles::buildings::CEyeCatcherRole::StatByteD() = 0;
     const int player = static_cast<int>(obj->Player());
-    GAME_VAR(uint8_t, 0x00794657) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
-    GAME_VAR(uint8_t, 0x00794658) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
-    GAME_VAR(uint8_t, 0x00794652) = byte1D;
+    game::roles::buildings::CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
+    game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 1));
+    game::roles::buildings::CEyeCatcherRole::StatByteA() = byte1D;
     if (byte1D != 0)
-        GAME_VAR(uint8_t, 0x00794659) = entry[0x1DE];
+        game::roles::buildings::CEyeCatcherRole::StatFootprint() = entry[0x1DE];
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
     struct {
         void    *vtable;

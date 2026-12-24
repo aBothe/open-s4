@@ -22,6 +22,7 @@ namespace settlers {
 
 class CMushroomFarmerRole : public ISettlerRole {
 public:
+    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629F40); } /* the value ReturnGlobal629F40 returns (guess: a role id) */
     /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629F40 (not named yet) */
     int32_t ReturnGlobal629F40();
 

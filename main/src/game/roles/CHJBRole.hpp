@@ -15,6 +15,8 @@ class OStream;
 
 class CHJBRole {
 public:
+    static uint16_t &SearchCount() { return GAME_VAR(uint16_t, 0x0066E5D6); } /* guess: the count of the search in SendAndSearch */
+    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629C6C); } /* the value Slot6 returns (guess: a role id) */
     /* +0: the vtable pointer (0x5C768C, RTTI offset 0) */
     uintptr_t vtable;
     uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */

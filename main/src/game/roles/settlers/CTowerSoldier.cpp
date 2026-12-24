@@ -276,8 +276,8 @@ int FindRivalTarget(int group, map::MapPosition pos)
     if (bestId != -1)
         return bestId;
 
-    const uint32_t first = GAME_VAR(uint32_t, 0x0066E5C0) & 0xFFFF;
-    const uint32_t last = GAME_VAR(uint16_t, 0x0066E60E);
+    const uint32_t first = game::roles::settlers::CTowerSoldier::RivalFirstWord() & 0xFFFF;
+    const uint32_t last = game::roles::settlers::CTowerSoldier::RivalLastWord();
     if (first > last)
         return 0;
     const int width = game::map::Landscape::Get().Size();

@@ -764,19 +764,19 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
     if (byte1D == 0)
         return;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    if ((GAME_VAR(uint8_t, 0x0072C278) & 1) == 0) {
-        GAME_VAR(uint8_t, 0x0072C278) |= 1;
-        GAME_VAR(int32_t, 0x0072C274) = static_cast<int32_t>(S4R_GfxObjectFrames(gfx, 0x220u));
+    if ((game::roles::IBuildingRole::BaseImagesReady() & 1) == 0) {
+        game::roles::IBuildingRole::BaseImagesReady() |= 1;
+        game::roles::IBuildingRole::BaseImageFrames() = static_cast<int32_t>(S4R_GfxObjectFrames(gfx, 0x220u));
     }
     const int32_t tick = game::CGameType::Current()->tick;
-    if (static_cast<int32_t>(tick - GAME_VAR(int32_t, 0x0072C27C)) > 0) {
-        GAME_VAR(int32_t, 0x0072C27C) = tick;
-        GAME_VAR(int32_t, 0x0072C280) = (GAME_VAR(int32_t, 0x0072C280) + 1) % GAME_VAR(int32_t, 0x0072C274);
+    if (static_cast<int32_t>(tick - game::roles::IBuildingRole::BaseImageTick()) > 0) {
+        game::roles::IBuildingRole::BaseImageTick() = tick;
+        game::roles::IBuildingRole::BaseImageFrame() = (game::roles::IBuildingRole::BaseImageFrame() + 1) % game::roles::IBuildingRole::BaseImageFrames();
     }
 
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Working) ? 1u : 2u;
-    const uint32_t frame = static_cast<uint32_t>(GAME_VAR(int32_t, 0x0072C280));
+    const uint32_t frame = static_cast<uint32_t>(game::roles::IBuildingRole::BaseImageFrame());
     const uint32_t job = *reinterpret_cast<const uint32_t *>(0x007D19C4u + player * 0x30u) + 0x220u;
 
     uint32_t image[2];

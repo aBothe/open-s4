@@ -46,8 +46,8 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
 
     case 0x0B: /* 0x004BC085: only for a == 0x20 and while the global byte 0x007B42A8 is 0 */
         if (msg->a != 0x20) break;
-        if (GAME_VAR(uint8_t, 0x007B42A8) != 0) break;
-        GAME_VAR(uint8_t, 0x007B42A8) = 1; /* set before the next test, so it stays 1 when the test fails */
+        if (TestRunning() != 0) break;
+        TestRunning() = 1; /* set before the next test, so it stays 1 when the test fails */
         if (ManagerInt(0x1F8) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x07);
         break;
 
@@ -59,7 +59,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
 
     case 0x14: /* 0x004BC0C4: only for a == 0x20, clears the global byte 0x007B42A8 */
         if (msg->a != 0x20) break;
-        GAME_VAR(uint8_t, 0x007B42A8) = 0;
+        TestRunning() = 0;
         break;
 
     case 0x6A: /* 0x004BC10D: +0x45C > 0: FireEvent(0x10, a); then, again, FireEvent(0x10, 0x425) (the 0x199 case) */
@@ -158,13 +158,13 @@ int32_t CC_THISCALL S4R_CTutorial_HandleEvent(CTutorial *self, int32_t *out, con
    0x5D dwords at 0x7B4120 with eax = 0; eax is still 0 at the ret, so the port returns 0. */
 int32_t CTutorial::ClearStateTables()
 {
-    GAME_VAR(uint32_t, 0x007B4298) = 0;
-    GAME_VAR(uint32_t, 0x007B429C) = 0;
+    CTutorial::StateWord0() = 0;
+    CTutorial::StateWord1() = 0;
     uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120));
     for (int k = 0; k < 0x5D; ++k)
         table[k] = 0;
-    GAME_VAR(uint32_t, 0x007B42A0) = 0;
-    GAME_VAR(uint32_t, 0x007B42A4) = 0;
+    CTutorial::StateWord2() = 0;
+    CTutorial::FlagWord() = 0;
     return 0;
 }
 
@@ -212,7 +212,7 @@ void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
 void CTutorial::SetFlag22(uint32_t index)
 {
     if (index < 0x16)
-        GAME_VAR(uint32_t, 0x007B42A4) |= 1u << (index & 0x1F);
+        CTutorial::FlagWord() |= 1u << (index & 0x1F);
 }
 
 /* 0x004BC800 and 0x004BC840 (stdcall, one stack argument; ret 4): when index < 0xB8B, bit (index & 0x1F) of the dword

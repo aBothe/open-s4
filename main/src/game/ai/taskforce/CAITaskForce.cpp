@@ -458,7 +458,7 @@ void CAITaskForce::DeleteAll()
 void CAITaskForce::Reset()
 {
     DeleteAll();
-    GAME_VAR(uint32_t, 0x0080727Cu) = 1u;
+    ResetFlag() = 1u;
     __builtin_memset(reinterpret_cast<void *>(0x00807070u), 0, 0x82u * 4u);
 }
 
@@ -471,17 +471,17 @@ void CAITaskForce::Reset()
 void CAITaskForce::Step()
 {
     const int32_t count = GlobalCount();
-    int32_t acc = count % 8 + GAME_VAR(int32_t, 0x00807074u);
+    int32_t acc = count % 8 + StepPhase();
     int32_t budget = count / 8;
     if (acc >= 8) {
         ++budget;
         acc -= 8;
     }
-    GAME_VAR(int32_t, 0x00807074u) = acc;
+    StepPhase() = acc;
     if (budget <= 0)
         return;
 
-    CAITaskForce *node = GAME_VAR(CAITaskForce *, 0x0080707Cu);
+    CAITaskForce *node = GlobalTail(); /* the walk cursor (the same word as the tail, 0x80707C) */
     if (node == nullptr) {
         node = GlobalHead();
         if (node == nullptr)
@@ -495,7 +495,7 @@ void CAITaskForce::Step()
         if (nv == 0u)
             ((void (CC_THISCALL *)(void *))VFUNC(node, 10))(node);
         if (next == nullptr) {
-            GAME_VAR(CAITaskForce *, 0x0080707Cu) = GlobalHead();
+            GlobalTail() = GlobalHead();
             return;
         }
         node = next;
@@ -503,7 +503,7 @@ void CAITaskForce::Step()
         if (done >= budget)
             break;
     }
-    GAME_VAR(CAITaskForce *, 0x0080707Cu) = node;
+    GlobalTail() = node;
 }
 
 /* 0x515490 (cdecl, one argument: the id, ret 0): for an id above zero (a signed test, as the original), the id's record (AttachRecord,

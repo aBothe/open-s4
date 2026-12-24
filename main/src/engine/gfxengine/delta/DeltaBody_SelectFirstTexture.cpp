@@ -24,6 +24,7 @@
  */
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/CellFlagTable.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -176,14 +177,14 @@ L18C25D52:
     ecx = Add32(ecx, esi);                                 /* add ecx,esi */
     edx = Add32(edi, Shl32(ecx, 3));                       /* lea edx,[edi+ecx*8] */
     ebp = Add32(ebp, Shl32(edx, 3));                       /* lea ebp,[ebp+edx*8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C783DCu + static_cast<uint32_t>(ebp) * 8u);   /* mov ecx,[ebp*8+0x18c783dc] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C783E0u + static_cast<uint32_t>(ebp) * 8u);   /* mov edx,[ebp*8+0x18c783e0] */
+    ecx = (int32_t)landscape::ColourDiffuse(static_cast<uint32_t>(ebp) * 8u);   /* mov ecx,[ebp*8+0x18c783dc] */
+    edx = (int32_t)landscape::ColourSpecular(static_cast<uint32_t>(ebp) * 8u);   /* mov edx,[ebp*8+0x18c783e0] */
     S[0x4C / 4] = (uint32_t)ecx;                           /* mov [esp+4c],ecx */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)Byte((uint32_t)eax + 1);                /* mov cl,[eax+1] */
     S[0x54 / 4] = (uint32_t)edx;                           /* mov [esp+54],edx */
     edx = 0;                                               /* xor edx,edx */
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33A8Cu + static_cast<uint32_t>(ecx));   /* mov dl,[ecx+0x18c33a8c] */
+    edx = (int32_t)landscape::DrawnKindByte(static_cast<uint32_t>(ecx));   /* mov dl,[ecx+0x18c33a8c] */
     ecx = edx;                                             /* mov ecx,edx */
     S[0x2C / 4] = (uint32_t)ecx;                           /* mov [esp+2c],ecx */
     edx = SetLow8(edx, Byte((uint32_t)eax + 2));           /* mov dl,[eax+2] */
@@ -204,7 +205,7 @@ L18C25EA5:
     esi = Add32(esi, edx);                                 /* add esi,edx */
     ecx &= 7;                                              /* and ecx,7 */
     ecx = Add32(ecx, Shl32(esi, 3));                       /* lea ecx,[ecx+esi*8] */
-    edx = (int32_t)(GAME_VAR(uint32_t, 0x18C793DCu + static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
+    edx = (int32_t)(CellFlagTable::EntryWord(static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
     if (edx > 0x3B)
         goto L18C25EDD;                                    /* cmp edx,0x3b; jg 0x18c25edd */
     S[0x2C / 4] = 0x10;                                    /* mov dword [esp+2c],0x10 */
@@ -273,14 +274,14 @@ L18C25F23:
     eax = Add32(edi, Shl32(edx, 3));                       /* lea eax,[edi+edx*8] */
     esi = Add32(esi, Shl32(eax, 3));                       /* lea esi,[esi+eax*8] */
     eax = (int32_t)S[0x34 / 4];                            /* mov eax,[esp+34] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C783DCu + static_cast<uint32_t>(esi) * 8u);   /* mov ecx,[esi*8+0x18c783dc] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C783E0u + static_cast<uint32_t>(esi) * 8u);   /* mov edx,[esi*8+0x18c783e0] */
+    ecx = (int32_t)landscape::ColourDiffuse(static_cast<uint32_t>(esi) * 8u);   /* mov ecx,[esi*8+0x18c783dc] */
+    edx = (int32_t)landscape::ColourSpecular(static_cast<uint32_t>(esi) * 8u);   /* mov edx,[esi*8+0x18c783e0] */
     S[0x68 / 4] = (uint32_t)ecx;                           /* mov [esp+68],ecx */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)Byte((uint32_t)eax + 1);                /* mov cl,[eax+1] */
     S[0x5C / 4] = (uint32_t)edx;                           /* mov [esp+5c],edx */
     edx = 0;                                               /* xor edx,edx */
-    edx = (int32_t)GAME_VAR(uint8_t, 0x18C33A8Cu + static_cast<uint32_t>(ecx));   /* mov dl,[ecx+0x18c33a8c] */
+    edx = (int32_t)landscape::DrawnKindByte(static_cast<uint32_t>(ecx));   /* mov dl,[ecx+0x18c33a8c] */
     ecx = edx;                                             /* mov ecx,edx */
     S[0x48 / 4] = (uint32_t)ecx;                           /* mov [esp+48],ecx */
     edx = SetLow8(edx, Byte((uint32_t)eax + 2));           /* mov dl,[eax+2] */
@@ -301,7 +302,7 @@ L18C2601E:
     edx = Add32(edx, ebp);                                 /* add edx,ebp */
     ecx &= 7;                                              /* and ecx,7 */
     ecx = Add32(ecx, Shl32(edx, 3));                       /* lea ecx,[ecx+edx*8] */
-    edx = (int32_t)(GAME_VAR(uint32_t, 0x18C793DCu + static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
+    edx = (int32_t)(CellFlagTable::EntryWord(static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
     if (edx > 0x3B)
         goto L18C26050;                                    /* cmp edx,0x3b; jg 0x18c26050 */
     S[0x48 / 4] = 0x10;                                    /* mov dword [esp+48],0x10 */
@@ -375,7 +376,7 @@ L18C260C7:
         goto L18C26157;                                    /* cmp edi,eax; jne 0x18c26157 */
     if (eax != (int32_t)S[0x2C / 4])
         goto L18C26157;                                    /* cmp eax,[esp+2c]; jne 0x18c26157 */
-    ecx = SetLow8(ecx, GAME_VAR(uint8_t, 0x18C3398Cu + static_cast<uint32_t>(edi)));   /* mov cl,[edi+0x18c3398c] */
+    ecx = SetLow8(ecx, landscape::TextureSelectByte(static_cast<uint32_t>(edi)));   /* mov cl,[edi+0x18c3398c] */
     if (static_cast<int8_t>(static_cast<uint8_t>(ecx)) < 0)
         goto L18C26157;                                    /* test cl,cl; jl 0x18c26157 */
     device = GfxDevice::Current();                         /* mov ecx,[0x18c664f4] */

@@ -32,6 +32,9 @@ namespace buildings {
 
 class CManakopterHallRole : public game::roles::IBuildingRole {
 public:
+    static uint32_t &SavedField17C() { return GAME_VAR(uint32_t, 0x0072C388); } /* the global copy of field17C (guess) */
+    static uint32_t &SavedCounter180() { return GAME_VAR(uint32_t, 0x0072C368); } /* the global copy of counter180 (guess) */
+    static uint32_t &SavedCounter184() { return GAME_VAR(uint32_t, 0x0072C378); } /* the global copy of counter184 (guess) */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8); } /* the role's type id (slot 0) */
     /* 0x4314A0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB8) */
     int TypeId();

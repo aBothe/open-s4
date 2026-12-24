@@ -295,7 +295,7 @@ CManakopter *CManakopter::Construct(int id, uint32_t lo, uint32_t hi, uint32_t o
     type = 1;
 
     /* the health takes the global 0x732C78 when it is below 256 (signed), else 250 */
-    const int32_t global = GAME_VAR(int32_t, 0x00732C78);
+    const int32_t global = HealthSource();
     health = static_cast<uint8_t>(global < 0x100 ? global : 0xFA);
 
     flags = static_cast<ObjectFlags>(static_cast<uint32_t>(flags) | 0x02020109u);

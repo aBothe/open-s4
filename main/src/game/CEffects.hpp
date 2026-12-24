@@ -18,6 +18,19 @@ namespace game {
 
 class CEffects {
 public:
+    /* the draw handler of a kind: the dword at 0x650070 + 4 * kind */
+    static uint32_t &DrawHandlerAt(uint32_t kind) { return GAME_VAR(uint32_t, 0x00650070u + 4u * kind); }
+    /* the resource id of a job: the dword at 0x5D6E04 + 4 * job */
+    static uint32_t &JobIdAt(uint32_t job) { return GAME_VAR(uint32_t, 0x005D6E04u + 4u * job); }
+    /* float constants of DirectionCode: K1 at 0x5D6F54, K2 = -K1 at 0x5D6F50, K3 = tan 22.5 degrees at 0x5D6F4C */
+    static float &DirectionK1() { return GAME_VAR(float, 0x005D6F54u); }
+    static float &DirectionK2() { return GAME_VAR(float, 0x005D6F50u); }
+    static float &DirectionK3() { return GAME_VAR(float, 0x005D6F4Cu); }
+    /* the flags set by PopRing (0x789C32 set to 1, 0x789C31 set to 0) and the x and y of the last drawn entry */
+    static uint8_t &PopFlag32() { return GAME_VAR(uint8_t, 0x00789C32u); }
+    static uint8_t &PopFlag31() { return GAME_VAR(uint8_t, 0x00789C31u); }
+    static uint32_t &PopPosX() { return GAME_VAR(uint32_t, 0x00789C28u); }
+    static uint32_t &PopPosY() { return GAME_VAR(uint32_t, 0x00789C2Cu); }
     /* The kinds of an entry (byte +0). The draw handler of a kind is the dword at 0x650070 + 4 * kind (the fill functions
        copy it into entry +0x34, and PopRing calls it). */
     static const uint8_t kKindFree = 0;         /* not in use; the entry is on the free list */

@@ -39,6 +39,10 @@ namespace roles {
 
 class IBuildingRole {
 public:
+    static int32_t &BaseImageTick() { return GAME_VAR(int32_t, 0x0072C27C); } /* guess: the tick of the last base image step (0x0072C27C, int32 use) */
+    static uint8_t &BaseImagesReady() { return GAME_VAR(uint8_t, 0x0072C278); } /* bit 0: the base images are stored (guess) */
+    static int32_t &BaseImageFrames() { return GAME_VAR(int32_t, 0x0072C274); } /* the frame count of the base images (from S4R_GfxObjectFrames) */
+    static int32_t &BaseImageFrame() { return GAME_VAR(int32_t, 0x0072C280); } /* the current base image frame (guess) */
     /* the vtable of the interface (RTTI IBuildingRole); the constructor stores it and the building roles' destructor bodies store it again */
     static constexpr uintptr_t kVtable = 0x005C4244;
 

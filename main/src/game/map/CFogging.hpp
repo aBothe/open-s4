@@ -19,6 +19,12 @@ namespace game::map {
 
 struct CFogging {
     static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063C); } /* the pointer at 0x66063C */
+    /* the base dword of the heap block key (HeapBlockKeyOk, StoreHeapBlock28Key); the name is a guess from those uses */
+    static uint32_t &HeapBlockBase() { return GAME_VAR(uint32_t, 0x008076C8); }
+    /* the count of the spread entries at 0x66E5D6 (Spread, ClearSectorLevels); the name is a guess */
+    static uint16_t &SpreadCount() { return GAME_VAR(uint16_t, 0x0066E5D6); }
+    /* the count of the sight ring at 0x66E5BE + 4 * ring (SightRing); the name is a guess */
+    static uint16_t &SightRingCount(uint32_t ring) { return GAME_VAR(uint16_t, 0x0066E5BE + 4u * ring); }
 
     void     *vtable;        /* +0x00 */
     uint8_t   unknownFlag04; /* +0x04: cleared by Reset (meaning not known) */

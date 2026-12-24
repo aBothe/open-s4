@@ -30,7 +30,7 @@ void RebuiltGfxEngine::Destruct()
     void *const dd = DirectDrawGlobal();
     if (dd != NULL) {
         /* SetCooperativeLevel(window, DDSCL_NORMAL = 8): the window handle is the global at 0x18C38FD4 */
-        ((DDSetCoopFn)ComVTable(dd)[0x50 / 4])(dd, GAME_VAR(void *, 0x18C38FD4), 0x08);
+        ((DDSetCoopFn)ComVTable(dd)[0x50 / 4])(dd, RenderConfig().hwnd, 0x08);
         ((DDReleaseFn)ComVTable(dd)[2])(dd); /* IUnknown::Release */
         DirectDrawGlobal() = NULL;
     }

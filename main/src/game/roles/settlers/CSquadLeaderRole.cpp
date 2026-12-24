@@ -161,7 +161,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
                      "calll *%[ftol]\n\t"
                      "movl %%eax, %[r]\n\t"
                      : [r] "=m"(radius)
-                     : [n] "m"(count), [k] "m"(GAME_VAR(double, 0x005C97E0)), [b] "m"(GAME_VAR(double, 0x005C97D8)),
+                     : [n] "m"(count), [k] "m"(game::roles::settlers::CSquadLeaderRole::SpreadScale()), [b] "m"(game::roles::settlers::CSquadLeaderRole::SpreadOffset()),
                        [ftol] "m"(kFtol)
                      : "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory");
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;

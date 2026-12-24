@@ -33,13 +33,6 @@
 
 namespace game::ai::sectors {
 
-namespace {
-/* the six direction pairs (dx, dy) of 0x5F7F68 */
-constexpr uint32_t kSixDirections = 0x005F7F68;
-/* the ring tables: the offset count of ring r is the word at 0x66E5BE + 4 * r, the offsets are signed byte pairs from 0x66E6EC */
-constexpr uint32_t kRingCountTable = 0x0066E5BE;
-constexpr uint32_t kRingOffsetTable = 0x0066E6EC;
-}
 
 /* 0x510970 (thiscall, three stack arguments; ret 0xC). No result is read. The kind walk 0x50B890 is AssignPicker::AddKindMembers (rebuilt). */
 void CAINormalSectorAI::TakeNearestForList(uint32_t packedPos, uint32_t listIndex, uint8_t onlyIfEmpty)
@@ -84,21 +77,21 @@ uint32_t CAINormalSectorAI::DefencePosition(uint32_t packedPos) const
     int32_t counts[6] = {0, 0, 0, 0, 0, 0};
 
     for (uint32_t i = 0; i < 6; ++i) {
-        const uint32_t dx = static_cast<uint32_t>(GAME_VAR(int32_t, kSixDirections + 8 * i));
-        const uint32_t dy = static_cast<uint32_t>(GAME_VAR(int32_t, kSixDirections + 8 * i + 4));
+        const uint32_t dx = static_cast<uint32_t>(SixDirectionDx(i));
+        const uint32_t dy = static_cast<uint32_t>(SixDirectionDy(i));
         uint32_t x = px;
         uint32_t y = py;
         int32_t n = 0;
         for (int32_t step = 0; step < 8; ++step) {
             y += dy;
             x += dx;
-            const uint32_t width = GAME_VAR(uint32_t, 0x007D8948);
+            const uint32_t width = game::map::CellStride();
             if (!(x < width && y < width))
                 break;
             if (game::ai::MapCellRecordNibble(static_cast<game::map::CellIndex>(width * y + x)) != owner)
                 break;
             const uint32_t record = game::ai::MapCellRecordLow(
-                static_cast<game::map::CellIndex>(GAME_VAR(uint32_t, 0x007D8948) * y + x));
+                static_cast<game::map::CellIndex>(game::map::CellStride() * y + x));
             if (record != 0 && record != sector)
                 break;
             n += (record != 0 ? 1 : 0) + 1;
@@ -121,13 +114,13 @@ uint32_t CAINormalSectorAI::DefencePosition(uint32_t packedPos) const
         return packedPos;
 
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const uint32_t startX6 = px + 6 * static_cast<uint32_t>(GAME_VAR(int32_t, kSixDirections + 8 * best));
-    const uint32_t startY6 = py + 6 * static_cast<uint32_t>(GAME_VAR(int32_t, kSixDirections + 8 * best + 4));
-    const int32_t count = static_cast<int32_t>(GAME_VAR(uint16_t, kRingCountTable + 4 * 8));
+    const uint32_t startX6 = px + 6 * static_cast<uint32_t>(SixDirectionDx(best));
+    const uint32_t startY6 = py + 6 * static_cast<uint32_t>(SixDirectionDy(best));
+    const int32_t count = static_cast<int32_t>(game::ai::RingOffsetCount(8));
     int32_t k = 0;
     while (k <= count) {
-        const uint32_t x = startX6 + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * k)));
-        const uint32_t y = startY6 + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * k + 1)));
+        const uint32_t x = startX6 + static_cast<uint32_t>(static_cast<int32_t>(game::ai::RingDx(k)));
+        const uint32_t y = startY6 + static_cast<uint32_t>(static_cast<int32_t>(game::ai::RingDy(k)));
         ++k;
         if (x < width && y < width) {
             const uint32_t tile = game::map::Landscape::Get().TileIds()[width * y + x];

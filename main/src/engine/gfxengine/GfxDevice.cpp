@@ -36,7 +36,7 @@ inline void Release(T *&p)
 /* 0x18C01950: the software DirectDraw creator. The object is the device (this = 0x18C664F4 object). */
 uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
 {
-    GAME_VAR(uint8_t, 0x18C3B378) = 0; /* a flag of the original, cleared on entry */
+    CreateFlag() = 0; /* a flag of the original, cleared on entry */
     if (DirectDrawGlobal() != NULL) {
         GFX_TRACE("GFX ENGINE: DirectDraw already loaded");
         return 3;

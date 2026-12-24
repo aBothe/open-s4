@@ -19,6 +19,11 @@ public:
     static constexpr uint32_t kFlagAddress = 0x18CA11F8;
     static constexpr uint32_t kEntryBytes = 8;
 
+    /* 0x18CA11F8: the flag (0..15) that selects the table block */
+    static uint32_t &Flag() { return GAME_VAR(uint32_t, kFlagAddress); }
+    /* the dword of the table at kTableAddress + index * kEntryBytes (the low byte is the flag of the cell) */
+    static uint32_t &EntryWord(uint32_t offset) { return GAME_VAR(uint32_t, kTableAddress + offset); }
+
     /* 0x18C15CA0 (cdecl, ret 0): the low byte of the entry for the cell whose byte 3 is cell[3]; the cell pointer is the first argument */
     static uint32_t FlagOfCell(const uint8_t *cell);
 };

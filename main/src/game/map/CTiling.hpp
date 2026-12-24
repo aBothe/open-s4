@@ -124,6 +124,38 @@ public:
     /* the object the pointer at 0x5F916C holds (read on every call; a test may replace it) */
     static CTiling *Current() { return *reinterpret_cast<CTiling *const *>(0x005F916C); }
 
+    /* Accessors of the globals above, typed as the readers of the original use them (a use with another type stays raw). */
+    static int32_t &GridWidth() { return GAME_VAR(int32_t, kGridWidth); } /* 0x9A4134 */
+    static int32_t &GridCellCount() { return GAME_VAR(int32_t, kGridCellCount); } /* 0x9A4138 */
+    static int32_t &BlockEntryTotal() { return GAME_VAR(int32_t, kBlockEntryTotal); } /* 0x9A40FC */
+    static uint32_t &IsActive() { return GAME_VAR(uint32_t, kIsActive); } /* 0x9A40F8 */
+    static uint32_t &GeometrySet() { return GAME_VAR(uint32_t, kGeometrySet); } /* 0x9A4130 */
+    static uint32_t &LastFreeTile() { return GAME_VAR(uint32_t, kLastFreeTile); } /* 0x9A40E8 */
+    static uint32_t &TileCount() { return GAME_VAR(uint32_t, kTileCount); } /* 0x869D3C */
+    static int32_t &UsedTileCount() { return GAME_VAR(int32_t, kUsedTileCount); } /* 0x904060 */
+    static uint32_t &NextFreeTile() { return GAME_VAR(uint32_t, kNextFreeTile); } /* 0x9041B4 */
+    static int32_t &RecordCount() { return GAME_VAR(int32_t, kRecordCount); } /* 0x904068 */
+    static uint32_t &CurrentRecord() { return GAME_VAR(uint32_t, kCurrentRecord); } /* 0x90406C */
+    static uint32_t &ProbeIndex() { return GAME_VAR(uint32_t, kProbeIndex); } /* 0x904064 */
+    static uint32_t &ProbeCell() { return GAME_VAR(uint32_t, kProbeCell); } /* 0x904094 */
+    static uint32_t &ProbePos() { return GAME_VAR(uint32_t, kProbePos); } /* 0x9040B8 */
+    static uint32_t &DeltaSlot() { return GAME_VAR(uint32_t, kDeltaSlot); } /* 0x904074 */
+    static uint32_t &ScanOwner() { return GAME_VAR(uint32_t, kScanOwner); } /* 0x904090 */
+    static uint32_t &ScanMatches() { return GAME_VAR(uint32_t, kScanMatches); } /* 0x904098 */
+    static uint32_t &PendingRecord() { return GAME_VAR(uint32_t, kPendingRecord); } /* 0x90409C */
+    static uint32_t &PendingFlag() { return GAME_VAR(uint32_t, kPendingFlag); } /* 0x9040D4 */
+    static uint32_t &NextEcoSectorId() { return GAME_VAR(uint32_t, kNextEcoSectorId); } /* 0x8348B8 */
+    static int32_t &WordPoolFirstFree() { return GAME_VAR(int32_t, kWordPoolFirstFree); } /* 0x869D38 */
+    static int32_t &WordPoolTop() { return GAME_VAR(int32_t, kWordPoolTop); } /* 0x86BDFC */
+    /* the pointers of the cell tables: the pass grids of the tile ids (0x9A4124 + 4 * pass) and the cell tables */
+    static uint16_t *&TileIdGrid(uint32_t pass) { return GAME_VAR(uint16_t *, kTileIdGrids + 4u * pass); }
+    static uint8_t *&CellFlagTable() { return GAME_VAR(uint8_t *, kCellFlags); } /* 0x9A4140 */
+    static uint8_t *&CellRecordTable() { return GAME_VAR(uint8_t *, kCellRecords); } /* 0x9A413C */
+    /* the owner byte at 0x832828 + offset (kBlockOwnerBits; the offset is 128 per block row, 2 per block) */
+    static uint8_t &BlockOwnerByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockOwnerBits + offset); }
+    /* the tile record index in entry i of the record list (count RecordCount(), entries from 0x904078; n + 1 entries) */
+    static uint32_t &RecordListAt(uintptr_t i) { return GAME_VAR(uint32_t, kRecordList + 4u * i); }
+
     /* vtable slot 2 (thiscall, no arguments): the per-tick update (CGameRun::Run calls it) */
     void Update()
     {

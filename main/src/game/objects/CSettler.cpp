@@ -28,6 +28,7 @@
  * The creation constructor 0x453180 and the getter (slot 0, 0x453440) stay original.
  */
 #include "game/map/TileRecord.hpp"
+#include "game/CHJBMgr.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -396,7 +397,7 @@ void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, u
 /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62A044 */
 int32_t game::simulation::CSettler::ReturnGlobal62A044()
 {
-    return GAME_VAR(int32_t, 0x0062A044);
+    return Global62A044();
 }
 
 int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self)
@@ -698,7 +699,7 @@ uintptr_t *CSettler::FillDrawRecord()
         return nullptr;
     if (!(HasFlag(ObjectFlags::Visible) && HasNoFlag(ObjectFlags::Hidden)))
         return nullptr;
-    if (GAME_VAR(uint8_t, 0x00794C02) != 0 || GAME_VAR(uint8_t, 0x00794BCC) != 0)
+    if (DrawRecord::PickFlagA() != 0 || DrawRecord::PickFlagB() != 0)
         reinterpret_cast<game::simulation::CBuilding *>(this)->RecordOnScreenValue(); /* 0x470E50: CBuilding::RecordOnScreenValue, called with the settler */
 
     role->WalkStep(this);
@@ -783,32 +784,33 @@ uintptr_t *CSettler::FillDrawRecord()
     }
 
     /* 0x4542F3: the object of the settler's id (+0x08) and the flag of the global 0x629BC4 gives the race 5 */
-    if (static_cast<uint32_t>(id) == static_cast<uint32_t>(GAME_VAR(int32_t, 0x00629BC8)) && GAME_VAR(int32_t, 0x00629BC4) > 0)
+    if (static_cast<uint32_t>(id) == static_cast<uint32_t>(game::CHJBMgr::ResetFlag()) && game::CHJBMgr::EnabledCache() > 0)
         race = 5;
 
     uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
     S4R_GfxGetSettlerImage(resources::CGfxManager::Current(), out, race, job, drawFrame, static_cast<int8_t>(heading));
 
+    DrawRecord &drawn = DrawRecord::Instance();
     if (HasFlag(ObjectFlags::Bit11)) {
-        GAME_VAR(uint8_t, 0x00732F65) = 0xFF;
-        GAME_VAR(int32_t, 0x00732CB0) = static_cast<int32_t>(static_cast<int64_t>(role->walkX));
-        GAME_VAR(int32_t, 0x00732CB4) = static_cast<int32_t>(static_cast<int64_t>(role->walkY));
+        drawn.direction = 0xFF;
+        drawn.flagX = static_cast<int32_t>(static_cast<int64_t>(role->walkX));
+        drawn.flagY = static_cast<int32_t>(static_cast<int64_t>(role->walkY));
     } else {
-        GAME_VAR(uint8_t, 0x00732F65) = static_cast<uint8_t>(heading);
-        GAME_VAR(int32_t, 0x00732CB0) = 0;
-        GAME_VAR(int32_t, 0x00732CB4) = 0;
+        drawn.direction = static_cast<uint8_t>(heading);
+        drawn.flagX = 0;
+        drawn.flagY = 0;
     }
-    GAME_VAR(uint8_t, 0x00732CAE) = 0;
+    drawn.stateKind = 0;
 
     if (HasFlag(ObjectFlags::Selected)) {
-        GAME_VAR(uint8_t, 0x00732CAE) = ((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this);
+        drawn.stateKind = ((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 27))(role, this);
         const uint32_t cap = HealthCap();
         if (cap != 0) {
             const uint32_t q = (7u * static_cast<uint32_t>(health)) / cap;
-            GAME_VAR(uint8_t, 0x00732CAC) = static_cast<uint8_t>(9u - static_cast<uint8_t>(q));
+            drawn.frame = static_cast<uint8_t>(9u - static_cast<uint8_t>(q));
         }
     } else if (HasFlag(ObjectFlags::SelectedAux)) {
-        GAME_VAR(uint8_t, 0x00732CAE) = 0x5B;
+        drawn.stateKind = 0x5B;
     }
 
     if (HasFlag(ObjectFlags::SettlerTask | ObjectFlags::Bit21 | ObjectFlags::Bit22 | ObjectFlags::Stunned)) {
@@ -819,13 +821,13 @@ uintptr_t *CSettler::FillDrawRecord()
             mark = 0x23;
         else
             mark = HasFlag(ObjectFlags::Bit22) ? 0x21 : 0x22;
-        GAME_VAR(uint8_t, 0x00732CAD) = mark;
+        drawn.level = mark;
     }
 
-    GAME_VAR(uint8_t, 0x00732F64) = stepRemaining;
-    GAME_VAR(uint8_t, 0x00732F63) = static_cast<uint8_t>(playerDword);
-    GAME_VAR(uint8_t, 0x00732F62) = HasFlag(ObjectFlags::Visible) && HasNoFlag(ObjectFlags::Hidden) ? 1 : 0;
-    GAME_VAR(uint8_t, 0x00732F60) = static_cast<uint8_t>(kind);
+    drawn.stepRemaining = stepRemaining;
+    drawn.ownerColour = static_cast<uint8_t>(playerDword);
+    drawn.visible = HasFlag(ObjectFlags::Visible) && HasNoFlag(ObjectFlags::Hidden) ? 1 : 0;
+    drawn.kind = static_cast<uint8_t>(kind);
     return out;
 }
 
@@ -846,7 +848,7 @@ uint32_t CSettler::StoreTargetImage(game::simulation::DrawRecord::TargetImage *o
         return Bits(flags);
 
     /* 0x585F20: the graphics manager at 0xA32A1C; the target image record is four words (uintptr_t on this target) */
-    S4R_GfxGetSettlerImage2(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
+    S4R_GfxGetSettlerImage2(resources::CGfxManager::Current(),
                             reinterpret_cast<uintptr_t *>(out), static_cast<uint32_t>(Race()), gfxJob, frame,
                             static_cast<int32_t>(static_cast<int8_t>(heading)));
 

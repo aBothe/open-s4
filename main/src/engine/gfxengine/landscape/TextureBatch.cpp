@@ -44,7 +44,7 @@ void Bind(GfxDevice *device, int32_t slot)
         const uint32_t handle = reinterpret_cast<GetTextureFn>(VTableOf(texture)[0x44 / 4])(texture);
         setTexture(d3d, 0, handle);
     } else {
-        TexturePixels() = GAME_VAR(uint32_t, 0x18CA0804u + static_cast<uint32_t>(slot) * 4u);
+        TexturePixels() = TexturePixelTable(static_cast<uint32_t>(slot));
         TemplateWord() = (static_cast<uint32_t>(slot) << 11) + GfxDrawBuffers::LuminanceTables();
     }
 }

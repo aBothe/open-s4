@@ -13,6 +13,7 @@
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SScriptRegEntry.hpp"
@@ -133,7 +134,7 @@ uint32_t CC_THISCALL S4R_CAIScripting_Slot3(CAIScripting *self, uint32_t seed)
 /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
 void game::ai::CAIScripting::InitGlobal()
 {
-    GAME_VAR(uint32_t, 0x00805F40u) = 0x005F6F78u;
+    GlobalVPtr() = 0x005F6F78u;
 }
 
 void CC_CDECL S4R_CAIScripting_InitGlobal()
@@ -183,7 +184,7 @@ uint32_t CAIScripting::NewSquad()
         if (a != 8 && a != 13) {
             return result;
         }
-        const uint32_t width = GAME_VAR(uint32_t, 0x007D8948u);
+        const uint32_t width = game::map::CellStride();
         if (!(static_cast<uint32_t>(c) < width && static_cast<uint32_t>(b) < width)) {
             return result;
         }

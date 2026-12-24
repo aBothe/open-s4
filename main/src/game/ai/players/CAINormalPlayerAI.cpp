@@ -28,6 +28,7 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/SAIBuildingChainCursor.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/map/CellIndex.hpp"
 #include "s4.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
@@ -130,7 +131,7 @@ void game::ai::players::CAINormalPlayerAI::AddChainSectors()
 {
     CAIPlayerAI *const base = reinterpret_cast<CAIPlayerAI *>(this);
     const uint32_t player = base->playerIndex;
-    const uint32_t width = GAME_VAR(uint32_t, 0x007D8948u); /* the map stride, the same word as the cell formula of AIMapCells */
+    const uint32_t width = game::map::CellStride(); /* the map stride, the same word as the cell formula of AIMapCells */
     void **const items = reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(base) + CAIPlayerAI::kListItems);
     constexpr int32_t kMaxItems = 8;
     constexpr uint32_t kChainKinds[3] = {0x30u, 0x2Fu, 0x2Eu};

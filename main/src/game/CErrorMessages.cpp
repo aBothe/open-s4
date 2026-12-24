@@ -65,7 +65,7 @@ uint32_t *CErrorMessages::FindCode(uint32_t *code, const char *name)
             return code;
         }
     }
-    uint32_t &failures = GAME_VAR(uint32_t, 0x007B8B44);
+    uint32_t &failures = Failures();
     ++failures;
     BBSupportTracePrintF(3, "Unkwown error message <%s>!", (name != nullptr) ? name : "NULL");
     return code;

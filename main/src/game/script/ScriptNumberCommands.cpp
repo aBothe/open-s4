@@ -19,6 +19,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/CAIResourceMap.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/statistics/CStatistic.hpp"
 
 #define lua_getparam     ((int (CC_CDECL *)(int))0x005A35A0)
@@ -62,7 +63,7 @@ bool RingArgsInRange(int x, int y, int ring)
 /* the player table of 0x8076DC (one dword per player, 1..8): a player with a positive entry */
 bool PlayerEntryPositive(int player)
 {
-    return (uint32_t)(player - 1) <= 7u && GAME_VAR(int32_t, 0x008076DCu + 4u * (uint32_t)player) > 0;
+    return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
 }
 
 }
@@ -180,7 +181,7 @@ int CC_CDECL S4R_LuaSetValue79F3A4(void)
 {
     SLuaHolder *holder = CurrentHolder();
     const int value = IntArg(holder, 1);
-    if (value < GAME_VAR(int32_t, 0x007D207C) || value > 0)
+    if (value < game::CPlayerManager::NumPlayers() || value > 0)
         GAME_VAR(int32_t, 0x0079F3A4) = value;
     return value;
 }

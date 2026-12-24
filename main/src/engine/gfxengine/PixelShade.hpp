@@ -18,6 +18,15 @@ public:
      * buffer with 0xFFFFFFFF; factor above 0xE6 changes nothing. The colour format is the one of 0x18C39024 (2 = 565,
      * otherwise 555); each component is multiplied by factor in 16 bits, then shifted back. */
     static void Scale(uint16_t **source, int32_t factor);
+
+    /* the scratch dwords Scale writes (the names are GUESSES from their use): the source, the target and the factor of
+     * the 565 path (0x18C7671C, 0x18C76730, 0x18C74A3C) and of the other formats (0x18C74C58, 0x18C76314, 0x18C74238) */
+    static uint32_t &Source565() { return GAME_VAR(uint32_t, 0x18C7671C); }
+    static uint32_t &Target565() { return GAME_VAR(uint32_t, 0x18C76730); }
+    static uint32_t &Factor565() { return GAME_VAR(uint32_t, 0x18C74A3C); }
+    static uint32_t &Source555() { return GAME_VAR(uint32_t, 0x18C74C58); }
+    static uint32_t &Target555() { return GAME_VAR(uint32_t, 0x18C76314); }
+    static uint32_t &Factor555() { return GAME_VAR(uint32_t, 0x18C74238); }
 };
 
 } // namespace engine::gfxengine

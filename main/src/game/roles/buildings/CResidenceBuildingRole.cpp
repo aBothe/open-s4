@@ -27,6 +27,8 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -173,20 +175,20 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     using game::info::CBuildingInfoEx;
 
     CBuildingInfoEx::Instance().field04 = 0;                                        /* 0x79464C */
-    GAME_VAR(uint8_t, 0x00794651) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
-    GAME_VAR(uint8_t, 0x00794650) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
-    GAME_VAR(uint8_t, 0x00794653) = 0;
-    GAME_VAR(uint8_t, 0x00794AFC) = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
-    GAME_VAR(uint8_t, 0x00794655) = 0;
-    GAME_VAR(uint8_t, 0x00794652) = 0;
-    GAME_VAR(uint8_t, 0x00794656) = 0xFF;
-    GAME_VAR(uint8_t, 0x0079465B) = static_cast<uint8_t>(FreeCount());
+    game::roles::buildings::CEyeCatcherRole::StatRace() = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
+    game::roles::buildings::CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
+    game::roles::buildings::CEyeCatcherRole::StatByteB() = 0;
+    game::roles::buildings::CBuildingSiteRole::StatOwnerBit12() = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    game::roles::buildings::CEyeCatcherRole::StatByteD() = 0;
+    game::roles::buildings::CEyeCatcherRole::StatByteA() = 0;
+    game::roles::buildings::CEyeCatcherRole::StatByteE() = 0xFF;
+    game::roles::buildings::CEyeCatcherRole::StatFreeCount() = static_cast<uint8_t>(FreeCount());
 
     /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
     const int32_t player = static_cast<int32_t>(obj->Player());
     const int32_t kind = static_cast<int32_t>(obj->type);
-    GAME_VAR(uint8_t, 0x00794657) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
-    GAME_VAR(uint8_t, 0x00794658) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
+    game::roles::buildings::CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
+    game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
 
     engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);

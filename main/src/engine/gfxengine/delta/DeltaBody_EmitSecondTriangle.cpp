@@ -317,7 +317,7 @@ L18C270AF:
 
 /* 0x18C270C6: the texel base and the record pointer of the slot (the unflagged end of the tail) */
 L18C270C6:
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA0804u + (uint32_t)ebp * 4u);   /* mov eax,[ebp*4+0x18ca0804] */
+    eax = (int32_t)landscape::TexturePixelTable((uint32_t)ebp);   /* mov eax,[ebp*4+0x18ca0804] */
     landscape::TexturePixels() = (uint32_t)eax;                 /* mov [0x18ca11e0],eax */
     eax = (int32_t)GfxDrawBuffers::LuminanceTables();             /* mov eax,[0x18ca11ec] */
     ebp = Shl32(ebp, 0xb);                                      /* shl ebp,0xb */

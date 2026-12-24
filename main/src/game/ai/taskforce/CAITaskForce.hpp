@@ -134,6 +134,10 @@ public:
     static CAITaskForce *&GlobalHead();
     static CAITaskForce *&GlobalTail();
     static int32_t &GlobalCount();
+    /* 0x807074: the phase of the step (int32; Step adds the count's remainder to it, and keeps it below 8) */
+    static int32_t &StepPhase() { return GAME_VAR(int32_t, 0x00807074u); }
+    /* 0x80727C: the flag that Reset sets to 1 (uint32; its readers are not known) */
+    static uint32_t &ResetFlag() { return GAME_VAR(uint32_t, 0x0080727Cu); }
     /* 0x515530 (cdecl, one argument, ret 0): unlinks a task force from the global list. */
     static void UnlinkGlobal(CAITaskForce *tf);
     /* 0x5154F0 (cdecl, one argument, ret 0): links a task force at the head of the global list; an empty list also sets the tail. */

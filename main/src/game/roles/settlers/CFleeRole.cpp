@@ -44,7 +44,7 @@ namespace settlers {
 /* 0x449C60 (thiscall, no arguments; ret 0) */
 uint32_t CFleeRole::Slot0Value() const
 {
-    return GAME_VAR(uint32_t, 0x00629730);
+    return game::roles::settlers::CFleeRole::GlobalSlot0Value();
 }
 
 /* 0x449C70 (thiscall, one argument: the flags; ret 4): the base destructor (0x449C90) only writes the ISettlerRole vtable */
@@ -122,7 +122,7 @@ bool CFleeRole::FindCellNearSector(int player, int32_t *x, int32_t *y)
     const uint16_t startSector = game::map::TileRecord::At(startTile).Sector();
     if (startSector == 0)
         return false;
-    const uint16_t limit = GAME_VAR(uint16_t, 0x0066E686);
+    const uint16_t limit = game::roles::settlers::CFleeRole::SectorSearchLimit();
     const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
     for (int i = 0; i <= static_cast<int>(limit); ++i) {
         const int32_t xn = x0 + pairs[4 * i];

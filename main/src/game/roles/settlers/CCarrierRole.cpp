@@ -946,7 +946,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRo
 /* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC */
 int32_t game::roles::settlers::CCarrierRole::ReturnGlobal()
 {
-    return GAME_VAR(int32_t, 0x006294BC);
+    return game::roles::settlers::CCarrierRole::GlobalReturned();
 }
 
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self)

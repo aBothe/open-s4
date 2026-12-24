@@ -164,7 +164,7 @@ L18C23F40:
         goto L18C23FB6;                                    /* 0x18C23F91 cmp ecx,eax; 0x18C23F93 jne */
     if (eax != edi)
         goto L18C23FB6;                                    /* 0x18C23F95 cmp eax,edi; 0x18C23F97 jne */
-    dl = GAME_VAR(uint8_t, 0x18C3398C + (uint32_t)ecx);    /* 0x18C23F99 mov dl,[ecx+0x18c3398c] */
+    dl = TextureSelectByte((uint32_t)ecx);    /* 0x18C23F99 mov dl,[ecx+0x18c3398c] */
     edx = SetLow8(edx, dl);
     if ((int8_t)dl < 0)
         goto L18C23FB6;                                    /* 0x18C23F9B test dl,dl; 0x18C23F9F jl */

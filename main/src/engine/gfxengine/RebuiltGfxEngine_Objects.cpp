@@ -36,6 +36,15 @@ constexpr int32_t kEntriesPerKind = 20;
 inline uint32_t SlotIndex(int32_t k) { return GAME_VAR(uint32_t, 0x18C66558 + 4 * k); }
 /* the value of slot k (byte at 0x18C66544 + k) */
 inline uint8_t SlotValue(int32_t k) { return GAME_VAR(uint8_t, 0x18C66544 + k); }
+/* the last c argument of the borderstone list (0x18C66540) and the last b argument (0x18C6646C) */
+inline uint32_t &BorderstoneLastC() { return GAME_VAR(uint32_t, 0x18C66540); }
+inline uint32_t &BorderstoneLastB() { return GAME_VAR(uint32_t, 0x18C6646C); }
+/* the borderstone entry table: the b argument of each put (0x18C66470 + 4 * i) */
+inline uint32_t &BorderstoneEntry(int32_t i) { return GAME_VAR(uint32_t, 0x18C66470 + 4 * i); }
+/* the kind table: the c argument of the last put of each slot (0x18C664F8 + 4 * kind) */
+inline uint32_t &KindC(int32_t kind) { return GAME_VAR(uint32_t, 0x18C664F8 + 4 * kind); }
+/* the entry table of the wave slots: the b argument of each put (0x18C65ECC + 4 * entry) */
+inline uint32_t &EntryB(int32_t entry) { return GAME_VAR(uint32_t, 0x18C65ECC + 4 * entry); }
 
 } /* namespace */
 
@@ -55,7 +64,7 @@ bool RebuiltGfxEngine::PutLandscapeObject(uint32_t id, uint32_t b, uint32_t c)
                 break;
             }
         }
-        if (matched == kIdleKind && id == GAME_VAR(uint32_t, 0x18C665A4))
+        if (matched == kIdleKind && id == EngineSettings::BorderstoneIndex())
             matched = kBorderstoneKind;
 
         if (matched != kIdleKind) {
@@ -67,10 +76,10 @@ bool RebuiltGfxEngine::PutLandscapeObject(uint32_t id, uint32_t b, uint32_t c)
     if (unk0C == kBorderstoneKind) {
         /* the borderstone list (0x18C072E8 in the listing) */
         int32_t value = EngineSettings::BorderstoneValue();
-        GAME_VAR(uint32_t, 0x18C66540) = c;
-        GAME_VAR(uint32_t, 0x18C66470 + 4 * (value - objectCount)) = b;
+        BorderstoneLastC() = c;
+        BorderstoneEntry(value - objectCount) = b;
         --objectCount;
-        GAME_VAR(uint32_t, 0x18C6646C) = b;
+        BorderstoneLastB() = b;
         if (objectCount == 0)
             unk0C = kIdleKind;
         return true;
@@ -81,9 +90,9 @@ bool RebuiltGfxEngine::PutLandscapeObject(uint32_t id, uint32_t b, uint32_t c)
 
     /* a wave slot (0x18C07338 in the listing): the c argument is kept per kind, the b argument per entry */
     int32_t kind = unk0C;
-    GAME_VAR(uint32_t, 0x18C664F8 + 4 * kind) = c;
+    KindC(kind) = c;
     int32_t entry = SlotValue(kind) + kEntriesPerKind * kind - objectCount;
-    GAME_VAR(uint32_t, 0x18C65ECC + 4 * entry) = b;
+    EntryB(entry) = b;
     --objectCount;
     if (objectCount == 0)
         unk0C = kIdleKind;

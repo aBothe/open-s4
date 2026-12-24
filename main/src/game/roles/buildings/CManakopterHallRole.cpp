@@ -13,6 +13,7 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
 
 /* game globals and constants */
 #define MANA_KIND             0x15                         /* the constant of slot 28 (its meaning is not known) */
@@ -187,9 +188,9 @@ void game::roles::buildings::CManakopterHallRole::Setup(game::simulation::Object
 {
     RoleBaseInit(this, object);                                   /* 0x42A160 */
     active = 2;
-    field17C = GAME_VAR(uint32_t, 0x0072C388);
-    counter180 = GAME_VAR(uint32_t, 0x0072C368);
-    counter184 = GAME_VAR(uint32_t, 0x0072C378);
+    field17C = game::roles::buildings::CManakopterHallRole::SavedField17C();
+    counter180 = game::roles::buildings::CManakopterHallRole::SavedCounter180();
+    counter184 = game::roles::buildings::CManakopterHallRole::SavedCounter184();
     field194 = 0;
     field188 = 0;
     field18C = 0;
@@ -212,11 +213,11 @@ uint8_t game::roles::buildings::CManakopterHallRole::CheckBuilding(game::simulat
 {
     if (active == 3)
         return 1;
-    if (static_cast<int32_t>(field17C) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388)))
+    if (static_cast<int32_t>(field17C) < static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C()))
         return 0;
-    if (static_cast<int32_t>(counter180) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368)))
+    if (static_cast<int32_t>(counter180) < static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter180()))
         return 0;
-    if (static_cast<int32_t>(counter184) < static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378)))
+    if (static_cast<int32_t>(counter184) < static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184()))
         return 0;
     const unsigned player = building->Player();
     if (reinterpret_cast<const uint32_t *>(0x00732BC8)[player * 2] != 0)
@@ -240,9 +241,9 @@ bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation
     const unsigned player = building->Player();
     if (reinterpret_cast<const uint32_t *>(0x00732BC8)[player * 2] != 0)
         return false;
-    if (static_cast<int32_t>(field17C) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388))
-        && static_cast<int32_t>(counter180) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368))
-        && static_cast<int32_t>(counter184) >= static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378)))
+    if (static_cast<int32_t>(field17C) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C())
+        && static_cast<int32_t>(counter180) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter180())
+        && static_cast<int32_t>(counter184) >= static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184()))
         return false;
     if (active == 3)
         return false;
@@ -251,7 +252,7 @@ bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation
     uint32_t x = static_cast<uint32_t>(packed) & 0xFFFFu;
     uint32_t y = static_cast<uint32_t>(packed >> 16);
 
-    void *const finder = GAME_VAR(void *, 0x0065FE28);
+    void *const finder = game::roles::settlers::CShamanRole::Manager();
     void **const finderVtable = *reinterpret_cast<void ***>(finder);
     const uint32_t raceEntry = reinterpret_cast<const uint32_t *>(0x00807724)[player];
     const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *, uint32_t)>(finderVtable[0])(
@@ -259,9 +260,9 @@ bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation
     if (found != 0)
         return false;
 
-    this->field17C = GAME_VAR(uint32_t, 0x0072C388);
-    this->counter180 = GAME_VAR(uint32_t, 0x0072C368);
-    this->counter184 = GAME_VAR(uint32_t, 0x0072C378);
+    this->field17C = game::roles::buildings::CManakopterHallRole::SavedField17C();
+    this->counter180 = game::roles::buildings::CManakopterHallRole::SavedCounter180();
+    this->counter184 = game::roles::buildings::CManakopterHallRole::SavedCounter184();
     this->CheckBuilding(building);
     return true;
 }
@@ -285,7 +286,7 @@ void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuildi
 {
     if (active == 2)
     {
-        const int32_t limitA = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388));
+        const int32_t limitA = static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C());
         const int32_t cur = static_cast<int32_t>(field17C);
         if (cur < static_cast<int32_t>(counter180) && cur < static_cast<int32_t>(counter184) && cur < limitA)
             ++field17C;
@@ -295,15 +296,15 @@ void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuildi
     if (active != 3)
         return;
 
-    int32_t remaining = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C388) - field188);
+    int32_t remaining = static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedField17C() - field188);
     unsigned index = 0;
-    const int32_t remaining2 = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378) - field190);
+    const int32_t remaining2 = static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184() - field190);
     if (remaining2 >= remaining)
     {
         remaining = remaining2;
         index = 2;
     }
-    const int32_t remaining1 = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C368) - field18C);
+    const int32_t remaining1 = static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter180() - field18C);
     if (remaining1 >= remaining)
     {
         remaining = remaining1;
@@ -354,8 +355,8 @@ void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuildi
     const uint32_t sum = field18C + field190 + field188;
     const int32_t factor = static_cast<int32_t>(soundSlots[3].limit) - 2;
     const int32_t product = static_cast<int32_t>(sum * static_cast<uint32_t>(factor));
-    const int32_t total = static_cast<int32_t>(GAME_VAR(uint32_t, 0x0072C378) + GAME_VAR(uint32_t, 0x0072C368)
-        + GAME_VAR(uint32_t, 0x0072C388));
+    const int32_t total = static_cast<int32_t>(game::roles::buildings::CManakopterHallRole::SavedCounter184() + game::roles::buildings::CManakopterHallRole::SavedCounter180()
+        + game::roles::buildings::CManakopterHallRole::SavedField17C());
     field194 = static_cast<uint32_t>(product / total);
 
     building->RegisterForLogicUpdate(3 * static_cast<int>(soundSlots[5].limit) - 1);

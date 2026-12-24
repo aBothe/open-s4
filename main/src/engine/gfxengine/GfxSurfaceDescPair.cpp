@@ -25,7 +25,7 @@ GfxSurfaceDescPair *CC_THISCALL S4R_GfxSurfaceDescPair_Construct(GfxSurfaceDescP
 
 GfxSurfaceDescPair *CC_CDECL S4R_GfxSurfaceDescPair_ConstructStatic()
 {
-    return GAME_VAR(GfxSurfaceDescPair, 0x18C40C68).Construct();
+    return GfxSurfaceDescPair::StaticPair().Construct();
 }
 
 } // namespace engine::gfxengine

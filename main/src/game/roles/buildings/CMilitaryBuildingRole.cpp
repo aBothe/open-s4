@@ -668,19 +668,19 @@ static void MilitarySetPair(uint8_t *base, int32_t k, uint8_t type, uint8_t valu
 void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
     S4R_CInfoRecord_Reset(reinterpret_cast<game::info::CInfoRecord *>(0x00794250));
-    GAME_VAR(uint32_t, 0x00794254) = 4;
+    game::roles::buildings::CMilitaryBuildingRole::StatKind() = 4;
 
     const uint32_t player = object->Player();
     const uint32_t type = object->type;
     const uint32_t race = static_cast<uint32_t>(object->Race());
-    GAME_VAR(uint8_t, 0x00794259) = static_cast<uint8_t>(race);
-    GAME_VAR(uint8_t, 0x00794258) = static_cast<uint8_t>(type);
-    GAME_VAR(uint8_t, 0x0079425B) = 0;
-    GAME_VAR(uint8_t, 0x0079425D) = 0;
-    GAME_VAR(uint8_t, 0x0079425C) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
-    GAME_VAR(uint8_t, 0x0079425F) = static_cast<uint8_t>(MilitaryTableValue(player, type, 0));
-    GAME_VAR(uint8_t, 0x00794260) = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
-    GAME_VAR(uint8_t, 0x0079425A) = byte1D;
+    game::roles::buildings::CMilitaryBuildingRole::StatRace() = static_cast<uint8_t>(race);
+    game::roles::buildings::CMilitaryBuildingRole::StatTypeLow() = static_cast<uint8_t>(type);
+    game::roles::buildings::CMilitaryBuildingRole::StatByteB() = 0;
+    game::roles::buildings::CMilitaryBuildingRole::StatByteD() = 0;
+    game::roles::buildings::CMilitaryBuildingRole::StatWorking() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+    game::roles::buildings::CMilitaryBuildingRole::StatCount0() = static_cast<uint8_t>(MilitaryTableValue(player, type, 0));
+    game::roles::buildings::CMilitaryBuildingRole::StatCount1() = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
+    game::roles::buildings::CMilitaryBuildingRole::StatByteA() = byte1D;
 
     uint8_t *const listA = reinterpret_cast<uint8_t *>(0x00794279);
     uint8_t *const listB = reinterpret_cast<uint8_t *>(0x00794265);
@@ -1384,7 +1384,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
     const uint32_t ownerPlayer = static_cast<uint32_t>(owner->Player());
     const uint32_t P = reinterpret_cast<const uint32_t *>(0x00807724)[ownerPlayer];
     game::map::NeighbourWalk walk = {0, static_cast<int32_t>(owner48 & 0xFFFFu), point48 >> 16,
-                                     static_cast<int32_t>(GAME_VAR(uint16_t, 0x0066E5CA))};
+                                     static_cast<int32_t>(game::roles::buildings::CMilitaryBuildingRole::NeighbourWalkLimit())};
     const uint16_t *const objectIds = game::map::Landscape::Get().CellWords();
     int32_t x = 0;
     int32_t y = 0;
@@ -1501,7 +1501,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
     byte1D = 1;
     const int32_t x = building->pos.X();
     const int32_t y = building->pos.Y();
-    if (GAME_VAR(uint8_t, 0x006E7E4C) != 0) {
+    if (game::roles::buildings::CMilitaryBuildingRole::DebugTraceFlag() != 0) {
         /* the debug trace: x, y, the type and the player of the building (0x401D60, cdecl) */
         MarkOwnedSpiral(x, y, building->type, building->Player());
         return false;

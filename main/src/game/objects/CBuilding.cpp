@@ -656,9 +656,9 @@ void CBuilding::FootprintWalk()
    answers. The original's EH frame is not reproduced (no catch block). */
 uint32_t CBuilding::Demolish()
 {
-    const uint16_t cellWord = GAME_VAR(uint16_t *, 0x00681E08)[CellIndex()];
+    const uint16_t cellWord = game::map::Landscape::Get().CellWords()[CellIndex()];
     if (cellWord != 0 && game::simulation::CObjectList::KindEightIdOrZero(cellWord) != 0)
-        GAME_VAR(uint16_t *, 0x00681E08)[CellIndex()] = 0;
+        game::map::Landscape::Get().CellWords()[CellIndex()] = 0;
 
     void *r = role;
     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 25))(r, this);
@@ -682,7 +682,7 @@ uint32_t CBuilding::Demolish()
 
     if (static_cast<unsigned>(Race()) != 3u) {
         const int32_t cell = CellOfPoint4C();
-        const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+        const uint16_t record = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + static_cast<uintptr_t>(record) * 20u) >> 16;
         game::ecosector::CEcoSector *sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
         sector->CleanUpBuildingNeed(static_cast<uint32_t>(id));
@@ -720,7 +720,7 @@ void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self)
 /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x628180 */
 int32_t game::simulation::CBuilding::ReturnGlobal628180()
 {
-    return GAME_VAR(int32_t, 0x00628180);
+    return Global628180();
 }
 
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self)

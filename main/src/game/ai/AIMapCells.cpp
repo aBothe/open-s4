@@ -44,7 +44,8 @@ inline uint32_t TableBWord(game::map::CellIndex cell)
 }
 
 /* the ring tables of 0x508D50 and 0x509370: the offset count of ring r is a word at 0x66E5BE + 4 * r; the offsets are signed byte
-   pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy) */
+   pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy). The GAME_VAR reads of the ring code use the accessors of AIMapCells.hpp;
+   the pointer-cast reads below keep these constants. */
 constexpr uint32_t kRingCountTable = 0x0066E5BE;
 constexpr uint32_t kRingOffsetTable = 0x0066E6EC;
 
@@ -188,15 +189,15 @@ int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range)
     if (sector == 0)
         return 0;
 
-    const int32_t count = static_cast<int32_t>(GAME_VAR(uint16_t, kRingCountTable + 4 * range));
+    const int32_t count = static_cast<int32_t>(RingOffsetCount(range));
     uint32_t cx = 0;
     uint32_t cy = 0;
     /* true when the ring's cell i is on the map, has none of the flag bits 0x25, is not of the kind nibble 0x20 or 0x30 and
        belongs to the start's sector; leaves the cell in cx, cy and its index in cell */
     uint32_t cell = 0;
     const auto matches = [&](int32_t i) -> bool {
-        cx = startX + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * i)));
-        cy = startY + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * i + 1)));
+        cx = startX + static_cast<uint32_t>(static_cast<int32_t>(RingDx(i)));
+        cy = startY + static_cast<uint32_t>(static_cast<int32_t>(RingDy(i)));
         if (!(cy < width && cx < width))
             return false;
         cell = width * cy + cx;
@@ -220,7 +221,7 @@ int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range)
             continue;
         /* the six neighbour offsets (dwords) at 0x681E20 */
         for (uint32_t n = 0; n < 6; ++n) {
-            const uint32_t offset = GAME_VAR(uint32_t, 0x00681E20 + 4 * n);
+            const uint32_t offset = LayerOffset(n);
             if ((game::map::Landscape::Get().CellFlags()[cell + offset] & 4) != 0) {
                 *x = cx;
                 *y = cy;
@@ -229,8 +230,8 @@ int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range)
         }
     }
 
-    *x = startX + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * first)));
-    *y = startY + static_cast<uint32_t>(static_cast<int32_t>(GAME_VAR(int8_t, kRingOffsetTable + 4 * first + 1)));
+    *x = startX + static_cast<uint32_t>(static_cast<int32_t>(RingDx(first)));
+    *y = startY + static_cast<uint32_t>(static_cast<int32_t>(RingDy(first)));
     return -1;
 }
 

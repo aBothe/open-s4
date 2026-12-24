@@ -29,8 +29,6 @@
 namespace game::ai::sectors {
 
 namespace {
-/* two bytes per block of 16 x 16 cells, 64 blocks a row; the first byte is a mask of players */
-constexpr uint32_t kBlockTable = 0x00832828;
 /* the (dx, dy) dword pairs of the inner ring (8 blocks) and of the outer ring (16 blocks) */
 constexpr uint32_t kInnerRing = 0x005F62D8;
 constexpr uint32_t kOuterRing = 0x005F6318;
@@ -42,7 +40,7 @@ void TallyRing(uint32_t ring, uint32_t pairs, uint32_t bx, uint32_t by, uint32_t
         const uint32_t x = static_cast<uint32_t>(GAME_VAR(int32_t, ring + 8 * i)) + bx;
         const uint32_t y = static_cast<uint32_t>(GAME_VAR(int32_t, ring + 8 * i + 4)) + by;
         if (x < 0x40 && y < 0x40) {
-            const uint32_t b = GAME_VAR(uint8_t, kBlockTable + 2 * ((y << 6) + x));
+            const uint32_t b = CAISectorAI::BlockMaskAt((y << 6) + x);
             own += (b & bit) != 0;
             enemy += (b & mask) != 0;
         }
@@ -57,7 +55,7 @@ uint32_t CAISectorAI::TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_
     const int32_t bx = x >> 4;
     const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[player];
     const uint32_t bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (player & 31)) >> 1);
-    const uint32_t b = GAME_VAR(uint8_t, kBlockTable + 2 * ((by << 6) + bx));
+    const uint32_t b = BlockMaskAt((by << 6) + bx);
 
     const uint32_t own0 = (b & bit) != 0;
     out[0] = own0;

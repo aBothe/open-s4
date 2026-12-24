@@ -73,8 +73,8 @@ int32_t Larger(int32_t a, int32_t b)
  * not 0, and 0x04, 0x08, 0x10, 0x20, 0x40 when the 0x60, 0x40, 0x50, 0x70, 0x80 counts are not 0. The result is (count of 0x00 != 256). */
 uint8_t CAIResourceMap::TestBlock(int x, int y)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint8_t *cells = game::map::Landscape::Get().Bytes();
     const uint32_t base = static_cast<uint32_t>(y) * 16u * static_cast<uint32_t>(width) + static_cast<uint32_t>(x) * 16u;
 
     uint32_t n00 = 0, n40 = 0, n50 = 0, n60 = 0, n70 = 0, n80 = 0;
@@ -121,9 +121,9 @@ uint8_t CAIResourceMap::TestBlock(int x, int y)
  * and 1 is stored at 0x7DA8D8 + y when hist[0] is above zero. */
 void CAIResourceMap::MarkBlock(int x, int y)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint8_t *cells = GAME_VAR(uint8_t *, 0x006829A0);
-    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint8_t *cells = game::map::Landscape::Get().Bytes();
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint32_t base = static_cast<uint32_t>(y) * 16u * static_cast<uint32_t>(width) + static_cast<uint32_t>(x) * 16u;
     const int32_t w = width;
 
@@ -136,7 +136,7 @@ void CAIResourceMap::MarkBlock(int x, int y)
                 continue;
 
             const uint32_t t = static_cast<uint32_t>(cells[4 * k + 1]) >> 4;
-            const uint32_t bucket = (flag & 0x04) ? 0u : GAME_VAR(uint32_t, 0x00805E74 + 4 * t);
+            const uint32_t bucket = (flag & 0x04) ? 0u : BucketLimit(t);
             if (bucket >= 8)
                 continue;
             ++hist[bucket];
@@ -213,11 +213,11 @@ void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
     MarkBlock(bx, by);
     (void)TestBlock(bx, by);
     const int32_t after = *rec;
-    const int32_t limit = GAME_VAR(int32_t, 0x00805E2C);
+    const int32_t limit = CachedThreshold();
     if (limit <= 0)
         return;
     if ((before < limit) != (after < limit))
-        GAME_VAR(int32_t, 0x00805E2C) = -1;
+        CachedThreshold() = -1;
 }
 
 /* 0x50EB40 (cdecl, one argument: the threshold; plain ret; the count in eax). The original's stack slot that holds the count is
@@ -228,11 +228,11 @@ void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
  * stored, then the count is returned. Static: it does not use this. */
 int32_t CAIResourceMap::CountAtOrAbove(int32_t threshold)
 {
-    const int32_t n = GAME_VAR(int32_t, 0x00805E3C);
+    const int32_t n = BlockCount();
     if (threshold <= 0)
         return n * n;
-    if (threshold == GAME_VAR(int32_t, 0x00805E2C))
-        return GAME_VAR(int32_t, 0x00805EB4);
+    if (threshold == CachedThreshold())
+        return CachedCount();
 
     int32_t count = 0;
     for (int32_t row = 0; row < n; ++row) {
@@ -250,8 +250,8 @@ int32_t CAIResourceMap::CountAtOrAbove(int32_t threshold)
         if (sum == 0)
             *flag = 0;
     }
-    GAME_VAR(int32_t, 0x00805E2C) = threshold;
-    GAME_VAR(int32_t, 0x00805EB4) = count;
+    CachedThreshold() = threshold;
+    CachedCount() = count;
     return count;
 }
 
@@ -259,7 +259,7 @@ int32_t CAIResourceMap::CountAtOrAbove(int32_t threshold)
  * Static: it does not use this. */
 void CAIResourceMap::Stop()
 {
-    GAME_VAR(uint32_t, 0x00805EC0) = 0;
+    ReadyFlag() = 0;
 }
 
 /* 0x50DFD0 (cdecl, no arguments, ret 0): the 16 dwords from 0x805E74 are set to 7 (rep stosd, so 0x805E74 .. 0x805EB0); then
@@ -267,11 +267,11 @@ void CAIResourceMap::Stop()
 void CAIResourceMap::SetupConstants()
 {
     for (int i = 0; i < 16; ++i)
-        GAME_VAR(uint32_t, 0x00805E74 + 4 * i) = 7;
-    GAME_VAR(uint32_t, 0x00805E78) = 1;
-    GAME_VAR(uint32_t, 0x00805E84) = 2;
-    GAME_VAR(uint32_t, 0x00805E98) = 3;
-    GAME_VAR(uint32_t, 0x00805E7C) = 4;
+        BucketLimit(i) = 7;
+    BucketLimit(1) = 1;
+    BucketLimit(4) = 2;
+    BucketLimit(9) = 3;
+    BucketLimit(2) = 4;
 }
 
 /* 0x50E280 (cdecl, ret 0). The stores in the original's order: the 16 dwords and the word at 0x7DA8D8 .. 0x7DA918 are cleared;
@@ -286,16 +286,16 @@ void CAIResourceMap::Init()
     uint32_t *head = reinterpret_cast<uint32_t *>(0x007DA8D8);
     for (int i = 0; i < 16; ++i)
         head[i] = 0;
-    GAME_VAR(uint16_t, 0x007DA918) = 0;
-    GAME_VAR(int32_t, 0x00805E2C) = -1;
+    ClearedWord() = 0;
+    CachedThreshold() = -1;
     GAME_VAR(uint32_t, 0x00805EB4) = 0;
     Stop();
     SetupConstants();
 
     const int32_t width = game::map::Landscape::Get().Size();
-    GAME_VAR(int32_t, 0x007DA91C) = width;
+    WidthCopy() = width;
     const int32_t blocks = width >> 4;
-    GAME_VAR(int32_t, 0x00805E3C) = blocks;
+    BlockCount() = blocks;
     const uint32_t count = static_cast<uint32_t>(blocks) * static_cast<uint32_t>(blocks) + 0x2F;
     GAME_VAR(uint32_t, 0x00805E28) = count / 48;
     GAME_VAR(uint32_t, 0x00805EBC) = 0;
@@ -327,7 +327,7 @@ void CAIResourceMap::Init()
                 SumNeighbours(x, y);
         }
     }
-    GAME_VAR(uint32_t, 0x00805EC0) = 1;
+    ReadyFlag() = 1;
 }
 
 } /* namespace game::ai */

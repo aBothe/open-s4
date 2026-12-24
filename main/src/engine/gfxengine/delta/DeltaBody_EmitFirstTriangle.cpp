@@ -475,7 +475,7 @@ L18C267A1:
     fpu.Push((float)(int32_t)S[10]);                       /* fild dword [esp+0x28] */
     WrF((uint32_t)eax + 4u, fpu.Pop());                    /* fstp dword [eax+4] */
     /* 0x18C26AA0..: the wrap flag of the texture u (al = UvWrapped) */
-    eax = landscape::SetLow8(eax, GAME_VAR(uint8_t, 0x18CA11F2));  /* mov al,[0x18ca11f2] */
+    eax = landscape::SetLow8(eax, landscape::UvWrapped());         /* mov al,[0x18ca11f2] */
     if ((eax & 0xff) == 0)
         C1_LEAVE(0x18C26AAA);                              /* test al,al; je 0x18c26aaa (one float is left on the x87 stack) */
 

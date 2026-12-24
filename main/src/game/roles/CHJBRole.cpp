@@ -317,7 +317,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
     ctx.index = 0;
     ctx.x = fx;
     ctx.y = fy;
-    ctx.count = GAME_VAR(uint16_t, 0x0066E5D6);
+    ctx.count = CHJBRole::SearchCount();
     ctx.mask = reinterpret_cast<const uint32_t *>(0x00807724u)[owner];
     ctx.limit = 0xFCu;
 
@@ -355,7 +355,7 @@ bool CHJBRole::Slot39()
 /* 0x44E490 (thiscall, no arguments, ret; virtual slot 6): returns the dword at the global 0x629C6C. */
 int32_t CHJBRole::Slot6()
 {
-    return GAME_VAR(int32_t, 0x00629C6C);
+    return CHJBRole::GlobalReturned();
 }
 
 /* 0x44E8E0 (thiscall, one argument; ret 4; virtual slot 17 of the second vtable): see the header. The word at +0x12 is read

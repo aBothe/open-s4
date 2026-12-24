@@ -393,7 +393,7 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
     float bx = RF(GAME_VAR(float, v1) - GAME_VAR(float, v2));           /* x1 - x2 */
     float m2 = RF(bx * a1);
     float det = RF(m1 - m2);                                           /* fsubp st(1) */
-    float K = RF(GAME_VAR(float, 0x18C3A718) / det);                    /* fdivrp: 128 / det */
+    float K = RF(SoftwareTriangle::GradientNumerator() / det);          /* fdivrp: 128 / det */
 
     /* one channel: (c(V0) - c(V2)) * a2 - (c(V1) - c(V2)) * a1, times k, as a word */
     auto Grad = [&](uint32_t off, float k) -> int16_t {
@@ -404,14 +404,14 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
         float num = RF(p1 - p2);
         return FistWord(RF(num * k));
     };
-    GAME_VAR(int16_t, 0x18CB8004) = Grad(0x12, K);
-    GAME_VAR(int16_t, 0x18CB8002) = Grad(0x11, K);
-    GAME_VAR(int16_t, 0x18CB8000) = Grad(0x10, K);
-    float K1 = RF(K * GAME_VAR(float, 0x18C3A71C));                     /* fmul [0.5] */
-    GAME_VAR(int16_t, 0x18CB800C) = Grad(0x16, K1);
-    GAME_VAR(int16_t, 0x18CB800A) = Grad(0x15, K1);
-    GAME_VAR(int16_t, 0x18CB8008) = Grad(0x14, K1);
-    float K2 = RF(K1 * GAME_VAR(float, 0x18C3A710));                    /* fmul [2^18] */
+    SoftwareTriangle::GradientWord(0x12 - 0x10) = Grad(0x12, K);
+    SoftwareTriangle::GradientWord(0x11 - 0x10) = Grad(0x11, K);
+    SoftwareTriangle::GradientWord(0x10 - 0x10) = Grad(0x10, K);
+    float K1 = RF(K * SoftwareTriangle::HalfConstant());                /* fmul [0.5] */
+    SoftwareTriangle::GradientWord(0x16 - 0x10) = Grad(0x16, K1);
+    SoftwareTriangle::GradientWord(0x15 - 0x10) = Grad(0x15, K1);
+    SoftwareTriangle::GradientWord(0x14 - 0x10) = Grad(0x14, K1);
+    float K2 = RF(K1 * SoftwareTriangle::FixedScale());                 /* fmul [2^18] */
 
     /* one attribute: (A(V0) - A(V2)) * a2 - (A(V1) - A(V2)) * a1, times K2, as a dword rotated by 16 */
     auto Attr = [&](uint32_t off) -> uint32_t {
@@ -504,14 +504,14 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
 
         /* fld bot.y; fsub top.y; fdivr [1.0]: inv = 1 / dy */
         float dy = RF(GAME_VAR(float, bot + 4) - GAME_VAR(float, top + 4));
-        float inv = RF(GAME_VAR(float, 0x18C3A728) / dy);
+        float inv = RF(SoftwareTriangle::InverseNumerator() / dy);
 
         uint32_t rowBase = edi + (uint32_t)Y0 * 4u;          /* lea edi,[edi+edx*4] */
-        GAME_VAR(uint32_t, 0x18CA153C) = rowBase;
+        SoftwareTriangle::RowBase() = rowBase;
 
         /* t0 = ((Y0 + 0.5) - top.y) * inv; X0 = top.x + t0 * dx (dx = bot.x - top.x); stored in 16.16 after the 0x8000 bias */
         float yf = (float)Y0;                                       /* fild: exact */
-        float s1 = RF(yf + GAME_VAR(float, 0x18C3A720));
+        float s1 = RF(yf + SoftwareTriangle::PixelCentre());
         float s2 = RF(s1 - GAME_VAR(float, top + 4));
         float t0 = RF(s2 * inv);
         float sx = GAME_VAR(float, top);
@@ -588,15 +588,15 @@ void Rasterize()
     if (rows <= 0)
         return;                                                   /* jle 0x18c2fde9: emms; ret */
 
-    const uint32_t sh = GAME_VAR(uint32_t, 0x18C3A73C) & 31u;      /* shl r,cl uses cl & 31 */
+    const uint32_t sh = SoftwareTriangle::TexelShift() & 31u;      /* shl r,cl uses cl & 31 */
     const uint32_t pitch = Grid::Flags();
 
     /* the texel increments: 0x18CB8074 = slope18 + (slope1c << s); 0x18CB8070 = that + (1 << s) */
     uint32_t tpos = (uint32_t)(int32_t)AttrAHalf()
                     + (((uint32_t)(int32_t)AttrBHalf()) << sh);
-    GAME_VAR(uint32_t, 0x18CB8074) = tpos;
+    SoftwareTriangle::TexelStep() = tpos;
     uint32_t tneg = tpos + (1u << sh);
-    GAME_VAR(uint32_t, 0x18CB8070) = tneg;
+    SoftwareTriangle::TexelStepPlusOne() = tneg;
 
     uint32_t fb = Grid::Mode() + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
     uint32_t leftRow = 0x18CA159Cu + (uint32_t)minY * 4u;                    /* lea esi,[ebx*4+0x18ca159c] */
@@ -613,7 +613,7 @@ void Rasterize()
         const uint32_t E = P + width * 2u + 2u;                               /* lea eax,[edi+ecx*2+2]: one past */
 
         /* the texel pointer: arg4 + u_int + (v_int << s) */
-        uint32_t ebx = GAME_VAR(uint32_t, 0x18CA1538)
+        uint32_t ebx = SoftwareTriangle::TexelBase()
                        + (uint32_t)(int32_t)GAME_VAR(int16_t, rowPtr + 0x1402u)
                        + (((uint32_t)(int32_t)GAME_VAR(int16_t, rowPtr + 0x2802u)) << sh);
 
@@ -624,13 +624,13 @@ void Rasterize()
         uint64_t mm5 = (uint64_t)GAME_VAR(uint32_t, rowPtr + 0xA000u);
         mm5 = Punpcklwd(mm5, GAME_VAR(uint32_t, rowPtr + 0x8C00u));
         mm5 = Punpckldq(mm5, GAME_VAR(uint32_t, rowPtr + 0x7800u));
-        const uint64_t mm6 = GAME_VAR(uint64_t, 0x18CB8000);
-        const uint64_t mm7 = GAME_VAR(uint64_t, 0x18CB8008);
+        const uint64_t mm6 = SoftwareTriangle::GradientQwordLow();
+        const uint64_t mm7 = SoftwareTriangle::GradientQwordHigh();
 
         /* the fraction accumulators: ecx = u frac (<<16), esi = v frac (<<16); eax = LUT high part */
         uint32_t ecx = GAME_VAR(uint32_t, rowPtr + 0x1400u) << 16;
         uint32_t esiV = GAME_VAR(uint32_t, rowPtr + 0x2800u) << 16;
-        uint32_t eax = (uint32_t)(GAME_VAR(int32_t, 0x18CA155C) >> 3);
+        uint32_t eax = (uint32_t)(TemplateWordSigned() >> 3);
 
         /* one step: returns the pixel's four lanes; advances the accumulators and the texel pointer */
         auto Step = [&]() -> uint64_t {
@@ -643,7 +643,7 @@ void Rasterize()
             ecx += AttrA();                             /* add ecx,[0x18ca1590] */
             const uint32_t cfU = (ecx < oldU) ? 1u : 0u;
             uint64_t d = Pmulhw(src, GAME_VAR(uint64_t, (uint32_t)(eax << 3)));  /* pmulhw mm,[eax*8] */
-            ebx = ebx + GAME_VAR(uint32_t, (uint32_t)(0x18CB8074u + (ebpMask << 2))) + cfU;  /* adc ebx,[ebp*4+0x18cb8074] */
+            ebx = ebx + SoftwareTriangle::TexelStepAt(ebpMask << 2) + cfU;  /* adc ebx,[ebp*4+0x18cb8074] */
             d = Paddw(d, mm5);                                                 /* paddw mm,mm5 */
             mm4 = Paddsw(mm4, mm6);                                            /* paddsw mm4,mm6 */
             mm5 = Paddw(mm5, mm7);                                             /* paddw mm5,mm7 */
@@ -703,7 +703,7 @@ void SoftwareTriangle::Draw(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_
     const NearestRounding rounding;                      /* fninit; fldcw [0x18CB7D9E] */
     uint32_t frame[5] = {arg1, arg2, arg3, arg4, arg5};
 
-    GAME_VAR(uint32_t, 0x18CA1538) = frame[3];           /* mov ebp,[esp+0x30]; mov [0x18ca1538],ebp */
+    SoftwareTriangle::TexelBase() = frame[3];           /* mov ebp,[esp+0x30]; mov [0x18ca1538],ebp */
 
     uint32_t list = 0, count = 0;
     if (!ClipPolygon(frame, &list, &count))              /* call 0x18c2e90f; je epilogue */
@@ -711,7 +711,7 @@ void SoftwareTriangle::Draw(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_
 
     EdgeSetup(list, count, frame);                       /* lea ebp,[esp+0x24]; call 0x18c2ee83 */
 
-    GAME_VAR(uint32_t, 0x18C3A73C) = frame[4];           /* mov ebp,[esp+0x34]; mov [0x18c3a73c],ebp */
+    SoftwareTriangle::TexelShift() = frame[4];           /* mov ebp,[esp+0x34]; mov [0x18c3a73c],ebp */
 
     Rasterize();                                         /* call 0x18c2f639 */
 

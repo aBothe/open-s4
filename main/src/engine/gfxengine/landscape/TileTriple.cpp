@@ -152,7 +152,7 @@ L_18C2C06A:
     /* 0x18C2C07C: *p4 = 1 (ebp = a4) */
     *p4 = 1;
     /* 0x18C2C080..0x18C2C098: idx = 39 * byte[0x18C3386F] + byte[0x18C3386D]; ebx = 0x18C76C18 + 4 * idx */
-    idx = 39 * (int32_t)GAME_VAR(uint8_t, 0x18C3386F) + (int32_t)GAME_VAR(uint8_t, 0x18C3386D);
+    idx = 39 * (int32_t)TextureKindByte(7) + (int32_t)TextureKindByte(5);
     e = tbl + 4 * idx;
     /* 0x18C2C09A..0x18C2C0A1: ecx = 0, edi = 0 */
     bump = 0;
@@ -291,7 +291,7 @@ L_18C2C1B0:
 L_18C2C025:
     /* 0x18C2C025..0x18C2C05D: x = byte[0x18C33868]; the table entry is 0x18C76C18 + 160 * x; selLo = a5 & 0xFF.
      * eax = selLo + 6 * (byte[e+1] + 4 * byte[e]) */
-    x = (uint32_t)GAME_VAR(uint8_t, 0x18C33868);
+    x = (uint32_t)TextureKindByte(0);
     e = tbl + 160u * x;
     selLo = sel & 0xFFu;
     t = (uint32_t)e[1] + 4u * (uint32_t)e[0];

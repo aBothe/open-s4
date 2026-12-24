@@ -132,7 +132,7 @@ L18C26B0F:
     if (ecx != edx)
         goto L18C26B83;
     /* 0x18C26B68..0x18C26B70: al = [edi + 0x18C3398C]; a negative byte (jl) goes to the counting */
-    eax = SetLow8(eax, GAME_VAR(uint8_t, 0x18C3398Cu + (uint32_t)edi));
+    eax = SetLow8(eax, landscape::TextureSelectByte((uint32_t)edi));
     if ((int8_t)(uint8_t)eax < 0)
         goto L18C26B83;
     /* 0x18C26B72..0x18C26B7E: the tile update of index edi on the device at 0x18C664F4 (ret 4 callee, no pop) */

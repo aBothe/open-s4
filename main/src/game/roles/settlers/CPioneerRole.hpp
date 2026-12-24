@@ -18,6 +18,7 @@ namespace settlers {
 
 class CPioneerRole : public ISelectableSettlerRole {
 public:
+    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629FC4); } /* the value ReturnGlobal629FC4 returns (guess: a role id) */
     /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): settlerId = the settler's id (+8); the settler's
        field14 gets the flags 0x32000; then the cdecl registration of CWalking (0x526010). The name is a guess. */
     void PrepareWalk(game::simulation::ObjectBase *settler);

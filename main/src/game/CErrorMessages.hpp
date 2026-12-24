@@ -8,6 +8,8 @@
  * The table of entries at 0x654544 (two dwords each: the text, then an auxiliary pointer) is read-only data. */
 class CErrorMessages {
 public:
+    /* the dword at 0x7B8B44: counts the message names that the table does not know (the name is a guess from the use) */
+    static uint32_t &Failures() { return GAME_VAR(uint32_t, 0x007B8B44); }
     struct Entry {
         const char *text; /* +0x00 */
         const void *aux;  /* +0x04 */

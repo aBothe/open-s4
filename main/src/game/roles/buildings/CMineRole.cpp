@@ -329,7 +329,7 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
     byte17C = 0;
 
     /* 0x4355F0 (thiscall, one argument: the object; ret 4); the global flag at 0x794AC6 is cleared before it */
-    GAME_VAR(uint8_t, 0x00794AC6) = 0;
+    game::roles::buildings::CMineRole::StatByteE() = 0;
     FillSecondList(obj);
 
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected)) {
@@ -442,31 +442,31 @@ static uint32_t MineListCount(const uint16_t *begin, const uint16_t *end)
    event is 0x25C when the flag is set, else 0x25A, with the lParam 0x794AB8, sent to the event engine. */
 void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    GAME_VAR(uint32_t, 0x00794ABC) = 3;
-    GAME_VAR(uint32_t, 0x00794ACC) = 0;
-    GAME_VAR(uint32_t, 0x00794AD6) = 0;
-    GAME_VAR(uint32_t, 0x00794ADA) = 0;
-    GAME_VAR(uint32_t, 0x00794AD0) = 0;
-    GAME_VAR(uint32_t, 0x00794ADE) = 0;
-    GAME_VAR(uint16_t, 0x00794AD4) = 0;
-    GAME_VAR(uint32_t, 0x00794AE2) = 0;
-    GAME_VAR(uint32_t, 0x00794AE6) = 0;
+    game::roles::buildings::CMineRole::StatKind() = 3;
+    game::roles::buildings::CMineRole::StatDword14() = 0;
+    game::roles::buildings::CMineRole::StatDword1E() = 0;
+    game::roles::buildings::CMineRole::StatDword22() = 0;
+    game::roles::buildings::CMineRole::StatDword18() = 0;
+    game::roles::buildings::CMineRole::StatDword26() = 0;
+    game::roles::buildings::CMineRole::StatWord1C() = 0;
+    game::roles::buildings::CMineRole::StatDword2A() = 0;
+    game::roles::buildings::CMineRole::StatDword2E() = 0;
 
-    GAME_VAR(uint8_t, 0x00794AC1) = static_cast<uint8_t>(object->Race());
-    GAME_VAR(uint8_t, 0x00794AC0) = static_cast<uint8_t>(object->type);
-    GAME_VAR(uint8_t, 0x00794AC3) = 1;
-    GAME_VAR(uint8_t, 0x00794AC5) = 0;
-    GAME_VAR(uint8_t, 0x00794AC4) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
+    game::roles::buildings::CMineRole::StatRace() = static_cast<uint8_t>(object->Race());
+    game::roles::buildings::CMineRole::StatTypeLow() = static_cast<uint8_t>(object->type);
+    game::roles::buildings::CMineRole::StatByteB() = 1;
+    game::roles::buildings::CMineRole::StatByteD() = 0;
+    game::roles::buildings::CMineRole::StatWorking() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     /* 0x4261D0 with the player (the byte +0x20 >> 4), the type and the mode 0, then 1 */
     const uint32_t player = static_cast<uint32_t>(object->Player());
-    GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
+    game::roles::buildings::CMineRole::StatCount0() = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
         (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 0));
-    GAME_VAR(uint8_t, 0x00794AC8) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
+    game::roles::buildings::CMineRole::StatCount1() = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
         (&game::buildings::CBuildingLists::Instance()), static_cast<int>(player), static_cast<int>(object->type), 1));
-    GAME_VAR(uint8_t, 0x00794AC2) = byte1D;
+    game::roles::buildings::CMineRole::StatByteA() = byte1D;
     if (byte1D != 0)
-        GAME_VAR(uint8_t, 0x00794AC9) = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];
-    GAME_VAR(uint8_t, 0x00794AC6) = static_cast<uint8_t>(AverageTable1A8());
+        game::roles::buildings::CMineRole::StatFootprint() = static_cast<const game::buildings::BuildingFootprint *>(tableEntry)->pad1DE[0];
+    game::roles::buildings::CMineRole::StatByteE() = static_cast<uint8_t>(AverageTable1A8());
 
     /* the id list (+0x18C to +0x190): both values of each listed object, no test (the pairs are written in full) */
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACC);
@@ -478,8 +478,8 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
 
     /* the object of word +0x17E: its slot 10 and slot 15 */
     game::simulation::ObjectBase *watched = game::simulation::CObjectList::Instance()[word17E];
-    GAME_VAR(uint8_t, 0x00794AD7) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched));
-    GAME_VAR(uint8_t, 0x00794AD6) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 15))(watched));
+    game::roles::buildings::CMineRole::StatByte1F() = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched));
+    game::roles::buildings::CMineRole::StatByte1E() = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 15))(watched));
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794AB8; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;

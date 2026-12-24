@@ -171,7 +171,7 @@ bool TexturePageLoader::Run()
         typedef void(CC_CDECL *LuminanceFn)(const void *palette, uint32_t table);
         for (int i = 0; i < 44; i++) {
             ((LuminanceFn)0x18C2E88A)(reinterpret_cast<const void *>(static_cast<uintptr_t>(0x18C983E4 + 0x300 * i)),
-                                      GAME_VAR(uint32_t, 0x18CA11EC) + 0x800 * i);
+                                      GfxDrawBuffers::LuminanceTables() + 0x800 * i);
         }
         GFX_TRACE("GFX ENGINE: End set up luminance tables.");
     }

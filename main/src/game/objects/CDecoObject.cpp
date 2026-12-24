@@ -212,13 +212,13 @@ int CDecoObject::LookupWord0C(bool first)
    zero key after an entry ends the scan with 0. */
 int CDecoObject::LookupTableKeyFirst(int key)
 {
-    uint32_t entryKey = GAME_VAR(uint32_t, 0x006268F0);
+    uint32_t entryKey = TableKeyAt(0);
     if (entryKey == 0)
         return 0;
     for (uint32_t index = 0;; ++index) {
         if (entryKey == static_cast<uint32_t>(key))
-            return static_cast<int>(GAME_VAR(uint32_t, 0x006268F4 + 8 * index));
-        entryKey = GAME_VAR(uint32_t, 0x006268F8 + 8 * index);
+            return static_cast<int>(TableValueAt(index));
+        entryKey = TableNextKeyAt(index);
         if (entryKey == 0)
             return 0;
     }
@@ -228,12 +228,12 @@ int CDecoObject::LookupTableKeyFirst(int key)
    and returns the key of the match; a zero key after an entry ends the scan with 0. */
 int CDecoObject::LookupTableKeySecond(int value)
 {
-    if (GAME_VAR(uint32_t, 0x006268F0) == 0)
+    if (TableKeyAt(0) == 0)
         return 0;
     for (uint32_t index = 0;; ++index) {
-        if (GAME_VAR(uint32_t, 0x006268F4 + 8 * index) == static_cast<uint32_t>(value))
-            return static_cast<int>(GAME_VAR(uint32_t, 0x006268F0 + 8 * index));
-        if (GAME_VAR(uint32_t, 0x006268F8 + 8 * index) == 0)
+        if (TableValueAt(index) == static_cast<uint32_t>(value))
+            return static_cast<int>(TableKeyAt(index));
+        if (TableNextKeyAt(index) == 0)
             return 0;
     }
 }

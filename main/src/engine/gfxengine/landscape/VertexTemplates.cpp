@@ -134,7 +134,7 @@ void VertexTemplates::Build(uint32_t arg)
  */
 void VertexTemplates::ResetTextureSlot()
 {
-    const uint32_t slotZeroPixels = GAME_VAR(uint32_t, 0x18CA0804u);
+    const uint32_t slotZeroPixels = TexturePixelTable(0);
     const uint32_t slotBase = GfxDrawBuffers::LuminanceTables();
 
     TextureSlot() = 0;

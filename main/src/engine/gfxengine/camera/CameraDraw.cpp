@@ -10,7 +10,7 @@
  * The stack model is the landscape draw's: P is the stack pointer after the prologue's four pushes and sub esp,0xF0,
  * so arg1 is [P+0x104] and arg2 is [P+0x108]. The slots are in CameraBodyState (Load).
  *
- * The camera window uses its own globals: the viewport width and x offset (0x18C39000, 0x18C39004), the view values
+ * The camera window uses its own globals: the view width and height (0x18C39000, 0x18C39004: CameraViewState::CameraView), the view values
  * (0x18C39030..0x18C3903C), the camera size (CameraWidth, CameraHeight) and the full-redraw flag 0x18C3906A (the landscape
  * draw's flag is 0x18C3906B).
  */
@@ -46,12 +46,6 @@ constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;
 /* arithmetic right shift by 16 of the low 32 bits of an imul, as the original's sar ecx,16 */
 inline int32_t Sar16(int32_t v) { return v >> 16; }
 inline int32_t Abs32(int32_t v) { return v < 0 ? (int32_t)(0u - (uint32_t)v) : v; }
-
-inline int32_t &Global32(uintptr_t addr) { return GAME_VAR(int32_t, addr); }
-
-/* the viewport width (the divisor of the view scale, 0x18C2C2FE) and the viewport x offset (0x18C2C305) */
-inline int32_t &ViewportWidth() { return Global32(0x18C39000); }
-inline int32_t &ViewportOffsetX() { return Global32(0x18C39004); }
 
 } // namespace
 
@@ -106,21 +100,21 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
      * and the camera width (camW) are read */
     uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
     VertexEnd() = *(uint32_t *)device;
-    const int32_t W = ViewportWidth();                 /* ebp: the viewport width */
-    const int32_t offX = ViewportOffsetX();            /* ebx: the x offset */
+    const int32_t W = CameraViewState::CameraView().width;     /* ebp: the viewport width (0x18C39000) */
+    const int32_t viewH = CameraViewState::CameraView().height; /* ebx: the view height (0x18C39004; EnableCameraWindow stores it) */
     const int32_t camW = CameraWidth();                   /* edi: the camera width, kept for the dirty tests */
     const int32_t camH = CameraHeight();                 /* the camera height */
-    const int32_t viewYB = Global32(0x18C3903C);       /* esi: the view's y term */
+    const int32_t viewYB = CameraViewState::CameraScroll().fracY; /* esi: the view's y term (0x18C3903C) */
 
     /* 0x18C2C30D..0x18C2C32F: the view scale ((((camW << 14) + W) << 2) / W, idiv by ebp) */
     f.scaleX = Shl32(Add32(Shl32(camW, 14), W), 2) / W;
 
     /* 0x18C2C336..0x18C2C36B: the y offset is -((viewYB << 16) + offX), the row count of the column argument */
-    f.offsetX = offX;                                  /* [esp+0x98] */
+    f.offsetX = viewH;                                 /* [esp+0x98] */
     f.width = W;                                       /* [esp+0xC0] */
-    const int32_t quot = Add32(Shl32(camH, 16), offX) / offX;         /* eax: (camH << 16) + offX, idiv ecx */
+    const int32_t quot = Add32(Shl32(camH, 16), viewH) / viewH;       /* eax: (camH << 16) + viewH, idiv ecx */
     int32_t rowsEnd = Add32(Add32(quot, (int32_t)arg2), 2);        /* ecx: [esp+0xC8] */
-    f.offsetY = Sub32(0, Add32(Shl32(viewYB, 16), offX));           /* [esp+0x38] */
+    f.offsetY = Sub32(0, Add32(Shl32(viewYB, 16), viewH));          /* [esp+0x38] */
 
     /* 0x18C2C379..0x18C2C390: the column extent is half the viewport width (cdq, then sub and sar: the same as W / 2) */
     const int32_t rowStart = W / 2;                    /* ebx: [esp+0x74] */
@@ -130,7 +124,7 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
 
     /* 0x18C2C396..0x18C2C3B0: the row end is pulled back by one fifth of a table byte when it is inside the stride */
     if (Add32(rowsEnd, 3) < stride && rowsEnd > 0) {
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76793 + rowsEnd);
+        int64_t p = (int64_t)0x66666667 * (int64_t)CameraViewState::RowMaxHeight(rowsEnd + 3);
         int32_t hi = (int32_t)(p >> 32);
         hi >>= 1;
         hi += (int32_t)((uint32_t)hi >> 31);
@@ -144,50 +138,50 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
     f.flag2f = 0;
 
     /* the view values of this frame (0x18C39030, 0x18C39034, 0x18C39038) and the saved ones of the last frame */
-    const int32_t vx = Global32(0x18C39030);
-    const int32_t vy = Global32(0x18C39034);
-    const int32_t vz = Global32(0x18C39038);
+    const int32_t vx = CameraViewState::CameraScroll().x;
+    const int32_t vy = CameraViewState::CameraScroll().y;
+    const int32_t vz = CameraViewState::CameraScroll().fracX;
 
     if (GfxFrameState::ViewChanged() != 0) {
         /* 0x18C2C3D8..0x18C2C40C: full redraw, the saved origins are set to this frame's, and the self-blit is skipped */
-        GAME_VAR(int32_t, 0x18CA11D0) = vy;
-        GAME_VAR(int32_t, 0x18CA0800) = vx;
-        GAME_VAR(int32_t, 0x18C983DC) = vz;
-        GAME_VAR(int32_t, 0x18CA07F0) = viewYB;
-        GAME_VAR(int32_t, 0x18CA08B8) = 0;
-        GAME_VAR(int32_t, 0x18CA08B4) = 0;
+        CameraRedrawScrollY() = vy;
+        CameraRedrawScrollX() = vx;
+        CameraRedrawFracX() = vz;
+        CameraRedrawFracY() = viewYB;
+        CameraDeltaSumX() = 0;
+        CameraDeltaSumY() = 0;
     } else {
         /* 0x18C2C411..0x18C2C5C5: the scrolled origin and the dirty extent in x and y (each with the rounded delta) */
-        const int32_t oldVx = Global32(0x18C76778);
-        const int32_t oldVz = Global32(0x18CA07E8);
+        const int32_t oldVx = CameraPreviousScrollX();
+        const int32_t oldVz = CameraPreviousFracX();
         int32_t ecxX = Sub32(Sar16(Imul(Sub32(vx, oldVx), W)), oldVz);   /* ecx */
         ecxX = Add32(ecxX, vz);
-        int32_t eaxX = Sub32(vx, Global32(0x18CA0800));                  /* eax */
-        const int32_t oldVy = Global32(0x18CA11D0);
-        const int32_t oldVyB = Global32(0x18CA08BC);
+        int32_t eaxX = Sub32(vx, CameraRedrawScrollX());                 /* eax */
+        const int32_t oldVy = CameraRedrawScrollY();
+        const int32_t oldVyB = CameraPreviousScrollY();
         int32_t edxY = Sub32(vy, oldVy);                                 /* edx */
         int32_t esiY = Sub32(vy, oldVyB);                                /* esi */
         eaxX = Sar16(Imul(eaxX, W));
-        eaxX = Sub32(eaxX, Global32(0x18C983DC));
+        eaxX = Sub32(eaxX, CameraRedrawFracX());
         eaxX = Add32(eaxX, vz);
         edxY = Sar16(Imul(edxY, rowStart));
-        edxY = Sub32(edxY, Global32(0x18CA07F0));
+        edxY = Sub32(edxY, CameraRedrawFracY());
         edxY = Add32(edxY, viewYB);
         esiY = Sar16(Imul(esiY, rowStart));
-        esiY = Sub32(esiY, Global32(0x18CA07E4));
+        esiY = Sub32(esiY, CameraPreviousFracY());
         esiY = Add32(esiY, viewYB);
 
         /* 0x18C2C48A..0x18C2C4AE: the x delta is corrected when the saved x sum differs from the new one */
-        int32_t oldB8 = Global32(0x18CA08B8);
-        if (Add32(oldB8, ecxX) != eaxX)
-            ecxX = Sub32(eaxX, oldB8);
+        int32_t sumX = CameraDeltaSumX();
+        if (Add32(sumX, ecxX) != eaxX)
+            ecxX = Sub32(eaxX, sumX);
 
         /* 0x18C2C4AE..0x18C2C4C0: the y delta is corrected the same way, then the saved sums advance */
-        int32_t oldB4 = Global32(0x18CA08B4);
-        if (Add32(oldB4, esiY) != edxY)
-            esiY = Sub32(edxY, oldB4);
-        Global32(0x18CA08B4) = Add32(oldB4, esiY);
-        Global32(0x18CA08B8) = Add32(oldB8, ecxX);
+        int32_t sumY = CameraDeltaSumY();
+        if (Add32(sumY, esiY) != edxY)
+            esiY = Sub32(edxY, sumY);
+        CameraDeltaSumY() = Add32(sumY, esiY);
+        CameraDeltaSumX() = Add32(sumX, ecxX);
 
         /* 0x18C2C4C0..0x18C2C4E2: a move of a full camera size sets the full-redraw flag */
         const int32_t absX = Abs32(ecxX);
@@ -254,10 +248,10 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
 
     /* 0x18C2C620..0x18C2C64D: the view state of this frame, saved for the next one (re-read after the blit, as the
      * original does) */
-    GAME_VAR(int32_t, 0x18C76778) = Global32(0x18C39030);
-    GAME_VAR(int32_t, 0x18CA07E8) = Global32(0x18C39038);
-    GAME_VAR(int32_t, 0x18CA07E4) = Global32(0x18C3903C);
-    GAME_VAR(int32_t, 0x18CA08BC) = Global32(0x18C39034);
+    CameraPreviousScrollX() = CameraViewState::CameraScroll().x;
+    CameraPreviousFracX() = CameraViewState::CameraScroll().fracX;
+    CameraPreviousFracY() = CameraViewState::CameraScroll().fracY;
+    CameraPreviousScrollY() = CameraViewState::CameraScroll().y;
     VerticesNeedOrigin() = 1;                          /* 0x18C2C653 */
 
     /* the dispatch at 0x18C2C65A (0x18C38FCC bit 0 picks the Direct3D draw) */
@@ -282,7 +276,7 @@ bool CameraDraw::Run(uint32_t arg1, uint32_t arg2)
     draw.State().Load(f, arg1, arg2, LayerCells());
     /* the registers the body enters with: ebp is the viewport width (the value of the setup, kept by the grid setter and the
      * surface call), edi is the y offset that the loop of the body starts from (0x18C2C727 loads it from [esp+0x38]) */
-    draw.State().ebp = ViewportWidth();
+    draw.State().ebp = CameraViewState::CameraView().width;
     draw.State().edi = f.offsetY;
 
     /* 0x18C2C65A..0x18C2C777: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C2C777 -> 0x18C2C77C, which

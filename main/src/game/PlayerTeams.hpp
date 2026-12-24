@@ -20,6 +20,12 @@ public:
     static bool SetPlayerTeam(int32_t player, int32_t team);
     /* 0x8076D0: the highest player set (the loop of the AI and of the save runs 1..this) */
     static int &HighestPlayer() { return GAME_VAR(int, 0x008076D0); }
+    /* the dword at 0x8079D0: 1 after Reset, the table accepts SetPlayerTeam while it is nonzero (the name is a guess) */
+    static uint32_t &TeamsOpen() { return GAME_VAR(uint32_t, 0x008079D0u); }
+    /* the dword at 0x8079D4: 0 after Reset; SetPlayerTeam refuses while it is nonzero (the name is a guess) */
+    static uint32_t &TeamsLocked() { return GAME_VAR(uint32_t, 0x008079D4u); }
+    /* the int at 0x8076C8 (the first word of the table, 0xC2 words from Reset): counts the players set by SetPlayerTeam */
+    static int32_t &SetPlayerCount() { return GAME_VAR(int32_t, 0x008076C8u); }
 };
 }
 

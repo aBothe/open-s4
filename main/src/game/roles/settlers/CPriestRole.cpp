@@ -184,7 +184,7 @@ int32_t CPriestRole::SpellAmount(int32_t race, int32_t spell)
       AI (slot 11) and the script manager (event 0x16) are told; returns 1. */
 int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id)
 {
-    if (static_cast<uint32_t>(player - 1) >= GAME_VAR(uint32_t, 0x007D207C))
+    if (static_cast<uint32_t>(player - 1) >= game::roles::settlers::CPriestRole::PlayerCount())
         return 0;
     if (static_cast<uint32_t>(spell) >= 8)
         return 0;
@@ -246,13 +246,13 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     if (price > 0) {
         record[0] |= 1;
         record[1] = static_cast<uint32_t>(mana - price) ^ 0x27356334u;
-        const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x00795338) >> ((flags >> 1) & 1u)) << 8) / 100;
+        const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(game::roles::settlers::CPriestRole::SpellRaiseBase() >> ((flags >> 1) & 1u)) << 8) / 100;
         int32_t percent = reinterpret_cast<const int32_t *const *>(0x005D78D8)[race][spell + 2];
         if (percent < 1)
             percent = 1;
         else if (percent > 1000)
             percent = 1000;
-        const int32_t limit = static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, 0x00795868) + 100) *
+        const int32_t limit = static_cast<int32_t>(static_cast<uint32_t>(game::roles::settlers::CPriestRole::SpellLimitBase() + 100) *
                                                    static_cast<uint32_t>(percent)) / 100;
         int32_t next = cost;
         if (raise > 0) {
@@ -356,7 +356,7 @@ void CPriestRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x451E90 (slot 0, thiscall, no arguments; ret 0) */
 uint32_t CPriestRole::Slot0Value() const
 {
-    return GAME_VAR(uint32_t, 0x00629FE4);
+    return game::roles::settlers::CPriestRole::GlobalSlot0Value();
 }
 
 /* 0x4520C0 (slot 3, thiscall, one argument; ret 4) */

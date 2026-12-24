@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 
 namespace engine::gfxengine {
 
@@ -260,9 +261,9 @@ uint32_t GfxCacheManager::LockSurface0(uint32_t *pitch, uint32_t *surface)
     uint32_t hr = SurfaceLock(surface0, GameAddress(0x18C407A8u), kLockFlags);
     if (hr != 0)
         return hr;
-    lockedPitch = GAME_VAR(uint32_t, 0x18C407B8);
+    lockedPitch = GfxSurfaceDescPair::StaticDesc7().pitch;
     *pitch = lockedPitch;
-    lockedSurface = GAME_VAR(uint32_t, 0x18C407CC);
+    lockedSurface = GfxSurfaceDescPair::StaticDesc7().surface;
     *surface = lockedSurface;
     surface0Locked = 1;
     return 0;
@@ -279,9 +280,9 @@ uint32_t GfxCacheManager::LockSurface4(uint32_t *pitch, uint32_t *surface)
     uint32_t hr = SurfaceLock(surface4, GameAddress(0x18C407A8u), kLockFlags);
     if (hr != 0)
         return hr;
-    lockedPitch = GAME_VAR(uint32_t, 0x18C407B8);
+    lockedPitch = GfxSurfaceDescPair::StaticDesc7().pitch;
     *pitch = lockedPitch;
-    lockedSurface = GAME_VAR(uint32_t, 0x18C407CC);
+    lockedSurface = GfxSurfaceDescPair::StaticDesc7().surface;
     *surface = lockedSurface;
     surface4Locked = 1;
     return 0;
@@ -340,10 +341,10 @@ uint32_t GfxCacheManager::UpdateTextureScale()
                      "fmuls %[b]\n\t"
                      "fistpll %[r]"
                      : [r] "=m"(rounded)
-                     : [a] "m"(GAME_VAR(float, 0x18C3319C)), [b] "m"(MapViewGeometry::ScaleBase())
+                     : [a] "m"(TextureScaleConstant()), [b] "m"(MapViewGeometry::ScaleBase())
                      : "st");
     uint32_t eax = static_cast<uint32_t>(rounded);
-    GAME_VAR(uint32_t, 0x18C3FF98) = eax;
+    TextureScaleResult() = eax;
     return eax;
 }
 

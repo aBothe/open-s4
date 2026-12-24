@@ -51,6 +51,8 @@ public:
     /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180. The name is a guess: the global's
        meaning is not known (no other reader of 0x628180 in the rebuild; the same shape as CPile's getter of 0x627750). */
     int32_t ReturnGlobal628180();
+    /* the dword at 0x628180, returned by ReturnGlobal628180; its meaning is not known yet */
+    static int32_t &Global628180() { return GAME_VAR(int32_t, 0x00628180); }
 
     /* 0x420300 (thiscall, one argument: the value; ret 4; not virtual): when the script manager's count (+0x4A0) is above zero,
        FireEvent(0x11, the type word +0x0C, value, 1) runs on the manager. Then the role at +0x58 gets its virtual slot 17 with the

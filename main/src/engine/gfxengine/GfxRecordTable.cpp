@@ -98,7 +98,7 @@ void GfxRecordTable::Flush()
         if ((flagD & kFlagDPictureBit) != 0) {
             /* the flag argument is 1 when float 0x18C39060 < float 0x18C331BC and flagD has 0x40; the compare is written
              * as !(A >= B), which is true for an unordered pair as the original's fcomp is */
-            const bool smaller = !(CameraViewState::TriangleScale() >= GAME_VAR(float, 0x18C331BC));
+            const bool smaller = !(CameraViewState::TriangleScale() >= PictureSizeLimit());
             const uint32_t slow = (smaller && (flagD & kFlagDSlowBit) != 0) ? 1 : 0;
             void *manager = device->pictureManagers[record.flagA];
             AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, record.flagC, slow);
@@ -110,7 +110,7 @@ void GfxRecordTable::Flush()
 
     pictureA->ClearEntries();
     pictureB->ClearEntries();
-    GAME_VAR(uint8_t, 0x18C60F04) = 0;
+    FlushedFlag() = 0;
     Count() = 0;
 }
 
@@ -121,7 +121,7 @@ void CC_CDECL S4R_GfxRecordTable_Flush()
 
 uint32_t GfxRecordTable::Clear()
 {
-    GAME_VAR(uint8_t, 0x18C60F04) = 0;
+    FlushedFlag() = 0;
     Count() = 0;
     return 0; /* the original's xor eax, eax: the return value stays in eax */
 }

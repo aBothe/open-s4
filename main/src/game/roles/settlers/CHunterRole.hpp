@@ -19,6 +19,7 @@ namespace settlers {
 
 class CHunterRole : public ISettlerRole {
 public:
+    static int32_t &GlobalReturned() { return GAME_VAR(int32_t, 0x00629D44); } /* the value ReturnGlobal returns (guess: a role id) */
     /* 0x4502B0 (thiscall, two arguments: the settler, the event; ret 8): the goal events of the hunter (types 1, 5, 9,
        other events are logged and passed on to the settler's flags) */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);

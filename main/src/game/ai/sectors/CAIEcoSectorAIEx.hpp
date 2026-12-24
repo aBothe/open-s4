@@ -35,6 +35,8 @@ public:
      * signed index; the node is 48 bytes; its +8 is the next index), gives the next index's +4 the value -1, and constructs the object
      * at the node's +4 with Construct. Returns it, or null when the list is empty. The exception frame is not reproduced. */
     static CAIEcoSectorAIEx *Create(CAINormalSectorAI *parent, uint32_t sectorId);
+    /* 0x7D2938: the head of the free pool of these objects (int32; a negative index is an empty pool); see AI_ECO_POOL_BASE in the .cpp */
+    static int32_t &PoolHead() { return GAME_VAR(int32_t, 0x007D2938u); }
     /* 0x507BA0 (thiscall, no arguments; ret 0): the body of the destructor. Sets the vtable 0x5F6108; releases the owned object at
      * +0x2C (its vtable slot 0, stdcall with the object) and the one at +0x28 (its vtable slot 1, thiscall with flag 1); then clears
      * the item vector (end = begin, the count +0x14 zero) and frees its block (begin). The original's exception frame is not

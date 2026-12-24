@@ -15,6 +15,7 @@
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/CellFlagTable.hpp"
 #include "engine/gfxengine/DeltaRows.hpp"
 #include "engine/gfxengine/FoggingState.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -255,11 +256,11 @@ L18C25A0F:
 
     /* 0x18C25B09..0x18C25B2C: the kind [ebp+1] through the table; [esp+0x64] = specular, [esp+0x70] = diffuse */
     eax = (int32_t)TileByte(ebp, 1);                    /* xor eax,eax; mov al,[ebp+1] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C783E0 + (uint32_t)esi * 8u);
-    ebx = (int32_t)GAME_VAR(uint32_t, 0x18C783DC + (uint32_t)esi * 8u);
+    edx = (int32_t)landscape::ColourSpecular((uint32_t)esi * 8u);
+    ebx = (int32_t)landscape::ColourDiffuse((uint32_t)esi * 8u);
     S[0x64 / 4] = (uint32_t)edx;
     edx = 0;                                            /* xor edx,edx */
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18C33A8C + (uint32_t)eax));   /* mov dl,[eax+0x18c33a8c] */
+    edx = SetLow8(edx, landscape::DrawnKindByte((uint32_t)eax));   /* mov dl,[eax+0x18c33a8c] */
     S[0x70 / 4] = (uint32_t)ebx;
     eax = edx;                                          /* mov eax,edx */
     S[0x30 / 4] = (uint32_t)eax;                        /* the kind of the first corner */
@@ -283,7 +284,7 @@ L18C25B4C:
     eax = eax & 7;                                      /* the variation B */
     edx = Add32(edx, ecx);                              /* add edx,ecx */
     eax = Add32(eax, Shl32(edx, 3));                    /* lea eax,[eax+edx*8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C793DC + (uint32_t)eax * 8u);
+    ecx = (int32_t)CellFlagTable::EntryWord((uint32_t)eax * 8u);
     ecx = ecx & 0xff;
     if ((int32_t)ecx > 0x3B)
         goto L18C25B7E;
@@ -366,9 +367,9 @@ L18C25BE3:
     edi = Add32(edi, Shl32(ecx, 3));                    /* lea edi,[edi+ecx*8] */
 
     /* 0x18C25C7B..0x18C25C8D: [esp+0x78] = diffuse, [esp+0x74] = specular of the second corner */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C783DC + (uint32_t)edi * 8u);
+    ecx = (int32_t)landscape::ColourDiffuse((uint32_t)edi * 8u);
     S[0x78 / 4] = (uint32_t)ecx;
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C783E0 + (uint32_t)edi * 8u);
+    ecx = (int32_t)landscape::ColourSpecular((uint32_t)edi * 8u);
     S[0x74 / 4] = (uint32_t)ecx;
 
     /* 0x18C25C91..0x18C25CAF: the kind of the second cell [eax+1] through the table (esi); its flag [esp+0x9C] */
@@ -376,7 +377,7 @@ L18C25BE3:
     ecx = (int32_t)TileByte(eax, 1);                    /* mov cl,[eax+1] */
     esi = ecx;                                          /* mov esi,ecx */
     ecx = 0;                                            /* xor ecx,ecx */
-    ecx = (int32_t)GAME_VAR(uint8_t, 0x18C33A8C + (uint32_t)esi);   /* mov cl,[esi+0x18c33a8c] */
+    ecx = (int32_t)landscape::DrawnKindByte((uint32_t)esi);   /* mov cl,[esi+0x18c33a8c] */
     esi = ecx;                                          /* mov esi,ecx */
     S[0x58 / 4] = (uint32_t)esi;                        /* mov [esp+0x58],esi */
     ecx = SetLow8(ecx, TileByte(eax, 2));               /* mov cl,[eax+2] */
@@ -398,7 +399,7 @@ L18C25CC0:
     esi = Add32(esi, edx);                              /* add esi,edx */
     ecx = ecx & 7;                                      /* the variation B */
     edx = Add32(ecx, Shl32(esi, 3));                    /* lea edx,[ecx+esi*8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C793DC + (uint32_t)edx * 8u);
+    ecx = (int32_t)CellFlagTable::EntryWord((uint32_t)edx * 8u);
     ecx = ecx & 0xff;
     if ((int32_t)ecx > 0x3B)
         goto L18C25CF2;

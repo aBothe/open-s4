@@ -21,6 +21,14 @@ public:
 
     /* the global object (0x007B3F98) */
     static CTutorial &Instance() { return *reinterpret_cast<CTutorial *>(static_cast<uintptr_t>(kInstance)); }
+    /* the byte at 0x7B42A8: set to 1 before a test and kept when the test fails, 0 after the test (the name is a guess) */
+    static uint8_t &TestRunning() { return GAME_VAR(uint8_t, 0x007B42A8); }
+    /* the dwords at 0x7B4298, 0x7B429C, 0x7B42A0 (cleared by ClearStateTables); their meaning is not known yet */
+    static uint32_t &StateWord0() { return GAME_VAR(uint32_t, 0x007B4298); }
+    static uint32_t &StateWord1() { return GAME_VAR(uint32_t, 0x007B429C); }
+    static uint32_t &StateWord2() { return GAME_VAR(uint32_t, 0x007B42A0); }
+    /* the dword at 0x7B42A4: a bit set per flag by SetFlag22 (bit index & 0x1F) */
+    static uint32_t &FlagWord() { return GAME_VAR(uint32_t, 0x007B42A4); }
 
     /* +0x00: the vtable pointer (kVtable) */
     uint32_t vtable;

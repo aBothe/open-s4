@@ -9,6 +9,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_vector.h"
 #include "game/objects/CShip.hpp"
+#include "game/info/CFerryLoadInfo.hpp"
 #include "game/objects/FerryEntry.hpp"
 
 namespace msvc6 { class OStream; }
@@ -129,6 +130,10 @@ public:
        entry's count added. Then a CEvn_Event (0x25C when the flag's low byte is set, else 0x25A; wParam 0, lParam 0x7945D8) is sent
        through the event engine. The SEH frame of the original (no catch block) is not reproduced. */
     void ReportSubkindCounts(uint32_t flag);
+    /* the report block of ReportSubkindCounts: the dword at 0x7945E0 + 4 * index, index 0 to 11 (contiguous; the names are guesses) */
+    static uint32_t &ReportWord(unsigned index) { return game::info::CFerryLoadInfo::Instance().values[index]; }
+    /* the dword at 0x7945DC, set to 0x17 before the report (its meaning is not known yet) */
+    static uint32_t &ReportKind() { return game::info::CFerryLoadInfo::Instance().field04; }
     /* 0x465110 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. CShip::Write (0x4675A0) on this, then
        ' ' 1 ' ', the ints at +0xC0, +0xC4, +0xCC and +0xD0, the count byte (the entries between +0xB4 and +0xB8 divided by 24, 0 when
        the first is null) and, for each of count entries, the ints subkind, count, object id and packed, the bool marked, the int

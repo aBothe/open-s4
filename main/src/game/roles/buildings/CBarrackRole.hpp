@@ -33,6 +33,16 @@ namespace buildings {
 
 class CBarrackRole : public IBuildingRole {
 public:
+    static uint32_t &StatKind() { return GAME_VAR(uint32_t, 0x00794234); } /* +4 of the block at 0x794230: the event kind (7) */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794238); } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794239); } /* +9: the object's race */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x0079423A); } /* +0xA: the byte1D value (guess) */
+    static uint8_t &StatByteB() { return GAME_VAR(uint8_t, 0x0079423B); } /* +0xB: set to 1 */
+    static uint8_t &StatWorking() { return GAME_VAR(uint8_t, 0x0079423C); } /* +0xC: the object's working flag */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x0079423D); } /* +0xD: cleared */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x0079423F); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794240); } /* +0x10: CountOf(player, type, 1) */
+    static uint8_t &StatFootprint() { return GAME_VAR(uint8_t, 0x00794241); } /* +0x11: the footprint byte 0x1DE */
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628138); } /* the role's type id (slot 0) */
     /* 0x41D6E0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */

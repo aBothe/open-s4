@@ -17,16 +17,16 @@ namespace engine::gfxengine::landscape {
 void SoftwareTriangle::SetColourConstants(uint32_t format)
 {
     if (format == 0x555) {
-        SoftwareTriangle::MaskLow() = GAME_VAR(uint64_t, 0x18CB8030);
-        SoftwareTriangle::Multiplier() = GAME_VAR(uint64_t, 0x18CB8038);
-        SoftwareTriangle::MaskHigh() = GAME_VAR(uint64_t, 0x18CB8040);
-        SoftwareTriangle::ShiftCount() = GAME_VAR(uint64_t, 0x18CB8048);
+        SoftwareTriangle::MaskLow() = SoftwareTriangle::Format555Low();
+        SoftwareTriangle::Multiplier() = SoftwareTriangle::Format555Multiplier();
+        SoftwareTriangle::MaskHigh() = SoftwareTriangle::Format555High();
+        SoftwareTriangle::ShiftCount() = SoftwareTriangle::Format555Shift();
     }
     if (format == 0x565) {
-        SoftwareTriangle::MaskLow() = GAME_VAR(uint64_t, 0x18CB8050);
-        SoftwareTriangle::Multiplier() = GAME_VAR(uint64_t, 0x18CB8058);
-        SoftwareTriangle::MaskHigh() = GAME_VAR(uint64_t, 0x18CB8060);
-        SoftwareTriangle::ShiftCount() = GAME_VAR(uint64_t, 0x18CB8068);
+        SoftwareTriangle::MaskLow() = SoftwareTriangle::Format565Low();
+        SoftwareTriangle::Multiplier() = SoftwareTriangle::Format565Multiplier();
+        SoftwareTriangle::MaskHigh() = SoftwareTriangle::Format565High();
+        SoftwareTriangle::ShiftCount() = SoftwareTriangle::Format565Shift();
     }
     /* the original 0x18C2FE1C: not rebuilt, pushal-wrapped (keeps every register) */
     ((void(CC_CDECL *)())0x18C2FE1C)();

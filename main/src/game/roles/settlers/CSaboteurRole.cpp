@@ -136,7 +136,7 @@ void CSaboteurRole::Slot6(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[taskObjectId];
                 if (target != nullptr && target->HasFlag(game::simulation::ObjectFlags::Bit25) && target->HasFlag(game::simulation::ObjectFlags::Bit16 | game::simulation::ObjectFlags::Bit17)) {
             ::util::CRandom *rng = &game::CGameType::Running().random;
-            if ((rng->Step() >> 16) < GAME_VAR(uint32_t, 0x0072E144)) {
+            if ((rng->Step() >> 16) < game::roles::settlers::CSaboteurRole::SabotageChance()) {
                 if (target->Player() == static_cast<unsigned>(game::CPlayerManager::LocalPlayer())) {
                     const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&target->pos);
                     game::CTextMsgHandler::ShowMessageAt(0x990, static_cast<int>(target->Player()),

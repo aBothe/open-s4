@@ -5,6 +5,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxGlobalSetters.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/GfxCursorState.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 
 namespace engine::gfxengine {
@@ -31,44 +32,44 @@ uint32_t GfxGlobalSetters::ProductLow32(float a, float b)
 
 void GfxGlobalSetters::Scaled3AF40()
 {
-    GAME_VAR(uint32_t, 0x18C3AF40) = ProductLow32(GAME_VAR(float, 0x18C310D0), Scale());
+    Global3AF40() = ProductLow32(Factor310D0(), Scale());
 }
 
 void GfxGlobalSetters::Scaled40B80()
 {
-    GAME_VAR(uint32_t, 0x18C40B80) = ProductLow32(GAME_VAR(float, 0x18C335F8), Scale());
+    Global40B80() = ProductLow32(Factor335F8(), Scale());
 }
 
 void GfxGlobalSetters::Scaled40EA4()
 {
-    GAME_VAR(uint32_t, 0x18C40EA4) = ProductLow32(GAME_VAR(float, 0x18C33660), Scale());
+    Global40EA4() = ProductLow32(Factor33660(), Scale());
 }
 
 void GfxGlobalSetters::Scaled65EC4()
 {
-    GAME_VAR(uint32_t, 0x18C65EC4) = ProductLow32(GAME_VAR(float, 0x18C336D0), Scale());
+    Global65EC4() = ProductLow32(Factor336D0(), Scale());
 }
 
 void GfxGlobalSetters::Scaled6D14C()
 {
-    GAME_VAR(uint32_t, 0x18C6D14C) = ProductLow32(GAME_VAR(float, 0x18C33738), Scale());
+    Global6D14C() = ProductLow32(Factor33738(), Scale());
 }
 
 void GfxGlobalSetters::Scaled7545C()
 {
-    GAME_VAR(uint32_t, 0x18C7545C) = ProductLow32(GAME_VAR(float, 0x18C337B8), Scale());
+    Global7545C() = ProductLow32(Factor337B8(), Scale());
 }
 
 uint32_t GfxGlobalSetters::ScaledCA07F4()
 {
     const uint32_t value = ProductLow32(landscape::ColumnFactor(), Scale());
-    GAME_VAR(uint32_t, 0x18CA07F4) = value;
+    GlobalCA07F4() = value;
     return value;
 }
 
 uint32_t GfxGlobalSetters::Store665AC(uint32_t value)
 {
-    GAME_VAR(uint32_t, 0x18C665AC) = value;
+    GfxCursorState::Instance() = value;
     return 1;
 }
 

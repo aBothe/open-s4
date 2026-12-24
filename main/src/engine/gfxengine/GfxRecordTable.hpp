@@ -30,6 +30,10 @@ public:
 
     static GfxRecord *Table() { return &GAME_VAR(GfxRecord, 0x18C60F28); }
     static int32_t &Count() { return GAME_VAR(int32_t, 0x18C40E58); }
+    /* 0x18C60F04: a flag that Flush and Clear reset to 0 with the count (its meaning is a GUESS) */
+    static uint8_t &FlushedFlag() { return GAME_VAR(uint8_t, 0x18C60F04); }
+    /* 0x18C331BC: the float the picture records compare the triangle scale with (the name is a GUESS) */
+    static float &PictureSizeLimit() { return GAME_VAR(float, 0x18C331BC); }
 
     /* 0x18C0C510 (cdecl, ret 0; the jmp to 0x18C0C320 when full is a tail call): appends one record and flushes when
      * the table is full. The argument names follow the original's stack offsets (the first is at [esp+4]). */

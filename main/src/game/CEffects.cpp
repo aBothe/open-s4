@@ -21,16 +21,7 @@ namespace game {
 namespace {
 
 /* the game's global values used by the effects (addresses of the S4_Main.exe image) */
-const uint32_t kDrawHandlerTableAddr = 0x00650070u;      /* the draw handler of kind k: the dword at this + 4 * k */
-const uint32_t kJobIdTableAddr = 0x005D6E04u;            /* the resource id of each job: a dword per job */
-const uint32_t kDirectionK1Addr = 0x005D6F54u;           /* float constants of DirectionCode */
-const uint32_t kDirectionK2Addr = 0x005D6F50u;           /*   K2 = -K1 */
-const uint32_t kDirectionK3Addr = 0x005D6F4Cu;           /*   K3 = tan 22.5 degrees */
 const uint32_t kRecordOutputAddr = 0x00789968u;          /* the record PopRing draws into (edx of a draw handler) */
-const uint32_t kPopPosXAddr = 0x00789C28u;               /* the x and y of the last drawn entry */
-const uint32_t kPopPosYAddr = 0x00789C2Cu;
-const uint32_t kPopFlag32Addr = 0x00789C32u;             /* set to 1 by PopRing */
-const uint32_t kPopFlag31Addr = 0x00789C31u;             /* set to 0 by PopRing */
 const uint32_t kFillFreeHeadSpanOriginalAddr = 0x004A22C0u; /* the original fill of FillFreeHeadSpan (not rebuilt) */
 
 /* the resource ids and fixed numbers of the effects */
@@ -72,7 +63,7 @@ uint32_t ResourceFrameCount(uint32_t resource)
 /* the draw handler of a kind: the dword in the table at 0x650070 */
 uint32_t DrawHandlerOfKind(uint32_t kind)
 {
-    return GAME_VAR(uint32_t, kDrawHandlerTableAddr + 4u * kind);
+    return CEffects::DrawHandlerAt(kind);
 }
 
 /* the cell of a map position: 16 x 16 units per cell, 64 cells per row (see LinkEntry) */
@@ -249,7 +240,7 @@ void CEffects::Entry::FillSettler(int32_t job, uint8_t sound, int32_t mapX, int3
     const uint32_t race = static_cast<uint32_t>(game::CPlayerManager::Info(record).race);
     directionCount = static_cast<uint8_t>(race);
     direction = static_cast<uint8_t>(game::CPlayerManager::Info(record).colour);
-    const uint32_t jobId = GAME_VAR(uint32_t, kJobIdTableAddr + 4u * static_cast<uint32_t>(job));
+    const uint32_t jobId = CEffects::JobIdAt(static_cast<uint32_t>(job));
     const uint32_t frames = S4R_GfxSettlerFrames(GraphicsManager(), static_cast<int>(race), jobId, kSettlerFramesLayer);
     frameCount = static_cast<uint8_t>(frames != 0 ? frames : 1);
     frameTicks = 0;
@@ -428,9 +419,9 @@ int32_t CEffects::Entry::SetTarget(int32_t mapX, int32_t mapY, uint32_t flag)
    precision and stores p and q as floats, which is what this code does. */
 uint32_t CEffects::Entry::DirectionCode(float a, float b)
 {
-    const double k1 = GAME_VAR(float, kDirectionK1Addr);
-    const double k2 = GAME_VAR(float, kDirectionK2Addr);
-    const double k3 = GAME_VAR(float, kDirectionK3Addr);
+    const double k1 = CEffects::DirectionK1();
+    const double k2 = CEffects::DirectionK2();
+    const double k3 = CEffects::DirectionK3();
 
     const float p = static_cast<float>(static_cast<double>(b) - k1 * static_cast<double>(a));
     const float q = static_cast<float>(k2 * static_cast<double>(b) - static_cast<double>(a));
@@ -994,8 +985,8 @@ uint32_t CEffects::PopRing()
     }
     const uint32_t index = ring[group][ringPos];
     ringPos += 1;
-    GAME_VAR(uint8_t, kPopFlag32Addr) = 1;
-    GAME_VAR(uint8_t, kPopFlag31Addr) = 0;
+    CEffects::PopFlag32() = 1;
+    CEffects::PopFlag31() = 0;
 
     Entry &entry = entries[index];
     if (entry.kind == kKindPartnered) {
@@ -1015,8 +1006,8 @@ uint32_t CEffects::PopRing()
         const int32_t age = static_cast<int32_t>(tick - static_cast<uint32_t>(entry.startTick));
         reinterpret_cast<DrawFn>(entry.drawHandler)(&entry, reinterpret_cast<void *>(kRecordOutputAddr), age);
     }
-    GAME_VAR(uint32_t, kPopPosXAddr) = static_cast<uint32_t>(entry.x);
-    GAME_VAR(uint32_t, kPopPosYAddr) = static_cast<uint32_t>(entry.y);
+    CEffects::PopPosX() = static_cast<uint32_t>(entry.x);
+    CEffects::PopPosY() = static_cast<uint32_t>(entry.y);
     return kRecordOutputAddr;
 }
 

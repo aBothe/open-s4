@@ -30,6 +30,22 @@ public:
     /* 0x18C0C5A0 (stdcall, ret 0xc): stores the first argument in 0x18C665AC and returns 1 */
     static uint32_t Store665AC(uint32_t value);
 
+    /* the int32 globals the setters store (named after their addresses; the meaning is not known yet) */
+    static uint32_t &Global3AF40() { return GAME_VAR(uint32_t, 0x18C3AF40); }
+    static uint32_t &Global40B80() { return GAME_VAR(uint32_t, 0x18C40B80); }
+    static uint32_t &Global40EA4() { return GAME_VAR(uint32_t, 0x18C40EA4); }
+    static uint32_t &Global65EC4() { return GAME_VAR(uint32_t, 0x18C65EC4); }
+    static uint32_t &Global6D14C() { return GAME_VAR(uint32_t, 0x18C6D14C); }
+    static uint32_t &Global7545C() { return GAME_VAR(uint32_t, 0x18C7545C); }
+    static uint32_t &GlobalCA07F4() { return GAME_VAR(uint32_t, 0x18CA07F4); }
+    /* the float constants the setters multiply with the scale (named after their addresses) */
+    static float &Factor310D0() { return GAME_VAR(float, 0x18C310D0); }
+    static float &Factor335F8() { return GAME_VAR(float, 0x18C335F8); }
+    static float &Factor33660() { return GAME_VAR(float, 0x18C33660); }
+    static float &Factor336D0() { return GAME_VAR(float, 0x18C336D0); }
+    static float &Factor33738() { return GAME_VAR(float, 0x18C33738); }
+    static float &Factor337B8() { return GAME_VAR(float, 0x18C337B8); }
+
 private:
     /* the int32 of the product as fld; fmul; fistp qword leaves it (round to nearest), its low dword */
     static uint32_t ProductLow32(float a, float b);

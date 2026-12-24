@@ -75,14 +75,14 @@ uint16_t CpuProbe::VendorAndFamily()
     const char *const text = reinterpret_cast<const char *>(vendor);
     for (int i = 0; i < 12; ++i) {
         if (text[i] != kGenuineIntel[i])
-            GAME_VAR(uint32_t, 0x007B8B34) = 1;
+            NotIntel() = 1;
     }
 
     Cpuid(1, r);
-    GAME_VAR(uint8_t, 0x007B8B38) = (uint8_t)(r[0] & 0xf);          /* stepping */
+    Stepping() = (uint8_t)(r[0] & 0xf);          /* stepping */
     GAME_VAR(uint8_t, 0x007B8B39) = (uint8_t)((r[0] >> 4) & 0xf);   /* model */
     const uint16_t family = (uint16_t)((r[0] >> 8) & 0xf);
-    GAME_VAR(uint16_t, 0x0065403A) = family;
+    Family() = family;
     return family;
 }
 

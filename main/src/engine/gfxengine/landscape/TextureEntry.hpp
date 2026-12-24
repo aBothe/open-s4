@@ -7,6 +7,7 @@
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREENTRY_HPP
 
 #include "msvc6.h"
+#include "engine/gfxengine/landscape/Globals.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -17,8 +18,8 @@ struct TextureEntry {
     /* first, second: drawn kinds (CornerSample::drawnKind); records: the u/v table of the triangle's shape */
     static TextureEntry Find(int32_t first, int32_t second, int32_t variant, uint32_t records)
     {
-        const uint32_t pair = GAME_VAR(uint8_t, 0x18C33868u + static_cast<uint32_t>(first)) * 39u
-                              + GAME_VAR(uint8_t, 0x18C33868u + static_cast<uint32_t>(second));
+        const uint32_t pair = TextureKindByte(static_cast<uint32_t>(first)) * 39u
+                              + TextureKindByte(static_cast<uint32_t>(second));
         const uint32_t address = 0x18C76C18u + pair * 4u;
         const uint32_t record = (GAME_VAR(uint8_t, address + 3) & static_cast<uint32_t>(variant) & 0xFFu)
                                 + GAME_VAR(uint8_t, address) * 4u + GAME_VAR(uint8_t, address + 1);

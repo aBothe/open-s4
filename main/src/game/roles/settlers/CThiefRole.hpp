@@ -31,6 +31,7 @@ namespace settlers {
 
 class CThiefRole : public ISelectableSettlerRole {
 public:
+    static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x0062C03C); } /* the role type id of slot 0 (the global of Slot0Value) */
     /* 0x45D900 (thiscall, one argument: the stream; ret 4; returns this): the loader constructor. The base load 0x452CC0, the
        byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list (sentinel and the entries read by the
        persistence registry), the version (1 only, else the settler exception), the carry +0x40 and the byte +0x0C.

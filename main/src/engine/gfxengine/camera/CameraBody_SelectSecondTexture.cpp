@@ -143,7 +143,7 @@ L18C2DAF4:
         goto L18C2DB4F;
     if (eax != edi)
         goto L18C2DB4F;
-    edx = SetLow8(edx, GAME_VAR(uint8_t, 0x18C3398Cu + (uint32_t)ecx));
+    edx = SetLow8(edx, landscape::TextureSelectByte((uint32_t)ecx));
     if ((int8_t)(uint8_t)edx < 0)
         goto L18C2DB4F;
 
