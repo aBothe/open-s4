@@ -48,6 +48,18 @@ public:
     const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
     uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
     int32_t     m_value;  /* +0x08: the value (its address is returned by slots 3 and 4) */
+public:
+    /* static registrations: each constructs one global with its key and values */
+    static game::ai::config::CAIConfigIntEx *RegisterWarmachineMode();   /* 0x50EF40 (cdecl; global 0x00806F40) */
+    static game::ai::config::CAIConfigIntEx *RegisterMagicMode();   /* 0x50EF90 (cdecl; global 0x00806D58) */
+    static game::ai::config::CAIConfigIntEx *RegisterSpellFlags();   /* 0x50F030 (cdecl; global 0x00805F28) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTManaPerSphere();   /* 0x50F080 (cdecl; global 0x00806D40) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTMaxFarmsBase();   /* 0x50F0D0 (cdecl; global 0x00806FA0) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTMaxFarmsPerHour();   /* 0x50F120 (cdecl; global 0x00805EF8) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTExtraManaBaseAmount();   /* 0x50F170 (cdecl; global 0x00806FB8) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTExtraManaAmountPerFarm2();   /* 0x50F1C0 (cdecl; global 0x00806D70) */
+    static game::ai::config::CAIConfigIntEx *RegisterDTExtraManaDelay();   /* 0x50F210 (cdecl; global 0x00806D28) */
+    static game::ai::config::CAIConfigIntEx *RegisterUsePioneers();   /* 0x50F2B0 (cdecl; global 0x00806D08) */
 };
 }
 
@@ -71,5 +83,16 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThre
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay(); /* 0x0050F3F0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackDelay(); /* 0x0050ED60 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterLimit(); /* 0x0050F3A0 (cdecl; ret 0; eax = the object) */
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterWarmachineMode();   /* 0x50EF40 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterMagicMode();   /* 0x50EF90 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellFlags();   /* 0x50F030 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManaPerSphere();   /* 0x50F080 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarmsBase();   /* 0x50F0D0 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTMaxFarmsPerHour();   /* 0x50F120 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaBaseAmount();   /* 0x50F170 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaAmountPerFarm2();   /* 0x50F1C0 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaDelay();   /* 0x50F210 */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterUsePioneers();   /* 0x50F2B0 */
 
 #endif

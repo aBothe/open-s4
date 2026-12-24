@@ -41,6 +41,55 @@ public:
     uint8_t     m_valid;  /* +0x04: the CConfigVar base flags */
     uint8_t     m_flag5, m_flag6, m_flag7;
     int32_t     m_value;  /* +0x08: the value (GetValue and the setters) */
+public:
+    /* static registrations: each constructs one global with its key and values */
+    static game::ai::config::CAIConfigInt *RegisterDTManakopterRequiredMana();   /* 0x431130 (cdecl; global 0x0072C380) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanManaPool();   /* 0x459AA0 (cdecl; global 0x00731DD0) */
+    static game::ai::config::CAIConfigInt *RegisterDTManakopterHitpoints();   /* 0x46F610 (cdecl; global 0x00732C70) */
+    static game::ai::config::CAIConfigInt *RegisterDTManakopterArmor();   /* 0x46F670 (cdecl; global 0x00732C60) */
+    static game::ai::config::CAIConfigInt *RegisterDTMaxSoldiersPerTaskForce();   /* 0x501AB0 (cdecl; global 0x007D2820) */
+    static game::ai::config::CAIConfigInt *RegisterDTBowmanToSwordsmanRatio256();   /* 0x504280 (cdecl; global 0x007D28A8) */
+    static game::ai::config::CAIConfigInt *RegisterDTFightersMin();   /* 0x5042D0 (cdecl; global 0x007D28E8) */
+    static game::ai::config::CAIConfigInt *RegisterDTGardenerMax1A256();   /* 0x504320 (cdecl; global 0x007D2878) */
+    static game::ai::config::CAIConfigInt *RegisterDTGardenerMax1B();   /* 0x504370 (cdecl; global 0x007D2838) */
+    static game::ai::config::CAIConfigInt *RegisterDTGardenerMax2A256();   /* 0x5043C0 (cdecl; global 0x007D2898) */
+    static game::ai::config::CAIConfigInt *RegisterDTGardenerMax2B();   /* 0x504410 (cdecl; global 0x007D2848) */
+    static game::ai::config::CAIConfigInt *RegisterDTGardenerMax();   /* 0x504460 (cdecl; global 0x007D28C8) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanMax1A256();   /* 0x5044B0 (cdecl; global 0x007D2888) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanMax1B();   /* 0x504500 (cdecl; global 0x007D2858) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanMax2A256();   /* 0x504550 (cdecl; global 0x007D28B8) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanMax2B();   /* 0x5045A0 (cdecl; global 0x007D2868) */
+    static game::ai::config::CAIConfigInt *RegisterDTShamanMax();   /* 0x5045F0 (cdecl; global 0x007D28D8) */
+    static game::ai::config::CAIConfigInt *RegisterSquadMinFighters();   /* 0x506CF0 (cdecl; global 0x007D2900) */
+    static game::ai::config::CAIConfigInt *RegisterSquadMinExtraFighters();   /* 0x506D40 (cdecl; global 0x007D2910) */
+    static game::ai::config::CAIConfigInt *RegisterSquadMaxRecruits();   /* 0x506D90 (cdecl; global 0x007D2920) */
+    static game::ai::config::CAIConfigInt *RegisterDTCostMushroomFarmer();   /* 0x50A2C0 (cdecl; global 0x007D8FC8) */
+    static game::ai::config::CAIConfigInt *RegisterDTCostDarkGardener();   /* 0x50A310 (cdecl; global 0x007D8968) */
+    static game::ai::config::CAIConfigInt *RegisterDTCostSwordman();   /* 0x50A3B0 (cdecl; global 0x007D8FA8) */
+    static game::ai::config::CAIConfigInt *RegisterDTCostBowman();   /* 0x50A400 (cdecl; global 0x007D8F98) */
+    static game::ai::config::CAIConfigInt *RegisterDTMushroomFarmDelay();   /* 0x50A450 (cdecl; global 0x007D8958) */
+    static game::ai::config::CAIConfigInt *RegisterProtectPorts();   /* 0x512110 (cdecl; global 0x00807028) */
+    static game::ai::config::CAIConfigInt *RegisterPortTowerMaxDist();   /* 0x512160 (cdecl; global 0x00807008) */
+    static game::ai::config::CAIConfigInt *RegisterUseWarShipsMode();   /* 0x5121B0 (cdecl; global 0x00807038) */
+    static game::ai::config::CAIConfigInt *RegisterMinNoWarShipsMode1();   /* 0x512200 (cdecl; global 0x00806FF8) */
+    static game::ai::config::CAIConfigInt *RegisterMaxNoWarShipsMode1();   /* 0x512250 (cdecl; global 0x00806FE8) */
+    static game::ai::config::CAIConfigInt *RegisterUseWarMachines();   /* 0x5122A0 (cdecl; global 0x00807018) */
+    static game::ai::config::CAIConfigInt *RegisterRomanMilitarySpellChanceAttack();   /* 0x515680 (cdecl; global 0x008072D0) */
+    static game::ai::config::CAIConfigInt *RegisterRomanMilitarySpellChanceDefence();   /* 0x5156D0 (cdecl; global 0x008072E0) */
+    static game::ai::config::CAIConfigInt *RegisterRomanMilitarySpellChanceSoldier();   /* 0x515720 (cdecl; global 0x00807350) */
+    static game::ai::config::CAIConfigInt *RegisterRomanMilitarySpellChanceNone();   /* 0x515770 (cdecl; global 0x008072F0) */
+    static game::ai::config::CAIConfigInt *RegisterVikingMilitarySpellChanceAttack();   /* 0x5157C0 (cdecl; global 0x00807370) */
+    static game::ai::config::CAIConfigInt *RegisterVikingMilitarySpellChanceDefence();   /* 0x515810 (cdecl; global 0x00807290) */
+    static game::ai::config::CAIConfigInt *RegisterVikingMilitarySpellChanceSoldier();   /* 0x515860 (cdecl; global 0x008072A0) */
+    static game::ai::config::CAIConfigInt *RegisterVikingMilitarySpellChanceNone();   /* 0x5158B0 (cdecl; global 0x00807280) */
+    static game::ai::config::CAIConfigInt *RegisterVikingMilitarySpellThorsHammer();   /* 0x515900 (cdecl; global 0x008072C0) */
+    static game::ai::config::CAIConfigInt *RegisterMayaMilitarySpellChanceAttack();   /* 0x515950 (cdecl; global 0x00807330) */
+    static game::ai::config::CAIConfigInt *RegisterMayaMilitarySpellChanceDefence();   /* 0x5159A0 (cdecl; global 0x00807310) */
+    static game::ai::config::CAIConfigInt *RegisterMayaMilitarySpellChanceSoldier();   /* 0x5159F0 (cdecl; global 0x00807300) */
+    static game::ai::config::CAIConfigInt *RegisterMayaMilitarySpellChanceNone();   /* 0x515A40 (cdecl; global 0x00807320) */
+    static game::ai::config::CAIConfigInt *RegisterTrojanMilitarySpellChanceDefence();   /* 0x515A90 (cdecl; global 0x00807340) */
+    static game::ai::config::CAIConfigInt *RegisterTrojanMilitarySpellChanceSoldier();   /* 0x515AE0 (cdecl; global 0x00807360) */
+    static game::ai::config::CAIConfigInt *RegisterTrojanMilitarySpellChanceNone();   /* 0x515B30 (cdecl; global 0x008072B0) */
 };
 }
 
@@ -62,5 +111,53 @@ game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostTele
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostEnslave();    /* 0x459A40 */
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards();   /* 0x4313B0 */
 game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredIron();   /* 0x431410 */
+
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredMana();   /* 0x431130 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanManaPool();   /* 0x459AA0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterHitpoints();   /* 0x46F610 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterArmor();   /* 0x46F670 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMaxSoldiersPerTaskForce();   /* 0x501AB0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTBowmanToSwordsmanRatio256();   /* 0x504280 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTFightersMin();   /* 0x5042D0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1A256();   /* 0x504320 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax1B();   /* 0x504370 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2A256();   /* 0x5043C0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax2B();   /* 0x504410 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTGardenerMax();   /* 0x504460 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1A256();   /* 0x5044B0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax1B();   /* 0x504500 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2A256();   /* 0x504550 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax2B();   /* 0x5045A0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTShamanMax();   /* 0x5045F0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinFighters();   /* 0x506CF0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMinExtraFighters();   /* 0x506D40 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterSquadMaxRecruits();   /* 0x506D90 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostMushroomFarmer();   /* 0x50A2C0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostDarkGardener();   /* 0x50A310 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostSwordman();   /* 0x50A3B0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostBowman();   /* 0x50A400 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTMushroomFarmDelay();   /* 0x50A450 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterProtectPorts();   /* 0x512110 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterPortTowerMaxDist();   /* 0x512160 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarShipsMode();   /* 0x5121B0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMinNoWarShipsMode1();   /* 0x512200 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMaxNoWarShipsMode1();   /* 0x512250 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterUseWarMachines();   /* 0x5122A0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceAttack();   /* 0x515680 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceDefence();   /* 0x5156D0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceSoldier();   /* 0x515720 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterRomanMilitarySpellChanceNone();   /* 0x515770 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceAttack();   /* 0x5157C0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceDefence();   /* 0x515810 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceSoldier();   /* 0x515860 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellChanceNone();   /* 0x5158B0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterVikingMilitarySpellThorsHammer();   /* 0x515900 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceAttack();   /* 0x515950 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceDefence();   /* 0x5159A0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceSoldier();   /* 0x5159F0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterMayaMilitarySpellChanceNone();   /* 0x515A40 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceDefence();   /* 0x515A90 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceSoldier();   /* 0x515AE0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterTrojanMilitarySpellChanceNone();   /* 0x515B30 */
 
 #endif
