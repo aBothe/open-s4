@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "game/ecosector/EcoVector.hpp"
 #include "msvc6_stream.h"
+#include "msvc6_vector.h"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/SectorKeyEntry.hpp"
 #include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
@@ -278,6 +279,13 @@ public:
     /* 0x498070 (thiscall, the stream; ret 4; returns this): the constructor from a saved record (versions 5 to 7), the mirror of
        Save. An unknown version throws. See CEcoSector_Load.cpp. */
     CEcoSector *ConstructForLoad(msvc6::IStream &stream);
+    /* the three loaders of ConstructForLoad (cdecl, static; CEcoSector_Load.cpp). Each returns the stream.
+       0x49EA40 and 0x49EB00 read a dword (not used), the element count and the elements into a table of `bytes` bytes;
+       elements that do not fit are read and dropped. */
+    static msvc6::IStream &LoadWordTable(msvc6::IStream &stream, uint16_t *table, uint32_t bytes);
+    static msvc6::IStream &LoadByteTable(msvc6::IStream &stream, int8_t *table, uint32_t bytes); /* one short per byte */
+    /* 0x49EBD0: reads a signed count and that many words, each pushed to the back of words */
+    static msvc6::IStream &LoadWordVector(msvc6::IStream &stream, msvc6::Vector<uint16_t> &words);
 };
 static_assert(offsetof(CEcoSector, field04) == 0x04, "CEcoSector::field04");
 static_assert(offsetof(CEcoSector, field08) == 0x08, "CEcoSector::field08");
@@ -341,6 +349,9 @@ void CC_CDECL S4R_CEcoSector_RefreshTransportButtons(); /* 0x56CBB0 (cdecl, ret 
 void CC_CDECL S4R_CEcoSector_ResetTransportButtonIndices(); /* 0x56CCA0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 game::ecosector::CEcoSector *CC_THISCALL S4R_CEcoSector_ConstructForLoad(game::ecosector::CEcoSector *self, msvc6::IStream *stream); /* 0x498070 (ret 4) */
+msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadWordTable(msvc6::IStream *stream, uint16_t *table, uint32_t bytes); /* 0x49EA40 */
+msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadByteTable(msvc6::IStream *stream, int8_t *table, uint32_t bytes);  /* 0x49EB00 */
+msvc6::IStream *CC_CDECL S4R_CEcoSector_LoadWordVector(msvc6::IStream *stream, msvc6::Vector<uint16_t> *words); /* 0x49EBD0 */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
 uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */

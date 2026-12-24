@@ -17,6 +17,10 @@
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/animals/AnimalKind.hpp"
+#include "game/animals/AnimalSpots.hpp"
+#include "game/animals/CAnimalManager.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/CFogging.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -122,15 +126,265 @@ int CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self
 int CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y) { return self->CountKind15(x, y); }
 int CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y) { return self->CountKind17(x, y); }
 
-/* the moves of the animal kinds (thiscall on the quota object; not rebuilt): 0x414370 (ret 0x14) takes the direction of
-   the effect too; 0x4145F0 and 0x414880 (ret 0x10) do not */
-using GrazingMoveFn = bool (CC_THISCALL *)(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
-                                           uint32_t direction, uint32_t stepAndDirection);
-using AnimalMoveFn = bool (CC_THISCALL *)(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
-                                          uint32_t stepAndDirection);
-
 namespace game {
 namespace animals {
+
+namespace {
+
+/* the headings of a move are the spiral entries from 7 on (the cells two steps away: twelve of them, and the original's
+   wrap also lets the first entry of the next ring, heading 12, through) */
+constexpr int32_t kFirstHeadingEntry = 7;
+constexpr int32_t kLastHeading = 12;     /* a right turn past this goes to 0 */
+constexpr int32_t kLeftWrapHeading = 11; /* a left turn below 0 goes here */
+constexpr int32_t kTurnBack = 6;         /* added to the old heading when no turn finds a cell */
+constexpr int kTurnTries = 12;
+
+constexpr uint32_t kTurnChance = 0x4000;  /* a draw below this changes the heading (or the seagull's frame) */
+constexpr uint32_t kRightChance = 0x8000; /* a draw below this turns right, otherwise left */
+
+constexpr uint8_t kBlockedCellFlag = 0x04; /* CellFlags: an animal on such a cell is removed (guess) */
+constexpr int32_t kRemovalResource = 0x40; /* the resource effect placed where such an animal was */
+constexpr int32_t kRemovalResourceArg = 0x45;
+constexpr int kOffScreen = 3; /* GetScreenOffsetsByMapIndices: an animal over the quota goes unless this is returned */
+
+constexpr int32_t kGrazingSearchEntry = 19; /* the first spiral entry three steps away */
+/* the dword at 0x66E634: its low word ends the spiral search of the butterflies (the name is a guess) */
+uint32_t GrazingSearchEnd() { return GAME_VAR(uint32_t, 0x0066E634) & 0xFFFF; }
+
+/* the cell of a spiral entry around (x, y); the entry is not range checked, as in the original */
+void SpiralCell(int32_t entry, int32_t x, int32_t y, int32_t &cellX, int32_t &cellY)
+{
+    const int8_t *const step = game::movement::WalkTables::Spiral() + 4 * entry;
+    cellX = x + step[0];
+    cellY = y + step[1];
+}
+
+void HeadingCell(int32_t heading, int32_t x, int32_t y, int32_t &cellX, int32_t &cellY)
+{
+    SpiralCell(kFirstHeadingEntry + heading, x, y, cellX, cellY);
+}
+
+/* one heading to the right or to the left, as the draw says */
+int32_t Turn(int32_t heading, uint32_t draw)
+{
+    if (draw < kRightChance) {
+        ++heading;
+        return heading > kLastHeading ? 0 : heading;
+    }
+    --heading;
+    return heading < 0 ? kLeftWrapHeading : heading;
+}
+
+int32_t TurnedBack(int32_t heading)
+{
+    heading += kTurnBack;
+    return heading > kLastHeading ? heading - kLastHeading : heading;
+}
+
+uint32_t Draw(util::CRandom &random) { return random.Step() >> 16; }
+
+bool IsOverScreen(int32_t x, int32_t y)
+{
+    int offsetX, offsetY;
+    return engine::IGfxEngine::GetScreenOffsetsByMapIndices(x, y, offsetX, offsetY) != kOffScreen;
+}
+
+bool IsBlockedCell(int32_t x, int32_t y)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    return (land.CellFlags()[land.Size() * y + x] & kBlockedCellFlag) != 0;
+}
+
+/* the message to the object at CLogic +0x20 (virtual slot 3, five arguments) that moves the animal of an effect: the
+   refilled entry's value, the effect with the target column, and the target row with the heading. The result is the
+   byte the slot returns. */
+bool SendMoveMessage(int32_t value, int32_t effect, int32_t targetX, int32_t targetY, uint32_t heading)
+{
+    constexpr int32_t kMessageType = 7;
+    void *const sink = game::simulation::CLogic::Current()->objectAt20;
+    const uint32_t first = (static_cast<uint32_t>(targetX) << 16) | static_cast<uint32_t>(effect);
+    const uint32_t second = (heading << 16) | static_cast<uint32_t>(targetY);
+    return ((uint8_t (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))VFUNC(sink, 3))(
+               sink, kMessageType, value, 0, first, second) != 0;
+}
+
+/* a blocked cell: the effect of the animal goes and a resource effect takes its place */
+void RemoveOnBlockedCell(game::CEffects *effects, int32_t effect, int32_t x, int32_t y)
+{
+    effects->ReleaseEntry(effect);
+    effects->PlaceResourceEntry(kRemovalResource, kRemovalResourceArg, x, y, 0, 0, 0);
+}
+
+} // namespace
+
+/* 0x414370 (thiscall, five arguments, ret 0x14): the next move of a butterfly (kinds 0xB .. 0xD), quota 1. The count in
+   byte 1 of stepAndDirection is read only on a blocked cell, where every value leads to the removal. */
+bool CAnimalQuotas::MoveButterfly(int32_t effect, int32_t x, int32_t y, uint32_t direction, uint32_t)
+{
+    if (overflow1 != 0 && IsOverScreen(x, y)) {
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+        --overflow1;
+        --count1;
+        return false;
+    }
+    if (IsBlockedCell(x, y)) {
+        RemoveOnBlockedCell(game::simulation::CLogic::Current()->effects, effect, x, y);
+        --count1;
+        return false;
+    }
+
+    int32_t heading = static_cast<int32_t>(Draw(*random) % kTurnTries);
+    int32_t targetX, targetY;
+    HeadingCell(heading, x, y, targetX, targetY);
+    if (!HasNeighbourCell10(targetX, targetY)) {
+        bool found = false;
+        for (int i = 0; i < kTurnTries && !found; ++i) {
+            heading = Turn(heading, 0); /* always to the right */
+            HeadingCell(heading, x, y, targetX, targetY);
+            found = HasNeighbourCell10(targetX, targetY);
+        }
+        if (!found) {
+            heading = TurnedBack(static_cast<int32_t>(direction));
+            HeadingCell(heading, x, y, targetX, targetY);
+        }
+    }
+    /* still no grass there: the first grass cell further out (the heading stays) */
+    if (!HasNeighbourCell10(targetX, targetY)) {
+        const int32_t end = static_cast<int32_t>(GrazingSearchEnd());
+        for (int32_t entry = kGrazingSearchEntry; entry < end; ++entry) {
+            SpiralCell(entry, x, y, targetX, targetY);
+            if (IsCell10(targetX, targetY))
+                break;
+        }
+    }
+
+    game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+    const int32_t value = effects->RefillEntry(effect, targetX, targetY, 0);
+    if (value == 0)
+        return true;
+    const bool sent = SendMoveMessage(value, effect, targetX, targetY, static_cast<uint32_t>(heading) & 0xFF);
+    if (!sent)
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+    return sent;
+}
+
+/* 0x4145F0 (thiscall, four arguments, ret 0x10): the next move of a bird (kind 0xE), quota 2 */
+bool CAnimalQuotas::MoveBird(int32_t effect, int32_t x, int32_t y, uint32_t stepAndDirection)
+{
+    if (overflow2 != 0 && IsOverScreen(x, y)) {
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+        --overflow2;
+        --count2;
+        return false;
+    }
+    if (IsBlockedCell(x, y)) {
+        RemoveOnBlockedCell(game::simulation::CLogic::Current()->effects, effect, x, y);
+        --count2;
+        return false;
+    }
+
+    int32_t heading = static_cast<int32_t>(stepAndDirection & 0xFF);
+    if (Draw(*random) < kTurnChance)
+        heading = Turn(heading, Draw(*random));
+    int32_t targetX, targetY;
+    HeadingCell(heading, x, y, targetX, targetY);
+    bool found = HasNeighbourInTerrainSet(targetX, targetY);
+    const uint32_t side = Draw(*random); /* drawn also when the first cell is taken */
+    if (!found) {
+        for (int i = 0; i < kTurnTries && !found; ++i) {
+            heading = Turn(heading, side);
+            HeadingCell(heading, x, y, targetX, targetY);
+            found = HasNeighbourInTerrainSet(targetX, targetY);
+        }
+        if (!found) {
+            /* the whole dword, not only the direction byte */
+            heading = TurnedBack(static_cast<int32_t>(stepAndDirection));
+            HeadingCell(heading, x, y, targetX, targetY);
+        }
+    }
+
+    game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+    const int32_t value = effects->RefillEntry(effect, targetX, targetY, 0);
+    if (value == 0)
+        return true;
+    if (SendMoveMessage(value, effect, targetX, targetY, static_cast<uint32_t>(heading) & 0xFF))
+        return true;
+    game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+    --overflow2;
+    --count2;
+    return false;
+}
+
+/* 0x414880 (thiscall, four arguments, ret 0x10): the next move of a seagull (kinds 0xF and 0x10), quota 3 */
+bool CAnimalQuotas::MoveSeagull(int32_t effect, int32_t x, int32_t y, uint32_t stepAndDirection)
+{
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    /* an animal that left the map: its quota counters go down, not below zero */
+    const auto removeOffMap = [this, effect]() {
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+        if (overflow3 > 0)
+            --overflow3;
+        if (count3 > 0)
+            --count3;
+        return false;
+    };
+    if (static_cast<uint32_t>(x) >= size || static_cast<uint32_t>(y) >= size)
+        return removeOffMap();
+    if (overflow3 != 0 && IsOverScreen(x, y)) {
+        game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+        --overflow3;
+        --count3;
+        return false;
+    }
+
+    /* the whole dword is the old heading here */
+    int32_t heading = static_cast<int32_t>(stepAndDirection);
+    const uint32_t turnDraw = Draw(*random);
+    if (turnDraw < kTurnChance)
+        heading = Turn(heading, Draw(*random));
+    int32_t targetX, targetY;
+    HeadingCell(heading, x, y, targetX, targetY);
+    CAnimalManager &manager = CAnimalManager::Instance();
+    const auto isSeagullCell = [&manager](int32_t cellX, int32_t cellY) {
+        return manager.IsInCells154(cellX >> 4, cellY >> 4) && HasOpenNeighbour(cellX, cellY);
+    };
+    bool found = isSeagullCell(targetX, targetY);
+    const uint32_t side = Draw(*random);
+    if (!found) {
+        for (int i = 0; i < kTurnTries && !found; ++i) {
+            heading = Turn(heading, side);
+            HeadingCell(heading, x, y, targetX, targetY);
+            found = isSeagullCell(targetX, targetY);
+        }
+        if (!found) {
+            heading = TurnedBack(static_cast<int32_t>(stepAndDirection));
+            HeadingCell(heading, x, y, targetX, targetY);
+        }
+    }
+
+    game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+    const uint32_t mapSize = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    if (static_cast<uint32_t>(targetX) >= mapSize || static_cast<uint32_t>(targetY) >= mapSize)
+        return removeOffMap();
+
+    uint32_t kind, sampledX, sampledY, sampledDirection;
+    effects->SampleEntry(effect, &kind, &sampledX, &sampledY, &sampledDirection);
+    random->Step(); /* a draw whose value is not used */
+    if (turnDraw < kTurnChance) {
+        /* the other of the two seagull frames */
+        game::simulation::CLogic::Current()->effects->SetEntryFrame(effect, kind == 0xF ? 0x10 : 0xF);
+    }
+
+    const int32_t value = game::simulation::CLogic::Current()->effects->RefillEntry(effect, targetX, targetY, 0);
+    if (value == 0)
+        return true;
+    if (SendMoveMessage(value, effect, targetX, targetY, static_cast<uint32_t>(heading)))
+        return true;
+    game::simulation::CLogic::Current()->effects->ReleaseEntry(effect);
+    --overflow3;
+    --count3;
+    return false;
+}
 
 bool CAnimalQuotas::StayMove(int32_t, int32_t, int32_t, uint32_t)
 {
@@ -150,14 +404,14 @@ void CAnimalQuotas::ContinueAnimalMove(int32_t effect, int32_t, int32_t, uint32_
     case 0xB:
     case 0xC:
     case 0xD:
-        moved = reinterpret_cast<GrazingMoveFn>(0x00414370)(this, effect, cellX, cellY, direction, stepAndDirection);
+        moved = MoveButterfly(effect, cellX, cellY, direction, stepAndDirection);
         break;
     case 0xE:
-        moved = reinterpret_cast<AnimalMoveFn>(0x004145F0)(this, effect, cellX, cellY, stepAndDirection);
+        moved = MoveBird(effect, cellX, cellY, stepAndDirection);
         break;
     case 0xF:
     case 0x10:
-        moved = reinterpret_cast<AnimalMoveFn>(0x00414880)(this, effect, cellX, cellY, stepAndDirection);
+        moved = MoveSeagull(effect, cellX, cellY, stepAndDirection);
         break;
     case 0x11:
     case 0x12:
@@ -212,6 +466,30 @@ bool CC_THISCALL S4R_CAnimalQuotas_StayMove(game::animals::CAnimalQuotas *self, 
                                            uint32_t direction)
 {
     const bool result = self->StayMove(effect, x, y, direction);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CAnimalQuotas_MoveButterfly(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                                uint32_t direction, uint32_t stepAndDirection)
+{
+    const bool result = self->MoveButterfly(effect, x, y, direction, stepAndDirection);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CAnimalQuotas_MoveBird(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                           uint32_t stepAndDirection)
+{
+    const bool result = self->MoveBird(effect, x, y, stepAndDirection);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CAnimalQuotas_MoveSeagull(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                              uint32_t stepAndDirection)
+{
+    const bool result = self->MoveSeagull(effect, x, y, stepAndDirection);
     S4R_NO_TAIL_JUMP();
     return result;
 }

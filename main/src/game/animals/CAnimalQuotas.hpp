@@ -31,11 +31,19 @@ public:
     int CountKind17(int x, int y);
 
     /* 0x413FB0 (thiscall, four arguments; ret 0x10; no result that a caller reads): an animal effect has ended its move.
-       The effects (slot 13) give its kind (0xB .. 0x12), cell and direction; the move of the kind (0xB..0xD: 0x414370,
-       0xE: 0x4145F0, 0xF and 0x10: 0x414880, 0x11 and 0x12: StayMove) starts the next one. When that says so and the
+       The effects (slot 13) give its kind (0xB .. 0x12), cell and direction; the move of the kind (0xB..0xD: MoveButterfly,
+       0xE: MoveBird, 0xF and 0x10: MoveSeagull, 0x11 and 0x12: StayMove) starts the next one. When that says so and the
        camera is near, the kind's sound may be played. The two middle arguments are not read; stepAndDirection holds the
        direction in byte 0 and a count in byte 1. The name is a guess. */
     void ContinueAnimalMove(int32_t effect, int32_t unused1, int32_t unused2, uint32_t stepAndDirection);
+    /* 0x414370 (thiscall, five arguments; ret 0x14): the next move of a butterfly (kinds 0xB..0xD, quota 1); false when
+       the animal was removed or the move message was refused. The kind names of the three moves are guesses from the
+       spawns that count in the same quota. */
+    bool MoveButterfly(int32_t effect, int32_t x, int32_t y, uint32_t direction, uint32_t stepAndDirection);
+    /* 0x4145F0 (thiscall, four arguments; ret 0x10): the same for a bird (kind 0xE, quota 2) */
+    bool MoveBird(int32_t effect, int32_t x, int32_t y, uint32_t stepAndDirection);
+    /* 0x414880 (thiscall, four arguments; ret 0x10): the same for a seagull (kinds 0xF and 0x10, quota 3) */
+    bool MoveSeagull(int32_t effect, int32_t x, int32_t y, uint32_t stepAndDirection);
     /* 0x414BB0 (thiscall, four arguments; ret 0x10): the move of the kinds 0x11 and 0x12: nothing, returns true */
     bool StayMove(int32_t effect, int32_t x, int32_t y, uint32_t direction);
 
@@ -76,5 +84,11 @@ void CC_THISCALL S4R_CAnimalQuotas_ContinueAnimalMove(game::animals::CAnimalQuot
                                                      int32_t unused2, uint32_t stepAndDirection); /* 0x413FB0 (ret 0x10) */
 bool CC_THISCALL S4R_CAnimalQuotas_StayMove(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
                                            uint32_t direction); /* 0x414BB0 (ret 0x10) */
+bool CC_THISCALL S4R_CAnimalQuotas_MoveButterfly(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                                uint32_t direction, uint32_t stepAndDirection); /* 0x414370 (ret 0x14) */
+bool CC_THISCALL S4R_CAnimalQuotas_MoveBird(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                           uint32_t stepAndDirection); /* 0x4145F0 (ret 0x10) */
+bool CC_THISCALL S4R_CAnimalQuotas_MoveSeagull(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                              uint32_t stepAndDirection); /* 0x414880 (ret 0x10) */
 
 #endif

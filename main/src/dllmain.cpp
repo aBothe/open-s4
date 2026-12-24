@@ -6710,6 +6710,12 @@ static const hooks::Hook kHooks[] = {
     {0x004882D0, {0x6A, 0xFF, 0x68, 0x43, 0x4D}, (void *)S4R_CBuildingSupplyPriority_ConstructForLoad, "game::ecosector::supply::CBuildingSupplyPriority::ConstructForLoad (0x4882D0)"},
     {0x00453C50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettler_ChangeType, "game::simulation::CSettler::ChangeType (0x453C50)"},
     {0x0042E330, {0x6A, 0xFF, 0x68, 0xC8, 0x28}, (void *)S4R_CDarkMushroomFarmRole_SendTargetToPlant, "game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant (0x42E330)"},
+    {0x00414370, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CAnimalQuotas_MoveButterfly, "game::animals::CAnimalQuotas::MoveButterfly (0x414370)"},
+    {0x004145F0, {0x83, 0xEC, 0x14, 0x53, 0x8B}, (void *)S4R_CAnimalQuotas_MoveBird, "game::animals::CAnimalQuotas::MoveBird (0x4145F0)"},
+    {0x00414880, {0x83, 0xEC, 0x28, 0xA1, 0xA8}, (void *)S4R_CAnimalQuotas_MoveSeagull, "game::animals::CAnimalQuotas::MoveSeagull (0x414880)"},
+    {0x0049EA40, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_CEcoSector_LoadWordTable, "game::ecosector::CEcoSector::LoadWordTable (0x49EA40; cdecl; ret 0)"},
+    {0x0049EB00, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoSector_LoadByteTable, "game::ecosector::CEcoSector::LoadByteTable (0x49EB00; cdecl; ret 0)"},
+    {0x0049EBD0, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CEcoSector_LoadWordVector, "game::ecosector::CEcoSector::LoadWordVector (0x49EBD0; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
