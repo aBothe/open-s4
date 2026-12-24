@@ -115,6 +115,14 @@ public:
     static bool CanChangeGround(int32_t x, int32_t y, int32_t value);         /* 0x18C07A40 */
     static void DrawRectangle(RECT *rect, uint16_t color);                    /* 0x18C06DC0 */
 
+    /* the render calls (RebuiltGfxEngine_Render.cpp). Exports, stdcall with this first; the thunks are below. */
+    /* 0x18C15CD0, ret 0x1C: the resource draw. Mode 1 locks the final render surface, mode 2 unlocks it and runs the GUI
+     * surface blits (0x18C08560); the other modes draw the view's landscape object (0x18C1D060) at the mapped position. */
+    bool RenderResource(int p1, int p2, void *p3, void *p4, void *p5, int mode);
+    /* 0x18C15EF0, ret 0x18: the object draw. Mode 1 and 2 lock and unlock as above; the other modes draw the object info
+     * with the object draw (0x18C160A0 or 0x18C1D060, by the info's byte 0x2C8) at the mapped position. */
+    bool RenderObject(int p1, int p2, SGfxObjectInfo *info, int scale, int mode);
+
     /* GUI surfaces (RebuiltGfxEngine_GuiSurfaces.cpp, RebuiltGfxEngine_GuiAccess.cpp) */
     int CreateGuiSurface(GfxGuiSurfaceDescription *desc);                     /* 0x18C07EE0 */
     int CreateGuiSurface(int surface, GfxGuiSurfaceDescription *desc);        /* 0x18C080B0 */
@@ -223,6 +231,13 @@ RebuiltGfxEngine *CC_THISCALL S4R_RebuiltGfxEngine_CopyAssign(RebuiltGfxEngine *
 void CC_THISCALL S4R_RebuiltGfxEngine_Destruct(RebuiltGfxEngine *self);
 int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseX(RebuiltGfxEngine *self);
 int32_t CC_THISCALL S4R_RebuiltGfxEngine_GetCameraBaseY(RebuiltGfxEngine *self);
+
+/* hook entries of RebuiltGfxEngine::RenderResource (0x18C15CD0, stdcall, ret 0x1C) and RenderObject (0x18C15EF0, stdcall,
+ * ret 0x18) */
+bool CC_STDCALL S4R_RebuiltGfxEngine_RenderResource(RebuiltGfxEngine *self, int p1, int p2, void *p3, void *p4, void *p5,
+                                                    int mode);
+bool CC_STDCALL S4R_RebuiltGfxEngine_RenderObject(RebuiltGfxEngine *self, int p1, int p2, SGfxObjectInfo *info, int scale,
+                                                  int mode);
 
 } /* namespace engine::gfxengine */
 

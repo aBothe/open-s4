@@ -822,6 +822,9 @@ const GfxHook kGfxHooks[] = {
     {0x18C2E88A, {0x60, 0x8B, 0x74, 0x24, 0x24}, (void *)HookWidenPalette, "TexturePageLoader::WidenPalette"},
     {0x18C0FB50, {0xA1, 0xC0, 0x65, 0xC6, 0x18}, (void *)HookLoadTextureSet, "TexturePageLoader::LoadTextureSet"},
     {0x18C22F30, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)HookPixelShade, "PixelShade::Scale"},
+    /* wave: render exports */
+    {0x18C15CD0, {0x8B, 0x44, 0x24, 0x1C, 0x81}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderResource, "RebuiltGfxEngine::RenderResource"},
+    {0x18C15EF0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderObject, "RebuiltGfxEngine::RenderObject"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

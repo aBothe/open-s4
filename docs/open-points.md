@@ -339,3 +339,13 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   single words. `StatisticKindBlock.hpp` overlaps the record.
 - To verify: `PlayerStrengthBase` (0x4B9B00) and `PlayerMaxDisplayStrength` (0x4B9B20) appear to read the dword 4 bytes
   before the field the update writes. The rebuild keeps what the original reads.
+
+## GfxEngine.dll render exports
+- `RenderResource` (0x18C15CD0) and `RenderObject` (0x18C15EF0) are rebuilt. No module of the game imports them, so they
+  were checked against the listing and by `gfx_diff.py` only. The diff passes (200 iterations) when the call to
+  `GetScreenOffsetsByMapIndices` goes through the original address; with the direct call to the rebuilt function the two
+  call traces differ by that function's inner calls.
+- `RenderResource` leaves the second map offset 0 where the original has stack garbage if the offset call writes nothing.
+- Retried and still not ported: 0x18C064B0 (x87 paths, `MapProjection::CellExtent`) and hand-written register-input
+  code. 0x18C2B7B0, 0x18C2C050 and 0x18C2E610 in the old candidate list are not function entries.
+
