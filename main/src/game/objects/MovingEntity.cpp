@@ -10,6 +10,8 @@
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityConstants.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "util/PointAcceptedForKind.hpp"
 #include "game/EntityAction.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -108,6 +110,83 @@ void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, ms
 
 /* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }
+
+namespace game::simulation {
+
+namespace {
+/* 0x525890 (cdecl, one argument: the stream; the caller pops it): the walker object read from the stream. The name is a guess
+   (CWalking's loader); the original is called through its address and is not rebuilt. */
+using ReadWalker525890Fn = game::movement::CWalking *(CC_CDECL *)(void *stream);
+}
+
+/* 0x479D70 (thiscall, one argument: the stream; ret 4; returns this): the moving record, the reverse of Write (0x479EC0).
+   The base record first: IAnimatedEntity::LoadBase (0x4709C0, hooked) stores its own vptr 0x5C2530, which the vptr 0x5CC494 below
+   overwrites. Then taskList (+0x58) is NULL, the owned flag (byte +0x50) and the walker (+0x54) are cleared. The version (an
+   unsigned, must be 1, else the invalid map exception is thrown). Three shorts give the low bytes of the heading (+0x44), the
+   stepRemaining (+0x45) and the action (+0x46); the int dword4C; then a bool. When the bool is set, 0x525890 reads the walker and
+   it is assigned to walker as MSVC6's auto_ptr operator= does: when it is the same pointer, the owned flag is set if the new one
+   is owned; otherwise the old walker is released through its slot 14 (scalar deleting) when it was owned, the flag takes the
+   new one's ownership and the pointer is replaced. The temporary's own destructor (which would release a still-owned pointer)
+   is never reached: the ownership moves into the member first. When the bool is clear, the walker stays NULL.
+   The original's SEH frame (state -1, handler 0x5B491B) is not reproduced: nothing between the walker read and its store can throw. */
+game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
+{
+    /* the base record: IAnimatedEntity::LoadBase, through its original address (its hook runs the rebuilt code) */
+    ((void (CC_THISCALL *)(void *, void *))0x004709C0u)(this, stream);
+
+    *reinterpret_cast<void **>(this) = MOVING_ENTITY_VTBL;
+    taskList = nullptr;
+    byte50 = 0;
+    walker = nullptr;
+
+    msvc6::IStream &in = *stream;
+    uint32_t version = 0;
+    in >> &version;
+    if (version != 1u) {
+        /* the exception object (its vtable only) and its throw info, as the original builds them */
+        struct {
+            void *vtbl;
+        } exception = {INVALID_MAP_EXCEPTION_VTBL};
+        CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
+    }
+
+    int16_t value = 0;
+    in >> &value;
+    heading = static_cast<game::map::Heading>(static_cast<uint8_t>(value));
+    in >> &value;
+    stepRemaining = static_cast<uint8_t>(value);
+    in >> &value;
+    action = static_cast<game::EntityAction>(static_cast<uint8_t>(value));
+    in >> &dword4C;
+
+    bool hasWalker = false;
+    in >> &hasWalker;
+    if (hasWalker) {
+        game::movement::CWalking *const read = reinterpret_cast<ReadWalker525890Fn>(static_cast<uintptr_t>(0x00525890u))(stream);
+        /* auto_ptr operator= of (owns = read != 0, read) into byte50 and walker */
+        const uint8_t owns = read != nullptr ? 1 : 0;
+        if (walker == read) {
+            if (owns)
+                byte50 = 1;
+        } else {
+            if (byte50 != 0 && walker != nullptr)
+                ((void (CC_THISCALL *)(void *, int))VFUNC(walker, 14))(walker, 1);
+            byte50 = owns;
+            walker = read;
+        }
+    }
+    return this;
+}
+
+}
+
+/* the hook entry of MovingEntity::Read (0x479D70, thiscall, one argument; ret 4) */
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, msvc6::IStream *stream)
+{
+    game::simulation::MovingEntity *const result = self->Read(stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 namespace game::simulation {
 

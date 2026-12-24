@@ -54,6 +54,10 @@ public:
 
     /* 0x455550 (thiscall, one stack argument: the id; ret 4; the caller's ecx is not used): Kill(id, 0) on the manager */
     static void ReleaseId(int id);
+
+    /* 0x476A90 (thiscall, one stack argument: detail; ret 4): the debug dump of the object owners, from the two lists of the
+       manager (+0x04 and +0x18) and the object table. CMapObjectMgr_DumpOwners.cpp */
+    void DumpObjectOwners(int32_t detail);
 };
 
 }
@@ -76,6 +80,9 @@ void CC_THISCALL S4R_CMapObjectMgr_ReleaseId(void *unusedEcx, int id);
 
 /* the hook entry for 0x476940 (thiscall: the manager in ecx; the slot and the id are the stack arguments) */
 void CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id);
+
+/* the hook entry for 0x476A90 (thiscall; one stack argument; ret 4) */
+void CC_THISCALL S4R_CMapObjectMgr_DumpObjectOwners(game::simulation::CMapObjectMgr *self, int32_t detail);
 
 /* the hook entry for 0x476070 (thiscall; ret 8) */
 void CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker);

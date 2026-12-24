@@ -96,6 +96,11 @@ const auto kConstructCSimpleBuildingRole = reinterpret_cast<OriginalConstructor>
 const auto kConstructCSmallTempleRole = reinterpret_cast<OriginalConstructor>(0x00439430); /* still original: CSmallTempleRole from a stream */
 const auto kConstructCStone = reinterpret_cast<OriginalConstructor>(0x00412840); /* still original: CStone from a stream */
 const auto kConstructCStorageBuildingRole = reinterpret_cast<OriginalConstructor>(0x00439E90); /* still original: CStorageBuildingRole from a stream */
+const auto kConstructCAnyWherePileRole = reinterpret_cast<OriginalConstructor>(0x00419320); /* still original: CAnyWherePileRole from a stream */
+const auto kConstructCBuildingSitePileRole = reinterpret_cast<OriginalConstructor>(0x00419650); /* still original: CBuildingSitePileRole from a stream */
+const auto kConstructCDeliverPileRole = reinterpret_cast<OriginalConstructor>(0x00419850); /* still original: CDeliverPileRole from a stream */
+const auto kConstructCProductionPileRole = reinterpret_cast<OriginalConstructor>(0x0041C0F0); /* still original: CProductionPileRole from a stream */
+const auto kConstructCStoragePileRole = reinterpret_cast<OriginalConstructor>(0x0041C320); /* still original: CStoragePileRole from a stream */
 const auto kConstructCTradePileRole = reinterpret_cast<OriginalConstructor>(0x0041C4E0); /* still original: CTradePileRole from a stream */
 const auto kConstructCTradingBuildingRole = reinterpret_cast<OriginalConstructor>(0x0043B4A0); /* still original: CTradingBuildingRole from a stream */
 const auto kConstructCTransportShip = reinterpret_cast<OriginalConstructor>(0x00467F10); /* still original: CTransportShip from a stream */
@@ -195,6 +200,36 @@ void *CC_CDECL S4R_Load_CShadowHerb(void *stream)
 void *CC_CDECL S4R_Load_CLandAnimal(void *stream)
 {
     return LoadNew(S4R_AllocAnimalBlock, S4R_FreeAnimalBlock, 0xAC, kConstructCLandAnimal, stream);
+}
+
+/* 0x40A100: CAnyWherePileRole, 8 bytes (the eight-byte pile roles: the object is the vptr and the word at +4) */
+void *CC_CDECL S4R_Load_CAnyWherePileRole(void *stream)
+{
+    return LoadNew(NewBlock, DeleteBlock, 8, kConstructCAnyWherePileRole, stream);
+}
+
+/* 0x40A160: CBuildingSitePileRole, 8 bytes */
+void *CC_CDECL S4R_Load_CBuildingSitePileRole(void *stream)
+{
+    return LoadNew(NewBlock, DeleteBlock, 8, kConstructCBuildingSitePileRole, stream);
+}
+
+/* 0x40A1C0: CDeliverPileRole, 8 bytes */
+void *CC_CDECL S4R_Load_CDeliverPileRole(void *stream)
+{
+    return LoadNew(NewBlock, DeleteBlock, 8, kConstructCDeliverPileRole, stream);
+}
+
+/* 0x40A220: CProductionPileRole, 8 bytes */
+void *CC_CDECL S4R_Load_CProductionPileRole(void *stream)
+{
+    return LoadNew(NewBlock, DeleteBlock, 8, kConstructCProductionPileRole, stream);
+}
+
+/* 0x40A280: CStoragePileRole, 8 bytes */
+void *CC_CDECL S4R_Load_CStoragePileRole(void *stream)
+{
+    return LoadNew(NewBlock, DeleteBlock, 8, kConstructCStoragePileRole, stream);
 }
 
 /* 0x40A2E0: CTradePileRole, 0x14 bytes */

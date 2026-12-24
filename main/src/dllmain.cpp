@@ -565,6 +565,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlNode.hpp"
 #include "io/xml/XmlParseError.hpp"
 #include "io/xml/XmlTextNode.hpp"
+#include "game/script/ScriptEventNatives.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "config/CConfigVarString.hpp"
 
@@ -6483,6 +6484,20 @@ static const hooks::Hook kHooks[] = {
     {0x0058F110, {0x51, 0x8B, 0x49, 0x14, 0xE8}, (void *)io::xml::S4R_XmlNode_RemoveFromOwner, "io::xml::XmlNode::RemoveFromOwner (0x58F110; thiscall; ret 0)"},
     {0x0058F240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlTextNode_ScalarDeletingDtor, "io::xml::XmlTextNode::ScalarDeletingDtor (0x58F240; thiscall; ret 4)"},
     {0x0058F260, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlTextNode_DestroyBody, "io::xml::XmlTextNode::DestroyBody (0x58F260; thiscall; ret 0)"},
+    /* batches 80-87 */
+    {0x0040A100, {0x6A, 0xFF, 0x68, 0x1B, 0x0E}, (void *)S4R_Load_CAnyWherePileRole, "persistence::Load CAnyWherePileRole (0x40A100)"},
+    {0x0040A160, {0x6A, 0xFF, 0x68, 0x3B, 0x0E}, (void *)S4R_Load_CBuildingSitePileRole, "persistence::Load CBuildingSitePileRole (0x40A160)"},
+    {0x0040A1C0, {0x6A, 0xFF, 0x68, 0x5B, 0x0E}, (void *)S4R_Load_CDeliverPileRole, "persistence::Load CDeliverPileRole (0x40A1C0)"},
+    {0x0040A220, {0x6A, 0xFF, 0x68, 0x7B, 0x0E}, (void *)S4R_Load_CProductionPileRole, "persistence::Load CProductionPileRole (0x40A220)"},
+    {0x0040A280, {0x6A, 0xFF, 0x68, 0x9B, 0x0E}, (void *)S4R_Load_CStoragePileRole, "persistence::Load CStoragePileRole (0x40A280)"},
+    {0x00417980, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CAnimalManager_SpawnBirds, "game::animals::CAnimalManager::SpawnBirds (0x417980; thiscall; ret 0)"},
+    {0x00417AE0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_CAnimalManager_SpawnSeagulls, "game::animals::CAnimalManager::SpawnSeagulls (0x417AE0; thiscall; ret 0)"},
+    {0x00417C40, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAnimalManager_SpawnDucks, "game::animals::CAnimalManager::SpawnDucks (0x417C40; thiscall; ret 0)"},
+    {0x00463850, {0x6A, 0xFF, 0x68, 0xE8, 0x3D}, (void *)S4R_CCatapult_ConstructForLoad, "game::simulation::CCatapult::ConstructForLoad (0x463850; thiscall; ret 4; returns this)"},
+    {0x00476A90, {0xB8, 0x3C, 0x00, 0x02, 0x00}, (void *)S4R_CMapObjectMgr_DumpObjectOwners, "CMapObjectMgr::DumpObjectOwners (0x476A90; thiscall; one argument; ret 4)"},
+    {0x00479D70, {0x6A, 0xFF, 0x68, 0x1B, 0x49}, (void *)S4R_MovingEntity_Read, "game::simulation::MovingEntity::Read (0x479D70)"},
+    {0x00481CF0, {0x6A, 0xFF, 0x68, 0x39, 0x4A}, (void *)game::script::S4R_SendEvent6C, "SendEvent6C (0x481CF0; cdecl; no arguments; ret 0; guess name)"},
+    {0x00481D70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaSendEvent11, "game::script::LuaSendEvent11 (0x481D70; cdecl; ret 0; guess name)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

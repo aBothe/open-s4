@@ -16,6 +16,11 @@ void *CC_CDECL S4R_Load_CStone(void *stream); /* 0x409F80 */
 void *CC_CDECL S4R_Load_CTree(void *stream); /* 0x409FE0 */
 void *CC_CDECL S4R_Load_CShadowHerb(void *stream); /* 0x40A040 */
 void *CC_CDECL S4R_Load_CLandAnimal(void *stream); /* 0x40A0A0 */
+void *CC_CDECL S4R_Load_CAnyWherePileRole(void *stream); /* 0x40A100 */
+void *CC_CDECL S4R_Load_CBuildingSitePileRole(void *stream); /* 0x40A160 */
+void *CC_CDECL S4R_Load_CDeliverPileRole(void *stream); /* 0x40A1C0 */
+void *CC_CDECL S4R_Load_CProductionPileRole(void *stream); /* 0x40A220 */
+void *CC_CDECL S4R_Load_CStoragePileRole(void *stream); /* 0x40A280 */
 void *CC_CDECL S4R_Load_CTradePileRole(void *stream); /* 0x40A2E0 */
 void *CC_CDECL S4R_Load_CWorkUpBuildingRole(void *stream); /* 0x40A340 */
 void *CC_CDECL S4R_Load_CAnimalRanchRole(void *stream); /* 0x40A3A0 */

@@ -55,6 +55,10 @@ public:
        ObjectBase::Save, then the frame, the byte +0x25, the words +0x26, +0x28, +0x2A, the dword +0x2C, the update slot +0x30,
        and the count and the elements of the events list (+0x34) */
     void WriteBase(msvc6::OStream &stream);
+    /* 0x479D70 (thiscall, one argument: the stream; ret 4; returns this): the moving record, the reverse of Write (MovingEntity.cpp).
+       The base record (IAnimatedEntity::LoadBase, 0x4709C0) first, then the vptr, taskList = NULL and the walker cleared; see the
+       definition for the fields and the walker's assignment. The name is a guess after Write. */
+    MovingEntity *Read(msvc6::IStream *stream);
 
     uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
@@ -119,6 +123,7 @@ uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity
 void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Read(game::simulation::MovingEntity *self, msvc6::IStream *stream); /* 0x479D70 (ret 4) */
 uint32_t CC_THISCALL S4R_MovingEntity_GoalCheck(game::simulation::MovingEntity *self); /* 0x454550 (ret 0) */
 uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *self, uint32_t value); /* 0x454590 (ret 4) */
 

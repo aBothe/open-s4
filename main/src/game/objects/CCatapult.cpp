@@ -15,6 +15,8 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "msvc6_stream.h"
+#include "game/persistence/EntityLoad.hpp"
+#include "UnwindGuard.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CSettler.hpp"
@@ -637,4 +639,39 @@ CC_THISCALL void S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *str
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+/* 0x463850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CCatapult.hpp. */
+game::simulation::CCatapult *game::simulation::CCatapult::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<game::simulation::CWheeler *>(this)->ConstructForLoad(stream);   /* 0x46DF80 */
+
+    /* the original's EH state is 0 from here on: its unwind action 0x5B3DE0 runs CVehicle::DestroyBase (0x45FA80) on this */
+    msvc6::UnwindGuard onThrow([this] { CVehicle::DestroyBase(); });
+
+    CCatapultMixin *const mixinPtr = &mixin;   /* lea ebx, [esi+0xB0] */
+    reinterpret_cast<game::roles::CWarriorBehavior *>(mixinPtr)->Construct();   /* 0x47B320 */
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
+    mixinPtr->vtbl = reinterpret_cast<void *>(0x005C9D40);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    bool flag = false;
+    stream >> (&flag);
+    mixin.byte18 = static_cast<uint8_t>(flag);                         /* +0xC8 */
+    stream >> (reinterpret_cast<int *>(&mixin.targetId));              /* +0xCC */
+    stream >> (reinterpret_cast<int *>(&lastTickD0));                  /* +0xD0 */
+
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, msvc6::IStream *stream)
+{
+    self->ConstructForLoad(*stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }

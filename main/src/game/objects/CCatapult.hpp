@@ -11,7 +11,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCatapultMixin.hpp"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class OStream; class IStream; }
 
 namespace game::simulation {
 
@@ -155,6 +155,13 @@ public:
        at +0xD0 (ints), each as ' ' value ' '. */
     void Dump(msvc6::OStream &os);
 
+    /* 0x463850 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the partner of Dump. The base
+       load CWheeler::ConstructForLoad (0x46DF80) runs first; then the mixin's constructor 0x47B320, the vtables 0x5C9D58 at +0 and
+       0x5C9D40 at +0xB0, a version dword that must be 1 (else ThrowInvalidEntityVersion), the bool at +0xC8, the int at +0xCC and
+       the int at +0xD0. The unwind action after the base load is CVehicle::DestroyBase (0x5B3DE0 -> 0x45FA80), kept with an
+       UnwindGuard. */
+    CCatapult *ConstructForLoad(msvc6::IStream &stream);
+
     uint32_t packedA4;         /* +0xA4: as CCart::packedA4 (the shared slot 56 writes it) */
     uint32_t objectIdA8;       /* +0xA8: as CCart::objectIdA8 */
     uint8_t  padAC[0xB0 - 0xAC];
@@ -191,5 +198,6 @@ void CC_THISCALL S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_
 uint8_t CC_THISCALL S4R_CCatapult_ScanRingCells(game::simulation::CCatapult *self, uint32_t x, int32_t y); /* 0x4642F0 (ret 8) */
 
 void CC_THISCALL S4R_CCatapult_Dump(game::simulation::CCatapult *self, void *stream); /* 0x463940 (thiscall, ret 4) */
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_ConstructForLoad(game::simulation::CCatapult *self, msvc6::IStream *stream); /* 0x463850 (ret 4) */
 
 #endif

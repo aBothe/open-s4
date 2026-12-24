@@ -82,6 +82,12 @@ public:
        subtype (seed >> 16) % 20 and the message (7, subtype, 0, (x << 16) | count, y) goes to CLogic +0x20 (slot 3). The name
        is a guess from amountButterfly. */
     void SpawnButterflies();
+    /* 0x417980 (thiscall, no arguments; ret 0): the birds, from the list cells144 with amountBirds (CAnimalManager_Quota.cpp) */
+    void SpawnBirds();
+    /* 0x417AE0 (thiscall, no arguments; ret 0): the seagulls, from cells154 with amountSeagull */
+    void SpawnSeagulls();
+    /* 0x417C40 (thiscall, no arguments; ret 0): the ducks, from cells164 with amountDuck (no test; CountKind17) */
+    void SpawnDucks();
 
     util::BlockPool pool;               /* +0x00: the block pool of the animal objects */
     uint32_t        block18[9];         /* +0x18: zeroed by ClearBlocks (0x415870); meaning not known */
@@ -154,5 +160,8 @@ bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *
 int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int a1, int a2, int a3, int a4); /* 0x415FE0 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAnimalManager_CountQuotaAndNotify(game::animals::CAnimalManager *self, int x, int y); /* 0x416010 (thiscall, ret 8) */
 void CC_THISCALL S4R_CAnimalManager_SpawnButterflies(game::animals::CAnimalManager *self); /* 0x417860 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAnimalManager_SpawnBirds(game::animals::CAnimalManager *self); /* 0x417980 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAnimalManager_SpawnSeagulls(game::animals::CAnimalManager *self); /* 0x417AE0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAnimalManager_SpawnDucks(game::animals::CAnimalManager *self); /* 0x417C40 (thiscall, ret 0) */
 
 #endif
