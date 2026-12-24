@@ -14,6 +14,8 @@
 
 /* CPileManager.cpp */
 
+namespace io { class CMapFile; }
+
 namespace game::simulation {
 
 class CPileManager {
@@ -51,6 +53,10 @@ public:
        the id. Static: the object is not read. */
     static void IgnoreId(uint32_t id);
 
+    /* 0x41AF30 (thiscall, one stack argument: the chunk file; ret 4): loads the piles of a save (chunk 0xA3, the text of
+       SaveGameWriter::SavePiles); each pile read raises the creation counter. */
+    void Load(io::CMapFile &file);
+
     /* +0x00..+0x17: the pile block pool (util::BlockPool, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
@@ -69,5 +75,6 @@ void CC_THISCALL S4R_CPileManager_ClearCreations(game::simulation::CPileManager 
 uint32_t CC_THISCALL S4R_CPileManager_KillPile(game::simulation::CPileManager *self, uint32_t id); /* 0x41B5E0 (ret 4) */
 uint32_t CC_THISCALL S4R_CPileManager_KillPile_41B600(game::simulation::CPileManager *self, uint32_t id); /* 0x41B600 (ret 4) */
 void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id); /* 0x41B620 (ret 4) */
+void CC_THISCALL S4R_CPileManager_Load(game::simulation::CPileManager *self, io::CMapFile *file); /* 0x41AF30 (ret 4) */
 
 #endif

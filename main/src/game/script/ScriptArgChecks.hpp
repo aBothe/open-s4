@@ -17,6 +17,10 @@ public:
     /* 0x481250 (cdecl, three stack arguments: the function name, x, y; plain ret; returns al as a bool): both x and y are below the
        map size (Landscape::Size, 0x6829A8), compared as unsigned values. */
     static bool CellInMap(const char *function, uint32_t x, uint32_t y);
+
+    /* 0x481270 (cdecl, two stack arguments: the function name, the radius; plain ret; returns al as a bool): the radius is
+       above zero (signed). */
+    static bool RadiusPositive(const char *function, int32_t radius);
 };
 
 }
@@ -24,5 +28,6 @@ public:
 /* the hook entries (cdecl, the arguments are popped by the caller) */
 bool CC_CDECL S4R_ScriptArgChecks_PlayerHasTeam(const char *function, uint32_t player); /* 0x481230 (plain ret) */
 bool CC_CDECL S4R_ScriptArgChecks_CellInMap(const char *function, uint32_t x, uint32_t y); /* 0x481250 (plain ret) */
+bool CC_CDECL S4R_ScriptArgChecks_RadiusPositive(const char *function, int32_t radius); /* 0x481270 (plain ret) */
 
 #endif

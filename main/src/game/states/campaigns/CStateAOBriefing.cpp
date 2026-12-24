@@ -425,3 +425,39 @@ void CC_THISCALL S4R_CStateAOBriefing_dtor(CStateAOBriefing *self) { self->CStat
 void CC_THISCALL S4R_CStateAOBriefing_Open(CStateAOBriefing *self) { self->CStateAOBriefing::Open(); }
 void CC_CDECL S4R_CStateAOBriefing_SetTexts(int campaign, int mission) { CStateAOBriefing::SetTexts(campaign, mission); }
 void CC_CDECL S4R_CStateAOBriefing_InitTexts() { CStateAOBriefing::InitTexts(); }
+
+/* 0x4BCB40 and 0x4BCDA0 (cdecl, no arguments; ret 0): the six map file and speech file formats of the Add-On campaigns, each a
+   static std::string (index campaign - 0xB). The allocator byte of each string is a stack byte in the original, not read. */
+static void InitFormats(MsvcString *formats, const char *const (&texts)[6])
+{
+    for (int i = 0; i < 6; i++) {
+        formats[i].InitEmpty();
+        formats[i].Assign(texts[i]);
+    }
+}
+
+void CC_CDECL CStateAOBriefing::InitMapFormats()
+{
+    static const char *const kTexts[6] = {
+        "Map\\Campaign\\ao_roman%01i.map",
+        "Map\\Campaign\\ao_viking%01i.map",
+        "Map\\Campaign\\ao_maya%01i.map",
+        "Map\\Campaign\\ao_settle%01i.map",
+        "Map\\Campaign\\ao_trojan%02i.map",
+        "Map\\Campaign\\ao_bonus.map",
+    };
+    InitFormats(MapFormat(), kTexts);
+}
+
+void CC_CDECL CStateAOBriefing::InitSpeechFormats()
+{
+    static const char *const kTexts[6] = {
+        "Snd\\Campaign\\ao_roman%01i.mp3",
+        "Snd\\Campaign\\ao_viking%01i.mp3",
+        "Snd\\Campaign\\ao_maya%01i.mp3",
+        "Snd\\Campaign\\ao_settle%01i.mp3",
+        "Snd\\Campaign\\ao_trojan%02i.mp3",
+        "Snd\\Campaign\\ao_bonus.mp3",
+    };
+    InitFormats(SpeechFormat(), kTexts);
+}

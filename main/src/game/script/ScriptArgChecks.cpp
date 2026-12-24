@@ -25,6 +25,13 @@ bool ScriptArgChecks::CellInMap(const char *function, uint32_t x, uint32_t y)
     return x < size && y < size;
 }
 
+/* 0x481270 (cdecl, two stack arguments; plain ret): setg of the second argument against zero. */
+bool ScriptArgChecks::RadiusPositive(const char *function, int32_t radius)
+{
+    (void)function;
+    return radius > 0;
+}
+
 }
 
 /* hook entries: 0x481230 (cdecl, two arguments; plain ret) */
@@ -39,6 +46,14 @@ bool CC_CDECL S4R_ScriptArgChecks_PlayerHasTeam(const char *function, uint32_t p
 bool CC_CDECL S4R_ScriptArgChecks_CellInMap(const char *function, uint32_t x, uint32_t y)
 {
     const bool ok = game::script::ScriptArgChecks::CellInMap(function, x, y);
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+
+/* hook entry: 0x481270 (cdecl, two arguments; plain ret) */
+bool CC_CDECL S4R_ScriptArgChecks_RadiusPositive(const char *function, int32_t radius)
+{
+    const bool ok = game::script::ScriptArgChecks::RadiusPositive(function, radius);
     S4R_NO_TAIL_JUMP();
     return ok;
 }

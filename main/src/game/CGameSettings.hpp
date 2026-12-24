@@ -3,6 +3,7 @@
 #define S4R_CGAMESETTINGS_HPP
 
 #include "msvc6.h"
+#include "game/SJoiningPlayer.hpp"
 
 /* The settings of the game to start or being played (CGameSettings.cpp, CGameType.cpp of the original; the
  * object CGameSettings::Current()). Offsets in the comments. */
@@ -137,6 +138,11 @@ public:
      * equals the argument is taken: m_1a0 of it is 1, m_254 goes down by one, m_1ac is 6, m_playerType is 1 and m_isFreeSlot is 1.
      * The slot is the given one, or, when it is -1, the first slot below m_playerCount with that address. Names are guesses. */
     static bool ClaimSlot(int32_t address, int32_t slot);
+    /* 0x57CD20 (cdecl, two stack arguments (the player, the slot); ret 0; al = 1 when seated): the player takes the given slot, or
+     * with -1 the first slot below m_playerCount that accepts it; its name, address and state are stored, the slot number (m_slot)
+     * is moved on until it is unique, and the lobby is redrawn. With no slot the trace "LanLobby: Player %s could not be
+     * connected" is written and the result is false. The name is a guess. */
+    static bool SeatJoiningPlayer(const SJoiningPlayer *player, int32_t slot);
     /* 0x57B330 (stdcall, one stack argument (the address); ret 4; eax = the first slot i below 8 whose address (m_address) equals the
      * argument, 0 when none). Names are guesses. */
     static int32_t FindAddressSlot(int32_t address);
@@ -171,6 +177,7 @@ msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *
 game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team); /* 0x4E54D0 */
 int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks); /* 0x4E5510 */
 bool        CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot);     /* 0x57D020 (ret 0) */
+bool        CC_CDECL S4R_CGameSettings_SeatJoiningPlayer(const game::SJoiningPlayer *player, int32_t slot); /* 0x57CD20 (ret 0) */
 bool        CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n);                    /* 0x4D0EB0 (stdcall; ret 4) */
 int32_t     CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address);            /* 0x57B330 (stdcall; ret 4) */
 bool        CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot);              /* 0x57BC20 (stdcall; ret 4) */

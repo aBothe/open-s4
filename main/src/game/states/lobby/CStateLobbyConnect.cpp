@@ -31,6 +31,7 @@
 #include "game/states/lobby/CLobbySession.hpp"
 #include "game/states/CStateMessageBox.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
+#include "msvc6_crt.h"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
@@ -285,4 +286,25 @@ void CStateLobbyConnect::SetScrollTarget(int offset)
 void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset)
 {
     CStateLobbyConnect::SetScrollTarget(offset);
+}
+
+/* 0x5332E0 (cdecl, no arguments; ret 0). The original also builds an empty std::string through temporaries under its EH frame and
+   erases it at the end; that inlined string code has no visible effect (as in 0x532E70). */
+void CStateLobbyConnect::RefreshDialog()
+{
+    if (Sessions() != nullptr) {
+        char buf[0x100];
+        const wchar_t *wide = WideName().ptr;
+        crt_wcstombs(buf, wide != nullptr ? wide : MsvcWString_Nullstr, sizeof buf);
+        engine::IGuiEngine::Current()->SetText(2, 0x908, buf);
+        const char *narrow = Name().ptr;
+        engine::IGuiEngine::Current()->SetText(2, 0x909, narrow != nullptr ? narrow : MsvcString_Nullstr);
+        S4R_UpdateLobbyList();
+    }
+}
+
+void CC_CDECL S4R_CStateLobbyConnect_RefreshDialog()
+{
+    CStateLobbyConnect::RefreshDialog();
+    S4R_NO_TAIL_JUMP();
 }

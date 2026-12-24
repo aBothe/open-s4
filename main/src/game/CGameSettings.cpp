@@ -36,6 +36,8 @@
 using io::CFile;
 #include "game/CGameSettings.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "UnwindGuard.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/states/CStateBriefing.hpp"
@@ -971,6 +973,68 @@ bool CGameSettings::ClaimSlot(int32_t address, int32_t slot)
 bool CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot)
 {
     const bool r = CGameSettings::ClaimSlot(address, slot);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x57CD20 (see the header). A slot is open when its m_1a0 flag is set and it has a player type, or, in a loaded save, when its
+ * player is a computer (2 or 3). An open slot accepts a player without an address unless it is a human slot (1), and a player with
+ * an address when it is a human slot or the game is a loaded save. */
+bool CGameSettings::SeatJoiningPlayer(const SJoiningPlayer *player, int32_t slot)
+{
+    CGameSettings *const g = Current();
+    int32_t first = 0;
+    int32_t last  = g->m_playerCount;
+    if (slot != -1) {
+        first = slot;
+        last  = slot + 1;
+    }
+    for (int32_t i = first; i < last; ++i) {
+        const int type = g->m_playerType[i];
+        const bool open = (g->m_1a0[i] != 0 && type != 0) || (g->m_isSavegame != 0 && (type == 2 || type == 3));
+        if (!open)
+            continue;
+        const bool noAddress = player->address == 0;
+        const bool accepts = noAddress ? type != 1 : (type == 1 || g->m_isSavegame != 0);
+        if (!accepts)
+            continue;
+
+        g->m_address[i] = player->address;
+        if (player->address != 0 && player->becomeHuman == 0) {
+            Current()->m_1ac[i] = 0;
+        } else {
+            Current()->m_1ac[i] = 6;
+            if (!noAddress) {
+                Current()->m_1ac[i] = 0;
+                Current()->m_playerType[i] = 1;
+            }
+        }
+        {
+            /* a temporary std::wstring of the name is assigned to the slot's name */
+            msvc6::MsvcWString name;
+            name.InitEmpty();
+            msvc6::UnwindGuard onThrow([&name] { name.Free(); });
+            const wchar_t *text = player->name; /* at offset 0 of the packed record */
+            name.Assign(text, static_cast<unsigned>(crt_wcslen(text)));
+            Current()->m_playerName[i].Assign(name);
+        }
+        Current()->m_1a0[i] = 0;
+        ++Current()->m_254;
+        if (!SlotTeamIsUnique(i)) {
+            do {
+                Current()->m_slot[i] = (Current()->m_slot[i] + 1) & 7;
+            } while (!SlotTeamIsUnique(i));
+        }
+        game::states::lobby::CStateLobbyGameSettings::RedrawStep();
+        return true;
+    }
+    S4R_Trace("LanLobby: Player %s could not be connected", player);
+    return false;
+}
+
+bool CC_CDECL S4R_CGameSettings_SeatJoiningPlayer(const game::SJoiningPlayer *player, int32_t slot)
+{
+    const bool r = CGameSettings::SeatJoiningPlayer(player, slot);
     S4R_NO_TAIL_JUMP();
     return r;
 }

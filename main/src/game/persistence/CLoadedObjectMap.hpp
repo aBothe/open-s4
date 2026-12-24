@@ -1,0 +1,40 @@
+/* game/persistence/CLoadedObjectMap.hpp - a std::map from an id read from a stream to the object that read it (a guess: no
+   RTTI; the only caller is the constructor at 0x40C4E0, which reads the id through 0x408BD0). The tree object is at
+   0x682A08 (msvc6::Tree layout), its shared nil node is the pointer at 0x682A20. */
+#ifndef S4R_CLOADEDOBJECTMAP_HPP
+#define S4R_CLOADEDOBJECTMAP_HPP
+
+#include "msvc6.h"
+#include "msvc6_map.h"
+
+namespace game::persistence {
+
+class CLoadedObjectMap {
+public:
+    struct Node {
+        Node    *left;   /* +0x00 */
+        Node    *parent; /* +0x04 */
+        Node    *right;  /* +0x08 */
+        uint32_t id;     /* +0x0C: the key */
+        void    *object; /* +0x10: the value */
+    };
+    struct Entry { /* the map's value_type */
+        uint32_t id;
+        void    *object;
+    };
+
+    static msvc6::Tree<Node> &Tree() { return *reinterpret_cast<msvc6::Tree<Node> *>(0x00682A08); }
+    static Node *Nil() { return *reinterpret_cast<Node **>(0x00682A20); }
+
+    /* 0x40C090 (cdecl, two stack arguments: the id and the object; plain ret): map[id] = object. */
+    static void Set(uint32_t id, void *object);
+};
+
+static_assert(offsetof(CLoadedObjectMap::Node, id) == 0x0C, "key");
+static_assert(offsetof(CLoadedObjectMap::Node, object) == 0x10, "value");
+
+}
+
+void CC_CDECL S4R_CLoadedObjectMap_Set(uint32_t id, void *object); /* 0x40C090 (plain ret) */
+
+#endif

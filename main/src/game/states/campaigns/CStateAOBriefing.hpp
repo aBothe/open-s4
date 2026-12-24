@@ -34,6 +34,8 @@ public:
     static CGameState *CC_CDECL Create(int param);           /* 0x4bcad0 */
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4be090 */
     static void CC_CDECL InitTexts();                        /* 0x52fb70: the dialog's open handler */
+    static void CC_CDECL InitMapFormats();                   /* 0x4bcb40: MapFormat(), called by the static initializer 0x4bcb30 */
+    static void CC_CDECL InitSpeechFormats();                /* 0x4bcda0: SpeechFormat(), called by the static initializer 0x4bcd90 */
     static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x52fc70: dialog 7 */
 
     int     m_campaign;     /* +4: 0xB..0x10 (see SetTexts); the campaign of the param's low word */

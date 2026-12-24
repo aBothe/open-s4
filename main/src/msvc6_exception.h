@@ -13,6 +13,7 @@
 
 /* the standard library */
 #define MSVC_TYPE_BAD_ALLOC                ".?AVbad_alloc@std@@"
+#define MSVC_TYPE_IOS_FAILURE              ".?AVfailure@ios_base@std@@"  /* a stream whose exception mask hit */
 
 /* BaseLib (the file and memory classes of the game's core library) */
 #define MSVC_TYPE_CBBFILEEXCEPTION         ".?AVCBBFileException@@"   /* what BaseLib's file functions throw */

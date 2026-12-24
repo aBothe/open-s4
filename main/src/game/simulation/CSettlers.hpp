@@ -7,7 +7,11 @@
 
 #include "s4.h"
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "util/BlockPool.hpp"
+
+namespace io { class CMapFile; }
+namespace game::roles { class ISettlerRole; }
 
 namespace game::simulation {
 
@@ -125,6 +129,16 @@ public:
        the map with no id in 0x681E08, no bit 0x21 in its flag byte, and an owner word (0x9A4124) whose record (20 bytes at 0x9040FC)
        has the sector in its high word. On success *x and *y get that cell. No `this`: ecx is overwritten before it is read. */
     static bool FindSettlerCell(int *x, int *y, int sector);
+
+    /* 0x454DD0 (thiscall, one stack argument: the chunk file; ret 4): loads the settlers of a save (chunk 0xA1, the text that
+       SaveGameWriter::SaveSettlers writes): the grids are cleared, then the settlers (each loses its Selected flag and is
+       counted) and the three grids are read. A stream failure is traced ("output defect") and ends the reading. */
+    void Load(io::CMapFile &file);
+
+    /* 0x4563B0 (cdecl, two arguments: the stream and the role kind; plain ret; SettlerMgr.cpp): reads a settler role of the
+       kind from the stream through the persistence registry and casts it to the kind's class (a failed cast throws). An
+       unknown kind reports "Can't load settler role %d" and returns null. */
+    static game::roles::ISettlerRole *LoadRole(msvc6::IStream &stream, int kind);
 };
 
 static_assert(offsetof(CSettlers, pool) == 0x00, "pool");
@@ -153,5 +167,8 @@ void CC_THISCALL S4R_CSettlers_UnlinkFromGrid(game::simulation::CSettlers *self,
 bool CC_STDCALL S4R_CSettlers_FindSettlerCell(int *x, int *y, int sector); /* 0x457F10 (ret 0xC) */
 
 uint32_t CC_THISCALL S4R_CSettlers_TakeNearestForVehicle(game::simulation::CSettlers *self, uint32_t vehicleId, uint32_t settlerClass); /* 0x455CD0 (ret 8) */
+
+void CC_THISCALL S4R_CSettlers_Load(game::simulation::CSettlers *self, io::CMapFile *file); /* 0x454DD0 (ret 4) */
+game::roles::ISettlerRole *CC_CDECL S4R_CSettlers_LoadRole(msvc6::IStream *stream, int kind); /* 0x4563B0 (plain ret) */
 
 #endif

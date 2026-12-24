@@ -5,6 +5,7 @@
 #define S4R_GUIREFRESH_HPP
 
 #include "msvc6.h"
+#include "game/GuiPercentRow.hpp"
 
 /* 0x52F7C0 (cdecl, no arguments; ret 0): text 0x9F6 (mode 1) or 0x7B3 (other modes) on dialog 0x2B, control 0x706; text 0x58D on control 0x704 */
 void CC_CDECL S4R_RefreshExchangeTexts(void);
@@ -16,6 +17,14 @@ void CC_CDECL S4R_RefreshDialog0Texts(void);
 /* 0x567490 (cdecl, no arguments; ret 0): clears the global 0xA30CB0 (not named); then nothing when the text manager does not exist
    (0xA32A3C). Otherwise control 0x4DA of dialog 0x1D is hidden when CGameType::IsType3, and control 0x4D8 is selected */
 void CC_CDECL S4R_RefreshDialog1D(void);
+
+/* 0x567960 (cdecl, eight stack arguments; ret 0): one row of dialog 0x1E: value1 ("%u") on ctrl1; then, for each control that is
+   not -1: value2 ("+%d", "%d" when negative) on ctrl2, value3 and value4 ("%d") on ctrl3 and ctrl4 */
+void CC_CDECL S4R_SetDialog1ERow(int ctrl1, int value1, int ctrl2, int value2, int ctrl3, int value3, int ctrl4, int value4);
+
+/* 0x567A40 (cdecl, no arguments; ret 0): dialog 0x1E: the enable flag (0x7941A4) of controls 0x4F4 to 0x4F8, the value 0x7941A0 on
+   0x4EE, then the rows of the six records at 0x794110 by their kind, with the image of the row's button by its flag */
+void CC_CDECL S4R_RefreshDialog1ERows(void);
 
 /* 0x533530 (cdecl, no arguments; ret 0): texts 0x7CF, 0x814 and 0x836 on dialog 2 (controls 0x907, 0x8E4, 0x8E2), the literal 0x660AA4 on
    control 0x8E3, and the edit properties of controls 0x908 (0x20, 4) and 0x909 (0x20, 0xC) */
@@ -56,5 +65,10 @@ void CC_CDECL S4R_RefreshDialog1FValues(void);
    number on its slot label (dialog 0x7B76BC, control from the table at 0x5FDD30, font 1 or 0x12) and, for a valid slot, the slot's number
    on the slot's label. The owner is a guess (the settings' slots and a label table); the names are guesses. */
 void CC_CDECL S4R_RefreshSlotNumbers(int32_t player);
+
+/* 0x52D090 (cdecl, three arguments; ret 0): the row on dialog 0x2D; a shown row clears the byte 0xA09500 unless the text control
+   is 0x5A2. 0x52DAF0: the same row on dialog 0x2C, without the flag. */
+void CC_CDECL S4R_RefreshPercentRow2D(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl);
+void CC_CDECL S4R_RefreshPercentRow2C(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl);
 
 #endif

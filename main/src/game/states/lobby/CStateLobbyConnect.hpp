@@ -43,6 +43,9 @@ public:
     /* 0x532DE0 (cdecl, one argument; ret 0; no result): ScrollTarget = offset + Scroll(), GUI sound 2, then the event 0x3C is sent
        to the event engine. A static member: the original takes no object. */
     static void SetScrollTarget(int offset);
+    /* 0x5332E0 (cdecl, no arguments; ret 0): when there is a session list, the two name fields of dialog 2 (0x908 the wide name,
+       0x909 the narrow name) are set and the session rows are filled (0x532E70). */
+    static void RefreshDialog();
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cbef0 */
 
     static void InitSession(CLobbySession *s);  /* 0x4cc130: the element ctor (ecx = the session, ret) */
@@ -63,5 +66,6 @@ void CC_THISCALL S4R_CStateLobbyConnect_Open(::game::states::lobby::CStateLobbyC
 void CC_THISCALL S4R_CStateLobbyConnect_InitSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc130 */
 void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc170 */
 void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset);                                                /* 0x532de0 */
+void CC_CDECL S4R_CStateLobbyConnect_RefreshDialog();                                                            /* 0x5332e0 */
 
 #endif

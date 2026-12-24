@@ -40,6 +40,12 @@ public:
     static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B872E); } /* bit 0: the last render time is set (RunFrame) */
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8730); } /* the last render (timeGetTime) */
 
+    static int &ListScroll() { return GAME_VAR(int, 0x00A15884); } /* the entry shown in the first row of the list */
+    static uint8_t &ListRedrawing() { return GAME_VAR(uint8_t, 0x00A1587A); } /* 1 while RefreshList fills the rows */
+    /* the text of the edit field 0x9BE (at most 8 characters; guess: the password of the game) */
+    static msvc6::MsvcString &EditText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B773C); }
+    static const int LIST_ROWS = 7;            /* rows of the list, six controls each (the table at 0x5FE328) */
+
     static const int LIST_SLOTS = 1000;        /* the list at 0x7B778C: 1000 pointers (0xFA0 bytes) */
     explicit CStateLobbyMapSettings(int flag); /* 0x4d1950 (the factory passes the flag; the low byte is kept) */
     ~CStateLobbyMapSettings() override;        /* 0x4d1d90 (deleting: 0x4d1d70) */
@@ -51,6 +57,8 @@ public:
     void RefreshEntries();                     /* 0x4d3710 (thiscall): SortEntries, then the list refresh 0x53d690 (cdecl, no arguments) */
     /* 0x4d3780 (thiscall, two stack arguments: the list indices; ret 8): the comparator of SortEntries, returns an int */
     int CompareEntries(int first, int second);
+    static void RefreshDialog();               /* 0x53d690 (cdecl, no arguments): the game name, list mode, settings texts and RefreshList */
+    static void RefreshList();                 /* 0x53cf90 (cdecl, no arguments): the seven rows of the map list and the flag controls */
     static void ClearEntries();                /* 0x4d2530: frees the list and zeroes its count and cursor */
     static void FreeEntry(CMapEntry *e);       /* 0x4d2580: the entry's three strings (the entry itself is freed by the caller) */
     static ::game::states::CGameState *CC_CDECL Create(int flag); /* 0x4d18f0 */
@@ -78,5 +86,7 @@ int CC_THISCALL S4R_CStateLobbyMapSettings_CompareEntries(::game::states::lobby:
 int CC_THISCALL S4R_CStateLobbyMapSettings_ScanMaps(::game::states::lobby::CStateLobbyMapSettings *self);   /* 0x4d1df0 (ret 0) */
 void CC_THISCALL S4R_CStateLobbyMapSettings_SelectEntry(::game::states::lobby::CStateLobbyMapSettings *self, int index); /* 0x4d31c0 (ret 4) */
 void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby::CStateLobbyMapSettings *self);        /* 0x4d3710 */
+void CC_CDECL S4R_CStateLobbyMapSettings_RefreshDialog();                                                              /* 0x53d690 */
+void CC_CDECL S4R_CStateLobbyMapSettings_RefreshList();                                                                /* 0x53cf90 */
 
 #endif

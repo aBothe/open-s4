@@ -171,6 +171,7 @@ bool  CC_CDECL    S4R_CheckSystem(bool traceInfo);                              
 bool  CC_CDECL    S4R_HasWinsock2();                                                          /* 0x57e5d0 (game/net/Winsock.cpp) */
 void *CC_CDECL    S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *height, int bpp, char flipped); /* 0x4e0a90 (game/Screenshot.cpp) */
 void  CC_CDECL    S4R_SaveScreenshot();                                                       /* 0x4e0660 (game/Screenshot.cpp) */
+void  CC_CDECL    S4R_SaveJpegScreenshot(msvc6::MsvcString name);                           /* 0x4e0800 (game/Screenshot.cpp) */
 /* SystemInfo.cpp: the system checks CheckSystem calls, the CPU detection (CPUID) and the trace of it */
 bool     CC_CDECL S4R_CheckOS();                    /* 0x4e2d70 */
 bool     CC_CDECL S4R_IsSupportedOS();              /* 0x4e2b60 */

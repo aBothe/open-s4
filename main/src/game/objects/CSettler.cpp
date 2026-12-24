@@ -13,7 +13,7 @@
  *   is reproduced.
  *   Write (slot 1, 0x4538D0, a debug dump) is rebuilt, and so is its reverse, the stream constructor ConstructFromStream
  *   (0x4536F0; unwind actions MovingEntity::Destruct and the role's auto_ptr destructor). The role itself is read by
- *   0x4563B0, which stays original.
+ *   CSettlers::LoadRole (0x4563B0).
  *   Still original: the creation constructor 0x453180 (trace and SEH frame; calls 0x4533C0, 0x454010, 0x472930, 0x49A910,
  *   0x49A730), and the getter (slot 0, 0x453440, which returns the global
  *   0x62A044, not identified).
@@ -84,12 +84,6 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     return this;
 }
 
-namespace {
-/* 0x4563B0 (cdecl, two arguments: the stream, the role's kind; the caller pops them): the settler role read from the stream
-   (SettlerMgr.cpp: "Can't load settler role %d", then null). Not rebuilt; called through its address. */
-using LoadSettlerRoleFn = game::roles::ISettlerRole *(CC_CDECL *)(msvc6::IStream *stream, int kind);
-}
-
 /* 0x4536F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. The unwind actions of the
    original (handler 0x5B371B): state 0 MovingEntity::Destruct (0x479CD0), state 1 the role's auto_ptr destructor (0x4348B0).
    The third state covers the temporary auto_ptr of the loaded role; the member takes its ownership before anything can
@@ -124,7 +118,7 @@ CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
 
     int16_t roleKind = 0;
     stream >> &roleKind;
-    game::roles::ISettlerRole *loaded = reinterpret_cast<LoadSettlerRoleFn>(static_cast<uintptr_t>(0x004563B0u))(&stream, static_cast<uint8_t>(roleKind));
+    game::roles::ISettlerRole *loaded = game::simulation::CSettlers::LoadRole(stream, static_cast<uint8_t>(roleKind));
     roleOwned = loaded != nullptr ? 1 : 0;
     role = loaded;
 

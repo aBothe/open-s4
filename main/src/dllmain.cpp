@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/persistence/CLoadedObjectMap.hpp"
 #include "game/simulation/AddToOwnerBucket.hpp"
 #include "WrapperTrace.hpp"
 #include "util/StaticStrings.hpp"
@@ -6724,6 +6725,24 @@ static const hooks::Hook kHooks[] = {
     {0x0046A520, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CVehicle_QueueWalkTasks, "game::simulation::CVehicle::QueueWalkTasks (0x46A520; thiscall; ret 0xC)"},
     {0x0047B780, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CWarriorBehavior_Step, "game::roles::CWarriorBehavior::Step (0x47B780; thiscall; ret 0xC)"},
     {0x004878D0, {0x6A, 0xFF, 0x68, 0xEC, 0x4C}, (void *)S4R_CStdScriptFile_Construct, "game::script::CStdScriptFile::Construct (0x4878D0; thiscall; ret 4)"},
+    {0x0041AF30, {0x6A, 0xFF, 0x68, 0x3A, 0x20}, (void *)S4R_CPileManager_Load, "game::simulation::CPileManager::Load (0x41AF30; thiscall; ret 4)"},
+    {0x00415050, {0x6A, 0xFF, 0x68, 0xCA, 0x1D}, (void *)S4R_CAnimalManager_Load, "game::animals::CAnimalManager::Load (0x415050; thiscall; ret 4)"},
+    {0x00454DD0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CSettlers_Load, "game::simulation::CSettlers::Load (0x454DD0; thiscall; ret 4)"},
+    {0x004E0800, {0x6A, 0xFF, 0x68, 0x85, 0x8F}, (void *)S4R_SaveJpegScreenshot, "SaveJpegScreenshot (0x4E0800; cdecl; plain ret)"},
+    {0x0040C090, {0x83, 0xEC, 0x28, 0x8B, 0x4C}, (void *)S4R_CLoadedObjectMap_Set, "game::persistence::CLoadedObjectMap::Set (0x40C090; cdecl; plain ret)"},
+    {0x004563B0, {0x55, 0x8B, 0xEC, 0x8B, 0x4D}, (void *)S4R_CSettlers_LoadRole, "game::simulation::CSettlers::LoadRole (0x4563B0; cdecl; plain ret)"},
+    {0x00481270, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_ScriptArgChecks_RadiusPositive, "game::script::ScriptArgChecks::RadiusPositive (0x481270; cdecl; plain ret)"},
+    {0x005332E0, {0x6A, 0xFF, 0x68, 0xAB, 0xB6}, (void *)S4R_CStateLobbyConnect_RefreshDialog, "CStateLobbyConnect::RefreshDialog (0x5332E0)"},
+    {0x0053CF90, {0x6A, 0xFF, 0x68, 0x0B, 0xBB}, (void *)S4R_CStateLobbyMapSettings_RefreshList, "CStateLobbyMapSettings::RefreshList (0x53CF90)"},
+    {0x0053D690, {0xA1, 0x30, 0x77, 0x7B, 0x00}, (void *)S4R_CStateLobbyMapSettings_RefreshDialog, "CStateLobbyMapSettings::RefreshDialog (0x53D690)"},
+    {0x00567960, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetDialog1ERow, "game GUI set dialog 0x1E row (0x567960; cdecl; ret 0; eight arguments)"},
+    {0x004BCB40, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)&game::states::addons::CStateAOBriefing::InitMapFormats, "CStateAOBriefing::InitMapFormats (0x4BCB40; static initializer body)"},
+    {0x004BCDA0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)&game::states::addons::CStateAOBriefing::InitSpeechFormats, "CStateAOBriefing::InitSpeechFormats (0x4BCDA0; static initializer body)"},
+    {0x00567A40, {0xA0, 0xA4, 0x41, 0x79, 0x00}, (void *)S4R_RefreshDialog1ERows, "game GUI refresh dialog 0x1E rows (0x567A40; cdecl; ret 0)"},
+    {0x0057CD20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameSettings_SeatJoiningPlayer, "game::CGameSettings::SeatJoiningPlayer (0x57CD20; cdecl; ret 0; name guess)"},
+    {0x0052D090, {0x83, 0xEC, 0x34, 0x56, 0x8B}, (void *)S4R_RefreshPercentRow2D, "GuiPercentRow::Dialog2D (0x52D090; cdecl; ret 0)"},
+    {0x0052DAF0, {0x83, 0xEC, 0x34, 0x56, 0x8B}, (void *)S4R_RefreshPercentRow2C, "GuiPercentRow::Dialog2C (0x52DAF0; cdecl; ret 0)"},
+
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

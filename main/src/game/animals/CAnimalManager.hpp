@@ -9,6 +9,8 @@
 #include "util/BlockPool.hpp"
 #include "util/CRandom.hpp"
 
+namespace io { class CMapFile; }
+
 namespace game {
 namespace animals {
 
@@ -23,6 +25,9 @@ public:
     void Clear();
     /* 0x415870 (thiscall, no arguments; ret 0): zeroes the two blocks of nine dwords at +0x18 and +0x3C (block18, block3C) */
     void ClearBlocks();
+    /* 0x415050 (thiscall, one stack argument: the chunk file; ret 4): loads the animals of a save (chunk 0xA5, the text of
+       SaveGameWriter::SaveAnimals) after ClearBlocks. The original's trace line calls it "DecoObjMgr load". */
+    void Load(io::CMapFile &file);
     /* 0x416390 (fastcall): the animal settings of the config (the sections of the kinds and the effects), the
        kind and effect tables, the lists by land type */
     void LoadAnimalData();
@@ -142,6 +147,7 @@ static_assert(offsetof(CAnimalManager, quotas) == 0x184, "quotas");
 /* the hook entries (fastcall, the manager in ECX) */
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self);
 void CC_THISCALL S4R_CAnimalManager_ClearBlocks(game::animals::CAnimalManager *self); /* 0x415870 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAnimalManager_Load(game::animals::CAnimalManager *self, io::CMapFile *file); /* 0x415050 (ret 4) */
 void CC_FASTCALL S4R_CAnimalManager_LoadAnimalData(game::animals::CAnimalManager *self);
 void CC_FASTCALL S4R_CAnimalManager_Initialise(game::animals::CAnimalManager *self);
 int CC_THISCALL S4R_CAnimalManager_PlaceAnimal(game::animals::CAnimalManager *self, int x, int y, int kind);

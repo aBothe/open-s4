@@ -25,6 +25,29 @@ struct RttiTypes {
     static const void *RoleTarget898() { return reinterpret_cast<const void *>(0x00628898u); }
     static const void *RoleTarget900() { return reinterpret_cast<const void *>(0x00628900u); }
     static const void *RoleTarget928() { return reinterpret_cast<const void *>(0x00628928u); }
+    /* the settler role classes: the targets of the role loader's casts (CSettlers::LoadRole); names by their RTTI */
+    static const void *CCarrierRole() { return reinterpret_cast<const void *>(0x006294C0u); }
+    static const void *CDiggerRole() { return reinterpret_cast<const void *>(0x00629640u); }
+    static const void *CBuilderRole() { return reinterpret_cast<const void *>(0x006294A0u); }
+    static const void *CHouseWorkerRole() { return reinterpret_cast<const void *>(0x00629CF0u); }
+    static const void *CFreeWorkerRole() { return reinterpret_cast<const void *>(0x00629760u); }
+    static const void *CSoldierRole() { return reinterpret_cast<const void *>(0x00629C90u); }
+    static const void *CHunterRole() { return reinterpret_cast<const void *>(0x00629D48u); }
+    static const void *CPriestRole() { return reinterpret_cast<const void *>(0x00629FE8u); }
+    static const void *CSaboteurRole() { return reinterpret_cast<const void *>(0x0062A008u); }
+    static const void *CPioneerRole() { return reinterpret_cast<const void *>(0x00629FC8u); }
+    static const void *CGeologistRole() { return reinterpret_cast<const void *>(0x00629BA0u); }
+    static const void *CGardenerRole() { return reinterpret_cast<const void *>(0x00629A28u); }
+    static const void *CDarkGardenerRole() { return reinterpret_cast<const void *>(0x006294E0u); }
+    static const void *CMushroomFarmerRole() { return reinterpret_cast<const void *>(0x00629F48u); }
+    static const void *CShamanRole() { return reinterpret_cast<const void *>(0x0062BDD0u); }
+    static const void *CSlaveRole() { return reinterpret_cast<const void *>(0x0062BDF0u); }
+    static const void *CFleeRole() { return reinterpret_cast<const void *>(0x00629738u); }
+    static const void *CThiefRole() { return reinterpret_cast<const void *>(0x0062BDB0u); }
+    static const void *CDonkeyRole() { return reinterpret_cast<const void *>(0x00629660u); }
+    static const void *CDoorRole() { return reinterpret_cast<const void *>(0x00629718u); }
+    static const void *CTowerSoldier() { return reinterpret_cast<const void *>(0x0062BD90u); }
+    static const void *CHJBRole() { return reinterpret_cast<const void *>(0x00629CD0u); }
 };
 
 } /* namespace game */

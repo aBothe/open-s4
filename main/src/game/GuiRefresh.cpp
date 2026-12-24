@@ -12,6 +12,7 @@
 #include "game/info/CInfoExchangeInt.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
+#include "engine/WinApi.hpp"
 
 using game::states::menus::CStateMainMenu;
 using game::states::addons::CStateMDRandomMapParameters;
@@ -346,4 +347,124 @@ void CC_CDECL S4R_RefreshDialog1FValues(void)
     wsprintfA(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
     gui->SetText(0x1F, 0x54C, buf);
     Dialog1FBusyFlag() = 0;
+}
+
+namespace {
+
+/* one of the six records at 0x794110 (the keys of script::LuaTableValueByKey too): the row of dialog 0x1E it fills depends on the
+   kind (0x2E to 0x32); the meaning of the values is not known */
+struct SDialog1ERecord {
+    int32_t kind;      /* +0x00 */
+    int32_t value1;    /* +0x04 */
+    int32_t value2;    /* +0x08 */
+    uint8_t flag;      /* +0x0C: picks the image of the row's button */
+    uint8_t pad0D[3];
+    int32_t value3;    /* +0x10 */
+    int32_t unknown14; /* +0x14 */
+};
+static_assert(sizeof(SDialog1ERecord) == 0x18, "SDialog1ERecord");
+
+const int kDialog1ERecordCount = 6; /* 0x794110 .. 0x7941A0 */
+SDialog1ERecord *Dialog1ERecords() { return reinterpret_cast<SDialog1ERecord *>(0x00794110); }
+int32_t Dialog1ETotal() { return GAME_VAR(int32_t, 0x007941A0); }
+bool Dialog1EButtonsEnabled() { return GAME_VAR(uint8_t, 0x007941A4) != 0; }
+
+} /* namespace */
+
+void CC_CDECL S4R_SetDialog1ERow(int ctrl1, int value1, int ctrl2, int value2, int ctrl3, int value3, int ctrl4, int value4)
+{
+    char buf[0x34];
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), value1);
+    gui->SetText(0x1E, ctrl1, buf);
+    if (ctrl2 > -1) {
+        winapi::user32::wsprintfA(buf, value2 >= 0 ? "+%d" : "%d", value2);
+        gui->SetText(0x1E, ctrl2, buf);
+    }
+    if (ctrl3 > -1) {
+        winapi::user32::wsprintfA(buf, "%d", value3);
+        gui->SetText(0x1E, ctrl3, buf);
+    }
+    if (ctrl4 > -1) {
+        winapi::user32::wsprintfA(buf, "%d", value4);
+        gui->SetText(0x1E, ctrl4, buf);
+    }
+}
+
+void CC_CDECL S4R_RefreshDialog1ERows(void)
+{
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    for (int ctrl = 0x4F4; ctrl <= 0x4F8; ++ctrl)
+        gui->EnableControl(0x1E, ctrl, Dialog1EButtonsEnabled());
+    S4R_SetDialog1ERow(0x4EE, Dialog1ETotal(), -1, 0, -1, 0, -1, 0);
+    for (int i = 0; i < kDialog1ERecordCount; ++i) {
+        const SDialog1ERecord &r = Dialog1ERecords()[i];
+        switch (r.kind) {
+        case 0x2E:
+            S4R_SetDialog1ERow(0x4EC, r.value1, 0x4FD, r.value2, 0x502, r.value3, -1, 0);
+            gui->SetImages(0x1E, 0x4F2, r.flag != 0 ? 0x1B9 : 0x1F5, 0);
+            break;
+        case 0x2F:
+            S4R_SetDialog1ERow(0x4EB, r.value1, 0x4F9, r.value2, 0x500, r.value3, -1, 0);
+            gui->SetImages(0x1E, 0x4F1, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
+            break;
+        case 0x30:
+            S4R_SetDialog1ERow(0x4EA, r.value1, 0x4FC, r.value2, -1, 0, -1, 0);
+            break;
+        case 0x31:
+            S4R_SetDialog1ERow(0x4E9, r.value1, 0x4FA, r.value2, 0x4FF, r.value3, -1, 0);
+            gui->SetImages(0x1E, 0x4EF, r.flag != 0 ? 0x1BB : 0x1F6, 0);
+            break;
+        case 0x32:
+            S4R_SetDialog1ERow(0x4E8, r.value1, 0x4FB, r.value2, 0x4FE, r.value3, -1, 0);
+            gui->SetImages(0x1E, 0x4F0, r.flag != 0 ? 0x1B5 : 0x1F4, 0);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+namespace {
+
+/* the part shared by 0x52D090 and 0x52DAF0. Returns false when the count is zero or less: then both controls are hidden. Otherwise
+ * the slider gets part * 100 / (part + rest) (unsigned 32-bit, as the original's div), the text gets the count, and both controls
+ * are shown. */
+bool FillPercentRow(int32_t dialog, const game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
+{
+    engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+    if (row->count <= 0) {
+        gui->SetControlVisibility(dialog, textCtrl, false);
+        gui->SetControlVisibility(dialog, sliderCtrl, false);
+        return false;
+    }
+
+    char text[16];
+    engine::winapi::user32::wsprintfA(text, "%u", row->count);
+
+    const uint32_t part = static_cast<uint32_t>(row->part);
+    const uint32_t sum = part + static_cast<uint32_t>(row->rest);
+    const uint32_t value = (part * 100u) / sum; /* a divide by zero raises the same exception as the original */
+
+    gui->SetSliderPosition(dialog, sliderCtrl, static_cast<int32_t>(value));
+    gui->SetText(dialog, textCtrl, text);
+    gui->SetControlVisibility(dialog, textCtrl, true);
+    gui->SetControlVisibility(dialog, sliderCtrl, true);
+    return true;
+}
+
+} /* namespace */
+
+/* 0x52D090 (cdecl, three arguments; ret 0): the row on dialog 0x2D. When the row is shown and the text control is not 0x5A2, the
+ * byte at 0xA09500 is cleared (its meaning is not known). Nothing is cleared when the row is hidden. */
+void CC_CDECL S4R_RefreshPercentRow2D(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
+{
+    if (FillPercentRow(0x2D, row, textCtrl, sliderCtrl) && textCtrl != 0x5A2)
+        GAME_VAR(uint8_t, 0x00A09500) = 0;
+}
+
+/* 0x52DAF0 (cdecl, three arguments; ret 0): the same row on dialog 0x2C, without the flag. */
+void CC_CDECL S4R_RefreshPercentRow2C(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl)
+{
+    FillPercentRow(0x2C, row, textCtrl, sliderCtrl);
 }

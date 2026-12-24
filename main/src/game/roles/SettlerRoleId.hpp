@@ -37,6 +37,7 @@ enum class SettlerRoleId : int {
     DOOR            = 0x15,
     TOWER_SOLDIER   = 0x16,
     SQUAD_LEADER    = 0x17,
+    HJB             = 0x18,   /* from the role loader CSettlers::LoadRole: the CHJBRole cast */
 };
 
 }

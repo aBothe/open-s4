@@ -15,7 +15,8 @@
  * Also rebuilt: the map scanner ScanMaps 0x4D1DF0 (called by the ctor at its end; fills the list), the selection
  * SelectEntry 0x4D31C0 and the list refresh RefreshEntries 0x4D3710 (written from the listings; not yet built or run).
  * Not rebuilt: HandleEvent 0x4D2690 (the original runs through the vtable).
- * Original code called by address (boundary): the list refresh 0x53D690 (cdecl), the net object's deleting dtor (vtable slot 0),
+ * Also rebuilt: the dialog refresh RefreshDialog 0x53D690 and the list rows RefreshList 0x53CF90.
+ * Original code called by address (boundary): the net object's deleting dtor (vtable slot 0),
  * the dialog procedure 0x53DC40, the player name copy 0x4BDAE0, the dtor of CGameSettings 0x4EDF10 (through the
  * rebuilt CGameSettings class), and the MSVCRT and MSVCP60 imports through the game's IAT.
  */
@@ -34,6 +35,8 @@
 #include "game/states/lobby/CMapEntry.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "game/GuiRefresh.hpp"
+#include "Win32Imports.h"
 #include "msvc6_crt.h"
 
 using ::game::states::CGameState;
@@ -282,12 +285,6 @@ int CStateLobbyMapSettings::CompareEntries(int first, int second)
             kind = 0;
     }
     return 0;
-}
-
-/* the list refresh 0x53D690 (cdecl, no arguments, ret 0; it reads only globals) */
-static void CC_CDECL RefreshMapList()
-{
-    ((void (CC_CDECL *)())0x0053D690)();
 }
 
 static size_t TextLength(const char *text)
@@ -557,7 +554,7 @@ void CStateLobbyMapSettings::SelectEntry(int index)
 void CStateLobbyMapSettings::RefreshEntries()
 {
     SortEntries();
-    RefreshMapList();
+    RefreshDialog();
 }
 
 }
@@ -635,5 +632,142 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_SelectEntry(::game::states::lobby::C
 void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby::CStateLobbyMapSettings *self)
 {
     self->CStateLobbyMapSettings::RefreshEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace game::states::lobby {
+
+/* 0x53CF90 (cdecl, no arguments; ret 0). A row is shown when its number (not the entry's index) is below Count(). The original also
+ * builds an empty std::string through temporaries under its EH frame and erases it at the end; that has no visible effect. */
+void CStateLobbyMapSettings::RefreshList()
+{
+    /* the controls of a row: name, value at +0x24, player count, three flag icons */
+    const int32_t (*const rows)[6] = reinterpret_cast<const int32_t (*)[6]>(0x005FE328);
+    ListRedrawing() = 1;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    char buf[0x100];
+    for (int row = 0; row < LIST_ROWS; ++row) {
+        const int32_t *const ctrl = rows[row];
+        const int index = ListScroll() + row;
+        if (row >= Count()) {
+            for (int c = 0; c < 6; ++c)
+                gui->SetControlVisibility(dialog, ctrl[c], false);
+            continue;
+        }
+        const CMapEntry *const e = Cursor()[index];
+        const int font = index == SelectedIndex() ? 2 : 1;
+        const char *const name = e->strA.ptr;
+        gui->SetText(dialog, ctrl[0], name != nullptr ? name : MsvcString_Nullstr);
+        gui->SetControlVisibility(dialog, ctrl[0], true);
+        gui->SetFontTemplate(dialog, ctrl[0], font);
+
+        winapi::user32::wsprintfA(buf, " %d ", e->key24);
+        gui->SetText(dialog, ctrl[1], buf);
+        gui->SetControlVisibility(dialog, ctrl[1], true);
+        gui->SetFontTemplate(dialog, ctrl[1], font);
+
+        if (e->cycleA == 0)
+            winapi::user32::wsprintfA(buf, "%d-%d", 1, e->key20);
+        else
+            winapi::user32::wsprintfA(buf, "%d", e->key20);
+        gui->SetText(dialog, ctrl[2], buf);
+        gui->SetControlVisibility(dialog, ctrl[2], true);
+        gui->SetFontTemplate(dialog, ctrl[2], font);
+
+        gui->SetControlVisibility(dialog, ctrl[3], e->flag30 != 0);
+        gui->SetControlVisibility(dialog, ctrl[4], (Arg() != 0 ? e->flag34 : e->flag31) != 0);
+        gui->SetControlVisibility(dialog, ctrl[5], e->flag32 != 0);
+    }
+
+    using Globals = ::game::states::addons::CStateMDRandomMapParameters;
+    gui->EnableControl(dialog, 0x98A, Globals::CycleA() != 0);
+    gui->EnableControl(dialog, 0x989, Globals::CycleA() != 0);
+    gui->EnableControl(dialog, 0x98E, Globals::CycleB() != 0);
+    gui->EnableControl(dialog, 0x98D, Globals::CycleB() != 0);
+    gui->EnableControl(dialog, 0x9B9, Flag25() != 0);
+    gui->EnableControl(dialog, 0x9BA, Flag25() != 0);
+    gui->EnableControl(dialog, 0x9BB, Flag28() != 0);
+    gui->EnableControl(dialog, 0x9BC, Flag28() != 0);
+    const bool flag24 = Flag24() != 0;
+    ListRedrawing() = 0;
+    gui->EnableControl(dialog, 0x9B7, flag24);
+    gui->EnableControl(dialog, 0x9B8, Flag24() != 0);
+    gui->EnableControl(dialog, 0x981, Count() > 0);
+    gui->SetText(dialog, 0x9CA, "");
+    gui->SetControlVisibility(dialog, 0x9C9, false);
+}
+
+/* 0x53D690 (cdecl, no arguments; ret 0; it reads only globals) */
+void CStateLobbyMapSettings::RefreshDialog()
+{
+    char buf[0x100];
+    const wchar_t *const gameName = ::game::states::addons::CStateMDRandomMapParameters::GameName().ptr;
+    crt_wcstombs(buf, gameName != nullptr ? gameName : MsvcWString_Nullstr, sizeof buf);
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    const int dialog = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    gui->SetText(dialog, 0x994, buf);
+
+    int modeControl = 0x991;
+    if (IsMulti() == 1)
+        modeControl = 0x992;
+    else if (IsMulti() == 2)
+        modeControl = 0x993;
+    gui->SelectControl(dialog, modeControl, true);
+
+    S4R_RefreshPlayerTeamLabels();
+    RefreshList();
+
+    int mineralsText = 0;
+    switch (::game::states::addons::CStateMDRandomMapParameters::Minerals()) {
+    case 1: mineralsText = 0x808; break;
+    case 2: mineralsText = 0x801; break;
+    case 3: mineralsText = 0x7FE; break;
+    default: break;
+    }
+    if (mineralsText != 0)
+        gui->SetText(dialog, 0x9B5, resources::CTextManager::Current()->GetText(mineralsText));
+
+    int cycleText = 0;
+    switch (::game::states::addons::CStateMDRandomMapParameters::Cycle()) {
+    case 1: cycleText = 0x7F8; break;
+    case 2: cycleText = 0x7F9; break;
+    case 3: cycleText = 0x7FA; break;
+    case 4: cycleText = 0x905; break;
+    case 5: cycleText = 0x7FB; break;
+    default: break;
+    }
+    if (cycleText != 0)
+        gui->SetText(dialog, 0x9B4, resources::CTextManager::Current()->GetText(cycleText));
+
+    const char *const selected = SelectedText().ptr;
+    gui->SetText(dialog, 0x9B6, selected != nullptr ? selected : MsvcString_Nullstr);
+    const char *const edit = EditText().ptr;
+    gui->SetText(dialog, 0x9BE, edit != nullptr ? edit : MsvcString_Nullstr);
+
+    const ::game::CGameSettings *const settings = ::game::CGameSettings::Current();
+    if (settings->m_4ae != 0) {
+        gui->SelectControl(dialog, 0x9CC, true);
+        gui->EnableControl(dialog, 0x9CC, false);
+    } else if (settings->m_mapData24 == 1) {
+        gui->EnableControl(dialog, 0x9CC, true);
+    } else {
+        gui->EnableControl(dialog, 0x9CC, true);
+        gui->SelectControl(dialog, 0x9CC, false);
+        gui->EnableControl(dialog, 0x9CC, false);
+    }
+}
+
+} // namespace game::states::lobby
+
+void CC_CDECL S4R_CStateLobbyMapSettings_RefreshDialog()
+{
+    ::game::states::lobby::CStateLobbyMapSettings::RefreshDialog();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CStateLobbyMapSettings_RefreshList()
+{
+    ::game::states::lobby::CStateLobbyMapSettings::RefreshList();
     S4R_NO_TAIL_JUMP();
 }

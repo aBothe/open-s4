@@ -66,5 +66,16 @@
 #define msvcp_ostream_put                        ((void*(CC_THISCALL*)(void*, char))IAT_PTR(0x005C15B4))
 #define msvcp_basic_ios_vftable                  ((void*)IAT_PTR(0x005C15B8))
 #define msvcp_ostrstream_ctor                    ((void(CC_THISCALL*)(void*, void*, int, int, int))IAT_PTR(0x005C15C4))
+/* std::istringstream and std::istrstream as the savegame loaders build them (io/stream/CIStringStream, CIStrStream) */
+#define msvcp_ios_base_ctor                      ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1520))
+#define msvcp_istream_ctor                       ((void(CC_THISCALL*)(void*, void*, bool, int))IAT_PTR(0x005C14EC))
+#define msvcp_stringbuf_ctor                     ((void(CC_THISCALL*)(void*, const msvc6::MsvcString*, int))IAT_PTR(0x005C1398))
+#define msvcp_stringbuf_tidy                     ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1500))
+#define msvcp_streambuf_dtor                     ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1504))
+#define msvcp_istrstream_dtor                    ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1404))
+#define msvcp_istringstream_vbtable              ((const void*)IAT_PTR(0x005C1434))
+#define msvcp_istringstream_vftable              ((const void*)IAT_PTR(0x005C1394))
+#define msvcp_stringbuf_vftable                  ((const void*)IAT_PTR(0x005C14FC))
+#define msvcp_istream_vftable                    ((const void*)IAT_PTR(0x005C1570))
 
 #endif /* S4R_MSVC6_MSVCP_H */

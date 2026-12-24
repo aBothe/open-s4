@@ -13,6 +13,8 @@
 #include "util/SAppGlobals.hpp"
 #include "game/ScreenshotCounter.hpp"
 #include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
+#include "UnwindGuard.hpp"
 
 /* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when
  * buffer is NULL), fills the BITMAPINFO header in info (44 bytes) and returns the buffer, or NULL on a failure.
@@ -131,4 +133,68 @@ void CC_CDECL S4R_SaveScreenshot()
             return;
         }
     }
+}
+
+/* 0x4e0800 - a JPEG screenshot through Utility.DLL (cdecl; the std::string is passed by value and destroyed here). A name
+ * that is not empty is the sprintf format of the file name (with the number as its argument), else Grab\snapNNNNNN.jpg.
+ * The number is a local that starts at 0 on each call; the first name that can be created (CREATE_NEW) is taken. Without
+ * one this loops for ever, as the original. The pixels are not freed when the DLL or a function is missing. */
+void CC_CDECL S4R_SaveJpegScreenshot(msvc6::MsvcString name)
+{
+    using BgrToRgbFn = void(CC_CDECL *)(void *pixels, int width, UINT height);
+    using SaveJpegFn = void(CC_CDECL *)(const char *path, void *pixels, int *width, UINT *height, int mode, int quality);
+
+    msvc6::UnwindGuard freeName([&] { name.Free(); });
+    if (!S4R_IsDirectory("Grab"))
+        CreateDirectoryA("Grab", NULL);
+
+    int  width  = 0;
+    UINT height = 0;
+    void *pixels = S4R_GrabScreen(NULL, NULL, &width, &height, 24, 1);
+
+    int  number = 0;
+    char path[128];
+    for (;;) {
+        bool named;
+        {
+            msvc6::MsvcString empty;
+            empty.Init("");
+            named = msvcp_string_differs(&name, &empty);
+            empty.Free();
+        }
+        if (named)
+            crt_sprintf(path, name.CStr(), number++);
+        else
+            crt_sprintf(path, "Grab\\snap%06i.jpg", number++);
+
+        HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+        if (file != INVALID_HANDLE_VALUE) {
+            CloseHandle(file);
+            break;
+        }
+    }
+    DeleteFileA(path);
+
+    HMODULE utility = LoadLibraryA("Utility.DLL");
+    crt_controlfp(0x000A031F, 0x030F031F);
+    if (utility == NULL) {
+        S4R_Trace("StateGame.cpp: Unable to load Utility DLL!");
+        return;
+    }
+    BgrToRgbFn bgrToRgb = reinterpret_cast<BgrToRgbFn>(reinterpret_cast<void *>(GetProcAddress(utility, "BGRToRGB")));
+    if (bgrToRgb == nullptr) {
+        S4R_Trace("StateGame.cpp: Unable to get address of  fpBGRConv()!");
+        FreeLibrary(utility);
+        return;
+    }
+    bgrToRgb(pixels, width, height);
+    SaveJpegFn saveJpeg = reinterpret_cast<SaveJpegFn>(reinterpret_cast<void *>(GetProcAddress(utility, "SaveJpeg")));
+    if (saveJpeg == nullptr) {
+        S4R_Trace("StateGame.cpp: Unable to get address of  SaveJpeg()!");
+        FreeLibrary(utility);
+        return;
+    }
+    saveJpeg(path, pixels, &width, &height, 1, ::game::ScreenshotCounter::JpegQuality());
+    game_delete(pixels);
+    FreeLibrary(utility);
 }
