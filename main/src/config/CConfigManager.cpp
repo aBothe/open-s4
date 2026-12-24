@@ -385,3 +385,47 @@ void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)
     self->SetVtableOnly();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x5963C0 (virtual slot 0 of VTBL_ConfigManager; thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting
+   destructor. The body 0x596270 stores VTBL_ConfigManager and destroys the list and the map; it is called by address. */
+CConfigManager *CConfigManager::DeletingDtor(uint8_t flags)
+{
+    ((void (CC_THISCALL *)(CConfigManager *))0x00596270)(this);
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(CConfigManager *self, uint8_t flags)
+{
+    CConfigManager *r = self->DeletingDtor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x5966F0 (virtual slot 16 of VTBL_ConfigManager; thiscall, two stack arguments: the path and the section; ret 8; returns bool).
+   The original frame holds a 0x18-byte string temporary at ebp-0x28 (ebp-0x10 is the saved esp): the ctor 0x5A2D50 (thiscall, one
+   argument, ret 4) fills it from the path, the destructor 0x5A2FC0 (thiscall, ret 0) frees it. The core 0x596A70 (thiscall, the
+   temporary and the section, ret 8, returns al) runs inside a catch(...) of the original that returns false (xor al, al). */
+bool CConfigManager::LoadFileImpl(const char *path, const char *section)
+{
+    alignas(8) unsigned char name[0x18];
+    ((void (CC_THISCALL *)(void *, const char *))0x005A2D50)(name, path);
+
+    bool ok = false;
+    try {
+        ok = ((bool (CC_THISCALL *)(CConfigManager *, void *, const char *))0x00596A70)(this, name, section);
+    } catch (...) {
+        ok = false;
+    }
+
+    ((void (CC_THISCALL *)(void *))0x005A2FC0)(name);
+    return ok;
+}
+
+bool CC_THISCALL S4R_CConfigManager_LoadFile(CConfigManager *self, const char *path, const char *section)
+{
+    bool ok = self->LoadFileImpl(path, section);
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}

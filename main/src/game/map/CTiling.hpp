@@ -227,6 +227,27 @@ public:
     /* the two words RebuildFreeList clears (0x9041B0, 0x9A40EC; names by use) */
     static uint32_t &FreeListSpareA() { return GAME_VAR(uint32_t, kFreeListSpareA); }
     static uint32_t &FreeListSpareB() { return GAME_VAR(uint32_t, kFreeListSpareB); }
+    /* the sector cell count of sector i (0x849D34 + 4i; CountSectors, RelabelSector users; name by use) */
+    static int32_t &SectorCells(uintptr_t sector) { return GAME_VAR(int32_t, kSectorCells + 4u * sector); }
+    /* the flagged tile count of owner i (0x9A4100 + 4i, i below 9; BuildBlocks counts, the owner change moves it; name by use) */
+    static uint32_t &FlaggedTilesByOwner(uintptr_t owner) { return GAME_VAR(uint32_t, kFlaggedTilesByOwner + 4u * owner); }
+    /* the delta index of slot i (0x9040A0 + 4i; BuildRecordList and GatherNeighbourhood users; name by use) */
+    static uint32_t &DeltaIndexOfSlot(uintptr_t slot) { return GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * slot); }
+    /* the probe value k (0x9040BC + 4k, k below 6; GatherNeighbourhood fills them, BuildRecordList reads them; name by use) */
+    static uint32_t &ProbeValue(uintptr_t k) { return GAME_VAR(uint32_t, kProbeValues + 4u * k); }
+    /* the visit word i (0x869D48 + 4i; one bit per record index; FloodFlagClass and FloodEcoSectorCells mark it; name by use) */
+    static uint32_t &VisitWord(uintptr_t i) { return GAME_VAR(uint32_t, kVisitBits + 4u * i); }
+    /* the flags of the pending record (0x904070; SetPendingRecord stores them; the name is a guess, see kPendingFlags) */
+    static uint32_t &PendingFlags() { return GAME_VAR(uint32_t, kPendingFlags); }
+    /* the extra pointer of Setup (0x9A4144; Init hands it to the fog object with the cells; name by use) */
+    static void *&CellExtra() { return GAME_VAR(void *, kCellExtra); }
+    /* the offset-table entry at byte offset k (0x83DADC + k, k = 0, 4, .., 0x48; Setup writes it, BuildFlagged reads it through
+       kNeighbourOffsets19; the name is by use) */
+    static int32_t &NeighbourOffset19(uintptr_t byteOffset) { return GAME_VAR(int32_t, kNeighbourOffsets19 + byteOffset); }
+    /* five dwords at 0x5F91A0 (below kWalkDeltas): each one is an index k, and the 19-entry offset table is read at 4k
+       (CTilingBlock::BuildFlagged walks them; the name is by use) */
+    static constexpr uintptr_t kNeighbourSlotIndices = 0x005F91A0;
+    static uint32_t &NeighbourSlotIndex(uintptr_t byteOffset) { return GAME_VAR(uint32_t, kNeighbourSlotIndices + byteOffset); }
 
     /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
        not below 0 (the table is not named yet) */

@@ -19,6 +19,10 @@ public:
     /* the entry of an eco sector id; the caller checks the id, as the original does */
     static EcoSector &At(uint32_t id) { return reinterpret_cast<EcoSector *>(kAddress)[id]; }
 
+    /* the dword of eco sector id at kAddress + 4 * id, the cell count the tiling code adds to and subtracts from (CTiling.cpp
+       uses this 4-byte stride; the name is by use) */
+    static uint32_t &CellCountWord(uintptr_t id) { return GAME_VAR(uint32_t, kAddress + 4u * id); }
+
     /* every entry to -1 (unused), the first step of RebuildSectors */
     static void MarkAllUnused()
     {

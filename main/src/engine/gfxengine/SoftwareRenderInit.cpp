@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "engine/gfxengine/SoftwareRenderInit.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
@@ -64,14 +65,11 @@ bool SoftwareRenderInit::Run(GfxDevice *device)
     }
     landscape::VertexTemplates::Build(0x100);
 
-    /* the software drawing functions of the gui surfaces */
-    GAME_VAR(uint32_t, 0x18C7673C) = 0x18C160A0;
-    GAME_VAR(uint32_t, 0x18C76740) = 0x18C1D060;
-    GAME_VAR(uint32_t, 0x18C76744) = 0x18C1EF70;
-    GAME_VAR(uint32_t, 0x18C76748) = 0x18C17350;
-    GAME_VAR(uint32_t, 0x18C7674C) = 0x18C1E790;
-    GAME_VAR(uint32_t, 0x18C76750) = 0x18C22550;
-    GAME_VAR(uint32_t, 0x18C76754) = 0x18C16B70;
+    /* the software drawing functions of the gui surfaces: the seven object procs (GfxHardwareState::ObjectProcs) */
+    const uint32_t softwareProcs[GfxHardwareState::kProcCount] = {0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350,
+                                                                  0x18C1E790, 0x18C22550, 0x18C16B70};
+    for (int i = 0; i < GfxHardwareState::kProcCount; i++)
+        GfxHardwareState::ObjectProcs()[i] = softwareProcs[i];
     device->initFlag6F4 = 1;
     GFX_TRACE("GFX ENGINE: Software init ok.");
     return true;

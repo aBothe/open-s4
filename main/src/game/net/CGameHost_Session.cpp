@@ -44,6 +44,27 @@ using msvc6::MsvcWString;
 
 namespace {
 
+/* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
+ * functions named in their comments; no string or RTTI names them): */
+/* login: the give-up count is this value / 1000 retries of one second (0xA31BD0) */
+inline int32_t &LoginTimeoutMs() { return GAME_VAR(int32_t, 0x00A31BD0); }
+/* the wait after a lobby request (Poll, state 0x28), also the wait before the game starts (states 0x1E and 0x12) (0xA31BC0) */
+inline uint32_t &RequestTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BC0); }
+/* the wait in state 0x1B before the start is dispatched (0xA31B20) */
+inline uint32_t &StartTickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B20); }
+/* the wait in state 0xF before the missing lobby is dispatched (0xA31B10) */
+inline uint32_t &LobbyMissingTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B10); }
+/* the interval of StartGameStep, and the silence of a client before it is removed in CheckLobbyTimeouts (0xA31BB0) */
+inline uint32_t &ClientIntervalMs() { return GAME_VAR(uint32_t, 0x00A31BB0); }
+/* the time a missing player is kept before he is dropped in WaitForPlayers (0xA31B60) */
+inline uint32_t &KickTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31B60); }
+/* the time before "Waiting for Player" is shown in WaitForPlayers (0xA31BA0) */
+inline uint32_t &WaitNoticeTimeoutMs() { return GAME_VAR(uint32_t, 0x00A31BA0); }
+/* the time between two "Waiting for Player" messages (0xA31B40) */
+inline uint32_t &WaitNoticeRepeatMs() { return GAME_VAR(uint32_t, 0x00A31B40); }
+/* the ratio of JudgeRatio's first test: 3.0 (the fcoms constant of the listing, 0x603F7C) */
+inline float &RatioThreshold() { return GAME_VAR(float, 0x00603F7C); }
+
 uint32_t Now() { return winapi::winmm::timeGetTime(); }
 
 /* the first word of the event engine's current target handle, 0 without one (the engine itself is not checked) */
@@ -115,7 +136,7 @@ int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)
                      "movl   $1, %[result]\n"
                      "3:\n\t"
                      : [result] "=m"(result)
-                     : [sum] "m"(*sum), [samples] "m"(samples), [limit] "m"(limit), [three] "m"(GAME_VAR(float, 0x00603F7C))
+                     : [sum] "m"(*sum), [samples] "m"(samples), [limit] "m"(limit), [three] "m"(RatioThreshold())
                      : "eax", "st", "st(1)", "memory", "cc");
     return result;
 }
@@ -267,7 +288,7 @@ bool CGameHost::Poll()
             loginRetries           = retries;
             S4R_Trace(reinterpret_cast<const char *>(0x00661B70));
             loginStamp = Now();
-            if (loginRetries > static_cast<uint32_t>(GAME_VAR(int32_t, 0x00A31BD0) / 1000)) {
+            if (loginRetries > static_cast<uint32_t>(LoginTimeoutMs() / 1000)) {
                 GameState state = {&::game::states::menus::CStateMessageBox::Create, 0x968};
                 ::game::StateList::Instance().Insert(::game::StateList::Head(), &state);
                 GameState next = {&::game::states::menus::CStateMainMenu::Create, 0};
@@ -277,7 +298,7 @@ bool CGameHost::Poll()
         }
     }
     if (SendState() == 0x28) {
-        const uint32_t timeout = GAME_VAR(uint32_t, 0x00A31BC0);
+        const uint32_t timeout = RequestTimeoutMs();
         const uint32_t now     = Now();
         if (lobbyRequestStamp + timeout < now) {
             CEvn_Event ev(0xFA1u, 0u, 0u);
@@ -289,7 +310,7 @@ bool CGameHost::Poll()
     if ((state == 0x1E || state == 0x12) && notReadyStamp) {
         bool start = true;
         if (S4R_CGameSettings_CountHumans(game::CGameSettings::Current()) > 1) {
-            const uint32_t timeout = GAME_VAR(uint32_t, 0x00A31BC0);
+            const uint32_t timeout = RequestTimeoutMs();
             const uint32_t now     = Now();
             start                  = notReadyStamp + timeout < now;
             if (start)
@@ -301,7 +322,7 @@ bool CGameHost::Poll()
     if (SendState() == 0x1B) {
         if (!startTickStamp)
             startTickStamp = Now();
-        const uint32_t timeout = GAME_VAR(uint32_t, 0x00A31B20);
+        const uint32_t timeout = StartTickTimeoutMs();
         const uint32_t now     = Now();
         if (startTickStamp + timeout < now) {
             S4R_Trace(reinterpret_cast<const char *>(0x00661AD0));
@@ -311,7 +332,7 @@ bool CGameHost::Poll()
     if (SendState() == 0xF) {
         if (!lobbyMissingStamp)
             lobbyMissingStamp = Now();
-        const uint32_t timeout = GAME_VAR(uint32_t, 0x00A31B10);
+        const uint32_t timeout = LobbyMissingTimeoutMs();
         const uint32_t now     = Now();
         if (timeout + lobbyMissingStamp < now) {
             S4R_Trace(reinterpret_cast<const char *>(0x00661A7C));
@@ -414,7 +435,7 @@ bool CGameHost::StartGameStep()
         unk24 = Now();
         return true;
     }
-    const uint32_t interval = GAME_VAR(uint32_t, 0x00A31BB0);
+    const uint32_t interval = ClientIntervalMs();
     if (interval + unk24 >= Now())
         return true;
     unk24 = Now();
@@ -507,7 +528,7 @@ void CGameHost::CheckLobbyTimeouts()
             c->f0c = now;
             continue;
         }
-        if (c->f0c + GAME_VAR(uint32_t, 0x00A31BB0) >= now)
+        if (c->f0c + ClientIntervalMs() >= now)
             continue;
         const unsigned address = c->address;
         const char    *name    = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(address);
@@ -545,7 +566,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             (*stacks->At(1, static_cast<int>(i)))->stamp18 = now;
             continue;
         }
-        if (static_cast<int32_t>(GAME_VAR(uint32_t, 0x00A31B60) + stamp) < static_cast<int32_t>(now)) {
+        if (static_cast<int32_t>(KickTimeoutMs() + stamp) < static_cast<int32_t>(now)) {
             S4R_Trace(reinterpret_cast<const char *>(0x00664188), i);
             const unsigned addr = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
             int            p    = 1;
@@ -567,9 +588,9 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             ((void (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(
                 engine, static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
         } else {
-            if (static_cast<int32_t>(GAME_VAR(uint32_t, 0x00A31BA0) + stamp) >= static_cast<int32_t>(now))
+            if (static_cast<int32_t>(WaitNoticeTimeoutMs() + stamp) >= static_cast<int32_t>(now))
                 continue;
-            if (waitStamp && waitStamp + GAME_VAR(uint32_t, 0x00A31B40) >= now)
+            if (waitStamp && waitStamp + WaitNoticeRepeatMs() >= now)
                 continue;
             S4R_Trace(reinterpret_cast<const char *>(0x00664158), i);
             waitStamp = now;

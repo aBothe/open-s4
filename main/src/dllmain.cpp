@@ -720,6 +720,8 @@ static const hooks::Hook kHooks[] = {
     {0x00599300, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CConfigVarArray_DestructBody, "config::CConfigVarArray::DestructBody (guess; 0x599300; vtable 0x604F34)", true},
     {0x005992E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarArray_DeletingDestructor, "config::CConfigVarArray::DeletingDestructor (guess; 0x5992E0; slot 9)"},
     {0x00599BA0, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarArray_Buffer, "config::CConfigVarArray::Buffer (guess; slot 3; 0x599BA0)"},
+    {0x00599240, {0x6A, 0xFF, 0x68, 0x38, 0x04}, (void *)S4R_CConfigVarArray_Construct, "config::CConfigVarArray::Construct (guess; ctor 0x599240; vtable 0x604F34; source and count)"},
+    {0x00599390, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CConfigVarArray_DeletingDestructorVtableOnly, "config::CConfigVarArray::DeletingDestructorVtableOnly (guess; slot 19; 0x599390)"},
     {0x00599B90, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarArray_Buffer, "config::CConfigVarArray::Buffer (guess; slot 4; 0x599B90)"},
     {0x00431180, {0x51, 0x8A, 0x44, 0x24, 0x08}, (void *)S4R_CConfigVar_DefaultString, "config::CConfigVar::DefaultString (slot 2; 0x431180; empty string)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
@@ -3972,6 +3974,8 @@ static const hooks::Hook kHooks[] = {
     {0x00404200, {0x8B, 0xC1, 0xC7, 0x00, 0x88}, (void *)S4R_CS4InvalidMapException_SetVtableOnlyReturnThis, "CS4InvalidMapException::SetVtableOnlyReturnThis (0x404200)"},
     {0x004B1180, {0xC7, 0x01, 0xE8, 0x76, 0x5D}, (void *)S4R_CInternationalTrader_SetVtableOnly, "game::trade::CInternationalTrader::SetVtableOnly (0x4B1180)"},
     {0x00599CA0, {0xC7, 0x01, 0xAC, 0x4E, 0x60}, (void *)S4R_CConfigManager_SetVtableOnly, "config::CConfigManager::SetVtableOnly (0x599CA0; base-part store of 0x604EAC)"},
+    {0x005963C0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CConfigManager_DeletingDtor, "CConfigManager::DeletingDtor (slot 0 of 0x604EF0; 0x5963C0)"},
+    {0x005966F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CConfigManager_LoadFile, "CConfigManager::LoadFile (slot 16 of 0x604EF0; 0x5966F0)"},
     {0x004F75A0, {0xC7, 0x01, 0xBC, 0x53, 0x5F}, (void *)S4R_CEcoManager_SetVtableOnly, "game::ecosector::CEcoManager::SetVtableOnly (0x4F75A0; IAIEcoManager base part)"},
     {0x00487B40, {0xC7, 0x01, 0x34, 0x66, 0x5D}, (void *)S4R_IScriptFile_SetVtableOnly, "game::script::IScriptFile::SetVtableOnly (0x487B40)"},
     {0x00403AD0, {0xC7, 0x01, 0x48, 0x1B, 0x5C}, (void *)S4R_CFile_SetVtableOnly, "io::CFile::SetVtableOnly (0x403AD0; IFile base part)"},
@@ -6542,6 +6546,7 @@ static const hooks::Hook kHooks[] = {
     {0x0059BC40, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)io::archive::S4R_CLibraryArchive_Init, "CLibraryArchive::Init (0x59BC40; thiscall; one argument; ret 4)"},
     {0x0059BD10, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)io::archive::S4R_CLibraryArchive_CloseAll, "CLibraryArchive::CloseAll (0x59BD10; thiscall; no arguments)"},
     {0x0059D5F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_ClearTables, "CLibraryArchive::ClearTables (0x59D5F0; thiscall; no arguments)"},
+    {0x0059CC20, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)io::archive::S4R_CLibraryArchive_ReleaseNodeLists, "io::archive::CLibraryArchive::ReleaseNodeLists (0x59CC20)"},
     {0x0059F0B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_DupCString, "util::DupCString (0x59F0B0; cdecl)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])

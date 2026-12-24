@@ -11,10 +11,11 @@ namespace game::map {
 
 namespace {
 
-/* the step table: 4 bytes per step, the signed dx and dy first (0x66E6EC) */
-constexpr uint32_t kStepTable = 0x0066E6ECu;
-/* the count table: a word per kind, 4 bytes apart (0x66E5BE) */
-constexpr uint32_t kCountTable = 0x0066E5BEu;
+/* the step table: 4 bytes per step, the signed dx and dy first (0x66E6EC, the table of WalkTables::Spiral); the name is by use */
+inline int8_t &StepDx(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step); }
+inline int8_t &StepDy(uint32_t step) { return GAME_VAR(int8_t, 0x0066E6ECu + 4u * step + 1u); }
+/* the count table: a word per kind, 4 bytes apart (0x66E5BE, the table that CFogging::SightRingCount also reads); name by use */
+inline uint16_t &CountForKind(uint32_t kind) { return GAME_VAR(uint16_t, 0x0066E5BEu + 4u * kind); }
 
 } /* namespace */
 
@@ -24,7 +25,7 @@ void SpiralSearch::Init(int32_t startX, int32_t startY, uint32_t kind)
     index = 0;
     x = startX;
     y = startY;
-    count = GAME_VAR(uint16_t, kCountTable + 4u * kind);
+    count = CountForKind(kind);
 }
 
 /* 0x51E360 (cdecl, one stack argument; plain ret): the word of the cell is the object id; the id when that object is
@@ -53,8 +54,8 @@ uint32_t SpiralSearch::Step(game::simulation::ObjectBase **found)
         int32_t cellY = 0;
         for (;;) {
             const int32_t step = index;
-            cellX = startX + GAME_VAR(int8_t, kStepTable + 4u * static_cast<uint32_t>(step));
-            cellY = startY + GAME_VAR(int8_t, kStepTable + 4u * static_cast<uint32_t>(step) + 1u);
+            cellX = startX + StepDx(static_cast<uint32_t>(step));
+            cellY = startY + StepDy(static_cast<uint32_t>(step));
             index = step + 1;
             if (static_cast<uint32_t>(cellX) < static_cast<uint32_t>(size) &&
                 static_cast<uint32_t>(cellY) < static_cast<uint32_t>(size))

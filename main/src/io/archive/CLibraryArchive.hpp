@@ -127,7 +127,17 @@ public:
     /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
     int OpenFile(const char *name, uint32_t size);
 
-    uint8_t head[0x0C];
+    /* the nodes of the three lists at the head of the object. Only their release (0x59CC20) is known: the strings each
+     * frees and where its link is; the names say that and no more */
+    struct ThreeStringNode { char *strings[3]; uint32_t unknown; ThreeStringNode *next; };
+    struct TwoStringNode { char *strings[2]; uint32_t unknown; TwoStringNode *next; };
+    struct OneStringNode { char *string; uint32_t unknown[4]; OneStringNode *next; };
+    /* 0x59cc20 (thiscall, no arguments, plain ret): frees the three lists, each node's strings before the node */
+    void ReleaseNodeLists();
+
+    ThreeStringNode *threeStringNodes; /* +0x00 */
+    TwoStringNode *twoStringNodes;     /* +0x04 */
+    OneStringNode *oneStringNodes;     /* +0x08 */
     uint32_t nextKey;      /* +0x0C: the next key (-1: none yet) */
     uint32_t openLimit;    /* +0x10 */
     uint32_t libCount;     /* +0x14 */
@@ -147,6 +157,7 @@ int CC_THISCALL S4R_CLibraryArchive_Mount(io::archive::CLibraryArchive *self, co
 io::archive::CLibraryArchive *CC_THISCALL S4R_CLibraryArchive_Init(io::archive::CLibraryArchive *self, int32_t slotCount);
 void CC_THISCALL S4R_CLibraryArchive_CloseAll(io::archive::CLibraryArchive *self);
 void CC_THISCALL S4R_CLibraryArchive_ClearTables(io::archive::CLibraryArchive *self);
+void CC_THISCALL S4R_CLibraryArchive_ReleaseNodeLists(io::archive::CLibraryArchive *self);
 io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(io::archive::CLibraryArchive *self, const char *name);
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(io::archive::CLibraryArchive *self, io::archive::SArchiveDir *dir, const char *name, const io::archive::SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(io::archive::CLibraryArchive *self);

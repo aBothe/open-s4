@@ -672,7 +672,7 @@ void CC_THISCALL S4R_CFogging_Destruct(CFogging *self) { self->Destruct(); }
    (dx, dy, level). Each cell is lowered to the entry's level only when its primary level is higher. */
 void CFogging::Spread(int x, int y)
 {
-    const int count = GAME_VAR(uint16_t, 0x0066E5D6);
+    const int count = SpreadCount();
     const int W = (::game::map::Landscape::Get().Size());
     for (int k = 0; k < count; k++) {
         const int8_t *entry = game::movement::WalkTables::Spiral() + 4 * (k + 1);
@@ -714,9 +714,9 @@ void CFogging::Stamp(int x, int y, uint32_t level)
 
     /* the 19 neighbours of the table at 0x66E6EC (dx at +0, dy at +1 of each four-byte entry) */
     for (uint32_t n = 0; n < 19; n++) {
-        const uint32_t entry = 0x0066E6ECu + 4u * n;
-        const int nx = x + GAME_VAR(int8_t, entry);
-        const int ny = y + GAME_VAR(int8_t, entry + 1);
+        const int8_t *const step = game::movement::WalkTables::Spiral() + 4 * n;
+        const int nx = x + step[0];
+        const int ny = y + step[1];
         const int nIndex = W * ny + nx;
         const uint8_t nb = cellLevels[nIndex];
         if ((nb & 7) == 0)
@@ -741,13 +741,13 @@ void CFogging::Stamp(int x, int y, uint32_t level)
 void CFogging::SightRing(int x, int y, uint32_t ring)
 {
     const int W = (::game::map::Landscape::Get().Size());
-    const uint32_t count = GAME_VAR(uint16_t, 0x0066E5BE + 4u * ring);
+    const uint32_t count = SightRingCount(ring);
 
     /* the clearing pass: count + 1 entries from 0x66E6EC (dx at +0, dy at +1) */
     for (uint32_t k = 0; k <= count; k++) {
-        const uint32_t entry = 0x0066E6ECu + 4u * k;
-        const int nx = x + GAME_VAR(int8_t, entry);
-        const int ny = y + GAME_VAR(int8_t, entry + 1);
+        const int8_t *const step = game::movement::WalkTables::Spiral() + 4 * k;
+        const int nx = x + step[0];
+        const int ny = y + step[1];
         if ((uint32_t)nx < (uint32_t)W && (uint32_t)ny < (uint32_t)W) {
             uint8_t *cell = &cellLevels[W * ny + nx];
             if ((*cell & 0x38) != 0)
@@ -759,14 +759,14 @@ void CFogging::SightRing(int x, int y, uint32_t ring)
     uint8_t level = 0;
     for (uint32_t m = ring + 1; m <= ring + 6; m++) {
         level = (uint8_t)(level + 8);
-        const uint32_t countM = GAME_VAR(uint16_t, 0x0066E5BE + 4u * m);
-        const uint32_t countPrev = GAME_VAR(uint16_t, 0x0066E5BE + 4u * (m - 1));
+        const uint32_t countM = SightRingCount(m);
+        const uint32_t countPrev = SightRingCount(m - 1);
         if (countPrev > countM)
             continue;
         for (uint32_t j = countPrev; j <= countM; j++) {
-            const uint32_t entry = 0x0066E6EDu + 4u * j;
-            const int nx = x + GAME_VAR(int8_t, entry - 1);
-            const int ny = y + GAME_VAR(int8_t, entry);
+            const int8_t *const step = game::movement::WalkTables::Spiral() + 4 * j;
+            const int nx = x + step[0];
+            const int ny = y + step[1];
             if ((uint32_t)nx < (uint32_t)W && (uint32_t)ny < (uint32_t)W) {
                 uint8_t *cell = &cellLevels[W * ny + nx];
                 if (level < (*cell & 0x38))
@@ -911,7 +911,7 @@ void CFogging::ClearSectorLevels()
        0x681E20, set at start-up from the map width) that are above 1 to 1; when one changed, the table entries from
        index 6 (0x66E708 on, while below the count) lower the cells around the cell to their level. The neighbours are
        not bounds checked, as in the original. */
-    const int count = GAME_VAR(uint16_t, 0x0066E5D6);
+    const int count = SpreadCount();
     for (int r = 0; r < B; r++) {
         for (int c = 0; c < B; c++) {
             const uint8_t block = CTiling::BlockOwnerByte(128u * (uint32_t)r + 2u * (uint32_t)c);

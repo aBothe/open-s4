@@ -26,6 +26,22 @@
 #include "util/Ftol.hpp"
 #include "msvc6_crt.h"
 
+namespace {
+
+/* the globals of the menu rows and the wait countdown. Names are by use (no string or RTTI names them): */
+/* the flags of the last SelectMenuButtons call (0xA30C90, written only there in the rebuilt code) */
+inline uint32_t &MenuButtonFlags() { return GAME_VAR(uint32_t, 0x00A30C90); }
+/* the scroll position given to CMenuItemList::Refresh by the row functions (0xA30C84) */
+inline int32_t &MenuScrollPosition() { return GAME_VAR(int32_t, 0x00A30C84); }
+/* the font word of menu row k, controls 0x3BE + k (0xA18284, 0xA18294, 0xA182A4, 0xA182B4) */
+inline int32_t &MenuRowFont(unsigned k) { return GAME_VAR(int32_t, 0x00A18284 + 0x10 * k); }
+/* the wait dialog's countdown: non-zero picks the countdown from the start tick (guess: a flag) (0xA18224) */
+inline uint8_t &WaitCountdownActive() { return GAME_VAR(uint8_t, 0x00A18224); }
+/* the countdown's start value in seconds (0xA18228) */
+inline int32_t &WaitCountdownStart() { return GAME_VAR(int32_t, 0x00A18228); }
+
+} /* namespace */
+
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -176,7 +192,7 @@ void CGuiEventHandler::SelectMenuButtons(uint32_t flags)
     Gui().SelectControl(0, 0x268, ((flags >> 1) & 1) != 0);
     Gui().SelectControl(0, 0x267, ((flags >> 2) & 1) != 0);
     Gui().SelectControl(0, 0x269, ((flags >> 3) & 1) != 0);
-    GAME_VAR(uint32_t, 0x00A30C90) = flags;
+    MenuButtonFlags() = flags;
 }
 
 namespace {
@@ -200,7 +216,7 @@ bool CGuiEventHandler::ShowMenuRows3()
     const int32_t dialog = MenuDialog();
     const CMenuItemList::Row rows[3] = {{dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}};
     SetMenuRows(3, rows);
-    CMenuItemList::Instance().Refresh(GAME_VAR(int32_t, 0x00A30C84));
+    CMenuItemList::Instance().Refresh(MenuScrollPosition());
     Gui().RenderGui();
     Gui().SetControlVisibility(dialog, 0x3C9, true);
     Gui().SelectControl(dialog, 0x3C9, true);
@@ -218,7 +234,7 @@ bool CGuiEventHandler::ShowMenuRows4()
     const CMenuItemList::Row rows[4] = {
         {dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}, {dialog, 0x3C1, 0x3C5, 0}};
     SetMenuRows(4, rows);
-    CMenuItemList::Instance().Refresh(GAME_VAR(int32_t, 0x00A30C84));
+    CMenuItemList::Instance().Refresh(MenuScrollPosition());
     return true;
 }
 
@@ -227,8 +243,7 @@ bool CGuiEventHandler::ShowMenuRows4()
  * the font 10 (flag set) or 9 (flag clear). */
 void CGuiEventHandler::SetMenuFonts(uint32_t control, uint8_t large)
 {
-    const int32_t fonts[4] = {GAME_VAR(int32_t, 0x00A18284), GAME_VAR(int32_t, 0x00A18294), GAME_VAR(int32_t, 0x00A182A4),
-                              GAME_VAR(int32_t, 0x00A182B4)};
+    const int32_t fonts[4] = {MenuRowFont(0), MenuRowFont(1), MenuRowFont(2), MenuRowFont(3)};
     const int32_t font = (large != 0) ? 10 : 9;
     int32_t wanted = 0;
     if (control - 0x3BE <= 3)
@@ -358,8 +373,8 @@ void CGuiEventHandler::UpdateWaitText(uint32_t tick)
 {
     const int32_t t = static_cast<int32_t>(tick);
     int32_t value;
-    if (GAME_VAR(uint8_t, 0x00A18224) != 0) {
-        value = CountdownTicks(GAME_VAR(int32_t, 0x00A18228), t);
+    if (WaitCountdownActive() != 0) {
+        value = CountdownTicks(WaitCountdownStart(), t);
         if (value < 0)
             value = 0;
         if (value < 60) {

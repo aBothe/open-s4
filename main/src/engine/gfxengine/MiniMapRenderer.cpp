@@ -180,13 +180,13 @@ uint16_t MiniMapRenderer::TerrainPixel(const uint8_t *cell)
         blue = Clamp(blue);
     }
     /* red and green use the negative constants and are subtracted from blue */
-    const float &minus5 = GAME_VAR(float, 0x18C337A4); /* -31/255 */
-    const float &minus6 = GAME_VAR(float, 0x18C337A0); /* -63/255 */
-    const float &plus5 = GAME_VAR(float, 0x18C331A4);  /* 31/255 */
+    const float &negThirtyOne = NegativeThirtyOneOver255(); /* -31/255 */
+    const float &negSixtyThree = NegativeSixtyThreeOver255(); /* -63/255 */
+    const float fiveBitScale = HicolColour::FiveBitScale();  /* 31/255 */
     const bool is555 = DeviceQueries::ColourClass() == 1;
-    const uint32_t r = ChannelWord(red, minus5);
-    const uint32_t g = ChannelWord(green, is555 ? minus5 : minus6);
-    const uint32_t b = ChannelWord(blue, plus5);
+    const uint32_t r = ChannelWord(red, negThirtyOne);
+    const uint32_t g = ChannelWord(green, is555 ? negThirtyOne : negSixtyThree);
+    const uint32_t b = ChannelWord(blue, fiveBitScale);
     return static_cast<uint16_t>(b - (((r << (is555 ? 5 : 6)) + g) << 5));
 }
 

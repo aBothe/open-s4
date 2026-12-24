@@ -95,6 +95,10 @@ public:
     /* 0x599CB0 (thiscall, one stack argument: the flags; ret 4; returns this): the scalar deleting destructor of VTBL_ConfigManagerBase
        (0x604EAC): stores that vtable, then game_delete when bit 0 of the flags is set */
     CConfigManager *ScalarDeleting(uint8_t flags);
+    /* 0x5963C0 (virtual slot 0 of VTBL_ConfigManager 0x604EF0; thiscall, one stack argument: the flags; ret 4; returns this): the
+       scalar deleting destructor: the body 0x596270 (thiscall, no arguments, ret 0; stores VTBL_ConfigManager, then destroys the
+       list and the map; called by address), then game_delete when bit 0 of the flags is set */
+    CConfigManager *DeletingDtor(uint8_t flags);
     /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store, stores VTBL_ConfigManagerBase (0x604EAC) and nothing else */
     void SetVtableOnly();
     void *GetEntry(const char *sec, const char *key)
@@ -117,6 +121,10 @@ public:
     {
         return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
     }
+    /* the body of virtual slot 16 (0x5966F0; the hook S4R_CConfigManager_LoadFile): builds the 0x18-byte string temporary of the
+       original frame (ctor 0x5A2D50 from the path), calls 0x596A70 (thiscall, the name object and the section; ret 8; the core of
+       the load, not rebuilt) inside a catch(...) that returns false, then destroys the temporary (0x5A2FC0) */
+    bool LoadFileImpl(const char *path, const char *section);
 };
 
 static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
@@ -136,6 +144,8 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */
+config::CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(config::CConfigManager *self, uint8_t flags); /* 0x5963C0 */
+bool CC_THISCALL S4R_CConfigManager_LoadFile(config::CConfigManager *self, const char *path, const char *section); /* 0x5966F0 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */
 

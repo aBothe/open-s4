@@ -100,6 +100,14 @@ uint16_t *AnsiToBstr(const char *src, uint16_t *wide)
     return reinterpret_cast<uint16_t *>(engine::winapi::oleaut32::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
 }
 
+/* words of the listing that ResetGlobals clears and that no other rebuilt function reads (names by use; no string or RTTI
+ * names them, and the listing shows no reader of them in the rebuilt code) */
+inline int &StateWord058() { return GAME_VAR(int, 0x19C0A058); }
+inline int &StateWord060() { return GAME_VAR(int, 0x19C0A060); }
+inline int &StateWord064() { return GAME_VAR(int, 0x19C0A064); }
+inline int &StateWord068() { return GAME_VAR(int, 0x19C0A068); }
+inline int &StateWordB4() { return GAME_VAR(int, 0x19C0A0B4); }
+
 } /* namespace */
 
 /* 0x19C01120 (stdcall, no arguments; ret 0): mov eax, 0x69 */
@@ -491,16 +499,16 @@ void RebuiltMapAccess::ResetGlobals()
     for (unsigned i = 0; i < 4; i++)
         DescriptionText(i) = NULL;
     IsEditor() = 0;
-    GAME_VAR(int, 0x19C0A0A4) = 0;
+    MapProperty() = 0;
     IsCampaign() = 0;
-    GAME_VAR(int, 0x19C0A0B4) = 0;
+    StateWordB4() = 0;
     FlagB0() = 0;
     FlagAC() = 0;
-    GAME_VAR(int, 0x19C0A058) = 0;
+    StateWord058() = 0;
     ChecksumB() = 0;
-    GAME_VAR(int, 0x19C0A060) = 0;
-    GAME_VAR(int, 0x19C0A064) = 0;
-    GAME_VAR(int, 0x19C0A068) = 0;
+    StateWord060() = 0;
+    StateWord064() = 0;
+    StateWord068() = 0;
 }
 
 /* 0x19C023D0: see the header. The decoder is io::PackedDecoder (the exe's code: 0x19C030D0 / 0x19C052D0 / 0x19C053A0 /

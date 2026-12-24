@@ -8,27 +8,28 @@
 
 namespace game::map {
 
-void CTilingBlock::Build(int32_t a0, int32_t a1)
+void CTilingBlock::Build(int32_t blockX, int32_t blockY)
 {
-    const uint32_t argFlags = ((((uint32_t)a1 & 0x10u) << 1) | ((uint32_t)a0 & 0x10u)) << 18;
-    words[0] = (uint32_t)a0;
-    words[1] = (uint32_t)a1;
+    const uint32_t argFlags = ((((uint32_t)blockY & 0x10u) << 1) | ((uint32_t)blockX & 0x10u)) << 18;
+    words[0] = (uint32_t)blockX;
+    words[1] = (uint32_t)blockY;
     words[2] = 0;
     words[3] = 0;
     words[4] = 0;
     words[5] = 0;
 
-    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
+    const uint32_t width = static_cast<uint32_t>(game::map::CTiling::GridWidth());
     const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
-    const uint32_t *const kinds = GAME_VAR(const uint32_t *, 0x009A413C);
-    const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, game::map::CTiling::kCellFlags);
+    /* the cell records (4 bytes per cell): byte +1 is the kind of the cell */
+    const uint8_t *const cellRecords = game::map::CTiling::CellRecordTable();
+    const uint8_t *const flagsOfTile = game::map::CTiling::CellFlagTable();
     const uint16_t *const bits = game::map::Landscape::Get().ShipWords();
 
     for (uint32_t row = 0; row < 16; ++row) {
         for (uint32_t column = 0; column < 16; ++column) {
-            const uint32_t tile = ((uint32_t)a1 + row) * width + (uint32_t)a0 + column;
+            const uint32_t tile = ((uint32_t)blockY + row) * width + (uint32_t)blockX + column;
             const uint32_t owner = game::map::TileRecord::At(ids[tile]).OwningPlayer();
-            const uint8_t kind = reinterpret_cast<const uint8_t *>(kinds)[4u * tile + 1u];
+            const uint8_t kind = cellRecords[4u * tile + 1u];
             const uint32_t kindBits = (uint32_t)Landscape::KindFlags((uint32_t)kind) << 28;
             uint32_t cell = kindBits | (0x10u << owner) | owner | argFlags;
             const uint32_t slot = 6u + 16u * row + column;
@@ -55,34 +56,37 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     }
 }
 
-void CTilingBlock::BuildFlagged(int32_t a0, int32_t a1)
+void CTilingBlock::BuildFlagged(int32_t blockX, int32_t blockY)
 {
-    const uint32_t flagBits = (((((uint32_t)a1 & 0x10u) | 0x100u) << 1) | ((uint32_t)a0 & 0x10u)) << 18;
-    words[0] = (uint32_t)a0;
-    words[1] = (uint32_t)a1;
+    const uint32_t flagBits = (((((uint32_t)blockY & 0x10u) | 0x100u) << 1) | ((uint32_t)blockX & 0x10u)) << 18;
+    words[0] = (uint32_t)blockX;
+    words[1] = (uint32_t)blockY;
     words[2] = 0;
     words[3] = 0;
     words[4] = 0;
     words[5] = 0;
 
-    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
-    const uint8_t *const flags = GAME_VAR(const uint8_t *, game::map::CTiling::kCellFlags);
+    const uint32_t width = static_cast<uint32_t>(game::map::CTiling::GridWidth());
+    const uint8_t *const flags = game::map::CTiling::CellFlagTable();
 
     for (uint32_t row = 0; row < 16; ++row) {
         bool previousNeg = true; /* the flag al of the original: set at the start of each row */
         for (uint32_t column = 0; column < 16; ++column) {
-            const uint32_t tile = ((uint32_t)a1 + row) * width + (uint32_t)a0 + column;
+            const uint32_t tile = ((uint32_t)blockY + row) * width + (uint32_t)blockX + column;
             const uint32_t slot = 6u + 16u * row + column;
             bool neg = (flags[tile] & 1u) != 0;
             if (!neg) {
                 if (previousNeg) {
-                    for (uint32_t addr = 0x0083DAE0u; addr < 0x0083DB28u && !neg; addr += 4u) {
-                        const uint32_t off = GAME_VAR(uint32_t, addr);
+                    /* the offset table entries 1 .. 18 (byte offsets 4 .. 0x48), in order */
+                    for (uint32_t entryOffset = 4u; entryOffset < 0x4Cu && !neg; entryOffset += 4u) {
+                        const uint32_t off = static_cast<uint32_t>(game::map::CTiling::NeighbourOffset19(entryOffset));
                         neg = (flags[tile + off] & 1u) != 0;
                     }
                 } else {
-                    for (uint32_t addr = 0x005F91A0u; addr < 0x005F91B4u && !neg; addr += 4u) {
-                        const uint32_t off = GAME_VAR(uint32_t, 0x0083DADCu + 4u * GAME_VAR(uint32_t, addr));
+                    /* the five indices at 0x5F91A0 (byte offsets 0 .. 0x10); each selects an entry of the offset table */
+                    for (uint32_t indexOffset = 0u; indexOffset < 0x14u && !neg; indexOffset += 4u) {
+                        const uint32_t off = static_cast<uint32_t>(
+                            game::map::CTiling::NeighbourOffset19(4u * game::map::CTiling::NeighbourSlotIndex(indexOffset)));
                         neg = (flags[tile + off] & 1u) != 0;
                     }
                 }
@@ -249,13 +253,13 @@ void CTilingBlock::LabelComponents()
     }
 }
 
-void CTilingBlock::Join(int32_t p1, int32_t p2)
+void CTilingBlock::Join(int32_t joining, int32_t target)
 {
-    const int32_t ra = Word(0x818u + 4u * (uint32_t)p2);
-    const int32_t rb = Word(0x818u + 4u * (uint32_t)p1);
+    const int32_t ra = Word(0x818u + 4u * (uint32_t)target);
+    const int32_t rb = Word(0x818u + 4u * (uint32_t)joining);
     if (rb < 0) {
-        Word(0x818u + 4u * (uint32_t)p1) = ra;
-        ListPush(ra, p1);
+        Word(0x818u + 4u * (uint32_t)joining) = ra;
+        ListPush(ra, joining);
         return;
     }
     if (ra == rb) {
@@ -282,7 +286,7 @@ void CTilingBlock::Join(int32_t p1, int32_t p2)
 void CTilingBlock::Publish(uint32_t pass)
 {
     CTilingBlock *const block = Instance();
-    block->AssignIndices(GAME_VAR(uint32_t, 0x00869D3Cu) + 1u);
+    block->AssignIndices(CTiling::TileCount() + 1u);
     game::map::CTiling::ReserveTiles(Word(0x8C18u));
 
     const int32_t blockX = Word(0);
@@ -321,8 +325,8 @@ void CTilingBlock::Publish(uint32_t pass)
         const int32_t xCentre = (packed & 0xFFFFF) / count;
         const uint32_t pos = static_cast<uint32_t>(xCentre) + static_cast<uint32_t>(blockX) + (static_cast<uint32_t>(yCentre) << 16);
 
-        /* the kind of the entry: the table at 0x8352D8 indexed by the first item of its list (+0xC1C + 0x100 * i) */
-        const uint32_t kind = GAME_VAR(uint32_t, 0x008352D8u + 4u * static_cast<uint32_t>(Word(0xC1Cu + 0x100u * item)));
+        /* the kind of the entry: the value at +0xA18 + 4 * k, k the first item of its list (+0xC1C + 0x100 * i) */
+        const uint32_t kind = static_cast<uint32_t>(Word(0xA18u + 4u * static_cast<uint32_t>(Word(0xC1Cu + 0x100u * item))));
         const int32_t value = Word(0x8C1Cu + 4u * item);
         const uint32_t found = game::map::CTiling::FindNeighbour(pos, value, pass);
 
@@ -335,15 +339,15 @@ void CTilingBlock::Publish(uint32_t pass)
 
 } // namespace game::map
 
-void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
+void CC_THISCALL S4R_CTilingBlock_Build(game::map::CTilingBlock *self, int32_t blockX, int32_t blockY)
 {
-    self->Build(a0, a1);
+    self->Build(blockX, blockY);
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t a0, int32_t a1)
+void CC_THISCALL S4R_CTilingBlock_BuildFlagged(game::map::CTilingBlock *self, int32_t blockX, int32_t blockY)
 {
-    self->BuildFlagged(a0, a1);
+    self->BuildFlagged(blockX, blockY);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -353,9 +357,9 @@ void CC_THISCALL S4R_CTilingBlock_AssignIndices(game::map::CTilingBlock *self, u
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t p1, int32_t p2)
+void CC_THISCALL S4R_CTilingBlock_Join(game::map::CTilingBlock *self, int32_t joining, int32_t target)
 {
-    self->Join(p1, p2);
+    self->Join(joining, target);
     S4R_NO_TAIL_JUMP();
 }
 

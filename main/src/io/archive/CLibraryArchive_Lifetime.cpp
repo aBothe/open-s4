@@ -7,7 +7,7 @@
  *   (the first slot made is the newest, +0x1B8; the last made is the oldest, +0x1B4; newer at +4, older at +8), the
  *   bucket table is cleared, and ClearTables runs. Returns this.
  *   CloseAll (0x59BD10) unmaps the views of the libraries (UnmapViewOfFile, CloseHandle of the mapping), then calls
- *   ReleaseNodeLists (0x59CC20, still original: its three node lists at +0x00, +0x04 and +0x08 are not named), then
+ *   ReleaseNodeLists (0x59CC20: the three node lists at +0x00, +0x04 and +0x08), then
  *   ClearTables, and deletes the slots from the newest to the oldest.
  *   ClearTables (0x59D5F0) closes the library handles (0 is skipped, -1 is not closed), frees the names, the library
  *   array, the directories with their names and files, the directory array, the open nodes (with their data), sets the
@@ -28,22 +28,15 @@ using io::archive::SArchiveLib;
 using io::archive::SArchiveOpen;
 using io::archive::SArchiveSlot;
 
-namespace {
-
-/* 0x59cc20 (thiscall, no arguments, ret 0): frees the three node lists at +0x00, +0x04 and +0x08; still original */
-constexpr uintptr_t kReleaseNodeListsAddr = 0x0059CC20;
-using ReleaseNodeListsFn = void(CC_THISCALL *)(CLibraryArchive *);
-
-}
-
 namespace io {
 namespace archive {
 
 /* 0x59bc40: the empty state and the slot cache (see the file comment) */
 CLibraryArchive *CLibraryArchive::Init(int32_t slotCount)
 {
-    for (size_t i = 0; i < sizeof(head); i++)
-        head[i] = 0;
+    threeStringNodes = nullptr;
+    twoStringNodes = nullptr;
+    oneStringNodes = nullptr;
     nextKey = 0;
     openLimit = slotCount >= 2 ? (uint32_t)slotCount : 4u;
     libCount = 0;
@@ -83,6 +76,28 @@ CLibraryArchive *CLibraryArchive::Init(int32_t slotCount)
     return this;
 }
 
+/* 0x59cc20 */
+void CLibraryArchive::ReleaseNodeLists()
+{
+    while (ThreeStringNode *node = threeStringNodes) {
+        threeStringNodes = node->next;
+        for (char *string : node->strings)
+            ::operator delete(string);
+        ::operator delete(node);
+    }
+    while (TwoStringNode *node = twoStringNodes) {
+        twoStringNodes = node->next;
+        for (char *string : node->strings)
+            ::operator delete(string);
+        ::operator delete(node);
+    }
+    while (OneStringNode *node = oneStringNodes) {
+        oneStringNodes = node->next;
+        ::operator delete(node->string);
+        ::operator delete(node);
+    }
+}
+
 /* 0x59bd10: the views are unmapped and their mappings closed, then the node lists, the tables and the slots are freed */
 void CLibraryArchive::CloseAll()
 {
@@ -94,7 +109,7 @@ void CLibraryArchive::CloseAll()
             lib.view = nullptr;
         }
     }
-    ((ReleaseNodeListsFn)kReleaseNodeListsAddr)(this);
+    ReleaseNodeLists();
     ClearTables();
     while (slotNewest) {
         SArchiveSlot *node = slotNewest;
@@ -166,6 +181,11 @@ void CLibraryArchive::ClearTables()
 /* hook entry points (thiscall, the object in ECX) */
 CLibraryArchive *CC_THISCALL S4R_CLibraryArchive_Init(CLibraryArchive *self, int32_t slotCount) { return self->Init(slotCount); }
 void CC_THISCALL S4R_CLibraryArchive_CloseAll(CLibraryArchive *self) { self->CloseAll(); }
+void CC_THISCALL S4R_CLibraryArchive_ReleaseNodeLists(CLibraryArchive *self)
+{
+    self->ReleaseNodeLists();
+    S4R_NO_TAIL_JUMP();
+}
 void CC_THISCALL S4R_CLibraryArchive_ClearTables(CLibraryArchive *self) { self->ClearTables(); }
 
 }
