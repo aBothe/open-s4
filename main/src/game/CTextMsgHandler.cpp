@@ -486,7 +486,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
         }
     }
     last = SMessageVector::Instance().last;
-    unsigned type = (::config::CConfigManager::PopupAllMsgs() != 0 || (char)force != 0) ? 0x268 : 0x267;
+    unsigned type = (::config::CConfigManager::PopupAllMsgs() != 0 || (char)force != 0) ? engine::EvnEventType::kMessageLinePopup : engine::EvnEventType::kMessageLineRefresh;
     if (cur != last) {
         int id = (*cur)->textId;
         if (id == 0x8D5)
@@ -502,19 +502,19 @@ void CTextMsgHandler::Refresh(int force, int byte2)
 bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
 {
     switch (ev->type) {
-    case 0x1771:
+    case engine::EvnEventType::kMessageActivate:
         Activate((int)ev->wParam);
         return true;
-    case 0x15:
+    case engine::EvnEventType::kTick:
         if (++MsgTickCount() >= 0x14) {
             MsgTickCount() = 0;
             Age();
         }
         return false;
-    case 0x1773:
+    case engine::EvnEventType::kMessageRefresh:
         Refresh(0, 0);
         return true;
-    case 0x1774:
+    case engine::EvnEventType::kMessagePurgeUnclassified:
         PurgeUnclassified();
         return true;
     }

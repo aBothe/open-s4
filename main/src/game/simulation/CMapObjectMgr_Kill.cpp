@@ -54,11 +54,11 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         return;
     o->serial |= 0x20000000;
 
-    if (o->HasFlag(ObjectFlags::Bit24))
+    if (o->HasFlag(ObjectFlags::UnderConstruction))
         o->AddFlag(ObjectFlags::SettlerTask);
     else
         o->RemoveFlag(ObjectFlags::SettlerTask);
-    o->RemoveFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+    o->RemoveFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
     o->AddFlag(ObjectFlags::OutOfAction);
 
     if (o->IsListed())

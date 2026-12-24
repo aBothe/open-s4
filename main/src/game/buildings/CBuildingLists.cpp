@@ -1622,7 +1622,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
             return id; /* the original leaves the loop with eax = this id */
         }
         const auto *const building = static_cast<const game::simulation::CBuilding *>(obj);
-        if (building->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
+        if (building->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             const int32_t point = building->point4C;
             const int32_t width = GAME_VAR(int32_t, 0x006829A8);
             const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(point >> 16) * static_cast<uint32_t>(width) +

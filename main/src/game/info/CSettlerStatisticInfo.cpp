@@ -124,7 +124,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
     }
     DwordAtStat(r, 0x04) = 0x1D;
 
-    const unsigned type = flagByte != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = flagByte != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
     uint32_t result = 0;

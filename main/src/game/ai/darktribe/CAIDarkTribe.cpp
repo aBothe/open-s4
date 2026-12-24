@@ -184,7 +184,7 @@ bool CAIDarkTribe::Slot5(uint32_t type)
     uint32_t result = FindBuildCell();
     if (result == 0)
         return false;
-    engine::CEvn_Logic ev(0x13A1, type, player);
+    engine::CEvn_Logic ev(engine::EvnEventType::kConstructBuilding, type, player);
     ev.lParam = result;
     game::net::CNetGame::Current()->Send(&ev);
     return true;
@@ -1067,7 +1067,7 @@ void CAIDarkTribe::RequestManakopterHall()
     if (site == 0)
         return;
 
-    engine::CEvn_Logic ev(0x13A1, 0x50, player);
+    engine::CEvn_Logic ev(engine::EvnEventType::kConstructBuilding, 0x50, player);
     ev.lParam = site;
     game::net::CNetGame::Current()->Send(&ev);
 }

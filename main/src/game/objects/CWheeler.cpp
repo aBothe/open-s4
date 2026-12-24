@@ -46,7 +46,7 @@ game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
     }
 
     StoreMoverRecord(record, 4);
-    if (HasFlag(ObjectFlags::Bit24)) {
+    if (HasFlag(ObjectFlags::UnderConstruction)) {
         StoreProgress(record);
     }
     MarkSelection(record, 0x49, 0x5A);

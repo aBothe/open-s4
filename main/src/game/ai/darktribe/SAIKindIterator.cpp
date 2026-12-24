@@ -38,7 +38,7 @@ void *SAIKindIterator::Next()
         if (id == 0)
             break;
         const game::simulation::ObjectBase *candidate = game::simulation::CObjectList::Instance()[id];
-        if (candidate->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25))
+        if (candidate->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25))
             break;
     }
     current = id;
@@ -51,7 +51,7 @@ void *SAIKindIterator::KeepOrNext()
 {
     if (current != 0) {
         const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[current];
-        if (!object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25))
+        if (!object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25))
             return Next();
     }
     return reinterpret_cast<void *>(static_cast<uintptr_t>(current));

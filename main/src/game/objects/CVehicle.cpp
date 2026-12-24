@@ -332,7 +332,7 @@ void game::simulation::CVehicle::DecrementCounter(uint32_t kind)
 void game::simulation::CVehicle::ResetCounters()
 {
     this->RemoveFlag(ObjectFlags::Bit25);
-    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit24);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::UnderConstruction);
     word78 = 0;
     word80 = 0;
 
@@ -398,7 +398,7 @@ void game::simulation::CVehicle::LogicUpdate()
 {
     AdvanceMotion();
 
-    if (this->HasNoFlag(ObjectFlags::Bit24)) {
+    if (this->HasNoFlag(ObjectFlags::UnderConstruction)) {
         flags64 = 8;
         turnDistance = 0;
         stepRemaining = 0;
@@ -437,7 +437,7 @@ void game::simulation::CVehicle::RelinkRoleAndNotify()
 
     game::simulation::UnlinkFromBucket(table, owner, word0C, objId);
 
-    this->RemoveFlag(ObjectFlags::Bit24);
+    this->RemoveFlag(ObjectFlags::UnderConstruction);
 
     /* the 6-byte record of the bucket (arg2 + 6 * owner): counter A drops to zero, counter B rises */
     uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16);

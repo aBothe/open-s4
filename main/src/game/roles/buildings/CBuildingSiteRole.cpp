@@ -251,37 +251,37 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
     vtable = SITE_VTABLE;
     field17C = 0;
     gridSlot = -1;
-    field184 = 0;
-    field188 = 0;
-    mode18C = 0;
-    counter18D = 0;
+    maxDiggers = 0;
+    cellsToLevel = 0;
+    siteMode = 0;
+    diggersOnSite = 0;
     /* byte18E is not written here (as the original) */
     byte18F = 0;
-    byte190 = 0;
-    counter191 = 0;
+    maxBuilders = 0;
+    buildersOnSite = 0;
     byte192 = 0;
-    need7 = 0;
-    delivered7 = 0;
-    need32 = 0;
-    delivered32 = 0;
-    need14 = 0;
-    delivered14 = 0;
-    field19C = 0;
-    field1A0 = 0;
-    field1A4 = 0;
+    boardsNeeded = 0;
+    boardsDelivered = 0;
+    stoneNeeded = 0;
+    stonesDelivered = 0;
+    goldNeeded = 0;
+    goldDelivered = 0;
+    workDone = 0;
+    workTotal = 0;
+    drawStep = 0;
     field1A8 = 0;
-    field1AC = 0;
-    pile7 = 0;
-    pile32 = 0;
-    pile14 = 0;
+    drawProgress = 0;
+    boardPile = 0;
+    stonePile = 0;
+    goldPile = 0;
     word1B6 = 0;
     flag1B8 = 0;
-    flag1B9 = 0;
-    flag1BA = 0;
-    flag1BB = 0;
-    flag1BC = 0;
+    diggerClaim = 0;
+    builderClaim = 0;
+    boardClaim = 0;
+    stoneClaim = 0;
     flag1BD = 0;
-    field1C0 = 1;
+    nextItem = 1;
     amount1C4 = 0.0f;
     return this;
 }
@@ -298,33 +298,33 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream
         ThrowSiteVersion();
     stream >> (&field17C);
     stream >> (&gridSlot);
-    stream >> (&field184);
-    stream >> (&field188);
-    ReadByteField(stream, &mode18C);
-    ReadByteField(stream, &counter18D);
+    stream >> (&maxDiggers);
+    stream >> (&cellsToLevel);
+    ReadByteField(stream, &siteMode);
+    ReadByteField(stream, &diggersOnSite);
     ReadByteField(stream, &byte18E);
     ReadByteField(stream, &byte18F);
-    ReadByteField(stream, &counter191);
+    ReadByteField(stream, &buildersOnSite);
     ReadByteField(stream, &byte192);
-    ReadByteField(stream, &delivered7);
-    ReadByteField(stream, &delivered32);
-    ReadByteField(stream, &delivered14);
-    stream >> (&field19C);
-    stream >> (&field1A0);
-    stream >> (&field1A4);
+    ReadByteField(stream, &boardsDelivered);
+    ReadByteField(stream, &stonesDelivered);
+    ReadByteField(stream, &goldDelivered);
+    stream >> (&workDone);
+    stream >> (&workTotal);
+    stream >> (&drawStep);
     stream >> (&field1A8);
-    stream >> (&field1AC);
-    stream >> (&pile7);
-    stream >> (&pile32);
-    stream >> (&pile14);
+    stream >> (&drawProgress);
+    stream >> (&boardPile);
+    stream >> (&stonePile);
+    stream >> (&goldPile);
     stream >> (&word1B6);
     ReadBoolField(stream, &flag1B8);
-    ReadBoolField(stream, &flag1B9);
-    ReadBoolField(stream, &flag1BA);
-    ReadBoolField(stream, &flag1BB);
-    ReadBoolField(stream, &flag1BC);
+    ReadBoolField(stream, &diggerClaim);
+    ReadBoolField(stream, &builderClaim);
+    ReadBoolField(stream, &boardClaim);
+    ReadBoolField(stream, &stoneClaim);
     ReadBoolField(stream, &flag1BD);
-    stream >> (&field1C0);
+    stream >> (&nextItem);
     amount1C4 = ReadFloatToken(stream);
     return this;
 }
@@ -364,7 +364,7 @@ void CBuildingSiteRole::Init(int unused)
 
 /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, empty */
 /* the type table record of the object (0x68CFB0, 848-byte records; index = kind * 83 + the object's byte +0x44): the record
-   goes to tableEntry, and its bytes +7, +3, +2 and +4 to byte190, need7, need32 and need14. Returns the record. */
+   goes to tableEntry, and its bytes +7, +3, +2 and +4 to maxBuilders, boardsNeeded, stoneNeeded and goldNeeded. Returns the record. */
 const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase *obj)
 {
     const game::RaceKind kind = obj->Race();
@@ -372,16 +372,16 @@ const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase 
     const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
     const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
     tableEntry = reinterpret_cast<void *>(entryAddress);
-    byte190 = entry[7];
-    need7 = entry[3];
-    need32 = entry[2];
-    need14 = entry[4];
+    maxBuilders = entry[7];
+    boardsNeeded = entry[3];
+    stoneNeeded = entry[2];
+    goldNeeded = entry[4];
     return entry;
 }
 
 /* 0x42B170 (thiscall, one argument: the object; ret 4): virtual slot 6. Clears amount1C4 and the delivered amounts, takes the
-   table record (SelectTableEntry), sets field1A8 from the helper 0x585FA0 (kind, 0x35, 2), sets field1A0 to 200 times the
-   sum of the needs and field1A4 to 0x1FFFE divided by field1A0, then the object's flags (+0x14, bit 0x2000000 cleared,
+   table record (SelectTableEntry), sets field1A8 from the helper 0x585FA0 (kind, 0x35, 2), sets workTotal to 200 times the
+   sum of the needs and drawStep to 0x1FFFE divided by workTotal, then the object's flags (+0x14, bit 0x2000000 cleared,
    0x1001000 set), targetId 0 and ownerId the object's id. Then PlaceCellsAndPiles (0x42CEE0, a member) and 0x470C70 (0x10 on the
    object), and the AI manager's slot 11 with (5, the object's group, the object's id, 0). The helpers are not rebuilt; they are
    called by address. */
@@ -389,20 +389,20 @@ void CBuildingSiteRole::Slot6(game::simulation::ObjectBase *obj)
 {
     amount1C4 = 0.0f;
     SelectTableEntry(obj);
-    delivered7 = 0;
-    delivered32 = 0;
-    delivered14 = 0;
+    boardsDelivered = 0;
+    stonesDelivered = 0;
+    goldDelivered = 0;
 
     const game::RaceKind kind = obj->Race();
     field1A8 = static_cast<int32_t>(S4R_GfxSettlerFrames(resources::CGfxManager::Current(), static_cast<int>(kind), 0x35u, 2));
 
-    const uint32_t needSum = static_cast<uint32_t>(need7) + static_cast<uint32_t>(need32) + static_cast<uint32_t>(need14);
+    const uint32_t needSum = static_cast<uint32_t>(boardsNeeded) + static_cast<uint32_t>(stoneNeeded) + static_cast<uint32_t>(goldNeeded);
     const int32_t divisor = static_cast<int32_t>(needSum * 200u);
-    field1A0 = divisor;
-    field1A4 = 0x1FFFE / divisor;
+    workTotal = divisor;
+    drawStep = 0x1FFFE / divisor;
 
     obj->RemoveFlag(ObjectFlags::Bit25);
-    obj->AddFlag(ObjectFlags::Bit12 | ObjectFlags::Bit24);
+    obj->AddFlag(ObjectFlags::Working | ObjectFlags::UnderConstruction);
     targetId = 0;
     ownerId = obj->id;
 
@@ -443,7 +443,7 @@ void CBuildingSiteRole::Slot9()
 }
 
 /* 0x42C3F0 (thiscall, no arguments; ret 0): virtual slot 8. The object is the table entry of ownerId (0x738A4C). With flag 0x1000
-   (Bit12) set: "BuildingSite %u stopped" is traced, the flag is cleared, a record {vptr 0x5C2524, 7, 0, ownerId, 0, 0} goes to the
+   (Working) set: "BuildingSite %u stopped" is traced, the flag is cleared, a record {vptr 0x5C2524, 7, 0, ownerId, 0, 0} goes to the
    helper 0x42C9E0 (on this), to 0x47A240 (ObjectIdList::NotifyEach on the object's list at +0x5C) and to 0x47A1D0 (on the same list);
    then the counters 0x18D and 0x191 are zeroed, the sector of the owner's cell is released by 0x49C8A0 (the sector from the
    record's high word, on the table at 0x7798A4), and 0x192 is zeroed. Without the flag: "BuildingSite %u started" is traced, a
@@ -455,9 +455,9 @@ void CBuildingSiteRole::Slot9()
 void CBuildingSiteRole::Slot8()
 {
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ownerId];
-    if (obj->HasFlag(ObjectFlags::Bit12)) {
+    if (obj->HasFlag(ObjectFlags::Working)) {
         S4R_Trace("BuildingSite %u stopped", static_cast<unsigned>(ownerId));
-        obj->RemoveFlag(ObjectFlags::Bit12);
+        obj->RemoveFlag(ObjectFlags::Working);
 
         uint32_t rec[6] = {0x005C2524u, 7u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
         ReleaseOwnerCellSectors();
@@ -465,8 +465,8 @@ void CBuildingSiteRole::Slot8()
         static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
         static_cast<game::simulation::ObjectIdList *>(list)->RemoveNotPilesAndNotify();
 
-        counter18D = 0;
-        counter191 = 0;
+        diggersOnSite = 0;
+        buildersOnSite = 0;
         const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord]; /* the array: 20 bytes per id at 0x9040FC */
@@ -479,7 +479,7 @@ void CBuildingSiteRole::Slot8()
         uint32_t rec[6] = {0x005C2524u, 8u, 0u, static_cast<uint32_t>(ownerId), 0u, 0u};
         void **vt = *reinterpret_cast<void ***>(obj);
         ((void (CC_THISCALL *)(void *, void *))vt[31])(obj, rec);
-        obj->AddFlag(ObjectFlags::Bit12);
+        obj->AddFlag(ObjectFlags::Working);
         obj->RegisterForLogicUpdate(1);
     }
 }
@@ -505,7 +505,7 @@ bool CBuildingSiteRole::CrushBuilding()
     const int32_t x = static_cast<int32_t>(pos & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(pos) >> 16;
 
-    if (mode18C == 2) {
+    if (siteMode == 2) {
         const int32_t slot = gridSlot + static_cast<int32_t>(obj->Player()) * 30;
         for (int32_t yi = 0; yi < 31; yi++) {
             for (int32_t xi = 0; xi < 31; xi++) {
@@ -568,7 +568,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     CBuildingSiteRole::StatRace() = static_cast<uint8_t>(obj->Race());
     CBuildingSiteRole::StatFlagB() = 1;
     game::simulation::ObjectBase *ownerObj = CObjectList::Instance()[ownerId];
-    CBuildingSiteRole::StatOwnerBit12() = ownerObj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    CBuildingSiteRole::StatOwnerBit12() = ownerObj->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     CBuildingSiteRole::StatFlag1B8() = flag1B8;
 
     const int8_t *entry = reinterpret_cast<const int8_t *>(tableEntry);
@@ -599,46 +599,46 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     CBuildingSiteRole::StatCellFlag() = static_cast<uint8_t>(ProgressPercent());
 
     /* the three gaps first (0x42D64D, 0x42D6C0, 0x42D731), then the three piles' amounts and slot 15 (0x42D7A4, 0x42D7F2, 0x42D840) */
-    if (pile7 != 0) {
-        const int32_t gap = MaterialGap(pile7, need7, delivered7, sector, 7u);
+    if (boardPile != 0) {
+        const int32_t gap = MaterialGap(boardPile, boardsNeeded, boardsDelivered, sector, 7u);
         CBuildingSiteRole::StatMat7Gap() = static_cast<uint8_t>(gap);
         CBuildingSiteRole::StatMat7Kind() = gap != 0 ? 7 : 0;
     } else {
         CBuildingSiteRole::StatMat7Kind() = 0;
     }
-    if (pile32 != 0) {
-        const int32_t gap = MaterialGap(pile32, need32, delivered32, sector, 0x20u);
+    if (stonePile != 0) {
+        const int32_t gap = MaterialGap(stonePile, stoneNeeded, stonesDelivered, sector, 0x20u);
         CBuildingSiteRole::StatMat32Gap() = static_cast<uint8_t>(gap);
         CBuildingSiteRole::StatMat32Kind() = gap != 0 ? 0x20 : 0;
     } else {
         CBuildingSiteRole::StatMat32Kind() = 0;
     }
-    if (pile14 != 0) {
-        const int32_t gap = MaterialGap(pile14, need14, delivered14, sector, 0xEu);
+    if (goldPile != 0) {
+        const int32_t gap = MaterialGap(goldPile, goldNeeded, goldDelivered, sector, 0xEu);
         CBuildingSiteRole::StatMat14Gap() = static_cast<uint8_t>(gap);
         CBuildingSiteRole::StatMat14Kind() = gap != 0 ? 0xE : 0;
     } else {
         CBuildingSiteRole::StatMat14Kind() = 0;
     }
-    if (pile7 != 0) {
-        void *pile = CObjectList::Instance()[pile7];
-        CBuildingSiteRole::StatPile7Amount() = static_cast<uint8_t>(PileAmount(pile7));
+    if (boardPile != 0) {
+        void *pile = CObjectList::Instance()[boardPile];
+        CBuildingSiteRole::StatPile7Amount() = static_cast<uint8_t>(PileAmount(boardPile));
         CBuildingSiteRole::StatPile7Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
         CBuildingSiteRole::StatPile7Amount() = 0;
         CBuildingSiteRole::StatPile7Slot15() = 0;
     }
-    if (pile32 != 0) {
-        void *pile = CObjectList::Instance()[pile32];
-        CBuildingSiteRole::StatPile32Amount() = static_cast<uint8_t>(PileAmount(pile32));
+    if (stonePile != 0) {
+        void *pile = CObjectList::Instance()[stonePile];
+        CBuildingSiteRole::StatPile32Amount() = static_cast<uint8_t>(PileAmount(stonePile));
         CBuildingSiteRole::StatPile32Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
         CBuildingSiteRole::StatPile32Amount() = 0;
         CBuildingSiteRole::StatPile32Slot15() = 0;
     }
-    if (pile14 != 0) {
-        void *pile = CObjectList::Instance()[pile14];
-        CBuildingSiteRole::StatPile14Amount() = static_cast<uint8_t>(PileAmount(pile14));
+    if (goldPile != 0) {
+        void *pile = CObjectList::Instance()[goldPile];
+        CBuildingSiteRole::StatPile14Amount() = static_cast<uint8_t>(PileAmount(goldPile));
         CBuildingSiteRole::StatPile14Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
         CBuildingSiteRole::StatPile14Amount() = 0;
@@ -651,16 +651,16 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 }
 
 /* 0x42C8F0 (thiscall, one argument: the object; ret 4): virtual slot 24. The position is the object's +0x18 dword (x in
-   the low word, y in the high word, signed). Each of the three piles (pile7, pile32, pile14) that is set sends its delivered
-   amount: the kind 7, 0x20 and 0xE with delivered7, delivered32 and delivered14. */
+   the low word, y in the high word, signed). Each of the three piles (boardPile, stonePile, goldPile) that is set sends its delivered
+   amount: the kind 7, 0x20 and 0xE with boardsDelivered, stonesDelivered and goldDelivered. */
 void CBuildingSiteRole::SendDeliveries(game::simulation::ObjectBase *obj)
 {
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(obj->pos));
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    if (pile7 != 0) SendBatches(x, y, 7u, delivered7);
-    if (pile32 != 0) SendBatches(x, y, 0x20u, delivered32);
-    if (pile14 != 0) SendBatches(x, y, 0xEu, delivered14);
+    if (boardPile != 0) SendBatches(x, y, 7u, boardsDelivered);
+    if (stonePile != 0) SendBatches(x, y, 0x20u, stonesDelivered);
+    if (goldPile != 0) SendBatches(x, y, 0xEu, goldDelivered);
 }
 
 /* the count is delivered / 2; it is sent by 0x41B6F0 (on the fixed object at 0x68CF60; arguments x, y, kind, count; ret 0x10)
@@ -678,41 +678,41 @@ void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32
 
 /* 0x42B0F0 (thiscall, one argument: the object; ret 4): virtual slot 7. The type table record (0x68CFB0, 848-byte records)
    of the kind (byte +0x20 low nibble) * 83 + the object's byte +0x44 goes to tableEntry. Its bytes +7, +3, +2 and +4 go to
-   byte190, need7, need32 and need14. With its byte +6 set and mode18C == 5, the helper 0x42A690 runs on the role with the
+   maxBuilders, boardsNeeded, stoneNeeded and goldNeeded. With its byte +6 set and siteMode == 5, the helper 0x42A690 runs on the role with the
    object (not rebuilt; CBuilding::Refresh calls it the same way). */
 void CBuildingSiteRole::SetFrameTable(game::simulation::ObjectBase *obj)
 {
     const uint8_t *entry = SelectTableEntry(obj);
-    if (entry[6] != 0 && mode18C == 5)
+    if (entry[6] != 0 && siteMode == 5)
         reinterpret_cast<game::roles::TypedBuildingRole *>(this)->MarkMaskCells(obj);
 }
 
 /* 0x42B2F0 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. No base step. The progress
-   (field1AC) is kept in the window [field19C - counter191, field19C]: below field19C - counter191 it moves up by counter191,
-   or to field19C when it is below field19C - 2 * counter191. The mid point (field1A0 - progress) / 2 selects the flags: below
-   it, flags 2 and the step field1A4 * progress; else flags 3 and the step field1A4 * (progress - mid + 1). The value
+   (drawProgress) is kept in the window [workDone - buildersOnSite, workDone]: below workDone - buildersOnSite it moves up by buildersOnSite,
+   or to workDone when it is below workDone - 2 * buildersOnSite. The mid point (workTotal - progress) / 2 selects the flags: below
+   it, flags 2 and the step drawStep * progress; else flags 3 and the step drawStep * (progress - mid + 1). The value
    0xFFFF - step goes to out+0x5C (zero when it is above 0xFFFF). Then the building image (0x586370) with the object's byte
    +0x44 as the job and no job table. */
 void game::roles::buildings::CBuildingSiteRole::StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record)
 {
-    int32_t progress = field1AC;
-    const int32_t window = counter191;
-    if (progress < field19C - window) {
-        if (progress < field19C - 2 * window)
-            progress = field19C;
+    int32_t progress = drawProgress;
+    const int32_t window = buildersOnSite;
+    if (progress < workDone - window) {
+        if (progress < workDone - 2 * window)
+            progress = workDone;
         else
             progress += window;
     }
-    field1AC = progress;
+    drawProgress = progress;
 
-    const int32_t mid = field1A0 / 2;               /* 0x42B32B: cdq; sub; sar */
+    const int32_t mid = workTotal / 2;               /* 0x42B32B: cdq; sub; sar */
     uint32_t step;
     uint32_t flags;
     if (progress < mid) {
-        step = static_cast<uint32_t>(field1A4) * static_cast<uint32_t>(progress);
+        step = static_cast<uint32_t>(drawStep) * static_cast<uint32_t>(progress);
         flags = 2;
     } else {
-        step = static_cast<uint32_t>(field1A4) * static_cast<uint32_t>(progress - mid + 1);
+        step = static_cast<uint32_t>(drawStep) * static_cast<uint32_t>(progress - mid + 1);
         flags = 3;
     }
     const uint32_t value = 0xFFFFu - step;
@@ -751,11 +751,11 @@ bool CBuildingSiteRole::ReturnTrueSlot19(int a, int b)
 uint16_t CBuildingSiteRole::PileIdOf(int kind)
 {
     if (kind == 7)
-        return pile7;
+        return boardPile;
     if (kind == 0xE)
-        return pile14;
+        return goldPile;
     if (kind == 0x20)
-        return pile32;
+        return stonePile;
     return 0;
 }
 
@@ -764,32 +764,32 @@ uint16_t CBuildingSiteRole::PileIdOf(int kind)
 int CBuildingSiteRole::Stock(int kind)
 {
     if (kind == 7) {
-        if (need7 == 0)
+        if (boardsNeeded == 0)
             return 0;
-        return (int)need7 - (int)delivered7 - PileAmount(pile7);
+        return (int)boardsNeeded - (int)boardsDelivered - PileAmount(boardPile);
     }
     if (kind == 0xE) {
-        if (need14 == 0)
+        if (goldNeeded == 0)
             return 0;
-        return (int)need14 - (int)delivered14 - PileAmount(pile14);
+        return (int)goldNeeded - (int)goldDelivered - PileAmount(goldPile);
     }
     if (kind == 0x20) {
-        if (need32 == 0)
+        if (stoneNeeded == 0)
             return 0;
-        return (int)need32 - (int)delivered32 - PileAmount(pile32);
+        return (int)stoneNeeded - (int)stonesDelivered - PileAmount(stonePile);
     }
     return 0;
 }
 
 /* 0x42BB50 (thiscall, one stack argument: the amount; ret 4; not virtual). The work counter (+0x19C) is raised by the amount;
-   below 200 times the job count (+0x1C0, signed compare) nothing else happens. Otherwise the first set pile (pile7, pile32,
-   pile14) whose amount byte is above its claimed byte takes one item: its delivered byte goes up, the job count goes up and
+   below 200 times the job count (+0x1C0, signed compare) nothing else happens. Otherwise the first set pile (boardPile, stonePile,
+   goldPile) whose amount byte is above its claimed byte takes one item: its delivered byte goes up, the job count goes up and
    CPile::TakeAmount(1) runs on the pile. The three piles are tried in order and the first one taken ends the call. */
 void CBuildingSiteRole::AddWork(int32_t amount)
 {
-    field19C += amount;
-    const int32_t jobs = field1C0;
-    if (field19C < jobs * 200)
+    workDone += amount;
+    const int32_t jobs = nextItem;
+    if (workDone < jobs * 200)
         return;
 
     struct Slot {
@@ -797,9 +797,9 @@ void CBuildingSiteRole::AddWork(int32_t amount)
         uint8_t *delivered;
     };
     const Slot slots[3] = {
-        { pile7, &delivered7 },
-        { pile32, &delivered32 },
-        { pile14, &delivered14 },
+        { boardPile, &boardsDelivered },
+        { stonePile, &stonesDelivered },
+        { goldPile, &goldDelivered },
     };
     for (const Slot &slot : slots) {
         if (slot.pileId == 0)
@@ -808,18 +808,18 @@ void CBuildingSiteRole::AddWork(int32_t amount)
         if (pile->amountByte <= pile->byte46)
             continue;
         *slot.delivered = static_cast<uint8_t>(*slot.delivered + 1);
-        field1C0 = jobs + 1;
+        nextItem = jobs + 1;
         pile->TakeAmount(1);
         return;
     }
 }
 
-/* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in full eax): true when one of the piles that are set (pile7,
-   pile32, pile14, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). CPile::HasAvailable
+/* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in full eax): true when one of the piles that are set (boardPile,
+   stonePile, goldPile, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). CPile::HasAvailable
    is the same test as CPile::HasAvailable(0, 0), so the bytes are read here. The name is a guess. */
 bool CBuildingSiteRole::AnyPileHasAvailable()
 {
-    const uint16_t piles[3] = {pile7, pile32, pile14};
+    const uint16_t piles[3] = {boardPile, stonePile, goldPile};
     for (const uint16_t id : piles) {
         if (id == 0)
             continue;
@@ -839,7 +839,7 @@ bool CBuildingSiteRole::AnyPileHasAvailable()
      slot (six records) keeps the largest distance (the distance replaces the record when it is not below its value, signed);
      each record with a value of at least 1 goes to 0x40E8D0
      (object 0x682A38, five arguments; not rebuilt);
-   - the cell of the object gets its id in the word table; then the piles of need7 (x+1, kind 7), need32 (x-1, kind 0x20) and need14
+   - the cell of the object gets its id in the word table; then the piles of boardsNeeded (x+1, kind 7), stoneNeeded (x-1, kind 0x20) and goldNeeded
      (x, kind 0xE) are created by CPileManager::Create at the cell plus the entry's bytes +0x26 and +0x27 and given to the object;
    - the mode is 4 or 2 by RecordKindIsSeven (0x4262C0) on the type word; when the entry's byte +6 is zero nothing more happens;
    - the lists at +0x330 (cell words and flags) and +0x340 (flags only) are walked with the same origin.
@@ -859,7 +859,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
     if (objType == 0x31 || objType == 0x50) {
         ForEachRowBit(DwordAt(entryAddress + 0x2D4), DwordAt(entryAddress + 0x2D8), x0, y0, ClearCellWordAndFlag);
         game::map::Landscape::Get().ObjectStore()[static_cast<int32_t>(obj->CellIndex())] = obj->id;
-        mode18C = 6;
+        siteMode = 6;
         return;
     }
 
@@ -915,20 +915,20 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
     const int32_t pileX = cell % width + static_cast<int8_t>(entry[0x26]);
     const int32_t pileY = cell / width + static_cast<int8_t>(entry[0x27]);
 
-    if (need7 != 0) {
-        pile7 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX + 1, pileY, 7, 0, 5, 0, 0, 0, 0));
-        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile7])->GivePileToOwner(obj->id);
+    if (boardsNeeded != 0) {
+        boardPile = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX + 1, pileY, 7, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[boardPile])->GivePileToOwner(obj->id);
     }
-    if (need32 != 0) {
-        pile32 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX - 1, pileY, 0x20, 0, 5, 0, 0, 0, 0));
-        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile32])->GivePileToOwner(obj->id);
+    if (stoneNeeded != 0) {
+        stonePile = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX - 1, pileY, 0x20, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[stonePile])->GivePileToOwner(obj->id);
     }
-    if (need14 != 0) {
-        pile14 = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX, pileY, 0xE, 0, 5, 0, 0, 0, 0));
-        static_cast<game::simulation::CPile *>(CObjectList::Instance()[pile14])->GivePileToOwner(obj->id);
+    if (goldNeeded != 0) {
+        goldPile = static_cast<uint16_t>(game::simulation::CPileManager::Instance()->Create(pileX, pileY, 0xE, 0, 5, 0, 0, 0, 0));
+        static_cast<game::simulation::CPile *>(CObjectList::Instance()[goldPile])->GivePileToOwner(obj->id);
     }
 
-    mode18C = game::CInputProcessor::RecordKindIsSeven(objType) ? 4 : 2;
+    siteMode = game::CInputProcessor::RecordKindIsSeven(objType) ? 4 : 2;
     if (entry[6] == 0)
         return;
 
@@ -937,9 +937,9 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
 }
 
 /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; the value in eax). The progress of the site in percent, 0 to 100:
-   1. when amount1C4 is 0 (fcomp: C3 set, equal or unordered), amount1C4 becomes (field1A0 + field188) * 0.01 (the product is
+   1. when amount1C4 is 0 (fcomp: C3 set, equal or unordered), amount1C4 becomes (workTotal + cellsToLevel) * 0.01 (the product is
       compared unrounded, as the original does); when that compares equal as well, it becomes 1.0;
-   2. the result is 100 - (field1A0 - field19C + field188) / amount1C4, truncated by _ftol (0x5B043E) and clamped to 0..100.
+   2. the result is 100 - (workTotal - workDone + cellsToLevel) / amount1C4, truncated by _ftol (0x5B043E) and clamped to 0..100.
    The chains are inline asm that repeats the original's instructions. */
 int32_t CBuildingSiteRole::ProgressPercent()
 {
@@ -952,7 +952,7 @@ int32_t CBuildingSiteRole::ProgressPercent()
                      : [amount] "m"(amount1C4), [zero] "m"(GAME_VAR(float, 0x005C5168))
                      : SITE_X87_CLOBBERS);
     if ((status & 0x4000u) != 0) {
-        const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(field1A0) + static_cast<uint32_t>(field188));
+        const int32_t sum = static_cast<int32_t>(static_cast<uint32_t>(workTotal) + static_cast<uint32_t>(cellsToLevel));
         __asm__ volatile("fildl %[sum]\n\t"
                          "fmuls %[k2]\n\t"
                          "fsts %[amount]\n\t"
@@ -966,8 +966,8 @@ int32_t CBuildingSiteRole::ProgressPercent()
             amount1C4 = 1.0f;
     }
 
-    const int32_t numerator = static_cast<int32_t>(static_cast<uint32_t>(field1A0) - static_cast<uint32_t>(field19C) +
-                                                   static_cast<uint32_t>(field188));
+    const int32_t numerator = static_cast<int32_t>(static_cast<uint32_t>(workTotal) - static_cast<uint32_t>(workDone) +
+                                                   static_cast<uint32_t>(cellsToLevel));
     int32_t percent = 0;
     __asm__ volatile("fildl %[num]\n\t"
                      "fdivs %[amount]\n\t"
@@ -990,14 +990,14 @@ int32_t CBuildingSiteRole::ProgressPercent()
 void CBuildingSiteRole::SetSiteSlotAndSize(int slot, int size)
 {
     if (size <= 1) {
-        field188 = 0;
-        field184 = 0;
+        cellsToLevel = 0;
+        maxDiggers = 0;
         return;
     }
-    field188 = size;
+    cellsToLevel = size;
     gridSlot = slot;
     int sizeClass = ((size + 16) >> 5) + 1;
-    field184 = sizeClass <= 8 ? sizeClass : 8;
+    maxDiggers = sizeClass <= 8 ? sizeClass : 8;
 }
 
 /* 0x42BC70 (thiscall, one argument: the object; ret 4; not virtual): clears the footprint words of the object. The bit rows of the
@@ -1036,13 +1036,13 @@ void CBuildingSiteRole::ClearFootprintWords(game::simulation::ObjectBase *obj)
 }
 
 /* 0x42BD90 (thiscall, one argument: the object; ret 4; not virtual): a digger takes a place on the site. Nothing happens when
-   field188 is not above zero, when the object is null, or when the object's sector id (PointSectorId) is zero. The sector (its
-   word +0x18 against Word24(2), unless flag 0x1B9 is set), the counter18D against field188 (at least 10 per digger) and the room
-   field184 - counter18D (above zero) gate the count: the helper 0x49B8F0 (sector, object id, kind 2; not rebuilt) must return
-   non-zero, then counter18D is incremented. */
+   cellsToLevel is not above zero, when the object is null, or when the object's sector id (PointSectorId) is zero. The sector (its
+   word +0x18 against Word24(2), unless flag 0x1B9 is set), the diggersOnSite against cellsToLevel (at least 10 per digger) and the room
+   maxDiggers - diggersOnSite (above zero) gate the count: the helper 0x49B8F0 (sector, object id, kind 2; not rebuilt) must return
+   non-zero, then diggersOnSite is incremented. */
 void CBuildingSiteRole::AssignDiggerToSite(game::simulation::ObjectBase *obj)
 {
-    if (field188 <= 0)
+    if (cellsToLevel <= 0)
         return;
     if (obj == nullptr)
         return;
@@ -1050,25 +1050,25 @@ void CBuildingSiteRole::AssignDiggerToSite(game::simulation::ObjectBase *obj)
     if (static_cast<int32_t>(sectorId) <= 0)
         return;
     void *sector = SectorOf(static_cast<int32_t>(sectorId));
-    if (flag1B9 == 0) {
+    if (diggerClaim == 0) {
         const int32_t word24 = static_cast<int32_t>(static_cast<game::ecosector::CEcoSector *>(sector)->Word24(2));
         if (*reinterpret_cast<int16_t *>(static_cast<uint8_t *>(sector) + 0x18) >= word24)
             return;
     }
-    if (counter18D != 0 && field188 / static_cast<int32_t>(counter18D) < 10)
+    if (diggersOnSite != 0 && cellsToLevel / static_cast<int32_t>(diggersOnSite) < 10)
         return;
-    if (static_cast<int32_t>(field184) - static_cast<int32_t>(counter18D) <= 0)
+    if (static_cast<int32_t>(maxDiggers) - static_cast<int32_t>(diggersOnSite) <= 0)
         return;
     if (static_cast<game::ecosector::CEcoSector *>(sector)->ClaimNearest(static_cast<uint32_t>(obj->id), 2) == 0)
         return;
-    counter18D = static_cast<uint8_t>(counter18D + 1);
+    diggersOnSite = static_cast<uint8_t>(diggersOnSite + 1);
 }
 
 /* 0x42BF30 (thiscall, xy; ret 4; returns al): see the header. The building is read from CObjectList by ownerId; the counter
    byte192 is written before the record is read, as the original does. */
 uint8_t CBuildingSiteRole::NextOffset(int *xy)
 {
-    const uint8_t c = static_cast<uint8_t>(counter191 - 1);
+    const uint8_t c = static_cast<uint8_t>(buildersOnSite - 1);
     byte192 = c;
     const game::simulation::ObjectBase *building = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t pos = *reinterpret_cast<const uint32_t *>(&building->pos);
@@ -1084,8 +1084,8 @@ uint8_t CBuildingSiteRole::NextOffset(int *xy)
 
 /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): a builder takes a place on the site. The gate is the helper
    AnyPileHasAvailable (0x42C740, a member; its result is the gate). Then, as in AssignDiggerToSite, with the word +0x1A against
-   Word24(3) (unless flag 0x1BA is set); when the mode is below 4, field188 must be below 0x28 and counter18D non-zero; the room
-   byte190 - counter191 must be above zero; the helper 0x49B8F0 with kind 3 must return non-zero, then counter191 is incremented. */
+   Word24(3) (unless flag 0x1BA is set); when the mode is below 4, cellsToLevel must be below 0x28 and diggersOnSite non-zero; the room
+   maxBuilders - buildersOnSite must be above zero; the helper 0x49B8F0 with kind 3 must return non-zero, then buildersOnSite is incremented. */
 void CBuildingSiteRole::AssignBuilderToSite(game::simulation::ObjectBase *obj)
 {
     if (!AnyPileHasAvailable())
@@ -1096,31 +1096,31 @@ void CBuildingSiteRole::AssignBuilderToSite(game::simulation::ObjectBase *obj)
     if (static_cast<int32_t>(sectorId) <= 0)
         return;
     void *sector = SectorOf(static_cast<int32_t>(sectorId));
-    if (flag1BA == 0) {
+    if (builderClaim == 0) {
         const int32_t word24 = static_cast<int32_t>(static_cast<game::ecosector::CEcoSector *>(sector)->Word24(3));
         if (*reinterpret_cast<int16_t *>(static_cast<uint8_t *>(sector) + 0x1A) >= word24)
             return;
     }
-    if (mode18C < 4) {
-        if (field188 >= 0x28)
+    if (siteMode < 4) {
+        if (cellsToLevel >= 0x28)
             return;
-        if (counter18D == 0)
+        if (diggersOnSite == 0)
             return;
     }
-    if (static_cast<int32_t>(byte190) - static_cast<int32_t>(counter191) <= 0)
+    if (static_cast<int32_t>(maxBuilders) - static_cast<int32_t>(buildersOnSite) <= 0)
         return;
     if (static_cast<game::ecosector::CEcoSector *>(sector)->ClaimNearest(static_cast<uint32_t>(obj->id), 3) == 0)
         return;
-    counter191 = static_cast<uint8_t>(counter191 + 1);
+    buildersOnSite = static_cast<uint8_t>(buildersOnSite + 1);
 }
 
 /* 0x42BFD0 (thiscall, one argument: the object; ret 4; not virtual): the sector flags of the object's cell. Nothing happens for a
    null object or a sector id of zero (PointSectorId). With flag1B8 set: material 7 (when its need is not zero and its gap, need
    minus delivered minus the pile amount, is not zero) claims the sector (ClaimSectorFor7), else ReleaseFlaggedSector; material
-   0x20 likewise with ClaimSectorFor32, else ReleaseSectorByFlagC. Then, unless counter18D is zero and the mode is below 3, the
+   0x20 likewise with ClaimSectorFor32, else ReleaseSectorByFlagC. Then, unless diggersOnSite is zero and the mode is below 3, the
    piles: for pile 7, 0x20 and 0xE the reach (the amount plus the pile byte +0x47) must be below the gap and below 8; then the
-   CEcoSector::PushToKindQueue (0x49C6E0; sector, object id, kind) runs: for 7 when byte +0x1C of the sector is zero or flag1BB is set,
-   for 0x20 when byte +0x1D is zero or flag1BC is set, and for 0xE at once. */
+   CEcoSector::PushToKindQueue (0x49C6E0; sector, object id, kind) runs: for 7 when byte +0x1C of the sector is zero or boardClaim is set,
+   for 0x20 when byte +0x1D is zero or stoneClaim is set, and for 0xE at once. */
 void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
 {
     if (obj == nullptr)
@@ -1129,38 +1129,38 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     if (n <= 0)
         return;
     if (flag1B8 != 0) {
-        if (need7 != 0 && static_cast<int32_t>(need7) - static_cast<int32_t>(delivered7) - PileAmount(pile7) != 0)
+        if (boardsNeeded != 0 && static_cast<int32_t>(boardsNeeded) - static_cast<int32_t>(boardsDelivered) - PileAmount(boardPile) != 0)
             ClaimSectorFor7(n);
         else
             ReleaseFlaggedSector(static_cast<uint32_t>(n));
-        if (need32 != 0 && static_cast<int32_t>(need32) - static_cast<int32_t>(delivered32) - PileAmount(pile32) != 0)
+        if (stoneNeeded != 0 && static_cast<int32_t>(stoneNeeded) - static_cast<int32_t>(stonesDelivered) - PileAmount(stonePile) != 0)
             ClaimSectorFor32(n);
         else
             ReleaseSectorByFlagC(static_cast<uint32_t>(n));
     }
-    if (counter18D == 0 && mode18C < 3)
+    if (diggersOnSite == 0 && siteMode < 3)
         return;
 
     const uint32_t id = static_cast<uint32_t>(obj->id);
-    if (pile7 != 0) {
-        const int32_t reach = PileReach(pile7);
-        if (reach < static_cast<int32_t>(need7) - static_cast<int32_t>(delivered7) && reach < 8) {
+    if (boardPile != 0) {
+        const int32_t reach = PileReach(boardPile);
+        if (reach < static_cast<int32_t>(boardsNeeded) - static_cast<int32_t>(boardsDelivered) && reach < 8) {
             void *sector = SectorOf(n);
-            if (static_cast<uint8_t *>(sector)[0x1C] == 0 || flag1BB != 0)
+            if (static_cast<uint8_t *>(sector)[0x1C] == 0 || boardClaim != 0)
                 static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 7u);
         }
     }
-    if (pile32 != 0) {
-        const int32_t reach = PileReach(pile32);
-        if (reach < static_cast<int32_t>(need32) - static_cast<int32_t>(delivered32) && reach < 8) {
+    if (stonePile != 0) {
+        const int32_t reach = PileReach(stonePile);
+        if (reach < static_cast<int32_t>(stoneNeeded) - static_cast<int32_t>(stonesDelivered) && reach < 8) {
             void *sector = SectorOf(n);
-            if (static_cast<uint8_t *>(sector)[0x1D] == 0 || flag1BC != 0)
+            if (static_cast<uint8_t *>(sector)[0x1D] == 0 || stoneClaim != 0)
                 static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0x20u);
         }
     }
-    if (pile14 != 0) {
-        const int32_t reach = PileReach(pile14);
-        if (reach < static_cast<int32_t>(need14) - static_cast<int32_t>(delivered14) && reach < 8) {
+    if (goldPile != 0) {
+        const int32_t reach = PileReach(goldPile);
+        if (reach < static_cast<int32_t>(goldNeeded) - static_cast<int32_t>(goldDelivered) && reach < 8) {
             void *sector = SectorOf(n);
             static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0xEu);
         }
@@ -1186,24 +1186,24 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     ReleaseSectorByFlag9(sectorId);
     CheckDeactivateUrgentBuilder(static_cast<int32_t>(sectorId));
 
-    if (pile7 != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), pile7);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(pile7);
+    if (boardPile != 0) {
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), boardPile);
+        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(boardPile);
     }
-    if (pile32 != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), pile32);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(pile32);
+    if (stonePile != 0) {
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), stonePile);
+        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(stonePile);
     }
-    if (pile14 != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), pile14);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(pile14);
+    if (goldPile != 0) {
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), goldPile);
+        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(goldPile);
     }
 
     uint32_t rec[6] = {0x005C2524u, 9u, 0u, 0u, 0u, 0u};
     void *list = reinterpret_cast<uint8_t *>(obj) + 0x5C;
     static_cast<game::simulation::ObjectIdList *>(list)->NotifyEach(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rec)));
     S4R_NotifyObjectIdsAndClear(list);
-    obj->RemoveFlag(ObjectFlags::Bit24);
+    obj->RemoveFlag(ObjectFlags::UnderConstruction);
     obj->AddFlag(ObjectFlags::Bit25);
     static_cast<game::simulation::CBuilding *>(obj)->BecomeOwned();
 }
@@ -1214,7 +1214,7 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
    0x447CDA does not read eax). */
 void CBuildingSiteRole::ClearGridSlot(int32_t player)
 {
-    mode18C = 4;
+    siteMode = 4;
     if (gridSlot != -1) {
         const int32_t slot = gridSlot + player * 30;
         reinterpret_cast<uint8_t *>(0x006E7E4Du)[slot * 1025] = 0;
@@ -1233,80 +1233,80 @@ bool CBuildingSiteRole::CountIdleSector(uint8_t *record)
     if (record[0x14] >= 10)
         return false;
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    if (!owner->HasFlag(ObjectFlags::Bit12))
+    if (!owner->HasFlag(ObjectFlags::Working))
         return false;
-    if (flag1BB == 0 && flag1BC == 0 && flag1BA == 0 && flag1B9 == 0)
+    if (boardClaim == 0 && stoneClaim == 0 && builderClaim == 0 && diggerClaim == 0)
         record[0x14] = static_cast<uint8_t>(record[0x14] + 1);
     return true;
 }
 
 /* 0x42CAE0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim of material 7. When the need of material 7 is not
-   zero and the gap (need - delivered - the pile's amount) is not zero, the shared prefix (CountIdleSector) runs; then, when flag1BB
+   zero and the gap (need - delivered - the pile's amount) is not zero, the shared prefix (CountIdleSector) runs; then, when boardClaim
    is clear, it is set and the sector's byte +0x1C is incremented. */
 void CBuildingSiteRole::ClaimSectorFor7(int32_t sectorId)
 {
-    if (need7 == 0)
+    if (boardsNeeded == 0)
         return;
-    if (static_cast<int32_t>(need7) - static_cast<int32_t>(delivered7) - PileAmount(pile7) == 0)
+    if (static_cast<int32_t>(boardsNeeded) - static_cast<int32_t>(boardsDelivered) - PileAmount(boardPile) == 0)
         return;
     uint8_t *record = static_cast<uint8_t *>(SectorOf(sectorId));
     if (!CountIdleSector(record))
         return;
-    if (flag1BB != 0)
+    if (boardClaim != 0)
         return;
-    flag1BB = 1;
+    boardClaim = 1;
     record[0x1C] = static_cast<uint8_t>(record[0x1C] + 1);
 }
 
-/* 0x42CBA0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim of material 0x20 (need32, delivered32, pile32); flag
+/* 0x42CBA0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim of material 0x20 (stoneNeeded, stonesDelivered, stonePile); flag
    1BC and byte +0x1D as the claim of material 7 (0x42CAE0). */
 void CBuildingSiteRole::ClaimSectorFor32(int32_t sectorId)
 {
-    if (need32 == 0)
+    if (stoneNeeded == 0)
         return;
-    if (static_cast<int32_t>(need32) - static_cast<int32_t>(delivered32) - PileAmount(pile32) == 0)
+    if (static_cast<int32_t>(stoneNeeded) - static_cast<int32_t>(stonesDelivered) - PileAmount(stonePile) == 0)
         return;
     uint8_t *record = static_cast<uint8_t *>(SectorOf(sectorId));
     if (!CountIdleSector(record))
         return;
-    if (flag1BC != 0)
+    if (stoneClaim != 0)
         return;
-    flag1BC = 1;
+    stoneClaim = 1;
     record[0x1D] = static_cast<uint8_t>(record[0x1D] + 1);
 }
 
 /* 0x42CC60 (thiscall, one argument: the sector id; ret 4; not virtual): the claim by flag 0x1BA. The shared prefix (CountIdleSector)
-   runs first; then, when flag1BA is clear, it is set, the sector's byte +0x16 is incremented and its word +0x1A gets the table
+   runs first; then, when builderClaim is clear, it is set, the sector's byte +0x16 is incremented and its word +0x1A gets the table
    entry's byte +7 (signed) added. */
 void CBuildingSiteRole::ClaimSectorByFlagA(int32_t sectorId)
 {
     uint8_t *record = static_cast<uint8_t *>(SectorOf(sectorId));
     if (!CountIdleSector(record))
         return;
-    if (flag1BA != 0)
+    if (builderClaim != 0)
         return;
-    flag1BA = 1;
+    builderClaim = 1;
     const int8_t entryByte7 = static_cast<const int8_t *>(tableEntry)[7];
     record[0x16] = static_cast<uint8_t>(record[0x16] + 1);
     *reinterpret_cast<uint16_t *>(record + 0x1A) = static_cast<uint16_t>(*reinterpret_cast<uint16_t *>(record + 0x1A) + entryByte7);
 }
 
-/* 0x42CCF0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim by flag 0x1B9. Nothing happens when field188 is not
-   above zero or when field184 - counter18D is not above zero. The shared prefix (CountIdleSector) runs; then, when flag1B9 is clear,
-   it is set, the sector's word +0x18 gets field184 (low word) added and its byte +0x15 is incremented. */
+/* 0x42CCF0 (thiscall, one argument: the sector id; ret 4; not virtual): the claim by flag 0x1B9. Nothing happens when cellsToLevel is not
+   above zero or when maxDiggers - diggersOnSite is not above zero. The shared prefix (CountIdleSector) runs; then, when diggerClaim is clear,
+   it is set, the sector's word +0x18 gets maxDiggers (low word) added and its byte +0x15 is incremented. */
 void CBuildingSiteRole::ClaimSectorByFlag9(int32_t sectorId)
 {
-    if (field188 <= 0)
+    if (cellsToLevel <= 0)
         return;
-    if (static_cast<int32_t>(field184) - static_cast<int32_t>(counter18D) <= 0)
+    if (static_cast<int32_t>(maxDiggers) - static_cast<int32_t>(diggersOnSite) <= 0)
         return;
     uint8_t *record = static_cast<uint8_t *>(SectorOf(sectorId));
     if (!CountIdleSector(record))
         return;
-    if (flag1B9 != 0)
+    if (diggerClaim != 0)
         return;
-    flag1B9 = 1;
-    *reinterpret_cast<uint16_t *>(record + 0x18) = static_cast<uint16_t>(*reinterpret_cast<uint16_t *>(record + 0x18) + static_cast<uint16_t>(field184));
+    diggerClaim = 1;
+    *reinterpret_cast<uint16_t *>(record + 0x18) = static_cast<uint16_t>(*reinterpret_cast<uint16_t *>(record + 0x18) + static_cast<uint16_t>(maxDiggers));
     record[0x15] = static_cast<uint8_t>(record[0x15] + 1);
 }
 
@@ -1514,16 +1514,16 @@ void game::roles::buildings::CBuildingSiteRole::DecrementCountersOf(uint32_t id)
 {
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object->settlerKind == SettlerKind::Digger)
-        --counter18D;
-    else if (object->settlerKind == SettlerKind::Builder && counter191 != 0)
-        --counter191;
+        --diggersOnSite;
+    else if (object->settlerKind == SettlerKind::Builder && buildersOnSite != 0)
+        --buildersOnSite;
 }
 
 /* 0x42CDA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): the four flags must be zero; then flag1B8 is
    cleared and the byte at +0x14 of the sector record (the table at 0x7798A4, by id) is decremented. */
 void game::roles::buildings::CBuildingSiteRole::ReleaseSectorIfIdle(uint32_t sectorId)
 {
-    if (flag1BB != 0 || flag1BC != 0 || flag1BA != 0 || flag1B9 != 0)
+    if (boardClaim != 0 || stoneClaim != 0 || builderClaim != 0 || diggerClaim != 0)
         return;
     flag1B8 = 0;
     uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
@@ -1537,13 +1537,13 @@ CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorIfIdle(game::roles::building
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x42CDE0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BB is set, it is cleared, the byte at
+/* 0x42CDE0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when boardClaim is set, it is cleared, the byte at
    +0x1C of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
 void game::roles::buildings::CBuildingSiteRole::ReleaseFlaggedSector(uint32_t sectorId)
 {
-    if (flag1BB == 0)
+    if (boardClaim == 0)
         return;
-    flag1BB = 0;
+    boardClaim = 0;
     uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x1C] = static_cast<uint8_t>(record[0x1C] - 1);
     ReleaseSectorIfIdle(sectorId);
@@ -1556,15 +1556,15 @@ CC_THISCALL void S4R_CBuildingSiteRole_ReleaseFlaggedSector(game::roles::buildin
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x42CEA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1B9 is set, it is cleared; the word at +0x18
-   of the sector record (the table at 0x7798A4, by id) gets the negated field184 (its low word) added; the byte at +0x15 is
+/* 0x42CEA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when diggerClaim is set, it is cleared; the word at +0x18
+   of the sector record (the table at 0x7798A4, by id) gets the negated maxDiggers (its low word) added; the byte at +0x15 is
    decremented; and ReleaseSectorIfIdle runs on the same object. */
 void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlag9(uint32_t sectorId)
 {
-    if (flag1B9 == 0)
+    if (diggerClaim == 0)
         return;
-    const uint32_t negated = 0u - static_cast<uint32_t>(field184);
-    flag1B9 = 0;
+    const uint32_t negated = 0u - static_cast<uint32_t>(maxDiggers);
+    diggerClaim = 0;
     uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     uint16_t *word18 = reinterpret_cast<uint16_t *>(record + 0x18);
     *word18 = static_cast<uint16_t>(*word18 + static_cast<uint16_t>(negated));
@@ -1579,13 +1579,13 @@ CC_THISCALL void S4R_CBuildingSiteRole_ReleaseSectorByFlag9(game::roles::buildin
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BC is set, it is cleared, the byte at +0x1D
+/* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when stoneClaim is set, it is cleared, the byte at +0x1D
    of the sector record (table 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
 void game::roles::buildings::CBuildingSiteRole::ReleaseSectorByFlagC(uint32_t sectorId)
 {
-    if (flag1BC == 0)
+    if (stoneClaim == 0)
         return;
-    flag1BC = 0;
+    stoneClaim = 0;
     uint8_t *record = reinterpret_cast<uint8_t *>(game::ecosector::CEcoSectorManager::Instance().slots[sectorId]);
     record[0x1D] = static_cast<uint8_t>(record[0x1D] - 1);
     ReleaseSectorIfIdle(sectorId);
@@ -1612,17 +1612,17 @@ void game::roles::buildings::CBuildingSiteRole::ReleaseOwnerCellSectors()
     CheckDeactivateUrgentBuilder(n);
 }
 
-/* 0x42CE40 (thiscall, one stack argument: n, positive when called; ret 4; not virtual). When flag1BA is zero it returns at once.
-   Otherwise flag1BA is cleared after the trace (the format is the original's, the value is ownerId, zero-extended). The sector
+/* 0x42CE40 (thiscall, one stack argument: n, positive when called; ret 4; not virtual). When builderClaim is zero it returns at once.
+   Otherwise builderClaim is cleared after the trace (the format is the original's, the value is ownerId, zero-extended). The sector
    record n (CEcoSectorManager slots, the table at 0x7798A4) gets its byte +0x16 decremented and its word +0x1A increased by the
    negated byte +7 of the table entry (the tile's entry, signed); then ReleaseSectorIfIdle(n) runs on this object. The original's
    EH frame is not in this function. */
 void game::roles::buildings::CBuildingSiteRole::CheckDeactivateUrgentBuilder(int32_t n)
 {
-    if (flag1BA == 0)
+    if (builderClaim == 0)
         return;
     S4R_Trace("CheckDeactivateUrgentBuilder - DEACTIVATE for building %u", static_cast<uint32_t>(ownerId));
-    flag1BA = 0;
+    builderClaim = 0;
     const int8_t entryByte7 = static_cast<const int8_t *>(tableEntry)[7];
     game::ecosector::CEcoSector &sector = *game::ecosector::CEcoSectorManager::Instance().slots[n];
     sector.byte16 = static_cast<int8_t>(sector.byte16 - 1);
@@ -1734,28 +1734,28 @@ uint32_t Site3RecU32(const uint8_t *rec, uint32_t offset)
     return Site3Peek32(Site3Addr(rec), offset);
 }
 
-/* case 2 (mode 2): the object gets the building role's 0x42CA90 when the field188 is not above zero; else 0x42BD90 and the
-   counter18D test. The field188 is read before the call and divided after it (its local value). */
+/* case 2 (mode 2): the object gets the building role's 0x42CA90 when the cellsToLevel is not above zero; else 0x42BD90 and the
+   diggersOnSite test. The cellsToLevel is read before the call and divided after it (its local value). */
 void Site3Mode2(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
-    const int32_t f188 = self->field188;
+    const int32_t f188 = self->cellsToLevel;
     if (f188 <= 0) {
         self->ClearGridSlot(static_cast<int32_t>(obj->Player()));
         return;
     }
     self->AssignDiggerToSite(obj);
-    const uint32_t counter = self->counter18D;
+    const uint32_t counter = self->diggersOnSite;
     if (counter == 0)
         return;
     if (f188 / static_cast<int32_t>(counter) >= 0x19)
         return;
-    self->mode18C = 3;
+    self->siteMode = 3;
 }
 
-/* case 3 (mode 3): field188 above zero: 0x42BD90 and 0x42BFD0; else 0x42CA90 with the player */
+/* case 3 (mode 3): cellsToLevel above zero: 0x42BD90 and 0x42BFD0; else 0x42CA90 with the player */
 void Site3Mode3(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
-    if (self->field188 > 0) {
+    if (self->cellsToLevel > 0) {
         self->AssignDiggerToSite(obj);
         self->UpdateSectorsOf(obj);
         return;
@@ -1763,12 +1763,12 @@ void Site3Mode3(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     self->ClearGridSlot(static_cast<int32_t>(obj->Player()));
 }
 
-/* case 5 (mode 5): 0x42BE60 and 0x42BFD0; then 0x42BC70 and 0x42C200 unless field19C is below field1A0 (signed) */
+/* case 5 (mode 5): 0x42BE60 and 0x42BFD0; then 0x42BC70 and 0x42C200 unless workDone is below workTotal (signed) */
 void Site3Mode5(game::roles::buildings::CBuildingSiteRole *self, game::simulation::ObjectBase *obj)
 {
     self->AssignBuilderToSite(obj);
     self->UpdateSectorsOf(obj);
-    if (self->field19C < self->field1A0)
+    if (self->workDone < self->workTotal)
         return;
     self->ClearFootprintWords(obj);
     self->MarkBuildingReady(obj);
@@ -1818,7 +1818,7 @@ void Site3Mode6(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         game::map::Landscape::Get().CellFlags()[cell] |= 2;
     }
 done:
-    self->mode18C = 7;
+    self->siteMode = 7;
 }
 
 /* case 7 (mode 7): the walk of the same list; every set bit calls 0x402970 (x, y), and a zero result leaves at once. When the
@@ -1874,7 +1874,7 @@ done:
     }
     static_cast<game::simulation::CBuilding *>(obj)->MarkFootprint();
     obj->RegisterForLogicUpdate(1);
-    self->mode18C = 8;
+    self->siteMode = 8;
 }
 
 /* case 8 (mode 8): the cell words of the object (id into 0x681E08, zero into 0x6829A4; the zero is the register bx, which the
@@ -1887,7 +1887,7 @@ void Site3Mode8(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     game::map::Landscape::Get().CellWords()[cellId] = static_cast<uint16_t>(id);
     const uint32_t cellZero = obj->CellIndex();
     game::map::Landscape::Get().ObjectStore()[cellZero] = 0;
-    obj->RemoveFlag(ObjectFlags::Bit24);
+    obj->RemoveFlag(ObjectFlags::UnderConstruction);
     obj->AddFlag(ObjectFlags::Bit25);
     static_cast<game::simulation::CBuilding *>(obj)->BecomeOwned();
 }
@@ -2011,7 +2011,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
     }
 
     /* mode 5, the cell words of the object, MarkFootprint, and the cell word 0x6829A4 cleared */
-    self->mode18C = 5;
+    self->siteMode = 5;
     const uint32_t id = obj->id;
     const uint32_t cellId = obj->CellIndex();
     game::map::Landscape::Get().CellWords()[cellId] = static_cast<uint16_t>(id);
@@ -2029,7 +2029,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(VFUNC(this, 22))(this, obj, 1);
     obj->RegisterForLogicUpdate(0xF);
-    if (!obj->HasFlag(game::simulation::ObjectFlags::Bit12))
+    if (!obj->HasFlag(game::simulation::ObjectFlags::Working))
         return;
 
     /* the record of the object's second point (+0x4C: x low word, y high word): the sector id in the table 0x9A4124 (row width
@@ -2045,7 +2045,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
     if (obj->type != 0x31 && obj->type != 0x50 && recordHigh == 0)
         return;
 
-    const uint32_t mode = this->mode18C;
+    const uint32_t mode = this->siteMode;
     if (mode - 2u > 6u)
         return;
     switch (mode) {
@@ -2094,45 +2094,45 @@ void game::roles::buildings::CBuildingSiteRole::Dump(msvc6::OStream &stream)
     s << ' ' << 1u << ' ';
     s << ' ' << static_cast<int>(field17C) << ' ';
     s << ' ' << static_cast<int>(gridSlot) << ' ';
-    s << ' ' << static_cast<int>(field184) << ' ';
-    s << ' ' << static_cast<int>(field188) << ' ';
-    s << ' ' << static_cast<int>(mode18C) << ' ';
-    s << ' ' << static_cast<int>(counter18D) << ' ';
+    s << ' ' << static_cast<int>(maxDiggers) << ' ';
+    s << ' ' << static_cast<int>(cellsToLevel) << ' ';
+    s << ' ' << static_cast<int>(siteMode) << ' ';
+    s << ' ' << static_cast<int>(diggersOnSite) << ' ';
     s << ' ' << static_cast<int>(byte18E) << ' ';
     s << ' ' << static_cast<int>(byte18F) << ' ';
-    s << ' ' << static_cast<int>(counter191) << ' ';
+    s << ' ' << static_cast<int>(buildersOnSite) << ' ';
     s << ' ' << static_cast<int>(byte192) << ' ';
-    s << ' ' << static_cast<int>(delivered7) << ' ';
-    s << ' ' << static_cast<int>(delivered32) << ' ';
-    s << ' ' << static_cast<int>(delivered14) << ' ';
-    s << ' ' << static_cast<int>(field19C) << ' ';
-    s << ' ' << static_cast<int>(field1A0) << ' ';
-    s << ' ' << static_cast<int>(field1A4) << ' ';
+    s << ' ' << static_cast<int>(boardsDelivered) << ' ';
+    s << ' ' << static_cast<int>(stonesDelivered) << ' ';
+    s << ' ' << static_cast<int>(goldDelivered) << ' ';
+    s << ' ' << static_cast<int>(workDone) << ' ';
+    s << ' ' << static_cast<int>(workTotal) << ' ';
+    s << ' ' << static_cast<int>(drawStep) << ' ';
     s << ' ' << static_cast<int>(field1A8) << ' ';
-    s << ' ' << static_cast<int>(field1AC) << ' ';
-    s << ' ' << static_cast<uint16_t>(pile7) << ' ';
-    s << ' ' << static_cast<uint16_t>(pile32) << ' ';
-    s << ' ' << static_cast<uint16_t>(pile14) << ' ';
+    s << ' ' << static_cast<int>(drawProgress) << ' ';
+    s << ' ' << static_cast<uint16_t>(boardPile) << ' ';
+    s << ' ' << static_cast<uint16_t>(stonePile) << ' ';
+    s << ' ' << static_cast<uint16_t>(goldPile) << ' ';
     s << ' ' << static_cast<uint16_t>(word1B6) << ' ';
     s << ' ';
     s.OutBoolByte(flag1B8);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(flag1B9);
+    s.OutBoolByte(diggerClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(flag1BA);
+    s.OutBoolByte(builderClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(flag1BB);
+    s.OutBoolByte(boardClaim);
     s << ' ';
     s << ' ';
-    s.OutBoolByte(flag1BC);
+    s.OutBoolByte(stoneClaim);
     s << ' ';
     s << ' ';
     s.OutBoolByte(flag1BD);
     s << ' ';
-    s << ' ' << static_cast<int>(field1C0) << ' ';
+    s << ' ' << static_cast<int>(nextItem) << ' ';
     uint32_t bits = 0;
     __builtin_memcpy(&bits, &amount1C4, sizeof bits);
     s.OutFloatBits(bits);

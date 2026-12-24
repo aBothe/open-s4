@@ -206,7 +206,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if (target->HasNoFlag(ObjectFlags::Bit12) || targetId == 0) {
+        if (target->HasNoFlag(ObjectFlags::Working) || targetId == 0) {
             ReleaseVirtual(settler, -1);
             return;
         }

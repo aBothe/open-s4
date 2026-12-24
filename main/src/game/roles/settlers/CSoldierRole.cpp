@@ -763,7 +763,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[event->objectId];
         const uint32_t settlerId = settler->id;
         const uint32_t p = ((uint32_t (CC_THISCALL *)(void *, int, uint32_t))VFUNC(obj, 35))(obj, 1, settlerId);
-        if (p != 0 && obj->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
+        if (p != 0 && obj->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             StartGoalPath(settler, p & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(p) >> 16), 0u);
             const uint16_t word = EntryGoalWord(entry);
             const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
@@ -878,7 +878,7 @@ static uint32_t SoldierMixinStep(game::roles::CWarriorBehavior *mixin, game::sim
 uint32_t game::roles::settlers::CSoldierRole::RoleStep(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *moving = static_cast<game::simulation::MovingEntity *>(settler);
-    if (settler->HasFlag(game::simulation::ObjectFlags::Bit23)) {
+    if (settler->HasFlag(game::simulation::ObjectFlags::Stunned)) {
         moving->action = game::EntityAction::InPlace;
         goalFlags = 8;
         settler->RegisterForLogicUpdate(8);
@@ -1039,7 +1039,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 }
             } else if (type - 0x29u <= 2u) {
                 /* types 0x29..0x2B: the flag 0x800000 and the random chance */
-                if (target->HasNoFlag(game::simulation::ObjectFlags::Bit23)) {
+                if (target->HasNoFlag(game::simulation::ObjectFlags::Stunned)) {
                     const uint32_t targetRace = target->playerAndRace & 0x0Fu;
                     const uint32_t mask = (targetRace == 3u) ? 0x0Cu : 0x3Cu;
                     if ((mask & (1u << target->FlagClass())) != 0) {
@@ -1052,7 +1052,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                             const uint8_t hit = ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))
                                                      VFUNC(object, 3))(object, 1u, value, targetId, 0u, 0x800000u);
                             if (hit != 0)
-                                target->AddFlag(game::simulation::ObjectFlags::Bit23);
+                                target->AddFlag(game::simulation::ObjectFlags::Stunned);
                         }
                     }
                 }
@@ -1092,7 +1092,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 byte49 = static_cast<uint8_t>(byte49 + 1);
         }
     }
-    if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Bit23))
+    if (settler->HasFlag(game::simulation::ObjectFlags::Bit22 | game::simulation::ObjectFlags::Stunned))
         return RoleStep(settler);
     return SoldierMixinStep(&mixin, settler, *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(game::CGameType::Current())));
 }

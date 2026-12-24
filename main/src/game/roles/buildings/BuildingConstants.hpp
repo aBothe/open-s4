@@ -111,7 +111,7 @@ inline bool NoteEnteredSettler(game::roles::IBuildingRole &role, game::simulatio
         return false;
     role.byte1D = 1;
     role.targetId = static_cast<uint16_t>(id);
-    if (building.HasFlag(game::simulation::ObjectFlags::Bit12))
+    if (building.HasFlag(game::simulation::ObjectFlags::Working))
         PostSettlerEnteredEvent(building, role.ownerId);
     return true;
 }

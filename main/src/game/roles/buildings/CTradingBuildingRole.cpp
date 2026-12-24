@@ -306,7 +306,7 @@ void CTradingBuildingRole::Slot8()
 
     /* the owner's flags (0x1000 unset: 0x43EE50 and 0x43F000 run on the role) */
     game::simulation::ObjectBase *const owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
-    if (owner->HasNoFlag(game::simulation::ObjectFlags::Bit12)) {
+    if (owner->HasNoFlag(game::simulation::ObjectFlags::Working)) {
         SweepEntriesA();
         SweepEntriesB();
     }
@@ -605,7 +605,7 @@ void CTradingBuildingRole::Slot3(game::simulation::CBuilding *building)
     }
 
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
-    if (owner->HasFlag(game::simulation::ObjectFlags::Bit12)) {
+    if (owner->HasFlag(game::simulation::ObjectFlags::Working)) {
         if (list2AC != nullptr) {
             game::simulation::ObjectBase *const arg = (static_cast<uint8_t>(owner->kind) == 8) ? owner : nullptr;
             static_cast<game::trade::CInternationalTrader *>(list2AC)->ReleaseObject(arg);
@@ -1726,7 +1726,7 @@ uint32_t CTradingBuildingRole::ChooseOwnerAction()
    the building's flags (+0x14) or its role (+0x58) in eax, and the last call (0x43E3D0) leaves its own result. */
 uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuilding *building)
 {
-    if (building->HasNoFlag(game::simulation::ObjectFlags::Bit12))
+    if (building->HasNoFlag(game::simulation::ObjectFlags::Working))
         return Bits(building->flags);
 
     const uint32_t roleValue = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(building->role));
@@ -1749,7 +1749,7 @@ uint32_t CTradingBuildingRole::SweepTargetsForBuilding(game::simulation::CBuildi
         if (sum <= 0 && second <= 0)
             continue;
         game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
-        if (target->HasNoFlag(game::simulation::ObjectFlags::Bit12))
+        if (target->HasNoFlag(game::simulation::ObjectFlags::Working))
             continue;
         /* 0x43E870 (the building, 0; answers al) and 0x43E750 (the same arguments) */
         if (HasTradeTarget(building, 0) == 0)
@@ -2617,7 +2617,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
     /* 0x43CEE0 runs with the index unless the owner has flag 0x1000 */
     const auto refreshUnlessOwnerFlag = [this, i]() {
         game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
-        if (!owner->HasFlag(game::simulation::ObjectFlags::Bit12))
+        if (!owner->HasFlag(game::simulation::ObjectFlags::Working))
             ClearPileCounters(i);
     };
     if (delta == 0) {
@@ -2645,7 +2645,7 @@ void CTradingBuildingRole::AddToTable180(uint32_t index, int32_t delta)
         table180[i] = static_cast<uint8_t>(sum);
         table1AB[i] = static_cast<uint8_t>(table1AB[i] + delta);
         game::simulation::ObjectBase *owner = TradingObjectAt(ownerId);
-        if (!owner->HasFlag(game::simulation::ObjectFlags::Bit12) && table1AB[i] == 0)
+        if (!owner->HasFlag(game::simulation::ObjectFlags::Working) && table1AB[i] == 0)
             ClearPileCounters(i);
         return;
     }
@@ -2929,7 +2929,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
         GAME_VAR(uint8_t, 0x00794668) = static_cast<uint8_t>(type);
         GAME_VAR(uint8_t, 0x0079466B) = 1;
         GAME_VAR(uint8_t, 0x0079466D) = 0;
-        GAME_VAR(uint8_t, 0x0079466C) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+        GAME_VAR(uint8_t, 0x0079466C) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
         GAME_VAR(uint8_t, 0x0079466F) = static_cast<uint8_t>(BuildingTableValue(player, type, 0));
         GAME_VAR(uint8_t, 0x00794670) = static_cast<uint8_t>(BuildingTableValue(player, type, 1));
     }
@@ -2952,7 +2952,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event event(eventType, 0, 0x00794660u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }
@@ -3178,7 +3178,7 @@ void game::roles::buildings::CTradingBuildingRole::ProbeTradeTargets()
     bool blocked = false;
     if (word17C != 0) {
         const game::simulation::ObjectBase *const target = TradingObjectAt(word17C);
-        if (target->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25))
+        if (target->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25))
             blocked = true;
     }
 

@@ -128,13 +128,13 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     unsigned color = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).colour;
     if ((unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()) == ev->wParam) {
         ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
-        S4R_SendCommand(0x261, 1);
+        S4R_SendCommand(engine::EvnEventType::kShowNotice, 1);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text & 0xFFFF) : 0x8CF, color, 1);
     } else {
         if (me[0x84])
             ((void (CC_THISCALL *)(void *, int))VFUNC(::game::map::CFogging::Current(), 10))(::game::map::CFogging::Current(), 1);
-        S4R_SendCommand(0x261, 0);
+        S4R_SendCommand(engine::EvnEventType::kShowNotice, 0);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text >> 16) : 0x78E, color, 1);
     }
@@ -172,7 +172,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
             continue;
         for (::game::simulation::CBuilding *o = ObjectIfBuilding(CBuildingLists::Instance().FirstObject((int)ev->wParam, kind)); o;
              o = ObjectIfBuilding(o->nextInList)) {
-            if (o->HasFlag(ObjectFlags::Bit12)) {
+            if (o->HasFlag(ObjectFlags::Working)) {
                 ::game::roles::IBuildingRole *role = o->role;
                 ((void (CC_THISCALL *)(void *))VFUNC(role, 8))(role);
             }
@@ -562,7 +562,7 @@ static void OnSave()
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
-    S4R_SendCommand(0x26C, 0, 0x007B65F0);
+    S4R_SendCommand(engine::EvnEventType::kPanelRefresh, 0, 0x007B65F0);
 }
 
 /* the game session sends a CEvn_Logic to the players in the mask (bit n = player n + 1) */
@@ -592,7 +592,7 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
     case 4:
         if (!S4R_CheckGfxMode(ev->lParam)) {
             self->FillOptions();
-            PanelMessage(me, 0x26B, 0xE4);
+            PanelMessage(me, engine::EvnEventType::kPanelOpen, 0xE4);
             return;
         }
         SG_INT(0xE8) = ev->lParam;
@@ -601,7 +601,7 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
     self->ApplyOptions();
     S4R_SendCommand(0x11);
     self->FillOptions();
-    PanelMessage(me, 0x26B, 0xE4);
+    PanelMessage(me, engine::EvnEventType::kPanelOpen, 0xE4);
 }
 
 
@@ -624,7 +624,7 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
     }
     CStateGame::ChatMask() = mask;
     self->FillOptions();
-    PanelMessage(me, 0x26B, 0x148);
+    PanelMessage(me, engine::EvnEventType::kPanelOpen, 0x148);
 }
 
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
@@ -764,7 +764,7 @@ static bool SetGfxMode(CStateGame *self, int mode)
     S4R_SaveGameSettings();
     SendHandled(0x11);
     self->FillOptions();
-    PanelMessage(me, 0x26B, 0xE4);
+    PanelMessage(me, engine::EvnEventType::kPanelOpen, 0xE4);
     return true;
 }
 
@@ -1049,7 +1049,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         CTextMsgHandler::ShowMessage(0x7A5, 0, 1);
     }
     S4R_BuildSaveList(::game::CGameSettings::Current()->m_gameMode, ::game::CGameSettings::Current()->m_campaign, 0);
-    S4R_SendCommand(0x26B, 0, 0x007B65F0);
+    S4R_SendCommand(engine::EvnEventType::kPanelOpen, 0, 0x007B65F0);
     engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;
     name.Free();
@@ -1113,12 +1113,12 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         return true;
     case GameEventType::OptionsFill:
         FillOptions();
-        PanelMessage(me, 0x26C, 0xE4);
+        PanelMessage(me, engine::EvnEventType::kPanelRefresh, 0xE4);
         return true;
-    case GameEventType::PanelButton1B: PanelMessage(me, 0x26C, 0x110); return true;
-    case GameEventType::PanelButton1C: PanelMessage(me, 0x26C, 0x128); return true;
-    case GameEventType::PanelButton1D: PanelMessage(me, 0x26C, 0x13C); return true;
-    case GameEventType::PanelButton1E: PanelMessage(me, 0x26C, 0x148); return true;
+    case GameEventType::PanelButton1B: PanelMessage(me, engine::EvnEventType::kPanelRefresh, 0x110); return true;
+    case GameEventType::PanelButton1C: PanelMessage(me, engine::EvnEventType::kPanelRefresh, 0x128); return true;
+    case GameEventType::PanelButton1D: PanelMessage(me, engine::EvnEventType::kPanelRefresh, 0x13C); return true;
+    case GameEventType::PanelButton1E: PanelMessage(me, engine::EvnEventType::kPanelRefresh, 0x148); return true;
     case GameEventType::PanelSetting: OnPanelSetting(this, ev); return true;
     case GameEventType::ApplyAllOptions:
         ApplyOptions();
@@ -1133,7 +1133,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case GameEventType::ApplyOptionsFill:
         ApplyOptions();
         FillOptions();
-        PanelMessage(me, 0x26B, 0x148);
+        PanelMessage(me, engine::EvnEventType::kPanelOpen, 0x148);
         return true;
     case GameEventType::ChatRecipients: OnChatRecipients(this, ev); return true;
     case GameEventType::ChatLeave: OnChatLeave(ev); return true;

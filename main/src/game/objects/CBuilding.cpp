@@ -133,7 +133,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
         state = 0x1F;
     this->type = (uint16_t)state;
     kind = ObjectKind::Building;
-    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Working);
     if (CBuilding::StateTest(state))
         this->AddFlag(ClassValue(0xCu));
 
@@ -824,7 +824,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
     S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(this));
 
     /* the cell's building word is cleared when bit 24 of the flags (field14) is set */
-    if (this->HasFlag(ObjectFlags::Bit24))
+    if (this->HasFlag(ObjectFlags::UnderConstruction))
     {
         const uint32_t cell = CellIndex();                       /* ObjectBase::CellIndex (0x472930, ret 0) */
         uint16_t *const cellWords = game::map::Landscape::Get().ObjectStore();

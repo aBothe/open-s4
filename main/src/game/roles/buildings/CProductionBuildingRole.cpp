@@ -465,7 +465,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.type = static_cast<uint8_t>(obj->type);
     rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     rec.zero = 0;
     const int player = static_cast<int>(obj->Player());
     rec.countNone = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
@@ -477,7 +477,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     StoreItemPairs(listB, listBEnd, reinterpret_cast<ItemPair *>(kPairsListB));
     StoreItemPairs(listA, listAEnd, reinterpret_cast<ItemPair *>(kPairsListA));
 
-    const unsigned type = flag != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(type, 0, 0x00794AB8u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
@@ -512,7 +512,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Bit12) /* read again: slot 22 ran above */
+        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
             && SumListASlot10BelowEight()
             && AllListBSlot10Hold()
             && PickListEntry();

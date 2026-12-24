@@ -116,7 +116,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     health = *(uint8_t *)(0x0072E14A + healthIndex * 4);
 
     RemoveFlag(ObjectFlags::Bit11 | ObjectFlags::Selectable);
-    AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12 | ObjectFlags::Bit25);
+    AddFlag(ObjectFlags::Visible | ObjectFlags::Working | ObjectFlags::Bit25);
     AddFlag(static_cast<ObjectFlags>(*(uint8_t *)(0x0072E0B4 + subType)));
 
     if (FlagClass() == 0) {
@@ -523,9 +523,9 @@ uint32_t CSettler::KindObjectId(int roleKind)
    again after each call, as the original does. */
 ObjectFlags CSettler::ReleaseFromWorld()
 {
-    RemoveFlag(ObjectFlags::Bit28);
+    RemoveFlag(ObjectFlags::AreaWatchOff);
     if (type < CSETTLER_TYPE_BOUND && FlagClass() == 0 && HasNoFlag(ObjectFlags::Held))
-        AddFlag(ObjectFlags::Bit28);
+        AddFlag(ObjectFlags::AreaWatchOff);
 
     UnregisterUnlessHeld();
     if (IsListed())
@@ -548,7 +548,7 @@ ObjectFlags CSettler::ReleaseFromWorld()
 
     /* the settler manager (0x72C450) releases the object of the id (CSettlers::ReleaseById, 0x455570) */
     game::simulation::CSettlers::Instance().ReleaseById(static_cast<unsigned>(id));
-    RemoveFlag(ObjectFlags::Bit28);
+    RemoveFlag(ObjectFlags::AreaWatchOff);
     return flags;
 }
 
@@ -711,7 +711,7 @@ uintptr_t *CSettler::FillDrawRecord()
     uint32_t drawFrame = 0;      /* the frame (ebp) */
     uint32_t playerDword = 0;    /* the dword at [esp+0x10]: the player record of the owner or of the cell's player */
 
-    if (HasFlag(ObjectFlags::Bit28)) {
+    if (HasFlag(ObjectFlags::AreaWatchOff)) {
         if (TeamOf(static_cast<uint32_t>(local)) == TeamOf(owner)) {
             playerDword = PlayerRecordDword(0x007D19C4u, owner);
             job = gfxJob;
@@ -811,7 +811,7 @@ uintptr_t *CSettler::FillDrawRecord()
         GAME_VAR(uint8_t, 0x00732CAE) = 0x5B;
     }
 
-    if (HasFlag(ObjectFlags::SettlerTask | ObjectFlags::Bit21 | ObjectFlags::Bit22 | ObjectFlags::Bit23)) {
+    if (HasFlag(ObjectFlags::SettlerTask | ObjectFlags::Bit21 | ObjectFlags::Bit22 | ObjectFlags::Stunned)) {
         uint8_t mark;
         if (HasFlag(ObjectFlags::SettlerTask))
             mark = 0x20;

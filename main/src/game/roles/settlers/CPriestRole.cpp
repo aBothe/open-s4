@@ -525,7 +525,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         uint8_t *entry = GoalTable::Entry(kind, settler->type);
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
-        bool ok = result != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+        bool ok = result != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
         if (!ok) {
             settler->AddFlag(ObjectFlags::SettlerGoal);
             GoalTable::Send(settler, kind, settler->type);

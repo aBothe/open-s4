@@ -3,6 +3,7 @@
 #define S4R_IEVENTENGINE_HPP
 
 #include "msvc6.h"
+#include "engine/EvnEventType.hpp"
 
 /* CEvn_Event of EventEngine.dll; its constructor is inline, so VC6 expanded it at every use */
 namespace engine {

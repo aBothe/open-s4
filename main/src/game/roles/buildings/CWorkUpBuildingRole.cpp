@@ -250,7 +250,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
     info.race = static_cast<uint8_t>(obj->Race());
     info.roleFlag = byte1D;
     info.one = 1;
-    info.selected = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    info.selected = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     info.zero = 0;
     info.ffByte = 0xFF;
     game::buildings::CBuildingLists &lists = game::buildings::CBuildingLists::Instance();
@@ -273,7 +273,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
         info.target.slot15 = WorkUpSlot15Of(CObjectList::Instance()[word17E]);
     }
 
-    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -315,7 +315,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     if (active != 3)
         return;
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }

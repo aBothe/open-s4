@@ -220,7 +220,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == playerTeam)
             continue;
-        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::Bit24))
+        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::UnderConstruction))
             continue;
         const uint32_t tile = cellTiles[cell];
         const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
@@ -301,7 +301,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         const uint32_t owner = object->Player();
         if (static_cast<uint32_t>(game::CPlayerManager::Team(owner)) == value)
             continue;
-        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::Bit24))
+        if (object->HasNoFlag(ObjectFlags::Bit17) || object->HasNoFlag(ObjectFlags::Bit25) || object->HasFlag(ObjectFlags::UnderConstruction))
             continue;
         if (object->HasFlag(ObjectFlags::Bit27))
             continue;

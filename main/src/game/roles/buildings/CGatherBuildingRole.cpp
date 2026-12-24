@@ -103,10 +103,10 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
    1: slot 30 (AcquireTarget) with the building; true makes the state 3, false registers the building with 0x1F.
    2: flag05 above the type entry's count at +0x1E0 (unsigned): flag05 = 0, state 3, register 1; otherwise flag05 + 1 and
       register 0x0E.
-   3: word0C and field10 are cleared; when byte1D is set and the building has Bit12, the found object (foundId) gives its
+   3: word0C and field10 are cleared; when byte1D is set and the building has Working, the found object (foundId) gives its
       slot 10 (signed compare with 8). Below 8 and the building type 7: the cell record of the building point (0x4202D0)
       goes to 0x51CC30 with the type entry's dword at +0x1EC; a result other than -1 is looked up in the cell table
-      (0x681E08) and kept in word0C and field10 when that object is of kind Animal with Bit24 or Bit25 set. Other types:
+      (0x681E08) and kept in word0C and field10 when that object is of kind Animal with UnderConstruction or Bit25 set. Other types:
       slot 26 (flag 0). When field10 is zero the building registers 0x1F. Otherwise the target loses Visible, the cell
       byte 0x681CF0 + the position gets 0x20, and the target's slot 20 gets the CEntityEvent {event 6 when word0C is zero,
       else 5; type 0; data0 0; data1 word0C; data2 field10}. */
@@ -137,7 +137,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
     case 3: {
         word0C = 0;
         field10 = 0;
-        if (byte1D != 0 && building->HasFlag(ObjectFlags::Bit12)) {
+        if (byte1D != 0 && building->HasFlag(ObjectFlags::Working)) {
             game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
             if (slot10 < 8) {
@@ -153,7 +153,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         const uint16_t cellWord = game::map::Landscape::Get().CellWords()[cellIndex];
                         game::simulation::ObjectBase *cellObj = CObjectList::Instance()[cellWord];
                         if (cellObj != nullptr && cellObj->kind == game::simulation::ObjectKind::Animal
-                            && cellObj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+                            && cellObj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
                             word0C = cellWord;
                             field10 = res;
                         }
@@ -249,7 +249,7 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
     GAME_VAR(uint8_t, 0x00793F28) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
     GAME_VAR(uint8_t, 0x00793F2B) = 1;
     GAME_VAR(uint8_t, 0x00793F2D) = 1;
-    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
 
     /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
     const int32_t player = static_cast<int32_t>(obj->Player());
@@ -269,7 +269,7 @@ void CGatherBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag
     target = CObjectList::Instance()[foundId];
     GAME_VAR(uint8_t, 0x00793F34) = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
 
-    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

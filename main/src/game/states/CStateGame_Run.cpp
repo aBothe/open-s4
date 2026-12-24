@@ -63,8 +63,8 @@ using msvc6::MsvcString;
 #define CMD_EXTRAS_GOALS   0x1B4 /* the second button in an economy game, instead of dialog 0x23 */
 #define CMD_EXTRAS_0x3A3   0x1E
 #define CMD_QUIT_GAME      0x17
-#define CMD_QUIT_NO_1      0x25B
-#define CMD_QUIT_NO_2      0x269
+#define CMD_QUIT_NO_1      engine::EvnEventType::kSelectionCleared
+#define CMD_QUIT_NO_2      engine::EvnEventType::kOpenMenu
 #define CMD_GAME_ENDED     0xFA2 /* sent to the game session by OnGameEnd */
 
 /* ------------------------------------------------------------------------ */
@@ -336,8 +336,8 @@ bool CStateGame::Run()
         BorderScroll();
 
     if (!Started()) {
-        S4R_SendCommand(0x27);
-        S4R_SendCommand(0x26F, 7);
+        S4R_SendCommand(engine::EvnEventType::kPanelClosed);
+        S4R_SendCommand(engine::EvnEventType::kSelectMenuButtons, 7);
         S4R_SendCommand(0x6A, 7);
         CTextMsgHandler::Refresh(0, 1);
         if (Field70() == 3) {

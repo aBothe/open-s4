@@ -24,7 +24,7 @@ uint32_t ChainNext(uint32_t id)
 /* the object counts when its dword at +0x14 has bit 24 or 25 set (0x3000000) */
 bool CountsForKind(uint32_t id)
 {
-    return game::simulation::CObjectList::Instance()[id]->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+    return game::simulation::CObjectList::Instance()[id]->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
 }
 
 /* the word table at 0x732058, index kind + 6 * player: the list head of the kind of the player (0 when none) */

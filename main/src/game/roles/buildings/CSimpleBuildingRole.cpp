@@ -104,7 +104,7 @@ inline uint32_t SimpleTeamOf(uint32_t player)
    1: slot 30 (AcquireTarget); true makes the state 3, false registers the object with 0x1F.
    2: byte +0x05 is compared (unsigned) with the entry's byte +0x1E0: above it, +0x05 = 0, the state 3 and RegisterForLogicUpdate(1);
       else +0x05 is incremented and RegisterForLogicUpdate(0x0E).
-   3: needs byte +0x1D and the object's Bit12, else 0x1F. Then by the object's type:
+   3: needs byte +0x1D and the object's Working flag, else 0x1F. Then by the object's type:
       2: slot 26 (obj, 1) (false gives 0x1F). The pile of targetId (+0x08) gets its position = the building's point48, the id of
          the pile goes to the id table (0x681E08) at the footprint cell of the building (CBuilding::FootprintCellIndex), the pile
          loses Visible and Held, and its slot 20 gets {6, 0, 0, the 0x40EE20 result, field10}. The 0x40EE20 / 0x40EB20 helpers
@@ -145,7 +145,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         return;
     }
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -493,7 +493,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.active = byte1D;
     rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     rec.flagD = 0;
     if (*reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(typeEntry) + 0x1EC) > 0)
         rec.flagD = 1;
@@ -507,7 +507,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
         rec.pad15 = 0;
     }
 
-    const unsigned type = flag != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(type, 0, typeIs1B ? 0x00794648u : 0x00793F20u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

@@ -432,7 +432,7 @@ bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
     void *const vtable = *static_cast<void *const *>(object);
     void *const probe = static_cast<void *const *>(vtable)[0x80 / 4]; /* slot 0x80, as the namespace constant below */
     const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(object);
-    engine::CEvn_Logic ev(0x1389, first, player);
+    engine::CEvn_Logic ev(engine::EvnEventType::kChangeWorkingArea, first, player);
     ev.lParam = (y << 16) + x;
     game::net::CNetGame::Current()->Send(&ev);
     return true;
@@ -449,7 +449,7 @@ uint32_t CEcoManager::Slot18(const void *, uint32_t id)
    the object argument is not read, and the object pointer is not checked, as in the original */
 uint32_t CEcoManager::Slot20(const void *, uint32_t id)
 {
-    return game::simulation::CObjectList::Instance()[id]->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    return game::simulation::CObjectList::Instance()[id]->HasFlag(ObjectFlags::Working) ? 1 : 0;
 }
 
 /* 0x4F89A0 (slot 19, thiscall, two stack arguments, ret 8): 1 when bit 24 of field14 (+0x14) of the object with the given id
@@ -457,7 +457,7 @@ uint32_t CEcoManager::Slot20(const void *, uint32_t id)
 uint32_t CEcoManager::Slot19(const void *, uint32_t id)
 {
     const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
-    return (object->HasNoFlag(ObjectFlags::Bit24) && object->HasFlag(ObjectFlags::Bit12)) ? 1 : 0;
+    return (object->HasNoFlag(ObjectFlags::UnderConstruction) && object->HasFlag(ObjectFlags::Working)) ? 1 : 0;
 }
 
 /* 0x4F9330 (slot 41, thiscall, four stack arguments, ret 0x10): the word of the dark tribe cell record table at 0x7DB3A8 for
@@ -672,7 +672,7 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     uint32_t count = 0;
     for (;;) {
         const game::simulation::CBuilding *entry = KindEightObject(current);
-        if (entry->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (entry->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
             if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset)) {
                 S4R_DwordVector_InsertN_42F6E0(static_cast<util::DwordVector *>(vector), *reinterpret_cast<uint32_t **>(v + kVectorEndOffset), 1, &current);
@@ -1340,7 +1340,7 @@ uint32_t CEcoManager::Slot14(uint32_t, uint32_t id, uint32_t value)
 uint32_t CEcoManager::Slot17(uint32_t, uint32_t id)
 {
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (object->HasNoFlag(ObjectFlags::Bit24))
+    if (object->HasNoFlag(ObjectFlags::UnderConstruction))
         return kSlot17ClearResult;
     void *const subObject = static_cast<const game::simulation::CBuilding *>(object)->role;
     return static_cast<uint32_t>(reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(subObject)->ProgressPercent());
@@ -2665,13 +2665,13 @@ int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, 
 /* 0x4FA9A0 (slot 67): PostCommand with the format at 0x65E090 and the event type 0x13A9 */
 int32_t CEcoManager::Slot67(void *source, uint32_t first, uint32_t second, uint32_t third)
 {
-    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E090), 0x13A9);
+    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E090), engine::EvnEventType::kProduceOrder);
 }
 
 /* 0x4FAAB0 (slot 68): PostCommand with the format at 0x65E0F0 and the event type 0x13B7 */
 int32_t CEcoManager::Slot68(void *source, uint32_t first, uint32_t second, uint32_t third)
 {
-    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E0F0), 0x13B7);
+    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E0F0), engine::EvnEventType::kRecruitSpecialist);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third)

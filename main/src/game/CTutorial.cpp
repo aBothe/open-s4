@@ -52,7 +52,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x12: /* 0x004BC32B: out[1] = b; and +0x418 > 0: FireEvent(0x0F, b). Also reached by kind 0x25D */
-    case 0x25D:
+    case engine::EvnEventType::kZoom:
         out[1] = msg->b;
         if (ManagerInt(0x418) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0F, msg->b);
         break;
@@ -68,7 +68,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x192: /* 0x004BC2DF: +0x45C > 0: FireEvent(0x10, 0). Also reached by kind 0x25A */
-    case 0x25A:
+    case engine::EvnEventType::kInfoPanelHide:
         if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0);
         break;
 
@@ -129,13 +129,13 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0x6AF);
         break;
 
-    case 0x1389: { /* 0x004BC3B9: sel; +0x390 > 0: FireEvent(0x0D, sel) */
+    case engine::EvnEventType::kChangeWorkingArea: { /* 0x004BC3B9: sel; +0x390 > 0: FireEvent(0x0D, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x390) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0D, sel);
         break;
     }
 
-    case 0x138B: { /* 0x004BC3E7: sel; +0x34C > 0: FireEvent(0x0C, sel) */
+    case engine::EvnEventType::kSwitchBuildingStatus: { /* 0x004BC3E7: sel; +0x34C > 0: FireEvent(0x0C, sel) */
         const int32_t sel = game::CInputProcessor::SelectedFlag8Word();
         if (ManagerInt(0x34C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x0C, sel);
         break;

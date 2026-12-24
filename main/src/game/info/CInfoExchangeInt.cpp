@@ -67,7 +67,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     uint32_t result = eax;
     if (events != nullptr) {
-        engine::CEvn_Event ev(0x25Au, 0u, reinterpret_cast<uintptr_t>(&game::info::CInfoExchangeInt::Instance()));
+        engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelHide, 0u, reinterpret_cast<uintptr_t>(&game::info::CInfoExchangeInt::Instance()));
         result = events->SendAMessage(ev) ? 1u : 0u;
     }
     S4R_NO_TAIL_JUMP();

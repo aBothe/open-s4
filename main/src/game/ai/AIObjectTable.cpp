@@ -66,7 +66,7 @@ bool ObjectFlag24Or25(uint32_t id)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    return object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+    return object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
 }
 
 /* 0x508310 (cdecl, one id, plain ret): bit 25 of field14; no object gives false */
@@ -102,7 +102,7 @@ bool ObjectFlag24Or25AndSerial(uint32_t id, uint32_t serial)
     auto object = CObjectList::Instance()[id];
     if (object == nullptr)
         return false;
-    return object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25) && static_cast<uint32_t>(object->serial) == serial;
+    return object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25) && static_cast<uint32_t>(object->serial) == serial;
 }
 
 /* 0x5082E0 (cdecl) */
@@ -169,7 +169,7 @@ bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
     const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (!object)
         return false;
-    return object->FlagClass() == kind && object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+    return object->FlagClass() == kind && object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
 }
 
 /* 0x508390 (cdecl, one id, plain ret): field14 of the object */
@@ -219,7 +219,7 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    if ((flag & 1u) != 0 && object->aiMember == nullptr && object->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+    if ((flag & 1u) != 0 && object->aiMember == nullptr && object->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
         auto *record = static_cast<taskforce::CAITaskForceMember *>(game_new(sizeof(taskforce::CAITaskForceMember)));
         if (record != nullptr) {
             for (uint32_t i = 0; i < sizeof(*record); ++i)

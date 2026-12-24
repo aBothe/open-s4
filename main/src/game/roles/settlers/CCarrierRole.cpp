@@ -280,7 +280,7 @@ enum class CarrierState : int {
 /* 0x445880 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).RemoveFlag(ObjectFlags::Bit20);   /* clears the 0x100000 flag */
+    MovingOf(settler).RemoveFlag(ObjectFlags::SettlerTask);   /* clears the 0x100000 flag */
     game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     int st = (int8_t)state;
@@ -844,7 +844,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         uint8_t *entry = game::roles::GoalTable::Entry(settler->Race(), settler->type);
         const int r = ((int (CC_THISCALL *)(void *, unsigned, unsigned))VFUNC(obj, 35))(
             obj, static_cast<unsigned>(settler->kind), static_cast<unsigned>(settler->id));
-        if (r != 0 && obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (r != 0 && obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, r);
             settler->AddFlag(ObjectFlags::SettlerTask);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));

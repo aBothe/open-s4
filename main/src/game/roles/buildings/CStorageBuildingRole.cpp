@@ -169,7 +169,7 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
    entry of ownerId, kept only when its kind is a building, else null) gives its cell through 0x420290. The sector of the cell
    (the table at 0x681DFC), the cell list (the entry of 0x9040FC for the sector, its high word indexes 0x7798A4) gets the
    clean-up 0x49C8A0 with ownerId. Then for each index 1 to 42 whose byte in field180 is not 0, the cell list gets 0x49B0D0 when
-   the owner has flag 0x1000 (Bit12), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
+   the owner has flag 0x1000 (Working), else 0x49B2D0, with (ownerId, index). A null owner crashes in 0x420290, as the original does. */
 void CStorageBuildingRole::Slot8()
 {
     BaseSlot8();
@@ -184,7 +184,7 @@ void CStorageBuildingRole::Slot8()
     void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
     static_cast<game::ecosector::CEcoSector *>(cellList)->CleanUpBuildingNeed(ownerId);
 
-    const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Bit12);
+    const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Working);
     for (int32_t j = 1; j < 0x2B; ++j) {
         if (field180[j] == 0)
             continue;
@@ -412,7 +412,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     GAME_VAR(uint8_t, 0x007945A0) = static_cast<uint8_t>(object->type);
     GAME_VAR(uint8_t, 0x007945A3) = 1;
     GAME_VAR(uint8_t, 0x007945A5) = 0;
-    GAME_VAR(uint8_t, 0x007945A4) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x007945A4) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     const uint32_t player = static_cast<uint32_t>(object->Player());
     GAME_VAR(uint8_t, 0x007945A7) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 0));
     GAME_VAR(uint8_t, 0x007945A8) = static_cast<uint8_t>(BuildingTableValue(player, object->type, 1));
@@ -433,7 +433,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event event(eventType, 0, 0x00794598u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }
@@ -558,7 +558,7 @@ void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info
         pairs[2 * i + 1] = field180[i];
     }
 
-    const unsigned eventType = (flag != 0) ? 0x25Eu : 0x25Fu;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide;
     engine::CEvn_Event event(eventType, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(info)));
     if (engine::IEventEngine::Current() != nullptr)
         engine::IEventEngine::Current()->SendAMessage(event);
@@ -596,7 +596,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
         }
     } else {
         const game::simulation::ObjectBase *const o = game::simulation::CObjectList::Instance()[ownerId];
-        if (o->HasFlag(ObjectFlags::Bit12))
+        if (o->HasFlag(ObjectFlags::Working))
             static_cast<game::ecosector::CEcoSector *>(cell)->AddOwnerKeyEntry(static_cast<uint32_t>(ownerId), static_cast<uint32_t>(key));
     }
 

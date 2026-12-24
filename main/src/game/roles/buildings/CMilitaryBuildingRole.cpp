@@ -677,7 +677,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
     GAME_VAR(uint8_t, 0x00794258) = static_cast<uint8_t>(type);
     GAME_VAR(uint8_t, 0x0079425B) = 0;
     GAME_VAR(uint8_t, 0x0079425D) = 0;
-    GAME_VAR(uint8_t, 0x0079425C) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x0079425C) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     GAME_VAR(uint8_t, 0x0079425F) = static_cast<uint8_t>(MilitaryTableValue(player, type, 0));
     GAME_VAR(uint8_t, 0x00794260) = static_cast<uint8_t>(MilitaryTableValue(player, type, 1));
     GAME_VAR(uint8_t, 0x0079425A) = byte1D;
@@ -724,7 +724,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
         MilitarySetPair(listB, k, 0xFF, 0);
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event event(eventType, 0, 0x00794250u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }

@@ -367,7 +367,7 @@ void game::simulation::CTransportShip::SendCargoEvent(bool alt)
         *reinterpret_cast<uint32_t *>(record + 0x0C + 12 * k) = cargo[k].count;
     }
     engine::IEventEngine *events = engine::IEventEngine::Current();
-    engine::CEvn_Event ev(alt ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
+    engine::CEvn_Event ev(alt ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
     events->SendAMessage(ev);
 }
 

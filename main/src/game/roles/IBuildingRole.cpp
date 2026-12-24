@@ -459,12 +459,12 @@ void IBuildingRole::BaseSlot8()
     } message = {};
     message.event.vtbl = ENTITY_EVENT_VTBL;
     message.event.data0 = ownerId;
-    if (owner->HasFlag(game::simulation::ObjectFlags::Bit12)) {
-        owner->RemoveFlag(game::simulation::ObjectFlags::Bit12);
+    if (owner->HasFlag(game::simulation::ObjectFlags::Working)) {
+        owner->RemoveFlag(game::simulation::ObjectFlags::Working);
         message.event.event = 7;
         message.flag = 0;
     } else {
-        owner->AddFlag(game::simulation::ObjectFlags::Bit12);
+        owner->AddFlag(game::simulation::ObjectFlags::Working);
         message.event.event = 8;
         message.flag = 1;
     }
@@ -754,7 +754,7 @@ void IBuildingRole::StoreLevelImage(game::simulation::DrawRecord &record) const
 
 /* 0x429930 (thiscall, two arguments: the draw record, the player; ret 8; see IBuildingRole.hpp). Nothing happens unless byte +0x1D
    is set. The frame count of the object job 0x220 is read once (0x72C274; bit 0 of 0x72C278 marks it). When the game tick has moved
-   past the last one (0x72C27C), the ring index (0x72C280) advances modulo that count. The owner's flag Bit12 picks the direction (1,
+   past the last one (0x72C27C), the ring index (0x72C280) advances modulo that count. The owner's flag Working picks the direction (1,
    else 2); the image of the player's job (the player record word at 0x7D19C4 + 0x220) goes to raceImage; the footprint's flagX and
    flagY go to the record. The original's eax (the record address, or the old eax with its low byte cleared when byte +0x1D is 0)
    is not read: its callers are the roles' slot 5 bodies, and CBuilding::StepAndDraw (0x41F8E0) overwrites eax after that call.
@@ -775,7 +775,7 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
     }
 
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
-    const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1u : 2u;
+    const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Working) ? 1u : 2u;
     const uint32_t frame = static_cast<uint32_t>(GAME_VAR(int32_t, 0x0072C280));
     const uint32_t job = *reinterpret_cast<const uint32_t *>(0x007D19C4u + player * 0x30u) + 0x220u;
 
@@ -805,7 +805,7 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
     flag05 = 0;
     S4R_RoleClearFields429A30(this);
 
-    object->RemoveFlag(game::simulation::ObjectFlags::Bit24);
+    object->RemoveFlag(game::simulation::ObjectFlags::UnderConstruction);
     object->AddFlag(game::simulation::ObjectFlags::Bit25);
 
     const game::map::MapPosition pos = object->pos;

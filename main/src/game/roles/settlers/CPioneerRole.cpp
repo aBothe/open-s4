@@ -344,7 +344,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
-        if (r != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (r != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, r);
             settler->AddFlag(ObjectFlags::SettlerTask);
             GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));

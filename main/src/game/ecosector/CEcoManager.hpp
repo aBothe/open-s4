@@ -10,6 +10,7 @@
 #define S4R_CECOMANAGER_HPP
 
 #include "msvc6.h"
+#include "engine/EvnEventType.hpp"
 #include "game/ecosector/CEcoEntry.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
@@ -198,13 +199,13 @@ public:
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
     static const uint32_t kSwitchBuildingStatusText = 0x0065E158; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
     static const uint32_t kEventLogicVtableGlobal = 0x005C10AC; /* the vtable address of CEvn_Logic, stored as the event's first dword */
-    static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */
+    static const uint32_t kSwitchBuildingEventId = engine::EvnEventType::kSwitchBuildingStatus; /* the event id slot 69 posts */
     static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
     static const uint32_t kRequestVtableSlot = 0x80;            /* the request's vtable slot slot 69 calls with the request as its only argument */
     static const uint32_t kConstructBuildingText = 0x0065DF84; /* "CEcoManager::ConstructBuilding(): player %i, eco-sector %i, building type %i, position (%i, %i)" */
     static const uint32_t kDestroyBuildingText = 0x0065DFE4;    /* "CEcoManager::DestroyBuilding(): player %i, eco-sector %i, building id %i" */
-    static const uint32_t kConstructBuildingEventId = 0x13A1;   /* the event id slot 25 posts */
-    static const uint32_t kDestroyBuildingEventId = 0x138A;     /* the event id slot 26 posts */
+    static const uint32_t kConstructBuildingEventId = engine::EvnEventType::kConstructBuilding; /* the event id slot 25 posts */
+    static const uint32_t kDestroyBuildingEventId = engine::EvnEventType::kDestroyBuilding; /* the event id slot 26 posts */
 
     /* one message of the debug log ring: the text address and three dwords (the first is the player, the second the sector, the third the building id) */
     struct DebugLogEntry {

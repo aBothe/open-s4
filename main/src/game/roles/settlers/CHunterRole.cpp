@@ -392,7 +392,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             return;
         }
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1); /* SubHealth(1) */
-        if (obj->HasNoFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25)) {
+        if (obj->HasNoFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             S4R_Trace(TEXT_KILLED_ANIMAL, (int)settler->id, (int)obj->id);
             Harvest(settler);
             return;
@@ -419,7 +419,7 @@ bool game::roles::settlers::CHunterRole::HasChaseTarget(game::simulation::Object
         ReleaseTarget(settler);
         return false;
     }
-    return chased->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25);
+    return chased->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25);
 }
 
 /* 0x44FE80 (thiscall, one argument: the settler; ret 4): the harvest, see CHunterRole.hpp. The settler's cell and the target's

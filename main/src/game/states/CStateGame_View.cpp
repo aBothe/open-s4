@@ -135,7 +135,7 @@ static void SendZoomEvent(CStateGame *g, bool signedDword)
                      : [s] "m"(span), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory", "cc");
     (void)signedDword;
-    CEvn_Event ev(0x25D, 0, param);
+    CEvn_Event ev(engine::EvnEventType::kZoom, 0, param);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

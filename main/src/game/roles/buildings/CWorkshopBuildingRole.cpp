@@ -109,7 +109,7 @@ int32_t CWorkshopBuildingRole::ProductKindOfBuilding(game::simulation::ObjectBas
    1: slot 30 (obj): true makes the state 3, false registers the object with 0x1F.
    2: byte +0x05 is compared (unsigned) with the entry's byte +0x1E0: above it, +0x05 = 0, the state 3 and RegisterForLogicUpdate(1);
       else +0x05 is incremented and RegisterForLogicUpdate(0x0E).
-   3: needs byte +0x1D and the object's Bit12, else 0x1F. Then:
+   3: needs byte +0x1D and the object's Working flag, else 0x1F. Then:
       field17E == 0 (no producer yet): 0x443400 (the role's check) and 0x443460 (obj, field17C) must pass, else 0x1F. The out pair
          (0x4434B0 on obj) and the kind of the object (0x4434F0, stdcall) go to 0x46BD00 (ecx 0x731EF8; the pair, the player, field17C,
          the kind and 1) which gives a 16-bit id into field17E. When it is zero, 0x1F. Else 0x443370 (field17C, -1), then 0x1F.
@@ -148,7 +148,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         return;
     }
 
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -195,7 +195,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
         }
     }
 
-    if (!game::simulation::CObjectList::Instance()[field17E]->HasFlag(ObjectFlags::Bit24))
+    if (!game::simulation::CObjectList::Instance()[field17E]->HasFlag(ObjectFlags::UnderConstruction))
         field17E = 0;
     obj->RegisterForLogicUpdate(0x1F);
 }
@@ -465,7 +465,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
     info.race = static_cast<uint8_t>(obj->Race());
     info.roleFlag = byte1D;
     info.one = 1;
-    info.selected = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    info.selected = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     info.zero = 0;
     game::buildings::CBuildingLists &lists = game::buildings::CBuildingLists::Instance();
     const int player = static_cast<int>(obj->Player());
@@ -488,7 +488,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
         info.roleByte17C = field17C;
     }
 
-    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -752,7 +752,7 @@ bool game::roles::buildings::CWorkshopBuildingRole::Slot19(game::simulation::Obj
         game::simulation::ObjectBase *holder = game::simulation::CObjectList::Instance()[field17E];
         if (holder != nullptr
             && (holder->kind == game::simulation::ObjectKind::Vehicle || holder->kind == game::simulation::ObjectKind::VehicleAlt)
-            && !holder->HasFlag(game::simulation::ObjectFlags::Bit24)) {
+            && !holder->HasFlag(game::simulation::ObjectFlags::UnderConstruction)) {
             field17E = 0;
             field17C = 0;
         }
@@ -852,7 +852,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
     }
 
     info.field04 = 0x11;
-    engine::CEvn_Event event(flag != 0 ? 0x25E : 0x25F, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
+    engine::CEvn_Event event(flag != 0 ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events == NULL)
         return 0;

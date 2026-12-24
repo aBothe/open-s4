@@ -138,7 +138,7 @@ game::movement::CWalking *CDiggerRole::CreateWalk(game::simulation::ObjectBase *
    branch A when the height differs from the word and the word is nonzero: A1 (height above the word) or A2 (below) checks the
    north-west and north cells against height +7 / -5 and the south and south-east cells against +5 / -7 (A1 / A2 respectively: the
    same pairs with the other sign); a hit is the blocked path C; otherwise the height moves by -1 (A1) or +1 (A2), the height is
-   written, UpdateWorldPosition (x, y), the site's field +0x188 drops by one, CanChangeGround (x, y, 0x1C) and, when it allows,
+   written, UpdateWorldPosition (x, y), the site's cellsToLevel (+0x188) drops by one, CanChangeGround (x, y, 0x1C) and, when it allows,
    SetCellKindAndTile (x, y, 0x1C) and UpdateWorldPosition again; the answer is true (the D path).
    Branch B (word zero or equal to the height): the walk-table entry of the site's slot (the site's gridSlot at +0x180 plus 30 times the
    settler's player; the index is slot * 1025 + (x - tx) * 32 + (y - ty), tx and ty the target's cell) is cleared, then the flag byte at
@@ -172,7 +172,7 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
         if (!blocked) {
             cell[0] = above ? static_cast<uint8_t>(height - 1) : static_cast<uint8_t>(height + 1);
             DiggerUpdateWorldPosition(x, y);
-            site->field188 = site->field188 - 1;
+            site->cellsToLevel = site->cellsToLevel - 1;
             if (DiggerCanChangeGround(x, y, 0x1C)) {
                 game::roles::buildings::CBuildingSiteRole::SetCellKindAndTile(x, y, 0x1C);
                 DiggerUpdateWorldPosition(x, y);
@@ -201,7 +201,7 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
 
 /* 0x447AB0 (thiscall, one argument: the settler; ret 4; no result: the callers do not read eax). The walk step of the digger toward a
    free cell of the site of its target (the name is a guess from the use). The target building B (targetId) gives its position
-   (+0x18: x in the low word, y in the high word) and its site role (+0x58, CBuildingSiteRole; gridSlot at +0x180, counter18D at
+   (+0x18: x in the low word, y in the high word) and its site role (+0x58, CBuildingSiteRole; gridSlot at +0x180, diggersOnSite at
    +0x18D). The settler's player (high nibble of +0x20) gives slot = gridSlot + 30 * player; the grid of the site is 1025 bytes at
    0x6E7E4E + slot * 1025, indexed by 32 * col + row.
    Two draws of the game's generator (CGameType::NextRandom) start the walk: col = ((seed >> 16) * 31) >> 16 from the first draw and
@@ -213,7 +213,7 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
    neighbours are the cells at -1, 0 of the row above (y - 1) and at 0, +1 of the row below (y + 1) (width 0x6829A8).
    A hit within the counter limit of 961 sets the flag 0x20 of the cell, calls the position setter (ISettlerRole::SetTargetPos with
    the settler, x, y), stores the grid byte (read again with the slot of now) in the word at +0x2C and calls virtual slot 9 of this
-   with the settler. Otherwise, after the counter passes 961: when the site's counter18D is 1, ClearGridSlot runs with the player; then
+   with the settler. Otherwise, after the counter passes 961: when the site's diggersOnSite is 1, ClearGridSlot runs with the player; then
    virtual slot 16 of this with (the settler, -1). A hit after the limit takes the second path (as the original). */
 void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
@@ -279,7 +279,7 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
             break;
     }
 
-    if (site->counter18D == 1)
+    if (site->diggersOnSite == 1)
         site->ClearGridSlot(static_cast<int32_t>(player));
     ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 16))(this, settler, -1);
 }
@@ -386,7 +386,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     case DIGGER_EVENT_OBJECT: {
         Byte2E() = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
-        if (target->HasNoFlag(ObjectFlags::Bit12))
+        if (target->HasNoFlag(ObjectFlags::Working))
             return;
         SetTarget(settler, target->pos);
         GoalTable::Send(settler, settler->Race(), DIGGER_GOAL_WORD_OBJECT);

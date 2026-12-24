@@ -581,7 +581,7 @@ ObjectBase *CDarkTribe::Slot6(uint32_t id)
 /* one search of Slot5 (0x0048F840), for the player and the kind: the chain of the building lists from FirstObject (0x426020),
    each link being the word at +0x2A of the building. The chain stops at 0 (the end), and the search also ends (true, as the
    original falls through to its next search) when an entry is null or not a building (kind 8). A building with bit 0x03000000
-   (Bit24 or Bit25) that lies nearer than radius to (x, y) (HexDistance of the offset of its cell) makes it false. */
+   (UnderConstruction or Bit25) that lies nearer than radius to (x, y) (HexDistance of the offset of its cell) makes it false. */
 static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int radius)
 {
     uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(player, kind));
@@ -590,7 +590,7 @@ static bool BuildingNearerThan(int player, int kind, uint32_t x, uint32_t y, int
         if (obj == nullptr || obj->kind != ObjectKind::Building) {
             return true;
         }
-        if (obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             const int dx = static_cast<int>(x - static_cast<uint32_t>(obj->pos.X()));
             const int dy = static_cast<int>(y - static_cast<uint32_t>(obj->pos.Y()));
             if (game::map::HexDistance(dx, dy) < radius) {

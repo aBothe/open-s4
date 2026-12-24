@@ -186,14 +186,14 @@ bool CInputProcessor::SendOrder13A8(const engine::CEvn_Event &event)
 /* 0x4AB670 (thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendWorkshopOrder(const engine::CEvn_Event &event)
 {
-    SendFirstAndArgumentWords(0x13B0, event);
+    SendFirstAndArgumentWords(engine::EvnEventType::kWorkshopOrder, event);
     return false;
 }
 
 /* 0x4AB730 (thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendStorageAcceptance(const engine::CEvn_Event &event)
 {
-    SendFirstAndArgumentWords(0x13B4, event);
+    SendFirstAndArgumentWords(engine::EvnEventType::kStorageAcceptance, event);
     return false;
 }
 
@@ -210,7 +210,7 @@ bool CInputProcessor::BeginTradeDestinationMode(const engine::CEvn_Event &event)
 /* 0x4ABDA0 (slot 40; thiscall, one stack argument, unused; ret 4) */
 bool CInputProcessor::SendSwitchBuildingStatus(int)
 {
-    SendLogicToSession(0x138B, FirstSelectedId(), 0);
+    SendLogicToSession(engine::EvnEventType::kSwitchBuildingStatus, FirstSelectedId(), 0);
     return true;
 }
 
@@ -420,21 +420,21 @@ bool CInputProcessor::SendOrder13AB(const engine::CEvn_Event &event)
 /* 0x4AB950 (thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendProduceOrder(const engine::CEvn_Event &event)
 {
-    SendFirstAndArgumentWords(0x13A9, event);
+    SendFirstAndArgumentWords(engine::EvnEventType::kProduceOrder, event);
     return false;
 }
 
 /* 0x4ABA10 (thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendRecruitSpecialist(const engine::CEvn_Event &event)
 {
-    SendFirstAndArgumentWords(0x13B7, event);
+    SendFirstAndArgumentWords(engine::EvnEventType::kRecruitSpecialist, event);
     return false;
 }
 
 /* 0x4AC3D0 (thiscall, one stack argument; ret 4) */
 bool CInputProcessor::SendTradeAmount(const engine::CEvn_Event &event)
 {
-    SendFirstAndArgumentWords(0x138E, event);
+    SendFirstAndArgumentWords(engine::EvnEventType::kTradeAmount, event);
     return true;
 }
 
@@ -494,7 +494,7 @@ bool CInputProcessor::RegisterTransportPriorityInfo(int)
 /* 0x4B0670 (table entry; thiscall, unused; ret 4) */
 bool CInputProcessor::SendCancelWorkshopVehicle(int)
 {
-    SendLogicToSession(0x13A6, FirstSelectedId(), 0);
+    SendLogicToSession(engine::EvnEventType::kCancelWorkshopVehicle, FirstSelectedId(), 0);
     EmptySelection();
     return true;
 }
@@ -630,7 +630,7 @@ bool CInputProcessor::SendOrder1392ForEach(int)
 /* 0x4B0560 (type 0x13B9; thiscall, unused; ret 4) */
 bool CInputProcessor::SendDestroyVehicles(int)
 {
-    SendLogicForEachSelected(0x13B9);
+    SendLogicForEachSelected(engine::EvnEventType::kDestroyVehicles);
     EmptySelection();
     return true;
 }
@@ -679,7 +679,7 @@ bool CInputProcessor::SendEvent260AndRegister(int)
 {
     engine::IEventEngine *events = engine::IEventEngine::Current();
     if (events != nullptr) {
-        engine::CEvn_Event ev(0x260, 0, 0);
+        engine::CEvn_Event ev(engine::EvnEventType::kCloseSubDialog, 0, 0);
         events->SendAMessage(ev);
     }
     /* 0x4AE3E0-0x4AE3E6: the command record is cleared before the register call */
@@ -698,7 +698,7 @@ bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
     /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
     const int decision = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(low), static_cast<int>(high), static_cast<int>(LocalPlayerIndex()), static_cast<int>(modeArgument), 0);
     if (decision > 0) {
-        SendLogicToSession(0x13A1, modeArgument, position);
+        SendLogicToSession(engine::EvnEventType::kConstructBuilding, modeArgument, position);
         NotifySelectionReset(0);
         CallForwarder59BB90(this, 0x191, 0);
     }
@@ -745,7 +745,7 @@ bool CInputProcessor::SendTransportPriority(const engine::CEvn_Event *event)
     }
     const uint32_t wParam = (static_cast<uint32_t>(static_cast<uint16_t>(event->wParam)) << 16)
                           | static_cast<uint32_t>(static_cast<uint16_t>(event->lParam));
-    SendLogicToSession(0x13A5, wParam, found);
+    SendLogicToSession(engine::EvnEventType::kTransportPriority, wParam, found);
     return false;
 }
 
@@ -774,7 +774,7 @@ void CInputProcessor::DispatchSelectedKind()
         return;
     }
     if (engine::IEventEngine::Current() != nullptr) {
-        engine::CEvn_Event ev(0x260, 0, 0);
+        engine::CEvn_Event ev(engine::EvnEventType::kCloseSubDialog, 0, 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
     /* 0x4B03AA: the command record is cleared (function, info and flag) before the kind switch, whatever the kind */
@@ -839,7 +839,7 @@ bool CInputProcessor::SendOrder138AOrDispatch(const engine::CEvn_Event &event)
         DispatchSelectedKind();
         return true;
     }
-    SendLogicToSession(0x138A, FirstSelectedId(), 0);
+    SendLogicToSession(engine::EvnEventType::kDestroyBuilding, FirstSelectedId(), 0);
     EmptySelection();
     CallForwarder59BB90(this, 0x191, 0);
     return true;
@@ -874,7 +874,7 @@ bool CInputProcessor::SendDismissSpecialists(int)
     for (int32_t i = 0; i < count; i++) {
         copy[i] = first[i];
     }
-    engine::CEvn_Logic ev(0x139D, 0, static_cast<uint8_t>(game::CPlayerManager::LocalPlayer()));
+    engine::CEvn_Logic ev(engine::EvnEventType::kDismissSpecialists, 0,static_cast<uint8_t>(game::CPlayerManager::LocalPlayer()));
     ev.logic18 = reinterpret_cast<uintptr_t>(copy);
     ev.logic1c = static_cast<uint16_t>(bytes & 0xFFu);
     if (game::net::CNetGame::Current() != nullptr) {
@@ -1073,7 +1073,7 @@ bool CInputProcessor::SendMoveOrder(engine::CEvn_Event &event)
     }
     game::net::CNetGame *net = game::net::CNetGame::Current();
     if (net != nullptr) {
-        engine::CEvn_Logic ev(0x1396u, pos, static_cast<uint8_t>(LocalPlayerIndex()));
+        engine::CEvn_Logic ev(engine::EvnEventType::kMoveOrder, pos, static_cast<uint8_t>(LocalPlayerIndex()));
         ev.lParam = bits;
         ev.logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(buffer));
         ev.logic1c = static_cast<uint16_t>(bytes);
@@ -1132,7 +1132,7 @@ bool CInputProcessor::SendCastSpell(engine::CEvn_Event &event)
     }
     const uint32_t wParam = ((bestWord & 0xFFFFu) << 16) | static_cast<uint32_t>(static_cast<uint16_t>(orderArgument));
     const uint32_t lParam = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
-    engine::CEvn_Logic ev(0x13B8u, wParam, static_cast<uint8_t>(LocalPlayerIndex()));
+    engine::CEvn_Logic ev(engine::EvnEventType::kCastSpell, wParam, static_cast<uint8_t>(LocalPlayerIndex()));
     ev.lParam = lParam;
     game::net::CNetGame *net = game::net::CNetGame::Current();
     if (net != nullptr) {
@@ -1384,7 +1384,7 @@ bool CInputProcessor::SendWorkingArea(const engine::CEvn_Event &event)
     if (first == nullptr || !FindWorkingAreaCell(firstId, &x, &y)) {
         return true;
     }
-    engine::CEvn_Logic ev(0x1389u, firstId, static_cast<uint8_t>(LocalPlayerIndex()));
+    engine::CEvn_Logic ev(engine::EvnEventType::kChangeWorkingArea, firstId, static_cast<uint8_t>(LocalPlayerIndex()));
     ev.lParam = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
     game::net::CNetGame *net = game::net::CNetGame::Current();
     if (net != nullptr) {
@@ -1431,7 +1431,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
         if (!paired) {
             continue;
         }
-        engine::CEvn_Logic ev(0x138Du, firstId, static_cast<uint8_t>(LocalPlayerIndex()));
+        engine::CEvn_Logic ev(engine::EvnEventType::kTradeDestination, firstId, static_cast<uint8_t>(LocalPlayerIndex()));
         ev.lParam = buildingId;
         game::net::CNetGame *net = game::net::CNetGame::Current();
         if (net != nullptr) {
@@ -1474,7 +1474,7 @@ bool CInputProcessor::BeginBoxSelection(const engine::CEvn_Event &event)
     }
     engine::IEventEngine *events = engine::IEventEngine::Current();
     if (events != nullptr) {
-        engine::CEvn_Event ev(0x259u, 0u, 0u);
+        engine::CEvn_Event ev(engine::EvnEventType::kSelectionReset, 0u, 0u);
         events->SendAMessage(ev);
     }
     return true;
@@ -1585,7 +1585,7 @@ bool CInputProcessor::SelectPickedObject(const engine::CEvn_Event &event)
         CallForwarder59BB90(this, 0x191, 0);
         engine::IEventEngine *events = engine::IEventEngine::Current();
         if (events != nullptr) {
-            engine::CEvn_Event ev(0x25Bu, 0u, 0u);
+            engine::CEvn_Event ev(engine::EvnEventType::kSelectionCleared, 0u, 0u);
             events->SendAMessage(ev);
         }
         return true;
@@ -1746,7 +1746,7 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     for (int32_t i = 0; i < n; i++) {
         const uint32_t tableDword = *reinterpret_cast<const uint32_t *>(0x007943A8u + 8u * static_cast<uint32_t>(i));
         const uint32_t wParam = ((key & 0xFFFFu) << 16) | (tableDword & 0xFFFFu);
-        engine::CEvn_Logic ev(0x13A4u, wParam, player);
+        engine::CEvn_Logic ev(engine::EvnEventType::kSupplyPriorities, wParam, player);
         ev.lParam = ((static_cast<uint32_t>(r) & 0xFFFFu) << 16) | (a2[i] & 0xFFFFu);
         game::net::CNetGame *net = game::net::CNetGame::Current();
         if (net != nullptr) {
@@ -1783,7 +1783,7 @@ bool CInputProcessor::SendStoreGroup(const engine::CEvn_Event &event)
     for (int32_t i = 0; i < count; i++) {
         ids[i] = selectedIds.first[i];
     }
-    engine::CEvn_Logic ev(0x13B1u, group, static_cast<uint8_t>(LocalPlayerIndex()));
+    engine::CEvn_Logic ev(engine::EvnEventType::kStoreGroup, group, static_cast<uint8_t>(LocalPlayerIndex()));
     ev.logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(ids));
     ev.logic1c = static_cast<uint16_t>(static_cast<uint8_t>(count * 2));
     game::net::CNetGame *net = game::net::CNetGame::Current();
@@ -2834,7 +2834,7 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
         if (obj == nullptr || obj->Player() != player) {
             continue;
         }
-        if (obj->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (obj->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             continue;
         }
         if (obj->HasNoFlag(ObjectFlags::Selectable) && obj->kind != simulation::ObjectKind::Building) {
@@ -5302,7 +5302,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
     }
 
     DwordAtLogicRecord(record, 0x04) = 0x1C;
-    const unsigned type = 0x25Au + (static_cast<uint8_t>(eventFlag) != 0 ? 2u : 0u);
+    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
@@ -5333,7 +5333,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
     }
 
     DwordAtLogicRecord(record, 0x04) = 0x1B;
-    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Eu : 0x25Fu;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
@@ -5358,7 +5358,7 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
     } else {
         rec[0x08] = 0u;
     }
-    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     if (events != nullptr) {
@@ -5400,7 +5400,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
         *reinterpret_cast<uint32_t *>(rec + 0x40u) = id;
         engine::IEventEngine *const events = engine::IEventEngine::Current();
         if (events != nullptr) {
-            engine::CEvn_Event ev(0x25Cu, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+            engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelShow, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
             events->SendAMessage(ev);
         }
     }
@@ -5431,7 +5431,7 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
         }
     }
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x14u;
-    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
         engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));

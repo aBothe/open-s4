@@ -756,7 +756,7 @@ int32_t game::ecosector::CEcoSector::NearestFlagged(int32_t slot, int32_t x, int
     uint32_t id = static_cast<uint32_t>(FirstId(slot));
     while (id != 0) {
         game::simulation::MovingEntity *const obj = static_cast<game::simulation::MovingEntity *>(game::simulation::CObjectList::Instance()[id]);
-        if (obj->HasFlag(ObjectFlags::Bit12)) {
+        if (obj->HasFlag(ObjectFlags::Working)) {
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
             const int32_t objX = static_cast<int32_t>(packed & 0xFFFFu);
             const int32_t objY = static_cast<int32_t>(packed) >> 16;

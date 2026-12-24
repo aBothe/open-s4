@@ -567,9 +567,9 @@ void CAIMain::SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_
     const uint32_t key = (candidate << 16) | codeValue;
     game::net::CNetGame *const netGame = game::net::CNetGame::Current();
     /* 0x57C880: S4R_CNetGame_SendNetMessage (type 0x13B7) */
-    S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, key, 0u, playerValue);
+    S4R_CNetGame_SendNetMessage(netGame, engine::EvnEventType::kRecruitSpecialist, key, 0u, playerValue);
     if (count > 0)
-        S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, key, static_cast<uint32_t>(count), playerValue);
+        S4R_CNetGame_SendNetMessage(netGame, engine::EvnEventType::kRecruitSpecialist, key, static_cast<uint32_t>(count), playerValue);
 }
 
 /* 0x5096E0 */
@@ -584,7 +584,7 @@ void CAIMain::SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, u
 {
     game::net::CNetGame *const netGame = game::net::CNetGame::Current();
     /* 0x57C880: S4R_CNetGame_SendNetMessage (type 0x13B7) */
-    S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, (key << 16) | kind, value + 10000u, playerValue);
+    S4R_CNetGame_SendNetMessage(netGame, engine::EvnEventType::kRecruitSpecialist, (key << 16) | kind, value + 10000u, playerValue);
 }
 
 /* 0x509730 */

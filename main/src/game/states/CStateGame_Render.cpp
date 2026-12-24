@@ -94,7 +94,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
     if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && obj->Player() != 0) {
-        if (obj->HasFlag(ObjectFlags::Bit28)) {
+        if (obj->HasFlag(ObjectFlags::AreaWatchOff)) {
             ::game::MiniMapCategory category = palette.CategoryOf(obj->kind);
             if (palette.LayerOn(category)) {
                 if (category != ::game::MiniMapCategory::PlayerColour)

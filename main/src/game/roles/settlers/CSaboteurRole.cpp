@@ -159,7 +159,7 @@ uint32_t game::roles::settlers::CSaboteurRole::MixinSlot3(game::roles::CWarriorB
 {
     CSaboteurRole *owner = static_cast<CSaboteurRole *>(CSoldierRole::PrimaryOfSecondary(sub));
     owner->field64 = static_cast<uint32_t>(game::CGameType::Current()->tick) + 0x2D;
-    if (settler->HasFlag(game::simulation::ObjectFlags::Bit28))
+    if (settler->HasFlag(game::simulation::ObjectFlags::AreaWatchOff))
         game::roles::ISettlerRole::SetAreaWatchFlags(settler);
     return game::roles::settlers::CSoldierRole::SecondarySlot3(sub, settler, a2, a3); /* 0x45CD90: the soldier's secondary slot 3 */
 }

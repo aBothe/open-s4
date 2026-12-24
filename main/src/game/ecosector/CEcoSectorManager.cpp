@@ -140,7 +140,7 @@ void CEcoSectorManager::ChangeTransportPriorityAndNotify(uint32_t good, int32_t 
         return; /* no sector: no change and no event */
     sector->ChangeTransportPriority(static_cast<game::GoodKind>(good), change);
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    CEvn_Event ev(0x25C, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CTransportpriorityInfo::Instance())));
+    CEvn_Event ev(engine::EvnEventType::kInfoPanelShow, 0,static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CTransportpriorityInfo::Instance())));
     if (events != nullptr)
         events->SendAMessage(ev);
 }
@@ -848,7 +848,7 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                 if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
                     break;
                 game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(obj);
-                if ((game::simulation::Bits(building->flags) & game::simulation::Bits(game::simulation::ObjectFlags::Bit24)) != 0) {
+                if ((game::simulation::Bits(building->flags) & game::simulation::Bits(game::simulation::ObjectFlags::UnderConstruction)) != 0) {
                     const uint32_t at = building->CellRecordHighWord();
                     if (at == static_cast<uint32_t>(source) || at == static_cast<uint32_t>(target)) {
                         const game::roles::buildings::CBuildingSiteRole *const site =
@@ -856,19 +856,19 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                         CEcoSector *const s = sectors[at];
                         if (site->flag1B8 != 0)
                             s->byte14 = static_cast<uint8_t>(s->byte14 + 1);
-                        if (site->flag1B9 != 0) {
-                            const int32_t amount = site->field184;
+                        if (site->diggerClaim != 0) {
+                            const int32_t amount = site->maxDiggers;
                             s->byte15 = static_cast<int8_t>(s->byte15 + 1);
                             s->word18 = static_cast<int16_t>(s->word18 + static_cast<int16_t>(amount));
                         }
-                        if (site->flag1BA != 0) {
+                        if (site->builderClaim != 0) {
                             const int8_t amount = static_cast<const int8_t *>(site->tableEntry)[7];
                             s->byte16 = static_cast<int8_t>(s->byte16 + 1);
                             s->word1A = static_cast<int16_t>(s->word1A + amount);
                         }
-                        if (site->flag1BB != 0)
+                        if (site->boardClaim != 0)
                             s->byte1C = static_cast<uint8_t>(s->byte1C + 1);
-                        if (site->flag1BC != 0)
+                        if (site->stoneClaim != 0)
                             s->byte1D = static_cast<uint8_t>(s->byte1D + 1);
                     }
                 }

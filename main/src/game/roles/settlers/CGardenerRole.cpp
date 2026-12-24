@@ -355,7 +355,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[ev->objectId];
         const int answer = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, 35))(
             target, 1, static_cast<int>(settler->id));
-        if (answer != 0 && target->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (answer != 0 && target->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             SetTarget(settler, answer);
             game::roles::GoalTable::Send(settler, settler->Race(), game::roles::GoalTable::Word(entry, 0));
             if (game::CPlayerManager::LocalPlayer() == static_cast<int32_t>(settler->Player()))

@@ -201,7 +201,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
     }
 
     /* state 3 */
-    if (byte1D == 0 || !object->HasFlag(ObjectFlags::Bit12)) {
+    if (byte1D == 0 || !object->HasFlag(ObjectFlags::Working)) {
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -456,7 +456,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     GAME_VAR(uint8_t, 0x00794AC0) = static_cast<uint8_t>(object->type);
     GAME_VAR(uint8_t, 0x00794AC3) = 1;
     GAME_VAR(uint8_t, 0x00794AC5) = 0;
-    GAME_VAR(uint8_t, 0x00794AC4) = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x00794AC4) = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     /* 0x4261D0 with the player (the byte +0x20 >> 4), the type and the mode 0, then 1 */
     const uint32_t player = static_cast<uint32_t>(object->Player());
     GAME_VAR(uint8_t, 0x00794AC7) = static_cast<uint8_t>(S4R_CBuildingLists_CountOf(
@@ -482,7 +482,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     GAME_VAR(uint8_t, 0x00794AD6) = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 15))(watched));
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794AB8; wParam 0 */
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event event(eventType, 0, 0x00794AB8u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }

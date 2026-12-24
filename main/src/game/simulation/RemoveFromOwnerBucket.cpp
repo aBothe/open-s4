@@ -55,9 +55,9 @@ void RemoveFromOwnerBucket(void *self, uint32_t id)
     UnlinkFromBucket(self, owner, kind, id);
 
     uint32_t weight = 2;
-    if (obj->HasFlag(ObjectFlags::Bit24))
+    if (obj->HasFlag(ObjectFlags::UnderConstruction))
         weight = 1;
-    else if (obj->HasNoFlag(ObjectFlags::Bit25) && obj->HasFlag(ObjectFlags::Bit20))
+    else if (obj->HasNoFlag(ObjectFlags::Bit25) && obj->HasFlag(ObjectFlags::SettlerTask))
         weight = 1;
 
     const uint32_t index = 3 * (kind + 6 * owner) + weight;

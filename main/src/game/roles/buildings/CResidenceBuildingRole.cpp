@@ -176,7 +176,7 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     GAME_VAR(uint8_t, 0x00794651) = static_cast<uint8_t>(obj->Race());             /* the low nibble of the object's byte +0x20 */
     GAME_VAR(uint8_t, 0x00794650) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
     GAME_VAR(uint8_t, 0x00794653) = 0;
-    GAME_VAR(uint8_t, 0x00794AFC) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    GAME_VAR(uint8_t, 0x00794AFC) = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
     GAME_VAR(uint8_t, 0x00794655) = 0;
     GAME_VAR(uint8_t, 0x00794652) = 0;
     GAME_VAR(uint8_t, 0x00794656) = 0xFF;
@@ -188,7 +188,7 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     GAME_VAR(uint8_t, 0x00794657) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
     GAME_VAR(uint8_t, 0x00794658) = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
 
-    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

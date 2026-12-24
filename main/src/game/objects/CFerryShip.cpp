@@ -163,7 +163,7 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     if (obj == nullptr) {
         return;
     }
-    if (obj->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+    if (obj->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
         return;
     }
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
@@ -189,7 +189,7 @@ void CFerryShip::ReportFlaggedEntries(void *target)
         if (obj == nullptr) {
             continue;
         }
-        if (obj->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+        if (obj->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
             continue;
         }
         void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
@@ -707,7 +707,7 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
             GAME_VAR(uint32_t, counter) += static_cast<uint32_t>(entry->count);
     }
 
-    const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(eventType, 0, 0x007945D8u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

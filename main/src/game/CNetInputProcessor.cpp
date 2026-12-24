@@ -112,7 +112,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
 
     switch (type) {
-    case 0x1389: { /* jump slot 0 */
+    case engine::EvnEventType::kChangeWorkingArea: { /* jump slot 0 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj == nullptr)
             break;
@@ -125,13 +125,13 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         }
         break;
     }
-    case 0x138A: { /* slot 1 */
+    case engine::EvnEventType::kDestroyBuilding: { /* slot 1 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj != nullptr)
             static_cast<CBuilding *>(obj)->Demolish();
         break;
     }
-    case 0x138B: { /* slot 2 */
+    case engine::EvnEventType::kSwitchBuildingStatus: { /* slot 2 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         if (obj != nullptr) {
             void *role = RoleOf(obj);
@@ -141,14 +141,14 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x138C: { /* slot 3 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
-        if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit24))
+        if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::UnderConstruction))
             break;
         void *cast = RoleCast(obj, 0x00628928u);
         if (cast != nullptr)
             reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(cast, 9))(cast);
         break;
     }
-    case 0x138D: { /* slot 4 */
+    case engine::EvnEventType::kTradeDestination: { /* slot 4 */
         ObjectBase *first = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         ObjectBase *second = CObjectList::BuildingWithoutField14Bit4000000(lParam);
         if (first == nullptr || second == nullptr)
@@ -160,7 +160,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         static_cast<game::roles::buildings::CTradingBuildingRole *>(castFirst)->SetWord17C(static_cast<uint32_t>(lParam));
         break;
     }
-    case 0x138E: { /* slot 5 */
+    case engine::EvnEventType::kTradeAmount: { /* slot 5 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
@@ -223,7 +223,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             static_cast<game::simulation::CCart *>(cast)->ReleaseDirectDamageSlots();
         break;
     }
-    case 0x1396: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */
+    case engine::EvnEventType::kMoveOrder: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */
         void *block = reinterpret_cast<void *>(static_cast<uintptr_t>(event->logic18));
         void *mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
@@ -232,7 +232,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
         break;
     }
-    case 0x139D: { /* slot 14: a list of settler ids; the settlers of the sender at the sender's tiles are ordered (453C50) */
+    case engine::EvnEventType::kDismissSpecialists: { /* slot 14: a list of settler ids; the settlers of the sender at the sender's tiles are ordered (453C50) */
         uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
         if (block != nullptr && count != 0) {
@@ -265,7 +265,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
         break;
     }
-    case 0x13A1: { /* slot 15: the building lists search at 0x6E4F80 (a player, kind and mode) */
+    case engine::EvnEventType::kConstructBuilding: { /* slot 15: the building lists search at 0x6E4F80 (a player, kind and mode) */
         game::buildings::CBuildingLists::Instance().FindSite427610(
             static_cast<int>(lParam & 0xFFFFu), static_cast<int>(static_cast<int32_t>(lParam) >> 16),
             static_cast<int>(sender), static_cast<int>(wParam), 1);
@@ -277,21 +277,21 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             obj->StepMode(static_cast<int32_t>(wParam & 0xFFFFu), static_cast<int32_t>(lParam));
         break;
     }
-    case 0x13A4: { /* slot 17 */
+    case engine::EvnEventType::kSupplyPriorities: { /* slot 17 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam >> 16), sender);
         if (obj != nullptr)
             obj->ChangeSupplyPriority(static_cast<game::GoodKind>(wParam >> 16),
                                       static_cast<game::BuildingKind>(wParam & 0xFFFFu), static_cast<int8_t>(lParam & 0xFFu));
         break;
     }
-    case 0x13A5: { /* slot 18 */
+    case engine::EvnEventType::kTransportPriority: { /* slot 18 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam), sender);
         if (obj != nullptr)
             S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify(
                 wParam >> 16, static_cast<int32_t>(static_cast<int16_t>(wParam & 0xFFFFu)), lParam);
         break;
     }
-    case 0x13A6: { /* slot 19: the original reads the role without a null check (kept) */
+    case engine::EvnEventType::kCancelWorkshopVehicle: { /* slot 19: the original reads the role without a null check (kept) */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam, sender);
         void *cast = RoleCast(obj, 0x00628900u);
         if (cast != nullptr)
@@ -314,7 +314,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(obj, 20))(obj, &rec);
         break;
     }
-    case 0x13A9: { /* slot 22 */
+    case engine::EvnEventType::kProduceOrder: { /* slot 22 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr || obj->HasNoFlag(game::simulation::ObjectFlags::Bit25))
             break;
@@ -355,7 +355,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             obj->KeyedSectorByte(wParam & 0xFFFFu, static_cast<int32_t>(lParam));
         break;
     }
-    case 0x13B0: { /* slot 26 */
+    case engine::EvnEventType::kWorkshopOrder: { /* slot 26 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
@@ -364,7 +364,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             static_cast<game::roles::buildings::CWorkshopBuildingRole *>(cast)->AdjustField194(wParam & 0xFFFFu, static_cast<int32_t>(lParam));
         break;
     }
-    case 0x13B1: { /* slot 27: a list of ids (the buffer is freed; a null buffer returns before the manager call) */
+    case engine::EvnEventType::kStoreGroup: { /* slot 27: a list of ids (the buffer is freed; a null buffer returns before the manager call) */
         uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
         if (block == nullptr)
             break;
@@ -388,7 +388,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
         break;
     }
-    case 0x13B4: { /* slot 28 */
+    case engine::EvnEventType::kStorageAcceptance: { /* slot 28 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
@@ -397,7 +397,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             static_cast<game::roles::buildings::CStorageBuildingRole *>(cast)->SetKeyState(wParam & 0xFFFFu, lParam);
         break;
     }
-    case 0x13B7: { /* slot 29 */
+    case engine::EvnEventType::kRecruitSpecialist: { /* slot 29 */
         ObjectBase *obj = CObjectList::BuildingOfGroupWithoutField14Bit4000000(wParam >> 16, sender);
         if (obj == nullptr)
             break;
@@ -413,7 +413,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         }
         break;
     }
-    case 0x13B8: { /* slot 30: the sender's settler with type 0x2D gets a command record (its slot 20) */
+    case engine::EvnEventType::kCastSpell: { /* slot 30: the sender's settler with type 0x2D gets a command record (its slot 20) */
         ObjectBase *settler = CObjectList::SettlerWithField14Bit2000000(wParam >> 16);
         if (settler == nullptr || settler->type != 0x2D || settler->Player() != sender)
             break;
@@ -421,7 +421,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(settler, 20))(settler, &rec);
         break;
     }
-    case 0x13B9: { /* slot 31: the object of the id (not through the id checks of the list) */
+    case engine::EvnEventType::kDestroyVehicles: { /* slot 31: the object of the id (not through the id checks of the list) */
         ObjectBase *obj = reinterpret_cast<ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[wParam];
         if (obj == nullptr)
             break;

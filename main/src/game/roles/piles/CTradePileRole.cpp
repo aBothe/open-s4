@@ -285,7 +285,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
                 game::simulation::ObjectBase *entry = ListEntry(index);
                 if (entry == nullptr || static_cast<uint8_t>(entry->kind) != 8)
                     entry = nullptr;               /* the original reads +0x14 of null here and faults */
-                if (entry->HasFlag(game::simulation::ObjectFlags::Bit12)) {
+                if (entry->HasFlag(game::simulation::ObjectFlags::Working)) {
                     void *target = game::ecosector::CEcoSectorManager::Instance().slots[sector];
                     uint32_t result = PILE_VT_15(pile);
                     static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(index, result);
@@ -297,7 +297,7 @@ void CTradePileRole::Slot10(game::simulation::CPile *pile)
     if (State() == TRADE_STATE_2) {
         game::simulation::ObjectBase *entry = ListEntry(pile->word52);
         if (entry != nullptr && static_cast<uint8_t>(entry->kind) == 8 && entry->type != 0x22
-            && entry->HasFlag(game::simulation::ObjectFlags::Bit12)
+            && entry->HasFlag(game::simulation::ObjectFlags::Working)
             && static_cast<int32_t>(PILE_VT_GETBYTE21(pile)) - static_cast<int32_t>(pile->byte46) >= 1) {
             game::ecosector::CEcoSector *target = game::ecosector::CEcoSectorManager::Instance().slots[SectorOfCell(pile->CellIndex())];
             target->ProducePile(pile);

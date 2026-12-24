@@ -129,7 +129,7 @@ void SendLogic(uint32_t type, uint32_t wParam)
 void RequestMenu()
 {
     if (engine::IEventEngine::Current() != NULL)
-        Send(0x269);
+        Send(engine::EvnEventType::kOpenMenu);
 }
 
 void PlayGuiSound(int sound) { S4R_GuiSound(sound); }
@@ -374,9 +374,9 @@ void CGuiEventHandler::ReleasePanel()
 void CGuiEventHandler::Redraw(uint8_t flag)
 {
     if (flag == 0 && menuDialog != -1 && engine::IEventEngine::Current() != NULL) {
-        Send(0x26A);
-        Send(0x269);
-        Send(0x1773);
+        Send(engine::EvnEventType::kMenuToBar);
+        Send(engine::EvnEventType::kOpenMenu);
+        Send(engine::EvnEventType::kMessageRefresh);
     }
     const int32_t height = screen[3]; /* read after the messages; the later uses of the menu and bar dialogs take this value */
     if (height <= 600) {
@@ -495,7 +495,7 @@ uint8_t CGuiEventHandler::ResetPanelButtons()
         if (subDialog == 0x34) {
             Gui().ResetRadioGroup(0x34, 0x2A0);
             SendLogic(0x1CC, 0);
-            Send(0x260);
+            Send(engine::EvnEventType::kCloseSubDialog);
         }
         if (subDialog == 0x38) {
             Gui().ResetRadioGroup(0x38, 0x3A4);
@@ -546,16 +546,16 @@ void CGuiEventHandler::MenuMessage(const engine::CEvn_Event *message)
     const uint32_t lParam = message->lParam;
     const uint32_t wParam = message->wParam;
     switch (message->type) {
-    case 0x264:
-    case 0x265:
+    case engine::EvnEventType::kMenuAddItem:
+    case engine::EvnEventType::kMenuAddItemQuiet:
         CMenuItemList::Instance().Add(lParam, reinterpret_cast<const char *>(wParam));
         MenuLast();
         return;
-    case 0x266:
+    case engine::EvnEventType::kMenuRemoveItem:
         CMenuItemList::Instance().RemoveAt(static_cast<int32_t>(wParam));
         return;
-    case 0x267:
-    case 0x268:
+    case engine::EvnEventType::kMessageLineRefresh:
+    case engine::EvnEventType::kMessageLinePopup:
     case 0x279:
     case 0x27A: {
         CMenuItemList::Instance().Reset();
@@ -591,7 +591,7 @@ uint8_t CGuiEventHandler::ShowMenuDialog(int dialog, bool network)
     menuDialog = dialog;
     Gui().OpenDialog(dialog, Proc(network ? NET_MENU_PROC : MENU_PROC));
     if (!network)
-        Send(0x1773);
+        Send(engine::EvnEventType::kMessageRefresh);
     Redraw(1);
     return 1;
 }
@@ -651,7 +651,7 @@ uint8_t CGuiEventHandler::OnBarClick(const engine::CEvn_Event &message)
 
 uint8_t CGuiEventHandler::OnKey(const engine::CEvn_Event &message)
 {
-    const bool plain = message.type == 0x268 || message.type == 0x279;
+    const bool plain = message.type == engine::EvnEventType::kMessageLinePopup || message.type == 0x279;
     if (plain) {
         if (netGame != 0)
             return 0;
@@ -695,43 +695,43 @@ uint8_t CGuiEventHandler::OnTooltip(const engine::CEvn_Event &message)
 uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
 {
     switch (message.type) {
-    case 0x15: return OnTick();
+    case engine::EvnEventType::kTick: return OnTick();
     case 0x0D: return Call561B70(message);
     case 0x0B: return Call562110(message);
-    case 0x27: return OnPanelClosed();
-    case 0x259: return ResetPanelButtons();
-    case 0x25A:
+    case engine::EvnEventType::kPanelClosed: return OnPanelClosed();
+    case engine::EvnEventType::kSelectionReset: return ResetPanelButtons();
+    case engine::EvnEventType::kInfoPanelHide:
         panelFlag = 0;
         Call560D90(message);
         return 1;
-    case 0x25B:
+    case engine::EvnEventType::kSelectionCleared:
         panelFlag = 0;
         RefreshPanel();
         return 1;
-    case 0x25C:
+    case engine::EvnEventType::kInfoPanelShow:
         if (panelDialog != -1)
             Call5618F0(message);
         return 1;
-    case 0x25D:
+    case engine::EvnEventType::kZoom:
         if (sliderDialog != -1)
             SetSliderPosition(sliderDialog, 0x265, static_cast<int>(message.lParam));
         return 1;
-    case 0x25E:
+    case engine::EvnEventType::kInfoSubPanelShow:
         if (subDialog != -1)
             Call5618F0(message);
         return 1;
-    case 0x25F:
+    case engine::EvnEventType::kInfoSubPanelHide:
         Call560AA0(message);
         return 1;
-    case 0x260:
+    case engine::EvnEventType::kCloseSubDialog:
         if (subDialog != -1) {
             Gui().CloseDialog(subDialog);
             subDialog = -1;
         }
         return 1;
-    case 0x261: return ShowNotice(message);
-    case 0x263: return SetMenuText(message);
-    case 0x264:
+    case engine::EvnEventType::kShowNotice: return ShowNotice(message);
+    case engine::EvnEventType::kSetMenuText: return SetMenuText(message);
+    case engine::EvnEventType::kMenuAddItem:
         if (netGame != 0)
             return 0;
         if (menuDialog == -1) {
@@ -740,17 +740,17 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         }
         PlayGuiSound(5);
         return OnBarClick(message);
-    case 0x265: return OnBarClick(message);
-    case 0x266:
+    case engine::EvnEventType::kMenuAddItemQuiet: return OnBarClick(message);
+    case engine::EvnEventType::kMenuRemoveItem:
         if (netGame != 0 || menuDialog == -1)
             return 0;
         return LeaveMenu(message);
-    case 0x267:
-    case 0x268:
+    case engine::EvnEventType::kMessageLineRefresh:
+    case engine::EvnEventType::kMessageLinePopup:
     case 0x279:
     case 0x27A: return OnKey(message);
-    case 0x269: return ShowMenu();
-    case 0x26A:
+    case engine::EvnEventType::kOpenMenu: return ShowMenu();
+    case engine::EvnEventType::kMenuToBar:
         if (menuDialog != -1) {
             Gui().CloseDialog(menuDialog);
             menuDialog = -1;
@@ -761,43 +761,43 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
             barBlinking = 0;
         }
         return 1;
-    case 0x26B:
+    case engine::EvnEventType::kPanelOpen:
         if (panelFlag != 0 && panelDialog != -1)
             Call561B10(message);
         return 1;
-    case 0x26C:
+    case engine::EvnEventType::kPanelRefresh:
         panelFlag = 1;
         Call560C70(message);
         return 1;
-    case 0x26D:
+    case engine::EvnEventType::kReleasePanel:
         ReleasePanel();
         return 1;
-    case 0x26E: return OnTooltip(message);
-    case 0x26F:
+    case engine::EvnEventType::kTooltip: return OnTooltip(message);
+    case engine::EvnEventType::kSelectMenuButtons:
         if (sliderDialog != -1)
             SelectMenuButtons(message.wParam);
         return 1;
-    case 0x272: {
+    case engine::EvnEventType::kScreenRect: {
         /* wParam points to the rectangle; the message is read again for each word, as in the original */
         for (int i = 0; i < 4; ++i)
             screen[i] = reinterpret_cast<const int32_t *>(message.wParam)[i];
         Redraw(0);
         return 1;
     }
-    case 0x273:
+    case engine::EvnEventType::kWaitOpen:
         if (waitDialog == -1) {
             Gui().OpenDialog(WAIT_DIALOG, Proc(0x0055CA70));
             waitDialog = WAIT_DIALOG;
             Redraw(1);
         }
         return 1;
-    case 0x274:
+    case engine::EvnEventType::kWaitClose:
         if (waitDialog != -1) {
             Gui().CloseDialog(WAIT_DIALOG);
             waitDialog = -1;
         }
         return 1;
-    case 0x277:
+    case engine::EvnEventType::kStatisticsUpdate:
         if (panelDialog == 0x1C)
             DrawPanel1C();
         else if (panelDialog == 0x4B)

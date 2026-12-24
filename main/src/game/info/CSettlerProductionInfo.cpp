@@ -84,7 +84,7 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
     }
     DwordAt(r, 0x04) = 0x1E;
 
-    const unsigned type = static_cast<uint8_t>(flag) != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
     uint32_t result = 0;

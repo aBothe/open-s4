@@ -401,7 +401,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
     if (engine::IGuiEngine::Current()) {
         engine::IGuiEngine::Current()->Resize(rc.left, rc.top, rc.right, rc.bottom);
         if (engine::IGuiEngine::Current()) {
-            CEvn_Event ev(0x272, (unsigned)(uintptr_t)&rc, 0);
+            CEvn_Event ev(engine::EvnEventType::kScreenRect, (unsigned)(uintptr_t)&rc, 0);
             engine::IEventEngine::Current()->SendAMessage(ev);
         }
     }

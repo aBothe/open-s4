@@ -92,7 +92,7 @@ void CAnimalRanchRole::Slot6(game::simulation::ObjectBase *object)
    The object's flag 0x200 (Selected) runs this->slot 22 with (obj, 1) first. Then:
    1: slot 30 (AcquireTarget, the base) on this: false gives the registration with 0x1F; true gives active = 3.
    2: flag05 above the table byte +0x1E0: flag05 = 0, active = 3, registration with 1. Else flag05 + 1 and registration with 0xE.
-   3: without byte +0x1D, or without the flag 0x1000 (Bit12), or when AllIdsAmountAboveByte46 (0x444650) is false: registration
+   3: without byte +0x1D, or without the flag 0x1000 (Working), or when AllIdsAmountAboveByte46 (0x444650) is false: registration
       with 0x1F. Otherwise by the object's type word (+0x0C):
       0x0C: when the slot 10 answer of the object at word +0x17E is 8 or more, registration with 0x1F. Else, with flag190 at 6 or
             more: flag190 - 1, job 0 = GFX(race, type) + flag190 + 1, AddAmount(1) on the object at +0x17E, registration with 0x1F.
@@ -139,7 +139,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         return;
 
     /* state 3 */
-    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)
+    if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)
         || !reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->AllIdsAmountAboveByte46(obj)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;

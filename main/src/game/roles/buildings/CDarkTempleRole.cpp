@@ -357,7 +357,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
                 second, 2, variant + 6, id, 0xFF, 0);
             if (static_cast<int32_t>(victim->Player()) == localPlayer) {
                 obj->AddFlag(game::simulation::ObjectFlags::Bit21);
-                obj->AddFlag(game::simulation::ObjectFlags::Bit23);
+                obj->AddFlag(game::simulation::ObjectFlags::Stunned);
             }
         }
         if (++examined >= limit)
@@ -369,8 +369,8 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
 /* 0x42ED30 (thiscall, one argument: the object; ret 4): virtual slot 3 (see the header) */
 void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    if (obj->HasFlag(game::simulation::ObjectFlags::Bit23))
-        obj->RemoveFlag(game::simulation::ObjectFlags::Bit23);
+    if (obj->HasFlag(game::simulation::ObjectFlags::Stunned))
+        obj->RemoveFlag(game::simulation::ObjectFlags::Stunned);
     else
         obj->RemoveFlag(game::simulation::ObjectFlags::Bit21);
 

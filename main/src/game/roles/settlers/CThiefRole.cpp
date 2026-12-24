@@ -824,7 +824,7 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->type);
     game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
-    if (result == 0 || settler->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25)) {
+    if (result == 0 || settler->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25)) {
         settler->AddFlag(ObjectFlags::Selectable);
         SendGoal(settler, settler->type);
         return;

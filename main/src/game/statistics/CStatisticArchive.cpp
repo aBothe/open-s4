@@ -221,7 +221,7 @@ void CStatisticArchive::Tick()
         head04 = 0;
     }
 
-    engine::CEvn_Event ev(0x277u, 0u, 0u);
+    engine::CEvn_Event ev(engine::EvnEventType::kStatisticsUpdate, 0u, 0u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

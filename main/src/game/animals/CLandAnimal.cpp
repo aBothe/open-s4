@@ -165,7 +165,7 @@ void CLandAnimal::ResetFlagsToState4(int unused)
 {
     (void)unused;
     if (field60 != 5) {
-        this->RemoveFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+        this->RemoveFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
         SetState4();
     }
 }

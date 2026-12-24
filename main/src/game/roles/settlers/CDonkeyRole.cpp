@@ -868,7 +868,7 @@ bool CDonkeyRole::Slot33(bool flag)
     GAME_VAR(uint32_t, 0x007942A4) = entries[0].field08;           /* +0x14 <- this +0x5C */
     GAME_VAR(uint32_t, 0x007942A8) = entries[1].first;             /* +0x18 <- this +0x60 */
     GAME_VAR(uint32_t, 0x00794294) = 0x18;                         /* +0x04 */
-    const unsigned type = flag ? 0x25Cu : 0x25Au;
+    const unsigned type = flag ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(type, 0u, reinterpret_cast<uintptr_t>(&info));
     return engine::IEventEngine::Current()->SendAMessage(ev);
 }
@@ -922,8 +922,8 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             return;
         game::simulation::ObjectBase *obj38 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field38)];
         game::simulation::ObjectBase *obj34 = game::simulation::CObjectList::Instance()[static_cast<unsigned>(field34)];
-        const bool a = obj38->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
-        const bool b = obj34->HasFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25);
+        const bool a = obj38->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
+        const bool b = obj34->HasFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25);
         if (a && b) {
             game::roles::GoalTable::Send(settler, settler->Race(), 0xA3);
             return;
@@ -960,7 +960,7 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         const int id = static_cast<int>(ownId);
         const int kind = static_cast<int>(settler->kind);
         const int r35 = ((int (CC_THISCALL *)(void *, int, int))VFUNC(obj4C, 35))(obj4C, kind, id);
-        if (obj4C->HasNoFlag(ObjectFlags::Bit24 | ObjectFlags::Bit25) || r35 == 0) {
+        if (obj4C->HasNoFlag(ObjectFlags::UnderConstruction | ObjectFlags::Bit25) || r35 == 0) {
             TaskEndCheck();
             return;
         }

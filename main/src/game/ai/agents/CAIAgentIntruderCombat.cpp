@@ -175,7 +175,7 @@ static uint16_t ScanListNext(uint32_t id)
 static bool IsScanCandidate(uint32_t id, uint32_t value)
 {
     const game::simulation::ObjectBase *object = game::simulation::CObjectList::Instance()[id];
-    if (!object->HasFlag(game::simulation::ObjectFlags::Bit24 | game::simulation::ObjectFlags::Bit25))
+    if (!object->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25))
         return false;
     if (object->HasFlag(game::simulation::ObjectFlags::Held))
         return false;

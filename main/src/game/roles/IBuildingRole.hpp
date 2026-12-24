@@ -180,7 +180,7 @@ public:
     void StoreBaseImages(game::simulation::DrawRecord &record, uint32_t player); /* 0x429930 (thiscall, ret 8); the name is a guess */
 
     /* 0x42A160 (thiscall, one argument: the object; ret 4): the common first step of the buildings' slot 6. Clears the target and
-       the flags of the role, clears its walk words (RoleClearFields), sets the object's flags (Bit25 on, Bit24 off), stores the
+       the flags of the role, clears its walk words (RoleClearFields), sets the object's flags (Bit25 on, UnderConstruction off), stores the
        object's id as the owner and in the cell word of its position, takes the footprint record (into +0x178, a member of each derived class), calls the object's
        virtual slot 6 with the footprint's byte1F4, then runs the worker 0x42A210 (not rebuilt, thiscall, no arguments). */
     uint32_t BaseInit(game::simulation::ObjectBase *object);

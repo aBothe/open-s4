@@ -52,7 +52,7 @@ void game::roles::buildings::CFarmBuildingRole::StepAndDraw(game::simulation::CB
    writes. Selected objects get slot 22 with the flag 1 first. The states:
    1: slot 30 (AcquireTarget); true makes the state 3, false registers the object with 0x1F.
    2: the same as the gather's state 2, with the footprint's count at +0x1E0.
-   3: needs byte1D set and the object's Bit12; then field20 = the first dword of the record of the kind (the dword table at
+   3: needs byte1D set and the object's Working flag; then field20 = the first dword of the record of the kind (the dword table at
       0x72E154, index 11 * the footprint's signed byte +0x1DE + 770 * the object's race). When the target (objectId) has slot 10
       below 8 and slot 26 (flag 0) is true: the target (targetId) gets Visible, its slot 20 gets the CEntityEvent {event 5, type 0,
       data0 0, data1 word0C, data2 field10}, and slot 18 runs with (object, 1). Otherwise field20 becomes the record's dword +8,
@@ -84,7 +84,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         break;
     }
     case 3: {
-        if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Bit12)) {
+        if (byte1D == 0 || !obj->HasFlag(ObjectFlags::Working)) {
             obj->RegisterForLogicUpdate(0x1F);
             break;
         }
@@ -228,7 +228,7 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     GAME_VAR(uint8_t, 0x00793F28) = static_cast<uint8_t>(obj->type);               /* the low byte of the object's word +0xC */
     GAME_VAR(uint8_t, 0x00793F2B) = 1;
     GAME_VAR(uint8_t, 0x00793F2D) = 1;
-    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
+    GAME_VAR(uint8_t, 0x00793F2C) = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;      /* bit 12 of the object's flags (+0x14) */
 
     /* the building counts of the object's player and kind: mode 0 (under construction), then mode 1 (finished) */
     const int32_t player = static_cast<int32_t>(obj->Player());
@@ -247,7 +247,7 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     target = CObjectList::Instance()[objectId];
     GAME_VAR(uint8_t, 0x00793F34) = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
 
-    engine::CEvn_Event ev(flag != 0 ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

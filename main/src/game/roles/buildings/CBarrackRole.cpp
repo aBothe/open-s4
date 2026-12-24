@@ -274,7 +274,7 @@ void game::roles::buildings::CBarrackRole::Slot6(game::simulation::ObjectBase *o
     }
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
-    if (obj->HasFlag(game::simulation::ObjectFlags::Bit12)) {
+    if (obj->HasFlag(game::simulation::ObjectFlags::Working)) {
         /* the local object of the original: vptr 0x5C2524, 8, 0, the owner id, 0, 0 (its type is not known) */
         struct {
             void    *vtable;
@@ -304,7 +304,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     GAME_VAR(uint8_t, 0x00794239) = static_cast<uint8_t>(obj->Race());
     GAME_VAR(uint8_t, 0x00794238) = static_cast<uint8_t>(obj->type);
     GAME_VAR(uint8_t, 0x0079423B) = 1;
-    GAME_VAR(uint8_t, 0x0079423C) = obj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    GAME_VAR(uint8_t, 0x0079423C) = obj->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     GAME_VAR(uint8_t, 0x0079423D) = 0;
     const int player = static_cast<int>(obj->Player());
     GAME_VAR(uint8_t, 0x0079423F) = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, obj->type, 0));
@@ -336,7 +336,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     } ev;
     engine::IEventEngine *events = engine::IEventEngine::Current();
     ev.vtable = CEvn_Event_vftable;
-    ev.type = (static_cast<uint8_t>(flag) != 0) ? 0x25C : 0x25A;
+    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     ev.wParam = 0;
     ev.lParam = 0x00794230;
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
@@ -581,7 +581,7 @@ void game::roles::buildings::CBarrackRole::Slot3(game::simulation::ObjectBase *o
 {
     if (obj->HasFlag(game::simulation::ObjectFlags::Selected))
         ((void(CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 22))(this, obj, 1);
-    if (obj->HasFlag(game::simulation::ObjectFlags::Bit12))
+    if (obj->HasFlag(game::simulation::ObjectFlags::Working))
         StepUnderFlag(this, obj);
     /* the tail: one step of the game's random generator; the object is registered with 13 or 15 */
     const uint32_t seed = game::CGameType::Current()->NextRandom();

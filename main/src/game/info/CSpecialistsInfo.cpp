@@ -80,7 +80,7 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
 
     DwordAtSp(r, 0x04) = 0x13;
 
-    const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
     uint32_t result = 0;

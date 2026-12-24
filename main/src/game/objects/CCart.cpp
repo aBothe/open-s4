@@ -1020,7 +1020,7 @@ void CCart::UpdateStateFlags()
 {
     const bool wasBit400 = HasFlag(ObjectFlags::SelectedAux);
     const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
-    if (HasFlag(ObjectFlags::Bit24))
+    if (HasFlag(ObjectFlags::UnderConstruction))
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
     if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
@@ -1028,7 +1028,7 @@ void CCart::UpdateStateFlags()
         this->AddFlag(ObjectFlags::Selectable);
         return;
     }
-    if (HasFlag(ObjectFlags::Bit24))
+    if (HasFlag(ObjectFlags::UnderConstruction))
         return;
     AddFlag(ObjectFlags::SelectableAux);
     if (wasBit400)
@@ -2025,7 +2025,7 @@ game::simulation::DrawRecord *game::simulation::CCart::StepAndDraw()
     }
 
     StoreMoverRecord(record, 4);
-    if (HasFlag(ObjectFlags::Bit24)) {
+    if (HasFlag(ObjectFlags::UnderConstruction)) {
         S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), 0x2Eu, 2, 0u, 0u, 0);
         StoreProgress(record);
     }
@@ -2144,7 +2144,7 @@ void game::simulation::CCart::Slot37(uint8_t flag)
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; lParam is the CVehicleLoadInfo record at 0x794290 */
     GAME_VAR(uint32_t, 0x00794294) = 0x15;
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event event(eventType, 0, 0x00794290u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }

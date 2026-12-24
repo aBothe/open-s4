@@ -79,7 +79,7 @@ public:
     static uint8_t &StatPile14Amount() { return GAME_VAR(uint8_t, 0x00794B0F); } /* +0x1F: the pile 0xE's amount (slot 10) */
     static uint8_t &StatFlag1B8() { return GAME_VAR(uint8_t, 0x00794B10); } /* +0x20: the site's flag1B8 */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
-       0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and field1C0 = 1 */
+       0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and nextItem = 1 */
     CBuildingSiteRole *Construct();
 
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
@@ -155,7 +155,7 @@ public:
     /* sends delivered / 2 units of one material kind from the position (x, y), in batches of at most eight (0x41B6F0) */
     void SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32_t delivered);
 
-    /* the type table record of the object (0x68CFB0): sets tableEntry, byte190, need7, need32 and need14; returns the record */
+    /* the type table record of the object (0x68CFB0): sets tableEntry, maxBuilders, boardsNeeded, stoneNeeded and goldNeeded; returns the record */
     const uint8_t *SelectTableEntry(game::simulation::ObjectBase *obj);
 
     /* 0x42C8A0 (thiscall, one argument: the material kind; ret 4): virtual slot 14. Kind 7 gives the pile id at +0x1B0, kind
@@ -171,14 +171,14 @@ public:
        slot at gridSlot (+0x180) and the size at +0x188, and the size class at +0x184 = (size + 16) / 32 + 1, at most 8 */
     void SetSiteSlotAndSize(int slot, int size);
 
-    /* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in eax): true when one of the piles that are set (pile7,
-       pile32, pile14, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). The name is a guess. */
+    /* 0x42C740 (thiscall, no arguments; ret 0; not virtual; returns 1 or 0 in eax): true when one of the piles that are set (boardPile,
+       stonePile, goldPile, in that order) has an available item: its byte +0x45 is above its byte +0x46 (unsigned). The name is a guess. */
     bool AnyPileHasAvailable();
 
     /* 0x42BB50 (thiscall, one stack argument: the amount of work; ret 4; not virtual; no result). The work counter (+0x19C)
        gets the amount. While it is at least 200 times the counter at +0x1C0 (signed), one item goes to the first set pile
-       (pile7, pile32, pile14, in that order) whose byte +0x45 is above its byte +0x46 (unsigned): that pile's delivered byte
-       (+0x194 for pile7, +0x196 for pile32, +0x198 for pile14) goes up, +0x1C0 goes up, and CPile::TakeAmount(1) runs.
+       (boardPile, stonePile, goldPile, in that order) whose byte +0x45 is above its byte +0x46 (unsigned): that pile's delivered byte
+       (+0x194 boardsDelivered, +0x196 stonesDelivered, +0x198 goldDelivered) goes up, +0x1C0 goes up, and CPile::TakeAmount(1) runs.
        Called by CBuilderRole::GetJob. The name is a guess. */
     void AddWork(int32_t amount);
 
@@ -197,11 +197,11 @@ public:
     void     *tableEntry;      /* +0x178: the type table record (0x68CFB0, 848-byte records) chosen by slot 7 */
     int32_t   field17C;        /* +0x17C: read by the stream constructor, zeroed by the default one; printed by the dump */
     int32_t   gridSlot;         /* +0x180: the site's slot in CBuildingLists::siteGrids[player] (-1: none) */
-    int32_t   field184;        /* +0x184: zeroed by the default constructor; read by the stream constructor; printed by the dump */
-    int32_t   field188;        /* +0x188: zeroed by the default constructor; read by the stream constructor; printed by the dump */
-    uint8_t   mode18C;         /* +0x18C: the site's mode (slot 11 tests 2, slot 7 tests 5); read by the stream constructor */
+    int32_t   maxDiggers;      /* +0x184 (guess): the size class of the site, (size + 16) / 32 + 1 at most 8, set by SetSiteSlotAndSize; the room for diggers is maxDiggers - diggersOnSite; zeroed by the default constructor; read by the stream constructor; printed by the dump */
+    int32_t   cellsToLevel;    /* +0x188 (guess): the size of the site set by SetSiteSlotAndSize; LevelSiteCell (CDiggerRole) takes one per cell leveled; zeroed by the default constructor; read by the stream constructor; printed by the dump */
+    uint8_t   siteMode;        /* +0x18C: the site's mode (slot 11 tests 2, slot 7 tests 5); read by the stream constructor */
     /* 0x42C3B0 (thiscall, one argument: the object id; ret 4; not virtual): a helper of the site's slots. The object with
-       word0C 2 decrements counter18D; word0C 3 decrements counter191 when it is not zero. */
+       word0C 2 decrements diggersOnSite; word0C 3 decrements buildersOnSite when it is not zero. */
     void DecrementCountersOf(uint32_t id);
 
     /* 0x42CDA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when the flags 0x1B9, 0x1BA, 0x1BB and 0x1BC are
@@ -214,11 +214,11 @@ public:
     void ReleaseFlaggedSector(uint32_t sectorId);
 
     /* 0x42CEA0 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag 0x1B9 is set, it is cleared, the word
-       at +0x18 of the sector record (table 0x7798A4, by id) gets the negated field184 added, the byte at +0x15 is decremented,
+       at +0x18 of the sector record (table 0x7798A4, by id) gets the negated maxDiggers added, the byte at +0x15 is decremented,
        and ReleaseSectorIfIdle runs on the same object. */
     void ReleaseSectorByFlag9(uint32_t sectorId);
 
-    /* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when flag1BC is set, it is cleared, the byte at
+    /* 0x42CE10 (thiscall, one stack argument: the sector id; ret 4; not virtual): when stoneClaim is set, it is cleared, the byte at
        +0x1D of the sector record (the table at 0x7798A4, by id) is decremented, and ReleaseSectorIfIdle runs on the same object. */
     void ReleaseSectorByFlagC(uint32_t sectorId);
 
@@ -227,7 +227,7 @@ public:
        rebuilt) runs with n. The callers of the original pushed a record that is not read; the port takes no argument. */
     void ReleaseOwnerCellSectors();
 
-    /* 0x42CE40 (thiscall, one stack argument: n, a positive count; ret 4; not virtual): when flag1BA is set, it is cleared after the
+    /* 0x42CE40 (thiscall, one stack argument: n, a positive count; ret 4; not virtual): when builderClaim is set, it is cleared after the
        trace "CheckDeactivateUrgentBuilder - DEACTIVATE for building %u" (the ownerId). The sector record n (table 0x7798A4) gets its
        byte +0x16 decremented and its word +0x1A increased by the negated byte +7 of the table entry; then ReleaseSectorIfIdle(n).
        Called by Slot9 and ReleaseOwnerCellSectors. */
@@ -243,17 +243,17 @@ public:
        bit rows of the record's list at +0x2D4). No return value (eax is not read by the callers). See the .cpp */
     void ClearFootprintWords(game::simulation::ObjectBase *obj);
 
-    /* 0x42BD90 (thiscall, one argument: the object; ret 4; not virtual): counts a digger on the site (counter18D) when the
+    /* 0x42BD90 (thiscall, one argument: the object; ret 4; not virtual): counts a digger on the site (diggersOnSite) when the
        site has room; the material kind 2 goes through 0x49B8F0. See the .cpp */
     void AssignDiggerToSite(game::simulation::ObjectBase *obj);
 
-    /* 0x42BF30 (thiscall, one argument: xy, an int[3]; ret 4; returns al): the next offset of the site. c = counter191 - 1 is stored
+    /* 0x42BF30 (thiscall, one argument: xy, an int[3]; ret 4; returns al): the next offset of the site. c = buildersOnSite - 1 is stored
        in byte192; the position of the building (the object of ownerId, +0x18: x low word, y high word) plus the type record's
        3-byte entry c (tableEntry, bytes +8 and +9, signed) give xy[0] and xy[1]; xy[2] is the signed byte +10 of the entry. Then
-       byte192 = c + 1, and the result is c + 1 (the old counter191). The name is a guess. */
+       byte192 = c + 1, and the result is c + 1 (the old buildersOnSite). The name is a guess. */
     uint8_t NextOffset(int *xy);
 
-    /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): counts a builder on the site (counter191), the kind 3
+    /* 0x42BE60 (thiscall, one argument: the object; ret 4; not virtual): counts a builder on the site (buildersOnSite), the kind 3
        through 0x49B8F0. Starts with the test 0x42C740 (its result is the gate). See the .cpp */
     void AssignBuilderToSite(game::simulation::ObjectBase *obj);
 
@@ -285,34 +285,35 @@ public:
     /* the sector's byte +0x14 test and increment shared by the four claims (see the .cpp); false when the claim stops here */
     bool CountIdleSector(uint8_t *record);
 
-    uint8_t   counter18D;      /* +0x18D: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
+    uint8_t   diggersOnSite;   /* +0x18D: the diggers on the site (0x42C3B0 decrements it for a digger; CDiggerRole::WalkStep tests it == 1). Read by the stream constructor */
     uint8_t   byte18E;         /* +0x18E: read by the stream constructor; NOT written by the default constructor (as the original) */
     uint8_t   byte18F;         /* +0x18F: read by the stream constructor; zeroed by the default constructor */
-    uint8_t   byte190;         /* +0x190: set from the building type table (0x68CFB0, entry byte +7) by slot 6 */
-    uint8_t   counter191;      /* +0x191: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
+    uint8_t   maxBuilders;     /* +0x190: the builder limit (guess): set from the building type table (0x68CFB0, entry byte +7) by slot 6; AssignBuilderToSite stops at buildersOnSite == maxBuilders */
+    uint8_t   buildersOnSite;  /* +0x191: the builders on the site (0x42C3B0 decrements it for a builder; 0x42BE60 increments it). Read by the stream constructor */
     uint8_t   byte192;         /* +0x192: read by the stream constructor; cleared by the start (0x42C4CF) */
-    uint8_t   need7;           /* +0x193: the amount needed of material 7 (from the type table, entry byte +3) */
-    uint8_t   delivered7;      /* +0x194: the amount delivered of material 7; read by the stream constructor */
-    uint8_t   need32;          /* +0x195: the amount needed of material 0x20 (from the type table, entry byte +2) */
-    uint8_t   delivered32;     /* +0x196: the amount delivered of material 0x20; read by the stream constructor */
-    uint8_t   need14;          /* +0x197: the amount needed of material 0xE (from the type table, entry byte +4) */
-    uint8_t   delivered14;     /* +0x198: the amount delivered of material 0xE; read by the stream constructor */
-    int32_t   field19C;        /* +0x19C: read by the stream constructor; printed by the dump */
-    int32_t   field1A0;        /* +0x1A0: read by the stream constructor; set by slot 6 (200 times the sum of the three needs) */
-    int32_t   field1A4;        /* +0x1A4: read by the stream constructor; set by slot 6 (0x1FFFE divided by field1A0) */
+    /* the material of the site: 7 is the board (GoodKind::Board), 0x20 the stone (GoodKind::Stone), 0xE the gold bar (GoodKind::Goldbar) */
+    uint8_t   boardsNeeded;    /* +0x193: the amount needed of material 7 (from the type table, entry byte +3) */
+    uint8_t   boardsDelivered; /* +0x194: the amount delivered of material 7 (the user's reading: the boards delivered); read by the stream constructor */
+    uint8_t   stoneNeeded;     /* +0x195: the amount needed of material 0x20 (from the type table, entry byte +2) */
+    uint8_t   stonesDelivered; /* +0x196: the amount delivered of material 0x20; read by the stream constructor */
+    uint8_t   goldNeeded;      /* +0x197: the amount needed of material 0xE (from the type table, entry byte +4) */
+    uint8_t   goldDelivered;   /* +0x198: the amount delivered of material 0xE; read by the stream constructor */
+    int32_t   workDone;        /* +0x19C (guess): the work counter, raised by AddWork; read by the stream constructor; printed by the dump */
+    int32_t   workTotal;       /* +0x1A0 (guess): set by slot 6 to 200 times the sum of the three needs (the work of all the items); read by the stream constructor */
+    int32_t   drawStep;        /* +0x1A4 (guess): set by slot 6 to 0x1FFFE divided by workTotal; the step of the drawing in StepAndDraw */
     int32_t   field1A8;        /* +0x1A8: read by the stream constructor; set by slot 6 (the result of the helper 0x585FA0) */
-    int32_t   field1AC;        /* +0x1AC: read by the stream constructor; used and written by slot 5 */
-    uint16_t  pile7;           /* +0x1B0: the pile id of material 7 (0 = none); slot 14 and slot 13 */
-    uint16_t  pile32;          /* +0x1B2: the pile id of material 0x20 (0 = none) */
-    uint16_t  pile14;          /* +0x1B4: the pile id of material 0xE (0 = none) */
+    int32_t   drawProgress;    /* +0x1AC (guess): the progress of the drawing; read by the stream constructor; used and written by slot 5 */
+    uint16_t  boardPile;       /* +0x1B0: the pile id of the boards (0 = none); slot 14 and slot 13 */
+    uint16_t  stonePile;       /* +0x1B2: the pile id of the stone (0 = none) */
+    uint16_t  goldPile;        /* +0x1B4: the pile id of the gold bars (0 = none) */
     uint16_t  word1B6;         /* +0x1B6: read by the stream constructor; zeroed by the default constructor */
     uint8_t   flag1B8;         /* +0x1B8: the toggle of slot 9 (set 1 and cleared again on the next call; the other branch runs the other helpers) */
-    uint8_t   flag1B9;         /* +0x1B9: read by the stream constructor */
-    uint8_t   flag1BA;         /* +0x1BA: read by the stream constructor */
-    uint8_t   flag1BB;         /* +0x1BB: read by the stream constructor */
-    uint8_t   flag1BC;         /* +0x1BC: read by the stream constructor */
+    uint8_t   diggerClaim;     /* +0x1B9 (guess): the site's claim on its sector for the diggers (ClaimSectorByFlag9 adds maxDiggers to the sector's word +0x18); read by the stream constructor */
+    uint8_t   builderClaim;    /* +0x1BA (guess): the site's claim on its sector for the builders (ClaimSectorByFlagA adds maxBuilders); read by the stream constructor */
+    uint8_t   boardClaim;      /* +0x1BB: the claim of the boards (ClaimSectorFor7 sets it and the sector's byte +0x1C); read by the stream constructor */
+    uint8_t   stoneClaim;      /* +0x1BC: the claim of the stone (ClaimSectorFor32 sets it and the sector's byte +0x1D); read by the stream constructor */
     uint8_t   flag1BD;         /* +0x1BD: read by the stream constructor */
-    int32_t   field1C0;        /* +0x1C0: read by the stream constructor; 1 after the default constructor */
+    int32_t   nextItem;        /* +0x1C0 (guess): the number of the next item: 1 after the default constructor; AddWork gives an item at 200 * nextItem and then increments it */
     float     amount1C4;       /* +0x1C4: the float read as a text token by the stream constructor (atof); 0 after the default one */
 
     static void SetCellKindAndTile(int32_t x, int32_t y, int32_t kind); /* 0x401C90 */
@@ -321,34 +322,34 @@ public:
 
 static_assert(offsetof(CBuildingSiteRole, field17C) == 0x17C, "field17C");
 static_assert(offsetof(CBuildingSiteRole, gridSlot) == 0x180, "gridSlot");
-static_assert(offsetof(CBuildingSiteRole, field184) == 0x184, "field184");
-static_assert(offsetof(CBuildingSiteRole, field188) == 0x188, "field188");
+static_assert(offsetof(CBuildingSiteRole, maxDiggers) == 0x184, "maxDiggers");
+static_assert(offsetof(CBuildingSiteRole, cellsToLevel) == 0x188, "cellsToLevel");
 static_assert(offsetof(CBuildingSiteRole, tableEntry) == 0x178, "tableEntry");
-static_assert(offsetof(CBuildingSiteRole, mode18C) == 0x18C, "mode18C");
-static_assert(offsetof(CBuildingSiteRole, counter18D) == 0x18D, "counter18D");
+static_assert(offsetof(CBuildingSiteRole, siteMode) == 0x18C, "siteMode");
+static_assert(offsetof(CBuildingSiteRole, diggersOnSite) == 0x18D, "diggersOnSite");
 static_assert(offsetof(CBuildingSiteRole, byte18E) == 0x18E, "byte18E");
 static_assert(offsetof(CBuildingSiteRole, byte18F) == 0x18F, "byte18F");
-static_assert(offsetof(CBuildingSiteRole, byte190) == 0x190, "byte190");
-static_assert(offsetof(CBuildingSiteRole, counter191) == 0x191, "counter191");
+static_assert(offsetof(CBuildingSiteRole, maxBuilders) == 0x190, "maxBuilders");
+static_assert(offsetof(CBuildingSiteRole, buildersOnSite) == 0x191, "buildersOnSite");
 static_assert(offsetof(CBuildingSiteRole, byte192) == 0x192, "byte192");
-static_assert(offsetof(CBuildingSiteRole, need7) == 0x193, "need7");
-static_assert(offsetof(CBuildingSiteRole, delivered7) == 0x194, "delivered7");
-static_assert(offsetof(CBuildingSiteRole, need32) == 0x195, "need32");
-static_assert(offsetof(CBuildingSiteRole, delivered32) == 0x196, "delivered32");
-static_assert(offsetof(CBuildingSiteRole, need14) == 0x197, "need14");
-static_assert(offsetof(CBuildingSiteRole, delivered14) == 0x198, "delivered14");
-static_assert(offsetof(CBuildingSiteRole, field19C) == 0x19C, "field19C");
-static_assert(offsetof(CBuildingSiteRole, field1A0) == 0x1A0, "field1A0");
-static_assert(offsetof(CBuildingSiteRole, field1A4) == 0x1A4, "field1A4");
+static_assert(offsetof(CBuildingSiteRole, boardsNeeded) == 0x193, "boardsNeeded");
+static_assert(offsetof(CBuildingSiteRole, boardsDelivered) == 0x194, "boardsDelivered");
+static_assert(offsetof(CBuildingSiteRole, stoneNeeded) == 0x195, "stoneNeeded");
+static_assert(offsetof(CBuildingSiteRole, stonesDelivered) == 0x196, "stonesDelivered");
+static_assert(offsetof(CBuildingSiteRole, goldNeeded) == 0x197, "goldNeeded");
+static_assert(offsetof(CBuildingSiteRole, goldDelivered) == 0x198, "goldDelivered");
+static_assert(offsetof(CBuildingSiteRole, workDone) == 0x19C, "workDone");
+static_assert(offsetof(CBuildingSiteRole, workTotal) == 0x1A0, "workTotal");
+static_assert(offsetof(CBuildingSiteRole, drawStep) == 0x1A4, "drawStep");
 static_assert(offsetof(CBuildingSiteRole, field1A8) == 0x1A8, "field1A8");
-static_assert(offsetof(CBuildingSiteRole, field1AC) == 0x1AC, "field1AC");
-static_assert(offsetof(CBuildingSiteRole, pile7) == 0x1B0, "pile7");
-static_assert(offsetof(CBuildingSiteRole, pile32) == 0x1B2, "pile32");
-static_assert(offsetof(CBuildingSiteRole, pile14) == 0x1B4, "pile14");
+static_assert(offsetof(CBuildingSiteRole, drawProgress) == 0x1AC, "drawProgress");
+static_assert(offsetof(CBuildingSiteRole, boardPile) == 0x1B0, "boardPile");
+static_assert(offsetof(CBuildingSiteRole, stonePile) == 0x1B2, "stonePile");
+static_assert(offsetof(CBuildingSiteRole, goldPile) == 0x1B4, "goldPile");
 static_assert(offsetof(CBuildingSiteRole, word1B6) == 0x1B6, "word1B6");
 static_assert(offsetof(CBuildingSiteRole, flag1B8) == 0x1B8, "flag1B8");
 static_assert(offsetof(CBuildingSiteRole, flag1BD) == 0x1BD, "flag1BD");
-static_assert(offsetof(CBuildingSiteRole, field1C0) == 0x1C0, "field1C0");
+static_assert(offsetof(CBuildingSiteRole, nextItem) == 0x1C0, "nextItem");
 static_assert(offsetof(CBuildingSiteRole, amount1C4) == 0x1C4, "amount1C4");
 
 }

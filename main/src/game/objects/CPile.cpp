@@ -92,7 +92,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     word4E = word4EArg;
     word52 = 0;
     this->RemoveFlag(ObjectFlags::OnUpdateList);
-    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Bit12);
+    this->AddFlag(ObjectFlags::Visible | ObjectFlags::Working);
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
     unsigned cellIndex = (unsigned)(game::map::Landscape::Get().Size() * y + x);

@@ -210,9 +210,9 @@ void CSettlers::ReleaseById(unsigned id)
                     void **const roleVtbl = *reinterpret_cast<void ***>(role);
                     const uint32_t roleAnswer =
                         reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(roleVtbl[18])(role);
-                    if (roleAnswer != 0x12u && obj->HasNoFlag(ObjectFlags::RoleFirst) && (obj->HasNoFlag(ObjectFlags::Held) || obj->HasFlag(ObjectFlags::Bit28))) {
+                    if (roleAnswer != 0x12u && obj->HasNoFlag(ObjectFlags::RoleFirst) && (obj->HasNoFlag(ObjectFlags::Held) || obj->HasFlag(ObjectFlags::AreaWatchOff))) {
                         sector->AddToWord24(static_cast<int>(type), -1);
-                        obj->RemoveFlag(ObjectFlags::Bit28);
+                        obj->RemoveFlag(ObjectFlags::AreaWatchOff);
                     }
                 }
             }

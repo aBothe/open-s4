@@ -153,7 +153,7 @@ void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
     game::info::CBuildingInfoEx::Instance().field04 = 0;
     CEyeCatcherRole::StatRace() = static_cast<uint8_t>(object->Race());
     CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(object->type);
-    CBuildingSiteRole::StatOwnerBit12() = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    CBuildingSiteRole::StatOwnerBit12() = object->HasFlag(game::simulation::ObjectFlags::Working) ? 1 : 0;
     CBuildingSiteRole::StatFlagB() = 0;
     CEyeCatcherRole::StatByteD() = 0;
     CEyeCatcherRole::StatByteA() = 0;
@@ -162,7 +162,7 @@ void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
     CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 0));
     CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 1));
 
-    const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(eventType, 0u, EYE_STATS_BLOCK);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

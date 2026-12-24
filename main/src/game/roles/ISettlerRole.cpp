@@ -274,7 +274,7 @@ void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, i
 /* 0x4530C0 (stdcall, the settler; ret 4; ecx not read; eax = the settler at the ret): bit 28 cleared, 0x30000 set */
 game::simulation::ObjectBase *ISettlerRole::SetAreaWatchFlags(game::simulation::ObjectBase *settler)
 {
-    settler->RemoveFlag(game::simulation::ObjectFlags::Bit28);
+    settler->RemoveFlag(game::simulation::ObjectFlags::AreaWatchOff);
     settler->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return settler;
 }
@@ -289,7 +289,7 @@ static uint32_t TeamOfPlayer(unsigned player)
 game::simulation::ObjectBase *ISettlerRole::ClearAreaWatchFlags(game::simulation::ObjectBase *settler)
 {
     settler->RemoveFlag(game::simulation::ObjectFlags::Bit16 | game::simulation::ObjectFlags::Bit17);
-    settler->AddFlag(game::simulation::ObjectFlags::Bit28);
+    settler->AddFlag(game::simulation::ObjectFlags::AreaWatchOff);
     return settler;
 }
 
@@ -305,7 +305,7 @@ int32_t ISettlerRole::WatchAreaInterval(game::simulation::ObjectBase *settler)
     const uint32_t cellTeam = TeamOfPlayer(game::map::TileRecord::At(cell).OwningPlayer());
     const int32_t player = static_cast<int32_t>(settler->Player());
 
-    if (!settler->HasFlag(game::simulation::ObjectFlags::Bit28)) {
+    if (!settler->HasFlag(game::simulation::ObjectFlags::AreaWatchOff)) {
         if (cellTeam == TeamOfPlayer(static_cast<unsigned>(player)) || cellTeam == 0) {
             if (!S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 15, 0x3C, player))
                 ClearAreaWatchFlags(settler);
@@ -314,7 +314,7 @@ int32_t ISettlerRole::WatchAreaInterval(game::simulation::ObjectBase *settler)
         if (S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 6, 0x3C, player))
             SetAreaWatchFlags(settler);
     }
-    return settler->HasFlag(game::simulation::ObjectFlags::Bit28) ? 15 : 45;
+    return settler->HasFlag(game::simulation::ObjectFlags::AreaWatchOff) ? 15 : 45;
 }
 
 

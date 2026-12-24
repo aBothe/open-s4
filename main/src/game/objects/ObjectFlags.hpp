@@ -17,7 +17,7 @@ enum class ObjectFlags : uint32_t {
     Selected     = 0x00000200,   /* CInputProcessor selection */
     SelectedAux  = 0x00000400,   /* second selection flag; carts and transports also use it as state */
     Bit11        = 0x00000800,   /* settlers */
-    Bit12        = 0x00001000,   /* buildings: tested before economy, temple and input actions */
+    Working      = 0x00001000,   /* buildings: the owner's working switch; BaseSlot8 toggles it (events 7 and 8) and the stop-all input (CStateGame_Input) acts only on buildings with it; tested before economy, temple and input actions. Settlers and piles also set it at creation */
     Selectable   = 0x00002000,   /* box select marks only objects with it */
     SettlerGoal  = 0x00002000,   /* settlers: set by the goal events and the logic step */
     SelectableAux= 0x00004000,   /* selects with SelectedAux instead of Selected (guess) */
@@ -26,24 +26,20 @@ enum class ObjectFlags : uint32_t {
     Bit17        = 0x00020000,   /* cargo slots of carts and ships */
     Bit18        = 0x00040000,   /* one vehicle state test */
     Hidden       = 0x00080000,   /* only tested, to suppress drawing (guess) */
-    Bit20        = 0x00100000,   /* settlers: SettlerTask */
     SettlerTask  = 0x00100000,   /* set for a goal of an object (cleared by the logic step) */
     Bit21        = 0x00200000,
     Bit22        = 0x00400000,
-    Bit23        = 0x00800000,
-    Bit24        = 0x01000000,   /* with Bit25: a valid target for the AI */
-    Bit25        = 0x02000000,   /* military buildings read the garrison only when set */
+    Stunned      = 0x00800000,   /* settlers: set on a victim of the dark temple's strike (CDarkTempleRole) and of the soldiers' hit (CSoldierRole); RoleStep stands still while it is set and the attack skips it */
+    UnderConstruction = 0x01000000, /* a building site: CBuildingSiteRole sets it at the start and clears it when the building is finished */
+    Bit25        = 0x02000000,   /* not renamed. Candidate "Finished": CBuildingSiteRole clears UnderConstruction and sets this at the end, and settlers, carts and vehicles set it at creation. Guess; the rename touches 57 files */
     OutOfAction  = 0x04000000,   /* settler logic skipped; excluded from building searches and boarding (guess) */
     Bit27        = 0x08000000,
-    Bit28        = 0x10000000,
+    AreaWatchOff = 0x10000000,   /* settlers: set by ClearAreaWatchFlags (no enemy near), cleared by SetAreaWatchFlags (0x30000 on); WatchAreaInterval waits 15 or 45 by it. The name is inferred from that code */
     OnUpdateList = 0x20000000,   /* LOGIC_UPDATE_FLAG */
     EventHandled = 0x20000000,   /* settlers: the event was converted into a goal */
     Bit30        = 0x40000000,   /* set in CSettlers_Place only */
     EventPending = 0x80000000,   /* ObjectBase::ConvertEventIntoGoal */
 };
-
-/* a value for the class nibble (ClassMask) */
-constexpr ObjectFlags ClassValue(unsigned v) { return static_cast<ObjectFlags>(v & 0xFu); }
 
 /* the bits as an integer, for save, load, printing and calls into the original */
 constexpr uint32_t Bits(ObjectFlags f) { return static_cast<uint32_t>(f); }
@@ -53,6 +49,11 @@ constexpr ObjectFlags operator&(ObjectFlags a, ObjectFlags b) { return static_ca
 constexpr ObjectFlags operator~(ObjectFlags a) { return static_cast<ObjectFlags>(~Bits(a)); }
 inline ObjectFlags &operator|=(ObjectFlags &a, ObjectFlags b) { return a = a | b; }
 inline ObjectFlags &operator&=(ObjectFlags &a, ObjectFlags b) { return a = a & b; }
+
+/* the class nibble, one definition for both directions: ClassValue(v) is the flag bits of class v (for AddFlag, RemoveFlag),
+   ClassOf(f) reads it back as a number (for comparisons and shifts; ObjectBase::FlagClass is ClassOf(flags)) */
+constexpr ObjectFlags ClassValue(unsigned v) { return static_cast<ObjectFlags>(v) & ObjectFlags::ClassMask; }
+constexpr unsigned ClassOf(ObjectFlags f) { return Bits(f & ObjectFlags::ClassMask); }
 
 }
 

@@ -206,7 +206,7 @@ void CInputProcessor::EmptySelection()
 {
     ResetSelectionDisplay();
     ClearIds();
-    engine::CEvn_Event ev(0x25B, 0, 0);
+    engine::CEvn_Event ev(engine::EvnEventType::kSelectionCleared, 0, 0);
     if (engine::IEventEngine::Current() != nullptr) {
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
@@ -217,11 +217,11 @@ bool CInputProcessor::NotifySelectionReset(int)
 {
     ResetSelectionDisplay();
     replacedIcon = 0;
-    engine::CEvn_Event first(0x260, 0, 0);
+    engine::CEvn_Event first(engine::EvnEventType::kCloseSubDialog, 0, 0);
     if (engine::IEventEngine::Current() != nullptr) {
         engine::IEventEngine::Current()->SendAMessage(first);
     }
-    engine::CEvn_Event second(0x259, 0, 0);
+    engine::CEvn_Event second(engine::EvnEventType::kSelectionReset, 0, 0);
     if (engine::IEventEngine::Current() != nullptr) {
         engine::IEventEngine::Current()->SendAMessage(second);
     }
@@ -233,7 +233,7 @@ void CInputProcessor::ResetAndNotify()
 {
     ResetSelectionDisplay();
     NotifySelectionReset(0);
-    engine::CEvn_Event ev(0x25B, 0, 0);
+    engine::CEvn_Event ev(engine::EvnEventType::kSelectionCleared, 0, 0);
     if (engine::IEventEngine::Current() != nullptr) {
         engine::IEventEngine::Current()->SendAMessage(ev);
     }

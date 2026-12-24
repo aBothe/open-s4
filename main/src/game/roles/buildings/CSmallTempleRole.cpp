@@ -341,7 +341,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.race = static_cast<uint8_t>(obj->Race());
     rec.active = byte1D;
     rec.one = 1;
-    rec.flagBit = obj->HasFlag(ObjectFlags::Bit12) ? 1 : 0;
+    rec.flagBit = obj->HasFlag(ObjectFlags::Working) ? 1 : 0;
     rec.flagD = 0;
     if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
         rec.flagD = 1;
@@ -356,7 +356,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.slot15Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
     rec.statValue = static_cast<uint32_t>(S4R_StatValueA(player));
 
-    const unsigned type = flag != 0 ? 0x25Cu : 0x25Au;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     engine::CEvn_Event ev(type, 0, 0x007944A8u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
@@ -420,7 +420,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             obj->RegisterForLogicUpdate(0x0E);
         }
     } else if (active == 3) {
-        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Bit12) /* read again: slot 22 ran above */
+        const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Working) /* read again: slot 22 ran above */
             && TargetSlot10NonZero();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(entry + 0x2C4);
