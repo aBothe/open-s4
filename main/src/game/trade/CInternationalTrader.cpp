@@ -300,7 +300,7 @@ bool CInternationalTrader::ReleaseObject(game::simulation::ObjectBase *object)
 
     if (matched != 0) {
         reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role)->SetWord17EIfZero(matched);
-        ((void(CC_THISCALL *)(void *, game::simulation::CBuilding *, uint32_t))0x0043E750)(role, building, 1u);
+        S4R_CTradingBuildingRole_TryTradeTarget(reinterpret_cast<game::roles::buildings::CTradingBuildingRole *>(role), building, 1u); /* 0x43E750 */
 
         game::simulation::ObjectBase *other = game::simulation::CObjectList::Instance()[matched];
         if (other == nullptr || static_cast<uint8_t>(other->kind) != 8)

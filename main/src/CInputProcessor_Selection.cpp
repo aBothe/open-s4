@@ -23,6 +23,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "util/TSparseMapU8.hpp"
+#include "util/SUShortVector.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CSettlers.hpp"
@@ -393,7 +394,7 @@ game::simulation::ObjectBase *FindSelectedOfKindByte(uint8_t flag)
     uint16_t *const block = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 2u));
     uint16_t *dst = block;
     for (const uint16_t *src = begin; src != end; ++src, ++dst)
-        ((void(CC_CDECL *)(uint16_t *, const uint16_t *))0x00442810u)(dst, src);
+        S4R_SUShortVector_CopyWord(dst, src); /* 0x442810 */
 
     if (block == nullptr) {
         ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);

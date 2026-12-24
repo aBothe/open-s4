@@ -845,9 +845,10 @@ uint32_t CSettler::StoreTargetImage(game::simulation::DrawRecord::TargetImage *o
     if (!HasFlag(ObjectFlags::Visible))
         return Bits(flags);
 
-    ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, int32_t))0x00585F20)(
-        GAME_VAR(void *, 0x00A32A1C), out, static_cast<uint32_t>(Race()), gfxJob, frame,
-        static_cast<int32_t>(static_cast<int8_t>(heading)));
+    /* 0x585F20: the graphics manager at 0xA32A1C; the target image record is four words (uintptr_t on this target) */
+    S4R_GfxGetSettlerImage2(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
+                            reinterpret_cast<uintptr_t *>(out), static_cast<uint32_t>(Race()), gfxJob, frame,
+                            static_cast<int32_t>(static_cast<int8_t>(heading)));
 
     /* the role is read again after the image call, as the original does */
     out->words[2] = FtolLowDword(role->walkX);

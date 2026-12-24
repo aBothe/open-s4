@@ -928,8 +928,7 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
 
     for (const CellRecord &record : best) {
         if (record.value >= 1)
-            ((void(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x0040E8D0)(
-                static_cast<void *>(&game::simulation::CDecoObjects::Instance()), record.x, record.y, 0x7B, 0, 1);
+            S4R_CDecoObjects_MarkCell(&game::simulation::CDecoObjects::Instance(), record.x, record.y, 0x7B, 0, 1); /* 0x40E8D0 */
     }
 
     const int32_t cell = static_cast<int32_t>(obj->CellIndex());

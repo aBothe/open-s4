@@ -157,7 +157,7 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
 }
 
 /* 0x50D0D0 (thiscall, no arguments; ret 0). The event is four dwords: the type, then three arguments. 0x508250, 0x50CFB0,
-   0x50D010 and 0x50D050 stay original. The callers do not read eax. */
+   0x50D010 is now the rebuilt S4R_CAIPlayerAI_ContainsSectorNumber, and 0x50CFB0 and 0x50D050 stay original. The callers do not read eax. */
 void CAIDarkTribePlayerAI::ProcessEvents()
 {
     char *const base = reinterpret_cast<char *>(this);
@@ -200,12 +200,13 @@ void CAIDarkTribePlayerAI::ProcessEvents()
         case 0x14: {
             const uint32_t id = ev[2];
             const uint32_t mode = ev[3];
-            filter = ((int32_t(CC_CDECL *)(uint32_t))0x00508250u)(id);
+            filter = static_cast<int32_t>(S4R_AIObjectTable_CellRecordLow_508250(id));
             if (mode == 1) {
                 if (filter <= 0) {
                     add(kForce84, id);
                     forward = false;
-                } else if (((uint8_t(CC_THISCALL *)(void *, int32_t))0x0050D010u)(this, filter) == 0) {
+                } else if (!S4R_CAIPlayerAI_ContainsSectorNumber(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this),
+                               static_cast<uint32_t>(filter))) {
                     add(kForce1C4, id);
                     forward = false;
                 }

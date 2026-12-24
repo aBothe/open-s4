@@ -270,7 +270,7 @@ bool CGameHost::Poll()
     const int state = SendState();
     if ((state == 0x1E || state == 0x12) && notReadyStamp) {
         bool start = true;
-        if (((int (CC_THISCALL *)(void *))0x004F02A0)(game::CGameSettings::Current()) > 1) {
+        if (S4R_CGameSettings_CountHumans(game::CGameSettings::Current()) > 1) {
             const uint32_t timeout = GAME_VAR(uint32_t, 0x00A31BC0);
             const uint32_t now     = Now();
             start                  = notReadyStamp + timeout < now;

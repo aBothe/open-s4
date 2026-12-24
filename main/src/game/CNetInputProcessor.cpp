@@ -286,7 +286,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     case 0x13A5: { /* slot 18 */
         game::ecosector::CEcoSector *obj = game::ecosector::CEcoSectorManager::SectorOfIndexOwnedBy(static_cast<int>(lParam), sender);
         if (obj != nullptr)
-            ((void (CC_CDECL *)(uint32_t, int32_t, uint32_t))0x004A1B00)(
+            S4R_CEcoSectorManager_ChangeTransportPriorityAndNotify(
                 wParam >> 16, static_cast<int32_t>(static_cast<int16_t>(wParam & 0xFFFFu)), lParam);
         break;
     }

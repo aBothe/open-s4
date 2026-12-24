@@ -141,7 +141,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
     const uint32_t sector =
         game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[homeCell]).Sector();
     const uint32_t v = static_cast<uint32_t>(bestIndex) < cells.Size() ? cells.first[bestIndex] : 0;
-    ((void(CC_THISCALL *)(void *, int32_t))0x00500EA0u)(&cells, bestIndex);
+    S4R_CAIDarkTribe_EraseCell_500EA0(&cells, static_cast<uint32_t>(bestIndex)); /* 0x500EA0 */
 
     const int32_t x0 = static_cast<int32_t>((v & 0xFFFFu) << 4);
     const int32_t y0 = (static_cast<int32_t>(v) >> 12) & ~0xF;

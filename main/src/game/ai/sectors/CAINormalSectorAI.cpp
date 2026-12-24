@@ -50,6 +50,8 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/agents/CAIAgentRecruitment.hpp"
+#include "game/ai/CBuildingKindCursor.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
@@ -137,7 +139,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
     agent(kPartC14, 0x0065FCE0u, 0x005F739Cu); /* moving home */
     ((PlainFn)0x00505F10u)(base + kPartC3C);
-    ((PlainFn)0x005066A0u)(base + kPartC84);
+    S4R_CAIAgentRecruitment_Ctor(reinterpret_cast<game::ai::agents::CAIAgentRecruitment *>(base + kPartC84));
     agent(kPartCB0, 0x0065FCCCu, 0x005F7384u); /* suicide missions */
     reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();
     agent(kPartD00, 0x0065FCC4u, 0x005F736Cu); /* thieves */
@@ -150,9 +152,8 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
 
     const uint32_t owner = *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC);
     /* 0x50C2F0 (thiscall, three stack arguments: a player mask, 0x2E, 0x30; ret 0xC): the two cursors at +0xD50 and +0xD74 */
-    typedef void(CC_THISCALL * CursorFn)(void *, uint32_t, uint32_t, uint32_t);
-    ((CursorFn)0x0050C2F0u)(base + kKindCursor, static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31)) >> 1), 0x2E, 0x30);
-    ((CursorFn)0x0050C2F0u)(base + 0xD74, AI_SEARCH_MASK_TABLE[owner], 0x2E, 0x30);
+    S4R_CBuildingKindCursor_Setup(reinterpret_cast<game::ai::CBuildingKindCursor *>(base + kKindCursor), static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31)) >> 1), 0x2E, 0x30);
+    S4R_CBuildingKindCursor_Setup(reinterpret_cast<game::ai::CBuildingKindCursor *>(base + 0xD74), AI_SEARCH_MASK_TABLE[owner], 0x2E, 0x30);
 
     /* 0x513260 (thiscall, four stack arguments: the agent, its number, 0x100, 8; ret 0x10), in the original's order */
     static const uint32_t kAgents[13][2] = {
@@ -160,8 +161,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
         {kPartC14, 0x64}, {kPartC3C, 0x64}, {kPartC84, 0xFA}, {kPartCB0, 0x64}, {kPartCD8, 0x64}, {kPartD00, 0x64},
         {kPartD28, 0x96}};
     for (uint32_t i = 0; i < 13; ++i)
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00513260u)(
-            this, base + kAgents[i][0], kAgents[i][1], 0x100, 8);
+        S4R_CAINormalSectorAI_RegisterAgent(this, base + kAgents[i][0], kAgents[i][1], 0x100, 8);
 
     for (uint32_t i = 0; i < 0xF; ++i)
         items[i] = reinterpret_cast<taskforce::CAITaskForce *>(taskforce::CAITaskForce::CreateForPlayer(owner, 1));
@@ -854,12 +854,12 @@ void CC_THISCALL S4R_CAINormalSectorAI_OrderEntryToCell(CAINormalSectorAI *self,
 
 /* 0x513260 (thiscall, four stack arguments: the agent, its number, a, b; ret 0x10): RegisterAgent, see the header. The order is
    the original's: the agent's owner is set first (CAIAgentEvalDefence::SetOwner, 0x5057D0), then the scheduler at the object of
-   kSectorRef + 0x1C takes the agent (0x503240, still original). The thirteen calls of the constructor pass the same numbers. */
+   kSectorRef + 0x1C takes the agent (0x503240, S4R_CAIScheduler_Init). The thirteen calls of the constructor pass the same numbers. */
 void CAINormalSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b)
 {
     reinterpret_cast<agents::CAIAgentEvalDefence *>(agent)->SetOwner(this);
     char *sectorRef = *reinterpret_cast<char **>(reinterpret_cast<char *>(this) + kSectorRef);
-    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00503240u)(sectorRef + 0x1C, agent, number, a, b);
+    S4R_CAIScheduler_Init(reinterpret_cast<game::ai::agents::CAIScheduler *>(sectorRef + 0x1C), reinterpret_cast<game::ai::agents::CAIAgent *>(agent), number, a, b);
 }
 
 /* 0x513260: thunk to CAINormalSectorAI::RegisterAgent (thiscall, four stack arguments, ret 0x10) */

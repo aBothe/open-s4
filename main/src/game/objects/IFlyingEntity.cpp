@@ -272,10 +272,11 @@ void *EventSenderObject()
 
 /* 0x46E880 (thiscall, four stack arguments: id, kind, lo, hi; ret 0x10; see IFlyingEntity.hpp). The eax of the original (this) is
    not read: its one caller 0x46F6C0 overwrites it. The listing's EH state byte only guards the construction; the frame is not
-   reproduced. The ObjectBase part is made by 0x4724C0 (not rebuilt, thiscall, one argument: the id word). */
+   reproduced. The ObjectBase part is made by 0x4724C0 (S4R_ObjectBase_Construct, thiscall, one argument: the id word). */
 void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44, uint32_t lo, uint32_t hi)
 {
-    ((void (CC_THISCALL *)(void *, int32_t))0x004724C0u)(this, id);
+    /* the same address as the original's this (the ObjectBase part of the object) */
+    S4R_ObjectBase_Construct(reinterpret_cast<game::simulation::ObjectBase *>(this), id); /* 0x4724C0 */
 
     vtbl = ANIMATED_ENTITY_VTBL;
     /* the low byte of the id is the allocator byte of the task record array (+0x34) and of the list at +0x54 */

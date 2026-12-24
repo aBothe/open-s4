@@ -23,6 +23,8 @@
 #include "game/CPlayerManager.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
+#include "util/ByteRanges.hpp"
+#include "util/SUShortVector.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DumpEscapedChar.hpp"
 #include "game/CGameType.hpp"
@@ -285,10 +287,11 @@ void CMineRole::Slot6(game::simulation::ObjectBase *obj)
 
     word17E = 0;
 
-    /* the list at +0x188: 0x434940 (cdecl, three arguments: end, end, begin; the result is the new end), then the bare 0x434930 */
+    /* the list at +0x188: S4R_WordCopyUnchecked (0x434940; cdecl, three arguments: end, end, begin; the result is the new end),
+       then S4R_SUShortVector_DestroyRange (0x434930) on the list struct */
     uint16_t *const end = idsEnd;
-    uint16_t *const newEnd = ((uint16_t *(CC_CDECL *)(uint16_t *, uint16_t *, uint16_t *))0x00434940)(end, end, idsBegin);
-    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(&listWord188, newEnd, end);
+    uint16_t *const newEnd = S4R_WordCopyUnchecked(end, end, idsBegin);
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(&listWord188), newEnd, end);
     idsEnd = newEnd;
 
     for (int k = 0; k < 0xF; ++k) {

@@ -114,8 +114,8 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
     if (static_cast<int>(settler->Player()) == game::CPlayerManager::LocalPlayer())
         game::CInputProcessor::Instance().RemoveId(static_cast<int>(settlerId));
     settler->ReleaseIdInManager();
-    /* 0x454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; not rebuilt) */
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(settler, buildingId);
+    /* 0x454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; ObjectBase::GiveOwnIdTo) */
+    S4R_ObjectBase_GiveOwnIdTo(settler, buildingId);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
     return ((uint32_t (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &event);
 }

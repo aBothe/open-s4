@@ -565,10 +565,11 @@ void CAIMain::SendRecruitEvent(uint32_t playerValue, uint32_t candidate, uint32_
 {
     const uint32_t codeValue = (code == 0xFFFFFFFFu) ? 0x43u : code;
     const uint32_t key = (candidate << 16) | codeValue;
-    void *const netGame = static_cast<void *>(game::net::CNetGame::Current());
-    ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>(key), 0, static_cast<int>(playerValue));
+    game::net::CNetGame *const netGame = game::net::CNetGame::Current();
+    /* 0x57C880: S4R_CNetGame_SendNetMessage (type 0x13B7) */
+    S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, key, 0u, playerValue);
     if (count > 0)
-        ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>(key), count, static_cast<int>(playerValue));
+        S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, key, static_cast<uint32_t>(count), playerValue);
 }
 
 /* 0x5096E0 */
@@ -581,9 +582,9 @@ void CC_CDECL S4R_CAIMain_SendRecruitEvent(uint32_t playerValue, uint32_t candid
 /* 0x509730 (cdecl, four arguments; ret 0): the key is key << 16 | kind; the value is sent plus 10000. */
 void CAIMain::SendKindValue(uint32_t playerValue, uint32_t key, uint32_t kind, uint32_t value)
 {
-    void *const netGame = static_cast<void *>(game::net::CNetGame::Current());
-    ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)(netGame, 0x13B7, static_cast<int>((key << 16) | kind),
-                                                                   static_cast<int>(value + 10000u), static_cast<int>(playerValue));
+    game::net::CNetGame *const netGame = game::net::CNetGame::Current();
+    /* 0x57C880: S4R_CNetGame_SendNetMessage (type 0x13B7) */
+    S4R_CNetGame_SendNetMessage(netGame, 0x13B7u, (key << 16) | kind, value + 10000u, playerValue);
 }
 
 /* 0x509730 */

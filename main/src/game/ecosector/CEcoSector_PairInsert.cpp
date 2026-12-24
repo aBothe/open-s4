@@ -18,6 +18,7 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
+#include "game/ecosector/EcoRecordCopy.hpp"
 
 namespace game::ecosector {
 
@@ -103,11 +104,12 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     return true;
 }
 
-/* 12-byte records (v1B8, AddTripleV1B8): the original's helpers, called by address with their conventions */
-/* 0x49FC50 (cdecl, two arguments: dst, src; ret 0): copies one 12-byte record when dst is not null */
+/* 12-byte records (v1B8, AddTripleV1B8): Copy12 calls the rebuilt thunk; Fill12 and CopyRange12 still call the original by
+   address, because their thunks take no this pointer */
+/* 0x49FC50: S4R_EcoRecordCopy_CopyTriple (cdecl, two arguments: dst, src): copies one 12-byte record when dst is not null */
 void Copy12(uint32_t dst, uint32_t src)
 {
-    ((void (CC_CDECL *)(uint32_t, uint32_t))0x0049FC50)(dst, src);
+    S4R_EcoRecordCopy_CopyTriple(dst, src);
 }
 
 /* 0x49E990 (thiscall on the vector, three stack arguments: pos, count, the value's address; ret 0xC): fills count copies of

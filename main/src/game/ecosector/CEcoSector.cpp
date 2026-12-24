@@ -381,12 +381,12 @@ uint32_t CEcoSector::ClassWord() { return CEcoSector::ClassWordGlobal(); }
 /* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of v198 frees its pointer at +4 (the free is
    called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of v198
    are zeroed. The free is the CRT's (0x5AFEF6). */
-void CEcoSector::ReleaseV198Entries()
+void CEcoSector::ReleaseV198Entries(EcoVector &entries)
 {
     typedef void (CC_CDECL *FreeFn)(void *);
     const FreeFn freeBlock = reinterpret_cast<FreeFn>(0x005AFEF6);
-    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(v198.begin));
-    uint8_t *recordsEnd = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(v198.end));
+    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.begin));
+    uint8_t *recordsEnd = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(entries.end));
     for (; record != recordsEnd; record += 0x10) {
         uint32_t *words = reinterpret_cast<uint32_t *>(record);
         freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(words[1])));
@@ -394,15 +394,15 @@ void CEcoSector::ReleaseV198Entries()
         words[2] = 0;
         words[3] = 0;
     }
-    freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(v198.begin)));
-    v198.begin = 0;
-    v198.end = 0;
-    v198.capacity = 0;
+    freeBlock(reinterpret_cast<void *>(static_cast<uintptr_t>(entries.begin)));
+    entries.begin = 0;
+    entries.end = 0;
+    entries.capacity = 0;
 }
 
-void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self)
+void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *entries)
 {
-    self->ReleaseV198Entries();
+    game::ecosector::CEcoSector::ReleaseV198Entries(*entries);
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
@@ -819,8 +819,8 @@ int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t 
     game::simulation::ObjectBase *const source = game::simulation::CObjectList::Instance()[objectId];
     const uint32_t link = words130[word1];
     const uint32_t sourcePos = static_cast<uint32_t>(static_cast<int>(source->pos));
-    const int32_t found = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t))0x0041B630u)(
-        link, static_cast<int32_t>(sourcePos & 0xFFFFu), static_cast<int32_t>(sourcePos) >> 16);
+    const int32_t found = S4R_CEcoSector_NearestPileInChain(
+        link, static_cast<int32_t>(sourcePos & 0xFFFFu), static_cast<int32_t>(sourcePos) >> 16); /* 0x41B630 */
     if (found <= 0)
         return -1;
 

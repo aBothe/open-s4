@@ -1709,8 +1709,9 @@ bool CInputProcessor::SendSupplyPriorities(const engine::CEvn_Event &)
     *reinterpret_cast<uint32_t *>(rec + 0x3C) = key;
     *reinterpret_cast<int32_t *>(rec + 0x40) = -1;
     void *owner = game::ecosector::CEcoSectorManager::Instance().slots[r];
-    /* 0x49CC40 (boundary; thiscall on the owner, the record; ret 4) */
-    ((void (CC_THISCALL *)(void *, uint8_t *))0x0049CC40u)(owner, rec);
+    /* 0x49CC40: S4R_CEcoSector_GetSupplyPriorities (thiscall on the owner, the record) */
+    S4R_CEcoSector_GetSupplyPriorities(static_cast<game::ecosector::CEcoSector *>(owner),
+        reinterpret_cast<game::info::CGoodDistributionInfo *>(rec));
     if (n <= 0) {
         util::Free(rec);
         return false;
@@ -1907,8 +1908,7 @@ void CInputProcessor::RunUpdatePump()
         } else if (type == 0x1DFu) {
             /* no call: only the vtable reset below */
         } else if (type == 0x1E8u) {
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint8_t))0x0057C880u)(
-                game::net::CNetGame::Current(), 0x13BBu, event.wParam, event.lParam, event.player);
+            S4R_CNetGame_SendNetMessage(game::net::CNetGame::Current(), 0x13BBu, event.wParam, event.lParam, event.player);
         } else {
             S4R_ListDispatch(stateMachine, type, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(out)));
         }
@@ -1950,8 +1950,8 @@ static uint8_t *AllocSparseNode()
     *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
     uint32_t node = slot;
     if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0) {
-        /* 0x5888E0 (boundary; thiscall on the pool, one pointer argument; ret 4; the debug mark) */
-        node = ((uint32_t (CC_THISCALL *)(void *, uint32_t *))0x005888E0u)(reinterpret_cast<void *>(0x00A34540u), &slot);
+        /* 0x5888E0: S4R_BlockPool_Mark (thiscall on the pool, one pointer argument; the debug mark) */
+        node = static_cast<uint32_t>(S4R_BlockPool_Mark(reinterpret_cast<util::BlockPool *>(0x00A34540u), reinterpret_cast<void **>(&slot)));
     }
     return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
 }
@@ -2852,8 +2852,8 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
         /* flag 0x200 is set; the value is the id word (+8) in the low half and the high half of the flags */
         obj->AddFlag(ObjectFlags::Selected);
         uint32_t valueWord = (Bits(obj->flags) & 0xFFFF0000u) | obj->id;
-        /* 0x41E3F0 (boundary; thiscall on selectedIds; end position, count 1, value pointer; ret 0xC; the InsertN of the vector) */
-        ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t *))0x0041E3F0u)(&selectedIds, selectedIds.last, 1u, &valueWord);
+        /* 0x41E3F0: S4R_SUShortVector_InsertN (thiscall on selectedIds; end position, count 1, value pointer) */
+        S4R_SUShortVector_InsertN(&selectedIds, selectedIds.last, 1u, reinterpret_cast<const uint16_t *>(&valueWord));
         if (obj->kind == simulation::ObjectKind::Building) {
             return;
         }
@@ -2879,7 +2879,7 @@ namespace game {
 /* 0x4AED70 (pick; thiscall, x and y stack arguments, ret 8; returns the picked object id or 0). Callers: SelectAtPosition (0x4AC900)
    and UpdateSiteScan's neighbour (0x4AC6D0), through a pointer. Loop A (count = word 0x66E5C6 + 1 offsets of the spiral table
    at 0x66E6ED) calls 0x442240 for each object of the player with flags 0x6000 inside the map. The candidate list is then built by
-   0x4AEBE0 (boundary). A found id is returned after 0x434930 (boundary; a no-op on disk) and the free of the list begin (0x5AFEF6).
+   0x4AEBE0 (boundary). A found id is returned after 0x434930 (S4R_SUShortVector_DestroyRange; a no-op on disk) and the free of the list begin (0x5AFEF6).
    Otherwise loop B (count = word 0x66E5D2 + 1) takes the first id of the map 0x681E08 (or 0x6829A4 when that is zero) that is an object
    of the player with flags 0x6000 or kind 8, failing for kind 1 after index 1.
    The original's SEH frame (scope table 0x5B68F8, try region around the body) is not reproduced: the body does not raise. */
@@ -2920,9 +2920,8 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     /* 0x4AEBE0 (boundary; stdcall, the candidates out pointer, x and y; ret 0xC; the ecx argument is ignored) */
     const uint32_t found = FindCandidateAt(reinterpret_cast<void *>(&cand), x, y);
     if (found != 0) {
-        /* 0x434930 (boundary; thiscall on the candidates; begin, end; ret 8; a bare ret on disk) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00434930u)(reinterpret_cast<void *>(&cand),
-            static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.first)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cand.last)));
+        /* 0x434930: S4R_SUShortVector_DestroyRange (thiscall on the candidates; begin, end) */
+        S4R_SUShortVector_DestroyRange(&cand, cand.first, cand.last);
         /* 0x5AFEF6 (boundary; cdecl operator delete of the candidates begin) */
         ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(cand.first));
         return found;
@@ -4826,7 +4825,8 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             }
             *reinterpret_cast<uint8_t **>(0x00A34550u) = *reinterpret_cast<uint8_t *const *>(fresh);
             if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0u) {
-                fresh = ((uint8_t * (CC_THISCALL *)(void *, uint8_t **))0x005888E0u)(pool, &fresh);
+                fresh = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(
+                    S4R_BlockPool_Mark(static_cast<util::BlockPool *>(pool), reinterpret_cast<void **>(&fresh)))));
             }
             if (fresh != nullptr) {
                 util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(fresh);
@@ -5278,9 +5278,9 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
                 CallLogicHelper4261D0(player, kind, 0u); /* the result is not stored */
                 out1 = CallLogicHelper4261D0(player, kind, 1u);
             } else if (index > 0) {
-                ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00428390u)(
-                    &game::buildings::CBuildingLists::Instance(), player, kind, static_cast<uint32_t>(index),
-                    static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out2)), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&out1)));
+                /* 0x428390: S4R_CBuildingLists_CountChainAtKey428390 (thiscall; the two counters are out pointers) */
+                S4R_CBuildingLists_CountChainAtKey428390(&game::buildings::CBuildingLists::Instance(),
+                    static_cast<int32_t>(player), static_cast<int32_t>(kind), static_cast<uint32_t>(index), &out2, &out1);
             }
             uint32_t kind2 = kind;
             if (kind == static_cast<uint32_t>(BuildingKind::Shipyard)) {
@@ -5351,7 +5351,9 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x21u;
     void *const object = S4R_CursorObject4A1E10();
     if (object != nullptr) {
-        ((void(CC_THISCALL *)(void *, void *))0x0049CCB0u)(object, record);
+        /* 0x49CCB0: S4R_CEcoSector_GetTransportPriorities (thiscall on the object, the record) */
+        S4R_CEcoSector_GetTransportPriorities(static_cast<game::ecosector::CEcoSector *>(object),
+            static_cast<game::info::CTransportpriorityInfo *>(record));
         rec[0x08] = 1u;
     } else {
         rec[0x08] = 0u;
@@ -5384,7 +5386,9 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
         id = *reinterpret_cast<const uint16_t *>(obj + 0x10u);
         if (id != current) {
             if (static_cast<uint32_t>(obj[0x12]) == player) {
-                ((void(CC_THISCALL *)(void *, void *))0x0049CC40u)(object, record);
+                /* 0x49CC40: S4R_CEcoSector_GetSupplyPriorities (thiscall on the object, the record) */
+                S4R_CEcoSector_GetSupplyPriorities(static_cast<game::ecosector::CEcoSector *>(object),
+                    static_cast<game::info::CGoodDistributionInfo *>(record));
             } else {
                 rec[0x08] = 0u;
             }

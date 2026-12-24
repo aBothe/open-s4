@@ -5,8 +5,8 @@
  *   Each is a cdecl Lua C function. The argument reads are the original's: SLuaHolder::Select, S4R_LuaCheckArg, then
  *   lua_tonumber(lua_getparam(i)) and _ftol (a truncation). A number is pushed with lua_pushnumber; the eax the original
  *   leaves at the ret is the Lua state pointer after that push, as in ScriptGameGetters.cpp, and the rebuild returns the
- *   same value. The callees 0x50EB40, 0x51DF30, 0x4B72F0, 0x4B7760, 0x4B77A0 and 0x4B7940 are not rebuilt; they are called
- *   through casts with the original argument order.
+ *   same value. 0x4B72F0 is the rebuilt S4R_StatValueA. The callees 0x50EB40, 0x51DF30, 0x4B7760, 0x4B77A0 and 0x4B7940 are not
+ *   rebuilt; they are called through casts with the original argument order.
  *   Not ported (in the batch, skipped): 0x484500 (float compares with a random roll), 0x484AB0 (string table lookup and a
  *   message call), 0x485670 and 0x485750 (not read to the end), 0x485FA0 (GfxEngine call), 0x4862A0 (not read to the end).
  */
@@ -18,6 +18,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/statistics/CStatistic.hpp"
 
 #define lua_getparam     ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber     ((double (CC_CDECL *)(int))0x005A3A50)
@@ -203,7 +204,7 @@ int CC_CDECL S4R_LuaGet4B72F0(void)
     const int player = IntArg(holder, 1);
     int value = 0;
     if (PlayerEntryPositive(player))
-        value = ((int (CC_CDECL *)(int))0x004B72F0)(player);
+        value = S4R_StatValueA(player);
     return PushNumber(holder, (double)value);
 }
 

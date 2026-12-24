@@ -27,6 +27,8 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/roles/settlers/CPriestRole.hpp"
+#include "game/simulation/CSettlers.hpp"
 
 #define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
@@ -355,7 +357,7 @@ void CC_CDECL S4R_LuaCommand_4826D0(void)
     const uint32_t size  = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
     if ((uint32_t)(a1 - 1) < count && a3 >= 0 && a3 < 8 && (uint32_t)a4 < size && (uint32_t)a5 < size) {
         const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
-        ((void (CC_CDECL *)(int, int, int, int, uint32_t, int))0x004B6E50u)(a1, a3, a4, a5, flags, 0);
+        S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */
     }
     AIPlayerCommand(a1);
 }
@@ -443,7 +445,8 @@ int CC_CDECL S4R_LuaCommand_4800C0(void)
 
     int count = 0;
     if (BelowScriptCount(id)) {
-        uint32_t next = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00455720u)(reinterpret_cast<void *>(0x0072C450u), id, a2);
+        /* the CSettlers object at 0x72C450; 0x455720 */
+        uint32_t next = S4R_CSettlers_Lookup(reinterpret_cast<game::simulation::CSettlers *>(0x0072C450u), id, a2);
         while (next != 0) {
             const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[next]);
             if (object != nullptr && object[OBJECT_KIND_BYTE] != 1)
@@ -562,7 +565,7 @@ int CC_CDECL S4R_LuaCommand_485C00(void)
         const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
         if (a2 < 5 && a3 >= 0 && a3 < 8 && (uint32_t)a5 < size && (uint32_t)a4 < size) {
             const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
-            value = ((int (CC_CDECL *)(int, int, int, int, uint32_t, int))0x004B6E50u)(a1, a3, a4, a5, flags, 0);
+            value = S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */
         }
     }
     const int result = PushNumberResult((double)value);

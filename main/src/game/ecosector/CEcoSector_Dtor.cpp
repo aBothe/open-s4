@@ -23,6 +23,7 @@
 #include "game/ecosector/EcoRangeDestroy.hpp"
 #include "game/ecosector/EcoVector.hpp"
 #include "game/ecosector/supply/CSupplyKindTable.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 
 namespace game::ecosector {
 
@@ -78,9 +79,6 @@ static_assert(offsetof(S4R_EcoSectorDtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 /* the CEcoSector vtable (RTTI) */
 #define S4R_CEcoSector_VTBL 0x005D6BBCu
 
-/* boundary: original helper, called at its address (thiscall) */
-#define S4R_EcoSector_Release198   ((void (CC_THISCALL *)(void *))0x0049E210)
-
 /* release the array's storage (game_delete at 0x5AFEF6) and clear its three pointers */
 static void S4R_EcoVectorFree(S4R_EcoVector *v)
 {
@@ -119,7 +117,8 @@ void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
     game::ecosector::EcoRangeDestroy(&s->v1A8, s->v1A8.begin, s->v1A8.end); /* 0x49E760: no-op */
     S4R_EcoVectorFree(&s->v1A8);
 
-    S4R_EcoSector_Release198(&s->v198);
+    /* 0x49E210: CEcoSector::ReleaseV198Entries, called with the address of the v198 field as its this (as the original does) */
+    S4R_CEcoSector_ReleaseV198Entries(reinterpret_cast<game::ecosector::EcoVector *>(&s->v198));
     s->v188.DestroyQueueRecords(); /* 0x476D10 */
     S4R_NO_TAIL_JUMP(); /* keeps the last call in this function: the original's ret 0 is not a tail jump */
 }

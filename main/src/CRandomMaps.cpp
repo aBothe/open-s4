@@ -102,8 +102,8 @@ void CRandomMaps::Init(void *params)
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)),
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)), 0xA0);
 
-    /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (thiscall, no arguments; ret 0) */
-    ((void (CC_THISCALL *)(void *))0x004043D0u)(reinterpret_cast<void *>(static_cast<uintptr_t>(dword10)));
+    /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (S4R_CMapFile_SetClosedFlag; thiscall, no arguments; ret 0) */
+    S4R_CMapFile_SetClosedFlag(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
 }
 
 /* 0x4F1D80 (thiscall, one argument: the flags; ret 4; vtable slot 16): the 0x4F1DB0 stub sets the vtable and jumps to the

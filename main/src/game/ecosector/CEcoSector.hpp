@@ -90,9 +90,9 @@ public:
        button tables at 0x6618F4, 0x7944D4, 0x7944D8, 0x602CA4 and 0xA30DA0. The eax left at the ret is not reproduced (the callers are
        dispatch stubs that return it, see CEcoSector_Priority.cpp). */
     static void RefreshTransportButtons();
-    /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
+    /* 0x49E210 (thiscall on the v198 vector itself, ecx = sector + 0x198, hence static; no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
-    void ReleaseV198Entries();
+    static void ReleaseV198Entries(EcoVector &entries);
     /* 0x49AAA0 (thiscall, one stack argument: the record index; ret 4): the record of v198 at index holds a word array (begin, end at +4 and
        +8, 2-byte words). Returns 0 when its begin is null or it holds fewer than two bytes; otherwise removes the last word from the array
        and returns it (zero-extended). The original's loop that shifts the words down never runs (its start equals its end), so it is not
@@ -279,7 +279,7 @@ static_assert(offsetof(CEcoSector, v388) == 0x388, "CEcoSector::v388");
 static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
-void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
+void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *entries); /* 0x49E210; this = v198 */
 uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *self, uint32_t index); /* 0x49AAA0, ret 4 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B010, ret 0xC */

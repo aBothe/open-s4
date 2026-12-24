@@ -590,10 +590,10 @@ void CC_THISCALL S4R_CSoldierRole_SetTargetGoal(game::roles::settlers::CSoldierR
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x454700 (thiscall on the settler, one argument: the id; ret 4; not rebuilt) */
+/* 0x454700 (thiscall on the settler, one argument: the id; ret 4; rebuilt as S4R_ObjectBase_GiveOwnIdTo) */
 static void CallSettlerId(game::simulation::ObjectBase *settler, uint32_t id)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t))0x00454700)(settler, id);
+    S4R_ObjectBase_GiveOwnIdTo(settler, id);
 }
 
 /* 0x526010 (cdecl, one argument: the object; the CWalking registration) */

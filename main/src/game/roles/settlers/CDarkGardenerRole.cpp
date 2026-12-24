@@ -138,8 +138,8 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
     if (fields.dword40 != -1) {
         hit = game::simulation::CDecoObjects::Instance().TestKindCells(fields.dword40, fields.dword44, 0xD8, 0u, 0u);
         if (hit) {
-            ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040E8D0)(
-                static_cast<void *>(&game::simulation::CDecoObjects::Instance()), fields.dword40, fields.dword44, 0xD8, 1, 1);
+            /* 0x40E8D0: S4R_CDecoObjects_MarkCell (thiscall on CDecoObjects; x, y, value, a4, a5) */
+            S4R_CDecoObjects_MarkCell(&game::simulation::CDecoObjects::Instance(), fields.dword40, fields.dword44, 0xD8, 1, 1);
         }
     }
 

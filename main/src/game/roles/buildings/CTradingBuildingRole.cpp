@@ -123,7 +123,7 @@ static uint8_t *AllocLineNode()
     uint32_t node = slot;
     if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0) {
         /* 0x5888E0 (the debug mark; its eax is the wrapper's result) */
-        node = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, uint32_t *))0x005888E0u)(reinterpret_cast<void *>(0x00A34540u), &slot));
+        node = static_cast<uint32_t>(S4R_BlockPool_Mark(reinterpret_cast<util::BlockPool *>(0x00A34540u), reinterpret_cast<void **>(&slot)));
     }
     return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
 }
@@ -2461,7 +2461,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
     }
     for (uint32_t i = 1; i < 0x2B; ++i) {
         if (table180[i] != 0) {
-            ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049B2D0)(sectorA, ownerId, i);
+            S4R_CEcoSector_RemoveOwnerKeyEntry(static_cast<game::ecosector::CEcoSector *>(sectorA), ownerId, i);
             static_cast<game::ecosector::CEcoSector *>(sectorB)->AddOwnerKeyEntry(ownerId, i);
         }
     }

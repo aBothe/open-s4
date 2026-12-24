@@ -21,7 +21,7 @@ void game::ecosector::CEcoSector::CleanUpBuildingNeed(uint32_t id)
         const msvc6::DequeIterator<uint16_t> end = rec->end;
         while (it.cur != end.cur) {
             if (static_cast<uint32_t>(*it.cur) == id) {
-                ((void(CC_CDECL *)(const char *, uint32_t))0x004F69B0u)("CleanUpBuildingNeed  erase building %u", id);
+                S4R_Trace("CleanUpBuildingNeed  erase building %u", id);
                 msvc6::DequeIterator<uint16_t> last = it;
                 last.Increment();
                 msvc6::DequeIterator<uint16_t> result;

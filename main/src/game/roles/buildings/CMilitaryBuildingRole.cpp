@@ -34,6 +34,7 @@
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "CInputProcessor.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -174,13 +175,14 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     field188 = 0;
 
     /* the vector at +0x198 (begin at +0x19C, end at +0x1A0): emptied */
-    ((void (CC_THISCALL *)(void *, void *, void *))0x00434930)(reinterpret_cast<uint8_t *>(this) + 0x198, buffer19C,
-                                                               reinterpret_cast<void *>(static_cast<uintptr_t>(field1A0)));
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(reinterpret_cast<uint8_t *>(this) + 0x198),
+                                   reinterpret_cast<uint16_t *>(buffer19C),
+                                   reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(field1A0)));
     field1A0 = static_cast<int32_t>(reinterpret_cast<uintptr_t>(buffer19C));
 
     /* the id list at +0x1A8 (begin +0x1AC, end +0x1B0): emptied the same way */
     uint8_t *const idVector = reinterpret_cast<uint8_t *>(this) + 0x1A8;
-    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(idVector, idsBegin, idsEnd);
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(idVector), idsBegin, idsEnd);
     idsEnd = idsBegin;
 
     /* the fill: the count of the list (0 for a null begin) against the type entry's limit (byte +0xDC, unsigned) */
@@ -287,7 +289,7 @@ uint8_t CMilitaryBuildingRole::AreaCheckOfObject(game::simulation::ObjectBase *o
     const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t player = static_cast<int32_t>(obj->Player());
-    return ((uint8_t (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t))0x0051CDB0)(x, y, 10, 0x3C, player);
+    return S4R_AIMapCell_EnemyInArea_51CDB0(x, y, 10, 0x3Cu, player);
 }
 
 /* 0x433E40 (thiscall, no arguments; ret 0). The word field182, the byte of soundSlots[9] (+0x150) and jobs[9] (+0x94 and +0x98)
@@ -318,7 +320,7 @@ bool CMilitaryBuildingRole::Slot10()
     const uint32_t player = owner->Player();
     if (player == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
         /* 0x4F5E80 (cdecl): message 0x9F7 with the player, the x (low word) and the y (high word, signed) */
-        ((void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x004F5E80)(0x9F7, static_cast<int32_t>(player),
+        game::CTextMsgHandler::ShowMessageAt(0x9F7, static_cast<int32_t>(player),
                                                                        owner->pos.X(), owner->pos.Y());
     }
     return false;
@@ -1308,7 +1310,7 @@ void game::roles::buildings::CMilitaryBuildingRole::UpdateGarrisonCounters(game:
             const uint32_t packed = static_cast<uint32_t>(static_cast<int>(obj->pos));
             const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
             const int32_t y = static_cast<int32_t>(packed) >> 16;
-            ((void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x004F5E80)(0x99D, static_cast<int32_t>(obj->Player()), x, y);
+            game::CTextMsgHandler::ShowMessageAt(0x99D, static_cast<int32_t>(obj->Player()), x, y);
         }
     }
 }

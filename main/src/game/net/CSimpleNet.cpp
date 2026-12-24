@@ -464,7 +464,7 @@ bool CSimpleNet::PollNodes()
             const char *const text = static_cast<const char *>(convert(self, *reinterpret_cast<uint32_t *>(node + 0x10)));
             const uint32_t bits = (*reinterpret_cast<uint32_t *>(node + 0x16) >> 2) & 0x3FF;
             const uint32_t word = *reinterpret_cast<uint16_t *>(node + 0x1A);
-            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(reinterpret_cast<const char *>(0x006652CC), bits, word, text, count);
+            S4R_Trace(reinterpret_cast<const char *>(0x006652CC), bits, word, text, count);
         }
         node = *reinterpret_cast<uint8_t *const *>(node);
         head = *reinterpret_cast<uint8_t *const *>(self + 0xBC);
@@ -693,12 +693,12 @@ bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint3
     return result;
 }
 
-/* 0x4F69B0 (cdecl: the format, then its two arguments): the trace used by the message removal */
-#define S4R_SIMPLENET_TRACE_MSG ((void (CC_CDECL *)(const char *, int, const char *))0x004F69B0)
+/* 0x4F69B0 (cdecl: the format, then its two arguments): S4R_Trace, the trace used by the message removal */
+#define S4R_SIMPLENET_TRACE_MSG S4R_Trace
 /* the same trace with only the text (the original pushes two arguments on this branch) */
-#define S4R_SIMPLENET_TRACE_MSG_NONE ((void (CC_CDECL *)(const char *, const char *))0x004F69B0)
+#define S4R_SIMPLENET_TRACE_MSG_NONE S4R_Trace
 /* the same trace with the format only */
-#define S4R_SIMPLENET_TRACE_PLAIN ((void (CC_CDECL *)(const char *))0x004F69B0)
+#define S4R_SIMPLENET_TRACE_PLAIN S4R_Trace
 
 /* 0x57FE70 (thiscall, one stack argument; ret 4; virtual slot 20; returns bool; the name is a guess) */
 bool CSimpleNet::RemoveAcknowledged(uint32_t seq)

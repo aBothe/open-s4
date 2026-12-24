@@ -30,6 +30,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
+#include "game/simulation/RemoveFromOwnerBucket.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "CInputProcessor.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -331,7 +332,7 @@ void CLogic::DtorBody()
     game::simulation::CPileManager::Instance()->ClearCreations();
     game::buildings::CBuildingLists::Instance().Clear(); /* 0x423EA0 */
     game::simulation::CSettlers::Instance().ClearGrids(); /* 0x454AF0 */
-    ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
+    S4R_ClearOwnerTables(reinterpret_cast<void *>(0x00731EF8u)); /* 0x46BCD0 */
     game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
     game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
     GAME_VAR(FlyingEntityBuckets, 0x00732BC0).ClearBuckets(); /* 0x46EDE0 */

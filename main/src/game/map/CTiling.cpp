@@ -792,7 +792,7 @@ void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
         }
         EcoSectorCells::At(ecoSector).AddCell();
         if (withEcoSectors != 0) {
-            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(i), 0, static_cast<int>(ecoSector));
+            S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(i), 0, static_cast<int>(ecoSector));
         }
     }
 }
@@ -911,7 +911,7 @@ void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile)
 uint32_t game::map::CTiling::AllocRecord()
 {
     if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
-        ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660740u));
+        S4R_Trace(reinterpret_cast<const char *>(0x00660740u));
         RebuildFreeList();
         if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
             if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
@@ -923,7 +923,7 @@ uint32_t game::map::CTiling::AllocRecord()
     }
     uint32_t idx = GAME_VAR(uint32_t, kNextFreeTile);
     if (idx - 10u > 0x7FF4u) {
-        ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660690u));
+        S4R_Trace(reinterpret_cast<const char *>(0x00660690u));
         RebuildFreeList();
         idx = GAME_VAR(uint32_t, kNextFreeTile);
         if (idx - 10u > 0x7FF4u) {
@@ -1424,7 +1424,7 @@ void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
         const uint32_t eco = record.EcoSector();
         if (eco != 0)
             GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) -= 1;
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, eco, 0u);
+        S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), static_cast<int>(eco), 0);
     }
 
     if (GAME_VAR(uint32_t, kScanMatches) == 0) {
@@ -1537,7 +1537,7 @@ void game::map::CTiling::CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t 
         const uint32_t eco = TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).EcoSector();
         if (eco != 0)
             GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) += 1;
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, eco);
+        S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(eco));
     }
     MergePendingRecord();
 }
@@ -1701,7 +1701,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     const uint32_t eco = record.EcoSector();
     if (eco != 0) {
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) -= 1;
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, eco, 0u);
+        S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), static_cast<int>(eco), 0);
     }
 
     if (GAME_VAR(uint32_t, 0x00904098) == 0) {
@@ -1728,7 +1728,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
             const uint32_t newEco = TileRecord::At(GAME_VAR(uint32_t, 0x0090409C)).EcoSector();
             if (newEco != 0)
                 GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) += 1;
-            ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, newEco);
+            S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(newEco));
         }
         MergePendingRecord();
     }
@@ -1948,7 +1948,7 @@ void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
         GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(foundEco);
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(foundEco)) += 1;
         const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, foundEco);
+        S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(foundEco));
         MergeOwnerEcoSectors(owner, foundEco);
         return;
     }
@@ -1959,7 +1959,7 @@ void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
     if (id != 0)
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) += 1;
     const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
-    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004A09E0)(&game::ecosector::CEcoSectorManager::Instance(), cell, 0u, id);
+    S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(id));
 }
 
 void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner)
@@ -2816,7 +2816,7 @@ void game::map::CTiling::MoveEcoSectorTiles(uint32_t tile, uint32_t survivor)
         if (TileRecord::At(record).EcoSector() != eco)
             continue;
         GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * record) = static_cast<uint16_t>(survivor);
-        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00521420)(record, eco, survivor);
+        S4R_CTiling_ReassignEcoCells(record, eco, survivor);
         const uint8_t *const links = GAME_VAR(const uint8_t *, kTileRecords + 20u * record + 0x10);
         const uint32_t count = links[0];
         for (uint32_t i = 0; i < count; ++i) {
@@ -3064,7 +3064,7 @@ void game::map::CTiling::BuildTileNeighbourLists()
         const uint32_t list = ((uint32_t(CC_CDECL *)(TileIdSet *))0x0051EAC0)(set);
         *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x009041D0u) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
     }
-    ((void(CC_CDECL *)())0x0051EAA0)();
+    S4R_TileLinks_ResetFirstFreeToTop();
     game_delete(sets);
 }
 

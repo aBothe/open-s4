@@ -45,7 +45,7 @@ using ::game::states::lobby::CStateLobbyConnect;
 #define CONNECT_RENDER_MS     30          /* the screen is drawn at most every 30 ms (0x1E) */
 #define CONNECT_NET_CTOR(mem, flag) S4R_CNetGame_ctor(reinterpret_cast<game::net::CNetGame *>(mem), (flag) != 0)
 #define CONNECT_NET_START(net, a, b, c, d) S4R_CNetGame_Start(reinterpret_cast<game::net::CNetGame *>(net), (a) != 0, (b), (c), nullptr)
-#define CONNECT_NET_TICK      ((void (CC_THISCALL *)(void *))0x0057C860)                            /* per frame */
+#define CONNECT_NET_TICK(net) S4R_CNetGame_Poll(net) /* 0x57C860, per frame */
 #define CONNECT_TEXT_TRACE_SEARCH "GameHost: Unrecoverable network error while starting network for Game Search!" /* 0x65253C */
 
 

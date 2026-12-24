@@ -27,6 +27,7 @@
 #include "msvc6_ehvec.h"
 #include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
+#include "game/net/CNetGame.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -43,7 +44,6 @@ using ::game::states::lobby::RunFrame;
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
 #define MSVCP60_CharDtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1530))
 #define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
-#define NET_GAME_TICK    ((void (CC_THISCALL *)(void *))0x0057C860)           /* ret 0: CNetGame's per-frame poll */
 
 namespace game::states::lobby {
 
@@ -84,7 +84,7 @@ bool CStateLobbyGameSettings::Run()
     }
 
     if (::game::net::CNetGame::Current() != nullptr)
-        NET_GAME_TICK(::game::net::CNetGame::Current());
+        S4R_CNetGame_Poll(::game::net::CNetGame::Current()); /* 0x57C860: CNetGame's per-frame poll */
 
     if (::game::CGameSettings::Current() != nullptr) {
         uint8_t code = ::game::CGameSettings::StateCode();

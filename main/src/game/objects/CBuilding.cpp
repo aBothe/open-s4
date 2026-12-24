@@ -44,6 +44,8 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CellKind.hpp"
 #include "CInputProcessor.hpp"
+#include "msvc6/MsvcListHead.hpp"
+#include "game/CTextMsgHandler.hpp"
 
 using game::BuildingKind;
 
@@ -60,10 +62,7 @@ namespace game::simulation {
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of playerAndRace) */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
-/* 0x4204B0 (thiscall, one argument: a reference to a byte; ret 4): the list (std::list) at +0x5C: the allocator byte, a self-linked head node, size 0 */
-#define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
-/* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
-#define CALL_LIST_ERASE(list, out, node)  ((void (CC_THISCALL *)(void *, void **, void *))0x00420500)((list), (out), (node))
+/* The list helpers at 0x4204B0 (msvc6::S4R_MsvcListHead_Init) and 0x420500 (msvc6::S4R_MsvcListHead_Erase) are called below by name. */
 /* 0x426310 is CBuilding::IsTypeGroupA and 0x4262E0 is CBuilding::StateTest (static members, see the header); 0x426340 is
    CBuilding::IsTypeGroupB */
 /* 0x526010 is CWalking::Reregister (S4R_CWalking_Reregister) */
@@ -97,7 +96,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     events.end   = 0;
     roleOwned = roleOwnedArg;
     role = roleArg;
-    CALL_LIST_INIT(&objects, &id);
+    msvc6::S4R_MsvcListHead_Init(reinterpret_cast<msvc6::MsvcListHead *>(&objects), reinterpret_cast<const uint8_t *>(&id));
     buildingType = (uint8_t)type;
     byte45 = 0;
     word46 = 0;
@@ -199,7 +198,8 @@ void CBuilding::Destruct()
     while (node != head) {
         void *next = *(void **)node;
         void *out = 0;
-        CALL_LIST_ERASE(&objects, &out, node);
+        msvc6::S4R_MsvcListHead_Erase(reinterpret_cast<msvc6::MsvcListHead *>(&objects), reinterpret_cast<msvc6::MsvcListNode **>(&out),
+                                      reinterpret_cast<msvc6::MsvcListNode *>(node));
         node = next;
     }
     CALL_OPERATOR_DELETE(head);
@@ -383,7 +383,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
 
     /* the message for the active player's hall kind */
     if (hallX == game::CPlayerManager::LocalPlayer()) {
-        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004F5E80u)(0x9A6u, hallX, x, static_cast<uint32_t>(y));
+        game::CTextMsgHandler::ShowMessageAt(0x9A6, static_cast<int>(hallX), static_cast<int>(x), static_cast<int>(y)); /* 0x4F5E80 */
     }
 
     byte25 = value;

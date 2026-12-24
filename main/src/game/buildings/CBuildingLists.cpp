@@ -588,9 +588,8 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
         }
     }
 
-    /* 0x424750 (thiscall, five stack arguments x, y, kind, subIndex, 1; not ported yet: the original runs) */
-    const uint32_t placed = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00424750u)(
-        this, x, y, kind, subIndex, 1);
+    /* 0x424750: S4R_CBuildingLists_PlaceBuilding424750 (thiscall, five stack arguments x, y, kind, subIndex, 1) */
+    const uint32_t placed = S4R_CBuildingLists_PlaceBuilding424750(this, x, y, kind, subIndex, 1);
     return placed != 0u ? 1 : 0;
 }
 
@@ -708,8 +707,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             tag = 0x1Au;
         } else if (raceCase == 2u) {
             /* 0x4277CE: this path returns the result of 0x427E30 (thiscall, five arguments x, y, player, kind, mode; ret 0x14) */
-            return ((int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t))0x00427E30u)(
-                this, x, y, player, kind, mode);
+            return S4R_CBuildingLists_SiteFit427E30(this, x, y, player, kind, mode);
         } else {
             cls = 4;
             tag = 0x21Au;
@@ -939,8 +937,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         if (static_cast<int32_t>(counter) > 0) {
             const int32_t num = acc + (static_cast<int32_t>(counter) >> 1);
             const int32_t quotient = num / static_cast<int32_t>(counter);
-            acc = static_cast<int32_t>(((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))0x00426D90u)(
-                this, x, y, player, ownerCheck, kind, quotient));
+            acc = static_cast<int32_t>(S4R_CBuildingLists_SiteHeightError426D90(this, x, y, player, ownerCheck, kind, quotient));
         }
     } else {
         /* 0x427B41: the value 1 */

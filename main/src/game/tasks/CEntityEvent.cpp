@@ -10,6 +10,7 @@
 #include "msvc6_deque.h"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "CS4InvalidMapException.hpp"
 
 namespace game::tasks {
 
@@ -85,7 +86,7 @@ CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
     stream >> &version;
     if (version != 1u) {
         uint32_t exc = 0;
-        ((void *(CC_THISCALL *)(void *))0x00404200u)(&exc);
+        S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc)); /* 0x404200 */
         ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&exc, reinterpret_cast<const void *>(0x0060C650u));
     }
     stream >> &event;

@@ -91,12 +91,12 @@ void IPileRole::RemoveWhenEmpty(game::simulation::CPile *pile, uint32_t ignored)
 }
 
 /* 0x41BFE0 (virtual slot 15; thiscall, two stack arguments; ret 8): the pile leaves its cell list (RemoveIfListed with cell 0),
-   then the original 0x41A320 runs with 3 (not rebuilt; its eax is the result, passed through). */
+   then 0x41A320 runs with 3 (rebuilt as S4R_CPile_ReplaceRole41A320; its eax is the result, passed through). */
 uint32_t IPileRole::Slot15(game::simulation::CPile *pile, uint32_t unused)
 {
     (void)unused;
     game::map::RemoveIfListed(pile, 0);
-    return ((uint32_t(CC_THISCALL *)(void *, int))0x0041A320)(pile, 3);
+    return S4R_CPile_ReplaceRole41A320(pile, 3);
 }
 
 /* 0x41C020 (virtual slot 14; thiscall, three stack arguments; ret 0xC): a listed pile leaves cell cellA and enters cellB, both with -1 */

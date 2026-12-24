@@ -23,6 +23,8 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/tasks/TaskEntryList.hpp"
 #include "game/CPlayerManager.hpp"
+#include "util/ByteRanges.hpp"
+#include "util/SUShortVector.hpp"
 #include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
@@ -340,10 +342,11 @@ void CStorageBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         field180[k] = 0;
     }
 
-    /* the id vector: 0x434940 (cdecl, three arguments: end, end, begin; the result is the new end), then the bare 0x434930 */
+    /* the id vector: S4R_WordCopyUnchecked (0x434940; cdecl, three arguments: end, end, begin; the result is the new end),
+       then S4R_SUShortVector_DestroyRange (0x434930) on the vector struct at +0x1AC */
     uint16_t *const end = idsEnd;
-    uint16_t *const newEnd = ((uint16_t *(CC_CDECL *)(uint16_t *, uint16_t *, uint16_t *))0x00434940)(end, end, ids);
-    ((void (CC_THISCALL *)(void *, uint16_t *, uint16_t *))0x00434930)(reinterpret_cast<uint8_t *>(this) + 0x1AC, newEnd, end);
+    uint16_t *const newEnd = S4R_WordCopyUnchecked(end, end, ids);
+    S4R_SUShortVector_DestroyRange(reinterpret_cast<util::SUShortVector *>(reinterpret_cast<uint8_t *>(this) + 0x1AC), newEnd, end);
     idsEnd = newEnd;
 
     const auto *const fp = static_cast<const game::buildings::BuildingFootprint *>(footprint);

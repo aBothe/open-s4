@@ -33,7 +33,7 @@ using ::game::states::lobby::RunFrame;
 #define LM_VTABLE       ((void *)0x005D9554)
 
 /* boundary: the GameSettings body (0x4CD690, ret 0), entered by the body of the LoadMP dtor with its ECX */
-#define NET_GAME_TICK   ((void (CC_THISCALL *)(void *))0x0057C860) /* ret 0: CNetGame's per-frame poll */
+#define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
 /* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
 #define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
 /* boundary of the LoadMP ctor (original code): the slot 4 fill 0x4D14C0 (thiscall, two stack arguments: the constant

@@ -292,7 +292,7 @@ bool CMessageStacks::HasQueuedMessage(CEvn_Logic *ev)
     if (diff < 0 || diff > channels)
         return false;
     CMessageStack *const s = *At(diff, index);
-    return ((bool(CC_THISCALL *)(void *, uint32_t))0x0057D7E0)(s, static_cast<uint32_t>(ev->handled));
+    return S4R_CMessageStack_HasHandled(s, static_cast<uint32_t>(ev->handled)); /* 0x57D7E0 */
 }
 
 bool CC_THISCALL S4R_CMessageStacks_HasStateAt(CMessageStacks *self, int tick, uint32_t player)

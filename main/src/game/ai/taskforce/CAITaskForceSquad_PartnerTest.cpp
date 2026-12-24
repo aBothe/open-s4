@@ -9,15 +9,14 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
 
 namespace {
 
-/* the original 0x514A30 (thiscall, two stack arguments (the low and the high word of a position), ret 8; hooked): it reads the
-   position of the object at +0x10 of its this and returns al = 1, or writes -1 twice and returns 0 */
-using PositionOut = uint8_t(CC_THISCALL *)(void *self, uint32_t *low, uint32_t *high);
-#define AI_TASKFORCE_POSITION_OUT ((PositionOut)0x00514A30)
+/* the rebuilt S4R_CAITaskForce_FirstMemberPosition (0x514A30; thiscall, two stack arguments (the low and the high word of a position),
+   ret 8): it reads the position of the object at +0x10 of its this and returns al = 1, or writes -1 twice and returns 0 */
 
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
@@ -49,12 +48,14 @@ bool CAITaskForceSquad::PartnerTest()
     }
 
     uint32_t low1 = 0, high1 = 0;
-    if (AI_TASKFORCE_POSITION_OUT(first, &low1, &high1) == 0) {
+    if (S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(first), &low1,
+                                             reinterpret_cast<int32_t *>(&high1)) == 0) {
         CallSlot11Of(this, 0xFFFFFFFFu);
         return false;
     }
     uint32_t low2 = 0, high2 = 0;
-    if (AI_TASKFORCE_POSITION_OUT(this, &low2, &high2) == 0) {
+    if (S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(this), &low2,
+                                             reinterpret_cast<int32_t *>(&high2)) == 0) {
         CallSlot11Of(this, 0xFFFFFFFFu);
         return false;
     }
