@@ -49,7 +49,8 @@ int EnterScreen(int dialog, GuiDialogProc proc, int menuId, int campaign)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CAddOn::Current()->ShowStartScreen(dialog, (int)(uintptr_t)proc);
-    g_aoCampaignMenu = menuId;
+    /* the menu id of the screen (the Mission CD and Add-On campaign screens all set it) */
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = menuId;
     return S4R_GetCampaignProgress(campaign);
 }
 

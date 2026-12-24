@@ -32,6 +32,7 @@
  */
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
 #include "game/map/MapSector.hpp"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
@@ -65,8 +66,7 @@ using msvc6::MsvcString;
 namespace resources {
 struct SoundFxEntry { unsigned first, count, unused; };
 }
-#define g_soundFx          ((const SoundFxEntry *)0x005F47A0)
-#define SOUND_FX_COUNT     0x6D
+#define SOUND_FX_COUNT    0x6D
 #define kVolumeScale       ((const float *)0x005F4CC0)        /* 1e-6: the product of four 0..100 factors */
 #define kPercent           ((const float *)0x005F4CBC)        /* 0.01 */
 #define kZoomBase          ((const float *)0x005F4CC4)        /* 20.0 */
@@ -84,13 +84,7 @@ struct AmbientSlot {
     uint8_t  pad[2];
 };
 }
-#define g_ambientMask      ((const uint32_t *)0x0065D7B8)
-#define g_ambientSound     ((const unsigned *)0x0065D7D0)
-#define g_ambientSlots     ((AmbientSlot *)0x0065D7E8)
 #define AMBIENT_SLOTS      6
-
-/* the six sounds of GUI events, see S4R_GuiSound */
-#define g_guiSounds        ((const unsigned *)0x00661980)
 
 /* object at *0x66063C: vfunc 8 (x, y) is false for map positions the sound manager has to keep silent
    (presumably the fog of war of the local player) */
@@ -129,7 +123,7 @@ static void StrAppend(MsvcString *s, const char *text)
 bool CC_CDECL S4R_InitSoundEngine()
 {
     if (GetSoundInterfaceVersion() != SOUND_INTERFACE_VERSION) {
-        util::ShowMessage(g_hMainWnd, "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of sound engine!");
     } else {
         void         *mem    = game_new(4);
@@ -141,7 +135,7 @@ bool CC_CDECL S4R_InitSoundEngine()
         }
         engine::ISoundEngine::Current() = engine;
         if (engine) {
-            if (engine->Init(g_emptyText, 22050, true, 16, 28, 4)) {
+            if (engine->Init(engine::IGuiEngine::EmptyText(), 22050, true, 16, 28, 4)) {
                 S4R_Trace(engine->VCStart(engine::IEventEngine::Current(), 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
                 engine::ISoundEngine::Current()->SetTimerInterval(0x47);
             } else {
@@ -345,7 +339,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
     }
     if (!engine::ISoundEngine::Current())
         return 0;
-    const SoundFxEntry &fx  = g_soundFx[id];
+    const SoundFxEntry &fx  = SoundFx()[id];
     unsigned            idx = (unsigned)crt_rand() % fx.count + fx.first;
     if (idx > m_sampleCount) /* bug of the original kept: > instead of >=, idx == count reads past the table */
         return 0;
@@ -383,7 +377,7 @@ unsigned CSoundManager::PlayGuiSound(unsigned id)
 void CC_CDECL S4R_GuiSound(int which)
 {
     if (which >= 0 && which < 6)
-        resources::CSoundManager::Current()->PlayGuiSound(g_guiSounds[which]);
+        resources::CSoundManager::Current()->PlayGuiSound(CSoundManager::GuiSounds()[which]);
 }
 
 /* 0x4F37A0: a speech file (mission briefings) */
@@ -400,8 +394,8 @@ void CSoundManager::StopSounds()
     if (!engine::ISoundEngine::Current())
         return;
     for (int i = 0; i < AMBIENT_SLOTS; i++)
-        if (engine::ISoundEngine::Current()->IsRunning(g_ambientSlots[i].handle))
-            engine::ISoundEngine::Current()->StopSample(g_ambientSlots[i].handle);
+        if (engine::ISoundEngine::Current()->IsRunning(AmbientSlots()[i].handle))
+            engine::ISoundEngine::Current()->StopSample(AmbientSlots()[i].handle);
     engine::ISoundEngine::Current()->StopPlayback();
 }
 
@@ -571,7 +565,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         return false;
     MsvcString raceName, empty, key, sectionBase, section, fadeSection, file, tmp, tmp2;
     raceName.Init(kRace[race]);
-    empty.Init(g_emptyText);
+    empty.Init(engine::IGuiEngine::EmptyText());
     key.InitEmpty();
     sectionBase.InitEmpty();
     section.InitEmpty();
@@ -602,7 +596,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
             config::CConfigManager::Current()->GetString(&tmp, section.CStr(), key.CStr(), &empty);
             file.Assign(tmp);
             tmp.Free();
-            if (!MSVCP60_NeCStr(&file, g_emptyText))
+            if (!MSVCP60_NeCStr(&file, engine::IGuiEngine::EmptyText()))
                 continue;
 
             /* CFile f; (inlined constructor) */
@@ -662,11 +656,11 @@ void CSoundManager::Update()
     if (volume < 5)
         volume = 0;
     for (int i = 0; i < AMBIENT_SLOTS; i++) {
-        AmbientSlot &slot = g_ambientSlots[i];
-        if (sector->flags & (uint8_t)g_ambientMask[i]) {
+        AmbientSlot &slot = AmbientSlots()[i];
+        if (sector->flags & (uint8_t)AmbientMask()[i]) {
             if (!engine::ISoundEngine::Current()->IsRunning(slot.handle)) {
                 /* start silent and fade in over 0.5 s */
-                unsigned handle = PlaySoundFX(g_ambientSound[i], 0, pan, 100, 1);
+                unsigned handle = PlaySoundFX(AmbientSound()[i], 0, pan, 100, 1);
                 if ((int)handle > 0) {
                     slot.handle = handle;
                     engine::ISoundEngine::Current()->Fade(handle, volume, 500);

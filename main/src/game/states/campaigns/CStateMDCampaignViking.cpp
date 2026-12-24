@@ -32,7 +32,7 @@ using ::game::states::addons::CStateMDCampaignViking;
 #define MD_VIKING_DLG            3       /* the Viking campaign screen in the Mission CD start screens */
 #define MD_VIKING_PROC           ((GuiDialogProc)&CStateMDCampaignViking::DialogProc) /* 0x546EB0 */
 #define MD_VIKING_CAMPAIGN       6       /* the campaign number of the Vikings (the progress and the briefing's param) */
-#define MD_VIKING_MENU_ID        0x10    /* g_campaignMenu_7B44F0 while this screen is open */
+#define MD_VIKING_MENU_ID        0x10    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */
 #define MD_VIKING_PROGRESS_SLOTS 4       /* missions 2..5 are enabled by progress 1..4 */
 #define CMD_MD_VIKING_MISSION    0x1B64  /* wParam = mission 0..4: pushes the briefing (CStateMDBriefing) */
 #define CMD_MD_VIKING_BACK       0x1B65  /* back to the campaigns menu (Esc sends it too) */
@@ -58,7 +58,7 @@ CStateMDCampaignViking::CStateMDCampaignViking(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_VIKING_DLG, (int)(uintptr_t)MD_VIKING_PROC);
-    g_campaignMenu_7B44F0 = MD_VIKING_MENU_ID;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_VIKING_MENU_ID;
     CStateMDCampaignViking::Progress() = S4R_GetCampaignProgress(MD_VIKING_CAMPAIGN);
     S4R_Log("mission cd viking campaign state created, progress %d", CStateMDCampaignViking::Progress());
     Open();
@@ -152,7 +152,7 @@ bool CC_CDECL CStateMDCampaignViking::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -160,7 +160,7 @@ bool CC_CDECL CStateMDCampaignViking::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

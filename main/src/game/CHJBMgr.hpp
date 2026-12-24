@@ -18,6 +18,14 @@ public:
     static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408); } /* the object at 0x72C408 */
     /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (CStateGame_Input.cpp) */
     static int &CheatsAllowed() { return GAME_VAR(int, 0x00629BC0); }
+    /* the cached answer of Enabled() (0x629BC4): -1 not yet asked, else 0 / 1 */
+    static int &EnabledCache() { return GAME_VAR(int, 0x00629BC4); }
+    /* -1 after Reset, 0 after Activate (0x629BC8) */
+    static int &ResetFlag() { return GAME_VAR(int, 0x00629BC8); }
+    /* the player the cheat is on for, 0 none (0x72C41C) */
+    static int &ActivePlayer() { return GAME_VAR(int, 0x0072C41C); }
+    /* set to 1 when the cheat's graphics file 0x19 loaded (0xA329F5) */
+    static uint8_t &GfxLoadedFlag() { return GAME_VAR(uint8_t, 0x00A329F5); }
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */

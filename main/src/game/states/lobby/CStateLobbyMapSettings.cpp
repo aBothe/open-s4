@@ -28,6 +28,7 @@
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
 #include "game/states/lobby/CMapEntry.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -50,7 +51,6 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_SWPRINTF         ((int (CC_CDECL *)(wchar_t *, const wchar_t *, ...))IAT_PTR(0x005C177C))
 #define MS_WCSLEN           ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
 
-#define g_msTitleW       (::game::states::addons::CStateMDRandomMapParameters::GameName()) /* the wide game name: the format with the player's name */
 
 namespace game::states::lobby {
 
@@ -139,7 +139,8 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     ::config::CConfigManager::CopyPlayerName(&player);
     wchar_t out[0x200];
     MS_SWPRINTF(out, text, player.CStr());
-    g_msTitleW.Assign(out, (unsigned)MS_WCSLEN(out));
+    /* the wide game name: the format with the player's name */
+    ::game::states::addons::CStateMDRandomMapParameters::GameName().Assign(out, (unsigned)MS_WCSLEN(out));
 
     MS_SCAN_MAPS(this);
 }
@@ -192,7 +193,7 @@ void CStateLobbyMapSettings::ClearEntries()
 void CStateLobbyMapSettings::Open()
 {
     dialogId = (flag != 0) ? MS_DIALOG_MULTI : MS_DIALOG_SINGLE;
-    g_currentDialog = dialogId;
+    ::game::states::menus::CStateMainMenu::CurrentDialog() = dialogId;
     engine::IGuiEngine::Current()->OpenDialog(dialogId, MS_PROC);
 }
 

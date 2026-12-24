@@ -31,11 +31,6 @@ using io::CMapFile;
 using msvc6::MsvcString;
 
 
-/* the shared nil nodes of the two trees and their reference counts (VC6 _Tree) */
-#define g_nil1      GAME_VAR(MapNode *, 0x006829C0)
-#define g_nilCount1 GAME_VAR(int, 0x006829BC)
-#define g_nil2      GAME_VAR(MapNode *, 0x006829B8)
-#define g_nilCount2 GAME_VAR(int, 0x006829B4)
 
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
 #define VTBL_CMapFile     ((const void *)0x005C1B40)
@@ -170,7 +165,7 @@ static void ReleaseNil(MapNode **nil, int *count)
         util::Free(dead);
 }
 
-/* 0x4054a0 (tree 1, nil g_nil1) and 0x4069a0 (tree 2): VC6 _Tree_iterator::operator++ on *it. The successor of the
+/* 0x4054a0 (tree 1, nil CMapFile::Nil1()) and 0x4069a0 (tree 2): VC6 _Tree_iterator::operator++ on *it. The successor of the
    node: the leftmost node of its right subtree, else the first ancestor whose left child is on the path. */
 static void IterIncNode(MapNode **it, MapNode *nil)
 {
@@ -193,7 +188,7 @@ static void IterIncNode(MapNode **it, MapNode *nil)
         *it = y;
 }
 
-/* 0x406770 (tree 1, nil g_nil1) and 0x406940 (tree 2): VC6 _Tree_iterator::operator-- on *it. A red header-like node whose
+/* 0x406770 (tree 1, nil CMapFile::Nil1()) and 0x406940 (tree 2): VC6 _Tree_iterator::operator-- on *it. A red header-like node whose
    parent's parent is itself moves to its right child; else the predecessor is the rightmost node of the left subtree, or
    the first ancestor that is not a left child (the node itself when it has no left child). */
 static void DecNode(MapNode **it, MapNode *nil)
@@ -219,7 +214,7 @@ static void DecNode(MapNode **it, MapNode *nil)
     *it = y;
 }
 
-/* 0x405f00 (tree 1, nil g_nil1; cdecl, ret 0) and 0x4068a0 (tree 2): the leftmost node below node */
+/* 0x405f00 (tree 1, nil CMapFile::Nil1(); cdecl, ret 0) and 0x4068a0 (tree 2): the leftmost node below node */
 static MapNode *MinNode(MapNode *node, MapNode *nil)
 {
     while (node->left != nil)
@@ -279,7 +274,7 @@ void CMapFile::Construct(uint8_t a)
     inited         = 1;
 
     /* the trees: a header node whose parent is the shared nil node, as VC6's _Tree builds it */
-    MapNode *nil1 = AcquireNil(&g_nil1, &g_nilCount1);
+    MapNode *nil1 = AcquireNil(&CMapFile::Nil1(), &CMapFile::NilCount1());
     MapNode *h1   = util::Alloc<MapNode>();
     h1->parent    = nil1;
     h1->color     = 0;
@@ -287,7 +282,7 @@ void CMapFile::Construct(uint8_t a)
     h1->right     = h1;
     trees1.head   = h1;
 
-    MapNode *nil2 = AcquireNil(&g_nil2, &g_nilCount2);
+    MapNode *nil2 = AcquireNil(&CMapFile::Nil2(), &CMapFile::NilCount2());
     MapNode *h2   = NewNode(nil2, 0);
     h2->left      = h2;
     h2->right     = h2;
@@ -331,14 +326,14 @@ void CMapFile::Destruct()
     util::Free(trees2.head);
     trees2.head = NULL;
     trees2.size = 0;
-    ReleaseNil(&g_nil2, &g_nilCount2);
+    ReleaseNil(&CMapFile::Nil2(), &CMapFile::NilCount2());
 
     /* tree 1 */
     trees1.EraseRange1(&out, trees1.head->left, trees1.head);
     util::Free(trees1.head);
     trees1.head = NULL;
     trees1.size = 0;
-    ReleaseNil(&g_nil1, &g_nilCount1);
+    ReleaseNil(&CMapFile::Nil1(), &CMapFile::NilCount1());
 
     /* the name, released inline as the original does */
     ReleaseShared(name.ptr);
@@ -412,7 +407,7 @@ void CMapFile::Close()
     while (n != hdr) {
         util::Free(n->value);
         MapNode *r = n->right;
-        if (r != g_nil1) {
+        if (r != CMapFile::Nil1()) {
             n = TreeMin1(r);
         } else {
             MapNode *y = n->parent;
@@ -439,7 +434,7 @@ void CMapFile::Close()
     } else {
         ClearRoot1(trees1.head->parent);
         MapNode *h  = trees1.head;
-        h->parent   = g_nil1;
+        h->parent   = CMapFile::Nil1();
         trees1.size = 0;
         h->left     = h;
         h->right    = h;
@@ -459,7 +454,7 @@ void CMapFile::Close()
     } else {
         ClearRoot2(h2->parent);
         MapNode *h  = trees2.head;
-        h->parent   = g_nil2;
+        h->parent   = CMapFile::Nil2();
         trees2.size = 0;
         h->left     = h;
         h->right    = h;
@@ -499,25 +494,25 @@ void CC_THISCALL S4R_MapTree_First(io::MapTree *self, io::MapNode **out)
 }
 
 /* 0x4054a0: the iterator of tree 1 moves to its successor */
-void CMapFile::IterInc1(MapNode **it) { IterIncNode(it, g_nil1); }
+void CMapFile::IterInc1(MapNode **it) { IterIncNode(it, CMapFile::Nil1()); }
 
 /* 0x4069a0: the same for tree 2 */
-void CMapFile::IterInc2(MapNode **it) { IterIncNode(it, g_nil2); }
+void CMapFile::IterInc2(MapNode **it) { IterIncNode(it, CMapFile::Nil2()); }
 
 /* 0x406770: the iterator of tree 1 moves to its predecessor */
-void CMapFile::IterDec1(MapNode **it) { DecNode(it, g_nil1); }
+void CMapFile::IterDec1(MapNode **it) { DecNode(it, CMapFile::Nil1()); }
 
 /* 0x406940: the same for tree 2 */
-void CMapFile::IterDec2(MapNode **it) { DecNode(it, g_nil2); }
+void CMapFile::IterDec2(MapNode **it) { DecNode(it, CMapFile::Nil2()); }
 
-/* 0x406810 (tree 2, nil g_nil2; thiscall, one argument: the key pointer; ret 4): VC6 lower_bound. The search starts at the
+/* 0x406810 (tree 2, nil CMapFile::Nil2(); thiscall, one argument: the key pointer; ret 4): VC6 lower_bound. The search starts at the
    root (head->parent); a node whose key is >= the key becomes the result and the search goes left, else right. The result
    starts as the head (eax = head when nothing qualifies). */
 MapNode *io::MapTree::LowerBound2(const uint32_t *key)
 {
     MapNode *result = head;
     MapNode *node   = head->parent;
-    while (node != g_nil2) {
+    while (node != CMapFile::Nil2()) {
         if (node->key >= *key) {
             result = node;
             node   = node->left;
@@ -529,16 +524,16 @@ MapNode *io::MapTree::LowerBound2(const uint32_t *key)
 }
 
 /* 0x405f00 (cdecl): the leftmost node below node, tree 1 */
-MapNode *CMapFile::TreeMin1(MapNode *node) { return MinNode(node, g_nil1); }
+MapNode *CMapFile::TreeMin1(MapNode *node) { return MinNode(node, CMapFile::Nil1()); }
 
 /* 0x4068a0 (cdecl, one argument, ret 0): the same for tree 2. eax = the leftmost node (the caller at 0x4057cd reads it). */
-MapNode *CMapFile::TreeMin2(MapNode *node) { return MinNode(node, g_nil2); }
+MapNode *CMapFile::TreeMin2(MapNode *node) { return MinNode(node, CMapFile::Nil2()); }
 
 /* 0x405c50: frees the subtree of tree 1 at node (the tree in ecx is not read by the original) */
-void CMapFile::ClearRoot1(MapNode *node) { ClearSubtree(node, g_nil1); }
+void CMapFile::ClearRoot1(MapNode *node) { ClearSubtree(node, CMapFile::Nil1()); }
 
 /* 0x406360: the same for tree 2 */
-void CMapFile::ClearRoot2(MapNode *node) { ClearSubtree(node, g_nil2); }
+void CMapFile::ClearRoot2(MapNode *node) { ClearSubtree(node, CMapFile::Nil2()); }
 
 /* 0x406920: a block of 0x18 bytes (util::Alloc, the game's operator new): the parent and the color are set, the
    links are left as they are (the callers set them). The ecx of the original is not read. */
@@ -715,25 +710,25 @@ static MapNode **EraseNode(io::MapTree *tree, MapNode *nil, MapNode **out, MapNo
     return out;
 }
 
-/* 0x406690 (tree 1, nil g_nil1; thiscall, one argument: x; ret 4; eax = y): the left rotation of x, returns the right child */
+/* 0x406690 (tree 1, nil CMapFile::Nil1(); thiscall, one argument: x; ret 4; eax = y): the left rotation of x, returns the right child */
 io::MapNode *io::MapTree::RotateLeftNode1(MapNode *x)
 {
     MapNode *y = x->right;
-    RotateLeft(this, x, g_nil1);
+    RotateLeft(this, x, CMapFile::Nil1());
     return y;
 }
 
-/* 0x406840 (tree 2, nil g_nil2): the same for tree 2 */
+/* 0x406840 (tree 2, nil CMapFile::Nil2()): the same for tree 2 */
 io::MapNode *io::MapTree::RotateLeftNode2(MapNode *x)
 {
     MapNode *y = x->right;
-    RotateLeft(this, x, g_nil2);
+    RotateLeft(this, x, CMapFile::Nil2());
     return y;
 }
 
-io::MapNode **io::MapTree::EraseNode1(MapNode **out, MapNode *node) { return EraseNode(this, g_nil1, out, node); }
+io::MapNode **io::MapTree::EraseNode1(MapNode **out, MapNode *node) { return EraseNode(this, CMapFile::Nil1(), out, node); }
 
-io::MapNode **io::MapTree::EraseNode2(MapNode **out, MapNode *node) { return EraseNode(this, g_nil2, out, node); }
+io::MapNode **io::MapTree::EraseNode2(MapNode **out, MapNode *node) { return EraseNode(this, CMapFile::Nil2(), out, node); }
 
 /* 0x4053d0 (tree 1) and 0x405740 (tree 2): VC6 erase(first, last). Each node of [first, last) is erased by the
    tree's single-node erase after its successor is taken. A range that is the
@@ -764,12 +759,12 @@ static MapNode **EraseRange(io::MapTree *tree, MapNode *nil, MapNode **(io::MapT
 
 io::MapNode **io::MapTree::EraseRange1(MapNode **out, MapNode *first, MapNode *last)
 {
-    return EraseRange(this, g_nil1, &io::MapTree::EraseNode1, out, first, last);
+    return EraseRange(this, CMapFile::Nil1(), &io::MapTree::EraseNode1, out, first, last);
 }
 
 io::MapNode **io::MapTree::EraseRange2(MapNode **out, MapNode *first, MapNode *last)
 {
-    return EraseRange(this, g_nil2, &io::MapTree::EraseNode2, out, first, last);
+    return EraseRange(this, CMapFile::Nil2(), &io::MapTree::EraseNode2, out, first, last);
 }
 
 MapNode **CC_THISCALL S4R_MapTree_EraseNode1(io::MapTree *self, MapNode **out, MapNode *node)

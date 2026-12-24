@@ -27,6 +27,8 @@
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
+#include "util/SSystemInfo.hpp"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -55,9 +57,6 @@ namespace game {
 struct Resolution { int width, height; };
 }
 using game::Resolution;
-#define g_resolutions    ((const Resolution *)0x00665B40) /* by mode; 1 = 800x600, the menus */
-#define g_hwObjectsOff   GAME_VAR(int, 0x007B8E70)        /* GfxEngine reported hardware objects as not usable */
-#define g_hwOff          GAME_VAR(int, 0x007B8E6C)        /* ... hardware rendering as not usable at all */
 
 /* std::string::append(const char *, size_t) of MSVCP60 */
 #define MSVCP60_AppendN  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
@@ -80,7 +79,7 @@ static void GfxLoadIfNotLoaded(int set, int a)
 
 /* minimap colours (12 bytes each) and switches */
 
-static void Fatal(const char *text) { util::ShowMessage(g_hMainWnd, text, "S4", MB_ICONWARNING); }
+static void Fatal(const char *text) { util::ShowMessage(util::SAppGlobals::MainWindow(), text, "S4", MB_ICONWARNING); }
 
 /* ------------------------------------------------------------------------ */
 /* creation and configuration                                                */
@@ -90,7 +89,7 @@ static void Fatal(const char *text) { util::ShowMessage(g_hMainWnd, text, "S4", 
 bool CC_CDECL S4R_InitGfxEngine()
 {
     if (GetGfxInterfaceVersion() != GFX_INTERFACE_VERSION) {
-        util::ShowMessage(g_hMainWnd, "Wrong version of gfx engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of gfx engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of gfx engine!");
         /* bug of the original kept: success is returned without an engine */
         return true;
@@ -149,16 +148,16 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         cfg.guiMode = false;
     }
     S4R_SetWindowStyles();
-    ClientToScreen(g_hMainWnd, &origin);
+    ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
     if (cfg.fullscreen)
-        GetWindowRect(g_hMainWnd, &rc);
+        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(g_hMainWnd, &rc);
-    cfg.isNT4 = g_sysInfo_osType == 10;
-    cfg.hwnd  = g_hMainWnd;
+        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
+    cfg.isNT4 = util::SSystemInfo::OsType() == 10;
+    cfg.hwnd  = util::SAppGlobals::MainWindow();
     if (cfg.guiMode) {
-        cfg.width  = g_resolutions[1].width;
-        cfg.height = g_resolutions[1].height;
+        cfg.width  = game::CGameStateHandler::Resolutions()[1].width;
+        cfg.height = game::CGameStateHandler::Resolutions()[1].height;
     } else {
         cfg.width  = rc.right - rc.left;
         cfg.height = rc.bottom - rc.top;
@@ -181,16 +180,16 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     if (rebuild) {
         ok = engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg);
     } else {
-        ok = engine::IGfxEngine::Current()->InitEngine(cfg, g_sysInfo_hasMMX == 1, swError, hwError, hwInfo);
+        ok = engine::IGfxEngine::Current()->InitEngine(cfg, util::SSystemInfo::HasMMX() == 1, swError, hwError, hwInfo);
         engine::S4R_GfxInstallSurfacePatch();
         if (hwInfo == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
-            g_hwObjectsOff = 1;
+            game::CGameStateHandler::HwObjectsOff() = 1;
         }
         if (hwError != 0) {
             S4R_Trace("GameStateHandler: HARDWARE IS COMPLETELY DISABLED!");
-            g_hwOff        = 1;
-            g_hwObjectsOff = 1;
+            game::CGameStateHandler::HwOff() = 1;
+            game::CGameStateHandler::HwObjectsOff() = 1;
         }
     }
 
@@ -202,8 +201,8 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
         cfg.flags  = (cfg.flags & ~(GFX_CFG_FILTERING | GFX_CFG_LANDSCAPE_HW | GFX_CFG_OBJECT_HW)) | GFX_CFG_TEXTURE_HQ;
         cfg.mode   = engine::kGfxModeMenu800x600;
-        cfg.width  = g_resolutions[engine::kGfxModeMenu800x600].width;
-        cfg.height = g_resolutions[engine::kGfxModeMenu800x600].height;
+        cfg.width  = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].width;
+        cfg.height = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].height;
         mode       = engine::kGfxModeMenu800x600;
         if (!engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg)) {
             msvc6::MsvcString text;
@@ -240,7 +239,7 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 void CC_CDECL S4R_SetWindowStyles()
 {
     const SGfxRenderConfiguration &cfg = RenderConfig();
-    LONG style = GetWindowLongA(g_hMainWnd, GWL_STYLE);
+    LONG style = GetWindowLongA(util::SAppGlobals::MainWindow(), GWL_STYLE);
     if (cfg.guiMode && !cfg.fullscreen) {
         style = (style & ~(WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_THICKFRAME | WS_SYSMENU)) | WS_CAPTION;
         S4R_Trace("GameStateHandler.cpp: Set GUI Window Styles...");
@@ -249,31 +248,31 @@ void CC_CDECL S4R_SetWindowStyles()
     } else {
         style = ((style | WS_OVERLAPPEDWINDOW) & ~WS_POPUP & ~WS_SYSMENU) | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;
     }
-    SetWindowLongA(g_hMainWnd, GWL_STYLE, style);
+    SetWindowLongA(util::SAppGlobals::MainWindow(), GWL_STYLE, style);
 
     int w, h;
     if (cfg.fullscreen) {
-        w = g_resolutions[cfg.mode].width;
-        h = g_resolutions[cfg.mode].height;
+        w = game::CGameStateHandler::Resolutions()[cfg.mode].width;
+        h = game::CGameStateHandler::Resolutions()[cfg.mode].height;
     } else {
         if (cfg.guiMode) {
-            w = g_resolutions[cfg.mode].width;
-            h = g_resolutions[cfg.mode].height;
+            w = game::CGameStateHandler::Resolutions()[cfg.mode].width;
+            h = game::CGameStateHandler::Resolutions()[cfg.mode].height;
         } else {
             w = ::config::CConfigManager::WindowWidth();
             h = ::config::CConfigManager::WindowHeight();
         }
-        if (!SetWindowPos(g_hMainWnd, NULL, 0, 0, w, h, 0))
+        if (!SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
             S4R_Trace("GameStateHandler.cpp: SetWindowPos() failed");
-        if (!SetWindowPos(g_hMainWnd, NULL, 0, 0, w, h, 0))
+        if (!SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, 0))
             S4R_Trace("GameStateHandler.cpp: 2nd SetWindowPos() failed");
         /* make the client area w x h: add the frame */
         RECT rc;
-        GetClientRect(g_hMainWnd, &rc);
+        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
         h = 2 * h - rc.bottom + rc.top;
         w = 2 * w - rc.right + rc.left;
     }
-    SetWindowPos(g_hMainWnd, NULL, 0, 0, w, h, SWP_FRAMECHANGED);
+    SetWindowPos(util::SAppGlobals::MainWindow(), NULL, 0, 0, w, h, SWP_FRAMECHANGED);
     S4R_Trace("GameStateHandler.cpp: New window size. Width %d, Height %d!", w, h);
 }
 
@@ -344,15 +343,15 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
 
     RECT rc;
     if (::config::CConfigManager::Fullscreen())
-        GetWindowRect(g_hMainWnd, &rc);
+        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(g_hMainWnd, &rc);
+        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     if (!RenderConfig().fullscreen && old.fullscreen) {
         /* from fullscreen to a window */
         S4R_SetWindowStyles();
-        GetClientRect(g_hMainWnd, &rc);
+        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
         POINT origin = {0, 0};
-        ClientToScreen(g_hMainWnd, &origin);
+        ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
         RenderConfig().height = rc.bottom - rc.top;
         RenderConfig().width  = rc.right - rc.left;
         RenderConfig().y      = origin.y;

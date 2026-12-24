@@ -19,6 +19,8 @@
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
 #include "s4.h"
+#include "CGuiEventHandler.hpp"
+#include "game/states/CStateBriefing.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -68,11 +70,8 @@ using msvc6::MsvcString;
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
-/* the in-game GUI object: +0x1c = the open pop-up dialog, -1 for none */
-#define g_pIngameGui            GAME_VAR(char *, 0x00A32A30)
-#define IngamePopup()           (*(int *)(g_pIngameGui + 0x1C))
-/* game type object: +0x50 == 3 for an economy game, which ends with CStateEcoStatistic */
-#define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
+/* the in-game GUI object (CGuiEventHandler::Current): panelDialog (+0x1c) = the open pop-up dialog, -1 for none */
+#define IngamePopup()           (CGuiEventHandler::Current()->panelDialog)
 
 
 #define STATE_ECO_STATISTIC     (&::game::states::menus::CStateEcoStatistic::Create) /* CStateEcoStatistic (0x4C3780) */
@@ -82,8 +81,8 @@ using msvc6::MsvcString;
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
 
-static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
-static void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
+static void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 
 static void SendLogic(unsigned type)
 {
@@ -115,7 +114,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
         CStateGame::ExtrasEconomyGame() = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
-        if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !CStateGame::ExtrasEconomyGame())
+        if (!MSVCP60_NeCStr(&::game::states::campaigns::CStateBriefing::SubtitleText(), engine::IGuiEngine::EmptyText()) && !CStateGame::ExtrasEconomyGame())
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
         else
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, true);
@@ -138,13 +137,13 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
             SendLogic(CMD_EXTRAS_CLOSE);
             if (CStateGame::ExtrasEconomyGame())
                 SendLogic(CMD_EXTRAS_GOALS);
-            else if (g_pIngameGui)
+            else if (CGuiEventHandler::Current())
                 OpenPopup(DLG_GOALS, GoalsDialogProc);
             break;
         case 0x3A2: /* "Quit" */
             S4R_GuiSound(2);
             SendLogic(CMD_EXTRAS_CLOSE);
-            if (g_pIngameGui)
+            if (CGuiEventHandler::Current())
                 OpenPopup(DLG_QUIT, S4R_QuitDialogProc);
             S4R_Log("extras: quit");
             break;
@@ -283,9 +282,6 @@ void CStateGame::OnGameEnd()
 /* 0x4C54A0 - CStateGame::Run: one frame of the running game                 */
 /* ------------------------------------------------------------------------ */
 
-#define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
-
-
 #define CMD_RANDOM_SEED 0xFA3
 #define CMD_SYNC_FA6    0xFA6
 #define CMD_FA8         0xFA8
@@ -422,13 +418,13 @@ bool CStateGame::Run()
                             /* every 256 ticks: advance the shared random seed and send it */
                             util::CRandom &random = ::game::CGameType::Current()->random;
                             random.Step();
-                            if (!(g_syncPlayerMask & EventTarget())) {
+                            if (!(CStateGame::SyncPlayerMask() & EventTarget())) {
                                 CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::CPlayerManager::LocalPlayer());
                                 ::game::net::CNetGame::Current()->Send(&ev);
                                 SeedSyncTick() = static_cast<unsigned>(::game::CGameClock::Instance().GetTick());
                             }
                         }
-                        if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
+                        if (low == 0 && !(CStateGame::SyncPlayerMask() & EventTarget())) {
                             CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::CPlayerManager::LocalPlayer());
                             ::game::net::CNetGame::Current()->Send(&ev);
                         }

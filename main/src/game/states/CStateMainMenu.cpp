@@ -3,7 +3,7 @@
  * @brief CGameStateHandler, CStateMainMenu: the main menu game state and its dialogs
  * @details
  *   GUI engine creation (0x4D6050) and the main screen builder (0x53F1D0), which decides which menu buttons are shown;
- *   the manual and tips URL getters (0x4D56C0, 0x4D5800: a copy of g_manualUrl / g_tipsUrl through MSVCP60's copy
+ *   the manual and tips URL getters (0x4D56C0, 0x4D5800: a copy of config::CConfigManager::ManualUrl() / config::CConfigManager::TipsUrl() through MSVCP60's copy
  *   constructor). The main menu state (factory, constructor, destructor, Run, menu command handler), loading the start
  *   screens GUI set, the main screen dialog procedure, the game setup dialog init and the lobby session list.
  */
@@ -30,6 +30,8 @@
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
+#include "util/SSystemInfo.hpp"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -54,6 +56,11 @@
 #include "io/CFileSystem.hpp"
 #include "game/GameState.hpp"
 #include "config/CConfigManager.hpp"
+#include "addons/SStartScreens.hpp"
+#include "engine/SDisplayInfo.hpp"
+#include "game/SErrorDialogText.hpp"
+
+using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 
@@ -142,12 +149,12 @@ void FileEx_Destruct(CFileEx *f)
 /* first part of 0x4D59C0 (and of its copies 0x4C2030, 0x4C43E0): load the GUI set once */
 void S4R_LoadStartScreensGuiSet()
 {
-    if (!g_pStartScreensGuiSet) {
+    if (!::addons::SStartScreens::GuiSet()) {
         CFileEx f;
         FileEx_Construct(&f);
         S4R_CFileEx_OpenC(FileEx_Base(&f), "Menu\\GUISetStartscreens.dat", 6, 0, FILEEX_H, 0x5C);
-        g_pStartScreensGuiSet = game_new(S4R_CFileEx_GetSize(&f));
-        S4R_CFileEx_Read(FileEx_Base(&f), g_pStartScreensGuiSet, 1, S4R_CFileEx_GetSize(&f), FILEEX_H,
+        ::addons::SStartScreens::GuiSet() = game_new(S4R_CFileEx_GetSize(&f));
+        S4R_CFileEx_Read(FileEx_Base(&f), ::addons::SStartScreens::GuiSet(), 1, S4R_CFileEx_GetSize(&f), FILEEX_H,
                                  0x6E);
         S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
         FileEx_Destruct(&f);
@@ -160,8 +167,8 @@ void S4R_OpenStartScreensWith(int dialog, GuiDialogProc proc)
 {
     S4R_LoadStartScreensGuiSet();
     if (!engine::IGuiEngine::Current()) {
-        if (!S4R_CreateGuiEngineWith(g_pStartScreensGuiSet, dialog, proc)) {
-            util::ShowMessage(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
+        if (!S4R_CreateGuiEngineWith(::addons::SStartScreens::GuiSet(), dialog, proc)) {
+            util::ShowMessage(util::SAppGlobals::MainWindow(), "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
                         "S4", MB_ICONWARNING);
             crt_exit(0);
         }
@@ -343,18 +350,18 @@ static void ShowErrorDialog()
 }
 
 /* manual / tips: the original passes both strings by value, ShowHtml destroys them */
-/* 0x4D56C0 - the manual's URL: a copy of the global string g_manualUrl (the original inlines the std::string copy
+/* 0x4D56C0 - the manual's URL: a copy of the global string config::CConfigManager::ManualUrl() (the original inlines the std::string copy
  * constructor; here the import does it). The result is the hidden out pointer, the function is CDECL with ret 0. */
 MsvcString *CC_CDECL S4R_GetManualPath(MsvcString *out)
 {
-    MSVCP60_CopyCtor(out, g_manualUrl);
+    MSVCP60_CopyCtor(out, config::CConfigManager::ManualUrl());
     return out;
 }
 
-/* 0x4D5800 - the tips' URL: a copy of the global string g_tipsUrl, as S4R_GetManualPath */
+/* 0x4D5800 - the tips' URL: a copy of the global string config::CConfigManager::TipsUrl(), as S4R_GetManualPath */
 MsvcString *CC_CDECL S4R_GetTipsPath(MsvcString *out)
 {
-    MSVCP60_CopyCtor(out, g_tipsUrl);
+    MSVCP60_CopyCtor(out, config::CConfigManager::TipsUrl());
     return out;
 }
 
@@ -381,8 +388,8 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
                 m_keySequence = 0;
         }
         if (ev->wParam == 3 && m_keySequence == 2 && modifiers) {
-            bool ok = ((bool (CC_THISCALL *)(void *, int))VFUNC(g_pDisplayInfo, 3))(g_pDisplayInfo, 0);
-            util::ShowMessage(g_hMainWnd, ok ? "Check successful." : "Check failed!", "Installation check",
+            bool ok = ((bool (CC_THISCALL *)(void *, int))VFUNC(engine::SDisplayInfo::Object(), 3))(engine::SDisplayInfo::Object(), 0);
+            util::ShowMessage(util::SAppGlobals::MainWindow(), ok ? "Check successful." : "Check failed!", "Installation check",
                         ok ? MB_ICONINFORMATION : MB_ICONWARNING);
         }
         return true;
@@ -392,9 +399,9 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_MULTIPLAYER:
-        if (!g_hasWinsock2) {
+        if (!util::SSystemInfo::HasWinsock2()) {
             static const char kText[] = "Netzwerkfehler! Bitte \xfc" "berpr\xfc" "fen Sie die Netzwerkkonfiguration!";
-            MSVCP60_Assign(g_networkErrorText, kText, sizeof kText - 1);
+            MSVCP60_Assign(game::SErrorDialogText::Text(), kText, sizeof kText - 1);
             ShowErrorDialog();
             return true;
         }
@@ -479,7 +486,7 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
         if (i >= sizeof kControlPosition || kControlPosition[i] < 0)
             break;
         /* send the command of the button to the current state (0x4D51A0 for the main menu) */
-        S4R_SendCommand(g_mainMenu[kControlPosition[i]][::game::states::menus::CStateMainMenu::MainMenuCombo()].command);
+        S4R_SendCommand(CStateMainMenu::MainMenu()[kControlPosition[i]][::game::states::menus::CStateMainMenu::MainMenuCombo()].command);
         break;
     }
     case GUI_EVENT_TOOLTIP:
@@ -496,7 +503,7 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
 static void SetDialogText(int ctrl, int textId)
 {
     const char *text = resources::CTextManager::Current()->GetText(textId);
-    engine::IGuiEngine::Current()->SetText(g_currentDialog, ctrl, text);
+    engine::IGuiEngine::Current()->SetText(CStateMainMenu::CurrentDialog(), ctrl, text);
 }
 
 static void UpdateAddOnFlag(IExtraCD *cd)
@@ -530,22 +537,22 @@ void CC_CDECL S4R_InitGameSetupDialog()
     SetDialogText(0x9B1, 0x802);
     SetDialogText(0x9B3, 0x807);
     SetDialogText(0x9BD, 0x80C);
-    engine::IGuiEngine::Current()->SetEditProperties(g_currentDialog, 0x9BE, 8, 0x7F);
-    engine::IGuiEngine::Current()->SetEditProperties(g_currentDialog, 0x994, 0x20, 4);
+    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x9BE, 8, 0x7F);
+    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x994, 0x20, 4);
     SetDialogText(0x9CA, 0x804);
     SetDialogText(0x9CD, 0x129);
 
     bool newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
-    engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CD, newRaces);
+    engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CD, newRaces);
     newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
-    engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CC, newRaces);
-    engine::IGuiEngine::Current()->SelectControl(g_currentDialog, 0x9CC, ::game::states::menus::CStateMainMenu::SetupFlags() & 1);
+    engine::IGuiEngine::Current()->SetControlVisibility(CStateMainMenu::CurrentDialog(), 0x9CC, newRaces);
+    engine::IGuiEngine::Current()->SelectControl(CStateMainMenu::CurrentDialog(), 0x9CC, ::game::states::menus::CStateMainMenu::SetupFlags() & 1);
 
     bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::Current()->IsAvailable() ||
                     ::addons::CMissionCD2::Current()->IsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
-    engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x9CB, anyAddOn);
-    engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x991, g_currentDialog == DLG_SETUP_SINGLE);
-    S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", g_currentDialog,
+    engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x9CB, anyAddOn);
+    engine::IGuiEngine::Current()->EnableControl(CStateMainMenu::CurrentDialog(), 0x991, CStateMainMenu::CurrentDialog() == DLG_SETUP_SINGLE);
+    S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", CStateMainMenu::CurrentDialog(),
             newRaces ? "shown" : "hidden", (::game::states::menus::CStateMainMenu::SetupFlags() & 1) ? "checked" : "unchecked", anyAddOn ? "enabled" : "disabled");
 }
 
@@ -572,7 +579,7 @@ void CC_CDECL S4R_UpdateLobbyList()
 
     char buf[256];
     for (int i = 0; i < 8; i++) {
-        const int *row = g_lobbyRows[i];
+        const int *row = CStateMainMenu::LobbyRows()[i];
         int        idx = ::game::states::lobby::CStateLobbyConnect::Scroll() + i;
         if (i < ::game::states::lobby::CStateLobbyConnect::SessionCount() && ::game::states::lobby::CStateLobbyConnect::Sessions()) {
             const wchar_t *name = SESSION_NAME(SESSION(idx));
@@ -619,7 +626,7 @@ void CC_CDECL S4R_UpdateLobbyList()
  *
  * The screen has 12 button positions. Which button sits at which position
  * depends on the installed add-ons, so the game keeps a table
- * g_mainMenu[position][combination] of {command, text id, visible}, where the
+ * CStateMainMenu::MainMenu()[position][combination] of {command, text id, visible}, where the
  * combination is a bit mask of the installed add-ons:
  *     1 = Mission CD, 2 = Add-On, 4 = Mission CD 2, 8 = Mission CD 3.
  * Clicking a button sends the command of the entry to the main menu state
@@ -642,7 +649,7 @@ void CC_CDECL S4R_UpdateLobbyList()
 
 typedef struct MenuInit { int command, textId; uint8_t visible; } MenuInit;
 
-/* g_mainMenu[0..10][0..7] as the original stores them (extracted from the code at 0x53f1eb..0x53f9dd) */
+/* CStateMainMenu::MainMenu()[0..10][0..7] as the original stores them (extracted from the code at 0x53f1eb..0x53f9dd) */
 static const MenuInit kInitialMenu[11][8] = {
     {{0x2f, 0x835, 0}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}, {0x2f, 0x835, 1}},
     {{0x2f, 0x835, 1}, {0x1b59, 0xba0, 1}, {0x1f41, 0x2f, 1}, {0x1f41, 0x2f, 1}, {0x2329, 0xa15, 1}, {0x1b59, 0xba0, 1}, {0x1f41, 0x2f, 1}, {0x1f41, 0x2f, 1}},
@@ -682,10 +689,10 @@ static void FillMenuTable(void)
     for (int pos = 0; pos < 11; pos++)
         for (int combo = 0; combo < 8; combo++) {
             const MenuInit *m = &kInitialMenu[pos][combo];
-            SetEntry(&g_mainMenu[pos][combo], m->command, m->textId, m->visible);
+            SetEntry(&CStateMainMenu::MainMenu()[pos][combo], m->command, m->textId, m->visible);
         }
     for (int combo = 0; combo < 16; combo++)
-        SetEntry(&g_mainMenu[11][combo], 0x2D, 0x7E0, 0);
+        SetEntry(&CStateMainMenu::MainMenu()[11][combo], 0x2D, 0x7E0, 0);
 
     /*
      * With Mission CD 3 (combinations 8..15): take the layout without it (combo - 8)
@@ -696,12 +703,12 @@ static void FillMenuTable(void)
         int pos = 11;
         do {
             pos--;
-            CopyEntry(&g_mainMenu[pos + 1][combo], &g_mainMenu[pos][combo - 8]);
-        } while (g_mainMenu[pos][combo - 8].command != CMD_SINGLEPLAYER_ROW_MARK);
-        SetEntry(&g_mainMenu[pos][combo], CMD_MISSIONCD3, TEXT_MISSIONCD3, 1);
+            CopyEntry(&CStateMainMenu::MainMenu()[pos + 1][combo], &CStateMainMenu::MainMenu()[pos][combo - 8]);
+        } while (CStateMainMenu::MainMenu()[pos][combo - 8].command != CMD_SINGLEPLAYER_ROW_MARK);
+        SetEntry(&CStateMainMenu::MainMenu()[pos][combo], CMD_MISSIONCD3, TEXT_MISSIONCD3, 1);
         while (pos > 0) {
             pos--;
-            CopyEntry(&g_mainMenu[pos][combo], &g_mainMenu[pos][combo - 8]);
+            CopyEntry(&CStateMainMenu::MainMenu()[pos][combo], &CStateMainMenu::MainMenu()[pos][combo - 8]);
         }
     }
 }
@@ -733,13 +740,13 @@ void CC_CDECL S4R_BuildMainScreen()
 
     for (int i = 0; i < 12; i++) {
         int pos = kTextOrder[i];
-        const char *text = resources::CTextManager::Current()->GetText(g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].textId);
+        const char *text = resources::CTextManager::Current()->GetText(CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].textId);
         engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, kPositionControl[pos], text);
     }
     for (int i = 0; i < 12; i++) {
         int pos = kVisibilityOrder[i];
         engine::IGuiEngine::Current()->SetControlVisibility(GUI_DIALOG_MAIN, kPositionControl[pos],
-                                        g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].visible);
+                                        CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].visible);
     }
 
     /* not in the original: show the decision in the log */
@@ -747,7 +754,7 @@ void CC_CDECL S4R_BuildMainScreen()
             ::game::states::menus::CStateMainMenu::MainMenuCombo(), ::game::states::menus::CStateMainMenu::MainMenuCombo() & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 1) & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 2) & 1,
             (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 3) & 1);
     for (int pos = 0; pos < 12; pos++) {
-        const MenuEntry *e = &g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()];
+        const MenuEntry *e = &CStateMainMenu::MainMenu()[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()];
         const char *text = resources::CTextManager::Current()->GetText(e->textId);
         S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
                 e->visible ? "shown" : "hidden", text ? text : "");
@@ -758,7 +765,7 @@ void CC_CDECL S4R_BuildMainScreen()
             md3 ? md3 : "");
 
     char version[64];
-    wsprintfA(version, " V%d.%02d.%d", g_versionMajor, g_versionMinor, g_versionBuild);
+    wsprintfA(version, " V%d.%02d.%d", util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(), util::SAppGlobals::VersionBuild());
     engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, CTRL_VERSION, version);
 
     /* "(c) " + copyright text; the original builds it in a std::string */
@@ -782,7 +789,7 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
     if (engine::IGuiEngine::Current())
         return false;
     if (GetGuiInterfaceVersion() != 0x78) {
-        util::ShowMessage(g_hMainWnd, "Wrong version of GUI engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of GUI engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of GUI engine!");
         return false;
     }
@@ -794,11 +801,11 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
 
     POINT origin = {0, 0};
     RECT  rc;
-    ClientToScreen(g_hMainWnd, &origin);
+    ClientToScreen(util::SAppGlobals::MainWindow(), &origin);
     if (::config::CConfigManager::Fullscreen())
-        GetWindowRect(g_hMainWnd, &rc);
+        GetWindowRect(util::SAppGlobals::MainWindow(), &rc);
     else
-        GetClientRect(g_hMainWnd, &rc);
+        GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     engine::IGuiEngine::Current()->Resize(origin.x, origin.y, rc.right, rc.bottom);
     return true;
 }

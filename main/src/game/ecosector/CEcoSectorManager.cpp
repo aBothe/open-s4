@@ -38,8 +38,6 @@ using game::ecosector::CEcoSectorIterator;
 using game::ecosector::CEcoSectorManager;
 using util::SUShortVector;
 
-#define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
-
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 
 static_assert(offsetof(CEcoSectorManager, tickCounter) == 0x10014, "manager layout");
@@ -219,7 +217,7 @@ void CEcoSectorManager::Step()
 {
     for (int p = 1; p <= game::CPlayerManager::NumPlayers(); p++) {
         SUShortVector      *vec    = &ids[p];
-        CEcoSectorIterator *iter   = &g_ecoIterators[p - 1];
+        CEcoSectorIterator *iter   = &Iterators()[p - 1];
         int                 target = *(int *)(0x0072CEE8 + 0x10C * (p - 1));
         int                 diff   = target - (int)vec->Size() - Value(p);
 

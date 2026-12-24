@@ -24,6 +24,7 @@
  * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
 #include "util/GameHeap.hpp"
 #include "resources/CTextManager.hpp"
 #include "addons/CAddOn.hpp"
@@ -39,11 +40,9 @@ using io::CFile;
 #include "game/net/CGameHost.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/SErrorDialogText.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 using game::CGameSettings;
-
-/* the state flag read by StateCode (0x4CF410); not decoded further */
-#define g_stateCodeFlag GAME_VAR(uint8_t, 0x007B76C3)
 
 #define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
 
@@ -80,11 +79,9 @@ typedef void(CC_THISCALL *SaveOpenProc)(void *, char *);
 typedef bool(CC_THISCALL *SaveOkProc)(void *);
 typedef void *(CC_THISCALL *SaveDataProc)(void *);
 /* the map checksum (an object of the original, slot 0) */
-#define g_pMapChecksum          GAME_VAR(void *, 0x0065D550)
 #define MapChecksum(a, b, c, d, e) \
-    ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(g_pMapChecksum, 0))(g_pMapChecksum, a, b, c, d, e)
+    ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(CGameSettings::MapChecksumObject(), 0))(CGameSettings::MapChecksumObject(), a, b, c, d, e)
 #define GAMETYPE_AENEAS_W         ((const wchar_t *)0x0065D4E4) /* L"Aeneas" */
-#define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
 /* texts of the briefing of a loaded savegame (cleared) */
 
 /* ------------------------------------------------------------------------ */
@@ -193,7 +190,7 @@ void CGameSettings::Reset()
         m_playerName2[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
         m_21c[i]      = -1;
     }
-    m_27c = g_gameTypeDefault;
+    m_27c = GameTypeDefault();
     m_298 = 0;
     m_2fc = 0;
     m_2d4 = 0;
@@ -275,7 +272,7 @@ uint8_t CGameSettings::StateCode()
 {
     const int index = FindLocalPlayerIndex();
     CGameSettings *s = CGameSettings::Current();
-    if (s->m_4a4 == 0 && g_stateCodeFlag == 0)
+    if (s->m_4a4 == 0 && StateCodeFlag() == 0)
         return 0;
     if (s->m_1ac[index] == 6)
         return 1;
@@ -316,7 +313,7 @@ uint8_t CGameSettings::StateCode()
  * original: the shared buffer of the reference count when the lengths match, else a copy). No index check (as the original). */
 msvc6::MsvcWString *CGameSettings::AIPlayerName(msvc6::MsvcWString *out, int index)
 {
-    const msvc6::MsvcWString *src = &g_aiNamesW[index];
+    const msvc6::MsvcWString *src = &config::CConfigManager::AiNames()[index];
     out->allocator = src->allocator;
     out->ptr = nullptr;
     out->len = 0;
@@ -326,15 +323,15 @@ msvc6::MsvcWString *CGameSettings::AIPlayerName(msvc6::MsvcWString *out, int ind
 }
 
 /* 0x4F02C0 (thiscall, one stack argument: `human`, read as a byte; ret 4; no result). The map checksum test (the object
- * at g_pMapChecksum, slot 1, with the name of the map file, m_mapChecksum and m_mapFileSize) gives a result:
+ * at MapChecksumObject(), slot 1, with the name of the map file, m_mapChecksum and m_mapFileSize) gives a result:
  *   1: m_listAsMultiplayer and the free slots 0 and 1 (m_isFreeSlot, random races m_isRandomRace) are set; without a human player, the types of players
  *      0 and 1 become 1;
  *   2: the name of player 1 becomes "Aeneas" (the literal at 0x65D4E4);
  *   other values: nothing. The original has no EH frame (no fs:[0]); its string code is the library's assign. */
 void CGameSettings::ApplyMapCheckResult(int human)
 {
-    const int result = ((int(CC_THISCALL *)(void *, const char *, int, int))VFUNC(g_pMapChecksum, 1))(
-        g_pMapChecksum, m_mapFile.CStr(), m_mapChecksum, m_mapFileSize);
+    const int result = ((int(CC_THISCALL *)(void *, const char *, int, int))VFUNC(MapChecksumObject(), 1))(
+        MapChecksumObject(), m_mapFile.CStr(), m_mapChecksum, m_mapFileSize);
     if (result == 1) {
         m_listAsMultiplayer = 1;
         m_isFreeSlot[0] = 1;
@@ -779,12 +776,12 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
     MSVCP60_Append(&target, &file, 0, MSVCP60_npos);
     HINSTANCE r;
     if (params.len) {
-        r = shell_ShellExecuteA(g_hMainWnd, "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
+        r = shell_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
         /* bug of the original kept: the address of std::string::c_str is printed instead of the parameters */
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u>, <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len,
                              MSVCP60_CStrFn, params.len, r);
     } else {
-        r = shell_ShellExecuteA(g_hMainWnd, "open", target.CStr(), NULL, NULL, SW_SHOW);
+        r = shell_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len, r);
     }
     if ((int)(intptr_t)r > 32) {
@@ -808,7 +805,7 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
         error.Assign("No Memory!");
         text = 0x956;
     }
-    g_networkErrorText->Assign(resources::CTextManager::Current()->GetText(text));
+    game::SErrorDialogText::Text()->Assign(resources::CTextManager::Current()->GetText(text));
     error.Free();
     target.Free();
     file.Free();

@@ -2,7 +2,7 @@
  * @file CStateMDRandomMapParameters.cpp
  * @brief CStateMDRandomMapParameters (0x4DAB20, 0x4DAB80, 0x4DAEF0-0x4DAF10, 0x4DBC00, 0x4DBC70, 0x4DBC90, 0x4DBD20; vtable 0x5DA114; state block 0x7B8860)
  * @details
- *   steps 1-3b of 3: the "Random Maps" screen of the Single Player map settings (its "?" button): factory, constructor (the GUI mode, the net game and the settings object are replaced, the Mission CD start screen 6 is shown, the state block and the seed, the game name; it sets the game's vptr 0x5DA114, see BUGS.md), deleting dtor and body (closes dialog 9), Run (a frame at most every 30 ms), Open (dialog g_currentDialog with the original procedure 0x548070), the map preview: DrawPreview (0x4DBC90, locks the owner image of control 0x7E6, renders, unlocks) and RenderPreview (0x4DBD20: the map scale and the RLE player icons drawn from GetIconImage 0x34+player, the x87 operations in the original's order). Step 3b: HandleEvent 0x4DAF60 is rebuilt in `CStateMDRandomMapParameters_Event.cpp` (hooked; the dispatch of all 17 handled types, the helpers of its subsystem: the start 0x4DB3D2 with the settings and the queue, the leave 0x4DB2D7 with its state push, the network error back 0x4DB214, the back 0x4DB845, the generate 0x4DBA09). Boundary of HandleEvent (original, called by address): the map generator and settings 0x4D3160 (AI level), 0x4D3170 (host address), LoadMap 0x4EE590, the network game 0x57C6B0 (constructor) and 0x57C730 (start), the refresh 0x5478F0, the callbacks 0x4CD040 and 0x4D18F0 (factories of the queued states), 0x4C0200 and 0x4C0230 (queue insert and copy), 0x4C1EB0 (wide-string copy), 0x4F1530 (settings flag), 0x57D390 (the start's last call). Still original and called by the rebuild: the dialog procedure 0x548070 (passed to the dialogs) and the main screen procedure 0x540420 (passed to ShowMainScreen). The rebuild reads the constructor's globals (0x7B76FC players, 0x7B7700 teams, 0x7B7708 minerals, 0x7B770C cycle, the flags 0x7B7726/27/50/51, the error flag 0x7B8858). Checked in game (rebuilt and `-Original`, same clicks): Map Size 512 to 576, Land Mass 70 to 80, the mirror cycle (None to Short Diagonal), Mineral Resources (Medium to Large), players and teams (3 and 3), Esc back to Single Player, the Random Number button (the number changes, both builds), the random map route with OK into the Game Settings and the game start (`random-map.ps1`, exit 0). Not run: the generate action 0x1B74 (the preview; no preview appeared in either build at the parallelogram), the start with the network error box (m_flag not 0), the Back button, the remaining icons of the right column and the map key arrows. Boundary used now: the GUI, GFX and Mission CD engines, CTextManager, GetPlayerName (0x4BDAE0), the rebuilt GetIconImage (0x586730), the CRT. Checked in game: Single Player, the map settings and "?" open the Random Maps screen; Map Size (arrow), Land Mass and the Random Number match the original's clicks; the generate oval draws the preview with the player labels; random-map.ps1 starts the game. The preview is checked by eye only: the seed and the map differ on every run.
+ *   steps 1-3b of 3: the "Random Maps" screen of the Single Player map settings (its "?" button): factory, constructor (the GUI mode, the net game and the settings object are replaced, the Mission CD start screen 6 is shown, the state block and the seed, the game name; it sets the game's vptr 0x5DA114, see BUGS.md), deleting dtor and body (closes dialog 9), Run (a frame at most every 30 ms), Open (dialog ::game::states::menus::CStateMainMenu::CurrentDialog() with the original procedure 0x548070), the map preview: DrawPreview (0x4DBC90, locks the owner image of control 0x7E6, renders, unlocks) and RenderPreview (0x4DBD20: the map scale and the RLE player icons drawn from GetIconImage 0x34+player, the x87 operations in the original's order). Step 3b: HandleEvent 0x4DAF60 is rebuilt in `CStateMDRandomMapParameters_Event.cpp` (hooked; the dispatch of all 17 handled types, the helpers of its subsystem: the start 0x4DB3D2 with the settings and the queue, the leave 0x4DB2D7 with its state push, the network error back 0x4DB214, the back 0x4DB845, the generate 0x4DBA09). Boundary of HandleEvent (original, called by address): the map generator and settings 0x4D3160 (AI level), 0x4D3170 (host address), LoadMap 0x4EE590, the network game 0x57C6B0 (constructor) and 0x57C730 (start), the refresh 0x5478F0, the callbacks 0x4CD040 and 0x4D18F0 (factories of the queued states), 0x4C0200 and 0x4C0230 (queue insert and copy), 0x4C1EB0 (wide-string copy), 0x4F1530 (settings flag), 0x57D390 (the start's last call). Still original and called by the rebuild: the dialog procedure 0x548070 (passed to the dialogs) and the main screen procedure 0x540420 (passed to ShowMainScreen). The rebuild reads the constructor's globals (0x7B76FC players, 0x7B7700 teams, 0x7B7708 minerals, 0x7B770C cycle, the flags 0x7B7726/27/50/51, the error flag 0x7B8858). Checked in game (rebuilt and `-Original`, same clicks): Map Size 512 to 576, Land Mass 70 to 80, the mirror cycle (None to Short Diagonal), Mineral Resources (Medium to Large), players and teams (3 and 3), Esc back to Single Player, the Random Number button (the number changes, both builds), the random map route with OK into the Game Settings and the game start (`random-map.ps1`, exit 0). Not run: the generate action 0x1B74 (the preview; no preview appeared in either build at the parallelogram), the start with the network error box (m_flag not 0), the Back button, the remaining icons of the right column and the map key arrows. Boundary used now: the GUI, GFX and Mission CD engines, CTextManager, GetPlayerName (0x4BDAE0), the rebuilt GetIconImage (0x586730), the CRT. Checked in game: Single Player, the map settings and "?" open the Random Maps screen; Map Size (arrow), Land Mass and the Random Number match the original's clicks; the generate oval draws the preview with the player labels; random-map.ps1 starts the game. The preview is checked by eye only: the seed and the map differ on every run.
  */
 
 /*
@@ -21,6 +21,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "resources/CTextManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "util/Ftol.hpp"
@@ -69,7 +70,7 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
        of this class (dtor 0x4DAEF0, Run 0x4DBC00) and HandleEvent 0x4DAF60 (original, called by its address). */
     *(void **)this = (void *)0x005DA114;
     m_flag = (uint8_t)flag;
-    g_currentDialog = (m_flag != 0) ? 6 : 7;
+    ::game::states::menus::CStateMainMenu::CurrentDialog() = (m_flag != 0) ? 6 : 7;
     SetGuiModeIfNeeded();
     if (::game::net::CNetGame::Current() != nullptr) {
         CppDeleteObject(::game::net::CNetGame::Current(), 0);
@@ -156,10 +157,10 @@ bool CStateMDRandomMapParameters::Run()
     return true;
 }
 
-/* 0x4DBC70: the dialog is opened on g_currentDialog (the dialog id that the caller set) with the screen's procedure */
+/* 0x4DBC70: the dialog is opened on ::game::states::menus::CStateMainMenu::CurrentDialog() (the dialog id that the caller set) with the screen's procedure */
 void CStateMDRandomMapParameters::Open()
 {
-    engine::IGuiEngine::Current()->OpenDialog(g_currentDialog, (GuiDialogProc)(uintptr_t)RANDOM_MAP_DIALOG_PROC);
+    engine::IGuiEngine::Current()->OpenDialog(::game::states::menus::CStateMainMenu::CurrentDialog(), (GuiDialogProc)(uintptr_t)RANDOM_MAP_DIALOG_PROC);
 }
 
 /* 0x4DBC90 and 0x4DBD20: the map preview. The x87 operations are the original's, in the same order: fild, fmul and fdivr
@@ -285,10 +286,10 @@ void CStateMDRandomMapParameters::DrawPreview()
     uint16_t *pixels = nullptr;
     unsigned pitch = 0;
     int32_t rect[4];                         /* the SGuiRect of the lock (16 bytes: the original's frame has them, 0x4DBC90) */
-    engine::IGuiEngine::Current()->LockOwnerImage(g_currentDialog, PREVIEW_CTRL, rect, &pixels, &pitch);
+    engine::IGuiEngine::Current()->LockOwnerImage(::game::states::menus::CStateMainMenu::CurrentDialog(), PREVIEW_CTRL, rect, &pixels, &pitch);
     if (pixels != nullptr) {
         RenderPreview(src, pixels, pitch, PREVIEW_SIZE, PREVIEW_SIZE);
-        engine::IGuiEngine::Current()->UnlockOwnerImage(g_currentDialog, PREVIEW_CTRL);
+        engine::IGuiEngine::Current()->UnlockOwnerImage(::game::states::menus::CStateMainMenu::CurrentDialog(), PREVIEW_CTRL);
     }
 }
 

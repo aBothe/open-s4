@@ -63,8 +63,6 @@ using game::simulation::CLogic;
 
 /* the map: size x size cells */
 
-#define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
-
 #define LG_INT(off)  (*(int *)((char *)this + (off)))
 #define LG_BYTE(off) (*(uint8_t *)((char *)this + (off)))
 
@@ -298,7 +296,7 @@ void CLogic::Update()
     ((void (CC_THISCALL *)(void *))VFUNC(a, 4))(a);
     ((void (CC_THISCALL *)(void *))VFUNC(b, 24))(b);
     UpdateCursor();
-    if (!g_noAmbientSound)
+    if (!NoAmbientSound())
         UpdateAmbientSound();
 }
 

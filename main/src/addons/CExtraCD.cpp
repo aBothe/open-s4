@@ -43,6 +43,7 @@
 #include "io/CFileEx.hpp"
 #include "io/FileLookup.hpp"
 #include "addons/CExtraCD.hpp"
+#include "addons/SStartScreens.hpp"
 
 using game::CScreenManager;
 using io::CFileEx;
@@ -146,7 +147,7 @@ void CExtraCD::ShowMainScreen(int a, int b)
 {
     CScreenManager *mgr = CScreenManager::Get();
     if (mgr->Current() != 0)
-        mgr->Show(0, g_pStartScreensGuiSet, a, (GuiDialogProc)(uintptr_t)b);
+        mgr->Show(0, addons::SStartScreens::GuiSet(), a, (GuiDialogProc)(uintptr_t)b);
 }
 
 /* 0x4e4180 - free the old GUI set, then read the file into a new block (game_new) that becomes m_guiSet.

@@ -23,7 +23,6 @@
 #define lua_pushvalue                  ((void (CC_CDECL *)(int))0x005A3E10)
 #define lua_ref                        ((int (CC_CDECL *)(int))0x005A4510)
 #define lua_getref                     ((int (CC_CDECL *)(int))0x005A4540)
-#define g_scriptRegName                ((const char *)0x005D6714) /* "reg_func" */
 
 namespace game::script {
 
@@ -37,7 +36,7 @@ CScriptManager::CScriptManager(SLuaHolder *h)
         refs[i] = 0;
     Current() = this;
     enabled = 0;
-    S4R_RegisterCFunction(holder, (void *)S4R_ScriptRegFunc, g_scriptRegName);
+    S4R_RegisterCFunction(holder, (void *)S4R_ScriptRegFunc, RegName());
 }
 
 /* 0x487cd0: the current manager is forgotten */

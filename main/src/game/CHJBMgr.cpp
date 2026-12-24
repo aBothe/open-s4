@@ -22,10 +22,6 @@ using msvc6::CatchAllFrame;
 #include "game/net/CNetGame.hpp"
 using game::CHJBMgr;
 
-#define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
-#define g_hjb629BC8    GAME_VAR(int, 0x00629BC8) /* -1 after Reset, 0 after Activate */
-#define g_hjbActive    GAME_VAR(int, 0x0072C41C) /* the player the cheat is on for, 0 none */
-#define g_flagA329F5   GAME_VAR(uint8_t, 0x00A329F5)
 
 static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
 
@@ -33,8 +29,8 @@ static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
 CHJBMgr *CHJBMgr::Construct()
 {
     vtable         = (const void *)0x005C7580;
-    g_hjbActive    = 0;
-    g_hjb629BC8    = -1;
+    ActivePlayer() = 0;
+    ResetFlag()    = -1;
     asker          = 0;
     __builtin_memset(votes, 0, sizeof votes);
     return this;
@@ -43,15 +39,15 @@ CHJBMgr *CHJBMgr::Construct()
 /* 0x44DE10: the first time the graphics file 0x19 of the cheat is loaded; Enabled when that worked */
 bool CHJBMgr::Enabled()
 {
-    int c = g_hjbEnabled;
+    int c = EnabledCache();
     if (c < 0) {
         bool ok = false;
         if (resources::CGfxManager::Current())
             ok = resources::CGfxManager::Current()->EnableGfxFile(0x19, 0, true, 0x3A);
-        c            = ok ? 1 : 0;
-        g_hjbEnabled = c;
+        c              = ok ? 1 : 0;
+        EnabledCache() = c;
         if (ok)
-            g_flagA329F5 = 1;
+            GfxLoadedFlag() = 1;
     }
     return c > 0;
 }
@@ -81,7 +77,7 @@ bool CHJBMgr::IsSecretName(const msvc6::MsvcWString *name)
 /* 0x44DF70 (ret 4) */
 void CHJBMgr::Ask(int player)
 {
-    if (player < 1 || player > 8 || g_hjbActive != 0)
+    if (player < 1 || player > 8 || ActivePlayer() != 0)
         return;
     __builtin_memset(votes, 0, sizeof votes);
     asker           = player;
@@ -93,17 +89,17 @@ void CHJBMgr::Ask(int player)
 /* 0x44E130 (ret 4) */
 void CHJBMgr::Activate(int player)
 {
-    if (player < 1 || player > 8 || g_hjbActive != 0)
+    if (player < 1 || player > 8 || ActivePlayer() != 0)
         return;
-    g_hjbActive = player;
-    g_hjb629BC8 = 0;
+    ActivePlayer() = player;
+    ResetFlag()    = 0;
     Enabled();
 }
 
 /* 0x44DFD0 (ret 8): everyone who is not a computer must say yes; one no ends it */
 void CHJBMgr::Answer(int player, bool yes)
 {
-    if (player < 1 || player > 8 || g_hjbActive != 0 || asker == 0)
+    if (player < 1 || player > 8 || ActivePlayer() != 0 || asker == 0)
         return;
     if (yes) {
         votes[player] = 1;
@@ -111,7 +107,7 @@ void CHJBMgr::Answer(int player, bool yes)
             if (!votes[p] && game::CPlayerManager::Info(p).type != 2 && game::CPlayerManager::Info(p).type != 3)
                 return;
         }
-        CTextMsgHandler::ShowText("Attention! Beware of HJB...", g_hjbActive - 1, 0, 0, 1);
+        CTextMsgHandler::ShowText("Attention! Beware of HJB...", ActivePlayer() - 1, 0, 0, 1);
         Activate(asker);
     } else {
         CTextMsgHandler::ShowText("Ups! There will be no HJB in this game...", -1, 0, 0, 1);
@@ -123,9 +119,9 @@ void CHJBMgr::Answer(int player, bool yes)
 /* 0x44E0B0 */
 void CHJBMgr::Reset()
 {
-    g_hjb629BC8 = -1;
-    g_hjbActive = 0;
-    asker       = 0;
+    ResetFlag()    = -1;
+    ActivePlayer() = 0;
+    asker          = 0;
     __builtin_memset(votes, 0, sizeof votes);
 }
 

@@ -28,6 +28,13 @@ public:
     static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0); } /* render history below this: render although on time */
     static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FC); }
     static int &SavedCursor() { return GAME_VAR(int, 0x007B4590); }
+    /* the hardware flags of FillOptions (CStateGame_Options.cpp); not config variables */
+    static int &LandscapeHwCode() { return GAME_VAR(int, 0x007B8AD8); } /* 0xA: no landscape hardware */
+    static int &NoLandscapeHw() { return GAME_VAR(int, 0x007B8E6C); }   /* non-zero: no landscape hardware */
+    static int &NoObjectHw() { return GAME_VAR(int, 0x007B8E70); }      /* non-zero: no object hardware */
+    static int &OptionsSlot08() { return GAME_VAR(int, 0x007B8E74); }   /* copied to the options' f08 */
+    /* tested against the event engine's target handle (CStateGame_Run.cpp) */
+    static unsigned &SyncPlayerMask() { return GAME_VAR(unsigned, 0x0066480C); }
 
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */

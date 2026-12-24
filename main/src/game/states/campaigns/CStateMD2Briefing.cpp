@@ -154,14 +154,14 @@ void CC_CDECL CStateMD2Briefing::InitDialog()
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE_HIDDEN, false);
     int image = CStateMD2Briefing::BriefingImages()[MD2B_CAMPAIGN_MISSIONS * (::game::states::campaigns::CStateBriefing::Campaign() - MD2B_CAMPAIGN_FIRST) + ::game::states::campaigns::CStateBriefing::Mission()];
     engine::IGuiEngine::Current()->SetImages(MD2B_DLG, MD2B_CTRL_IMAGE, image, 0);
-    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_emptyText);
+    engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
 }
 
-/* the error of the Mission CD 2: the text goes to the error text (g_networkErrorText), the dialog 1 closes, the Mission CD 2's
+/* the error of the Mission CD 2: the text goes to the error text (::game::SErrorDialogText::Text()), the dialog 1 closes, the Mission CD 2's
    main screen opens, then the error dialog (0x14) over it */
 static void ShowMissionCd2Error(const char *text)
 {
-    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD2B_DLG);
     ::addons::CMissionCD2::Current()->ShowMainScreen(0, (int)(uintptr_t)MD2B_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -261,7 +261,7 @@ bool CC_CDECL CStateMD2Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -269,7 +269,7 @@ bool CC_CDECL CStateMD2Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;
@@ -304,7 +304,7 @@ bool CC_CDECL CStateMD2Briefing::DialogProc(int event, int ctrl, int param)
                 engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, true);
             } else {
-                engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_emptyText);
+                engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
                 engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, false);
             }
             break;

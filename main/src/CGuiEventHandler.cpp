@@ -212,7 +212,7 @@ bool CGuiEventHandler::ShowMenuRows3()
 bool CGuiEventHandler::ShowMenuRows4()
 {
     const int32_t dialog = MenuDialog();
-    Gui().SetText(dialog, 0x3C9, g_emptyText);
+    Gui().SetText(dialog, 0x3C9, engine::IGuiEngine::EmptyText());
     Gui().SetControlVisibility(dialog, 0x3C9, false);
     Gui().RenderGui();
     const CMenuItemList::Row rows[4] = {

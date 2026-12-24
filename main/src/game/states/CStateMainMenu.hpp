@@ -3,6 +3,7 @@
 #define S4R_CSTATEMAINMENU_HPP
 
 #include "msvc6.h"
+#include "s4.h"
 #include "game/states/CGameState.hpp"
 
 /* main menu, CStateMainMenu.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
@@ -18,6 +19,12 @@ public:
     static int &MainMenuCombo() { return GAME_VAR(int, 0x00A161A8); } /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
     static uint8_t &MenuRenderInit() { return GAME_VAR(uint8_t, 0x007B8754); } /* function-static guard of Run */
     static DWORD &MenuLastRender() { return GAME_VAR(DWORD, 0x007B8758); }
+    /* the dialog id of the open setup / map screen (set by the menus and the lobby's map settings) */
+    static int &CurrentDialog() { return GAME_VAR(int, 0x007B774C); }
+    /* main menu table built by S4R_BuildMainScreen: [button row][add-on combination] of {command, text id, visible} */
+    static MenuEntry (*MainMenu())[16] { return reinterpret_cast<MenuEntry (*)[16]>(0x00A158A8); } /* [12][16] */
+    /* [8][5] control ids per session row */
+    static const int (*LobbyRows())[5] { return reinterpret_cast<const int (*)[5]>(0x005FD62C); }
 
     int     m_param;       /* +4: sub-menu to open right away (0 = main screen) */
     uint8_t m_leave;       /* +8: Run() returns false when set */

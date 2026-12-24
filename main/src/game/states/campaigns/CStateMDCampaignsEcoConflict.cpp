@@ -33,7 +33,7 @@ using ::game::states::addons::CStateMDCampaignsEcoConflict;
 #define MD_ECO_PROC              ((GuiDialogProc)&CStateMDCampaignsEcoConflict::DialogProc) /* 0x5468B0 */
 #define MD_ECO_CAMPAIGN_A        8       /* the first campaign of the screen (progress 0x7B4514, buttons 0x795..0x797) */
 #define MD_ECO_CAMPAIGN_B        9       /* the second campaign (progress 0x7B4518, buttons 0x798..0x79A) */
-#define MD_ECO_MENU_ID           0x11    /* g_campaignMenu_7B44F0 while this screen is open */
+#define MD_ECO_MENU_ID           0x11    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */
 #define CMD_MD_ECO_MISSION_A     0x1B66  /* wParam = mission 0..2 of campaign 8: pushes the briefing */
 #define CMD_MD_ECO_MISSION_B     0x1B67  /* wParam = mission 0..2 of campaign 9: pushes the briefing */
 #define CMD_MD_ECO_BACK          0x1B68  /* back to the campaigns menu (Esc sends it too) */
@@ -60,7 +60,7 @@ CStateMDCampaignsEcoConflict::CStateMDCampaignsEcoConflict(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ECO_DLG, (int)(uintptr_t)MD_ECO_PROC);
-    g_campaignMenu_7B44F0 = MD_ECO_MENU_ID;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_ECO_MENU_ID;
     CStateMDCampaignsEcoConflict::ProgressA() = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_A);
     CStateMDCampaignsEcoConflict::ProgressB() = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_B);
     S4R_Log("mission cd eco conflict campaign state created, progress %d %d", CStateMDCampaignsEcoConflict::ProgressA(), CStateMDCampaignsEcoConflict::ProgressB());
@@ -166,7 +166,7 @@ bool CC_CDECL CStateMDCampaignsEcoConflict::DialogProc(int event, int ctrl, int 
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -174,7 +174,7 @@ bool CC_CDECL CStateMDCampaignsEcoConflict::DialogProc(int event, int ctrl, int 
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

@@ -18,6 +18,7 @@
  * the dialog procedure 0x5335F0, and the GUI, GFX, event and MSVCP60 imports.
  */
 #include "s4.h"
+#include "config/CConfigManager.hpp"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -149,7 +150,7 @@ CStateLobbyConnect::CStateLobbyConnect(int)
     ::game::states::lobby::CStateLobbyConnect::SessionCount() = 0;
 
     CStateLobbyConnect::Name().Assign("", 0);
-    CStateLobbyConnect::WideName().Assign(*g_playerNameW);
+    CStateLobbyConnect::WideName().Assign(*config::CConfigManager::PlayerNameW());
 
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);

@@ -68,7 +68,7 @@ bool CStateTutorial::Run()
 static void ShowTutorialError()
 {
     const char *text = resources::CTextManager::Current()->GetText(0x966);
-    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(DLG_TUTORIAL);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }

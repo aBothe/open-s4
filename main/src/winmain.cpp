@@ -22,9 +22,12 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
+#include "util/SSystemInfo.hpp"
 #include "TestSwitches.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IEventEngine.hpp"
+#include "engine/SDisplayInfo.hpp"
 #include "resources/CTextManager.hpp"
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
@@ -203,9 +206,9 @@ static int WinMainTryBody(HINSTANCE hInstance)
         return 0;
     }
 
-    g_displayValue0 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 0))(g_pDisplayInfo);
-    g_displayValue1 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 1))(g_pDisplayInfo);
-    g_displayValue2 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 2))(g_pDisplayInfo);
+    util::SAppGlobals::DisplayValue0() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 0))(engine::SDisplayInfo::Object());
+    util::SAppGlobals::DisplayValue1() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 1))(engine::SDisplayInfo::Object());
+    util::SAppGlobals::DisplayValue2() = ((int (CC_THISCALL *)(void *))VFUNC(engine::SDisplayInfo::Object(), 2))(engine::SDisplayInfo::Object());
 
     S4R_RegisterConfigTables();
     S4R_ReadSettings();
@@ -219,7 +222,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         CGameStateHandler::Cleanup();
         return 0;
     }
-    g_hMainWnd = hWnd;
+    util::SAppGlobals::MainWindow() = hWnd;
     if (::config::CConfigManager::Fullscreen()) {
         ShowWindow(hWnd, SW_HIDE);
         EnableWindow(NULL, FALSE);
@@ -232,7 +235,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         CGameStateHandler::Cleanup();
         return 0;
     }
-    *(HWND *)((char *)engine::IEventEngine::Current() + 0x0C) = g_hMainWnd;
+    *(HWND *)((char *)engine::IEventEngine::Current() + 0x0C) = util::SAppGlobals::MainWindow();
     S4R_Log("initialization complete, entering main loop");
     S4R_TestSwitchLoop(); /* test builds only: the self-tests named by the environment (TestSwitches.hpp) */
 
@@ -246,8 +249,8 @@ static int WinMainTryBody(HINSTANCE hInstance)
     CGameStateHandler::Shutdown();
     S4R_FreeCommandLine();
     DeleteFileA("Crashinfo.txt");
-    if (g_hInstanceMutex)
-        CloseHandle(g_hInstanceMutex);
+    if (util::SAppGlobals::InstanceMutex())
+        CloseHandle(util::SAppGlobals::InstanceMutex());
     S4R_Log("main loop left, normal exit");
     return (int)msg.wParam;
 }
@@ -289,22 +292,22 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     S4R_Log("rebuilt WinMain entered");
 
     /* single instance */
-    g_hInstanceMutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "S4.EXE");
-    if (g_hInstanceMutex) {
+    util::SAppGlobals::InstanceMutex() = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "S4.EXE");
+    if (util::SAppGlobals::InstanceMutex()) {
         util::ShowMessage(NULL, "The Settlers IV is already running!\nDie Siedler IV l\xE4uft bereits!", "S4", MB_ICONWARNING);
         return 0;
     }
-    g_hInstanceMutex = CreateMutexA(NULL, TRUE, "S4.EXE");
+    util::SAppGlobals::InstanceMutex() = CreateMutexA(NULL, TRUE, "S4.EXE");
 
     crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, truncating, all FP exceptions masked */
     crt_srand(timeGetTime());
 
-    g_hInstance = hInstance;
+    util::SAppGlobals::Instance() = hInstance;
     GetModuleFileNameA(hInstance, modulePath, MAX_PATH);
-    S4R_GetFileVersion(modulePath, &g_fileVersionMS, &g_fileVersionLS);
-    g_versionMajor = g_fileVersionMS >> 16;
-    g_versionMinor = g_fileVersionMS & 0xFFFF;
-    g_versionBuild = g_fileVersionLS >> 16;
+    S4R_GetFileVersion(modulePath, &util::SAppGlobals::FileVersionMS(), &util::SAppGlobals::FileVersionLS());
+    util::SAppGlobals::VersionMajor() = util::SAppGlobals::FileVersionMS() >> 16;
+    util::SAppGlobals::VersionMinor() = util::SAppGlobals::FileVersionMS() & 0xFFFF;
+    util::SAppGlobals::VersionBuild() = util::SAppGlobals::FileVersionLS() >> 16;
     memset(startDir, 0, sizeof startDir);
     memset(nowDir, 0, sizeof nowDir);
 
@@ -355,25 +358,25 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     BBSupportActivateNewHandler();
     BBSupportActivateDbgReportHook();
 
-    S4R_FormatModuleBuildDate(g_buildDate, 16, hInstance);
-    crt_snprintf(g_versionString, 100, "%s V%u.%02u.%04u (%s build%s%s)", "The Settlers IV",
-                 g_versionMajor, g_versionMinor, g_versionBuild, "Production",
-                 g_buildDate[0] ? " " : "", g_buildDate);
+    S4R_FormatModuleBuildDate(util::SAppGlobals::BuildDate(), 16, hInstance);
+    crt_snprintf(util::SAppGlobals::VersionString(), 100, "%s V%u.%02u.%04u (%s build%s%s)", "The Settlers IV",
+                 util::SAppGlobals::VersionMajor(), util::SAppGlobals::VersionMinor(), util::SAppGlobals::VersionBuild(), "Production",
+                 util::SAppGlobals::BuildDate()[0] ? " " : "", util::SAppGlobals::BuildDate());
     BBSupportTracePrint(1, "");
-    BBSupportTracePrint(1, g_versionString);
+    BBSupportTracePrint(1, util::SAppGlobals::VersionString());
     BBSupportTracePrint(1, "");
     BBSupportTraceDumpModules();
     const char *buildKind = BBSupportIsDevelopmentMachine() ? "d" : "e";
     BBSupportTracePrintF(1, "BB_Support version %s%s.", BBSupportDllVersionString(), buildKind);
     BBSupportTracePrintF(1, "LoadDbgHelpDll() returned %i.", dbgHelpResult);
-    BBSupportTracePrintF(1, "UploadDir: %s", g_serialNumber);
+    BBSupportTracePrintF(1, "UploadDir: %s", util::SAppGlobals::SerialNumber());
 
     char  computerName[16] = {'?'};
     DWORD computerNameSize = sizeof computerName;
     GetComputerNameA(computerName, &computerNameSize);
     BBSupportTracePrintF(0, "Current directory is: \"\\\\%s\\%s\".", computerName, nowDir);
 
-    S4R_Log("version: %s, data directory: %s", g_versionString, nowDir);
+    S4R_Log("version: %s, data directory: %s", util::SAppGlobals::VersionString(), nowDir);
 
     /* (the original constructs a stack object with vtable 0x5D6FE0 here; it only matters during unwinding) */
     S4R_ReadSerialNumber();
@@ -382,7 +385,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
         CGameStateHandler::Cleanup();
         return 0;
     }
-    if (g_sysInfo_hasMMX != 1) {
+    if (util::SSystemInfo::HasMMX() != 1) {
         util::ShowMessage(NULL,
                     "The Settlers IV needs a CPU with MMX instruction set!\n"
                     "Die Siedler IV ben\xF6tigt einen MMX-kompatiblen Hauptprozessor!",

@@ -31,7 +31,6 @@ using ::game::states::campaigns::CStateCampaignDark;
 #define CMD_DARK_START            0x64 /* wParam = the chosen mission (0..11) */
 #define CMD_DARK_LOCAL_TYPE       0x65 /* pushes the single player type menu; Esc sends it too */
 #define STATE_VIDEO_FACTORY       (&::game::states::menus::CStateVideo::Create) /* 0x4DDE70 */
-#define g_darkMenuId              g_aoCampaignMenu   /* set to 7 by this menu (see CStateCampaign3X3) */
 
 /* 0x4C2DF0 */
 CGameState *CC_CDECL CStateCampaignDark::Create(int unused) { return new CStateCampaignDark(unused); }
@@ -41,7 +40,8 @@ CStateCampaignDark::CStateCampaignDark(int)
 {
     /* the game's vtable 0x005D8C1C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8C1C;
-    g_darkMenuId   = 7;
+    /* the menu id of this screen is 7 (see CStateCampaign3X3) */
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = 7;
     CStateCampaignDark::Progress() = S4R_GetCampaignProgress(4);
     Open();
 }

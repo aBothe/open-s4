@@ -17,9 +17,12 @@ class ObjectBase;
 
 namespace game::ecosector {
 class CEcoSector;
+class CEcoSectorIterator;
 class CEcoSectorManager {
 public:
     static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, 0x00779890); } /* the object at 0x779890 (the registry of the sectors) */
+    /* one iterator per player, from player 1 (0x7D1BF0) */
+    static CEcoSectorIterator *Iterators() { return reinterpret_cast<CEcoSectorIterator *>(0x007D1BF0); }
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */

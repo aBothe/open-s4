@@ -111,11 +111,11 @@ void CC_THISCALL S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self)
 void CC_CDECL S4R_FreeSaveList()
 {
     for (int i = 0; i < ::game::states::menus::CStateLoadGame::SaveCount(); i++) {
-        game::states::menus::SaveEntry *e = g_saveTable[i];
+        game::states::menus::SaveEntry *e = game::states::menus::CStateLoadGame::SaveTable()[i];
         if (e) {
             S4R_SaveEntry_dtor(e);
             util::Free(e);
-            g_saveTable[i] = NULL;
+            game::states::menus::CStateLoadGame::SaveTable()[i] = NULL;
         }
     }
 }
@@ -125,14 +125,14 @@ void CC_CDECL S4R_FreeSaveList()
 void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
 {
     S4R_FreeSaveList();
-    g_saveName.Assign(g_emptyText);
+    game::states::menus::CStateLoadGame::SaveName().Assign(engine::IGuiEngine::EmptyText());
     if (game::CGameSettings::Current()) {
         ::game::states::menus::CStateLoadGame::SaveIsNetGame() = game::CGameSettings::Current()->m_gameMode == 2;
         if (game::CGameSettings::Current()->m_gameMode == 2) {
             MsvcString map;
             map.InitEmpty();
             map.Assign(game::CGameSettings::Current()->m_mapFile);
-            g_saveName.Assign(map);
+            game::states::menus::CStateLoadGame::SaveName().Assign(map);
             map.Free();
         }
     }
@@ -145,7 +145,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
     MsvcFindData fd;
     intptr_t     search = crt_findfirst(pattern.CStr(), &fd);
     if (search != -1) {
-        game::states::menus::SaveEntry **slot = g_saveTable;
+        game::states::menus::SaveEntry **slot = game::states::menus::CStateLoadGame::SaveTable();
         do {
             MsvcString path;
             path.Init("Save");
@@ -179,13 +179,10 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
         /* bug of the original kept: the search handle is never closed (_findclose) */
     }
     ::game::states::menus::CStateLoadGame::SaveCount() = count;
-    ::game::states::menus::CStateLoadGame::SaveList()  = g_saveTable;
+    ::game::states::menus::CStateLoadGame::SaveList()  = ::game::states::menus::CStateLoadGame::SaveTable();
     pattern.Free();
 }
 
-#define g_saveDialogScroll GAME_VAR(int, 0x00A18258) /* the first row of the list; added to the row clicked. Written by 0x55E6A0
-                                                         (reset to 0 when the dialog is shown) and by 0x55EB3C (one row up or
-                                                         down, the wheel handlers 0x55E952 and 0x55E979) */
 /* IGuiEngine methods of GuiEngine2.dll: __stdcall, this first */
 #define GUI_SetText        ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))
 #define GUI_EnableControl  ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))
@@ -197,7 +194,7 @@ void CC_CDECL S4R_SelectSaveRow(int row)
 {
     if (::game::states::menus::CStateLoadGame::SaveIsNetGame())
         return;
-    int i = g_saveDialogScroll + row;
+    int i = ::game::savegame::LoadMenuGlobals::DialogScroll() + row;
     if (i >= ::game::states::menus::CStateLoadGame::SaveCount())
         return;
     const char *text = ::game::states::menus::CStateLoadGame::SaveList()[i]->name.ptr;
@@ -205,6 +202,6 @@ void CC_CDECL S4R_SelectSaveRow(int row)
         text = MsvcString_Nullstr;
     GUI_SetText(engine::IGuiEngine::Current(), 0x21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
-    g_saveName.Assign(text);
+    game::states::menus::CStateLoadGame::SaveName().Assign(text);
     GUI_EnableControl(engine::IGuiEngine::Current(), 0x21, 0x390, true);
 }

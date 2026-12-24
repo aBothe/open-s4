@@ -10,21 +10,20 @@
  * buffer and written as Grab\frameNNNNNN.bmp, the first number that does not exist yet.
  */
 #include "s4.h"
-
-/* the number of the next screenshot file (the original's counter) */
-#define g_screenshotNumber      GAME_VAR(int, 0x007B89E0)
+#include "util/SAppGlobals.hpp"
+#include "game/ScreenshotCounter.hpp"
 
 /* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when
  * buffer is NULL), fills the BITMAPINFO header in info (44 bytes) and returns the buffer, or NULL on a failure.
  * The width and height are returned through width and height; flipped gives a top-down bitmap. */
 void *CC_CDECL S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *height, int bpp, char flipped)
 {
-    HDC hdc = GetDC(g_hMainWnd);
+    HDC hdc = GetDC(util::SAppGlobals::MainWindow());
     if (hdc == NULL)
         return NULL;
 
     RECT rc;
-    GetClientRect(g_hMainWnd, &rc);
+    GetClientRect(util::SAppGlobals::MainWindow(), &rc);
     int  w = rc.right - rc.left;
     UINT h = rc.bottom - rc.top;
     if (width != NULL)
@@ -44,7 +43,7 @@ void *CC_CDECL S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *
     HGDIOBJ oldBitmap = SelectObject(memDC, bitmap);
     if (!BitBlt(memDC, 0, 0, w, (int)h, hdc, 0, 0, SRCCOPY)) {
         SelectObject(memDC, oldBitmap);
-        ReleaseDC(g_hMainWnd, hdc);
+        ReleaseDC(util::SAppGlobals::MainWindow(), hdc);
         DeleteDC(memDC);
         DeleteObject(bitmap);
         return NULL;
@@ -74,7 +73,7 @@ void *CC_CDECL S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *
     bool ok = (buffer == NULL) || GetDIBits(hdc, bitmap, 0, h, buffer, info, DIB_RGB_COLORS) != 0;
 
     SelectObject(memDC, oldBitmap);
-    ReleaseDC(g_hMainWnd, hdc);
+    ReleaseDC(util::SAppGlobals::MainWindow(), hdc);
     DeleteDC(memDC);
     DeleteObject(bitmap);
     return ok ? buffer : NULL;
@@ -109,7 +108,7 @@ void CC_CDECL S4R_SaveScreenshot()
     fileHeader[10] = 0x36;                /* bfOffBits */
 
     for (;;) {
-        int number = g_screenshotNumber++;
+        int number = ::game::ScreenshotCounter::Next()++;
         char name[128];
         crt_sprintf(name, "Grab\\frame%6d.bmp", number);
         for (size_t i = 0; name[i] != '\0'; i++) {

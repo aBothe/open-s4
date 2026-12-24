@@ -16,6 +16,7 @@
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -263,7 +264,7 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         if (self->RightDragScrolling()) {
             engine::IGfxEngine::Current()->FixCursor(false, false);
             ev->lParam = self->RightPressY() << 16 | self->RightPressX();
-            ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+            ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
             SetCursorPos(self->RightPressX(), self->RightPressY());
             self->RightDragScrolling() = 0;
         }
@@ -272,7 +273,7 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         self->LeftPressY() = ev->lParam >> 16;
         self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
         self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
         SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         self->CentreScrolling() = 1;
         return;
@@ -294,7 +295,7 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
     }
     /* start of a click or of a selection frame */
     self->LeftPressX() = pt[0];
-    SetCapture(g_hMainWnd);
+    SetCapture(util::SAppGlobals::MainWindow());
     if (self->GuiInputEnabled())
         GuiInput(self, false);
     self->LeftPressY() = pt[1];
@@ -306,7 +307,7 @@ static void EndCentreScroll(CStateGame *self)
 {
     self->CentreScrolling() = 0;
     engine::IGfxEngine::Current()->FixCursor(false, false);
-    ClientToScreen(g_hMainWnd, (POINT *)&self->LeftPressX());
+    ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->LeftPressX());
     SetCursorPos(self->LeftPressX(), self->LeftPressY());
     ReleaseCapture();
 }
@@ -386,7 +387,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
     if (self->CentreScrolling()) {
         /* both buttons: vertical movement zooms, the cursor stays in the centre */
         POINT p = {0, y};
-        ClientToScreen(g_hMainWnd, &p);
+        ClientToScreen(util::SAppGlobals::MainWindow(), &p);
         int d = p.y - self->ScrollCentreY();
         if (d > 0) {
             self->ZoomDown(d / 4);
@@ -428,14 +429,14 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
             engine::IGfxEngine::Current()->FixCursor(true, false);
             POINT p;
             GetCursorPos(&p);
-            ScreenToClient(g_hMainWnd, &p);
+            ScreenToClient(util::SAppGlobals::MainWindow(), &p);
             self->RightPressX() = p.x;
             self->RightPressY() = p.y;
             self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
             self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
             p.x          = self->ScrollCentreX();
             p.y          = self->ScrollCentreY();
-            ClientToScreen(g_hMainWnd, &p);
+            ClientToScreen(util::SAppGlobals::MainWindow(), &p);
             SetCursorPos(p.x, p.y);
             return;
         }
@@ -452,7 +453,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         self->UpdateView();
         if (x != self->ScrollCentreX() || y != self->ScrollCentreY()) {
             POINT p = {self->ScrollCentreX(), self->ScrollCentreY()};
-            ClientToScreen(g_hMainWnd, &p);
+            ClientToScreen(util::SAppGlobals::MainWindow(), &p);
             SetCursorPos(p.x, p.y);
         }
         return;
@@ -497,12 +498,12 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
         self->LeftPressY() = pt[1];
         self->ScrollCentreX() = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
         self->ScrollCentreY() = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
-        ClientToScreen(g_hMainWnd, (POINT *)&self->ScrollCentreX());
+        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->ScrollCentreX());
         SetCursorPos(self->ScrollCentreX(), self->ScrollCentreY());
         self->CentreScrolling() = 1;
         return true;
     }
-    SetCapture(g_hMainWnd);
+    SetCapture(util::SAppGlobals::MainWindow());
     if (self->GuiInputEnabled())
         GuiInput(self, false);
     self->RightPressX() = ev->lParam & 0xFFFF;
@@ -541,7 +542,7 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
         /* end of drag scrolling: the cursor goes back to where it was */
         self->RightDragScrolling() = 0;
         engine::IGfxEngine::Current()->FixCursor(false, false);
-        ClientToScreen(g_hMainWnd, (POINT *)&self->RightPressX());
+        ClientToScreen(util::SAppGlobals::MainWindow(), (POINT *)&self->RightPressX());
         SetCursorPos(self->RightPressX(), self->RightPressY());
         return;
     }
@@ -961,8 +962,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     }
 }
 
-#define g_pFileNames            ::game::states::menus::CStateEndStatistic::Obj65D6D0()
-#define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
+#define crt_Xlen               ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
 
@@ -997,7 +997,9 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             MsvcString path;
             path.InitEmpty();
             path.Assign(buf);
-            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(g_pFileNames, 13))(g_pFileNames, &path);
+            /* the file-name object of the end statistic (Obj65D6D0) */
+            void *fileNames = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
+            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(fileNames, 13))(fileNames, &path);
             strcpy(buf, path.CStr());
             /* the part after the last '\' */
             const char *file = buf;
@@ -1033,7 +1035,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         }
     } else {
         MsvcString full;
-        MSVCP60_StrConcat(&full, &g_saveName, (const char *)0x005D9090 /* ".exe" */);
+        MSVCP60_StrConcat(&full, &::game::states::menus::CStateLoadGame::SaveName(), (const char *)0x005D9090 /* ".exe" */);
         name.Assign(full);
         full.Free();
     }

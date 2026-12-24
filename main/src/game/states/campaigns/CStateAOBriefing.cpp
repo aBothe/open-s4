@@ -129,7 +129,7 @@ static void AOBriefingStartMap(int campaign, int mission)
     }
     if (!loaded) {
         const char *text = resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND);
-        MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+        MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -144,7 +144,7 @@ static void AOBriefingStartMap(int campaign, int mission)
     if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         const char *text = "Error reading Campaign Map File!";
-        MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+        MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
         engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -275,7 +275,7 @@ void CC_CDECL CStateAOBriefing::InitTexts()
     if (::game::states::campaigns::CStateBriefing::Campaign() >= AOBRIEF_CAMPAIGN_FIRST)
         gui->SetImages(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE,
                        CStateAOBriefing::Images()[AOBRIEF_IMAGES_PER_CAMPAIGN * (::game::states::campaigns::CStateBriefing::Campaign() - AOBRIEF_CAMPAIGN_FIRST) + ::game::states::campaigns::CStateBriefing::Mission()], 0);
-    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, engine::IGuiEngine::EmptyText());
 }
 
 /* 0x52FC70: dialog 7 of the Add-On briefing (no event engine: false). Open: InitTexts. Hover: the sound by bit 16 of
@@ -318,7 +318,7 @@ bool CC_CDECL CStateAOBriefing::DialogProc(int event, int ctrl, int param)
                 gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, true);
             } else {
-                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
+                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, engine::IGuiEngine::EmptyText());
                 gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
             }
             break;

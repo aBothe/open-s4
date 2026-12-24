@@ -10,6 +10,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/savegame/MsvcFindData.hpp"
+#include "game/savegame/LoadMenuGlobals.hpp"
 
 #define DLG_LOAD_TYPE 5
 #define DLG_LOAD_GAME 6
@@ -24,18 +25,10 @@
 #define CMD_LT_KIND2      0x5C /* CStateLoadGame(3): kind 2 (control 0x957) */
 #define CMD_LT_BACK       0x5D
 #define CMD_LG_BACK       0x5E
-#define CMD_LG_OK         0x5F /* wParam = selected entry (not used: the name is in g_saveName) */
+#define CMD_LG_OK         0x5F /* wParam = selected entry (not used: the name is in CStateLoadGame::SaveName()) */
 #define TEXT_LOAD_ERROR   0x960 /* message box when loading fails */
 #define TEXT_LOAD_TITLE   0x4D0
 
-#define g_loadTypeRenderInit GAME_VAR(uint8_t, 0x007B75C8) /* function statics of the Run members */
-#define g_loadTypeLastRender GAME_VAR(DWORD, 0x007B75C4)
-#define g_loadGameRenderInit GAME_VAR(uint8_t, 0x007B75B8)
-#define g_loadGameLastRender GAME_VAR(DWORD, 0x007B6610)
-
-#define g_loadSelected  GAME_VAR(int, 0x00A15864)        /* index of the chosen save */
-#define g_loadScroll    GAME_VAR(int, 0x00A1586C)        /* index of the first row */
-#define g_loadRows      ((const int (*)[2])0x005FE01C)   /* [18]: name and text control of each row */
 #define LOAD_ROWS       18
 
 #define game_operator_plus_sc     ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const char *))0x005B0118) /* string + "text" */
@@ -80,8 +73,8 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
     }
 }
 
-static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
-static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 
 #define VTBL_CUserLogoChunk ((const void *)0x005D9914)
 

@@ -22,6 +22,8 @@
 #include "s4.h"
 #include "game/savegame/LoadStateCommon.hpp"
 
+using game::savegame::LoadMenuGlobals;
+
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -49,7 +51,7 @@ CStateLoadGame::CStateLoadGame(int param)
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the
        entries of the previous list are never freed */
-    memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
+    memset(::game::states::menus::CStateLoadGame::SaveTable(), 0, 1000 * sizeof(SaveEntry *));
     switch ((uint8_t)param) {
     case 0: saveType = 3; subType = 4; break;
     case 1: saveType = 3; subType = 1; break;
@@ -69,7 +71,7 @@ void CStateLoadGame::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOAD
 
 bool CStateLoadGame::Run()
 {
-    RenderMenu(g_loadGameRenderInit, g_loadGameLastRender);
+    RenderMenu(LoadMenuGlobals::GameRenderInit(), LoadMenuGlobals::GameLastRender());
     return true;
 }
 
@@ -86,10 +88,10 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_LG_OK: {
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-        S4R_Log("loading save '%s'", g_saveName.CStr());
+        S4R_Log("loading save '%s'", ::game::states::menus::CStateLoadGame::SaveName().CStr());
         MsvcString name;
         name.InitEmpty();
-        name.Assign(g_saveName);
+        name.Assign(::game::states::menus::CStateLoadGame::SaveName());
         if (!S4R_LoadSave(name)) { /* destroys `name` */
             CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
             CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
@@ -115,14 +117,14 @@ void CC_CDECL S4R_UpdateSaveListRows()
 {
     IGuiEngine *gui = engine::IGuiEngine::Current();
     for (int i = 0; i < LOAD_ROWS; i++) {
-        const int *row = g_loadRows[i];
-        int        idx = g_loadScroll + i;
+        const int *row = LoadMenuGlobals::Rows()[i];
+        int        idx = LoadMenuGlobals::Scroll() + i;
         /* bug of the original kept: the row number is tested against the count, not the entry index;
            with a scroll position left from a longer list, rows past the end read empty table slots */
         if (i < ::game::states::menus::CStateLoadGame::SaveCount() && ::game::states::menus::CStateLoadGame::SaveList()) {
             int font;
-            if (idx == g_loadSelected) {
-                g_saveName.Assign(::game::states::menus::CStateLoadGame::SaveList()[idx]->name);
+            if (idx == LoadMenuGlobals::Selected()) {
+                ::game::states::menus::CStateLoadGame::SaveName().Assign(::game::states::menus::CStateLoadGame::SaveList()[idx]->name);
                 font = 2;
             } else {
                 font = 1;
@@ -156,7 +158,7 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
         bool more = false;
         S4R_InitLoadGameDialog();
         /* bug of the original kept: the scroll position is never reset */
-        g_loadSelected = 0;
+        LoadMenuGlobals::Selected() = 0;
         if (::game::states::menus::CStateLoadGame::SaveCount() <= 0) {
             engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x926, false);
         } else {
@@ -175,13 +177,13 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_WHEEL: {
         short delta = (short)((unsigned)ctrl >> 16);
         if (delta > 0) {
-            if (g_loadScroll > 0) {
-                g_loadScroll--;
+            if (LoadMenuGlobals::Scroll() > 0) {
+                LoadMenuGlobals::Scroll()--;
                 RefreshRows();
             }
         } else if (delta < 0) {
-            if (g_loadScroll + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
-                g_loadScroll++;
+            if (LoadMenuGlobals::Scroll() + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
+                LoadMenuGlobals::Scroll()++;
                 RefreshRows();
             }
         }
@@ -195,26 +197,26 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
             S4R_SendCommand(CMD_LG_BACK);
             break;
         case 0x924: /* up */
-            if (g_loadScroll > 0) {
-                g_loadScroll--;
+            if (LoadMenuGlobals::Scroll() > 0) {
+                LoadMenuGlobals::Scroll()--;
                 RefreshRows();
             }
             break;
         case 0x925: /* down */
-            if (g_loadScroll + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
-                g_loadScroll++;
+            if (LoadMenuGlobals::Scroll() + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
+                LoadMenuGlobals::Scroll()++;
                 RefreshRows();
             }
             break;
         case 0x926: /* OK */
             S4R_GuiSound(2);
-            S4R_SendCommand(CMD_LG_OK, (unsigned)g_loadSelected);
+            S4R_SendCommand(CMD_LG_OK, (unsigned)LoadMenuGlobals::Selected());
             break;
         default:
             /* a row: name controls 0x927 (row 0), 0x929..0x939 (rows 1..17), text controls 0x928, 0x93A..0x94A */
             if (id >= 0x927 && id <= 0x94A) {
                 int row = id <= 0x928 ? 0 : id <= 0x939 ? id - 0x928 : id - 0x939;
-                g_loadSelected = g_loadScroll + row;
+                LoadMenuGlobals::Selected() = LoadMenuGlobals::Scroll() + row;
                 RefreshRows();
             }
             break;

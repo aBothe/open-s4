@@ -14,7 +14,7 @@ struct SGfxRenderConfiguration {
     bool     guiMode;    /* the 800x600 menus (no game running) */
     bool     isNT4;
     uint32_t flags;      /* GFX_CFG_* */
-    GfxResolutionMode mode; /* resolution index into g_resolutions */
+    GfxResolutionMode mode; /* resolution index into game::CGameStateHandler::Resolutions() */
     HWND     hwnd;
     int      width, height;
     int      x, y;       /* client origin on the screen */

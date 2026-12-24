@@ -13,6 +13,9 @@ struct CEvn_Event;
 
 class CGuiEventHandler {
 public:
+    /* the handler object the game keeps at 0xA32A30 (MenuDialog, CStateGame's options and the in-game panel); NULL when none */
+    static CGuiEventHandler *&Current() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30); }
+
     const void *vptr;          /* +0x00: 0x602040 */
     uint8_t panelFlag;         /* +0x04: set and cleared by messages 0x25A, 0x25B and 0x26C; 0x26B needs it */
     uint8_t reportPanel;       /* +0x05: message 0x27 sends event 0x1E2 when set */

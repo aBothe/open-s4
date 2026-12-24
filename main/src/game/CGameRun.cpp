@@ -51,6 +51,9 @@ using game::simulation::ObjectBase;
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CCameraFollow.hpp"
+#include "game/CPlayTimeReminder.hpp"
+#include "game/CPlayerViewColors.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 
@@ -86,10 +89,6 @@ static void Trace(const char *format)
    (W = 0x66177C) minus the render height of the cell. The x87 code is written out as the original's,
    instruction by instruction (fsubp st(1) / st(2) as bytes, since assemblers disagree on their AT&T
    names), so that the rounding is the same. */
-#define g_followId    GAME_VAR(uint16_t, 0x00A18262)
-#define g_followTag   GAME_VAR(int, 0x00A18264)
-#define g_viewCellX   GAME_VAR(int, 0x00A1826C)
-#define g_viewCellY   GAME_VAR(int, 0x00A18270)
 #define RTDynamicCast ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
 #define TD_IEntity       ((const void *)0x00626AD8)
 #define TD_IMovingEntity ((const void *)0x00626D00)
@@ -221,15 +220,15 @@ static int RenderHeightAt(int x, int y)
 static void ViewOnStoredCell()
 {
     int vx, vy;
-    CellToView(&g_viewCellX, &g_viewCellY, &vx, &vy);
+    CellToView(&game::CCameraFollow::ViewCellX(), &game::CCameraFollow::ViewCellY(), &vx, &vy);
     engine::IGfxEngine::Current()->SetCameraViewPosition(vx, vy);
 }
 
 void CC_CDECL S4R_UpdateCamera()
 {
-    ObjectBase *obj = CObjectList::Instance()[g_followId];
+    ObjectBase *obj = CObjectList::Instance()[game::CCameraFollow::FollowId()];
     int   tag = obj ? obj->serial : 0;
-    if (tag != g_followTag || !obj || !obj->serial) {
+    if (tag != game::CCameraFollow::FollowTag() || !obj || !obj->serial) {
         ViewOnStoredCell();
         return;
     }
@@ -241,15 +240,15 @@ void CC_CDECL S4R_UpdateCamera()
     game::simulation::MovingEntity *moving =
         static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0));
     int   h      = RenderHeightAt(pos.X(), pos.Y());
-    g_viewCellX  = obj->pos.X();
-    g_viewCellY  = obj->pos.Y();
+    game::CCameraFollow::ViewCellX() = obj->pos.X();
+    game::CCameraFollow::ViewCellY() = obj->pos.Y();
     pos          = obj->pos;
     if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), pos.X(), pos.Y())) {
         /* the cell is not visible: stop following */
-        g_viewCellX = obj->pos.X();
-        g_viewCellY = obj->pos.Y();
-        g_followId  = 0;
-        g_followTag = 0;
+        game::CCameraFollow::ViewCellX() = obj->pos.X();
+        game::CCameraFollow::ViewCellY() = obj->pos.Y();
+        game::CCameraFollow::FollowId()  = 0;
+        game::CCameraFollow::FollowTag() = 0;
         ViewOnStoredCell();
         return;
     }
@@ -288,8 +287,6 @@ void CC_CDECL S4R_UpdateCamera()
 /* 0x4CAF90: a reminder message every 1800 s of game time                    */
 /* ------------------------------------------------------------------------ */
 
-#define g_lastReminder GAME_VAR(unsigned, 0x007B75BC)
-
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
     long long tick = static_cast<unsigned>(game::CGameClock::Instance().GetTick());
@@ -300,8 +297,8 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
                      : "=a"(sec)
                      : [t] "m"(tick), [ftol] "m"(kFtol)
                      : "edx", "ecx", "st", "memory");
-    if (g_lastReminder + 1800 < sec) {
-        g_lastReminder = sec;
+    if (game::CPlayTimeReminder::LastReminder() + 1800 < sec) {
+        game::CPlayTimeReminder::LastReminder() = sec;
         CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::CPlayerManager::LocalPlayer());
     }
     return true;
@@ -313,10 +310,6 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 
 /* three dwords per player from 0x7D1410 (player 1): own (0x7D1470), allied (0x7D147C) or enemy
    (0x7D1488) colours; players are allied when their team (0x8076DC + 4 * player) is the same */
-#define g_playerColors(p) ((int *)(0x007D1410 + 0xC * ((p) - 1)))
-#define g_ownColors       ((int *)0x007D1470)
-#define g_allyColors      ((int *)0x007D147C)
-#define g_enemyColors     ((int *)0x007D1488)
 
 void CC_CDECL S4R_UpdatePlayerColors()
 {
@@ -324,15 +317,15 @@ void CC_CDECL S4R_UpdatePlayerColors()
     int n    = game::CPlayerManager::NumPlayers();
     if (n < 1)
         return;
-    int enemy2 = g_enemyColors[2]; /* read once, before the loop */
+    int enemy2 = game::CPlayerViewColors::Enemy()[2]; /* read once, before the loop */
     for (int p = 1; p <= n; p++) {
-        int *c = g_playerColors(p);
+        int *c = game::CPlayerViewColors::Of(p);
         if (p == ::game::CPlayerManager::LocalPlayer()) {
-            c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
+            c[0] = game::CPlayerViewColors::Own()[0], c[1] = game::CPlayerViewColors::Own()[1], c[2] = game::CPlayerViewColors::Own()[2];
         } else if (game::CPlayerManager::Team(p) == team) {
-            c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];
+            c[0] = game::CPlayerViewColors::Ally()[0], c[1] = game::CPlayerViewColors::Ally()[1], c[2] = game::CPlayerViewColors::Ally()[2];
         } else {
-            c[0] = g_enemyColors[0], c[1] = g_enemyColors[1], c[2] = enemy2;
+            c[0] = game::CPlayerViewColors::Enemy()[0], c[1] = game::CPlayerViewColors::Enemy()[1], c[2] = enemy2;
         }
     }
 }

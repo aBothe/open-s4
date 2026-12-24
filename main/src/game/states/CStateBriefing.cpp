@@ -133,7 +133,7 @@ CStateBriefing::CStateBriefing(int param)
         return;
     /* the spoken briefing */
     char path[256];
-    crt_snprintf(path, 0xFF, g_campaignSpeechFormat[m_campaign - 1].CStr(), m_mission + 1);
+    crt_snprintf(path, 0xFF, CStateBriefing::CampaignSpeechFormats()[m_campaign - 1].CStr(), m_mission + 1);
     MsvcString file;
     file.InitEmpty();
     if (!::io::CFileSystem::Current()->FindFile(&file, path, 0x300004))
@@ -274,7 +274,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
 static void StartCampaignMission(int campaign, int mission)
 {
     char path[256];
-    crt_snprintf(path, 0xFF, g_campaignMapFormat[campaign - 1].CStr(), mission + 1);
+    crt_snprintf(path, 0xFF, CStateBriefing::CampaignMapFormats()[campaign - 1].CStr(), mission + 1);
     StartMapFile(path, campaign, mission);
 }
 
@@ -398,8 +398,8 @@ void CC_CDECL S4R_InitBriefingDialog()
     engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x815, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, false);
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, false);
-    engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[::game::states::campaigns::CStateBriefing::Campaign() * 12 + ::game::states::campaigns::CStateBriefing::Mission()], 0);
-    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, g_emptyText);
+    engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, ::game::states::campaigns::CStateBriefing::BriefingImages()[::game::states::campaigns::CStateBriefing::Campaign() * 12 + ::game::states::campaigns::CStateBriefing::Mission()], 0);
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, engine::IGuiEngine::EmptyText());
 }
 
 bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
@@ -431,7 +431,7 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         case 0x817: CTextScroller::Instance().Down(); break;
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
             bool on = (ctrl >> 16) & 1;
-            engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? ::game::states::campaigns::CStateBriefing::PictureText().CStr() : g_emptyText);
+            engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? ::game::states::campaigns::CStateBriefing::PictureText().CStr() : engine::IGuiEngine::EmptyText());
             if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
                 engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, on);
                 ::game::states::campaigns::CStateBriefing::PictureShown() = on;

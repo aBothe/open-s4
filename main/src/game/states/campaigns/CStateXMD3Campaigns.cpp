@@ -93,7 +93,7 @@ CStateXMD3Campaigns::CStateXMD3Campaigns(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD3::Current()->ShowStartScreen(XMD3C_DLG, (int)(uintptr_t)XMD3C_PROC);
-    g_campaignMenu_7B44F0 = 0x19;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = 0x19;
     CStateXMD3Campaigns::ProgressCamp15() = S4R_GetCampaignProgress(XMD3C_CAMPAIGN_15);
     CStateXMD3Campaigns::ProgressCamp17() = S4R_GetCampaignProgress(0x17);
     CStateXMD3Campaigns::ProgressCamp16() = S4R_GetCampaignProgress(0x16);
@@ -218,7 +218,7 @@ bool CC_CDECL CStateXMD3Campaigns::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -226,7 +226,7 @@ bool CC_CDECL CStateXMD3Campaigns::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

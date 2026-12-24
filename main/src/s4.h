@@ -135,44 +135,20 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* ===================================================================== */
 /* Global variables                                                       */
 /* ===================================================================== */
-#define g_hInstance             GAME_VAR(HINSTANCE, 0x00A325A8)
-#define g_versionString         ((char *)0x00A325B0)          /* char[100] */
-#define g_serialNumber          ((char *)0x00A32618)          /* char[100], HKLM ...\Settlers4\SerialNumber */
-#define g_argv                  GAME_VAR(char **, 0x00A3267C)
-#define g_buildDate             ((char *)0x00A32680)          /* char[16], "MMDDhhmm" from PE timestamp */
-#define g_argc                  GAME_VAR(unsigned, 0x00A32690)
-#define g_versionMajor          GAME_VAR(unsigned, 0x00A32694)
-#define g_versionMinor          GAME_VAR(unsigned, 0x00A32698)
-#define g_versionBuild          GAME_VAR(unsigned, 0x00A3269C)
-#define g_displayValue0         GAME_VAR(int, 0x00A326A4)     /* queried from g_pDisplayInfo, meaning unknown */
-#define g_displayValue1         GAME_VAR(int, 0x00A326A0)
-#define g_displayValue2         GAME_VAR(int, 0x00A326A8)
-#define g_hMainWnd              GAME_VAR(HWND, 0x00A326AC)
-#define g_fileVersionMS         GAME_VAR(DWORD, 0x00A326B0)
-#define g_fileVersionLS         GAME_VAR(DWORD, 0x00A326B4)
-#define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
-
-/* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
-#define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
-
-/* System information filled in by CheckSystem (struct of 0x17 dwords at 0x7B8AD8) */
-#define g_sysInfo               ((void *)0x007B8AD8)
-#define g_sysInfo_osType        GAME_VAR(int, 0x007B8AD8)     /* 10 = Windows NT 4.0 */
-#define g_sysInfo_hasMMX        GAME_VAR(char, 0x007B8AFC)
-#define g_hasWinsock2           GAME_VAR(char, 0x007B8B30)
+/* The application globals (instance, main window, versions, display values): SAppGlobals.hpp
+ * The command line (argc, argv): SCommandLine.hpp
+ * The Winsock library handle: game/net/SWinsockLibrary.hpp
+ * The system information block at 0x7B8AD8 (OS type, MMX, Winsock 2 flag, memory, CPU): SSystemInfo.hpp */
 /* Add-on objects created by CGameStateHandler::Init */
 
 /* Settings: the GAMESETTINGS values are CConfigManager's statics (config/CConfigManager.hpp), from 0x7B8B80 to 0x7B8E68 */
 
-/* Objects reached through global pointers */
-#define g_pDisplayInfo          GAME_VAR(void *, 0x00653B1C)  /* -> object at 0x7B89EC */
+/* Objects reached through global pointers: engine::SDisplayInfo (engine/SDisplayInfo.hpp), addons::SStartScreens
+   (addons/SStartScreens.hpp) */
 
 /* the state handler's globals (CGameStateHandler, StateList: accessors in their headers) */
 /* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving; the globals
-   are CStateLoadGame's and CGameStateHandler's statics */
-#define g_saveName              (*(msvc6::MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
-#define g_saveTable             ((game::states::menus::SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
-#define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
+   are CStateLoadGame's and CGameStateHandler's statics: CStateLoadGame::SaveName() and SaveTable() */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 
@@ -206,12 +182,8 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 namespace game::states {
 struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 }
-#define g_mainMenu              ((MenuEntry (*)[16])0x00A158A8) /* [12][16] */
-
-/* main menu dialogs (the main menu's and the lobby's globals are CStateMainMenu's and CStateLobbyConnect's statics) */
-#define g_networkErrorText      ((msvc6::MsvcString *)0x00A15890)   /* std::string shown by the error dialog (0x14) */
-#define g_currentDialog         GAME_VAR(int, 0x007B774C)
-#define g_lobbyRows             ((const int (*)[5])0x005FD62C)  /* [8][5] control ids per session row */
+/* main menu dialogs (the main menu's and the lobby's globals are CStateMainMenu's and CStateLobbyConnect's statics:
+   CStateMainMenu::MainMenu(), LobbyRows(), CurrentDialog(); the error text is game::SErrorDialogText::Text()) */
 
 /* ===================================================================== */
 /* Original functions that are still called (not rebuilt)                 */
@@ -234,16 +206,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* menu helpers */
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
-/* configuration manager internals (CConfigManager.cpp) */
-#define g_playerNameW           ((msvc6::MsvcWString *)0x007B8D00)
-#define g_aiNamesW              ((msvc6::MsvcWString *)0x007B8BA8)    /* [9]: "(AI) " + AINAMES.Player1..9 */
-#define g_aiNamesWEnd           ((msvc6::MsvcWString *)0x007B8C38)
-#define g_helpUrlEnglish        ((msvc6::MsvcString *)0x007B8C38)
-#define g_normUrlEnglish        ((msvc6::MsvcString *)0x007B8B88)
-#define g_helpUrlGerman         ((msvc6::MsvcString *)0x007B8C98)
-#define g_normUrlGerman         ((msvc6::MsvcString *)0x007B8CF0)
-#define g_manualUrl             ((msvc6::MsvcString *)0x007B8E10)
-#define g_tipsUrl               ((msvc6::MsvcString *)0x007B8E50)
+/* configuration manager internals (CConfigManager.cpp): config::CConfigManager's PlayerNameW(), AiNames(), AiNamesEnd(), URLs */
 #define game_operator_plus      ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const char *, const msvc6::MsvcString *))0x005B013C)
 
 /* ===================================================================== */

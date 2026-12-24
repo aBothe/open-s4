@@ -38,14 +38,7 @@ using msvc6::MsvcWString;
 using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
-#define g_guiController GAME_VAR(void *, 0x00A32A30)
-
-/* config variables of GAMESETTINGS (the values' addresses; see config/configvars.inc) */
-/* not config variables */
-#define g_mode7B8AD8           GAME_VAR(int, 0x007B8AD8) /* 0xA: no landscape hardware */
-#define g_value7B8E6C          GAME_VAR(int, 0x007B8E6C) /* non-zero: no landscape hardware */
-#define g_value7B8E70          GAME_VAR(int, 0x007B8E70) /* non-zero: no object hardware */
-#define g_value7B8E74          GAME_VAR(int, 0x007B8E74)
+/* the hardware flags (CStateGame::LandscapeHwCode and friends, CStateGame.hpp) are not config variables */
 
 /* the players of the running game (CStateGame_Input.cpp's PlayerInfo): record 0x30 bytes from 0x7D19B8, +0xC the
    message colour, +0x20 the type (2, 3 = computer) */
@@ -78,7 +71,7 @@ void CStateGame::FillOptions()
     o->c105 = 1;
     o->c0f4 = 1;
     o->c0f5 = 1;
-    if (g_mode7B8AD8 == 0xA || g_value7B8E6C != 0) {
+    if (CStateGame::LandscapeHwCode() == 0xA || CStateGame::NoLandscapeHw() != 0) {
         ::config::CConfigManager::LandscapeHw() = 0;
         S4R_SaveGameSettings();
         o->c0fc = 0;
@@ -92,7 +85,7 @@ void CStateGame::FillOptions()
         ::config::CConfigManager::TextureQuality() = 1;
         S4R_SaveGameSettings();
     }
-    if (::config::CConfigManager::LandscapeHw() != 1 || g_value7B8E70 != 0) {
+    if (::config::CConfigManager::LandscapeHw() != 1 || CStateGame::NoObjectHw() != 0) {
         ::config::CConfigManager::ObjectHw() = 0;
         S4R_SaveGameSettings();
         o->c104 = 0;
@@ -105,7 +98,7 @@ void CStateGame::FillOptions()
     o->screenMode        = ::config::CConfigManager::GfxMode();
     o->filtering         = ::config::CConfigManager::Filtering() == 1;
     o->objectHardwareOn  = ::config::CConfigManager::ObjectHw() == 1;
-    o->f08               = g_value7B8E74;
+    o->f08               = CStateGame::OptionsSlot08();
     o->f13c              = 3;
     o->msgHistory        = ::config::CConfigManager::MsgHistory();
     o->msgLevelMask      = ::config::CConfigManager::MsgLevelMask();
@@ -205,7 +198,7 @@ void CStateGame::ApplyOptions()
     S4R_SaveGameSettings();
     ::config::CConfigManager::PopupAllMsgs() = o->popupAllMsgs;
     engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
-    static_cast<::CGuiEventHandler *>(g_guiController)->Redraw(0);
+    ::CGuiEventHandler::Current()->Redraw(0);
     unsigned bits = 0;
     for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
         SPlayerOption &e = o->players[p - 1];

@@ -15,6 +15,8 @@ struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
 };
 }
 namespace resources {
+struct SoundFxEntry;    /* defined in CSoundManager.cpp */
+struct AmbientSlot;     /* defined in CSoundManager.cpp */
 class CSoundManager {   /* 0x1D8 bytes */
 public:
     /* g_pMusic (0xA32A20): the pointer variable of the sound manager (reference: the game assigns it) */
@@ -28,6 +30,14 @@ public:
     static const char *const *PlaylistNames() { return reinterpret_cast<const char *const *>(0x0065D7A0); }
     /* {name, id} pairs per sound id: "SOUND_NO_SOUND", ... (SoundName reads the name at [id * 2]) */
     static const char *const *SoundNames() { return reinterpret_cast<const char *const *>(0x005F23B4); }
+    /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
+    static const SoundFxEntry *SoundFx() { return reinterpret_cast<const SoundFxEntry *>(0x005F47A0); }
+    /* the six ambient sounds of Update: a bit of the map sector's ambient flags (low byte of the dword), the sound id, the slot */
+    static const uint32_t *AmbientMask() { return reinterpret_cast<const uint32_t *>(0x0065D7B8); }
+    static const unsigned *AmbientSound() { return reinterpret_cast<const unsigned *>(0x0065D7D0); }
+    static AmbientSlot *AmbientSlots() { return reinterpret_cast<AmbientSlot *>(0x0065D7E8); }
+    /* the six sounds of GUI events, see S4R_GuiSound */
+    static const unsigned *GuiSounds() { return reinterpret_cast<const unsigned *>(0x00661980); }
     CSoundManager();                                             /* 0x4f3380 */
     ~CSoundManager();                                              /* 0x4f3410 */
     bool     OpenSoundFiles();                                     /* 0x4f4690 */

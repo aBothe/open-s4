@@ -251,11 +251,11 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
     }
 }
 
-/* the error of the Mission CD: the text goes to the error text (g_networkErrorText), the dialog 5 closes, the Mission
+/* the error of the Mission CD: the text goes to the error text (::game::SErrorDialogText::Text()), the dialog 5 closes, the Mission
    CD's main screen opens, then the error dialog (0x14) over it */
 static void ShowMissionCdError(const char *text)
 {
-    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
     ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -346,7 +346,7 @@ void CC_CDECL CStateMDBriefing::InitDialog()
     engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE_HIDDEN, false);
     int image = CStateMDBriefing::BriefingImages()[5 * (::game::states::campaigns::CStateBriefing::Campaign() - 5) + ::game::states::campaigns::CStateBriefing::Mission()];
     engine::IGuiEngine::Current()->SetImages(MD_BRIEFING_DLG, MD_CTRL_IMAGE, image, 0);
-    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
+    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
 }
 
 /* 0x5452D0: the dialog 5 procedure of the Mission CD briefing */
@@ -397,7 +397,7 @@ bool CC_CDECL CStateMDBriefing::DialogProc(int event, int ctrl, int param)
                 engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, true);
             } else {
-                engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
+                engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
                 engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, false);
             }
             break;

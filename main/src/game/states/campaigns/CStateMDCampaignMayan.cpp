@@ -32,7 +32,7 @@ using ::game::states::addons::CStateMDCampaignMayan;
 #define MD_MAYAN_DLG            2       /* the Mayan campaign screen in the Mission CD start screens */
 #define MD_MAYAN_PROC           ((GuiDialogProc)&CStateMDCampaignMayan::DialogProc) /* 0x5457F0 */
 #define MD_MAYAN_CAMPAIGN       7       /* the campaign number of the Mayans (the progress and the briefing's param) */
-#define MD_MAYAN_MENU_ID        0x0F    /* g_campaignMenu_7B44F0 while this screen is open */
+#define MD_MAYAN_MENU_ID        0x0F    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */
 #define CMD_MD_MAYAN_MISSION    0x1B62  /* wParam = mission 0..4: pushes the briefing (CStateMDBriefing) */
 #define CMD_MD_MAYAN_BACK       0x1B63  /* back to the campaigns menu (Esc sends it too) */
 #define MD_MAYAN_TEXT_TITLE     0xBAA   /* the text of the control 0x760 */
@@ -64,7 +64,7 @@ CStateMDCampaignMayan::CStateMDCampaignMayan(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_MAYAN_DLG, (int)(uintptr_t)MD_MAYAN_PROC);
-    g_campaignMenu_7B44F0 = MD_MAYAN_MENU_ID;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_MAYAN_MENU_ID;
     CStateMDCampaignMayan::Progress() = S4R_GetCampaignProgress(MD_MAYAN_CAMPAIGN);
     S4R_Log("mission cd mayan campaign state created, progress %d", CStateMDCampaignMayan::Progress());
     Open();
@@ -161,7 +161,7 @@ bool CC_CDECL CStateMDCampaignMayan::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -169,7 +169,7 @@ bool CC_CDECL CStateMDCampaignMayan::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

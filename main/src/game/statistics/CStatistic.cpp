@@ -59,12 +59,11 @@ void CStatistic::Assign(CStatistic *src)
 }
 
 /* 0x4BA860 */
-#define g_startValuesCopied GAME_VAR(uint8_t, 0x0079F3C4)
 void CStatistic::CopyStartValues()
 {
-    if (g_startValuesCopied)
+    if (CStatistic::StartValuesCopiedFlag())
         return;
-    g_startValuesCopied = 1;
+    CStatistic::StartValuesCopiedFlag() = 1;
     for (int p = 0; p < 9; p++) {
         char *dst = (char *)this + 0x107C + p * 0x1128;
         __builtin_memcpy(dst, dst - 0x674, 0x2B * 4);
@@ -82,7 +81,7 @@ void CStatistic::Add(int player, int kind, int amount)
     char *rec = (char *)this + 0x1128 * player;
     *(int *)(rec + 0xA08 + 4 * kind) += amount;
     *(int *)(rec + 0xAB4) += amount;
-    if (g_startValuesCopied == 0)
+    if (CStatistic::StartValuesCopiedFlag() == 0)
         *(int *)(rec + 0x107C + 4 * kind) = *(int *)(rec + 0xA08 + 4 * kind);
 }
 
@@ -154,7 +153,6 @@ void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self
 /* ------------------------------------------------------------------------ */
 
 /* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
-#define g_statSnapshotDone  GAME_VAR(uint8_t, 0x0079F3C4)
 
 /* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
 void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
@@ -340,7 +338,6 @@ uint32_t CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t am
 }
 
 /* the global amount of AddClampedAmount (an int; its name is not known) */
-#define g_clampedAmount GAME_VAR(int32_t, 0x00795770)
 
 /* 0x4B7430 (cdecl, one argument; ret 0): the amount is the global clamped to 1..99 (signed compares, as the original).
    It is added to the first value (AddToValueA, which checks the player) and then to the word at +8 of the player's
@@ -348,7 +345,7 @@ uint32_t CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t am
    range check on the player, as the original. */
 void game::statistics::CStatistic::AddClampedAmount(uint32_t player)
 {
-    int32_t amount = g_clampedAmount;
+    int32_t amount = CStatistic::ClampedAmount();
     if (amount < 1)
         amount = 1;
     else if (amount > 99)
@@ -366,7 +363,6 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
 }
 
 /* the global int of AddClampedAmountB (an int; its name is not known) */
-#define g_clampedAddendB GAME_VAR(int32_t, 0x00795058)
 
 /* 0x4B7480 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 0..999 (signed compares: below 0 gives 0,
    above 999 gives 999). AddToValueA takes it on the player's first value (it checks the player); then the word at +8 of the
@@ -374,7 +370,7 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
    record address in eax after its last computation, so the result is 0x7D1B68 + 0x90 * p. */
 uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
 {
-    int32_t amount = g_clampedAddendB;
+    int32_t amount = CStatistic::ClampedAddendB();
     if (amount < 0)
         amount = 0;
     else if (amount > 999)
@@ -422,14 +418,13 @@ uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t
 }
 
 /* the global int of SubtractClampedAmount (its name is not known) */
-#define g_clampedSubtrahend GAME_VAR(int32_t, 0x007955D0)
 
 /* 0x4B7500 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 1..999 (signed compares, as the original);
    SubtractFromValueA takes it off the player's first value. The eax left by 0x4B77A0 is the return value: the player when the
    player is outside 1..count (the callee leaves before the record), else the record address 0x7D1B68 + 0x90 * p. */
 uint32_t game::statistics::CStatistic::SubtractClampedAmount(uint32_t player)
 {
-    int32_t amount = g_clampedSubtrahend;
+    int32_t amount = CStatistic::ClampedSubtrahend();
     if (amount < 1)
         amount = 1;
     else if (amount > 999)
@@ -843,11 +838,10 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 
 /* the record fields of the statistic of a player: STAT_I(record, offset) */
 #define STAT_I(rec, off)  (*(int *)((rec) + (off)))
-#define g_statDivisor     GAME_VAR(int, 0x0079F3B0) /* the divisor of the statistic (1000 when not positive) */
 
 /* 0x4b9ce0: the statistic of player p (1-based) in the record at `rec` (this = the record of p, at base + 4 + 0x1128 * p).
    The value is +0x1124 when that is positive, 0x100 when +0xBA0 is 0x100, otherwise a weighted sum of the record's values
-   (over g_statDivisor), the player's +0xBA0, and 30 times the least of 12 building counts, clamped in steps. The value is
+   (over StatDivisor()), the player's +0xBA0, and 30 times the least of 12 building counts, clamped in steps. The value is
    then scaled in the game type 3, and the record keeps the maxima of +0x1070 and +0x1074. */
 void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
 {
@@ -863,7 +857,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
                     game::ai::CAIMain::Current()->IsActive() && game::ai::CAIMain::AiPlayerValue(player) >= 2;
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;
 
-        int div  = g_statDivisor > 0 ? g_statDivisor : 1000;
+        int div  = CStatistic::StatDivisor() > 0 ? CStatistic::StatDivisor() : 1000;
         int least = S4R_CBuildingLists_CountOf(&CBuildingLists::Instance(), player, 0x40, 1);
         for (int k = 0x41; k <= 0x4B; k++) {
             int b = S4R_CBuildingLists_CountOf(&CBuildingLists::Instance(), player, k, 1);
@@ -1021,8 +1015,8 @@ void CC_THISCALL S4R_Statistic_Update(char *self)
     S4R_Statistic_UpdateLand(self);
     S4R_Statistic_UpdateValues(self);
     S4R_Statistic_UpdatePlayers(self);
-    if (CGameSettings::Current()->m_2c0 > 0 && !g_statSnapshotDone) {
-        g_statSnapshotDone = 1;
+    if (CGameSettings::Current()->m_2c0 > 0 && !CStatistic::StartValuesCopiedFlag()) {
+        CStatistic::StartValuesCopiedFlag() = 1;
         for (int i = 0; i < 9; i++)
             memcpy((char *)self + 0x107C + 0x1128 * i, (char *)self + 0xA08 + 0x1128 * i, 0x2B * 4);
     }

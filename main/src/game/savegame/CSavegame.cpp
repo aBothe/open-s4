@@ -39,6 +39,7 @@
 #include "s4.h"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
+#include "game/savegame/SaveGroups.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -60,9 +61,6 @@ using msvc6::MsvcString;
 #define VTBL_CUserLogoChunk          ((const void *)0x005D9914)
 
 
-#define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
-#define g_saveProgress    GAME_VAR(int, 0x006548CC)
-#define g_7b8b60          GAME_VAR(int, 0x007B8B60)
 #define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 
 namespace game::savegame {
@@ -115,7 +113,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
-    w.WriteObject(0x86, 0, g_pGroups, "GROUPS", 0);
+    w.WriteObject(0x86, 0, game::savegame::SaveGroups::Current(), "GROUPS", 0);
     reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->Construct();
     l->tradersAlive = true;
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);
@@ -173,8 +171,8 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
 {
     BBSupportTracePrintF(1, "Saving %s...", name->CStr());
     bool ok         = true;
-    g_7b8b60        = 0;
-    g_saveProgress  = 0x14;
+    game::savegame::SaveGameWriter::ProgressDone()  = 0;
+    game::savegame::SaveGameWriter::ProgressTotal() = 0x14;
     game::savegame::SaveGameWriter::SetProgress(0);
     MsvcString path;
     path.InitEmpty();

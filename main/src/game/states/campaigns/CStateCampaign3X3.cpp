@@ -153,13 +153,13 @@ CStateCampaign3X3::CStateCampaign3X3(int)
 {
     /* the game's vtable 0x005D8B38 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8B38;
-    g_campaignMenu_7B44F0 = 8;
-    g_campaignProgress(1) = S4R_GetCampaignProgress(1);
-    g_campaignProgress(2) = S4R_GetCampaignProgress(2);
-    g_campaignProgress(3) = S4R_GetCampaignProgress(3);
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = 8;
+    ::game::states::campaigns::SCampaignMenuState::Progress(1) = S4R_GetCampaignProgress(1);
+    ::game::states::campaigns::SCampaignMenuState::Progress(2) = S4R_GetCampaignProgress(2);
+    ::game::states::campaigns::SCampaignMenuState::Progress(3) = S4R_GetCampaignProgress(3);
     Open();
-    S4R_Log("three races campaign state created, progress %d %d %d", g_campaignProgress(1), g_campaignProgress(2),
-            g_campaignProgress(3));
+    S4R_Log("three races campaign state created, progress %d %d %d", ::game::states::campaigns::SCampaignMenuState::Progress(1), ::game::states::campaigns::SCampaignMenuState::Progress(2),
+            ::game::states::campaigns::SCampaignMenuState::Progress(3));
 }
 
 CStateCampaign3X3::~CStateCampaign3X3() { engine::IGuiEngine::Current()->CloseDialog(DLG_CAMPAIGN_3X3); }
@@ -223,9 +223,9 @@ void CC_CDECL S4R_InitCampaign3X3Dialog()
     SetDialog8Text(0x7FC, 0x811); /* row 0: Romans */
     SetDialog8Text(0x7FD, 0x812);
     SetDialog8Text(0x7FE, 0x813);
-    EnableMissions(g_campaignProgress(1), 0x7FD, 0x7FE);
-    EnableMissions(g_campaignProgress(3), 0x7FA, 0x7FB);
-    EnableMissions(g_campaignProgress(2), 0x7F7, 0x7F8);
+    EnableMissions(::game::states::campaigns::SCampaignMenuState::Progress(1), 0x7FD, 0x7FE);
+    EnableMissions(::game::states::campaigns::SCampaignMenuState::Progress(3), 0x7FA, 0x7FB);
+    EnableMissions(::game::states::campaigns::SCampaignMenuState::Progress(2), 0x7F7, 0x7F8);
 }
 
 bool CC_CDECL S4R_Campaign3X3DialogProc(int event, int ctrl, int param)

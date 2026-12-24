@@ -52,7 +52,7 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define MD2C_CAMPAIGN_13        0x13
 #define MD2C_CAMPAIGN_14        0x14
 #define MD2C_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc       /* 0x540420 */
-#define MD2C_INIT_TEXT_FIRST    0x18                           /* the value of g_campaignMenu_7B44F0 stored by the ctor */
+#define MD2C_INIT_TEXT_FIRST    0x18                           /* the value of ::game::states::campaigns::SCampaignMenuState::MenuId() stored by the ctor */
 
 
 /* the click events of controls 0x722..0x736 (index = control - 0x720): type and wParam. The back button is 0x722. */
@@ -99,7 +99,7 @@ CStateMD2Campaigns::CStateMD2Campaigns(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD2::Current()->ShowStartScreen(MD2C_DLG, (int)(uintptr_t)MD2C_PROC);
-    g_campaignMenu_7B44F0 = MD2C_INIT_TEXT_FIRST;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = MD2C_INIT_TEXT_FIRST;
     CStateMD2Campaigns::ProgressCamp11() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_11);
     CStateMD2Campaigns::ProgressCamp13() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_13);
     CStateMD2Campaigns::ProgressCamp12() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_12);
@@ -272,7 +272,7 @@ bool CC_CDECL CStateMD2Campaigns::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -280,7 +280,7 @@ bool CC_CDECL CStateMD2Campaigns::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

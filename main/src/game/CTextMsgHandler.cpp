@@ -41,12 +41,6 @@ using game::SMessageVector;
 using game::CTextMsgHandler;
 using game::SGameMessage;
 
-#define g_maxMessages  GAME_VAR(unsigned, 0x0065DCA0)
-#define g_msgDuration  GAME_VAR(int, 0x007D20C8)  /* the shown time, halved into the message's timer */
-#define g_msgTickCount GAME_VAR(int, 0x007D2728)
-#define g_msgArray     ((int *)0x007D20E8)        /* {text pointer, classification} per visible message */
-#define g_cfgSection   ((const char *)0x0065DE70) /* "WARNINGMSG_CLASSIFICATION" */
-#define g_keyTable     ((const char *const *)0x005EABD4) /* {key name, ?} per text id */
 
 static_assert(sizeof(SGameMessage) == 0x24, "SGameMessage layout");
 
@@ -86,7 +80,7 @@ static SGameMessage *NewMessage(int textId, int param)
 
 static int HalfDuration()
 {
-    int d = g_msgDuration;
+    int d = CTextMsgHandler::MsgDuration();
     return (d - (d >> 31)) >> 1;
 }
 
@@ -115,11 +109,11 @@ const char *CTextMsgHandler::GetKey(unsigned textId)
 {
     if (textId >= 0xEFC)
         return (const char *)0x005F4350; /* "<INVALID>" */
-    return *(const char *const *)((const char *)g_keyTable + textId * 8);
+    return *(const char *const *)((const char *)KeyTable() + textId * 8);
 }
 
 /* 0x4F3230 (cdecl, one argument: the key name; ret 0; returns the text id of the first key equal to the name, else -1). The
-   listing compares the name with each key of g_keyTable (the 0xEFC records of GetKey) byte by byte; the original's two loops
+   listing compares the name with each key of KeyTable() (the 0xEFC records of GetKey) byte by byte; the original's two loops
    (the first 0x77E records, then the rest) are one search, and the id found is the record's index (the dword before the key,
    which equals the index in all 0xEFC records). A NULL or empty name gives -1 at once. */
 int CTextMsgHandler::TextIdByKey(const char *name)
@@ -165,9 +159,9 @@ unsigned CTextMsgHandler::LowestFlag(unsigned v)
 bool CTextMsgHandler::Classify(const char *key, int *cls)
 {
     CConfigManager *cfg = config::CConfigManager::Current();
-    if (!((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(cfg, 11))(cfg, g_cfgSection, key))
+    if (!((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(cfg, 11))(cfg, CfgSection(), key))
         return false;
-    int v = cfg->GetInt(g_cfgSection, key, 0);
+    int v = cfg->GetInt(CfgSection(), key, 0);
     if (cls) {
         if ((v & 0x1000000) == 0x1000000)
             *cls = 0xA8;
@@ -206,7 +200,7 @@ bool CTextMsgHandler::IsDuplicate(const SGameMessage *m)
 /* 0x4F5850 */
 void CTextMsgHandler::Add(SGameMessage *m)
 {
-    if (VecSize() >= g_maxMessages) {
+    if (VecSize() >= MaxMessages()) {
         FreeMessage(*SMessageVector::Instance().first);
         EraseAt(SMessageVector::Instance().first);
     }
@@ -435,9 +429,9 @@ void CTextMsgHandler::Activate(int index)
 /* 0x4F63B0 */
 void CTextMsgHandler::SetMaxMessages(unsigned n)
 {
-    if (g_maxMessages == n)
+    if (MaxMessages() == n)
         return;
-    g_maxMessages = n;
+    MaxMessages() = n;
     if (VecSize() < n)
         return;
     SGameMessage **it = SMessageVector::Instance().first;
@@ -446,7 +440,7 @@ void CTextMsgHandler::SetMaxMessages(unsigned n)
     for (;;) {
         if (!SMessageVector::Instance().first)
             return;
-        if (VecSize() <= g_maxMessages)
+        if (VecSize() <= MaxMessages())
             return;
         FreeMessage(*it);
         EraseAt(it);
@@ -486,8 +480,8 @@ void CTextMsgHandler::Refresh(int force, int byte2)
         cur = it;
         if (!m->hidden) {
             const char *t = m->text ? m->text : resources::CTextManager::Current()->GetText(m->textId);
-            g_msgArray[count * 2]     = (int)(intptr_t)t;
-            g_msgArray[count * 2 + 1] = m->cls;
+            MsgArray()[count * 2]     = (int)(intptr_t)t;
+            MsgArray()[count * 2 + 1] = m->cls;
             count++;
         }
     }
@@ -512,8 +506,8 @@ bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
         Activate((int)ev->wParam);
         return true;
     case 0x15:
-        if (++g_msgTickCount >= 0x14) {
-            g_msgTickCount = 0;
+        if (++MsgTickCount() >= 0x14) {
+            MsgTickCount() = 0;
             Age();
         }
         return false;

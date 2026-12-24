@@ -11,6 +11,7 @@
  * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
  */
 #include "s4.h"
+#include "addons/SStartScreens.hpp"
 #include "util/GameHeap.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/ISoundEngine.hpp"
@@ -52,9 +53,9 @@ CStateVideo::CStateVideo(int index)
         game_delete(gui);
         engine::IGuiEngine::Current() = NULL;
     }
-    if (g_pStartScreensGuiSet) {
-        game_delete(g_pStartScreensGuiSet);
-        g_pStartScreensGuiSet = NULL;
+    if (::addons::SStartScreens::GuiSet()) {
+        game_delete(::addons::SStartScreens::GuiSet());
+        ::addons::SStartScreens::GuiSet() = NULL;
     }
     m_index = index;
     resources::CSoundManager::Current()->StopMusic();

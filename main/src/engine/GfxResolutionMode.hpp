@@ -1,6 +1,6 @@
 /*
  * GfxResolutionMode.hpp - the resolution index of the GAMESETTINGS "Screenmode" entry.
- * The index selects a row of the game's resolution table g_resolutions (0x00665B40 in S4_Main.exe, 8 bytes per row,
+ * The index selects a row of the game's resolution table game::CGameStateHandler::Resolutions() (0x00665B40 in S4_Main.exe, 8 bytes per row,
  * read from the file: 640x480, 800x600, 1024x768, 1280x1024, 1600x1200). Row 1 (800x600) is the menus' mode.
  */
 #ifndef S4R_ENGINE_GFXRESOLUTIONMODE_HPP

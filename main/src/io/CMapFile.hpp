@@ -91,6 +91,11 @@ struct MapFileSub {
 namespace io {
 class CMapFile {
 public:
+    /* the shared nil nodes of the two trees and their reference counts (VC6 _Tree): 0x6829C0 / 0x6829B8 and 0x6829BC / 0x6829B4 */
+    static io::MapNode *&Nil1() { return GAME_VAR(io::MapNode *, 0x006829C0); }
+    static int &NilCount1() { return GAME_VAR(int, 0x006829BC); }
+    static io::MapNode *&Nil2() { return GAME_VAR(io::MapNode *, 0x006829B8); }
+    static int &NilCount2() { return GAME_VAR(int, 0x006829B4); }
     const void *vptr;          /* +0x00 */
     uint8_t     closed;        /* +0x04: cleared by Close */
     uint8_t     isOpen;        /* +0x05: set by Open, cleared by Close */

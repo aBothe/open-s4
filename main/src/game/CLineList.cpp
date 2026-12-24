@@ -7,13 +7,13 @@
 
 using game::CLineList;
 
-/* 0x539010 (thiscall, no arguments; ret 0): every line becomes the empty text g_emptyText (copied with its NUL), the
+/* 0x539010 (thiscall, no arguments; ret 0): every line becomes the empty text engine::IGuiEngine::EmptyText() (copied with its NUL), the
    count becomes 0 and the anchor -1. Returns true. */
 bool CLineList::Reset()
 {
-    const size_t emptyBytes = __builtin_strlen(g_emptyText) + 1;
+    const size_t emptyBytes = __builtin_strlen(engine::IGuiEngine::EmptyText()) + 1;
     for (int32_t i = 0; i < kMaxLines; ++i)
-        __builtin_memcpy(Line(i), g_emptyText, emptyBytes);
+        __builtin_memcpy(Line(i), engine::IGuiEngine::EmptyText(), emptyBytes);
     count  = 0;
     anchor = -1;
     return true;

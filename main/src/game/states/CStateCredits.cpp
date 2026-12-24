@@ -165,7 +165,7 @@ Lbb5:
         gui->SetText(DLG_CREDITS_4, 0x81D, resources::CTextManager::Current()->GetText(Row(CStateCredits::Dialog4Reset()).id81D));
     } else {
         gui->SetFontTemplate(DLG_CREDITS_4, 0x81C, 0x10);
-        gui->SetText(DLG_CREDITS_4, 0x81D, g_emptyText);
+        gui->SetText(DLG_CREDITS_4, 0x81D, engine::IGuiEngine::EmptyText());
     }
     if (Row(CStateCredits::Dialog4Reset()).id81E > 0)
         gui->SetText(DLG_CREDITS_4, 0x81E, resources::CTextManager::Current()->GetText(Row(CStateCredits::Dialog4Reset()).id81E));

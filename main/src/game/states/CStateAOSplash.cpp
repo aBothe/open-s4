@@ -9,6 +9,8 @@
  * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
  */
 #include "s4.h"
+#include "addons/SStartScreens.hpp"
+#include "util/SAppGlobals.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -55,8 +57,8 @@ void CStateAOSplash::Open()
 {
     S4R_LoadStartScreensGuiSet();
     if (!engine::IGuiEngine::Current()) {
-        if (!CreateGui(g_pStartScreensGuiSet)) {
-            util::ShowMessage(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
+        if (!CreateGui(::addons::SStartScreens::GuiSet())) {
+            util::ShowMessage(util::SAppGlobals::MainWindow(), "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
                         "S4", MB_ICONWARNING);
             crt_exit(0);
         }

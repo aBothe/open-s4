@@ -84,7 +84,7 @@ CGameState *CC_CDECL CStateXMD3Briefing::Create(int param) { return new CStateXM
    the error dialog (0x14) over it */
 static void ShowMissionCd3Error(const char *text)
 {
-    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    MSVCP60_Assign(::game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(XMD3B_DLG);
     ::addons::CMissionCD3::Current()->ShowMainScreen(0, (int)(uintptr_t)XMD3B_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
@@ -247,7 +247,7 @@ void CC_CDECL CStateXMD3Briefing::InitDialog()
     engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE_HIDDEN, false);
-    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, g_emptyText);
+    engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
 }
 
 /* 0x549870: the dialog 1 procedure of the Mission CD 3 briefing. Open (0): InitDialog. Hover (1): the sound by bit 16. Wheel
@@ -267,7 +267,7 @@ bool CC_CDECL CStateXMD3Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -275,7 +275,7 @@ bool CC_CDECL CStateXMD3Briefing::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;
@@ -310,7 +310,7 @@ bool CC_CDECL CStateXMD3Briefing::DialogProc(int event, int ctrl, int param)
                 engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, ::game::states::campaigns::CStateBriefing::PictureText().CStr());
                 engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE, true);
             } else {
-                engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, g_emptyText);
+                engine::IGuiEngine::Current()->SetText(XMD3B_DLG, XMD3B_TEXT_CTRL_PICTURE, engine::IGuiEngine::EmptyText());
                 engine::IGuiEngine::Current()->SetControlVisibility(XMD3B_DLG, XMD3B_CTRL_IMAGE, false);
             }
             break;

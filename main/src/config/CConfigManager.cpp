@@ -204,7 +204,7 @@ void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings()
    branch for out == &g_playerNameW is left to the library's assign: no caller passes the global. */
 MsvcWString *CC_CDECL CConfigManager::CopyPlayerName(MsvcWString *out)
 {
-    const MsvcWString *name = g_playerNameW;
+    const MsvcWString *name = CConfigManager::PlayerNameW();
     out->allocator          = name->allocator;
     out->ptr                = NULL;
     out->len                = 0;
@@ -223,7 +223,7 @@ MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(MsvcWString *out)
 /* 0x4E90A0 - the player name (by value; destroyed here, as the callee does in VC6) */
 void CC_CDECL S4R_SetPlayerName(MsvcWString name)
 {
-    MSVCP60_WAssignStr(g_playerNameW, &name, 0, MSVCP60_Wnpos);
+    MSVCP60_WAssignStr(CConfigManager::PlayerNameW(), &name, 0, MSVCP60_Wnpos);
 
     const wchar_t *w = name.ptr ? name.ptr : MsvcWString_Nullstr;
     char           buf[256];
@@ -244,7 +244,7 @@ void CC_CDECL S4R_SetPlayerName(MsvcWString name)
 void CC_CDECL S4R_LoadAINames()
 {
     int i = 0;
-    for (MsvcWString *dst = g_aiNamesW; dst < g_aiNamesWEnd; dst++) {
+    for (MsvcWString *dst = CConfigManager::AiNames(); dst < CConfigManager::AiNamesEnd(); dst++) {
         char key[64];
         crt_sprintf(key, "Player%d", ++i);
 
@@ -325,18 +325,18 @@ void CC_CDECL S4R_ReadSettings()
 
     S4R_LoadAINames();
 
-    ReadUrl(g_helpUrlEnglish, "WEB", "HelpURLenglish", g_helpUrlEnglish,
+    ReadUrl(CConfigManager::HelpUrlEnglish(), "WEB", "HelpURLenglish", CConfigManager::HelpUrlEnglish(),
             "GameSettings.cpp: No 'HelpURLenglish' given! Check 'Web.cfg'!");
-    ReadUrl(g_normUrlEnglish, "WEB", "NormURLenglish", g_normUrlEnglish,
+    ReadUrl(CConfigManager::NormUrlEnglish(), "WEB", "NormURLenglish", CConfigManager::NormUrlEnglish(),
             "GameSettings.cpp: No 'm_strNormURLenglish' given! Check 'Web.cfg'!");
-    ReadUrl(g_helpUrlGerman, "WEB", "HelpURLgerman", g_helpUrlGerman,
+    ReadUrl(CConfigManager::HelpUrlGerman(), "WEB", "HelpURLgerman", CConfigManager::HelpUrlGerman(),
             "GameSettings.cpp: No 'm_strHelpURLgerman' given! Check 'Web.cfg'!");
-    ReadUrl(g_normUrlGerman, "WEB", "NormURLgerman", g_normUrlGerman,
+    ReadUrl(CConfigManager::NormUrlGerman(), "WEB", "NormURLgerman", CConfigManager::NormUrlGerman(),
             "GameSettings.cpp: No 'm_strNormURLgerman' given! Check 'Web.cfg'!");
-    ReadUrl(g_manualUrl, "MISCDATA1", "ManualURL", g_manualUrl,
+    ReadUrl(CConfigManager::ManualUrl(), "MISCDATA1", "ManualURL", CConfigManager::ManualUrl(),
             "GameSettings.cpp: No 'm_strManualURL' given! Check 'Web.cfg'!");
     /* bug of the original kept: the TipsURL check tests the manual URL */
-    ReadUrl(g_tipsUrl, "MISCDATA1", "TipsURL", g_manualUrl, "GameSettings.cpp: No 'TipsURL' given! Check 'Web.cfg'!");
+    ReadUrl(CConfigManager::TipsUrl(), "MISCDATA1", "TipsURL", CConfigManager::ManualUrl(), "GameSettings.cpp: No 'TipsURL' given! Check 'Web.cfg'!");
 
     S4R_SaveGameSettings();
     S4R_Log("settings read: player \"%s\", fullscreen %d, %dx%d", name.ptr ? name.ptr : "", ::config::CConfigManager::Fullscreen(),

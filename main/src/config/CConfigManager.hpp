@@ -60,6 +60,19 @@ public:
     /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (g_playerNameW at 0x7B8D00,
        set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
     static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);
+    /* the player's name (wide), set by S4R_SetPlayerName (CConfigManager.cpp) */
+    static msvc6::MsvcWString *PlayerNameW() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8D00); }
+    /* [9]: "(AI) " + AINAMES.Player1..9 (16-byte entries); AiNamesEnd() is the end of the table */
+    static msvc6::MsvcWString *AiNames() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8BA8); }
+    static msvc6::MsvcWString *AiNamesEnd() { return reinterpret_cast<msvc6::MsvcWString *>(0x007B8C38); }
+    /* the URLs read from Web.cfg and MISCDATA1 (ReadUrl in CConfigManager.cpp); the strings at 0x7B8C38 and 0x7B8C98 etc.
+       are the same memory as the lobby's TextA..TextD (game/states/lobby/CStateLobbyMultiplayerType.hpp) */
+    static msvc6::MsvcString *HelpUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C38); }
+    static msvc6::MsvcString *NormUrlEnglish() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8B88); }
+    static msvc6::MsvcString *HelpUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8C98); }
+    static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8CF0); }
+    static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E10); }
+    static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E50); }
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
     {
         ((void (CC_THISCALL *)(CConfigManager *, const char *, unsigned, char **))VFUNC(this, 2))(this, sec, argc, argv);

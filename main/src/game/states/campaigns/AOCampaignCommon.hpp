@@ -9,9 +9,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
-
-/* the menu id of the screen (the Mission CD and Add-On campaign screens all set it) */
-#define g_aoCampaignMenu GAME_VAR(int, 0x007B44F0)
+#include "game/states/campaigns/SCampaignMenuState.hpp"
 
 namespace game::states::addons {
 namespace aocampaign {

@@ -18,6 +18,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/states/CStateMainMenu.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6.h"
 #include "game/GameState.hpp"
@@ -81,7 +82,7 @@ static void RefreshGui()
 
 static void CloseScreenDialog()
 {
-    engine::IGuiEngine::Current()->CloseDialog(g_currentDialog);
+    engine::IGuiEngine::Current()->CloseDialog(::game::states::menus::CStateMainMenu::CurrentDialog());
 }
 
 static void ShowMainScreenNone()
@@ -255,7 +256,7 @@ static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
 {
     CStateMDRandomMapParameters::NetErrorShown() = 0;
     engine::IGuiEngine::Current()->CloseDialog(ERROR_DIALOG);
-    ::addons::CMissionCD::Current()->ShowStartScreen(g_currentDialog, (int)(uintptr_t)ADDR_DIALOG_PROC);
+    ::addons::CMissionCD::Current()->ShowStartScreen(::game::states::menus::CStateMainMenu::CurrentDialog(), (int)(uintptr_t)ADDR_DIALOG_PROC);
     self->Open();
     SendEventOf(EVT_LEAVE);
     return true;
@@ -304,7 +305,7 @@ static bool HandleStart(CStateMDRandomMapParameters *self)
     CStateMDRandomMapParameters::NetErrorShown() = 1;                         /* 0x4DB45A */
     S4R_Trace((const char *)ADDR_TRACE_NET_ERROR); /* 0x4DB461: the trace line (0x4F69B0) */
     const char *text = ::resources::CTextManager::Current()->GetText(TEXT_NET_ERROR);   /* 0x4DB466: slot 1 of the text table */
-    g_networkErrorText->Assign(text, (unsigned)strlen(text));   /* 0x4DB49B-0x4DB4BD: the string of the error box */
+    ::game::SErrorDialogText::Text()->Assign(text, (unsigned)strlen(text));   /* 0x4DB49B-0x4DB4BD: the string of the error box */
     CloseScreenDialog();                           /* 0x4DB4CE */
     ShowMainScreenNone();                          /* 0x4DB4DA */
     engine::IGuiEngine::Current()->OpenDialog(ERROR_DIALOG, (GuiDialogProc)(uintptr_t)ADDR_ERROR_DIALOG_PROC);   /* 0x4DB4F2 */
@@ -531,7 +532,7 @@ static bool HandleGenerate(CStateMDRandomMapParameters *self)
         game_delete(tmp);
     }
     ::game::CGameSettings::Current() = old;          /* 0x4DBB09: the old pointer is put back */
-    engine::IGuiEngine::Current()->SetImages(g_currentDialog, GUI_CTRL_PREVIEW_SET, 0x1E, 0x1E);   /* 0x4DBB0E */
+    engine::IGuiEngine::Current()->SetImages(::game::states::menus::CStateMainMenu::CurrentDialog(), GUI_CTRL_PREVIEW_SET, 0x1E, 0x1E);   /* 0x4DBB0E */
     return true;
 }
 

@@ -21,9 +21,7 @@
 #include "game/SGfxFileEntry.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/CFileCheckState.hpp"
-
-#define g_configFileTable ((const SConfigFileEntry *)0x005DB980)
-#define g_gfxFileTable    ((const SGfxFileEntry *)0x005DBA40)
+#include "game/InstallationTables.hpp"
 
 /* 0x4e14e0 */
 bool CC_CDECL S4R_CheckConfigFile(const char *name, int flags)
@@ -45,7 +43,7 @@ bool CC_CDECL S4R_CheckGfxFile(int index, int flags)
 bool CC_CDECL S4R_CheckConfigFiles(int flags)
 {
     bool ok = true;
-    for (const SConfigFileEntry *e = g_configFileTable; e->name; e++)
+    for (const SConfigFileEntry *e = game::InstallationTables::ConfigFiles(); e->name; e++)
         ok &= S4R_CheckConfigFile(e->name, e->flags | flags);
     return ok;
 }
@@ -54,7 +52,7 @@ bool CC_CDECL S4R_CheckConfigFiles(int flags)
 bool CC_CDECL S4R_CheckGfxFiles(int flags)
 {
     bool ok = true;
-    for (const SGfxFileEntry *e = g_gfxFileTable; e->index >= 0; e++)
+    for (const SGfxFileEntry *e = game::InstallationTables::GfxFiles(); e->index >= 0; e++)
         ok &= S4R_CheckGfxFile(e->index, e->flags | flags);
     return ok;
 }

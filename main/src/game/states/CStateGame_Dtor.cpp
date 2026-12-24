@@ -8,6 +8,7 @@
 
 /* CStateGame_Dtor.cpp - CStateGame's scalar deleting destructor */
 #include "s4.h"
+#include "addons/SStartScreens.hpp"
 #include "msvc6_ehvec.h"
 #include "msvc6_string.h"
 #include "game/CGameSettings.hpp"
@@ -87,9 +88,9 @@ void CStateGame::ReleaseGuiObjects()
         game_delete(gui);
         ::engine::IGuiEngine::Current() = nullptr;
     }
-    if (g_pStartScreensGuiSet != nullptr) {
-        game_delete(g_pStartScreensGuiSet);
-        g_pStartScreensGuiSet = nullptr;
+    if (::addons::SStartScreens::GuiSet() != nullptr) {
+        game_delete(::addons::SStartScreens::GuiSet());
+        ::addons::SStartScreens::GuiSet() = nullptr;
     }
 }
 

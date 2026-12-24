@@ -41,7 +41,7 @@ void CStateLoadType::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOAD
 
 bool CStateLoadType::Run()
 {
-    RenderMenu(g_loadTypeRenderInit, g_loadTypeLastRender);
+    RenderMenu(::game::savegame::LoadMenuGlobals::TypeRenderInit(), ::game::savegame::LoadMenuGlobals::TypeLastRender());
     return true;
 }
 

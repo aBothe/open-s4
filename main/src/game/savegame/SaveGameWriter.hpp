@@ -29,6 +29,10 @@ public:
     /* 0x55E400 (cdecl, one argument: the percent; ret 0): the save's progress bar (dialog 0x21, control 0x39F), then the GUI and the
        frame are rendered and shown. Used by WriteSection and by CSavegame's part steps. */
     static void SetProgress(int32_t percent);
+    /* the progress counters of a save: the number of steps (0x6548CC, at least 1; CSavegame sets 0x14) and the steps done
+       (0x7B8B60, reset to 0 by CSavegame; WriteSection counts it up and sets the percent from both) */
+    static int &ProgressTotal() { return GAME_VAR(int, 0x006548CC); }
+    static int &ProgressDone() { return GAME_VAR(int, 0x007B8B60); }
     bool SaveCurrent();                                           /* 0x4E7270: CURRENT (chunk 0x84) */
     bool SaveWorld();                                             /* 0x4025C0: WORLD (chunks 0xD2 ... 0xD1, 0xCC) */
     void SaveGeneral();                                           /* 0x4E6E90: GENERAL (chunk 0x82) */

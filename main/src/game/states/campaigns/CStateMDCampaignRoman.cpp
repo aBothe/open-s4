@@ -32,7 +32,7 @@ using ::game::states::addons::CStateMDCampaignRoman;
 #define MD_ROMAN_DLG            1       /* the Roman campaign screen in the Mission CD start screens */
 #define MD_ROMAN_PROC           ((GuiDialogProc)&CStateMDCampaignRoman::DialogProc) /* 0x545D90 */
 #define MD_ROMAN_CAMPAIGN       5       /* the campaign number of the Romans (the progress and the briefing's param) */
-#define MD_ROMAN_MENU_ID        0x0E    /* g_campaignMenu_7B44F0 while this screen is open */
+#define MD_ROMAN_MENU_ID        0x0E    /* ::game::states::campaigns::SCampaignMenuState::MenuId() while this screen is open */
 #define MD_ROMAN_PROGRESS_SLOTS 4       /* missions 2..5 are enabled by progress 1..4 */
 #define CMD_MD_ROMAN_MISSION    0x1B60  /* wParam = mission 0..4: pushes the briefing (CStateMDBriefing) */
 #define CMD_MD_ROMAN_BACK       0x1B61  /* back to the campaigns menu (Esc sends it too) */
@@ -69,7 +69,7 @@ CStateMDCampaignRoman::CStateMDCampaignRoman(int)
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ROMAN_DLG, (int)(uintptr_t)MD_ROMAN_PROC);
-    g_campaignMenu_7B44F0 = MD_ROMAN_MENU_ID;
+    ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_ROMAN_MENU_ID;
     CStateMDCampaignRoman::Progress() = S4R_GetCampaignProgress(MD_ROMAN_CAMPAIGN);
     S4R_Log("mission cd roman campaign state created, progress %d", CStateMDCampaignRoman::Progress());
     Open();
@@ -169,7 +169,7 @@ bool CC_CDECL CStateMDCampaignRoman::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(g_emptyText);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -177,7 +177,7 @@ bool CC_CDECL CStateMDCampaignRoman::DialogProc(int event, int ctrl, int param)
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(g_emptyText);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

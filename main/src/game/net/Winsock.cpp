@@ -13,9 +13,9 @@
  * S4R_HasWinsock2 (0x57e5d0) replaces the loader; the procedures are looked up in the same order.
  */
 #include "s4.h"
+#include "game/net/SWinsockLibrary.hpp"
 
 /* the procedure pointers (the original's globals; only the network code reads them) */
-#define g_ws_module             g_hWinsock
 #define g_ws_WSACleanup            GAME_VAR(FARPROC, 0x00A32450)
 #define g_ws_WSAGetLastError       GAME_VAR(FARPROC, 0x00A31C20)
 #define g_ws_inet_addr             GAME_VAR(FARPROC, 0x00A32588)
@@ -62,7 +62,7 @@ bool CC_CDECL S4R_HasWinsock2()
             return false;
         }
     }
-    g_ws_module = module;
+    game::net::SWinsockLibrary::Module() = module;
 
     if (!S4R_WinsockProc(&g_ws_WSACleanup, module, "WSACleanup", "Error getting WSACleanup!"))
         return false;
@@ -110,8 +110,9 @@ bool CC_CDECL S4R_HasWinsock2()
 /* 0x57e9a0 - FreeLibrary of the Winsock handle, then the handle is cleared (called by CGameStateHandler::Shutdown) */
 void CC_CDECL S4R_UnloadWinsock()
 {
-    if (g_hWinsock) {
-        FreeLibrary(g_hWinsock);
-        g_hWinsock = NULL;
+    HMODULE &module = game::net::SWinsockLibrary::Module();
+    if (module) {
+        FreeLibrary(module);
+        module = NULL;
     }
 }

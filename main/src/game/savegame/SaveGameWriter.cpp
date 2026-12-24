@@ -6,6 +6,7 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
@@ -205,9 +206,9 @@ void SaveGameWriter::SaveGeneral()
     obj.f08 = GF(uint32_t, 0x2B4);
     obj.f0c = GF(uint32_t, 0x2B8);
     obj.f10 = GF(uint32_t, 0x290);
-    obj.f14 = g_versionMajor;
-    obj.f18 = g_versionMinor;
-    obj.f1c = g_versionBuild;
+    obj.f14 = util::SAppGlobals::VersionMajor();
+    obj.f18 = util::SAppGlobals::VersionMinor();
+    obj.f1c = util::SAppGlobals::VersionBuild();
     obj.f20 = *(const uint32_t *)(A + 8);
 
     CopyWide(obj.name, 32, GF(const wchar_t *, 0x04));

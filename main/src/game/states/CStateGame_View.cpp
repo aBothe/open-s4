@@ -167,15 +167,14 @@ void CStateGame::ZoomDown(int steps)
 
 /* 0x4CA9B0: +0xB4 / +0xB8 are the border scroll directions set by the mouse position (x: 2 = right, other
    non-zero = left; y: 4 = down, other non-zero = up); the speed is the setting at 0x7B8D78 */
-#define g_scrollSpeed ::config::CConfigManager::ScrollStep()
 void CStateGame::BorderScroll()
 {
     int dx = *(int *)((char *)this + 0xB4);
     int dy = *(int *)((char *)this + 0xB8);
     if (dx)
-        ViewX() += (dx == 2) ? g_scrollSpeed : -g_scrollSpeed;
+        ViewX() += (dx == 2) ? ::config::CConfigManager::ScrollStep() : -::config::CConfigManager::ScrollStep();
     if (dy)
-        ViewY() += (dy == 4) ? g_scrollSpeed : -g_scrollSpeed;
+        ViewY() += (dy == 4) ? ::config::CConfigManager::ScrollStep() : -::config::CConfigManager::ScrollStep();
     UpdateView();
 }
 

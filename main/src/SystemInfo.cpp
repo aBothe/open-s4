@@ -9,26 +9,14 @@
  * SystemInfo.cpp - the system checks of the start-up (CheckSystem in startup.cpp calls them):
  * the Windows version, the processor (CPUID vendor and features), the memory, and the trace of it all.
  * Every function documents the original address it replaces. The globals are the ones CheckSystem
- * clears (g_sysInfo, 0x7B8AD8 .. 0x7B8B33).
+ * clears (util::SSystemInfo::Block(), 0x7B8AD8 .. 0x7B8B33).
  */
 #include "s4.h"
 #include "util/MessageBox.hpp"
 #include "CpuProbe.hpp"
+#include "util/SSystemInfo.hpp"
 
 using msvc6::MsvcString;
-
-/* the system information, see s4.h (g_sysInfo_*) */
-#define g_sysInfo_platformId    GAME_VAR(DWORD, 0x007B8ADC)     /* dwPlatformId of GetVersionEx */
-#define g_sysInfo_major         GAME_VAR(DWORD, 0x007B8AE0)     /* dwMajorVersion */
-#define g_sysInfo_minor         GAME_VAR(DWORD, 0x007B8AE4)     /* dwMinorVersion */
-#define g_sysInfo_csd           (*(MsvcString *)0x007B8AE8)     /* std::string: szCSDVersion ("Service Pack n") */
-#define g_sysInfo_numCPUs       GAME_VAR(DWORD, 0x007B8B00)     /* dwNumberOfProcessors */
-#define g_sysInfo_cpuSpeed      GAME_VAR(DWORD, 0x007B8B04)     /* 4th result of the speed measurement (FUN_004e30e0) */
-#define g_sysInfo_totalPhys     GAME_VAR(DWORD, 0x007B8B08)     /* MEMORYSTATUS.dwTotalPhys */
-#define g_sysInfo_totalPage     GAME_VAR(DWORD, 0x007B8B0C)     /* MEMORYSTATUS.dwTotalPageFile (traced as "virtual") */
-#define g_sysInfo_freePhys      GAME_VAR(DWORD, 0x007B8B10)     /* MEMORYSTATUS.dwAvailPhys */
-#define g_sysInfo_freePage      GAME_VAR(DWORD, 0x007B8B14)     /* MEMORYSTATUS.dwAvailPageFile (traced as "virtual") */
-#define g_osNameTable           ((MsvcString *)0x007B8A28)      /* std::string names of the OS types, 16 bytes each */
 
 /* 0x4e36f0 - the CPUID instruction exists: EFLAGS bit 21 can be changed */
 bool CC_CDECL S4R_CpuidSupported()
@@ -83,13 +71,13 @@ uint32_t CC_CDECL S4R_CpuFeatures()
 /* 0x4e2b60 - the OS is Windows NT 4 or later (or Windows 95/98/ME at major 4), any platform but 0 */
 bool CC_CDECL S4R_IsSupportedOS()
 {
-    DWORD platform = g_sysInfo_platformId;
+    DWORD platform = util::SSystemInfo::PlatformId();
     if (platform == 2 || platform == 1)
-        return (int)g_sysInfo_major >= 4;
+        return (int)util::SSystemInfo::Major() >= 4;
     return platform != 0;
 }
 
-/* 0x4e2d70 - GetVersionEx and the derived OS type in g_sysInfo_osType (index into the names at 0x7B8A28) */
+/* 0x4e2d70 - GetVersionEx and the derived OS type in util::SSystemInfo::OsType() (index into the names at 0x7B8A28) */
 bool CC_CDECL S4R_CheckOS()
 {
     OSVERSIONINFOA osvi;
@@ -97,40 +85,40 @@ bool CC_CDECL S4R_CheckOS()
     osvi.dwOSVersionInfoSize = 0x94;
 
     if (!GetVersionExA(&osvi)) {
-        g_sysInfo_platformId = (DWORD)-1;
-        g_sysInfo_major      = (DWORD)-1;
-        g_sysInfo_minor      = (DWORD)-1;
+        util::SSystemInfo::PlatformId() = (DWORD)-1;
+        util::SSystemInfo::Major()      = (DWORD)-1;
+        util::SSystemInfo::Minor()      = (DWORD)-1;
         return false;
     }
 
-    g_sysInfo_platformId = osvi.dwPlatformId;
-    g_sysInfo_minor      = osvi.dwMinorVersion;
-    g_sysInfo_major      = osvi.dwMajorVersion;
+    util::SSystemInfo::PlatformId() = osvi.dwPlatformId;
+    util::SSystemInfo::Minor()      = osvi.dwMinorVersion;
+    util::SSystemInfo::Major()      = osvi.dwMajorVersion;
 
     unsigned len = (unsigned)strlen(osvi.szCSDVersion);
-    g_sysInfo_csd.Assign(osvi.szCSDVersion, len);
+    util::SSystemInfo::Csd().Assign(osvi.szCSDVersion, len);
 
     DWORD major = osvi.dwMajorVersion;
     DWORD minor = osvi.dwMinorVersion;
     switch (osvi.dwPlatformId) {
     case 0: /* Win32s */
-        g_sysInfo_osType = 1;
+        util::SSystemInfo::OsType() = 1;
         break;
     case 1: /* Windows 95 / 98 / ME: 4.0 with minor 0 is 95, anything later is 98/ME */
-        g_sysInfo_osType = (major > 4 || (major == 4 && minor > 0)) ? 4 : 3;
+        util::SSystemInfo::OsType() = (major > 4 || (major == 4 && minor > 0)) ? 4 : 3;
         break;
     case 2: /* Windows NT */
         if (major == 3)
-            g_sysInfo_osType = 9;
+            util::SSystemInfo::OsType() = 9;
         else if (major == 4)
-            g_sysInfo_osType = 10;
+            util::SSystemInfo::OsType() = 10;
         else if (major == 5)
-            g_sysInfo_osType = 8;
+            util::SSystemInfo::OsType() = 8;
         else
-            g_sysInfo_osType = (major <= 5) ? 0 : 7; /* 0 only for majors 0..2 here */
+            util::SSystemInfo::OsType() = (major <= 5) ? 0 : 7; /* 0 only for majors 0..2 here */
         break;
     default:
-        g_sysInfo_osType = 0;
+        util::SSystemInfo::OsType() = 0;
         break;
     }
     return true;
@@ -158,14 +146,14 @@ bool CC_CDECL S4R_CheckCPU()
 
     uint32_t speed[4];
     uint32_t *result = FUN_004e30e0_CpuSpeed(speed, 0);     /* CPU speed measurement, still original */
-    g_sysInfo_cpuSpeed = result[3];
+    util::SSystemInfo::CpuSpeed() = result[3];
 
     SYSTEM_INFO si;
     memset(&si, 0, sizeof si);
     GetSystemInfo(&si);
-    g_sysInfo_numCPUs = si.dwNumberOfProcessors;
+    util::SSystemInfo::NumCPUs() = si.dwNumberOfProcessors;
 
-    g_sysInfo_hasMMX = (char)((S4R_CpuFeatures() >> 23) & 1);
+    util::SSystemInfo::HasMMX() = (char)((S4R_CpuFeatures() >> 23) & 1);
     return true;
 }
 
@@ -175,10 +163,10 @@ bool CC_CDECL S4R_CheckMemory()
     MEMORYSTATUS ms;
     memset(&ms, 0, sizeof ms);
     GlobalMemoryStatus(&ms);
-    g_sysInfo_totalPhys = ms.dwTotalPhys;
-    g_sysInfo_freePhys  = ms.dwAvailPhys;
-    g_sysInfo_totalPage = ms.dwTotalPageFile;
-    g_sysInfo_freePage  = ms.dwAvailPageFile;
+    util::SSystemInfo::TotalPhys() = ms.dwTotalPhys;
+    util::SSystemInfo::FreePhys()  = ms.dwAvailPhys;
+    util::SSystemInfo::TotalPage() = ms.dwTotalPageFile;
+    util::SSystemInfo::FreePage()  = ms.dwAvailPageFile;
     return true;
 }
 
@@ -198,25 +186,25 @@ void CC_CDECL S4R_TraceSystemInfo()
     BBSupportTracePrintF(1, "CPU Family: %d", (int)CpuProbe::Family());
     BBSupportTracePrintF(1, "CPU Model : %d", (int)CpuProbe::Model());
     BBSupportTracePrintF(1, "CPU Steppg: %d", (int)CpuProbe::Stepping());
-    BBSupportTracePrintF(1, "# of CPUs : %d", (int)g_sysInfo_numCPUs);
-    BBSupportTracePrintF(1, "CPU Speed : %d", (int)g_sysInfo_cpuSpeed);
-    BBSupportTracePrintF(1, "MMX Ext.  : %s", g_sysInfo_hasMMX ? "Yes" : "No");
+    BBSupportTracePrintF(1, "# of CPUs : %d", (int)util::SSystemInfo::NumCPUs());
+    BBSupportTracePrintF(1, "CPU Speed : %d", (int)util::SSystemInfo::CpuSpeed());
+    BBSupportTracePrintF(1, "MMX Ext.  : %s", util::SSystemInfo::HasMMX() ? "Yes" : "No");
     BBSupportTracePrintF(1, "");
     BBSupportTracePrintF(1, "OPERATING SYSTEM INFORMATION");
     BBSupportTracePrintF(1, "---------------------------------------------------------------------");
-    MsvcString *osName = &g_osNameTable[g_sysInfo_osType];
+    MsvcString *osName = &util::SSystemInfo::OsNames()[util::SSystemInfo::OsType()];
     BBSupportTracePrintF(1, "Detected OS: %s", osName->CStr());
-    BBSupportTracePrintF(1, "VersionMajor: %d", (int)g_sysInfo_major);
-    BBSupportTracePrintF(1, "VersionMinor: %d", (int)g_sysInfo_minor);
-    BBSupportTracePrintF(1, "Additional Info: %s", g_sysInfo_csd.CStr());
+    BBSupportTracePrintF(1, "VersionMajor: %d", (int)util::SSystemInfo::Major());
+    BBSupportTracePrintF(1, "VersionMinor: %d", (int)util::SSystemInfo::Minor());
+    BBSupportTracePrintF(1, "Additional Info: %s", util::SSystemInfo::Csd().CStr());
     BBSupportTracePrintF(1, "");
     BBSupportTracePrintF(1, "MEMORY INFORMATION");
     BBSupportTracePrintF(1, "---------------------------------------------------------------------");
     /* the megabytes: the physical total gets one more (original), the page-file values are traced as "virtual" */
-    BBSupportTracePrintF(1, "Total Physical Memory: %d MBytes", (int)((g_sysInfo_totalPhys >> 20) + 1));
-    BBSupportTracePrintF(1, "Free  Physical Memory: %d MBytes", (int)(g_sysInfo_freePhys >> 20));
-    BBSupportTracePrintF(1, "Total Virtual  Memory: %d MBytes", (int)(g_sysInfo_totalPage >> 20));
-    BBSupportTracePrintF(1, "Free  Virtual  Memory: %d MBytes", (int)(g_sysInfo_freePage >> 20));
+    BBSupportTracePrintF(1, "Total Physical Memory: %d MBytes", (int)((util::SSystemInfo::TotalPhys() >> 20) + 1));
+    BBSupportTracePrintF(1, "Free  Physical Memory: %d MBytes", (int)(util::SSystemInfo::FreePhys() >> 20));
+    BBSupportTracePrintF(1, "Total Virtual  Memory: %d MBytes", (int)(util::SSystemInfo::TotalPage() >> 20));
+    BBSupportTracePrintF(1, "Free  Virtual  Memory: %d MBytes", (int)(util::SSystemInfo::FreePage() >> 20));
     BBSupportTracePrintF(1, "=====================================================================");
 }
 

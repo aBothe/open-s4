@@ -12,6 +12,7 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
 #include "config/CConfigManager.hpp"
 #include "addons/CMissionCD.hpp"
 #include "addons/CAddOn.hpp"
@@ -22,6 +23,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
+#include "addons/SStartScreens.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -134,7 +136,7 @@ bool CC_CDECL CGameStateHandler::Init()
     ::game::CSystemEventHandler::Current() = static_cast<::game::CSystemEventHandler *>(handler);
     engine::IEventEngine::Current()->RegisterHandle(handler);
 
-    memset(g_saveTable, 0, 1000 * sizeof(game::states::menus::SaveEntry *));
+    memset(::game::states::menus::CStateLoadGame::SaveTable(), 0, 1000 * sizeof(game::states::menus::SaveEntry *));
     ::game::CGameStateHandler::SaveListInfo() = 5;
 
     /* started as a network game: straight to the main menu */
@@ -249,9 +251,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
     RegistryHolder *registry = (RegistryHolder *)S4R_RegistryHolder_Get();
     FUN_0059b4c0(registry->vec);
 
-    if (g_pStartScreensGuiSet) {
-        game_delete(g_pStartScreensGuiSet);
-        g_pStartScreensGuiSet = NULL;
+    if (::addons::SStartScreens::GuiSet()) {
+        game_delete(::addons::SStartScreens::GuiSet());
+        ::addons::SStartScreens::GuiSet() = NULL;
     }
     S4R_FreeSaveList();
     S4R_UnloadWinsock();
@@ -266,7 +268,7 @@ void CC_CDECL CGameStateHandler::Cleanup()
         CppDeleteObject(engine::IEventEngine::Current(), 0);
         engine::IEventEngine::Current() = NULL;
     }
-    DestroyWindow(g_hMainWnd);
+    DestroyWindow(util::SAppGlobals::MainWindow());
 }
 
 #define EVN_MOUSE_POSITION 0x15
@@ -291,7 +293,7 @@ bool CC_CDECL CGameStateHandler::Tick()
         if (now - ::game::CGameStateHandler::LastMouseTick() >= 100) {
             POINT pt;
             GetCursorPos(&pt);
-            ScreenToClient(g_hMainWnd, &pt);
+            ScreenToClient(util::SAppGlobals::MainWindow(), &pt);
 
             CEvn_Event ev(EVN_MOUSE_POSITION, 0, (pt.y << 16) + pt.x);
             engine::IEventEngine::Current()->SendAMessage(ev);

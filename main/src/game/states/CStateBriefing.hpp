@@ -19,6 +19,12 @@ public:
     static int &Campaign() { return GAME_VAR(int, 0x007B441C); }
     static int &Mission() { return GAME_VAR(int, 0x007B4420); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0); }
+    /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
+       "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
+    static msvc6::MsvcString *CampaignMapFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4430); }
+    static msvc6::MsvcString *CampaignSpeechFormats() { return reinterpret_cast<msvc6::MsvcString *>(0x007B4490); }
+    /* [campaign * 12 + mission] */
+    static const int *BriefingImages() { return reinterpret_cast<const int *>(0x005FD844); }
 
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
     static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43DC); }    /* control 0x814 */

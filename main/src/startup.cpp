@@ -10,6 +10,9 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "util/SAppGlobals.hpp"
+#include "util/SCommandLine.hpp"
+#include "util/SSystemInfo.hpp"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "config/CConfigManager.hpp"
@@ -120,7 +123,7 @@ void CC_CDECL S4R_FormatModuleBuildDate(char *buf, int size, HMODULE module)
 
 /*
  * 0x583480 - read the CD key. Note: opens HKLM with KEY_ALL_ACCESS, which fails
- * without administrator rights; g_serialNumber then simply stays empty.
+ * without administrator rights; util::SAppGlobals::SerialNumber() then simply stays empty.
  */
 void CC_CDECL S4R_ReadSerialNumber()
 {
@@ -132,7 +135,7 @@ void CC_CDECL S4R_ReadSerialNumber()
                         KEY_ALL_ACCESS, NULL, &hKey, NULL) != ERROR_SUCCESS)
         return;
     size = 100;
-    RegQueryValueExA(hKey, "SerialNumber", NULL, &type, (BYTE *)g_serialNumber, &size);
+    RegQueryValueExA(hKey, "SerialNumber", NULL, &type, (BYTE *)util::SAppGlobals::SerialNumber(), &size);
     RegCloseKey(hKey);
 }
 
@@ -171,7 +174,7 @@ int CC_CDECL S4R_CountCommandLineArgs(const char *cmdLine)
 }
 
 /*
- * 0x583280 - split GetCommandLineA() into g_argc/g_argv (allocated with the game's
+ * 0x583280 - split GetCommandLineA() into util::SCommandLine::Argc()/util::SCommandLine::Argv() (allocated with the game's
  * operator new). Quotes are kept in the arguments. With keepProgramName == false
  * the first token (the executable path) is dropped.
  */
@@ -182,8 +185,8 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
 
     int len   = (int)strlen(cmd);
     int count = S4R_CountCommandLineArgs(cmd) - (keepProgramName ? 0 : 1);
-    g_argc = count;
-    g_argv = util::NewArray<char *>(count);
+    util::SCommandLine::Argc() = count;
+    util::SCommandLine::Argv() = util::NewArray<char *>(count);
 
     bool skipNext = !keepProgramName;
     bool inQuote  = false;
@@ -205,7 +208,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
             i--; /* the program name does not occupy a slot */
         } else {
             char *arg = util::NewBytes<char>(end - pos + 1);
-            g_argv[i] = arg;
+            util::SCommandLine::Argv()[i] = arg;
             for (int k = pos; k < end; k++)
                 arg[k - pos] = cmd[k];
             arg[end - pos > 0 ? end - pos : 0] = '\0';
@@ -227,15 +230,15 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
 /* 0x583440 */
 void CC_CDECL S4R_FreeCommandLine()
 {
-    for (unsigned i = 0; i < g_argc; i++)
-        game_delete(g_argv[i]);
-    game_delete(g_argv);
+    for (unsigned i = 0; i < util::SCommandLine::Argc(); i++)
+        game_delete(util::SCommandLine::Argv()[i]);
+    game_delete(util::SCommandLine::Argv());
 }
 
-/* 0x4e2a70 - fill g_sysInfo and refuse to run on unsupported systems */
+/* 0x4e2a70 - fill the system information block (util::SSystemInfo::Block()) and refuse to run on unsupported systems */
 bool CC_CDECL S4R_CheckSystem(bool traceInfo)
 {
-    memset(g_sysInfo, 0, 0x17 * sizeof(int));
+    memset(util::SSystemInfo::Block(), 0, 0x17 * sizeof(int));
 
     if (!S4R_CheckOS())
         S4R_Trace("DebugInfo.cpp: Error calling CheckOS(); LastError: %d", GetLastError());
@@ -246,23 +249,23 @@ bool CC_CDECL S4R_CheckSystem(bool traceInfo)
     if (traceInfo)
         S4R_TraceSystemInfo();
 
-    if (g_sysInfo_osType == 10 && g_sysInfo_hasMMX != 1) {
-        util::ShowMessage(g_hMainWnd,
+    if (util::SSystemInfo::OsType() == 10 && util::SSystemInfo::HasMMX() != 1) {
+        util::ShowMessage(util::SAppGlobals::MainWindow(),
                     "Settlers IV running on Windows NT4.0 requires processor with MMX!\n"
                     "Siedler IV unter Windows NT4.0 ben\xF6tigt einen Prozessor mit MMX!",
                     "S4", MB_ICONWARNING);
         return false;
     }
     if (!S4R_IsSupportedOS()) {
-        util::ShowMessage(g_hMainWnd,
+        util::ShowMessage(util::SAppGlobals::MainWindow(),
                     "Settlers IV needs at least Windows NT4.0 or Windows 95!\n"
                     "Siedler IV ben\xF6tigt zumindest Windows NT4.0 oder Windows 95!",
                     "S4", MB_ICONWARNING);
         return false;
     }
 
-    g_hasWinsock2 = S4R_HasWinsock2();
-    if (!g_hasWinsock2)
+    util::SSystemInfo::HasWinsock2() = S4R_HasWinsock2();
+    if (!util::SSystemInfo::HasWinsock2())
         S4R_Trace("DebugInfo.cpp: Winsock2 not found !!!!");
     S4R_CheckSystemStub();
     return true;
@@ -304,7 +307,7 @@ void CC_CDECL S4R_CreateEventEngine()
         return;
 
     if (GetEvnInterfaceVersion() != EVENTENGINE_INTERFACE_VERSION) {
-        util::ShowMessage(g_hMainWnd, "Wrong version of event engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(util::SAppGlobals::MainWindow(), "Wrong version of event engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of evn engine!");
         return;
     }
@@ -390,14 +393,14 @@ bool CC_CDECL S4R_RegisterConfigTables()
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
         config::CConfigManager::Current()->RegisterTable((const void *)tables[i].table, tables[i].count);
     S4R_LoadConfigFiles();
-    config::CConfigManager::Current()->SetCommandLine("COMMANDLINE", g_argc, g_argv);
+    config::CConfigManager::Current()->SetCommandLine("COMMANDLINE", util::SCommandLine::Argc(), util::SCommandLine::Argv());
     return true;
 }
 
 /* 0x4e8ff0 - reset some settings that cannot be used on this system (saves GameSettings.cfg after each) */
 void CC_CDECL S4R_ApplyConfigOverrides()
 {
-    if (g_sysInfo_osType == 10) {
+    if (util::SSystemInfo::OsType() == 10) {
         if (::config::CConfigManager::LandscapeHw() != 1)
             goto check_others;
         ::config::CConfigManager::LandscapeHw() = 0;

@@ -11,6 +11,8 @@
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/SErrorDialogText.hpp"
+#include "game/states/campaigns/SCampaignMenuState.hpp"
 
 #define DLG_LOCAL_TYPE    7
 #define DLG_CAMPAIGN_3X3  8
@@ -42,14 +44,8 @@
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
 
-#define g_campaignMenu_7B44F0   GAME_VAR(int, 0x007B44F0)  /* set to 8 by CStateCampaign3X3, meaning unknown */
-#define g_campaignProgress(n)   GAME_VAR(int, 0x007B44F4 + 4 * (n)) /* n = 1..3: missions won per race */
-
-/* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
-   "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
-#define g_campaignMapFormat     ((msvc6::MsvcString *)0x007B4430)
-#define g_campaignSpeechFormat  ((msvc6::MsvcString *)0x007B4490)
-#define g_briefingImages        ((const int *)0x005FD844)  /* [campaign * 12 + mission] */
+/* the campaign menu id and the progress: game::states::campaigns::SCampaignMenuState (SCampaignMenuState.hpp);
+   the format strings and briefing images: CStateBriefing (CStateBriefing.hpp) */
 /* text ids per campaign (1..4), [mission]: subtitle, text, picture text, title */
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
@@ -101,13 +97,13 @@ static inline void SetGuiModeIfNeeded()
         S4R_SetGuiGfxMode(-1);
 }
 
-static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
-static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
 
 /* the error dialog of the start screens (0x14) in place of `dialog`, with `text` */
 static inline void ShowError(int dialog, const char *text)
 {
-    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    MSVCP60_Assign(game::SErrorDialogText::Text(), text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(dialog);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
