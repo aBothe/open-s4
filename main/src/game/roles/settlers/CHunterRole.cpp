@@ -3,7 +3,7 @@
  * @brief CHunterRole (RTTI, vtable 0x5C79F8), RoleEvent (guess)
  * @details
  *   `src/game/roles/CHunterRole.cpp` (class CHunterRole, `game/roles/RoleEvent.hpp`)
- *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetTaskObject (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::RegisterForLogicUpdate (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
+ *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetTask (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::RegisterForLogicUpdate (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
  */
 
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
@@ -313,7 +313,7 @@ static bool SameSector(int settlerPos, int targetPos)
    guards the state switch; the other states do nothing. Unrebuilt callee by address: 0x44FE80 (void, ret 4: the harvest). */
 void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *settler)
 {
-    if (!CallCheckGoal(settler))
+    if (!CheckGoal(settler))
         return;
     switch (static_cast<int>(state)) {
     case 6: { /* 0x44FB6A: walk to the target of the word at +0x22 */
@@ -463,7 +463,7 @@ CC_THISCALL void S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *sel
    null test, as the original does. */
 void game::roles::settlers::CHunterRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 {
-    if (!CallCheckGoal(settler))
+    if (!CheckGoal(settler))
         return;
     SetTask(0);
     game::simulation::ObjectBase *job = game::simulation::CObjectList::Instance()[targetId];
@@ -482,7 +482,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
     switch (static_cast<int>(state)) {
     case 4:
     case 21: { /* 0x450046: the frame and the half of the duration */
-        if (!CallCheckGoal(settler))
+        if (!CheckGoal(settler))
             return;
         mover.action = game::EntityAction::InPlace;
         mover.frame = static_cast<uint8_t>(static_cast<uint8_t>(frames) - 1);
@@ -505,13 +505,13 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         BaseStep(settler);
         return;
     case 13: /* 0x450078: in place for the duration */
-        if (!CallCheckGoal(settler))
+        if (!CheckGoal(settler))
             return;
         mover.action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(static_cast<int>(duration));
         return;
     case 14: { /* 0x450141: walk to the position at +0x48 of the target object (not named) */
-        if (!CallCheckGoal(settler))
+        if (!CheckGoal(settler))
             return;
         mover.frame = 0;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
@@ -529,7 +529,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         settler->RegisterForLogicUpdate(1);
         return;
     case 19: { /* 0x450184: walk to the position of the object the role's slot 14 gives for the byte at +0x2C */
-        if (!CallCheckGoal(settler))
+        if (!CheckGoal(settler))
             return;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *role = *reinterpret_cast<void **>(reinterpret_cast<char *>(target) + 0x58); /* the object's role (+0x58), not named */
@@ -542,7 +542,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         return;
     }
     case 24: { /* 0x4501DB: the target is cleared and the target object's role (slot 19) gets the settler's id */
-        if (!CallCheckGoal(settler))
+        if (!CheckGoal(settler))
             return;
         walkX = 0.0f;
         walkY = 0.0f;

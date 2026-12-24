@@ -219,7 +219,7 @@ uint32_t CAIScripting::DarkTribeUseShamans()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    if (!ai->CallHasPlayer(player)) {
+    if (!ai->HasPlayer(player)) {
         return 0;
     }
     const int32_t value = ArgInt(2);
@@ -235,7 +235,7 @@ uint32_t CAIScripting::DarkTribeDbgIgnoreFighters()
 {
     const int32_t player = ReadFirstArg();
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    if (!ai->CallHasPlayer(player)) {
+    if (!ai->HasPlayer(player)) {
         return 0;
     }
     const int32_t value = ArgInt(2);

@@ -893,7 +893,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
         const int32_t ny = map::HexOffset::Neighbours()[k].dy + y;
         if (ny < 0 || ny > height || nx < 0 || nx > width)
             continue;
-        if (map::CTiling::Current()->AcceptsNeighbour(x, y, nx, ny))
+        if (map::TileRecord::FindLinkedMatch(x, y, nx, ny))
             VisitCell((static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx));
     }
 

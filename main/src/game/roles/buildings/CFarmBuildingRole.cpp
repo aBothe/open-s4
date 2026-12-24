@@ -68,7 +68,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
     switch (active) {
     case 1:
-        if (CallAcquireTarget(obj))
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj)))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -96,7 +96,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
         game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
         const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(target, 10))(target);
-        if (slot10 < 8 && CallSearchCandidate(obj, 0)) {
+        if (slot10 < 8 && SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 0)) {
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), field10};
@@ -107,7 +107,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
         /* the second store of field20, then slot 26 with the flag 1 */
         field20 = *reinterpret_cast<const uint32_t *>(record + 8);
-        if (!CallSearchCandidate(obj, 1)) {
+        if (!SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 1)) {
             obj->RegisterForLogicUpdate(0x1F);
             break;
         }

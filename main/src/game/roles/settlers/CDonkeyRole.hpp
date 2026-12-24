@@ -63,7 +63,7 @@ public:
     /* 0x449050 (thiscall, one argument: a position; ret 4): the donkey's target setter. It does nothing while the word at
        +0x4C is zero. Otherwise the object of donkeyId (+0x30) is taken when it is of kind 1 (else none), the position is
        stored at +0x18, and while the byte at +0x2F is set that object walks to the position (MovingEntity::WalkTo, flags 0)
-       and runs BaseStepBody (the role's virtual slot 4) on it. The walk does not test the object, as the original does not. */
+       and runs BaseStep (the role's virtual slot 4) on it. The walk does not test the object, as the original does not. */
     void SetTargetPos(uint32_t pos);
 
     /* 0x449110 (thiscall, two arguments: the position, the flags; ret 8): the walk of the target object of donkeyId (kind 1):
@@ -95,12 +95,6 @@ public:
        or 0x25A with the record as lParam to the event engine. Returns SendAMessage's answer. The EH frame of the original is not
        reproduced: its FuncInfo has no try block, and it only destroys the local event while unwinding. */
     bool Slot33(bool flag);
-
-    /* virtual slot 33 (Slot33, the rebuilt member is the donkey's body): the call sites pass an int and ignore the result */
-    void CallSlot33(int flag)
-    {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 33))(this, flag);
-    }
 
     /* 0x449490 (thiscall, two arguments: the settler, the event; ret 8; virtual slot 14): the event handler. Types 7 and 9
        release the targets at words +0x4A and +0x4C; type 10 sends the goal of the two targets; type 11 takes the job of the

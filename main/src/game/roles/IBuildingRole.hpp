@@ -223,8 +223,6 @@ public:
     void CallSlot18(int a, int b) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 18))(this, a, b); }
     void CallInit(int unused) { ((void (CC_THISCALL *)(void *, int))VFUNC(this, 20))(this, unused); }
     void CallSlot22(void *obj, int arg) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, arg); }
-    bool CallSearchCandidate(void *obj, int n) { return ((bool (CC_THISCALL *)(void *, void *, int))VFUNC(this, 26))(this, obj, n); }
-    bool CallAcquireTarget(void *obj) { return ((bool (CC_THISCALL *)(void *, void *))VFUNC(this, 30))(this, obj); }
     uint32_t CallKind() { return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 28))(this); }
     void CallDepositGoods(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 24))(this, building); }
     void CallReleaseTarget(void *obj) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 25))(this, obj); }

@@ -96,7 +96,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
     unsigned state = active;
     if (state == 1) {
         /* the state 1 waits for the role's slot 30 (0x430F13): on true it goes to state 3, else it sets the task only */
-        if (CallAcquireTarget(obj)) {
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj))) {
             active = 3;
             return;
         }

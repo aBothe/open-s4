@@ -186,7 +186,7 @@ void CDonkeyRole::AssignWalk(uint32_t pos, uint32_t id)
 
 /* 0x449050 (thiscall, one argument: a position; ret 4). Does nothing while the word at +0x4C is zero. The target is the
    object of donkeyId when it is of kind 1, else none; the position is stored at +0x18; while the byte at +0x2F is set the
-   target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStepBody on it. A target of none with the
+   target walks to the position (MovingEntity::WalkTo, flags 0) and runs BaseStep on it. A target of none with the
    byte set is a null walk, as in the original. */
 void CDonkeyRole::SetTargetPos(uint32_t pos)
 {
@@ -200,7 +200,7 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
     targetPos = game::map::MapPosition(static_cast<int>(pos));
     if (byte2F != 0) {
         reinterpret_cast<game::simulation::MovingEntity *>(target)->WalkTo(static_cast<int>(pos), 0);
-        BaseStepBody(target);
+        BaseStep(target);
     }
 }
 
@@ -504,7 +504,7 @@ int CDonkeyRole::TakeCarried(int kind, int amount)
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        CallSlot33(1);
+        Slot33(1);
     return left;
 }
 
@@ -536,7 +536,7 @@ int32_t CDonkeyRole::AddCarried(int32_t kind, int32_t amount)
 
     game::simulation::ObjectBase *target = TargetSettler(donkeyId);
     if (target->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        CallSlot33(1);
+        Slot33(1);
     return left;
 }
 
@@ -691,7 +691,7 @@ int32_t CDonkeyRole::CheckTarget(int32_t)
 void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
 {
     if (settler->HasFlag(game::simulation::ObjectFlags::Selected) || settler->HasFlag(game::simulation::ObjectFlags::SelectedAux))
-        CallSlot33(1);
+        Slot33(1);
 
     int st = (int)(int8_t)state;
     if ((unsigned)(st - 6) > 0x1A) {                               /* 0x44878B: the default of the job step */

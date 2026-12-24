@@ -12,7 +12,7 @@
  *   puts two walk tasks (types 7 and 0x11) in front of the list head, sets the settler walk chain (+0x58) and +0x48 = 0xFFFF, and with a
  *   list of exactly two tasks sets the cursor and calls the role's slot 10. Checked: checkrets 0 mismatches; romans1 identical; random-map
  *   runs through. Not confirmed that the test trace reaches it.
- *   `ISettlerRole::BaseStepBody` (0x458F20, slot 4, thiscall, the settler; ret 4): the goal check 0x454550 (original, the MovingEntity
+ *   `ISettlerRole::BaseStep` (0x458F20, slot 4, thiscall, the settler; ret 4): the goal check 0x454550 (original, the MovingEntity
  *   boundary) goes to +0x05, and its bits run slot 9, slot 16 with -1, or RegisterForLogicUpdate with the duration 9, 8 or 7 by the cell
  *   flag at 0x681E04. `ScalarDeleting` (0x444B70, slot 2) and `BaseReturnArg` (0x444AB0, slot 17) are rebuilt too. Checked: checkrets 0
  *   mismatches; romans1 identical with the three left out (6 of 6).
@@ -330,7 +330,7 @@ void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 }
 
 /* 0x444AA0 (thiscall, one argument; ret 4) */
-void ISettlerRole::SetTaskObject(uint16_t value)
+void ISettlerRole::SetTask(uint16_t value)
 {
     taskObjectId = value;
 }
@@ -682,7 +682,7 @@ CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, gam
 
 CC_THISCALL void S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value)
 {
-    self->SetTaskObject((uint16_t)value);
+    self->SetTask((uint16_t)value);
 }
 
 CC_THISCALL uint8_t S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index)
@@ -926,7 +926,7 @@ ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
 #define STEP_FLAG_RELEASE_STEP  0x20   /* slot 9 */
 #define STEP_FLAG_RELEASE       0x40   /* slot 16 with -1 */
 
-void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
+void ISettlerRole::BaseStep(game::simulation::ObjectBase *settler)
 {
     const uint8_t answer = static_cast<uint8_t>(static_cast<game::simulation::MovingEntity *>(settler)->GoalCheck());
     goalFlags = (int8_t)answer;
@@ -976,7 +976,7 @@ CC_THISCALL game::roles::ISettlerRole *S4R_ISettlerRole_ScalarDeleting(game::rol
 
 CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
-    self->BaseStepBody(settler);
+    self->BaseStep(settler);
 }
 
 /* 0x444B60, 0x447620 and 0x448100 (thiscall, no arguments; ret 0): the base-part store, the same code at all three */

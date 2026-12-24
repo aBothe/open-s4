@@ -126,7 +126,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
 
     switch (active) {
     case 1:
-        if (CallAcquireTarget(obj))
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj)))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);

@@ -579,7 +579,7 @@ void CCarrierRole::Assign(game::simulation::ObjectBase *settler)
 void CCarrierRole::RandomGoal(game::simulation::ObjectBase *settler)
 {
     if (state != 0x11) {
-        CallStateSwitch(settler);
+        StateSwitch(settler);
         return;
     }
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->StepTarget(settler); /* 0x458C10: the base step */

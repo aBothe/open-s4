@@ -174,7 +174,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
 
     switch (active) {
     case 1:
-        if (CallAcquireTarget(object)) {
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(object))) {
             active = 3;
             flag05 = 0;
         } else {

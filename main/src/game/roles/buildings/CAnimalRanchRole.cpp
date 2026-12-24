@@ -115,7 +115,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         CallSlot22(obj, 1);
 
     if (active == 1) {
-        const uint8_t acquired = CallAcquireTarget(obj);
+        const uint8_t acquired = AcquireTarget(static_cast<game::simulation::CBuilding *>(obj));
         if (acquired == 0)
             obj->RegisterForLogicUpdate(0x1F);
         else

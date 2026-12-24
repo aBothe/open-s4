@@ -246,7 +246,7 @@ void CAIMain::PlayerRemoved(int player)
 void CAIMain::RemoveAllPlayers()
 {
     for (int player = 1; player <= 8; player++)
-        this->CallPlayerRemoved(player);
+        this->PlayerRemoved(player);
 }
 
 /* 0x50B0C0 (ret 4): slot 10, the manager is active and the player (1..8) has an AI object */

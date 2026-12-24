@@ -196,7 +196,7 @@ void CSmallTempleRole::Slot6(game::simulation::ObjectBase *obj)
             word17C = static_cast<uint16_t>(pile);
     }
     /* virtual slot 30 on this (the object as the argument, 0x429520 for this class: its answer is not used) */
-    CallAcquireTarget(obj);
+    AcquireTarget(static_cast<game::simulation::CBuilding *>(obj));
     if (obj->HasFlag(ObjectFlags::Selected))
         CallSlot22(obj, 0);
 }
@@ -405,7 +405,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
         CallSlot22(obj, 1);
 
     if (active == 1) {
-        if (CallAcquireTarget(obj))
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj)))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);

@@ -65,7 +65,6 @@ public:
     void CallStepWalk() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 36))(this); }
     void CallNoOpSlot37(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 37))(this, unusedA); }
     void CallRelinkRoleAndNotify() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 40))(this); }
-    void CallAppendOwnIdNode(uint32_t arg) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 41))(this, arg); }
     void CallSetField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 43))(this); }
     void CallClearField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 44))(this); }
     void CallDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }

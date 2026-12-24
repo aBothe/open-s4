@@ -499,7 +499,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
         CallSlot22(obj, 1);
 
     if (active == 1) {
-        if (CallAcquireTarget(obj))
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj)))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);

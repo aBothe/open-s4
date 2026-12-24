@@ -40,12 +40,6 @@ public:
        20 to 23 run (the step, the release step, the walk tails, the object carry); the others return. */
     void StateSwitch(game::simulation::ObjectBase *settler);
 
-    /* virtual slot 7 (StateSwitch; the rebuilt member is the carrier's body): dispatches through the object's vtable */
-    void CallStateSwitch(game::simulation::ObjectBase *settler)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 7))(this, settler);
-    }
-
     /* 0x445880 (thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state byte +4
        (states 10 to 39; the others return). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);

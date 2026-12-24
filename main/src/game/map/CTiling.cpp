@@ -216,14 +216,14 @@ int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unu
 }
 
 /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
-int32_t game::map::CTiling::ReturnGlobalDifference()
+int32_t game::map::CTiling::LandTotal()
 {
     return GridCellCount() - BlockEntryTotal();
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
 {
-    const int32_t result = self->ReturnGlobalDifference();
+    const int32_t result = self->LandTotal();
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -255,7 +255,7 @@ void CC_THISCALL S4R_CTiling_DoNothing(game::map::CTiling *self, int32_t unused)
 }
 
 /* 0x522F30 (virtual slot 15; one stack argument, ret 4): see the header */
-int32_t game::map::CTiling::ReadGlobalTable9A4100(int32_t index)
+int32_t game::map::CTiling::PlayerLand(int32_t index)
 {
     if (static_cast<uint32_t>(index) >= 9)
         return 0;
@@ -264,7 +264,7 @@ int32_t game::map::CTiling::ReadGlobalTable9A4100(int32_t index)
 
 int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, int32_t index)
 {
-    const int32_t result = self->ReadGlobalTable9A4100(index);
+    const int32_t result = self->PlayerLand(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -126,7 +126,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
 
     switch (active) {
     case 1:
-        if (CallAcquireTarget(obj))
+        if (AcquireTarget(static_cast<game::simulation::CBuilding *>(obj)))
             active = 3;
         else
             obj->RegisterForLogicUpdate(0x1F);
@@ -155,7 +155,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     }
 
     if (obj->type == 2) {
-        if (!CallSearchCandidate(obj, 1)) {
+        if (!SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 1)) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }

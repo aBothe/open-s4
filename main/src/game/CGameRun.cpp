@@ -537,7 +537,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
     game::ai::CAIMain::Current()->Update(); /* 0x50AFC0, the AI manager's slot 6 */
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
-    game::map::CTiling::Current()->Update();
+    game::map::CTiling::Tick();
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
     CGameScriptManager::OfGameRun()->Update(static_cast<unsigned>(CGameType::Current()->tick));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */

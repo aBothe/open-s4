@@ -4,7 +4,7 @@
    member byte2C / walkStepX of ISettlerRole, read here as one word. CSaboteurRole (vtable 0x5C7F80, the interface part of
    that object) derives from this class.
    Used by: CGeologistRole (its flag functions are the same code, slots 23 to 26), CSaboteurRole.
-   Shared with ISettlerRole (already hooked there): SetTaskObject 0x444AA0, CheckGoal 0x459750.
+   Shared with ISettlerRole (already hooked there): SetTask 0x444AA0, CheckGoal 0x459750.
    Shared with CDoorRole (already hooked there): slot 8 0x444A80, a no-op that returns 4. */
 #ifndef S4R_ISELECTABLESETTLERROLE_HPP
 #define S4R_ISELECTABLESETTLERROLE_HPP

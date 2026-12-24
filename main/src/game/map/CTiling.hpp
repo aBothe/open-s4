@@ -44,7 +44,7 @@ public:
     /* 0x9A4130 (dword): set by Setup, cleared with the four words 0x9A4134..0x9A4140 by ClearGlobalWords. */
     static constexpr uintptr_t kGeometrySet = 0x009A4130;
     /* 0x9A40FC (dword): the sum of the entry counts of the blocks (BuildBlocks adds one count per block). The name is a guess
-       from that use; ReturnGlobalDifference subtracts it from the cell count. */
+       from that use; LandTotal subtracts it from the cell count. */
     static constexpr uintptr_t kBlockEntryTotal = 0x009A40FC;
     /* 0x9A4100 (nine dwords, by owner 0..8): the tiles with bit 28 in their flags, counted per owner (low nibble) by BuildBlocks. */
     static constexpr uintptr_t kFlaggedTilesByOwner = 0x009A4100;
@@ -169,35 +169,6 @@ public:
     static void *SectorSlots() { return reinterpret_cast<void *>(static_cast<uintptr_t>(kSectorSlots)); }
     /* the tile record index in entry i of the record list (count RecordCount(), entries from 0x904078; n + 1 entries) */
     static uint32_t &RecordListAt(uintptr_t i) { return GAME_VAR(uint32_t, kRecordList + 4u * i); }
-
-    /* vtable slot 2 (thiscall, no arguments): the per-tick update (CGameRun::Run calls it) */
-    void Update()
-    {
-        typedef void (CC_THISCALL *Fn)(CTiling *);
-        reinterpret_cast<Fn>(VFUNC(this, 2))(this);
-    }
-
-    /* vtable slot 13 (thiscall, no arguments): the total land count the statistic divides by; the animal manager scales its
-       animal cap with it (the name is a guess from those two uses) */
-    int LandTotal()
-    {
-        typedef int (CC_THISCALL *Fn)(CTiling *);
-        return reinterpret_cast<Fn>(VFUNC(this, 13))(this);
-    }
-
-    /* vtable slot 15 (thiscall, the player number 1..): the land count of that player (CStatistic::UpdateLand; a guess from that use) */
-    int PlayerLand(int player)
-    {
-        typedef int (CC_THISCALL *Fn)(CTiling *, int);
-        return reinterpret_cast<Fn>(VFUNC(this, 15))(this, player);
-    }
-
-    /* vtable slot 8 (thiscall, four arguments (x, y) and the neighbour (nx, ny); ret 0x10): true when the neighbour is accepted */
-    bool AcceptsNeighbour(int32_t x, int32_t y, int32_t nx, int32_t ny)
-    {
-        typedef bool (CC_THISCALL *Fn)(CTiling *, int32_t, int32_t, int32_t, int32_t);
-        return reinterpret_cast<Fn>(VFUNC(this, 8))(this, x, y, nx, ny);
-    }
 
     /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
        not below 0 (the table is not named yet) */
@@ -407,8 +378,9 @@ public:
        sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
     void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
 
-    /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
-    int32_t ReturnGlobalDifference();
+    /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and
+       the animal manager scales its animal cap with it, hence the name (a guess from those two uses) */
+    int32_t LandTotal();
 
     /* 0x522F00 (virtual slot 12; no arguments): the global at 0x9A4138, or 1 when that is not positive */
     int32_t ReturnGlobalAtLeastOne();
@@ -416,8 +388,9 @@ public:
     /* 0x523160 (virtual slot 17; one stack argument, ret 4): does nothing; the argument is unused */
     void DoNothing(int32_t unused);
 
-    /* 0x522F30 (virtual slot 15; one stack argument, ret 4): the dword at 0x9A4100 + 4 * index when index is below 9, else 0 */
-    int32_t ReadGlobalTable9A4100(int32_t index);
+    /* 0x522F30 (virtual slot 15; one stack argument, ret 4): the dword at 0x9A4100 + 4 * index when index is below 9, else 0: that player's land count
+       (CStatistic::UpdateLand; a guess from that use) */
+    int32_t PlayerLand(int32_t index);
 
     /* 0x51F600 (cdecl, no arguments, ret 0): clears the 0x80 bit of byte 3 of every cell of the 0x9A4134 x 0x9A4134 grid at
        0x9A413C */

@@ -50,7 +50,7 @@ public:
     static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);
 
     /* 0x444AA0 (thiscall, one argument; ret 4): sets taskObjectId (+0x22) */
-    void SetTaskObject(uint16_t value);
+    void SetTask(uint16_t value);
 
     /* 0x4504B0 (thiscall, no arguments; ret 0): the position (+0x18) of the object whose id is taskObjectId (+0x22; the
        CObjectList at that id); 0 when the id is 0 or there is no object for it */
@@ -124,12 +124,6 @@ public:
        0x5C67A8, CCarrierRole 0x5C6904, CHouseWorkerRole 0x5C7890, CHunterRole 0x5C79F8, CPioneerRole 0x5C7CB0),
        except where the comment says otherwise. Not C++ virtuals: the object has no vptr of its own (layout kept). */
 
-    /* virtual slot 4 (0x458F20 in every role class): the base step, one argument (the settler) */
-    void BaseStep(game::simulation::ObjectBase *settler)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
-    }
-
     /* virtual slot 9: the step after a release (ROLE_VT_RELEASE_STEP). Carrier: QueueStep 0x445DC0; House worker
        0x44F6F0; hunter 0x450280; pioneer 0x451600; ISettlerRole itself has the pure stub 0x5B037A */
     void ReleaseStep(game::simulation::ObjectBase *settler)
@@ -143,13 +137,6 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
     }
 
-    /* virtual slot 13 (0x444AA0 in every role class, ISettlerRole::SetTaskObject): one argument, the entity or the flags
-       of the event that gives the role its task (ROLE_VT_SETTASK) */
-    void SetTask(int entity)
-    {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, entity);
-    }
-
     /* virtual slot 16: the release, two arguments (the settler, the value; ROLE_VT_RELEASE). Base release 0x459470;
        carrier 0x445E80 (Release16); hunter 0x450460 */
     void ReleaseVirtual(game::simulation::ObjectBase *settler, int value)
@@ -157,30 +144,9 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
-    /* virtual slot 30 (FindCellNear, the rebuilt member is the base body): two arguments, the settler and the index; returns the
-       byte result of the slot (uint8_t, the Builder's cast). The name has the Call prefix: the member FindCellNear is the base body. */
-    uint8_t CallFindCellNear(game::simulation::ObjectBase *settler, int index)
-    {
-        return ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, index);
-    }
-
-    /* virtual slot 31 (CheckGoal, the rebuilt member is the base body): one argument, the settler; returns bool */
-    bool CallCheckGoal(game::simulation::ObjectBase *settler)
-    {
-        return ((bool (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 31))(this, settler);
-    }
-
-    /* virtual slot 32 (StartWalkTasks, the rebuilt member is the base body): the settler, the walk list (a void * as the callers
-       pass it), two words and the flags; returns void */
-    void CallStartWalkTasks(game::simulation::ObjectBase *settler, void *walk, unsigned wordA, unsigned wordB, unsigned flags)
-    {
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, unsigned, unsigned, unsigned))VFUNC(this, 32))(
-            this, settler, walk, wordA, wordB, flags);
-    }
-
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
-    int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStepBody), or StartSettlerStep's value; bits 8,
+    int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStep), or StartSettlerStep's value; bits 8,
                              0x20 and 0x40 are tested */
     int8_t   duration; /* +0x06: the task's duration (CEntityTask; the argument of the job step) */
     int8_t   frames; /* +0x07: the task's frame count */
@@ -196,7 +162,7 @@ public:
     game::map::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t targetId;    /* +0x20: the id of the target object (0 = none; CheckGoal releases the settler then) */
-    uint16_t taskObjectId; /* +0x22: the id of the object of the current task (SetTaskObject; the queue record's word +0x10) */
+    uint16_t taskObjectId; /* +0x22: the id of the object of the current task (SetTask; the queue record's word +0x10) */
     float    walkX;     /* +0x24: the house worker's walk target, x (CHouseWorkerRole) */
     float    walkY;     /* +0x28: the house worker's walk target, y (CHouseWorkerRole) */
     union {
@@ -250,7 +216,7 @@ public:
        its bits: 0x20 runs slot 9, 0x40 slot 16 with -1; a low nibble of 6 or more registers the settler (1); otherwise the
        settler's step byte +0x45 is set to 0xFF and the duration (+0x06) is 9, or 8 / 7 by the cell flag for the walk jobs 1
        and 0x3C, and the settler is registered with it. */
-    void BaseStepBody(game::simulation::ObjectBase *settler);
+    void BaseStep(game::simulation::ObjectBase *settler);
 
     /* 0x459880 (static: the settler is the one stack argument, ecx is not read; ret 4): the settler's goal check 0x454550
        (thiscall on the settler, no arguments, ret 0; a MovingEntity function, not rebuilt). Returns its eax in full; the

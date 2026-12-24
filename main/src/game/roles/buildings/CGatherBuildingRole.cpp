@@ -121,7 +121,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
 
     switch (active) {
     case 1:
-        if (CallAcquireTarget(building))
+        if (AcquireTarget(building))
             active = 3;
         else
             building->RegisterForLogicUpdate(0x1F);
@@ -163,7 +163,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
                         }
                     }
                 } else {
-                    CallSearchCandidate(building, 0);
+                    SearchCandidate(building, 0);
                 }
             }
         }
