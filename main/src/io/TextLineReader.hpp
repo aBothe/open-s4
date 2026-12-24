@@ -16,7 +16,8 @@
 #include "msvc6.h"
 
 struct TextLineReader {
-    uint32_t unknown00[2]; /* +0x00 to +0x07: not used by 0x58AAB0 */
+    uint32_t unknown00;    /* +0x00: not used by 0x58AAB0 */
+    uint8_t *start;        /* +0x04: the start of the buffer (guess; set by Init, the lower bound of 0x58AB00) */
     uint8_t *pos;          /* +0x08 */
     uint8_t *end;          /* +0x0C */
     uint32_t line;         /* +0x10 */
@@ -27,6 +28,17 @@ struct TextLineReader {
      * at the end of the buffer the position moves one past the end and the result is 0;
      * a CR, or a CR followed by LF, reads as LF; a LF starts a new line, any other character advances the column. */
     uint8_t NextChar();
+
+    /* 0x58AB00 (thiscall, no arguments; not rebuilt, called through a cast): steps back one character (guess: UnreadChar) */
+
+    /* 0x58AD00 (thiscall, one argument: the expected character; ret 4; guess: NextCharIs):
+     * reads the next character; if it is the expected one returns true, else steps back (0x58AB00) and returns false */
+    bool NextCharIs(uint8_t expected);
+
+    /* 0x58AFD0 (thiscall, two arguments: start, length; ret 8; guess: Init):
+     * start = pos = buffer start, end = start + length, line = 1, column = 1; then calls 0x58B000 (cdecl, one argument:
+     * the reader; not rebuilt, it has an SEH frame) and returns the value that call leaves in eax */
+    uint32_t Init(uint8_t *bufferStart, uint32_t length);
 
     /* 0x58B880 (cdecl, one argument: the character; ret, bool in al; guess: a token character test):
      * a letter or a digit is a symbol character; any other character is one of the 23 bytes at 0x604CBC..0x604CD2 */
@@ -42,8 +54,19 @@ struct TextLineReader {
      * like ReadQuoted, but every character inside the quotes must be a symbol character (IsSymbolChar), else error 0x1C
      * (through 0x58AA20). Returns false when there is no opening quote. */
     static bool ReadQuotedSymbols(TextLineReader *self);
+
+    /* 0x58AC20 (thiscall, one argument: the output dword; ret 4; guess: ReadDecimal):
+     * the next character must be a decimal digit, else false (the character is kept). The digits are read into *out as 10 * value + digit
+     * until a non-digit, which is stepped back (0x58AB00); returns true. */
+    bool ReadDecimal(uint32_t *out);
+
+    /* 0x58AC70 (thiscall, one argument: the output dword; ret 4; guess: ReadHex):
+     * the next character must be a hex digit (0-9, a-f, A-F), else false. The digits are read into *out as 16 * value + digit
+     * until a non-hex character, which is stepped back (0x58AB00); returns true. */
+    bool ReadHex(uint32_t *out);
 };
 
+static_assert(offsetof(TextLineReader, start) == 0x04, "start");
 static_assert(offsetof(TextLineReader, pos) == 0x08, "pos");
 static_assert(offsetof(TextLineReader, end) == 0x0C, "end");
 static_assert(offsetof(TextLineReader, line) == 0x10, "line");
@@ -53,6 +76,12 @@ static_assert(offsetof(TextLineReader, savedColumn) == 0x18, "savedColumn");
 /* the thunk of 0x58AAB0: the character comes back in al */
 uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self);
 
+/* the thunk of 0x58AD00: thiscall, one argument (the expected character), ret 4; bool in al */
+bool CC_THISCALL S4R_TextLineReader_NextCharIs(TextLineReader *self, uint8_t expected);
+
+/* the thunk of 0x58AFD0: thiscall, two arguments (start, length), ret 8; the value of eax is returned */
+uint32_t CC_THISCALL S4R_TextLineReader_Init(TextLineReader *self, uint8_t *bufferStart, uint32_t length);
+
 /* the thunk of 0x58B880: cdecl, the result is bool in al */
 bool CC_CDECL S4R_TextLineReader_IsSymbolChar(uint8_t c);
 
@@ -61,5 +90,11 @@ bool CC_STDCALL S4R_TextLineReader_ReadQuoted(TextLineReader *self);
 
 /* the thunk of 0x58B810: stdcall, one argument (the reader), ret 4 */
 bool CC_STDCALL S4R_TextLineReader_ReadQuotedSymbols(TextLineReader *self);
+
+/* the thunk of 0x58AC20: thiscall, one argument (the output dword), ret 4; bool in al */
+bool CC_THISCALL S4R_TextLineReader_ReadDecimal(TextLineReader *self, uint32_t *out);
+
+/* the thunk of 0x58AC70: thiscall, one argument (the output dword), ret 4; bool in al */
+bool CC_THISCALL S4R_TextLineReader_ReadHex(TextLineReader *self, uint32_t *out);
 
 #endif

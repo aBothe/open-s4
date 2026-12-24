@@ -79,6 +79,21 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static int RegisterLogCharcoalmaker();   /* 0x48B860 */
     static int RegisterLogSawmill();         /* 0x48B8D0 */
     static int RegisterGrainAnimalranch();   /* 0x48B940 */
+    /* 0x48B5C0 .. 0x48BDA0 (cdecl, no arguments; plain ret; eax is the atexit result): the same wrappers (guess: the
+       smiths, the grain, water and bread variables); each wrapper + 0x10 is its Init and the destructor is the wrapper + 0x50 */
+    static int RegisterCoalAmmomakerhut();     /* 0x48B5C0 */
+    static int RegisterIronbarWeaponsmith();   /* 0x48B630 */
+    static int RegisterIronbarToolsmith();     /* 0x48B6A0 */
+    static int RegisterGrainDonkeyfarm();      /* 0x48B9B0 */
+    static int RegisterGrainMill();            /* 0x48BA20 */
+    static int RegisterWaterBakery();          /* 0x48BA90 */
+    static int RegisterWaterAnimalfarm();      /* 0x48BB00 */
+    static int RegisterWaterDonkeyfarm();      /* 0x48BB70 */
+    static int RegisterWaterMeadmakerhut();    /* 0x48BBE0 */
+    static int RegisterWaterTequilamakehut();  /* 0x48BC50 */
+    static int RegisterBreadCoalmine();        /* 0x48BCC0 */
+    static int RegisterBreadGoldmine();        /* 0x48BD30 */
+    static int RegisterBreadIronmine();        /* 0x48BDA0 */
     static int RegisterMeatCoalmine();    /* 0x48BEF0 */
     static int RegisterMeatGoldmine();    /* 0x48BF60 */
     static int RegisterMeatIronmine();    /* 0x48BFD0 */
@@ -89,6 +104,8 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static int RegisterFishIronmine();    /* 0x48C200 */
     static int RegisterFishSulfurmine();  /* 0x48C270 */
     static int RegisterFishStonemine();   /* 0x48C2E0 */
+    static int RegisterBreadSulfurmine(); /* 0x48BE10 (the wrapper; Init at 0x48BE20, destructor 0x48BE60) */
+    static int RegisterBreadStonemine();  /* 0x48BE80 (the wrapper; Init at 0x48BE90, destructor 0x48BED0) */
 
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
@@ -145,6 +162,19 @@ int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogAmmomakerhut();    /* 0x48B7F0 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogCharcoalmaker();   /* 0x48B860 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogSawmill();         /* 0x48B8D0 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterGrainAnimalranch();   /* 0x48B940 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalAmmomakerhut();     /* 0x48B5C0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarWeaponsmith();   /* 0x48B630 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarToolsmith();     /* 0x48B6A0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterGrainDonkeyfarm();      /* 0x48B9B0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterGrainMill();            /* 0x48BA20 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterWaterBakery();          /* 0x48BA90 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterWaterAnimalfarm();      /* 0x48BB00 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterWaterDonkeyfarm();      /* 0x48BB70 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterWaterMeadmakerhut();    /* 0x48BBE0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterWaterTequilamakehut();  /* 0x48BC50 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadCoalmine();        /* 0x48BCC0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadGoldmine();        /* 0x48BD30 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadIronmine();        /* 0x48BDA0 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatCoalmine();   /* 0x48BEF0 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatGoldmine();   /* 0x48BF60 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatIronmine();   /* 0x48BFD0 */
@@ -155,6 +185,8 @@ int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishGoldmine();   /* 0x48C190 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishIronmine();   /* 0x48C200 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishSulfurmine(); /* 0x48C270 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishStonemine();  /* 0x48C2E0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadSulfurmine(); /* 0x48BE10 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterBreadStonemine();  /* 0x48BE80 */
 /* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20; returns this): the constructor, as a hook */
 game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
     const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4);

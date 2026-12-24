@@ -116,6 +116,11 @@ public:
     /* 0x580A80 (stdcall; ret 8; tag 0x65 "Entity Task"): when the cell word's object has kind 1 (byte +0x0A), the signed byte +4 of the
        block at +0x64 of that object; else 0 */
     static int32_t EntityTask(int32_t x, int32_t y);
+    /* 0x580B20 (stdcall; ret 8; tag unknown, not in the table rows above): bit 2 of the cell flags (guess: a flag name) */
+    static uint32_t FlagBit2(int32_t x, int32_t y);
+    /* 0x580AC0 (stdcall; ret 8; tag unknown): 0 when the cell word is 0 or the object is not a cast to the class at 0x62C198
+       (cast from IEntity, descriptor 0x626AD8); else byte +0x67 of that object (guess: the class is not known) */
+    static uint32_t CastByte67(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -162,5 +167,7 @@ int32_t CC_STDCALL S4R_CellProperty_SquareBorders(int32_t x, int32_t y);       /
 int32_t CC_STDCALL S4R_CellProperty_EntityDir(int32_t x, int32_t y);           /* 0x580A30 */
 int32_t CC_STDCALL S4R_CellProperty_EntityTask(int32_t x, int32_t y);          /* 0x580A80 */
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /* 0x581AF0 (cdecl; ret 0) */
+uint32_t CC_STDCALL S4R_CellProperty_FlagBit2(int32_t x, int32_t y);           /* 0x580B20 */
+uint32_t CC_STDCALL S4R_CellProperty_CastByte67(int32_t x, int32_t y);         /* 0x580AC0 */
 
 #endif

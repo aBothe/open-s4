@@ -259,6 +259,21 @@ bool CStateGame::ScreenToMinimap(const int *pt, int *out)
 
 void CC_THISCALL S4R_CStateGame_UpdateView(CStateGame *self) { self->UpdateView(); }
 void CC_THISCALL S4R_CStateGame_CenterOn(CStateGame *self, int mapX, int mapY) { self->CenterOn(mapX, mapY); }
+
+/* 0x004CAAA0 (thiscall, no argument; ret 0): Timed = 1; the time stamp at +0xD4 = timeGetTime(); the cursor shape is set to
+   0 with the cursor shown. The eax left by the stdcall call is not a value of the original's, so void. */
+void CStateGame::Begin()
+{
+    Timed() = 1;
+    StartTime() = timeGetTime();
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+}
+
+void CC_THISCALL S4R_CStateGame_Begin(CStateGame *self)
+{
+    self->Begin();
+    S4R_NO_TAIL_JUMP();
+}
 void CC_THISCALL S4R_CStateGame_ZoomUp(CStateGame *self, int steps) { self->ZoomUp(steps); }
 void CC_THISCALL S4R_CStateGame_ZoomDown(CStateGame *self, int steps) { self->ZoomDown(steps); }
 void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self) { self->ResetViewRect(); }

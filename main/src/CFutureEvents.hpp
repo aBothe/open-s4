@@ -41,6 +41,16 @@ public:
         uint32_t arg5;        /* +0x10: the fifth value of Schedule (its meaning is not known) */
         uint16_t prev;        /* +0x14: the previous record of the list (0 = none) */
         uint16_t next;        /* +0x16: the next record of the list (0 = none) */
+
+        /* 0x4A4D90 (thiscall, no stack argument, ret; the name is a guess): when objectId is not 0 and the object of that id
+         * (CObjectList) has one of the flag bits 0x3001000, its flags become (flags | arg4) & ~arg5. No null test, as the original. */
+        void ApplyFlagsToObject();
+        /* 0x4A4DD0 (thiscall, no stack argument, ret; the name is a guess): when objectId is not 0, arg4 is above 0 and the object
+         * of that id has the flag bits 0x3000000, its vtable slot 7 (NotifyWithValue, 0x472910) is called with (arg4, arg5). */
+        void NotifyObjectIfFlagged();
+        /* 0x4A4E10 (thiscall, no stack argument, ret; returns the eax of the call; the name is a guess): calls 0x4B7850 (cdecl,
+         * three arguments: objectId, arg4, arg5; the caller pops them) and returns what it leaves in eax. */
+        int32_t ForwardToGlobal4B7850();
     };
 
     /* record indices of the table (the layout comment above) */
@@ -136,6 +146,9 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
 int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
 void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
 int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused); /* 0x4A4D70 */
+void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self); /* 0x4A4D90 */
+void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self); /* 0x4A4DD0 */
+int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents::Record *self); /* 0x4A4E10 */
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
 /* pins the layout of the object and of its record (the game's constructor and the Save/Load code depend on it) */

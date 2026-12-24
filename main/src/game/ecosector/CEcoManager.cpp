@@ -2785,6 +2785,38 @@ int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoMa
     return self->ObjectKindIsNotThree();
 }
 
+/* 0x4FBBE0 (thiscall: this is ecx, two stack arguments x and y; ret 8; returns bool; name is a guess). The block is
+   (y << 6) + x. Walks the chain from the head word at 0x83DC2C + 4 * block: for each record whose eco sector equals
+   kIndexField (the high word of the dword at +4), the count byte of its link list (+0x10) is read, and the records named
+   by the words after it (from +4, 2 bytes each) are tested for bit 0x04000000 of their flags. The first hit gives true;
+   otherwise the walk goes on through the next id (+0x0E) until an id of 0 gives false. */
+bool CEcoManager::BlockHasFlaggedRecord(uint32_t x, uint32_t y) const
+{
+    const uint32_t indexField = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
+    const uint32_t block = (y << 6) + x;
+    uint32_t id = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0083DC2Cu) + 4u * block);
+    while (id != 0) {
+        const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
+        if (static_cast<uint32_t>(record.EcoSector()) == indexField) {
+            const uint8_t *const list = reinterpret_cast<const uint8_t *>(record.Words());
+            const uint32_t count = list[0];
+            for (uint32_t i = 0; i < count; ++i) {
+                const uint32_t linked = *reinterpret_cast<const uint16_t *>(list + 4u + 2u * i);
+                if ((::game::map::TileRecord::At(linked).Flags() & 0x04000000u) != 0) {
+                    return true;
+                }
+            }
+        }
+        id = record.NextId();
+    }
+    return false;
+}
+
+bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y)
+{
+    return self->BlockHasFlaggedRecord(x, y);
+}
+
 
 /* 0x4FAEA0 (slot 81, stdcall, two stack arguments: id, arg2; ret 8; ecx is written before it is read, so no this). The object of
    the id from CObjectList counts only when its kind byte (+0x0A) is 8 (Building); its role at +0x58 is passed as ecx to 0x43AE10

@@ -9,14 +9,52 @@
 
 using game::unnamed::CUnnamedVptrA;
 
+/* operator delete of the game (0x5AFEF6, cdecl, one argument: the block) */
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+
 /* 0x0058A8B0 (thiscall, no arguments; ret 0): stores the vptr 0x00604CD4 at +0x00 and nothing else */
 void CUnnamedVptrA::SetVtableOnly()
 {
     StoreVtable<0x00604cd4u>(this);
 }
 
+/* 0x0058A870 (thiscall, no arguments; ret 0): vptr 0x00604CD4, +0x04 = 0, +0x10 = 1, +0x14 = 0, +0x18 = 0; returns this */
+void *CUnnamedVptrA::Construct()
+{
+    field04 = 0;
+    StoreVtable<0x00604cd4u>(this);
+    field10 = 1;
+    field14 = 0;
+    field18 = 0;
+    return this;
+}
+
+/* 0x0058A890 (thiscall, one argument; ret 4): SetVtableOnly, then operator delete when bit 0 of flags is set; returns this */
+void *CUnnamedVptrA::ScalarDeletingDtor(uint32_t flags)
+{
+    SetVtableOnly();
+    if ((flags & 1u) != 0) {
+        OPERATOR_DELETE(this);
+    }
+    return this;
+}
+
 void CC_THISCALL S4R_CUnnamedVptrA_SetVtableOnly(CUnnamedVptrA *self)
 {
     self->SetVtableOnly();
     S4R_NO_TAIL_JUMP();
+}
+
+void *CC_THISCALL S4R_CUnnamedVptrA_Construct(CUnnamedVptrA *self)
+{
+    void *r = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_THISCALL S4R_CUnnamedVptrA_ScalarDeletingDtor(CUnnamedVptrA *self, uint32_t flags)
+{
+    void *r = self->ScalarDeletingDtor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

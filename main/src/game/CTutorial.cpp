@@ -206,3 +206,33 @@ void CC_THISCALL S4R_CTutorial_Teardown(CTutorial *self)
     self->Teardown();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x004BC7D0 (cdecl, one stack argument; ret 0): when index < 0x16, bit (index & 0x1F) of the dword at 0x007B42A4 is set. The
+   word index >> 5 is always 0 here. Other index values change nothing. */
+void CTutorial::SetFlag22(uint32_t index)
+{
+    if (index < 0x16)
+        GAME_VAR(uint32_t, 0x007B42A4) |= 1u << (index & 0x1F);
+}
+
+/* 0x004BC800 and 0x004BC840 (stdcall, one stack argument; ret 4): when index < 0xB8B, bit (index & 0x1F) of the dword
+   0x007B4120 + 4 * (index >> 5) is cleared. The two addresses hold the same body. */
+void CTutorial::ClearFlag(uint32_t index)
+{
+    if (index >= 0xB8B)
+        return;
+    uint32_t *const table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x007B4120));
+    table[index >> 5] &= ~(1u << (index & 0x1F));
+}
+
+void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index)
+{
+    CTutorial::SetFlag22(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index)
+{
+    CTutorial::ClearFlag(index);
+    S4R_NO_TAIL_JUMP();
+}

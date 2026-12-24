@@ -17,9 +17,11 @@ namespace game::ai::agents {
 class CAIAgentRecruitment : public CAIAgent {
 public:
     sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
+    uint32_t field28;                   /* +0x28: zeroed by the constructor (0x5066A0); its use is not known yet */
 
 
     /* the functions; the hook thunks S4R_CAIAgentRecruitment_* below call these */
+    CAIAgentRecruitment *Ctor();  /* 0x5066A0 (thiscall, no arguments; ret 0; returns this): the constructor */
     void DtorBody();  /* 0x5066E0 (ret 0) */
     CAIAgentRecruitment *DeletingDtor(uint32_t flags);  /* 0x5066C0 (slot 0, ret 4) */
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5066F0 (slot 1, ret 8) */
@@ -27,10 +29,12 @@ public:
 }
 
 /* hook entry points (the rebuilt code of CAIAgentRecruitment.cpp; thiscall) */
+game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_Ctor(game::ai::agents::CAIAgentRecruitment *self); /* 0x5066A0 (ret 0) */
 game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(game::ai::agents::CAIAgentRecruitment *self, uint32_t flags); /* 0x5066C0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(game::ai::agents::CAIAgentRecruitment *self);                                              /* 0x5066E0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(game::ai::agents::CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2);              /* 0x5066F0 (slot 1, ret 8) */
 
 static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, owner) == 0x24, "CAIAgentRecruitment layout");
+static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, field28) == 0x28, "CAIAgentRecruitment layout");
 
 #endif

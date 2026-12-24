@@ -256,6 +256,56 @@ void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A4D90 (thiscall, no stack argument, ret; the name is a guess): the object of objectId gets its flags (flags | arg4) & ~arg5
+   when one of the bits 0x3001000 is set. The test on objectId 0 and the flags is the original's; no null test on the object. */
+void CFutureEvents::Record::ApplyFlagsToObject()
+{
+    if (objectId == 0)
+        return;
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    uint32_t flags = static_cast<uint32_t>(obj->flags);
+    if ((flags & 0x3001000u) == 0)
+        return;
+    flags = (flags | arg4) & ~arg5;
+    obj->flags = static_cast<decltype(obj->flags)>(flags);
+}
+
+/* 0x4A4DD0 (thiscall, no stack argument, ret; the name is a guess): when objectId is not 0, arg4 is above 0 (signed) and the object
+   has the bits 0x3000000, its vtable slot 7 (+0x1C; NotifyWithValue, 0x472910) is called with (arg4, arg5). The call is through the
+   vtable, as the original does. */
+void CFutureEvents::Record::NotifyObjectIfFlagged()
+{
+    if (objectId == 0 || static_cast<int32_t>(arg4) <= 0)
+        return;
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[objectId];
+    if (obj == nullptr || (static_cast<uint32_t>(obj->flags) & 0x3000000u) == 0)
+        return;
+    void **vtbl = *reinterpret_cast<void ***>(obj);
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t))vtbl[7])(obj, static_cast<int32_t>(arg4), static_cast<int32_t>(arg5));
+}
+
+/* 0x4A4E10 (thiscall, no stack argument, ret; the name is a guess): 0x4B7850 (cdecl; objectId, arg4, arg5) is called and its eax is
+   what the original returns. */
+int32_t CFutureEvents::Record::ForwardToGlobal4B7850()
+{
+    return ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004B7850u)(objectId, arg4, arg5);
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_ApplyFlagsToObject(CFutureEvents::Record *self)
+{
+    self->ApplyFlagsToObject();
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::Record *self)
+{
+    self->NotifyObjectIfFlagged();
+}
+
+int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents::Record *self)
+{
+    return self->ForwardToGlobal4B7850();
+}
+
 /* 0x4A4D70 (vtable slot 7 of 0x5D71A0; thiscall, one stack argument; ret 4): returns 0 */
 int32_t CFutureEvents::ReturnZeroSlot7(int32_t unused)
 {

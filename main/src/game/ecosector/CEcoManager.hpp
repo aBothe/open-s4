@@ -263,6 +263,11 @@ public:
     static const uint32_t kRecordChainEndFlag = 0x08000000; /* bit in the first dword of a record: the walk stops there with false */
     bool RecordChainHasOwner(uint32_t recordId) const;   /* 0x4FBAD0 (thiscall: this is ecx, the id is the one stack argument, ret 4): compares the owner of the chain's records with this object's kIndexField */
     int32_t ObjectKindIsNotThree() const;                /* 0x4FBB70 (thiscall: this is ecx, ret 0): 0 when this object's vtable slot 0x88 returns 3, else 1 */
+    /* 0x4FBBE0 (thiscall: this is ecx, two stack arguments x and y; ret 8; returns bool; name is a guess): the block (y << 6) + x has
+       its head record in the word at 0x83DC2C + 4 * block, and the chain runs through the next id (+0x0E). A record whose eco sector
+       (+0x06) equals this object's kIndexField has a link list (+0x10: a count byte, then the words from +4). True when one of the
+       records those words name has bit 0x04000000 in its flags; false otherwise. */
+    bool BlockHasFlaggedRecord(uint32_t x, uint32_t y) const;
 };
 }
 
@@ -370,5 +375,6 @@ void CC_THISCALL S4R_CEcoManager_SetVtableOnly(game::ecosector::CEcoManager *sel
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManager *self, uint32_t recordId); /* 0x4FBAD0 (thiscall: this is ecx, ret 4) */
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self); /* 0x4FBB70 (thiscall: this is ecx, ret 0) */
+bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y); /* 0x4FBBE0 (thiscall: this is ecx, ret 8) */
 
 #endif

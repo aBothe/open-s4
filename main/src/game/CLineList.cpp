@@ -109,3 +109,15 @@ bool CC_THISCALL S4R_CLineList_SetControls(CLineList *self, int32_t n, const CLi
 bool CC_THISCALL S4R_CLineList_AddLine(CLineList *self, const char *text) { return self->AddLine(text); }
 bool CC_THISCALL S4R_CLineList_RemoveLine(CLineList *self, int32_t index) { return self->RemoveLine(index); }
 bool CC_THISCALL S4R_CLineList_SetTop(CLineList *self, int32_t newTop) { return self->SetTop(newTop); }
+
+/* 0x5392F0 (cdecl, one argument: the text; plain ret): the count is read from the shared list before SetTop, so the
+   top becomes the last line. The original leaves GuiSound's result in eax; a void return is kept (no caller reads it). */
+void CLineList::AddLineShowLast(const char *text)
+{
+    CLineList &list = Shared();
+    list.AddLine(text);
+    list.SetTop(list.count - 1);
+    S4R_GuiSound(1);
+}
+
+void CC_CDECL S4R_CLineList_AddLineShowLast(const char *text) { CLineList::AddLineShowLast(text); }

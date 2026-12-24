@@ -82,6 +82,10 @@ public:
     int     *ViewRect() { return (int *)((char *)this + 0xBC); } /* left, top, right, bottom */
     void    UpdateView();                   /* 0x4ca8c0: keep the view on the map, hand it to GfxEngine */
     void    CenterOn(int mapX, int mapY);   /* 0x4caa30 (ret 8) */
+    /* 0x4caaa0 (thiscall, no argument; ret 0): Timed = 1, the time stamp at +0xD4 = timeGetTime() (the name Begin is a guess),
+       then the cursor shape is set to 0 with the cursor shown (IGfxEngine::SetCursorShape(true, 0)). */
+    void    Begin();
+    DWORD   &StartTime() { return *(DWORD *)((char *)this + 0xD4); } /* timeGetTime() taken by Begin; its use is not known (guess) */
     void    ZoomUp(int steps);              /* 0x4ca6c0: zoom value up (ret 4), sends event 0x25D */
     void    ZoomDown(int steps);            /* 0x4ca7c0: zoom value down (ret 4), sends event 0x25D */
     void    BorderScroll();                 /* 0x4ca9b0: scroll by the speed while the mouse is at a screen border */
@@ -139,6 +143,7 @@ void CC_THISCALL S4R_CStateGame_SendOrder(::game::states::game::CStateGame *self
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 void *CC_THISCALL S4R_CStateGame_DeletingDestructor(::game::states::game::CStateGame *self, uint8_t flags); /* 0x4c5230 (slot 0, ret 4) */
 void CC_THISCALL S4R_CStateGame_DestructBody(::game::states::game::CStateGame *self); /* 0x4c5340 (ret 0) */
+void CC_THISCALL S4R_CStateGame_Begin(::game::states::game::CStateGame *self); /* 0x4caaa0 (ret 0) */
 void CC_CDECL S4R_CStateGame_ReleaseGuiObjects(); /* 0x4c6430 (ret 0) */
 
 #endif

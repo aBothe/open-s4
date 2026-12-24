@@ -87,6 +87,63 @@ uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self)
 }
 
 /*
+ * Original code (0x58AD00, thiscall, one argument (a byte); ret 4):
+ *   push esi; mov esi, ecx
+ *   call 0x58AAB0                ; NextChar
+ *   cmp al, [esp+8]              ; the expected character
+ *   je  match
+ *   mov ecx, esi
+ *   call 0x58AB00                ; step back one character
+ *   xor al, al
+ *   pop esi; ret 4
+ *   match: mov al, 1; pop esi; ret 4
+ */
+bool TextLineReader::NextCharIs(uint8_t expected)
+{
+    if (NextChar() == expected) {
+        return true;
+    }
+    /* 0x58AB00: steps back one character (thiscall, no arguments, plain ret) */
+    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    return false;
+}
+
+/*
+ * Original code (0x58AFD0, thiscall, two arguments; ret 8):
+ *   mov eax, [esp+4]             ; start
+ *   mov edx, [esp+8]             ; length
+ *   mov [ecx+4], eax; mov [ecx+8], eax
+ *   add eax, edx; mov [ecx+0xc], eax
+ *   push ecx; mov eax, 1
+ *   mov [ecx+0x10], eax; mov [ecx+0x14], eax
+ *   call 0x58B000                ; cdecl, one argument (the reader)
+ *   add esp, 4; ret 8            ; eax is the result of the call
+ */
+uint32_t TextLineReader::Init(uint8_t *bufferStart, uint32_t length)
+{
+    start = bufferStart;
+    pos = bufferStart;
+    end = bufferStart + length;
+    line = 1;
+    column = 1;
+    return ((uint32_t(CC_CDECL *)(void *))0x0058B000u)(this);
+}
+
+uint32_t CC_THISCALL S4R_TextLineReader_Init(TextLineReader *self, uint8_t *bufferStart, uint32_t length)
+{
+    const uint32_t result = self->Init(bufferStart, length);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_TextLineReader_NextCharIs(TextLineReader *self, uint8_t expected)
+{
+    const bool result = self->NextCharIs(expected);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/*
  * Original code (0x58B880, cdecl, one argument; bool in al):
  *   letters 'a'..'z' and 'A'..'Z' and digits '0'..'9' return 1 (the signed compares give the same result for bytes 0x80 and up,
  *   which go to the table); any other byte is searched in the 23 bytes from 0x604CBC to 0x604CD3 (exclusive).
@@ -183,6 +240,82 @@ bool CC_STDCALL S4R_TextLineReader_ReadQuoted(TextLineReader *self)
 bool CC_STDCALL S4R_TextLineReader_ReadQuotedSymbols(TextLineReader *self)
 {
     const bool result = TextLineReader::ReadQuotedSymbols(self);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/*
+ * Original code (0x58AC20, thiscall, one argument (the output dword); ret 4):
+ *   c = NextChar(); if c < '0' or c > '9' (signed bytes) return false
+ *   *out = 0
+ *   loop: if c is a digit: *out = 10 * *out + (c - '0'); c = NextChar(); repeat
+ *   step back (0x58AB00); return true
+ */
+bool TextLineReader::ReadDecimal(uint32_t *out)
+{
+    uint8_t c = NextChar();
+    const int8_t first = static_cast<int8_t>(c);
+    if (first < '0' || first > '9') {
+        return false;
+    }
+    *out = 0;
+    for (;;) {
+        const int8_t s = static_cast<int8_t>(c);
+        if (s < '0' || s > '9') {
+            break;
+        }
+        *out = *out * 10u + static_cast<uint32_t>(static_cast<int32_t>(s) - '0');
+        c = NextChar();
+    }
+    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    return true;
+}
+
+/*
+ * Original code (0x58AC70, thiscall, one argument (the output dword); ret 4):
+ *   c = NextChar(); if c is not a hex digit (0-9, a-f, A-F; signed compares) return false
+ *   *out = 0
+ *   loop: digit value v (0-9: c - '0'; a-f: c - 0x57; A-F: c - 0x37): *out = 16 * *out + v; c = NextChar(); repeat while c is hex
+ *   step back (0x58AB00); return true
+ */
+bool TextLineReader::ReadHex(uint32_t *out)
+{
+    uint8_t c = NextChar();
+    const int8_t first = static_cast<int8_t>(c);
+    const bool firstHex = (first >= '0' && first <= '9') || (first >= 'a' && first <= 'f') || (first >= 'A' && first <= 'F');
+    if (!firstHex) {
+        return false;
+    }
+    *out = 0;
+    for (;;) {
+        const int32_t s = static_cast<int8_t>(c);
+        uint32_t value = 0;
+        if (s >= '0' && s <= '9') {
+            value = static_cast<uint32_t>(s - 0x30);
+        } else if (s >= 'a' && s <= 'f') {
+            value = static_cast<uint32_t>(s - 0x57);
+        } else if (s >= 'A' && s <= 'F') {
+            value = static_cast<uint32_t>(s - 0x37);
+        } else {
+            break;
+        }
+        *out = (*out << 4) + value;
+        c = NextChar();
+    }
+    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    return true;
+}
+
+bool CC_THISCALL S4R_TextLineReader_ReadDecimal(TextLineReader *self, uint32_t *out)
+{
+    const bool result = self->ReadDecimal(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_TextLineReader_ReadHex(TextLineReader *self, uint32_t *out)
+{
+    const bool result = self->ReadHex(out);
     S4R_NO_TAIL_JUMP();
     return result;
 }

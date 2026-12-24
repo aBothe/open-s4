@@ -191,6 +191,21 @@ bool CWarriorBehavior::BlockFlagForPlayer(const game::simulation::ObjectBase *ob
     return (blockByte & playerMask) != 0;
 }
 
+/* 0x47B4C0 (stdcall, one stack argument; ret 4; returns al as a bool). Steps, as the original: the block is
+   BlockX + (BlockY << 6); the nine-short cell at 0x820324 + 18 * block gives word 0 (the influence) minus the word at the
+   team of the object's player (team table 0x8076DC, indexed by the high nibble of the object's player byte); the result is
+   (difference > 0) as signed. */
+bool CWarriorBehavior::BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj)
+{
+    const uint32_t block = static_cast<uint32_t>(obj->pos.BlockX()) + (static_cast<uint32_t>(obj->pos.BlockY()) << 6);
+    const uint32_t cell = block * 9u;
+    const uint32_t team = reinterpret_cast<const uint32_t *>(0x008076DCu)[obj->Player()];
+    const uint16_t *influence = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x00820324u));
+    const int32_t own = influence[cell];
+    const int32_t other = influence[cell + team];
+    return own - other > 0;
+}
+
 }
 }
 
@@ -216,6 +231,14 @@ CC_STDCALL bool S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::
     const bool flagged = game::roles::CWarriorBehavior::BlockFlagForPlayer(obj);
     S4R_NO_TAIL_JUMP();
     return flagged;
+}
+
+/* hook entry: 0x47B4C0 (stdcall, one stack argument; ret 4) */
+CC_STDCALL bool S4R_CWarriorBehavior_BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj)
+{
+    const bool above = game::roles::CWarriorBehavior::BlockInfluenceAboveTeam(obj);
+    S4R_NO_TAIL_JUMP();
+    return above;
 }
 
 /* hook entry: 0x47D3B0 (thiscall on the mixin, two stack arguments; ret 8) */

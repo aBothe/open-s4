@@ -60,6 +60,14 @@ public:
        export is not a value of the original's own, so the port returns nothing. */
     static void ResetGuiSize();
 
+    /* 0x004BC7D0 (cdecl, one stack argument; ret 0): sets bit index of the one-dword flag word 0x007B42A4, when index < 0x16
+       (the flag numbers are the tutorial's; the eax left at the ret is the word's address or the caller's value, so void). */
+    static void SetFlag22(uint32_t index);
+
+    /* 0x004BC800 and 0x004BC840 (both the same body: stdcall, one argument; ret 4): clears bit index of the flag table at 0x007B4120
+       (2955 bits, 0x5D dwords), when index < 0xB8B. The eax left at the ret is not a value of the original's own, so void. */
+    static void ClearFlag(uint32_t index);
+
 private:
 
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
@@ -88,6 +96,12 @@ int32_t CC_CDECL S4R_CTutorial_ClearStateTables();
 
 /* hook thunk of CTutorial::ResetGuiSize (0x004BC020, cdecl, ret 0) */
 void CC_CDECL S4R_CTutorial_ResetGuiSize();
+
+/* hook thunk of CTutorial::SetFlag22 (0x004BC7D0, cdecl, ret 0) */
+void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index);
+
+/* hook thunk of CTutorial::ClearFlag (0x004BC800 and 0x004BC840, stdcall, ret 4) */
+void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index);
 
 
 

@@ -40,6 +40,8 @@ const int32_t kEntityDirBias = 10;
 /* the object of Entity Task: the pointer at +0x64, and the signed byte +4 of the block it points to (guesses) */
 const uint32_t kEntityTaskBlockOffset = 0x64;
 const uint32_t kEntityTaskByteOffset = 4;
+/* the byte the CastByte67 getter reads from the cast object (name unknown) */
+const uint32_t kCastByte67Offset = 0x67;
 
 /* __RTDynamicCast (0x5B03B0, cdecl, five arguments): the object as an IAnimatedEntity (descriptor 0x626AF0) from IEntity
    (descriptor 0x626AD8); null when it is not one */
@@ -495,6 +497,28 @@ int32_t CellProperty::EntityTask(int32_t x, int32_t y)
     return static_cast<int32_t>(block[kEntityTaskByteOffset]);
 }
 
+/* 0x580B20 (stdcall; ret 8): bit 2 of the cell flags (the original reads the flag byte at 0x681CF0 + y * W + x and shifts) */
+uint32_t CellProperty::FlagBit2(int32_t x, int32_t y)
+{
+    return CellFlagBit(x, y, 2);
+}
+
+/* 0x580AC0 (stdcall; ret 8): the cell word (0 gives 0); the object of that word cast by __RTDynamicCast to the class at 0x62C198
+   (from IEntity); null gives 0; else byte +0x67 of the cast object */
+uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
+{
+    const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
+    if (id == 0) {
+        return 0;
+    }
+    void *cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0)(
+        ObjectOfId(id), 0, reinterpret_cast<const void *>(0x00626AD8), reinterpret_cast<const void *>(0x0062C198), 0);
+    if (cast == nullptr) {
+        return 0;
+    }
+    return static_cast<uint32_t>(reinterpret_cast<const uint8_t *>(cast)[kCastByte67Offset]);
+}
+
 /* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table
    must be set; the rows are compared from the first one on while the next row's getter is not null. */
 bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
@@ -747,6 +771,20 @@ int32_t CC_STDCALL S4R_CellProperty_EntityDir(int32_t x, int32_t y)
 int32_t CC_STDCALL S4R_CellProperty_EntityTask(int32_t x, int32_t y)
 {
     const int32_t r = game::map::CellProperty::EntityTask(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_FlagBit2(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::FlagBit2(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_CastByte67(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::CastByte67(x, y);
     S4R_NO_TAIL_JUMP();
     return r;
 }

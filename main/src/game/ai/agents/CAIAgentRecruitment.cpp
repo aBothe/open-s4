@@ -38,7 +38,26 @@ CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
         game_delete(this);
     return this;
 }
+
+#define AI_RECRUITMENT_NAME          ((const char *)0x0065E9E4)   /* 'recruitment' */
+#define AI_VTABLE_CAIAGENTRECRUITMENT ((const void *)0x005F5D88)
+
+/* 0x5066A0 (ret 0): the constructor (thiscall, no arguments; returns this in eax). The base constructor (0x5030A0) is called
+   with the name 'recruitment' first; then this class's vtable, the owner and the field at +0x28 are stored. Init is not called. */
+CAIAgentRecruitment *CAIAgentRecruitment::Ctor()
+{
+    S4R_CAIAgent_Ctor(this, AI_RECRUITMENT_NAME);
+    this->vtable = AI_VTABLE_CAIAGENTRECRUITMENT;
+    this->owner = nullptr;
+    this->field28 = 0;
+    return this;
+}
 } /* namespace game::ai::agents */
+
+CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_Ctor(CAIAgentRecruitment *self)
+{
+    return self->Ctor();
+}
 
 /* ---- the tick (slot 1, 0x5066F0) ----
    Boundary (original, called as they are): 0x508AF0 (count of candidates for the owner's record at esi, with 0x18),

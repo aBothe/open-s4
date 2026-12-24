@@ -48,6 +48,11 @@ public:
        the object's player (0x807724). */
     static bool BlockFlagForPlayer(const game::simulation::ObjectBase *obj);
 
+    /* 0x47B4C0 (stdcall, one stack argument: the object; ret 4; returns al as a bool; static; name is a guess): the influence of
+       the object's block (nine shorts a block at 0x820324, block = x + 64 * y, entry 0) is above the same block's entry of the
+       object's team (the team table 0x8076DC by player): true when word[9 * block] - word[9 * block + team] > 0 (signed). */
+    static bool BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj);
+
     /* 0x47B780 (thiscall on the mixin, three stack arguments: the settler, the tick, the flags; ret 0xC; returns eax, which the
        callers 0x459ebc and 0x45be13 hand on): the behaviour's step, by `mode`. The flag 0x10 stops the search for a new target.
        The name is a guess. */
@@ -98,5 +103,6 @@ bool CC_THISCALL S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *sel
 bool CC_THISCALL S4R_CWarriorBehavior_InReach(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
                                               uint32_t targetId); /* 0x47B570 (ret 8) */
 bool CC_STDCALL S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::ObjectBase *obj); /* 0x47B510 (ret 4) */
+bool CC_STDCALL S4R_CWarriorBehavior_BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj); /* 0x47B4C0 (ret 4) */
 
 #endif
