@@ -1,5 +1,5 @@
 /*
- * SoundEngineHooks.hpp - installs the rebuilt SoundEngine.dll functions (ISoundEngine exports, SoundEngineCore and
+ * SoundEngineHooks.hpp - installs the rebuilt SoundEngine.dll functions (RebuiltSoundEngine exports, SoundEngineCore and
  * SoundPlaylist internals) as hooks over the original DLL image at 0x19000000.
  */
 #ifndef S4R_SOUNDENGINE_SOUNDENGINEHOOKS_HPP

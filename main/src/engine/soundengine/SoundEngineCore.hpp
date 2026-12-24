@@ -1,5 +1,5 @@
 /*
- * SoundEngineCore.hpp - the engine object behind ISoundEngine in SoundEngine.dll (image base 0x19000000). The object is
+ * SoundEngineCore.hpp - the engine object behind RebuiltSoundEngine in SoundEngine.dll (image base 0x19000000). The object is
  * 0x44 bytes, built by 0x1900165A (vtable 0x190051B8) and kept in the global at 0x19007264 (Current()).
  *
  * Names are guesses from the uses in the listing (see SoundEngineCore.cpp); the layout is checked by the static_asserts.

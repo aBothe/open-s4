@@ -3,7 +3,7 @@
  *
  * The DLL keeps it in the global at 0x19007268 (VoiceChat::Current()). Allocated with operator new(0xA8) and constructed by
  * 0x19003C55 (VCStart, not ported). Its layout is not known yet: the methods that use it are internal functions of the DLL,
- * called by their addresses from ISoundEngine.cpp. Not ported: the voice chat internals.
+ * called by their addresses from RebuiltSoundEngine.cpp. Not ported: the voice chat internals.
  */
 #ifndef S4R_SOUNDENGINE_VOICECHAT_HPP
 #define S4R_SOUNDENGINE_VOICECHAT_HPP

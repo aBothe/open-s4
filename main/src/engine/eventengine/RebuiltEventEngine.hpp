@@ -1,12 +1,12 @@
 /*
- * IEventEngine.hpp - engine::eventengine::IEventEngine (EventEngine.dll, image base 0x18400000). Vtable 0x184030A0.
+ * RebuiltEventEngine.hpp - engine::eventengine::RebuiltEventEngine (EventEngine.dll, image base 0x18400000). Vtable 0x184030A0.
  * Member names follow engine::IEventEngine (engine/IEventEngine.hpp) where the meaning is the same. Differences from the listing:
  * +0x18 is a pointer to a DWORD (the tick counter: SetTickPointer stores it, GetCurrentTickCounter returns *(+0x18), OnEvent writes
  * the DWORD at it to the recording file), not a handle record. +0x0C is the window handle used by DispatchSystemMessages (MSG.hwnd).
  * +0x10 is the recording file HANDLE.
  */
-#ifndef S4R_EVENTENGINE_IEVENTENGINE_HPP
-#define S4R_EVENTENGINE_IEVENTENGINE_HPP
+#ifndef S4R_EVENTENGINE_REBUILTEVENTENGINE_HPP
+#define S4R_EVENTENGINE_REBUILTEVENTENGINE_HPP
 
 #include "msvc6.h"
 #include "engine/eventengine/EvnHandleList.hpp"
@@ -16,7 +16,7 @@
 namespace engine {
 namespace eventengine {
 
-class IEventEngine {
+class RebuiltEventEngine {
 public:
     void           *vtable;      /* +0x00: 0x184030A0 */
     EvnHandleList  *handles;     /* +0x04: the registered handles, null until the first RegisterHandle */
@@ -31,15 +31,15 @@ public:
     void           *guiEventProc; /* +0x24: SetGuiEventProc: bool (__stdcall *)(SEventStruct *), called with &event.type */
 
     /* 0x184011E4 (thiscall, plain ret): constructor, makes this the current engine */
-    IEventEngine();
+    RebuiltEventEngine();
     /* the body of the constructor (the hook calls it on the object in place) */
     void InitFields();
     /* 0x1840120C (thiscall, plain ret): destructor, clears the current engine, erases and frees the handle list */
     void Destruct();
     /* 0x1840184C (thiscall, ret 4): copy constructor, vtable 0x184030A0 */
-    void CopyFrom(const IEventEngine *src);
+    void CopyFrom(const RebuiltEventEngine *src);
     /* 0x18401897 (thiscall, ret 4): operator= (no vtable change); returns this */
-    IEventEngine *Assign(const IEventEngine *src);
+    RebuiltEventEngine *Assign(const RebuiltEventEngine *src);
 
     /* 0x1840125D (stdcall, ret 4): the window procedure (the address 0x1840100A; its body is not ported) */
     void *GetEventFunction() const;
@@ -78,21 +78,21 @@ public:
     static void *RegisterExit(void (*fn)());
 
     /* g_pEventEngine (0x184041E0): the current engine, set by the constructor, cleared by the destructor */
-    static IEventEngine *&Current() { return GAME_VAR(IEventEngine *, 0x184041E0); }
+    static RebuiltEventEngine *&Current() { return GAME_VAR(RebuiltEventEngine *, 0x184041E0); }
     /* the guard bytes of the three static events (bit 0 = constructed) */
     static uint8_t &LogicGuard()  { return GAME_VAR(uint8_t, 0x184041DD); }
     static uint8_t &WindowGuard() { return GAME_VAR(uint8_t, 0x184041B8); }
     static uint8_t &EventGuard()  { return GAME_VAR(uint8_t, 0x184041DC); }
 };
 
-static_assert(offsetof(IEventEngine, handles) == 0x04, "IEventEngine::handles");
-static_assert(offsetof(IEventEngine, osParam8) == 0x08, "IEventEngine::osParam8");
-static_assert(offsetof(IEventEngine, window) == 0x0C, "IEventEngine::window");
-static_assert(offsetof(IEventEngine, recordFile) == 0x10, "IEventEngine::recordFile");
-static_assert(offsetof(IEventEngine, enabled) == 0x14, "IEventEngine::enabled");
-static_assert(offsetof(IEventEngine, tickCounter) == 0x18, "IEventEngine::tickCounter");
-static_assert(offsetof(IEventEngine, locked) == 0x1C, "IEventEngine::locked");
-static_assert(offsetof(IEventEngine, guiEventProc) == 0x24, "IEventEngine::guiEventProc");
+static_assert(offsetof(RebuiltEventEngine, handles) == 0x04, "RebuiltEventEngine::handles");
+static_assert(offsetof(RebuiltEventEngine, osParam8) == 0x08, "RebuiltEventEngine::osParam8");
+static_assert(offsetof(RebuiltEventEngine, window) == 0x0C, "RebuiltEventEngine::window");
+static_assert(offsetof(RebuiltEventEngine, recordFile) == 0x10, "RebuiltEventEngine::recordFile");
+static_assert(offsetof(RebuiltEventEngine, enabled) == 0x14, "RebuiltEventEngine::enabled");
+static_assert(offsetof(RebuiltEventEngine, tickCounter) == 0x18, "RebuiltEventEngine::tickCounter");
+static_assert(offsetof(RebuiltEventEngine, locked) == 0x1C, "RebuiltEventEngine::locked");
+static_assert(offsetof(RebuiltEventEngine, guiEventProc) == 0x24, "RebuiltEventEngine::guiEventProc");
 
 } // namespace eventengine
 } // namespace engine

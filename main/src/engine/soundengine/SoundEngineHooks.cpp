@@ -12,62 +12,62 @@
 #include "msvc6.h"
 #include "../DllHook.hpp"
 #include "../DllHooks.hpp"
-#include "ISoundEngine.hpp"
+#include "RebuiltSoundEngine.hpp"
 #include "SoundEngineCore.hpp"
 #include "SoundPlaylist.hpp"
 
 namespace engine::soundengine {
 
-/* ISoundEngine exports (stdcall members, this as the first stack argument; see ISoundEngine.cpp) */
+/* RebuiltSoundEngine exports (stdcall members, this as the first stack argument; see RebuiltSoundEngine.cpp) */
 unsigned CC_STDCALL S4R_GetSoundInterfaceVersion(void);
-ISoundEngine *CC_THISCALL S4R_ISoundEngine_ctor(ISoundEngine *self);
-void CC_THISCALL S4R_ISoundEngine_dtor(ISoundEngine *self);
-bool CC_STDCALL S4R_ISoundEngine_Init(ISoundEngine *self, const char *path, int32_t rate, bool stereo, int32_t bits,
+RebuiltSoundEngine *CC_THISCALL S4R_RebuiltSoundEngine_ctor(RebuiltSoundEngine *self);
+void CC_THISCALL S4R_RebuiltSoundEngine_dtor(RebuiltSoundEngine *self);
+bool CC_STDCALL S4R_RebuiltSoundEngine_Init(RebuiltSoundEngine *self, const char *path, int32_t rate, bool stereo, int32_t bits,
                                       int32_t channels, int32_t a);
-void CC_STDCALL S4R_ISoundEngine_StopPlayback(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_Shutdown(ISoundEngine *self);
-int32_t CC_STDCALL S4R_ISoundEngine_GetCpuUsage(ISoundEngine *self);
-uint32_t CC_STDCALL S4R_ISoundEngine_PlaySoundFile(ISoundEngine *self, const char *file, int32_t volume, int32_t a);
-uint32_t CC_STDCALL S4R_ISoundEngine_PlayStream(ISoundEngine *self, const char *file, int32_t volume, int32_t a);
-bool CC_STDCALL S4R_ISoundEngine_ChangeVolume(ISoundEngine *self, uint32_t h, int32_t v);
-int32_t CC_STDCALL S4R_ISoundEngine_GetVolume(ISoundEngine *self, uint32_t h);
-bool CC_STDCALL S4R_ISoundEngine_ChangePan(ISoundEngine *self, uint32_t h, int32_t pan);
-bool CC_STDCALL S4R_ISoundEngine_Fade(ISoundEngine *self, uint32_t h, int32_t volume, int32_t ms);
-void CC_STDCALL S4R_ISoundEngine_SetTimerInterval(ISoundEngine *self, int32_t ms);
-void CC_STDCALL S4R_ISoundEngine_Perform(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_InitPlaylist(ISoundEngine *self, int32_t list, int32_t a);
-bool CC_STDCALL S4R_ISoundEngine_AddTitleToPlaylist(ISoundEngine *self, int32_t list, msvc6::MsvcString *file,
+void CC_STDCALL S4R_RebuiltSoundEngine_StopPlayback(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_Shutdown(RebuiltSoundEngine *self);
+int32_t CC_STDCALL S4R_RebuiltSoundEngine_GetCpuUsage(RebuiltSoundEngine *self);
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_PlaySoundFile(RebuiltSoundEngine *self, const char *file, int32_t volume, int32_t a);
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_PlayStream(RebuiltSoundEngine *self, const char *file, int32_t volume, int32_t a);
+bool CC_STDCALL S4R_RebuiltSoundEngine_ChangeVolume(RebuiltSoundEngine *self, uint32_t h, int32_t v);
+int32_t CC_STDCALL S4R_RebuiltSoundEngine_GetVolume(RebuiltSoundEngine *self, uint32_t h);
+bool CC_STDCALL S4R_RebuiltSoundEngine_ChangePan(RebuiltSoundEngine *self, uint32_t h, int32_t pan);
+bool CC_STDCALL S4R_RebuiltSoundEngine_Fade(RebuiltSoundEngine *self, uint32_t h, int32_t volume, int32_t ms);
+void CC_STDCALL S4R_RebuiltSoundEngine_SetTimerInterval(RebuiltSoundEngine *self, int32_t ms);
+void CC_STDCALL S4R_RebuiltSoundEngine_Perform(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_InitPlaylist(RebuiltSoundEngine *self, int32_t list, int32_t a);
+bool CC_STDCALL S4R_RebuiltSoundEngine_AddTitleToPlaylist(RebuiltSoundEngine *self, int32_t list, msvc6::MsvcString *file,
                                                     int32_t fadeTime);
-uint32_t CC_STDCALL S4R_ISoundEngine_PlaySoundFromMemory(ISoundEngine *self, uint32_t *out, const char *ext, uint32_t size,
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_PlaySoundFromMemory(RebuiltSoundEngine *self, uint32_t *out, const char *ext, uint32_t size,
                                                          int32_t volume, int32_t pan, int32_t a, bool loop);
-void CC_STDCALL S4R_ISoundEngine_StopSample(ISoundEngine *self, uint32_t h);
-void CC_STDCALL S4R_ISoundEngine_StopStreams(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_StopSounds(ISoundEngine *self);
-uint32_t CC_STDCALL S4R_ISoundEngine_GetDigitalDriver(ISoundEngine *self);
-bool CC_STDCALL S4R_ISoundEngine_IsRunning(ISoundEngine *self, uint32_t h);
-void CC_STDCALL S4R_ISoundEngine_CreatePlaylists(ISoundEngine *self, int32_t n);
-uint32_t CC_STDCALL S4R_ISoundEngine_StartPlaylist(ISoundEngine *self, int32_t list, int32_t volume);
-uint32_t CC_STDCALL S4R_ISoundEngine_ChangePlaylist(ISoundEngine *self, int32_t list, int32_t volume);
-void CC_STDCALL S4R_ISoundEngine_ChangeStreamVolume(ISoundEngine *self, int32_t v);
-void CC_STDCALL S4R_ISoundEngine_ChangeSoundVolume(ISoundEngine *self, int32_t v);
-void CC_STDCALL S4R_ISoundEngine_PausePlayback(ISoundEngine *self, bool pause);
-int32_t CC_STDCALL S4R_ISoundEngine_GetNumberOfSoundCards(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_SetSoundCard(ISoundEngine *self, int32_t card);
-msvc6::MsvcString *CC_STDCALL S4R_ISoundEngine_GetSoundCardName(ISoundEngine *self, msvc6::MsvcString *result, int32_t index);
-void CC_STDCALL S4R_ISoundEngine_SkipTitle(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_VCToggleRecording(ISoundEngine *self, bool flag);
-void CC_STDCALL S4R_ISoundEngine_VCStop(ISoundEngine *self);
-bool CC_STDCALL S4R_ISoundEngine_VCReceivePackage(ISoundEngine *self, char *package, int32_t size);
-int32_t CC_STDCALL S4R_ISoundEngine_VCGetInputRate(ISoundEngine *self);
-bool CC_STDCALL S4R_ISoundEngine_VCUsesFullDuplex(ISoundEngine *self);
-bool CC_STDCALL S4R_ISoundEngine_VCIsRecording(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_VCCalcBaseNoise(ISoundEngine *self);
-void CC_STDCALL S4R_ISoundEngine_VCSetTestMode(ISoundEngine *self, bool flag);
-void CC_STDCALL S4R_ISoundEngine_VCSetVolume(ISoundEngine *self, int32_t v);
-void CC_STDCALL S4R_ISoundEngine_VCSetMicVolume(ISoundEngine *self, int32_t v);
-int32_t CC_STDCALL S4R_ISoundEngine_VCGetMicVolume(ISoundEngine *self);
-ISoundEngine *CC_THISCALL S4R_ISoundEngine_CopyConstructor(ISoundEngine *self, const ISoundEngine *source);
-ISoundEngine &CC_THISCALL S4R_ISoundEngine_Assign(ISoundEngine *self, const ISoundEngine *source);
+void CC_STDCALL S4R_RebuiltSoundEngine_StopSample(RebuiltSoundEngine *self, uint32_t h);
+void CC_STDCALL S4R_RebuiltSoundEngine_StopStreams(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_StopSounds(RebuiltSoundEngine *self);
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_GetDigitalDriver(RebuiltSoundEngine *self);
+bool CC_STDCALL S4R_RebuiltSoundEngine_IsRunning(RebuiltSoundEngine *self, uint32_t h);
+void CC_STDCALL S4R_RebuiltSoundEngine_CreatePlaylists(RebuiltSoundEngine *self, int32_t n);
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_StartPlaylist(RebuiltSoundEngine *self, int32_t list, int32_t volume);
+uint32_t CC_STDCALL S4R_RebuiltSoundEngine_ChangePlaylist(RebuiltSoundEngine *self, int32_t list, int32_t volume);
+void CC_STDCALL S4R_RebuiltSoundEngine_ChangeStreamVolume(RebuiltSoundEngine *self, int32_t v);
+void CC_STDCALL S4R_RebuiltSoundEngine_ChangeSoundVolume(RebuiltSoundEngine *self, int32_t v);
+void CC_STDCALL S4R_RebuiltSoundEngine_PausePlayback(RebuiltSoundEngine *self, bool pause);
+int32_t CC_STDCALL S4R_RebuiltSoundEngine_GetNumberOfSoundCards(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_SetSoundCard(RebuiltSoundEngine *self, int32_t card);
+msvc6::MsvcString *CC_STDCALL S4R_RebuiltSoundEngine_GetSoundCardName(RebuiltSoundEngine *self, msvc6::MsvcString *result, int32_t index);
+void CC_STDCALL S4R_RebuiltSoundEngine_SkipTitle(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCToggleRecording(RebuiltSoundEngine *self, bool flag);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCStop(RebuiltSoundEngine *self);
+bool CC_STDCALL S4R_RebuiltSoundEngine_VCReceivePackage(RebuiltSoundEngine *self, char *package, int32_t size);
+int32_t CC_STDCALL S4R_RebuiltSoundEngine_VCGetInputRate(RebuiltSoundEngine *self);
+bool CC_STDCALL S4R_RebuiltSoundEngine_VCUsesFullDuplex(RebuiltSoundEngine *self);
+bool CC_STDCALL S4R_RebuiltSoundEngine_VCIsRecording(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCCalcBaseNoise(RebuiltSoundEngine *self);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCSetTestMode(RebuiltSoundEngine *self, bool flag);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCSetVolume(RebuiltSoundEngine *self, int32_t v);
+void CC_STDCALL S4R_RebuiltSoundEngine_VCSetMicVolume(RebuiltSoundEngine *self, int32_t v);
+int32_t CC_STDCALL S4R_RebuiltSoundEngine_VCGetMicVolume(RebuiltSoundEngine *self);
+RebuiltSoundEngine *CC_THISCALL S4R_RebuiltSoundEngine_CopyConstructor(RebuiltSoundEngine *self, const RebuiltSoundEngine *source);
+RebuiltSoundEngine &CC_THISCALL S4R_RebuiltSoundEngine_Assign(RebuiltSoundEngine *self, const RebuiltSoundEngine *source);
 
 /* SoundEngineCore internals (thiscall members, as in SoundEngineCore.cpp) */
 CC_THISCALL SoundEngineCore *S4R_SoundEngineCore_Construct(SoundEngineCore *self);
@@ -122,52 +122,52 @@ CC_THISCALL uint32_t S4R_SoundPlaylist_GetItemValue(SoundPlaylist *self, int32_t
 namespace {
 
 const DllHook kSoundEngineHooks[] = {
-    {0x19001000, {0xB8, 0x97, 0x00, 0x00, 0x00}, (void *)S4R_GetSoundInterfaceVersion, "SoundEngine::ISoundEngine::GetSoundInterfaceVersion"},
-    {0x19001006, {0xB8, 0xAE, 0x4A, 0x00, 0x19}, (void *)S4R_ISoundEngine_ctor, "SoundEngine::ISoundEngine::ctor"},
-    {0x19001055, {0xC7, 0x01, 0xB0, 0x51, 0x00}, (void *)S4R_ISoundEngine_dtor, "SoundEngine::ISoundEngine::dtor"},
-    {0x190010A8, {0x55, 0x8B, 0xEC, 0xFF, 0x75}, (void *)S4R_ISoundEngine_Init, "SoundEngine::ISoundEngine::Init"},
-    {0x190010CC, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_StopPlayback, "SoundEngine::ISoundEngine::StopPlayback"},
-    {0x190010DA, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_Shutdown, "SoundEngine::ISoundEngine::Shutdown"},
-    {0x190010E8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_GetCpuUsage, "SoundEngine::ISoundEngine::GetCpuUsage"},
-    {0x190010F6, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_ISoundEngine_PlaySoundFile, "SoundEngine::ISoundEngine::PlaySoundFile"},
-    {0x19001110, {0x6A, 0xFF, 0x6A, 0x00, 0xFF}, (void *)S4R_ISoundEngine_PlayStream, "SoundEngine::ISoundEngine::PlayStream"},
-    {0x1900112E, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_ISoundEngine_ChangeVolume, "SoundEngine::ISoundEngine::ChangeVolume"},
-    {0x19001144, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_ISoundEngine_GetVolume, "SoundEngine::ISoundEngine::GetVolume"},
-    {0x19001156, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_ISoundEngine_ChangePan, "SoundEngine::ISoundEngine::ChangePan"},
-    {0x1900116C, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_ISoundEngine_Fade, "SoundEngine::ISoundEngine::Fade"},
-    {0x19001186, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_ISoundEngine_SetTimerInterval, "SoundEngine::ISoundEngine::SetTimerInterval"},
-    {0x19001198, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_Perform, "SoundEngine::ISoundEngine::Perform"},
-    {0x190011B5, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_ISoundEngine_InitPlaylist, "SoundEngine::ISoundEngine::InitPlaylist"},
-    {0x190011CB, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_ISoundEngine_AddTitleToPlaylist, "SoundEngine::ISoundEngine::AddTitleToPlaylist"},
-    {0x190011E5, {0x55, 0x8B, 0xEC, 0xFF, 0x75}, (void *)S4R_ISoundEngine_PlaySoundFromMemory, "SoundEngine::ISoundEngine::PlaySoundFromMemory"},
-    {0x1900120C, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_ISoundEngine_StopSample, "SoundEngine::ISoundEngine::StopSample"},
-    {0x1900121E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_StopStreams, "SoundEngine::ISoundEngine::StopStreams"},
-    {0x1900122C, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_StopSounds, "SoundEngine::ISoundEngine::StopSounds"},
-    {0x1900123A, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_GetDigitalDriver, "SoundEngine::ISoundEngine::GetDigitalDriver"},
-    {0x19001248, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_ISoundEngine_IsRunning, "SoundEngine::ISoundEngine::IsRunning"},
-    {0x1900125A, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_CreatePlaylists, "SoundEngine::ISoundEngine::CreatePlaylists"},
-    {0x19001270, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_StartPlaylist, "SoundEngine::ISoundEngine::StartPlaylist"},
-    {0x1900128E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_ChangePlaylist, "SoundEngine::ISoundEngine::ChangePlaylist"},
-    {0x190012AC, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_ChangeStreamVolume, "SoundEngine::ISoundEngine::ChangeStreamVolume"},
-    {0x190012C2, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_ChangeSoundVolume, "SoundEngine::ISoundEngine::ChangeSoundVolume"},
-    {0x190012D8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_PausePlayback, "SoundEngine::ISoundEngine::PausePlayback"},
-    {0x190012F8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_GetNumberOfSoundCards, "SoundEngine::ISoundEngine::GetNumberOfSoundCards"},
-    {0x1900130E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_SetSoundCard, "SoundEngine::ISoundEngine::SetSoundCard"},
-    {0x19001324, {0x55, 0x8B, 0xEC, 0x51, 0x8B}, (void *)S4R_ISoundEngine_GetSoundCardName, "SoundEngine::ISoundEngine::GetSoundCardName"},
-    {0x19001378, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_ISoundEngine_SkipTitle, "SoundEngine::ISoundEngine::SkipTitle"},
-    {0x1900138A, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCToggleRecording, "SoundEngine::ISoundEngine::VCToggleRecording"},
-    {0x1900144F, {0xA1, 0x68, 0x72, 0x00, 0x19}, (void *)S4R_ISoundEngine_VCStop, "SoundEngine::ISoundEngine::VCStop"},
-    {0x19001478, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCReceivePackage, "SoundEngine::ISoundEngine::VCReceivePackage"},
-    {0x19001496, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCGetInputRate, "SoundEngine::ISoundEngine::VCGetInputRate"},
-    {0x190014AC, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCUsesFullDuplex, "SoundEngine::ISoundEngine::VCUsesFullDuplex"},
-    {0x190014C2, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCIsRecording, "SoundEngine::ISoundEngine::VCIsRecording"},
-    {0x190014D8, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCCalcBaseNoise, "SoundEngine::ISoundEngine::VCCalcBaseNoise"},
-    {0x190014EA, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCSetTestMode, "SoundEngine::ISoundEngine::VCSetTestMode"},
-    {0x19001500, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCSetVolume, "SoundEngine::ISoundEngine::VCSetVolume"},
-    {0x19001516, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCSetMicVolume, "SoundEngine::ISoundEngine::VCSetMicVolume"},
-    {0x1900152C, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_ISoundEngine_VCGetMicVolume, "SoundEngine::ISoundEngine::VCGetMicVolume"},
-    {0x1900159A, {0x8B, 0xC1, 0xC7, 0x00, 0xB0}, (void *)S4R_ISoundEngine_CopyConstructor, "SoundEngine::ISoundEngine::CopyConstructor"},
-    {0x190015A5, {0x8B, 0xC1, 0xC2, 0x04, 0x00}, (void *)S4R_ISoundEngine_Assign, "SoundEngine::ISoundEngine::Assign"},
+    {0x19001000, {0xB8, 0x97, 0x00, 0x00, 0x00}, (void *)S4R_GetSoundInterfaceVersion, "SoundEngine::RebuiltSoundEngine::GetSoundInterfaceVersion"},
+    {0x19001006, {0xB8, 0xAE, 0x4A, 0x00, 0x19}, (void *)S4R_RebuiltSoundEngine_ctor, "SoundEngine::RebuiltSoundEngine::ctor"},
+    {0x19001055, {0xC7, 0x01, 0xB0, 0x51, 0x00}, (void *)S4R_RebuiltSoundEngine_dtor, "SoundEngine::RebuiltSoundEngine::dtor"},
+    {0x190010A8, {0x55, 0x8B, 0xEC, 0xFF, 0x75}, (void *)S4R_RebuiltSoundEngine_Init, "SoundEngine::RebuiltSoundEngine::Init"},
+    {0x190010CC, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_StopPlayback, "SoundEngine::RebuiltSoundEngine::StopPlayback"},
+    {0x190010DA, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_Shutdown, "SoundEngine::RebuiltSoundEngine::Shutdown"},
+    {0x190010E8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_GetCpuUsage, "SoundEngine::RebuiltSoundEngine::GetCpuUsage"},
+    {0x190010F6, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_RebuiltSoundEngine_PlaySoundFile, "SoundEngine::RebuiltSoundEngine::PlaySoundFile"},
+    {0x19001110, {0x6A, 0xFF, 0x6A, 0x00, 0xFF}, (void *)S4R_RebuiltSoundEngine_PlayStream, "SoundEngine::RebuiltSoundEngine::PlayStream"},
+    {0x1900112E, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_RebuiltSoundEngine_ChangeVolume, "SoundEngine::RebuiltSoundEngine::ChangeVolume"},
+    {0x19001144, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_RebuiltSoundEngine_GetVolume, "SoundEngine::RebuiltSoundEngine::GetVolume"},
+    {0x19001156, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_RebuiltSoundEngine_ChangePan, "SoundEngine::RebuiltSoundEngine::ChangePan"},
+    {0x1900116C, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_RebuiltSoundEngine_Fade, "SoundEngine::RebuiltSoundEngine::Fade"},
+    {0x19001186, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_RebuiltSoundEngine_SetTimerInterval, "SoundEngine::RebuiltSoundEngine::SetTimerInterval"},
+    {0x19001198, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_Perform, "SoundEngine::RebuiltSoundEngine::Perform"},
+    {0x190011B5, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)S4R_RebuiltSoundEngine_InitPlaylist, "SoundEngine::RebuiltSoundEngine::InitPlaylist"},
+    {0x190011CB, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)S4R_RebuiltSoundEngine_AddTitleToPlaylist, "SoundEngine::RebuiltSoundEngine::AddTitleToPlaylist"},
+    {0x190011E5, {0x55, 0x8B, 0xEC, 0xFF, 0x75}, (void *)S4R_RebuiltSoundEngine_PlaySoundFromMemory, "SoundEngine::RebuiltSoundEngine::PlaySoundFromMemory"},
+    {0x1900120C, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_RebuiltSoundEngine_StopSample, "SoundEngine::RebuiltSoundEngine::StopSample"},
+    {0x1900121E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_StopStreams, "SoundEngine::RebuiltSoundEngine::StopStreams"},
+    {0x1900122C, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_StopSounds, "SoundEngine::RebuiltSoundEngine::StopSounds"},
+    {0x1900123A, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_GetDigitalDriver, "SoundEngine::RebuiltSoundEngine::GetDigitalDriver"},
+    {0x19001248, {0xFF, 0x74, 0x24, 0x08, 0x8B}, (void *)S4R_RebuiltSoundEngine_IsRunning, "SoundEngine::RebuiltSoundEngine::IsRunning"},
+    {0x1900125A, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_CreatePlaylists, "SoundEngine::RebuiltSoundEngine::CreatePlaylists"},
+    {0x19001270, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_StartPlaylist, "SoundEngine::RebuiltSoundEngine::StartPlaylist"},
+    {0x1900128E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_ChangePlaylist, "SoundEngine::RebuiltSoundEngine::ChangePlaylist"},
+    {0x190012AC, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_ChangeStreamVolume, "SoundEngine::RebuiltSoundEngine::ChangeStreamVolume"},
+    {0x190012C2, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_ChangeSoundVolume, "SoundEngine::RebuiltSoundEngine::ChangeSoundVolume"},
+    {0x190012D8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_PausePlayback, "SoundEngine::RebuiltSoundEngine::PausePlayback"},
+    {0x190012F8, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_GetNumberOfSoundCards, "SoundEngine::RebuiltSoundEngine::GetNumberOfSoundCards"},
+    {0x1900130E, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_SetSoundCard, "SoundEngine::RebuiltSoundEngine::SetSoundCard"},
+    {0x19001324, {0x55, 0x8B, 0xEC, 0x51, 0x8B}, (void *)S4R_RebuiltSoundEngine_GetSoundCardName, "SoundEngine::RebuiltSoundEngine::GetSoundCardName"},
+    {0x19001378, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_SkipTitle, "SoundEngine::RebuiltSoundEngine::SkipTitle"},
+    {0x1900138A, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCToggleRecording, "SoundEngine::RebuiltSoundEngine::VCToggleRecording"},
+    {0x1900144F, {0xA1, 0x68, 0x72, 0x00, 0x19}, (void *)S4R_RebuiltSoundEngine_VCStop, "SoundEngine::RebuiltSoundEngine::VCStop"},
+    {0x19001478, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCReceivePackage, "SoundEngine::RebuiltSoundEngine::VCReceivePackage"},
+    {0x19001496, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCGetInputRate, "SoundEngine::RebuiltSoundEngine::VCGetInputRate"},
+    {0x190014AC, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCUsesFullDuplex, "SoundEngine::RebuiltSoundEngine::VCUsesFullDuplex"},
+    {0x190014C2, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCIsRecording, "SoundEngine::RebuiltSoundEngine::VCIsRecording"},
+    {0x190014D8, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCCalcBaseNoise, "SoundEngine::RebuiltSoundEngine::VCCalcBaseNoise"},
+    {0x190014EA, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCSetTestMode, "SoundEngine::RebuiltSoundEngine::VCSetTestMode"},
+    {0x19001500, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCSetVolume, "SoundEngine::RebuiltSoundEngine::VCSetVolume"},
+    {0x19001516, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCSetMicVolume, "SoundEngine::RebuiltSoundEngine::VCSetMicVolume"},
+    {0x1900152C, {0x8B, 0x0D, 0x68, 0x72, 0x00}, (void *)S4R_RebuiltSoundEngine_VCGetMicVolume, "SoundEngine::RebuiltSoundEngine::VCGetMicVolume"},
+    {0x1900159A, {0x8B, 0xC1, 0xC7, 0x00, 0xB0}, (void *)S4R_RebuiltSoundEngine_CopyConstructor, "SoundEngine::RebuiltSoundEngine::CopyConstructor"},
+    {0x190015A5, {0x8B, 0xC1, 0xC2, 0x04, 0x00}, (void *)S4R_RebuiltSoundEngine_Assign, "SoundEngine::RebuiltSoundEngine::Assign"},
     {0x1900165A, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_SoundEngineCore_Construct, "SoundEngine::SoundEngineCore::Construct"},
     {0x1900175C, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_SoundEngineCore_EnumerateSoundCards, "SoundEngine::SoundEngineCore::EnumerateSoundCards"},
     {0x19001778, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)S4R_SoundEngineCore_Init, "SoundEngine::SoundEngineCore::Init"},

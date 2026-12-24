@@ -1,5 +1,5 @@
 /*
- * IEventEngine.cpp - the event engine of EventEngine.dll (engine::eventengine::IEventEngine): construction, the send
+ * RebuiltEventEngine.cpp - the event engine of EventEngine.dll (engine::eventengine::RebuiltEventEngine): construction, the send
  * functions, OnEvent (record, GUI proc, registered handles), the message pump and the setters. Port of the listing. The
  * hook thunks are in EventEngineHooks.cpp.
  *
@@ -8,10 +8,10 @@
  *  - The window procedure 0x1840100A: GetEventFunction returns its address; the body is not ported.
  */
 #include <string.h>
-#include "engine/eventengine/IEventEngine.hpp"
+#include "engine/eventengine/RebuiltEventEngine.hpp"
 #include "engine/eventengine/CEvn_Window.hpp"
 
-#define EVN_VT_ENGINE 0x184030A0u /* IEventEngine vtable */
+#define EVN_VT_ENGINE 0x184030A0u /* RebuiltEventEngine vtable */
 
 namespace engine {
 namespace eventengine {
@@ -20,26 +20,26 @@ namespace eventengine {
 static void *const kWindowProcedure = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1840100Au));
 
 /* 0x18401F94: 0 when RegisterExit registered fn, -1 otherwise (the original's neg/sbb/dec sequence) */
-int IEventEngine::RegisterAtExit(void (*fn)())
+int RebuiltEventEngine::RegisterAtExit(void (*fn)())
 {
     return RegisterExit(fn) != nullptr ? 0 : -1;
 }
 
 /* 0x18401F68 core: the atexit registration (IAT 0x18403044 _onexit while [0x18404200] == -1, else the CRT helper 0x1840222E) */
-void *IEventEngine::RegisterExit(void (*fn)())
+void *RebuiltEventEngine::RegisterExit(void (*fn)())
 {
     if (GAME_VAR(int, 0x18404200) == -1)
         return ((void *(CC_CDECL *)(void (*)()))IAT_PTR(0x18403044))(fn);
     return ((void *(CC_CDECL *)(void (*)(), void *, void *))0x1840222E)(fn, reinterpret_cast<void *>(0x18404200u), reinterpret_cast<void *>(0x184041FCu));
 }
 
-IEventEngine::IEventEngine()
+RebuiltEventEngine::RebuiltEventEngine()
 {
     InitFields();
 }
 
 /* 0x184011E4 */
-void IEventEngine::InitFields()
+void RebuiltEventEngine::InitFields()
 {
     /* osParam8 (+8) and window (+0xC) are not written by the original constructor */
     vtable       = reinterpret_cast<void *>(static_cast<uintptr_t>(EVN_VT_ENGINE));
@@ -55,7 +55,7 @@ void IEventEngine::InitFields()
 }
 
 /* 0x1840120C */
-void IEventEngine::Destruct()
+void RebuiltEventEngine::Destruct()
 {
     vtable    = reinterpret_cast<void *>(static_cast<uintptr_t>(EVN_VT_ENGINE));
     Current() = nullptr;
@@ -72,14 +72,14 @@ void IEventEngine::Destruct()
 }
 
 /* 0x1840184C */
-void IEventEngine::CopyFrom(const IEventEngine *src)
+void RebuiltEventEngine::CopyFrom(const RebuiltEventEngine *src)
 {
     Assign(src);
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EVN_VT_ENGINE));
 }
 
 /* 0x18401897: the same copy without the vtable; returns this */
-IEventEngine *IEventEngine::Assign(const IEventEngine *src)
+RebuiltEventEngine *RebuiltEventEngine::Assign(const RebuiltEventEngine *src)
 {
     handles      = src->handles;
     osParam8     = src->osParam8;
@@ -95,19 +95,19 @@ IEventEngine *IEventEngine::Assign(const IEventEngine *src)
 }
 
 /* 0x1840125D */
-void *IEventEngine::GetEventFunction() const
+void *RebuiltEventEngine::GetEventFunction() const
 {
     return kWindowProcedure;
 }
 
 /* 0x18401265 */
-bool IEventEngine::SendAMessage(CEvn_Event &ev)
+bool RebuiltEventEngine::SendAMessage(CEvn_Event &ev)
 {
     return OnEvent(ev);
 }
 
 /* 0x18401275 */
-bool IEventEngine::SendRawLogicEvent(unsigned type, unsigned wParam, unsigned lParam, uint8_t player, unsigned logic18, uint16_t logic1c)
+bool RebuiltEventEngine::SendRawLogicEvent(unsigned type, unsigned wParam, unsigned lParam, uint8_t player, unsigned logic18, uint16_t logic1c)
 {
     if ((LogicGuard() & 1) == 0) {
         LogicGuard() |= 1;
@@ -128,7 +128,7 @@ bool IEventEngine::SendRawLogicEvent(unsigned type, unsigned wParam, unsigned lP
 }
 
 /* 0x18401300 */
-bool IEventEngine::SendRawWindowEvent(void *hwnd, unsigned type, unsigned wParam, unsigned lParam)
+bool RebuiltEventEngine::SendRawWindowEvent(void *hwnd, unsigned type, unsigned wParam, unsigned lParam)
 {
     if ((WindowGuard() & 1) == 0) {
         WindowGuard() |= 1;
@@ -147,7 +147,7 @@ bool IEventEngine::SendRawWindowEvent(void *hwnd, unsigned type, unsigned wParam
 }
 
 /* 0x18401380 */
-bool IEventEngine::SendRawEvent(unsigned type, unsigned wParam, unsigned lParam)
+bool RebuiltEventEngine::SendRawEvent(unsigned type, unsigned wParam, unsigned lParam)
 {
     if ((EventGuard() & 1) == 0) {
         EventGuard() |= 1;
@@ -167,7 +167,7 @@ bool IEventEngine::SendRawEvent(unsigned type, unsigned wParam, unsigned lParam)
 /* 0x1840142C: (1) when enabled and the event is a game message (type < 0x79, not 1) and a counter exists, the counter's DWORD
  * and a CEvn_Window-shaped record of the event (0x1C bytes, hwnd null) are written to the recording file; (2) the GUI proc gets
  * &ev.type and may stop the dispatch; (3) every registered handle gets the event (vtable slot 0, stdcall with the handle first). */
-bool IEventEngine::OnEvent(CEvn_Event &ev)
+bool RebuiltEventEngine::OnEvent(CEvn_Event &ev)
 {
     if (enabled != 0 && ev.type < 0x79 && ev.type != 1 && tickCounter != nullptr) {
         CEvn_Window record;
@@ -196,7 +196,7 @@ bool IEventEngine::OnEvent(CEvn_Event &ev)
 }
 
 /* 0x18401559 */
-bool IEventEngine::UnRegisterHandle(void *handle)
+bool RebuiltEventEngine::UnRegisterHandle(void *handle)
 {
     if (handle == nullptr || handles == nullptr || handles->count == 0)
         return false;
@@ -212,7 +212,7 @@ bool IEventEngine::UnRegisterHandle(void *handle)
 }
 
 /* 0x1840159E: the message pump. PeekMessageA(NOREMOVE) first; no message: true; GetMessageA: 0 (WM_QUIT) gives false. */
-bool IEventEngine::DispatchSystemMessages()
+bool RebuiltEventEngine::DispatchSystemMessages()
 {
     MSG msg;
     msg.hwnd = static_cast<HWND>(window);
@@ -229,43 +229,43 @@ bool IEventEngine::DispatchSystemMessages()
 }
 
 /* 0x18401600 */
-void IEventEngine::SetOSParam(unsigned value)
+void RebuiltEventEngine::SetOSParam(unsigned value)
 {
     osParam8 = value;
 }
 
 /* 0x1840160E */
-void IEventEngine::SetGuiEventProc(void *proc)
+void RebuiltEventEngine::SetGuiEventProc(void *proc)
 {
     guiEventProc = proc;
 }
 
 /* 0x18401804 */
-void IEventEngine::SetOSParam1(unsigned value)
+void RebuiltEventEngine::SetOSParam1(unsigned value)
 {
     window = reinterpret_cast<void *>(static_cast<uintptr_t>(value));
 }
 
 /* 0x18401812 */
-void IEventEngine::LockEventEngine(bool lock)
+void RebuiltEventEngine::LockEventEngine(bool lock)
 {
     locked = static_cast<uint8_t>(lock);
 }
 
 /* 0x18401820 */
-void IEventEngine::SetTickPointer(unsigned *tick)
+void RebuiltEventEngine::SetTickPointer(unsigned *tick)
 {
     tickCounter = tick;
 }
 
 /* 0x1840182E */
-unsigned IEventEngine::GetCurrentTickCounter() const
+unsigned RebuiltEventEngine::GetCurrentTickCounter() const
 {
     return tickCounter ? *tickCounter : 0;
 }
 
 /* 0x18401842 */
-bool IEventEngine::IsEventEngineLocked() const
+bool RebuiltEventEngine::IsEventEngineLocked() const
 {
     return locked != 0;
 }

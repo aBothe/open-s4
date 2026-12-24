@@ -4,7 +4,7 @@
  */
 #include <string.h>
 #include "engine/eventengine/CEvn_Event.hpp"
-#include "engine/eventengine/IEventEngine.hpp"
+#include "engine/eventengine/RebuiltEventEngine.hpp"
 
 #define EVN_VT_EVENT 0x184030A8u /* CEvn_Event vtable */
 
@@ -13,7 +13,7 @@ namespace eventengine {
 
 unsigned CEvn_Event::CurrentExtra()
 {
-    IEventEngine *engine_ = IEventEngine::Current();
+    RebuiltEventEngine *engine_ = RebuiltEventEngine::Current();
     if (engine_ && engine_->tickCounter)
         return *engine_->tickCounter;
     return 0;

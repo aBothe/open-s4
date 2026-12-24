@@ -1,10 +1,9 @@
 /* GuiEngineDialogs.cpp - ported dialog functions of GuiEngine2.dll, checked against the disassembly (ret N, argument order,
  * stores, call order, return values). Hooked callees are called by name; unported callees stay at their addresses:
  * 0x18801000 (startup), 0x18803C70 (render dialogs), 0x18804B60 (event proc). */
-#include "engine/guiengine/GuiEngineDialogs.hpp"
+#include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
-#include "engine/guiengine/GuiEngineExports.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiEngineLookup.hpp"
 #include "engine/guiengine/GuiImports.hpp"
@@ -56,7 +55,7 @@ int32_t ClampUpper255(int32_t v)
 
 /* 0x18807220 (thiscall, no args): ??0IGuiEngine: clears the font handles and the globals, sets the event input off, then
  * runs the unported startup at 0x18801000. Returns this. */
-void *CC_THISCALL IGuiEngine_ctor(void *self)
+void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 {
     for (int32_t i = 0; i < 0x13; ++i)
         FontHandles()[i] = nullptr;
@@ -74,7 +73,7 @@ void *CC_THISCALL IGuiEngine_ctor(void *self)
 }
 
 /* 0x18807270 (thiscall): ??1IGuiEngine: deletes the font handles, clears the globals, sets the event input off */
-void CC_THISCALL IGuiEngine_dtor(void *)
+void CC_THISCALL RebuiltGuiEngine::dtor(void *)
 {
     for (int32_t i = 0; i < 0x13; ++i) {
         void *font = FontHandles()[i];
@@ -96,7 +95,7 @@ void CC_THISCALL IGuiEngine_dtor(void *)
  * ConvertRgbToHicol(r, g, b) with t = i * 0.08 + 1: r = (int)(t * 150), g = (int)(t * 4), b = (int)(t * 12), each clamped
  * to 0xFF on the upper side only; the second table starts from (10, 150, 3) with r = t * 10, g = t * 150, b = t * 3. Each
  * entry uses the channels computed in the previous step. Then three fixed colours (verified constants). */
-void CC_THISCALL IGuiEngine_InitShadeTables(void *)
+void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
 {
     int32_t r = 0x96, g = 4, b = 0xc;
     int32_t counter = 0;
@@ -127,7 +126,7 @@ void CC_THISCALL IGuiEngine_InitShadeTables(void *)
 
 /* 0x18803630 (ret 0x18): SetDialogRect(dialog, left, top, right, bottom): stores x = left, y = top, w = right - left + 1,
  * h = bottom - top + 1 in the dialog record, then moves its gfx surface to (left, top). Always true after the move. */
-bool CC_STDCALL IGuiEngine_SetDialogRect(void *, int32_t dialog, int32_t left, int32_t top, int32_t right, int32_t bottom)
+bool CC_STDCALL RebuiltGuiEngine::SetDialogRect(void *, int32_t dialog, int32_t left, int32_t top, int32_t right, int32_t bottom)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr)
@@ -141,7 +140,7 @@ bool CC_STDCALL IGuiEngine_SetDialogRect(void *, int32_t dialog, int32_t left, i
 }
 
 /* 0x188036B0 (ret 0x10): MoveDialog(dialog, x, y): stores x and y in the record, then returns the result of the gfx move */
-bool CC_STDCALL IGuiEngine_MoveDialog(void *, int32_t dialog, int32_t x, int32_t y)
+bool CC_STDCALL RebuiltGuiEngine::MoveDialog(void *, int32_t dialog, int32_t x, int32_t y)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr)
@@ -153,7 +152,7 @@ bool CC_STDCALL IGuiEngine_MoveDialog(void *, int32_t dialog, int32_t x, int32_t
 
 /* 0x18802FD0 (ret 0xC): UnlockOwnerImage(dialog, ctrl): the control must be of kind 9 and an owner image must be locked
  * (LockedKey >= 0). Ends the gfx write of the dialog surface and returns its result. */
-bool CC_STDCALL IGuiEngine_UnlockOwnerImage(void *, int32_t dialog, int32_t ctrl)
+bool CC_STDCALL RebuiltGuiEngine::UnlockOwnerImage(void *, int32_t dialog, int32_t ctrl)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr)
@@ -172,7 +171,7 @@ bool CC_STDCALL IGuiEngine_UnlockOwnerImage(void *, int32_t dialog, int32_t ctrl
  * to the callback (phase 3). Then the gfx surface is created and shown, the dialog is marked open, proc(0, 0, 0) is sent, loop B
  * reports each control again (phase 1), the unported renderer 0x18803C70 runs for the id, and the event proc gets {5, 0, packed
  * pointer word, 0}. */
-bool CC_STDCALL IGuiEngine_OpenDialog(void *self, int32_t dialog, GuiDialogCallback proc)
+bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDialogCallback proc)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr || proc == nullptr)
@@ -193,7 +192,7 @@ bool CC_STDCALL IGuiEngine_OpenDialog(void *self, int32_t dialog, GuiDialogCallb
         if (c->flags & 1)
             c->flags = static_cast<uint8_t>(c->flags & 0xFE);
         if ((c->type == 5 || c->type == 0x14) && c->textSlot < 0) {
-            if (!IGuiEngine_SetText(self, dialog, c->id, OpenDialogBuffer())) {
+            if (!RebuiltGuiEngine::SetText(self, dialog, c->id, OpenDialogBuffer())) {
                 GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot open dialog. Not enough string cache!");
                 return false;
             }
@@ -226,7 +225,7 @@ bool CC_STDCALL IGuiEngine_OpenDialog(void *self, int32_t dialog, GuiDialogCallb
 /* 0x18807860 (ret 8): CloseDialog(dialog): the dialog must be open (OpenedDialog[id] == dialog + 1). Hides its gfx surface, clears
  * the text slots of its controls and forgets their text slot, forgets cached controls of the dialog, destroys the ext tooltip
  * surface when it belongs to the same id, and clears the open and procedure tables. */
-bool CC_STDCALL IGuiEngine_CloseDialog(void *, int32_t dialog)
+bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
 {
     uint8_t *set = GuiSetBase();
     if (set == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
@@ -275,14 +274,14 @@ bool CC_STDCALL IGuiEngine_CloseDialog(void *, int32_t dialog)
 }
 
 /* 0x18807850 (ret 4): RenderGui(): runs the unported renderer 0x18803C70 for all dialogs (-1), always true */
-bool CC_STDCALL IGuiEngine_RenderGui(void *)
+bool CC_STDCALL RebuiltGuiEngine::RenderGui(void *)
 {
     OriginalRenderDialogs()(-1);
     return true;
 }
 
 /* 0x18807460 (ret 8): SetCtrlStatusCallback(callback): stores the callback */
-void CC_STDCALL IGuiEngine_SetCtrlStatusCallback(void *, GuiStatusCallback callback)
+void CC_STDCALL RebuiltGuiEngine::SetCtrlStatusCallback(void *, GuiStatusCallback callback)
 {
     StatusCallback() = callback;
 }

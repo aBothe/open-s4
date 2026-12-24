@@ -10,7 +10,7 @@
 #include "engine/eventengine/CEvn_Logic.hpp"
 #include "engine/eventengine/CEvn_Window.hpp"
 #include "engine/eventengine/EvnHandleList.hpp"
-#include "engine/eventengine/IEventEngine.hpp"
+#include "engine/eventengine/RebuiltEventEngine.hpp"
 #include "engine/eventengine/EventEngineHooks.hpp"
 
 /* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
@@ -21,56 +21,56 @@ using engine::eventengine::CEvn_Logic;
 using engine::eventengine::CEvn_Window;
 using engine::eventengine::EvnHandleList;
 using engine::eventengine::EvnNode;
-using engine::eventengine::IEventEngine;
+using engine::eventengine::RebuiltEventEngine;
 
 /* 0x184011E4: ??0IEventEngine@@QAE@XZ (thiscall, ret 0) */
-void CC_THISCALL EventEngineHook_IEventEngine_Construct(IEventEngine *self) { self->InitFields(); }
+void CC_THISCALL EventEngineHook_RebuiltEventEngine_Construct(RebuiltEventEngine *self) { self->InitFields(); }
 /* 0x1840120C: ??1IEventEngine@@UAE@XZ (thiscall, ret 0) */
-void CC_THISCALL EventEngineHook_IEventEngine_Destruct(IEventEngine *self) { self->Destruct(); }
+void CC_THISCALL EventEngineHook_RebuiltEventEngine_Destruct(RebuiltEventEngine *self) { self->Destruct(); }
 /* 0x1840184C: copy constructor (thiscall, ret 4) */
-void CC_THISCALL EventEngineHook_IEventEngine_CopyFrom(IEventEngine *self, const IEventEngine *src) { self->CopyFrom(src); }
+void CC_THISCALL EventEngineHook_RebuiltEventEngine_CopyFrom(RebuiltEventEngine *self, const RebuiltEventEngine *src) { self->CopyFrom(src); }
 /* 0x18401897: operator= (thiscall, ret 4) */
-IEventEngine *CC_THISCALL EventEngineHook_IEventEngine_Assign(IEventEngine *self, const IEventEngine *src) { return self->Assign(src); }
+RebuiltEventEngine *CC_THISCALL EventEngineHook_RebuiltEventEngine_Assign(RebuiltEventEngine *self, const RebuiltEventEngine *src) { return self->Assign(src); }
 /* 0x1840125D: GetEventFunction (stdcall, ret 4) */
-void *CC_STDCALL EventEngineHook_IEventEngine_GetEventFunction(IEventEngine *self) { return self->GetEventFunction(); }
+void *CC_STDCALL EventEngineHook_RebuiltEventEngine_GetEventFunction(RebuiltEventEngine *self) { return self->GetEventFunction(); }
 /* 0x18401265: SendAMessage (stdcall, ret 8) */
-bool CC_STDCALL EventEngineHook_IEventEngine_SendAMessage(IEventEngine *self, CEvn_Event *ev) { return self->SendAMessage(*ev); }
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_SendAMessage(RebuiltEventEngine *self, CEvn_Event *ev) { return self->SendAMessage(*ev); }
 /* 0x18401275: SendRawLogicEvent (stdcall, ret 0x1C) */
-bool CC_STDCALL EventEngineHook_IEventEngine_SendRawLogicEvent(IEventEngine *self, unsigned type, unsigned wParam, unsigned lParam,
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_SendRawLogicEvent(RebuiltEventEngine *self, unsigned type, unsigned wParam, unsigned lParam,
                                                              uint8_t player, unsigned logic18, uint16_t logic1c)
 {
     return self->SendRawLogicEvent(type, wParam, lParam, player, logic18, logic1c);
 }
 /* 0x18401300: SendRawWindowEvent (stdcall, ret 0x14) */
-bool CC_STDCALL EventEngineHook_IEventEngine_SendRawWindowEvent(IEventEngine *self, void *hwnd, unsigned type, unsigned wParam, unsigned lParam)
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_SendRawWindowEvent(RebuiltEventEngine *self, void *hwnd, unsigned type, unsigned wParam, unsigned lParam)
 {
     return self->SendRawWindowEvent(hwnd, type, wParam, lParam);
 }
 /* 0x18401380: SendRawEvent (stdcall, ret 0x10) */
-bool CC_STDCALL EventEngineHook_IEventEngine_SendRawEvent(IEventEngine *self, unsigned type, unsigned wParam, unsigned lParam)
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_SendRawEvent(RebuiltEventEngine *self, unsigned type, unsigned wParam, unsigned lParam)
 {
     return self->SendRawEvent(type, wParam, lParam);
 }
 /* 0x1840142C: OnEvent (stdcall, ret 8) */
-bool CC_STDCALL EventEngineHook_IEventEngine_OnEvent(IEventEngine *self, CEvn_Event *ev) { return self->OnEvent(*ev); }
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_OnEvent(RebuiltEventEngine *self, CEvn_Event *ev) { return self->OnEvent(*ev); }
 /* 0x18401559: UnRegisterHandle (stdcall, ret 8) */
-bool CC_STDCALL EventEngineHook_IEventEngine_UnRegisterHandle(IEventEngine *self, void *handle) { return self->UnRegisterHandle(handle); }
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_UnRegisterHandle(RebuiltEventEngine *self, void *handle) { return self->UnRegisterHandle(handle); }
 /* 0x1840159E: DispatchSystemMessages (stdcall, ret 4) */
-bool CC_STDCALL EventEngineHook_IEventEngine_DispatchSystemMessages(IEventEngine *self) { return self->DispatchSystemMessages(); }
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_DispatchSystemMessages(RebuiltEventEngine *self) { return self->DispatchSystemMessages(); }
 /* 0x18401600: SetOSParam (stdcall, ret 8) */
-void CC_STDCALL EventEngineHook_IEventEngine_SetOSParam(IEventEngine *self, unsigned value) { self->SetOSParam(value); }
+void CC_STDCALL EventEngineHook_RebuiltEventEngine_SetOSParam(RebuiltEventEngine *self, unsigned value) { self->SetOSParam(value); }
 /* 0x1840160E: SetGuiEventProc (stdcall, ret 8) */
-void CC_STDCALL EventEngineHook_IEventEngine_SetGuiEventProc(IEventEngine *self, void *proc) { self->SetGuiEventProc(proc); }
+void CC_STDCALL EventEngineHook_RebuiltEventEngine_SetGuiEventProc(RebuiltEventEngine *self, void *proc) { self->SetGuiEventProc(proc); }
 /* 0x18401804: SetOSParam1 (stdcall, ret 8) */
-void CC_STDCALL EventEngineHook_IEventEngine_SetOSParam1(IEventEngine *self, unsigned value) { self->SetOSParam1(value); }
+void CC_STDCALL EventEngineHook_RebuiltEventEngine_SetOSParam1(RebuiltEventEngine *self, unsigned value) { self->SetOSParam1(value); }
 /* 0x18401812: LockEventEngine (stdcall, ret 8) */
-void CC_STDCALL EventEngineHook_IEventEngine_LockEventEngine(IEventEngine *self, bool lock) { self->LockEventEngine(lock); }
+void CC_STDCALL EventEngineHook_RebuiltEventEngine_LockEventEngine(RebuiltEventEngine *self, bool lock) { self->LockEventEngine(lock); }
 /* 0x18401820: SetTickPointer (stdcall, ret 8) */
-void CC_STDCALL EventEngineHook_IEventEngine_SetTickPointer(IEventEngine *self, unsigned *tick) { self->SetTickPointer(tick); }
+void CC_STDCALL EventEngineHook_RebuiltEventEngine_SetTickPointer(RebuiltEventEngine *self, unsigned *tick) { self->SetTickPointer(tick); }
 /* 0x1840182E: GetCurrentTickCounter (stdcall, ret 4) */
-unsigned CC_STDCALL EventEngineHook_IEventEngine_GetCurrentTickCounter(IEventEngine *self) { return self->GetCurrentTickCounter(); }
+unsigned CC_STDCALL EventEngineHook_RebuiltEventEngine_GetCurrentTickCounter(RebuiltEventEngine *self) { return self->GetCurrentTickCounter(); }
 /* 0x18401842: IsEventEngineLocked (stdcall, ret 4) */
-bool CC_STDCALL EventEngineHook_IEventEngine_IsEventEngineLocked(IEventEngine *self) { return self->IsEventEngineLocked(); }
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_IsEventEngineLocked(RebuiltEventEngine *self) { return self->IsEventEngineLocked(); }
 
 /* 0x1840176F: CEvn_Event::CEvn_Event() (thiscall, ret 0) */
 void CC_THISCALL EventEngineHook_CEvn_Event_ConstructDefault(CEvn_Event *self) { self->ConstructDefault(); }
@@ -142,9 +142,9 @@ void CC_THISCALL EventEngineHook_EvnHandleList_Erase(void *ring, void *const *va
 }
 
 /* 0x18401F94: RegisterAtExit (cdecl, ret 0): 0 when registered, -1 otherwise */
-int CC_CDECL EventEngineHook_RegisterAtExit(void (*fn)()) { return IEventEngine::RegisterAtExit(fn); }
+int CC_CDECL EventEngineHook_RegisterAtExit(void (*fn)()) { return RebuiltEventEngine::RegisterAtExit(fn); }
 /* 0x18401F68: RegisterExitCore (cdecl, ret 0) */
-void *CC_CDECL EventEngineHook_RegisterExitCore(void (*fn)()) { return IEventEngine::RegisterExit(fn); }
+void *CC_CDECL EventEngineHook_RegisterExitCore(void (*fn)()) { return RebuiltEventEngine::RegisterExit(fn); }
 
 } /* namespace */
 
@@ -153,25 +153,25 @@ namespace eventengine {
 
 /* the hook table; kHooks[] is constant data (no dynamic initialiser) */
 const engine::DllHook kHooks[] = {
-    {0x184011E4, {0x8B, 0xC1, 0x33, 0xC9, 0x89}, (void *)EventEngineHook_IEventEngine_Construct, "EventEngine::IEventEngine::Construct"},
-    {0x1840120C, {0x55, 0x8B, 0xEC, 0x51, 0x56}, (void *)EventEngineHook_IEventEngine_Destruct, "EventEngine::IEventEngine::Destruct"},
-    {0x1840125D, {0xB8, 0x0A, 0x10, 0x40, 0x18}, (void *)EventEngineHook_IEventEngine_GetEventFunction, "EventEngine::IEventEngine::GetEventFunction"},
-    {0x18401265, {0xFF, 0x74, 0x24, 0x08, 0xFF}, (void *)EventEngineHook_IEventEngine_SendAMessage, "EventEngine::IEventEngine::SendAMessage"},
-    {0x18401275, {0x55, 0x8B, 0xEC, 0xF6, 0x05}, (void *)EventEngineHook_IEventEngine_SendRawLogicEvent, "EventEngine::IEventEngine::SendRawLogicEvent"},
-    {0x18401300, {0x55, 0x8B, 0xEC, 0x53, 0x33}, (void *)EventEngineHook_IEventEngine_SendRawWindowEvent, "EventEngine::IEventEngine::SendRawWindowEvent"},
-    {0x18401380, {0x53, 0x33, 0xDB, 0xF6, 0x05}, (void *)EventEngineHook_IEventEngine_SendRawEvent, "EventEngine::IEventEngine::SendRawEvent"},
-    {0x1840142C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)EventEngineHook_IEventEngine_OnEvent, "EventEngine::IEventEngine::OnEvent"},
-    {0x18401559, {0x55, 0x8B, 0xEC, 0x83, 0x7D}, (void *)EventEngineHook_IEventEngine_UnRegisterHandle, "EventEngine::IEventEngine::UnRegisterHandle"},
-    {0x1840159E, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)EventEngineHook_IEventEngine_DispatchSystemMessages, "EventEngine::IEventEngine::DispatchSystemMessages"},
-    {0x18401600, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_IEventEngine_SetOSParam, "EventEngine::IEventEngine::SetOSParam"},
-    {0x1840160E, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_IEventEngine_SetGuiEventProc, "EventEngine::IEventEngine::SetGuiEventProc"},
-    {0x18401804, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_IEventEngine_SetOSParam1, "EventEngine::IEventEngine::SetOSParam1"},
-    {0x18401812, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)EventEngineHook_IEventEngine_LockEventEngine, "EventEngine::IEventEngine::LockEventEngine"},
-    {0x18401820, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_IEventEngine_SetTickPointer, "EventEngine::IEventEngine::SetTickPointer"},
-    {0x1840182E, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_IEventEngine_GetCurrentTickCounter, "EventEngine::IEventEngine::GetCurrentTickCounter"},
-    {0x18401842, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)EventEngineHook_IEventEngine_IsEventEngineLocked, "EventEngine::IEventEngine::IsEventEngineLocked"},
-    {0x1840184C, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_IEventEngine_CopyFrom, "EventEngine::IEventEngine::CopyFrom"},
-    {0x18401897, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_IEventEngine_Assign, "EventEngine::IEventEngine::Assign"},
+    {0x184011E4, {0x8B, 0xC1, 0x33, 0xC9, 0x89}, (void *)EventEngineHook_RebuiltEventEngine_Construct, "EventEngine::RebuiltEventEngine::Construct"},
+    {0x1840120C, {0x55, 0x8B, 0xEC, 0x51, 0x56}, (void *)EventEngineHook_RebuiltEventEngine_Destruct, "EventEngine::RebuiltEventEngine::Destruct"},
+    {0x1840125D, {0xB8, 0x0A, 0x10, 0x40, 0x18}, (void *)EventEngineHook_RebuiltEventEngine_GetEventFunction, "EventEngine::RebuiltEventEngine::GetEventFunction"},
+    {0x18401265, {0xFF, 0x74, 0x24, 0x08, 0xFF}, (void *)EventEngineHook_RebuiltEventEngine_SendAMessage, "EventEngine::RebuiltEventEngine::SendAMessage"},
+    {0x18401275, {0x55, 0x8B, 0xEC, 0xF6, 0x05}, (void *)EventEngineHook_RebuiltEventEngine_SendRawLogicEvent, "EventEngine::RebuiltEventEngine::SendRawLogicEvent"},
+    {0x18401300, {0x55, 0x8B, 0xEC, 0x53, 0x33}, (void *)EventEngineHook_RebuiltEventEngine_SendRawWindowEvent, "EventEngine::RebuiltEventEngine::SendRawWindowEvent"},
+    {0x18401380, {0x53, 0x33, 0xDB, 0xF6, 0x05}, (void *)EventEngineHook_RebuiltEventEngine_SendRawEvent, "EventEngine::RebuiltEventEngine::SendRawEvent"},
+    {0x1840142C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)EventEngineHook_RebuiltEventEngine_OnEvent, "EventEngine::RebuiltEventEngine::OnEvent"},
+    {0x18401559, {0x55, 0x8B, 0xEC, 0x83, 0x7D}, (void *)EventEngineHook_RebuiltEventEngine_UnRegisterHandle, "EventEngine::RebuiltEventEngine::UnRegisterHandle"},
+    {0x1840159E, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)EventEngineHook_RebuiltEventEngine_DispatchSystemMessages, "EventEngine::RebuiltEventEngine::DispatchSystemMessages"},
+    {0x18401600, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_SetOSParam, "EventEngine::RebuiltEventEngine::SetOSParam"},
+    {0x1840160E, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_SetGuiEventProc, "EventEngine::RebuiltEventEngine::SetGuiEventProc"},
+    {0x18401804, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_SetOSParam1, "EventEngine::RebuiltEventEngine::SetOSParam1"},
+    {0x18401812, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)EventEngineHook_RebuiltEventEngine_LockEventEngine, "EventEngine::RebuiltEventEngine::LockEventEngine"},
+    {0x18401820, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_SetTickPointer, "EventEngine::RebuiltEventEngine::SetTickPointer"},
+    {0x1840182E, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_GetCurrentTickCounter, "EventEngine::RebuiltEventEngine::GetCurrentTickCounter"},
+    {0x18401842, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)EventEngineHook_RebuiltEventEngine_IsEventEngineLocked, "EventEngine::RebuiltEventEngine::IsEventEngineLocked"},
+    {0x1840184C, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_RebuiltEventEngine_CopyFrom, "EventEngine::RebuiltEventEngine::CopyFrom"},
+    {0x18401897, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_RebuiltEventEngine_Assign, "EventEngine::RebuiltEventEngine::Assign"},
     {0x184016EE, {0xC7, 0x01, 0xA8, 0x30, 0x40}, (void *)EventEngineHook_CEvn_Event_Destruct, "EventEngine::CEvn_Event::Destruct"},
     {0x184016F5, {0x8B, 0xC1, 0x56, 0x8B, 0x4C}, (void *)EventEngineHook_CEvn_Event_CopyFrom, "EventEngine::CEvn_Event::CopyFrom"},
     {0x18401738, {0x8B, 0xC1, 0x56, 0x8B, 0x4C}, (void *)EventEngineHook_CEvn_Event_Assign, "EventEngine::CEvn_Event::Assign"},
@@ -195,8 +195,8 @@ const engine::DllHook kHooks[] = {
     {0x184012F6, {0xB9, 0x98, 0x41, 0x40, 0x18}, (void *)EventEngineHook_SendLogicStatic_Destruct, "EventEngine::CEvn_Logic::StaticDestruct"},
     {0x18401376, {0xB9, 0xC0, 0x41, 0x40, 0x18}, (void *)EventEngineHook_SendWindowStatic_Destruct, "EventEngine::CEvn_Window::StaticDestruct"},
     {0x18401421, {0xC7, 0x05, 0x80, 0x41, 0x40}, (void *)EventEngineHook_SendEventStatic_Destruct, "EventEngine::CEvn_Event::StaticDestruct"},
-    {0x18401F94, {0xFF, 0x74, 0x24, 0x04, 0xE8}, (void *)EventEngineHook_RegisterAtExit, "EventEngine::IEventEngine::RegisterAtExit"},
-    {0x18401F68, {0x83, 0x3D, 0x00, 0x42, 0x40}, (void *)EventEngineHook_RegisterExitCore, "EventEngine::IEventEngine::RegisterExit"},
+    {0x18401F94, {0xFF, 0x74, 0x24, 0x04, 0xE8}, (void *)EventEngineHook_RegisterAtExit, "EventEngine::RebuiltEventEngine::RegisterAtExit"},
+    {0x18401F68, {0x83, 0x3D, 0x00, 0x42, 0x40}, (void *)EventEngineHook_RegisterExitCore, "EventEngine::RebuiltEventEngine::RegisterExit"},
 };
 
 void S4R_InstallEventEngineHooks()

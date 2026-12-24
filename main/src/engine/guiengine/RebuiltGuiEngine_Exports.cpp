@@ -3,7 +3,7 @@
  * GuiDialogRecord.hpp; the lookups are in GuiEngineLookup.hpp. Return values are the eax the callers read.
  * Unported callees stay at their addresses: 0x18806F30 (edit select), 0x18808020 (ext tooltip refresh). */
 #include <string.h>
-#include "engine/guiengine/GuiEngineExports.hpp"
+#include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -15,20 +15,20 @@
 namespace engine::guiengine {
 
 /* 0x18807840: mov eax, 0x78 */
-uint32_t CC_STDCALL IGuiEngine_GetGuiInterfaceVersion(void)
+uint32_t CC_STDCALL RebuiltGuiEngine::GetGuiInterfaceVersion(void)
 {
     return 0x78;
 }
 
 /* 0x188028D0 (thiscall, ret 4): copies one byte from src to self, returns self */
-void *CC_THISCALL IGuiEngine_CopyAssign(void *self, const void *src)
+void *CC_THISCALL RebuiltGuiEngine::CopyAssign(void *self, const void *src)
 {
     *static_cast<uint8_t *>(self) = *static_cast<const uint8_t *>(src);
     return self;
 }
 
 /* 0x188028E0 (ret 0xC): the text of the control (its 300-byte pool slot), or null */
-const char *CC_STDCALL IGuiEngine_GetText(void *, int32_t dialog, int32_t ctrl)
+const char *CC_STDCALL RebuiltGuiEngine::GetText(void *, int32_t dialog, int32_t ctrl)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->textSlot < 0)
@@ -37,7 +37,7 @@ const char *CC_STDCALL IGuiEngine_GetText(void *, int32_t dialog, int32_t ctrl)
 }
 
 /* 0x18803320 (ret 0xC): the slider value for kinds 7 and 8, else -1 */
-int32_t CC_STDCALL IGuiEngine_GetSliderPosition(void *, int32_t dialog, int32_t ctrl)
+int32_t CC_STDCALL RebuiltGuiEngine::GetSliderPosition(void *, int32_t dialog, int32_t ctrl)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || (c->type != 7 && c->type != 8))
@@ -46,7 +46,7 @@ int32_t CC_STDCALL IGuiEngine_GetSliderPosition(void *, int32_t dialog, int32_t 
 }
 
 /* 0x188035B0 (ret 0xC): writes left, top, right = x + w - 1, bottom = y + h - 1 of the dialog; false when there is no dialog */
-bool CC_STDCALL IGuiEngine_GetDialogRect(void *, int32_t dialog, int32_t *rect)
+bool CC_STDCALL RebuiltGuiEngine::GetDialogRect(void *, int32_t dialog, int32_t *rect)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr)
@@ -59,7 +59,7 @@ bool CC_STDCALL IGuiEngine_GetDialogRect(void *, int32_t dialog, int32_t *rect)
 }
 
 /* 0x188029B0 (ret 0x10): a font index >= 0x13 is refused; an unchanged font is accepted without a redraw */
-bool CC_STDCALL IGuiEngine_SetFontTemplate(void *, int32_t dialog, int32_t ctrl, int32_t font)
+bool CC_STDCALL RebuiltGuiEngine::SetFontTemplate(void *, int32_t dialog, int32_t ctrl, int32_t font)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || font >= 0x13)
@@ -73,7 +73,7 @@ bool CC_STDCALL IGuiEngine_SetFontTemplate(void *, int32_t dialog, int32_t ctrl,
 }
 
 /* 0x18802B30 (ret 0x14): each text id that is >= 0 is stored as a word; no redraw flag */
-bool CC_STDCALL IGuiEngine_SetTooltipID(void *, int32_t dialog, int32_t ctrl, int32_t text, int32_t text2)
+bool CC_STDCALL RebuiltGuiEngine::SetTooltipID(void *, int32_t dialog, int32_t ctrl, int32_t text, int32_t text2)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -86,7 +86,7 @@ bool CC_STDCALL IGuiEngine_SetTooltipID(void *, int32_t dialog, int32_t ctrl, in
 }
 
 /* 0x18802D80 (ret 0x14): when both images are unchanged the call succeeds without a redraw; otherwise both are stored */
-bool CC_STDCALL IGuiEngine_SetImages(void *, int32_t dialog, int32_t ctrl, int32_t image, int32_t image2)
+bool CC_STDCALL RebuiltGuiEngine::SetImages(void *, int32_t dialog, int32_t ctrl, int32_t image, int32_t image2)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -102,7 +102,7 @@ bool CC_STDCALL IGuiEngine_SetImages(void *, int32_t dialog, int32_t ctrl, int32
 }
 
 /* 0x18802D00 (ret 0x10): sets the logo image and the value 0xF6; always redraws */
-bool CC_STDCALL IGuiEngine_SetUserLogoImage(void *, int32_t dialog, int32_t ctrl, int32_t image)
+bool CC_STDCALL RebuiltGuiEngine::SetUserLogoImage(void *, int32_t dialog, int32_t ctrl, int32_t image)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -116,7 +116,7 @@ bool CC_STDCALL IGuiEngine_SetUserLogoImage(void *, int32_t dialog, int32_t ctrl
 
 /* 0x18803870 (ret 0x14): only for edit kinds 5 and 0x14. editMaxLen = min(a, 0x73) (unsigned byte compare), editLen = a.
  * The listing reads the first argument only; the second is not used. */
-bool CC_STDCALL IGuiEngine_SetEditProperties(void *, int32_t dialog, int32_t ctrl, uint8_t a, uint8_t)
+bool CC_STDCALL RebuiltGuiEngine::SetEditProperties(void *, int32_t dialog, int32_t ctrl, uint8_t a, uint8_t)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || (c->type != 5 && c->type != 0x14))
@@ -127,7 +127,7 @@ bool CC_STDCALL IGuiEngine_SetEditProperties(void *, int32_t dialog, int32_t ctr
 }
 
 /* 0x18803920 (ret 0xC): stores the dialog index when it is in range; a false flag clears it to -1 */
-void CC_STDCALL IGuiEngine_SetDlgToIgnore(void *, int32_t dialog, bool ignore)
+void CC_STDCALL RebuiltGuiEngine::SetDlgToIgnore(void *, int32_t dialog, bool ignore)
 {
     uint8_t *set = GuiSetBase();
     if (set == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
@@ -141,19 +141,19 @@ void CC_STDCALL IGuiEngine_SetDlgToIgnore(void *, int32_t dialog, bool ignore)
 }
 
 /* 0x188079D0 (ret 8): stores !enable in the event input flag */
-void CC_STDCALL IGuiEngine_EnableEventInput(void *, bool enable)
+void CC_STDCALL RebuiltGuiEngine::EnableEventInput(void *, bool enable)
 {
     EventInputFlag() = enable ? 0 : 1;
 }
 
 /* 0x188079F0 (ret 8): `ret 8` only, the listing has no body */
-void CC_STDCALL IGuiEngine_EnableShortcuts(void *, bool)
+void CC_STDCALL RebuiltGuiEngine::EnableShortcuts(void *, bool)
 {
 }
 
 /* 0x188026C0 (ret 0x10): text of a control. Kind 0x15 keeps the text pointer; other kinds copy into a 300-byte slot of the
  * text pool. An equal text returns true at once; an empty text frees the slot (kinds 5 and 0x14 keep it). */
-bool CC_STDCALL IGuiEngine_SetText(void *, int32_t dialog, int32_t ctrl, const char *text)
+bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, const char *text)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
         return false;
@@ -209,7 +209,7 @@ bool CC_STDCALL IGuiEngine_SetText(void *, int32_t dialog, int32_t ctrl, const c
 }
 
 /* 0x18802970 (ret 8): plain tooltip text */
-bool CC_STDCALL IGuiEngine_SetTooltip(void *, const char *text)
+bool CC_STDCALL RebuiltGuiEngine::SetTooltip(void *, const char *text)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
         return false;
@@ -218,7 +218,7 @@ bool CC_STDCALL IGuiEngine_SetTooltip(void *, const char *text)
 }
 
 /* 0x18802A40 (ret 8): ext tooltip text */
-bool CC_STDCALL IGuiEngine_SetTooltipExt(void *, const char *text)
+bool CC_STDCALL RebuiltGuiEngine::SetTooltipExt(void *, const char *text)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
         return false;
@@ -229,7 +229,7 @@ bool CC_STDCALL IGuiEngine_SetTooltipExt(void *, const char *text)
 /* 0x18802A80 (ret 8): disabling hides the ext tooltip surface when there is one (and clears its dialog id); the active flag is
  * stored; enabling with an owner control notifies the owner's dialog (event 9, the second text id as param), stores the owner's
  * dialog id and refreshes the ext tooltip through 0x18808020 (unported: called by address). */
-void CC_STDCALL IGuiEngine_EnableTooltipsExt(void *, bool enable)
+void CC_STDCALL RebuiltGuiEngine::EnableTooltipsExt(void *, bool enable)
 {
     TooltipWidget &ext = ExtTooltip();
     if (ext.hasSurface != 0 && !enable) {
@@ -248,7 +248,7 @@ void CC_STDCALL IGuiEngine_EnableTooltipsExt(void *, bool enable)
 
 /* 0x18802BC0 (ret 0x10): the status callback (if set) decides the state, then flag 4 is set to !state; without a callback
  * flag 4 is set to !enable. */
-bool CC_STDCALL IGuiEngine_EnableControl(void *, int32_t dialog, int32_t ctrl, bool enable)
+bool CC_STDCALL RebuiltGuiEngine::EnableControl(void *, int32_t dialog, int32_t ctrl, bool enable)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return false;
@@ -264,7 +264,7 @@ bool CC_STDCALL IGuiEngine_EnableControl(void *, int32_t dialog, int32_t ctrl, b
 }
 
 /* 0x18802C80 (ret 0x10): visibility is flag 8 (set when hidden) */
-bool CC_STDCALL IGuiEngine_SetControlVisibility(void *, int32_t dialog, int32_t ctrl, bool visible)
+bool CC_STDCALL RebuiltGuiEngine::SetControlVisibility(void *, int32_t dialog, int32_t ctrl, bool visible)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return false;
@@ -277,7 +277,7 @@ bool CC_STDCALL IGuiEngine_SetControlVisibility(void *, int32_t dialog, int32_t 
 /* 0x188033A0 (ret 0x10): selects or deselects a control. Nothing to do when its state already matches `select`. Radio kind 2
  * (only when selecting) and kind 3 (always) go through SelectRadio, kind 1 sets flag 1, kinds 0 and 0xD call the dialog
  * procedure (event 3) when selected, edit kinds 5 and 0x14 call 0x18806F30 (unported) with 0xF00000. */
-bool CC_STDCALL IGuiEngine_SelectControl(void *, int32_t dialog, int32_t ctrl, bool select)
+bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t ctrl, bool select)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return false;
@@ -316,7 +316,7 @@ bool CC_STDCALL IGuiEngine_SelectControl(void *, int32_t dialog, int32_t ctrl, b
 
 /* 0x188034F0 (ret 0xC): clears flag 1 of every control of the dialog with the same radio group as the control (the control itself
  * too) */
-bool CC_STDCALL IGuiEngine_ResetRadioGroup(void *, int32_t dialog, int32_t ctrl)
+bool CC_STDCALL RebuiltGuiEngine::ResetRadioGroup(void *, int32_t dialog, int32_t ctrl)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return false;
@@ -335,7 +335,7 @@ bool CC_STDCALL IGuiEngine_ResetRadioGroup(void *, int32_t dialog, int32_t ctrl)
 /* 0x188031E0 (ret 0x10): slider value 0..100 of a control (kind 7 or 8). The knob follows the previous control (kind 0x10, the
  * slider area): moved = (int)((prev.w - w) * 0.01 * value + 0.5), x = prev.x + moved, prev.dirty = 1. The constants are
  * 0.01f and 0.5f (verified); the x87 code runs in double precision (Windows default), so double is used here. */
-bool CC_STDCALL IGuiEngine_SetSliderPosition(void *, int32_t dialog, int32_t ctrl, int32_t value)
+bool CC_STDCALL RebuiltGuiEngine::SetSliderPosition(void *, int32_t dialog, int32_t ctrl, int32_t value)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return false;
@@ -375,7 +375,7 @@ bool CC_STDCALL IGuiEngine_SetSliderPosition(void *, int32_t dialog, int32_t ctr
 /* 0x18803710 (ret 0xC): where to wrap the control's text: -1 when it fits the control width (w - 4) or on failure, else
  * the index of the last character that still fits (guess from the loop). After the full measure a zero-char measure
  * follows (its width is not used); then characters are added while their width fits. At most 0xFB are tried. */
-int32_t CC_STDCALL IGuiEngine_GetWrapPosition(void *, int32_t dialog, int32_t ctrl)
+int32_t CC_STDCALL RebuiltGuiEngine::GetWrapPosition(void *, int32_t dialog, int32_t ctrl)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
         return -1;

@@ -1,6 +1,6 @@
 /*
  * EvnHandleList.hpp - engine::eventengine::EvnHandleList (EventEngine.dll). GUESS of the name: the list of registered handles of
- * IEventEngine, a ring with a sentinel node. Layout: vtable 0x184030E4 at +0, flag byte at +4 (the top byte of the object's address,
+ * RebuiltEventEngine, a ring with a sentinel node. Layout: vtable 0x184030E4 at +0, flag byte at +4 (the top byte of the object's address,
  * set by Construct), sentinel node at +8, element count at +0xC.
  *
  * The ring operations Insert and Erase run on the ring at +4 in the original (the callers pass this+4 as ECX: the flag, sentinel and

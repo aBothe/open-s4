@@ -364,7 +364,7 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 
 Each port had two review passes by agents against the listing; that has not caught everything
 (GetWrapPosition read a control field at +2 instead of +4 and broke "Game saved" into two lines).
-Sound output itself is not checked by any test.
+No test checks sound output; the user heard sounds playing in game on 2026-12-24.
 
 Not ported, original code runs: SoundEngine StartQueued, OnStreamFinished, StreamEndCallback, Fade,
 UpdateFades (x87 math), VCStart; EventEngine RegisterHandle, window procedure; GuiEngine Init,

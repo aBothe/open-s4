@@ -100,7 +100,7 @@ int32_t SoundEngineCore::EnumerateSoundCards()
 }
 
 /* 0x19002A0D (thiscall, 1 argument, ret 4): selectedSoundCard = card. The only caller in the DLL is the export
- * ISoundEngine::SetSoundCard, so this is a member of the engine object (+0x1C), not of the playlist. */
+ * RebuiltSoundEngine::SetSoundCard, so this is a member of the engine object (+0x1C), not of the playlist. */
 void SoundEngineCore::SetSoundCard(int32_t card)
 {
     selectedSoundCard = card;

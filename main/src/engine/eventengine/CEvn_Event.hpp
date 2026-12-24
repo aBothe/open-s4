@@ -1,5 +1,5 @@
 /*
- * CEvn_Event.hpp - engine::eventengine::CEvn_Event (EventEngine.dll). The event record that IEventEngine dispatches.
+ * CEvn_Event.hpp - engine::eventengine::CEvn_Event (EventEngine.dll). The event record that RebuiltEventEngine dispatches.
  * Layout from the constructors: vtable (0x184030A8), type +4, wParam +8, lParam +0xC, extra +0x10 (the value *tickCounter
  * at construction), handled byte +0x14, three bytes of padding +0x15..+0x17 (copied by the copy constructor).
  */

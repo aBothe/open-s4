@@ -4,7 +4,7 @@
  * EventEngineHooks.cpp.
  */
 #include "engine/eventengine/CEvn_Window.hpp"
-#include "engine/eventengine/IEventEngine.hpp"
+#include "engine/eventengine/RebuiltEventEngine.hpp"
 
 #define EVN_VT_EVENT  0x184030A8u /* CEvn_Event vtable */
 #define EVN_VT_WINDOW 0x184030B8u /* CEvn_Window vtable */
