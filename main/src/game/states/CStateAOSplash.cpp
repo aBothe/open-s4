@@ -18,6 +18,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateAOSplash.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -94,11 +95,11 @@ bool CStateAOSplash::HandleEvent(const CEvn_Event *ev)
         CStateAOSplash::EscFlag() = 0;
         resources::CSoundManager::Current()->StopMusic();
         resources::CSoundManager::Current()->StopSounds();
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     if (ev->type == EV_AO_SPLASH_END) {
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     return false;

@@ -384,7 +384,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         target->AddFlag(game::simulation::ObjectFlags::Visible);
         const game::RaceKind kind = target->Race();
         const uint32_t type = target->type;
-        const int result = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, type);
+        const int result = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), kind, type);
         /* the target's slot 28 gets the answer and the type (its arguments, the answer first) */
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(target, 28))(target, static_cast<uint32_t>(result), type);
         itemsEnd -= 1;

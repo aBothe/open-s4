@@ -160,48 +160,17 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_sysInfo_osType        GAME_VAR(int, 0x007B8AD8)     /* 10 = Windows NT 4.0 */
 #define g_sysInfo_hasMMX        GAME_VAR(char, 0x007B8AFC)
 #define g_hasWinsock2           GAME_VAR(char, 0x007B8B30)
-#define g_possibleResolutions   GAME_VAR(int, 0x007B8E74)   /* resolution modes the GfxEngine accepts (1..3) */
-
 /* Add-on objects created by CGameStateHandler::Init */
 
-/* Settings (configuration variables and ReadSettings, CConfigManager.cpp) */
-#define g_cfgTextureQuality     GAME_VAR(int, 0x007B8B80)     /* GAMESETTINGS.TextureQuality */
-#define g_cfgWindowHeight       GAME_VAR(int, 0x007B8CB0)
-#define g_cfgLandscapeHw        GAME_VAR(int, 0x007B8D28)     /* GAMESETTINGS.LandscapeHardware */
-#define g_cfgLanguage           GAME_VAR(int, 0x007B8D48)     /* 1 = German */
-#define g_cfgFullscreen         GAME_VAR(int, 0x007B8D98)     /* "gfxfullscreen" */
-#define g_cfgObjectHw           GAME_VAR(int, 0x007B8DB8)     /* GAMESETTINGS.ObjectHardware */
-#define g_cfgPureSoftware       GAME_VAR(int, 0x007B8E08)     /* ADVGAMESETTINGS.PureSoftwareMode */
-#define g_cfgForceBlit          GAME_VAR(int, 0x007B8D68)     /* ADVGAMESETTINGS.ForceBlit */
-#define g_cfgWindowWidth        GAME_VAR(int, 0x007B8DC8)
-#define g_cfgPlayIntro          GAME_VAR(int, 0x007B8E28)     /* ADVGAMESETTINGS.ShowVideos */
-#define g_cfgFiltering          GAME_VAR(int, 0x007B8E68)     /* GAMESETTINGS.Filtering */
-#define g_cfgMusicOn            GAME_VAR(int, 0x007B8CC8)
-#define g_cfgMusicVolume        GAME_VAR(int, 0x007B8E48)
-#define g_cfgSound2On           GAME_VAR(int, 0x007B8C50)
-#define g_cfgSound2Volume       GAME_VAR(int, 0x007B8CD8)
-#define g_cfgGfxMode            GAME_VAR(engine::GfxResolutionMode, 0x007B8D88) /* GAMESETTINGS.Screenmode */
-#define g_cfgBorderScroll       GAME_VAR(int, 0x007B8E38)
-#define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
+/* Settings: the GAMESETTINGS values are CConfigManager's statics (config/CConfigManager.hpp), from 0x7B8B80 to 0x7B8E68 */
 
 /* Objects reached through global pointers */
 #define g_pDisplayInfo          GAME_VAR(void *, 0x00653B1C)  /* -> object at 0x7B89EC */
-#define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
 
-#define g_stateCount            GAME_VAR(int, 0x007B93D0)
-#define g_lastMouseTick         GAME_VAR(DWORD, 0x007B93D8)
-#define g_stateListChanged      GAME_VAR(char, 0x007B93DC)
-#define g_quitRequested         GAME_VAR(char, 0x007B93DD)
-#define g_hStateModule          GAME_VAR(HMODULE, 0x007B93E0)
-#define g_screenshotRequested   GAME_VAR(char, 0x007B93E4)
-#define g_stateModuleAux        GAME_VAR(int, 0x007B93E8)
-#define g_pSystemEventHandler   GAME_VAR(void *, 0x007B8EC8)  /* CGameStateEventHandle (IEvn_Handle) */
-/* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving */
-#define g_saveListInfo          GAME_VAR(int, 0x007B65F0)     /* 5 after CGameStateHandler::Init, meaning unknown */
-#define g_saveList              GAME_VAR(game::states::menus::SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
-#define g_saveCount             GAME_VAR(int, 0x007B65F8)
+/* the state handler's globals (CGameStateHandler, StateList: accessors in their headers) */
+/* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving; the globals
+   are CStateLoadGame's and CGameStateHandler's statics */
 #define g_saveName              (*(msvc6::MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
-#define g_saveIsNetGame         GAME_VAR(uint8_t, 0x007B660C) /* the current game is a network game (kind 2) */
 #define g_saveTable             ((game::states::menus::SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
 
@@ -238,18 +207,11 @@ namespace game::states {
 struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 }
 #define g_mainMenu              ((MenuEntry (*)[16])0x00A158A8) /* [12][16] */
-#define g_mainMenuCombo         GAME_VAR(int, 0x00A161A8)     /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
 
-/* main menu dialogs */
+/* main menu dialogs (the main menu's and the lobby's globals are CStateMainMenu's and CStateLobbyConnect's statics) */
 #define g_networkErrorText      ((msvc6::MsvcString *)0x00A15890)   /* std::string shown by the error dialog (0x14) */
 #define g_currentDialog         GAME_VAR(int, 0x007B774C)
-#define g_setupFlags            GAME_VAR(uint8_t, 0x00A15880) /* bit 0: add-on content available */
-#define g_lobbyScroll           GAME_VAR(int, 0x00A0A538)
-#define g_lobbySessionCount     GAME_VAR(int, 0x007B75DC)
-#define g_lobbySessions         GAME_VAR(char **, 0x007B75E4)
 #define g_lobbyRows             ((const int (*)[5])0x005FD62C)  /* [8][5] control ids per session row */
-#define g_menuRenderInit        GAME_VAR(uint8_t, 0x007B8754)  /* function-static guard of CStateMainMenu::Run */
-#define g_menuLastRender        GAME_VAR(DWORD, 0x007B8758)
 
 /* ===================================================================== */
 /* Original functions that are still called (not rebuilt)                 */

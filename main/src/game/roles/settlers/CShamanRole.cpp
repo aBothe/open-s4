@@ -455,7 +455,7 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
     goalEntry = game::roles::GoalTable::Entry(kind, settler->type);
     if (goalLookupFlag != 0) {
         const int result = game::roles::GoalTable::Lookup(
-            static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, game::roles::GoalTable::Word(goalEntry, 2));
+            game::roles::GoalTable::Current(), kind, game::roles::GoalTable::Word(goalEntry, 2));
         const int32_t *target = *reinterpret_cast<int32_t *const *>(reinterpret_cast<uint8_t *>(result) + 4);
         field50 = *target + 8;
     } else {
@@ -847,7 +847,7 @@ uint32_t game::roles::settlers::CShamanRole::SecondarySlot3(game::simulation::Ob
     goalState -= GAME_VAR(int32_t, 0x00731DC8);
 
     const uint16_t word = game::roles::GoalTable::Word(goalEntry, 2);
-    const int32_t lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+    const int32_t lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), word);
     const uint8_t *lookupEntry = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(lookup)));
     const uint32_t lookupTarget = *reinterpret_cast<const uint32_t *>(lookupEntry + 4);

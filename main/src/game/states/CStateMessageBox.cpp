@@ -17,6 +17,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateMessageBox.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -60,7 +61,7 @@ bool CStateMessageBox::Run()
 bool CStateMessageBox::HandleEvent(const CEvn_Event *ev)
 {
     if (ev->type == CMD_MSGBOX_CLOSE) {
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     if (ev->type == 0x0B && ((ev->wParam & 0xFFFF) == 0x1B || (ev->wParam & 0xFFFF) == 0x20)) {

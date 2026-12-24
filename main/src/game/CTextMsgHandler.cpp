@@ -44,8 +44,6 @@ using game::SGameMessage;
 #define g_maxMessages  GAME_VAR(unsigned, 0x0065DCA0)
 #define g_msgDuration  GAME_VAR(int, 0x007D20C8)  /* the shown time, halved into the message's timer */
 #define g_msgTickCount GAME_VAR(int, 0x007D2728)
-#define g_msgBigFlag   GAME_VAR(int, 0x007B8DE8)
-#define g_classMask    GAME_VAR(unsigned, 0x007B8C90)
 #define g_msgArray     ((int *)0x007D20E8)        /* {text pointer, classification} per visible message */
 #define g_cfgSection   ((const char *)0x0065DE70) /* "WARNINGMSG_CLASSIFICATION" */
 #define g_keyTable     ((const char *const *)0x005EABD4) /* {key name, ?} per text id */
@@ -180,7 +178,7 @@ bool CTextMsgHandler::Classify(const char *key, int *cls)
         else if ((v & 1) == 1)
             *cls = 0xA5;
     }
-    unsigned mask = g_classMask;
+    unsigned mask = ::config::CConfigManager::MsgLevelMask();
     if ((unsigned)v & mask) {
         if (mask & LowestFlag((unsigned)v))
             return true;
@@ -494,7 +492,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
         }
     }
     last = SMessageVector::Instance().last;
-    unsigned type = (g_msgBigFlag != 0 || (char)force != 0) ? 0x268 : 0x267;
+    unsigned type = (::config::CConfigManager::PopupAllMsgs() != 0 || (char)force != 0) ? 0x268 : 0x267;
     if (cur != last) {
         int id = (*cur)->textId;
         if (id == 0x8D5)

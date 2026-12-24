@@ -5830,6 +5830,9 @@ static const hooks::Hook kHooks[] = {
     {0x0058B7B0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TextLineReader_ReadQuoted, "TextLineReader::ReadQuoted (guess; 0x58B7B0; stdcall; ret 4)"},
     {0x0058B810, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TextLineReader_ReadQuotedSymbols, "TextLineReader::ReadQuotedSymbols (guess; 0x58B810; stdcall; ret 4)"},
     {0x0058B880, {0x8A, 0x4C, 0x24, 0x04, 0x80}, (void *)S4R_TextLineReader_IsSymbolChar, "TextLineReader::IsSymbolChar (guess; 0x58B880; cdecl; ret)"},
+    /* wave: seventh wave */
+    {0x0041AA00, {0x8B, 0x41, 0x18, 0x56, 0x8B}, (void *)S4R_CPile_RequestProduction, "game::simulation::CPile::RequestProduction (0x41AA00; thiscall; ret 0)"},
+    {0x00534CB0, {0xA1, 0x4C, 0xAD, 0xA0, 0x00}, (void *)S4R_CStateCredits_Scroll, "game::states::menus::CStateCredits::Scroll (0x534CB0; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

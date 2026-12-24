@@ -16,6 +16,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -63,7 +64,7 @@ bool CStateVictoryScreen::Run()
 bool CStateVictoryScreen::HandleEvent(const CEvn_Event *ev)
 {
     if (ev->type == 8 || ev->type == 0x0A || ev->type == 0x0B) {
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     return false;

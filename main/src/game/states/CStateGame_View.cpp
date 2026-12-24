@@ -22,6 +22,7 @@
 #include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
 
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
@@ -166,7 +167,7 @@ void CStateGame::ZoomDown(int steps)
 
 /* 0x4CA9B0: +0xB4 / +0xB8 are the border scroll directions set by the mouse position (x: 2 = right, other
    non-zero = left; y: 4 = down, other non-zero = up); the speed is the setting at 0x7B8D78 */
-#define g_scrollSpeed g_cfgScrollStep
+#define g_scrollSpeed ::config::CConfigManager::ScrollStep()
 void CStateGame::BorderScroll()
 {
     int dx = *(int *)((char *)this + 0xB4);

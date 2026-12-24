@@ -17,6 +17,7 @@
 #include "game/StateList.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "CInputProcessor.hpp"
+#include "game/CGameStateHandler.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -253,7 +254,7 @@ bool CGameHost::Poll()
                 ::game::StateList::Instance().Insert(::game::StateList::Head(), &state);
                 GameState next = {reinterpret_cast<GameStateFactory>(0x004D4A40), 0};
                 ::game::StateList::Instance().Insert(::game::StateList::Head(), &next);
-                g_stateListChanged = 1;
+                ::game::CGameStateHandler::StateListChanged() = 1;
             }
         }
     }

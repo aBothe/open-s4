@@ -17,6 +17,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -79,7 +80,7 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_STAT_CLOSE: /* on to the next state in the list */
         S4R_Log("end statistic closed");
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_STAT_DETAILS_CLOSE:
         engine::IGuiEngine::Current()->CloseDialog(DLG_STAT_DETAILS);
@@ -120,7 +121,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, 0xA65);
             MsvcString  s;
             s.InitEmpty();
-            ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(g_pObj_65D6D0, 9))(g_pObj_65D6D0, text, &s);
+            ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 9))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), text, &s);
             ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(CStateEndStatistic::Obj653FA8(), 0))(CStateEndStatistic::Obj653FA8(), &s);
             s.Free();
         }

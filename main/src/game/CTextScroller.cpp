@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CTextScroller.hpp"
+#include "config/CConfigManager.hpp"
 using game::CTextScroller;
 
 #define mbs_ninc ((char *(CC_CDECL *)(const char *, size_t))IAT_PTR(0x005C16FC))
@@ -72,7 +73,7 @@ const char *CTextScroller::WrapLine(const char *text_)
     engine::IGuiEngine::Current()->SetText(wrapDlg, wrapCtrl, text_);
     int n = engine::IGuiEngine::Current()->GetWrapPosition(wrapDlg, wrapCtrl);
 
-    if (g_cfgLanguage == 6 || g_cfgLanguage == 7) {
+    if (::config::CConfigManager::Language() == 6 || ::config::CConfigManager::Language() == 7) {
         if (n == 0)
             return NULL;
         const char *end = text_ + strlen(text_);

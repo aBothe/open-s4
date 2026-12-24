@@ -91,7 +91,7 @@ bool CC_CDECL CGameStateHandler::Init()
 {
     /* g_stateList.clear() */
     ::game::StateList::Instance().Erase(::game::StateList::Head()->next, ::game::StateList::Head());
-    g_stateListChanged = 0;
+    ::game::CGameStateHandler::StateListChanged() = 0;
     S4R_CreateTextManagerFromConfig();
 
     /* Leftovers of network test code: the results are computed but not used in the retail build. */
@@ -131,16 +131,16 @@ bool CC_CDECL CGameStateHandler::Init()
     void *handler = game_new(4);
     if (handler)
         handler = S4R_CSystemEventHandler_ctor((game::CSystemEventHandler *)handler);
-    g_pSystemEventHandler = handler;
+    ::game::CSystemEventHandler::Current() = static_cast<::game::CSystemEventHandler *>(handler);
     engine::IEventEngine::Current()->RegisterHandle(handler);
 
     memset(g_saveTable, 0, 1000 * sizeof(game::states::menus::SaveEntry *));
-    g_saveListInfo = 5;
+    ::game::CGameStateHandler::SaveListInfo() = 5;
 
     /* started as a network game: straight to the main menu */
     if (config::CConfigManager::Current()->GetInt("COMMANDLINE", "netgame", 0)) {
         PushState(STATE_MAIN_MENU, 5);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
 
@@ -153,8 +153,8 @@ bool CC_CDECL CGameStateHandler::Init()
         if (S4R_StartMapFromEnv())
             return true;
         PushState(STATE_STARTUP, 0);
-        g_stateListChanged = 1;
-        if (g_cfgPlayIntro == 1) {
+        ::game::CGameStateHandler::StateListChanged() = 1;
+        if (::config::CConfigManager::PlayIntro() == 1) {
             PushState(STATE_VIDEO, 7);
             PushState(STATE_VIDEO, 1);
             PushState(STATE_VIDEO, 0);
@@ -184,7 +184,7 @@ bool CC_CDECL CGameStateHandler::Init()
     S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, CGameSettings::Current()->m_sessionPlayerCount, NULL);
 
     PushState(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     timeBeginPeriod(1);
     S4R_Trace(" MAIN INIT COMPLETE (CGameStateHandler::Init) ");
     return true;
@@ -199,9 +199,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
     }
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1; /* quit flag */
-    if (g_pSystemEventHandler) {
-        CppDeleteObject(g_pSystemEventHandler, 1);
-        g_pSystemEventHandler = NULL;
+    if (::game::CSystemEventHandler::Current()) {
+        CppDeleteObject(::game::CSystemEventHandler::Current(), 1);
+        ::game::CSystemEventHandler::Current() = NULL;
     }
     if (game::net::CNetGame::Current()) {
         CppDeleteObject(game::net::CNetGame::Current(), 0);
@@ -229,10 +229,10 @@ void CC_CDECL CGameStateHandler::Shutdown()
         game_delete(obj);
         resources::CGfxManager::Current() = NULL;
     }
-    if (g_hStateModule) {
-        FreeLibrary(g_hStateModule);
-        g_hStateModule   = NULL;
-        g_stateModuleAux = 0;
+    if (::game::CGameStateHandler::StateModule()) {
+        FreeLibrary(::game::CGameStateHandler::StateModule());
+        ::game::CGameStateHandler::StateModule()   = NULL;
+        ::game::CGameStateHandler::StateModuleAux() = 0;
     }
     if (resources::CSoundManager::Current()) {
         CSoundManager *obj = resources::CSoundManager::Current();
@@ -281,14 +281,14 @@ void CC_CDECL CGameStateHandler::Cleanup()
  */
 bool CC_CDECL CGameStateHandler::Tick()
 {
-    if (g_screenshotRequested)
+    if (::game::CGameStateHandler::ScreenshotRequested())
         S4R_SaveScreenshot();
 
-    if (g_lastMouseTick == 0) {
-        g_lastMouseTick = timeGetTime();
+    if (::game::CGameStateHandler::LastMouseTick() == 0) {
+        ::game::CGameStateHandler::LastMouseTick() = timeGetTime();
     } else {
         DWORD now = timeGetTime();
-        if (now - g_lastMouseTick >= 100) {
+        if (now - ::game::CGameStateHandler::LastMouseTick() >= 100) {
             POINT pt;
             GetCursorPos(&pt);
             ScreenToClient(g_hMainWnd, &pt);
@@ -297,21 +297,21 @@ bool CC_CDECL CGameStateHandler::Tick()
             engine::IEventEngine::Current()->SendAMessage(ev);
 
             /* keep a steady 100 ms rhythm unless more than 10 ms behind */
-            if (now - g_lastMouseTick - 100 < 10)
-                g_lastMouseTick += 100;
+            if (now - ::game::CGameStateHandler::LastMouseTick() - 100 < 10)
+                ::game::CGameStateHandler::LastMouseTick() += 100;
             else
-                g_lastMouseTick = now - 10;
+                ::game::CGameStateHandler::LastMouseTick() = now - 10;
         }
     }
 
-    if (g_stateListChanged) {
-        g_stateListChanged = 0;
+    if (::game::CGameStateHandler::StateListChanged()) {
+        ::game::CGameStateHandler::StateListChanged() = 0;
         engine::IEventEngine::Current()->InputBlocked() = 1; /* block input while switching */
         if (::game::states::CGameState::Current()) {
             delete ::game::states::CGameState::Current();
             ::game::states::CGameState::Current() = NULL;
         }
-        if (g_stateCount == 0)
+        if (::game::StateList::Count() == 0)
             return false;
 
         StateNode *node = ::game::StateList::Head()->next;
@@ -319,7 +319,7 @@ bool CC_CDECL CGameStateHandler::Tick()
         node->prev->next = node->next;
         node->next->prev = node->prev;
         game_delete(node);
-        g_stateCount--;
+        ::game::StateList::Count()--;
         if (!::game::states::CGameState::Current())
             return false;
         engine::IEventEngine::Current()->InputBlocked() = 0;
@@ -327,7 +327,7 @@ bool CC_CDECL CGameStateHandler::Tick()
 
     if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
-    if (g_quitRequested)
+    if (::game::CGameStateHandler::QuitRequested())
         return false;
     if (engine::ISoundEngine::Current())
         ISoundEngine_Perform(engine::ISoundEngine::Current());

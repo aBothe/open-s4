@@ -50,7 +50,7 @@ uint16_t GoalTable::OffsetObjectId(game::simulation::ObjectBase *obj, unsigned i
 
 void GoalTable::Send(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16_t word)
 {
-    int result = Lookup((GoalTable *)ROLE_GOAL_OBJECT, kind, word);
+    int result = Lookup(GoalTable::Current(), kind, word);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, result, (int)word);
 }
 

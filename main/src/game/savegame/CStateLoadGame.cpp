@@ -60,7 +60,7 @@ CStateLoadGame::CStateLoadGame(int param)
     S4R_BuildSaveList(saveType, subType, 0);
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
-    S4R_Log("load game state created, kind %d, %d saves", saveType, g_saveCount);
+    S4R_Log("load game state created, kind %d, %d saves", saveType, ::game::states::menus::CStateLoadGame::SaveCount());
 }
 
 CStateLoadGame::~CStateLoadGame() { engine::IGuiEngine::Current()->CloseDialog(DLG_LOAD_GAME); }
@@ -82,7 +82,7 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_LG_BACK:
         CGameStateHandler::PushStateInlined(STATE_LOAD_TYPE, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_LG_OK: {
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
@@ -93,7 +93,7 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         if (!S4R_LoadSave(name)) { /* destroys `name` */
             CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
             CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
         }
         return true;
     }
@@ -119,16 +119,16 @@ void CC_CDECL S4R_UpdateSaveListRows()
         int        idx = g_loadScroll + i;
         /* bug of the original kept: the row number is tested against the count, not the entry index;
            with a scroll position left from a longer list, rows past the end read empty table slots */
-        if (i < g_saveCount && g_saveList) {
+        if (i < ::game::states::menus::CStateLoadGame::SaveCount() && ::game::states::menus::CStateLoadGame::SaveList()) {
             int font;
             if (idx == g_loadSelected) {
-                g_saveName.Assign(g_saveList[idx]->name);
+                g_saveName.Assign(::game::states::menus::CStateLoadGame::SaveList()[idx]->name);
                 font = 2;
             } else {
                 font = 1;
             }
-            gui->SetText(DLG_LOAD_GAME, row[0], g_saveList[idx]->name.CStr());
-            gui->SetText(DLG_LOAD_GAME, row[1], g_saveList[idx]->text.CStr());
+            gui->SetText(DLG_LOAD_GAME, row[0], ::game::states::menus::CStateLoadGame::SaveList()[idx]->name.CStr());
+            gui->SetText(DLG_LOAD_GAME, row[1], ::game::states::menus::CStateLoadGame::SaveList()[idx]->text.CStr());
             gui->SetControlVisibility(DLG_LOAD_GAME, row[0], true);
             gui->SetControlVisibility(DLG_LOAD_GAME, row[1], true);
             gui->SetFontTemplate(DLG_LOAD_GAME, row[0], font);
@@ -157,11 +157,11 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
         S4R_InitLoadGameDialog();
         /* bug of the original kept: the scroll position is never reset */
         g_loadSelected = 0;
-        if (g_saveCount <= 0) {
+        if (::game::states::menus::CStateLoadGame::SaveCount() <= 0) {
             engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x926, false);
         } else {
             engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x926, true);
-            if (g_saveCount > LOAD_ROWS)
+            if (::game::states::menus::CStateLoadGame::SaveCount() > LOAD_ROWS)
                 more = true;
             S4R_UpdateSaveListRows();
         }
@@ -180,7 +180,7 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
                 RefreshRows();
             }
         } else if (delta < 0) {
-            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+            if (g_loadScroll + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
                 g_loadScroll++;
                 RefreshRows();
             }
@@ -201,7 +201,7 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
             }
             break;
         case 0x925: /* down */
-            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+            if (g_loadScroll + LOAD_ROWS < ::game::states::menus::CStateLoadGame::SaveCount()) {
                 g_loadScroll++;
                 RefreshRows();
             }

@@ -6,6 +6,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/states/CGameState.hpp"
+#include "game/savegame/SaveEntry.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
 namespace game::states::menus {
@@ -20,6 +21,9 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4cadc0 */
     void Open();                                   /* 0x4cb060 */
     static ::game::states::CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
+    static SaveEntry **&SaveList() { return GAME_VAR(SaveEntry **, 0x007B65F4); } /* = the save table once a list was built */
+    static int &SaveCount() { return GAME_VAR(int, 0x007B65F8); }
+    static uint8_t &SaveIsNetGame() { return GAME_VAR(uint8_t, 0x007B660C); } /* the current game is a network game (kind 2) */
 };
 }
 

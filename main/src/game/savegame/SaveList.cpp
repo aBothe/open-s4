@@ -110,7 +110,7 @@ void CC_THISCALL S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self)
 /* 0x4cb520 - free the entries of the list (the count is left as it is) */
 void CC_CDECL S4R_FreeSaveList()
 {
-    for (int i = 0; i < g_saveCount; i++) {
+    for (int i = 0; i < ::game::states::menus::CStateLoadGame::SaveCount(); i++) {
         game::states::menus::SaveEntry *e = g_saveTable[i];
         if (e) {
             S4R_SaveEntry_dtor(e);
@@ -127,7 +127,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
     S4R_FreeSaveList();
     g_saveName.Assign(g_emptyText);
     if (game::CGameSettings::Current()) {
-        g_saveIsNetGame = game::CGameSettings::Current()->m_gameMode == 2;
+        ::game::states::menus::CStateLoadGame::SaveIsNetGame() = game::CGameSettings::Current()->m_gameMode == 2;
         if (game::CGameSettings::Current()->m_gameMode == 2) {
             MsvcString map;
             map.InitEmpty();
@@ -178,8 +178,8 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
         } while (crt_findnext(search, &fd) != -1);
         /* bug of the original kept: the search handle is never closed (_findclose) */
     }
-    g_saveCount = count;
-    g_saveList  = g_saveTable;
+    ::game::states::menus::CStateLoadGame::SaveCount() = count;
+    ::game::states::menus::CStateLoadGame::SaveList()  = g_saveTable;
     pattern.Free();
 }
 
@@ -195,12 +195,12 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
    is enabled. Nothing happens in a network game or for a row beyond the list. */
 void CC_CDECL S4R_SelectSaveRow(int row)
 {
-    if (g_saveIsNetGame)
+    if (::game::states::menus::CStateLoadGame::SaveIsNetGame())
         return;
     int i = g_saveDialogScroll + row;
-    if (i >= g_saveCount)
+    if (i >= ::game::states::menus::CStateLoadGame::SaveCount())
         return;
-    const char *text = g_saveList[i]->name.ptr;
+    const char *text = ::game::states::menus::CStateLoadGame::SaveList()[i]->name.ptr;
     if (!text)
         text = MsvcString_Nullstr;
     GUI_SetText(engine::IGuiEngine::Current(), 0x21, 0x392, text);

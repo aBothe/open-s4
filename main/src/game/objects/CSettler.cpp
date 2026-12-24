@@ -188,7 +188,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
 
     const game::RaceKind goalKind = Race();
-    int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, goalKind, 1);
+    int goal = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), goalKind, 1);
     SetGoal(reinterpret_cast<game::tasks::EntityTaskList *>(goal), 1);
     return this;
 }
@@ -493,7 +493,7 @@ void CSettler::SetGoal(game::tasks::EntityTaskList *goal, unsigned word)
     /* no goal given: the table answers for (the kind = low nibble of playerAndRace, the word = the type); a non-zero answer sends the
        settler's own goal (0x454010, GoalTable::SendOwnGoal) */
     const game::RaceKind goalKind = Race();
-    const int found = game::roles::GoalTable::Lookup(reinterpret_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), goalKind, type);
+    const int found = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), goalKind, type);
     if (found == 0)
         return;
     game::roles::GoalTable::SendOwnGoal(this);

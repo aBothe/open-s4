@@ -116,11 +116,11 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
     case MT_CMD_CONNECT:
         engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
         ::game::CGameStateHandler::PushState(&game::states::lobby::CStateLobbyConnect::Create, 1);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case MT_CMD_BACK:
         ::game::CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     default:
         return false;

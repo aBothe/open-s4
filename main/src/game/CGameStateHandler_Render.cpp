@@ -41,6 +41,8 @@ using engine::IGfxEngine;
 #include "engine/IGfxEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
+#include "game/CGameStateHandler.hpp"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -136,10 +138,10 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 
     /* quirk of the original kept: "Fullscreen" is set to 1 every time, so the windowed paths of this
        file never run (unless the config is changed while this runs) */
-    g_cfgFullscreen = 1;
+    ::config::CConfigManager::Fullscreen() = 1;
     S4R_SaveGameSettings();
-    cfg.fullscreen = g_cfgFullscreen != 0;
-    engine::GfxResolutionMode mode = g_cfgGfxMode;
+    cfg.fullscreen = ::config::CConfigManager::Fullscreen() != 0;
+    engine::GfxResolutionMode mode = ::config::CConfigManager::GfxMode();
     if (allowGuiMode) {
         cfg.guiMode = game::states::game::CStateGame::Current() == NULL;
         cfg.mode    = cfg.guiMode ? engine::kGfxModeMenu800x600 : mode;
@@ -165,12 +167,12 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.y = origin.y;
 
     uint32_t flags = cfg.flags;
-    flags = g_cfgFiltering == 1 ? flags | GFX_CFG_FILTERING : flags & ~GFX_CFG_FILTERING;
-    flags = g_cfgLandscapeHw == 1 ? flags | GFX_CFG_LANDSCAPE_HW : flags & ~GFX_CFG_LANDSCAPE_HW;
-    flags = g_cfgObjectHw == 1 ? flags | GFX_CFG_OBJECT_HW : flags & ~GFX_CFG_OBJECT_HW;
-    flags = g_cfgTextureQuality != 0 ? flags | GFX_CFG_TEXTURE_HQ : flags & ~GFX_CFG_TEXTURE_HQ;
-    flags = g_cfgPureSoftware != 0 ? flags | GFX_CFG_PURE_SW : flags & ~GFX_CFG_PURE_SW;
-    flags = g_cfgForceBlit != 0 ? flags | GFX_CFG_FORCE_BLIT : flags & ~GFX_CFG_FORCE_BLIT;
+    flags = ::config::CConfigManager::Filtering() == 1 ? flags | GFX_CFG_FILTERING : flags & ~GFX_CFG_FILTERING;
+    flags = ::config::CConfigManager::LandscapeHw() == 1 ? flags | GFX_CFG_LANDSCAPE_HW : flags & ~GFX_CFG_LANDSCAPE_HW;
+    flags = ::config::CConfigManager::ObjectHw() == 1 ? flags | GFX_CFG_OBJECT_HW : flags & ~GFX_CFG_OBJECT_HW;
+    flags = ::config::CConfigManager::TextureQuality() != 0 ? flags | GFX_CFG_TEXTURE_HQ : flags & ~GFX_CFG_TEXTURE_HQ;
+    flags = ::config::CConfigManager::PureSoftware() != 0 ? flags | GFX_CFG_PURE_SW : flags & ~GFX_CFG_PURE_SW;
+    flags = ::config::CConfigManager::ForceBlit() != 0 ? flags | GFX_CFG_FORCE_BLIT : flags & ~GFX_CFG_FORCE_BLIT;
     cfg.flags = flags;
 
     int  swError = 0, hwError = 0, hwInfo = 0;
@@ -221,15 +223,15 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.mode = mode;
     if (engine::IGuiEngine::Current())
         engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
-    g_cfgGfxMode = cfg.mode;
+    ::config::CConfigManager::GfxMode() = cfg.mode;
     S4R_SaveGameSettings();
-    g_cfgFiltering = (cfg.flags & GFX_CFG_FILTERING) != 0;
+    ::config::CConfigManager::Filtering() = (cfg.flags & GFX_CFG_FILTERING) != 0;
     S4R_SaveGameSettings();
-    g_cfgObjectHw = (cfg.flags & GFX_CFG_OBJECT_HW) != 0;
+    ::config::CConfigManager::ObjectHw() = (cfg.flags & GFX_CFG_OBJECT_HW) != 0;
     S4R_SaveGameSettings();
-    g_cfgLandscapeHw = (cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0;
+    ::config::CConfigManager::LandscapeHw() = (cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0;
     S4R_SaveGameSettings();
-    g_cfgTextureQuality = (cfg.flags & GFX_CFG_TEXTURE_HQ) != 0;
+    ::config::CConfigManager::TextureQuality() = (cfg.flags & GFX_CFG_TEXTURE_HQ) != 0;
     S4R_SaveGameSettings();
     return true;
 }
@@ -258,8 +260,8 @@ void CC_CDECL S4R_SetWindowStyles()
             w = g_resolutions[cfg.mode].width;
             h = g_resolutions[cfg.mode].height;
         } else {
-            w = g_cfgWindowWidth;
-            h = g_cfgWindowHeight;
+            w = ::config::CConfigManager::WindowWidth();
+            h = ::config::CConfigManager::WindowHeight();
         }
         if (!SetWindowPos(g_hMainWnd, NULL, 0, 0, w, h, 0))
             S4R_Trace("GameStateHandler.cpp: SetWindowPos() failed");
@@ -341,7 +343,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
     }
 
     RECT rc;
-    if (g_cfgFullscreen)
+    if (::config::CConfigManager::Fullscreen())
         GetWindowRect(g_hMainWnd, &rc);
     else
         GetClientRect(g_hMainWnd, &rc);
@@ -414,13 +416,13 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
 /* 0x4e9060 - the number of resolution modes the GfxEngine can set (1..3), in g_possibleResolutions */
 void CC_CDECL S4R_CountResolutions()
 {
-    g_possibleResolutions = 1;
+    ::game::CGameStateHandler::PossibleResolutions() = 1;
     for (;;) {
-        if (!engine::IGfxEngine::Current()->IsResolutionPossible(g_possibleResolutions))
+        if (!engine::IGfxEngine::Current()->IsResolutionPossible(::game::CGameStateHandler::PossibleResolutions()))
             break;
-        g_possibleResolutions++;
-        if (g_possibleResolutions > 3)
+        ::game::CGameStateHandler::PossibleResolutions()++;
+        if (::game::CGameStateHandler::PossibleResolutions() > 3)
             break;
     }
-    g_possibleResolutions--;
+    ::game::CGameStateHandler::PossibleResolutions()--;
 }

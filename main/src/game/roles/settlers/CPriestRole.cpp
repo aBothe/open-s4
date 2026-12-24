@@ -700,7 +700,7 @@ void game::roles::settlers::CPriestRole::Slot7(game::simulation::ObjectBase *set
                 ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
         }
     } else if (state == 0x10) {
-        int value = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT),
+        int value = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                    settler->Race(), settler->type);
         ((void (CC_THISCALL *)(void *, int, unsigned))VFUNC(settler, 28))(settler, value, settler->type);
     }

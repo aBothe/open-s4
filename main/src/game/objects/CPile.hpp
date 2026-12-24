@@ -235,6 +235,11 @@ public:
        statistics of the sector's owner get the amount: CStatistic::Add for a positive amount, Subtract of -amount otherwise. */
     void CountAmount(int amount, int sector);
 
+    /* 0x41AA00 (thiscall, no arguments; ret 0): the pile's eco sector gets the pile. The tile word of the pile's cell selects its
+       TileRecord; the record's eco sector index selects the sector (slots[index] of the manager) and, when the amount byte (+0x45)
+       is above the claimed byte (+0x46), that sector's ProducePile(this) runs. Void: see CPile.cpp (the only caller reads no eax). */
+    void RequestProduction();
+
     /* 0x41A0F0 (cdecl, one argument: the block; ret 0): the pile pool's free. The pool at 0x68CF60 has a util::BlockPool
        (the free head at +0x10, the debug flag at +0x14); with its debug flag the block is checked first (0x588910, kept
        original), then it goes to the free head. */
@@ -344,6 +349,7 @@ bool CC_THISCALL S4R_CPile_ChangeKindTo(game::simulation::CPile *self, int kind)
 void CC_THISCALL S4R_CPile_ReserveItems(game::simulation::CPile *self, int count); /* 0x41A5F0 (ret 4) */
 void CC_THISCALL S4R_CPile_AddFromReserve(game::simulation::CPile *self, int count); /* 0x41A420 (ret 4) */
 void CC_THISCALL S4R_CPile_TakeClaimed(game::simulation::CPile *self, int count); /* 0x41A490 (ret 4) */
+void CC_THISCALL S4R_CPile_RequestProduction(game::simulation::CPile *self); /* 0x41AA00 (ret 0) */
 void CC_THISCALL S4R_CPile_ReleaseClaimed(game::simulation::CPile *self, int count); /* 0x41A620 (ret 4) */
 void CC_THISCALL S4R_CPile_ReleaseReserve(game::simulation::CPile *self); /* 0x41A670 (ret 0) */
 void CC_THISCALL S4R_CPile_AddReserve(game::simulation::CPile *self); /* 0x41A650 (ret 0) */

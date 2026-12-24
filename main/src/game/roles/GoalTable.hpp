@@ -14,6 +14,8 @@ namespace roles {
 
 class GoalTable {
 public:
+    /* the goal table object: the pointer at 0xA32A24 */
+    static GoalTable *Current() { return GAME_VAR(GoalTable *, 0x00A32A24); }
     /* 0x4742F0 (thiscall, two arguments: the kind, the word; ret 8): the dword at 267 * kind + word of the table */
     static int Lookup(GoalTable *self, game::RaceKind kind, unsigned word);
 

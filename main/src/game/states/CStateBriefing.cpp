@@ -93,8 +93,8 @@ bool S4R_AutoStartBriefingParam(int *param)
 /* 0x4C2420: the four briefing texts of a campaign mission */
 void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 {
-    g_briefingCampaign = campaign;
-    g_briefingMission  = mission;
+    ::game::states::campaigns::CStateBriefing::Campaign() = campaign;
+    ::game::states::campaigns::CStateBriefing::Mission()  = mission;
     if ((unsigned)(campaign - 1) > 3)
         return;
     const int *const *ids = kBriefingTextIds[campaign - 1];
@@ -114,9 +114,9 @@ CStateBriefing::CStateBriefing(int param)
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
     /* dead code of the original kept: campaign 4 is tested on its own, but it is != 0 anyway */
-    g_briefingIsCampaign   = m_campaign == 4 ? 1 : m_campaign != 0;
-    g_briefingPictureShown = 0;
-    if (g_briefingIsCampaign) {
+    ::game::states::campaigns::CStateBriefing::IsCampaign()   = m_campaign == 4 ? 1 : m_campaign != 0;
+    ::game::states::campaigns::CStateBriefing::PictureShown() = 0;
+    if (::game::states::campaigns::CStateBriefing::IsCampaign()) {
         SetTexts(m_campaign, m_mission);
     } else {
         /* a map chosen elsewhere: the texts come from the game settings */
@@ -163,7 +163,7 @@ bool CStateBriefing::Run()
         CStateBriefing::RenderInit() |= 1;
         CStateBriefing::LastRender() = timeGetTime();
     }
-    if (!g_briefingIsCampaign && !m_previewShown) {
+    if (!::game::states::campaigns::CStateBriefing::IsCampaign() && !m_previewShown) {
         ShowPreview(true);
         m_previewShown = 1;
     }
@@ -206,7 +206,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     resources::CGfxManager::Current()->DisableGfxFile(1);
     if (!CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
@@ -267,7 +267,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     S4R_Log("campaign map %s loaded, starting the game", path);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     file.Free();
 }
 
@@ -337,24 +337,24 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
     case CMD_BRIEFING_BACK:
         resources::CSoundManager::Current()->StopMusic();
         resources::CSoundManager::Current()->StopSounds();
-        if (!g_briefingIsCampaign) {
+        if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
             /* back to the network lobby */
             S4R_CNetGame_Start((::game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
             CGameStateHandler::PushState(STATE_NETGAME, 1);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
             S4R_PlayGuiSound(0x41B, 0);
             return true;
         }
         DeleteGameSettings();
         CGameStateHandler::PushState(m_campaign == 4 ? STATE_CAMPAIGN_DARK : STATE_CAMPAIGN_3X3, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_BRIEFING_OK:
         resources::CSoundManager::Current()->StopSounds();
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-        if (!g_briefingIsCampaign) {
+        if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
             CGameStateHandler::PushState(STATE_GAME, 0);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
             return true;
         }
         StartCampaignMission(m_campaign, m_mission);
@@ -398,7 +398,7 @@ void CC_CDECL S4R_InitBriefingDialog()
     engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x815, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, false);
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, false);
-    engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[g_briefingCampaign * 12 + g_briefingMission], 0);
+    engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[::game::states::campaigns::CStateBriefing::Campaign() * 12 + ::game::states::campaigns::CStateBriefing::Mission()], 0);
     engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, g_emptyText);
 }
 
@@ -432,9 +432,9 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
             bool on = (ctrl >> 16) & 1;
             engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? ::game::states::campaigns::CStateBriefing::PictureText().CStr() : g_emptyText);
-            if (!g_briefingIsCampaign) {
+            if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
                 engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, on);
-                g_briefingPictureShown = on;
+                ::game::states::campaigns::CStateBriefing::PictureShown() = on;
             } else {
                 engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, on);
             }

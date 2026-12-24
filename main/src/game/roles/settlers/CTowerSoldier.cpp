@@ -350,7 +350,7 @@ static const uint8_t kEventCase[19] = {0, 3, 0, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3,
    virtual slot 28 with it (the original's call, thiscall with two arguments) */
 static void SendGoalToSettler(game::simulation::ObjectBase *settler, game::RaceKind kind, int word)
 {
-    const int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, kind, word);
+    const int goal = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), kind, word);
     ((void(CC_THISCALL *)(void *, int, int))VFUNC(settler, 28))(settler, goal, word);
 }
 

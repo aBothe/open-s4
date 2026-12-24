@@ -11,6 +11,8 @@
 #include "CGame_InitNetwork.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/StateList.hpp"
 
 /* the vtable of the base class game::states::CGameState (declared and hooked elsewhere) */
 #define VTBL_CGameState ((const void *)0x005D816C)
@@ -108,8 +110,8 @@ bool CGame_InitNetwork::HandleMessage(const void *message)
         entry->payloadVtable = QUEUE_PAYLOAD_VTABLE;
         entry->payloadWord = 0;
     }
-    GAME_VAR(int32_t, 0x007B93D0) += 1;
-    GAME_VAR(uint8_t, 0x007B93DC) = 1;
+    ::game::StateList::Count() += 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 

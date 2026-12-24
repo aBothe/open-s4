@@ -144,9 +144,9 @@ CStateLobbyConnect::CStateLobbyConnect(int)
         ::game::CGameSettings::Current() = (mem != nullptr) ? new (mem) game::CGameSettings() : nullptr;
     }
 
-    g_lobbySessions = (char **)((char *)this + 4 + SESSION_COUNT * sizeof(CLobbySession));
+    ::game::states::lobby::CStateLobbyConnect::Sessions() = (char **)((char *)this + 4 + SESSION_COUNT * sizeof(CLobbySession));
     CStateLobbyConnect::NameLimit() = 0xB;
-    g_lobbySessionCount = 0;
+    ::game::states::lobby::CStateLobbyConnect::SessionCount() = 0;
 
     CStateLobbyConnect::Name().Assign("", 0);
     CStateLobbyConnect::WideName().Assign(*g_playerNameW);
@@ -207,7 +207,7 @@ bool CStateLobbyConnect::Run()
                 S4R_Trace(CONNECT_TEXT_TRACE_SEARCH);
                 ::game::CGameStateHandler::PushState(STATE_MESSAGE, CONNECT_TEXT_ID);
                 ::game::CGameStateHandler::PushState(STATE_MULTIPLAYER, 0);
-                g_stateListChanged = 1;
+                ::game::CGameStateHandler::StateListChanged() = 1;
                 return true;
             }
         }

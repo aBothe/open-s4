@@ -38,6 +38,8 @@ using io::CFile;
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "config/CConfigManager.hpp"
+#include "game/states/CStateEndStatistic.hpp"
 using game::CGameSettings;
 
 /* the state flag read by StateCode (0x4CF410); not decoded further */
@@ -368,7 +370,7 @@ uint8_t CGameSettings::Get4A7() const
 /* 0x4EE140: true when `name` is a savegame or a map whose checksum is `checksum` */
 bool CGameSettings::CheckMap(const msvc6::MsvcString &name, int checksum)
 {
-    if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, NULL))
+    if (((SaveIsSaveProc)VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 8))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, NULL))
         return true;
     m_mapFile.Assign(name);
     msvc6::MsvcString path;
@@ -453,7 +455,7 @@ static void ReadDescription(char *desc, char *tips)
     if (token)
         return;
     /* the description and the tips are texts 0 and 1 (German) or 2 and 3 */
-    int base = g_cfgLanguage != 1 ? 2 : 0;
+    int base = ::config::CConfigManager::Language() != 1 ? 2 : 0;
     text     = NULL;
     MA_GetDescriptionText(base, &text);
     if ((int)crt_wcstombs(desc, text, 0x3FFE) <= 0)
@@ -490,14 +492,14 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
     m_mapChecksum = 0;
     char buf[0x190]; /* the savegame name; later a player's text */
 
-    if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, &save)) {
+    if (((SaveIsSaveProc)VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 8))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, &save)) {
         /* a savegame: the players from its header */
         ::game::states::campaigns::CStateBriefing::BodyText().Assign("");
         ::game::states::campaigns::CStateBriefing::PictureText().Assign("");
         ::game::states::campaigns::CStateBriefing::TitleText().Assign("");
         ::game::states::campaigns::CStateBriefing::SubtitleText().Assign("");
         m_mapFile.Assign(name);
-        void *files = g_pObj_65D6D0;
+        void *files = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
         uint8_t *hdr = NULL;
         if (((SaveFindProc)VFUNC(files, 4))(files, buf, &save)) {
             ((SaveOpenProc)VFUNC(files, 0))(files, buf);

@@ -19,6 +19,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/states/CStateGame.hpp"
+#include "config/CConfigManager.hpp"
 
 using msvc6::MsvcString;
 
@@ -163,7 +164,7 @@ void SaveGameWriter::SaveGeneral()
 
     /* the date, taken into the object's date field (26 bytes) */
     MsvcString date;
-    S4R_DateString(&date, GAME_VAR(int32_t, 0x007B8D48) == 1);
+    S4R_DateString(&date, ::config::CConfigManager::Language() == 1);
     CopyNarrow(obj.date, sizeof obj.date, date.CStr());
     date.Free();
 

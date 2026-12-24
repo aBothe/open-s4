@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* The credits (state factory 0x4C3270, vtable 0x5D8D00; 4 bytes): four scrolling dialogs (0xE-0x11) whose
-   dialog procedure 0x534DE0 and scroll step (0x534CB0) are original; 0x534A90 is DialogProc4 here. Any key
+   dialog procedure 0x534DE0 is original, the scroll step is Scroll (0x534CB0); 0x534A90 is DialogProc4 here. Any key
    or mouse click ends it with command 0x6D, which returns to the main menu. */
 namespace game::states::menus {
 class CStateCredits : public CGameState {
@@ -15,6 +15,17 @@ public:
     static int32_t &Dialog4Reset() { return GAME_VAR(int32_t, 0x00A0AD3C); } /* set to -1 by dialog 0x11 (its name is not known) */
     static uint8_t &FrameDrawn() { return GAME_VAR(uint8_t, 0x007B4570); } /* a frame is rendered and waits to be shown */
     static DWORD &LastShow() { return GAME_VAR(DWORD, 0x007B456C); } /* the time its show may be repeated */
+    /* the scroll step's state (Scroll, 0x534CB0): the wait counter (ticks left before the next step), the phase counter, the
+       speed (float, the pixels per step as a float), the direction (+1 or -1), the vertical position (1 to 0x1B8) and the phase
+       limit of a wrap. The names are guesses from their use. */
+    static int32_t &ScrollWait() { return GAME_VAR(int32_t, 0x00A0AD4C); }
+    static int32_t &ScrollPhase() { return GAME_VAR(int32_t, 0x00A0AD40); }
+    static float &ScrollSpeed() { return GAME_VAR(float, 0x00661488); }
+    static int32_t &ScrollDir() { return GAME_VAR(int32_t, 0x00A0AD38); }
+    static int32_t &ScrollY() { return GAME_VAR(int32_t, 0x00A0AD50); }
+    static int32_t &ScrollPhaseLimit() { return GAME_VAR(int32_t, 0x00A0AD48); }
+    static constexpr float kScrollStep = 1.3f;  /* the speed falls by this (0x5FDA08) from phase 15 on */
+    static constexpr float kScrollFloor = 1.0f; /* the speed is held at this (0x5C71E0) */
 
     explicit CStateCredits(int param);              /* 0x4c32d0 */
     ~CStateCredits() override;                      /* 0x4c3370 (deleting: 0x4c3350) */
@@ -32,17 +43,19 @@ public:
     static bool CC_CDECL DialogProc4(int event, int ctrl, int param); /* 0x534a90 */
 
     /* a row of the texts of dialog 0x11 (the table at 0x660AA8, 16 bytes a row): the text ids of controls 0x81D, 0x81E and
-       0x81C; the fourth dword is not read */
+       0x81C, and the fourth dword: the scroll step reads it (Scroll, 0x534CB0) as the row's wait, half of it at a wrap */
     struct TextRow {
         int32_t id81D;
         int32_t id81E;
         int32_t id81C;
-        int32_t unused;
+        int32_t waitTicks;
     };
     static const TextRow &Row(int32_t index) { return ((const TextRow *)0x00660AA8)[index]; }
     /* 0x534af0 (cdecl, no arguments; ret 0): moves the index at 0xA0AD3C (set by DialogProc4) to the next row, clamps it to the
        rows of the three scroll phases, and sets the texts of controls 0x81D, 0x81E and 0x81C of dialog 0x11 from that row */
     static void CC_CDECL UpdateTexts();
+    /* 0x534cb0 (cdecl, no arguments; ret 0): one step of the scroll; see CStateCredits.cpp. */
+    static void CC_CDECL Scroll();
 };
 static_assert(sizeof(CStateCredits::TextRow) == 0x10, "CStateCredits::TextRow is 0x10 bytes");
 }
@@ -56,5 +69,6 @@ bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param); /* 
 bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 0x534A80 */
 bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param); /* 0x534A90 */
 void CC_CDECL S4R_CStateCredits_UpdateTexts(); /* 0x534AF0 */
+void CC_CDECL S4R_CStateCredits_Scroll(); /* 0x534CB0 */
 
 #endif

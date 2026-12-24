@@ -35,7 +35,6 @@ using ::game::states::menus::CStateCredits;
 #define CreditsDialogProc2 ((GuiDialogProc)&CStateCredits::DialogProc2)
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
 #define CreditsDialogProc4 ((GuiDialogProc)&CStateCredits::DialogProc4)
-#define FUN_00534cb0_Credits_Scroll ((void (CC_CDECL *)(void))0x00534CB0)
 
 #define EV_KEY_B       0x0B /* keyboard events: wParam = virtual key */
 #define CMD_CREDITS_END 0x6D
@@ -181,11 +180,77 @@ void CC_CDECL S4R_CStateCredits_UpdateTexts()
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x534CB0 (cdecl, no arguments; ret 0): one step of the scroll. While the wait counter is above zero it drops by one and the step
+   ends. Otherwise the phase counter goes up: below 15 the speed is 20.0; from 15 on the speed falls by 1.3 a step and is held at
+   1.0 or more (the stored float is the one compared). The speed, truncated to an int and times the direction, is added to the
+   vertical position, which is held at 1 or more. At a position below 1 (set to 1), or above 0x1B8 (set to 0x1B8), and when the phase
+   is not below the phase limit, the direction flips, the phase resets, the wait becomes half of the row's waitTicks (sar 1) and,
+   when the position is at 0x1B8 or more, the wait becomes 20 and UpdateTexts runs. Last, dialog 0x10 is moved to (0x64, y + 0x14)
+   and dialog 0x11 to (0x7B, y + 0x4A) through the GUI engine's MoveDialog import (IAT 0x5C1270, stdcall, the engine is the first
+   argument). Checked: the listing against this code, label by label; the float compare uses the stored value (the original
+   compares the unrounded x87 value, which gives the same stored result). Not run in game. */
+void CC_CDECL CStateCredits::Scroll()
+{
+    if (ScrollWait() > 0) {
+        --ScrollWait();
+        return;
+    }
+
+    const int32_t phase = ScrollPhase() + 1;
+    ScrollPhase()       = phase;
+    if (phase < 15) {
+        ScrollSpeed() = 20.0f;
+    } else {
+        const float speed = ScrollSpeed() - kScrollStep;
+        ScrollSpeed()     = speed;
+        if (speed < kScrollFloor)
+            ScrollSpeed() = kScrollFloor;
+    }
+
+    const int32_t dir = ScrollDir();
+    int32_t       y   = ScrollY() + static_cast<int32_t>(ScrollSpeed()) * dir;
+    ScrollY()         = y;
+
+    bool wrap;
+    if (y < 1) {
+        y         = 1;
+        ScrollY() = y;
+        wrap      = phase >= ScrollPhaseLimit();
+    } else if (y > 0x1B8) {
+        y         = 0x1B8;
+        ScrollY() = y;
+        wrap      = true;
+    } else {
+        wrap = phase >= ScrollPhaseLimit();
+    }
+
+    if (wrap) {
+        ScrollDir()   = -dir;
+        ScrollPhase() = 0;
+        ScrollWait()  = Row(Dialog4Reset()).waitTicks >> 1;
+        if (y >= 0x1B8) {
+            ScrollWait() = 20;
+            UpdateTexts();
+        }
+        y = ScrollY();
+    }
+
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(gui, 0x10, 0x64, y + 0x14);
+    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(gui, 0x11, 0x7B, ScrollY() + 0x4A);
+}
+
+void CC_CDECL S4R_CStateCredits_Scroll()
+{
+    CStateCredits::Scroll();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4C3620: render a frame (after the scroll step) and show it at most every 15 ms */
 bool CStateCredits::Run()
 {
     if (!CStateCredits::FrameDrawn()) {
-        FUN_00534cb0_Credits_Scroll();
+        CStateCredits::Scroll();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         CStateCredits::FrameDrawn() = 1;
@@ -220,7 +285,7 @@ bool CStateCredits::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_CREDITS_END:
         CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     return false;

@@ -30,6 +30,7 @@
 #include "io/PackedDecoder.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "io/CFileSystem.hpp"
+#include "config/CConfigManager.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,
@@ -210,16 +211,16 @@ static int WinMainTryBody(HINSTANCE hInstance)
     S4R_ReadSettings();
     S4R_ApplyConfigOverrides();
 
-    DWORD       style = g_cfgFullscreen ? WS_POPUP : WS_OVERLAPPEDWINDOW;
-    const char *title = g_cfgLanguage == 1 ? "Die Siedler IV" : "The Settlers IV";
-    HWND hWnd = CreateWindowExA(0, "S4", title, style, 0, 0, g_cfgWindowWidth, g_cfgWindowHeight,
+    DWORD       style = ::config::CConfigManager::Fullscreen() ? WS_POPUP : WS_OVERLAPPEDWINDOW;
+    const char *title = ::config::CConfigManager::Language() == 1 ? "Die Siedler IV" : "The Settlers IV";
+    HWND hWnd = CreateWindowExA(0, "S4", title, style, 0, 0, ::config::CConfigManager::WindowWidth(), ::config::CConfigManager::WindowHeight(),
                                 NULL, NULL, hInstance, NULL);
     if (hWnd == NULL) {
         CGameStateHandler::Cleanup();
         return 0;
     }
     g_hMainWnd = hWnd;
-    if (g_cfgFullscreen) {
+    if (::config::CConfigManager::Fullscreen()) {
         ShowWindow(hWnd, SW_HIDE);
         EnableWindow(NULL, FALSE);
     } else {
@@ -240,7 +241,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     while (CGameStateHandler::Tick())
         ;
 
-    if (g_cfgFullscreen)
+    if (::config::CConfigManager::Fullscreen())
         EnableWindow(NULL, TRUE);
     CGameStateHandler::Shutdown();
     S4R_FreeCommandLine();

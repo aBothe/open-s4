@@ -156,7 +156,7 @@ void CC_CDECL S4R_LoadConfigFiles()
         CConfigManager::Current()->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
     path.Free();
     S4R_Log("%d of %u config variables constructed by the rebuilt initializers; ADVGAMESETTINGS.ShowVideos = %d",
-            g_configVarsConstructed, g_configVarCount, g_cfgPlayIntro);
+            g_configVarsConstructed, g_configVarCount, ::config::CConfigManager::PlayIntro());
 }
 
 /* 0x4EC0D0 */
@@ -285,13 +285,13 @@ static void ReadUrl(MsvcString *dst, const char *section, const char *key, const
 void CC_CDECL S4R_ReadSettings()
 {
     /* command-line overrides of settings registered as config variables */
-    g_cfgFullscreen   = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
-    g_cfgWindowWidth  = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
-    g_cfgWindowHeight = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
-    g_cfgGfxMode      = static_cast<engine::GfxResolutionMode>(
-        CConfigManager::Current()->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode));
-    g_cfgBorderScroll = CConfigManager::Current()->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
-    g_cfgScrollStep   = CConfigManager::Current()->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
+    ::config::CConfigManager::Fullscreen()   = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxfullscreen", ::config::CConfigManager::Fullscreen()) != 0;
+    ::config::CConfigManager::WindowWidth()  = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxwidth", ::config::CConfigManager::WindowWidth());
+    ::config::CConfigManager::WindowHeight() = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxheight", ::config::CConfigManager::WindowHeight());
+    ::config::CConfigManager::GfxMode()      = static_cast<engine::GfxResolutionMode>(
+        CConfigManager::Current()->GetInt("COMMANDLINE", "gfxmode", ::config::CConfigManager::GfxMode()));
+    ::config::CConfigManager::BorderScroll() = CConfigManager::Current()->GetInt("COMMANDLINE", "borderscroll", ::config::CConfigManager::BorderScroll());
+    ::config::CConfigManager::ScrollStep()   = CConfigManager::Current()->GetInt("COMMANDLINE", "scrollstepvalue", ::config::CConfigManager::ScrollStep());
 
     /* player name: GAMESETTINGS.PlayerName, the Windows user name instead of "Player1", -playername overrides */
     MsvcString name, def, tmp;
@@ -339,8 +339,8 @@ void CC_CDECL S4R_ReadSettings()
     ReadUrl(g_tipsUrl, "MISCDATA1", "TipsURL", g_manualUrl, "GameSettings.cpp: No 'TipsURL' given! Check 'Web.cfg'!");
 
     S4R_SaveGameSettings();
-    S4R_Log("settings read: player \"%s\", fullscreen %d, %dx%d", name.ptr ? name.ptr : "", g_cfgFullscreen,
-            g_cfgWindowWidth, g_cfgWindowHeight);
+    S4R_Log("settings read: player \"%s\", fullscreen %d, %dx%d", name.ptr ? name.ptr : "", ::config::CConfigManager::Fullscreen(),
+            ::config::CConfigManager::WindowWidth(), ::config::CConfigManager::WindowHeight());
     name.Free();
 }
 

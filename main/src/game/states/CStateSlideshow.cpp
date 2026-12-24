@@ -14,6 +14,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateSlideshow.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -198,7 +199,7 @@ bool CStateSlideshow::HandleEvent(const CEvn_Event *ev)
         return true;
     case EV_KEY_D:
         if (ev->wParam == SLIDE_KEY_SPACE && !CountKeyPress())
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     default:
         return false;

@@ -182,7 +182,7 @@ bool CStateXMD3Campaigns::HandleEvent(const CEvn_Event *ev)
     default:
         return false;
     }
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 

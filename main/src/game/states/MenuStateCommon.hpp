@@ -45,10 +45,6 @@
 #define g_campaignMenu_7B44F0   GAME_VAR(int, 0x007B44F0)  /* set to 8 by CStateCampaign3X3, meaning unknown */
 #define g_campaignProgress(n)   GAME_VAR(int, 0x007B44F4 + 4 * (n)) /* n = 1..3: missions won per race */
 
-#define g_briefingIsCampaign    GAME_VAR(uint8_t, 0x007B4424)
-#define g_briefingPictureShown  GAME_VAR(uint8_t, 0x007B4425)
-#define g_briefingCampaign      GAME_VAR(int, 0x007B441C)
-#define g_briefingMission       GAME_VAR(int, 0x007B4420)
 /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
    "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
 #define g_campaignMapFormat     ((msvc6::MsvcString *)0x007B4430)

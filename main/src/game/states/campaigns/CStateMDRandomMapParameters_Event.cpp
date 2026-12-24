@@ -21,6 +21,7 @@
 #include "resources/CTextManager.hpp"
 #include "msvc6.h"
 #include "game/GameState.hpp"
+#include "game/states/CStateEndStatistic.hpp"
 
 using ::game::StateList;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -99,7 +100,7 @@ static void SendEventOf(unsigned type)
 static void QueueState(GameStateFactory factory, int param)
 {
     ::game::CGameStateHandler::PushStateInlined(factory, param);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
 }
 
 /* the queue insert through the list's own helpers at 0x4C0200 and 0x4C0230, as the original's 0x4DB30E / 0x4DB342 */
@@ -112,8 +113,8 @@ static void QueueStateBoundary(GameStateFactory factory, int param)
     head->prev = node;
     node->prev->next = node;
     ::game::S4R_GameState_Copy(&node->value, &state);
-    g_stateCount = g_stateCount + 1;
-    g_stateListChanged = 1;
+    ::game::StateList::Count() = ::game::StateList::Count() + 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
 }
 
 /* 0x4DAF60 cases: the arrows and flags change the settings globals; the refresh is 0x5478F0 */
@@ -264,7 +265,7 @@ static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
  * and the settings are freed. */
 static bool HandleLeave(CStateMDRandomMapParameters *self)
 {
-    ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
+    ((void (CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 1))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
     CloseScreenDialog();
     ShowMainScreenNone();                          /* 0x4DB300: push 0, push 0x540420 on the dialog object */
     if (self->m_flag == 0)                         /* 0x4DB307 */
@@ -320,7 +321,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     name.len = 0;
     name.res = 0;
     /* g_pObj_65D6D0 slot 10 (0x4DB520): the name and the block */
-    ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(g_pObj_65D6D0, 10))(g_pObj_65D6D0, &name, &CStateMDRandomMapParameters::Block());
+    ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 10))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, &CStateMDRandomMapParameters::Block());
     int aiLevel = ((int (CC_CDECL *)(void))ADDR_MAP_GEN_AI)();   /* 0x4DB53A */
     int address = ((int (CC_THISCALL *)(void *))ADDR_MAP_GEN_ADDRESS)(::game::net::CNetGame::Current());   /* 0x4DB549 */
     int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
@@ -405,7 +406,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     CloseScreenDialog();                           /* 0x4DB78A */
     ShowMainScreenNone();                          /* 0x4DB79D */
     QueueState((GameStateFactory)ADDR_CALLBACK_CD, 1);   /* 0x4DB7AE: the queue */
-    g_stateListChanged = 1;                        /* 0x4DB806 */
+    ::game::CGameStateHandler::StateListChanged() = 1;                        /* 0x4DB806 */
     S4R_PlayGuiSound(0x41B, 0);   /* 0x4DB80D */
     name.Free();                                   /* 0x4DB812: the local name is released */
     return true;
@@ -499,7 +500,7 @@ static bool HandleSeed()
  * with it, and the settings are restored (the old pointer is put back before the image is set). */
 static bool HandleGenerate(CStateMDRandomMapParameters *self)
 {
-    uint8_t *info = (uint8_t *)((void *(CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 15))(g_pObj_65D6D0);   /* 0x4DBA11 */
+    uint8_t *info = (uint8_t *)((void *(CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 15))(::game::states::menus::CStateEndStatistic::Obj65D6D0());   /* 0x4DBA11 */
     if (info == nullptr)
         return true;
     game::CGameSettings *old = Settings();         /* 0x4DBA21: [esp+0x18] keeps it */

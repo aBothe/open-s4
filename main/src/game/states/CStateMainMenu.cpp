@@ -53,6 +53,9 @@
 #include "game/net/CNetGame.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/GameState.hpp"
+#include "config/CConfigManager.hpp"
+#include "game/states/CStateEndStatistic.hpp"
+#include "game/states/lobby/CStateLobbyConnect.hpp"
 
 using engine::CEvn_Event;
 using io::CFile;
@@ -217,11 +220,11 @@ static bool StartNetGame(void)
         CGameStateHandler::PushState(STATE_MESSAGE, 0x962);
         GameState back = {STATE_MAIN_MENU, 0};
         ::game::StateList::Instance().PushBack(&back);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
         if (::game::CGameSettings::Current()->m_isSavegame) {
-            ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
+            ((void (CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 1))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
             CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
         } else {
             if (isHost)
@@ -230,7 +233,7 @@ static bool StartNetGame(void)
                 engine::IGfxEngine::Current()->SetCursorShape(true, 4);
             CGameStateHandler::PushState(STATE_NETGAME, *((uint8_t *)::game::net::CNetGame::Current() + 4));
         }
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
     }
 
     /* ~CFile() */
@@ -269,8 +272,8 @@ CStateMainMenu::CStateMainMenu(int param)
     *(void **)this = (void *)0x005D9904;
     m_keySequence = 0;
     if (resources::CSoundManager::Current()) {
-        resources::CSoundManager::Current()->SetMusicVolume(g_cfgMusicOn ? g_cfgMusicVolume : 0);
-        resources::CSoundManager::Current()->SetSoundVolume(g_cfgSound2On ? g_cfgSound2Volume : 0);
+        resources::CSoundManager::Current()->SetMusicVolume(::config::CConfigManager::MusicOn() ? ::config::CConfigManager::MusicVolume() : 0);
+        resources::CSoundManager::Current()->SetSoundVolume(::config::CConfigManager::Sound2On() ? ::config::CConfigManager::Sound2Volume() : 0);
     }
     m_param = param;
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
@@ -288,7 +291,7 @@ CStateMainMenu::CStateMainMenu(int param)
     } else if (p != 0) {
         GameState next = {kSubMenu[p], 0};
         ::game::StateList::Instance().PushBack(&next);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
     }
 
     /* menu music: a random "Snd\Romans*.mp3" */
@@ -315,12 +318,12 @@ CStateMainMenu::~CStateMainMenu() { engine::IGuiEngine::Current()->CloseDialog(D
 bool CStateMainMenu::Run()
 {
     if (m_param == 0) {
-        if (!(g_menuRenderInit & 1)) {
-            g_menuRenderInit |= 1;
-            g_menuLastRender = timeGetTime();
+        if (!(::game::states::menus::CStateMainMenu::MenuRenderInit() & 1)) {
+            ::game::states::menus::CStateMainMenu::MenuRenderInit() |= 1;
+            ::game::states::menus::CStateMainMenu::MenuLastRender() = timeGetTime();
         }
-        if (g_menuLastRender + 30 < timeGetTime()) {
-            g_menuLastRender = timeGetTime();
+        if (::game::states::menus::CStateMainMenu::MenuLastRender() + 30 < timeGetTime()) {
+            ::game::states::menus::CStateMainMenu::MenuLastRender() = timeGetTime();
             engine::IGuiEngine::Current()->RenderGui();
             engine::IGfxEngine::Current()->RenderFrame(false, false);
             engine::IGfxEngine::Current()->ShowFrame();
@@ -386,7 +389,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     }
     case CMD_SINGLE_PLAYER:
         CGameStateHandler::PushState(STATE_LOCAL_TYPE, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_MULTIPLAYER:
         if (!g_hasWinsock2) {
@@ -399,7 +402,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         break;
     case CMD_EXIT:
         CGameStateHandler::PushState(STATE_STARTUP, 1); /* the same state function, parameter 1 = leave the game */
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return false;
     case CMD_LOAD_GAME:      next = STATE_LOAD_TYPE; break;
     case CMD_TUTORIAL:       next = STATE_TUTORIAL; break;
@@ -421,7 +424,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     case CMD_MISSIONCD3: {
         /* the only case of this function where the compiler inlined std::list::insert(end(), state) */
         CGameStateHandler::PushStateInlined(STATE_MENU_MISSIONCD3, 1);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         S4R_Log("main menu command 0x%X", ev->type);
         return true;
     }
@@ -430,7 +433,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     }
     S4R_Log("main menu command 0x%X", ev->type);
     CGameStateHandler::PushState(next, 1);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 
@@ -476,7 +479,7 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
         if (i >= sizeof kControlPosition || kControlPosition[i] < 0)
             break;
         /* send the command of the button to the current state (0x4D51A0 for the main menu) */
-        S4R_SendCommand(g_mainMenu[kControlPosition[i]][g_mainMenuCombo].command);
+        S4R_SendCommand(g_mainMenu[kControlPosition[i]][::game::states::menus::CStateMainMenu::MainMenuCombo()].command);
         break;
     }
     case GUI_EVENT_TOOLTIP:
@@ -499,9 +502,9 @@ static void SetDialogText(int ctrl, int textId)
 static void UpdateAddOnFlag(IExtraCD *cd)
 {
     if (cd->IsAvailable())
-        g_setupFlags |= 1;
+        ::game::states::menus::CStateMainMenu::SetupFlags() |= 1;
     else
-        g_setupFlags &= ~1;
+        ::game::states::menus::CStateMainMenu::SetupFlags() &= ~1;
 }
 
 void CC_CDECL S4R_InitGameSetupDialog()
@@ -512,11 +515,11 @@ void CC_CDECL S4R_InitGameSetupDialog()
     /* bit 0: the races of the Add-On or of Mission CD 2/3 can be used */
     if (::addons::CAddOn::Current())
         UpdateAddOnFlag(::addons::CAddOn::Current());
-    if (!(g_setupFlags & 1)) {
+    if (!(::game::states::menus::CStateMainMenu::SetupFlags() & 1)) {
         if (::addons::CMissionCD2::Current())
             UpdateAddOnFlag(::addons::CMissionCD2::Current());
-        if (!(g_setupFlags & 1) && ::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
-            g_setupFlags |= 1;
+        if (!(::game::states::menus::CStateMainMenu::SetupFlags() & 1) && ::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
+            ::game::states::menus::CStateMainMenu::SetupFlags() |= 1;
     }
 
     SetDialogText(0x970, 0x7E1);
@@ -536,14 +539,14 @@ void CC_CDECL S4R_InitGameSetupDialog()
     engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CD, newRaces);
     newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CC, newRaces);
-    engine::IGuiEngine::Current()->SelectControl(g_currentDialog, 0x9CC, g_setupFlags & 1);
+    engine::IGuiEngine::Current()->SelectControl(g_currentDialog, 0x9CC, ::game::states::menus::CStateMainMenu::SetupFlags() & 1);
 
     bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::Current()->IsAvailable() ||
                     ::addons::CMissionCD2::Current()->IsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
     engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x9CB, anyAddOn);
     engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x991, g_currentDialog == DLG_SETUP_SINGLE);
     S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", g_currentDialog,
-            newRaces ? "shown" : "hidden", (g_setupFlags & 1) ? "checked" : "unchecked", anyAddOn ? "enabled" : "disabled");
+            newRaces ? "shown" : "hidden", (::game::states::menus::CStateMainMenu::SetupFlags() & 1) ? "checked" : "unchecked", anyAddOn ? "enabled" : "disabled");
 }
 
 /* ------------------------------------------------------------------------ */
@@ -551,7 +554,7 @@ void CC_CDECL S4R_InitGameSetupDialog()
 /* ------------------------------------------------------------------------ */
 
 /* session object of the lobby */
-#define SESSION(i)              (g_lobbySessions[i])
+#define SESSION(i)              (::game::states::lobby::CStateLobbyConnect::Sessions()[i])
 #define SESSION_NAME(s)         (*(const wchar_t **)((s) + 0x04)) /* std::wstring buffer */
 #define SESSION_MAP(s)          (*(const char **)((s) + 0x14))    /* std::string buffer */
 #define SESSION_PLAYERS(s)      (*(int *)((s) + 0x30))
@@ -570,8 +573,8 @@ void CC_CDECL S4R_UpdateLobbyList()
     char buf[256];
     for (int i = 0; i < 8; i++) {
         const int *row = g_lobbyRows[i];
-        int        idx = g_lobbyScroll + i;
-        if (i < g_lobbySessionCount && g_lobbySessions) {
+        int        idx = ::game::states::lobby::CStateLobbyConnect::Scroll() + i;
+        if (i < ::game::states::lobby::CStateLobbyConnect::SessionCount() && ::game::states::lobby::CStateLobbyConnect::Sessions()) {
             const wchar_t *name = SESSION_NAME(SESSION(idx));
             crt_wcstombs(buf, name ? name : MsvcWString_Nullstr, sizeof buf);
             engine::IGuiEngine::Current()->SetText(DLG_LOBBY, row[0], buf);
@@ -724,27 +727,27 @@ static int InstalledAddOnCombination(void)
 void CC_CDECL S4R_BuildMainScreen()
 {
     FillMenuTable();
-    g_mainMenuCombo = InstalledAddOnCombination();
+    ::game::states::menus::CStateMainMenu::MainMenuCombo() = InstalledAddOnCombination();
     if (!resources::CTextManager::Current())
         return;
 
     for (int i = 0; i < 12; i++) {
         int pos = kTextOrder[i];
-        const char *text = resources::CTextManager::Current()->GetText(g_mainMenu[pos][g_mainMenuCombo].textId);
+        const char *text = resources::CTextManager::Current()->GetText(g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].textId);
         engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, kPositionControl[pos], text);
     }
     for (int i = 0; i < 12; i++) {
         int pos = kVisibilityOrder[i];
         engine::IGuiEngine::Current()->SetControlVisibility(GUI_DIALOG_MAIN, kPositionControl[pos],
-                                        g_mainMenu[pos][g_mainMenuCombo].visible);
+                                        g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()].visible);
     }
 
     /* not in the original: show the decision in the log */
     S4R_Log("main screen: add-on combination %d (MissionCD %d, AddOn %d, MissionCD2 %d, MissionCD3 %d)",
-            g_mainMenuCombo, g_mainMenuCombo & 1, (g_mainMenuCombo >> 1) & 1, (g_mainMenuCombo >> 2) & 1,
-            (g_mainMenuCombo >> 3) & 1);
+            ::game::states::menus::CStateMainMenu::MainMenuCombo(), ::game::states::menus::CStateMainMenu::MainMenuCombo() & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 1) & 1, (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 2) & 1,
+            (::game::states::menus::CStateMainMenu::MainMenuCombo() >> 3) & 1);
     for (int pos = 0; pos < 12; pos++) {
-        const MenuEntry *e = &g_mainMenu[pos][g_mainMenuCombo];
+        const MenuEntry *e = &g_mainMenu[pos][::game::states::menus::CStateMainMenu::MainMenuCombo()];
         const char *text = resources::CTextManager::Current()->GetText(e->textId);
         S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
                 e->visible ? "shown" : "hidden", text ? text : "");
@@ -766,7 +769,7 @@ void CC_CDECL S4R_BuildMainScreen()
     engine::IGuiEngine::Current()->SetText(GUI_DIALOG_MAIN, CTRL_COPYRIGHT, copyright);
 
     /* German logo for language 1, international logo otherwise */
-    engine::IGuiEngine::Current()->SetImages(GUI_DIALOG_MAIN, CTRL_LOGO, g_cfgLanguage == 1 ? 0x82 : 0x83, 0);
+    engine::IGuiEngine::Current()->SetImages(GUI_DIALOG_MAIN, CTRL_LOGO, ::config::CConfigManager::Language() == 1 ? 0x82 : 0x83, 0);
 }
 
 /*
@@ -787,12 +790,12 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
     void *mem = game_new(1); /* IGuiEngine has no data members */
     IGuiEngine *gui = mem ? IGuiEngine_ctor(mem) : NULL;
     engine::IGuiEngine::Current() = gui;
-    gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, g_cfgLanguage);
+    gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, ::config::CConfigManager::Language());
 
     POINT origin = {0, 0};
     RECT  rc;
     ClientToScreen(g_hMainWnd, &origin);
-    if (g_cfgFullscreen)
+    if (::config::CConfigManager::Fullscreen())
         GetWindowRect(g_hMainWnd, &rc);
     else
         GetClientRect(g_hMainWnd, &rc);

@@ -11,6 +11,8 @@ namespace game {
 class CSystemEventHandler {
 public:
     const void *vptr; /* +0x00: vtable 0x5DC640 */
+    /* g_pSystemEventHandler (0x7B8EC8): the object made by CGameStateHandler::Init, or NULL */
+    static CSystemEventHandler *&Current() { return GAME_VAR(CSystemEventHandler *, 0x007B8EC8); }
 
     /* 0x4E9F10 (thiscall, one argument: the flags, bit 0 = delete; ret 4): slot 1, the scalar deleting destructor; returns this */
     CSystemEventHandler *ScalarDeleting(uint32_t flags);

@@ -10,13 +10,13 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/GoalTable.hpp"
 
 /* game globals */
-#define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */
 #define ROLE_MANAGER_OBJ   GAME_VAR(void *, 0x0062C8DC)        /* the manager whose slot 7 is called on a pioneer's goal */
 
 /* the goal table at 0x72E148 (guess: no RTTI): 70 entries per settler kind, 44 bytes each; the pointer at +0x1C of an
-   entry points to a table of words. GoalTable::Lookup indexes the object at ROLE_GOAL_OBJECT with 267 * kind + word. */
+   entry points to a table of words. GoalTable::Lookup indexes the object at game::roles::GoalTable::Current() with 267 * kind + word. */
 #define ROLE_GOAL_TABLE          0x0072E148
 #define ROLE_GOAL_ENTRY_SIZE     44
 #define ROLE_GOAL_ENTRIES_KIND   70

@@ -74,7 +74,7 @@ bool CStateLocalType::HandleEvent(const CEvn_Event *ev)
         CGameStateHandler::PushStateInlined(next, 0);
     else
         CGameStateHandler::PushState(next, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 

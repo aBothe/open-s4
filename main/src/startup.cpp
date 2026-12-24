@@ -398,25 +398,25 @@ bool CC_CDECL S4R_RegisterConfigTables()
 void CC_CDECL S4R_ApplyConfigOverrides()
 {
     if (g_sysInfo_osType == 10) {
-        if (g_cfgLandscapeHw != 1)
+        if (::config::CConfigManager::LandscapeHw() != 1)
             goto check_others;
-        g_cfgLandscapeHw = 0;
+        ::config::CConfigManager::LandscapeHw() = 0;
         S4R_SaveGameSettings();
     }
-    if (g_cfgLandscapeHw == 1)
+    if (::config::CConfigManager::LandscapeHw() == 1)
         return;
 
 check_others:
-    if (g_cfgTextureQuality != 0) {
-        g_cfgTextureQuality = 0;
+    if (::config::CConfigManager::TextureQuality() != 0) {
+        ::config::CConfigManager::TextureQuality() = 0;
         S4R_SaveGameSettings();
     }
-    if (g_cfgFiltering == 1) {
-        g_cfgFiltering = 0;
+    if (::config::CConfigManager::Filtering() == 1) {
+        ::config::CConfigManager::Filtering() = 0;
         S4R_SaveGameSettings();
     }
-    if (g_cfgObjectHw == 1) {
-        g_cfgObjectHw = 0;
+    if (::config::CConfigManager::ObjectHw() == 1) {
+        ::config::CConfigManager::ObjectHw() = 0;
         S4R_SaveGameSettings();
     }
 }

@@ -38,6 +38,7 @@
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -247,13 +248,13 @@ void CStateGame::OnGameEnd()
         int campaign = ::game::CGameSettings::Current()->m_campaign;
         if (campaign == 4 && won && ::game::CGameSettings::Current()->m_mission == 11) {
             /* the Dark Tribe campaign won: closing video */
-            if (g_cfgPlayIntro == 1)
+            if (::config::CConfigManager::PlayIntro() == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 6);
             menu = 0;
         } else if (campaign == 15 && won) {
-            if (::game::CGameSettings::Current()->m_mission == 4 && g_cfgPlayIntro == 1)
+            if (::game::CGameSettings::Current()->m_mission == 4 && ::config::CConfigManager::PlayIntro() == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 9);
-            if (::game::CGameSettings::Current()->m_mission == 11 && g_cfgPlayIntro == 1)
+            if (::game::CGameSettings::Current()->m_mission == 11 && ::config::CConfigManager::PlayIntro() == 1)
                 CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
             switch (::game::CGameSettings::Current()->m_mission) {
             case 1: case 3: case 6: case 8: case 9:
@@ -275,7 +276,7 @@ void CStateGame::OnGameEnd()
     }
     S4R_Log("game ended (won %d), back to main menu %d", won, menu);
     CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, menu);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -335,7 +336,7 @@ bool CStateGame::Run()
        counts ticks, so a mission without input gives the same tick trace; see README) */
     if (DWORD test = TestTickMs())
         step = test;
-    if (g_cfgBorderScroll && g_cfgFullscreen)
+    if (::config::CConfigManager::BorderScroll() && ::config::CConfigManager::Fullscreen())
         BorderScroll();
 
     if (!Started()) {
@@ -360,7 +361,7 @@ bool CStateGame::Run()
         if (NextFrameTime() == 0)
             NextFrameTime() = timeGetTime();
         int late = (int)(timeGetTime() - NextFrameTime());
-        if (g_screenshotRequested) {
+        if (::game::CGameStateHandler::ScreenshotRequested()) {
             DrawGame();
             engine::IGfxEngine::Current()->ShowFrame();
         }

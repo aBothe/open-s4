@@ -29,6 +29,9 @@ public:
     static unsigned &ErrorCode() { return GAME_VAR(unsigned, 0x007B7610); } /* the code of the last network error */
     static uint8_t &ErrorShown() { return GAME_VAR(uint8_t, 0x007B75D0); } /* 1: an error is shown */
     static int &NameLimit() { return GAME_VAR(int, 0x007B75D8); } /* 11: set by the ctor; its reader is not in this file */
+    static int &SessionCount() { return GAME_VAR(int, 0x007B75DC); }
+    static char **&Sessions() { return GAME_VAR(char **, 0x007B75E4); } /* the session list (its end is +0x5A4 of the state) */
+    static int &Scroll() { return GAME_VAR(int, 0x00A0A538); }
 
     static const int SESSION_COUNT = 20;   /* the array of 0x5A0 bytes at +0x04 (the ctor: 0x14 elements of 0x48) */
     explicit CStateLobbyConnect(int unused);   /* 0x4cbf50 (the factory passes one unused int) */

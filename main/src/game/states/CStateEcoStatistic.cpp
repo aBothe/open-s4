@@ -15,6 +15,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -82,7 +83,7 @@ bool CStateEcoStatistic::HandleEvent(const CEvn_Event *ev)
             S4R_SendCommand(CMD_ECO_CLOSE);
         return true;
     case CMD_ECO_CLOSE: /* on to the next state in the list */
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     default:
         return false;

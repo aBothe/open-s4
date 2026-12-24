@@ -449,7 +449,7 @@ void game::roles::settlers::CHunterRole::Harvest(game::simulation::ObjectBase *s
 
     SetTarget(settler, target);
     const game::RaceKind race = settler->Race();
-    const int lookup = game::roles::GoalTable::Lookup(static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), race, 0xB5u);
+    const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), race, 0xB5u);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, 0xB5);
 }
 

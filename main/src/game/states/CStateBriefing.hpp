@@ -14,6 +14,10 @@ class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA
 public:
 
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B442A); }
+    static uint8_t &IsCampaign() { return GAME_VAR(uint8_t, 0x007B4424); }
+    static uint8_t &PictureShown() { return GAME_VAR(uint8_t, 0x007B4425); }
+    static int &Campaign() { return GAME_VAR(int, 0x007B441C); }
+    static int &Mission() { return GAME_VAR(int, 0x007B4420); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0); }
 
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */

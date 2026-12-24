@@ -41,6 +41,8 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
+#include "game/states/CStateEndStatistic.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -417,7 +419,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
     }
     if (self->RightButtonDown()) {
         /* right button held: drag scrolling, the cursor is kept in the centre */
-        if (g_cfgBorderScroll && g_cfgFullscreen)
+        if (::config::CConfigManager::BorderScroll() && ::config::CConfigManager::Fullscreen())
             return;
         if (!self->RightDragScrolling()) {
             if (Within4(x, self->RightPressX()) && Within4(y, self->RightPressY()))
@@ -755,9 +757,9 @@ static bool SetGfxMode(CStateGame *self, int mode)
     char *me = (char *)self;
     if (self->LeftButtonDown() || self->RightButtonDown())
         return false;
-    if (!S4R_CheckGfxMode(mode) || g_cfgGfxMode == mode)
+    if (!S4R_CheckGfxMode(mode) || ::config::CConfigManager::GfxMode() == mode)
         return true;
-    g_cfgGfxMode = static_cast<engine::GfxResolutionMode>(mode);
+    ::config::CConfigManager::GfxMode() = static_cast<engine::GfxResolutionMode>(mode);
     S4R_SaveGameSettings();
     SendHandled(0x11);
     self->FillOptions();
@@ -770,7 +772,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 {
     char    *me   = (char *)self;
     unsigned key  = ev->wParam;
-    int      step = g_cfgScrollStep;
+    int      step = ::config::CConfigManager::ScrollStep();
     switch (key) {
     case VK_PAUSE:
         self->TogglePause();
@@ -784,7 +786,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_DOWN:
         /* six scroll steps */
         for (int i = 0; i < 6; i++) {
-            step = g_cfgScrollStep;
+            step = ::config::CConfigManager::ScrollStep();
             if (key == VK_LEFT)
                 SG_INT(0x34) -= step;
             else if (key == VK_RIGHT)
@@ -959,7 +961,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     }
 }
 
-#define g_pFileNames            g_pObj_65D6D0
+#define g_pFileNames            ::game::states::menus::CStateEndStatistic::Obj65D6D0()
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))

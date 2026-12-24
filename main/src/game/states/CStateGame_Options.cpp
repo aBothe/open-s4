@@ -28,6 +28,7 @@
 #include "game/states/SPlayerOption.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameType;
@@ -40,26 +41,6 @@ using ::game::states::game::SPlayerOption;
 #define g_guiController GAME_VAR(void *, 0x00A32A30)
 
 /* config variables of GAMESETTINGS (the values' addresses; see config/configvars.inc) */
-#define cfg_Screenmode         GAME_VAR(int, 0x007B8D88)
-#define cfg_LandscapeHardware  GAME_VAR(int, 0x007B8D28)
-#define cfg_ObjectHardware     GAME_VAR(int, 0x007B8DB8)
-#define cfg_TextureQuality     GAME_VAR(int, 0x007B8B80)
-#define cfg_Filtering          GAME_VAR(int, 0x007B8E68)
-#define cfg_MsgHistory         GAME_VAR(int, 0x007B8CE8)
-#define cfg_MsgLevelMask       GAME_VAR(int, 0x007B8C90)
-#define cfg_SoundFXEnabled     g_cfgSound2On
-#define cfg_SoundFXVolume      g_cfgSound2Volume
-#define cfg_MusicEnabled       g_cfgMusicOn
-#define cfg_MusicVolume        g_cfgMusicVolume
-#define cfg_VoiceChatEnabled   GAME_VAR(int, 0x007B8DA8)
-#define cfg_VoiceChatVolume    GAME_VAR(int, 0x007B8DD8)
-#define cfg_VoiceChatMicro     GAME_VAR(int, 0x007B8D38)
-#define cfg_MP3UserFolder      GAME_VAR(int, 0x007B8BA0)
-#define cfg_ExtendedTooltip    GAME_VAR(int, 0x007B8C80)
-#define cfg_BorderScroll       g_cfgBorderScroll
-#define cfg_ScrollStepValue    g_cfgScrollStep
-#define cfg_PopupAllMsgs       GAME_VAR(int, 0x007B8DE8)
-#define cfg_ChatMessageFilter  GAME_VAR(int, 0x007B8C70)
 /* not config variables */
 #define g_mode7B8AD8           GAME_VAR(int, 0x007B8AD8) /* 0xA: no landscape hardware */
 #define g_value7B8E6C          GAME_VAR(int, 0x007B8E6C) /* non-zero: no landscape hardware */
@@ -98,55 +79,55 @@ void CStateGame::FillOptions()
     o->c0f4 = 1;
     o->c0f5 = 1;
     if (g_mode7B8AD8 == 0xA || g_value7B8E6C != 0) {
-        cfg_LandscapeHardware = 0;
+        ::config::CConfigManager::LandscapeHw() = 0;
         S4R_SaveGameSettings();
         o->c0fc = 0;
     }
-    if (cfg_LandscapeHardware == 1) {
+    if (::config::CConfigManager::LandscapeHw() == 1) {
         o->c104 = 1;
         o->c0f5 = 1;
     } else {
         o->c104 = 0;
         o->c0f5 = 0;
-        cfg_TextureQuality = 1;
+        ::config::CConfigManager::TextureQuality() = 1;
         S4R_SaveGameSettings();
     }
-    if (cfg_LandscapeHardware != 1 || g_value7B8E70 != 0) {
-        cfg_ObjectHardware = 0;
+    if (::config::CConfigManager::LandscapeHw() != 1 || g_value7B8E70 != 0) {
+        ::config::CConfigManager::ObjectHw() = 0;
         S4R_SaveGameSettings();
         o->c104 = 0;
         o->objectHardwareOn = 0;
     }
     o->f00               = 0;
-    o->landscapeHardware = cfg_LandscapeHardware == 1;
-    o->objectHardware    = cfg_ObjectHardware == 1;
-    o->textureQuality    = cfg_TextureQuality;
-    o->screenMode        = cfg_Screenmode;
-    o->filtering         = cfg_Filtering == 1;
-    o->objectHardwareOn  = cfg_ObjectHardware == 1;
+    o->landscapeHardware = ::config::CConfigManager::LandscapeHw() == 1;
+    o->objectHardware    = ::config::CConfigManager::ObjectHw() == 1;
+    o->textureQuality    = ::config::CConfigManager::TextureQuality();
+    o->screenMode        = ::config::CConfigManager::GfxMode();
+    o->filtering         = ::config::CConfigManager::Filtering() == 1;
+    o->objectHardwareOn  = ::config::CConfigManager::ObjectHw() == 1;
     o->f08               = g_value7B8E74;
     o->f13c              = 3;
-    o->msgHistory        = cfg_MsgHistory;
-    o->msgLevelMask      = cfg_MsgLevelMask;
+    o->msgHistory        = ::config::CConfigManager::MsgHistory();
+    o->msgLevelMask      = ::config::CConfigManager::MsgLevelMask();
     o->f110              = 1;
-    o->soundFXEnabled    = cfg_SoundFXEnabled != 0;
-    o->soundFXVolume     = cfg_SoundFXVolume;
-    o->musicEnabled      = cfg_MusicEnabled != 0;
-    o->musicVolume       = cfg_MusicVolume;
-    o->voiceChatEnabled  = cfg_VoiceChatEnabled != 0;
-    o->voiceChatVolume   = cfg_VoiceChatVolume;
-    o->voiceChatMicro    = cfg_VoiceChatMicro;
+    o->soundFXEnabled    = ::config::CConfigManager::Sound2On() != 0;
+    o->soundFXVolume     = ::config::CConfigManager::Sound2Volume();
+    o->musicEnabled      = ::config::CConfigManager::MusicOn() != 0;
+    o->musicVolume       = ::config::CConfigManager::MusicVolume();
+    o->voiceChatEnabled  = ::config::CConfigManager::VoiceChatEnabled() != 0;
+    o->voiceChatVolume   = ::config::CConfigManager::VoiceChatVolume();
+    o->voiceChatMicro    = ::config::CConfigManager::VoiceChatMicro();
     o->f128              = 2;
-    o->mp3UserFolder     = cfg_MP3UserFolder != 0;
-    o->extendedTooltip   = CGameType::Current()->IsType4() ? 1 : cfg_ExtendedTooltip;
-    o->borderScroll      = cfg_BorderScroll != 0;
-    o->scrollStep        = cfg_ScrollStepValue;
-    o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
+    o->mp3UserFolder     = ::config::CConfigManager::MP3UserFolder() != 0;
+    o->extendedTooltip   = CGameType::Current()->IsType4() ? 1 : ::config::CConfigManager::ExtendedTooltip();
+    o->borderScroll      = ::config::CConfigManager::BorderScroll() != 0;
+    o->scrollStep        = ::config::CConfigManager::ScrollStep();
+    o->popupAllMsgs      = ::config::CConfigManager::PopupAllMsgs() != 0;
     o->f148              = 4;
     o->f150              = ::game::CGameSettings::Current()->m_sessionPlayerCount;
     o->localPlayer0      = ::game::CPlayerManager::LocalPlayer() - 1;
 
-    unsigned filter = (unsigned)cfg_ChatMessageFilter;
+    unsigned filter = (unsigned)::game::states::game::CStateGame::ChatMask();
     int      myTeam = ::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer());
     unsigned bits   = 0;
     for (int p = 1; p <= ::game::CPlayerManager::NumPlayers(); p++) {
@@ -172,7 +153,7 @@ void CStateGame::FillOptions()
         if (e.chatOn)
             bits |= 1u << (p - 1);
     }
-    cfg_ChatMessageFilter = (int)bits;
+    ::game::states::game::CStateGame::ChatMask() = (int)bits;
     ::game::CGameSettings::ChosenAILevel()         = ::game::CGameSettings::ConfiguredAILevel();
 }
 
@@ -180,49 +161,49 @@ void CStateGame::FillOptions()
 void CStateGame::ApplyOptions()
 {
     SGameOptions *o = Options();
-    cfg_Screenmode  = o->screenMode;
+    ::config::CConfigManager::GfxMode() = static_cast<::engine::GfxResolutionMode>(o->screenMode);
     S4R_SaveGameSettings();
-    cfg_LandscapeHardware = o->landscapeHardware != 0;
+    ::config::CConfigManager::LandscapeHw() = o->landscapeHardware != 0;
     S4R_SaveGameSettings();
-    if (cfg_LandscapeHardware == 1) {
-        cfg_ObjectHardware = o->objectHardware != 0;
+    if (::config::CConfigManager::LandscapeHw() == 1) {
+        ::config::CConfigManager::ObjectHw() = o->objectHardware != 0;
         S4R_SaveGameSettings();
-        cfg_TextureQuality = o->textureQuality != 0;
+        ::config::CConfigManager::TextureQuality() = o->textureQuality != 0;
     } else {
-        cfg_TextureQuality = 1;
+        ::config::CConfigManager::TextureQuality() = 1;
         S4R_SaveGameSettings();
-        cfg_ObjectHardware = 0;
+        ::config::CConfigManager::ObjectHw() = 0;
         S4R_SaveGameSettings();
-        cfg_Filtering = 0;
+        ::config::CConfigManager::Filtering() = 0;
     }
     S4R_SaveGameSettings();
-    cfg_Filtering = cfg_ObjectHardware == 1 ? (o->filtering != 0) : 0;
+    ::config::CConfigManager::Filtering() = ::config::CConfigManager::ObjectHw() == 1 ? (o->filtering != 0) : 0;
     S4R_SaveGameSettings();
-    cfg_MsgHistory = o->msgHistory;
+    ::config::CConfigManager::MsgHistory() = o->msgHistory;
     S4R_SaveGameSettings();
-    cfg_MsgLevelMask = o->msgLevelMask;
+    ::config::CConfigManager::MsgLevelMask() = o->msgLevelMask;
     S4R_SaveGameSettings();
-    cfg_SoundFXEnabled = o->soundFXEnabled;
+    ::config::CConfigManager::Sound2On() = o->soundFXEnabled;
     S4R_SaveGameSettings();
-    cfg_SoundFXVolume = o->soundFXVolume;
+    ::config::CConfigManager::Sound2Volume() = o->soundFXVolume;
     S4R_SaveGameSettings();
-    cfg_MusicEnabled = o->musicEnabled;
+    ::config::CConfigManager::MusicOn() = o->musicEnabled;
     S4R_SaveGameSettings();
-    cfg_MusicVolume = o->musicVolume;
+    ::config::CConfigManager::MusicVolume() = o->musicVolume;
     S4R_SaveGameSettings();
-    cfg_VoiceChatEnabled = o->voiceChatEnabled;
+    ::config::CConfigManager::VoiceChatEnabled() = o->voiceChatEnabled;
     S4R_SaveGameSettings();
-    cfg_VoiceChatVolume = o->voiceChatVolume;
+    ::config::CConfigManager::VoiceChatVolume() = o->voiceChatVolume;
     S4R_SaveGameSettings();
-    cfg_VoiceChatMicro = o->voiceChatMicro;
+    ::config::CConfigManager::VoiceChatMicro() = o->voiceChatMicro;
     S4R_SaveGameSettings();
-    cfg_MP3UserFolder   = o->mp3UserFolder != 0;
-    cfg_ExtendedTooltip = o->extendedTooltip;
-    cfg_BorderScroll    = o->borderScroll;
+    ::config::CConfigManager::MP3UserFolder()   = o->mp3UserFolder != 0;
+    ::config::CConfigManager::ExtendedTooltip() = o->extendedTooltip;
+    ::config::CConfigManager::BorderScroll()    = o->borderScroll;
     S4R_SaveGameSettings();
-    cfg_ScrollStepValue = o->scrollStep;
+    ::config::CConfigManager::ScrollStep() = o->scrollStep;
     S4R_SaveGameSettings();
-    cfg_PopupAllMsgs = o->popupAllMsgs;
+    ::config::CConfigManager::PopupAllMsgs() = o->popupAllMsgs;
     engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
     static_cast<::CGuiEventHandler *>(g_guiController)->Redraw(0);
     unsigned bits = 0;
@@ -234,7 +215,7 @@ void CStateGame::ApplyOptions()
         if (e.chatOn)
             bits |= 1u << (p - 1);
     }
-    cfg_ChatMessageFilter = (int)bits;
+    ::game::states::game::CStateGame::ChatMask() = (int)bits;
 }
 
 /* 0x4C7230: music, sound and voice chat volumes (0 when switched off) and the music of the local player's

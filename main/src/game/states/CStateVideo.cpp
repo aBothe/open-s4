@@ -22,6 +22,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IVideoEngine.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/CGameStateHandler.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -103,12 +104,12 @@ bool CStateVideo::Run()
 {
     IVideoEngine *engine = IVideoEngine::Current();
     if (!engine) {
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     if (!m_playing) {
         Stop();
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     if (!engine->IsReadyForNextFrame())

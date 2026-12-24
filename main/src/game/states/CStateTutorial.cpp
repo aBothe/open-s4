@@ -101,7 +101,7 @@ bool CStateTutorial::StartTutorial(int index)
     engine::IGuiEngine::Current()->EnableEventInput(false);
     if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x95E);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     char *net = (char *)NewNetGame();
@@ -114,7 +114,7 @@ bool CStateTutorial::StartTutorial(int index)
     ::game::CGameSettings::Current()->m_gameMode = 4;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_sessionPlayerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 
@@ -132,7 +132,7 @@ bool CStateTutorial::HandleEvent(const CEvn_Event *ev)
         return StartTutorial((int)ev->wParam);
     case CMD_TUTORIAL_BACK:
         CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_TUTORIAL_CLOSE_ERR:
         engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);

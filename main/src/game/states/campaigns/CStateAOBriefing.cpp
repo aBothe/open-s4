@@ -174,7 +174,7 @@ static void AOBriefingStartMap(int campaign, int mission)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     file.Free();
 }
 
@@ -195,9 +195,9 @@ CStateAOBriefing::CStateAOBriefing(int param)
     m_previewShown = 0;
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
-    g_briefingIsCampaign   = InAddOnRange(m_campaign) ? 1 : 0;
-    g_briefingPictureShown = 0;
-    if (g_briefingIsCampaign) {
+    ::game::states::campaigns::CStateBriefing::IsCampaign()   = InAddOnRange(m_campaign) ? 1 : 0;
+    ::game::states::campaigns::CStateBriefing::PictureShown() = 0;
+    if (::game::states::campaigns::CStateBriefing::IsCampaign()) {
         SetTexts(m_campaign, m_mission);
     } else {
         /* a map chosen elsewhere: the texts come from the game settings */
@@ -244,9 +244,9 @@ bool CStateAOBriefing::Run()
 void CC_CDECL CStateAOBriefing::SetTexts(int campaign, int mission)
 {
     if (InAddOnRange(campaign))
-        g_briefingIsCampaign = 1;
-    g_briefingMission  = mission;
-    g_briefingCampaign = campaign;
+        ::game::states::campaigns::CStateBriefing::IsCampaign() = 1;
+    ::game::states::campaigns::CStateBriefing::Mission()  = mission;
+    ::game::states::campaigns::CStateBriefing::Campaign() = campaign;
     if (!InAddOnRange(campaign) || campaign == AOBRIEF_CAMPAIGN_BONUS)
         return;
     int k = campaign - AOBRIEF_CAMPAIGN_FIRST;
@@ -272,9 +272,9 @@ void CC_CDECL CStateAOBriefing::InitTexts()
     gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_HIDDEN_4, false);
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
-    if (g_briefingCampaign >= AOBRIEF_CAMPAIGN_FIRST)
+    if (::game::states::campaigns::CStateBriefing::Campaign() >= AOBRIEF_CAMPAIGN_FIRST)
         gui->SetImages(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE,
-                       CStateAOBriefing::Images()[AOBRIEF_IMAGES_PER_CAMPAIGN * (g_briefingCampaign - AOBRIEF_CAMPAIGN_FIRST) + g_briefingMission], 0);
+                       CStateAOBriefing::Images()[AOBRIEF_IMAGES_PER_CAMPAIGN * (::game::states::campaigns::CStateBriefing::Campaign() - AOBRIEF_CAMPAIGN_FIRST) + ::game::states::campaigns::CStateBriefing::Mission()], 0);
     gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
 }
 
@@ -374,7 +374,7 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
         unsigned k = (unsigned)(m_campaign - AOBRIEF_CAMPAIGN_FIRST);
         if (k < (unsigned)AOBRIEF_CAMPAIGN_COUNT) {
             CGameStateHandler::PushState(kAoBriefBackFactory[k], 0);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
         }
         return true;
     }
@@ -388,7 +388,7 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
             engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
             ::addons::CAddOn::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
             CGameStateHandler::PushState(STATE_MESSAGE, AOBRIEF_TEXT_NO_MAP);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
             return true;
         }
         AOBriefingStartMap(m_campaign, m_mission);

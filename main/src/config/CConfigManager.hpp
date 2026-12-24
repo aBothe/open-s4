@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "msvc6_map.h"
 #include "msvc6_list.h"
+#include "engine/GfxResolutionMode.hpp"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
 namespace config {
@@ -29,6 +30,33 @@ public:
     static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34); }
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6C); }
+    /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
+    static int &Language() { return GAME_VAR(int, 0x007B8D48); } /* 1 = German */
+    static int &TextureQuality() { return GAME_VAR(int, 0x007B8B80); }
+    static int &WindowHeight() { return GAME_VAR(int, 0x007B8CB0); }
+    static int &LandscapeHw() { return GAME_VAR(int, 0x007B8D28); }
+    static int &Fullscreen() { return GAME_VAR(int, 0x007B8D98); } /* "gfxfullscreen" */
+    static int &ObjectHw() { return GAME_VAR(int, 0x007B8DB8); }
+    static int &PureSoftware() { return GAME_VAR(int, 0x007B8E08); }
+    static int &ForceBlit() { return GAME_VAR(int, 0x007B8D68); }
+    static int &WindowWidth() { return GAME_VAR(int, 0x007B8DC8); }
+    static int &PlayIntro() { return GAME_VAR(int, 0x007B8E28); } /* ShowVideos */
+    static int &Filtering() { return GAME_VAR(int, 0x007B8E68); }
+    static int &MusicOn() { return GAME_VAR(int, 0x007B8CC8); }
+    static int &MusicVolume() { return GAME_VAR(int, 0x007B8E48); }
+    static int &Sound2On() { return GAME_VAR(int, 0x007B8C50); }
+    static int &Sound2Volume() { return GAME_VAR(int, 0x007B8CD8); }
+    static ::engine::GfxResolutionMode &GfxMode() { return GAME_VAR(::engine::GfxResolutionMode, 0x007B8D88); } /* Screenmode */
+    static int &BorderScroll() { return GAME_VAR(int, 0x007B8E38); }
+    static int &ScrollStep() { return GAME_VAR(int, 0x007B8D78); }
+    static int &MsgHistory() { return GAME_VAR(int, 0x007B8CE8); }
+    static int &MsgLevelMask() { return GAME_VAR(int, 0x007B8C90); }
+    static int &VoiceChatEnabled() { return GAME_VAR(int, 0x007B8DA8); }
+    static int &VoiceChatVolume() { return GAME_VAR(int, 0x007B8DD8); }
+    static int &VoiceChatMicro() { return GAME_VAR(int, 0x007B8D38); }
+    static int &MP3UserFolder() { return GAME_VAR(int, 0x007B8BA0); }
+    static int &ExtendedTooltip() { return GAME_VAR(int, 0x007B8C80); }
+    static int &PopupAllMsgs() { return GAME_VAR(int, 0x007B8DE8); }
     /* 0x4BDAE0 (cdecl, one argument: the result; ret 0; returns the result): a copy of the player name (g_playerNameW at 0x7B8D00,
        set by S4R_SetPlayerName) as a std::wstring: the allocator byte, then assign(name, 0, npos) */
     static msvc6::MsvcWString *CC_CDECL CopyPlayerName(msvc6::MsvcWString *out);

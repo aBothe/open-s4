@@ -141,7 +141,7 @@ static void StartPreloadedMission3(int campaign, int mission)
         engine::IGuiEngine::Current()->CloseDialog(XMD3B_DLG);
         ::addons::CMissionCD3::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
@@ -169,7 +169,7 @@ static void StartPreloadedMission3(int campaign, int mission)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
 }
 
 /* 0x4DE590: the Mission CD 3's dialog 1 is opened with the briefing procedure, then the texts of the mission are set: the
@@ -186,8 +186,8 @@ CStateXMD3Briefing::CStateXMD3Briefing(int param)
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
     bool inRange   = m_campaign >= XMD3B_CAMPAIGN_FIRST && m_campaign <= XMD3B_CAMPAIGN_LAST;
-    g_briefingIsCampaign   = inRange ? 1 : 0;
-    g_briefingPictureShown = 0;
+    ::game::states::campaigns::CStateBriefing::IsCampaign()   = inRange ? 1 : 0;
+    ::game::states::campaigns::CStateBriefing::PictureShown() = 0;
     if (inRange) {
         SetTexts(m_campaign, m_mission);
     } else {
@@ -219,9 +219,9 @@ bool CStateXMD3Briefing::Run()
 void CC_CDECL CStateXMD3Briefing::SetTexts(int campaign, int mission)
 {
     if (campaign >= XMD3B_CAMPAIGN_FIRST && campaign <= XMD3B_CAMPAIGN_LAST)
-        g_briefingIsCampaign = 1;
-    g_briefingCampaign = campaign;
-    g_briefingMission  = mission;
+        ::game::states::campaigns::CStateBriefing::IsCampaign() = 1;
+    ::game::states::campaigns::CStateBriefing::Campaign() = campaign;
+    ::game::states::campaigns::CStateBriefing::Mission()  = mission;
     if (campaign < XMD3B_CAMPAIGN_FIRST || campaign > XMD3B_CAMPAIGN_LAST)
         return;
     const int k = campaign - XMD3B_CAMPAIGN_FIRST;
@@ -342,7 +342,7 @@ bool CStateXMD3Briefing::HandleEvent(const CEvn_Event *ev)
         DeleteGameSettings();
         if (m_campaign >= XMD3B_CAMPAIGN_FIRST && m_campaign <= XMD3B_CAMPAIGN_LAST) {
             CGameStateHandler::PushState(XMD3B_CAMPAIGNS_FACTORY, 0);
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
         }
         return true;
     }

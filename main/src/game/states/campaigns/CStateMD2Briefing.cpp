@@ -92,8 +92,8 @@ CStateMD2Briefing::CStateMD2Briefing(int param)
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
     bool inRange   = m_campaign >= MD2B_CAMPAIGN_FIRST && m_campaign <= MD2B_CAMPAIGN_LAST;
-    g_briefingIsCampaign   = inRange ? 1 : 0;
-    g_briefingPictureShown = 0;
+    ::game::states::campaigns::CStateBriefing::IsCampaign()   = inRange ? 1 : 0;
+    ::game::states::campaigns::CStateBriefing::PictureShown() = 0;
     if (inRange) {
         SetTexts(m_campaign, m_mission);
     } else {
@@ -125,9 +125,9 @@ bool CStateMD2Briefing::Run()
 void CC_CDECL CStateMD2Briefing::SetTexts(int campaign, int mission)
 {
     if (campaign >= MD2B_CAMPAIGN_FIRST && campaign <= MD2B_CAMPAIGN_LAST)
-        g_briefingIsCampaign = 1;
-    g_briefingCampaign = campaign;
-    g_briefingMission  = mission;
+        ::game::states::campaigns::CStateBriefing::IsCampaign() = 1;
+    ::game::states::campaigns::CStateBriefing::Campaign() = campaign;
+    ::game::states::campaigns::CStateBriefing::Mission()  = mission;
     if (campaign < MD2B_CAMPAIGN_FIRST || campaign > MD2B_CAMPAIGN_LAST)
         return;
     const int k = campaign - MD2B_CAMPAIGN_FIRST;
@@ -152,7 +152,7 @@ void CC_CDECL CStateMD2Briefing::InitDialog()
     engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE_HIDDEN, false);
-    int image = CStateMD2Briefing::BriefingImages()[MD2B_CAMPAIGN_MISSIONS * (g_briefingCampaign - MD2B_CAMPAIGN_FIRST) + g_briefingMission];
+    int image = CStateMD2Briefing::BriefingImages()[MD2B_CAMPAIGN_MISSIONS * (::game::states::campaigns::CStateBriefing::Campaign() - MD2B_CAMPAIGN_FIRST) + ::game::states::campaigns::CStateBriefing::Mission()];
     engine::IGuiEngine::Current()->SetImages(MD2B_DLG, MD2B_CTRL_IMAGE, image, 0);
     engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_emptyText);
 }
@@ -183,7 +183,7 @@ static void StartMissionMap2(int campaign, int mission)
         engine::IGuiEngine::Current()->CloseDialog(MD2B_DLG);
         ::addons::CMissionCD2::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
@@ -240,7 +240,7 @@ static void StartMissionMap2(int campaign, int mission)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     file.Free();
 }
 
@@ -336,7 +336,7 @@ bool CStateMD2Briefing::HandleEvent(const CEvn_Event *ev)
         DeleteGameSettings();
         if (m_campaign >= MD2B_CAMPAIGN_FIRST && m_campaign <= MD2B_CAMPAIGN_LAST) {
             CGameStateHandler::PushState(MD2B_CAMPAIGNS_FACTORY, 0); /* 0x4D77F0: CStateMD2Campaigns::Create */
-            g_stateListChanged = 1;
+            ::game::CGameStateHandler::StateListChanged() = 1;
         }
         return true;
     }

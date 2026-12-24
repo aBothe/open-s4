@@ -789,6 +789,29 @@ uint32_t game::simulation::CPile::ReplaceRole(unsigned roleType)
     return ((uint32_t (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
 }
 
+/* 0x41AA00 (thiscall, no arguments; ret 0). The cell (CellIndex, 0x472930) gives the tile word (TileIds); its TileRecord's eco
+   sector index (the high word of the record's dword at +4, i.e. ecoSector) is 0 for none, else slots[index] of the sector
+   manager (the table 0x7798A4) gets ProducePile(this) when the amount byte (+0x45) is above the claimed byte (+0x46), both
+   unsigned. The original keeps the eax of ProducePile on that path; this is void, and the only caller (the any-where role's
+   slot 10, 0x419530) reads no eax. Checked: the listing against the code above, the record offsets (ecoSector at +6). */
+void game::simulation::CPile::RequestProduction()
+{
+    const uint32_t cell = static_cast<uint32_t>(CellIndex());
+    const uint16_t word = game::map::Landscape::Get().TileIds()[cell];
+    const uint32_t count = game::map::TileRecord::At(word).EcoSector();
+    if (count == 0)
+        return;
+    if (amountByte <= byte46)
+        return;
+    game::ecosector::CEcoSectorManager::Instance().slots[count]->ProducePile(this);
+}
+
+void CC_THISCALL S4R_CPile_RequestProduction(game::simulation::CPile *self)
+{
+    self->RequestProduction();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x41A5F0 (thiscall, one stack argument: the count; ret 4): see CPile.hpp. The byte +0x46 is incremented per item (the original's
    inc al, 8 bits), and the role is read again for each item (its slot 5 gets this). */
 void game::simulation::CPile::ReserveItems(int count)

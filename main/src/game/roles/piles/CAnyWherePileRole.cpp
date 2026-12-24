@@ -20,7 +20,6 @@ using game::simulation::ObjectFlags;
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 #define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
-#define ORIG_41AA00(p)        ((void (CC_THISCALL *)(void *))0x00041AA00)(p)        /* ret 0 */
 
 /* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
@@ -64,7 +63,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
 /* 0x419530 (thiscall, one argument: the pile; ret 4): virtual slot 10 */
 void CAnyWherePileRole::Slot10(game::simulation::CPile *pile)
 {
-    ORIG_41AA00(pile);
+    pile->RequestProduction();
     pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
 }
 

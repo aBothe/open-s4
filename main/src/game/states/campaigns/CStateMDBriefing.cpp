@@ -104,8 +104,8 @@ CStateMDBriefing::CStateMDBriefing(int param)
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
     bool inRange   = (unsigned)(m_campaign - 5) <= 5;
-    g_briefingIsCampaign   = inRange ? 1 : 0;
-    g_briefingPictureShown = 0;
+    ::game::states::campaigns::CStateBriefing::IsCampaign()   = inRange ? 1 : 0;
+    ::game::states::campaigns::CStateBriefing::PictureShown() = 0;
     if (inRange) {
         SetTexts(m_campaign, m_mission);
     } else {
@@ -141,9 +141,9 @@ bool CStateMDBriefing::Run()
 void CC_CDECL CStateMDBriefing::SetTexts(int campaign, int mission)
 {
     if ((unsigned)(campaign - 5) <= 5)
-        g_briefingIsCampaign = 1;
-    g_briefingMission  = mission;
-    g_briefingCampaign = campaign;
+        ::game::states::campaigns::CStateBriefing::IsCampaign() = 1;
+    ::game::states::campaigns::CStateBriefing::Mission()  = mission;
+    ::game::states::campaigns::CStateBriefing::Campaign() = campaign;
     if ((unsigned)(campaign - 5) > 5)
         return;
     int k = campaign - 5;
@@ -227,7 +227,7 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
             GameStateFactory factory = BackFactory(m_campaign);
             if (factory) {
                 CGameStateHandler::PushState(factory, 0);
-                g_stateListChanged = 1;
+                ::game::CGameStateHandler::StateListChanged() = 1;
             }
         }
         return true;
@@ -271,7 +271,7 @@ static void StartMissionMap(int campaign, int mission)
         engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
         ::addons::CMissionCD::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
@@ -328,7 +328,7 @@ static void StartMissionMap(int campaign, int mission)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     file.Free();
 }
 
@@ -344,7 +344,7 @@ void CC_CDECL CStateMDBriefing::InitDialog()
     engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE_HIDDEN, false);
-    int image = CStateMDBriefing::BriefingImages()[5 * (g_briefingCampaign - 5) + g_briefingMission];
+    int image = CStateMDBriefing::BriefingImages()[5 * (::game::states::campaigns::CStateBriefing::Campaign() - 5) + ::game::states::campaigns::CStateBriefing::Mission()];
     engine::IGuiEngine::Current()->SetImages(MD_BRIEFING_DLG, MD_CTRL_IMAGE, image, 0);
     engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
 }

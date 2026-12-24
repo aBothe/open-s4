@@ -302,12 +302,12 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 0, 0, NULL);
         game::CGameSettings::Current()->m_4a6 = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
         S4R_PlayGuiSound(0x41B, 0);
     } else {
         S4R_CNetGame_Start((game::net::CNetGame *)net, 1, 1, game::CGameSettings::Current()->m_sessionPlayerCount, NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
-        g_stateListChanged = 1;
+        ::game::CGameStateHandler::StateListChanged() = 1;
     }
     S4R_CMapFile_dtor(CHUNKFILE(l.file));
     name.Free();

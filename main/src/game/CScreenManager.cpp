@@ -15,6 +15,7 @@
 #include "engine/IGuiEngine.hpp"
 using engine::IGuiEngine;
 #include "game/CScreenManager.hpp"
+#include "config/CConfigManager.hpp"
 using game::CScreenManager;
 
 
@@ -74,7 +75,7 @@ bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc pr
     engine::IGuiEngine::Current() = gui;
     if (!gui)
         return false;
-    if (!gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, g_cfgLanguage))
+    if (!gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, ::config::CConfigManager::Language()))
         return false;
     engine::IGuiEngine::Current()->CloseDialog(dialog);
     current = screen;

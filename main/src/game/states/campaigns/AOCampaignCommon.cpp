@@ -25,6 +25,7 @@
 #include "game/StateList.hpp"
 #include "game/states/campaigns/ScreenLayout.hpp"
 #include "game/GameState.hpp"
+#include "config/CConfigManager.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameStateHandler;
@@ -100,7 +101,7 @@ bool HandleEvent(const CEvn_Event *ev, const ScreenLayout &layout)
         return true;
     }
     if (ev->type == (unsigned)layout.missionCommand) {
-        if (layout.introOnFirstMission && ev->wParam == 0 && g_cfgPlayIntro == 1)
+        if (layout.introOnFirstMission && ev->wParam == 0 && ::config::CConfigManager::PlayIntro() == 1)
             PushBackState(STATE_VIDEO, 8); /* the intro video (index 8) before the first mission */
         PushBackState(&game::states::addons::CStateAOBriefing::Create, (int)((ev->wParam << 16) | (unsigned)layout.campaign));
     } else if (ev->type == (unsigned)layout.backCommand) {
@@ -108,7 +109,7 @@ bool HandleEvent(const CEvn_Event *ev, const ScreenLayout &layout)
     } else {
         return false;
     }
-    g_stateListChanged = 1;
+    ::game::CGameStateHandler::StateListChanged() = 1;
     return true;
 }
 
