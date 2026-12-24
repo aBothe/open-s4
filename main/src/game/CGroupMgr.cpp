@@ -2,6 +2,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -38,8 +39,7 @@ void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRe
     ((void (CC_THISCALL *)(void *, void *))VFUNC(obj, 20))(obj, record);
 }
 
-/* the type descriptors of the source (CInfoExchange) and the two targets of the side bar commands */
-constexpr uintptr_t kTdCInfoExchange = 0x0062BE80u;
+/* the type descriptors of the two targets of the side bar commands (the source is game::RttiTypes::InfoExchange) */
 constexpr uintptr_t kTdCGroupSideBarInfo = 0x0062C8E0u;
 constexpr uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
 
@@ -47,7 +47,7 @@ constexpr uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
 void *RttiCast(void *object, uintptr_t target)
 {
     return msvc6::RTDynamicCast(
-        object, 0, reinterpret_cast<const void *>(kTdCInfoExchange), reinterpret_cast<const void *>(target), 0);
+        object, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(target), 0);
 }
 
 /* the end of 0x4749F0 and 0x474B50: the event 0x25E (flag set) or 0x25F goes to the event engine when there is one, with the info
@@ -141,7 +141,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
     const int32_t limit = cellCount > 100 ? 100 : cellCount;
     int32_t n = 1;
     for (uint32_t j = 0; j < 99u; ++j) {
-        const int8_t *const offsets = reinterpret_cast<const int8_t *>(0x0066E6F0u) + 4u * j;
+        const int8_t *const offsets = game::movement::WalkTables::Spiral() + 4u * (j + 1u);
         const int32_t candX = anchorX + 2 * static_cast<int32_t>(offsets[0]);
         const int32_t candY = anchorY + 2 * static_cast<int32_t>(offsets[1]);
         if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&

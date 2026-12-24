@@ -65,13 +65,13 @@ bool CC_CDECL S4R_InGameInfoDialog(int msg, int wParam, int lParam)
         return true;
     case 8:
         if (lParam == -1)
-            engine::IGuiEngine::Current()->SetTooltip((const char *)0x006829C4);   /* the empty tooltip string itself */
+            engine::IGuiEngine::Current()->SetTooltip(engine::IGuiEngine::EmptyText());   /* the empty tooltip string itself */
         else
             engine::IGuiEngine::Current()->SetTooltip(resources::CTextManager::Current()->GetText(lParam));
         return true;
     case 9:
         if (lParam == -1)
-            engine::IGuiEngine::Current()->SetTooltipExt((const char *)0x006829C4);   /* the empty tooltip string itself */
+            engine::IGuiEngine::Current()->SetTooltipExt(engine::IGuiEngine::EmptyText());   /* the empty tooltip string itself */
         else
             engine::IGuiEngine::Current()->SetTooltipExt(resources::CTextManager::Current()->GetText(lParam));
         return true;

@@ -6,6 +6,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "engine/bbsupport/CBBException.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "msvc6_stream.h"
@@ -295,13 +296,12 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
 /* the exception of a bad version: an object with only its vtable (0x5C1B88), thrown with the game's _CxxThrowException
    (the same type and throw info as CMapFile's ThrowCBBException, 0x60C650) */
 #define DECO_CBB_EXC_VTBL ((const void *)0x005C1B88)
-#define DECO_CBB_EXC_TI   ((const void *)0x0060C650)
 static void __attribute__((noinline)) ThrowDecoException()
 {
     struct {
         const void *vptr;
     } exc = {DECO_CBB_EXC_VTBL};
-    msvc6::CxxThrowException(&exc, DECO_CBB_EXC_TI);
+    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

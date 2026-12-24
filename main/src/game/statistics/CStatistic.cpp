@@ -14,6 +14,8 @@
  */
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/statistics/StatisticKindBlock.hpp"
+#include "game/info/CPlayerInfo.hpp"
+#include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/CTiling.hpp"
@@ -21,6 +23,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
@@ -29,6 +32,7 @@ using game::CGameSettings;
 using game::CGameType;
 using game::buildings::CBuildingLists;
 using game::statistics::CStatistic;
+using game::statistics::PlayerCounterRecord;
 using game::statistics::StatisticPlayerRecord;
 
 /* the update reads the record's dwords as signed ints, as the original does; the members are declared unsigned (same bits) */
@@ -209,7 +213,7 @@ void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
    XOR 0x27356334 */
 int CC_CDECL S4R_StatValueA(int player)
 {
-    return (int)(*(const uint32_t *)((uintptr_t)0x007D1B6C + 0x90u * (unsigned)player) ^ 0x27356334u);
+    return (int)(PlayerCounterRecord::Of(static_cast<uint32_t>(player)).valueA04 ^ 0x27356334u);
 }
 
 /* 0x4b74d0: the second coded value of player p, 0 when p is not in 1..count: the word at 0x7D1B70 + 0x90 * p,
@@ -231,7 +235,7 @@ int32_t game::statistics::CStatistic::SlotWordOrOne(uint32_t player, uint32_t sl
     if (slot >= 8u)
         return 1;
     const uint32_t key = (0xFFFFFFFFu - slot) * 0x6CB89CBBu;
-    const uint32_t word = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D1B78u + 4u * (slot + 36u * player)));
+    const uint32_t word = PlayerCounterRecord::Slot(player, slot);
     const int32_t value = static_cast<int32_t>(word ^ key);
     return value >= 1 ? value : 1;
 }
@@ -251,7 +255,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
 {
     if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()))
         return 0;
-    const uint32_t race = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D19B4u + 0x30u * player));
+    const uint32_t race = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
     if (race >= 5u)
         return 0;
     if (slot >= 8u)
@@ -259,16 +263,14 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
     if ((flags & 1u) != 0)
         return 99;
 
-    const uintptr_t rec = 0x007D1B68u + 0x90u * player;
-    uint32_t *words = reinterpret_cast<uint32_t *>(rec);
-    int32_t *cache = reinterpret_cast<int32_t *>(rec + 0x50u);
-    if ((words[0] & 1u) != 0) {
-        words[0] &= ~1u; /* and al,0xFE: only bit 0 changes */
+    PlayerCounterRecord &record = PlayerCounterRecord::Of(player);
+    if ((record.flags00 & 1u) != 0) {
+        record.flags00 &= ~1u; /* and al,0xFE: only bit 0 changes */
         for (uint32_t k = 0; k < 8; ++k)
-            cache[k] = -1;
+            record.cache50[k] = -1;
     }
-    if (cache[slot] >= 0)
-        return cache[slot];
+    if (record.cache50[slot] >= 0)
+        return record.cache50[slot];
 
     const int32_t s = static_cast<int32_t>((flags >> 1) & 1u);
     const int32_t g1 = game::roles::settlers::CPriestRole::SpellRaiseBase();
@@ -285,9 +287,9 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
     const int32_t g2 = game::roles::settlers::CPriestRole::SpellLimitBase();
     const int32_t x2 = static_cast<int32_t>((static_cast<uint32_t>(g2) + 100u) * static_cast<uint32_t>(w));
     const int32_t q = x2 / 100;
-    const uint32_t slotWord = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D1B78u + 4u * (slot + 36u * player)));
+    const uint32_t slotWord = PlayerCounterRecord::Slot(player, slot);
     int32_t d = static_cast<int32_t>(slotWord ^ ((0xFFFFFFFFu - slot) * 0x6CB89CBBu));
-    int32_t a = static_cast<int32_t>(words[1] ^ 0x27356334u);
+    int32_t a = static_cast<int32_t>(record.valueA04 ^ 0x27356334u);
 
     int32_t result = 0;
     if (e1 > 0) {
@@ -310,7 +312,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
             ++result;
         } while (result < 99 && a >= (d >> s));
     }
-    cache[slot] = result;
+    record.cache50[slot] = result;
     return result;
 }
 
@@ -337,10 +339,10 @@ uint32_t game::statistics::CStatistic::AddToValueA(uint32_t player, uint32_t amo
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
-    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
-    rec[0] |= 1u;
-    rec[1] = ((rec[1] ^ 0x27356334u) + amount) ^ 0x27356334u;
-    return (uint32_t)(uintptr_t)rec;
+    PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
+    rec.flags00 |= 1u;
+    rec.valueA04 = ((rec.valueA04 ^ 0x27356334u) + amount) ^ 0x27356334u;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 
 /* 0x4B7760: thunk to CStatistic::AddToValueA (cdecl, ret 0) */
@@ -358,11 +360,11 @@ uint32_t game::statistics::CStatistic::SubtractFromValueA(uint32_t player, uint3
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
-    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
-    uint32_t value = rec[1] ^ 0x27356334u;
-    rec[0] |= 1u;
-    rec[1] = (value < amount ? 0u : value - amount) ^ 0x27356334u;
-    return (uint32_t)(uintptr_t)rec;
+    PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
+    uint32_t value = rec.valueA04 ^ 0x27356334u;
+    rec.flags00 |= 1u;
+    rec.valueA04 = (value < amount ? 0u : value - amount) ^ 0x27356334u;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 
 /* 0x4B77A0: thunk to CStatistic::SubtractFromValueA (cdecl, ret 0) */
@@ -387,8 +389,8 @@ void game::statistics::CStatistic::AddClampedAmount(uint32_t player)
     else if (amount > 99)
         amount = 99;
     AddToValueA(player, static_cast<uint32_t>(amount));
-    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
-    rec[2] = ((rec[2] ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+    PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
+    rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
 }
 
 /* 0x4B7430: thunk to CStatistic::AddClampedAmount (cdecl, ret 0) */
@@ -412,9 +414,9 @@ uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
     else if (amount > 999)
         amount = 999;
     AddToValueA(player, static_cast<uint32_t>(amount));
-    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
-    rec[2] = ((rec[2] ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
-    return 0x007D1B68u + 0x90u * player;
+    PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
+    rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 
 /* 0x4B7480: thunk to CStatistic::AddClampedAmountB (cdecl, ret 0; returns the eax of the original) */
@@ -435,13 +437,13 @@ uint32_t game::statistics::CStatistic::TrySubtractFromValueA(uint32_t player, ui
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player & 0xFFFFFF00u;
-    uint32_t *rec = (uint32_t *)((uintptr_t)0x007D1B68u + 0x90u * player);
-    const uint32_t address = (uint32_t)(uintptr_t)rec;
-    const uint32_t counter = rec[1] ^ 0x27356334u;
+    PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
+    const uint32_t address = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
+    const uint32_t counter = rec.valueA04 ^ 0x27356334u;
     if (counter < value)
         return address & 0xFFFFFF00u;
-    rec[0] |= 1u;
-    rec[1] = (counter - value) ^ 0x27356334u;
+    rec.flags00 |= 1u;
+    rec.valueA04 = (counter - value) ^ 0x27356334u;
     return (address & 0xFFFFFF00u) | 1u;
 }
 
@@ -468,7 +470,7 @@ uint32_t game::statistics::CStatistic::SubtractClampedAmount(uint32_t player)
     SubtractFromValueA(player, static_cast<uint32_t>(amount));
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
-    return 0x007D1B68u + 0x90u * player;
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&PlayerCounterRecord::Of(player)));
 }
 
 /* 0x4B7500: thunk to CStatistic::SubtractClampedAmount (cdecl, returns the eax of the original) */
@@ -1237,7 +1239,7 @@ uint32_t CC_THISCALL S4R_CStatistic_AddToPlayerSums(char *rec, uint32_t player, 
    otherwise. The call is the last thing 0x4B9FC0 does, so its eax is the eax of 0x4B9C50 (see AddToPlayerSums). */
 uint32_t game::statistics::CStatistic::AddWeightedAmount(uint32_t player, uint32_t race, uint32_t kind, int32_t amount)
 {
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * (kind + 83u * race));
+    const uint8_t *entry = game::roles::buildings::BuildingTypeEntry(kind + 83u * race);
     const uint32_t flag = (static_cast<int32_t>(kind) >= 0x40 && static_cast<int32_t>(kind) <= 0x4B) ? 1u : 0u;
     const uint32_t value = static_cast<uint32_t>(amount);
     const uint32_t weight2 = static_cast<uint32_t>(static_cast<int8_t>(entry[2])) * value;

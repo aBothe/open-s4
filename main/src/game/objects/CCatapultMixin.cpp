@@ -260,7 +260,7 @@ typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t in
 /* the object table of the game (0x738A4C, one object pointer per id) */
 ObjectBase *StepObjectAt(uint32_t index)
 {
-    return reinterpret_cast<ObjectBase *const *>(0x00738A4C)[index];
+    return game::simulation::CObjectList::Instance()[index];
 }
 
 }

@@ -1,7 +1,9 @@
 /* game/simulation/FilteredObjectIterator.cpp - FilteredObjectIterator (FilteredObjectIterator.hpp): 0x51C890 (Start) and 0x51C900 (Next) */
 #include "s4.h"
 #include "game/simulation/FilteredObjectIterator.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/ai/AIMaskTables.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectFlags.hpp"
@@ -40,7 +42,7 @@ FilteredObjectIterator *FilteredObjectIterator::Start(int32_t x, int32_t y, int3
     originX = x;
     originY = y;
     this->radius = radius;
-    mask = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x00807724u))[maskIndex];
+    mask = game::ai::AIMaskTables::SearchMasks()[maskIndex];
     filter = filterFlag;
     blockIndex = 0;
     foundId = 0;
@@ -68,7 +70,7 @@ bool FilteredObjectIterator::Next()
             const uint32_t blockY = static_cast<uint32_t>(list->cells[k].y);
             blockIndex = k + 1;
             const uint32_t blockIdx = blockX + (blockY << 6);
-            id = *reinterpret_cast<const uint16_t *>(0x009A4698u + blockIdx * 20u);
+            id = game::map::CellObjectRecord::At(blockIdx).firstObjectId;
         }
 
         /* 0x51C937: only a building (kind 8) is kept */

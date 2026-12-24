@@ -19,6 +19,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
@@ -32,6 +33,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CGameType.hpp"
@@ -481,7 +483,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 /* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
-#define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
 #define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
@@ -490,8 +491,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define SPIRAL_STEPS           0x23        /* slot 33 tries 0x23 spiral cells per call (the cursor +0x34 moves by one per cell) */
 #define SPIRAL_DX_DY_TABLE     0x0066E6EC  /* signed bytes dx, dy at stride 4: the spiral offsets from the centre (guess) */
 #define SPIRAL_RING_COUNT_TABLE 0x0066E5BE /* uint16 at stride 4, indexed by the site's radius: the spiral's step count (guess) */
-#define SPIRAL_SITE_TABLE      0x0072E154  /* 44-byte entries, each a pointer to a record whose first dword is the callback;
-                                               the entry is 44 * (site offset + 70 * the building's kind nibble) (guess) */
 #define BUILDING_SITE_PTR      0x178       /* the building role's pointer to its site record (past the end of IBuildingRole; guess) */
 #define SITE_OFFSET_INDEX      0x1DE       /* the site's signed byte: the offset index of the spiral table (guess) */
 #define SITE_OFFSET_RADIUS     0x1EC       /* the site's dword: the radius of the spiral */
@@ -518,7 +517,7 @@ static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulati
    object releases the settler (ReleaseObjectInCell). */
 static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnMatch)
 {
-    void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
+    void *finder = game::GoalFinder::Current();
     int kind = settler->Player();
     game::simulation::ObjectBase *obj =
         ((game::simulation::ObjectBase *(CC_THISCALL *)(void *, int))VFUNC(finder, 6))(finder, kind);
@@ -606,7 +605,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     const game::RaceKind kind = building->Race();
     int offsetIndex = static_cast<int8_t>(site[SITE_OFFSET_INDEX]);
     int radius = *reinterpret_cast<int32_t *>(site + SITE_OFFSET_RADIUS);
-    uint32_t siteRecord = *reinterpret_cast<uint32_t *>(SPIRAL_SITE_TABLE + 44 * (offsetIndex + 70 * static_cast<unsigned>(kind)));
+    uint32_t siteRecord = game::roles::SettlerTypeEntry::At(offsetIndex + 70 * static_cast<unsigned>(kind)).recordAddress;
     uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
     auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
     int limit = *reinterpret_cast<uint16_t *>(SPIRAL_RING_COUNT_TABLE + 4 * radius);
@@ -734,7 +733,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         settler->AddFlag(ObjectFlags::Visible | ObjectFlags::SettlerGoal);
         ReleaseVirtual(settler, -1);
         state = SLAVE_STATE_CALLED;
-        void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
+        void *finder = game::GoalFinder::Current();
         ((void (CC_THISCALL *)(void *, int))VFUNC(finder, 2))(finder, settler->id);
     }
         break;

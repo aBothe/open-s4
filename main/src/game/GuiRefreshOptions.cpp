@@ -6,6 +6,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/SGameOptions.hpp"
+#include "game/CGameSettings.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace {
@@ -16,8 +17,8 @@ uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
 /* the busy flag of dialog 0x25 (0xA30CA8): set while its values are refreshed (not rebuilt) */
 uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
 
-/* the global 0x7B874C: not named (GuiRefresh.cpp calls it the selected flag of dialog 0); here it picks the text of control 0x476 */
-int OptionsTextFlag() { return GAME_VAR(int, 0x007B874C); }
+/* the global 0x7B874C (CGameSettings::ChosenAILevel, the name is a guess; GuiRefresh.cpp calls it the selected flag of dialog 0); here it picks the text of control 0x476 */
+int OptionsTextFlag() { return game::CGameSettings::ChosenAILevel(); }
 
 } /* namespace */
 

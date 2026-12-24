@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "StoreVtable.hpp"
+#include "game/objects/VehicleTypeData.hpp"
 #include "game/info/CVehicleInfoMgr.hpp"
 
 /* 0x0046CDF0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
@@ -52,7 +53,7 @@ void CVehicleInfoMgr::Init(uint8_t force, uint8_t loadFile) {
     }
     *flag = 1;
 
-    auto *table = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(kTableAddr));
+    auto *table = reinterpret_cast<uint32_t *>(&game::simulation::VehicleTypeData::At(0));
     memset(table, 0, kTableDwords * sizeof(uint32_t));
 
     for (const auto *node = reinterpret_cast<const InfoNode *>(static_cast<uintptr_t>(kListAddr)); node->p != nullptr; ++node) {

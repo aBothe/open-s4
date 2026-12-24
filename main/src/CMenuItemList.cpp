@@ -4,6 +4,7 @@
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "msvc6_crt.h"
+#include "game/GuiStrings.hpp"
 
 /* 0x562540 (thiscall, no arguments; ret 0; al = 1): stores 0 at +0x18A04 and -1 at +0x18A00 */
 bool CMenuItemList::Reset()
@@ -37,7 +38,7 @@ void CopyText(char *to, const char *from)
  * (below zero when the rows ran out). */
 int32_t CMenuItemList::WrapItem(int32_t item, int32_t row)
 {
-    const char *const space = reinterpret_cast<const char *>(0x0062CC10); /* " " */
+    const char *const space = game::GuiStrings::Space();
     char text[kTextSize];
     char lines[4][kTextSize];
     CopyText(text, texts[item]);

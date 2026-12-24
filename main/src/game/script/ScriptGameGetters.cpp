@@ -15,12 +15,15 @@
  */
 
 #include "s4.h"
+#include "game/map/Landscape.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/PlayerTeams.hpp"
 #include "game/CPlayerGameData.hpp"
+#include "game/CGameSettings.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/CFogging.hpp"
 #include "resources/CSoundManager.hpp"
@@ -29,6 +32,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/states/CStateGame.hpp"
+
 
 #define lua_pushnumber lua::PushNumber
 #define lua_getparam   lua::GetParam
@@ -59,12 +64,19 @@ int PushDword(uint32_t address)
     return PushNumber(holder, (double)GAME_VAR(int32_t, address));
 }
 
+/* a signed int value pushed as a Lua number (the same conversion as PushDword) */
+int PushInt32(int32_t value)
+{
+    SLuaHolder *holder = CurrentHolder();
+    return PushNumber(holder, (double)value);
+}
+
 }
 
 /* 0x484070 (cdecl, no arguments; plain ret): GetDifficulty. The dword at 0x7B874C (GUESS: the difficulty, the name is the Lua one). */
 int CC_CDECL S4R_LuaGetDifficulty(void)
 {
-    int r = PushDword(0x007B874C);
+    int r = PushNumber(CurrentHolder(), static_cast<double>(game::CGameSettings::ChosenAILevel()));
     /* not a tail call: the eax of the push is the result, as the original leaves it */
     S4R_NO_TAIL_JUMP();
     return r;
@@ -81,7 +93,7 @@ int CC_CDECL S4R_LuaLocalPlayer(void)
 /* 0x4844D0 (cdecl, plain ret): NumberOfPlayers. The dword at 0x8076C8 (GUESS: a cached player count). */
 int CC_CDECL S4R_LuaNumberOfPlayers(void)
 {
-    int r = PushDword(0x008076C8);
+    int r = PushInt32(game::PlayerTeams::SetPlayerCount());
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -89,7 +101,7 @@ int CC_CDECL S4R_LuaNumberOfPlayers(void)
 /* 0x485F40 (cdecl, plain ret): Width. The map width at 0x6829A8. */
 int CC_CDECL S4R_LuaWidth(void)
 {
-    int r = PushDword(0x006829A8);
+    int r = PushInt32(game::map::Landscape::SizeGlobal());
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -97,7 +109,7 @@ int CC_CDECL S4R_LuaWidth(void)
 /* 0x485F70 (cdecl, plain ret): Height. The original reads the same dword as Width (0x6829A8); kept as it is. */
 int CC_CDECL S4R_LuaHeight(void)
 {
-    int r = PushDword(0x006829A8);
+    int r = PushInt32(game::map::Landscape::SizeGlobal());
     S4R_NO_TAIL_JUMP();
     return r;
 }
@@ -115,9 +127,9 @@ int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
 int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void)
 {
     SLuaHolder *holder = CurrentHolder();
-    void *object = GAME_VAR(void *, 0x0066063C);
-    using Slot14 = uint32_t(CC_THISCALL *)(void *);
-    void *slot = reinterpret_cast<void *const *>(*reinterpret_cast<void *const *>(object))[14];
+    game::map::CFogging *const object = game::map::CFogging::Current();
+    using Slot14 = uint32_t(CC_THISCALL *)(game::map::CFogging *);
+    void *slot = VFUNC(object, 14);
     uint32_t flag = reinterpret_cast<Slot14>(slot)(object) & 0xFFu;
     int r = PushNumber(holder, (double)(int)flag);
     S4R_NO_TAIL_JUMP();
@@ -128,7 +140,7 @@ int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void)
    counter (+0x50, GUESS). The seed becomes seed * 0x6C078965 + 1, and the value is (new seed >> 16) % 100, unsigned. */
 int CC_CDECL S4R_LuaRandom100(void)
 {
-    uint32_t *state = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04)) + 0x4C);
+    uint32_t *state = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
     state[1] = state[1] + 1u;
     uint32_t seed = state[0] * 0x6C078965u + 1u;
     state[0] = seed;
@@ -264,8 +276,8 @@ void CC_CDECL S4R_LuaSetFogFlag(void)
     SLuaHolder *holder = CurrentHolder();
     int value = ReadIntArg(holder, 1);
     uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | ((value == 1) ? 1u : 0u);
-    void *fog = GAME_VAR(void *, 0x0066063C);
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, flag);
+    game::map::CFogging *const fog = game::map::CFogging::Current();
+    ((void (CC_THISCALL *)(game::map::CFogging *, uint32_t))VFUNC(fog, 10))(fog, flag);
 }
 
 /* 0x486EF0 (cdecl, two arguments: dialog and control; ret 0): IGuiEngine::SelectControl(x, y, true) when x is in 0..0x4D and y

@@ -26,6 +26,7 @@
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CPileManager.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -47,7 +48,6 @@ using game::simulation::CObjectList;
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
-#define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
 
 #define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
 
@@ -69,7 +69,7 @@ void CBuildingSiteRole::SetCellKindAndTile(int32_t x, int32_t y, int32_t kind)
 {
     const uint32_t cell = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     game::map::Landscape::Get().Bytes()[cell * 4u + 1u] = static_cast<uint8_t>(kind);
-    const uint8_t kindBits = GAME_VAR(uint8_t, 0x00681CF8u + static_cast<uint32_t>(kind));
+    const uint8_t kindBits = game::map::Landscape::KindFlags(static_cast<uint32_t>(kind));
     void *const tiling = static_cast<void *>(game::map::CTiling::Current());
     void *const *const vtable = *reinterpret_cast<void *const *const *>(tiling);
     using SlotFn = void(CC_THISCALL *)(void *, int32_t, int32_t);
@@ -110,7 +110,7 @@ void __attribute__((noinline)) ThrowSiteVersion()
     struct {
         const void *vptr;
     } exc = {SITE_EXC_VTBL};
-    CXX_THROW_CALL(&exc, SITE_EXC_TI);
+    CXX_THROW_CALL(&exc, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }
@@ -184,8 +184,8 @@ uint32_t PointSectorId(game::simulation::ObjectBase *obj)
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t cellWord = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                                static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
-    const uint32_t recordDword = game::map::TileRecord::At(cellWord).SectorDword();
-    return recordDword >> 16;
+    const game::map::TileRecord &record = game::map::TileRecord::At(cellWord);
+    return record.EcoSectorIndex();
 }
 
 /* the reach of a pile for the sector tests of 0x42BFD0: its amount (slot 10) plus the byte +0x47 of the pile object */
@@ -370,9 +370,8 @@ const uint8_t *CBuildingSiteRole::SelectTableEntry(game::simulation::ObjectBase 
 {
     const game::RaceKind kind = obj->Race();
     const uint32_t index = static_cast<unsigned>(kind) * 83u + static_cast<game::simulation::CBuilding *>(obj)->buildingType;
-    const uintptr_t entryAddress = 0x0068CFB0u + index * 848u;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(entryAddress);
-    tableEntry = reinterpret_cast<void *>(entryAddress);
+    uint8_t *entry = game::roles::buildings::BuildingTypeEntry(index);
+    tableEntry = entry;
     maxBuilders = entry[7];
     boardsNeeded = entry[3];
     stoneNeeded = entry[2];
@@ -470,9 +469,9 @@ void CBuildingSiteRole::Slot8()
         buildersOnSite = 0;
         const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t cellRecord = game::map::TileRecord::At(cellWord).SectorDword(); /* the array: 20 bytes per id at 0x9040FC */
-        const uint32_t sectorId = cellRecord >> 16;
-        void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+        const game::map::TileRecord &cellRecord = game::map::TileRecord::At(cellWord); /* the array: 20 bytes per id at 0x9040FC */
+        const uint32_t sectorId = cellRecord.EcoSectorIndex();
+        void *sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
         static_cast<game::ecosector::CEcoSector *>(sector)->CleanUpBuildingNeed(static_cast<uint32_t>(ownerId));
         byte192 = 0;
     } else {
@@ -560,9 +559,9 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
     const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId])->CellOfPoint4C());
     const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t cellRecord = game::map::TileRecord::At(cellWord).SectorDword();
-    const uint32_t sectorId = cellRecord >> 16;
-    void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+    const game::map::TileRecord &cellRecord = game::map::TileRecord::At(cellWord);
+    const uint32_t sectorId = cellRecord.EcoSectorIndex();
+    void *sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
 
     game::info::CBuildingSiteInfo::Instance().field04 = 1;
     CBuildingSiteRole::StatType() = static_cast<uint8_t>(obj->type);
@@ -1191,15 +1190,15 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
 
     if (boardPile != 0) {
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), boardPile);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(boardPile);
+        game::simulation::CPileManager::Instance()->KillPile(boardPile);
     }
     if (stonePile != 0) {
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), stonePile);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(stonePile);
+        game::simulation::CPileManager::Instance()->KillPile(stonePile);
     }
     if (goldPile != 0) {
         ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), goldPile);
-        reinterpret_cast<game::simulation::CPileManager *>(0x0068CF60u)->KillPile(goldPile);
+        game::simulation::CPileManager::Instance()->KillPile(goldPile);
     }
 
     uint32_t rec[6] = {0x005C2524u, 9u, 0u, 0u, 0u, 0u};
@@ -2041,8 +2040,8 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t sector = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                              static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
-    const uint32_t recordDword = game::map::TileRecord::At(sector).SectorDword();
-    const uint32_t recordHigh = recordDword >> 16;
+    const game::map::TileRecord &siteRecord = game::map::TileRecord::At(sector);
+    const uint32_t recordHigh = siteRecord.EcoSectorIndex();
 
     /* the object's type and the record word: nothing happens unless the type is 0x31 or 0x50, or the record word is set */
     if (obj->type != 0x31 && obj->type != 0x50 && recordHigh == 0)

@@ -19,6 +19,7 @@
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
@@ -66,7 +67,7 @@ bool CAINormalSectorAI::DefenceEvaluation()
 
     if (id != 0) {
         for (;;) {
-            game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             ++counter;
             const uint32_t cell = static_cast<uint32_t>(
                 static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());

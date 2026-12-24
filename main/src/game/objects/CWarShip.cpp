@@ -9,6 +9,7 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CWarShip.hpp"
@@ -248,7 +249,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
         if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
             void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
             void *const cast = msvc6::RTDynamicCast(
-                raw, 0, reinterpret_cast<const void *>(0x00627AE0u), reinterpret_cast<const void *>(0x00628900u), 0);
+                raw, 0, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget900(), 0);
             if (cast != nullptr && ((uint8_t(CC_THISCALL *)(void *, uint32_t))VFUNC(cast, 15))(cast, reference) != 0) {
                 const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
                 game::simulation::ObjectBase *const other = game::simulation::CObjectList::Instance()[id];

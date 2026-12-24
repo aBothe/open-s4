@@ -29,6 +29,7 @@
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/Landscape.hpp"
@@ -72,7 +73,6 @@ namespace game::ai::darktribe {
 #define AI_DT_CHECK_DRAW_BASE          0xB9    /* the draw's base added to the node's stamp */
 #define AI_DT_CHECK_DRAW_MASK          0x7F
 #define AI_DT_CHECK_NEAR_LIMIT         8       /* the distance above which the finder's slot 1 is asked again */
-#define AI_DT_CHECK_OBJECT_TABLE       0x00738A4Cu  /* the object table (pointers by id) */
 
 /* the original's target search 0x5020F0 (thiscall, one argument, ret 4; not rebuilt) */
 #define AI_DT_CHECK_ORIGINAL_TARGETS ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
@@ -157,7 +157,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
             else
                 viaFlag = true;
         } else {
-            void *obj = reinterpret_cast<void *const *>(AI_DT_CHECK_OBJECT_TABLE)[word];
+            void *obj = game::simulation::CObjectList::Instance()[word];
             uint8_t *raw = static_cast<uint8_t *>(obj);
             if (obj == nullptr || raw[AI_DT_CHECK_OBJ_TYPE_OFFSET] != AI_DT_CHECK_OBJ_TYPE_VALUE) {
                 viaFlag = true;
@@ -184,7 +184,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
         const int32_t building = S4R_CBuildingLists_FirstObject(&game::buildings::CBuildingLists::Instance(),
                                                                 static_cast<int>(player), AI_DT_CHECK_BUILDING_KIND);
         if (building != 0) {
-            void *obj = reinterpret_cast<void *const *>(AI_DT_CHECK_OBJECT_TABLE)[building];
+            void *obj = game::simulation::CObjectList::Instance()[building];
             uint8_t *raw = static_cast<uint8_t *>(obj);
             if ((*reinterpret_cast<const uint32_t *>(raw + AI_DT_CHECK_OBJ_FLAGS_OFFSET) & AI_DT_CHECK_OBJ_FLAG_BIT25) != 0) {
                 void *role = *reinterpret_cast<void *const *>(raw + AI_DT_CHECK_OBJ_ROLE_OFFSET);

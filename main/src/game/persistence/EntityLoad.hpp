@@ -14,7 +14,7 @@ namespace game::persistence {
 __attribute__((noinline)) inline void ThrowInvalidEntityVersion()
 {
     void *exception = INVALID_MAP_EXCEPTION_VTBL;
-    CXX_THROW_CALL(&exception, INVALID_MAP_EXCEPTION_INFO);
+    CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

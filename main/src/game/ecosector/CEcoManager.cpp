@@ -55,10 +55,13 @@
  */
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
+#include "game/map/MapSector.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "StoreVtable.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
@@ -154,7 +157,6 @@ const uint32_t kObjectVtableSlot168 = 0x000000A8;
 const uint32_t kSlot48Erase = 0x004FD050;
 const uint32_t kSlot63Erase = 0x004FD390;
 const uint32_t kObjectVtableSlot244 = 0x000000F4;
-const uint32_t kCellVisitedWords = 0x00832828;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
@@ -178,7 +180,7 @@ const uint32_t kSlot28VtableOffset = 0x0000006C;
    player's flag is clear, the state is set up as in Slot3 (the object's slot 4 is called, the flag, two bytes and a dword
    are cleared), except that the byte at +0x1AF is set to 1. Then each cell (xx, yy) of the 3 by 3 block around (x, y) is
    tried: xx and yy must not be negative, (xx >> 3) + yy * 8 must be below 0x200, and the cell's bit in the player's 64 by 64
-   bitmap (sectorBits, 8 bytes per row) must be clear. The cell's record id is the word at kCellEntryWords + 4 * (yy * 64 + xx).
+   bitmap (sectorBits, 8 bytes per row) must be clear. The cell's record id is the word at CTiling::BlockTileHead(yy * 64 + xx).
    When RecordChainHasOwner(id) on the object is true and CellSuitsKind (0x4FB6A0, on the object: the player, xx, yy and the player's
    dword at +0x10) is non-zero, the word (yy << 8) + xx is passed to 0x4FC4A0 (thiscall on the player's entry header, with the
    header's dword at +8, the count 1 and the word's address; its return value is not used) and the cell's bit is set. The
@@ -214,7 +216,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
             if ((*plane & (1u << bit)) != 0)
                 continue;
             const uint32_t cell = static_cast<uint32_t>(yy) * 64u + static_cast<uint32_t>(xx);
-            const uint32_t record = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(kCellEntryWords + cell * 4u));
+            const uint32_t record = game::map::CTiling::BlockTileHead(cell);
             if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(record))
                 continue;
             const uint32_t value = tables->playerDword[player];
@@ -463,7 +465,7 @@ uint32_t CEcoManager::Slot19(const void *, uint32_t id)
    the cell (x, y) and the layer value >> 4 (arithmetic); the object argument is not read */
 uint32_t CEcoManager::Slot41(const void *, int32_t value, uint32_t x, uint32_t y)
 {
-    return CellRecordWord(0x007DB3A8, value, x, y);
+    return CellRecordWord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::MapSector::Table())), value, x, y);
 }
 
 /* 0x4F9390 (slot 42, thiscall, four stack arguments, ret 0x10): as slot 41, with the table at 0x7DB3B8 */
@@ -546,7 +548,7 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
     if (x >= 0x40 || y >= 0x40)
         return 0;
     const uint32_t cell = (y << 6) + x;
-    return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+    return game::map::MapSector::Record(cell).Bucket(static_cast<uint32_t>(value));
 }
 
 /* 0x4F91C0 (slot 37, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
@@ -591,12 +593,12 @@ uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index)
    otherwise the signed byte at self + value + 0x2A4. self is taken as a CEcoSector (bytes2A4), as 0x49A960. */
 int32_t S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key)
 {
-    const uint32_t *table = reinterpret_cast<const uint32_t *>(0x0064FFB0u);
+    const game::ecosector::SectorKeyEntry *table = game::ecosector::CEcoSector::KeyedSectorTable();
     uint32_t k = 0;
-    while (table[2u * k] != key && table[2u * k] != 0u) {
+    while (table[k].key != key && table[k].key != 0u) {
         ++k;
     }
-    const uint32_t value = table[2u * k + 1u];
+    const uint32_t value = table[k].slot;
     if (value == 0xFFFFFFFFu) {
         return 0;
     }
@@ -900,7 +902,7 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
 
 /* the grid scan shared by slots 47, 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
    ignores its this). For each x below EcoMapArea::maxX and each y below EcoMapArea::maxY, the cell word at
-   kCellEntryWords and the visited word at kCellVisitedWords are read. A cell is skipped when the low byte of its visited word has
+   CTiling::BlockTileHead and the visited byte CTiling::BlockOwnerByte are read. A cell is skipped when the low byte of its visited word has
    mask bits set, when RecordChainHasOwner of its word is true, or when the test at testSlotOffset is zero. Otherwise the test is
    called again and a CellRecord {arg2, low word of that result, x, y, flag 0} is inserted at the end of the vector through
    insertAddress. The result is the element count, or 0 when begin is null. */
@@ -922,8 +924,8 @@ uint32_t CEcoManager::ScanCellGrid(void *object, uint32_t arg2, void *vector, ui
     for (uint32_t x = 0; x < maxX; ++x) {
         for (uint32_t y = 0; y < maxY; ++y) {
             const uint32_t cell = (y << 6) + x;
-            const uint32_t word = *reinterpret_cast<const uint16_t *>(CEcoManager::kCellEntryWords + 4 * cell);
-            const uint8_t visited = *reinterpret_cast<const uint8_t *>(kCellVisitedWords + 2 * cell);
+            const uint32_t word = game::map::CTiling::BlockTileHead(cell);
+            const uint8_t visited = game::map::CTiling::BlockOwnerByte(2 * cell);
             if ((visited & mask) != 0)
                 continue;
             if (self->RecordChainHasOwner(word))
@@ -1396,7 +1398,7 @@ uint32_t CEcoManager::Slot23(uint32_t, uint32_t id)
 /* the 42-byte cell record at cell * 42 of the table at 0x7DB3A8 (the table of slot 41), copied into dst (the original copies it into its frame) */
 static void CopyCellRecord42(uint8_t *dst, uint32_t cell)
 {
-    const uint8_t *src = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x007DB3A8u)) + 42 * cell;
+    const uint8_t *src = reinterpret_cast<const uint8_t *>(&game::map::MapSector::Record(cell));
     for (uint32_t b = 0; b < 42; ++b)
         dst[b] = src[b];
 }
@@ -1636,7 +1638,7 @@ bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
 }
 
 /* 0x4F9D30 (slot 50, thiscall, three stack arguments, ret 0xC): false when x or y is 0x40 or more. Otherwise the word of the cell
-   (kCellEntryWords, four bytes per cell at (y << 6) + x) is a record id: false when RecordChainHasOwner(id) on the object is
+   (CTiling::BlockTileHead((y << 6) + x)) is a record id: false when RecordChainHasOwner(id) on the object is
    false. Else the chain is walked from that id: a record whose first dword has kRecordChainEndFlag set gives true; a record whose
    ecoSector differs from the object's dword at +4 gives true; otherwise the walk goes on with nextId, and an id of 0 gives false. The object is read, not written. Not the same walk as RecordChainHasOwner, which returns
    the opposite results for these two tests. */
@@ -1644,7 +1646,7 @@ bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
 {
     if (x >= 0x40u || y >= 0x40u)
         return false;
-    const uint16_t first = *reinterpret_cast<const uint16_t *>(kCellEntryWords + 4u * ((y << 6) + x));
+    const uint16_t first = game::map::CTiling::BlockTileHead((y << 6) + x);
     if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(first))
         return false;
     const uint32_t ownerField = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
@@ -1790,7 +1792,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
         Singleton();
 
     *reinterpret_cast<uint32_t *>(base + kSectorIdOffset) = sectorId;
-    void *const sector = reinterpret_cast<void *const *>(uintptr_t(0x007798A4u))[sectorId];
+    void *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
     *reinterpret_cast<uint32_t *>(base + kSectorByteOffset) = *(static_cast<const uint8_t *>(sector) + 0x12);
     const uint8_t halfWidth = static_cast<uint8_t>(game::map::Landscape::Get().Size() / 16);
     base[kHalfWidthOffsetA] = halfWidth;
@@ -2015,7 +2017,8 @@ uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t po
 {
     const game::map::MapPosition position(pos);
     const uint32_t sector = static_cast<uint32_t>(position.BlockY() * 64 + position.BlockX());
-    uint32_t id = *reinterpret_cast<const uint16_t *>(kSectorChainRecords + 20 * sector + kSectorChainHeadOffset);
+    /* the head id at +8 of the 20-byte record of the sector: entry 5 * sector + 2 of the 4-byte cell lists (WalkCellList::head) */
+    uint32_t id = game::movement::WalkTables::CellLists()[5 * sector + kSectorChainHeadOffset / 4].head;
     while (id != 0) {
         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
         if (obj == nullptr || obj->kind != game::simulation::ObjectKind::Building)
@@ -2833,7 +2836,7 @@ bool CEcoManager::BlockHasFlaggedRecord(uint32_t x, uint32_t y) const
 {
     const uint32_t indexField = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
     const uint32_t block = (y << 6) + x;
-    uint32_t id = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x0083DC2Cu) + 4u * block);
+    uint32_t id = game::map::CTiling::BlockTileHead(block);
     while (id != 0) {
         const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
         if (static_cast<uint32_t>(record.EcoSector()) == indexField) {

@@ -13,6 +13,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
@@ -25,6 +26,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/statistics/CStatistic.hpp"
+#include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "util/DwordVector.hpp"
@@ -487,7 +489,7 @@ void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32
 uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::simulation::ObjectBase *obj)
 {
     const uint32_t player = obj->Player();
-    const uint32_t cnt = *reinterpret_cast<const uint32_t *>(0x007D1B6Cu + 144u * player) ^ 0x27356334u;
+    const uint32_t cnt = game::statistics::PlayerCounterRecord::Of(player).valueA04 ^ 0x27356334u;
     int32_t count = static_cast<int32_t>(cnt);
     uint32_t eax = cnt;
     if (count < 10)
@@ -596,7 +598,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::NotifyOwnerSettlers(game::simu
         void **vt = *reinterpret_cast<void ***>(target);
         eax = ((uint32_t(CC_THISCALL *)(void *))vt[0x74 / 4])(target);
         if (static_cast<uint8_t>(eax) != 0) {
-            void *global = GAME_VAR(void *, 0x0064F0C0);
+            void *global = game::GoalFinder::Current();
             void **gvt = *reinterpret_cast<void ***>(global);
             eax = ((uint32_t(CC_THISCALL *)(void *, uint32_t))gvt[8 / 4])(global, id);
             ++hits;

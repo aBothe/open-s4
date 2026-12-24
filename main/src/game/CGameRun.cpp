@@ -22,6 +22,7 @@
  */
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/Landscape.hpp"
@@ -92,8 +93,6 @@ static void Trace(const char *format)
    instruction by instruction (fsubp st(1) / st(2) as bytes, since assemblers disagree on their AT&T
    names), so that the rounding is the same. */
 #define RTDynamicCast msvc6::RTDynamicCast
-#define TD_IEntity       ((const void *)0x00626AD8)
-#define TD_IMovingEntity ((const void *)0x00626D00)
 
 #define X87_FSUBP_ST1 ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
 #define X87_FSUBP_ST2 ".byte 0xDE, 0xEA\n\t" /* fsubp st(2), st */
@@ -371,7 +370,7 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     game::simulation::MovingEntity *moving =
-        static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0));
+        static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, game::RttiTypes::IEntity(), game::RttiTypes::IMovingEntity(), 0));
     int   h      = RenderHeightAt(pos.X(), pos.Y());
     game::CCameraFollow::ViewCellX() = obj->pos.X();
     game::CCameraFollow::ViewCellY() = obj->pos.Y();

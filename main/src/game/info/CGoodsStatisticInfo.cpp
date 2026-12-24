@@ -8,6 +8,7 @@
 /* game/info/CGoodsStatisticInfo.cpp - the constructor and the slot 1 size function of CGoodsStatisticInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGoodsStatisticInfo.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/RttiTypes.hpp"
 #include "game/CGameType.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -43,7 +44,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
     (void)unused;
     uint8_t *const rec = static_cast<uint8_t *>(
         msvc6::RTDynamicCast(
-            source, 0, reinterpret_cast<const void *>(uintptr_t(0x0062BE80u)), reinterpret_cast<const void *>(uintptr_t(0x00650048u)), 0));
+            source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(0x00650048u)), 0));
     if (rec == nullptr) {
         S4R_NO_TAIL_JUMP();
         return;
@@ -121,7 +122,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     const uintptr_t slot0 = reinterpret_cast<uintptr_t>(reinterpret_cast<void *const *>(vtable)[0]);
     ((void(CC_THISCALL *)(void *))slot0)(&game::info::CExtendedMenuInfo::Instance());
     const uint32_t player = game::CPlayerManager::LocalPlayer();
-    uint8_t *const iterator = reinterpret_cast<uint8_t *>(uintptr_t(0x007D1B60u + 144u * player));
+    uint8_t *const iterator = reinterpret_cast<uint8_t *>(&game::CPlayerManager::GameData(static_cast<int>(player)));
     uint32_t sum = 0;
     reinterpret_cast<game::ecosector::CEcoSectorIterator *>(iterator)->Reset(); /* 0x4B8B70 */
     for (;;) {

@@ -12,14 +12,19 @@
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
 #include "game/ai/AIMaskTables.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/map/HexOffset.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/map/MapCell.hpp"
 #include "game/map/CellKind.hpp"
 
@@ -40,7 +45,7 @@ inline uint32_t TableAWord(game::map::CellIndex cell)
 /* table B: a word per cell at the pointer 0x9A4128 */
 inline uint32_t TableBWord(game::map::CellIndex cell)
 {
-    const uint16_t *table = *reinterpret_cast<const uint16_t *const *>(0x009A4128);
+    const uint16_t *table = game::map::CTiling::TileIdGrid(1);
     return table[cell];
 }
 
@@ -134,13 +139,12 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
 
     /* the player's bit of the tile bytes: (1 << player) >> 1, low byte only */
     const uint8_t bit = static_cast<uint8_t>((1u << (player & 31u)) >> 1);
-    const uint8_t *tiles = reinterpret_cast<const uint8_t *>(0x00832828u);
     const uint32_t tile = (static_cast<uint32_t>(static_cast<int32_t>(y) >> 4) << 6)
                           + static_cast<uint32_t>(static_cast<int32_t>(x) >> 4);
     const uint32_t tileOffset = tile * 2u;
-    if ((tiles[tileOffset + 1u] & bit) == 0)
+    if ((game::map::CTiling::BlockFlagByte(tileOffset) & bit) == 0)
         return -1;
-    if ((tiles[tileOffset] & bit) == 0) {
+    if ((game::map::CTiling::BlockOwnerByte(tileOffset) & bit) == 0) {
         const bool inX = ((x & 0xFu) - 4u) < 8u;
         const bool inY = ((y & 0xFu) - 4u) < 8u;
         if (inX && inY)
@@ -150,7 +154,7 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
     const uint32_t bound = width - 8u;
     if ((x - 4u) < bound && (y - 4u) < bound) {
         for (uint32_t k = 0; k < 6u; ++k) {
-            const uint32_t d = *reinterpret_cast<const uint32_t *>(0x00681E20u + 4u * k);
+            const uint32_t d = static_cast<uint32_t>(game::movement::WalkTables::NearOffsets()[k]);
             for (uint32_t step = 1u; step <= 4u; ++step) {
                 const uint32_t cell = index + step * d;
                 if (::game::map::TileRecord::At(TableAWord(game::map::CellIndex(cell))).OwningPlayer() == player)
@@ -161,9 +165,9 @@ int32_t PlayerCellCheck(uint32_t player, uint32_t x, uint32_t y)
     }
 
     for (uint32_t k = 0; k < 6u; ++k) {
-        const uint32_t base = 0x005F7F68u + 8u * k;
-        const uint32_t dx = *reinterpret_cast<const uint32_t *>(base);
-        const uint32_t dy = *reinterpret_cast<const uint32_t *>(base + 4u);
+        const game::map::HexOffset &step = game::map::HexOffset::Neighbours()[k];
+        const uint32_t dx = static_cast<uint32_t>(step.dx);
+        const uint32_t dy = static_cast<uint32_t>(step.dy);
         for (uint32_t step = 1u; step <= 4u; ++step) {
             const uint32_t cx = x + step * dx;
             const uint32_t cy = y + step * dy;
@@ -303,7 +307,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
             const int32_t bx = list.cells[k].x;
             const int32_t by = list.cells[k].y;
             const int32_t sector = by * 64 + bx;
-            uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
+            uint32_t oid = game::movement::WalkTables::CellLists()[5 * sector].head;
             while (oid != 0) {
                 const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
                 if (obj->FlagClass() == 0 && obj->HasFlag(ObjectFlags::Visible) && obj->HasFlag(ObjectFlags::Bit25)) {
@@ -349,7 +353,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
     int32_t bestPos = -1;
     for (int32_t k = 0; k < count; ++k) {
         const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
-        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
+        uint32_t oid = game::movement::WalkTables::CellLists()[5 * sector].head;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
             if ((kindMask & (1u << obj->FlagClass())) != 0) {
@@ -383,12 +387,12 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
  * The name is a guess from the use (the military building and lookout tower area checks). */
 uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player)
 {
-    const int32_t team = reinterpret_cast<const int32_t *>(0x008076DCu)[player];
+    const int32_t team = game::CPlayerManager::Team(player);
     const uint32_t enemyMask = game::ai::AIMaskTables::SearchMasks()[player];
-    const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
+    const auto weight = [](int32_t i) { return static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[i]); };
     if (radius <= 0x10) {
         const int32_t cell = (y >> 4) * 64 + (x >> 4);
-        const int32_t same = static_cast<int32_t>(weights[9 * cell]) - static_cast<int32_t>(weights[9 * cell + team]);
+        const int32_t same = static_cast<int32_t>(weight(9 * cell)) - static_cast<int32_t>(weight(9 * cell + team));
         if (same == 0)
             return 0;
     }
@@ -398,11 +402,11 @@ uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t 
     const int32_t count = static_cast<int32_t>(list.count);
     for (int32_t k = 0; k < count; ++k) {
         const int32_t block = list.cells[k].y * 64 + list.cells[k].x;
-        const int32_t blockWord = static_cast<int32_t>(weights[9 * block]);
-        const int32_t teamWord = static_cast<int32_t>(weights[9 * block + team]);
+        const int32_t blockWord = static_cast<int32_t>(weight(9 * block));
+        const int32_t teamWord = static_cast<int32_t>(weight(9 * block + team));
         if (blockWord - teamWord < 0x10)
             continue;
-        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
+        uint32_t oid = game::movement::WalkTables::CellLists()[5 * block].head;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
             const int32_t ownerBit = (1 << obj->Player()) >> 1;
@@ -465,7 +469,7 @@ constexpr uint32_t kCellSearchKindMask = 0x3C;
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
-    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
     return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
 }
 
@@ -477,7 +481,7 @@ int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, i
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
-    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807700u + 4u * a4);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::PlayerMasks()[a4]);
     return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
 }
 
@@ -504,7 +508,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
         const int32_t bx = list.cells[k].x;
         const int32_t by = list.cells[k].y;
         const int32_t sector = by * 64 + bx;
-        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * sector);
+        uint32_t oid = game::map::CellObjectRecord::At(static_cast<uint32_t>(sector)).firstObjectId;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
             if (obj->FlagClass() == 0xCu && obj->HasFlag(ObjectFlags::Bit25)) {
@@ -537,13 +541,13 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
  * instead of 0x3C; the mask is the dword at 0x807724 + 4*a4. They call the original 0x51CAE0. */
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
-    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
     return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 8, mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
-    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    const int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::SearchMasks()[a4]);
     return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 4, mask);
 }
 
@@ -604,7 +608,7 @@ bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t 
 {
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
     const uint32_t width = MapWidthCells();
-    const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(0x009A4124u); /* the tile word per cell */
+    const uint16_t *words = game::map::CTiling::TileIdGrid(0); /* the tile word per cell */
     const uint8_t *cells = game::map::Landscape::Get().Bytes();
     const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
     for (int32_t i = 0; i <= count; ++i) {

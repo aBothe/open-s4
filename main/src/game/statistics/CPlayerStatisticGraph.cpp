@@ -4,6 +4,7 @@
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatisticCurve.hpp"
+#include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
@@ -18,23 +19,23 @@ namespace game::statistics {
  * happens when the mode is not 0, 1 or 2. */
 void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr)
 {
-    const char *const format = reinterpret_cast<const char *>(0x00661570);
-    const char *const literal = reinterpret_cast<const char *>(0x0062CC10);
+    const char *const zeroText = game::GuiStrings::Zero();
+    const char *const literal = game::GuiStrings::Space();
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     resources::CTextManager *const texts = resources::CTextManager::Current();
     switch (mode) {
     case 0:
-        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel, zeroText);
         gui->SetText(dialog, firstLabel + 1, literal);
         gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39D));
         break;
     case 1:
-        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel, zeroText);
         gui->SetText(dialog, firstLabel + 1, texts->GetText(0x3A0));
         gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39F));
         break;
     case 2:
-        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel, zeroText);
         gui->SetText(dialog, firstLabel + 1, texts->GetText(0x3A1));
         gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39E));
         break;

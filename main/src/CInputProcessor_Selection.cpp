@@ -192,7 +192,7 @@ void CInputProcessor::ResetSelectionDisplay()
     gfx->SetCursorShape(true, 0);
     gfx->EnableIconLayer(false);
 
-    util::TSparseMapU8 *icons = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CEC);
+    util::TSparseMapU8 *icons = util::TSparseMapU8::IconLayer();
     icons->FreeChainsButLast();
     icons->field20 = 0;
     icons->field24 = 0;
@@ -262,8 +262,7 @@ bool CInputProcessor::ClearIdsAndNotify(int unused)
    product wraps as in the original). The byte at +0x1DD of the record is compared with 7. */
 bool CInputProcessor::RecordKindIsSeven(uint32_t index)
 {
-    const uint32_t offset = index * 0x350u;
-    return *reinterpret_cast<const uint8_t *>(0x0068CFB0u + 0x1DDu + offset) == 7;
+    return game::buildings::BuildingFootprint::At(index).byte1DD == 7;
 }
 
 /* 0x4AFE70 (cdecl, the pointer and lo and hi as stack arguments; ret): a value below lo becomes lo, a value above hi becomes hi;

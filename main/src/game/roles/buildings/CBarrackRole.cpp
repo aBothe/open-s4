@@ -3,6 +3,8 @@
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
    0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event), 0x41DB60 (slot 3, the step). */
 #include "game/map/TileRecord.hpp"
+#include "game/ecosector/KeySlot.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
@@ -428,9 +430,9 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     const int32_t race = static_cast<int32_t>(obj->Race());
     const int32_t cell = static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C();
     const uint16_t kindWord = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t record = game::map::TileRecord::At(kindWord).SectorDword();
-    const uint32_t sectorId = record >> 16;
-    void *const sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
+    const game::map::TileRecord &record = game::map::TileRecord::At(kindWord);
+    const uint32_t sectorId = record.EcoSectorIndex();
+    void *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
 
     /* the pile of slot 14 with the argument 14: its free count is the limit of the third pile */
     const int32_t pileEIndex = StepSlot14(self, 14);
@@ -439,8 +441,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     /* the rank modulus: the barrack's mode (byte +0x17C) mod 3, plus 3 */
     const int32_t modulus = static_cast<int32_t>(self->mode % 3) + 3;
 
-    const game::roles::buildings::CBarrackRole::StepKindSlot *pairs =
-        reinterpret_cast<const game::roles::buildings::CBarrackRole::StepKindSlot *>(0x00627FF8u);
+    const game::ecosector::KeySlot *pairs = game::ecosector::KeySlot::Table();
     game::roles::buildings::CBarrackRole::StepEntry *entries =
         reinterpret_cast<game::roles::buildings::CBarrackRole::StepEntry *>(0x00627B48u + 240u * static_cast<uint32_t>(race));
 

@@ -12,6 +12,7 @@
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
 #include "game/map/TileRecord.hpp"
+#include "game/RttiTypes.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
@@ -28,6 +29,7 @@
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -61,7 +63,6 @@ namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
-#define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of playerAndRace) */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* The list helpers at 0x4204B0 (msvc6::S4R_MsvcListHead_Init) and 0x420500 (msvc6::S4R_MsvcListHead_Erase) are called below by name. */
@@ -121,7 +122,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     SetRace(static_cast<game::RaceKind>(game::CPlayerManager::Info(player).race));
 
     /* the footprint: two points from the table record (signed bytes at +0x26..+0x29); each point is x, y packed as in pos */
-    const int8_t *record = (const int8_t *)(uintptr_t)(BUILDING_TABLE_BASE + (intptr_t)(type + static_cast<unsigned>(Race()) * 0x53) * 0x350);
+    const int8_t *record = reinterpret_cast<const int8_t *>(game::roles::buildings::BuildingTypeEntry(type + static_cast<unsigned>(Race()) * 83u));
     point48 = (int)record[0x28] + x + ((int)record[0x29] + y) * 0x10000;
     int second = x + ((int)record[0x27] + y) * 0x10000 + (int)record[0x26];
     point4C = second;
@@ -340,7 +341,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
         reinterpret_cast<engine::IEventEngine *>(static_cast<uintptr_t>(engine))->SendRawEvent(&ev);
         ev.vtable  = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
         ev.pending = -1;
-        uint32_t *table = reinterpret_cast<uint32_t *>(0x007D1B60u + 0x90u * hallX + 4u);
+        uint32_t *table = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(&game::CPlayerManager::GameData(hallX)) + 4u);
         const uint32_t kK = 0x536034CFu;
         *table = ((*table - kK) | 1u) + kK;
     } else {
@@ -360,7 +361,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
         uint32_t second = 0x5Au;
         if (this->buildingKind != BuildingKind::Mushroomfarm) {
             const uint32_t index = 83u * static_cast<unsigned>(Race()) + this->type;
-            const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
+            const uint8_t *type = game::roles::buildings::BuildingTypeEntry(index);
             const int32_t area = (static_cast<int8_t>(type[0x37]) - static_cast<int8_t>(type[0x36]))
                                * (static_cast<int8_t>(type[0x35]) - static_cast<int8_t>(type[0x34]));
             first  = area < 0x5A ? 0x3Fu : 0x3Du;
@@ -404,7 +405,7 @@ void CBuilding::RemoveFromMap(uint8_t value)
 void CBuilding::MarkFootprint()
 {
     const uint32_t kindIndex = 83u * static_cast<unsigned>(Race()) + buildingType;
-    const uint8_t *type = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * kindIndex));
+    const uint8_t *type = game::roles::buildings::BuildingTypeEntry(kindIndex);
     const int32_t originX = static_cast<int8_t>(type[0]);
     const int32_t originY = static_cast<int8_t>(type[1]);
     const int32_t posX = static_cast<int32_t>(pos.x) & 0xFFFF;
@@ -492,7 +493,7 @@ void CBuilding::MarkFootprint()
    modelled. */
 void CBuilding::FootprintWalk()
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * static_cast<unsigned>(Race()) + buildingType)));
+    const uint8_t *s = game::roles::buildings::BuildingTypeEntry(83u * static_cast<unsigned>(Race()) + buildingType);
     const int32_t x0 = static_cast<int8_t>(s[0]);
     const int32_t y0 = static_cast<int8_t>(s[1]);
     const int32_t xlo = static_cast<int32_t>(pos.x) & 0xFFFF;
@@ -501,7 +502,7 @@ void CBuilding::FootprintWalk()
     uint8_t *cellA = game::map::Landscape::Get().StepFlags();
     uint8_t *cellB = game::map::Landscape::Get().CellFlags();
     const uint16_t *grid2 = game::map::Landscape::Get().ObjectStore();
-    uint16_t *flags = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t *>(0x00A094C8u)));
+    uint16_t *flags = game::map::Landscape::Get().ShipWords();
     /* the lookup 0x402DB0 (cdecl, one argument) and the object of CObjectList by index */
     const auto lookup = [](uint32_t v) { return game::simulation::CPile::IdIfPile(v); };
     const auto objectOf = [](uint32_t index) {
@@ -667,8 +668,7 @@ uint32_t CBuilding::Demolish()
     r = role;
     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(r, 24))(r, this);
 
-    const uint8_t *rec = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u))
-                       + static_cast<uintptr_t>(0x350u) * (83u * static_cast<uint32_t>(Race()) + type);
+    const uint8_t *rec = game::roles::buildings::BuildingTypeEntry(83u * static_cast<uint32_t>(Race()) + type);
     const int area = (static_cast<int8_t>(rec[0x37]) - static_cast<int8_t>(rec[0x36]))
                    * (static_cast<int8_t>(rec[0x35]) - static_cast<int8_t>(rec[0x34]));
     const uint32_t kind = area < 0x5A ? 0x3Eu : 0x3Cu;
@@ -685,7 +685,7 @@ uint32_t CBuilding::Demolish()
         const int32_t cell = CellOfPoint4C();
         const uint16_t record = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = game::map::TileRecord::At(record).EcoSectorIndex();
-        game::ecosector::CEcoSector *sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
+        game::ecosector::CEcoSector *sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
         sector->CleanUpBuildingNeed(static_cast<uint32_t>(id));
     }
 
@@ -1111,8 +1111,8 @@ uint32_t game::simulation::CBuilding::CellRecordHighWord() const
     const int32_t cell = CellOfPoint4C();
     const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t index = cellWords[cell];
-    const uint32_t dword = game::map::TileRecord::At(index).SectorDword();
-    return dword >> 16;
+    const game::map::TileRecord &record = game::map::TileRecord::At(index);
+    return record.EcoSectorIndex();
 }
 
 /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, the low word of the value goes to +0x46, and bit 0x20 of the word at +0x14 is set when the value is above zero, else cleared */
@@ -1238,8 +1238,7 @@ uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuildin
 /* 0x4262E0 (cdecl, one argument: the type index; ret 0): the record at 0x68CFB0 + index * 0x350; its byte +0x1DD is 0x0A or 0x0F */
 bool game::simulation::CBuilding::StateTest(unsigned typeIndex)
 {
-    const BuildingFootprint *const table = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(BUILDING_TABLE_BASE));
-    const uint8_t kindByte = table[typeIndex].byte1DD;
+    const uint8_t kindByte = BuildingFootprint::At(typeIndex).byte1DD;
     return kindByte == 0x0A || kindByte == 0x0F;
 }
 
@@ -1253,7 +1252,6 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
 /* the original's __RTDynamicCast import (0x5B03B0, cdecl: the object, the virtual base offset 0, the source and the target type
    descriptors, the isReference flag) and the source descriptor 0x626890 (CPersistence) */
 #define CBUILDING_RTDYNAMICCAST msvc6::RTDynamicCast
-#define CBUILDING_TD_CPERSISTENCE ((const void *)0x00626890)
 
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader (see CBuilding.hpp). The
    jump table of the original has 22 entries (types 0..0x15); the entries below are the target type descriptors, in order, read
@@ -1270,15 +1268,25 @@ void game::simulation::CBuilding::ThrowUnknownRoleType()
     struct {
         void *vtbl;
     } exception = {INVALID_MAP_EXCEPTION_VTBL};
-    CXX_THROW_CALL(&exception, INVALID_MAP_EXCEPTION_INFO);
+    CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)
 {
-    static const uintptr_t kRoleTypeDescriptors[22] = {
-        0x00628928, 0x006286B8, 0x00627B00, 0x00627B28, 0x00628748, 0x00628900, 0x00628690, 0x006288E8,
-        0x00628728, 0x00628670, 0x00628770, 0x00628140, 0x006288C0, 0x00628898, 0x00628648, 0x00628708,
-        0x00628628, 0x00628160, 0x00628878, 0x00628798, 0x006286E0, 0x00628850,
+    const void *const kRoleTypeDescriptors[22] = {
+        game::RttiTypes::RoleTarget928(),
+        reinterpret_cast<const void *>(0x006286B8u), reinterpret_cast<const void *>(0x00627B00u),
+        reinterpret_cast<const void *>(0x00627B28u), reinterpret_cast<const void *>(0x00628748u),
+        game::RttiTypes::RoleTarget900(),
+        reinterpret_cast<const void *>(0x00628690u), reinterpret_cast<const void *>(0x006288E8u),
+        reinterpret_cast<const void *>(0x00628728u), reinterpret_cast<const void *>(0x00628670u),
+        reinterpret_cast<const void *>(0x00628770u), reinterpret_cast<const void *>(0x00628140u),
+        reinterpret_cast<const void *>(0x006288C0u),
+        game::RttiTypes::RoleTarget898(),
+        reinterpret_cast<const void *>(0x00628648u), reinterpret_cast<const void *>(0x00628708u),
+        reinterpret_cast<const void *>(0x00628628u), reinterpret_cast<const void *>(0x00628160u),
+        reinterpret_cast<const void *>(0x00628878u), reinterpret_cast<const void *>(0x00628798u),
+        reinterpret_cast<const void *>(0x006286E0u), reinterpret_cast<const void *>(0x00628850u),
     };
     if (type > 0x15u) {
         /* the original's default: a throw (0x425CD0, rebuilt as ThrowUnknownRoleType); it does not return */
@@ -1286,8 +1294,8 @@ game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, 
         return nullptr;
     }
     void *const object = S4R_PersistenceRegistry_ReadObject(stream);
-    void *const cast = CBUILDING_RTDYNAMICCAST(object, 0, CBUILDING_TD_CPERSISTENCE,
-                                               reinterpret_cast<const void *>(kRoleTypeDescriptors[type]), 1);
+    void *const cast = CBUILDING_RTDYNAMICCAST(object, 0, game::RttiTypes::CPersistence(),
+                                               kRoleTypeDescriptors[type], 1);
     return reinterpret_cast<game::roles::IBuildingRole *>(cast);
 }
 

@@ -15,6 +15,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/MapSector.hpp"
 #include "BBSupportImports.h"
 
 namespace {
@@ -47,9 +48,9 @@ void CAIResourceMap::Block(int x, int y)
     }
 
     const uint32_t cell = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
-    uint16_t *dst = reinterpret_cast<uint16_t *>(0x007DB3A8u + cell * 42u);
-    for (int i = 0; i < 8; ++i)
-        dst[i] = static_cast<uint16_t>(buckets[i]);
+    game::map::MapSector &sector = game::map::MapSector::Record(cell);
+    for (unsigned i = 0; i < 8; ++i)
+        sector.Word(i) = static_cast<uint16_t>(buckets[i]);
 }
 
 namespace {
@@ -108,7 +109,7 @@ uint8_t CAIResourceMap::TestBlock(int x, int y)
         mask |= 0x40;
 
     const uint32_t centre = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
-    reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre)[0x27] = mask;
+    game::map::MapSector::Record(centre).flags = mask;
     return static_cast<uint8_t>(n00 != 0x100u);
 }
 
@@ -157,11 +158,11 @@ void CAIResourceMap::MarkBlock(int x, int y)
     }
 
     const uint32_t centre = static_cast<uint32_t>(y) * 64u + static_cast<uint32_t>(x);
-    uint8_t *record = reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre) + 0x20;
-    for (int i = 0; i < 7; ++i)
-        record[i] = static_cast<uint8_t>(hist[i] == 0x100u ? 0xFF : hist[i]);
+    game::map::MapSector &sector = game::map::MapSector::Record(centre);
+    for (unsigned i = 0; i < 7; ++i)
+        sector.Bucket(i) = static_cast<uint8_t>(hist[i] == 0x100u ? 0xFF : hist[i]);
     if (hist[0] > 0)
-        reinterpret_cast<uint8_t *>(0x007DA8D8u)[y] = 1;
+        RowFlag(static_cast<uint32_t>(y)) = 1;
 }
 
 /* 0x50E430 (cdecl, two arguments x and y, ret 0): the second pass. Only when x < 64 and y < 64 (unsigned compares). The 3 by 3
@@ -183,19 +184,18 @@ void CAIResourceMap::SumNeighbours(int x, int y)
             if (static_cast<uint32_t>(x) + static_cast<uint32_t>(dx) >= 0x40u)
                 continue;
             const uint32_t cell = rowBase + static_cast<uint32_t>(dx);
-            const uint8_t *record = reinterpret_cast<const uint8_t *>(0x007DB3A8u + 42u * cell);
-            for (int k = 0; k < 8; ++k)
-                sums[k] += *reinterpret_cast<const uint16_t *>(record + 2 * k);
-            flagBits |= record[0x27];
+            game::map::MapSector &sector = game::map::MapSector::Record(cell);
+            for (unsigned k = 0; k < 8; ++k)
+                sums[k] += sector.Word(k);
+            flagBits |= sector.flags;
         }
         rowBase += 64u;
     }
 
-    uint8_t *record = reinterpret_cast<uint8_t *>(0x007DB3A8u + 42u * centre);
-    uint16_t *words = reinterpret_cast<uint16_t *>(record + 0x10);
-    for (int k = 0; k < 8; ++k)
-        words[k] = static_cast<uint16_t>(sums[k]);
-    record[0x28] = static_cast<uint8_t>(flagBits);
+    game::map::MapSector &sector = game::map::MapSector::Record(centre);
+    for (unsigned k = 0; k < 8; ++k)
+        sector.neighbourSums10[k] = static_cast<uint16_t>(sums[k]);
+    sector.neighbourFlags28 = static_cast<uint8_t>(flagBits);
 }
 
 /* 0x50EAC0 (cdecl, two arguments x and y in cells, ret 0). The block is (x >> 4, y >> 4); its record byte at 0x7DB3C8 + 42 * cell
@@ -208,11 +208,11 @@ void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
     const int32_t bx = x >> 4;
     const int32_t by = y >> 4;
     const uint32_t cell = static_cast<uint32_t>(by) * 64u + static_cast<uint32_t>(bx);
-    volatile uint8_t *rec = reinterpret_cast<volatile uint8_t *>(0x007DB3C8u + cell * 42u);
-    const int32_t before = *rec;
+    volatile uint8_t &level = game::map::MapSector::Record(cell).level; /* the byte at +0x20 of the record (bucket 0) */
+    const int32_t before = level;
     MarkBlock(bx, by);
     (void)TestBlock(bx, by);
-    const int32_t after = *rec;
+    const int32_t after = level;
     const int32_t limit = CachedThreshold();
     if (limit <= 0)
         return;
@@ -236,19 +236,19 @@ int32_t CAIResourceMap::CountAtOrAbove(int32_t threshold)
 
     int32_t count = 0;
     for (int32_t row = 0; row < n; ++row) {
-        uint8_t *flag = reinterpret_cast<uint8_t *>(0x007DA8D8u + static_cast<uint32_t>(row));
-        if (*flag == 0)
+        uint8_t &flag = RowFlag(static_cast<uint32_t>(row));
+        if (flag == 0)
             continue;
-        uint8_t *rec = reinterpret_cast<uint8_t *>(0x007DB3C8u + 0xA80u * static_cast<uint32_t>(row));
+        const uint32_t firstCell = static_cast<uint32_t>(row) * 64u; /* 0xA80 bytes a row: 64 records of 0x2A */
         uint32_t sum = 0;
-        for (int32_t k = 0; k < n; ++k, rec += 0x2A) {
-            const uint32_t value = *rec;
+        for (int32_t k = 0; k < n; ++k) {
+            const uint32_t value = game::map::MapSector::Record(firstCell + static_cast<uint32_t>(k)).level;
             sum += value;
             if (static_cast<int32_t>(value) >= threshold)
                 ++count;
         }
         if (sum == 0)
-            *flag = 0;
+            flag = 0;
     }
     CachedThreshold() = threshold;
     CachedCount() = count;
@@ -283,9 +283,8 @@ void CAIResourceMap::SetupConstants()
  * pass runs 0x50E430 on each block. Then 0x805EC0 = 1. */
 void CAIResourceMap::Init()
 {
-    uint32_t *head = reinterpret_cast<uint32_t *>(0x007DA8D8);
-    for (int i = 0; i < 16; ++i)
-        head[i] = 0;
+    for (uint32_t i = 0; i < 16; ++i)
+        RowFlagDword(i) = 0;
     ClearedWord() = 0;
     CachedThreshold() = -1;
     CAIResourceMap::CachedCount() = 0;

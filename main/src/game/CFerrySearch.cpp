@@ -9,6 +9,7 @@
 /* CFerrySearch.cpp - CFerrySearch (CFerrySearch.hpp, a guess): 0x46C610 (Find) */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/CFerrySearch.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -24,7 +25,6 @@ namespace {
 /* a word per cell: the object id that occupies it */
 /* the original's __RTDynamicCast import (a jump to the runtime) and its type descriptors */
 #define FERRY_RTDYNAMICCAST  msvc6::RTDynamicCast
-#define FERRY_SRC_TYPE       ((const void *)0x00626AD8)
 #define FERRY_DST_TYPE       ((const void *)0x0062A028)
 
 }
@@ -48,7 +48,7 @@ void *CFerrySearch::Find(int x, int y)
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         /* the first occupied cell decides: the cast result is returned even when it is null */
-        return FERRY_RTDYNAMICCAST(obj, 0, FERRY_SRC_TYPE, FERRY_DST_TYPE, 0);
+        return FERRY_RTDYNAMICCAST(obj, 0, game::RttiTypes::IEntity(), FERRY_DST_TYPE, 0);
     }
     return nullptr;
 }

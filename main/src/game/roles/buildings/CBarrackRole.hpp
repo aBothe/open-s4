@@ -111,12 +111,6 @@ public:
         int32_t reserved14;  /* +0x14: not read by the step */
     };
 
-    /* one pair of the step's key table at 0x627FF8 (8 bytes; the list ends with a zero key) */
-    struct StepKindSlot {
-        int32_t key;         /* +0x00: the kind; a negative key skips the entries of that kind */
-        int32_t slot;        /* +0x04: the index into the sector's byte table (CEcoSector::bytes358, at +0x358) */
-    };
-
     /* 0x41DB60 (thiscall, one argument: the object; ret 4): virtual slot 3, the step of the barrack. With the flag 0x200 the
        object gets slot 22 (1) first. With the flag 0x1000 the race's table is searched for the best kind (the highest priority
        from 0x41D5A0, then the rank from 0x41D610), its piles get the object's settler, the event 0x1A goes to the settler's slot 20,
@@ -164,7 +158,6 @@ static_assert(offsetof(CBarrackRole, ids) == 0x184, "ids");
 static_assert(offsetof(CBarrackRole, idsEnd) == 0x188, "idsEnd");
 static_assert(offsetof(CBarrackRole, idsCap) == 0x18C, "idsCap");
 static_assert(sizeof(CBarrackRole::StepEntry) == 0x18, "StepEntry");
-static_assert(sizeof(CBarrackRole::StepKindSlot) == 0x08, "StepKindSlot");
 #pragma clang diagnostic pop
 
 }

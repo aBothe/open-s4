@@ -340,7 +340,7 @@ void game::simulation::CVehicle::ResetCounters()
 
     const game::RaceKind k = Race();
     const uint32_t index = this->type + 6u * static_cast<unsigned>(k);
-    const VehicleTypeData *entry = reinterpret_cast<const VehicleTypeData *>(static_cast<uintptr_t>(0x007320C8u)) + index;
+    const VehicleTypeData *entry = &VehicleTypeData::At(index);
     const uint8_t first = entry->byte00;
     const uint8_t fourth = entry->byte04;
     byte74 = first;
@@ -384,7 +384,7 @@ void game::simulation::CVehicle::SetTypeRecordAndRegister()
 
     /* the record index: word0C + 6 * (playerAndRace & 0xF), 92 bytes per record in the table at 0x7320C8 */
     const uint32_t index = static_cast<uint32_t>(this->type) + 6u * (static_cast<unsigned>(this->Race()));
-    this->typeData = reinterpret_cast<VehicleTypeData *>(0x007320C8 + 92u * index);
+    this->typeData = &VehicleTypeData::At(index);
 
     ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
 
@@ -404,9 +404,9 @@ void game::simulation::CVehicle::LogicUpdate()
         flags64 = 8;
         turnDistance = 0;
         stepRemaining = 0;
-        *reinterpret_cast<uint8_t *>(0x00731EF4) = 0;
+        game::simulation::CShip::EventFlag() = 0;
         ConvertEventIntoGoal();
-        if (*reinterpret_cast<uint8_t *>(0x00731EF4) != 0)
+        if (game::simulation::CShip::EventFlag() != 0)
             ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
         else
             ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);

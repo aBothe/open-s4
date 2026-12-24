@@ -21,6 +21,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/objects/TypeByteTable.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/CLookupResult.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -34,8 +35,6 @@ namespace {
 /* the pointer at 0x681DFC to the cell word table (one uint16 per cell, row-major with the map width): the tile record index of the cell */
 /* the player records (48 bytes each, indexed by the player): their first dword is the first argument of CreateRole */
 constexpr uintptr_t PLAYER_RECORD_SIZE = 48;
-/* the flags byte of each kind (the table CSettler::CreateAndPlace reads at 0x72E0B4) */
-constexpr uintptr_t KIND_FLAGS_TABLE = 0x0072E0B4;
 /* the limit of the settler count: the add is refused from here on */
 constexpr uint16_t SETTLER_LIMIT = 0x7FFF;
 /* the kind that gets a flee role object when the cell belongs to another player */
@@ -105,7 +104,7 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
     }
 
     /* the kind's flags: the settler is placed in the census, and a count > 0 tells the AI (the event's player and id) */
-    if (*reinterpret_cast<uint8_t *>(KIND_FLAGS_TABLE + kind) != 0) {
+    if (TypeByteTable::Entries()[kind] != 0) {
         PlaceSettler(settler);
         if (count > 0)
             S4R_CAIMain_Event(game::ai::CAIMain::Current(), AI_EVENT_SETTLER_ADDED, static_cast<int>(player), id, count);

@@ -10,11 +10,13 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CPlayerManager.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/ai/AIMaskTables.hpp"
 #include "util/GameHeap.hpp"
 #include "game/map/FogRule.hpp"
 #include "game/map/FogCell.hpp"
@@ -118,7 +120,7 @@ static bool HeapBlockKeyOk(const void *block)
 {
     const uint32_t *d = static_cast<const uint32_t *>(block);
     const uint32_t W        = (uint32_t)(::game::map::Landscape::Get().Size());
-    const uint32_t base     = GAME_VAR(uint32_t, 0x008076C8);
+    const uint32_t base     = CFogging::HeapBlockBase();
     const uint32_t expected = ((((W << 4) + base) << 4)) + 0x9745935u;
     return (d[0] ^ 0x90909090u) == expected;
 }
@@ -397,7 +399,7 @@ void CFogging::StoreHeapBlock28Key(uint32_t seed)
     if (heapBlock28 == NULL)
         return;
     const uint32_t width = (uint32_t)(::game::map::Landscape::Get().Size());
-    const uint32_t base  = GAME_VAR(uint32_t, 0x008076C8);
+    const uint32_t base  = CFogging::HeapBlockBase();
     uint32_t first = ((width << 4) + base) << 4;
     first += (seed & 0xFFu) * 0x9745935u;
     uint32_t *block = (uint32_t *)heapBlock28;
@@ -458,7 +460,7 @@ bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->Sect
 void CFogging::AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
 {
     const int local = ::game::CPlayerManager::LocalPlayer();
-    const uint32_t owners = GAME_VAR(uint32_t, 0x00807700 + 4 * (uint32_t)local);
+    const uint32_t owners = game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
     const uint32_t bit = (1u << (level & 31u)) >> 1;
     if ((bit & owners) == 0)
         return;
@@ -671,10 +673,10 @@ void CFogging::Spread(int x, int y)
     const int count = GAME_VAR(uint16_t, 0x0066E5D6);
     const int W = (::game::map::Landscape::Get().Size());
     for (int k = 0; k < count; k++) {
-        const uint32_t entry = 0x0066E6F0u + 4u * (uint32_t)k;
-        const int dx = GAME_VAR(int8_t, entry);
-        const int dy = GAME_VAR(int8_t, entry + 1);
-        const uint8_t level = GAME_VAR(uint8_t, entry + 2);
+        const int8_t *entry = game::movement::WalkTables::Spiral() + 4 * (k + 1);
+        const int dx = entry[0];
+        const int dy = entry[1];
+        const uint8_t level = static_cast<uint8_t>(entry[2]);
         const int index = (x + dx) + W * (y + dy);
         uint8_t *cell = &cellLevels[index];
         if ((*cell & 7) > level)
@@ -690,7 +692,7 @@ void CFogging::Stamp(int x, int y, uint32_t level)
     const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
-        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+        : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
     const uint32_t levelBit = (1u << (level & 31u)) >> 1;
     const int centre = W * y + x;
 
@@ -721,11 +723,11 @@ void CFogging::Stamp(int x, int y, uint32_t level)
         /* the first entry (0x66E6F0 on) whose cell, offset from the neighbour, has primary 0 gives the level */
         uint32_t newLevel = 3;
         for (uint32_t k = 0; k < 18; k++) {
-            const uint32_t e = 0x0066E6F0u + 4u * k;
-            const int cx = nx + GAME_VAR(int8_t, e);
-            const int cy = ny + GAME_VAR(int8_t, e + 1);
+            const int8_t *e = game::movement::WalkTables::Spiral() + 4 * (k + 1);
+            const int cx = nx + e[0];
+            const int cy = ny + e[1];
             if ((cellLevels[W * cy + cx] & 7) == 0) {
-                newLevel = GAME_VAR(uint8_t, e + 2);
+                newLevel = static_cast<uint8_t>(e[2]);
                 break;
             }
         }
@@ -781,7 +783,7 @@ void CFogging::ObjectSightPass(int arg)
     const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
-        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+        : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
 
     const uint32_t count = static_cast<uint32_t>(CObjectList::LastId());
     uint32_t limit = ((count + 31u) >> 5) * ((uint32_t)arg + 1u);
@@ -881,14 +883,14 @@ void CFogging::ClearSectorLevels()
     const int local = ::game::CPlayerManager::LocalPlayer();
     const uint32_t owner = unknownFlag4C != 0
         ? ((1u << (local & 31)) >> 1)
-        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+        : game::ai::AIMaskTables::PlayerMasks()[static_cast<uint32_t>(local)];
     const int B = W >> 4;
     const uint16_t *objectIds = game::map::Landscape::Get().TerritoryIndex();
 
     /* phase 1: the cells of the owner's blocks, whose tile record bit the owner has, lose their level */
     for (int r = 0; r < B; r++) {
         for (int c = 0; c < B; c++) {
-            const uint8_t block = GAME_VAR(uint8_t, 0x00832828 + 128u * (uint32_t)r + 2u * (uint32_t)c);
+            const uint8_t block = CTiling::BlockOwnerByte(128u * (uint32_t)r + 2u * (uint32_t)c);
             if ((block & (uint8_t)owner) == 0)
                 continue;
             for (int y = 16 * r; y < 16 * r + 16; y++) {
@@ -910,7 +912,7 @@ void CFogging::ClearSectorLevels()
     const int count = GAME_VAR(uint16_t, 0x0066E5D6);
     for (int r = 0; r < B; r++) {
         for (int c = 0; c < B; c++) {
-            const uint8_t block = GAME_VAR(uint8_t, 0x00832828 + 128u * (uint32_t)r + 2u * (uint32_t)c);
+            const uint8_t block = CTiling::BlockOwnerByte(128u * (uint32_t)r + 2u * (uint32_t)c);
             if (block == 0)
                 continue;
             for (int y = 16 * r; y < 16 * r + 16; y++) {
@@ -929,10 +931,10 @@ void CFogging::ClearSectorLevels()
                     }
                     if (changed && count >= 7) {
                         for (uint32_t k = 6; k < (uint32_t)count; k++) {
-                            const uint32_t entry = 0x0066E6F0u + 4u * k;
-                            const int nx = x + GAME_VAR(int8_t, entry);
-                            const int ny = y + GAME_VAR(int8_t, entry + 1);
-                            const uint8_t level = GAME_VAR(uint8_t, entry + 2);
+                            const int8_t *entry = game::movement::WalkTables::Spiral() + 4 * (k + 1);
+                            const int nx = x + entry[0];
+                            const int ny = y + entry[1];
+                            const uint8_t level = static_cast<uint8_t>(entry[2]);
                             uint8_t *cell = &levels[W * ny + nx];
                             if (*cell > level)
                                 *cell = level;

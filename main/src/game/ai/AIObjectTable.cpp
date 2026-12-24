@@ -22,6 +22,7 @@
 #include "game/tasks/EntityTaskNode.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -183,8 +184,6 @@ ObjectFlags ObjectField14(uint32_t id)
 /* the original's __RTDynamicCast import and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
    to IMovingEntity */
 #define PLACE_RTDYNAMICCAST msvc6::RTDynamicCast
-#define PLACE_TD_IENTITY ((const void *)0x00626AD8)
-#define PLACE_TD_IMOVINGENTITY ((const void *)0x00626D00)
 /* the vtable slot that takes a CEntityEvent (IMovingEntity, the slot 0x50 of the original) */
 #define PLACE_ENTITY_EVENT_SLOT 20
 
@@ -194,7 +193,7 @@ ObjectFlags ObjectField14(uint32_t id)
    destructor call. */
 void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
-    void *entity = PLACE_RTDYNAMICCAST(CObjectList::Instance()[id], 0, PLACE_TD_IENTITY, PLACE_TD_IMOVINGENTITY, 0);
+    void *entity = PLACE_RTDYNAMICCAST(CObjectList::Instance()[id], 0, game::RttiTypes::IEntity(), game::RttiTypes::IMovingEntity(), 0);
     if (entity == nullptr) {
         return;
     }

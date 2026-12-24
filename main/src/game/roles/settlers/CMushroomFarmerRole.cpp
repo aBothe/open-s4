@@ -11,6 +11,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -20,6 +21,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -137,8 +139,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         }
     } else {
         /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
-        uint32_t index = 11u * (settler->type + 70u * (static_cast<unsigned>(settler->Race())));
-        uint8_t *entry = *reinterpret_cast<uint8_t **>(0x0072E154 + index * 4);
+        uint8_t *entry = game::roles::SettlerTypeEntry::At(settler->type + 70u * (static_cast<unsigned>(settler->Race()))).Record();
         int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
         int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
         uint32_t old = dword2C;
@@ -362,7 +363,7 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
 static void MushroomReleaseToFinder(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
 {
     self->ReleaseVirtual(settler, -1);
-    void *finder = GAME_VAR(void *, 0x0064F0C0);
+    void *finder = game::GoalFinder::Current();
     reinterpret_cast<void (CC_THISCALL *)(void *, unsigned, int)>(VFUNC(finder, 1))(finder, settler->id, 0);
 }
 

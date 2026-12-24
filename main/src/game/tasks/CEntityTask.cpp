@@ -11,8 +11,10 @@
 #include "msvc6.h"
 #include "game/persistence/CPersistence.hpp"
 #include "game/tasks/CEntityTask.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 
 #define VTBL_ENTITYTASK ((const void *)0x005C3018)
 
@@ -231,7 +233,7 @@ CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
     if (version != 1u) {
         uint32_t exc = 0;
         S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc));
-        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650u));
+        msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
     }
     short raw = 0;
     stream >> &raw;

@@ -20,6 +20,7 @@
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/savegame/GeneralEntry.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "util/Crc32.hpp"
 #include "BBSupportImports.h"
@@ -227,7 +228,7 @@ uint32_t CGameChunkGeneral::Load(void *s)
         alignas(8) uint8_t exception[0x10] = {};
         reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
         msvc6::CxxThrowException(exception,
-                                                                            reinterpret_cast<const void *>(0x0060C650));
+                                                                            engine::bbsupport::CBBException::ThrowInfo());
     }
     return version;
 }

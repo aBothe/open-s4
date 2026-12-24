@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/map/MapSector.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/astar/RangeTally.hpp"
 #include "game/astar/WeightPolynomials.hpp"
@@ -41,8 +42,9 @@ bool CAINormalSectorAI::CellTally(uint32_t id, uint32_t *out)
     out[1] = static_cast<uint32_t>(-static_cast<int32_t>(linkedOut[3] + countOut[5]));
 
     const uint32_t block = (static_cast<uint32_t>(row >> 4) << 6) + static_cast<uint32_t>(col >> 4);
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(0x007DB3A8) + 42 * block;
-    out[2] = S4R_WeightPolynomials_Sum(reinterpret_cast<game::astar::WeightPolynomials *>(0x0065F7D0), record);
+    const game::map::MapSector &sector = game::map::MapSector::Record(block);
+    out[2] = S4R_WeightPolynomials_Sum(reinterpret_cast<game::astar::WeightPolynomials *>(0x0065F7D0),
+                                       reinterpret_cast<const uint8_t *>(&sector));
     return true;
 }
 

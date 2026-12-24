@@ -4,6 +4,7 @@
 #define S4R_GAME_ENTITYCONSTANTS_HPP
 
 #include "msvc6.h"
+#include "engine/bbsupport/CBBException.hpp"
 
 /* the vtable of the element of an entity's event vector (0x18 bytes each, at +0x38): CEntityEvent */
 #define ENTITY_EVENT_VTBL             ((void *)0x005C2524)
@@ -11,7 +12,6 @@
 #define ANIMATED_ENTITY_VTBL          ((void *)0x005C2530)
 /* the exception of an entity save with a bad version (CS4InvalidMapException): its vtable and its throw info */
 #define INVALID_MAP_EXCEPTION_VTBL    ((void *)0x005C1B88)
-#define INVALID_MAP_EXCEPTION_INFO    ((const void *)0x0060C650)
 /* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */
 #define CXX_THROW_CALL(object, info)  msvc6::CxxThrowException((object), (info))
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */

@@ -11,7 +11,7 @@ namespace game::movement {
 /* the word class of each map cell (0x68299C) */
 static uint16_t *CatapultCellWords()
 {
-    return *reinterpret_cast<uint16_t **>(0x0068299C);
+    return game::map::Landscape::Get().PassWords();
 }
 
 /* the seven neighbour offsets of the step cost (0x681E58, dwords; filled at run time) */

@@ -11,11 +11,11 @@
 #include "game/CTextScroller.hpp"
 #include "config/CConfigManager.hpp"
 #include "msvc6_crt.h"
+#include "game/GuiStrings.hpp"
 using game::CTextScroller;
 
 #define mbs_ninc ((char *(CC_CDECL *)(const char *, size_t))crt_mbsninc)
 #define STR_LF   ((const char *)0x0064EC4C) /* "\n" */
-#define STR_SP   ((const char *)0x0062CC10) /* " " */
 #define STR_CR   ((const char *)0x00661998) /* "\r" */
 
 static_assert(sizeof(CTextScroller) == 0x7F0, "CTextScroller layout");
@@ -78,7 +78,7 @@ const char *CTextScroller::WrapLine(const char *text_)
         const char *p   = mbs_ninc(text_, (size_t)n);
         if (crt_mbsncmp(p, STR_LF, 1) == 0)
             return SkipLineEnd(text_, crt_mbsinc(p));
-        if (crt_mbsncmp(p, STR_SP, 1) == 0)
+        if (crt_mbsncmp(p, game::GuiStrings::Space(), 1) == 0)
             return SkipLineEnd(text_, crt_mbsinc(p));
         if (p + 1 < end && crt_mbsncmp(p, STR_LF, 1) == 0) /* dead code of the original */
             p = crt_mbsinc(p);
@@ -89,25 +89,25 @@ const char *CTextScroller::WrapLine(const char *text_)
         return NULL;
     const char *end = text_ + strlen(text_);
     const char *p   = mbs_ninc(text_, (size_t)(n - 1));
-    if (crt_mbsncmp(p, STR_LF, 1) == 0 || crt_mbsncmp(p, STR_SP, 1) == 0)
+    if (crt_mbsncmp(p, STR_LF, 1) == 0 || crt_mbsncmp(p, game::GuiStrings::Space(), 1) == 0)
         return SkipLineEnd(text_, crt_mbsinc(p));
     if (p + 1 < end) {
         const char *q = crt_mbsinc(p);
-        if (crt_mbsncmp(q, STR_SP, 1) == 0) /* the character after the position is a space: break there */
+        if (crt_mbsncmp(q, game::GuiStrings::Space(), 1) == 0) /* the character after the position is a space: break there */
             return SkipLineEnd(text_, crt_mbsinc(q));
         /* (the original tests for a line feed at p once more here: it is not one, as checked above) */
     }
     /* search a space backwards */
     if (p > text_) {
         for (;;) {
-            if (crt_mbsncmp(p, STR_SP, 1) == 0)
+            if (crt_mbsncmp(p, game::GuiStrings::Space(), 1) == 0)
                 break;
             p = crt_mbsdec(text_, p);
             if (!(p > text_))
                 break;
         }
     }
-    if (crt_mbsncmp(p, STR_SP, 1) == 0)
+    if (crt_mbsncmp(p, game::GuiStrings::Space(), 1) == 0)
         return SkipLineEnd(text_, crt_mbsinc(p));
     return SkipLineEnd(text_, mbs_ninc(text_, (size_t)(n - 1))); /* none: break at the position */
 }

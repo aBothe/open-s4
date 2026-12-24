@@ -97,10 +97,6 @@ namespace {
 /* the seven rows of dialog 0x4D (CInfoPanel::RefreshCountRows): word w of row k at table + 12k + 4w, and the tooltip ids of a stat index:
    word w (0 and 1) of the 20-byte record at 0x6016A4 + 20 * index */
 constexpr int32_t kCountRows = 7;
-int32_t &CountRowWord(uintptr_t table, int32_t k, uint32_t w)
-{
-    return *reinterpret_cast<int32_t *>(table + 12u * static_cast<uint32_t>(k) + 4u * w);
-}
 int32_t TooltipTextId(int32_t index, uint32_t w)
 {
     return *reinterpret_cast<const int32_t *>(0x006016A4u + 20u * static_cast<uint32_t>(index) + 4u * w);
@@ -112,12 +108,14 @@ int32_t TooltipTextId(int32_t index, uint32_t w)
 void CInfoPanel::RefreshCountRows()
 {
     for (int32_t k = 0; k < kCountRows; ++k) {
-        const int32_t index = CountRowWord(0x007949B8u, k, 0);
-        const int32_t valueA = CountRowWord(0x007949B8u, k, 1);
-        const int32_t valueB = CountRowWord(0x007949B8u, k, 2);
-        const int32_t ctrlA = CountRowWord(0x006019F4u, k, 0);
-        const int32_t ctrlB = CountRowWord(0x006019F4u, k, 1);
-        const int32_t imageCtrl = CountRowWord(0x006019F4u, k, 2);
+        const CInfoPanel::CountRow &row = CInfoPanel::CountRow::At(k);
+        const int32_t index = row.index;
+        const int32_t valueA = row.valueA;
+        const int32_t valueB = row.valueB;
+        const CInfoPanel::CountRowControls &controls = CInfoPanel::CountRowControls::At(k);
+        const int32_t ctrlA = controls.ctrlA;
+        const int32_t ctrlB = controls.ctrlB;
+        const int32_t imageCtrl = controls.imageCtrl;
         const int32_t fontA = valueA > valueB ? 1 : 2;
         const int32_t fontB = valueA < valueB ? 1 : 2;
 

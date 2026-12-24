@@ -22,6 +22,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -297,7 +298,7 @@ void CWorkshopBuildingRole::SetTableEntry(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     const uint32_t job = static_cast<game::simulation::CBuilding *>(obj)->buildingType;
     const uint32_t index = 83u * static_cast<unsigned>(kind) + job;
-    const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0068CFB0u + 848u * index);
+    uint8_t *entry = game::roles::buildings::BuildingTypeEntry(index);
     tableEntry = const_cast<uint8_t *>(entry);
     if (entry[6] == 0)
         return;
@@ -846,7 +847,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
         if (key == 0)
             continue;
         const uint32_t index = key + 6u * static_cast<uint32_t>(game::CPlayerManager::Info(game::CPlayerManager::LocalPlayer()).race);
-        const game::simulation::VehicleTypeData &type = reinterpret_cast<const game::simulation::VehicleTypeData *>(0x007320C8u)[index];
+        const game::simulation::VehicleTypeData &type = game::simulation::VehicleTypeData::At(index);
         entry.byte02 = type.byte00;
         entry.byte03 = type.byte04;
     }

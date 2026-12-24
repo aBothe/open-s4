@@ -61,9 +61,11 @@
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/objects/CShip.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/objects/CWheeler.hpp"
@@ -593,7 +595,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
         return;
     }
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
-    *reinterpret_cast<uint8_t *>(0x00731EF4) = static_cast<uint8_t>(*reinterpret_cast<const uint8_t *>(0x00731EF4) | flag);
+    game::simulation::CShip::EventFlag() = static_cast<uint8_t>(game::simulation::CShip::EventFlag() | flag);
     reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
     void *const hub = ::CGroupMgr::Current();
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
@@ -2045,11 +2047,9 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
 /* the RTTI cast of the original (__RTDynamicCast, 0x5B03B0, cdecl): the object, the offset 0, the source and the target type
    descriptors, 0 (the same import as CGameRun.cpp's RTDynamicCast) */
 #define CART_RTDYNAMICCAST msvc6::RTDynamicCast
-#define CART_TD_NEAREST    ((const void *)0x00626D00)   /* the source type of the nearest object (TD_IMovingEntity) */
 #define CART_TD_NEAREST_TO ((const void *)0x0062A048)   /* the target type of the first cast (not named yet) */
 #define CART_TD_INNER      ((const void *)0x00629480)   /* the source type of the second cast (not named yet) */
 #define CART_TD_INNER_TO   ((const void *)0x00629660)   /* the target type of the second cast (not named yet) */
-#define CART_TD_VEHICLE    ((const void *)0x0062C198)   /* CVehicle, the source type of CartOfVehicleId */
 #define CART_TD_CART       ((const void *)0x0062C1C8)   /* CCart, the target type of CartOfVehicleId */
 
 /* 0x4B7B10 (cdecl, one id; plain ret; static): the vehicle or animal of the id (0x4B7AD0, CObjectList::VehicleWithField14Bit2000000),
@@ -2059,7 +2059,7 @@ game::simulation::CCart *game::simulation::CCart::CartOfVehicleId(uint32_t id)
     ObjectBase *const object = CObjectList::VehicleWithField14Bit2000000(id);
     if (object == nullptr)
         return nullptr;
-    return static_cast<CCart *>(CART_RTDYNAMICCAST(object, 0, CART_TD_VEHICLE, CART_TD_CART, 0));
+    return static_cast<CCart *>(CART_RTDYNAMICCAST(object, 0, game::RttiTypes::CVehicle(), CART_TD_CART, 0));
 }
 
 /* 0x4629D0 (thiscall, no arguments; ret 0; CCart vtable slot 40): see the header. The name is a guess. */
@@ -2072,7 +2072,7 @@ void game::simulation::CCart::Slot40()
 
     bool linked = false;
     if (nearest != nullptr) {
-        void *first = CART_RTDYNAMICCAST(nearest, 0, CART_TD_NEAREST, CART_TD_NEAREST_TO, 0);
+        void *first = CART_RTDYNAMICCAST(nearest, 0, game::RttiTypes::IMovingEntity(), CART_TD_NEAREST_TO, 0);
         if (first != nullptr) {
             void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(first) + 0x64);
             void *second = CART_RTDYNAMICCAST(inner, 0, CART_TD_INNER, CART_TD_INNER_TO, 0);

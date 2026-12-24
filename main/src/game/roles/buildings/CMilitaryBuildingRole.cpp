@@ -11,6 +11,7 @@
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
@@ -706,7 +707,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[word];
         const uint32_t listedRace = static_cast<uint32_t>(listed->Race());
         const uint32_t index = listed->type + 70u * listedRace;
-        const int32_t maxHealth = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * index));
+        const int32_t maxHealth = game::roles::SettlerTypeEntry::At(index).maxHealth;
         int32_t percent = 100;
         if (maxHealth > 0) {
             const int32_t current = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
@@ -997,8 +998,8 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
             continue;
         const int32_t cell = width * py + px;
         const uint16_t word = cellWords[cell];
-        const uint32_t firstDword = game::map::TileRecord::At(word).Flags();
-        if ((firstDword & 0xFu) == player)
+        const game::map::TileRecord &record = game::map::TileRecord::At(word);
+        if (record.OwningPlayer() == player)
             flags[cell] = static_cast<uint8_t>(flags[cell] | 0x80u);
     }
 }
@@ -1480,7 +1481,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseIdToSettler(game::sim
 
     game::simulation::ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
     /* the byte table at 0x72E0B4 (no name yet) gives the class of the settler's type; it goes to the low nibble of the flags */
-    const uint32_t cls = *reinterpret_cast<const uint8_t *>(0x0072E0B4u + settler->type);
+    const uint32_t cls = game::simulation::TypeByteTable::Entries()[settler->type];
     ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
     settler->UnregisterFromLogicUpdate();
     settler->RemoveFlag(ObjectFlags::ClassMask);

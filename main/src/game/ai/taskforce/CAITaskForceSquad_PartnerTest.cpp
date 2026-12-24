@@ -9,6 +9,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
@@ -90,9 +91,8 @@ bool CAITaskForceSquad::PartnerTest()
                 const uint32_t block1 = (static_cast<uint32_t>(static_cast<int32_t>(high1) >> 4) << 6) + (low1 >> 4);
                 const uint32_t group = flags & 0xFu;
                 const uint32_t teamValue = static_cast<uint32_t>(game::CPlayerManager::Team(group));
-                const uint16_t *words = reinterpret_cast<const uint16_t *>(0x00820324);
-                const uint16_t wordA = words[teamValue + 9 * block1];
-                const uint16_t wordB = words[9 * block1];
+                const uint16_t wordA = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[teamValue + 9 * block1]);
+                const uint16_t wordB = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[9 * block1]);
                 if (wordA == wordB)
                     return true;
             }

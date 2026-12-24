@@ -6,6 +6,7 @@
 #include "msvc6.h"
 #include "game/RaceKind.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 
 /* GoalTable.cpp */
 
@@ -15,7 +16,7 @@ namespace roles {
 class GoalTable {
 public:
     /* the goal table at 0x72E148 (guess: no RTTI): 70 entries per settler kind, 44 bytes each, the role type byte first */
-    static uint8_t *Table() { return reinterpret_cast<uint8_t *>(0x0072E148); }
+    static uint8_t *Table() { return reinterpret_cast<uint8_t *>(&SettlerTypeEntry::At(0)); }
     /* the goal table object: the pointer at 0xA32A24 */
     static GoalTable *&Current() { return GAME_VAR(GoalTable *, 0x00A32A24); }
     /* 0x4742F0 (thiscall, two arguments: the kind, the word; ret 8): the dword at 267 * kind + word of the table */

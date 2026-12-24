@@ -22,6 +22,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/NearestObject.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -63,7 +64,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         /* CSettlers::Lookup(first, second) with first = arg3 and second = arg2, as the original pushes them */
         id = CSettlers::Instance().Lookup(arg3, arg2);
     } else {
-        id = *reinterpret_cast<const uint16_t *>(0x00732058 + 2u * (arg2 + 6u * arg3));
+        id = KindHeadTable::Head(arg2, arg3);
     }
     if (id == 0)
         return nullptr;

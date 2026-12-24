@@ -40,12 +40,15 @@
 */
 
 #include "game/map/TileRecord.hpp"
+#include "game/objects/TypeByteTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/simulation/FlyingEntityBuckets.hpp"
@@ -206,8 +209,8 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     const int width = game::map::Landscape::Get().Size();
 
     for (int i = 0; i < 6; ++i) {
-        const int dx = *reinterpret_cast<const int8_t *>(0x0066E6F0 + i * 4);
-        const int dy = *reinterpret_cast<const int8_t *>(0x0066E6F1 + i * 4);
+        const int dx = game::movement::WalkTables::Spiral()[4 * (i + 1)];
+        const int dy = game::movement::WalkTables::Spiral()[4 * (i + 1) + 1];
         const int cell = x + (y + dy) * width + dx;
         if (flags[cell] & 1)
             continue;
@@ -382,8 +385,8 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
 
         const game::RaceKind race = MovingOf(settler).Race();
         const uint32_t k = MovingOf(settler).type + 70u * static_cast<uint32_t>(race);
-        const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0072E148 + 44 * k);
-        const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(entry + 0x1C);
+        const game::roles::SettlerTypeEntry &entry = game::roles::SettlerTypeEntry::At(k);
+        const uint8_t *table = entry.WordTable();
         const uint16_t p = *reinterpret_cast<const uint16_t *>(table + 2);
         SendGoalToSettler(settler, race, p);
 
@@ -507,7 +510,7 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
     const uint32_t c = object->type + 83u * n;
     const uint32_t m = self.byte2C;
     /* the building-type table: 0x350-byte records, the index c */
-    const uint8_t *p = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * c));
+    const uint8_t *p = game::roles::buildings::BuildingTypeEntry(c);
     const uint32_t valueA = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m + 57));
     const uint32_t valueB = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m) + 0xE0);
 
@@ -595,7 +598,7 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
 {
     const int nb = FindNeighbourBuilding(ISettlerRole::MovingOf(settler).Player(), static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)));
     const uint16_t wordC = ISettlerRole::MovingOf(settler).type;
-    const bool flag = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u + wordC)) == 3;
+    const bool flag = game::simulation::TypeByteTable::Entries()[wordC] == 3;
     if (nb > 0) {
         AttachFound(self, settler, object, nb, 0x00731E50u, flag);
         return;
@@ -621,7 +624,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
             const uint32_t targetOwner = target->Player();
             if (targetOwner == static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer())) {
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
-                reinterpret_cast<game::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
+                game::AlertSlots::Instance().Add(PosX(pos), PosY(pos));
             }
             ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
             field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());

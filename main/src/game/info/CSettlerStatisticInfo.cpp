@@ -11,6 +11,8 @@
    0x004A9140. */
 #include "game/info/CSettlerStatisticInfo.hpp"
 #include "game/info/CSettlerStatisticInfo.hpp"
+#include "game/RttiTypes.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "CInputProcessor.hpp"
@@ -58,7 +60,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
 
     /* __RTDynamicCast(source, 0, CInfoExchange, CSettlerStatisticInfo, 0) */
     void *const cast = msvc6::RTDynamicCast(
-        source, 0, reinterpret_cast<const void *>(uintptr_t(0x0062BE80u)), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
+        source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
     if (cast == nullptr) {
         return 0;
     }
@@ -96,7 +98,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
                 value = CallThisWithOne(0x0049A900u, owner, key);
             }
         } else {
-            value = ReadGameDword(uintptr_t(0x0072CDD8u) + 4u * (key + playerIndex));
+            value = game::ai::CAIMain::PlayerKindCounter(key + playerIndex);
         }
         DwordAtStat(entry, 4) = value;
     }

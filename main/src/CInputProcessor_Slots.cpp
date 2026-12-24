@@ -8,9 +8,11 @@
  *   All are thiscall with one stack argument (ret 4).
  */
 #include "game/objects/TypeByteTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/net/CNetGame.hpp"
@@ -21,6 +23,8 @@
 #include "util/TSparseMapU8.hpp"
 #include "util/BlockPool.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/MapPosition.hpp"
@@ -33,6 +37,8 @@
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CInfoExchangeInt.hpp"
+#include "game/trade/CInternationalTrader.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "game/objects/ObjectPairOwner.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "resources/CGfxManager.hpp"
@@ -66,6 +72,8 @@
 #include "game/info/CVehicleInfo.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/HexOffset.hpp"
+#include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -89,7 +97,7 @@ namespace game {
 static inline uint32_t LocalPlayerIndex() { return static_cast<uint32_t>(game::CPlayerManager::LocalPlayer()); }
 static inline uint32_t MapSize() { return static_cast<uint32_t>(map::Landscape::Get().Size()); }
 static inline map::TileRecord &TileAt(uint32_t cell) { return map::TileRecord::At(map::Landscape::Get().TileIds()[cell]); }
-static inline util::TSparseMapU8 *IconMap() { return *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu); }
+static inline util::TSparseMapU8 *IconMap() { return util::TSparseMapU8::IconLayer(); }
 static inline bool IsVehicle(const ObjectBase &obj)
 {
     return obj.kind == simulation::ObjectKind::Vehicle || obj.kind == simulation::ObjectKind::VehicleAlt;
@@ -257,7 +265,7 @@ void CInputProcessor::SetPanelRefresh(const void *fn, const void *info, uint8_t 
 /* the icon map at 0x681CEC: the chains are freed (all but the last of each), then its counters are cleared */
 static void ClearIconMap()
 {
-    util::TSparseMapU8 *icons = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    util::TSparseMapU8 *icons = util::TSparseMapU8::IconLayer();
     icons->FreeChainsButLast();
     icons->field20 = 0;
     icons->field24 = 0;
@@ -530,8 +538,7 @@ bool CInputProcessor::RemoveSelectedByHealth(const engine::CEvn_Event &event)
         bool removed = false;
         if (obj != nullptr && obj->kind == simulation::ObjectKind::Settler) {
             /* the settler type table at 0x72E14A (11 dwords per type, 70 types per race): the maximal hitpoints byte */
-            const uint32_t idx = 11u * (obj->type + 70u * static_cast<unsigned>(obj->Race()));
-            const uint8_t maxHealth = *reinterpret_cast<const uint8_t *>(0x0072E14Au + idx * 4u);
+            const uint8_t maxHealth = game::roles::SettlerTypeEntry::At(obj->type + 70u * static_cast<unsigned>(obj->Race())).maxHealth;
             const bool below = obj->health < static_cast<uint8_t>(maxHealth >> 1);
             if (below == wanted) {
                 obj->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux);
@@ -1178,7 +1185,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
     const uint32_t player = LocalPlayerIndex();
     uint32_t key = static_cast<simulation::MovingEntity *>(obj)->nextListId;
     if (key == 0) {
-        key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
+        key = game::simulation::KindHeadTable::Head(word, player);
     }
     for (;;) {
         ObjectBase *candidate = CObjectList::Instance()[key];
@@ -1191,7 +1198,7 @@ bool CInputProcessor::SelectNextVehicle(const engine::CEvn_Event *event)
         }
         key = static_cast<simulation::MovingEntity *>(obj)->nextListId;
         if (key == 0) {
-            key = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (word + 6u * player));
+            key = game::simulation::KindHeadTable::Head(word, player);
         }
     }
     if (key == 0 || obj == nullptr) {
@@ -1290,7 +1297,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 if (map::TileRecord::At(tiles[width * py + px]).EcoSector() != ecoSector) {
                     continue;
                 }
-                util::TSparseMapU8 *map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+                util::TSparseMapU8 *map = util::TSparseMapU8::IconLayer();
                 util::TSparseMapU8::Node *previous = map->bucketsBegin[py];
                 util::TSparseMapU8::Node *current = previous->next;
                 while (current->key < px) {
@@ -1937,26 +1944,27 @@ static void CommitWindowRow(const CInputProcessor &self)
    refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. Returns the node, or nullptr when the pool gives none. */
 static uint8_t *AllocSparseNode()
 {
-    const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FCu);
+    util::BlockPool &pool = util::TSparseMapU8::Nodes();
+    const uint8_t guard = util::TSparseMapU8::NodePoolInitGuard();
     if ((guard & 1u) == 0) {
-        *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
+        util::TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
-        util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
+        pool.Init(12u, 0x10, 0u);
         msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
-    uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
-    if (slot == 0) {
+    void *slot = pool.freeHead;
+    if (slot == nullptr) {
         /* 0x5888A0 (boundary; thiscall on the pool; refill) */
-        util::TSparseMapU8::Nodes().Refill();
-        slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
+        pool.Refill();
+        slot = pool.freeHead;
     }
-    *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
-    uint32_t node = slot;
-    if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0) {
+    pool.freeHead = *reinterpret_cast<void *const *>(slot);
+    void *node = slot;
+    if (pool.debug != 0) {
         /* 0x5888E0: S4R_BlockPool_Mark (thiscall on the pool, one pointer argument; the debug mark) */
-        node = static_cast<uint32_t>(S4R_BlockPool_Mark(reinterpret_cast<util::BlockPool *>(0x00A34540u), reinterpret_cast<void **>(&slot)));
+        node = reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(S4R_BlockPool_Mark(&pool, &slot))));
     }
-    return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
+    return node == nullptr ? nullptr : static_cast<uint8_t *>(node);
 }
 
 /* 0x4B0940 (icon map insert; thiscall on the map, key x, row, value; ret 0xC; returns the new node or zero): the sorted row walk
@@ -2029,7 +2037,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
         while (x < scanMaxX) {
             const int32_t row = ScanRow();
             const int32_t idx = ((row >> 4) << 6) + (x >> 4);
-            if ((*reinterpret_cast<const uint8_t *>(0x00832828u + 2u * static_cast<uint32_t>(idx)) & mask) == 0) {
+            if ((game::map::CTiling::BlockOwnerByte(2u * static_cast<uint32_t>(idx)) & mask) == 0) {
                 x = (x + 16) & ~15;
             } else {
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
@@ -2732,10 +2740,10 @@ void CInputProcessor::UpdateSiteCursor()
         }
         InsertSparseNode(IconMap(), curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
-        const int32_t *offsets = reinterpret_cast<const int32_t *>(0x005F7F68u);
+        const game::map::HexOffset *offsets = game::map::HexOffset::Neighbours();
         for (int i = 0; i < 6; ++i) {
-            const int32_t nx = curX + offsets[2 * i];
-            const int32_t ny = curY + offsets[2 * i + 1];
+            const int32_t nx = curX + offsets[i].dx;
+            const int32_t ny = curY + offsets[i].dy;
             if (static_cast<uint32_t>(nx) >= bound || static_cast<uint32_t>(ny) >= bound) {
                 continue;
             }
@@ -3631,7 +3639,7 @@ uint32_t CC_THISCALL S4R_FlagOr1C24(uint8_t *self)
 /* 0x4B16D0 (table forwarder to 0x4B2080; stdcall with one argument (the index), ret 4; ecx is the table 0x794F24 element of the index) */
 uint32_t CC_STDCALL S4R_TableFlagOr1C24(uint32_t index)
 {
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     return S4R_FlagOr1C24(reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index])));
 }
 
@@ -4018,7 +4026,7 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj)
 {
     const uint32_t index = reinterpret_cast<const game::simulation::ObjectBase *>(obj)->Player();
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     S4R_CollectByKey4B1C50(container, out, obj);
     return out;
@@ -4057,7 +4065,7 @@ bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
         const uint32_t key = *reinterpret_cast<const uint32_t *>(p + 4);
         if (filterIndex && key != index)
             continue;
-        uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+        uint32_t *const table = game::trade::CInternationalTrader::Table().first;
         uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[second->Player()]));
         const uint32_t flag = first->type;
         if (S4R_ScanFlagged4B1920(container, key, flag) != 0) {
@@ -4093,7 +4101,7 @@ void CC_THISCALL S4R_TradeListSetOwner4B16F0(uint8_t *list, uint8_t *building)
         return;
     const uint32_t player = reinterpret_cast<const game::simulation::ObjectBase *>(building)->Player();
     *reinterpret_cast<uint32_t *>(list + 4) = player;
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[player]));
     if (container != nullptr)
         S4R_LinkBlockNode4B19E0(container, building);
@@ -4191,7 +4199,7 @@ void CC_STDCALL S4R_RemoveFromTable4B1720(uint8_t *obj)
     if (obj == nullptr) {
         return;
     }
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[reinterpret_cast<const game::simulation::ObjectBase *>(obj)->Player()]));
     if (container != nullptr) {
         S4R_RemoveNodeByKey4B1AE0(container, obj);
@@ -4235,7 +4243,7 @@ uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint
     if (obj == nullptr) {
         return 0u;
     }
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     return S4R_SlotWord4B1BC0(container, obj, flag);
 }
@@ -4285,7 +4293,7 @@ void CC_STDCALL S4R_SetSlotPairByTable4B1750(uint32_t index, uint8_t *obj, uint3
     if (obj == nullptr) {
         return;
     }
-    uint32_t *const table = *reinterpret_cast<uint32_t *const *>(0x00794F24u);
+    uint32_t *const table = game::trade::CInternationalTrader::Table().first;
     uint8_t *const container = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(table[index]));
     S4R_SetSlotPair4B1B90(container, obj, slotIndex, value);
 }
@@ -4435,9 +4443,9 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
 void CC_CDECL S4R_InitTables4B0AA0(uint8_t flag)
 {
     *reinterpret_cast<uint8_t *>(0x00794F20u) = flag;
-    *reinterpret_cast<uint32_t *>(0x00794F24u) = 0u;
-    *reinterpret_cast<uint32_t *>(0x00794F28u) = 0u;
-    *reinterpret_cast<uint32_t *>(0x00794F2Cu) = 0u;
+    game::trade::CInternationalTrader::Table().first = nullptr;
+    game::trade::CInternationalTrader::Table().last = nullptr;
+    game::trade::CInternationalTrader::Table().end = nullptr;
 }
 
 /* 0x4B0AD0 (cdecl, no arguments, no return value): if bit 0 of the flag byte at 0x794F18 is clear, sets it, frees the table block at 0x794F24
@@ -4449,11 +4457,11 @@ void CC_CDECL S4R_ReleaseTables4B0AD0(void)
         return;
     }
     *reinterpret_cast<uint8_t *>(0x00794F18u) = static_cast<uint8_t>(flags | 1u);
-    void *const block = *reinterpret_cast<void *const *>(0x00794F24u);
+    void *const block = game::trade::CInternationalTrader::Table().first;
     msvc6::OperatorDelete(block);
-    *reinterpret_cast<uint32_t *>(0x00794F24u) = 0u;
-    *reinterpret_cast<uint32_t *>(0x00794F28u) = 0u;
-    *reinterpret_cast<uint32_t *>(0x00794F2Cu) = 0u;
+    game::trade::CInternationalTrader::Table().first = nullptr;
+    game::trade::CInternationalTrader::Table().last = nullptr;
+    game::trade::CInternationalTrader::Table().end = nullptr;
 }
 
 /* 0x4B19E0 (thiscall on the container with one stack argument src, ret 4, no SEH frame; returns eax): when src is set, the byte at +0x20 of src
@@ -4649,7 +4657,7 @@ void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *bytes)
    which the port sets to 0 (the first option; the original's value is not derivable from the code). */
 void CC_CDECL S4R_InitTables4B1190(void)
 {
-    if (*reinterpret_cast<const uint8_t *>(0x00794F30u) != 0u) {
+    if (game::trade::CInternationalTrader::TableInitialized() != 0u) {
         return;
     }
     const uint32_t n = game::CPlayerManager::NumPlayers();
@@ -4659,19 +4667,19 @@ void CC_CDECL S4R_InitTables4B1190(void)
     uint8_t *const vec = reinterpret_cast<uint8_t *>(0x00794F20u);
     uint32_t size = 0u;
     {
-        const uint32_t tb = *reinterpret_cast<const uint32_t *>(0x00794F24u);
-        const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        const uint32_t tb = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().first));
+        const uint32_t te = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().last));
         if (tb != 0u) {
             size = static_cast<uint32_t>(static_cast<int32_t>(te - tb) >> 2);
         }
     }
     if (size < need) {
-        const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        const uint32_t te = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().last));
         S4R_VectorDwordInsertN(vec, reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(te)), need - size, reinterpret_cast<const uint8_t *>(&zero));
     } else {
-        const uint32_t tb = *reinterpret_cast<const uint32_t *>(0x00794F24u);
+        const uint32_t tb = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().first));
         if (tb != 0u) {
-            const uint32_t te = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+            const uint32_t te = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().last));
             const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(te - tb) >> 2);
             if (need < count) {
                 S4R_CopyDwordsToVector4B20F0(vec, reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(tb + need * 4u)),
@@ -4695,12 +4703,12 @@ void CC_CDECL S4R_InitTables4B1190(void)
                 *reinterpret_cast<uint32_t *>(b + 0x20) = 0u;
                 b[0x24] = 0u;
             }
-            uint32_t *const table = *reinterpret_cast<uint32_t **>(0x00794F24u);
+            uint32_t *const table = game::trade::CInternationalTrader::Table().first;
             table[i] = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(b));
             *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(table[i]) + 0x18) = static_cast<int32_t>(i);
         }
     }
-    *reinterpret_cast<uint8_t *>(0x00794F30u) = 1u;
+    game::trade::CInternationalTrader::TableInitialized() = 1u;
 }
 
 /* 0x4B12F0 (cdecl, no arguments, ret 0): the reset that goes with S4R_InitTables4B1190. When the table begin at 0x794F24 is set and
@@ -4709,14 +4717,14 @@ void CC_CDECL S4R_InitTables4B1190(void)
    flag byte at 0x794F30 is cleared. The loop's dummy store to the frame slot is not reproduced (it has no effect). */
 void CC_CDECL S4R_ClearTables4B12F0(void)
 {
-    const uint32_t begin = *reinterpret_cast<const uint32_t *>(0x00794F24u);
+    const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().first));
     if (begin != 0u) {
-        const uint32_t end = *reinterpret_cast<const uint32_t *>(0x00794F28u);
+        const uint32_t end = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::trade::CInternationalTrader::Table().last));
         if (((end - begin) & 0xFFFFFFFCu) != 0u) {
-            *reinterpret_cast<uint32_t *>(0x00794F28u) = begin;
+            game::trade::CInternationalTrader::Table().last = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin));
         }
     }
-    *reinterpret_cast<uint8_t *>(0x00794F30u) = 0u;
+    game::trade::CInternationalTrader::TableInitialized() = 0u;
 }
 
 using game::simulation::CObjectList;
@@ -4778,12 +4786,12 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
     /* the player bit: (1 << player) >> 1 with the shift count masked to 5 bits; only its low byte is compared */
     const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
     util::TSparseMapU8 *const map = IconMap();
-    void *const pool = reinterpret_cast<void *>(0x00A34540u);
+    util::BlockPool &pool = util::TSparseMapU8::Nodes();
 
     for (int32_t row = rowStart; row <= rowEnd; row += step) {
         const int32_t rowBase = (row >> 4) << 6;
         for (int32_t x = xStart; x < xEnd; x++) {
-            if ((*reinterpret_cast<const uint8_t *>(0x00832828u + 2u * static_cast<uint32_t>(rowBase + (x >> 4))) & mask) == 0) {
+            if ((game::map::CTiling::BlockOwnerByte(2u * static_cast<uint32_t>(rowBase + (x >> 4))) & mask) == 0) {
                 x = (x + 16) & ~15;
                 continue;
             }
@@ -4817,29 +4825,29 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             }
 
             /* pool setup once: flag bit 0 of 0xA340FC, the pool init 0x4036E0 (ecx = pool; perChunk 0x10, debug 0), atexit 0x4036C0 */
-            const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A340FCu);
+            const uint8_t guard = util::TSparseMapU8::NodePoolInitGuard();
             if ((guard & 1u) == 0u) {
-                *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
-                S4R_BlockPool_InitWrapper4036E0(static_cast<util::BlockPool *>(pool), 0x10u, 0u);
+                util::TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
+                S4R_BlockPool_InitWrapper4036E0(&pool, 0x10u, 0u);
                 msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
             }
-            if (*reinterpret_cast<const uint32_t *>(0x00A34540u) < 0xCu) {
+            if (static_cast<uint32_t>(pool.blockSize) < 0xCu) {
                 /* 0x5B0280: throws the "Sizes mismatch." exception (a C++ throw, ThrowInfo 0x60C4C8); it does not return */
                 const char *message = reinterpret_cast<const char *>(0x00626550u);
-                msvc6::CxxThrowException(&message, reinterpret_cast<void *>(0x0060C4C8u));
+                msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
                 continue;
             }
 
             /* pop the free list (refill 0x5888A0 when empty); the debug variant 0x5888E0 (ecx = pool, one argument) replaces the node */
-            uint8_t *fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
+            uint8_t *fresh = static_cast<uint8_t *>(pool.freeHead);
             if (fresh == nullptr) {
-                S4R_BlockPool_Refill(static_cast<util::BlockPool *>(pool));
-                fresh = *reinterpret_cast<uint8_t *const *>(0x00A34550u);
+                S4R_BlockPool_Refill(&pool);
+                fresh = static_cast<uint8_t *>(pool.freeHead);
             }
-            *reinterpret_cast<uint8_t **>(0x00A34550u) = *reinterpret_cast<uint8_t *const *>(fresh);
-            if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0u) {
+            pool.freeHead = *reinterpret_cast<void *const *>(fresh);
+            if (pool.debug != 0u) {
                 fresh = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(
-                    S4R_BlockPool_Mark(static_cast<util::BlockPool *>(pool), reinterpret_cast<void **>(&fresh)))));
+                    S4R_BlockPool_Mark(&pool, reinterpret_cast<void **>(&fresh)))));
             }
             if (fresh != nullptr) {
                 util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(fresh);
@@ -4958,13 +4966,13 @@ uint32_t CC_THISCALL S4R_VectorCount420470(void *self)
 uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t player, int32_t kind)
 {
     uint32_t r = 0u;
-    *reinterpret_cast<uint32_t *>(0x006E4F7Cu) = 0u;
+    SiteSearchResultWord() = 0u;
     if (kind == 0x3A) {
         S4R_SiteSearch428440(x, row, player, 0x1F, 0);
-        r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
+        r = SiteSearchResultWord();
     } else if (kind == 0x34) {
         S4R_SiteSearch428440(x, row, player, 0x20, 0);
-        r = *reinterpret_cast<const uint32_t *>(0x006E4F7Cu);
+        r = SiteSearchResultWord();
     }
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x10 (checkrets) */
     return r;
@@ -4978,7 +4986,7 @@ uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t playe
    count of 0 runs the do-while as the original does (the counter wraps), so callers must pass at least 1. */
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask)
 {
-    const uint32_t stride = *reinterpret_cast<const uint32_t *>(0x009A4134u);
+    const uint32_t stride = static_cast<uint32_t>(game::map::CTiling::GridWidth());
     const uint32_t base = *reinterpret_cast<const uint32_t *>(0x009A4140u);
     const uint32_t l = stride * static_cast<uint32_t>(y) + base + static_cast<uint32_t>(x);
     const uint32_t m32 = static_cast<uint32_t>(static_cast<uint8_t>(mask)) * 0x01010101u;
@@ -5020,7 +5028,7 @@ static int32_t S4R_RecordOwner428440(uint32_t index)
 static bool S4R_LayersClear428440(int32_t cell)
 {
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
-    for (uintptr_t addr = 0x00681E20u; addr < 0x00681E38u; addr += 4u) {
+    for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < 0x00681E38u; addr += 4u) {
         const int32_t offset = *reinterpret_cast<const int32_t *>(addr);
         if ((flags[offset + cell] & 0x5Fu) != 0u) {
             return false;
@@ -5079,7 +5087,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
     int32_t bestCount = 0;
 
     if (jLow > jHigh) {
-        *reinterpret_cast<int32_t *>(0x006E4F7Cu) = 0;
+        SiteSearchResultWord() = 0u;
         return -1;
     }
     /* Object table entries read by the mask tests (20 bytes each): the owner low nibble. */
@@ -5087,8 +5095,7 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
 
     for (int32_t j = jLow; j <= jHigh; ++j) {
         const uint32_t entry = static_cast<uint32_t>(table[j]) + 83u * b;
-        const game::buildings::BuildingFootprint *const rec =
-            reinterpret_cast<const game::buildings::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + entry * 0x350u));
+        const game::buildings::BuildingFootprint *const rec = &game::buildings::BuildingFootprint::At(entry);
         const int32_t b0 = rec->dx;
         const int32_t b1 = rec->dy;
 
@@ -5227,13 +5234,13 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
         bestCount = score;
     }
 
-    uint32_t *const result = reinterpret_cast<uint32_t *>(0x006E4F7Cu);
+    uint32_t &result = SiteSearchResultWord();
     if (best < 0) {
-        *result = 0u;
+        result = 0u;
         return -1;
     }
     if (state >= 10) {
-        *result = static_cast<uint32_t>(table[best]);
+        result = static_cast<uint32_t>(table[best]);
         return 1;
     }
 
@@ -5241,16 +5248,17 @@ int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, in
        (the original's jg). */
     int32_t d = *reinterpret_cast<const int32_t *>(0x005C48E4u + static_cast<uint32_t>(best) * 4u);
     for (int child = 0; child < 2; ++child) {
-        const int32_t dx = *reinterpret_cast<const int32_t *>(0x005F7F68u + static_cast<uint32_t>(d) * 8u);
-        const int32_t dy = *reinterpret_cast<const int32_t *>(0x005F7F6Cu + static_cast<uint32_t>(d) * 8u);
+        const game::map::HexOffset &step = game::map::HexOffset::Neighbours()[static_cast<uint32_t>(d)];
+        const int32_t dx = step.dx;
+        const int32_t dy = step.dy;
         const int32_t r = S4R_SiteSearch428440(x + dx, y + dy, player, kind, best + 10);
         if (r > 0) {
-            *result = 0u;
+            result = 0u;
             return -1;
         }
         d = d < 5 ? d + 1 : 0;
     }
-    *result = static_cast<uint32_t>(table[best]);
+    result = static_cast<uint32_t>(table[best]);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret 0x14 (checkrets) */
     return 1;
 }
@@ -5302,10 +5310,10 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
                 kind2 = static_cast<uint32_t>(BuildingKind::Porta);
             }
             /* the row of the table 0x68CFB0: 848 bytes (53 * 16) per index kind2 + 83 * race */
-            const uintptr_t cell = 0x0068CFB0u + 848u * (kind2 + 83u * race);
-            b0 = *reinterpret_cast<const uint8_t *>(cell + 3u);
-            b1 = *reinterpret_cast<const uint8_t *>(cell + 2u);
-            b2 = *reinterpret_cast<const uint8_t *>(cell + 4u);
+            const uint8_t *cell = game::roles::buildings::BuildingTypeEntry(kind2 + 83u * race);
+            b0 = cell[3];
+            b1 = cell[2];
+            b2 = cell[4];
         }
         DwordAtLogicRecord(entry, 0x00) = out1;
         DwordAtLogicRecord(entry, 0x04) = out2;
@@ -5339,10 +5347,10 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
         }
         DwordAtLogicRecord(entry, 0x00) = CallLogicHelper4261D0(player, kind, 1u);
         DwordAtLogicRecord(entry, 0x04) = CallLogicHelper4261D0(player, kind, 0u);
-        const uintptr_t cell = 0x0068CFB0u + 848u * (kind + 83u * race);
-        entry[0x08] = *reinterpret_cast<const uint8_t *>(cell + 3u);
-        entry[0x09] = *reinterpret_cast<const uint8_t *>(cell + 2u);
-        entry[0x0A] = *reinterpret_cast<const uint8_t *>(cell + 4u);
+        const uint8_t *cell = game::roles::buildings::BuildingTypeEntry(kind + 83u * race);
+        entry[0x08] = cell[3];
+        entry[0x09] = cell[2];
+        entry[0x0A] = cell[4];
     }
 
     DwordAtLogicRecord(record, 0x04) = 0x1B;
@@ -5390,7 +5398,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
     uint8_t *const rec = static_cast<uint8_t *>(record);
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x22u;
-    *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = *reinterpret_cast<const uint32_t *>(uintptr_t(0x007D19B4u) + 48u * player);
+    *reinterpret_cast<uint32_t *>(rec + 0x0Cu) = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(player)).race);
     uint32_t id = 0xFFFFFFFFu;
     void *const object = S4R_CursorObject4A1E10();
     if (object != nullptr) {
@@ -5430,9 +5438,9 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
     *reinterpret_cast<uint32_t *>(rec + 0x08u) = 4u;
     *reinterpret_cast<uint32_t *>(rec + 0x10u) = 1u;
     *reinterpret_cast<uint32_t *>(rec + 0x18u) = 2u;
-    const uintptr_t end = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00794C10u));
-    for (uintptr_t cursor = *reinterpret_cast<const uintptr_t *>(uintptr_t(0x00794C0Cu)); cursor != end; cursor += 2u) {
-        const uint16_t id = *reinterpret_cast<const uint16_t *>(cursor);
+    const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
+    for (const uint16_t *cursor = selection.first; cursor != selection.last; ++cursor) {
+        const uint16_t id = *cursor;
         const ObjectBase *const obj = CObjectList::Instance()[id];
         const uint16_t kind = obj->type;
         if (kind == static_cast<uint16_t>(VehicleKind::Warship)) {
@@ -5500,7 +5508,7 @@ void *CC_CDECL S4R_CursorObject4A1E10(void)
     const uint32_t index = S4R_CursorIndex4A1D00();
     void *object = nullptr;
     if (static_cast<int32_t>(index) > 0) {
-        object = reinterpret_cast<void *>(reinterpret_cast<const uint32_t *>(uintptr_t(0x007798A4u))[index]);
+        object = game::ecosector::CEcoSectorManager::SectorSlot(index);
     }
     return object;
 }

@@ -51,12 +51,12 @@ namespace {
 /* the table at 0x794F24 (begin) and 0x794F28 (end) of the entries */
 CInternationalTrader::Entry **TableBegin()
 {
-    return GAME_VAR(CInternationalTrader::Entry **, 0x00794F24u);
+    return reinterpret_cast<CInternationalTrader::Entry **>(CInternationalTrader::Table().first);
 }
 
 CInternationalTrader::Entry **TableEnd()
 {
-    return GAME_VAR(CInternationalTrader::Entry **, 0x00794F28u);
+    return reinterpret_cast<CInternationalTrader::Entry **>(CInternationalTrader::Table().last);
 }
 
 /* stream slot 0: read(stream, buffer, count) */
@@ -132,7 +132,7 @@ void CInternationalTrader::Load(void *object, void *stream)
                 entry->second.size += 1;
             }
         }
-        GAME_VAR(uint8_t, 0x00794F30u) = 1;
+        CInternationalTrader::TableInitialized() = 1;
     }
 }
 

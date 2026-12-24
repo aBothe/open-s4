@@ -251,7 +251,7 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
     if (third != 0)
         return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
     if (BBSupportDbgReport(
-            1, reinterpret_cast<const char *>(0x006606E0u), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
+            1, CTiling::SourceFile(), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
         __asm__ __volatile__("int3");
     }
     return reinterpret_cast<uint8_t *>(TileRecord::WordPool());
@@ -311,7 +311,7 @@ int32_t TileLinks::ResetFirstFreeToTop()
    0x873E08 (which ends at 0x8F3E00, the second pool), then the marks. */
 void TileLinks::ResetPools()
 {
-    *reinterpret_cast<uint8_t *>(0x00873E04u) = 0;
+    *reinterpret_cast<uint8_t *>(TileRecord::WordPool()) = 0;
     *reinterpret_cast<uint16_t *>(0x00873E06u) = 0;
     *reinterpret_cast<uint8_t *>(0x008F3E00u) = 0;
     *reinterpret_cast<uint16_t *>(0x008F3E02u) = 0;
@@ -334,7 +334,7 @@ uint8_t *TileLinks::CreateFromSet(const TileIdSet *set)
     TopMark() = oldTop + count + (count & 1) + 2;
 
     uint8_t *const record = reinterpret_cast<uint8_t *>(
-        static_cast<uintptr_t>(0x00873E04u) + static_cast<uintptr_t>(static_cast<uint32_t>(oldTop) * 2u));
+        reinterpret_cast<uintptr_t>(TileRecord::WordPool()) + static_cast<uintptr_t>(static_cast<uint32_t>(oldTop) * 2u));
     record[0] = static_cast<uint8_t>(count);
     record[1] = 0xFD;
     *reinterpret_cast<uint16_t *>(record + 2) = static_cast<uint16_t>(set->value_);

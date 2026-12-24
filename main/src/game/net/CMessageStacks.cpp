@@ -10,6 +10,7 @@
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/net/CNet_Event.hpp"
 #include "Win32Imports.h"
 using engine::CEvn_Logic;
 using game::net::CMessageStack;
@@ -182,7 +183,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
         }
     }
     if (found == nullptr) {
-        out->vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+        out->vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
         out->type    = 0;
         out->wParam  = 0;
         out->lParam  = 0;
@@ -201,7 +202,7 @@ engine::CEvn_Logic *CMessageStacks::FrontOfFirstBusyStack(engine::CEvn_Logic *ou
     __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
     d[0x1E] = static_cast<uint8_t>(index + 1);
     d[0x1F] = local[0x1F];
-    out->vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    out->vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
     return out;
 }
 

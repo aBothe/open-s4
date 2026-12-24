@@ -3,13 +3,14 @@
  */
 #include "s4.h"
 #include "game/movement/CAStar64Ship.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::movement {
 
-/* the ship word of each map cell (0xA094C8, one word per cell; the low byte is the step-cost nibble) */
-static const uint8_t *ShipCellBytes()
+/* the ship word of each map cell: Landscape::ShipWords() (one word per cell; the low byte is the step-cost nibble) */
+static uint16_t *ShipWords()
 {
-    return *reinterpret_cast<const uint8_t **>(0x00A094C8);
+    return game::map::Landscape::Get().ShipWords();
 }
 
 /* 0x518720 (cdecl, no arguments): the object at 0x8079D8 gets this class's vtable */
@@ -29,7 +30,7 @@ bool CAStar64Ship::Setup()
 /* 0x519F40 (fastcall, cell in ecx; ret 0): the word of the cell has the bits 0xC300 equal to 0xC000 */
 int CAStar64Ship::CellPassable(unsigned cell)
 {
-    uint16_t word = reinterpret_cast<const uint16_t *>(ShipCellBytes())[cell];
+    uint16_t word = ShipWords()[cell];
     return (word & 0xC300) == 0xC000;
 }
 
@@ -37,7 +38,7 @@ int CAStar64Ship::CellPassable(unsigned cell)
    directions 7 and up, plus 0x10 */
 int CAStar64Ship::CellCost(unsigned cell, unsigned dir)
 {
-    uint8_t byte = ShipCellBytes()[cell * 2];
+    uint8_t byte = static_cast<uint8_t>(ShipWords()[cell]);   /* the low byte of the word (little-endian, as the byte at cell * 2) */
     uint32_t value = 4u << (byte & 0xF);
     value >>= (dir >= 7 ? 1 : 0);
     return static_cast<int>(value + 0x10);

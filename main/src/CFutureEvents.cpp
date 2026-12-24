@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "CFutureEvents.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "game/CGameClock.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
@@ -459,7 +460,7 @@ struct LoadException {
 void ThrowLoadError()
 {
     LoadException exc = {reinterpret_cast<const void *>(0x005C1B88)};
-    msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650));
+    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 } /* namespace */

@@ -25,6 +25,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "util/TSparseMapU8.hpp"
 #include "game/MiniMapColor.hpp"
 #include "game/MiniMapCategory.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -41,7 +42,8 @@ using ::game::simulation::ObjectKind;
 /* the icon layer (0x681CEC): a global pointer to the icon lists, used by the icon callbacks only */
 static uint8_t *IconLayer()
 {
-    return *reinterpret_cast<uint8_t *const *>(0x00681CECu);
+    /* a byte view of the icon map object: the callers add raw offsets (+0x14) to it */
+    return reinterpret_cast<uint8_t *>(util::TSparseMapU8::IconLayer());
 }
 
 /* ------------------------------------------------------------------------ */

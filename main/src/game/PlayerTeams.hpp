@@ -26,6 +26,8 @@ public:
     static uint32_t &TeamsLocked() { return GAME_VAR(uint32_t, 0x008079D4u); }
     /* the int at 0x8076C8 (the first word of the table, 0xC2 words from Reset): counts the players set by SetPlayerTeam */
     static int32_t &SetPlayerCount() { return GAME_VAR(int32_t, 0x008076C8u); }
+    /* the dword at index (0 to 0xC1) of the table from 0x8076C8: the first one is SetPlayerCount, the rest are cleared by Reset */
+    static uint32_t &Word(uint32_t index) { return reinterpret_cast<uint32_t *>(0x008076C8u)[index]; }
 };
 }
 

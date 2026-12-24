@@ -10,6 +10,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CNet_Event.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/CPlayerManager.hpp"
 #include "util/CTraceRing.hpp"
@@ -32,7 +33,7 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
     net.extra   = src->extra; /* copied, not taken from the event engine as a new event does */
     net.logic18 = src->logic18;
     net.logic1c = src->logic1c;
-    net.vtable  = (const void *)0x00603F70;
+    net.vtable  = (const void *)game::net::CNet_Event::kVtable;
     host->SendAsyncMessage(&net, mask);
 }
 
@@ -57,7 +58,7 @@ uint32_t CNetGame::SendNetMessage(uint32_t type, uint32_t wParam, uint32_t lPara
 
     engine::CEvn_Logic ev(type, wParam, static_cast<uint8_t>(player));
     ev.lParam = lParam;
-    ev.vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    ev.vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
     const uint32_t queued = host->QueueEvent(&ev);
     return (queued & 0xFFFFFF00u) | 1u;
 }
@@ -82,7 +83,7 @@ uint32_t CNetGame::Send(engine::CEvn_Event *evBase)
         return (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ev)) & 0xFFFFFF00u) | 1u;
 
     engine::CEvn_Logic copy(ev->type, ev->wParam, ev->player);
-    copy.vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(0x00603F70u));
+    copy.vtable  = reinterpret_cast<const void *>(static_cast<uintptr_t>(game::net::CNet_Event::kVtable));
     copy.lParam  = ev->lParam;
     copy.extra   = ev->extra;
     copy.logic18 = ev->logic18;

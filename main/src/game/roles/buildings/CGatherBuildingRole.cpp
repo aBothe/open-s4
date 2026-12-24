@@ -6,6 +6,7 @@
    (0x430AA0). Not rebuilt yet (original code): the stream constructor (0x430540). */
 #include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -79,8 +80,8 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
             const int32_t objX = pos & 0xFFFF;
             const int32_t objY = pos >> 16;
             const uint16_t tile = cellWords[objY * width + objX];
-            const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
-            bool ok = (record >> 16) == cellRecord;
+            const game::map::TileRecord &record = game::map::TileRecord::At(tile);
+            bool ok = record.EcoSectorIndex() == cellRecord;
             if (ok && checkKind)
                 ok = game::animals::KindFlag(obj->type) != 0;
             if (ok) {
@@ -303,8 +304,8 @@ void CGatherBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     GivePileToOwner(CObjectList::Instance()[foundId], obj->id);
 
     const game::RaceKind kind = obj->Race();
-    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * static_cast<unsigned>(kind);
-    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+    const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(tbl[0x1DE])) + 70 * static_cast<int32_t>(static_cast<unsigned>(kind)));
+    uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
     field20 = *reinterpret_cast<uint32_t *>(record);
 
     obj->RegisterForLogicUpdate(2);
@@ -364,9 +365,9 @@ void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
     uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
     typeEntry = game::roles::buildings::BuildingFootprintTable::Records() + 848 * e;
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
-    int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
-    uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
-    field20 = *reinterpret_cast<uint32_t *>(record);
+    const uint32_t idx = static_cast<uint32_t>(kind + 70 * static_cast<int32_t>(a));
+    const uint8_t *record = game::roles::SettlerTypeEntry::At(idx).Record();
+    field20 = *reinterpret_cast<const uint32_t *>(record);
 }
 
 }

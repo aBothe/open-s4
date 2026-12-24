@@ -27,6 +27,7 @@
 #include "CInputProcessor.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
@@ -390,7 +391,7 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
     /* Phase 2: the record of (kind, subIndex) writes the wanted height and the flag plane (raw offsets, see above). */
     const uint32_t table = static_cast<uint32_t>(game::CPlayerManager::Info(kind).race);
     const uint32_t recordIndex = static_cast<uint32_t>(subIndex) + 83u * table;
-    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + recordIndex * 0x350u));
+    const BuildingFootprint *const record = &BuildingFootprint::At(recordIndex);
     const int32_t shiftX = record->dx;
     const int32_t shiftY = record->dy;
     const uint32_t *const maskBegin = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(record->heightMask.begin));
@@ -741,7 +742,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
     /* 0x427716..0x427745: the site record of the kind and the race, 848 bytes each, from 0x68CFB0 */
     const uint32_t siteNumber = static_cast<uint32_t>(kind) + 83u * race;
-    const BuildingFootprint *const footprint = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * siteNumber));
+    const BuildingFootprint *const footprint = &BuildingFootprint::At(siteNumber);
     const BuildingMaskList *const list = &footprint->siteMask;  /* the first mask list */
 
     int32_t acc = 0;             /* [24]: the sum of the kind bytes of the second list, then the size value */
@@ -839,7 +840,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
-                for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
+                for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                     if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
                         return -1;
                     }
@@ -891,7 +892,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                     return -1;
                 }
                 if (game::map::IsInGroup(kind, game::map::CellKind::Beach)) {
-                    for (uint32_t p = 0x00681E20u; p < 0x00681E38u; p += 4u) {
+                    for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return -1;
                         }
@@ -1268,7 +1269,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         }
         return CtorReturn424AF0(site, 0x0042A800u);
     }
-    const BuildingFootprint *const record = reinterpret_cast<const BuildingFootprint *>(0x0068CFB0u + 848u * (static_cast<uint32_t>(index) + 83u * group));
+    const BuildingFootprint *const record = &BuildingFootprint::At(static_cast<uint32_t>(index) + 83u * group);
     const uint32_t k = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record->byte1DD))) - 1u;
     if (k > 20u) {
         /* the original reports the role with BBSupportDbgReportF and traps with int3 when the report returns 0 */
@@ -1550,7 +1551,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         }
         const game::RaceKind kind = rec->Race();
         const uint32_t typeIndex = 83u * static_cast<unsigned>(kind) + rec->buildingType;
-        const BuildingFootprint *type = reinterpret_cast<const BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * typeIndex));
+        const BuildingFootprint *type = &BuildingFootprint::At(typeIndex);
         const int32_t ox = type->dx;
         const int32_t oy = type->dy;
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(rec->pos));
@@ -1605,7 +1606,7 @@ uint32_t CBuildingLists::ReachedFlaggedCount(int player, int limit)
         uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
         while (id != 0) {
             const game::simulation::CBuilding *const building = static_cast<const game::simulation::CBuilding *>(
-                reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id]);
+                game::simulation::CObjectList::Instance()[id]);
             if (building->HasFlag(game::simulation::ObjectFlags::Bit25) && building->role->byte1D != 0) {
                 ++count;
                 if (count >= limit) {
@@ -1636,7 +1637,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
     uint32_t id = static_cast<uint32_t>(FirstObject(player, kind));
     while (id != 0) {
         game::simulation::ObjectBase *const obj =
-            reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
+            game::simulation::CObjectList::Instance()[id];
         if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 8u) {
             return id; /* the original leaves the loop with eax = this id */
         }
@@ -1646,10 +1647,10 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
             const int32_t width = game::map::Landscape::Get().Size();
             const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(point >> 16) * static_cast<uint32_t>(width) +
                                                       static_cast<uint32_t>(point & 0xFFFF));
-            const uint16_t *const cellOwners = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
+            const uint16_t *const cellOwners = game::map::CTiling::TileIdGrid(0);
             const uint32_t owner = cellOwners[cell];
-            const uint32_t record = game::map::TileRecord::At(owner).SectorDword();
-            if ((record >> 16) == key) {
+            const game::map::TileRecord &record = game::map::TileRecord::At(owner);
+            if (record.EcoSectorIndex() == key) {
                 if (building->HasFlag(game::simulation::ObjectFlags::Bit25)) {
                     ++*flaggedCount;
                 } else {

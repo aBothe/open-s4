@@ -36,6 +36,12 @@ struct BuildingFootprint {
     BuildingMaskList mask320;     /* +0x320: meaning not known */
     BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when byte06 is set) */
     BuildingMaskList mask340;     /* +0x340: meaning not known */
+
+    /* the record of an index in the table at 0x68CFB0 (83 * race + building type, or kind + 83 * race): 0x350 bytes each */
+    static BuildingFootprint &At(uint32_t index)
+    {
+        return reinterpret_cast<BuildingFootprint *>(0x0068CFB0u)[index];
+    }
 };
 static_assert(offsetof(BuildingFootprint, flagX) == 0x2C, "BuildingFootprint::flagX");
 static_assert(offsetof(BuildingFootprint, flagY) == 0x30, "BuildingFootprint::flagY");

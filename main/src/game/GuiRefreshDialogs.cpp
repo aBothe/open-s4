@@ -5,6 +5,7 @@
    The GUI engine is GuiEngine2 (IGuiEngine); the texts come from CTextManager (null: nothing for 0x554030). */
 #include "s4.h"
 #include "game/GuiRefreshDialogs.hpp"
+#include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
 #include "game/info/CEyeCatcherBarInfo.hpp"
@@ -56,10 +57,10 @@ void SetValueTextOn(int32_t dialog, int32_t ctrl, int32_t value)
         if (value < 100)
             FormatUnsigned(buf, static_cast<uint32_t>(value));
         else
-            winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00654EDC), reinterpret_cast<const char *>(0x00661574));
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), reinterpret_cast<const char *>(0x00661574));
         visible = true;
     } else {
-        winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00654EDC), reinterpret_cast<const char *>(0x00661570));
+        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
         visible = false;
     }
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -210,7 +211,7 @@ void CC_CDECL S4R_RefreshDialog1Zeros(void)
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const char *const zero = reinterpret_cast<const char *>(0x00661570);
+    const char *const zero = game::GuiStrings::Zero();
     const char *const zeroPercent = reinterpret_cast<const char *>(0x00661778);
     const int32_t zeroControls[8] = {0x26E, 0x26F, 0x270, 0x271, 0x276, 0x277, 0x278, 0x279};
     for (int32_t ctrl : zeroControls)
@@ -225,7 +226,7 @@ void CC_CDECL S4R_RefreshDialog1Zeros(void)
    row i shows the name of save (scroll + i) and is visible when i is below the count, else it is hidden. */
 void CC_CDECL S4R_RefreshInGameSaveRows(void)
 {
-    if (*reinterpret_cast<void *const *>(game::CGameClock::kGlobalPointer) == nullptr)
+    if (game::CGameClock::Current() == nullptr)
         return;
     const int32_t count = game::states::menus::SaveListGlobals::Instance().count;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();

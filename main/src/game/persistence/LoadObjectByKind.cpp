@@ -9,6 +9,8 @@
    hook skipped and on (6 of 6); random-map runs through; 0 access violations. Not confirmed by a test: the load runs only on a save
    load, which the seed runs do not exercise. */
 #include "msvc6.h"
+#include "engine/bbsupport/CBBException.hpp"
+#include "game/RttiTypes.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/persistence/LoadObjectByKind.hpp"
 
@@ -21,8 +23,6 @@ namespace {
 
 /* the case targets, in kind order */
 const uint32_t kTargets[6] = {0x006279C8, 0x00627730, 0x006279F0, 0x006276E0, 0x00627AB0, 0x00627708};
-const uint32_t kBaseType = 0x00626890;
-const uint32_t kThrowInfo = 0x0060C650;
 const uint32_t kExcVtable = 0x005C1B88;
 
 }
@@ -33,11 +33,11 @@ void *LoadObjectByKind(void *stream, uint32_t kind)
         /* the original's default: the exception object is only its vtable */
         void *exc[1];
         exc[0] = reinterpret_cast<void *>(kExcVtable);
-        LOAD_THROW(exc, reinterpret_cast<const void *>(kThrowInfo));
+        LOAD_THROW(exc, engine::bbsupport::CBBException::ThrowInfo());
         return nullptr; /* not reached: _CxxThrowException does not return */
     }
     void *obj = S4R_PersistenceRegistry_ReadObject(stream);
-    return LOAD_RTDYNAMICCAST(obj, 0, reinterpret_cast<const void *>(kBaseType),
+    return LOAD_RTDYNAMICCAST(obj, 0, game::RttiTypes::CPersistence(),
                               reinterpret_cast<const void *>(kTargets[kind]), 1);
 }
 

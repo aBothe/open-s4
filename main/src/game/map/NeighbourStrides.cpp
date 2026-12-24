@@ -1,18 +1,19 @@
 /* game/map/NeighbourStrides.cpp - NeighbourStrides (NeighbourStrides.hpp): 0x51BA10 and 0x51BD20 */
 #include "s4.h"
 #include "game/map/NeighbourStrides.hpp"
+#include "game/map/HexOffset.hpp"
 
 namespace game::map {
 
 /* 0x51BA10 (thiscall, one stack argument: the width; ret 4; eax = the last value) */
 int32_t NeighbourStrides::FillSixStrides(int32_t width)
 {
-    const int32_t *const pairs = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x005F7F68u));
+    const HexOffset *const pairs = HexOffset::Neighbours();
     int32_t *const out = reinterpret_cast<int32_t *>(this);
     uint32_t value = 0;
     for (int i = 0; i < 6; ++i) {
-        const uint32_t dx = static_cast<uint32_t>(pairs[2 * i]);
-        const uint32_t dy = static_cast<uint32_t>(pairs[2 * i + 1]);
+        const uint32_t dx = static_cast<uint32_t>(pairs[i].dx);
+        const uint32_t dy = static_cast<uint32_t>(pairs[i].dy);
         value = dy * static_cast<uint32_t>(width) + dx;
         out[i] = static_cast<int32_t>(value);
         out[i + 6] = static_cast<int32_t>(value);

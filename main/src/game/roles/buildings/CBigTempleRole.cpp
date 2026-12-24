@@ -20,6 +20,7 @@
 #include "game/statistics/CStatistic.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "game/info/CBuildingInfoEx.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -335,7 +336,7 @@ uint8_t game::roles::buildings::CBigTempleRole::Slot22(game::simulation::ObjectB
     ev.vtable = CEvn_Event_vftable;
     ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
     ev.wParam = 0;
-    ev.lParam = 0x00794648;
+    ev.lParam = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()));
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */
     void **target = events != nullptr ? events->CurrentHandle() : nullptr;
     ev.extra = target != nullptr ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(*target)) : 0;

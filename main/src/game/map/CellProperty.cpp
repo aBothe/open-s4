@@ -3,11 +3,13 @@
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
 #include "game/animals/CAnimalManager.hpp"
+#include "game/RttiTypes.hpp"
 #include "msvc6.h"
 #include "game/map/CellProperty.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/MapSector.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
 
@@ -18,7 +20,7 @@ namespace {
 /* the object table (CObjectList): one pointer per id at 0x738A4C */
 void *ObjectOfId(uint32_t id)
 {
-    return reinterpret_cast<void *const *>(0x00738A4Cu)[id];
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* byte 0x24 of an IAnimatedEntity: the frame byte the two entity getters return (guess: the name is the table text) */
@@ -49,7 +51,7 @@ const uint32_t kCastByte67Offset = 0x67;
 void *AsAnimatedEntity(void *object)
 {
     return msvc6::RTDynamicCast(
-        object, 0, reinterpret_cast<const void *>(0x00626AD8), reinterpret_cast<const void *>(0x00626AF0), 0);
+        object, 0, game::RttiTypes::IEntity(), reinterpret_cast<const void *>(0x00626AF0), 0);
 }
 
 /* the cell index y * Size() + x, in 32-bit unsigned arithmetic like the original's imul and add */
@@ -395,19 +397,19 @@ uint32_t CellProperty::XOrY(int32_t x, int32_t y)
  * byte at +0x1F + mode; else the byte at +0x27 */
 uint32_t CellProperty::RecordByteForMode(int32_t x, int32_t y)
 {
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(0x007DB3A8u) + 42u * BlockOf(x, y);
+    const game::map::MapSector &sector = game::map::MapSector::Record(BlockOf(x, y));
     const int32_t mode    = ModeGlobal();
     if (mode > 0) {
-        return record[0x1Fu + static_cast<uint32_t>(mode)];
+        return sector.Bucket(static_cast<uint32_t>(mode) - 1u); /* the byte at +0x1F + mode, i.e. +0x20 + (mode - 1) */
     }
-    return record[0x27];
+    return sector.flags;
 }
 
 /* 0x580890 (stdcall; ret 8): the word at 0x7DB3A8 + 42 * BlockOf + 2 * mode (the original's index is 21 * block + mode in words) */
 uint32_t CellProperty::RecordWordForMode(int32_t x, int32_t y)
 {
     const uint32_t mode = static_cast<uint32_t>(ModeGlobal());
-    return *reinterpret_cast<const uint16_t *>(0x007DB3A8u + 42u * BlockOf(x, y) + 2u * mode);
+    return game::map::MapSector::Record(BlockOf(x, y)).Word(mode);
 }
 
 namespace {
@@ -416,7 +418,7 @@ namespace {
    else 0 */
 uint32_t CatapultTileIndex(int32_t x, int32_t y)
 {
-    const uint16_t *table = *reinterpret_cast<const uint16_t *const *>(0x009A4128u);
+    const uint16_t *table = CTiling::TileIdGrid(1);
     const uint32_t word   = table[CellOf(x, y)];
     return word < 0x8000u ? word : 0u;
 }
@@ -513,7 +515,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
         return 0;
     }
     void *cast = msvc6::RTDynamicCast(
-        ObjectOfId(id), 0, reinterpret_cast<const void *>(0x00626AD8), reinterpret_cast<const void *>(0x0062C198), 0);
+        ObjectOfId(id), 0, game::RttiTypes::IEntity(), game::RttiTypes::CVehicle(), 0);
     if (cast == nullptr) {
         return 0;
     }

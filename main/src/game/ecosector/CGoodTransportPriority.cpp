@@ -7,6 +7,7 @@
  */
 #include "msvc6.h"
 #include "CS4InvalidMapException.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
 #include "msvc6_msvcp.h"
@@ -296,7 +297,7 @@ static __attribute__((noinline)) void ThrowPriorityVersionError()
 {
     unsigned char ex[0x100];
     reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    msvc6::CxxThrowException(ex, reinterpret_cast<const void *>(0x0060C650));
+    msvc6::CxxThrowException(ex, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save. The stamp (dropped), the version (1, else the throw), ready (bool),

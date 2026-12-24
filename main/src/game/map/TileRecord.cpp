@@ -30,7 +30,7 @@ void TileRecord::Release(uint32_t index)
 bool TileRecord::FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b)
 {
     const uint32_t cell = (static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x);
-    uint32_t id = *reinterpret_cast<const uint16_t *>(0x0083DC2Cu + 4u * cell);
+    uint32_t id = CTiling::BlockTileHead(cell);
     while (id != 0) {
         const TileRecord &tile = At(id);
         if (tile.flags_ & 0x10000000u) {

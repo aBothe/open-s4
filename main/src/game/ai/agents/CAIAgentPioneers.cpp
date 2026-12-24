@@ -50,6 +50,8 @@ using game::ai::agents::CAIAgentPioneers;
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace {
 
@@ -82,7 +84,7 @@ uint32_t CellRecordLow(game::map::CellIndex cell)
 /* the word of the influence table (0x820324, nine words per block of 16 by 16 cells, block = (y >> 4) * 64 + (x >> 4)) */
 uint32_t BlockWord(uint32_t index)
 {
-    return reinterpret_cast<const uint16_t *>(0x00820324)[index];
+    return static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[index]);
 }
 
 /* the block index of a cell position (signed shifts, as the original's sar) */
@@ -115,8 +117,7 @@ CAIAgentPioneers *CAIAgentPioneers::DeletingDtor(uint32_t flags)
 bool CAIAgentPioneers::CandidateCheck(int32_t x, int32_t y)
 {
     const uint32_t cell = (static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x);
-    const uint16_t *heads = reinterpret_cast<const uint16_t *>(0x0083DC2Cu);
-    uint32_t id = heads[2 * cell];
+    uint32_t id = game::map::CTiling::BlockTileHead(cell);
     while (id != 0) {
         const game::map::TileRecord &rec = game::map::TileRecord::At(id);
         if (rec.Sector() == scanRecordLow && rec.OwningPlayer() == 0) {
@@ -166,7 +167,6 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
     const int32_t blockY = y0 >> 4;
     const uint32_t blockLimit = static_cast<uint32_t>(static_cast<int32_t>(stride) >> 4);
     const int32_t *ring = reinterpret_cast<const int32_t *>(0x0065E790u);
-    const uint8_t *blockBits = reinterpret_cast<const uint8_t *>(0x00832828u);
 
     bool done[49] = {};
     for (int k = 0; k < 49; ++k) {
@@ -177,10 +177,10 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
             continue;
         }
         const uint32_t index = static_cast<uint32_t>((by << 6) + bx) * 2u;
-        if ((blockBits[index] & enemyBits) != 0)
+        if ((game::map::CTiling::BlockOwnerByte(index) & enemyBits) != 0)
             continue;
         done[k] = true;
-        if ((blockBits[index + 1] & ownBits) != 0)
+        if ((game::map::CTiling::BlockFlagByte(index) & ownBits) != 0)
             CandidateCheck(bx, by);
     }
 

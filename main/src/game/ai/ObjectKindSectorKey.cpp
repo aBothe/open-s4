@@ -2,6 +2,8 @@
  * ObjectKindSectorKey.cpp - game::ai::ObjectKindAndSectorKey, the object lookup 0x508520 (cdecl; ret 0).
  */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ai/ObjectKindSectorKey.hpp"
@@ -11,14 +13,14 @@
    first dword is read in full, then masked to its low word. */
 void game::ai::ObjectKindAndSectorKey(uint32_t id, uint32_t *kind, uint32_t *key)
 {
-    game::simulation::ObjectBase *const obj = reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(0x00738A4Cu))[id];
+    game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
     const uint32_t kindNibble = obj->FlagClass();
     const uint32_t cell = obj->CellIndex();
-    const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
+    const uint16_t *const cellTiles = game::map::CTiling::TileIdGrid(0);
     const uint32_t tile = cellTiles[cell];
-    const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
+    const game::map::TileRecord &record = game::map::TileRecord::At(tile);
     *kind = kindNibble;
-    *key = record & 0xFFFFu;
+    *key = record.Sector();
 }
 
 /* the hook entry of 0x508520 (cdecl, three arguments; ret 0) */

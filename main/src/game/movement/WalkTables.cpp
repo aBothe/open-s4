@@ -25,8 +25,7 @@ namespace {
 constexpr uintptr_t kUnnamedTable = 0x009A4190u;
 /* the count of dwords in that table */
 constexpr uint32_t kUnnamedTableCount = 0x5280u;
-/* the type table of 0x46 dwords, indexed by the word at +0x0C (0x9B8B90) */
-constexpr uintptr_t kTypeValueBTable = 0x009B8B90u;
+/* the type table of 0x46 dwords, indexed by the word at +0x0C (WalkTables::TypeValueB, 0x9B8B90) */
 constexpr uint32_t kTypeValueBCount = 0x46u;
 /* the id table of 0x10000 dwords (0x9B8CAC), -1 when an id is not registered */
 constexpr uintptr_t kIdTable = 0x009B8CACu;
@@ -71,7 +70,7 @@ void WalkTables::Initialize()
     for (uint32_t i = 0; i < kUnnamedTableCount; ++i)
         unnamed[i] = 0;
 
-    int32_t *const typeB = DwordTable(kTypeValueBTable);
+    int32_t *const typeB = WalkTables::TypeValueB();
     for (uint32_t i = 0; i < kTypeValueBCount; ++i)
         typeB[i] = 0;
 

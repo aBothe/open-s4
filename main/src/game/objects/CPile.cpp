@@ -13,6 +13,7 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "game/map/CellRecordMap.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -845,8 +846,8 @@ void game::simulation::CPile::LeaveSector(int sector)
    48-byte records (the first dword of each), and the original calls GetPileKind with that dword still on the stack, which Find then pops. */
 void game::simulation::CPile::EnterSector(int sector)
 {
-    const uint32_t owner = static_cast<uint32_t>(reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sector]->owner);
-    const uint32_t record = reinterpret_cast<const uint32_t *>(0x007D19B4u)[owner * 12u];
+    const uint32_t owner = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::SectorSlot(sector)->owner);
+    const uint32_t record = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner)).race);
     const uint32_t kind = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 15))(this);
     pileKind = static_cast<uint8_t>(game::map::CellRecordMap::Find(kind, record));
     ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 12))(role, this, sector);

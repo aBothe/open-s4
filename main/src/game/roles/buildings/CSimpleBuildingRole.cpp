@@ -7,6 +7,7 @@
    Not rebuilt yet (original code): the stream constructor (0x438920).
    Also rebuilt: slot 19 (0x438B00). */
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
@@ -29,6 +30,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "game/info/CBuildingInfoEx.hpp"
 
 using game::BuildingKind;
 
@@ -80,22 +82,22 @@ namespace {
    (the byte +2 is a threshold, the byte +6 the first argument of 0x40EE20). The team of a player is the dword at 0x8076DC + 4 * player. */
 inline uint32_t SimpleRecordIndex(uint32_t type, uint32_t race)
 {
-    return 11u * (type + 70u * race);
+    return type + 70u * race;
 }
 
 inline const uint8_t *SimpleRecordOf(uint32_t index)
 {
-    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<const uint32_t *>(0x0072E154)[index]));
+    return game::roles::SettlerTypeEntry::At(index).Record();
 }
 
 inline const uint8_t *SimpleEntryOf(uint32_t index)
 {
-    return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E148u + 4u * index));
+    return reinterpret_cast<const uint8_t *>(&game::roles::SettlerTypeEntry::At(index));
 }
 
 inline uint32_t SimpleTeamOf(uint32_t player)
 {
-    return reinterpret_cast<const uint32_t *>(0x008076DC)[player];
+    return static_cast<uint32_t>(game::CPlayerManager::Team(static_cast<int>(player)));
 }
 
 }
@@ -363,9 +365,9 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
         return;
     }
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
-    int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
-    uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];
-    field20 = reinterpret_cast<uint32_t *>(record)[2];
+    const uint32_t idx = static_cast<uint32_t>(kind + 70 * static_cast<int32_t>(a));
+    const uint32_t *record = reinterpret_cast<const uint32_t *>(game::roles::SettlerTypeEntry::At(idx).Record());
+    field20 = record[2];
 }
 
 }
@@ -489,7 +491,8 @@ static_assert(offsetof(SimpleMessageRecord, pad15) == 0x15, "pad15");
 void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
     const bool typeIs1B = obj->type == 0x1B;
-    SimpleMessageRecord &rec = *reinterpret_cast<SimpleMessageRecord *>(typeIs1B ? 0x00794648u : 0x00793F20u);
+    SimpleMessageRecord &rec = typeIs1B ? *reinterpret_cast<SimpleMessageRecord *>(&game::info::CBuildingInfoEx::Instance())
+                                        : *reinterpret_cast<SimpleMessageRecord *>(0x00793F20u);
     rec.kind = typeIs1B ? 0u : 2u;
     rec.type = static_cast<uint8_t>(obj->type);
     rec.race = static_cast<uint8_t>(obj->Race());
@@ -510,7 +513,8 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
     }
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
-    engine::CEvn_Event ev(type, 0, typeIs1B ? 0x00794648u : 0x00793F20u);
+    engine::CEvn_Event ev(type, 0, typeIs1B ? static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()))
+                                            : 0x00793F20u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

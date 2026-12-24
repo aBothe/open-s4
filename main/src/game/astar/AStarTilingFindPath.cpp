@@ -21,9 +21,11 @@
  */
 #include "game/CPlayerManager.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
+#include "game/ai/AIMaskTables.hpp"
 #include "util/MinHeap.hpp"
 #include "game/map/HexDistance.hpp"
 
@@ -96,7 +98,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
         ecx = CostFnAddress(S4R_AStarTiling_DistanceScaled);
         G32(0x0081FE0C) = static_cast<uint32_t>(::game::CPlayerManager::Team(static_cast<int>(edx)));
     }
-    G32(0x0081FE24) = ecx;
+    AStarTiling::ModeDistanceFn() = ecx;
     ecx = static_cast<uint32_t>(static_cast<int32_t>(eax) >> 8) & 7;
 
     if (ecx <= 6) {
@@ -109,7 +111,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
                 edx ^= 0x1FF0;
             }
             edx |= 0x2C000000;
-            G32(0x0081FE1C) = edx;
+            AStarTiling::ModeSlot() = edx;
             goto l_common_518A04;
         case 1:   /* 0x5188AC */
             edx = 0;
@@ -119,7 +121,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
                 edx ^= 0x1FF0;
             }
             edx |= 0x1C000000;
-            G32(0x0081FE1C) = edx;
+            AStarTiling::ModeSlot() = edx;
             goto l_common_518A04;
         case 2:   /* 0x5188D5 */
             edx = 0;
@@ -129,72 +131,72 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
                 edx ^= 0x1FF0;
             }
             edx |= 0x34000000;
-            G32(0x0081FE1C) = edx;
+            AStarTiling::ModeSlot() = edx;
             goto l_common_518A04;
         case 3:   /* 0x5188FE */
             edi = CostFnAddress(S4R_AStarTiling_PathCoastConstruct);
-            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_KindCost);
-            G32(0x0081FE18) = edi;
+            AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_KindCost);
+            AStarTiling::ModePathFn() = edi;
             ebp = 0x005F7C70;
             goto l_common_518A1E;
         case 4:   /* 0x51891D */
             edi = CostFnAddress(S4R_AStarTiling_PathSkipFlagged);
-            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_DirectionCost);
-            G32(0x0081FE18) = edi;
+            AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_DirectionCost);
+            AStarTiling::ModePathFn() = edi;
             ebp = 0x005F7C90;
             goto l_common_518A1E;
         case 5:   /* 0x51893C */
             ecx = eax & 0xF;
             edi = CostFnAddress(S4R_AStarTiling_PathGoalOnly);
-            ebp = 0x0081FE1C;
+            ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&AStarTiling::ModeSlot()));
             G32(0x0081FE28) = ecx;
-            G32(0x0081FE1C) = 0x2C000000;
-            ecx = G32(0x00807724 + ecx * 4);
-            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
-            G32(0x0081FE18) = edi;
-            G32(0x0081FE20) = ebp;
-            G32(0x0081FE24) = CostFnAddress(S4R_AStarTiling_DistanceMode);
-            G32(0x0081FE30) = ecx;
+            AStarTiling::ModeSlot() = 0x2C000000;
+            ecx = game::ai::AIMaskTables::SearchMasks()[ecx];
+            AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_ZeroCost);
+            AStarTiling::ModePathFn() = edi;
+            AStarTiling::ModeSlotPointer() = ebp;
+            AStarTiling::ModeDistanceFn() = CostFnAddress(S4R_AStarTiling_DistanceMode);
+            AStarTiling::LevelMask() = ecx;
             goto l_after_mode_518A24;
         case 6:   /* 0x51898D */
             ecx = eax & 0xF;
             edi = CostFnAddress(S4R_AStarTiling_PathGoalOnly);
-            ebp = 0x0081FE1C;
+            ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&AStarTiling::ModeSlot()));
             ecx <<= 2;
-            G32(0x0081FE1C) = 0x2C000000;
-            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
-            edx = G32(0x00807700 + ecx);
-            ecx = G32(0x00807724 + ecx);
-            G32(0x0081FE18) = edi;
-            G32(0x0081FE20) = ebp;
-            G32(0x0081FE24) = CostFnAddress(S4R_AStarTiling_DistanceQuarter);
+            AStarTiling::ModeSlot() = 0x2C000000;
+            AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_ZeroCost);
+            edx = game::ai::AIMaskTables::PlayerMasks()[ecx >> 2];
+            ecx = game::ai::AIMaskTables::SearchMasks()[ecx >> 2];
+            AStarTiling::ModePathFn() = edi;
+            AStarTiling::ModeSlotPointer() = ebp;
+            AStarTiling::ModeDistanceFn() = CostFnAddress(S4R_AStarTiling_DistanceQuarter);
             G32(0x0081FE14) = edx;
-            G32(0x0081FE30) = ecx;
+            AStarTiling::LevelMask() = ecx;
             goto l_after_mode_518A24;
         }
     }
     /* 0x5189E3: the default mode */
     edx = eax & 0xF;
-    ecx = G32(0x00807700 + edx * 4);
+    ecx = game::ai::AIMaskTables::PlayerMasks()[edx];
     ecx <<= 5;
     ecx ^= 0x1FF0;
     ecx |= 0x2C000000;
-    G32(0x0081FE1C) = ecx;
+    AStarTiling::ModeSlot() = ecx;
 
 l_common_518A04:
     edi = CostFnAddress(S4R_AStarTiling_PathDefaultConstruct);
-    G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
-    G32(0x0081FE18) = edi;
-    ebp = 0x0081FE1C;
+    AStarTiling::ModeCostFn() = CostFnAddress(S4R_AStarTiling_ZeroCost);
+    AStarTiling::ModePathFn() = edi;
+    ebp = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&AStarTiling::ModeSlot()));
 l_common_518A1E:
-    G32(0x0081FE20) = ebp;
+    AStarTiling::ModeSlotPointer() = ebp;
 l_after_mode_518A24:
     /* 0x518A24: the tile-type callback for the end-of-search check */
     edx = (edi == CostFnAddress(S4R_AStarTiling_PathDefaultConstruct)) ? 1u : 0u;
     ecx = eax;
     ecx = (ecx >> 7) & 1;
     if ((ecx & edx) != 0)
-        G32(0x0081FE18) = CostFnAddress(S4R_AStarTiling_PathBudgetConstruct);
+        AStarTiling::ModePathFn() = CostFnAddress(S4R_AStarTiling_PathBudgetConstruct);
 
     return TileModeRegs{eax, ecx, edx, edi, ebp};
 }
@@ -225,12 +227,12 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
     edx = (ecx == 0x200) ? 1u : 0u;
     G32(ebx) = 0xFFFFFFFFu;
     G32(ebx + 0x10) = 0xF;
-    ecx = G32(0x009A4124 + 4 * edx);
+    ecx = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::CTiling::TileIdGrid(edx)));
     esi = FR32(A1);
     ebp = FR32(A2);                /* the goal (x in the low word, y in the high word) */
 
     G32(0x0081FE34) = esi;
-    G32(0x0081FE2C) = ebp;
+    AStarTiling::GoalPosition() = ebp;
     edx = static_cast<uint32_t>(static_cast<int32_t>(esi) >> 16);
     edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
     esi &= 0xFFFF;
@@ -241,7 +243,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
     FR32(0x20) = edx;              /* the goal's y */
     edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
     edi &= 0xFFFF;                 /* the goal's x */
-    G32(0x0081FE38) = esi;
+    AStarTiling::StartTile() = esi;
     FR32(0x18) = edi;
     edx += edi;
     edi = G16(ecx + edx * 2);      /* the goal tile word */
@@ -249,7 +251,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
         Log("AStarTiling::FindPath() failed: Invalid start or end tile.");
         return 0;
     }
-    G32(0x0081FE10) = edi;
+    AStarTiling::GoalTile() = edi;
 
     /* 0x5187EA: no goal tile when bit 6 of the flags is clear */
     ecx = eax;
@@ -326,7 +328,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
     edx = FR32(0x20);
 
     /* the start entry: the distance of the start tile's position to the goal, pushed on the heap */
-    eax = G32(0x0081FE38);
+    eax = AStarTiling::StartTile();
     eax = TilePos(eax);
     ecx = eax;
     eax &= 0xFFFF;
@@ -336,7 +338,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
     ecx -= eax;
     dist = static_cast<uint32_t>(game::map::HexDistance(static_cast<int>(ecx), static_cast<int>(edx)));
     edx = FR32(0x4105C);
-    ecx = G32(0x0081FE38);
+    ecx = AStarTiling::StartTile();
     eax = dist << 16;
     edx++;
     FR32(0x4105C) = edx;
@@ -362,7 +364,7 @@ l_pop_518B49:
     FR32(0x4106C) = edx;           /* after the push of 0x518B6D the operands are 4 lower: 0x41070 is frame 0x4106C */
     FR32(0x4105C) = eax;           /* the heap count (the same word as the list count) */
     FrameSiftDown(1);
-    ecx = G32(0x0081FE20);
+    ecx = AStarTiling::ModeSlotPointer();
     eax = 0;
     FR8(0x1062 + edi * 8) = 1;       /* closed */
     eax = FR8(0x1063 + edi * 8);
@@ -393,15 +395,15 @@ l_inner_518BDF:
 
     edx = esi;
     ecx = edi;
-    heur = reinterpret_cast<CostFn>(static_cast<uintptr_t>(G32(0x0081FE24)))(ecx, edx);
+    heur = reinterpret_cast<CostFn>(static_cast<uintptr_t>(AStarTiling::ModeDistanceFn()))(ecx, edx);
     ecx = FR32(0x30);
     ebp = heur + ecx;
-    eax = G32(0x0081FE10);
+    eax = AStarTiling::GoalTile();
     if (esi == eax)
         goto l_goal_518EB0;
     ecx = FR32(0x40);
     edx = esi;
-    cost = reinterpret_cast<CostFn>(static_cast<uintptr_t>(G32(0x0081FE08)))(ecx, edx);
+    cost = reinterpret_cast<CostFn>(static_cast<uintptr_t>(AStarTiling::ModeCostFn()))(ecx, edx);
     FR32(0x2C) = cost;
     if (cost == 7)
         goto l_next_518DD1;
@@ -524,7 +526,7 @@ l_cont_518DF9:
 
     /* 0x518E08: the end of the expansion: the best tile to the goal is the path's end */
 l_end_518E08:
-    ecx = G32(0x0081FE38);
+    ecx = AStarTiling::StartTile();
     eax = (ebp != ecx) ? 1u : 0u;
     esi = 0;
     ecx = (ebp != esi) ? 1u : 0u;
@@ -543,7 +545,7 @@ l_end_518E08:
     G32(ebx + 0x14) = eax;
     G32(ebx + 4) = esi;
     G8(ebx + 0x54) = static_cast<uint8_t>(ecx);
-    eax = G32(0x0081FE38);
+    eax = AStarTiling::StartTile();
     ecx = ebp;
     if (ebp == eax)
         return -1;
@@ -565,7 +567,7 @@ l_end_518E08:
         G32(ebx + 0x10) = eax;
         G32(ebx + 0x14 + eax * 4) = edi;
         edx = FR16(0x1060 + ecx * 8);
-        eax = G32(0x0081FE38);
+        eax = AStarTiling::StartTile();
         ecx = edx;
     } while (ecx != eax);
     return -1;
@@ -577,7 +579,7 @@ l_goal_518EB0:
     FR8(0x1062 + esi * 8) = 0;
     FR8(0x1063 + esi * 8) = 0;
     ebx = FR32(A3);
-    return static_cast<int>(reinterpret_cast<CostFn>(static_cast<uintptr_t>(G32(0x0081FE18)))(
+    return static_cast<int>(reinterpret_cast<CostFn>(static_cast<uintptr_t>(AStarTiling::ModePathFn()))(
         static_cast<uint32_t>(reinterpret_cast<uintptr_t>(g_frame + 0x105C)), ebx));
 }
 

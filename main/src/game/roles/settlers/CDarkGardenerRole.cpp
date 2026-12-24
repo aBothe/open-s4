@@ -3,6 +3,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CDarkGardenerRole.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -144,7 +145,7 @@ void CDarkGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
     }
 
-    void *manager = *reinterpret_cast<void **>(0x0064F0C0u);
+    void *manager = game::GoalFinder::Current();
     ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 3))(
         manager, settler->pos.X(), settler->pos.Y(), 0);
     if (hit) {

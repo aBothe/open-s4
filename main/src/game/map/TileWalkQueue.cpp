@@ -51,18 +51,15 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
    come from 0x5F91B4, the six cell offsets from 0x86AD48 (set from W at run time). */
 uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
 {
-    constexpr uint32_t kGridWidthAddr = 0x009A4134u;
-    constexpr uint32_t kGridTableAddr = 0x009A4124u;
     constexpr uint32_t kMarkOffsetsAddr = 0x005F91B4u;
-    constexpr uint32_t kCellOffsetsAddr = 0x0086AD48u;
     constexpr uint32_t kRingSize = 0x100u;
     constexpr uint32_t kSetMinId = 10u;
     constexpr uint32_t kSetIdSpan = 0x7FF4u;
 
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const int32_t width = *reinterpret_cast<const int32_t *>(kGridWidthAddr);
-    const uint16_t *grid = reinterpret_cast<uint16_t *const *>(kGridTableAddr)[tid];
+    const int32_t width = CTiling::GridWidth();
+    const uint16_t *grid = CTiling::TileIdGrid(tid);
     const uint32_t seed = grid[width * y + static_cast<int32_t>(x)];
 
     set->Reset(seed);
@@ -83,7 +80,6 @@ uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
     marks[start] = mark;
 
     const int32_t *markOffsets = reinterpret_cast<const int32_t *>(kMarkOffsetsAddr);
-    const int32_t *cellOffsets = reinterpret_cast<const int32_t *>(kCellOffsetsAddr);
 
     while (head != tail)
     {
@@ -102,7 +98,7 @@ uint32_t TileWalkQueue::FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos)
                 continue;
             marks[mk] = mark;
 
-            const uint32_t nv = grid[cell + cellOffsets[k]];
+            const uint32_t nv = grid[cell + CTiling::NeighbourOffset(k)];
             if (nv == seed)
             {
                 ring[tail] = mk;

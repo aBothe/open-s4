@@ -53,7 +53,7 @@ inline uint16_t RingOffsetCount(uint32_t range) { return GAME_VAR(uint16_t, 0x00
 inline int8_t RingDx(uint32_t i) { return game::movement::WalkTables::Spiral()[4 * i]; }
 inline int8_t RingDy(uint32_t i) { return game::movement::WalkTables::Spiral()[4 * i + 1]; }
 /* the six layer offsets (dwords at 0x681E20 + 4 * n, added to the flag map's cell index); the names of the layers are not known */
-inline uint32_t LayerOffset(uint32_t n) { return GAME_VAR(uint32_t, 0x00681E20 + 4 * n); }
+inline uint32_t LayerOffset(uint32_t n) { return static_cast<uint32_t>(game::movement::WalkTables::NearOffsets()[n]); }
 }
 
 /* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */

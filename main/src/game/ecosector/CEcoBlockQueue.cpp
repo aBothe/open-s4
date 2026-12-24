@@ -3,6 +3,7 @@
    (0x4F6FC0, the record-chain check), and NextCell (0x4F6C90, the BFS step: pops the head cell and enqueues its passable, unvisited
    neighbours), with their thunks. FindStart and OwnsEntryChain are reached only through Init. */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
@@ -14,10 +15,6 @@ namespace {
 constexpr uint32_t kEntryFlagLinked = 0x08000000u;
 
 /* the per-owner table, CEcoSectorManager::slots (a pointer per owner; the pointed record's byte at +0x12 is the bit shift) */
-/* the passability bits: one byte per two cells at 0x832828 + 2 * ((y << 6) + x) */
-constexpr uint32_t kPassableBits = 0x00832828u;
-/* the cell entry words at 0x83DC2C + 4 * ((y << 6) + x) */
-constexpr uint32_t kCellEntries = 0x0083DC2Cu;
 /* the map size global both block counts are read from */
 
 /* the passability bit of an owner: (1 << s) >> 1 for the shift s at +0x12 of the owner's table entry (the low byte of the result,
@@ -77,9 +74,9 @@ void CEcoBlockQueue::FindStart()
     for (uint32_t x = 0; x < blocksX; ++x) {
         for (uint32_t y = 0; y < blocksY; ++y) {
             const uint32_t cell = (y << 6) + x;
-            if ((*reinterpret_cast<const uint8_t *>(kPassableBits + 2 * cell) & bit) == 0)
+            if ((game::map::CTiling::BlockOwnerByte(2 * cell) & bit) == 0)
                 continue;
-            const uint32_t value = *reinterpret_cast<const uint16_t *>(kCellEntries + 4 * cell);
+            const uint32_t value = game::map::CTiling::BlockTileHead(cell);
             if (OwnsEntryChain(value)) {
                 start = static_cast<uint16_t>((y << 8) + x);
                 return;
@@ -138,7 +135,7 @@ int32_t CEcoBlockQueue::NextCell()
 void CEcoBlockQueue::VisitNeighbour(uint32_t x, uint32_t y, uint8_t passBit)
 {
     const uint32_t cell = (y << 6) + x;
-    const bool passable = (*reinterpret_cast<const uint8_t *>(kPassableBits + 2 * cell) & passBit) != 0;
+    const bool passable = (game::map::CTiling::BlockOwnerByte(2 * cell) & passBit) != 0;
     uint8_t *row = reinterpret_cast<uint8_t *>(visited) + y * 8 + (x >> 3);
     const uint8_t visitBit = static_cast<uint8_t>(1u << (x & 7));
     if (passable && (*row & visitBit) == 0) {

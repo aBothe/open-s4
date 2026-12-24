@@ -4,6 +4,7 @@
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
 #include "game/statistics/CStatisticCurve.hpp"
+#include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
@@ -19,23 +20,23 @@ namespace game::statistics {
 void CLocalStatisticGraph::SetModeTexts()
 {
     constexpr int DIALOG = 0x4C;
-    const char *const format = reinterpret_cast<const char *>(0x00661570);
-    const char *const literal = reinterpret_cast<const char *>(0x0062CC10);
+    const char *const zeroText = game::GuiStrings::Zero();
+    const char *const literal = game::GuiStrings::Space();
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     resources::CTextManager *const texts = resources::CTextManager::Current();
     switch (mode) {
     case 0:
-        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C6, zeroText);
         gui->SetText(DIALOG, 0x5C7, literal);
         gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39D));
         break;
     case 1:
-        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C6, zeroText);
         gui->SetText(DIALOG, 0x5C7, texts->GetText(0x3A0));
         gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39F));
         break;
     case 2:
-        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C6, zeroText);
         gui->SetText(DIALOG, 0x5C7, texts->GetText(0x3A1));
         gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39E));
         break;
@@ -52,8 +53,8 @@ void CLocalStatisticGraph::SetHeaderTexts()
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x4C, 0x5C5, reinterpret_cast<const char *>(0x00661570));
-    gui->SetText(0x4C, 0x5C9, reinterpret_cast<const char *>(0x0062CC10));
+    gui->SetText(0x4C, 0x5C5, game::GuiStrings::Zero());
+    gui->SetText(0x4C, 0x5C9, game::GuiStrings::Space());
 }
 
 /* 0x568700 (cdecl, no arguments; ret 0): the axis marks, drawn with LineDDA (GDI32, IAT 0x5C10F4) through the plotter 0x5691F0 (stdcall,
@@ -64,7 +65,7 @@ void CLocalStatisticGraph::DrawAxisMarks()
 {
     const uint32_t colour = engine::IGfxEngine::ConvertRgbToHicol(0x32, 0x64, 0x32);
     const float width  = *reinterpret_cast<const float *>(0x006029F8u); /* 299 */
-    const float height = *reinterpret_cast<const float *>(0x006029FCu); /* 179 */
+    const float height = Height(); /* 179 */
     const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
     const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
     auto lineDDA = winapi::gdi32::LineDDA;
@@ -97,13 +98,13 @@ void CLocalStatisticGraph::RedrawRescaled()
                          "fdivs %3\n\t"
                          "fstps %0"
                          : "=m"(Instance().yScale)
-                         : "m"(*reinterpret_cast<const float *>(0x006029FCu)), "m"(*reinterpret_cast<const float *>(0x005C71E0u)),
+                         : "m"(Height()), "m"(*reinterpret_cast<const float *>(0x005C71E0u)),
                            "m"(Instance().largest)
                          : "cc", "memory");
     char buf[0x40];
     /* ftol (truncation toward zero) of the largest value, which is at least 10 */
     const int32_t value = static_cast<int32_t>(Instance().largest);
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96Cu), value);
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), value);
     engine::IGuiEngine::Current()->SetText(0x4C, 0x5C4, buf);
     Instance().Draw();
 }
@@ -147,7 +148,7 @@ void CLocalStatisticGraph::Draw()
             curve.labelColumn = &labelColumn;
             curve.xScale = &xScale;
             curve.yScale = &yScale;
-            curve.height = reinterpret_cast<const float *>(0x006029FC);
+            curve.height = &Height();
             curve.plotProc = reinterpret_cast<const void *>(0x005691F0);
             curve.dialog = DIALOG;
             curve.labelCtrl = &LABEL;

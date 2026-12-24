@@ -11,6 +11,8 @@
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
+#include "game/info/CPlayerInfo.hpp"
+#include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
@@ -189,7 +191,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         return 0;
     if (static_cast<uint32_t>(spell) >= 8)
         return 0;
-    int32_t race = *reinterpret_cast<const int32_t *>(0x007D19B4 + player * 48);
+    int32_t race = game::info::CPlayerInfo::Record(player).race;
     if ((flags & 0x8000000u) != 0) {
         race = static_cast<int32_t>(flags >> 24) & 7;
         flags = (flags & 0xEFFFFFFDu) | 5u;
@@ -199,9 +201,9 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
         return 0;
 
     const uint32_t key = static_cast<uint32_t>(-1 - spell) * 0x6CB89CBBu;
-    uint32_t *record = reinterpret_cast<uint32_t *>(0x007D1B68 + player * 0x90);
-    const int32_t mana = static_cast<int32_t>(record[1] ^ 0x27356334u);
-    const int32_t cost = static_cast<int32_t>(record[4 + spell] ^ key);
+    game::statistics::PlayerCounterRecord &record = game::statistics::PlayerCounterRecord::Of(static_cast<uint32_t>(player));
+    const int32_t mana = static_cast<int32_t>(record.valueA04 ^ 0x27356334u);
+    const int32_t cost = static_cast<int32_t>(record.slot10[spell] ^ key);
     const int32_t price = (flags & 1u) != 0 ? 0 : cost >> ((flags >> 1) & 1u);
     if (mana < price)
         return -1;
@@ -245,8 +247,8 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     }
 
     if (price > 0) {
-        record[0] |= 1;
-        record[1] = static_cast<uint32_t>(mana - price) ^ 0x27356334u;
+        record.flags00 |= 1;
+        record.valueA04 = static_cast<uint32_t>(mana - price) ^ 0x27356334u;
         const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(game::roles::settlers::CPriestRole::SpellRaiseBase() >> ((flags >> 1) & 1u)) << 8) / 100;
         int32_t percent = reinterpret_cast<const int32_t *const *>(0x005D78D8)[race][spell + 2];
         if (percent < 1)
@@ -264,11 +266,11 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
             if (next > limit)
                 next = limit;
         }
-        record[4 + spell] = key ^ static_cast<uint32_t>(next);
+        record.slot10[spell] = key ^ static_cast<uint32_t>(next);
     }
 
     const uint32_t mixKey = 0xBDBDBE07u - static_cast<uint32_t>(spell) * 0x38567497u;
-    record[0xC + spell] = ((mixKey ^ record[0xC + spell]) + 1) ^ mixKey;
+    record.spellCount30[spell] = ((mixKey ^ record.spellCount30[spell]) + 1) ^ mixKey;
 
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
     ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))VFUNC(ai, 11))(

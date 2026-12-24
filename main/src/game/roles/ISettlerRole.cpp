@@ -27,7 +27,10 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "game/CGameClock.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -109,7 +112,7 @@ struct SettlerLoadException {
 void ThrowSettlerLoadError()
 {
     SettlerLoadException exc = {(const void *)0x005C1B88};
-    msvc6::CxxThrowException(&exc, (const void *)0x0060C650);
+    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 /* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte. Shared with the
@@ -127,7 +130,7 @@ game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
     void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
     return static_cast<game::tasks::CEntityTask *>(msvc6::RTDynamicCast(
-        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1));
+        obj, 0, game::RttiTypes::CPersistence() /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1));
 }
 
 namespace {
@@ -283,7 +286,7 @@ game::simulation::ObjectBase *ISettlerRole::SetAreaWatchFlags(game::simulation::
 /* the team of a player: the dword of the team table 0x8076DC at 4 * player */
 static uint32_t TeamOfPlayer(unsigned player)
 {
-    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x008076DCu + 4u * player));
+    return static_cast<uint32_t>(game::CPlayerManager::Team(static_cast<int>(player)));
 }
 
 /* 0x4530E0 (stdcall, the settler; ret 4; eax = the settler at the ret): bit 28 set, 0x30000 cleared */

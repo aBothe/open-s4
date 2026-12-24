@@ -7,6 +7,7 @@
 #include "s4.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -31,7 +32,7 @@ void CAINearbyCounts::Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_
     const int32_t blockCount = static_cast<int32_t>(list.count);
     for (int32_t k = 0; k < blockCount; ++k) {
         const uint32_t block = (static_cast<uint32_t>(list.cells[k].y) << 6) + static_cast<uint32_t>(list.cells[k].x);
-        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690u + 20u * block);
+        uint32_t oid = game::movement::WalkTables::CellLists()[5u * block].head;
         while (oid != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[oid];
             const uint32_t nibble = obj->FlagClass();

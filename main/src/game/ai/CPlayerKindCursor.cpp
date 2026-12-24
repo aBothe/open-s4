@@ -7,6 +7,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 #include "game/simulation/CSettlers.hpp"
 
 using game::simulation::ObjectFlags;
@@ -30,7 +31,7 @@ bool CountsForKind(uint32_t id)
 /* the word table at 0x732058, index kind + 6 * player: the list head of the kind of the player (0 when none) */
 uint32_t WordHead(uint32_t player, uint32_t kind)
 {
-    return *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (kind + 6u * player));
+    return game::simulation::KindHeadTable::Head(kind, player);
 }
 
 } /* namespace */

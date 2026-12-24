@@ -9,6 +9,7 @@
 #include "util/SAppGlobals.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "util/TSparseMapU8.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -121,7 +122,7 @@ bool SaveGameWriter::SaveWorld()
     if ((arr = game::map::Landscape::Get().StepFlags()) != 0)
         file_->WriteChunk(0xD1, 0, cells, arr, 0);
 
-    void *obj = GAME_VAR(void *, 0x00681CEC);
+    util::TSparseMapU8 *obj = util::TSparseMapU8::IconLayer();
     ((void (CC_THISCALL *)(void *, io::CMapFile *, unsigned))VFUNC(obj, 1))(obj, file_, 0xCC);
     return true;
 }

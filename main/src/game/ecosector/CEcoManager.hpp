@@ -191,10 +191,8 @@ public:
     uint32_t Byte1EOfIndexedEntry() const;               /* 0x4FBD10 (slot 79, ret 0) */
     uint32_t SetByte1EOfIndexedEntry(int32_t value);     /* 0x4FBD20 (slot 80, ret 4): the setter on (value - Byte1EOfIndexedEntry()) */
     uint32_t SetWord20OfIndexedEntry(int32_t value);     /* 0x4FBCE0 (slot 78, ret 4): CEcoSector::StepMode(1, value - Word20OfIndexedEntry()) (mode 1 clamps the word at +0x20 to 5..0x3E7 and to the word at +0x26; returns 1 when it clamps to 5 or 0x3E7, else that bound) */
-    static const uint32_t kSectorChainRecords = 0x009A4690; /* 20-byte records by block sector (by * 64 + bx); the chain head word is at +8 for slot 11 */
     static const uint32_t kSectorChainHeadOffset = 8;      /* slot 11 reads the head id at +8 of the record; 0x51D1E0 reads it at +0 */
     static const uint32_t kVisitorSlot = 10;               /* the visitor's vtable slot called by slot 11 (+0x28) */
-    static const uint32_t kCellEntryWords = 0x0083DC2C;   /* a word per cell (4 bytes apart, index (y << 6) + x): the record id used by Slot2 */
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */

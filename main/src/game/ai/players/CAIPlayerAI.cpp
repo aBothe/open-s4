@@ -272,13 +272,11 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
     }
     player->DtorBody();
 
-    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - 0x007D9074u) / 692;
-    char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(index) * 692u);
-    *reinterpret_cast<int32_t *>(node) = -1;
-    *reinterpret_cast<int32_t *>(node + 4) = CAIPlayerAI::ReleaseHead();
+    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - CAIPlayerAI::kPoolBase) / 692;
+    CAIPlayerAI::PoolPrev(index) = -1;
+    CAIPlayerAI::PoolNext(index) = CAIPlayerAI::ReleaseHead();
     if (CAIPlayerAI::ReleaseHead() >= 0) {
-        char *oldHead = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(CAIPlayerAI::ReleaseHead()) * 692u);
-        *reinterpret_cast<int32_t *>(oldHead) = index;
+        CAIPlayerAI::PoolPrev(CAIPlayerAI::ReleaseHead()) = index;
     }
     CAIPlayerAI::ReleaseHead() = index;
 }
@@ -287,13 +285,11 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
 void CAIPlayerAI::InitPool()
 {
     CAIPlayerAI::ReleaseHead() = 0;
-    int32_t *first = reinterpret_cast<int32_t *>(0x007D9074u);
-    first[0] = -1;
-    first[1] = 1;
+    CAIPlayerAI::PoolPrev(0) = -1;
+    CAIPlayerAI::PoolNext(0) = 1;
     for (int32_t n = 1; n <= 7; ++n) {
-        int32_t *node = reinterpret_cast<int32_t *>(0x007D9074u + static_cast<uintptr_t>(n) * 692u);
-        node[0] = n - 1;
-        node[1] = n + 1;
+        CAIPlayerAI::PoolPrev(n) = n - 1;
+        CAIPlayerAI::PoolNext(n) = n + 1;
     }
     GAME_VAR(int32_t, 0x007DA614u) = 7;
     GAME_VAR(int32_t, 0x007DA618u) = -1;
@@ -516,13 +512,12 @@ void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
     char *object = nullptr;
     const int32_t head = CAIPlayerAI::ReleaseHead();
     if (head >= 0) {
-        char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(head) * 692u);
-        const int32_t next = *reinterpret_cast<int32_t *>(node + 4);
+        const int32_t next = CAIPlayerAI::PoolNext(head);
         CAIPlayerAI::ReleaseHead() = next;
         if (next >= 0) {
-            *reinterpret_cast<int32_t *>(0x007D9074u + static_cast<uintptr_t>(next) * 692u) = -1;
+            CAIPlayerAI::PoolPrev(next) = -1;
         }
-        object = node;
+        object = static_cast<char *>(CAIPlayerAI::PoolObject(head));
     }
 
     void *result = nullptr;

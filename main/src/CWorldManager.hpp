@@ -22,9 +22,9 @@ public:
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
 
-    /* the nine 0x4011B0..0x401530 helpers (cdecl, no argument; plain ret) each store 0 in one global. Guess: they are the
-     * static initialisers of the globals that ReleaseGlobals frees (the same addresses). Static: they touch only globals. */
-    static void ZeroGlobal(uintptr_t addr);
+    /* the last buffer of the release chain, the global at 0x681E50 (a void pointer): ReleaseGlobals frees it in the chain and
+     * the nine 0x4011B0..0x401530 helpers store 0 in their global. The name is a guess; only this class uses it. */
+    static void *&ChainTail() { return GAME_VAR(void *, 0x00681E50); }
 };
 
 void *CC_THISCALL S4R_CWorldManager_DeletingDestructor(CWorldManager *self, uint8_t flags); /* 0x4015B0 */

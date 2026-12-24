@@ -600,7 +600,7 @@ void CC_CDECL S4R_CAIMain_SendKindValue(uint32_t playerValue, uint32_t key, uint
 #define AI_PLAYER_KIND_COUNT_STRIDE 67
 uint32_t CAIMain::PlayerKindCount(uint32_t player, uint32_t kind)
 {
-    return reinterpret_cast<const uint32_t *>(0x0072CDD8)[kind + AI_PLAYER_KIND_COUNT_STRIDE * player];
+    return PlayerKindCounter(kind + AI_PLAYER_KIND_COUNT_STRIDE * player);
 }
 
 /* 0x508EE0 */

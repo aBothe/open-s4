@@ -15,6 +15,7 @@
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
 #include "game/map/TileRecord.hpp"
+#include "game/objects/TypeByteTable.hpp"
 #include "game/map/NeighbourWalk.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -30,6 +31,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/RaceKind.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -361,8 +363,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
     uint32_t group = 1;
     if (mode == 1) {
         const game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-        const int32_t *teams = reinterpret_cast<const int32_t *>(0x008076DCu);
-        if (teams[target->Player()] == teams[settler->Player()])
+        if (game::CPlayerManager::Team(target->Player()) == game::CPlayerManager::Team(settler->Player()))
             group = 2;
     }
 
@@ -442,7 +443,7 @@ static const uint8_t kConvertCaseOfType[28] = {0, 6, 6, 6, 6, 6, 1, 6, 1, 6, 6, 
 static uint8_t *RoleTypeEntry(const game::simulation::ObjectBase *settler)
 {
     const uint32_t index = settler->type + 70u * (settler->playerAndRace & 0x0Fu);
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x0072E148u)) + 44u * index;
+    return reinterpret_cast<uint8_t *>(&game::roles::SettlerTypeEntry::At(index));
 }
 
 /* the word that the entry's pointer at +0x1C points to (read by 0x45C9DD and 0x45CB2C) */
@@ -690,9 +691,9 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             if ((flagGrid[cell] & 1u) != 0) {
                 const uint16_t *tiles = game::map::Landscape::Get().TileIds();
                 const uint16_t tile = tiles[cell];
-                const uint32_t rec0 = game::map::TileRecord::At(tile).Flags();
+                const game::map::TileRecord &rec0 = game::map::TileRecord::At(tile);
                 const uint32_t settlerPlayer = settler->Player();
-                if ((rec0 & 0x0Fu) == settlerPlayer) {
+                if (rec0.OwningPlayer() == settlerPlayer) {
                     const uint32_t settlerByte = settler->playerAndRace;
                     const uint16_t *objectIds = game::map::Landscape::Get().CellWords();
                     const int32_t count = game::roles::settlers::CSoldierRole::GarrisonCount();
@@ -738,7 +739,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
 
                     if (found) {
                         const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[foundId];
-                        const uint8_t classByte = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u))[settler->type];
+                        const uint8_t classByte = game::simulation::TypeByteTable::Entries()[settler->type];
                         const uint32_t objOwner = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
                         const uint8_t allowed = reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(static_cast<uintptr_t>(objOwner))
                                                  ->ReserveClassPlace(static_cast<int32_t>(classByte)) ? 1 : 0;
@@ -791,8 +792,8 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
     {
         const uint32_t entity = event->entity;
         const uint32_t settlerId = settler->id;
-        reinterpret_cast<game::simulation::CSettlers *>(static_cast<uintptr_t>(0x0072C450u))
-            ->Report(static_cast<int>(settlerId), static_cast<int>(entity & 0xFFFFu), static_cast<int>(static_cast<int32_t>(entity) >> 16));
+        game::simulation::CSettlers::Instance()
+            .Report(static_cast<int>(settlerId), static_cast<int>(entity & 0xFFFFu), static_cast<int>(static_cast<int32_t>(entity) >> 16));
         CallReregister(settler);
         settler->RemoveFlag(game::simulation::ObjectFlags::Held);
         settler->AddFlag(game::simulation::ObjectFlags::Visible | game::simulation::ObjectFlags::SettlerGoal);
@@ -930,9 +931,8 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
     const uint16_t tile = posGrid[SoldierCellOf(*reinterpret_cast<const uint32_t *>(&settler->pos))];
     const uint32_t cellRace = game::map::TileRecord::At(tile).OwningPlayer();
     const uint32_t player = settler->Player();
-    const int32_t *teams = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x008076DCu));
     const uint32_t offset = 0x1128u * player;
-    if (teams[player] == teams[cellRace])
+    if (game::CPlayerManager::Team(static_cast<int>(player)) == game::CPlayerManager::Team(static_cast<int>(cellRace)))
         return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
     return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
 }
@@ -1000,8 +1000,8 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             /* the alert of the local player's target, the target's notify */
             if (static_cast<uint32_t>(target->Player()) == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
                 const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(&target->pos);
-                reinterpret_cast<game::AlertSlots *>(static_cast<uintptr_t>(0x007792F8u))
-                    ->Add(static_cast<int32_t>(targetPos & 0xFFFFu), static_cast<int32_t>(targetPos) >> 16);
+                game::AlertSlots::Instance()
+                    .Add(static_cast<int32_t>(targetPos & 0xFFFFu), static_cast<int32_t>(targetPos) >> 16);
             }
             ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(target, 7))(target, dmg, settlerPlayer);
 

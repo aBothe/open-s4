@@ -4,6 +4,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -35,8 +36,6 @@ using game::simulation::CObjectList;
 #define BUILDER_GOAL_WORD         0x95  /* the word of the goal lookup of an object goal (HandleEvent) */
 
 /* the type info of the dynamic_cast of the release: the source and the target type of the manager (RTTI names not known) */
-#define BUILDER_TI_MANAGER_SRC    ((const void *)0x00627AE0)
-#define BUILDER_TI_MANAGER_DST    ((const void *)0x00628928)
 
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -239,7 +238,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        void *cast = CallRtDynamicCast(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
+        void *cast = CallRtDynamicCast(manager, game::RttiTypes::RoleSource(), game::RttiTypes::RoleTarget928());
         if (cast != 0)
             reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(cast)->DecrementCountersOf(settler->id);
     }

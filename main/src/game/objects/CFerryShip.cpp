@@ -7,6 +7,7 @@
  */
 #include "msvc6_stream.h"
 #include "game/CGameClock.hpp"
+#include "game/RttiTypes.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -411,28 +412,25 @@ namespace {
    the target type (IMovingEntity, 0x626D00) and isReference 0 */
 using RtDynamicCastFn = void *(CC_CDECL *)(void *, long, const void *, const void *, int);
 constexpr uintptr_t kRtDynamicCast = 0x005B03B0;
-constexpr uintptr_t kTypeIEntity = 0x00626AD8;
-constexpr uintptr_t kTypeIMovingEntity = 0x00626D00;
 /* the type descriptors of ReleaseUnmarkedEntries (0x466140): the vehicle cast from CVehicle to CWheeler, the settler cast from
    CSettler to CSettler */
-constexpr uintptr_t kTypeCVehicle = 0x0062C198;
 constexpr uintptr_t kTypeCWheeler = 0x0062C1B0;
 constexpr uintptr_t kTypeCSettler = 0x0062A048;
 /* the dword per object key (indexed by the key itself, 4 bytes each) that ApplyEntries reads */
-constexpr uintptr_t kHandleByKey = 0x00738A4C;
-/* ReportSubkindCounts: the counter that gets the count of an entry, by subkind - 4 (subkinds 4 to 63); 0 = none. The table is
-   the original's: the byte index table at 0x466770 and the jump table at 0x46673C, both mapped case by case. */
-constexpr uintptr_t kCounterOfSubkind[0x3C] = {
-    0x00794608, 0x0079460C, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0,
-    0, 0x007945F4, 0x007945F4, 0x007945F4, 0x007945F8, 0x007945F8,
-    0x007945F8, 0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC,
-    0x007945FC, 0x007945FC, 0x007945FC, 0x007945FC, 0x00794600, 0x00794604,
-    0x007945F0, 0x007945EC, 0x007945E8, 0x007945E4, 0x007945E0, 0,
-    0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0x007945FC, 0x007945FC, 0x007945FC,
+/* ReportSubkindCounts: the report word (CFerryShip::ReportWord, index 0 to 11) that gets the count of an entry, by subkind - 4
+   (subkinds 4 to 63); -1 = none. The table is the original's: the byte index table at 0x466770 and the jump table at 0x46673C,
+   both mapped case by case. */
+constexpr int8_t kReportWordOfSubkind[0x3C] = {
+    10, 11, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1,
+    -1, 5, 5, 5, 6, 6,
+    6, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 8, 9,
+    4, 3, 2, 1, 0, -1,
+    -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, 7, 7, 7,
 };
 
 } /* namespace */
@@ -470,7 +468,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         ObjectBase *const vehicleIn = CObjectList::Instance()[entry->objectId];
         ObjectBase *const vehicleCandidate =
             (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
-        void *const wheeler = rtDynamicCast(vehicleCandidate, 0, reinterpret_cast<const void *>(kTypeCVehicle),
+        void *const wheeler = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
                                             reinterpret_cast<const void *>(kTypeCWheeler), 0);
 
         ObjectBase *const settlerIn = CObjectList::Instance()[entry->objectId];
@@ -600,12 +598,12 @@ void game::simulation::CFerryShip::ApplyEntries()
             game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(entry->objectId));
             continue;
         }
-        const uint32_t handle = reinterpret_cast<const uint32_t *>(kHandleByKey)[entry->objectId];
+        const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             continue;
         void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, reinterpret_cast<const void *>(kTypeIEntity),
-            reinterpret_cast<const void *>(kTypeIMovingEntity), 0);
+            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, game::RttiTypes::IEntity(),
+            game::RttiTypes::IMovingEntity(), 0);
         if (object == nullptr)
             continue;
 
@@ -723,9 +721,9 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
         const uint32_t sub = entry->subkind - 4u;
         if (sub >= 0x3Cu)
             continue;
-        const uintptr_t counter = kCounterOfSubkind[sub];
-        if (counter != 0)
-            GAME_VAR(uint32_t, counter) += static_cast<uint32_t>(entry->count);
+        const int reportWord = kReportWordOfSubkind[sub];
+        if (reportWord >= 0)
+            ReportWord(static_cast<unsigned>(reportWord)) += static_cast<uint32_t>(entry->count);
     }
 
     const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
@@ -806,12 +804,12 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         FerryEntry *const entry = first + i;
         if (entry->count <= 0 || entry->flag != 0)
             continue;
-        const uint32_t handle = reinterpret_cast<const uint32_t *>(kHandleByKey)[entry->objectId];
+        const uint32_t handle = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::simulation::CObjectList::Instance()[entry->objectId]));
         if (handle == 0)
             return;
         void *const object = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast)(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, reinterpret_cast<const void *>(kTypeIEntity),
-            reinterpret_cast<const void *>(kTypeIMovingEntity), 0);
+            reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, game::RttiTypes::IEntity(),
+            game::RttiTypes::IMovingEntity(), 0);
         if (object == nullptr) {
             reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, entry->objectId);
         } else {

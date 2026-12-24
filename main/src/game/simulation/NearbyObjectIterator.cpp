@@ -9,6 +9,7 @@
    Bug of the original kept: a chain entry that is not a building (or an empty table entry) is replaced by null, and the flag test
    that follows reads the null pointer at address 0x14 (the access violation the original would also raise). */
 #include "game/simulation/NearbyObjectIterator.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -64,7 +65,7 @@ bool NearbyObjectIterator::Next()
             rangeIndex = k + 1;
             /* the block's sector word: 0x9A4698 + 20 * (y * 64 + x); its first word is the first id of the chain */
             const uint32_t blockIndex = blockX + (blockY << 6);
-            next = *reinterpret_cast<const uint16_t *>(0x009A4698u + blockIndex * 20u);
+            next = game::map::CellObjectRecord::At(blockIndex).firstObjectId;
         }
 
         /* 0x51C7B3: the object of the id; only a building (kind 8) is kept, anything else becomes null (see the file comment) */

@@ -21,6 +21,9 @@ struct SAIIntruderIterator {
     /* 0x509A40 (thiscall, three stack arguments: playerId, kind, value; ret 0xC; returns this in eax). The player id argument is not
        read by the original. */
     SAIIntruderIterator *Init(uint32_t playerId, uint32_t kind, uint32_t value);
+    /* the dword of the table 0x8076DC for the player: the team table of the other code (CPlayerManager::Team), read here as
+       the index of the player's node (0x8078B0 + 32 * index). The name is a guess from the use. */
+    static uint32_t PlayerNodeIndex(uint32_t player) { return reinterpret_cast<const uint32_t *>(0x008076DCu)[player]; }
     /* 0x509A90 (thiscall, one stack argument (the id out pointer); ret 4; returns al): the next object of the scan. Writes the id
        and returns true when one is found; otherwise writes 0 and returns false. */
     bool Next(uint32_t *id);

@@ -662,7 +662,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         const uint32_t entity = ev->entity;
         const int x = static_cast<int>(entity & 0xFFFF);
         const int y = static_cast<int32_t>(entity) >> 16;
-        reinterpret_cast<game::simulation::CSettlers *>(static_cast<uintptr_t>(0x0072C450u))->Report(static_cast<int>(settler->id), x, y);
+        game::simulation::CSettlers::Instance().Report(static_cast<int>(settler->id), x, y);
         reinterpret_cast<game::movement::CWalking *>(settler)->Reregister(); /* 0x526010 */
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
         state = 0x1B;

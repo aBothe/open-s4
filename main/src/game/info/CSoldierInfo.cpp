@@ -11,11 +11,13 @@
    0x004A8FC0. */
 #include "game/objects/ObjectKind.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "game/info/CSoldierInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/CPlayerManager.hpp"
+#include "CInputProcessor.hpp"
 
 using game::simulation::SettlerKind;
 
@@ -42,16 +44,15 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
     void *const vtable = *reinterpret_cast<void *const *>(r);
     ((void (CC_THISCALL *)(void *))reinterpret_cast<void *const *>(vtable)[0])(r);
 
-    const uint32_t begin = *reinterpret_cast<const uint32_t *>(0x00794C0Cu);
-    const uint32_t end = *reinterpret_cast<const uint32_t *>(0x00794C10u);
+    const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
+    const uint16_t *const ids = selection.first;
     uint32_t selectedCount = 0;
-    if (begin != 0u) {
-        selectedCount = static_cast<uint32_t>(static_cast<int32_t>(end - begin) >> 1);
+    if (ids != nullptr) {
+        selectedCount = static_cast<uint32_t>(selection.last - ids);
     }
     /* the original overwrites the flag argument with the count (the stack slot is shared); the event below reads the count */
     (void)flag;
 
-    const uint16_t *ids = reinterpret_cast<const uint16_t *>(begin);
     for (uint32_t i = 0; i < selectedCount; ++i) {
         const uint32_t id = ids[i];
         const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
@@ -77,7 +78,7 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
         }
         uint8_t *const block = r + offset;
         const game::RaceKind edi = object->Race();
-        const uint32_t cap = *reinterpret_cast<const uint8_t *>(0x0072E14Au + 4u * (11u * (type + 70u * static_cast<unsigned>(edi))));
+        const uint32_t cap = game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(edi)).maxHealth;
         uint32_t amount = object->health;
         if (amount > cap) {
             amount = cap;

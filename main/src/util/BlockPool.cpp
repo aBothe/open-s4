@@ -71,7 +71,7 @@ namespace {
 void __attribute__((noinline)) ThrowOverrun(const char *text)
 {
     const char *message = text;
-    msvc6::CxxThrowException(&message, (const void *)0x0060C4C8);
+    msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
     for (;;) {
     } /* not reached */
 }
@@ -83,7 +83,7 @@ namespace {
 void __attribute__((noinline)) ThrowSizesMismatch()
 {
     const char *message = (const char *)0x00626550;
-    msvc6::CxxThrowException(&message, (const void *)0x0060C4C8);
+    msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

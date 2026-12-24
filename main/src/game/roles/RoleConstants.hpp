@@ -17,7 +17,6 @@
 
 /* the goal table at 0x72E148 (guess: no RTTI): 70 entries per settler kind, 44 bytes each; the pointer at +0x1C of an
    entry points to a table of words. GoalTable::Lookup indexes the object at game::roles::GoalTable::Current() with 267 * kind + word. */
-#define ROLE_GOAL_TABLE          0x0072E148
 #define ROLE_GOAL_ENTRY_SIZE     44
 #define ROLE_GOAL_ENTRIES_KIND   70
 #define ROLE_GOAL_PTR_OFFSET     0x1C

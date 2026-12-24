@@ -676,6 +676,8 @@ uint32_t CC_THISCALL S4R_VectorCount420470(void *self); /* 0x420470 */
 uint32_t CC_STDCALL S4R_CallSiteKind427DD0(int32_t x, int32_t row, int32_t player, int32_t kind); /* 0x427DD0 */
 bool CC_STDCALL S4R_RowMaskConflict523020(int32_t x, int32_t y, uint32_t count, const uint32_t *rows, uint32_t mask); /* 0x523020 */
 int32_t CC_STDCALL S4R_SiteSearch428440(int32_t x, int32_t y, int32_t player, int32_t kind, int32_t state); /* 0x428440 */
+/* the result word of the site search (0x428440 writes it; 0x427DD0 and the search at 0x5x reads it). Guess: the name is from the use. */
+inline uint32_t &SiteSearchResultWord() { return *reinterpret_cast<uint32_t *>(0x006E4F7Cu); }
 uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, uint8_t *obj); /* 0x4B1C50 */
 uint8_t *CC_STDCALL S4R_CollectByTable4B0CB0(uint8_t *out, uint8_t *obj); /* 0x4B0CB0 */
 bool CC_STDCALL S4R_MatchTradeSlots4B0F70(uint32_t a1, uint32_t a2); /* 0x4B0F70 (stdcall, ret 8) */

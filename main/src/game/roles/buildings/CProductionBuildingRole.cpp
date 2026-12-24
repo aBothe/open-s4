@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
+#include "game/info/CResourceUpgradeInfo.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/info/CInfoRecord.hpp"
@@ -459,7 +460,7 @@ static_assert(sizeof(StepRecord) == 0x18, "StepRecord is 0x18 bytes");
    unwinding (no catch block), and it is not reproduced. The engine is not checked for null before the send, as in the original. */
 void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
-    game::info::CInfoRecord *info = reinterpret_cast<game::info::CInfoRecord *>(0x00794AB8u);
+    game::info::CInfoRecord *info = &game::info::CResourceUpgradeInfo::Instance();
     info->Reset();
     ProductionMessageRecord &rec = *reinterpret_cast<ProductionMessageRecord *>(info);
     rec.kind = 3;
@@ -479,7 +480,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     StoreItemPairs(listA, listAEnd, reinterpret_cast<ItemPair *>(kPairsListA));
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
-    engine::CEvn_Event ev(type, 0, 0x00794AB8u);
+    engine::CEvn_Event ev(type, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CResourceUpgradeInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -634,8 +635,8 @@ bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
     game::simulation::ObjectBase *building = CObjectList::Instance()[ownerId];
     const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
     const uint16_t tileId = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t record = game::map::TileRecord::At(tileId).SectorDword();
-    CEcoSector *const sector = reinterpret_cast<CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[record >> 16]);
+    const game::map::TileRecord &record = game::map::TileRecord::At(tileId);
+    CEcoSector *const sector = reinterpret_cast<CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[record.EcoSectorIndex()]);
 
     const uint8_t *const list = listC;
     const int32_t count = list != nullptr

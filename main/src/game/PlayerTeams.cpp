@@ -18,9 +18,8 @@ int32_t *TeamCounts()
 /* 0x5183A0 (cdecl; ret 0; eax = 0) */
 uint32_t PlayerTeams::Reset()
 {
-    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x008076C8u));
     for (uint32_t i = 0; i < 0xC2u; ++i)
-        words[i] = 0;
+        Word(i) = 0;
     TeamsOpen() = 1;
     TeamsLocked() = 0;
     return 0;

@@ -13,6 +13,7 @@
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/KeySlot.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerGameData.hpp"
@@ -112,7 +113,7 @@ CEcoSector *CEcoSectorManager::SectorOfIndexOwnedBy(int index, uint32_t owner)
 {
     if (index <= 0)
         return nullptr;
-    CEcoSector *const sector = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+    CEcoSector *const sector = SectorSlot(index);
     if (sector == nullptr || static_cast<uint32_t>(sector->owner) != owner)
         return nullptr;
     return sector;
@@ -129,7 +130,7 @@ CEcoSector *CEcoSectorManager::SectorOfObjectCell(const game::simulation::Object
     const uint32_t index = static_cast<const game::simulation::CBuilding *>(obj)->CellRecordHighWord();
     if (index == 0)
         return nullptr;
-    return reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+    return SectorSlot(index);
 }
 
 /* 0x4A1B00 (cdecl, the good, the change and the sector index; plain ret): the sector of the table entry gets ChangeTransportPriority
@@ -137,7 +138,7 @@ CEcoSector *CEcoSectorManager::SectorOfObjectCell(const game::simulation::Object
    has no null check on the sector (kept). The SEH frame of the original (0x5B61B9) only holds the state word and is not reproduced. */
 void CEcoSectorManager::ChangeTransportPriorityAndNotify(uint32_t good, int32_t change, uint32_t index)
 {
-    CEcoSector *const sector = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[index];
+    CEcoSector *const sector = SectorSlot(index);
     if (sector == nullptr)
         return; /* no sector: no change and no event */
     sector->ChangeTransportPriority(static_cast<game::GoodKind>(good), change);
@@ -411,7 +412,7 @@ void CEcoSectorManager::RemoveSector(int index)
     unsigned owner  = sec->owner;
     unsigned serial = ((SectorSerialView *)sec)->serial;
     ClearSlot(index);
-    reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * owner))->RemoveSlot(static_cast<uint16_t>(index));
+    game::CPlayerManager::GameData(owner).RemoveSlot(static_cast<uint16_t>(index));
     game::ai::CAIMain::Current()->Event(0xE, owner, index, (int)serial); /* the AI manager's slot 11 (0x50B0F0) */
 }
 
@@ -523,8 +524,8 @@ void CEcoSectorManager::RemoveId(int owner, unsigned id)
 void CEcoSectorManager::AbsorbSector(int survivor, int loser)
 {
     flag0 = 0;
-    CEcoSector *const s = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[survivor];
-    CEcoSector *const l = reinterpret_cast<CEcoSector *const *>(0x007798A4u)[loser];
+    CEcoSector *const s = SectorSlot(survivor);
+    CEcoSector *const l = SectorSlot(loser);
     game::ai::CAIMain::Current()->Event(0xF, static_cast<int>(s->owner), survivor, loser);
 
     s->byte14 = static_cast<uint8_t>(s->byte14 + l->byte14);
@@ -541,7 +542,7 @@ void CEcoSectorManager::AbsorbSector(int survivor, int loser)
         const int32_t lv = l->bytes358[i];
         if (lv > sv) {
             const uint32_t slot = (i == 9) ? 0xFu : static_cast<uint32_t>(i);
-            const uint32_t key = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x00627FF8u + 8u * slot));
+            const uint32_t key = game::ecosector::KeySlot::Table()[slot].key;
             s->AddToBytes358(key, lv - sv);
         }
     }
@@ -610,7 +611,7 @@ void CC_THISCALL S4R_CEcoSectorManager_AbsorbSector(CEcoSectorManager *self, int
 /* the object table at 0x738A4C (ObjectBase pointers by index, as the original reads it) */
 static game::simulation::ObjectBase *ObjectTableAt(uint32_t index)
 {
-    return reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+    return game::simulation::CObjectList::Instance()[index];
 }
 
 /* the sub-object at +0x64 of an object: its vtable is called by ReassignSector (the field has no name yet) */
@@ -626,7 +627,7 @@ static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
  * MoveBetweenSectors are members now. No EH frame. */
 void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 {
-    CEcoSector *const *const sectors = reinterpret_cast<CEcoSector *const *>(0x007798A4u);
+    CEcoSector *const *const sectors = &SectorSlot(0);
     const uint32_t owner = (from != 0) ? static_cast<uint32_t>(sectors[from]->owner) : 0u; /* read before the event */
     game::ai::CAIMain::Current()->Event(0xC, cell, from, to);
 
@@ -749,8 +750,7 @@ int CEcoSectorManager::AddSector(int owner)
     void *const block = msvc6::OperatorNew(0x3C8u);
     CEcoSector *const created = static_cast<CEcoSector *>(
         S4R_CEcoSector_Ctor(block, static_cast<uint8_t>(owner), static_cast<uint32_t>(index)));
-    reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * static_cast<uint32_t>(owner)))
-        ->AppendSlot(static_cast<uint16_t>(index));
+    game::CPlayerManager::GameData(owner).AppendSlot(static_cast<uint16_t>(index));
     const int32_t field0C = created->field0C;
     game::ai::CAIMain::Current()->Event(0xD, owner, index, field0C);
     return index;
@@ -899,7 +899,7 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
         }
     }
     for (uint32_t i = 0; i < 10; ++i)
-        to->AddToBytes358(*reinterpret_cast<const uint32_t *>(0x00627FF8u + i * 8), from->bytes358[i]);
+        to->AddToBytes358(game::ecosector::KeySlot::Table()[i].key, from->bytes358[i]);
     for (uint32_t i = 0; from->v398.begin != 0 && i < from->v398.end - from->v398.begin; ++i) {
         const uint8_t amount = reinterpret_cast<const uint8_t *>(from->v388.begin)[i];
         to->AddAmountByKey398(reinterpret_cast<const uint8_t *>(from->v398.begin)[i], amount);

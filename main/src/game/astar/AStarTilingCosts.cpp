@@ -13,6 +13,8 @@
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace game::astar {
 
@@ -46,8 +48,8 @@ inline uint32_t LevelIndex(game::map::MapPosition pos)
 /* the level-bit test of a tile position with the mode mask (0x81FE30) */
 inline bool LevelBitSet(game::map::MapPosition pos)
 {
-    uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
-    return (*reinterpret_cast<uint8_t *>(0x00832829 + LevelIndex(pos) * 2) & mask) != 0;
+    uint8_t mask = static_cast<uint8_t>(AStarTiling::LevelMask());
+    return (game::map::CTiling::BlockFlagByte(LevelIndex(pos) * 2) & mask) != 0;
 }
 
 /* the distance of two tiles (0x518F20): the hex distance of their positions, doubled or halved by the tile's flags */
@@ -81,8 +83,8 @@ int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
     uint32_t index = LevelIndex(pos);
     uint32_t base = *reinterpret_cast<uint32_t *>(0x0081FE0C);
     uint32_t esi = index + base + index * 8;   /* lea ecx,[ecx+eax*8]; esi += ecx */
-    uint32_t word1 = *reinterpret_cast<uint16_t *>(0x00820324 + esi * 2);
-    uint32_t word2 = *reinterpret_cast<uint16_t *>(0x00820324 + index * 9 * 2);
+    uint32_t word1 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[esi]);
+    uint32_t word2 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[index * 9]);
     int diff = static_cast<int>(word2) - static_cast<int>(word1);
     if (diff < 0x30)
         return (diff + 0x10) * d >> 4;
@@ -98,8 +100,8 @@ int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
     if ((TileFlags(b) & 0xF) == mode)
         return d >> 1;
     uint32_t index = LevelIndex(TileRecordPos(b));
-    uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
-    if ((*reinterpret_cast<uint8_t *>(0x00832829 + index * 2) & mask) == 0)
+    uint8_t mask = static_cast<uint8_t>(AStarTiling::LevelMask());
+    if ((game::map::CTiling::BlockFlagByte(index * 2) & mask) == 0)
         return d;
     return d << 1;
 }
@@ -146,7 +148,7 @@ int CC_FASTCALL DirectionCost(unsigned dir, unsigned tile)
     case 3:
         return static_cast<int>(((TileFlags(tile) >> 26) & 1) + 3);
     case 4: {
-        uint32_t goalTile = *reinterpret_cast<uint32_t *>(0x0081FE10);
+        uint32_t goalTile = AStarTiling::GoalTile();
         return ::game::map::TileRecord::At(goalTile).Sector() == ::game::map::TileRecord::At(tile).Sector() ? 5 : 7;
     }
     case 5:

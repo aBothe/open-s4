@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/map/MapSector.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "util/DwordVector.hpp"
 #include "game/CGameType.hpp"
 
@@ -69,13 +70,13 @@ void CAnimalManager::Spawn(int x, int y)
     int cell = (y << 6) + x;
 
     /* the object count of the cell (+6 of its entry) against the land population, times LAND_POP_SCALE */
-    int count = *(uint16_t *)((uint8_t *)CAnimalManager::CellRecordWords() + cell * 20 + 6);
+    int count = game::map::CellObjectRecord::At(cell).count06;
     if (count * LAND_POP_SCALE > landPop)
         return;
 
     const game::map::MapSector *rec = &game::map::MapSector::Table()[cell];
     int mode;
-    if (CAnimalManager::CellRecordWords()[cell * 10] != 0) {
+    if (game::map::CellObjectRecord::At(cell).firstObjectId != 0) {
         mode = MODE_NEAR_OBJECTS;
     } else if (rec->level > MAP_LEVEL_LIMIT) {
         mode = MODE_IN_BLOCK;

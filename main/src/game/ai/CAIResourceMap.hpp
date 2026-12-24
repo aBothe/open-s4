@@ -77,6 +77,10 @@ public:
     static int32_t &WidthCopy() { return GAME_VAR(int32_t, 0x007DA91C); }
     /* 0x7DA918: a word that Init clears; its use is not known */
     static uint16_t &ClearedWord() { return GAME_VAR(uint16_t, 0x007DA918); }
+    /* 0x7DA8D8 + row: the row flag bytes (set by MarkBlock, read and cleared by CountAtOrAbove; the row is the block row) */
+    static uint8_t &RowFlag(uint32_t row) { return reinterpret_cast<uint8_t *>(0x007DA8D8u)[row]; }
+    /* 0x7DA8D8 + 4 * i: the dwords that Init clears (the row flags area, sixteen of them) */
+    static uint32_t &RowFlagDword(uint32_t i) { return reinterpret_cast<uint32_t *>(0x007DA8D8u)[i]; }
 };
 
 }

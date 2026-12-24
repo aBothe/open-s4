@@ -3,6 +3,7 @@
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/objects/CShadowHerb.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -99,7 +100,7 @@ namespace {
    three arguments (the original pushes them and does not pop). */
 void CallFinderSlot3(int32_t x, int32_t y)
 {
-    void *finder = GAME_VAR(void *, 0x0064F0C0);
+    void *finder = game::GoalFinder::Current();
     void **vtbl = *reinterpret_cast<void ***>(finder);
     ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t))(uintptr_t)vtbl[3])(finder, x, y, 1);
 }

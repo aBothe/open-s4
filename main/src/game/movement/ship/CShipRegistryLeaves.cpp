@@ -36,12 +36,13 @@ static uint32_t &Dword(uint32_t addr)
 uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
 {
     uint32_t off = BucketOffset(pos);
-    uint32_t base = 0x009F90B4u + off;
+    const uint32_t index = off >> 4;
+    ShipCellBucket &bucket = TableA()[index];
     for (int slot = 0; slot < 3; slot++) {
-        if (Dword(base + slot * 4) == 0)
-            return (uint32_t *)(uintptr_t)(base + slot * 4);
+        if (bucket.slots[slot] == 0)
+            return &bucket.slots[slot];
     }
-    if (Dword(base + 0xC) != 0)                       /* the bucket's overflow slot is taken */
+    if (bucket.slots[3] != 0)                         /* the bucket's overflow slot is taken */
         return nullptr;
     if (Dword(0x009F8CC0 + off) != 0)                 /* table B: the overflow of this bucket */
         return nullptr;
@@ -51,34 +52,34 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
     if ((int32_t)col > 0) {
         if (Dword(0x009F8CB0 + off) != 0)             /* table B: the overflow of the bucket before */
             return nullptr;
-        if (Dword(0x009F90B0 + off) != 0)             /* table A: the overflow of the bucket before */
+        if (TableA()[index - 1].slots[3] != 0)        /* table A: the overflow of the bucket before */
             return nullptr;
     }
     if ((int32_t)col < 0x3F) {
-        if (Dword(0x009F90D0 + off) != 0)             /* table A: the overflow of the bucket after */
+        if (TableA()[index + 1].slots[3] != 0)        /* table A: the overflow of the bucket after */
             return nullptr;
         if (Dword(0x009F94D0 + off) != 0)             /* table C: the overflow of the bucket after */
             return nullptr;
     }
-    return (uint32_t *)(uintptr_t)(base + 0xC);
+    return &bucket.slots[3];
 }
 
 /* 0x526660 (cdecl, the cell id; returns 1 when removed, else 0): finds the id in its bucket; the slots after it move up */
 int CShipRegistryLeaves::RemoveCell(game::map::MapPosition cell)
 {
-    uint32_t base = 0x009F90B4u + BucketOffset(cell);
+    ShipCellBucket &bucket = TableA()[BucketOffset(cell) >> 4];
     for (int slot = 0; slot < 4; slot++) {
-        uint32_t v = Dword(base + slot * 4);
+        uint32_t v = bucket.slots[slot];
         if (static_cast<int>(v) == static_cast<int>(cell)) {
             int s = slot;
             while (s < 3) {                           /* the next occupied slots move one slot down */
-                uint32_t next = Dword(base + (s + 1) * 4);
+                uint32_t next = bucket.slots[s + 1];
                 if (next == 0)
                     break;
-                Dword(base + s * 4) = next;
+                bucket.slots[s] = next;
                 s++;
             }
-            Dword(base + s * 4) = 0;
+            bucket.slots[s] = 0;
             return 1;
         }
         if (v == 0)
@@ -110,11 +111,10 @@ void CShipRegistryLeaves::ListAppend(uint32_t *list, uint32_t value)
    Returns the number of slots passed (the first free slot's index, or 4). */
 int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target)
 {
-    uint32_t off = ((y << 6) + x) << 4;   /* 0x5264D0: (arg2 << 6) + arg1, arg1 = x (the low part), arg2 = y */
-    uint32_t base = 0x009F90B4u + off;
+    const ShipCellBucket &bucket = TableA()[(y << 6) + x];   /* 0x5264D0: (arg2 << 6) + arg1, arg1 = x (the low part), arg2 = y */
     int i = 0;
     for (; i < 4; i++) {
-        uint32_t cell = Dword(base + i * 4);
+        uint32_t cell = bucket.slots[i];
         if (cell == 0)
             break;
         int dy = (int)((target >> 16) - (cell >> 16));
@@ -166,10 +166,10 @@ int CShipRegistryLeaves::MinDistanceCode(uint32_t *list, uint32_t target)
    of the position (tables A, B and C, the four slots of each, up to the first free one), then from the previous bucket
    (only when the column is above 0), then the three buckets of the next column (CollectNear at column + 1 for the rows
    row, row - 1 and row + 1, only when the column is below 63). */
-static int CollectFromBucket(uint32_t *list, uint32_t base, uint32_t p)
+static int CollectFromBucket(uint32_t *list, const uint32_t *slots, uint32_t p)
 {
     for (int i = 0; i < 4; i++) {
-        uint32_t cell = *(uint32_t *)(uintptr_t)(base + 4 * i);
+        uint32_t cell = slots[i];
         if (cell == 0)
             break;
         int dy = (int)((p >> 16) - (cell >> 16));
@@ -184,14 +184,15 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
 {
     uint32_t row = p >> 20;
     uint32_t col = (p >> 4) & 0xFFF;
-    uint32_t off = ((row << 6) + col) << 4;
-    CollectFromBucket(list, 0x009F90B4u + off, p);        /* table A, the bucket */
-    CollectFromBucket(list, 0x009F8CB4u + off, p);        /* table B, the bucket */
-    CollectFromBucket(list, 0x009F94B4u + off, p);        /* table C, the bucket */
+    const uint32_t index = (row << 6) + col;
+    const uint32_t off = index << 4;
+    CollectFromBucket(list, TableA()[index].slots, p);    /* table A, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CB4u + off), p);        /* table B, the bucket */
+    CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94B4u + off), p);        /* table C, the bucket */
     if ((int32_t)col > 0) {
-        CollectFromBucket(list, 0x009F90A4u + off, p);    /* table A, the previous bucket */
-        CollectFromBucket(list, 0x009F8CA4u + off, p);    /* table B, the previous bucket */
-        CollectFromBucket(list, 0x009F94A4u + off, p);    /* table C, the previous bucket */
+        CollectFromBucket(list, TableA()[index - 1].slots, p);    /* table A, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F8CA4u + off), p);    /* table B, the previous bucket */
+        CollectFromBucket(list, reinterpret_cast<const uint32_t *>(0x009F94A4u + off), p);    /* table C, the previous bucket */
     }
     if (col < 0x3F) {
         CollectNear(list, col + 1, row, p);

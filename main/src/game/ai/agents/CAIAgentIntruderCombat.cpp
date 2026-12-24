@@ -16,6 +16,7 @@
  * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -185,10 +186,10 @@ static bool IsScanCandidate(uint32_t id, uint32_t value)
     const uint32_t x = packed & 0xFFFF;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     const int32_t stride = game::map::Landscape::Get().Size();
-    const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
+    const uint16_t *const cellTiles = game::map::CTiling::TileIdGrid(0);
     const uint32_t tile = cellTiles[y * stride + static_cast<int32_t>(x)];
-    const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
-    return (record & 0xFFFF) == value;
+    const game::map::TileRecord &record = game::map::TileRecord::At(tile);
+    return static_cast<uint32_t>(record.Sector()) == value;
 }
 
 /* 0x509A90 (thiscall, one stack argument (the id out pointer); ret 4; returns al): Next (see the header). From current the walk
@@ -228,7 +229,7 @@ SAIIntruderIterator *SAIIntruderIterator::Init(uint32_t playerId, uint32_t kind,
 {
         this->kind = kind;
     this->value = value;
-    const uint32_t entry = reinterpret_cast<const uint32_t *>(0x008076DC)[playerId];
+    const uint32_t entry = SAIIntruderIterator::PlayerNodeIndex(playerId);
     uint8_t *const nodeAddr = reinterpret_cast<uint8_t *>(0x008078B0u + entry * 32u);
     this->node = nodeAddr;
     if (*reinterpret_cast<const int32_t *>(nodeAddr) == 0) {

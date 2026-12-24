@@ -23,6 +23,7 @@
 #include "msvc6_msvcp.h"
 #include "msvc6_ehvec.h"
 #include "game/CEndStatistic.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
@@ -113,7 +114,7 @@ void CEndStatistic::Clear()
     game::statistics::CStatistic::Reset();
     gameTime   = 0;
     numPlayers = 0;
-    const char *empty = (const char *)0x006829C4;
+    const char *empty = engine::IGuiEngine::EmptyText();
     mapName.Assign(empty, (unsigned)strlen(empty));
     hasGameInfo = 0;
     gameInfo    = 0;

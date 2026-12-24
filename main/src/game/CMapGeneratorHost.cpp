@@ -5,6 +5,7 @@
  */
 
 #include "game/movement/WalkTables.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "game/CMapGeneratorHost.hpp"
@@ -70,7 +71,7 @@ void CMapGeneratorHost::MarkCellsByKindTable()
     for (int32_t i = 0; i < count08; ++i) {
         SetVerticalNibble(i);
         const uint8_t kind = *kinds;
-        if ((GAME_VAR(uint8_t, 0x00681CF8u + kind) & 0x10) != 0)
+        if ((game::map::Landscape::KindFlags(kind) & 0x10) != 0)
             *marks |= 1;
         kinds += 4;
         marks += 4;

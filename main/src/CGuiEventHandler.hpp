@@ -69,6 +69,10 @@ public:
     static void ShakeTooltip();
     /* the tooltip shake's countdown (0x66197C): ShakeTooltip counts it down and restarts it at 3 */
     static int32_t &TooltipShakeCounter() { return GAME_VAR(int32_t, 0x0066197C); }
+    /* the tooltip shake's direction flag at 0xA30E2E (name is a guess from the use: toggled by ShakeTooltip) */
+    static uint8_t &TooltipShakeFlag() { return GAME_VAR(uint8_t, 0x00A30E2E); }
+    /* the bar blink's image flag at 0xA18276 (name is a guess from the use: toggled by the bar blink) */
+    static uint8_t &BarBlinkFlag() { return GAME_VAR(uint8_t, 0x00A18276); }
     /* the bar blink's countdown (0x661780): the blink of the bar dialog restarts it at 5 */
     static int32_t &BarBlinkCounter() { return GAME_VAR(int32_t, 0x00661780); }
     /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */

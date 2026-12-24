@@ -234,9 +234,9 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
                 const uint16_t *grid = game::map::Landscape::Get().TileIds();
                 const uint32_t idField = grid[fy * width + fx];
                 const uint32_t idSettler = grid[sy * width + sx];
-                const uint32_t keyField = game::map::TileRecord::At(idField).SectorDword();
-                const uint32_t keySettler = game::map::TileRecord::At(idSettler).SectorDword();
-                if (((keyField ^ keySettler) & 0xFFFFu) != 0) {
+                const game::map::TileRecord &fieldRecord = game::map::TileRecord::At(idField);
+                const game::map::TileRecord &settlerRecord = game::map::TileRecord::At(idSettler);
+                if (fieldRecord.Sector() != settlerRecord.Sector()) {
                     owner->field70 = static_cast<int32_t>(settlerPos);
                 } else {
                     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;

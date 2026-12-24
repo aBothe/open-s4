@@ -15,6 +15,7 @@
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
 #include "game/simulation/CObjectList.hpp"
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -113,9 +114,9 @@ void CAITaskForceSquad::ClearMembers()
    __RTDynamicCast call (object, 0, IEntity-side type 0x626AD8, target type 0x626D00, 0); the sub-object at +0x54 is not named. */
 uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
 {
-    void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[memberId];
+    void *const object = game::simulation::CObjectList::Instance()[memberId];
     void *const cast = msvc6::RTDynamicCast(
-        object, 0, reinterpret_cast<const void *>(0x00626AD8u), reinterpret_cast<const void *>(0x00626D00u), 0);
+        object, 0, game::RttiTypes::IEntity(), game::RttiTypes::IMovingEntity(), 0);
     if (cast == nullptr)
         return 0;
     void *const sub = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(cast) + 0x54);

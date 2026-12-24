@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
+#include "engine/bbsupport/CBBException.hpp"
 #include "msvc6_vector.h"
 #include "msvc6_deque.h"
 #include "game/tasks/CEntityEvent.hpp"
@@ -87,7 +88,7 @@ CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
     if (version != 1u) {
         uint32_t exc = 0;
         S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc)); /* 0x404200 */
-        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650u));
+        msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
     }
     stream >> &event;
     stream >> &type;

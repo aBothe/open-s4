@@ -32,6 +32,9 @@ struct VehicleTypeData {
     uint32_t ownerRef50;     /* +0x50: the reference FindOwnedNeighbour matches */
     uint32_t ammoCapacity54; /* +0x54: the cap of CVehicle::ammoCount */
     uint8_t  pad58[0x5C - 0x58];
+
+    /* the type table at 0x7320C8 (92-byte records; index = word0C + 6 * race). Guess: the table is filled by CVehicleInfoMgr::Init. */
+    static VehicleTypeData &At(uint32_t index) { return reinterpret_cast<VehicleTypeData *>(0x007320C8)[index]; }
 };
 static_assert(sizeof(VehicleTypeData) == 0x5C, "the type table entries are 0x5C bytes");
 static_assert(offsetof(VehicleTypeData, byte04) == 0x04, "byte04");

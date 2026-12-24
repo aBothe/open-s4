@@ -20,6 +20,26 @@ public:
     /* 0x518730 (cdecl, four arguments: the start, the goal and the mode flags as packed positions, the result buffer; ret 0):
        the path search. Returns nonzero when a path is found. */
     static int FindPath(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *result, unsigned flags);
+
+    /* the path search's state at fixed addresses (the literal translation keeps them there; the names are guesses from the uses) */
+    /* 0x81FE08: the cost callback of the mode (the function address; the names are guesses from the uses) */
+    static uint32_t &ModeCostFn() { return GAME_VAR(uint32_t, 0x0081FE08u); }
+    /* 0x81FE10: the goal tile (the tile index of the goal, read by the costs and the path callbacks) */
+    static uint32_t &GoalTile() { return GAME_VAR(uint32_t, 0x0081FE10u); }
+    /* 0x81FE18: the path callback of the mode (the function address; the end-of-search and path builders are called through it) */
+    static uint32_t &ModePathFn() { return GAME_VAR(uint32_t, 0x0081FE18u); }
+    /* 0x81FE1C: the mode slot (a dword: the mode code stores the mask or the level word here) */
+    static uint32_t &ModeSlot() { return GAME_VAR(uint32_t, 0x0081FE1Cu); }
+    /* 0x81FE20: the address of the mode slot 0x81FE1C (a pointer, stored by the mode code) */
+    static uint32_t &ModeSlotPointer() { return GAME_VAR(uint32_t, 0x0081FE20u); }
+    /* 0x81FE24: the distance callback of the mode (the function address) */
+    static uint32_t &ModeDistanceFn() { return GAME_VAR(uint32_t, 0x0081FE24u); }
+    /* 0x81FE2C: the goal position as a packed position */
+    static uint32_t &GoalPosition() { return GAME_VAR(uint32_t, 0x0081FE2Cu); }
+    /* 0x81FE30: the level-bit mask of the mode (stored as a dword; the level tests read its low byte) */
+    static uint32_t &LevelMask() { return GAME_VAR(uint32_t, 0x0081FE30u); }
+    /* 0x81FE38: the start tile */
+    static uint32_t &StartTile() { return GAME_VAR(uint32_t, 0x0081FE38u); }
 };
 
 /* 0x519F80 (cdecl, four arguments: the start, the goal, the callback (stdcall, ret 8, x and y), the flags; ret 0): the path search,

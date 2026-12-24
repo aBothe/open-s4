@@ -3,10 +3,13 @@
    current dialog (0x7B774C) is CStateMainMenu::CurrentDialog. The GUI engine is GuiEngine2 (IGuiEngine); texts come from CTextManager. */
 #include "s4.h"
 #include "game/GuiRefresh.hpp"
+#include "game/GuiStrings.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameType.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/info/CInfoExchangeInt.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
 
@@ -16,10 +19,10 @@ using game::states::addons::CStateMDRandomMapParameters;
 namespace {
 
 /* the mode of the exchange texts (0x7940E8): set to 1 by CInfoExchangeInt */
-int ExchangeMode() { return GAME_VAR(int, 0x007940E8); }
+int ExchangeMode() { return static_cast<int>(game::info::CInfoExchangeInt::Instance().exchangeFlag); }
 
-/* the selected flag of dialog 0 (0x7B874C): not named, set elsewhere */
-int &DialogZeroFlag() { return GAME_VAR(int, 0x007B874C); }
+/* the selected flag of dialog 0 (0x7B874C, CGameSettings::ChosenAILevel: the name is a guess from the menus): not named, set elsewhere */
+int &DialogZeroFlag() { return game::CGameSettings::ChosenAILevel(); }
 
 } /* namespace */
 
@@ -86,9 +89,9 @@ void CC_CDECL S4R_RefreshPlayerTeamLabels(void)
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const int dialog = CStateMainMenu::CurrentDialog();
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96C), CStateMDRandomMapParameters::Players());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
     gui->SetText(dialog, 0x98B, buf);
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96C), CStateMDRandomMapParameters::Teams());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
     gui->SetText(dialog, 0x98F, buf);
 }
 
@@ -100,9 +103,9 @@ void CC_CDECL S4R_RefreshRandomMapCounts(void)
         CStateMDRandomMapParameters::Teams() = CStateMDRandomMapParameters::Players();
     char buf[0x100];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96C), CStateMDRandomMapParameters::Players());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Players());
     gui->SetText(CStateMainMenu::CurrentDialog(), 0x7C7, buf);
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96C), CStateMDRandomMapParameters::Teams());
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentD(), CStateMDRandomMapParameters::Teams());
     gui->SetText(CStateMainMenu::CurrentDialog(), 0x7CD, buf);
     const bool cycleA = CStateMDRandomMapParameters::CycleA() != 0;
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7C8, cycleA);
@@ -123,10 +126,10 @@ void CC_CDECL S4R_SetCountText(int ctrl, int value)
         if (value < 100)
             winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), value);
         else
-            winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00654EDC), reinterpret_cast<const char *>(0x00661574));
+            winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), reinterpret_cast<const char *>(0x00661574));
         visible = true;
     } else {
-        winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00654EDC), reinterpret_cast<const char *>(0x00661570));
+        winapi::user32::wsprintfA(buf, game::GuiStrings::PercentS(), game::GuiStrings::Zero());
         visible = false;
     }
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();

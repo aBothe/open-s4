@@ -15,6 +15,7 @@
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CMushroom.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -247,7 +248,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         fields.cellX = -1;
         fields.cellY = -1;
         const int kind = static_cast<int>(settler->Player());
-        void *manager = *reinterpret_cast<void **>(0x0064F0C0u);
+        void *manager = game::GoalFinder::Current();
         ((void (CC_THISCALL *)(void *, int, int, int))VFUNC(manager, 4))(
             manager, settler->pos.X(), settler->pos.Y(), kind);
         ReleaseStep(settler);

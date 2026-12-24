@@ -29,11 +29,14 @@
  */
 #include "game/ai/AIMaskTables.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/objects/TypeByteTable.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CSettler.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/CGameType.hpp"
@@ -114,12 +117,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     SetRace(static_cast<game::RaceKind>(::game::CPlayerManager::Info(player).race));
     const game::RaceKind nibble = Race();
 
-    unsigned healthIndex = 11u * subType + 770u * static_cast<unsigned>(nibble);
-    health = *(uint8_t *)(0x0072E14A + healthIndex * 4);
+    health = game::roles::SettlerTypeEntry::At(subType + 70u * static_cast<unsigned>(nibble)).maxHealth;
 
     RemoveFlag(ObjectFlags::Bit11 | ObjectFlags::Selectable);
     AddFlag(ObjectFlags::Visible | ObjectFlags::Working | ObjectFlags::Bit25);
-    AddFlag(static_cast<ObjectFlags>(*(uint8_t *)(0x0072E0B4 + subType)));
+    AddFlag(static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[subType]));
 
     if (FlagClass() == 0) {
         unsigned cell = CellIndex();
@@ -408,15 +410,11 @@ int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *
     return result;
 }
 
-/* the health cap table (0x72E14A): 4 bytes per entry, read by HealthCap and CreateAndPlace */
-#define CSETTLER_HEALTH_CAP_TABLE  0x0072E14Au
-
 /* 0x454810 (thiscall, no arguments; ret 0; virtual slot 11): the health cap of the settler's type (see CSettler.hpp) */
 uint8_t game::simulation::CSettler::HealthCap()
 {
     const game::RaceKind nibble = Race();
-    const unsigned entry = 11u * this->type + 770u * static_cast<unsigned>(nibble);
-    return *reinterpret_cast<const uint8_t *>(CSETTLER_HEALTH_CAP_TABLE + entry * 4u);
+    return game::roles::SettlerTypeEntry::At(this->type + 70u * static_cast<unsigned>(nibble)).maxHealth;
 }
 
 int32_t CC_THISCALL S4R_CSettler_HealthCap(game::simulation::CSettler *self)
@@ -665,16 +663,10 @@ void CSettler::Write(msvc6::OStream &stream)
 }
 
 namespace {
-/* a dword of a player record: the player records (0x30 bytes each) start at the table address given */
-inline uint32_t PlayerRecordDword(uintptr_t table, uint32_t player)
-{
-    return *reinterpret_cast<const uint32_t *>(table + player * 0x30u);
-}
-
 /* the team of a player (the dword table at 0x8076DC) */
 inline int32_t TeamOf(uint32_t player)
 {
-    return reinterpret_cast<const int32_t *>(0x008076DCu)[player];
+    return game::CPlayerManager::Team(static_cast<int>(player));
 }
 
 /* the player mask of a player (the dword table at 0x807700) */
@@ -715,7 +707,7 @@ uintptr_t *CSettler::FillDrawRecord()
 
     if (HasFlag(ObjectFlags::AreaWatchOff)) {
         if (TeamOf(static_cast<uint32_t>(local)) == TeamOf(owner)) {
-            playerDword = PlayerRecordDword(0x007D19C4u, owner);
+            playerDword = game::info::CPlayerInfo::Record(static_cast<int>(owner)).colour;
             job = gfxJob;
             drawFrame = frame;
         } else {
@@ -727,8 +719,8 @@ uintptr_t *CSettler::FillDrawRecord()
             const uint32_t cellOwner = game::map::TileRecord::At(tile).OwningPlayer();
             const bool unowned = cellOwner == 0;
             const uint32_t idx = unowned ? static_cast<uint32_t>(local) : cellOwner;
-            playerDword = PlayerRecordDword(0x007D19C4u, idx);
-            race = static_cast<int32_t>(PlayerRecordDword(0x007D19B4u, idx));
+            playerDword = game::info::CPlayerInfo::Record(static_cast<int>(idx)).colour;
+            race = game::info::CPlayerInfo::Record(static_cast<int>(idx)).race;
             job = gfxJob;
             drawFrame = frame;
 
@@ -780,7 +772,7 @@ uintptr_t *CSettler::FillDrawRecord()
         }
         if (!caseDone)
             job = gfxJob;                         /* 0x4542CE: the default, the word +0x26 */
-        playerDword = PlayerRecordDword(0x007D19C4u, owner);
+        playerDword = game::info::CPlayerInfo::Record(static_cast<int>(owner)).colour;
         drawFrame = frame;
     }
 

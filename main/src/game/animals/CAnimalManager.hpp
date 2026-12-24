@@ -17,8 +17,6 @@ public:
     static CAnimalManager &Instance() { return GAME_VAR(CAnimalManager, 0x0068CDB8); } /* the object at 0x68CDB8 (g_animals; its first member is the pool) */
     /* the map level table at 0x86ADBC: a byte per cell (64 wide in the view spawns); above 100 takes a view spawn */
     static uint8_t *MapLevel() { return reinterpret_cast<uint8_t *>(0x0086ADBC); }
-    /* 0x9A4698: the 0x14-byte entries per cell (20 bytes, the cell index times 20); the object id is the first short */
-    static uint16_t *CellRecordWords() { return reinterpret_cast<uint16_t *>(0x009A4698); }
     /* 0x68C9A4: the animal kinds, 0x28 bytes each (count at +0x10, limit at +0x18) */
     static uint8_t *KindRecords() { return reinterpret_cast<uint8_t *>(0x0068C9A4); }
     /* 0x4157E0 (fastcall): frees the quota object and the two lists (17 entries each, +0x60 and +0xA4) */

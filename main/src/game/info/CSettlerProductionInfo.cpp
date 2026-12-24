@@ -13,6 +13,7 @@
 #include "game/info/CSettlerProductionInfo.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "CInputProcessor.hpp"
@@ -67,8 +68,7 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
             DwordAt(block, 0x00) = key;
             DwordAt(block, 0x04) = *reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::Instance()) + 4u * (a + key));
             DwordAt(block, 0x08) = static_cast<uint32_t>(CallObjectGetter(0x0049BEB0u, object, key));
-            const uint32_t kindIndex = 11u * (key + 70u * c);
-            const uint32_t kind = *reinterpret_cast<const uint8_t *>(0x0072E14Du + 4u * kindIndex);
+            const uint32_t kind = game::roles::SettlerTypeEntry::At(key + 70u * c).sectorGoal;
             const int32_t sum = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, kind));
             block[0x0C] = sum > 0 ? 1 : 0;
             DwordAt(block, 0x10) = static_cast<uint32_t>(sum);

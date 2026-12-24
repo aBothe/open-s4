@@ -35,6 +35,8 @@ public:
     uint32_t OwningPlayer() const { return flags_ & 0xF; }
     /* the number of cells of the tile, 0 to 256 */
     uint32_t CellCount() const { return (flags_ >> 13) & 0x1FF; }
+    /* sets the cell count (flag bits 13..21), keeps the other flags */
+    void SetCellCount(uint32_t count) { flags_ = (flags_ & 0xFFC01FFFu) | ((count & 0x1FFu) << 13); }
     /* the dword at +0x04 as the callers outside game\map read it: the sector in the low half, the eco sector in the high half */
     uint32_t SectorDword() const { return *reinterpret_cast<const uint32_t *>(&sector_); }
     uint32_t SectorKey() const { return sector_; }
@@ -64,6 +66,12 @@ public:
     /* the position as the raw dword at +0x08 (the packed (y << 16) + x of MapPosition), for the readers that take it whole */
     uint32_t RawPosition() const { return *reinterpret_cast<const uint32_t *>(&pos_); }
     void SetRawPosition(uint32_t raw) { *reinterpret_cast<uint32_t *>(&pos_) = raw; }
+    /* the free-list links of a free record (0x51E710, 0x51E790, 0x51E920): the dword at +4 is the id of the previous free record,
+       the dword at +8 the id of the next one (9 and 0x7FFF end the list). They share the storage of the sector and the position. */
+    uint32_t FreePrevId() const { return *reinterpret_cast<const uint32_t *>(&sector_); }
+    void SetFreePrevId(uint32_t id) { *reinterpret_cast<uint32_t *>(&sector_) = id; }
+    uint32_t FreeNextId() const { return RawPosition(); }
+    void SetFreeNextId(uint32_t id) { SetRawPosition(id); }
 
     /* writers used by CTilingBlock::Publish: the flags (+0x00) and the position (+0x08) of the tile */
     void SetFlags(uint32_t flags) { flags_ = flags; }

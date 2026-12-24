@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "game/map/Landscape.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameType.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -143,7 +144,6 @@ namespace {
 
 /* the object table 0x738A4C: one pointer per object id. The fields read here, all of the original's records: byte +0xA (the
    class), word +0xC (the kind), dword +0x14 (flags), byte +0x44 (a flag byte). */
-constexpr uintptr_t kObjectTable = 0x00738A4Cu;
 constexpr uint32_t kObjClassOffset = 0xA;
 constexpr uint32_t kObjKindOffset = 0xC;
 constexpr uint32_t kObjFlagsOffset = 0x14;
@@ -151,7 +151,7 @@ constexpr uint32_t kObjByte44Offset = 0x44;
 
 const uint8_t *ObjectRecord(uint32_t id)
 {
-    return reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+    return static_cast<const uint8_t *>(static_cast<const void *>(game::simulation::CObjectList::Instance()[id]));
 }
 
 uint8_t ObjClass(const uint8_t *rec)

@@ -25,13 +25,14 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace {
 
 /* the word of the influence table at 0x820324 (nine words per block of 16 by 16 cells) */
 uint16_t InfluenceWord(int32_t index)
 {
-    return reinterpret_cast<const uint16_t *>(0x00820324)[index];
+    return static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[index]);
 }
 
 } /* namespace */

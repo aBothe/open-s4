@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
+#include "game/net/CNet_Event.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/states/CStateGame.hpp"
@@ -339,7 +340,7 @@ uint32_t CGameHost::QueueEvent(CEvn_Logic *ev)
        hands node + 8 to the message stacks. The copy's vtable is S4_Main's own 0x603F70. */
     static_assert(sizeof(CEvn_Logic) == sizeof(node->event), "the queued event is 0x20 bytes");
     __builtin_memcpy(node->event, ev, sizeof(node->event));
-    *reinterpret_cast<uint32_t *>(node->event) = 0x00603F70u;
+    *reinterpret_cast<uint32_t *>(node->event) = game::net::CNet_Event::kVtable;
     const uint32_t count = queueCount + 1u;
     queueCount = count;
     return (count & 0xFFFFFF00u) | 1u;

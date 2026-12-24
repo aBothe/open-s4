@@ -72,6 +72,8 @@ public:
     /* 0x508EE0 (cdecl, two arguments: the player, the kind; ret 0): the counter of the kind for the player, the dword at
      * 0x72CDD8 + (kind + 67 * player) * 4 (the table's owner is not named). Static: it does not use this. */
     static uint32_t PlayerKindCount(uint32_t player, uint32_t kind);
+    /* the counter at index (kind + 67 * player; the dword table at 0x72CDD8, one dword per index; the owner is not named) */
+    static const uint32_t &PlayerKindCounter(uint32_t index) { return reinterpret_cast<const uint32_t *>(0x0072CDD8)[index]; }
     /* 0x50E9A0 (cdecl, four arguments: x, y, from, to; ret 0): the event 2 move of the cell weights (the body is in CAIMain.cpp,
      * with TransferCellWeight's comment). Static: it does not use this. */
     static void TransferCellWeight(int x, int y, int from, int to);

@@ -56,6 +56,9 @@ struct BlockPool {
        game throws the const char * "Block tail has been overrun.", throw info 0x60C4C8) and the header dword 0xBBBBBBBB (else
        "Block header has been overrun."). The twin of Mark. */
     void Unmark(void **local) __attribute__((noinline));
+
+    /* 0x60C4C8: the throw info of a const char * exception (the "Sizes mismatch." and the block overrun messages) */
+    static const void *ConstCharThrowInfo() { return reinterpret_cast<const void *>(0x0060C4C8u); }
 };
 
 static_assert(sizeof(BlockPool) == 0x18, "pool size");

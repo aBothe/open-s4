@@ -17,6 +17,9 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/map/CTiling.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "util/SoldierWatch.hpp"
 
 using game::simulation::SettlerKind;
@@ -185,8 +188,7 @@ bool CWarriorBehavior::InReach(game::simulation::ObjectBase *settler, uint32_t t
 bool CWarriorBehavior::BlockFlagForPlayer(const game::simulation::ObjectBase *obj)
 {
     const uint32_t index = static_cast<uint32_t>(obj->pos.BlockX()) + (static_cast<uint32_t>(obj->pos.BlockY()) << 6);
-    const uint32_t address = 0x00832829u + index * 2u;
-    const uint8_t blockByte = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address));
+    const uint8_t blockByte = game::map::CTiling::BlockFlagByte(index * 2u);
     const uint8_t playerMask = static_cast<uint8_t>(game::ai::AIMaskTables::SearchMasks()[obj->Player()]);
     return (blockByte & playerMask) != 0;
 }
@@ -199,10 +201,9 @@ bool CWarriorBehavior::BlockInfluenceAboveTeam(const game::simulation::ObjectBas
 {
     const uint32_t block = static_cast<uint32_t>(obj->pos.BlockX()) + (static_cast<uint32_t>(obj->pos.BlockY()) << 6);
     const uint32_t cell = block * 9u;
-    const uint32_t team = reinterpret_cast<const uint32_t *>(0x008076DCu)[obj->Player()];
-    const uint16_t *influence = reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x00820324u));
-    const int32_t own = influence[cell];
-    const int32_t other = influence[cell + team];
+    const uint32_t team = static_cast<uint32_t>(game::CPlayerManager::Team(static_cast<int>(obj->Player())));
+    const int32_t own = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[cell]);
+    const int32_t other = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[cell + team]);
     return own - other > 0;
 }
 

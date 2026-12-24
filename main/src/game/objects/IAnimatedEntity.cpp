@@ -3,6 +3,7 @@
  * @brief IAnimatedEntity (IAnimatedEntity.hpp): the scalar deleting destructor of the animated entity's interface part (0x40D8F0).
  */
 #include "s4.h"
+#include "game/RttiTypes.hpp"
 #include "game/objects/IAnimatedEntity.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -66,7 +67,7 @@ void IAnimatedEntity::LoadBase(void *stream)
         struct {
             void *vtbl;
         } exception = {INVALID_MAP_EXCEPTION_VTBL};
-        CXX_THROW_CALL(&exception, INVALID_MAP_EXCEPTION_INFO);
+        CXX_THROW_CALL(&exception, engine::bbsupport::CBBException::ThrowInfo());
     }
 
     int16_t shortValue = 0;
@@ -86,7 +87,7 @@ void IAnimatedEntity::LoadBase(void *stream)
         void *const object = S4R_PersistenceRegistry_ReadObject(&in);
         /* __RTDynamicCast (cdecl): the object, offset 0, source 0x626890, target 0x626B30 (the record type), isReference 1 */
         void *const record = msvc6::RTDynamicCast(
-            object, 0, reinterpret_cast<const void *>(0x00626890u), reinterpret_cast<const void *>(0x00626B30u), 1);
+            object, 0, game::RttiTypes::CPersistence(), reinterpret_cast<const void *>(0x00626B30u), 1);
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
         game::tasks::CEntityEvent::InsertN(
             *reinterpret_cast<msvc6::Vector<game::tasks::CEntityEvent> *>(&tail.recordsAllocator),

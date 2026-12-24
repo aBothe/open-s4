@@ -14,6 +14,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 #include "game/simulation/CSettlers.hpp"
 
 namespace game::ai::players {
@@ -47,7 +48,7 @@ int32_t CAIFreeObjectChain::FirstMatching(int32_t id)
    0x732058 is the first id, walked by FirstMatching */
 uint32_t CAIFreeObjectChain::FirstOfPlayerValue(uint32_t player, uint32_t value)
 {
-    const uint16_t head = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (value + 6u * player));
+    const uint16_t head = game::simulation::KindHeadTable::Head(value, player);
     return static_cast<uint32_t>(FirstMatching(static_cast<int32_t>(head)));
 }
 

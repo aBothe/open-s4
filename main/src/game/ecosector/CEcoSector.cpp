@@ -8,6 +8,7 @@
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -196,18 +197,18 @@ void CEcoSector::AddToWord24(int index, int amount)
    slot; a value of -1 gives 0, otherwise the signed byte at +0x2A9 + slot of this sector. */
 int32_t CEcoSector::KeyValueByte(uint32_t key)
 {
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFE0);
+    const SectorKeyEntry *const table = KeyValueTable();
     uint32_t index = 0;
-    if (table[0] != 0) {
+    if (table[0].key != 0) {
         for (;;) {
-            if (table[index * 2] == key)
+            if (table[index].key == key)
                 break;
             ++index;
-            if (table[index * 2] == 0)
+            if (table[index].key == 0)
                 break;
         }
     }
-    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    const int32_t slot = static_cast<int32_t>(table[index].slot);
     if (slot == -1)
         return 0;
     return bytes2A9[slot];
@@ -246,23 +247,23 @@ int32_t CEcoSector::ClampStep(uint32_t word, int32_t byteValue, int32_t amount)
 
 int32_t CEcoSector::KeyedSectorByte(uint32_t key, int32_t value)
 {
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFB0);
-    uint32_t lastKey = table[0];
+    const SectorKeyEntry *const table = KeyedSectorTable();
+    uint32_t lastKey = table[0].key;
     uint32_t index = 0;
     if (lastKey != 0) {
         for (;;) {
             if (lastKey == key)
                 break;
             ++index;
-            lastKey = table[index * 2];
+            lastKey = table[index].key;
             if (lastKey == 0)
                 break;
         }
     }
-    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    const int32_t slot = static_cast<int32_t>(table[index].slot);
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
-    const uint32_t word = reinterpret_cast<const uint32_t *>(0x0072CDD8)[67 * static_cast<uint32_t>(owner) + table[index * 2]];
+    const uint32_t word = game::ai::CAIMain::PlayerKindCounter(67 * static_cast<uint32_t>(owner) + table[index].key);
     int8_t *const byteSlot = bytes2A4 + slot;
     const int32_t result = ClampStep(word, *byteSlot, value);
     *byteSlot = static_cast<int8_t>(result);
@@ -311,20 +312,20 @@ void CEcoSector::StepEachSlot()
    signed byte at +0x2A9 + slot and the value; its result is stored as a byte at +0x2A9 + slot and returned in full. */
 int32_t CEcoSector::KeyValueStep(uint32_t key, int32_t value)
 {
-    const uint32_t *const table = reinterpret_cast<const uint32_t *>(0x0064FFE0);
-    uint32_t lastKey = table[0];
+    const SectorKeyEntry *const table = KeyValueTable();
+    uint32_t lastKey = table[0].key;
     uint32_t index = 0;
     if (lastKey != 0) {
         for (;;) {
             if (lastKey == key)
                 break;
             ++index;
-            lastKey = table[index * 2];
+            lastKey = table[index].key;
             if (lastKey == 0)
                 break;
         }
     }
-    const int32_t slot = static_cast<int32_t>(table[index * 2 + 1]);
+    const int32_t slot = static_cast<int32_t>(table[index].slot);
     if (slot == -1)
         return static_cast<int32_t>(lastKey);
     const uint32_t word = Word24(static_cast<int>(key));

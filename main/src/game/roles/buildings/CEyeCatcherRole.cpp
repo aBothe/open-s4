@@ -17,9 +17,6 @@
 #include "game/info/CBuildingInfoEx.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 
-/* the statistics block of slot 22 (0x794648) and its bytes; the names are guesses from the writes */
-#define EYE_STATS_BLOCK      0x00794648u                  /* also the event's lParam */
-
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
@@ -163,7 +160,7 @@ void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
     CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 1));
 
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
-    engine::CEvn_Event ev(eventType, 0u, EYE_STATS_BLOCK);
+    engine::CEvn_Event ev(eventType, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

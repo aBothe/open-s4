@@ -18,6 +18,7 @@
 #include "game/objects/ObjectFlags.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/SpiralSearch.hpp"
@@ -129,8 +130,8 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         const uint32_t owner = static_cast<uint32_t>(settler->Player());
         const int32_t cell = (static_cast<int32_t>(pos) >> 20) * 64 + static_cast<int32_t>((pos >> 4) & 0xFFFu);
         const int32_t team = game::CPlayerManager::Team(static_cast<int>(owner));
-        const uint16_t *words = reinterpret_cast<const uint16_t *>(0x00820324u); /* the array itself (indexed [idx*2 + 0x820324]) */
-        const int32_t diff = static_cast<int32_t>(words[9 * cell]) - static_cast<int32_t>(words[team + 9 * cell]);
+        const int32_t diff = static_cast<int32_t>(static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[9 * cell]))
+                             - static_cast<int32_t>(static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[team + 9 * cell]));
         if (diff > 0) {
             const int32_t found = S4R_AIMapCell_SearchTable807724_51D150(static_cast<int32_t>(pos & 0xFFFFu),
                                                                         static_cast<int32_t>(pos) >> 16, 13, owner);
@@ -320,7 +321,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
         const uint32_t amount = ((seed >> 16) & 7u) + 0xCu;
         if (found->Player() == static_cast<uint32_t>(game::CPlayerManager::LocalPlayer())) {
             const uint32_t foundPos = *reinterpret_cast<const uint32_t *>(&found->pos);
-            reinterpret_cast<game::AlertSlots *>(0x007792F8u)->Add(static_cast<int32_t>(foundPos & 0xFFFFu),
+            game::AlertSlots::Instance().Add(static_cast<int32_t>(foundPos & 0xFFFFu),
                                                                     static_cast<int32_t>(foundPos) >> 16);
         }
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(found, 8))(found, amount);

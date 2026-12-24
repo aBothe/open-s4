@@ -38,6 +38,7 @@
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/map/MapPosition.hpp"
@@ -51,6 +52,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/CGameClock.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/BlockList.hpp"
@@ -165,7 +167,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
             } else if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector() == sector) {
                 if (game::buildings::CBuildingLists::Instance().FindSite427610(
                         x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > 0) {
-                    void *const finder = GAME_VAR(void *, 0x0064F0C0);
+                    void *const finder = game::GoalFinder::Current();
                     if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(finder, 5))(
                             finder, *reinterpret_cast<const int32_t *>(&player), x, y) != 0) {
                         if (NoObjectNear(x, y))
@@ -1317,7 +1319,7 @@ bool CAIDarkTribe::NoObjectNear(int32_t x, int32_t y)
     const int32_t count = static_cast<int32_t>(list.count);
     for (int32_t k = 0; k < count; ++k) {
         const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
-        uint32_t id = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x009A4698u + 20u * static_cast<uint32_t>(sector)));
+        uint32_t id = game::map::CellObjectRecord::At(static_cast<uint32_t>(sector)).firstObjectId;
         while (id != 0) {
             const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             const uint32_t packed = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);

@@ -3,7 +3,9 @@
    0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6).
    Not rebuilt: see the header. */
 #include "game/CGameClock.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
@@ -17,6 +19,8 @@
 #include "game/states/CStateGame.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/simulation/CLogic.hpp"
 
 using game::simulation::ObjectFlags;
@@ -334,7 +338,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             MushroomExec(obj, 0x1F);
             return;
         }
-        void *mgr = *reinterpret_cast<void **>(0x0064F0C0u);
+        void *mgr = game::GoalFinder::Current();
         void **mvt = *reinterpret_cast<void ***>(mgr);
         const int32_t r = ((int32_t (CC_THISCALL *)(void *, uint32_t))mvt[0])(mgr, obj->id);
         if (r > 0) {
@@ -364,7 +368,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
                 void *sub = table->role;
                 void **svt = *reinterpret_cast<void ***>(sub);
                 ((void (CC_THISCALL *)(void *, void *, int))svt[16])(sub, table, -1);
-                void *mgr = *reinterpret_cast<void **>(0x0064F0C0u);
+                void *mgr = game::GoalFinder::Current();
                 void **mvt = *reinterpret_cast<void ***>(mgr);
                 ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))mvt[1])(mgr, tid, flag);
                 active = 1;
@@ -449,8 +453,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::SetFrameTable(game::simulati
 {
     const game::RaceKind kind = source.Race();
     const uint32_t index = static_cast<unsigned>(kind) * 83u + static_cast<uint32_t>(source.type);
-    const uint32_t tableEntry = 0x0068CFB0u + index * 848u;
-    this->tableEntry = reinterpret_cast<void *>(tableEntry);
+    this->tableEntry = game::roles::buildings::BuildingTypeEntry(index);
     const uint32_t job = soundSlots[2].job;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
     const unsigned frames = S4R_GfxBuildingFrames(gfx, static_cast<int>(kind), job);
@@ -493,7 +496,7 @@ bool game::roles::buildings::CDarkMushroomFarmRole::FlagGate(game::simulation::O
     game::simulation::CBuilding *building = static_cast<game::simulation::CBuilding *>(obj);
     const uint32_t cell = building->FootprintCellIndex();
     const uint8_t *base = game::map::Landscape::Get().CellFlags();
-    const uint32_t *offsets = reinterpret_cast<const uint32_t *>(0x00681E20u);
+    const int *offsets = game::movement::WalkTables::NearOffsets();
     for (int k = 0; k < 6; ++k) {
         const uint8_t *entry = base + offsets[k];
         if ((entry[cell] & 5) == 4)
@@ -511,9 +514,8 @@ bool game::roles::buildings::CDarkMushroomFarmRole::SearchTargetCell(game::simul
     const int32_t race = static_cast<int32_t>(obj->Race());
     const uint8_t *entry = static_cast<const uint8_t *>(tableEntry);
     const int32_t sb = static_cast<int8_t>(entry[0x1DE]);
-    const int32_t rowIndex = 11 * (sb + 70 * race);
-    void *const *recordTable = reinterpret_cast<void *const *>(0x0072E154u);
-    const uint32_t callbackAddr = *static_cast<const uint32_t *>(recordTable[rowIndex]);
+    const uint32_t typeIndex = static_cast<uint32_t>(sb + 70 * race);
+    const uint32_t callbackAddr = *reinterpret_cast<const uint32_t *>(game::roles::SettlerTypeEntry::At(typeIndex).Record());
     if (callbackAddr == 0)
         return false;
 

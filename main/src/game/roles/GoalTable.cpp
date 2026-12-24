@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -25,7 +26,7 @@ int GoalTable::Lookup(GoalTable *self, game::RaceKind kind, unsigned word)
 /* the entry of a settler kind and its word at +0x0C: 70 entries per kind, 44 bytes each */
 uint8_t *GoalTable::Entry(game::RaceKind kind, unsigned word0C)
 {
-    return (uint8_t *)ROLE_GOAL_TABLE + ROLE_GOAL_ENTRY_SIZE * (word0C + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind));
+    return reinterpret_cast<uint8_t *>(&SettlerTypeEntry::At(word0C + ROLE_GOAL_ENTRIES_KIND * static_cast<unsigned>(kind)));
 }
 
 uint16_t GoalTable::Word(uint8_t *entry, int offset)

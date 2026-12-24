@@ -12,8 +12,10 @@
  */
 
 #include "s4.h"
+#include "game/info/CPlayerInfo.hpp"
 #include "lua/LuaCore.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CFogging.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -22,6 +24,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CGameClock.hpp"
 #include "game/statistics/CStatistic.hpp"
 
 #define lua_getparam     lua::GetParam
@@ -86,7 +89,7 @@ int CC_CDECL S4R_LuaGetRecord48(void)
 {
     SLuaHolder *holder = CurrentHolder();
     const int index = IntArg(holder, 1);
-    const int32_t value = GAME_VAR(int32_t, 0x007D19B4u + (uint32_t)index * 48u);
+    const int32_t value = game::info::CPlayerInfo::Record(index).race;
     return PushNumber(holder, (double)value);
 }
 
@@ -142,10 +145,10 @@ int CC_CDECL S4R_LuaSetFlagSlot11(void)
     S4R_LuaCheckArg(holder, 1);
     const int value = (int)lua_tonumber(lua_getparam(1));
 
-    void *object = GAME_VAR(void *, 0x0066063C);
+    game::map::CFogging *const object = game::map::CFogging::Current();
     const uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | (value != 0 ? 1u : 0u);
-    using Slot11 = int(CC_THISCALL *)(void *, uint32_t);
-    void **vtable = *reinterpret_cast<void ***>(object);
+    using Slot11 = int(CC_THISCALL *)(game::map::CFogging *, uint32_t);
+    void **vtable = reinterpret_cast<void **>(object->vtable);
     return reinterpret_cast<Slot11>(vtable[11])(object, flag);
 }
 
@@ -155,8 +158,7 @@ int CC_CDECL S4R_LuaScaledQuotient60(void)
 {
     SLuaHolder *holder = CurrentHolder();
     holder->Select();
-    void *object = GAME_VAR(void *, 0x00A32A04);
-    const int32_t raw = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x20);
+    const int32_t raw = game::CGameClock::Instance().GetTick();
     const double scaled = (double)(uint32_t)raw * (double)GAME_VAR(float, 0x005D6548);
     const int32_t truncated = (int32_t)scaled;
     const int32_t quotient = truncated / 60;

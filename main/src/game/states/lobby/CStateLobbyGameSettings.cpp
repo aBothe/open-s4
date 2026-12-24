@@ -206,7 +206,7 @@ void CStateLobbyGameSettings::Record::Destroy()
  * check (len above npos - 2) cannot fire for this constant. Finally +0x41C8 is cleared. */
 void CStateLobbyGameSettings::ClearTexts()
 {
-    const char *text = reinterpret_cast<const char *>(static_cast<uintptr_t>(0x006829C4u));
+    const char *text = engine::IGuiEngine::EmptyText();
     unsigned len = 0;
     while (text[len] != '\0')
         len++;

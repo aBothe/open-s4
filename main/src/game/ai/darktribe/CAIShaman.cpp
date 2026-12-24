@@ -68,6 +68,7 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/movement/WalkTables.hpp"
 
 using game::simulation::DecoKind;
 
@@ -227,11 +228,9 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
  */
 int32_t CAIShaman::BlockScore(int32_t x, int32_t y)
 {
-    const uint16_t *blockWords = reinterpret_cast<const uint16_t *>(0x00820324);
-
     uint32_t block = static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4));
-    int32_t w1 = blockWords[team + block * 9];
-    int32_t w2 = blockWords[block * 9];
+    int32_t w1 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[team + block * 9]);
+    int32_t w2 = static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[block * 9]);
     int32_t count = S4R_AIMapCell_CandidateSearch_51D1E0(x, y, 0x18, mask, nullptr);
     int32_t bonus = (count > 0) ? 100 : 0;
     return bonus + count * 8 - (w1 - w2);

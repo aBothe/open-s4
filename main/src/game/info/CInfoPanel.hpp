@@ -36,6 +36,27 @@ public:
        with image2 0, and the tooltip ids of the index (the first two dwords of its 20-byte record at 0x6016A4) on it. */
     static void RefreshCountRows();
 
+    /* the record of row k of RefreshCountRows at 0x6019F4 + 12k (guess from the use: the two text controls of the values and the
+       image control); the names are guesses */
+    struct CountRowControls {
+        int32_t ctrlA;     /* +0: gets the value A */
+        int32_t ctrlB;     /* +4: gets the value B */
+        int32_t imageCtrl; /* +8: gets the image */
+
+        static const CountRowControls &At(int32_t k) { return reinterpret_cast<const CountRowControls *>(0x006019F4)[k]; }
+    };
+    /* the value row k of the seven count rows at 0x7949B8 + 12k: the stat index, value A and value B (the names are guesses from the reads) */
+    struct CountRow {
+        int32_t index;  /* +0: the stat index (the first word) */
+        int32_t valueA; /* +4 */
+        int32_t valueB; /* +8 */
+        static CountRow &At(int32_t k) { return reinterpret_cast<CountRow *>(0x007949B8)[k]; }
+    };
+    static_assert(sizeof(CountRow) == 12, "CountRow is a 12-byte row");
+    static_assert(offsetof(CountRow, valueB) == 8, "CountRow::valueB");
+    static_assert(sizeof(CountRowControls) == 12, "CountRowControls is a 12-byte row");
+    static_assert(offsetof(CountRowControls, imageCtrl) == 8, "CountRowControls::imageCtrl");
+
     /* 0x55CD00 (GuiDialogProc of dialog 0x4D, cdecl, three arguments: event, control, param; ret; returns al): false when the event engine
        (0xA32A10) does not exist. Events above 9 return true. 0 (open): RefreshTexts and RefreshCountRows. 1 (hover): GuiSound 1 when bit
        16 of the control is set, else 0. 8: the plain tooltip of the text id param (-1: empty). 9: the ext tooltip. Others: true. */

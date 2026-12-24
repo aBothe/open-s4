@@ -20,6 +20,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "io/CFileEx.hpp"
 #include "io/CMapFile.hpp"
 #include "util/Crc32.hpp"
@@ -37,7 +38,6 @@ using msvc6::MsvcString;
 #define VTBL_CMapFile     ((const void *)0x005C1B40)
 #define VTBL_IFile_base   ((const void *)0x005C1B48)
 #define VTBL_CBBException ((const void *)0x005C1B88)
-#define TI_CBBException   ((const void *)0x0060C650)
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
 #define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"
@@ -96,7 +96,7 @@ void __attribute__((noinline)) S4R_ThrowCBBException()
     struct {
         const void *vptr;
     } exc = {VTBL_CBBException};
-    msvc6::CxxThrowException(&exc, TI_CBBException);
+    msvc6::CxxThrowException(&exc, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

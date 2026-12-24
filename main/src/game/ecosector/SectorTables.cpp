@@ -24,6 +24,7 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "CInputProcessor.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 
 namespace game::ecosector {
 
@@ -105,11 +106,11 @@ void *EntityEventVtable()
    written; nothing reads it. */
 void CEcoSector::ProcessPendingKinds()
 {
-    const uint32_t *entry = reinterpret_cast<const uint32_t *>(0x0064FFB0);
+    const SectorKeyEntry *entry = KeyedSectorTable();
     int8_t *flag = reinterpret_cast<int8_t *>(reinterpret_cast<char *>(this) + 0x2A4);
 
-    for (int i = 0; i < 5; ++i, entry += 2, ++flag) {
-        const uint32_t kind = entry[0];
+    for (int i = 0; i < 5; ++i, ++entry, ++flag) {
+        const uint32_t kind = entry->key;
         const int8_t state = *flag;
         if (state == 0)
             continue;
@@ -133,8 +134,9 @@ void CEcoSector::ProcessPendingKinds()
         }
 
         /* state > 0: the pass runs state times */
-        const uint16_t *const pendBegin = *reinterpret_cast<const uint16_t *const *>(0x00794C0C);
-        const uint16_t *const pendEnd = *reinterpret_cast<const uint16_t *const *>(0x00794C10);
+        const msvc6::Vector<uint16_t> &pending = game::CInputProcessor::Instance().selectedIds;
+        const uint16_t *const pendBegin = pending.first;
+        const uint16_t *const pendEnd = pending.last;
         const int32_t pendWords = pendBegin ? static_cast<int32_t>(pendEnd - pendBegin) : 0;
         const bool pendingEmpty = pendWords == 0;
 
@@ -152,7 +154,7 @@ void CEcoSector::ProcessPendingKinds()
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[head];
             const uint32_t low = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(obj) + 0x20) & 0xFu;
             const uint32_t x = kind + 70u * low;
-            const uint8_t goal = *reinterpret_cast<const uint8_t *>(0x0072E14D + 44u * x);
+            const uint8_t goal = game::roles::SettlerTypeEntry::At(x).sectorGoal;
 
             uint32_t pileId = 0;
             if (goal != 0) {
@@ -223,13 +225,13 @@ void CEcoSector::ProcessPendingKinds()
    The name is a guess. */
 void CEcoSector::ProcessKindFlags()
 {
-    const uint32_t *entry = reinterpret_cast<const uint32_t *>(0x0064FFE0);
+    const SectorKeyEntry *entry = KeyValueTable();
 
-    for (int i = 0; i < 2; ++i, entry += 2) {
+    for (int i = 0; i < 2; ++i, ++entry) {
         const int8_t flag = bytes2A9[i];
         if (flag == 0)
             continue;
-        const uint32_t kind = entry[0];
+        const uint32_t kind = entry->key;
 
         if (flag < 0) {
             const uint32_t id = slotHead[kind];
@@ -253,7 +255,7 @@ void CEcoSector::ProcessKindFlags()
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[head];
         const uint32_t low = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(obj) + 0x20) & 0xFu;
         const uint32_t x = kind + 70u * low;
-        const uint8_t goal = *reinterpret_cast<const uint8_t *>(0x0072E14D + 44u * x);
+        const uint8_t goal = game::roles::SettlerTypeEntry::At(x).sectorGoal;
 
         uint32_t pileId = 0;
         if (goal != 0) {

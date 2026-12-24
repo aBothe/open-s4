@@ -31,7 +31,6 @@ using io::stream::CMemStream;
 #define AI_SAVE_TAG_PLAYERS    0xA5901030u   /* written before the player count */
 #define AI_SAVE_TAG_END        0xA5901001u   /* the end tag of the part */
 
-#define AI_EXC_INFO            ((const void *)0x0060C650)  /* CBBException's throw info */
 
 /* original helpers (addresses; the stack cleanup from tools\rets.py) */
 
@@ -41,7 +40,7 @@ static __attribute__((noinline)) void ThrowAiLoadError()
 {
     unsigned char ex[0x100];
     reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    CXX_THROW_CALL(ex, AI_EXC_INFO);
+    CXX_THROW_CALL(ex, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 namespace game::ai {

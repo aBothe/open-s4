@@ -29,7 +29,7 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
             const uint32_t tile = ((uint32_t)a1 + row) * width + (uint32_t)a0 + column;
             const uint32_t owner = game::map::TileRecord::At(ids[tile]).OwningPlayer();
             const uint8_t kind = reinterpret_cast<const uint8_t *>(kinds)[4u * tile + 1u];
-            const uint32_t kindBits = (uint32_t)GAME_VAR(uint8_t, 0x00681CF8u + (uint32_t)kind) << 28;
+            const uint32_t kindBits = (uint32_t)Landscape::KindFlags((uint32_t)kind) << 28;
             uint32_t cell = kindBits | (0x10u << owner) | owner | argFlags;
             const uint32_t slot = 6u + 16u * row + column;
 
@@ -287,8 +287,8 @@ void CTilingBlock::Publish(uint32_t pass)
 
     const int32_t blockX = Word(0);
     const int32_t blockY = Word(4);
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134u);
-    uint16_t *const grid = GAME_VAR(uint16_t *, 0x009A4124u + 4u * pass);
+    const uint32_t width = static_cast<uint32_t>(CTiling::GridWidth());
+    uint16_t *const grid = CTiling::TileIdGrid(pass);
 
     for (uint32_t i = 0; i < 0x100u; ++i) {
         Word(0x8E1Cu + 4u * i) = 0;

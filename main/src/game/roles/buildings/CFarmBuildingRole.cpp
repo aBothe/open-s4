@@ -4,6 +4,7 @@
    (slot 7, the footprint lookup), slot 5 (0x4302A0, below). Not rebuilt: see the header. */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
@@ -89,8 +90,8 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
             break;
         }
         const game::RaceKind kind = obj->Race();
-        const int32_t index = 11 * static_cast<int8_t>(footprint[0x1DE]) + 770 * static_cast<int32_t>(kind);
-        const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+        const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(footprint[0x1DE])) + 70 * static_cast<int32_t>(kind));
+        const uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
         field20 = *reinterpret_cast<const uint32_t *>(record);
 
         game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
@@ -114,13 +115,12 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
         game::simulation::ObjectBase *pile = CObjectList::Instance()[targetId];
         const int32_t pileKind = static_cast<int32_t>(pile->Race());
-        const int32_t pileIndex = 11 * static_cast<int32_t>(pile->type) + 770 * pileKind;
-        const uint8_t *pileRecord = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[pileIndex]));
+        const game::roles::SettlerTypeEntry &pileEntry = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(static_cast<int32_t>(pile->type) + 70 * pileKind));
+        const uint8_t *pileRecord = pileEntry.Record();
         const int32_t offX = static_cast<int8_t>(pileRecord[0x0D]);
         const int32_t offY = static_cast<int8_t>(pileRecord[0x0E]);
-        /* the entry at 0x72E148 + 4 * index: its byte +6 is the first argument of 0x40EE20 (read as the original reads it) */
-        const uintptr_t pileSlot = 0x0072E148u + 4u * static_cast<uintptr_t>(pileIndex);
-        const uint8_t slotByte6 = *reinterpret_cast<const uint8_t *>(pileSlot + 6);
+        /* the entry of the pile's type: its byte +6 is the first argument of 0x40EE20 (read as the original reads it) */
+        const uint8_t slotByte6 = pileEntry.pileSlotArg;
         const int32_t cellY = (field10 >> 16) - offY;
         const int32_t cellX = (field10 & 0xFFFF) - offX;
         const int32_t cellWidth = game::map::Landscape::Get().Size();
@@ -176,8 +176,8 @@ void CFarmBuildingRole::Slot6(game::simulation::ObjectBase *obj)
         pile->RemoveFlag(ObjectFlags::Visible);
 
     const game::RaceKind kind = obj->Race();
-    int32_t index = 11 * static_cast<int8_t>(tbl[0x1DE]) + 770 * static_cast<unsigned>(kind);
-    uint8_t *record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(reinterpret_cast<uint32_t *>(0x0072E154)[index]));
+    const uint32_t typeIndex = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(tbl[0x1DE])) + 70 * static_cast<int32_t>(static_cast<unsigned>(kind)));
+    uint8_t *record = game::roles::SettlerTypeEntry::At(typeIndex).Record();
     field20 = *reinterpret_cast<uint32_t *>(record);
     field20 = *reinterpret_cast<uint32_t *>(record + 8);
 

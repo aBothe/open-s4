@@ -22,6 +22,7 @@
  */
 
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/simulation/CSettlers.hpp"
@@ -201,7 +202,7 @@ void CSettlers::ReleaseById(unsigned id)
             const unsigned sectorIndex = game::map::TileRecord::At(tileWord).EcoSector();
             if (sectorIndex > 0u) {
                 game::ecosector::CEcoSector *const sector =
-                    reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+                    game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
                 if (static_cast<unsigned>(sector->owner) == player) {
                     if (obj->HasFlag(ObjectFlags::InCellList))
                         sector->Remove(id);
@@ -367,9 +368,9 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
         if (static_cast<unsigned>(nx) < static_cast<unsigned>(width) && static_cast<unsigned>(ny) < static_cast<unsigned>(width)) {
             const int cell = width * ny + nx;
             if ((game::map::Landscape::Get().CellFlags()[cell] & 0x21u) == 0 && game::map::Landscape::Get().CellWords()[cell] == 0) {
-                const uint32_t owner = GAME_VAR(uint16_t *, 0x009A4124)[cell];
-                const uint32_t record = game::map::TileRecord::At(owner).SectorDword();
-                if ((record >> 16) == static_cast<uint32_t>(sector)) {
+                const uint32_t owner = game::map::CTiling::TileIdGrid(0)[cell];
+                const game::map::TileRecord &record = game::map::TileRecord::At(owner);
+                if (record.EcoSectorIndex() == static_cast<uint32_t>(sector)) {
                     *x = nx;
                     *y = ny;
                     return true;

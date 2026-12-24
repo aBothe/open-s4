@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "io/FileCommon.hpp"
 #include "CS4InvalidMapException.hpp"
+#include "engine/bbsupport/CBBException.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/Adler32.hpp"
 
@@ -22,7 +23,6 @@ namespace stream {
 #define STREAM_VTABLE ((void *)0x005C1E90)
 #define STREAM_DEFAULT_BYTES ((void *)&CMemStream::DiscardBytes)  /* was 0x408400 */
 #define STREAM_DEFAULT_DWORD ((void *)&CMemStream::DiscardDword)  /* was 0x408450 */
-#define STREAM_EXC_INFO    ((const void *)0x0060C650)
 #define LIB_FREE           msvc6::OperatorDelete
 #define LIB_NEW            msvc6::OperatorNew
 
@@ -31,7 +31,7 @@ static __attribute__((noinline)) void Overflow()
 {
     unsigned char ex[0x100];
     reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    game_CxxThrowException(ex, STREAM_EXC_INFO);
+    game_CxxThrowException(ex, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 /* 0x408100 */

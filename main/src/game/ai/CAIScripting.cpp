@@ -14,6 +14,7 @@
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
@@ -179,7 +180,7 @@ uint32_t CAIScripting::NewSquad()
     if (static_cast<uint32_t>(kind - 1) > 7u) {
         return result;
     }
-    if (GAME_VAR(int32_t, 0x008076DCu + static_cast<uint32_t>(kind) * 4u) <= 0) {
+    if (game::CPlayerManager::Team(kind) <= 0) {
         return result;
     }
     if (a != 7 && a != 9) {
@@ -256,7 +257,7 @@ uint32_t CAIScripting::GuardRegion()
     if (kindMinus1 > 7u) {
         return kindMinus1;
     }
-    const int32_t team = GAME_VAR(int32_t, 0x008076DCu + static_cast<uint32_t>(kind) * 4u);
+    const int32_t team = game::CPlayerManager::Team(kind);
     if (team <= 0) {
         return kindMinus1 & 0xFFFFFF00u;
     }

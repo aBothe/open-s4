@@ -21,6 +21,7 @@
 #include "s4.h"
 #include "game/map/HexOffset.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
@@ -144,9 +145,8 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int W = game::map::Landscape::Get().Size();
     if (CountCellGroups(x, y) <= 2)
         return;
-    uint16_t *records = (uint16_t *)0x009A4698; /* 0x14 bytes per cell; the id is the first short */
     int recIdx = y * 0x40 + x;
-    uint16_t id = records[recIdx * 0x14 / 2];
+    uint16_t id = game::map::CellObjectRecord::At(static_cast<uint32_t>(recIdx)).firstObjectId;
     game::simulation::ObjectBase *first = CObjectList::Instance()[id];
     if (first == 0 || first->kind != game::simulation::ObjectKind::Building)
         return;
@@ -156,7 +156,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         for (int p = 0; p < game::map::HexOffset::kNeighbourCount; p++) {
             int dx = offsets[p].dx;
             int dy = offsets[p].dy;
-            nextId = records[((dy + y) * 0x40 + dx + x) * 0x14 / 2];
+            nextId = game::map::CellObjectRecord::At(static_cast<uint32_t>((dy + y) * 0x40 + dx + x)).firstObjectId;
             if (nextId != 0)
                 break;
         }

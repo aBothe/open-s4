@@ -246,7 +246,7 @@ void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event)
         const uint32_t low = position & 0xFFFFu;
         const uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
         const uint8_t result = reinterpret_cast<game::simulation::CVehicle *>(entity)->QueueWalkTasks(low, high, 0u);
-        *reinterpret_cast<uint8_t *>(uintptr_t(0x00731EF4u)) |= result;
+        game::simulation::CShip::EventFlag() |= result;
         reinterpret_cast<game::simulation::CCart *>(entity)->objectIdA8 = 0u;
         reinterpret_cast<game::simulation::CCart *>(entity)->packedA4 = 0u;
         break;

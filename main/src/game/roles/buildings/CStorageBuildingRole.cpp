@@ -181,8 +181,8 @@ void CStorageBuildingRole::Slot8()
     const int32_t cell = static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C();
 
     const uint16_t sector = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t listEntry = game::map::TileRecord::At(sector).SectorDword();
-    void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
+    const game::map::TileRecord &record = game::map::TileRecord::At(sector);
+    void *cellList = game::ecosector::CEcoSectorManager::SectorSlot(record.EcoSectorIndex());
     static_cast<game::ecosector::CEcoSector *>(cellList)->CleanUpBuildingNeed(ownerId);
 
     const bool bit12 = game::simulation::CObjectList::Instance()[ownerId]->HasFlag(ObjectFlags::Working);
@@ -464,7 +464,7 @@ void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
         return;
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t sectorIndex = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
-    game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
+    game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
 
     const int32_t count = static_cast<int32_t>(static_cast<game::buildings::BuildingFootprint *>(footprint)->tradePileCount);
     if (count <= 0)
@@ -507,7 +507,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
     if (owner == nullptr || owner->kind != game::simulation::ObjectKind::Building)
         owner = nullptr;
     const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
-    void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sector];
+    void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sector);
 
     const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
     static_cast<game::ecosector::CEcoSector *>(cell)->RemoveTripleV1B8(ownerId, id, value);
@@ -528,7 +528,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
    comment says it fills the id vector; it does not: it re-keys the listed piles of the sector. */
 void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
 {
-    void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
+    void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
     for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
         if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
@@ -578,7 +578,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
     if (owner != nullptr && owner->kind != game::simulation::ObjectKind::Building)
         owner = nullptr;
     const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
-    void *cell = reinterpret_cast<void *const *>(static_cast<uintptr_t>(0x007798A4u))[sector];
+    void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sector);
 
     if (value == 0) {
         static_cast<game::ecosector::CEcoSector *>(cell)->RemoveOwnerKeyEntry(ownerId, key);

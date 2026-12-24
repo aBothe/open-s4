@@ -34,6 +34,7 @@
  * (still original).
  */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/buildings/CBuildingLists.hpp"
@@ -327,7 +328,7 @@ void SaveGameWriter::PrepareEcoSectors(void *manager)
         table[k] = -1;
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < rows; c++) {
-            uint32_t id = *(const uint16_t *)((const uint8_t *)0x0083DC2C + r * 0x100 + c * 4);
+            uint32_t id = game::map::CTiling::BlockTileHead(r * 64 + c);
             while (id != 0) {
                 const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
                 uint32_t s = record.EcoSector();

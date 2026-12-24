@@ -13,17 +13,10 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/EcoRangeDestroy.hpp"
+#include "game/ecosector/KeySlot.hpp"
 
 namespace game::ecosector {
 namespace {
-
-/* One entry of the table at 0x627FF8 used by AddToBytes358: the key and the slot (a byte offset from +0x358). The list
-   ends with the key 0 (its slot is -1). */
-struct KeySlot {
-    uint32_t key;  /* +0 */
-    int32_t  slot; /* +4 */
-};
-static_assert(sizeof(KeySlot) == 8, "KeySlot size");
 
 /* The clamp of 0x49DBB0, 0x49DC50 and 0x49DD80 (the byte is read sign-extended by 0x49DBB0 and zero-extended by the others):
    an amount of 0 gives 0; an amount of 100 gives 100; a positive amount gives 100 when byte + amount is above 100, else
@@ -83,7 +76,7 @@ void CEcoSector::AddToBytes358(uint32_t key, int32_t amount)
         }
         return;
     }
-    const KeySlot *table = reinterpret_cast<const KeySlot *>(0x00627FF8u);
+    const KeySlot *table = KeySlot::Table();
     uint32_t i = 0;
     while (table[i].key != 0 && table[i].key != key)
         ++i;

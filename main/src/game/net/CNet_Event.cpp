@@ -8,8 +8,6 @@
 
 namespace game::net {
 
-/* the vtable of CNet_Event (RTTI CNet_Event) */
-#define VTBL_CNet_Event ((const void *)0x00603F70)
 /* 0x5AFEF6 (cdecl, one argument): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
@@ -17,7 +15,7 @@ namespace game::net {
    as the original's mov eax, [0x5c10a8] does) */
 void CNet_Event::DestructBody()
 {
-    *reinterpret_cast<const void **>(this) = VTBL_CNet_Event;
+    *reinterpret_cast<uint32_t *>(this) = kVtable;
     *reinterpret_cast<void **>(this) = CEvn_Event_vftable;
 }
 

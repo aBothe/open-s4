@@ -5,7 +5,10 @@
    (RouteCartGoods), 0x4405A0 (ClearDonkeyTarget), 0x43EA00 (IsDispatchDue), 0x43E230 (SumCountersForIndex), 0x441690
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
 #include "game/map/TileRecord.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/info/CPlayerInfo.hpp"
 #include "s4.h"
 #include "game/info/CPortInfo.hpp"
 #include "msvc6.h"
@@ -69,7 +72,7 @@ CC_THISCALL uint32_t S4R_ObjectTaskArm_PendingOrCellIdFour(void *self, void *obj
 /* the object of an id in the object table (0x738A4C: an array of object pointers indexed by the id) */
 static game::simulation::ObjectBase *TradingObjectAt(uint32_t id)
 {
-    return reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[id];
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 /* the kind byte (+0x0A) of an object, read as the original reads it (a null object crashes here, as in the original) */
@@ -90,7 +93,7 @@ static uint8_t *TradingBlockRecordOf(int32_t point)
 {
     const int32_t row = (point >> 16) >> 4;
     const int32_t column = static_cast<int32_t>((static_cast<uint32_t>(point) & 0xFFFFu) >> 4);
-    return reinterpret_cast<uint8_t *>(0x009A4690u + static_cast<uint32_t>((row * 64 + column) * 20));
+    return reinterpret_cast<uint8_t *>(&game::movement::WalkTables::CellLists()[(row * 64 + column) * 5]);
 }
 
 /* the ship of a block head: the object of the id when it is of kind 2 or 4, else null (a null head is read as null, as the original) */
@@ -109,25 +112,26 @@ static game::simulation::ObjectBase *TradingShipOfBlockHead(uint16_t headId)
    0x402D10 (size 12 against the block size 12) cannot fail. Returns the node, or nullptr when the pool gives none. */
 static uint8_t *AllocLineNode()
 {
-    const uint8_t guard = *reinterpret_cast<const uint8_t *>(0x00A34520u);
+    util::BlockPool &pool = util::TSparseMapU8::Nodes();
+    const uint8_t guard = util::TSparseMapU8::SparsePoolInitGuard();
     if ((guard & 1u) == 0) {
-        *reinterpret_cast<uint8_t *>(0x00A34520u) = static_cast<uint8_t>(guard | 1u);
-        S4R_BlockPool_InitWrapper4036E0(&util::TSparseMapU8::Nodes(), 0x10, 0u);
+        util::TSparseMapU8::SparsePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
+        S4R_BlockPool_InitWrapper4036E0(&pool, 0x10, 0u);
         msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
-    uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
-    if (slot == 0) {
+    void *slot = pool.freeHead;
+    if (slot == nullptr) {
         /* 0x5888A0 (refill; thiscall-like on the pool, fastcall in the header) */
-        util::TSparseMapU8::Nodes().Refill();
-        slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
+        pool.Refill();
+        slot = pool.freeHead;
     }
-    *reinterpret_cast<uint32_t *>(0x00A34550u) = *reinterpret_cast<const uint32_t *>(slot);
-    uint32_t node = slot;
-    if (*reinterpret_cast<const uint8_t *>(0x00A34554u) != 0) {
+    pool.freeHead = *reinterpret_cast<void *const *>(slot);
+    void *node = slot;
+    if (pool.debug != 0) {
         /* 0x5888E0 (the debug mark; its eax is the wrapper's result) */
-        node = static_cast<uint32_t>(S4R_BlockPool_Mark(reinterpret_cast<util::BlockPool *>(0x00A34540u), reinterpret_cast<void **>(&slot)));
+        node = reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(S4R_BlockPool_Mark(&pool, &slot))));
     }
-    return node == 0 ? nullptr : reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(node));
+    return node == nullptr ? nullptr : static_cast<uint8_t *>(node);
 }
 
 /* the plot of one cell of the line: the node with key x and value 0x11 is linked after the last node of the bucket row with a smaller
@@ -135,7 +139,7 @@ static uint8_t *AllocLineNode()
    skips the link and the count. */
 static void PlotLineCell(int32_t x, int32_t row)
 {
-    util::TSparseMapU8 *const map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    util::TSparseMapU8 *const map = util::TSparseMapU8::IconLayer();
     util::TSparseMapU8::Node *prev = map->bucketsBegin[row];
     util::TSparseMapU8::Node *node = prev->next;
     while (node->key < static_cast<uint32_t>(x)) {
@@ -278,7 +282,7 @@ void game::roles::buildings::CTradingBuildingRole::StepAndDraw(game::simulation:
 void CTradingBuildingRole::Slot7(game::simulation::CBuilding *building)
 {
     const uint32_t index = 83u * static_cast<unsigned>(building->Race()) + building->buildingType;
-    footprint = reinterpret_cast<game::buildings::BuildingFootprint *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * index));
+    footprint = &game::buildings::BuildingFootprint::At(index);
     if (list2AC != nullptr)
         S4R_TradeListSetOwner4B16F0(reinterpret_cast<uint8_t *>(list2AC), reinterpret_cast<uint8_t *>(building));
 }
@@ -286,7 +290,7 @@ void CTradingBuildingRole::Slot7(game::simulation::CBuilding *building)
 /* the tail of slots 8 and 11: the owner's cell, the word for the cell, and the cleanup in the sector of the record */
 void CTradingBuildingRole::CleanUpOwnerNeed()
 {
-    game::simulation::ObjectBase *cellOwner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
+    game::simulation::ObjectBase *cellOwner = game::simulation::CObjectList::Instance()[ownerId];
     if (cellOwner == nullptr || static_cast<uint8_t>(cellOwner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
         cellOwner = nullptr;
 
@@ -296,7 +300,7 @@ void CTradingBuildingRole::CleanUpOwnerNeed()
 
     /* the record of v: 20 bytes at 0x9040FC, the high word of its first dword is the sector index */
     const uint32_t sectorIndex = game::map::TileRecord::At(v).EcoSectorIndex();
-    game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+    game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
     sector->CleanUpBuildingNeed(ownerId);
 }
 
@@ -307,7 +311,7 @@ void CTradingBuildingRole::Slot8()
     IBuildingRole::BaseSlot8();
 
     /* the owner's flags (0x1000 unset: 0x43EE50 and 0x43F000 run on the role) */
-    game::simulation::ObjectBase *const owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
     if (owner->HasNoFlag(game::simulation::ObjectFlags::Working)) {
         SweepEntriesA();
         SweepEntriesB();
@@ -326,7 +330,7 @@ bool CTradingBuildingRole::Slot11()
 
     if (list2AC != nullptr) {
         /* S4R_RemoveFromTable4B1720 (stdcall, one argument; ret 4) gets the owner, or null when it is not a building */
-        game::simulation::ObjectBase *owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
+        game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
         if (owner == nullptr || static_cast<uint8_t>(owner->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Building))
             owner = nullptr;
         S4R_RemoveFromTable4B1720(reinterpret_cast<uint8_t *>(owner));
@@ -366,12 +370,12 @@ uint32_t CTradingBuildingRole::Slot14(int key)
         return 0;
 
     /* the value of the key for the owner's player: CellRecordMap::Find(key, the dword of the player's entry at 0x7D19B4) */
-    game::simulation::ObjectBase *const owner = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[ownerId];
-    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->Player()];
+    game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
+    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(key), playerEntry);
 
     for (int i = 0; i < static_cast<int8_t>(footprint->tradePileCount); ++i) {
-        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *const *>(0x00738A4Cu)[pileIds[i]];
+        game::simulation::CPile *pile = reinterpret_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileIds[i]]);
         if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
         game::roles::IPileRole *const role = pile->role;
@@ -455,7 +459,7 @@ void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
  * follows it), then the two counters of the map are cleared */
 void ClearIconMapTrading()
 {
-    util::TSparseMapU8 *map = *reinterpret_cast<util::TSparseMapU8 *const *>(0x00681CECu);
+    util::TSparseMapU8 *map = util::TSparseMapU8::IconLayer();
     for (uint32_t i = 0; i < map->bucketCount; ++i) {
         util::TSparseMapU8::Node *bucket = map->bucketsBegin[i];
         if (bucket == nullptr) {
@@ -779,7 +783,7 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
 
     /* the owner player's dword of 0x7D19B4 (12 dwords per player), the value the piles are matched with */
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
-    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->Player()];
+    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(kind), playerEntry);
 
     if (static_cast<int8_t>(footprint->tradePileCount) <= 0)
@@ -1107,7 +1111,7 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
         const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
         if (sectorIndex == 0)
             continue;
-        game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+        game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
         if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
             continue;
 
@@ -1260,7 +1264,7 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
-        game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+        game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
         if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
             continue;
         const int32_t byte47 = pile->byte47;
@@ -1394,7 +1398,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
-        game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
+        game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
         const uint32_t slot15Again = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
         const uint32_t link = S4R_AINode_KindLink(sector, slot15Again);
         if (static_cast<int32_t>(link) < static_cast<int32_t>(tradeRole->Counter()))
@@ -1472,7 +1476,7 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
 {
     const uint8_t flagByte = static_cast<uint8_t>(flag);
     game::simulation::ObjectBase *const owner = TradingObjectAt(ownerId);
-    const uint32_t playerEntry = reinterpret_cast<const uint32_t *>(0x007D19B4u)[12u * owner->Player()];
+    const uint32_t playerEntry = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner->Player())).race);
     const uint32_t found = game::map::CellRecordMap::Find(static_cast<uint32_t>(key), playerEntry);
 
     /* first pass: the pile with the value takes what it has room for (only when the flag is zero) */
@@ -2400,7 +2404,7 @@ void CTradingBuildingRole::ReleaseOwnedBlocks()
 /* the sector object of a sector index: the table of the eco sector objects at 0x7798A4 (one pointer per index) */
 static void *SectorObjectAt(uint32_t sector)
 {
-    return reinterpret_cast<void *const *>(0x007798A4u)[sector];
+    return game::ecosector::CEcoSectorManager::SectorSlot(sector);
 }
 
 /* 0x43C490 (thiscall, one argument; ret 4; not virtual): the original is a bare `ret 4` (C2 04 00). Nothing runs. */

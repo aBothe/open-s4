@@ -14,6 +14,8 @@ struct EcoSector {
     void SetCellCount(int32_t count) { cellCount_ = count; }
     /* one more cell of the eco sector (CountSectors, 0x520AB0) */
     void AddCell() { cellCount_ += 1; }
+    /* one cell less of the eco sector (a cell leaves it, 0x521xxx) */
+    void RemoveCell() { cellCount_ -= 1; }
 
 private:
     int32_t cellCount_; /* +0x00 */

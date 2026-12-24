@@ -21,6 +21,14 @@ class CAIPlayerAI {
 public:
     /* head of the free list of the nodes (692 bytes each, from 0x7D9074; the next index at +4), -1 when empty (global 0x7D9070) */
     static int32_t &ReleaseHead() { return GAME_VAR(int32_t, 0x007D9070); }
+    /* the pool of player objects: nodes of 692 bytes from 0x7D9074 (node index 0 at the base). The node is the object; its first
+       dword is the previous link of the free list (poolPrev, -1 at the first node) and its second dword the next link (poolNext). */
+    static constexpr uintptr_t kPoolBase = 0x007D9074u;
+    static constexpr uint32_t kPoolStride = 692u;
+    static uintptr_t PoolAddress(int32_t index) { return kPoolBase + static_cast<uintptr_t>(index) * kPoolStride; }
+    static void *PoolObject(int32_t index) { return reinterpret_cast<void *>(PoolAddress(index)); }
+    static int32_t &PoolPrev(int32_t index) { return *reinterpret_cast<int32_t *>(PoolAddress(index)); }
+    static int32_t &PoolNext(int32_t index) { return *reinterpret_cast<int32_t *>(PoolAddress(index) + 4u); }
     /* 0x50C4C0 (cdecl, no arguments; ret 0): InitPool (the name is a guess). Builds the free list of the nodes (692 bytes each, from
      * 0x7D9074; the head at 0x7D9070 is 0): node 0 has field a -1 and next 1; nodes 1 to 7 have a = n - 1 and next = n + 1 (+0 and +4);
      * node 8, the last one, has a = 7 (0x7DA614) and next = -1 (0x7DA618). */

@@ -15,6 +15,7 @@
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
+#include "game/map/HexOffset.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -103,8 +104,8 @@ public:
        with a partner from the towers list (TakeNode with kind 2, limit 9999). The result in eax differs per exit and no caller reads it. */
     void DefencePair(uint32_t id);
     /* the six direction pairs (dx, dy) of DefencePair: dwords at 0x5F7F68 + 8 * i (dx) and +4 (dy) */
-    static int32_t SixDirectionDx(uint32_t i) { return GAME_VAR(int32_t, 0x005F7F68 + 8 * i); }
-    static int32_t SixDirectionDy(uint32_t i) { return GAME_VAR(int32_t, 0x005F7F68 + 8 * i + 4); }
+    static int32_t SixDirectionDx(uint32_t i) { return game::map::HexOffset::Neighbours()[i].dx; }
+    static int32_t SixDirectionDy(uint32_t i) { return game::map::HexOffset::Neighbours()[i].dy; }
     /* 0x510970 (thiscall, three stack arguments: the packed position, the list index, a flag byte; ret 0xC; defined in
        CAINormalSectorAI_DefencePair.cpp): gives items[listIndex] the nearest member of the subtype-5 task forces of group.lists[2].
        With a non-zero flag nothing happens when that list already has members. */

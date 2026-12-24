@@ -15,6 +15,7 @@
 #include "game/script/ScriptLuaNatives.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "Win32Imports.h"
 
 #define lua_getparam   lua::GetParam
@@ -67,7 +68,7 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t id   = game::map::Landscape::Get().CellWords()[width * y + x];
     if (id != 0) {
-        const uint8_t *obj = static_cast<const uint8_t *>(reinterpret_cast<void *const *>(0x00738A4Cu)[id]);
+        const uint8_t *obj = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         if (obj != nullptr) {
             const uint8_t kind = obj[0x0A];
             if (kind == 4 || kind == 2) {

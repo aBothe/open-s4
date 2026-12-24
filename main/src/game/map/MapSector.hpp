@@ -12,12 +12,13 @@ struct MapSector {
     uint16_t word0;     /* +0x00: the first word (the animal manager's view tests it for zero) */
     uint8_t pad02[0x0C]; /* +0x02 */
     uint16_t value;     /* +0x0E: the value the animal placement compares with its thresholds and kind ranges (the tree count of the sector) */
-    uint8_t pad10[0x10]; /* +0x10 */
+    uint16_t neighbourSums10[8]; /* +0x10: the eight sums of the 3 by 3 neighbourhood (CAIResourceMap::SumNeighbours, words 8..15) */
     uint8_t level;      /* +0x20: a level; the animal code compares it with 100 and 0x78, the dark tribe's visit tests it for nonzero ("marked") */
     uint8_t weight[3];  /* +0x21..+0x23: three counters; their sum and "any nonzero" are tested by the dark tribe */
     uint8_t pad24[3];   /* +0x24 */
     uint8_t flags;      /* +0x27: bit 0 (with a nonzero weight) is the dark tribe's "flagged" test; CSoundManager reads the ambient flags here */
-    uint8_t pad28[2];   /* +0x28 */
+    uint8_t neighbourFlags28; /* +0x28: the OR of the neighbours' flags (CAIResourceMap::SumNeighbours) */
+    uint8_t pad29;      /* +0x29 */
 
     static constexpr unsigned kWidth = 64; /* the table's row length (index = (y << 6) + x) */
 
@@ -26,6 +27,16 @@ struct MapSector {
 
     /* the sector at (x, y); the index wraps in 32 bits as in the binary */
     static MapSector *At(uint32_t x, uint32_t y) { return Table() + ((y << 6) + x); }
+
+    /* the record of the cell with the index (y << 6) + x (no range check, as the original; the index wraps in 32 bits) */
+    static MapSector &Record(uint32_t index) { return Table()[index]; }
+
+    /* the word i of the record: +0x00 + 2 * i (i = 0 to 7; the histogram words of CAIResourceMap::Block) */
+    uint16_t &Word(unsigned i) { return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + 2u * i); }
+
+    /* the byte at +0x20 + i (i = 0 to 6): the seven buckets of CAIResourceMap::MarkBlock (level is bucket 0) */
+    uint8_t &Bucket(unsigned i) { return *(reinterpret_cast<uint8_t *>(this) + 0x20u + i); }
+    const uint8_t &Bucket(unsigned i) const { return *(reinterpret_cast<const uint8_t *>(this) + 0x20u + i); }
 };
 
 static_assert(sizeof(MapSector) == 0x2A, "MapSector is 0x2A bytes");
@@ -33,7 +44,9 @@ static_assert(offsetof(MapSector, word0) == 0x00, "MapSector layout");
 static_assert(offsetof(MapSector, value) == 0x0E, "MapSector layout");
 static_assert(offsetof(MapSector, level) == 0x20, "MapSector layout");
 static_assert(offsetof(MapSector, weight) == 0x21, "MapSector layout");
+static_assert(offsetof(MapSector, neighbourSums10) == 0x10, "MapSector layout");
 static_assert(offsetof(MapSector, flags) == 0x27, "MapSector layout");
+static_assert(offsetof(MapSector, neighbourFlags28) == 0x28, "MapSector layout");
 
 } /* namespace game::map */
 

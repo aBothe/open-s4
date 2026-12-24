@@ -470,7 +470,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
     uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint8_t want = static_cast<uint8_t>(flag);
     uint32_t eax = 0;
-    for (uintptr_t p = 0x0066E6F1u; p < 0x0066E709u; p += 4) {
+    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < 0x0066E709u; p += 4) {
         const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
         const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
         const bool yIn = static_cast<uint32_t>(yp) < width;
@@ -486,7 +486,7 @@ uint32_t CDarkTribe::DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_
             continue;
         }
         bool stopped = false;
-        for (uintptr_t q = 0x0066E6F1u; q < 0x0066E709u; q += 4) {
+        for (uintptr_t q = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); q < 0x0066E709u; q += 4) {
             const int32_t x2 = xp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[-1]);
             const int32_t y2 = yp + static_cast<int32_t>(reinterpret_cast<const int8_t *>(q)[0]);
             eax = static_cast<uint32_t>(x2);
@@ -541,7 +541,7 @@ void CDarkTribe::SpreadDarkLand(uint32_t x, uint32_t y, uint32_t flag)
 
     ::engine::IGfxEngine::Current()->SetDarkLand(static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 
-    for (uintptr_t p = 0x0066E6F1u; p < 0x0066E709u; p += 4) {
+    for (uintptr_t p = reinterpret_cast<uintptr_t>(game::movement::WalkTables::Spiral() + 5); p < 0x0066E709u; p += 4) {
         const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
         const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -587,7 +587,7 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
         }
         const uint8_t *cells = game::map::Landscape::Get().Bytes();
         const uint8_t kind = cells[(width * y + x) * 4 + 1];
-        if ((GAME_VAR(uint8_t, 0x00681CF8u + kind) & 0x10) != 0) {
+        if ((game::map::Landscape::KindFlags(kind) & 0x10) != 0) {
             continue;
         }
         if ((kind & 0xF0) == 0x20) {

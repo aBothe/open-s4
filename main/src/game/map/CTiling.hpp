@@ -18,6 +18,9 @@ public:
 
     /* 0x0051F3F0 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
+    /* 0x6606E0 (a string): the source path "...\Pathing\TilesAndLinks.cpp", the file argument of the debug reports of the tile
+       pool (CTiling.cpp and TileLinks.cpp, BBSupportDbgReport) */
+    static const char *SourceFile() { return reinterpret_cast<const char *>(0x006606E0); }
     /* The game's tiling globals, by their addresses. Each name comes from its uses in this class (the readers and writers
        are named in the comment); the original's own names are not known. */
 
@@ -48,9 +51,6 @@ public:
     /* 0x9A40E8 (dword): the last record of the free list (RebuildFreeList); InitRecords sets 0x7FFE. */
     static constexpr uintptr_t kLastFreeTile = 0x009A40E8;
 
-    /* 0x9040F8: the table of 20-byte tile records (TileRecord). The field offsets are +4 sector, +6 eco sector, +8 position,
-       +0xC previous link, +0xE next link (see TileRecord.hpp). */
-    static constexpr uintptr_t kTileRecords = 0x009040F8;
     /* 0x869D3C (dword): the tile count, the highest record in use (AllocRecord raises it, RebuildFreeList and ReserveTiles
        move it; Publish takes the count plus one as the base of the new records). */
     static constexpr uintptr_t kTileCount = 0x00869D3C;
@@ -113,6 +113,10 @@ public:
     static constexpr uintptr_t kDeltaTable = 0x005F7FC8;
     /* 0x86AD48 (six dwords): the offsets of the six neighbours of a cell in the grid (set by Setup, see the header of Setup). */
     static constexpr uintptr_t kNeighbourOffsets6 = 0x0086AD48;
+    /* 0x8F3E08 (dword): the flag of FlushPendingRecord, see FlushPendingFlag() */
+    static constexpr uintptr_t kFlushPendingFlag = 0x008F3E08;
+    /* 0x841D30: the sector slot block (AllocateSlot, FreeSlot, ResetBlockTable), see SectorSlots() */
+    static constexpr uintptr_t kSectorSlots = 0x00841D30;
 
     /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
     static constexpr uintptr_t kSectorCells = 0x00849D34;
@@ -153,6 +157,16 @@ public:
     static uint8_t *&CellRecordTable() { return GAME_VAR(uint8_t *, kCellRecords); } /* 0x9A413C */
     /* the owner byte at 0x832828 + offset (kBlockOwnerBits; the offset is 128 per block row, 2 per block) */
     static uint8_t &BlockOwnerByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockOwnerBits + offset); }
+    /* the flag byte of the block at 0x832829 + offset (the second byte of each block's pair; 2 bytes per block, 0x80 per row) */
+    static uint8_t &BlockFlagByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockOwnerBits + 1u + offset); }
+    /* the head word of the tile chain of a block (0x83DC2C + 4 * block, low word; the tail is the high word) */
+    static uint16_t &BlockTileHead(uint32_t block) { return GAME_VAR(uint16_t, kBlockTileChains + 4u * block); }
+    /* the offset of neighbour k (0 to 5) of a cell in the grid (0x86AD48; set by Setup) */
+    static int32_t &NeighbourOffset(uint32_t k) { return GAME_VAR(int32_t, kNeighbourOffsets6 + 4u * k); }
+    /* the flag at 0x8F3E08: set by InitRecords, tested and cleared by FlushPendingRecord (the name is a guess from those uses) */
+    static uint32_t &FlushPendingFlag() { return GAME_VAR(uint32_t, kFlushPendingFlag); }
+    /* the sector slot block at 0x841D30 that AllocateSlot, FreeSlot and ResetBlockTable take (the name is a guess) */
+    static void *SectorSlots() { return reinterpret_cast<void *>(static_cast<uintptr_t>(kSectorSlots)); }
     /* the tile record index in entry i of the record list (count RecordCount(), entries from 0x904078; n + 1 entries) */
     static uint32_t &RecordListAt(uintptr_t i) { return GAME_VAR(uint32_t, kRecordList + 4u * i); }
 

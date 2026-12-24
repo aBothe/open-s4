@@ -157,12 +157,12 @@ void CGuiEventHandler::ShakeTooltip()
         return;
     const int32_t left = rect[0];
     const int32_t top = rect[1];
-    if (GAME_VAR(uint8_t, 0x00A30E2E) != 0) {
+    if (TooltipShakeFlag() != 0) {
         MoveDialog(TOOLTIP_DIALOG, left + 10, top + 10);
-        GAME_VAR(uint8_t, 0x00A30E2E) = 0;
+        TooltipShakeFlag() = 0;
     } else {
         MoveDialog(TOOLTIP_DIALOG, left - 10, top - 10);
-        GAME_VAR(uint8_t, 0x00A30E2E) = 1;
+        TooltipShakeFlag() = 1;
     }
     TooltipShakeCounter() = 3;
 }
@@ -501,12 +501,12 @@ uint8_t CGuiEventHandler::OnTick()
         return 0;
     if (--BarBlinkCounter() > 0)
         return 0;
-    if (GAME_VAR(uint8_t, 0x00A18276) != 0) {
+    if (BarBlinkFlag() != 0) {
         Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
-        GAME_VAR(uint8_t, 0x00A18276) = 0;
+        BarBlinkFlag() = 0;
     } else {
         Gui().SetImages(BAR_DIALOG, 0x37B, 0x14A, 0x14B);
-        GAME_VAR(uint8_t, 0x00A18276) = 1;
+        BarBlinkFlag() = 1;
     }
     BarBlinkCounter() = 5;
     return 0;

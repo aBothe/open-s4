@@ -443,9 +443,9 @@ uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
    again after each call, as the original does. */
 void CAITaskForce::DeleteAll()
 {
-    if (*reinterpret_cast<const uint32_t *>(0x0080727Cu) == 0u)
+    if (ResetFlag() == 0u)
         return;
-    *reinterpret_cast<uint32_t *>(0x0080727Cu) = 0u;
+    ResetFlag() = 0u;
     CAITaskForce *node = GlobalHead();
     while (node != nullptr) {
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1u);
@@ -1111,7 +1111,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforc
     if (type == 5)
         return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
     if (type == 7) {
-        const uint32_t mask = *reinterpret_cast<const uint32_t *>(0x00807724u + 4u * flags);
+        const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[flags];
         int32_t out[2] = {0, 0};
         if (S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, mask) == 0)
             return -1;
@@ -1320,7 +1320,7 @@ uint32_t ConstructTaskForce(uint32_t object, uint32_t a, uint32_t b, uint32_t c,
 
 uint32_t game::ai::taskforce::CAITaskForce::CreateForPlayer(uint32_t player, uint32_t kind)
 {
-    if (*reinterpret_cast<const uint32_t *>(0x0080727Cu) == 0u) {
+    if (ResetFlag() == 0u) {
         return 0;
     }
     if (static_cast<int32_t>(player) > 8 || static_cast<int32_t>(player) < 1) {

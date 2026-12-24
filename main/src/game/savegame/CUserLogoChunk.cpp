@@ -28,7 +28,7 @@ void LogoPath(char *path, const char *extension)
 void ThrowInvalidMap()
 {
     const void *exception = reinterpret_cast<const void *>(0x005C1B88);
-    msvc6::CxxThrowException(&exception, INVALID_MAP_EXCEPTION_INFO);
+    msvc6::CxxThrowException(&exception, engine::bbsupport::CBBException::ThrowInfo());
 }
 
 } /* namespace */

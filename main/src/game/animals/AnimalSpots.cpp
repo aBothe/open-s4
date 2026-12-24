@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/map/MapSector.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -135,7 +136,7 @@ bool MatchesCell(int test, int x, int y)
     case 8:
         return game::map::MapSector::Table()[idx].level > 100;
     case 9:
-        return *(int16_t *)(0x009A4698 + idx * 0x14) != 0;
+        return game::map::CellObjectRecord::At(static_cast<uint32_t>(idx)).firstObjectId != 0;
     case 0xC: {
         /* any cell of the 16x16 block of (x, y) with an animal object on it */
         for (int col = 0; col < 0x10; col++) {

@@ -13,20 +13,23 @@
 #include "CWorldManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "util/TSparseMapU8.hpp"
 
 /* the game's vtable of CWorldManager (its slot 0 is the deleting destructor) */
 #define VTBL_CWorldManager ((const void *)0x005C1A54)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
 #define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
-/* one step of the chain: read the global at read_addr, zero the global at zero_addr, free the value read (when set) */
-#define CWORLD_RELEASE_STEP(read_addr, zero_addr)              \
-    do {                                                        \
-        void *p_ = GAME_VAR(void *, (read_addr));               \
-        GAME_VAR(void *, (zero_addr)) = NULL;                   \
-        if (p_)                                                 \
-            OPERATOR_DELETE(p_);                                \
-    } while (0)
+/* one step of the chain: read the pointer global, zero the global that follows it in the chain, free the value read (when set).
+   The read happens before the zeroing, as in the original. */
+template <typename T, typename U>
+static void ReleaseStep(T *&read, U *&zero)
+{
+    T *p = read;
+    zero = nullptr;
+    if (p)
+        OPERATOR_DELETE(p);
+}
 
 void CWorldManager::ReleaseGlobals()
 {
@@ -37,21 +40,22 @@ void CWorldManager::ReleaseGlobals()
     if (p)
         OPERATOR_DELETE(p);
 
-    CWORLD_RELEASE_STEP(0x0068299C, 0x00681DFC);
-    CWORLD_RELEASE_STEP(0x006829A0, 0x0068299C);
-    CWORLD_RELEASE_STEP(0x00681CF0, 0x006829A0);
-    CWORLD_RELEASE_STEP(0x00681E08, 0x00681CF0);
-    CWORLD_RELEASE_STEP(0x006829A4, 0x00681E08);
-    CWORLD_RELEASE_STEP(0x00681E0C, 0x006829A4);
-    CWORLD_RELEASE_STEP(0x00681E04, 0x00681E0C);
-    CWORLD_RELEASE_STEP(0x00681E50, 0x00681E04);
+    game::map::Landscape land = game::map::Landscape::Get();
+    ReleaseStep(land.PassWords(), land.TileIds());
+    ReleaseStep(land.Cells(), land.PassWords());
+    ReleaseStep(land.CellFlags(), land.Cells());
+    ReleaseStep(land.CellWords(), land.CellFlags());
+    ReleaseStep(land.ObjectStore(), land.CellWords());
+    ReleaseStep(land.LevelBytes(), land.ObjectStore());
+    ReleaseStep(land.StepFlags(), land.LevelBytes());
+    ReleaseStep(CWorldManager::ChainTail(), land.StepFlags());
 
-    /* the last step: the object at 0x681CEC is released through slot 2 with flag 1 (its vtable's deleting-destructor slot) */
-    void *obj = GAME_VAR(void *, 0x00681CEC);
-    GAME_VAR(void *, 0x00681E50) = NULL;
+    /* the last step: the icon layer object is released through slot 2 with flag 1 (its vtable's deleting-destructor slot) */
+    util::TSparseMapU8 *obj = util::TSparseMapU8::IconLayer();
+    CWorldManager::ChainTail() = NULL;
     if (obj) {
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 2))(obj, 1);
-        GAME_VAR(void *, 0x00681CEC) = NULL;
+        util::TSparseMapU8::IconLayer() = NULL;
     }
 }
 
@@ -84,61 +88,56 @@ void CC_CDECL S4R_CWorldManager_ReleaseGlobals(void)
 }
 
 /* the nine helpers 0x4011B0..0x401530: each is `mov dword [global], 0; ret` (the global is the one named in the header) */
-void CWorldManager::ZeroGlobal(uintptr_t addr)
-{
-    GAME_VAR(uint32_t, addr) = 0;
-}
-
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_4011B0(void)
 {
-    CWorldManager::ZeroGlobal(0x00681DFC);
+    game::map::Landscape::Get().TileIds() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401220(void)
 {
-    CWorldManager::ZeroGlobal(0x0068299C);
+    game::map::Landscape::Get().PassWords() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401290(void)
 {
-    CWorldManager::ZeroGlobal(0x006829A0);
+    game::map::Landscape::Get().Cells() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401300(void)
 {
-    CWorldManager::ZeroGlobal(0x00681CF0);
+    game::map::Landscape::Get().CellFlags() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401370(void)
 {
-    CWorldManager::ZeroGlobal(0x00681E08);
+    game::map::Landscape::Get().CellWords() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_4013E0(void)
 {
-    CWorldManager::ZeroGlobal(0x006829A4);
+    game::map::Landscape::Get().ObjectStore() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401450(void)
 {
-    CWorldManager::ZeroGlobal(0x00681E0C);
+    game::map::Landscape::Get().LevelBytes() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_4014C0(void)
 {
-    CWorldManager::ZeroGlobal(0x00681E04);
+    game::map::Landscape::Get().StepFlags() = nullptr;
     S4R_NO_TAIL_JUMP();
 }
 
 void CC_CDECL S4R_CWorldManager_ZeroGlobal_401530(void)
 {
-    CWorldManager::ZeroGlobal(0x00681E50);
+    CWorldManager::ChainTail() = nullptr;
     S4R_NO_TAIL_JUMP();
 }

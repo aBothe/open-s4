@@ -57,17 +57,17 @@ void EndlessDefault(uint8_t *out, const char *message)
 /* 0x519090 (fastcall, cand in ecx, out in edx; ret 0): the default construct, from the goal back to the start */
 int CC_FASTCALL PathDefaultConstruct(uint8_t *cand, uint8_t *out)
 {
-    unsigned goal = Global(0x0081FE10);
+    unsigned goal = AStarTiling::GoalTile();
     O32(out, 8) = 1;
     O32(out, 0xC) = 1;
     O32(out, 0x10) = 0;
-    O32(out, 0) = Global(0x0081FE2C);
+    O32(out, 0) = AStarTiling::GoalPosition();
     O32(out, 0x14) = O32(out, 0);
     O32(out, 4) = *reinterpret_cast<uint32_t *>(cand + goal * 8);
     O8(out, 0x54) = 1;
 
     unsigned edi = ParentOf(cand, goal);
-    unsigned start = Global(0x0081FE38);
+    unsigned start = AStarTiling::StartTile();
     if (edi == start)
         return 1;
     uint32_t counter = 0x8000;
@@ -88,9 +88,9 @@ int CC_FASTCALL PathDefaultConstruct(uint8_t *cand, uint8_t *out)
 /* 0x5192A0 (fastcall, cand in ecx, out in edx; ret 2): the goal's record as the whole path */
 int CC_FASTCALL PathGoalOnly(uint8_t *cand, uint8_t *out)
 {
-    unsigned goal = Global(0x0081FE10);
+    unsigned goal = AStarTiling::GoalTile();
     uint32_t rec = *reinterpret_cast<uint32_t *>(cand + goal * 8);
-    uint32_t pos = Global(0x0081FE2C);
+    uint32_t pos = AStarTiling::GoalPosition();
     O32(out, 0) = pos;
     O32(out, 0x14) = pos;
     O32(out, 8) = 1;
@@ -105,7 +105,7 @@ int CC_FASTCALL PathGoalOnly(uint8_t *cand, uint8_t *out)
    (the last tile reached this way becomes the goal), then the default construct (0x519090) */
 int CC_FASTCALL PathSkipFlagged(uint8_t *cand, uint8_t *out)
 {
-    unsigned cur = Global(0x0081FE10);
+    unsigned cur = AStarTiling::GoalTile();
     unsigned e = ParentOf(cand, cur);
     if ((TileFlagsAt(e) & 0x10000000) != 0) {
         do {
@@ -113,8 +113,8 @@ int CC_FASTCALL PathSkipFlagged(uint8_t *cand, uint8_t *out)
             e = ParentOf(cand, e);
         } while ((TileFlagsAt(e) & 0x10000000) != 0);
     }
-    *reinterpret_cast<uint32_t *>(0x0081FE10) = cur;
-    *reinterpret_cast<uint32_t *>(0x0081FE2C) = TilePosAt(cur);
+    AStarTiling::GoalTile() = cur;
+    AStarTiling::GoalPosition() = TilePosAt(cur);
     return PathDefaultConstruct(cand, out);
 }
 
@@ -122,7 +122,7 @@ int CC_FASTCALL PathSkipFlagged(uint8_t *cand, uint8_t *out)
    flag 0x4000000; that tile is the only entry. Endless after 0x8000 steps. */
 int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
 {
-    unsigned tile = Global(0x0081FE10);
+    unsigned tile = AStarTiling::GoalTile();
     uint32_t counter = 0x8000;
     if ((TileFlagsAt(tile) & 0x4000000) == 0) {
         for (;;) {
@@ -152,8 +152,8 @@ int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
    tile to the goal accumulates, and a ring entry is written each time it passes 0x28; the last entry is dropped at the end */
 int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
 {
-    unsigned goal = Global(0x0081FE10);
-    uint32_t goalPos = Global(0x0081FE2C);
+    unsigned goal = AStarTiling::GoalTile();
+    uint32_t goalPos = AStarTiling::GoalPosition();
     O32(out, 8) = 1;
     O32(out, 0xC) = 1;
     O32(out, 0x10) = 0;
@@ -163,7 +163,7 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     O8(out, 0x54) = 1;
 
     unsigned edi = ParentOf(cand, goal);
-    unsigned start = Global(0x0081FE38);
+    unsigned start = AStarTiling::StartTile();
     uint32_t counter = 0x8000;
     uint32_t budget = 0;
     /* the distance is taken from the previous tile of the walk, the goal for the first one: the original keeps the

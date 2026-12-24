@@ -12,6 +12,8 @@
 #include "game/map/BlockList.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/map/CellObjectRecord.hpp"
 
 using game::BuildingKind;
 
@@ -61,7 +63,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
         const int32_t cx = cells.cells[i].x;
         const int32_t cy = cells.cells[i].y;
         const uint32_t block = static_cast<uint32_t>((cy << 6) + cx);
-        uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * block);
+        uint32_t id = game::movement::WalkTables::CellLists()[5 * block].head;
         while (id != 0) {
             const game::simulation::ObjectBase *o = ObjectOfId(id);
             const uint32_t type = o->FlagClass();
@@ -79,7 +81,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
                         const uint32_t idx = own + 2u * notAlly;
                         slot[kSlotCount0 + idx] += 1;
                         const uint32_t kind = o->type;
-                        int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * kind) << 4);
+                        int32_t w = static_cast<int32_t>(static_cast<uint32_t>(game::movement::WalkTables::TypeValueB()[kind]) << 4);
                         if (dist > 12)
                             w /= dist;
                         slot[kSlotSum0 + idx] += static_cast<uint32_t>(w);
@@ -120,7 +122,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
     for (int32_t i = 0; i < count; ++i) {
         const int32_t cx = rc->cells[i].x;
         const int32_t cy = rc->cells[i].y;
-        uint32_t id = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * static_cast<uint32_t>((cy << 6) + cx));
+        uint32_t id = game::map::CellObjectRecord::At(static_cast<uint32_t>((cy << 6) + cx)).firstObjectId;
         while (id != 0) {
             const game::simulation::ObjectBase *obj = ObjectOfId(id);
             at(0x3C) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
@@ -162,7 +164,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
                                 const game::simulation::ObjectBase *o2 = ObjectOfId(eid);
                                 const uint32_t t2 = o2->FlagClass();
                                 const uint32_t k2 = o2->type;
-                                int32_t w = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009B8B90 + 4 * k2) << 4);
+                                int32_t w = static_cast<int32_t>(static_cast<uint32_t>(game::movement::WalkTables::TypeValueB()[k2]) << 4);
                                 if (dist > 12)
                                     w /= dist;
                                 if (t2 == 3) {

@@ -118,7 +118,7 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
     sector = static_cast<int32_t>(sectorId);
     serial = static_cast<int32_t>(game::ecosector::CEcoSectorManager::SectorSerial(sectorId));
 
-    game::ecosector::CEcoSector *const table = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorId];
+    game::ecosector::CEcoSector *const table = game::ecosector::CEcoSectorManager::SectorSlot(sectorId);
     if (table != nullptr)
         table->SetByte384(0);
 

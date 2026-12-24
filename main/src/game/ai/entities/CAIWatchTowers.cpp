@@ -15,6 +15,7 @@
  * ResetEntry (0x517FF0), SetEntry (0x517FD0) and Release (0x518120).
  */
 #include "s4.h"
+#include "game/movement/WalkTables.hpp"
 #include "game/ai/entities/CAIWatchTowers.hpp"
 
 using game::ai::entities::CAIWatchTowers;
@@ -127,7 +128,6 @@ uint32_t CAIWatchTowers::UpdateEntry(void *entry)
     const uint32_t second = words[1];
     const uint32_t kind = second >> 24;
     const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
-    const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
 
     int32_t sum = 0;
     for (const auto &offset : kUpdateOffsets) {
@@ -137,8 +137,8 @@ uint32_t CAIWatchTowers::UpdateEntry(void *entry)
         const int32_t candX = dx * 16 + x;
         if (static_cast<uint32_t>(candY) < stride && static_cast<uint32_t>(candX) < stride) {
             const uint32_t cell = static_cast<uint32_t>((candX >> 4) + ((candY >> 4) << 6));
-            const int32_t atKind = static_cast<int32_t>(weights[cell * 9u + kind]);
-            const int32_t atBase = static_cast<int32_t>(weights[cell * 9u]);
+            const int32_t atKind = static_cast<int32_t>(static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[cell * 9u + kind]));
+            const int32_t atBase = static_cast<int32_t>(static_cast<uint16_t>(game::movement::WalkTables::CellShorts()[cell * 9u]));
             sum += atBase - atKind;
         }
     }

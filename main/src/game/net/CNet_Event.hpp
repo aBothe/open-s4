@@ -11,6 +11,9 @@
 namespace game::net {
 class CNet_Event {
 public:
+    /* CNet_Event's vtable (stored at +0x00 of the event) */
+    static constexpr uint32_t kVtable = 0x00603F70u;
+
     /* 0x574EF0 (thiscall, no stack argument; plain ret): stores the vtable 0x603F70, then the imported CEvn_Event vtable */
     void DestructBody();
 

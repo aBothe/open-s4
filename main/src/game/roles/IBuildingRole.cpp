@@ -1,6 +1,8 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "game/movement/WalkTables.hpp"
+#include "game/info/CPlayerInfo.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
@@ -16,6 +18,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/SettlerTypeEntry.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/CGameType.hpp"
@@ -137,7 +140,7 @@ void AdvanceLevel(IBuildingRole *role)
 /* the eco sector entry of the table at 0x7798A4 (a pointer per id; the ids come from a cell record's high word) */
 game::ecosector::CEcoSector *EcoSectorEntry(uint32_t id)
 {
-    return reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[id];
+    return game::ecosector::CEcoSectorManager::SectorSlot(id);
 }
 
 /* the index of the cell at (x, y): y * the map width + x (x the low word, y the high word of a position) */
@@ -267,7 +270,7 @@ void __attribute__((noinline)) ThrowRoleVersion()
     struct {
         const void *vptr;
     } exc = {reinterpret_cast<const void *>(0x005C1B88u)};
-    CXX_THROW_CALL(&exc, reinterpret_cast<const void *>(0x0060C650u));
+    CXX_THROW_CALL(&exc, engine::bbsupport::CBBException::ThrowInfo());
     for (;;) {
     } /* not reached: the throw call does not return */
 }
@@ -508,8 +511,7 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
     const int32_t count = GAME_VAR(uint16_t, 0x0066E5BEu + 4u * countRow);
 
     /* the entry n of the row: eight bytes, the offset of the search (ox at +5, oy at +6, both signed) */
-    const uint32_t row = static_cast<uint32_t>(11 * (kind + 70 * race));
-    const uint8_t *const entries = reinterpret_cast<const uint8_t *>(GAME_VAR(uintptr_t, 0x0072E154u + 4u * row));
+    const uint8_t *const entries = game::roles::SettlerTypeEntry::At(static_cast<uint32_t>(kind + 70 * race)).Record();
     const uint8_t *const entry = entries + 8 * n;
     const int32_t ox = static_cast<int8_t>(entry[5]);
     const int32_t oy = static_cast<int8_t>(entry[6]);
@@ -780,7 +782,7 @@ void IBuildingRole::StoreBaseImages(game::simulation::DrawRecord &record, uint32
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
     const uint32_t direction = owner->HasFlag(game::simulation::ObjectFlags::Working) ? 1u : 2u;
     const uint32_t frame = static_cast<uint32_t>(game::roles::IBuildingRole::BaseImageFrame());
-    const uint32_t job = *reinterpret_cast<const uint32_t *>(0x007D19C4u + player * 0x30u) + 0x220u;
+    const uint32_t job = game::info::CPlayerInfo::Record(static_cast<int>(player)).colour + 0x220u;
 
     uint32_t image[2];
     S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(image), job, frame, static_cast<int>(direction));
@@ -820,8 +822,7 @@ uint32_t IBuildingRole::BaseInit(game::simulation::ObjectBase *object)
     /* +0x178 is past IBuildingRole: every derived class declares its own member there (footprint or typeEntry) */
     const game::buildings::BuildingFootprint *&footprint =
         *reinterpret_cast<const game::buildings::BuildingFootprint **>(reinterpret_cast<char *>(this) + 0x178);
-    footprint = reinterpret_cast<const game::buildings::BuildingFootprint *>(
-        static_cast<uintptr_t>(0x0068CFB0u + 848u * (83u * race + buildingType)));
+    footprint = &game::buildings::BuildingFootprint::At(83u * race + buildingType);
     ownerId = object->id;
 
     /* the object's virtual slot 6, with the footprint's byte as its one argument (cdecl-free: thiscall, the object is ecx) */

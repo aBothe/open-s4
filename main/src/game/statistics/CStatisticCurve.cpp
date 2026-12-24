@@ -4,6 +4,7 @@
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
+#include "game/GuiStrings.hpp"
 #include "Win32Imports.h"
 
 namespace game::statistics {
@@ -70,7 +71,7 @@ void CStatisticCurve::WriteLabel(int32_t value) const
 {
     char text[0x50];
     /* USER32 wsprintfA with "%d" */
-    winapi::user32::wsprintfA(text, reinterpret_cast<const char *>(0x0065D96C), value);
+    winapi::user32::wsprintfA(text, game::GuiStrings::PercentD(), value);
     engine::IGuiEngine::Current()->SetText(dialog, *labelCtrl, text);
 }
 

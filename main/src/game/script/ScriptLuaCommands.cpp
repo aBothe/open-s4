@@ -21,6 +21,7 @@
  */
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/map/CFogging.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCommands.hpp"
@@ -31,9 +32,13 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/simulation/CObjectList.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/info/CPlayerInfo.hpp"
+#include "CInputProcessor.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 #include "game/ai/CAIMain.hpp"
 
 #define lua_getparam   lua::GetParam
@@ -41,12 +46,9 @@
 #define lua_pushnumber lua::PushNumber
 
 /* the globals and tables these commands read */
-#define OBJECT_TABLE            ((void *const *)0x00738A4C)
-#define MAP_SIZE_GLOBAL         0x006829A8u
 #define SCRIPT_COUNT_GLOBAL     0x007D207Cu /* a count the id arguments of 0x4826D0 must stay below (not named yet) */
 #define EVENT_MANAGER_GLOBAL    0x00A32A28u
 #define GFX_ENGINE_GLOBAL       0x00A32A08u
-#define DIALOG_OBJECT_GLOBAL    0x0066063Cu
 #define BUILDING_LISTS_OBJECT   0x006E4F80u
 #define SENDER_OFFSET           0x24u
 
@@ -119,7 +121,7 @@ void *VirtualAt(void *obj, uint32_t slot)
 /* the object of an id from the shared object table */
 void *ObjectById(int id)
 {
-    return OBJECT_TABLE[id];
+    return game::simulation::CObjectList::Instance()[id];
 }
 
 uint8_t ByteAt(const void *obj, uint32_t offset)
@@ -169,7 +171,7 @@ void AIPlayerCommand(int player)
 int QueryCommand(int a1, int a2, int a3, int a4, int last)
 {
     int value = 0;
-    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)a1 < size && (uint32_t)a2 < size && PlayerHasTeam(a3) && a4 > 0 && a4 < 0x53)
         value = Callee424940(a1, a2, a3, a4, 0, last);
     return value;
@@ -185,7 +187,7 @@ void CC_CDECL S4R_LuaCommand_482810(void)
     const int a2 = ArgInt(holder, 2);
     const int a3 = ArgInt(holder, 3);
 
-    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if (a1 >= 0 && a1 < 0x56 && (uint32_t)a3 < size && (uint32_t)a2 < size) {
         void *sender = EventSender();
         /* the arguments as pushed by the original: the first is a1, the seventh 0 */
@@ -202,7 +204,7 @@ void CC_CDECL S4R_LuaCommand_4828E0(void)
     const int a3 = ArgInt(holder, 3);
     const int a4 = ArgInt(holder, 4);
 
-    const uint32_t bound = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL) - 2u;
+    const uint32_t bound = static_cast<uint32_t>(game::map::Landscape::SizeGlobal()) - 2u;
     if ((uint32_t)(a1 - 1) < bound && (uint32_t)(a2 - 1) < bound &&
         (uint32_t)(a4 - 1) < bound && (uint32_t)(a3 - 1) < bound) {
         const uint32_t first  = (static_cast<uint32_t>(a2) << 16) + static_cast<uint32_t>(a1);
@@ -339,7 +341,7 @@ void CC_CDECL S4R_LuaCommand_483D30(void)
     SLuaHolder *holder = CurrentLuaHolder();
     const int a1 = ArgInt(holder, 1);
 
-    void *dialog = GAME_VAR(void *, DIALOG_OBJECT_GLOBAL);
+    game::map::CFogging *const dialog = game::map::CFogging::Current();
     const uint32_t flag = ((uint32_t)a1 & ~0xFFu) | (a1 != 0 ? 1u : 0u);
     ((ObjectSlot13Fn)VirtualAt(dialog, SLOT_13))(dialog, (int)flag);
 }
@@ -357,7 +359,7 @@ void CC_CDECL S4R_LuaCommand_4826D0(void)
     const int a5 = ArgInt(holder, 5);
 
     const uint32_t count = GAME_VAR(uint32_t, SCRIPT_COUNT_GLOBAL);
-    const uint32_t size  = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    const uint32_t size  = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)(a1 - 1) < count && a3 >= 0 && a3 < 8 && (uint32_t)a4 < size && (uint32_t)a5 < size) {
         const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
         S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */
@@ -385,7 +387,7 @@ void CC_CDECL S4R_LuaCommand_4838D0(void)
     if (a1 < 0 || a1 >= 0x56)
         return;
 
-    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)a4 < size && (uint32_t)a3 < size) {
         void *sender = EventSender();
         ((SenderSlot4Fn)VirtualAt(sender, SLOT_4))(sender, a1, a2, a3, a4, a5, 0, 0);
@@ -407,7 +409,7 @@ bool BelowScriptCount(int id)
 int TileTypeUnder(const uint8_t *object)
 {
     const int32_t position = *reinterpret_cast<const int32_t *>(object + OBJECT_POSITION);
-    const int32_t cell = (position >> 16) * (int32_t)GAME_VAR(uint32_t, MAP_SIZE_GLOBAL) + (position & 0xFFFF);
+    const int32_t cell = (position >> 16) * (int32_t)static_cast<uint32_t>(game::map::Landscape::SizeGlobal()) + (position & 0xFFFF);
     const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
     return (int)game::map::TileRecord::At(tile).SectorKey();
 }
@@ -417,13 +419,14 @@ int TileTypeUnder(const uint8_t *object)
    original walks a temporary copy of the vector; nothing changes the list during the walk, so it is read in place. */
 bool PlayerHasObjects(bool (*kind)(uint8_t), int player, int needed)
 {
-    const uint16_t *first = GAME_VAR(const uint16_t *, 0x00794C0Cu);
-    const uint16_t *last  = GAME_VAR(const uint16_t *, 0x00794C10u);
+    const msvc6::Vector<uint16_t> &selection = game::CInputProcessor::Instance().selectedIds;
+    const uint16_t *first = selection.first;
+    const uint16_t *last  = selection.last;
     if (first == nullptr)
         return false;
     const uint32_t size = (uint32_t)(last - first);
     for (uint32_t i = 0; i < size; ++i) {
-        const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[first[i]]);
+        const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[first[i]]);
         if (object == nullptr || !kind(object[OBJECT_KIND_BYTE]))
             continue;
         if (*reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD) == (uint32_t)player)
@@ -448,10 +451,10 @@ int CC_CDECL S4R_LuaCommand_4800C0(void)
 
     int count = 0;
     if (BelowScriptCount(id)) {
-        /* the CSettlers object at 0x72C450; 0x455720 */
-        uint32_t next = S4R_CSettlers_Lookup(reinterpret_cast<game::simulation::CSettlers *>(0x0072C450u), id, a2);
+        /* the CSettlers object (CSettlers::Instance); 0x455720 */
+        uint32_t next = S4R_CSettlers_Lookup(&game::simulation::CSettlers::Instance(), id, a2);
         while (next != 0) {
-            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[next]);
+            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
             if (object != nullptr && object[OBJECT_KIND_BYTE] != 1)
                 object = nullptr;
             if (TileTypeUnder(object) == type)
@@ -475,9 +478,9 @@ int CC_CDECL S4R_LuaCommand_480EB0(void)
 
     int count = 0;
     if (BelowScriptCount(id)) {
-        uint32_t next = reinterpret_cast<const uint16_t *>(0x00732058u)[id * 6 + a2];
+        uint32_t next = game::simulation::KindHeadTable::Head(a2, id);
         while (next != 0) {
-            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[next]);
+            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[next]);
             if (object != nullptr && object[OBJECT_KIND_BYTE] != 4 && object[OBJECT_KIND_BYTE] != 2)
                 object = nullptr;
             if (TileTypeUnder(object) == type)
@@ -526,7 +529,7 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
     const int r = ArgInt(holder, 3);
 
     int count = 0;
-    const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
     if ((uint32_t)x < size && (uint32_t)y < size && r > 0 && r < 0x4B) {
         const int last = reinterpret_cast<const uint16_t *>(0x0066E5BEu)[r * 2];
         const int8_t *offsets = game::movement::WalkTables::Spiral();
@@ -536,7 +539,7 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
             if (cx >= size || cy >= size)
                 continue;
             const uint32_t id = game::map::Landscape::Get().ObjectStore()[size * cy + cx];
-            const uint8_t *object = static_cast<const uint8_t *>(OBJECT_TABLE[id]);
+            const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
             if (object == nullptr || object[OBJECT_KIND_BYTE] != 0x20)
                 continue;
             const int type = *reinterpret_cast<const uint16_t *>(object + OBJECT_TYPE_WORD);
@@ -564,8 +567,8 @@ int CC_CDECL S4R_LuaCommand_485C00(void)
     int value = 0;
     if ((uint32_t)(a1 - 1) <= 7u && game::CPlayerManager::Team(a1) > 0) {
         if (a2 < 0)
-            a2 = *reinterpret_cast<const int32_t *>(0x007D19B4u + (uint32_t)a1 * 0x30u);
-        const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
+            a2 = game::info::CPlayerInfo::Record(static_cast<int>(a1)).race;
+        const uint32_t size = static_cast<uint32_t>(game::map::Landscape::SizeGlobal());
         if (a2 < 5 && a3 >= 0 && a3 < 8 && (uint32_t)a5 < size && (uint32_t)a4 < size) {
             const uint32_t flags = ((uint32_t)a2 | 8u) << 24;
             value = S4R_CPriestRole_CastSpell(a1, a3, a4, a5, flags, 0); /* 0x4B6E50 */

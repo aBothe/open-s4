@@ -14,6 +14,7 @@
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
+#include "game/map/CTiling.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -85,7 +86,7 @@ public:
     static uint32_t TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out);
     /* the block table at 0x832828: two bytes per block of 16 by 16 cells, 64 blocks a row; the first byte is a mask of players.
        cell is (block y << 6) + block x */
-    static uint8_t BlockMaskAt(uint32_t cell) { return GAME_VAR(uint8_t, 0x00832828 + 2 * cell); }
+    static uint8_t BlockMaskAt(uint32_t cell) { return game::map::CTiling::BlockOwnerByte(2 * cell); }
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */

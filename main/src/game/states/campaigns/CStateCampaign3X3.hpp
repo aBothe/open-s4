@@ -17,6 +17,8 @@ public:
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4558); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B455C); }
     static int &MiscData05() { return GAME_VAR(int, 0x007B8CB8); }
+    /* 0x655520: the key "Data05" of the campaign progress in Config\MiscData2.cfg (GetInt and write of MiscData05) */
+    static const char *Data05Key() { return reinterpret_cast<const char *>(0x00655520); }
     static int &MiscData06() { return GAME_VAR(int, 0x007B8CCC); }
     static int &MiscData07() { return GAME_VAR(int, 0x007B8CB4); }
 

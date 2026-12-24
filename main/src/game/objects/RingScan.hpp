@@ -29,7 +29,7 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
             const uint16_t *grid = game::map::Landscape::Get().CellWords();
             const uint32_t cell = grid[index];
             if (cell != 0) {
-                void *entry = reinterpret_cast<void *const *>(0x00738A4Cu)[cell];
+                void *entry = game::simulation::CObjectList::Instance()[cell];
                 if (((uint8_t(CC_THISCALL *)(void *, void *, void *))0x0047D3B0u)(&mixin, self, entry) != 0) {
                     ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(&mixin, 0))(&mixin, self, cell, 0x00700000u);
                     return 1;

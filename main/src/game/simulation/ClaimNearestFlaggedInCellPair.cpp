@@ -9,6 +9,7 @@
 #include "game/simulation/NearestObject.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/map/Landscape.hpp"
 
@@ -37,7 +38,7 @@ ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t 
     if (id1 == 0 || id2 != id1)
         return nullptr;
 
-    game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[id1];
+    game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(id1);
     const int32_t found = sector->NearestFlagged(1, static_cast<int32_t>(x), static_cast<int32_t>(y));
     if (found == 0)
         return nullptr;

@@ -13,6 +13,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"
 #include "game/net/SMsgNode.hpp"
+#include "game/net/CNet_Event.hpp"
 #include "Win32Imports.h"
 using game::net::CMessageStack;
 using game::net::SMsgNode;
@@ -183,7 +184,7 @@ engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
     __builtin_memcpy(local + 0x1C, payload + 0x1C, 2);
     local[0x1E] = payload[0x1E];
     local[0x1F] = payload[0x1F];
-    *reinterpret_cast<uint32_t *>(local) = 0x00603F70u;
+    *reinterpret_cast<uint32_t *>(local) = game::net::CNet_Event::kVtable;
 
     node->prev->next = node->next;
     node->next->prev = node->prev;
@@ -197,7 +198,7 @@ engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
     __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
     d[0x1E] = local[0x1E];
     d[0x1F] = local[0x1F];
-    *reinterpret_cast<uint32_t *>(d) = 0x00603F70u;
+    *reinterpret_cast<uint32_t *>(d) = game::net::CNet_Event::kVtable;
     return out;
 }
 

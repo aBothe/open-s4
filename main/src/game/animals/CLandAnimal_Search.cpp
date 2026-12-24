@@ -8,6 +8,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/map/CellObjectRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/CGameType.hpp"
@@ -112,7 +113,7 @@ bool CLandAnimal::Feasible(int x, int y)
     AnimalKind *kind = (AnimalKind *)kindEntry;
     int landType = kind->landType;
     if (landType == 9) {
-        bool word = CAnimalManager::CellRecordWords()[index * 10] > 0;   /* lea ecx,[edx+edx*4]; cmp word [ecx*4+0x9a4698]: 20 bytes */
+        bool word = game::map::CellObjectRecord::At(index).firstObjectId > 0;   /* lea ecx,[edx+edx*4]; cmp word [ecx*4+0x9a4698]: 20 bytes */
         return word && (rec->level == 0);
     }
     int rangeA = kind->rangeA;
@@ -199,7 +200,7 @@ int CLandAnimal::TargetSearch()
     unsigned animalCell = EncodedToCell(pos);
     int states[6];
     for (int k = 0; k < 6; ++k) {
-        unsigned c = animalCell + (unsigned)((int *)0x00681E20)[k];
+        unsigned c = animalCell + (unsigned)game::movement::WalkTables::NearOffsets()[k];
         if (game::map::Landscape::Get().CellFlags()[c] & 1)
             states[k] = 3;
         else if (::game::map::Landscape::Get().CellWords()[c] != 0)

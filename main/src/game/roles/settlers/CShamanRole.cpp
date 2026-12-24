@@ -21,6 +21,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/GoalFinder.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/CGameClock.hpp"
 #include "game/CGroupMgr.hpp"
@@ -270,7 +271,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     goalFlyingSerial = 0;
     goalState = -1;
 
-    void *manager = *reinterpret_cast<void **>(0x0064F0C0);
+    void *manager = game::GoalFinder::Current();
     void **vtbl = *reinterpret_cast<void ***>(manager);
     void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->Player());
     if (obj == nullptr) {

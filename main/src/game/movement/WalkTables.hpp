@@ -37,7 +37,7 @@ struct WalkTables {
     static const int *TypeValueA() { return reinterpret_cast<const int *>(0x009A4174); }
 
     /* 0x9B8B90 (ints): by word at +0x0C, for flags with bit 0 */
-    static const int *TypeValueB() { return reinterpret_cast<const int *>(0x009B8B90); }
+    static int *TypeValueB() { return reinterpret_cast<int *>(0x009B8B90); }
 
     /* 0x9B8CAC: by id, the position; the dword -1 (x and y 0xFFFF) when not registered */
     static game::map::MapPosition *IdPositions() { return reinterpret_cast<game::map::MapPosition *>(0x009B8CAC); }

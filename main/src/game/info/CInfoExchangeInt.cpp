@@ -48,7 +48,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
     }
 
     *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E4u)) = 10u;
-    *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 0u;
+    game::info::CInfoExchangeInt::Instance().exchangeFlag = 0u;
     const uint32_t type = object->type;
     eax = type;
     const bool selectedKind = object->settlerKind == SettlerKind::Saboteur || object->settlerKind == SettlerKind::Pioneer ||
@@ -59,7 +59,7 @@ uint32_t CC_THISCALL S4R_CInfoExchangeInt_Event41F960(void *self)
             const uint32_t nibble = object->Player();
             eax = game::buildings::CBuildingLists::Instance().ReachedFlaggedCount(static_cast<int>(nibble), 2);
             if (static_cast<uint8_t>(eax) == 0) {
-                *reinterpret_cast<uint32_t *>(uintptr_t(0x007940E8u)) = 1u;
+                game::info::CInfoExchangeInt::Instance().exchangeFlag = 1u;
             }
         }
     }

@@ -2,8 +2,10 @@
    the index dispatch through a jump table at 0x46C2B8 (indices 0 to 5; index 0 gives 0, 1 to 3 the call of 0x526D40, 4 and 5
    the layer test) and the answer in al. */
 #include "game/map/TileRecord.hpp"
+#include "game/map/CTiling.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "msvc6.h"
 #include "game/movement/ship/CShipSearch.hpp"
 #include "util/PointAcceptedForKind.hpp"
@@ -29,18 +31,18 @@ uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index)
     case 4:
     case 5: {
         const uint32_t cell = width * y + x;
-        const uint16_t *const shape = *reinterpret_cast<const uint16_t *const *>(0x009A4128u);
+        const uint16_t *const shape = game::map::CTiling::TileIdGrid(1);
         uint32_t entry = shape[cell];
         if (entry >= 0x8000u)
             entry = 0;
         /* the first word of the 20-byte record of the entry must not be zero */
-        const uint32_t recordWord = game::map::TileRecord::At(entry).SectorDword();
-        if ((recordWord & 0xFFFFu) == 0)
+        const game::map::TileRecord &recordWord = game::map::TileRecord::At(entry);
+        if (recordWord.Sector() == 0)
             return 0;
         const uint16_t *const cells = game::map::Landscape::Get().CellWords();
         if (cells[cell] != 0)
             return 0;
-        for (uintptr_t addr = 0x00681E20u; addr < 0x00681E38u; addr += 4u) {
+        for (uintptr_t addr = reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets()); addr < 0x00681E38u; addr += 4u) {
             const uint32_t layer = *reinterpret_cast<const uint32_t *>(addr);
             if (cells[layer + cell] != 0)
                 return 0;

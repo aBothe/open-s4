@@ -7,6 +7,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectFlags.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/KindHeadTable.hpp"
 
 namespace game::ai {
 
@@ -35,7 +36,7 @@ bool HasWalkFlag(const game::simulation::ObjectBase *object)
 /* 0x46C6B0 (thiscall, no arguments; ret 0): see the header. The head is the word of the table 0x732058 at kind + 6 * player. */
 game::simulation::ObjectBase *CFlaggedKindCursor::NextFlagged()
 {
-    const uint32_t head = *reinterpret_cast<const uint16_t *>(0x00732058u + 2u * (kind + 6u * player));
+    const uint32_t head = game::simulation::KindHeadTable::Head(kind, player);
     current = ObjectOf(head);
     if (current == nullptr)
         return nullptr;

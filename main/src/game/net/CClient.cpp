@@ -19,7 +19,7 @@ bool CC_THISCALL S4R_CClient_MatchesAddress(CClient *self, unsigned addr) { retu
 /* 0x572D70 (thiscall, no arguments; ret 0): stores the vtable 0x603B98 only */
 void CClient::SetVtableOnly()
 {
-    StoreVtable<0x00603B98u>(this);
+    StoreVtable<kVtable>(this);
 }
 
 void CC_THISCALL S4R_CClient_SetVtableOnly(CClient *self)
@@ -48,7 +48,7 @@ CClient *CC_THISCALL S4R_CClient_ScalarDeleting(CClient *self, uint8_t flags)
 /* 0x572CE0 (thiscall, one argument: the source client; ret 4; returns this): the copy constructor */
 CClient *CClient::CopyConstruct(const CClient *src)
 {
-    StoreVtable<0x00603B98u>(this);
+    StoreVtable<kVtable>(this);
     address = src->address;
     f10     = src->f10;
     f14     = src->f14;
@@ -70,7 +70,7 @@ CClient *CC_THISCALL S4R_CClient_CopyConstruct(CClient *self, const CClient *src
 CClient *CClient::Construct(unsigned addr, unsigned arg2)
 {
     f14 = 0;
-    StoreVtable<0x00603B98u>(this);
+    StoreVtable<kVtable>(this);
     address = addr;
     f10     = winapi::winmm::timeGetTime();
     f14     = winapi::winmm::timeGetTime();
