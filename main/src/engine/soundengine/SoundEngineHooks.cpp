@@ -16,6 +16,7 @@
 #include "RebuiltSoundEngine.hpp"
 #include "SoundEngineCore.hpp"
 #include "SoundPlaylist.hpp"
+#include "VoiceChat.hpp"
 
 namespace engine::soundengine {
 
@@ -135,6 +136,9 @@ CC_THISCALL void S4R_SoundPlaylist_Clear(SoundPlaylist *self);
 CC_THISCALL void S4R_SoundPlaylist_NextTitle(SoundPlaylist *self);
 CC_THISCALL void S4R_SoundPlaylist_SeekFromStreamInfo(SoundPlaylist *self);
 
+/* VoiceChat internals (thiscall members, as in VoiceChat.cpp) */
+CC_THISCALL void S4R_VoiceChat_SendPending(VoiceChat *self);
+
 namespace {
 
 const DllHook kSoundEngineHooks[] = {
@@ -241,6 +245,7 @@ const DllHook kSoundEngineHooks[] = {
     {0x19002B1A, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_SoundPlaylist_Clear, "SoundEngine::SoundPlaylist::Clear"},
     {0x19002B60, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_SoundPlaylist_NextTitle, "SoundEngine::SoundPlaylist::NextTitle"},
     {0x19002C5C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_SoundPlaylist_SeekFromStreamInfo, "SoundEngine::SoundPlaylist::SeekFromStreamInfo"},
+    {0x19003EA9, {0xB8, 0x6D, 0x4B, 0x00, 0x19}, (void *)S4R_VoiceChat_SendPending, "SoundEngine::VoiceChat::SendPending"},
 };
 
 } // namespace

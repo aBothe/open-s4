@@ -14,10 +14,24 @@ namespace {
 const uintptr_t kIatMultiByteToWideChar = 0x19C07010; /* KERNEL32 */
 const uintptr_t kIatOperatorDelete = 0x19C07104;      /* MSVCRT ??3@YAXPAX@Z */
 const uintptr_t kIatSysAllocString = 0x19C07110;      /* OLEAUT32 */
+const uintptr_t kIatOperatorNew = 0x19C07100;         /* MSVCRT ??2@YAPAXI@Z (0x19C06366 jumps through it) */
+const uintptr_t kIatReadFile = 0x19C07004;            /* KERNEL32 */
+const uintptr_t kIatGetFileSize = 0x19C07014;         /* KERNEL32 */
+const uintptr_t kIatSetFilePointer = 0x19C07018;      /* KERNEL32 */
 
 typedef int (CC_STDCALL *MultiByteToWideCharFn)(unsigned codePage, unsigned flags, const char *src, int srcLen, uint16_t *dst, int dstLen);
 typedef void *(CC_STDCALL *SysAllocStringFn)(const uint16_t *text);
 typedef void (CC_CDECL *OperatorDeleteFn)(void *block);
+typedef void *(CC_CDECL *OperatorNewFn)(unsigned size);
+typedef int (CC_STDCALL *ReadFileFn)(void *file, void *buffer, unsigned count, unsigned *read, void *overlapped);
+typedef unsigned (CC_STDCALL *GetFileSizeFn)(void *file, unsigned *high);
+typedef unsigned (CC_STDCALL *SetFilePointerFn)(void *file, int distance, int *distanceHigh, unsigned method);
+
+/* 0x19C06366: operator new (through the IAT slot), used for the chunk buffer of CheckChunkCrc */
+void *AllocBlock(unsigned size)
+{
+    return ((OperatorNewFn)IAT_PTR(kIatOperatorNew))(size);
+}
 
 /* 0x19C06360: operator delete (through the IAT slot), used for the five buffers */
 void FreeBlock(void *block)
@@ -379,6 +393,40 @@ void RebuiltMapAccess::GetPlayerData(int player, int setup, int *a, int *b, int 
     *setupName = AnsiToBstr(RebuiltMapAccess::FallbackText(), setupWide);
 }
 
+
+/* 0x19C025C0 (cdecl, ret 0). Listing: ecx = 0; for each of the length bytes b: edx = (ecx & 0xFF) ^ b; ecx = (ecx >> 8) ^ table[edx]
+   (table at 0x19C0A100, dwords). Then ecx &= 0xFFFF and the low word is reversed: eax = ((ecx & 0xFF) << 8) | (ecx >> 8).
+   The loop is signed (jle): a length <= 0 gives 0. */
+uint32_t RebuiltMapAccess::Crc16Swapped(const uint8_t *data, int length)
+{
+    uint32_t crc = 0;
+    for (int i = 0; i < length; i++) {
+        const uint32_t index = ((crc & 0xFF) ^ data[i]) & 0xFF;
+        crc = (crc >> 8) ^ CrcTable(index);
+    }
+    crc &= 0xFFFF;
+    return ((crc & 0xFF) << 8) | (crc >> 8);
+}
+
+/* 0x19C02190 (cdecl, ret 0). Listing: *failed = 0; SetFilePointer(file, 0, NULL, FILE_BEGIN); size = GetFileSize(file, NULL);
+   buf = operator new(size); if buf is NULL: *failed = 1 and return 0; ReadFile(file, buf, size, &read, NULL) (its result is not checked);
+   crc = Crc16Swapped(buf + 8, size - 8) (the size is signed after the subtraction); operator delete(buf); return crc. */
+uint32_t RebuiltMapAccess::CheckChunkCrc(void *file, int *failed)
+{
+    *failed = 0;
+    ((SetFilePointerFn)IAT_PTR(kIatSetFilePointer))(file, 0, NULL, 0);
+    const unsigned size = ((GetFileSizeFn)IAT_PTR(kIatGetFileSize))(file, NULL);
+    uint8_t *buf = static_cast<uint8_t *>(AllocBlock(size));
+    if (buf == NULL) {
+        *failed = 1;
+        return 0;
+    }
+    unsigned read = 0;
+    ((ReadFileFn)IAT_PTR(kIatReadFile))(file, buf, size, &read, NULL);
+    const uint32_t crc = Crc16Swapped(buf + 8, static_cast<int>(size - 8));
+    FreeBlock(buf);
+    return crc;
+}
 
 /* 0x19C01020 (cdecl, no arguments; ret 0): the initial state. [0x19C09030] = 0x100 and every other global of the listing is cleared.
    The other words it clears: 0x19C0A058, 0x19C0A05C, 0x19C0A060, 0x19C0A064, 0x19C0A068, 0x19C0A0A4 (read by GetMapProperty)

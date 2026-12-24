@@ -5,7 +5,7 @@
  * The SEH functions (CBBFileException::Construct, GetModuleTimeDateStamp, TraceDumpModules, FormatFrameSymbol, WalkFrame) are guarded
  * with the shared helpers (msvc6.h CATCH_ALL_TRY, UnwindGuard.hpp). Not hooked: BBSupportActivateDbgReportHook
  * (1 byte), LoadDbgHelpDll 0x180025E3 and the DbgHelp/Activate functions with frames (0x18003392, 0x180033A5, 0x18002B2D, 0x18002C5D,
- * 0x18002D2F, 0x180031DF), the StackWalk caller 0x180024F1 and its object copy 0x18002477, the CBBSupportLogFile functions listed in
+ * 0x18002D2F, 0x180031DF), the CBBSupportLogFile functions listed in
  * its header, the trace printing 0x180038E5 and SmartOpenTraceFile 0x18003643, and the 4-byte functions Cause (0x180010F7) and
  * FileName (0x180010FB).
  */
@@ -17,6 +17,7 @@
 #include "engine/bbsupport/CBBMemoryException.hpp"
 #include "engine/bbsupport/CBBFileException.hpp"
 #include "engine/bbsupport/CBBSupportLogFile.hpp"
+#include "engine/bbsupport/BBStackWalk.hpp"
 #include "engine/bbsupport/BBSupportHooks.hpp"
 #include "engine/bbsupport/BBSupportImports.hpp"
 
@@ -26,6 +27,7 @@ namespace {
 using engine::bbsupport::CBBException;
 using engine::bbsupport::CBBFileException;
 using engine::bbsupport::CBBMemoryException;
+using engine::bbsupport::BBStackWalk;
 using engine::bbsupport::CBBSupportLogFile;
 using engine::bbsupport::RebuiltBBSupport;
 
@@ -150,6 +152,14 @@ void CC_STDCALL BBSupportHook_CBBSupportLogFile_SetMode(CBBSupportLogFile *self,
 /* 0x180018C4: Write (stdcall, ret 8) */
 void CC_STDCALL BBSupportHook_CBBSupportLogFile_Write(CBBSupportLogFile *self, const char *str) { self->Write(str); }
 
+/* 0x18002477: BBStackWalk constructor (thiscall, ret 0xC; eax = this) */
+BBStackWalk *CC_THISCALL BBSupportHook_BBStackWalk_Construct(BBStackWalk *self, void *process, void *thread, const BBStackWalk::Context *source)
+{
+    return self->Construct(process, thread, source);
+}
+/* 0x180024F1: BBStackWalk::Next (thiscall, plain ret) */
+char *CC_THISCALL BBSupportHook_BBStackWalk_Next(BBStackWalk *self) { return self->Next(); }
+
 /* 0x18001BCD: CopyBoundedString (stdcall, ret 0xC) */
 void CC_STDCALL BBSupportHook_CopyBoundedString(char *dst, const char *src, unsigned size)
 {
@@ -189,6 +199,8 @@ const engine::DllHook kHooks[] = {
     {0x18003A52, {0x83, 0x3D, 0x88, 0x7D, 0x00}, (void *)BBSupportHook_ReserveTraceLevel, "BBSupport::BBSupportReserveTraceLevel"},
     {0x18003A7A, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_EnableTraceLevel, "BBSupport::BBSupportEnableTraceLevel"},
     {0x18003AA0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_DisableTraceLevel, "BBSupport::BBSupportDisableTraceLevel"},
+    {0x18002477, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)BBSupportHook_BBStackWalk_Construct, "BBSupport::BBStackWalk::Construct"},
+    {0x180024F1, {0x8D, 0x41, 0x08, 0x56, 0x50}, (void *)BBSupportHook_BBStackWalk_Next, "BBSupport::BBStackWalk::Next"},
     {0x180016CF, {0xB8, 0xE0, 0x3F, 0x00, 0x18}, (void *)BBSupportHook_CBBFileException_Construct, "BBSupport::CBBFileException::Construct"},
     {0x18001157, {0x6A, 0x00, 0x6A, 0x00, 0xE8}, (void *)BBSupportHook_CBBFileException_ConstructDefault, "BBSupport::CBBFileException::ConstructDefault"},
     {0x18001FD6, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)BBSupportHook_GetModuleTimeDateStamp, "BBSupport::BBSupportGetModuleTimeDateStamp"},

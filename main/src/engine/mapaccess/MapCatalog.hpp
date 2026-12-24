@@ -10,8 +10,8 @@
  *   +0x354 recordCount, +0x358 setupCount.
  * The cell bytes overlap the last two name bytes of Record 8 (+0x2B0..+0x2B1), as the listing does. The names of setups 8 and 9
  * overlap slot 0 and the start of the records. These overlaps are the original's layout, not a port error.
- * Not rebuilt yet: the insert and pop of records (0x19C02A00 is only used through AddRecord-like callers), the setup init 0x19C02AA0,
- * the file reader 0x19C02D90 / 0x19C02DD0 and the static initialiser.
+ * Rebuilt: AddRecord (0x19C02A00), InitSetup (0x19C02AA0) and RemoveRecord (0x19C02AF0). Not rebuilt yet: the file reader
+ * 0x19C02D90 / 0x19C02DD0, the codec helpers and the static initialiser.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
 #define S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
@@ -51,6 +51,20 @@ public:
     unsigned GetRecordCount() const;
     /* 0x19C029F0 (thiscall, no arguments; ret 0): setupCount */
     unsigned GetSetupCount() const;
+
+    /* 0x19C02A00 (thiscall, four arguments a, b, c, name; ret 0x10). While recordCount < 8: the record at slot recordCount + 1 gets
+       a (+0), b (+4), c (+8) and the name (+0x0C), copied with its NUL as strlen + 1 bytes (the listing copies that many bytes, so a
+       name of 33 or more characters runs into the next record, as the original does). Then recordCount is incremented.
+       Returns 1, or 0 when the catalog is full (recordCount >= 8, nothing is written). */
+    int AddRecord(uint32_t a, uint32_t b, uint32_t c, const char *name);
+
+    /* 0x19C02AA0 (thiscall, no arguments; ret 0). While setupCount < 10: for players p = 1..8 of setup s = setupCount, Flag1(p, s) = 1
+       and Flag2(p, s) = 0; then setupCount is incremented. Returns 1, or 0 when setupCount >= 10 (nothing is written). */
+    int InitSetup();
+
+    /* 0x19C02AF0 (thiscall, one argument k; ret 4). While recordCount >= 2: the record in slot recordCount (the last one, 45 bytes) is
+       copied to slot k, then recordCount is decremented. Returns 1, or 0 when recordCount < 2 (nothing is written). */
+    int RemoveRecord(unsigned k);
 
     /* record k (k = 0..8), the slot at +0x11D + 45 * k */
     Record &RecordAt(unsigned k) { return records[k]; }

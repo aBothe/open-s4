@@ -5,8 +5,9 @@
  * (0x19C09030, 0x19C0A058..0x19C0A0B8), read through the accessors below; each accessor is the address of one listing operand.
  * The DLL's globals are shared with the original code, so the rebuilt and the original functions see the same state.
  *
- * Not rebuilt (the original stays): MA_OpenMapFile (0x19C01130, SEH frame and file reads). Its callees (0x19C02190, 0x19C025C0,
- * 0x19C023D0 ...) are not rebuilt either. MA_GetPlayerData and MA_GetMapProperty are rebuilt (see below).
+ * Rebuilt for the open path: the CRC (0x19C025C0) and the chunk check (0x19C02190). MA_OpenMapFile (0x19C01130, SEH frame and file reads)
+ * is not rebuilt yet; its callees 0x19C023D0, 0x19C02630 (SEH frame), 0x19C02D90, 0x19C02DD0 and 0x19C030D0 are not rebuilt either.
+ * MA_GetPlayerData and MA_GetMapProperty are rebuilt (see below).
  */
 #ifndef S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
 #define S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
@@ -58,6 +59,16 @@ public:
     static void GetPlayerData(int player, int setup, int *a, int *b, int *c, uint16_t **playerName, uint16_t **setupName,
                               int *flag1, int *isFull, int *flag2);
 
+    /* 0x19C025C0 (cdecl, two arguments: data, length; ret 0). CRC-16 over length bytes with the table at 0x19C0A100 (256 dwords);
+       the result is the low 16 bits of the CRC with their two bytes swapped (the listing's shr eax, 16 after the byte loop).
+       length <= 0 gives 0 */
+    static uint32_t Crc16Swapped(const uint8_t *data, int length);
+
+    /* 0x19C02190 (cdecl, two arguments: file HANDLE, int *failed; ret 0). Rewinds the file, reads its size, allocates a buffer of that
+       size (operator new through the IAT), reads the whole file into it and returns Crc16Swapped(buf + 8, size - 8), then frees the
+       buffer. *failed = 0 at the start and 1 when the allocation fails (the return value is then 0). The ReadFile result is not checked */
+    static uint32_t CheckChunkCrc(void *file, int *failed);
+
     /* 0x19C01090 (cdecl, no arguments; ret 0): clears the editor and campaign flags and the open flag, frees the five buffers
        (operator delete through the IAT slot 0x19C07104), and clears their pointers */
     static void ReleaseBuffers();
@@ -89,6 +100,8 @@ public:
     /* the checksums (GetDataChecksums): the word at 0x19C0A05A and the dword at 0x19C0A05C */
     static uint16_t &ChecksumA() { return GAME_VAR(uint16_t, 0x19C0A05A); }
     static uint32_t &ChecksumB() { return GAME_VAR(uint32_t, 0x19C0A05C); }
+    /* the CRC table of 256 dwords at 0x19C0A100 (filled by the DLL's own init, 0x19C027C0) */
+    static uint32_t CrcTable(unsigned index) { return GAME_VAR(uint32_t, 0x19C0A100 + 4 * index); }
     /* the fallback text of GetDescriptionText, an ANSI string of up to 0x50 characters */
     static const char *FallbackText() { return (const char *)(uintptr_t)0x19C0A0B8; }
 };

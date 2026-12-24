@@ -9,7 +9,8 @@
  * Verified against the listing (every export): stack arguments and ret N, argument order, null checks, return values.
  *
  * Not ported:
- *   - VCStart (0x190013A0): its listing pushes 0x1900704C before the call to 0x19002356, and the stack is not cleaned there.
+ *   - VCStart (0x190013A0): stdcall, ret 0xC, its stack is balanced. It pushes 0x1900704C, then the driver (0x19002356) and the
+ *     value of 0x1900235A are pushed; 0x19003DC3 (ret 0xC) takes all three. Not ported yet (see VoiceChat.hpp for the object).
  *   - The constructor 0x19001006 and the copy operations keep their own code, but the EH frame (0x19004700) is not reproduced.
  */
 #include <stddef.h>

@@ -2,6 +2,8 @@
  * MapAccessHooks.cpp - installs the rebuilt functions of MapAccess.dll (engine::mapaccess). kHooks is the table: each entry is
  * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. The expected bytes were read with pefile from
  * MapAccess.dll. Each entry was checked against the listing (ret N, stores, order, return values, IAT slots).
+ * Also hooked: the CRC (0x19C025C0), the chunk check (0x19C02190) and the catalog's AddRecord, InitSetup and RemoveRecord (0x19C02A00,
+ * 0x19C02AA0, 0x19C02AF0).
  * Not hooked: MA_OpenMapFile (0x19C01130, SEH frame, not rebuilt yet). MA_GetPlayerData (0x19C01ED0) and MA_GetMapProperty (0x19C02330)
  * are hooked; their catalog callees (0x19C02BA0 .. 0x19C02D70) are read directly by the port and are not hooked.
  * The static initialiser at 0x19C01000 and the catalog constructor (0x19C028A0 / 0x19C028B0) run before any hook is installed, so
@@ -51,6 +53,21 @@ void CC_CDECL MapAccessHook_ResetGlobals() { RebuiltMapAccess::ResetGlobals(); }
 unsigned CC_THISCALL MapAccessHook_MapCatalog_GetRecordCount(const MapCatalog *self) { return self->GetRecordCount(); }
 /* 0x19C029F0: MapCatalog::GetSetupCount (thiscall, ret 0) */
 unsigned CC_THISCALL MapAccessHook_MapCatalog_GetSetupCount(const MapCatalog *self) { return self->GetSetupCount(); }
+/* 0x19C029E0 .. the catalog helpers below: the same thiscall convention and ret N as their originals */
+/* 0x19C02A00: MapCatalog::AddRecord (thiscall, ret 0x10) */
+int CC_THISCALL MapAccessHook_MapCatalog_AddRecord(MapCatalog *self, uint32_t a, uint32_t b, uint32_t c, const char *name)
+{
+    return self->AddRecord(a, b, c, name);
+}
+/* 0x19C02AA0: MapCatalog::InitSetup (thiscall, ret 0) */
+int CC_THISCALL MapAccessHook_MapCatalog_InitSetup(MapCatalog *self) { return self->InitSetup(); }
+/* 0x19C02AF0: MapCatalog::RemoveRecord (thiscall, ret 4) */
+int CC_THISCALL MapAccessHook_MapCatalog_RemoveRecord(MapCatalog *self, unsigned k) { return self->RemoveRecord(k); }
+/* 0x19C025C0: Crc16Swapped (cdecl, ret 0) */
+uint32_t CC_CDECL MapAccessHook_Crc16Swapped(const uint8_t *data, int length) { return RebuiltMapAccess::Crc16Swapped(data, length); }
+/* 0x19C02190: CheckChunkCrc (cdecl, ret 0) */
+uint32_t CC_CDECL MapAccessHook_CheckChunkCrc(void *file, int *failed) { return RebuiltMapAccess::CheckChunkCrc(file, failed); }
+
 /* 0x19C01ED0: MA_GetPlayerData (stdcall, ret 0x28) */
 void CC_STDCALL MapAccessHook_GetPlayerData(int player, int setup, int *a, int *b, int *c, uint16_t **playerName, uint16_t **setupName,
                                             int *flag1, int *isFull, int *flag2)
@@ -85,6 +102,11 @@ const engine::DllHook kHooks[] = {
     {0x19C029F0, {0x8B, 0x81, 0x58, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_GetSetupCount, "MapAccess::MapCatalog::GetSetupCount"},
     {0x19C01ED0, {0xA0, 0x88, 0xA0, 0xC0, 0x19}, (void *)MapAccessHook_GetPlayerData, "MapAccess::RebuiltMapAccess::GetPlayerData"},
     {0x19C02330, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)MapAccessHook_GetMapProperty, "MapAccess::RebuiltMapAccess::GetMapProperty"},
+    {0x19C02190, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)MapAccessHook_CheckChunkCrc, "MapAccess::RebuiltMapAccess::CheckChunkCrc"},
+    {0x19C025C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)MapAccessHook_Crc16Swapped, "MapAccess::RebuiltMapAccess::Crc16Swapped"},
+    {0x19C02A00, {0x8B, 0x81, 0x54, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_AddRecord, "MapAccess::MapCatalog::AddRecord"},
+    {0x19C02AA0, {0x83, 0xB9, 0x58, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_InitSetup, "MapAccess::MapCatalog::InitSetup"},
+    {0x19C02AF0, {0x8B, 0x81, 0x54, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_RemoveRecord, "MapAccess::MapCatalog::RemoveRecord"},
 };
 
 } /* namespace */
