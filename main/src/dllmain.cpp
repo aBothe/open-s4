@@ -6394,6 +6394,7 @@ static const hooks::Hook kHooks[] = {
     {0x00507980, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)game::ai::S4R_CAIPlayerSlotTable_SelectRow, "game::ai::CAIPlayerSlotTable::SelectRow (0x507980; stdcall; ret 8)"},
     {0x00507A60, {0x83, 0xCA, 0xFF, 0x56, 0xC7}, (void *)S4R_CAIEcoSectorAIEx_InitPool, "game::ai::sectors::CAIEcoSectorAIEx::InitPool (0x507A60; cdecl; ret 0)"},
     {0x0050C4C0, {0x83, 0xCA, 0xFF, 0x56, 0xC7}, (void *)S4R_CAIPlayerAI_InitPool, "game::ai::players::CAIPlayerAI::InitPool (0x50C4C0; cdecl; ret 0)"},
+    {0x004A4E30, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_CFutureEvents_Record_ApplyToRing, "CFutureEvents::Record::ApplyToRing (0x4A4E30; thiscall; plain ret; expiry kind 4)"},
     {0x004A5350, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CFutureEvents_Record_DemolishBuildingObject, "CFutureEvents::Record::DemolishBuildingObject (0x4A5350; thiscall; plain ret; expiry kind 5)"},
     {0x004A5380, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CFutureEvents_Record_CallVehicleFlagged469EA0, "CFutureEvents::Record::CallVehicleFlagged469EA0 (0x4A5380; thiscall; plain ret; expiry kind 6)"},
     {0x004A53D0, {0x8B, 0x41, 0x10, 0x8B, 0x49}, (void *)S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints, "CFutureEvents::Record::CountAnimalQuotaAtPoints (0x4A53D0; thiscall; plain ret; expiry kind 7)"},

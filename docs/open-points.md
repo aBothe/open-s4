@@ -373,6 +373,16 @@ Not ported, original code runs:
 - MapAccess: MA_OpenMapFile 0x19C01130 and the catalog functions it calls.
 - BB_Support: LoadDbgHelpDll and its framed helpers, the Activate* functions, 0x180024F1 / 0x18002477, the deleting
   destructors, CBBSupportLogFile::Open and the other log setup, TracePrint, DbgReport.
+- S4_Main functions looked at and deferred (batches 40-44):
+  - 0x4EAAA0 / 0x4EAAE0 (init and clear of CGame_InitNetwork's entry queue): the queue types are in the anonymous namespace
+    of CGame_InitNetwork.cpp; move them to their own headers first.
+  - 0x4A96D0 (frees the selection word vector 0x794C0C): belongs to CInputProcessor's selection.
+  - 0x45A1D0 (init of the EntityTaskList at 0x731DE8): takes its byte argument from ecx's high byte, which the caller
+    0x45A1C0 does not set.
+  - 0x4A2A90, 0x4A2BA0, 0x4A2C70, 0x4A2CD0 (draw functions in the table 0x650080): owner not known.
+  - 0x50BED0 (chain walk, BUGS 242), 0x420B10, 0x423870, 0x4238B0, 0x435980, 0x457220, 0x47B6A0, 0x47C2B0, 0x47C5C0,
+    0x47F3A0, 0x47F900, 0x47F990, 0x4F57C0, 0x508BB0, 0x508E00, 0x5098F0: unnamed callees or owners.
+  Standard library tree code (0x496FC0, 0x497040, 0x4970A0, 0x595180-0x59ACB0) is not to be ported.
 - Exception-frame functions of S4_Main.exe: about 500 (a count of inline frames, which misses the __EH_prolog style).
 
 Exceptions: the DLL is built with C++ exceptions since this batch; unwind actions are msvc6::UnwindGuard. No test forces an

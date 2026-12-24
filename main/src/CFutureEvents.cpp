@@ -13,6 +13,7 @@
 #include "CFutureEvents.hpp"
 #include "game/CGameClock.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/animals/CAnimalManager.hpp"
 
@@ -328,6 +329,35 @@ void CFutureEvents::Record::CountAnimalQuotaAtPoints()
 {
     game::animals::CAnimalManager::Instance().CountQuota4(static_cast<uint16_t>(arg4), static_cast<uint16_t>(arg4 >> 16),
                                                           static_cast<uint16_t>(arg5), static_cast<uint16_t>(arg5 >> 16));
+}
+
+/* 0x4A4E30 (expiry handler of kind 4). Nothing for a start position outside the map (unsigned compare with the map size). The ring
+   table at 0x66E5BC gives the first and last offset of the index (two words; signed compare, nothing when first > last); each offset
+   of the table at 0x66E6EC (signed bytes dx at +1, dy at +2 of its 4-byte entry) is added to the position, and 0x4A4EF0(x, y, 3,
+   value) is called (cdecl, not rebuilt) for the tiles that are at least 3 inside the map edge. */
+void CFutureEvents::Record::ApplyToRing()
+{
+    const uint32_t size = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t x = arg4 & 0xFFFFu;
+    const uint32_t y = arg4 >> 16;
+    if (x >= size || y >= size)
+        return;
+    const uint32_t index = arg5 & 0xFFFFu;
+    const uint32_t value = arg5 >> 16;
+    const int32_t first = *reinterpret_cast<const uint16_t *>(0x0066E5BCu + 4u * index);
+    const int32_t last = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
+    for (int32_t n = first; n <= last; ++n) {
+        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(n));
+        const uint32_t tileX = x + offset[-1];
+        const uint32_t tileY = y + offset[0];
+        if (tileX - 3u < size - 6u && tileY - 3u < size - 6u)
+            ((void (CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x004A4EF0u)(tileX, tileY, 3u, value);
+    }
+}
+
+void CC_THISCALL S4R_CFutureEvents_Record_ApplyToRing(CFutureEvents::Record *self)
+{
+    self->ApplyToRing();
 }
 
 void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::Record *self)

@@ -63,6 +63,9 @@ public:
          * CAnimalManager::Instance().CountQuota4 with the two 16-bit halves of arg4 (x, then y) and of arg5 (x, then y). The result
          * is discarded, as the only caller, Sweep, does. */
         void CountAnimalQuotaAtPoints();
+        /* 0x4A4E30 (expiry handler of kind 4; thiscall; plain ret): arg4 is a packed position (x low, y high), arg5 has a ring index
+           in its low word and a value in its high word. See the .cpp. */
+        void ApplyToRing();
     };
 
     /* record indices of the table (the layout comment above) */
@@ -163,6 +166,7 @@ void CC_THISCALL S4R_CFutureEvents_Record_NotifyObjectIfFlagged(CFutureEvents::R
 int32_t CC_THISCALL S4R_CFutureEvents_Record_ForwardToGlobal4B7850(CFutureEvents::Record *self); /* 0x4A4E10 */
 void CC_THISCALL S4R_CFutureEvents_Record_DemolishBuildingObject(CFutureEvents::Record *self); /* 0x4A5350 */
 void CC_THISCALL S4R_CFutureEvents_Record_CallVehicleFlagged469EA0(CFutureEvents::Record *self); /* 0x4A5380 */
+void CC_THISCALL S4R_CFutureEvents_Record_ApplyToRing(CFutureEvents::Record *self); /* 0x4A4E30 */
 void CC_THISCALL S4R_CFutureEvents_Record_CountAnimalQuotaAtPoints(CFutureEvents::Record *self); /* 0x4A53D0 */
 bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
