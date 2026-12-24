@@ -1,4 +1,4 @@
-/goal go on with rebuilding the remaining functions except from runtimes/thirdparty libraries. 
+/goal go on with rebuilding the remaining functions except from runtimes/thirdparty libraries. Go on rebuilding/resolving VFUNC calls to direct calls where possible. 
 Replace FUN_/ORIG_ macros by now known symbols.
 Replace globals macros by Instance accessors where possible.
 Deduce names for members and locals.
