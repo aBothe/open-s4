@@ -11,6 +11,7 @@
 #define crt_stricmp                              ((int(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C161C))
 #define crt_wcscpy                               ((wchar_t*(CC_CDECL*)(wchar_t*, const wchar_t*))IAT_PTR(0x005C1698))
 #define crt_strstr                               ((char*(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C169C))
+#define crt_strtol                               ((long(CC_CDECL*)(const char*, char**, int))IAT_PTR(0x005C16EC))
 #define crt_printf                               ((int(CC_CDECL*)(const char*, ...))IAT_PTR(0x005C16A8))
 #define crt_bsearch                              ((void*(CC_CDECL*)(const void*, const void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*)))IAT_PTR(0x005C16AC))
 #define crt_qsort                                ((void(CC_CDECL*)(void*, size_t, size_t, int(CC_CDECL*)(const void*, const void*)))IAT_PTR(0x005C16B0))

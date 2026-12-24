@@ -101,6 +101,15 @@ public:
     /* 0x4FF5B0 (stdcall, object, x, y; ret 0xC): the block (x >> 4, y >> 4) is tested with CellHasWord; when it has a word
        the result is width * (y >> 4) + (x >> 4), otherwise 0 */
     int32_t BlockIndexOfWord(int32_t x, int32_t y) const;
+    /* 0x4FF560 (stdcall, object, x, y; ret 0xC): the block (x >> 4, y >> 4) is looked up in cellSlots; with a slot the result is
+       width * by + bx, otherwise 0 (see the .cpp) */
+    int32_t BlockIndexOfSlot(int32_t x, int32_t y) const;
+    /* 0x4FF5F0 (stdcall, object, x, y; ret 0xC): the packed block is searched in the block vector (IndexOfValue); a found block gives
+       width * by + bx, otherwise 0 */
+    int32_t BlockIndexOfValue(int32_t x, int32_t y) const;
+    /* 0x4FF630 (stdcall, object, x, y; ret 0xC; returns bool): true when the block of (x, y) has a cell word (CellHasWord) whose
+       record in `records` exists and has the flag word 4 (see the .cpp) */
+    bool BlockRecordFlagIs4(int32_t x, int32_t y) const;
     void AppendRecord(const uint64_t *record);                       /* 0x500180 */
     bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
     void RemoveRecord(int32_t index);                                /* 0x500260 */
@@ -208,6 +217,9 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t x, int32_t y); /* 0x4FF5B0 (stdcall, ret 0xC) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfSlot_4FF560(void *self, int32_t x, int32_t y); /* 0x4FF560 (stdcall, ret 0xC) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfValue_4FF5F0(void *self, int32_t x, int32_t y); /* 0x4FF5F0 (stdcall, ret 0xC) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs4_4FF630(void *self, int32_t x, int32_t y); /* 0x4FF630 (stdcall, ret 0xC) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::darktribe::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */

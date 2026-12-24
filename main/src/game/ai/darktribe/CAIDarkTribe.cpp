@@ -586,6 +586,50 @@ int32_t CAIDarkTribe::BlockIndexOfWord(int32_t x, int32_t y) const
     return static_cast<int32_t>(static_cast<uint32_t>(width) * static_cast<uint32_t>(by) + static_cast<uint32_t>(bx));
 }
 
+/* 0x4FF560 (stdcall, object, x, y; ret 0xC): the block (x >> 4, y >> 4) is packed as (by << 16) + bx; the cellSlots entry at
+ * (by << 6) + (bx & 0xFFFF) (the cell's index in `cells` + 1) decides: a stored slot gives width * by + bx (the width at +8),
+ * a zero slot gives 0. The row is the packed value's signed high word, as the original's sar 16 reads it. */
+int32_t CAIDarkTribe::BlockIndexOfSlot(int32_t x, int32_t y) const
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    const int32_t row = static_cast<int32_t>(packed) >> 16;
+    const int32_t col = static_cast<int32_t>(packed & 0xFFFFu);
+    if (cellSlots[row * 64 + col] == 0)
+        return 0;
+    return static_cast<int32_t>(static_cast<uint32_t>(width) * static_cast<uint32_t>(by) + static_cast<uint32_t>(bx));
+}
+
+/* 0x4FF5F0 (stdcall, object, x, y; ret 0xC): the packed block (by << 16) + bx is searched in the block vector (IndexOfValue);
+ * a found block gives width * by + bx (the width at +8), otherwise 0. */
+int32_t CAIDarkTribe::BlockIndexOfValue(int32_t x, int32_t y) const
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    if (IndexOfValue(packed) == -1)
+        return 0;
+    return static_cast<int32_t>(static_cast<uint32_t>(width) * static_cast<uint32_t>(by) + static_cast<uint32_t>(bx));
+}
+
+/* 0x4FF630 (stdcall, object, x, y; ret 0xC; returns bool): the block (x >> 4, y >> 4) is tested with CellHasWord (as in
+ * BlockIndexOfWord). With a word, its index (CellWordMinus1) must lie in `records` (signed: -1 and anything past the count
+ * give false) and that record's flag word, the high word of the 8 bytes, must be 4. */
+bool CAIDarkTribe::BlockRecordFlagIs4(int32_t x, int32_t y) const
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    const game::map::MapPosition pos(static_cast<int>(packed));
+    if (!CellHasWord(pos))
+        return false;
+    const int32_t index = CellWordMinus1(pos);
+    if (index < 0 || index >= static_cast<int32_t>(records.Size()))
+        return false;
+    return static_cast<uint16_t>(records.first[index] >> 32) == 4;
+}
+
 /* 0x501640 (thiscall, no arguments, plain ret): the element count of the 8-byte record vector (0 when its first is null) */
 uint32_t CAIDarkTribe::RecordCount(const CellRecordVector *recordVector)
 {
@@ -1289,6 +1333,24 @@ bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos) { 
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t x, int32_t y)
 {
     const int32_t result = Tribe(self)->BlockIndexOfWord(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfSlot_4FF560(void *self, int32_t x, int32_t y)
+{
+    const int32_t result = Tribe(self)->BlockIndexOfSlot(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfValue_4FF5F0(void *self, int32_t x, int32_t y)
+{
+    const int32_t result = Tribe(self)->BlockIndexOfValue(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs4_4FF630(void *self, int32_t x, int32_t y)
+{
+    const int32_t result = Tribe(self)->BlockRecordFlagIs4(x, y) ? 1 : 0; /* the original sets all of eax */
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -558,6 +558,11 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "engine/mapaccess/MapAccessHooks.hpp"
 #include "game/persistence/LoadFactories.hpp"
 #include "io/OpenFileList.hpp"
+#include "game/KindIdTables.hpp"
+#include "util/CKeyValueText.hpp"
+#include "io/xml/XmlDeclaration.hpp"
+#include "game/COwnedObjectList.hpp"
+#include "config/CConfigVarString.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -6436,6 +6441,34 @@ static const hooks::Hook kHooks[] = {
     {0x004F0910, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_TStaticConfigIntArray_Construct4, "config::TStaticConfigIntArray::Initialise ($03; 0x4F0910; thiscall; ret 0x18)"},
     {0x004CEEE0, {0x81, 0xEC, 0x00, 0x03, 0x00}, (void *)S4R_CStateLobbyGameSettings_AddNamedLine, "game::states::lobby::CStateLobbyGameSettings::AddNamedLine (0x4CEEE0; thiscall; ret 8)"},
     {0x0057D350, {0xA1, 0xD4, 0x93, 0x7B, 0x00}, (void *)S4R_CStateLobbyGameSettings_ShowNamedLine, "game::states::lobby::CStateLobbyGameSettings::ShowNamedLine (0x57D350; cdecl; ret)"},
+    /* batches 70-77 */
+    {0x004FF560, {0x8B, 0x54, 0x24, 0x0C, 0x8B}, (void *)S4R_CAIDarkTribe_BlockIndexOfSlot_4FF560, "darktribe::CAIDarkTribe::BlockIndexOfSlot (0x4FF560)"},
+    {0x004FF5F0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_BlockIndexOfValue_4FF5F0, "darktribe::CAIDarkTribe::BlockIndexOfValue (0x4FF5F0)"},
+    {0x004FF630, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CAIDarkTribe_BlockRecordFlagIs4_4FF630, "darktribe::CAIDarkTribe::BlockRecordFlagIs4 (0x4FF630)"},
+    {0x005714D0, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindId_5714D0, "KindId (0x5714D0; cdecl; one stack argument; plain ret)"},
+    {0x005709B0, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindFlagId_5709B0, "KindFlagId (0x5709B0; cdecl; three stack arguments; plain ret)"},
+    {0x00570E80, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindFlagId_570E80, "KindFlagId (0x570E80; cdecl; three stack arguments; plain ret)"},
+    {0x00571800, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindId_571800, "KindId (0x571800; cdecl; one stack argument; plain ret)"},
+    {0x00571830, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindId_571830, "KindId (0x571830; cdecl; one stack argument; plain ret)"},
+    {0x00571980, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)game::kindids::S4R_KindId_571980, "KindId (0x571980; cdecl; one stack argument; plain ret)"},
+    {0x00575450, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CKeyValueText_Find, "CKeyValueText::Find (0x575450; thiscall; one stack argument; ret 4)"},
+    {0x00575490, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CKeyValueText_ParseInt, "CKeyValueText::ParseInt (0x575490; thiscall; two stack arguments; ret 8)"},
+    {0x005773C0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CGameHost_QueueListB, "CGameHost::QueueListB (0x5773C0; thiscall; one stack argument; ret 4)"},
+    {0x005774C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CGameHost_ExpireListB, "CGameHost::ExpireListB (0x5774C0; thiscall; no arguments; plain ret)"},
+    {0x0058B150, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_Read, "io::xml::XmlDeclaration::Read (0x58B150; thiscall; ret 4)"},
+    {0x0058B1D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_ReadVersionInfo, "io::xml::XmlDeclaration::ReadVersionInfo (0x58B1D0; stdcall; ret 8)"},
+    {0x0058B240, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_XmlDeclaration_ReadVersionNumber, "io::xml::XmlDeclaration::ReadVersionNumber (0x58B240; stdcall; ret 8)"},
+    {0x0058B2F0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_XmlDeclaration_ReadEncodingDecl, "io::xml::XmlDeclaration::ReadEncodingDecl (0x58B2F0; stdcall; ret 8)"},
+    {0x0058B360, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_XmlDeclaration_ReadEncName, "io::xml::XmlDeclaration::ReadEncName (0x58B360; stdcall; ret 8)"},
+    {0x00590300, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_FindValue, "COwnedObjectList::FindValue (0x590300; thiscall; ret 8)"},
+    {0x00590050, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_COwnedObjectList_EraseAt, "COwnedObjectList::EraseAt (0x590050; thiscall; ret 4)"},
+    {0x00590090, {0x51, 0x8B, 0x54, 0x24, 0x08}, (void *)S4R_COwnedObjectList_Remove, "COwnedObjectList::Remove (0x590090; thiscall; ret 4)"},
+    {0x005901F0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_COwnedObjectList_FindVirtual, "COwnedObjectList::FindVirtual (0x5901F0; thiscall; ret 8)"},
+    {0x00590340, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_COwnedObjectList_FindVirtualCopy, "COwnedObjectList::FindVirtualCopy (0x590340; thiscall; ret 8)"},
+    {0x00590290, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_COwnedObjectList_FindNamed, "COwnedObjectList::FindNamed (0x590290; thiscall; ret 0xC)"},
+    {0x005903E0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_COwnedObjectList_FindNamedCopy, "COwnedObjectList::FindNamedCopy (0x5903E0; thiscall; ret 0xC)"},
+    {0x00599B40, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CConfigVarString_DestructBody, "config::CConfigVarString::DestructBody (guess; 0x599B40; vtable 0x604E5C)"},
+    {0x00599B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarString_DeletingDestructor, "config::CConfigVarString::DeletingDestructor (guess; 0x599B20; slot 9)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

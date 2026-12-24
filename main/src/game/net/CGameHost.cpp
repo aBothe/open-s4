@@ -23,6 +23,7 @@
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
 #include "BBSupportImports.h"
+#include "Win32Imports.h"
 #include "msvc6_crt.h"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
@@ -452,6 +453,110 @@ void **CC_THISCALL S4R_CGameHost_EraseListBNode(CGameHost *self, void **out, voi
     void **const r = self->EraseListBNode(out, node);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+static_assert(offsetof(CGameHost::ListBNode, key) == 0x08, "ListBNode layout: the record starts at +8");
+static_assert(offsetof(CGameHost::ListBNode, stamp) == 0x0D, "ListBNode layout: the stamp is at record byte 5");
+static_assert(sizeof(CGameHost::ListBNode) == 0x171, "ListBNode layout: 8 bytes of links and the 0x169-byte record");
+
+/* 0x5773C0 (thiscall, one stack argument: the record; ret 4; returns al = 1). The record's test 0x57BD70 (thiscall, one argument, ret 4,
+ * not rebuilt) comes first. The sentinel is at +0x110 and the count at +0x114. A node whose key (the record's first dword) is already in
+ * the list is replaced in place: the new node takes its position and the old node is deleted, so the count does not change. Otherwise the
+ * record is appended at the end and the count goes up. Both paths then call 0x57D0E0 (no arguments, ret 0, not rebuilt). The record is
+ * copied byte for byte (0x169 bytes, at node + 8). */
+bool CGameHost::QueueListB(const uint8_t *record)
+{
+    typedef bool (CC_THISCALL *RecordTestFn)(CGameHost *, const uint8_t *);
+    typedef void (CC_CDECL *PlainFn)();
+    const uint32_t kRecordSize = 0x169;
+
+    if (!reinterpret_cast<RecordTestFn>(0x0057BD70)(this, record))
+        return true;
+
+    ListBNode *const sentinel = static_cast<ListBNode *>(listBHead);
+    const uint32_t key = *reinterpret_cast<const uint32_t *>(record);
+
+    ListBNode *found = NULL;
+    for (ListBNode *node = sentinel->next; node != sentinel; node = node->next) {
+        if (node->key == key) {
+            found = node;
+            break;
+        }
+    }
+
+    if (found == NULL) {
+        ListBNode *const last = sentinel->prev;
+        ListBNode *const node = static_cast<ListBNode *>(game_new(0x174));
+        node->next = sentinel;
+        node->prev = last;
+        sentinel->prev = node;
+        last->next = node;
+        for (uint32_t i = 0; i < kRecordSize; i++)
+            reinterpret_cast<uint8_t *>(&node->key)[i] = record[i];
+        listBCount++;
+    } else {
+        ListBNode *const old = found;
+        ListBNode *const before = old->prev;
+        ListBNode *const after = old->next;
+        ListBNode *const node = static_cast<ListBNode *>(game_new(0x174));
+        node->prev = before;
+        before->next = node;
+        node->next = after;
+        after->prev = node;
+        for (uint32_t i = 0; i < kRecordSize; i++)
+            reinterpret_cast<uint8_t *>(&node->key)[i] = record[i];
+        game_delete(old);
+    }
+
+    reinterpret_cast<PlainFn>(0x0057D0E0)();
+    return true;
+}
+
+bool CC_THISCALL S4R_CGameHost_QueueListB(CGameHost *self, const uint8_t *record)
+{
+    const bool r = self->QueueListB(record);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x5774C0 (thiscall, no argument; plain ret). The sweep runs over the second list from its first node. A node whose stamp + 6000 is
+ * before timeGetTime() (the stamp is the record's bytes 5..8) is unlinked and deleted, the count goes down, and the sweep continues at
+ * the second node of the list (the original reads the sentinel's next and then its next; kept). When a node was deleted, 0x57D0E0 is
+ * called. */
+void CGameHost::ExpireListB()
+{
+    const uint32_t kLifetimeMs = 6000;
+
+    typedef void (CC_CDECL *PlainFn)();
+    ListBNode *const sentinel = static_cast<ListBNode *>(listBHead);
+    const uint32_t now = winapi::winmm::timeGetTime();
+    bool changed = false;
+
+    ListBNode *node = sentinel->next;
+    while (node != sentinel) {
+        if (static_cast<uint32_t>(node->stamp + kLifetimeMs) < now) {
+            ListBNode *const prev = node->prev;
+            ListBNode *const next = node->next;
+            prev->next = next;
+            next->prev = prev;
+            game_delete(node);
+            listBCount--;
+            changed = true;
+            /* bug of the original kept: after a deletion the sweep resumes at the second node, so the new first node is not tested */
+            node = sentinel->next->next;
+        } else {
+            node = node->next;
+        }
+    }
+
+    if (changed)
+        reinterpret_cast<PlainFn>(0x0057D0E0)();
+}
+
+void CC_THISCALL S4R_CGameHost_ExpireListB(CGameHost *self)
+{
+    self->ExpireListB();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* the operator delete of the original (cdecl, one argument) */

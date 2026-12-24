@@ -122,6 +122,27 @@ public:
     /* 0x57BFD0 (thiscall, two stack arguments: out, node; ret 8; returns out): the same erase for the second list (the object at +0x10C:
        its count is listBCount). The node is deleted without a payload call; *out gets its old next. */
     void **EraseListBNode(void **out, void *node);
+
+    /* the node of the second list (0x174-byte blocks, the sentinel included): next and prev first, then the record of 0x169 bytes at +8
+       (the caller's buffer). Packed: the stamp at +0x0D is not aligned. The record's byte +0x163 is read by 0x57BD70 (its name is not known). */
+    struct __attribute__((packed)) ListBNode {
+        ListBNode *next;            /* +0x00 */
+        ListBNode *prev;            /* +0x04 */
+        uint32_t   key;             /* +0x08: the first dword of the record; QueueListB looks a node up by it */
+        uint8_t    recordB4;        /* +0x0C: the record's byte 4 */
+        uint32_t   stamp;           /* +0x0D: the record's bytes 5..8, the timeGetTime() written by the caller; ExpireListB reads it */
+        uint8_t    recordRest[0x169 - 9]; /* +0x11..+0x170: the rest of the record */
+    };
+
+    /* 0x5773C0 (thiscall, one stack argument: the record; ret 4; returns al = 1): 0x57BD70 tests the record first; when it is false
+       nothing else happens. Else the list is searched for the record's key: a node with that key is replaced in place by a new node
+       that takes the record (the old node is deleted, the count stays); otherwise a new node is appended at the end and the count goes up.
+       Both paths then call 0x57D0E0. */
+    bool QueueListB(const uint8_t *record);
+    /* 0x5774C0 (thiscall, no argument; plain ret): the nodes of the second list whose stamp + 6000 is before timeGetTime() are unlinked
+       and deleted (count down); when one was deleted, 0x57D0E0 is called. The original continues the sweep at the second node of the
+       list after a deletion (the first node is not tested in that pass); kept. */
+    void ExpireListB();
     /* 0x578EC0 (thiscall, no arguments; ret 0; returns eax): the first slot below the player count (CGameSettings::m_playerCount,
        read again every pass) whose address (m_address) the engine's slot 15 accepts as local; -1 when none, or when the count is
        not positive. Its name is a guess. */
@@ -206,6 +227,8 @@ engine::CEvn_Logic *CC_THISCALL S4R_CGameHost_NextEvent(game::net::CGameHost *se
 game::net::CGameHost::QueueNode **CC_THISCALL S4R_CGameHost_EraseQueueNode(game::net::CGameHost *self, game::net::CGameHost::QueueNode **out,
                                                                           game::net::CGameHost::QueueNode *node); /* 0x57c070 (ret 8) */
 void **CC_THISCALL S4R_CGameHost_EraseListBNode(game::net::CGameHost *self, void **out, void *node); /* 0x57bfd0 (ret 8) */
+bool CC_THISCALL S4R_CGameHost_QueueListB(game::net::CGameHost *self, const uint8_t *record); /* 0x5773c0 (ret 4) */
+void CC_THISCALL S4R_CGameHost_ExpireListB(game::net::CGameHost *self);                       /* 0x5774c0 (plain ret) */
 msvc6::MsvcString *CC_THISCALL S4R_CGameHost_AddressText(game::net::CGameHost *self, msvc6::MsvcString *out, unsigned addr);
 bool CC_THISCALL S4R_CGameHost_SetStacksOnce(game::net::CGameHost *self, game::net::CMessageStacks *stacks); /* 0x579620 (ret 4) */
 uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(game::net::CGameHost *self);                  /* 0x57B320 */
