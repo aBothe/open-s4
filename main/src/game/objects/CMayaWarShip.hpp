@@ -15,6 +15,11 @@ class CMayaWarShip {
 public:
     /* 0x46DC50 (thiscall, one stack argument: the stream; ret 4; virtual slot 1): CWarShip::SaveKindRecord. */
     void Save(msvc6::OStream &stream);
+    /* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The warship
+       constructor 0x46CE80 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the
+       kind's vtable 0x005CB544 goes to +0 and 0x005CB52C to +0xA8. */
+    CMayaWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag);
     /* 0x46DB70 (thiscall, no arguments; ret 0; virtual slot 0 of CMayaWarShip 0x5CB544): returns the dword at 0x62C518 (the
        Maya kind's constant; the name is a guess) */
     uint32_t ReturnKindWord();
@@ -32,5 +37,7 @@ uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnKindWord(game::simulation::CMayaWarS
 uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip *self); /* 0x46DB80 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CMayaWarShip_DeletingDestructor(game::simulation::CMayaWarShip *self, uint32_t flags); /* 0x46DB90 (thiscall, ret 4) */
 void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, msvc6::OStream *stream); /* 0x46DC50 (thiscall, ret 4) */
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t id, uint32_t arg2,
+                                 uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x46DB20 (thiscall, ret 0x1C) */
 
 #endif

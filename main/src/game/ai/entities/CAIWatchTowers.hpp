@@ -42,6 +42,8 @@ public:
     /* 0x517FB0 (static, thiscall: ecx = the entry, one stack argument; ret 4): the second dword's low 24 bits become value (the top
        byte is kept; value is OR-ed in unmasked). */
     static void SetEntryValue(void *entry, uint32_t value);
+    /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global at 0x807380 through 0x518160 */
+    static CAIWatchTowers *ConstructGlobal();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
@@ -80,5 +82,7 @@ void CC_THISCALL S4R_CAIWatchTowers_SetEntry(void *entry, uint32_t a, uint32_t b
 bool CC_THISCALL S4R_CAIWatchTowers_Release(game::ai::entities::CAIWatchTowers *self, uint32_t index);                      /* 0x518120 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIWatchTowers_UpdateEntry(void *entry);                                                           /* 0x518000 (ret 0) */
 void CC_THISCALL S4R_CAIWatchTowers_SetEntryValue(void *entry, uint32_t value);                                             /* 0x517FB0 (ret 4) */
+
+game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal(); /* 0x518310 (cdecl; ret 0; eax = the object) */
 
 #endif

@@ -21,6 +21,8 @@ public:
     uint32_t Slot3(uint32_t seed);
     /* 0x50FEC0 (slot 0, ret 0): registers the Lua library "AI" (see the header comment). No `this` use: static. */
     static void Slot0();
+    /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
+    static void InitGlobal();
 };
 }
 
@@ -29,5 +31,7 @@ void CC_THISCALL S4R_CAIScripting_Slot1(game::ai::CAIScripting *self, uint32_t a
 void CC_THISCALL S4R_CAIScripting_Slot2(game::ai::CAIScripting *self, uint32_t arg);
 uint32_t CC_THISCALL S4R_CAIScripting_Slot3(game::ai::CAIScripting *self, uint32_t seed);
 void CC_THISCALL S4R_CAIScripting_Slot0(game::ai::CAIScripting *self);
+
+void CC_CDECL S4R_CAIScripting_InitGlobal(); /* 0x510080 (cdecl; ret 0) */
 
 #endif

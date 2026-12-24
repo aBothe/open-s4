@@ -1,0 +1,54 @@
+/* CpuProbe.hpp - part of the address map of S4_Main.exe, see s4.h
+ *
+ * The CPU helpers of the start-up that SystemInfo.cpp (the speed measurement and CheckCPU) calls: the flag probes that tell
+ * an 8086, a 286 and a 386 from later CPUs, the vendor and family (CPUID), and the time-stamp counter helpers of the speed
+ * measurement. The class is new (a guess by job: the original has no class for these free helpers; SystemInfo.cpp keeps the
+ * rest of the start-up). The class has no fields: the results go to the globals the original writes (see CpuProbe.cpp).
+ */
+#ifndef S4R_CPUPROBE_HPP
+#define S4R_CPUPROBE_HPP
+
+#include "msvc6.h"
+
+class CpuProbe {
+public:
+    /* 0x4E3720 (cdecl, no arguments; ret 0; the word in ax): 0 when the top four bits of FLAGS are all set and cannot be
+     * cleared (an 8086), else 0xFFFF. */
+    static uint16_t Flags8086();
+
+    /* 0x4E3770 (cdecl, no arguments; ret 0; the word in ax): 2 when the top four bits of FLAGS cannot be set (a 286 in real
+     * mode), else 0xFFFF. */
+    static uint16_t Flags286();
+
+    /* 0x4E3810 (cdecl, no arguments; ret 0; the word in ax): the CPUID(0) vendor is compared with "GenuineIntel" (the global
+     * g_cpuNotIntel is set on a difference; the vendor string itself is not stored here), then CPUID(1) fills the stepping,
+     * the model and the family globals. Returns the family. */
+    static uint16_t VendorAndFamily();
+
+    /* 0x4E3930 (cdecl, two stack arguments: the high and the low dword pointers; ret 0; eax = the low dword): RDTSC */
+    static uint32_t ReadTimestamp(uint32_t *hi, uint32_t *lo);
+
+    /* 0x4E3960 (cdecl, six stack arguments; ret 0; eax = the low dword of the result): the 64-bit difference a - b, where
+     * a = (aHigh, aLow) and b = (bHigh, bLow); the result's high and low dwords go to the two out pointers. */
+    static uint32_t Subtract64(uint32_t bHigh, uint32_t bLow, uint32_t aHigh, uint32_t aLow, uint32_t *outHigh, uint32_t *outLow);
+
+    /* 0x4E37C0 (cdecl, no arguments; ret 0; the word in ax): 3 when the EFLAGS AC bit (0x40000) cannot be changed (an 386),
+     * else 0xFFFF. The stack pointer is aligned around the probe as the original does (in the asm). */
+    static uint16_t AcFlagProbe();
+
+    /* 0x4E38D0 (cdecl, no arguments; ret 0; eax = 0 or 1): 16-bit DIV of 0x5555 by 2, then the carry flag after a branch on ZF.
+     * The DIV leaves its flags undefined, so the result is whatever the CPU leaves in ZF (a CPU probe, kept in the asm). */
+    static uint32_t DivFlagProbe();
+};
+
+/* hook thunks (CpuProbe.cpp): the original calling conventions */
+uint16_t CC_CDECL S4R_CpuProbe_Flags8086();                 /* 0x4E3720 */
+uint16_t CC_CDECL S4R_CpuProbe_Flags286();                  /* 0x4E3770 */
+uint16_t CC_CDECL S4R_CpuProbe_AcFlagProbe();               /* 0x4E37C0 */
+uint16_t CC_CDECL S4R_CpuProbe_VendorAndFamily();           /* 0x4E3810 */
+uint32_t CC_CDECL S4R_CpuProbe_DivFlagProbe();              /* 0x4E38D0 */
+uint32_t CC_CDECL S4R_CpuProbe_ReadTimestamp(uint32_t *hi, uint32_t *lo); /* 0x4E3930 */
+uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_t aHigh, uint32_t aLow,
+                                          uint32_t *outHigh, uint32_t *outLow); /* 0x4E3960 */
+
+#endif

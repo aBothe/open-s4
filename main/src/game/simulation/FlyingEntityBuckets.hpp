@@ -46,6 +46,9 @@ public:
        dword at +0 is not touched. */
     void ClearBuckets();
 
+    /* 0x46EDC0 (cdecl, no arguments; ret 0; returns the global 0x732BC0): clears the buckets of the global list (ClearBuckets, 0x46EDE0)
+       and returns the global. Static: the object is the global itself. */
+    static FlyingEntityBuckets *ClearGlobal();
     /* 0x46F280 (thiscall: this is the list; five stack arguments: kind, lo, hi, owner, flag; ret 0x14; returns al). A new id comes from
        CObjectList::AllocId first, also when the kind is not 1 (then false is returned). For kind 1: a 0x94-byte block is allocated
        (operator new) and built by CManakopter::Construct (0x46F6C0, thiscall, four arguments: id, lo, hi, owner; ret 0x10) when the allocation
@@ -69,6 +72,8 @@ void CC_THISCALL S4R_FlyingEntityBuckets_Remove(game::simulation::FlyingEntityBu
 void CC_THISCALL S4R_FlyingEntityBuckets_RemoveCounted(game::simulation::FlyingEntityBuckets *self, uint32_t id);
 /* the hook entry of ClearBuckets: thiscall, the list in ecx, no stack arguments (ret 0; 0x46EDE0) */
 void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEntityBuckets *self);
+/* the hook entry of ClearGlobal: cdecl, no arguments (ret 0; 0x46EDC0); returns the global list */
+game::simulation::FlyingEntityBuckets *CC_CDECL S4R_FlyingEntityBuckets_ClearGlobal();
 /* the hook entry of Spawn: thiscall, the list in ecx, five stack arguments (ret 0x14; 0x46F280) */
 uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntityBuckets *self, int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
 

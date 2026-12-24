@@ -64,6 +64,12 @@ public:
        kind's table count and the virtual method at slot 8 of game::CEffects (PlaceEntry, 0x4A38F0, rebuilt in CEffects.cpp).
        Returns its result */
     int PlaceKind(int x, int y, int n, int kind);
+    /* 0x416230 (thiscall, two arguments: x, y; ret 8): the packed cell (y << 16) | x is in cells154 (the scan of its
+       dwords from first to last) */
+    bool IsInCells154(int x, int y);
+    /* 0x415FE0 (thiscall, four arguments; ret 0x10): forwards the four arguments to the quota object's method at 0x413FB0
+       (thiscall, ret 0x10, not rebuilt; its meaning is not known) and returns its result */
+    int CountQuota4(int a1, int a2, int a3, int a4);
 
     util::BlockPool pool;               /* +0x00: the block pool of the animal objects */
     uint32_t        block18[9];         /* +0x18: zeroed by ClearBlocks (0x415870); meaning not known */
@@ -132,5 +138,7 @@ void CC_THISCALL S4R_CAnimalManager_ViewSpawnCells(game::animals::CAnimalManager
 void CC_THISCALL S4R_CAnimalManager_ViewSpawnBlock(game::animals::CAnimalManager *self);
 void CC_THISCALL S4R_CAnimalManager_SpawnKindAt(game::animals::CAnimalManager *self, int x, int y);
 int CC_THISCALL S4R_CAnimalManager_PlaceKind(game::animals::CAnimalManager *self, int x, int y, int n, int kind);
+bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *self, int x, int y); /* 0x416230 (thiscall, ret 8) */
+int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int a1, int a2, int a3, int a4); /* 0x415FE0 (thiscall, ret 0x10) */
 
 #endif

@@ -32,6 +32,9 @@ static_assert(offsetof(AnimalKind, soundInterval) == 0x24, "soundInterval");
 /* 0x415300 (stdcall, one argument): the entry of the kind, NULL when the index is not 0..0x11 */
 AnimalKind *FindKind(int index);
 
+/* 0x415320 (stdcall, one argument): the entry of the effect (the table at 0x68CC78, eight entries), NULL when the index is not 0..7 */
+AnimalKind *FindEffect(int index);
+
 /* 0x4152E0 (stdcall, one argument): the HUNTABLE flag of the kind, 0 when there is none */
 uint8_t KindFlag(int index);
 
@@ -43,6 +46,7 @@ const char *KindName(int index);
 
 /* the hook entries */
 game::animals::AnimalKind *CC_STDCALL S4R_FindKind(int index);
+game::animals::AnimalKind *CC_STDCALL S4R_FindEffect(int index); /* 0x415320 (stdcall, ret 4) */
 uint8_t CC_STDCALL S4R_KindFlag(int index);
 const char *CC_CDECL S4R_KindName(int index);
 

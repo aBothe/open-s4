@@ -283,7 +283,6 @@ void CStateGame::OnGameEnd()
 /* 0x4C54A0 - CStateGame::Run: one frame of the running game                 */
 /* ------------------------------------------------------------------------ */
 
-#define g_gameSpeed             GAME_VAR(int, 0x00652250)      /* 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
 #define g_renderSkipLimit       GAME_VAR(unsigned, 0x007B65B0) /* render history below this: render although on time */
 #define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
@@ -319,21 +318,21 @@ bool CStateGame::Run()
 {
     FrameDrawn()       = 0;
     bool skippedFrame = false; /* on time: the frame of this tick was not rendered */
-    if (g_gameSpeed == 0)
+    if (::game::states::game::CStateGame::GameSpeed() == 0)
         return true;
 
     DWORD step; /* ms per game tick */
-    if (g_gameSpeed == 99) {
+    if (::game::states::game::CStateGame::GameSpeed() == 99) {
         step        = 0x47;
-        g_gameSpeed = 0;
+        ::game::states::game::CStateGame::GameSpeed() = 0;
         DrawGame();
         engine::IGfxEngine::Current()->ShowFrame();
-    } else if (g_gameSpeed == 1) {
+    } else if (::game::states::game::CStateGame::GameSpeed() == 1) {
         step = 0x47;
-    } else if (g_gameSpeed == 2) {
+    } else if (::game::states::game::CStateGame::GameSpeed() == 2) {
         step = 0x2F;
     } else {
-        step = 0x47u / (unsigned)(g_gameSpeed - 1);
+        step = 0x47u / (unsigned)(::game::states::game::CStateGame::GameSpeed() - 1);
     }
     /* test switch (not part of the original): S4REBUILD_TICKMS=N sets the milliseconds per game tick (the simulation
        counts ticks, so a mission without input gives the same tick trace; see README) */

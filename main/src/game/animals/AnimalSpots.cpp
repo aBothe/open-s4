@@ -45,6 +45,55 @@ bool HasNeighbourCell10(int x, int y)
     return false;
 }
 
+/* the cell array at 0x6829A0 (four bytes per cell: the terrain byte at +1, the flag byte at +2), its width at 0x6829A8
+   and the cell count (the limit of the indices) at 0x6829AC */
+static const uint8_t *CellBytes() { return *(uint8_t *const *)0x006829A0; }
+static int CellWidth() { return *(int *)0x006829A8; }
+static int CellLimit() { return *(int *)0x006829AC; }
+static uint8_t TerrainNibble(int idx) { return (uint8_t)(CellBytes()[idx * 4 + 1] & 0xF0); }
+
+/* 0x416310 (stdcall, two arguments: x, y; ret 8): the cell (x, y) is open (no terrain nibble, flag 0x20 clear) and one of
+   its twelve neighbours (0x66E708) with an index below the limit is open too (the neighbour index is not checked
+   against the width; the original's unsigned compare with 0x6829AC only) */
+bool HasOpenNeighbour(int x, int y)
+{
+    int width = CellWidth();
+    const uint8_t *bytes = CellBytes();
+    int idx = y * width + x;
+    if (TerrainNibble(idx) != 0 || (bytes[idx * 4 + 2] & 0x20) != 0)
+        return false;
+    for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
+        int n = (int)p[0] + x + ((int)p[1] + y) * width;
+        if ((unsigned)n < (unsigned)CellLimit() && TerrainNibble(n) == 0 && (bytes[n * 4 + 2] & 0x20) == 0)
+            return true;
+    }
+    return false;
+}
+
+/* 0x416190 (stdcall, two arguments: x, y; ret 8): the cell (x, y) is not flagged 4 (the byte array at 0x681CF0) and
+   its terrain nibble is 0x10, 0x20 or 0x70; then a neighbour (0x66E708) inside the map (both coordinates below the
+   width) with one of those terrain nibbles. Their meaning is not known. */
+bool HasNeighbourInTerrainSet(int x, int y)
+{
+    int width = CellWidth();
+    int idx = y * width + x;
+    if ((*(const uint8_t *const *)0x00681CF0)[idx] & 4)
+        return false;
+    uint8_t t = TerrainNibble(idx);
+    if (t != 0x10 && t != 0x20 && t != 0x70)
+        return false;
+    for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
+        int nx = (int)p[0] + x;
+        int ny = (int)p[1] + y;
+        if ((unsigned)nx < (unsigned)width && (unsigned)ny < (unsigned)width) {
+            uint8_t nt = TerrainNibble(ny * width + nx);
+            if (nt == 0x10 || nt == 0x20 || nt == 0x70)
+                return true;
+        }
+    }
+    return false;
+}
+
 /* 0x40EA80 (stdcall, one argument) */
 bool IsAnimalTypeId(int id)
 {
@@ -150,6 +199,8 @@ int CountCellGroups(int x, int y)
 /* the hook entries */
 bool CC_STDCALL S4R_IsCell10(int x, int y) { return game::animals::IsCell10(x, y); }
 bool CC_STDCALL S4R_HasNeighbourCell10(int x, int y) { return game::animals::HasNeighbourCell10(x, y); }
+bool CC_STDCALL S4R_HasOpenNeighbour(int x, int y) { return game::animals::HasOpenNeighbour(x, y); }
+bool CC_STDCALL S4R_HasNeighbourInTerrainSet(int x, int y) { return game::animals::HasNeighbourInTerrainSet(x, y); }
 bool CC_STDCALL S4R_IsAnimalTypeId(int id) { return game::animals::IsAnimalTypeId(id); }
 uint8_t CC_CDECL S4R_MatchesCell(int test, int x, int y) { return game::animals::MatchesCell(test, x, y) ? 1 : 0; }
 bool CC_STDCALL S4R_CellIsFree(int idx) { return game::animals::CellIsFree(idx); }

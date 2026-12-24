@@ -180,6 +180,83 @@ void CGuiEventHandler::SelectMenuButtons(uint32_t flags)
 
 namespace {
 
+/* 0x562560 (thiscall, two stack arguments: the row count and the rows; ret 8; not rebuilt): hides the rows in use, copies the rows
+ * into the menu list and sets the row count. */
+void SetMenuRows(int32_t count, const CMenuItemList::Row *rows)
+{
+    ((bool (CC_THISCALL *)(CMenuItemList *, int32_t, const CMenuItemList::Row *))0x00562560)(&CMenuItemList::Instance(), count, rows);
+}
+
+/* the menu dialog (the id at +0x38 of the handler at 0xA32A30) */
+int32_t MenuDialog() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30)->menuDialog; }
+
+} /* namespace */
+
+/* 0x562AD0 (cdecl, no arguments; ret 0; mov al,1). Three rows (dialog, 0x3BE + k, 0x3C2 + k) are set, then Refresh at the scroll
+ * position 0xA30C84, RenderGui, control 0x3C9 is shown and selected. The rows' item fields are not set (the original leaves stack garbage
+ * there; WrapItem stores them). */
+bool CGuiEventHandler::ShowMenuRows3()
+{
+    const int32_t dialog = MenuDialog();
+    const CMenuItemList::Row rows[3] = {{dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}};
+    SetMenuRows(3, rows);
+    CMenuItemList::Instance().Refresh(GAME_VAR(int32_t, 0x00A30C84));
+    Gui().RenderGui();
+    Gui().SetControlVisibility(dialog, 0x3C9, true);
+    Gui().SelectControl(dialog, 0x3C9, true);
+    return true;
+}
+
+/* 0x562B90 (cdecl, no arguments; ret 0; mov al,1). Control 0x3C9 gets the empty text and is hidden, RenderGui, four rows (controls
+ * 0x3BE..0x3C5), then Refresh at the scroll position 0xA30C84. The rows' item fields are not set (see ShowMenuRows3). */
+bool CGuiEventHandler::ShowMenuRows4()
+{
+    const int32_t dialog = MenuDialog();
+    Gui().SetText(dialog, 0x3C9, g_emptyText);
+    Gui().SetControlVisibility(dialog, 0x3C9, false);
+    Gui().RenderGui();
+    const CMenuItemList::Row rows[4] = {
+        {dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}, {dialog, 0x3C1, 0x3C5, 0}};
+    SetMenuRows(4, rows);
+    CMenuItemList::Instance().Refresh(GAME_VAR(int32_t, 0x00A30C84));
+    return true;
+}
+
+/* 0x562C70 (cdecl, two stack arguments: the control and the flag; ret 0; no result). The font of the given control (0 when it is not
+ * 0x3BE..0x3C1) is looked up in the four font words 0xA18284, 0xA18294, 0xA182A4 and 0xA182B4. Every control whose word equals it gets
+ * the font 10 (flag set) or 9 (flag clear). */
+void CGuiEventHandler::SetMenuFonts(uint32_t control, uint8_t large)
+{
+    const int32_t fonts[4] = {GAME_VAR(int32_t, 0x00A18284), GAME_VAR(int32_t, 0x00A18294), GAME_VAR(int32_t, 0x00A182A4),
+                              GAME_VAR(int32_t, 0x00A182B4)};
+    const int32_t font = (large != 0) ? 10 : 9;
+    int32_t wanted = 0;
+    if (control - 0x3BE <= 3)
+        wanted = fonts[control - 0x3BE];
+    const int32_t dialog = MenuDialog();
+    for (int32_t k = 0; k < 4; ++k) {
+        if (fonts[k] == wanted)
+            Gui().SetFontTemplate(dialog, 0x3BE + k, font);
+    }
+}
+
+bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3()
+{
+    return CGuiEventHandler::ShowMenuRows3();
+}
+
+bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4()
+{
+    return CGuiEventHandler::ShowMenuRows4();
+}
+
+void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large)
+{
+    CGuiEventHandler::SetMenuFonts(control, large);
+}
+
+namespace {
+
 /* the x87 chains of 0x55C990 (the same instructions as the original; _ftol truncates st(0) to eax and pops it) */
 #define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
 

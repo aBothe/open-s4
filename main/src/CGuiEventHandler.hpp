@@ -66,6 +66,16 @@ public:
     static void ShakeTooltip();
     /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */
     static void SelectMenuButtons(uint32_t flags);
+    /* 0x562AD0 (cdecl, no arguments; ret 0; eax = true): the menu list gets three rows (controls 0x3BE..0x3C4 of the menu dialog),
+     * CMenuItemList::Refresh at the scroll position 0xA30C84, then the engine renders, shows and selects control 0x3C9. */
+    static bool ShowMenuRows3();
+    /* 0x562B90 (cdecl, no arguments; ret 0; eax = true): control 0x3C9 gets the empty text and is hidden, the engine renders, the menu
+     * list gets four rows (controls 0x3BE..0x3C5), then CMenuItemList::Refresh at the scroll position 0xA30C84. */
+    static bool ShowMenuRows4();
+    /* 0x562C70 (cdecl, two stack arguments: the control 0x3BE..0x3C1 and the flag; ret 0): the font template of the controls 0x3BE..0x3C1
+     * of the menu dialog. The font is 10 for a set flag, else 9. A control gets it when its font (0xA18284, 0xA18294, 0xA182A4 or 0xA182B4
+     * by index) equals the font of the given control (0 when the control is outside 0x3BE..0x3C1). */
+    static void SetMenuFonts(uint32_t control, uint8_t large);
     /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
     static void UpdateWaitText(uint32_t tick);
     /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
@@ -129,5 +139,8 @@ uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, cons
 void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_Construct(CGuiEventHandler *self, uint8_t netGameFlag);    /* 0x55F7A0 */
 bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);                                             /* 0x554500 */
+bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3();                                                            /* 0x562AD0 */
+bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4();                                                            /* 0x562B90 */
+void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
 
 #endif

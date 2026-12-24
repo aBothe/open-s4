@@ -30,10 +30,17 @@ public:
      * Bug of the original kept: the clipboard handle returned by GetClipboardData is used as a char pointer without
      * GlobalLock. */
     int32_t GetText(msvc6::MsvcString *out, int32_t maxLen);
+
+    static const uint32_t kVtable = 0x005DBF30;   /* CClipboard's vtable, stored at +0x00 */
+    static const uint32_t kInstance = 0x007B8A18; /* the global object the store at 0x4E2590 writes (its owner is a guess: the only user of the vtable) */
+
+    /* 0x4E2590 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
+    static void SetVtableOnly();
 };
 
 int32_t CC_THISCALL S4R_CClipboard_SetFromString(CClipboard *self, const msvc6::MsvcString *text); /* 0x4E2350 */
 int32_t CC_THISCALL S4R_CClipboard_SetText(CClipboard *self, const char *text); /* 0x4E22D0 */
 int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *out, int32_t maxLen); /* 0x4E2370 */
+void CC_CDECL S4R_CClipboard_SetVtableOnly(); /* 0x4E2590 */
 
 #endif

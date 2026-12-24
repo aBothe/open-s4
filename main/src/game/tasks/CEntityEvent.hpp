@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; template <class T> struct Vector; }
+namespace msvc6 { class OStream; class IStream; template <class T> struct Vector; template <class T> struct DequeIterator; template <class T> struct DequeRecord; }
 
 namespace game::tasks {
 
@@ -32,6 +32,17 @@ struct CEntityEvent {
        record (0x408740, called by address), then ' ' 1 ' ', then the ints event, type, data0, data1 and data2, each as ' ' value ' '. */
     void Dump(msvc6::OStream &os);
 
+    /* 0x472B10 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one event. The vtable 0x5C2524 is stored
+       first. The version is read; when it is not 1 an exception is thrown (0x404200 stores the vtable 0x5C1B88 in a local, then
+       0x5B0280 throws it with the info 0x60C650; it does not return). Then five ints: event, type, data0, data1, data2. */
+    CEntityEvent *Read(msvc6::IStream &stream);
+    /* 0x471870 (thiscall, one argument: the source; ret 4; returns this): the assignment. The fields +4..+0x14 of the source are
+       copied; the vtable is not written. */
+    CEntityEvent *AssignFields(const CEntityEvent *src);
+    /* 0x471830 (cdecl, the destination and the source; ret 0; returns the destination): the copy construction. The fields as
+       AssignFields, then the vtable 0x5C2524 at +0 (the original stores another vtable first, which nothing reads). Nothing is
+       done for a null destination, and null is returned. */
+    static CEntityEvent *ConstructCopy(CEntityEvent *dst, const CEntityEvent *src);
     /* 0x471430 (thiscall on the VC6 vector of events, three stack arguments: the position, the count, the value; ret 0xC):
        the fill insert of VC6 for CEntityEvent. New elements are copy-constructed (0x471830: the vtable 0x5C2524 and the
        fields +4..+0x14), moved and filled elements are assigned (0x471870: the fields only). No caller reads eax. */
@@ -46,6 +57,15 @@ static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::tasks::CEntityEvent *self);
 game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_DeletingDestructor(game::tasks::CEntityEvent *self, unsigned flags);
 void CC_THISCALL S4R_CEntityEvent_SetVtableOnly(game::tasks::CEntityEvent *self);
+game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_AssignFields(game::tasks::CEntityEvent *self, const game::tasks::CEntityEvent *src); /* 0x471870 (thiscall, ret 4) */
+game::tasks::CEntityEvent *CC_CDECL S4R_CEntityEvent_ConstructCopy(game::tasks::CEntityEvent *dst, const game::tasks::CEntityEvent *src); /* 0x471830 (cdecl, ret 0) */
+game::tasks::CEntityEvent *CC_THISCALL S4R_CEntityEvent_Read(game::tasks::CEntityEvent *self, msvc6::IStream *stream); /* 0x472B10 (thiscall, ret 4) */
+/* the DequeIterator<CEntityEvent> steps (msvc6_deque.h; 0x18-byte elements, blocks of 170) and the map allocation of a record */
+msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Init(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, game::tasks::CEntityEvent *elem, game::tasks::CEntityEvent **slot); /* 0x472300 (thiscall, ret 8; returns this) */
+msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Increment(msvc6::DequeIterator<game::tasks::CEntityEvent> *self); /* 0x4723E0 (thiscall, ret 0; returns this) */
+msvc6::DequeIterator<game::tasks::CEntityEvent> *CC_THISCALL S4R_CEntityEventDequeIter_Decrement(msvc6::DequeIterator<game::tasks::CEntityEvent> *self); /* 0x472410 (thiscall, ret 0; returns this) */
+void CC_THISCALL S4R_CEntityEventDequeIter_Add(msvc6::DequeIterator<game::tasks::CEntityEvent> *self, int n); /* 0x472330 (thiscall, ret 4) */
+game::tasks::CEntityEvent **CC_THISCALL S4R_CEntityEventDequeRecord_AllocMap(msvc6::DequeRecord<game::tasks::CEntityEvent> *self); /* 0x4721D0 (thiscall, ret 0; returns the map) */
 
 void CC_THISCALL S4R_CEntityEvent_Dump(game::tasks::CEntityEvent *self, void *stream); /* 0x472B90 (thiscall, ret 4) */
 

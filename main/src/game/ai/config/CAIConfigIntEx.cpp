@@ -28,3 +28,110 @@ CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_DeletingDestructor(CAIConfigIntEx
         operator delete(self);
     return self;
 }
+
+/* the registrations of the AI's defaults (CAIConfigIntEx.hpp). The constructor 0x50EC90 (thiscall: key, value, third and
+   fourth as stack arguments; ret 0x10; eax = the object) is not rebuilt: it is called through its address. */
+namespace {
+
+using ConstructFn = game::ai::config::CAIConfigIntEx *(CC_THISCALL *)(game::ai::config::CAIConfigIntEx *, const char *, int32_t, int32_t, int32_t);
+
+/* the value of an argument that is not given (0x80000000) */
+constexpr int32_t kNotGiven = static_cast<int32_t>(0x80000000u);
+
+game::ai::config::CAIConfigIntEx *Construct(game::ai::config::CAIConfigIntEx *object, uintptr_t key, int32_t value, int32_t third, int32_t fourth)
+{
+    return reinterpret_cast<ConstructFn>(static_cast<uintptr_t>(0x0050EC90u))(object, reinterpret_cast<const char *>(key), value, third, fourth);
+}
+
+}
+
+/* 0x0050EE50 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackThresholdTotal()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CF0u), 0x0065F610u, 0xE1, kNotGiven, kNotGiven);
+}
+
+/* 0x0050EEA0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSoldierLimitAbsolute()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CC0u), 0x0065F628u, 0xFA, 0x1F4, 0);
+}
+
+/* 0x0050EEF0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSoldierLimitRelative()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F10u), 0x0065F640u, 0xC8, 0xFA, 0);
+}
+
+/* 0x0050EFE0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterSpellMask()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EC8u), 0x0065F674u, 0x7F, 0xFF, 0xFF);
+}
+
+/* 0x0050F260 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTExtraManaLimit()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F70u), 0x0065F708u, 0x64, 0xC8, 0);
+}
+
+/* 0x0050F300 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterHallDelay()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F58u), 0x0065F728u, 0xF0, 0x78, 0x3C);
+}
+
+/* 0x0050F350 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterDelay()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CA8u), 0x0065F740u, 0x258, 0x12C, 0x96);
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdTotal()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackThresholdTotal();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSoldierLimitAbsolute()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterSoldierLimitAbsolute();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSoldierLimitRelative()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterSoldierLimitRelative();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellMask()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterSpellMask();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaLimit()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTExtraManaLimit();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterHallDelay()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTManakopterHallDelay();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterDelay()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTManakopterDelay();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

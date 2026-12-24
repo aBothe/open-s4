@@ -121,6 +121,14 @@ void FlyingEntityBuckets::ClearBuckets()
     __builtin_memset(counts, 0, sizeof(counts));
 }
 
+/* 0x46EDC0 (cdecl, no arguments; ret 0): the global list at 0x732BC0 is cleared (ClearBuckets) and returned in eax. */
+FlyingEntityBuckets *FlyingEntityBuckets::ClearGlobal()
+{
+    FlyingEntityBuckets *list = &GAME_VAR(FlyingEntityBuckets, 0x00732BC0);
+    list->ClearBuckets();
+    return list;
+}
+
 }
 }
 
@@ -129,6 +137,14 @@ void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEn
 {
     self->ClearBuckets();
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x46EDC0 (see FlyingEntityBuckets::ClearGlobal) */
+game::simulation::FlyingEntityBuckets *CC_CDECL S4R_FlyingEntityBuckets_ClearGlobal()
+{
+    game::simulation::FlyingEntityBuckets *list = game::simulation::FlyingEntityBuckets::ClearGlobal();
+    S4R_NO_TAIL_JUMP();
+    return list;
 }
 
 /* hook entry: 0x46F3F0 (see FlyingEntityBuckets::Insert) */

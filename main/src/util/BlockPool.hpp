@@ -25,6 +25,10 @@ struct BlockPool {
     /* 0x5888A0 (fastcall): a new chunk of perChunk blocks, linked into the free list */
     void Refill();
 
+    /* 0x588870 (thiscall, no arguments; ret 0; returns 0 in eax on both paths): every chunk is freed (util::Free, the game's
+       delete 0x5AFEF6) through the link at its first dword; chunks is cleared. freeHead is not touched (the original leaves it). */
+    int32_t ReleaseChunks();
+
     /* 0x5888E0 (thiscall, one argument): the debug mark of a taken block: 0xBBBBBBBB at its first dword, 0x55555555 at
        the dword tailOffset bytes after the next one; returns the pointer after the first dword */
     int Mark(void **local);
@@ -60,6 +64,7 @@ static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
 
 /* the hook entries */
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
+int32_t CC_THISCALL S4R_BlockPool_ReleaseChunks(util::BlockPool *self); /* 0x588870 (thiscall, ret 0; eax = 0) */
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
 void *CC_CDECL S4R_BlockPool_AllocShipPool(int size); /* 0x465330 and 0x4684A0 (cdecl, ret 0) */

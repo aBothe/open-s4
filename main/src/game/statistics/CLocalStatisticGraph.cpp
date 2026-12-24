@@ -8,8 +8,52 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
+#include "resources/CTextManager.hpp"
 
 namespace game::statistics {
+
+/* 0x5692C0 (cdecl, no arguments; ret 0). The mode 0, 1 or 2 picks the texts of the controls 0x5C6, 0x5C7 and 0x5C8 of dialog 0x4C: the
+ * format 0x661570 and the literal 0x62CC10, then the text of the mode (0x39D, 0x3A0 and 0x39F, or 0x3A1 and 0x39E for modes 1 and 2:
+ * the second is for control 0x5C7 and the third for 0x5C8). Then labelColumn = 15 and xScale = 299 * (1/15). */
+void CLocalStatisticGraph::SetModeTexts()
+{
+    constexpr int DIALOG = 0x4C;
+    const char *const format = reinterpret_cast<const char *>(0x00661570);
+    const char *const literal = reinterpret_cast<const char *>(0x0062CC10);
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    resources::CTextManager *const texts = resources::CTextManager::Current();
+    switch (mode) {
+    case 0:
+        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C7, literal);
+        gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39D));
+        break;
+    case 1:
+        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C7, texts->GetText(0x3A0));
+        gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39F));
+        break;
+    case 2:
+        gui->SetText(DIALOG, 0x5C6, format);
+        gui->SetText(DIALOG, 0x5C7, texts->GetText(0x3A1));
+        gui->SetText(DIALOG, 0x5C8, texts->GetText(0x39E));
+        break;
+    default:
+        return;
+    }
+    labelColumn = 15;
+    xScale = static_cast<float>(*reinterpret_cast<const float *>(0x006029F8) * *reinterpret_cast<const float *>(0x00602A08));
+}
+
+/* 0x569220 (cdecl, no arguments; ret 0): nothing when the text manager pointer at 0xA32A3C is null */
+void CLocalStatisticGraph::SetHeaderTexts()
+{
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    gui->SetText(0x4C, 0x5C5, reinterpret_cast<const char *>(0x00661570));
+    gui->SetText(0x4C, 0x5C9, reinterpret_cast<const char *>(0x0062CC10));
+}
 
 void CLocalStatisticGraph::Draw()
 {
@@ -75,5 +119,17 @@ void CLocalStatisticGraph::Draw()
 void CC_CDECL S4R_CLocalStatisticGraph_Draw()
 {
     game::statistics::CLocalStatisticGraph::Instance().Draw();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CLocalStatisticGraph_SetModeTexts()
+{
+    game::statistics::CLocalStatisticGraph::Instance().SetModeTexts();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CLocalStatisticGraph_SetHeaderTexts()
+{
+    game::statistics::CLocalStatisticGraph::SetHeaderTexts();
     S4R_NO_TAIL_JUMP();
 }

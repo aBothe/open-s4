@@ -63,3 +63,27 @@ void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, msv
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+/* 0x46DB20 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct. The warship constructor 0x46CE80 runs first
+   on this (called by address); then the vtables are stored as the original does. */
+CMayaWarShip *CMayaWarShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag)
+{
+    ((void *(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x0046CE80u)(
+        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB544);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB52C);
+    return this;
+}
+
+} /* namespace game::simulation */
+
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_Construct(game::simulation::CMayaWarShip *self, int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4,
+                                 uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag)
+{
+    self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
+    return self;
+}

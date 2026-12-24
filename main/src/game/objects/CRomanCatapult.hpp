@@ -13,6 +13,11 @@ namespace game::simulation {
 
 class CRomanCatapult {
 public:
+    /* 0x464530 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the constructor of this kind. The catapult
+       constructor 0x463700 (thiscall, seven arguments, ret 0x1C; not rebuilt, called by address) runs first. Then the kind's
+       vtable 0x005C9E5C goes to +0 and the mixin vtable 0x005C9E44 to +0xB0. */
+    CRomanCatapult *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
+                  uint32_t runSlot47Flag);
     /* 0x4645B0 (thiscall, no arguments; ret 0): the Roman body. A jump to CCatapult::DtorBody (0x463830) with the same this. */
     void DtorBody();
     /* 0x464580 (thiscall, no arguments; ret 0): returns the dword at 0x62C210, a constant of the Roman kind (the name is a guess) */
@@ -32,6 +37,8 @@ public:
 }
 
 void CC_THISCALL S4R_CRomanCatapult_DtorBody(game::simulation::CRomanCatapult *self); /* 0x4645B0 (thiscall, ret 0) */
+game::simulation::CRomanCatapult *CC_THISCALL S4R_CRomanCatapult_Construct(game::simulation::CRomanCatapult *self, int32_t id, uint32_t arg2,
+                                 uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t runSlot47Flag); /* 0x464530 (thiscall, ret 0x1C) */
 uint32_t CC_THISCALL S4R_CRomanCatapult_ReturnKindWord(game::simulation::CRomanCatapult *self); /* 0x464580 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CRomanCatapult_DeletingDestructor(game::simulation::CRomanCatapult *self, uint32_t flags); /* 0x464590 (thiscall, ret 4) */
 

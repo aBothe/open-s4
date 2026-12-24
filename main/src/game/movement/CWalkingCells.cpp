@@ -81,3 +81,21 @@ bool CC_CDECL S4R_CWalkingCells_HasOtherGroupNear(int x, int y, int radius, int 
 }
 
 void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta) { game::movement::CWalkingCells::Add(x, y, group, delta); }
+
+/* 0x51BDD0 (cdecl, no arguments; ret 0; eax = 0): clears the 0x4A40 dwords from 0x81FEA4 (up to 0x8327A4) and sets the dword at
+   0x8327A4 to 1 */
+uint32_t game::movement::CWalkingCells::Reset()
+{
+    uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0081FEA4u));
+    for (uint32_t i = 0; i < 0x4A40u; ++i)
+        words[i] = 0;
+    GAME_VAR(uint32_t, 0x008327A4u) = 1;
+    return 0;
+}
+
+uint32_t CC_CDECL S4R_CWalkingCells_Reset()
+{
+    const uint32_t result = game::movement::CWalkingCells::Reset();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

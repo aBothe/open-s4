@@ -29,6 +29,11 @@ struct CEntityTask {
     /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62C728 (not named yet) */
     int32_t ReturnGlobal62C728();
 
+    /* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record. The vtable 0x5C3018 is
+       stored first. The version is read; when it is not 1 an exception is thrown (0x404200 and 0x5B0280, as in CEntityEvent::Read).
+       Then six bytes (each read as a short, the low byte kept: type, entity, dir, duration, frames, trigger), two shorts (x, y), three
+       ushorts (gfxJob, word10, word12), and the flags visible and forward as bools. */
+    CEntityTask *Read(msvc6::IStream &stream);
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
        the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
     void Write(msvc6::OStream &stream);
@@ -68,6 +73,7 @@ static_assert(sizeof(CEntityTask) == 0x18, "CEntityTask is 0x18 bytes");
 }
 
 /* 0x413E30 (cdecl, the destination and the source of a CEntityTask): game/tasks/CEntityTask.cpp */
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream); /* 0x472CE0 (thiscall, ret 4) */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
 
 /* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */

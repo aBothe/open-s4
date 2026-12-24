@@ -116,6 +116,14 @@ public:
     /* 0x4CEDA0 (cdecl, two stack arguments: the result and the player slot; ret 0; eax = the result): a copy of the AI player's
      * name in the table g_aiNamesW (9 names), the copy made by the library's assign (see the cpp). */
     static msvc6::MsvcWString *AIPlayerName(msvc6::MsvcWString *out, int index);
+    /* 0x4E54D0 (cdecl, one stack argument (the team); ret 0; eax = the settings pointer, as the original leaves it): every slot i
+     * below m_playerCount whose team (m_team, the array at +0x80) is above the argument gets one less. The renumbering's meaning
+     * is a guess (team slots after a removed one). */
+    static CGameSettings *DecrementTeamsAbove(int32_t team);
+    /* 0x4E5510 (cdecl, two stack arguments (the count n, the int array); ret 0; eax = the loop counter: the slot count, 0 when it
+     * is not above zero): zeroes n + 1 dwords of the array, then sets marks[m_team[i]] = 1 for every slot i below m_playerCount
+     * (which teams are in use; a guess). */
+    static int32_t MarkTeams(int32_t teamCount, int32_t *marks);
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -141,6 +149,8 @@ void        CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(game::CGameSetting
 int8_t      CC_CDECL S4R_CGameSettings_FindLocalPlayerIndex(void); /* 0x4F1530 */
 uint8_t     CC_CDECL S4R_CGameSettings_StateCode(void);            /* 0x4CF410 */
 msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *out, int index); /* 0x4CEDA0 */
+game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team); /* 0x4E54D0 */
+int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks); /* 0x4E5510 */
 }
 
 #endif

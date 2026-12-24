@@ -43,6 +43,11 @@ public:
     void Draw(const Panel &panel);
     void Draw4B();
     void Draw1C();
+
+    /* the mode texts of a panel (0x56AE90 for dialog 0x4B and 0x56C550 for dialog 0x1C; cdecl, no arguments; ret 0). dialog and firstLabel
+     * are the dialog and its first of three text controls; scaleAddr is the address of the float that is multiplied by the float at
+     * 0x602A08 for xScale. The three texts are the format (0x661570), the literal at 0x62CC10 and the text of the mode (see the .cpp). */
+    void SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr);
 };
 
 static_assert(offsetof(CPlayerStatisticGraph, players) == 0x14, "CPlayerStatisticGraph::players");
@@ -54,5 +59,7 @@ static_assert(sizeof(CPlayerStatisticGraph) == 0x58, "CPlayerStatisticGraph size
 
 void CC_CDECL S4R_CPlayerStatisticGraph_Draw4B(); /* 0x569E20 */
 void CC_CDECL S4R_CPlayerStatisticGraph_Draw1C(); /* 0x56B600 */
+void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B(); /* 0x56AE90 */
+void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C(); /* 0x56C550 */
 
 #endif

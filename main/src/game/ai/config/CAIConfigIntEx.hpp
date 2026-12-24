@@ -3,7 +3,9 @@
    slot 4 (0x510090) return the address of the value, slot 9 (0x50ED00) is the deleting destructor. Its other slots are the
    CConfigVar defaults (config/CConfigVar.cpp), the same as CAIConfigInt's.
    The layout is a guess from these functions: the vptr at +0, four CConfigVar flag bytes, the value at +8 (the address that slots 3
-   and 4 return). The constructor is not read yet, so it is not rebuilt; the class is therefore not constructed by rebuilt code.
+   and 4 return). The constructor is 0x50EC90 (thiscall: key, value, third and fourth as stack arguments; ret 0x10). It writes +0x0C, +0x10 and
+   +0x14 as well, so the object is at least 0x18 bytes; the static_assert of the size (0x0C) is therefore too small. The constructor
+   is not rebuilt: the registrars call it through its address (CAIConfigIntEx.cpp).
    Namespace game::ai::config. */
 #ifndef S4R_CAICONFIGINTEX_HPP
 #define S4R_CAICONFIGINTEX_HPP
@@ -15,6 +17,20 @@ class CAIConfigIntEx {
 public:
     int32_t *ValueAddress();                              /* 0x5100A0 (slot 3) and 0x510090 (slot 4): lea eax, [ecx+8]; ret */
     CAIConfigIntEx *DeletingDestructor(int32_t flags);    /* 0x50ED00 (slot 9): ret 4 */
+    /* 0x0050EE50 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CF0u */
+    static game::ai::config::CAIConfigIntEx *RegisterAttackThresholdTotal();
+    /* 0x0050EEA0 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CC0u */
+    static game::ai::config::CAIConfigIntEx *RegisterSoldierLimitAbsolute();
+    /* 0x0050EEF0 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806F10u */
+    static game::ai::config::CAIConfigIntEx *RegisterSoldierLimitRelative();
+    /* 0x0050EFE0 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00805EC8u */
+    static game::ai::config::CAIConfigIntEx *RegisterSpellMask();
+    /* 0x0050F260 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806F70u */
+    static game::ai::config::CAIConfigIntEx *RegisterDTExtraManaLimit();
+    /* 0x0050F300 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806F58u */
+    static game::ai::config::CAIConfigIntEx *RegisterDTManakopterHallDelay();
+    /* 0x0050F350 (cdecl, no arguments; ret 0; eax = the object): the default of the global at 0x00806CA8u */
+    static game::ai::config::CAIConfigIntEx *RegisterDTManakopterDelay();
 
     const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
     uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
@@ -28,5 +44,13 @@ static_assert(sizeof(game::ai::config::CAIConfigIntEx) == 0x0C, "CAIConfigIntEx 
 /* hook entry points (the rebuilt code of CAIConfigIntEx.cpp; thiscall, with the stack arguments of each slot) */
 int32_t *CC_THISCALL S4R_CAIConfigIntEx_ValueAddress(game::ai::config::CAIConfigIntEx *self);
 game::ai::config::CAIConfigIntEx *CC_THISCALL S4R_CAIConfigIntEx_DeletingDestructor(game::ai::config::CAIConfigIntEx *self, int32_t flags);
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdTotal(); /* 0x0050EE50 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSoldierLimitAbsolute(); /* 0x0050EEA0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSoldierLimitRelative(); /* 0x0050EEF0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterSpellMask(); /* 0x0050EFE0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTExtraManaLimit(); /* 0x0050F260 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterHallDelay(); /* 0x0050F300 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterDelay(); /* 0x0050F350 (cdecl; ret 0; eax = the object) */
 
 #endif

@@ -218,3 +218,51 @@ game::tasks::CEntityTask *CC_CDECL S4R_CEntityTask_CopyRecordsBackward_46B430(co
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
     return out;
 }
+
+namespace game::tasks {
+
+/* 0x472CE0 (thiscall, one stack argument: the stream; ret 4; returns this): the load of one task record (see the header) */
+CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
+{
+    vtbl = reinterpret_cast<void *>(0x005C3018u);
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1u) {
+        uint32_t exc = 0;
+        ((void *(CC_THISCALL *)(void *))0x00404200u)(&exc);
+        ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&exc, reinterpret_cast<const void *>(0x0060C650u));
+    }
+    short raw = 0;
+    stream >> &raw;
+    type = static_cast<uint8_t>(raw);
+    stream >> &raw;
+    entity = static_cast<uint8_t>(raw);
+    stream >> &raw;
+    dir = static_cast<uint8_t>(raw);
+    stream >> &raw;
+    duration = static_cast<uint8_t>(raw);
+    stream >> &raw;
+    frames = static_cast<uint8_t>(raw);
+    stream >> &raw;
+    trigger = static_cast<uint8_t>(raw);
+    stream >> reinterpret_cast<short *>(&x);
+    stream >> reinterpret_cast<short *>(&y);
+    stream >> &gfxJob;
+    stream >> &word10;
+    stream >> &word12;
+    bool flag = false;
+    stream >> &flag;
+    visible = flag ? 1 : 0;
+    stream >> &flag;
+    forward = flag ? 1 : 0;
+    return this;
+}
+
+} /* namespace game::tasks */
+
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream)
+{
+    game::tasks::CEntityTask *r = self->Read(*stream);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -627,7 +627,6 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 }
 
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
-#define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
 /* takes the std::string by value and destroys it */
 static void SendChat(const MsvcString *text)
 {
@@ -658,7 +657,7 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
     }
     if (::game::CHJBMgr::Current()->IsCommand(text)) {
         /* a cheat code of the table */
-        bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
+        bool allowed = ::game::CHJBMgr::CheatsAllowed() >= 0 ? ::game::CHJBMgr::CheatsAllowed() > 0
                                             : ::game::CHJBMgr::Current()->Validate();
         if (allowed &&
             ::game::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::CPlayerManager::LocalPlayer() - 1]) &&
@@ -723,7 +722,6 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 /* the start position of the local player */
 static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field0C, (unsigned)::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).field08); }
 
-#define g_gameSpeed              GAME_VAR(int, 0x00652250)
 
 /* 0x0D: a character typed */
 static bool OnChar(CStateGame *self, const CEvn_Event *ev)
@@ -818,7 +816,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
         if (::game::CGameSettings::Current() && ::game::CGameSettings::Current()->m_gameMode != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
-            g_gameSpeed = (int)key - 0x60;
+            ::game::states::game::CStateGame::GameSpeed() = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:
         SendGoHome();

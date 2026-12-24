@@ -333,3 +333,19 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(CAIWatchTowers *self, uint32_t 
     S4R_NO_TAIL_JUMP();
     return next;
 }
+
+/* 0x518310 (cdecl, no arguments; ret 0; eax = the object): the global at 0x807380 is constructed by 0x518160 (thiscall; ret 0; not
+   rebuilt; it leaves the object in eax) */
+game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructGlobal()
+{
+    game::ai::entities::CAIWatchTowers *const object = &GAME_VAR(game::ai::entities::CAIWatchTowers, 0x00807380u);
+    ((void (CC_THISCALL *)(void *))0x00518160u)(object);
+    return object;
+}
+
+game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal()
+{
+    game::ai::entities::CAIWatchTowers *const result = game::ai::entities::CAIWatchTowers::ConstructGlobal();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

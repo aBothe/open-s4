@@ -8,6 +8,7 @@
  * (USER32, KERNEL32, MSVCP60, MSVCRT), called through their IAT slots as the original does.
  */
 #include "s4.h"
+#include "StoreVtable.hpp"
 #include "CClipboard.hpp"
 
 /* USER32 / KERNEL32 imports (IAT slots) */
@@ -168,4 +169,16 @@ int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *
     const int32_t r = self->GetText(out, maxLen);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x4E2590 (see the header): one store of the vptr at the global object, nothing else (no return value) */
+void CClipboard::SetVtableOnly()
+{
+    StoreVtable<kVtable>(reinterpret_cast<void *>(kInstance));
+}
+
+void CC_CDECL S4R_CClipboard_SetVtableOnly()
+{
+    CClipboard::SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
 }

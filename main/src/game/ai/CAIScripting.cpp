@@ -127,3 +127,15 @@ uint32_t CC_THISCALL S4R_CAIScripting_Slot3(CAIScripting *self, uint32_t seed)
 {
     return self->Slot3(seed);
 }
+
+/* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
+void game::ai::CAIScripting::InitGlobal()
+{
+    GAME_VAR(uint32_t, 0x00805F40u) = 0x005F6F78u;
+}
+
+void CC_CDECL S4R_CAIScripting_InitGlobal()
+{
+    game::ai::CAIScripting::InitGlobal();
+    S4R_NO_TAIL_JUMP();
+}

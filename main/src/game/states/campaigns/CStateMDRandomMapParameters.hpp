@@ -53,6 +53,19 @@ public:
     static State &Block() { return GAME_VAR(State, 0x007B8860); }
     static msvc6::MsvcWString &GameName() { return GAME_VAR(msvc6::MsvcWString, 0x007B772C); }
 
+    /* the settings of the screen (its arrows and buttons; the constructor sets the defaults). The constructor and the
+       HandleEvent share them; the names come from their use. */
+    static int &Players() { return GAME_VAR(int, 0x007B76FC); }        /* the players (2 .. 8): settings +0x58 and +0x300; 2 by default */
+    static int &Teams() { return GAME_VAR(int, 0x007B7700); }          /* the teams (2 .. 8, not more than the players): settings +0x30; 2 by default */
+    static int &Minerals() { return GAME_VAR(int, 0x007B7708); }       /* the minerals choice (1 .. 3): settings +0x28; 2 by default */
+    static int &Cycle() { return GAME_VAR(int, 0x007B770C); }          /* the cycle value (1 .. 5): settings +0x30C; 1 by default */
+    static int &Unnamed7710() { return GAME_VAR(int, 0x007B7710); }    /* 0 (set by the constructor); not named yet */
+    static uint8_t &CycleA() { return GAME_VAR(uint8_t, 0x007B7726); } /* set by the cycle (1 with values 1 and 3, 0 with value 5 and flag 0); 1 by default */
+    static uint8_t &CycleB() { return GAME_VAR(uint8_t, 0x007B7727); } /* set by the cycle (1 with value 1, 0 with value 3); 1 by default */
+    static uint8_t &ButtonFlags() { return GAME_VAR(uint8_t, 0x007B7750); } /* bit 0: the 0x4B button; settings +0x218 */
+    static uint8_t &ButtonFlagB() { return GAME_VAR(uint8_t, 0x007B7751); } /* the 0x4C button; settings +0x4B1 */
+    static uint8_t &NetErrorShown() { return GAME_VAR(uint8_t, 0x007B8858); } /* 1 while the network error box is shown (set by 0x1B6B) */
+
     /* the render clock of Run (original globals, owned by this class): the flag byte (bit 0: the last render time is set)
        and the time of the last frame (timeGetTime) */
     static uint8_t &RenderFlags() { return GAME_VAR(uint8_t, 0x007B8859); }

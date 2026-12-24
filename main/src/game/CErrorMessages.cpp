@@ -36,3 +36,44 @@ void CC_CDECL S4R_CErrorMessages_SetVtableOnly()
     CErrorMessages::SetVtableOnly();
     S4R_NO_TAIL_JUMP();
 }
+
+namespace {
+
+/* the two strings are equal (the original's pairwise compare, which ends at the first zero) */
+bool SameString(const char *a, const char *b)
+{
+    for (;;) {
+        if (*a != *b)
+            return false;
+        if (*a == '\0')
+            return true;
+        ++a;
+        ++b;
+    }
+}
+
+} /* namespace */
+
+/* 0x4E3A20 (see the header). The key is the aux string of entry 0 (the dword at 0x654548). */
+uint32_t *CErrorMessages::FindCode(uint32_t *code, const char *name)
+{
+    *code = 0;
+    if (name != nullptr && name[0] != '\0') {
+        const char *const key = static_cast<const char *>(ERROR_MESSAGE_TABLE[0].aux);
+        if (SameString(name, key)) {
+            *code = 1;
+            return code;
+        }
+    }
+    uint32_t &failures = GAME_VAR(uint32_t, 0x007B8B44);
+    ++failures;
+    BBSupportTracePrintF(3, "Unkwown error message <%s>!", (name != nullptr) ? name : "NULL");
+    return code;
+}
+
+uint32_t *CC_THISCALL S4R_CErrorMessages_FindCode(uint32_t *code, const char *name)
+{
+    uint32_t *const r = CErrorMessages::FindCode(code, name);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -8,8 +8,42 @@
 #include "engine/IGfxEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
+#include "resources/CTextManager.hpp"
 
 namespace game::statistics {
+
+/* 0x56AE90 (dialog 0x4B, label controls 0x60D..0x60F, scale 0x602AE8) and 0x56C550 (dialog 0x1C, controls 0x639..0x63B, scale 0x602BC4).
+ * The mode 0, 1 or 2 picks the texts of the three controls: the format 0x661570, then for mode 0 the literal 0x62CC10 and the text 0x39D;
+ * for mode 1 the text 0x3A0 and 0x39F; for mode 2 the text 0x3A1 and 0x39E. Then labelColumn = 15 and xScale = scale * (1/15). Nothing else
+ * happens when the mode is not 0, 1 or 2. */
+void CPlayerStatisticGraph::SetModeTexts(int dialog, int firstLabel, uintptr_t scaleAddr)
+{
+    const char *const format = reinterpret_cast<const char *>(0x00661570);
+    const char *const literal = reinterpret_cast<const char *>(0x0062CC10);
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    resources::CTextManager *const texts = resources::CTextManager::Current();
+    switch (mode) {
+    case 0:
+        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel + 1, literal);
+        gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39D));
+        break;
+    case 1:
+        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel + 1, texts->GetText(0x3A0));
+        gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39F));
+        break;
+    case 2:
+        gui->SetText(dialog, firstLabel, format);
+        gui->SetText(dialog, firstLabel + 1, texts->GetText(0x3A1));
+        gui->SetText(dialog, firstLabel + 2, texts->GetText(0x39E));
+        break;
+    default:
+        return;
+    }
+    labelColumn = 15;
+    xScale = static_cast<float>(*reinterpret_cast<const float *>(scaleAddr) * *reinterpret_cast<const float *>(0x00602A08));
+}
 
 void CPlayerStatisticGraph::Draw(const Panel &panel)
 {
@@ -96,5 +130,19 @@ void CC_CDECL S4R_CPlayerStatisticGraph_Draw4B()
 void CC_CDECL S4R_CPlayerStatisticGraph_Draw1C()
 {
     game::statistics::CPlayerStatisticGraph::Panel1C().Draw1C();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56AE90: dialog 0x4B, the labels 0x60D..0x60F, the scale at 0x602AE8 */
+void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts4B()
+{
+    game::statistics::CPlayerStatisticGraph::Panel4B().SetModeTexts(0x4B, 0x60D, 0x00602AE8);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56C550: dialog 0x1C, the labels 0x639..0x63B, the scale at 0x602BC4 */
+void CC_CDECL S4R_CPlayerStatisticGraph_SetModeTexts1C()
+{
+    game::statistics::CPlayerStatisticGraph::Panel1C().SetModeTexts(0x1C, 0x639, 0x00602BC4);
     S4R_NO_TAIL_JUMP();
 }

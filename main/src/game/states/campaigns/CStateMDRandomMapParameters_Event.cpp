@@ -47,16 +47,6 @@ using msvc6::MsvcWString;
 #define EVT_SEED             0x1B71   /* 0x4DB9CF: a new Random Number (the seed) */
 #define EVT_GENERATE         0x1B74   /* 0x4DBA09: the preview of the map (the oval button) */
 
-/* the globals of the screen's settings (named by their use; the constructor sets the defaults) */
-#define g_rmPlayers        GAME_VAR(int, 0x007B76FC)      /* the players (2 .. 8): settings +0x58 and +0x300 */
-#define g_rmTeams          GAME_VAR(int, 0x007B7700)      /* the teams (2 .. 8, not more than the players): settings +0x30 */
-#define g_rmMinerals       GAME_VAR(int, 0x007B7708)      /* the minerals choice (1 .. 3): settings +0x28 */
-#define g_rmCycle          GAME_VAR(int, 0x007B770C)      /* the cycle value (1 .. 5): settings +0x30C */
-#define g_rmCycleA         GAME_VAR(uint8_t, 0x007B7726)  /* set by the cycle (1 with values 1 and 3, 0 with value 5 and flag 0) */
-#define g_rmCycleB         GAME_VAR(uint8_t, 0x007B7727)  /* set by the cycle (1 with value 1, 0 with value 3) */
-#define g_rmFlags          GAME_VAR(uint8_t, 0x007B7750)  /* bit 0: the 0x4B button; settings +0x218 */
-#define g_rmFlagB          GAME_VAR(uint8_t, 0x007B7751)  /* the 0x4C button; settings +0x4B1 */
-#define g_rmNetErrorShown  GAME_VAR(uint8_t, 0x007B8858)  /* 1 while the network error box is shown (set by 0x1B6B) */
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_MAP_GEN_AI          0x004D3160   /* cdecl, no arguments: the AI level (0x7B8DF8) */
@@ -132,21 +122,21 @@ static void QueueStateBoundary(GameStateFactory factory, int param)
 static bool HandleTeams(const engine::CEvn_Event *ev)
 {
     if (ev->wParam == 0) {                         /* 0x4DB172 */
-        if (g_rmTeams == 2)
+        if (CStateMDRandomMapParameters::Teams() == 2)
             return true;
-        g_rmTeams--;                               /* 0x4DB1BA: dec [0x7B7700] (not "> 2": a value of 1 becomes 0, kept) */
+        CStateMDRandomMapParameters::Teams()--;                               /* 0x4DB1BA: dec [0x7B7700] (not "> 2": a value of 1 becomes 0, kept) */
         RefreshGui();
         return true;
     }
-    if (g_rmTeams == g_rmPlayers)                  /* 0x4DB127: teams == players: nothing changes, no refresh */
+    if (CStateMDRandomMapParameters::Teams() == CStateMDRandomMapParameters::Players())                  /* 0x4DB127: teams == players: nothing changes, no refresh */
         return true;
-    int cycle = g_rmCycle;
+    int cycle = CStateMDRandomMapParameters::Cycle();
     if (cycle - 1 == 0) {                          /* 0x4DB15A (cycle 1): up to 8 */
-        if (g_rmTeams < 8)
-            g_rmTeams++;
+        if (CStateMDRandomMapParameters::Teams() < 8)
+            CStateMDRandomMapParameters::Teams()++;
     } else if (cycle - 3 == 0) {                   /* 0x4DB143 (cycle 3): up to 2 */
-        if (g_rmTeams < 2)
-            g_rmTeams++;
+        if (CStateMDRandomMapParameters::Teams() < 2)
+            CStateMDRandomMapParameters::Teams()++;
     }
     RefreshGui();                                  /* 0x4DB1C0 */
     return true;
@@ -156,16 +146,16 @@ static bool HandleTeams(const engine::CEvn_Event *ev)
 static bool HandlePlayers(const engine::CEvn_Event *ev)
 {
     if (ev->wParam != 0) {                         /* 0x4DB18C */
-        if (g_rmPlayers < 8)
-            g_rmPlayers++;
+        if (CStateMDRandomMapParameters::Players() < 8)
+            CStateMDRandomMapParameters::Players()++;
         RefreshGui();
         return true;
     }
-    if (g_rmPlayers > 2) {                         /* 0x4DB1A5: the left arrow above 2 */
-        int players = g_rmPlayers - 1;
-        g_rmPlayers = players;
-        if (g_rmTeams > players)                   /* 0x4DB1B1: the teams follow the players */
-            g_rmTeams--;                           /* 0x4DB1BA */
+    if (CStateMDRandomMapParameters::Players() > 2) {                         /* 0x4DB1A5: the left arrow above 2 */
+        int players = CStateMDRandomMapParameters::Players() - 1;
+        CStateMDRandomMapParameters::Players() = players;
+        if (CStateMDRandomMapParameters::Teams() > players)                   /* 0x4DB1B1: the teams follow the players */
+            CStateMDRandomMapParameters::Teams()--;                           /* 0x4DB1BA */
     }
     RefreshGui();
     return true;
@@ -176,31 +166,31 @@ static bool HandlePlayers(const engine::CEvn_Event *ev)
  * flag of the screen (0) or steps again (not 0). */
 static bool HandleMapCycle(CStateMDRandomMapParameters *self, const engine::CEvn_Event *ev)
 {
-    int value = g_rmCycle;
+    int value = CStateMDRandomMapParameters::Cycle();
     for (;;) {
         if (ev->wParam == 0) {                     /* 0x4DB08D: dec */
             value--;
-            g_rmCycle = value;
+            CStateMDRandomMapParameters::Cycle() = value;
             if (value == 0) {                      /* 0x4DB093: jne skips this */
                 value = 5;
-                g_rmCycle = value;
+                CStateMDRandomMapParameters::Cycle() = value;
             }
         } else {                                   /* 0x4DB07E: inc */
             value++;
-            g_rmCycle = value;
+            CStateMDRandomMapParameters::Cycle() = value;
             if (value > 6) {                       /* 0x4DB089 */
                 value = 1;
-                g_rmCycle = value;
+                CStateMDRandomMapParameters::Cycle() = value;
             }
         }
         switch (value) {                           /* 0x4DB09F: ecx = value - 1, values 1..5 in the table */
         case 1:                                    /* 0x4DB0B7 */
-            g_rmCycleA = 1;
-            g_rmCycleB = 1;
+            CStateMDRandomMapParameters::CycleA() = 1;
+            CStateMDRandomMapParameters::CycleB() = 1;
             goto tailTeams2;
         case 3:                                    /* 0x4DB0C5 */
-            g_rmCycleA = 1;
-            g_rmCycleB = 0;
+            CStateMDRandomMapParameters::CycleA() = 1;
+            CStateMDRandomMapParameters::CycleB() = 0;
             goto tailTeams2;
         case 5:                                    /* 0x4DB0AE */
             if (self->m_flag == 0)                 /* 0x4DB0EF */
@@ -211,15 +201,15 @@ static bool HandleMapCycle(CStateMDRandomMapParameters *self, const engine::CEvn
         }
     }
 tailTeams2:                                        /* 0x4DB0D2 */
-    g_rmTeams = 2;
-    g_rmPlayers = 2;
+    CStateMDRandomMapParameters::Teams() = 2;
+    CStateMDRandomMapParameters::Players() = 2;
     RefreshGui();
     return true;
 tailTeams1:                                        /* 0x4DB0EF */
-    g_rmCycleA = 0;
-    g_rmCycleB = 0;
-    g_rmTeams = 1;
-    g_rmPlayers = 1;
+    CStateMDRandomMapParameters::CycleA() = 0;
+    CStateMDRandomMapParameters::CycleB() = 0;
+    CStateMDRandomMapParameters::Teams() = 1;
+    CStateMDRandomMapParameters::Players() = 1;
     RefreshGui();
     return true;
 }
@@ -228,13 +218,13 @@ tailTeams1:                                        /* 0x4DB0EF */
 static bool HandleMinerals(const engine::CEvn_Event *ev)
 {
     if (ev->wParam != 0) {
-        if (g_rmMinerals == 3)                     /* 0x4DB1D7: no refresh at the limit */
+        if (CStateMDRandomMapParameters::Minerals() == 3)                     /* 0x4DB1D7: no refresh at the limit */
             return true;
-        g_rmMinerals++;
+        CStateMDRandomMapParameters::Minerals()++;
     } else {
-        if (g_rmMinerals == 1)                     /* 0x4DB1F6: no refresh at the limit */
+        if (CStateMDRandomMapParameters::Minerals() == 1)                     /* 0x4DB1F6: no refresh at the limit */
             return true;
-        g_rmMinerals--;
+        CStateMDRandomMapParameters::Minerals()--;
     }
     RefreshGui();
     return true;
@@ -243,26 +233,26 @@ static bool HandleMinerals(const engine::CEvn_Event *ev)
 /* 0x4DB299 (type 0x4B): bit 0 of the flags byte follows the parameter (no refresh) */
 static bool HandleFlag4B(const engine::CEvn_Event *ev)
 {
-    uint8_t flags = g_rmFlags;
+    uint8_t flags = CStateMDRandomMapParameters::ButtonFlags();
     if (ev->wParam != 0)
         flags |= 1;
     else
         flags &= 0xFE;
-    g_rmFlags = flags;
+    CStateMDRandomMapParameters::ButtonFlags() = flags;
     return true;
 }
 
 /* 0x4DB2C3 (type 0x4C): the bool follows the parameter (no refresh) */
 static bool HandleFlag4C(const engine::CEvn_Event *ev)
 {
-    g_rmFlagB = (ev->wParam != 0) ? 1 : 0;
+    CStateMDRandomMapParameters::ButtonFlagB() = (ev->wParam != 0) ? 1 : 0;
     return true;
 }
 
 /* 0x4DB214 (type 0x72): after the network error box, the screen is shown again and the leave event follows */
 static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
 {
-    g_rmNetErrorShown = 0;
+    CStateMDRandomMapParameters::NetErrorShown() = 0;
     engine::IGuiEngine::Current()->CloseDialog(ERROR_DIALOG);
     ::addons::CMissionCD::Current()->ShowStartScreen(g_currentDialog, (int)(uintptr_t)ADDR_DIALOG_PROC);
     self->Open();
@@ -310,7 +300,7 @@ static bool HandleStart(CStateMDRandomMapParameters *self)
         return StartGame(self, netByte);
 
     /* 0x4DB455: the network start failed for a creating game: the error box (dialog 20) with the text of the error */
-    g_rmNetErrorShown = 1;                         /* 0x4DB45A */
+    CStateMDRandomMapParameters::NetErrorShown() = 1;                         /* 0x4DB45A */
     S4R_Trace((const char *)ADDR_TRACE_NET_ERROR); /* 0x4DB461: the trace line (0x4F69B0) */
     const char *text = ::resources::CTextManager::Current()->GetText(TEXT_NET_ERROR);   /* 0x4DB466: slot 1 of the text table */
     g_networkErrorText->Assign(text, (unsigned)strlen(text));   /* 0x4DB49B-0x4DB4BD: the string of the error box */
@@ -340,12 +330,12 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     Settings()->LoadMap(copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
 
     game::CGameSettings *set = Settings();
-    set->m_teamCount = g_rmTeams;                  /* 0x4DB57C: +0x30 */
-    set->m_sessionPlayerCount = g_rmPlayers;                      /* 0x4DB58A: +0x58 */
-    set->m_playerCount = g_rmPlayers;              /* 0x4DB598: +0x300 */
-    set->m_mapData28 = g_rmMinerals;               /* 0x4DB5AA: +0x28 */
-    set->m_30c = g_rmCycle;                        /* 0x4DB5B8: +0x30C */
-    set->m_sessionPlayerCount = g_rmPlayers;                      /* 0x4DB5C9 */
+    set->m_teamCount = CStateMDRandomMapParameters::Teams();                  /* 0x4DB57C: +0x30 */
+    set->m_sessionPlayerCount = CStateMDRandomMapParameters::Players();                      /* 0x4DB58A: +0x58 */
+    set->m_playerCount = CStateMDRandomMapParameters::Players();              /* 0x4DB598: +0x300 */
+    set->m_mapData28 = CStateMDRandomMapParameters::Minerals();               /* 0x4DB5AA: +0x28 */
+    set->m_30c = CStateMDRandomMapParameters::Cycle();                        /* 0x4DB5B8: +0x30C */
+    set->m_sessionPlayerCount = CStateMDRandomMapParameters::Players();                      /* 0x4DB5C9 */
 
     /* 0x4DB5DD: the name of the screen (GameName) is assigned to the settings' name (std::wstring assign) */
     {
@@ -386,8 +376,8 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     uint8_t localPlayer = (uint8_t)game::CGameSettings::FindLocalPlayerIndex();   /* 0x4DB6BE: the index from 0x4F1530 */
     if (Settings()->m_localPlayerIndex == 0xFF)                 /* 0x4DB6C9 */
         Settings()->m_localPlayerIndex = localPlayer;
-    Settings()->m_218 = g_rmFlags;                 /* 0x4DB6E6 */
-    Settings()->m_4b1 = g_rmFlagB;                 /* 0x4DB6F7 */
+    Settings()->m_218 = CStateMDRandomMapParameters::ButtonFlags();                 /* 0x4DB6E6 */
+    Settings()->m_4b1 = CStateMDRandomMapParameters::ButtonFlagB();                 /* 0x4DB6F7 */
 
     /* 0x4DB700: the team of each player is the remainder by the teams (the division by the teams, kept) */
     if (Settings()->m_sessionPlayerCount > 0) {
@@ -397,11 +387,11 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
             Settings()->m_team[i] = (int)(team % (unsigned)Settings()->m_teamCount);
         }
     }
-    if (g_rmCycle == 5) {                          /* 0x4DB728 */
+    if (CStateMDRandomMapParameters::Cycle() == 5) {                          /* 0x4DB728 */
         Settings()->m_2bc = 1;
         Settings()->m_2c0 = 1;
     }
-    if (g_rmCycle == 3) {                          /* 0x4DB74E */
+    if (CStateMDRandomMapParameters::Cycle() == 3) {                          /* 0x4DB74E */
         int players = Settings()->m_sessionPlayerCount;
         unsigned half = ((unsigned)players >> 1) + ((unsigned)players & 1);
         int teams = Settings()->m_teamCount;
@@ -567,7 +557,7 @@ static bool HandleRandomMapEvent(CStateMDRandomMapParameters *self, const engine
     case EVT_KEY:
         if ((ev->wParam & 0xFFFF) != EVT_KEY_ESC)
             return false;
-        if (g_rmNetErrorShown == 0) {              /* 0x4DB027 */
+        if (CStateMDRandomMapParameters::NetErrorShown() == 0) {              /* 0x4DB027 */
             SendEventOf(EVT_LEAVE);
             return true;
         }

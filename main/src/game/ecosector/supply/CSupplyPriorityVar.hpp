@@ -1,6 +1,6 @@
 /* game/ecosector/supply/CSupplyPriorityVar.hpp - CSupplyPriorityVar (name is a guess): a configuration variable of the section
    BUILDINGSUPPLYPRIORITY, constructed by 0x48B3C0 (vtable 0x5D68E0): six ints after the CConfigVar base.
-   The eighteen static initializers (0x48B870 to 0x48BFE0, cdecl, no arguments) construct one global each of these variables. */
+   The static initializers (0x48B720 to 0x48C2F0, cdecl, no arguments) construct one global each of these variables. */
 #ifndef S4R_CSUPPLYPRIORITYVAR_HPP
 #define S4R_CSUPPLYPRIORITYVAR_HPP
 
@@ -22,7 +22,7 @@ struct CSupplyPriorityVar : config::CConfigVar {
 
     int For(game::RaceKind tribe) const { return m_byTribe[static_cast<int>(tribe)]; }
 
-    /* 0x48B870 .. 0x48BFE0 (cdecl, no arguments; plain ret; eax is the object): the static initializer of one variable. Each
+    /* 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the static initializer of one variable. Each
        constructs the global at its address with its key and returns it. The keys are the original strings at 0x64EF14 .. 0x64F040;
        the section is the one at 0x64EDE0. */
     static CSupplyPriorityVar *InitLogCharcoalmaker();   /* 0x48B870 */
@@ -43,6 +43,17 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static CSupplyPriorityVar *InitMeatCoalmine();        /* 0x48BF00 */
     static CSupplyPriorityVar *InitMeatGoldmine();        /* 0x48BF70 */
     static CSupplyPriorityVar *InitMeatIronmine();        /* 0x48BFE0 */
+    /* 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret): the same initializers, for the variables of the ironbar, log, meat and fish buildings */
+    static CSupplyPriorityVar *InitIronbarShipyard();     /* 0x48B720 */
+    static CSupplyPriorityVar *InitIronbarVehiclehall();  /* 0x48B790 */
+    static CSupplyPriorityVar *InitLogAmmomakerhut();     /* 0x48B800 */
+    static CSupplyPriorityVar *InitMeatSulfurmine();      /* 0x48C050 */
+    static CSupplyPriorityVar *InitMeatStonemine();       /* 0x48C0C0 */
+    static CSupplyPriorityVar *InitFishCoalmine();        /* 0x48C130 */
+    static CSupplyPriorityVar *InitFishGoldmine();        /* 0x48C1A0 */
+    static CSupplyPriorityVar *InitFishIronmine();        /* 0x48C210 */
+    static CSupplyPriorityVar *InitFishSulfurmine();      /* 0x48C280 */
+    static CSupplyPriorityVar *InitFishStonemine();       /* 0x48C2F0 */
 
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
@@ -73,5 +84,15 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatCoalmine();        /* 0x48BF00 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatGoldmine();        /* 0x48BF70 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatIronmine();        /* 0x48BFE0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarShipyard();     /* 0x48B720 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarVehiclehall();  /* 0x48B790 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogAmmomakerhut();     /* 0x48B800 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatSulfurmine();      /* 0x48C050 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatStonemine();       /* 0x48C0C0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishCoalmine();        /* 0x48C130 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishGoldmine();        /* 0x48C1A0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishIronmine();        /* 0x48C210 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishSulfurmine();      /* 0x48C280 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishStonemine();       /* 0x48C2F0 */
 
 #endif

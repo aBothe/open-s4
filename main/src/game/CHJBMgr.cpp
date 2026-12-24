@@ -24,7 +24,6 @@ using game::CHJBMgr;
 
 #define g_hjbEnabled   GAME_VAR(int, 0x00629BC4) /* -1 not yet asked, else 0 / 1 */
 #define g_hjb629BC8    GAME_VAR(int, 0x00629BC8) /* -1 after Reset, 0 after Activate */
-#define g_cheatsAllowed GAME_VAR(int, 0x00629BC0) /* 1 / -1 after Validate, 0 off */
 #define g_hjbActive    GAME_VAR(int, 0x0072C41C) /* the player the cheat is on for, 0 none */
 #define g_flagA329F5   GAME_VAR(uint8_t, 0x00A329F5)
 
@@ -134,11 +133,11 @@ void CHJBMgr::Reset()
 bool CHJBMgr::Validate()
 {
     if (!Enabled()) {
-        g_cheatsAllowed = 0;
+        CHJBMgr::CheatsAllowed() = 0;
         return false;
     }
     bool ok         = CheckDataFile();
-    g_cheatsAllowed = ok ? 1 : -1;
+    CHJBMgr::CheatsAllowed() = ok ? 1 : -1;
     return ok;
 }
 

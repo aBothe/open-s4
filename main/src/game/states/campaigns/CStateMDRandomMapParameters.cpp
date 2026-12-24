@@ -45,15 +45,6 @@ using msvc6::MsvcWString;
 #define crt_wcscmp  ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
 #define crt_swprintf ((int (CC_CDECL *)(wchar_t *, const wchar_t *, ...))IAT_PTR(0x005C177C))
 
-/* the settings of the map screen that the constructor writes (the globals have no owner class yet: the Map Settings screen
-   reads them; their names come from their addresses) */
-#define g_mapSetup_7710    GAME_VAR(int, 0x007B7710)   /* 0 */
-#define g_mapSetup_770C    GAME_VAR(int, 0x007B770C)   /* 1 */
-#define g_mapSetup_7700    GAME_VAR(int, 0x007B7700)   /* 2 */
-#define g_mapSetup_76FC    GAME_VAR(int, 0x007B76FC)   /* 2 (the "Players" of the Map Settings are 2 by default) */
-#define g_mapSetup_7708    GAME_VAR(int, 0x007B7708)   /* 2 */
-#define g_mapSetup_7726    GAME_VAR(uint8_t, 0x007B7726) /* 1 */
-#define g_mapSetup_7727    GAME_VAR(uint8_t, 0x007B7727) /* 1 */
 
 /* 0x4DAB20: the factory (cdecl). The object is allocated with the game's operator new (0 when that fails), constructed
  * and returned. The SEH frame of the original (a failed constructor deletes the object) is not reproduced, see SKILL.md. */
@@ -97,13 +88,13 @@ CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
     uint32_t *words = (uint32_t *)&block;
     for (int i = 0; i < (int)(sizeof(State) / sizeof(uint32_t)); i++)
         words[i] = 0;
-    g_mapSetup_7710 = 0;
-    g_mapSetup_770C = 1;
-    g_mapSetup_7700 = 2;
-    g_mapSetup_76FC = 2;
-    g_mapSetup_7726 = 1;
-    g_mapSetup_7727 = 1;
-    g_mapSetup_7708 = 2;
+    CStateMDRandomMapParameters::Unnamed7710() = 0;
+    CStateMDRandomMapParameters::Cycle() = 1;
+    CStateMDRandomMapParameters::Teams() = 2;
+    CStateMDRandomMapParameters::Players() = 2;
+    CStateMDRandomMapParameters::CycleA() = 1;
+    CStateMDRandomMapParameters::CycleB() = 1;
+    CStateMDRandomMapParameters::Minerals() = 2;
     block.size     = sizeof(State);
     block.landMass = 70;
     block.unk20    = 2;

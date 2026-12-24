@@ -19,6 +19,8 @@ namespace game::states::game {
 class CStateGame : public CGameState {
 public:
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
+    /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
+    static int &GameSpeed() { return GAME_VAR(int, 0x00652250); }
     bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
     void OnGameEnd();    /* 0x4c5b90, called by Run */
     bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */

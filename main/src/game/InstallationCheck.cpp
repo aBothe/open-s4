@@ -20,9 +20,8 @@
 #include "game/SConfigFileEntry.hpp"
 #include "game/SGfxFileEntry.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/script/CFileCheckState.hpp"
 
-#define g_fileCheckResult   GAME_VAR(uint8_t, 0x007B89E6)  /* AND of all file checks (see ScriptFileChecks.cpp) */
-#define g_fileCheckMask     GAME_VAR(int, 0x007B89E8)      /* flags every check starts with */
 #define g_configFileTable ((const SConfigFileEntry *)0x005DB980)
 #define g_gfxFileTable    ((const SGfxFileEntry *)0x005DBA40)
 
@@ -64,9 +63,9 @@ bool CC_CDECL S4R_CheckGfxFiles(int flags)
 bool CC_CDECL S4R_CheckInstallationScript(int flags)
 {
     static const char *const script = "Script\\Internal\\CheckInstallation.txt";
-    g_fileCheckMask = flags;
+    ::game::script::CFileCheckState::Mask() = flags;
     bool ok = S4R_CheckFileCore(script, flags);
-    g_fileCheckResult = ok;
+    ::game::script::CFileCheckState::Result() = ok;
     if (!ok)
         return ok;
 
@@ -83,7 +82,7 @@ bool CC_CDECL S4R_CheckInstallationScript(int flags)
     bool ran = game::script::S4R_LoadScriptFile(&holder, script);
     if (!ran)
         BBSupportTracePrintF(1, "Failed to execute script!");
-    g_fileCheckResult &= (uint8_t)ran;
+    ::game::script::CFileCheckState::Result() &= (uint8_t)ran;
     game::script::S4R_LuaHolderDestroy(&holder);
-    return g_fileCheckResult != 0;
+    return ::game::script::CFileCheckState::Result() != 0;
 }

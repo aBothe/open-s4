@@ -896,3 +896,42 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
         }
     }
 }
+
+/* 0x4E54D0 (see the header): for each slot below the count (+0x300, read again every pass) the team (+0x80) above the argument
+ * is decremented. The original reads the global settings without a null check, as this does. */
+CGameSettings *CGameSettings::DecrementTeamsAbove(int32_t team)
+{
+    for (int i = 0; i < Current()->m_playerCount; ++i) {
+        if (Current()->m_team[i] > team)
+            Current()->m_team[i]--;
+    }
+    return Current();   /* eax of the original: the settings pointer, reloaded in the loop */
+}
+
+game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team)
+{
+    CGameSettings *const r = CGameSettings::DecrementTeamsAbove(team);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4E5510 (see the header): n + 1 zeroed dwords (rep stosd of (n * 4 + 4) / 4), then marks[team of slot i] = 1 for each slot i
+ * below the count. The team is read from the global settings, as in the original. */
+int32_t CGameSettings::MarkTeams(int32_t teamCount, int32_t *marks)
+{
+    for (int32_t i = 0; i <= teamCount; ++i)
+        marks[i] = 0;
+    int32_t visited = 0;   /* eax of the original: the loop counter, 0 when the count is not above zero */
+    for (int i = 0; i < Current()->m_playerCount; ++i) {
+        marks[Current()->m_team[i]] = 1;
+        visited = i + 1;
+    }
+    return visited;
+}
+
+int32_t CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks)
+{
+    const int32_t r = CGameSettings::MarkTeams(teamCount, marks);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

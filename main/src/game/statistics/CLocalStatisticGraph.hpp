@@ -26,6 +26,15 @@ public:
 
     /* 0x5687D0 (cdecl, no arguments: static object; ret 0; no caller reads eax): draws the graph into the owner image 0x5BF */
     void Draw();
+
+    /* 0x5692C0 (cdecl, no arguments: static object; ret 0; no caller reads eax): the three texts of the mode on dialog 0x4C (controls
+     * 0x5C6..0x5C8: the format at 0x661570, then the text of the mode), then labelColumn = 15 and xScale = 299 / 15 (the float at
+     * 0x6029F8 times the float at 0x602A08). Nothing else happens when the mode is not 0, 1 or 2. */
+    void SetModeTexts();
+
+    /* 0x569220 (cdecl, no arguments; ret 0; no caller reads eax): when the text manager exists (0xA32A3C), dialog 0x4C gets the format
+     * 0x661570 on control 0x5C5 and the literal at 0x62CC10 on control 0x5C9. Does not use an object. */
+    static void SetHeaderTexts();
 };
 
 static_assert(offsetof(CLocalStatisticGraph, mode) == 0x08, "CLocalStatisticGraph::mode");
@@ -36,5 +45,7 @@ static_assert(offsetof(CLocalStatisticGraph, pixels) == 0x24, "CLocalStatisticGr
 } /* namespace game::statistics */
 
 void CC_CDECL S4R_CLocalStatisticGraph_Draw(); /* 0x5687D0 */
+void CC_CDECL S4R_CLocalStatisticGraph_SetModeTexts(); /* 0x5692C0 */
+void CC_CDECL S4R_CLocalStatisticGraph_SetHeaderTexts(); /* 0x569220 */
 
 #endif

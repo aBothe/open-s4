@@ -14,9 +14,8 @@
 #include "s4.h"
 #include "game/script/ScriptFileChecks.hpp"
 #include "io/FileLookup.hpp"
+#include "game/script/CFileCheckState.hpp"
 
-#define g_fileCheckResult   GAME_VAR(uint8_t, 0x007B89E6)  /* AND of all checks; cleared by an invalid call */
-#define g_fileCheckMask     GAME_VAR(int, 0x007B89E8)      /* flags every check starts with */
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_isstring        ((int (CC_CDECL *)(int))0x005A3A10)
 #define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
@@ -39,12 +38,12 @@ void CC_CDECL S4R_LuaCheckFile()
         flags = lua_isnumber(flagObj) ? (int)lua_tonumber(flagObj) : -1;
 
     if (name && name[0] && flags >= 0) {
-        bool ok = S4R_CheckFileCore(name, g_fileCheckMask | flags);
-        g_fileCheckResult &= (uint8_t)ok;
+        bool ok = S4R_CheckFileCore(name, ::game::script::CFileCheckState::Mask() | flags);
+        ::game::script::CFileCheckState::Result() &= (uint8_t)ok;
         return;
     }
     BBSupportTracePrintF(1, "LuaCheckFile(): Invalid parameter!");
-    g_fileCheckResult = 0;
+    ::game::script::CFileCheckState::Result() = 0;
 }
 
 }
@@ -117,14 +116,14 @@ void CC_CDECL S4R_LuaCheckFiles()
 
     if (!format || format[0] == 0 || from < 0 || to < 0 || flags < 0) {
         BBSupportTracePrintF(1, "LuaCheckFiles(): Invalid parameter!");
-        g_fileCheckResult = 0;
+        ::game::script::CFileCheckState::Result() = 0;
         return;
     }
     for (int i = from; i <= to; i++) {
         char name[0x200];
         crt_snprintf(name, 0x1FF, format, i);
-        bool ok = S4R_CheckFileCore(name, g_fileCheckMask | flags);
-        g_fileCheckResult &= (uint8_t)ok;
+        bool ok = S4R_CheckFileCore(name, ::game::script::CFileCheckState::Mask() | flags);
+        ::game::script::CFileCheckState::Result() &= (uint8_t)ok;
         if (i == to)
             break;
     }

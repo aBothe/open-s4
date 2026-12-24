@@ -57,6 +57,28 @@ void CAnimalManager::ClearBlocks()
         block3C[i] = 0;
 }
 
+/* 0x415FE0 (thiscall, four arguments; ret 0x10): the quota object (+0x184) gets the four arguments in order; 0x413FB0 is
+   thiscall with ret 0x10 and is called through a cast (not rebuilt). No null check, as the original. */
+int CAnimalManager::CountQuota4(int a1, int a2, int a3, int a4)
+{
+    return ((int (CC_THISCALL *)(void *, int, int, int, int))0x00413FB0)(quotas, a1, a2, a3, a4);
+}
+
+/* 0x416230 (thiscall, two arguments: x, y; ret 8): the key is (y << 16) + x, compared dword by dword with cells154
+   (first at +0x158, last at +0x15C); the count is the byte span divided by four, as the original's sar 2 */
+bool CAnimalManager::IsInCells154(int x, int y)
+{
+    uint32_t key = ((uint32_t)y << 16) + (uint32_t)x;
+    if (cells154.first == 0)
+        return false;
+    uint32_t count = (uint32_t)(cells154.last - cells154.first);
+    for (uint32_t i = 0; i < count; ++i) {
+        if (cells154.first[i] == key)
+            return true;
+    }
+    return false;
+}
+
 }
 }
 
@@ -71,4 +93,18 @@ void CC_THISCALL S4R_CAnimalManager_ClearBlocks(game::animals::CAnimalManager *s
 {
     self->ClearBlocks();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x416230 (thiscall, two arguments; ret 8) */
+bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *self, int x, int y)
+{
+    return self->IsInCells154(x, y);
+}
+
+/* 0x415FE0 (thiscall, four arguments; ret 0x10) */
+int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int a1, int a2, int a3, int a4)
+{
+    const int result = self->CountQuota4(a1, a2, a3, a4);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

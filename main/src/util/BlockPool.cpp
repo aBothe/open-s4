@@ -35,6 +35,21 @@ void BlockPool::Refill()
     *(void **)cur = 0;
 }
 
+/* 0x588870 (thiscall, no arguments; ret 0): the chunks are freed with util::Free (the game's delete, paired with NewBytes in Refill),
+   each through the link at its first dword; chunks is cleared at the end. freeHead is left as it is, as in the original.
+   eax is 0 on both paths of the original, so the result is 0. */
+int32_t BlockPool::ReleaseChunks()
+{
+    void *chunk = chunks;
+    while (chunk != nullptr) {
+        void *next = *static_cast<void **>(chunk);
+        Free(static_cast<uint8_t *>(chunk));
+        chunk = next;
+    }
+    chunks = nullptr;
+    return 0;
+}
+
 /* 0x5888E0 (thiscall, one argument) */
 int BlockPool::Mark(void **local)
 {
@@ -126,6 +141,13 @@ void BlockPool::Unmark(void **local)
 
 /* the hook entries */
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self) { self->Refill(); }
+/* 0x588870 (thiscall, no arguments; ret 0): not a tail call, so the ret stays in this thunk for tools/checkrets.py */
+int32_t CC_THISCALL S4R_BlockPool_ReleaseChunks(util::BlockPool *self)
+{
+    const int32_t result = self->ReleaseChunks();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local) { return self->Mark(local); }
 void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local)
 {

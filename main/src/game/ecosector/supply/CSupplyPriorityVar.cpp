@@ -1,6 +1,6 @@
 /**
  * @file CSupplyPriorityVar.cpp
- * @brief CSupplyPriorityVar (CSupplyPriorityVar.hpp): the constructor and the eighteen static initializers of the variables
+ * @brief CSupplyPriorityVar (CSupplyPriorityVar.hpp): the constructor and the static initializers of the variables
  *        of the section BUILDINGSUPPLYPRIORITY.
  */
 #include "s4.h"
@@ -37,7 +37,7 @@ CSupplyPriorityVar *CSupplyPriorityVar::Place(uint32_t address, const char *key,
     return new (var) CSupplyPriorityVar(At(0x0064EDE0), key, shared, byTribe0, byTribe1, byTribe2, byTribe3, byTribe4);
 }
 
-/* the eighteen initializers: the ints are the six after the two strings, the first pushed last (shared, then the tribes) */
+/* the initializers: the ints are the six after the two strings, the first pushed last (shared, then the tribes) */
 CSupplyPriorityVar *CSupplyPriorityVar::InitLogCharcoalmaker() { return Place(0x00779838, At(0x0064EF14), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitLogSawmill() { return Place(0x00779758, At(0x0064EF28), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitGrainAnimalranch() { return Place(0x00779590, At(0x0064EF34), 0, 0, 0, 0, 0, 0); }
@@ -56,6 +56,18 @@ CSupplyPriorityVar *CSupplyPriorityVar::InitBreadStonemine() { return Place(0x00
 CSupplyPriorityVar *CSupplyPriorityVar::InitMeatCoalmine() { return Place(0x00779718, At(0x0064F020), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitMeatGoldmine() { return Place(0x00779530, At(0x0064F030), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitMeatIronmine() { return Place(0x00779778, At(0x0064F040), 0, 0, 0, 0, 0, 0); }
+
+/* the ten initializers at 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the same shape, all six ints 0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarShipyard() { return Place(0x007794D0, At(0x0064EED8), 0, 0, 0, 0, 0, 0); }   /* 0x48B720 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarVehiclehall() { return Place(0x007795F8, At(0x0064EEEC), 0, 0, 0, 0, 0, 0); } /* 0x48B790 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitLogAmmomakerhut() { return Place(0x00779410, At(0x0064EF00), 0, 0, 0, 0, 0, 0); }   /* 0x48B800 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatSulfurmine() { return Place(0x00779698, At(0x0064F050), 0, 0, 0, 0, 0, 0); }    /* 0x48C050 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitMeatStonemine() { return Place(0x007796D8, At(0x0064F060), 0, 0, 0, 0, 0, 0); }     /* 0x48C0C0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishCoalmine() { return Place(0x007797D8, At(0x0064F070), 0, 0, 0, 0, 0, 0); }      /* 0x48C130 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishGoldmine() { return Place(0x00779490, At(0x0064F080), 0, 0, 0, 0, 0, 0); }      /* 0x48C1A0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishIronmine() { return Place(0x007794B0, At(0x0064F090), 0, 0, 0, 0, 0, 0); }      /* 0x48C210 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishSulfurmine() { return Place(0x007797F8, At(0x0064F0A0), 0, 0, 0, 0, 0, 0); }    /* 0x48C280 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitFishStonemine() { return Place(0x00779658, At(0x0064F0B0), 0, 0, 0, 0, 0, 0); }     /* 0x48C2F0 */
 
 }
 
@@ -96,3 +108,23 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 { return game::ecosector::supply::CSupplyPriorityVar::InitMeatGoldmine(); }
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatIronmine()
 { return game::ecosector::supply::CSupplyPriorityVar::InitMeatIronmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarShipyard()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitIronbarShipyard(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarVehiclehall()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitIronbarVehiclehall(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitLogAmmomakerhut()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitLogAmmomakerhut(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatSulfurmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitMeatSulfurmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitMeatStonemine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitMeatStonemine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishCoalmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitFishCoalmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishGoldmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitFishGoldmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishIronmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitFishIronmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishSulfurmine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitFishSulfurmine(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitFishStonemine()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitFishStonemine(); }

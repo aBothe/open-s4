@@ -54,6 +54,41 @@ public:
     /* 0x581040 (stdcall; ret 8; tag 0x5A "Sector Size"): 0 when x or y is odd; else the value of the sector table (CTiling
        slot 9) for the cell's territory word */
     static int32_t SectorSize(int32_t x, int32_t y);
+    /* 0x580B50 (stdcall; ret 8; tag 0x56 "Fogging"): the mode global at 0xA325A4 (its name is not known) selects: 0..3 give the
+       CFogging value of the cell index from vtable slots 16..19 (CellLevelsPrimary, CellLevelsSecondary, GridPrimary,
+       GridSecondary); any other value gives 1 when the cell is visible for the local player (IsCellVisible), else 0 */
+    static uint32_t Fogging(int32_t x, int32_t y);
+    /* 0x580BE0 (stdcall; ret 8; tag 0x4C "Logic Update"): dword +0x30 of the object of the cell word when its kind byte (+0x0A)
+       is 1; else 0 */
+    static uint32_t LogicUpdate(int32_t x, int32_t y);
+    /* 0x580C20 (stdcall; ret 8; tag 0x66 "Flag: Blocked Land"): bit 0 of the cell flags */
+    static uint32_t FlagBlockedLand(int32_t x, int32_t y);
+    /* 0x580C40 (stdcall; ret 8; tag 0x67 "Flag: Building"): bit 3 of the cell flags */
+    static uint32_t FlagBuilding(int32_t x, int32_t y);
+    /* 0x580DB0 (stdcall; ret 8; tag 0x4D "Move Costs"): the low three bits of the step byte */
+    static uint32_t MoveCosts(int32_t x, int32_t y);
+    /* 0x581090 (stdcall; ret 8; tag 0x72 "Resource Amount"): the low nibble of the level byte (LevelBytes) */
+    static uint32_t ResourceAmount(int32_t x, int32_t y);
+    /* 0x5810B0 (stdcall; ret 8; tag 0x52 "Resource Type"): the high nibble of the level byte when its low nibble is nonzero; else 0 */
+    static uint32_t ResourceType(int32_t x, int32_t y);
+    /* 0x5810E0 (stdcall; ret 8; tag 0x75 "War Map: Number of entities"): 0 when x or y is odd; else the word at 0x9A4692 + 4 * index,
+       index = block * 5 + (value at 0xA325A4 % 5), block = (y >> 4) * 64 + (x >> 4) */
+    static uint32_t WarMapEntityWord(int32_t x, int32_t y);
+    /* 0x581130 (stdcall; ret 8; tag 0x55 "Water Count"): 0 when x or y is odd; else twice the byte of the block (table 0x86ADBC,
+       block index as in WarMapEntityWord) */
+    static uint32_t WaterCount(int32_t x, int32_t y);
+    /* 0x581160 (stdcall; ret 8; tag 0x77 "Walking State"): 0 when the cell's flag bit 0 is set, its cell word is 0, or the object's
+       +0x54 pointer is null; else vtable slot 13 of that pointer's object, called with one argument 0 */
+    static uint32_t WalkingState(int32_t x, int32_t y);
+    /* 0x5811B0 (stdcall; ret 8; tag 0x57 "Water Flags"): the ship word of the cell minus 0xC000 when it is at least 0xC000; else 0 */
+    static uint32_t WaterFlags(int32_t x, int32_t y);
+    /* 0x581210 (stdcall; ret 8; tag 0x58 "X / Y"; name is the table text, meaning a guess): returns 0 when both x and y are
+       multiples of 8; else x when x is a multiple of 8 and y is even; else y when y is a multiple of 8 and x is even; else 0 */
+    static uint32_t XOrY(int32_t x, int32_t y);
+    /* 0x581AF0 (cdecl, two arguments: the name and the tag value; ret 0): false when the tag is neither 0 nor an ASCII letter, or
+       when the table's first getter is null. Else the first row (its getter must not be null) whose name equals the name
+       case-insensitively (_strnicmp, 256 characters) takes the tag byte: true. */
+    static bool SetRowTagByName(const char *name, int32_t tag);
 };
 
 } /* namespace game::map */
@@ -77,5 +112,18 @@ uint32_t CC_STDCALL S4R_CellProperty_DecoObjectFrame(int32_t x, int32_t y);    /
 uint32_t CC_STDCALL S4R_CellProperty_SectorId(int32_t x, int32_t y);           /* 0x580FE0 */
 uint32_t CC_STDCALL S4R_CellProperty_MapObjectId(int32_t x, int32_t y);        /* 0x581010 */
 int32_t CC_STDCALL S4R_CellProperty_SectorSize(int32_t x, int32_t y);          /* 0x581040 */
+uint32_t CC_STDCALL S4R_CellProperty_Fogging(int32_t x, int32_t y);            /* 0x580B50 */
+uint32_t CC_STDCALL S4R_CellProperty_LogicUpdate(int32_t x, int32_t y);        /* 0x580BE0 */
+uint32_t CC_STDCALL S4R_CellProperty_FlagBlockedLand(int32_t x, int32_t y);    /* 0x580C20 */
+uint32_t CC_STDCALL S4R_CellProperty_FlagBuilding(int32_t x, int32_t y);       /* 0x580C40 */
+uint32_t CC_STDCALL S4R_CellProperty_MoveCosts(int32_t x, int32_t y);          /* 0x580DB0 */
+uint32_t CC_STDCALL S4R_CellProperty_ResourceAmount(int32_t x, int32_t y);     /* 0x581090 */
+uint32_t CC_STDCALL S4R_CellProperty_ResourceType(int32_t x, int32_t y);       /* 0x5810B0 */
+uint32_t CC_STDCALL S4R_CellProperty_WarMapEntityWord(int32_t x, int32_t y);   /* 0x5810E0 */
+uint32_t CC_STDCALL S4R_CellProperty_WaterCount(int32_t x, int32_t y);         /* 0x581130 */
+uint32_t CC_STDCALL S4R_CellProperty_WalkingState(int32_t x, int32_t y);       /* 0x581160 */
+uint32_t CC_STDCALL S4R_CellProperty_WaterFlags(int32_t x, int32_t y);         /* 0x5811B0 */
+uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y);               /* 0x581210 */
+bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /* 0x581AF0 (cdecl; ret 0) */
 
 #endif

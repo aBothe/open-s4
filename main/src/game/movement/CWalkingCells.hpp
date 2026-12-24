@@ -22,6 +22,8 @@ public:
        game::map::BlockList::Collect within the radius) holds walkers of another group: the block's total (entry 0) is
        larger than its entry for the group's value (0x8076DC). */
     static bool HasOtherGroupNear(int x, int y, int radius, int group);
+    /* 0x51BDD0 (cdecl, no arguments; ret 0; eax = 0): clears the 0x4A40 dwords from 0x81FEA4 and sets the dword at 0x8327A4 to 1 */
+    static uint32_t Reset();
 };
 
 }
@@ -29,5 +31,7 @@ public:
 
 void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta);
 bool CC_CDECL S4R_CWalkingCells_HasOtherGroupNear(int x, int y, int radius, int group);
+
+uint32_t CC_CDECL S4R_CWalkingCells_Reset(); /* 0x51BDD0 (cdecl; ret 0; eax = 0) */
 
 #endif

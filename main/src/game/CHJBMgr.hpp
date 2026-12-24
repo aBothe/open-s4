@@ -16,6 +16,8 @@ class CHJBMgr {
 public:
     static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCC); } /* the pointer at 0x629BCC (g_pCheats) */
     static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408); } /* the object at 0x72C408 */
+    /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (CStateGame_Input.cpp) */
+    static int &CheatsAllowed() { return GAME_VAR(int, 0x00629BC0); }
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */

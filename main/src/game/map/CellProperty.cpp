@@ -4,6 +4,7 @@
  */
 #include "msvc6.h"
 #include "game/map/CellProperty.hpp"
+#include "game/map/CFogging.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
@@ -25,6 +26,13 @@ const uint32_t kDistanceOffset = 0x45;
 /* the value added by the Distance getter (10000) and by the entity frame getter (100) */
 const uint32_t kDistanceBias = 0x2710;
 const uint32_t kEntityFrameBias = 0x64;
+/* the object of Logic Update: the kind byte (+0x0A) that must be 1, and the dword (+0x30) it returns (guesses from the table text) */
+const uint32_t kLogicUpdateKindOffset = 0x0A;
+const uint8_t kLogicUpdateKind = 1;
+const uint32_t kLogicUpdateValueOffset = 0x30;
+/* the object of Walking State: the dword at +0x54 (its class is not known) and the vtable slot called on it (0x34 / 4) */
+const uint32_t kWalkingStateOffset = 0x54;
+const uint32_t kWalkingStateSlot = 13;
 
 /* __RTDynamicCast (0x5B03B0, cdecl, five arguments): the object as an IAnimatedEntity (descriptor 0x626AF0) from IEntity
    (descriptor 0x626AD8); null when it is not one */
@@ -45,6 +53,42 @@ uint32_t CellFlagBit(int32_t x, int32_t y, uint32_t shift)
 {
     const uint8_t flags = Landscape::Get().CellFlags()[CellOf(x, y)];
     return (static_cast<uint32_t>(flags) >> shift) & 1u;
+}
+
+/* the block index of the 16 x 16 block that holds (x, y): (y >> 4) * 64 + (x >> 4), in 32-bit unsigned arithmetic */
+uint32_t BlockOf(int32_t x, int32_t y)
+{
+    return (static_cast<uint32_t>(y >> 4) << 6) + static_cast<uint32_t>(x >> 4);
+}
+
+/* true when x or y is odd (the original's test of the low bit of x | y) */
+bool EitherOdd(int32_t x, int32_t y)
+{
+    return ((static_cast<uint32_t>(x) | static_cast<uint32_t>(y)) & 1u) != 0;
+}
+
+/* the mode global at 0xA325A4 (its name is not known; read as a signed value by the getters that use it) */
+int32_t ModeGlobal()
+{
+    return GAME_VAR(int32_t, 0x00A325A4);
+}
+
+/* one row of the property table at 0x665500: the tag byte, the getter (zero ends the table), the name text and a zero dword */
+struct PropertyRow {
+    uint8_t     tag;      /* +0x00: the letter that selects the getter */
+    uint8_t     pad01[3];
+    void       *getter;   /* +0x04 */
+    const char *name;     /* +0x08 */
+    uint32_t    zero;     /* +0x0C */
+};
+static_assert(sizeof(PropertyRow) == 0x10, "PropertyRow size");
+static_assert(offsetof(PropertyRow, getter) == 0x04, "PropertyRow::getter");
+static_assert(offsetof(PropertyRow, name) == 0x08, "PropertyRow::name");
+
+/* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
+int StrNiCmp(const char *a, const char *b, size_t count)
+{
+    return ((int(CC_CDECL *)(const char *, const char *, size_t))(*reinterpret_cast<void *const *>(0x005C1614u)))(a, b, count);
 }
 
 } /* namespace */
@@ -197,6 +241,174 @@ int32_t CellProperty::SectorSize(int32_t x, int32_t y)
     return CTiling::Current()->ClampedTable849D34(static_cast<int32_t>(id));
 }
 
+/* 0x580B50 (stdcall; ret 8): the mode global 0 to 3 selects CFogging vtable slot 16 + mode (CellLevelsPrimary, CellLevelsSecondary,
+   GridPrimary, GridSecondary), called with the cell index; other modes give IsCellVisible (vtable slot 8) as 0 or 1 */
+uint32_t CellProperty::Fogging(int32_t x, int32_t y)
+{
+    const uint32_t index = CellOf(x, y);
+    CFogging *fogging = CFogging::Current();
+    const uint32_t mode = static_cast<uint32_t>(ModeGlobal());
+    switch (mode) {
+    case 0:
+        return fogging->CellLevelsPrimary(static_cast<int32_t>(index));
+    case 1:
+        return fogging->CellLevelsSecondary(static_cast<int32_t>(index));
+    case 2:
+        return fogging->GridPrimary(static_cast<int32_t>(index));
+    case 3:
+        return fogging->GridSecondary(static_cast<int32_t>(index));
+    default:
+        return fogging->IsCellVisible(x, y) ? 1u : 0u;
+    }
+}
+
+/* 0x580BE0 (stdcall; ret 8): the object of the cell word (the word is not tested: table entry 0 is read too); when the object is
+   not null and its kind byte (+0x0A) is 1, the dword at +0x30; else 0 */
+uint32_t CellProperty::LogicUpdate(int32_t x, int32_t y)
+{
+    const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(ObjectOfId(id));
+    if (object == nullptr || object[kLogicUpdateKindOffset] != kLogicUpdateKind) {
+        return 0;
+    }
+    return *reinterpret_cast<const uint32_t *>(object + kLogicUpdateValueOffset);
+}
+
+/* 0x580C20 (stdcall; ret 8): bit 0 of the cell flags */
+uint32_t CellProperty::FlagBlockedLand(int32_t x, int32_t y)
+{
+    return CellFlagBit(x, y, 0);
+}
+
+/* 0x580C40 (stdcall; ret 8): bit 3 of the cell flags */
+uint32_t CellProperty::FlagBuilding(int32_t x, int32_t y)
+{
+    return CellFlagBit(x, y, 3);
+}
+
+/* 0x580DB0 (stdcall; ret 8): the low three bits of the step byte */
+uint32_t CellProperty::MoveCosts(int32_t x, int32_t y)
+{
+    return static_cast<uint32_t>(Landscape::Get().StepFlags()[CellOf(x, y)]) & 7u;
+}
+
+/* 0x581090 (stdcall; ret 8): the low nibble of the level byte of the cell */
+uint32_t CellProperty::ResourceAmount(int32_t x, int32_t y)
+{
+    return static_cast<uint32_t>(Landscape::Get().LevelBytes()[CellOf(x, y)]) & 0xFu;
+}
+
+/* 0x5810B0 (stdcall; ret 8): the high nibble of the level byte when its low nibble is nonzero; else 0 */
+uint32_t CellProperty::ResourceType(int32_t x, int32_t y)
+{
+    const uint32_t level = static_cast<uint32_t>(Landscape::Get().LevelBytes()[CellOf(x, y)]);
+    if ((level & 0xFu) == 0) {
+        return 0;
+    }
+    return level >> 4;
+}
+
+/* 0x5810E0 (stdcall; ret 8): 0 when x or y is odd; else the word of the 4-byte table at 0x9A4692 at the index block * 5 + (the
+   global at 0xA325A4 % 5), the remainder taken as the original's signed idiv does it */
+uint32_t CellProperty::WarMapEntityWord(int32_t x, int32_t y)
+{
+    if (EitherOdd(x, y)) {
+        return 0;
+    }
+    const int32_t remainder = ModeGlobal() % 5;
+    const uint32_t index = BlockOf(x, y) * 5u + static_cast<uint32_t>(remainder);
+    return *reinterpret_cast<const uint16_t *>(0x009A4692u + index * 4u);
+}
+
+/* 0x581130 (stdcall; ret 8): 0 when x or y is odd; else twice the byte of the block in the table at 0x86ADBC */
+uint32_t CellProperty::WaterCount(int32_t x, int32_t y)
+{
+    if (EitherOdd(x, y)) {
+        return 0;
+    }
+    /* 0x86ADBC is the byte array itself (indexed directly by the original), not a pointer variable */
+    const uint8_t *blocks = reinterpret_cast<const uint8_t *>(0x0086ADBCu);
+    return static_cast<uint32_t>(blocks[BlockOf(x, y)]) * 2u;
+}
+
+/* 0x581160 (stdcall; ret 8): 0 when the flag bit 0 of the cell is set, its cell word is 0, or the object's dword at +0x54 is null;
+   else the result of vtable slot 13 (0x34) of that object, called with one argument 0 (guess: the object is not named yet) */
+uint32_t CellProperty::WalkingState(int32_t x, int32_t y)
+{
+    const uint32_t cell = CellOf(x, y);
+    if ((Landscape::Get().CellFlags()[cell] & 1u) != 0) {
+        return 0;
+    }
+    const uint32_t id = Landscape::Get().CellWords()[cell];
+    if (id == 0) {
+        return 0;
+    }
+    void *const object = ObjectOfId(id);
+    void *const sub = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(object) + kWalkingStateOffset);
+    if (sub == nullptr) {
+        return 0;
+    }
+    using Slot13 = uint32_t(CC_THISCALL *)(void *, uint32_t);
+    void *const *vtable = *reinterpret_cast<void *const *const *>(sub);
+    return reinterpret_cast<Slot13>(vtable[kWalkingStateSlot])(sub, 0u);
+}
+
+/* 0x5811B0 (stdcall; ret 8): the ship word of the cell (table 0xA094C8) minus 0xC000 when it is at least 0xC000; else 0 */
+uint32_t CellProperty::WaterFlags(int32_t x, int32_t y)
+{
+    const uint32_t word = Landscape::Get().ShipWords()[CellOf(x, y)];
+    if (word < 0xC000u) {
+        return 0;
+    }
+    return word - 0xC000u;
+}
+
+/* 0x581210 (stdcall; ret 8): with x8 = (x is a multiple of 8) and y8 = (y is a multiple of 8): 0 when both; else x when y is even
+   and x8; else y when x is even and y8; else 0 */
+uint32_t CellProperty::XOrY(int32_t x, int32_t y)
+{
+    const uint32_t x8 = (static_cast<uint32_t>(x) & 7u) == 0 ? 1u : 0u;
+    const uint32_t y8 = (static_cast<uint32_t>(y) & 7u) == 0 ? 1u : 0u;
+    if ((x8 & y8) != 0) {
+        return 0;
+    }
+    if (((~static_cast<uint32_t>(y)) & x8 & 1u) != 0) {
+        return static_cast<uint32_t>(x);
+    }
+    if (((~static_cast<uint32_t>(x)) & y8 & 1u) != 0) {
+        return static_cast<uint32_t>(y);
+    }
+    return 0;
+}
+
+/* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table
+   must be set; the rows are compared from the first one on while the next row's getter is not null. */
+bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
+{
+    if (name == nullptr) {
+        return false;
+    }
+    const uint8_t value = static_cast<uint8_t>(tag);
+    const bool letter = (value >= 'a' && value <= 'z') || (value >= 'A' && value <= 'Z');
+    if (value != 0 && !letter) {
+        return false;
+    }
+    PropertyRow *row = reinterpret_cast<PropertyRow *>(0x00665500u);
+    if (row->getter == nullptr) {
+        return false;
+    }
+    for (;;) {
+        if (StrNiCmp(row->name, name, 0x100u) == 0) {
+            row->tag = value;
+            return true;
+        }
+        if (row[1].getter == nullptr) {
+            return false;
+        }
+        ++row;
+    }
+}
+
 } /* namespace game::map */
 
 /* hook entries: each one returns the value the original leaves in eax */
@@ -288,4 +500,69 @@ uint32_t CC_STDCALL S4R_CellProperty_MapObjectId(int32_t x, int32_t y)
 int32_t CC_STDCALL S4R_CellProperty_SectorSize(int32_t x, int32_t y)
 {
     return game::map::CellProperty::SectorSize(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_Fogging(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::Fogging(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_LogicUpdate(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::LogicUpdate(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_FlagBlockedLand(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::FlagBlockedLand(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_FlagBuilding(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::FlagBuilding(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_MoveCosts(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::MoveCosts(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_ResourceAmount(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::ResourceAmount(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_ResourceType(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::ResourceType(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_WarMapEntityWord(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::WarMapEntityWord(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_WaterCount(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::WaterCount(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_WalkingState(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::WalkingState(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_WaterFlags(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::WaterFlags(x, y);
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y)
+{
+    return game::map::CellProperty::XOrY(x, y);
+}
+
+bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag)
+{
+    return game::map::CellProperty::SetRowTagByName(name, tag);
 }

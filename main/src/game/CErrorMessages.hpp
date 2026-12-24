@@ -25,10 +25,17 @@ public:
 
     /* 0x4E3B20 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
+
+    /* 0x4E3A20 (thiscall: ecx = the code (out); one stack argument (the name, const char *); ret 4; eax = the code pointer):
+     * *code = 0, then a non-empty name equal to the aux string of entry 0 sets *code = 1. The original's loop tests entry 0 only
+     * (its end test compares with the first entry's address). Otherwise the failure counter at 0x7B8B44 is raised and the
+     * level-3 trace "Unkwown error message <%s>!" is written (the name, or "NULL"). */
+    static uint32_t *FindCode(uint32_t *code, const char *name);
 };
 
 /* hook entry (CErrorMessages.cpp): the original calling convention */
 uint32_t CC_FASTCALL S4R_CErrorMessages_ReadCode(const uint32_t *code); /* 0x4E3AE0 */
+uint32_t *CC_THISCALL S4R_CErrorMessages_FindCode(uint32_t *code, const char *name); /* 0x4E3A20 */
 
 /* hook thunk of CErrorMessages::SetVtableOnly (0x4E3B20) */
 void CC_CDECL S4R_CErrorMessages_SetVtableOnly();
