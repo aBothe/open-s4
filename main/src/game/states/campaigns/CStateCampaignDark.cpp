@@ -20,6 +20,8 @@
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/campaigns/AOCampaignCommon.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateLocalType.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -91,12 +93,12 @@ bool CStateCampaignDark::HandleEvent(const CEvn_Event *ev)
             else if (mission == 9)
                 CGameStateHandler::PushStateInlined(STATE_VIDEO_FACTORY, 5);
         }
-        CGameStateHandler::PushState(STATE_BRIEFING, (int)((mission << 16) | 4));
+        CGameStateHandler::PushState(&::game::states::campaigns::CStateBriefing::Create, (int)((mission << 16) | 4));
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }
     case CMD_DARK_LOCAL_TYPE:
-        CGameStateHandler::PushState(STATE_LOCAL_TYPE, 0);
+        CGameStateHandler::PushState(&::game::states::campaigns::CStateLocalType::Create, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     default:

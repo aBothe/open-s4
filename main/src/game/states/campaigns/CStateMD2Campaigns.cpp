@@ -23,6 +23,7 @@
 #include "game/states/campaigns/CStateMD2Campaigns.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -231,7 +232,7 @@ bool CStateMD2Campaigns::HandleEvent(const CEvn_Event *ev)
     case MD2C_CMD_BACK: /* 0x232F: back to the main menu's screens */
         engine::IGuiEngine::Current()->CloseDialog(MD2C_DLG);
         ::addons::CMissionCD2::Current()->ShowMainScreen(MD2C_DLG, (int)(uintptr_t)MD2C_MAIN_SCREEN_PROC);
-        PushBackState(STATE_MAIN_MENU, 0);
+        PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     default:
         return false;

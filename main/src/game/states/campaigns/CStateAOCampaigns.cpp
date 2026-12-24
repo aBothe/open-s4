@@ -25,6 +25,7 @@
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/StateList.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -105,7 +106,7 @@ bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
         SaveAILevelIfChanged();
         engine::IGuiEngine::Current()->CloseDialog(0);
         ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
-        PushBackState(STATE_MAIN_MENU, 0);
+        PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     case CMD_AO_STATE_43: /* 0x1F43: the Roman campaign screen (0x4BF5E8, the icon's command) */
         SaveAILevelIfChanged();

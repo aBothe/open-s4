@@ -19,6 +19,7 @@
 #include "CInputProcessor.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/objects/CVehicle.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -48,9 +49,10 @@ void CBuilding::ReleaseSettler(unsigned index)
     /* the settler leaves the settler pool: the object manager's update of the index with 0 */
     CMapObjectMgr::ReleaseId((int)index);
 
-    /* this building: bits 16 and 17 of its flags are cleared, then its update runs (0x469AF0, fastcall, original) */
+    /* this building: bits 16 and 17 of its flags are cleared, then its update runs (CVehicle::RelinkRoleAndNotify, 0x469AF0; the
+       original is called on the building object as it is, through the same this) */
     this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
-    ((void (CC_FASTCALL *)(void *))0x00469AF0)(this);
+    reinterpret_cast<game::simulation::CVehicle *>(this)->RelinkRoleAndNotify();
 }
 
 }

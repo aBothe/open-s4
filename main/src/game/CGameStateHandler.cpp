@@ -176,7 +176,7 @@ bool CC_CDECL CGameStateHandler::Init()
     if (game)
         game = new (game) CGameSettings;
     CGameSettings::Current() = (CGameSettings *)game;
-    if (!FUN_004eb620())
+    if (!PrepareDirectGameStart())
         return false;
 
     void *obj = game_new(0x18);

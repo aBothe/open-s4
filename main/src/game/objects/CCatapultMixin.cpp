@@ -145,6 +145,58 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *
     return result;
 }
 
+/* 0x47BB20 (thiscall, one stack argument: the owner; ret 4): virtual slot 2 of this with the owner (the kind 0 callback) */
+uint32_t game::simulation::CCatapultMixin::CallSlot2(uint32_t owner)
+{
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(VFUNC(static_cast<void *>(this), 2))(static_cast<void *>(this), owner);
+}
+
+uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMixin *self, uint32_t owner)
+{
+    const uint32_t result = self->CallSlot2(owner);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+/* 0x47BB30 (thiscall, one stack argument: the owner vehicle; ret 4): the kind 1 and kind 4 callback (see CCatapultMixin.hpp) */
+uint32_t game::simulation::CCatapultMixin::Callback1(game::simulation::CVehicle *owner)
+{
+    if ((flags09 & 1u) != 0) {
+        flags09 = static_cast<uint8_t>(flags09 & 0xFEu);
+        const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
+        game::movement::CWalking *const w = owner->walker;
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, dword0C, b);
+    }
+    const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
+        static_cast<void *>(this), owner);
+    if ((r & 0x70u) != 0)
+        kind08 = 8;
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner)
+{
+    const uint32_t result = self->Callback1(owner);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+/* 0x47B630 (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *entry, uint32_t value)
+{
+    const uint32_t result = game::simulation::CCatapultMixin::TargetFilter(entry, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x47D450 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target)
+{
+    const uint32_t result = self->InRange(from, target);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+    return result;
+}
+
 void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC)
 {
     self->Slot3(unusedA, id, unusedC);
@@ -179,12 +231,14 @@ struct StepTable {
     uint8_t  pad00[0x10];
     uint32_t dword10;      /* +0x10: the flags word that StepState passes to the mixin's slot 3 */
     uint32_t dword14;      /* +0x14: read by the callee 0x47B630 and by the kind 0 and 1 search */
-    uint8_t  pad18[0x20 - 0x18];
+    uint8_t  pad18[0x1C - 0x18];
+    int32_t  dword1C;      /* +0x1C: the lower bound of the distance test of InRange */
     uint32_t dword20;      /* +0x20: the distance limit that the distance test compares with */
     uint8_t  pad24[0x28 - 0x24];
     uint32_t table28[16];  /* +0x28: indexed by the entry's flags & 0xF */
 };
 static_assert(offsetof(StepTable, dword10) == 0x10, "dword10");
+static_assert(offsetof(StepTable, dword1C) == 0x1C, "dword1C");
 static_assert(offsetof(StepTable, dword20) == 0x20, "dword20");
 static_assert(offsetof(StepTable, table28) == 0x28, "table28");
 
@@ -201,7 +255,6 @@ typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
 typedef uint32_t (CC_THISCALL *StepTwoArgFn)(void *self, void *owner, void *entry);
 typedef void (CC_THISCALL *StepSearchFn)(void *self, void *owner, StepSearch *result);
 typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t index, uint32_t flagsWord);
-typedef uint32_t (CC_CDECL *StepDistanceOkFn)(void *entry, uint32_t value);
 
 /* the object table of the game (0x738A4C, one object pointer per id) */
 ObjectBase *StepObjectAt(uint32_t index)
@@ -211,6 +264,37 @@ ObjectBase *StepObjectAt(uint32_t index)
 
 }
 
+}
+
+/* 0x47B630 (cdecl, entry and value; ret 0). The kind byte of the entry is 0x40 with type 1: the answer is bit 25 of its flags.
+   Otherwise, with the low nibble of the flags (the shift) and the mask 0x2030100 of the complement of the flags: when the nibble
+   is zero the kind must be 1; bit 27 of the flags makes it 0; else the answer is 1 when the shifted bit and the mask do not meet
+   the value. */
+uint32_t game::simulation::CCatapultMixin::TargetFilter(ObjectBase *entry, uint32_t value)
+{
+    const uint32_t flags = static_cast<uint32_t>(entry->flags);
+    if (entry->type == 1 && static_cast<uint8_t>(entry->kind) == 0x40)
+        return (flags & 0x2000000u) != 0 ? 1u : 0u;
+    if ((flags & 0xFu) == 0 && static_cast<uint8_t>(entry->kind) != 1)
+        return 0;
+    if ((flags & 0x8000000u) != 0)
+        return 0;
+    const uint32_t mask = (1u << (flags & 0xFu)) | (~flags & 0x2030100u);
+    return (mask & value) == 0 ? 1u : 0u;
+}
+
+/* 0x47D450 (thiscall, owner and entry; ret 8): the hex distance from the owner to the entry lies in [table +0x1C, table +0x20]
+   (the upper bound is one more when the entry is of kind 4). The positions are packed: x in the low word, y in the high word. */
+uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase *target)
+{
+    const int32_t fromPos = static_cast<int32_t>(from->pos);
+    const int32_t toPos = static_cast<int32_t>(target->pos);
+    const int32_t dx = (toPos & 0xFFFF) - (fromPos & 0xFFFF);
+    const int32_t dy = (toPos >> 16) - (fromPos >> 16);
+    const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
+    const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
+    const int32_t limit = static_cast<int32_t>(P->dword20) + (static_cast<uint8_t>(target->kind) == 4 ? 1 : 0);
+    return (dist <= limit && dist >= P->dword1C) ? 1u : 0u;
 }
 
 /* 0x47BC10 (thiscall, three stack arguments: the owner, the clock, the flags; ret 0xC): see CCatapultMixin.hpp. The eax returned
@@ -230,7 +314,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
 
     if (kind == 4) {
         /* 0x47BE48: 0x47BB30 with the owner */
-        return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB30))(self, ownerPtr);
+        return Callback1(owner);
     }
 
     if (kind == 5) {
@@ -276,8 +360,8 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             return slot4();
         if ((flags & 2u) != 0)
             return slot4();
-        if ((reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D450))(self, ownerPtr, entry) & 0xFFu) == 0)
-            return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB30))(self, ownerPtr);
+        if ((InRange(owner, entry) & 0xFFu) == 0)
+            return Callback1(owner);
         if ((flags & 1u) != 0)
             return slot2();
         /* 0x47BF7C */
@@ -292,9 +376,13 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     }
 
     /* 0x47BC34: kinds 0, 1 and 7 pick the callback: 0x47BB20, 0x47BB30 or 0x47BB80 */
-    const uintptr_t callbackAddr = kind == 0 ? static_cast<uintptr_t>(0x0047BB20)
-                                             : (kind == 1 ? static_cast<uintptr_t>(0x0047BB30) : static_cast<uintptr_t>(0x0047BB80));
-    const auto callback = [&]() -> uint32_t { return reinterpret_cast<StepOneArgFn>(callbackAddr)(self, ownerPtr); };
+    const auto callback = [&]() -> uint32_t {
+        if (kind == 0)
+            return CallSlot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ownerPtr)));
+        if (kind == 1)
+            return Callback1(owner);
+        return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB80))(self, ownerPtr);
+    };
 
     if ((flags & 2u) != 0) {
         /* 0x47BC5D */
@@ -319,7 +407,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             ok = (reinterpret_cast<const uint32_t *>(0x00807724)[k2] & static_cast<uint32_t>(testMask)) != 0;
         }
         if (ok) {
-            ok = (reinterpret_cast<StepDistanceOkFn>(static_cast<uintptr_t>(0x0047B630))(entry, P->dword14) & 0xFFu) != 0;
+            ok = (TargetFilter(entry, P->dword14) & 0xFFu) != 0;
         }
         if (ok) {
             /* the distance from the owner (HexDistance of the differences; x is the low word, y the high word) */

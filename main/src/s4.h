@@ -192,7 +192,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
 #define CHUNKFILE(p)                        ((io::CMapFile *)(p))
-#define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
+#define PrepareDirectGameStart                        ((bool (CC_CDECL *)(void))0x004EB620)
 /* menu helpers */
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 

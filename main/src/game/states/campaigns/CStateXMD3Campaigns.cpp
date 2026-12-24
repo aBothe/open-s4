@@ -24,6 +24,7 @@
 #include "game/states/campaigns/CStateXMD3Campaigns.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -177,7 +178,7 @@ bool CStateXMD3Campaigns::HandleEvent(const CEvn_Event *ev)
     case XMD3C_CMD_BACK: /* 0x2522: back to the main menu's screens */
         engine::IGuiEngine::Current()->CloseDialog(XMD3C_DLG);
         ::addons::CMissionCD3::Current()->ShowMainScreen(XMD3C_DLG, (int)(uintptr_t)XMD3C_MAIN_SCREEN_PROC);
-        PushBackState(STATE_MAIN_MENU, 0);
+        PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     default:
         return false;

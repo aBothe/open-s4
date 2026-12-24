@@ -19,6 +19,8 @@
 #include "CInputProcessor.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/CStateMainMenu.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -251,9 +253,9 @@ bool CGameHost::Poll()
             S4R_Trace(reinterpret_cast<const char *>(0x00661B70));
             loginStamp = Now();
             if (loginRetries > static_cast<uint32_t>(GAME_VAR(int32_t, 0x00A31BD0) / 1000)) {
-                GameState state = {reinterpret_cast<GameStateFactory>(0x004DC020), 0x968};
+                GameState state = {&::game::states::menus::CStateMessageBox::Create, 0x968};
                 ::game::StateList::Instance().Insert(::game::StateList::Head(), &state);
-                GameState next = {reinterpret_cast<GameStateFactory>(0x004D4A40), 0};
+                GameState next = {&::game::states::menus::CStateMainMenu::Create, 0};
                 ::game::StateList::Instance().Insert(::game::StateList::Head(), &next);
                 ::game::CGameStateHandler::StateListChanged() = 1;
             }

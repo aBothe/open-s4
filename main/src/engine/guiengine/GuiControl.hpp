@@ -31,8 +31,8 @@ struct GuiControl {
     int8_t value;          /* +0x1E slider value (GetSliderPosition); also set to 0xF6 by SetUserLogoImage */
     uint8_t dialogIndex;   /* +0x1F index of the dialog the control belongs to (its dialog record) */
     uint8_t pad20;         /* +0x20 */
-    uint8_t counter21;     /* +0x21 (guess: count of set items, written by the layout code) */
-    uint8_t pending22;     /* +0x22 (guess: flag 0x40 pending, cleared by SetFlag(0x40)) */
+    uint8_t charCount;     /* +0x21 number of characters of the text (WrapText, MeasureCharWidths write the width table for them) */
+    uint8_t wrapSkip;      /* +0x22 characters skipped at the start of the visible text (WrapText); cleared by SetFlag(0x40) */
     uint8_t dirty;         /* +0x23 set when the control must be redrawn */
 
     /* 0x18806380 (cdecl, ctrl, mask, on): sets or clears `mask` in flags. False when the state does not change or the kind
@@ -40,6 +40,13 @@ struct GuiControl {
     bool SetFlag(uint8_t mask, bool on);
     /* 0x18806500 (cdecl, ctrl): selects a radio control: clears the other radio controls of the group, sets bit 1 */
     bool SelectRadio();
+    /* 0x18806600 (cdecl, the control, ret 0): the width of each character of the text slot, in the table at 0x188115C4 */
+    void MeasureCharWidths();
+    /* 0x18806910 (cdecl, the control and the mode, ret 0): sets wrapSkip from the text width (mode 1 wraps, mode 2 counts) */
+    void WrapText(int32_t mode);
+    /* 0x18806F30 (cdecl, the control and the x position, ret 0; returns true): places the caret of an edit field at x (guess):
+     * measures the characters, sets charCount, the flags 0x40 and 0x80, dirty, and wraps the text (WrapText 0 and 1). */
+    bool SetEditCaret(int32_t x);
 };
 
 static_assert(sizeof(GuiControl) == 0x24, "GuiControl is 0x24 bytes");
@@ -56,7 +63,8 @@ static_assert(offsetof(GuiControl, flags) == 0x1B, "flags at +0x1B");
 static_assert(offsetof(GuiControl, group) == 0x1C, "group at +0x1C");
 static_assert(offsetof(GuiControl, value) == 0x1E, "value at +0x1E");
 static_assert(offsetof(GuiControl, dialogIndex) == 0x1F, "dialogIndex at +0x1F");
-static_assert(offsetof(GuiControl, pending22) == 0x22, "pending22 at +0x22");
+static_assert(offsetof(GuiControl, charCount) == 0x21, "charCount at +0x21");
+static_assert(offsetof(GuiControl, wrapSkip) == 0x22, "wrapSkip at +0x22");
 static_assert(offsetof(GuiControl, dirty) == 0x23, "dirty at +0x23");
 
 } /* namespace engine::guiengine */

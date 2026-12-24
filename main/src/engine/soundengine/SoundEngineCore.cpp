@@ -8,14 +8,13 @@
  * 0x19004864 (_ftol) thunks are the same calls as the IAT slots they jump to; the IAT slots are called here directly.
  *
  * Boundary (called at their original addresses, not ported here):
- *   - the playlist entry methods 0x19002A84 (init), 0x19002A9F (add title), 0x19002B60 (next title), 0x19002B1A (clear);
+ *   - the playlist entry method 0x19002A9F (add title: SEH frame and std::string);
  *   - the CRT helpers: operator new 0x190046EE, operator delete 0x1900468C, the start-up helper 0x19004540;
  *   - 0x19002459, 0x190029CB, 0x190028CC, 0x1900163D (EH frames / std::string / the DirectSound enumeration callback).
  *
- * Not hooked (not confirmed, the code is not in this file): StreamEndCallback 0x19001611 (forwards to OnStreamFinished),
- * Fade 0x19001E8E and UpdateFades 0x19001FA3 (x87 float math: the listing's 80-bit intermediates are not reproduced),
- * StartQueued 0x19002602 (depends on Fade and the playlist methods), OnStreamFinished 0x19002709. Perform calls UpdateFades
- * at its original address.
+ * Ported here and hooked: OnStreamFinished 0x19002709, StreamEndCallback 0x19001611, StartQueued 0x19002602 (its two fades
+ * are Fade), PlayQueueEntry 0x1900250E, Fade 0x19001E8E and UpdateFades 0x19001FA3 (the x87 parts in inline asm, the listing's
+ * instructions in the same order; see the helpers above Construct). The playlist methods they use are in SoundPlaylist.cpp.
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -59,6 +58,84 @@ constexpr uintptr_t kSampleEndCallback = 0x1900236F;
 SoundPlaylist *QueueAt(SoundEngineCore *self, int32_t index)
 {
     return reinterpret_cast<SoundPlaylist *>(reinterpret_cast<uint8_t *>(self->queue) + index * kQueueEntrySize);
+}
+
+/* ---- the x87 parts of Fade (0x19001E8E) and UpdateFades (0x19001FA3): the listing's instructions in the listing's order. The
+ * 80-bit intermediates of the listing are kept: nothing is computed in C++ float arithmetic. The MSVCRT _ftol (the DLL's import
+ * at 0x1900509C; the listing jumps there from 0x19004864) takes st(0) and returns the truncated value in eax. */
+#define S4R_X87_CLOBBERS "st", "st(1)", "st(2)", "memory"
+
+/* 0x19001EDD (found record) and 0x19001F07 (new record): temp = the value of the record, or (double)GetVolume(id) */
+void FadeTempFromValue(double &temp, const FadeRecord *rec)
+{
+    __asm__ volatile("fldl %[value]\n\t"
+                     "fstpl %[temp]"
+                     : [temp] "=m"(temp)
+                     : [value] "m"(rec->value)
+                     : S4R_X87_CLOBBERS);
+}
+
+void FadeTempFromVolume(double &temp, int32_t oldVolume)
+{
+    __asm__ volatile("fildl %[volume]\n\t"
+                     "fstpl %[temp]"
+                     : [temp] "=m"(temp)
+                     : [volume] "m"(oldVolume)
+                     : S4R_X87_CLOBBERS);
+}
+
+/* 0x19001F28 .. 0x19001F4A: value = temp; target = (double)volume; step = (volume - temp) / (ms / timerInterval) */
+void FadeStoreRecord(FadeRecord *rec, double temp, int32_t volume, int32_t ms, int32_t interval)
+{
+    __asm__ volatile("fldl %[temp]\n\t"
+                     "fstpl %[value]\n\t"
+                     "fildl %[volume]\n\t"
+                     "fstl %[target]\n\t"
+                     "fsubl %[temp]\n\t"
+                     "fildl %[ms]\n\t"
+                     "fidivl %[interval]\n\t"
+                     ".byte 0xDE, 0xF9\n\t" /* fdivp st(1), st: st(1) = st(1) / st(0), pop */
+                     "fstpl %[step]"
+                     : [value] "=m"(rec->value), [target] "=m"(rec->target), [step] "=m"(rec->step)
+                     : [temp] "m"(temp), [volume] "m"(volume), [ms] "m"(ms), [interval] "m"(interval)
+                     : S4R_X87_CLOBBERS);
+}
+
+/* 0x19001FC7 .. 0x19001FF0: value += step (fld step; fadd value; fstp value), then st(0) = value and _ftol. Returns eax. */
+int32_t FadeAdvanceTicks(FadeRecord *rec, void *ftol)
+{
+    int32_t result;
+    __asm__ volatile("fldl %[step]\n\t"
+                     "faddl %[value]\n\t"
+                     "fstpl %[value]\n\t"
+                     "fldl %[value]\n\t"
+                     "calll *%[ftol]\n\t"
+                     "movl %%eax, %[result]"
+                     : [result] "=m"(result), [value] "+m"(rec->value)
+                     : [step] "m"(rec->step), [ftol] "m"(ftol)
+                     : "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory");
+    return result;
+}
+
+/* 0x1900205B .. 0x19002078 and 0x19002083..: the fade's end test. stepUp = step > 0.0 (ja after the first compare); valueBelow =
+ * value < target or unordered (jb); valueAbove = value > target (ja). The flags come from fnstsw/sahf as in the listing. */
+void FadeCompare(const FadeRecord *rec, unsigned char &stepUp, unsigned char &valueBelow, unsigned char &valueAbove)
+{
+    __asm__ volatile("fldl %[step]\n\t"
+                     "fcompl %[zero]\n\t"
+                     "fldl %[value]\n\t"
+                     "fnstsw %%ax\n\t"
+                     "fcompl %[target]\n\t"
+                     "sahf\n\t"
+                     "seta %[up]\n\t"
+                     "fnstsw %%ax\n\t"
+                     "sahf\n\t"
+                     "setb %[below]\n\t"
+                     "seta %[above]"
+                     : [up] "=q"(stepUp), [below] "=q"(valueBelow), [above] "=q"(valueAbove)
+                     : [step] "m"(rec->step), [zero] "m"(*reinterpret_cast<const double *>(0x190051C0)), [value] "m"(rec->value),
+                       [target] "m"(rec->target)
+                     : "eax", "cc", "st", "st(1)", "st(2)", "memory");
 }
 
 } // namespace
@@ -525,13 +602,307 @@ void SoundEngineCore::Perform()
             }
         }
     }
-    reinterpret_cast<void(CC_THISCALL *)(SoundEngineCore *)>(0x19001FA3)(this);
+    UpdateFades();
 }
 
-/* 0x190020D4 (thiscall, 2 arguments, ret 8): initialises the queue entry of a list (0x19002A84, not ported). */
+/* Original listing of 0x19001FA3 (SoundEngine.dll), kept as the reference for this port. Operands: [esp+0x10] = loop index i (the
+ * saved ecx slot), [esi+4] streamSlotCount, [esi+8] sampleSlotCount, [esi+0x28] samples, [esi+0x2C] streams, [esi+0x30] fades.
+ * Each record: +0x8 value, +0x10 target, +0x18 step, +0x0 id. The AIL and engine calls are the ported ones.
+ *
+ *   19001FA3: push ecx; push ebx; push ebp; push esi; mov esi,ecx; push edi
+ *   19001FAA: cmp dword [esi+0x30],0; je 190020ce                ; no fades: return
+ *   19001FB4: mov eax,[esi+4]; and dword [esp+0x10],0            ; i = 0
+ *   19001FBC: add eax,[esi+8]; test eax,eax; jle 190020ce        ; total <= 0: return
+ *   19001FC7: mov eax,[esp+0x10]; mov edi,eax; mov eax,[esi+0x30]; shl edi,2
+ *   19001FD3: mov eax,[edi+eax]                  ; rec = fades[i]
+ *   19001FD6: test eax,eax; je 1900209c           ; null: next
+ *   19001FDE: fld qword [eax+0x18]               ; st0 = step
+ *   19001FE1: fadd qword [eax+8]                 ; st0 = step + value
+ *   19001FE4: fstp qword [eax+8]                 ; value = st0
+ *   19001FE7: mov eax,[esi+0x30]; mov ebp,[edi+eax]    ; ebp = rec
+ *   19001FED: fld qword [ebp+8]                  ; st0 = value (argument of _ftol)
+ *   19001FF0: call 19004864 (_ftol: jmp [0x1900509C]); eax = (int) truncated value
+ *   19001FF5: mov ebx,eax; test ebx,ebx; jge 19001fff; xor ebx,ebx; jmp 19002007   ; below 0 -> 0
+ *   19001FFF: cmp ebx,0x7f; jle 19002007; push 0x7f; pop ebx                      ; above 127 -> 127
+ *   19002007: push [ebp]                          ; rec->id
+ *   1900200A: mov ecx,esi; call 190023ff           ; FindStreamIndex(id)
+ *   19002011: test eax,eax; jl 1900202d
+ *   19002015: shl eax,4; mov ebp,eax; mov eax,[esi+0x2c]
+ *   1900201D: push ebx; push [eax+ebp+8]; call [0x19005150]        ; AIL_set_stream_volume(handle, volume)
+ *   19002028: mov eax,[esi+0x2c]; jmp 19002056
+ *   1900202D: mov eax,[esi+0x30]; mov ecx,esi; mov eax,[edi+eax]; push [eax]
+ *   19002037: call 190023c0                        ; FindSampleIndex(id)
+ *   1900203C: test eax,eax; jl 190020b2           ; not a sample: free the record and return
+ *   19002040: shl eax,4; mov ebp,eax; mov eax,[esi+0x28]
+ *   19002048: push ebx; push [eax+ebp+8]; call [0x19005140]        ; AIL_set_sample_volume(handle, volume)
+ *   19002053: mov eax,[esi+0x28]
+ *   19002056: mov word [eax+ebp+4],bx             ; slot.volume = volume
+ *   1900205B: mov eax,[esi+0x30]; mov ecx,[edi+eax]               ; ecx = rec
+ *   19002061: fld qword [ecx+0x18]               ; st0 = step
+ *   19002064: fcomp qword [0x190051C0]           ; compare with 0.0, pop
+ *   1900206A: fld qword [ecx+8]                  ; st0 = value
+ *   1900206D: fnstsw ax                           ; AX = status (step vs 0.0)
+ *   1900206F: fcomp qword [ecx+0x10]             ; value vs target, pop
+ *   19002072: sahf                                ; flags from step vs 0.0
+ *   19002073: fnstsw ax                           ; AX = status (value vs target)
+ *   19002075: ja 1900208b                         ; step > 0.0
+ *   19002077: sahf                                ; flags from value vs target
+ *   19002078: ja 1900209c                         ; value > target: keep
+ *   1900207A: push [ecx]; mov ecx,esi; call 19002118   ; StopSample(id)
+ *   19002083: mov eax,[esi+0x30]; push [edi+eax]   ; the record
+ *   1900208F: call 1900468c (operator delete); mov eax,[esi+0x30]; pop ecx; and dword [edi+eax],0
+ *   1900208B: sahf                                ; flags from value vs target
+ *   1900208C: jb 1900209c                         ; value < target (or unordered): keep
+ *   1900208E: push ecx; call 1900468c; ...; and dword [edi+eax],0      ; rising fade reached target: free, no StopSample
+ *   1900209C: mov eax,[esi+4]; inc dword [esp+0x10]; add eax,[esi+8]; cmp [esp+0x10],eax; jl 19001fc7
+ *   190020B2: mov eax,[esp+0x10]; ... push [edi+eax]; call 1900468c; ... and dword [edi+eax],0; (falls into the return)
+ *   190020CE: pop edi; pop esi; pop ebp; pop ebx; pop ecx; ret
+ */
+/* 0x19001FA3 (thiscall, no argument, ret 0): one fade tick over every fade record (streams first, then samples, by index). The
+ * value moves by step; the volume is set to the value truncated (_ftol) and clamped to 0..127, on the stream or the sample of
+ * the id (a record whose id is neither a stream nor a sample ends the loop, as in the listing). Then the record ends when the
+ * value reaches the target: for a rising fade (step > 0) when value >= target, which leaves the sound playing; otherwise
+ * (step <= 0) when value <= target, which first stops the sample (StopSample) and then frees the record. */
+void SoundEngineCore::UpdateFades()
+{
+    if (!fades)
+        return;
+
+    for (int32_t i = 0; i < streamSlotCount + sampleSlotCount; ++i) {
+        FadeRecord *rec = fades[i];
+        if (!rec)
+            continue;
+
+        int32_t ticks = FadeAdvanceTicks(rec, Iat<void *>(0x1900509C)); /* _ftol: MSVCRT import of SoundEngine.dll */
+        if (ticks < 0)
+            ticks = 0;
+        else if (ticks > 0x7F)
+            ticks = 0x7F;
+
+        const int32_t streamIndex = FindStreamIndex(rec->id);
+        if (streamIndex >= 0) {
+            SoundSlot &slot = streams[streamIndex];
+            Iat<AilVoid2>(0x19005150)(slot.handle, ticks); /* AIL_set_stream_volume */
+            slot.volume = static_cast<int16_t>(ticks);
+        } else {
+            const int32_t sampleIndex = FindSampleIndex(rec->id);
+            if (sampleIndex < 0) {
+                /* the original frees this record and returns: the rest of the fades are not updated this tick */
+                Free(fades[i]);
+                fades[i] = nullptr;
+                return;
+            }
+            SoundSlot &slot = samples[sampleIndex];
+            Iat<AilVoid2>(0x19005140)(slot.handle, ticks); /* AIL_set_sample_volume */
+            slot.volume = static_cast<int16_t>(ticks);
+        }
+
+        unsigned char stepUp = 0;
+        unsigned char valueBelow = 0;
+        unsigned char valueAbove = 0;
+        FadeCompare(rec, stepUp, valueBelow, valueAbove);
+        if (stepUp) {
+            if (valueBelow)
+                continue;
+        } else {
+            if (valueAbove)
+                continue;
+            StopSample(rec->id);
+        }
+        Free(fades[i]);
+        fades[i] = nullptr;
+    }
+}
+
+/* 0x190020D4 (thiscall, 2 arguments, ret 8): initialises the queue entry of a list (SoundPlaylist::Init). */
 void SoundEngineCore::InitPlaylist(int32_t list, int32_t a)
 {
-    reinterpret_cast<EntryArg>(0x19002A84)(QueueAt(this, list), a);
+    QueueAt(this, list)->Init(a);
+}
+
+/* 0x19002709 (thiscall, 1 argument, ret 4): the end of the stream with this handle. Finds its slot (the first whose handle is
+ * the argument; nothing when none). When the slot has a queue entry, that entry advances to its next title and the title is
+ * played on a new stream with the finished slot's volume and pan (no callbacks). The finished slot is cleared: streamActive 0,
+ * id 0, queueSlot -1. Then the new stream's slot gets the finished play id, and the queue entry gets it too (SetField28).
+ * Bug of the original kept: when GetCurrentTitle gives null, the new play id is the byte offset of the queue entry
+ * (queueSlot * 0x30), and FindStreamIndex and the store use it without a check (a -1 index writes before the slot array). */
+void SoundEngineCore::OnStreamFinished(void *handle)
+{
+    int32_t i = 0;
+    while (i < streamSlotCount && streams[i].handle != handle)
+        ++i;
+    if (i >= streamSlotCount)
+        return;
+
+    SoundSlot &finished = streams[i];
+    const int32_t finishedId = finished.id;
+    const int32_t queueSlot = finished.queueSlot;
+    int32_t newId = 0;
+    if (queueSlot != -1) {
+        SoundPlaylist *entry = QueueAt(this, queueSlot);
+        entry->NextTitle();
+        const char *title = entry->GetCurrentTitle();
+        if (title)
+            newId = static_cast<int32_t>(PlayStream(title, finished.volume, finished.pan, false, queueSlot));
+        else
+            newId = queueSlot * kQueueEntrySize; /* bug of the original kept: the offset is used as the play id */
+    }
+
+    finished.streamActive = 0;
+    finished.id = 0;
+    finished.queueSlot = -1;
+    if (newId == 0)
+        return;
+
+    const int32_t index = FindStreamIndex(newId);
+    SoundSlot *newSlot = reinterpret_cast<SoundSlot *>(reinterpret_cast<uint8_t *>(streams) + static_cast<intptr_t>(index) * 16);
+    newSlot->id = finishedId;
+    QueueAt(this, queueSlot)->SetField28(finishedId);
+}
+
+/* 0x19002602 (thiscall, 2 arguments, ret 8, returns the new play id or 0): switches the queue to list. The cursor entry keeps
+ * its index, which list takes over (its own index is restored when the title cannot be played). Then the new title plays on a
+ * stream without callbacks, the cursor's stream (when it is not the new one) loses its queue slot, list's stream position is
+ * set, the cursor becomes list, and both streams fade: the cursor's to 0, the new one to volume, over list's item value. The
+ * two fades are the original 0x19001E8E (not ported). */
+int32_t SoundEngineCore::StartQueued(int32_t list, int32_t volume)
+{
+    if (!queue || list >= queueCount)
+        return 0;
+
+    SoundPlaylist *cursor = QueueAt(this, queueCursor);
+    const int32_t cursorPlayId = cursor->GetField28();
+    const int32_t cursorIndex = cursor->GetIndex();
+
+    SoundPlaylist *entry = QueueAt(this, list);
+    const int32_t listIndex = entry->GetIndex();
+    entry->SetIndex(cursorIndex);
+
+    int32_t newId = 0;
+    const char *title = entry->GetCurrentTitle();
+    if (title)
+        newId = static_cast<int32_t>(PlayStream(title, 0, 0x40, false, list));
+    if (newId == 0) {
+        entry->SetIndex(listIndex);
+        return 0;
+    }
+
+    if (cursorPlayId != 0 && cursorPlayId != newId) {
+        const int32_t index = FindStreamIndex(cursorPlayId);
+        if (index >= 0)
+            streams[index].queueSlot = -1;
+    }
+    entry->SeekStream();
+    queueCursor = list;
+
+    const int32_t ms = static_cast<int32_t>(entry->GetItemValue(entry->GetIndex()));
+    Fade(cursorPlayId, 0, ms);
+    Fade(newId, volume, ms);
+    return newId;
+}
+
+/* Original listing of 0x19001E8E (SoundEngine.dll), kept as the reference for this port. Operands: [ebp+8] = id, [ebp+0xC] =
+ * volume, [ebp+0x10] = ms, [ebp-4] = cursor into fades, [ebp-8] = index (-1) or the old volume, [ebp-0xC] = temp double,
+ * [esi+4] streamSlotCount, [esi+8] sampleSlotCount, [esi+0x14] timerInterval, [esi+0x30] fades.
+ *
+ *   19001E8E: push ebp; mov ebp,esp; sub esp,0xC; push ebx; push esi; mov esi,ecx; xor eax,eax
+ *   19001E9A: or ebx,-1; push edi; cmp [esi+0x14],eax; mov [ebp-8],ebx; je 19001f03   ; timerInterval == 0 -> false
+ *   19001EA6: mov ecx,[esi+8]; mov edx,[esi+4]; add ecx,edx; cmp ecx,eax; jle 19001ee5  ; total slots
+ *   19001EB2: mov edi,[esi+0x30]; mov [ebp-4],edi
+ *   19001EB8: mov edx,[ebp-4]; mov edx,[edx]; test edx,edx; je 19001ecb             ; fades[i] == null: skip
+ *   19001EC1: mov ebx,[ebp+8]; cmp [edx],ebx; je 19001ed6                           ; rec->id == id: found
+ *   19001EC8: mov ebx,[ebp-8]                                                        ; ebx = -1 again
+ *   19001ECB: add dword [ebp-4],4; inc eax; cmp eax,ecx; jl 19001eb8
+ *   19001ED4: jmp 19001ee5
+ *   19001ED6: mov edx,[edi+eax*4]; mov ebx,eax; test eax,eax
+ *   19001EDD: fld qword [edx+8]                  ; st0 = rec->value
+ *   19001EE0: fstp qword [ebp-0xC]               ; temp = value
+ *   19001EE3: jge 19001f28                       ; index >= 0: use the record
+ *   19001EE5: xor edx,edx; test ecx,ecx; jle 19001eff
+ *   19001EEB: mov eax,[esi+0x30]
+ *   19001EEE: cmp dword [eax],0; je 19001efd    ; first free slot
+ *   19001EF3: inc edx; add eax,4; cmp edx,ecx; jl 19001eee; jmp 19001eff
+ *   19001EFD: mov ebx,edx
+ *   19001EFF: test ebx,ebx; jge 19001f07; (no slot) 19001F03: xor al,al; jmp 19001f4f   ; return false
+ *   19001F07: push [ebp+8]; mov ecx,esi; call 19001e54                ; GetVolume(id)
+ *   19001F11: mov [ebp-8],eax
+ *   19001F14: push 0x20; fild dword [ebp-8]      ; st0 = (double)old volume
+ *   19001F19: fstp qword [ebp-0xC]               ; temp
+ *   19001F1C: call 190046ee (operator new); pop ecx      ; new FadeRecord (0x20 bytes)
+ *   19001F22: mov ecx,[esi+0x30]; mov [ecx+ebx*4],eax   ; fades[index] = record
+ *   19001F28: mov eax,[esi+0x30]; mov ecx,[ebp+8]
+ *   19001F2E: fld qword [ebp-0xC]               ; st0 = temp
+ *   19001F31: mov eax,[eax+ebx*4]               ; eax = fades[index]
+ *   19001F34: fstp qword [eax+8]                 ; rec->value = temp
+ *   19001F37: fild dword [ebp+0xC]               ; st0 = (double)volume
+ *   19001F3A: mov [eax],ecx                      ; rec->id = id
+ *   19001F3C: fst qword [eax+0x10]               ; rec->target = (double)volume (st0 kept)
+ *   19001F3F: fsub qword [ebp-0xC]               ; st0 = volume - temp (80-bit)
+ *   19001F42: fild dword [ebp+0x10]              ; st0 = ms, st1 = volume - temp
+ *   19001F45: fidiv dword [esi+0x14]             ; st0 = ms / timerInterval
+ *   19001F48: fdivp st(1)                        ; st1 = (volume - temp) / st0, pop (DE F9)
+ *   19001F4A: fstp qword [eax+0x18]              ; rec->step
+ *   19001F4D: mov al,1                           ; return true
+ *   19001F52: leave; ret 0xC
+ */
+/* 0x19001E8E (thiscall, 3 arguments, ret 0xC, returns bool): starts a volume fade of the play id to volume over ms. The record
+ * of the id is reused (its value stays where it was); otherwise the first free fade slot gets a new record whose value is the
+ * id's current volume. Returns false when there is no timer interval, no record and no free slot. The step is
+ * (volume - value) / (ms / timerInterval) in the listing's 80-bit arithmetic (FadeStoreRecord). */
+bool SoundEngineCore::Fade(int32_t id, int32_t volume, int32_t ms)
+{
+    if (timerInterval == 0)
+        return false;
+
+    const int32_t total = streamSlotCount + sampleSlotCount;
+    int32_t index = -1;
+    bool existing = false;
+    for (int32_t i = 0; i < total; ++i) {
+        FadeRecord *rec = fades[i];
+        if (rec && rec->id == id) {
+            index = i;
+            existing = true;
+            break;
+        }
+    }
+    if (!existing) {
+        for (int32_t i = 0; i < total; ++i) {
+            if (fades[i] == nullptr) {
+                index = i;
+                break;
+            }
+        }
+    }
+    if (index < 0)
+        return false;
+
+    double temp;
+    FadeRecord *rec;
+    if (existing) {
+        rec = fades[index];
+        FadeTempFromValue(temp, rec);
+    } else {
+        const int32_t oldVolume = GetVolume(id);
+        FadeTempFromVolume(temp, oldVolume);
+        rec = static_cast<FadeRecord *>(Alloc(sizeof(FadeRecord)));
+        fades[index] = rec;
+    }
+    rec->id = id;
+    FadeStoreRecord(rec, temp, volume, ms, timerInterval);
+    return true;
+}
+
+/* 0x1900250E (thiscall, 2 arguments, ret 8, returns the play id or 0): the list's index is set to 0, then its current title is
+ * played on a stream with volume, pan 0x40, no callbacks, and queueSlot = list. Returns 0 when there is no queue. */
+uint32_t SoundEngineCore::PlayQueueEntry(int32_t list, int32_t volume)
+{
+    if (!queue)
+        return 0;
+
+    SoundPlaylist *entry = QueueAt(this, list);
+    entry->SetIndex(0);
+    const char *title = entry->GetCurrentTitle();
+    return PlayStream(title, volume, 0x40, false, list);
 }
 
 /* 0x190020EF (thiscall, 3 arguments, ret 0xC, returns bool): adds a title to a queue entry (0x19002A9F, not ported). */
@@ -722,6 +1093,30 @@ CC_THISCALL void S4R_SoundEngineCore_SetStreamVolumes(SoundEngineCore *self, int
 CC_THISCALL void S4R_SoundEngineCore_SetSamplesVolume(SoundEngineCore *self, int32_t volume) { self->SetSamplesVolume(volume); }
 CC_THISCALL void S4R_SoundEngineCore_PauseAll(SoundEngineCore *self) { self->PauseAll(); }
 CC_THISCALL void S4R_SoundEngineCore_ResumeAll(SoundEngineCore *self) { self->ResumeAll(); }
+
+CC_THISCALL void S4R_SoundEngineCore_OnStreamFinished(SoundEngineCore *self, void *handle) { self->OnStreamFinished(handle); }
+CC_THISCALL int32_t S4R_SoundEngineCore_StartQueued(SoundEngineCore *self, int32_t list, int32_t volume)
+{
+    return self->StartQueued(list, volume);
+}
+CC_THISCALL uint32_t S4R_SoundEngineCore_PlayQueueEntry(SoundEngineCore *self, int32_t list, int32_t volume)
+{
+    return self->PlayQueueEntry(list, volume);
+}
+CC_THISCALL bool S4R_SoundEngineCore_Fade(SoundEngineCore *self, int32_t id, int32_t volume, int32_t ms)
+{
+    return self->Fade(id, volume, ms);
+}
+CC_THISCALL void S4R_SoundEngineCore_UpdateFades(SoundEngineCore *self) { self->UpdateFades(); }
+
+/* 0x19001611 (stdcall, 1 argument, ret 4): the stream end callback registered by PlayStream. With an engine object, it calls
+ * OnStreamFinished (0x19002709) with the handle; without one it does nothing. */
+CC_STDCALL void S4R_SoundEngineCore_StreamEndCallback(void *handle)
+{
+    SoundEngineCore *engine = SoundEngineCore::Current();
+    if (engine)
+        engine->OnStreamFinished(handle);
+}
 
 /* 0x19002362 (stdcall, 1 argument, ret 4): the stream start callback: starts the stream (AIL_start_stream). */
 CC_STDCALL void S4R_SoundEngineCore_StartStreamCallback(void *handle)

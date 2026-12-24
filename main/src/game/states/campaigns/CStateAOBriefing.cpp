@@ -30,6 +30,13 @@
 #include "io/CFileSystem.hpp"
 #include "game/GameState.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/campaigns/CStateAOCampaignMayan.hpp"
+#include "game/states/campaigns/CStateAOCampaignRoman.hpp"
+#include "game/states/campaigns/CStateAOCampaignTrojan.hpp"
+#include "game/states/campaigns/CStateAOCampaignViking.hpp"
+#include "game/states/campaigns/CStateAOCampaigns.hpp"
+#include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -83,12 +90,12 @@ static const int *const kAoBriefTextBase[AOBRIEF_CAMPAIGN_COUNT - 1][4] = {
 /* the factory of the campaign screen that the back command pushes (index campaign - 0xB); the Bonus campaign
    pushes the Add-On campaigns menu (the original's table at 0x4BDAC4) */
 static const GameStateFactory kAoBriefBackFactory[AOBRIEF_CAMPAIGN_COUNT] = {
-    (GameStateFactory)0x004BF080, /* CStateAOCampaignRoman */
-    (GameStateFactory)0x004C02D0, /* CStateAOCampaignViking */
-    (GameStateFactory)0x004BECB0, /* CStateAOCampaignMayan */
-    (GameStateFactory)0x004BFA40, /* CStateAOCampaignsSettle */
-    (GameStateFactory)0x004BFE10, /* CStateAOCampaignTrojan */
-    (GameStateFactory)0x004BF450, /* the Add-On campaigns menu (CStateAOCampaigns) for the Bonus campaign */
+    &::game::states::addons::CStateAOCampaignRoman::Create, /* CStateAOCampaignRoman */
+    &::game::states::addons::CStateAOCampaignViking::Create, /* CStateAOCampaignViking */
+    &::game::states::addons::CStateAOCampaignMayan::Create, /* CStateAOCampaignMayan */
+    &::game::states::addons::CStateAOCampaignsSettle::Create, /* CStateAOCampaignsSettle */
+    &::game::states::addons::CStateAOCampaignTrojan::Create, /* CStateAOCampaignTrojan */
+    &::game::states::addons::CStateAOCampaigns::Create, /* the Add-On campaigns menu (CStateAOCampaigns) for the Bonus campaign */
 };
 
 /* the click table of dialog 7 (controls 1..21; the original's byte table at 0x52FFBC, the jump table at 0x52FFA4) */
@@ -387,7 +394,7 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
         if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
             engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
             ::addons::CAddOn::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
-            CGameStateHandler::PushState(STATE_MESSAGE, AOBRIEF_TEXT_NO_MAP);
+            CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, AOBRIEF_TEXT_NO_MAP);
             ::game::CGameStateHandler::StateListChanged() = 1;
             return true;
         }

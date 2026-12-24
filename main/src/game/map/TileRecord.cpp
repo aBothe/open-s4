@@ -21,8 +21,8 @@ void TileRecord::Release(uint32_t index)
     if (record.flags_ >= 0xFFFFFFFDu) {
         return;
     }
-    /* words_ is typed as words in TileRecord.hpp; the link list it points to starts with a byte count, so it is read as bytes */
-    TileLinks::ReleaseEntries(reinterpret_cast<uint8_t *>(record.words_));
+    /* the link list starts with a byte count, so it is read as bytes */
+    TileLinks::ReleaseEntries(record.links_);
     CTiling::FreeRecord(index);
 }
 
@@ -34,7 +34,7 @@ bool TileRecord::FindLinkedMatch(int32_t x, int32_t y, uint32_t a, uint32_t b)
     while (id != 0) {
         const TileRecord &tile = At(id);
         if (tile.flags_ & 0x10000000u) {
-            const uint8_t *list = reinterpret_cast<const uint8_t *>(tile.words_);
+            const uint8_t *list = tile.links_;
             const uint32_t count = list[0];
             for (uint32_t i = 0; i < count; ++i) {
                 const uint32_t linked = *reinterpret_cast<const uint16_t *>(list + 4 + 2 * i);

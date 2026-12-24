@@ -64,6 +64,7 @@
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoEntry.hpp"
 #include "game/ecosector/EcoMapArea.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
@@ -149,7 +150,6 @@ const uint32_t kObjectVtableSlot168 = 0x000000A8;
    cell at 0x832828 (index (y << 6) + x, two bytes each); the low byte of the word is tested against the mask */
 const uint32_t kSlot48Erase = 0x004FD050;
 const uint32_t kSlot63Erase = 0x004FD390;
-const uint32_t kSlot63Insert = 0x004FD060;
 const uint32_t kObjectVtableSlot244 = 0x000000F4;
 const uint32_t kCellVisitedWords = 0x00832828;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
@@ -157,9 +157,6 @@ const uint32_t kCellVisitedWords = 0x00832828;
 const uint32_t kObjectVtableSlot88 = 0x00000088;
 const uint32_t kSlot22Table = 0x0068D1A0;
 const uint32_t kSlot22Stride = 848;
-/* slot 15: the three helpers at 0x4F7190, 0x4F71C0 and 0x4F71F0 (thiscall on the singleton, with the value r and arg2 as stack
-   arguments, ret 8), selected by the third argument 0, 1 or 2; the singleton comes from CEcoManager::Singleton (0x4F70D0) */
-const uint32_t kSlot15Helper[3] = {0x004F7190, 0x004F71C0, 0x004F71F0};
 /* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
    the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
    0x4FC7E0 (thiscall on the vector, with the position, the count and the record address, which it copies; ret 0xC) */
@@ -895,7 +892,7 @@ uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
     typedef void(CC_THISCALL * Erase)(void *self, void *last, void *first); /* the original pushes end, then begin */
     reinterpret_cast<Erase>(kSlot63Erase)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), *reinterpret_cast<void **>(v + kVectorBeginOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, kSlot63Insert);
+    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* the grid scan shared by slots 47, 48 and 63. The mask is (1 << r) >> 1 with r the object's vtable slot 32 result (Field8Of, which
@@ -1220,9 +1217,16 @@ uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
-    void *const singleton = CEcoManager::Singleton();
-    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value, uint32_t arg2);
-    return reinterpret_cast<Helper>(kSlot15Helper[selector])(singleton, r, arg2);
+    CEcoManager *const singleton = CEcoManager::Singleton();
+    const int32_t row = static_cast<int32_t>(r);
+    switch (selector) {
+    case 0:
+        return singleton->TableByteB5A(row, arg2);
+    case 1:
+        return singleton->TableByteCF9(row, arg2);
+    default:
+        return singleton->TableByteE98(row, arg2);
+    }
 }
 
 /* 0x4F8A10 (slot 21, thiscall, two stack arguments, the first unused; ret 8): the sub-object at +0x58 of the object of the id
@@ -1682,6 +1686,30 @@ uint32_t CEcoManager::TableByteB5A(int32_t row, uint32_t column) const
     return reinterpret_cast<const uint8_t *>(this)[kTableOffset + index];
 }
 
+/* 0x4F71C0 (thiscall, two stack arguments: row, column; ret 8): TableByteB5A with the table at +0xCF9 */
+uint32_t CEcoManager::TableByteCF9(int32_t row, uint32_t column) const
+{
+    constexpr int32_t kRowLimit = 5;
+    constexpr uint32_t kTableOffset = 0xCF9;
+    constexpr uint32_t kRowStride = 83;
+    if (row >= kRowLimit)
+        return 0;
+    const uint32_t index = column + kRowStride * static_cast<uint32_t>(row);
+    return reinterpret_cast<const uint8_t *>(this)[kTableOffset + index];
+}
+
+/* 0x4F71F0 (thiscall, two stack arguments: row, column; ret 8): TableByteB5A with the table at +0xE98 */
+uint32_t CEcoManager::TableByteE98(int32_t row, uint32_t column) const
+{
+    constexpr int32_t kRowLimit = 5;
+    constexpr uint32_t kTableOffset = 0xE98;
+    constexpr uint32_t kRowStride = 83;
+    if (row >= kRowLimit)
+        return 0;
+    const uint32_t index = column + kRowStride * static_cast<uint32_t>(row);
+    return reinterpret_cast<const uint8_t *>(this)[kTableOffset + index];
+}
+
 /* 0x4F70C0 (cdecl, no arguments; ret 0): clears the singleton pointer at 0x7D27FC; the object itself is not freed here */
 void CEcoManager::ClearSingleton()
 {
@@ -1853,8 +1881,7 @@ uint32_t CEcoManager::DecrementLiveCount()
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
    does. When HexDistance of the offset from pos1 to pos2 is below 5 the test is true. Otherwise it is false when one of four
    bounds fails and true when none fails. Positions are packed: x in the low word, y in the high word (signed). The four signed
-   bytes of an entry are read at +0..+3. Both helpers are called through their original addresses; the SEH frame of 0x4F70D0
-   is not rebuilt in this file. */
+   bytes of an entry are read at +0..+3. The SEH frame of 0x4F70D0 is not rebuilt in this file. */
 bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
 {
     void *vptr = *reinterpret_cast<void *const *>(object);
@@ -1862,10 +1889,8 @@ bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uin
     const uint32_t t = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
 
-    using IndexFn = uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t);
-    const IndexFn index = reinterpret_cast<IndexFn>(0x004F7130);
-    const int8_t *const b1 = reinterpret_cast<const int8_t *>(index(CEcoManager::Singleton(), t, arg2));
-    const int8_t *const b2 = reinterpret_cast<const int8_t *>(index(CEcoManager::Singleton(), t, arg4));
+    const int8_t *const b1 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, arg2));
+    const int8_t *const b2 = reinterpret_cast<const int8_t *>(CEcoManager::Singleton()->TableEntry(t, arg4));
 
     const int32_t x1 = static_cast<int32_t>(pos1 & 0xFFFFu);
     const int32_t y1 = static_cast<int32_t>(pos1) >> 16;
@@ -1936,8 +1961,8 @@ uint32_t CEcoManager::Byte1EOfIndexedEntry() const
 uint32_t CEcoManager::SetByte1EOfIndexedEntry(int32_t value)
 {
     const uint32_t current = Byte1EOfIndexedEntry();
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t)>(kEntrySetByte1E)(
-        const_cast<CEcoSector *>(IndexedEntry()), value - static_cast<int32_t>(current));
+    return reinterpret_cast<game::ecosector::CEcoEntry *>(const_cast<CEcoSector *>(IndexedEntry()))
+        ->SetByte1E(value - static_cast<int32_t>(current));
 }
 
 /* 0x4FBCE0 (slot 78, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dx, [ecx + 0x20];
@@ -2351,6 +2376,22 @@ uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(CEcoManager *self, int32_t row
     return value;
 }
 
+/* 0x4F71C0 (thiscall, ret 8): the table thunk at +0xCF9 */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteCF9(CEcoManager *self, int32_t row, uint32_t column)
+{
+    const uint32_t value = self->TableByteCF9(row, column);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}
+
+/* 0x4F71F0 (thiscall, ret 8): the table thunk at +0xE98 */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteE98(CEcoManager *self, int32_t row, uint32_t column)
+{
+    const uint32_t value = self->TableByteE98(row, column);
+    S4R_NO_TAIL_JUMP();
+    return value;
+}
+
 void CC_THISCALL S4R_CEcoManager_InitEntryTable(CEcoManager *self)
 {
     self->InitEntryTable();
@@ -2597,8 +2638,7 @@ int32_t CEcoManager::Slot62(void *source, uint32_t player, game::ecosector::CEco
             item.x = static_cast<uint16_t>(x);
             item.y = static_cast<uint16_t>(y);
             item.flag = 1;
-            reinterpret_cast<void (CC_THISCALL *)(game::ecosector::CEcoTripleList *, game::ecosector::CEcoTriple *, uint32_t,
-                                                  const game::ecosector::CEcoTriple *)>(0x004FD060)(out, out->end, 1u, &item);
+            out->Insert(out->end, 1u, &item);
         }
     }
     if (out->begin == 0)

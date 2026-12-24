@@ -53,12 +53,16 @@ public:
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
     /* 0x4F7130 (thiscall, two stack arguments: row, column; ret 8; uses this): the 5-byte entry of the table in this object,
-       this + 5 * (column + 83 * row); a row of 5 or more gives null. PairBoundsTest reaches it through the original address. */
+       this + 5 * (column + 83 * row); a row of 5 or more gives null. PairBoundsTest calls it directly. */
     uint8_t *TableEntry(uint32_t row, uint32_t column);
     /* 0x4F7190 (thiscall on the singleton, two stack arguments: row, column; ret 8; uses this): a row below 5 (a signed
-       compare) gives the byte at this + 0xB5A + (column + 83 * row); a row of 5 or more gives 0. Slot 15 reaches it
-       through the original address (not a vtable slot). */
+       compare) gives the byte at this + 0xB5A + (column + 83 * row); a row of 5 or more gives 0. Slot 15 calls it directly
+       (not a vtable slot). */
     uint32_t TableByteB5A(int32_t row, uint32_t column) const;
+    /* 0x4F71C0 (thiscall, two stack arguments: row, column; ret 8; uses this): the same as TableByteB5A with the table at +0xCF9 */
+    uint32_t TableByteCF9(int32_t row, uint32_t column) const;
+    /* 0x4F71F0 (thiscall, two stack arguments: row, column; ret 8; uses this): the same as TableByteB5A with the table at +0xE98 */
+    uint32_t TableByteE98(int32_t row, uint32_t column) const;
     /* the singleton pointer at 0x7D27FC: the object that 0x4F70D0 returns (the table entries are read from it) */
     static CEcoManager *&SingletonSlot() { return *reinterpret_cast<CEcoManager **>(static_cast<uintptr_t>(0x007D27FCu)); }
     /* the live count at 0x7D2804 (the destructor body decrements it through 0x4FAEE0) */
@@ -185,7 +189,6 @@ public:
     const CEcoSector *IndexedEntry() const;                 /* the entry that kIndexField selects (shared by slots 77 and 79) */
     uint32_t Word20OfIndexedEntry() const;               /* 0x4FBCC0 (slot 77, ret 0) */
     uint32_t Byte1EOfIndexedEntry() const;               /* 0x4FBD10 (slot 79, ret 0) */
-    static const uint32_t kEntrySetByte1E = 0x0049DB70;  /* thiscall setter (entry as ecx): stores the value clamped to 0..99 at +0x1E, returns it in eax */
     uint32_t SetByte1EOfIndexedEntry(int32_t value);     /* 0x4FBD20 (slot 80, ret 4): the setter on (value - Byte1EOfIndexedEntry()) */
     uint32_t SetWord20OfIndexedEntry(int32_t value);     /* 0x4FBCE0 (slot 78, ret 4): CEcoSector::StepMode(1, value - Word20OfIndexedEntry()) (mode 1 clamps the word at +0x20 to 5..0x3E7 and to the word at +0x26; returns 1 when it clamps to 5 or 0x3E7, else that bound) */
     static const uint32_t kSectorChainRecords = 0x009A4690; /* 20-byte records by block sector (by * 64 + bx); the chain head word is at +8 for slot 11 */
@@ -278,6 +281,8 @@ uint32_t CC_THISCALL S4R_EntryChainSum49A960(uint8_t *self, uint32_t index); /* 
 int32_t CC_THISCALL S4R_EntryLookup49BEB0(uint8_t *self, uint32_t key); /* 0x49BEB0 (entry type not named yet) */
 uint8_t *CC_THISCALL S4R_CEcoManager_TableEntry(game::ecosector::CEcoManager *self, uint32_t row, uint32_t column); /* 0x4F7130 (ret 8, not a vtable slot) */
 uint32_t CC_THISCALL S4R_CEcoManager_TableByteB5A(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7190 (ret 8, not a vtable slot) */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteCF9(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F71C0 (ret 8) */
+uint32_t CC_THISCALL S4R_CEcoManager_TableByteE98(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F71F0 (ret 8) */
 game::ecosector::CEcoManager *CC_THISCALL S4R_CEcoManager_Construct(game::ecosector::CEcoManager *self); /* 0x4F70A0 (thiscall, ret 0; returns self) */
 game::ecosector::CEcoManager *CC_THISCALL S4R_CEcoManager_ConstructSector(game::ecosector::CEcoManager *self, uint32_t sectorId, void *parent,
                                                                           void *items); /* 0x4F7480 (thiscall, ret 0xC; returns self) */

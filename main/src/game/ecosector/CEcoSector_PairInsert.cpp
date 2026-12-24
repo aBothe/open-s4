@@ -104,25 +104,25 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     return true;
 }
 
-/* 12-byte records (v1B8, AddTripleV1B8): Copy12 calls the rebuilt thunk; Fill12 and CopyRange12 still call the original by
-   address, because their thunks take no this pointer */
+/* 12-byte records (v1B8, AddTripleV1B8): Copy12, Fill12 and CopyRange12 call the rebuilt EcoRecordCopy members directly (they
+   are stdcall and take no this pointer) */
 /* 0x49FC50: S4R_EcoRecordCopy_CopyTriple (cdecl, two arguments: dst, src): copies one 12-byte record when dst is not null */
 void Copy12(uint32_t dst, uint32_t src)
 {
     S4R_EcoRecordCopy_CopyTriple(dst, src);
 }
 
-/* 0x49E990 (thiscall on the vector, three stack arguments: pos, count, the value's address; ret 0xC): fills count copies of
+/* 0x49E990 (stdcall, three stack arguments: pos, count, the value's address; ret 0xC): fills count copies of
    the record at value from pos on (the eax it returns is not used by the caller) */
-void Fill12(EcoVector *vec, uint32_t pos, uint32_t count, uint32_t value)
+void Fill12(uint32_t pos, uint32_t count, uint32_t value)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049E990)(vec, pos, count, value);
+    EcoRecordCopy::FillTriples(pos, count, value);
 }
 
-/* 0x49E940 (thiscall on the vector, three stack arguments: first, last, dest; ret 0xC): copies [first, last) to dest */
-void CopyRange12(EcoVector *vec, uint32_t first, uint32_t last, uint32_t dest)
+/* 0x49E940 (stdcall, three stack arguments: first, last, dest; ret 0xC): copies [first, last) to dest */
+void CopyRange12(uint32_t first, uint32_t last, uint32_t dest)
 {
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x0049E940)(vec, first, last, dest);
+    EcoRecordCopy::CopyTripleRange(first, last, dest);
 }
 
 } /* namespace */
@@ -171,10 +171,10 @@ bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
     if (freeCount >= 1u) {
         /* room: the position is the end (0x49AF22) */
         const uint32_t pos = end;
-        CopyRange12(&vec, pos, end, pos + 12u);                             /* 0x49AF3B: empty range */
+        CopyRange12(pos, end, pos + 12u);                                   /* 0x49AF3B: empty range */
         const uint32_t endNow = vec.end;
         const uint32_t count = 1u - static_cast<uint32_t>(static_cast<int32_t>(endNow - pos) / 12);
-        Fill12(&vec, endNow, count, recordAddress);                         /* 0x49AF6E */
+        Fill12(endNow, count, recordAddress);                               /* 0x49AF6E */
         vec.end = vec.end + 12u;                                            /* 0x49AFF5 */
         return true;
     }
@@ -193,11 +193,11 @@ bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
     for (uint32_t src = begin; src != end; src += 12u, cursor += 12u)
         Copy12(cursor, src);
 
-    Fill12(&vec, cursor, 1u, recordAddress);                                /* the new record after them */
+    Fill12(cursor, 1u, recordAddress);                                      /* the new record after them */
     cursor += 12u;
 
     /* the tail after the old end: empty (the old end is read again here, as the original does) */
-    CopyRange12(&vec, end, vec.end, cursor);
+    CopyRange12(end, vec.end, cursor);
     EcoRangeDestroy(&vec, vec.begin, vec.end);                              /* 0x49E770: a bare ret 8 */
     ((void (CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
 

@@ -28,6 +28,8 @@
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/lobby/CLobbySession.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
@@ -206,8 +208,8 @@ bool CStateLobbyConnect::Run()
                 }
                 CStateLobbyConnect::ErrorShown() = 1;
                 S4R_Trace(CONNECT_TEXT_TRACE_SEARCH);
-                ::game::CGameStateHandler::PushState(STATE_MESSAGE, CONNECT_TEXT_ID);
-                ::game::CGameStateHandler::PushState(STATE_MULTIPLAYER, 0);
+                ::game::CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, CONNECT_TEXT_ID);
+                ::game::CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyMultiplayerType::Create, 0);
                 ::game::CGameStateHandler::StateListChanged() = 1;
                 return true;
             }

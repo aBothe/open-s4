@@ -50,7 +50,7 @@
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 
-#define FUN_00535c60_InitStatDetails   ((void (CC_CDECL *)(int))0x00535C60)
+#define InitStatDetails   ((void (CC_CDECL *)(int))0x00535C60)
 #define StatDetailsDialogProc          ((GuiDialogProc)0x00538AF0) /* dialog 0x15 */
 
 /* delete g_gameSettings (inlined: ~CGameSettings + operator delete) */

@@ -26,6 +26,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/StateList.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -127,7 +128,7 @@ bool CStateMDCampaigns::HandleEvent(const CEvn_Event *ev)
         SaveAILevelIfChanged();
         engine::IGuiEngine::Current()->CloseDialog(0);
         ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MAIN_SCREEN_PROC);
-        PushBackState(STATE_MAIN_MENU, 0);
+        PushBackState(&::game::states::menus::CStateMainMenu::Create, 0);
         break;
     case CMD_MD_STATE_5B: /* 0x1B5B */
         SaveAILevelIfChanged();

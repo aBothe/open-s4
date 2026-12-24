@@ -1,6 +1,6 @@
 /*
  * FadeRecord.hpp - one volume fade of SoundEngineCore (allocated by 0x19001E8E with operator new(0x20)). Guess: names from
- * the uses in 0x19001E8E (Fade) and 0x19001FA3 (UpdateFades). Not ported: both functions use x87 float math and are not hooked.
+ * the uses in 0x19001E8E (Fade) and 0x19001FA3 (UpdateFades), ported as SoundEngineCore::Fade and ::UpdateFades (x87 parts in asm).
  */
 #ifndef S4R_SOUNDENGINE_FADERECORD_HPP
 #define S4R_SOUNDENGINE_FADERECORD_HPP

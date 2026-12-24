@@ -37,7 +37,7 @@ bool GuiControl::SetFlag(uint8_t mask, bool on)
     RedrawFlag() = 1;
     dirty = 1;
     if (mask == 0x40) {
-        pending22 = 0;
+        wrapSkip = 0;
         Notify(this, 1, KeyOf(this, flags));
         return true;
     }

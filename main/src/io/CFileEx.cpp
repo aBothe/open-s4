@@ -61,7 +61,7 @@ void CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool 
     }
     char modeText[8];
     ModeString(&f->file, (unsigned)mode, modeText);
-    MsvcFile *fp          = FUN_0059ed00_TrackedFopen(name, modeText, file, line);
+    MsvcFile *fp          = TrackedFopen(name, modeText, file, line);
     FileFp(&f->file)  = fp;
     if (fp)
         return;

@@ -63,6 +63,31 @@
 using ::game::states::menus::CStateMainMenu;
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
+#include "game/savegame/CStateLoadType.hpp"
+#include "game/states/CStateCredits.hpp"
+#include "game/states/CStateLocalType.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/CStateSlideshow.hpp"
+#include "game/states/CStateTutorial.hpp"
+#include "game/states/campaigns/CStateAOCampaignMayan.hpp"
+#include "game/states/campaigns/CStateAOCampaignRoman.hpp"
+#include "game/states/campaigns/CStateAOCampaignTrojan.hpp"
+#include "game/states/campaigns/CStateAOCampaignViking.hpp"
+#include "game/states/campaigns/CStateAOCampaigns.hpp"
+#include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
+#include "game/states/campaigns/CStateMD2Campaigns.hpp"
+#include "game/states/campaigns/CStateMDCampaignMayan.hpp"
+#include "game/states/campaigns/CStateMDCampaignRoman.hpp"
+#include "game/states/campaigns/CStateMDCampaignViking.hpp"
+#include "game/states/campaigns/CStateMDCampaigns.hpp"
+#include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
+#include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/states/campaigns/CStateXMD3Campaigns.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/lobby/CStateLobbyLoadMP.hpp"
+#include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 
 using engine::CEvn_Event;
 using io::CFile;
@@ -224,21 +249,21 @@ static bool StartNetGame(void)
 
     if (!started) {
         S4R_Trace("GameHost: Unrecoverable network error while starting network for multiplayer webgame!");
-        CGameStateHandler::PushState(STATE_MESSAGE, 0x962);
-        GameState back = {STATE_MAIN_MENU, 0};
+        CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, 0x962);
+        GameState back = {&::game::states::menus::CStateMainMenu::Create, 0};
         ::game::StateList::Instance().PushBack(&back);
         ::game::CGameStateHandler::StateListChanged() = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
         if (::game::CGameSettings::Current()->m_isSavegame) {
             ((void (CC_THISCALL *)(void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 1))(::game::states::menus::CStateEndStatistic::Obj65D6D0());
-            CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
+            CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyLoadMP::Create, isHost);
         } else {
             if (isHost)
                 S4R_PlayGuiSound(0x41B, 1);
             else
                 engine::IGfxEngine::Current()->SetCursorShape(true, 4);
-            CGameStateHandler::PushState(STATE_NETGAME, *((uint8_t *)::game::net::CNetGame::Current() + 4));
+            CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyGameSettings::Create, *((uint8_t *)::game::net::CNetGame::Current() + 4));
         }
         ::game::CGameStateHandler::StateListChanged() = 1;
     }
@@ -254,23 +279,23 @@ static bool StartNetGame(void)
 /* sub-menus the state can open right away (constructor parameter) */
 static const GameStateFactory kSubMenu[0x12] = {
     NULL,                   /* 0: main screen only */
-    STATE_CAMPAIGN_DARK,    /* 1: CStateCampaignDark */
-    STATE_CAMPAIGN_3X3,     /* 2: CStateCampaign3X3 */
-    STATE_TUTORIAL,         /* 3 */
+    &::game::states::campaigns::CStateCampaignDark::Create,    /* 1: CStateCampaignDark */
+    &::game::states::campaigns::CStateCampaign3X3::Create,     /* 2: CStateCampaign3X3 */
+    &::game::states::menus::CStateTutorial::Create,         /* 3 */
     NULL,                   /* 4: unknown command */
     NULL,                   /* 5: web game, see StartNetGame */
-    (GameStateFactory)0x004D99E0,     /* 6 */
-    (GameStateFactory)0x004D9610,     /* 7 */
-    (GameStateFactory)0x004DA750,     /* 8 */
-    (GameStateFactory)0x004DA2F0,     /* 9 */
-    (GameStateFactory)0x004DAB20,     /* 10 */
-    (GameStateFactory)0x004BF080,     /* 11 */
-    (GameStateFactory)0x004BECB0,     /* 12 */
-    (GameStateFactory)0x004C02D0,     /* 13 */
-    (GameStateFactory)0x004BFE10,     /* 14 */
-    (GameStateFactory)0x004BFA40,     /* 15 */
-    STATE_MENU_MISSIONCD2,  /* 16: back to the "New World" menu */
-    STATE_MENU_MISSIONCD3,  /* 17: back to the Mission CD 3 menu */
+    &::game::states::addons::CStateMDCampaignRoman::Create,     /* 6 */
+    &::game::states::addons::CStateMDCampaignMayan::Create,     /* 7 */
+    &::game::states::addons::CStateMDCampaignViking::Create,     /* 8 */
+    &::game::states::addons::CStateMDCampaignsEcoConflict::Create,     /* 9 */
+    &::game::states::addons::CStateMDRandomMapParameters::Create,     /* 10 */
+    &::game::states::addons::CStateAOCampaignRoman::Create,     /* 11 */
+    &::game::states::addons::CStateAOCampaignMayan::Create,     /* 12 */
+    &::game::states::addons::CStateAOCampaignViking::Create,     /* 13 */
+    &::game::states::addons::CStateAOCampaignTrojan::Create,     /* 14 */
+    &::game::states::addons::CStateAOCampaignsSettle::Create,     /* 15 */
+    &::game::states::addons::CStateMD2Campaigns::Create,  /* 16: back to the "New World" menu */
+    &::game::states::addons::CStateXMD3Campaigns::Create,  /* 17: back to the Mission CD 3 menu */
 };
 
 CStateMainMenu::CStateMainMenu(int param)
@@ -395,7 +420,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         return true;
     }
     case CMD_SINGLE_PLAYER:
-        CGameStateHandler::PushState(STATE_LOCAL_TYPE, 0);
+        CGameStateHandler::PushState(&::game::states::campaigns::CStateLocalType::Create, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_MULTIPLAYER:
@@ -405,15 +430,15 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
             ShowErrorDialog();
             return true;
         }
-        next = STATE_MULTIPLAYER;
+        next = &::game::states::lobby::CStateLobbyMultiplayerType::Create;
         break;
     case CMD_EXIT:
-        CGameStateHandler::PushState(STATE_STARTUP, 1); /* the same state function, parameter 1 = leave the game */
+        CGameStateHandler::PushState(&::game::states::menus::CStateSlideshow::Create, 1); /* the same state function, parameter 1 = leave the game */
         ::game::CGameStateHandler::StateListChanged() = 1;
         return false;
-    case CMD_LOAD_GAME:      next = STATE_LOAD_TYPE; break;
-    case CMD_TUTORIAL:       next = STATE_TUTORIAL; break;
-    case CMD_CREDITS:        next = STATE_CREDITS; break;
+    case CMD_LOAD_GAME:      next = &::game::states::menus::CStateLoadType::Create; break;
+    case CMD_TUTORIAL:       next = &::game::states::menus::CStateTutorial::Create; break;
+    case CMD_CREDITS:        next = &::game::states::menus::CStateCredits::Create; break;
     case CMD_MANUAL:
         if (!ShowHtmlPage(S4R_GetManualPath))
             ShowErrorDialog();
@@ -425,12 +450,12 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
         S4R_OpenStartScreens();
         return true;
-    case CMD_MISSIONCD:      next = STATE_MENU_MISSIONCD; break;
-    case CMD_ADDON:          next = STATE_MENU_ADDON; break;
-    case CMD_MISSIONCD2:     next = STATE_MENU_MISSIONCD2; break;
+    case CMD_MISSIONCD:      next = &::game::states::addons::CStateMDCampaigns::Create; break;
+    case CMD_ADDON:          next = &::game::states::addons::CStateAOCampaigns::Create; break;
+    case CMD_MISSIONCD2:     next = &::game::states::addons::CStateMD2Campaigns::Create; break;
     case CMD_MISSIONCD3: {
         /* the only case of this function where the compiler inlined std::list::insert(end(), state) */
-        CGameStateHandler::PushStateInlined(STATE_MENU_MISSIONCD3, 1);
+        CGameStateHandler::PushStateInlined(&::game::states::addons::CStateXMD3Campaigns::Create, 1);
         ::game::CGameStateHandler::StateListChanged() = 1;
         S4R_Log("main menu command 0x%X", ev->type);
         return true;

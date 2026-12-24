@@ -149,12 +149,11 @@ bool CC_STDCALL S4R_RebuiltSoundEngine_ChangePan(RebuiltSoundEngine *self, uint3
 }
 
 /* 0x1900116C ?Fade@RebuiltSoundEngine@@QAG_NIHH@Z (stdcall, this + h, volume, ms; ret 0x10): internal 0x19001E8E with (h, volume, ms).
- * The internal Fade is not hooked (its float math is not reproduced exactly); this thunk calls the original. */
+ */
 bool CC_STDCALL S4R_RebuiltSoundEngine_Fade(RebuiltSoundEngine *self, uint32_t h, int32_t volume, int32_t ms)
 {
     (void)self;
-    return reinterpret_cast<bool(CC_THISCALL *)(SoundEngineCore *, uint32_t, int32_t, int32_t)>(0x19001E8E)(Main(), h, volume,
-                                                                                                        ms);
+    return Main()->Fade(static_cast<int32_t>(h), volume, ms);
 }
 
 /* 0x19001186 ?SetTimerInterval@RebuiltSoundEngine@@QAGXH@Z (stdcall, this + ms; ret 8): internal 0x19001F56 with (ms). */

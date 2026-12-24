@@ -14,6 +14,9 @@ bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask,
 bool CC_CDECL GuiControl_SelectRadio(engine::guiengine::GuiControl *c);
 void CC_THISCALL TooltipWidget_SetText(engine::guiengine::TooltipWidget *self, const char *src);
 bool CC_THISCALL TooltipWidget_ReleaseSurface(engine::guiengine::TooltipWidget *self);
+void CC_CDECL GuiControl_MeasureCharWidths(engine::guiengine::GuiControl *c);
+void CC_CDECL GuiControl_WrapText(engine::guiengine::GuiControl *c, int32_t mode);
+bool CC_CDECL GuiControl_SetEditCaret(engine::guiengine::GuiControl *c, int32_t x);
 bool CC_CDECL TextMetrics_Measure(int32_t font, const char *text, SIZE *size, int32_t skip, int32_t maxChars);
 
 namespace {
@@ -55,6 +58,15 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18807860, {0x8B, 0x15, 0x08, 0x1B, 0x81}, (void *)RebuiltGuiEngine::CloseDialog, "GuiEngine::RebuiltGuiEngine::CloseDialog"},
     {0x18807850, {0x6A, 0xFF, 0xE8, 0x19, 0xC4}, (void *)RebuiltGuiEngine::RenderGui, "GuiEngine::RebuiltGuiEngine::RenderGui"},
     {0x18807460, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)RebuiltGuiEngine::SetCtrlStatusCallback, "GuiEngine::RebuiltGuiEngine::SetCtrlStatusCallback"},
+    {0x18806600, {0x83, 0xEC, 0x38, 0x53, 0x8B}, (void *)GuiControl_MeasureCharWidths, "GuiEngine::GuiControl::MeasureCharWidths"},
+    {0x18806F30, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)GuiControl_SetEditCaret, "GuiEngine::GuiControl::SetEditCaret"},
+    {0x18806910, {0x83, 0xEC, 0x08, 0x33, 0xC0}, (void *)GuiControl_WrapText, "GuiEngine::GuiControl::WrapText"},
+    {0x188075D0, {0x51, 0x8B, 0x44, 0x24, 0x0C}, (void *)RebuiltGuiEngine::Init, "GuiEngine::RebuiltGuiEngine::Init"},
+    {0x18807450, {0xE8, 0x1B, 0x00, 0x00, 0x00}, (void *)RebuiltGuiEngine::Resize, "GuiEngine::RebuiltGuiEngine::Resize"},
+    {0x18807470, {0xA1, 0xC8, 0x1B, 0x81, 0x18}, (void *)RebuiltGuiEngine::ResizeSurfaces, "GuiEngine::RebuiltGuiEngine::ResizeSurfaces"},
+    {0x18801000, {0x56, 0x33, 0xC9, 0x33, 0xF6}, (void *)RebuiltGuiEngine::BuildRampTables, "GuiEngine::RebuiltGuiEngine::BuildRampTables"},
+    {0x18802E20, {0x8B, 0x44, 0x24, 0x10, 0x81}, (void *)RebuiltGuiEngine::LockOwnerImage, "GuiEngine::RebuiltGuiEngine::LockOwnerImage"},
+    {0x18803070, {0xA1, 0x08, 0x1B, 0x81, 0x18}, (void *)RebuiltGuiEngine::EraseOwnerImage, "GuiEngine::RebuiltGuiEngine::EraseOwnerImage"},
     /* helpers that the original code also calls */
     {0x18806380, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)GuiControl_SetFlag, "GuiEngine::GuiControl::SetFlag"},
     {0x18806500, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)GuiControl_SelectRadio, "GuiEngine::GuiControl::SelectRadio"},

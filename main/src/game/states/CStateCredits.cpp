@@ -21,6 +21,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateCredits.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -284,7 +285,7 @@ bool CStateCredits::HandleEvent(const CEvn_Event *ev)
         }
         return true;
     case CMD_CREDITS_END:
-        CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
+        CGameStateHandler::PushStateInlined(&::game::states::menus::CStateMainMenu::Create, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     }

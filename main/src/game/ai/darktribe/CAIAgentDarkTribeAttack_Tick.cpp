@@ -78,7 +78,7 @@ namespace game::ai::darktribe {
 #define AI_DT_ATTACK_MODE_THREE           3         /* the mode of the flag set in CHECK -> WAIT */
 
 /* the original's function the tick calls (not rebuilt; thiscall) */
-#define FUN_005020F0_Targets ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
+#define CountDarkTribeAttackTargets ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
 
 /* the attack finder object (0x65FE28) and its slot 0: the player, the kind, the two position fields, the flag */
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
@@ -176,7 +176,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         if (flag != 0) {
             if (!BucketsReady())
                 return 0;
-            this->targets = static_cast<uint32_t>(FUN_005020F0_Targets(this, 1));
+            this->targets = static_cast<uint32_t>(CountDarkTribeAttackTargets(this, 1));
             if (static_cast<int32_t>(this->targets) <= 0)
                 return 0;
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_CHECK_WAIT, p);
@@ -240,7 +240,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         this->pos.x = owner->posX;
         this->pos.y = owner->posY;
-        if (FUN_005020F0_Targets(this, 0) != 0) {
+        if (CountDarkTribeAttackTargets(this, 0) != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_RETURN, p);
         } else {
             OrderMode(AI_DT_ATTACK_MODE_TEN);

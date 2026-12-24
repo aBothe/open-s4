@@ -30,6 +30,7 @@
 #include "game/states/campaigns/CStateMD2Campaigns.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateMessageBox.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -182,7 +183,7 @@ static void StartMissionMap2(int campaign, int mission)
     if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         engine::IGuiEngine::Current()->CloseDialog(MD2B_DLG);
         ::addons::CMissionCD2::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
-        CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
+        CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, 0x95E);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }

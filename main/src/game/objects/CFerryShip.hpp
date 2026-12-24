@@ -124,6 +124,11 @@ public:
        entry (up to and including the last one) with that key is removed by shifting the later entries down. The original's search
        reads the entry at the end pointer too (kept). */
     void EraseEntry(uint32_t key);
+
+    /* 0x466C70 (thiscall, no arguments; ret 0): the compaction of the entries between +0xB4 and +0xB8. An entry whose count (+8) is
+       not above zero is removed: the entries after it move down one (msvc6::Vector::CopyDown), and the end goes down by one entry.
+       The position stays on the same index after a removal. */
+    void CompactEntries();
     /* 0x466500 (thiscall, one stack argument: the flag; ret 4; virtual slot 37): ReportSubkindCounts (the name is a guess). Clears
        twelve counters and sets 0x7945DC to 0x17. For each entry (index from 0, the count re-read each step) whose flag byte is set,
        the subkind minus 4 selects a counter (a table of 60 entries, subkinds 4 to 63; other subkinds select none) that gets the
@@ -160,6 +165,7 @@ static_assert(offsetof(CFerryShip, dwordD0) == 0xD0, "dwordD0");
 game::simulation::DrawRecord *CC_THISCALL S4R_CFerryShip_StepAndDraw(game::simulation::CFerryShip *self);
 uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self);
 void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self);
+void CC_THISCALL S4R_CFerryShip_CompactEntries(game::simulation::CFerryShip *self); /* 0x466C70 (thiscall, ret 0) */
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key);
 void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id);

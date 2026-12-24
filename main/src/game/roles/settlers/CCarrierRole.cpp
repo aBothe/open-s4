@@ -61,7 +61,7 @@ using game::simulation::CObjectList;
 /* settler flag bits (ObjectBase::field14) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_453C50(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
+#define CallSettlerWithFlag(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
 
 namespace game {
 namespace roles {
@@ -257,7 +257,7 @@ void CCarrierRole::CarryOrRelease(game::simulation::ObjectBase *settler, int a, 
     game::ecosector::CEcoSector *sector = static_cast<game::ecosector::CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[eco]);
     sector->LeaveSlot(settler->id);
     byte2D = 0;
-    ORIG_453C50(settler, (int)flag, a, b);
+    CallSettlerWithFlag(settler, (int)flag, a, b);
 }
 
 /* the states of the carrier's logic step (the role's state byte); the names are from what each case does */

@@ -40,6 +40,7 @@ public:
     void SetSector(uint16_t sector) { sector_ = sector; }
     /* the index of the eco sector in the table 0x7798A4; 0 for none */
     uint16_t EcoSector() const { return ecoSector_; }
+    void SetEcoSector(uint16_t ecoSector) { ecoSector_ = ecoSector; }
     /* the position of the tile */
     MapPosition Position() const { return pos_; }
     /* the index of the previous record of the chain; 0 at the head */
@@ -49,16 +50,22 @@ public:
     /* the chain links, written when a tile is linked into or out of its block's chain (0x51E5A0, 0x51E650) */
     void SetPrevId(uint16_t id) { prevId_ = id; }
     void SetNextId(uint16_t id) { nextId_ = id; }
-    /* the links of the tile: a count byte, and from +4 the indices of the linked tiles */
-    uint16_t *Words() const { return words_; }
+    /* the link list of the tile (+0x10, a pointer into the word pool 0x873E04): a count byte, and from +4 the indices of the
+       linked tiles as words. The name is a guess from the readers (0x51F270, 0x522F50, the link walks of CTiling). */
+    uint8_t *Links() const { return links_; }
+    /* the same pointer typed as words: kept for the callers outside game\map (AStarTilingFindPath.cpp, CEcoManager.cpp,
+       CWalking_Walk.cpp), which read it as words; move them to Links() when those files are next touched */
+    uint16_t *Words() const { return reinterpret_cast<uint16_t *>(links_); }
+    void SetLinks(uint8_t *links) { links_ = links; }
+    /* the position as the raw dword at +0x08 (the packed (y << 16) + x of MapPosition), for the readers that take it whole */
+    uint32_t RawPosition() const { return *reinterpret_cast<const uint32_t *>(&pos_); }
+    void SetRawPosition(uint32_t raw) { *reinterpret_cast<uint32_t *>(&pos_) = raw; }
 
     /* writers used by CTilingBlock::Publish: the flags (+0x00) and the position (+0x08) of the tile */
     void SetFlags(uint32_t flags) { flags_ = flags; }
     void SetPosition(MapPosition pos) { pos_ = pos; }
     /* the sector and the eco sector (+0x04, +0x06) set to 0, as a new tile starts (0x51E880) */
     void ClearSectors() { sector_ = 0; ecoSector_ = 0; }
-    /* the link list (+0x10) of the tile */
-    void SetWords(uint16_t *words) { words_ = words; }
     /* the word pool the link lists are taken from (the original's address 0x873E04) */
     static uint16_t *WordPool() { return reinterpret_cast<uint16_t *>(0x00873E04u); }
 
@@ -85,7 +92,7 @@ private:
     MapPosition pos_;       /* +0x08 */
     uint16_t    prevId_;    /* +0x0C */
     uint16_t    nextId_;    /* +0x0E */
-    uint16_t   *words_;     /* +0x10 */
+    uint8_t    *links_;     /* +0x10 */
 
     static void CheckLayout()
     {
@@ -96,7 +103,7 @@ private:
         static_assert(offsetof(TileRecord, pos_) == 0x08, "TileRecord::pos_");
         static_assert(offsetof(TileRecord, prevId_) == 0x0C, "TileRecord::prevId_");
         static_assert(offsetof(TileRecord, nextId_) == 0x0E, "TileRecord::nextId_");
-        static_assert(offsetof(TileRecord, words_) == 0x10, "TileRecord::words_");
+        static_assert(offsetof(TileRecord, links_) == 0x10, "TileRecord::links_");
     }
 };
 

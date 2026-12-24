@@ -24,6 +24,10 @@
 #include "game/net/CNetGame.hpp"
 #include "io/CFileSystem.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -205,7 +209,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
 {
     resources::CGfxManager::Current()->DisableGfxFile(1);
     if (!CStateBriefing::CopyGfx35To1()) {
-        CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
+        CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, 0x95E);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }
@@ -340,13 +344,13 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         if (!::game::states::campaigns::CStateBriefing::IsCampaign()) {
             /* back to the network lobby */
             S4R_CNetGame_Start((::game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
-            CGameStateHandler::PushState(STATE_NETGAME, 1);
+            CGameStateHandler::PushState(&::game::states::lobby::CStateLobbyGameSettings::Create, 1);
             ::game::CGameStateHandler::StateListChanged() = 1;
             S4R_PlayGuiSound(0x41B, 0);
             return true;
         }
         DeleteGameSettings();
-        CGameStateHandler::PushState(m_campaign == 4 ? STATE_CAMPAIGN_DARK : STATE_CAMPAIGN_3X3, 0);
+        CGameStateHandler::PushState(m_campaign == 4 ? &::game::states::campaigns::CStateCampaignDark::Create : &::game::states::campaigns::CStateCampaign3X3::Create, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case CMD_BRIEFING_OK:

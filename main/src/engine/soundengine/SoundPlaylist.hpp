@@ -60,6 +60,18 @@ public:
         return reinterpret_cast<const char *>(*reinterpret_cast<const uint32_t *>(0x19005050));
     }
 
+    /* 0x19002B60 NextTitle, 0x19002C5C SeekFromStreamInfo, 0x19002A84 Init, 0x19002B1A Clear: defined in SoundPlaylist.cpp. */
+    void NextTitle();
+    void SeekFromStreamInfo();
+    void Init(int32_t field20);
+    void Clear();
+
+    /* 0x19002C12: the current index (m_index). */
+    int32_t GetIndex() const { return m_index; }
+
+    /* 0x19002C35: the play id of the stream started from this entry (m_field28). */
+    int32_t GetField28() const { return static_cast<int32_t>(m_field28); }
+
     /* 0x19002BE4: m_position24 = AIL_stream_position(m_stream); returns the new position (eax). Defined in SoundPlaylist.cpp. */
     int32_t UpdateStreamPosition();
 

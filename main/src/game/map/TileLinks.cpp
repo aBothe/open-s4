@@ -6,7 +6,7 @@
    AppendEntry (0x51EC60, two arguments): appends a word and raises the top mark at 0x86BDFC.
    RemoveEntry (0x51ECA0, two arguments, bool): removes the first match, moves the last entry into its slot and lowers the first-free
    mark at 0x869D38 for an odd count. Its only caller, RemoveFromRecord, calls it directly.
-   RemoveFromRecord (0x51F1D0, two arguments): the record's words_ through RemoveEntry.
+   RemoveFromRecord (0x51F1D0, two arguments): the record's link list (+0x10) through RemoveEntry.
    AddWord (0x51F100, two arguments: record index, value): appends the value to the record's word list unless it is there; a full list is
    copied to a block from 0x51F030 and the old one is released through Release; calls the no-op 0x51EDD0. The caller 0x51F234 (takes its
    list in eax) is not rebuilt.
@@ -230,7 +230,7 @@ int32_t TileLinks::AllocateWords(int32_t count)
 /* 0x51F1D0 (cdecl, two stack arguments; plain ret) */
 void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
 {
-    uint8_t *list = reinterpret_cast<uint8_t *>(TileRecord::At(index).Words());
+    uint8_t *list = TileRecord::At(index).Links();
     RemoveEntry(list, value);
 }
 
@@ -266,7 +266,7 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
 void TileLinks::AddWord(uint32_t index, uint32_t value)
 {
     TileRecord &record = TileRecord::At(index);
-    uint8_t *list = reinterpret_cast<uint8_t *>(record.Words());
+    uint8_t *list = record.Links();
     const uint32_t count = list[0];
     const uint16_t *words = reinterpret_cast<const uint16_t *>(list + 4);
     for (uint32_t k = 0; k < count; ++k)
@@ -282,7 +282,7 @@ void TileLinks::AddWord(uint32_t index, uint32_t value)
     else
     {
         uint8_t *fresh = AllocateLinks(count + 1);
-        record.SetWords(reinterpret_cast<uint16_t *>(fresh));
+        record.SetLinks(fresh);
         /* the copy is (count + 3) / 2 dwords: the head and the words (the original copies the dwords with one loop) */
         const uint32_t dwords = (count + 3) >> 1;
         const uint32_t *src = reinterpret_cast<const uint32_t *>(list);

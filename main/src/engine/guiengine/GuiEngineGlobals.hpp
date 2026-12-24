@@ -30,6 +30,11 @@ inline void *&GuiOwner() { return GAME_VAR(void *, 0x18811BCC); }
 inline uint8_t &RedrawFlag() { return GAME_VAR(uint8_t, 0x18811BC4); }
 /* [0x18811B28]: event input flag, stored as !enable by EnableEventInput */
 inline uint8_t &EventInputFlag() { return GAME_VAR(uint8_t, 0x18811B28); }
+/* [0x18811BD4]: set to 1 by Init for font kind 12 only (guess: a font variant flag) */
+inline int32_t &FontVariantFlag() { return GAME_VAR(int32_t, 0x18811BD4); }
+/* [0x18809940]: the font templates of Init, 19 records of 0x54 bytes: +0 height, +4 width, +8 weight (dwords), +0x20 quality
+ * byte (non-zero = antialiased), +0x22 the face name ("Arial") */
+inline uint8_t *FontTemplate(int32_t i) { return reinterpret_cast<uint8_t *>(uintptr_t(0x18809940)) + i * 0x54; }
 /* [0x1880B3BC]: dialog index to ignore (-1 = none) */
 inline int32_t &DialogToIgnore() { return GAME_VAR(int32_t, 0x1880B3BC); }
 /* [0x18811B0C] .. [0x18811B18]: four cached control pointers, forgotten by CloseDialog */
@@ -59,6 +64,17 @@ inline const char *OpenDialogBuffer() { return reinterpret_cast<const char *>(ui
 /* the two words of the event data that OpenDialog sends to the event proc: packed = (High << 16) + Low */
 inline uint32_t &EventDataLow() { return GAME_VAR(uint32_t, 0x18811B00); }
 inline uint32_t &EventDataHigh() { return GAME_VAR(uint32_t, 0x18811B04); }
+
+/* [0x1880B0D4]: set to 3 by SetEditCaret (guess: the edit caret state) */
+inline int32_t &EditCaretState() { return GAME_VAR(int32_t, 0x1880B0D4); }
+/* [0x188115C4]: width of each character of the text being measured (MeasureCharWidths writes it, WrapText reads it) */
+inline int32_t *CharWidths() { return reinterpret_cast<int32_t *>(uintptr_t(0x188115C4)); }
+/* [0x1880B780]: 32 bytes, min(i + 2i/5, 31) (BuildRampTables) */
+inline uint8_t *RampTable32() { return reinterpret_cast<uint8_t *>(uintptr_t(0x1880B780)); }
+/* [0x1880B740]: 64 bytes, min(i + 2i/5, 63) (BuildRampTables) */
+inline uint8_t *RampTable64() { return reinterpret_cast<uint8_t *>(uintptr_t(0x1880B740)); }
+/* [0x1880B648]: 96 bytes, i / 3 (BuildRampTables) */
+inline uint8_t *RampTable96() { return reinterpret_cast<uint8_t *>(uintptr_t(0x1880B648)); }
 
 /* the 16-bit shade tables of InitShadeTables: 16 entries at 0x18811B80, 16 at 0x18811BA0 */
 inline uint16_t *ShadeTableA() { return reinterpret_cast<uint16_t *>(uintptr_t(0x18811B80)); }

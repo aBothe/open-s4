@@ -69,7 +69,7 @@ void CC_THISCALL S4R_CFile_OpenC(CFile *self, const char *name, int mode, const 
 {
     char modeText[8];
     ModeString(self, (unsigned)mode, modeText);
-    MsvcFile *fp       = FUN_0059ed00_TrackedFopen(name, modeText, file, line);
+    MsvcFile *fp       = TrackedFopen(name, modeText, file, line);
     FileFp(self)   = fp;
     if (!fp)
         ThrowFileException(2, name);
@@ -130,8 +130,8 @@ int CC_THISCALL S4R_CFile_Close(CFile *self, const char *file, int line)
     MsvcFile *fp = FileFp(self);
     if (!fp)
         return 0;
-    if (void *entry = FUN_0059f210_FindOpenFile(fp, "CFile::Close", file, line))
-        FUN_0059f0f0_RemoveOpenFile(entry);
+    if (void *entry = FindOpenFile(fp, "CFile::Close", file, line))
+        RemoveOpenFile(entry);
     int r        = crt_fclose(FileFp(self));
     FileFp(self) = NULL;
     return r;

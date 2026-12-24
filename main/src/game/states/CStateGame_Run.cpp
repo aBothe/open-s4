@@ -41,6 +41,9 @@
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/states/CStateEndStatistic.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "game/states/CStateVideo.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -223,7 +226,7 @@ void CStateGame::OnGameEnd()
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())
-        CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
+        CGameStateHandler::PushState(*(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3 ? STATE_ECO_STATISTIC : &::game::states::menus::CStateEndStatistic::Create, 0);
 
     CEvn_Logic ended(0);
     CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
@@ -248,13 +251,13 @@ void CStateGame::OnGameEnd()
         if (campaign == 4 && won && ::game::CGameSettings::Current()->m_mission == 11) {
             /* the Dark Tribe campaign won: closing video */
             if (::config::CConfigManager::PlayIntro() == 1)
-                CGameStateHandler::PushState(STATE_VIDEO, 6);
+                CGameStateHandler::PushState(&::game::states::menus::CStateVideo::Create, 6);
             menu = 0;
         } else if (campaign == 15 && won) {
             if (::game::CGameSettings::Current()->m_mission == 4 && ::config::CConfigManager::PlayIntro() == 1)
-                CGameStateHandler::PushState(STATE_VIDEO, 9);
+                CGameStateHandler::PushState(&::game::states::menus::CStateVideo::Create, 9);
             if (::game::CGameSettings::Current()->m_mission == 11 && ::config::CConfigManager::PlayIntro() == 1)
-                CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
+                CGameStateHandler::PushStateInlined(&::game::states::menus::CStateVideo::Create, 10);
             switch (::game::CGameSettings::Current()->m_mission) {
             case 1: case 3: case 6: case 8: case 9:
                 CGameStateHandler::PushStateInlined(STATE_0x4C06A0, ::game::CGameSettings::Current()->m_mission);
@@ -274,7 +277,7 @@ void CStateGame::OnGameEnd()
         }
     }
     S4R_Log("game ended (won %d), back to main menu %d", won, menu);
-    CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, menu);
+    CGameStateHandler::PushStateInlined(&::game::states::menus::CStateMainMenu::Create, menu);
     ::game::CGameStateHandler::StateListChanged() = 1;
 }
 

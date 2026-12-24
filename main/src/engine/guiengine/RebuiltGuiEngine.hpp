@@ -45,6 +45,12 @@ public:
     static bool CC_STDCALL CloseDialog(void *self, int32_t dialog);
     static bool CC_STDCALL RenderGui(void *self);
     static void CC_STDCALL SetCtrlStatusCallback(void *self, GuiStatusCallback callback);
+    static void CC_CDECL BuildRampTables(void);
+    static bool CC_STDCALL LockOwnerImage(void *self, int32_t dialog, int32_t ctrl, int32_t *rect, uint16_t **pixels, uint32_t *pitch);
+    static bool CC_STDCALL EraseOwnerImage(void *self, int32_t dialog, int32_t ctrl);
+    static bool CC_STDCALL Init(void *self, void *gfx, void *mgr, void *dialogSet, int32_t dialog, GuiDialogCallback cb, int32_t fontKind);
+    static void CC_STDCALL Resize(void *self, int32_t a, int32_t b, int32_t c, int32_t d);
+    static void CC_CDECL ResizeSurfaces(void);
 };
 
 } /* namespace engine::guiengine */

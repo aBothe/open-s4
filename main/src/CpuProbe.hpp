@@ -63,6 +63,10 @@ public:
      * the delta / 100000. */
     static uint32_t *CmosSpeed(uint32_t *out);
 
+    /* 0x4E3910 (cdecl, no arguments; ret 0; eax = the byte read, upper bits zero): the CMOS seconds, register 0 of port 0x70,
+     * read from port 0x71. Used by CmosSpeed. */
+    static uint32_t ReadCmosSeconds();
+
     /* the CPU globals the start-up fills (SystemInfo.cpp reads them, CpuProbe.cpp writes the stepping, model and family) */
     static unsigned long &NotIntel() { return GAME_VAR(unsigned long, 0x007B8B34); } /* DWORD: set when the vendor is not "GenuineIntel" */
     static uint8_t &Stepping() { return GAME_VAR(uint8_t, 0x007B8B38); }            /* CPUID(1) stepping (low 4 bits) */
@@ -78,6 +82,7 @@ uint16_t CC_CDECL S4R_CpuProbe_AcFlagProbe();               /* 0x4E37C0 */
 uint16_t CC_CDECL S4R_CpuProbe_VendorAndFamily();           /* 0x4E3810 */
 uint32_t CC_CDECL S4R_CpuProbe_DivFlagProbe();              /* 0x4E38D0 */
 uint32_t CC_CDECL S4R_CpuProbe_ReadTimestamp(uint32_t *hi, uint32_t *lo); /* 0x4E3930 */
+uint32_t CC_CDECL S4R_CpuProbe_ReadCmosSeconds();                  /* 0x4E3910 */
 uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_t aHigh, uint32_t aLow,
                                           uint32_t *outHigh, uint32_t *outLow); /* 0x4E3960 */
 uint32_t CC_CDECL S4R_CpuProbe_CpuType();                    /* 0x4E34C0 */

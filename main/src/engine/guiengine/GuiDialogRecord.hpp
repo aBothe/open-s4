@@ -15,7 +15,8 @@ struct GuiDialogRecord {
     uint16_t y;             /* +0x04 top */
     uint16_t w;             /* +0x06 width */
     uint16_t h;             /* +0x08 height */
-    uint16_t pad0A;
+    uint16_t ownerKey;      /* +0x0A key of the owner image of the dialog: passed to the owner's lookup (slot 0) by LockOwnerImage
+                             * and EraseOwnerImage (guess: the owner image id) */
     uint16_t controlCount;  /* +0x0C */
     uint32_t pad10;         /* +0x10: first control starts here */
 

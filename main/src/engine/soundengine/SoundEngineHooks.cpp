@@ -3,8 +3,8 @@
  * first five bytes read from the DLL (checked before anything is written), the rebuilt function, and the tag used by
  * S4REBUILD_SKIP. Hooked addresses are never jumped into (checked when the table was generated).
  *
- * Not in the table (kept at their original code, not confirmed by the verification): StreamEndCallback 0x19001611,
- * Fade 0x19001E8E, UpdateFades 0x19001FA3, StartQueued 0x19002602, OnStreamFinished 0x19002709.
+ * Not in the table (kept at their original code): the playlist AddTitle 0x19002A9F (SEH frame), and the functions with an
+ * SEH frame or std::string (see SoundEngineCore.cpp). Fade 0x19001E8E and UpdateFades 0x19001FA3 are in the table (x87 in asm).
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -109,6 +109,12 @@ CC_THISCALL void S4R_SoundEngineCore_PauseAll(SoundEngineCore *self);
 CC_THISCALL void S4R_SoundEngineCore_ResumeAll(SoundEngineCore *self);
 CC_STDCALL void S4R_SoundEngineCore_StartStreamCallback(void *handle);
 CC_STDCALL void S4R_SoundEngineCore_SampleEndCallback(void *handle);
+CC_STDCALL void S4R_SoundEngineCore_StreamEndCallback(void *handle);
+CC_THISCALL void S4R_SoundEngineCore_OnStreamFinished(SoundEngineCore *self, void *handle);
+CC_THISCALL int32_t S4R_SoundEngineCore_StartQueued(SoundEngineCore *self, int32_t list, int32_t volume);
+CC_THISCALL uint32_t S4R_SoundEngineCore_PlayQueueEntry(SoundEngineCore *self, int32_t list, int32_t volume);
+CC_THISCALL bool S4R_SoundEngineCore_Fade(SoundEngineCore *self, int32_t id, int32_t volume, int32_t ms);
+CC_THISCALL void S4R_SoundEngineCore_UpdateFades(SoundEngineCore *self);
 
 /* SoundPlaylist internals (thiscall members, as in SoundPlaylist.cpp) */
 CC_THISCALL const char *S4R_SoundPlaylist_GetCurrentTitle(SoundPlaylist *self);
@@ -118,6 +124,10 @@ CC_THISCALL int32_t S4R_SoundPlaylist_SetIndex(SoundPlaylist *self, int32_t valu
 CC_THISCALL int32_t S4R_SoundPlaylist_SetField28(SoundPlaylist *self, int32_t value);
 CC_THISCALL int32_t S4R_SoundPlaylist_SetStream(SoundPlaylist *self, int32_t stream);
 CC_THISCALL uint32_t S4R_SoundPlaylist_GetItemValue(SoundPlaylist *self, int32_t i);
+CC_THISCALL void S4R_SoundPlaylist_Init(SoundPlaylist *self, int32_t field20);
+CC_THISCALL void S4R_SoundPlaylist_Clear(SoundPlaylist *self);
+CC_THISCALL void S4R_SoundPlaylist_NextTitle(SoundPlaylist *self);
+CC_THISCALL void S4R_SoundPlaylist_SeekFromStreamInfo(SoundPlaylist *self);
 
 namespace {
 
@@ -210,6 +220,16 @@ const DllHook kSoundEngineHooks[] = {
     {0x19002C2B, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_SoundPlaylist_SetField28, "SoundEngine::SoundPlaylist::SetField28"},
     {0x19002C39, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_SoundPlaylist_SetStream, "SoundEngine::SoundPlaylist::SetStream"},
     {0x19002C43, {0x8B, 0x44, 0x24, 0x04, 0x3B}, (void *)S4R_SoundPlaylist_GetItemValue, "SoundEngine::SoundPlaylist::GetItemValue"},
+    {0x19001611, {0x8B, 0x0D, 0x64, 0x72, 0x00}, (void *)S4R_SoundEngineCore_StreamEndCallback, "SoundEngine::SoundEngineCore::StreamEndCallback"},
+    {0x19002602, {0x55, 0x8B, 0xEC, 0x51, 0x51}, (void *)S4R_SoundEngineCore_StartQueued, "SoundEngine::SoundEngineCore::StartQueued"},
+    {0x19002709, {0x55, 0x8B, 0xEC, 0x51, 0x53}, (void *)S4R_SoundEngineCore_OnStreamFinished, "SoundEngine::SoundEngineCore::OnStreamFinished"},
+    {0x1900250E, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_SoundEngineCore_PlayQueueEntry, "SoundEngine::SoundEngineCore::PlayQueueEntry"},
+    {0x19001E8E, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_SoundEngineCore_Fade, "SoundEngine::SoundEngineCore::Fade"},
+    {0x19001FA3, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_SoundEngineCore_UpdateFades, "SoundEngine::SoundEngineCore::UpdateFades"},
+    {0x19002A84, {0x56, 0x8B, 0xF1, 0xE8, 0x8E}, (void *)S4R_SoundPlaylist_Init, "SoundEngine::SoundPlaylist::Init"},
+    {0x19002B1A, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)S4R_SoundPlaylist_Clear, "SoundEngine::SoundPlaylist::Clear"},
+    {0x19002B60, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_SoundPlaylist_NextTitle, "SoundEngine::SoundPlaylist::NextTitle"},
+    {0x19002C5C, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_SoundPlaylist_SeekFromStreamInfo, "SoundEngine::SoundPlaylist::SeekFromStreamInfo"},
 };
 
 } // namespace

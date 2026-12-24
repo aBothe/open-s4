@@ -20,7 +20,7 @@ void FreeNode(TSparseMapU8::Node *node)
         /* 0x4036E0 (thiscall, two stack arguments: perChunk 0x10, debug 0; ret 8) */
         S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
-        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
+        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
     }
     TSparseMapU8::Nodes().FreeBlock(node);
 }
@@ -34,7 +34,7 @@ BlockPool &SparsePool()
     if ((guard & 1) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A34520) = static_cast<uint8_t>(guard | 1);
         S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
-        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
+        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
     }
     return TSparseMapU8::Nodes();
 }
@@ -236,6 +236,20 @@ void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+/* 0x4036C0 (cdecl, no arguments; ret 0; eax = the result of the pool's ReleaseChunks, 0): the atexit dtor of the node pool at
+ * 0xA34540. The original is "mov ecx, 0xA34540; jmp 0x588870", so it is the pool's ReleaseChunks with the pool as this. */
+int32_t util::TSparseMapU8::ReleaseNodesAtExit()
+{
+    return Nodes().ReleaseChunks();
+}
+
+int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit()
+{
+    const int32_t r = util::TSparseMapU8::ReleaseNodesAtExit();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 /* 0x4036B0 (stdcall, two stack arguments; ret 8): a no-op (the bucket growth calls it and it does nothing). */

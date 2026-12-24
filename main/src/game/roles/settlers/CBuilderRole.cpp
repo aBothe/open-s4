@@ -40,7 +40,7 @@ using game::simulation::CObjectList;
 
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
+#define CallRtDynamicCast(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
 
@@ -239,7 +239,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         void *manager = ManagerOf(target);
-        void *cast = ORIG_RTDYNAMICCAST(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
+        void *cast = CallRtDynamicCast(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
         if (cast != 0)
             reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(cast)->DecrementCountersOf(settler->id);
     }

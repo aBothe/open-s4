@@ -1,0 +1,213 @@
+/*
+ * BBSupportHooks.cpp - installs the rebuilt functions of BB_Support.dll (engine::bbsupport). kHooks is the table: each entry is
+ * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. Every entry is 5 bytes or longer and was checked
+ * against the disassembly of BB_Support.dll (calling convention, ret N, stored values, return values).
+ * Not hooked (see the report of the port): BBSupportActivateDbgReportHook (1 byte), the SEH and DbgHelp functions, the CBBFileException
+ * constructor 0x180016CF (SEH frame) and the CBBSupportLogFile functions listed in its header, the trace printing 0x180038E5 and
+ * SmartOpenTraceFile 0x18003643, and the 4-byte functions Cause (0x180010F7) and FileName (0x180010FB).
+ */
+#include "msvc6.h"
+#include "engine/DllHook.hpp"
+#include "engine/DllHooks.hpp"
+#include "engine/bbsupport/RebuiltBBSupport.hpp"
+#include "engine/bbsupport/CBBException.hpp"
+#include "engine/bbsupport/CBBMemoryException.hpp"
+#include "engine/bbsupport/CBBFileException.hpp"
+#include "engine/bbsupport/CBBSupportLogFile.hpp"
+#include "engine/bbsupport/BBSupportHooks.hpp"
+#include "engine/bbsupport/BBSupportImports.hpp"
+
+/* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
+namespace {
+
+using engine::bbsupport::CBBException;
+using engine::bbsupport::CBBFileException;
+using engine::bbsupport::CBBMemoryException;
+using engine::bbsupport::CBBSupportLogFile;
+using engine::bbsupport::RebuiltBBSupport;
+
+/* 0x18001FCA: BBSupportDllVersion (stdcall, plain ret) */
+unsigned CC_STDCALL BBSupportHook_DllVersion() { return RebuiltBBSupport::DllVersion(); }
+/* 0x18001FD0: BBSupportDllVersionString (cdecl, plain ret) */
+const char *CC_CDECL BBSupportHook_DllVersionString() { return RebuiltBBSupport::DllVersionString(); }
+/* 0x1800168C: BBSupportWarningMessageBoxes (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_WarningMessageBoxes(uint8_t value) { RebuiltBBSupport::WarningMessageBoxes(value); }
+/* 0x18003A52: BBSupportReserveTraceLevel (stdcall, plain ret) */
+unsigned CC_STDCALL BBSupportHook_ReserveTraceLevel() { return RebuiltBBSupport::ReserveTraceLevel(); }
+/* 0x18003A7A: BBSupportEnableTraceLevel (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_EnableTraceLevel(unsigned level) { RebuiltBBSupport::EnableTraceLevel(level); }
+/* 0x18003AA0: BBSupportDisableTraceLevel (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_DisableTraceLevel(unsigned level) { RebuiltBBSupport::DisableTraceLevel(level); }
+
+/* 0x18001000: CBBException::CBBException() (thiscall, plain ret; eax = this) */
+CBBException *CC_THISCALL BBSupportHook_CBBException_Construct(CBBException *self) { return self->Construct(); }
+/* 0x18001009: CBBException::CBBException(const CBBException &) (thiscall, ret 4; eax = this) */
+CBBException *CC_THISCALL BBSupportHook_CBBException_CopyConstruct(CBBException *self, const CBBException *src)
+{
+    return self->CopyConstruct(src);
+}
+/* 0x18001014: CBBException::operator= (thiscall, ret 4) */
+CBBException *CC_THISCALL BBSupportHook_CBBException_Assign(CBBException *self, const CBBException *src) { return self->Assign(src); }
+/* 0x18001698: CBBException::~CBBException() (thiscall, plain ret) */
+void CC_THISCALL BBSupportHook_CBBException_Destruct(CBBException *self) { self->Destruct(); }
+/* 0x1800169F: CBBException::GetErrorMessage (thiscall, ret 8) */
+bool CC_THISCALL BBSupportHook_CBBException_GetErrorMessage(CBBException *self, char *buffer, unsigned size)
+{
+    return self->GetErrorMessage(buffer, size);
+}
+
+/* 0x180016A4: CBBMemoryException::CBBMemoryException() (thiscall, plain ret; eax = this) */
+CBBMemoryException *CC_THISCALL BBSupportHook_CBBMemoryException_Construct(CBBMemoryException *self) { return self->Construct(); }
+/* 0x18001080: CBBMemoryException::CBBMemoryException(const CBBMemoryException &) (thiscall, ret 4; eax = this) */
+CBBMemoryException *CC_THISCALL BBSupportHook_CBBMemoryException_CopyConstruct(CBBMemoryException *self, const CBBMemoryException *src)
+{
+    return self->CopyConstruct(src);
+}
+/* 0x1800108B: CBBMemoryException::operator= (thiscall, ret 4) */
+CBBMemoryException *CC_THISCALL BBSupportHook_CBBMemoryException_Assign(CBBMemoryException *self, const CBBMemoryException *src)
+{
+    return self->Assign(src);
+}
+/* 0x180016AD: CBBMemoryException::~CBBMemoryException() (thiscall, plain ret) */
+void CC_THISCALL BBSupportHook_CBBMemoryException_Destruct(CBBMemoryException *self) { self->Destruct(); }
+
+/* 0x180016B8: CBBMemoryException::GetErrorMessage (thiscall, ret 8) */
+bool CC_THISCALL BBSupportHook_CBBMemoryException_GetErrorMessage(CBBMemoryException *self, char *buffer, unsigned size)
+{
+    return self->GetErrorMessage(buffer, size);
+}
+
+/* 0x180010FF: CBBFileException::CBBFileException(const CBBFileException &) (thiscall, ret 4; eax = this) */
+CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_CopyConstruct(CBBFileException *self, const CBBFileException *src)
+{
+    return self->CopyConstruct(src);
+}
+/* 0x18001129: CBBFileException::operator= (thiscall, ret 4) */
+CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_Assign(CBBFileException *self, const CBBFileException *src)
+{
+    return self->Assign(src);
+}
+/* 0x18001712: CBBFileException::~CBBFileException() body (thiscall, plain ret) */
+void CC_THISCALL BBSupportHook_CBBFileException_Destruct(CBBFileException *self) { self->Destruct(); }
+/* 0x1800171D: CBBFileException::GetErrorMessage (thiscall, ret 8) */
+bool CC_THISCALL BBSupportHook_CBBFileException_GetErrorMessage(CBBFileException *self, char *buffer, unsigned size)
+{
+    return self->GetErrorMessage(buffer, size);
+}
+
+/* 0x180011DA: CBBSupportLogFile copy constructor (thiscall, ret 4; eax = this) */
+CBBSupportLogFile *CC_THISCALL BBSupportHook_CBBSupportLogFile_CopyConstruct(CBBSupportLogFile *self, const CBBSupportLogFile *src)
+{
+    return self->CopyConstruct(src);
+}
+/* 0x18001210: CBBSupportLogFile::operator= (thiscall, ret 4) */
+CBBSupportLogFile *CC_THISCALL BBSupportHook_CBBSupportLogFile_Assign(CBBSupportLogFile *self, const CBBSupportLogFile *src)
+{
+    return self->Assign(src);
+}
+/* 0x18001791: CBBSupportLogFile default constructor (thiscall, plain ret; eax = this) */
+CBBSupportLogFile *CC_THISCALL BBSupportHook_CBBSupportLogFile_Construct(CBBSupportLogFile *self) { return self->Construct(); }
+/* 0x180017BE: CBBSupportLogFile destructor body (thiscall, plain ret) */
+void CC_THISCALL BBSupportHook_CBBSupportLogFile_Destruct(CBBSupportLogFile *self) { self->Destruct(); }
+/* 0x180017F4: SetName (stdcall, ret 8) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_SetName(CBBSupportLogFile *self, const char *name) { self->SetName(name); }
+/* 0x18001A72: Close (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_Close(CBBSupportLogFile *self) { self->Close(); }
+/* 0x18001A50: DeleteLogFile (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_DeleteLogFile(CBBSupportLogFile *self) { self->DeleteLogFile(); }
+/* 0x1800196B: Flush (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_Flush(CBBSupportLogFile *self) { self->Flush(); }
+/* 0x1800194A: EnsureNewLine (cdecl, plain ret) */
+void CC_CDECL BBSupportHook_CBBSupportLogFile_EnsureNewLine(CBBSupportLogFile *self) { self->EnsureNewLine(); }
+/* 0x180017CB: SetMode (stdcall, ret 8) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_SetMode(CBBSupportLogFile *self, int mode) { self->SetMode(mode); }
+/* 0x180018C4: Write (stdcall, ret 8) */
+void CC_STDCALL BBSupportHook_CBBSupportLogFile_Write(CBBSupportLogFile *self, const char *str) { self->Write(str); }
+
+/* 0x18001BCD: CopyBoundedString (stdcall, ret 0xC) */
+void CC_STDCALL BBSupportHook_CopyBoundedString(char *dst, const char *src, unsigned size)
+{
+    RebuiltBBSupport::CopyBoundedString(dst, src, size);
+}
+/* 0x18001B66: BBMalloc (stdcall, ret 4) */
+void *CC_STDCALL BBSupportHook_BBMalloc(unsigned size) { return RebuiltBBSupport::BBMalloc(size); }
+/* 0x18001B88: BBFree (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_BBFree(void *p) { RebuiltBBSupport::BBFree(p); }
+/* 0x18001B1D: out-of-memory helper, never returns (cdecl) */
+void CC_CDECL BBSupportHook_ThrowMemoryError(unsigned size) { RebuiltBBSupport::ThrowMemoryError(size); }
+/* 0x18001D7B: IsMemoryErrorModeSet (plain ret, al = bool) */
+bool CC_CDECL BBSupportHook_IsMemoryErrorModeSet() { return RebuiltBBSupport::IsMemoryErrorModeSet(); }
+/* 0x180021B0: SetErrorHandlingMode (stdcall, ret 4) */
+void CC_STDCALL BBSupportHook_SetErrorHandlingMode(int mode) { RebuiltBBSupport::SetErrorHandlingMode(mode); }
+/* 0x18003A12: TracePrintF (cdecl, plain ret, varargs) */
+void CC_CDECL BBSupportHook_TracePrintF(int level, const char *fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    RebuiltBBSupport::TracePrintV(level, fmt, args);
+    va_end(args);
+}
+/* 0x180038B5: GetTraceFilePath (stdcall, ret 8) */
+unsigned CC_STDCALL BBSupportHook_GetTraceFilePath(char *dst, unsigned size) { return RebuiltBBSupport::GetTraceFilePath(dst, size); }
+/* 0x1800361C: OpenTraceFile (stdcall, ret 8) */
+void CC_STDCALL BBSupportHook_OpenTraceFile(const char *first, const char *second)
+{
+    RebuiltBBSupport::OpenTraceFile(first, second);
+}
+
+/* the table of the hooks: the entry, its first 5 bytes, the replacement and the S4REBUILD_SKIP tag */
+const engine::DllHook kHooks[] = {
+    {0x18001FCA, {0xB8, 0x46, 0x01, 0x00, 0x00}, (void *)BBSupportHook_DllVersion, "BBSupport::BBSupportDllVersion"},
+    {0x18001FD0, {0xB8, 0x38, 0x52, 0x00, 0x18}, (void *)BBSupportHook_DllVersionString, "BBSupport::BBSupportDllVersionString"},
+    {0x1800168C, {0x8A, 0x44, 0x24, 0x04, 0xA2}, (void *)BBSupportHook_WarningMessageBoxes, "BBSupport::BBSupportWarningMessageBoxes"},
+    {0x18003A52, {0x83, 0x3D, 0x88, 0x7D, 0x00}, (void *)BBSupportHook_ReserveTraceLevel, "BBSupport::BBSupportReserveTraceLevel"},
+    {0x18003A7A, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_EnableTraceLevel, "BBSupport::BBSupportEnableTraceLevel"},
+    {0x18003AA0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_DisableTraceLevel, "BBSupport::BBSupportDisableTraceLevel"},
+    {0x18001000, {0x8B, 0xC1, 0xC7, 0x00, 0xD0}, (void *)BBSupportHook_CBBException_Construct, "BBSupport::CBBException::Construct"},
+    {0x18001009, {0x8B, 0xC1, 0xC7, 0x00, 0xD0}, (void *)BBSupportHook_CBBException_CopyConstruct, "BBSupport::CBBException::CopyConstruct"},
+    {0x18001014, {0x8B, 0xC1, 0xC2, 0x04, 0x00}, (void *)BBSupportHook_CBBException_Assign, "BBSupport::CBBException::operator="},
+    {0x18001698, {0xC7, 0x01, 0xD0, 0x51, 0x00}, (void *)BBSupportHook_CBBException_Destruct, "BBSupport::CBBException::Destruct"},
+    {0x1800169F, {0x32, 0xC0, 0xC2, 0x08, 0x00}, (void *)BBSupportHook_CBBException_GetErrorMessage, "BBSupport::CBBException::GetErrorMessage"},
+    {0x180016A4, {0x8B, 0xC1, 0xC7, 0x00, 0xDC}, (void *)BBSupportHook_CBBMemoryException_Construct, "BBSupport::CBBMemoryException::Construct"},
+    {0x18001080, {0x8B, 0xC1, 0xC7, 0x00, 0xDC}, (void *)BBSupportHook_CBBMemoryException_CopyConstruct, "BBSupport::CBBMemoryException::CopyConstruct"},
+    {0x1800108B, {0x8B, 0xC1, 0xC2, 0x04, 0x00}, (void *)BBSupportHook_CBBMemoryException_Assign, "BBSupport::CBBMemoryException::operator="},
+    {0x180016AD, {0xC7, 0x01, 0xDC, 0x51, 0x00}, (void *)BBSupportHook_CBBMemoryException_Destruct, "BBSupport::CBBMemoryException::Destruct"},
+    {0x180010FF, {0x8B, 0xC1, 0x56, 0x8B, 0x4C}, (void *)BBSupportHook_CBBFileException_CopyConstruct, "BBSupport::CBBFileException::CopyConstruct"},
+    {0x18001129, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)BBSupportHook_CBBFileException_Assign, "BBSupport::CBBFileException::operator="},
+    {0x18001712, {0xC7, 0x01, 0xE8, 0x51, 0x00}, (void *)BBSupportHook_CBBFileException_Destruct, "BBSupport::CBBFileException::Destruct"},
+    {0x1800171D, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)BBSupportHook_CBBFileException_GetErrorMessage, "BBSupport::CBBFileException::GetErrorMessage"},
+    {0x180016B8, {0xFF, 0x74, 0x24, 0x08, 0x68}, (void *)BBSupportHook_CBBMemoryException_GetErrorMessage, "BBSupport::CBBMemoryException::GetErrorMessage"},
+    {0x180011DA, {0x8B, 0xC1, 0x56, 0x8B, 0x4C}, (void *)BBSupportHook_CBBSupportLogFile_CopyConstruct, "BBSupport::CBBSupportLogFile::CopyConstruct"},
+    {0x18001210, {0x8B, 0xC1, 0x56, 0x8B, 0x4C}, (void *)BBSupportHook_CBBSupportLogFile_Assign, "BBSupport::CBBSupportLogFile::operator="},
+    {0x180017CB, {0x8B, 0x4C, 0x24, 0x04, 0x83}, (void *)BBSupportHook_CBBSupportLogFile_SetMode, "BBSupport::CBBSupportLogFile::SetMode"},
+    {0x18001791, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)BBSupportHook_CBBSupportLogFile_Construct, "BBSupport::CBBSupportLogFile::Construct"},
+    {0x180017BE, {0x51, 0xC7, 0x01, 0xF4, 0x51}, (void *)BBSupportHook_CBBSupportLogFile_Destruct, "BBSupport::CBBSupportLogFile::Destruct"},
+    {0x180017F4, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)BBSupportHook_CBBSupportLogFile_SetName, "BBSupport::CBBSupportLogFile::SetName"},
+    {0x18001A72, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)BBSupportHook_CBBSupportLogFile_Close, "BBSupport::CBBSupportLogFile::Close"},
+    {0x18001A50, {0x56, 0xFF, 0x15, 0x14, 0x50}, (void *)BBSupportHook_CBBSupportLogFile_DeleteLogFile, "BBSupport::CBBSupportLogFile::DeleteLogFile"},
+    {0x1800196B, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)BBSupportHook_CBBSupportLogFile_Flush, "BBSupport::CBBSupportLogFile::Flush"},
+    {0x1800194A, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)BBSupportHook_CBBSupportLogFile_EnsureNewLine, "BBSupport::CBBSupportLogFile::EnsureNewLine"},
+    {0x180018C4, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)BBSupportHook_CBBSupportLogFile_Write, "BBSupport::CBBSupportLogFile::Write"},
+    {0x18001BCD, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)BBSupportHook_CopyBoundedString, "BBSupport::CopyBoundedString"},
+    {0x18001B66, {0x56, 0xFF, 0x74, 0x24, 0x08}, (void *)BBSupportHook_BBMalloc, "BBSupport::BBMalloc"},
+    {0x18001B88, {0x83, 0x7C, 0x24, 0x04, 0x00}, (void *)BBSupportHook_BBFree, "BBSupport::BBFree"},
+    {0x18001B1D, {0x55, 0x8B, 0xEC, 0xE8, 0x28}, (void *)BBSupportHook_ThrowMemoryError, "BBSupport::ThrowMemoryError"},
+    {0x18001D7B, {0x83, 0x3D, 0x34, 0x7B, 0x00}, (void *)BBSupportHook_IsMemoryErrorModeSet, "BBSupport::IsMemoryErrorModeSet"},
+    {0x180021B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)BBSupportHook_SetErrorHandlingMode, "BBSupport::SetErrorHandlingMode"},
+    {0x18003A12, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)BBSupportHook_TracePrintF, "BBSupport::TracePrintF"},
+    {0x180038B5, {0xA1, 0x88, 0x7D, 0x00, 0x18}, (void *)BBSupportHook_GetTraceFilePath, "BBSupport::GetTraceFilePath"},
+    {0x1800361C, {0x6A, 0xFF, 0xE8, 0x8D, 0xEB}, (void *)BBSupportHook_OpenTraceFile, "BBSupport::OpenTraceFile"},
+};
+
+} /* namespace */
+
+namespace engine {
+namespace bbsupport {
+
+void S4R_InstallBBSupportHooks()
+{
+    engine::InstallDllHooks("BB_Support.dll", 0x18000000, kHooks, sizeof kHooks / sizeof kHooks[0]);
+}
+
+} /* namespace bbsupport */
+} /* namespace engine */

@@ -41,8 +41,13 @@ public:
     /* 0x18401897 (thiscall, ret 4): operator= (no vtable change); returns this */
     RebuiltEventEngine *Assign(const RebuiltEventEngine *src);
 
-    /* 0x1840125D (stdcall, ret 4): the window procedure (the address 0x1840100A; its body is not ported) */
+    /* 0x1840125D (stdcall, ret 4): returns the address of the window procedure, 0x1840100A (WindowProcedure) */
     void *GetEventFunction() const;
+    /* 0x184014E8 (stdcall, ret 8): adds handle to the handle list (created on the first call); false for a null handle */
+    bool  RegisterHandle(void *handle);
+    /* 0x1840100A (stdcall, ret 0x10): the window procedure. Translates the message to an event type and sends it to the current
+     * engine (SendRawWindowEvent); DefWindowProcA when the event is not handled or the message is not translated. Static: no this. */
+    static int32_t WindowProcedure(void *hwnd, unsigned msg, unsigned wParam, unsigned lParam);
     /* 0x18401265 (stdcall, ret 8): OnEvent(ev) */
     bool  SendAMessage(CEvn_Event &ev);
     /* 0x18401275 (stdcall, ret 0x1C): fills the static CEvn_Logic (guard 0x184041DD) and calls OnEvent */

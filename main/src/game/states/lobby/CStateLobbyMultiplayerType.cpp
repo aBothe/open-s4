@@ -24,6 +24,7 @@
 #include "game/StateList.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
+#include "game/states/CStateMainMenu.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -118,7 +119,7 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     case MT_CMD_BACK:
-        ::game::CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
+        ::game::CGameStateHandler::PushStateInlined(&::game::states::menus::CStateMainMenu::Create, 0);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return true;
     default:

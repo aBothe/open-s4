@@ -24,6 +24,9 @@ class TSparseMapU8 {
 public:
     /* the node pool of every sparse map, at 0xA34540 (not yet initialised until the guard of 0x403670 is set) */
     static BlockPool &Nodes() { return *reinterpret_cast<BlockPool *>(0x00A34540); }
+    /* 0x4036C0 (cdecl, no arguments; ret 0): the atexit dtor of the node pool: the pool's ReleaseChunks (0x588870). It is registered
+     * with atexit (0x5B0204) by FreeNode and SparsePool (TSparseMapU8.cpp) when the pool is first initialised. */
+    static int32_t ReleaseNodesAtExit();
 
     struct Node {
         uint32_t key;      /* +0 */
@@ -72,5 +75,6 @@ uint8_t CC_THISCALL S4R_TSparseMapU8_LoadChunk(util::TSparseMapU8 *self, io::CMa
 void CC_THISCALL S4R_TSparseMapU8_ReleaseBuckets(util::TSparseMapU8 *self);                                  /* 0x4035F0 (ret 0) */
 void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint32_t flags);                /* 0x4035D0 (ret 4) */
 void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second);                                  /* 0x4036B0 (stdcall, two arguments; ret 8): a no-op */
+int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit();                                                     /* 0x4036C0 (cdecl, no arguments; ret 0) */
 
 #endif

@@ -1,0 +1,127 @@
+/*
+ * VideoEngineHooks.cpp - installs the rebuilt exports of VideoEngine.dll (engine::videoengine). kHooks is the table: each entry is
+ * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. The expected bytes were read from the file with pefile.
+ * The constructor (0x19401104) is not in the table: it installs an SEH frame (see RebuiltVideoEngine.hpp).
+ */
+#include "msvc6.h"
+#include "engine/DllHook.hpp"
+#include "engine/DllHooks.hpp"
+#include "engine/videoengine/RebuiltVideoEngine.hpp"
+#include "engine/videoengine/VideoEngineHooks.hpp"
+
+/* ---- the thunks: each keeps the calling convention and the ret N of its original entry ---- */
+namespace {
+
+using engine::videoengine::RebuiltVideoEngine;
+
+/* 0x194010FE: GetVideoInterfaceVersion (stdcall, ret 0) */
+unsigned CC_STDCALL VideoEngineHook_RebuiltVideoEngine_GetVideoInterfaceVersion()
+{
+    unsigned v = RebuiltVideoEngine::GetVideoInterfaceVersion();
+    S4R_NO_TAIL_JUMP();
+    return v;
+}
+/* 0x19401141: destructor (thiscall, ret 0) */
+void CC_THISCALL VideoEngineHook_RebuiltVideoEngine_Destruct(RebuiltVideoEngine *self)
+{
+    self->Destruct();
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x19401172: Init (stdcall, ret 8) */
+bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_Init(RebuiltVideoEngine *self, unsigned digitalDriver)
+{
+    bool ok = self->Init(digitalDriver);
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+/* 0x19401191: StartVideo (stdcall, ret 0x10) */
+bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_StartVideo(RebuiltVideoEngine *self, const char *file, unsigned width,
+                                                              unsigned height)
+{
+    bool ok = self->StartVideo(file, width, height);
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+/* 0x194011AB: StopVideo (stdcall, ret 4) */
+bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_StopVideo(RebuiltVideoEngine *self)
+{
+    bool ok = self->StopVideo();
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+/* 0x194011BB: GetVideoHeight (stdcall, ret 4) */
+int CC_STDCALL VideoEngineHook_RebuiltVideoEngine_GetVideoHeight(RebuiltVideoEngine *self)
+{
+    int h = self->GetVideoHeight();
+    S4R_NO_TAIL_JUMP();
+    return h;
+}
+/* 0x194011C9: GetVideoWidth (stdcall, ret 4) */
+int CC_STDCALL VideoEngineHook_RebuiltVideoEngine_GetVideoWidth(RebuiltVideoEngine *self)
+{
+    int w = self->GetVideoWidth();
+    S4R_NO_TAIL_JUMP();
+    return w;
+}
+/* 0x194011D7: RenderToSurface (stdcall, ret 0xC) */
+bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_RenderToSurface(RebuiltVideoEngine *self, uint16_t *surface, unsigned pitch)
+{
+    bool ok = self->RenderToSurface(surface, pitch);
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+/* 0x194011ED: Set_555_GfxMode (stdcall, ret 4) */
+void CC_STDCALL VideoEngineHook_RebuiltVideoEngine_Set_555_GfxMode(RebuiltVideoEngine *self)
+{
+    self->Set_555_GfxMode();
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x194011FB: Set_565_GfxMode (stdcall, ret 4) */
+void CC_STDCALL VideoEngineHook_RebuiltVideoEngine_Set_565_GfxMode(RebuiltVideoEngine *self)
+{
+    self->Set_565_GfxMode();
+    S4R_NO_TAIL_JUMP();
+}
+/* 0x19401209: IsReadyForNextFrame (stdcall, ret 4) */
+bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_IsReadyForNextFrame(RebuiltVideoEngine *self)
+{
+    bool ok = self->IsReadyForNextFrame();
+    S4R_NO_TAIL_JUMP();
+    return ok;
+}
+/* 0x19401217: operator= (thiscall, ret 4) */
+RebuiltVideoEngine *CC_THISCALL VideoEngineHook_RebuiltVideoEngine_Assign(RebuiltVideoEngine *self, const RebuiltVideoEngine *src)
+{
+    RebuiltVideoEngine *r = self->Assign(src);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+} /* namespace */
+
+namespace engine {
+namespace videoengine {
+
+/* the hook table; kHooks[] is constant data (no dynamic initialiser) */
+const engine::DllHook kHooks[] = {
+    {0x194010FE, {0xB8, 0x97, 0x00, 0x00, 0x00}, (void *)VideoEngineHook_RebuiltVideoEngine_GetVideoInterfaceVersion, "VideoEngine::RebuiltVideoEngine::GetVideoInterfaceVersion"},
+    {0x19401141, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_Destruct, "VideoEngine::RebuiltVideoEngine::Destruct"},
+    {0x19401172, {0x83, 0x7C, 0x24, 0x08, 0x00}, (void *)VideoEngineHook_RebuiltVideoEngine_Init, "VideoEngine::RebuiltVideoEngine::Init"},
+    {0x19401191, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)VideoEngineHook_RebuiltVideoEngine_StartVideo, "VideoEngine::RebuiltVideoEngine::StartVideo"},
+    {0x194011AB, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_StopVideo, "VideoEngine::RebuiltVideoEngine::StopVideo"},
+    {0x194011BB, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_GetVideoHeight, "VideoEngine::RebuiltVideoEngine::GetVideoHeight"},
+    {0x194011C9, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_GetVideoWidth, "VideoEngine::RebuiltVideoEngine::GetVideoWidth"},
+    {0x194011D7, {0xFF, 0x74, 0x24, 0x0C, 0x8B}, (void *)VideoEngineHook_RebuiltVideoEngine_RenderToSurface, "VideoEngine::RebuiltVideoEngine::RenderToSurface"},
+    {0x194011ED, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_Set_555_GfxMode, "VideoEngine::RebuiltVideoEngine::Set_555_GfxMode"},
+    {0x194011FB, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_Set_565_GfxMode, "VideoEngine::RebuiltVideoEngine::Set_565_GfxMode"},
+    {0x19401209, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_IsReadyForNextFrame, "VideoEngine::RebuiltVideoEngine::IsReadyForNextFrame"},
+    {0x19401217, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)VideoEngineHook_RebuiltVideoEngine_Assign, "VideoEngine::RebuiltVideoEngine::Assign"},
+};
+
+void S4R_InstallVideoEngineHooks()
+{
+    engine::InstallDllHooks("VideoEngine.dll", 0x19400000, kHooks, sizeof kHooks / sizeof kHooks[0]);
+}
+
+} /* namespace videoengine */
+} /* namespace engine */

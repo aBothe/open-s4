@@ -59,7 +59,7 @@ public:
     static void AddWord(uint32_t index, uint32_t value);
 
     /* 0x51F1D0 (cdecl, two stack arguments: the record index, then the value; plain ret; name a guess): removes value from the
-       link list of the record at index (its words_ pointer in the record table at 0x9040F8), with RemoveEntry. */
+       link list of the record at index (its link pointer at +0x10 in the record table at 0x9040F8), with RemoveEntry. */
     static void RemoveFromRecord(uint32_t index, uint32_t value);
 
     /* 0x51EB50 (cdecl, one stack argument: the number of words; eax result; the name is a guess): the first index of a free run

@@ -71,6 +71,13 @@ void CC_STDCALL EventEngineHook_RebuiltEventEngine_SetTickPointer(RebuiltEventEn
 unsigned CC_STDCALL EventEngineHook_RebuiltEventEngine_GetCurrentTickCounter(RebuiltEventEngine *self) { return self->GetCurrentTickCounter(); }
 /* 0x18401842: IsEventEngineLocked (stdcall, ret 4) */
 bool CC_STDCALL EventEngineHook_RebuiltEventEngine_IsEventEngineLocked(RebuiltEventEngine *self) { return self->IsEventEngineLocked(); }
+/* 0x184014E8: RegisterHandle (stdcall, ret 8) */
+bool CC_STDCALL EventEngineHook_RebuiltEventEngine_RegisterHandle(RebuiltEventEngine *self, void *handle) { return self->RegisterHandle(handle); }
+/* 0x1840100A: the window procedure (stdcall, ret 0x10); no this, the engine is the current one */
+int32_t CC_STDCALL EventEngineHook_RebuiltEventEngine_WindowProcedure(void *hwnd, unsigned msg, unsigned wParam, unsigned lParam)
+{
+    return RebuiltEventEngine::WindowProcedure(hwnd, msg, wParam, lParam);
+}
 
 /* 0x1840176F: CEvn_Event::CEvn_Event() (thiscall, ret 0) */
 void CC_THISCALL EventEngineHook_CEvn_Event_ConstructDefault(CEvn_Event *self) { self->ConstructDefault(); }
@@ -170,6 +177,8 @@ const engine::DllHook kHooks[] = {
     {0x18401820, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_SetTickPointer, "EventEngine::RebuiltEventEngine::SetTickPointer"},
     {0x1840182E, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)EventEngineHook_RebuiltEventEngine_GetCurrentTickCounter, "EventEngine::RebuiltEventEngine::GetCurrentTickCounter"},
     {0x18401842, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)EventEngineHook_RebuiltEventEngine_IsEventEngineLocked, "EventEngine::RebuiltEventEngine::IsEventEngineLocked"},
+    {0x184014E8, {0xB8, 0x7E, 0x22, 0x40, 0x18}, (void *)EventEngineHook_RebuiltEventEngine_RegisterHandle, "EventEngine::RebuiltEventEngine::RegisterHandle"},
+    {0x1840100A, {0x51, 0x51, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_RebuiltEventEngine_WindowProcedure, "EventEngine::RebuiltEventEngine::WindowProcedure"},
     {0x1840184C, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_RebuiltEventEngine_CopyFrom, "EventEngine::RebuiltEventEngine::CopyFrom"},
     {0x18401897, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)EventEngineHook_RebuiltEventEngine_Assign, "EventEngine::RebuiltEventEngine::Assign"},
     {0x184016EE, {0xC7, 0x01, 0xA8, 0x30, 0x40}, (void *)EventEngineHook_CEvn_Event_Destruct, "EventEngine::CEvn_Event::Destruct"},

@@ -19,6 +19,8 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateLocalType.hpp"
 
 using config::CConfigManager;
 using engine::CEvn_Event;
@@ -183,11 +185,11 @@ bool CStateCampaign3X3::HandleEvent(const CEvn_Event *ev)
     case CMD_3X3_MISSION: {
         int campaign = ev->lParam == 0 ? 1 : ev->lParam == 1 ? 2 : ev->lParam == 2 ? 3 : 1;
         S4R_Log("campaign %d mission %d chosen", campaign, ev->wParam + 1);
-        CGameStateHandler::PushStateInlined(STATE_BRIEFING, (int)(ev->wParam << 16 | campaign));
+        CGameStateHandler::PushStateInlined(&::game::states::campaigns::CStateBriefing::Create, (int)(ev->wParam << 16 | campaign));
         break;
     }
     case CMD_3X3_BACK:
-        CGameStateHandler::PushStateInlined(STATE_LOCAL_TYPE, 0);
+        CGameStateHandler::PushStateInlined(&::game::states::campaigns::CStateLocalType::Create, 0);
         break;
     default:
         return false;

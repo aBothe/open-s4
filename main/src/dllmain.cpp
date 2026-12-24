@@ -537,6 +537,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "engine/eventengine/EventEngineHooks.hpp"
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
+#include "engine/videoengine/VideoEngineHooks.hpp"
+#include "engine/bbsupport/BBSupportHooks.hpp"
+#include "engine/mapaccess/MapAccessHooks.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -6195,6 +6198,15 @@ static const hooks::Hook kHooks[] = {
     /* wave: twentieth wave */
     {0x005015F0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DwordVector_Construct_5015F0, "util::DwordVector::Construct (0x5015F0; thiscall; ret 4; msvc6::Vector<T> empty constructor)"},
     {0x00501660, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIDarkTribe_NodeList_Construct_501660, "game::ai::darktribe::CAIDarkTribe::NodeList::Construct (0x501660; thiscall; ret 4)"},
+    {0x004E3910, {0x55, 0x8B, 0xEC, 0x51, 0xC7}, (void *)S4R_CpuProbe_ReadCmosSeconds, "CpuProbe::ReadCmosSeconds (0x4E3910)"},
+    {0x004036C0, {0xB9, 0x40, 0x45, 0xA3, 0x00}, (void *)S4R_TSparseMapU8_ReleaseNodesAtExit, "util::TSparseMapU8::ReleaseNodesAtExit (0x4036C0)"},
+    {0x004F71C0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CEcoManager_TableByteCF9, "game::ecosector::CEcoManager::TableByteCF9 (0x4F71C0)"},
+    {0x004F71F0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CEcoManager_TableByteE98, "game::ecosector::CEcoManager::TableByteE98 (0x4F71F0)"},
+    {0x0047BB20, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CCatapultMixin_CallSlot2, "game::simulation::CCatapultMixin::CallSlot2 (0x47BB20)"},
+    {0x0047BB30, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CCatapultMixin_Callback1, "game::simulation::CCatapultMixin::Callback1 (0x47BB30)"},
+    {0x00466C70, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CFerryShip_CompactEntries, "game::simulation::CFerryShip::CompactEntries (0x466C70)"},
+    {0x0047B630, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CCatapultMixin_TargetFilter, "game::simulation::CCatapultMixin::TargetFilter (0x47B630)"},
+    {0x0047D450, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CCatapultMixin_InRange, "game::simulation::CCatapultMixin::InRange (0x47D450)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
@@ -6464,6 +6476,9 @@ static void InstallHooks()
     engine::eventengine::S4R_InstallEventEngineHooks();
     S4R_InstallGuiEngineHooks();
     S4R_InstallSoundEngineHooks();
+    engine::videoengine::S4R_InstallVideoEngineHooks();
+    engine::bbsupport::S4R_InstallBBSupportHooks();
+    engine::mapaccess::S4R_InstallMapAccessHooks();
     InstallCallerTraps();
     if (g_trapping)
         S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);

@@ -165,6 +165,29 @@ uint32_t CpuProbe::DivFlagProbe()
     return result;
 }
 
+/* 0x4E3910 (cdecl, no arguments; ret 0; eax = the byte read, the upper bits zero): the CMOS register 0 (the seconds). The
+ * index 0 goes to port 0x70 and the value comes from port 0x71; the original clears eax first, so only the low byte is set. */
+uint32_t CpuProbe::ReadCmosSeconds()
+{
+    uint32_t value;
+    __asm__ __volatile__(
+        "xorl %%eax, %%eax\n\t"
+        "outb %%al, $0x70\n\t"
+        "xorl %%eax, %%eax\n\t"
+        "inb $0x71, %%al\n\t"
+        : "=a"(value)
+        :
+        : "cc", "memory");
+    return value;
+}
+
+uint32_t CC_CDECL S4R_CpuProbe_ReadCmosSeconds()
+{
+    const uint32_t r = CpuProbe::ReadCmosSeconds();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 uint16_t CC_CDECL S4R_CpuProbe_AcFlagProbe()
 {
     const uint16_t r = CpuProbe::AcFlagProbe();
@@ -439,14 +462,11 @@ uint32_t *CpuProbe::CmosSpeed(uint32_t *out)
     if (prio != 0x7fffffff)
         SetThreadPriority(thread, prio + 1);
 
-    /* 0x4E3910 reads the CMOS seconds (port 0x70 index 0, then port 0x71); cdecl, no arguments */
-    typedef uint32_t(CC_CDECL * CmosSecondsFn)();
-    const CmosSecondsFn readSeconds = reinterpret_cast<CmosSecondsFn>(0x004E3910);
 
-    const uint32_t s0 = readSeconds();
+    const uint32_t s0 = CpuProbe::ReadCmosSeconds();
     uint32_t s1;
     do {
-        s1 = readSeconds();
+        s1 = CpuProbe::ReadCmosSeconds();
     } while (CmosStep(s1, s0) == 0);
 
     uint32_t aHigh;
@@ -455,7 +475,7 @@ uint32_t *CpuProbe::CmosSpeed(uint32_t *out)
 
     uint32_t s2;
     do {
-        s2 = readSeconds();
+        s2 = CpuProbe::ReadCmosSeconds();
     } while (CmosStep(s2, s1) == 0);
 
     uint32_t bHigh;

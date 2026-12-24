@@ -187,7 +187,7 @@ uint32_t CC_THISCALL S4R_CTiling_PositionOfEcoSector(game::map::CTiling *self, i
 /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): the global at 0x009A40FC */
 int32_t game::map::CTiling::ReturnGlobal9A40FC()
 {
-    return GAME_VAR(int32_t, kBlockEntryTotal);
+    return BlockEntryTotal();
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self)
@@ -214,7 +214,7 @@ int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unu
 /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
 int32_t game::map::CTiling::ReturnGlobalDifference()
 {
-    return GAME_VAR(int32_t, kGridCellCount) - GAME_VAR(int32_t, kBlockEntryTotal);
+    return GridCellCount() - BlockEntryTotal();
 }
 
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
@@ -227,7 +227,7 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
 /* 0x522F00 (virtual slot 12; no arguments): see the header */
 int32_t game::map::CTiling::ReturnGlobalAtLeastOne()
 {
-    const int32_t value = GAME_VAR(int32_t, kGridCellCount);
+    const int32_t value = GridCellCount();
     return value > 0 ? value : 1;
 }
 
@@ -268,7 +268,7 @@ int32_t CC_THISCALL S4R_CTiling_ReadGlobalTable9A4100(game::map::CTiling *self, 
 /* 0x51F600 (cdecl, no arguments, ret 0): see the header */
 void game::map::CTiling::ClearEdgeFlagsOnGrid()
 {
-    const int32_t count = GAME_VAR(int32_t, kGridWidth) * GAME_VAR(int32_t, kGridWidth);
+    const int32_t count = GridWidth() * GridWidth();
     uint8_t *const cells = GAME_VAR(uint8_t *, kCellRecords);
     for (int32_t i = 0; i < count; ++i)
         cells[4 * i + 3] &= 0x7F;
@@ -296,9 +296,9 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlagsAround(int32_t x, int32_t y)
 /* 0x522660 (thiscall, no arguments, ret 0; vtable slot 1): see the header. The fog object's slot 3 takes no arguments. */
 void game::map::CTiling::ResetTables()
 {
-    if (GAME_VAR(uint32_t, kIsActive) == 0)
+    if (IsActive() == 0)
         return;
-    GAME_VAR(uint32_t, kIsActive) = 0;
+    IsActive() = 0;
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
     reinterpret_cast<Fn>(VFUNC(fog, 3))(fog);
@@ -343,7 +343,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     CountSectors(static_cast<uint8_t>(sectorFlag));
     RebuildBlockTables();
     UpdateEdgeFlagsForBlocks();
-    GAME_VAR(uint32_t, kIsActive) = 1;
+    IsActive() = 1;
 }
 
 void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
@@ -355,7 +355,7 @@ void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void 
 /* 0x5226A0 (thiscall, no arguments, ret 0; vtable slot 2): see the header. The fog object's slot 5 takes no arguments. */
 void game::map::CTiling::Tick()
 {
-    if (GAME_VAR(uint32_t, kIsActive) != 0)
+    if (IsActive() != 0)
         CompactWordPool(0x10);
     game::map::CFogging *const fog = game::map::CFogging::Current();
     typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
@@ -393,16 +393,16 @@ void game::map::CTiling::CompactWordPool(int32_t budget)
         return;
     int32_t counter = budget - 1;
     for (;;) {
-        int32_t top = GAME_VAR(int32_t, kWordPoolTop);
+        int32_t top = WordPoolTop();
         while (PoolHigh(top - 2) == 0xFF)
             top -= 2;
-        GAME_VAR(int32_t, kWordPoolTop) = top;
+        WordPoolTop() = top;
         if (top <= 2)
             return;
-        int32_t first = GAME_VAR(int32_t, kWordPoolFirstFree);
+        int32_t first = WordPoolFirstFree();
         while (PoolHigh(first) < 0xFE)
             first += 2;
-        GAME_VAR(int32_t, kWordPoolFirstFree) = first;
+        WordPoolFirstFree() = first;
         if (first >= top)
             return;
         int32_t record = top - 2;
@@ -416,8 +416,8 @@ void game::map::CTiling::CompactWordPool(int32_t budget)
             break; /* the free run at F is too short: pass 2 */
         const int32_t moved = static_cast<int32_t>(
             game::map::TileRecord::CopyWordBlock(static_cast<uint32_t>(first), static_cast<uint32_t>(record)));
-        GAME_VAR(int32_t, kWordPoolFirstFree) = GAME_VAR(int32_t, kWordPoolFirstFree) + moved;
-        GAME_VAR(int32_t, kWordPoolTop) = GAME_VAR(int32_t, kWordPoolTop) - moved;
+        WordPoolFirstFree() = WordPoolFirstFree() + moved;
+        WordPoolTop() = WordPoolTop() - moved;
         const int32_t current = counter;
         counter = current - 1;
         if (current < 0)
@@ -429,23 +429,23 @@ void game::map::CTiling::CompactWordPool(int32_t budget)
         return;
     int32_t remaining = counter - 1;
     for (;;) {
-        int32_t top = GAME_VAR(int32_t, kWordPoolTop);
+        int32_t top = WordPoolTop();
         while (PoolHigh(top - 2) == 0xFF)
             top -= 2;
-        GAME_VAR(int32_t, kWordPoolTop) = top;
+        WordPoolTop() = top;
         if (top <= 2)
             return;
-        int32_t first = GAME_VAR(int32_t, kWordPoolFirstFree);
+        int32_t first = WordPoolFirstFree();
         while (PoolHigh(first) < 0xFE)
             first += 2;
-        GAME_VAR(int32_t, kWordPoolFirstFree) = first;
+        WordPoolFirstFree() = first;
         if (first >= top)
             return;
         int32_t used = first;
         while (PoolHigh(used) == 0xFF)
             used += 2;
         const uint32_t moved = game::map::TileRecord::CopyWordBlock(static_cast<uint32_t>(first), static_cast<uint32_t>(used));
-        GAME_VAR(int32_t, kWordPoolFirstFree) = GAME_VAR(int32_t, kWordPoolFirstFree) + static_cast<int32_t>(moved);
+        WordPoolFirstFree() = WordPoolFirstFree() + static_cast<int32_t>(moved);
         const int32_t current = remaining;
         remaining = current - 1;
         if (current < 0)
@@ -462,9 +462,9 @@ void CC_CDECL S4R_CTiling_CompactWordPool(int32_t budget)
 /* 0x51F4F0 (cdecl, no arguments, ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
 void game::map::CTiling::ClearGlobalWords()
 {
-    if (GAME_VAR(uint32_t, kGeometrySet) == 0)
+    if (GeometrySet() == 0)
         return;
-    GAME_VAR(uint32_t, kGeometrySet) = 0;
+    GeometrySet() = 0;
     GAME_VAR(uint32_t, kGridWidth) = 0;
     GAME_VAR(uint32_t, kGridCellCount) = 0;
     GAME_VAR(uint32_t, kCellRecords) = 0;
@@ -479,7 +479,7 @@ void CC_CDECL S4R_CTiling_ClearGlobalWords()
 /* 0x520270 (cdecl, no arguments, ret 0): see the header. The width is the dword at 0x9A4134, the grid 0x9A4140 (one byte per cell). */
 void game::map::CTiling::SetBorderFlags()
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     uint8_t *const flags = GAME_VAR(uint8_t *, kCellFlags);
     for (int32_t i = 0; i < width; ++i)
         flags[i] |= 1;                                   /* row 0 */
@@ -537,7 +537,7 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y)
    the second (y). */
 void game::map::CTiling::UpdateEdgeFlagsForBlocks()
 {
-    const int32_t blocks = GAME_VAR(int32_t, kGridWidth) >> 4;
+    const int32_t blocks = GridWidth() >> 4;
     if (blocks <= 0)
         return;
     const uint8_t *const table = reinterpret_cast<const uint8_t *>(kBlockOwnerBits);
@@ -561,8 +561,8 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks()
 void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *extra)
 {
     ClearGlobalWords();
-    GAME_VAR(int32_t, kGridWidth) = width;
-    GAME_VAR(int32_t, kGridCellCount) = width * width;
+    GridWidth() = width;
+    GridCellCount() = width * width;
     GAME_VAR(void *, kCellRecords) = cells;
     GAME_VAR(void *, kCellFlags) = flags;
     GAME_VAR(void *, kCellExtra) = extra;
@@ -730,7 +730,7 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
     ResetBlockTable(reinterpret_cast<void *>(0x00841D30));
     const int32_t count = GAME_VAR(int32_t, kTileCount);
     EcoSectorCells::MarkAllUnused();
-    GAME_VAR(uint32_t, kNextEcoSectorId) = 0;
+    NextEcoSectorId() = 0;
     EcoSectorRecordCache::Clear();
     if (count < 10) {
         return;
@@ -758,8 +758,8 @@ void game::map::CTiling::RebuildSectors(uint8_t useManager)
             if (useManager != 0) {
                 id = static_cast<uint32_t>(S4R_CEcoSectorManager_AddSectorWrap(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
             } else {
-                GAME_VAR(uint32_t, kNextEcoSectorId) += 1;
-                id = GAME_VAR(uint32_t, kNextEcoSectorId);
+                NextEcoSectorId() += 1;
+                id = NextEcoSectorId();
             }
             EcoSectorCells::At(id).SetCellCount(0);
             RelabelEcoSector(i, id);
@@ -829,8 +829,8 @@ void game::map::CTiling::RebuildFreeList()
     } while (off <= 0x9FFD8u);
     GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * prevId) = 0x7FFF;
     GAME_VAR(uint32_t, kUsedTileCount) = used;
-    GAME_VAR(uint32_t, kTileCount) = last;
-    GAME_VAR(uint32_t, kLastFreeTile) = prevId;
+    TileCount() = last;
+    LastFreeTile() = prevId;
     GAME_VAR(uint32_t, 0x009A40EC) = 0;
 }
 
@@ -910,10 +910,10 @@ void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile)
 /* 0x51E790 (see the header) */
 uint32_t game::map::CTiling::AllocRecord()
 {
-    if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
+    if (UsedTileCount() >= 0x7FF5) {
         S4R_Trace(reinterpret_cast<const char *>(0x00660740u));
         RebuildFreeList();
-        if (GAME_VAR(int32_t, kUsedTileCount) >= 0x7FF5) {
+        if (UsedTileCount() >= 0x7FF5) {
             if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
                 __asm__ __volatile__("int3");
@@ -921,11 +921,11 @@ uint32_t game::map::CTiling::AllocRecord()
             return 0;
         }
     }
-    uint32_t idx = GAME_VAR(uint32_t, kNextFreeTile);
+    uint32_t idx = NextFreeTile();
     if (idx - 10u > 0x7FF4u) {
         S4R_Trace(reinterpret_cast<const char *>(0x00660690u));
         RebuildFreeList();
-        idx = GAME_VAR(uint32_t, kNextFreeTile);
+        idx = NextFreeTile();
         if (idx - 10u > 0x7FF4u) {
             if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
@@ -934,13 +934,13 @@ uint32_t game::map::CTiling::AllocRecord()
             return 0;
         }
     }
-    const uint32_t next = GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * idx);
+    const uint32_t next = TileRecord::At(idx).RawPosition();
     GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * next) = 9;
-    GAME_VAR(uint32_t, kNextFreeTile) = next;
-    GAME_VAR(uint32_t, kTileRecords + 20u * idx) = 0;
-    GAME_VAR(int32_t, kUsedTileCount) = GAME_VAR(int32_t, kUsedTileCount) + 1;
+    NextFreeTile() = next;
+    TileRecord::At(idx).SetFlags(0);
+    UsedTileCount() = UsedTileCount() + 1;
     if (static_cast<int32_t>(idx) > GAME_VAR(int32_t, kTileCount)) {
-        GAME_VAR(uint32_t, kTileCount) = idx;
+        TileCount() = idx;
     }
     return idx;
 }
@@ -996,7 +996,7 @@ uint32_t game::map::CTiling::CreateTile(uint32_t flags, MapPosition pos)
     TileRecord &record = TileRecord::At(index);
     record.SetFlags(flags);
     record.SetPosition(pos);
-    record.SetWords(TileRecord::WordPool());
+    record.SetLinks(reinterpret_cast<uint8_t *>(TileRecord::WordPool()));
     record.ClearSectors();
     LinkTile(static_cast<int32_t>(index));
     const uint32_t owner = flags & 0xFu;
@@ -1019,7 +1019,7 @@ uint32_t game::map::CTiling::CopyTile(uint32_t source)
     const uint32_t index = AllocRecord();
     TileRecord &record = TileRecord::At(index);
     record = TileRecord::At(source);
-    record.SetWords(TileRecord::WordPool());
+    record.SetLinks(reinterpret_cast<uint8_t *>(TileRecord::WordPool()));
     record.SetFlags(record.Flags() & 0xFFC01FFFu);
     LinkTile(static_cast<int32_t>(index));
     return index;
@@ -1146,22 +1146,22 @@ void game::map::CTiling::FreeRecord(uint32_t index)
         ClearOwnerBits(record.Position(), owner);
     }
     record.SetFlags(0xFFFFFFFFu);
-    const uint32_t oldHead = GAME_VAR(uint32_t, kNextFreeTile);
-    GAME_VAR(uint32_t, kNextFreeTile) = index;
+    const uint32_t oldHead = NextFreeTile();
+    NextFreeTile() = index;
     GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * index) = 9;
     GAME_VAR(uint32_t, (kTileRecords + 8) + 20u * index) = oldHead;
     GAME_VAR(uint32_t, (kTileRecords + 4) + 20u * oldHead) = index;
-    const int32_t count = GAME_VAR(int32_t, kUsedTileCount) - 1;
-    GAME_VAR(int32_t, kUsedTileCount) = count;
+    const int32_t count = UsedTileCount() - 1;
+    UsedTileCount() = count;
     if (count < 0) {
         RebuildFreeList();
     }
-    if (GAME_VAR(uint32_t, kTileCount) == index) {
+    if (TileCount() == index) {
         uint32_t top = index - 1u;
         while (TileRecord::At(top).Flags() == 0xFFFFFFFFu) {
             --top;
         }
-        GAME_VAR(uint32_t, kTileCount) = top;
+        TileCount() = top;
     }
 }
 
@@ -1198,9 +1198,9 @@ void CC_CDECL S4R_CTiling_RelinkTiles()
 /* 0x51E570 (see the header) */
 uint32_t game::map::CTiling::ReserveTiles(int32_t delta)
 {
-    const uint32_t old = GAME_VAR(uint32_t, kTileCount);
-    GAME_VAR(int32_t, kUsedTileCount) += delta;
-    GAME_VAR(uint32_t, kTileCount) = old + (uint32_t)delta;
+    const uint32_t old = TileCount();
+    UsedTileCount() += delta;
+    TileCount() = old + (uint32_t)delta;
     return old + 1;
 }
 
@@ -1216,7 +1216,7 @@ uint32_t game::map::CTiling::FindNeighbour(uint32_t pos, int32_t value, uint32_t
     const int32_t x = (int32_t)(pos & 0xFFFF);
     const int32_t y = (int32_t)pos >> 16;
     const uint16_t *grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4 * index);
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     if ((uint32_t)grid[y * width + x] == (uint32_t)value) {
         return pos;
     }
@@ -1253,9 +1253,9 @@ void game::map::CTiling::BuildBlocks()
     for (uint32_t i = 0; i < 0x420; ++i) {
         GAME_VAR(int32_t, 0x0086AD7Cu + 4u * i) = 0;
     }
-    GAME_VAR(int32_t, kBlockEntryTotal) = 0;
+    BlockEntryTotal() = 0;
 
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     if (width > 0) {
         game::map::CTilingBlock *block = game::map::CTilingBlock::Instance();
         for (int32_t y = 0; y < width; y += 16) {
@@ -1265,7 +1265,7 @@ void game::map::CTiling::BuildBlocks()
                 game::map::CTilingBlock::LabelComponents();
                 game::map::CTilingBlock::Publish(0);
                 const int32_t n = GAME_VAR(int32_t, 0x008348C8u);
-                GAME_VAR(int32_t, kBlockEntryTotal) += n;
+                BlockEntryTotal() += n;
                 GAME_VAR(uint8_t, 0x0086ADBCu + static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
                 if (n != 0x100) {
                     block->BuildFlagged(x, y);
@@ -1281,7 +1281,7 @@ void game::map::CTiling::BuildBlocks()
     const int32_t cells = width * width;
     const uint16_t *ids = GAME_VAR(const uint16_t *, kTileIdGrids);
     for (int32_t i = 0; i < cells; ++i) {
-        const uint32_t flags = GAME_VAR(uint32_t, kTileRecords + 20u * ids[i]);
+        const uint32_t flags = TileRecord::At(ids[i]).Flags();
         if (flags & 0x10000000u) {
             GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * (flags & 0xFu)) += 1;
         }
@@ -1299,10 +1299,10 @@ void game::map::CTiling::FlushPendingRecord()
     if (GAME_VAR(uint32_t, 0x008F3E08u) == 0) {
         return;
     }
-    const uint32_t count = GAME_VAR(uint32_t, kTileCount);
+    const uint32_t count = TileCount();
     if (count == GAME_VAR(uint32_t, kUsedTileCount) + 9u) {
         const uint32_t next = count + 1;
-        GAME_VAR(uint32_t, kNextFreeTile) = next;
+        NextFreeTile() = next;
         GAME_VAR(int32_t, (kTileRecords + 4) + 20u * next) = 9;
         RelinkTiles();
     } else {
@@ -1347,11 +1347,11 @@ void game::map::CTiling::InitRecords(uint32_t tag)
     GAME_VAR(uint32_t, kUsedTileCount) = 0;
     GAME_VAR(uint32_t, 0x008F3E04u) = 0;
     GAME_VAR(uint32_t, 0x0083DB28u) = 0;
-    GAME_VAR(uint32_t, kNextFreeTile) = 10;
+    NextFreeTile() = 10;
     GAME_VAR(uint32_t, 0x009041C4u) = 9;
     GAME_VAR(uint32_t, 0x009A40D8u) = 0x7FFFu;
-    GAME_VAR(uint32_t, kLastFreeTile) = 0x7FFEu;
-    GAME_VAR(uint32_t, kTileCount) = 9;
+    LastFreeTile() = 0x7FFEu;
+    TileCount() = 9;
     GAME_VAR(uint32_t, 0x008F3E08u) = 1;
 }
 
@@ -1378,7 +1378,7 @@ void CC_CDECL S4R_CTiling_InitRecordsDefault()
 int32_t game::map::CTiling::ProbeEdgeCells(int32_t unused)
 {
     (void)unused;
-    return GAME_VAR(int32_t, kGridWidth) - 2;
+    return GridWidth() - 2;
 }
 
 int32_t CC_THISCALL S4R_CTiling_ProbeEdgeCells(game::map::CTiling *self, int32_t unused)
@@ -1427,7 +1427,7 @@ void game::map::CTiling::CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
         S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), static_cast<int>(eco), 0);
     }
 
-    if (GAME_VAR(uint32_t, kScanMatches) == 0) {
+    if (ScanMatches() == 0) {
         ReleaseCurrentSector();
         TileRecord::Release(tile); /* 0x51F270, rebuilt */
     } else {
@@ -1451,7 +1451,7 @@ void CC_STDCALL S4R_CTiling_CellLeavesTile(uint32_t pass, int32_t x, int32_t y)
 /* 0x5226C0 (thiscall, two arguments (x, y), ret 8; vtable slot 3). The helper 0x5227C0 is CellLeavesTile (stdcall). */
 void game::map::CTiling::ExcludeCellRing(int32_t x, int32_t y)
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
@@ -1478,7 +1478,7 @@ void CC_THISCALL S4R_CTiling_ExcludeCellRing(game::map::CTiling *self, int32_t x
 /* 0x522750 (thiscall, two arguments (x, y), ret 8; vtable slot 4). The ship word table 0xA094C8 is a pointer to uint16 words. */
 void game::map::CTiling::SetCellBit9(int32_t x, int32_t y)
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
@@ -1526,7 +1526,7 @@ void game::map::CTiling::CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t 
     }
     PlaceFlaggedTile(flags);
 
-    if (GAME_VAR(uint32_t, kPendingFlag) != 0) {
+    if (PendingFlag() != 0) {
         AssignPendingSector();
         if (tile == 0)
             return;
@@ -1534,7 +1534,7 @@ void game::map::CTiling::CellTakesFlaggedTile(uint32_t pass, int32_t x, int32_t 
         return;
     }
     if (tile != 0) {
-        const uint32_t eco = TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).EcoSector();
+        const uint32_t eco = TileRecord::At(PendingRecord()).EcoSector();
         if (eco != 0)
             GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(eco)) += 1;
         S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(eco));
@@ -1551,7 +1551,7 @@ void CC_STDCALL S4R_CTiling_CellTakesFlaggedTile(uint32_t pass, int32_t x, int32
 /* 0x5228D0 (thiscall, two arguments (x, y), ret 8; vtable slot 5). The helper 0x522A40 is CellTakesFlaggedTile (stdcall). */
 void game::map::CTiling::ClearExcludedCellRing(int32_t x, int32_t y)
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
@@ -1590,7 +1590,7 @@ void CC_THISCALL S4R_CTiling_ClearExcludedCellRing(game::map::CTiling *self, int
 /* 0x5229C0 (thiscall, two arguments (x, y), ret 8; vtable slot 6). */
 void game::map::CTiling::ClearCellBit9(int32_t x, int32_t y)
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     const uint32_t span = static_cast<uint32_t>(width - 4);
     if (!(static_cast<uint32_t>(x - 2) < span && static_cast<uint32_t>(y - 2) < span))
         return;
@@ -1622,7 +1622,7 @@ void game::map::CTiling::ReinitFromGlobals(int32_t unused)
     void *const extra = GAME_VAR(void *, kCellExtra);
     void *const table124 = GAME_VAR(void *, kTileIdGrids);
     void *const table128 = GAME_VAR(void *, kTileIdGrids + 4);
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     void *const cells = GAME_VAR(void *, kCellRecords);
     void *const flags = GAME_VAR(void *, kCellFlags);
     typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
@@ -1653,7 +1653,7 @@ void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t
  * The EH frame: none. The ecx of the caller is overwritten before any use, so it is not read here. */
 void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
 {
-    const uint32_t cell = static_cast<uint32_t>(GAME_VAR(int32_t, kGridWidth)) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint32_t cell = static_cast<uint32_t>(GridWidth()) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
     const uint16_t tile = GAME_VAR(uint16_t *, kTileIdGrids)[cell];
     TileRecord &record = TileRecord::At(tile);
     /* read before any call, as the original does: the low word of +4 (sector) and the owner (low nibble of the flags) */
@@ -1760,12 +1760,12 @@ void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x
 void game::map::CTiling::SplitOwnerEcoSectors(uint32_t owner)
 {
     uint32_t f[0x100];
-    if (GAME_VAR(int32_t, kRecordCount) < 0)
+    if (RecordCount() < 0)
         return;
     int32_t id = -1;
     int32_t esi = -1;
     uint32_t uniqueIndex = 16;
-    for (int32_t i = 0; i <= GAME_VAR(int32_t, kRecordCount); ++i) {
+    for (int32_t i = 0; i <= RecordCount(); ++i) {
         const uint32_t r = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
         if (TileRecord::At(r).OwningPlayer() != owner) {
             esi = -1;
@@ -1843,7 +1843,7 @@ void CC_CDECL S4R_CTiling_SplitOwnerEcoSectors(uint32_t owner)
    AddWord (0x51F100) runs with (index, replacement). The eax left at the ret is not read by the caller. The EH frame: none. */
 void game::map::CTiling::ReplaceOrAddLinkWord(uint32_t index, uint32_t value, uint32_t replacement)
 {
-    uint8_t *const list = GAME_VAR(uint8_t *, kTileRecords + 20u * index + 0x10);
+    uint8_t *const list = TileRecord::At(index).Links();
     if (!TileLinks::ReplaceEntry(list, value, static_cast<uint16_t>(replacement)))
         TileLinks::AddWord(index, replacement);
 }
@@ -1860,8 +1860,8 @@ void CC_CDECL S4R_CTiling_ReplaceOrAddLinkWord(uint32_t index, uint32_t value, u
 uint32_t game::map::CTiling::SetPendingRecord(uint32_t flags, uint32_t index, uint32_t flag)
 {
     GAME_VAR(uint32_t, kPendingFlags) = flags;
-    GAME_VAR(uint32_t, kPendingRecord) = index;
-    GAME_VAR(uint32_t, kPendingFlag) = flag & 0xFFu;
+    PendingRecord() = index;
+    PendingFlag() = flag & 0xFFu;
     return flags;
 }
 
@@ -1882,7 +1882,7 @@ uint32_t CC_CDECL S4R_CTiling_SetPendingRecord(uint32_t flags, uint32_t index, u
    ret is not read by the callers. The EH frame: none. */
 void game::map::CTiling::PlaceFlaggedTile(uint32_t flags)
 {
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    const int32_t count = RecordCount();
     bool found = false;
     uint32_t index = 0;
     for (int32_t k = 0; k <= count; ++k) {
@@ -1894,14 +1894,14 @@ void game::map::CTiling::PlaceFlaggedTile(uint32_t flags)
         }
     }
     if (found && index != 0) {
-        const uint32_t pass = GAME_VAR(uint32_t, kProbeIndex);
-        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        const uint32_t pass = ProbeIndex();
+        const uint32_t cell = ProbeCell();
         GAME_VAR(uint16_t *, kTileIdGrids + 4u * static_cast<uintptr_t>(pass))[cell] = static_cast<uint16_t>(index);
         SetPendingRecord(flags, index, 0u);
     } else {
-        index = CreateTile(flags, MapPosition(static_cast<int>(GAME_VAR(uint32_t, kProbePos))));
-        const uint32_t pass = GAME_VAR(uint32_t, kProbeIndex);
-        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        index = CreateTile(flags, MapPosition(static_cast<int>(ProbePos())));
+        const uint32_t pass = ProbeIndex();
+        const uint32_t cell = ProbeCell();
         GAME_VAR(uint16_t *, kTileIdGrids + 4u * static_cast<uintptr_t>(pass))[cell] = static_cast<uint16_t>(index);
         CreateTileLinks(index);
         SetPendingRecord(flags, index, 1u);
@@ -1931,7 +1931,7 @@ void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
 {
     if (owner == 0)
         return;
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    const int32_t count = RecordCount();
     bool found = false;
     uint32_t record = 0;
     for (int32_t k = 0; k <= count; ++k) {
@@ -1944,21 +1944,21 @@ void game::map::CTiling::PendingEcoSectorForOwner(uint32_t owner)
     }
     const uint32_t foundEco = found ? static_cast<uint32_t>(GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * record)) : 0u;
     if (foundEco != 0) {
-        const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+        const uint32_t pending = PendingRecord();
         GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(foundEco);
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(foundEco)) += 1;
-        const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+        const uint32_t cell = ProbeCell();
         S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(foundEco));
         MergeOwnerEcoSectors(owner, foundEco);
         return;
     }
     const uint32_t id = static_cast<uint32_t>(S4R_CEcoSectorManager_AddSectorWrap(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(owner)));
-    const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+    const uint32_t pending = PendingRecord();
     GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) = 0;
     GAME_VAR(uint16_t, (kTileRecords + 6) + 20u * static_cast<uintptr_t>(pending)) = static_cast<uint16_t>(id);
     if (id != 0)
         GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(id)) += 1;
-    const uint32_t cell = GAME_VAR(uint32_t, kProbeCell);
+    const uint32_t cell = ProbeCell();
     S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(id));
 }
 
@@ -1979,12 +1979,12 @@ void CC_CDECL S4R_CTiling_PendingEcoSectorForOwner(uint32_t owner)
  * eax, so no caller of that slot can depend on the value. No EH frame. */
 uint32_t game::map::CTiling::MergeOwnerEcoSectors(uint32_t owner, uint32_t ecoSector)
 {
-    const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
-    const int32_t initialCount = GAME_VAR(int32_t, kRecordCount);
+    const uint32_t pending = PendingRecord();
+    const int32_t initialCount = RecordCount();
     if (initialCount < 0)
         return static_cast<uint32_t>(initialCount);
     uint32_t eax = ecoSector;
-    for (int32_t k = 0; k <= GAME_VAR(int32_t, kRecordCount); ++k) {
+    for (int32_t k = 0; k <= RecordCount(); ++k) {
         const uint32_t entry = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(k));
         const TileRecord &record = TileRecord::At(entry);
         if (record.OwningPlayer() == owner && record.EcoSector() != eax)
@@ -2021,7 +2021,7 @@ uint32_t game::map::CTiling::FloodEcoSectorCells(uint32_t seed)
         if ((visitWord & bit) != 0)
             continue;
         visitWord |= bit;
-        const uint8_t *const links = reinterpret_cast<const uint8_t *>(TileRecord::At(tile).Words());
+        const uint8_t *const links = TileRecord::At(tile).Links();
         const uint32_t count = links[0];
         for (uint32_t i = 0; i < count; ++i) {
             const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
@@ -2056,7 +2056,7 @@ void game::map::CTiling::FloodFlagClass(uint32_t seed)
         if ((visitWord & bit) != 0)
             continue;
         visitWord |= bit;
-        const uint8_t *const links = reinterpret_cast<const uint8_t *>(TileRecord::At(tile).Words());
+        const uint8_t *const links = TileRecord::At(tile).Links();
         const uint32_t count = links[0];
         for (uint32_t i = 0; i < count; ++i) {
             const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * i);
@@ -2086,7 +2086,7 @@ uint32_t CC_CDECL S4R_CTiling_FloodEcoSectorCells(uint32_t seed)
    original's count is the width times two (lea ecx,[edi+edi]), not the cell count; this is a bug of the original, kept. */
 void game::map::CTiling::ResetOwnerGrid()
 {
-    const int32_t width = GAME_VAR(int32_t, kGridWidth);
+    const int32_t width = GridWidth();
     const int32_t count = width * width;
     uint16_t *const grid = GAME_VAR(uint16_t *, kTileIdGrids);
     for (int32_t i = 0; i < count; ++i) {
@@ -2107,10 +2107,10 @@ void CC_CDECL S4R_CTiling_ResetOwnerGrid()
    count + 1 entries, and not at all when the count is negative (the original's jl skips it). */
 void game::map::CTiling::ReleaseEcoSectorIfUnused()
 {
-    const uint32_t eco = TileRecord::At(GAME_VAR(uint32_t, kCurrentRecord)).EcoSector();
+    const uint32_t eco = TileRecord::At(CurrentRecord()).EcoSector();
     if (eco == 0)
         return;
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    const int32_t count = RecordCount();
     for (int32_t i = 0; i <= count; ++i) {
         const uint32_t tile = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
         if (TileRecord::At(tile).EcoSector() == eco)
@@ -2134,12 +2134,12 @@ void CC_CDECL S4R_CTiling_ReleaseEcoSectorIfUnused()
    manager removes it (RemoveSector, the forward 0x4A0C70) when ecoFree is set. */
 void game::map::CTiling::ReleaseCurrentSector()
 {
-    const TileRecord &current = TileRecord::At(GAME_VAR(uint32_t, kCurrentRecord));
+    const TileRecord &current = TileRecord::At(CurrentRecord());
     const uint16_t sector = current.Sector();
     const uint16_t eco = current.EcoSector();
     bool sectorFree = true;
-    bool ecoFree = GAME_VAR(uint32_t, kScanOwner) != 0;
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    bool ecoFree = ScanOwner() != 0;
+    const int32_t count = RecordCount();
     for (int32_t i = 0; i <= count; ++i) {
         const TileRecord &other = TileRecord::At(GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)));
         if (other.Sector() == sector)
@@ -2168,7 +2168,7 @@ void CC_CDECL S4R_CTiling_ReleaseCurrentSector()
    does. The EH frame: none. */
 int32_t game::map::CTiling::RelabelListSectors(uint32_t sector)
 {
-    for (int32_t i = 0; i <= GAME_VAR(int32_t, kRecordCount); ++i) {
+    for (int32_t i = 0; i <= RecordCount(); ++i) {
         const uint32_t record = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
         if (record == 0)
             continue;
@@ -2178,7 +2178,7 @@ int32_t game::map::CTiling::RelabelListSectors(uint32_t sector)
         RelabelSector(static_cast<int32_t>(record), sector);
         FreeSlot(reinterpret_cast<void *>(0x00841D30u), static_cast<int32_t>(oldSector));
     }
-    return GAME_VAR(int32_t, kRecordCount);
+    return RecordCount();
 }
 
 int32_t CC_CDECL S4R_CTiling_RelabelListSectors(uint32_t sector)
@@ -2195,20 +2195,20 @@ int32_t CC_CDECL S4R_CTiling_RelabelListSectors(uint32_t sector)
    not read eax. */
 uint32_t game::map::CTiling::AssignPendingSector()
 {
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    const int32_t count = RecordCount();
     for (int32_t i = 0; i <= count; ++i) {
         const uint32_t index = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
         if (index == 0)
             continue;
         const uint16_t sector = TileRecord::At(index).Sector();
         if (sector != 0) {
-            TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).SetSector(sector);
+            TileRecord::At(PendingRecord()).SetSector(sector);
             return static_cast<uint32_t>(RelabelListSectors(sector));
         }
         break;
     }
     const uint32_t slot = AllocateSlot(reinterpret_cast<void *>(0x00841D30u), 2);
-    TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).SetSector(static_cast<uint16_t>(slot));
+    TileRecord::At(PendingRecord()).SetSector(static_cast<uint16_t>(slot));
     return slot;
 }
 
@@ -2223,11 +2223,11 @@ uint32_t CC_CDECL S4R_CTiling_AssignPendingSector()
    delta is read through the slot and the index tables, the new position is the old one plus the delta. */
 void game::map::CTiling::AdjustCurrentRecordPos()
 {
-    TileRecord &record = TileRecord::At(GAME_VAR(uint32_t, kCurrentRecord));
+    TileRecord &record = TileRecord::At(CurrentRecord());
     const uint32_t recordPos = static_cast<uint32_t>(static_cast<int>(record.Position()));
-    if (recordPos != GAME_VAR(uint32_t, kProbePos))
+    if (recordPos != ProbePos())
         return;
-    const uint32_t slot = GAME_VAR(uint32_t, kDeltaSlot);
+    const uint32_t slot = DeltaSlot();
     const uint32_t index = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uintptr_t>(slot));
     const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * static_cast<uintptr_t>(index));
     record.SetPosition(MapPosition(static_cast<int>(recordPos + delta)));
@@ -2245,11 +2245,11 @@ void CC_CDECL S4R_CTiling_AdjustCurrentRecordPos()
 void game::map::CTiling::GatherNeighbourhood(uint32_t pass, int32_t x, int32_t y)
 {
     const uint32_t pos = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
-    GAME_VAR(uint32_t, kProbePos) = pos;
-    GAME_VAR(uint32_t, kProbeIndex) = pass;
+    ProbePos() = pos;
+    ProbeIndex() = pass;
     const uint32_t width = GAME_VAR(uint32_t, kGridWidth);
     const uint32_t cell = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    GAME_VAR(uint32_t, kProbeCell) = cell;
+    ProbeCell() = cell;
     const uint16_t *const grid = GAME_VAR(const uint16_t *, kTileIdGrids + 4u * static_cast<uintptr_t>(pass));
     for (int32_t i = 0; i < 6; ++i) {
         const int32_t offset = GAME_VAR(int32_t, kNeighbourOffsets6 + 4u * static_cast<uintptr_t>(i));
@@ -2274,10 +2274,10 @@ void CC_CDECL S4R_CTiling_GatherNeighbourhood(uint32_t pass, int32_t x, int32_t 
  * The owner goes to 0x904090 and the tile to the current record 0x90406C before anything else. No EH frame. */
 uint32_t game::map::CTiling::ScanRecordList(uint32_t tile, uint32_t owner)
 {
-    GAME_VAR(uint32_t, kScanOwner) = owner;
-    GAME_VAR(uint32_t, kCurrentRecord) = tile;
-    GAME_VAR(uint32_t, kScanMatches) = 0;
-    const int32_t count = GAME_VAR(int32_t, kRecordCount);
+    ScanOwner() = owner;
+    CurrentRecord() = tile;
+    ScanMatches() = 0;
+    const int32_t count = RecordCount();
     if (count < 0)
         return 0;
     int32_t i = 0;
@@ -2286,8 +2286,8 @@ uint32_t game::map::CTiling::ScanRecordList(uint32_t tile, uint32_t owner)
     if (i > count)
         return static_cast<uint32_t>(i);
 
-    GAME_VAR(uint32_t, kDeltaSlot) = static_cast<uint32_t>(i);
-    GAME_VAR(uint32_t, kScanMatches) = 1;
+    DeltaSlot() = static_cast<uint32_t>(i);
+    ScanMatches() = 1;
     if (i + 1 > count)
         return static_cast<uint32_t>(i + 1);
     uint32_t matches = 1;
@@ -2296,7 +2296,7 @@ uint32_t game::map::CTiling::ScanRecordList(uint32_t tile, uint32_t owner)
         last = (GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) == tile) ? 1u : 0u;
         matches += last;
     }
-    GAME_VAR(uint32_t, kScanMatches) = matches;
+    ScanMatches() = matches;
     return last;
 }
 
@@ -2322,9 +2322,9 @@ uint32_t CC_CDECL S4R_CTiling_ScanRecordList(uint32_t tile, uint32_t owner)
  * No EH frame. */
 void game::map::CTiling::MergePendingRecord()
 {
-    const uint32_t pending = GAME_VAR(uint32_t, kPendingRecord);
+    const uint32_t pending = PendingRecord();
     const uint32_t newFlags = TileRecord::At(pending).Flags() & 0xFFC01FFFu;
-    if (GAME_VAR(int32_t, kRecordCount) < 0)
+    if (RecordCount() < 0)
         return;
     int32_t i = 0;
     do {
@@ -2334,14 +2334,14 @@ void game::map::CTiling::MergePendingRecord()
             if ((curFlags & 0xFFC01FFFu) == newFlags) {
                 MergeTileRecords(pending, tile);
                 GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i)) = pending;
-                const int32_t count = GAME_VAR(int32_t, kRecordCount);
+                const int32_t count = RecordCount();
                 for (int32_t j = i + 2; j <= count; ++j) {
                     if (GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) == tile)
                         GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(j)) = pending;
                 }
             } else {
                 /* the link list of P: the count byte at +0 and the words from +4 */
-                const uint8_t *const links = reinterpret_cast<const uint8_t *>(TileRecord::At(pending).Words());
+                const uint8_t *const links = TileRecord::At(pending).Links();
                 const uint32_t linkCount = links[0];
                 bool listed = false;
                 for (uint32_t k = 0; k < linkCount && !listed; ++k)
@@ -2363,7 +2363,7 @@ void game::map::CTiling::MergePendingRecord()
             }
         }
         ++i;
-    } while (i <= GAME_VAR(int32_t, kRecordCount));
+    } while (i <= RecordCount());
 }
 
 void CC_CDECL S4R_CTiling_MergePendingRecord()
@@ -2383,23 +2383,23 @@ void game::map::CTiling::UnlinkRecordsFromCurrent()
 {
     const int32_t matches = GAME_VAR(int32_t, kScanMatches);
     if (matches == 1) {
-        if (GAME_VAR(int32_t, kRecordCount) < 0)
+        if (RecordCount() < 0)
             return;
         int32_t i = 0;
         do {
             const uint32_t tile = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
-            const uint32_t cur = GAME_VAR(uint32_t, kCurrentRecord);
+            const uint32_t cur = CurrentRecord();
             if (tile - 10u <= 0x7FF4u && tile != cur) {
                 const uint32_t index = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uintptr_t>(i));
-                const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * static_cast<uintptr_t>(index)) + GAME_VAR(uint32_t, kProbePos);
+                const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * static_cast<uintptr_t>(index)) + ProbePos();
                 const bool kept = RegionTouchesTile(delta, cur);
                 if (!kept) {
-                    game::map::TileLinks::RemoveFromRecord(GAME_VAR(uint32_t, kCurrentRecord), tile);
-                    game::map::TileLinks::RemoveFromRecord(tile, GAME_VAR(uint32_t, kCurrentRecord));
+                    game::map::TileLinks::RemoveFromRecord(CurrentRecord(), tile);
+                    game::map::TileLinks::RemoveFromRecord(tile, CurrentRecord());
                 }
             }
             ++i;
-        } while (i <= GAME_VAR(int32_t, kRecordCount));
+        } while (i <= RecordCount());
     } else if (matches > 1) {
         MarkProbeNeighbours();
         GatherProbe();
@@ -2420,14 +2420,14 @@ void CC_CDECL S4R_CTiling_UnlinkRecordsFromCurrent()
    run: it is kept, and L goes up by one and is its id. The caller 0x5227C0 (CellLeavesTile) reads no eax. The EH frame: none. */
 void game::map::CTiling::SplitRecordRuns()
 {
-    if (GAME_VAR(int32_t, kRecordCount) < 0)
+    if (RecordCount() < 0)
         return;
 
     int32_t a[0x10];
     a[0] = -1;
     int32_t stores = 0;
     int32_t prev = -1;
-    for (int32_t i = 0; i <= GAME_VAR(int32_t, kRecordCount); ++i) {
+    for (int32_t i = 0; i <= RecordCount(); ++i) {
         const uint32_t record = GAME_VAR(uint32_t, kRecordList + 4u * static_cast<uintptr_t>(i));
         int32_t id = -1;
         if (TileRecord::At(record).Sector() != 0) {
@@ -2633,22 +2633,22 @@ bool CC_CDECL S4R_CTiling_RegionTouchesTile(uint32_t pos, uint32_t tile)
  * the second pass runs after each call of 0x520E60 and or-s its marks into the same six flags. */
 void game::map::CTiling::MarkProbeNeighbours()
 {
-    RebuildTileLinks(GAME_VAR(uint32_t, kCurrentRecord));
+    RebuildTileLinks(CurrentRecord());
     game::map::TileWalkQueue *const queue = game::map::TileWalkQueue::Instance();
     uint8_t hit[6];
     {
-        const int32_t local = WalkLocalIndexOf(GAME_VAR(uint32_t, kProbePos));
+        const int32_t local = WalkLocalIndexOf(ProbePos());
         uint8_t *const marks = queue->Marks();
         const uint8_t mark = queue->count_;
         for (uint32_t k = 0; k < 6; ++k)
             hit[k] = (marks[local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k)] == mark) ? 1 : 0;
     }
     for (uint32_t k = 0; k < 6; ++k) {
-        const bool probeIsCurrent = GAME_VAR(uint32_t, kProbeValues + 4u * k) == GAME_VAR(uint32_t, kCurrentRecord);
+        const bool probeIsCurrent = GAME_VAR(uint32_t, kProbeValues + 4u * k) == CurrentRecord();
         if (hit[k] == 0 && probeIsCurrent) {
             const uint32_t delta = GAME_VAR(uint32_t, kDeltaTable + 4u * k);
-            SplitCellTile(GAME_VAR(uint32_t, kProbeIndex), GAME_VAR(uint32_t, kProbePos) + delta);
-            const int32_t local = WalkLocalIndexOf(GAME_VAR(uint32_t, kProbePos));
+            SplitCellTile(ProbeIndex(), ProbePos() + delta);
+            const int32_t local = WalkLocalIndexOf(ProbePos());
             uint8_t *const marks = queue->Marks();
             const uint8_t mark = queue->count_;
             for (uint32_t k2 = 0; k2 < 6; ++k2)
@@ -2667,8 +2667,8 @@ void CC_CDECL S4R_CTiling_MarkProbeNeighbours()
  * high word (y, signed) as the original pushes them. */
 void game::map::CTiling::GatherProbe()
 {
-    const uint32_t probe = GAME_VAR(uint32_t, kProbePos);
-    GatherNeighbourhood(GAME_VAR(uint32_t, kProbeIndex), static_cast<int32_t>(probe & 0xFFFFu), static_cast<int32_t>(probe) >> 16);
+    const uint32_t probe = ProbePos();
+    GatherNeighbourhood(ProbeIndex(), static_cast<int32_t>(probe & 0xFFFFu), static_cast<int32_t>(probe) >> 16);
 }
 
 void CC_CDECL S4R_CTiling_GatherProbe()
@@ -2722,7 +2722,7 @@ void CC_CDECL S4R_CTiling_FloodTileWords(uint32_t tile, uint32_t newTile)
  * cell + 0x86AD48[k] equals record, that local index joins the queue. The eight-bit mark is read again for each neighbour. */
 void game::map::CTiling::ReassignEcoCells(uint32_t record, uint32_t eco, uint32_t survivor)
 {
-    const uint32_t packed = GAME_VAR(uint32_t, kTileRecords + 8u + 20u * record);
+    const uint32_t packed = TileRecord::At(record).RawPosition();
     game::map::TileWalkQueue *const queue = game::map::TileWalkQueue::Instance();
     queue->Push(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16));
 
@@ -2913,13 +2913,13 @@ void game::map::CTiling::ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t 
     /* clamps a cell count to 0 .. 0x100 */
     const auto clampCount = [](int32_t value) -> int32_t { return value < 0 ? 0 : (value > 0x100 ? 0x100 : value); };
 
-    const uint32_t oldFlags = GAME_VAR(uint32_t, kTileRecords + 20u * oldTile);
+    const uint32_t oldFlags = TileRecord::At(oldTile).Flags();
     const int32_t oldCount = clampCount(static_cast<int32_t>((oldFlags >> 13) & 0x1FFu) - static_cast<int32_t>(count));
-    GAME_VAR(uint32_t, kTileRecords + 20u * oldTile) = (oldFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(oldCount) << 13);
+    TileRecord::At(oldTile).SetFlags((oldFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(oldCount) << 13));
 
-    const uint32_t newFlags = GAME_VAR(uint32_t, kTileRecords + 20u * newTile);
+    const uint32_t newFlags = TileRecord::At(newTile).Flags();
     const int32_t newCount = clampCount(static_cast<int32_t>((newFlags >> 13) & 0x1FFu) + static_cast<int32_t>(count));
-    GAME_VAR(uint32_t, kTileRecords + 20u * newTile) = (newFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(newCount) << 13);
+    TileRecord::At(newTile).SetFlags((newFlags & 0xFFC01FFFu) | (static_cast<uint32_t>(newCount) << 13));
 }
 
 void CC_CDECL S4R_CTiling_ReplaceCellTile(uint32_t pass, uint32_t cell, uint32_t newTile)
@@ -2946,11 +2946,11 @@ void game::map::CTiling::BuildRecordList()
             GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uint32_t>(count)) = slot;
         }
     }
-    GAME_VAR(int32_t, kRecordCount) = count;
+    RecordCount() = count;
     if (count > 0 && first == GAME_VAR(uint32_t, kProbeValues + 20u)) {
         GAME_VAR(uint32_t, kDeltaIndexOfSlot) = GAME_VAR(uint32_t, kDeltaIndexOfSlot + 4u * static_cast<uint32_t>(count));
         count -= 1;
-        GAME_VAR(int32_t, kRecordCount) = count;
+        RecordCount() = count;
     }
 }
 
@@ -3027,9 +3027,9 @@ void game::map::CTiling::BuildTileNeighbourLists()
     };
     const auto isTile = [](uint32_t word) { return word - 10u <= 0x7FF4u; };
 
-    const int32_t last = GAME_VAR(int32_t, kGridWidth) - 1;
+    const int32_t last = GridWidth() - 1;
     for (int32_t row = 0; row < last; ++row) {
-        int32_t index = GAME_VAR(int32_t, kGridWidth) * row;
+        int32_t index = GridWidth() * row;
         int32_t left = last;
         do {
             const uint32_t a = GAME_VAR(const uint16_t *, kTileIdGrids)[index];
@@ -3083,7 +3083,7 @@ void game::map::CTiling::FillEnclosedArea(int32_t x, int32_t y)
         return TileRecord::At(GAME_VAR(const uint16_t *, kTileIdGrids)[n]).Flags() & 0xFu;
     };
     const auto cellNumber = [](int32_t cx, int32_t cy) {
-        return static_cast<int32_t>(static_cast<uint32_t>(GAME_VAR(int32_t, kGridWidth)) * static_cast<uint32_t>(cy) +
+        return static_cast<int32_t>(static_cast<uint32_t>(GridWidth()) * static_cast<uint32_t>(cy) +
                                     static_cast<uint32_t>(cx));
     };
     const auto excluded = [](int32_t n) { return (GAME_VAR(const uint8_t *, kCellFlags)[n] & 1) != 0; };

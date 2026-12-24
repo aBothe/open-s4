@@ -43,6 +43,16 @@ public:
        Then the owner's record ring steps (CVehicle::StepRecordRing), on every path. The name is a guess. */
     void Slot4(uint32_t unusedA);
 
+    /* 0x47BB20 (thiscall, one stack argument: the owner; ret 4): the callback of kind 0 in StepState. It calls the mixin's virtual
+       slot 2 with the same this and the argument, and returns the eax that call leaves. */
+    uint32_t CallSlot2(uint32_t owner);
+
+    /* 0x47BB30 (thiscall, one stack argument: the owner vehicle; ret 4): the callback of kinds 1 and 4 in StepState. When bit 0 of
+       +0x09 is set, it clears that bit and calls the walker's virtual slot 2 with the dword at +0x0C and the flags (+0x10 and 0x1060,
+       with 0x2000 set). Then it calls the mixin's virtual slot 1 with the owner and returns that eax; when the eax has a bit of 0x70,
+       the kind byte at +0x08 becomes 8. */
+    uint32_t Callback1(game::simulation::CVehicle *owner);
+
     /* 0x47BC10 (thiscall, three stack arguments: the owner vehicle, the clock, the flags; ret 0xC): the state step of the
        mixin (the name is a guess). It switches on the kind byte at +0x08 (0 to 8): kinds 0, 1 and 7 pick a callback
        (0x47BB20, 0x47BB30 or 0x47BB80) and kind 4 calls 0x47BB30; kind 5 searches the object table and forwards to the
@@ -53,6 +63,13 @@ public:
     /* 0x4639E0 (slot 10, thiscall, no argument, ret 0): a jump to NotifyOwnerObject (0x46E0D0) with the same this (the mixin's
        address, as the original passes it). Shared by the four other catapult kinds (their mixin vtables list it too). */
     void NotifyOwner();
+
+    /* 0x47B630 (cdecl, two stack arguments: the entry and the value; ret 0): a static test of the entry's type, kind and flags
+       against the value (see CCatapultMixin.cpp). It does not use the mixin. Returns 0 or 1 in eax. */
+    static uint32_t TargetFilter(game::simulation::ObjectBase *entry, uint32_t value);
+    /* 0x47D450 (thiscall, two stack arguments: the owner and the entry; ret 8): 1 when the hex distance between their positions
+       lies between the table's +0x1C and +0x20 (+0x20 is one more for an entry of kind 4). Returns 0 or 1 in eax. */
+    uint32_t InRange(game::simulation::ObjectBase *from, game::simulation::ObjectBase *target);
 
     void    *vtbl;       /* +0x00 (owner +0xB0) */
     void    *table04;    /* +0x04: the object the state step reads (its +0x10, +0x14, +0x20 and the 16 dwords at +0x28); the name is not known */
@@ -77,6 +94,10 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Slot1(game::simulation::CCatapultMixin *
 uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA);
+uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMixin *self, uint32_t owner); /* 0x47BB20 (ret 4) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner); /* 0x47BB30 (ret 4) */
+uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *entry, uint32_t value); /* 0x47B630 (cdecl, ret 0) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target); /* 0x47D450 (ret 8) */
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags); /* 0x47BC10 (ret 0xC; eax kept) */
 

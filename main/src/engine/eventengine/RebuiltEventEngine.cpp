@@ -1,11 +1,7 @@
 /*
  * RebuiltEventEngine.cpp - the event engine of EventEngine.dll (engine::eventengine::RebuiltEventEngine): construction, the send
- * functions, OnEvent (record, GUI proc, registered handles), the message pump and the setters. Port of the listing. The
- * hook thunks are in EventEngineHooks.cpp.
- *
- * NOT PORTED here:
- *  - RegisterHandle (0x184014E8): installs an SEH frame (fs:[0], the handler at 0x1840227E through 0x18401FC0).
- *  - The window procedure 0x1840100A: GetEventFunction returns its address; the body is not ported.
+ * functions, OnEvent (record, GUI proc, registered handles), the message pump, the setters, RegisterHandle and the window
+ * procedure. Port of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
 #include <string.h>
 #include "engine/eventengine/RebuiltEventEngine.hpp"
@@ -16,8 +12,42 @@
 namespace engine {
 namespace eventengine {
 
-/* the window procedure (0x1840100A); its body is not ported, the address is what GetEventFunction returns */
+/* the window procedure (0x1840100A); GetEventFunction returns this address */
 static void *const kWindowProcedure = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1840100Au));
+
+/* 0x18403054 GetAsyncKeyState, 0x18403058 GetKeyState, 0x1840306C DefWindowProcA (the DLL's IAT slots) */
+namespace {
+typedef short(CC_STDCALL *KeyStateFn)(int);
+
+/* the original sign-extends the SHORT (movsx) and tests bit 27, which is the SHORT's sign bit: true when the key is down */
+bool KeyDownBy(unsigned iatSlot, int vk)
+{
+    int32_t state = static_cast<int32_t>(((KeyStateFn)IAT_PTR(iatSlot))(vk));
+    return (state & 0x08000000) != 0;
+}
+
+/* the modifier flags of a keyboard message: alt 0x10, ctrl 8, shift 4; alt+ctrl alone (0x18) becomes alt (0x10). The shift
+ * state comes from GetAsyncKeyState for the WM_KEYDOWN and WM_SYSKEYDOWN routes and from GetKeyState for the others. */
+unsigned KeyModifiers(bool shiftAsync)
+{
+    unsigned flags = 0;
+    if (KeyDownBy(0x18403058, 0x12))
+        flags = 0x10;
+    if (KeyDownBy(0x18403058, 0x11))
+        flags |= 8;
+    if (KeyDownBy(shiftAsync ? 0x18403054u : 0x18403058u, 0x10))
+        flags |= 4;
+    if (flags == 0x18)
+        flags = 0x10;
+    return flags;
+}
+
+/* 0x1840306C: DefWindowProcA(hwnd, msg, wParam, lParam) */
+int32_t DefWindowProcCall(void *hwnd, unsigned msg, unsigned wParam, unsigned lParam)
+{
+    return ((int32_t(CC_STDCALL *)(void *, unsigned, unsigned, unsigned))IAT_PTR(0x1840306C))(hwnd, msg, wParam, lParam);
+}
+} /* namespace */
 
 /* 0x18401F94: 0 when RegisterExit registered fn, -1 otherwise (the original's neg/sbb/dec sequence) */
 int RebuiltEventEngine::RegisterAtExit(void (*fn)())
@@ -209,6 +239,93 @@ bool RebuiltEventEngine::UnRegisterHandle(void *handle)
         }
     }
     return false;
+}
+
+/* 0x184014E8 (stdcall, ret 8). The original's SEH frame (handler 0x1840227E, scope table 0x18403368) has one unwind action: when an
+ * exception leaves the state-0 part (the Construct call), it frees the new list storage (FreeNode). The __try/__finally below does
+ * the same. The list is created on the first registration; the value is inserted before the first node of the ring (the sentinel's
+ * next). Returns true when the list exists after the insert. */
+bool RebuiltEventEngine::RegisterHandle(void *handle)
+{
+    if (handle == nullptr)
+        return false;
+    if (handles == nullptr) {
+        void *storage = ((void *(CC_CDECL *)(unsigned))IAT_PTR(0x18403038))(sizeof(EvnHandleList));
+        EvnHandleList *list = nullptr;
+        if (storage != nullptr) {
+            __try {
+                list = reinterpret_cast<EvnHandleList *>(storage)->Construct();
+            } __finally {
+                if (_abnormal_termination())
+                    EvnHandleList::FreeNode(static_cast<EvnNode *>(storage));
+            }
+        }
+        handles = list;
+    }
+    if (handles == nullptr)
+        return false;
+    EvnHandleList *list = handles;
+    EvnNode *position   = list->sentinel->next;
+    EvnNode *out        = nullptr;
+    void *value         = handle;
+    list->Insert(&out, position, &value);
+    return true;
+}
+
+/* 0x1840100A (stdcall, ret 0x10). Routes (from the listing; the key routes read the modifiers, the mouse routes add the alt bit to
+ * wParam when alt is down):
+ *   0x02 -> 4, 0x03 -> 2, 0x05 -> 3, 0x08 -> 0x6E, 0x10 -> 0x75, 0x1C -> 0x16, 0xA0 -> 6, 0x111 -> 0, 0x200 -> 5 (plain)
+ *   0x100 -> 0xB and 0x104 -> 0xC (keys, shift by GetAsyncKeyState), 0x101 -> 0x14 and 0x102 -> 0xD (keys, shift by GetKeyState)
+ *   0x201 -> 7, 0x202 -> 8, 0x204 -> 9, 0x205 -> 0xA (mouse), 0x20A -> 0xE (alt only)
+ * Any other message: DefWindowProcA. The event goes to the current engine (0 when there is none or it is locked): handled
+ * gives 0; otherwise DefWindowProcA gets the original arguments. */
+int32_t RebuiltEventEngine::WindowProcedure(void *hwnd, unsigned msg, unsigned wParam, unsigned lParam)
+{
+    enum class Route { Default, Plain, Key, Mouse, AltOnly };
+    Route route    = Route::Default;
+    unsigned type  = 0;
+    bool shiftAsync = false;
+    switch (msg) {
+    case 0x02: route = Route::Plain; type = 4; break;
+    case 0x03: route = Route::Plain; type = 2; break;
+    case 0x05: route = Route::Plain; type = 3; break;
+    case 0x08: route = Route::Plain; type = 0x6E; break;
+    case 0x10: route = Route::Plain; type = 0x75; break;
+    case 0x1C: route = Route::Plain; type = 0x16; break;
+    case 0xA0: route = Route::Plain; type = 6; break;
+    case 0x100: route = Route::Key; type = 0xB; shiftAsync = true; break;
+    case 0x101: route = Route::Key; type = 0x14; break;
+    case 0x102: route = Route::Key; type = 0xD; break;
+    case 0x104: route = Route::Key; type = 0xC; shiftAsync = true; break;
+    case 0x111: route = Route::Plain; type = 0; break;
+    case 0x200: route = Route::Plain; type = 5; break;
+    case 0x201: route = Route::Mouse; type = 7; break;
+    case 0x202: route = Route::Mouse; type = 8; break;
+    case 0x204: route = Route::Mouse; type = 9; break;
+    case 0x205: route = Route::Mouse; type = 0xA; break;
+    case 0x20A: route = Route::AltOnly; type = 0xE; break;
+    default: break;
+    }
+    if (route == Route::Default)
+        return DefWindowProcCall(hwnd, msg, wParam, lParam);
+
+    /* the original also clears bit 4 of its lParam argument slot on the mouse routes; that slot is not read afterwards (the
+     * event and the fallback use the values below), so the port leaves it out */
+    unsigned sendWParam = wParam;
+    unsigned sendLParam = lParam;
+    if (route == Route::Key)
+        sendLParam = KeyModifiers(shiftAsync);
+    if (route == Route::Mouse || route == Route::AltOnly) {
+        if (KeyDownBy(0x18403058, 0x12))
+            sendWParam |= 0x10;
+    }
+
+    RebuiltEventEngine *engine = Current();
+    if (engine == nullptr || engine->locked != 0)
+        return 0;
+    if (engine->SendRawWindowEvent(hwnd, type, sendWParam, sendLParam))
+        return 0;
+    return DefWindowProcCall(hwnd, msg, wParam, lParam);
 }
 
 /* 0x1840159E: the message pump. PeekMessageA(NOREMOVE) first; no message: true; GetMessageA: 0 (WM_QUIT) gives false. */

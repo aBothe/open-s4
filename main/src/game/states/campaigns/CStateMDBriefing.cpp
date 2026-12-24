@@ -31,6 +31,11 @@
 #include "io/CFileSystem.hpp"
 #include "game/GameState.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/campaigns/CStateMDCampaignMayan.hpp"
+#include "game/states/campaigns/CStateMDCampaignRoman.hpp"
+#include "game/states/campaigns/CStateMDCampaignViking.hpp"
+#include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -84,8 +89,8 @@ static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 
 /* the factories of the campaign screens that the back command pushes (index campaign - 5) */
 static const GameStateFactory kMdBackFactory[MD_MAP_FORMAT_COUNT] = {
-    (GameStateFactory)0x004D99E0, (GameStateFactory)0x004DA750, (GameStateFactory)0x004D9610,
-    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &::game::states::addons::CStateMDCampaigns::Create, /* 0x4D9DB0 */
+    &::game::states::addons::CStateMDCampaignRoman::Create, &::game::states::addons::CStateMDCampaignViking::Create, &::game::states::addons::CStateMDCampaignMayan::Create,
+    &::game::states::addons::CStateMDCampaignsEcoConflict::Create, &::game::states::addons::CStateMDCampaignsEcoConflict::Create, &::game::states::addons::CStateMDCampaigns::Create, /* 0x4D9DB0 */
 };
 
 /* 0x4D7D30: the state factory of the briefing (cdecl, one parameter) */
@@ -270,7 +275,7 @@ static void StartMissionMap(int campaign, int mission)
     if (!::game::states::campaigns::CStateBriefing::CopyGfx35To1()) {
         engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
         ::addons::CMissionCD::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
-        CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
+        CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, 0x95E);
         ::game::CGameStateHandler::StateListChanged() = 1;
         return;
     }

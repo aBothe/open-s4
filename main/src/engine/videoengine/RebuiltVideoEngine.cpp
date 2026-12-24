@@ -1,0 +1,83 @@
+/*
+ * RebuiltVideoEngine.cpp - the exports of VideoEngine.dll (engine::videoengine::RebuiltVideoEngine). Port of the listing; the hook
+ * thunks are in VideoEngineHooks.cpp.
+ */
+#include "engine/videoengine/RebuiltVideoEngine.hpp"
+#include "engine/videoengine/VideoEngineImports.hpp"
+
+namespace engine {
+namespace videoengine {
+
+/* 0x194010FE: a constant */
+unsigned RebuiltVideoEngine::GetVideoInterfaceVersion() { return 0x97; }
+
+/* 0x19401141: the listing closes the movie, calls the close again (0x1940100A, a no-op once the handle is cleared) and deletes the
+   player only when the global was set; it clears the global in every case */
+void RebuiltVideoEngine::Destruct()
+{
+    VideoPlayer *player = Current();
+    if (player != nullptr) {
+        player->Close();
+        VideoEngineImports::Delete(player);
+    }
+    Current() = nullptr;
+}
+
+/* 0x19401172 */
+bool RebuiltVideoEngine::Init(unsigned digitalDriver)
+{
+    if (digitalDriver == 0)
+        return false;
+    SetSoundDriver(digitalDriver);
+    return true;
+}
+
+/* 0x19401075 */
+void RebuiltVideoEngine::SetSoundDriver(unsigned driver)
+{
+    VideoEngineImports::BinkSetSoundSystem(VideoEngineImports::BinkOpenMilesAddress(), driver);
+}
+
+/* 0x19401191 */
+bool RebuiltVideoEngine::StartVideo(const char *file, unsigned width, unsigned height)
+{
+    return Current()->Open(file, width, height);
+}
+
+/* 0x194011AB */
+bool RebuiltVideoEngine::StopVideo()
+{
+    Current()->Close();
+    return true;
+}
+
+/* 0x194011BB: handle->height */
+int RebuiltVideoEngine::GetVideoHeight() { return (int)Current()->bink->height; }
+
+/* 0x194011C9: handle->width */
+int RebuiltVideoEngine::GetVideoWidth() { return (int)Current()->bink->width; }
+
+/* 0x194011D7 */
+bool RebuiltVideoEngine::RenderToSurface(uint16_t *surface, unsigned pitch)
+{
+    return Current()->RenderToSurface(surface, pitch);
+}
+
+/* 0x194011ED */
+void RebuiltVideoEngine::Set_555_GfxMode() { Current()->SetSurfaceFormat(VideoPlayer::kSurfaceFormat555); }
+
+/* 0x194011FB */
+void RebuiltVideoEngine::Set_565_GfxMode() { Current()->SetSurfaceFormat(VideoPlayer::kSurfaceFormat565); }
+
+/* 0x19401209 */
+bool RebuiltVideoEngine::IsReadyForNextFrame() { return Current()->IsReady(); }
+
+/* 0x19401217 */
+RebuiltVideoEngine *RebuiltVideoEngine::Assign(const RebuiltVideoEngine *src)
+{
+    marker = src->marker;
+    return this;
+}
+
+} /* namespace videoengine */
+} /* namespace engine */

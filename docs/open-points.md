@@ -360,15 +360,23 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 - Still not ported: 0x401E30 (large local array, spiral loops), 0x413FB0, 0x4100E0, 0x4B7850 (unread callees),
   0x4783A0, 0x478B80 (the deque assignment), 0x5020F0, 0x425CD0.
 
-## Engine DLL hooks (EventEngine, GuiEngine2, SoundEngine), 2026-12-24
+## Engine DLL hooks (EventEngine, GuiEngine2, SoundEngine, VideoEngine, BB_Support, MapAccess), 2026-12-24
 
-Each port had two review passes by agents against the listing; that has not caught everything
-(GetWrapPosition read a control field at +2 instead of +4 and broke "Game saved" into two lines).
-No test checks sound output; the user heard sounds playing in game on 2026-12-24.
+Ports are reviewed by agents against the listing; that has not caught everything (GetWrapPosition read a control field at
++2 instead of +4; the owner-image lookup had swapped arguments and an 8-byte buffer for 0x2D0 bytes and crashed on the
+random-map screen). No test checks sound output; the user heard sounds playing in game on 2026-12-24.
 
-Not ported, original code runs: SoundEngine StartQueued, OnStreamFinished, StreamEndCallback, Fade,
-UpdateFades (x87 math), VCStart; EventEngine RegisterHandle, window procedure; GuiEngine Init,
-LockOwnerImage, EraseOwnerImage, Resize and the helpers 0x18806F30, 0x18808020.
+Not ported, original code runs:
+- SoundEngine: VCStart and the voice chat, SoundPlaylist::AddTitle and the functions with SEH frames.
+- GuiEngine: 0x18808020 (ext tooltip refresh), 0x18802150 (owner-image blit), 0x18803C70 (dialog render).
+- MapAccess: MA_OpenMapFile, MA_GetPlayerData, MA_GetMapProperty.
+- BB_Support: SEH and DbgHelp functions, the deleting destructors, CBBSupportLogFile::Open and the other log setup,
+  TracePrint, DbgReport.
+- VideoEngine: the constructor (SEH).
+
+Never run by any test: every VideoEngine hook (no video plays) and SoundEngine OnStreamFinished. Fade and UpdateFades
+are called as members by rebuilt code, so the hook log cannot show them; no test checks the fade behaviour.
+The list below is from the batch before and only covers EventEngine, GuiEngine2 and SoundEngine.
 
 Hooks that the load, selection and quick-save runs never called:
 

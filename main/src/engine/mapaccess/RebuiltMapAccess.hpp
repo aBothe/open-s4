@@ -1,0 +1,88 @@
+/*
+ * RebuiltMapAccess.hpp - engine::mapaccess::RebuiltMapAccess, the rebuilt parts of MapAccess.dll (image base 0x19C00000).
+ *
+ * The exports are static members, the internal helpers are static too (they take no this). The state is the DLL's own globals
+ * (0x19C09030, 0x19C0A058..0x19C0A0B8), read through the accessors below; each accessor is the address of one listing operand.
+ * The DLL's globals are shared with the original code, so the rebuilt and the original functions see the same state.
+ *
+ * Not rebuilt (the original stays): MA_OpenMapFile (0x19C01130, SEH frame and file reads), MA_GetPlayerData (0x19C01ED0) and
+ * MA_GetMapProperty (0x19C02330, the rest of the .text section). Their callees (0x19C02190, 0x19C023D0 ...) are not rebuilt either.
+ */
+#ifndef S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
+#define S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
+
+#include "msvc6.h"
+
+namespace engine {
+namespace mapaccess {
+
+class RebuiltMapAccess {
+public:
+    /* 0x19C01120 (stdcall, no arguments; ret 0): the interface version, 0x69 */
+    static int GetMapAccessInterfaceVersion();
+
+    /* 0x19C01E70 (stdcall, no arguments; ret 0): ReleaseBuffers, then ResetGlobals */
+    static void CloseMapFile();
+
+    /* 0x19C01E80 (stdcall, one argument: int *out; ret 4): *out = open ? numberOfPlayers : 0 */
+    static void GetNumberOfPlayers(int *out);
+
+    /* 0x19C01EA0 (stdcall, one argument: int *out; ret 4): *out = open ? MapCatalog::setupCount : 0 */
+    static void GetNumberOfSetups(int *out);
+
+    /* 0x19C02090 (stdcall, five arguments: int *; ret 0x14): the four map data words and the "no flags" flag */
+    static void GetMapData(int *a, int *b, int *c, int *d, int *e);
+
+    /* 0x19C02130 (stdcall, three arguments: int *, int *, VARIANT *; ret 0xC): the preview raw data (a byref VARIANT) */
+    static void GetPreviewMapRawData(int *width, int *height, VARIANT *image);
+
+    /* 0x19C02210 (stdcall, one argument: int *out; ret 4): *out = isEditor */
+    static void IsEditorMap(int *out);
+
+    /* 0x19C02220 (stdcall, one argument: int *out; ret 4): *out = isCampaign */
+    static void IsCampaignMap(int *out);
+
+    /* 0x19C02230 (stdcall, int index and a BSTR * out; ret 8): the description text index 0..3 as a BSTR;
+       a fallback string (0x19C0A0B8) when the file is closed, the index is out of range or the text is missing */
+    static void GetDescriptionText(int index, uint16_t **out);
+
+    /* 0x19C022E0 (stdcall, two arguments: int *, int *; ret 8): the two checksums */
+    static void GetDataChecksums(int *checksumA, int *checksumB);
+
+    /* 0x19C01090 (cdecl, no arguments; ret 0): clears the editor and campaign flags and the open flag, frees the five buffers
+       (operator delete through the IAT slot 0x19C07104), and clears their pointers */
+    static void ReleaseBuffers();
+
+    /* 0x19C01020 (cdecl, no arguments; ret 0): the initial state. Sets the preview size to 0x100 and clears the open flag,
+       the buffer pointers and the flags */
+    static void ResetGlobals();
+
+    /* the DLL's globals (the addresses of the listing) */
+    static uint32_t &PreviewSize() { return GAME_VAR(uint32_t, 0x19C09030); }   /* guess: the preview's width and height */
+    static uint8_t &Open() { return GAME_VAR(uint8_t, 0x19C0A088); }            /* the map open flag (0x19C0A088) */
+    static void *&PreviewRaw() { return GAME_VAR(void *, 0x19C0A08C); }        /* the raw preview buffer, 0x2001 bytes */
+    /* the description texts of the open map: index 0..3 at 0x19C0A090 + 4 * index */
+    static char *&DescriptionText(unsigned index) { return GAME_VAR(char *, 0x19C0A090 + 4 * index); }
+    static int &IsEditor() { return GAME_VAR(int, 0x19C0A0A0); }
+    static int &IsCampaign() { return GAME_VAR(int, 0x19C0A0A8); }
+    /* two flags that GetMapData tests (guess: the map has no setup data when both are zero) */
+    static int &FlagAC() { return GAME_VAR(int, 0x19C0A0AC); }
+    static int &FlagB0() { return GAME_VAR(int, 0x19C0A0B0); }
+    /* the four words written by GetMapData (names are guesses, the order is the listing's) */
+    static int &MapDataA() { return GAME_VAR(int, 0x19C0A07C); }
+    static int &MapDataB() { return GAME_VAR(int, 0x19C0A070); }
+    static int &MapDataC() { return GAME_VAR(int, 0x19C0A084); }
+    static int &MapDataD() { return GAME_VAR(int, 0x19C0A078); }
+    /* the number of players (read by GetNumberOfPlayers) */
+    static int &NumberOfPlayers() { return GAME_VAR(int, 0x19C0A074); }
+    /* the checksums (GetDataChecksums): the word at 0x19C0A05A and the dword at 0x19C0A05C */
+    static uint16_t &ChecksumA() { return GAME_VAR(uint16_t, 0x19C0A05A); }
+    static uint32_t &ChecksumB() { return GAME_VAR(uint32_t, 0x19C0A05C); }
+    /* the fallback text of GetDescriptionText, an ANSI string of up to 0x50 characters */
+    static const char *FallbackText() { return (const char *)(uintptr_t)0x19C0A0B8; }
+};
+
+} /* namespace mapaccess */
+} /* namespace engine */
+
+#endif

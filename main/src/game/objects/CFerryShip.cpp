@@ -306,9 +306,30 @@ namespace {
 /* the callees of ProcessEntries, all called by address with the original conventions */
 constexpr uintptr_t kFerryKindCheck = 0x00465E30;    /* thiscall: kind, &cellA, &cellB; ret 0xC; returns al */
 constexpr uintptr_t kFerryObjectCheck = 0x00465B50;  /* thiscall: object id, cellA, cellB; ret 0xC; returns al */
-constexpr uintptr_t kFerryCompact = 0x00466C70;      /* thiscall; ret 0 */
-
 } /* namespace */
+
+/* 0x466C70 (thiscall, no arguments; ret 0): the cursor starts at the first entry. A null table, a table with fewer than one
+   entry, or a cursor at the end ends the loop. An entry whose count is above zero is passed over; any other entry is removed
+   by moving the entries after it down one (CopyDown), and the end goes down by one entry, the cursor stays. */
+void game::simulation::CFerryShip::CompactEntries()
+{
+    FerryEntry *cursor = entries.first;
+    for (;;) {
+        if (entries.first == nullptr || entries.Size() == 0 || cursor == entries.last)
+            break;
+        if (cursor->count > 0) {
+            ++cursor;
+            continue;
+        }
+        entries.CopyDown(cursor, cursor + 1);
+    }
+}
+
+void CC_THISCALL S4R_CFerryShip_CompactEntries(game::simulation::CFerryShip *self)
+{
+    self->CompactEntries();
+    S4R_NO_TAIL_JUMP();
+}
 
 /* 0x4659C0 (thiscall, no arguments; ret 0): ProcessEntries (see CFerryShip.hpp). */
 void game::simulation::CFerryShip::ProcessEntries()
@@ -343,7 +364,7 @@ void game::simulation::CFerryShip::ProcessEntries()
                 e.packed = static_cast<uint32_t>((l1 << 16) + l2);
             }
         }
-        ((void(CC_THISCALL *)(void *))kFerryCompact)(this);
+        CompactEntries();
     }
     ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
 }
@@ -813,7 +834,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         if (object == nullptr)
             return;
     }
-    ((void(CC_THISCALL *)(void *))kFerryCompact)(this);
+    CompactEntries();
     dwordD0 = kindByte;
 }
 

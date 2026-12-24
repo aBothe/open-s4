@@ -150,7 +150,7 @@ void CAIPlayerAI::Tick()
 {
     const uint32_t tick = game::ai::CAIMain::GameTick();
     StepItems();
-    ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
+    reinterpret_cast<game::ai::players::CAIDarkTribePlayerAI *>(this)->ProcessEvents();
     ApplyNodes();
 
     void *tickPart = reinterpret_cast<char *>(this) + kTickPart;

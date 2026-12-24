@@ -23,6 +23,10 @@
 #include "msvc6.h"
 #include "game/GameState.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "game/states/CStateLocalType.hpp"
+#include "game/states/lobby/CStateLobbyConnect.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/lobby/CStateLobbyMapSettings.hpp"
 
 using ::game::StateList;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -52,12 +56,7 @@ using msvc6::MsvcWString;
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
-#define ADDR_CALLBACK_CD         0x004CD040   /* the state queued after the start (flag 1) */
-#define ADDR_CALLBACK_BACK       0x004D18F0   /* the state queued by Back (flag = the screen's flag) */
-#define ADDR_STATE_LOCAL_TYPE    0x004D4560   /* CStateLocalType factory */
-#define ADDR_STATE_LOAD_TYPE     0x004CBEF0   /* the factory for flag != 0 */
 #define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
-#define ADDR_STRING_CHARS        0x004C1EB0   /* the wide string copy used by the settings name (cdecl) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
@@ -67,6 +66,7 @@ using msvc6::MsvcWString;
 #define GUI_CTRL_PREVIEW_SET     0x7D6        /* SetImages control of the preview (0x4DBB0E) */
 
 /* the typed cast helpers */
+wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n); /* the hook entry of 0x4C1EB0 (game/savegame/SaveLoader.cpp) */
 #define ORIG_ADDR(type, addr)    ((type)(uintptr_t)(addr))
 
 static game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
@@ -268,9 +268,9 @@ static bool HandleLeave(CStateMDRandomMapParameters *self)
     CloseScreenDialog();
     ShowMainScreenNone();                          /* 0x4DB300: push 0, push 0x540420 on the dialog object */
     if (self->m_flag == 0)                         /* 0x4DB307 */
-        QueueStateBoundary((GameStateFactory)ADDR_STATE_LOCAL_TYPE, 1);   /* 0x4DB30E */
+        QueueStateBoundary(&::game::states::campaigns::CStateLocalType::Create, 1);   /* 0x4DB30E */
     else
-        QueueStateBoundary((GameStateFactory)ADDR_STATE_LOAD_TYPE, 1);    /* 0x4DB342 */
+        QueueStateBoundary(&::game::states::lobby::CStateLobbyConnect::Create, 1);    /* 0x4DB342 */
     DeleteGameSettings();                          /* 0x4DB39C: the settings object and its pointer (0x7B65C0) */
     return true;
 }
@@ -363,7 +363,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
         if (!done) {                               /* 0x4DB667: grow and copy */
             if (MSVCP60_WGrow(dst, count, true)) {
                 const wchar_t *p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;
-                ORIG_ADDR(void (CC_CDECL *)(wchar_t *, const wchar_t *, unsigned), ADDR_STRING_CHARS)(dst->ptr, p, count);
+                S4R_SaveLoader_CopyWide(dst->ptr, p, count); /* 0x4C1EB0, returns dst (not used here) */
                 dst->len = count;
                 dst->ptr[count] = 0;               /* 0x4DB698: the terminator (bx = 0) */
             }
@@ -404,7 +404,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
 
     CloseScreenDialog();                           /* 0x4DB78A */
     ShowMainScreenNone();                          /* 0x4DB79D */
-    QueueState((GameStateFactory)ADDR_CALLBACK_CD, 1);   /* 0x4DB7AE: the queue */
+    QueueState(&::game::states::lobby::CStateLobbyGameSettings::Create, 1);   /* 0x4DB7AE: the queue */
     ::game::CGameStateHandler::StateListChanged() = 1;                        /* 0x4DB806 */
     S4R_PlayGuiSound(0x41B, 0);   /* 0x4DB80D */
     name.Free();                                   /* 0x4DB812: the local name is released */
@@ -416,7 +416,7 @@ static bool HandleBack(CStateMDRandomMapParameters *self)
 {
     CloseScreenDialog();
     ShowMainScreenNone();
-    QueueState((GameStateFactory)ADDR_CALLBACK_BACK, self->m_flag);
+    QueueState(&::game::states::lobby::CStateLobbyMapSettings::Create, self->m_flag);
     return true;
 }
 

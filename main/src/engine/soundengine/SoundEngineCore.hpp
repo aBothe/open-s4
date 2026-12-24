@@ -91,6 +91,7 @@ public:
     void SetStreamVolumes(int32_t volume);
     void SetSamplesVolume(int32_t volume);
     int32_t StartQueued(int32_t list, int32_t volume);
+    uint32_t PlayQueueEntry(int32_t list, int32_t volume);
     void PauseAll();
     void ResumeAll();
     void OnStreamFinished(void *handle);

@@ -21,6 +21,10 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateLocalType.hpp"
 #include "game/GameState.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
+#include "game/states/lobby/CStateLobbyMapSettings.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -57,10 +61,10 @@ bool CStateLocalType::HandleEvent(const CEvn_Event *ev)
         if (ev->wParam == VK_ESC)
             S4R_SendCommand(CMD_LT_BACK);
         return true;
-    case CMD_LT_CAMPAIGN_DARK: next = STATE_CAMPAIGN_DARK; break;
-    case CMD_LT_CAMPAIGN_3X3:  next = STATE_CAMPAIGN_3X3; break;
-    case CMD_LT_FREE_GAME:     next = STATE_LOBBY_MAP_SETTINGS; break;
-    case CMD_LT_BACK:          next = STATE_MAIN_MENU; break;
+    case CMD_LT_CAMPAIGN_DARK: next = &::game::states::campaigns::CStateCampaignDark::Create; break;
+    case CMD_LT_CAMPAIGN_3X3:  next = &::game::states::campaigns::CStateCampaign3X3::Create; break;
+    case CMD_LT_FREE_GAME:     next = &::game::states::lobby::CStateLobbyMapSettings::Create; break;
+    case CMD_LT_BACK:          next = &::game::states::menus::CStateMainMenu::Create; break;
     default:
         return false;
     }

@@ -368,22 +368,34 @@ void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
     FoggingState::SetUpdateMode(mode);
 }
 
-/* 0x18C07E90: the x87 code multiplies the integer by the float at 0x18C3A50C (CameraWidthFloat: 24.0 at load, then the
- * camera triangle size, set by SetCameraTriangleSize), by 1.65f and by 0.03125 (exact powers of two aside), rounds the
- * product to the nearest integer (fistp, ties to even), and shifts the result right by 16. Here the product is a
- * double, so it can differ from the x87 extended product only on exact rounding ties; the value is a screen size, so
- * the product is assumed to fit in 32 bits (the original keeps 64 bits and uses the low 32). */
+/* 0x18C07E90: the integer times the float at 0x18C3A50C (CameraWidthFloat: 24.0 at load, then the camera triangle size,
+ * set by SetCameraTriangleSize), times the DLL's constants at 0x18C333F0 (1.65f) and 0x18C3345C (0.03125f), rounded by
+ * fistp and shifted right by 16. The original's x87 instructions, so the rounding is the same.
+ *
+ * Original (stdcall, ret 8; value = second stack argument):
+ *   18c07e90: sub   esp, 8
+ *   18c07e93: fild  dword ptr [esp + 0x10]      ; value
+ *   18c07e97: fmul  dword ptr [0x18c3a50c]      ; CameraWidthFloat
+ *   18c07e9d: fmul  dword ptr [0x18c333f0]      ; 1.65f
+ *   18c07ea3: fmul  dword ptr [0x18c3345c]      ; 0.03125f
+ *   18c07ea9: fistp qword ptr [esp]
+ *   18c07ead: mov   eax, dword ptr [esp]        ; low 32 bits
+ *   18c07eb1: sar   eax, 0x10
+ *   18c07eb4: add   esp, 8
+ *   18c07eb7: ret   8 */
 int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
 {
-    const double product = static_cast<double>(value) * static_cast<double>(CameraViewState::CameraWidthFloat())
-        * 1.6499999761581421 * 0.03125;
-    int32_t t = static_cast<int32_t>(product); /* truncates toward zero */
-    const double frac = product - static_cast<double>(t);
-    if (frac > 0.5 || (frac == 0.5 && (t & 1)))
-        t++;
-    else if (frac < -0.5 || (frac == -0.5 && (t & 1)))
-        t--;
-    return t >> 16;
+    const float width = CameraViewState::CameraWidthFloat();
+    int64_t product;
+    __asm__ volatile("fildl %1\n\t"
+                     "fmuls %2\n\t"
+                     "fmuls %3\n\t"
+                     "fmuls %4\n\t"
+                     "fistpll %0"
+                     : "=m"(product)
+                     : "m"(value), "m"(width), "m"(*reinterpret_cast<const float *>(0x18C333F0)),
+                       "m"(*reinterpret_cast<const float *>(0x18C3345C)));
+    return static_cast<int32_t>(product) >> 16;
 }
 
 /* 0x18C07C40 */
