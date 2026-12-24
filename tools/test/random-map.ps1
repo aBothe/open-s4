@@ -9,14 +9,16 @@
 # map takes several seconds, hence the long wait after the first OK). The game is closed afterwards.
 #   -Shot name   screenshot in the game after the start (build\test\name)
 # Settings on the Random Maps screen (empty or 0 = leave the screen's value):
-#   -Number n    typed into "Random Number" (the generator's seed; the same number and settings give the same map,
+#   -Number n    6 digits, typed into "Random Number" (the generator's seed; the same number and settings give the same map,
 #                also in the original)
 #   -Mirror k    clicks on the right arrow of "Mirror Axis" (from None)
 #   -Land k      clicks on the right arrow of "Land Mass"; a negative k clicks the left arrow
 #   -Minerals k  the same for "Mineral Resources"
+#   -MapKey k    a map code, pasted with the button next to the treasure chest; it carries all the settings, so it
+#                replaces the ones above. The clipboard's text is put back afterwards.
 #   -ScreenShot name   screenshot of the Random Maps screen before OK
-param([string]$Shot = "random-map.png", [string]$Number = "", [int]$Mirror = 0, [int]$Land = 0, [int]$Minerals = 0,
-      [string]$ScreenShot = "")
+param([string]$Shot = "random-map.png", [ValidatePattern('^(\d{6})?$')][string]$Number = "", [int]$Mirror = 0, [int]$Land = 0, [int]$Minerals = 0,
+      [string]$ScreenShot = "", [string]$MapKey = "")
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 
@@ -39,6 +41,11 @@ try {
     for ($i = 0; $i -lt $Mirror; $i++) { Click 327 204 300 }
     for ($i = 0; $i -lt [math]::Abs($Land); $i++) { Click $(if ($Land -gt 0) { 541 } else { 366 }) 157 300 }
     for ($i = 0; $i -lt [math]::Abs($Minerals); $i++) { Click $(if ($Minerals -gt 0) { 540 } else { 366 }) 202 300 }
+    if ($MapKey) {
+        $clip = Get-Clipboard -Raw
+        Set-Clipboard -Value $MapKey
+        try { Click 300 318 700 } finally { if ($clip) { Set-Clipboard -Value $clip } }
+    }
     if ($ScreenShot) { Save-Screenshot $ScreenShot }
     Click 700 548 500   # Random Maps: OK -> Game Settings
     Click 700 548 1500   # Game Settings: OK -> The game starts

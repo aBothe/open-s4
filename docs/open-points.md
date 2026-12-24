@@ -411,7 +411,7 @@ No test reached the new hooks of this round except the save list's destructor.
 
 ## MapGenerator.dll (engine::mapgenerator)
 
-- Verify a port by comparing the trace hashes (`S4REBUILD_TRACEMAPGEN=1`: preview, cells138, cells13C) of a run with the hooks left out and one with them on. Fix the map with the "Random Number" field of the Random Maps screen: `tools\test\random-map.ps1 -Number 12345 [-Mirror k] [-Land k] [-Minerals k]`.
-- 50 hooks: equal for number 12345 with each mirror axis, and for number 777 with 40% land and more minerals.
+- Verify a port by comparing the trace hashes (`S4REBUILD_TRACEMAPGEN=1`: preview, cells138, cells13C) of a run with the hooks left out and one with them on. Fix the map with the "Random Number" field of the Random Maps screen: `tools\test\random-map.ps1 -MapKey 9KCQHO30` or `-Number 123450 [-Mirror k] [-Land k] [-Minerals k]`.
+- 50 hooks: equal for Random Number 123450 with each mirror axis (short diagonal = map code 9KCQHO30), and for a second number with 40% land and more minerals.
 - Ported but not hooked, because no run calls them: CellField::PickPair, MapGenDiamond::Construct, MapGenDiamondB::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenLcg::PickBranch, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, RebuiltInitRandomMap, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, WordGrid::Clear.
 - Not ported: GenerateRandomMap 0x1A8042B0.
