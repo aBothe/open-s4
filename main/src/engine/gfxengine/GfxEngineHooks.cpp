@@ -685,6 +685,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C2C1F0, {0x55, 0x57, 0x8B, 0x7C, 0x24}, (void *)&engine::gfxengine::RowMaxHeights::Build, "RowMaxHeights::Build"},
     {0x18C02050, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)&engine::gfxengine::LayerGrid::Set, "LayerGrid::Set"},
     {0x18C06760, {0x83, 0xEC, 0x08, 0xA1, 0x0C}, (void *)&engine::gfxengine::MapProjection::ScreenOffsetOfCell, "MapProjection::ScreenOffsetOfCell"},
+    {0x18C064B0, {0x83, 0xEC, 0x08, 0x55, 0x8B}, (void *)&engine::gfxengine::MapProjection::CellExtent, "MapProjection::CellExtent"},
     {0x18C05EC0, {0xA1, 0x0C, 0x90, 0xC3, 0x18}, (void *)&engine::gfxengine::MapProjection::ClosestMapPoint, "MapProjection::ClosestMapPoint"},
     {0x18C02280, {0xA1, 0xB4, 0xB6, 0xC3, 0x18}, (void *)&engine::gfxengine::DarkLandMap::SetCell, "DarkLandMap::SetCell"},
     {0x18C05420, {0x8A, 0x44, 0x24, 0x04, 0x84}, (void *)&engine::gfxengine::GfxViewState::Swap, "GfxViewState::Swap"},

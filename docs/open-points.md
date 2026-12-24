@@ -347,8 +347,9 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   `GetScreenOffsetsByMapIndices` goes through the original address; with the direct call to the rebuilt function the two
   call traces differ by that function's inner calls.
 - `RenderResource` leaves the second map offset 0 where the original has stack garbage if the offset call writes nothing.
-- Retried and still not ported: 0x18C064B0 (x87 paths, `MapProjection::CellExtent`) and hand-written register-input
-  code. 0x18C2B7B0, 0x18C2C050 and 0x18C2E610 in the old candidate list are not function entries.
+- `MapProjection::CellExtent` (0x18C064B0) is rebuilt: 20,000 random cases match the original in a targeted emulator
+  comparison (`gfx_diff.py` cannot set up its pointer arguments).
+- Retried and still not ported: hand-written register-input code. 0x18C2B7B0, 0x18C2C050 and 0x18C2E610 in the old candidate list are not function entries.
 
 ## Nineteenth wave (3 ports: the version box and two lobby functions)
 - `ShowVersionTxt` (0x582300), `CStateLobbyLoadMP::FillMapRecord` (0x4D14C0), `CStateLobbyGameSettings::ApplyChange`

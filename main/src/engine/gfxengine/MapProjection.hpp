@@ -34,13 +34,11 @@ public:
     /* the height byte of the map cell (x, y) of the game's cell array; the caller has checked the bounds */
     static uint8_t CellHeight(int32_t x, int32_t y);
 
+    /* 0x18C064B0, cdecl: the screen position of the cell and its extent above and below it. Without a cell array only
+     * offX and offY are written (both 0). */
+    static void CC_CDECL CellExtent(int32_t x, int32_t y, int32_t *offX, int32_t *offY, int32_t *above, int32_t *below);
+
 private:
-    /* 0x18C064B0, cdecl, not rebuilt: the screen position of the cell and its extent above and below it */
-    static void CellExtent(int32_t x, int32_t y, int32_t *offX, int32_t *offY, int32_t *above, int32_t *below)
-    {
-        ((void(CC_CDECL *)(int32_t, int32_t, int32_t *, int32_t *, int32_t *, int32_t *))0x18C064B0)(
-            x, y, offX, offY, above, below);
-    }
     /* MSVCRT _controlfp through GfxEngine's import slot */
     static uint32_t ControlFp(uint32_t value, uint32_t mask)
     {

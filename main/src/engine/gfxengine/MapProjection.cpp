@@ -18,6 +18,25 @@ inline int32_t S(uint32_t v) { return static_cast<int32_t>(v); }
 /* the width of 30 triangles in pixels: (width * 30) >> 16 (lea, lea, shl 1, sar 0x10) */
 inline int32_t ThirtyWidths(int32_t width) { return S(U(width) * 30u) >> 16; }
 
+/* the pixel lift of a cell's height as CellExtent computes it: fild, three fmul (view width, 1.65, 1/32), fistp qword,
+ * then the low dword >> 16 */
+inline int32_t ExtentLift(uint8_t height)
+{
+    const int32_t value = height;
+    int64_t lift;
+    __asm__ volatile("fildl  %[v]\n\t"
+                     "fmuls  %[k1]\n\t"
+                     "fmuls  %[k2]\n\t"
+                     "fmuls  %[k3]\n\t"
+                     "fistpll %[lift]\n\t"
+                     : [lift] "=m"(lift)
+                     : [v] "m"(value), [k1] "m"(MapViewGeometry::ViewWidthFloat()),
+                       [k2] "m"(GAME_VAR(float, 0x18C333F0)),  /* 1.65 */
+                       [k3] "m"(GAME_VAR(float, 0x18C3345C))   /* 1/32 */
+                     : "st", "memory");
+    return S(static_cast<uint32_t>(lift)) >> 16;
+}
+
 } /* namespace */
 
 int32_t MapProjection::ScreenOffsetStatus(int32_t x, int32_t y)
@@ -87,6 +106,70 @@ void CC_CDECL MapProjection::ScreenOffsetOfCell(int32_t x, int32_t y, int32_t *o
     *offY = S(U(oldY) + static_cast<uint32_t>(lift));
     *offX = *offX >> 16;
     *offY = *offY >> 16;
+}
+
+/* 0x18C064B0 (cdecl, ret 0) */
+void CC_CDECL MapProjection::CellExtent(int32_t x, int32_t y, int32_t *offX, int32_t *offY, int32_t *above,
+                                        int32_t *below)
+{
+    const uint32_t cellsAddress = LayerCells();
+    if (cellsAddress == 0) {
+        *offY = 0;
+        *offX = 0;
+        return;
+    }
+    const uint32_t top = (0u - U(MapViewGeometry::ViewHeight())) * 8u - (U(MapViewGeometry::ScrollFracY()) << 16);
+    *offY = S(top);
+    *offY = S((U(y) - U(MapViewGeometry::ScrollY()) + 7u) * U(MapViewGeometry::ViewHeight()) + top);
+
+    const int32_t width = MapViewGeometry::ViewWidth();
+    const uint32_t left = (U(MapViewGeometry::LeftGuiBorderWidth()) - U(ThirtyWidths(width)) - U(width >> 16)
+                           - U(MapViewGeometry::ScrollFracX()))
+                          << 16;
+    int32_t odd;
+    if (y & 1) {
+        *offX = S(left);
+        odd = 1;
+    } else {
+        *offX = S(left - U(width / 2));
+        odd = 0;
+    }
+    const uint32_t column = U(x) - U(y / 2) - U(MapViewGeometry::ScrollX()) - U(odd) + 30u;
+    *offX = S(U(*offX) + column * U(MapViewGeometry::ViewWidth()));
+
+    /* a cell outside the map takes the heights around cell 0 */
+    const GfxMapCell *cell = reinterpret_cast<const GfxMapCell *>(static_cast<uintptr_t>(cellsAddress));
+    const int32_t size = LayerMapSize();
+    if ((x | y) >= 0 && x < size && y < size)
+        cell += S(U(size) * U(y) + U(x));
+
+    const int32_t oldY = *offY;
+    const int32_t own = ExtentLift(cell->height);
+    *offY = S(U(oldY) - (U(own) << 16));
+    *offX = *offX >> 16;
+    *offY = *offY >> 16;
+
+    /* above: the lower lift of the two cells of the row before */
+    if (x > 0 && y > 0) {
+        const int32_t rowSize = LayerMapSize();
+        const int32_t straight = ExtentLift(cell[-rowSize].height);
+        const int32_t diagonal = ExtentLift(cell[-rowSize - 1].height);
+        const int32_t lower = straight < diagonal ? straight : diagonal;
+        *above = S(U(MapViewGeometry::ViewHeight() >> 16) - U(own) + U(lower)) / 2;
+    } else {
+        *above = (MapViewGeometry::ViewHeight() >> 16) / 2;
+    }
+
+    /* below: the higher lift of the two cells of the next row */
+    const int32_t rowSize = LayerMapSize();
+    if (x < rowSize - 1 && y < rowSize - 1) {
+        const int32_t diagonal = ExtentLift(cell[rowSize + 1].height);
+        const int32_t straight = ExtentLift(cell[rowSize].height);
+        const int32_t higher = diagonal > straight ? diagonal : straight;
+        *below = S(U(MapViewGeometry::ViewHeight() >> 16) - U(own) + U(higher)) / 2;
+    } else {
+        *below = (MapViewGeometry::ViewHeight() >> 16) / 2;
+    }
 }
 
 /* 0x18C05EC0 (cdecl, ret 0) */
