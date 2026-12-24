@@ -13,6 +13,7 @@
 
 #include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
 
 namespace io::stream {
@@ -169,27 +170,16 @@ public:
         Entry16 *end;
         Entry16 *cap;
     };
-    /* a child record of the kChildren array: only the fields Slot1 and Slot7 touch (the rest of the layout is not settled) */
-    struct ChildRecord {
-        uint32_t vptr;          /* +0x00 */
-        uint32_t key04;         /* +0x04: the key FindChild compares with its argument (the child's player, see CAISectorAI::player) */
-        uint32_t value08;       /* +0x08: the second key of PairIsValid (the value the child is checked against) */
-        uint32_t pad0C[2];
-        uint32_t field14;       /* +0x14: zeroed on the flagged path of Slot1 */
-        Entries16 entries;      /* +0x18: the child's record vector (Slot1 empties it, Slot7 pushes to it) */
-        /* 0x507E10 (thiscall, no argument, ret 0): the child is kept while 0x509790(key04, value08) is true (a cdecl test of the
-           two keys, not named yet) */
-        bool PairIsValid() const;
-    };
-    /* the count and the pointers of the kChildren array: the count at kChildCount, the first pointer at kChildren (the rest follow) */
+    /* the count and the pointers of the kChildren array: the count at kChildCount, the first pointer at kChildren (the rest follow).
+       The children are objects of CAIEcoSectorAIEx (the same vtable and layout: their key, serial, queue head and item vector). */
     struct ChildArray {
         int32_t count;          /* +0x00 */
         uint32_t first;         /* +0x04: the first pointer; the others follow it */
-        ChildRecord **Items() { return reinterpret_cast<ChildRecord **>(&first); }
+        CAIEcoSectorAIEx **Items() { return reinterpret_cast<CAIEcoSectorAIEx **>(&first); }
         void Destroy();         /* 0x513F40: thiscall, no argument, ret 0: the child destructors, then count = 0 */
     };
-    /* the MSVC6 vector insert at the end, for one Entry16 (static: the vector is a parameter) */
-    static void PushBack(Entries16 &v, const Entry16 &e);
+    /* the MSVC6 vector insert at the end, for one item of a child's queue (static: the vector is a parameter) */
+    static void PushBack(game::ai::CAIEventQueue::Items &v, const game::ai::CAIEventQueue::Item &e);
 
     /* an embedded task force without the base's last field: the sector keeps them 0x50 bytes apart, and CAITaskForce is 0x54 */
     struct Part {
@@ -225,10 +215,6 @@ static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, pioneers) == 0xA54,
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, attackAgent) == 0xAF4, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueB6C) == 0xB6C, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueCAC) == 0xCAC, "CAINormalSectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, key04) == 0x04, "ChildRecord layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, value08) == 0x08, "ChildRecord layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, field14) == 0x14, "ChildRecord layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, entries) == 0x18, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::Entries16, end) == 0x08, "Entries16 layout");
 static_assert(sizeof(game::ai::sectors::CAINormalSectorAI::Entry16) == 16, "Entry16 size");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildArray, first) == 0x04, "ChildArray layout");
@@ -254,7 +240,6 @@ void CC_THISCALL S4R_CAINormalSectorAI_AddChild(game::ai::sectors::CAINormalSect
 bool CC_THISCALL S4R_CAINormalSectorAI_HasChild(game::ai::sectors::CAINormalSectorAI *self, uint32_t key); /* 0x513970 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAINormalSectorAI_GiveNodeTarget(game::ai::sectors::CAINormalSectorAI *self, void *node, uint32_t value, uint32_t count); /* 0x510E90 (thiscall, ret 0xC) */
-bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const game::ai::sectors::CAINormalSectorAI::ChildRecord *self); /* 0x507E10 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 game::ai::sectors::CAINormalSectorAI *CC_CDECL S4R_CAINormalSectorAI_Create(void *secondary, uint32_t flag); /* 0x510330 (cdecl, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_DefenceEvaluation(game::ai::sectors::CAINormalSectorAI *self); /* 0x5123B0 (thiscall, ret 0; returns al) */

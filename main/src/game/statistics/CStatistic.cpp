@@ -31,6 +31,8 @@ using game::statistics::CStatistic;
 
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
+static_assert(offsetof(CStatistic, players) == 0x04, "players");
+static_assert(offsetof(CStatistic, tail) == 0x9A6C, "tail");
 
 /* ------------------------------------------------------------------------ */
 /* CStatistic                                                                */
@@ -47,7 +49,7 @@ CStatistic *CStatistic::Construct()
 /* 0x4B8D20 */
 void CStatistic::Reset()
 {
-    __builtin_memset(data, 0, sizeof data);
+    __builtin_memset(players, 0, sizeof players);
     tail = 0;
 }
 
@@ -55,7 +57,7 @@ void CStatistic::Reset()
 void CStatistic::Assign(CStatistic *src)
 {
     S4R_Statistic_Update((char *)src);
-    __builtin_memcpy(data, src->data, sizeof data);
+    __builtin_memcpy(players, src->players, sizeof players);
     tail = src->tail;
 }
 
@@ -79,25 +81,25 @@ void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self) { self->CopySt
    (the byte 0x79F3C4 is 0), the new count is also written to the start block at +0x107C (the same kind's dword). */
 void CStatistic::Add(int player, int kind, int amount)
 {
-    char *rec = (char *)this + 0x1128 * player;
-    *(int *)(rec + 0xA08 + 4 * kind) += amount;
-    *(int *)(rec + 0xAB4) += amount;
+    StatisticPlayerRecord &rec = players[player];
+    rec.kindCount[kind] += amount;
+    rec.kindCountTotal += amount;
     if (CStatistic::StartValuesCopiedFlag() == 0)
-        *(int *)(rec + 0x107C + 4 * kind) = *(int *)(rec + 0xA08 + 4 * kind);
+        rec.startKindCount[kind] = rec.kindCount[kind];
 }
 
 /* 0x4B8EA0 (ret 0xC): takes off the amount, but no more than the count of the kind (the count never goes below zero by this),
    and the same amount comes off the total. The start block is not changed. */
 void CStatistic::Subtract(int player, int kind, int amount)
 {
-    char *rec = (char *)this + 0x1128 * player;
-    int *count = (int *)(rec + 0xA08 + 4 * kind);
+    StatisticPlayerRecord &rec = players[player];
+    int32_t *count = &rec.kindCount[kind];
     int value = *count;
     int taken = amount;
     if (value < taken)
         taken = value;
     *count = value - taken;
-    *(int *)(rec + 0xAB4) -= taken;
+    rec.kindCountTotal -= taken;
 }
 
 /* 0x4B8F00 (thiscall, two stack arguments: the player and the kind; ret 8): the dword at +0xA08 + 4 * kind of the player's block
@@ -105,7 +107,7 @@ void CStatistic::Subtract(int player, int kind, int amount)
    this dword; the eax is the value. */
 uint32_t CStatistic::KindCount(uint32_t player, uint32_t kind)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xA08u + 4u * kind);
+    return players[player].kindCount[kind];
 }
 
 uint32_t CC_THISCALL S4R_CStatistic_KindCount(CStatistic *self, uint32_t player, uint32_t kind)
@@ -119,7 +121,7 @@ uint32_t CC_THISCALL S4R_CStatistic_KindCount(CStatistic *self, uint32_t player,
    stride 0x1128 (index kind + 1098 * player). The original computes the address as this + 0x107C + 4 * (kind + 1098 * player). */
 uint32_t game::statistics::CStatistic::StartKindCount(uint32_t player, uint32_t kind)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0x107Cu + 4u * kind);
+    return players[player].startKindCount[kind];
 }
 
 /* 0x4B8F30: thunk to CStatistic::StartKindCount (thiscall, ret 8) */
@@ -139,7 +141,7 @@ void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self) { self->Reset(); }
 /* 0x4B9630 (thiscall, two stack arguments; ret 8): adds the amount to the dword at +0xA04 of the player's record (stride 0x1128) */
 void CStatistic::AddToRecordA04(int player, int amount)
 {
-    *reinterpret_cast<int *>(reinterpret_cast<char *>(this) + 0x1128 * player + 0xA04) += amount;
+    players[player].addRecordA04 += amount;
 }
 
 void CC_THISCALL S4R_CStatistic_AddToRecordA04(CStatistic *self, int player, int amount)

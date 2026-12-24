@@ -219,7 +219,7 @@ void CStateGame::OnGameEnd()
     {
         ::game::statistics::CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
-        memcpy(copy.data, reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + 4, sizeof copy.data + sizeof copy.tail);
+        memcpy(copy.players, reinterpret_cast<const char *>(&::game::statistics::CStatistic::Instance()) + 4, sizeof copy.players + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);
     }
     if (!CGameType::Current()->IsType4())

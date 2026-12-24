@@ -3,16 +3,42 @@
  * CSimpleNet (RTTI .?AVCSimpleNet@@, vtable 0x6044AC). Its destructor body (0x57F210) traces and closes each receiver
  * socket (the slots 0xA32478 and 0xA32470, filled at runtime), releases the shared block at +0xD4, and drains and frees
  * two intrusive lists (at +4 and at +0xB8). The deleter (0x57EBF0) runs the body and frees the object.
+ *
+ * The data members are the fields the rebuilt code reads and writes, at the offsets the original uses (see the comments
+ * of each member and the static_asserts below the class). The vtable pointer is kept as the first member, since the
+ * original stores it by hand and the rebuild has no virtual functions. Unused gaps are padding named unknownNN.
  */
 #ifndef S4R_CSIMPLENET_HPP
 #define S4R_CSIMPLENET_HPP
 
+#include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
+
+namespace io {
+struct PackedEncoder;
+struct PackedDecoder;
+}
 
 namespace game::net {
 class CSimpleNet {
 public:
+    /* A circular list of nodes: the sentinel is a node whose next link is the first node and whose prev link is the last
+     * one. The list is walked and unlinked through the node's own links (void pointers, the node types differ). */
+    struct NodeList {
+        uint32_t unknown0; /* +0: not read by the rebuilt code */
+        void    *sentinel; /* +4: the sentinel node */
+        uint32_t count;    /* +8: the number of nodes */
+    };
+
+    /* struct sockaddr_in as Winsock reads it (the family is 2 for IPv4). The address and the port are in network order. */
+    struct SockAddrIn {
+        uint16_t family;  /* +0 */
+        uint16_t port;    /* +2 */
+        uint32_t address; /* +4 */
+        uint8_t  zero[8]; /* +8 */
+    };
+
     /* 0x57F210 (thiscall, no stack argument; ret): stores the vtable, closes the receivers, releases the shared block at
      * +0xD4, then drains and frees the lists at +4 and +0xB8. */
     void DestructBody();
@@ -36,17 +62,16 @@ public:
      * `mov al, [ecx+0xCC]; ret`. */
     uint8_t ReturnByteCC();
 
-    /* Unlinks node from the circular list whose count is at list+8, frees the node, and decrements the count. The two
-     * helpers 0x580700 and 0x5806B0 do exactly this (the original also writes the next node through an out pointer, which
-     * the body does not use). */
-    static void EraseNode(void *list, void *node);
+    /* Unlinks node from the circular list, frees the node, and decrements the count. The two helpers 0x580700 and 0x5806B0
+     * do exactly this (the original also writes the next node through an out pointer, which the body does not use). */
+    static void EraseNode(NodeList *list, void *node);
 
-    /* Erases every node of the circular list (sentinel at list+4) until it is empty. */
-    static void DrainList(void *list);
+    /* Erases every node of the circular list until it is empty. */
+    static void DrainList(NodeList *list);
 
     /* Drains the list, then frees its sentinel and zeroes the head and count (the tail of the body, for the lists at +4
      * and +0xB8). */
-    static void FreeList(void *list);
+    static void FreeList(NodeList *list);
 
     /* The shared block at p: the byte before p counts the holders, 0 or 0xFF frees the block (at p-1), otherwise it is
      * decremented. */
@@ -110,7 +135,7 @@ public:
     bool SelectSockets(int which);
 
     /* The 0x812-byte record that SendPacket fills at 0xA31C28 (the global block of the original, also queued in the list at
-     * +0xBC): tick, zero, arg, port (htons of the second argument), the header dword (unaligned, at +0xE: bit 0 is the queued
+     * +0xB8): tick, zero, arg, port (htons of the second argument), the header dword (unaligned, at +0xE: bit 0 is the queued
      * flag, bits 2-11 the 10-bit counter, bits 12-21 the original length (packed only), bits 22-31 the stored length) and the
      * payload (0x800 bytes at +0x12). Packed, so the fields are at their byte offsets. */
     struct SendBlock {
@@ -132,7 +157,7 @@ public:
      * with the tick, zero, arg1 and htons(arg2), then the payload: the raw bytes of src (len bytes, no cap), or, when compress
      * is set, the packed bytes of at most 0x400 of them (the encoder 0x5891C0, the block 0x5891F0 and the release 0x589210).
      * The header takes the counter at +0xC4 (which then advances, wrapping at 0x400) and the queued flag. When queued is set,
-     * the record is appended to the list at +0xBC (its count at +0xC0). Then the record is passed to slot 18 (the send).
+     * the record is appended to the list at +0xB8 (its count at +0xC0). Then the record is passed to slot 18 (the send).
      * The bound 0x5891E0 is only a size computation with an unused result, so it is not called. */
     void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
 
@@ -182,14 +207,48 @@ public:
     bool SendBroadcastOverNodes(const uint8_t *record);
 
     /* Vtable slot 24 at 0x57F520 (thiscall, no stack argument; plain ret; returns bool; the name is a guess): creates a
-     * temporary socket, reads the host name and its addresses (gethostname, gethostbyname), and appends a node per address
-     * to the list at +8 (count at +0xC), at most 0x20 of them. See CSimpleNet.cpp. */
+     * temporary socket, reads the host name and its addresses (gethostname, gethostbyname), and appends a node per address to
+     * the list at +8 (count at +0xC), at most 0x20 of them. See CSimpleNet.cpp. */
     bool CollectLocalAddresses();
 
     /* Vtable slot 25 at 0x57F760 (thiscall, no stack argument; plain ret; returns bool; the name is a guess): opens a
      * receiver socket bound to each listed address, then the sender socket (+0x164) with SO_BROADCAST and SO_REUSEADDR,
      * and reads its address back. See CSimpleNet.cpp. */
     bool OpenSockets();
+
+    /* ---- data members: the offsets are the ones the original uses (each one is pinned by a static_assert below) ---- */
+
+    const void *vtable;               /* +0x00: the vtable (0x6044AC), stored by DestructBody */
+    NodeList    addressList;          /* +0x04: the list of the local addresses (CollectLocalAddresses appends, the walks read it) */
+    uint32_t    localAddress;         /* +0x10: the address of the record copied from the last listed local address (ReturnDword10) */
+    char        localText[0x9C];      /* +0x14: the text of that record (the dotted address), up to the flag */
+    uint8_t     localFlag;            /* +0xB0: the flag byte of that record (node+0xA8 in its list node), set to 1 */
+    uint8_t     unknownB1[3];
+    uint32_t    currentKey;           /* +0xB4: stored by SetDwordB4, checked by IsListedOrCurrent */
+    NodeList    resendList;           /* +0xB8: the queued packets awaiting an ack (SendPacket appends, the walks read it) */
+    uint16_t    sendSequence;         /* +0xC4: the 10-bit sequence counter of SendPacket (wraps at 0x400) */
+    uint8_t     unknownC6[2];
+    uint32_t    localAddressCount;    /* +0xC8: the number of local addresses (CollectLocalAddresses, the last value stored) */
+    uint8_t     messageFlag;          /* +0xCC: the flag of the message, stored by SetMessage (ReturnByteCC, StartWinsock) */
+    uint8_t     unknownCD[3];
+    msvc6::MsvcString message;        /* +0xD0: the message text (SetMessage stores it, CopyBufferTo copies it); ptr at +0xD4 */
+    int         receiverCount;        /* +0xE0: the number of receiver sockets (OpenSockets stops at 0x20) */
+    uint32_t    receiverSockets[0x20]; /* +0xE4: the receiver sockets */
+    uint32_t    senderSocket;         /* +0x164: the sender socket */
+    SockAddrIn  senderAddr;           /* +0x168: the sockaddr of the sender (bind, sendto, the ack target) */
+    SockAddrIn  receivedFrom;         /* +0x178: the source of the last receive (recvfrom); ReturnDword17C reads its address */
+    uint8_t     unknown188[4];
+    uint32_t    sentCount18C;         /* +0x18C: a byte counter, grown by SendRecordTo and by the acks (its name is not known) */
+    uint32_t    sentCount190;         /* +0x190: a byte counter, grown by SendRecordTo and by the acks (its name is not known) */
+    uint8_t     unknown194[4];
+    uint32_t    dword198;             /* +0x198: returned by ReturnDword198 (its use is not known) */
+    uint32_t    receivedLength;       /* +0x19C: the length of the last received payload (ReturnDword19C) */
+    char        textBuffer[0x400];    /* +0x1A0: the text buffer of the formatted errors and traces; its size runs up to +0x5A0 */
+    uint32_t    decodedWords[0x100];  /* +0x5A0: the decoded payload of a compressed receive (the decoder writes bytes into it) */
+    uint32_t    receiveHeader;        /* +0x9A0: the header dword of the received packet */
+    uint8_t     receivePayload[0x800]; /* +0x9A4: the payload of the received packet */
+    io::PackedEncoder *packedEncoder; /* +0x11A4: the encoder of the last compressed send */
+    io::PackedDecoder *packedDecoder; /* +0x11A8: the decoder of the last compressed receive */
 };
 }
 
@@ -224,5 +283,35 @@ bool CC_THISCALL S4R_CSimpleNet_CollectLocalAddresses(game::net::CSimpleNet *sel
 bool CC_THISCALL S4R_CSimpleNet_OpenSockets(game::net::CSimpleNet *self); /* 0x57F760 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
+static_assert(sizeof(game::net::CSimpleNet::NodeList) == 0xC, "CSimpleNet::NodeList is 0xC bytes");
+static_assert(sizeof(game::net::CSimpleNet::SockAddrIn) == 0x10, "CSimpleNet::SockAddrIn is 0x10 bytes");
+static_assert(sizeof(msvc6::MsvcString) == 0x10, "msvc6::MsvcString is 0x10 bytes");
+
+static_assert(offsetof(game::net::CSimpleNet, vtable) == 0x00, "CSimpleNet::vtable at +0x00");
+static_assert(offsetof(game::net::CSimpleNet, addressList) == 0x04, "CSimpleNet::addressList at +0x04");
+static_assert(offsetof(game::net::CSimpleNet, localAddress) == 0x10, "CSimpleNet::localAddress at +0x10");
+static_assert(offsetof(game::net::CSimpleNet, localText) == 0x14, "CSimpleNet::localText at +0x14");
+static_assert(offsetof(game::net::CSimpleNet, localFlag) == 0xB0, "CSimpleNet::localFlag at +0xB0");
+static_assert(offsetof(game::net::CSimpleNet, currentKey) == 0xB4, "CSimpleNet::currentKey at +0xB4");
+static_assert(offsetof(game::net::CSimpleNet, resendList) == 0xB8, "CSimpleNet::resendList at +0xB8");
+static_assert(offsetof(game::net::CSimpleNet, sendSequence) == 0xC4, "CSimpleNet::sendSequence at +0xC4");
+static_assert(offsetof(game::net::CSimpleNet, localAddressCount) == 0xC8, "CSimpleNet::localAddressCount at +0xC8");
+static_assert(offsetof(game::net::CSimpleNet, messageFlag) == 0xCC, "CSimpleNet::messageFlag at +0xCC");
+static_assert(offsetof(game::net::CSimpleNet, message) == 0xD0, "CSimpleNet::message at +0xD0");
+static_assert(offsetof(game::net::CSimpleNet, receiverCount) == 0xE0, "CSimpleNet::receiverCount at +0xE0");
+static_assert(offsetof(game::net::CSimpleNet, receiverSockets) == 0xE4, "CSimpleNet::receiverSockets at +0xE4");
+static_assert(offsetof(game::net::CSimpleNet, senderSocket) == 0x164, "CSimpleNet::senderSocket at +0x164");
+static_assert(offsetof(game::net::CSimpleNet, senderAddr) == 0x168, "CSimpleNet::senderAddr at +0x168");
+static_assert(offsetof(game::net::CSimpleNet, receivedFrom) == 0x178, "CSimpleNet::receivedFrom at +0x178");
+static_assert(offsetof(game::net::CSimpleNet, sentCount18C) == 0x18C, "CSimpleNet::sentCount18C at +0x18C");
+static_assert(offsetof(game::net::CSimpleNet, sentCount190) == 0x190, "CSimpleNet::sentCount190 at +0x190");
+static_assert(offsetof(game::net::CSimpleNet, dword198) == 0x198, "CSimpleNet::dword198 at +0x198");
+static_assert(offsetof(game::net::CSimpleNet, receivedLength) == 0x19C, "CSimpleNet::receivedLength at +0x19C");
+static_assert(offsetof(game::net::CSimpleNet, textBuffer) == 0x1A0, "CSimpleNet::textBuffer at +0x1A0");
+static_assert(offsetof(game::net::CSimpleNet, decodedWords) == 0x5A0, "CSimpleNet::decodedWords at +0x5A0");
+static_assert(offsetof(game::net::CSimpleNet, receiveHeader) == 0x9A0, "CSimpleNet::receiveHeader at +0x9A0");
+static_assert(offsetof(game::net::CSimpleNet, receivePayload) == 0x9A4, "CSimpleNet::receivePayload at +0x9A4");
+static_assert(offsetof(game::net::CSimpleNet, packedEncoder) == 0x11A4, "CSimpleNet::packedEncoder at +0x11A4");
+static_assert(offsetof(game::net::CSimpleNet, packedDecoder) == 0x11A8, "CSimpleNet::packedDecoder at +0x11A8");
 
 #endif

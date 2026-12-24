@@ -4096,7 +4096,7 @@ static const hooks::Hook kHooks[] = {
     {0x00513A20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAINormalSectorAI_RemoveChild, "sectors::CAINormalSectorAI::RemoveChild (0x513A20)"},
     {0x00513970, {0x8B, 0x91, 0x98, 0x0D, 0x00}, (void *)S4R_CAINormalSectorAI_HasChild, "sectors::CAINormalSectorAI::HasChild (0x513970)"},
     {0x00513A80, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CAINormalSectorAI_PruneChildren, "sectors::CAINormalSectorAI::PruneChildren (0x513A80)"},
-    {0x00507E10, {0x8B, 0x41, 0x08, 0x8B, 0x49}, (void *)S4R_CAINormalSectorAI_ChildRecord_PairIsValid, "sectors::CAINormalSectorAI::ChildRecord::PairIsValid (0x507E10)", true},
+    {0x00507E10, {0x8B, 0x41, 0x08, 0x8B, 0x49}, (void *)S4R_CAIEcoSectorAIEx_PairIsValid, "sectors::CAIEcoSectorAIEx::PairIsValid (0x507E10)", true},
     {0x005097E0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorOwner, "ecosector::CEcoSectorManager::SectorOwner (0x5097E0)", true},
     {0x005097C0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SectorSerial, "ecosector::CEcoSectorManager::SectorSerial (0x5097C0)"},
     {0x00509790, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CEcoSectorManager_SerialMatches, "ecosector::CEcoSectorManager::SerialMatches (0x509790)"},

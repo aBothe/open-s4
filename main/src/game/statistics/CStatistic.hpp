@@ -3,6 +3,7 @@
 #define S4R_CSTATISTIC_HPP
 
 #include "msvc6.h"
+#include "game/statistics/StatisticPlayerRecord.hpp"
 
 /* CStatistic.cpp */
 
@@ -21,9 +22,10 @@ struct CStatistic {
     static int32_t &ClampedSubtrahend() { return GAME_VAR(int32_t, 0x007955D0); }
     /* the divisor of the statistic (1000 when not positive) (0x79F3B0) */
     static int &StatDivisor() { return GAME_VAR(int, 0x0079F3B0); }
-    const void *vtable;
-    char        data[0x9A68]; /* +0x04 */
-    int         tail;         /* +0x9A6C: kept apart from the values */
+    const void          *vtable;
+    /* +0x04: the player records, players[p] at +4 + 0x1128 * p (players[0] unused); the layout is in StatisticPlayerRecord.hpp */
+    StatisticPlayerRecord players[9];
+    int32_t              tail;    /* +0x9A6C: kept apart from the values */
 
     CStatistic *Construct(); /* 0x4b8d00 */
     void        Reset();     /* 0x4b8d20: all values 0 */

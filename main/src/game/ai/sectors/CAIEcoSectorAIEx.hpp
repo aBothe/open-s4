@@ -40,6 +40,9 @@ public:
      * the item vector (end = begin, the count +0x14 zero) and frees its block (begin). The original's exception frame is not
      * reproduced: the body only destroys members. */
     void DtorBody();
+    /* 0x507E10 (thiscall, no argument, ret 0): PairIsValid. The child of CAINormalSectorAI is kept while SerialMatches(sector, serial)
+     * holds for it (the cdecl test 0x509790, CEcoSectorManager::SerialMatches). PruneChildren and the children's checks use it. */
+    bool PairIsValid() const;
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6108 (the body sets it) */
     int32_t  sector;        /* +0x04: the eco sector id (an index of the table at 0x7798A4, below 0x4000) */
@@ -60,6 +63,9 @@ static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, queue) == 0x10, "CAI
 static_assert(sizeof(game::ai::CAIEventQueue) == 0x18, "CAIEventQueue is 0x18 bytes");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedA) == 0x28, "CAIEcoSectorAIEx layout");
 static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedB) == 0x2C, "CAIEcoSectorAIEx layout");
+/* the child-record fields of CAINormalSectorAI (the child's key, serial, queue head and item vector) are these members */
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, queue) + offsetof(game::ai::CAIEventQueue, head) == 0x14, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, queue) + offsetof(game::ai::CAIEventQueue, items) == 0x18, "CAIEcoSectorAIEx layout");
 
 /* hook entry points (the rebuilt code of CAIEcoSectorAIEx.cpp; stdcall with the object as the first argument, ret 4) */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507DA0 (slot 0) */
@@ -67,5 +73,6 @@ void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(game::ai::sectors::CAIEcoSectorAIEx
 void CC_THISCALL S4R_CAIEcoSectorAIEx_DtorBody(game::ai::sectors::CAIEcoSectorAIEx *self);    /* 0x507BA0 (thiscall, ret 0) */
 game::ai::sectors::CAIEcoSectorAIEx *CC_THISCALL S4R_CAIEcoSectorAIEx_Construct(game::ai::sectors::CAIEcoSectorAIEx *self, game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507AC0 (thiscall, ret 8) */
 game::ai::sectors::CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINormalSectorAI *parent, uint32_t sectorId); /* 0x507D00 (cdecl, ret 0) */
+bool CC_THISCALL S4R_CAIEcoSectorAIEx_PairIsValid(const game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507E10 (thiscall, ret 0) */
 
 #endif

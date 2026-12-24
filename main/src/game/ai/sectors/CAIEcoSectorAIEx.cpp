@@ -8,8 +8,8 @@
 /*
  * CAIEcoSectorAIEx.cpp - the AI of one eco sector (CAIEcoSectorAIEx.hpp). Rebuilt: slot 0 (the deleting destructor)
  * and slot 1 (Execute). Helpers, kept as calls to the original code:
- *   0x509790  the check of a sector against a player (cdecl; bool): the sector's table entry at 0x7798A4 has +0xC equal
- *             to the player; a sector id of 0x4000 or more, or an empty entry, gives false
+ *   0x509790  the check of a sector against its serial (cdecl; bool): the sector's table entry at 0x7798A4 has +0xC equal
+ *             to the serial; a sector id of 0x4000 or more, or an empty entry, gives false
  * The sync trace ring is read through util::CTraceRing (CTraceRing.cpp), the AI random counter through AIRandom().
  */
 #include "s4.h"
@@ -24,7 +24,7 @@ using game::ai::sectors::CAIEcoSectorAIEx;
 
 namespace {
 
-/* the check of a sector against a player (0x509790): cdecl, two stack arguments */
+/* the check of a sector against its serial (0x509790): cdecl, two stack arguments */
 
 /* the pool of the objects at 0x7D2938: the head of the free list (a signed index); each node is 48 bytes from the base */
 #define AI_ECO_POOL_BASE    0x007D2938u
@@ -176,6 +176,13 @@ void CAIEcoSectorAIEx::DtorBody()
     queue.items.end = nullptr;
 }
 
+/* 0x507E10 (thiscall, no argument, ret 0): PairIsValid (moved here from the child record of CAINormalSectorAI, the same object). The
+   cdecl test 0x509790 (SerialMatches) of the sector and the serial; the result is the byte it returns. */
+bool CAIEcoSectorAIEx::PairIsValid() const
+{
+    return game::ecosector::CEcoSectorManager::SerialMatches(static_cast<uint32_t>(sector), static_cast<uint32_t>(serial));
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x507BA0: thunk to CAIEcoSectorAIEx::DtorBody (thiscall, no arguments; ret 0) */
@@ -211,4 +218,10 @@ CAIEcoSectorAIEx *CC_CDECL S4R_CAIEcoSectorAIEx_Create(game::ai::sectors::CAINor
     CAIEcoSectorAIEx *result = CAIEcoSectorAIEx::Create(parent, sectorId);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x507E10: thunk to CAIEcoSectorAIEx::PairIsValid (thiscall, no argument, ret 0) */
+bool CC_THISCALL S4R_CAIEcoSectorAIEx_PairIsValid(const CAIEcoSectorAIEx *self)
+{
+    return self->PairIsValid();
 }

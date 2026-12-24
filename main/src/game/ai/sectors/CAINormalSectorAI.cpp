@@ -20,7 +20,7 @@
  *   OrderEntryToCell (0x513E90, thiscall, ret 4): orders an entry to the sector's cell (SetSubtype 3, slot 8 order, the timer key).
  *   ChooseMissionTarget (0x513CC0), FindChild (0x5139F0) and RemoveChild (0x513A20): the mission check of the suicide missions
  *   agent, and the child array's search and removal (the child's key at +4; the removal calls the child's slot 0).
- *   HasChild (0x513970), PruneChildren (0x513A80) and ChildRecord::PairIsValid (0x507E10): the yes-or-no search, the prune loop
+ *   HasChild (0x513970), PruneChildren (0x513A80) and CAIEcoSectorAIEx::PairIsValid (0x507E10): the yes-or-no search, the prune loop
  *   and the child's keep test (the cdecl test 0x509790 of key04 and value08, not named yet).
  *   Slot 10 (0x5136E0, thiscall, ret 4): a dispatch on record[0] over eight cases (types 3, 13, 14, 16, 20, 27, 28, 31; others false),
  *   calling helpers by address and the vtable slots at +0x08, +0x14, +0x1C and +0x20.
@@ -394,12 +394,12 @@ void CAINormalSectorAI::Slot1()
         return;
     }
     const bool flagged = (*reinterpret_cast<const uint8_t *>(kSectorFlagTable + kSectorFlagStride * sectorNumber) & 1u) != 0;
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
     for (int32_t i = 0; i < count; ++i) {
-        ChildRecord *child = children[i];
+        CAIEcoSectorAIEx *child = children[i];
         if (flagged) {
-            child->field14 = 0;
-            child->entries.end = child->entries.begin;
+            child->queue.head = 0;
+            child->queue.items.last = child->queue.items.first;
         } else {
             /* the original loads the child's vtable into ecx and calls [ecx+4] with the child as its one stack argument */
             void **vtable = *reinterpret_cast<void ***>(child);
@@ -411,25 +411,26 @@ void CAINormalSectorAI::Slot1()
 /* 0x511D70-style push_back: MSVC6 vector::insert(end, 1, e) for 16-byte elements. The original's inline code is followed here:
    with spare storage the element is written at the end; otherwise the new storage is size + max(size, 1) elements, the old
    elements are copied, the element is written after them, and the old storage is freed (game_delete). */
-void CAINormalSectorAI::PushBack(Entries16 &v, const Entry16 &e)
+void CAINormalSectorAI::PushBack(game::ai::CAIEventQueue::Items &v, const game::ai::CAIEventQueue::Item &e)
 {
-    if (reinterpret_cast<char *>(v.cap) - reinterpret_cast<char *>(v.end) >= 16) {
-        *v.end = e;
-        v.end += 1;
+    /* the vector's first is the begin (+4), last the end (+8) and end the storage end (+0xC) */
+    if (reinterpret_cast<char *>(v.end) - reinterpret_cast<char *>(v.last) >= 16) {
+        *v.last = e;
+        v.last += 1;
         return;
     }
-    const int32_t size = v.begin != nullptr ? static_cast<int32_t>(v.end - v.begin) : 0;
-    const int32_t grow = (v.begin != nullptr && size > 1) ? size : 1;
+    const int32_t size = v.first != nullptr ? static_cast<int32_t>(v.last - v.first) : 0;
+    const int32_t grow = (v.first != nullptr && size > 1) ? size : 1;
     const int32_t newCount = size + grow;
-    Entry16 *buffer = reinterpret_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
+    game::ai::CAIEventQueue::Item *buffer = reinterpret_cast<game::ai::CAIEventQueue::Item *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
     for (int32_t i = 0; i < size; ++i) {
-        buffer[i] = v.begin[i];
+        buffer[i] = v.first[i];
     }
     buffer[size] = e;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(v.begin);
-    v.cap = buffer + newCount;
-    v.begin = buffer;
-    v.end = buffer + (size + 1);
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(v.first);
+    v.end = buffer + newCount;
+    v.first = buffer;
+    v.last = buffer + (size + 1);
 }
 
 /* 0x513F40: the child array destructor (thiscall, no argument, ret 0). The count is read again on every pass, as the original does:
@@ -438,8 +439,8 @@ void CAINormalSectorAI::PushBack(Entries16 &v, const Entry16 &e)
 void CAINormalSectorAI::ChildArray::Destroy()
 {
     for (int32_t i = 0; i < count; ++i) {
-        ChildRecord **slot = Items() + i;
-        ChildRecord *child = *slot;
+        CAIEcoSectorAIEx **slot = Items() + i;
+        CAIEcoSectorAIEx *child = *slot;
         void **vtable = *reinterpret_cast<void ***>(child);
         ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, child);
         *slot = nullptr;
@@ -492,15 +493,15 @@ CAINormalSectorAI *CAINormalSectorAI::ScalarDtor(uint32_t flags)
    child's record vector at +0x18 gets it too, for each child in kChildren. */
 void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    const Entry16 record = {a, b, c, d};
+    const game::ai::CAIEventQueue::Item record = {{a, b, c, d}};
     Entries16 *own = reinterpret_cast<Entries16 *>(reinterpret_cast<char *>(this) + kEntries10);
     /* 0x511D70: the two sector classes share the record vector's insert (the same layout) */
     CAIDarkTribeSectorAI::Entries16 *const vec = reinterpret_cast<CAIDarkTribeSectorAI::Entries16 *>(own);
     vec->Insert(vec->end, 1u, reinterpret_cast<const CAIDarkTribeSectorAI::Entry16 *>(&record));
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<char *>(this) + kChildCount);
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(reinterpret_cast<char *>(this) + kChildren);
     for (int32_t i = 0; i < count; ++i) {
-        PushBack(children[i]->entries, record);
+        PushBack(children[i]->queue.items, record);
     }
 }
 
@@ -509,11 +510,11 @@ void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
    Unlike Slot7 it does not touch the object's own vector at +0x10. */
 void CAINormalSectorAI::PushRecordToChildren(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    const Entry16 record = {a, b, c, d};
+    const game::ai::CAIEventQueue::Item record = {{a, b, c, d}};
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<char *>(this) + kChildCount);
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(reinterpret_cast<char *>(this) + kChildren);
     for (int32_t i = 0; i < count; ++i) {
-        PushBack(children[i]->entries, record);
+        PushBack(children[i]->queue.items, record);
     }
 }
 
@@ -598,9 +599,9 @@ int32_t CAINormalSectorAI::ChooseMissionTarget(taskforce::CAITaskForce &entry)
 int32_t CAINormalSectorAI::FindChild(uint32_t key)
 {
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kChildCount);
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(reinterpret_cast<char *>(this) + kChildren);
     for (int32_t i = 0; i < count; ++i) {
-        if (children[i]->key04 == key)
+        if (static_cast<uint32_t>(children[i]->sector) == key)
             return i;
     }
     return -1;
@@ -612,13 +613,6 @@ bool CAINormalSectorAI::HasChild(uint32_t key)
     return FindChild(key) >= 0;
 }
 
-/* 0x507E10 (thiscall, no argument, ret 0): ChildRecord::PairIsValid. The cdecl test 0x509790 of the record's key04 (the first
-   argument, pushed last) and value08; the result is the byte it returns. */
-bool CAINormalSectorAI::ChildRecord::PairIsValid() const
-{
-    return game::ecosector::CEcoSectorManager::SerialMatches(key04, value08);
-}
-
 /* 0x513A80 (thiscall, no argument, ret 0): PruneChildren. The loop runs while the index is below the count. A child whose
    PairIsValid is true is kept and the index advances. Otherwise the child gets its slot 0 (the static deleting helper, stdcall,
    the child as its argument), the count drops by one, the last child moves into the index when that was not the last, and the new
@@ -626,11 +620,11 @@ bool CAINormalSectorAI::ChildRecord::PairIsValid() const
 void CAINormalSectorAI::PruneChildren()
 {
     char *self = reinterpret_cast<char *>(this);
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
     int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
     int32_t index = 0;
     while (index < count) {
-        ChildRecord *child = children[index];
+        CAIEcoSectorAIEx *child = children[index];
         if (child->PairIsValid()) {
             ++index;
             continue;
@@ -653,7 +647,7 @@ bool CAINormalSectorAI::RemoveChild(uint32_t key)
     if (index < 0)
         return false;
     char *self = reinterpret_cast<char *>(this);
-    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    CAIEcoSectorAIEx **children = reinterpret_cast<CAIEcoSectorAIEx **>(self + kChildren);
     void *child = children[index];
     ((void (CC_STDCALL *)(void *))VFUNC(child, 0))(child);
     int32_t &count = *reinterpret_cast<int32_t *>(self + kChildCount);
@@ -818,12 +812,6 @@ void CC_THISCALL S4R_CAINormalSectorAI_PruneChildren(CAINormalSectorAI *self)
     self->PruneChildren();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
-}
-
-/* 0x507E10: thunk to CAINormalSectorAI::ChildRecord::PairIsValid (thiscall, no argument, ret 0) */
-bool CC_THISCALL S4R_CAINormalSectorAI_ChildRecord_PairIsValid(const CAINormalSectorAI::ChildRecord *self)
-{
-    return self->PairIsValid();
 }
 
 /* 0x513970: thunk to CAINormalSectorAI::HasChild (thiscall, one stack argument, ret 4) */

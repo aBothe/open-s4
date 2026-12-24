@@ -332,3 +332,10 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   checked against the listing only.
 - `EcoVector::EraseQueues` (0x4775A0) is unreached (a vector with more than 43 records): listing only. The deque
   assignment operator (0x4783A0) stays original, with its callee 0x478B80.
+
+## CStatistic record layout (partial)
+- `StatisticPlayerRecord` (0x1128 bytes) names part of each player's block; `Reset`, `Assign`, `Add`, `Subtract` and the kind
+  counts use it. The update, strength, event and kind-table functions of `CStatistic*.cpp` still use raw offsets, and
+  `StatisticKindBlock.hpp` overlaps the record.
+- To verify: `PlayerStrengthBase` (0x4B9B00) and `PlayerMaxDisplayStrength` (0x4B9B20) appear to read the dword 4 bytes
+  before the field the update writes. The rebuild keeps what the original reads.
