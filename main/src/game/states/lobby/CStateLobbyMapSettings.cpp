@@ -4,23 +4,28 @@
  * @details
  *   `src/game/states/lobby/CStateLobbyMapSettings.cpp` (+ `.hpp`)
  *   factory 0x4D18F0, ctor 0x4D1950, deleting dtor 0x4D1D70, dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, list clear 0x4D2530, list entry dtor 0x4D2580
- *   The Map Settings screen (reached by Create on the Connect screen): the map list, the game settings controls and the wide game name ("%s's Game" when the name text is "dummy"). HandleEvent 0x4D2690 and the map scanner 0x4D1DF0 (called by the ctor) are not rebuilt; they run as the original.
- *   Run in the game: the screen (Multiplayer, icon c, Create) is byte-identical to the original; the map scanner, HandleEvent and the wide-name path were not checked.
+ *   The Map Settings screen (reached by Create on the Connect screen): the map list, the game settings controls and the wide game name ("%s's Game" when the name text is "dummy"). The map scanner ScanMaps 0x4D1DF0 (called by the ctor), SelectEntry 0x4D31C0 and RefreshEntries 0x4D3710 are rebuilt from the listings. HandleEvent 0x4D2690 is not rebuilt; it runs as the original.
+ *   Run in the game: the screen (Multiplayer, icon c, Create) was byte-identical to the original before the scanner port; the scanner, SelectEntry, the unwind frames (the original's SEH cleanup is not reproduced) and HandleEvent were not built or run.
  */
 
 /*
  * CStateLobbyMapSettings.cpp - CStateLobbyMapSettings, the map settings of a multiplayer game. Rebuilt: the factory
  * 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, the list
  * clear 0x4D2530, the list entry dtor 0x4D2580 and the sort comparator 0x4D3780 (CompareEntries; original addresses).
- * Not rebuilt: HandleEvent 0x4D2690 (the original runs through the vtable) and the map scanner 0x4D1DF0 (called by the
- * ctor at its end; the scanner fills the list; its body is only partly verified).
- * Original code called by address (boundary): the scanner 0x4D1DF0, the net object's deleting dtor (vtable slot 0),
+ * Also rebuilt: the map scanner ScanMaps 0x4D1DF0 (called by the ctor at its end; fills the list), the selection
+ * SelectEntry 0x4D31C0 and the list refresh RefreshEntries 0x4D3710 (written from the listings; not yet built or run).
+ * Not rebuilt: HandleEvent 0x4D2690 (the original runs through the vtable).
+ * Original code called by address (boundary): the list refresh 0x53D690 (cdecl), the net object's deleting dtor (vtable slot 0),
  * the dialog procedure 0x53DC40, the player name copy 0x4BDAE0, the dtor of CGameSettings 0x4EDF10 (through the
  * rebuilt CGameSettings class), and the MSVCRT and MSVCP60 imports through the game's IAT.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "game/savegame/MsvcFindData.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/CGameSettings.hpp"
 #include "config/CConfigManager.hpp"
@@ -45,7 +50,6 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_TEXT_FORMAT      L"%s's Game"
 #define MS_SETTINGS_SIZE    0x4C4       /* CGameSettings object size */
 #define MS_LIST_SLOTS       1000        /* the list at 0x7B778C: 1000 pointers */
-#define MS_SCAN_MAPS        ((int (CC_THISCALL *)(void *))0x004D1DF0) /* the scanner (original, not rebuilt): fills the list */
 
 
 namespace game::states::lobby {
@@ -138,7 +142,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     /* the wide game name: the format with the player's name */
     ::game::states::addons::CStateMDRandomMapParameters::GameName().Assign(out, (unsigned)crt_wcslen(out));
 
-    MS_SCAN_MAPS(this);
+    ScanMaps();
 }
 
 /* 0x4D1D90: the vtable is set, the dialog is closed, the list is freed, the base vtable is set */
@@ -280,6 +284,282 @@ int CStateLobbyMapSettings::CompareEntries(int first, int second)
     return 0;
 }
 
+/* the list refresh 0x53D690 (cdecl, no arguments, ret 0; it reads only globals) */
+static void CC_CDECL RefreshMapList()
+{
+    ((void (CC_CDECL *)())0x0053D690)();
+}
+
+static size_t TextLength(const char *text)
+{
+    size_t n = 0;
+    while (text[n] != 0)
+        ++n;
+    return n;
+}
+
+/* appends text to a zero-terminated buffer of cap bytes (the scanner's path strings stay far below the buffer size) */
+static void AppendText(char *dst, size_t cap, const char *text)
+{
+    size_t len = TextLength(dst);
+    for (size_t i = 0; text[i] != 0 && len + 1 < cap; ++i)
+        dst[len++] = text[i];
+    dst[len] = 0;
+}
+
+/* the add-on checks of a map: a map that needs an add-on is kept only when the add-on is present (the flags +0x4AE, +0x4AF,
+ * +0x4B0, +0x4B1 of the settings; the two add-on objects are CAddOn 0x7B8B50 and CMissionCD2 0x7B8B54). Returns false when
+ * the map is rejected (the original's branches to the discard). */
+static bool AddOnsPresent(const ::game::CGameSettings *s)
+{
+    if (s->m_4ae != 0) {
+        if (s->m_4af != 0 && !::addons::CAddOn::Current()->IsAvailable())
+            return false;
+        if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
+            return false;
+    }
+    if ((s->m_4b1 != 0 || s->m_4b0 != 0) && !::addons::CMissionCD2::Current()->IsAvailable())
+        return false;
+    return true;
+}
+
+/* 0x4D1DF0 (thiscall, no stack arguments, ret 0): the map scanner. Clears the list, then finds the maps in
+ * "Map\<Singleplayer or Multiplayer>\*.MAP": each file is loaded as the game settings (LoadMap); a map is kept when it
+ * loads, is not a campaign or editor map, has its add-ons and passes the list filter of the mode (Arg() selects the flag
+ * 0x308 or 0x309). A kept map gets its entry in the list at the count. The selection is 0 (the first map), or -1 when there
+ * is none. Returns the count. The original leaves the entry of a filtered-out map in its slot (not counted), and the next
+ * file replaces the slot's pointer, so that object is not freed (kept; see BUGS.md). */
+int CStateLobbyMapSettings::ScanMaps()
+{
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::IGuiEngine::Current()->EnableEventInput(false);
+    ClearEntries();
+
+    /* the list's text by the mode (IsMulti 0, 1 or 2 selects the table entry: SingleText, MultiText or UserText) */
+    const msvc6::MsvcString *listTextPtr = &SingleText();
+    switch (IsMulti()) {
+    case 1:
+        listTextPtr = &MultiText();
+        break;
+    case 2:
+        listTextPtr = &UserText();
+        break;
+    default:
+        break;
+    }
+    const msvc6::MsvcString &listText = *listTextPtr;
+    char dir[0x200];
+    dir[0] = 0;
+    AppendText(dir, sizeof dir, "Map\\");
+    AppendText(dir, sizeof dir, listText.CStr());
+    AppendText(dir, sizeof dir, "\\");
+    char pattern[0x200];
+    pattern[0] = 0;
+    AppendText(pattern, sizeof pattern, dir);
+    AppendText(pattern, sizeof pattern, "*.MAP");
+
+    msvc6::MsvcFindData fd;
+    intptr_t handle = crt_findfirst(pattern, &fd);
+    int count = 0;
+    if (handle != -1) {
+        do {
+            void *mem = util::Alloc<CMapEntry>();
+            CMapEntry *e = static_cast<CMapEntry *>(mem);
+            CStateLobbyMapSettings::Entries()[count] = e;
+            if (e != nullptr) {
+                e->strA.InitEmpty();
+                e->strB.InitEmpty();
+                e->strC.InitEmpty();
+            }
+
+            /* the path of the file: the directory plus the file's name */
+            char path[0x200];
+            path[0] = 0;
+            AppendText(path, sizeof path, dir);
+            AppendText(path, sizeof path, fd.name);
+
+            /* LoadMap is called for every file, as the original does (the entry may be null); the human flag is set when
+             * the scanner's flag is 0; the host address is 127.0.0.1 */
+            msvc6::MsvcString name;
+            name.InitEmpty();
+            name.Assign(path);
+            const bool human = (flag == 0);
+            ::game::CGameSettings *s = ::game::CGameSettings::Current();
+            const bool loaded = s->LoadMap(name, human ? 1 : 0, 0x0100007F, 0, 0, 0, -1, -1, 0, 0);
+
+            bool keep = loaded && e != nullptr;
+            if (keep) {
+                s = ::game::CGameSettings::Current();
+                if (s->m_campaignMap == 1 || s->m_editorMap == 1)
+                    keep = false;
+            }
+            if (keep)
+                keep = AddOnsPresent(s);
+
+            if (keep) {
+                /* the list filter: the flag 0x308 (multiplayer) when Arg() is set, else 0x309 (single player) */
+                const bool listed = (Arg() != 0) ? (s->m_listAsMultiplayer != 0) : (s->m_listAsSinglePlayer != 0);
+                if (!listed) {
+                    /* filtered out: the entry stays in its slot and is not counted (the original's behaviour) */
+                    continue;
+                }
+
+                e->key24 = static_cast<uint32_t>(s->m_mapSize);
+                e->key20 = static_cast<uint32_t>(s->m_playerCount);
+                e->playerCount = static_cast<uint32_t>(s->m_playerCount);
+                e->strB.Assign(path);
+                e->cycle = s->m_30c;
+                e->listAsMultiplayer = s->m_listAsMultiplayer;
+                e->flag30 = s->m_313;
+                e->flag32 = s->m_310;
+                e->flag33 = s->m_311;
+                e->flag31 = (Arg() != 0) ? 0 : s->m_312;
+                e->flag34 = s->m_314;
+                e->flag35 = 0;
+                e->reserved3C = 0;
+                e->mapData28 = s->m_mapData28;
+                e->cycleA = (s->m_318 != 0 && s->m_317 != 0) ? 0 : 1;
+                e->cycleB = (s->m_317 == 0) ? 1 : 0;
+                e->cycleC = (s->m_316 == 0) ? 1 : 0;
+                e->setupCount = s->m_setupCount;
+                e->strC.Assign(s->m_playerText);
+
+                /* the entry's name: the file's name up to the ".MAP" (found in an upper-case copy; the name keeps its case) */
+                char upper[0x200];
+                upper[0] = 0;
+                AppendText(upper, sizeof upper, fd.name);
+                crt_strupr(upper);
+                const char *dot = crt_strstr(upper, ".MAP");
+                const size_t nameLength = (dot != nullptr) ? static_cast<size_t>(dot - upper) : TextLength(fd.name);
+                e->strA.Assign(fd.name, static_cast<unsigned>(nameLength));
+                count++;
+            } else {
+                /* discarded: the entry's strings and the entry are freed, and the slot is cleared (the count is not advanced) */
+                if (e != nullptr) {
+                    e->strC.Free();
+                    e->strB.Free();
+                    e->strA.ReleaseShared();
+                    util::Free(e);
+                }
+                CStateLobbyMapSettings::Entries()[count] = nullptr;
+            }
+        } while (crt_findnext(handle, &fd) != -1);
+        crt_findclose(handle);
+    }
+
+    CStateLobbyMapSettings::Cursor() = CStateLobbyMapSettings::Entries();
+    CStateLobbyMapSettings::Count() = count;
+    SortEntries();
+    SelectedIndex() = (count == 0) ? -1 : 0;
+    SelectEntry(SelectedIndex());
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGuiEngine::Current()->EnableEventInput(true);
+    return count;
+}
+
+/* 0x4D31C0 (thiscall, one stack argument, ret 4): the selection of list entry index. -1 clears the selection: the selected
+ * text (the global 0x7B7714) becomes empty and the selection globals are zeroed. Otherwise the entry's flags are copied
+ * to the globals, the map is loaded as the game settings (LoadMap, the result is not used), the buttons 0x9CC of the
+ * dialog are set from the settings, the players, teams, minerals and cycle are copied, and the preview of the map is drawn
+ * into the owner image 0x9BF. Ends with RefreshEntries. */
+void CStateLobbyMapSettings::SelectEntry(int index)
+{
+    if (index == -1) {
+        msvc6::MsvcString empty;
+        empty.InitEmpty();
+        empty.allocator = static_cast<char>(index);
+        empty.Assign("");
+        SelectedText().Assign(empty);
+        empty.ReleaseShared();
+
+        Flag28() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::Players() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::Teams() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::Minerals() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::Unnamed7710() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::CycleA() = 0;
+        Flag25() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::CycleB() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::Cycle() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::ButtonFlags() = 0;
+        ::game::states::addons::CStateMDRandomMapParameters::ButtonFlagB() = 0;
+        RefreshEntries();
+        return;
+    }
+
+    CMapEntry *e = CStateLobbyMapSettings::Entries()[index];
+    if (e == nullptr) {
+        RefreshEntries();
+        return;
+    }
+
+    using Globals = ::game::states::addons::CStateMDRandomMapParameters;
+    Globals::CycleA() = (e->cycleA == 0) ? 1 : 0;
+    Flag25() = (e->cycleC == 0) ? 1 : 0;
+    Globals::CycleB() = (e->cycleB == 0) ? 1 : 0;
+
+    msvc6::MsvcString name;
+    name.InitEmpty();
+    name.Assign(e->strB);
+    ::game::CGameSettings::Current()->LoadMap(name, 1, 0, 1, 0, Sub(), -1, -1, 0, 0);
+
+    const int dlg = ::game::states::menus::CStateMainMenu::CurrentDialog();
+    engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+    const int ctrl = 0x9CC;
+    ::game::CGameSettings *s = ::game::CGameSettings::Current();
+    if (s->m_4ae != 0) {
+        gui->EnableControl(dlg, ctrl, true);
+        gui->SelectControl(dlg, ctrl, true);
+        gui->EnableControl(dlg, ctrl, false);
+    } else if (s->m_mapData24 == 1) {
+        gui->EnableControl(dlg, ctrl, true);
+    } else {
+        gui->EnableControl(dlg, ctrl, true);
+        gui->SelectControl(dlg, ctrl, false);
+        gui->EnableControl(dlg, ctrl, false);
+    }
+
+    Globals::Players() = s->m_playerCount;
+    Globals::Teams() = s->m_teamCount;
+    e = CStateLobbyMapSettings::Entries()[index];
+    Flag28() = (e->setupCount != 1) ? 1 : 0;
+    Globals::Minerals() = e->mapData28;
+    Globals::Cycle() = e->cycle;
+    SelectedText().Assign(s->m_playerText);
+    if (Arg() != 0)
+        e->flag31 = 0;
+    Flag24() = (e->flag33 + e->flag32 + e->flag31 + e->flag30 > 1) ? 1 : 0;
+
+    if (::game::CGameSettings::Current() == nullptr) {
+        RefreshEntries();
+        return;
+    }
+    gui->EraseOwnerImage(dialogId, 0x9BF);
+    s = ::game::CGameSettings::Current();
+    if (s->m_preview == nullptr) {
+        RefreshEntries();
+        return;
+    }
+
+    /* the owner image is locked for the preview: the rect (four ints), the pixels and the pitch are the outputs */
+    int rect[4] = {0, 0, 0, 0};
+    uint16_t *pixels = nullptr;
+    unsigned pitch = 0;
+    gui->LockOwnerImage(dialogId, 0x9BF, rect, &pixels, &pitch);
+    if (pixels != nullptr) {
+        ::game::states::addons::CStateMDRandomMapParameters::RenderPreview(s->m_preview, pixels, pitch, s->m_previewW, s->m_previewH);
+        gui->UnlockOwnerImage(dialogId, 0x9BF);
+    }
+    RefreshEntries();
+}
+
+/* 0x4D3710 (thiscall): the sort of the list, then the list refresh 0x53D690 */
+void CStateLobbyMapSettings::RefreshEntries()
+{
+    SortEntries();
+    RefreshMapList();
+}
+
 }
 
 /* hook entry points: the thiscall ones take the state in ECX, see CStateLobbyConnect.cpp for the pattern */
@@ -334,4 +614,26 @@ int CC_THISCALL S4R_CStateLobbyMapSettings_CompareEntries(::game::states::lobby:
     const int r = self->CStateLobbyMapSettings::CompareEntries(first, second);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x4d1df0: thunk to CStateLobbyMapSettings::ScanMaps (thiscall, no stack arguments, ret 0; returns the count) */
+int CC_THISCALL S4R_CStateLobbyMapSettings_ScanMaps(::game::states::lobby::CStateLobbyMapSettings *self)
+{
+    const int count = self->CStateLobbyMapSettings::ScanMaps();
+    S4R_NO_TAIL_JUMP();
+    return count;
+}
+
+/* 0x4d31c0: thunk to CStateLobbyMapSettings::SelectEntry (thiscall, one stack argument, ret 4) */
+void CC_THISCALL S4R_CStateLobbyMapSettings_SelectEntry(::game::states::lobby::CStateLobbyMapSettings *self, int index)
+{
+    self->CStateLobbyMapSettings::SelectEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4d3710: thunk to CStateLobbyMapSettings::RefreshEntries (thiscall, no stack arguments) */
+void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby::CStateLobbyMapSettings *self)
+{
+    self->CStateLobbyMapSettings::RefreshEntries();
+    S4R_NO_TAIL_JUMP();
 }

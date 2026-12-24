@@ -128,6 +128,8 @@ while True:
     r = {'jmp' if isinstance(x, str) and x.startswith('jmp') else x for x in r}
     tail = {x for x in r if isinstance(x, str)}
     ok = o == r or (len(o) == 1 and r == o | tail) or (o == {'jmp'} and r == tail and tail)
+    # a function that only throws has no ret: a plain ret in the thunk is never reached and pops nothing
+    ok = ok or (not o and r <= {0})
     if not ok or '-v' in sys.argv:
         print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o, key=str), sorted(r, key=str)))
     bad += not ok

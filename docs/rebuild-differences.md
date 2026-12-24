@@ -45,3 +45,5 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CAIAgentAttack::AssignAttackers` (0x503B00) puts at most 50 attack candidates into its heap and ignores the rest. The original has no limit, and the 51st candidate overwrites its return address (BUGS.md 111). The rebuild logs `candidate limit 50 reached` in `S4Rebuild.log` when this happens.
 
 - `CClientList::EraseAt` (0x5733B0) returns false for an empty list; the original's unsigned bounds test lets index 0 through and walks off the null array.
+
+- `CStateLobbyMapSettings::ScanMaps` (0x4D1DF0) and `SelectEntry` (0x4D31C0): the originals have C++ exception frames that release their temporary strings; the rebuild has no unwind actions, so a throw out of them leaks those strings.

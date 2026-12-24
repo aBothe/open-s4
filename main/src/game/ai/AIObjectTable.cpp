@@ -25,6 +25,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/ObjectKind.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -207,6 +208,27 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
     reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
 }
 
+/* 0x5088A0 (cdecl, one id argument; ret 0): the object of the id, when it is a vehicle (kind 0x02 or 0x04, the byte +0xA), gets a
+   CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 0x12, data1 0, data2 0} through its primary vtable slot 20. The object
+   is called as it is (no cast, as the original's `call [eax+0x50]` with ecx = the object). The original's SEH frame has no catch and
+   no destructor call, so it is not reproduced. */
+void FlaggedObjectStep(uint32_t id)
+{
+    game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (object == nullptr)
+        return;
+    if (object->kind != game::simulation::ObjectKind::Vehicle && object->kind != game::simulation::ObjectKind::VehicleAlt)
+        return;
+    game::tasks::CEntityEvent ev;
+    ev.vtbl = ENTITY_EVENT_VTBL;
+    ev.event = 0x11;
+    ev.type = 0xD;
+    ev.data0 = 0x12;
+    ev.data1 = 0;
+    ev.data2 = 0;
+    reinterpret_cast<void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *)>(VFUNC(object, PLACE_ENTITY_EVENT_SLOT))(object, &ev);
+}
+
 /* the original's operator new import (0x5B0242, cdecl, one size argument) */
 
 /* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no aiMember yet and its field14
@@ -322,6 +344,12 @@ uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)
 void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
     game::ai::PostPlaceEvent(id, x, y, flag);
+}
+
+/* 0x5088A0 (cdecl, one id argument; ret 0) */
+void CC_CDECL S4R_AIObjectTable_FlaggedObjectStep(uint32_t id)
+{
+    game::ai::FlaggedObjectStep(id);
 }
 
 /* 0x508400 (cdecl, two arguments, returns the record or the aiMember lookup; see game::ai::AttachRecord) */

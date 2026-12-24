@@ -69,6 +69,13 @@ public:
        buffer. *failed = 0 at the start and 1 when the allocation fails (the return value is then 0). The ReadFile result is not checked */
     static uint32_t CheckChunkCrc(void *file, int *failed);
 
+    /* 0x19C023D0 (cdecl, three arguments: data, packedSize, unpackedSize; ret 0): unpacks a packed record in place.
+       unpackedSize == -1 means the record is not packed: true at once. Otherwise the first max(packedSize, unpackedSize)
+       bytes of data are copied to a scratch buffer, and io::PackedDecoder decodes from the copy back into data until the
+       packed bytes are used up. Returns the last decode result; false when an allocation fails (the original would call
+       the decoder with a null object there). */
+    static bool UnpackInPlace(uint8_t *data, int packedSize, int unpackedSize);
+
     /* 0x19C01090 (cdecl, no arguments; ret 0): clears the editor and campaign flags and the open flag, frees the five buffers
        (operator delete through the IAT slot 0x19C07104), and clears their pointers */
     static void ReleaseBuffers();

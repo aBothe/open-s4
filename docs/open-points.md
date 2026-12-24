@@ -192,7 +192,8 @@ the unhooked functions (`docs/class-coverage.md` covers the classes).
 - **Lobby** (needs multiplayer tests: two game instances, or a host and a client on one machine): HandleEvent of
   CStateLobbyConnect (0x4CC4A0), CStateLobbyMapSettings (0x4D2690) and CStateLobbyGameSettings (0x4CE550); slot 3 of the
   game settings and load states (0x4CDB60); CStateLobbyLoadMP slot 4 (0x4D14C0); the CStateLobbyGameSettings constructor
-  (0x4CD0A0) and the map scanner (0x4D1DF0).
+  (0x4CD0A0). The map scanner (0x4D1DF0), the selection (0x4D31C0) and the list refresh (0x4D3710) are rebuilt from the
+  listings but not yet built or run.
 - **Random map parameters menu**: HandleEvent is rebuilt; the dialog procedure 0x548070 and its helpers around 0x5472F0
   are original.
 - **Packed format**: the per-file read of the archive 0x59DB70 (`io/archive`, calls the driver). The shared tables

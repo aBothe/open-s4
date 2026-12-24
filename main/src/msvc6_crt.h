@@ -41,6 +41,7 @@
 #define crt_mbstowcs                             ((size_t(CC_CDECL*)(wchar_t*, const char*, size_t))IAT_PTR(0x005C1730))
 #define crt_mbsstr                               ((unsigned char*(CC_CDECL*)(const unsigned char*, const unsigned char*))IAT_PTR(0x005C1734))
 #define crt_strupr                               ((char*(CC_CDECL*)(char*))IAT_PTR(0x005C1738))
+#define crt_findclose                            ((int(CC_CDECL*)(intptr_t))IAT_PTR(0x005C172C))
 #define crt_atof                                 ((double(CC_CDECL*)(const char*))IAT_PTR(0x005C173C))
 #define crt_isprint                              ((int(CC_CDECL*)(int))IAT_PTR(0x005C1740))
 #define crt_strncpy                              ((char*(CC_CDECL*)(char*, const char*, size_t))IAT_PTR(0x005C1744))

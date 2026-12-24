@@ -10,9 +10,9 @@
 /* The map settings of a multiplayer game (RTTI CStateLobbyMapSettings, vtable 0x5D9640, the 0x14-byte object of the
  * factory 0x4D18F0). Rebuilt: the factory 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90,
  * Run 0x4D2620, Open 0x4D3190, the map list clear 0x4D2530 and the list entry dtor 0x4D2580.
- * Not rebuilt: HandleEvent 0x4D2690 (slot 2 of the vtable, the original runs) and the map scanner 0x4D1DF0 (the ctor
- * calls it by address). The list (1000 slots from 0x7B778C) holds the maps found by the scanner; the list is freed by
- * the dtor. */
+ * Also rebuilt: the map scanner ScanMaps 0x4D1DF0 (the ctor calls it), the selection SelectEntry 0x4D31C0 and the list
+ * refresh RefreshEntries 0x4D3710. Not rebuilt: HandleEvent 0x4D2690 (slot 2 of the vtable, the original runs).
+ * The list (1000 slots from 0x7B778C) holds the maps found by the scanner; the list is freed by the dtor. */
 namespace game::states::lobby {
 
 static_assert(sizeof(msvc6::MsvcString) == 0x10, "MsvcString is the 16-byte std::string header");
@@ -28,8 +28,13 @@ public:
 
     static uint8_t &NetError() { return GAME_VAR(uint8_t, 0x007B7788); } /* set by the ctor (0); the HandleEvent (original) reads it */
     static uint8_t &Arg() { return GAME_VAR(uint8_t, 0x007B76EC); } /* the flag of the ctor (the low byte) */
-    static int &IsMulti() { return GAME_VAR(int, 0x007B76F4); } /* 1 when the flag is set ("Multiplayer"), else 0 */
+    static int &IsMulti() { return GAME_VAR(int, 0x007B76F4); } /* the list mode: 0 (SingleText), 1 (MultiText) or 2 (UserText); the ctor sets 1 when the flag is set, the HandleEvent sets 2 too */
     static int &Sub() { return GAME_VAR(int, 0x007B7710); } /* 0 (the ctor) */
+    static int &SelectedIndex() { return GAME_VAR(int, 0x007B7704); } /* the index given to SelectEntry by ScanMaps (-1 when the list is empty) */
+    static msvc6::MsvcString &SelectedText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7714); } /* the player text of the selected map (a copy of the settings +0x2C4) */
+    static uint8_t &Flag24() { return GAME_VAR(uint8_t, 0x007B7724); } /* 1 when the selected entry's flags 0x30..0x33 sum to more than 1 */
+    static uint8_t &Flag25() { return GAME_VAR(uint8_t, 0x007B7725); } /* 1 when the selected entry's cycleC is 0 */
+    static uint8_t &Flag28() { return GAME_VAR(uint8_t, 0x007B7728); } /* 1 when the selected entry's setupCount is not 1 */
     static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, 0x007B76F8); } /* the list cursor: the start of the list (0x7B778C) */
     static int &Count() { return GAME_VAR(int, 0x007B76F0); } /* the number of entries */
     static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B872E); } /* bit 0: the last render time is set (RunFrame) */
@@ -41,6 +46,9 @@ public:
     bool Run() override;                       /* 0x4d2620 */
     void Open();                               /* 0x4d3190: OpenDialog(3 or 0x12, 0x53DC40) */
     void SortEntries();                        /* 0x4d3720: bubble sort of the map list by 0x4d3780 (void: eax is not a result) */
+    int ScanMaps();                            /* 0x4d1df0 (thiscall, no stack arguments, ret 0): fills the list with the maps; returns their count */
+    void SelectEntry(int index);               /* 0x4d31c0 (thiscall, one stack argument, ret 4): the selection; -1 clears it */
+    void RefreshEntries();                     /* 0x4d3710 (thiscall): SortEntries, then the list refresh 0x53d690 (cdecl, no arguments) */
     /* 0x4d3780 (thiscall, two stack arguments: the list indices; ret 8): the comparator of SortEntries, returns an int */
     int CompareEntries(int first, int second);
     static void ClearEntries();                /* 0x4d2530: frees the list and zeroes its count and cursor */
@@ -67,5 +75,8 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_SortEntries(::game::states::lobby::C
 void CC_THISCALL S4R_CStateLobbyMapSettings_ClearEntries(::game::states::lobby::CStateLobbyMapSettings *self); /* 0x4d2530 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_FreeEntry(::game::states::lobby::CMapEntry *e);            /* 0x4d2580 */
 int CC_THISCALL S4R_CStateLobbyMapSettings_CompareEntries(::game::states::lobby::CStateLobbyMapSettings *self, int first, int second); /* 0x4d3780 (ret 8) */
+int CC_THISCALL S4R_CStateLobbyMapSettings_ScanMaps(::game::states::lobby::CStateLobbyMapSettings *self);   /* 0x4d1df0 (ret 0) */
+void CC_THISCALL S4R_CStateLobbyMapSettings_SelectEntry(::game::states::lobby::CStateLobbyMapSettings *self, int index); /* 0x4d31c0 (ret 4) */
+void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby::CStateLobbyMapSettings *self);        /* 0x4d3710 */
 
 #endif

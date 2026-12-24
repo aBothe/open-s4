@@ -10,8 +10,9 @@
  *   +0x354 recordCount, +0x358 setupCount.
  * The cell bytes overlap the last two name bytes of Record 8 (+0x2B0..+0x2B1), as the listing does. The names of setups 8 and 9
  * overlap slot 0 and the start of the records. These overlaps are the original's layout, not a port error.
- * Rebuilt: AddRecord (0x19C02A00), InitSetup (0x19C02AA0) and RemoveRecord (0x19C02AF0). Not rebuilt yet: the file reader
- * 0x19C02D90 / 0x19C02DD0, the codec helpers and the static initialiser.
+ * Rebuilt: AddRecord (0x19C02A00), InitSetup (0x19C02AA0), RemoveRecord (0x19C02AF0), CopyRecords (0x19C02D90) and
+ * CopySetup (0x19C02E40), and the file reader ReadRecords (0x19C02DD0). Not rebuilt yet: 0x19C02630
+ * (std::string work through MSVCP60), the codec helpers and the static initialiser.
  */
 #ifndef S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
 #define S4R_ENGINE_MAPACCESS_MAPCATALOG_HPP
@@ -65,6 +66,20 @@ public:
     /* 0x19C02AF0 (thiscall, one argument k; ret 4). While recordCount >= 2: the record in slot recordCount (the last one, 45 bytes) is
        copied to slot k, then recordCount is decremented. Returns 1, or 0 when recordCount < 2 (nothing is written). */
     int RemoveRecord(unsigned k);
+
+    /* 0x19C02D90 (thiscall, one argument dst; ret 4). Copies records 1..recordCount (45 bytes each, from +0x14A) to dst and
+       returns 45 * recordCount (the listing calls GetRecordCount for the count and again for the result) */
+    unsigned CopyRecords(uint8_t *dst);
+
+    /* 0x19C02DD0 (thiscall, eight arguments; ret 0x20). Arguments as the listing reads them: buffer (a1), file (a2), a3 (not read),
+       count (a4), inSize (a5), a6 and a7 (not read), recordCount (a8). Order: recordCount = a8 (stored before the read), ReadFile(file,
+       buffer, count) through the DLL's import, RebuiltMapAccess::UnpackInPlace(buffer, count, inSize) (its result is not tested, the listing ignores it),
+       then 45 * recordCount bytes of buffer to records[1]. Returns the ReadFile result (eax = ebp) */
+    int ReadRecords(void *buffer, void *file, uint32_t a3, unsigned count, int inSize, uint32_t a6, uint32_t a7, unsigned recordCountFromFile);
+
+    /* 0x19C02E40 (thiscall, two arguments dst, s; ret 8). Copies the 33-byte name of setup s to dst, then 2 * recordCount bytes
+       of the player cells of setup s (from +0x2B2 + 16 * s) to dst + 33. Returns 33 + 2 * recordCount */
+    unsigned CopySetup(uint8_t *dst, unsigned s);
 
     /* record k (k = 0..8), the slot at +0x11D + 45 * k */
     Record &RecordAt(unsigned k) { return records[k]; }

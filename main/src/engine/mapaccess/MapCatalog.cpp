@@ -1,8 +1,10 @@
 /*
  * MapCatalog.cpp - the getters and the record and setup helpers of MapAccess.dll's catalog object (engine::mapaccess::MapCatalog).
  */
+#include <windows.h>
 #include <string.h>
 #include "engine/mapaccess/MapCatalog.hpp"
+#include "engine/mapaccess/RebuiltMapAccess.hpp"
 
 namespace engine {
 namespace mapaccess {
@@ -63,6 +65,42 @@ int MapCatalog::RemoveRecord(unsigned k)
     recordCount = recordCount - 1;
     records[k] = records[recordCount + 1];
     return 1;
+}
+
+/* 0x19C02D90 (thiscall, ret 4). Listing: eax = GetRecordCount(); memcpy(dst, this + 0x14A, 45 * eax) with rep movsd + movsb;
+   then eax = GetRecordCount() * 45 is returned (the same count, read again). */
+unsigned MapCatalog::CopyRecords(uint8_t *dst)
+{
+    const unsigned bytes = 45 * GetRecordCount();
+    memcpy(dst, &records[1], bytes);
+    return 45 * GetRecordCount();
+}
+
+/* 0x19C02E40 (thiscall, ret 8). Listing: copies 33 bytes from this + 33 * s (8 dwords and one byte) to dst; then, with n = GetRecordCount(),
+   copies 2 * n bytes from this + 0x2B2 + 16 * s to dst + 33; returns 33 + 2 * GetRecordCount(). */
+unsigned MapCatalog::CopySetup(uint8_t *dst, unsigned s)
+{
+    memcpy(dst, SetupName(s), 33);
+    const unsigned cellBytes = 2 * GetRecordCount();
+    memcpy(dst + 33, reinterpret_cast<uint8_t *>(this) + 0x2B2 + 16 * s, cellBytes);
+    return 33 + 2 * GetRecordCount();
+}
+
+/* 0x19C02DD0 (thiscall, eight stack arguments, ret 0x20). Listing: [this+0x354] = a8; eax = ReadFile(a2, a1, a4, &a1, 0) (ebp = result);
+   UnpackInPlace(a1, a4, a5) is called and its result is not tested; then 45 * recordCount bytes from a1 to records[1]
+   (rep movsd + movsb); returns the ReadFile result. */
+int MapCatalog::ReadRecords(void *buffer, void *file, uint32_t a3, unsigned count, int inSize, uint32_t a6, uint32_t a7,
+                            unsigned recordCountFromFile)
+{
+    (void)a3;
+    (void)a6;
+    (void)a7;
+    recordCount = recordCountFromFile;
+    DWORD readCount = 0;
+    const int ok = ::ReadFile(file, buffer, count, &readCount, nullptr);
+    (void)RebuiltMapAccess::UnpackInPlace(static_cast<uint8_t *>(buffer), static_cast<int>(count), inSize);
+    memcpy(&records[1], buffer, 45 * GetRecordCount());
+    return ok;
 }
 
 } /* namespace mapaccess */

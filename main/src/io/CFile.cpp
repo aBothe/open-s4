@@ -14,7 +14,7 @@
  *
  * CFile (0x30 bytes) wraps a C stdio FILE*: open with a mode bit set, read, write, seek, tell, size and
  * close (0x588EF0-0x589130). The FILE* comes from BaseLib's tracked fopen (0x59ED00) and is removed from
- * that list again on close (0x59F210 / 0x59F0F0); those stay original.
+ * that list again on close (io::FindOpenFile / io::RemoveOpenFile, io/OpenFileList.cpp; the tracked fopen itself is original).
  *
  * CFileEx (0x54 bytes) = CFile + virtual base IFileEx. Its members (0x589F50-0x58A6B0) take `this` as
  * the IFileEx subobject at +0x50 and reach the CFile part at -0x50. A CFileEx reads a file from
@@ -29,6 +29,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "io/FileCommon.hpp"
+#include "io/OpenFileList.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "msvc6_crt.h"
@@ -131,8 +132,8 @@ int CC_THISCALL S4R_CFile_Close(CFile *self, const char *file, int line)
     MsvcFile *fp = FileFp(self);
     if (!fp)
         return 0;
-    if (void *entry = FindOpenFile(fp, "CFile::Close", file, line))
-        RemoveOpenFile(entry);
+    if (io::OpenFileEntry *entry = io::FindOpenFile(fp, "CFile::Close", file, line))
+        io::RemoveOpenFile(entry);
     int r        = crt_fclose(FileFp(self));
     FileFp(self) = NULL;
     return r;

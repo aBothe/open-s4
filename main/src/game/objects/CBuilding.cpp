@@ -3,7 +3,7 @@
  * @brief CBuilding (namespace game::simulation, a subtype of ObjectBase; vtable 0x5C464C; replaces the older guess `Building.hpp`, the RTTI name is CBuilding and the size 0x68)
  * @details
  *   `src/game/objects/CBuilding.cpp` (with `CBuilding.hpp`)
- *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and the ObjectIdList), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 by address and list load ObjectIdList::Load 0x47A340, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the after-load step 0x41F880, the helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
+ *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and the ObjectIdList), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 by address and list load ObjectIdList::Load 0x47A340, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the building pool). Still original: the after-load step 0x41F880, the helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 (a caller of the creation constructor; the loader's factory 0x409D40 is rebuilt in game/persistence/LoadFactories.cpp). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and docs/open-points.md.
  */
 
 /*
@@ -1261,9 +1261,16 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
    CLookoutTowerRole, CMilitaryBuildingRole, CBarrackRole, CStorageBuildingRole, CTradingBuildingRole, CResidenceBuildingRole,
    CCastleRole, CSmallTempleRole, CBigTempleRole, CDarkTempleRole, CEyeCatcherRole, CDarkMushroomFarmRole, CManakopterHallRole).
    Every case reads the object with the persistence reader 0x4088D0 and casts it with __RTDynamicCast. The original's default
-   (a type above 0x15) runs the throw code at 0x425CD0 without reading the stream; that code is called by address. */
-/* 0x425CD0 (cdecl, no arguments; the original's throw code, does not return; not rebuilt) */
-#define ThrowUnknownRoleType ((void (CC_CDECL *)(void))0x00425CD0)
+   (a type above 0x15) runs the throw code at 0x425CD0 (ThrowUnknownRoleType) without reading the stream. */
+/* 0x425CD0 (cdecl, no arguments; ret 0; does not return): the exception object has only the vtable 0x5C1B88 (what 0x404200
+   stores) and is thrown with the throw info 0x60C650, as IAnimatedEntity does for the same exception. */
+void game::simulation::CBuilding::ThrowUnknownRoleType()
+{
+    struct {
+        void *vtbl;
+    } exception = {INVALID_MAP_EXCEPTION_VTBL};
+    CXX_THROW_CALL(&exception, INVALID_MAP_EXCEPTION_INFO);
+}
 
 game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)
 {
@@ -1273,7 +1280,7 @@ game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, 
         0x00628628, 0x00628160, 0x00628878, 0x00628798, 0x006286E0, 0x00628850,
     };
     if (type > 0x15u) {
-        /* the original's default: a throw (not rebuilt); it does not return */
+        /* the original's default: a throw (0x425CD0, rebuilt as ThrowUnknownRoleType); it does not return */
         ThrowUnknownRoleType();
         return nullptr;
     }
@@ -1290,6 +1297,14 @@ game::roles::IBuildingRole *CC_CDECL S4R_CBuilding_LoadRole(void *stream, unsign
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x425CD0 (cdecl, no arguments; ret 0; does not return): the thunk */
+void CC_CDECL S4R_CBuilding_ThrowUnknownRoleType(void)
+{
+    game::simulation::CBuilding::ThrowUnknownRoleType();
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
 }
 /* 0x41FBA0 (thiscall, one stack argument; ret 4) */
 void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value)

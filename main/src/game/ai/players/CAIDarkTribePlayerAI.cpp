@@ -53,9 +53,6 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
-/* 0x5088A0 (cdecl, one id argument; ret 0; not rebuilt): the step run for a flagged member after its place event (name by its use) */
-#define FlaggedIdStep ((void(CC_CDECL *)(uint32_t))0x005088A0u)
-
 using game::ai::players::CAIDarkTribePlayerAI;
 
 namespace {
@@ -172,7 +169,7 @@ void CAIDarkTribePlayerAI::NotifyCellItems(uint32_t x, uint32_t y, uint8_t flag)
         const uint32_t id = node->id;
         S4R_AIObjectTable_PostPlaceEvent(id, x, y, 1u);
         if (flag != 0)
-            FlaggedIdStep(id);
+            game::ai::FlaggedObjectStep(id);
         void *const force = base + kForce124;
         void **const vtable = *reinterpret_cast<void ***>(force);
         reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[6])(force, node);

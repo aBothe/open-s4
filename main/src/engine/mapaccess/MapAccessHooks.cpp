@@ -63,6 +63,21 @@ int CC_THISCALL MapAccessHook_MapCatalog_AddRecord(MapCatalog *self, uint32_t a,
 int CC_THISCALL MapAccessHook_MapCatalog_InitSetup(MapCatalog *self) { return self->InitSetup(); }
 /* 0x19C02AF0: MapCatalog::RemoveRecord (thiscall, ret 4) */
 int CC_THISCALL MapAccessHook_MapCatalog_RemoveRecord(MapCatalog *self, unsigned k) { return self->RemoveRecord(k); }
+/* 0x19C02D90: MapCatalog::CopyRecords (thiscall, ret 4) */
+unsigned CC_THISCALL MapAccessHook_MapCatalog_CopyRecords(MapCatalog *self, uint8_t *dst) { return self->CopyRecords(dst); }
+/* 0x19C02DD0: MapCatalog::ReadRecords (thiscall, eight stack arguments, ret 0x20) */
+int CC_THISCALL MapAccessHook_MapCatalog_ReadRecords(MapCatalog *self, void *buffer, void *file, uint32_t a3, unsigned count, int inSize,
+                                                     uint32_t a6, uint32_t a7, unsigned recordCount)
+{
+    return self->ReadRecords(buffer, file, a3, count, inSize, a6, a7, recordCount);
+}
+/* 0x19C023D0: UnpackInPlace (cdecl, ret 0; the result is returned as 0 or 1 in eax) */
+int CC_CDECL MapAccessHook_UnpackInPlace(uint8_t *data, int packedSize, int unpackedSize)
+{
+    return RebuiltMapAccess::UnpackInPlace(data, packedSize, unpackedSize) ? 1 : 0;
+}
+/* 0x19C02E40: MapCatalog::CopySetup (thiscall, ret 8) */
+unsigned CC_THISCALL MapAccessHook_MapCatalog_CopySetup(MapCatalog *self, uint8_t *dst, unsigned s) { return self->CopySetup(dst, s); }
 /* 0x19C025C0: Crc16Swapped (cdecl, ret 0) */
 uint32_t CC_CDECL MapAccessHook_Crc16Swapped(const uint8_t *data, int length) { return RebuiltMapAccess::Crc16Swapped(data, length); }
 /* 0x19C02190: CheckChunkCrc (cdecl, ret 0) */
@@ -107,6 +122,10 @@ const engine::DllHook kHooks[] = {
     {0x19C02A00, {0x8B, 0x81, 0x54, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_AddRecord, "MapAccess::MapCatalog::AddRecord"},
     {0x19C02AA0, {0x83, 0xB9, 0x58, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_InitSetup, "MapAccess::MapCatalog::InitSetup"},
     {0x19C02AF0, {0x8B, 0x81, 0x54, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_RemoveRecord, "MapAccess::MapCatalog::RemoveRecord"},
+    {0x19C02D90, {0x53, 0x56, 0x57, 0x8B, 0xD9}, (void *)MapAccessHook_MapCatalog_CopyRecords, "MapAccess::MapCatalog::CopyRecords"},
+    {0x19C02E40, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)MapAccessHook_MapCatalog_CopySetup, "MapAccess::MapCatalog::CopySetup"},
+    {0x19C02DD0, {0x53, 0x8B, 0x5C, 0x24, 0x14}, (void *)MapAccessHook_MapCatalog_ReadRecords, "MapAccess::MapCatalog::ReadRecords"},
+    {0x19C023D0, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)MapAccessHook_UnpackInPlace, "MapAccess::UnpackInPlace"},
 };
 
 } /* namespace */

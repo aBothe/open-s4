@@ -1,9 +1,13 @@
 /*
  * RebuiltMapAccess.cpp - the rebuilt exports and helpers of MapAccess.dll (engine::mapaccess::RebuiltMapAccess).
- * Each function keeps the listing's order of stores and reads. The DLL's own IAT slots are used for the CRT and OLE calls.
+ * Each function keeps the listing's order of stores and reads. Windows and OLE functions are called directly; the DLL's own IAT slots are used for operator new and delete.
  */
+#include <windows.h>
+#include <oleauto.h>
+#include <string.h>
 #include "engine/mapaccess/RebuiltMapAccess.hpp"
 #include "engine/mapaccess/MapCatalog.hpp"
+#include "io/PackedDecoder.hpp"
 
 namespace engine {
 namespace mapaccess {
@@ -11,21 +15,11 @@ namespace mapaccess {
 namespace {
 
 /* the DLL's import slots (MapAccess.dll, see its import table) */
-const uintptr_t kIatMultiByteToWideChar = 0x19C07010; /* KERNEL32 */
 const uintptr_t kIatOperatorDelete = 0x19C07104;      /* MSVCRT ??3@YAXPAX@Z */
-const uintptr_t kIatSysAllocString = 0x19C07110;      /* OLEAUT32 */
 const uintptr_t kIatOperatorNew = 0x19C07100;         /* MSVCRT ??2@YAPAXI@Z (0x19C06366 jumps through it) */
-const uintptr_t kIatReadFile = 0x19C07004;            /* KERNEL32 */
-const uintptr_t kIatGetFileSize = 0x19C07014;         /* KERNEL32 */
-const uintptr_t kIatSetFilePointer = 0x19C07018;      /* KERNEL32 */
 
-typedef int (CC_STDCALL *MultiByteToWideCharFn)(unsigned codePage, unsigned flags, const char *src, int srcLen, uint16_t *dst, int dstLen);
-typedef void *(CC_STDCALL *SysAllocStringFn)(const uint16_t *text);
 typedef void (CC_CDECL *OperatorDeleteFn)(void *block);
 typedef void *(CC_CDECL *OperatorNewFn)(unsigned size);
-typedef int (CC_STDCALL *ReadFileFn)(void *file, void *buffer, unsigned count, unsigned *read, void *overlapped);
-typedef unsigned (CC_STDCALL *GetFileSizeFn)(void *file, unsigned *high);
-typedef unsigned (CC_STDCALL *SetFilePointerFn)(void *file, int distance, int *distanceHigh, unsigned method);
 
 /* 0x19C06366: operator new (through the IAT slot), used for the chunk buffer of CheckChunkCrc */
 void *AllocBlock(unsigned size)
@@ -40,12 +34,67 @@ void FreeBlock(void *block)
         ((OperatorDeleteFn)IAT_PTR(kIatOperatorDelete))(block);
 }
 
+/* the decoder's tables of the exe (PK_FIRST_GROUPS / PK_FIRST_SORTED in io/PackedDecoder.cpp) */
+const uint32_t *FirstGroupTable() { return reinterpret_cast<const uint32_t *>(0x00667B60); }
+const uint32_t *FirstSortedTable() { return reinterpret_cast<const uint32_t *>(0x00667BE0); }
+
+/* 0x19C030D0 (the object, 0x98 bytes) and 0x19C052D0 (the state, as io::PackedDecoder::Construct): the window (0x10000 bytes, its
+   last 0x100 zeroed), the counts (0x224 bytes, zeroed), the groups and the sorted symbols (the first table), an empty bit buffer.
+   Allocation: the DLL's own (AllocBlock). Returns NULL when an allocation fails, with the earlier blocks freed */
+io::PackedDecoder *NewPackedDecoder()
+{
+    io::PackedDecoder *dec = static_cast<io::PackedDecoder *>(AllocBlock(sizeof(io::PackedDecoder)));
+    if (dec == NULL)
+        return NULL;
+    dec->window = static_cast<uint8_t *>(AllocBlock(0x10000));
+    if (dec->window == NULL) {
+        FreeBlock(dec);
+        return NULL;
+    }
+    for (unsigned i = 0xFF00; i < 0x10000; i++)
+        dec->window[i] = 0;
+    dec->pos = 0;
+    dec->counts = static_cast<uint16_t *>(AllocBlock(0x224));
+    if (dec->counts == NULL) {
+        FreeBlock(dec->window);
+        FreeBlock(dec);
+        return NULL;
+    }
+    for (unsigned i = 0; i < 0x224 / 4; i++)
+        reinterpret_cast<uint32_t *>(dec->counts)[i] = 0;
+    for (unsigned i = 0; i < 32; i++)
+        dec->groups[i] = FirstGroupTable()[i];
+    dec->sorted = static_cast<uint16_t *>(AllocBlock(0x224));
+    if (dec->sorted == NULL) {
+        FreeBlock(dec->counts);
+        FreeBlock(dec->window);
+        FreeBlock(dec);
+        return NULL;
+    }
+    for (unsigned i = 0; i < 0x224 / 4; i++)
+        reinterpret_cast<uint32_t *>(dec->sorted)[i] = FirstSortedTable()[i];
+    dec->bits = 0;
+    dec->nbits = 0;
+    return dec;
+}
+
+/* 0x19C03110 + 0x19C05340: frees the sorted symbols, the counts and the window, then the object (as io::PackedDecoder::Destruct) */
+void DeletePackedDecoder(io::PackedDecoder *dec)
+{
+    if (dec == NULL)
+        return;
+    FreeBlock(dec->sorted);
+    FreeBlock(dec->counts);
+    FreeBlock(dec->window);
+    FreeBlock(dec);
+}
+
 /* MultiByteToWideChar(0, 1, src, -1, wide, 0x50) followed by SysAllocString(wide): the BSTR of an ANSI string (listing: the
    0x50-wide-character call in 0x19C01ED0 and the fallback calls). The return value of the conversion is not used. */
 uint16_t *AnsiToBstr(const char *src, uint16_t *wide)
 {
-    ((MultiByteToWideCharFn)IAT_PTR(kIatMultiByteToWideChar))(0, 1, src, -1, wide, 0x50);
-    return static_cast<uint16_t *>(((SysAllocStringFn)IAT_PTR(kIatSysAllocString))(wide));
+    ::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x50);
+    return reinterpret_cast<uint16_t *>(::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
 }
 
 } /* namespace */
@@ -139,10 +188,10 @@ void RebuiltMapAccess::GetDescriptionText(int index, uint16_t **out)
     if (Open() != 0 && index >= 0 && index <= 3)
         src = DescriptionText(static_cast<unsigned>(index));
     if (src != NULL)
-        ((MultiByteToWideCharFn)IAT_PTR(kIatMultiByteToWideChar))(0, 1, src, -1, wide, 0x4000);
+        ::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x4000);
     else
-        ((MultiByteToWideCharFn)IAT_PTR(kIatMultiByteToWideChar))(0, 1, FallbackText(), -1, wide, 0x50);
-    *out = static_cast<uint16_t *>(((SysAllocStringFn)IAT_PTR(kIatSysAllocString))(wide));
+        ::MultiByteToWideChar(0, 1, FallbackText(), -1, reinterpret_cast<LPWSTR>(wide), 0x50);
+    *out = reinterpret_cast<uint16_t *>(::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
 }
 
 /* 0x19C022E0 (stdcall, two arguments; ret 8). Open: a = the word at 0x19C0A05A (zero-extended), b = [0x19C0A05C] & 0xFFFF.
@@ -414,15 +463,15 @@ uint32_t RebuiltMapAccess::Crc16Swapped(const uint8_t *data, int length)
 uint32_t RebuiltMapAccess::CheckChunkCrc(void *file, int *failed)
 {
     *failed = 0;
-    ((SetFilePointerFn)IAT_PTR(kIatSetFilePointer))(file, 0, NULL, 0);
-    const unsigned size = ((GetFileSizeFn)IAT_PTR(kIatGetFileSize))(file, NULL);
+    ::SetFilePointer(file, 0, NULL, 0);
+    const unsigned size = ::GetFileSize(file, NULL);
     uint8_t *buf = static_cast<uint8_t *>(AllocBlock(size));
     if (buf == NULL) {
         *failed = 1;
         return 0;
     }
-    unsigned read = 0;
-    ((ReadFileFn)IAT_PTR(kIatReadFile))(file, buf, size, &read, NULL);
+    DWORD read = 0;
+    ::ReadFile(file, buf, size, &read, NULL);
     const uint32_t crc = Crc16Swapped(buf + 8, static_cast<int>(size - 8));
     FreeBlock(buf);
     return crc;
@@ -449,6 +498,36 @@ void RebuiltMapAccess::ResetGlobals()
     GAME_VAR(int, 0x19C0A060) = 0;
     GAME_VAR(int, 0x19C0A064) = 0;
     GAME_VAR(int, 0x19C0A068) = 0;
+}
+
+/* 0x19C023D0: see the header. The decoder is io::PackedDecoder (the exe's code: 0x19C030D0 / 0x19C052D0 / 0x19C053A0 /
+   0x19C05340 / 0x19C03110 match 0x589230 / 0x5A0C10 / 0x5A0CE0 / 0x5A0C80 / 0x589270). The object, the window and the two
+   tables come from the DLL's own allocator. The call is Core(decoder, data + done, &room, scratch + used, &left): the
+   caller's buffer is the output and the scratch copy is the input, and the loop runs until the input is used up. */
+bool RebuiltMapAccess::UnpackInPlace(uint8_t *data, int packedSize, int unpackedSize)
+{
+    if (unpackedSize == -1)
+        return true;
+    const int copySize = packedSize > unpackedSize ? packedSize : unpackedSize;
+    uint8_t *scratch = static_cast<uint8_t *>(AllocBlock(static_cast<unsigned>(copySize)));
+    if (scratch == NULL)
+        return false;
+    memcpy(scratch, data, static_cast<unsigned>(copySize));
+    io::PackedDecoder *dec = NewPackedDecoder();
+    if (dec == NULL) {
+        FreeBlock(scratch);
+        return false;
+    }
+    int room = unpackedSize;
+    int left = packedSize;
+    bool ok = false;
+    do {
+        ok = dec->Decode(data + (unpackedSize - room), static_cast<unsigned>(room), scratch + (packedSize - left),
+                         static_cast<unsigned>(left), &room, &left);
+    } while (left != 0 && ok);
+    DeletePackedDecoder(dec);
+    FreeBlock(scratch);
+    return ok;
 }
 
 } /* namespace mapaccess */

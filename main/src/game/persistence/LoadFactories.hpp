@@ -1,0 +1,80 @@
+/* game/persistence/LoadFactories.hpp - the factories of the persistent classes (cdecl, the stream; ret 0): the entries
+   of the persistence registry that PersistenceRegistry's reader calls. Each is the compiler's form of
+   `new CClass(stream)`. Class names are the RTTI names of the vtable the constructor stores. */
+#pragma once
+
+#include "msvc6.h"
+
+void *CC_CDECL S4R_Load_CEntityEvent(void *stream); /* 0x409CE0 */
+void *CC_CDECL S4R_Load_CBuilding(void *stream); /* 0x409D40 */
+void *CC_CDECL S4R_Load_CEntityTask(void *stream); /* 0x409DA0 */
+void *CC_CDECL S4R_Load_CDecoObject(void *stream); /* 0x409E00 */
+void *CC_CDECL S4R_Load_CPile(void *stream); /* 0x409E60 */
+void *CC_CDECL S4R_Load_CSettler(void *stream); /* 0x409EC0 */
+void *CC_CDECL S4R_Load_CPlant(void *stream); /* 0x409F20 */
+void *CC_CDECL S4R_Load_CStone(void *stream); /* 0x409F80 */
+void *CC_CDECL S4R_Load_CTree(void *stream); /* 0x409FE0 */
+void *CC_CDECL S4R_Load_CShadowHerb(void *stream); /* 0x40A040 */
+void *CC_CDECL S4R_Load_CLandAnimal(void *stream); /* 0x40A0A0 */
+void *CC_CDECL S4R_Load_CTradePileRole(void *stream); /* 0x40A2E0 */
+void *CC_CDECL S4R_Load_CWorkUpBuildingRole(void *stream); /* 0x40A340 */
+void *CC_CDECL S4R_Load_CAnimalRanchRole(void *stream); /* 0x40A3A0 */
+void *CC_CDECL S4R_Load_CBarrackRole(void *stream); /* 0x40A400 */
+void *CC_CDECL S4R_Load_CBigTempleRole(void *stream); /* 0x40A460 */
+void *CC_CDECL S4R_Load_CBuildingSiteRole(void *stream); /* 0x40A4C0 */
+void *CC_CDECL S4R_Load_CMilitaryBuildingRole(void *stream); /* 0x40A520 */
+void *CC_CDECL S4R_Load_CCastleRole(void *stream); /* 0x40A580 */
+void *CC_CDECL S4R_Load_CDarkTempleRole(void *stream); /* 0x40A5E0 */
+void *CC_CDECL S4R_Load_CDarkMushroomFarmRole(void *stream); /* 0x40A640 */
+void *CC_CDECL S4R_Load_CEyeCatcherRole(void *stream); /* 0x40A6A0 */
+void *CC_CDECL S4R_Load_CFarmBuildingRole(void *stream); /* 0x40A700 */
+void *CC_CDECL S4R_Load_CGatherBuildingRole(void *stream); /* 0x40A760 */
+void *CC_CDECL S4R_Load_CLookoutTowerRole(void *stream); /* 0x40A7C0 */
+void *CC_CDECL S4R_Load_CManakopterHallRole(void *stream); /* 0x40A820 */
+void *CC_CDECL S4R_Load_CMineRole(void *stream); /* 0x40A880 */
+void *CC_CDECL S4R_Load_CProductionBuildingRole(void *stream); /* 0x40A8E0 */
+void *CC_CDECL S4R_Load_CResidenceBuildingRole(void *stream); /* 0x40A940 */
+void *CC_CDECL S4R_Load_CSimpleBuildingRole(void *stream); /* 0x40A9A0 */
+void *CC_CDECL S4R_Load_CSmallTempleRole(void *stream); /* 0x40AA00 */
+void *CC_CDECL S4R_Load_CStorageBuildingRole(void *stream); /* 0x40AA60 */
+void *CC_CDECL S4R_Load_CTradingBuildingRole(void *stream); /* 0x40AAC0 */
+void *CC_CDECL S4R_Load_CWorkshopBuildingRole(void *stream); /* 0x40AB20 */
+void *CC_CDECL S4R_Load_CBuilderRole(void *stream); /* 0x40AB80 */
+void *CC_CDECL S4R_Load_CCarrierRole(void *stream); /* 0x40ABE0 */
+void *CC_CDECL S4R_Load_CDarkGardenerRole(void *stream); /* 0x40AC40 */
+void *CC_CDECL S4R_Load_CDiggerRole(void *stream); /* 0x40ACA0 */
+void *CC_CDECL S4R_Load_CDonkeyRole(void *stream); /* 0x40AD00 */
+void *CC_CDECL S4R_Load_CDoorRole(void *stream); /* 0x40AD60 */
+void *CC_CDECL S4R_Load_CFleeRole(void *stream); /* 0x40ADC0 */
+void *CC_CDECL S4R_Load_CFreeWorkerRole(void *stream); /* 0x40AE20 */
+void *CC_CDECL S4R_Load_CGardenerRole(void *stream); /* 0x40AE80 */
+void *CC_CDECL S4R_Load_CGeologistRole(void *stream); /* 0x40AEE0 */
+void *CC_CDECL S4R_Load_CHouseWorkerRole(void *stream); /* 0x40AF40 */
+void *CC_CDECL S4R_Load_CMushroomFarmerRole(void *stream); /* 0x40AFA0 */
+void *CC_CDECL S4R_Load_CPioneerRole(void *stream); /* 0x40B000 */
+void *CC_CDECL S4R_Load_CPriestRole(void *stream); /* 0x40B060 */
+void *CC_CDECL S4R_Load_CSoldierRole(void *stream); /* 0x40B0C0 */
+void *CC_CDECL S4R_Load_CSaboteurRole(void *stream); /* 0x40B120 */
+void *CC_CDECL S4R_Load_CShamanRole(void *stream); /* 0x40B180 */
+void *CC_CDECL S4R_Load_CSlaveRole(void *stream); /* 0x40B1E0 */
+void *CC_CDECL S4R_Load_CThiefRole(void *stream); /* 0x40B240 */
+void *CC_CDECL S4R_Load_CTowerSoldier(void *stream); /* 0x40B2A0 */
+void *CC_CDECL S4R_Load_CHunterRole(void *stream); /* 0x40B300 */
+void *CC_CDECL S4R_Load_CSquadLeaderRole(void *stream); /* 0x40B360 */
+void *CC_CDECL S4R_Load_CCart(void *stream); /* 0x40B3C0 */
+void *CC_CDECL S4R_Load_CRomanCatapult(void *stream); /* 0x40B420 */
+void *CC_CDECL S4R_Load_CMayaCatapult(void *stream); /* 0x40B480 */
+void *CC_CDECL S4R_Load_CVikingCatapult(void *stream); /* 0x40B4E0 */
+void *CC_CDECL S4R_Load_CTrojanCatapult(void *stream); /* 0x40B540 */
+void *CC_CDECL S4R_Load_CFerryShip(void *stream); /* 0x40B5A0 */
+void *CC_CDECL S4R_Load_CTransportShip(void *stream); /* 0x40B600 */
+void *CC_CDECL S4R_Load_CWarShip(void *stream); /* 0x40B660 */
+void *CC_CDECL S4R_Load_CRomanWarShip(void *stream); /* 0x40B6C0 */
+void *CC_CDECL S4R_Load_CMayaWarShip(void *stream); /* 0x40B720 */
+void *CC_CDECL S4R_Load_CVikingWarShip(void *stream); /* 0x40B780 */
+void *CC_CDECL S4R_Load_CTrojanWarShip(void *stream); /* 0x40B7E0 */
+void *CC_CDECL S4R_Load_CManakopter(void *stream); /* 0x40B840 */
+void *CC_CDECL S4R_Load_CBuildingSupplyPriority(void *stream); /* 0x40B8A0 */
+void *CC_CDECL S4R_Load_CGoodTransportPriority(void *stream); /* 0x40B900 */
+void *CC_CDECL S4R_Load_CEcoSector(void *stream); /* 0x40B960 */
+void *CC_CDECL S4R_Load_CHJBRole(void *stream); /* 0x40B9C0 */
