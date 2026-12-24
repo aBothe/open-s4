@@ -42,9 +42,9 @@ void CC_CDECL VertexTemplates::BuildCorner(float *out, float b, float a, int32_t
         return;
 
     case 1:
-        out[6] = qx + 0.125f;
-        out[7] = qy + 0.125f;
-        out[14] = qx + 0.0625f;
+        out[6] = qy + 0.125f;
+        out[7] = qx + 0.125f;
+        out[14] = qy + 0.0625f;
         out[15] = qx1;
         out[22] = qy;
         out[23] = qx + 0.125f;
@@ -69,12 +69,12 @@ void CC_CDECL VertexTemplates::BuildCorner(float *out, float b, float a, int32_t
         return;
 
     case 4:
-        out[6] = qx1;
-        out[7] = qy + 0.125f;
-        out[14] = qx + 0.125f;
-        out[15] = qy + 0.125f;
-        out[22] = qx + 0.1875f;
-        out[23] = qy;
+        out[6] = qy1;
+        out[7] = qx + 0.125f;
+        out[14] = qy + 0.125f;
+        out[15] = qx + 0.125f;
+        out[22] = qy + 0.1875f;
+        out[23] = qx;
         return;
 
     case 5:
