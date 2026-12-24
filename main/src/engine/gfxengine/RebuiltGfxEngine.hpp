@@ -82,7 +82,7 @@ public:
     void SetIndexBorderstone(uint32_t index, uint8_t value); /* 0x18C07080: 0x18C665A4 = index, 0x18C665A0 = value */
     void SetFoggingUpdateMode(uint32_t mode);           /* 0x18C07CA0: 0x18CA11F4 = 0xF, 0x18C3A510 = mode */
     void SetFoggingFadingStep(int32_t step);            /* 0x18C07C40: see the .cpp (min/max into 0x18C39080/0x18C39084) */
-    int32_t GetRenderHeight(int32_t value);             /* 0x18C07E90: value * 24 * 1.65f * 1/32, rounded, then >> 16 */
+    int32_t GetRenderHeight(int32_t value);             /* 0x18C07E90: value * CameraWidthFloat * 1.65f * 1/32, rounded, then >> 16 */
     void SetCursorShape(bool show, int shape);          /* 0x18C0F9A0: the cursor handle table 0x18C65DCC, ShowCursor, SetCursor */
     void FixCursor(bool fix, bool hide);                /* 0x18C0FA60: keeps the cursor in the window; the shape is unk08 */
     bool ShowFrame();                                   /* 0x18C0F850: blits the render surface to the primary surface */

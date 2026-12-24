@@ -534,6 +534,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptLuaCommands.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
+#include "engine/eventengine/EventEngineHooks.hpp"
+#include "engine/guiengine/GuiEngineHooks.hpp"
+#include "engine/soundengine/SoundEngineHooks.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -6457,6 +6460,10 @@ static void InstallHooks()
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    /* the engine DLLs the game imports are loaded by now */
+    engine::eventengine::S4R_InstallEventEngineHooks();
+    S4R_InstallGuiEngineHooks();
+    S4R_InstallSoundEngineHooks();
     InstallCallerTraps();
     if (g_trapping)
         S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);

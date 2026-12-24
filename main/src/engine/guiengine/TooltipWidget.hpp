@@ -1,0 +1,45 @@
+/* TooltipWidget.hpp - one tooltip record of GuiEngine2 (0x150 bytes). The plain tooltip is at 0x18811D30, the ext tooltip at 0x18811BD8. */
+#ifndef S4R_GUI_TOOLTIPWIDGET_HPP
+#define S4R_GUI_TOOLTIPWIDGET_HPP
+
+#include <stddef.h>
+#include <stdint.h>
+#include "msvc6.h"
+
+namespace engine::guiengine {
+
+struct TooltipWidget {
+    int32_t surfaceId;      /* +0x00 GUI surface id of the tooltip */
+    int32_t dialogId;       /* +0x04 dialog id of the owner, -1 when none (the ext tooltip) */
+    char text[0x12C];       /* +0x08 text, at most 0x12B chars, NUL-terminated by SetText */
+    int32_t x;              /* +0x134 (guess: left) */
+    int32_t y;              /* +0x138 (guess: top) */
+    int32_t w;              /* +0x13C (guess: width) */
+    int32_t h;              /* +0x140 (guess: height) */
+    uint8_t pad144[4];      /* +0x144 */
+    uint8_t hasSurface;     /* +0x148 the GUI surface exists (ReleaseSurface clears it) */
+    uint8_t pad149;         /* +0x149 */
+    uint8_t active;         /* +0x14A tooltips enabled (EnableTooltipsExt) */
+    uint8_t pad14B;         /* +0x14B */
+    int32_t controlIndex;   /* +0x14C (guess) */
+
+    /* 0x18807B10: copies at most 0x12B chars of src into text and terminates it */
+    void SetText(const char *src);
+    /* 0x18807F20: hides and destroys the surface; false when there is none or it cannot be destroyed */
+    bool ReleaseSurface();
+};
+
+static_assert(sizeof(TooltipWidget) == 0x150, "TooltipWidget is 0x150 bytes");
+static_assert(offsetof(TooltipWidget, text) == 0x08, "text at +0x08");
+static_assert(offsetof(TooltipWidget, x) == 0x134, "x at +0x134");
+static_assert(offsetof(TooltipWidget, hasSurface) == 0x148, "hasSurface at +0x148");
+static_assert(offsetof(TooltipWidget, active) == 0x14A, "active at +0x14A");
+static_assert(offsetof(TooltipWidget, controlIndex) == 0x14C, "controlIndex at +0x14C");
+
+/* the plain tooltip (SetTooltip) and the ext tooltip (SetTooltipExt, EnableTooltipsExt, the owner surface of CloseDialog) */
+inline TooltipWidget &PlainTooltip() { return GAME_VAR(TooltipWidget, 0x18811D30); }
+inline TooltipWidget &ExtTooltip() { return GAME_VAR(TooltipWidget, 0x18811BD8); }
+
+} /* namespace engine::guiengine */
+
+#endif

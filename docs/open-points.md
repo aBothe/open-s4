@@ -360,3 +360,18 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 - Still not ported: 0x401E30 (large local array, spiral loops), 0x413FB0, 0x4100E0, 0x4B7850 (unread callees),
   0x4783A0, 0x478B80 (the deque assignment), 0x5020F0, 0x425CD0.
 
+## Engine DLL hooks (EventEngine, GuiEngine2, SoundEngine), 2026-12-24
+
+Each port had two review passes by agents against the listing; that has not caught everything
+(GetWrapPosition read a control field at +2 instead of +4 and broke "Game saved" into two lines).
+Sound output itself is not checked by any test.
+
+Not ported, original code runs: SoundEngine StartQueued, OnStreamFinished, StreamEndCallback, Fade,
+UpdateFades (x87 math), VCStart; EventEngine RegisterHandle, window procedure; GuiEngine Init,
+LockOwnerImage, EraseOwnerImage, Resize and the helpers 0x18806F30, 0x18808020.
+
+Hooks that the load, selection and quick-save runs never called:
+
+- EventEngine (30 of 44): `IEventEngine::Destruct`, `IEventEngine::SendRawLogicEvent`, `IEventEngine::SendRawEvent`, `IEventEngine::OnEvent`, `IEventEngine::SetOSParam`, `IEventEngine::SetOSParam1`, `IEventEngine::LockEventEngine`, `IEventEngine::SetTickPointer`, `IEventEngine::GetCurrentTickCounter`, `IEventEngine::IsEventEngineLocked`, `IEventEngine::CopyFrom`, `IEventEngine::Assign`, `CEvn_Event::Destruct`, `CEvn_Event::Assign`, `CEvn_Event::ConstructDefault`, `CEvn_Window::Construct`, `CEvn_Window::ConstructNoHwnd`, `CEvn_Window::Destruct`, `CEvn_Logic::CopyFrom`, `CEvn_Logic::Assign`, `CEvn_Logic::Construct`, `CEvn_Logic::Load`, `EvnHandleList::NewNode`, `EvnHandleList::FreeNode`, `EvnHandleList::Erase`, `CEvn_Logic::StaticDestruct`, `CEvn_Window::StaticDestruct`, `CEvn_Event::StaticDestruct`, `IEventEngine::RegisterAtExit`, `IEventEngine::RegisterExit`
+- GuiEngine (10 of 38): `IGuiEngine::operator=`, `IGuiEngine::GetText`, `IGuiEngine::SetUserLogoImage`, `IGuiEngine::GetSliderPosition`, `IGuiEngine::SetDlgToIgnore`, `IGuiEngine::EnableShortcuts`, `IGuiEngine::SetDialogRect`, `IGuiEngine::UnlockOwnerImage`, `IGuiEngine::SetCtrlStatusCallback`, `TooltipWidget::SetText`
+- SoundEngine (50 of 88): `ISoundEngine::Shutdown`, `ISoundEngine::GetCpuUsage`, `ISoundEngine::PlayStream`, `ISoundEngine::ChangeVolume`, `ISoundEngine::GetVolume`, `ISoundEngine::ChangePan`, `ISoundEngine::Fade`, `ISoundEngine::StopSounds`, `ISoundEngine::GetDigitalDriver`, `ISoundEngine::ChangePlaylist`, `ISoundEngine::PausePlayback`, `ISoundEngine::GetNumberOfSoundCards`, `ISoundEngine::SetSoundCard`, `ISoundEngine::GetSoundCardName`, `ISoundEngine::SkipTitle`, `ISoundEngine::VCToggleRecording`, `ISoundEngine::VCStop`, `ISoundEngine::VCReceivePackage`, `ISoundEngine::VCGetInputRate`, `ISoundEngine::VCUsesFullDuplex`, `ISoundEngine::VCIsRecording`, `ISoundEngine::VCCalcBaseNoise`, `ISoundEngine::VCSetTestMode`, `ISoundEngine::VCGetMicVolume`, `ISoundEngine::CopyConstructor`, `ISoundEngine::Assign`, `SoundEngineCore::EnumerateSoundCards`, `SoundEngineCore::AllocateTables`, `SoundEngineCore::FindFreeStream`, `SoundEngineCore::FindFinishedSample`, `SoundEngineCore::OpenDriver`, `SoundEngineCore::GetCpuUsage`, `SoundEngineCore::ChangeVolume`, `SoundEngineCore::ChangePan`, `SoundEngineCore::GetVolume`, `SoundEngineCore::SampleIdByHandle`, `SoundEngineCore::StopAllSamples`, `SoundEngineCore::FreeTables`, `SoundEngineCore::StartStreamCallback`, `SoundEngineCore::SampleEndCallback`, `SoundEngineCore::FindSampleIndex`, `SoundEngineCore::FindStreamIndex`, `SoundEngineCore::PauseAll`, `SoundEngineCore::ResumeAll`, `SoundEngineCore::SetSoundCard`, `SoundPlaylist::UpdateStreamPosition`, `SoundPlaylist::SeekStream`, `SoundPlaylist::SetField28`, `SoundPlaylist::SetStream`, `SoundPlaylist::GetItemValue`

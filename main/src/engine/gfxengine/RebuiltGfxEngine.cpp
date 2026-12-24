@@ -32,6 +32,7 @@
 #include "engine/gfxengine/MiniMap.hpp"
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 
 namespace engine::gfxengine {
 
@@ -367,13 +368,15 @@ void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
     FoggingState::SetUpdateMode(mode);
 }
 
-/* 0x18C07E90: the x87 code multiplies the integer by the float constants 24.0, 1.65f and 0.03125 (exact powers of two
- * aside), rounds the product to the nearest integer (fistp, ties to even), and shifts the result right by 16.
- * Here the product is a double, so it can differ from the x87 extended product only on exact rounding ties; the value
- * is a screen size, so the product is assumed to fit in 32 bits (the original keeps 64 bits and uses the low 32). */
+/* 0x18C07E90: the x87 code multiplies the integer by the float at 0x18C3A50C (CameraWidthFloat: 24.0 at load, then the
+ * camera triangle size, set by SetCameraTriangleSize), by 1.65f and by 0.03125 (exact powers of two aside), rounds the
+ * product to the nearest integer (fistp, ties to even), and shifts the result right by 16. Here the product is a
+ * double, so it can differ from the x87 extended product only on exact rounding ties; the value is a screen size, so
+ * the product is assumed to fit in 32 bits (the original keeps 64 bits and uses the low 32). */
 int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
 {
-    const double product = static_cast<double>(value) * 24.0 * 1.6499999761581421 * 0.03125;
+    const double product = static_cast<double>(value) * static_cast<double>(CameraViewState::CameraWidthFloat())
+        * 1.6499999761581421 * 0.03125;
     int32_t t = static_cast<int32_t>(product); /* truncates toward zero */
     const double frac = product - static_cast<double>(t);
     if (frac > 0.5 || (frac == 0.5 && (t & 1)))
