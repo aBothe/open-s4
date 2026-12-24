@@ -772,7 +772,7 @@ uint32_t game::simulation::CPile::ReplaceRole(unsigned roleType)
 {
     if (word52 != 0) {
         ObjectBase *const owner = CObjectList::Instance()[word52];
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(owner, 16))(owner, static_cast<uint32_t>(id));
+        owner->CallNotifyObjectReleased(static_cast<int>(id));
     }
     game::roles::IPileRole *const newRole = game::roles::piles::CreatePileRole(roleType);
     const bool haveRole = newRole != nullptr;

@@ -68,6 +68,10 @@ public:
     int CallCellFlagClear(int cell);
     /* virtual dispatchers of the other slots (the subclasses override them; the base bodies are the methods below).
        Each keeps the argument and return types of its call sites. */
+    /* vtable slot 2 (SetPosition; thiscall, two stack arguments (pos, flags); ret 8; no result) */
+    void CallSetPosition(int pos, int flags) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, pos, flags); }
+    /* vtable slot 3 (Walk; thiscall, one stack argument (pos); ret 4; the raw eax, the callers read all of it) */
+    int CallWalk(int pos) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 3))(this, pos); }
     /* slot 4 (Scan), two arguments, ret 8 */
     int CallScan(int a, int b) { return ((int (CC_THISCALL *)(void *, int, int))VFUNC(this, 4))(this, a, b); }
     /* slot 6 (CellClosed): the raw result; the callers keep the low byte */

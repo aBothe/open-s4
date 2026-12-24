@@ -182,8 +182,7 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
 void CSettlers::ClearGrids()
 {
     __builtin_memset(grids, 0, sizeof(grids));
-    void *mgr = static_cast<void *>(game::CHJBMgr::Current());
-    ((void (CC_THISCALL *)(void *))VFUNC(mgr, 5))(mgr);
+    game::CHJBMgr::Current()->Reset();
 }
 
 /* 0x455570 (thiscall, one stack argument: the object id; ret 4): see CSettlers.hpp. The object's +0x64 is read as a role for every

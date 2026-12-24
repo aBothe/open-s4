@@ -71,7 +71,6 @@ using game::simulation::CObjectList;
 #define ROLE_STATE_1B          0x1B
 
 /* the object table entry of the target: its virtual slot 16 takes the settler's id (the release) */
-#define OBJECT_VT_RELEASE      16   /* 0x40: one argument (the settler's id); the same slot CSlaveRole::Release calls */
 
 namespace game {
 namespace roles {
@@ -354,7 +353,7 @@ uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         if (target != nullptr)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
+            target->CallNotifyObjectReleased((int)settler->id);
     }
     return 0;
 }

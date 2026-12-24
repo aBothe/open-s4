@@ -26,6 +26,11 @@ public:
        the virtual slot 0. Sets the record, the target and the flags from the object and the arguments, then sends
        the state to the object's notify slot (see CWarriorBehavior.cpp). */
     void Init(game::simulation::ObjectBase *obj, int target, unsigned flags);
+    /* vtable slot 0 (Init, 0x47B350; thiscall, three stack arguments: the object, the target, the flags; ret 0xC) */
+    void CallInit(game::simulation::ObjectBase *obj, int target, unsigned flags)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, unsigned))VFUNC(this, 0))(this, obj, target, flags);
+    }
 
     /* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al): the target test
        of the warrior (and of the catapult and the warship mixins, which share its layout: not verified here). The record's dword

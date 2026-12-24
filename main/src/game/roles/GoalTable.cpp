@@ -52,7 +52,7 @@ uint16_t GoalTable::OffsetObjectId(game::simulation::ObjectBase *obj, unsigned i
 void GoalTable::Send(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16_t word)
 {
     int result = Lookup(GoalTable::Current(), kind, word);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, result, (int)word);
+    settler->CallSetGoal(result, word); /* vtable slot 28 (SETTLER_VT_GOAL), virtual: the settler's SetGoal */
 }
 
 /* 0x454010 (thiscall, the settler; ret 0): the kind is the low nibble of the byte at +0x20, the word is the word at +0x0C */

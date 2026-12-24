@@ -152,7 +152,7 @@ bool CWorkUpBuildingRole::FindListedId(int value, int &id)
 {
     for (int i = 0; i < ListCount(); ++i) {
         game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
-        int answer = ((int (CC_THISCALL *)(void *))VFUNC(object, WORKUP_OBJECT_VSLOT_15))(object);
+        int answer = static_cast<int>(object->CallSlot15());          /* WORKUP_OBJECT_VSLOT_15 (ObjectBase slot 15) */
         if (answer == value) {
             id = idsBegin[i];
             return true;
@@ -176,7 +176,7 @@ int CWorkUpBuildingRole::FindIdSlot14(int value)
     if (FindListedId(value, id))
         return id;
     game::simulation::ObjectBase *main = CObjectList::Instance()[word17E];
-    int answer = ((int (CC_THISCALL *)(void *))VFUNC(main, WORKUP_OBJECT_VSLOT_15))(main);
+    int answer = static_cast<int>(main->CallSlot15());            /* WORKUP_OBJECT_VSLOT_15 (ObjectBase slot 15) */
     return answer == value ? word17E : 0;
 }
 
@@ -320,7 +320,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
         return;
     }
     game::simulation::ObjectBase *waiting = CObjectList::Instance()[word17E];
-    const int32_t answer = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(waiting, 10))(waiting); /* a full eax: cmp with 8, signed */
+    const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth()); /* a full eax: cmp with 8, signed */
     if (answer >= 8 || !AllIdsAmountAboveByte46(obj)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;

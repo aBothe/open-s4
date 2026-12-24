@@ -253,6 +253,24 @@ void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t f
     CGuiEventHandler::SetMenuControlFont(control, flag);
 }
 
+/* 0x56D530 (cdecl, no arguments; ret 0): see CGuiEventHandler.hpp. The listing reads the event engine (0xA32A10) only after the two
+ * font calls; a null engine is passed on to SendAMessage as the original does. */
+void CGuiEventHandler::SetMenuFontsAndSendEvent()
+{
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    Gui().SetFontTemplate(MenuDialog(), 0x6AF, 11);
+    Gui().SetFontTemplate(MenuDialog(), 0x6B0, 14);
+    /* the current handle goes into the extra word (the store after the pop of esi), as the inline constructor does it */
+    engine::CEvn_Event event(0x276, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
+void CC_CDECL S4R_CGuiEventHandler_SetMenuFontsAndSendEvent()
+{
+    CGuiEventHandler::SetMenuFontsAndSendEvent();
+}
+
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3()
 {
     return CGuiEventHandler::ShowMenuRows3();

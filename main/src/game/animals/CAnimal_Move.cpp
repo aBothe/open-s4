@@ -41,9 +41,9 @@ void CAnimal::Move(unsigned arg)
     const game::map::MapPosition newPos = oldPos.Plus(reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[dir]);
     unsigned newCell = MoveCellOf(newPos);
 
-    void *walker = this->walker;
-    bool free = ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 5))(walker, (int)newCell) != 0;
-    if (!free || static_cast<uint8_t>(static_cast<game::movement::CWalking *>(walker)->CallCellClosed((int)newCell)) == 0) {
+    game::movement::CWalking *walker = this->walker;
+    bool free = static_cast<uint8_t>(walker->CallCellFlagClear((int)newCell)) != 0;
+    if (!free || static_cast<uint8_t>(walker->CallCellClosed((int)newCell)) == 0) {
         byte74 = (uint8_t)(arg | 0x88);
         return;
     }

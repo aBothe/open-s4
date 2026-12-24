@@ -54,6 +54,13 @@ public:
     /* g_pGfxManager (0xA32A1C): the pointer variable of the object (reference: the game assigns it) */
     static CGfxManager *&Current() { return GAME_VAR(CGfxManager *, 0x00A32A1C); }
 
+    /* vtable slot 1 (GfxGetGuiImage2, S4R_GfxGetGuiImage2 0x585E80; thiscall, three stack arguments (out, idx, unused); ret 0xC; no
+       result). Named Call<Name> because the class has a rebuilt body of that name. */
+    void CallGetGuiImage2(void *out, uint32_t idx, int unused)
+    {
+        ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(this, 1))(this, out, idx, unused);
+    }
+
     /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */
     static uint8_t *WarnedFiles() { return reinterpret_cast<uint8_t *>(0x00A326E0); }   /* "unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
     static uint8_t &VersionWarned() { return GAME_VAR(uint8_t, 0x00A329F4); }           /* the wrong-version message box is shown once */

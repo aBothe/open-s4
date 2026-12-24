@@ -62,6 +62,8 @@ public:
     uint32_t CallEvent(uint32_t type, int32_t a, int32_t b, int32_t c) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 11))(this, type, a, b, c);
     }
+    /* vtable slot 12 (ForwardPlayerRecordField; thiscall, one stack argument (the player); ret 4; the body does not use this) */
+    void CallForwardPlayerRecordField(uint32_t player) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, player); }
     /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
      * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
     static void ForwardPlayerRecordField(int player);

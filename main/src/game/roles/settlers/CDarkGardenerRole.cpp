@@ -536,8 +536,7 @@ namespace {
 void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
 {
     for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
-        void *record = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(record, 1))(record, &stream);
+        node->record.CallWrite(stream);
     }
 }
 

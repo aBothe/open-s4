@@ -2557,7 +2557,7 @@ void CTradingBuildingRole::TakeFromPiles(uint32_t unused, int32_t index, int32_t
         if (role->State() != 3 || count <= 0)
             continue;
         /* virtual slot 10 of the pile (the amount byte) */
-        if (static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile)) <= 0)
+        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte()) <= 0)
             continue;
         role->SetState(4);
         /* CTradePileRole::TakeAmountFromPile (0x41CD50) returns the amount taken */
@@ -2594,7 +2594,7 @@ void CTradingBuildingRole::SetWord17C(uint32_t value)
 {
     if (word17C != 0) {
         game::simulation::ObjectBase *old = TradingObjectAt(word17C);
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(old, 16))(old, ownerId);
+        old->CallNotifyObjectReleased(static_cast<int>(ownerId));
     }
     /* the comparison is on the full dword argument, as in the original */
     if (static_cast<uint32_t>(ownerId) == value) {
@@ -2711,7 +2711,7 @@ int32_t game::roles::buildings::CTradingBuildingRole::ApplyIndexKind(uint32_t in
         auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(pile) + 0x58));
         if (kind == 8) {
             if (role->State() == 3) {
-                const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+                const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
                 if (value == index) {
                     game::tasks::ReleaseTaskLists(pile);
                     role->SetState(2);
@@ -2756,9 +2756,9 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
             game::simulation::ObjectBase *pile = TradingObjectAt(id);
             if (pile == nullptr || TradingKindOf(pile) != 0x10)
                 pile = nullptr;            /* a null pile faults at its vtable, as the original does */
-            const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+            const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
             if (value == key)
-                acc += ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+                acc += static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
             ++j;
         }
     }
@@ -2951,10 +2951,11 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794674);
     for (uint32_t i = 0; pileIds != nullptr && i < TradingListCount(pileIds, pileEnd); ++i) {
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileIds[i]];
-        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile) == 0)
+        game::simulation::CPile *const trade = static_cast<game::simulation::CPile *>(pile);
+        if (trade->GetAmountByte() == 0)
             continue;
-        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile));
-        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        pairs[2 * i + 1] = static_cast<uint8_t>(trade->GetAmountByte());
+        pairs[2 * i] = static_cast<uint8_t>(trade->GetPileKind());
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */

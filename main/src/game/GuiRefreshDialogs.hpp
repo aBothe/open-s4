@@ -38,6 +38,10 @@ void CC_CDECL S4R_RefreshEyeCatcherTexts(void);
    and the tooltips of their art record (0x600368, five dwords each) on ctrlB. */
 void CC_CDECL S4R_RefreshDialog35Rows(void);
 
+/* 0x54F510 (cdecl, no arguments; ret 0): dialog 0x35, the count texts of the 42 rows of the current key (0xA17E50) on ctrlA, and the
+   controls 0x332..0x335 visible by the four key flags (0xA17E28 + 8k) */
+void CC_CDECL S4R_RefreshDialog35Counts(void);
+
 /* 0x54FBB0 (cdecl, one argument: the ctrlB value; ret 0): the 1-based index of the first row of the current key (0xA17E50) with that
    ctrlB value, or 0 when there is none. The result is kept in 0xA17E4C. */
 void CC_CDECL S4R_SelectDialog35Row(int32_t value);
@@ -46,6 +50,10 @@ void CC_CDECL S4R_SelectDialog35Row(int32_t value);
    are hidden; the 43 rows at 0xA17E78 with the key of 0xA18130 and ctrlB not -1 show ctrlA and ctrlB, the images and the tooltips.
    No text is set (unlike dialog 0x35). */
 void CC_CDECL S4R_RefreshDialog36Rows(void);
+
+/* 0x550A60 (cdecl, one argument: the ctrlB value; plain ret): finds the record of the current key (0xA18130) with that value and
+   posts the event 0x1D3 with its 1-based index, then plays GUI sound 2. Nothing when no record matches. */
+void CC_CDECL S4R_PostDialog36RowEvent(int32_t value);
 
 /* 0x551290 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist. For the nine controls of 0x600BB0 the state of
    0x794B60 decides: 0 hides; 1, 2 and 3 (and 4) show the control with image 0x163, 0x162 and 0x164. */
@@ -85,5 +93,9 @@ void CC_CDECL S4R_RefreshDialog1Zeros(void);
 /* 0x55E5C0 (cdecl, no arguments; ret 0): nothing outside a game (the pointer at 0xA32A04 is NULL). The in-game save dialog 0x21: the
    names of the saves at the scroll position, ten rows, and the enable flags of 0x39D and 0x39E when there are more than ten saves. */
 void CC_CDECL S4R_RefreshInGameSaveRows(void);
+
+/* 0x565150 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). The fourteen labels of dialog 0x24
+   get their texts from the text table (ids 0x380..0x84C). */
+void CC_CDECL S4R_RefreshDialog36Texts(void);
 
 #endif

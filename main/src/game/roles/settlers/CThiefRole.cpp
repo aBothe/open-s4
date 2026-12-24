@@ -234,8 +234,8 @@ void CThiefRole::DtorBody()
 void *CThiefRole::CreateTask(game::simulation::ObjectBase *settler)
 {
     int kind = settler->Player();
-    void *task = S4R_CWalking_Create(0, kind);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    game::movement::CWalking *task = S4R_CWalking_Create(0, kind);
+    task->CallSetPosition(-1, 0);
     return task;
 }
 
@@ -433,7 +433,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
-        carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
+        carry40 = static_cast<uint8_t>(obj->CallSlot15());                 /* slot 15 (0x3C) of the object */
         static_cast<game::simulation::CPile *>(CObjectList::Instance()[word14])->QueueStep((int)MovingOf(settler).id); /* 0x41A8C0 */
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         entity = carry40;
@@ -565,7 +565,7 @@ void CThiefRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+        task->CallWrite(stream);
     }
 
     uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */
@@ -728,8 +728,8 @@ void TailCall(uint16_t id)
    the value first, so it is the fourth argument */
 void AIEvent(int type, unsigned owner, uint16_t id, uint32_t value)
 {
-    void *ai = game::ai::CAIMain::Current();
-    ((void(CC_THISCALL *)(void *, int, unsigned, unsigned, uint32_t))VFUNC(ai, 11))(ai, type, owner, id, value);
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    ai->CallEvent(static_cast<uint32_t>(type), static_cast<int32_t>(owner), static_cast<int32_t>(id), static_cast<int32_t>(value));
 }
 
 /* the goal of the settler of its own kind (the low nibble of byte +0x20) with the word: the tail of the cases */
@@ -768,7 +768,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
         return;
     }
     if (self->word14 != 0) {
-        ((void(CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(self, 16))(self, settler, -1);
+        self->ReleaseVirtual(settler, -1);
     }
     if (TakenByHelper(self, settler, ev)) {
         return;
@@ -832,8 +832,8 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     self->SetTarget(settler, result);
     ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
     settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-    void *mgr = ::CGroupMgr::Current();
-    ((void(CC_THISCALL *)(void *, int))VFUNC(mgr, 7))(mgr, settler->id);
+    ::CGroupMgr *mgr = ::CGroupMgr::Current();
+    mgr->CallProcessTable(static_cast<uint32_t>(settler->id));
     uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);
     game::roles::GoalTable::Send(settler, kind, goalWord);
     unsigned owner = OwnerOf(settler);

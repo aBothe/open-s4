@@ -86,8 +86,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
         return;
     game::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
     GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
-    void *object = static_cast<void *>(game::CHJBMgr::Current());
-    ((void (CC_THISCALL *)(void *))VFUNC(object, 0))(object);
+    game::CHJBMgr::Current()->Enabled();   /* vtable slot 0 (CHJBMgr has no subclass); the bool is not read */
 }
 
 /* 0x44E6D0 (thiscall, one argument: the settler; ret 4; virtual slot 7; returns eax). Steps, as the original:
@@ -324,7 +323,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
             game::AlertSlots::Instance().Add(static_cast<int32_t>(foundPos & 0xFFFFu),
                                                                     static_cast<int32_t>(foundPos) >> 16);
         }
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(found, 8))(found, amount);
+        found->CallSubHealth(static_cast<int>(amount));
         const uint32_t sent = SendToLogic(0x38u, static_cast<uint32_t>(ctx.foundX), static_cast<uint32_t>(ctx.foundY));
         ++visits;
         if (visits >= 6)

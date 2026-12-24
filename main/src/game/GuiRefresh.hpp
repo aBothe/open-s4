@@ -38,8 +38,23 @@ void CC_CDECL S4R_SetCountText(int ctrl, int value);
    S4R_SetCountText on the controls 0xEA to 0xF0 */
 void CC_CDECL S4R_RefreshCountLabels(void);
 
+/* 0x54A790 (cdecl, no arguments; ret 0): dialog 0x30, three rows of three signed counts (0x7940F8, 0x7940FB, 0x7940FE per row) on the
+   controls named in the tables at 0x5FFB54, 0x5FFB6C and 0x5FFB84, then the count 0x794101 on control 0x9F and the number 0x794104 on 0xA7 */
+void CC_CDECL S4R_RefreshDialog30Counts(void);
+
 /* 0x54B200 (cdecl, no arguments; ret 0): the busy flag 0xA17AA4 is set while 43 pairs (index byte, flag byte) at 0x794080 are applied on
    dialog 0x32: the control is the value at 0xA17AA8[index] when that is not negative, selected when the flag byte is 1 */
 void CC_CDECL S4R_RefreshSelectionFlags(void);
+
+/* 0x568260 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA30CBC is set,
+   control 0x546 of dialog 0x1F is selected when the byte 0x794870 is 0, the 36 slots at 0x794890 with a non-zero flag show their values
+   on the controls of table 0x602894, then the values 0x794880, 0x794884, 0x79488C, 0x794874 and "(%u/%u)" of 0x794878 and 0x79487C go to
+   the controls 0x551, 0x552, 0x54D, 0x54B and 0x54C; the flag is cleared. Free function: the owner of dialog 0x1F is not known. */
+void CC_CDECL S4R_RefreshDialog1FValues(void);
+
+/* 0x539320 (cdecl, one argument: the player; ret 0): clears the slots of m_21c whose m_1a0 flag is set (to -1), then shows the player's
+   number on its slot label (dialog 0x7B76BC, control from the table at 0x5FDD30, font 1 or 0x12) and, for a valid slot, the slot's number
+   on the slot's label. The owner is a guess (the settings' slots and a label table); the names are guesses. */
+void CC_CDECL S4R_RefreshSlotNumbers(int32_t player);
 
 #endif

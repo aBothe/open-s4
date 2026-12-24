@@ -276,9 +276,8 @@ static void ClearCellMark(CGardenerRole *self)
    cleans): the kind, the settler's player, the settler's id and one word */
 static void NotifyManager(int kind, const game::simulation::ObjectBase *settler, int word)
 {
-    void *manager = static_cast<void *>(game::ai::CAIMain::Current());
-    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(manager, 11))(
-        manager, kind, static_cast<int>(settler->Player()), static_cast<int>(settler->id), word);
+    game::ai::CAIMain *manager = game::ai::CAIMain::Current();
+    manager->CallEvent(static_cast<uint32_t>(kind), static_cast<int32_t>(settler->Player()), static_cast<int32_t>(settler->id), word);
 }
 
 /* 0x44C040 (thiscall, two arguments: the settler, the event; ret 8). Virtual slot 14: the goal handler. The event's type
@@ -365,8 +364,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
-            void *objects = ::CGroupMgr::Current();
-            ((void (CC_THISCALL *)(void *, int))VFUNC(objects, 7))(objects, static_cast<int>(settler->id));
+            ::CGroupMgr::Current()->CallProcessTable(static_cast<uint32_t>(settler->id));
             NotifyManager(0x12, settler, targetId);
             return;
         }
@@ -825,8 +823,7 @@ namespace {
 void DumpQueueTasks(game::tasks::EntityTaskNode *head, msvc6::OStream &stream)
 {
     for (game::tasks::EntityTaskNode *node = head->next; node != head; node = node->next) {
-        void *record = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(record, 1))(record, &stream);
+        node->record.CallWrite(stream);
     }
 }
 

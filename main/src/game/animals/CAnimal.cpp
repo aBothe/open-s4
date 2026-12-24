@@ -89,7 +89,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     }
     this->walker = walker;
     /* the walker's own method of slot 2 (-1, 0), then the registry of the walker (the same layout as CWalking) */
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
+    walker->CallSetPosition(-1, 0);
 
     /* the cell entry: the animal's id at the position's cell (the id table at 0x681E08, MAP_WIDTH cells per row) */
     int W = game::map::Landscape::Get().Size();

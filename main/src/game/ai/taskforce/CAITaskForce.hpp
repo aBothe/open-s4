@@ -127,6 +127,10 @@ public:
     CAITaskForce *CallScalarDtor(uint32_t flags) {
         return reinterpret_cast<CAITaskForce *(CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 2))(this, flags);
     }
+    /* vtable slot 8 (Slot8, the base body 0x50CB00; thiscall, three stack arguments (a, b, c); ret 0xC; returns a bool in al) */
+    uint32_t CallSlot8(uint32_t a, uint32_t b, uint32_t c) {
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 8))(this, a, b, c);
+    }
     /* vtable slot 5 (AddChild; thiscall, two stack arguments (the member, the mode); ret 8) */
     uint32_t CallAddChild(CAITaskForceMember *member, uint32_t mode) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, CAITaskForceMember *, uint32_t)>(VFUNC(this, 5))(this, member, mode);

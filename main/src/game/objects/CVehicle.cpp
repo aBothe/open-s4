@@ -724,10 +724,10 @@ void game::simulation::CVehicle::StepWalk()
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     game::movement::CWalking *w = walker;
     if (kind == 6) {
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(w, 3))(w, pos);
+        const uint32_t result = static_cast<uint32_t>(w->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 1u);
     } else if (kind == 0x11) {
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
+        const uint32_t result = static_cast<uint32_t>(w->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0u);
     }
 }

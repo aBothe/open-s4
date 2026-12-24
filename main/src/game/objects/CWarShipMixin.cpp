@@ -36,7 +36,7 @@ uint32_t CWarShipMixin::Slot1(uint32_t unusedA)
     (void)unusedA;
     CVehicle *owner = OwnerOf(this);
     game::movement::CWalking *w = owner->walker;
-    const int walkResult = ((int (CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(owner->pos));
+    const int walkResult = w->CallWalk(static_cast<int>(owner->pos));
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     return owner->flags64;
 }
@@ -50,7 +50,7 @@ uint32_t CWarShipMixin::Slot2(uint32_t unusedA)
     CVehicle *owner = OwnerOf(this);
     const int pos = static_cast<int>(owner->pos);
     game::movement::CWalking *w = owner->walker;
-    const int walkResult = ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, pos, 0);
+    const int walkResult = w->CallScan(pos, 0);
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     return owner->flags64;
 }

@@ -353,7 +353,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
                 game::CInputProcessor::Instance().RemoveId((int)settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
-            ((void (CC_THISCALL *)(void *, int))VFUNC(::CGroupMgr::Current(), GUI_VT_OBJECT))(::CGroupMgr::Current(), (int)settler->id);
+            ::CGroupMgr::Current()->CallProcessTable((int)settler->id);
             NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)targetId);
             return;
         }
@@ -568,8 +568,8 @@ void game::roles::settlers::CPioneerRole::ClearCellMark(game::simulation::Object
     const uint32_t x = spos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(spos) >> 16;
     const unsigned player = settler->Player();
-    void *obj = static_cast<void *>(game::map::CTiling::Current());
-    ((void (CC_THISCALL *)(void *, int, int, unsigned))VFUNC(obj, 7))(obj, static_cast<int>(x), static_cast<int>(y), player);
+    /* CTiling slot 7 (ChangeCellOwner); CTiling has no subclass, so the rebuilt member is called directly */
+    game::map::CTiling::Current()->ChangeCellOwner(static_cast<int>(x), static_cast<int>(y), player);
     const int32_t width = game::map::Landscape::Get().Size();
     uint8_t *flags = game::map::Landscape::Get().CellFlags();
     flags[y * width + static_cast<int32_t>(x)] &= 0xDFu;

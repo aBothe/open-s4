@@ -915,7 +915,7 @@ void CCart::Step()
         // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
         game::movement::CWalking *w = walker;
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
+        const uint32_t result = static_cast<uint32_t>(w->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0u);
         return;
     }
@@ -1011,7 +1011,7 @@ void CCart::ApplyCurrentRecord()
             kindByte = 0x11;
         } else {
             kindByte = typeData->byte24;
-            ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(walker, 2))(walker, pos, 0u);
+            walker->SetPosition(game::map::MapPosition(pos), 0);
         }
     } else if (kindByte != 0x11) {
         ApplyRecord(nullptr);
@@ -1354,9 +1354,9 @@ void CCart::ClaimRingCells()
         const uint32_t owner = Player();
         if (tileOwner != owner && tileOwner != 0)
             continue;
-        /* the original calls the tiling object's virtual slot 7 (ChangeCellOwner, 0x522B40), so the call goes through the vtable */
+        /* the original calls the tiling object's virtual slot 7 (ChangeCellOwner, 0x522B40); CTiling has no subclass, so the member is called */
         game::map::CTiling *const tiling = game::map::CTiling::Current();
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t))VFUNC(tiling, 7))(tiling, nx, ny, owner);
+        tiling->ChangeCellOwner(nx, ny, owner);
     }
 }
 

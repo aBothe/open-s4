@@ -78,7 +78,7 @@ bool ObjectBase::ConvertEventIntoGoal()
             entry->d = static_cast<unsigned>(event.data1);
             entry->e = static_cast<unsigned>(event.data2);
         }
-        reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, CEntityEvent *)>(VFUNC(entity, ENTITY_SLOT_HANDLE_EVENT))(entity, &event);
+        entity->CallHandleEvent(&event);
         done = entity->HasNoFlag(ObjectFlags::EventPending);
     }
     return done;

@@ -219,10 +219,16 @@ public:
     void CallBaseSlot8() { ((void (CC_THISCALL *)(void *))VFUNC(this, 8))(this); }
     void CallNoOpSlot12() { ((void (CC_THISCALL *)(void *))VFUNC(this, 12))(this); }
     uint32_t CallSlot14(int32_t value) { return ((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, value); }
+    /* vtable slot 19 (ForwardSlot18, the rebuilt body at 0x41CF90; thiscall, two stack arguments (obj, id); ret 8; no result the
+       callers read). Named Call<Name> because ForwardSlot18 is the base's body. */
+    void CallForwardSlot18(void *obj, unsigned id) { ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(this, 19))(this, obj, id); }
     void CallSlot18(void *obj, int flag) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 18))(this, obj, flag); }
     void CallSlot18(int a, int b) { ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 18))(this, a, b); }
     void CallInit(int unused) { ((void (CC_THISCALL *)(void *, int))VFUNC(this, 20))(this, unused); }
     void CallSlot22(void *obj, int arg) { ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, arg); }
+    /* vtable slot 6 (Slot6 with the building; thiscall, one stack argument; ret 4). The base slot is a pure stub; the factory's
+       roles give it a body (CMilitaryBuildingRole::Slot6). */
+    void CallSlot6(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 6))(this, building); }
     uint32_t CallKind() { return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 28))(this); }
     void CallDepositGoods(game::simulation::CBuilding *building) { ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 24))(this, building); }
     void CallReleaseTarget(void *obj) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 25))(this, obj); }

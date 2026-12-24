@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/settlers/CDoorRole.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -133,8 +134,8 @@ uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         /* the target building's role */
-        void *manager = static_cast<game::simulation::CBuilding *>(target)->role;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 20))(manager, (int)settler->id);
+        game::roles::IBuildingRole *manager = static_cast<game::simulation::CBuilding *>(target)->role;
+        manager->CallInit((int)settler->id);
     }
     return 0;
 }

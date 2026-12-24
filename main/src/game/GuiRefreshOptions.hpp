@@ -25,4 +25,13 @@ void CC_CDECL S4R_RefreshSoundDialog25Values(void);
    0x397, 0x39C and 0x39A go to the controls 0x4C4, 0x4C5, 0x4C6, 0x4CF, 0x4D0 and 0x4CE of dialog 0x25. */
 void CC_CDECL S4R_RefreshSoundDialog25Texts(void);
 
+/* 0x565B60 (cdecl, no arguments; ret 0): the busy flag 0xA30CA4 is set and the thirteen checkboxes of dialog 0x27 (controls 0x4AA .. 0x4B6)
+   are selected from the message level mask of CStateGame (msgLevelMask, +0x140); the flag is cleared. Free function: the owner is a guess
+   (the in-game options of CStateGame), as the other refreshes of this file. */
+void CC_CDECL S4R_RefreshOptionsDialog27Checks(void);
+
+/* 0x565E30 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the fourteen texts of the
+   message level checkboxes of dialog 0x27 go to the controls 0x49C .. 0x4A9 and 0x4A3. */
+void CC_CDECL S4R_RefreshOptionsDialog27Texts(void);
+
 #endif

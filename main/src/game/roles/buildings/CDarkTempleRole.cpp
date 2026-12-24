@@ -390,7 +390,7 @@ void game::roles::buildings::CDarkTempleRole::Slot3(game::simulation::ObjectBase
         const uint32_t type = target->type;
         const int result = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), kind, type);
         /* the target's slot 28 gets the answer and the type (its arguments, the answer first) */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(target, 28))(target, static_cast<uint32_t>(result), type);
+        target->CallSetGoal(result, type);
         itemsEnd -= 1;
     }
 
@@ -415,7 +415,7 @@ bool game::roles::buildings::CDarkTempleRole::Slot19(game::simulation::ObjectBas
     }
     if (type == 0x35) {
         game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ai, 12))(ai, obj->Player());
+        ai->CallForwardPlayerRecordField(obj->Player());   /* the AI's slot 12 */
         game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(static_cast<void *>(obj)), id);
         target->RemoveFlag(game::simulation::ObjectFlags::Visible);
         static_cast<game::simulation::CMapObjectMgr *>(static_cast<void *>(game::simulation::CMapObjectMgr::Current()))->Kill(id, 0);

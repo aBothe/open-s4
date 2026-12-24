@@ -346,7 +346,7 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
         mover.action = game::EntityAction::InPlace;
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(target)->role;
-        reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, unsigned)>(VFUNC(role, 19))(role, target, settler->id);
+        role->CallForwardSlot18(target, settler->id);
         return;
     }
     case 25:

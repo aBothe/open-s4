@@ -265,10 +265,10 @@ void CBuilding::AfterLoadStep()
     const game::RaceKind kindNibble = Race();
     if (kindNibble == game::RaceKind::Vikings && this->buildingKind == BuildingKind::Guardtowerbig) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
+        tiling->ClearExcludedCellRing(static_cast<int32_t>(pos.x) - 2, pos.Y() + 1);
     } else if (kindNibble == game::RaceKind::Mayans && this->buildingKind == BuildingKind::Castle) {
         game::map::CTiling *tiling = game::map::CTiling::Current();
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
+        tiling->ClearExcludedCellRing(static_cast<int32_t>(pos.x) - 2, pos.Y() + 4);
     }
 }
 

@@ -64,12 +64,12 @@ uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
                     bool skip = (node->flags & 0xFF0u) == 0x40u && node->objectId == static_cast<uint32_t>(check) &&
                                 !(node->flags & 0x4000000u) && now < node->flagsStamp + 1000u;
                     if (!skip)
-                        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(node, 8))(node, 4, static_cast<uint32_t>(check), 0);
+                        node->CallSlot8(4, static_cast<uint32_t>(check), 0);
                 } else {
                     owner.OrderEntryToCell(*node);
                 }
             } else {
-                ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1);
+                node->CallScalarDtor(1);
             }
         }
         node = next;

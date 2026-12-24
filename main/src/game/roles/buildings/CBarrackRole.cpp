@@ -322,10 +322,10 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
             break;
         game::simulation::ObjectBase *first = game::simulation::CObjectList::Instance()[ids[i]];
         reinterpret_cast<uint8_t *>(0x00794245)[2 * i] =
-            static_cast<uint8_t>(((uint8_t(CC_THISCALL *)(void *))VFUNC(first, 10))(first));
+            static_cast<uint8_t>(first->CallGetHealth());
         game::simulation::ObjectBase *second = game::simulation::CObjectList::Instance()[ids[i]];
         reinterpret_cast<uint8_t *>(0x00794244)[2 * i] =
-            static_cast<uint8_t>(((uint8_t(CC_THISCALL *)(void *))VFUNC(second, 15))(second));
+            static_cast<uint8_t>(second->CallSlot15());
     }
     /* the event: a CEvn_Event of the original's stack layout (0x24 bytes: the 0x18 of CEvn_Event, then the dword at +0x20) */
     struct {

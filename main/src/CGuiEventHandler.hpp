@@ -94,6 +94,9 @@ public:
     /* 0x56D5F0 (cdecl, two stack arguments; ret 0): SetFontTemplate of the control on the menu dialog: 13 when the flag byte is set,
        else 11 (control 0x6AF) or 14 */
     static void SetMenuControlFont(int32_t control, uint8_t flag);
+    /* 0x56D530 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the font templates of
+       the menu dialog's controls 0x6AF (11) and 0x6B0 (14) are set, then the event 0x276 (wParam 0, lParam 0) goes to the event engine (0xA32A10) */
+    static void SetMenuFontsAndSendEvent();
     /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
     static void UpdateWaitText(uint32_t tick);
     /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
@@ -162,5 +165,6 @@ bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4();                             
 void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows();                                                         /* 0x562A00 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag);                          /* 0x56D5F0 */
+void CC_CDECL S4R_CGuiEventHandler_SetMenuFontsAndSendEvent();                                                 /* 0x56D530 */
 
 #endif

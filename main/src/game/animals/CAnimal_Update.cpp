@@ -11,6 +11,7 @@
 #include "game/CGameClock.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "resources/CGfxManager.hpp"
@@ -67,8 +68,8 @@ void CAnimal::LogicUpdate()
         RegisterForLogicUpdate(0xF);
         return;
     }
-    void *walker = this->walker;
-    uint32_t answer = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(walker, 4))(walker, (int)pos, 0);
+    game::movement::CWalking *walker = this->walker;
+    uint32_t answer = static_cast<uint32_t>(walker->CallScan((int)pos, 0));
     if ((answer & 8) != 0) {
         ((void (CC_THISCALL *)(void *))VFUNC(this, 31))(this);
         return;

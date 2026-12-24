@@ -22,6 +22,7 @@
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/StateList.hpp"
@@ -268,4 +269,20 @@ void CC_THISCALL S4R_CStateLobbyConnect_InitSession(::game::states::lobby::CLobb
 void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobbySession *s)
 {
     CStateLobbyConnect::FreeSession(s);
+}
+
+/* 0x532DE0 (cdecl, one argument; ret 0): the original's EH frame guards only the local event, whose constructor is inline and
+   whose destructor the listing never calls, so the port has no unwind action. The event's extra word is the event engine's
+   current handle (the inline constructor of engine::CEvn_Event), as the listing's *(engine+0x18) read shows. */
+void CStateLobbyConnect::SetScrollTarget(int offset)
+{
+    ScrollTarget() = offset + Scroll();
+    S4R_GuiSound(2);
+    engine::CEvn_Event ev(0x3C, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset)
+{
+    CStateLobbyConnect::SetScrollTarget(offset);
 }

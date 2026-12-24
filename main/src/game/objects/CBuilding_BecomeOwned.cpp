@@ -58,7 +58,7 @@ void CBuilding::BecomeOwned()
     role = newRole;
 
     /* the role's slot 6 gets the building; as in the original, no null test (the factory gives a role) */
-    ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, 6))(role, this);
+    role->CallSlot6(this);
 
     /* bit 16 (a new owned building) */
     AddFlag(ObjectFlags::Bit16);

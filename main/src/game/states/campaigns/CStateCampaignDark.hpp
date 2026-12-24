@@ -22,6 +22,10 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4c2f20 */
     void Open();                                      /* 0x4c31d0 */
     static CGameState *CC_CDECL Create(int unused);   /* 0x4c2df0 */
+    /* 0x534FB0 (cdecl, no arguments; ret 0): the texts of dialog 9 (0x8D8 on control 0x81F, 0x318..0x31F on 0x821..0x826, 0xE9B..0xEA0
+     * on 0x827..0x82C), then the controls from 0x822 + Progress() to 0x82C are disabled when Progress() is 0..10 (unsigned compare). Called
+     * by the dialog procedure 0x535270 (still original). Nothing when the text manager does not exist (0xA32A3C). */
+    static void CC_CDECL RefreshTexts();
 };
 }
 
@@ -31,5 +35,6 @@ bool CC_THISCALL S4R_CStateCampaignDark_HandleEvent(::game::states::campaigns::C
 ::game::states::campaigns::CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_DeletingDtor(::game::states::campaigns::CStateCampaignDark *self, int flags);
 void CC_THISCALL S4R_CStateCampaignDark_dtor(::game::states::campaigns::CStateCampaignDark *self);
 void CC_THISCALL S4R_CStateCampaignDark_Open(::game::states::campaigns::CStateCampaignDark *self);
+void CC_CDECL S4R_CStateCampaignDark_RefreshTexts(void);
 
 #endif

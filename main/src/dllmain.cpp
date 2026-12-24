@@ -6521,6 +6521,18 @@ static const hooks::Hook kHooks[] = {
     {0x004380E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantD1D2, "game::map::Landscape::GrowPlantD1D2 (0x4380E0; cdecl; two arguments; ret 0; returns the id)"},
     {0x00438240, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantD3, "game::map::Landscape::GrowPlantD3 (0x438240; cdecl; two arguments; ret 0; returns the id)"},
     {0x004383A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Landscape_GrowPlantFF, "game::map::Landscape::GrowPlantFF (0x4383A0; cdecl; two arguments; ret 0; returns the id)"},
+    {0x00532DE0, {0x6A, 0xFF, 0x68, 0x09, 0xB6}, (void *)S4R_CStateLobbyConnect_SetScrollTarget, "CStateLobbyConnect::SetScrollTarget (0x532DE0; cdecl; ret 0)"},
+    {0x00534FB0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateCampaignDark_RefreshTexts, "CStateCampaignDark::RefreshTexts (0x534FB0; cdecl; no arguments)"},
+    {0x00539320, {0x51, 0xA1, 0xC0, 0x65, 0x7B}, (void *)S4R_RefreshSlotNumbers, "RefreshSlotNumbers (0x539320; cdecl; one argument)"},
+    {0x005431F0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)game::states::menus::CStateTutorial::FillDialogTexts, "CStateTutorial::FillDialogTexts (0x5431F0)"},
+    {0x0054A790, {0x83, 0xEC, 0x38, 0x53, 0x55}, (void *)S4R_RefreshDialog30Counts, "S4R_RefreshDialog30Counts (0x54A790)"},
+    {0x0054F510, {0x83, 0xEC, 0x38, 0x53, 0x8B}, (void *)S4R_RefreshDialog35Counts, "S4R_RefreshDialog35Counts (0x54F510)"},
+    {0x00550A60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_PostDialog36RowEvent, "S4R_PostDialog36RowEvent (0x550A60; cdecl; one value)"},
+    {0x00565150, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog36Texts, "GuiRefreshDialogs RefreshDialog36Texts (0x565150; cdecl; ret 0)"},
+    {0x00565B60, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshOptionsDialog27Checks, "game GUI refresh options dialog 0x27 checks (0x565B60; cdecl; ret 0; free function, guess owner)"},
+    {0x00565E30, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_RefreshOptionsDialog27Texts, "game GUI refresh options dialog 0x27 texts (0x565E30; cdecl; ret 0; free function, guess owner)"},
+    {0x00568260, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog1FValues, "game GUI refresh dialog 0x1F values (0x568260; cdecl; ret 0; free function, guess owner)"},
+    {0x0056D530, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_SetMenuFontsAndSendEvent, "CGuiEventHandler::SetMenuFontsAndSendEvent (0x56D530; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

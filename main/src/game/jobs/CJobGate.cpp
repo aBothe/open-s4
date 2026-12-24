@@ -82,7 +82,7 @@ bool CJobGate::Assign(unsigned index)
 
     if (settler != nullptr) {
         game::roles::GoalTable::SendOwnGoal(settler);
-        ((void (CC_THISCALL *)(void *))VFUNC(settler, 14))(settler);   /* UnregisterAndHold, the subclass's slot */
+        settler->CallUnregisterAndHoldVirtual();   /* UnregisterAndHold, the subclass's slot */
         settler->UnregisterFromLogicUpdate();
         settler->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
     } else {

@@ -466,8 +466,8 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     if (targetId != 0) {
         if (CObjectList::Instance()[targetId]->kind == game::simulation::ObjectKind::Building) {
-            void *sub = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[targetId])->role;
-            ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
+            game::roles::IBuildingRole *sub = static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[targetId])->role;
+            sub->CallInit(static_cast<int>(settler->id));
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
         obj->CallNotifyObjectReleased(settler->id);

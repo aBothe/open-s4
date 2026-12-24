@@ -504,7 +504,7 @@ void CCarrierRole::WordTargetStep(game::simulation::ObjectBase *settler, int hal
     game::simulation::ObjectBase *pile = NULL;
     if (obj != NULL && obj->kind == game::simulation::ObjectKind::Pile)
         pile = obj;
-    byte2C = ((uint8_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+    byte2C = static_cast<uint8_t>(pile->CallSlot15());
     static_cast<game::simulation::CPile *>(pile)->QueueStep((int)settler->id);
     settler->RegisterForLogicUpdate(half);
 }
@@ -708,9 +708,8 @@ static void RegisterUnlessFlagged(game::simulation::ObjectBase *settler)
    call as NotifyManager in CGardenerRole.cpp) */
 static void NotifyCarrierManager(int kind, const game::simulation::ObjectBase *settler, int word)
 {
-    void *manager = static_cast<void *>(game::ai::CAIMain::Current());
-    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(manager, 11))(
-        manager, kind, static_cast<int>(settler->Player()), static_cast<int>(settler->id), word);
+    game::ai::CAIMain::Current()->CallEvent(static_cast<uint32_t>(kind), static_cast<int32_t>(settler->Player()),
+                                            static_cast<int32_t>(settler->id), word);
 }
 
 /* the role object of the settler (its CSettler::role at +0x64) */

@@ -134,6 +134,13 @@ public:
        thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
     void CallNotifyObjectReleased(int id) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 16))(this, id); }
     void CallSetGoal(int goal, unsigned word) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int, unsigned)>(VFUNC(this, 28))(this, goal, word); }
+    /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8). Virtual, so the subclasses' slot 7 runs. */
+    void CallNotifyWithValue(uint32_t first, uint32_t value) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, uint32_t, uint32_t)>(VFUNC(this, 7))(this, first, value); }
+    /* vtable slot 14 (UnregisterAndHold; thiscall, no arguments; ret 0), through the vtable: a subclass's own slot 14 runs
+       (CallUnregisterAndHold above calls the ObjectBase body directly) */
+    void CallUnregisterAndHoldVirtual() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 14))(this); }
+    /* vtable slot 27 (HandleEvent; thiscall, one stack argument (the event); ret 4): the entity's pending event goes to the handler */
+    void CallHandleEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, game::tasks::CEntityEvent *)>(VFUNC(this, 27))(this, event); }
 
     /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
        the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.

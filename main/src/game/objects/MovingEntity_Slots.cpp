@@ -64,7 +64,7 @@ void MovingEntity::SetTaskList(EntityTaskList *list, int unused)
 void MovingEntity::WalkTo(int pos, int flags)
 {
     game::movement::CWalking *w = walker;
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(w, 2))(w, pos, flags);
+    w->CallSetPosition(pos, flags);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function (no tail jump; the callee pops its own two arguments) */
 }
 
@@ -73,7 +73,7 @@ void MovingEntity::WalkTo(int pos, int flags)
 uint32_t MovingEntity::WalkerSlot6(int arg)
 {
     game::movement::CWalking *w = walker;
-    const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, arg);   /* the callers test al */
+    const uint32_t result = static_cast<uint32_t>(w->CallCellClosed(arg));   /* the callers test al */
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
 }

@@ -450,7 +450,6 @@ constexpr int8_t kReportWordOfSubkind[0x3C] = {
    eax on the true path is the loop counter with its low byte set to 1; the bool gives 1 for fewer than 256 entries. */
 bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
 {
-    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot37Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot50Fn = void(CC_THISCALL *)(void *, int);
     const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
@@ -498,7 +497,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
             s->AddFlag(ObjectFlags::Held);
             if (s->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(s->id));
-            reinterpret_cast<Slot16Fn>(VFUNC(this, 16))(this, s->id);
+            CallNotifyObjectReleased(s->id);
         }
 
         /* the object that is counted: the settler when there is one (the original's esi), else the wheeler */
@@ -578,7 +577,6 @@ bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *se
    event is built field by field, as the original stores it. */
 void game::simulation::CFerryShip::ApplyEntries()
 {
-    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot20Fn = void(CC_THISCALL *)(void *, void *);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const first = entries.first;
@@ -768,13 +766,13 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
     const uint8_t kind = kindByte;
     if (kind == 6) {
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(walker, 3))(walker, pos);
+        const uint32_t result = static_cast<uint32_t>(walker->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 1u);
     } else if (kind == 0x11 || kind == 0x1B) {
         if (kind == 0x1B)
             StepRecordRing();
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, pos, 0u);
+        const uint32_t result = static_cast<uint32_t>(walker->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0u);
     }
 
@@ -792,7 +790,6 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         return;
     }
 
-    using Slot16Fn = void(CC_THISCALL *)(void *, uint32_t);
     using Slot20Fn = void(CC_THISCALL *)(void *, void *);
     for (uint32_t i = 0;; ++i) {
         FerryEntry *const first = entries.first;

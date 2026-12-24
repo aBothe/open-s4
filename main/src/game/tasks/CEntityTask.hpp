@@ -37,6 +37,8 @@ struct CEntityTask {
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
        the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
     void Write(msvc6::OStream &stream);
+    /* vtable slot 1 (Write, 0x472E00; thiscall, one stack argument: the stream; ret 4) */
+    void CallWrite(msvc6::OStream &stream) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 1))(this, &stream); }
 
     /* 0x46B2C0 (stdcall: first, last, dst; ret 0xC): copies the records from first up to last (not included) to dst,
        one after the other with CEntityTask::Copy (0x413E30); returns the dst after the last copy (dst itself when

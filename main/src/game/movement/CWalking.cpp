@@ -428,7 +428,7 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         int blocked = (game::map::Landscape::Get().CellFlags())[cell] & 1;
         const game::map::TileRecord &record = ::game::map::TileRecord::At((game::map::Landscape::Get().TileIds())[cell]);
         int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
-        int flag = ((int (CC_THISCALL *)(void *, int))VFUNC(this, 5))(this, cell) & 0xFF;
+        int flag = CallCellFlagClear(cell) & 0xFF;
         S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, (int)record.OwningPlayer(), (int)record.Sector(), (int)record.EcoSector(), cost, flag);
         SetState(1);
         return;

@@ -7,6 +7,7 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/info/CAddVehicleBarInfo.hpp"
 #include "game/info/CEyeCatcherBarInfo.hpp"
 #include "game/info/CGoodsStatisticInfo.hpp"
@@ -247,6 +248,28 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
     }
 }
 
+/* 0x565150 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the fourteen labels of
+   dialog 0x24 are set in listing order: the text of the text id (CTextManager::GetText, vfunc 1) goes to the control. */
+void CC_CDECL S4R_RefreshDialog36Texts(void)
+{
+    resources::CTextManager *const texts = resources::CTextManager::Current();
+    if (texts == nullptr)
+        return;
+    struct TextLabel {
+        int32_t textId;
+        int32_t ctrl;
+    };
+    const TextLabel labels[14] = {
+        {0x7CC, 0x480}, {0x36F, 0x481}, {0x36D, 0x482}, {0x36E, 0x483}, {0x381, 0x484},
+        {0x383, 0x485}, {0x387, 0x499}, {0x382, 0x489}, {0x6BC, 0x48A}, {0x84C, 0x48B},
+        {0x384, 0x486}, {0x6BC, 0x487}, {0x84C, 0x488}, {0x380, 0x48C},
+    };
+    for (const TextLabel &label : labels) {
+        const char *const text = texts->GetText(label.textId);
+        engine::IGuiEngine::Current()->SetText(0x24, label.ctrl, text);
+    }
+}
+
 /* 0x54E080 (cdecl, entry index and blank flag byte; ret 0): the flag bytes +0xC, +0xD and +0xE of the eye catcher entry, on dialog 0x34 */
 void CC_CDECL S4R_SetEyeCatcherFlagTexts(int32_t index, bool blank)
 {
@@ -310,6 +333,48 @@ void CC_CDECL S4R_RefreshDialog35Rows(void)
     }
 }
 
+/* 0x54F510 (cdecl, no arguments; ret 0): dialog 0x35, the count of each of the 42 rows (key, ctrlA, ctrlB, value at +0xC). The
+   count byte of row r is at 0x793F41 + r (the original's index runs from 1). A nonzero count stores its value in the row and clears
+   the flag byte of the key (0xA17E28 + 8 * key, set to 1 first); on the current key (0xA17E50) it shows the text (0 and less "0",
+   100 and more "E", else the number) on ctrlA and makes it visible, and a zero count hides ctrlA. Then the flags of keys 0..3 show
+   the controls 0x332..0x335 (visible when the flag is 0). */
+void CC_CDECL S4R_RefreshDialog35Counts(void)
+{
+    for (int32_t k = 0; k < 4; ++k)
+        GAME_VAR(uint8_t, 0x00A17E28 + 8 * k) = 1;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    int32_t *const rows = Dialog35Rows();
+    for (int32_t r = 0; r < kDialog35Rows; ++r) {
+        int32_t *const row = rows + 4 * r;
+        const int8_t count = GAME_VAR(int8_t, 0x00793F41 + r);
+        const bool nonZero = count != 0;
+        if (nonZero) {
+            GAME_VAR(uint8_t, 0x00A17E28 + 8 * row[0]) = 0;
+            row[3] = count;
+        }
+        if (row[0] != GAME_VAR(int32_t, 0x00A17E50))
+            continue;
+        if (!nonZero) {
+            gui->SetControlVisibility(0x35, row[1], false);
+            continue;
+        }
+        char buf[0x100];
+        const char *text;
+        if (row[3] <= 0) {
+            text = game::GuiStrings::Zero();
+        } else if (row[3] >= 100) {
+            text = reinterpret_cast<const char *>(0x00661574);
+        } else {
+            winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), row[3]);
+            text = buf;
+        }
+        gui->SetText(0x35, row[1], text);
+        gui->SetControlVisibility(0x35, row[1], true);
+    }
+    for (int32_t k = 0; k < 4; ++k)
+        gui->SetControlVisibility(0x35, 0x332 + k, GAME_VAR(uint8_t, 0x00A17E28 + 8 * k) == 0);
+}
+
 /* 0x54FBB0 (cdecl, the ctrlB value; ret 0): the 1-based row of the current key with that ctrlB, 0 when none */
 void CC_CDECL S4R_SelectDialog35Row(int32_t value)
 {
@@ -348,6 +413,26 @@ void CC_CDECL S4R_RefreshDialog36Rows(void)
         gui->SetControlVisibility(0x36, row[2], true);
         gui->SetImages(0x36, row[2], a[0], a[1]);
         gui->SetTooltipID(0x36, row[2], a[2], a[3]);
+    }
+}
+
+/* 0x550A60 (cdecl, one argument: the ctrlB value; plain ret): scans the 16-byte records from 0xA17E88 up to 0xA18130 (counter 1 at
+   0xA17E88): the record whose first dword is the current key (0xA18130) and whose dword at +8 is the argument is found. Then a
+   CEvn_Logic 0x1D3 with wParam = the counter (the 1-based record index, the row of dialog 0x36) and lParam 0 goes to the event engine,
+   and the GUI sound 2 plays. Nothing when no record matches. The record layout is a guess from the scan (see the 0x36 rows at 0xA17E78). */
+void CC_CDECL S4R_PostDialog36RowEvent(int32_t value)
+{
+    const int32_t key = GAME_VAR(int32_t, 0x00A18130);
+    const uintptr_t end = 0x00A18130;
+    unsigned index = 1;
+    for (uintptr_t at = 0x00A17E90; at < end; at += 0x10, ++index) {
+        const int32_t *const words = reinterpret_cast<const int32_t *>(at);
+        if (words[-2] != key || words[0] != value)
+            continue;
+        engine::CEvn_Logic ev(0x1D3, index, 0);
+        engine::IEventEngine::Current()->SendAMessage(ev);
+        S4R_GuiSound(2);
+        return;
     }
 }
 

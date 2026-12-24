@@ -32,12 +32,17 @@ public:
     static int &SessionCount() { return GAME_VAR(int, 0x007B75DC); }
     static char **&Sessions() { return GAME_VAR(char **, 0x007B75E4); } /* the session list (its end is +0x5A4 of the state) */
     static int &Scroll() { return GAME_VAR(int, 0x00A0A538); }
+    /* 0x7B75E0: one dword between SessionCount and Sessions; its reader is not identified. SetScrollTarget stores Scroll() plus its argument here. */
+    static int &ScrollTarget() { return GAME_VAR(int, 0x007B75E0); }
 
     static const int SESSION_COUNT = 20;   /* the array of 0x5A0 bytes at +0x04 (the ctor: 0x14 elements of 0x48) */
     explicit CStateLobbyConnect(int unused);   /* 0x4cbf50 (the factory passes one unused int) */
     ~CStateLobbyConnect() override;            /* 0x4cc210 (deleting: 0x4cc110) */
     bool Run() override;                       /* 0x4cc280 */
     void Open();                               /* 0x4cce40: OpenDialog(2, 0x5335F0) */
+    /* 0x532DE0 (cdecl, one argument; ret 0; no result): ScrollTarget = offset + Scroll(), GUI sound 2, then the event 0x3C is sent
+       to the event engine. A static member: the original takes no object. */
+    static void SetScrollTarget(int offset);
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cbef0 */
 
     static void InitSession(CLobbySession *s);  /* 0x4cc130: the element ctor (ecx = the session, ret) */
@@ -57,5 +62,6 @@ bool CC_THISCALL S4R_CStateLobbyConnect_Run(::game::states::lobby::CStateLobbyCo
 void CC_THISCALL S4R_CStateLobbyConnect_Open(::game::states::lobby::CStateLobbyConnect *self);                    /* 0x4cce40 */
 void CC_THISCALL S4R_CStateLobbyConnect_InitSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc130 */
 void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc170 */
+void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset);                                                /* 0x532de0 */
 
 #endif

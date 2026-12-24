@@ -116,9 +116,8 @@ void CC_CDECL S4R_RefreshRandomMapCounts(void)
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7E1, CStateMainMenu::CurrentDialog() == 7);
 }
 
-/* 0x54CDD0 (cdecl, two arguments: ctrl and value; ret 0): nothing is kept between calls. The original passes the value's dword with its
-   low byte replaced by the visible flag; the callee reads the bool, so only the flag is passed here. */
-void CC_CDECL S4R_SetCountText(int ctrl, int value)
+/* the count text of one control of a dialog (shared by 0x54CDD0 on dialog 0x2F and 0x54A790 on dialog 0x30) */
+static void SetCountTextOn(int dialog, int ctrl, int value)
 {
     char buf[0x100];
     bool visible;
@@ -133,8 +132,70 @@ void CC_CDECL S4R_SetCountText(int ctrl, int value)
         visible = false;
     }
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    gui->SetText(0x2F, ctrl, buf);
-    gui->SetControlVisibility(0x2F, ctrl, visible);
+    gui->SetText(dialog, ctrl, buf);
+    gui->SetControlVisibility(dialog, ctrl, visible);
+}
+
+/* the page of the slot labels (0x7B76BC): not named, set elsewhere */
+static int32_t SlotLabelDialog() { return GAME_VAR(int32_t, 0x007B76BC); }
+
+/* the control of a player's slot label: the table at 0x5FDD30 has rows of 0x2C bytes (11 dwords, one row per player of the nine); the
+   first dword of the row is the control id */
+static int32_t SlotLabelControl(int32_t player) { return reinterpret_cast<const int32_t *>(0x005FDD30)[player * 11]; }
+
+/* the single-number label of 0x539320 (the original's block at 0x53945A): the text "player + 1" on the player's control with font template 1 */
+static void ShowPlayerNumber(engine::IGuiEngine *gui, int32_t dialog, int32_t player)
+{
+    char buf[0x20];
+    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), player + 1);
+    gui->SetFontTemplate(dialog, SlotLabelControl(player), 1);
+    gui->SetText(dialog, SlotLabelControl(player), buf);
+}
+
+/* 0x539320 (cdecl, one argument: the player; ret 0): the slots (m_21c, eight entries) whose flag in m_1a0 is set become -1 first; then
+   the labels of the player (see ShowPlayerNumber) and, for a valid slot, the second label of that slot. "%u-%u" is the format 0x66151C. */
+void CC_CDECL S4R_RefreshSlotNumbers(int32_t player)
+{
+    game::CGameSettings *const settings = game::CGameSettings::Current();
+    for (int i = 0; i < 8; ++i) {
+        const int32_t slot = settings->m_21c[i];
+        if (settings->m_1a0[slot] != 0) /* m_1a0[-1] is read as the original reads it (the byte below m_1a0) */
+            settings->m_21c[i] = -1;
+    }
+    bool inSlots = false;
+    for (int i = 0; i < 8; ++i) {
+        if (settings->m_21c[i] == player)
+            inSlots = true;
+    }
+    const int32_t slot = settings->m_21c[player];
+    const uint8_t flag = settings->m_1a0[player];
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    const int32_t dialog = SlotLabelDialog();
+    if (slot == -1) {
+        /* the original returns here when the flag is clear, the player is in the slots and the player is not -1 */
+        if (flag == 0 && inSlots && player != -1)
+            return;
+        ShowPlayerNumber(gui, dialog, player);
+        return;
+    }
+    if (flag != 0) {
+        ShowPlayerNumber(gui, dialog, player);
+        return;
+    }
+    char buf[0x20];
+    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0066151C), player + 1, slot + 1);
+    gui->SetFontTemplate(dialog, SlotLabelControl(player), 0x12);
+    gui->SetText(dialog, SlotLabelControl(player), buf);
+    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0066151C), slot + 1, player + 1);
+    gui->SetFontTemplate(dialog, SlotLabelControl(slot), 0x12);
+    gui->SetText(dialog, SlotLabelControl(slot), buf);
+}
+
+/* 0x54CDD0 (cdecl, two arguments: ctrl and value; ret 0): nothing is kept between calls. The original passes the value's dword with its
+   low byte replaced by the visible flag; the callee reads the bool, so only the flag is passed here. */
+void CC_CDECL S4R_SetCountText(int ctrl, int value)
+{
+    SetCountTextOn(0x2F, ctrl, value);
 }
 
 /* 0x54CE70 (cdecl, no arguments; ret 0): seven signed bytes shown on the controls 0xEA to 0xF0 */
@@ -147,6 +208,26 @@ void CC_CDECL S4R_RefreshCountLabels(void)
     S4R_SetCountText(0xEE, GAME_VAR(int8_t, 0x00794A1C));
     S4R_SetCountText(0xEF, GAME_VAR(int8_t, 0x00794A1A));
     S4R_SetCountText(0xF0, GAME_VAR(int8_t, 0x00794A1B));
+}
+
+/* 0x54A790 (cdecl, no arguments; ret 0): dialog 0x30 shows three rows of counts. Row i (0..2) has three signed bytes, at
+   0x7940F8 + i, 0x7940FB + i and 0x7940FE + i; each goes to the control named by the first dword of the 8-byte entries at 0x5FFB54,
+   0x5FFB6C and 0x5FFB84 (entry i). Row by row, the order is the first, second, third. Then the signed byte 0x794101 on control 0x9F,
+   and the unsigned dword 0x794104 as text (no visibility) on control 0xA7. */
+void CC_CDECL S4R_RefreshDialog30Counts(void)
+{
+    const int32_t *ctrlFirst = reinterpret_cast<const int32_t *>(0x005FFB54);
+    const int32_t *ctrlSecond = reinterpret_cast<const int32_t *>(0x005FFB6C);
+    const int32_t *ctrlThird = reinterpret_cast<const int32_t *>(0x005FFB84);
+    for (int row = 0; row < 3; ++row) {
+        SetCountTextOn(0x30, ctrlFirst[2 * row], GAME_VAR(int8_t, 0x007940F8 + row));
+        SetCountTextOn(0x30, ctrlSecond[2 * row], GAME_VAR(int8_t, 0x007940FB + row));
+        SetCountTextOn(0x30, ctrlThird[2 * row], GAME_VAR(int8_t, 0x007940FE + row));
+    }
+    SetCountTextOn(0x30, 0x9F, GAME_VAR(int8_t, 0x00794101));
+    char buf[0x100];
+    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x0062CC14), GAME_VAR(uint32_t, 0x00794104));
+    engine::IGuiEngine::Current()->SetText(0x30, 0xA7, buf);
 }
 
 /* 0x54B200 (cdecl, no arguments; ret 0): the busy flag 0xA17AA4 is 1 during the loop. The pairs run from 0x794080 (index, flag) while
@@ -163,4 +244,71 @@ void CC_CDECL S4R_RefreshSelectionFlags(void)
             engine::IGuiEngine::Current()->SelectControl(0x32, control, selected);
     }
     GAME_VAR(uint8_t, 0x00A17AA4) = 0;
+}
+
+namespace {
+
+/* the busy flag of dialog 0x1F (0xA30CBC): set while its values are refreshed (not rebuilt) */
+uint8_t &Dialog1FBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CBC); }
+
+/* the byte 0x794870: when it is 0, control 0x546 of dialog 0x1F is selected (its meaning is not known) */
+uint8_t &Dialog1FSelectFlag() { return GAME_VAR(uint8_t, 0x00794870); }
+
+/* the dwords of dialog 0x1F between 0x794874 and 0x79488C (the names are guesses from the texts they fill: "%u" on 0x54B, 0x551,
+   0x552, 0x54D, and "(%u/%u)" of the two dwords 0x794878 and 0x79487C on 0x54C) */
+int &Dialog1FValue54B() { return GAME_VAR(int, 0x00794874); }
+int &Dialog1FNumerator() { return GAME_VAR(int, 0x00794878); }
+int &Dialog1FDenominator() { return GAME_VAR(int, 0x0079487C); }
+int &Dialog1FValue551() { return GAME_VAR(int, 0x00794880); }
+int &Dialog1FValue552() { return GAME_VAR(int, 0x00794884); }
+int &Dialog1FFirstValue() { return GAME_VAR(int, 0x00794888); }
+int &Dialog1FValue54D() { return GAME_VAR(int, 0x0079488C); }
+
+/* 36 slots of 8 bytes at 0x794890: {flag, value}; the slot with a non-zero flag shows its value on the control of the same index */
+struct SDialog1FSlot {
+    int32_t flag;
+    int32_t value;
+};
+static_assert(sizeof(SDialog1FSlot) == 8, "SDialog1FSlot");
+const int kDialog1FSlotCount = 36; /* the loop of the original: 0x794894 .. 0x7949B0 in steps of 8 */
+
+SDialog1FSlot *Dialog1FSlots() { return reinterpret_cast<SDialog1FSlot *>(0x00794890); }
+
+/* the control id of each slot (dword table 0x602894, read-only data of the exe) */
+const int32_t *Dialog1FControls() { return reinterpret_cast<const int32_t *>(0x00602894); }
+
+} /* namespace */
+
+/* 0x568260 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the busy flag 0xA30CBC is set,
+   control 0x546 is selected when the byte 0x794870 is 0, every slot with a non-zero flag shows its value ("%u") on the control of its
+   index, then the first value (0x794888) goes to the control of table entry 0; the values 0x794880, 0x794884, 0x79488C and 0x794874
+   go to the controls 0x551, 0x552, 0x54D and 0x54B, the pair of 0x794878 and 0x79487C as "(%u/%u)" to 0x54C; the flag is cleared. */
+void CC_CDECL S4R_RefreshDialog1FValues(void)
+{
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    if (gui == nullptr)
+        return;
+    Dialog1FBusyFlag() = 1;
+    gui->SelectControl(0x1F, 0x546, Dialog1FSelectFlag() == 0);
+    char buf[32];
+    for (int k = 0; k < kDialog1FSlotCount; ++k) {
+        const SDialog1FSlot &slot = Dialog1FSlots()[k];
+        if (slot.flag != 0) {
+            wsprintfA(buf, "%u", slot.value);
+            gui->SetText(0x1F, Dialog1FControls()[k], buf);
+        }
+    }
+    wsprintfA(buf, "%u", Dialog1FFirstValue());
+    gui->SetText(0x1F, Dialog1FControls()[0], buf);
+    wsprintfA(buf, "%u", Dialog1FValue551());
+    gui->SetText(0x1F, 0x551, buf);
+    wsprintfA(buf, "%u", Dialog1FValue552());
+    gui->SetText(0x1F, 0x552, buf);
+    wsprintfA(buf, "%u", Dialog1FValue54D());
+    gui->SetText(0x1F, 0x54D, buf);
+    wsprintfA(buf, "%u", Dialog1FValue54B());
+    gui->SetText(0x1F, 0x54B, buf);
+    wsprintfA(buf, "(%u/%u)", Dialog1FNumerator(), Dialog1FDenominator());
+    gui->SetText(0x1F, 0x54C, buf);
+    Dialog1FBusyFlag() = 0;
 }

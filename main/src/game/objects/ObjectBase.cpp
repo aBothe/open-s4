@@ -60,7 +60,7 @@ void ObjectBase::UnregisterFromLogicUpdate()
 void ObjectBase::UnregisterUnlessHeld()
 {
     if (this->HasNoFlag(ObjectFlags::Held))
-        ((void (CC_THISCALL *)(void *))VFUNC(this, 14))(this);   /* a tail call: the callee decides the cleanup */
+        CallUnregisterAndHoldVirtual();   /* a tail call: the callee decides the cleanup */
 }
 
 }

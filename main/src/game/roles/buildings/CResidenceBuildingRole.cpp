@@ -96,8 +96,8 @@ int32_t GroupSettlerTotal(int32_t group)
 /* the AI notice that a residence of the group reached its limit: slot 11 of the AI manager with (8, group, the object's id, 0) */
 void NoticeLimitReached(game::simulation::ObjectBase *obj, int group)
 {
-    void *ai = game::ai::CAIMain::Current();
-    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(ai, 11))(ai, 8, group, obj->id, 0);
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    ai->CallEvent(8, group, obj->id, 0);
 }
 
 }

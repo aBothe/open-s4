@@ -164,7 +164,7 @@ void CSoldierRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *const sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+        task->CallWrite(stream);
     }
 
     uint8_t count = 0;
@@ -286,7 +286,7 @@ void game::roles::settlers::CSoldierRole::SecondarySlot4(game::roles::CWarriorBe
     settler->RegisterForLogicUpdate(1);
     reinterpret_cast<uint8_t *>(settler)[0x46] = 0;
     CSoldierRole *owner = PrimaryOfSecondary(sub);
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(owner, 9))(owner, settler);
+    owner->ReleaseStep(settler);
 }
 
 /* the mixin at +0x30 (the secondary sub-object, see the static_assert above) gives back its primary object */
@@ -321,7 +321,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot2(game::roles::CWarri
     const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&settler->pos);
     reinterpret_cast<uint8_t *>(settler)[0x46] = 0;
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
-    const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, posBits, 0);
+    const uint32_t v = static_cast<uint32_t>(walker->CallScan(static_cast<int>(posBits), 0));
     const uint32_t r = static_cast<game::simulation::MovingEntity *>(settler)->GoalValue(v); /* 0x454590: the settler's goal check */
     static_cast<game::roles::ISettlerRole *>(PrimaryOfSecondary(sub))->StartSettlerStep(settler, r);
     return r;
@@ -376,7 +376,7 @@ uint32_t game::roles::settlers::CSoldierRole::SecondarySlot3(game::roles::CWarri
     primary->field50 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(lookupTarget)) + 8u;
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->field50) + 0x10) = static_cast<uint16_t>(targetId);
 
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(primary, 10))(primary, settler);
+    primary->LogicStep(settler);
     *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(primary->field50) + 0x10) = 0;
 
     const uint32_t flagClass = settler->FlagClass();
@@ -456,14 +456,14 @@ static uint16_t EntryGoalWord(const uint8_t *entry)
 /* the mixin's virtual slot 0 (CWarriorBehavior::Init, 0x47B350; thiscall, three arguments: the settler, the target, the flags) */
 static void InitMixin(game::roles::CWarriorBehavior *mixin, game::simulation::ObjectBase *settler, int target, uint32_t flags)
 {
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, uint32_t))VFUNC(mixin, 0))(mixin, settler, target, flags);
+    mixin->CallInit(settler, target, flags);
 }
 
 /* the AI's event (virtual slot 11 of CAIMain, 0x50B0F0; thiscall, four arguments: the type, the player, the id, the data) */
 static void SendAiEvent(int type, uint32_t player, uint32_t id, uint32_t data)
 {
-    void *ai = game::ai::CAIMain::Current();
-    ((void (CC_THISCALL *)(void *, int, uint32_t, uint32_t, uint32_t))VFUNC(ai, 11))(ai, type, player, id, data);
+    game::ai::CAIMain *ai = game::ai::CAIMain::Current();
+    ai->CallEvent(static_cast<uint32_t>(type), static_cast<int32_t>(player), static_cast<int32_t>(id), static_cast<int32_t>(data));
 }
 
 /* the goal record of StartGoalPath: the vtable 0x5C3018, the fixed fields (dir and duration 0xFF, the trigger and the words
@@ -575,7 +575,7 @@ void game::roles::settlers::CSoldierRole::SetTargetGoal(game::simulation::Object
 {
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
     const int targetWord48 = static_cast<int>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x48));
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, unsigned))VFUNC(&mixin, 0))(&mixin, settler, targetWord48, 0x200000u);
+    mixin.CallInit(settler, targetWord48, 0x200000u);
 
     uint8_t *entry = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(field60));
     const uint16_t word = game::roles::GoalTable::Word(entry, 0);
@@ -775,7 +775,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                 reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
             settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
-            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(::CGroupMgr::Current(), 7))(::CGroupMgr::Current(), settlerId);
+            ::CGroupMgr::Current()->CallProcessTable(settlerId);
             SendAiEvent(0x12, settler->Player(), settlerId, targetId);
             return;
         }
@@ -805,7 +805,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             return;
         game::simulation::ObjectBase *flyer = game::simulation::FlyingEntityOfId(targetId);
         if (flyer != nullptr)
-            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(flyer, 16))(flyer, settlerId);
+            flyer->CallNotifyObjectReleased(static_cast<int>(settlerId));
         return;
     }
 
@@ -888,8 +888,8 @@ uint32_t game::roles::settlers::CSoldierRole::RoleStep(game::simulation::ObjectB
         moving->action = game::EntityAction::None;
         const uint32_t posBits = *reinterpret_cast<const uint32_t *>(&settler->pos);
         game::movement::CWalking *walker = moving->walker;
-        const uint32_t v = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(
-            walker, posBits, settler->HasFlag(game::simulation::ObjectFlags::Bit22) ? 0x10000000u : 0u);
+        const uint32_t v = static_cast<uint32_t>(walker->CallScan(
+            static_cast<int>(posBits), static_cast<int>(settler->HasFlag(game::simulation::ObjectFlags::Bit22) ? 0x10000000u : 0u)));
         const uint32_t r = moving->GoalValue(v);
         StartSettlerStep(settler, r);
     }
@@ -1070,7 +1070,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
             dmg = (dmg + 0x7F) >> 8;
             if (dmg == 0)
                 dmg += 1;
-            ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, dmg);
+            obj->CallAddHealthCapped(dmg);
             if (byte49 != 0)
                 byte49 = static_cast<uint8_t>(byte49 - 1);
         }

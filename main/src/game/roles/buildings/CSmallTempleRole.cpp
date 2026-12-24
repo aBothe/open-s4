@@ -353,7 +353,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
 
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
     rec.slot10Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
-    rec.slot15Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
+    rec.slot15Value = static_cast<uint8_t>(target->CallSlot15());
     rec.statValue = static_cast<uint32_t>(S4R_StatValueA(player));
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;

@@ -12,6 +12,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -119,3 +120,34 @@ CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_DeletingDtor(CStateCampai
 bool CC_THISCALL S4R_CStateCampaignDark_Run(CStateCampaignDark *self) { return self->CStateCampaignDark::Run(); }
 bool CC_THISCALL S4R_CStateCampaignDark_HandleEvent(CStateCampaignDark *self, const CEvn_Event *ev) { return self->CStateCampaignDark::HandleEvent(ev); }
 void CC_THISCALL S4R_CStateCampaignDark_Open(CStateCampaignDark *self) { self->CStateCampaignDark::Open(); }
+
+/* 0x534FB0 (cdecl, no arguments; ret 0): the texts of dialog 9, then the disabled controls by the progress (see the header). The
+ * progress is read with an unsigned compare (ja in the original): a negative value disables nothing. Order of the calls as the original. */
+void CC_CDECL CStateCampaignDark::RefreshTexts()
+{
+    ::resources::CTextManager *const texts = ::resources::CTextManager::Current();
+    if (texts == nullptr)
+        return;
+    ::engine::IGuiEngine *const gui = ::engine::IGuiEngine::Current();
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x81F, texts->GetText(0x8D8));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x821, texts->GetText(0x318));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x822, texts->GetText(0x319));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x823, texts->GetText(0x31C));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x824, texts->GetText(0x31D));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x825, texts->GetText(0x31E));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x826, texts->GetText(0x31F));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x827, texts->GetText(0xE9B));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x828, texts->GetText(0xE9C));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x829, texts->GetText(0xE9D));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x82A, texts->GetText(0xE9E));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x82B, texts->GetText(0xE9F));
+    gui->SetText(DLG_CAMPAIGN_DARK, 0x82C, texts->GetText(0xEA0));
+    /* the original's jump table (0x535240): progress k disables 0x822 + k up to 0x82C, falling through the cases */
+    const unsigned progress = static_cast<unsigned>(CStateCampaignDark::Progress());
+    if (progress > 10)
+        return;
+    for (int ctrl = 0x822 + static_cast<int>(progress); ctrl <= 0x82C; ++ctrl)
+        gui->EnableControl(DLG_CAMPAIGN_DARK, ctrl, false);
+}
+
+void CC_CDECL S4R_CStateCampaignDark_RefreshTexts(void) { CStateCampaignDark::RefreshTexts(); }

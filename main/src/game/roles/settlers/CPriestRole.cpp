@@ -35,6 +35,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "msvc6_stream.h"
@@ -119,7 +120,7 @@ void CPriestRole::DestroyBody()
         if (target != nullptr
             && (target->kind == game::simulation::ObjectKind::Vehicle || target->kind == game::simulation::ObjectKind::VehicleAlt)) {
             /* the target's virtual slot 31 (0x7C) with the settler's id, thiscall; the callee cleans its argument */
-            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(target, 31))(target, settler->id);
+            static_cast<game::simulation::CVehicle *>(target)->CallNoOpSlot31(settler->id);
         }
     }
 
@@ -273,8 +274,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     record.spellCount30[spell] = ((mixKey ^ record.spellCount30[spell]) + 1) ^ mixKey;
 
     game::ai::CAIMain *ai = game::ai::CAIMain::Current();
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))VFUNC(ai, 11))(
-        ai, 1, player, spell, (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+    ai->CallEvent(1u, player, spell, static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)));
 
     game::script::CGameScriptManager *script = game::script::CGameScriptManager::OfGameRun();
     if (script != nullptr && *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(script) + 0x5F4) > 0)
@@ -580,7 +580,7 @@ void CPriestRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+        task->CallWrite(stream);
     }
 }
 

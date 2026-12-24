@@ -166,7 +166,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
         const int32_t pos = (static_cast<int32_t>(wy) << 16) + static_cast<int32_t>(wx);
         kindByte = typeData->byte24;
         game::movement::CWalking *w = walker;
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(w, 2))(w, pos, 0);
+        w->CallSetPosition(pos, 0);
         CallStepWalk();
         return;
     }
@@ -257,10 +257,10 @@ void game::simulation::CShip::StepTimerAndWalker()
     const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
     const uint8_t kind = kindByte;
     if (kind == 6) {
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(walker, 3))(walker, pos);
+        const uint32_t result = static_cast<uint32_t>(walker->CallWalk(static_cast<int>(pos)));
         AdvanceWalkResult(result, 0);
     } else if (kind == 0x11) {
-        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, pos, 0);
+        const uint32_t result = static_cast<uint32_t>(walker->CallScan(static_cast<int>(pos), 0));
         AdvanceWalkResult(result, 0);
     } else if (kind == 0x1B) {
         StepRecordRing();
@@ -373,11 +373,11 @@ void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
     const unsigned newCell = static_cast<unsigned>(((target >> 16) * game::map::Landscape::Get().Size()) + (target & 0xFFFF));
 
     game::movement::CWalking *w = walker;
-    if (!((uint8_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, static_cast<int>(newCell))) {
+    if (!w->CallCellFlagClear(static_cast<int>(newCell))) {
         flags64 = static_cast<uint8_t>(arg);
         return;
     }
-    if (!((uint8_t(CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, static_cast<int>(newCell))) {
+    if (!static_cast<uint8_t>(w->CallCellClosed(static_cast<int>(newCell)))) {
         flags64 = static_cast<uint8_t>(arg);
         return;
     }

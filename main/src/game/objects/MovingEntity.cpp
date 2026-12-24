@@ -200,7 +200,7 @@ uint32_t MovingEntity::GoalCheck()
     game::movement::CWalking *const w = walker;
     if (w == nullptr)
         return 0x48u;
-    const int walkResult = ((int(CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(pos));
+    const int walkResult = w->CallWalk(static_cast<int>(pos));
     return GoalValue(static_cast<uint32_t>(walkResult));
 }
 
@@ -227,12 +227,12 @@ namespace {
    the low byte of eax, as these helpers do */
 bool WalkerCellFree(game::movement::CWalking *w, int32_t cell)
 {
-    return static_cast<uint8_t>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(w, 5))(w, cell)) != 0;
+    return static_cast<uint8_t>(w->CallCellFlagClear(cell)) != 0;
 }
 
 bool WalkerCellStep(game::movement::CWalking *w, int32_t cell)
 {
-    return static_cast<uint8_t>(((uint32_t(CC_THISCALL *)(void *, int32_t))VFUNC(w, 6))(w, cell)) != 0;
+    return static_cast<uint8_t>(w->CallCellClosed(cell)) != 0;
 }
 
 } /* namespace */

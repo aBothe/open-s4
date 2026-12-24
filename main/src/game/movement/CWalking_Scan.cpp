@@ -44,7 +44,7 @@ namespace movement {
    a bool in al; the originals leave other bits in the rest of eax */
 static int SlotFlagClear(CWalking *w, int cell)
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell) & 0xFF;
+    return w->CallCellFlagClear(cell) & 0xFF;
 }
 
 static int SlotClosed(CWalking *w, int cell)

@@ -27,6 +27,7 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4dd1b0 */
     void Open();                                     /* 0x4dd750 */
     static CGameState *CC_CDECL Create(int param);   /* 0x4dd060 */
+    static void CC_CDECL FillDialogTexts();         /* 0x5431f0 (cdecl, no arguments; ret 0): the texts of dialog 0xB, called by its procedure */
 
 private:
     bool StartTutorial(int index);                   /* the case of command 0x68 of HandleEvent */

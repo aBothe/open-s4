@@ -60,6 +60,23 @@ CStateTutorial::~CStateTutorial() { engine::IGuiEngine::Current()->CloseDialog(D
 /* 0x4DD750 */
 void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTORIAL, TutorialDialogProc); }
 
+/* text id and control of each text of dialog 0xB, in the order of the original (0x5431F0); control 0xAED has no text */
+static const int kTutorialDialogTexts[][2] = {
+    {0x835, 0xAEC}, {0x82B, 0xAEE}, {0x82C, 0xAEF}, {0x82D, 0xAF0}, {0x82E, 0xAF1}, {0x82F, 0xAF2}, {0x830, 0xAF3},
+    {0x831, 0xAF4}, {0x832, 0xAF5}, {0x833, 0xAF6}, {0x829, 0xAF7}, {0x82A, 0xAF8}, {0x834, 0xAF9},
+};
+
+/* 0x5431F0 (cdecl, no arguments; ret 0): the texts of the tutorial dialog. Nothing is done when the text manager is missing. */
+void CC_CDECL CStateTutorial::FillDialogTexts()
+{
+    if (resources::CTextManager::Current() == NULL)
+        return;
+    for (const auto &entry : kTutorialDialogTexts) {
+        const char *text = resources::CTextManager::Current()->GetText(entry[0]);
+        engine::IGuiEngine::Current()->SetText(DLG_TUTORIAL, entry[1], text);
+    }
+}
+
 /* 0x4DD6E0 */
 bool CStateTutorial::Run()
 {

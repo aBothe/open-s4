@@ -208,10 +208,10 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
         if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
             pile = nullptr;
-        const int32_t slot15 = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        const int32_t slot15 = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind());
         if (slot15 != key)
             continue;
-        const int32_t health = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile));
+        const int32_t health = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());
         if (health >= 8)
             continue;
         if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) < 8 - health)
@@ -237,9 +237,9 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
         if (state == 0) {
             sum += 8u;
         } else if (state == 1 || state == 2) {
-            if (static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile)) == key) {
+            if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key) {
                 const uint32_t byte47 = static_cast<uint32_t>(cpile->byte47);
-                const uint32_t slot10 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+                const uint32_t slot10 = static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
                 sum += 8u - byte47 - slot10;
             }
         }
@@ -448,8 +448,8 @@ uint32_t CStorageBuildingRole::FindIdToRelease(uint32_t key)
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
         if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
             pile = nullptr;
-        if (((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile) == key
-            && ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile) == 0)
+        if (static_cast<game::simulation::CPile *>(pile)->GetPileKind() == key
+            && static_cast<game::simulation::CPile *>(pile)->GetAmountByte() == 0)
             return ids[i];
     }
     return 0;
@@ -485,7 +485,7 @@ void game::roles::buildings::CStorageBuildingRole::ClearListedPile(uint32_t id)
             if (role->State() != 2)
                 return;
         }
-        const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
         sector->RemoveTripleV1B8(ownerId, id, value);
         return;
     }
@@ -500,7 +500,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
     game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[id];
     if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
         pile = nullptr;
-    if (((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile) != 0)
+    if (static_cast<game::simulation::CPile *>(pile)->GetAmountByte() != 0)
         return;
 
     game::simulation::ObjectBase *owner = game::simulation::CObjectList::Instance()[ownerId];
@@ -509,7 +509,7 @@ void CStorageBuildingRole::ReleaseListedPile(uint32_t id)
     const uint32_t sector = static_cast<game::simulation::CBuilding *>(owner)->CellRecordHighWord();
     void *cell = game::ecosector::CEcoSectorManager::SectorSlot(sector);
 
-    const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+    const uint32_t value = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
     static_cast<game::ecosector::CEcoSector *>(cell)->RemoveTripleV1B8(ownerId, id, value);
     static_cast<game::ecosector::CEcoSector *>(cell)->AddPairV1A8(ownerId, id);
 
@@ -533,7 +533,7 @@ void CStorageBuildingRole::RefreshSectorEntries(uint32_t sectorIndex)
         game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
         if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
             pile = nullptr;
-        const uint32_t key = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        const uint32_t key = static_cast<game::simulation::CPile *>(pile)->GetPileKind();
         game::roles::piles::CTradePileRole *const role
             = reinterpret_cast<game::roles::piles::CTradePileRole *>(static_cast<game::simulation::CPile *>(pile)->role);
         if (role->State() == 0)
@@ -587,7 +587,7 @@ void game::roles::buildings::CStorageBuildingRole::SetKeyState(uint32_t key, uin
             game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
             if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
                 pile = nullptr;
-            if (static_cast<uint32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile)) == key)
+            if (static_cast<uint32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key)
                 S4R_ReleaseTaskLists(pile);
         }
         uint32_t id = FindIdToRelease(key);

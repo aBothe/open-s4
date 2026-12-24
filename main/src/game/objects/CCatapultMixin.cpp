@@ -46,7 +46,7 @@ uint32_t CCatapultMixin::Slot1(uint32_t unusedA)
     (void)unusedA;
     CVehicle *owner = OwnerOf(this);
     game::movement::CWalking *w = owner->walker;
-    const int walkResult = ((int (CC_THISCALL *)(void *, int))VFUNC(w, 3))(w, static_cast<int>(owner->pos));
+    const int walkResult = w->CallWalk(static_cast<int>(owner->pos));
     owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     return owner->flags64;
 }
@@ -63,7 +63,7 @@ uint32_t CCatapultMixin::Slot2(uint32_t unusedA)
     const uint32_t mapSize = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     if (static_cast<uint32_t>(position.Y()) < mapSize && static_cast<uint32_t>(position.X()) < mapSize) {
         game::movement::CWalking *w = owner->walker;
-        const int walkResult = ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, pos, 0);
+        const int walkResult = w->CallScan(pos, 0);
         owner->AdvanceWalkResult(static_cast<uint32_t>(walkResult), 0);
     }
     return owner->flags64;
@@ -95,7 +95,7 @@ game::roles::ISettlerRole *RoleOf(const game::simulation::ObjectBase *settler)
 
 int RoleIdOf(game::roles::ISettlerRole *role)
 {
-    return ((int (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+    return static_cast<int>(role->CallRoleId());
 }
 
 }
@@ -115,13 +115,13 @@ void CCatapultMixin::Slot4(uint32_t unusedA)
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::Settler) {
             game::roles::ISettlerRole *role = RoleOf(obj);
             if (RoleIdOf(role) == 0x14) {
-                const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, index);
+                const uint32_t result = owner->CallGetPositionPacked(1u, static_cast<uint32_t>(index));
                 static_cast<game::roles::settlers::CDonkeyRole *>(role)->SetTargetPos(result);
             }
             role = RoleOf(obj);
             if (RoleIdOf(role) == 1) {
                 const uint16_t word8 = owner->id;
-                const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, word8);
+                const uint32_t result = owner->CallGetPositionPacked(1u, word8);
                 static_cast<game::roles::settlers::CCarrierRole *>(role)->SetSettlerTarget(static_cast<int>(result));
             }
         }
@@ -166,7 +166,7 @@ uint32_t game::simulation::CCatapultMixin::Callback1(game::simulation::CVehicle 
         flags09 = static_cast<uint8_t>(flags09 & 0xFEu);
         const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
         game::movement::CWalking *const w = owner->walker;
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, dword0C, b);
+        w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
     }
     const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
         static_cast<void *>(this), owner);
@@ -334,7 +334,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             flags09 = static_cast<uint8_t>(flags09 | 1);
             const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
             game::movement::CWalking *const w = owner->walker;
-            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, dword0C, b);
+            w->CallSetPosition(static_cast<int>(dword0C), static_cast<int>(b));
         }
 
         /* 0x47BED3 */
@@ -352,7 +352,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
                 flags09 = static_cast<uint8_t>(flags09 | 1);
                 const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
                 game::movement::CWalking *const w = owner->walker;
-                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(w, 2))(w, r, b);
+                w->CallSetPosition(static_cast<int>(r), static_cast<int>(b));
             }
         }
 

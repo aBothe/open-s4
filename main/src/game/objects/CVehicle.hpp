@@ -67,6 +67,9 @@ public:
     void CallRelinkRoleAndNotify() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 40))(this); }
     void CallSetField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 43))(this); }
     void CallClearField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 44))(this); }
+    /* vtable slot 35 (thiscall, two stack arguments (a, b); ret 8; returns the dword in eax). Overridden by CCart, CCatapult
+       and CFerryShip, so it is called through the vtable. Named Call<Name> because GetPositionPacked is the base's body. */
+    uint32_t CallGetPositionPacked(uint32_t a, uint32_t b) { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *, uint32_t, uint32_t)>(VFUNC(this, 35))(this, a, b); }
     void CallDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }
     void CallApplyCurrentRecord() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 47))(this); }
     uint32_t CallHasByte6B() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 51))(this); }

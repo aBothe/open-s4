@@ -45,6 +45,7 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/IBuildingRole.hpp"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -183,8 +184,8 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
     (void)value;
     if (targetId != 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        void *role = static_cast<game::simulation::CBuilding *>(target)->role;
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 20))(role, settler->id);
+        game::roles::IBuildingRole *role = static_cast<game::simulation::CBuilding *>(target)->role;
+        role->CallInit(static_cast<int>(settler->id));
         targetId = 0;
     }
     return 0;
@@ -414,9 +415,9 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
 
     /* the common tail (0x45F0D3): the dispatcher's virtual slot 11 with the event 0x15, the owner, the settler's word +8
        and the role's word +0x20; then the role's word +0x20 is cleared */
-    void *dispatcher = game::ai::CAIMain::Current();
-    ((void(CC_THISCALL *)(void *, int, int, int, int))VFUNC(dispatcher, 11))(dispatcher, 0x15, MovingOf(settler).Player(),
-                                                                             settler->id, targetId);
+    game::ai::CAIMain *dispatcher = game::ai::CAIMain::Current();
+    dispatcher->CallEvent(0x15, static_cast<int32_t>(MovingOf(settler).Player()), static_cast<int32_t>(settler->id),
+                          static_cast<int32_t>(targetId));
     targetId = 0;
 }
 

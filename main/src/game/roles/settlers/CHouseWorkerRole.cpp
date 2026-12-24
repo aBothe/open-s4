@@ -394,7 +394,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             if (settler->settlerKind == SettlerKind::Healer) {
                 game::simulation::ObjectBase *obj = CObjectList::Instance()[taskObjectId];
                 if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
-                    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
+                    obj->CallAddHealthCapped(-1);
             }
             ReleaseStep(settler);
             return;

@@ -141,7 +141,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     ::game::map::Landscape::Get().CellWords()[width * (int)y + (int)x] = (uint16_t)this->id;
     action = game::EntityAction::None;
 
-    void *newWalker = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
+    void *newWalker = role->CallMakeWalker(this);
     bool ownsWalker = newWalker != nullptr;
 
     void *oldWalker = walker;
@@ -155,7 +155,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     }
     walker = (game::movement::CWalking *)newWalker;
 
-    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);   /* the settler as the event (BUGS.md row 142) */
+    role->CallAssign(this);   /* the settler as the event (BUGS.md row 142) */
     game::roles::GoalTable::SendOwnGoal(this);
     return this;
 }
@@ -189,7 +189,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     Reregister();
 
     /* the role's slot 11 (Assign) with the settler as its event: the original passes esi (bug, BUGS.md row 142) */
-    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
+    role->CallAssign(this);
 
     const game::RaceKind goalKind = Race();
     int goal = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), goalKind, 1);
@@ -204,7 +204,7 @@ void CSettler::Destruct()
 {
     vtbl = CSETTLER_VTBL;
     if (roleOwned != 0 && role != 0)
-        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 2))(role, 1);
+        role->CallScalarDeleting(1);
     MovingEntity::Destruct();
 }
 
@@ -344,7 +344,7 @@ void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleA
     if (this->HasFlag(ObjectFlags::OutOfAction))
     {
         if ((ownsArg & 0xFF) && roleArg)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(roleArg, 2))(roleArg, 1);
+            roleArg->CallScalarDeleting(1);
         return;
     }
 
@@ -360,15 +360,15 @@ void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleA
     else
     {
         if (roleOwned && role)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(role, 2))(role, 1);
+            role->CallScalarDeleting(1);
         roleOwned = argOwns;
     }
     argOwns = 0;
     role = roleArg;
 
     /* the new role's slot 11 gets the settler; its slot 5 makes the task (the role is reloaded: slot 11 may change it) */
-    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
-    void *task = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
+    role->CallAssign(this);
+    void *task = role->CallMakeWalker(this);
 
     /* auto_ptr{ task != 0, task } into byte50 (the owned flag) and walker */
     uint8_t *taskOwns = &byte50;
@@ -451,7 +451,7 @@ uint32_t CSettler::RoleSlot26(int arg)
    pushes the argument first, so the settler is the callee's first parameter. */
 uint32_t CSettler::RoleSlot14ForSettler(int arg)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, CSettler *, int))VFUNC(role, 14))(role, this, arg);
+    return role->CallHandleEvent(this, arg);
 }
 
 /* 0x4533E0 (thiscall, no arguments; ret 0; virtual slot 29): `mov ecx,[ecx+64h]; mov eax,[ecx]; jmp [eax+4Ch]`, the role's
@@ -515,7 +515,7 @@ int32_t CSettler::ReleaseKindFlag(int roleKind, int value)
 /* 0x454760 (thiscall, one argument; ret 4; virtual slot 18): the role's slot 21 with the kind */
 uint32_t CSettler::KindObjectId(int roleKind)
 {
-    return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(role, 21))(role, roleKind);
+    return role->CallGetByKind(roleKind);
 }
 
 /* 0x4539D0 (thiscall, no arguments; ret 0; virtual slot 4). See CSettler.hpp. Order kept: the flag, the walk, the logic
@@ -536,7 +536,7 @@ ObjectFlags CSettler::ReleaseFromWorld()
     /* the event path: a type below the bound, a low nibble of zero needs the role's slot 18 to answer 0x12, and bit 8 must be set */
     bool sendEvent = type < CSETTLER_TYPE_BOUND;
     if (sendEvent && FlagClass() == 0)
-        sendEvent = ((uint32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role) == 0x12u;
+        sendEvent = role->CallRoleId() == 0x12u;
     if (sendEvent && HasFlag(ObjectFlags::Visible)) {
         const unsigned r = game::CGameType::Current()->random.Next();
         const int count = r < 0x547Au ? 1 : (r < 0xA8F5u ? 2 : 3);
@@ -655,7 +655,7 @@ void CSettler::Write(msvc6::OStream &stream)
         }
         stream << ' ' << static_cast<int>(index) << ' ';
     }
-    uint8_t kind18 = ((uint8_t(CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+    uint8_t kind18 = static_cast<uint8_t>(role->CallRoleId());
     if (kind18 == 0x17 && ((uint8_t(CC_THISCALL *)(void *))VFUNC(role, 33))(role) != 0)
         kind18 = 0x18;
     stream << ' ' << static_cast<int>(kind18) << ' ';
@@ -745,10 +745,10 @@ uintptr_t *CSettler::FillDrawRecord()
     } else {
         bool gateOk = false;
         if (HasFlag(ObjectFlags::Bit27)) {
-            int32_t first = ((int32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+            int32_t first = static_cast<int32_t>(role->CallRoleId());
             gateOk = first == 7;
             if (!gateOk) {
-                const int32_t second = ((int32_t (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+                const int32_t second = static_cast<int32_t>(role->CallRoleId());
                 gateOk = second == 0x17;
             }
         }

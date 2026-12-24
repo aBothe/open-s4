@@ -43,7 +43,7 @@ using game::simulation::CObjectList;
 /* the virtual slot 15 of an object (ObjectBase::ReturnZero15 unless the class overrides it) */
 static uint32_t ObjectSlot15(game::simulation::ObjectBase *object)
 {
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(object, 15))(object);
+    return object->CallSlot15();
 }
 
 
@@ -207,7 +207,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         return;
     }
     game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
-    if (((int32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched) >= 8) {
+    if (static_cast<int32_t>(watched->CallGetHealth()) >= 8) {
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -473,14 +473,14 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     uint8_t *const pairs = reinterpret_cast<uint8_t *>(0x00794ACC);
     for (uint32_t i = 0; idsBegin != nullptr && i < MineListCount(idsBegin, idsEnd); ++i) {
         game::simulation::ObjectBase *listed = game::simulation::CObjectList::Instance()[idsBegin[i]];
-        pairs[2 * i + 1] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
-        pairs[2 * i] = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 15))(listed));
+        pairs[2 * i + 1] = static_cast<uint8_t>(listed->CallGetHealth());
+        pairs[2 * i] = static_cast<uint8_t>(listed->CallSlot15());
     }
 
     /* the object of word +0x17E: its slot 10 and slot 15 */
     game::simulation::ObjectBase *watched = game::simulation::CObjectList::Instance()[word17E];
-    game::roles::buildings::CMineRole::StatByte1F() = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched));
-    game::roles::buildings::CMineRole::StatByte1E() = static_cast<uint8_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(watched, 15))(watched));
+    game::roles::buildings::CMineRole::StatByte1F() = static_cast<uint8_t>(watched->CallGetHealth());
+    game::roles::buildings::CMineRole::StatByte1E() = static_cast<uint8_t>(watched->CallSlot15());
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794AB8; wParam 0 */
     const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
@@ -543,7 +543,7 @@ void game::roles::buildings::CMineRole::FillSecondList(game::simulation::ObjectB
     const int index = type - 0xE;
     for (int i = 0; i < 3; ++i) {
         /* the lookup is slot 14 of the vtable (FindIdForKey, 0x435560) */
-        const int id = static_cast<int>(((uint32_t (CC_THISCALL *)(void *, int32_t))VFUNC(this, 14))(this, kKeys[index][i]));
+        const int id = static_cast<int>(CallSlot14(kKeys[index][i]));
         InsertOneWord(&listWord198, ids2End, id);
     }
     byte17C = kByte17C[index];
@@ -591,7 +591,7 @@ void game::roles::buildings::CMineRole::TakeOneFromSecondList(game::simulation::
     const int32_t v = game::ai::CAIMain::AiPlayerValue(static_cast<int>(obj->Player()));
     if (v > 1) {
         game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
-        const int32_t slot10 = ((int32_t (CC_THISCALL *)(void *))VFUNC(watched, 10))(watched);
+        const int32_t slot10 = static_cast<int32_t>(watched->CallGetHealth());
         if (result > 0) {
             if (slot10 < 4)
                 byte17D = static_cast<uint8_t>(byte17D + result + v + 3);

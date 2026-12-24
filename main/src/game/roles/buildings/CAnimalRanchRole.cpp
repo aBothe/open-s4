@@ -155,7 +155,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         /* 0x41D352: the slot 10 answer of the object at +0x17E, a full eax compared signed with 8 */
         game::simulation::ObjectBase *waiting = game::simulation::CObjectList::Instance()[
             reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->word17E];
-        const int32_t answer = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(waiting, 10))(waiting);
+        const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth());
         if (answer >= 8) {
             obj->RegisterForLogicUpdate(0x1F);
             return;

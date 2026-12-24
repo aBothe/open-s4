@@ -223,7 +223,7 @@ void CMilitaryBuildingRole::Slot6(game::simulation::ObjectBase *obj)
     const int32_t column = static_cast<int32_t>(obj->CellIndex()) % width + static_cast<int8_t>(entry[0x28]);
     const int32_t row = static_cast<int32_t>(obj->CellIndex()) / width + static_cast<int8_t>(entry[0x29]);
     game::map::CTiling *const tiling = game::map::CTiling::Current();
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(tiling, 5))(tiling, column, row);
+    tiling->ClearExcludedCellRing(column, row);                                   /* vtable slot 5 (no subclass of CTiling) */
 
     /* 0x433CF0 (thiscall, the building and a zero; ret 8): the object is a building (its point48 is read there) */
     AssignField182Target(static_cast<game::simulation::CBuilding *>(obj), 0);
@@ -261,14 +261,14 @@ uint8_t CMilitaryBuildingRole::ReturnField180(int32_t unused)
 /* 0x432C00 (thiscall, one argument: the object; ret 4; slot 3). See the header. The first compare is signed (jge). */
 void CMilitaryBuildingRole::Slot3(game::simulation::ObjectBase *obj)
 {
-    const uint32_t health = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);   /* slot 10, no argument */
+    const uint32_t health = obj->CallGetHealth();                                       /* slot 10, no argument */
     const int32_t threshold = static_cast<uint8_t *>(typeEntry)[0x1F4];                /* the entry's byte +0x1F4 */
     if (static_cast<int32_t>(health) < threshold) {
         /* the generator: the pointer at 0xA32A04, its state at +0x4C (seed, then the draw counter) */
         util::CRandom *rng = &game::CGameType::Running().random;
         if ((rng->Step() & 0xFFFF0000u) < 0x547A0000u) {
-            ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 6))(obj, 1);            /* slot 6 (AddHealth) with 1 */
-            const uint32_t health2 = ((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+            obj->CallAddHealthCapped(1);                                                /* slot 6 (AddHealth) with 1 */
+            const uint32_t health2 = obj->CallGetHealth();
             /* the 10 pushed before the slot 10 call stays on the stack: it is the second argument here */
             AdjustLevel(static_cast<int32_t>(health2), 10);
         }
@@ -358,7 +358,7 @@ void CMilitaryBuildingRole::Slot20(int32_t id)
         } else if (cls == 2) {
             field17F = static_cast<uint8_t>(field17F - 1);
         }
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(owner, 16))(owner, id);
+        owner->CallNotifyObjectReleased(id);
         return;
     }
     idsBegin[index] = 0;
@@ -710,7 +710,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
         const int32_t maxHealth = game::roles::SettlerTypeEntry::At(index).maxHealth;
         int32_t percent = 100;
         if (maxHealth > 0) {
-            const int32_t current = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(listed, 10))(listed));
+            const int32_t current = static_cast<int32_t>(listed->CallGetHealth());
             if (current < maxHealth)
                 percent = current * 100 / maxHealth;
         }
@@ -756,7 +756,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
         const bool probe = ApproachSettler(static_cast<game::simulation::CBuilding *>(obj), id);
         if (probe) {
             game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
-            ((void (CC_THISCALL *)(void *, int32_t))VFUNC(obj, 8))(obj, 10000);
+            obj->CallSubHealth(10000);
             return true;
         }
     }
@@ -781,8 +781,8 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     settler->AssignFleeRole(owned, role);
 
     /* the settler's role (the pointer at +0x64, the new one now) gets slot 12 with the object's id */
-    void *settlerRole = settler->role;
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(settlerRole, 12))(settlerRole, static_cast<uint32_t>(obj->id));
+    game::roles::ISettlerRole *settlerRole = settler->role;
+    settlerRole->CallSetWord20(static_cast<uint32_t>(obj->id));
 
     /* the object of the id takes the position of obj, then its goal is sent (GoalTable::SendOwnGoal, 0x454010 with ecx = other) */
     other->pos = obj->pos;
@@ -913,7 +913,7 @@ void game::roles::buildings::CMilitaryBuildingRole::StepAndDraw(game::simulation
     uint32_t raceImage[2];
     S4R_GfxGetObjectImage(gfx, reinterpret_cast<resources::GfxImage *>(raceImage), image, 0, 1);
     uint32_t ownerImage[8];
-    ((void (CC_THISCALL *)(void *, void *, uint32_t, int))VFUNC(gfx, 1))(gfx, ownerImage, building.Player(), 0);
+    gfx->CallGetGuiImage2(ownerImage, building.Player(), 0);
     record.raceImage[0] = raceImage[0];
     record.raceImage[1] = raceImage[1];
     const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
@@ -1151,7 +1151,7 @@ void game::roles::buildings::CMilitaryBuildingRole::ReleaseField184Target(uint8_
 {
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[field184];
     game::simulation::ObjectBase *const owner = game::simulation::CObjectList::Instance()[ownerId];
-    ((void (CC_THISCALL *)(void *))VFUNC(target, 14))(target);
+    target->CallUnregisterAndHold();
     ((void (CC_THISCALL *)(void *))VFUNC(target, 26))(target);
     target->UnregisterFromLogicUpdate();
     game::roles::GoalTable::SendOwnGoal(target);
@@ -1381,7 +1381,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         obj->UnregisterFromLogicUpdate();
         obj->RemoveFlag(game::simulation::ClassValue(0x2u) | ObjectFlags::Bit17);
         obj->AddFlag(game::simulation::ClassValue(0xDu) | ObjectFlags::Visible | ObjectFlags::Bit16);
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 13))(obj, owner48);
+        obj->CallSetPosAndRegister(static_cast<int32_t>(owner48));
         game::roles::GoalTable::SendOwnGoal(obj);
         AssignSlot(obj, index, dir, 1);
         return;

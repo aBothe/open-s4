@@ -621,25 +621,25 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
         CBuildingSiteRole::StatMat14Kind() = 0;
     }
     if (boardPile != 0) {
-        void *pile = CObjectList::Instance()[boardPile];
+        game::simulation::ObjectBase *pile = CObjectList::Instance()[boardPile];
         CBuildingSiteRole::StatPile7Amount() = static_cast<uint8_t>(PileAmount(boardPile));
-        CBuildingSiteRole::StatPile7Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile7Slot15() = static_cast<uint8_t>(pile->CallSlot15());
     } else {
         CBuildingSiteRole::StatPile7Amount() = 0;
         CBuildingSiteRole::StatPile7Slot15() = 0;
     }
     if (stonePile != 0) {
-        void *pile = CObjectList::Instance()[stonePile];
+        game::simulation::ObjectBase *pile = CObjectList::Instance()[stonePile];
         CBuildingSiteRole::StatPile32Amount() = static_cast<uint8_t>(PileAmount(stonePile));
-        CBuildingSiteRole::StatPile32Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile32Slot15() = static_cast<uint8_t>(pile->CallSlot15());
     } else {
         CBuildingSiteRole::StatPile32Amount() = 0;
         CBuildingSiteRole::StatPile32Slot15() = 0;
     }
     if (goldPile != 0) {
-        void *pile = CObjectList::Instance()[goldPile];
+        game::simulation::ObjectBase *pile = CObjectList::Instance()[goldPile];
         CBuildingSiteRole::StatPile14Amount() = static_cast<uint8_t>(PileAmount(goldPile));
-        CBuildingSiteRole::StatPile14Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile14Slot15() = static_cast<uint8_t>(pile->CallSlot15());
     } else {
         CBuildingSiteRole::StatPile14Amount() = 0;
         CBuildingSiteRole::StatPile14Slot15() = 0;
@@ -1189,15 +1189,15 @@ void CBuildingSiteRole::MarkBuildingReady(game::simulation::ObjectBase *obj)
     CheckDeactivateUrgentBuilder(static_cast<int32_t>(sectorId));
 
     if (boardPile != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), boardPile);
+        obj->CallNotifyObjectReleased(static_cast<int>(boardPile));
         game::simulation::CPileManager::Instance()->KillPile(boardPile);
     }
     if (stonePile != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), stonePile);
+        obj->CallNotifyObjectReleased(static_cast<int>(stonePile));
         game::simulation::CPileManager::Instance()->KillPile(stonePile);
     }
     if (goldPile != 0) {
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(static_cast<void *>(obj), 16))(static_cast<void *>(obj), goldPile);
+        obj->CallNotifyObjectReleased(static_cast<int>(goldPile));
         game::simulation::CPileManager::Instance()->KillPile(goldPile);
     }
 
@@ -2008,8 +2008,7 @@ void Site3Mode4(game::roles::buildings::CBuildingSiteRole *self, game::simulatio
         const int32_t x0 = cellX % width + Site3RecS8(rec, 0x28);
         const int32_t cellY = static_cast<int32_t>(obj->CellIndex());
         const int32_t y0 = cellY / width + Site3RecS8(rec, 0x29);
-        void *global = static_cast<void *>(game::map::CTiling::Current());
-        ((void(CC_THISCALL *)(void *, int32_t, int32_t))VFUNC(global, 3))(global, x0, y0);
+        game::map::CTiling::Current()->ExcludeCellRing(x0, y0);
     }
 
     /* mode 5, the cell words of the object, MarkFootprint, and the cell word 0x6829A4 cleared */

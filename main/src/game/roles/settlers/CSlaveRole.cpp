@@ -184,7 +184,7 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
         S4R_Trace(SLAVE_TEXT_FREEING, (int)settler->id, (int)targetId);
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         if (target != nullptr)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
+            target->CallNotifyObjectReleased((int)settler->id);
     }
     return 0;
 }
@@ -750,8 +750,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
             SetTargetPos(settler, p & 0xFFFF, p >> 16);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 0));
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-            void *manager = ::CGroupMgr::Current();
-            ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, settler->id);
+            ::CGroupMgr::Current()->CallProcessTable(settler->id);
         } else {
             FinderFallback(settler, false);
         }

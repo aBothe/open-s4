@@ -163,6 +163,48 @@ public:
         return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
     }
 
+    /* vtable slot 12 (SetWord20, ISelectableSettlerRole::SetWord20 0x444A90; thiscall, one argument: the word; ret 4). The slot
+       is overridden in the subclasses, so it is called through the vtable. */
+    void CallSetWord20(uint32_t word)
+    {
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 12))(this, word);
+    }
+
+    /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4). Bit 0 of the flags
+       frees the role. Named Call<Name> because ScalarDeleting is the base's rebuilt body. */
+    void CallScalarDeleting(unsigned flags)
+    {
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(this, 2))(this, flags);
+    }
+
+    /* vtable slot 5 (MakeWalker; thiscall, one stack argument (the settler); ret 4; returns the walker object or null).
+       The carrier, donkey, hunter, pioneer, free worker and house worker roles all name it MakeWalker. */
+    void *CallMakeWalker(game::simulation::ObjectBase *settler)
+    {
+        return ((void *(CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 5))(this, settler);
+    }
+
+    /* vtable slot 11 (Assign; thiscall, one stack argument (the settler); ret 4): the role gets the settler as its event.
+       Named Assign in the carrier and donkey roles; the other roles name it Begin, PrepareWalk, ClearWalk or BeginWalk. */
+    void CallAssign(game::simulation::ObjectBase *settler)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 11))(this, settler);
+    }
+
+    /* vtable slot 14 (HandleEvent; thiscall, two stack arguments (the settler, the event value); ret 8; returns eax).
+       The squad leader role names it ConvertEventIntoGoal. */
+    uint32_t CallHandleEvent(game::simulation::ObjectBase *settler, int value)
+    {
+        return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 14))(this, settler, value);
+    }
+
+    /* vtable slot 18 (RoleId; thiscall, no arguments; ret 0; returns the role's kind word in eax). Named RoleId in the carrier,
+       donkey, flee and free worker roles; the callers compare the result with the settler's kinds. */
+    uint32_t CallRoleId()
+    {
+        return ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 18))(this);
+    }
+
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStep), or StartSettlerStep's value; bits 8,

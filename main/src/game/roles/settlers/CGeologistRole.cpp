@@ -604,8 +604,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal;
         game::roles::GoalTable::Send(settler, kind, settler->type);
         state = 0x1B;
-        void *ai = static_cast<void *>(game::ai::CAIMain::Current());
-        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, objectId);
+        game::ai::CAIMain::Current()->CallEvent(0x15, settler->Player(), settler->id, objectId);
         return;
     }
 
@@ -647,10 +646,8 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
                 game::CInputProcessor::Instance().RemoveId(settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
-            void *g = ::CGroupMgr::Current();
-            ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
-            void *ai = static_cast<void *>(game::ai::CAIMain::Current());
-            ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, targetId);
+            ::CGroupMgr::Current()->CallProcessTable(settler->id);
+            game::ai::CAIMain::Current()->CallEvent(0x12, settler->Player(), settler->id, targetId);
             return;
         }
         settler->flags = settler->flags | ObjectFlags::SettlerGoal;
@@ -666,8 +663,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
         reinterpret_cast<game::movement::CWalking *>(settler)->Reregister(); /* 0x526010 */
         settler->flags = (settler->flags & ~ObjectFlags::Held) | ObjectFlags::SettlerGoal | ObjectFlags::Visible;
         state = 0x1B;
-        void *ai = static_cast<void *>(game::ai::CAIMain::Current());
-        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x15, settler->Player(), settler->id, targetId);
+        game::ai::CAIMain::Current()->CallEvent(0x15, settler->Player(), settler->id, targetId);
         targetId = 0;
         return;
     }

@@ -114,7 +114,7 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
 
     /* the role was not taken by the settler: its slot 2 frees it with flag 1 */
     if (found.found != 0 && found.object != nullptr)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(found.object, 2))(found.object, 1);
+        static_cast<game::roles::ISettlerRole *>(found.object)->CallScalarDeleting(1u);
 
     return static_cast<uint32_t>(id);
 }
@@ -160,10 +160,10 @@ uint32_t CSettlers::CreateDoorSettler(unsigned x, unsigned y, unsigned player)
     }
 
     /* the role's slot 11 (+0x2C) gets the settler, or 0 when there is none */
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(role, 11))(role, static_cast<void *>(settler));
+    role->CallAssign(settler);
 
     if (found.found != 0 && found.object != nullptr)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(found.object, 2))(found.object, 1);
+        static_cast<game::roles::ISettlerRole *>(found.object)->CallScalarDeleting(1u);
 
     return static_cast<uint32_t>(id);
 }
