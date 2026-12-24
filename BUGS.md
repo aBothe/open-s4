@@ -252,5 +252,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 247 | `CGameHost::OnSendGameSettings` 0x577120 | The player name is copied to the packet at +2 with room for 0x40 wide characters, but the map file name is written at +0x42 afterwards, so a name of more than 31 characters is cut and runs into the map name | kept |
 | 248 | `CGameHost` handlers 0x578D10 and 0x578F10 | The received payload is copied into a fixed stack buffer (8 and 0x100 bytes) with the length taken from the packet, so a long packet overwrites the stack. 0x578D10 also indexes the nine-entry table at settings +0x258 with an unchecked byte | copy bounded in the rebuild; index kept |
 | 249 | `CAIAgentDarkTribeAttack` 0x5020F0 (`CAIAgentDarkTribeAttack_Helpers.cpp`) | The fallback when no scattered spot is found takes the offset (-2, +2) from the position (x, y), but checks the sector of the cell (x - 2, x + 2): x is used where y is meant | kept |
+| 250 | `CGameHost` 0x578D70 (chat send, `CGameHost_Small.cpp`) | The chat text is copied into a 0x100-byte message buffer without a length check: a text over 95 units overruns it into the exception frame on the stack | not kept: the rebuild's buffer is 0x1C0 bytes |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

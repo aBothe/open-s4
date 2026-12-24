@@ -72,7 +72,7 @@ public:
        dwords from first to last) */
     bool IsInCells154(int x, int y);
     /* 0x415FE0 (thiscall, four arguments; ret 0x10): forwards the four arguments to the quota object's method at 0x413FB0
-       (thiscall, ret 0x10, not rebuilt; its meaning is not known) and returns its result */
+       (CAnimalQuotas::ContinueAnimalMove) and returns 0 */
     int CountQuota4(int a1, int a2, int a3, int a4);
     /* 0x416010 (thiscall, two arguments: x, y; ret 8): when the quota object exists, CountRandomKind (x, y) is taken and the
        message (7, 1, 0, (x << 16) | count, y) goes to the object at CLogic +0x20 (slot 3). The name is a guess. */

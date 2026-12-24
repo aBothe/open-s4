@@ -18,6 +18,9 @@
 #include "game/ecosector/supply/SupplyKindTableEntry.hpp"
 #include "game/ecosector/supply/SupplyPriority.hpp"
 #include "game/ecosector/supply/SupplyPriorityVars.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "msvc6_msvcp.h"
+#include "UnwindGuard.hpp"
 
 namespace game::ecosector::supply {
 
@@ -374,9 +377,75 @@ void CBuildingSupplyPriority::Construct(game::RaceKind tribe)
     }
 }
 
+/* 0x4882D0 (thiscall, ret 4). The compare and allocator bytes of the maps are unset stack bytes in the original; they are
+ * 0 here (no code reads them). The loaded rows are built in a local map, put into the table as an empty row by insert()
+ * and then assigned to the row the insert returns, as table[building] = row does. */
+CBuildingSupplyPriority *CBuildingSupplyPriority::ConstructForLoad(msvc6::IStream &stream)
+{
+    ConstructBase(0, 0);
+    msvc6::UnwindGuard tableGuard([this] { Table().Destroy(); });
+    vtable = VTBL_CBuildingSupplyPriority;
+
+    uint32_t unused = 0;
+    msvcp_istream_get_ulong(&stream, &unused);
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    int buildings = 0;
+    stream >> (&buildings);
+    for (int i = 0; i < buildings; ++i) {
+        int building = 0;
+        stream >> (&building);
+        int goods = 0;
+        stream >> (&goods);
+
+        CSupplyKindMap row;
+        row.map.compare = 0;
+        row.map.alloc = 0;
+        row.map.multi = 0;
+        row.InitHeader();
+        msvc6::UnwindGuard rowGuard([&row] { row.Destroy(); });
+        for (int j = 0; j < goods; ++j) {
+            SupplyKindEntry element = {0, 0};
+            stream >> (&element.kind);
+            int priority = 0;
+            stream >> (&priority);
+            SupplyInsertResult<SupplyKindNode> inserted;
+            row.Insert(&inserted, &element);
+            inserted.node->value.priority = priority;
+        }
+
+        uint8_t functor = 0;
+        CSupplyKindMap empty;
+        empty.Construct(&functor, 0, &functor);
+        msvc6::UnwindGuard emptyGuard([&empty] { empty.Destroy(); });
+        SupplyKindTableEntry entry;
+        entry.Construct(&building, &empty);
+        msvc6::UnwindGuard entryGuard([&entry] { entry.DestroyBody(); });
+        SupplyInsertResult<SupplyKindTableNode> result;
+        CSupplyKindMap &target = Table().Insert(&result, &entry)->node->value.priorities;
+        entryGuard.Dismiss();
+        entry.DestroyBody();
+        emptyGuard.Dismiss();
+        empty.Destroy();
+        target.Assign(&row);
+    }
+    tableGuard.Dismiss();
+    return this;
+}
+
 }
 
 using game::ecosector::supply::CBuildingSupplyPriority;
+
+CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(CBuildingSupplyPriority *self, msvc6::IStream *stream)
+{
+    CBuildingSupplyPriority *const result = self->ConstructForLoad(*stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* hook entries */
 CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(CBuildingSupplyPriority *self, game::RaceKind tribe)

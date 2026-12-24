@@ -52,3 +52,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CGameHost::SendToHostAddress` (0x57B250) does not send a message above 0x404 bytes; the original has no check and would write past its frame.
 
 - `CGameHost` handlers 0x578D10 and 0x578F10 copy at most their buffer size from a received payload (BUGS.md 248); unused bytes are zero, where the original sends stack contents.
+- `CGameHost::OnSendChatText` (0x578D70): the message buffer is 0x1C0 bytes, not 0x100 (BUGS.md row 250).

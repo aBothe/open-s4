@@ -15,6 +15,10 @@
 #include "game/CGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
+#include "config/CConfigManager.hpp"
+#include "msvc6_string.h"
+#include "UnwindGuard.hpp"
+#include "util/BoundedCopy.hpp"
 
 using engine::CEvn_Event;
 using game::net::CGameHost;
@@ -166,6 +170,33 @@ bool CGameHost::OnChatLine(const void *record)
     return true;
 }
 
+/* 0x578D70 (handler table slot 0xF4; thiscall, one stack argument: the text; ret 4; al = 1): see the header. The text is copied
+ * first (at most 0xC0 units from byte 0x40), then the name (at most 0x40 units at 0, which can run into the text); the counts
+ * are units, so both can leave their field. The buffer is large enough for that; 0x100 bytes of it are sent. In the original a
+ * text of more than 95 units runs over the 0x100-byte frame buffer into the SEH frame. */
+bool CGameHost::OnSendChatText(const wchar_t *text)
+{
+    constexpr uint32_t recordSize = 0x100, textOffset = 0x40, textUnits = 0xC0, nameUnits = 0x40;
+    uint16_t record[(textOffset + textUnits * sizeof(uint16_t)) / sizeof(uint16_t)] = {};
+    util::BoundedCopy::Words(record + textOffset / sizeof(uint16_t), reinterpret_cast<const uint16_t *>(text), textUnits);
+    {
+        msvc6::MsvcWString name;
+        config::CConfigManager::CopyPlayerName(&name);
+        msvc6::UnwindGuard nameGuard([&name] { name.ReleaseShared(); });
+        util::BoundedCopy::Words(record, reinterpret_cast<const uint16_t *>(name.CStr()), nameUnits);
+    }
+    if (isHost != 0) {
+        SendToEachClient(0x40C, record, recordSize, nullptr, 0, 1);
+        msvc6::MsvcWString name;
+        config::CConfigManager::CopyPlayerName(&name);
+        msvc6::UnwindGuard nameGuard([&name] { name.ReleaseShared(); });
+        S4R_CStateLobbyGameSettings_ShowNamedLine(name.CStr(), text);
+    } else {
+        SendToHostAddress(0x40C, record, recordSize, nullptr, 0, 1);
+    }
+    return true;
+}
+
 /* the hook entries of the handlers above (thiscall, ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSendPlayerAddresses(CGameHost *self, const void *arg)
 {
@@ -233,6 +264,13 @@ bool CC_THISCALL S4R_CGameHost_OnSetSlotAddress(CGameHost *self, const void *rec
 bool CC_THISCALL S4R_CGameHost_OnChatLine(CGameHost *self, const void *record)
 {
     const bool result = self->OnChatLine(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSendChatText(CGameHost *self, const wchar_t *text)
+{
+    const bool result = self->OnSendChatText(text);
     S4R_NO_TAIL_JUMP();
     return result;
 }

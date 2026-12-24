@@ -14,9 +14,6 @@
 #include "game/animals/CAnimalQuotas.hpp"
 #include "util/DwordVector.hpp"
 
-/* 0x413FB0 (thiscall on the quota object, four arguments; ret 0x10; not rebuilt): the quota object's count method */
-#define QuotaObjectCount4 ((int (CC_THISCALL *)(void *, int, int, int, int))0x00413FB0)
-
 namespace game {
 namespace animals {
 
@@ -60,11 +57,13 @@ void CAnimalManager::ClearBlocks()
         block3C[i] = 0;
 }
 
-/* 0x415FE0 (thiscall, four arguments; ret 0x10): the quota object (+0x184) gets the four arguments in order; 0x413FB0 is
-   thiscall with ret 0x10 and is called through a cast (not rebuilt). No null check, as the original. */
+/* 0x415FE0 (thiscall, four arguments; ret 0x10): the quota object (+0x184) gets the four arguments in order
+   (0x413FB0, ContinueAnimalMove). No null check, as the original. The callee leaves no defined value in eax and the
+   only caller (the future event 0x4A53D0) does not read it, so 0 is returned. */
 int CAnimalManager::CountQuota4(int a1, int a2, int a3, int a4)
 {
-    return QuotaObjectCount4(quotas, a1, a2, a3, a4);
+    quotas->ContinueAnimalMove(a1, a2, a3, static_cast<uint32_t>(a4));
+    return 0;
 }
 
 /* 0x416230 (thiscall, two arguments: x, y; ret 8): the key is (y << 16) + x, compared dword by dword with cells154

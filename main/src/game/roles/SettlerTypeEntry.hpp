@@ -32,6 +32,12 @@ struct SettlerTypeEntry {
 
     /* the record that recordAddress points to (zero-extended to a pointer, as the original reads it) */
     uint8_t *Record() const { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(recordAddress)); }
+    /* the signed cell offsets of the record (+0x0D, +0x0E): from a footprint's cell to the settler's */
+    int RecordOffsetX() const { return static_cast<int8_t>(Record()[0x0D]); }
+    int RecordOffsetY() const { return static_cast<int8_t>(Record()[0x0E]); }
+    /* the record's third dword: the test of a cell a plant can go on (cdecl x, y, 0; nonzero accepts); null for none */
+    typedef int32_t (CC_CDECL *PlantCellFn)(int32_t x, int32_t y, int32_t unused);
+    PlantCellFn PlantCellTest() const { return *reinterpret_cast<const PlantCellFn *>(Record() + 8); }
     /* the words that wordTableAddress points to */
     uint8_t *WordTable() const { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(wordTableAddress)); }
 };

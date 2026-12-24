@@ -1,8 +1,13 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E720 (slot 11), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump), 0x42DD10 (slot 7, SetFrameTable), 0x42E120 (slot 5), 0x42DD70 (slot 6), and the slot 3 helper 0x42E330.
    Not rebuilt: see the header. */
 #include "game/CGameClock.hpp"
+#include "game/CGameType.hpp"
+#include "game/simulation/CDecoObjects.hpp"
+#include "game/map/MapCell.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -285,14 +290,6 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot6(game::simulation::Obje
     obj->RegisterForLogicUpdate(1);
 }
 
-/* file-local calls of the helpers (not rebuilt; called by address) */
-typedef uint8_t (CC_THISCALL *MushroomObjBoolFn)(void *self, void *obj);
-
-static uint8_t MushroomHelper330(void *self, void *obj)  /* 0x42E330, one argument, returns al */
-{
-    return ((MushroomObjBoolFn)0x0042E330)(self, obj);
-}
-
 /* the frame clock: the dword at +0x20 of the object at the global 0xA32A04 */
 static uint32_t MushroomTick()
 {
@@ -326,7 +323,7 @@ static uint32_t MushroomGfxCount(game::RaceKind kind, uint32_t job)
         0x42E670 runs, sound slot 0 is deactivated, slot 1 is activated, active becomes 5, and 0x470C70 gets (limit - 1).
      5: when byte1D is set, 0x42E330 runs; then 0x42E670; sound slot 1 is deactivated, words180[2] increases, active becomes 3,
         and 0x470C70 gets 1.
-   Any other state logs the unknown update (0x4F69B0). The helpers are not rebuilt; they are called by address. */
+   Any other state logs the unknown update (0x4F69B0). The helpers are rebuilt. */
 void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::ObjectBase *obj)
 {
     if (obj->HasFlag(ObjectFlags::Selected)) {
@@ -358,7 +355,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
             uint8_t flag = 0;
             bool send = true;
             if (static_cast<int32_t>(words180[2]) < framesResult) {
-                if (MushroomHelper330(this, obj) != 0 || FlagGate(obj) == false)
+                if (SendTargetToPlant(obj) != 0 || FlagGate(obj) == false)
                     send = false;
             } else {
                 words180[2] = 0;
@@ -408,7 +405,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     }
     case 4: {
         if (byte1D != 0)
-            MushroomHelper330(this, obj);
+            SendTargetToPlant(obj);
         const uint32_t ticks = MushroomTick();
         if (ticks < static_cast<uint32_t>(words180[6])) {
             const game::RaceKind kind = obj->Race();
@@ -433,7 +430,7 @@ void game::roles::buildings::CDarkMushroomFarmRole::Slot3(game::simulation::Obje
     }
     case 5: {
         if (byte1D != 0)
-            MushroomHelper330(this, obj);
+            SendTargetToPlant(obj);
         CounterEventSlot30(obj);
         soundSlots[1].active = 0;
         words180[2] = words180[2] + 1;
@@ -609,5 +606,86 @@ game::roles::buildings::CDarkMushroomFarmRole *CC_THISCALL S4R_CDarkMushroomFarm
 {
     game::roles::buildings::CDarkMushroomFarmRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
+}
+
+/* 0x42E330 (thiscall, ret 4; returns al). See the header. The event of the original is not destroyed (its destructor does
+   nothing but store the vtable), so its EH frame is not reproduced. */
+bool game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant(game::simulation::ObjectBase *obj)
+{
+    game::simulation::CBuilding *const building = static_cast<game::simulation::CBuilding *>(obj);
+    const uint32_t packedPos = static_cast<uint32_t>(building->point50);
+    const int32_t x = static_cast<int32_t>(packedPos & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packedPos) >> 16;
+    game::simulation::ObjectBase *const settler = CObjectList::Instance()[targetId];
+    game::roles::SettlerTypeEntry &entry =
+        game::roles::SettlerTypeEntry::At(settler->type + 70u * static_cast<unsigned>(settler->Race()));
+    const game::roles::SettlerTypeEntry::PlantCellFn accepts = entry.PlantCellTest();
+    if (accepts == nullptr)
+        return false;
+
+    const int32_t end = words180[1] + 10;
+    if (words180[1] >= end)
+        return false;
+
+    for (;;) {
+        if ((game::CGameType::Current()->NextRandom() & 0xFFFF0000u) >= 0x40000000u) {
+            const int32_t step = words180[1];
+            const int32_t xx = x + game::CellOffsetTable::Steps()[4 * step - 1];
+            const int32_t yy = y + game::CellOffsetTable::Steps()[4 * step];
+            const game::map::Landscape landscape = game::map::Landscape::Get();
+            const uint32_t width = static_cast<uint32_t>(landscape.Size());
+            bool found = false;
+            if (static_cast<uint32_t>(yy) < width && static_cast<uint32_t>(xx) < width) {
+                const uint16_t *tiles = landscape.TileIds();
+                if (game::map::TileRecord::At(tiles[width * y + x]).Sector()
+                    == game::map::TileRecord::At(tiles[width * yy + xx]).Sector()) {
+                    found = accepts(xx - entry.RecordOffsetX(), yy - entry.RecordOffsetY(), 0) != 0;
+                }
+            }
+
+            const int32_t next = words180[1] + 1;
+            words180[1] = next;
+            const bool wrapped = next > game::CellOffsetTable::LastStepOfRing(PlantRingRadius());
+            if (found) {
+                if (wrapped)
+                    words180[1] = 0;
+                field10 = static_cast<int32_t>((static_cast<uint32_t>(yy) << 16) + static_cast<uint32_t>(xx));
+                break;
+            }
+            if (wrapped) {
+                words180[1] = 0;
+                return false;
+            }
+        }
+        if (words180[1] >= end)
+            return false;
+    }
+
+    const int32_t x3 = static_cast<int32_t>(static_cast<uint32_t>(field10) & 0xFFFFu) - entry.RecordOffsetX();
+    const int32_t y3 = (field10 >> 16) - entry.RecordOffsetY();
+    const uint32_t kind = static_cast<uint32_t>(
+        game::map::Landscape::Get().Cells()[game::map::Landscape::Get().Size() * y3 + x3].kind);
+    game::simulation::CDecoObjects &decos = game::simulation::CDecoObjects::Instance();
+    const uint32_t code = game::simulation::CDecoObjects::ChooseCode(
+        entry.pileSlotArg, static_cast<uint32_t>(settler->Race()), kind);
+    decos.MarkKindCells(x3, y3, code, 0);
+
+    settler->pos = game::map::MapPosition(building->point48);
+    const uint16_t settlerId = targetId;
+    game::map::Landscape::Get().CellWords()[building->FootprintCellIndex()] = settlerId;
+    settler->AddFlag(ObjectFlags::Visible);
+
+    game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0,
+                                       static_cast<int>(code), field10};
+    CObjectList::Instance()[targetId]->CallPostEvent(&event);
+    byte1D = 0;
+    return true;
+}
+
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SendTargetToPlant(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj)
+{
+    const uint8_t result = self->SendTargetToPlant(obj);
+    S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count), and 3 (0x42DE70, the state machine). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: the shared slots of the
+   11, 13, 14, 17, 19, 22, 23, 28 and 7 (SetFrameTable, 0x42DD10), and 5 (0x42E120, the building image), and 6 (0x42DD70, the frame count), and 3 (0x42DE70, the state machine), and its helper 0x42E330 (SendTargetToPlant). Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -106,10 +106,22 @@ public:
        to 0 after the limit word of the table row. Returns false when nothing is found. */
     bool SearchTargetCell(game::simulation::ObjectBase *obj);
 
+    /* 0x42E330 (thiscall, one argument: the building; ret 4; returns al): looks for a place for the target settler to plant.
+       Up to 10 steps of the spiral from words180[1] (at most the ring of the radius at tableEntry +0x1EC, then back to 0);
+       a random draw below 0x40000000 is a try that does not advance. A cell counts when it is inside the map, in the sector
+       of the settler type's point of the record, and the record's callback (its third dword) accepts it. Then the settler
+       is put on the building's first footprint point, made visible and gets event 6 with the deco code and the cell
+       (also stored in field10); byte1D is cleared. False when the record has no callback or no cell is found. The name is
+       a guess. */
+    bool SendTargetToPlant(game::simulation::ObjectBase *obj);
+
     /* 0x42E670 (thiscall, one argument: the object; ret 4): words180[4] is incremented; when it is above 7 it becomes 0 and the
        object's virtual slot 30 gets a CEntityEvent (event 5, type 0, data 0) and the record's wrapper. The EH frame of the original
        is not reproduced; it has no catch block and the event is not destroyed on the normal path. */
     void CounterEventSlot30(game::simulation::ObjectBase *obj);
+
+    /* the radius of the spiral searched for a plant cell: the dword at +0x1EC of the tableEntry record */
+    uint32_t PlantRingRadius() const { return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(tableEntry) + 0x1EC); }
 
     void    *tableEntry;    /* +0x178: the type table record (0x68CFB0, 0x350-byte records) set by the frame table choice */
     int32_t  framesResult;   /* +0x17C: the graphics job count (0x586140) of the building's kind and job; set by slot 6 */
@@ -147,6 +159,7 @@ int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildin
 void CC_THISCALL S4R_CDarkMushroomFarmRole_SetFrameTable(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *source); /* 0x42DD10 */
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_FlagGate(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DE10 */
 uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SearchTargetCell(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E1A0 */
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SendTargetToPlant(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E330 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_CounterEventSlot30(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42E670 */
 
 #endif

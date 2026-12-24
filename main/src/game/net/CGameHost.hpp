@@ -300,6 +300,10 @@ public:
        name (wide, 0x40 bytes) and a text (wide, from byte 0x40). A host sends it to every client (0x40C, 0x100 bytes, sendMode 1); the
        line is then shown by CStateLobbyGameSettings::ShowNamedLine. The name is a guess. */
     bool OnChatLine(const void *record);
+    /* 0x578D70 (handler table slot 0xF4; thiscall, one stack argument: the text; ret 4; al = 1): the chat line of the local player.
+       The record of OnChatLine is built (the player name at 0, the text from byte 0x40) and sent with kind 0x40C (0x100 bytes,
+       sendMode 1): a host sends it to every client and shows the line, the others send it to the host. The name is a guess. */
+    bool OnSendChatText(const wchar_t *text);
     /* 0x57ADC0 (handler table slot 0x84; thiscall, one stack argument: the record; ret 4; al = 1): the record (ReceivedPayloadLength bytes)
        is copied to the event global at 0xA316C0 (a CEvn_Logic with the data behind it); the data block is copied when logic18 is set; the
        event goes to AddEvent unless HasQueuedMessage holds and the sender's channel-0 stack has flag 0. The name is a guess. */
@@ -390,6 +394,7 @@ uint32_t CC_THISCALL S4R_CGameHost_ReceivedPayloadLength(game::net::CGameHost *s
 bool CC_THISCALL S4R_CGameHost_OnSendLocalPlayerIndex(game::net::CGameHost *self, const void *arg);  /* 0x579D60 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSetSlotAddress(game::net::CGameHost *self, const void *record);     /* 0x578D10 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnChatLine(game::net::CGameHost *self, const void *record);           /* 0x578F10 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSendChatText(game::net::CGameHost *self, const wchar_t *text);      /* 0x578D70 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSingleEventRecord(game::net::CGameHost *self, const void *record);  /* 0x57ADC0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSendGameSettings(game::net::CGameHost *self, const void *arg);      /* 0x577120 (ret 4) */
 

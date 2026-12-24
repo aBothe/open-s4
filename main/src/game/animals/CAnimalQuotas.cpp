@@ -16,6 +16,12 @@
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/animals/AnimalKind.hpp"
+#include "game/CEffects.hpp"
+#include "game/map/CFogging.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CSoundManager.hpp"
+#include "msvc6_crt.h"
 
 namespace game {
 namespace animals {
@@ -115,3 +121,97 @@ int CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *
 int CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y) { return self->CountKind14(x, y); }
 int CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y) { return self->CountKind15(x, y); }
 int CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y) { return self->CountKind17(x, y); }
+
+/* the moves of the animal kinds (thiscall on the quota object; not rebuilt): 0x414370 (ret 0x14) takes the direction of
+   the effect too; 0x4145F0 and 0x414880 (ret 0x10) do not */
+using GrazingMoveFn = bool (CC_THISCALL *)(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                           uint32_t direction, uint32_t stepAndDirection);
+using AnimalMoveFn = bool (CC_THISCALL *)(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                          uint32_t stepAndDirection);
+
+namespace game {
+namespace animals {
+
+bool CAnimalQuotas::StayMove(int32_t, int32_t, int32_t, uint32_t)
+{
+    return true;
+}
+
+void CAnimalQuotas::ContinueAnimalMove(int32_t effect, int32_t, int32_t, uint32_t stepAndDirection)
+{
+    game::CEffects *const effects = game::simulation::CLogic::Current()->effects;
+    uint32_t kind, x, y, direction;
+    effects->SampleEntry(effect, &kind, &x, &y, &direction);
+    const int32_t cellX = static_cast<int32_t>(x);
+    const int32_t cellY = static_cast<int32_t>(y);
+    constexpr uint32_t firstKind = 0xB;
+    bool moved;
+    switch (kind) {
+    case 0xB:
+    case 0xC:
+    case 0xD:
+        moved = reinterpret_cast<GrazingMoveFn>(0x00414370)(this, effect, cellX, cellY, direction, stepAndDirection);
+        break;
+    case 0xE:
+        moved = reinterpret_cast<AnimalMoveFn>(0x004145F0)(this, effect, cellX, cellY, stepAndDirection);
+        break;
+    case 0xF:
+    case 0x10:
+        moved = reinterpret_cast<AnimalMoveFn>(0x00414880)(this, effect, cellX, cellY, stepAndDirection);
+        break;
+    case 0x11:
+    case 0x12:
+        moved = StayMove(effect, cellX, cellY, direction);
+        break;
+    default:
+        return;
+    }
+    if (!moved)
+        return;
+    const AnimalKind *const entry = FindEffect(static_cast<int>(kind - firstKind));
+    if (entry->sound == 0)
+        return;
+    resources::CSoundManager *const sounds = resources::CSoundManager::Current();
+    if (sounds->IsRunning(static_cast<unsigned>(effects->ReadEntryValue(effect))))
+        return;
+    effects->WriteEntryValue(effect, -1);
+
+    /* the sound only plays when the animal is at most one 16x16 block away from the middle of the screen */
+    engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
+    const int32_t halfHeight = gfx->GetOutputHeight() >> 1;
+    const int32_t halfWidth = gfx->GetOutputWidth() >> 1;
+    /* the original's two locals are not set before the call: the second holds the last argument, the first is stack rest */
+    int centerX = -1;
+    int centerY = static_cast<int>(stepAndDirection);
+    gfx->GetClosestMapPoint(halfWidth, halfHeight, centerX, centerY);
+    if (centerY < 0 || centerX < 0)
+        return;
+    const int32_t dx = (cellX >> 4) - (centerX >> 4);
+    const int32_t dy = (cellY >> 4) - (centerY >> 4);
+    if (dx < -1 || dx > 1 || dy < -1 || dy > 1)
+        return;
+    if (entry->soundInterval != 100 && crt_rand() % 100 + 1 > entry->soundInterval)
+        return;
+    if (!game::map::CFogging::Current()->CallIsCellVisible(cellX, cellY))
+        return;
+    const unsigned handle = sounds->PlaySoundFXAt(static_cast<unsigned>(entry->sound), cellX, cellY, 0);
+    effects->WriteEntryValue(effect, static_cast<int32_t>(handle));
+}
+
+}
+}
+
+void CC_THISCALL S4R_CAnimalQuotas_ContinueAnimalMove(game::animals::CAnimalQuotas *self, int32_t effect, int32_t unused1,
+                                                     int32_t unused2, uint32_t stepAndDirection)
+{
+    self->ContinueAnimalMove(effect, unused1, unused2, stepAndDirection);
+    S4R_NO_TAIL_JUMP();
+}
+
+bool CC_THISCALL S4R_CAnimalQuotas_StayMove(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                           uint32_t direction)
+{
+    const bool result = self->StayMove(effect, x, y, direction);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

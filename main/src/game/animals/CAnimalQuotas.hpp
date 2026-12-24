@@ -30,6 +30,15 @@ public:
     int CountKind15(int x, int y);
     int CountKind17(int x, int y);
 
+    /* 0x413FB0 (thiscall, four arguments; ret 0x10; no result that a caller reads): an animal effect has ended its move.
+       The effects (slot 13) give its kind (0xB .. 0x12), cell and direction; the move of the kind (0xB..0xD: 0x414370,
+       0xE: 0x4145F0, 0xF and 0x10: 0x414880, 0x11 and 0x12: StayMove) starts the next one. When that says so and the
+       camera is near, the kind's sound may be played. The two middle arguments are not read; stepAndDirection holds the
+       direction in byte 0 and a count in byte 1. The name is a guess. */
+    void ContinueAnimalMove(int32_t effect, int32_t unused1, int32_t unused2, uint32_t stepAndDirection);
+    /* 0x414BB0 (thiscall, four arguments; ret 0x10): the move of the kinds 0x11 and 0x12: nothing, returns true */
+    bool StayMove(int32_t effect, int32_t x, int32_t y, uint32_t direction);
+
     util::CRandom *random;   /* +0x00: the quotas' own generator */
     int      pad04;          /* +0x04: not used */
     int      limit1;         /* +0x08 */
@@ -63,5 +72,9 @@ int CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *
 int CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y);
 int CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y);
 int CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y);
+void CC_THISCALL S4R_CAnimalQuotas_ContinueAnimalMove(game::animals::CAnimalQuotas *self, int32_t effect, int32_t unused1,
+                                                     int32_t unused2, uint32_t stepAndDirection); /* 0x413FB0 (ret 0x10) */
+bool CC_THISCALL S4R_CAnimalQuotas_StayMove(game::animals::CAnimalQuotas *self, int32_t effect, int32_t x, int32_t y,
+                                           uint32_t direction); /* 0x414BB0 (ret 0x10) */
 
 #endif

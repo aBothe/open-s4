@@ -34,6 +34,9 @@
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/CHJBMgr.hpp"
+#include "game/ai/CAIMain.hpp"
+#include "game/roles/CHJBRole.hpp"
+#include "game/simulation/CPileManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -958,4 +961,86 @@ uint32_t CC_THISCALL S4R_CSettler_StoreTargetImage(game::simulation::CSettler *s
     const uint32_t result = self->StoreTargetImage(out);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+namespace game::simulation {
+
+/* 0x453C50 (thiscall, ret 0xC). See CSettler.hpp. The original builds the role as an auto_ptr for AssignFleeRole; its
+ * temporary holds nothing at any point where it could unwind, so only the delete of the CHJBRole block is guarded. */
+void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSector)
+{
+    if (HasFlag(ObjectFlags::OutOfAction))
+        return;
+
+    const unsigned cell = CellIndex();
+    const uint16_t cellWord = ((uint16_t *)game::map::Landscape::Get().TileIds())[cell];
+    const unsigned sectorId = ::game::map::TileRecord::At(cellWord).EcoSector();
+    if (sectorId == 0)
+        return;
+    game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::Instance().slots[sectorId];
+    if (sector->owner != Player())
+        return;
+
+    CSettlers &settlers = CSettlers::Instance();
+    if (newType == 1) {
+        const game::roles::SettlerTypeEntry &entry =
+            game::roles::SettlerTypeEntry::At(type + 70u * static_cast<unsigned>(Race()));
+        if (entry.sectorGoal != 0)
+            CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), entry.sectorGoal, 1);
+        if (FlagClass() != 0)
+            settlers.UnlinkFromGrid(this);
+    }
+    settlers.UncountSettler(Player(), type);
+    if (FlagClass() == 0)
+        sector->AddToWord24(type, -1);
+    if (role->CallRoleId() == 0x13u)
+        role->ReleaseVirtual(this, -1);
+
+    const unsigned oldType = type;
+    reinterpret_cast<game::movement::CWalking *>(this)->UnregisterIfListed();
+    type = static_cast<uint16_t>(newType);
+    RemoveFlag(ObjectFlags::AreaWatchOff | ObjectFlags::ClassMask);
+    AddFlag(static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[newType & 0xFFFFu]) & ~ObjectFlags::AreaWatchOff);
+    reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
+
+    void *newRole;
+    if (game::CHJBMgr::ActivePlayer() != 0 && game::CHJBMgr::ActivePlayer() == static_cast<int>(Player())
+        && game::CHJBMgr::ResetFlag() == 0 && newType == 0x2C) {
+        game::CHJBMgr::ResetFlag() = id;
+        CHJBRole *const block = util::NewBytes<CHJBRole>(0x80);
+        msvc6::UnwindGuard freeBlock([block] { util::Free(block); });
+        newRole = block != nullptr ? block->Construct() : nullptr;
+        freeBlock.Dismiss();
+    } else {
+        newRole = CSettlers::CreateRole(static_cast<int>(Race()), static_cast<int>(newType));
+    }
+    AssignFleeRole(newRole != nullptr ? 1 : 0, static_cast<game::roles::ISettlerRole *>(newRole));
+    if (sendGoal != 0)
+        game::roles::GoalTable::SendOwnGoal(this);
+
+    settlers.CountSettler(static_cast<int>(Player()), type);
+    if (FlagClass() != 0) {
+        settlers.PlaceSettler(this);
+        if (HasFlag(ObjectFlags::SelectedAux)) {
+            RemoveFlag(ObjectFlags::SelectedAux);
+            AddFlag(ObjectFlags::Selected);
+        }
+    } else {
+        sector->AddToWord24(type, 1);
+        if (addToSector != 0)
+            S4R_CEcoSector_Push(sector, type, static_cast<unsigned>(id));
+    }
+
+    const int packed = static_cast<int>((newType << 16) | oldType);
+    const unsigned race = static_cast<unsigned>(Race());
+    health = game::roles::SettlerTypeEntry::At(type + 70u * race).maxHealth;
+    game::ai::CAIMain::Current()->CallEvent(0x16, static_cast<int>(Player()), id, packed);
+}
+
+}
+
+void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsigned newType, unsigned sendGoal, unsigned addToSector)
+{
+    self->ChangeType(newType, static_cast<uint8_t>(sendGoal), static_cast<uint8_t>(addToSector));
+    S4R_NO_TAIL_JUMP();
 }

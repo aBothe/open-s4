@@ -22,6 +22,11 @@ namespace game::ecosector::supply {
 struct CBuildingSupplyPriority : game::persistence::CPersistence {
     /* 0x488090 (thiscall, one argument: the tribe; ret 4): the base part, the vtable 0x5D68D4, the tribe's initializer */
     void Construct(game::RaceKind tribe);
+    /* 0x4882D0 (thiscall, one argument: the stream; ret 4; returns this): the constructor from a stream. The base with an
+       empty table, the vtable, then: an unsigned long (not used), the version (must be 1; else the invalid-map exception),
+       the number of buildings and per building its kind, the number of goods and that many pairs of good and priority
+       (all int). The row of a building that is in the table already is replaced. */
+    CBuildingSupplyPriority *ConstructForLoad(msvc6::IStream &stream);
     /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x0064EDB0 (not named yet) */
     int32_t ReturnGlobal64EDB0();
     /* 0x48C350 (thiscall, no arguments; ret 0; virtual slot 7) and 0x48C360 (the same code; virtual slot 6): the address of
@@ -64,6 +69,10 @@ void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(game::ecosec
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
 game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::supply::CBuildingSupplyPriority *self,
                                                                                 game::RaceKind tribe);
+
+/* 0x4882D0 hook entry (thiscall, ret 4; returns this) */
+game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_ConstructForLoad(
+    game::ecosector::supply::CBuildingSupplyPriority *self, msvc6::IStream *stream);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x4892A0 */

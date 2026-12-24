@@ -159,6 +159,15 @@ public:
        original is not reproduced; see CSettler.cpp) */
     static void *AllocBlock(int size);
 
+    /* 0x453C50 (thiscall, three arguments: the new type, two byte flags; ret 0xC): the settler's change to another type.
+       Nothing when OutOfAction is set, outside an eco sector or in another player's sector. A change to type 1 first puts
+       the old type's tool (the table byte +0x05) down nearby. The settler is taken out of the counts, gets the new type,
+       its flags and a new role (the CHJBRole for the cheat's first settler of type 0x2C), and is counted again. With
+       sendGoal it sends its own goal; with addToSector (and class 0) it goes into the sector's list of the type. Last the
+       health becomes the new type's cap and the AI manager gets event 0x16 (player, id, new type << 16 | old type). The
+       name is a guess. */
+    void ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSector);
+
     uint8_t roleOwned;                 /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
     game::roles::ISettlerRole *role;   /* +0x64: the settler's role object (its vtable is the role's class) */
 };
@@ -169,6 +178,7 @@ static_assert(offsetof(CSettler, role) == 0x64, "role");
 }
 
 /* the hook entries (thiscall unless noted) */
+void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsigned newType, unsigned sendGoal, unsigned addToSector); /* 0x453C50 (ret 0xC) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream); /* 0x4536F0 (ret 4) */

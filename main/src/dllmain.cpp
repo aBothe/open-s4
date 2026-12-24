@@ -6704,6 +6704,12 @@ static const hooks::Hook kHooks[] = {
     {0x00467F10, {0x6A, 0xFF, 0x68, 0x08, 0x40}, (void *)S4R_CTransportShip_ConstructForLoad, "game::simulation::CTransportShip::ConstructForLoad (0x467F10; thiscall; ret 4; returns this)"},
     {0x004A2EE0, {0x6A, 0xFF, 0x68, 0xFB, 0x61}, (void *)S4R_CEffects_Construct, "CEffects::Construct (0x4A2EE0; thiscall no arguments; ret 0; eax this)"},
     {0x0046BD00, {0x51, 0x8B, 0x44, 0x24, 0x14}, (void *)S4R_AddToOwnerBucket, "game::simulation::AddToOwnerBucket (0x46BD00; thiscall; six stack args; ret 0x18)"},
+    {0x00578D70, {0x6A, 0xFF, 0x68, 0xA8, 0xE6}, (void *)S4R_CGameHost_OnSendChatText, "game::net::CGameHost::OnSendChatText (0x578D70)"},
+    {0x00413FB0, {0xA1, 0x28, 0x2A, 0xA3, 0x00}, (void *)S4R_CAnimalQuotas_ContinueAnimalMove, "game::animals::CAnimalQuotas::ContinueAnimalMove (0x413FB0)"},
+    {0x00414BB0, {0xB0, 0x01, 0xC2, 0x10, 0x00}, (void *)S4R_CAnimalQuotas_StayMove, "game::animals::CAnimalQuotas::StayMove (0x414BB0)"},
+    {0x004882D0, {0x6A, 0xFF, 0x68, 0x43, 0x4D}, (void *)S4R_CBuildingSupplyPriority_ConstructForLoad, "game::ecosector::supply::CBuildingSupplyPriority::ConstructForLoad (0x4882D0)"},
+    {0x00453C50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettler_ChangeType, "game::simulation::CSettler::ChangeType (0x453C50)"},
+    {0x0042E330, {0x6A, 0xFF, 0x68, 0xC8, 0x28}, (void *)S4R_CDarkMushroomFarmRole_SendTargetToPlant, "game::roles::buildings::CDarkMushroomFarmRole::SendTargetToPlant (0x42E330)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
