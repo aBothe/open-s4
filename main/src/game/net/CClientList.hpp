@@ -40,6 +40,8 @@ struct CClientList {
     /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set, and true for
        an empty list. The name is a guess: the byte is read as a flag and nothing else is named yet. */
     bool AllFlagged() const;
+    /* 0x573450 (thiscall, one argument: the index; ret 4; returns eax): the address field (+8) of the client at index. */
+    unsigned AddressAt(unsigned index) const;
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -57,5 +59,6 @@ game::net::CClient *CC_CDECL S4R_CClientList_CopyBackward(const game::net::CClie
 void CC_THISCALL S4R_CClientList_DestructBody(game::net::CClientList *self); /* 0x572E60 (ret 0) */
 game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CClientList *self, uint8_t flags); /* 0x572E40 (ret 4) */
 bool CC_THISCALL S4R_CClientList_AllFlagged(const game::net::CClientList *self); /* 0x5732B0 (ret 0) */
+unsigned CC_THISCALL S4R_CClientList_AddressAt(const game::net::CClientList *self, unsigned index); /* 0x573450 (ret 4) */
 
 #endif

@@ -598,6 +598,14 @@ void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScr
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x47DAB0 (thiscall, no arguments; ret 0): the thunk of CallNewGame (the body was rebuilt before) */
+void CC_THISCALL S4R_CGameScriptManager_CallNewGame(game::script::CGameScriptManager *self)
+{
+    self->CallNewGame();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x47D910 (thiscall, no arguments; ret 0): the thunk of ClearHandlers; the body is a plain ret */
 void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptManager *self)
 {

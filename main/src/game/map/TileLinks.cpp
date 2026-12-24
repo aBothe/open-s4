@@ -294,6 +294,17 @@ void TileLinks::AddWord(uint32_t index, uint32_t value)
     TouchLinks();
 }
 
+/* 0x51EAA0 (cdecl, no arguments; plain ret; eax = the top mark): the first-free mark takes the top mark, the dword at 0x869D40 is
+   cleared (not named), then the no-op TouchLinks runs (the original tail-jumps to it). */
+int32_t TileLinks::ResetFirstFreeToTop()
+{
+    const int32_t top = TopMark();
+    *reinterpret_cast<int32_t *>(0x00869D40u) = 0;
+    FirstFreeMark() = top;
+    TouchLinks();
+    return top;
+}
+
 } // namespace game::map
 
 CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value)
@@ -381,4 +392,12 @@ CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count)
 /* 0x51EDD0 (cdecl, no arguments, plain ret): the no-op that the list code calls last. Nothing to do in this build. */
 CC_CDECL void S4R_TileLinks_TouchLinks()
 {
+}
+
+/* 0x51EAA0 (cdecl, no arguments; plain ret; eax = the top mark) */
+CC_CDECL int32_t S4R_TileLinks_ResetFirstFreeToTop()
+{
+    const int32_t top = game::map::TileLinks::ResetFirstFreeToTop();
+    S4R_NO_TAIL_JUMP();
+    return top;
 }

@@ -74,6 +74,11 @@ public:
        (the second block is then not used: the original's quirk, kept); then a third AllocateWords. When all fail, the debug report
        "Tiling: Out of links!" (BBSupportDbgReport, the stdcall import 0x5C1054) runs, an int3 when it answers 1, and the pool base is returned. */
     static uint8_t *AllocateLinks(uint32_t count);
+
+    /* 0x51EAA0 (cdecl, no arguments; plain ret; eax = the top mark): the first-free mark (0x869D38) takes the top mark (0x86BDFC),
+       the dword at 0x869D40 is cleared (not named yet), then TouchLinks (0x51EDD0, the no-op) runs. Called by
+       CTiling::BuildTileNeighbourLists, which does not read the result. */
+    static int32_t ResetFirstFreeToTop();
 };
 
 } // namespace game::map
@@ -91,5 +96,6 @@ CC_CDECL int32_t S4R_TileLinks_FindFreeRun(int32_t words);
 CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count);
 CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count); /* 0x51F030 (cdecl, ret 0) */
 CC_CDECL void S4R_TileLinks_TouchLinks(); /* 0x51EDD0 (cdecl, no arguments, plain ret): a no-op in this build */
+CC_CDECL int32_t S4R_TileLinks_ResetFirstFreeToTop(); /* 0x51EAA0 (cdecl, no arguments, plain ret; eax = the top mark) */
 
 #endif

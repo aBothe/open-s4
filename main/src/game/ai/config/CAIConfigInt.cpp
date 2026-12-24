@@ -34,6 +34,20 @@ CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(CAIConfigInt *self, const c
     return result;
 }
 
+/* 0x50A360 (cdecl; ret 0; eax = the object): the registration of "DTCostShaman" (value 0xA). It pushes 0xA, then the key, and
+ * calls the constructor 0x431150 on the global at 0x007D8FB8 (thiscall, ret 8; eax = this), and returns that eax */
+CAIConfigInt *CAIConfigInt::RegisterDTCostShaman()
+{
+    return (&GAME_VAR(CAIConfigInt, 0x007D8FB8u))->Construct(reinterpret_cast<const char *>(0x0065ED2Cu), 0xA);
+}
+
+CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostShaman()
+{
+    CAIConfigInt *const result = CAIConfigInt::RegisterDTCostShaman();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
 /* 0x431290 (slot 0): returns the value (mov eax, [ecx+8]; ret) */
 int32_t CC_THISCALL S4R_CAIConfigInt_GetValue(CAIConfigInt *self)
 {
@@ -66,4 +80,69 @@ CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(CAIConfigInt *self
     if (flags & 1)
         operator delete(self);
     return self;
+}
+
+/* 0x459980 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostRot" (0x62BEC8); mov ecx, 0x731DA0; call 0x431150 (Construct) */
+CAIConfigInt *CAIConfigInt::RegisterDTManaCostRot()
+{
+    return (&GAME_VAR(CAIConfigInt, 0x00731DA0u))->Construct(reinterpret_cast<const char *>(0x0062BEC8u), 5);
+}
+
+/* 0x4599E0 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostTeleport" (0x62BED8); mov ecx, 0x731DB0; call 0x431150 */
+CAIConfigInt *CAIConfigInt::RegisterDTManaCostTeleport()
+{
+    return (&GAME_VAR(CAIConfigInt, 0x00731DB0u))->Construct(reinterpret_cast<const char *>(0x0062BED8u), 5);
+}
+
+/* 0x459A40 (cdecl; ret 0; eax = the object): push 5; push "DTManaCostEnslave" (0x62BEEC); mov ecx, 0x731DC0; call 0x431150 */
+CAIConfigInt *CAIConfigInt::RegisterDTManaCostEnslave()
+{
+    return (&GAME_VAR(CAIConfigInt, 0x00731DC0u))->Construct(reinterpret_cast<const char *>(0x0062BEECu), 5);
+}
+
+CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostRot()
+{
+    CAIConfigInt *const result = CAIConfigInt::RegisterDTManaCostRot();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostTeleport()
+{
+    CAIConfigInt *const result = CAIConfigInt::RegisterDTManaCostTeleport();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostEnslave()
+{
+    CAIConfigInt *const result = CAIConfigInt::RegisterDTManaCostEnslave();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4313B0 (cdecl; ret 0; eax = the object): push 5; push "DTManakopterRequiredBoards" (0x628DB0); mov ecx, 0x72C360; call 0x431150 (Construct) */
+game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredBoards()
+{
+    return (&GAME_VAR(game::ai::config::CAIConfigInt, 0x0072C360u))->Construct(reinterpret_cast<const char *>(0x00628DB0u), 5);
+}
+
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards()
+{
+    game::ai::config::CAIConfigInt *const result = game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredBoards();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x431410 (cdecl; ret 0; eax = the object): push 5; push "DTManakopterRequiredIron" (0x628DCC); mov ecx, 0x72C370; call 0x431150 (Construct) */
+game::ai::config::CAIConfigInt *game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredIron()
+{
+    return (&GAME_VAR(game::ai::config::CAIConfigInt, 0x0072C370u))->Construct(reinterpret_cast<const char *>(0x00628DCCu), 5);
+}
+
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredIron()
+{
+    game::ai::config::CAIConfigInt *const result = game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredIron();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

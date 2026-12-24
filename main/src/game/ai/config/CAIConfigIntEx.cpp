@@ -105,6 +105,31 @@ game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAtta
     return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805EE0u), 0x0065F5F8u, 0xAF, kNotGiven, kNotGiven);
 }
 
+/* 0x0050ED60 (cdecl; ret 0; eax = the object): the registration of "AttackDelay" (value 0x4B, third 0x2D, fourth 0x1E; the object at 0x00806F28) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterAttackDelay()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806F28u), 0x0065F5D8u, 0x4B, 0x2D, 0x1E);
+}
+
+/* 0x0050F3A0 (cdecl; ret 0; eax = the object): the registration of "DTManakopterLimit" (value 1, third 1, fourth 1; the object at 0x00806CD8) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTManakopterLimit()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00806CD8u), 0x0065F754u, 1, 1, 1);
+}
+
+/* 0x0050F3F0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *game::ai::config::CAIConfigIntEx::RegisterDTAttackCheckDelay()
+{
+    return Construct(&GAME_VAR(game::ai::config::CAIConfigIntEx, 0x00805F10u), 0x0065F768u, 0xA, 5, 1);
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTAttackCheckDelay();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdTotal()
 {
     game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackThresholdTotal();
@@ -171,6 +196,20 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackChan
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdPartial()
 {
     game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackThresholdPartial();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackDelay()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterAttackDelay();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterLimit()
+{
+    game::ai::config::CAIConfigIntEx *const result = game::ai::config::CAIConfigIntEx::RegisterDTManakopterLimit();
     S4R_NO_TAIL_JUMP();
     return result;
 }

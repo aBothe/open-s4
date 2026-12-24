@@ -27,6 +27,16 @@ public:
        vtable 0x5C5A14 and the value at +8. */
     CAIConfigInt *Construct(const char *key, int32_t value);
 
+    /* the three static registrars of the DT mana costs (cdecl, no arguments; ret 0; eax = the object): each constructs its
+       global with the key and the default 5 (the globals are guessed names: DT mana cost of Rot, Teleport and Enslave) */
+    static CAIConfigInt *RegisterDTManaCostRot();        /* 0x459980 (global 0x731DA0, key "DTManaCostRot") */
+    static CAIConfigInt *RegisterDTManaCostTeleport();   /* 0x4599E0 (global 0x731DB0, key "DTManaCostTeleport") */
+    static CAIConfigInt *RegisterDTManaCostEnslave();    /* 0x459A40 (global 0x731DC0, key "DTManaCostEnslave") */
+    /* 0x50A360 (cdecl, no arguments; ret 0; eax = the object): the registration of "DTCostShaman" (value 0xA) at the global 0x007D8FB8 */
+    static CAIConfigInt *RegisterDTCostShaman();
+    static CAIConfigInt *RegisterDTManakopterRequiredBoards();   /* 0x4313B0 (cdecl; ret 0; global 0x72C360) */
+    static CAIConfigInt *RegisterDTManakopterRequiredIron();   /* 0x431410 (cdecl; ret 0; global 0x72C370) */
+
     const void *m_vptr;   /* +0x00: the vtable 0x5C5A14 (set by the constructor) */
     uint8_t     m_valid;  /* +0x04: the CConfigVar base flags */
     uint8_t     m_flag5, m_flag6, m_flag7;
@@ -39,10 +49,18 @@ static_assert(sizeof(game::ai::config::CAIConfigInt) == 0x0C, "CAIConfigInt layo
 
 /* hook entry points (the rebuilt code of CAIConfigInt.cpp; thiscall, with the stack arguments of each slot) */
 game::ai::config::CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_Construct(game::ai::config::CAIConfigInt *self, const char *key, int32_t value);
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTCostShaman(); /* 0x50A360 (cdecl; ret 0; eax = the object) */
 int32_t CC_THISCALL S4R_CAIConfigInt_GetValue(game::ai::config::CAIConfigInt *self);
 float CC_THISCALL S4R_CAIConfigInt_GetFloat(game::ai::config::CAIConfigInt *self);
 void CC_THISCALL S4R_CAIConfigInt_SetFromFloat(game::ai::config::CAIConfigInt *self, float value);
 void CC_THISCALL S4R_CAIConfigInt_SetValue(game::ai::config::CAIConfigInt *self, int32_t value);
 game::ai::config::CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(game::ai::config::CAIConfigInt *self, int32_t flags);
+
+/* cdecl, no arguments; ret 0; eax = the object */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostRot();        /* 0x459980 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostTeleport();   /* 0x4599E0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManaCostEnslave();    /* 0x459A40 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards();   /* 0x4313B0 */
+game::ai::config::CAIConfigInt *CC_CDECL S4R_CAIConfigInt_RegisterDTManakopterRequiredIron();   /* 0x431410 */
 
 #endif

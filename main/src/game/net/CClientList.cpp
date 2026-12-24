@@ -209,3 +209,17 @@ bool CC_THISCALL S4R_CClientList_AllFlagged(const CClientList *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x573450 (thiscall, one argument: the index; ret 4; returns eax): the address field (+8) of the client at index. The clients are
+   0x20 bytes each; the original reads first[index] without a bounds test. */
+unsigned CClientList::AddressAt(unsigned index) const
+{
+    return first[index].address;
+}
+
+unsigned CC_THISCALL S4R_CClientList_AddressAt(const CClientList *self, unsigned index)
+{
+    const unsigned result = self->AddressAt(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

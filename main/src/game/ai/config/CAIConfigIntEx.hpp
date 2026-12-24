@@ -37,6 +37,13 @@ public:
     static game::ai::config::CAIConfigIntEx *RegisterAttackChancePartial();
     /* 0x0050EE00 (cdecl, no arguments; ret 0; eax = the object): the registration of "AttackThresholdPartial" at 0x00805EE0u */
     static game::ai::config::CAIConfigIntEx *RegisterAttackThresholdPartial();
+    /* 0x0050F3F0 (cdecl, no arguments; ret 0; eax = the object): the registration of "DTAttackCheckDelay" (value 0xA, third 5,
+       fourth 1) at the global 0x00805F10u */
+    static game::ai::config::CAIConfigIntEx *RegisterDTAttackCheckDelay();
+    /* 0x0050ED60 (cdecl, no arguments; ret 0; eax = the object): the registration of "AttackDelay" at the global 0x00806F28u */
+    static game::ai::config::CAIConfigIntEx *RegisterAttackDelay();
+    /* 0x0050F3A0 (cdecl, no arguments; ret 0; eax = the object): the registration of "DTManakopterLimit" at 0x00806CD8u */
+    static game::ai::config::CAIConfigIntEx *RegisterDTManakopterLimit();
 
     const void *m_vptr;   /* +0x00: the vtable 0x5F6F4C (set by the constructor, not read) */
     uint8_t     m_flags[4]; /* +0x04: the CConfigVar flag bytes (not read yet) */
@@ -61,5 +68,8 @@ game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopt
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackMode(); /* 0x0050EC70 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackChancePartial(); /* 0x0050EDB0 (cdecl; ret 0; eax = the object) */
 game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackThresholdPartial(); /* 0x0050EE00 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay(); /* 0x0050F3F0 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterAttackDelay(); /* 0x0050ED60 (cdecl; ret 0; eax = the object) */
+game::ai::config::CAIConfigIntEx *CC_CDECL S4R_CAIConfigIntEx_RegisterDTManakopterLimit(); /* 0x0050F3A0 (cdecl; ret 0; eax = the object) */
 
 #endif

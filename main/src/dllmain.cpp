@@ -528,6 +528,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptArgChecks.hpp"
 #include "util/BoundedCopy.hpp"
 #include "game/CLineList.hpp"
+#include "game/RaceName.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -5930,6 +5931,20 @@ static const hooks::Hook kHooks[] = {
     {0x0058AC70, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_TextLineReader_ReadHex, "TextLineReader::ReadHex (0x58AC70; thiscall; ret 4; name guess)"},
     {0x0058AD00, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_TextLineReader_NextCharIs, "TextLineReader::NextCharIs (guess; 0x58AD00; thiscall; ret 4)"},
     {0x0058AFD0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_TextLineReader_Init, "TextLineReader::Init (guess; 0x58AFD0; thiscall; ret 8)"},
+    /* wave: tenth wave */
+    {0x004313B0, {0x6A, 0x05, 0x68, 0xB0, 0x8D}, (void *)S4R_CAIConfigInt_RegisterDTManakopterRequiredBoards, "game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredBoards (0x4313B0; cdecl; static registration)"},
+    {0x00431410, {0x6A, 0x05, 0x68, 0xCC, 0x8D}, (void *)S4R_CAIConfigInt_RegisterDTManakopterRequiredIron, "game::ai::config::CAIConfigInt::RegisterDTManakopterRequiredIron (0x431410; cdecl; static registration)"},
+    {0x00459980, {0x6A, 0x05, 0x68, 0xC8, 0xBE}, (void *)S4R_CAIConfigInt_RegisterDTManaCostRot, "game::ai::config::CAIConfigInt::RegisterDTManaCostRot (0x459980; cdecl; ret 0; eax = object)"},
+    {0x004599E0, {0x6A, 0x05, 0x68, 0xD8, 0xBE}, (void *)S4R_CAIConfigInt_RegisterDTManaCostTeleport, "game::ai::config::CAIConfigInt::RegisterDTManaCostTeleport (0x4599E0; cdecl; ret 0; eax = object)"},
+    {0x00459A40, {0x6A, 0x05, 0x68, 0xEC, 0xBE}, (void *)S4R_CAIConfigInt_RegisterDTManaCostEnslave, "game::ai::config::CAIConfigInt::RegisterDTManaCostEnslave (0x459A40; cdecl; ret 0; eax = object)"},
+    {0x0047DAB0, {0x56, 0x8B, 0x71, 0x0C, 0x68}, (void *)S4R_CGameScriptManager_CallNewGame, "game::script::CGameScriptManager::CallNewGame (0x47DAB0; thiscall; ret 0)"},
+    {0x004F3100, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_RaceName_Of, "game::RaceName::Of (0x4F3100; cdecl; one stack argument; plain ret; returns the name or <INVALID>)"},
+    {0x0050A360, {0x6A, 0x0A, 0x68, 0x2C, 0xED}, (void *)S4R_CAIConfigInt_RegisterDTCostShaman, "game::ai::config::CAIConfigInt::RegisterDTCostShaman (0x50A360; cdecl; ret 0)"},
+    {0x0050ED60, {0x6A, 0x1E, 0x6A, 0x2D, 0x6A}, (void *)S4R_CAIConfigIntEx_RegisterAttackDelay, "game::ai::config::CAIConfigIntEx::RegisterAttackDelay (0x50ED60; cdecl; ret 0)"},
+    {0x0050F3A0, {0x6A, 0x01, 0x6A, 0x01, 0x6A}, (void *)S4R_CAIConfigIntEx_RegisterDTManakopterLimit, "game::ai::config::CAIConfigIntEx::RegisterDTManakopterLimit (0x50F3A0; cdecl; ret 0)"},
+    {0x0050F3F0, {0x6A, 0x01, 0x6A, 0x05, 0x6A}, (void *)S4R_CAIConfigIntEx_RegisterDTAttackCheckDelay, "game::ai::config::CAIConfigIntEx::RegisterDTAttackCheckDelay (0x50F3F0; cdecl; ret 0; eax = object)"},
+    {0x0051EAA0, {0xA1, 0xFC, 0xBD, 0x86, 0x00}, (void *)S4R_TileLinks_ResetFirstFreeToTop, "game::map::TileLinks::ResetFirstFreeToTop (0x51EAA0; cdecl; ret 0; eax = top mark)"},
+    {0x00573450, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CClientList_AddressAt, "game::net::CClientList::AddressAt (0x573450; thiscall; ret 4; returns eax)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
