@@ -244,7 +244,7 @@ void CMineRole::RunWork(game::simulation::ObjectBase *obj)
         const uint8_t *kind = *reinterpret_cast<const uint8_t *const *>(static_cast<const char *>(tableEntry) + 0x2C4);
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(*kind), 0};
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+        target->CallPostEvent(&event);
         ShiftTable1A8(obj, 1);
     } else {
         ShiftTable1A8(obj, 0);

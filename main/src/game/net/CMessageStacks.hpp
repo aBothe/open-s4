@@ -45,6 +45,8 @@ struct CMessageStacks {
     int  SetTimers(int playerCount, uint32_t delay);
 
     CMessageStacks *ScalarDeleting(uint32_t flags); /* 0x57dd60 (ret 4): slot 0; bit 0 of flags deletes the object */
+    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
+    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
     void DestructBody();                         /* 0x57dd80 (ret 0): the vtable, then every stack is destroyed and its pointer cleared */
     void ResetPlayer(int player);                /* 0x57e440 (ret 4): empty the player's stacks */
     void SetPlayerFlag(int player, uint8_t flag); /* 0x57e410 (ret 8): CMessageStack::flag in all channels */

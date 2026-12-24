@@ -37,6 +37,8 @@ struct CClientList {
     /* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603C74, the scalar deleting
        destructor: DestructBody (0x572E60), then game_delete when bit 0 of the flags is set. */
     CClientList *ScalarDeleting(uint8_t flags);
+    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
+    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
     /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set, and true for
        an empty list. The name is a guess: the byte is read as a flag and nothing else is named yet. */
     bool AllFlagged() const;

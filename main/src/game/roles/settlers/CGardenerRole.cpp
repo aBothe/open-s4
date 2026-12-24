@@ -194,7 +194,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
             static_cast<game::simulation::CDecoObject *>(obj)->buildOver == static_cast<game::simulation::BuildOverRule>(0)) {
             int x = obj->pos.X();
             int y = obj->pos.Y();
-            int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+            int result = static_cast<int>(obj->CallGetHealth());
             game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->type, result);
         }
         taskObjectId = 0;
@@ -233,7 +233,7 @@ void CGardenerRole::StateSwitch(game::simulation::ObjectBase *settler)
         if (taskObjectId != 0) {
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
             if (obj != nullptr) {
-                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+                obj->CallSubHealth(1);
                 fields.cellX = -1;
                 fields.cellY = -1;
                 ClearSettlerCellBit20(settler);
@@ -324,7 +324,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const uint16_t type = obj->type;
-                const int mark = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+                const int mark = static_cast<int>(obj->CallGetHealth());
                 game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, type, mark);
             }
             taskObjectId = 0;

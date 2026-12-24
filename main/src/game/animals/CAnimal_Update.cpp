@@ -39,7 +39,7 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */
 game::simulation::DrawRecord *CAnimal::StepAndDraw()
 {
-    ((void(CC_THISCALL *)(void *))VFUNC(this, 30))(this); /* UpdateByState */
+    CallUpdateByState();
     game::simulation::DrawRecord &record = game::simulation::DrawRecord::Instance();
     UPD_RECORD_UPDATE(resources::CGfxManager::Current(), &record, static_cast<int>(gfxJob), static_cast<int8_t>(heading), static_cast<int>(frame));
     record.direction = static_cast<uint8_t>(heading);
@@ -149,8 +149,8 @@ void CAnimal::PlaySoundAtPosition(int sound)
     const game::map::MapPosition at(static_cast<int>(static_cast<unsigned>(pos)));
     int x = at.X();
     int y = at.Y();
-    void *view = game::map::CFogging::Current();
-    if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y) == 0)
+    game::map::CFogging *const view = game::map::CFogging::Current();
+    if (view->CallIsCellVisible(x, y) == 0)
         return;
     field80 = UPD_SOUND_PLAY(resources::CSoundManager::Current(), sound, x, y);
 }

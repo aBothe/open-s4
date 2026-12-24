@@ -32,6 +32,8 @@ struct CMessageStack {
        end of the list and gets a copy of the event at +8 (0x57C0B0); count goes up; the stamp (+0x18) is the time. */
     uint32_t Append(engine::CEvn_Logic *ev);
     CMessageStack *ScalarDeleting(uint32_t flags); /* 0x57d4f0 (ret 4): slot 0; bit 0 of flags deletes the object */
+    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
+    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
     void DestructBody();                           /* 0x57d510: the vtable, all nodes released, the head deleted */
     void Clear(); /* 0x57d720: remove and release all */
     /* 0x57d5e0 (thiscall, one stack argument: out; ret 4; returns out): out gets the first event of the list, whose node is

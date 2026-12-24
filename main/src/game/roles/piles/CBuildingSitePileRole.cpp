@@ -20,7 +20,7 @@ using game::simulation::CObjectList;
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
 /* the pile's virtual slot 15 is ObjectBase::ReturnZero15 (0x40D6F0, ret 0) */
-#define PILE_VT_RETURNZERO15(p) ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 15))(p)
+#define PILE_VT_RETURNZERO15(p) ((p)->CallSlot15())
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 

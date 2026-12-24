@@ -145,7 +145,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
             void *mgr = static_cast<game::simulation::CBuilding *>(obj)->role;
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
             if (settler->HasFlag(ObjectFlags::Bit5))
-                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
+                obj->CallNotifyObjectReleased((int)id);
             targetId = 0;
         }
         void *sector = reinterpret_cast<void **>(game::ecosector::CEcoSectorManager::Instance().slots)[group];
@@ -161,7 +161,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     byte2D = 0;
     if (targetId != 0) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
+        obj->CallNotifyObjectReleased((int)id);
     }
     ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
@@ -195,7 +195,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         return;
     }
     game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
+    obj->CallNotifyObjectReleased((int)settler->id);
     settlerId = settler->id;
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 2, 1);
     reinterpret_cast<game::roles::ISettlerRole *>(this)->ReleaseKind(settler, 3, 1);
@@ -237,7 +237,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
             uint32_t where;
             uint32_t zero1;
         } task = { CARRIER_TASK_VTABLE, CARRIER_TASK_KIND, CARRIER_TASK_SUB, 0, (uint32_t)(((unsigned)cy << 16) + (unsigned)cx), 0 };
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &task);
+        settler->CallPostEvent(&task);
         return;
     }
 }
@@ -394,7 +394,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             uint32_t zero1;
             uint32_t zero2;
         } task = { CARRIER_TASK_VTABLE, 1, 0, targetId, 0, 0 };
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &task);
+        settler->CallPostEvent(&task);
         return;
     }
 
@@ -479,7 +479,7 @@ void CCarrierRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte2C, 1);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
+        obj->CallNotifyObjectReleased((int)settler->id);
         byte2C = 0;
         ReleaseVirtual(settler, -1);
         ReturnToPrevPos(settler);
@@ -826,7 +826,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
             uint32_t entity;
             uint32_t flags;
         } task = { CARRIER_TASK_VTABLE, 1, 0, static_cast<uint32_t>(target), 0, 0 };
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &task);
+        settler->CallPostEvent(&task);
         return;
     }
 

@@ -93,10 +93,31 @@ public:
      * with 0x800; when that condition is false, the table's slot 24 is called with 1 << index. Returns true. */
     bool RemoveWord(uint32_t group, uint32_t index, uint32_t kind);
 
+    /* vtable slot 6 (RemoveWord; thiscall, three stack arguments; ret 0xC; the result is not read by the callers) */
+    void CallRemoveWord(uint32_t group, uint32_t index, uint32_t kind)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(CGroupMgr *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 6))(this, group, index, kind);
+    }
+
+    /* vtable slot 2 (ClearEntries; thiscall, no arguments) */
+    void CallClearEntries() { reinterpret_cast<void (CC_THISCALL *)(CGroupMgr *)>(VFUNC(this, 2))(this); }
+
     /* 0x474900 (vtable slot 7; thiscall, one stack argument (kind), ret 4): the table object at CObjectList[kind] (none: nothing).
      * group = its byte at +0x20 >> 4; mask = its virtual slot 21. For each bit i of the mask from 1 to 10, this object's slot 6 is called
      * with (group, i, kind); then the table's slot 22 is called with 0 */
     void ProcessTable(uint32_t kind);
+
+    /* vtable slot 7 (ProcessTable; thiscall, one stack argument (kind); ret 4) */
+    void CallProcessTable(uint32_t kind) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 7))(this, kind); }
+
+    /* vtable slot 8 (DrainEntry; thiscall, two stack arguments (a, b)) */
+    void CallDrainEntry(uint32_t a, uint32_t b) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 8))(this, a, b); }
+
+    /* vtable slot 5 (AddWord; thiscall, three stack arguments; the caller reads no result) */
+    void CallAddWord(uint32_t group, uint32_t index, uint32_t kind)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 5))(this, group, index, kind);
+    }
 
     /* 0x474970 (vtable slot 8; thiscall, two stack arguments (a, b), ret 8): drains the entry (a, b). While its count at +0x68 is
      * positive, the virtual slot 6 is called with (a, b, the word at entry +0x6A + 2 * count); the count is then lowered by one unless

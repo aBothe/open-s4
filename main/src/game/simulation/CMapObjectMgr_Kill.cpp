@@ -69,8 +69,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */
     if (o->CallReturnZero21()) {
-        void *events = ::CGroupMgr::Current();
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(events, 7))(events, id);
+        ::CGroupMgr::Current()->CallProcessTable(id);
     }
 
     if (attacker > 0) {

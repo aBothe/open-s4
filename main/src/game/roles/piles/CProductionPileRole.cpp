@@ -52,7 +52,7 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TerritoryIndex()[cell];
         unsigned owner = ::game::map::TileRecord::At(id).OwningPlayer();
-        int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        int value = static_cast<int>(pile->CallSlot15());
         game::statistics::CStatistic::Instance().AddToSlot(owner, value, count);
     }
 }

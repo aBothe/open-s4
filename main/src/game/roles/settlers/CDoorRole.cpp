@@ -158,7 +158,7 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
     uint8_t *entry = GoalTable::Entry(kind, settler->type);
 
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
-    unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);
+    unsigned count = settler->CallGetHealth();
     if (count < entry[2]) {
         if (count < CDoorRole::StoredLimit())
             settler->health = (uint8_t)(settler->health + 1);

@@ -424,7 +424,7 @@ void CFogging::CommitFlag4D()
     unknownFlag04 = 0;
     unknownFlag4E = 0;
     unknownFlag4C = unknownFlag4D;
-    ((void(CC_THISCALL *)(void *))VFUNC(this, 4))(this);
+    CallUpdate();
 }
 
 /* 0x51a430 (ret 4) */

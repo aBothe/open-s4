@@ -62,8 +62,8 @@ bool FlyingEntityBuckets::Spawn(int kind, uint32_t lo, uint32_t hi, int owner, u
     Insert(owner, 1, static_cast<uint32_t>(id));
     counts[1 + 2 * owner] += 1;
     if (flag != 0) {
-        void *const ai = game::ai::CAIMain::Current();
-        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))VFUNC(ai, 11))(ai, 0x14, owner, id, 0);
+        game::ai::CAIMain *const ai = game::ai::CAIMain::Current();
+        ai->CallEvent(0x14, owner, id, 0);
     }
     return true;
 }

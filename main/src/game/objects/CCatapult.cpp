@@ -269,7 +269,7 @@ uint32_t game::simulation::CCatapult::FindTargetInRange()
 
     if (hit->type == 1) {
         static_cast<game::simulation::CPile *>(obj)->AddEntry(static_cast<int>(hit->id), 1, 2);
-        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 41))(this, static_cast<uint32_t>(hit->id));
+        AppendOwnIdNode(static_cast<uint32_t>(hit->id));
     }
     const int32_t divisor = CallConstantFour();
     const int32_t quotient = limit / divisor;

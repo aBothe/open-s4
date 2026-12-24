@@ -190,7 +190,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Step(game::simulation::Objec
             const uint8_t dataByte = (*reinterpret_cast<const uint8_t *const *>(entry + 0x2C4))[i];   /* +0x2C4: a pointer to the values */
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 4, 0, 0, dataByte, field17E};
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+            target->CallPostEvent(&event);
             CallSlot18(obj, 1);
             return;
         }

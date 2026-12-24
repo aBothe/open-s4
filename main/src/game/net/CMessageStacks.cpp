@@ -340,7 +340,7 @@ void CMessageStacks::DestructBody()
         for (int pl = 0; pl < players; pl++) {
             CMessageStack **slot = At(ch, pl);
             if (*slot) {
-                ((void (CC_THISCALL *)(void *, uint32_t))VFUNC((void *)*slot, 0))((void *)*slot, 1);
+                (*slot)->CallScalarDeleting(1);
                 *slot = NULL;
             }
         }

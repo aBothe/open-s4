@@ -55,7 +55,7 @@ void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
     unsigned id = pile->word52;
     game::simulation::ObjectBase *building = CObjectList::Instance()[id];
     if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
-        int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        int value = static_cast<int>(pile->CallSlot15());
         static_cast<game::simulation::CBuilding *>(building)->ReleaseToRole(static_cast<uint32_t>(value));
     }
 }
@@ -84,7 +84,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
             return;
         void *target = PileTargetOf(index);
         unsigned word52 = pile->word52;
-        int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+        int value = static_cast<int>(pile->CallSlot15());
         static_cast<game::ecosector::CEcoSector *>(target)->PushToKindQueue(word52, static_cast<uint32_t>(value));
     }
     pile->RegisterForLogicUpdate(0x1F);

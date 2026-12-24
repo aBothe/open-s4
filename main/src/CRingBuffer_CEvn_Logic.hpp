@@ -50,6 +50,8 @@ public:
     void CallSaveHead() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
     uint32_t CallSavedHeadIsNotTail() { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this); }
     void *CallTakeSavedEntry() { return reinterpret_cast<void *(CC_THISCALL *)(void *)>(VFUNC(this, 6))(this); }
+    /* vtable slot 1 (thiscall, the source entry as its one argument; ret 4: the eax, the callers keep its low byte) */
+    uint32_t CallPutTailEntry(const void *source) { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, const void *)>(VFUNC(this, 1))(this, source); }
 
     void    *vtable;     /* +0x00: the vtable (0x5DC41C; stored by the deleting destructor) */
     uint32_t capacity;   /* +0x04: the number of entries; the divisor of the head's wrap (0x4E7340) */

@@ -515,15 +515,15 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
         result = true;
         checkAllOut = true;
     } else {
-        void *obj = game::ai::CAIMain::Current();
-        if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(obj, 4))(obj)) {
+        game::ai::CAIMain *obj = game::ai::CAIMain::Current();
+        if (!obj->CallIsActive()) {
             checkAllOut = true;
         } else {
             const int n = game::CPlayerManager::NumPlayers();
             sendAllOut = true;
             for (int i = 1; i <= n; i++) {
                 obj = game::ai::CAIMain::Current(); /* read again for every call, as the original */
-                if (reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(obj, 10))(obj, i))
+                if (obj->CallHasPlayer(i))
                     continue;
                 if (((static_cast<uint32_t>(*PlayerRecord(static_cast<uint32_t>(i))) - 1u) & 1u) == 0) {
                     checkAllOut = true; /* the flag is odd */

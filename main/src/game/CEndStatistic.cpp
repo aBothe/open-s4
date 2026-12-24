@@ -28,6 +28,20 @@
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
+#include "io/stream/CMemStream.hpp"
+
+#define STREAM_READ(stream, buf, count) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
+#define STREAM_READ_INDEX(stream, min, max) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadIndex((min), (max)))
+#define STREAM_READ_DWORD_EXPECT(stream, value) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect((value)))
+#define STREAM_WRITE(stream, buf, count) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes((buf), (count)))
+#define STREAM_WRITE_DWORD(stream, value) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword((value)))
+#define STREAM_WRITE_TAG(stream, tag) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag((tag)))
 using game::CEndStatistic;
 using game::statistics::CStatistic;
 using game::CGameSettings;
@@ -186,20 +200,20 @@ int CC_THISCALL S4R_CEndStatistic_GameTime(CEndStatistic *self) { return self->G
 void CC_STDCALL S4R_CStatistic_Load(CStatistic *self, void *stream)
 {
     self->Reset();
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBB9Bu);
-    uint32_t version = ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(stream, 1))(stream, 3, 4);
+    STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBB9Bu);
+    uint32_t version = STREAM_READ_INDEX(stream, 3, 4);
     uint32_t recordSize;
     if (version == 3)
         recordSize = 0x1124;
     else
-        recordSize = ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(stream, 1))(stream, 0, 0x1128);
+        recordSize = STREAM_READ_INDEX(stream, 0, 0x1128);
     char *block = reinterpret_cast<char *>(self) + 4;
     for (int p = 0; p < 9; p++) {
-        ((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(stream, 0))(stream, block, recordSize);
+        STREAM_READ(stream, block, recordSize);
         block += 0x1128;
     }
     if (version >= 4)
-        ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBBFBu);
+        STREAM_READ_DWORD_EXPECT(stream, 0x2D6EBBFBu);
     S4R_NO_TAIL_JUMP();
 }
 
@@ -209,10 +223,10 @@ void CC_STDCALL S4R_CStatistic_Load(CStatistic *self, void *stream)
 void CC_STDCALL S4R_CStatistic_Save(CStatistic *self, void *stream)
 {
     S4R_Statistic_Update(reinterpret_cast<char *>(self));
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBB9Bu);
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, 4);
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 5))(stream, 0x1128);
-    ((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(stream, 4))(stream, reinterpret_cast<char *>(self) + 4, 0x9A68);
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBBFBu);
+    STREAM_WRITE_TAG(stream, 0x2D6EBB9Bu);
+    STREAM_WRITE_DWORD(stream, 4);
+    STREAM_WRITE_DWORD(stream, 0x1128);
+    STREAM_WRITE(stream, reinterpret_cast<char *>(self) + 4, 0x9A68);
+    STREAM_WRITE_TAG(stream, 0x2D6EBBFBu);
     S4R_NO_TAIL_JUMP();
 }

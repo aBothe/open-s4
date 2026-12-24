@@ -124,6 +124,17 @@ public:
     uint32_t CallPostEvent(void *event) { return reinterpret_cast<uint32_t (CC_THISCALL *)(ObjectBase *, void *)>(VFUNC(this, 20))(this, event); }
     unsigned CallReturnZero21() { return reinterpret_cast<unsigned (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 21))(this); }
 
+    /* the settler's slots (the vtable of CSettler, 0x5C8238), called by the roles on a settler: slot 6 AddHealthCapped (thiscall,
+       one argument; ret 4), slot 13 SetPosAndRegister (ret 4), slot 14 UnregisterAndHold (ret 0), slot 28 SetGoal (thiscall, two
+       arguments: the goal result, the word; ret 8). Named Call<Name> where the rebuilt body of the same name is a CSettler method. */
+    void CallAddHealthCapped(int32_t amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int32_t)>(VFUNC(this, 6))(this, amount); }
+    void CallSetPosAndRegister(int32_t value) { SetPosAndRegister(value); }
+    void CallUnregisterAndHold() { UnregisterAndHold(); }
+    /* vtable slot 16 (the release notification of an object: NoOp4b in ObjectBase, NotifyObjectReleased in the vehicles;
+       thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
+    void CallNotifyObjectReleased(int id) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 16))(this, id); }
+    void CallSetGoal(int goal, unsigned word) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int, unsigned)>(VFUNC(this, 28))(this, goal, word); }
+
     /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
        the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.
        True when the last handler left bit 31 clear; false when there was no event. The vector is at +0x34 in MovingEntity

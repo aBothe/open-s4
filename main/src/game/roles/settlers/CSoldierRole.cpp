@@ -580,7 +580,7 @@ void game::roles::settlers::CSoldierRole::SetTargetGoal(game::simulation::Object
     uint8_t *entry = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(field60));
     const uint16_t word = game::roles::GoalTable::Word(entry, 0);
     const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), settler->Race(), word);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, word);
+    settler->CallSetGoal(lookup, word);
     settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
 
     if (target->type != 0x18)
@@ -770,7 +770,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             const uint16_t word = EntryGoalWord(entry);
             const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                               settler->Race(), word);
-            ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
+            settler->CallSetGoal(lookup, word);
             if (static_cast<int32_t>(settler->Player()) == game::CPlayerManager::LocalPlayer())
                 reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
@@ -784,7 +784,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         const uint16_t typeWord = settler->type;
         const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), typeWord);
-        ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, typeWord);
+        settler->CallSetGoal(lookup, typeWord);
         return;
     }
 
@@ -825,7 +825,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
         const uint16_t word = EntryGoalWord(entry);
         const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(),
                                                           settler->Race(), word);
-        ((void (CC_THISCALL *)(void *, int, uint32_t))VFUNC(settler, 28))(settler, lookup, word);
+        settler->CallSetGoal(lookup, word);
         settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
         ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 28))(obj, settler->id);
         return;

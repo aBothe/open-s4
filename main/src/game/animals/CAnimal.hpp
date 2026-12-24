@@ -63,6 +63,8 @@ public:
     void LogicUpdate();
     /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound and sub-state update (CAnimal_Update.cpp) */
     void UpdateByState();
+    /* vtable slot 30 (thiscall, no arguments; ret 0): UpdateByState through the vtable */
+    void CallUpdateByState() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 30))(this); }
     /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
     void StepMoveByRemainder();
     void StepSoundRoll();

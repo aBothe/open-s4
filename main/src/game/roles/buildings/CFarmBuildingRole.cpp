@@ -100,7 +100,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), field10};
-            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t, 20))(t, &event);
+            t->CallPostEvent(&event);
             CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
             break;
         }
@@ -130,7 +130,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
         pile->AddFlag(ObjectFlags::Visible);
         game::simulation::ObjectBase *t2 = CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helperResult), field10};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(t2, 20))(t2, &event);
+        t2->CallPostEvent(&event);
         CallSlot18(static_cast<int>(reinterpret_cast<uintptr_t>(obj)), 1);
         break;
     }

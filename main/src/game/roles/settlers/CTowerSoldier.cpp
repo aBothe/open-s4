@@ -354,7 +354,7 @@ static const uint8_t kEventCase[19] = {0, 3, 0, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3,
 static void SendGoalToSettler(game::simulation::ObjectBase *settler, game::RaceKind kind, int word)
 {
     const int goal = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), kind, word);
-    ((void(CC_THISCALL *)(void *, int, int))VFUNC(settler, 28))(settler, goal, word);
+    settler->CallSetGoal(goal, word);
 }
 
 /* 0x45F030 (virtual slot 14). See the header. The three cases and the default; the tail (0x45F0D3) is shared by the
@@ -455,7 +455,7 @@ void CTowerSoldier::ReleaseStep(game::simulation::ObjectBase *settler)
     game::tasks::EntityTaskNode *next = record->sentinel;
     if (mover.task == next)
         mover.task = (record != 0) ? next->next : 0;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+    ISettlerRole::LogicStep(settler);
 }
 
 /* 0x45EA90 (virtual slot 5; thiscall, one argument; ret 4; returns the walk). The same as CSlaveRole::CreateWalk. */
@@ -482,7 +482,7 @@ void CTowerSoldier::WalkOrNotify(game::simulation::ObjectBase *settler)
 {
     const game::map::MapPosition pos(static_cast<int>(MovingOf(settler).pos));
     if (FindWalkerTarget(settler, pos))
-        ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
+        ISettlerRole::ReleaseStep(settler);
     else
         NotifyTargetRole(settler);
 }

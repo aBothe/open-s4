@@ -937,8 +937,6 @@ bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *se
    _mbscmp (MSVCRT, cdecl, IAT 0x5C16E4). closesocket, bind, socket, setsockopt, getsockname are defined above */
 #define S4R_WINSOCK_gethostname   ((int (CC_STDCALL *)(char *, int))IAT_PTR(0x00A32474))
 #define S4R_WINSOCK_gethostbyname ((uint8_t *(CC_STDCALL *)(const char *))IAT_PTR(0x00A31C14))
-/* vtable slot 11 (0x2C): an address to its text. The original calls it through the vtable, so the rebuild does too */
-#define S4R_SN_SLOT11_TEXT(self, addr) ((const char *(CC_THISCALL *)(void *, uint32_t))VFUNC((self), 11))((self), (addr))
 
 /* 0x57F520 (vtable slot 24; thiscall, no stack argument; plain ret; returns bool; the name is a guess). Creates a temporary
    UDP socket, reads the host name and its addresses, and appends one node per address to the list at +8 (count at +0xC),
@@ -983,14 +981,14 @@ bool CSimpleNet::CollectLocalAddresses()
         record[0xA0] = 1;
 
         /* the text is copied with its terminator into record+4 */
-        const char *const text = S4R_SN_SLOT11_TEXT(this, ip);
+        const char *const text = CallStoreAddressAndConvert(ip);
         uint32_t n = 0;
         while (text[n] != 0)
             ++n;
         __builtin_memcpy(record + 4, text, n + 1);
 
         /* the original converts the address a second time for the trace */
-        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x00664F9C), S4R_SN_SLOT11_TEXT(this, ip)); /* Found local IP %s! */
+        BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x00664F9C), CallStoreAddressAndConvert(ip)); /* Found local IP %s! */
         if (record[0xA0] == 0 || ip == 0 ||
             crt_mbscmp(reinterpret_cast<const char *>(record + 4), reinterpret_cast<const char *>(0x00664F90)) == 0)
             continue; /* "127.0.0.1" is not listed */
@@ -1070,7 +1068,7 @@ bool CSimpleNet::OpenSockets()
         }
 
         const uint16_t portHost = S4R_WINSOCK_htons(senderAddr.port);
-        const char *const text = S4R_SN_SLOT11_TEXT(this, senderAddr.address);
+        const char *const text = CallStoreAddressAndConvert(senderAddr.address);
         BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x00665170), count, text, static_cast<int>(portHost));
         receiverCount = count + 1;
     }
@@ -1106,7 +1104,7 @@ bool CSimpleNet::OpenSockets()
     const uint16_t namePort = *reinterpret_cast<uint16_t *>(name + 2);
     const uint32_t nameAddr = *reinterpret_cast<uint32_t *>(name + 4);
     const uint16_t namePortHost = S4R_WINSOCK_htons(namePort);
-    const char *const text = S4R_SN_SLOT11_TEXT(this, nameAddr);
+    const char *const text = CallStoreAddressAndConvert(nameAddr);
     BBSupportTracePrintF(1, reinterpret_cast<const char *>(0x0066503C), text, static_cast<int>(namePortHost));
     return messageFlag == 0;
 }

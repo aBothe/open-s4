@@ -345,7 +345,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     ev.data0 = 0;
     ev.data1 = table[index];
     ev.data2 = 0;
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &ev);
+    target->CallPostEvent(&ev);
     ev.vtbl = reinterpret_cast<void *>(0x005C2524u); /* the original stores the vtable again before the next call */
     CallSlot18(obj, 1);
 }

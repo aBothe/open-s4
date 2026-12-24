@@ -27,6 +27,8 @@ public:
     /* the icon layer map: a pointer at 0x681CEC to the TSparseMapU8 of the icon lists (the icon code and the save and the release
      * read it; the release clears it). A reference, because the game stores the pointer. */
     static TSparseMapU8 *&IconLayer() { return *reinterpret_cast<TSparseMapU8 **>(0x00681CEC); }
+    /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4) */
+    void CallScalarDeleting(int flags) { reinterpret_cast<void (CC_THISCALL *)(void *, int)>(VFUNC(this, 2))(this, flags); }
     /* the init guard of the node pool used by FreeNode and the icon code (bit 0 set once the pool is initialised) */
     static uint8_t &NodePoolInitGuard() { return *reinterpret_cast<uint8_t *>(0x00A340FC); }
     /* the init guard of the node pool used by SparsePool and the line drawer (bit 0 set once the pool is initialised) */

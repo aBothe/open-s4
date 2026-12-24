@@ -43,7 +43,7 @@ void CAnimal::Move(unsigned arg)
 
     void *walker = this->walker;
     bool free = ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 5))(walker, (int)newCell) != 0;
-    if (!free || ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 6))(walker, (int)newCell) == 0) {
+    if (!free || static_cast<uint8_t>(static_cast<game::movement::CWalking *>(walker)->CallCellClosed((int)newCell)) == 0) {
         byte74 = (uint8_t)(arg | 0x88);
         return;
     }

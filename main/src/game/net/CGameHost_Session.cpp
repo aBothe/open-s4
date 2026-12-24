@@ -14,6 +14,7 @@
 #include "game/net/CNet_Event.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "game/CGameSettings.hpp"
 
 /* 0x575100 (thiscall on the host, no arguments; ret 0; not rebuilt): the send step of the poll, before the engine check */
@@ -189,9 +190,9 @@ CGameHost *CGameHost::Construct(bool async)
             refusesStart = 1;
             return this;
         }
-        if (((bool (CC_THISCALL *)(void *))VFUNC(engine, 1))(engine)) {
+        if (static_cast<game::net::CSimpleNet *>(engine)->CallReturnByteCC()) {
             MsvcString text;
-            MsvcString *const r = ((MsvcString *(CC_THISCALL *)(void *, MsvcString *))VFUNC(engine, 2))(engine, &text);
+            MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);
             BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x00661A20),
                                  r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
             text.Free();
@@ -215,9 +216,9 @@ bool CGameHost::Poll()
     if (!isHost && !b09)
         return true;
     SendPacketsStep(this);
-    if (!((bool (CC_THISCALL *)(void *))VFUNC(engine, 5))(engine)) {
+    if (!static_cast<game::net::CSimpleNet *>(engine)->CallPollNodes()) {
         MsvcString text;
-        MsvcString *const r = ((MsvcString *(CC_THISCALL *)(void *, MsvcString *))VFUNC(engine, 2))(engine, &text);
+        MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);
         S4R_Trace(reinterpret_cast<const char *>(0x00661A20), r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
         text.Free();
     }
@@ -227,7 +228,7 @@ bool CGameHost::Poll()
             const unsigned addr = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
             if (!addr)
                 continue;
-            if (((bool (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 15))(engine, addr))
+            if (static_cast<game::net::CSimpleNet *>(engine)->CallIsListedOrCurrent(addr))
                 continue;
             const int32_t samples = syncSamples[i];
             if (samples <= 0x14)
@@ -246,8 +247,7 @@ bool CGameHost::Poll()
                 *reinterpret_cast<uint16_t *>(buf) = 0x40F;
                 __builtin_memcpy(buf + 2, &ev, 0x20);
                 const unsigned to = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
-                ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, to, 0xC21, buf,
-                                                                                                             0x22, 0, 1);
+                static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(to, 0xC21, buf, 0x22, 0, 1);
                 const char *const name = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(
                     engine, static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]));
                 S4R_Trace(reinterpret_cast<const char *>(verdict == 0 ? 0x00661BD4 : 0x00661BA4), i, name);
@@ -438,7 +438,7 @@ int32_t CGameHost::FindLocalSlot()
         return -1;
     for (int32_t i = 0;;) {
         const unsigned addr = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
-        if (((bool(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 15))(engine, addr))
+        if (static_cast<game::net::CSimpleNet *>(engine)->CallIsListedOrCurrent(addr))
             return i;
         ++i;
         if (i >= game::CGameSettings::Current()->m_playerCount)
@@ -465,8 +465,7 @@ void CGameHost::SendToEachClient(int32_t kind, const void *payload, uint32_t pay
     const uint32_t flag = (kind == 0x41F || kind == 3 || kind == 0x410) ? 0u : 1u;
     for (int32_t i = 0; i < clients->Count(); ++i) {
         const unsigned address = clients->AddressAt(i);
-        ((void(CC_THISCALL *)(void *, unsigned, int, const void *, uint32_t, uint32_t, uint32_t))VFUNC(engine, 8))(
-            engine, address, 0xC21, message, size, sendMode, flag);
+        static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(address, 0xC21, message, size, sendMode, flag);
     }
 }
 
@@ -485,8 +484,7 @@ void CGameHost::SendLobbyPing()
     __builtin_memcpy(message + 2, &time, sizeof(time));
     for (int32_t i = 0; i < clients->Count(); ++i) {
         const unsigned address = clients->AddressAt(i);
-        ((void(CC_THISCALL *)(void *, unsigned, int, const void *, uint32_t, uint32_t, uint32_t))VFUNC(engine, 8))(
-            engine, address, 0xC21, message, sizeof(message), 0, 1);
+        static_cast<game::net::CSimpleNet *>(engine)->CallSendPacket(address, 0xC21, message, sizeof(message), 0, 1);
     }
     unk24 = Now();
 }
@@ -512,9 +510,9 @@ void CGameHost::CheckLobbyTimeouts()
         if (c->f0c + GAME_VAR(uint32_t, 0x00A31BB0) >= now)
             continue;
         const unsigned address = c->address;
-        const char    *name    = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, address);
+        const char    *name    = static_cast<game::net::CSimpleNet *>(engine)->CallStoreAddressAndConvert(address);
         S4R_Trace(reinterpret_cast<const char *>(0x00661C04), i, name);
-        ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, address);
+        static_cast<game::net::CSimpleNet *>(engine)->CallRemoveMessagesForAddress(address);
         S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
         clients->Remove(address);
         count   = clients->Count();

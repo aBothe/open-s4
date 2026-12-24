@@ -287,29 +287,29 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
 {
     switch (state) {
     case 2: /* 0x45A513 */
-        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
+        if (CallSpiralStep(target) != 0) {
             game::tasks::EntityTaskList *record = MovingOf(target).taskList;
             if (record != nullptr) {
                 MovingOf(target).task = record->sentinel->next;
             } else {
                 MovingOf(target).task = nullptr;
             }
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, target);
+            ISettlerRole::LogicStep(target);
         } else {
             target->RegisterForLogicUpdate(0x1F);
         }
         return;
     case 6: /* 0x45A4FE */
         MovingOf(target).stepRemaining = 0;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, target);
+        CallBaseStepBody(target);
         return;
     case 16: /* 0x45A4BB */
         ReleaseCellFlag();
-        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
+        if (CallSpiralStep(target) != 0) {
             MovingOf(target).task = MovingOf(target).task->next;
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
+            ISettlerRole::ReleaseStep(target);
         } else {
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
+            ISettlerRole::ReleaseStep(target);
             target->RegisterForLogicUpdate(1);
         }
         return;
@@ -351,7 +351,7 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
     game::tasks::EntityTaskNode *next = record->sentinel;
     if (mover.task == next)
         mover.task = (record != 0) ? next->next : 0;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+    ISettlerRole::LogicStep(settler);
 }
 
 /* the states of the logic step (slot 10): the switch on the role's state (+0x04) and the values it writes */
@@ -477,7 +477,7 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 {
     state = SLAVE_STATE_AFTER_WALK;
     MovingOf(settler).action = game::EntityAction::Walk;
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, settler);
+    CallBaseStepBody(settler);
 }
 
 /* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
@@ -695,14 +695,14 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
 
     case 5: /* 0x45AB44: the gather. A called settler (state 0x11) that slot 33 accepts takes its cursor and runs slot 10. */
         if (state == SLAVE_STATE_CALLED &&
-            ((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, settler) != 0) {
+            CallSpiralStep(settler) != 0) {
             game::tasks::EntityTaskList *record = MovingOf(settler).taskList;
             if (record != nullptr) {
                 MovingOf(settler).task = record->sentinel->next;
             } else {
                 MovingOf(settler).task = nullptr;
             }
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+            ISettlerRole::LogicStep(settler);
         }
         settler->RegisterForLogicUpdate(SLAVE_TICKS_IDLE);
         break;

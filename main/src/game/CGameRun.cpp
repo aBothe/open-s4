@@ -375,7 +375,7 @@ void CC_CDECL S4R_UpdateCamera()
     game::CCameraFollow::ViewCellX() = obj->pos.X();
     game::CCameraFollow::ViewCellY() = obj->pos.Y();
     pos          = obj->pos;
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), pos.X(), pos.Y())) {
+    if (!::game::map::CFogging::Current()->CallIsCellVisible(pos.X(), pos.Y())) {
         /* the cell is not visible: stop following */
         game::CCameraFollow::ViewCellX() = obj->pos.X();
         game::CCameraFollow::ViewCellY() = obj->pos.Y();

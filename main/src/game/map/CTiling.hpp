@@ -371,12 +371,22 @@ public:
        five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
     static void ResetTables();
 
+    /* vtable slot 1 (ResetTables; thiscall, no arguments; ret 0) */
+    void CallResetTables() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this); }
+
     /* 0x5225B0 (thiscall, seven stack arguments; ret 0x1C; vtable slot 0): calls slot 1 of this (ResetTables), Setup with the
        width, cells, flags and extra; stores table124 at 0x9A4124 and table128 at 0x9A4128 and sets the flag byte of each cell of
        the width x width grid that has the byte at 4*i+1 of 0x9A413C at most 8 (the flag bit 1 at 0x9A4140 + i); SetBorderFlags;
        slot 2 of the fog object with (cells, extra); CShipRegistry::Begin(table128); BuildBlocks; the original 0x520720; the
        sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
     void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
+
+    /* vtable slot 0 (Init; thiscall, seven stack arguments; ret 0x1C) */
+    void CallInit(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, void *, void *, void *, void *, void *, uint32_t)>(VFUNC(this, 0))(
+            this, width, cells, flags, table124, table128, extra, sectorFlag);
+    }
 
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and
        the animal manager scales its animal cap with it, hence the name (a guess from those two uses) */

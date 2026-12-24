@@ -8,6 +8,7 @@
 #include "CLogicRingBuffer.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
 #include "BBSupportImports.h"
+#include "io/stream/CMemStream.hpp"
 
 /* the slot types of the ring (thiscall, no arguments) and of the stream and entry calls (stdcall, as the original pushes the
    arguments and does not clean up) */
@@ -39,7 +40,7 @@ uint32_t CLogicRingBuffer::DrainSaved(void *stream)
             last = ring->CallSavedHeadIsNotTail();
         } while (static_cast<uint8_t>(last) != 0);
     }
-    reinterpret_cast<StreamCountFn>(VFUNC(stream, 5))(stream, count);
+    reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword(count);
     ring->CallSaveHead();
     last = ring->CallSavedHeadIsNotTail();
     if (static_cast<uint8_t>(last) != 0) {
@@ -68,10 +69,10 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
     *reinterpret_cast<uint32_t *>(scratch + 0x10) = first;
 
     /* the stream's slot 2 (stdcall, the stream as its one argument: the ecx of the original is the vtable and is not read) */
-    const uint32_t count = reinterpret_cast<uint32_t(CC_STDCALL *)(void *)>(VFUNC(stream, 2))(stream);
+    const uint32_t count = reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDword();
     for (uint32_t i = 0; i < count; ++i) {
         /* slot 1 of this (thiscall, the scratch as its one argument; the answer is al) */
-        const uint8_t wrote = static_cast<uint8_t>(reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(VFUNC(this, 1))(this, scratch));
+        const uint8_t wrote = static_cast<uint8_t>(reinterpret_cast<CRingBuffer_CEvn_Logic *>(this)->CallPutTailEntry(scratch));
         if (wrote == 0) {
             BBSupportTracePrint(3, reinterpret_cast<const char *>(0x006549F0u));
             BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x006549D8u), static_cast<unsigned>(i));

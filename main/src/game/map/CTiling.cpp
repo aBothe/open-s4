@@ -304,8 +304,7 @@ void game::map::CTiling::ResetTables()
         return;
     IsActive() = 0;
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
-    reinterpret_cast<Fn>(VFUNC(fog, 3))(fog);
+    fog->CallReset();
     game::movement::ship::CShipRegistry::CleanUp();
     GAME_VAR(uint32_t, kTileIdGrids) = 0;
     GAME_VAR(uint32_t, (kTileIdGrids + 4)) = 0;
@@ -324,8 +323,7 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
    the flag table at 0x9A4140 one byte per cell. */
 void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
 {
-    typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
-    reinterpret_cast<ResetFn>(VFUNC(this, 1))(this);
+    CallResetTables();
     Setup(width, cells, flags, extra);
     GAME_VAR(void *, kTileIdGrids) = table124;
     GAME_VAR(void *, (kTileIdGrids + 4)) = table128;
@@ -338,8 +336,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     }
     SetBorderFlags();
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    typedef void(CC_THISCALL * FogFn)(game::map::CFogging *, void *, void *);
-    reinterpret_cast<FogFn>(VFUNC(fog, 2))(fog, cells, extra);
+    fog->CallAttachGrid(cells, extra);
     game::movement::ship::CShipRegistry::Begin(static_cast<uint16_t *>(table128));
     BuildBlocks();
     BuildTileNeighbourLists();
@@ -362,8 +359,7 @@ void game::map::CTiling::Tick()
     if (IsActive() != 0)
         CompactWordPool(0x10);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
-    reinterpret_cast<Fn>(VFUNC(fog, 5))(fog);
+    fog->CallSwitchMode();
 }
 
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
@@ -1631,10 +1627,8 @@ void game::map::CTiling::ReinitFromGlobals(int32_t unused)
     const int32_t width = GridWidth();
     void *const cells = GAME_VAR(void *, kCellRecords);
     void *const flags = GAME_VAR(void *, kCellFlags);
-    typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
-    reinterpret_cast<ResetFn>(VFUNC(this, 1))(this);
-    typedef void(CC_THISCALL * InitFn)(game::map::CTiling *, int32_t, void *, void *, void *, void *, void *, uint32_t);
-    reinterpret_cast<InitFn>(VFUNC(this, 0))(this, width, cells, flags, table124, table128, extra, 1u);
+    CallResetTables();
+    CallInit(width, cells, flags, table124, table128, extra, 1u);
 }
 
 void CC_THISCALL S4R_CTiling_ReinitFromGlobals(game::map::CTiling *self, int32_t unused)
@@ -1677,8 +1671,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
         GAME_VAR(uint16_t *, kTileIdGrids)[cell] = static_cast<uint16_t>(owner);
         UpdateEdgeFlagsAround(x, y);
         game::map::CFogging *const fog = game::map::CFogging::Current();
-        typedef void(CC_THISCALL * StampFn)(game::map::CFogging *, int32_t, int32_t, uint32_t);
-        reinterpret_cast<StampFn>(VFUNC(fog, 7))(fog, x, y, owner);
+        fog->CallStamp(x, y, owner);
         return;
     }
 
@@ -1742,8 +1735,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     UpdateEdgeFlagsAround(x, y);
     FillEnclosedArea(x, y);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    typedef void(CC_THISCALL * StampFn)(game::map::CFogging *, int32_t, int32_t, uint32_t);
-    reinterpret_cast<StampFn>(VFUNC(fog, 7))(fog, x, y, owner);
+    fog->CallStamp(x, y, owner);
 }
 
 void CC_THISCALL S4R_CTiling_ChangeCellOwner(game::map::CTiling *self, int32_t x, int32_t y, uint32_t owner)
@@ -3167,7 +3159,7 @@ void game::map::CTiling::FillEnclosedArea(int32_t x, int32_t y)
                     if (excluded(at) && deepKind(at) && tileKind(at) != kind) {
                         GAME_VAR(uint16_t *, kTileIdGrids)[at] = static_cast<uint16_t>(kind);
                         CFogging *const fog = CFogging::Current();
-                        ((void(CC_THISCALL *)(CFogging *, int32_t, int32_t, uint32_t))VFUNC(fog, 7))(fog, cx, cy, kind);
+                        fog->CallStamp(cx, cy, kind);
                         for (int32_t k = 0; k < 6; ++k) {
                             ring[tail] = packed + GAME_VAR(uint32_t, 0x005F7FC8 + 4 * k);
                             tail = (tail + 1) & 0xFFFu;

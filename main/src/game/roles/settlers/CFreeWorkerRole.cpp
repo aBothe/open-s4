@@ -176,7 +176,7 @@ uint8_t CFreeWorkerRole::Release(game::simulation::ObjectBase *settler, int valu
                 const int x = obj->pos.X();
                 const int y = obj->pos.Y();
                 const int type = obj->type;
-                const int mark = reinterpret_cast<int (CC_THISCALL *)(game::simulation::ObjectBase *)>(VFUNC(obj, 10))(obj);
+                const int mark = static_cast<int>(obj->CallGetHealth());
                 game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, type, mark);
             }
             taskObjectId = 0;
@@ -388,7 +388,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         if (got >= 0x2B)
             byte2C = 0;
         if (byte2C != 0)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+            obj->CallSubHealth(1);
         settler->RegisterForLogicUpdate(half);
         LogNotRegistered("LogicUpdateJob - GetGood - not registered settler", settler);
         return;
@@ -422,7 +422,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         if (pos >= 0)
             ClearCellBit20(pos);
         if (byte2C != 0) {
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 9))(obj, 1);
+            obj->CallNoOp4(1);
             ReleaseStep(settler);
             LogNotRegistered("LogicUpdateJob - ResourceGather - not registered settler", settler);
             return;
@@ -466,7 +466,7 @@ void CFreeWorkerRole::StateSwitch(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[taskObjectId];
         if (obj != nullptr)
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1);
+            obj->CallSubHealth(1);
         const int pos = static_cast<int>(targetPos);
         if (pos != 0)
             ClearCellBit20(pos);

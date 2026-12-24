@@ -431,7 +431,7 @@ void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, 
 {
     if (kind == 0)
         return;
-    uint32_t id = ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
+    uint32_t id = CallGetByKind(kind);
     if (id == 0)
         return;
     if (id != 0xFFFF) {
@@ -439,9 +439,9 @@ void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, 
         if (flag != 0)
             static_cast<game::simulation::CPile *>(obj)->QueueStep(settler->id);
         else
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+            obj->CallNotifyObjectReleased(settler->id);
     }
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 20))(this, kind, 0);
+    CallSetByKind(kind, 0);
 }
 
 /* 0x459470 (thiscall, two arguments: the settler, the value; ret 8). The base release of the settler roles (the
@@ -470,7 +470,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
             ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[targetId];
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+        obj->CallNotifyObjectReleased(settler->id);
         targetId = 0;
     }
 

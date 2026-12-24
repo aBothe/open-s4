@@ -186,6 +186,8 @@ public:
     /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls
        DestructBody, then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
     CGameHost *DeletingDestructor(uint8_t flags);
+    /* vtable slot 0 (thiscall, one argument: the flags; ret 4): DeletingDestructor */
+    void CallDeletingDestructor(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
     /* 0x574510 (thiscall, no argument; ret 0): the body of the destructor: the stacks, the client list, the send target, the engine,
        the eight pointers, the two lists (their nodes are erased by 0x57C070 and 0x57BFD0), then the base's handler table. Its
        C++ exception frame (cleanup only) is not reproduced. */

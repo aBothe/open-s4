@@ -873,7 +873,7 @@ void CEffects::UpdateCells(int32_t pos)
 
     cursorPos = pos;
     ringPos = 0;
-    reinterpret_cast<uint32_t(CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+    CallPopRing();
 }
 
 /* 0x4A3AB0 (see the header): moves a kind-8 entry to frame id 'frame' and updates the two frame counters */

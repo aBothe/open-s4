@@ -65,6 +65,8 @@ struct CFogging {
     /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The grid is cellWidth cells wide
        (the width at 0x6829A8, see CFogging.cpp). */
     bool IsCellVisible(int x, int y);
+    /* vtable slot 8 (thiscall, two stack arguments; ret 8; the answer is al, the callers test it as a byte) */
+    uint8_t CallIsCellVisible(int x, int y) { return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 8))(this, x, y); }
     /* 0x51ab30 (ret 8): the rows from startRow to endRow (exclusive), in groups of eight cells. The level byte of each
        cell takes its primary level and the primary shifted by three, with bits 6-7 from the saturated level + 0x40 when
        the secondary level equals the primary shifted. A group whose cells all get 0xC0 leaves the grid as it is; the
@@ -156,6 +158,23 @@ struct CFogging {
        whole map, 32 ObjectSightPass calls), the grid is copied when flag04 is clear, the fade step is sent to GfxEngine
        when set, the rule becomes FogRuleSwitchOnCounter with the counters cleared, and the heap blocks are refreshed. */
     void Update();
+    /* vtable slot 4 (thiscall, no arguments; ret 0): the same body as Update, dispatched through the vtable */
+    void CallUpdate() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+
+    /* vtable slot 2 (AttachGrid; thiscall, two stack arguments: the grid, the levels; ret 8) */
+    void CallAttachGrid(void *grid, void *levels)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, void *)>(VFUNC(this, 2))(this, grid, levels);
+    }
+    /* vtable slot 3 (Reset; thiscall, no arguments) */
+    void CallReset() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this); }
+    /* vtable slot 5 (SwitchMode; thiscall, no arguments) */
+    void CallSwitchMode() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this); }
+    /* vtable slot 7 (Stamp; thiscall, three stack arguments (x, y, level)) */
+    void CallStamp(int32_t x, int32_t y, uint32_t level)
+    {
+        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t)>(VFUNC(this, 7))(this, x, y, level);
+    }
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");

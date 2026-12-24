@@ -185,7 +185,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         pile->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Held);
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 6, 0, 0, static_cast<int>(helper), field10};
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        target->CallPostEvent(&event);
         return;
     }
 
@@ -208,7 +208,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
                 byte17C = 0;
                 game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, *table2c4, static_cast<int>(candidateId)};
                 game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-                reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+                target->CallPostEvent(&event);
                 return;
             }
         }
@@ -254,7 +254,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
         if (roleState != 0x1B && roleState != 0x11)
             continue;
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 0x11, 0x0D, 0, building->point4C, 0};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(settler, 20))(settler, &event);
+        settler->CallPostEvent(&event);
         steps = i + 1;
         found = true;
         break;

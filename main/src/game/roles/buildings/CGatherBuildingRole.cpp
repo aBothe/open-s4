@@ -177,7 +177,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         uint8_t *cellFlags = game::map::Landscape::Get().CellFlags();
         cellFlags[(field10 >> 16) * flagWidth + (field10 & 0xFFFF)] |= 0x20;
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, word0C == 0 ? 6 : 5, 0, 0, static_cast<int>(word0C), field10};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        target->CallPostEvent(&event);
         break;
     }
     default:

@@ -51,6 +51,10 @@ public:
     /* virtual dispatch of the slots above (their bodies are Start, PlayerRemoved, HasPlayer and Event; a derived class's
        override runs). Each is thiscall, with the stack arguments of the call. */
     /* the same slot read as a full dword (the Lua callers keep eax as it is): for the callers that do not use the bool */
+    /* vtable slot 4 (IsActive; thiscall, no arguments; bool in al) */
+    bool CallIsActive() { return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+    /* vtable slot 10 (HasPlayer; thiscall, one stack argument; bool in al) */
+    bool CallHasPlayer(int player) { return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player); }
     uint32_t CallHasPlayerWord(int player) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
     }

@@ -144,6 +144,25 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
+    /* virtual slot 4 (BaseStepBody, the base step 0x458F20; thiscall, one argument: the settler; ret 4). The body is
+       rebuilt as BaseStep; the wrapper keeps the slot's name. */
+    void CallBaseStepBody(game::simulation::ObjectBase *settler)
+    { BaseStep(settler); }
+
+    /* virtual slot 20 (SetByKind, ISelectableSettlerRole::SetByKind 0x459410; thiscall, two arguments: the kind, the value;
+       ret 8). Named Call<Name> because the selectable roles have a rebuilt body of that name. */
+    void CallSetByKind(int kind, int value)
+    {
+        ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 20))(this, kind, value);
+    }
+
+    /* virtual slot 21 (GetByKind, ISelectableSettlerRole::GetByKind 0x459440; thiscall, one argument: the kind; ret 4;
+       returns the word zero-extended, the callers use all of eax). */
+    uint32_t CallGetByKind(int kind)
+    {
+        return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
+    }
+
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   goalFlags;  /* +0x05: the answer of the goal check 0x454550 (BaseStep), or StartSettlerStep's value; bits 8,

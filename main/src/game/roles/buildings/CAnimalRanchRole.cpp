@@ -173,7 +173,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(RanchTableEntry(this) + 0x2C4);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(table[0]), 0};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        target->CallPostEvent(&event);
         const uint32_t seed = game::CGameType::Current()->NextRandom();
         if ((seed & 0xFFFF0000u) > 0x3AE10000u) {
             flag190 = static_cast<uint8_t>(flag190 + 1);
@@ -191,7 +191,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(RanchTableEntry(this) + 0x2C4);
         game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
         game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 3, 0, 0, static_cast<int>(table[0]), 0};
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(target, 20))(target, &event);
+        target->CallPostEvent(&event);
         CallSlot18(obj, 1);
     }
     const uint32_t seed = game::CGameType::Current()->NextRandom();

@@ -49,12 +49,12 @@ static int SlotFlagClear(CWalking *w, int cell)
 
 static int SlotClosed(CWalking *w, int cell)
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell) & 0xFF;
+    return w->CallCellClosed(cell) & 0xFF;
 }
 
 static int SlotRecord(CWalking *w, int cell)
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, cell);
+    return w->CallRecordValue(cell);
 }
 
 /* the low 3 bits of a cell's flag byte */

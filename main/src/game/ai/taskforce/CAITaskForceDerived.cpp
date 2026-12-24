@@ -71,7 +71,7 @@ void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
     record[4] = 0;
     record[5] = static_cast<uint32_t>(b);
     record[8] = 0;
-    reinterpret_cast<void(CC_THISCALL *)(void *, const uint32_t *)>(VFUNC(static_cast<void *>(object), 20))(object, record);
+    object->CallPostEvent(record); /* slot 20 (PostEvent); the old cast dropped the answer too */
 }
 
 /* 0x516DD0 (vtable slot 10): see the header. The clock is read once; the candidate loop runs over the child list. */

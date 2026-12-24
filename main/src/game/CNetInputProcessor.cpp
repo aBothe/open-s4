@@ -372,7 +372,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
             break;
         void *mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 8))(mgr, sender, wParam);
+        static_cast<::CGroupMgr *>(mgr)->CallDrainEntry(sender, wParam);
         if (count != 0) {
             uint16_t *ids = block;
             for (uint32_t n = count; n != 0; --n, ++ids) {
@@ -382,9 +382,8 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                     continue;
                 if (obj->Player() != sender)
                     continue;
-                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(mgr, 7))(mgr, id);
-                reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(mgr, 5))(
-                    mgr, sender, wParam, id);
+                static_cast<::CGroupMgr *>(mgr)->CallProcessTable(id);
+                static_cast<::CGroupMgr *>(mgr)->CallAddWord(sender, wParam, id);
             }
         }
         msvc6::OperatorDelete(block);
@@ -457,12 +456,12 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */
         void *mgr = static_cast<void *>(game::CHJBMgr::Current());
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(mgr, 3))(mgr, sender);
+        static_cast<game::CHJBMgr *>(mgr)->CallAsk(sender);
         break;
     }
     case 0x13BC: { /* slot 34: the cheat object's slot 4 with the sender and wParam */
         void *mgr = static_cast<void *>(game::CHJBMgr::Current());
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 4))(mgr, sender, wParam);
+        static_cast<game::CHJBMgr *>(mgr)->CallAnswer(sender, wParam);
         break;
     }
     default:

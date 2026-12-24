@@ -429,7 +429,7 @@ void game::roles::buildings::CSmallTempleRole::Slot3(game::simulation::ObjectBas
             rec.type = 3;
             rec.value = *valueSource;
             game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[targetId];
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &rec);
+            target->CallPostEvent(&rec);
             CallSlot18(obj, 1);
         } else {
             obj->RegisterForLogicUpdate(0x1F);

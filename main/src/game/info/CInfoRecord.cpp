@@ -7,7 +7,7 @@ namespace game::info {
 /* 0x4A95A0: push esi; mov esi, ecx; size = [esi]->slot1(); if size > 4, zero size - 4 bytes from esi + 4 (rep stosd, then the
    remaining bytes) ; pop esi; ret. The same bytes are cleared as with memset. */
 void CInfoRecord::Reset() {
-    uint32_t size = ((uint32_t (CC_THISCALL *)(void *))VFUNC(this, 1))(this);
+    uint32_t size = Size();
     if (size > 4) {
         memset(reinterpret_cast<char *>(this) + 4, 0, size - 4);
     }

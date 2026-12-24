@@ -122,6 +122,10 @@ public:
     /* 0x45ADB0 (slot 33, thiscall, one argument: the centre object; ret 4; returns bool): the spiral search for the target
        building's site (see CSlaveRole.cpp). True when a cell was reserved and the centre became the position target */
     bool SpiralStep(game::simulation::ObjectBase *center);
+    /* virtual slot 33 (CSlaveRole::SpiralStep; thiscall, one argument: the settler; ret 4; returns the byte of the answer).
+       Named Call<Name> because SpiralStep is the rebuilt body of this slot. Not overridden in the vtables of the slave role. */
+    uint8_t CallSpiralStep(game::simulation::ObjectBase *settler)
+    { return SpiralStep(settler); }
 
     /* the two dwords after the settler role's 0x30 bytes (the constructor and Reset set them) */
     int32_t field30;    /* +0x30: set to -1 by the constructor and Reset (meaning not known) */

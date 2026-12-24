@@ -23,6 +23,28 @@ struct PackedDecoder;
 namespace game::net {
 class CSimpleNet {
 public:
+    /* Vtable wrappers of the slots the host (CGameHost) and this class call through the vtable at +0x00. The original's slot
+     * numbers are kept. Each one is the body of the slot's own member; CSimpleNet has no subclass that overrides them. */
+    /* vtable slot 0 (thiscall, no argument; ret): Delete */
+    void CallDelete() { Delete(); }
+    /* vtable slot 1 (thiscall, no argument; ret; returns bool): ReturnByteCC, the message flag at +0xCC */
+    bool CallReturnByteCC() { return ReturnByteCC() != 0; }
+    /* vtable slot 2 (thiscall, one argument, the out string; ret 4; returns the out string): CopyBufferTo */
+    msvc6::MsvcString *CallCopyBufferTo(msvc6::MsvcString *out) { return CopyBufferTo(out); }
+    /* vtable slot 4 (thiscall, no argument; ret; returns the dword): ReturnDword10 */
+    uint32_t CallReturnDword10() { return ReturnDword10(); }
+    /* vtable slot 5 (thiscall, no argument; ret; returns bool): PollNodes */
+    bool CallPollNodes() { return PollNodes(); }
+    /* vtable slot 8 (thiscall, six arguments): SendPacket (addr, id, buffer, size, queued flag, compress flag) */
+    void CallSendPacket(uint32_t arg1, uint32_t arg2, const void *src, uint32_t len, uint32_t queued, uint32_t compress)
+    { SendPacket(arg1, arg2, static_cast<const uint8_t *>(src), len, queued, compress); }
+    /* vtable slot 11 (thiscall, one argument, ret 4; returns the text of the address): StoreAddressAndConvert */
+    const char *CallStoreAddressAndConvert(uint32_t address) { return static_cast<const char *>(StoreAddressAndConvert(address)); }
+    /* vtable slot 13 (thiscall, one argument, ret 4): RemoveMessagesForAddress */
+    void CallRemoveMessagesForAddress(uint32_t address) { RemoveMessagesForAddress(address); }
+    /* vtable slot 15 (thiscall, one argument, ret 4; returns bool): IsListedOrCurrent */
+    bool CallIsListedOrCurrent(uint32_t key) { return IsListedOrCurrent(key); }
+
     /* A circular list of nodes: the sentinel is a node whose next link is the first node and whose prev link is the last
      * one. The list is walked and unlinked through the node's own links (void pointers, the node types differ). */
     struct NodeList {

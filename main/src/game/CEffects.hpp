@@ -266,6 +266,8 @@ public:
        handler (ecx = entry, edx = 0x789968, one stack argument: the age). The entry's x and y are copied to 0x789C28 and
        0x789C2C; the result is 0x789968. */
     uint32_t PopRing();
+    /* vtable slot 2 (thiscall, no arguments; ret 0): PopRing through the vtable, as the original calls it */
+    uint32_t CallPopRing() { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this); }
 
     /* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25; a stub: the argument is not read and the result is 0. */
     int32_t ReturnZero(int32_t arg);

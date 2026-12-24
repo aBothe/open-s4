@@ -379,7 +379,7 @@ uint32_t CTradingBuildingRole::Slot14(int key)
         if (pile == nullptr || static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
         game::roles::IPileRole *const role = pile->role;
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (value == found && reinterpret_cast<game::roles::piles::CTradePileRole *>(role)->Counter() != 0)
             return pileIds[i];
     }
@@ -677,7 +677,7 @@ uint8_t CTradingBuildingRole::AssignDonkeyToTrade(game::simulation::CBuilding *b
     entityEvent.data0 = 0;
     entityEvent.data1 = 0;
     entityEvent.data2 = static_cast<int>(building->id);
-    ((void(CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(found, 20))(found, &entityEvent);
+    found->CallPostEvent(&entityEvent);
 
     S4R_CDonkeyRole_SetTaskFlag(donkey, flag);
     return 1;
@@ -797,12 +797,12 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
             pile = nullptr;
         /* a null pile reads its vptr here and faults, as the original does */
         game::roles::IPileRole *const role = pile->role;
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(role);
         if (value == found) {
             sum += 8u - tradeRole->Counter();
             /* virtual slot 10 of the pile (its meaning is not named) */
-            sum -= reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile);
+            sum -= pile->GetAmountByte();
             sum -= pile->byte47;
         }
         const uint32_t state = tradeRole->State();
@@ -904,7 +904,7 @@ uint8_t CTradingBuildingRole::AssignShipToTrade(game::simulation::CBuilding *bui
     record.data0 = 0;
     record.data1 = building->point50;
     record.data2 = 0;
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(ship, 20))(ship, &record);
+    ship->CallPostEvent(&record);
     /* 0x468E50 (thiscall, one argument: the flag; ret 4) */
     reinterpret_cast<game::simulation::CTransportShip *>(ship)->SetFlagBD(static_cast<uint8_t>(flag));
     ++field2B0;
@@ -982,7 +982,7 @@ uint32_t CTradingBuildingRole::UpdatePileStates()
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
 
         /* virtual slot 10 of the pile: 0 means the pile has no work */
-        if (reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile) == 0) {
+        if (static_cast<int32_t>(pile->GetAmountByte()) == 0) {
             if (role->State() == 2) {
                 role->SetState(0);
                 pile->RegisterForLogicUpdate(1);
@@ -990,15 +990,15 @@ uint32_t CTradingBuildingRole::UpdatePileStates()
             }
         }
         if (role->State() == 0) {
-            const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile);
+            const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
             if (slot10 > 0 && word17E == 0)
                 role->SetState(2);
         }
-        const uint32_t slot10Again = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile);
+        const uint32_t slot10Again = pile->GetAmountByte();
         if (slot10Again == 0) {
             eaxLeft = 0;
         } else {
-            const uint32_t slot15 = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+            const uint32_t slot15 = pile->GetPileKind();
             if (table1AB[static_cast<int32_t>(slot15)] != 0) {
                 eaxLeft = slot15;
             } else {
@@ -1038,7 +1038,7 @@ int32_t CTradingBuildingRole::CountPilesForIndex(int32_t index, uint8_t flag)
         if (!stateOk)
             continue;
         /* virtual slot 15 of the pile is the index it serves */
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (static_cast<int32_t>(value) == index)
             sum += pile->byte47;
     }
@@ -1064,7 +1064,7 @@ int32_t CTradingBuildingRole::SumCountersForIndex(int32_t index, uint8_t flag)
         if (!stateOk)
             continue;
         /* virtual slot 15 of the pile is the index it serves */
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (static_cast<int32_t>(value) == index)
             sum += static_cast<int32_t>(tradeRole->Counter());
     }
@@ -1118,14 +1118,14 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
         /* the room: the byte +0x47 is read before slot 10, then slot 10 and Counter() are taken off the 8 */
         const int32_t byte47 = pile->byte47;
         int32_t room = 8 - byte47;
-        room -= static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        room -= static_cast<int32_t>(pile->GetAmountByte());
         room -= static_cast<int32_t>(tradeRole->Counter());
         if (remaining < room)
             room = remaining;
         if (room == 0)
             continue;
         /* virtual slot 15 of the pile must be zero */
-        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile) != 0)
+        if (pile->GetPileKind() != 0)
             continue;
 
         pile->pileKind = static_cast<uint8_t>(index);
@@ -1159,7 +1159,7 @@ int32_t CTradingBuildingRole::CountBusyPilesForIndex(int32_t index)
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 1 && tradeRole->State() != 3)
             continue;
-        if (reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile) == index)
+        if (static_cast<int32_t>(pile->GetPileKind()) == index)
             ++count;
     }
     return count;
@@ -1188,10 +1188,10 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
         return pile;
     };
     const auto slot10 = [](game::simulation::CPile *pile) {
-        return static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        return static_cast<int32_t>(pile->GetAmountByte());
     };
     const auto slot15 = [](game::simulation::CPile *pile) {
-        return static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+        return static_cast<int32_t>(pile->GetPileKind());
     };
 
     /* first: the piles of State 2 that hold the index */
@@ -1360,7 +1360,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
         /* slot 15 (the index), then the role (+0x58), which the original reads after that call */
-        const int32_t value = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+        const int32_t value = static_cast<int32_t>(pile->GetPileKind());
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
         if (tradeRole->State() != 1)
             continue;
@@ -1389,7 +1389,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         if (TargetKindShortfall(word, value) == 0)
             continue;
 
-        const uint32_t slot10 = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile);
+        const uint32_t slot10 = pile->GetAmountByte();
         sum += slot10 + pile->byte47;
         if (tradeRole->Counter() == 0)
             continue;
@@ -1399,7 +1399,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
         const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
         game::ecosector::CEcoSector *const sector = game::ecosector::CEcoSectorManager::SectorSlot(sectorIndex);
-        const uint32_t slot15Again = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t slot15Again = pile->GetPileKind();
         const uint32_t link = S4R_AINode_KindLink(sector, slot15Again);
         if (static_cast<int32_t>(link) < static_cast<int32_t>(tradeRole->Counter()))
             continue;
@@ -1422,15 +1422,15 @@ int32_t CTradingBuildingRole::SumAmountsForIndex(int32_t index)
         if (pile != nullptr && static_cast<uint8_t>(pile->kind) != 0x10)
             pile = nullptr;
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (TestTable1D6(static_cast<int32_t>(value), 8) == 0)
             continue;
         if (tradeRole->State() != 3)
             continue;
-        const uint32_t valueAgain = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t valueAgain = pile->GetPileKind();
         if (static_cast<int32_t>(valueAgain) != index)
             continue;
-        sum += static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        sum += static_cast<int32_t>(pile->GetAmountByte());
     }
     return sum;
 }
@@ -1450,15 +1450,15 @@ int32_t CTradingBuildingRole::SumAmountsForIndexState4(int32_t index)
             pile = nullptr;
         /* the role (+0x58) is read before the first virtual call, as the original does */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (TestTable1D6(static_cast<int32_t>(value), 8) == 0)
             continue;
         if (tradeRole->State() != 4)
             continue;
-        const uint32_t valueAgain = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t valueAgain = pile->GetPileKind();
         if (static_cast<int32_t>(valueAgain) != index)
             continue;
-        sum += static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        sum += static_cast<int32_t>(pile->GetAmountByte());
     }
     return sum;
 }
@@ -1486,12 +1486,12 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
             pile = nullptr;
         /* the role (+0x58) is read before the virtual calls, as the original does */
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const uint32_t value = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
+        const uint32_t value = pile->GetPileKind();
         if (value != found || flagByte != 0)
             continue;
         (void)pile->CellIndex(); /* 0x472930: the original calls it and drops the result */
         const int32_t byte47 = static_cast<int32_t>(pile->byte47); /* read before the slot 10 call */
-        const int32_t slot10 = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
         const int32_t room = 8 - byte47 - slot10 - static_cast<int32_t>(tradeRole->Counter());
         const int32_t placed = (count >= room) ? room : count;
         if (placed != 0) {
@@ -1515,13 +1515,13 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
             const uint32_t state = tradeRole->State();
             accepted = (state == 5) || (state == 1) || (word17E == 0 && tradeRole->State() == 0);
         }
-        const int32_t slot10 = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile));
+        const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
         const int32_t amount = (count > 8) ? 8 : count;
         const bool hasRoom = (8 - slot10) >= amount;
         if (!accepted || !hasRoom)
             continue;
         /* the second slot 10 call: a pile with work left is passed over */
-        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile) != 0)
+        if (pile->GetAmountByte() != 0)
             continue;
 
         int32_t placedHere;
@@ -1644,7 +1644,7 @@ void CTradingBuildingRole::SetDonkeyTarget(uint32_t id)
     record.data0 = 0;
     record.data1 = 0;
     record.data2 = static_cast<int32_t>(ownerId);
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VFUNC(donkey, 20))(donkey, &record);
+    donkey->CallPostEvent(&record);
     /* 0x449790 (CDonkeyRole::SetTaskFlag): the task gets the flag 1 */
     task->SetTaskFlag(1);
 }
@@ -1884,9 +1884,9 @@ void CTradingBuildingRole::ServeShipPiles()
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const int32_t tableIndex = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+        const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile)) - byte46;
+        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         int32_t amount;
         uint32_t target;
@@ -1948,7 +1948,7 @@ void CTradingBuildingRole::ServeShipPiles()
         const uint8_t placedLow = static_cast<uint8_t>(placed);
 
         /* the pile's slot 10 again: when nonzero and the ship's byte +0xBD is zero, the role's state becomes 3 (0x41CAC0, SetState) */
-        if (reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile) != 0 && ShipByteBD(ship) == 0)
+        if (pile->GetAmountByte() != 0 && ShipByteBD(ship) == 0)
             role->SetState(3u);
 
         if (ShipByteBD(ship) == 0) {
@@ -1998,9 +1998,9 @@ void CTradingBuildingRole::ServeDonkeyPiles()
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const int32_t tableIndex = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+        const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile)) - byte46;
+        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         /* the donkey of field284 (kind 1, else null); its task (the dword +0x64) is a CDonkeyRole and is read without a check, as the original does */
         game::simulation::ObjectBase *donkey = TradingObjectAt(static_cast<uint32_t>(field284));
@@ -2085,7 +2085,7 @@ void CTradingBuildingRole::ServeDonkeyPiles()
             SetPileStatesFive(count);
         }
         /* the pile's state 4 with slot 10 above zero (signed): SetState(3) (0x41CAC0; ret 4) */
-        if (role->State() == 4 && static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile)) > 0)
+        if (role->State() == 4 && static_cast<int32_t>(pile->GetAmountByte()) > 0)
             role->SetState(3u);
     }
 }
@@ -2114,9 +2114,9 @@ void CTradingBuildingRole::ServeCartPiles()
         if (pile != nullptr && TradingKindOf(pile) != 0x10)
             pile = nullptr;
         game::roles::piles::CTradePileRole *const role = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
-        const int32_t tableIndex = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile));
+        const int32_t tableIndex = static_cast<int32_t>(pile->GetPileKind());
         const int32_t byte46 = static_cast<int32_t>(pile->byte46);
-        const int32_t v10 = static_cast<int32_t>(reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 10))(pile)) - byte46;
+        const int32_t v10 = static_cast<int32_t>(pile->GetAmountByte()) - byte46;
 
         if (role->State() != 1)
             continue;
@@ -2454,7 +2454,7 @@ void CTradingBuildingRole::MovePileCells(game::simulation::CPile *pile, uint32_t
         return;
     void *sectorA = SectorObjectAt(cellA);
     void *sectorB = SectorObjectAt(cellB);
-    const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+    const uint32_t value = pile->GetPileKind();
     auto *pileRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(pile->role);
     const uint16_t pileId = pile->id;
     const uint32_t state = pileRole->State();
@@ -3003,10 +3003,10 @@ void game::roles::buildings::CTradingBuildingRole::RefreshTradePiles()
             game::tasks::ReleaseTaskLists(pile);
 
         if (role->State() == 3 || role->State() == 4 || role->State() == 5) {
-            const int32_t slot10 = ((int32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);
+            const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
             role->SetState(slot10 > 0 ? 1u : 0u);
 
-            const uint32_t value = ((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
+            const uint32_t value = pile->GetPileKind();
             ClearTable1D6Bits(static_cast<int32_t>(value), 8);
             ClearTable1D6Bits(static_cast<int32_t>(value), 4);
             table201[value] = 0;

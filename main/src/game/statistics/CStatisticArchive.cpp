@@ -17,14 +17,16 @@
 #include "game/CPlayerManager.hpp"
 #include "engine/IEventEngine.hpp"
 
+#include "io/stream/CMemStream.hpp"
+
 #define STREAM_READ(stream, buf, count) \
-    (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 0))((stream), (buf), (count)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->Read((buf), (count)))
 #define STREAM_READ_EXPECT(stream, value) \
-    (((void (CC_STDCALL *)(void *, uint32_t))VFUNC((stream), 3))((stream), (value)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect((value)))
 #define STREAM_WRITE(stream, buf, count) \
-    (((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC((stream), 4))((stream), (buf), (count)))
-#define STREAM_WRITE_DWORD(stream, value) \
-    (((void (CC_STDCALL *)(void *, uint32_t))VFUNC((stream), 6))((stream), (value)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteBytes((buf), (count)))
+#define STREAM_WRITE_TAG(stream, tag) \
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteTag((tag)))
 
 namespace game::statistics {
 
@@ -88,7 +90,7 @@ void CStatisticArchive::Load(void *stream)
 void CStatisticArchive::Save(void *stream)
 {
     static const uint32_t kFiveDwords[5] = { 9, 0x31, 0x10, 0x10, 0x10 };
-    STREAM_WRITE_DWORD(stream, CSTATISTICARCHIVE_TAG);
+    STREAM_WRITE_TAG(stream, CSTATISTICARCHIVE_TAG);
     uint32_t flag = 1;
     STREAM_WRITE(stream, &flag, 4);
     for (int i = 0; i < 5; i++)

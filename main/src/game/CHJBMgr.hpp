@@ -35,6 +35,10 @@ public:
     bool IsSecretName(const msvc6::MsvcWString *n); /* slot 2, 0x44de90 (ret 4): the player's name is the cheat's name */
     void Ask(int player);                    /* slot 3, 0x44df70 (ret 4): the player asks the others */
     void Answer(int player, bool yes);       /* slot 4, 0x44dfd0 (ret 8): a player's answer */
+    /* vtable slot 3 (Ask; thiscall, one argument; the caller reads no result) */
+    void CallAsk(uint32_t player) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 3))(this, player); }
+    /* vtable slot 4 (Answer; thiscall, two arguments; the caller reads no result) */
+    void CallAnswer(uint32_t player, uint32_t yes) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 4))(this, player, yes); }
     void Reset();                            /* slot 5, 0x44e0b0 */
     bool Validate();                         /* slot 6, 0x44e100: sets *0x629BC0 to 1 or -1 (0: off) */
     void Activate(int player);               /* 0x44e130 (ret 4) */

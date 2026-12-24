@@ -18,6 +18,7 @@
 #include "game/net/CNet_Event.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
@@ -51,11 +52,10 @@ static_assert(offsetof(CGameHost, listBCount) == 0x114, "CGameHost layout");
 #define VTBL_CGameHostBase ((const void *)0x005D7608)
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
-#define NET_SEND(eng, addr, id, buf, size)                                                                         \
-    ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(eng, 8))(eng, addr, id, buf, size, 1, 1)
-#define NET_ADDRESS_NAME(eng, addr) ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(eng, 11))(eng, addr)
-#define NET_FORGET(eng, addr)       ((void (CC_THISCALL *)(void *, unsigned))VFUNC(eng, 13))(eng, addr)
-#define NET_IS_LOCAL(eng, addr)     ((bool (CC_THISCALL *)(void *, unsigned))VFUNC(eng, 15))(eng, addr)
+#define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->CallSendPacket(addr, id, buf, size, 1, 1)
+#define NET_ADDRESS_NAME(eng, addr)        static_cast<game::net::CSimpleNet *>(eng)->CallStoreAddressAndConvert(addr)
+#define NET_FORGET(eng, addr)              static_cast<game::net::CSimpleNet *>(eng)->CallRemoveMessagesForAddress(addr)
+#define NET_IS_LOCAL(eng, addr)            static_cast<game::net::CSimpleNet *>(eng)->CallIsListedOrCurrent(addr)
 
 
 int CGameHost::Tick2() { return stacks->Tick2(); } /* 0x57A2D0 */
@@ -123,7 +123,7 @@ bool CGameHost::IsLocalAddress(unsigned addr)
    at +0xC4 and jumps through its vtable, so a missing engine faults there as well. */
 uint32_t CGameHost::LocalAddress()
 {
-    return ((uint32_t (CC_THISCALL *)(void *))VFUNC(engine, 4))(engine);
+    return static_cast<game::net::CSimpleNet *>(engine)->CallReturnDword10();
 }
 
 /* 0x574680 (thiscall, one stack argument; ret 4): the original pushes 0, then 0x3F4 when the flag is nonzero (else 0x3EF),
@@ -196,7 +196,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
                 *(uint16_t *)buf = 0x40F;
                 __builtin_memcpy(buf + 2, ev, 0x20);
                 __builtin_memcpy(buf + 0x22, (const void *)(uintptr_t)ev->logic18, len);
-                NET_SEND(engine, game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22));
+                ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, game::CPlayerManager::Info(p).netAddress, 0xC21, buf, (int)(len + 0x22), 1, 1);
                 S4R_Trace("GameHost.cpp: Delivering Async Msg to Owner %d!", p);
             }
         }
@@ -236,8 +236,8 @@ bool CGameHost::DropPlayer(unsigned addr)
             if (game::CGameSettings::Current()->m_playerType[j] != 1)
                 continue;
             game::CGameSettings::Current()->m_hostAddress = game::CGameSettings::Current()->m_address[j];
-            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", NET_ADDRESS_NAME(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress));
-            if (NET_IS_LOCAL(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress)) {
+            S4R_Trace("GameHost.cpp: Host lost! New Host is %s", ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress));
+            if (((bool (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 15))(engine, (unsigned)game::CGameSettings::Current()->m_hostAddress)) {
                 isHost = 1;
                 b09    = 0;
                 S4R_Trace("GameHost.cpp: We are new Host!!!");
@@ -257,7 +257,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     S4R_Trace("GameHost.cpp: Message stack index#%d set to AI in Tick %d!", (int)i, Tick2());
     if (!clients->Remove((unsigned)game::CGameSettings::Current()->m_address[i]))
         S4R_Trace("GameHost.cpp: Player index#%d could not be removed from client list!", (int)i);
-    NET_FORGET(engine, (unsigned)game::CGameSettings::Current()->m_address[i]);
+    ((void (CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, (unsigned)game::CGameSettings::Current()->m_address[i]);
     int p = 1;
     for (; p <= game::CPlayerManager::NumPlayers(); p++)
         if (game::CPlayerManager::Info(p).netAddress == addr)
@@ -283,7 +283,7 @@ bool CC_THISCALL S4R_CGameHost_TickReady(CGameHost *self, uint8_t commit)
 int CC_THISCALL S4R_CGameHost_Tick(CGameHost *self) { return self->Tick(); }
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr) { return self->IsLocalAddress(addr); }
 bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value) { return self->SendGameResult(value); }
-/* no S4R_NO_TAIL_JUMP: the original ends in a jump to the engine's slot 4, and so does this thunk */
+/* the original ends in a jump to the engine's slot 4 (plain ret); here its body is called directly (tools/checkrets.py) */
 uint32_t CC_THISCALL S4R_CGameHost_LocalAddress(CGameHost *self)
 {
     return self->LocalAddress();
@@ -572,11 +572,11 @@ void CGameHost::DestructBody()
 {
     vptr = VTBL_CGameHost;
     if (stacks) {
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(stacks, 0))(stacks, 1);
+        stacks->CallScalarDeleting(1);
         stacks = NULL;
     }
     if (clients) {
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(clients, 0))(clients, 1);
+        clients->CallScalarDeleting(1);
         clients = NULL;
     }
     if (sendTarget) {
@@ -593,7 +593,7 @@ void CGameHost::DestructBody()
         unk44 = NULL;
     }
     if (engine) {
-        ((void (CC_THISCALL *)(void *))VFUNC(engine, 0))(engine);
+        static_cast<game::net::CSimpleNet *>(engine)->CallDelete();
         engine = NULL;
     }
     for (int k = 0; k < 8; ++k) {

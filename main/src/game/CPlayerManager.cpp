@@ -26,12 +26,14 @@ void CC_CDECL S4R_CPlayerManager_SetVtableOnly()
 
 /* The stream's virtual functions (CMemStream, see CPlayerGameData.cpp): slot 1 reads a dword between two bounds, slot 2 reads
    a dword, slot 5 writes a dword. */
+#include "io/stream/CMemStream.hpp"
+
 #define STREAM_READ_INDEX(stream, min, max) \
-    (((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC((stream), 1))((stream), (min), (max)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadIndex((min), (max)))
 #define STREAM_READ_DWORD(stream) \
-    (((uint32_t (CC_STDCALL *)(void *))VFUNC((stream), 2))((stream)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->ReadDword())
 #define STREAM_WRITE_DWORD(stream, value) \
-    (((void (CC_STDCALL *)(void *, uint32_t))VFUNC((stream), 5))((stream), (value)))
+    (reinterpret_cast<io::stream::CMemStream *>(stream)->WriteDword((value)))
 
 namespace game {
 

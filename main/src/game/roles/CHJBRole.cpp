@@ -120,7 +120,7 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
         field78 = moved;
         if (moved <= tick)
             field78 = tick + 10u;
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(settler, 6))(settler, 1);
+        settler->CallAddHealthCapped(1);
     }
 
     void *sub = reinterpret_cast<uint8_t *>(this) + 0x30;
@@ -154,11 +154,11 @@ uint32_t CHJBRole::Slot7(game::simulation::ObjectBase *settler)
     if (settler->health < 8) {
         const uint32_t seed = StepSeed();
         const uint32_t amount = ((seed >> 16) & 0x40u) + 0x18u;
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(settler, 6))(settler, amount);
+        settler->CallAddHealthCapped(static_cast<int32_t>(amount));
         SendHjbPosition(settler);
-        ((void (CC_THISCALL *)(void *))VFUNC(settler, 14))(settler);
+        settler->CallUnregisterAndHold();
         const int32_t r = ChoosePosition(settler);
-        ((void (CC_THISCALL *)(void *, int32_t))VFUNC(settler, 13))(settler, r);
+        settler->CallSetPosAndRegister(r);
         SendHjbPosition(settler);
         return ((uint32_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(sub, 4))(sub, settler);
     }

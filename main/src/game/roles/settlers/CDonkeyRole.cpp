@@ -711,7 +711,7 @@ void CDonkeyRole::JobStep(game::simulation::ObjectBase *settler)
         case 23: {                                                 /* 0x4486EB */
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
             ((void (CC_THISCALL *)(void *, int, int))VFUNC(obj, 33))(obj, (int)byte48, (int)field44);
-            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
+            obj->CallNotifyObjectReleased((int)settler->id);
             word4C = 0;
             field44 = 0;
             TaskEndCheck();
@@ -889,14 +889,14 @@ void CDonkeyRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         if (byte2D != 0) {
             if (ev->objectId == word4A) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4A];
-                ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(ownId));
+                obj->CallNotifyObjectReleased(static_cast<int>(ownId));
                 word4A = 0;
             }
             if (ev->objectId == word4C) {
                 game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[word4C];
                 const int kind = static_cast<int>(obj->kind);
                 if (kind == 2 || kind == 4 || kind == 0x10)
-                    ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, static_cast<int>(ownId));
+                    obj->CallNotifyObjectReleased(static_cast<int>(ownId));
                 word4C = 0;
                 ReturnTargetToPrev();
             }

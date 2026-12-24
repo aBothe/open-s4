@@ -565,7 +565,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     event.data1 = goodAId;
     event.data2 = static_cast<int>(obj->id);
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[id];
-    ((void(CC_THISCALL *)(void *, void *))VFUNC(target, 20))(target, &event);
+    target->CallPostEvent(&event);
 
     /* the script manager: event 0x12 with the kind, when its count (+0x4E4) is above zero */
     game::script::CGameScriptManager *manager = game::script::CGameScriptManager::OfGameRun();

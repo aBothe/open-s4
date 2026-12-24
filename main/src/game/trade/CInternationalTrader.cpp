@@ -12,6 +12,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::trade::CInternationalTrader;
 
@@ -62,13 +63,13 @@ CInternationalTrader::Entry **TableEnd()
 /* stream slot 0: read(stream, buffer, count) */
 void StreamRead(void *stream, void *buffer, uint32_t count)
 {
-    ((void(CC_STDCALL *)(void *, void *, uint32_t))VFUNC(stream, 0))(stream, buffer, count);
+    static_cast<io::stream::CMemStream *>(stream)->Read(buffer, count);
 }
 
 /* stream slot 4: write(stream, buffer, count) */
 void StreamWrite(void *stream, const void *buffer, uint32_t count)
 {
-    ((void(CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(stream, 4))(stream, buffer, count);
+    static_cast<io::stream::CMemStream *>(stream)->WriteBytes(buffer, count);
 }
 
 /* the tail insert of the original (before the sentinel, the same links as msvc6 list::insert): a node from game_new(0x168),
@@ -99,7 +100,7 @@ void InsertRecordLast(msvc6::List<CInternationalTrader::Record> &list, const CIn
 void CInternationalTrader::Load(void *object, void *stream)
 {
     (void)object;
-    ((void(CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 3))(stream, 0x2D6EBB9Bu);
+    static_cast<io::stream::CMemStream *>(stream)->ReadDwordExpect(0x2D6EBB9Bu);
     uint32_t version = 0;
     StreamRead(stream, &version, 4);
     if (version == 1) {
@@ -144,7 +145,7 @@ void CInternationalTrader::Load(void *object, void *stream)
 void CInternationalTrader::Save(void *object, void *stream)
 {
     const uint32_t version = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 8);
-    ((void(CC_STDCALL *)(void *, uint32_t))VFUNC(stream, 6))(stream, 0x2D6EBB9Bu);
+    static_cast<io::stream::CMemStream *>(stream)->WriteTag(0x2D6EBB9Bu);
     StreamWrite(stream, &version, 4);
 
     Entry **const begin = TableBegin();

@@ -251,7 +251,7 @@ void CNetGame::DtorBody()
     CGameHost *h = host;
     vptr = VTBL_CNetGame;
     if (h) {
-        ((void (CC_THISCALL *)(CGameHost *, int))VFUNC(h, 0))(h, 1);
+        h->CallDeletingDestructor(1);
         host = NULL;
     }
 }

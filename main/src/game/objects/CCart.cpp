@@ -462,7 +462,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
 void CCart::MoveTo(uint32_t packed)
 {
     pos = game::map::MapPosition(static_cast<int>(packed));
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
+    MarkCellAndNeighbours(packed);
     S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this)); /* 0x526010: CWalking::Reregister, called on the cart as the original does */
     this->RemoveFlag(ObjectFlags::Held);
     this->AddFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
@@ -980,7 +980,7 @@ void CCart::RemoveIdFromList(uint32_t id)
 void CCart::NotifyObjectReleased(uint32_t id)
 {
     RemoveIdFromList(id);
-    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 48))(this, id);
+    NoOp48(id);
 }
 
 /* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
@@ -2081,8 +2081,7 @@ void game::simulation::CCart::Slot40()
                 /* slot 57 (SearchFreeCellSecondRing, ret 8) takes two arguments: 1 and the first object's id. The original pushes
                    this cart's id as a third one, which the callee leaves on the stack; the next call (0x4490A0, ret 8, now
                    AssignWalk) takes it as its second argument, so it is passed there. */
-                const uint32_t packed = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 57))(
-                    this, 1u, firstId);
+                const uint32_t packed = SearchFreeCellSecondRing(1u, firstId);
                 /* 0x4490A0 is CDonkeyRole::AssignWalk (the second cast's target type is CDonkeyRole, 0x629660) */
                 reinterpret_cast<game::roles::settlers::CDonkeyRole *>(second)->AssignWalk(packed, static_cast<uint32_t>(id));
                 linked = true;

@@ -31,9 +31,9 @@ using game::simulation::CObjectList;
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
-#define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
+#define PILE_VT_GETBYTE21(p)  ((p)->CallGetHealth())
 /* the pile's virtual slot 15 (offset 0x3C; no arguments, ret 0) */
-#define PILE_VT_15(p)         ((uint32_t (CC_THISCALL *)(void *))VFUNC(p, 15))(p)
+#define PILE_VT_15(p)         ((p)->CallSlot15())
 
 /* the trade states compared by the functions (the value of State()) */
 #define TRADE_STATE_1  1
@@ -383,7 +383,7 @@ int32_t CTradePileRole::TakeAmountFromPile(int32_t count, int32_t index, game::s
     if (pile == nullptr)
         return count;
     const uint32_t old = field10;
-    const int32_t amount = static_cast<int32_t>(((uint32_t (CC_THISCALL *)(void *))VFUNC(pile, 10))(pile)) - static_cast<int32_t>(old);
+    const int32_t amount = static_cast<int32_t>(pile->CallGetHealth()) - static_cast<int32_t>(old);
     if (amount <= 0)
         return 0;
     if (amount < count) {

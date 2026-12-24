@@ -282,8 +282,7 @@ void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
     while (*count > 0) {
         int32_t old = *count;
         uint16_t word = *reinterpret_cast<uint16_t *>(entry + 2 + 2 * old);
-        typedef void(CC_THISCALL * Fn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);
-        reinterpret_cast<Fn>(VFUNC(this, 6))(this, a, b, word);
+        CallRemoveWord(a, b, word);
         if (*count >= old)
             --*count;
         if (*count <= 0)
@@ -293,8 +292,7 @@ void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
 
 void CGroupMgr::Load(CGroupMgr *group, io::stream::CMemStream *ar)
 {
-    typedef void(CC_THISCALL * ClearFn)(void *);
-    reinterpret_cast<ClearFn>(VFUNC(group, 2))(group);
+    group->CallClearEntries();
     ar->ReadDwordExpect(0x3257F159);
     ar->ReadIndex(1, 1);
     ar->ReadIndex(10, 10);
@@ -504,10 +502,9 @@ void CGroupMgr::ProcessTable(uint32_t kind)
     uint32_t group = table->Player();
     typedef uint32_t(CC_THISCALL * MaskFn)(void *);
     uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
-    typedef void(CC_THISCALL * SlotFn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);
     for (uint32_t i = 1; i <= 10; ++i) {
         if (mask & (1u << i))
-            reinterpret_cast<SlotFn>(VFUNC(this, 6))(this, group, i, kind);
+            CallRemoveWord(group, i, kind);
     }
     typedef void(CC_THISCALL * EndFn)(void *, uint32_t);
     reinterpret_cast<EndFn>(VFUNC(table, 22))(table, 0);

@@ -11,6 +11,10 @@ eimg, ebase = exe.get_memory_mapped_image(), exe.OPTIONAL_HEADER.ImageBase
 dimg, dbase = dll.get_memory_mapped_image(), dll.OPTIONAL_HEADER.ImageBase
 md = Cs(CS_ARCH_X86, CS_MODE_32)
 
+# originals that end in a jump through a vtable to a body with a plain ret, where the rebuild calls that body directly:
+# 0x57B320 and 0x4D3170 reach CSimpleNet slot 4 (0x57ED60, plain ret; the class has no subclass)
+PROVEN_PLAIN_JUMPS = {0x57B320, 0x4D3170}
+
 
 def original_rets(v):
     """rets of a function of the exe, linear sweep up to the last jump target (as rets.py).
@@ -130,6 +134,7 @@ while True:
     ok = o == r or (len(o) == 1 and r == o | tail) or (o == {'jmp'} and r == tail and tail)
     # a function that only throws has no ret: a plain ret in the thunk is never reached and pops nothing
     ok = ok or (not o and r <= {0})
+    ok = ok or (orig in PROVEN_PLAIN_JUMPS and r == {0})
     if not ok or '-v' in sys.argv:
         print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o, key=str), sorted(r, key=str)))
     bad += not ok

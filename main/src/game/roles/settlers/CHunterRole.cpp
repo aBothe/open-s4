@@ -357,7 +357,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             ReleaseTarget(settler);
             return;
         }
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 9))(obj, 1);
+        obj->CallNoOp4(1);
         obj = CObjectList::Instance()[taskObjectId];
         obj->flags = obj->flags & ~ObjectFlags::Visible;
         S4R_Trace(TEXT_TOOK_ANIMAL, (int)settler->id, (int)taskObjectId);
@@ -390,7 +390,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             ReleaseTarget(settler);
             return;
         }
-        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 8))(obj, 1); /* SubHealth(1) */
+        obj->CallSubHealth(1);
         if (obj->HasNoFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             S4R_Trace(TEXT_KILLED_ANIMAL, (int)settler->id, (int)obj->id);
             Harvest(settler);
@@ -449,7 +449,7 @@ void game::roles::settlers::CHunterRole::Harvest(game::simulation::ObjectBase *s
     SetTarget(settler, target);
     const game::RaceKind race = settler->Race();
     const int lookup = game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), race, 0xB5u);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, lookup, 0xB5);
+    settler->CallSetGoal(lookup, 0xB5u);
 }
 
 CC_THISCALL void S4R_CHunterRole_Harvest(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler)
