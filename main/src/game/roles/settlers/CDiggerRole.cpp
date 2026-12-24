@@ -1,6 +1,6 @@
 /* CDiggerRole.cpp - CDiggerRole (CDiggerRole.hpp): 0x4475C0, 0x4475F0, 0x447600, 0x4475E0, 0x447740, 0x447750, 0x447770,
    0x4477A0, 0x4477F0, 0x447A10, 0x447980, 0x447A60, 0x4476D0 (the dump), 0x447D70 (LevelSiteCell, the cell check). Not rebuilt:
-   the stream constructor (0x447630), the walk step 0x447AB0 (called by address) and the base functions. */
+   the stream constructor (0x447630) and the base functions. The walk step 0x447AB0 is WalkStep. */
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -16,6 +16,7 @@
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CGameType.hpp"
 #include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
@@ -194,8 +195,93 @@ bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
         *flag = static_cast<uint8_t>(*flag & 0xDF);
     }
     /* paths B and C: the settler's walk step (thiscall with the settler; its answer is not used here) */
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447AB0)(this, settler);
+    WalkStep(settler);
     return false;
+}
+
+/* 0x447AB0 (thiscall, one argument: the settler; ret 4; no result: the callers do not read eax). The walk step of the digger toward a
+   free cell of the site of its target (the name is a guess from the use). The target building B (targetId) gives its position
+   (+0x18: x in the low word, y in the high word) and its site role (+0x58, CBuildingSiteRole; gridSlot at +0x180, counter18D at
+   +0x18D). The settler's player (high nibble of +0x20) gives slot = gridSlot + 30 * player; the grid of the site is 1025 bytes at
+   0x6E7E4E + slot * 1025, indexed by 32 * col + row.
+   Two draws of the game's generator (CGameType::NextRandom) start the walk: col = ((seed >> 16) * 31) >> 16 from the first draw and
+   row from the second. Up to 962 steps (the counter goes from 1 to 962): each step adds 13 to col; when col reaches 31 it goes down
+   by 31 and row goes up by one (a row of 31 wraps to 0). The candidate cell is (x0 + col - 15, y0 + row - 15) with (x0, y0) the
+   position of B. A candidate is a hit when its grid byte g is not zero, its ground byte (the 4-byte cells at 0x6829A0, byte 0) b is
+   not g, its flag byte (0x681CF0) has no 0x20 and its neighbours do not clash: with g below b, the north-west and north cells must
+   not be b + 7 and the south and south-east cells not b + 5; otherwise b - 5 for the first pair and b - 7 for the second. The
+   neighbours are the cells at -1, 0 of the row above (y - 1) and at 0, +1 of the row below (y + 1) (width 0x6829A8).
+   A hit within the counter limit of 961 sets the flag 0x20 of the cell, calls the position setter (ISettlerRole::SetTargetPos with
+   the settler, x, y), stores the grid byte (read again with the slot of now) in the word at +0x2C and calls virtual slot 9 of this
+   with the settler. Otherwise, after the counter passes 961: when the site's counter18D is 1, ClearGridSlot runs with the player; then
+   virtual slot 16 of this with (the settler, -1). A hit after the limit takes the second path (as the original). */
+void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
+{
+    const uint32_t firstDraw = game::CGameType::Current()->NextRandom();
+    const uint32_t secondDraw = game::CGameType::Current()->NextRandom();
+    uint32_t col = ((firstDraw >> 16) * 31u) >> 16;
+    uint32_t row = ((secondDraw >> 16) * 31u) >> 16;
+
+    game::simulation::ObjectBase *const building = CObjectList::Instance()[targetId];
+    game::roles::buildings::CBuildingSiteRole *const site = reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(ManagerOf(building));
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(building->pos));
+    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const uint32_t player = static_cast<uint32_t>(settler->Player());
+    const uint32_t slot = static_cast<uint32_t>(site->gridSlot) + 30u * player;
+
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8u);
+    uint8_t *const cells = GAME_VAR(uint8_t *, 0x006829A0u);
+    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0u);
+    uint8_t *const grid = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E7E4Eu));
+
+    uint32_t counter = 0;
+    for (;;) {
+        counter++;
+        col += 13;
+        if (col >= 31) {
+            col -= 31;
+            row++;
+            if (row >= 31)
+                row = 0;
+        }
+        const uint8_t g = grid[slot * 1025u + (col << 5) + row];
+        bool hit = false;
+        int32_t xt = 0;
+        int32_t yt = 0;
+        if (g != 0) {
+            xt = static_cast<int32_t>(col) + x0 - 15;
+            yt = y0 + static_cast<int32_t>(row) - 15;
+            const int32_t b = cells[4 * (width * yt + xt)];
+            const int32_t gi = g;
+            if (gi != b && (flags[width * yt + xt] & 0x20) == 0) {
+                const int32_t north = width * (yt - 1) + xt;
+                const int32_t south = width * (yt + 1) + xt;
+                const auto cellAt = [&](int32_t index) -> int32_t { return cells[4 * index]; };
+                bool clash;
+                if (gi < b) {
+                    clash = cellAt(north - 1) == b + 7 || cellAt(north) == b + 7 || cellAt(south) == b + 5 || cellAt(south + 1) == b + 5;
+                } else {
+                    clash = cellAt(north - 1) == b - 5 || cellAt(north) == b - 5 || cellAt(south) == b - 7 || cellAt(south + 1) == b - 7;
+                }
+                hit = !clash;
+            }
+        }
+        if (hit && counter <= 961) {
+            flags[width * yt + xt] = static_cast<uint8_t>(flags[width * yt + xt] | 0x20);
+            SetTargetPos(settler, xt, yt);
+            const uint32_t slotNow = static_cast<uint32_t>(site->gridSlot) + 30u * static_cast<uint32_t>(settler->Player());
+            Word2C() = static_cast<uint16_t>(grid[slotNow * 1025u + (col << 5) + row]);
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
+            return;
+        }
+        if (counter > 961)
+            break;
+    }
+
+    if (site->counter18D == 1)
+        site->ClearGridSlot(static_cast<int32_t>(player));
+    ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 16))(this, settler, -1);
 }
 
 /* 0x4477A0 (thiscall, one argument: the settler; ret 4) */
@@ -438,4 +524,11 @@ CC_THISCALL uint8_t S4R_CDiggerRole_LevelSiteCell(game::roles::settlers::CDigger
     const uint8_t r = self->LevelSiteCell(settler) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x447AB0: thunk to CDiggerRole::WalkStep (thiscall, one stack argument, ret 4) */
+void CC_THISCALL S4R_CDiggerRole_WalkStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WalkStep(settler);
+    S4R_NO_TAIL_JUMP();
 }

@@ -11,7 +11,7 @@
 /*
  * CStateLobbyMapSettings.cpp - CStateLobbyMapSettings, the map settings of a multiplayer game. Rebuilt: the factory
  * 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, the list
- * clear 0x4D2530 and the list entry dtor 0x4D2580 (original addresses).
+ * clear 0x4D2530, the list entry dtor 0x4D2580 and the sort comparator 0x4D3780 (CompareEntries; original addresses).
  * Not rebuilt: HandleEvent 0x4D2690 (the original runs through the vtable) and the map scanner 0x4D1DF0 (called by the
  * ctor at its end; the scanner fills the list; its body is only partly verified).
  * Original code called by address (boundary): the scanner 0x4D1DF0, the net object's deleting dtor (vtable slot 0),
@@ -212,7 +212,7 @@ void CStateLobbyMapSettings::SortEntries()
     {
         for (int i = 0; i < CStateLobbyMapSettings::Count() - 1; ++i)
         {
-            int r = ((int (CC_THISCALL *)(void *, int, int))0x004D3780)(this, i, i + 1);
+            int r = CompareEntries(i, i + 1);
             if (r < 0)
             {
                 CMapEntry *tmp = CStateLobbyMapSettings::Entries()[i];
@@ -221,6 +221,67 @@ void CStateLobbyMapSettings::SortEntries()
             }
         }
     }
+}
+
+/* the result of one key: the value v, inverted (bitwise not) when byte0C is not 0 (the original's xor with the sbb of the flag) */
+static int InvertWhen(int v, uint8_t invert)
+{
+    return invert != 0 ? ~v : v;
+}
+
+/* 0x4D3780 (thiscall, two stack arguments: the indices first and second of the list; ret 8; returns an int, the sign orders the
+ * pair). Six rounds, starting at the key kind word08: a kind above 4 is skipped, kinds 0 to 4 are compared in turn and then the
+ * kind goes on as 0, 1, 2, ... (it wraps from 5 to 0 after the increment). The first key that differs gives the result; when all
+ * six rounds are equal the result is 0. The kinds:
+ *   0: crt_stricmp of the two strA strings (CStr gives the empty string for a null buffer); the raw result is returned
+ *   1: the signed key24: (first <= second) ? -1 : 1
+ *   2: the signed key20: the same
+ *   3: the unsigned flag30 byte: (first < second) ? 1 : -1
+ *   4: the unsigned flag33 byte when the global flag Arg() is not 0, else flag31; the same as 3
+ * Each result is inverted when byte0C is not 0. */
+int CStateLobbyMapSettings::CompareEntries(int first, int second)
+{
+    const CMapEntry *a = CStateLobbyMapSettings::Entries()[first];
+    const CMapEntry *b = CStateLobbyMapSettings::Entries()[second];
+    const uint8_t invert = byte0C;
+    uint32_t kind = word08;
+    for (int round = 0; round < 6; ++round) {
+        switch (kind) {
+        case 0: {
+            const int r = crt_stricmp(a->strA.CStr(), b->strA.CStr());
+            if (r != 0)
+                return InvertWhen(r, invert);
+            break;
+        }
+        case 1:
+            if (a->key24 != b->key24)
+                return InvertWhen(static_cast<int32_t>(a->key24) <= static_cast<int32_t>(b->key24) ? -1 : 1, invert);
+            break;
+        case 2:
+            if (a->key20 != b->key20)
+                return InvertWhen(static_cast<int32_t>(a->key20) <= static_cast<int32_t>(b->key20) ? -1 : 1, invert);
+            break;
+        case 3:
+            if (a->flag30 != b->flag30)
+                return InvertWhen(a->flag30 < b->flag30 ? 1 : -1, invert);
+            break;
+        case 4: {
+            const bool useFlag33 = CStateLobbyMapSettings::Arg() != 0;
+            const uint8_t av = useFlag33 ? a->flag33 : a->flag31;
+            const uint8_t bv = useFlag33 ? b->flag33 : b->flag31;
+            if (av != bv)
+                return InvertWhen(av < bv ? 1 : -1, invert);
+            break;
+        }
+        default:
+            break; /* kinds above 4 compare nothing */
+        }
+        /* inc kind; the kind wraps to 0 when it reaches 6 */
+        kind += 1;
+        if (kind == 6)
+            kind = 0;
+    }
+    return 0;
 }
 
 }
@@ -269,4 +330,12 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_ClearEntries(::game::states::lobby::
 void CC_THISCALL S4R_CStateLobbyMapSettings_FreeEntry(::game::states::lobby::CMapEntry *e)
 {
     ::game::states::lobby::CStateLobbyMapSettings::FreeEntry(e);
+}
+
+/* 0x4d3780: thunk to CStateLobbyMapSettings::CompareEntries (thiscall, two stack arguments, ret 8; returns the int) */
+int CC_THISCALL S4R_CStateLobbyMapSettings_CompareEntries(::game::states::lobby::CStateLobbyMapSettings *self, int first, int second)
+{
+    const int r = self->CStateLobbyMapSettings::CompareEntries(first, second);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

@@ -41,6 +41,8 @@ public:
     bool Run() override;                       /* 0x4d2620 */
     void Open();                               /* 0x4d3190: OpenDialog(3 or 0x12, 0x53DC40) */
     void SortEntries();                        /* 0x4d3720: bubble sort of the map list by 0x4d3780 (void: eax is not a result) */
+    /* 0x4d3780 (thiscall, two stack arguments: the list indices; ret 8): the comparator of SortEntries, returns an int */
+    int CompareEntries(int first, int second);
     static void ClearEntries();                /* 0x4d2530: frees the list and zeroes its count and cursor */
     static void FreeEntry(CMapEntry *e);       /* 0x4d2580: the entry's three strings (the entry itself is freed by the caller) */
     static ::game::states::CGameState *CC_CDECL Create(int flag); /* 0x4d18f0 */
@@ -64,5 +66,6 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_Open(::game::states::lobby::CStateLo
 void CC_THISCALL S4R_CStateLobbyMapSettings_SortEntries(::game::states::lobby::CStateLobbyMapSettings *self); /* 0x4d3720 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_ClearEntries(::game::states::lobby::CStateLobbyMapSettings *self); /* 0x4d2530 */
 void CC_THISCALL S4R_CStateLobbyMapSettings_FreeEntry(::game::states::lobby::CMapEntry *e);            /* 0x4d2580 */
+int CC_THISCALL S4R_CStateLobbyMapSettings_CompareEntries(::game::states::lobby::CStateLobbyMapSettings *self, int first, int second); /* 0x4d3780 (ret 8) */
 
 #endif

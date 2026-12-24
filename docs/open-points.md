@@ -302,3 +302,16 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 2. Hook count: `tools/checkrets.py` reports the number it checks (4717 at the last run). Find where the extra entries come from
    before quoting one number.
 3. Class coverage: `python tools/gen_class_coverage.py` (writes `docs/class-coverage.md`).
+
+## Sixteenth wave (21 ports: 16 in the game, 5 in GfxEngine.dll)
+
+- Reviewed against the listings; save/load, the romans1 and dark-test seed traces and the random map pass.
+- Hook hits in the test set: only `IBuildingRole::LoadFromStream`, `DequeRecord::BuyBack` and `CEcoManager::CellSuitsKind`.
+  The other game ports are unreached or are called directly by rebuilt code (no hit counter): check them by hand
+  (lobby map list sorting and ping, dark tribe setup, digger levelling, production of type 0x15/0x16 buildings).
+- `TexturePageLoader::WidenPalette`, `PixelShade::Scale` (both formats) and `SoftwareTriangle::SetColourConstants`
+  match the originals in the emulator with the callees running. `TexturePageLoader::LoadTextureSet` and
+  `LandscapeColourRamps::Lookup` are checked against the listing only.
+- `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the test set.
+- Skipped: 0x4D14C0, 0x401E30, 0x4CEF90, 0x582300 (SEH/std::string or very large), 0x4775A0, 0x476FD0 (eco deque helpers
+  not mapped), 0x453C50, 0x5088A0, 0x575100, 0x5754C0, 0x57EA30.

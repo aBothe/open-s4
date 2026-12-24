@@ -19,10 +19,6 @@ using util::RegistryHolder;
 
 namespace util {
 
-/* the vector's clear (thiscall, ecx = the vector, no stack arguments; not rebuilt): frees the elements and the buffer and
- * zeroes begin, end and capacity */
-#define REGISTRY_VECTOR_CLEAR ((void (CC_THISCALL *)(void *))0x0059B460)
-
 /* 0x59B3D0 - the static's address; the first call creates the vector (game_new of 0x10 bytes) and registers the exit routine.
  * The original writes the vector's allocator byte from an unset stack slot: it has no meaning and is zero here. */
 void *CC_CDECL S4R_RegistryHolder_Get()
@@ -76,8 +72,31 @@ void RegistryHolder::Exit()
     PtrVector *vec = h.vec;
     if (vec == NULL)
         return;
-    REGISTRY_VECTOR_CLEAR(static_cast<void *>(vec));
+    RegistryHolder::ClearVector(vec);
     game_delete(static_cast<void *>(vec));
+}
+
+/* 0x59B460 (thiscall, no stack arguments; ret 0). The loop frees the element at index i (the count is (last - first) / 4 as a
+ * signed value, compared unsigned), stores null in its slot, and goes on; the buffer is freed after the loop, also when it is
+ * null (the original calls operator delete with null). Then the three words are zeroed. The original's eax at the ret is not
+ * reproduced (void). */
+void RegistryHolder::ClearVector(PtrVector *vec)
+{
+    for (uint32_t i = 0;; ++i) {
+        const uintptr_t begin = reinterpret_cast<uintptr_t>(vec->first);
+        if (begin == 0)
+            break;
+        const uint32_t count = static_cast<uint32_t>(static_cast<int32_t>(reinterpret_cast<uintptr_t>(vec->last) - begin) >> 2);
+        if (i >= count)
+            break;
+        void *element = vec->first[i];
+        game_delete(element);
+        vec->first[i] = nullptr;
+    }
+    game_delete(static_cast<void *>(vec->first));
+    vec->first = nullptr;
+    vec->last = nullptr;
+    vec->end = nullptr;
 }
 
 /* 0x59B700 (cdecl; ret 0): insertion sort of [first, last) by the key at +4, descending. A value larger than the first
@@ -268,6 +287,13 @@ void RegistryHolder::ShutdownVector(PtrVector *self)
 void CC_THISCALL S4R_RegistryHolder_ShutdownVector(void *vec)
 {
     RegistryHolder::ShutdownVector(static_cast<PtrVector *>(vec));
+}
+
+/* 0x59B460 as a hook: the vector is the object (ecx) */
+void CC_THISCALL S4R_RegistryHolder_ClearVector(void *vec)
+{
+    RegistryHolder::ClearVector(static_cast<PtrVector *>(vec));
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hooks of the exit routine and the sort helpers: the original calling conventions (cdecl, ret 0) */

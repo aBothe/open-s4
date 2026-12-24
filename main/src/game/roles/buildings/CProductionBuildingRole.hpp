@@ -48,6 +48,12 @@ public:
        every object of the second list (listB, by id) returns nonzero; the first zero gives false. An empty list gives true. */
     bool AllListBSlot10Hold();
 
+    /* 0x436860 (thiscall, no arguments; ret 0; not virtual; returns al, 1 or 0): picks the next byte of the byte list (listC) for
+       the production. The building (ownerId) gives its cell's sector S (the record of the cell's tile id at 0x9040FC, the sector
+       table at 0x7798A4). The building type 0x16 searches the round-robin table S.v388 (the gate S.byte384 == 100 and four shares
+       of the counters S.dwords3B8[0..3]); type 0x15 searches S.v364. The name is a guess from the use. See the .cpp */
+    bool PickListEntry();
+
     /* 0x437120 (thiscall, two arguments: the object and a flag byte; ret 8): virtual slot 22, the selection message (see the .cpp) */
     void Slot22(game::simulation::ObjectBase *obj, uint8_t flag);
 
@@ -167,5 +173,6 @@ void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::
 int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildings::CProductionBuildingRole *self);
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_SumListASlot10BelowEight(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436810 (ret 4; obj unused) */
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436B40 (ret 4; obj unused) */
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_PickListEntry(game::roles::buildings::CProductionBuildingRole *self); /* 0x436860 (ret 0) */
 
 #endif

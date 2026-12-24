@@ -76,6 +76,10 @@ public:
     /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x428D70 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the base role. It reads
+       the version (4) and the fields in the order of Dump. Writes the dword at +0x178 (past this class; see the .cpp). */
+    IBuildingRole *LoadFromStream(msvc6::IStream &stream);
+
     /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
        It takes the ticks since the last step (the building's dword at +0x2C), then runs the ten sound entries, then the
        level part of the role (the level, the cycle and the extra sound). */
@@ -240,6 +244,7 @@ static_assert(sizeof(IBuildingRole::Job) == 0x08, "Job is 8 bytes");
 game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self);
 void CC_THISCALL S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream);
+game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_LoadFromStream(game::roles::IBuildingRole *self, void *stream); /* 0x428D70 (ret 4) */
 void CC_THISCALL S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building);
 uint32_t CC_THISCALL S4R_IBuildingRole_BaseInit(game::roles::IBuildingRole *self, game::simulation::ObjectBase *object); /* 0x42A160 (ret 4) */
 void CC_THISCALL S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int unused);

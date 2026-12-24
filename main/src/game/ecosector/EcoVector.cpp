@@ -29,12 +29,6 @@ inline Queue *QueueAt(uintptr_t address)
     return reinterpret_cast<Queue *>(address);
 }
 
-/* the back block growth of a queue (0x477DA0, thiscall, no arguments; ret 0; not rebuilt): the next block at the back */
-inline void NextBackBlock(Queue *queue)
-{
-    ((void(CC_THISCALL *)(void *))0x00477DA0)(queue);
-}
-
 /* 0x478290 (cdecl, two arguments destination, source; plain ret): the copy constructor of an EcoSectorQueue record. Nothing when the
  * destination is null. The tag byte is copied, the fields +4..+0x2C are cleared, and then every element of the source, from its begin
  * to its end and block by block, is pushed at the back of the destination: the back block grows (0x477DA0) when the deque is empty or
@@ -59,7 +53,7 @@ void CopyConstructQueueRecord(Queue *dst, const Queue *src)
     do {
         if (dst->count == 0 || dst->end.cur == dst->end.blockEnd) {
             /* the slow path: the back block is grown first, then the end cursor takes the place */
-            NextBackBlock(dst);
+            dst->BuyBack();
             uint16_t *const place = dst->end.cur;
             dst->end.cur = place + 1;
             if (place != nullptr)
@@ -71,7 +65,7 @@ void CopyConstructQueueRecord(Queue *dst, const Queue *src)
             if (next == dst->end.blockEnd) {
                 if (place != nullptr)
                     *place = *cur;
-                NextBackBlock(dst);
+                dst->BuyBack();
             } else if (place != nullptr) {
                 *place = *cur;
             }

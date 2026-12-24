@@ -33,6 +33,10 @@ public:
     void Slot8();                                                                          /* 0x511520 (slot 8), ret 0: a plain return */
     bool Slot9();                                                                          /* 0x511530 (slot 9), ret 0: returns false */
     bool Slot10(const uint32_t *record);                                                   /* 0x511AB0 (slot 10), thiscall, ret 4: dispatch on record[0] */                                                                          /* 0x511530 (slot 9), ret 0: returns false */
+    /* 0x511850 (thiscall, four stack arguments: the agent, number, a, b; ret 0x10): RegisterAgent (the same as CAINormalSectorAI's
+       0x513260). The agent's owner becomes this (0x504630, not rebuilt), then the scheduler at the player's +0x1C takes the agent
+       (CAIScheduler::Init, 0x503240). The name is a guess. */
+    void RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b);
     CAIDarkTribeSectorAI *ScalarDtor(uint32_t flags);                                      /* 0x511540 (slot 4, thiscall, ret 4) */
     void DtorBody();                                                                       /* 0x511560: thiscall, no argument, ret 0 */
     void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d);                            /* 0x511880 (slot 7, thiscall, ret 0x10) */
@@ -91,5 +95,5 @@ bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot10(game::ai::sectors::CAIDarkTribe
 game::ai::sectors::CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(game::ai::sectors::CAIDarkTribeSectorAI *self, uint32_t flags); /* 0x511540 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(game::ai::sectors::CAIDarkTribeSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x511880 (slot 7, ret 0x10) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(game::ai::sectors::CAIDarkTribeSectorAI::Entries16 *self); /* 0x50A140 (thiscall, ret 0) */
-
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_RegisterAgent(game::ai::sectors::CAIDarkTribeSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x511850 (thiscall, ret 0x10) */
 #endif

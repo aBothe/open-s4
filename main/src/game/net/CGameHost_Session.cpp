@@ -453,13 +453,34 @@ void CGameHost::SendToEachClient(int32_t kind, const void *payload, uint32_t pay
     }
 }
 
+/* 0x575080 (thiscall, no arguments; plain ret): see the header. The 6-byte message is the word 3 and the time (a packed
+   layout: the dword at offset 2), sent with the original's arguments; the stamp is taken again after the loop. */
+void CGameHost::SendLobbyPing()
+{
+    if (unk24 != 0) {
+        const uint32_t first = Now();
+        if (unk24 + 0x3E8u >= first)
+            return;
+    }
+    const uint32_t time = Now();
+    uint8_t        message[6];
+    *reinterpret_cast<uint16_t *>(message) = 3;
+    __builtin_memcpy(message + 2, &time, sizeof(time));
+    for (int32_t i = 0; i < clients->Count(); ++i) {
+        const unsigned address = clients->AddressAt(i);
+        ((void(CC_THISCALL *)(void *, unsigned, int, const void *, uint32_t, uint32_t, uint32_t))VFUNC(engine, 8))(
+            engine, address, 0xC21, message, sizeof(message), 0, 1);
+    }
+    unk24 = Now();
+}
+
 /* 0x574F20 (thiscall, no arguments; plain ret): see the header. The listing's flag byte (set when a client was removed) and the
    client count are kept as they are: the count is read again only after a removal, and the scan then restarts at index 1. */
 void CGameHost::CheckLobbyTimeouts()
 {
     if (SendState() != 3)
         return;
-    ((void(CC_THISCALL *)(void *))0x00575080)(this);
+    SendLobbyPing();
     if (lobbyStamp20 + 0x1F40u < Now())
         S4R_ListDispatch(sendTarget, 0x40B, 0);
     const uint32_t now     = Now();
@@ -604,6 +625,12 @@ void CC_THISCALL S4R_CGameHost_SendToEachClient(CGameHost *self, int32_t kind, c
 void CC_THISCALL S4R_CGameHost_CheckLobbyTimeouts(CGameHost *self)
 {
     self->CheckLobbyTimeouts();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGameHost_SendLobbyPing(CGameHost *self)
+{
+    self->SendLobbyPing();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -37,7 +37,9 @@
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -246,8 +248,19 @@ void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const
     }
 }
 
+/* 0x511850 (thiscall, four stack arguments: the agent, number, a, b; ret 0x10): RegisterAgent. The order is the original's: the
+   agent's owner is set first (0x504630, not rebuilt: thiscall on the agent, one stack argument, ret 4), then the scheduler at the
+   player's +0x1C takes the agent (CAIScheduler::Init, 0x503240, rebuilt as S4R_CAIScheduler_Init). Same as CAINormalSectorAI. */
+void CAIDarkTribeSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b)
+{
+    ((void(CC_THISCALL *)(void *, void *))0x00504630u)(agent, this);
+    char *scheduler = reinterpret_cast<char *>(player) + 0x1C;
+    S4R_CAIScheduler_Init(reinterpret_cast<game::ai::agents::CAIScheduler *>(scheduler),
+                          reinterpret_cast<game::ai::agents::CAIAgent *>(agent), number, a, b);
+}
+
 /* 0x511040 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
-   so far when a later constructor throws) is not reproduced. 0x510130, 0x511850 and 0x501460 stay original. */
+   so far when a later constructor throws) is not reproduced. 0x510130 stays original. */
 CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t id)
 {
     char *const base = reinterpret_cast<char *>(this);
@@ -284,10 +297,10 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
     reinterpret_cast<game::ai::CAIEventQueue *>(base + kPart3FC)->Construct();
     vptr = 0x005F7178u;
 
-    /* 0x511850 (thiscall, four stack arguments: the agent, 0x64, 0x100, 8; ret 0x10), in the original's order */
+    /* the agents are registered in the original's order (RegisterAgent, 0x511850: the agent, 0x64, 0x100, 8) */
     const uint32_t order[8] = {kPart19C, kPart14C, kPart1C4, kPart1EC, kPart214, kPart174, kPart108, kPart240};
     for (uint32_t i = 0; i < 8; ++i)
-        ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))0x00511850u)(this, base + order[i], 0x64, 0x100, 8);
+        RegisterAgent(base + order[i], 0x64, 0x100, 8);
 
     items[3] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C);
     items[7] = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC);
@@ -307,10 +320,10 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t i
         cell = posY * GAME_VAR(uint32_t, 0x007D8948) + posX;
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
 
-        /* 0x501460 (stdcall, one argument: {player, id}; ret 4) gives the object kept at +0x414 */
+        /* the factory (0x501460) of the Dark Tribe object kept at +0x414, from {player, id} */
         uint32_t key[2] = {*reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC),
                            static_cast<uint32_t>(id)};
-        part414 = ((void *(CC_STDCALL *)(uint32_t *))0x00501460u)(key);
+        part414 = game::ai::darktribe::CAIDarkTribe::Create(key);
     }
     return this;
 }
@@ -443,4 +456,12 @@ bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(CAIDarkTribeSectorAI *self)
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot10(CAIDarkTribeSectorAI *self, const uint32_t *record)
 {
     return self->Slot10(record);
+}
+
+/* 0x511850: thunk to CAIDarkTribeSectorAI::RegisterAgent (thiscall, four stack arguments, ret 0x10) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_RegisterAgent(CAIDarkTribeSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b)
+{
+    self->RegisterAgent(agent, number, a, b);
+    /* not a tail call: a jump at the end would hide this function's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }

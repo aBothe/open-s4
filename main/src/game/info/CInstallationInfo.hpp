@@ -8,8 +8,8 @@
 
    What is rebuilt here: the slots 0 to 3, the two helpers the slots 0 to 2 call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
    (0x4E1250), and the file routine they call, FileRoutine (0x4E0F60: a file read whose Adler-32 is the flag accumulator).
-   The installation check (CheckInstallation, 0x4E1920) is rebuilt; its callee 0x4E19A0 (the Gfx\34 check) is not, and the
-   table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
+   The installation check (CheckInstallation, 0x4E1920) is rebuilt, with its callee the Gfx\34 check (CheckGfx34, 0x4E19A0),
+   and the table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
 #ifndef S4R_CINSTALLATIONINFO_HPP
 #define S4R_CINSTALLATIONINFO_HPP
 
@@ -53,14 +53,34 @@ public:
        while opening or reading keeps the flags (the buffer is then not freed, as the original does). */
     static uint32_t FileRoutine(const char *name, uint32_t flags);
 
+    /* One entry of the Gfx\34 table at 0x5DBB48 (0x14 bytes): the file offset of the word pair the check reads, the two
+       words the last pass writes (newA, newB), and the two words it expects (oldA, oldB). The next entry's offset is the
+       fifth dword of this one: the table ends where the next offset is zero. */
+    struct Gfx34Entry {
+        uint32_t offset;   /* +0x00 */
+        uint32_t newA;     /* +0x04: the low word is written */
+        uint32_t newB;     /* +0x08: the low word is written */
+        uint32_t oldA;     /* +0x0C: the sign-extended low word read must equal it */
+        uint32_t oldB;     /* +0x10 */
+    };
+
+    /* 0x4E19A0 (thiscall, no argument, ret 0; ecx is not read): the Gfx\34 check. Two FileRoutine calls on Gfx\34.gil with
+       flags 1 (the first result is dropped); the second must equal 0x4DBFC203. Clears the read-only bit of Gfx\34.gfx, opens
+       it read/write (share 0), requires its size to be 0x365FEE, reads the table words, scans the file for 0xA1 records and
+       counts them (96 must be found), patches the table words when the first offset is not zero, then rescans and writes
+       0x78 and 0x3B over each record of the form A1 00 1E 00. The original's bugs are kept: the attribute result is not
+       checked, the handle is tested against 0 not -1, and a wrong size returns without CloseHandle. */
+    static void CheckGfx34();
+
     /* slot 3, 0x4E1920 (thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
        graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then
-       calls the Gfx\34 check 0x4E19A0 (original); returns the AND of the three results. */
+       the Gfx\34 check (CheckGfx34); returns the AND of the three results. */
     bool CheckInstallation(int flags);
 };
 
 static_assert(sizeof(CInstallationInfo) == 4, "CInstallationInfo is the vtable pointer only");
 static_assert(offsetof(CInstallationInfo, vtable) == 0x00, "CInstallationInfo::vtable");
+static_assert(sizeof(CInstallationInfo::Gfx34Entry) == 0x14, "CInstallationInfo::Gfx34Entry is 0x14 bytes");
 
 } /* namespace game::info */
 
@@ -74,5 +94,6 @@ uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags);
 uint32_t CC_CDECL S4R_CInstallationInfo_FileRoutine(const char *name, uint32_t flags);          /* 0x4E0F60 (ret 0) */
 
 bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags); /* 0x4E1920 (slot 3, ret 4) */
+void CC_THISCALL S4R_CInstallationInfo_CheckGfx34(game::info::CInstallationInfo *self);                 /* 0x4E19A0 (ret 0) */
 
 #endif

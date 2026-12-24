@@ -65,4 +65,13 @@ void CC_THISCALL S4R_LandscapeColourRamps_Fill(LandscapeColourRamps *self)
     self->Fill();
 }
 
+/* 0x18C15C70 (rebuilt): thiscall, three stack arguments. The callers of 0x18C12xxx set ecx to 0x18C76B98 (this) before
+ * each call and read ecx only after writing it; the original keeps ecx, the rebuilt call may use it. */
+uint32_t LandscapeColourRamps::Lookup(uint32_t arg1, uint32_t arg2, uint32_t arg3) const
+{
+    const uint32_t index = arg3 + 8u * ((arg1 << 7) + arg2);
+    const uint8_t *table = reinterpret_cast<const uint8_t *>(this) + kLookupTable;
+    return *reinterpret_cast<const uint32_t *>(table + 8u * index) & 0xFFu;
+}
+
 } // namespace engine::gfxengine

@@ -268,6 +268,9 @@ public:
        (+0x06) equals this object's kIndexField has a link list (+0x10: a count byte, then the words from +4). True when one of the
        records those words name has bit 0x04000000 in its flags; false otherwise. */
     bool BlockHasFlaggedRecord(uint32_t x, uint32_t y) const;
+    /* 0x4FB6A0 (thiscall: this is ecx, four stack arguments: the kind (the caller's player), xx, yy and a value that is never read;
+       ret 0x10; returns bool): whether the cell (xx, yy) suits the kind. See CEcoManager.cpp for the cases. The name is a guess. */
+    bool CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_t unusedValue) const;
 };
 }
 
@@ -376,5 +379,6 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, ga
 bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManager *self, uint32_t recordId); /* 0x4FBAD0 (thiscall: this is ecx, ret 4) */
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self); /* 0x4FBB70 (thiscall: this is ecx, ret 0) */
 bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y); /* 0x4FBBE0 (thiscall: this is ecx, ret 8) */
+bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *self, uint32_t kind, uint32_t xx, uint32_t yy, uint32_t value); /* 0x4FB6A0 (thiscall: this is ecx, ret 0x10) */
 
 #endif

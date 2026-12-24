@@ -18,6 +18,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/ai/CAIResourceMap.hpp"
 #include "game/statistics/CStatistic.hpp"
 
 #define lua_getparam     ((int (CC_CDECL *)(int))0x005A35A0)
@@ -73,7 +74,7 @@ int CC_CDECL S4R_LuaGet50EB40(void)
     const int player = IntArg(holder, 1);
     int value = 0;
     if (player >= 1 && player <= 0xFF)
-        value = ((int (CC_CDECL *)(int))0x0050EB40)(player);
+        value = game::ai::CAIResourceMap::CountAtOrAbove(player);
     return PushNumber(holder, (double)value);
 }
 

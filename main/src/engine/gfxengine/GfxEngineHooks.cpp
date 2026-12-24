@@ -36,6 +36,8 @@
 #include "engine/gfxengine/GuiSurfaceClip.hpp"
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
+#include "engine/gfxengine/PixelShade.hpp"
 #include "engine/gfxengine/LayerGrid.hpp"
 #include "engine/gfxengine/MapProjection.hpp"
 #include "engine/gfxengine/MiniMap.hpp"
@@ -535,6 +537,24 @@ bool CC_THISCALL HookSoftwareRenderInit(engine::gfxengine::GfxDevice *device)
     return engine::gfxengine::SoftwareRenderInit::Run(device);
 }
 
+/* 0x18C15C70: thiscall on the colour object, three stack arguments (ret 0xC) */
+uint32_t CC_THISCALL HookLandscapeColourLookup(engine::gfxengine::LandscapeColourRamps *self, uint32_t arg1,
+                                               uint32_t arg2, uint32_t arg3)
+{
+    return self->Lookup(arg1, arg2, arg3);
+}
+/* 0x18C2E810: cdecl, one stack argument (the format) */
+void CC_CDECL HookSetColourConstants(uint32_t format) { engine::gfxengine::landscape::SoftwareTriangle::SetColourConstants(format); }
+/* 0x18C2E88A: cdecl, two stack arguments (the source palette and the destination) */
+void CC_CDECL HookWidenPalette(const uint8_t *rgb, uint16_t *dst) { engine::gfxengine::TexturePageLoader::WidenPalette(rgb, dst); }
+/* 0x18C22F30: cdecl, two stack arguments (the pointer to the source pointer, the factor); no result */
+void CC_CDECL HookPixelShade(uint16_t **source, int32_t factor) { engine::gfxengine::PixelShade::Scale(source, factor); }
+/* 0x18C0FB50: cdecl, four stack arguments, the result in al (1 or 0) */
+bool CC_CDECL HookLoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count)
+{
+    return engine::gfxengine::TexturePageLoader::LoadTextureSet(hardware, flag719, mode555, count);
+}
+
 const GfxHook kGfxHooks[] = {
     {0x18C04F80, {0x56, 0x8B, 0xF1, 0x83, 0xC8}, (void *)HookIGfxEngineCtor, "EngineCtor"},
     {0x18C05220, {0x8A, 0x44, 0x24, 0x30, 0x53}, (void *)HookInitEngine, "InitEngine"},
@@ -796,6 +816,12 @@ const GfxHook kGfxHooks[] = {
     {0x18C0C320, {0x83, 0xEC, 0x08, 0x8B, 0x0D}, (void *)engine::gfxengine::S4R_GfxRecordTable_Flush, "GfxRecordTable::Flush"},
     {0x18C0FE60, {0x8B, 0x44, 0x24, 0x10, 0x81}, (void *)engine::gfxengine::S4R_RenderConfigurationCheck_CheckRenderConfiguration, "RenderConfigurationCheck::CheckRenderConfiguration"},
     {0x18C2BB80, {0x8B, 0x44, 0x24, 0x10, 0x83}, (void *)engine::gfxengine::S4R_VertexTemplates_BuildCorner, "landscape::VertexTemplates::BuildCorner"},
+    /* wave: colour lookup, colour constants, palette widening and the texture set loader (one function each) */
+    {0x18C15C70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)HookLandscapeColourLookup, "LandscapeColourRamps::Lookup"},
+    {0x18C2E810, {0x60, 0x8B, 0x44, 0x24, 0x24}, (void *)HookSetColourConstants, "SoftwareTriangle::SetColourConstants"},
+    {0x18C2E88A, {0x60, 0x8B, 0x74, 0x24, 0x24}, (void *)HookWidenPalette, "TexturePageLoader::WidenPalette"},
+    {0x18C0FB50, {0xA1, 0xC0, 0x65, 0xC6, 0x18}, (void *)HookLoadTextureSet, "TexturePageLoader::LoadTextureSet"},
+    {0x18C22F30, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)HookPixelShade, "PixelShade::Scale"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

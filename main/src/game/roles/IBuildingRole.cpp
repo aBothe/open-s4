@@ -255,6 +255,109 @@ void IBuildingRole::Dump(msvc6::OStream &stream)
     }
 }
 
+namespace {
+
+/* the bad-version exception of the reader: an object with only its vptr, thrown with the game's throw call (as in
+   CBuildingSiteRole, which uses the same object and throw info) */
+void __attribute__((noinline)) ThrowRoleVersion()
+{
+    struct {
+        const void *vptr;
+    } exc = {reinterpret_cast<const void *>(0x005C1B88u)};
+    CXX_THROW_CALL(&exc, reinterpret_cast<const void *>(0x0060C650u));
+    for (;;) {
+    } /* not reached: the throw call does not return */
+}
+
+/* one byte field of the stream: a short is read and its low byte stored (the original reads into a two byte temporary) */
+void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
+{
+    short value = 0;
+    stream >> (&value);
+    *dst = static_cast<uint8_t>(value);
+}
+
+/* one bool field of the stream (the original's operator>>(bool &) writes the byte directly) */
+void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
+{
+    bool value = false;
+    stream >> (&value);
+    *dst = value ? 1 : 0;
+}
+
+/* one 16-bit field read as a signed short (the original's operator>>(short &)) and stored as its bits */
+void ReadShortAsWord(msvc6::IStream &stream, uint16_t *dst)
+{
+    short value = 0;
+    stream >> (&value);
+    *dst = static_cast<uint16_t>(value);
+}
+
+} /* namespace */
+
+/* 0x428D70 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the base role. The building
+   roles' stream constructors call it on the object they are building. It stores the vptr 0x5C4244, reads the version (must be 4,
+   else the bad-version exception is thrown), then the fields in the order of Dump, the ten job pairs and the ten sound slots.
+   Its last write is the dword at this + 0x178, which lies past IBuildingRole (it is not a member: the derived roles own
+   that space), and the global at 0x72C27C, which is cleared. */
+IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
+{
+    SetVtableOnly();
+    uint32_t version = 0;
+    stream >> (&version);
+    if (version != 4u)
+        ThrowRoleVersion();
+    ReadByteField(stream, &active);
+    ReadByteField(stream, &flag05);
+    stream >> (&ownerId);
+    stream >> (&targetId);
+    stream >> (&ticks);
+    stream >> (&word0C);
+    stream >> (&field10);
+    stream >> (&word14);
+    stream >> (&word16);
+    stream >> (&word18);
+    stream >> (&word1A);
+    ReadBoolField(stream, &byte1C);
+    ReadBoolField(stream, &byte1D);
+    ReadByteField(stream, &level);
+    ReadByteField(stream, &levelLimit);
+    ReadByteField(stream, &levelCounter);
+    ReadByteField(stream, &cycle);
+    ReadShortAsWord(stream, &word168);
+    ReadShortAsWord(stream, &word16A);
+    ReadByteField(stream, &levelFlags);
+    ReadByteField(stream, &nextLimit);
+    /* the extra sound is read as a signed int (operator>>(int &)) and stored as its dword */
+    int32_t extraSound = 0;
+    stream >> (&extraSound);
+    extraSoundId = static_cast<uint32_t>(extraSound);
+    ReadByteField(stream, &extraChance);
+    ReadByteField(stream, &extraTrigger);
+    for (int k = 0; k < 10; ++k) {
+        stream >> (&jobs[k].job);
+        stream >> (&jobs[k].counter);
+    }
+    for (int k = 0; k < 10; ++k) {
+        SoundSlot &slot = soundSlots[k];
+        ReadByteField(stream, &slot.counter);
+        ReadByteField(stream, &slot.mode);
+        ReadByteField(stream, &slot.base);
+        stream >> (&slot.job);
+        ReadByteField(stream, &slot.limit);
+        ReadByteField(stream, &slot.rate);
+        ReadByteField(stream, &slot.active);
+        int32_t soundId = 0;
+        stream >> (&soundId);
+        slot.soundId = static_cast<uint32_t>(soundId);
+        ReadByteField(stream, &slot.chance);
+        ReadByteField(stream, &slot.trigger);
+    }
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x178u) = 0u;
+    GAME_VAR(uint32_t, 0x0072C27Cu) = 0u;
+    return this;
+}
+
 /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init */
 void IBuildingRole::Init()
 {
@@ -959,6 +1062,13 @@ CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_LoadFromStream(game::roles::IBuildingRole *self, void *stream)
+{
+    auto result = self->LoadFromStream(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the hook entry of IBuildingRole::BaseInit (0x42A160, thiscall, one stack argument; ret 4) */

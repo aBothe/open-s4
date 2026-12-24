@@ -219,8 +219,7 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
             if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(record))
                 continue;
             const uint32_t value = tables->playerDword[player];
-            /* 0x4FB6A0 (CellSuitsKind) is not rebuilt: called by its address (thiscall, four stack arguments, ret 0x10) */
-            if (!((bool(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))0x004FB6A0)(object, player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
+            if (!reinterpret_cast<const CEcoManager *>(object)->CellSuitsKind(player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
                 continue;
             uint8_t *const header = tables->entryVector[player];
             uint16_t pos = static_cast<uint16_t>((static_cast<uint32_t>(yy) << 8) + static_cast<uint32_t>(xx));
@@ -2815,6 +2814,146 @@ bool CEcoManager::BlockHasFlaggedRecord(uint32_t x, uint32_t y) const
 bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y)
 {
     return self->BlockHasFlaggedRecord(x, y);
+}
+
+namespace {
+
+/* a vtable slot of obj called as the original does: ecx is self, the object is the first stack argument, then the arguments;
+   the callee pops them (ret N) */
+template <typename R, typename... A>
+R VSlotWithSelf(const void *self, const void *obj, uint32_t offset, A... args)
+{
+    void *const vptr = *reinterpret_cast<void *const *>(obj);
+    void *const fn = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + offset);
+    return reinterpret_cast<R (CC_THISCALL *)(const void *, const void *, A...)>(fn)(self, obj, args...);
+}
+
+/* the same with ecx = the object */
+template <typename R, typename... A>
+R VSlot(const void *obj, uint32_t offset, A... args)
+{
+    return VSlotWithSelf<R>(obj, obj, offset, args...);
+}
+
+}
+
+/* 0x4FB6A0 (thiscall: this is ecx, four stack arguments: the player (the caller's player, read here as a kind), xx, yy and a
+   fourth value that is never read; ret 0x10; returns bool). The object's vtable slots are used as the original does: 0xD4 and
+   0xDC test a cell (object, x, y), 0x88 gives the kind of the object, 0xF4 counts (object, kind, x, y), and the kinds in the switch
+   have their own tests. The cases (kind: test):
+   1 and 7: slot 0xCC (kind 0x70, x, y, 2), else slot 0xA4 (kind 0x70, x, y) is nonzero.
+   4: the same with kind 0x60. 5: slot 0xE8 (x, y). 6: slot 0xCC (kind 0, x, y, 2); then BlockHasFlaggedRecord(x, y) is true, or
+   one of the 12 cells around (x, y) with a squared offset of 4 or less (not (x, y) itself), inside the map bounds at +0x3FE54 and +0x3FE55, passes slots
+   0xD4, 0xDC and BlockHasFlaggedRecord.
+   0xE to 0x12: slot 0xA4 with the kind 0x50, 0x20, 0x30, 0x10 or 0x40 (for 0xE, 0xF, 0x10, 0x11, 0x12).
+   0x1F and 0x20: slot 0xE0 (x, y). 0x23: slot 0xD0 (kind 6, x, y, 1). 0x24: slot 0xD0 (kind 2, x, y, 1), else slot 0xF4 (2, x, y)
+   is nonzero. 0x52: slot 0xD0 (kind 1, x, y, 1), else slot 0xF4 (1, x, y) is nonzero. Any other kind gives true.
+   For the kinds outside 0xE to 0x12 the object's kind (slot 0x88) selects the counts: 4 sums slot 0xF4 over (notThree, 3, 2);
+   1 or 2 sums it over (3 or 2, notThree); any other sums only notThree; the sum must be positive, else false.
+   The SEH frame is not reproduced; the original has no local object with a destructor. The name is a guess. */
+bool CEcoManager::CellSuitsKind(uint32_t kind, uint32_t xx, uint32_t yy, uint32_t unusedValue) const
+{
+    (void)unusedValue;
+    const void *const obj = this;
+    if (!VSlot<bool>(obj, 0xD4, xx, yy))
+        return false;
+
+    const int32_t notThree = ObjectKindIsNotThree();
+    if (kind < 0xEu || kind > 0x12u) {
+        const void *const vptr = *reinterpret_cast<void *const *>(obj);
+        const int32_t s = VSlotWithSelf<int32_t>(vptr, obj, 0x88);
+        if (s == 4) {
+            int32_t sum = VSlot<int32_t>(obj, 0xF4, notThree, xx, yy);
+            sum += VSlot<int32_t>(obj, 0xF4, 3u, xx, yy);
+            sum += VSlot<int32_t>(obj, 0xF4, 2u, xx, yy);
+            if (sum <= 0)
+                return false;
+        } else if (s == 2 || s == 1) {
+            const uint32_t k = (s == 2) ? 2u : 3u;
+            int32_t sum = VSlot<int32_t>(obj, 0xF4, k, xx, yy);
+            sum += VSlot<int32_t>(obj, 0xF4, notThree, xx, yy);
+            if (sum <= 0)
+                return false;
+        } else {
+            if (VSlot<int32_t>(obj, 0xF4, notThree, xx, yy) <= 0)
+                return false;
+        }
+    }
+
+    switch (kind) {
+    case 1:
+    case 7:
+        if (VSlot<bool>(obj, 0xCC, 0x70u, xx, yy, 2u))
+            return true;
+        return VSlot<int32_t>(obj, 0xA4, 0x70u, xx, yy) != 0;
+    case 4:
+        if (VSlot<bool>(obj, 0xCC, 0x60u, xx, yy, 2u))
+            return true;
+        return VSlot<int32_t>(obj, 0xA4, 0x60u, xx, yy) != 0;
+    case 5:
+        return VSlot<bool>(obj, 0xE8, xx, yy);
+    case 6: {
+        if (!VSlot<bool>(obj, 0xCC, 0u, xx, yy, 2u))
+            return false;
+        if (BlockHasFlaggedRecord(xx, yy))
+            return true;
+        const int32_t boundX = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x3FE54);
+        const int32_t boundY = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x3FE55);
+        for (int32_t a = -2; a <= 2; ++a) {
+            for (int32_t b = -2; b <= 2; ++b) {
+                if (a * a + b * b > 4)
+                    continue;
+                if (a == 0 && b == 0)
+                    continue;
+                const int32_t x = static_cast<int32_t>(xx) + a;
+                const int32_t y = static_cast<int32_t>(yy) + b;
+                if (x < 0 || x > boundX || y < 0 || y > boundY)
+                    continue;
+                const uint32_t ux = static_cast<uint32_t>(x);
+                const uint32_t uy = static_cast<uint32_t>(y);
+                if (VSlot<bool>(obj, 0xD4, ux, uy) && VSlot<bool>(obj, 0xDC, ux, uy) && BlockHasFlaggedRecord(ux, uy))
+                    return true;
+            }
+        }
+        return false;
+    }
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12: {
+        uint32_t code = 0x40u;
+        if (kind == 0xE)
+            code = 0x50u;
+        else if (kind == 0xF)
+            code = 0x20u;
+        else if (kind == 0x10)
+            code = 0x30u;
+        else if (kind == 0x11)
+            code = 0x10u;
+        return VSlot<int32_t>(obj, 0xA4, code, xx, yy) != 0;
+    }
+    case 0x1F:
+    case 0x20:
+        return VSlot<bool>(obj, 0xE0, xx, yy);
+    case 0x23:
+        return VSlot<bool>(obj, 0xD0, 6u, xx, yy, 1u);
+    case 0x24:
+        if (VSlot<bool>(obj, 0xD0, 2u, xx, yy, 1u))
+            return true;
+        return VSlot<int32_t>(obj, 0xF4, 2u, xx, yy) != 0;
+    case 0x52:
+        if (VSlot<bool>(obj, 0xD0, 1u, xx, yy, 1u))
+            return true;
+        return VSlot<int32_t>(obj, 0xF4, 1u, xx, yy) != 0;
+    default:
+        return true;
+    }
+}
+
+bool CC_THISCALL S4R_CEcoManager_CellSuitsKind(game::ecosector::CEcoManager *self, uint32_t kind, uint32_t xx, uint32_t yy, uint32_t value)
+{
+    return self->CellSuitsKind(kind, xx, yy, value);
 }
 
 

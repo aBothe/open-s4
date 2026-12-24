@@ -73,8 +73,12 @@ public:
        Unequal and nonzero: the height moves one step towards the value unless a neighbour blocks it (true when it moved: the
        site's counter +0x188 drops, CanChangeGround (x, y, 0x1C) allows the kind 0x1C, and the kind is then set). Otherwise the
        walk-table entry of the site's slot (gridSlot + 30 * player) is cleared, and the flag byte loses 0x10 and 0x20; false.
-       A blocked move clears 0x20 only. Both false paths end with the settler's walk step 0x447AB0 (called by address). */
+       A blocked move clears 0x20 only. Both false paths end with the settler's walk step WalkStep (0x447AB0). */
     bool LevelSiteCell(game::simulation::ObjectBase *settler);
+
+    /* 0x447AB0 (thiscall, one argument: the settler; ret 4): the digger's walk step toward a free cell of the site of its target (the
+       name is a guess). See the .cpp */
+    void WalkStep(game::simulation::ObjectBase *settler);
 
     /* 0x4476D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ', ' ' the word +0x2C ' ', ' ' the byte +0x2E (int) ' ' */
@@ -106,5 +110,6 @@ void CC_THISCALL S4R_CDiggerRole_HandleEvent(game::roles::settlers::CDiggerRole 
 uint8_t CC_THISCALL S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x4476D0 */
 uint8_t CC_THISCALL S4R_CDiggerRole_LevelSiteCell(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447D70 (ret 4) */
+void CC_THISCALL S4R_CDiggerRole_WalkStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447AB0 (ret 4) */
 
 #endif

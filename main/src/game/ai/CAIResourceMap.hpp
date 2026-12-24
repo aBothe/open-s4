@@ -50,11 +50,18 @@ public:
      * 0x805E74 (edge gradient of the byte +0 values, when the cell's flags allow it). Seven bytes go to the record at +0x20 and the
      * row byte at 0x7DA8D8 + y is set when the first bucket is not empty. Static. */
     static void MarkBlock(int x, int y);
+    /* 0x50EB40 (cdecl, one argument: the threshold; plain ret; the count in eax): a threshold of zero or below gives n * n
+     * (n = 0x805E3C). Else, when it equals the cached threshold 0x805E2C the cached count 0x805EB4 is returned. Otherwise every
+     * row byte at 0x7DA8D8 + row that is set is looked at: its 0x2A-byte records (n of them, from 0x7DB3C8 + 0xA80 * row) are summed
+     * and the records whose byte +0 is at or above the threshold are counted; a row whose sum is 0 is cleared. The threshold and the
+     * count are stored in 0x805E2C and 0x805EB4. Static. */
+    static int32_t CountAtOrAbove(int32_t threshold);
 };
 
 }
 
 /* hook entry points (CAIResourceMap.cpp) */
+int32_t CC_CDECL S4R_CAIResourceMap_CountAtOrAbove(int32_t threshold); /* 0x50EB40 (cdecl, ret 0; eax = the count) */
 void CC_CDECL S4R_CAIResourceMap_Init();           /* 0x50E280 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_Stop();           /* 0x50E880 (ret 0) */
 void CC_CDECL S4R_CAIResourceMap_SetupConstants(); /* 0x50DFD0 (ret 0) */

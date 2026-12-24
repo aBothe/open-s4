@@ -6153,6 +6153,21 @@ static const hooks::Hook kHooks[] = {
     {0x0059B700, {0x8B, 0x4C, 0x24, 0x08, 0x55}, (void *)util::S4R_RegistryHolder_SortInsert, "util::RegistryHolder::SortInsert (0x59B700; cdecl; ret 0)"},
     {0x0059B770, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)util::S4R_RegistryHolder_SortMedian, "util::RegistryHolder::SortMedian (0x59B770; cdecl; ret 0; eax pointer)"},
     {0x0059B7C0, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)util::S4R_RegistryHolder_SortPartition, "util::RegistryHolder::SortPartition (0x59B7C0; cdecl; ret 0; eax cut)"},
+    /* wave: sixteenth wave */
+    {0x00428D70, {0x83, 0xEC, 0x1C, 0x8D, 0x44}, (void *)S4R_IBuildingRole_LoadFromStream, "game::roles::IBuildingRole::LoadFromStream (0x428D70; thiscall; ret 4; returns this)"},
+    {0x00436860, {0x83, 0xEC, 0x08, 0x33, 0xC0}, (void *)S4R_CProductionBuildingRole_PickListEntry, "game::roles::buildings::CProductionBuildingRole::PickListEntry (0x436860; thiscall; ret 0; returns al)"},
+    {0x00447AB0, {0x83, 0xEC, 0x28, 0xA1, 0xC0}, (void *)S4R_CDiggerRole_WalkStep, "game::roles::settlers::CDiggerRole::WalkStep (0x447AB0; thiscall; ret 4)"},
+    {0x00477DA0, {0x83, 0xEC, 0x18, 0x53, 0x56}, (void *)S4R_DequeBuyBack, "msvc6::DequeRecord::BuyBack (0x477DA0; thiscall; ret 0)"},
+    {0x0049C3F0, {0x6A, 0xFF, 0x68, 0xD8, 0x5F}, (void *)S4R_CEcoSector_ProcessKindFlags, "game::ecosector::CEcoSector::ProcessKindFlags (0x49C3F0; thiscall; ret 0)"},
+    {0x004D3780, {0x51, 0x53, 0x55, 0x8B, 0xE9}, (void *)S4R_CStateLobbyMapSettings_CompareEntries, "game::states::lobby::CStateLobbyMapSettings::CompareEntries (0x4D3780; thiscall; ret 8)"},
+    {0x004E19A0, {0x83, 0xEC, 0x18, 0x53, 0x55}, (void *)S4R_CInstallationInfo_CheckGfx34, "game::info::CInstallationInfo::CheckGfx34 (0x4E19A0; thiscall; ret 0; writes Gfx\34.gfx)"},
+    {0x004FB6A0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoManager_CellSuitsKind, "game::ecosector::CEcoManager::CellSuitsKind (0x4FB6A0; thiscall; ret 0x10; returns bool)"},
+    {0x00501460, {0x6A, 0xFF, 0x68, 0x1B, 0xA4}, (void *)S4R_CAIDarkTribe_Create_501460, "game::ai::darktribe::CAIDarkTribe::Create (0x501460; stdcall; ret 4)"},
+    {0x0050EB40, {0x51, 0x8B, 0x4C, 0x24, 0x08}, (void *)S4R_CAIResourceMap_CountAtOrAbove, "game::ai::CAIResourceMap::CountAtOrAbove (0x50EB40; cdecl; ret 0)"},
+    {0x00511850, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIDarkTribeSectorAI_RegisterAgent, "game::ai::sectors::CAIDarkTribeSectorAI::RegisterAgent (0x511850; thiscall; ret 0x10)"},
+    {0x00575080, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CGameHost_SendLobbyPing, "game::net::CGameHost::SendLobbyPing (0x575080; thiscall; plain ret)"},
+    {0x0058B000, {0x6A, 0xFF, 0x68, 0xC3, 0xF3}, (void *)S4R_TextLineReader_BuildFromReader, "io::TextLineReader::BuildFromReader (0x58B000; cdecl; ret 0)"},
+    {0x0059B460, {0x51, 0x56, 0x57, 0x8B, 0xF1}, (void *)util::S4R_RegistryHolder_ClearVector, "util::RegistryHolder::ClearVector (0x59B460; thiscall; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

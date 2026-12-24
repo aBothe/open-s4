@@ -21,6 +21,9 @@
 #include "msvc6_stream.h"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/map/Landscape.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -512,7 +515,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot3(game::simulation::Ob
         const bool ready = byte1D != 0 && obj->HasFlag(ObjectFlags::Bit12) /* read again: slot 22 ran above */
             && SumListASlot10BelowEight()
             && AllListBSlot10Hold()
-            && ((bool (CC_THISCALL *)(void *))0x00436860)(this);
+            && PickListEntry();
         if (ready) {
             const uint8_t *valueSource = *reinterpret_cast<const uint8_t *const *>(static_cast<const uint8_t *>(typeEntry) + 0x2C4);
             StepRecord rec{};
@@ -594,6 +597,100 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_Slot19(game::roles::buildings::C
     uint8_t r = self->Slot19(obj, id) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+namespace {
+
+/* the round-robin search of 0x436860: for i = 1 .. count, the index r = (workB + i) % count (signed division); the first r whose
+   table byte is not zero is returned, -1 when there is none (also when count is not positive) */
+int32_t FindRoundRobin(const uint8_t *table, uint8_t workB, int32_t count)
+{
+    for (int32_t i = 1; i <= count; i++) {
+        const int32_t r = (static_cast<int32_t>(workB) + i) % count;
+        if (table[r] != 0)
+            return r;
+    }
+    return -1;
+}
+
+}
+
+/* 0x436860 (thiscall, no arguments; ret 0; returns al, 1 or 0; not virtual): picks the next byte of the byte list (listC) for the
+   production. The owner's cell gives the sector S (the record of the cell's tile id at 0x9040FC, the sector table at 0x7798A4).
+   Let count be the size of listC (0 when it is null), and workB the position of the last pick.
+   - The owner's type 0x16: the round-robin table S.v388 (the first r of FindRoundRobin) gives listC[r] to workA, its table byte
+     goes down by one unless it is 100, and workB becomes r; true. Otherwise, when S.byte384 is not 100 the result is false. Else
+     total = the sum of S.dwords3B8[0..3]; for slots k = 0, 1, 2 with the value v = S.ByteV3A8(k) not zero and the counter
+     S.dwords3B8[k] not above (v * total) / 100 (unsigned), listC[k] goes to workA and the counter goes up; true. Slot 3 needs
+     count == 4 and ByteV3A8(3) not zero (no share test); its counter goes up and listC[3] goes to workA. Every path after the gate
+     returns true, even when nothing was picked.
+   - The owner's type 0x15: the round-robin table S.v364 as above; false when nothing is found.
+   - Any other type: false.
+   The name is a guess from the use (a pick of a byte of the production list). */
+bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
+{
+    using game::ecosector::CEcoSector;
+    game::simulation::ObjectBase *building = CObjectList::Instance()[ownerId];
+    const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
+    const uint16_t tileId = game::map::Landscape::Get().TileIds()[cell];
+    const uint32_t record = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * tileId];
+    CEcoSector *const sector = reinterpret_cast<CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[record >> 16]);
+
+    const uint8_t *const list = listC;
+    const int32_t count = list != nullptr
+                              ? static_cast<int32_t>(reinterpret_cast<uintptr_t>(listCEnd) - reinterpret_cast<uintptr_t>(list))
+                              : 0;
+
+    const auto takeRoundRobin = [&](uint32_t tableAddress, int32_t r) {
+        uint8_t *const table = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(tableAddress));
+        workA = list[r];
+        if (table[r] != 100)
+            table[r] = static_cast<uint8_t>(table[r] - 1);
+        workB = static_cast<uint8_t>(r);
+    };
+
+    const uint16_t type = building->type;
+    if (type == 0x16) {
+        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->v388.begin)), workB, count);
+        if (r >= 0) {
+            takeRoundRobin(sector->v388.begin, r);
+            return true;
+        }
+        if (sector->byte384 != 100)
+            return false;
+        const uint32_t total = sector->dwords3B8[0] + sector->dwords3B8[1] + sector->dwords3B8[2] + sector->dwords3B8[3];
+        for (uint32_t k = 0; k < 3; k++) {
+            const uint32_t value = sector->ByteV3A8(k);
+            if (value == 0)
+                continue;
+            const uint32_t share = (value * total) / 100u;
+            if (sector->dwords3B8[k] <= share) {
+                workA = list[k];
+                sector->dwords3B8[k]++;
+                return true;
+            }
+        }
+        if (list != nullptr && count == 4 && sector->ByteV3A8(3) != 0) {
+            workA = list[3];
+            sector->dwords3B8[3]++;
+        }
+        return true;
+    }
+    if (type == 0x15) {
+        const int32_t r = FindRoundRobin(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(sector->v364.begin)), workB, count);
+        if (r < 0)
+            return false;
+        takeRoundRobin(sector->v364.begin, r);
+        return true;
+    }
+    return false;
+}
+
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_PickListEntry(game::roles::buildings::CProductionBuildingRole *self)
+{
+    const uint8_t result = self->PickListEntry() ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x436810 (thiscall, no argument read; ret 4; not virtual): the sum of the virtual slot 10 results (vtable +0x28) of the objects

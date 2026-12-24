@@ -29,6 +29,9 @@ struct RegistryHolder {
     /* 0x59B4C0 (thiscall; ret 0): the shutdown of the registry's vector. Sorts the pointers by the dword at +4 of each
      * object (VC6 std::sort layout, see StaticRegistry.cpp), then calls the virtual slot 0 of every object in that order. */
     static void ShutdownVector(PtrVector *vec);
+    /* 0x59B460 (thiscall, no stack arguments; ret 0): the vector's clear. Every element is freed with game_delete, in order
+     * (each slot is set to null after its delete), then the buffer (begin) is freed and begin, end and capacity are zeroed. */
+    static void ClearVector(PtrVector *vec);
 
     /* 0x59B430 (cdecl; ret 0): the exit routine. Frees the vector (its clear 0x59B460, then operator delete) when the
      * built flag is set and the vector exists. */
@@ -55,6 +58,8 @@ namespace util {
 void *CC_CDECL S4R_RegistryHolder_Get();
 /* 0x59B4C0 (thiscall, ret 0): RegistryHolder::ShutdownVector, the vector is the object (ecx) */
 void CC_THISCALL S4R_RegistryHolder_ShutdownVector(void *vec);
+/* 0x59B460 (thiscall, ret 0): RegistryHolder::ClearVector, the vector is the object (ecx) */
+void CC_THISCALL S4R_RegistryHolder_ClearVector(void *vec);
 /* 0x59B430 (cdecl, ret 0): the exit routine (RegistryHolder::Exit) */
 void CC_CDECL S4R_RegistryHolder_Exit();
 /* 0x59B700 (cdecl, ret 0): RegistryHolder::SortInsert */

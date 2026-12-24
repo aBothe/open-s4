@@ -180,6 +180,55 @@ template <class T> struct DequeRecord {
         begin = first;
     }
 
+    /* 0x477DA0 (_Buyback, thiscall, no arguments; ret 0): a new block at the back. Cases, as the original branches:
+         count == 0                        the block and a map of two slots; both iterators at the block's element 0x400 (cur = block + 0x800 bytes);
+         the end's map slot is not the last one   the slot after the end takes the block; end moves to it, its cur is the block's start;
+         the end is in the last slot       a map of twice the used slots: the used ones (begin to end) are copied to its middle, the
+                                           block follows them; begin keeps its cur, end is the block's start.
+       The count does not change. */
+    void BuyBack()
+    {
+        T *block = static_cast<T *>(DequeAlloc(MSVC_DEQUE_BLOCK_BYTES));
+        if (count == 0) {
+            mapSize = 2;
+            map = static_cast<T **>(DequeAlloc(2 * sizeof(T *)));
+            map[1] = block;
+            DequeIterator<T> middle;
+            middle.Init(block + DequeIterator<T>::BlockElems / 2, &map[1]);
+            begin = middle;
+            end = middle;
+            return;
+        }
+        if (end.node < map + mapSize - 1) {
+            end.node += 1;
+            *end.node = block;
+            end.blockFirst = block;
+            end.blockEnd = block + DequeIterator<T>::BlockElems;
+            end.cur = block;
+            return;
+        }
+        const int used = static_cast<int>(end.node - begin.node) + 1;
+        int32_t bytes = static_cast<int32_t>(2 * used) * 4;
+        if (bytes < 0)
+            bytes = 0;
+        T **grown = static_cast<T **>(DequeAlloc(static_cast<uint32_t>(bytes)));
+        T **copied = grown + used / 2;
+        T **dst = copied;
+        for (T **src = begin.node; src != end.node + 1; ++src, ++dst)
+            *dst = *src;
+        DequeFree(map);
+        map = grown;
+        mapSize = static_cast<uint32_t>(2 * used);
+        copied[used] = block;
+        begin.blockFirst = copied[0];
+        begin.blockEnd = copied[0] + DequeIterator<T>::BlockElems;
+        begin.node = copied;
+        end.blockFirst = block;
+        end.blockEnd = block + DequeIterator<T>::BlockElems;
+        end.cur = block;
+        end.node = copied + used;
+    }
+
     /* push_front, inlined in the original: a new block when the deque is empty or begin is at its block's start */
     void PushFront(T value)
     {
@@ -299,6 +348,7 @@ void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);
 void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot);
 void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void **out);
 void CC_THISCALL S4R_DequeBuyFront(msvc6::DequeRecord<uint16_t> *self);
+void CC_THISCALL S4R_DequeBuyBack(msvc6::DequeRecord<uint16_t> *self); /* 0x477DA0 (thiscall, ret 0) */
 void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,

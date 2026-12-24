@@ -83,7 +83,7 @@ public:
     CBuildingSiteRole *Construct();
 
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
-       Calls the base stream constructor 0x428D70 (original), stores the vptr, reads the version (1), the fields and the
+       Calls the base stream constructor 0x428D70 (IBuildingRole::LoadFromStream, hooked), stores the vptr, reads the version (1), the fields and the
        float token at +0x1C4 */
     CBuildingSiteRole *ConstructFromStream(msvc6::IStream &stream);
 

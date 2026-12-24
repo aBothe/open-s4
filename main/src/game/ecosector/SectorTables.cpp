@@ -3,7 +3,7 @@
  * @brief game
  * @details
  *   three loops over the 0x3FFF entries of the table at +0x18 of an object (0x4A0920, 0x4A0940, 0x4A0960): each non-NULL entry is passed as this to a helper (0x49CD00, 0x49BF80, 0x49C3F0). Called in a row from 0x4B2905.
- *   0x49BF80 is ported as CEcoSector::ProcessPendingKinds (this file). 0x49CD00 and 0x49C3F0 are still original. Not built or tested in this wave.
+ *   0x49BF80 is ported as CEcoSector::ProcessPendingKinds and 0x49C3F0 as CEcoSector::ProcessKindFlags (this file). 0x49CD00 is still original. Not built or tested in this wave.
  */
 
 /*
@@ -48,10 +48,13 @@ void CC_THISCALL S4R_SectorTable_0x4a0940(void *self)
             static_cast<CEcoSector *>(*p)->ProcessPendingKinds();
 }
 
-/* 0x4a0960: the helper at 0x49c3f0 */
+/* 0x4a0960: the helper at 0x49c3f0 (CEcoSector::ProcessKindFlags), the same loop with the member called directly */
 void CC_THISCALL S4R_SectorTable_0x4a0960(void *self)
 {
-    EachEntry(self, (void (CC_THISCALL *)(void *))0x0049C3F0);
+    void **p = (void **)((char *)self + 0x18);
+    for (int i = 0; i < 0x3FFF; i++, p++)
+        if (*p)
+            static_cast<CEcoSector *>(*p)->ProcessKindFlags();
 }
 
 namespace {
@@ -199,11 +202,89 @@ void CEcoSector::ProcessPendingKinds()
     }
 }
 
+/* 0x49c3f0 (thiscall, no arguments; ret 0; the fs:[0] frame of the original is not reproduced: its only local object is the
+   entity event, which the listing destroys without a call): two passes (i = 0 and 1) over the table at 0x64FFE0 (8-byte
+   entries: the kind, then a slot value). The flag of pass i is the signed byte bytes2A9[i]; a flag of 0 skips the pass.
+   - flag < 0: the first id of the kind's slot (slotHead[kind]) is removed from its slot (Remove), the object gets
+     0x453C50 (1, 1, 0), and KeyValueStep(kind, 1) runs.
+   - flag > 0: when word20 is at least Word24(1) - word22 (signed), the function returns at once (the rest of the passes
+     are skipped). The object is the head of slot 1 (slotHead[1], the word at +0xAC). Its goal is the byte of the 44-byte
+     role table at 0x72E148 for index kind + 70 * (the low nibble of its byte +0x20). A goal gives the node link
+     (KindLink), the nearest pile of that link (NearestPileInChain, the low and high words of the object's dword +0x18), and
+     the pile gets an entry (CPile::AddEntry, the object's word +0x08, 1, 2); a zero pile ends the pass. Then MoveToSlot(head,
+     kind), the entity event {0x5C2524, 0x15, 0, kind, pile id, 0} goes to the object (virtual slot 0x50), FireEvent(0x12, kind)
+     runs when the script manager's counter at +0x4E4 is above zero, and KeyValueStep(kind, -1).
+   The name is a guess. */
+void CEcoSector::ProcessKindFlags()
+{
+    const uint32_t *entry = reinterpret_cast<const uint32_t *>(0x0064FFE0);
+
+    for (int i = 0; i < 2; ++i, entry += 2) {
+        const int8_t flag = bytes2A9[i];
+        if (flag == 0)
+            continue;
+        const uint32_t kind = entry[0];
+
+        if (flag < 0) {
+            const uint32_t id = slotHead[kind];
+            if (id == 0)
+                continue;
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+            Remove(id);
+            ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(obj, 1, 1, 0);
+            KeyValueStep(kind, 1);
+            continue;
+        }
+
+        /* flag > 0 */
+        const int32_t threshold = static_cast<int32_t>(Word24(1)) - static_cast<int32_t>(word22);
+        if (static_cast<int32_t>(word20) >= threshold)
+            return;
+
+        const uint32_t head = slotHead[1];
+        if (head == 0)
+            continue;
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[head];
+        const uint32_t low = *reinterpret_cast<const uint8_t *>(reinterpret_cast<const char *>(obj) + 0x20) & 0xFu;
+        const uint32_t x = kind + 70u * low;
+        const uint8_t goal = *reinterpret_cast<const uint8_t *>(0x0072E14D + 44u * x);
+
+        uint32_t pileId = 0;
+        if (goal != 0) {
+            const uint16_t link = S4R_AINode_KindLink(this, goal);
+            const uint32_t dw18 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(obj) + 0x18);
+            pileId = NearestPileInChain(link, static_cast<int32_t>(dw18 & 0xFFFFu), static_cast<int32_t>(dw18) >> 16);
+            if (pileId == 0)
+                continue;
+            game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[pileId];
+            const uint16_t objectId = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(obj) + 0x08);
+            S4R_CPile_AddEntry(reinterpret_cast<game::simulation::CPile *>(pile), objectId, 1, 2);
+        }
+
+        MoveToSlot(head, static_cast<int32_t>(kind));
+
+        game::tasks::CEntityEvent ev = {EntityEventVtable(), 0x15, 0, static_cast<int32_t>(kind), static_cast<int32_t>(pileId), 0};
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(VTableOf(obj)[0x50 / 4])(obj, &ev);
+
+        game::script::CGameScriptManager *const mgr = game::script::CGameScriptManager::OfGameRun();
+        if (*reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(mgr) + 0x4E4) > 0)
+            mgr->FireEvent(0x12, static_cast<int32_t>(kind));
+        KeyValueStep(kind, -1);
+    }
+}
+
 }
 
 /* the hook entry (thiscall, no arguments; ret 0) of 0x49BF80 */
 void CC_THISCALL S4R_CEcoSector_ProcessPendingKinds(game::ecosector::CEcoSector *self)
 {
     self->ProcessPendingKinds();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry (thiscall, no arguments; ret 0) of 0x49C3F0 */
+void CC_THISCALL S4R_CEcoSector_ProcessKindFlags(game::ecosector::CEcoSector *self)
+{
+    self->ProcessKindFlags();
     S4R_NO_TAIL_JUMP();
 }

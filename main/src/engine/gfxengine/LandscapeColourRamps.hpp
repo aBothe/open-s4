@@ -20,10 +20,19 @@ struct LandscapeColourRamps {
 
     /* 0x18C27D30 */
     void Fill();
+
+    /* 0x18C15C70 (thiscall, three stack arguments): a lookup in the table at kLookupTable, which the struct does not
+     * declare (its size is not known). The entry is the dword at kLookupTable + 8 * index, with
+     * index = arg3 + 8 * ((arg1 << 7) + arg2); the result is its low byte. The callers pass three 3-bit values. */
+    uint32_t Lookup(uint32_t arg1, uint32_t arg2, uint32_t arg3) const;
+
+    /* the offset of that table in the object (GUESS: the table's meaning is not known) */
+    static constexpr uintptr_t kLookupTable = 0x2844;
 };
 
 static_assert(offsetof(LandscapeColourRamps, ramp04) == 0x04, "ramp04");
 static_assert(offsetof(LandscapeColourRamps, ramp44) == 0x44, "ramp44");
+static_assert(LandscapeColourRamps::kLookupTable >= sizeof(LandscapeColourRamps), "the lookup table is after the struct");
 
 /* hook entry of 0x18C27D30 (thiscall) */
 void CC_THISCALL S4R_LandscapeColourRamps_Fill(LandscapeColourRamps *self);

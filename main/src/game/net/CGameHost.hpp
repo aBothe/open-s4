@@ -145,6 +145,11 @@ public:
        is traced, forgotten by the engine, its slot claimed (-1) and removed; the scan restarts at index 1. Changes dispatch 0x403
        after RedrawStep (0x57D300), and unkB8 dispatches 0x412. */
     void  CheckLobbyTimeouts();
+    /* 0x575080 (thiscall, no arguments; plain ret): the lobby ping, run first by CheckLobbyTimeouts. When the stamp +0x24 is zero or
+       older than 1 s (0x3E8), a 6-byte message (the word 3, then the time) goes to every client through the engine's slot 8
+       (address, 0xC21, the message, 6, sendMode 0, flag 1), and the stamp is set to the time after the loop. Else nothing happens.
+       The name is a guess. */
+    void  SendLobbyPing();
     /* 0x57B090 (thiscall, no stack argument; ret 0; the eax of the original is not kept, its callers ignore it): with
        deliverAsync clear, the engine gets an event 0x19 (no data; the name is a guess); otherwise the sendTarget gets
        S4R_ListDispatch (0x3FC, 0). */
@@ -184,6 +189,7 @@ int32_t CC_THISCALL S4R_CGameHost_FindLocalSlot(game::net::CGameHost *self);    
 void CC_THISCALL S4R_CGameHost_SendToEachClient(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
                                                 const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B130 (ret 0x18) */
 void CC_THISCALL S4R_CGameHost_CheckLobbyTimeouts(game::net::CGameHost *self);                      /* 0x574F20 (ret 0) */
+void CC_THISCALL S4R_CGameHost_SendLobbyPing(game::net::CGameHost *self);                           /* 0x575080 (ret 0) */
 void *CC_CDECL S4R_CGameHost_CreateEngine();                                                        /* 0x57E9C0 (ret 0) */
 bool CC_THISCALL S4R_CGameHost_StartGameStep(game::net::CGameHost *self);                           /* 0x579490 (ret 0) */
 

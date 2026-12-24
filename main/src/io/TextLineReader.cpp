@@ -192,12 +192,19 @@ uint32_t TextLineReader::Init(uint8_t *bufferStart, uint32_t length)
     end = bufferStart + length;
     line = 1;
     column = 1;
-    return ((uint32_t(CC_CDECL *)(void *))0x0058B000u)(this);
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(BuildFromReader(this)));
 }
 
 uint32_t CC_THISCALL S4R_TextLineReader_Init(TextLineReader *self, uint8_t *bufferStart, uint32_t length)
 {
     const uint32_t result = self->Init(bufferStart, length);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CC_CDECL S4R_TextLineReader_BuildFromReader(TextLineReader *reader)
+{
+    const uint32_t result = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(TextLineReader::BuildFromReader(reader)));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -233,6 +240,39 @@ bool TextLineReader::IsSymbolChar(uint8_t c)
 static void RaiseParseError(TextLineReader *self, int code)
 {
     ((void (CC_THISCALL *)(void *, int))0x0058AA20u)(self, code);
+}
+
+/*
+ * Original code (0x58B000, cdecl, one argument: the reader; plain ret; eax is the object):
+ *   push 0x58; call 0x5B0242              ; operator new of 0x58 bytes (cdecl)
+ *   test eax, eax; je null                ; the object: esi = 0 when the allocation gave null
+ *   mov ecx, eax; call 0x593850           ; constructor, thiscall; esi = its eax
+ *   push reader; ecx = esi; call 0x58B120 ; thiscall, ret 4
+ *   push reader; ecx = esi; call 0x58B0A0 ; thiscall, ret 4
+ *   push reader; ecx = esi; call 0x58B560 ; ReadRepeated (rebuilt; the owner is ecx)
+ *   ecx = reader; call 0x58AAB0           ; NextChar: al is the character
+ *   test al, al; je done
+ *   push 0x2B; ecx = reader; call 0x58AA20 ; raise error 0x2B
+ *   done: mov eax, esi; ... ret
+ * The SEH frame (-1 .. 1 states) only destroys the object while an exception unwinds; the normal path has no such call.
+ */
+void *TextLineReader::BuildFromReader(TextLineReader *reader)
+{
+    using Ctor = void *(CC_THISCALL *)(void *);
+    using Step = void (CC_THISCALL *)(void *, TextLineReader *);
+
+    void *obj = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x58u);
+    void *esi = nullptr;
+    if (obj != nullptr)
+        esi = reinterpret_cast<Ctor>(0x00593850u)(obj);
+
+    reinterpret_cast<Step>(0x0058B120u)(esi, reader);
+    reinterpret_cast<Step>(0x0058B0A0u)(esi, reader);
+    S4R_TextLineReader_ReadRepeated(esi, reader);
+
+    if (reader->NextChar() != 0)
+        RaiseParseError(reader, 0x2B);
+    return esi;
 }
 
 /*

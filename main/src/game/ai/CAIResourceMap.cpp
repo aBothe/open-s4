@@ -220,6 +220,41 @@ void CAIResourceMap::CheckBlockThreshold(int32_t x, int32_t y)
         GAME_VAR(int32_t, 0x00805E2C) = -1;
 }
 
+/* 0x50EB40 (cdecl, one argument: the threshold; plain ret; the count in eax). The original's stack slot that holds the count is
+ * zeroed first (the eax of the first branch is 0 when the rows are not walked). A threshold of zero or below returns n * n; a
+ * threshold equal to the cached 0x805E2C returns the cached count 0x805EB4 with no walk. Otherwise the rows with a set flag byte
+ * (0x7DA8D8 + row) are walked: their n records (42 bytes apart, from 0x7DB3C8 + 0xA80 * row) are summed, and a record whose byte +0
+ * is at or above the threshold (signed compare) is counted. A row whose sum is 0 is cleared. The threshold and the count are
+ * stored, then the count is returned. Static: it does not use this. */
+int32_t CAIResourceMap::CountAtOrAbove(int32_t threshold)
+{
+    const int32_t n = GAME_VAR(int32_t, 0x00805E3C);
+    if (threshold <= 0)
+        return n * n;
+    if (threshold == GAME_VAR(int32_t, 0x00805E2C))
+        return GAME_VAR(int32_t, 0x00805EB4);
+
+    int32_t count = 0;
+    for (int32_t row = 0; row < n; ++row) {
+        uint8_t *flag = reinterpret_cast<uint8_t *>(0x007DA8D8u + static_cast<uint32_t>(row));
+        if (*flag == 0)
+            continue;
+        uint8_t *rec = reinterpret_cast<uint8_t *>(0x007DB3C8u + 0xA80u * static_cast<uint32_t>(row));
+        uint32_t sum = 0;
+        for (int32_t k = 0; k < n; ++k, rec += 0x2A) {
+            const uint32_t value = *rec;
+            sum += value;
+            if (static_cast<int32_t>(value) >= threshold)
+                ++count;
+        }
+        if (sum == 0)
+            *flag = 0;
+    }
+    GAME_VAR(int32_t, 0x00805E2C) = threshold;
+    GAME_VAR(int32_t, 0x00805EB4) = count;
+    return count;
+}
+
 /* 0x50E880 (cdecl, no arguments, ret 0): the ready flag is cleared (mov [0x805EC0], 0). Called by CAIMain::Stop.
  * Static: it does not use this. */
 void CAIResourceMap::Stop()
@@ -349,4 +384,12 @@ void CC_CDECL S4R_CAIResourceMap_SetupConstants()
 {
     game::ai::CAIResourceMap::SetupConstants();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50EB40: thunk to CAIResourceMap::CountAtOrAbove (cdecl, one argument; ret 0; the count in eax) */
+int32_t CC_CDECL S4R_CAIResourceMap_CountAtOrAbove(int32_t threshold)
+{
+    const int32_t count = game::ai::CAIResourceMap::CountAtOrAbove(threshold);
+    S4R_NO_TAIL_JUMP();
+    return count;
 }

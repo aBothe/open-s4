@@ -123,6 +123,11 @@ public:
     static bool ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordVector *vec); /* 0x500AA0 */
     static uint32_t RecordCount(const CellRecordVector *records);    /* 0x501640 */
     static void CopyTail(void *vector, uint32_t *dest, uint32_t *begin); /* 0x5016E0 */
+    /* 0x501460 (stdcall, one stack argument: the pointer to {player, id}; ret 4; returns the object): the factory of the Dark Tribe
+       object, as the sector's part at +0x414 of CAIDarkTribeSectorAI. A block of 0x4084 bytes is taken (operator new, 0x5B0242) and
+       the constructor 0x4FE9A0 runs on it (thiscall, one stack argument: the player, read as a dword; ret 4), which returns the block.
+       A null block gives null. The original's exception frame (it frees the block when the constructor throws) is not kept. */
+    static CAIDarkTribe *Create(const uint32_t *key);
 
 private:
     uint32_t Slot2Search(uint32_t packed, util::DwordVector &vec);
@@ -198,6 +203,7 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */
 void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record); /* 0x500180 (thiscall, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index); /* 0x500260 (stdcall, ret 8) */
+game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key); /* 0x501460 (stdcall, ret 4; returns the object) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 

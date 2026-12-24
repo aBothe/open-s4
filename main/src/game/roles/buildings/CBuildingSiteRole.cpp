@@ -4,7 +4,8 @@
    helpers 0x42BC70, 0x42BD90, 0x42BE60, 0x42BFD0, 0x42C200, 0x42CA90, 0x42CAE0, 0x42CBA0, 0x42CC60 and 0x42CCF0 are members
    (ClearFootprintWords, AssignDiggerToSite, AssignBuilderToSite, UpdateSectorsOf, MarkBuildingReady, ClearGridSlot,
    ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlagA, ClaimSectorByFlag9). The base constructors
-   0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
+   0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses; 0x428D70 is hooked
+   to IBuildingRole::LoadFromStream, so the call below runs the port. */
 #include "s4.h"
 #include "CInputProcessor.hpp"
 #include "game/simulation/ObjectIdList.hpp"

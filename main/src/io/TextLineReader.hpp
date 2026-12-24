@@ -42,9 +42,17 @@ struct TextLineReader {
     bool NextCharIs(uint8_t expected);
 
     /* 0x58AFD0 (thiscall, two arguments: start, length; ret 8; guess: Init):
-     * start = pos = buffer start, end = start + length, line = 1, column = 1; then calls 0x58B000 (cdecl, one argument:
-     * the reader; not rebuilt, it has an SEH frame) and returns the value that call leaves in eax */
+     * start = pos = buffer start, end = start + length, line = 1, column = 1; then calls BuildFromReader (0x58B000) and returns
+     * the value that call leaves in eax */
     uint32_t Init(uint8_t *bufferStart, uint32_t length);
+
+    /* 0x58B000 (cdecl, one argument: the reader; plain ret; the result in eax): a 0x58 byte object is allocated (operator new
+     * 0x5B0242) and constructed (0x593850, whose eax is the object used from here on; null when the allocation gave null, and the
+     * calls below then run with a null object, as the original does). Then 0x58B120 and 0x58B0A0 (thiscall, the reader; not rebuilt),
+     * ReadRepeated (0x58B560) with the object as owner, and a NextChar (0x58AAB0): a non-zero character raises error 0x2B (0x58AA20).
+     * Returns the object. The original's SEH frame only destroys the object on unwinding: it is not reproduced. Static; the
+     * class that owns the object is not known (a guess: the reader's own function). */
+    static void *BuildFromReader(TextLineReader *reader);
 
     /* 0x58B880 (cdecl, one argument: the character; ret, bool in al; guess: a token character test):
      * a letter or a digit is a symbol character; any other character is one of the 23 bytes at 0x604CBC..0x604CD2 */
@@ -113,6 +121,9 @@ bool CC_THISCALL S4R_TextLineReader_NextCharIs(TextLineReader *self, uint8_t exp
 
 /* the thunk of 0x58AFD0: thiscall, two arguments (start, length), ret 8; the value of eax is returned */
 uint32_t CC_THISCALL S4R_TextLineReader_Init(TextLineReader *self, uint8_t *bufferStart, uint32_t length);
+
+/* the thunk of 0x58B000 (BuildFromReader): cdecl, one argument (the reader), plain ret; the object's address is returned in eax */
+uint32_t CC_CDECL S4R_TextLineReader_BuildFromReader(TextLineReader *reader);
 
 /* the thunk of 0x58B880: cdecl, the result is bool in al */
 bool CC_CDECL S4R_TextLineReader_IsSymbolChar(uint8_t c);

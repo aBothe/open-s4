@@ -27,8 +27,6 @@ namespace game::ecosector {
 
 /* 0x4795A0 (thiscall, one stack argument: the number of map slots; ret 4; returns the start of the copied slots) */
 using GrowMapFn = uint16_t **(CC_THISCALL *)(void *, uint32_t);
-/* 0x477DA0 (thiscall, no arguments; ret 0): the next block at the back of a queue whose end block is full */
-using NextBackBlockFn = void(CC_THISCALL *)(void *);
 
 uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
 {
@@ -42,7 +40,7 @@ uint32_t CEcoSector::PushToKindQueue(uint32_t id, uint32_t kind)
         if (cur != nullptr)
             *cur = word;
         if (rec->end.cur == rec->end.blockEnd)
-            ((NextBackBlockFn)0x00477DA0)(rec);
+            rec->BuyBack();
     } else {
         uint16_t *const block = static_cast<uint16_t *>(msvc6::DequeAlloc(MSVC_DEQUE_BLOCK_BYTES));
         if (rec->count == 0) {

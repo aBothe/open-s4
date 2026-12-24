@@ -2,7 +2,7 @@
  * @file CInstallationInfo.cpp
  * @brief CInstallationInfo (namespace game::info)
  * @details
- *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) is rebuilt at the end of this file; its callee 0x4E19A0 is original. The file routine 0x4E0F60 is FileRoutine. Checked: the build and checkrets only; not run in game.
+ *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) is rebuilt at the end of this file, with its callee the Gfx\34 check (CheckGfx34, 0x4E19A0). The file routine 0x4E0F60 is FileRoutine. Checked: the build and checkrets only; not run in game.
  */
 
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
@@ -117,10 +117,147 @@ uint32_t CInstallationInfo::FileRoutine(const char *name, uint32_t flags)
     return result;
 }
 
+/* 0x4E19A0 (thiscall, no argument, ret 0; ecx is not read): the Gfx\34 check. The listing, with the stack slots named by
+ * their offset from the body's esp (B): nread = B+0x14 (the ReadFile and WriteFile count), cur = B+0x13 (the byte the scans
+ * read), w1 = B+0x18 and w2 = B+0x1C (the word pairs). The body runs once (the two loops of the listing are "for (i = 0;
+ * i < 1; ++i) for (j = 0; j < 1; ++j)"), so it is written straight-line. The original's bugs are kept: the attribute result
+ * is not checked, the handle is tested against 0, and a wrong size returns without CloseHandle. */
+void CInstallationInfo::CheckGfx34()
+{
+    /* two file routine calls on Gfx\34.gil; the first result is dropped, the second must be 0x4DBFC203 */
+    FileRoutine("Gfx\\34.gil", 1);
+    if (FileRoutine("Gfx\\34.gil", 1) != 0x4DBFC203u)
+        return;
+
+    const DWORD attr = GetFileAttributesA("Gfx\\34.gfx");
+    if ((attr & 1) != 0)
+        SetFileAttributesA("Gfx\\34.gfx", attr ^ 1);
+
+    HANDLE h = CreateFileA("Gfx\\34.gfx", 0xC0000000u, 0, NULL, 3 /* OPEN_EXISTING */, 0x80 /* NORMAL */, NULL);
+    if (h == NULL)
+        return;
+    if (GetFileSize(h, NULL) != 0x365FEEu)
+        return;
+
+    DWORD nread = 0;
+    uint8_t cur = 0;
+    uint16_t w1 = 0;
+    uint16_t w2 = 0;
+    const Gfx34Entry *const table = reinterpret_cast<const Gfx34Entry *>(0x005DBB48);
+    /* reads one byte into cur; false at the end of the file (nread is then 0) */
+    auto read1 = [&]() -> bool {
+        ReadFile(h, &cur, 1, &nread, NULL);
+        return nread != 0;
+    };
+
+    /* 1. the table check: the words at each entry's offset, sign-extended, must equal oldA and oldB. The loop goes on
+     * while the next entry's offset is not zero (the first entry is checked only when its offset is not zero). */
+    if (table[0].offset != 0) {
+        const Gfx34Entry *e = table;
+        for (;;) {
+            SetFilePointer(h, static_cast<LONG>(e->offset), NULL, FILE_BEGIN);
+            ReadFile(h, &w1, 2, &nread, NULL);
+            ReadFile(h, &w2, 2, &nread, NULL);
+            if (static_cast<int32_t>(static_cast<int16_t>(w1)) != static_cast<int32_t>(e->oldA))
+                goto close;
+            if (static_cast<int32_t>(static_cast<int16_t>(w2)) != static_cast<int32_t>(e->oldB))
+                goto close;
+            const uint32_t next = (e + 1)->offset;
+            ++e;
+            if (next == 0)
+                break;
+        }
+    }
+
+    /* 2. the scan: from the start, a record is A1 00 1E 00 (the count of records is kept in records) */
+    SetFilePointer(h, 0, NULL, FILE_BEGIN);
+    if (!read1())
+        goto close;
+    {
+        uint32_t records = 0;
+        for (;;) {
+            if (cur == 0xA1) {
+                if (!read1())
+                    break;
+                if (cur != 0)
+                    continue;
+                if (!read1())
+                    break;
+                if (cur != 0x1E)
+                    continue;
+                if (!read1())
+                    break;
+                if (cur != 0)
+                    continue;
+                ++records;
+                if (!read1())
+                    break;
+                continue;
+            }
+            if (!read1())
+                break;
+        }
+        if (records != 0x60)
+            goto close;
+    }
+
+    /* 3. when the first offset is not zero, each entry's new words are written at its offset (write word newA, then word
+     * newB, the file pointer going on from there). */
+    if (table[0].offset != 0) {
+        const Gfx34Entry *p = table;
+        uint32_t off = table[0].offset;
+        do {
+            SetFilePointer(h, static_cast<LONG>(off), NULL, FILE_BEGIN);
+            w1 = static_cast<uint16_t>(p->newA);
+            w2 = static_cast<uint16_t>(p->newB);
+            WriteFile(h, &w1, 2, &nread, NULL);
+            WriteFile(h, &w2, 2, &nread, NULL);
+            off = (p + 1)->offset;
+            ++p;
+        } while (off != 0);
+    }
+
+    /* 4. the rescan from the start: each record A1 00 1E 00 gets 0x78 and 0x3B written over its first four bytes (the file
+     * pointer goes back 4 bytes first). */
+    SetFilePointer(h, 0, NULL, FILE_BEGIN);
+    cur = 0;
+    if (!read1())
+        goto close;
+    w1 = 0x78;
+    w2 = 0x3B;
+    for (;;) {
+        if (cur == 0xA1) {
+            if (!read1())
+                break;
+            if (cur != 0)
+                continue;
+            if (!read1())
+                break;
+            if (cur != 0x1E)
+                continue;
+            if (!read1())
+                break;
+            if (cur != 0)
+                continue;
+            SetFilePointer(h, -4, NULL, FILE_CURRENT);
+            WriteFile(h, &w1, 2, &nread, NULL);
+            WriteFile(h, &w2, 2, &nread, NULL);
+            if (!read1())
+                break;
+            continue;
+        }
+        if (!read1())
+            break;
+    }
+
+close:
+    CloseHandle(h);
+}
+
 /* 0x4E1920 (slot 3; thiscall, one stack argument; ret 4). Listing order: the trace "Checking installation..." (level 1,
  * cdecl); the config table check (0x4E1580, flags), its result AND 1; the graphics table check (0x4E15C0, flags), AND;
  * the script check (0x4E1600, flags), AND; the trace "Installation check: %s!" with "OK" when the result is nonzero, else
- * "Failed" (level 1, cdecl); then the Gfx\34 check 0x4E19A0 (original, thiscall, no argument, ret 0) on this. Returns the result. */
+ * "Failed" (level 1, cdecl); then the Gfx\34 check (CheckGfx34) on this. Returns the result. */
 bool CInstallationInfo::CheckInstallation(int flags)
 {
     BBSupportTracePrintF(1, "Checking installation...");
@@ -128,8 +265,7 @@ bool CInstallationInfo::CheckInstallation(int flags)
     ok &= static_cast<uint8_t>(S4R_CheckGfxFiles(flags));
     ok &= static_cast<uint8_t>(S4R_CheckInstallationScript(flags));
     BBSupportTracePrintF(1, "Installation check: %s!", ok != 0 ? (const char *)0x00653DE4 : (const char *)0x00653DDC);
-    /* 0x4E19A0: the Gfx\34 check (original; thiscall, no argument, ret 0; the object is passed in ecx as the listing does) */
-    ((void (CC_THISCALL *)(void *))0x004E19A0)(this);
+    CheckGfx34();
     return ok != 0;
 }
 
@@ -179,4 +315,12 @@ bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallati
     bool r = self->CheckInstallation(flags);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x4E19A0 (thiscall, no argument, ret 0; ecx is not read): the Gfx\34 check. */
+void CC_THISCALL S4R_CInstallationInfo_CheckGfx34(game::info::CInstallationInfo *self)
+{
+    (void)self;
+    game::info::CInstallationInfo::CheckGfx34();
+    S4R_NO_TAIL_JUMP();
 }

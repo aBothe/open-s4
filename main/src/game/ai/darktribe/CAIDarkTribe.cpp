@@ -1276,6 +1276,29 @@ void CC_THISCALL S4R_CAIDarkTribe_EraseCell_500EA0(void *cellsVector, uint32_t i
     Tribe(reinterpret_cast<uint8_t *>(cellsVector) - offsetof(game::ai::darktribe::CAIDarkTribe, cells))->EraseCell(index);
 }
 
+namespace game::ai::darktribe {
+
+/* 0x501460 (stdcall, one stack argument: the pointer to {player, id}; ret 4; returns the object): the factory. The block of 0x4084
+   bytes (operator new, 0x5B0242, cdecl) gets the constructor 0x4FE9A0 (thiscall, one stack argument: the player, the first dword of
+   the key; ret 4). The constructor returns the block (eax = this), which is the result; a null block gives null. */
+CAIDarkTribe *CAIDarkTribe::Create(const uint32_t *key)
+{
+    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x4084u);
+    if (block == nullptr)
+        return nullptr;
+    return static_cast<CAIDarkTribe *>(((void *(CC_THISCALL *)(void *, uint32_t))0x004FE9A0u)(block, key[0]));
+}
+
+} /* namespace game::ai::darktribe */
+
+/* 0x501460: thunk to CAIDarkTribe::Create (stdcall, one stack argument, ret 4; returns the object) */
+game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key)
+{
+    game::ai::darktribe::CAIDarkTribe *const result = game::ai::darktribe::CAIDarkTribe::Create(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x500C20: thunk to CAIDarkTribe::FindBuildCell (stdcall with the object, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_FindBuildCell(void *self)
 {
