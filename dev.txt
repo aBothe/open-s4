@@ -1,4 +1,4 @@
-/goal go on with rebuilding classes and their member functions, also from GfxEngine, GuiEngine, EventEngine, SoundEngine and other functions from linked dlls worth rebuilding. 
+/goal go on with rebuilding the remaining functions except from runtimes/thirdparty libraries. 
 Replace FUN_/ORIG_ macros by now known symbols.
 Replace globals macros by Instance accessors where possible.
 Deduce names for members and locals.
