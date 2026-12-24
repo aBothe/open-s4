@@ -307,8 +307,9 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
     ctx.limit = 0xFCu;
 
     game::simulation::ObjectBase *found = nullptr;
-    if (!ctx.Step(&found))
-        return 0; /* the original returns the search's eax here (al = 0, upper bits not reproduced: GUESS, not verified) */
+    uint32_t result = ctx.Step(&found);
+    if (static_cast<uint8_t>(result) == 0)
+        return result;
 
     uint32_t visits = 0;
     for (;;) {
@@ -324,8 +325,9 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
         ++visits;
         if (visits >= 6)
             return sent;
-        if (!ctx.Step(&found))
-            return 0;
+        result = ctx.Step(&found);
+        if (static_cast<uint8_t>(result) == 0)
+            return result;
     }
 }
 

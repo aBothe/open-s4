@@ -237,6 +237,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 232 | Lua command 0x485190 | Stores the value at 0x79F3A4 when `value < count` (0x7D207C) **or** `value > 0`; a range check would need **and**, so only values <= 0 that are also >= count are rejected | kept |
 | 233 | CPU speed (0x4E30E0, `S4R_CpuSpeed`) | For a second argument above 150 the period passed to the timing loop 0x4E31B0 is the out pointer itself (`[esp+0x28]`), not a count. Not reachable: the only caller (CheckCPU) passes 0 | kept |
 | 234 | Map scanner (0x4D1DF0, `CStateLobbyMapSettings::ScanMaps`) | A map that is filtered out by the list flag (0x308 or 0x309) keeps its entry object in the slot at the count, and the next file overwrites that slot pointer, so the object is leaked and its strings are not freed; the count is not advanced | kept |
-| 235 | Lua `DefineRegion` (0x50F670) | The function returns no result count: its eax is what the body left there (argument 4, or the area table's highest index after a store), so Lua takes that many stack values as results. | kept |
+| 235 | Script command `pfs` (0x482290) | Reads a player number, looks up that player's team (table 0x8076DC) into a stack slot and returns without using it: the command does nothing | kept |
+| 236 | `CGameSettings` address slot search (0x57B330) | Returns 0 both for a match in slot 0 and when no slot matches | kept |
+| 237 | Transport button index reset (0x56CCA0) | Sets only 34 (0x22) of the 42 (0x2A) entries of the table 0xA30DA0 to -1. Observed in the listing; whether the other 8 matter is not known | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

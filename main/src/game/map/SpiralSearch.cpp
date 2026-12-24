@@ -15,10 +15,6 @@ namespace {
 constexpr uint32_t kStepTable = 0x0066E6ECu;
 /* the count table: a word per kind, 4 bytes apart (0x66E5BE) */
 constexpr uint32_t kCountTable = 0x0066E5BEu;
-/* the object table: a pointer per object id (0x738A4C) */
-constexpr uint32_t kObjectTable = 0x00738A4Cu;
-/* the word table of the cells: a pointer, then one word per cell (0x681E08); read by CellObjectId (0x51E360) */
-constexpr uint32_t kCellWordTable = 0x00681E08u;
 
 } /* namespace */
 
@@ -35,20 +31,19 @@ void SpiralSearch::Init(int32_t startX, int32_t startY, uint32_t kind)
    a settler (KindOneIdOrZero), else 0. A zero word gives 0 without the call. */
 uint32_t SpiralSearch::CellObjectId(int32_t cell)
 {
-    const uint16_t *const words = GAME_VAR(const uint16_t *, kCellWordTable);
-    const uint32_t word = words[cell];
+    const uint32_t word = Landscape::Get().CellWords()[cell];
     if (word == 0)
         return 0;
     return game::simulation::CObjectList::KindOneIdOrZero(word);
 }
 
 /* 0x51E280 */
-bool SpiralSearch::Step(game::simulation::ObjectBase **found)
+uint32_t SpiralSearch::Step(game::simulation::ObjectBase **found)
 {
     for (;;) {
         /* the top of the search: stop once the index is past the last step */
         if (index > count)
-            return false;
+            return static_cast<uint32_t>(count) & ~0xFFu;
         const int32_t startX = x;
         const int32_t startY = y;
         const int32_t size = game::map::Landscape::Get().Size();
@@ -65,7 +60,7 @@ bool SpiralSearch::Step(game::simulation::ObjectBase **found)
                 static_cast<uint32_t>(cellY) < static_cast<uint32_t>(size))
                 break;
             if (step + 1 > count)
-                return false;
+                return static_cast<uint32_t>(size) & ~0xFFu;
         }
 
         foundX = cellX;
@@ -75,8 +70,7 @@ bool SpiralSearch::Step(game::simulation::ObjectBase **found)
         if (id == 0)
             continue;
 
-        game::simulation::ObjectBase *const obj =
-            reinterpret_cast<game::simulation::ObjectBase *const *>(static_cast<uintptr_t>(kObjectTable))[id];
+        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
         /* the object must have the flag bit 25 */
         if (!obj->HasFlag(game::simulation::ObjectFlags::Bit25))
             continue;
@@ -90,7 +84,7 @@ bool SpiralSearch::Step(game::simulation::ObjectBase **found)
             continue;
 
         *found = obj;
-        return true;
+        return (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)) & ~0xFFu) | 1u;
     }
 }
 
@@ -105,7 +99,7 @@ game::map::SpiralSearch *CC_THISCALL S4R_SpiralSearch_Construct(game::map::Spira
 }
 
 /* 0x51E280 (thiscall, one stack argument; ret 4) */
-bool CC_THISCALL S4R_SpiralSearch_Step(game::map::SpiralSearch *self, game::simulation::ObjectBase **found)
+uint32_t CC_THISCALL S4R_SpiralSearch_Step(game::map::SpiralSearch *self, game::simulation::ObjectBase **found)
 {
     return self->Step(found);
 }

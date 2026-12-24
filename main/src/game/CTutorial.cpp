@@ -4,6 +4,7 @@
  *        slot 0, the event handler (0x004BC040).
  */
 
+#include "game/simulation/CLogic.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CTutorial.hpp"
@@ -252,12 +253,12 @@ constexpr uint32_t kSenderHandleKind = 0x39;
 
 } // namespace
 
-/* the event sender: the object at +0x24 of the event manager, whose pointer is the global at 0x00A32A28 (the same offset as
+/* the event sender: the object at +0x24 of CLogic (the pointer at 0x00A32A28; the same offset as
    CVehicle.cpp and CManakopter.cpp use) */
 void *CTutorial::EventSender()
 {
-    const uint32_t manager = GAME_VAR(uint32_t, 0x00A32A28);
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(GAME_VAR(uint32_t, manager + 0x24)));
+    const uint8_t *const logic = reinterpret_cast<const uint8_t *>(game::simulation::CLogic::Current());
+    return *reinterpret_cast<void *const *>(logic + 0x24);
 }
 
 /* 0x004BBE30 (thiscall, no arguments; ret 0; returns eax = 0): the order of the original. The GUI object (0xA32A0C) gets

@@ -8,7 +8,7 @@
  *   first, then the zeroed tables, the id table set to -1, the two pair lists, CWalkingCells::Reset (0x51BDD0) and the
  *   pending dword set to 1. Table layout checked on the listing: 0x9A4190 + 0x5280 * 4 = 0x9B8B90 (the type table),
  *   0x9B8CAC + 0x10000 * 4 = 0x9F8CAC (the pending dword). Both owners are unknown; the names are by use.
- *   Not run in a test: the setup is called at start (0x4E57FC, 0x4E63FB) and the tables are read by the walkers.
+ *   Called from 0x4E57FC and 0x4E63FB; whether a test run reaches it was not measured. The tables are read by the walkers.
  */
 
 /* WalkTables.cpp - WalkTables (WalkTables.hpp): 0x525CE0 and 0x525D80 */

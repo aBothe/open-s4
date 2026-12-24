@@ -35,10 +35,13 @@ void CC_CDECL S4R_RefreshExchangeTexts(void)
     gui->SetText(0x2B, 0x704, texts->GetText(0x58D));
 }
 
+/* the dword that the refresh of dialog 0x1D clears; its meaning is not known */
+static int &Dialog1DFlag() { return GAME_VAR(int, 0x00A30CB0); }
+
 /* 0x567490 (see the header): the flag 0xA30CB0 is cleared first, as the original does before its test. */
 void CC_CDECL S4R_RefreshDialog1D(void)
 {
-    GAME_VAR(int, 0x00A30CB0) = 0;
+    Dialog1DFlag() = 0;
     if (resources::CTextManager::Current() == nullptr)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();

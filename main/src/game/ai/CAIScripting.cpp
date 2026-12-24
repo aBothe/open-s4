@@ -443,7 +443,8 @@ uint32_t CAIScripting::ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t 
    Lua frame), a (2), b (3) and used (4). Only an index of 1..15 (index - 1 below 0xF, the original's test), with a and b both
    below the map stride (unsigned) and used above 0, calls CAIAreaTable::SetEntry (0x50AB80) with (index, a, b, used). Every
    other exit returns used. The original's eax after the setter is the table's highest index before the call (the setter's
-   store path leaves it in eax), so the call returns that value, read here before the call. */
+   store path leaves it in eax), so the call returns that value, read here before the call. Lua 3.2 C functions are void, so
+   the script does not see it. */
 uint32_t CAIScripting::DefineRegion()
 {
     const int32_t regionIndex = ReadFirstArg();
