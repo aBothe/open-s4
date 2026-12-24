@@ -4,6 +4,7 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "s4.h"
@@ -85,7 +86,7 @@ static uint32_t CellOfBuilding(const ObjectBase *obj)
 static uint32_t TileRecordKey(uint32_t cell)
 {
     const uint32_t index = game::map::Landscape::Get().TileIds()[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * index) & 0xFFFFu;
+    return game::map::TileRecord::At(index).SectorKey();
 }
 
 /* 0x0048F0C0 (thiscall, one argument: the id; ret 4; vtable slot 0). The original never reads ecx, so this is static.

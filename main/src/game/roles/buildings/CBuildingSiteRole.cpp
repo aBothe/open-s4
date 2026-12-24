@@ -6,6 +6,7 @@
    ClaimSectorFor7, ClaimSectorFor32, ClaimSectorByFlagA, ClaimSectorByFlag9). The base constructors
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses; 0x428D70 is hooked
    to IBuildingRole::LoadFromStream, so the call below runs the port. */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
 #include "game/simulation/ObjectIdList.hpp"
@@ -183,7 +184,7 @@ uint32_t PointSectorId(game::simulation::ObjectBase *obj)
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t cellWord = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                                static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
-    const uint32_t recordDword = GAME_VAR(uint32_t, 0x009040FCu + 20u * cellWord);
+    const uint32_t recordDword = game::map::TileRecord::At(cellWord).SectorDword();
     return recordDword >> 16;
 }
 
@@ -469,7 +470,7 @@ void CBuildingSiteRole::Slot8()
         buildersOnSite = 0;
         const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord]; /* the array: 20 bytes per id at 0x9040FC */
+        const uint32_t cellRecord = game::map::TileRecord::At(cellWord).SectorDword(); /* the array: 20 bytes per id at 0x9040FC */
         const uint32_t sectorId = cellRecord >> 16;
         void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
         static_cast<game::ecosector::CEcoSector *>(sector)->CleanUpBuildingNeed(static_cast<uint32_t>(ownerId));
@@ -559,7 +560,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
 {
     const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(CObjectList::Instance()[ownerId])->CellOfPoint4C());
     const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t cellRecord = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord];
+    const uint32_t cellRecord = game::map::TileRecord::At(cellWord).SectorDword();
     const uint32_t sectorId = cellRecord >> 16;
     void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
 
@@ -2040,7 +2041,7 @@ void game::roles::buildings::CBuildingSiteRole::Slot3(game::simulation::ObjectBa
     const int32_t point = static_cast<game::simulation::CBuilding *>(obj)->point4C;
     const uint16_t sector = game::map::Landscape::Get().TerritoryIndex()[(point >> 16) * width +
                                                              static_cast<int32_t>(static_cast<uint32_t>(point) & 0xFFFFu)];
-    const uint32_t recordDword = GAME_VAR(uint32_t, 0x009040FCu + 20u * sector);
+    const uint32_t recordDword = game::map::TileRecord::At(sector).SectorDword();
     const uint32_t recordHigh = recordDword >> 16;
 
     /* the object's type and the record word: nothing happens unless the type is 0x31 or 0x50, or the record word is set */

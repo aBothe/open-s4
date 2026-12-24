@@ -304,10 +304,9 @@ static bool SameSector(int settlerPos, int targetPos)
 {
     const int width = game::map::Landscape::Get().Size();
     const uint16_t *tiles = game::map::Landscape::Get().TileIds();
-    const uint32_t *records = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu));
     const uint16_t targetTile = tiles[(targetPos >> 16) * width + (targetPos & 0xFFFF)];
     const uint16_t settlerTile = tiles[(settlerPos >> 16) * width + (settlerPos & 0xFFFF)];
-    return ((records[5 * targetTile] ^ records[5 * settlerTile]) & 0xFFFF0000u) == 0;
+    return game::map::TileRecord::At(targetTile).EcoSectorIndex() == game::map::TileRecord::At(settlerTile).EcoSectorIndex();
 }
 
 /* 0x44FB30 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step. The walk check (virtual slot 31)

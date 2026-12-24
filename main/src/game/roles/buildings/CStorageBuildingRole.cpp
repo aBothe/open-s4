@@ -2,6 +2,7 @@
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
    0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump), 0x43A400 (slot 5), 0x43A2C0 (slot 7),
    0x43A310 (slot 8, Slot8), 0x43A6F0 (slot 14, FindPileIdForKey), 0x43AE10 (SumForKey). Not rebuilt: see the header. */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -180,7 +181,7 @@ void CStorageBuildingRole::Slot8()
     const int32_t cell = static_cast<game::simulation::CBuilding *>(owner)->CellOfPoint4C();
 
     const uint16_t sector = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t listEntry = reinterpret_cast<uint32_t *>(0x009040FC)[sector * 5];
+    const uint32_t listEntry = game::map::TileRecord::At(sector).SectorDword();
     void *cellList = reinterpret_cast<void **>(0x007798A4)[listEntry >> 16];
     static_cast<game::ecosector::CEcoSector *>(cellList)->CleanUpBuildingNeed(ownerId);
 

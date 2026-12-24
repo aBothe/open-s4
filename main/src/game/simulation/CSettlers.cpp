@@ -368,7 +368,7 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
             const int cell = width * ny + nx;
             if ((game::map::Landscape::Get().CellFlags()[cell] & 0x21u) == 0 && game::map::Landscape::Get().CellWords()[cell] == 0) {
                 const uint32_t owner = GAME_VAR(uint16_t *, 0x009A4124)[cell];
-                const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * owner);
+                const uint32_t record = game::map::TileRecord::At(owner).SectorDword();
                 if ((record >> 16) == static_cast<uint32_t>(sector)) {
                     *x = nx;
                     *y = ny;

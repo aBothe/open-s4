@@ -4,6 +4,7 @@
  * @details The original's argument order: mode, arg2, x (arg3), y (arg4), x2 (arg5), y2 (arg6), out (arg7).
  *   The return value is eax at every exit: the FindNearestObject result (mode 4 hit), the object, or null.
  */
+#include "game/map/TileRecord.hpp"
 #include "game/simulation/ClaimNearestFlaggedInCellPair.hpp"
 #include "game/simulation/NearestObject.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -30,10 +31,9 @@ ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t 
     const uint16_t word1 = cellWords[width * y + x];
     const uint16_t word2 = cellWords[width * y2 + x2];
 
-    /* the 20-byte records at 0x9040FC: the high word of the first dword is the object id */
-    const uint32_t *const records = reinterpret_cast<const uint32_t *>(0x009040FCu);
-    const uint32_t id1 = records[5u * word1] >> 16;
-    const uint32_t id2 = records[5u * word2] >> 16;
+    /* the eco sector index of each tile record */
+    const uint32_t id1 = game::map::TileRecord::At(word1).EcoSectorIndex();
+    const uint32_t id2 = game::map::TileRecord::At(word2).EcoSectorIndex();
     if (id1 == 0 || id2 != id1)
         return nullptr;
 

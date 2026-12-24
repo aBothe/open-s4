@@ -18,6 +18,7 @@
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -1647,7 +1648,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
                                                       static_cast<uint32_t>(point & 0xFFFF));
             const uint16_t *const cellOwners = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
             const uint32_t owner = cellOwners[cell];
-            const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * owner);
+            const uint32_t record = game::map::TileRecord::At(owner).SectorDword();
             if ((record >> 16) == key) {
                 if (building->HasFlag(game::simulation::ObjectFlags::Bit25)) {
                     ++*flaggedCount;

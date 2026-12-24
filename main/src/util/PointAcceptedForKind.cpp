@@ -1,6 +1,7 @@
 /* util/PointAcceptedForKind.cpp - 0x46C1F0 (PointAcceptedForKind.hpp). The original keeps the x and y tests on the map width,
    the index dispatch through a jump table at 0x46C2B8 (indices 0 to 5; index 0 gives 0, 1 to 3 the call of 0x526D40, 4 and 5
    the layer test) and the answer in al. */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
@@ -33,7 +34,7 @@ uint8_t CC_STDCALL PointAcceptedForKind(uint32_t x, uint32_t y, uint32_t index)
         if (entry >= 0x8000u)
             entry = 0;
         /* the first word of the 20-byte record of the entry must not be zero */
-        const uint32_t recordWord = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * entry);
+        const uint32_t recordWord = game::map::TileRecord::At(entry).SectorDword();
         if ((recordWord & 0xFFFFu) == 0)
             return 0;
         const uint16_t *const cells = game::map::Landscape::Get().CellWords();

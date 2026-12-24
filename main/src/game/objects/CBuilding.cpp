@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/map/TileRecord.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
@@ -683,7 +684,7 @@ uint32_t CBuilding::Demolish()
     if (static_cast<unsigned>(Race()) != 3u) {
         const int32_t cell = CellOfPoint4C();
         const uint16_t record = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t sectorIndex = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + static_cast<uintptr_t>(record) * 20u) >> 16;
+        const uint32_t sectorIndex = game::map::TileRecord::At(record).EcoSectorIndex();
         game::ecosector::CEcoSector *sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(static_cast<uintptr_t>(0x007798A4u))[sectorIndex];
         sector->CleanUpBuildingNeed(static_cast<uint32_t>(id));
     }
@@ -1110,7 +1111,7 @@ uint32_t game::simulation::CBuilding::CellRecordHighWord() const
     const int32_t cell = CellOfPoint4C();
     const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t index = cellWords[cell];
-    const uint32_t dword = GAME_VAR(uint32_t, 0x009040FCu + 20u * index);
+    const uint32_t dword = game::map::TileRecord::At(index).SectorDword();
     return dword >> 16;
 }
 

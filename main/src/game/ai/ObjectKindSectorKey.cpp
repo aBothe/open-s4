@@ -1,6 +1,7 @@
 /*
  * ObjectKindSectorKey.cpp - game::ai::ObjectKindAndSectorKey, the object lookup 0x508520 (cdecl; ret 0).
  */
+#include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ai/ObjectKindSectorKey.hpp"
@@ -15,7 +16,7 @@ void game::ai::ObjectKindAndSectorKey(uint32_t id, uint32_t *kind, uint32_t *key
     const uint32_t cell = obj->CellIndex();
     const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
     const uint32_t tile = cellTiles[cell];
-    const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * tile);
+    const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
     *kind = kindNibble;
     *key = record & 0xFFFFu;
 }

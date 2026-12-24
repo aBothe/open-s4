@@ -6,6 +6,7 @@
    0x41C5A0 (slot 1, Dump: IPileRole::Dump, then ' ' 2 ' ', state, counter and field10 as int).
    Not rebuilt yet (original code): the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
@@ -218,7 +219,7 @@ static void *EntryObject58(game::simulation::ObjectBase *entry)
 static uint32_t SectorOfCell(uint32_t cell)
 {
     uint32_t record = game::map::Landscape::Get().TileIds()[cell];
-    return reinterpret_cast<uint32_t *>(0x009040FC)[record * 5] >> 16;
+    return game::map::TileRecord::At(record).EcoSectorIndex();
 }
 
 /* 0x41C780 (thiscall, two arguments: the pile, the value; ret 8): slot 2 */

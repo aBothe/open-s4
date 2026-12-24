@@ -14,6 +14,7 @@
    the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
+#include "game/map/TileRecord.hpp"
 #include "game/tasks/KeyPairList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -264,7 +265,7 @@ game::simulation::ObjectBase *TargetSettler(uint32_t id)
 uint32_t CellRecordDword(uint32_t cell)
 {
     const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
+    return game::map::TileRecord::At(tile).SectorDword();
 }
 
 /* 0x43D230 (thiscall, two stack arguments: the target id, the value; ret 8), called on the building's +0x58 object with the value 2 */

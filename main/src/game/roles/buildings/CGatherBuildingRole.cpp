@@ -4,6 +4,7 @@
    0x430630 (slot 7, the type setter with the 0x72E154 kind table).
    Also rebuilt: slot 3 (0x4307F0, the step: the state machine, see Step), slot 5 (0x430A20), slot 6 (0x4306A0) and slot 22
    (0x430AA0). Not rebuilt yet (original code): the stream constructor (0x430540). */
+#include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
@@ -78,7 +79,7 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
             const int32_t objX = pos & 0xFFFF;
             const int32_t objY = pos >> 16;
             const uint16_t tile = cellWords[objY * width + objX];
-            const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile);
+            const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
             bool ok = (record >> 16) == cellRecord;
             if (ok && checkKind)
                 ok = game::animals::KindFlag(obj->type) != 0;

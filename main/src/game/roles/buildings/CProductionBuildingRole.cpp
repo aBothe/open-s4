@@ -4,6 +4,7 @@
    0x436690 (slot 3), 0x437120 (slot 22).
    Not rebuilt yet (original code): the stream constructor (around 0x436000) and the factory's inline
    constructor (0x424CE0). */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
@@ -633,7 +634,7 @@ bool game::roles::buildings::CProductionBuildingRole::PickListEntry()
     game::simulation::ObjectBase *building = CObjectList::Instance()[ownerId];
     const uint32_t cell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
     const uint16_t tileId = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t record = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * tileId];
+    const uint32_t record = game::map::TileRecord::At(tileId).SectorDword();
     CEcoSector *const sector = reinterpret_cast<CEcoSector *>(game::ecosector::CEcoSectorManager::Instance().slots[record >> 16]);
 
     const uint8_t *const list = listC;

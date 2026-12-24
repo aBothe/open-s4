@@ -14,6 +14,7 @@
    0x45C550, 0x45C1E0, 0x45D010, 0x45D050, 0x45D060 and the interface slots 0x458F20, 0x458C10, 0x444A90,
    0x444AA0, 0x4597F0, 0x452DF0, 0x444AC0, 0x459410, 0x459440, 0x459870, 0x459860, 0x459750, 0x459260,
    0x452D90-0x452DD0 (see the notes at the end of CSquadLeaderRole.cpp). */
+#include "game/map/TileRecord.hpp"
 #include "game/map/NeighbourWalk.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -689,7 +690,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
             if ((flagGrid[cell] & 1u) != 0) {
                 const uint16_t *tiles = game::map::Landscape::Get().TileIds();
                 const uint16_t tile = tiles[cell];
-                const uint32_t rec0 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile));
+                const uint32_t rec0 = game::map::TileRecord::At(tile).Flags();
                 const uint32_t settlerPlayer = settler->Player();
                 if ((rec0 & 0x0Fu) == settlerPlayer) {
                     const uint32_t settlerByte = settler->playerAndRace;
@@ -726,9 +727,9 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                                                     + static_cast<int32_t>(settlerPos & 0xFFFFu);
                         const uint16_t t1 = posGrid[objCell];
                         const uint16_t t2 = posGrid[settlerCell];
-                        const uint32_t d1 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu + 20u * t1));
-                        const uint32_t d2 = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu + 20u * t2));
-                        if (((d1 ^ d2) & 0xFFFFu) == 0) {
+                        const uint32_t d1 = game::map::TileRecord::At(t1).SectorKey();
+                        const uint32_t d2 = game::map::TileRecord::At(t2).SectorKey();
+                        if (d1 == d2) {
                             found = true;
                             foundId = id;
                             break;
@@ -927,7 +928,7 @@ static int32_t SoldierBaseDamage(const game::simulation::ObjectBase *settler)
 {
     const uint16_t *posGrid = game::map::Landscape::Get().TerritoryIndex();
     const uint16_t tile = posGrid[SoldierCellOf(*reinterpret_cast<const uint32_t *>(&settler->pos))];
-    const uint32_t cellRace = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040F8u + 20u * tile)) & 0x0Fu;
+    const uint32_t cellRace = game::map::TileRecord::At(tile).OwningPlayer();
     const uint32_t player = settler->Player();
     const int32_t *teams = reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x008076DCu));
     const uint32_t offset = 0x1128u * player;

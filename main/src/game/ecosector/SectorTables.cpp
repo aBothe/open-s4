@@ -10,6 +10,7 @@
  * SectorTables.cpp - the loops over the 0x3FFF entries of the table at +0x18 of the object (the owner is not identified
  * yet): every entry that is not NULL is passed (as this) to one helper.
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "game/ecosector/SectorTables.hpp"
@@ -74,7 +75,7 @@ void *const *VTableOf(const void *obj)
 uint32_t SectorRecordDword(uint32_t cell)
 {
     const uint16_t index = game::map::Landscape::Get().TileIds()[cell];
-    return reinterpret_cast<const uint32_t *>(0x009040FC)[static_cast<uint32_t>(index) * 5u];
+    return game::map::TileRecord::At(static_cast<uint32_t>(index)).SectorDword();
 }
 
 /* the entry that a CEntityEvent is sent to: the event's first dword is the vtable 0x5C2524 (the entity event vtable) */

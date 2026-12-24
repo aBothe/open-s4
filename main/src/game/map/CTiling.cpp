@@ -1724,7 +1724,7 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     if (GAME_VAR(uint32_t, 0x009040D4) != 0) {
         const uint32_t newTile = GAME_VAR(uint32_t, kPendingRecord);
         /* the low word of +4 of the new record (16-bit store, the eco word stays) takes the old sector */
-        GAME_VAR(uint16_t, 0x009040FCu + 20u * static_cast<uintptr_t>(newTile)) = static_cast<uint16_t>(oldSector);
+        game::map::TileRecord::At(newTile).SetSector(static_cast<uint16_t>(oldSector));
         PendingEcoSectorForOwner(owner);
     } else {
         if (owner != 0) {

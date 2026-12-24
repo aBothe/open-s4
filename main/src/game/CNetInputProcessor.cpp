@@ -4,6 +4,7 @@
  *        dispatch, virtual slot 0 of that vtable (Process, 0x004B7BB0).
  */
 
+#include "game/map/TileRecord.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
@@ -252,7 +253,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 if (!(y < width && x < width))
                     continue;
                 const uint32_t tile = tiles[y * width + x];
-                const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + tile * 20u);
+                const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
                 const uint32_t hi = record >> 16;
                 if (hi == 0)
                     continue;

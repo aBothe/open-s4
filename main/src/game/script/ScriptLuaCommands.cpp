@@ -19,6 +19,7 @@
 /*
  * ScriptLuaCommands.cpp - the Lua commands listed above (ScriptLuaCommands.hpp).
  */
+#include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
@@ -408,7 +409,7 @@ int TileTypeUnder(const uint8_t *object)
     const int32_t position = *reinterpret_cast<const int32_t *>(object + OBJECT_POSITION);
     const int32_t cell = (position >> 16) * (int32_t)GAME_VAR(uint32_t, MAP_SIZE_GLOBAL) + (position & 0xFFFF);
     const uint32_t tile = game::map::Landscape::Get().TileIds()[cell];
-    return (int)(*reinterpret_cast<const uint32_t *>(0x009040FCu + tile * 20u) & 0xFFFFu);
+    return (int)game::map::TileRecord::At(tile).SectorKey();
 }
 
 /* 0x480750 / 0x4814D0: does the list 0x794C08 (a std::vector of object ids) hold `needed` objects of the player that pass

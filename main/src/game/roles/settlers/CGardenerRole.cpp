@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
@@ -479,7 +480,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
     const int32_t sx = settler->pos.X();
     const int32_t sy = settler->pos.Y();
     const uint16_t settlerTile = tiles[static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx)];
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * settlerTile) & 0xFFFFu;
+    const uint32_t key = game::map::TileRecord::At(settlerTile).SectorKey();
     const int32_t tx = fields.targetX;
     const int32_t ty = fields.targetY;
 
@@ -493,7 +494,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
         if (!(static_cast<uint32_t>(y) < width && static_cast<uint32_t>(x) < width))
             continue;
         const uint16_t tile = tiles[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
-        if ((*reinterpret_cast<const uint32_t *>(0x009040FC + 20u * tile) & 0xFFFFu) != key)
+        if (game::map::TileRecord::At(tile).SectorKey() != key)
             continue;
         if (!TestCell(x, y, searchType, false))
             continue;

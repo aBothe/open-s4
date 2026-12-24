@@ -1,4 +1,5 @@
 /* game/CGroupMgr.cpp - the indexing slots 3 and 4 of CGroupMgr (0x474650, 0x474680), see game/CGroupMgr.hpp */
+#include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
@@ -71,7 +72,7 @@ uint32_t CGroupMgr::CellList::CellValue(int32_t x, int32_t y)
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint32_t id = cellWords[static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x)];
-    return reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * id] & 0xFFFFu;
+    return game::map::TileRecord::At(id).SectorKey();
 }
 
 /* 0x474400 (fastcall: x in ecx, y in edx; ret 0): as CellValue, with the cell map at 0x9A4128; a word of 0x8000 or more is id 0. */
@@ -83,7 +84,7 @@ uint32_t CGroupMgr::CellList::MaskedCellValue(int32_t x, int32_t y)
     if (id >= 0x8000u) {
         id = 0u;
     }
-    return reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * id] & 0xFFFFu;
+    return game::map::TileRecord::At(id).SectorKey();
 }
 
 /* 0x474440 (thiscall on the list, ecx; x, y, count, mode and target as stack arguments; ret 0x14; eax is the list, which no caller

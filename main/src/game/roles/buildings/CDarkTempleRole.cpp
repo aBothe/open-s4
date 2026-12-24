@@ -9,6 +9,7 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
@@ -293,9 +294,8 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
     const uint32_t tableIdx = n < 4 ? static_cast<uint32_t>(n * 2 + 0x10) : 0x18u;
 
     const int32_t maxHits = static_cast<int32_t>((game::CGameType::Running().random.Step() >> 16) & 7u) + 8;
-    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
     const uint32_t templeCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C());
-    const uint32_t sectorKey = records[game::map::Landscape::Get().TileIds()[templeCell] * 5] & 0xFFFFu;
+    const uint32_t sectorKey = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[templeCell]).SectorKey();
 
     SpawnCurseSparks(n, x, y, 0x10);
 
@@ -323,7 +323,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
         const uint32_t id = game::map::Landscape::Get().CellWords()[cell];
         if (id == 0)
             continue;
-        if ((records[game::map::Landscape::Get().TerritoryIndex()[cell] * 5] & 0xFFFFu) != sectorKey) {
+        if (game::map::TileRecord::At(game::map::Landscape::Get().TerritoryIndex()[cell]).SectorKey() != sectorKey) {
             size = game::map::Landscape::Get().Size();
             continue;
         }
@@ -567,7 +567,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::PlaceSettler(uint32_t player, 
     const int32_t width = game::map::Landscape::Get().Size();
     const uint32_t cell = static_cast<uint32_t>(width * static_cast<int32_t>(y) + static_cast<int32_t>(x));
     const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t key = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * tile) & 0xFFFFu;
+    const uint32_t key = game::map::TileRecord::At(tile).SectorKey();
 
     using PlaceTest = uint32_t(CC_STDCALL *)(uint32_t, uint32_t, uint32_t);
     using PlaceAdjust = uint32_t(CC_STDCALL *)(uint32_t *, uint32_t *, uint32_t, uint32_t);

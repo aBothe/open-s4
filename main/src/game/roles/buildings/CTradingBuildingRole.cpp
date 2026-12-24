@@ -4,6 +4,7 @@
    0x43C8C0 (slot 3), 0x43D500 (NotifyOwnerList), 0x441750 (NotifyOwnerListPair), 0x43FBB0 (ClearShipTarget), 0x440DF0
    (RouteCartGoods), 0x4405A0 (ClearDonkeyTarget), 0x43EA00 (IsDispatchDue), 0x43E230 (SumCountersForIndex), 0x441690
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
+#include "game/map/TileRecord.hpp"
 #include "game/trade/CInternationalTrader.hpp"
 #include "s4.h"
 #include "game/info/CPortInfo.hpp"
@@ -294,7 +295,7 @@ void CTradingBuildingRole::CleanUpOwnerNeed()
     const uint16_t v = game::map::Landscape::Get().TileIds()[cell];
 
     /* the record of v: 20 bytes at 0x9040FC, the high word of its first dword is the sector index */
-    const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * v] >> 16;
+    const uint32_t sectorIndex = game::map::TileRecord::At(v).EcoSectorIndex();
     game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
     sector->CleanUpBuildingNeed(ownerId);
 }
@@ -1103,7 +1104,7 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
         /* the sector of the pile's cell: the cell word, the high word of the record's first dword (20 bytes each) and the sector object */
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
+        const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
         if (sectorIndex == 0)
             continue;
         game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
@@ -1258,7 +1259,7 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
             continue;
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
+        const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
         game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
         if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
             continue;
@@ -1392,7 +1393,7 @@ bool CTradingBuildingRole::IsDispatchDue()
         /* the sector of the pile's cell: the cell word, the high word of the record's first dword (20 bytes each) and the sector object */
         const uint32_t cell = static_cast<uint32_t>(pile->CellIndex());
         const uint16_t cellWord = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t sectorIndex = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cellWord] >> 16;
+        const uint32_t sectorIndex = game::map::TileRecord::At(cellWord).EcoSectorIndex();
         game::ecosector::CEcoSector *const sector = reinterpret_cast<game::ecosector::CEcoSector *const *>(0x007798A4u)[sectorIndex];
         const uint32_t slot15Again = reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(pile, 15))(pile);
         const uint32_t link = S4R_AINode_KindLink(sector, slot15Again);

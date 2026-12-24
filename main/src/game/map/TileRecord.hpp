@@ -35,6 +35,10 @@ public:
     uint32_t OwningPlayer() const { return flags_ & 0xF; }
     /* the number of cells of the tile, 0 to 256 */
     uint32_t CellCount() const { return (flags_ >> 13) & 0x1FF; }
+    /* the dword at +0x04 as the callers outside game\map read it: the sector in the low half, the eco sector in the high half */
+    uint32_t SectorDword() const { return *reinterpret_cast<const uint32_t *>(&sector_); }
+    uint32_t SectorKey() const { return sector_; }
+    uint32_t EcoSectorIndex() const { return ecoSector_; }
     /* the sector id */
     uint16_t Sector() const { return sector_; }
     void SetSector(uint16_t sector) { sector_ = sector; }

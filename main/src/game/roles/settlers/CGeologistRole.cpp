@@ -12,6 +12,7 @@
    the cell test CellTest (0x44D7C0) and the target search SearchTarget (0x44D550).
    Also rebuilt: the deposit report ReportDeposits (0x44D940), called by WorkStep (state 16).
    Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), slot 17 (0x452DF0). */
+#include "game/map/TileRecord.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/CPlayerManager.hpp"
 #include "s4.h"
@@ -307,14 +308,13 @@ bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::Objec
 {
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *tiles = game::map::Landscape::Get().TileIds();
-    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
     const int8_t *spiral = game::CellOffsetTable::Steps();
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
 
     const int32_t here = width * y + x;
     const int32_t above = width * (y - 1) + x;
-    if ((records[tiles[here] * 5] & 0xFFFF) != (records[tiles[above] * 5] & 0xFFFF))
+    if (game::map::TileRecord::At(tiles[here]).SectorKey() != game::map::TileRecord::At(tiles[above]).SectorKey())
         return false;
 
     int32_t bestX = -1;

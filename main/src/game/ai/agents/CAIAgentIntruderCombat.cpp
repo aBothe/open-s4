@@ -15,6 +15,7 @@
  * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the sector AI; the agent works on its task
  * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -186,7 +187,7 @@ static bool IsScanCandidate(uint32_t id, uint32_t value)
     const int32_t stride = game::map::Landscape::Get().Size();
     const uint16_t *const cellTiles = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));
     const uint32_t tile = cellTiles[y * stride + static_cast<int32_t>(x)];
-    const uint32_t record = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x009040FCu) + 20u * tile);
+    const uint32_t record = game::map::TileRecord::At(tile).SectorDword();
     return (record & 0xFFFF) == value;
 }
 

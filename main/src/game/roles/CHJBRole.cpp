@@ -3,6 +3,7 @@
  * @brief CHJBRole (slot 39, 0x44E4A0)
  */
 
+#include "game/map/TileRecord.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "game/CellOffsetTable.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -196,7 +197,7 @@ int32_t CHJBRole::ChoosePosition(game::simulation::ObjectBase *settler)
     const int32_t y = static_cast<int32_t>(pos) >> 16;
     const int32_t cell = game::map::Landscape::Get().Size() * y + x;
     const uint16_t *cells = game::map::Landscape::Get().TileIds();
-    const uint32_t id = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * cells[cell]] & 0xFFFFu;
+    const uint32_t id = game::map::TileRecord::At(cells[cell]).SectorKey();
 
     int32_t bestScore = -1000000; /* 0xFFF0BDC0 */
     int32_t bestX = -1;
@@ -268,7 +269,7 @@ int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
             continue;
         const int32_t cell = width * cy + cx;
         const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
-        const uint32_t recordKey = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * tile] & 0xFFFFu;
+        const uint32_t recordKey = game::map::TileRecord::At(tile).SectorKey();
         if (recordKey != key)
             continue;
         if (game::map::Landscape::Get().CellWords()[cell] != 0)

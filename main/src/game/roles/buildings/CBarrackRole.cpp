@@ -2,6 +2,7 @@
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
    0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event), 0x41DB60 (slot 3, the step). */
+#include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
@@ -427,7 +428,7 @@ void StepUnderFlag(game::roles::buildings::CBarrackRole *self, game::simulation:
     const int32_t race = static_cast<int32_t>(obj->Race());
     const int32_t cell = static_cast<game::simulation::CBuilding *>(obj)->CellOfPoint4C();
     const uint16_t kindWord = game::map::Landscape::Get().TileIds()[cell];
-    const uint32_t record = reinterpret_cast<const uint32_t *>(0x009040FCu)[5u * kindWord];
+    const uint32_t record = game::map::TileRecord::At(kindWord).SectorDword();
     const uint32_t sectorId = record >> 16;
     void *const sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
 

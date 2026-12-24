@@ -12,6 +12,7 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "game/map/TileRecord.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
@@ -231,11 +232,10 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
             if (dist >= 3) {
                 const int32_t width = game::map::Landscape::Get().Size();
                 const uint16_t *grid = game::map::Landscape::Get().TileIds();
-                const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
                 const uint32_t idField = grid[fy * width + fx];
                 const uint32_t idSettler = grid[sy * width + sx];
-                const uint32_t keyField = records[idField * 5];
-                const uint32_t keySettler = records[idSettler * 5];
+                const uint32_t keyField = game::map::TileRecord::At(idField).SectorDword();
+                const uint32_t keySettler = game::map::TileRecord::At(idSettler).SectorDword();
                 if (((keyField ^ keySettler) & 0xFFFFu) != 0) {
                     owner->field70 = static_cast<int32_t>(settlerPos);
                 } else {

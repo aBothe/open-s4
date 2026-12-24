@@ -9,6 +9,7 @@
    Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
    (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+#include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
@@ -996,7 +997,7 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
             continue;
         const int32_t cell = width * py + px;
         const uint16_t word = cellWords[cell];
-        const uint32_t firstDword = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(0x009040F8u) + 20u * word);
+        const uint32_t firstDword = game::map::TileRecord::At(word).Flags();
         if ((firstDword & 0xFu) == player)
             flags[cell] = static_cast<uint8_t>(flags[cell] | 0x80u);
     }
