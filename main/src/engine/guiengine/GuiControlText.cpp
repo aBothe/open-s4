@@ -2,6 +2,7 @@
  * Both are cdecl with the control as the first argument (no return value); the thunks at the bottom are the hook entries.
  * Checked against the listing: the call order, the stack arguments of TextMetrics::Measure, the width table at 0x188115C4 and
  * the byte stores of wrapSkip. */
+#include "engine/WinApi.hpp"
 #include <stdint.h>
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -23,12 +24,12 @@ void GuiControl::MeasureCharWidths()
     int32_t len = static_cast<int32_t>(GUI_mbstrlen(text));
     if (len < 1)
         return;
-    HDC hdc = GUI_CreateCompatibleDC(nullptr);
+    HDC hdc = engine::winapi::gdi32::CreateCompatibleDC(nullptr);
     if (hdc == nullptr) {
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: No DC available!");
         return;
     }
-    HGDIOBJ oldFont = GUI_SelectObject(hdc, static_cast<HGDIOBJ>(FontHandles()[font]));
+    HGDIOBJ oldFont = engine::winapi::gdi32::SelectObject(hdc, static_cast<HGDIOBJ>(FontHandles()[font]));
     int32_t *out = CharWidths();
     const char *cursor = text;
     for (int32_t remaining = len; remaining > 0; --remaining) {
@@ -37,13 +38,13 @@ void GuiControl::MeasureCharWidths()
         cursor = GUI_mbsninc(cursor, 1);
         SIZE size = {0, 0};
         if ((editLen & 0x80) != 0)
-            GUI_GetTextExtentPoint32A(hdc, "*", 1, &size);
+            engine::winapi::gdi32::GetTextExtentPoint32A(hdc, "*", 1, &size);
         else
-            GUI_GetTextExtentPoint32A(hdc, one, 1, &size);
+            engine::winapi::gdi32::GetTextExtentPoint32A(hdc, one, 1, &size);
         *out++ = size.cx;
     }
-    GUI_SelectObject(hdc, oldFont);
-    GUI_DeleteDC(hdc);
+    engine::winapi::gdi32::SelectObject(hdc, oldFont);
+    engine::winapi::gdi32::DeleteDC(hdc);
 }
 
 /* 0x18806910 (cdecl, the control and a mode, ret 0). Measures the text with TextMetrics::Measure (skip = wrapSkip,

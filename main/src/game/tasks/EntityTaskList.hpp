@@ -29,6 +29,10 @@ struct EntityTaskList {
        returns last */
     EntityTaskNode *EraseRange(EntityTaskNode *first, EntityTaskNode *last);
 
+    /* 0x45A210 (no arguments; ret 0; the original does not read ecx): frees every node after the sentinel, then the sentinel
+       itself, and sets the sentinel and the size to zero. The sentinel stays null afterwards, as the original leaves it. */
+    void Clear();
+
     uint8_t allocator;        /* +0x00: the MSVC6 std::list's allocator, a byte of no use (the original often leaves it
                                  unset, BUGS.md rows 138 and 140) */
     uint8_t pad01[3];

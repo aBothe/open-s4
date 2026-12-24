@@ -2,7 +2,10 @@
  * RebuiltMapAccess.cpp - the rebuilt exports and helpers of MapAccess.dll (engine::mapaccess::RebuiltMapAccess).
  * Each function keeps the listing's order of stores and reads. Windows and OLE functions are called directly; the DLL's own IAT slots are used for operator new and delete.
  */
+#include "engine/WinApi.hpp"
 #include <windows.h>
+#include <oleauto.h>
+#include "engine/WinApi.hpp"
 #include <oleauto.h>
 #include <string.h>
 #include "engine/mapaccess/RebuiltMapAccess.hpp"
@@ -93,8 +96,8 @@ void DeletePackedDecoder(io::PackedDecoder *dec)
    0x50-wide-character call in 0x19C01ED0 and the fallback calls). The return value of the conversion is not used. */
 uint16_t *AnsiToBstr(const char *src, uint16_t *wide)
 {
-    ::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x50);
-    return reinterpret_cast<uint16_t *>(::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
+    engine::winapi::kernel32::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x50);
+    return reinterpret_cast<uint16_t *>(engine::winapi::oleaut32::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
 }
 
 } /* namespace */
@@ -188,10 +191,10 @@ void RebuiltMapAccess::GetDescriptionText(int index, uint16_t **out)
     if (Open() != 0 && index >= 0 && index <= 3)
         src = DescriptionText(static_cast<unsigned>(index));
     if (src != NULL)
-        ::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x4000);
+        engine::winapi::kernel32::MultiByteToWideChar(0, 1, src, -1, reinterpret_cast<LPWSTR>(wide), 0x4000);
     else
-        ::MultiByteToWideChar(0, 1, FallbackText(), -1, reinterpret_cast<LPWSTR>(wide), 0x50);
-    *out = reinterpret_cast<uint16_t *>(::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
+        engine::winapi::kernel32::MultiByteToWideChar(0, 1, FallbackText(), -1, reinterpret_cast<LPWSTR>(wide), 0x50);
+    *out = reinterpret_cast<uint16_t *>(engine::winapi::oleaut32::SysAllocString(reinterpret_cast<const OLECHAR *>(wide)));
 }
 
 /* 0x19C022E0 (stdcall, two arguments; ret 8). Open: a = the word at 0x19C0A05A (zero-extended), b = [0x19C0A05C] & 0xFFFF.
@@ -463,15 +466,15 @@ uint32_t RebuiltMapAccess::Crc16Swapped(const uint8_t *data, int length)
 uint32_t RebuiltMapAccess::CheckChunkCrc(void *file, int *failed)
 {
     *failed = 0;
-    ::SetFilePointer(file, 0, NULL, 0);
-    const unsigned size = ::GetFileSize(file, NULL);
+    engine::winapi::kernel32::SetFilePointer(file, 0, NULL, 0);
+    const unsigned size = engine::winapi::kernel32::GetFileSize(file, NULL);
     uint8_t *buf = static_cast<uint8_t *>(AllocBlock(size));
     if (buf == NULL) {
         *failed = 1;
         return 0;
     }
     DWORD read = 0;
-    ::ReadFile(file, buf, size, &read, NULL);
+    engine::winapi::kernel32::ReadFile(file, buf, size, &read, NULL);
     const uint32_t crc = Crc16Swapped(buf + 8, static_cast<int>(size - 8));
     FreeBlock(buf);
     return crc;

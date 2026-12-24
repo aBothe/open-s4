@@ -833,3 +833,10 @@ CC_THISCALL void S4R_CSlaveRole_ReserveCell(game::roles::settlers::CSlaveRole *s
     self->ReserveCell(x, y);
     S4R_NO_TAIL_JUMP();
 }
+
+/* hook entry: 0x45A210 (no arguments, ret 0; the original does not read ecx): the release list (0x731DE8) is cleared */
+void CC_CDECL S4R_CSlaveRole_ClearReleaseList(void)
+{
+    game::roles::settlers::CSlaveRole::ReleaseList().Clear();
+    S4R_NO_TAIL_JUMP();
+}

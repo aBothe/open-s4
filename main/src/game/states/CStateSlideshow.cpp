@@ -133,7 +133,7 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
             crt_sprintf(name, "upsell%d.bmp", CStateSlideshow::KeyCount());
         else
             crt_sprintf(name, "downsell%d.bmp", CStateSlideshow::KeyCount());
-        bitmap = (HBITMAP)user32_LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
+        bitmap = (HBITMAP)winapi::user32::LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
         if (bitmap)
             break;
         ++CStateSlideshow::KeyCount();
@@ -145,19 +145,19 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
 
     HDC dc;
     engine::IGfxEngine::Current()->GetGuiSurfaceDC(CStateSlideshow::Surface(), &dc);
-    HDC       memDC     = gdi32_CreateCompatibleDC(NULL);
-    HGDIOBJ   oldBitmap = gdi32_SelectObject(memDC, bitmap);
+    HDC       memDC     = winapi::gdi32::CreateCompatibleDC(NULL);
+    HGDIOBJ   oldBitmap = winapi::gdi32::SelectObject(memDC, bitmap);
     engine::IGfxEngine::Current()->GetOutputWidth();  /* the original reads the width and the height here and drops them */
     engine::IGfxEngine::Current()->GetOutputHeight();
     const int height = engine::IGfxEngine::Current()->GetOutputHeight();
     const int width  = engine::IGfxEngine::Current()->GetOutputWidth();
-    if (!gdi32_BitBlt(dc, 0, 0, width, height, memDC, 0, 0, SRCCOPY))
+    if (!winapi::gdi32::BitBlt(dc, 0, 0, width, height, memDC, 0, 0, SRCCOPY))
         return false;
-    gdi32_SelectObject(memDC, oldBitmap);
-    if (!gdi32_DeleteDC(memDC))
+    winapi::gdi32::SelectObject(memDC, oldBitmap);
+    if (!winapi::gdi32::DeleteDC(memDC))
         S4R_Trace("SlideShow.cpp: Could not release compDC!");
     engine::IGfxEngine::Current()->ReleaseGuiSurfaceDC(CStateSlideshow::Surface(), dc);
-    gdi32_DeleteObject(bitmap);
+    winapi::gdi32::DeleteObject(bitmap);
     return true;
 }
 

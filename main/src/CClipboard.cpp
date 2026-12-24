@@ -54,18 +54,18 @@ int32_t CClipboard::SetText(const char *text)
     const int32_t n = static_cast<int32_t>(len);
     if (n <= 0 || n > 0x4000)
         return 0;
-    if (user32_OpenClipboard(nullptr) == 0)
+    if (winapi::user32::OpenClipboard(nullptr) == 0)
         return 0;
-    user32_EmptyClipboard();
+    winapi::user32::EmptyClipboard();
     const uint32_t size = len + 1u;
-    void *const handle = kernel32_GlobalAlloc(0x0002u, size);  /* GMEM_MOVEABLE */
+    void *const handle = winapi::kernel32::GlobalAlloc(0x0002u, size);  /* GMEM_MOVEABLE */
     if (handle != nullptr) {
-        void *const block = kernel32_GlobalLock(handle);
+        void *const block = winapi::kernel32::GlobalLock(handle);
         __builtin_memcpy(block, text, size);
-        kernel32_GlobalUnlock(handle);
-        user32_SetClipboardData(1u, handle);  /* CF_TEXT */
+        winapi::kernel32::GlobalUnlock(handle);
+        winapi::user32::SetClipboardData(1u, handle);  /* CF_TEXT */
     }
-    return user32_CloseClipboard();
+    return winapi::user32::CloseClipboard();
 }
 
 int32_t CC_THISCALL S4R_CClipboard_SetText(CClipboard *self, const char *text)
@@ -89,11 +89,11 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         out->len = 0;
         out->ptr[0] = '\0';
     }
-    if (user32_OpenClipboard(nullptr) == 0)
+    if (winapi::user32::OpenClipboard(nullptr) == 0)
         return 0;
-    const char *const text = reinterpret_cast<const char *>(user32_GetClipboardData(1u));  /* CF_TEXT */
+    const char *const text = reinterpret_cast<const char *>(winapi::user32::GetClipboardData(1u));  /* CF_TEXT */
     if (text == nullptr)
-        return user32_CloseClipboard();
+        return winapi::user32::CloseClipboard();
 
     const int32_t textLen = static_cast<int32_t>(CStringLength(text));
     int32_t n = textLen;
@@ -153,7 +153,7 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
             *dst = text[i - 1];
         } while (i < count);
     }
-    return user32_CloseClipboard();
+    return winapi::user32::CloseClipboard();
 }
 
 int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *out, int32_t maxLen)

@@ -158,5 +158,6 @@ void CC_THISCALL S4R_CSlaveRole_EventSwitch(game::roles::settlers::CSlaveRole *s
 void CC_THISCALL S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRole *self);
 bool CC_THISCALL S4R_CSlaveRole_SpiralStep(game::roles::settlers::CSlaveRole *self, void *center);
 void CC_THISCALL S4R_CSlaveRole_ReserveCell(game::roles::settlers::CSlaveRole *self, int x, int y);
+void CC_CDECL S4R_CSlaveRole_ClearReleaseList(void); /* 0x45A210 (no arguments; ret 0): ReleaseList().Clear() */
 
 #endif

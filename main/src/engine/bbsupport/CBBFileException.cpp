@@ -1,6 +1,7 @@
 /*
  * CBBFileException.cpp - bodies of the rebuilt CBBFileException members (BB_Support.dll). See CBBFileException.hpp.
  */
+#include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/bbsupport/BBSupportImports.hpp"
 #include "engine/bbsupport/CBBFileException.hpp"
@@ -83,7 +84,7 @@ bool CBBFileException::GetErrorMessage(char *buffer, unsigned size)
     } else if (cause_value == 3) {
         format = reinterpret_cast<const char *>(kFormatReadError);
     }
-    BB_wsprintfA(message, format, fileName);
+    engine::winapi::user32::wsprintfA(message, format, fileName);
     RebuiltBBSupport::CopyBoundedString(buffer, message, size);
     return true;
 }

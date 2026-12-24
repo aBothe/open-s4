@@ -70,14 +70,14 @@ void CStatisticCurve::WriteLabel(int32_t value) const
 {
     char text[0x50];
     /* USER32 wsprintfA with "%d" */
-    user32_wsprintfA(text, reinterpret_cast<const char *>(0x0065D96C), value);
+    winapi::user32::wsprintfA(text, reinterpret_cast<const char *>(0x0065D96C), value);
     engine::IGuiEngine::Current()->SetText(dialog, *labelCtrl, text);
 }
 
 /* GDI32 LineDDA */
 void CStatisticCurve::Line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t lineColor) const
 {
-    gdi32_LineDDA(x0, y0, x1, y1, plotProc, lineColor);
+    winapi::gdi32::LineDDA(x0, y0, x1, y1, plotProc, lineColor);
 }
 
 void CStatisticCurve::Point(int32_t sample, int32_t column, int32_t &prevX, int32_t &prevY)

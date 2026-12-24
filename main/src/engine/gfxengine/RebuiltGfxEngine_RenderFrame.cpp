@@ -6,6 +6,7 @@
  * surface, the camera window, the minimap and the two cursors. It does not show the frame (ShowFrame does).
  * The camera window is GfxCameraWindow, the minimap GfxFrameMiniMap.
  */
+#include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/DeltaRows.hpp"
@@ -19,7 +20,6 @@
 #include "engine/gfxengine/GfxScrollState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxTemporaryText.hpp"
-#include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
 
@@ -44,7 +44,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     const volatile uint8_t &flagByte = *reinterpret_cast<const volatile uint8_t *>(&cfg.flags);
 
     /* 0x18C055C0..0x18C055F9: minimized window */
-    if (user32::IsIconic(cfg.hwnd)) {
+    if (engine::winapi::user32::IsIconic(cfg.hwnd)) {
         GfxDevice *dev = GfxDevice::Current();
         GfxFrameState::WasMinimized() = 1;
         dev->flag718 = 1;       /* bug of the original kept: no NULL check of the device */

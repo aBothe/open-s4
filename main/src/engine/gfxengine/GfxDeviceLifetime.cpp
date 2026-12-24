@@ -6,6 +6,7 @@
  * landscape texture table), 0x18C04330 / 0x18C042D0 (unlock the surfaces of a GfxCacheManager), 0x18C035A0 and its jump
  * 0x18C0F340 (the manager destructors).
  */
+#include "engine/WinApi.hpp"
 #include <string.h>
 #include "s4.h"
 #include "engine/gfxengine/GfxDeviceLifetime.hpp"
@@ -15,7 +16,6 @@
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
-#include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
 
@@ -154,16 +154,16 @@ void GfxDeviceLifetime::Destruct(GfxDevice *gfxDevice)
     ReleaseManagers(device);
 
     if (GfxCursorState::CursorClipped() != 0) {
-        user32::ClipCursor(NULL);
+        engine::winapi::user32::ClipCursor(NULL);
         GfxCursorState::CursorClipped() = 0;
     }
     if (GfxCursorState::CursorShown() == 0) {
-        user32::ShowCursor(TRUE);
+        engine::winapi::user32::ShowCursor(TRUE);
         GfxCursorState::CursorShown() = 1;
     }
     if (GfxCursorState::ClassCursor() != 0) {
-        user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)GfxCursorState::ClassCursor());
-        user32::SetCursor((HCURSOR)(uintptr_t)GfxCursorState::ClassCursor());
+        engine::winapi::user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)GfxCursorState::ClassCursor());
+        engine::winapi::user32::SetCursor((HCURSOR)(uintptr_t)GfxCursorState::ClassCursor());
         GfxCursorState::ClassCursor() = 0;
     }
     if (device->primaryClipper != NULL) {

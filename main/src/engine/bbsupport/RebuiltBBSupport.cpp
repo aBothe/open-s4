@@ -2,6 +2,7 @@
  * RebuiltBBSupport.cpp - the bodies of the rebuilt BB_Support.dll exports (engine::bbsupport::RebuiltBBSupport).
  * Each body follows the listing of its export; see RebuiltBBSupport.hpp for the addresses.
  */
+#include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/bbsupport/BBSupportImports.hpp"
 #include "engine/bbsupport/CBBMemoryException.hpp"
@@ -317,17 +318,17 @@ __declspec(noinline) void ReadModuleTimeDateStamp(const unsigned char *module, v
    the query fails; then *data is 0. The original's 0x10 byte name buffer holds the same name as the literal used here. */
 bool ReadBlueByteDword(const char *valueName, unsigned *data)
 {
-    void *key = nullptr;
+    HKEY key = nullptr;
     const unsigned hklm = 0x80000002u;
     const unsigned keyAllAccess = 0xF003Fu;
-    if (BB_RegOpenKeyExA(reinterpret_cast<void *>(static_cast<uintptr_t>(hklm)), DllString(0x18007298u), 0, keyAllAccess, &key) != 0) {
+    if (engine::winapi::advapi32::RegOpenKeyExA(reinterpret_cast<HKEY>(static_cast<uintptr_t>(hklm)), DllString(0x18007298u), 0, keyAllAccess, &key) != 0) {
         return false;
     }
-    unsigned type = 4;
-    unsigned size = 4;
+    DWORD type = 4;
+    DWORD size = 4;
     *data = 0;
-    long status = BB_RegQueryValueExA(key, valueName, nullptr, &type, data, &size);
-    BB_RegCloseKey(key);
+    long status = engine::winapi::advapi32::RegQueryValueExA(key, valueName, nullptr, &type, reinterpret_cast<LPBYTE>(data), &size);
+    engine::winapi::advapi32::RegCloseKey(key);
     if (status != 0) {
         *data = 0;
         return false;
@@ -347,7 +348,7 @@ __declspec(noinline) void FormatFrameSymbolBody(char *out, unsigned address, vol
     unsigned displacement = 0;
     auto symFromAddr = reinterpret_cast<SymFromAddrFn>(GAME_VAR(void *, 0x18007B64u));
     if (symFromAddr(process, address, &displacement, &symbol.symbol)) {
-        *length = BB_wsprintfA(out, DllString(0x1800737Cu), symbol.symbol.name, displacement);
+        *length = engine::winapi::user32::wsprintfA(out, DllString(0x1800737Cu), symbol.symbol.name, displacement);
     }
 
     ImageHlpLine line;
@@ -357,7 +358,7 @@ __declspec(noinline) void FormatFrameSymbolBody(char *out, unsigned address, vol
     auto symLineFromAddr = reinterpret_cast<SymLineFromAddrFn>(GAME_VAR(void *, 0x18007B68u));
     if (symLineFromAddr(process, address, &lineDisplacement, &line)) {
         const char *separator = (*length > 0) ? DllString(0x18007378u) : DllString(0x18007B24u);
-        *length += BB_wsprintfA(out + *length, DllString(0x1800736Cu), separator, line.fileName, line.lineNumber);
+        *length += engine::winapi::user32::wsprintfA(out + *length, DllString(0x1800736Cu), separator, line.fileName, line.lineNumber);
     }
 }
 
@@ -373,7 +374,7 @@ __declspec(noinline) void WalkFrameBody(char *out, void *process, void *thread, 
                    GAME_VAR(void *, 0x18007B60u), nullptr)) {
         return;
     }
-    *length = BB_wsprintfA(out, DllString(0x18007384u), context->segCs, frame->addrPc.offset, frame->params[0], frame->params[1],
+    *length = engine::winapi::user32::wsprintfA(out, DllString(0x18007384u), context->segCs, frame->addrPc.offset, frame->params[0], frame->params[1],
                            frame->params[2], frame->params[3]);
     *length += RebuiltBBSupport::FormatFrameSymbol(out + *length, frame->addrPc.offset);
 }
@@ -419,15 +420,15 @@ unsigned RebuiltBBSupport::DevelopmentMachineId()
    dwSize = 0x224) and every failure path writes its message at trace level 2. */
 void RebuiltBBSupport::TraceDumpModules()
 {
-    void *kernel = BB_GetModuleHandleA(DllString(0x1800735Cu));
+    HMODULE kernel = engine::winapi::kernel32::GetModuleHandleA(DllString(0x1800735Cu));
     if (kernel == nullptr) {
         TracePrintF(2, DllString(0x180072C0u));
         return;
     }
     auto createSnapshot = reinterpret_cast<void *(CC_STDCALL *)(unsigned, unsigned)>(
-        BB_GetProcAddress(kernel, DllString(0x18007340u)));
-    auto moduleFirst = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(BB_GetProcAddress(kernel, DllString(0x18007330u)));
-    auto moduleNext = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(BB_GetProcAddress(kernel, DllString(0x18007320u)));
+        engine::winapi::kernel32::GetProcAddress(kernel, DllString(0x18007340u)));
+    auto moduleFirst = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(engine::winapi::kernel32::GetProcAddress(kernel, DllString(0x18007330u)));
+    auto moduleNext = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(engine::winapi::kernel32::GetProcAddress(kernel, DllString(0x18007320u)));
     if (createSnapshot == nullptr || moduleFirst == nullptr || moduleNext == nullptr) {
         TracePrintF(2, DllString(0x180072C0u));
         return;
@@ -447,7 +448,7 @@ void RebuiltBBSupport::TraceDumpModules()
             TracePrintF(1, DllString(0x18007304u), entry.modBaseAddr, entry.modBaseSize, entry.szModule, stamp);
         } while (moduleNext(snapshot, &entry));
     }
-    BB_CloseHandle(snapshot);
+    engine::winapi::kernel32::CloseHandle(snapshot);
 }
 
 /* 0x18002317 (stdcall, ret 8): the gate and the guard; see FormatFrameSymbolBody */

@@ -72,8 +72,8 @@ CClient *CClient::Construct(unsigned addr, unsigned arg2)
     f14 = 0;
     StoreVtable<0x00603B98u>(this);
     address = addr;
-    f10     = winmm_timeGetTime();
-    f14     = winmm_timeGetTime();
+    f10     = winapi::winmm::timeGetTime();
+    f14     = winapi::winmm::timeGetTime();
     f1c     = arg2;
     f0c     = 0;
     b04     = 0;

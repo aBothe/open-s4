@@ -2,6 +2,7 @@
  * Checked against the listing: the jump table at 0x188077FC (14 entries, index = fontKind - 5, unsigned range check), the
  * font templates at 0x18809940 (stride 0x54), the call order, the stores and the early returns.
  * Unported callees: none; InitShadeTables and OpenDialog are called by name. */
+#include "engine/WinApi.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -72,7 +73,7 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     int32_t charset = ChooseFont(static_cast<uint32_t>(fontKind) - 5u, scale, heightOffset, variant);
     FontVariantFlag() = variant ? 1 : 0;
 
-    void *hdc = GUI_GetDC(nullptr);
+    HDC hdc = engine::winapi::user32::GetDC(nullptr);
     if (hdc == nullptr) {
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: No primary DC!");
         return false;
@@ -82,20 +83,20 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     for (int32_t i = 0; i < 19; ++i) {
         uint8_t *t = FontTemplate(i);
         if (handles[i] != nullptr)
-            GUI_DeleteObject(handles[i]);
+            engine::winapi::gdi32::DeleteObject(handles[i]);
         int32_t height = *reinterpret_cast<int32_t *>(t + 0) + heightOffset;
         if (scale)
-            height = GUI_MulDiv(height, GUI_GetDeviceCaps(hdc, 0x5A) * 4, 0x176);
+            height = engine::winapi::kernel32::MulDiv(height, engine::winapi::gdi32::GetDeviceCaps(hdc, 0x5A) * 4, 0x176);
         int32_t width = *reinterpret_cast<int32_t *>(t + 4);
         int32_t weight = *reinterpret_cast<int32_t *>(t + 8);
         uint32_t quality = t[0x20] != 0 ? 4u : 0u;
-        void *font = GUI_CreateFontA(height, width, 0, 0, weight, 0, 0, 0, static_cast<uint32_t>(charset), 0, 0, quality, 0,
+        void *font = engine::winapi::gdi32::CreateFontA(height, width, 0, 0, weight, 0, 0, 0, static_cast<uint32_t>(charset), 0, 0, quality, 0,
                                      reinterpret_cast<const char *>(t + 0x22));
         handles[i] = font;
         if (font == nullptr)
             GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot create font!");
     }
-    GUI_ReleaseDC(nullptr, hdc);
+    engine::winapi::user32::ReleaseDC(nullptr, hdc);
 
     GUI_SetWidthOfLeftGuiBorder(GuiHandle(), 0xD4);
 

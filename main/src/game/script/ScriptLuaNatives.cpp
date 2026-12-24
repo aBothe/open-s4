@@ -108,8 +108,8 @@ int CC_CDECL S4R_LuaDebugOutput(void)
     int out = (int)(uintptr_t)text;
 
     if (text != nullptr && text[0] != '\0') {
-        out = kernel32_OutputDebugStringA(text);
-        out = kernel32_OutputDebugStringA(reinterpret_cast<const char *>(0x0064EC4Cu));
+        out = winapi::kernel32::OutputDebugStringA(text);
+        out = winapi::kernel32::OutputDebugStringA(reinterpret_cast<const char *>(0x0064EC4Cu));
     }
     return out;
 }

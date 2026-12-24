@@ -94,7 +94,7 @@ struct STableHeader {
 /* 0x59cf60: the library is added to the list, and its table is read: the directories, then the files of the records */
 int CLibraryArchive::Mount(const char *name, uint32_t)
 {
-    void *h = kernel32_CreateFileA(name, 0x80000000u, 1, 0, 3, 0x80, 0);
+    void *h = winapi::kernel32::CreateFileA(name, 0x80000000u, 1, 0, 3, 0x80, 0);
     if (h == (void *)-1)
         return 6;
     if (libCount == libCap) {
@@ -120,18 +120,18 @@ int CLibraryArchive::Mount(const char *name, uint32_t)
     uint32_t tableOff = 0, got = 0;
 
     /* the offset of the table is the last dword of the library */
-    if (kernel32_SetFilePointer(h, -4, 0, 2) == 0xFFFFFFFFu) goto fail;
-    if (!kernel32_ReadFile(h, &tableOff, 4, &got, 0)) goto fail;
-    if (kernel32_SetFilePointer(h, (int32_t)tableOff, 0, 0) == 0xFFFFFFFFu) goto fail;
-    if (!kernel32_ReadFile(h, &hdr, sizeof hdr, &got, 0)) goto fail;
+    if (winapi::kernel32::SetFilePointer(h, -4, 0, 2) == 0xFFFFFFFFu) goto fail;
+    if (!winapi::kernel32::ReadFile(h, &tableOff, 4, &got, 0)) goto fail;
+    if (winapi::kernel32::SetFilePointer(h, (int32_t)tableOff, 0, 0) == 0xFFFFFFFFu) goto fail;
+    if (!winapi::kernel32::ReadFile(h, &hdr, sizeof hdr, &got, 0)) goto fail;
     if (hdr.block != 0x1000) { ret = 7; goto fail; }
 
     blobA = (uint8_t *)AllocZeroed(hdr.dirBytes);
-    if (!kernel32_ReadFile(h, blobA, hdr.dirBytes, &got, 0) || got != hdr.dirBytes) goto fail;
+    if (!winapi::kernel32::ReadFile(h, blobA, hdr.dirBytes, &got, 0) || got != hdr.dirBytes) goto fail;
     blobB = (uint8_t *)AllocZeroed(hdr.fileBytes);
-    if (!kernel32_ReadFile(h, blobB, hdr.fileBytes, &got, 0) || got != hdr.fileBytes) goto fail;
+    if (!winapi::kernel32::ReadFile(h, blobB, hdr.fileBytes, &got, 0) || got != hdr.fileBytes) goto fail;
     recs = (SArchiveRecord *)AllocZeroed(hdr.fileCount * sizeof(SArchiveRecord));
-    if (!kernel32_ReadFile(h, recs, hdr.fileCount * sizeof(SArchiveRecord), &got, 0) || got != hdr.fileCount * sizeof(SArchiveRecord)) goto fail;
+    if (!winapi::kernel32::ReadFile(h, recs, hdr.fileCount * sizeof(SArchiveRecord), &got, 0) || got != hdr.fileCount * sizeof(SArchiveRecord)) goto fail;
 
     /* the names are NUL-terminated strings in their blobs */
     dirNames = (char **)AllocZeroed(hdr.dirCount * sizeof(char *));
@@ -169,14 +169,14 @@ int CLibraryArchive::Mount(const char *name, uint32_t)
         }
     }
 
-    kernel32_CloseHandle(h);
+    winapi::kernel32::CloseHandle(h);
     closed = true;
     Finish();
     ret = 1;
 
 fail:
     if (!closed)
-        kernel32_CloseHandle(h);
+        winapi::kernel32::CloseHandle(h);
     if (dirNames) ::operator delete(dirNames);
     if (fileNames) ::operator delete(fileNames);
     if (recs) ::operator delete(recs);
@@ -299,10 +299,10 @@ void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArch
     /* a file that also exists on disk takes priority: marked 0xFFFC (bug of the original kept: sprintf without a size) */
     char path[0x200];
     crt_sprintf(path, "%s\\%s", dir->name, name);
-    void *h = kernel32_CreateFileA(path, 0x80000000u, 1, 0, 3, 0x80, 0);
+    void *h = winapi::kernel32::CreateFileA(path, 0x80000000u, 1, 0, 3, 0x80, 0);
     if (h != (void *)-1) {
         f->index = 0xFFFC;
-        kernel32_CloseHandle(h);
+        winapi::kernel32::CloseHandle(h);
     }
 }
 
@@ -381,18 +381,18 @@ int CLibraryArchive::OpenLibrary(int32_t index)
         if (!s)
             return -1;
     }
-    void *fh = kernel32_CreateFileA(lib->name, 0x80000000u, 1, 0, 3, 0x80, 0);
+    void *fh = winapi::kernel32::CreateFileA(lib->name, 0x80000000u, 1, 0, 3, 0x80, 0);
     if (fh == (void *)-1)
         return -1;
-    lib->size = kernel32_GetFileSize(fh, 0);
+    lib->size = winapi::kernel32::GetFileSize(fh, 0);
     SArchiveSlot *slot = slotOldest;
     if (!slot) {
-        kernel32_CloseHandle(fh);
+        winapi::kernel32::CloseHandle(fh);
         return -1;
     }
     /* the handle of the slot's old library is closed (not reset in the library, as the original) */
     if (slot->index < libCount)
-        kernel32_CloseHandle((void *)libs[slot->index].handle);
+        winapi::kernel32::CloseHandle((void *)libs[slot->index].handle);
     slot->index = (uint32_t)index;
     lib->handle = (uint32_t)fh;
     MoveSlotToNewest(slot);
@@ -409,7 +409,7 @@ int CLibraryArchive::ReadEntry(uint32_t key, void *dst, uint32_t checksum, uint3
     int lib = OpenLibrary((int32_t)(int16_t)e->index);
     if (lib == -1)
         return -1;
-    if (kernel32_SetFilePointer((void *)lib, (int32_t)e->offset, 0, 0) == 0xFFFFFFFFu)
+    if (winapi::kernel32::SetFilePointer((void *)lib, (int32_t)e->offset, 0, 0) == 0xFFFFFFFFu)
         return -1;
     uint32_t flags = e->flags;
     if (rawRead & 1)
@@ -417,7 +417,7 @@ int CLibraryArchive::ReadEntry(uint32_t key, void *dst, uint32_t checksum, uint3
     uint32_t got = key; /* the original reuses the key's stack slot for the count */
     if (flags & 1) {
         uint8_t *packed = util::NewBytes<uint8_t>(e->stored);
-        kernel32_ReadFile((void *)lib, packed, e->stored, &got, 0);
+        winapi::kernel32::ReadFile((void *)lib, packed, e->stored, &got, 0);
         if (e->stored != got) {
             util::Free(packed);
             return -1;
@@ -432,7 +432,7 @@ int CLibraryArchive::ReadEntry(uint32_t key, void *dst, uint32_t checksum, uint3
             return -1;
         return (int)r;
     }
-    kernel32_ReadFile((void *)lib, dst, e->stored, &got, 0);
+    winapi::kernel32::ReadFile((void *)lib, dst, e->stored, &got, 0);
     if (flags & 2)
         S4R_ArchiveDecrypt(dst, (int)e->stored);
     return (int)got;
@@ -475,10 +475,10 @@ int CLibraryArchive::ReadKey(uint32_t key, void *dst, uint32_t size)
         remaining = size;
     if (remaining == 0)
         return -2;
-    if (kernel32_SetFilePointer((void *)lib, (int32_t)(e->offset + node->position), 0, 0) == 0xFFFFFFFFu)
+    if (winapi::kernel32::SetFilePointer((void *)lib, (int32_t)(e->offset + node->position), 0, 0) == 0xFFFFFFFFu)
         return -1;
     uint32_t got = 0;
-    kernel32_ReadFile((void *)lib, dst, remaining, &got, 0);
+    winapi::kernel32::ReadFile((void *)lib, dst, remaining, &got, 0);
     if (got != remaining)
         return -1;
     node->position += got;
@@ -636,16 +636,16 @@ uint8_t *CLibraryArchive::MapKey(uint32_t key)
         return lib->view + e->offset;
     }
     int h = OpenLibrary((int32_t)e->index);
-    void *map = kernel32_CreateFileMappingA((void *)h, 0, 2, 0, 0, 0);
+    void *map = winapi::kernel32::CreateFileMappingA((void *)h, 0, 2, 0, 0, 0);
     if (map == (void *)-1) {
-        crt_printf("Unable map file . LastError was: %d", (int)kernel32_GetLastError());
+        crt_printf("Unable map file . LastError was: %d", (int)winapi::kernel32::GetLastError());
         CloseKey(key);
         return 0;
     }
-    void *view = kernel32_MapViewOfFile(map, 4, 0, 0, 0);
+    void *view = winapi::kernel32::MapViewOfFile(map, 4, 0, 0, 0);
     if (!view) {
-        crt_printf("Unable map view of file . LastError was: %d", (int)kernel32_GetLastError());
-        kernel32_CloseHandle(map);
+        crt_printf("Unable map view of file . LastError was: %d", (int)winapi::kernel32::GetLastError());
+        winapi::kernel32::CloseHandle(map);
         CloseKey(key);
         return 0;
     }
@@ -665,9 +665,9 @@ void CLibraryArchive::UnmapView(uint8_t *p)
             continue;
         lib->refcount--;
         if (lib->refcount == 0) {
-            kernel32_UnmapViewOfFile(lib->view);
+            winapi::kernel32::UnmapViewOfFile(lib->view);
             lib->view = 0;
-            kernel32_CloseHandle(lib->mapping);
+            winapi::kernel32::CloseHandle(lib->mapping);
             lib->mapping = 0;
             return;
         }

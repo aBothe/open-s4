@@ -8,11 +8,11 @@
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
  */
+#include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/Win32User.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
 #include "engine/gfxengine/ExportGlobals.hpp"
 #include "engine/gfxengine/GfxCursorPlacement.hpp"
@@ -431,21 +431,21 @@ void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
     uint8_t &shown = GfxCursorState::CursorShown();
     if (show) {
         if (shown == 0) {
-            user32::ShowCursor(1);
+            engine::winapi::user32::ShowCursor(1);
             shown = 1;
         }
     } else {
         if (shown != 0) {
-            user32::ShowCursor(0);
+            engine::winapi::user32::ShowCursor(0);
             shown = 0;
         }
     }
     const HCURSOR handle = (HCURSOR)(uintptr_t)GfxCursorState::Cursors()[shape];
     if (GfxCursorState::ClassCursor() == 0)
-        GfxCursorState::ClassCursor() = (uint32_t)(uintptr_t)user32::SetCursor(handle);
+        GfxCursorState::ClassCursor() = (uint32_t)(uintptr_t)engine::winapi::user32::SetCursor(handle);
     else
-        user32::SetCursor(handle);
-    user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)(uintptr_t)handle);
+        engine::winapi::user32::SetCursor(handle);
+    engine::winapi::user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)(uintptr_t)handle);
     GfxCursorState::Unknown38FAC() = static_cast<uint32_t>(shape);
 }
 
@@ -469,8 +469,8 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     if (!fix)
         return;
     POINT pt = {0, 0};
-    user32::GetCursorPos(&pt);
-    user32::ScreenToClient(RenderConfig().hwnd, &pt);
+    engine::winapi::user32::GetCursorPos(&pt);
+    engine::winapi::user32::ScreenToClient(RenderConfig().hwnd, &pt);
     GfxCursorPlacement::Set(GfxCursorPlacement::From(hide ? dev->cursor744 : dev->cursor71C), pt.x, pt.y, true);
     unk08 = GetCursorShape();
     SetCursorShape(false, unk08);
@@ -484,7 +484,7 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
  * global DDBLTFX at 0x18C66490. A failed blit is reported. */
 bool RebuiltGfxEngine::ShowFrame()
 {
-    if (user32::IsIconic(RenderConfig().hwnd))
+    if (engine::winapi::user32::IsIconic(RenderConfig().hwnd))
         return true;
     if (GfxFrameState::ReinitCountdown() != 0)
         return true;

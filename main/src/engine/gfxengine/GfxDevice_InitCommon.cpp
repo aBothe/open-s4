@@ -8,9 +8,9 @@
  * (0x2C create, 0x30 colour key, 0x34 pixel format, 0x38 bit depth, 0x10 clear, 0x40 clipper, 0x44..0x4C back buffer).
  * Their argument lists are the original's; the meaning of most of them is not known.
  */
+#include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/gfxengine/Win32User.hpp"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxCursorState.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
@@ -61,8 +61,8 @@ bool GfxDevice::InitCommon()
     /* a cursor of a previous init is put back on the window class */
     uint32_t oldCursor = GfxCursorState::ClassCursor();
     if (oldCursor != 0) {
-        user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)oldCursor);
-        user32::SetCursor((HCURSOR)(uintptr_t)oldCursor);
+        engine::winapi::user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)oldCursor);
+        engine::winapi::user32::SetCursor((HCURSOR)(uintptr_t)oldCursor);
         GfxCursorState::ClassCursor() = 0;
     }
 
@@ -72,7 +72,7 @@ bool GfxDevice::InitCommon()
     GfxCursorState::Unknown38FAC() = 0xFFFFFFFFu;
     uint32_t *cursors = GfxCursorState::Cursors();
     for (int i = 0; i < GfxCursorState::kCursorCount; i++) {
-        cursors[i] = (uint32_t)(uintptr_t)user32::LoadCursorA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
+        cursors[i] = (uint32_t)(uintptr_t)engine::winapi::user32::LoadCursorA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
                                                               (LPCSTR)(uintptr_t)kCursorIds[i]);
     }
     for (int i = 0; i < GfxCursorState::kCursorCount; i++) {

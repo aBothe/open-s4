@@ -401,7 +401,7 @@ static void ReadDescription(char *desc, char *tips)
         char name[0x80];
         memset(name, 0, sizeof(name));
         const wchar_t *p = text;
-        int            n = (int)oleaut32_SysStringLen(text);
+        int            n = (int)winapi::oleaut32::SysStringLen(text);
         while (n > 0 && *p <= 0x20) {
             p++;
             n--;
@@ -439,7 +439,7 @@ static void ReadDescription(char *desc, char *tips)
                     crt_strncpy(tips, t, 0x3FFF);
             }
         }
-        oleaut32_SysFreeString(text);
+        winapi::oleaut32::SysFreeString(text);
     }
     if (token)
         return;
@@ -449,11 +449,11 @@ static void ReadDescription(char *desc, char *tips)
     MA_GetDescriptionText(base, &text);
     if ((int)crt_wcstombs(desc, text, 0x3FFE) <= 0)
         memset(desc, 0, 0x4000);
-    oleaut32_SysFreeString(text);
+    winapi::oleaut32::SysFreeString(text);
     MA_GetDescriptionText(base + 1, &text);
     if ((int)crt_wcstombs(tips, text, 0x3FFE) <= 0)
         memset(tips, 0, 0x4000);
-    oleaut32_SysFreeString(text);
+    winapi::oleaut32::SysFreeString(text);
 }
 
 /* 0x4EE590: fill the settings from a map or a savegame.
@@ -670,8 +670,8 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             }
             if (m_campaignMap)
                 m_1a0[i] = 0;
-            oleaut32_SysFreeString(ptext);
-            oleaut32_SysFreeString(pname);
+            winapi::oleaut32::SysFreeString(ptext);
+            winapi::oleaut32::SysFreeString(pname);
         }
         if (m_playerCount == 1 || (m_317 && m_318) || !openSlots)
             m_listAsSinglePlayer = 1;
@@ -768,12 +768,12 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
     msvcp_string_append_substr(&target, &file, 0, MSVCP60_npos);
     HINSTANCE r;
     if (params.len) {
-        r = shell32_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
+        r = winapi::shell32::ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
         /* bug of the original kept: the address of std::string::c_str is printed instead of the parameters */
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u>, <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len,
                              msvcp_string_c_str, params.len, r);
     } else {
-        r = shell32_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
+        r = winapi::shell32::ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len, r);
     }
     if ((int)(intptr_t)r > 32) {

@@ -434,7 +434,7 @@ bool CSimpleNet::PollNodes()
     if (resendList.count == 0) {
         return true;
     }
-    const uint32_t now = winmm_timeGetTime();
+    const uint32_t now = winapi::winmm::timeGetTime();
     uint8_t *head = static_cast<uint8_t *>(resendList.sentinel);
     uint8_t *node = *reinterpret_cast<uint8_t *const *>(head);
     if (node == head) {
@@ -477,7 +477,7 @@ bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self)
 
 bool CSimpleNet::SelectSockets(int which)
 {
-    winmm_timeGetTime();   /* called by the original, result unused */
+    winapi::winmm::timeGetTime();   /* called by the original, result unused */
 
     FdCount() = 0;
     if (which == -1) {
@@ -508,7 +508,7 @@ bool CSimpleNet::SelectSockets(int which)
         ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
         return false;
     }
-    winmm_timeGetTime();
+    winapi::winmm::timeGetTime();
     return result != 0;
 }
 
@@ -530,7 +530,7 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
 
     SendBlock &block = SendBlockInstance();
 
-    block.tick = winmm_timeGetTime();
+    block.tick = winapi::winmm::timeGetTime();
     block.zero = 0;
     block.arg = arg1;
     block.port = S4R_WINSOCK_htons(arg2);
@@ -823,7 +823,7 @@ bool CSimpleNet::SendRecordTo(const uint8_t *record)
     if (sent == -1) {
         char *const buf = textBuffer;
         crt_sprintf(buf, reinterpret_cast<const char *>(0x006654D0), S4R_SIMPLENET_WSAGetLastError());
-        kernel32_OutputDebugStringA(buf);
+        winapi::kernel32::OutputDebugStringA(buf);
         ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(this))[0x54 / 4]))(this, buf, 1);
         return false;
     }

@@ -1,7 +1,10 @@
 /*
  * MapCatalog.cpp - the getters and the record and setup helpers of MapAccess.dll's catalog object (engine::mapaccess::MapCatalog).
  */
+#include "engine/WinApi.hpp"
 #include <windows.h>
+#include <oleauto.h>
+#include "engine/WinApi.hpp"
 #include <string.h>
 #include "engine/mapaccess/MapCatalog.hpp"
 #include "engine/mapaccess/RebuiltMapAccess.hpp"
@@ -97,7 +100,7 @@ int MapCatalog::ReadRecords(void *buffer, void *file, uint32_t a3, unsigned coun
     (void)a7;
     recordCount = recordCountFromFile;
     DWORD readCount = 0;
-    const int ok = ::ReadFile(file, buffer, count, &readCount, nullptr);
+    const int ok = engine::winapi::kernel32::ReadFile(file, buffer, count, &readCount, nullptr);
     (void)RebuiltMapAccess::UnpackInPlace(static_cast<uint8_t *>(buffer), static_cast<int>(count), inSize);
     memcpy(&records[1], buffer, 45 * GetRecordCount());
     return ok;

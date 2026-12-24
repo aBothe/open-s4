@@ -71,6 +71,26 @@ EntityTaskNode *EntityTaskList::EraseRange(EntityTaskNode *first, EntityTaskNode
     return last;
 }
 
+/* 0x45A210 (the release list of CSlaveRole, at 0x731DE8): walks from the sentinel's next node, unlinks each node and frees it
+   (size down by one per node), then frees the sentinel (the sentinel node itself is not counted) and writes zero to the
+   sentinel and to the size. The unlink stores are the same as in Unlink, in the original's order. */
+void EntityTaskList::Clear()
+{
+    EntityTaskNode *head = sentinel;
+    EntityTaskNode *node = head->next;
+    while (node != head) {
+        EntityTaskNode *following = node->next;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        FreeNode(node);
+        size -= 1;
+        node = following;
+    }
+    FreeNode(head);
+    sentinel = nullptr;
+    size = 0;
+}
+
 } /* namespace game::tasks */
 
 /* hook entry: 0x447470 (thiscall; out, where, value; ret 0xC; returns out) */

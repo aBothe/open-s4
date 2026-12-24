@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
 
+#include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
@@ -36,7 +37,7 @@ struct GfxFrameCalls {
     static void MiniMapStep11B10() { MiniMapRenderer::AdvanceScanPhase(); }
     static uint32_t BlitCursor(void *cursor, GfxSurface *target)     /* 0x18C104E0 (rebuilt: GfxCursor::Blit) */
     { return static_cast<GfxCursor *>(cursor)->Blit(target); }
-    static uint32_t TickCount() { return ((uint32_t(CC_STDCALL *)())IAT_PTR(0x18C31040))(); } /* GetTickCount */
+    static uint32_t TickCount() { return engine::winapi::kernel32::GetTickCount(); }
 };
 
 } /* namespace engine::gfxengine */

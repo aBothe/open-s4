@@ -14,6 +14,7 @@
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/CAIAreaTable.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -436,6 +437,40 @@ uint32_t CAIScripting::ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t 
     *out2 = z;
     const bool allSet = z >= 0 && y >= 0 && x >= 0;
     return (static_cast<uint32_t>(z) & 0xFFFFFF00u) | (allSet ? 1u : 0u);
+}
+
+/* 0x50F670 (Lua DefineRegion, cdecl, ret 0): the arguments are read in order: the index (ReadFirstArg, which also stores the
+   Lua frame), a (2), b (3) and used (4). Only an index of 1..15 (index - 1 below 0xF, the original's test), with a and b both
+   below the map stride (unsigned) and used above 0, calls CAIAreaTable::SetEntry (0x50AB80) with (index, a, b, used). Every
+   other exit returns used. The original's eax after the setter is the table's highest index before the call (the setter's
+   store path leaves it in eax), so the call returns that value, read here before the call. */
+uint32_t CAIScripting::DefineRegion()
+{
+    const int32_t regionIndex = ReadFirstArg();
+    const int32_t a = ArgInt(2);
+    const int32_t b = ArgInt(3);
+    const int32_t used = ArgInt(4);
+    const uint32_t result = static_cast<uint32_t>(used);
+
+    if (static_cast<uint32_t>(regionIndex - 1) >= 0x0Fu) {
+        return result;
+    }
+    const uint32_t width = game::map::CellStride();
+    if (!(static_cast<uint32_t>(b) < width && static_cast<uint32_t>(a) < width)) {
+        return result;
+    }
+    if (used <= 0) {
+        return result;
+    }
+    game::ai::CAIAreaTable &area = game::ai::CAIAreaTable::Instance();
+    const uint32_t previousHighest = static_cast<uint32_t>(area.highest);
+    area.SetEntry(static_cast<uint32_t>(regionIndex), static_cast<uint32_t>(a), static_cast<uint32_t>(b), used);
+    return previousHighest;
+}
+
+uint32_t CC_CDECL S4R_CAIScripting_DefineRegion(void)
+{
+    return CAIScripting::DefineRegion();
 }
 
 int32_t CC_CDECL S4R_CAIScripting_ReadFirstArg(void)

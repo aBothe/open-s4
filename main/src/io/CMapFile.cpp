@@ -65,12 +65,12 @@ uint32_t CMapFile::PeSectionRawOffset(const void *image, const char *name)
     if (image == nullptr)
         return 0;
     const uint8_t *base = static_cast<const uint8_t *>(image);
-    if (kernel32_IsBadReadPtr(base, 0x40) != 0)
+    if (winapi::kernel32::IsBadReadPtr(base, 0x40) != 0)
         return 0;
     if (*reinterpret_cast<const uint16_t *>(base) != 0x5A4D)
         return 0;
     const uint8_t *nt = base + *reinterpret_cast<const uint32_t *>(base + 0x3C);
-    if (kernel32_IsBadReadPtr(nt, 0xF8) != 0)
+    if (winapi::kernel32::IsBadReadPtr(nt, 0xF8) != 0)
         return 0;
     if (*reinterpret_cast<const uint32_t *>(nt) != 0x4550)
         return 0;

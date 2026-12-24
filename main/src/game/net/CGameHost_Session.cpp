@@ -42,7 +42,7 @@ using msvc6::MsvcWString;
 
 namespace {
 
-uint32_t Now() { return winmm_timeGetTime(); }
+uint32_t Now() { return winapi::winmm::timeGetTime(); }
 
 /* the first word of the event engine's current target handle, 0 without one (the engine itself is not checked) */
 uint32_t CurrentTarget()

@@ -33,6 +33,12 @@ public:
     static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4580); }
     static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4584); }
     static int &DetailsOpen() { return GAME_VAR(int, 0x007B458C); }
+    /* the details dialog 0x15 (CStateEndStatistic_Details.cpp): the scroll position of its rows, the index of the first row shown
+       (0xA0BB88, right after the 100 entries of StatDetailEntry; the dialog procedure 0x538AF0 stores it) and the ten control ids
+       of the first and the second text of a row (0x5FDBB4 and 0x5FDBDC) */
+    static int &DetailScroll() { return GAME_VAR(int, 0x00A0BB88); }
+    static const int *DetailControlsA() { return reinterpret_cast<const int *>(0x005FDBB4); }
+    static const int *DetailControlsB() { return reinterpret_cast<const int *>(0x005FDBDC); }
     static void *&Obj653FA8() { return GAME_VAR(void *, 0x00653FA8); }
 
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
@@ -44,6 +50,8 @@ public:
     static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
     static void CC_CDECL InitStatistic();          /* 0x5413e0: the dialog's header and player rows (_Statistic.cpp) */
     static void CC_CDECL UpdateStatistic();        /* 0x540cf0: the value columns of the page (_Statistic.cpp) */
+    static void CC_CDECL SetDetailHeaders();       /* 0x535bf0: the three header texts of dialog 0x15 (_Details.cpp) */
+    static void CC_CDECL SetDetailRows();          /* 0x535b00: the ten rows of dialog 0x15 (font and two texts; _Details.cpp) */
 };
 }
 ::game::states::menus::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(::game::states::menus::CStateEndStatistic *self, int param);

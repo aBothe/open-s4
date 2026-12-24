@@ -51,7 +51,7 @@ uint32_t CMessageStack::Append(engine::CEvn_Logic *ev)
     /* 0x57C0B0 (cdecl, dst then src): the whole event goes to the node's payload at +8 */
     engine::CEvn_Logic::CopyTo(reinterpret_cast<uint8_t *>(node) + 8, ev);
     count++;
-    const uint32_t now = winmm_timeGetTime();
+    const uint32_t now = winapi::winmm::timeGetTime();
     stamp18            = now;
     return now;
 }
@@ -213,7 +213,7 @@ engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(CMessageStack *self, 
 uint32_t CMessageStack::SetState(int32_t value)
 {
     state   = value;
-    stamp18 = winmm_timeGetTime();
+    stamp18 = winapi::winmm::timeGetTime();
     return stamp18;
 }
 

@@ -116,7 +116,7 @@ int CMessageStacks::SetTimers(int players_, uint32_t delay)
     if (players_ <= 0)
         return players_;
     for (int pl = 0; pl < players_; pl++) {
-        const uint32_t stamp = static_cast<uint32_t>(winmm_timeGetTime()) + delay;
+        const uint32_t stamp = static_cast<uint32_t>(winapi::winmm::timeGetTime()) + delay;
         for (int ch = 1; ch < channels; ch++)
             (*At(ch, pl))->stamp18 = stamp;
     }
@@ -225,7 +225,7 @@ bool CMessageStacks::ChannelEmpty(int channel)
 bool CMessageStacks::CheckTick(int tick, uint32_t *mask)
 {
     const int      diff = tick - tick658;
-    const uint32_t now  = winmm_timeGetTime();
+    const uint32_t now  = winapi::winmm::timeGetTime();
     bool           ok   = true;
     for (int pl = 0; pl < players; ++pl) {
         CMessageStack *const row0 = *At(0, pl);

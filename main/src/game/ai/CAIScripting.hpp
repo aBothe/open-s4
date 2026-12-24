@@ -41,6 +41,9 @@ public:
     static uint32_t DarkTribeDbgIgnoreFighters();
     /* 0x50FDB0 (Lua GuardRegion, ret 0): sets bit 0 of the entry kind * 16 + value of the table at 0x7D8D54 */
     static uint32_t GuardRegion();
+    /* 0x50F670 (Lua DefineRegion, ret 0): the index 1..15, then the values a and b (both below the map stride) and the used
+       value (above 0) go to CAIAreaTable::SetEntry (0x50AB80); the result is the table's highest index before that call */
+    static uint32_t DefineRegion();
     /* 0x50FE20 (Lua DbgSaveCfgVars, ret 0): the config object's slot 9 with the section "AI" and "Log\AICfgVars.txt" */
     static uint32_t DbgSaveCfgVars();
     /* 0x50F960 (guess name; cdecl, six stack arguments (a, lo, hi, out0, out1, out2), plain ret): reads the arguments a, a+1
@@ -85,6 +88,7 @@ uint32_t CC_CDECL S4R_CAIScripting_NewSquad(void);                 /* 0x50F720 *
 uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseShamans(void);      /* 0x50FC90 */
 uint32_t CC_CDECL S4R_CAIScripting_DarkTribeDbgIgnoreFighters(void); /* 0x50FD20 */
 uint32_t CC_CDECL S4R_CAIScripting_GuardRegion(void);              /* 0x50FDB0 */
+uint32_t CC_CDECL S4R_CAIScripting_DefineRegion(void);             /* 0x50F670 */
 uint32_t CC_CDECL S4R_CAIScripting_DbgSaveCfgVars(void);           /* 0x50FE20 */
 uint32_t CC_CDECL S4R_CAIScripting_ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2); /* 0x50F960 */
 int32_t CC_CDECL S4R_CAIScripting_ArgNonNegative(int32_t index);     /* 0x50FA10 (cdecl; ret 0) */

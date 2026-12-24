@@ -1,6 +1,7 @@
 /*
  * CBBSupportLogFile.cpp - bodies of the rebuilt CBBSupportLogFile members (BB_Support.dll). See CBBSupportLogFile.hpp.
  */
+#include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/bbsupport/BBSupportImports.hpp"
 #include "engine/bbsupport/CBBSupportLogFile.hpp"
@@ -90,20 +91,20 @@ void CBBSupportLogFile::Close()
         handle = nullptr;
         return;
     }
-    unsigned err = BB_GetLastError();
+    unsigned err = engine::winapi::kernel32::GetLastError();
     state = -1;
     void *h = handle;
     handle = nullptr;
-    BB_CloseHandle(h);
-    BB_SetLastError(err);
+    engine::winapi::kernel32::CloseHandle(h);
+    engine::winapi::kernel32::SetLastError(err);
 }
 
 /* 0x18001A50: err = GetLastError(); DeleteFileA(path); SetLastError(err) */
 void CBBSupportLogFile::DeleteLogFile()
 {
-    unsigned err = BB_GetLastError();
-    BB_DeleteFileA(path);
-    BB_SetLastError(err);
+    unsigned err = engine::winapi::kernel32::GetLastError();
+    engine::winapi::kernel32::DeleteFileA(path);
+    engine::winapi::kernel32::SetLastError(err);
 }
 
 /* 0x1800196B: when handle != 0: err = GetLastError(); FlushFileBuffers(handle); SetLastError(err) */
@@ -112,9 +113,9 @@ void CBBSupportLogFile::Flush()
     if (handle == nullptr) {
         return;
     }
-    unsigned err = BB_GetLastError();
-    BB_FlushFileBuffers(handle);
-    BB_SetLastError(err);
+    unsigned err = engine::winapi::kernel32::GetLastError();
+    engine::winapi::kernel32::FlushFileBuffers(handle);
+    engine::winapi::kernel32::SetLastError(err);
 }
 
 /* 0x1800194A: when newLineDone == 0: Write("\r\n") (virtual slot 4 with length 2), then newLineDone = 1 */

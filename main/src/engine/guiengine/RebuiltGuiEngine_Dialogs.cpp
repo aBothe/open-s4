@@ -1,6 +1,7 @@
 /* GuiEngineDialogs.cpp - ported dialog functions of GuiEngine2.dll, checked against the disassembly (ret N, argument order,
  * stores, call order, return values). Hooked callees are called by name; unported callees stay at their addresses:
  * 0x18801000 (startup), 0x18803C70 (render dialogs), 0x18804B60 (event proc). */
+#include "engine/WinApi.hpp"
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
@@ -78,7 +79,7 @@ void CC_THISCALL RebuiltGuiEngine::dtor(void *)
     for (int32_t i = 0; i < 0x13; ++i) {
         void *font = FontHandles()[i];
         if (font != nullptr)
-            GUI_DeleteObject(font);
+            engine::winapi::gdi32::DeleteObject(font);
     }
     GuiOwner() = nullptr;
     GuiSetBase() = nullptr;

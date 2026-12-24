@@ -1,36 +1,35 @@
 /*
  * GfxCursor.cpp - 0x18C10340 (rebuilt).
  */
+#include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxCursorState.hpp"
-#include "engine/gfxengine/GfxGdi32.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
-#include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
 
 void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t otherColour)
 {
     surface = cursorSurface;
-    HBITMAP bitmap = user32::LoadBitmapA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
+    HBITMAP bitmap = engine::winapi::user32::LoadBitmapA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
                                          (LPCSTR)(uintptr_t)(resourceId & 0xFFFF));
     if (bitmap == NULL) {
         GFX_TRACE("GFX ENGINE: Cannot open resource bitmap!");
         return;
     }
-    HDC dc = GfxGdi32::CreateCompatibleDC(NULL);
+    HDC dc = engine::winapi::gdi32::CreateCompatibleDC(NULL);
     if (dc == NULL) {
         GFX_TRACE("GFX ENGINE: Cannot open DC for move cursor!");
-        GfxGdi32::DeleteObject(bitmap);
+        engine::winapi::gdi32::DeleteObject(bitmap);
         return;
     }
-    HGDIOBJ previous = GfxGdi32::SelectObject(dc, bitmap);
+    HGDIOBJ previous = engine::winapi::gdi32::SelectObject(dc, bitmap);
     if (previous == NULL) {
         GFX_TRACE("GFX ENGINE: Cannot open select bitmap in move cursor dc!");
-        GfxGdi32::DeleteDC(dc);
-        GfxGdi32::DeleteObject(bitmap);
+        engine::winapi::gdi32::DeleteDC(dc);
+        engine::winapi::gdi32::DeleteObject(bitmap);
         return;
     }
 
@@ -39,14 +38,14 @@ void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t ot
     uint32_t hr = GfxSurfaceCalls::Lock(surface, &pitch, &row, 1);
     if (hr != 0) {
         ReportError(hr, "LockCursorSurface");
-        GfxGdi32::SelectObject(dc, previous);
-        GfxGdi32::DeleteDC(dc);
-        GfxGdi32::DeleteObject(bitmap);
+        engine::winapi::gdi32::SelectObject(dc, previous);
+        engine::winapi::gdi32::DeleteDC(dc);
+        engine::winapi::gdi32::DeleteObject(bitmap);
         return;
     }
     for (int y = 0; y < kSize; y++) {
         for (int x = 0; x < kSize; x++) {
-            const uint32_t low = GfxGdi32::GetPixel(dc, x, y) & 0xFF;
+            const uint32_t low = engine::winapi::gdi32::GetPixel(dc, x, y) & 0xFF;
             uint32_t colour = otherColour;
             if (low == 0xFF)
                 colour = 0xFFFF;
@@ -59,9 +58,9 @@ void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t ot
     hr = GfxSurfaceCalls::Unlock(surface);
     if (hr != 0)
         ReportError(hr, "UnlockCursorSurface");
-    GfxGdi32::SelectObject(dc, previous);
-    GfxGdi32::DeleteDC(dc);
-    GfxGdi32::DeleteObject(bitmap);
+    engine::winapi::gdi32::SelectObject(dc, previous);
+    engine::winapi::gdi32::DeleteDC(dc);
+    engine::winapi::gdi32::DeleteObject(bitmap);
 }
 
 /* 0x18C10260 */

@@ -3,6 +3,7 @@
  * functions, OnEvent (record, GUI proc, registered handles), the message pump, the setters, RegisterHandle and the window
  * procedure. Port of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
+#include "engine/WinApi.hpp"
 #include <string.h>
 #include "UnwindGuard.hpp"
 #include "engine/eventengine/RebuiltEventEngine.hpp"
@@ -16,14 +17,13 @@ namespace eventengine {
 /* the window procedure (0x1840100A); GetEventFunction returns this address */
 static void *const kWindowProcedure = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1840100Au));
 
-/* 0x18403054 GetAsyncKeyState, 0x18403058 GetKeyState, 0x1840306C DefWindowProcA (the DLL's IAT slots) */
 namespace {
-typedef short(CC_STDCALL *KeyStateFn)(int);
 
-/* the original sign-extends the SHORT (movsx) and tests bit 27, which is the SHORT's sign bit: true when the key is down */
-bool KeyDownBy(unsigned iatSlot, int vk)
+/* the original sign-extends the SHORT (movsx) and tests bit 27, which is the SHORT's sign bit: true when the key is down.
+ * async selects GetAsyncKeyState, otherwise GetKeyState */
+bool KeyDownBy(bool async, int vk)
 {
-    int32_t state = static_cast<int32_t>(((KeyStateFn)IAT_PTR(iatSlot))(vk));
+    const int32_t state = async ? static_cast<int32_t>(engine::winapi::user32::GetAsyncKeyState(vk)) : static_cast<int32_t>(engine::winapi::user32::GetKeyState(vk));
     return (state & 0x08000000) != 0;
 }
 
@@ -32,21 +32,21 @@ bool KeyDownBy(unsigned iatSlot, int vk)
 unsigned KeyModifiers(bool shiftAsync)
 {
     unsigned flags = 0;
-    if (KeyDownBy(0x18403058, 0x12))
+    if (KeyDownBy(false, 0x12))
         flags = 0x10;
-    if (KeyDownBy(0x18403058, 0x11))
+    if (KeyDownBy(false, 0x11))
         flags |= 8;
-    if (KeyDownBy(shiftAsync ? 0x18403054u : 0x18403058u, 0x10))
+    if (KeyDownBy(shiftAsync, 0x10))
         flags |= 4;
     if (flags == 0x18)
         flags = 0x10;
     return flags;
 }
 
-/* 0x1840306C: DefWindowProcA(hwnd, msg, wParam, lParam) */
+/* DefWindowProcA(hwnd, msg, wParam, lParam) */
 int32_t DefWindowProcCall(void *hwnd, unsigned msg, unsigned wParam, unsigned lParam)
 {
-    return ((int32_t(CC_STDCALL *)(void *, unsigned, unsigned, unsigned))IAT_PTR(0x1840306C))(hwnd, msg, wParam, lParam);
+    return engine::winapi::user32::DefWindowProcA(static_cast<HWND>(hwnd), msg, wParam, static_cast<LPARAM>(lParam));
 }
 } /* namespace */
 
@@ -205,8 +205,8 @@ bool RebuiltEventEngine::OnEvent(CEvn_Event &ev)
         record.Construct(ev.type, ev.wParam, ev.lParam);
         /* the original passes the address of its own argument slot as lpNumberOfBytesWritten: a local here */
         DWORD written = 0;
-        ((BOOL (WINAPI *)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED))IAT_PTR(0x18403004))(recordFile, tickCounter, 4, &written, nullptr);
-        ((BOOL (WINAPI *)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED))IAT_PTR(0x18403004))(recordFile, &record, 0x1C, &written, nullptr);
+        engine::winapi::kernel32::WriteFile(recordFile, tickCounter, 4, &written, nullptr);
+        engine::winapi::kernel32::WriteFile(recordFile, &record, 0x1C, &written, nullptr);
     }
     if (guiEventProc != nullptr) {
         if (((bool (CC_STDCALL *)(void *))guiEventProc)(&ev.type))
@@ -314,7 +314,7 @@ int32_t RebuiltEventEngine::WindowProcedure(void *hwnd, unsigned msg, unsigned w
     if (route == Route::Key)
         sendLParam = KeyModifiers(shiftAsync);
     if (route == Route::Mouse || route == Route::AltOnly) {
-        if (KeyDownBy(0x18403058, 0x12))
+        if (KeyDownBy(false, 0x12))
             sendWParam |= 0x10;
     }
 
@@ -332,14 +332,14 @@ bool RebuiltEventEngine::DispatchSystemMessages()
     MSG msg;
     msg.hwnd = static_cast<HWND>(window);
     for (;;) {
-        BOOL peeked = ((BOOL (WINAPI *)(LPMSG, HWND, UINT, UINT, UINT))IAT_PTR(0x18403068))(&msg, nullptr, 0, 0, 0);
+        BOOL peeked = engine::winapi::user32::PeekMessageA(&msg, nullptr, 0, 0, 0);
         if (!peeked)
             return true;
-        BOOL got = ((BOOL (WINAPI *)(LPMSG, HWND, UINT, UINT))IAT_PTR(0x18403064))(&msg, nullptr, 0, 0);
+        BOOL got = engine::winapi::user32::GetMessageA(&msg, nullptr, 0, 0);
         if (!got)
             return false;
-        ((BOOL (WINAPI *)(const MSG *))IAT_PTR(0x18403060))(&msg);
-        ((LRESULT (WINAPI *)(const MSG *))IAT_PTR(0x1840305C))(&msg);
+        engine::winapi::user32::TranslateMessage(&msg);
+        engine::winapi::user32::DispatchMessageA(&msg);
     }
 }
 

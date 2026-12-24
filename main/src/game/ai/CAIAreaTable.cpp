@@ -77,10 +77,34 @@ void CAIAreaTable::ClearEntry(uint32_t index)
         Recount();
 }
 
+/* 0x50AB80 (thiscall, four arguments, ret 0x10): the order of the original: a used value of 0 or less clears the entry
+   (ClearEntry, the original's call), else an index outside 1..15 (index - 1 unsigned from 15 up) changes nothing; otherwise
+   entries[index] gets a, b and used, and highest becomes index when index is above it (signed). */
+void CAIAreaTable::SetEntry(uint32_t index, uint32_t a, uint32_t b, int32_t used)
+{
+    if (used <= 0) {
+        ClearEntry(index);
+        return;
+    }
+    if (index - 1u >= 15u)
+        return;
+    Entry &entry = entries[index];
+    entry.a = a;
+    entry.b = b;
+    entry.used = used;
+    if (static_cast<int32_t>(index) > highest)
+        highest = static_cast<int32_t>(index);
+}
+
 void CC_THISCALL S4R_CAIAreaTable_Recount(CAIAreaTable *self) { self->Recount(); }
 void CC_THISCALL S4R_CAIAreaTable_ClearEntry(CAIAreaTable *self, uint32_t index)
 {
     self->ClearEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+void CC_THISCALL S4R_CAIAreaTable_SetEntry(CAIAreaTable *self, uint32_t index, uint32_t a, uint32_t b, int32_t used)
+{
+    self->SetEntry(index, a, b, used);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -464,6 +464,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/CStdScriptFile.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/ProblemReportDialog.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "io/CMapFile.hpp"
@@ -6298,6 +6299,12 @@ static const hooks::Hook kHooks[] = {
     {0x004D1DF0, {0x6A, 0xFF, 0x68, 0xE4, 0x81}, (void *)S4R_CStateLobbyMapSettings_ScanMaps, "CStateLobbyMapSettings::ScanMaps (0x4D1DF0)"},
     {0x004D31C0, {0x6A, 0xFF, 0x68, 0x29, 0x82}, (void *)S4R_CStateLobbyMapSettings_SelectEntry, "CStateLobbyMapSettings::SelectEntry (0x4D31C0)"},
     {0x004D3710, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyMapSettings_RefreshEntries, "CStateLobbyMapSettings::RefreshEntries (0x4D3710)"},
+    {0x004C7440, {0x8B, 0x44, 0x24, 0x08, 0x2D}, (void *)S4R_ProblemReportDialogProc, "ProblemReportDialogProc (0x4C7440)"},
+    {0x0050AB80, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)game::ai::S4R_CAIAreaTable_SetEntry, "game::ai::CAIAreaTable::SetEntry (0x50AB80; thiscall; ret 0x10; eax not reproduced)"},
+    {0x0050F670, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)S4R_CAIScripting_DefineRegion, "game::ai::CAIScripting::DefineRegion (Lua DefineRegion; 0x50F670; cdecl; ret 0; eax = highest index before SetEntry)"},
+    {0x0045A210, {0x56, 0x57, 0x8B, 0x3D, 0xEC}, (void *)S4R_CSlaveRole_ClearReleaseList, "CSlaveRole::ClearReleaseList (0x45A210; no arguments; clears the release list at 0x731DE8)"},
+    {0x00535B00, {0x8B, 0x0D, 0x88, 0xBB, 0xA0}, (void *)::game::states::menus::CStateEndStatistic::SetDetailRows, "CStateEndStatistic::SetDetailRows (0x535B00; cdecl; ret 0)"},
+    {0x00535BF0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)::game::states::menus::CStateEndStatistic::SetDetailHeaders, "CStateEndStatistic::SetDetailHeaders (0x535BF0; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
