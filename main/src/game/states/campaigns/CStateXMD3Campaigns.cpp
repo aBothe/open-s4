@@ -52,12 +52,6 @@ using ::game::states::addons::CStateXMD3Campaigns;
 #define XMD3C_CAMPAIGN_17        0x17
 #define XMD3C_CAMPAIGN_18        0x18
 
-#define g_xmd3CampRenderInit     GAME_VAR(uint8_t, 0x007B89AA) /* bit 0: the last render time is set */
-#define g_xmd3CampLastRender     GAME_VAR(DWORD, 0x007B89AC)
-#define g_xmd3ProgressCamp15     GAME_VAR(int, 0x007B4548)     /* GetCampaignProgress(0x15) */
-#define g_xmd3ProgressCamp17     GAME_VAR(int, 0x007B4550)     /* GetCampaignProgress(0x17) */
-#define g_xmd3ProgressCamp16     GAME_VAR(int, 0x007B454C)     /* GetCampaignProgress(0x16) */
-#define g_xmd3ProgressCamp18     GAME_VAR(int, 0x007B4554)     /* GetCampaignProgress(0x18) */
 
 /* the click events of controls 0xB7A..0xB8A (index = control - 0xB78): type and wParam. Index 0 and 1 set the AI level. */
 struct XMD3ClickEvent {
@@ -100,10 +94,10 @@ CStateXMD3Campaigns::CStateXMD3Campaigns(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD3::Current()->ShowStartScreen(XMD3C_DLG, (int)(uintptr_t)XMD3C_PROC);
     g_campaignMenu_7B44F0 = 0x19;
-    g_xmd3ProgressCamp15 = S4R_GetCampaignProgress(XMD3C_CAMPAIGN_15);
-    g_xmd3ProgressCamp17 = S4R_GetCampaignProgress(0x17);
-    g_xmd3ProgressCamp16 = S4R_GetCampaignProgress(0x16);
-    g_xmd3ProgressCamp18 = S4R_GetCampaignProgress(XMD3C_CAMPAIGN_18);
+    CStateXMD3Campaigns::ProgressCamp15() = S4R_GetCampaignProgress(XMD3C_CAMPAIGN_15);
+    CStateXMD3Campaigns::ProgressCamp17() = S4R_GetCampaignProgress(0x17);
+    CStateXMD3Campaigns::ProgressCamp16() = S4R_GetCampaignProgress(0x16);
+    CStateXMD3Campaigns::ProgressCamp18() = S4R_GetCampaignProgress(XMD3C_CAMPAIGN_18);
     Open();
 }
 
@@ -116,7 +110,7 @@ void CStateXMD3Campaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(XMD
 /* 0x4DFC90: a frame at most every 30 ms */
 bool CStateXMD3Campaigns::Run()
 {
-    RenderMenu(g_xmd3CampRenderInit, g_xmd3CampLastRender);
+    RenderMenu(CStateXMD3Campaigns::RenderInit(), CStateXMD3Campaigns::LastRender());
     return true;
 }
 

@@ -20,6 +20,7 @@ namespace settlers {
 
 class CBuilderRole : public ISettlerRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062947C); } /* the role's type id (slot 0) */
     /* 0x444A60 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
        then the vtable 0x5C6720 and the bytes +0x2C and +0x2D cleared */
     CBuilderRole *Construct();

@@ -16,6 +16,7 @@
  */
 
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAISectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
@@ -100,7 +101,7 @@ entities::CAIEntityInfoEx *CAISectorAI::FillDefenceRecord(uint32_t id, uint32_t 
     out[9] = tally[5];
 
     taskforce::CAITaskForceMember *const record = game::ai::AttachRecord(id, 1u);
-    record->stamp = AI_GAME_TICK;
+    record->stamp = game::ai::CAIMain::GameTick();
     entities::CAIEntityInfoEx *const info = record->SetInfo(0u);
 
     /* the info is the tower info of kind 0 (CAIEntityInfoTower::Create): its three dwords take the tally values */

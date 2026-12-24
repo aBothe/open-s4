@@ -13,6 +13,9 @@
 namespace game::net {
 class CGameHost {
 public:
+    /* the game host of the process (0xA31BF8), written only by Construct (0x574174); NULL without a network game */
+    static CGameHost *&Current() { return *reinterpret_cast<CGameHost **>(0x00A31BF8); }
+
     const void     *vptr;         /* +0x00: vtable 0x603F64 (CGameHost); the base class's 0x5D7608 after the destructor body */
     void           *handlerTable; /* +4: a pointer to a table of function pointers, filled by InstallHandlerTable; deleted by the body */
     uint8_t         isHost;        /* +0x08: this machine is the host */
@@ -98,6 +101,8 @@ public:
     /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
     bool  SendMessagePairB(uint32_t flag);
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
+    /* the game database connection (BBGC), or NULL: the pointer variable at 0xA31AF0 (reference: the session assigns it) */
+    static void *&DatabaseConnection() { return GAME_VAR(void *, 0x00A31AF0); }
     /* 0x57BF60 (thiscall, one stack argument: the delay; ret 4): the message stacks (+0x14) get CMessageStacks::SetTimers with the
        player count of the game settings (+0x58) and the delay. Returns what SetTimers returns (0 after its loop, or the
        count when the count is not positive). NetSaveDone of CNetGame calls it. */

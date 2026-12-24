@@ -21,6 +21,7 @@ namespace buildings {
 
 class CAnimalRanchRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627ADC); } /* the role's type id (slot 0) */
     /* 0x41CFE0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x627ADC) */
     int TypeId();
 

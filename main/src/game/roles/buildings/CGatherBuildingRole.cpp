@@ -33,7 +33,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and the vtable of the base */
-#define GATHER_TYPE_ID        GAME_VAR(int, 0x00628AB0)   /* the role's type id (slot 0) */
 #define GATHER_TYPE_COUNT_OFFSET  0x1E0                  /* byte of the type entry: the count of the type's kind, zero means none */
 
 namespace game {
@@ -214,7 +213,7 @@ void CGatherBuildingRole::Dump(msvc6::OStream &stream)
 /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CGatherBuildingRole::TypeId()
 {
-    return GATHER_TYPE_ID;
+    return CGatherBuildingRole::GlobalTypeId();
 }
 
 /* 0x430790 (thiscall, two arguments: the building object and the object id; ret 8): virtual slot 19 */

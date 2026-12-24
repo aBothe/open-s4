@@ -11,6 +11,10 @@
 namespace game::states::menus {
 class CStateMessageBox : public CGameState {
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8920); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B891C); }
+
     explicit CStateMessageBox(int param);             /* 0x4dc080 */
     ~CStateMessageBox() override;                     /* 0x4dc260 (deleting: 0x4dc240) */
     bool Run() override;                              /* 0x4dc380 */

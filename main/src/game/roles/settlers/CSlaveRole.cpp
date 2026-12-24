@@ -52,7 +52,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 
 #define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
-#define SLAVE_TYPE_ID      GAME_VAR(int, 0x0062BF14)  /* the role's type id (slot 0) */
 #define SLAVE_TEXT_FREEING ((const char *)0x0062BF60)  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
@@ -123,7 +122,7 @@ CSlaveRole *CSlaveRole::ScalarDelete(unsigned flags)
 /* 0x45A2B0 (thiscall; ret 0) */
 int CSlaveRole::TypeId()
 {
-    return SLAVE_TYPE_ID;
+    return CSlaveRole::GlobalTypeId();
 }
 
 /* 0x45A2A0 (thiscall; ret 0) */

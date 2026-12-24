@@ -80,8 +80,8 @@
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
-/* the sync trace ring (CTraceRing) and the AI's game tick (AI_GAME_TICK, written by 0x5085E0 from the object at
-   [0xA32A04] + 0x20) are in AIConstants.hpp */
+/* the sync trace ring (CTraceRing) is in AIConstants.hpp; the AI's game tick is CAIMain::GameTick() (written by 0x5085E0
+   from the object at [0xA32A04] + 0x20) */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
 #define AI_VTABLE_IAIMAIN ((const void *)0x005F6668)
@@ -140,7 +140,7 @@ void CAIMain::Start()
 void CAIMain::StopPartGlobals()
 {
     GAME_VAR(void *, 0x007D894C) = nullptr;
-    AI_GAME_TICK = 0;
+    GameTick() = 0;
     GAME_VAR(int32_t, 0x007D8948) = 0;
 }
 
@@ -151,15 +151,15 @@ void CAIMain::StartPartGlobals()
     uint8_t *object = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
     GAME_VAR(int32_t, 0x007D8948) = game::map::Landscape::Get().Size();
     GAME_VAR(uint8_t *, 0x007D894C) = object + 0x4C;
-    AI_GAME_TICK = 0;
-    GAME_VAR(uint32_t, 0x007D8940) = 0;
+    GameTick() = 0;
+    SaveValue() = 0;
 }
 
 /* 0x5085E0 (cdecl, no arguments, ret 0): the game tick of the AI (0x7D8950) takes the dword at +0x20 of the clock object at
    0xA32A04 (the same read as CGameClock::Tick: the pointer is loaded, then the dword). Update calls it first. */
 void CAIMain::SetTickValue()
 {
-    AI_GAME_TICK = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
+    GameTick() = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
 }
 
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
@@ -201,7 +201,7 @@ void CAIMain::Update()
     game::ai::CAIMain::StepCursor();
     if (this->flags == 0)
         return;
-    int tick = static_cast<int>(AI_GAME_TICK);
+    int tick = static_cast<int>(GameTick());
     game::ai::taskforce::CAITaskForce::Step();
     /* the scheduler's slot 1 (0x5033A0, ret 8) with the tick and 0x1FF */
     void *sched = this->Scheduler();

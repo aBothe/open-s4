@@ -25,6 +25,7 @@ namespace settlers {
 
 class CGeologistRole : public ISelectableSettlerRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629B9C); } /* the role's type id (slot 0) */
     /* 0x44C8D0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the list sentinel of 0x20 bytes at +0x34, the
        dword +0x38 = 0, the vtable 0x5C7424. */

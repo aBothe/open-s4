@@ -23,14 +23,8 @@ using msvc6::MsvcString;
 #define SLIDE_KEY_SPACE                 0x20 /* the slideshow ends with this key (CEvn_Event type 0xD) */
 #define SLIDE_CLICK_EVENT               7
 #define SLIDE_MODE_DEMO_PAGE            1
-#define g_slideRenderInit               GAME_VAR(uint8_t, 0x007B8928)
-#define g_slideLastRender               GAME_VAR(DWORD, 0x007B892C)
 #define crt_sprintf                     ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define SLIDE_DEMO_FILE                 "DEMO.HTM"
-#define g_slideSurfaceMode              GAME_VAR(int32_t, 0x007B8A08)         /* the mode of the slides (CreateSlideSurface) */
-#define g_slideDesc                     GAME_VAR(engine::GfxGuiSurfaceDescription, 0x007B89F0)
-#define g_slideSurface                  GAME_VAR(int32_t, 0x00653E60)         /* the GUI surface handle of the slides */
-#define g_slideKeyCount                 GAME_VAR(int32_t, 0x007B8A0C)         /* incremented by CountKeyPress; the body reads it (0..10) */
 /* imports of the game (the original calls them through its import table; none of them is linked by the rebuild) */
 #define SLIDE_LR_LOADFROMFILE           0x10
 #define IMP_LoadImageA                  ((HANDLE (CC_STDCALL *)(HINSTANCE, const char *, UINT, int, int, UINT))IAT_PTR(0x005C18F0))
@@ -84,13 +78,13 @@ bool CStateSlideshow::Run()
         S4R_SendCommand(0xD, SLIDE_KEY_SPACE, 0);
         m_failed = false;
     }
-    if (!(g_slideRenderInit & 1)) {
-        g_slideRenderInit |= 1;
-        g_slideLastRender = timeGetTime();
+    if (!(CStateSlideshow::RenderInit() & 1)) {
+        CStateSlideshow::RenderInit() |= 1;
+        CStateSlideshow::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_slideLastRender + 30 < now) {
-        g_slideLastRender = timeGetTime();
+    if (CStateSlideshow::LastRender() + 30 < now) {
+        CStateSlideshow::LastRender() = timeGetTime();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
     }
@@ -101,7 +95,7 @@ bool CStateSlideshow::Run()
    result. The body shows the upsell and downsell bitmaps by the counter. */
 bool CC_CDECL CStateSlideshow::CountKeyPress()
 {
-    ++g_slideKeyCount;
+    ++CStateSlideshow::KeyCount();
     return CountKeyBody();
 }
 
@@ -111,15 +105,15 @@ bool CC_CDECL CStateSlideshow::CountKeyPress()
    shown and the result is CountKeyBody's al != 0. */
 bool CC_CDECL CStateSlideshow::CreateSlideSurface(int mode)
 {
-    g_slideSurfaceMode   = mode;
-    g_slideDesc.unk00    = 0;
-    g_slideDesc.unk04    = 0;
-    g_slideDesc.flags    = 0;
-    g_slideKeyCount      = 0;
-    g_slideDesc.height   = engine::IGfxEngine::Current()->GetOutputHeight();
-    g_slideDesc.width    = engine::IGfxEngine::Current()->GetOutputWidth();
-    const int32_t surface = engine::IGfxEngine::Current()->CreateGuiSurface(&g_slideDesc);
-    g_slideSurface       = surface;
+    CStateSlideshow::SurfaceMode()   = mode;
+    CStateSlideshow::Desc().unk00    = 0;
+    CStateSlideshow::Desc().unk04    = 0;
+    CStateSlideshow::Desc().flags    = 0;
+    CStateSlideshow::KeyCount()      = 0;
+    CStateSlideshow::Desc().height   = engine::IGfxEngine::Current()->GetOutputHeight();
+    CStateSlideshow::Desc().width    = engine::IGfxEngine::Current()->GetOutputWidth();
+    const int32_t surface = engine::IGfxEngine::Current()->CreateGuiSurface(&CStateSlideshow::Desc());
+    CStateSlideshow::Surface()       = surface;
     if (surface == -1) {
         S4R_Trace("Slideshow.cpp: Error creating GUI Surface!");
         return false;
@@ -134,27 +128,27 @@ bool CC_CDECL CStateSlideshow::CreateSlideSurface(int mode)
    BitBlt returns false; then the DC, the bitmap and the surface DC are not released, as in the original (bug kept). */
 bool CC_CDECL CStateSlideshow::CountKeyBody()
 {
-    if (g_slideKeyCount >= 10)
+    if (CStateSlideshow::KeyCount() >= 10)
         return false;
     char    name[248];
     HBITMAP bitmap;
     for (;;) {
-        if (g_slideSurfaceMode == 0)
-            crt_sprintf(name, "upsell%d.bmp", g_slideKeyCount);
+        if (CStateSlideshow::SurfaceMode() == 0)
+            crt_sprintf(name, "upsell%d.bmp", CStateSlideshow::KeyCount());
         else
-            crt_sprintf(name, "downsell%d.bmp", g_slideKeyCount);
+            crt_sprintf(name, "downsell%d.bmp", CStateSlideshow::KeyCount());
         bitmap = (HBITMAP)IMP_LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
         if (bitmap)
             break;
-        ++g_slideKeyCount;
-        if (g_slideKeyCount >= 10)
+        ++CStateSlideshow::KeyCount();
+        if (CStateSlideshow::KeyCount() >= 10)
             break;
     }
     if (!bitmap)
         return false;
 
     HDC dc;
-    engine::IGfxEngine::Current()->GetGuiSurfaceDC(g_slideSurface, &dc);
+    engine::IGfxEngine::Current()->GetGuiSurfaceDC(CStateSlideshow::Surface(), &dc);
     HDC       memDC     = IMP_CreateCompatibleDC(NULL);
     HGDIOBJ   oldBitmap = IMP_SelectObject(memDC, bitmap);
     engine::IGfxEngine::Current()->GetOutputWidth();  /* the original reads the width and the height here and drops them */
@@ -166,7 +160,7 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
     IMP_SelectObject(memDC, oldBitmap);
     if (!IMP_DeleteDC(memDC))
         S4R_Trace("SlideShow.cpp: Could not release compDC!");
-    engine::IGfxEngine::Current()->ReleaseGuiSurfaceDC(g_slideSurface, dc);
+    engine::IGfxEngine::Current()->ReleaseGuiSurfaceDC(CStateSlideshow::Surface(), dc);
     IMP_DeleteObject(bitmap);
     return true;
 }

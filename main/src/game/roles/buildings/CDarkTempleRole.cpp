@@ -34,7 +34,6 @@
 #include "game/simulation/CLogic.hpp"
 
 /* game globals and original functions */
-#define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
 
 using game::simulation::CObjectList;
@@ -46,7 +45,7 @@ namespace buildings {
 /* 0x42E900 (thiscall, no arguments; ret 0) */
 int CDarkTempleRole::TypeId()
 {
-    return DARK_TYPE_ID;
+    return CDarkTempleRole::GlobalTypeId();
 }
 
 /* 0x42E8F0 (thiscall, no arguments; ret 0) */

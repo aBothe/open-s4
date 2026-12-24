@@ -26,7 +26,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
-#define LOOKOUT_TYPE_ID        GAME_VAR(int, 0x00628AB4)   /* the role's type id (slot 0) */
 #define LOOKOUT_KIND           9                            /* the lookout tower's kind number (slot 28) */
 
 #define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
@@ -54,7 +53,7 @@ uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
 /* 0x425730 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CLookoutTowerRole::TypeId()
 {
-    return LOOKOUT_TYPE_ID;
+    return CLookoutTowerRole::GlobalTypeId();
 }
 
 /* 0x425720 (thiscall, no arguments; ret 0): virtual slot 28 */

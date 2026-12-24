@@ -70,18 +70,6 @@ int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t a1, int32_t a2, int32_t a3, 
 }
 
 /* the game's values of the recruitment (the addresses are named by their use; the kinds' pairs are the scale's arguments) */
-#define AI_RECRUIT_A_LIMIT      GAME_VAR(int32_t, 0x007D2880)   /* the scale's a2 for kind A */
-#define AI_RECRUIT_A_Y          GAME_VAR(int32_t, 0x007D2840)   /* a3 */
-#define AI_RECRUIT_A_X2         GAME_VAR(int32_t, 0x007D28A0)   /* a4 */
-#define AI_RECRUIT_A_Y2         GAME_VAR(int32_t, 0x007D2850)   /* a5 */
-#define AI_RECRUIT_A_CAP        GAME_VAR(int32_t, 0x007D28D0)   /* a6 */
-#define AI_RECRUIT_B_LIMIT      GAME_VAR(int32_t, 0x007D2890)   /* the scale's a2 for kind B */
-#define AI_RECRUIT_B_Y          GAME_VAR(int32_t, 0x007D2860)   /* a3 */
-#define AI_RECRUIT_B_X2         GAME_VAR(int32_t, 0x007D28C0)   /* a4 */
-#define AI_RECRUIT_B_Y2         GAME_VAR(int32_t, 0x007D2870)   /* a5 */
-#define AI_RECRUIT_B_CAP        GAME_VAR(int32_t, 0x007D28E0)   /* a6 */
-#define AI_RECRUIT_FLOOR        GAME_VAR(int32_t, 0x007D28F0)   /* the floor of the sum, clamped to 0..0x3E8 */
-#define AI_RECRUIT_TIME_FACTOR  GAME_VAR(int32_t, 0x007D28B0)   /* the factor W of the time term, clamped to 0..0x1000 */
 #define AI_RECRUIT_PLAYER_MIN   0x14                            /* the tick needs 20 units (0x509690) */
 #define AI_RECRUIT_COUNT_MIN    0x32                            /* the tail adds to the values from 50 units */
 
@@ -112,20 +100,20 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 
     int32_t Ra = 0;
     int32_t Rb = 0;
-    if (S >= RecruitClamp(AI_RECRUIT_FLOOR, 0, 0x3E8)) {
+    if (S >= RecruitClamp(CAIAgentDarkTribeRecruitment::SumFloor(), 0, 0x3E8)) {
         if (!(flags & (1u << 28))) {
-            int32_t r = Scale(S, AI_RECRUIT_A_LIMIT, AI_RECRUIT_A_Y, AI_RECRUIT_A_X2,
-                         AI_RECRUIT_A_Y2, AI_RECRUIT_A_CAP);
+            int32_t r = Scale(S, CAIAgentDarkTribeRecruitment::KindALimit(), CAIAgentDarkTribeRecruitment::KindAY(), CAIAgentDarkTribeRecruitment::KindAX2(),
+                         CAIAgentDarkTribeRecruitment::KindAY2(), CAIAgentDarkTribeRecruitment::KindACap());
             Ra = RecruitClamp(r - static_cast<int32_t>(c34), 0, 5);
         }
         if (!(flags & (1u << 29))) {
-            int32_t r = Scale(S, AI_RECRUIT_B_LIMIT, AI_RECRUIT_B_Y, AI_RECRUIT_B_X2,
-                         AI_RECRUIT_B_Y2, AI_RECRUIT_B_CAP);
+            int32_t r = Scale(S, CAIAgentDarkTribeRecruitment::KindBLimit(), CAIAgentDarkTribeRecruitment::KindBY(), CAIAgentDarkTribeRecruitment::KindBX2(),
+                         CAIAgentDarkTribeRecruitment::KindBY2(), CAIAgentDarkTribeRecruitment::KindBCap());
             Rb = RecruitClamp(r - static_cast<int32_t>(c36), 0, 5);
         }
     }
 
-    int32_t W = RecruitClamp(AI_RECRUIT_TIME_FACTOR, 0, 0x1000);
+    int32_t W = RecruitClamp(CAIAgentDarkTribeRecruitment::TimeFactor(), 0, 0x1000);
     int32_t u = 0;   /* the value of kind 0x20 */
     int32_t v = 0;   /* the value of kind 0x1D */
     int32_t Q = (W * static_cast<int32_t>(c1d) + 0x80) >> 8;

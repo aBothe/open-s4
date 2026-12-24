@@ -18,6 +18,8 @@ public:
        when team is not 1 to 8 and not 9, or when the player already has a team; else counts the player, raises the highest player
        when needed, stores the team and counts the team (not for team 9) */
     static bool SetPlayerTeam(int32_t player, int32_t team);
+    /* 0x8076D0: the highest player set (the loop of the AI and of the save runs 1..this) */
+    static int &HighestPlayer() { return GAME_VAR(int, 0x008076D0); }
 };
 }
 

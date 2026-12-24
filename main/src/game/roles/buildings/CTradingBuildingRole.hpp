@@ -52,6 +52,7 @@ namespace buildings {
 
 class CTradingBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x006293E4); } /* the role's type id (slot 0) */
     /* one 12-byte entry of the list at +0x2A0 (the dump prints the two dwords and the bool) */
     struct Entry2A0 {
         int32_t dword0;        /* +0x00 */

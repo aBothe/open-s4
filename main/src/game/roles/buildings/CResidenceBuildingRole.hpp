@@ -25,6 +25,7 @@ namespace buildings {
 
 class CResidenceBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629220); } /* the role's type id (slot 0) */
     /* 0x425520 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs Release and, with
        bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
     CResidenceBuildingRole *ScalarDeleting(unsigned flags);

@@ -30,7 +30,6 @@ using engine::IGuiEngine;
 using engine::IVideoEngine;
 using msvc6::MsvcString;
 
-#define g_videoFileNames      ((const char *const *)0x006534DC) /* "Video\\S4.bik", BB_Logo, Intro, Cut1..3 */
 #define VIDEO_WIDTH           0x280                            /* 640 x 480 */
 #define VIDEO_HEIGHT          0x1E0
 #define VIDEO_EV_8            8    /* events that stop a playing video (the type numbers of the original) */
@@ -76,8 +75,8 @@ CStateVideo::CStateVideo(int index)
                 engine->Set_555_GfxMode();
             else if (mode == 2)
                 engine->Set_565_GfxMode();
-            S4R_Log("video state created: %s", g_videoFileNames[m_index]);
-            PlayVideo(g_videoFileNames[m_index]);
+            S4R_Log("video state created: %s", CStateVideo::VideoFileNames()[m_index]);
+            PlayVideo(CStateVideo::VideoFileNames()[m_index]);
             return;
         }
     }

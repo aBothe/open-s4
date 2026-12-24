@@ -28,7 +28,6 @@
 #include "game/simulation/CObjectList.hpp"
 
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
-#define SQUAD_LEADER_TYPE_ID  GAME_VAR(int, 0x0062C038)
 /* the squad leader's kind number (slot 18, 0x44E480): the SQUAD_LEADER role id (0x17) */
 
 namespace game {
@@ -271,7 +270,7 @@ uint32_t CSquadLeaderRole::MixinSlot3(game::roles::CWarriorBehavior *sub, game::
 /* 0x44E500 (thiscall, no arguments; ret 0) */
 int CSquadLeaderRole::TypeId()
 {
-    return SQUAD_LEADER_TYPE_ID;
+    return CSquadLeaderRole::GlobalTypeId();
 }
 
 /* 0x44E480 (thiscall, no arguments; ret 0) */

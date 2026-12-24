@@ -36,12 +36,6 @@ using msvc6::MsvcString;
 #define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */
 #define CMD_TUTORIAL_BACK      0x69
 #define CMD_TUTORIAL_CLOSE_ERR 0x72
-#define g_tutorialMapFormat    ((MsvcString *)0x007B8930) /* printf format of the tutorial maps' names */
-#define g_tutorial7B8940       GAME_VAR(int, 0x007B8940)
-#define g_tutorial7B8944       GAME_VAR(int, 0x007B8944)
-#define g_cfg7B8C60            GAME_VAR(int, 0x007B8C60)
-#define g_tutorialRenderInit   GAME_VAR(uint8_t, 0x007B894A)
-#define g_tutorialLastRender   GAME_VAR(DWORD, 0x007B894C)
 
 /* 0x4DD060 */
 CGameState *CC_CDECL CStateTutorial::Create(int param) { return new CStateTutorial(param); }
@@ -52,8 +46,8 @@ CStateTutorial::CStateTutorial(int)
     /* the game's vtable 0x005DA494 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005DA494;
     SetGuiModeIfNeeded();
-    g_tutorial7B8940 = 9;
-    g_tutorial7B8944 = g_cfg7B8C60;
+    CStateTutorial::Tutorial7B8940() = 9;
+    CStateTutorial::Tutorial7B8944() = CStateTutorial::Cfg7B8C60();
     Open();
 }
 
@@ -66,7 +60,7 @@ void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTO
 /* 0x4DD6E0 */
 bool CStateTutorial::Run()
 {
-    RenderMenu(g_tutorialRenderInit, g_tutorialLastRender);
+    RenderMenu(CStateTutorial::RenderInit(), CStateTutorial::LastRender());
     return true;
 }
 
@@ -83,7 +77,7 @@ static void ShowTutorialError()
 bool CStateTutorial::StartTutorial(int index)
 {
     char path[0xF0];
-    crt_sprintf(path, g_tutorialMapFormat->CStr(), index + 1);
+    crt_sprintf(path, CStateTutorial::MapFormat()->CStr(), index + 1);
     void *mem      = game_new(0x4C4);
     ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
 

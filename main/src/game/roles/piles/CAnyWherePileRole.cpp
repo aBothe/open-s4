@@ -17,7 +17,6 @@
 using game::simulation::ObjectFlags;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
-#define ANYWHERE_TYPE_ID     GAME_VAR(int, 0x006276C4)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 #define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
@@ -36,7 +35,7 @@ namespace piles {
 /* 0x419460 (thiscall, no arguments; ret 0) */
 int CAnyWherePileRole::TypeId()
 {
-    return ANYWHERE_TYPE_ID;
+    return CAnyWherePileRole::GlobalTypeId();
 }
 
 /* 0x419550 (thiscall, one argument: the object, read from the stack; ret 4): CPileManager::KillPile of the object's id (+0x08) */

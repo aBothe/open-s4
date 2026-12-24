@@ -32,6 +32,7 @@ namespace buildings {
 
 class CManakopterHallRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB8); } /* the role's type id (slot 0) */
     /* 0x4314A0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB8) */
     int TypeId();
 

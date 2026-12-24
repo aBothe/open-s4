@@ -27,7 +27,6 @@ using game::net::CGameHost;
 using game::net::CMessageStacks;
 using msvc6::MsvcString;
 
-#define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */
 #define snprintf_      ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780)) /* sprintf */
 
@@ -154,7 +153,7 @@ MsvcString *CGameHost::AddressText(MsvcString *out, unsigned addr)
 /* 0x57BC80 (ret 4): report the result of the game to the game database (BBGC), then forget the connection */
 bool CGameHost::SendGameResult(int value)
 {
-    if (!game::CGameSettings::Current()->m_dbGameId || !g_pBBGC)
+    if (!game::CGameSettings::Current()->m_dbGameId || !CGameHost::DatabaseConnection())
         return true;
     BBSupportTracePrint(1, "BBGC: Sending game result to database!");
     int  team = game::CGameSettings::Current()->m_dbPlayerId[(signed char)game::CGameSettings::Current()->m_localPlayerIndex];
@@ -162,15 +161,15 @@ bool CGameHost::SendGameResult(int value)
     snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_dbGameId, team, team, value);
     S4R_Trace(sql); /* bug of the original kept: the statement is the trace's format */
     int  result;
-    bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result);
+    bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result);
     if (!ok) {
         BBSupportTracePrint(1, "BBGC: Error for proc_add_game_result!");
         return true;
     }
     if (result)
         BBSupportTracePrintF(1, "BBGC: Error for proc_add_game_result, result: %d!", result);
-    operator delete(g_pBBGC);
-    g_pBBGC = NULL;
+    operator delete(CGameHost::DatabaseConnection());
+    CGameHost::DatabaseConnection() = NULL;
     return true;
 }
 
@@ -242,11 +241,11 @@ bool CGameHost::DropPlayer(unsigned addr)
             break;
         }
     }
-    if (g_pBBGC) {
+    if (CGameHost::DatabaseConnection()) {
         char sql[0x400];
         snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_dbGameId, game::CGameSettings::Current()->m_dbPlayerId[i]);
         int  result;
-        if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(g_pBBGC, 3))(g_pBBGC, sql, &result))
+        if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result))
             BBSupportTracePrintF(1, "BBGC: Error executing of proc_delgame_player!");
         else if (result)
             BBSupportTracePrintF(1, "BBGC: Error occured during proc_delgame_player for host: %d!", result);

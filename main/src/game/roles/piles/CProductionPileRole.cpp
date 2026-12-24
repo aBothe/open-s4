@@ -17,7 +17,6 @@
 #include "game/map/Landscape.hpp"
 
 /* game globals */
-#define PRODUCTION_TYPE_ID     GAME_VAR(int, 0x00627AD0)                  /* the role's type id (slot 0) */
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -34,7 +33,7 @@ namespace {
 /* 0x41B450 (thiscall, no arguments; ret 0): slot 0, the type id */
 int CProductionPileRole::TypeId()
 {
-    return PRODUCTION_TYPE_ID;
+    return CProductionPileRole::GlobalTypeId();
 }
 
 /* 0x41C170 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */

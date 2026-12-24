@@ -35,7 +35,7 @@ using ::game::states::addons::CStateMDCampaigns;
 #define MDCampaignsDialogProc   ((GuiDialogProc)&CStateMDCampaigns::DialogProc) /* 0x5462B0: dialog 0 of the start screens */
 #define MD_HUB_DLG              0       /* the campaigns screen (dialog 0) */
 #define MD_HUB_CTRL_CLICK_BASE  0x77C   /* click table: index = control - 0x77C, 0..9 (see DialogProc) */
-#define MD_HUB_CTRL_PROGRESS    0x77D   /* the briefing button: shown when g_mdProgress is not 0 */
+#define MD_HUB_CTRL_PROGRESS    0x77D   /* the briefing button: shown when CStateMDCampaigns::Progress() is not 0 */
 #define MD_HUB_CTRL_TITLE       0x782   /* the title (text 0x378) */
 #define MD_HUB_CTRL_SUBTITLE    0x781   /* the subtitle (text 0xBAC) */
 #define MD_HUB_CTRL_RADIO       0x784   /* the difficulty radio group: 0x783 = AI level 0, 0x784 = AI level 1 */
@@ -45,9 +45,6 @@ using ::game::states::addons::CStateMDCampaigns;
 #define CMD_MD_HUB_BACK         0x1B5A  /* back to the main menu (control 0x785, Esc too) */
 #define CMD_MD_HUB_BRIEFING     0x1B5E  /* the briefing (inlined push of CStateMDBriefing with param 10): control 0x77D */
 #define MAIN_SCREEN_PROC        S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
-#define g_mdRenderInit          GAME_VAR(uint8_t, 0x007B883E) /* bit 0: the last render time is set */
-#define g_mdLastRender          GAME_VAR(DWORD, 0x007B8840)
-#define g_mdProgress            GAME_VAR(int, 0x007B451C)   /* GetCampaignProgress(10) when the menu opens; meaning not known yet */
 #define CMD_MD_MAIN_MENU        0x1B5A /* back to the main menu (Esc sends it too) */
 #define CMD_MD_STATE_5B         0x1B5B /* pushes state factory 0x4D99E0 (pushed at the end) */
 #define CMD_MD_STATE_5C         0x1B5C /* pushes state factory 0x4D9610 */
@@ -68,8 +65,8 @@ CStateMDCampaigns::CStateMDCampaigns(int)
 {
     /* the game's vtable 0x005D9E68 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D9E68;
-    g_mdProgress = S4R_GetCampaignProgress(10);
-    S4R_Log("mission cd campaigns state created, progress %d", g_mdProgress);
+    CStateMDCampaigns::Progress() = S4R_GetCampaignProgress(10);
+    S4R_Log("mission cd campaigns state created, progress %d", CStateMDCampaigns::Progress());
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
@@ -86,13 +83,13 @@ void CStateMDCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(0, MD
 /* 0x4DA1E0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaigns::Run()
 {
-    if (!(g_mdRenderInit & 1)) {
-        g_mdRenderInit |= 1;
-        g_mdLastRender = timeGetTime();
+    if (!(CStateMDCampaigns::RenderInit() & 1)) {
+        CStateMDCampaigns::RenderInit() |= 1;
+        CStateMDCampaigns::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_mdLastRender + 30 < now) {
-        g_mdLastRender = timeGetTime();
+    if (CStateMDCampaigns::LastRender() + 30 < now) {
+        CStateMDCampaigns::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -168,7 +165,7 @@ void CStateMDCampaigns::InitButtons()
         return;
     engine::IGuiEngine::Current()->SetText(MD_HUB_DLG, MD_HUB_CTRL_TITLE, texts->GetText(MD_HUB_TEXT_TITLE));
     engine::IGuiEngine::Current()->SetText(MD_HUB_DLG, MD_HUB_CTRL_SUBTITLE, texts->GetText(MD_HUB_TEXT_SUBTITLE));
-    engine::IGuiEngine::Current()->SetControlVisibility(MD_HUB_DLG, MD_HUB_CTRL_PROGRESS, g_mdProgress != 0);
+    engine::IGuiEngine::Current()->SetControlVisibility(MD_HUB_DLG, MD_HUB_CTRL_PROGRESS, CStateMDCampaigns::Progress() != 0);
     engine::IGuiEngine::Current()->ResetRadioGroup(MD_HUB_DLG, MD_HUB_CTRL_RADIO);
     engine::IGuiEngine::Current()->SelectControl(MD_HUB_DLG, ::game::CGameSettings::ChosenAILevel() ? MD_HUB_CTRL_RADIO : MD_HUB_CTRL_LEVEL0, true);
 }

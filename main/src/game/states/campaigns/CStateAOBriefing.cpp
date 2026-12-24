@@ -69,11 +69,6 @@ using msvc6::MsvcWString;
 #define AOBRIEF_FILE_FLAGS          0x300010 /* FindFile flags of the Add-On's files (the single player uses 0x300004) */
 #define AOBRIEF_GAME_SETTINGS_SIZE  0x4C4    /* CGameSettings */
 #define AOBRIEF_IMAGES_PER_CAMPAIGN 12
-#define g_aoBriefRenderInit         GAME_VAR(uint8_t, 0x007B42BA) /* bit 0: the last render time is set */
-#define g_aoBriefLastRender         GAME_VAR(DWORD, 0x007B4380)
-#define g_aoBriefSpeechFormat       ((MsvcString *)0x007B42C0) /* six strings of 0x10 bytes: the speech file of campaign - 0xB */
-#define g_aoBriefMapFormat          ((MsvcString *)0x007B4320) /* six strings of 0x10 bytes: the map file of campaign - 0xB */
-#define g_aoBriefImages             ((const int *)0x005FCD98)  /* [12 * (campaign - 0xB) + mission] */
 
 /* the text ids of the Add-On campaigns (index campaign - 0xB): the subtitle, text, picture text and title of mission m
    are base[field][m] (the tables are the original's data). Trojan has 12 missions, the others 4. */
@@ -119,7 +114,7 @@ static bool InAddOnRange(int campaign) { return (unsigned)(campaign - AOBRIEF_CA
 static void AOBriefingStartMap(int campaign, int mission)
 {
     char path[256];
-    crt_snprintf(path, 0xFF, g_aoBriefMapFormat[campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), mission + 1);
+    crt_snprintf(path, 0xFF, CStateAOBriefing::MapFormat()[campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), mission + 1);
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
     void *mem      = game_new(AOBRIEF_GAME_SETTINGS_SIZE);
     ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
@@ -217,7 +212,7 @@ CStateAOBriefing::CStateAOBriefing(int param)
         return;
     /* the spoken briefing of the mission (speech file of campaign - 0xB, the mission number starts at 1) */
     char path[256];
-    crt_snprintf(path, 0xFF, g_aoBriefSpeechFormat[m_campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), m_mission + 1);
+    crt_snprintf(path, 0xFF, CStateAOBriefing::SpeechFormat()[m_campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), m_mission + 1);
     MsvcString file;
     file.InitEmpty();
     if (!::io::CFileSystem::Current()->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
@@ -239,7 +234,7 @@ void CStateAOBriefing::Open() { S4R_OpenStartScreensWith(AOBRIEF_DLG, AOBRIEF_PR
 /* 0x4BDC30: the frame, at most every 30 ms (the flag and the time are the Add-On briefing's own) */
 bool CStateAOBriefing::Run()
 {
-    RenderMenu(g_aoBriefRenderInit, g_aoBriefLastRender);
+    RenderMenu(CStateAOBriefing::RenderInit(), CStateAOBriefing::LastRender());
     return true;
 }
 
@@ -279,7 +274,7 @@ void CC_CDECL CStateAOBriefing::InitTexts()
     gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
     if (g_briefingCampaign >= AOBRIEF_CAMPAIGN_FIRST)
         gui->SetImages(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE,
-                       g_aoBriefImages[AOBRIEF_IMAGES_PER_CAMPAIGN * (g_briefingCampaign - AOBRIEF_CAMPAIGN_FIRST) + g_briefingMission], 0);
+                       CStateAOBriefing::Images()[AOBRIEF_IMAGES_PER_CAMPAIGN * (g_briefingCampaign - AOBRIEF_CAMPAIGN_FIRST) + g_briefingMission], 0);
     gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
 }
 

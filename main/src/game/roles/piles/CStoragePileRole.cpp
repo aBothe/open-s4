@@ -11,7 +11,6 @@
 #include "game/map/CellObjectList.hpp"
 
 /* game globals */
-#define STORAGE_TYPE_ID        GAME_VAR(int, 0x00627AD4)                  /* the role's type id (slot 0) */
 #define STORAGE_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -23,7 +22,7 @@ namespace piles {
 /* 0x41B490 (thiscall, no arguments; ret 0): slot 0, the type id */
 int CStoragePileRole::TypeId()
 {
-    return STORAGE_TYPE_ID;
+    return CStoragePileRole::GlobalTypeId();
 }
 
 /* 0x41C3A0 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */

@@ -42,7 +42,6 @@ using game::simulation::CObjectList;
 
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
-#define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
 #define ORIG_BASE_STREAM_CTOR  ((void (CC_THISCALL *)(void *, void *))0x00428D70) /* IBuildingRole stream ctor, one argument */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
@@ -346,7 +345,7 @@ CBuildingSiteRole *CBuildingSiteRole::ScalarDeleting(unsigned flags)
 /* 0x42A900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id */
 int CBuildingSiteRole::TypeId()
 {
-    return SITE_TYPE_ID;
+    return CBuildingSiteRole::GlobalTypeId();
 }
 
 /* 0x42A910 (thiscall, no arguments; ret 0): virtual slot 10, returns true */

@@ -15,7 +15,6 @@
 #include "resources/CGfxManager.hpp"
 
 /* game globals and constants */
-#define MANA_TYPE_ID          GAME_VAR(int, 0x00628AB8)   /* the role's type id (slot 0) */
 #define MANA_KIND             0x15                         /* the constant of slot 28 (its meaning is not known) */
 
 /* the IBuildingRole vptr (0x5C4244) that the destructor body stores */
@@ -29,7 +28,7 @@ namespace buildings {
 /* 0x4314A0 (thiscall, no arguments; ret 0) */
 int CManakopterHallRole::TypeId()
 {
-    return MANA_TYPE_ID;
+    return CManakopterHallRole::GlobalTypeId();
 }
 
 /* 0x431510 (thiscall, one argument: the flags; ret 4) */

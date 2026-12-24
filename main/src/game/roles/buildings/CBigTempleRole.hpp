@@ -27,6 +27,7 @@ namespace buildings {
 
 class CBigTempleRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062815C); } /* the role's type id (slot 0) */
     /* 0x41E760 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62815C) */
     int TypeId();
 

@@ -11,6 +11,7 @@
  * helpers of the squad tick (0x506F80, CAIAgentSquads.cpp). All are rebuilt; the object table value 0x508230 stays original.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -26,7 +27,7 @@ using game::ai::agents::SAISquadList;
 void SAISquadList::Refresh()
 {
     if (count < 1) {
-        time = AI_GAME_TICK;
+        time = game::ai::CAIMain::GameTick();
         return;
     }
     uint32_t p = 1;
@@ -36,14 +37,14 @@ void SAISquadList::Refresh()
         else
             reinterpret_cast<game::ai::sectors::CAIKeyedRecordList *>(this)->EraseAt(static_cast<int32_t>(p));
     }
-    time = AI_GAME_TICK;
+    time = game::ai::CAIMain::GameTick();
 }
 
 /* 0x50B700 (ret 0, thiscall): RefreshIfStale. When the time is the game tick already, nothing happens; otherwise Refresh runs
    (the original jumps to 0x50B6A0 with the same object). */
 void SAISquadList::RefreshIfStale()
 {
-    if (time != AI_GAME_TICK)
+    if (time != game::ai::CAIMain::GameTick())
         Refresh();
 }
 

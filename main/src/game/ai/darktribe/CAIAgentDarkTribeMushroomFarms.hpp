@@ -17,6 +17,9 @@ class CAIAgentDarkTribeMushroomFarms : public agents::CAIAgent {
 public:
     sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
+    /* the time setting G (0x7D8960), clamped to 1..0xE10 by the agent's code */
+    static int32_t &TimeSetting() { return GAME_VAR(int32_t, 0x007D8960); }
+
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x511410 (ret 0) */
     CAIAgentDarkTribeMushroomFarms *DeletingDtor(uint32_t flags);  /* 0x5113F0 (slot 0, ret 4) */

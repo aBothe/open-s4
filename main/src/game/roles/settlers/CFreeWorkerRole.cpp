@@ -36,7 +36,6 @@
 #define FREE_WORKER_WALKER    1
 
 /* the global of slot 0 (the owner is not known) */
-#define FREE_WORKER_GLOBAL    GAME_VAR(int, 0x00629750)
 
 /* the trace of an unknown event (0x44B2D9 path, the event type as %u) */
 #define FREE_WORKER_TEXT_UNKNOWN_EVENT  ((const char *)0x006299C4)
@@ -63,7 +62,7 @@ CFreeWorkerRole *CFreeWorkerRole::Construct()
 /* 0x44A210 (thiscall, no arguments; ret 0) */
 int CFreeWorkerRole::GlobalValue()
 {
-    return FREE_WORKER_GLOBAL;
+    return CFreeWorkerRole::StoredValue();
 }
 
 /* 0x44A200 (thiscall, no arguments; ret 0) */

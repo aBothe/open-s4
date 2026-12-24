@@ -71,7 +71,6 @@ using msvc6::MsvcString;
 #define g_pIngameGui            GAME_VAR(char *, 0x00A32A30)
 #define IngamePopup()           (*(int *)(g_pIngameGui + 0x1C))
 /* game type object: +0x50 == 3 for an economy game, which ends with CStateEcoStatistic */
-#define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
 #define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
 
 
@@ -113,9 +112,9 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:
         engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
-        g_extrasEconomyGame = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
+        CStateGame::ExtrasEconomyGame() = *(int *)(reinterpret_cast<char *>(::game::CGameType::Current()) + 0x50) == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
-        if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !g_extrasEconomyGame)
+        if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !CStateGame::ExtrasEconomyGame())
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
         else
             engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, true);
@@ -136,7 +135,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         case 0x3A1:
             S4R_GuiSound(2);
             SendLogic(CMD_EXTRAS_CLOSE);
-            if (g_extrasEconomyGame)
+            if (CStateGame::ExtrasEconomyGame())
                 SendLogic(CMD_EXTRAS_GOALS);
             else if (g_pIngameGui)
                 OpenPopup(DLG_GOALS, GoalsDialogProc);
@@ -283,8 +282,6 @@ void CStateGame::OnGameEnd()
 /* 0x4C54A0 - CStateGame::Run: one frame of the running game                 */
 /* ------------------------------------------------------------------------ */
 
-#define g_renderSkipLimit       GAME_VAR(unsigned, 0x007B65B0) /* render history below this: render although on time */
-#define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 
 
@@ -383,7 +380,7 @@ bool CStateGame::Run()
             int left = (int)(timeGetTime() - NextFrameTime());
             if (left < 0)
                 Sleep((DWORD)-left);
-        } else if (RenderHistory() < g_renderSkipLimit) {
+        } else if (RenderHistory() < CStateGame::RenderSkipLimit()) {
             DrawGame();
             RenderHistory() |= 0x80000000;
         } else {
@@ -406,7 +403,7 @@ bool CStateGame::Run()
                     net[6] = ((CGameHost *)*(void **)(net + 8))->TickReady(true);
                     unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)::game::net::CNetGame::Current() + 8))));
                     ::game::CGameClock::Instance().SetTickValue(tick);
-                    g_currentTick = tick;
+                    CStateGame::CurrentTick() = tick;
                     if (EndRequested()) {
                         OnGameEnd();
                         return true;

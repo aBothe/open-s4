@@ -36,9 +36,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOVIKING_TEXT_TITLE     0x7D
 #define AOVIKING_CTRL_TITLE     0x7B
 #define AOVIKING_CTRL_FIRST     0x6F    /* click table: 0x6F = back, 0x70..0x73 = missions 0..3 */
-#define g_aoVikingRenderInit    GAME_VAR(uint8_t, 0x007B43C0) /* bit 0: the last render time is set */
-#define g_aoVikingLastRender    GAME_VAR(DWORD, 0x007B43BC)
-#define g_aoVikingProgress      GAME_VAR(int, 0x007B4524)     /* GetCampaignProgress(AOVIKING_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kVikingTexts[] = {
     {0x70, 0x65},
@@ -75,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignViking::Create(int unused) { return new CSt
 CStateAOCampaignViking::CStateAOCampaignViking(int)
 {
     *(void **)this = (void *)0x005D888C;
-    g_aoVikingProgress = aocampaign::EnterScreen(AOVIKING_DIALOG, AOVIKING_PROC, AOVIKING_MENU_ID, AOVIKING_CAMPAIGN);
+    CStateAOCampaignViking::Progress() = aocampaign::EnterScreen(AOVIKING_DIALOG, AOVIKING_PROC, AOVIKING_MENU_ID, AOVIKING_CAMPAIGN);
     Open();
 }
 
@@ -86,18 +83,18 @@ CStateAOCampaignViking::~CStateAOCampaignViking() { aocampaign::CloseScreen(AOVI
 void CStateAOCampaignViking::Open() { aocampaign::OpenScreen(AOVIKING_DIALOG, AOVIKING_PROC); }
 
 /* 0x4C0590: a frame at most every 30 ms */
-bool CStateAOCampaignViking::Run() { return aocampaign::RunFrame(g_aoVikingRenderInit, g_aoVikingLastRender); }
+bool CStateAOCampaignViking::Run() { return aocampaign::RunFrame(CStateAOCampaignViking::RenderInit(), CStateAOCampaignViking::LastRender()); }
 
 /* 0x4C0430: 0x1F4D pushes the briefing of the mission wParam, 0x1F4E the Add-On campaigns menu; Esc sends 0x1F4E */
 bool CStateAOCampaignViking::HandleEvent(const CEvn_Event *ev) { return aocampaign::HandleEvent(ev, kVikingLayout); }
 
 /* 0x532100: the title, the mission texts and the enabled mission buttons */
-void CStateAOCampaignViking::InitTexts() { aocampaign::InitTexts(kVikingLayout, g_aoVikingProgress); }
+void CStateAOCampaignViking::InitTexts() { aocampaign::InitTexts(kVikingLayout, CStateAOCampaignViking::Progress()); }
 
 /* 0x5321E0: dialog 2 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignViking::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kVikingLayout, g_aoVikingProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kVikingLayout, CStateAOCampaignViking::Progress());
 }
 
 }

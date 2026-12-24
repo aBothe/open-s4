@@ -41,9 +41,6 @@ using ::game::states::addons::CStateMDCampaignViking;
 #define MD_VIKING_CTRL_BACK      0x79D   /* the back button: the click table's index 0 */
 #define MD_VIKING_CTRL_FIRST     0x79E   /* mission buttons 0x79E..0x7A2 (mission 0..4) */
 #define MD_VIKING_CTRL_COUNT     6       /* the controls 0x79D..0x7A2 that the click table covers */
-#define g_mdVikingRenderInit     GAME_VAR(uint8_t, 0x007B884C) /* bit 0: the last render time is set */
-#define g_mdVikingLastRender     GAME_VAR(DWORD, 0x007B8850)
-#define g_mdVikingProgress       GAME_VAR(int, 0x007B450C)     /* GetCampaignProgress(6) when the screen opens */
 
 /* the texts of the mission buttons 0x79E..0x7A2 */
 static const int kVikingButtonText[MD_VIKING_PROGRESS_SLOTS + 1] = {0xB71, 0xB73, 0xB75, 0xB77, 0xB79};
@@ -62,8 +59,8 @@ CStateMDCampaignViking::CStateMDCampaignViking(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_VIKING_DLG, (int)(uintptr_t)MD_VIKING_PROC);
     g_campaignMenu_7B44F0 = MD_VIKING_MENU_ID;
-    g_mdVikingProgress = S4R_GetCampaignProgress(MD_VIKING_CAMPAIGN);
-    S4R_Log("mission cd viking campaign state created, progress %d", g_mdVikingProgress);
+    CStateMDCampaignViking::Progress() = S4R_GetCampaignProgress(MD_VIKING_CAMPAIGN);
+    S4R_Log("mission cd viking campaign state created, progress %d", CStateMDCampaignViking::Progress());
     Open();
 }
 
@@ -76,13 +73,13 @@ void CStateMDCampaignViking::Open() { engine::IGuiEngine::Current()->OpenDialog(
 /* 0x4DAA10: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaignViking::Run()
 {
-    if (!(g_mdVikingRenderInit & 1)) {
-        g_mdVikingRenderInit |= 1;
-        g_mdVikingLastRender = timeGetTime();
+    if (!(CStateMDCampaignViking::RenderInit() & 1)) {
+        CStateMDCampaignViking::RenderInit() |= 1;
+        CStateMDCampaignViking::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_mdVikingLastRender + 30 < now) {
-        g_mdVikingLastRender = timeGetTime();
+    if (CStateMDCampaignViking::LastRender() + 30 < now) {
+        CStateMDCampaignViking::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -124,7 +121,7 @@ void CStateMDCampaignViking::InitButtons()
     for (int i = 0; i <= MD_VIKING_PROGRESS_SLOTS; i++)
         engine::IGuiEngine::Current()->SetText(MD_VIKING_DLG, MD_VIKING_CTRL_FIRST + i, texts->GetText(kVikingButtonText[i]));
     for (int i = 1; i <= MD_VIKING_PROGRESS_SLOTS; i++)
-        engine::IGuiEngine::Current()->EnableControl(MD_VIKING_DLG, MD_VIKING_CTRL_FIRST + i, g_mdVikingProgress >= i);
+        engine::IGuiEngine::Current()->EnableControl(MD_VIKING_DLG, MD_VIKING_CTRL_FIRST + i, CStateMDCampaignViking::Progress() >= i);
 }
 
 /* 0x546EB0: dialog 3 of the Mission CD start screens. Open: InitButtons. Hover (1): the sound by bit 16 of param.

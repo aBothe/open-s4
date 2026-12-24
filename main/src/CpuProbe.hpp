@@ -39,6 +39,13 @@ public:
     /* 0x4E38D0 (cdecl, no arguments; ret 0; eax = 0 or 1): 16-bit DIV of 0x5555 by 2, then the carry flag after a branch on ZF.
      * The DIV leaves its flags undefined, so the result is whatever the CPU leaves in ZF (a CPU probe, kept in the asm). */
     static uint32_t DivFlagProbe();
+
+    /* the CPU globals the start-up fills (SystemInfo.cpp reads them, CpuProbe.cpp writes the stepping, model and family) */
+    static unsigned long &NotIntel() { return GAME_VAR(unsigned long, 0x007B8B34); } /* DWORD: set when the vendor is not "GenuineIntel" */
+    static uint8_t &Stepping() { return GAME_VAR(uint8_t, 0x007B8B38); }            /* CPUID(1) stepping (low 4 bits) */
+    static uint8_t &Model() { return GAME_VAR(uint8_t, 0x007B8B39); }               /* CPUID(1) model */
+    static uint16_t &Family() { return GAME_VAR(uint16_t, 0x0065403A); }            /* CPUID(1) family */
+    static char *Vendor() { return reinterpret_cast<char *>(0x0065401C); }          /* 12 bytes: CPUID(0) ebx, edx, ecx */
 };
 
 /* hook thunks (CpuProbe.cpp): the original calling conventions */

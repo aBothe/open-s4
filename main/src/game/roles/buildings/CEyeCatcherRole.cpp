@@ -31,7 +31,6 @@
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
-#define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
 
 namespace game {
@@ -50,7 +49,7 @@ void CEyeCatcherRole::Dump(msvc6::OStream &stream)
 /* 0x425930 (thiscall, no arguments; ret 0) */
 int CEyeCatcherRole::TypeId()
 {
-    return EYE_TYPE_ID;
+    return CEyeCatcherRole::GlobalTypeId();
 }
 
 /* 0x425920 (thiscall, no arguments; ret 0) */

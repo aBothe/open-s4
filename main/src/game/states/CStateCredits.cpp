@@ -36,12 +36,9 @@ using ::game::states::menus::CStateCredits;
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
 #define CreditsDialogProc4 ((GuiDialogProc)&CStateCredits::DialogProc4)
 #define FUN_00534cb0_Credits_Scroll ((void (CC_CDECL *)(void))0x00534CB0)
-#define g_creditsDialog4Reset       GAME_VAR(int32_t, 0x00A0AD3C)         /* set to -1 by dialog 0x11 (its name is not known) */
 
 #define EV_KEY_B       0x0B /* keyboard events: wParam = virtual key */
 #define CMD_CREDITS_END 0x6D
-#define g_creditsFrameDrawn GAME_VAR(uint8_t, 0x007B4570) /* a frame is rendered and waits to be shown */
-#define g_creditsLastShow   GAME_VAR(DWORD, 0x007B456C)   /* the time its show may be repeated */
 
 /* 0x4C3270 */
 CGameState *CC_CDECL CStateCredits::Create(int param) { return new CStateCredits(param); }
@@ -102,7 +99,7 @@ bool CC_CDECL CStateCredits::DialogProc4(int event, int, int)
     if (event == 0) {
         engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81C, " ");
         engine::IGuiEngine::Current()->SetText(DLG_CREDITS_4, 0x81E, " ");
-        g_creditsDialog4Reset = -1;
+        CStateCredits::Dialog4Reset() = -1;
         UpdateTexts();
     }
     return true;
@@ -122,9 +119,9 @@ void CC_CDECL CStateCredits::UpdateTexts()
     const bool c = addons::CMissionCD::Current()->IsAvailable();
     const int32_t start = a ? 0 : (b ? 0x18 : (c ? 0x3F : 0x65));
 
-    int32_t row = g_creditsDialog4Reset;
+    int32_t row = CStateCredits::Dialog4Reset();
     row         = row >= 0 ? row + 1 : start;
-    g_creditsDialog4Reset = row;
+    CStateCredits::Dialog4Reset() = row;
     /* the clamp, as the listing jumps between its checks (labels: L80, L85, L8A, L95, Lba5, Lbb5) */
     if (row < 0x18)
         goto L80;
@@ -133,7 +130,7 @@ void CC_CDECL CStateCredits::UpdateTexts()
     if (b)
         goto L80;
     row = 0x3F;
-    g_creditsDialog4Reset = row;
+    CStateCredits::Dialog4Reset() = row;
     goto L8A;
 L80:
     if (row < 0x3F)
@@ -145,7 +142,7 @@ L8A:
     if (c)
         goto L95;
     row = 0x65;
-    g_creditsDialog4Reset = row;
+    CStateCredits::Dialog4Reset() = row;
     goto Lbb5;
 L95:
     if (row != 0x3E)
@@ -153,29 +150,29 @@ L95:
     if (!c)
         goto Lbb5;
     row = 0x3F;
-    g_creditsDialog4Reset = row;
+    CStateCredits::Dialog4Reset() = row;
     goto Lbb5;
 Lba5:
     if (row < 0x9E)
         goto Lbb5;
     row = start;
-    g_creditsDialog4Reset = row;
+    CStateCredits::Dialog4Reset() = row;
 Lbb5:
     /* the texts of dialog 0x11: 0x81D (the blank 0x81C font when its id is not positive), 0x81E, then 0x81C */
     engine::IGuiEngine *gui = engine::IGuiEngine::Current();
     /* the index is read from the global at each use, as the original does */
-    if (Row(g_creditsDialog4Reset).id81D > 0) {
+    if (Row(CStateCredits::Dialog4Reset()).id81D > 0) {
         gui->SetFontTemplate(DLG_CREDITS_4, 0x81C, 0xF);
-        gui->SetText(DLG_CREDITS_4, 0x81D, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81D));
+        gui->SetText(DLG_CREDITS_4, 0x81D, resources::CTextManager::Current()->GetText(Row(CStateCredits::Dialog4Reset()).id81D));
     } else {
         gui->SetFontTemplate(DLG_CREDITS_4, 0x81C, 0x10);
         gui->SetText(DLG_CREDITS_4, 0x81D, g_emptyText);
     }
-    if (Row(g_creditsDialog4Reset).id81E > 0)
-        gui->SetText(DLG_CREDITS_4, 0x81E, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81E));
+    if (Row(CStateCredits::Dialog4Reset()).id81E > 0)
+        gui->SetText(DLG_CREDITS_4, 0x81E, resources::CTextManager::Current()->GetText(Row(CStateCredits::Dialog4Reset()).id81E));
     else
         gui->SetText(DLG_CREDITS_4, 0x81E, "");
-    gui->SetText(DLG_CREDITS_4, 0x81C, resources::CTextManager::Current()->GetText(Row(g_creditsDialog4Reset).id81C));
+    gui->SetText(DLG_CREDITS_4, 0x81C, resources::CTextManager::Current()->GetText(Row(CStateCredits::Dialog4Reset()).id81C));
 }
 
 void CC_CDECL S4R_CStateCredits_UpdateTexts()
@@ -187,17 +184,17 @@ void CC_CDECL S4R_CStateCredits_UpdateTexts()
 /* 0x4C3620: render a frame (after the scroll step) and show it at most every 15 ms */
 bool CStateCredits::Run()
 {
-    if (!g_creditsFrameDrawn) {
+    if (!CStateCredits::FrameDrawn()) {
         FUN_00534cb0_Credits_Scroll();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
-        g_creditsFrameDrawn = 1;
+        CStateCredits::FrameDrawn() = 1;
     }
     DWORD now = timeGetTime();
-    if (g_creditsFrameDrawn && (int)g_creditsLastShow < (int)now) {
-        g_creditsLastShow = now + 15;
+    if (CStateCredits::FrameDrawn() && (int)CStateCredits::LastShow() < (int)now) {
+        CStateCredits::LastShow() = now + 15;
         engine::IGfxEngine::Current()->ShowFrame();
-        g_creditsFrameDrawn = 0;
+        CStateCredits::FrameDrawn() = 0;
     }
     return true;
 }

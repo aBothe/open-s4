@@ -6,22 +6,20 @@
  */
 
 /*
- * GuiSound.cpp - the sound of the menus: the GUI sound object at 0xA31BF8 (guessed from its use: the menus
- * ask it for the sound 0x41B with a flag, e.g. the click on a button; its player is the original 0x59BAB0).
+ * GuiSound.cpp - 0x57D390, called by the menus (e.g. on a button click) with 0x41B and a flag. The object at 0xA31BF8 is
+ * the CGameHost (its only writer is the CGameHost constructor), so the call hands a message to the host's send target
+ * and does nothing without a network game. The name PlayGuiSound is from the earlier reading as a sound call.
  */
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "game/net/CGameHost.hpp"
 
-/* the GUI sound object of the original (0xA31BF8); its player is at +0x0C */
-#define g_guiSoundObject        GAME_VAR(char *, 0x00A31BF8)
-
-/* 0x57d390 - play a GUI sound of the object at g_guiSoundObject (callers: the save list, the briefing and the
- * main menu, with sound 0x41B and flag 0 or 1). The player (0x59BAB0, S4R_ListDispatch, a method of the sub object at +0x0C)
- * is the rebuilt dispatch; it is the sound engine's player, outside this group. */
+/* 0x57d390 (callers: the save list, the briefing and the main menu). The target of 0x59BAB0 (S4R_ListDispatch) is
+ * the host's sendTarget (+0x0C). */
 void CC_CDECL S4R_PlayGuiSound(int sound, int flag)
 {
-    if (g_guiSoundObject == NULL)
+    game::net::CGameHost *const host = game::net::CGameHost::Current();
+    if (host == NULL)
         return;
-    void *player = *(void **)(g_guiSoundObject + 0x0C);
-    S4R_ListDispatch(player, static_cast<uint32_t>(sound), static_cast<uint32_t>(flag));
+    S4R_ListDispatch(host->sendTarget, static_cast<uint32_t>(sound), static_cast<uint32_t>(flag));
 }

@@ -19,6 +19,7 @@
  *   Callees not rebuilt: 0x51D380, 0x5081A0, 0x515C60, 0x515C30 (ClearTargets) and 0x516260 (RunSubState).
  */
 #include "game/simulation/CObjectList.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"
@@ -75,7 +76,7 @@ void CAITaskForceDerived::SendResult(uint32_t id, int32_t a, int32_t b)
 
 /* 0x516DD0 (vtable slot 10): see the header. The clock is read once; the candidate loop runs over the child list. */
 void CAITaskForceDerived::TimedRetarget() {
-    const uint32_t now = AI_GAME_TICK;
+    const uint32_t now = game::ai::CAIMain::GameTick();
     if (now < nextTime60) {
         reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this)->RunSubState();
         return;

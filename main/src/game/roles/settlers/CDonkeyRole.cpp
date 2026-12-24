@@ -49,7 +49,6 @@ using game::simulation::ObjectFlags;
 #define DONKEY_STATE_WALK     0x20
 
 /* the global of slot 0 (the owner is not known) */
-#define DONKEY_GLOBAL_VALUE   GAME_VAR(int, 0x0062965C)
 
 /* operator delete (cdecl, one argument: the block) */
 #define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
@@ -93,7 +92,7 @@ CDonkeyRole *CDonkeyRole::Construct()
 /* 0x4480D0 (thiscall, no arguments; ret 0) */
 int CDonkeyRole::GlobalValue()
 {
-    return DONKEY_GLOBAL_VALUE;
+    return CDonkeyRole::StoredValue();
 }
 
 /* 0x4480B0 (thiscall, no arguments; ret 0) */

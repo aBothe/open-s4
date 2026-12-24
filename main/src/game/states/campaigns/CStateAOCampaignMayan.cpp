@@ -36,9 +36,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOMAYAN_TEXT_TITLE      0x72
 #define AOMAYAN_CTRL_TITLE      0x2D
 #define AOMAYAN_CTRL_FIRST      0x21    /* click table: 0x21 = back, 0x22..0x25 = missions 0..3 */
-#define g_aoMayanRenderInit     GAME_VAR(uint8_t, 0x007B438C) /* bit 0: the last render time is set */
-#define g_aoMayanLastRender     GAME_VAR(DWORD, 0x007B4390)
-#define g_aoMayanProgress       GAME_VAR(int, 0x007B4528)     /* GetCampaignProgress(AOMAYAN_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kMayanTexts[] = {
     {0x22, 0x23},
@@ -75,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignMayan::Create(int unused) { return new CSta
 CStateAOCampaignMayan::CStateAOCampaignMayan(int)
 {
     *(void **)this = (void *)0x005D8418;
-    g_aoMayanProgress = aocampaign::EnterScreen(AOMAYAN_DIALOG, AOMAYAN_PROC, AOMAYAN_MENU_ID, AOMAYAN_CAMPAIGN);
+    CStateAOCampaignMayan::Progress() = aocampaign::EnterScreen(AOMAYAN_DIALOG, AOMAYAN_PROC, AOMAYAN_MENU_ID, AOMAYAN_CAMPAIGN);
     Open();
 }
 
@@ -86,18 +83,18 @@ CStateAOCampaignMayan::~CStateAOCampaignMayan() { aocampaign::CloseScreen(AOMAYA
 void CStateAOCampaignMayan::Open() { aocampaign::OpenScreen(AOMAYAN_DIALOG, AOMAYAN_PROC); }
 
 /* 0x4BEF70: a frame at most every 30 ms */
-bool CStateAOCampaignMayan::Run() { return aocampaign::RunFrame(g_aoMayanRenderInit, g_aoMayanLastRender); }
+bool CStateAOCampaignMayan::Run() { return aocampaign::RunFrame(CStateAOCampaignMayan::RenderInit(), CStateAOCampaignMayan::LastRender()); }
 
 /* 0x4BEE10: 0x1F4B pushes the briefing of the mission wParam, 0x1F4C the Add-On campaigns menu; Esc sends 0x1F4C */
 bool CStateAOCampaignMayan::HandleEvent(const CEvn_Event *ev) { return aocampaign::HandleEvent(ev, kMayanLayout); }
 
 /* 0x530380: the title, the mission texts and the enabled mission buttons */
-void CStateAOCampaignMayan::InitTexts() { aocampaign::InitTexts(kMayanLayout, g_aoMayanProgress); }
+void CStateAOCampaignMayan::InitTexts() { aocampaign::InitTexts(kMayanLayout, CStateAOCampaignMayan::Progress()); }
 
 /* 0x530460: dialog 3 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignMayan::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kMayanLayout, g_aoMayanProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kMayanLayout, CStateAOCampaignMayan::Progress());
 }
 
 }

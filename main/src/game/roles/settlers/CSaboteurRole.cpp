@@ -31,7 +31,6 @@
 /* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */
 #define SABOTEUR_VTABLE       0x005C7F80   /* the interface part at +0 */
 #define SABOTEUR_OWN_VTABLE   0x005C7F68   /* the saboteur's own vtable at +0x30 */
-#define SABOTEUR_TYPE_ID      GAME_VAR(int, 0x0062A004)  /* the role's type id (slot 0), the global read by 0x452970 */
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
@@ -76,7 +75,7 @@ CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
 /* 0x452970 (thiscall, no arguments; ret 0) */
 int CSaboteurRole::TypeId()
 {
-    return SABOTEUR_TYPE_ID;
+    return CSaboteurRole::GlobalTypeId();
 }
 
 /* 0x452960 (thiscall, no arguments; ret 0) */

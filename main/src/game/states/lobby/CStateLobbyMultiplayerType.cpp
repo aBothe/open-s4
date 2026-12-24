@@ -44,14 +44,6 @@ using ::game::states::lobby::CStateLobbyMultiplayerType;
 #define MT_ARROW            0       /* SetCursorShape(true, 0) */
 #define MT_EMPTY_TEXT_PTR   ((const char *)0x006829C4)     /* "" (g_emptyText) */
 
-#define g_mtFrameInit       GAME_VAR(uint8_t, 0x007B873A) /* bit 0: the last render time is set */
-#define g_mtLastRender      GAME_VAR(DWORD, 0x007B8734)
-#define g_mtFlag            GAME_VAR(int, 0x007B8D58)     /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
-#define g_mtType            GAME_VAR(int, 0x007B8D48)     /* 1: the first text of each pair */
-#define g_mtTextA           GAME_VAR(msvc6::MsvcString, 0x007B8C38)
-#define g_mtTextB           GAME_VAR(msvc6::MsvcString, 0x007B8C98)
-#define g_mtTextC           GAME_VAR(msvc6::MsvcString, 0x007B8B88)
-#define g_mtTextD           GAME_VAR(msvc6::MsvcString, 0x007B8CF0)
 
 /* the registry check of the chosen text (0x4D4290, ret 0x10: the text is passed by value and the callee frees it) */
 typedef bool (CC_THISCALL *MtCheckRegistryFn)(void *self, msvc6::MsvcString text);
@@ -88,7 +80,7 @@ void CStateLobbyMultiplayerType::Open()
 /* 0x4D4450: a frame at most every 30 ms */
 bool CStateLobbyMultiplayerType::Run()
 {
-    return RunFrame(g_mtFrameInit, g_mtLastRender);
+    return RunFrame(CStateLobbyMultiplayerType::FrameInit(), CStateLobbyMultiplayerType::LastRender());
 }
 
 /* 0x4D3B50: Esc (the key event, wParam 0x1B) sends the back command; 0x34 checks the chosen type; 0x35 pushes the lobby
@@ -104,13 +96,13 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
     case MT_CMD_CHECK: {
         engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
         msvc6::MsvcString text;
-        if (g_mtFlag != 0) {
-            if (g_mtType == 1)
+        if (CStateLobbyMultiplayerType::Flag() != 0) {
+            if (CStateLobbyMultiplayerType::Type() == 1)
                 CopyText_7B8C98(&text);
             else
                 CopyText_7B8C38(&text);
         } else {
-            if (g_mtType == 1)
+            if (CStateLobbyMultiplayerType::Type() == 1)
                 CopyText_7B8CF0(&text);
             else
                 CopyText_7B8B88(&text);
@@ -196,25 +188,25 @@ static msvc6::MsvcString *CopyGlobalText(msvc6::MsvcString *out, const msvc6::Ms
 /* 0x4D3D90 (the text 0x7B8C38) */
 msvc6::MsvcString *CC_CDECL CopyText_7B8C38(msvc6::MsvcString *out)
 {
-    return CopyGlobalText(out, &g_mtTextA);
+    return CopyGlobalText(out, &CStateLobbyMultiplayerType::TextA());
 }
 
 /* 0x4D3ED0 (the text 0x7B8C98) */
 msvc6::MsvcString *CC_CDECL CopyText_7B8C98(msvc6::MsvcString *out)
 {
-    return CopyGlobalText(out, &g_mtTextB);
+    return CopyGlobalText(out, &CStateLobbyMultiplayerType::TextB());
 }
 
 /* 0x4D4010 (the text 0x7B8B88) */
 msvc6::MsvcString *CC_CDECL CopyText_7B8B88(msvc6::MsvcString *out)
 {
-    return CopyGlobalText(out, &g_mtTextC);
+    return CopyGlobalText(out, &CStateLobbyMultiplayerType::TextC());
 }
 
 /* 0x4D4150 (the text 0x7B8CF0) */
 msvc6::MsvcString *CC_CDECL CopyText_7B8CF0(msvc6::MsvcString *out)
 {
-    return CopyGlobalText(out, &g_mtTextD);
+    return CopyGlobalText(out, &CStateLobbyMultiplayerType::TextD());
 }
 
 }

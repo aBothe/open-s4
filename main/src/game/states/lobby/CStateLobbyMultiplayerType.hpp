@@ -12,6 +12,16 @@
 namespace game::states::lobby {
 class CStateLobbyMultiplayerType : public ::game::states::CGameState {
 public:
+
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B873A); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8734); }
+    static int &Flag() { return GAME_VAR(int, 0x007B8D58); } /* selects CopyText_7B8C98 / 7B8C38 (flag set) or 7B8B88 / 7B8CF0 */
+    static int &Type() { return GAME_VAR(int, 0x007B8D48); } /* 1: the first text of each pair */
+    static msvc6::MsvcString &TextA() { return GAME_VAR(msvc6::MsvcString, 0x007B8C38); }
+    static msvc6::MsvcString &TextB() { return GAME_VAR(msvc6::MsvcString, 0x007B8C98); }
+    static msvc6::MsvcString &TextC() { return GAME_VAR(msvc6::MsvcString, 0x007B8B88); }
+    static msvc6::MsvcString &TextD() { return GAME_VAR(msvc6::MsvcString, 0x007B8CF0); }
+
     explicit CStateLobbyMultiplayerType(int unused);         /* 0x4d3a70 (the factory passes one unused int) */
     ~CStateLobbyMultiplayerType() override;                  /* 0x4d3b00 (deleting: 0x4d3ae0) */
     bool Run() override;                                     /* 0x4d4450 */

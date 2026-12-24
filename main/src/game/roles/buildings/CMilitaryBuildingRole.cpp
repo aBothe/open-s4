@@ -46,7 +46,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
-#define MILITARY_TYPE_ID     GAME_VAR(int, 0x006291E4)              /* the role's type id (slot 0) */
 #define MILITARY_KIND        0xA                                     /* the military building's kind number (slot 28) */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
@@ -85,7 +84,7 @@ void CMilitaryBuildingRole::ReleaseBuffers()
 /* 0x425380 (thiscall, no arguments; ret 0) */
 int CMilitaryBuildingRole::TypeId()
 {
-    return MILITARY_TYPE_ID;
+    return CMilitaryBuildingRole::GlobalTypeId();
 }
 
 /* 0x425370 (thiscall, no arguments; ret 0) */

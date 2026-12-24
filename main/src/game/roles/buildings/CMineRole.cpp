@@ -33,7 +33,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and constants */
-#define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
 #define MINE_KIND             7                            /* the constant of slot 28 (its meaning is not known) */
 #define MINE_TASK_10          0x10                         /* the task given to the owner (slot 17) */
 #define MINE_TEXT_ID          0x9DE                        /* the text of the message of slot 3 (its meaning is not known) */
@@ -54,7 +53,7 @@ namespace buildings {
 /* 0x434B10 (thiscall, no arguments; ret 0) */
 int CMineRole::TypeId()
 {
-    return MINE_TYPE_ID;
+    return CMineRole::GlobalTypeId();
 }
 
 /* 0x434B30 (thiscall, one argument: the flags; ret 4) */

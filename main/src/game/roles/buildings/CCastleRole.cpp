@@ -16,7 +16,6 @@
 #include "resources/CGfxManager.hpp"
 
 /* game globals and original functions */
-#define CASTLE_TYPE_ID       GAME_VAR(int, 0x00628A1C)              /* the role's type id (slot 0) */
 #define CASTLE_KIND          0xF                                     /* the castle's kind number (slot 28) */
 #define CASTLE_MILITARY_SLOT6  0x00432270                            /* CMilitaryBuildingRole slot 6 (thiscall, one argument; ret 4) */
 #define CASTLE_MILITARY_SLOT27 0x00433120                            /* CMilitaryBuildingRole slot 27 (thiscall, one argument; ret 4) */
@@ -58,7 +57,7 @@ void CCastleRole::ReleaseBuffers()
 /* 0x425860 (thiscall, no arguments; ret 0) */
 int CCastleRole::TypeId()
 {
-    return CASTLE_TYPE_ID;
+    return CCastleRole::GlobalTypeId();
 }
 
 /* 0x425850 (thiscall, no arguments; ret 0) */

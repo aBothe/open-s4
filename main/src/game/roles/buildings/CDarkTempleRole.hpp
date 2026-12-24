@@ -28,6 +28,7 @@ namespace buildings {
 
 class CDarkTempleRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA4); } /* the role's type id (slot 0) */
     /* 0x42E900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA4) */
     int TypeId();
 

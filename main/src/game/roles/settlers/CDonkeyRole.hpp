@@ -24,6 +24,7 @@ namespace settlers {
 
 class CDonkeyRole : public ISettlerRole {
 public:
+    static int &StoredValue() { return GAME_VAR(int, 0x0062965C); }
     /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
        0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */
     CDonkeyRole *Construct();

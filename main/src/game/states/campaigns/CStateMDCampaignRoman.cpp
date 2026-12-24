@@ -47,9 +47,6 @@ using ::game::states::addons::CStateMDCampaignRoman;
 #define MD_ROMAN_CTRL_LAST      0x773
 #define MD_ROMAN_CTRL_BACK      0x77B   /* back button */
 #define MD_ROMAN_CTRL_COUNT     0x0D    /* the controls 0x76F..0x77B that the click table covers (13) */
-#define g_mdRomanRenderInit     GAME_VAR(uint8_t, 0x007B8836) /* bit 0: the last render time is set */
-#define g_mdRomanLastRender     GAME_VAR(DWORD, 0x007B8838)
-#define g_mdRomanProgress       GAME_VAR(int, 0x007B4508)     /* GetCampaignProgress(5) when the screen opens */
 
 /* the click table of dialog 1: control 0x76F + index -> action (the original's jump table at 0x546140, bytes at 0x54615C) */
 enum { ROMAN_ACT_NONE = 6, ROMAN_ACT_BACK = 5 };
@@ -73,8 +70,8 @@ CStateMDCampaignRoman::CStateMDCampaignRoman(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ROMAN_DLG, (int)(uintptr_t)MD_ROMAN_PROC);
     g_campaignMenu_7B44F0 = MD_ROMAN_MENU_ID;
-    g_mdRomanProgress = S4R_GetCampaignProgress(MD_ROMAN_CAMPAIGN);
-    S4R_Log("mission cd roman campaign state created, progress %d", g_mdRomanProgress);
+    CStateMDCampaignRoman::Progress() = S4R_GetCampaignProgress(MD_ROMAN_CAMPAIGN);
+    S4R_Log("mission cd roman campaign state created, progress %d", CStateMDCampaignRoman::Progress());
     Open();
 }
 
@@ -87,13 +84,13 @@ void CStateMDCampaignRoman::Open() { engine::IGuiEngine::Current()->OpenDialog(M
 /* 0x4D9CA0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaignRoman::Run()
 {
-    if (!(g_mdRomanRenderInit & 1)) {
-        g_mdRomanRenderInit |= 1;
-        g_mdRomanLastRender = timeGetTime();
+    if (!(CStateMDCampaignRoman::RenderInit() & 1)) {
+        CStateMDCampaignRoman::RenderInit() |= 1;
+        CStateMDCampaignRoman::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_mdRomanLastRender + 30 < now) {
-        g_mdRomanLastRender = timeGetTime();
+    if (CStateMDCampaignRoman::LastRender() + 30 < now) {
+        CStateMDCampaignRoman::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -138,7 +135,7 @@ void CStateMDCampaignRoman::InitButtons()
     engine::IGuiEngine::Current()->SetText(MD_ROMAN_DLG, 0x772, texts->GetText(MD_ROMAN_TEXT_4));
     engine::IGuiEngine::Current()->SetText(MD_ROMAN_DLG, MD_ROMAN_CTRL_LAST, texts->GetText(MD_ROMAN_TEXT_5));
     for (int i = 1; i < MD_ROMAN_PROGRESS_SLOTS + 1; i++)
-        engine::IGuiEngine::Current()->EnableControl(MD_ROMAN_DLG, MD_ROMAN_CTRL_FIRST + i, g_mdRomanProgress >= i);
+        engine::IGuiEngine::Current()->EnableControl(MD_ROMAN_DLG, MD_ROMAN_CTRL_FIRST + i, CStateMDCampaignRoman::Progress() >= i);
 }
 
 /* 0x545D90: dialog 1 of the Mission CD start screens. Open: InitButtons. Hover (1): the sound by bit 16 of param.

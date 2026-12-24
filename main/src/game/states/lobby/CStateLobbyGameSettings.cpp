@@ -15,6 +15,7 @@
  * the code step 0x4CE440 and the body 0x4CD690 (DtorBody). Still original (called through the boundary defines below): the ctor 0x4CD0A0,
  * HandleEvent 0x4CE550 and slot 3 0x4CDB60. The state code 0x4CF410 is CGameSettings::StateCode.
  */
+#include "game/net/CGameHost.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -31,19 +32,12 @@ using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
 
 /* the frame clock of Run (the same pair as the lobby screens: a flag byte, and the time of the last render) */
-#define g_gsFrameInit   GAME_VAR(uint8_t, 0x007B76CE) /* bit 0: the last render time is set */
-#define g_gsLastRender  GAME_VAR(DWORD, 0x007B76C8)
 /* the state code of the settings last seen by Run: when the code 0x4CF410 returns changes, slot 3 is called with 1 */
-#define g_gsLastCode    GAME_VAR(uint8_t, 0x007B76C1)
 /* when this byte is 0, a set dirty flag calls the apply helper (0x4CEF90) before it is cleared; not decoded further */
-#define g_gsSkipApply   GAME_VAR(uint8_t, 0x007B7673)
-/* the second flag of the dtor body: with g_gsSkipApply set, the body applies a change (0x4CEF90, args 0, 0); not decoded further */
-#define g_gsApplyOnDtor GAME_VAR(uint8_t, 0x007B76C0)
+/* the second flag of the dtor body: with CStateLobbyGameSettings::SkipApply() set, the body applies a change (0x4CEF90, args 0, 0); not decoded further */
 
 /* boundary: original code called from Run and from the dtor (signatures from the call sites and the ret values) */
 #define GS_APPLY_CHANGE  ((void (CC_THISCALL *)(void *, int, int))0x004CEF90) /* ret 8: the apply of one change, args -1, -1 */
-#define g_guiSoundObject GAME_VAR(char *, 0x00A31BF8)                           /* the GUI sound object (its flag at +8, its list at +0xC) */
-#define g_gsCodeFlag     GAME_VAR(uint8_t, 0x007B76C4)                           /* set by CodeStep (its name is not known) */
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 #define MSVCP60_Copy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
@@ -71,12 +65,12 @@ CGameState *CC_CDECL CStateLobbyGameSettings::Create(int unused)
  * change calls slot 3 (0x4CDB60) with 1 through the vtable; the code step (0x4CE440) runs either way. Always returns true. */
 bool CStateLobbyGameSettings::Run()
 {
-    RunFrame(g_gsFrameInit, g_gsLastRender);
+    RunFrame(CStateLobbyGameSettings::FrameInit(), CStateLobbyGameSettings::LastRender());
 
     bool changed = false;
     for (int i = 0; i < GS_DIRTY_COUNT; ++i) {
         if (m_dirty[i] != 0) {
-            if (g_gsSkipApply == 0)
+            if (CStateLobbyGameSettings::SkipApply() == 0)
                 GS_APPLY_CHANGE(this, -1, -1);
             m_dirty[i] = 0;
             changed = true;
@@ -94,8 +88,8 @@ bool CStateLobbyGameSettings::Run()
 
     if (::game::CGameSettings::Current() != nullptr) {
         uint8_t code = ::game::CGameSettings::StateCode();
-        if (code != g_gsLastCode) {
-            g_gsLastCode = code;
+        if (code != CStateLobbyGameSettings::LastCode()) {
+            CStateLobbyGameSettings::LastCode() = code;
             /* the original calls vtable slot 3 (0x4CDB60) with one int: the raw slot, as the listing does it */
             void **vt = *(void ***)this;
             ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
@@ -107,9 +101,9 @@ bool CStateLobbyGameSettings::Run()
 
 /* 0x57D300 (cdecl, no arguments; ret 0). Dynamic cast of the current state to this class: the original calls __RTDynamicCast
  * (0x5B03B0) with the source type CGameState (0x651678) and the target type of this class (0x6525E0); the result, when not
- * null, gets vtable slot 3 with 1 (the object is the ecx). Then the GUI sound object (0xA31BF8): the byte +8 is tested, and when
- * it is set, the forwarder S4R_ListForward appends 0x403 and 0 to the list at +0xC. The original has no null check on the sound
- * object, so a null object faults here too (kept). The eax that the last call leaves is not reproduced: the result is void. */
+ * null, gets vtable slot 3 with 1 (the object is the ecx). Then the CGameHost (0xA31BF8): when isHost is set, the
+ * forwarder S4R_ListForward hands 0x403 and 0 to its sendTarget. The original has no null check on the host, so without
+ * one it faults here too (kept). The eax that the last call leaves is not reproduced: the result is void. */
 void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 {
     void *lobby = ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)(
@@ -118,11 +112,9 @@ void CC_CDECL CStateLobbyGameSettings::RedrawStep()
         void **vt = *(void ***)lobby;
         ((void (CC_THISCALL *)(void *, int))vt[3])(lobby, 1);
     }
-    char *sound = g_guiSoundObject;
-    if (sound[8] != 0) {
-        void *list = *(void **)(sound + 0x0C);
-        S4R_ListForward(list, 0x403, 0);
-    }
+    ::game::net::CGameHost *const host = ::game::net::CGameHost::Current();
+    if (host->isHost != 0)
+        S4R_ListForward(host->sendTarget, 0x403, 0);
 }
 
 /* 0x4CE440 (cdecl, no arguments; ret 0). In a network game (CGameSettings +0x290 == 2) whose byte +0x294 is set, the flag at
@@ -133,12 +125,12 @@ void CC_CDECL CStateLobbyGameSettings::CodeStep()
 {
     const ::game::CGameSettings *settings = ::game::CGameSettings::Current();
     if (settings->m_gameMode == 2 && settings->m_isSavegame != 0) {
-        g_gsCodeFlag = 1;
+        CStateLobbyGameSettings::CodeFlag() = 1;
         return;
     }
     const int index = ::game::CGameSettings::FindLocalPlayerIndex();
     const Record *records = GAME_VAR(Record *, 0x007B765C);
-    g_gsCodeFlag = records[index].m_text24.len != 6;
+    CStateLobbyGameSettings::CodeFlag() = records[index].m_text24.len != 6;
 }
 
 /* 0x4CD650 (thiscall, no argument; ret 0): the record destructor, called by DtorBody for each record. The listing releases the
@@ -221,7 +213,7 @@ static void CC_THISCALL CStateLobbyGameSettings_DestroyRecord(void *record)
 void CStateLobbyGameSettings::DtorBody()
 {
     StoreVtable<0x005D9460>(this);
-    if (g_gsSkipApply != 0 && g_gsApplyOnDtor != 0)
+    if (CStateLobbyGameSettings::SkipApply() != 0 && CStateLobbyGameSettings::ApplyOnDtor() != 0)
         GS_APPLY_CHANGE(this, 0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();

@@ -48,14 +48,6 @@ using ::game::states::lobby::CStateLobbyConnect;
 #define CONNECT_NET_TICK      ((void (CC_THISCALL *)(void *))0x0057C860)                            /* per frame */
 #define CONNECT_TEXT_TRACE_SEARCH "GameHost: Unrecoverable network error while starting network for Game Search!" /* 0x65253C */
 
-#define g_connectFlags        GAME_VAR(uint8_t, 0x007B75D3)  /* bit 0: the render clock is set, bit 1: the net clock is set */
-#define g_connectRenderTime   GAME_VAR(DWORD, 0x007B7608)    /* the last frame (timeGetTime) */
-#define g_connectNetTime      GAME_VAR(DWORD, 0x007B760C)    /* the last network start (timeGetTime, minus 6 s at the start) */
-#define g_connectErrorCode    GAME_VAR(unsigned, 0x007B7610) /* the code of the last network error */
-#define g_connectErrorShown   GAME_VAR(uint8_t, 0x007B75D0)  /* 1: an error is shown */
-#define g_connectNameLimit    GAME_VAR(int, 0x007B75D8)      /* 11: set by the ctor; its reader is not in this file */
-#define g_connectName         (*(msvc6::MsvcString *)0x007B75F8)  /* the narrow name (set to "" by the ctor) */
-#define g_connectWideName     (*(msvc6::MsvcWString *)0x007B75E8) /* the wide name (a copy of the player's name, see the ctor) */
 
 namespace game::states::lobby {
 
@@ -144,8 +136,8 @@ CStateLobbyConnect::CStateLobbyConnect(int)
         ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
         ::game::net::CNetGame::Current() = nullptr;
     }
-    g_connectErrorShown = 0;
-    g_connectErrorCode = 0;
+    CStateLobbyConnect::ErrorShown() = 0;
+    CStateLobbyConnect::ErrorCode() = 0;
 
     if (::game::CGameSettings::Current() == nullptr) {
         void *mem = game_new(CONNECT_SETTINGS_SIZE);
@@ -153,11 +145,11 @@ CStateLobbyConnect::CStateLobbyConnect(int)
     }
 
     g_lobbySessions = (char **)((char *)this + 4 + SESSION_COUNT * sizeof(CLobbySession));
-    g_connectNameLimit = 0xB;
+    CStateLobbyConnect::NameLimit() = 0xB;
     g_lobbySessionCount = 0;
 
-    g_connectName.Assign("", 0);
-    g_connectWideName.Assign(*g_playerNameW);
+    CStateLobbyConnect::Name().Assign("", 0);
+    CStateLobbyConnect::WideName().Assign(*g_playerNameW);
 
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -187,18 +179,18 @@ void CStateLobbyConnect::Open()
  * network object ticks. Always returns true. */
 bool CStateLobbyConnect::Run()
 {
-    if (!(g_connectFlags & 1)) {
-        g_connectFlags |= 1;
-        g_connectRenderTime = timeGetTime();
+    if (!(CStateLobbyConnect::Flags() & 1)) {
+        CStateLobbyConnect::Flags() |= 1;
+        CStateLobbyConnect::RenderTime() = timeGetTime();
     }
-    if (!(g_connectFlags & 2)) {
-        g_connectFlags |= 2;
-        g_connectNetTime = timeGetTime() + CONNECT_SEARCH_START;
+    if (!(CStateLobbyConnect::Flags() & 2)) {
+        CStateLobbyConnect::Flags() |= 2;
+        CStateLobbyConnect::NetTime() = timeGetTime() + CONNECT_SEARCH_START;
     }
 
     DWORD now = timeGetTime();
-    if (g_connectNetTime + CONNECT_SEARCH_MS < now) {
-        g_connectNetTime = timeGetTime();
+    if (CStateLobbyConnect::NetTime() + CONNECT_SEARCH_MS < now) {
+        CStateLobbyConnect::NetTime() = timeGetTime();
         if (::game::net::CNetGame::Current() == nullptr) {
             void *mem = game_new(CONNECT_NET_SIZE);
             void *net = (mem != nullptr) ? CONNECT_NET_CTOR(mem, 1) : nullptr;
@@ -211,7 +203,7 @@ bool CStateLobbyConnect::Run()
                     ((void (CC_THISCALL *)(void *, int))vt[0])(::game::net::CNetGame::Current(), 1);
                     ::game::net::CNetGame::Current() = nullptr;
                 }
-                g_connectErrorShown = 1;
+                CStateLobbyConnect::ErrorShown() = 1;
                 S4R_Trace(CONNECT_TEXT_TRACE_SEARCH);
                 ::game::CGameStateHandler::PushState(STATE_MESSAGE, CONNECT_TEXT_ID);
                 ::game::CGameStateHandler::PushState(STATE_MULTIPLAYER, 0);
@@ -219,12 +211,12 @@ bool CStateLobbyConnect::Run()
                 return true;
             }
         }
-        S4R_PlayGuiSound(CONNECT_ERR_STARTUP, (int)g_connectErrorCode); /* 0x57d390: the original calls it by address */
+        S4R_PlayGuiSound(CONNECT_ERR_STARTUP, (int)CStateLobbyConnect::ErrorCode()); /* 0x57d390: the original calls it by address */
     }
 
     now = timeGetTime();
-    if (g_connectRenderTime + CONNECT_RENDER_MS < now) {
-        g_connectRenderTime = timeGetTime();
+    if (CStateLobbyConnect::RenderTime() + CONNECT_RENDER_MS < now) {
+        CStateLobbyConnect::RenderTime() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();

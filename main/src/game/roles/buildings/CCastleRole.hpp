@@ -27,6 +27,7 @@ namespace buildings {
 
 class CCastleRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A1C); } /* the role's type id (slot 0) */
     /* 0x42D9B0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The castle shares the military dump: it
        calls CMilitaryBuildingRole::Dump (0x431F90) with the same arguments. */
     void Dump(msvc6::OStream &stream);

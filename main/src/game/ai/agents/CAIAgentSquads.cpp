@@ -35,6 +35,7 @@
  * (pick D), the draws of the unflagged entries within distance 100 (pick E), and the 1..4 draw of nUnder.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -69,9 +70,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_NAME           ((const char *)0x0065EA50)   /* 'squad management' */
 
 /* the game's globals of the squad tick and its tables */
-#define AI_SQUADS_LIMIT_MUL      GAME_VAR(int32_t, 0x007D2918)
-#define AI_SQUADS_LIMIT_ADD      GAME_VAR(int32_t, 0x007D2908)
-#define AI_SQUADS_PICK_CAP       GAME_VAR(int32_t, 0x007D2928)
 #define AI_SQUADS_TYPE_TABLE     ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (AttachMembers) */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
 #define AI_SQUADS_TEAM_MEMBERS   0x008078B0                      /* the members of a team: zero-terminated, stride 0x20 */
@@ -266,8 +264,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     /* pass C: the node chain. lim is the limit of the active values; the sums and the extremes are kept as the original
        keeps them (min and max of the active values, the node with the max, the count below lim and its deficit). */
     int32_t a0 = owner->group.subtypeCounts[5];
-    int32_t lim = static_cast<int32_t>(static_cast<uint32_t>(AI_SQUADS_LIMIT_MUL) * static_cast<uint32_t>(a0) +
-                                       static_cast<uint32_t>(AI_SQUADS_LIMIT_ADD));
+    int32_t lim = static_cast<int32_t>(static_cast<uint32_t>(CAIAgentSquads::LimitMul()) * static_cast<uint32_t>(a0) +
+                                       static_cast<uint32_t>(CAIAgentSquads::LimitAdd()));
     int32_t nCand = 0;
     int32_t maxAct = 0;
     CAITaskForce *maxNode = nullptr;
@@ -380,8 +378,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         int32_t m = (numer < S) ? S : numer;
         int32_t q = m / divisor;
         if (q > 0) {
-            if (q > AI_SQUADS_PICK_CAP)
-                q = AI_SQUADS_PICK_CAP;
+            if (q > CAIAgentSquads::PickCap())
+                q = CAIAgentSquads::PickCap();
             CAITaskForce *n2 = owner->group.lists[2];
             while (n2 != nullptr) {
                 CAITaskForce *nxt = n2->listNext;
@@ -429,7 +427,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
             CAITaskForce *nd = e.d;
             if (nd->state != 4)
                 continue;
-            uint32_t t = nd->stateStamp - AI_GAME_TICK;
+            uint32_t t = nd->stateStamp - game::ai::CAIMain::GameTick();
             if (t <= 0x4B)
                 continue;
             const uint32_t draw = AIRandom().Next();
@@ -474,7 +472,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                     allowed = false;
                 } else if (kind == 4) {
                     uint32_t t2 = pickNode->stateStamp + 0x4B;
-                    if (!(t2 < AI_GAME_TICK))
+                    if (!(t2 < game::ai::CAIMain::GameTick()))
                         allowed = false;
                 }
             }

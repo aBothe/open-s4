@@ -12,6 +12,11 @@
 namespace game::states::addons {
 class CStateAOCampaignViking : public CGameState {
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B43C0); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43BC); }
+    static int &Progress() { return GAME_VAR(int, 0x007B4524); } /* GetCampaignProgress(AOVIKING_CAMPAIGN) when the screen opens */
+
     explicit CStateAOCampaignViking(int unused);              /* 0x4c0330 (the factory passes one unused int) */
     ~CStateAOCampaignViking() override;                       /* 0x4c03e0 (deleting: 0x4c03c0) */
     bool Run() override;                                      /* 0x4c0590 */

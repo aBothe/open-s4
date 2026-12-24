@@ -99,11 +99,6 @@ engine::CEvn_Logic *CNetGame::FetchHostEvent(engine::CEvn_Logic *out)
     return host->NextEvent(out);
 }
 
-/* two dwords the constructor copies into the object (+0x10, +0x14); the original uses them nowhere else in the code
- * that is rebuilt, and their meaning is not known */
-#define g_netSetupA GAME_VAR(uint32_t, 0x00A31B80)
-#define g_netSetupB GAME_VAR(uint32_t, 0x00A31B50)
-
 /* 0x57C6B0 - constructor: fields as in the original (the host is made later by Start), returns this */
 void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
 {
@@ -112,8 +107,8 @@ void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
     self->pad05[1] = 0;
     self->host     = NULL;
     self->flag0C   = flag;
-    self->setup10  = g_netSetupA;
-    self->setup14  = g_netSetupB;
+    self->setup10  = CNetGame::SetupA();
+    self->setup14  = CNetGame::SetupB();
     self->vptr     = VTBL_CNetGame;
     return self;
 }

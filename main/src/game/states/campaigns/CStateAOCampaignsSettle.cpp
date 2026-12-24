@@ -36,9 +36,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOSETTLE_TEXT_TITLE     0x79
 #define AOSETTLE_CTRL_TITLE     0x59
 #define AOSETTLE_CTRL_FIRST     0x4D    /* click table: 0x4D..0x50 = missions 0..3, 0x51 = back */
-#define g_aoSettleRenderInit    GAME_VAR(uint8_t, 0x007B43AE) /* bit 0: the last render time is set */
-#define g_aoSettleLastRender    GAME_VAR(DWORD, 0x007B43A8)
-#define g_aoSettleProgress      GAME_VAR(int, 0x007B452C)     /* GetCampaignProgress(AOSETTLE_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kSettleTexts[] = {
     {0x4D, 0x45},
@@ -75,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignsSettle::Create(int unused) { return new CS
 CStateAOCampaignsSettle::CStateAOCampaignsSettle(int)
 {
     *(void **)this = (void *)0x005D86C4;
-    g_aoSettleProgress = aocampaign::EnterScreen(AOSETTLE_DIALOG, AOSETTLE_PROC, AOSETTLE_MENU_ID, AOSETTLE_CAMPAIGN);
+    CStateAOCampaignsSettle::Progress() = aocampaign::EnterScreen(AOSETTLE_DIALOG, AOSETTLE_PROC, AOSETTLE_MENU_ID, AOSETTLE_CAMPAIGN);
     Open();
 }
 
@@ -86,18 +83,18 @@ CStateAOCampaignsSettle::~CStateAOCampaignsSettle() { aocampaign::CloseScreen(AO
 void CStateAOCampaignsSettle::Open() { aocampaign::OpenScreen(AOSETTLE_DIALOG, AOSETTLE_PROC); }
 
 /* 0x4BFD00: a frame at most every 30 ms */
-bool CStateAOCampaignsSettle::Run() { return aocampaign::RunFrame(g_aoSettleRenderInit, g_aoSettleLastRender); }
+bool CStateAOCampaignsSettle::Run() { return aocampaign::RunFrame(CStateAOCampaignsSettle::RenderInit(), CStateAOCampaignsSettle::LastRender()); }
 
 /* 0x4BFBA0: 0x1F47 pushes the briefing of the mission wParam, 0x1F52 the Add-On campaigns menu; Esc sends 0x1F52 */
 bool CStateAOCampaignsSettle::HandleEvent(const CEvn_Event *ev) { return aocampaign::HandleEvent(ev, kSettleLayout); }
 
 /* 0x531280: the title, the mission texts and the enabled mission buttons */
-void CStateAOCampaignsSettle::InitTexts() { aocampaign::InitTexts(kSettleLayout, g_aoSettleProgress); }
+void CStateAOCampaignsSettle::InitTexts() { aocampaign::InitTexts(kSettleLayout, CStateAOCampaignsSettle::Progress()); }
 
 /* 0x531360: dialog 4 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignsSettle::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kSettleLayout, g_aoSettleProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kSettleLayout, CStateAOCampaignsSettle::Progress());
 }
 
 }

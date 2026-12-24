@@ -40,9 +40,6 @@ using ::game::states::addons::CStateMDCampaignMayan;
 #define MD_MAYAN_CTRL_FIRST     0x761   /* mission buttons 0x761..0x765 (mission 0..4) */
 #define MD_MAYAN_CTRL_COUNT     0x0D    /* the controls 0x761..0x76D that the click table covers (13) */
 #define MD_MAYAN_PROGRESS_SLOTS 4       /* missions 2..5 are enabled by progress 1..4 */
-#define g_mdMayanRenderInit     GAME_VAR(uint8_t, 0x007B8832) /* bit 0: the last render time is set */
-#define g_mdMayanLastRender     GAME_VAR(DWORD, 0x007B882C)
-#define g_mdMayanProgress       GAME_VAR(int, 0x007B4510)     /* GetCampaignProgress(7) when the screen opens */
 
 /* the click table of dialog 2: control 0x761 + index -> action (the original's jump table at 0x545BA0, bytes at 0x545BBC) */
 enum { MAYAN_ACT_NONE = 6, MAYAN_ACT_BACK = 5 };
@@ -68,8 +65,8 @@ CStateMDCampaignMayan::CStateMDCampaignMayan(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_MAYAN_DLG, (int)(uintptr_t)MD_MAYAN_PROC);
     g_campaignMenu_7B44F0 = MD_MAYAN_MENU_ID;
-    g_mdMayanProgress = S4R_GetCampaignProgress(MD_MAYAN_CAMPAIGN);
-    S4R_Log("mission cd mayan campaign state created, progress %d", g_mdMayanProgress);
+    CStateMDCampaignMayan::Progress() = S4R_GetCampaignProgress(MD_MAYAN_CAMPAIGN);
+    S4R_Log("mission cd mayan campaign state created, progress %d", CStateMDCampaignMayan::Progress());
     Open();
 }
 
@@ -82,13 +79,13 @@ void CStateMDCampaignMayan::Open() { engine::IGuiEngine::Current()->OpenDialog(M
 /* 0x4D98D0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaignMayan::Run()
 {
-    if (!(g_mdMayanRenderInit & 1)) {
-        g_mdMayanRenderInit |= 1;
-        g_mdMayanLastRender = timeGetTime();
+    if (!(CStateMDCampaignMayan::RenderInit() & 1)) {
+        CStateMDCampaignMayan::RenderInit() |= 1;
+        CStateMDCampaignMayan::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_mdMayanLastRender + 30 < now) {
-        g_mdMayanLastRender = timeGetTime();
+    if (CStateMDCampaignMayan::LastRender() + 30 < now) {
+        CStateMDCampaignMayan::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -130,7 +127,7 @@ void CStateMDCampaignMayan::InitButtons()
     for (int i = 0; i <= MD_MAYAN_PROGRESS_SLOTS; i++)
         engine::IGuiEngine::Current()->SetText(MD_MAYAN_DLG, MD_MAYAN_CTRL_FIRST + i, texts->GetText(kMayanButtonText[i]));
     for (int i = 1; i <= MD_MAYAN_PROGRESS_SLOTS; i++)
-        engine::IGuiEngine::Current()->EnableControl(MD_MAYAN_DLG, MD_MAYAN_CTRL_FIRST + i, g_mdMayanProgress >= i);
+        engine::IGuiEngine::Current()->EnableControl(MD_MAYAN_DLG, MD_MAYAN_CTRL_FIRST + i, CStateMDCampaignMayan::Progress() >= i);
 }
 
 /* 0x5457F0: dialog 2 of the Mission CD start screens. Open: InitButtons. Hover (1): the sound by bit 16 of param.

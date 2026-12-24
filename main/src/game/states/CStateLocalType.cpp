@@ -45,7 +45,7 @@ void CStateLocalType::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOC
 
 bool CStateLocalType::Run()
 {
-    RenderMenu(g_localTypeRenderInit, g_localTypeLastRender);
+    RenderMenu(CStateLocalType::RenderInit(), CStateLocalType::LastRender());
     return true;
 }
 

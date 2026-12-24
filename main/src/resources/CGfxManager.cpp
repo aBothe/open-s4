@@ -71,26 +71,6 @@ typedef void(CC_STDCALL *GfxSetIndexProc)(IGfxEngine *, int first, int count);
 #define MSVCP60_Erase     ((MsvcString * (CC_THISCALL *)(MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1544))
 
 
-/* "... for unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
-#define g_gfxWarned        ((uint8_t *)0x00A326E0)
-#define g_gfxVersionWarned GAME_VAR(uint8_t, 0x00A329F4) /* the wrong-version message box is shown once */
-#define g_gfxLoadFile25    GAME_VAR(uint8_t, 0x00A329F5) /* Init also loads file 25 */
-/* the last pointers the getters went through (written only, kept as the original does) */
-#define g_gfxLastA         GAME_VAR(uintptr_t, 0x00A326DC)
-#define g_gfxLastB         GAME_VAR(uintptr_t, 0x00A329E4)
-#define g_gfxLastC         GAME_VAR(uintptr_t, 0x00A329E0)
-#define g_gfxLastD         GAME_VAR(uintptr_t, 0x00A326CC)
-#define g_gfxLastJob       GAME_VAR(uintptr_t *, 0x00A329F0)
-#define g_gfxLastE         GAME_VAR(uintptr_t, 0x00A329E8)
-#define g_gfxLastF         GAME_VAR(uintptr_t, 0x00A329EC)
-/* number of directions of a job, by file */
-#define g_gfxDirections    ((const int *)0x00604A30)
-/* files of the landscape objects (5), of two kinds of objects (3, 3) and of the accessory icons (7) */
-#define g_gfxFileObjects   GAME_VAR(int, 0x0066629C)
-#define g_gfxFileObjects2  GAME_VAR(int, 0x006662A0)
-#define g_gfxFileObjects3  GAME_VAR(int, 0x006662A4)
-#define g_gfxFileIcons     GAME_VAR(int, 0x006662A8)
-
 static inline uintptr_t *P(uintptr_t v) { return (uintptr_t *)v; }
 
 /* ------------------------------------------------------------------------ */
@@ -208,7 +188,7 @@ CGfxManager::CGfxManager(bool highColor, bool addOn, bool missionCD)
     memset(unusedB2C, 0, sizeof(unusedB2C));
     m_path.Assign("Gfx");
     m_guiFile = -1;
-    memset(g_gfxWarned, 0, GFX_FILES);
+    memset(CGfxManager::WarnedFiles(), 0, GFX_FILES);
     m_addOn        = addOn;
     m_missionCD    = missionCD;
     m_altLandscape = 0;
@@ -231,7 +211,7 @@ bool CGfxManager::Init()
     EnableGfxFile(0x15, 0, true, 0x3A);
     EnableGfxFile(0x17, 0, true, 0x3A);
     EnableGfxFile(0x18, 0, true, 0x3A);
-    if (g_gfxLoadFile25)
+    if (CGfxManager::LoadFile25())
         EnableGfxFile(0x19, 0, true, 0x3A);
     EnableGfxFile(10, 1, true, 0x3F); /* buildings */
     EnableGfxFile(12, 1, true, 0x3F);
@@ -580,9 +560,9 @@ uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
     int got = *(int *)(buf + 0x10);
     if (version != -1 && got != version) {
         BBSupportTracePrintF(2, "Version incorrect for file \"%s\"!\nNeeded: %d, Got: %d !", name.CStr(), version, got);
-        if (!g_gfxVersionWarned) {
+        if (!CGfxManager::VersionWarned()) {
             ShowFileError(this, "Wrong version of file \"", name);
-            g_gfxVersionWarned = 1;
+            CGfxManager::VersionWarned() = 1;
         }
     }
     EraseAndFree(&name);
@@ -627,9 +607,9 @@ CFileEx *CGfxManager::MapFile(MsvcString name, int version)
     int got = *(int *)(data + 0x10);
     if (version != -1 && got != version) {
         BBSupportTracePrintF(2, "Version incorrect for file \"%s\"!\nNeeded: %d, Got: %d !", name.CStr(), version, got);
-        if (!g_gfxVersionWarned) {
+        if (!CGfxManager::VersionWarned()) {
             ShowFileError(this, "Wrong version of file \"", name);
-            g_gfxVersionWarned = 1;
+            CGfxManager::VersionWarned() = 1;
         }
     }
     EraseAndFree(&name);
@@ -738,8 +718,8 @@ unsigned CGfxManager::GetJobFrameCount(unsigned file, unsigned job, int dir)
     if (file == (unsigned)m_guiFile)
         return 1;
     if (!jil[file].data) {
-        if (!g_gfxWarned[file]) {
-            g_gfxWarned[file] = 1;
+        if (!CGfxManager::WarnedFiles()[file]) {
+            CGfxManager::WarnedFiles()[file] = 1;
             BBSupportTracePrintF(2, "GfxManager.cpp: !!! GetJobFrameCount() for unloaded gfx %d file called !!", file);
         }
         return 1;
@@ -782,7 +762,7 @@ unsigned CGfxManager::GetJobFrameCount(unsigned file, unsigned job, int dir)
     int d = dir;
     for (;;) {
         d++;
-        if (d == g_gfxDirections[file]) {
+        if (d == CGfxManager::DirectionCounts()[file]) {
             job++;
             p++;
             if (job >= jil[file].count)
@@ -923,11 +903,11 @@ void CC_THISCALL S4R_GfxGetSettlerImage(CGfxManager *self, uintptr_t *out, int r
         job = 0;
     unsigned n = S4R_GfxSettlerFrames(self, race, job, 2);
     uintptr_t *dirs = P(self->jil[race + 20].data[5 + job]);
-    g_gfxLastA      = (uintptr_t)dirs;
+    CGfxManager::LastGetterA()      = (uintptr_t)dirs;
     uintptr_t *fr   = P(dirs[dir]);
-    g_gfxLastB      = (uintptr_t)fr;
+    CGfxManager::LastGetterB()      = (uintptr_t)fr;
     uintptr_t img   = fr[frame < n ? frame : 0];
-    g_gfxLastA      = img;
+    CGfxManager::LastGetterA()      = img;
     out[0]          = img;
     out[1]          = self->paletteIndex[race + 20][5 + job];
 }
@@ -941,11 +921,11 @@ void CC_THISCALL S4R_GfxGetSettlerImage2(CGfxManager *self, uintptr_t *out, int 
         job = 0;
     }
     uintptr_t *dirs = P(self->jil[race + 20].data[5 + job]);
-    g_gfxLastC      = (uintptr_t)dirs;
+    CGfxManager::LastGetterC()      = (uintptr_t)dirs;
     uintptr_t *fr   = P(dirs[dir]);
-    g_gfxLastD      = (uintptr_t)fr;
+    CGfxManager::LastGetterD()      = (uintptr_t)fr;
     uintptr_t img   = fr[frame];
-    g_gfxLastC      = img;
+    CGfxManager::LastGetterC()      = img;
     out[0]          = img;
     out[1]          = self->paletteIndex[race + 20][5 + job];
 }
@@ -955,9 +935,9 @@ unsigned CC_THISCALL S4R_GfxSettlerFirstJob(CGfxManager *self, int race, int seq
 {
     int f = race + 20;
     if (!self->sil[f].data) {
-        if (!g_gfxWarned[f]) {
+        if (!CGfxManager::WarnedFiles()[f]) {
             BBSupportTracePrintF(2, "GfxManager.cpp: !!! GetSettlerFirstJob() for unloaded gfx %d file called !!", f);
-            g_gfxWarned[f] = 1;
+            CGfxManager::WarnedFiles()[f] = 1;
         }
         return 1;
     }
@@ -993,24 +973,24 @@ void CC_THISCALL S4R_GfxGetBuildingImage(CGfxManager *self, uintptr_t *out, int 
     if (job >= self->jil[f].count)
         job = 0;
     uintptr_t *t = P(self->jil[f].data[5 + job]);
-    g_gfxLastJob = t;
+    CGfxManager::LastJob() = t;
     if ((flags & 1) && (flags & 2)) {
-        g_gfxLastE = t[1];
-        g_gfxLastF = *P(t[1]);
-        out[0]     = g_gfxLastF;
-        g_gfxLastE = g_gfxLastJob[0];
-        g_gfxLastF = *P(g_gfxLastE);
-        out[0x16]  = g_gfxLastF;
+        CGfxManager::LastGetterE() = t[1];
+        CGfxManager::LastGetterF() = *P(t[1]);
+        out[0]     = CGfxManager::LastGetterF();
+        CGfxManager::LastGetterE() = CGfxManager::LastJob()[0];
+        CGfxManager::LastGetterF() = *P(CGfxManager::LastGetterE());
+        out[0x16]  = CGfxManager::LastGetterF();
     } else {
         if (flags & 1) {
-            g_gfxLastE = t[1];
-            g_gfxLastF = *P(t[1]);
-            out[0]     = g_gfxLastF;
+            CGfxManager::LastGetterE() = t[1];
+            CGfxManager::LastGetterF() = *P(t[1]);
+            out[0]     = CGfxManager::LastGetterF();
         }
         if (flags & 2) {
-            g_gfxLastE = g_gfxLastJob[0];
-            g_gfxLastF = *P(g_gfxLastE);
-            out[0]     = g_gfxLastF;
+            CGfxManager::LastGetterE() = CGfxManager::LastJob()[0];
+            CGfxManager::LastGetterF() = *P(CGfxManager::LastGetterE());
+            out[0]     = CGfxManager::LastGetterF();
         }
     }
     if (pairs) {
@@ -1022,15 +1002,15 @@ void CC_THISCALL S4R_GfxGetBuildingImage(CGfxManager *self, uintptr_t *out, int 
             unsigned fr = p[1];
             unsigned n  = S4R_GfxBuildingFrames(self, b, p[0]);
             p[1]        = fr < n ? fr : 0;
-            g_gfxLastF  = self->dil[f].data[5 + p[0]];
-            g_gfxLastE  = P(g_gfxLastF)[p[1]];
-            out[8 + i]  = g_gfxLastE;
+            CGfxManager::LastGetterF()  = self->dil[f].data[5 + p[0]];
+            CGfxManager::LastGetterE()  = P(CGfxManager::LastGetterF())[p[1]];
+            out[8 + i]  = CGfxManager::LastGetterE();
         }
     }
     if (flags & 8) {
-        g_gfxLastE = g_gfxLastJob[2];
-        g_gfxLastF = *P(g_gfxLastE);
-        out[0xD]   = g_gfxLastF;
+        CGfxManager::LastGetterE() = CGfxManager::LastJob()[2];
+        CGfxManager::LastGetterF() = *P(CGfxManager::LastGetterE());
+        out[0xD]   = CGfxManager::LastGetterF();
     }
     out[1] = self->paletteIndex[f][5 + job];
 }
@@ -1041,25 +1021,25 @@ void CC_THISCALL S4R_GfxGetObjectImage(CGfxManager *self, GfxImage *out, unsigne
     if (job >= 0x228)
         job = 0;
     unsigned n   = S4R_GfxObjectFrames(self, job);
-    int      f   = g_gfxFileObjects;
+    int      f   = CGfxManager::FileObjects();
     out->image   = P(P(self->jil[f].data[5 + job])[dir - 1])[frame < n ? frame : 0];
     out->palette = self->paletteIndex[f][5 + job];
 }
 
-/* 0x586540: object of file 3 (g_gfxFileObjects2), direction 1-based modulo 16 */
+/* 0x586540: object of file 3 (CGfxManager::FileObjects2()), direction 1-based modulo 16 */
 void CC_THISCALL S4R_GfxGetObjectImage3(CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame)
 {
     unsigned n = S4R_GfxFrames3(self, job);
-    int      f = g_gfxFileObjects2;
+    int      f = CGfxManager::FileObjects2();
     out[0]     = P(P(self->jil[f].data[5 + job])[(dir - 1) & 0xF])[frame < n ? frame : 0];
     out[1]     = self->paletteIndex[f][5 + job];
 }
 
-/* 0x5865A0: the same with g_gfxFileObjects3 and no wrapping of the direction */
+/* 0x5865A0: the same with CGfxManager::FileObjects3() and no wrapping of the direction */
 void CC_THISCALL S4R_GfxGetObjectImage3b(CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame)
 {
     unsigned n = S4R_GfxFrames3(self, job);
-    int      f = g_gfxFileObjects3;
+    int      f = CGfxManager::FileObjects3();
     out[0]     = P(P(self->jil[f].data[5 + job])[dir - 1])[frame < n ? frame : 0];
     out[1]     = self->paletteIndex[f][5 + job];
 }
@@ -1099,12 +1079,12 @@ void CC_THISCALL S4R_GfxGetAnimalImage(CGfxManager *self, uintptr_t *out, unsign
     out[1] = self->paletteIndex[8][5 + job];
 }
 
-/* 0x586730: accessory icon n (g_gfxFileIcons) */
+/* 0x586730: accessory icon n (CGfxManager::FileIcons()) */
 void CC_THISCALL S4R_GfxGetIconImage(CGfxManager *self, uintptr_t *out, unsigned n)
 {
     if (n >= 0x60)
         n = 0;
-    int f  = g_gfxFileIcons;
+    int f  = CGfxManager::FileIcons();
     out[0] = *P(*P(self->jil[f].data[5 + n]));
     out[1] = self->paletteIndex[f][5 + n];
 }

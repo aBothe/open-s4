@@ -11,6 +11,11 @@
 namespace game::states::addons {
 class CStateMDCampaigns : public CGameState {
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B883E); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8840); }
+    static int &Progress() { return GAME_VAR(int, 0x007B451C); } /* GetCampaignProgress(10) when the menu opens; meaning not known yet */
+
     explicit CStateMDCampaigns(int unused);            /* 0x4d9e10 */
     ~CStateMDCampaigns() override;                     /* 0x4d9ec0 (deleting: 0x4d9ea0) */
     bool Run() override;                               /* 0x4da1e0 */

@@ -10,6 +10,31 @@
 namespace game::states::menus {
 class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
 public:
+
+    static const int *Name() { return reinterpret_cast<const int *>(0x005FE834); }
+    static const int *Color() { return reinterpret_cast<const int *>(0x005FE854); }
+    static const int *Team() { return reinterpret_cast<const int *>(0x005FE874); }
+    static const int *Race() { return reinterpret_cast<const int *>(0x005FE894); }
+    static const int *Winner() { return reinterpret_cast<const int *>(0x005FE8B4); }
+    static const int *Column0() { return reinterpret_cast<const int *>(0x005FE720); }
+    static const int *Column1() { return reinterpret_cast<const int *>(0x005FE740); }
+    static const int *Column2() { return reinterpret_cast<const int *>(0x005FE760); }
+    static const int *Column3() { return reinterpret_cast<const int *>(0x005FE780); }
+    static const int *Column4() { return reinterpret_cast<const int *>(0x005FE7A0); }
+    static const int *Score() { return reinterpret_cast<const int *>(0x005FE7C0); }
+    static const int *ColorImage() { return reinterpret_cast<const int *>(0x005FE7E0); }
+    static const int *TeamImage() { return reinterpret_cast<const int *>(0x005FE7FC); }
+    static const int *RaceImage() { return reinterpret_cast<const int *>(0x005FE820); }
+
+
+    static void *&Obj65D6D0() { return GAME_VAR(void *, 0x0065D6D0); }
+    static int &FirstHidden() { return GAME_VAR(int, 0x007936AC); } /* subtracted from the player count: the rows shown */
+    static uint8_t &StrengthPage() { return GAME_VAR(uint8_t, 0x00A161B2); } /* set by the 0xA18 / 0xA19 buttons */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B4580); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B4584); }
+    static int &DetailsOpen() { return GAME_VAR(int, 0x007B458C); }
+    static void *&Obj653FA8() { return GAME_VAR(void *, 0x00653FA8); }
+
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
     ~CStateEndStatistic() override;                /* 0x4c4050 (deleting: 0x4c4030) */
     bool Run() override;                           /* 0x4c4370 */

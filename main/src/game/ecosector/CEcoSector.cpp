@@ -376,8 +376,7 @@ int32_t CC_THISCALL S4R_CEcoSector_KeyValueStep(CEcoSector *self, uint32_t key, 
 }
 
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
-#define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
-uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
+uint32_t CEcoSector::ClassWord() { return CEcoSector::ClassWordGlobal(); }
 
 /* 0x49E210 (thiscall, no arguments; ret 0): ReleaseV198Entries. Each 16-byte record of v198 frees its pointer at +4 (the free is
    called even for zero) and its words +4, +8 and +0xC are zeroed; then the array (begin) is freed and the three words of v198

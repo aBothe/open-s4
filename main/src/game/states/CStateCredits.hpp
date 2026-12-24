@@ -11,6 +11,11 @@
 namespace game::states::menus {
 class CStateCredits : public CGameState {
 public:
+
+    static int32_t &Dialog4Reset() { return GAME_VAR(int32_t, 0x00A0AD3C); } /* set to -1 by dialog 0x11 (its name is not known) */
+    static uint8_t &FrameDrawn() { return GAME_VAR(uint8_t, 0x007B4570); } /* a frame is rendered and waits to be shown */
+    static DWORD &LastShow() { return GAME_VAR(DWORD, 0x007B456C); } /* the time its show may be repeated */
+
     explicit CStateCredits(int param);              /* 0x4c32d0 */
     ~CStateCredits() override;                      /* 0x4c3370 (deleting: 0x4c3350) */
     bool Run() override;                            /* 0x4c3620 */

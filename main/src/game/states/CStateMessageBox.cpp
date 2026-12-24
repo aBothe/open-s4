@@ -23,8 +23,6 @@ using ::game::states::CGameState;
 using ::game::states::menus::CStateMessageBox;
 
 #define CMD_MSGBOX_CLOSE       0x72
-#define g_msgBoxRenderInit     GAME_VAR(uint8_t, 0x007B8920)
-#define g_msgBoxLastRender     GAME_VAR(DWORD, 0x007B891C)
 
 /* 0x4DC020 */
 CGameState *CC_CDECL CStateMessageBox::Create(int param) { return new CStateMessageBox(param); }
@@ -54,7 +52,7 @@ bool CStateMessageBox::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(
 /* 0x4DC380 */
 bool CStateMessageBox::Run()
 {
-    RenderMenu(g_msgBoxRenderInit, g_msgBoxLastRender);
+    RenderMenu(CStateMessageBox::RenderInit(), CStateMessageBox::LastRender());
     return true;
 }
 

@@ -22,6 +22,7 @@ namespace piles {
 
 class CBuildingSitePileRole : public IPileRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00627700); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CBuildingSitePileRole); the factory case 0x41B3D8 stores it */
     static constexpr uintptr_t kVtable = 0x005C3830;
 

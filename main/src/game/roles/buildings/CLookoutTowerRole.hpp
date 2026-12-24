@@ -27,6 +27,7 @@ namespace buildings {
 
 class CLookoutTowerRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB4); } /* the role's type id (slot 0) */
     /* 0x425730 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB4) */
     int TypeId();
 

@@ -27,6 +27,7 @@
  * RETURN -> Finished) or 0.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -141,7 +142,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         uint8_t *record = AIPlayerRecord(p);
         if (*reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_ATTACKS * 4) <= 0)
             return 0;
-        uint32_t now = AI_GAME_TICK;
+        uint32_t now = game::ai::CAIMain::GameTick();
         uint32_t nextGate = this->nextTime;
         int32_t limit = *reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_TIME * 4) * AI_PLAYER_TIME_FACTOR;
         if (uint32_t divisor = AttackGateDivisor()) {

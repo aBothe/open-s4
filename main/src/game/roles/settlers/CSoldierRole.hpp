@@ -29,6 +29,8 @@ namespace settlers {
 
 class CSoldierRole : public ISelectableSettlerRole {
 public:
+    static uint8_t &Flag49() { return GAME_VAR(uint8_t, 0x00731E18); }
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF80); }
     /* 0x45B200 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor 0x452C70, the warrior
        behaviour mixin at +0x30 (0x47B320), a list sentinel at +0x58 (game_new 0x20 bytes), the vtables 0x5C967C at +0 and
        0x5C9664 at +0x30, and the fields zeroed. Its frame has an EH record in the original: the cleanup on an exception is

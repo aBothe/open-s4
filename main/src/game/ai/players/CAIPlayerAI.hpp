@@ -19,6 +19,8 @@ class CMemStream;
 namespace game::ai::players {
 class CAIPlayerAI {
 public:
+    /* head of the free list of the nodes (692 bytes each, from 0x7D9074; the next index at +4), -1 when empty (global 0x7D9070) */
+    static int32_t &ReleaseHead() { return GAME_VAR(int32_t, 0x007D9070); }
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50D520 (slot 0), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
@@ -58,7 +60,7 @@ public:
      * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
     static void Release(CAIPlayerAI *player);
     /* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; returns the object in eax): Create.
-     * Takes the first node of the free pool (AI_RELEASE_HEAD; nodes of 692 bytes from 0x7D9074, the next index at +4), then
+     * Takes the first node of the free pool (CAIPlayerAI::ReleaseHead(); nodes of 692 bytes from 0x7D9074, the next index at +4), then
      * constructs a dark tribe player when the player's race is 3 (CAIDarkTribePlayerAI::Construct), else a normal one
      * (CAINormalPlayerAI::Construct). The object's primary vtable slot 2 runs thiscall with no argument when the stream is 0;
      * otherwise the secondary vtable (object + 4) slot 0 (Load) runs stdcall with the stream. Returns the object. When the pool is

@@ -28,7 +28,6 @@
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
-#define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */
 #define STORAGE_KIND           0xC                                      /* the kind number of the storage (slot 28) */
 #define STORAGE_TASK_SLOT22    22                                       /* the role's virtual slot called by slot 3 */
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
@@ -63,7 +62,7 @@ game::roles::IBuildingRole *CStorageBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CStorageBuildingRole::TypeId()
 {
-    return STORAGE_TYPE_ID;
+    return CStorageBuildingRole::GlobalTypeId();
 }
 
 /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3 */

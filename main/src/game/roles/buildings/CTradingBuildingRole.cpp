@@ -44,7 +44,6 @@
 #include "game/map/Landscape.hpp"
 
 /* game globals and constants */
-#define TRADING_TYPE_ID        GAME_VAR(int, 0x006293E4)                /* the role's type id (slot 0) */
 #define TRADING_KIND           0xD                                      /* the kind number of the trading building (slot 28) */
 
 /* the rebuilt table forwarder 0x4B16D0 (CInputProcessor_Slots.cpp; stdcall, one argument: the player; ret 4) */
@@ -251,7 +250,7 @@ IBuildingRole *CTradingBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x43B3B0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CTradingBuildingRole::TypeId()
 {
-    return TRADING_TYPE_ID;
+    return CTradingBuildingRole::GlobalTypeId();
 }
 
 /* 0x43CA70 (thiscall, two arguments: the building, the out block; ret 8): virtual slot 5 */

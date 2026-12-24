@@ -3,7 +3,7 @@
  * @brief CSoldierRole (RTTI, vtables 0x5C967C primary, 0x5C9664 secondary), the base of CSaboteurRole and CSquadLeaderRole
  * @details
  *   `src/game/roles/settlers/CSoldierRole.cpp` (with `CSoldierRole.hpp`)
- *   Construct (0x45B200: calls ISelectableSettlerRole::Construct, the mixin Construct at +0x30, the list sentinel of 0x20 bytes at +0x58, the vtables, the byte +0x49 = the global `SOLDIER_FLAG_49` (0x731E18), the dwords +0x4C, +0x50, +0x60 cleared; hooked). Original: the EH cleanup frame, and the rest of the class (see the .cpp header). Byte +0x54 is stored as 0 (uninitialised in the original, BUGS.md row 138). Load (0x45B350: ISelectableSettlerRole::Load, the mixin Construct at +0x30 again, the byte +0x54 = the low byte of the stream argument, the list at +0x58 with the count at +0x5C, the vtables, the dword +0x50; the version (1 or 2, else ThrowSettlerLoadError); the int +0x3C, the unsigned +0x40 and the entity list read through ReadEntityObject and EntityTaskList::PushBack as in CThiefRole::Load; the tails differ: version 1 stores the global SOLDIER_FLAG_49 at +0x49 and 0 at +0x4C, version 2 reads both from the stream; hooked). Original: the EH cleanup frames, and the rest of the class (see the .cpp header). Checked: checkrets 2162 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the known file probes (0xE06D7363). No seed-trace comparison was run for Load, and the log does not show whether a soldier was in that save.
+ *   Construct (0x45B200: calls ISelectableSettlerRole::Construct, the mixin Construct at +0x30, the list sentinel of 0x20 bytes at +0x58, the vtables, the byte +0x49 = the global `CSoldierRole::Flag49()` (0x731E18), the dwords +0x4C, +0x50, +0x60 cleared; hooked). Original: the EH cleanup frame, and the rest of the class (see the .cpp header). Byte +0x54 is stored as 0 (uninitialised in the original, BUGS.md row 138). Load (0x45B350: ISelectableSettlerRole::Load, the mixin Construct at +0x30 again, the byte +0x54 = the low byte of the stream argument, the list at +0x58 with the count at +0x5C, the vtables, the dword +0x50; the version (1 or 2, else ThrowSettlerLoadError); the int +0x3C, the unsigned +0x40 and the entity list read through ReadEntityObject and EntityTaskList::PushBack as in CThiefRole::Load; the tails differ: version 1 stores the global CSoldierRole::Flag49() at +0x49 and 0 at +0x4C, version 2 reads both from the stream; hooked). Original: the EH cleanup frames, and the rest of the class (see the .cpp header). Checked: checkrets 2162 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the known file probes (0xE06D7363). No seed-trace comparison was run for Load, and the log does not show whether a soldier was in that save.
  */
 
 /* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B350 (Load), 0x45B2A0 (TypeId), 0x45B290 (Kind),
@@ -46,10 +46,8 @@
 #include "game/states/CStateGame.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
-#define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
 /* the soldier's kind number (slot 18, 0x45B290) */
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
-#define SOLDIER_FLAG_49  GAME_VAR(uint8_t, 0x00731E18)
 /* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
 #define SOLDIER_VTABLE_PRIMARY    0x005C967C
 #define SOLDIER_VTABLE_SECONDARY  0x005C9664
@@ -72,7 +70,7 @@ CSoldierRole *CSoldierRole::Construct()
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(SOLDIER_VTABLE_PRIMARY);
     mixin.vtable = (void *)SOLDIER_VTABLE_SECONDARY;
     byte48 = 0;
-    byte49 = SOLDIER_FLAG_49;
+    byte49 = CSoldierRole::Flag49();
     field4C = 0;
     field50 = 0;
     field60 = 0;
@@ -89,7 +87,7 @@ CSoldierRole *CSoldierRole::Construct()
    6. Both versions: the int +0x3C, the unsigned +0x40, the count (unsigned), and for each entry an object from the
       persistence registry cast to CEntityTask, pushed at the end of the list, the count +0x5C up by one.
    7. The tail. Version 1: the byte +0x0C and the byte +0x48 (16-bit reads, low byte), the byte +0x49 = the global
-      SOLDIER_FLAG_49, the dword +0x4C = 0. Version 2: the byte +0x0C, the byte +0x48, the byte +0x49 (16-bit reads),
+      CSoldierRole::Flag49(), the dword +0x4C = 0. Version 2: the byte +0x0C, the byte +0x48, the byte +0x49 (16-bit reads),
       the unsigned +0x4C. */
 CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
 {
@@ -122,7 +120,7 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     queueSkipCount = game::roles::ReadByteField(stream);
     byte48 = game::roles::ReadByteField(stream);
     if (version == 1) {
-        byte49 = SOLDIER_FLAG_49;
+        byte49 = CSoldierRole::Flag49();
         field4C = 0;
     } else {
         byte49 = game::roles::ReadByteField(stream);
@@ -134,7 +132,7 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
 /* 0x45B2A0 (thiscall, no arguments; ret 0) */
 int CSoldierRole::TypeId()
 {
-    return SOLDIER_TYPE_ID;
+    return CSoldierRole::GlobalTypeId();
 }
 
 /* 0x45B290 (thiscall, no arguments; ret 0) */

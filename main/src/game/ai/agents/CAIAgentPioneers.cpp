@@ -33,6 +33,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
 #include "game/map/TileRecord.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/map/NeighbourWalk.hpp"
 #include "s4.h"
 #include "game/map/CellIndex.hpp"
@@ -232,7 +233,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         return 0x80;
     }
 
-    const uint32_t time = AI_GAME_TICK;
+    const uint32_t time = game::ai::CAIMain::GameTick();
 
     /* step 4: the cache, the neighbour walk, or the refresh */
     bool refreshed = false;

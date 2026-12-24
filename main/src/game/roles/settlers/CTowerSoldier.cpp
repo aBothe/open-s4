@@ -139,12 +139,11 @@ uint32_t CTowerSoldier::SetAssignment(uint8_t index, uint32_t mode, uint8_t flag
 }
 
 /* the type id global of the class (0x62C0C0; nothing in this tree writes it) */
-#define TOWER_SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062C0C0)
 
 /* 0x45E870 (virtual slot 0; thiscall; ret 0) */
 int CTowerSoldier::TypeId()
 {
-    return TOWER_SOLDIER_TYPE_ID;
+    return CTowerSoldier::GlobalTypeId();
 }
 
 /* 0x45E850 (virtual slot 7; thiscall, one argument; ret 4): the original is a bare return */

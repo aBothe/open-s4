@@ -61,7 +61,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 
 #define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
-#define HOUSE_WORKER_TYPE_ID GAME_VAR(int, 0x00629CE8)  /* the role's type id (slot 0), the global read by 0x44EEC0 */
 
 namespace game {
 namespace roles {
@@ -80,7 +79,7 @@ void SendGoal(game::simulation::ObjectBase *settler, game::RaceKind kind, uint16
 /* 0x44EEC0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id */
 int CHouseWorkerRole::TypeId()
 {
-    return HOUSE_WORKER_TYPE_ID;
+    return CHouseWorkerRole::GlobalTypeId();
 }
 
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */

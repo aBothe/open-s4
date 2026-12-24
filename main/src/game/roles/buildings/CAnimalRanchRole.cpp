@@ -31,7 +31,6 @@ static inline int RanchFirstJob(game::simulation::ObjectBase *obj)
 }
 
 /* game globals and original functions */
-#define ANIMAL_TYPE_ID    GAME_VAR(int, 0x00627ADC)      /* the role's type id (slot 0) */
 #define ANIMAL_KIND       3                              /* the kind number (slot 28), a guess */
 
 namespace game {
@@ -41,7 +40,7 @@ namespace buildings {
 /* 0x41CFE0 (thiscall, no arguments; ret 0) */
 int CAnimalRanchRole::TypeId()
 {
-    return ANIMAL_TYPE_ID;
+    return CAnimalRanchRole::GlobalTypeId();
 }
 
 /* 0x41CFD0 (thiscall, no arguments; ret 0) */

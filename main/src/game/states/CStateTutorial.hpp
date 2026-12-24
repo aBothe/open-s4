@@ -11,6 +11,16 @@
 namespace game::states::menus {
 class CStateTutorial : public CGameState {
 public:
+
+    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8930); } /* printf format of the tutorial maps' names */
+
+
+    static int &Tutorial7B8940() { return GAME_VAR(int, 0x007B8940); }
+    static int &Tutorial7B8944() { return GAME_VAR(int, 0x007B8944); }
+    static int &Cfg7B8C60() { return GAME_VAR(int, 0x007B8C60); }
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B894A); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B894C); }
+
     explicit CStateTutorial(int param);              /* 0x4dd0c0 */
     ~CStateTutorial() override;                      /* 0x4dd160 (deleting: 0x4dd140) */
     bool Run() override;                             /* 0x4dd6e0 */

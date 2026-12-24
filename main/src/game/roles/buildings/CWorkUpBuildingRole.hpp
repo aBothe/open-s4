@@ -32,6 +32,7 @@ namespace buildings {
 
 class CWorkUpBuildingRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629478); } /* the role's type id (slot 0) */
     /* 0x425610 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629478) */
     int TypeId();
 

@@ -66,10 +66,6 @@ using msvc6::MsvcWString;
 #define MD2B_CAMPAIGN_MISSIONS   5        /* missions per campaign (the text and image tables) */
 #define MD2B_CAMPAIGN_FORMATS    4
 #define MD2B_MAP_FORMAT_LENGTH   0x10     /* each map format is a std::string of 0x10 bytes at 0x7B8770 */
-#define g_md2BriefRenderInit     GAME_VAR(uint8_t, 0x007B8760)  /* bit 0: the last render time is set */
-#define g_md2BriefLastRender     GAME_VAR(DWORD, 0x007B8764)
-#define g_md2MapFormat          ((MsvcString *)0x007B8770)    /* the four map file formats, filled by the original's static init */
-#define g_md2BriefingImages      ((const int *)0x005FF09C)    /* [5 * (campaign - 0x11) + mission] */
 
 /* the text ids of the Mission CD 2 campaigns: for each campaign four fields in this order: subtitle, text, picture text,
    title; field f of mission m is base[f][m] (5 missions per campaign). */
@@ -120,7 +116,7 @@ void CStateMD2Briefing::Open() { engine::IGuiEngine::Current()->OpenDialog(MD2B_
 /* 0x4D7010: the menu frame (at most every 30 ms) */
 bool CStateMD2Briefing::Run()
 {
-    RenderMenu(g_md2BriefRenderInit, g_md2BriefLastRender);
+    RenderMenu(CStateMD2Briefing::RenderInit(), CStateMD2Briefing::LastRender());
     return true;
 }
 
@@ -156,7 +152,7 @@ void CC_CDECL CStateMD2Briefing::InitDialog()
     engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(MD2B_DLG, MD2B_CTRL_IMAGE_HIDDEN, false);
-    int image = g_md2BriefingImages[MD2B_CAMPAIGN_MISSIONS * (g_briefingCampaign - MD2B_CAMPAIGN_FIRST) + g_briefingMission];
+    int image = CStateMD2Briefing::BriefingImages()[MD2B_CAMPAIGN_MISSIONS * (g_briefingCampaign - MD2B_CAMPAIGN_FIRST) + g_briefingMission];
     engine::IGuiEngine::Current()->SetImages(MD2B_DLG, MD2B_CTRL_IMAGE, image, 0);
     engine::IGuiEngine::Current()->SetText(MD2B_DLG, MD2B_TEXT_CTRL_PICTURE, g_emptyText);
 }
@@ -174,7 +170,7 @@ static void ShowMissionCd2Error(const char *text)
 /* the map file format of a campaign (the original's table at 0x7B8770, index campaign - 0x11) */
 static const char *Md2MapFormat(int campaign)
 {
-    return g_md2MapFormat[campaign - MD2B_CAMPAIGN_FIRST].CStr();
+    return CStateMD2Briefing::MapFormat()[campaign - MD2B_CAMPAIGN_FIRST].CStr();
 }
 
 /* 0x2331 (OK) after the screen manager reset and the sound stop: the mission map is loaded and the game starts. This is the

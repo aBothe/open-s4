@@ -25,6 +25,7 @@ namespace buildings {
 
 class CEyeCatcherRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA8); } /* the role's type id (slot 0) */
     /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
     int TypeId();
 

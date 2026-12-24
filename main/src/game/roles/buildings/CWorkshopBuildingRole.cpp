@@ -30,7 +30,6 @@
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
-#define WORKSHOP_TYPE_ID       GAME_VAR(int, 0x00629474)                /* the role's type id (slot 0) */
 #define WORKSHOP_KIND          5                                        /* the kind number of the workshop (slot 28) */
 
 namespace game {
@@ -243,7 +242,7 @@ game::roles::IBuildingRole *CWorkshopBuildingRole::ScalarDeleting(unsigned flags
 /* 0x442950 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CWorkshopBuildingRole::TypeId()
 {
-    return WORKSHOP_TYPE_ID;
+    return CWorkshopBuildingRole::GlobalTypeId();
 }
 
 /* 0x442960 (thiscall, no arguments; ret 0): virtual slot 10 */

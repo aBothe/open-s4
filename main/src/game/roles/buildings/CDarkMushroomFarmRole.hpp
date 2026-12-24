@@ -27,6 +27,7 @@ namespace buildings {
 
 class CDarkMushroomFarmRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628A20); } /* the role's type id (slot 0) */
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the seven dwords words180 (int each). */
     void Dump(msvc6::OStream &stream);

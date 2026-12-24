@@ -50,19 +50,7 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_SWPRINTF         ((int (CC_CDECL *)(wchar_t *, const wchar_t *, ...))IAT_PTR(0x005C177C))
 #define MS_WCSLEN           ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
 
-#define g_msNetError     GAME_VAR(uint8_t, 0x007B7788)  /* set by the ctor (0); the HandleEvent (original) reads it */
-#define g_msArg          GAME_VAR(uint8_t, 0x007B76EC)  /* the flag of the ctor (the low byte) */
-#define g_msIsMulti      GAME_VAR(int, 0x007B76F4)      /* 1 when the flag is set ("Multiplayer"), else 0 */
-#define g_msSub          GAME_VAR(int, 0x007B7710)      /* 0 (the ctor) */
-#define g_msCursor       GAME_VAR(CMapEntry **, 0x007B76F8) /* the list cursor: the start of the list (0x7B778C) */
-#define g_msCount        GAME_VAR(int, 0x007B76F0)      /* the number of entries */
-#define g_msEntries      ((CMapEntry **)0x007B778C)     /* the list: 1000 pointers */
-#define g_msSingleText   (*(msvc6::MsvcString *)0x007B7758) /* "Singleplayer" */
-#define g_msMultiText    (*(msvc6::MsvcString *)0x007B7768) /* "Multiplayer" */
-#define g_msUserText     (*(msvc6::MsvcString *)0x007B7778) /* "User" */
 #define g_msTitleW       (::game::states::addons::CStateMDRandomMapParameters::GameName()) /* the wide game name: the format with the player's name */
-#define g_msFrameInit    GAME_VAR(uint8_t, 0x007B872E)  /* bit 0: the last render time is set (RunFrame) */
-#define g_msLastRender   GAME_VAR(DWORD, 0x007B8730)   /* the last render (timeGetTime) */
 
 namespace game::states::lobby {
 
@@ -107,11 +95,11 @@ CGameState *CC_CDECL CStateLobbyMapSettings::Create(int flag)
 CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
 {
     *(void **)this = (void *)MS_VTABLE;
-    g_msNetError = 0;
+    CStateLobbyMapSettings::NetError() = 0;
     flag = (uint8_t)flagArg;
     word08 = 0;
     byte0C = 1;
-    g_msArg = flag;
+    CStateLobbyMapSettings::Arg() = flag;
 
     if (::game::net::CNetGame::Current() != nullptr) {
         void **vt = *(void ***)::game::net::CNetGame::Current();
@@ -129,16 +117,16 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     ::game::CGameSettings::Current() = (settingsMem != nullptr) ? new (settingsMem) game::CGameSettings() : nullptr;
 
     for (int i = 0; i < MS_LIST_SLOTS; i++)
-        g_msEntries[i] = nullptr;
+        CStateLobbyMapSettings::Entries()[i] = nullptr;
 
-    AssignNamedText(g_msSingleText, "Singleplayer", flag);
-    AssignNamedText(g_msMultiText, "Multiplayer", flag);
-    AssignNamedText(g_msUserText, "User", flag);
+    AssignNamedText(CStateLobbyMapSettings::SingleText(), "Singleplayer", flag);
+    AssignNamedText(CStateLobbyMapSettings::MultiText(), "Multiplayer", flag);
+    AssignNamedText(CStateLobbyMapSettings::UserText(), "User", flag);
 
-    g_msSub = 0;
-    g_msIsMulti = (flag != 0) ? 1 : 0;
+    CStateLobbyMapSettings::Sub() = 0;
+    CStateLobbyMapSettings::IsMulti() = (flag != 0) ? 1 : 0;
     Open();
-    g_msCursor = g_msEntries;
+    CStateLobbyMapSettings::Cursor() = CStateLobbyMapSettings::Entries();
 
     /* the wide name: the text 0x315 is converted; "dummy" is replaced by the format "%s's Game"; the format is
      * filled with the player's name and the result is the wide name */
@@ -188,15 +176,15 @@ void CStateLobbyMapSettings::FreeEntry(CMapEntry *e)
 void CStateLobbyMapSettings::ClearEntries()
 {
     for (int i = 0; i < MS_LIST_SLOTS; i++) {
-        CMapEntry *e = g_msEntries[i];
+        CMapEntry *e = CStateLobbyMapSettings::Entries()[i];
         if (e != nullptr) {
             FreeEntry(e);
             util::Free(e);
-            g_msEntries[i] = nullptr;
+            CStateLobbyMapSettings::Entries()[i] = nullptr;
         }
     }
-    g_msCursor = nullptr;
-    g_msCount = 0;
+    CStateLobbyMapSettings::Cursor() = nullptr;
+    CStateLobbyMapSettings::Count() = 0;
 }
 
 /* 0x4D3190: the dialog id is 3 when the flag is set, 0x12 otherwise (kept in the object and in g_currentDialog); the
@@ -211,24 +199,24 @@ void CStateLobbyMapSettings::Open()
 /* 0x4D2620: a frame at most every 30 ms (the shared lobby frame) */
 bool CStateLobbyMapSettings::Run()
 {
-    return RunFrame(g_msFrameInit, g_msLastRender);
+    return RunFrame(CStateLobbyMapSettings::FrameInit(), CStateLobbyMapSettings::LastRender());
 }
 
-/* 0x4D3720 (thiscall; ret 0): a bubble sort of the map list. g_msCount - 1 passes; in each pass every neighbour pair
+/* 0x4D3720 (thiscall; ret 0): a bubble sort of the map list. CStateLobbyMapSettings::Count() - 1 passes; in each pass every neighbour pair
  * (i, i+1) is compared by 0x4D3780 (this, i, i+1) and swapped when the int result is below 0. eax is not a result
  * (its value at the ret is left over from the loops), so the port is void. */
 void CStateLobbyMapSettings::SortEntries()
 {
-    for (int pass = 0; pass < g_msCount - 1; ++pass)
+    for (int pass = 0; pass < CStateLobbyMapSettings::Count() - 1; ++pass)
     {
-        for (int i = 0; i < g_msCount - 1; ++i)
+        for (int i = 0; i < CStateLobbyMapSettings::Count() - 1; ++i)
         {
             int r = ((int (CC_THISCALL *)(void *, int, int))0x004D3780)(this, i, i + 1);
             if (r < 0)
             {
-                CMapEntry *tmp = g_msEntries[i];
-                g_msEntries[i] = g_msEntries[i + 1];
-                g_msEntries[i + 1] = tmp;
+                CMapEntry *tmp = CStateLobbyMapSettings::Entries()[i];
+                CStateLobbyMapSettings::Entries()[i] = CStateLobbyMapSettings::Entries()[i + 1];
+                CStateLobbyMapSettings::Entries()[i + 1] = tmp;
             }
         }
     }

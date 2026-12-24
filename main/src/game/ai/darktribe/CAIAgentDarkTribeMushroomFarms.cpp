@@ -35,7 +35,6 @@ namespace game::ai::darktribe {
 #define AI_DT_MUSHROOM_KIND         0x31        /* the kind of the count and of the object tests */
 #define AI_DT_MUSHROOM_DIVISOR      50400u      /* the record's time quotient: (P+0x34 * T) / 50400 */
 #define AI_DT_MUSHROOM_EMPTY_RESULT 0x3E8000    /* the result when the count is not above zero (1000 << 12) */
-#define AI_DT_MUSHROOM_TIME_SETTING GAME_VAR(int32_t, 0x007D8960)   /* the time setting G, clamped to 1..0xE10 */
 #define AI_DT_MUSHROOM_DRAW_MASK    0x7F        /* the draw: bits 16 to 22 of the seed */
 
 /* 0x511410 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
@@ -94,7 +93,7 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
     if (!MushroomTestSlot5(obj, AI_DT_MUSHROOM_KIND))
         return 0;
 
-    int32_t G = AI_DT_MUSHROOM_TIME_SETTING;
+    int32_t G = CAIAgentDarkTribeMushroomFarms::TimeSetting();
     if (G < 1)
         G = 1;
     else if (G > 0xE10)

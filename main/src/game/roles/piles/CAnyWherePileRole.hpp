@@ -24,6 +24,7 @@ namespace piles {
 
 class CAnyWherePileRole : public IPileRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x006276C4); } /* the role's type id (slot 0) */
     /* the vtable of the class (RTTI CAnyWherePileRole); the factory case 0x41B2E0 stores it */
     static constexpr uintptr_t kVtable = 0x005C36B4;
 

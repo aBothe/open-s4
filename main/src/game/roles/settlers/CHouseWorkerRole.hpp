@@ -20,6 +20,7 @@ namespace settlers {
 
 class CHouseWorkerRole : public ISettlerRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629CE8); } /* the role's type id (slot 0), the global read by 0x44EEC0 */
     /* 0x44F3D0 (thiscall, one argument: the settler; ret 4): the logic step, the state switch on the role's state byte
        at +0x04 (states 0 to 5, 0xA, 0x11, 0x18; the original indexes the jump table with the state directly). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);

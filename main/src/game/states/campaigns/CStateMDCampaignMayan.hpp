@@ -12,6 +12,11 @@
 namespace game::states::addons {
 class CStateMDCampaignMayan : public CGameState {
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8832); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B882C); }
+    static int &Progress() { return GAME_VAR(int, 0x007B4510); } /* GetCampaignProgress(7) when the screen opens */
+
     explicit CStateMDCampaignMayan(int unused);              /* 0x4d9670 (the factory passes one unused int) */
     ~CStateMDCampaignMayan() override;                       /* 0x4d9720 (deleting: 0x4d9700) */
     bool Run() override;                                     /* 0x4d98d0 */

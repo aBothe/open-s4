@@ -17,6 +17,7 @@ namespace settlers {
 
 class CSquadLeaderRole : public CSoldierRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062C038); }
     /* 0x45D170 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
        then stores the vtable 0x5C7730 at +0, the vtable 0x5C7718 at +0x30 and zeroes the dwords +0x64, +0x68, +0x6C. */
     CSquadLeaderRole *Construct();

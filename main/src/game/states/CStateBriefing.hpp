@@ -12,6 +12,10 @@
 namespace game::states::campaigns {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B442A); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B43D0); }
+
     /* the texts of the briefing dialog: std::strings at fixed addresses, filled by the briefing states and the save loader */
     static msvc6::MsvcString &TitleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43DC); }    /* control 0x814 */
     static msvc6::MsvcString &BodyText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B43EC); }     /* the scrolling text */

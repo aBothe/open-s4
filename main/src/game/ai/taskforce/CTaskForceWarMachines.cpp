@@ -11,6 +11,7 @@
  *   Not reached by the test maps.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/taskforce/CTaskForceWarMachines.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -103,7 +104,7 @@ void CTaskForceWarMachines::RunStates() {
             byte36 = 0;
             if (old != 1) {
                 state = 1;
-                stateStamp = AI_GAME_TICK;
+                stateStamp = game::ai::CAIMain::GameTick();
             }
             return;
         }

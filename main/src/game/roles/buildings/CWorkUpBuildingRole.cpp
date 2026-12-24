@@ -29,7 +29,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and constants */
-#define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
 #define WORKUP_KIND           2                            /* the constant of slot 28 (its meaning is not known) */
 
 /* the object's flags (+0x14) and the test of the value (slot 15 of the object) */
@@ -70,7 +69,7 @@ bool CWorkUpBuildingRole::AllIdsAmountAboveByte46(game::simulation::ObjectBase *
 /* 0x425610 (thiscall, no arguments; ret 0) */
 int CWorkUpBuildingRole::TypeId()
 {
-    return WORKUP_TYPE_ID;
+    return CWorkUpBuildingRole::GlobalTypeId();
 }
 
 /* 0x425620 (thiscall, one argument: the flags; ret 4) */

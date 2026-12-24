@@ -54,12 +54,6 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define MD2C_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc       /* 0x540420 */
 #define MD2C_INIT_TEXT_FIRST    0x18                           /* the value of g_campaignMenu_7B44F0 stored by the ctor */
 
-#define g_md2CampRenderInit     GAME_VAR(uint8_t, 0x007B87B0) /* bit 0: the last render time is set */
-#define g_md2CampLastRender     GAME_VAR(DWORD, 0x007B87B4)
-#define g_md2ProgressCamp11    GAME_VAR(int, 0x007B4538)     /* GetCampaignProgress(0x11) (A) */
-#define g_md2ProgressCamp13    GAME_VAR(int, 0x007B4540)     /* GetCampaignProgress(0x13) (B) */
-#define g_md2ProgressCamp12    GAME_VAR(int, 0x007B453C)     /* GetCampaignProgress(0x12) (C) */
-#define g_md2ProgressCamp14    GAME_VAR(int, 0x007B4544)     /* GetCampaignProgress(0x14) (D) */
 
 /* the click events of controls 0x722..0x736 (index = control - 0x720): type and wParam. The back button is 0x722. */
 struct MD2ClickEvent {
@@ -106,10 +100,10 @@ CStateMD2Campaigns::CStateMD2Campaigns(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD2::Current()->ShowStartScreen(MD2C_DLG, (int)(uintptr_t)MD2C_PROC);
     g_campaignMenu_7B44F0 = MD2C_INIT_TEXT_FIRST;
-    g_md2ProgressCamp11 = S4R_GetCampaignProgress(MD2C_CAMPAIGN_11);
-    g_md2ProgressCamp13 = S4R_GetCampaignProgress(MD2C_CAMPAIGN_13);
-    g_md2ProgressCamp12 = S4R_GetCampaignProgress(MD2C_CAMPAIGN_12);
-    g_md2ProgressCamp14 = S4R_GetCampaignProgress(MD2C_CAMPAIGN_14);
+    CStateMD2Campaigns::ProgressCamp11() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_11);
+    CStateMD2Campaigns::ProgressCamp13() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_13);
+    CStateMD2Campaigns::ProgressCamp12() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_12);
+    CStateMD2Campaigns::ProgressCamp14() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_14);
     Open();
 }
 
@@ -122,7 +116,7 @@ void CStateMD2Campaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(MD2C
 /* 0x4D7C20: a frame at most every 30 ms */
 bool CStateMD2Campaigns::Run()
 {
-    RenderMenu(g_md2CampRenderInit, g_md2CampLastRender);
+    RenderMenu(CStateMD2Campaigns::RenderInit(), CStateMD2Campaigns::LastRender());
     return true;
 }
 
@@ -156,7 +150,7 @@ void CStateMD2Campaigns::InitButtons()
 {
     if (resources::CTextManager::Current() == nullptr)
         return;
-    const int A = g_md2ProgressCamp11, B = g_md2ProgressCamp13, C = g_md2ProgressCamp12, D = g_md2ProgressCamp14;
+    const int A = CStateMD2Campaigns::ProgressCamp11(), B = CStateMD2Campaigns::ProgressCamp13(), C = CStateMD2Campaigns::ProgressCamp12(), D = CStateMD2Campaigns::ProgressCamp14();
     SetVisible(0x723, C >= 1 || B >= 1);
     SetVisible(0x72D, C >= 1 || B >= 1);
     SetVisible(0x73B, A >= 1);

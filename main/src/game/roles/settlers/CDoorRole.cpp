@@ -29,10 +29,8 @@ using game::simulation::CObjectList;
 /* the role id of the door (the value of slot 18) */
 
 /* the global that limits the settler's health (0x449A90 copies it, 0x449AE0 compares it as a dword; the owner is not known) */
-#define DOOR_LIMIT_GLOBAL     GAME_VAR(uint32_t, 0x0072C3E8)
 
 /* the global of slot 0 (-1 until the game sets it; the owner is not known) */
-#define DOOR_GLOBAL_VALUE     GAME_VAR(int, 0x006296F8)
 
 /* the settler flag bit set by the goal events (SETTLER_FLAG_HANDLED in RoleConstants.hpp) and the manager task of a door */
 #define DOOR_TICKS_MANAGER     0xF
@@ -64,7 +62,7 @@ void CDoorRole::Dump(msvc6::OStream &stream)
 /* 0x449A00 (thiscall, no arguments; ret 0) */
 int CDoorRole::GlobalValue()
 {
-    return DOOR_GLOBAL_VALUE;
+    return CDoorRole::StoredValue();
 }
 
 /* 0x4499F0 (thiscall, no arguments; ret 0) */
@@ -118,7 +116,7 @@ void CDoorRole::Assign(game::simulation::ObjectBase *settler)
         return;
     settlerId = settler->id;
     settler->Reregister();
-    settler->health = (uint8_t)DOOR_LIMIT_GLOBAL;
+    settler->health = (uint8_t)CDoorRole::StoredLimit();
 }
 
 /* 0x4499E0 (thiscall, two arguments: the settler, the event; ret 8) */
@@ -162,7 +160,7 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
     /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
     unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);
     if (count < entry[2]) {
-        if (count < DOOR_LIMIT_GLOBAL)
+        if (count < CDoorRole::StoredLimit())
             settler->health = (uint8_t)(settler->health + 1);
         settler->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }

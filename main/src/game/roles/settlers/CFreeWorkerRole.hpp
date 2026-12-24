@@ -21,6 +21,7 @@ namespace settlers {
 
 class CFreeWorkerRole : public ISettlerRole {
 public:
+    static int &StoredValue() { return GAME_VAR(int, 0x00629750); }
     /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30
        and +0x34 cleared (the last two are the floats that the load and the dump read, field30 and field34) */

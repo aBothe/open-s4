@@ -36,9 +36,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOTROJAN_TEXT_TITLE     0x7B
 #define AOTROJAN_CTRL_TITLE     0x6E
 #define AOTROJAN_CTRL_FIRST     0x5A    /* click table: 0x5A = back, 0x5B..0x66 = missions 0..11 */
-#define g_aoTrojanRenderInit    GAME_VAR(uint8_t, 0x007B43B0) /* bit 0: the last render time is set */
-#define g_aoTrojanLastRender    GAME_VAR(DWORD, 0x007B43B4)
-#define g_aoTrojanProgress      GAME_VAR(int, 0x007B4530)     /* GetCampaignProgress(AOTROJAN_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kTrojanTexts[] = {
     {0x5B, 0x4D},
@@ -91,7 +88,7 @@ CGameState *CC_CDECL CStateAOCampaignTrojan::Create(int unused) { return new CSt
 CStateAOCampaignTrojan::CStateAOCampaignTrojan(int)
 {
     *(void **)this = (void *)0x005D87A8;
-    g_aoTrojanProgress = aocampaign::EnterScreen(AOTROJAN_DIALOG, AOTROJAN_PROC, AOTROJAN_MENU_ID, AOTROJAN_CAMPAIGN);
+    CStateAOCampaignTrojan::Progress() = aocampaign::EnterScreen(AOTROJAN_DIALOG, AOTROJAN_PROC, AOTROJAN_MENU_ID, AOTROJAN_CAMPAIGN);
     Open();
 }
 
@@ -102,19 +99,19 @@ CStateAOCampaignTrojan::~CStateAOCampaignTrojan() { aocampaign::CloseScreen(AOTR
 void CStateAOCampaignTrojan::Open() { aocampaign::OpenScreen(AOTROJAN_DIALOG, AOTROJAN_PROC); }
 
 /* 0x4C0170: a frame at most every 30 ms */
-bool CStateAOCampaignTrojan::Run() { return aocampaign::RunFrame(g_aoTrojanRenderInit, g_aoTrojanLastRender); }
+bool CStateAOCampaignTrojan::Run() { return aocampaign::RunFrame(CStateAOCampaignTrojan::RenderInit(), CStateAOCampaignTrojan::LastRender()); }
 
 /* 0x4BFF70: 0x1F4F pushes the briefing of the mission wParam (for mission 0 the intro video first, when the video
  * setting ShowVideos is 1: STATE_VIDEO with param 8), 0x1F50 the Add-On campaigns menu; Esc sends 0x1F50 */
 bool CStateAOCampaignTrojan::HandleEvent(const CEvn_Event *ev) { return aocampaign::HandleEvent(ev, kTrojanLayout); }
 
 /* 0x531720: the title, the mission texts and the enabled mission buttons */
-void CStateAOCampaignTrojan::InitTexts() { aocampaign::InitTexts(kTrojanLayout, g_aoTrojanProgress); }
+void CStateAOCampaignTrojan::InitTexts() { aocampaign::InitTexts(kTrojanLayout, CStateAOCampaignTrojan::Progress()); }
 
 /* 0x531970: dialog 5 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignTrojan::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kTrojanLayout, g_aoTrojanProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kTrojanLayout, CStateAOCampaignTrojan::Progress());
 }
 
 }

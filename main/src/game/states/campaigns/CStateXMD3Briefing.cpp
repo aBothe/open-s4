@@ -72,9 +72,6 @@ using msvc6::MsvcWString;
 #define XMD3B_FILE_FLAGS         0x300100 /* FindFile flags of the Mission CD 3 map */
 #define XMD3B_CAMPAIGN_FIRST     0x15     /* campaigns 0x15..0x18 */
 #define XMD3B_CAMPAIGN_LAST      0x18
-#define g_xmd3BriefRenderInit    GAME_VAR(uint8_t, 0x007B8964)  /* bit 0: the last render time is set */
-#define g_xmd3BriefLastRender    GAME_VAR(DWORD, 0x007B8960)
-#define g_xmd3MapFormat          ((MsvcString *)0x007B8968)     /* four map file formats (filled by the original's static init) */
 
 /* the text ids of the Mission CD 3 campaigns: for each campaign four fields (subtitle, text, picture text, title), 4 missions.
    Field f of campaign k: 0x6535EC + 0x40 * k + 0x10 * f, one id per mission. */
@@ -103,7 +100,7 @@ static void PreloadMissionMap3(int campaign, int mission)
     ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
 
     char path[256];
-    crt_snprintf(path, 0xFF, g_xmd3MapFormat[campaign - XMD3B_CAMPAIGN_FIRST].CStr(), mission + 1);
+    crt_snprintf(path, 0xFF, CStateXMD3Briefing::MapFormat()[campaign - XMD3B_CAMPAIGN_FIRST].CStr(), mission + 1);
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
@@ -214,7 +211,7 @@ void CStateXMD3Briefing::Open() { engine::IGuiEngine::Current()->OpenDialog(XMD3
 /* 0x4DEFC0: the menu frame (at most every 30 ms) */
 bool CStateXMD3Briefing::Run()
 {
-    RenderMenu(g_xmd3BriefRenderInit, g_xmd3BriefLastRender);
+    RenderMenu(CStateXMD3Briefing::RenderInit(), CStateXMD3Briefing::LastRender());
     return true;
 }
 

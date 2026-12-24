@@ -31,7 +31,6 @@
 using game::simulation::ObjectFlags;
 
 /* game globals and original functions */
-#define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
 #define RESIDENCE_KIND       0xE
 
 /* 0x457F10 (thiscall on the settler manager; the x and y arguments by pointer, in and out, then the sector; ret 0xC; bool): finds
@@ -125,7 +124,7 @@ void CResidenceBuildingRole::Release()
 /* 0x4254F0 (thiscall, no arguments; ret 0) */
 int CResidenceBuildingRole::TypeId()
 {
-    return RESIDENCE_TYPE_ID;
+    return CResidenceBuildingRole::GlobalTypeId();
 }
 
 /* 0x4254E0 (thiscall, no arguments; ret 0) */

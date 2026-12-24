@@ -16,6 +16,7 @@
  * Init call is not reproduced: Init cannot throw (the same as CAIAgentAttack's constructor).
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -68,7 +69,7 @@ CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::DeletingDtor(uint32_t flags)
 /* 0x501CE0 (ret 0, thiscall): Init. The kind, valueA and valueE start at zero and valueB at -1. Without an owner the
    nextTime is zero. With an owner, the record P of the owner's player (AI_PLAYER_RECORD_TABLE + index * 0x17C) gives the
    factor at P+0x58, and one draw of the AI's generator adds the low byte of its seed's second word (bits 16 to 23) to
-   tick + factor * 840 (the tick is AI_GAME_TICK). The valueC and valueD fields are not set here. */
+   tick + factor * 840 (the tick is game::ai::CAIMain::GameTick()). The valueC and valueD fields are not set here. */
 void CAIAgentDarkTribeAttack::Init()
 {
     this->state = 0;
@@ -84,7 +85,7 @@ void CAIAgentDarkTribeAttack::Init()
     uint32_t *rec = *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
     uint32_t factor = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(rec) + AI_DT_ATTACK_RECORD_FACTOR);
     uint32_t draw = AIRandom().Next() & 0xFF;
-    this->nextTime = AI_GAME_TICK + factor * AI_PLAYER_TIME_FACTOR + draw;
+    this->nextTime = game::ai::CAIMain::GameTick() + factor * AI_PLAYER_TIME_FACTOR + draw;
 }
 
 /* 0x501BA0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original first runs Init (0x501CE0), then reads

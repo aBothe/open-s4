@@ -24,6 +24,8 @@ namespace game::ecosector {
 class CEcoSector {
 public:
     uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
+    /* the global class word itself (0x64FFF8; start-up stores it, ClassWord() reads it) */
+    static uint32_t &ClassWordGlobal() { return GAME_VAR(uint32_t, 0x0064FFF8); }
     int  FirstId(int slot);              /* 0x49a7c0 */
     void Push(int slot, unsigned id);    /* 0x49a730: put object id at the front of the slot */
     /* 0x49A790 (thiscall, two arguments: the slot and the id; ret 8): Push(slot, id), then the word of the slot in the table at +0x24

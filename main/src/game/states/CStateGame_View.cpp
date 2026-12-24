@@ -30,7 +30,6 @@ using ::game::states::game::CStateGame;
 using engine::IGfxEngine;
 
 
-#define g_savedCursor     GAME_VAR(int, 0x007B4590)
 
 /* the zoom step: 5 * 5 * 5 * 5 * 32 per unit */
 #define ZOOM_STEP 20000
@@ -200,12 +199,12 @@ uint8_t CStateGame::TogglePause()
     NoTicks()     = pause;
     *((uint8_t *)this + 0x48) = !flag2;
     if (pause) {
-        g_savedCursor = engine::IGfxEngine::Current()->GetCursorShape();
+        CStateGame::SavedCursor() = engine::IGfxEngine::Current()->GetCursorShape();
         engine::IGfxEngine::Current()->SetCursorShape(true, 0x1F);
         engine::IGuiEngine::Current()->EnableEventInput(false);
     } else {
         engine::IGuiEngine::Current()->EnableEventInput(true);
-        engine::IGfxEngine::Current()->SetCursorShape(true, g_savedCursor);
+        engine::IGfxEngine::Current()->SetCursorShape(true, CStateGame::SavedCursor());
     }
     return NoTicks();
 }

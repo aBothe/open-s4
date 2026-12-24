@@ -67,16 +67,11 @@ struct SoundFxEntry { unsigned first, count, unused; };
 }
 #define g_soundFx          ((const SoundFxEntry *)0x005F47A0)
 #define SOUND_FX_COUNT     0x6D
-#define g_soundNames       ((const char *const *)0x005F23B4) /* {name, id} per sound id: "SOUND_NO_SOUND", ... */
-#define g_expectedSamples1 GAME_VAR(int, 0x005F4CB0)          /* 300 + 1 samples expected in snd\0.sil */
-#define g_expectedSamples2 GAME_VAR(int, 0x005F4CB4)
 #define kVolumeScale       ((const float *)0x005F4CC0)        /* 1e-6: the product of four 0..100 factors */
 #define kPercent           ((const float *)0x005F4CBC)        /* 0.01 */
 #define kZoomBase          ((const float *)0x005F4CC4)        /* 20.0 */
 
-/* music: the playlist handle StartPlaylist returned (-1 at start) and the names of the six playlists */
-#define g_musicHandle      GAME_VAR(unsigned, 0x0065D830)
-#define g_playlistNames    ((const char *const *)0x0065D7A0) /* SETTLE, FIGHT, SEA, DARK, STARTMENU, CREDITS */
+/* music: the names of the six playlists */
 
 /* the six ambient sounds of Update: a bit of the map sector's ambient flags (low byte of the dword),
    the sound id, and the sample playing */
@@ -115,7 +110,7 @@ static int MulFtol(int v, const float *k)
 }
 
 /* 0x4F31E0: name of a sound id */
-static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? g_soundNames[id * 2] : "<INVALID>"; }
+static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? CSoundManager::SoundNames()[id * 2] : "<INVALID>"; }
 
 /* s += text, through a temporary (the original appends in place; the result is the same) */
 static void StrAppend(MsvcString *s, const char *text)
@@ -241,9 +236,9 @@ bool CSoundManager::OpenSoundFiles()
     }
     unsigned size = S4R_CFileEx_GetSize(&sil);
     m_sampleCount = (size - 0x14) >> 2;
-    if (m_sampleCount != (unsigned)(g_expectedSamples1 + g_expectedSamples2))
+    if (m_sampleCount != (unsigned)(CSoundManager::ExpectedSamples1() + CSoundManager::ExpectedSamples2()))
         S4R_Trace("CSoundManager::OpenSoundFiles : Number of items differs read %d expected %d", m_sampleCount,
-                  g_expectedSamples1 + g_expectedSamples2);
+                  CSoundManager::ExpectedSamples1() + CSoundManager::ExpectedSamples2());
     /* bug of the original kept: `size` bytes are read into a buffer of size & ~3 */
     m_silData = util::NewBytes<uint32_t>(size & ~3u);
     S4R_CFileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
@@ -471,7 +466,7 @@ unsigned CSoundManager::PlayMusic(int race, int start, const char *dir)
     if (!engine::ISoundEngine::Current())
         return 0;
     if (m_race == race)
-        return g_musicHandle;
+        return CSoundManager::MusicHandle();
     if (dir && race < 0) {
         if (!LoadDirPlaylist(dir))
             return 0;
@@ -480,8 +475,8 @@ unsigned CSoundManager::PlayMusic(int race, int start, const char *dir)
         return 0;
     }
     m_race        = race;
-    g_musicHandle = engine::ISoundEngine::Current()->StartPlaylist(start, m_musicLevel);
-    return g_musicHandle;
+    CSoundManager::MusicHandle() = engine::ISoundEngine::Current()->StartPlaylist(start, m_musicLevel);
+    return CSoundManager::MusicHandle();
 }
 
 /* 0x4F38B0 */
@@ -587,7 +582,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
     tmp.Free();
     for (int list = 0; list < 6; list++) {
         MSVCP60_Concat(&tmp2, &sectionBase, "_");
-        MSVCP60_Concat(&tmp, &tmp2, g_playlistNames[list]);
+        MSVCP60_Concat(&tmp, &tmp2, CSoundManager::PlaylistNames()[list]);
         section.Assign(tmp);
         tmp.Free();
         tmp2.Free();

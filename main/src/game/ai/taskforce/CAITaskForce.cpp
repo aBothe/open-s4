@@ -15,6 +15,7 @@
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
 #include "game/simulation/CObjectList.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
@@ -263,7 +264,7 @@ void CAITaskForce::Delete() {
 void CAITaskForce::SetState(uint32_t v) {
     if (static_cast<uint32_t>(state) != v) {
         state = static_cast<uint8_t>(v);
-        stateStamp = AI_GAME_TICK;
+        stateStamp = game::ai::CAIMain::GameTick();
     }
 }
 
@@ -302,7 +303,7 @@ void CAITaskForce::SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits) {
     flags = (flags & 0xF3FF000Fu) | (kind << 4) | bits;
     objectDword = 0;
     objectId = id;
-    flagsStamp = AI_GAME_TICK;
+    flagsStamp = game::ai::CAIMain::GameTick();
 }
 
 /* 0x514A30 (thiscall, two stack arguments, ret 8): the first member's id gives its packed position; the x (low word) goes to

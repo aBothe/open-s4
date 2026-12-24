@@ -26,6 +26,7 @@ namespace buildings {
 
 class CMilitaryBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x006291E4); } /* the role's type id (slot 0) */
     /* one entry of the table of the garrison images (0x628E60): 5 entries for each race and building type */
     struct GarrisonImage {
         uint32_t id;    /* the resource id, 0 ends the list */

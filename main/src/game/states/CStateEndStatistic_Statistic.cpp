@@ -17,28 +17,11 @@ using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
 
 #define ES_DIALOG          0x0D
-#define ES_OBJ_65D6D0      GAME_VAR(void *, 0x0065D6D0)
-#define ES_FIRST_HIDDEN    GAME_VAR(int, 0x007936AC)   /* subtracted from the player count: the rows shown */
 #define ES_PERCENT         (reinterpret_cast<const char *>(0x0066149C)) /* "%" */
-#define g_esStrengthPage   GAME_VAR(uint8_t, 0x00A161B2) /* set by the 0xA18 / 0xA19 buttons */
 
 /* control ids of the eight rows, indexed by player - 1 */
 #define ES_CTRL(address)   (reinterpret_cast<const int *>(address))
-#define ES_NAME            ES_CTRL(0x005FE834)
-#define ES_COLOR           ES_CTRL(0x005FE854)
-#define ES_TEAM            ES_CTRL(0x005FE874)
-#define ES_RACE            ES_CTRL(0x005FE894)
-#define ES_WINNER          ES_CTRL(0x005FE8B4)
-#define ES_COLUMN0         ES_CTRL(0x005FE720)
-#define ES_COLUMN1         ES_CTRL(0x005FE740)
-#define ES_COLUMN2         ES_CTRL(0x005FE760)
-#define ES_COLUMN3         ES_CTRL(0x005FE780)
-#define ES_COLUMN4         ES_CTRL(0x005FE7A0)
-#define ES_SCORE           ES_CTRL(0x005FE7C0)
 /* image ids, indexed by the value */
-#define ES_COLOR_IMAGE     ES_CTRL(0x005FE7E0)
-#define ES_TEAM_IMAGE      ES_CTRL(0x005FE7FC)
-#define ES_RACE_IMAGE      ES_CTRL(0x005FE820)
 
 #define ES_Stat8FD0        ((int (CC_THISCALL *)(void *, int, int))0x004B8FD0)
 #define ES_Stat9260        ((int (CC_THISCALL *)(void *, int))0x004B9260)
@@ -97,7 +80,7 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
 {
     char *buffer = static_cast<char *>(game_new(0x10));
     CEndStatistic &stats = CEndStatistic::Instance();
-    if (g_esStrengthPage != 0) {
+    if (CStateEndStatistic::StrengthPage() != 0) {
         Gui()->SetTooltipID(ES_DIALOG, 0xA67, 0x367, 0);
         Gui()->SetTooltipID(ES_DIALOG, 0xA68, 0x362, 0);
         Gui()->SetTooltipID(ES_DIALOG, 0xA69, 0x364, 0);
@@ -131,17 +114,17 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
         }
 
         for (int player = 1; player <= 8; ++player) {
-            const int hidden = ES_FIRST_HIDDEN;
+            const int hidden = CStateEndStatistic::FirstHidden();
             if (player > stats.NumPlayers() - hidden)
                 continue;
             const int row = player - 1;
-            Gui()->SetText(ES_DIALOG, ES_COLUMN0[row], Number(ES_Stat9260(&stats, player), buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN1[row], Number((int)stats.PlayerKind1ByAttackerTotal(player), buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN2[row], Percent(RatioRecord(stats, player)[1], buffer));
-            Gui()->SetFontTemplate(ES_DIALOG, ES_SCORE[row], scores[row] != best ? 1 : 0);
-            Gui()->SetText(ES_DIALOG, ES_SCORE[row], Number(scores[row], buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN3[row], Percent(RatioRecord(stats, player)[0], buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN4[row], Number(ES_StatA1C0(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number(ES_Stat9260(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerKind1ByAttackerTotal(player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], Percent(RatioRecord(stats, player)[1], buffer));
+            Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], scores[row] != best ? 1 : 0);
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number(scores[row], buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Percent(RatioRecord(stats, player)[0], buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number(ES_StatA1C0(&stats, player), buffer));
         }
     } else {
         Gui()->SetTooltipID(ES_DIALOG, 0xA67, 0x35C, 0);
@@ -158,19 +141,19 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
         Gui()->SetImages(ES_DIALOG, 0xA6C, 0xEE, 0);
 
         for (int player = 1; player <= 8; ++player) {
-            const int hidden = ES_FIRST_HIDDEN;
+            const int hidden = CStateEndStatistic::FirstHidden();
             if (player > stats.NumPlayers() - hidden)
                 continue;
             const int row = player - 1;
-            Gui()->SetText(ES_DIALOG, ES_COLUMN0[row], Number((int)stats.PlayerWord220(player), buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN1[row], Number((int)stats.PlayerWord760(player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number((int)stats.PlayerWord220(player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerWord760(player), buffer));
             char *text = ES_itoa((int)stats.PlayerMaxDisplayStrength(player), buffer, 10);
             strcat(text, ES_PERCENT);
-            Gui()->SetText(ES_DIALOG, ES_COLUMN2[row], text);
-            Gui()->SetFontTemplate(ES_DIALOG, ES_SCORE[row], 3);
-            Gui()->SetText(ES_DIALOG, ES_SCORE[row], Number((int)stats.PlayerWord1068(player), buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN3[row], Number(ES_StatA1F0(&stats, player), buffer));
-            Gui()->SetText(ES_DIALOG, ES_COLUMN4[row], Number(ES_StatA230(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], text);
+            Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], 3);
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number((int)stats.PlayerWord1068(player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Number(ES_StatA1F0(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number(ES_StatA230(&stats, player), buffer));
         }
     }
     game_delete(buffer);
@@ -221,48 +204,48 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
         map[0] = 0;
     }
     Gui()->SetText(ES_DIALOG, 0xA65, map);
-    void *object = ES_OBJ_65D6D0;
+    void *object = CStateEndStatistic::Obj65D6D0();
     if (!((bool (CC_THISCALL *)(void *, const char *, void *))VFUNC(object, 9))(object, map, nullptr))
         Gui()->SetControlVisibility(ES_DIALOG, 0xA71, false);
 
     for (int player = 1; player <= 8; ++player) {
         const int row = player - 1;
-        const int hidden = ES_FIRST_HIDDEN;
+        const int hidden = CStateEndStatistic::FirstHidden();
         if (player > stats.NumPlayers() - hidden) {
-            Gui()->SetControlVisibility(ES_DIALOG, ES_NAME[row], false);
-            Gui()->SetControlVisibility(ES_DIALOG, ES_COLOR[row], false);
-            Gui()->SetControlVisibility(ES_DIALOG, ES_RACE[row], false);
-            Gui()->SetControlVisibility(ES_DIALOG, ES_TEAM[row], false);
-            Gui()->SetControlVisibility(ES_DIALOG, ES_WINNER[row], false);
+            Gui()->SetControlVisibility(ES_DIALOG, CStateEndStatistic::Name()[row], false);
+            Gui()->SetControlVisibility(ES_DIALOG, CStateEndStatistic::Color()[row], false);
+            Gui()->SetControlVisibility(ES_DIALOG, CStateEndStatistic::Race()[row], false);
+            Gui()->SetControlVisibility(ES_DIALOG, CStateEndStatistic::Team()[row], false);
+            Gui()->SetControlVisibility(ES_DIALOG, CStateEndStatistic::Winner()[row], false);
             continue;
         }
-        Gui()->SetTooltipID(ES_DIALOG, ES_NAME[row], 0x368, 0);
-        Gui()->SetTooltipID(ES_DIALOG, ES_COLOR[row], 0x355, 0);
-        Gui()->SetTooltipID(ES_DIALOG, ES_RACE[row], 0x369, 0);
-        Gui()->SetTooltipID(ES_DIALOG, ES_TEAM[row], 0x36A, 0);
+        Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Name()[row], 0x368, 0);
+        Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Color()[row], 0x355, 0);
+        Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Race()[row], 0x369, 0);
+        Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Team()[row], 0x36A, 0);
 
         msvc6::MsvcWString name;
         stats.PlayerName(&name, player);
         char *narrow = static_cast<char *>(game_new(name.len + 1));
         ES_wcstombs(narrow, name.CStr(), name.len);
         narrow[name.len] = 0;
-        Gui()->SetText(ES_DIALOG, ES_NAME[row], narrow);
+        Gui()->SetText(ES_DIALOG, CStateEndStatistic::Name()[row], narrow);
         game_delete(narrow);
 
-        Gui()->SetImages(ES_DIALOG, ES_COLOR[row], ES_COLOR_IMAGE[stats.Color(player)], 0);
-        Gui()->SetImages(ES_DIALOG, ES_RACE[row], ES_RACE_IMAGE[stats.Race(player)], 0);
-        Gui()->SetImages(ES_DIALOG, ES_TEAM[row], ES_TEAM_IMAGE[stats.Team(player)], 0);
+        Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Color()[row], CStateEndStatistic::ColorImage()[stats.Color(player)], 0);
+        Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Race()[row], CStateEndStatistic::RaceImage()[stats.Race(player)], 0);
+        Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Team()[row], CStateEndStatistic::TeamImage()[stats.Team(player)], 0);
         if (!stats.HasGameInfo()) {
-            Gui()->SetImages(ES_DIALOG, ES_WINNER[row], 0xFB, 0);
-            Gui()->SetTooltipID(ES_DIALOG, ES_WINNER[row], 0x35E, 0);
+            Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Winner()[row], 0xFB, 0);
+            Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Winner()[row], 0x35E, 0);
         } else {
             const int team = stats.Team(player);
             if (team == stats.GameInfo()) {
-                Gui()->SetImages(ES_DIALOG, ES_WINNER[row], 0xFD, 0);
-                Gui()->SetTooltipID(ES_DIALOG, ES_WINNER[row], 0x36C, 0);
+                Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Winner()[row], 0xFD, 0);
+                Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Winner()[row], 0x36C, 0);
             } else {
-                Gui()->SetImages(ES_DIALOG, ES_WINNER[row], 0xFC, 0);
-                Gui()->SetTooltipID(ES_DIALOG, ES_WINNER[row], 0x35F, 0);
+                Gui()->SetImages(ES_DIALOG, CStateEndStatistic::Winner()[row], 0xFC, 0);
+                Gui()->SetTooltipID(ES_DIALOG, CStateEndStatistic::Winner()[row], 0x35F, 0);
             }
         }
         name.Free(); /* the inline release of a wide string: the count byte before the buffer, the block at ptr - 2 */

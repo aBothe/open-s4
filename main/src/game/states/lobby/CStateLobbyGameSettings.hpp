@@ -18,6 +18,14 @@
 namespace game::states::lobby {
 class CStateLobbyGameSettings : public ::game::states::CGameState {
 public:
+
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B76CE); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B76C8); }
+    static uint8_t &LastCode() { return GAME_VAR(uint8_t, 0x007B76C1); }
+    static uint8_t &SkipApply() { return GAME_VAR(uint8_t, 0x007B7673); }
+    static uint8_t &ApplyOnDtor() { return GAME_VAR(uint8_t, 0x007B76C0); }
+    static uint8_t &CodeFlag() { return GAME_VAR(uint8_t, 0x007B76C4); } /* set by CodeStep (its name is not known) */
+
     static constexpr int GS_DIRTY_COUNT = 8;   /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
     static constexpr int GS_RECORD_COUNT = 8;  /* the player records at +0x004 (one per settings player slot) */
 
@@ -64,8 +72,8 @@ public:
     void ClearTexts();
 
     /* 0x57d300 (cdecl, no arguments; ret 0): the redraw step. When the current state is a settings screen (RTTI cast by
-     * __RTDynamicCast, 0x5B03B0), its vtable slot 3 runs with 1. Then, when the GUI sound object at 0xA31BF8 has its flag byte
-     * +8 set, the event 0x403 with 0 is appended to the list at its +0xC (0x59BB90, not rebuilt). */
+     * __RTDynamicCast, 0x5B03B0), its vtable slot 3 runs with 1. Then, when the CGameHost (0xA31BF8) is the host,
+     * the event 0x403 with 0 goes to its sendTarget (0x59BB90, not rebuilt). */
     static void CC_CDECL RedrawStep();
 
     /* 0x4ce440 (cdecl, no arguments; ret 0): the code step of Run. In a network game (+0x290 == 2) with +0x294 set, the flag at

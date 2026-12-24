@@ -12,6 +12,11 @@
 namespace game::states::addons {
 class CStateMDCampaignRoman : public CGameState {
 public:
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8836); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8838); }
+    static int &Progress() { return GAME_VAR(int, 0x007B4508); } /* GetCampaignProgress(5) when the screen opens */
+
     explicit CStateMDCampaignRoman(int unused);              /* 0x4d9a40 (the factory passes one unused int) */
     ~CStateMDCampaignRoman() override;                       /* 0x4d9af0 (deleting: 0x4d9ad0) */
     bool Run() override;                                     /* 0x4d9ca0 */

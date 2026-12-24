@@ -31,8 +31,6 @@ using ::game::states::lobby::CStateLobbyLoadMP;
 using ::game::states::lobby::RunFrame;
 
 #define LM_VTABLE       ((void *)0x005D9554)
-#define g_lmFrameInit   GAME_VAR(uint8_t, 0x007B76D4) /* bit 0: the last render time is set (its own pair, not GameSettings') */
-#define g_lmLastRender  GAME_VAR(DWORD, 0x007B76D8)
 
 /* boundary: the GameSettings body (0x4CD690, ret 0), entered by the body of the LoadMP dtor with its ECX */
 #define NET_GAME_TICK   ((void (CC_THISCALL *)(void *))0x0057C860) /* ret 0: CNetGame's per-frame poll */
@@ -141,7 +139,7 @@ CStateLobbyLoadMP *CStateLobbyLoadMP::Construct(int unused)
  * session exists. Always returns true. No settings check (that is GameSettings' Run). */
 bool CStateLobbyLoadMP::Run()
 {
-    RunFrame(g_lmFrameInit, g_lmLastRender);
+    RunFrame(CStateLobbyLoadMP::FrameInit(), CStateLobbyLoadMP::LastRender());
     if (::game::net::CNetGame::Current() != nullptr)
         NET_GAME_TICK(::game::net::CNetGame::Current());
     return true;

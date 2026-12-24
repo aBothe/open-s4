@@ -22,6 +22,11 @@ namespace settlers {
 
 class CShamanRole : public ISettlerRole {
 public:
+    static int &GoalStepA() { return GAME_VAR(int, 0x00731DA8); } /* subtracted from the goal state for the tag 2 (meaning not known) */
+    static int &GoalStepB() { return GAME_VAR(int, 0x00731DB8); } /* subtracted from the goal state for the tag 7 (meaning not known) */
+    static int &InitValue6C() { return GAME_VAR(int, 0x00731DD8); } /* copied to +0x6C by the constructor; meaning not known */
+    static void *Manager() { return GAME_VAR(void *, 0x0065FE28); } /* the manager of the goal positions (vtable slot 3) */
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BEC4); } /* the role's type id (slot 0) */
     /* 0x459AF0 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the original 0x45B200 (the base
        part), stores both vtables (0x5C93A8 at +0x00, 0x5C9390 at +0x30) and sets +0x64, +0x68, +0x70 to 0 and +0x6C to
        the global at 0x731DD8 */

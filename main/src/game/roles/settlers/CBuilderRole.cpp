@@ -38,7 +38,6 @@ using game::simulation::CObjectList;
 #define BUILDER_TI_MANAGER_SRC    ((const void *)0x00627AE0)
 #define BUILDER_TI_MANAGER_DST    ((const void *)0x00628928)
 
-#define BUILDER_TYPE_ID  GAME_VAR(int, 0x0062947C)   /* the role's type id (slot 0) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
@@ -83,7 +82,7 @@ CBuilderRole *CBuilderRole::ScalarDeleting(unsigned flags)
 /* 0x444B30 (thiscall, no arguments; ret 0) */
 int CBuilderRole::TypeId()
 {
-    return BUILDER_TYPE_ID;
+    return CBuilderRole::GlobalTypeId();
 }
 
 /* 0x444B20 (thiscall, no arguments; ret 0) */

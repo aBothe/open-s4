@@ -62,10 +62,6 @@ using msvc6::MsvcWString;
 #define MD_MAP_FORMAT_COUNT      6
 /* the scrolling text of dialog 5 is a second CTextScroller (not the single player's at 0xA0A548): the static initializer
    0x545170 sets it up with the body control 0x74D and the wrap control 0x753 */
-#define g_mdBriefRenderInit      GAME_VAR(uint8_t, 0x007B87C4)  /* bit 0: the last render time is set */
-#define g_mdBriefLastRender      GAME_VAR(DWORD, 0x007B87C0)
-#define g_mdMapFormat            ((MsvcString *)0x007B87C8)      /* six strings of 0x10 bytes: the map file formats */
-#define g_mdBriefingImages       ((const int *)0x005FF294)       /* [5 * (campaign - 5) + mission] */
 
 /* the map file format of each campaign (index campaign - 5), built by the static initializer */
 static const char *const kMdMapFormats[MD_MAP_FORMAT_COUNT] = {
@@ -136,7 +132,7 @@ bool CStateMDBriefing::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(
 /* 0x4D8B90: the menu frame (at most every 30 ms) */
 bool CStateMDBriefing::Run()
 {
-    RenderMenu(g_mdBriefRenderInit, g_mdBriefLastRender);
+    RenderMenu(CStateMDBriefing::RenderInit(), CStateMDBriefing::LastRender());
     return true;
 }
 
@@ -173,8 +169,8 @@ void CC_CDECL CStateMDBriefing::InitMapFormats()
 {
     for (int i = 0; i < MD_MAP_FORMAT_COUNT; i++) {
         /* the allocator byte of each string is the high byte of ECX on entry in the original: a CRT register, unused */
-        g_mdMapFormat[i].InitEmpty();
-        g_mdMapFormat[i].Assign(kMdMapFormats[i]);
+        CStateMDBriefing::MapFormat()[i].InitEmpty();
+        CStateMDBriefing::MapFormat()[i].Assign(kMdMapFormats[i]);
     }
 }
 
@@ -185,7 +181,7 @@ void CC_CDECL CStateMDBriefing::RegisterDestroyMapFormats() { game_atexit(&CStat
 void CC_CDECL CStateMDBriefing::DestroyMapFormats()
 {
     for (int i = 0; i < MD_MAP_FORMAT_COUNT; i++)
-        g_mdMapFormat[i].Free();
+        CStateMDBriefing::MapFormat()[i].Free();
 }
 
 /* 0x4D7D90: the CRT static initializer: the map formats, then their destructor is registered */
@@ -283,7 +279,7 @@ static void StartMissionMap(int campaign, int mission)
     ::game::CGameSettings::Current() = mem ? new (mem) CGameSettings : NULL;
 
     char path[256];
-    crt_snprintf(path, 0xFF, g_mdMapFormat[campaign - 5].CStr(), mission + 1);
+    crt_snprintf(path, 0xFF, CStateMDBriefing::MapFormat()[campaign - 5].CStr(), mission + 1);
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
@@ -348,7 +344,7 @@ void CC_CDECL CStateMDBriefing::InitDialog()
     engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_SUBTITLE, ::game::states::campaigns::CStateBriefing::SubtitleText().CStr());
     engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, false);
     engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE_HIDDEN, false);
-    int image = g_mdBriefingImages[5 * (g_briefingCampaign - 5) + g_briefingMission];
+    int image = CStateMDBriefing::BriefingImages()[5 * (g_briefingCampaign - 5) + g_briefingMission];
     engine::IGuiEngine::Current()->SetImages(MD_BRIEFING_DLG, MD_CTRL_IMAGE, image, 0);
     engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
 }

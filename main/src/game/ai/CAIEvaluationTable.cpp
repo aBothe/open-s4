@@ -10,8 +10,8 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AILog.hpp"
+#include "game/PlayerTeams.hpp"
 
-#define g_aiPlayerCount  GAME_VAR(int, 0x008076D0)  /* the number of players; the loop runs 1..count */
 #define AI_EVAL_TICK_FORMAT ((const char *)0x0065ED70)  /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
 #define AI_EVAL_GOODS_FORMAT ((const char *)0x0065EE2C)  /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
 #define AI_EVAL_MILUNITS_FORMAT ((const char *)0x0065EE60)  /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
@@ -69,7 +69,7 @@ void CAIEvaluationTable::Reset()
    The original reads the game type after the ring write; the same order here. */
 void CAIEvaluationTable::Entry::Evaluate(uint32_t player)
 {
-    values[0] = GAME_VAR(uint32_t, 0x007D8950);
+    values[0] = CAIMain::GameTick();
     const uint32_t tick = values[0];
     const util::CRandom &random = game::CGameType::Current()->random;
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
@@ -249,7 +249,7 @@ void CAIEvaluationTable::Entry::EvaluateMilBuildings(uint32_t player)
 void CAIEvaluationTable::EvaluateAll()
 {
     Reset();
-    int count = g_aiPlayerCount;
+    int count = game::PlayerTeams::HighestPlayer();
     for (int player = 1; player <= count; player++)
         entries[player].Evaluate(player);
 }

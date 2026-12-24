@@ -30,6 +30,7 @@ namespace buildings {
 
 class CFarmBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AAC); } /* the role's type id (slot 0) */
     /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);

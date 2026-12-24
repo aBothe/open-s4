@@ -24,6 +24,10 @@ public:
     static CAIMain &Instance() { return GAME_VAR(CAIMain, 0x007D8FE0); }
     /* g_pAI at 0x65F01C: the pointer to the AI manager (equal to &Instance() at start-up) */
     static CAIMain *&Current() { return GAME_VAR(CAIMain *, 0x0065F01C); }
+    /* the game tick of the AI (0x7D8950; the tick value every agent compares its times with; set by SetTickValue, cleared by the part globals) */
+    static uint32_t &GameTick() { return GAME_VAR(uint32_t, 0x007D8950); }
+    /* the value written by the save after the version (0x7D8940; read by the load, not traced) */
+    static uint32_t &SaveValue() { return GAME_VAR(uint32_t, 0x007D8940); }
 
     /* the AI manager's own methods; the S4R_ hook entries below are thunks to them */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */

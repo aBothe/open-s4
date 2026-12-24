@@ -17,7 +17,6 @@
 using game::simulation::CObjectList;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
-#define BUILDINGSITE_TYPE_ID GAME_VAR(int, 0x00627700)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
 /* the pile's virtual slot 15 is ObjectBase::ReturnZero15 (0x40D6F0, ret 0) */
@@ -32,7 +31,7 @@ namespace piles {
 /* 0x4196D0 (thiscall, no arguments; ret 0) */
 int CBuildingSitePileRole::TypeId()
 {
-    return BUILDINGSITE_TYPE_ID;
+    return CBuildingSitePileRole::GlobalTypeId();
 }
 
 /* 0x4197A0 (thiscall, one argument: the pile, read from the stack; ret 8; the second argument is not read) */

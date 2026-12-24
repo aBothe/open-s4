@@ -24,8 +24,6 @@ using ::game::states::menus::CStateEcoStatistic;
 #define EcoStatisticDialogProc ((GuiDialogProc)0x00542C60) /* original */
 #define CMD_ECO_ESC            0x5D /* what Esc as key 0x0B sends; no case of this state handles it */
 #define CMD_ECO_CLOSE          0x77 /* Esc as key 0x0D; the state list goes on */
-#define g_ecoRenderInit        GAME_VAR(uint8_t, 0x007B457C) /* bit 0: the last render time is set */
-#define g_ecoLastRender        GAME_VAR(DWORD, 0x007B4578)
 
 /* 0x4C3780 */
 CGameState *CC_CDECL CStateEcoStatistic::Create(int param) { return new CStateEcoStatistic(param); }
@@ -55,13 +53,13 @@ bool CStateEcoStatistic::CreateGui(void *guiSet)
 /* 0x4C39F0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateEcoStatistic::Run()
 {
-    if (!(g_ecoRenderInit & 1)) {
-        g_ecoRenderInit |= 1;
-        g_ecoLastRender = timeGetTime();
+    if (!(CStateEcoStatistic::RenderInit() & 1)) {
+        CStateEcoStatistic::RenderInit() |= 1;
+        CStateEcoStatistic::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_ecoLastRender + 30 < now) {
-        g_ecoLastRender = timeGetTime();
+    if (CStateEcoStatistic::LastRender() + 30 < now) {
+        CStateEcoStatistic::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();

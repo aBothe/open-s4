@@ -18,6 +18,10 @@
 namespace game::states::lobby {
 class CStateLobbyLoadMP : public CStateLobbyGameSettings {
 public:
+
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B76D4); } /* bit 0: the last render time is set (its own pair, not GameSettings') */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B76D8); }
+
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4d1120 */
     bool Run() override;                     /* 0x4d1280 */
     /* 0x4d1180 (thiscall, one stack argument: the int; ret 4; returns this): the ctor (the SEH frame is not reproduced) */

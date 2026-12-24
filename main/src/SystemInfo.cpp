@@ -13,6 +13,7 @@
  */
 #include "s4.h"
 #include "util/MessageBox.hpp"
+#include "CpuProbe.hpp"
 
 using msvc6::MsvcString;
 
@@ -27,11 +28,6 @@ using msvc6::MsvcString;
 #define g_sysInfo_totalPage     GAME_VAR(DWORD, 0x007B8B0C)     /* MEMORYSTATUS.dwTotalPageFile (traced as "virtual") */
 #define g_sysInfo_freePhys      GAME_VAR(DWORD, 0x007B8B10)     /* MEMORYSTATUS.dwAvailPhys */
 #define g_sysInfo_freePage      GAME_VAR(DWORD, 0x007B8B14)     /* MEMORYSTATUS.dwAvailPageFile (traced as "virtual") */
-#define g_cpuNotIntel           GAME_VAR(DWORD, 0x007B8B34)     /* set when the vendor is not "GenuineIntel" */
-#define g_cpuStepping           GAME_VAR(uint8_t, 0x007B8B38)   /* CPUID(1) stepping (low 4 bits) */
-#define g_cpuModel              GAME_VAR(uint8_t, 0x007B8B39)   /* CPUID(1) model */
-#define g_cpuVendor             ((char *)0x0065401C)            /* 12 bytes: CPUID(0) ebx, edx, ecx */
-#define g_cpuFamily             GAME_VAR(uint16_t, 0x0065403A)  /* CPUID(1) family */
 #define g_osNameTable           ((MsvcString *)0x007B8A28)      /* std::string names of the OS types, 16 bytes each */
 
 /* 0x4e36f0 - the CPUID instruction exists: EFLAGS bit 21 can be changed */
@@ -63,7 +59,7 @@ static void S4R_Cpuid(uint32_t leaf, uint32_t r[4])
                          : "a"(leaf));
 }
 
-/* 0x4e3520 - vendor string into g_cpuVendor (and g_cpuNotIntel), returns EDX of CPUID(1), or 0 without CPUID */
+/* 0x4e3520 - vendor string into CpuProbe::Vendor() (and CpuProbe::NotIntel()), returns EDX of CPUID(1), or 0 without CPUID */
 uint32_t CC_CDECL S4R_CpuFeatures()
 {
     if (!S4R_CpuidSupported())
@@ -71,13 +67,13 @@ uint32_t CC_CDECL S4R_CpuFeatures()
 
     uint32_t r[4];
     S4R_Cpuid(0, r);
-    *(uint32_t *)(g_cpuVendor + 0) = r[1];  /* ebx */
-    *(uint32_t *)(g_cpuVendor + 4) = r[2];  /* edx */
-    *(uint32_t *)(g_cpuVendor + 8) = r[3];  /* ecx */
+    *(uint32_t *)(CpuProbe::Vendor() + 0) = r[1];  /* ebx */
+    *(uint32_t *)(CpuProbe::Vendor() + 4) = r[2];  /* edx */
+    *(uint32_t *)(CpuProbe::Vendor() + 8) = r[3];  /* ecx */
     static const char kGenuineIntel[] = "GenuineIntel";
     for (int i = 0; i < 12; i++) {
-        if (g_cpuVendor[i] != kGenuineIntel[i])
-            g_cpuNotIntel = 1;
+        if (CpuProbe::Vendor()[i] != kGenuineIntel[i])
+            CpuProbe::NotIntel() = 1;
     }
 
     S4R_Cpuid(1, r);
@@ -198,10 +194,10 @@ void CC_CDECL S4R_TraceSystemInfo()
     BBSupportTracePrintF(1, "=====================================================================");
     BBSupportTracePrintF(1, "SYSTEM INFORMATION");
     BBSupportTracePrintF(1, "---------------------------------------------------------------------");
-    BBSupportTracePrintF(1, "CPU Vendor: %s", g_cpuVendor);
-    BBSupportTracePrintF(1, "CPU Family: %d", (int)g_cpuFamily);
-    BBSupportTracePrintF(1, "CPU Model : %d", (int)g_cpuModel);
-    BBSupportTracePrintF(1, "CPU Steppg: %d", (int)g_cpuStepping);
+    BBSupportTracePrintF(1, "CPU Vendor: %s", CpuProbe::Vendor());
+    BBSupportTracePrintF(1, "CPU Family: %d", (int)CpuProbe::Family());
+    BBSupportTracePrintF(1, "CPU Model : %d", (int)CpuProbe::Model());
+    BBSupportTracePrintF(1, "CPU Steppg: %d", (int)CpuProbe::Stepping());
     BBSupportTracePrintF(1, "# of CPUs : %d", (int)g_sysInfo_numCPUs);
     BBSupportTracePrintF(1, "CPU Speed : %d", (int)g_sysInfo_cpuSpeed);
     BBSupportTracePrintF(1, "MMX Ext.  : %s", g_sysInfo_hasMMX ? "Yes" : "No");

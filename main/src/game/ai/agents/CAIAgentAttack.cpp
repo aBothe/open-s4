@@ -15,6 +15,7 @@
  * are called inside (CAIAgent.cpp).
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -93,7 +94,7 @@ void CAIAgentAttack::Init()
     this->strengthNeeded = 0;
     const uint32_t draw = AIRandom().Next();
     this->chance = 0x51E;
-    this->nextTime = (draw & 0x7F) + 0x200 + AI_GAME_TICK;
+    this->nextTime = (draw & 0x7F) + 0x200 + game::ai::CAIMain::GameTick();
     Reset();
 }
 } /* namespace game::ai::agents */
@@ -208,9 +209,9 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
         int32_t count = static_cast<int32_t>(rec[AI_PLAYER_REC_COUNT]);
         if (count < 1)
             return 0;
-        if (AI_GAME_TICK <= this->nextTime)
+        if (game::ai::CAIMain::GameTick() <= this->nextTime)
             return 0;
-        if (AI_GAME_TICK <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
+        if (game::ai::CAIMain::GameTick() <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
             return 0;
         if (AIRandom().Next() < this->chance) {
             const uint32_t draw = AIRandom().Next();

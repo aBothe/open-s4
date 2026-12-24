@@ -12,7 +12,7 @@
  *   +0x4C), each with the item as its stdcall argument.
  *   NoOpSlot5 (slot 5, 0x50D510, thiscall, ret 0): a no-op.
  *   Release (slot 3, 0x50C890, stdcall, ret 4): when the player is not null, DtorBody runs on it, then the object's index
- *   ((player - 0x7D9074) / 692, nodes of 692 bytes at 0x7D9074) is pushed on the free list headed at 0x7D9070 (AI_RELEASE_HEAD).
+ *   ((player - 0x7D9074) / 692, nodes of 692 bytes at 0x7D9074) is pushed on the free list headed at 0x7D9070 (CAIPlayerAI::ReleaseHead()).
  *   DtorBody (0x50CBA0, the non-deleting destructor body): sets the vtables 0x5F6930 and 0x5F6924 and the sub-object vtable 0x5F6988
  *   at +0x23C; calls 0x514720 on +0x23C, +0x1C4, +0x174, +0x124, +0xD4, +0x84; 0x5030F0 on +0x214; game_delete (0x5AFEF6) on the
  *   pointer at +0x78; clears +0x78..+0x80; calls slot 0 of each list item (count at +0x48, items at +0x4C) and clears the list; then the
@@ -34,6 +34,7 @@
  * Save's: +4 for the parts A to F and H, +0x10 for G.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -147,7 +148,7 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
    the list is called through its slot 1 with the element as its stdcall argument. */
 void CAIPlayerAI::Tick()
 {
-    const uint32_t tick = AI_GAME_TICK;
+    const uint32_t tick = game::ai::CAIMain::GameTick();
     StepItems();
     ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
     ApplyNodes();
@@ -274,12 +275,12 @@ void CAIPlayerAI::Release(CAIPlayerAI *player)
     const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - 0x007D9074u) / 692;
     char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(index) * 692u);
     *reinterpret_cast<int32_t *>(node) = -1;
-    *reinterpret_cast<int32_t *>(node + 4) = AI_RELEASE_HEAD;
-    if (AI_RELEASE_HEAD >= 0) {
-        char *oldHead = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(AI_RELEASE_HEAD) * 692u);
+    *reinterpret_cast<int32_t *>(node + 4) = CAIPlayerAI::ReleaseHead();
+    if (CAIPlayerAI::ReleaseHead() >= 0) {
+        char *oldHead = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(CAIPlayerAI::ReleaseHead()) * 692u);
         *reinterpret_cast<int32_t *>(oldHead) = index;
     }
-    AI_RELEASE_HEAD = index;
+    CAIPlayerAI::ReleaseHead() = index;
 }
 
 /* the free-object test of AddFreeObjectsToSlotList: the holder record of the id (AttachRecord with flag 0) is null, or its dword at
@@ -487,7 +488,7 @@ void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, ui
 }
 
 /* 0x50C740 (cdecl, two stack arguments: the player and the load stream or 0; ret 0; eax = the object): Create. The race of the
-   player (S4R_CPlayerManager_Race) is 3 for a dark tribe player. The first node of the pool at AI_RELEASE_HEAD is taken (the
+   player (S4R_CPlayerManager_Race) is 3 for a dark tribe player. The first node of the pool at CAIPlayerAI::ReleaseHead() is taken (the
    next index at its +4 becomes the head; the new head's field a is set to -1). The object is constructed when the pool gave one.
    Then the primary vtable slot 2 runs thiscall with no argument (stream 0), or the secondary vtable (object + 4) slot 0 runs
    stdcall with the object's secondary base and the stream. Bug of the original kept: an empty pool gives a null object, and the
@@ -497,11 +498,11 @@ void *CAIPlayerAI::Create(int32_t player, io::stream::CMemStream *arg)
     const int32_t race = S4R_CPlayerManager_Race(static_cast<uint32_t>(player));
 
     char *object = nullptr;
-    const int32_t head = AI_RELEASE_HEAD;
+    const int32_t head = CAIPlayerAI::ReleaseHead();
     if (head >= 0) {
         char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(head) * 692u);
         const int32_t next = *reinterpret_cast<int32_t *>(node + 4);
-        AI_RELEASE_HEAD = next;
+        CAIPlayerAI::ReleaseHead() = next;
         if (next >= 0) {
             *reinterpret_cast<int32_t *>(0x007D9074u + static_cast<uintptr_t>(next) * 692u) = -1;
         }

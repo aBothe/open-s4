@@ -13,6 +13,7 @@
  * Load and Save are the base's (CAIAgent.cpp).
  */
 #include "s4.h"
+#include "game/PlayerTeams.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -25,7 +26,6 @@ using game::ai::agents::CAIAgentEvaluation;
 #define AI_EVAL_NAME                 ((const char *)0x0065E734)   /* 'player evaluation' */
 #define AI_EVAL_TRACE_FORMAT         ((const char *)0x0065E748)   /* 'Evaluating player %i' */
 
-#define g_evalPlayerLast  GAME_VAR(int, 0x008076D0)              /* the last player of the cycle (the save writes the same count) */
 
 
 namespace game::ai::agents {
@@ -86,7 +86,7 @@ uint32_t CAIAgentEvaluation::Tick(uint32_t arg1, uint32_t arg2)
     (void)arg2;
     int next = static_cast<int>(this->index) + 1;
     this->index = static_cast<uint32_t>(next);
-    if (next > g_evalPlayerLast)
+    if (next > game::PlayerTeams::HighestPlayer())
         this->index = 1;
     /* the entry of the player: entries + 0x58 * index (the original computes it as base + 11 * index * 8) */
     reinterpret_cast<game::ai::CAIEvaluationTable::Entry *>(this->entries + 0x58 * this->index)->Evaluate(this->index);

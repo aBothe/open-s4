@@ -29,6 +29,7 @@ namespace buildings {
 
 class CProductionBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062921C); } /* the role's type id (slot 0) */
     /* 0x436B90 (thiscall, two arguments: the object and the out block; ret 8): virtual slot 5. See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 

@@ -25,6 +25,7 @@
  * MapCellIsRock.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -124,7 +125,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 
     /* pass 2: the candidates */
     game::ai::taskforce::CAITaskForceMember *node = candidates.childHead;
-    const uint32_t time = AI_GAME_TICK;
+    const uint32_t time = game::ai::CAIMain::GameTick();
     int32_t        used = 0;
     const uint32_t playerValue = owner.PlayerIndex();
     const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);

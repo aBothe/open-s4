@@ -18,6 +18,18 @@ static_assert(sizeof(msvc6::MsvcWString) == 0x10, "MsvcWString is the 16-byte st
 
 class CStateLobbyConnect : public ::game::states::CGameState {
 public:
+
+    static msvc6::MsvcString &Name() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B75F8); } /* the narrow name (set to "" by the ctor) */
+    static msvc6::MsvcWString &WideName() { return *reinterpret_cast<msvc6::MsvcWString *>(0x007B75E8); } /* the wide name (a copy of the player's name, see the ctor) */
+
+
+    static uint8_t &Flags() { return GAME_VAR(uint8_t, 0x007B75D3); } /* bit 0: the render clock is set, bit 1: the net clock is set */
+    static DWORD &RenderTime() { return GAME_VAR(DWORD, 0x007B7608); } /* the last frame (timeGetTime) */
+    static DWORD &NetTime() { return GAME_VAR(DWORD, 0x007B760C); } /* the last network start (timeGetTime, minus 6 s at the start) */
+    static unsigned &ErrorCode() { return GAME_VAR(unsigned, 0x007B7610); } /* the code of the last network error */
+    static uint8_t &ErrorShown() { return GAME_VAR(uint8_t, 0x007B75D0); } /* 1: an error is shown */
+    static int &NameLimit() { return GAME_VAR(int, 0x007B75D8); } /* 11: set by the ctor; its reader is not in this file */
+
     static const int SESSION_COUNT = 20;   /* the array of 0x5A0 bytes at +0x04 (the ctor: 0x14 elements of 0x48) */
     explicit CStateLobbyConnect(int unused);   /* 0x4cbf50 (the factory passes one unused int) */
     ~CStateLobbyConnect() override;            /* 0x4cc210 (deleting: 0x4cc110) */

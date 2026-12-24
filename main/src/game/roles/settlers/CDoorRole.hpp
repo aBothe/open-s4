@@ -23,6 +23,8 @@ namespace settlers {
 
 class CDoorRole : public ISettlerRole {
 public:
+    static uint32_t &StoredLimit() { return GAME_VAR(uint32_t, 0x0072C3E8); }
+    static int &StoredValue() { return GAME_VAR(int, 0x006296F8); }
     /* 0x449A30 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Calls
        the destructor body 0x449A50 (not rebuilt: it stores the vptr 0x5C67A8), then frees the object when bit 0 of the flags is
        set (operator delete 0x5AFEF6, cdecl). */

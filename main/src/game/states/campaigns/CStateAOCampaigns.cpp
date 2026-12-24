@@ -32,8 +32,6 @@ using ::game::CGameStateHandler;
 using ::game::states::addons::CStateAOCampaigns;
 
 #define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
-#define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */
-#define g_aoCampLastRender      GAME_VAR(DWORD, 0x007B43A0)
 #define AO_MAIN_SCREEN_PROC     S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define CMD_AO_LEAVE            0x1F42
 #define CMD_AO_STATE_43         0x1F43
@@ -64,13 +62,13 @@ void CStateAOCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(0, AO
 /* 0x4BF8D0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateAOCampaigns::Run()
 {
-    if (!(g_aoCampRenderInit & 1)) {
-        g_aoCampRenderInit |= 1;
-        g_aoCampLastRender = timeGetTime();
+    if (!(CStateAOCampaigns::RenderInit() & 1)) {
+        CStateAOCampaigns::RenderInit() |= 1;
+        CStateAOCampaigns::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_aoCampLastRender + 30 < now) {
-        g_aoCampLastRender = timeGetTime();
+    if (CStateAOCampaigns::LastRender() + 30 < now) {
+        CStateAOCampaigns::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();

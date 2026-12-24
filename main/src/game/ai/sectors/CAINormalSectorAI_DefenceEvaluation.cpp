@@ -18,6 +18,7 @@
  *   The ten-dword record of 0x510800 is not zeroed by the original; the port leaves it uninitialised as well.
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIKeyedRecordList.hpp"
 #include "game/ai/CBuildingKindCursor.hpp"
@@ -97,7 +98,7 @@ bool CAINormalSectorAI::DefenceEvaluation()
     }
 
     if (loopFlag != 0) {
-        const uint32_t due = AI_GAME_TICK + 0xFu;
+        const uint32_t due = game::ai::CAIMain::GameTick() + 0xFu;
         agents::CAIScheduler *const scheduler = *reinterpret_cast<agents::CAIScheduler **>(base + 0xCEC);
         if (due < *reinterpret_cast<const uint32_t *>(base + 0xCDC) && scheduler != nullptr) {
             scheduler->SetKey(reinterpret_cast<agents::CAIAgent *>(base + 0xCD8), due);

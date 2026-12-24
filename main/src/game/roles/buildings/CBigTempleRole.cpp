@@ -23,7 +23,6 @@
 using game::simulation::ObjectFlags;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
-#define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
 
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
@@ -51,7 +50,7 @@ uint8_t *BigTempleEntryFor(game::simulation::ObjectBase *obj)
 /* 0x41E760 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CBigTempleRole::TypeId()
 {
-    return BIGTEMPLE_TYPE_ID;
+    return CBigTempleRole::GlobalTypeId();
 }
 
 /* 0x41E750 (thiscall, no arguments; ret 0): virtual slot 28 */

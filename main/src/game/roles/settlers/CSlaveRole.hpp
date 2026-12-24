@@ -23,6 +23,7 @@ namespace settlers {
 
 class CSlaveRole : public ISettlerRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062BF14); } /* the role's type id (slot 0) */
     /* the static task list at 0x731DE8 that a released settler takes over (SetTaskList): it holds one record, put there
        when the list is empty (the name is a guess) */
     static game::tasks::EntityTaskList &ReleaseList() { return *reinterpret_cast<game::tasks::EntityTaskList *>(0x00731DE8); }

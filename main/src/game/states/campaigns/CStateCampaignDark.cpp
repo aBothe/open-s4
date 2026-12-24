@@ -31,9 +31,6 @@ using ::game::states::campaigns::CStateCampaignDark;
 #define CMD_DARK_LOCAL_TYPE       0x65 /* pushes the single player type menu; Esc sends it too */
 #define STATE_VIDEO_FACTORY       (&::game::states::menus::CStateVideo::Create) /* 0x4DDE70 */
 #define g_darkMenuId              g_aoCampaignMenu   /* set to 7 by this menu (see CStateCampaign3X3) */
-#define g_darkProgress            GAME_VAR(int, 0x007B4504)   /* GetCampaignProgress(4) when the menu opens */
-#define g_darkRenderInit          GAME_VAR(uint8_t, 0x007B4560)
-#define g_darkLastRender          GAME_VAR(DWORD, 0x007B4564)
 
 /* 0x4C2DF0 */
 CGameState *CC_CDECL CStateCampaignDark::Create(int unused) { return new CStateCampaignDark(unused); }
@@ -44,7 +41,7 @@ CStateCampaignDark::CStateCampaignDark(int)
     /* the game's vtable 0x005D8C1C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8C1C;
     g_darkMenuId   = 7;
-    g_darkProgress = S4R_GetCampaignProgress(4);
+    CStateCampaignDark::Progress() = S4R_GetCampaignProgress(4);
     Open();
 }
 
@@ -57,13 +54,13 @@ void CStateCampaignDark::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_
 /* 0x4C3160: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateCampaignDark::Run()
 {
-    if (!(g_darkRenderInit & 1)) {
-        g_darkRenderInit |= 1;
-        g_darkLastRender = timeGetTime();
+    if (!(CStateCampaignDark::RenderInit() & 1)) {
+        CStateCampaignDark::RenderInit() |= 1;
+        CStateCampaignDark::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_darkLastRender + 30 < now) {
-        g_darkLastRender = timeGetTime();
+    if (CStateCampaignDark::LastRender() + 30 < now) {
+        CStateCampaignDark::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();

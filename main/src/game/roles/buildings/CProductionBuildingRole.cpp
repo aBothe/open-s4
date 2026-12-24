@@ -27,7 +27,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
-#define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
 #define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
 
 namespace game {
@@ -149,7 +148,7 @@ void CProductionBuildingRole::Dump(msvc6::OStream &stream)
 /* 0x425260 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CProductionBuildingRole::TypeId()
 {
-    return PRODUCTION_TYPE_ID;
+    return CProductionBuildingRole::GlobalTypeId();
 }
 
 /* 0x436330 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter */

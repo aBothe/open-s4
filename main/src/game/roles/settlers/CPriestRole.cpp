@@ -61,7 +61,6 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 /* the global int of CPriestRole::Threshold (its name is not known) */
-#define g_thresholdValue GAME_VAR(int32_t, 0x00795068)
 
 namespace game {
 namespace roles {
@@ -285,7 +284,7 @@ int32_t CPriestRole::Threshold(uint32_t kind, int32_t index)
 {
     if ((kind == 2 && index == 4) || (kind == 4 && index == 7))
         return 0x800;
-    const int32_t value = g_thresholdValue;
+    const int32_t value = CPriestRole::ThresholdValue();
     if (value < 5)
         return 5;
     if (value > 50)

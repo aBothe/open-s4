@@ -21,6 +21,7 @@ namespace settlers {
    calls the soldier's constructor 0x45B200 and its destructor body 0x4529A0 calls the soldier's destructor body 0x45B2D0. */
 class CSaboteurRole : public CSoldierRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x0062A004); } /* the role's type id (slot 0), the global read by 0x452970 */
     /* 0x452940 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
        then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30, and zeroes the dword +0x64. */
     CSaboteurRole *Construct();

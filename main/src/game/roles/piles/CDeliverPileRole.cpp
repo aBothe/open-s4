@@ -21,7 +21,6 @@
 using game::simulation::CObjectList;
 
 /* game globals */
-#define DELIVER_TYPE_ID        GAME_VAR(int, 0x0062772C)                  /* the role's type id (slot 0) */
 #define DELIVER_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
@@ -38,7 +37,7 @@ namespace {
 /* 0x4198D0 (thiscall, no arguments; ret 0): slot 0, the type id */
 int CDeliverPileRole::TypeId()
 {
-    return DELIVER_TYPE_ID;
+    return CDeliverPileRole::GlobalTypeId();
 }
 
 /* 0x419910 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */

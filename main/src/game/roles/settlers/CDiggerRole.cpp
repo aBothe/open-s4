@@ -38,7 +38,6 @@ using game::simulation::CObjectList;
 #define DIGGER_GOAL_WORD_OBJECT   0x44  /* the word of the goal lookup of an object goal (HandleEvent) */
 #define DIGGER_GOAL_WORD_CELL     0xA1  /* the word of the goal lookup of the cell goal (LogicUpdate state 24) */
 
-#define DIGGER_TYPE_ID   GAME_VAR(int, 0x0062963C)      /* the role's type id (slot 0) */
 #define DIGGER_CELL_TABLE ((uint8_t *)0x006E803D)       /* the cell table of the search: index = the step of the walk */
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
@@ -101,7 +100,7 @@ CDiggerRole *CDiggerRole::ScalarDeleting(unsigned flags)
 /* 0x4475F0 (thiscall, no arguments; ret 0) */
 int CDiggerRole::TypeId()
 {
-    return DIGGER_TYPE_ID;
+    return CDiggerRole::GlobalTypeId();
 }
 
 /* 0x4475E0 (thiscall, no arguments; ret 0) */

@@ -4,11 +4,11 @@
  * stream (io::stream::CMemStream).
  *
  * The text of the format, in order (the save keeps this exactly):
- *   save: 0xA5901002, 1, the value g_aiSaveValue, the sub-object 0x7D8C90 (0x50ACA0), the object 0x805F48 (0x50F630),
- *         0xA5901030, the player count g_aiSaveCount, then for each player 1..count with an AI object: its index and
+ *   save: 0xA5901002, 1, the value CAIMain::SaveValue(), the sub-object 0x7D8C90 (0x50ACA0), the object 0x805F48 (0x50F630),
+ *         0xA5901030, the player count PlayerTeams::HighestPlayer(), then for each player 1..count with an AI object: its index and
  *         the player object's save (its sub-object at +4, slot 1), then count + 1 and 0xA5901001.
  *   load: Start (slot 3) first, the 0x7D8978 part (0x50AAA0), the version id (0xA5901000: nothing more; 0xA5901002:
- *         a count of one and the value g_aiSaveValue; anything else throws CBBException), the 0x7D8C90 part (0x50AC50)
+ *         a count of one and the value CAIMain::SaveValue(); anything else throws CBBException), the 0x7D8C90 part (0x50AC50)
  *         and the 0x805F48 part (0x50F5B0), then the player indices (the creator 0x50AF80 for each) up to count + 1,
  *         and the 0xA5901001 end tag.
  * Both sides use the same call order as the original, so the bytes of the save do not change.
@@ -20,14 +20,11 @@
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/PlayerTeams.hpp"
 #include "io/stream/CMemStream.hpp"
 
 using game::ai::CAIMain;
 using io::stream::CMemStream;
-
-#define g_aiSaveValue  GAME_VAR(uint32_t, 0x007D8940)  /* the value written by the save after the version (read by the load, not traced) */
-#define g_aiSaveCount  GAME_VAR(int, 0x008076D0)       /* the number of players the save writes (the loop runs 1..count) */
-
 
 #define AI_SAVE_VERSION_NONE   0xA5901000u   /* the version id of an empty AI part: nothing more is read */
 #define AI_SAVE_VERSION        0xA5901002u   /* the version id this save writes */
@@ -60,14 +57,14 @@ void CAIMain::Load(CMemStream &stream)
         if (version != AI_SAVE_VERSION)
             ThrowAiLoadError();
         if (stream.ReadIndex(1, 1) >= 1)
-            g_aiSaveValue = stream.ReadDword();
+            SaveValue() = stream.ReadDword();
     }
 
     CAIAreaTable::Instance().Load(stream);
     CAIPlayerSlotTable::Instance().Load(stream);
     stream.ReadDwordExpect(AI_SAVE_TAG_PLAYERS);
 
-    int count = g_aiSaveCount;
+    int count = game::PlayerTeams::HighestPlayer();
     stream.ReadIndex((uint32_t)count, (uint32_t)count);   /* the player count, checked against the game */
     int player = (int)stream.ReadIndex(1, (uint32_t)count + 1);
     while (player <= count) {
@@ -82,12 +79,12 @@ void CAIMain::Save(CMemStream &stream)
 {
     stream.WriteTag(AI_SAVE_VERSION);
     stream << 1;
-    stream << g_aiSaveValue;
+    stream << SaveValue();
     CAIAreaTable::Instance().Save(stream);
     CAIPlayerSlotTable::Instance().Save(stream);
     stream.WriteTag(AI_SAVE_TAG_PLAYERS);
 
-    int count = g_aiSaveCount;
+    int count = game::PlayerTeams::HighestPlayer();
     stream << (uint32_t)count;
     for (int player = 1; player <= count; player++) {
         void *obj = this->players[player];

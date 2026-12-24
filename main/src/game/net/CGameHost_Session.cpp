@@ -158,7 +158,7 @@ CGameHost *CGameHost::Construct(bool async)
     for (const SHandlerEntry &e : kSendHandlers)
         S4R_ListInsert(sendTarget, e.tag, e.payload, e.key, e.index);
 
-    GAME_VAR(CGameHost *, 0x00A31BF8) = this;
+    Current() = this;
     notReadyStamp = 0;
     void *const block = game_new(0x14);
     clients = block ? ((CClientList *(CC_THISCALL *)(void *))0x00572E20)(block) : NULL;

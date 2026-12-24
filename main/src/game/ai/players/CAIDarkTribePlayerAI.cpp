@@ -248,7 +248,7 @@ void CAIDarkTribePlayerAI::ProcessEvents()
             uint32_t memberX;
             int32_t memberY;
             if (reinterpret_cast<taskforce::CAITaskForce *>(base + kForce23C)->FirstMemberPosition(&memberX, &memberY) != 0) {
-                const uint32_t now = AI_GAME_TICK;
+                const uint32_t now = game::ai::CAIMain::GameTick();
                 const uint32_t due = *reinterpret_cast<const uint32_t *>(base + kAgentDue);
                 agents::CAIScheduler *const scheduler =
                     *reinterpret_cast<agents::CAIScheduler *const *>(base + kAgentScheduler);
@@ -347,7 +347,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot5()
  * and _ftol (TruncatedSqrt). */
 void game::ai::players::CAIDarkTribePlayerAI::Slot4()
 {
-    const uint32_t tick = AI_GAME_TICK;
+    const uint32_t tick = game::ai::CAIMain::GameTick();
     char *base = reinterpret_cast<char *>(this);
 
     const bool ready = S4R_AIObjectTable_Flag24Or25(value2AC);

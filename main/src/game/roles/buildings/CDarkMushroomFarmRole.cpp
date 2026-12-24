@@ -24,7 +24,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
-#define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_RECORD_TABLE       0x007D1BD8u                       /* the records counted by slot 11 (table name not known) */
 #define DARK_MUSHROOM_RECORD_STRIDE      0x90                              /* the size of one record of that table */
@@ -51,7 +50,7 @@ game::roles::IBuildingRole *CDarkMushroomFarmRole::ScalarDeleting(unsigned flags
 /* 0x4259E0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CDarkMushroomFarmRole::TypeId()
 {
-    return DARK_MUSHROOM_TYPE_ID;
+    return CDarkMushroomFarmRole::GlobalTypeId();
 }
 
 /* 0x4259F0 (thiscall, no arguments; ret 0): virtual slot 10 */

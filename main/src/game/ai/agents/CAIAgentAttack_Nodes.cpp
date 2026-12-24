@@ -18,6 +18,7 @@
  * node by its id word), 0x51DA40 (the search of objects near a position with a mask).
  */
 #include "s4.h"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
@@ -248,7 +249,7 @@ namespace game::ai::agents {
    (the removed ones are not counted). */
 int32_t CAIAgentAttack::ProcessNodes()
 {
-    uint32_t now = AI_GAME_TICK;
+    uint32_t now = game::ai::CAIMain::GameTick();
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     SAIOwnerIterator it;
     BeginOwnerList(it, owner);

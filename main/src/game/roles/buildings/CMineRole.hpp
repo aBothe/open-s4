@@ -33,6 +33,7 @@ namespace buildings {
 
 class CMineRole : public game::roles::IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00629218); } /* the role's type id (slot 0) */
     /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
     int TypeId();
 

@@ -54,6 +54,26 @@ public:
     /* g_pGfxManager (0xA32A1C): the pointer variable of the object (reference: the game assigns it) */
     static CGfxManager *&Current() { return GAME_VAR(CGfxManager *, 0x00A32A1C); }
 
+    /* the globals of the class (its functions read and write them, see CGfxManager.cpp) */
+    static uint8_t *WarnedFiles() { return reinterpret_cast<uint8_t *>(0x00A326E0); }   /* "unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
+    static uint8_t &VersionWarned() { return GAME_VAR(uint8_t, 0x00A329F4); }           /* the wrong-version message box is shown once */
+    static uint8_t &LoadFile25() { return GAME_VAR(uint8_t, 0x00A329F5); }              /* Init also loads file 25 */
+    /* the last pointers the getters went through (written only, kept as the original does) */
+    static uintptr_t &LastGetterA() { return GAME_VAR(uintptr_t, 0x00A326DC); }
+    static uintptr_t &LastGetterB() { return GAME_VAR(uintptr_t, 0x00A329E4); }
+    static uintptr_t &LastGetterC() { return GAME_VAR(uintptr_t, 0x00A329E0); }
+    static uintptr_t &LastGetterD() { return GAME_VAR(uintptr_t, 0x00A326CC); }
+    static uintptr_t &LastGetterE() { return GAME_VAR(uintptr_t, 0x00A329E8); }
+    static uintptr_t &LastGetterF() { return GAME_VAR(uintptr_t, 0x00A329EC); }
+    static uintptr_t *&LastJob() { return GAME_VAR(uintptr_t *, 0x00A329F0); }
+    /* number of directions of a job, by file */
+    static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30); }
+    /* the files of the landscape objects (5), of two kinds of objects (3, 3) and of the accessory icons (7) */
+    static int &FileObjects() { return GAME_VAR(int, 0x0066629C); }
+    static int &FileObjects2() { return GAME_VAR(int, 0x006662A0); }
+    static int &FileObjects3() { return GAME_VAR(int, 0x006662A4); }
+    static int &FileIcons() { return GAME_VAR(int, 0x006662A8); }
+
     CGfxManager(bool highColor, bool addOn, bool missionCD);
     ~CGfxManager();
     bool     Init();

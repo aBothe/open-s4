@@ -30,7 +30,6 @@ using game::simulation::CObjectList;
 #define FARM_FOOTPRINTS           ((uint8_t *)0x0068CFB0)                  /* the footprint table, 848-byte records (as CBarrackRole) */
 #define FARM_FOOTPRINT_SIZE       848u                                     /* the size of a footprint record */
 #define FARM_FOOTPRINT_KIND       83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
-#define FARM_TYPE_ID              GAME_VAR(int, 0x00628AAC)                /* the role's type id (slot 0) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
 
 namespace game {
@@ -270,7 +269,7 @@ game::roles::IBuildingRole *CFarmBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x425680 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CFarmBuildingRole::TypeId()
 {
-    return FARM_TYPE_ID;
+    return CFarmBuildingRole::GlobalTypeId();
 }
 
 /* 0x425690 (thiscall, no arguments; ret 0): virtual slot 10 */

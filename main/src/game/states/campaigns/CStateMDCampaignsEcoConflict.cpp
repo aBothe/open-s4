@@ -43,10 +43,6 @@ using ::game::states::addons::CStateMDCampaignsEcoConflict;
 #define MD_ECO_CTRL_COUNT        7       /* the controls 0x794..0x79A that the click table covers */
 #define MD_ECO_CTRL_A_FIRST      0x795   /* campaign 8 buttons 0x795..0x797 */
 #define MD_ECO_CTRL_B_FIRST      0x798   /* campaign 9 buttons 0x798..0x79A */
-#define g_mdEcoRenderInit        GAME_VAR(uint8_t, 0x007B884A) /* bit 0: the last render time is set */
-#define g_mdEcoLastRender        GAME_VAR(DWORD, 0x007B8844)
-#define g_mdEcoProgressA         GAME_VAR(int, 0x007B4514)     /* GetCampaignProgress(8) when the screen opens */
-#define g_mdEcoProgressB         GAME_VAR(int, 0x007B4518)     /* GetCampaignProgress(9) */
 
 /* the texts of the six mission buttons 0x795..0x79A (campaign 8: 0x795..0x797, campaign 9: 0x798..0x79A) */
 static const int kEcoButtonText[6] = {0xB85, 0xB87, 0xB89, 0xB6B, 0xB6D, 0xB6F};
@@ -65,9 +61,9 @@ CStateMDCampaignsEcoConflict::CStateMDCampaignsEcoConflict(int)
         S4R_SetGuiGfxMode(-1);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ECO_DLG, (int)(uintptr_t)MD_ECO_PROC);
     g_campaignMenu_7B44F0 = MD_ECO_MENU_ID;
-    g_mdEcoProgressA = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_A);
-    g_mdEcoProgressB = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_B);
-    S4R_Log("mission cd eco conflict campaign state created, progress %d %d", g_mdEcoProgressA, g_mdEcoProgressB);
+    CStateMDCampaignsEcoConflict::ProgressA() = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_A);
+    CStateMDCampaignsEcoConflict::ProgressB() = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_B);
+    S4R_Log("mission cd eco conflict campaign state created, progress %d %d", CStateMDCampaignsEcoConflict::ProgressA(), CStateMDCampaignsEcoConflict::ProgressB());
     Open();
 }
 
@@ -80,13 +76,13 @@ void CStateMDCampaignsEcoConflict::Open() { engine::IGuiEngine::Current()->OpenD
 /* 0x4DA640: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateMDCampaignsEcoConflict::Run()
 {
-    if (!(g_mdEcoRenderInit & 1)) {
-        g_mdEcoRenderInit |= 1;
-        g_mdEcoLastRender = timeGetTime();
+    if (!(CStateMDCampaignsEcoConflict::RenderInit() & 1)) {
+        CStateMDCampaignsEcoConflict::RenderInit() |= 1;
+        CStateMDCampaignsEcoConflict::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_mdEcoLastRender + 30 < now) {
-        g_mdEcoLastRender = timeGetTime();
+    if (CStateMDCampaignsEcoConflict::LastRender() + 30 < now) {
+        CStateMDCampaignsEcoConflict::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -133,10 +129,10 @@ void CStateMDCampaignsEcoConflict::InitButtons()
         int ctrl = (i < 3) ? MD_ECO_CTRL_A_FIRST + i : MD_ECO_CTRL_B_FIRST + (i - 3);
         engine::IGuiEngine::Current()->SetText(MD_ECO_DLG, ctrl, texts->GetText(kEcoButtonText[i]));
     }
-    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x796, g_mdEcoProgressA >= 1);
-    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x797, g_mdEcoProgressA >= 2);
-    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x799, g_mdEcoProgressB >= 1);
-    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x79A, g_mdEcoProgressB >= 2);
+    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x796, CStateMDCampaignsEcoConflict::ProgressA() >= 1);
+    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x797, CStateMDCampaignsEcoConflict::ProgressA() >= 2);
+    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x799, CStateMDCampaignsEcoConflict::ProgressB() >= 1);
+    engine::IGuiEngine::Current()->EnableControl(MD_ECO_DLG, 0x79A, CStateMDCampaignsEcoConflict::ProgressB() >= 2);
 }
 
 /* 0x5468B0: dialog 4 of the Mission CD start screens. Open: InitButtons. Hover (1): the sound by bit 16 of param.

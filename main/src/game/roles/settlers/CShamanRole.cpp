@@ -58,14 +58,9 @@ using game::simulation::CObjectList;
 
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
-#define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
-#define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
-#define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
-#define SHAMAN_TYPE_ID         GAME_VAR(int, 0x0062BEC4)  /* the role's type id (slot 0) */
-#define SHAMAN_INIT_6C         GAME_VAR(int, 0x00731DD8)  /* copied to +0x6C by the constructor; meaning not known */
 #define SHAMAN_SETTLER_FLAGS   ((const uint8_t *)0x0072E0B4)  /* one byte per settler type, or'ed into the settler's flags */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
@@ -89,7 +84,7 @@ CShamanRole *CShamanRole::Construct()
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
     goalFlyingId = 0;
     goalFlyingSerial = 0;
-    goalState = SHAMAN_INIT_6C;
+    goalState = CShamanRole::InitValue6C();
     pos = 0;
     return this;
 }
@@ -185,7 +180,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                 }
             }
             if (manager) {
-                void *mgr = SHAMAN_MANAGER;
+                void *mgr = CShamanRole::Manager();
                 void **mvtbl = *reinterpret_cast<void ***>(mgr);
                 int r = reinterpret_cast<int (CC_THISCALL *)(void *, int *, int *, int)>(mvtbl[3])(mgr, &y, &y, 2);
                 if (r == 0) {
@@ -200,9 +195,9 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                 int r = CPriestRole::CastSpell(kind, tag, pos.X(), pos.Y(), 0x10000001, settler->id);    /* 0x4B6E50 */
                 if (r > 0) {
                     if (tag == 2)
-                        goalState -= SHAMAN_GOAL_STEP_A;
+                        goalState -= CShamanRole::GoalStepA();
                     else
-                        goalState -= SHAMAN_GOAL_STEP_B;
+                        goalState -= CShamanRole::GoalStepB();
                     void *secondary = &secondaryVtbl;
                     void **svtbl = *reinterpret_cast<void ***>(secondary);
                     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(svtbl[4])(secondary, settler);
@@ -219,7 +214,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     const game::map::MapPosition spos(settler->pos);
     int cellIndex = game::map::Landscape::Get().Index(spos);
     if (game::map::Landscape::Get().CellFlags()[cellIndex] & 4)
-        goalState = SHAMAN_INIT_6C;
+        goalState = CShamanRole::InitValue6C();
     if (settler->HasFlag(ObjectFlags::Held))
         return;
     int flag = proceed ? 0x10 : 0;
@@ -320,7 +315,7 @@ CShamanRole *CShamanRole::ScalarDelete(unsigned flags)
 /* 0x459B30 (thiscall; ret 0) */
 int CShamanRole::TypeId()
 {
-    return SHAMAN_TYPE_ID;
+    return CShamanRole::GlobalTypeId();
 }
 
 /* 0x459B20 (thiscall; ret 0) */

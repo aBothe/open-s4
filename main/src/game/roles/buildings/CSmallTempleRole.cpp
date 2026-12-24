@@ -24,7 +24,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
-#define SMALLTEMPLE_TYPE_ID    GAME_VAR(int, 0x006293DC)   /* the role's type id (slot 0) */
 #define SMALLTEMPLE_KIND       0x10                         /* the small temple's kind number (slot 28) */
 
 
@@ -54,7 +53,7 @@ uint8_t *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
 /* 0x4257E0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CSmallTempleRole::TypeId()
 {
-    return SMALLTEMPLE_TYPE_ID;
+    return CSmallTempleRole::GlobalTypeId();
 }
 
 /* 0x4257D0 (thiscall, no arguments; ret 0): virtual slot 28 */

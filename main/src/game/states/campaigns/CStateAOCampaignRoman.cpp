@@ -36,9 +36,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOROMAN_TEXT_TITLE      0x77
 #define AOROMAN_CTRL_TITLE      0x3A
 #define AOROMAN_CTRL_FIRST      0x2E    /* click table: 0x2E = back, 0x2F..0x32 = missions 0..3 */
-#define g_aoRomanRenderInit     GAME_VAR(uint8_t, 0x007B439A) /* bit 0: the last render time is set */
-#define g_aoRomanLastRender     GAME_VAR(DWORD, 0x007B4394)
-#define g_aoRomanProgress       GAME_VAR(int, 0x007B4520)     /* GetCampaignProgress(AOROMAN_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kRomanTexts[] = {
     {0x2F, 0x3B},
@@ -75,7 +72,7 @@ CGameState *CC_CDECL CStateAOCampaignRoman::Create(int unused) { return new CSta
 CStateAOCampaignRoman::CStateAOCampaignRoman(int)
 {
     *(void **)this = (void *)0x005D84FC;
-    g_aoRomanProgress = aocampaign::EnterScreen(AOROMAN_DIALOG, AOROMAN_PROC, AOROMAN_MENU_ID, AOROMAN_CAMPAIGN);
+    CStateAOCampaignRoman::Progress() = aocampaign::EnterScreen(AOROMAN_DIALOG, AOROMAN_PROC, AOROMAN_MENU_ID, AOROMAN_CAMPAIGN);
     Open();
 }
 
@@ -86,18 +83,18 @@ CStateAOCampaignRoman::~CStateAOCampaignRoman() { aocampaign::CloseScreen(AOROMA
 void CStateAOCampaignRoman::Open() { aocampaign::OpenScreen(AOROMAN_DIALOG, AOROMAN_PROC); }
 
 /* 0x4BF340: a frame at most every 30 ms */
-bool CStateAOCampaignRoman::Run() { return aocampaign::RunFrame(g_aoRomanRenderInit, g_aoRomanLastRender); }
+bool CStateAOCampaignRoman::Run() { return aocampaign::RunFrame(CStateAOCampaignRoman::RenderInit(), CStateAOCampaignRoman::LastRender()); }
 
 /* 0x4BF1E0: 0x1F49 pushes the briefing of the mission wParam, 0x1F4A the Add-On campaigns menu; Esc sends 0x1F4A */
 bool CStateAOCampaignRoman::HandleEvent(const CEvn_Event *ev) { return aocampaign::HandleEvent(ev, kRomanLayout); }
 
 /* 0x530820: the title, the mission texts and the enabled mission buttons */
-void CStateAOCampaignRoman::InitTexts() { aocampaign::InitTexts(kRomanLayout, g_aoRomanProgress); }
+void CStateAOCampaignRoman::InitTexts() { aocampaign::InitTexts(kRomanLayout, CStateAOCampaignRoman::Progress()); }
 
 /* 0x530900: dialog 1 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignRoman::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kRomanLayout, g_aoRomanProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kRomanLayout, CStateAOCampaignRoman::Progress());
 }
 
 }

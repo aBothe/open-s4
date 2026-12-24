@@ -23,6 +23,7 @@ namespace settlers {
 
 class CPriestRole : public ISelectableSettlerRole {
 public:
+    static int32_t &ThresholdValue() { return GAME_VAR(int32_t, 0x00795068); }
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::PRIEST); }
 

@@ -25,10 +25,6 @@ using ::game::states::addons::CStateAOSplash;
 
 #define DLG_AO_SPLASH              8
 #define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */
-#define g_aoSplashParam            GAME_VAR(int, 0x007B43CC)
-#define g_aoSplashRenderInit       GAME_VAR(uint8_t, 0x007B43C4) /* bit 0: the last render time is set */
-#define g_aoSplashLastRender       GAME_VAR(DWORD, 0x007B43C8)
-#define g_aoSplashEscFlag          GAME_VAR(uint8_t, 0x00A0A530) /* cleared by Esc (its use is not known) */
 #define EV_AO_SPLASH_END           0x1F57  /* ends the splash without the music being stopped */
 
 /* 0x4C06A0 */
@@ -40,7 +36,7 @@ CStateAOSplash::CStateAOSplash(int param)
     /* the game's vtable 0x005D8970 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8970;
     SetGuiModeIfNeeded();
-    g_aoSplashParam = param;
+    CStateAOSplash::Param() = param;
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }
@@ -75,13 +71,13 @@ bool CStateAOSplash::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(gu
 /* 0x4C0860: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateAOSplash::Run()
 {
-    if (!(g_aoSplashRenderInit & 1)) {
-        g_aoSplashRenderInit |= 1;
-        g_aoSplashLastRender = timeGetTime();
+    if (!(CStateAOSplash::RenderInit() & 1)) {
+        CStateAOSplash::RenderInit() |= 1;
+        CStateAOSplash::LastRender() = timeGetTime();
     }
     DWORD now = timeGetTime();
-    if (g_aoSplashLastRender + 30 < now) {
-        g_aoSplashLastRender = timeGetTime();
+    if (CStateAOSplash::LastRender() + 30 < now) {
+        CStateAOSplash::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();
@@ -95,7 +91,7 @@ bool CStateAOSplash::HandleEvent(const CEvn_Event *ev)
     if (ev->type == EV_KEY_B) {
         if ((ev->wParam & 0xFFFF) != VK_ESC)
             return false;
-        g_aoSplashEscFlag = 0;
+        CStateAOSplash::EscFlag() = 0;
         resources::CSoundManager::Current()->StopMusic();
         resources::CSoundManager::Current()->StopSounds();
         g_stateListChanged = 1;

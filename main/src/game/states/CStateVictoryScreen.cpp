@@ -23,9 +23,6 @@ using ::game::states::menus::CStateVictoryScreen;
 
 #define DLG_VICTORY            0x0C
 #define VictoryDialogProc      ((GuiDialogProc)0x00540B80) /* original */
-#define g_victoryParam         GAME_VAR(int, 0x007B8950)   /* the parameter the state was created with */
-#define g_victoryRenderInit    GAME_VAR(uint8_t, 0x007B8956)
-#define g_victoryLastRender    GAME_VAR(DWORD, 0x007B8958)
 
 /* 0x4DD7F0 */
 CGameState *CC_CDECL CStateVictoryScreen::Create(int param) { return new CStateVictoryScreen(param); }
@@ -35,7 +32,7 @@ CStateVictoryScreen::CStateVictoryScreen(int param)
 {
     /* the game's vtable 0x005DA578 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005DA578;
-    g_victoryParam = param;
+    CStateVictoryScreen::Param() = param;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -58,7 +55,7 @@ bool CStateVictoryScreen::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWi
 /* 0x4DD990 */
 bool CStateVictoryScreen::Run()
 {
-    RenderMenu(g_victoryRenderInit, g_victoryLastRender);
+    RenderMenu(CStateVictoryScreen::RenderInit(), CStateVictoryScreen::LastRender());
     return true;
 }
 

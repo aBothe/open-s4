@@ -14,6 +14,14 @@
 namespace game::states::addons {
 class CStateMDBriefing : public CGameState {
 public:
+
+    static msvc6::MsvcString * MapFormat() { return reinterpret_cast<msvc6::MsvcString *>(0x007B87C8); } /* six strings of 0x10 bytes: the map file formats */
+    static const int * BriefingImages() { return reinterpret_cast<const int *>(0x005FF294); } /* [5 * (campaign - 5) + mission] */
+
+
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B87C4); } /* bit 0: the last render time is set */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B87C0); }
+
     /* the scrolling text of the dialog: the object at 0x00A169C8 */
     static ::game::CTextScroller &Scroller() { return *reinterpret_cast<::game::CTextScroller *>(0x00A169C8); }
     explicit CStateMDBriefing(int param);                    /* 0x4d7ff0: param = mission << 16 | campaign */

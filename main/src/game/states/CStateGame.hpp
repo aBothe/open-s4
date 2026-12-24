@@ -18,6 +18,17 @@ namespace game::states::game {
  * ends the game (CStateGame_Run.cpp); the members are reached through their offsets. Never constructed here. */
 class CStateGame : public CGameState {
 public:
+
+    static RECT &SelRect() { return GAME_VAR(RECT, 0x007B65D0); }
+    static int &ChatMask() { return GAME_VAR(int, 0x007B8C70); } /* the players the chat goes to, bit n = player n + 1 */
+    static DWORD &DesyncTimeRandom() { return GAME_VAR(DWORD, 0x007B65E8); }
+    static DWORD &DesyncTimeUpdate() { return GAME_VAR(DWORD, 0x007B65EC); }
+    static int &SaveTime() { return GAME_VAR(int, 0x007B75BC); }
+    static uint8_t &ExtrasEconomyGame() { return GAME_VAR(uint8_t, 0x00A30E38); } /* set when dialog 8 opens */
+    static unsigned &RenderSkipLimit() { return GAME_VAR(unsigned, 0x007B65B0); } /* render history below this: render although on time */
+    static unsigned &CurrentTick() { return GAME_VAR(unsigned, 0x00A329FC); }
+    static int &SavedCursor() { return GAME_VAR(int, 0x007B4590); }
+
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */
     /* the game speed (0x652250): 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
     static int &GameSpeed() { return GAME_VAR(int, 0x00652250); }

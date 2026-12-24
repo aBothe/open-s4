@@ -33,7 +33,6 @@ using game::BuildingKind;
 using game::simulation::ObjectFlags;
 
 /* game globals and the vtable of the base */
-#define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
 
 namespace game {
 namespace roles {
@@ -303,7 +302,7 @@ void CSimpleBuildingRole::Dump(msvc6::OStream &stream)
 /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CSimpleBuildingRole::TypeId()
 {
-    return SIMPLE_TYPE_ID;
+    return CSimpleBuildingRole::GlobalTypeId();
 }
 
 /* 0x425580 (thiscall, no arguments; ret 0): virtual slot 28 */

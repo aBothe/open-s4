@@ -27,7 +27,6 @@
 using game::simulation::CObjectList;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
-#define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
 /* the pile's virtual slot 10 is CPile::GetAmountByte (0x419C30, ret 0; the byte at +0x45). The helpers below call it as "GetHealth" */
@@ -64,7 +63,7 @@ void CTradePileRole::Construct()
 /* 0x41C4A0 (thiscall, no arguments; ret 0) */
 int CTradePileRole::TypeId()
 {
-    return TRADE_TYPE_ID;
+    return CTradePileRole::GlobalTypeId();
 }
 
 /* 0x41C8D0 (thiscall, one argument: the pile; ret 4): the base step replacement of the trade role (slot 4) */

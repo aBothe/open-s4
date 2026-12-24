@@ -24,7 +24,6 @@
 #include "game/map/Landscape.hpp"
 
 /* game globals and original functions */
-#define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */
 #define BARRACK_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records (CBuilding.cpp) */
 #define BARRACK_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
 #define BARRACK_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
@@ -71,7 +70,7 @@ void CBarrackRole::Dump(msvc6::OStream &stream)
 /* 0x41D6A0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CBarrackRole::TypeId()
 {
-    return BARRACK_TYPE_ID;
+    return CBarrackRole::GlobalTypeId();
 }
 
 /* 0x41D6B0 (thiscall, no arguments; ret 0): virtual slot 10 */

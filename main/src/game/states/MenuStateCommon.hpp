@@ -41,18 +41,12 @@
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
-#define g_localTypeRenderInit   GAME_VAR(uint8_t, 0x007B8752)
-#define g_localTypeLastRender   GAME_VAR(DWORD, 0x007B8740)
 
 #define g_campaignMenu_7B44F0   GAME_VAR(int, 0x007B44F0)  /* set to 8 by CStateCampaign3X3, meaning unknown */
 #define g_campaignProgress(n)   GAME_VAR(int, 0x007B44F4 + 4 * (n)) /* n = 1..3: missions won per race */
-#define g_campaignRenderInit    GAME_VAR(uint8_t, 0x007B4558)
-#define g_campaignLastRender    GAME_VAR(DWORD, 0x007B455C)
 
 #define g_briefingIsCampaign    GAME_VAR(uint8_t, 0x007B4424)
 #define g_briefingPictureShown  GAME_VAR(uint8_t, 0x007B4425)
-#define g_briefingRenderInit    GAME_VAR(uint8_t, 0x007B442A)
-#define g_briefingLastRender    GAME_VAR(DWORD, 0x007B43D0)
 #define g_briefingCampaign      GAME_VAR(int, 0x007B441C)
 #define g_briefingMission       GAME_VAR(int, 0x007B4420)
 /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
@@ -61,11 +55,6 @@
 #define g_campaignSpeechFormat  ((msvc6::MsvcString *)0x007B4490)
 #define g_briefingImages        ((const int *)0x005FD844)  /* [campaign * 12 + mission] */
 /* text ids per campaign (1..4), [mission]: subtitle, text, picture text, title */
-#define g_statRenderInit        GAME_VAR(uint8_t, 0x007B4580)
-#define g_statLastRender        GAME_VAR(DWORD, 0x007B4584)
-#define g_statDetailsOpen       GAME_VAR(int, 0x007B458C)
-#define g_statMode_A161B2       GAME_VAR(uint8_t, 0x00A161B2) /* set by the 0xA18 / 0xA19 buttons */
-#define g_pObj_653FA8           GAME_VAR(void *, 0x00653FA8)
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 

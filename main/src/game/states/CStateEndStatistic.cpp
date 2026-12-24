@@ -54,7 +54,7 @@ bool CStateEndStatistic::CreateGui(void *guiSet)
 
 bool CStateEndStatistic::Run()
 {
-    RenderMenu(g_statRenderInit, g_statLastRender);
+    RenderMenu(CStateEndStatistic::RenderInit(), CStateEndStatistic::LastRender());
     return true;
 }
 
@@ -69,13 +69,13 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
         return true;
     case EV_KEY_D:
         if (ev->wParam == VK_ESC)
-            S4R_SendCommand(g_statDetailsOpen == 1 ? CMD_STAT_DETAILS_CLOSE : CMD_STAT_CLOSE);
+            S4R_SendCommand(CStateEndStatistic::DetailsOpen() == 1 ? CMD_STAT_DETAILS_CLOSE : CMD_STAT_CLOSE);
         return true;
     case CMD_STAT_DETAILS:
         engine::IGuiEngine::Current()->CloseDialog(DLG_END_STATISTIC);
         engine::IGuiEngine::Current()->OpenDialog(DLG_STAT_DETAILS, StatDetailsDialogProc);
         FUN_00535c60_InitStatDetails(ev->wParam);
-        g_statDetailsOpen = 1;
+        CStateEndStatistic::DetailsOpen() = 1;
         return true;
     case CMD_STAT_CLOSE: /* on to the next state in the list */
         S4R_Log("end statistic closed");
@@ -84,7 +84,7 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
     case CMD_STAT_DETAILS_CLOSE:
         engine::IGuiEngine::Current()->CloseDialog(DLG_STAT_DETAILS);
         engine::IGuiEngine::Current()->OpenDialog(DLG_END_STATISTIC, S4R_EndStatisticDialogProc);
-        g_statDetailsOpen = 0;
+        CStateEndStatistic::DetailsOpen() = 0;
         return true;
     default:
         return false;
@@ -97,7 +97,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:
-        g_statMode_A161B2 = 1;
+        CStateEndStatistic::StrengthPage() = 1;
         CStateEndStatistic::InitStatistic();
         engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, 0xA19, true);
         break;
@@ -113,7 +113,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             S4R_GuiSound(2);
             S4R_SendCommand(CMD_STAT_DETAILS, id - 0xA07);
         } else if (id == 0xA18 || id == 0xA19) {
-            g_statMode_A161B2 = id == 0xA19;
+            CStateEndStatistic::StrengthPage() = id == 0xA19;
             CStateEndStatistic::UpdateStatistic();
         } else if (id == 0xA71) {
             S4R_GuiSound(2);
@@ -121,7 +121,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             MsvcString  s;
             s.InitEmpty();
             ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(g_pObj_65D6D0, 9))(g_pObj_65D6D0, text, &s);
-            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(g_pObj_653FA8, 0))(g_pObj_653FA8, &s);
+            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(CStateEndStatistic::Obj653FA8(), 0))(CStateEndStatistic::Obj653FA8(), &s);
             s.Free();
         }
         break;

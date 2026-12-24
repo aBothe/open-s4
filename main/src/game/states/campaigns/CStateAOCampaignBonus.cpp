@@ -38,9 +38,6 @@ namespace aocampaign = ::game::states::addons::aocampaign;
 #define AOBONUS_CTRL_TITLE      0x19
 #define AOBONUS_CTRL_FIRST      0x17    /* click table: 0x17 = the mission, 0x18 = back */
 #define AOBONUS_MISSION_INDEX   1
-#define g_aoBonusRenderInit     GAME_VAR(uint8_t, 0x007B4388) /* bit 0: the last render time is set */
-#define g_aoBonusLastRender     GAME_VAR(DWORD, 0x007B4384)
-#define g_aoBonusProgress       GAME_VAR(int, 0x007B4534)     /* GetCampaignProgress(AOBONUS_CAMPAIGN) when the screen opens */
 
 static const aocampaign::ButtonText kBonusTexts[] = {
     {0x17, AOBONUS_TEXT_MISSION},
@@ -70,7 +67,7 @@ CGameState *CC_CDECL CStateAOCampaignBonus::Create(int unused) { return new CSta
 CStateAOCampaignBonus::CStateAOCampaignBonus(int)
 {
     *(void **)this = (void *)0x005D8334;
-    g_aoBonusProgress = aocampaign::EnterScreen(AOBONUS_DIALOG, AOBONUS_PROC, AOBONUS_MENU_ID, AOBONUS_CAMPAIGN);
+    CStateAOCampaignBonus::Progress() = aocampaign::EnterScreen(AOBONUS_DIALOG, AOBONUS_PROC, AOBONUS_MENU_ID, AOBONUS_CAMPAIGN);
     Open();
 }
 
@@ -81,7 +78,7 @@ CStateAOCampaignBonus::~CStateAOCampaignBonus() { aocampaign::CloseScreen(AOBONU
 void CStateAOCampaignBonus::Open() { aocampaign::OpenScreen(AOBONUS_DIALOG, AOBONUS_PROC); }
 
 /* 0x4BEBA0: a frame at most every 30 ms */
-bool CStateAOCampaignBonus::Run() { return aocampaign::RunFrame(g_aoBonusRenderInit, g_aoBonusLastRender); }
+bool CStateAOCampaignBonus::Run() { return aocampaign::RunFrame(CStateAOCampaignBonus::RenderInit(), CStateAOCampaignBonus::LastRender()); }
 
 /* 0x4BEA40: 0x1F53 pushes the briefing of mission 1, 0x1F54 the Add-On campaigns menu. Esc sends 0x1F4A, which is
  * not one of the cases above: the key is not handled by this screen (bug of the original kept, see BUGS.md). */
@@ -94,12 +91,12 @@ bool CStateAOCampaignBonus::HandleEvent(const CEvn_Event *ev)
 }
 
 /* 0x530060: the title and the button text (nothing without a text manager) */
-void CStateAOCampaignBonus::InitTexts() { aocampaign::InitTexts(kBonusLayout, g_aoBonusProgress); }
+void CStateAOCampaignBonus::InitTexts() { aocampaign::InitTexts(kBonusLayout, CStateAOCampaignBonus::Progress()); }
 
 /* 0x5300B0: dialog 6 of the add-on start screens */
 bool CC_CDECL CStateAOCampaignBonus::DialogProc(int event, int ctrl, int param)
 {
-    return aocampaign::DialogProc(event, ctrl, param, kBonusLayout, g_aoBonusProgress);
+    return aocampaign::DialogProc(event, ctrl, param, kBonusLayout, CStateAOCampaignBonus::Progress());
 }
 
 }

@@ -159,16 +159,16 @@ bool CStateBriefing::Run()
         S4R_Log("S4REBUILD_MAP: briefing OK sent");
         S4R_SendCommand(CMD_BRIEFING_OK);
     }
-    if (!(g_briefingRenderInit & 1)) {
-        g_briefingRenderInit |= 1;
-        g_briefingLastRender = timeGetTime();
+    if (!(CStateBriefing::RenderInit() & 1)) {
+        CStateBriefing::RenderInit() |= 1;
+        CStateBriefing::LastRender() = timeGetTime();
     }
     if (!g_briefingIsCampaign && !m_previewShown) {
         ShowPreview(true);
         m_previewShown = 1;
     }
-    if (g_briefingLastRender + 30 < timeGetTime()) {
-        g_briefingLastRender = timeGetTime();
+    if (CStateBriefing::LastRender() + 30 < timeGetTime()) {
+        CStateBriefing::LastRender() = timeGetTime();
         engine::IGuiEngine::Current()->RenderGui();
         engine::IGfxEngine::Current()->RenderFrame(false, false);
         engine::IGfxEngine::Current()->ShowFrame();

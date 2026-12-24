@@ -24,6 +24,21 @@ public:
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x504640 (slot 1, ret 8) */
     /* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment (no use of the object) */
     static int32_t Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+
+    /* the globals of the recruitment's two scales (kind A and kind B: a2 = limit, a3 = Y, a4 = X2, a5 = Y2, a6 = cap), the floor
+       of their sum (clamped to 0..0x3E8) and the factor W of the time term (clamped to 0..0x1000); the addresses are 0x7D28xx */
+    static int32_t &KindALimit() { return GAME_VAR(int32_t, 0x007D2880); }   /* the scale's a2 for kind A */
+    static int32_t &KindAY() { return GAME_VAR(int32_t, 0x007D2840); }       /* a3 */
+    static int32_t &KindAX2() { return GAME_VAR(int32_t, 0x007D28A0); }      /* a4 */
+    static int32_t &KindAY2() { return GAME_VAR(int32_t, 0x007D2850); }      /* a5 */
+    static int32_t &KindACap() { return GAME_VAR(int32_t, 0x007D28D0); }     /* a6 */
+    static int32_t &KindBLimit() { return GAME_VAR(int32_t, 0x007D2890); }   /* the scale's a2 for kind B */
+    static int32_t &KindBY() { return GAME_VAR(int32_t, 0x007D2860); }       /* a3 */
+    static int32_t &KindBX2() { return GAME_VAR(int32_t, 0x007D28C0); }      /* a4 */
+    static int32_t &KindBY2() { return GAME_VAR(int32_t, 0x007D2870); }      /* a5 */
+    static int32_t &KindBCap() { return GAME_VAR(int32_t, 0x007D28E0); }     /* a6 */
+    static int32_t &SumFloor() { return GAME_VAR(int32_t, 0x007D28F0); }     /* the floor of the sum, clamped to 0..0x3E8 */
+    static int32_t &TimeFactor() { return GAME_VAR(int32_t, 0x007D28B0); }   /* the factor W of the time term, clamped to 0..0x1000 */
 };
 }
 

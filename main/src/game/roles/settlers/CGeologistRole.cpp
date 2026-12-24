@@ -39,7 +39,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define GEOLOGIST_TYPE_ID  GAME_VAR(int, 0x00629B9C)   /* the role's type id (slot 0) */
 
 #define GEOLOGIST_FIELD50_WALK 0xC1      /* +0x50 after BeginWalk; its meaning is not known */
 
@@ -98,7 +97,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
 /* 0x44C950 (thiscall, no arguments; ret 0) */
 int CGeologistRole::TypeId()
 {
-    return GEOLOGIST_TYPE_ID;
+    return CGeologistRole::GlobalTypeId();
 }
 
 /* 0x44C940 (thiscall, no arguments; ret 0) */

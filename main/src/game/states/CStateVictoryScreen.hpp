@@ -10,6 +10,11 @@
 namespace game::states::menus {
 class CStateVictoryScreen : public CGameState {
 public:
+
+    static int &Param() { return GAME_VAR(int, 0x007B8950); } /* the parameter the state was created with */
+    static uint8_t &RenderInit() { return GAME_VAR(uint8_t, 0x007B8956); }
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8958); }
+
     explicit CStateVictoryScreen(int param);          /* 0x4dd850 */
     ~CStateVictoryScreen() override;                  /* 0x4dd900 (deleting: 0x4dd8e0) */
     bool Run() override;                              /* 0x4dd990 */

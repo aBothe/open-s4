@@ -230,7 +230,6 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 }
 
 /* the selection frame being dragged (screen coordinates), all zero when there is none */
-#define g_selRect GAME_VAR(RECT, 0x007B65D0)
 
 
 #define SG_INT(off)  (*(int *)(me + (off)))
@@ -349,10 +348,10 @@ static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
             a |= kOrderFrameCtrlFlag;
         type = kOrderSelectFrame;
     }
-    if (g_selRect.top + g_selRect.right + g_selRect.bottom + g_selRect.left == 0 && type == 0x1DE)
+    if (CStateGame::SelRect().top + CStateGame::SelRect().right + CStateGame::SelRect().bottom + CStateGame::SelRect().left == 0 && type == 0x1DE)
         return;
     self->SendOrder(type, a, b, ::game::CPlayerManager::LocalPlayer(), 0, 0);
-    g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
+    CStateGame::SelRect().top = CStateGame::SelRect().right = CStateGame::SelRect().bottom = CStateGame::SelRect().left = 0;
 }
 
 
@@ -403,13 +402,13 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
             return;
         if (x < SG_INT(0xBC))
             x = SG_INT(0xBC);
-        g_selRect.left   = self->LeftPressX();
-        g_selRect.bottom = y;
-        g_selRect.top    = self->LeftPressY();
-        g_selRect.right  = x;
+        CStateGame::SelRect().left   = self->LeftPressX();
+        CStateGame::SelRect().bottom = y;
+        CStateGame::SelRect().top    = self->LeftPressY();
+        CStateGame::SelRect().right  = x;
         if (engine::IGfxEngine::Current()->GetCursorShape() != 3 && engine::IGfxEngine::Current()->GetCursorShape() != 6 &&
             engine::IGfxEngine::Current()->GetCursorShape() != 7 && engine::IGfxEngine::Current()->GetCursorShape() != 4)
-            engine::IGfxEngine::Current()->DrawRectangle(&g_selRect, IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
+            engine::IGfxEngine::Current()->DrawRectangle(&CStateGame::SelRect(), IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
         int      mapX, mapY;
         unsigned from = MapPointAt(self->LeftPressX(), self->LeftPressY(), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
@@ -490,7 +489,7 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
     self->RightButtonDown() = 1;
     if (self->LeftButtonDown()) {
         /* left button held too: scroll mode with a fixed cursor in the screen centre */
-        g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
+        CStateGame::SelRect().top = CStateGame::SelRect().right = CStateGame::SelRect().bottom = CStateGame::SelRect().left = 0;
         engine::IGfxEngine::Current()->FixCursor(true, true);
         self->LeftPressX() = pt[0];
         self->LeftPressY() = pt[1];
@@ -602,7 +601,6 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
     PanelMessage(me, 0x26B, 0xE4);
 }
 
-#define g_chatMask GAME_VAR(int, 0x007B8C70) /* the players the chat goes to, bit n = player n + 1 */
 
 /* 0x24: choose the chat recipients; wParam 1 = own team, 2 = enemies, else everybody human */
 static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
@@ -621,7 +619,7 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
         }
         mask |= to ? 1 << (p - 1) : 0;
     }
-    g_chatMask = mask;
+    CStateGame::ChatMask() = mask;
     self->FillOptions();
     PanelMessage(me, 0x26B, 0x148);
 }
@@ -637,7 +635,7 @@ static void SendChat(const MsvcString *text)
     CEvn_Logic ev(0xFA5, 0, (uint8_t)::game::CPlayerManager::LocalPlayer());
     ev.logic18 = (unsigned)(uintptr_t)buf;
     ev.logic1c = (uint16_t)len;
-    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::CPlayerManager::LocalPlayer() - 1) | g_chatMask));
+    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::CPlayerManager::LocalPlayer() - 1) | CStateGame::ChatMask()));
 }
 
 /* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
@@ -878,8 +876,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* ------------------------------------------------------------------------ */
 
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
-#define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
-#define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
 
 /* both sides still in the game? (the sender of the event and the local player) */
 static bool BothActive(const CEvn_Event *ev)
@@ -963,7 +959,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     }
 }
 
-#define g_saveTime              GAME_VAR(int, 0x007B75BC)
 #define g_pFileNames            g_pObj_65D6D0
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
@@ -983,7 +978,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                          : "=a"(v)
                          : [t] "m"(t), [k] "m"(*(const float *)0x005D6548), [ftol] "m"(kFtol)
                          : "edx", "ecx", "st", "memory");
-        g_saveTime = v;
+        CStateGame::SaveTime() = v;
     }
     int shape = engine::IGfxEngine::Current()->GetCursorShape();
     engine::IGfxEngine::Current()->SetCursorShape(true, 4);
@@ -1157,13 +1152,13 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
         return true;
     case GameEventType::SessionRandomSync:
         if (BothActive(ev))
-            CheckSync((unsigned *)&Field10(), ev, &g_desyncTimeRandom,
+            CheckSync((unsigned *)&Field10(), ev, &CStateGame::DesyncTimeRandom(),
                       (const char *)0x00652310 /* "DESYNC: ... (random check failed)!" */);
         return true;
     case GameEventType::ChatReceived: OnChatReceived(ev); return true;
     case GameEventType::SessionUpdateSync:
         if (BothActive(ev) && SendSync())
-            CheckSync((unsigned *)&Field18(), ev, &g_desyncTimeUpdate,
+            CheckSync((unsigned *)&Field18(), ev, &CStateGame::DesyncTimeUpdate(),
                       (const char *)0x006522D0 /* "DESYNC: ... (update check failed)!" */);
         return true;
     case GameEventType::SessionTimeAdjust:

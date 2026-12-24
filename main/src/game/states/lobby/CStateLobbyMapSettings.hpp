@@ -19,6 +19,22 @@ static_assert(sizeof(msvc6::MsvcString) == 0x10, "MsvcString is the 16-byte std:
 
 class CStateLobbyMapSettings : public ::game::states::CGameState {
 public:
+
+    static CMapEntry ** Entries() { return reinterpret_cast<CMapEntry **>(0x007B778C); } /* the list: 1000 pointers */
+    static msvc6::MsvcString &SingleText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7758); } /* "Singleplayer" */
+    static msvc6::MsvcString &MultiText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7768); } /* "Multiplayer" */
+    static msvc6::MsvcString &UserText() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B7778); } /* "User" */
+
+
+    static uint8_t &NetError() { return GAME_VAR(uint8_t, 0x007B7788); } /* set by the ctor (0); the HandleEvent (original) reads it */
+    static uint8_t &Arg() { return GAME_VAR(uint8_t, 0x007B76EC); } /* the flag of the ctor (the low byte) */
+    static int &IsMulti() { return GAME_VAR(int, 0x007B76F4); } /* 1 when the flag is set ("Multiplayer"), else 0 */
+    static int &Sub() { return GAME_VAR(int, 0x007B7710); } /* 0 (the ctor) */
+    static CMapEntry **&Cursor() { return GAME_VAR(CMapEntry **, 0x007B76F8); } /* the list cursor: the start of the list (0x7B778C) */
+    static int &Count() { return GAME_VAR(int, 0x007B76F0); } /* the number of entries */
+    static uint8_t &FrameInit() { return GAME_VAR(uint8_t, 0x007B872E); } /* bit 0: the last render time is set (RunFrame) */
+    static DWORD &LastRender() { return GAME_VAR(DWORD, 0x007B8730); } /* the last render (timeGetTime) */
+
     static const int LIST_SLOTS = 1000;        /* the list at 0x7B778C: 1000 pointers (0xFA0 bytes) */
     explicit CStateLobbyMapSettings(int flag); /* 0x4d1950 (the factory passes the flag; the low byte is kept) */
     ~CStateLobbyMapSettings() override;        /* 0x4d1d90 (deleting: 0x4d1d70) */

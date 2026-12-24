@@ -27,6 +27,7 @@ namespace buildings {
 
 class CGatherBuildingRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AB0); } /* the role's type id (slot 0) */
     /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr (0x5C4244) */
     void Destruct();
 

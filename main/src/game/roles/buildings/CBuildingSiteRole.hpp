@@ -51,6 +51,7 @@ namespace buildings {
 
 class CBuildingSiteRole : public IBuildingRole {
 public:
+    static int &GlobalTypeId() { return GAME_VAR(int, 0x00628974); } /* the role type id returned by slot 0 */
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
        0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and field1C0 = 1 */
     CBuildingSiteRole *Construct();
