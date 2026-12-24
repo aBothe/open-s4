@@ -148,6 +148,12 @@ public:
        list whose pile has an item to take (byte +0x45 above byte +0x46), then sets byte +0x17D from a delay. Returns nothing. */
     void TakeOneFromSecondList(game::simulation::ObjectBase *obj);
 
+    /* 0x435980 (thiscall, no arguments; ret 0; not virtual): fills the mine's first pile. The pile is the first id of the second list
+       (+0x19C; 0 when the list is empty), taken from the object table. When that object is a pile (kind 0x10), CPile::AddAmount
+       takes up to 8 - byte +0x47 - the pile's amount (virtual slot 10) items; nothing when that is not positive. Called by
+       PriestSpellCast::FillMines. The name is a guess. */
+    void FillFirstPile();
+
     /* 0x435EA0 (thiscall, two stack arguments: the object (not read) and the flag, of which only the low byte counts; ret 8; not
        virtual): shifts the table +0x1A8 down by one byte (its last byte stays) and stores 100 or 0 at its 15th byte (+0x1B6). */
     void ShiftTable1A8(const void *unused, uint32_t flag);
@@ -222,6 +228,7 @@ void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, i
 uint8_t CC_THISCALL S4R_CMineRole_Slot19(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj, uint32_t id); /* 0x4351A0 */
 void CC_THISCALL S4R_CMineRole_Dump(game::roles::buildings::CMineRole *self, void *stream); /* 0x434D80 */
 void CC_THISCALL S4R_CMineRole_TakeOneFromSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x4359E0 (ret 4) */
+void CC_THISCALL S4R_CMineRole_FillFirstPile(game::roles::buildings::CMineRole *self); /* 0x435980 (ret 0) */
 void CC_THISCALL S4R_CMineRole_ShiftTable1A8(game::roles::buildings::CMineRole *self, const void *unused, uint32_t flag); /* 0x435EA0 (ret 8) */
 uint8_t CC_THISCALL S4R_CMineRole_MarkRandomCell(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x435B30 (ret 4) */
 

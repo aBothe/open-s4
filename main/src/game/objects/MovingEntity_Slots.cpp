@@ -78,6 +78,17 @@ uint32_t MovingEntity::WalkerSlot6(int arg)
     return result;
 }
 
+/* 0x47A050 (thiscall, one argument; ret 4): the walker's virtual slot 5 (CellFlagClear) with the argument; eax whole.
+   The walker is not checked for NULL, as in the original. */
+uint32_t MovingEntity::WalkerSlot5(int arg)
+{
+    game::movement::CWalking *w = walker;
+    /* the slot's whole eax: CWalking::CallCellFlagClear would mask it to the low byte (0x47A050 does not) */
+    const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, arg);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
 /* 0x40D740 (thiscall, one argument; ret 4): virtual slot 27. Nothing (a stub shared with other vtables) */
 void MovingEntity::NoOp4d(int unused)
 {
@@ -111,6 +122,14 @@ void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEn
 {
     self->ReduceStepRemaining(amount);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of MovingEntity::WalkerSlot5 (0x47A050) */
+uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot5(game::simulation::MovingEntity *self, int arg)
+{
+    const uint32_t result = self->WalkerSlot5(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the hook entry of MovingEntity::WalkerSlot6 (0x47A040) */

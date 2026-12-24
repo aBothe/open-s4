@@ -1,5 +1,5 @@
 /* io/OpenFileList.hpp - BaseLib's list of open files: a static array of OpenFileEntry at 0x00A32ED8, its count at
- * 0x00666FEC. The list is filled by the original tracked fopen (0x59ED00 -> 0x59F000, still original). */
+ * 0x00666FEC. The list is filled by the tracked fopen (0x59ED00, original; it calls the rebuilt RecordOpenFile at 0x59F000). */
 #ifndef S4R_OPENFILELIST_HPP
 #define S4R_OPENFILELIST_HPP
 
@@ -45,6 +45,13 @@ OpenFileEntry *FindOpenFile(MsvcFile *file, const char *fn, const char *srcFile,
  * moves the last entry into its place. */
 void RemoveOpenFile(OpenFileEntry *entry);
 
+/* 0x59EE10 (cdecl, six arguments; ret 0): the open mode parser of the tracked fopen; flags receives the mode's flags (or 1) */
+void ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags);
+
+/* 0x59F000 (cdecl, seven arguments; ret 0; eax = the new entry): records a newly opened file in the list */
+OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode,
+                              uint32_t flags);
+
 } // namespace io
 
 /* the hooks for the original addresses (declared for main\src\dllmain.cpp) */
@@ -55,5 +62,7 @@ CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByName(const char *name);   
 CC_CDECL void S4R_io_OpenFileEntry_ReleaseStrings(io::OpenFileEntry *entry);                                          /* 0x59F120 */
 CC_CDECL void S4R_io_ReportDebugError(const char *format, const char *srcFile, int32_t line, ...);                    /* 0x59EDB0 */
 CC_CDECL io::MsvcFile *S4R_io_TrackedFopen(const char *name, const char *mode, const char *srcFile, int32_t line);     /* 0x59ED00 */
+CC_CDECL void S4R_io_ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags); /* 0x59EE10 */
+CC_CDECL io::OpenFileEntry *S4R_io_RecordOpenFile(io::MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags); /* 0x59F000 */
 
 #endif

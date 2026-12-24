@@ -138,6 +138,27 @@ bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *sel
     return result;
 }
 
+/* 0x4FD8E0 (thiscall, four stack arguments; ret 0x10; returns this): the constructor of the 0x68-byte node. The original first stores
+   the low byte of a1 at +0x3C and then zeroes the 0x68 bytes (rep stosd), so that store is dead and is not kept. Then key0 = a3,
+   key1 = a4, arg08 = a2 and arg0C = a1 (the whole dword). Its callers are the child search code around 0x4FDE2E (it calls ChildCount
+   and Child) and the pointer list's search at 0x4FE274 (it calls ReadKey); each allocates the block with 0x68 bytes first. */
+game::ecosector::CEcoTreeNode *game::ecosector::CEcoTreeNode::Construct(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+{
+    __builtin_memset(this, 0, sizeof(CEcoTreeNode));
+    key0 = a3;
+    key1 = a4;
+    arg08 = a2;
+    arg0C = a1;
+    return this;
+}
+
+game::ecosector::CEcoTreeNode *CC_THISCALL S4R_CEcoTreeNode_Construct_4FD8E0(game::ecosector::CEcoTreeNode *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+{
+    game::ecosector::CEcoTreeNode *const result = self->Construct(a1, a2, a3, a4);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 uint32_t CC_THISCALL S4R_CEcoTreeNode_ChildCount(const game::ecosector::CEcoTreeNode *)
 {
     return game::ecosector::CEcoTreeNode::ChildCount();

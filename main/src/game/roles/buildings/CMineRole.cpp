@@ -807,6 +807,31 @@ void CC_THISCALL S4R_CMineRole_RunWork(game::roles::buildings::CMineRole *self, 
     self->RunWork(object);
 }
 
+/* 0x435980 (thiscall, no arguments; ret 0): CMineRole::FillFirstPile. See the header. */
+void game::roles::buildings::CMineRole::FillFirstPile()
+{
+    uint32_t pileId = 0;
+    if (ids2Begin != nullptr) {
+        const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(ids2End) - reinterpret_cast<uintptr_t>(ids2Begin));
+        if ((bytes >> 1) != 0)
+            pileId = ids2Begin[0];
+    }
+    game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileId];
+    if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+        return;
+    const int32_t amount = ((int32_t(CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);   /* slot 10: the pile's amount byte */
+    const int32_t room = 8 - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) - amount;
+    if (room > 0)
+        static_cast<game::simulation::CPile *>(pile)->AddAmount(room);
+}
+
+/* 0x435980 thunk (thiscall, no arguments; ret 0) */
+void CC_THISCALL S4R_CMineRole_FillFirstPile(game::roles::buildings::CMineRole *self)
+{
+    self->FillFirstPile();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4359E0 (thiscall, one argument: the object; ret 4): the thunk of CMineRole::TakeOneFromSecondList */
 void CC_THISCALL S4R_CMineRole_TakeOneFromSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj)
 {

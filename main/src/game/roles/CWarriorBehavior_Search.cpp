@@ -9,6 +9,13 @@
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CGameType.hpp"
+#include "game/map/HexOffset.hpp"
+#include "game/map/NeighbourStrides.hpp"
+#include "game/map/NeighbourWalk.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/roles/settlers/CSoldierRole.hpp"
+#include "util/CRandom.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/RaceKind.hpp"
 #include "game/RttiTypes.hpp"
@@ -367,6 +374,73 @@ int32_t CWarriorBehavior::FindFarPatientOrTarget(ObjectBase *settler, uint32_t *
     return 0;
 }
 
+/* 0x47CE60 (thiscall, the settler and the out position; ret 8): the second try of the far search. The ring of the minimum
+   distance (radius = the record's level1C - 1; the disc before DiscCellCount(radius + 1)) is scanned from its first step: the
+   first cell with an enemy that EntryPasses gives the id, and only then (whatever follows) one random draw is made. The
+   direction is (the hit's step byte 3 + draw / 65536 % 3 + 2) % 6; the settler moves six steps that way (x + 6 dx, y + 6 dy)
+   and the neighbour walk over 0x66E6EC up to the word at 0x66E5CE (inclusive) takes the first on-map cell whose tile sector
+   word equals the sector word of the settler's own cell. Its (y << 16) + x goes to outPos (when not null). 0 when the ring
+   has no enemy or the walk finds no cell; the ring's id otherwise. A ring count of 1 or less returns 0 before the draw. */
+int32_t CWarriorBehavior::FindSecondFarTarget(ObjectBase *settler, uint32_t *outPos)
+{
+    const Record *const rec = reinterpret_cast<const Record *>(record);
+    const int32_t ringCount = DiscCellCount(rec->level1C - 1);
+    if (ringCount <= 1)
+        return 0;
+    const int32_t x = settler->pos.X();
+    const int32_t y = settler->pos.Y();
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint32_t enemies = game::ai::AIMaskTables::SearchMasks()[settler->Player()];
+    const game::map::NeighbourStrides::RingStep *const steps = game::map::NeighbourStrides::RingSteps();
+
+    int32_t found = 0;
+    uint8_t hitStep = 0;
+    for (int32_t i = 1; i < ringCount; ++i) {
+        const uint32_t id = CellIdAt(x + steps[i].dx, y + steps[i].dy);
+        if (id == 0)
+            continue;
+        const ObjectBase *const entry = game::simulation::CObjectList::Instance()[id];
+        if ((enemies & PlayerBit(entry)) == 0 || !EntryPasses(entry, rec->refusedClasses))
+            continue;
+        found = static_cast<int32_t>(id);
+        hitStep = static_cast<uint8_t>(steps[i].pad[1]);   /* the fourth byte of the step: the direction class */
+        break;
+    }
+    if (found == 0)
+        return 0;
+
+    /* the generator of the game (CGameType's), one draw: the new seed; its upper word picks the direction */
+    const uint32_t draw = game::CGameType::Running().random.Step();
+    const uint32_t settlerCell = static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x);
+    const uint32_t settlerSector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[settlerCell]).Sector();
+
+    const uint32_t roll = (draw >> 16) % 3u;
+    const uint32_t direction = (static_cast<uint32_t>(hitStep) + roll + 2u) % 6u;
+    const game::map::HexOffset &step = game::map::HexOffset::Neighbours()[direction];
+    const int32_t walkX = x + 6 * step.dx;
+    const int32_t walkY = y + 6 * step.dy;
+
+    /* the walk over the neighbours: indexes 0 to the word at 0x66E5CE (inclusive); the first on-map cell whose tile sector word
+       is the settler's sector word wins */
+    game::map::NeighbourWalk walk;
+    walk.index = 0;
+    walk.baseX = walkX;
+    walk.baseY = walkY;
+    walk.end = static_cast<int32_t>(game::roles::settlers::CSoldierRole::NeighbourWalkLimit());
+    int32_t cellX = 0;
+    int32_t cellY = 0;
+    while (walk.Step(&cellX, &cellY)) {
+        const uint32_t tileId = game::map::Landscape::Get().TileIds()[static_cast<uint32_t>(cellY) * width
+                                                                    + static_cast<uint32_t>(cellX)];
+        if (game::map::TileRecord::At(tileId).Sector() != settlerSector)
+            continue;
+        if (outPos != nullptr)
+            *outPos = (static_cast<uint32_t>(cellY) << 16) + static_cast<uint32_t>(cellX);
+        return found;
+    }
+    return 0;
+}
+
 /* 0x47CE10 (thiscall, the settler and the out position; ret 8): an enemy building with an approach cell within 8, else
    FindFarTarget */
 int32_t CWarriorBehavior::FindFarBuildingOrTarget(ObjectBase *settler, uint32_t *outPos)
@@ -557,6 +631,14 @@ int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuilding(game::roles::CWarriorBe
                                                          uint32_t *outPos)
 {
     const int32_t found = self->FindFarBuilding(settler, outPos);
+    S4R_NO_TAIL_JUMP();
+    return found;
+}
+
+/* 0x47CE60 (thiscall, the settler and the out position; ret 8): the thunk of FindSecondFarTarget */
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindSecondFarTarget(game::roles::CWarriorBehavior *self, ObjectBase *settler, uint32_t *outPos)
+{
+    const int32_t found = self->FindSecondFarTarget(settler, outPos);
     S4R_NO_TAIL_JUMP();
     return found;
 }

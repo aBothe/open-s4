@@ -83,6 +83,13 @@ void CC_CDECL S4R_SetRowValueTextsDialog11(int32_t value1, int32_t value2, int32
 void CC_CDECL S4R_SetRowValueTextsDialog12(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
 void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32_t ctrl1, int32_t ctrl2);
 
+/* 0x554920 (dialog 9), 0x557C60 (0xA), 0x559150 (0xD) and 0x55A4B0 (0xC) (cdecl, no arguments; ret 0): the row records at 0x793FB4 (key,
+   value1, value2) of the dialog are shown with S4R_SetRowValueTextsDialogN for their keys; each has its own select control and busy flag. */
+void CC_CDECL S4R_RefreshDialog9Rows(void);
+void CC_CDECL S4R_RefreshDialog10Rows(void);
+void CC_CDECL S4R_RefreshDialog13Rows(void);
+void CC_CDECL S4R_RefreshDialog12Rows(void);
+
 /* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Texts 0x370 on control 0x171 and the
    text pointer 0x7B4400 (or the empty string) on control 0x172, both of dialog 0x23. */
 void CC_CDECL S4R_RefreshDialog23Texts(void);

@@ -119,6 +119,12 @@ public:
        logic update with 0xF. The 10 is pushed before the slot 10 call (which takes no argument), so it is the second argument. */
     void Slot3(game::simulation::ObjectBase *obj);
 
+    /* 0x434860 (thiscall, one argument: the time; ret 4; not virtual): the shield of the building whose object id is field182.
+       Nothing when field182 is 0. Otherwise the object loses the flag 0x10000 (Bit16), then the logic's object at +0x20 (CLogic
+       objectAt20) gets the message (1, time, the object's id (+0x08), 0x10000, 0) through its virtual slot 3. Called by
+       PriestSpellCast::ShieldMilitaryBuildings. The name is a guess. */
+    void StartShield(int32_t time);
+
     /* 0x432F80 (thiscall, no arguments; ret 0): virtual slot 10, shared with CCastleRole. Returns true unless 0x433290 (the object's
        stdcall check on the object) answers nonzero; then, when the owner player (byte +0x20 >> 4) is the one at 0x7D2080, the
        message 0x9F7 is shown at the object's position (0x4F5E80), and the result is false. */
@@ -399,6 +405,7 @@ uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot19(game::roles::buildings::CMi
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused); /* 0x433271 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x432C00 */
+void CC_THISCALL S4R_CMilitaryBuildingRole_StartShield(game::roles::buildings::CMilitaryBuildingRole *self, int32_t time); /* 0x434860 (ret 4) */
 uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot10(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x432F80 */
 uint8_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot11(game::roles::buildings::CMilitaryBuildingRole *self); /* 0x432FD0 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_Slot20(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x433340 */

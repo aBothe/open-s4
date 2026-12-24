@@ -56,7 +56,7 @@ public:
     int32_t  width;                /* +0x08: the area's width (exclusive bound) */
     int32_t  height;               /* +0x0C: the area's height (exclusive bound) */
     game::map::MapPosition position; /* +0x10: the cell position (y << 16 | x) the nearest search measures from */
-    uint8_t  pad14[4];             /* +0x14 */
+    uint32_t sourcePos;            /* +0x14: the position word (ObjectBase::pos) of the first building, stored by Start */
     uint32_t homeCell;             /* +0x18: the cell index FindBuildCell takes its sector from (the name is a guess) */
     int32_t  cursor;               /* +0x1C: the nearest search's cursor in the search vector */
     uint32_t threshold;            /* +0x20: the nearest search's distance threshold */
@@ -110,6 +110,9 @@ public:
     /* 0x4FF630 (stdcall, object, x, y; ret 0xC; returns bool): true when the block of (x, y) has a cell word (CellHasWord) whose
        record in `records` exists and has the flag word 4 (see the .cpp) */
     bool BlockRecordFlagIs4(int32_t x, int32_t y) const;
+    /* 0x4FF4D0 (stdcall, object, x, y; ret 0xC; returns bool): the block (x >> 4, y >> 4) is tested with CellHasWord; with a word
+       the record at its index in `records` must exist and have the flag word 1 or 2 (see the .cpp) */
+    bool BlockRecordFlagIs1Or2(int32_t x, int32_t y) const;
     void AppendRecord(const uint64_t *record);                       /* 0x500180 */
     bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
     void RemoveRecord(int32_t index);                                /* 0x500260 */
@@ -144,6 +147,9 @@ public:
        the constructor 0x4FE9A0 runs on it (thiscall, one stack argument: the player, read as a dword; ret 4), which returns the block.
        A null block gives null. The original's exception frame (it frees the block when the constructor throws) is not kept. */
     static CAIDarkTribe *Create(const uint32_t *key);
+    /* 0x4FF6E0 (stdcall, the object; ret 4): the object's start, run by Construct: resets the tables, visits every cell, takes the
+       home position and cell from the player's first building and marks the records of the building chain (see the .cpp) */
+    void Start();
     /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor, see the .cpp */
     CAIDarkTribe *Construct(uint32_t player);
 
@@ -162,6 +168,7 @@ static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, player) == 0x04, "CAID
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, sourcePos) == 0x14, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, homeCell) == 0x18, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cursor) == 0x1C, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, threshold) == 0x20, "CAIDarkTribe layout");
@@ -220,6 +227,8 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfWord_4FF5B0(void *self, int32_t 
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfSlot_4FF560(void *self, int32_t x, int32_t y); /* 0x4FF560 (stdcall, ret 0xC) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockIndexOfValue_4FF5F0(void *self, int32_t x, int32_t y); /* 0x4FF5F0 (stdcall, ret 0xC) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs4_4FF630(void *self, int32_t x, int32_t y); /* 0x4FF630 (stdcall, ret 0xC) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs1Or2_4FF4D0(void *self, int32_t x, int32_t y); /* 0x4FF4D0 (stdcall, ret 0xC) */
+void CC_STDCALL S4R_CAIDarkTribe_Start_4FF6E0(void *self); /* 0x4FF6E0 (stdcall, ret 4) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::darktribe::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */

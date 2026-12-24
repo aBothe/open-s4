@@ -59,7 +59,7 @@ void CGuiEventHandler::ResetFields()
     panelDialog      = -1;
     subDialog        = -1;
     sliderDialog     = -1;
-    pad28            = -1;
+    dialog28         = -1;
     noticeDialog     = -1;
     dialog30         = -1;
     dialog34         = -1;
@@ -412,6 +412,20 @@ void CloseIfOpen(int32_t &dialog)
 }
 } /* namespace */
 
+/* 0x5634D0 (cdecl, no arguments; ret 0): CloseIfOpen of dialog28 (+0x28) of the handler at 0xA32A30. The original's eax (the
+ * CloseDialog result, or -1 when the dialog was not open) is not read by its callers (the message handler's switch). */
+void CGuiEventHandler::CloseDialog28()
+{
+    CloseIfOpen(Current()->dialog28);
+}
+
+/* 0x5634D0: thunk to CGuiEventHandler::CloseDialog28 (cdecl, plain ret) */
+void CC_CDECL S4R_CGuiEventHandler_CloseDialog28()
+{
+    CGuiEventHandler::CloseDialog28();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x561270 (thiscall, no arguments; ret 0). Closes the open dialogs in this order: +0x44, +0x20, +0x1C (the id becomes 0, not -1),
  * +0x2C, +0x28, +0x24, then +0x30 (first command 0x1E2 is sent as a CEvn_Logic with player 0, and reportPanel is cleared),
  * +0x34, +0x38, +0x3C, +0x40, +0x48, +0x4C. The original's EH frame (fs:[0]) only guards the local event, whose destructor is
@@ -425,7 +439,7 @@ void CGuiEventHandler::ReleasePanel()
         panelDialog = 0;
     }
     CloseIfOpen(noticeDialog);
-    CloseIfOpen(pad28);
+    CloseIfOpen(dialog28);
     CloseIfOpen(sliderDialog);
     if (dialog30 != -1) {
         engine::CEvn_Logic command(0x1E2, 0, 0);

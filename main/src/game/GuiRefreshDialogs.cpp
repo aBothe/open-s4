@@ -236,6 +236,92 @@ void CC_CDECL S4R_SetRowValueTextsDialog13(int32_t value1, int32_t value2, int32
     SetRowValueTextsOn(0xD, value1, value2, ctrl1, ctrl2);
 }
 
+namespace {
+
+/* the ten records of 16 bytes at 0x793FB4 read by the row refreshes below: key, value1, value2 and one unused dword */
+constexpr uint32_t kRowRecordBase = 0x00793FB4;
+constexpr uint32_t kRowRecordStride = 0x10;
+constexpr uint32_t kRowRecordCount = 10;
+
+/* the row refresh of a dialog. Its select flag is the byte 0x793FB1 being 0. Each record whose key is in the table (key, control 1,
+   control 2) is shown by setRow with the record's value1 and value2; other keys are skipped. The busy flag is set while the
+   refresh runs and cleared after it. */
+template <size_t N>
+void RefreshRowRecords(int32_t dialog, int32_t selectCtrl, uint32_t busyFlag, const int32_t (&table)[N][3],
+                       void (CC_CDECL *setRow)(int32_t, int32_t, int32_t, int32_t))
+{
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    if (gui == nullptr)
+        return;
+    GAME_VAR(uint8_t, busyFlag) = 1;
+    gui->SelectControl(dialog, selectCtrl, GAME_VAR(uint8_t, 0x00793FB1) == 0);
+    for (uint32_t i = 0; i < kRowRecordCount; ++i) {
+        const uint32_t record = kRowRecordBase + i * kRowRecordStride;
+        const int32_t key = GAME_VAR(int32_t, record);
+        for (size_t k = 0; k < N; ++k) {
+            if (table[k][0] == key) {
+                setRow(GAME_VAR(int32_t, record + 4), GAME_VAR(int32_t, record + 8), table[k][1], table[k][2]);
+                break;
+            }
+        }
+    }
+    GAME_VAR(uint8_t, busyFlag) = 0;
+}
+
+/* dialog 9: keys 1..4, 0xE and 0x28..0x2A (the others of 1..0x2A are skipped) */
+const int32_t kDialog9Rows[8][3] = {
+    {1, 0x17C, 0x185}, {2, 0x178, 0x184}, {3, 0x176, 0x183}, {4, 0x17A, 0x186},
+    {0x0E, 0x192, 0x193}, {0x28, 0x182, 0x189}, {0x29, 0x180, 0x187}, {0x2A, 0x181, 0x188},
+};
+
+/* dialog 0xA: keys 0xF..0x16 and 0x19 (0x17 and 0x18 are skipped) */
+const int32_t kDialog10Rows[9][3] = {
+    {0x0F, 0x1DD, 0x1E7}, {0x10, 0x1DB, 0x1E6}, {0x11, 0x1DF, 0x1E8}, {0x12, 0x1F0, 0x1F1}, {0x13, 0x1E3, 0x1E9},
+    {0x14, 0x1E5, 0x1EB}, {0x15, 0x1E4, 0x1EA}, {0x16, 0x1ED, 0x1EE}, {0x19, 0xB56, 0xB57},
+};
+
+/* dialog 0xD: keys 0x17, 0x18, 0x1B, 0x1C and 0x2D..0x30 (the others of 0x17..0x30 are skipped) */
+const int32_t kDialog13Rows[8][3] = {
+    {0x17, 0x20F, 0x210}, {0x18, 0x1FE, 0x207}, {0x1B, 0x203, 0x209}, {0x1C, 0x202, 0x208},
+    {0x2D, 0x20B, 0x20C}, {0x2E, 0x1FC, 0x206}, {0x2F, 0x1FA, 0x205}, {0x30, 0x204, 0x20A},
+};
+
+/* dialog 0xC: keys 0xD, 0x1F..0x22, 0x2B and 0x2C (the others of 0xD..0x2C are skipped) */
+const int32_t kDialog12Rows[7][3] = {
+    {0x0D, 0x21E, 0x226}, {0x1F, 0x225, 0x229}, {0x20, 0x22A, 0x22B}, {0x21, 0x220, 0x227},
+    {0x22, 0x222, 0x228}, {0x2B, 0x22F, 0x230}, {0x2C, 0x231, 0x232},
+};
+
+} /* namespace */
+
+/* 0x554920 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the row records of dialog 9
+   (select control 0x18A, busy flag 0xA1820C) go to S4R_SetRowValueTextsDialog9. */
+void CC_CDECL S4R_RefreshDialog9Rows(void)
+{
+    RefreshRowRecords(9, 0x18A, 0x00A1820C, kDialog9Rows, S4R_SetRowValueTextsDialog9);
+}
+
+/* 0x557C60 (cdecl, no arguments; ret 0): the row records of dialog 0xA (select control 0x1EF, busy flag 0xA18214) go to
+   S4R_SetRowValueTextsDialog10. Nothing when the GUI engine does not exist. */
+void CC_CDECL S4R_RefreshDialog10Rows(void)
+{
+    RefreshRowRecords(0xA, 0x1EF, 0x00A18214, kDialog10Rows, S4R_SetRowValueTextsDialog10);
+}
+
+/* 0x559150 (cdecl, no arguments; ret 0): the row records of dialog 0xD (select control 0x211, busy flag 0xA18218) go to
+   S4R_SetRowValueTextsDialog13. Nothing when the GUI engine does not exist. */
+void CC_CDECL S4R_RefreshDialog13Rows(void)
+{
+    RefreshRowRecords(0xD, 0x211, 0x00A18218, kDialog13Rows, S4R_SetRowValueTextsDialog13);
+}
+
+/* 0x55A4B0 (cdecl, no arguments; ret 0): the row records of dialog 0xC (select control 0x233, busy flag 0xA1821C) go to
+   S4R_SetRowValueTextsDialog12. Nothing when the GUI engine does not exist. */
+void CC_CDECL S4R_RefreshDialog12Rows(void)
+{
+    RefreshRowRecords(0xC, 0x233, 0x00A1821C, kDialog12Rows, S4R_SetRowValueTextsDialog12);
+}
+
 /* 0x5546D0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x370 goes to
    control 0x171 of dialog 0x23, and the text pointer at 0x7B4400 (or the empty string when it is NULL) to control 0x172. */
 void CC_CDECL S4R_RefreshDialog23Texts(void)

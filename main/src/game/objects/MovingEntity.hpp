@@ -30,6 +30,9 @@ public:
     /* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the walker's
        function is not documented; the name is a guess). Not checked for NULL, as in the original. */
     uint32_t WalkerSlot6(int arg);   /* the walker's eax: callers test al */
+    /* 0x47A050 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 5 (CellFlagClear,
+       CWalking::CallCellFlagClear). The walker's eax is returned whole; the callers test al. Not checked for NULL, as in the original. */
+    uint32_t WalkerSlot5(int arg);
     /* 0x479FF0 (thiscall, one argument: the amount; ret 4): the step still to go (stepRemaining, +0x45) is reduced by the amount.
        It becomes 0 when the amount is at least the value; otherwise value - amount, and for the value 0xFF one more than that.
        The name is a guess. */
@@ -129,6 +132,7 @@ void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *se
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
+uint32_t CC_THISCALL S4R_MovingEntity_WalkerSlot5(game::simulation::MovingEntity *self, int arg); /* 0x47A050 (ret 4) */
 void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);

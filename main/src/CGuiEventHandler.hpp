@@ -16,6 +16,10 @@ public:
     /* the handler object the game keeps at 0xA32A30 (MenuDialog, CStateGame's options and the in-game panel); NULL when none */
     static CGuiEventHandler *&Current() { return GAME_VAR(CGuiEventHandler *, 0x00A32A30); }
 
+    /* 0x5634D0 (cdecl, no arguments; ret 0; not virtual): closes the dialog at +0x28 (dialog28) of the handler at 0xA32A30 when it
+       is open, and sets it to -1. The eax of the original (the CloseDialog result) is not read by any caller. */
+    static void CloseDialog28();
+
     const void *vptr;          /* +0x00: 0x602040 */
     uint8_t panelFlag;         /* +0x04: set and cleared by messages 0x25A, 0x25B and 0x26C; 0x26B needs it */
     uint8_t reportPanel;       /* +0x05: message 0x27 sends event 0x1E2 when set */
@@ -25,7 +29,7 @@ public:
     int32_t panelDialog;       /* +0x1C: -1 when none (9..0xD, 0x1C, 0x4B, 0x4C seen) */
     int32_t subDialog;         /* +0x20 */
     int32_t sliderDialog;      /* +0x24 */
-    int32_t pad28;
+    int32_t dialog28;          /* +0x28: a dialog id, -1 when none (closed by CloseDialog28, 0x5634D0) */
     int32_t noticeDialog;      /* +0x2C: dialog 0x48 */
     int32_t dialog30;          /* +0x30: dialog 1, open when the screen is higher than 600 (0x561430); -1 when none */
     int32_t dialog34;          /* +0x34: dialog 2, open when the screen is higher than 768; -1 when none */
@@ -167,6 +171,7 @@ CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventH
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self);                                       /* 0x560930 */
 void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self);                                    /* 0x560940 */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel4C();                                                              /* 0x5691E0 */
+void CC_CDECL S4R_CGuiEventHandler_CloseDialog28();                                                            /* 0x5634D0 (ret 0) */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel4B();                                                              /* 0x56A950 */
 void CC_CDECL S4R_CGuiEventHandler_DrawPanel1C();                                                              /* 0x56C130 */
 void CC_THISCALL S4R_CGuiEventHandler_ReleasePanel(CGuiEventHandler *self);                                    /* 0x561270 */

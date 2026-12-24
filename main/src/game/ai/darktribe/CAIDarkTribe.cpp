@@ -61,8 +61,6 @@
 
 /* 0x4FEAD0 (thiscall on the cell vector, no arguments; ret 0; not rebuilt): constructs the vector of the cells */
 #define CellVectorConstruct ((void(CC_THISCALL *)(void *))0x004FEAD0u)
-/* 0x4FF6E0 (stdcall on the object, one argument; ret 4; not rebuilt): the object's start, after Current() is set */
-#define AIDarkTribeStart ((void(CC_STDCALL *)(void *))0x004FF6E0u)
 
 using game::ai::darktribe::CAIDarkTribe;
 
@@ -75,6 +73,21 @@ game::map::CellIndex CellOf(uint32_t key)
 {
     const game::map::MapPosition p(static_cast<int>(key));
     return game::map::CellIndex((static_cast<uint32_t>(p.Y()) << 6) + static_cast<uint32_t>(p.X()));
+}
+
+/* the dword of a position (y in the high word, x in the low word) */
+uint32_t RawOfPosition(game::map::MapPosition p)
+{
+    return (static_cast<uint32_t>(static_cast<uint16_t>(p.Y())) << 16) + static_cast<uint32_t>(p.X());
+}
+
+/* the block position of a building's position word (0x4FF4D0's and Start's packing): the column is (x >> 4) & 0xFFF of the
+   signed word, the row is the signed high word >> 4 (the original's sar 4, and sar 20 for the row), packed as (row << 16) + col */
+uint32_t BlockPositionOfWord(uint32_t raw)
+{
+    const uint32_t col = static_cast<uint32_t>(static_cast<int32_t>(raw) >> 4) & 0xFFFu;
+    const uint32_t row = static_cast<uint32_t>(static_cast<int32_t>(raw) >> 20);
+    return (row << 16) + col;
 }
 
 } /* namespace */
@@ -628,6 +641,24 @@ bool CAIDarkTribe::BlockRecordFlagIs4(int32_t x, int32_t y) const
     if (index < 0 || index >= static_cast<int32_t>(records.Size()))
         return false;
     return static_cast<uint16_t>(records.first[index] >> 32) == 4;
+}
+
+/* 0x4FF4D0 (stdcall, object, x, y; ret 0xC; returns bool): the block (x >> 4, y >> 4) is packed as (by << 16) + bx, tested with
+ * CellHasWord, and its index (CellWordMinus1) must lie in `records` (signed: -1 and anything past the count give false). That
+ * record's flag word (the low word of its high dword, the original's cmp ax) must be 1 or 2. */
+bool CAIDarkTribe::BlockRecordFlagIs1Or2(int32_t x, int32_t y) const
+{
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const uint32_t packed = (static_cast<uint32_t>(by) << 16) + static_cast<uint32_t>(bx);
+    const game::map::MapPosition pos(static_cast<int>(packed));
+    if (!CellHasWord(pos))
+        return false;
+    const int32_t index = CellWordMinus1(pos);
+    if (index < 0 || index >= static_cast<int32_t>(records.Size()))
+        return false;
+    const uint16_t flag = static_cast<uint16_t>(records.first[index] >> 32);
+    return flag == 1 || flag == 2;
 }
 
 /* 0x501640 (thiscall, no arguments, plain ret): the element count of the 8-byte record vector (0 when its first is null) */
@@ -1352,6 +1383,12 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs4_4FF630(void *self, int32_
     S4R_NO_TAIL_JUMP();
     return result;
 }
+int32_t CC_STDCALL S4R_CAIDarkTribe_BlockRecordFlagIs1Or2_4FF4D0(void *self, int32_t x, int32_t y)
+{
+    const int32_t result = Tribe(self)->BlockRecordFlagIs1Or2(x, y) ? 1 : 0; /* the original sets all of eax (mov 1 / xor) */
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CAIDarkTribe::CellRecordVector *self) { return CAIDarkTribe::RecordCount(self); }
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key) { Tribe(self)->RemoveKeyed(key); }
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record) { return Tribe(self)->SetRecord(index, record); }
@@ -1396,6 +1433,63 @@ bool CAIDarkTribe::NoObjectNear(int32_t x, int32_t y)
     return true;
 }
 
+/* 0x4FF6E0 (stdcall, the object; ret 4): the object's start, run by Construct once Current() is set. Steps, as the listing does them:
+   1. BaseReset (0x4FF920). 2. The player's first building: FirstObject(player, 0x32), else (player, 0x33); it must exist and be a
+   building (kind 8), else the start ends here with no flag. 3. VisitCell for every cell of the area, packed (y << 16) + x, rows
+   then columns, with the width and height read again on each step. 4. The building's position word is kept in sourcePos, its
+   block position in `position` (BlockPositionOfWord) and its cell (CellOfPoint4C) in homeCell. 5. The record of the position's cell
+   word gets flag 2 (VisitSetRecord; a cell word of -1 or an index past the records does nothing, as SetRecord does). 6. The chain
+   of the player's buildings of kind 0x31 (FirstObject(player, 0x31), then the next id at +0x2A): each building's block position gets
+   its record flag 2, and the cell one row below gets flag 4. The start ends by setting fewListEntries (+0x24) to 1. The original
+   builds the record of 0x5001D0 in a 16-bit stack slot whose upper bits are padding; SetRecord copies only 6 bytes, so the port
+   builds the same 6 bytes. A building that is missing in step 6 would be read at address 0x18 by the original (a crash): the
+   port ends the chain there. */
+void CAIDarkTribe::Start()
+{
+    BaseReset();
+    const int playerKey = static_cast<int>(*reinterpret_cast<const uint32_t *>(&player));
+
+    int32_t firstId = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x32);
+    if (firstId == 0)
+        firstId = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x33);
+    game::simulation::ObjectBase *building = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(firstId)];
+    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building)
+        return;
+
+    for (int32_t y = 0; y < height; ++y)
+        for (int32_t x = 0; x < width; ++x)
+            VisitCell((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+
+    const uint32_t raw = RawOfPosition(building->pos);
+    sourcePos = raw;
+    position = game::map::MapPosition(static_cast<int>(BlockPositionOfWord(raw)));
+    homeCell = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->CellOfPoint4C());
+
+    const int32_t index = CellWordMinus1(position);
+    if (index >= 0 && index < static_cast<int32_t>(records.Size()))
+        VisitSetRecord(index, static_cast<uint32_t>(records.first[index]), 2);
+
+    int32_t id = game::buildings::CBuildingLists::Instance().FirstObject(playerKey, 0x31);
+    if (id == 0) {
+        fewListEntries = 1;
+        return;
+    }
+    do {
+        game::simulation::ObjectBase *cur = game::simulation::CObjectList::Instance()[static_cast<uint32_t>(id)];
+        if (cur == nullptr || cur->kind != game::simulation::ObjectKind::Building)
+            break;
+        const uint32_t home = BlockPositionOfWord(RawOfPosition(cur->pos));
+        const int32_t own = CellWordMinus1(game::map::MapPosition(static_cast<int>(home)));
+        if (own >= 0 && own < static_cast<int32_t>(records.Size()))
+            VisitSetRecord(own, static_cast<uint32_t>(records.first[own]), 2);
+        const int32_t below = CellWordMinus1(game::map::MapPosition(static_cast<int>(home + 0x10000u)));
+        if (below >= 0 && below < static_cast<int32_t>(records.Size()))
+            VisitSetRecord(below, static_cast<uint32_t>(records.first[below]), 4);
+        id = static_cast<game::simulation::CBuilding *>(cur)->nextInList;
+    } while (id != 0);
+    fewListEntries = 1;
+}
+
 /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor. The vptr 0x5F57B0
    first; records, blocks and block counts get the player's byte as their allocator byte and no storage; the search vector
    (0x5015F0) and the node list (0x501660, which makes its sentinel) are built by their constructors, which take the allocator byte
@@ -1438,7 +1532,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     threshold = 1;
     *reinterpret_cast<uint32_t *>(&player) = playerArg;   /* the whole dword: FindBuildCell reads it as one */
     Current() = this;
-    AIDarkTribeStart(this);
+    Start();
     return this;
 }
 
@@ -1485,4 +1579,11 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_FindBuildCell(void *self)
     const uint32_t result = static_cast<CAIDarkTribe *>(self)->FindBuildCell();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4FF6E0: thunk to CAIDarkTribe::Start (stdcall with the object, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribe_Start_4FF6E0(void *self)
+{
+    Tribe(self)->Start();
+    S4R_NO_TAIL_JUMP();
 }

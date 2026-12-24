@@ -97,6 +97,11 @@ public:
     int32_t FindFarPatientOrTarget(game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CC20 */
     int32_t FindFarBuildingOrTarget(game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CE10 */
     int32_t FindFarBuilding(game::simulation::ObjectBase *settler, uint32_t *outPos);      /* 0x47CE40 */
+    /* 0x47CE60 (thiscall, the settler and the out position; ret 8): the second try of the far search (the step calls it when
+       FindFarTarget finds nothing and the record's +0x1C is above 1). The ring of radius +0x1C - 1 is scanned for an enemy; one
+       random draw follows a hit, and the cell six steps away in the drawn direction is searched with the neighbour walk up to the
+       word 0x66E5CE for a tile whose sector word matches the settler's cell. The out position is (y << 16) + x. 0 for none. */
+    int32_t FindSecondFarTarget(game::simulation::ObjectBase *settler, uint32_t *outPos);
     /* 0x47C6D0 (cdecl) and 0x47C7A0 (cdecl): the building helpers of the searches */
     static int32_t FindBuildingTarget(game::simulation::ObjectBase *settler, int32_t radius, int32_t reach,
                                       uint32_t classFilter, uint32_t *outPos);
@@ -156,6 +161,7 @@ int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarOrFlyingTarget(game::roles::CWar
 int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarPatientOrTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
 int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuildingOrTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
 int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuilding(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindSecondFarTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CE60 (ret 8) */
 int32_t CC_CDECL S4R_CWarriorBehavior_FindBuildingTarget(game::simulation::ObjectBase *settler, int32_t radius, int32_t reach, uint32_t classFilter, uint32_t *outPos); /* 0x47C6D0 */
 uint8_t CC_CDECL S4R_CWarriorBehavior_RateApproachCells(int32_t x, int32_t y, int32_t reach, game::simulation::ObjectBase *building, int32_t *best, uint32_t *outPos); /* 0x47C7A0 */
 

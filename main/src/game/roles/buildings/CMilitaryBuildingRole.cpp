@@ -27,6 +27,7 @@
 #include "game/CPlayerManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/simulation/CLogic.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/Landscape.hpp"
@@ -571,6 +572,26 @@ CC_THISCALL int32_t S4R_CMilitaryBuildingRole_ReturnField180(game::roles::buildi
     const int32_t result = self->ReturnField180(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x434860 (thiscall, one argument: the time; ret 4). See the header. The message goes to the logic's object at +0x20 with
+   the arguments in the original's order: 1, time, the id, 0x10000, 0 (the slot 3 callee pops five). */
+void game::roles::buildings::CMilitaryBuildingRole::StartShield(int32_t time)
+{
+    if (field182 == 0)
+        return;
+    game::simulation::ObjectBase *const shielded = game::simulation::CObjectList::Instance()[field182];
+    shielded->RemoveFlag(game::simulation::ObjectFlags::Bit16);
+    void *const sink = game::simulation::CLogic::Current()->objectAt20;
+    ((void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t, uint32_t, uint32_t))VFUNC(sink, 3))(
+        sink, 1, time, static_cast<uint32_t>(shielded->id), 0x00010000u, 0u);
+}
+
+/* the hook entry of CMilitaryBuildingRole::StartShield (0x434860, ret 4) */
+CC_THISCALL void S4R_CMilitaryBuildingRole_StartShield(game::roles::buildings::CMilitaryBuildingRole *self, int32_t time)
+{
+    self->StartShield(time);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_Slot3(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)

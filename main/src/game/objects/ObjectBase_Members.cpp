@@ -36,8 +36,7 @@ void ObjectBase::ReplaceAiMember(game::ai::taskforce::CAITaskForceMember *value)
 /* 0x472A30 (thiscall, no arguments; ret 0): the object manager's slot 7 (+0x1C) gets this object's id, as an unsigned word */
 void ObjectBase::ReleaseIdInManager()
 {
-    void *manager = ::CGroupMgr::Current();
-    ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, static_cast<int>(id));
+    ::CGroupMgr::Current()->CallProcessTable(static_cast<uint32_t>(id));
 }
 
 }

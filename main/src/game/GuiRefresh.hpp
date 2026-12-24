@@ -74,4 +74,8 @@ void CC_CDECL S4R_RefreshSlotNumbers(int32_t player);
 void CC_CDECL S4R_RefreshPercentRow2D(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl);
 void CC_CDECL S4R_RefreshPercentRow2C(game::GuiPercentRow *row, int32_t textCtrl, int32_t sliderCtrl);
 
+/* 0x52DBB0 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the five rows at 0x794558 are
+   drawn on dialog 0x2C with S4R_RefreshPercentRow2C, each with its text and slider control. */
+void CC_CDECL S4R_RefreshDialog2CRows(void);
+
 #endif

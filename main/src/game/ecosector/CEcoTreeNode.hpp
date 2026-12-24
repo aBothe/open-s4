@@ -25,6 +25,9 @@ struct CEcoTreeNode {
        block at +0x40 is freed with the cdecl delete (0x5AFEF6), even when it is zero, and +0x40, +0x44 and +0x48 are zeroed. The
        original's SEH frame only unwinds and is not reproduced. */
     void Destroy();
+    /* 0x4FD8E0 (thiscall, four stack arguments a1, a2, a3, a4; ret 0x10; returns this): the constructor. The 0x68 bytes are zeroed,
+       then key0 = a3, key1 = a4, arg08 = a2 and arg0C = a1 (as dwords). The two callers allocate 0x68 bytes first. */
+    CEcoTreeNode *Construct(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
     /* 0x4FE670 (thiscall with the list as ecx, two stack arguments: target and the node; ret 8; the list is not read). The
        original's search, as a member of the node: when a child equals target, that child is removed by 0x4FDF10 and true is
        returned; otherwise each non-null child is searched in turn the same way (recursion), and the first true ends it. Returns
@@ -33,14 +36,20 @@ struct CEcoTreeNode {
 
     uint32_t key0;                                     /* +0x00: first dword of the key pair; meaning not known */
     uint32_t key1;                                     /* +0x04: second dword of the key pair; meaning not known */
-    uint8_t unknown08[0x38];                           /* +0x08..+0x3F: not known */
+    uint32_t arg08;                                    /* +0x08: the second constructor argument (0x4FD8E0 stores it); meaning not known */
+    uint32_t arg0C;                                    /* +0x0C: the first constructor argument as a dword (0x4FD8E0 stores it); meaning not known */
+    uint8_t unknown10[0x30];                           /* +0x10..+0x3F: not known */
     uint32_t buffer40;                                 /* +0x40: a block freed by Destroy (the name is not known) */
     uint32_t unknown44;                                /* +0x44: zeroed by Destroy */
     uint32_t unknown48;                                /* +0x48: zeroed by Destroy */
     uint32_t children[4];                              /* +0x4C: the four child pointers */
     uint32_t unknown5C;                                /* +0x5C: read by 0x4FDED0 (Unknown5C); meaning not known */
+    uint8_t unknown60[0x08];                           /* +0x60..+0x67: not known */
 };
 
+static_assert(sizeof(CEcoTreeNode) == 0x68, "CEcoTreeNode size");
+static_assert(offsetof(CEcoTreeNode, arg08) == 0x08, "CEcoTreeNode::arg08");
+static_assert(offsetof(CEcoTreeNode, arg0C) == 0x0C, "CEcoTreeNode::arg0C");
 static_assert(offsetof(CEcoTreeNode, key0) == 0x00, "CEcoTreeNode::key0");
 static_assert(offsetof(CEcoTreeNode, key1) == 0x04, "CEcoTreeNode::key1");
 static_assert(offsetof(CEcoTreeNode, buffer40) == 0x40, "CEcoTreeNode::buffer40");
@@ -58,5 +67,6 @@ int32_t CC_THISCALL S4R_CEcoTreeNode_FindChild(const game::ecosector::CEcoTreeNo
 uint32_t CC_THISCALL S4R_CEcoTreeNode_Unknown5C(const game::ecosector::CEcoTreeNode *self); /* 0x4FDED0 (ret 0) */
 void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self); /* 0x4FD920 (ret 0) */
 bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *self, int32_t index); /* 0x4FDF10 (ret 4) */
+game::ecosector::CEcoTreeNode *CC_THISCALL S4R_CEcoTreeNode_Construct_4FD8E0(game::ecosector::CEcoTreeNode *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4); /* 0x4FD8E0 (thiscall, ret 0x10) */
 
 #endif

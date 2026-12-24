@@ -6861,6 +6861,21 @@ static const hooks::Hook kHooks[] = {
     {0x00592DB0, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)io::xml::S4R_XmlProcessingInstruction_ScalarDeletingDtor, "io::xml::XmlProcessingInstruction::ScalarDeletingDtor (0x592DB0; thiscall; ret 4)"},
     {0x0058EA50, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlCDataNode_DestroyBody, "io::xml::XmlCDataNode::DestroyBody (0x58EA50; thiscall; ret 0)"},
     {0x005933C0, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, (void *)io::xml::S4R_XmlCDataNode_ScalarDeletingDtor, "io::xml::XmlCDataNode::ScalarDeletingDtor (0x5933C0; thiscall; ret 4)"},
+    {0x0052DBB0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog2CRows, "GuiRefresh Dialog2C five rows (0x52DBB0; cdecl; ret 0)"},
+    {0x00554920, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog9Rows, "GuiRefreshDialogs row records dialog 9 (0x554920; cdecl; ret 0)"},
+    {0x00557C60, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog10Rows, "GuiRefreshDialogs row records dialog 0xA (0x557C60; cdecl; ret 0)"},
+    {0x00559150, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog13Rows, "GuiRefreshDialogs row records dialog 0xD (0x559150; cdecl; ret 0)"},
+    {0x0055A4B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog12Rows, "GuiRefreshDialogs row records dialog 0xC (0x55A4B0; cdecl; ret 0)"},
+    {0x0047A050, {0x8B, 0x49, 0x54, 0x8B, 0x54}, (void *)S4R_MovingEntity_WalkerSlot5, "MovingEntity::WalkerSlot5 (0x47A050)"},
+    {0x00434860, {0x66, 0x8B, 0x81, 0x82, 0x01}, (void *)S4R_CMilitaryBuildingRole_StartShield, "CMilitaryBuildingRole::StartShield (0x434860)"},
+    {0x00435980, {0x8B, 0x81, 0x9C, 0x01, 0x00}, (void *)S4R_CMineRole_FillFirstPile, "CMineRole::FillFirstPile (0x435980)"},
+    {0x005634D0, {0xA1, 0x30, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_CloseDialog28, "CGuiEventHandler::CloseDialog28 (0x5634D0)"},
+    {0x0047CE60, {0x83, 0xEC, 0x28, 0x8B, 0x51}, (void *)S4R_CWarriorBehavior_FindSecondFarTarget, "CWarriorBehavior::FindSecondFarTarget (0x47CE60)"},
+    {0x0059EE10, {0xA1, 0x38, 0x6F, 0x66, 0x00}, (void *)S4R_io_ParseOpenMode, "io::ParseOpenMode (cdecl; 0x59EE10)"},
+    {0x0059F000, {0xA1, 0xEC, 0x6F, 0x66, 0x00}, (void *)S4R_io_RecordOpenFile, "io::RecordOpenFile (cdecl; 0x59F000)"},
+    {0x004FF4D0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CAIDarkTribe_BlockRecordFlagIs1Or2_4FF4D0, "darktribe::CAIDarkTribe::BlockRecordFlagIs1Or2 (0x4FF4D0)"},
+    {0x004FF6E0, {0x83, 0xEC, 0x18, 0x53, 0x56}, (void *)S4R_CAIDarkTribe_Start_4FF6E0, "darktribe::CAIDarkTribe::Start (0x4FF6E0)"},
+    {0x004FD8E0, {0x8A, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoTreeNode_Construct_4FD8E0, "game::ecosector::CEcoTreeNode::Construct (0x4FD8E0; thiscall; ret 0x10)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -10,12 +10,14 @@
  *   entry is copied over the removed one and the count goes down by one.
  *   0x59EDB0 ReportDebugError (cdecl, the format, source file, line, then the arguments; ret 0): the text goes to the trace at level 2.
  *   0x59F160 OpenFileList::FindByName (cdecl, one argument; ret 0): the entry whose name is the argument, or null (rebuilt).
- *   0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): the open mode parser (0x59EE10), the C runtime's
- *   fopen and the record writer (0x59F000) stay original and are called by address.
- *   Checked: build and checkrets only (not run in the game).
+ *   0x59EE10 ParseOpenMode (cdecl, six arguments; ret 0) and 0x59F000 RecordOpenFile (cdecl, seven arguments; ret 0, eax = the entry):
+ *   rebuilt here. 0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): calls them by address; the C runtime's fopen stays original.
+ *   Checked: syntax only (check.sh). Not built with build.cmd, not run in the game, checkrets not run.
  */
 #include "s4.h"
 #include "io/OpenFileList.hpp"
+#include "BBSupportImports.h"
+#include "engine/bbsupport/CBBFileException.hpp"
 #include "util/GameHeap.hpp"
 
 namespace io {
@@ -42,12 +44,10 @@ OpenFileEntry *OpenFileList::FindByFile(MsvcFile *file)
     return nullptr;
 }
 
-/* 0x59EE10 (cdecl, six arguments; ret 0; the caller pops them): the open mode parser of the tracked fopen. The first argument
- * is the index of the mode table where the parser starts (0 on the fopen path); the flags are written to the last argument. */
-typedef void (CC_CDECL *ParseOpenModeFn)(uint32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags);
-/* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them): records a newly opened file in the list. The second argument is
- * pushed as 0 by the tracked fopen; its use is in the original record writer. */
-typedef void (CC_CDECL *RecordOpenFileFn)(MsvcFile *file, uint32_t zeroArg, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags);
+/* 0x59EE10 (cdecl, six arguments; ret 0; the caller pops them): the open mode parser (ParseOpenMode below). Called by address. */
+typedef void (CC_CDECL *ParseOpenModeFn)(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags);
+/* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them; eax = the new entry): RecordOpenFile below. Called by address. */
+typedef OpenFileEntry *(CC_CDECL *RecordOpenFileFn)(MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags);
 
 /* 0x59F160 (cdecl, one argument; ret 0): the entry whose name is the argument, or null. The name is compared as a plain
  * string: the first differing byte, or the terminator of both, decides. */
@@ -132,6 +132,118 @@ void ReportDebugError(const char *format, const char *srcFile, int32_t line, ...
     va_end(args);
 }
 
+namespace {
+
+/* the open mode table at 0x00666F38: entries of two dwords {name, flags}; the walk stops at an entry with a null name */
+constexpr uintptr_t kOpenModeTable = 0x00666F38u;
+/* the list holds at most this many entries; RecordOpenFile throws when it is full */
+constexpr int32_t kOpenFileLimit = 0x80;
+
+const char *OpenModeName(uint32_t index)
+{
+    return reinterpret_cast<const char *const *>(kOpenModeTable)[2 * index];
+}
+
+uint32_t OpenModeFlags(uint32_t index)
+{
+    return reinterpret_cast<const uint32_t *>(kOpenModeTable)[2 * index + 1];
+}
+
+/* strncmp(mode, name, strlen(name)) == 0: the name is a prefix of the mode */
+bool HasPrefix(const char *mode, const char *name)
+{
+    for (; *name != '\0'; ++name, ++mode) {
+        if (*mode != *name)
+            return false;
+    }
+    return true;
+}
+
+/* strcmp(a, b) == 0 */
+bool SameText(const char *a, const char *b)
+{
+    while (*a == *b && *a != '\0') {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+/* 0x59F0B0 (cdecl, one argument; ret 0): a copy of the string in a block of its length plus one bytes (the terminator included) */
+char *CopyText(const char *text)
+{
+    uint32_t length = 0;
+    while (text[length] != '\0')
+        ++length;
+    char *copy = util::NewBytes<char>(length + 1);
+    for (uint32_t i = 0; i <= length; ++i)
+        copy[i] = text[i];
+    return copy;
+}
+
+}  // namespace
+
+/* 0x59EE10 (cdecl, six arguments; ret 0; the caller pops them): the open mode parser of the tracked fopen. The first argument
+ * indexes the function-name table (ModeText: "fopen" on the fopen path) and is used only in the messages. The mode is matched
+ * from the start of the mode table: the first entry whose name is a prefix of the mode. No entry: "Bad mode" is reported and
+ * the flags are set to 1. Otherwise the entry's flags are written. The modes rw, wr, rwb and wrb are obsolete (reported). With
+ * the flags 1 and 2 set and 8 clear, the update-mode warning is reported. */
+void ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags)
+{
+    uint32_t index = 0;
+    while (OpenModeName(index) != nullptr && !HasPrefix(mode, OpenModeName(index)))
+        ++index;
+
+    const char *entryName = OpenModeName(index);
+    const char *fnName = OpenFileList::ModeText(static_cast<int32_t>(fnIndex));
+    if (entryName == nullptr) {
+        ReportDebugError("Bad mode \"%s\" supplied to %s to open file `%s'", srcFile, line, mode, fnName, name);
+        *flags = 1;
+        return;
+    }
+
+    const uint32_t entryFlags = OpenModeFlags(index);
+    *flags = entryFlags;
+    if (SameText(mode, "rw") || SameText(mode, "wr") || SameText(mode, "rwb") || SameText(mode, "wrb")) {
+        ReportDebugError("mode \"%s\" is obsolete (use \"rb+\") -- was supplied to %s to open file `%s'", srcFile, line, mode, fnName,
+                         name);
+        return;
+    }
+    /* the entry's flag bits 1, 2 and 8 (tested by the original, not named) */
+    if ((entryFlags & 1u) != 0 && (entryFlags & 2u) != 0 && (entryFlags & 8u) == 0) {
+        ReportDebugError("Update mode \"%s\" specifies text file; \"%sb\" is probably intended -- was supplied to %s to open file `%s'",
+                         srcFile, line, entryName, entryName, fnName, name);
+    }
+}
+
+/* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them; eax = the new entry): records a newly opened file in the list.
+ * The second argument is the mode index (0 on the fopen path). A full list (0x80 entries) throws a CBBFileException (cause 1, no
+ * name) with _CxxThrowException and the throw info 0x60D930. */
+OpenFileEntry *RecordOpenFile(MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode,
+                              uint32_t flags)
+{
+    int32_t &count = OpenFileList::Count();
+    if (count >= kOpenFileLimit) {
+        /* the exception object lives in a plain buffer: the original keeps no destructor call on this path */
+        alignas(8) unsigned char storage[sizeof(engine::bbsupport::CBBFileException)];
+        /* the original's import of the constructor (BB_Support.dll, thiscall, cause and name) */
+        BBSupportFileExceptionConstruct(storage, 1, nullptr);
+        msvc6::CxxThrowException(storage, reinterpret_cast<const void *>(0x0060D930u));
+    }
+
+    OpenFileEntry *entry = &OpenFileList::Table()[count];
+    ++count;
+    entry->file = file;
+    entry->name = CopyText(name);
+    entry->field08 = CopyText(mode);
+    entry->field0C = line;
+    entry->field10 = CopyText(srcFile);
+    entry->modeIndex = modeIndex;
+    entry->field18 = flags;
+    entry->field1C = 0;
+    return entry;
+}
+
 }  // namespace io
 
 /* 0x59ED00 (cdecl, four arguments: the name, the mode, the source file and the line; ret 0): BaseLib's tracked fopen */
@@ -206,4 +318,19 @@ CC_CDECL io::MsvcFile *S4R_io_TrackedFopen(const char *name, const char *mode, c
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return file;
+}
+
+CC_CDECL void S4R_io_ParseOpenMode(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags)
+{
+    io::ParseOpenMode(fnIndex, line, srcFile, name, mode, flags);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_CDECL io::OpenFileEntry *S4R_io_RecordOpenFile(io::MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name,
+                                                  const char *mode, uint32_t flags)
+{
+    io::OpenFileEntry *entry = io::RecordOpenFile(file, modeIndex, line, srcFile, name, mode, flags);
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return entry;
 }

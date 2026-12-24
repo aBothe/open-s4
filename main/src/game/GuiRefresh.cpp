@@ -479,3 +479,29 @@ void CC_CDECL S4R_RefreshPercentRow2C(game::GuiPercentRow *row, int32_t textCtrl
 {
     FillPercentRow(0x2C, row, textCtrl, sliderCtrl);
 }
+
+namespace {
+
+/* one of the five rows of dialog 0x2C: the 12-byte GuiPercentRow at a fixed address, its text control and its slider control */
+struct Dialog2CRowBinding {
+    uint32_t row;
+    int32_t  textCtrl;
+    int32_t  sliderCtrl;
+};
+
+const Dialog2CRowBinding kDialog2CRows[] = {
+    {0x00794558, 0x5AF, 0x5B5}, {0x00794564, 0x5B0, 0x5B6}, {0x00794570, 0x5B1, 0x5B7},
+    {0x0079457C, 0x5B2, 0x5B8}, {0x00794588, 0x5BE, 0x5BD},
+};
+
+} /* namespace */
+
+/* 0x52DBB0 (cdecl, no arguments; ret 0): nothing when the GUI engine does not exist (0xA32A0C). Otherwise the five rows at 0x794558
+ * are drawn on dialog 0x2C by S4R_RefreshPercentRow2C, in table order. */
+void CC_CDECL S4R_RefreshDialog2CRows(void)
+{
+    if (engine::IGuiEngine::Current() == nullptr)
+        return;
+    for (const Dialog2CRowBinding &binding : kDialog2CRows)
+        S4R_RefreshPercentRow2C(&GAME_VAR(game::GuiPercentRow, binding.row), binding.textCtrl, binding.sliderCtrl);
+}
