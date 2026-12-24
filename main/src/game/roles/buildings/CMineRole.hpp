@@ -66,6 +66,14 @@ public:
        cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. The frees are the CRT's (0x5AFEF6). */
     void DtorBody();
 
+    /* 0x434BB0 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the two id vectors (+0x188 and +0x198,
+       the allocator bytes stored as 0; their unwind actions are the vector free 0x41E3C0), the vptr 0x5C5C98 and the version, which
+       must be 1 (else the invalid-version throw). Then the bytes +0x17C and +0x17D (shorts), the words +0x17E, +0x180, +0x182 and
+       +0x184, the count and the words of the first list (InsertN at its end), the count and the words of the second list, the 15 table
+       bytes (0x40BC30 with each), and the counter +0x1B8 = 0. */
+    CMineRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x434B00 (thiscall, no arguments; ret 0): virtual slot 28, a constant (7). Its meaning is not known. */
     int Kind();
 
@@ -195,6 +203,7 @@ static_assert(offsetof(CMineRole, counter1B8) == 0x1B8, "counter1B8");
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 int CC_THISCALL S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self);
 void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self); /* 0x434B50 */
+game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(game::roles::buildings::CMineRole *self, void *stream); /* 0x434BB0, ret 4 */
 void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x4355F0 */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags);
 int CC_THISCALL S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self);

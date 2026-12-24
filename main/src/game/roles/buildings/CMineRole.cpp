@@ -26,6 +26,9 @@
 #include "engine/IEventEngine.hpp"
 #include "util/ByteRanges.hpp"
 #include "util/SUShortVector.hpp"
+#include "UnwindGuard.hpp"
+#include "msvc6_stream.h"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DumpEscapedChar.hpp"
 #include "game/CGameType.hpp"
@@ -664,6 +667,81 @@ void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole 
 {
     self->FillSecondList(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x434BB0 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The base is
+   IBuildingRole::LoadFromStream (0x428D70); its unwind action is SetVtableOnly (0x41D840). The two id vectors are made empty before the
+   vptr: the allocator byte of each is the low byte of the stream argument's own stack slot in the original, stored as 0 here. Their unwind
+   actions are the vector free 0x41E3C0 (state 1: the first vector at +0x188; state 2: the second at +0x198). Then the version (1), the
+   bytes, the words, the two lists (InsertN, 0x41E3F0, at each list's end) and the 15 table bytes (0x40BC30, cdecl: stream, the byte's
+   address, 1, not rebuilt). The counter +0x1B8 is zeroed last. */
+game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    typedef void (CC_THISCALL *VectorFreeFn)(void *self);
+    typedef void (CC_CDECL *TableReadFn)(void *stream, void *dest, int count);
+    const auto freeVector = reinterpret_cast<VectorFreeFn>(static_cast<uintptr_t>(0x0041E3C0u));
+    const auto readTableByte = reinterpret_cast<TableReadFn>(static_cast<uintptr_t>(0x0040BC30u));
+
+    IBuildingRole::LoadFromStream(stream);
+    msvc6::UnwindGuard onBaseThrow([this] { IBuildingRole::SetVtableOnly(); }); /* 0x41D840 */
+
+    listWord188 = 0; /* the allocator byte of the first list (the original stores the stream slot's byte) */
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsStorageEnd = nullptr;
+    msvc6::UnwindGuard onVector1Throw([this, freeVector] { freeVector(&listWord188); }); /* 0x41E3C0 on +0x188 */
+    listWord198 = 0;
+    ids2Begin = nullptr;
+    ids2End = nullptr;
+    ids2StorageEnd = nullptr;
+    msvc6::UnwindGuard onVector2Throw([this, freeVector] { freeVector(&listWord198); }); /* 0x41E3C0 on +0x198 */
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C5C98u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short raw = 0;
+    stream >> (&raw);
+    byte17C = static_cast<uint8_t>(raw);
+    stream >> (&raw);
+    byte17D = static_cast<uint8_t>(raw);
+    stream >> (&word17E);
+    stream >> (&word180);
+    stream >> (&word182);
+    stream >> (&word184);
+
+    unsigned count = 0;
+    stream >> (&count);
+    for (unsigned i = 0; i < count; ++i) {
+        uint16_t value = 0;
+        stream >> (&value);
+        S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(&listWord188), idsEnd, 1, &value); /* 0x41E3F0 */
+    }
+    stream >> (&count);
+    for (unsigned i = 0; i < count; ++i) {
+        uint16_t value = 0;
+        stream >> (&value);
+        S4R_SUShortVector_InsertN(reinterpret_cast<util::SUShortVector *>(&listWord198), ids2End, 1, &value); /* 0x41E3F0 */
+    }
+
+    for (int i = 0; i < 15; ++i)
+        readTableByte(&stream, &table1A8[i], 1); /* 0x40BC30 */
+    counter1B8 = 0;
+
+    onVector2Throw.Dismiss();
+    onVector1Throw.Dismiss();
+    onBaseThrow.Dismiss();
+    return this;
+}
+
+/* the hook entry of ConstructForLoad (0x434BB0: thiscall, one stack argument, the stream; ret 4; returns this) */
+game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(game::roles::buildings::CMineRole *self, void *stream)
+{
+    game::roles::buildings::CMineRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x434B50 (thiscall, no arguments; ret 0): the thunk of CMineRole::DtorBody */

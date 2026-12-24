@@ -14,6 +14,7 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/CPlayerManager.hpp"
 
 using engine::CEvn_Event;
 using game::net::CGameHost;
@@ -119,6 +120,52 @@ bool CGameHost::OnEngineEventB(const void *)
     return true;
 }
 
+/* 0x579D60 (handler table slot 0xC0; thiscall, one stack argument that is not read; ret 4; al = 1): the engine's slot 9 (no argument)
+ * gives the address; the one-byte message (the local player's number minus one, its low byte) goes there through the engine's slot 8
+ * (kind 0xC21, size 1, sendMode 0, flag 1). The original reads the global before slot 9 runs; so does this. The name is a guess. */
+bool CGameHost::OnSendLocalPlayerIndex(const void *)
+{
+    const uint8_t index = static_cast<uint8_t>(game::CPlayerManager::LocalPlayer() - 1);
+    const unsigned address = ((unsigned (CC_THISCALL *)(void *))VFUNC(engine, 9))(engine);
+    ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, address, 0xC21, &index, 1, 0, 1);
+    return true;
+}
+
+/* 0x578D10 (handler table slot 0xAC; thiscall, one stack argument: the record; ret 4; al = 1): the record is copied to an 8-byte buffer
+ * (the original copies the whole payload length there; a longer packet smashed the stack, so the rebuild copies at most 8 bytes: the
+ * payload is 5 bytes). The index is the buffer's first byte and the dword at byte 1 is the value: settings m_258[index] = value (the
+ * index is not bounded, as in the original: bug of the original, kept), then RedrawStep. Its meaning: a player's address (see
+ * OnSendPlayerAddresses, which sends the same 5 bytes). The name is a guess. */
+bool CGameHost::OnSetSlotAddress(const void *record)
+{
+    uint8_t buffer[8] = {};
+    const uint32_t length = ReceivedPayloadLength();
+    __builtin_memcpy(buffer, record, length < sizeof(buffer) ? length : sizeof(buffer));
+    const uint8_t index = buffer[0];
+    uint32_t value = 0;
+    __builtin_memcpy(&value, buffer + 1, sizeof(value));
+    game::CGameSettings::Current()->m_258[index] = static_cast<int>(value);
+    S4R_CStateLobbyGameSettings_RedrawStep();
+    return true;
+}
+
+/* 0x578F10 (handler table slot 0xB4; thiscall, one stack argument: the record; ret 4; al = 1): the record is copied into a 0x100-byte
+ * buffer (at most 0x100 bytes: the original copies the whole payload length, a longer packet overflowed the stack; the rebuild stops
+ * at the buffer). The buffer holds the sender's name (wide, at 0) and text (wide, at 0x40). A host sends the buffer to every client
+ * (0x40C, all 0x100 bytes, no extra, sendMode 1) before the line is shown: ShowNamedLine(name, text). The bytes past the payload are
+ * zero here; the original sent whatever the stack held. The name is a guess. */
+bool CGameHost::OnChatLine(const void *record)
+{
+    uint8_t buffer[0x100] = {};
+    const uint32_t length = ReceivedPayloadLength();
+    __builtin_memcpy(buffer, record, length < sizeof(buffer) ? length : sizeof(buffer));
+    if (isHost != 0)
+        SendToEachClient(0x40C, buffer, sizeof(buffer), nullptr, 0, 1);
+    S4R_CStateLobbyGameSettings_ShowNamedLine(reinterpret_cast<const wchar_t *>(buffer),
+                                              reinterpret_cast<const wchar_t *>(buffer + 0x40));
+    return true;
+}
+
 /* the hook entries of the handlers above (thiscall, ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSendPlayerAddresses(CGameHost *self, const void *arg)
 {
@@ -165,6 +212,27 @@ bool CC_THISCALL S4R_CGameHost_OnEngineEventA(CGameHost *self, const void *arg)
 bool CC_THISCALL S4R_CGameHost_OnEngineEventB(CGameHost *self, const void *arg)
 {
     const bool result = self->OnEngineEventB(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSendLocalPlayerIndex(CGameHost *self, const void *arg)
+{
+    const bool result = self->OnSendLocalPlayerIndex(arg);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSetSlotAddress(CGameHost *self, const void *record)
+{
+    const bool result = self->OnSetSlotAddress(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnChatLine(CGameHost *self, const void *record)
+{
+    const bool result = self->OnChatLine(record);
     S4R_NO_TAIL_JUMP();
     return result;
 }

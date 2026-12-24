@@ -1125,10 +1125,8 @@ void CAIDarkTribe::RequestManakopterHall()
     if (static_cast<int32_t>(due) <= *reinterpret_cast<const int32_t *>(record + 0x4C))
         return;
 
-    /* 0x428AE0 (thiscall on the building lists, one stack argument, ret 4): the hall site, 0 when there is none */
-    using HallSiteFn = uint32_t (CC_THISCALL *)(void *lists, uint32_t player);
-    void *lists = &game::buildings::CBuildingLists::Instance();
-    const uint32_t site = reinterpret_cast<HallSiteFn>(0x00428AE0)(lists, p);
+    /* the hall site: the first manakopter hall position of the player that the site test accepts, 0 when there is none */
+    const uint32_t site = game::buildings::CBuildingLists::Instance().FindManakopterHallSite(p);
     if (site == 0)
         return;
 

@@ -6674,6 +6674,24 @@ static const hooks::Hook kHooks[] = {
     {0x0041D740, {0x6A, 0xFF, 0x68, 0x46, 0x21}, (void *)S4R_CBarrackRole_ConstructForLoad, "CBarrackRole::ConstructForLoad"},
     {0x004468C0, {0x6A, 0xFF, 0x68, 0xD3, 0x32}, (void *)S4R_CDarkGardenerRole_ConstructForLoad, "CDarkGardenerRole::ConstructForLoad"},
 
+    {0x00579D60, {0x51, 0xA0, 0x80, 0x20, 0x7D}, (void *)S4R_CGameHost_OnSendLocalPlayerIndex, "CGameHost::OnSendLocalPlayerIndex (0x579D60; thiscall; ret 4; name is a guess)"},
+    {0x00577120, {0x81, 0xEC, 0x04, 0x04, 0x00}, (void *)S4R_CGameHost_OnSendGameSettings, "CGameHost::OnSendGameSettings (0x577120; thiscall; ret 4; name is a guess)"},
+    {0x00578D10, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CGameHost_OnSetSlotAddress, "CGameHost::OnSetSlotAddress (0x578D10; thiscall; ret 4; name is a guess)"},
+    {0x00578F10, {0x81, 0xEC, 0x00, 0x01, 0x00}, (void *)S4R_CGameHost_OnChatLine, "CGameHost::OnChatLine (0x578F10; thiscall; ret 4; name is a guess)"},
+    {0x0057ADC0, {0x53, 0x56, 0x57, 0x8B, 0xD9}, (void *)S4R_CGameHost_OnSingleEventRecord, "CGameHost::OnSingleEventRecord (0x57ADC0; thiscall; ret 4; name is a guess)"},
+    {0x0046EA50, {0x6A, 0xFF, 0x68, 0xF3, 0x43}, (void *)S4R_IFlyingEntity_ConstructForLoad, "IFlyingEntity::ConstructForLoad (0x46EA50; thiscall; one stack argument: the stream; ret 4; returns this)"},
+    {0x0046F940, {0x6A, 0xFF, 0x68, 0xFB, 0x44}, (void *)S4R_CManakopter_ConstructForLoad, "CManakopter::ConstructForLoad (0x46F940; thiscall; one stack argument; ret 4; returns this)"},
+    {0x00413470, {0x6A, 0xFF, 0x68, 0x83, 0x1C}, (void *)S4R_CAnimal_ConstructForLoad, "CAnimal::ConstructForLoad (0x413470; thiscall; one stack argument; ret 4; returns this)"},
+    {0x00418060, {0x6A, 0xFF, 0x68, 0x28, 0x1E}, (void *)S4R_CLandAnimal_ConstructForLoad, "CLandAnimal::ConstructForLoad (0x418060; thiscall; one stack argument; ret 4; returns this)"},
+    {0x00448110, {0x6A, 0xFF, 0x68, 0x08, 0x33}, (void *)S4R_CDonkeyRole_ConstructForLoad, "CDonkeyRole::ConstructForLoad (0x448110; thiscall; one stack argument; ret 4; returns this)"},
+    {0x0044A240, {0x6A, 0xFF, 0x68, 0xAB, 0x33}, (void *)S4R_CFreeWorkerRole_ConstructForLoad, "CFreeWorkerRole::ConstructForLoad (0x44A240; thiscall; one stack argument; ret 4; returns this)"},
+    {0x00434BB0, {0x6A, 0xFF, 0x68, 0x94, 0x2B}, (void *)S4R_CMineRole_ConstructForLoad, "CMineRole::ConstructForLoad (0x434BB0; thiscall; one stack argument; ret 4; returns this)"},
+    {0x00457D50, {0x8B, 0x4C, 0x24, 0x04, 0xA1}, (void *)S4R_CDarkTempleRole_IsPlaceable, "game::roles::buildings::CDarkTempleRole::IsPlaceable (0x457D50; stdcall; ret 0xC)"},
+    {0x00457DE0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CDarkTempleRole_FindPlaceNear, "game::roles::buildings::CDarkTempleRole::FindPlaceNear (0x457DE0; stdcall; ret 0x10)"},
+    {0x0047D4B0, {0x51, 0x8B, 0x41, 0x04, 0x53}, (void *)S4R_CCatapultMixin_FindAcceptedCell, "game::simulation::CCatapultMixin::FindAcceptedCell (0x47D4B0; thiscall; ret 8)"},
+    {0x00428AE0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CBuildingLists_FindManakopterHallSite, "game::buildings::CBuildingLists::FindManakopterHallSite (0x428AE0; thiscall; ret 4)"},
+    {0x0055CA70, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_WaitDialogProc, "CGuiEventHandler::WaitDialogProc (0x55CA70; GuiDialogProc of the wait dialog 0x4A; cdecl; ret)"},
+    {0x0056DA60, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_TooltipDialogProc, "CGuiEventHandler::TooltipDialogProc (0x56DA60; GuiDialogProc of the tooltip dialog 0x39; cdecl; ret)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

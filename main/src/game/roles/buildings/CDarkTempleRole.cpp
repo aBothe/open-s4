@@ -10,6 +10,7 @@
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
 #include "game/map/TileRecord.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
@@ -170,6 +171,20 @@ void CDarkTempleRole::NoOpSlot23(int a, int b)
 
 }
 }
+}
+
+bool CC_STDCALL S4R_CDarkTempleRole_IsPlaceable(uint32_t x, uint32_t y, uint32_t owner)
+{
+    bool result = game::roles::buildings::CDarkTempleRole::IsPlaceable(x, y, owner);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_STDCALL S4R_CDarkTempleRole_FindPlaceNear(uint32_t *x, uint32_t *y, uint32_t key, uint32_t mask)
+{
+    bool result = game::roles::buildings::CDarkTempleRole::FindPlaceNear(x, y, key, mask);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
@@ -561,10 +576,67 @@ int32_t game::roles::buildings::CDarkTempleRole::CountVisit(game::simulation::Ob
     return ++counters[3];
 }
 
+/* 0x457D50 (stdcall, three stack arguments: x, y and owner; ret 0xC; the answer is al). See the header. The cell (x, y) must be
+   on the map (both coordinates below the width, unsigned). It is blocked when its flag byte has bit 0 or its cell word is not 0.
+   An owner other than 0 must be the owning player of the cell's tile record (the territory word of the cell). */
+bool game::roles::buildings::CDarkTempleRole::IsPlaceable(uint32_t x, uint32_t y, uint32_t owner)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t width = static_cast<uint32_t>(land.Size());
+    if (x >= width || y >= width)
+        return false;
+    const uint32_t cell = width * y + x;
+    if ((land.CellFlags()[cell] & 1u) != 0)
+        return false;
+    if (land.CellWords()[cell] != 0)
+        return false;
+    if (owner != 0 && game::map::TileRecord::At(land.TerritoryIndex()[cell]).OwningPlayer() != owner)
+        return false;
+    return true;
+}
+
+/* 0x457DE0 (stdcall, four stack arguments: x and y by pointer, key and mask; ret 0x10; the answer is al). See the header.
+   The start is (*x, *y), read once. The ring steps 0 .. NeighbourLastStep() are tried in order; the step's dx is the byte
+   before its 4-byte entry, dy the first byte of it (CellOffsetTable). A key of -1 is replaced by the sector of the start
+   cell's tile (TileIds), with no bounds check, as the original. A key that is not positive (signed) gives false. */
+bool game::roles::buildings::CDarkTempleRole::FindPlaceNear(uint32_t *x, uint32_t *y, uint32_t key, uint32_t mask)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t width = static_cast<uint32_t>(land.Size());
+    const uint32_t startX = *x;
+    const uint32_t startY = *y;
+    if (key == 0xFFFFFFFFu)
+        key = game::map::TileRecord::At(land.TileIds()[width * startY + startX]).SectorKey();
+    if (static_cast<int32_t>(key) <= 0)
+        return false;
+
+    const uint8_t blockMask = static_cast<uint8_t>(mask | 1u);
+    const int8_t *steps = game::CellOffsetTable::Steps();
+    const uint32_t lastStep = game::CellOffsetTable::NeighbourLastStep();
+    for (uint32_t i = 0; i <= lastStep; ++i) {
+        const int8_t *step = steps + 4 * i;
+        const uint32_t nx = startX + static_cast<uint32_t>(static_cast<int32_t>(step[-1]));
+        const uint32_t ny = startY + static_cast<uint32_t>(static_cast<int32_t>(step[0]));
+        if (nx >= width || ny >= width)
+            continue;
+        const uint32_t cell = width * ny + nx;
+        if ((land.CellFlags()[cell] & blockMask) != 0)
+            continue;
+        if (land.CellWords()[cell] != 0)
+            continue;
+        if (game::map::TileRecord::At(land.TerritoryIndex()[cell]).SectorKey() != key)
+            continue;
+        *x = nx;
+        *y = ny;
+        return true;
+    }
+    return false;
+}
+
 /* 0x42EE30 (thiscall, three arguments: the player, the kind and the flag; ret 0xC). See the header. The cell is
    W * y + x from typeKey (y is the signed high word); the cell word selects a 20-byte record whose low word is the key.
-   0x457D50 (stdcall, not rebuilt) is tested by its al; when it is zero, 0x457DE0 (stdcall, not rebuilt; x and y by
-   pointer, so they can move) decides, and its zero al returns 0 without a settler. Both are called by address. */
+   IsPlaceable (0x457D50) is tested; when it is false, FindPlaceNear (0x457DE0; x and y by pointer, so they can move)
+   decides, and its false returns 0 without a settler. */
 uint32_t game::roles::buildings::CDarkTempleRole::PlaceSettler(uint32_t player, uint32_t kind, uint32_t flag)
 {
     uint32_t x = typeKey & 0xFFFFu;
@@ -574,11 +646,8 @@ uint32_t game::roles::buildings::CDarkTempleRole::PlaceSettler(uint32_t player, 
     const uint16_t tile = game::map::Landscape::Get().TileIds()[cell];
     const uint32_t key = game::map::TileRecord::At(tile).SectorKey();
 
-    using PlaceTest = uint32_t(CC_STDCALL *)(uint32_t, uint32_t, uint32_t);
-    using PlaceAdjust = uint32_t(CC_STDCALL *)(uint32_t *, uint32_t *, uint32_t, uint32_t);
-    const bool placeable = static_cast<uint8_t>(((PlaceTest)0x00457D50)(x, y, 0u)) != 0;
-    if (!placeable) {
-        if (static_cast<uint8_t>(((PlaceAdjust)0x00457DE0)(&x, &y, key, 0x22u)) == 0)
+    if (!IsPlaceable(x, y, 0u)) {
+        if (!FindPlaceNear(&x, &y, key, 0x22u))
             return 0;
     }
     return game::simulation::CSettlers::Instance().AddSettler(x, y, player, kind, static_cast<int>(flag));

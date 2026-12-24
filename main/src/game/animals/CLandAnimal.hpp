@@ -14,6 +14,13 @@ public:
     /* 0x417F30 (thiscall, four arguments): the animal's constructor, then the land animal's fields; the ring list of
        the animal is emptied (it is empty for a new object) */
     CLandAnimal *Construct(int x, int y, int kind, int id);
+    /* 0x418060 (thiscall, one stack argument: the stream; ret 4; returns this): the land animal's load constructor. The animal's load
+       (CAnimal::ConstructForLoad, 0x413470) first; its unwind action is CAnimal::DtorBody (0x413410). Then the vptr 0x5C3558, the
+       version: from 1 on six dwords (+0x88, +0x8C, +0x90, +0x9C, +0xA0, +0xA4), +0xA8 = -1, +0x98 = +0x94 = 0; from 2 on the dword
+       +0xA8 and a short whose low byte is the flag of the kind entry; from 3 on the dwords +0x98 and +0x94. Then the ring list is
+       emptied, the task list is the ring list object (+0x58), the kind's tasks are added (AddKindTasks) and the kind entry is set
+       (0x4183D0, not rebuilt, called by its address). No throw. */
+    CLandAnimal *ConstructForLoad(msvc6::IStream &stream);
     /* 0x419240 (thiscall, one argument, unused): virtual slot 9 of the land animal: the animal (its id, the word at +8)
        leaves the animal manager (CAnimalManager::Remove) */
     void RemoveFromManager(int unused);
@@ -77,6 +84,8 @@ static_assert(sizeof(CLandAnimal) == 0xAC, "land animal size");
 
 /* the hook entry */
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_Construct(game::animals::CLandAnimal *self, int x, int y, int kind, int id);
+/* 0x418060 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, see CLandAnimal::ConstructForLoad */
+game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ConstructForLoad(game::animals::CLandAnimal *self, void *stream);
 void CC_THISCALL S4R_CLandAnimal_RemoveFromManager(game::animals::CLandAnimal *self, int unused);
 uint8_t CC_THISCALL S4R_CLandAnimal_ScanPlayers(game::animals::CLandAnimal *self);
 uint8_t CC_THISCALL S4R_CLandAnimal_StateLookup(game::animals::CLandAnimal *self, unsigned cell);

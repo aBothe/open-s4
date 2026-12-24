@@ -18,6 +18,7 @@
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/GuiTooltips.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
@@ -812,7 +813,7 @@ uint8_t CGuiEventHandler::OnTooltip(const engine::CEvn_Event &message)
         return 1;
     if (message.lParam == 1) {
         if (tooltipDialog == -1) {
-            Gui().OpenDialog(TOOLTIP_DIALOG, Proc(0x0056DA60));
+            Gui().OpenDialog(TOOLTIP_DIALOG, &CGuiEventHandler::TooltipDialogProc);
             tooltipDialog = TOOLTIP_DIALOG;
         }
         MoveDialog(TOOLTIP_DIALOG, static_cast<int32_t>(message.wParam >> 16), static_cast<uint16_t>(message.wParam));
@@ -919,7 +920,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
     }
     case engine::EvnEventType::kWaitOpen:
         if (waitDialog == -1) {
-            Gui().OpenDialog(WAIT_DIALOG, Proc(0x0055CA70));
+            Gui().OpenDialog(WAIT_DIALOG, &CGuiEventHandler::WaitDialogProc);
             waitDialog = WAIT_DIALOG;
             Redraw(1);
         }
@@ -943,6 +944,65 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     default: return 0;
     }
+}
+
+/* 0x56DA60 (GuiDialogProc of the tooltip dialog 0x39; see CGuiEventHandler.hpp): the event engine is checked first. */
+bool CGuiEventHandler::TooltipDialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    if (engine::IEventEngine::Current() == nullptr)
+        return false;
+    switch (event) {
+    case 0:
+        TooltipShakeFlag() = 0;
+        break;
+    case 8:
+        SetTooltipText(param, false);
+        break;
+    case 9:
+        SetTooltipText(param, true);
+        break;
+    default:
+        break;
+    }
+    return true;
+}
+
+/* 0x55CA70 (GuiDialogProc of the wait dialog 0x4A; see CGuiEventHandler.hpp): the event engine is checked first. */
+bool CGuiEventHandler::WaitDialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    if (engine::IEventEngine::Current() == nullptr)
+        return false;
+    switch (event) {
+    case 0:
+        WaitCountdownStart() = 0;
+        WaitCountdownActive() = 0;
+        Gui().SetFontTemplate(WAIT_DIALOG, 0x8B, 7);
+        break;
+    case 8:
+        Gui().SetTooltip(engine::IGuiEngine::EmptyText());
+        break;
+    case 9:
+        Gui().SetTooltipExt(engine::IGuiEngine::EmptyText());
+        break;
+    default:
+        break;
+    }
+    return true;
+}
+
+/* the cdecl hook thunks of the two dialog procedures (three arguments; the bool is returned in al) */
+bool CC_CDECL S4R_CGuiEventHandler_TooltipDialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    const bool result = CGuiEventHandler::TooltipDialogProc(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_CDECL S4R_CGuiEventHandler_WaitDialogProc(int32_t event, int32_t ctrl, int32_t param)
+{
+    const bool result = CGuiEventHandler::WaitDialogProc(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* the stdcall hook thunk (two arguments, ret 8) */

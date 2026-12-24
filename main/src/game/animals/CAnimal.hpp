@@ -22,6 +22,12 @@ class CAnimal : public game::simulation::MovingEntity {
 public:
     /* 0x413310 (thiscall, four arguments: x, y, the kind's index, the object id) */
     CAnimal *Construct(int x, int y, int kind, int id);
+    /* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The base
+       MovingEntity::Read (0x479D70) first; its unwind action is MovingEntity::Destruct (0x479CD0). Then the ring list at +0x64 (the
+       allocator byte, stored as 0; a sentinel of 0x20 bytes at +0x68; the count at +0x6C); its unwind action is the ring free (0x413DE0).
+       Then the vptr 0x5C2F90 and the version: from 1 on, the bytes +0x74 to +0x79 (short reads), the int +0x84 and the int +0x7C; a version
+       below 2 throws the invalid-map exception after those reads; from 2 on the short at +0x60 (sign-extended). */
+    CAnimal *ConstructForLoad(msvc6::IStream &stream);
     /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
        animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */
     void SetKind(AnimalKind *kind);
@@ -169,6 +175,8 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CAnimal_StepAndDraw(game::animals:
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self);
+/* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, see CAnimal::ConstructForLoad */
+game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ConstructForLoad(game::animals::CAnimal *self, void *stream);
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ScalarDeleting(game::animals::CAnimal *self, unsigned flags);
 
 namespace game {

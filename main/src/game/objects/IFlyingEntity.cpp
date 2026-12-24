@@ -19,8 +19,11 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
 #include "game/simulation/ObjectIdList.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/objects/IFlyingEntity.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -320,4 +323,49 @@ void CC_THISCALL S4R_IFlyingEntity_ConstructBase(game::simulation::IFlyingEntity
 {
     self->ConstructBase(id, kind, lo, hi);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see IFlyingEntity.hpp). The original's
+   frame has two unwind actions: after the base load the state is 0 and an exception runs IAnimatedEntity::DestructBody (0x40D8B0); after
+   the list load the state is 1 and it runs the list's free body (0x41EE10, not rebuilt, called by its address). The reads do not throw
+   (the stream operators set their failbit only), so neither action runs in practice; both are kept. Another version than 1 returns
+   without reading the rest and without an exception. */
+game::simulation::IFlyingEntity *game::simulation::IFlyingEntity::ConstructForLoad(msvc6::IStream &stream)
+{
+    using ListFreeFn = void(CC_THISCALL *)(void *);
+    const auto freeObjectIdList = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x0041EE10u));
+
+    reinterpret_cast<IAnimatedEntity *>(this)->LoadBase(&stream); /* 0x4709C0 */
+    msvc6::UnwindGuard onBaseThrow([this] { reinterpret_cast<IAnimatedEntity *>(this)->DestructBody(); }); /* 0x40D8B0 */
+
+    /* the list at +0x54 has the layout of ObjectIdList (the sentinel at +4, the count at +8) */
+    reinterpret_cast<ObjectIdList *>(&objectIdList54)->Load(stream); /* 0x47A340 */
+    msvc6::UnwindGuard onListThrow([this, freeObjectIdList] { freeObjectIdList(&objectIdList54); });
+
+    vtbl = (void *)0x005CB9BCu;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version == 1) {
+        short headingWord = 0;
+        stream >> (&headingWord);
+        heading = static_cast<game::map::Heading>(static_cast<uint8_t>(headingWord));
+        stream >> (&field44);
+        stream >> (&field48);
+        stream >> (&targetX);
+        stream >> (&targetY);
+        short flagsWord = 0;
+        stream >> (&flagsWord);
+        flags = static_cast<uint16_t>(flagsWord);
+    }
+    onListThrow.Dismiss();
+    onBaseThrow.Dismiss();
+    return this;
+}
+
+game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ConstructForLoad(game::simulation::IFlyingEntity *self, void *stream)
+{
+    game::simulation::IFlyingEntity *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

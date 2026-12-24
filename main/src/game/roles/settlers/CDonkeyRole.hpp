@@ -34,6 +34,14 @@ public:
        0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. */
     CDonkeyRole *Construct();
 
+    /* 0x448110 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710)
+       first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the fields +0x6C, +0x70, +0x74 and the byte +0x78 are
+       zeroed, the vtable 0x5C6D18 is stored and the version must be 1 to 5 (else the invalid-version throw). Then the byte +0x2C (short),
+       the bytes +0x2D, +0x2E, +0x2F (bool), the dwords +0x30, +0x34, +0x38, +0x3C, +0x40 and +0x44, the byte +0x48 (short), the words
+       +0x4A and +0x4C (unsigned short), the table entries (see the .cpp). From 2 on the byte +0x68 (bool); from 3 on the dword +0x6C;
+       from 4 on the dword +0x74; at 5 the byte +0x78 (bool). */
+    CDonkeyRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x4480D0 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x62965C (its owner is not known) */
     int GlobalValue();
 
@@ -267,6 +275,7 @@ static_assert(sizeof(CDonkeyRole) == 0x7C, "the donkey role up to its last known
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_Construct(game::roles::settlers::CDonkeyRole *self);
+game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_ConstructForLoad(game::roles::settlers::CDonkeyRole *self, void *stream); /* 0x448110, ret 4 */
 int CC_THISCALL S4R_CDonkeyRole_GlobalValue(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_RoleId(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_IsIdle(game::roles::settlers::CDonkeyRole *self);

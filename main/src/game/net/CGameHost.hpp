@@ -290,6 +290,23 @@ public:
     bool OnEngineEventA(const void *arg);
     /* 0x57AAB0 (handler; thiscall, one stack argument (not read); ret 4; al = 1): EngineEventAfterSlot14. Name is a guess. */
     bool OnEngineEventB(const void *arg);
+    /* 0x579D60 (handler table slot 0xC0; thiscall, one stack argument that is not read; ret 4; al = 1): the engine's slot 9 gives the
+       address, then the one-byte message (the local player's index, 0-based) goes there through the engine's slot 8 (kind 0xC21). */
+    bool OnSendLocalPlayerIndex(const void *arg);
+    /* 0x578D10 (handler table slot 0xAC; thiscall, one stack argument: the record; ret 4; al = 1): the record's index byte (byte 0)
+       and the dword after it (bytes 1..4) go to settings m_258[index], then RedrawStep. The name is a guess. */
+    bool OnSetSlotAddress(const void *record);
+    /* 0x578F10 (handler table slot 0xB4; thiscall, one stack argument: the record; ret 4; al = 1): the record (0x100 bytes at most) holds a
+       name (wide, 0x40 bytes) and a text (wide, from byte 0x40). A host sends it to every client (0x40C, 0x100 bytes, sendMode 1); the
+       line is then shown by CStateLobbyGameSettings::ShowNamedLine. The name is a guess. */
+    bool OnChatLine(const void *record);
+    /* 0x57ADC0 (handler table slot 0x84; thiscall, one stack argument: the record; ret 4; al = 1): the record (ReceivedPayloadLength bytes)
+       is copied to the event global at 0xA316C0 (a CEvn_Logic with the data behind it); the data block is copied when logic18 is set; the
+       event goes to AddEvent unless HasQueuedMessage holds and the sender's channel-0 stack has flag 0. The name is a guess. */
+    bool OnSingleEventRecord(const void *record);
+    /* 0x577120 (handler table slot 0x8C; thiscall, one stack argument that is not read; ret 4; al = 1): builds the 0x162-byte game settings
+       packet (kind 0x3FE, the name, the map file and the settings fields, see CGameHost_Mid.cpp) and sends it through the engine's slot 8. */
+    bool OnSendGameSettings(const void *arg);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -370,5 +387,10 @@ bool CC_THISCALL S4R_CGameHost_OnReportPlayerClan(game::net::CGameHost *self, co
 bool CC_THISCALL S4R_CGameHost_OnEventPacket(game::net::CGameHost *self, const void *arg);          /* 0x57AE70 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnRecordEvent(game::net::CGameHost *self, const void *arg);          /* 0x57AF90 (ret 4) */
 uint32_t CC_THISCALL S4R_CGameHost_ReceivedPayloadLength(game::net::CGameHost *self);                 /* 0x5746B0 (ret 0) */
+bool CC_THISCALL S4R_CGameHost_OnSendLocalPlayerIndex(game::net::CGameHost *self, const void *arg);  /* 0x579D60 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSetSlotAddress(game::net::CGameHost *self, const void *record);     /* 0x578D10 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnChatLine(game::net::CGameHost *self, const void *record);           /* 0x578F10 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSingleEventRecord(game::net::CGameHost *self, const void *record);  /* 0x57ADC0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSendGameSettings(game::net::CGameHost *self, const void *arg);      /* 0x577120 (ret 4) */
 
 #endif

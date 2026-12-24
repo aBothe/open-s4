@@ -3,18 +3,22 @@
  * @brief CFreeWorkerRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CFreeWorkerRole.cpp` (class CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER)
- *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Also the dump (slot 1, 0x44A3A0), the logic step (0x44A580, slot 7) and the walk advance (slot 8, 0x44AA70). Original: the load constructor (0x44A240). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
+ *   the free worker role, partly rebuilt. Rebuilt and hooked: Construct (0x44A1D0, the factory's case 5: the base constructor, the vtable, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30 and +0x34 cleared, the last two not named yet), GlobalValue (0x44A210, slot 0), RoleId (0x44A200, slot 18), Unlink (0x44A510, slot 3), MakeWalker (0x44A550, slot 5), ClearWalk (0x44A520, slot 11), the scalar deleting destructor (0x44A220, slot 2). Also rebuilt and hooked: HandleEvent (0x44B0E0, slot 14) and Release (0x44B330, slot 16). Also the dump (slot 1, 0x44A3A0), the logic step (0x44A580, slot 7) and the walk advance (slot 8, 0x44AA70). Also the load constructor (0x44A240). Checked: checkrets 2124 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1 and mayans1 (7/7 each in the menu route; the fast route 6/6 each).
  */
 
 /* CFreeWorkerRole.cpp - CFreeWorkerRole (CFreeWorkerRole.hpp), partial: 0x44A210, 0x44A200, 0x44A510, 0x44A550, 0x44A520, 0x44B0B0, 0x44A580 (StateSwitch, slot 7).
    Also rebuilt: the dump (0x44A3A0, slot 1, Dump) and the walk advance (0x44AA70, slot 8, WalkAdvance).
    Also rebuilt: the logic step (0x44AB80, slot 10, LogicStep, hooked as S4R_CFreeWorkerRole_LogicStep).
-   Not rebuilt yet: the load constructor (0x44A240). HandleEvent (0x44B0E0) and Release (0x44B330)
+   The load constructor (0x44A240) is rebuilt. HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
 #include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "UnwindGuard.hpp"
+#include "msvc6_stream.h"
+#include "game/persistence/EntityLoad.hpp"
+#include "msvc6_crt.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFreeWorkerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -57,6 +61,48 @@ CFreeWorkerRole *CFreeWorkerRole::Construct()
     word2E = 0;
     field30 = 0;
     field34 = 0;
+    return this;
+}
+
+/* 0x44A240 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original reads
+   each float as a token: the characters after leading spaces up to and including a space, converted by atof (the token buffer is
+   0x40 bytes; the rebuilt read stops at 0x3F characters, the original has no bound). */
+CFreeWorkerRole *CFreeWorkerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    auto readFloatToken = [&stream]() {
+        char buffer[0x40] = {};
+        char first = 0;
+        do {
+            stream.InRead(&first, 1);
+        } while (first == ' ');
+        buffer[0] = first;
+        int length = 1;
+        while (buffer[length - 1] != ' ' && length < static_cast<int>(sizeof(buffer)) - 1) {
+            stream.InRead(&buffer[length], 1);
+            ++length;
+        }
+        return static_cast<float>(crt_atof(buffer)); /* MSVCRT atof, 0x5C173C */
+    };
+
+    game::roles::ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { game::roles::ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C715Cu);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short raw = 0;
+    stream >> (&raw);
+    byte2C = static_cast<uint8_t>(raw);
+    stream >> (&raw);
+    byte2D = static_cast<uint8_t>(raw);
+    field30 = __builtin_bit_cast(uint32_t, readFloatToken());
+    field34 = __builtin_bit_cast(uint32_t, readFloatToken());
+    stream >> (&word2E);
+
+    onThrow.Dismiss();
     return this;
 }
 
@@ -787,6 +833,14 @@ CC_THISCALL void S4R_CFreeWorkerRole_LogicStep(game::roles::settlers::CFreeWorke
 CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self)
 {
     return self->Construct();
+}
+
+/* the hook entry of ConstructForLoad (0x44A240: thiscall, one stack argument, the stream; ret 4; returns this) */
+CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_ConstructForLoad(game::roles::settlers::CFreeWorkerRole *self, void *stream)
+{
+    game::roles::settlers::CFreeWorkerRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 CC_THISCALL int S4R_CFreeWorkerRole_GlobalValue(game::roles::settlers::CFreeWorkerRole *self)

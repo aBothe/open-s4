@@ -106,10 +106,21 @@ public:
 
     /* 0x42EE30 (thiscall, three arguments: the player, the kind and the flag; ret 0xC; not virtual): places a settler of the kind at
        the cell of typeKey (+0x17C, x low word, y high word). The cell's object word selects a record at 0x9040FC; its low word is the
-       key. 0x457D50 (stdcall, x, y and 0; not rebuilt) decides; when it is false, 0x457DE0 (stdcall, not rebuilt: x and y by pointer,
+       key. IsPlaceable (0x457D50; x, y and 0) decides; when it is false, FindPlaceNear (0x457DE0: x and y by pointer,
        the key, 0x22) decides, and false there returns 0. Then CSettlers::AddSettler (0x4551D0) with (x, y, player, kind, flag). Its
        eax is the result (the caller SearchPlayerKind35 returns it). */
     uint32_t PlaceSettler(uint32_t player, uint32_t kind, uint32_t flag);
+
+    /* 0x457D50 (stdcall, three stack arguments: x, y and owner; ret 0xC; the answer is al; static): the cell (x, y) is on the map
+       (both coordinates below the width), is not blocked (bit 0 of CellFlags) and has no cell word. An owner other than 0 must be
+       the owning player of the cell's tile (the territory word of the cell, TileRecord::OwningPlayer). */
+    static bool IsPlaceable(uint32_t x, uint32_t y, uint32_t owner);
+
+    /* 0x457DE0 (stdcall, four stack arguments: x and y by pointer, key and mask; ret 0x10; the answer is al; static): the ring of
+       CellOffsetTable steps 0 .. NeighbourLastStep() is tried from (*x, *y); a cell with no bit of mask | 1 in its flags, no cell
+       word, and the sector of its tile equal to key is taken and written to *x and *y. A key of -1 means the sector of the start
+       cell's tile (TileIds). A key that is not positive (signed) gives false. */
+    static bool FindPlaceNear(uint32_t *x, uint32_t *y, uint32_t key, uint32_t mask);
 
     /* 0x42F650 (stdcall-like, one argument: the object; ret 4; static): the settlers of the object's player (kind 0x37) get the
        virtual calls described in the .cpp; returns the original's eax */
@@ -174,6 +185,8 @@ void CC_THISCALL S4R_CDarkTempleRole_Dump(game::roles::buildings::CDarkTempleRol
 void CC_THISCALL S4R_CDarkTempleRole_SetTypeEntry(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building);
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot10(game::roles::buildings::CDarkTempleRole *self);
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot11(game::roles::buildings::CDarkTempleRole *self);
+bool CC_STDCALL S4R_CDarkTempleRole_IsPlaceable(uint32_t x, uint32_t y, uint32_t owner); /* 0x457D50 */
+bool CC_STDCALL S4R_CDarkTempleRole_FindPlaceNear(uint32_t *x, uint32_t *y, uint32_t key, uint32_t mask); /* 0x457DE0 */
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnFalseSlot13(game::roles::buildings::CDarkTempleRole *self, int unused);
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnFalseSlot14(game::roles::buildings::CDarkTempleRole *self, int unused);
 void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot17(game::roles::buildings::CDarkTempleRole *self, int unused);

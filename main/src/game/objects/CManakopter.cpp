@@ -6,6 +6,8 @@
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/CManakopter.hpp"
 #include "game/movement/CWalking.hpp"
@@ -242,6 +244,14 @@ game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simul
     return result;
 }
 
+/* the hook entry of ConstructForLoad (0x46F940, see the member) */
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_ConstructForLoad(game::simulation::CManakopter *self, void *stream)
+{
+    game::simulation::CManakopter *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
+}
+
 namespace game::simulation {
 
 /* the event sender: the object at +0x24 of the CLogic at 0xA32A28 (the event manager; CVehicle.cpp uses the same offset) */
@@ -251,6 +261,70 @@ static void *EventSender()
 }
 
 #define CMANAKOPTER_VTBL ((void *)0x005CBBE4)  /* the vtable of CManakopter (the constructor stores it after the base) */
+
+/* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame
+   has three unwind actions: after the base load the state is 0 (IFlyingEntity::DestructBody, 0x46E990); after the passenger list is
+   set up the state is 1 (the list's free body, 0x4705A0, not rebuilt, called by its address); the state 2 action (0x46FAE0) is a bare ret,
+   so it is not run. The allocator byte of the list is the stream slot's low byte in the original: stored as 0 here (uninitialized). */
+CManakopter *CManakopter::ConstructForLoad(msvc6::IStream &stream)
+{
+    using ListFreeFn = void(CC_THISCALL *)(void *);
+    const auto freePassengers = reinterpret_cast<ListFreeFn>(static_cast<uintptr_t>(0x004705A0u));
+
+    IFlyingEntity *const flying = reinterpret_cast<IFlyingEntity *>(this);
+    flying->ConstructForLoad(stream); /* 0x46EA50 */
+    msvc6::UnwindGuard onBaseThrow([flying] { flying->DestructBody(); });
+
+    /* the settler list is the passenger list of the flying entity (+0x60; the same records of 12 bytes) */
+    FlyingPassengerList &passengers = flying->passengers;
+    passengers.alloc = 0;
+    passengers.first = nullptr;
+    passengers.last = nullptr;
+    passengers.end = nullptr;
+    msvc6::UnwindGuard onListThrow([flying, freePassengers] { freePassengers(&flying->passengers); });
+
+    *reinterpret_cast<void **>(this) = CMANAKOPTER_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 2)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    unsigned settlerCount = 0;
+    stream >> (&settlerCount);
+    for (unsigned i = 0; i < settlerCount; ++i) {
+        int serial = 0;
+        int id = 0;
+        int kindWord = 0;
+        stream >> (&serial);
+        stream >> (&id);
+        stream >> (&kindWord);
+        const FlyingPassenger entry = {static_cast<uint32_t>(serial), static_cast<uint32_t>(id), static_cast<uint32_t>(kindWord)};
+        passengers.PushBack(entry);
+    }
+
+    stream >> (&eventValue70);
+    stream >> (&eventValue74);
+    /* +0x78 to +0x90 are read as ints (the original's int reads) */
+    int value = 0;
+    stream >> (&value);
+    field78 = static_cast<uint32_t>(value);
+    stream >> (&value);
+    field7C = static_cast<uint32_t>(value);
+    stream >> (&value);
+    field80 = static_cast<uint32_t>(value);
+    stream >> (&field84);
+    stream >> (&field88);
+    stream >> (&value);
+    soundHandle8C = static_cast<uint32_t>(value);
+    stream >> (&value);
+    soundHandle90 = static_cast<uint32_t>(value);
+
+    RegisterIfFlag25(); /* 0x472A70 */
+    onListThrow.Dismiss();
+    onBaseThrow.Dismiss();
+    return this;
+}
 
 /* 0x46F6C0 (thiscall, four stack arguments: id, lo, hi, owner; ret 0x10; eax = this). See the header. The base constructor 0x46E880 is
    the IFlyingEntity::ConstructBase member (rebuilt). The EH frame of this constructor is not

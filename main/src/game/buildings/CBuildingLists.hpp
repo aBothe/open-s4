@@ -61,6 +61,10 @@ struct CBuildingLists {
        y = the high word (signed), subIndex 0x50 and commit 0. The result is the sign test (setg): the low byte is 1 when the
        SiteFit result is above 0, else 0; the upper bits keep the SiteFit result. */
     int32_t SiteFitPacked(uint32_t packed, int kind);
+    /* 0x428AE0 (thiscall, one stack argument: the player; ret 4; not virtual): the manakopter hall positions of the player
+       (manakopterHalls[player], manakopterHallCount[player]) are tried in order with SiteFitPacked (the player as its kind);
+       the first accepted one is tested once more (the result is dropped) and its position is returned. None gives 0. */
+    uint32_t FindManakopterHallSite(uint32_t player);
     /* 0x427610 (thiscall, five stack arguments x, y, player, kind, mode; ret 0x14): the site search of a building (see CBuildingLists.cpp). */
     int32_t FindSite427610(int x, int y, int player, int kind, int mode);
     /* 0x424750 (thiscall, five stack arguments; ret 0x14): places one building of a kind for a player (see CBuildingLists.cpp). */
@@ -171,6 +175,7 @@ int32_t CC_THISCALL S4R_CBuildingLists_SiteFitPacked(game::buildings::CBuildingL
 int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int mode); /* 0x427610 (ret 0x14) */
 uint32_t CC_THISCALL S4R_CBuildingLists_PlaceBuilding424750(game::buildings::CBuildingLists *self, int x, int y, int player, int kind, int flag); /* 0x424750 (ret 0x14) */
 uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::buildings::CBuildingLists *self, uint32_t packed, int player); /* 0x428B90 (ret 8) */
+uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterHallSite(game::buildings::CBuildingLists *self, uint32_t player); /* 0x428AE0 (ret 4) */
 void CC_THISCALL S4R_CBuildingLists_AddToCounter426250(game::buildings::CBuildingLists *self, int player, int kind, uint32_t owned, int32_t delta); /* 0x426250 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterSite425D50(game::buildings::CBuildingLists *self, int x, int y, int player); /* 0x425D50 (ret 0xC) */
 void CC_THISCALL S4R_CBuildingLists_ChangeOwner4282D0(game::buildings::CBuildingLists *self, uint32_t id, int32_t player); /* 0x4282D0 (ret 8) */

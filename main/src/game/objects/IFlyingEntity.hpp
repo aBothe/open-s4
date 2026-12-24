@@ -5,6 +5,7 @@
 #define S4R_IFLYINGENTITY_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/simulation/FlyingPassengerList.hpp"
@@ -63,6 +64,13 @@ public:
        flags 2, the kind (+0x44), the target (lo, hi), the flags 0x8000 and the kind byte 0x40 (FlyingEntity). The event sender's
        slot 10 with (kind, lo, hi) gives field48. The EH frame of the original guards the construction only: not reproduced. */
     void ConstructBase(int32_t id, uint32_t kind, uint32_t lo, uint32_t hi);
+
+    /* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, the base of CManakopter. The base
+       record IAnimatedEntity::LoadBase (0x4709C0) runs first; its unwind action is IAnimatedEntity::DestructBody (0x40D8B0). Then the
+       object id list at +0x54 (ObjectIdList::Load, 0x47A340), whose unwind action frees the list (0x41EE10). Then the vptr 0x5CB9BC and
+       the version (a dword): when it is 1, the heading (a short, low byte), the dwords +0x44 and +0x48, the words +0x4C and +0x4E and the
+       short +0x50 are read. Another version returns without reading them and without an exception. */
+    IFlyingEntity *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x470230 (thiscall, one stack argument: the settler's id; ret 4; returns bool): takes the settler on board. The id must be a
        settler (kind 1) that is not yet taken (field14 flag 0x4000000 clear). It is added to the passenger list unless it is listed
@@ -157,5 +165,7 @@ void CC_THISCALL S4R_IFlyingEntity_Dump(game::simulation::IFlyingEntity *self, v
 void CC_THISCALL S4R_IFlyingEntity_DetachAllObservers(game::simulation::IFlyingEntity *self);
 /* 0x46E990 (thiscall, no arguments; ret 0): the destructor body, see IFlyingEntity::DestructBody */
 void CC_THISCALL S4R_IFlyingEntity_DestructBody(game::simulation::IFlyingEntity *self);
+/* 0x46EA50 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor, see IFlyingEntity::ConstructForLoad */
+game::simulation::IFlyingEntity *CC_THISCALL S4R_IFlyingEntity_ConstructForLoad(game::simulation::IFlyingEntity *self, void *stream);
 
 #endif

@@ -16,6 +16,8 @@ struct CellOffsetTable {
     /* 0x66E5BE: the index of the last step of the ring of a radius (a word per radius at +4 * radius; the ring is scanned
        inclusive, steps 0..last). The scans of GetAmountInArea and Delete (ScriptPileNatives.cpp) and of CAIAgentGeologists use it. */
     static uint16_t LastStepOfRing(uint32_t radius) { return *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * radius); }
+    /* 0x66E5FA: the index of the last step of the neighbour ring (FindPlaceNear, 0x457DE0 scans the steps 0..this inclusive) */
+    static uint16_t NeighbourLastStep() { return *reinterpret_cast<const uint16_t *>(0x0066E5FAu); }
 };
 
 }

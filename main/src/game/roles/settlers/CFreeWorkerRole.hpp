@@ -32,6 +32,11 @@ public:
        constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30
        and +0x34 cleared (the last two are the floats that the load and the dump read, field30 and field34) */
     CFreeWorkerRole *Construct();
+    /* 0x44A240 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710)
+       first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C715C and the version, which must be 1
+       (else the invalid-version throw). Then the bytes +0x2C and +0x2D (shorts, low bytes), the floats +0x30 and +0x34 (each read as a
+       whitespace-delimited token and converted with atof) and the word +0x2E (unsigned short). */
+    CFreeWorkerRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x44A210 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x629750 (its owner is not known) */
     int GlobalValue();
@@ -104,6 +109,7 @@ public:
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self);
+game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_ConstructForLoad(game::roles::settlers::CFreeWorkerRole *self, void *stream); /* 0x44A240, ret 4 */
 int CC_THISCALL S4R_CFreeWorkerRole_GlobalValue(game::roles::settlers::CFreeWorkerRole *self);
 int CC_THISCALL S4R_CFreeWorkerRole_RoleId(game::roles::settlers::CFreeWorkerRole *self);
 void CC_THISCALL S4R_CFreeWorkerRole_Unlink(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);

@@ -99,6 +99,14 @@ public:
     static void SetMenuFontsAndSendEvent();
     /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
     static void UpdateWaitText(uint32_t tick);
+    /* 0x56DA60 (GuiDialogProc of the tooltip dialog 0x39, cdecl, three arguments: event, control, param; ret; returns al): false when the
+       event engine (0xA32A10) does not exist. 0 (open): the tooltip shake flag is cleared. 8: the plain tooltip is the text of param (-1:
+       empty). 9: the same on the ext tooltip. Other events: true. */
+    static bool TooltipDialogProc(int32_t event, int32_t ctrl, int32_t param);
+    /* 0x55CA70 (GuiDialogProc of the wait dialog 0x4A, cdecl, three arguments: event, control, param; ret; returns al): false when the event
+       engine does not exist. 0 (open): the countdown flag and start are cleared, and control 0x8B gets font template 7. 8: the plain tooltip
+       is emptied. 9: the ext tooltip is emptied. Other events: true. */
+    static bool WaitDialogProc(int32_t event, int32_t ctrl, int32_t param);
     /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
     static void MenuMessage(const engine::CEvn_Event *message);
 
@@ -161,6 +169,8 @@ void CC_THISCALL S4R_CGuiEventHandler_ReleasePanel(CGuiEventHandler *self);     
 void CC_CDECL S4R_CGuiEventHandler_ShakeTooltip();                                                             /* 0x56D9A0 */
 void CC_CDECL S4R_CGuiEventHandler_SelectMenuButtons(uint32_t flags);                                          /* 0x563500 */
 void CC_CDECL S4R_CGuiEventHandler_UpdateWaitText(uint32_t tick);                                              /* 0x55C990 */
+bool CC_CDECL S4R_CGuiEventHandler_TooltipDialogProc(int32_t event, int32_t ctrl, int32_t param); /* 0x56DA60 */
+bool CC_CDECL S4R_CGuiEventHandler_WaitDialogProc(int32_t event, int32_t ctrl, int32_t param);    /* 0x55CA70 */
 void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message);                             /* 0x562920 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */

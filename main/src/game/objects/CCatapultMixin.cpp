@@ -14,6 +14,8 @@
 #include "game/simulation/OwnerNotify.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CellOffsetTable.hpp"
+#include "util/PointAcceptedForKind.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -291,7 +293,6 @@ struct StepSearch {
 
 /* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
 typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
-typedef uint32_t (CC_THISCALL *StepTwoArgFn)(void *self, void *owner, void *entry);
 typedef void (CC_THISCALL *StepSearchFn)(void *self, void *owner, StepSearch *result);
 typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t index, uint32_t flagsWord);
 
@@ -339,6 +340,28 @@ uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase 
 /* 0x47BC10 (thiscall, three stack arguments: the owner, the clock, the flags; ret 0xC): see CCatapultMixin.hpp. The eax returned
    is the eax of the last call made on each path (every path of the original ends with a call), so the result type is kept. The
    original's search 0x47D090 writes four dwords; the callees are called by address. The walker (owner+0x54) is a CWalking. */
+/* 0x47D4B0 (thiscall on the mixin, two stack arguments: the owner and the entry; ret 8). See the header. The start cell is the
+   entry's position (x low word, y high word, signed). Each step's dx is the byte before its 4-byte entry, dy the first byte of
+   it. Both coordinates must be below the map width (unsigned). The owner's type word goes to PointAcceptedForKind. */
+uint32_t game::simulation::CCatapultMixin::FindAcceptedCell(ObjectBase *owner, ObjectBase *entry)
+{
+    const StepTable *const P = reinterpret_cast<const StepTable *>(table04);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int8_t *steps = game::CellOffsetTable::Steps();
+    const int32_t last = static_cast<int32_t>(game::CellOffsetTable::LastStepOfRing(P->dword20));
+    const int32_t baseX = entry->pos.X();
+    const int32_t baseY = entry->pos.Y();
+    for (int32_t i = 0; i <= last; ++i) {
+        const int32_t x = baseX + steps[4 * i - 1];
+        const int32_t y = baseY + steps[4 * i];
+        if (static_cast<uint32_t>(x) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(y) >= static_cast<uint32_t>(width))
+            continue;
+        if (util::PointAcceptedForKind(static_cast<uint32_t>(x), static_cast<uint32_t>(y), owner->type) != 0)
+            return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    }
+    return 0;
+}
+
 uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t clock, uint32_t flags)
 {
     void *const self = this;
@@ -367,7 +390,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             return slot4();
 
         if (dword0C == 0)
-            dword0C = reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D4B0))(self, ownerPtr, entry);
+            dword0C = FindAcceptedCell(owner, entry);
         if (static_cast<int32_t>(dword0C) > 0) {
             flags09 = static_cast<uint8_t>(flags09 | 1);
             const uint32_t b = (dword10 & 0x1060u) | 0x2000u;
@@ -384,7 +407,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             /* the flags are read from the entry found above (ebp), not from the new lookup */
             if ((static_cast<uint32_t>(entry->flags) & 0x2000000u) == 0)
                 return slot4();
-            const uint32_t r = reinterpret_cast<StepTwoArgFn>(static_cast<uintptr_t>(0x0047D4B0))(self, ownerPtr, entry);
+            const uint32_t r = FindAcceptedCell(owner, entry);
             if (r != 0 && r != dword0C) {
                 dword0C = r;
                 flags09 = static_cast<uint8_t>(flags09 | 1);
@@ -514,5 +537,12 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMix
 {
     const uint32_t result = self->StepState(static_cast<game::simulation::CVehicle *>(owner), clock, flags);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC of this function */
+    return result;
+}
+
+uint32_t CC_THISCALL S4R_CCatapultMixin_FindAcceptedCell(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry)
+{
+    const uint32_t result = self->FindAcceptedCell(owner, entry);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
     return result;
 }

@@ -624,6 +624,20 @@ int32_t CBuildingLists::SiteFitPacked(uint32_t packed, int kind)
     return (r & ~0xFF) | (r > 0 ? 1 : 0);
 }
 
+/* 0x428AE0 (thiscall, one stack argument: the player; ret 4). See the header. The count is read again before each position, as
+   the original does. The position that SiteFitPacked accepts is read again after its second test, and that is the result. */
+uint32_t CBuildingLists::FindManakopterHallSite(uint32_t player)
+{
+    for (int32_t i = 0; i < manakopterHallCount[player]; ++i) {
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(manakopterHalls[player][i]));
+        if (static_cast<uint8_t>(SiteFitPacked(packed, static_cast<int>(player))) == 0)
+            continue;
+        (void)SiteFitPacked(static_cast<uint32_t>(static_cast<int>(manakopterHalls[player][i])), static_cast<int>(player));
+        return static_cast<uint32_t>(static_cast<int>(manakopterHalls[player][i]));
+    }
+    return 0;
+}
+
 /* 0x428B60 (thiscall, ret 8): the hook of CBuildingLists::SiteFitPacked */
 int32_t CC_THISCALL S4R_CBuildingLists_SiteFitPacked(CBuildingLists *self, uint32_t packed, int kind)
 {
@@ -1149,6 +1163,15 @@ uint8_t CC_THISCALL S4R_CBuildingLists_AddManakopterHall428B90(game::buildings::
     S4R_NO_TAIL_JUMP();
     return r;
 }
+/* 0x428AE0 (thiscall, one stack argument; ret 4) */
+uint32_t CC_THISCALL S4R_CBuildingLists_FindManakopterHallSite(game::buildings::CBuildingLists *self, uint32_t player)
+{
+    const uint32_t r = self->FindManakopterHallSite(player);
+    /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x426250 (thiscall, four stack arguments: player, kind, owned flag, delta; ret 0x10). The counters of the slot
    kind + 83*player (8 bytes each): the owned flag 1 adds to BuildingCount::finished, 0 to underConstruction;
    any other flag writes nothing. */

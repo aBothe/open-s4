@@ -3,7 +3,7 @@
  * @brief CDonkeyRole (RTTI)
  * @details
  *   `src/game/roles/settlers/CDonkeyRole.cpp` (class CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY)
- *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590, and the target setter 0x449050 (SetTargetPos, not in a vtable; the catapult mixin's slot 4 calls it for role id 0x14). Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0). Slot 33 (0x4493D0, Slot33) is rebuilt. Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590, and the target setter 0x449050 (SetTargetPos, not in a vtable; the catapult mixin's slot 4 calls it for role id 0x14). Also the load constructor (0x448110). Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0). Slot 33 (0x4493D0, Slot33) is rebuilt. Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
  */
 
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
@@ -11,7 +11,7 @@
    0x448B90 (TakeCarried), 0x449190 (ReturnTargetToPrev),
    0x448640 (WakeTarget), 0x448EA0 (SetField38), 0x449800 (ResetSwapState), 0x448D50 (DropCargo) and 0x448F20 (CleanupJob), called
    directly by the rebuilt code (their raw calls are gone). Not rebuilt yet: the dump (0x4482F0, slot 1),
-   the load constructor (0x448110), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
+   the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490,
    slot 14), slot 33 (0x4493D0). The task-end check 0x449370 (TaskEndCheck) is rebuilt.
    Rebuilt, not hooked yet: the field getters 0x448DD0 (ReturnField34) and 0x448EB0 (ReturnField38). */
 #include "game/map/TileRecord.hpp"
@@ -31,6 +31,8 @@
 #include "game/map/MapPosition.hpp"
 #include "game/tasks/TaskOwnerFields.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
 #include "game/map/CellIndex.hpp"
@@ -62,6 +64,73 @@ using game::simulation::ObjectFlags;
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x448110 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The reads are
+   the original's in order: the byte +0x2C as a short; the bools +0x2D, +0x2E, +0x2F; the ints +0x30, +0x34, +0x38, +0x3C, +0x40, +0x44;
+   the short +0x48; the unsigned shorts +0x4A and +0x4C; then the entries: first, +4 and the field +0x50 for entry 0, then first, +4 and
+   entry 0's +8 (+0x5C) for entry 1. The version check throws after the base load and the vtable. */
+CDonkeyRole *CDonkeyRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    auto readInt = [&stream]() {
+        int value = 0;
+        stream >> (&value);
+        return value;
+    };
+    auto readShort = [&stream]() {
+        short value = 0;
+        stream >> (&value);
+        return static_cast<uint8_t>(value);
+    };
+    auto readFlag = [&stream]() {
+        bool value = false;
+        stream >> (&value);
+        return static_cast<uint8_t>(value ? 1 : 0);
+    };
+
+    ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); }); /* 0x444C30 */
+    field6C = 0;
+    field70 = 0;
+    field74 = 0;
+    byte78 = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6D18u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version < 1 || version > 5)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    byte2C = readShort();
+    byte2D = readFlag();
+    byte2E = readFlag();
+    byte2F = readFlag();
+    donkeyId = static_cast<uint32_t>(readInt());
+    field34 = readInt();
+    field38 = readInt();
+    field3C = readInt();
+    field40 = readInt();
+    field44 = static_cast<uint32_t>(readInt());
+    byte48 = readShort();
+    stream >> (&word4A);
+    stream >> (&word4C);
+    entries[0].first = static_cast<uint32_t>(readInt());
+    entries[0].field04 = static_cast<uint32_t>(readInt());
+    field50 = static_cast<uint32_t>(readInt());
+    entries[1].first = static_cast<uint32_t>(readInt());
+    entries[1].field04 = static_cast<uint32_t>(readInt());
+    entries[0].field08 = static_cast<uint32_t>(readInt());
+    if (version >= 2)
+        entries[1].byte08 = readFlag();
+    if (version >= 3)
+        field6C = static_cast<uint32_t>(readInt());
+    if (version >= 4)
+        field74 = static_cast<uint32_t>(readInt());
+    if (version == 5)
+        byte78 = readFlag();
+
+    onThrow.Dismiss();
+    return this;
+}
 
 /* 0x448050 (thiscall, no arguments; ret 0; returns this) */
 CDonkeyRole *CDonkeyRole::Construct()
@@ -1280,5 +1349,13 @@ uint32_t CC_THISCALL S4R_CDonkeyRole_TargetPlayer(game::roles::settlers::CDonkey
 {
     const uint32_t result = self->TargetPlayer();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+    return result;
+}
+
+/* the hook entry of ConstructForLoad (0x448110: thiscall, one stack argument, the stream; ret 4; returns this) */
+game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_ConstructForLoad(game::roles::settlers::CDonkeyRole *self, void *stream)
+{
+    game::roles::settlers::CDonkeyRole *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
     return result;
 }

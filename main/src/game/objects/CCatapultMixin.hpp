@@ -66,6 +66,11 @@ public:
        original is the result of the last call it made; StepState returns the same value. Callees by address: the
        callbacks, 0x47B630 (cdecl), 0x47D090, 0x47D4B0 and 0x47D450 (thiscall). See CCatapultMixin.cpp. */
     uint32_t StepState(game::simulation::CVehicle *owner, uint32_t clock, uint32_t flags);
+    /* 0x47D4B0 (thiscall on the mixin, two stack arguments: the owner and the entry; ret 8; the answer is eax): the steps 0 .. the
+       last step of the ring of the table's radius (StepTable::dword20; LastStepOfRing inclusive) are tried from the entry's
+       cell. A cell inside the map that util::PointAcceptedForKind accepts for the owner's type gives its packed position
+       (y << 16) + x; none gives 0. */
+    uint32_t FindAcceptedCell(game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry);
     /* 0x4639E0 (slot 10, thiscall, no argument, ret 0): a jump to NotifyOwnerObject (0x46E0D0) with the same this (the mixin's
        address, as the original passes it). Shared by the four other catapult kinds (their mixin vtables list it too). */
     void NotifyOwner();
@@ -107,5 +112,6 @@ uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *
 uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target); /* 0x47D450 (ret 8) */
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags); /* 0x47BC10 (ret 0xC; eax kept) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_FindAcceptedCell(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry); /* 0x47D4B0 (ret 8) */
 
 #endif

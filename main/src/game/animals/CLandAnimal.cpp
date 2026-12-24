@@ -23,6 +23,8 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/CellKind.hpp"
+#include "UnwindGuard.hpp"
+#include "msvc6_stream.h"
 
 using game::simulation::ObjectFlags;
 
@@ -58,6 +60,77 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
     field9C = 0;
     taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
     fieldA4 = -1;
+    return this;
+}
+
+/* 0x418060 (thiscall, one stack argument: the stream; ret 4; returns this): the land animal's load constructor (see the header).
+   The base load is 0x413470; its unwind action (state 0) is CAnimal::DtorBody. The flag of the kind entry is 0 when the version is below 2
+   (the original leaves that stack byte unset there). The kind entry is &AnimalKind::Kinds()[type] (the word at +0xC). */
+CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
+{
+    using SetKindEntryFn = void(CC_THISCALL *)(void *self, void *entry, unsigned flag);
+    const auto setKindEntry = reinterpret_cast<SetKindEntryFn>(static_cast<uintptr_t>(0x004183D0u));
+
+    CAnimal::ConstructForLoad(stream); /* 0x413470 */
+    msvc6::UnwindGuard onBaseThrow([this] { CAnimal::DtorBody(); }); /* 0x413410 */
+
+    vtbl = LAND_ANIMAL_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version >= 1) {
+        int value = 0;
+        stream >> (&value);
+        field88 = value;
+        stream >> (&value);
+        field8C = value;
+        stream >> (&value);
+        field90 = value;
+        stream >> (&value);
+        field9C = value;
+        stream >> (&value);
+        posCopy = value;
+        stream >> (&value);
+        fieldA4 = value;
+        fieldA8 = -1;
+        field98 = 0;
+        field94 = 0;
+    }
+    uint8_t flag = 0;
+    if (version >= 2) {
+        int value = 0;
+        stream >> (&value);
+        fieldA8 = value;
+        short flagWord = 0;
+        stream >> (&flagWord);
+        flag = static_cast<uint8_t>(flagWord);
+    }
+    if (version >= 3) {
+        int value = 0;
+        stream >> (&value);
+        field98 = value;
+        stream >> (&value);
+        field94 = value;
+    }
+
+    /* the ring list: every listed node is unlinked and freed (none for a loaded animal, the base has emptied it) */
+    RingNode *sentinel = ring;
+    RingNode *node = sentinel->next;
+    while (node != sentinel) {
+        RingNode *following = node->next;
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        game_delete(node);
+        ringCount--;
+        node = following;
+    }
+    taskList = reinterpret_cast<game::tasks::EntityTaskList *>((uint8_t *)this + 0x64);
+
+    const int kindIndex = static_cast<int>(type);
+    AddKindTasks(this, kindIndex); /* 0x416D10 */
+    setKindEntry(this, AnimalKind::Kinds() + kindIndex, flag); /* 0x4183D0 */
+
+    onBaseThrow.Dismiss();
     return this;
 }
 
@@ -177,6 +250,14 @@ void CLandAnimal::ResetFlagsToState4(int unused)
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_Construct(game::animals::CLandAnimal *self, int x, int y, int kind, int id)
 {
     return self->Construct(x, y, kind, id);
+}
+
+/* the hook entry of ConstructForLoad (0x418060: thiscall, one stack argument, the stream; ret 4; returns this) */
+game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_ConstructForLoad(game::animals::CLandAnimal *self, void *stream)
+{
+    game::animals::CLandAnimal *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 void CC_THISCALL S4R_CLandAnimal_RemoveFromManager(game::animals::CLandAnimal *self, int unused)

@@ -10,7 +10,7 @@
 #include "game/objects/ObjectIdList.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class OStream; class IStream; }
 
 namespace game::simulation {
 
@@ -64,6 +64,13 @@ public:
        handles -1, then ObjectBase's 0x472A70 (RegisterIfFlag25) and 0x470C70 (RegisterForLogicUpdate, 10). The EH frame of the original
        only guards the construction: it is not reproduced. The original's eax (this) is not read by the callers. */
     CManakopter *Construct(int id, uint32_t lo, uint32_t hi, uint32_t owner);
+
+    /* 0x46F940 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (the factory's stream case). The
+       base load IFlyingEntity::ConstructForLoad (0x46EA50) first; its unwind action is IFlyingEntity::DestructBody (0x46E990). Then the
+       passenger list at +0x60 (its allocator byte is stored as 0), the vptr 0x5CBBE4 and the version (a dword, must be 2; else the
+       invalid-map exception). Then the count of the settler list and one record of three ints per count, then the values +0x70 and +0x74
+       (unsigned) and +0x78 to +0x90 (int), then ObjectBase::RegisterIfFlag25 (0x472A70). */
+    CManakopter *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x46FD40 (thiscall, no arguments; ret 0): virtual slot 4 of CManakopter 0x5CBBE4, the delete step (the name is a guess).
        Traces "Manakopter: Delete for %i called!" with the id, then walks the settler list from its last entry: a settler (kind 1)
@@ -164,5 +171,7 @@ void CC_THISCALL S4R_CManakopter_RemoveFromWalkerList(game::simulation::CManakop
 /* the hook entry of Construct: thiscall, four stack arguments (ret 0x10; 0x46F6C0) */
 game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_Construct(game::simulation::CManakopter *self, int id, uint32_t lo, uint32_t hi,
                                                                      uint32_t owner);
+/* the hook entry of ConstructForLoad (0x46F940: thiscall, one stack argument: the stream; ret 4; returns this) */
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_ConstructForLoad(game::simulation::CManakopter *self, void *stream);
 
 #endif

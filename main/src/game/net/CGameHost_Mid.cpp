@@ -6,7 +6,8 @@
  *   the same body with the text id 0x96A, 0x96C, 0x96E and 0x9BE; the second state of 0x577A20 is the main menu), 0x57A5C0
  *   (table entry 0x48) and 0x57A970 (table entry 0x68), and 0x57B250 (the SendToEachClient shape, sent to the host address only).
  *   The names are guesses from the bodies. Not exercised in a test: they need a multiplayer game.
- *   Not ported here: 0x579260, 0x57AE70, 0x57AF90, 0x577120 and 0x578D70 (see the report in the commit message).
+ *   Not ported here: 0x579260, 0x57AE70, 0x57AF90 and 0x578D70 (see the report in the commit message). 0x577120 (the game settings
+ *   packet) and 0x57ADC0 (the single event record) are at the end of this file.
  */
 #include "s4.h"
 #include "UnwindGuard.hpp"
@@ -21,6 +22,7 @@
 #include "CInputProcessor.hpp"
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
+#include "util/BoundedCopy.hpp"
 
 namespace {
 
@@ -328,6 +330,95 @@ void CC_THISCALL S4R_CGameHost_SendToHostAddress(game::net::CGameHost *self, int
 CC_THISCALL uint32_t S4R_CGameHost_ReceivedPayloadLength(game::net::CGameHost *self)
 {
     const uint32_t result = self->ReceivedPayloadLength();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+namespace {
+
+/* the wide and the narrow empty string that the original uses for a null text (the Nullstr globals 0x5C14D8 and 0x5C1478) */
+const wchar_t kEmptyWide[1]  = {0};
+const char    kEmptyNarrow[1] = {0};
+
+/* the event global of 0x57ADC0 (0xA316C0): a CEvn_Logic filled from the received record, with its data block behind it (+0x20) */
+engine::CEvn_Logic &ReceivedRecordEvent()
+{
+    return *reinterpret_cast<engine::CEvn_Logic *>(static_cast<uintptr_t>(0x00A316C0u));
+}
+
+/* stores a value at a packed (unaligned) offset of the packet; the offsets are the original's byte positions */
+template <typename T> void PutPacked(uint8_t *packet, unsigned offset, T value)
+{
+    __builtin_memcpy(packet + offset, &value, sizeof(value));
+}
+
+} /* namespace */
+
+/* 0x57ADC0 (handler table slot 0x84; thiscall, one stack argument: the record; ret 4; al = 1): the record (the payload length from
+   ReceivedPayloadLength; the original copies it into the global without a bound) is the CEvn_Logic of the global. When its logic18 is
+   set, a block of logic1c bytes is made (operator new, game_new) and the data behind the event is copied there. Then the event goes
+   to AddEvent unless HasQueuedMessage holds and the sender's channel-0 stack (At(0, player - 1)) has flag 0. The name is a guess. */
+bool game::net::CGameHost::OnSingleEventRecord(const void *record)
+{
+    engine::CEvn_Logic &ev = ReceivedRecordEvent();
+    const uint16_t      length = static_cast<uint16_t>(ReceivedPayloadLength());
+    __builtin_memcpy(&ev, record, length);
+    if (ev.logic18 != 0) {
+        const uint16_t logicLength = ev.logic1c;
+        void *const    block = game_new(logicLength);
+        ev.logic18 = static_cast<unsigned>(reinterpret_cast<uintptr_t>(block));
+        __builtin_memcpy(block, reinterpret_cast<const uint8_t *>(&ev) + sizeof(engine::CEvn_Logic), logicLength);
+    }
+    if (stacks->HasQueuedMessage(&ev) && (*stacks->At(0, static_cast<int>(ev.player) - 1))->flag == 0)
+        return true;
+    stacks->AddEvent(&ev);
+    return true;
+}
+
+/* 0x577120 (handler table slot 0x8C; thiscall, one stack argument that is not read; ret 4; al = 1): the game settings packet, 0x162
+   bytes: the kind word 0x3FE, the name (wide, up to 0x40 units, at 2), the map file (narrow, 0x100 bytes, at 0x42) and the settings fields
+   packed at their byte positions (the writes come first, in the original's order): m_249 (+0x14A), m_mapChecksum (+0x142),
+   m_sessionPlayerCount (+0x14B), m_254 (+0x14F), m_mapFileSize (+0x146), m_280 has text (+0x153), m_dbGameId (+0x154), m_4a8 (+0x158),
+   m_isSavegame (+0x15C), m_298 (+0x15D), m_218 (+0x161). The map file is written last, so a long name overwrites the checksum bytes
+   (the original's order, kept). The packet goes to the engine's address (slot 9, no argument) through the engine's slot 8 (kind 0xC21,
+   sendMode 0, flag 1). The names of the packet fields are guesses from the settings' names. */
+bool game::net::CGameHost::OnSendGameSettings(const void *)
+{
+    game::CGameSettings *const settings = game::CGameSettings::Current();
+    uint8_t                    packet[0x404] = {};
+    const uint16_t             kind = 0x3FE;
+    __builtin_memcpy(packet, &kind, sizeof(kind));
+    PutPacked<uint8_t>(packet, 0x14A, settings->m_249);
+    PutPacked(packet, 0x14F, settings->m_254);
+    PutPacked(packet, 0x142, settings->m_mapChecksum);
+    PutPacked(packet, 0x14B, settings->m_sessionPlayerCount);
+    PutPacked(packet, 0x146, settings->m_mapFileSize);
+    PutPacked<uint8_t>(packet, 0x153, settings->m_280.len != 0);
+    PutPacked(packet, 0x15C, settings->m_isSavegame);
+    PutPacked(packet, 0x15D, settings->m_298);
+    PutPacked(packet, 0x154, settings->m_dbGameId);
+    PutPacked(packet, 0x158, settings->m_4a8);
+    PutPacked(packet, 0x161, settings->m_218);
+    const wchar_t *const name = settings->m_name.ptr != nullptr ? settings->m_name.ptr : kEmptyWide;
+    /* bug of the original kept: the name may take 0x40 units from +2, and the map file at +0x42 then overwrites its tail */
+    util::BoundedCopy::Words(reinterpret_cast<uint16_t *>(packet + 0x02), reinterpret_cast<const uint16_t *>(name), 0x40);
+    const char *const mapFile = settings->m_mapFile.ptr != nullptr ? settings->m_mapFile.ptr : kEmptyNarrow;
+    util::BoundedCopy::Chars(reinterpret_cast<char *>(packet + 0x42), mapFile, 0x100);
+    const unsigned address = ((unsigned (CC_THISCALL *)(void *))VFUNC(engine, 9))(engine);
+    ((void (CC_THISCALL *)(void *, unsigned, int, const void *, int, int, int))VFUNC(engine, 8))(engine, address, 0xC21, packet, 0x162, 0, 1);
+    return true;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSingleEventRecord(game::net::CGameHost *self, const void *record)
+{
+    const bool result = self->OnSingleEventRecord(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CGameHost_OnSendGameSettings(game::net::CGameHost *self, const void *arg)
+{
+    const bool result = self->OnSendGameSettings(arg);
     S4R_NO_TAIL_JUMP();
     return result;
 }

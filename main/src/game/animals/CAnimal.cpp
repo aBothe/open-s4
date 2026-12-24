@@ -14,6 +14,9 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
+#include "UnwindGuard.hpp"
+#include "msvc6_stream.h"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/movement/CWalking.hpp"
@@ -205,6 +208,63 @@ void AddKindTasks(CAnimal *animal, int kind)
     }
 }
 
+/* 0x413470 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor (see the header). The original's frame has
+   two unwind actions: after the base load the state is 0 (MovingEntity::Destruct, 0x479CD0); after the ring list is made the state is 1
+   (the ring free, 0x413DE0 on the list at +0x64, not rebuilt, called by its address). The allocator byte of the list is the stream slot's
+   low byte in the original: stored as 0 here (uninitialized). */
+CAnimal *CAnimal::ConstructForLoad(msvc6::IStream &stream)
+{
+    using RingFreeFn = void(CC_THISCALL *)(void *);
+    const auto freeRing = reinterpret_cast<RingFreeFn>(static_cast<uintptr_t>(0x00413DE0u));
+
+    game::simulation::MovingEntity::Read(&stream); /* 0x479D70 */
+    msvc6::UnwindGuard onBaseThrow([this] { game::simulation::MovingEntity::Destruct(); }); /* 0x479CD0 */
+
+    /* the ring list at +0x64: the allocator byte (pad64[0]), then a self-linked sentinel of 0x20 bytes at +0x68, the count 0 */
+    pad64[0] = 0;
+    RingNode *const sentinel = util::NewBytes<RingNode>(0x20);
+    sentinel->next = sentinel;
+    sentinel->prev = sentinel;
+    ring = sentinel;
+    ringCount = 0;
+    msvc6::UnwindGuard onRingThrow([this, freeRing] { freeRing(&pad64); }); /* 0x413DE0 on the list at +0x64 */
+
+    vtbl = ANIMAL_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version >= 1) {
+        short byteWord = 0;
+        stream >> (&byteWord);
+        byte74 = static_cast<uint8_t>(byteWord);
+        stream >> (&byteWord);
+        byte75 = static_cast<uint8_t>(byteWord);
+        stream >> (&byteWord);
+        taskType = static_cast<uint8_t>(byteWord);
+        stream >> (&byteWord);
+        duration = static_cast<uint8_t>(byteWord);
+        stream >> (&byteWord);
+        frames = static_cast<uint8_t>(byteWord);
+        stream >> (&byteWord);
+        byte79 = static_cast<uint8_t>(byteWord);
+        int value = 0;
+        stream >> (&value);
+        field84 = value;
+        stream >> (&value);
+        field7C = value;
+    }
+    if (version < 2)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short field60Word = 0;
+    stream >> (&field60Word);
+    field60 = field60Word;
+
+    onRingThrow.Dismiss();
+    onBaseThrow.Dismiss();
+    return this;
+}
+
 /* 0x413410 (thiscall, no arguments; ret 0): the destructor body. The vtable of CAnimal (0x5C2F90) is stored; every node
    of the ring list is unlinked and freed (ringCount drops per node), the sentinel is freed, the ring is cleared, then the
    base destructor (MovingEntity::Destruct, 0x479CD0) runs last. Same shape as CLandAnimal::Destruct. */
@@ -258,6 +318,14 @@ void CC_THISCALL S4R_CAnimal_DtorBody(game::animals::CAnimal *self)
 {
     self->DtorBody();
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entry of ConstructForLoad (0x413470: thiscall, one stack argument, the stream; ret 4; returns this) */
+game::animals::CAnimal *CC_THISCALL S4R_CAnimal_ConstructForLoad(game::animals::CAnimal *self, void *stream)
+{
+    game::animals::CAnimal *const result = self->ConstructForLoad(*static_cast<msvc6::IStream *>(stream));
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x4133F0 */
