@@ -16,6 +16,7 @@
 #include "game/BuildingKind.hpp"
 #include "msvc6_vector.h"
 #include "game/tasks/CEntityEvent.hpp"
+#include "WrapperTrace.hpp"
 
 namespace game::ai::taskforce {
 class CAITaskForceMember;
@@ -81,14 +82,14 @@ public:
     void ClearFlagBits9And10();                         /* 0x472840, slot 3 */
     void NoOp();                                        /* 0x40D6D0, slot 4 */
     unsigned AddHealth(int amount);                     /* 0x472890, slot 6 */
-    void NotifyWithValue(int first, int value);         /* 0x472910, slot 7 */
+    __attribute__((noinline)) void NotifyWithValue(int first, int value);         /* 0x472910, slot 7 */
     void SubHealth(int amount);                         /* 0x4728D0, slot 8 */
     void NoOp4(int unused);                             /* 0x40D6E0, slot 9 */
     unsigned GetHealth();                               /* 0x472A60, slot 10 */
     unsigned ReturnZero();                              /* 0x472A50, slot 11 */
     void NoOp8(int a, int b);                           /* 0x472950, slot 12 */
-    void SetPosAndRegister(int p);                      /* 0x472960, slot 13 */
-    void UnregisterAndHold();                           /* 0x4729B0, slot 14 */
+    __attribute__((noinline)) void SetPosAndRegister(int p);                      /* 0x472960, slot 13 */
+    __attribute__((noinline)) void UnregisterAndHold();                           /* 0x4729B0, slot 14 */
     /* 0x526010 (cdecl, the CWalking registration): unregister if listed, then register at +0x18. The cell-list header
        (+0x18 position, +0x1C links) is the same in ObjectBase and CWalking, so the settlers register through here. */
     void Reregister();
@@ -128,17 +129,44 @@ public:
        one argument; ret 4), slot 13 SetPosAndRegister (ret 4), slot 14 UnregisterAndHold (ret 0), slot 28 SetGoal (thiscall, two
        arguments: the goal result, the word; ret 8). Named Call<Name> where the rebuilt body of the same name is a CSettler method. */
     void CallAddHealthCapped(int32_t amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int32_t)>(VFUNC(this, 6))(this, amount); }
-    void CallSetPosAndRegister(int32_t value) { SetPosAndRegister(value); }
-    void CallUnregisterAndHold() { UnregisterAndHold(); }
+    void CallSetPosAndRegister(int32_t value)
+    {
+        S4R_COUNT_WRAPPER(ObjectBase_SetPosAndRegister);
+        if (S4R_WRAPPER_VIRTUAL(ObjectBase_SetPosAndRegister))
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t)>(VFUNC(this, 13))(this, value);
+        else
+            SetPosAndRegister(value);
+    }
+    void CallUnregisterAndHold()
+    {
+        S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHold);
+        if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHold))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 14))(this);
+        else
+            UnregisterAndHold();
+    }
     /* vtable slot 16 (the release notification of an object: NoOp4b in ObjectBase, NotifyObjectReleased in the vehicles;
        thiscall, one argument: the id; ret 4). The roles call it on the objects of the object table with the settler's id. */
     void CallNotifyObjectReleased(int id) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 16))(this, id); }
     void CallSetGoal(int goal, unsigned word) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int, unsigned)>(VFUNC(this, 28))(this, goal, word); }
-    /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8). Virtual, so the subclasses' slot 7 runs. */
-    void CallNotifyWithValue(uint32_t first, uint32_t value) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, uint32_t, uint32_t)>(VFUNC(this, 7))(this, first, value); }
-    /* vtable slot 14 (UnregisterAndHold; thiscall, no arguments; ret 0), through the vtable: a subclass's own slot 14 runs
-       (CallUnregisterAndHold above calls the ObjectBase body directly) */
-    void CallUnregisterAndHoldVirtual() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 14))(this); }
+    /* vtable slot 7 (NotifyWithValue, 0x472910; thiscall, two stack arguments; ret 8): one body in the family (vtcmp) */
+    void CallNotifyWithValue(uint32_t first, uint32_t value) /* slot 7: the only body */
+    {
+        S4R_COUNT_WRAPPER(ObjectBase_NotifyWithValue);
+        if (S4R_WRAPPER_VIRTUAL(ObjectBase_NotifyWithValue))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 7))(this, first, value);
+        else
+            NotifyWithValue(static_cast<int>(first), static_cast<int>(value));
+    }
+    /* vtable slot 14 (UnregisterAndHold; thiscall, no arguments; ret 0): one body in the family (vtcmp), so it is called directly */
+    void CallUnregisterAndHoldVirtual() /* slot 14: the only body (vtcmp DIRECT) */
+    {
+        S4R_COUNT_WRAPPER(ObjectBase_UnregisterAndHoldVirtual);
+        if (S4R_WRAPPER_VIRTUAL(ObjectBase_UnregisterAndHoldVirtual))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 14))(this);
+        else
+            UnregisterAndHold();
+    }
     /* vtable slot 27 (HandleEvent; thiscall, one stack argument (the event); ret 4): the entity's pending event goes to the handler */
     void CallHandleEvent(game::tasks::CEntityEvent *event) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, game::tasks::CEntityEvent *)>(VFUNC(this, 27))(this, event); }
 

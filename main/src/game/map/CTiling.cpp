@@ -572,16 +572,16 @@ void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *ex
         const HexOffset &step = HexOffset::Neighbours()[i];
         const int32_t value = step.dx + step.dy * width;
         NeighbourOffset(i) = value;
-        GAME_VAR(int32_t, 0x0086AD60 + 4 * i) = value;
+        NeighbourOffsetCopy(static_cast<uint32_t>(i)) = value;
     }
 
     /* the six neighbour offsets of UpdateEdgeFlag */
-    GAME_VAR(int32_t, kEdgeNeighbourOffsets) = -1 - width;
-    GAME_VAR(int32_t, 0x009040DC) = -width;
-    GAME_VAR(int32_t, 0x009040E0) = -1;
-    GAME_VAR(int32_t, 0x009040E4) = 1;
-    GAME_VAR(int32_t, 0x009040E8) = width;
-    GAME_VAR(int32_t, 0x009040EC) = width + 1;
+    EdgeNeighbourOffset(0) = -1 - width;
+    EdgeNeighbourOffset(1) = -width;
+    EdgeNeighbourOffset(2) = -1;
+    EdgeNeighbourOffset(3) = 1;
+    EdgeNeighbourOffset(4) = width;
+    EdgeNeighbourOffset(5) = width + 1;
 
     /* 19 values: dy * W + dx of the signed byte pairs at 0x66E6EC (dx) and 0x66E6ED (dy), one per four bytes */
     for (int32_t k = 0; k < 0x4C; k += 4) {
@@ -812,7 +812,7 @@ void game::map::CTiling::RebuildFreeList()
 {
     uint32_t used = 0;
     uint32_t last = 9;
-    GAME_VAR(uint32_t, 0x009041B0) = 0;
+    FreeListSpareA() = 0;
     uint32_t prevId = 9;
     uint32_t id = 10;
     do {
@@ -832,7 +832,7 @@ void game::map::CTiling::RebuildFreeList()
     GAME_VAR(uint32_t, kUsedTileCount) = used;
     TileCount() = last;
     LastFreeTile() = prevId;
-    GAME_VAR(uint32_t, 0x009A40EC) = 0;
+    FreeListSpareB() = 0;
 }
 
 void CC_CDECL S4R_CTiling_RebuildFreeList()
@@ -1082,7 +1082,7 @@ void game::map::CTiling::RebuildBlockTables()
 {
     const int32_t blocks = game::map::Landscape::Get().Size() >> 4;
     for (uint32_t i = 0; i < 0x840u; ++i) {
-        GAME_VAR(uint32_t, 0x008327A8u + 4u * i) = 0;
+        BlockScratch(i) = 0;
     }
     for (int32_t y = 0; y < blocks; ++y) {
         for (int32_t x = 0; x < blocks; ++x) {
@@ -1223,8 +1223,8 @@ uint32_t game::map::CTiling::FindNeighbour(uint32_t pos, int32_t value, uint32_t
     }
     const bool interior = (uint32_t)(y - 16) < (uint32_t)(width - 32) && (uint32_t)(x - 2) < (uint32_t)(width - 16);
     for (int i = 0; i < 720; ++i) {
-        const int32_t dx = (int8_t)GAME_VAR(uint8_t, 0x005F8134 + 4 * i);
-        const int32_t dy = (int8_t)GAME_VAR(uint8_t, 0x005F8135 + 4 * i);
+        const int32_t dx = (int8_t)ProbeStepDx(static_cast<uint32_t>(i));
+        const int32_t dy = (int8_t)ProbeStepDy(static_cast<uint32_t>(i));
         if (interior) {
             if ((uint32_t)grid[width * (y + dy) + (x + dx)] == (uint32_t)value) {
                 return ((uint32_t)(y + dy) << 16) + (uint32_t)(x + dx);
@@ -1252,7 +1252,7 @@ void game::map::CTiling::BuildBlocks()
         GAME_VAR(int32_t, kFlaggedTilesByOwner + 4u * i) = 0;
     }
     for (uint32_t i = 0; i < 0x420; ++i) {
-        GAME_VAR(int32_t, 0x0086AD7Cu + 4u * i) = 0;
+        BlockCounter(i) = 0;
     }
     BlockEntryTotal() = 0;
 
@@ -1265,9 +1265,9 @@ void game::map::CTiling::BuildBlocks()
                 block->Build(x, y);
                 game::map::CTilingBlock::LabelComponents();
                 game::map::CTilingBlock::Publish(0);
-                const int32_t n = GAME_VAR(int32_t, 0x008348C8u);
+                const int32_t n = LastBlockEntries();
                 BlockEntryTotal() += n;
-                GAME_VAR(uint8_t, 0x0086ADBCu + static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
+                BlockLevelByte(static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
                 if (n != 0x100) {
                     block->BuildFlagged(x, y);
                     game::map::CTilingBlock::LabelComponents();
@@ -1336,7 +1336,7 @@ void game::map::CTiling::InitRecords(uint32_t tag)
         setTag(k);
     }
     setTag(9);
-    GAME_VAR(uint32_t, 0x009A40F4u) = tag;
+    InitTag() = tag;
     game::map::TileRecord::At(9).SetFlags(0xFFFFFFFDu);
     game::map::TileRecord::At(9).SetFreePrevId(0);
     game::map::TileRecord::At(0x7FFF).SetFreeNextId(0);
@@ -1347,11 +1347,11 @@ void game::map::CTiling::InitRecords(uint32_t tag)
         game::map::TileRecord::At(n).SetFreeNextId(n + 1);
     }
     GAME_VAR(uint32_t, kUsedTileCount) = 0;
-    GAME_VAR(uint32_t, 0x008F3E04u) = 0;
-    GAME_VAR(uint32_t, 0x0083DB28u) = 0;
+    InitWordA() = 0;
+    InitWordB() = 0;
     NextFreeTile() = 10;
-    GAME_VAR(uint32_t, 0x009041C4u) = 9;
-    GAME_VAR(uint32_t, 0x009A40D8u) = 0x7FFFu;
+    InitHeadIndex() = 9;
+    InitEndSentinel() = 0x7FFFu;
     LastFreeTile() = 0x7FFEu;
     TileCount() = 9;
     FlushPendingFlag() = 1;
@@ -1703,21 +1703,21 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
         S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), static_cast<int>(eco), 0);
     }
 
-    if (GAME_VAR(uint32_t, 0x00904098) == 0) {
+    if (ScanMatches() == 0) {
         ReleaseEcoSectorIfUnused();
         TileRecord::Release(tile); /* 0x51F270, rebuilt */
     } else {
         AdjustCurrentRecordPos();
     }
 
-    if (static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904068)) >= 3) {
+    if (RecordCount() >= 3) {
         UnlinkRecordsFromCurrent();
         if (oldOwner != 0)
             SplitOwnerEcoSectors(oldOwner);
     }
     PlaceFlaggedTile(packed);
 
-    if (GAME_VAR(uint32_t, 0x009040D4) != 0) {
+    if (PendingFlag() != 0) {
         const uint32_t newTile = GAME_VAR(uint32_t, kPendingRecord);
         /* the low word of +4 of the new record (16-bit store, the eco word stays) takes the old sector */
         game::map::TileRecord::At(newTile).SetSector(static_cast<uint16_t>(oldSector));
@@ -2607,7 +2607,7 @@ bool game::map::CTiling::RegionTouchesTile(uint32_t pos, uint32_t tile)
                 allSeed = false;
                 continue;
             }
-            const int32_t neighbour = local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k);
+            const int32_t neighbour = local + WalkDelta(k);
             if (marks[neighbour] == queue->count_)
                 continue;
             list[count] = neighbour;
@@ -2639,7 +2639,7 @@ void game::map::CTiling::MarkProbeNeighbours()
         uint8_t *const marks = queue->Marks();
         const uint8_t mark = queue->count_;
         for (uint32_t k = 0; k < 6; ++k)
-            hit[k] = (marks[local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k)] == mark) ? 1 : 0;
+            hit[k] = (marks[local + WalkDelta(k)] == mark) ? 1 : 0;
     }
     for (uint32_t k = 0; k < 6; ++k) {
         const bool probeIsCurrent = GAME_VAR(uint32_t, kProbeValues + 4u * k) == CurrentRecord();
@@ -2650,7 +2650,7 @@ void game::map::CTiling::MarkProbeNeighbours()
             uint8_t *const marks = queue->Marks();
             const uint8_t mark = queue->count_;
             for (uint32_t k2 = 0; k2 < 6; ++k2)
-                hit[k2] = static_cast<uint8_t>(hit[k2] | ((marks[local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k2)] == mark) ? 1 : 0));
+                hit[k2] = static_cast<uint8_t>(hit[k2] | ((marks[local + WalkDelta(k2)] == mark) ? 1 : 0));
         }
     }
 }
@@ -2743,7 +2743,7 @@ void game::map::CTiling::ReassignEcoCells(uint32_t record, uint32_t eco, uint32_
                                                                       static_cast<int>(survivor));
         const uint16_t *const grid = GAME_VAR(const uint16_t *, kTileIdGrids);
         for (uint32_t k = 0; k < 6; ++k) {
-            const int32_t next = local + GAME_VAR(int32_t, 0x005F91B4u + 4u * k);
+            const int32_t next = local + WalkDelta(k);
             const uint8_t mark = queue->count_;
             if (marks[next] == mark)
                 continue;
@@ -3161,7 +3161,7 @@ void game::map::CTiling::FillEnclosedArea(int32_t x, int32_t y)
                         CFogging *const fog = CFogging::Current();
                         fog->CallStamp(cx, cy, kind);
                         for (int32_t k = 0; k < 6; ++k) {
-                            ring[tail] = packed + GAME_VAR(uint32_t, 0x005F7FC8 + 4 * k);
+                            ring[tail] = packed + DeltaAt(static_cast<uint32_t>(k));
                             tail = (tail + 1) & 0xFFFu;
                         }
                     }

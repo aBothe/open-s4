@@ -24,6 +24,39 @@ int ExchangeMode() { return static_cast<int>(game::info::CInfoExchangeInt::Insta
 /* the selected flag of dialog 0 (0x7B874C, CGameSettings::ChosenAILevel: the name is a guess from the menus): not named, set elsewhere */
 int &DialogZeroFlag() { return game::CGameSettings::ChosenAILevel(); }
 
+/* the text of control 0x8E3 of dialog 2 (the string at 0x660AA4 of the read-only data; the text itself is not decoded here) */
+const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(0x00660AA4); }
+
+/* the signed count bytes shown by 0x54CE70 on the controls 0xEA..0xF0. The names come from the control each one is shown on; the
+   meaning of the counts is not known. */
+int8_t CountLabelEA() { return GAME_VAR(int8_t, 0x00794A19); }
+int8_t CountLabelEB() { return GAME_VAR(int8_t, 0x00794A1D); }
+int8_t CountLabelEC() { return GAME_VAR(int8_t, 0x00794A18); }
+int8_t CountLabelED() { return GAME_VAR(int8_t, 0x00794A1E); }
+int8_t CountLabelEE() { return GAME_VAR(int8_t, 0x00794A1C); }
+int8_t CountLabelEF() { return GAME_VAR(int8_t, 0x00794A1A); }
+int8_t CountLabelF0() { return GAME_VAR(int8_t, 0x00794A1B); }
+
+/* the counts of dialog 0x30 (0x54A790): three rows of three signed bytes, then the signed flag byte of control 0x9F and the unsigned
+   dword of control 0xA7. The three groups are named by their place in a row; the meaning is not known. */
+int8_t Dialog30CountFirst(int row) { return GAME_VAR(int8_t, 0x007940F8 + row); }
+int8_t Dialog30CountSecond(int row) { return GAME_VAR(int8_t, 0x007940FB + row); }
+int8_t Dialog30CountThird(int row) { return GAME_VAR(int8_t, 0x007940FE + row); }
+int8_t Dialog30CountFlag() { return GAME_VAR(int8_t, 0x00794101); }
+uint32_t Dialog30Total() { return GAME_VAR(uint32_t, 0x00794104); }
+
+/* the control ids of the three groups of dialog 0x30: 8-byte entries of read-only data (row i at +8 i); the first dword is the control id */
+const int32_t *Dialog30ControlsFirst() { return reinterpret_cast<const int32_t *>(0x005FFB54); }
+const int32_t *Dialog30ControlsSecond() { return reinterpret_cast<const int32_t *>(0x005FFB6C); }
+const int32_t *Dialog30ControlsThird() { return reinterpret_cast<const int32_t *>(0x005FFB84); }
+
+/* the busy flag of the selection list of dialog 0x32 (0xA17AA4): set while S4R_RefreshSelectionFlags runs */
+uint8_t &SelectionBusyFlag() { return GAME_VAR(uint8_t, 0x00A17AA4); }
+/* the 43 (index, flag) byte pairs of the selection list, from 0x794080 (the flag of pair k is at 0x794081 + 2k) */
+const int8_t *SelectionPairs() { return reinterpret_cast<const int8_t *>(0x00794080); }
+/* the control id of each index of the selection list (dword table at 0xA17AA8) */
+const int32_t *SelectionControls() { return reinterpret_cast<const int32_t *>(0x00A17AA8); }
+
 } /* namespace */
 
 /* 0x52F7C0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */
@@ -77,7 +110,7 @@ void CC_CDECL S4R_RefreshDialog2Edits(void)
     gui->SetText(2, 0x907, texts->GetText(0x7CF));
     gui->SetText(2, 0x8E4, texts->GetText(0x814));
     gui->SetText(2, 0x8E2, texts->GetText(0x836));
-    gui->SetText(2, 0x8E3, reinterpret_cast<const char *>(0x00660AA4));
+    gui->SetText(2, 0x8E3, Dialog2Control8E3Text());
     gui->SetEditProperties(2, 0x908, 0x20, 4);
     gui->SetEditProperties(2, 0x909, 0x20, 0xC);
 }
@@ -202,13 +235,13 @@ void CC_CDECL S4R_SetCountText(int ctrl, int value)
 /* 0x54CE70 (cdecl, no arguments; ret 0): seven signed bytes shown on the controls 0xEA to 0xF0 */
 void CC_CDECL S4R_RefreshCountLabels(void)
 {
-    S4R_SetCountText(0xEA, GAME_VAR(int8_t, 0x00794A19));
-    S4R_SetCountText(0xEB, GAME_VAR(int8_t, 0x00794A1D));
-    S4R_SetCountText(0xEC, GAME_VAR(int8_t, 0x00794A18));
-    S4R_SetCountText(0xED, GAME_VAR(int8_t, 0x00794A1E));
-    S4R_SetCountText(0xEE, GAME_VAR(int8_t, 0x00794A1C));
-    S4R_SetCountText(0xEF, GAME_VAR(int8_t, 0x00794A1A));
-    S4R_SetCountText(0xF0, GAME_VAR(int8_t, 0x00794A1B));
+    S4R_SetCountText(0xEA, CountLabelEA());
+    S4R_SetCountText(0xEB, CountLabelEB());
+    S4R_SetCountText(0xEC, CountLabelEC());
+    S4R_SetCountText(0xED, CountLabelED());
+    S4R_SetCountText(0xEE, CountLabelEE());
+    S4R_SetCountText(0xEF, CountLabelEF());
+    S4R_SetCountText(0xF0, CountLabelF0());
 }
 
 /* 0x54A790 (cdecl, no arguments; ret 0): dialog 0x30 shows three rows of counts. Row i (0..2) has three signed bytes, at
@@ -217,17 +250,17 @@ void CC_CDECL S4R_RefreshCountLabels(void)
    and the unsigned dword 0x794104 as text (no visibility) on control 0xA7. */
 void CC_CDECL S4R_RefreshDialog30Counts(void)
 {
-    const int32_t *ctrlFirst = reinterpret_cast<const int32_t *>(0x005FFB54);
-    const int32_t *ctrlSecond = reinterpret_cast<const int32_t *>(0x005FFB6C);
-    const int32_t *ctrlThird = reinterpret_cast<const int32_t *>(0x005FFB84);
+    const int32_t *ctrlFirst = Dialog30ControlsFirst();
+    const int32_t *ctrlSecond = Dialog30ControlsSecond();
+    const int32_t *ctrlThird = Dialog30ControlsThird();
     for (int row = 0; row < 3; ++row) {
-        SetCountTextOn(0x30, ctrlFirst[2 * row], GAME_VAR(int8_t, 0x007940F8 + row));
-        SetCountTextOn(0x30, ctrlSecond[2 * row], GAME_VAR(int8_t, 0x007940FB + row));
-        SetCountTextOn(0x30, ctrlThird[2 * row], GAME_VAR(int8_t, 0x007940FE + row));
+        SetCountTextOn(0x30, ctrlFirst[2 * row], Dialog30CountFirst(row));
+        SetCountTextOn(0x30, ctrlSecond[2 * row], Dialog30CountSecond(row));
+        SetCountTextOn(0x30, ctrlThird[2 * row], Dialog30CountThird(row));
     }
-    SetCountTextOn(0x30, 0x9F, GAME_VAR(int8_t, 0x00794101));
+    SetCountTextOn(0x30, 0x9F, Dialog30CountFlag());
     char buf[0x100];
-    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), GAME_VAR(uint32_t, 0x00794104));
+    winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), Dialog30Total());
     engine::IGuiEngine::Current()->SetText(0x30, 0xA7, buf);
 }
 
@@ -235,16 +268,17 @@ void CC_CDECL S4R_RefreshDialog30Counts(void)
    the flag address (0x794081 + 2k) is below 0x7940D7: 43 pairs. */
 void CC_CDECL S4R_RefreshSelectionFlags(void)
 {
-    GAME_VAR(uint8_t, 0x00A17AA4) = 1;
-    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x00794080);
+    SelectionBusyFlag() = 1;
+    const int8_t *pairs = SelectionPairs();
+    const int32_t *controls = SelectionControls();
     for (int k = 0; k < 43; ++k) {
         const int index = pairs[2 * k];
         const bool selected = pairs[2 * k + 1] == 1;
-        const int32_t control = reinterpret_cast<const int32_t *>(0x00A17AA8)[index];
+        const int32_t control = controls[index];
         if (control >= 0)
             engine::IGuiEngine::Current()->SelectControl(0x32, control, selected);
     }
-    GAME_VAR(uint8_t, 0x00A17AA4) = 0;
+    SelectionBusyFlag() = 0;
 }
 
 namespace {

@@ -107,6 +107,11 @@ void CC_THISCALL S4R_CAIScripting_Slot1(CAIScripting *, uint32_t)
 }
 
 /* 0x50FFC0 (slot 2): ret 4, no body */
+void CAIScripting::Slot2(uint32_t)
+{
+}
+
+/* 0x50FFC0 (slot 2): ret 4, no body */
 void CC_THISCALL S4R_CAIScripting_Slot2(CAIScripting *, uint32_t)
 {
 }
@@ -121,9 +126,9 @@ uint32_t CAIScripting::Slot3(uint32_t seed)
     io::stream::CMemStream stream;
     stream.InitDefault();
     stream.InitEmpty();
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 2))(this, &stream);
+    Slot2(reinterpret_cast<uint32_t>(&stream));
     stream.InitOwned(true);
-    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 2))(this, &stream);
+    Slot2(reinterpret_cast<uint32_t>(&stream));
     const uint32_t checksum = util::Adler32(stream.base, stream.size, seed);
     stream.Dtor();
     return checksum;

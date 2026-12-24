@@ -82,6 +82,45 @@ constexpr int32_t kEyeCatcherControls[12][2] = {
     {0x2B8, 0x2B9}, {0x2C4, 0x2C5}, {0x2C6, 0x2C7}, {0x2C8, 0x2C9},
 };
 
+/* the format texts of the read-only data, named by their use (the text itself is in the comment) */
+/* 0x660A44 = "+%u": the second value of a row */
+const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
+/* 0x660A48 = "%u%%": the value of a slider of dialog 0x2E */
+const char *UnsignedPercentFormat() { return reinterpret_cast<const char *>(0x00660A48); }
+/* 0x661778 = "0%": the reset text of two labels of dialog 1 */
+const char *ZeroPercentText() { return reinterpret_cast<const char *>(0x00661778); }
+
+/* the extra text of dialog 0x23 (the pointer at 0x7B4400, NULL when there is none); the name is by use only */
+const char *Dialog23ExtraText() { return GAME_VAR(const char *, 0x007B4400); }
+
+/* the 1-based row of dialog 0x35 that S4R_SelectDialog35Row selects (0 when none); the name is by use */
+int32_t &Dialog35SelectedRow() { return GAME_VAR(int32_t, 0x00A17E4C); }
+
+/* the current key of dialog 0x36 (0xA18130); the end of the record scan of S4R_PostDialog36RowEvent is its address */
+int32_t &Dialog36Key() { return GAME_VAR(int32_t, 0x00A18130); }
+/* the first address of the record scan of S4R_PostDialog36RowEvent (0xA17E90). The scan reads the key of a step at address - 8 and the
+   value at the address itself; the steps are 16 bytes, and the first key is at 0xA17E88 (the counter 1 of the records) */
+uintptr_t Dialog36ScanStart() { return 0x00A17E90; }
+
+/* the controls that S4R_RefreshDialog35Rows and S4R_RefreshDialog36Rows hide first: nine dwords each, read-only data */
+const int32_t *Dialog35HiddenA() { return reinterpret_cast<const int32_t *>(0x00661578); }
+const int32_t *Dialog35HiddenB() { return reinterpret_cast<const int32_t *>(0x0066159C); }
+const int32_t *Dialog36HiddenA() { return reinterpret_cast<const int32_t *>(0x00661620); }
+const int32_t *Dialog36HiddenB() { return reinterpret_cast<const int32_t *>(0x00661644); }
+
+/* the ten control ids of the rows of the in-game save dialog 0x21 (read-only data at 0x601D98) */
+const int32_t *InGameSaveRowControls() { return reinterpret_cast<const int32_t *>(0x00601D98); }
+
+/* the nine controls of dialog 0x37 (read-only data at 0x600BB0) and the state of each (nine dwords at 0x794B60; 0 hidden, 1 to 4 an image) */
+const int32_t *Dialog37Controls() { return reinterpret_cast<const int32_t *>(0x00600BB0); }
+const int32_t *Dialog37States() { return reinterpret_cast<const int32_t *>(0x00794B60); }
+
+/* the four slider values of dialog 0x2E, kept by S4R_RefreshDialog2ESliders (dwords at 0xA18144) */
+int32_t *Dialog2ESliderValues() { return reinterpret_cast<int32_t *>(0x00A18144); }
+
+/* the busy flag of the goods selection of dialog 0x1B (0xA18154): set while S4R_RefreshGoodsSelection runs */
+uint8_t &GoodsBusyFlag() { return GAME_VAR(uint8_t, 0x00A18154); }
+
 } /* namespace */
 
 /* 0x54D570 (cdecl, slot index and blank flag byte; ret 0): the signed byte02 and byte03 of the vehicle entry VehicleBarSlots()[index] */
@@ -156,7 +195,7 @@ static void SetRowValueTextsOn(int32_t dialog, int32_t value1, int32_t value2, i
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     FormatUnsigned(buf, static_cast<uint32_t>(value1));
     gui->SetText(dialog, ctrl1, buf);
-    winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00660A44), static_cast<uint32_t>(value2));
+    winapi::user32::wsprintfA(buf, PlusUnsignedFormat(), static_cast<uint32_t>(value2));
     gui->SetText(dialog, ctrl2, buf);
     gui->SetControlVisibility(dialog, ctrl2, value2 > 0);
 }
@@ -206,7 +245,7 @@ void CC_CDECL S4R_RefreshDialog23Texts(void)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->SetText(0x23, 0x171, texts->GetText(0x370));
-    const char *const extra = GAME_VAR(const char *, 0x007B4400);
+    const char *const extra = Dialog23ExtraText();
     gui->SetText(0x23, 0x172, extra != nullptr ? extra : MsvcString_Nullstr);
 }
 
@@ -218,7 +257,7 @@ void CC_CDECL S4R_RefreshDialog1Zeros(void)
         return;
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const char *const zero = game::GuiStrings::Zero();
-    const char *const zeroPercent = reinterpret_cast<const char *>(0x00661778);
+    const char *const zeroPercent = ZeroPercentText();
     const int32_t zeroControls[8] = {0x26E, 0x26F, 0x270, 0x271, 0x276, 0x277, 0x278, 0x279};
     for (int32_t ctrl : zeroControls)
         gui->SetText(1, ctrl, zero);
@@ -238,7 +277,7 @@ void CC_CDECL S4R_RefreshInGameSaveRows(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     gui->EnableControl(0x21, 0x39D, count > 10);
     gui->EnableControl(0x21, 0x39E, count > 10);
-    const int32_t *const rowControls = reinterpret_cast<const int32_t *>(0x00601D98);
+    const int32_t *const rowControls = InGameSaveRowControls();
     for (int32_t i = 0; i < 10; ++i) {
         const int32_t ctrl = rowControls[i];
         if (i < game::states::menus::SaveListGlobals::Instance().count) {
@@ -316,8 +355,8 @@ void CC_CDECL S4R_RefreshEyeCatcherTexts(void)
 void CC_CDECL S4R_RefreshDialog35Rows(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int32_t *const hiddenA = reinterpret_cast<const int32_t *>(0x00661578);
-    const int32_t *const hiddenB = reinterpret_cast<const int32_t *>(0x0066159C);
+    const int32_t *const hiddenA = Dialog35HiddenA();
+    const int32_t *const hiddenB = Dialog35HiddenB();
     for (int32_t i = 0; i < 9; ++i) {
         gui->SetControlVisibility(0x35, hiddenA[i], false);
         gui->SetControlVisibility(0x35, hiddenB[i], false);
@@ -393,20 +432,20 @@ void CC_CDECL S4R_SelectDialog35Row(int32_t value)
             break;
         }
     }
-    GAME_VAR(int32_t, 0x00A17E4C) = selected;
+    Dialog35SelectedRow() = selected;
 }
 
 /* 0x550510 (cdecl, no arguments; ret 0): dialog 0x36, the rows of the key 0xA18130 whose ctrlB is not -1 */
 void CC_CDECL S4R_RefreshDialog36Rows(void)
 {
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    const int32_t *const hiddenA = reinterpret_cast<const int32_t *>(0x00661620);
-    const int32_t *const hiddenB = reinterpret_cast<const int32_t *>(0x00661644);
+    const int32_t *const hiddenA = Dialog36HiddenA();
+    const int32_t *const hiddenB = Dialog36HiddenB();
     for (int32_t i = 0; i < 9; ++i) {
         gui->SetControlVisibility(0x36, hiddenA[i], false);
         gui->SetControlVisibility(0x36, hiddenB[i], false);
     }
-    const int32_t key = GAME_VAR(int32_t, 0x00A18130);
+    const int32_t key = Dialog36Key();
     int32_t *const rows = Dialog36Rows();
     int32_t *const art = Dialog36Art();
     for (int32_t i = 0; i < kDialog36Rows; ++i) {
@@ -427,10 +466,10 @@ void CC_CDECL S4R_RefreshDialog36Rows(void)
    and the GUI sound 2 plays. Nothing when no record matches. The record layout is a guess from the scan (see the 0x36 rows at 0xA17E78). */
 void CC_CDECL S4R_PostDialog36RowEvent(int32_t value)
 {
-    const int32_t key = GAME_VAR(int32_t, 0x00A18130);
-    const uintptr_t end = 0x00A18130;
+    const int32_t key = Dialog36Key();
+    const uintptr_t end = reinterpret_cast<uintptr_t>(&Dialog36Key());
     unsigned index = 1;
-    for (uintptr_t at = 0x00A17E90; at < end; at += 0x10, ++index) {
+    for (uintptr_t at = Dialog36ScanStart(); at < end; at += 0x10, ++index) {
         const int32_t *const words = reinterpret_cast<const int32_t *>(at);
         if (words[-2] != key || words[0] != value)
             continue;
@@ -447,8 +486,8 @@ void CC_CDECL S4R_RefreshDialog37Images(void)
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     if (gui == nullptr)
         return;
-    const int32_t *const ctrls = reinterpret_cast<const int32_t *>(0x00600BB0);
-    const int32_t *const state = reinterpret_cast<const int32_t *>(0x00794B60);
+    const int32_t *const ctrls = Dialog37Controls();
+    const int32_t *const state = Dialog37States();
     for (int32_t i = 0; i < 9; ++i) {
         switch (state[i]) {
         case 0:
@@ -478,7 +517,7 @@ void CC_CDECL S4R_RefreshDialog2ESliders(void)
 {
     static const int32_t kSliders[4] = {0x6F7, 0x6F8, 0x6F9, 0x6FB};
     static const int32_t kTexts[4] = {0x6FF, 0x700, 0x701, 0x702};
-    int32_t *const stored = reinterpret_cast<int32_t *>(0x00A18144);
+    int32_t *const stored = Dialog2ESliderValues();
     char buf[0x100];
     for (int32_t k = 0; k < 4; ++k) {
         engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -486,7 +525,7 @@ void CC_CDECL S4R_RefreshDialog2ESliders(void)
         if (value < 0)
             value = 0;
         stored[k] = value;
-        winapi::user32::wsprintfA(buf, reinterpret_cast<const char *>(0x00660A48), static_cast<uint32_t>(value));
+        winapi::user32::wsprintfA(buf, UnsignedPercentFormat(), static_cast<uint32_t>(value));
         gui->SetText(0x2E, kTexts[k], buf);
     }
 }
@@ -500,7 +539,7 @@ void CC_CDECL S4R_SetValueTextDialog2E(int32_t ctrl, int32_t value)
 /* 0x553FA0 (cdecl, no arguments; ret 0): the goods selection of dialog 0x1B; the busy flag 0xA18154 is set while it runs */
 void CC_CDECL S4R_RefreshGoodsSelection(void)
 {
-    GAME_VAR(uint8_t, 0x00A18154) = 1;
+    GoodsBusyFlag() = 1;
     CGoodsStatisticInfo &info = CGoodsStatisticInfo::Instance();
     const uint8_t flag = info.bytes08[0];
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
@@ -515,7 +554,7 @@ void CC_CDECL S4R_RefreshGoodsSelection(void)
         FormatUnsigned(buf, static_cast<uint32_t>(value));
         gui->SetText(0x1B, controlOfKey[key], buf);
     }
-    GAME_VAR(uint8_t, 0x00A18154) = 0;
+    GoodsBusyFlag() = 0;
 }
 
 /* 0x554030 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C); otherwise the control id table */

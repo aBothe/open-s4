@@ -12,6 +12,7 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "game/map/MapPosition.hpp"
+#include "WrapperTrace.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -43,18 +44,30 @@ public:
     void PlayerAdded(int player);                    /* 0x50B020 (slot 7): an AI player takes over; creates its object if the player has none */
     void PlayerRemoved(int player);                  /* 0x50B050 (slot 8): a player leaves; deletes its object and clears its bit */
     void RemoveAllPlayers();                         /* 0x50B0A0 (slot 9): PlayerRemoved for players 1..8 (through slot 8) */
-    bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
-    bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
+    __attribute__((noinline)) bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
+    __attribute__((noinline)) bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
     void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
     void Event(int type, game::map::MapPosition a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
 
-    /* virtual dispatch of the slots above (their bodies are Start, PlayerRemoved, HasPlayer and Event; a derived class's
-       override runs). Each is thiscall, with the stack arguments of the call. */
+    /* the slots above as calls (bodies: Start, PlayerRemoved, HasPlayer and Event). A slot with one body in the family is called
+       directly; the others still go through the vtable. Each is thiscall. */
     /* the same slot read as a full dword (the Lua callers keep eax as it is): for the callers that do not use the bool */
     /* vtable slot 4 (IsActive; thiscall, no arguments; bool in al) */
-    bool CallIsActive() { return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+    bool CallIsActive()
+    {
+        S4R_COUNT_WRAPPER(CAIMain_IsActive);
+        if (S4R_WRAPPER_VIRTUAL(CAIMain_IsActive))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
+        return IsActive();
+    }
     /* vtable slot 10 (HasPlayer; thiscall, one stack argument; bool in al) */
-    bool CallHasPlayer(int player) { return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player); }
+    bool CallHasPlayer(int player)
+    {
+        S4R_COUNT_WRAPPER(CAIMain_HasPlayer);
+        if (S4R_WRAPPER_VIRTUAL(CAIMain_HasPlayer))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
+        return HasPlayer(player);
+    }
     uint32_t CallHasPlayerWord(int player) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int)>(VFUNC(this, 10))(this, player);
     }
@@ -63,10 +76,17 @@ public:
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t, int32_t)>(VFUNC(this, 11))(this, type, a, b, c);
     }
     /* vtable slot 12 (ForwardPlayerRecordField; thiscall, one stack argument (the player); ret 4; the body does not use this) */
-    void CallForwardPlayerRecordField(uint32_t player) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, player); }
+    void CallForwardPlayerRecordField(uint32_t player)
+    {
+        S4R_COUNT_WRAPPER(CAIMain_ForwardPlayerRecordField);
+        if (S4R_WRAPPER_VIRTUAL(CAIMain_ForwardPlayerRecordField))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, player);
+        else
+            ForwardPlayerRecordField(static_cast<int>(player));
+    }
     /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
      * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
-    static void ForwardPlayerRecordField(int player);
+    __attribute__((noinline)) static void ForwardPlayerRecordField(int player);
     /* 0x5096A0 (cdecl, two arguments: the player, the value; ret 0): adds the value to the counter of the player through the
      * original 0x4B7760 (the counter table at 0x7D1B68, 144 bytes a player, obfuscated field at +4; the layout is not named yet).
      * Callers: ForwardPlayerRecordField and the dark tribe tick. Static: it does not use this. */

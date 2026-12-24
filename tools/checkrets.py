@@ -13,7 +13,9 @@ md = Cs(CS_ARCH_X86, CS_MODE_32)
 
 # originals that end in a jump through a vtable to a body with a plain ret, where the rebuild calls that body directly:
 # 0x57B320 and 0x4D3170 reach CSimpleNet slot 4 (0x57ED60, plain ret; the class has no subclass)
-PROVEN_PLAIN_JUMPS = {0x57B320, 0x4D3170}
+# 0x51A410, 0x5226A0 and 0x4729F0 reach CFogging slots 4 and 5 (0x51B080, 0x51B130) and ObjectBase slot 14 (0x4729B0):
+# one body per slot in the family (vtcmp.py), each with a plain ret
+PROVEN_PLAIN_JUMPS = {0x57B320, 0x4D3170, 0x51A410, 0x5226A0, 0x4729F0}
 
 
 def original_rets(v):
@@ -134,7 +136,7 @@ while True:
     ok = o == r or (len(o) == 1 and r == o | tail) or (o == {'jmp'} and r == tail and tail)
     # a function that only throws has no ret: a plain ret in the thunk is never reached and pops nothing
     ok = ok or (not o and r <= {0})
-    ok = ok or (orig in PROVEN_PLAIN_JUMPS and r == {0})
+    ok = ok or (orig in PROVEN_PLAIN_JUMPS and r in ({0}, {0, 'jmp'}))
     if not ok or '-v' in sys.argv:
         print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o, key=str), sorted(r, key=str)))
     bad += not ok

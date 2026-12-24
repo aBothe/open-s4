@@ -32,7 +32,7 @@ rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtu
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof ^
  -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
- -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+ %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 set LDFLAGS=-target x86-windows-gnu
 
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1

@@ -4,6 +4,7 @@
 #define S4R_GAME_CGROUPMGR_HPP
 
 #include "msvc6.h"
+#include "WrapperTrace.hpp"
 
 namespace io {
 namespace stream {
@@ -25,7 +26,7 @@ public:
 
     /* 0x474610 (vtable slot 2; thiscall, no arguments; ret 0): clears the 0x63 bytes of flags at +4 and the dword at +0x68 of the
      * 99 entries (9 rows of 11, 204 bytes apart) */
-    void ClearEntries();
+    __attribute__((noinline)) void ClearEntries();
 
     /* 0x474E90 (vtable slot 0; stdcall, two stack arguments (group, stream), ret 8; the vtable's thiscall object is not used):
      * clears the group's entries, then reads the group's contents from the stream: the tag 0x3257F159 and the constants 1, 10 and
@@ -83,7 +84,7 @@ public:
      * entry's flag byte bit 0 must be clear and the mask must be zero; the table's slot 22 is called with (index << 12) | bit, slot 23 is
      * called with 0x800 on the table of each word in the entry, and bit 0 of the flag byte is set. Otherwise the table's slot 23 is called
      * with the bit, and its result must contain the bit. Then `kind` is appended to the entry and true is returned. */
-    bool AddWord(uint32_t group, uint32_t index, uint32_t kind);
+    __attribute__((noinline)) bool AddWord(uint32_t group, uint32_t index, uint32_t kind);
 
     /* 0x4747E0 (vtable slot 6; thiscall, three stack arguments (group, index, kind), ret 0xC; returns bool): the table object
      * CObjectList[kind] must exist, have group (byte +0x20 >> 4) equal to group, and have bit `index` in its slot-21 mask; else false.
@@ -91,38 +92,67 @@ public:
      * its place. Then, when the table's word at +0xC is 0x2C and its byte at +0xA is odd, the table's slot 22 is called with 0 and bit 0
      * of the flag byte of the entry is cleared; the words of the entry are used as the kinds of tables that get their slot 24 called
      * with 0x800; when that condition is false, the table's slot 24 is called with 1 << index. Returns true. */
-    bool RemoveWord(uint32_t group, uint32_t index, uint32_t kind);
+    __attribute__((noinline)) bool RemoveWord(uint32_t group, uint32_t index, uint32_t kind);
 
     /* vtable slot 6 (RemoveWord; thiscall, three stack arguments; ret 0xC; the result is not read by the callers) */
     void CallRemoveWord(uint32_t group, uint32_t index, uint32_t kind)
     {
-        reinterpret_cast<void (CC_THISCALL *)(CGroupMgr *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 6))(this, group, index, kind);
+        S4R_COUNT_WRAPPER(CGroupMgr_RemoveWord);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_RemoveWord))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 6))(this, group, index, kind);
+        else
+            RemoveWord(group, index, kind);
     }
 
     /* vtable slot 2 (ClearEntries; thiscall, no arguments) */
-    void CallClearEntries() { reinterpret_cast<void (CC_THISCALL *)(CGroupMgr *)>(VFUNC(this, 2))(this); }
+    void CallClearEntries()
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_ClearEntries);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_ClearEntries))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+        else
+            ClearEntries();
+    }
 
     /* 0x474900 (vtable slot 7; thiscall, one stack argument (kind), ret 4): the table object at CObjectList[kind] (none: nothing).
      * group = its byte at +0x20 >> 4; mask = its virtual slot 21. For each bit i of the mask from 1 to 10, this object's slot 6 is called
      * with (group, i, kind); then the table's slot 22 is called with 0 */
-    void ProcessTable(uint32_t kind);
+    __attribute__((noinline)) void ProcessTable(uint32_t kind);
 
     /* vtable slot 7 (ProcessTable; thiscall, one stack argument (kind); ret 4) */
-    void CallProcessTable(uint32_t kind) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 7))(this, kind); }
+    void CallProcessTable(uint32_t kind)
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_ProcessTable);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_ProcessTable))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 7))(this, kind);
+        else
+            ProcessTable(kind);
+    }
 
     /* vtable slot 8 (DrainEntry; thiscall, two stack arguments (a, b)) */
-    void CallDrainEntry(uint32_t a, uint32_t b) { reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 8))(this, a, b); }
+    void CallDrainEntry(uint32_t a, uint32_t b)
+    {
+        S4R_COUNT_WRAPPER(CGroupMgr_DrainEntry);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_DrainEntry))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 8))(this, a, b);
+        else
+            DrainEntry(a, b);
+    }
 
     /* vtable slot 5 (AddWord; thiscall, three stack arguments; the caller reads no result) */
     void CallAddWord(uint32_t group, uint32_t index, uint32_t kind)
     {
-        reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 5))(this, group, index, kind);
+        S4R_COUNT_WRAPPER(CGroupMgr_AddWord);
+        if (S4R_WRAPPER_VIRTUAL(CGroupMgr_AddWord))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 5))(this, group, index, kind);
+        else
+            AddWord(group, index, kind);
     }
 
     /* 0x474970 (vtable slot 8; thiscall, two stack arguments (a, b), ret 8): drains the entry (a, b). While its count at +0x68 is
      * positive, the virtual slot 6 is called with (a, b, the word at entry +0x6A + 2 * count); the count is then lowered by one unless
      * slot 6 already lowered it below the count it was called with */
-    void DrainEntry(uint32_t a, uint32_t b);
+    __attribute__((noinline)) void DrainEntry(uint32_t a, uint32_t b);
 
     /* 0x4749D0 (vtable slot 9; thiscall, two stack arguments, ret 8): bit 0 of the flag byte at +4 + (11 * a + b) (0 or 1) */
     int32_t FlagBit0(uint32_t a, uint32_t b);

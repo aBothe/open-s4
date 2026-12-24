@@ -7,6 +7,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
+#include "WrapperTrace.hpp"
 
 namespace game::tasks {
 
@@ -36,9 +37,16 @@ struct CEntityTask {
     CEntityTask *Read(msvc6::IStream &stream);
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
        the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
-    void Write(msvc6::OStream &stream);
+    __attribute__((noinline)) void Write(msvc6::OStream &stream);
     /* vtable slot 1 (Write, 0x472E00; thiscall, one stack argument: the stream; ret 4) */
-    void CallWrite(msvc6::OStream &stream) { ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 1))(this, &stream); }
+    void CallWrite(msvc6::OStream &stream) /* slot 1: the only body in the family */
+    {
+        S4R_COUNT_WRAPPER(CEntityTask_Write);
+        if (S4R_WRAPPER_VIRTUAL(CEntityTask_Write))
+            reinterpret_cast<void (CC_THISCALL *)(void *, msvc6::OStream *)>(VFUNC(this, 1))(this, &stream);
+        else
+            Write(stream);
+    }
 
     /* 0x46B2C0 (stdcall: first, last, dst; ret 0xC): copies the records from first up to last (not included) to dst,
        one after the other with CEntityTask::Copy (0x413E30); returns the dst after the last copy (dst itself when

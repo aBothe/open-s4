@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "game/map/FogCell.hpp"
 #include "game/map/FogRevealNode.hpp"
+#include "WrapperTrace.hpp"
 
 /* CFogging.cpp */
 
@@ -58,15 +59,21 @@ struct CFogging {
     uint8_t   unknownFlag4E; /* +0x4E: cleared by Reset (meaning not known) */
 
     /* 0x51ad90 (ret 0): clears the state, frees the two heap blocks (the game's free, 0x5AFEF6) and the flags */
-    void Reset();
+    __attribute__((noinline)) void Reset();
     /* 0x51ad30 (ret 8, vfunc 8): Reset, then the grid and the level array are attached. Each heap block (8 bytes) is
        allocated when missing, and the first two dwords of both blocks are cleared. */
-    void AttachGrid(FogCell *grid, uint8_t *levels);
+    __attribute__((noinline)) void AttachGrid(FogCell *grid, uint8_t *levels);
     /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The grid is cellWidth cells wide
        (the width at 0x6829A8, see CFogging.cpp). */
-    bool IsCellVisible(int x, int y);
+    __attribute__((noinline)) bool IsCellVisible(int x, int y);
     /* vtable slot 8 (thiscall, two stack arguments; ret 8; the answer is al, the callers test it as a byte) */
-    uint8_t CallIsCellVisible(int x, int y) { return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 8))(this, x, y); }
+    uint8_t CallIsCellVisible(int x, int y)
+    {
+        S4R_COUNT_WRAPPER(CFogging_IsCellVisible);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_IsCellVisible))
+            return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 8))(this, x, y);
+        return IsCellVisible(x, y);
+    }
     /* 0x51ab30 (ret 8): the rows from startRow to endRow (exclusive), in groups of eight cells. The level byte of each
        cell takes its primary level and the primary shifted by three, with bits 6-7 from the saturated level + 0x40 when
        the secondary level equals the primary shifted. A group whose cells all get 0xC0 leaves the grid as it is; the
@@ -75,7 +82,7 @@ struct CFogging {
     void RefreshRows(int startRow, int endRow);
     /* 0x51b130 (vfunc 0x14, ret 0): one step of the fog switch, by ruleMode: the row rule (2) and the counter rule (1).
        The steps run once per tick; the row rule ends after 8 steps and the counter rule after 32. */
-    void SwitchMode();
+    __attribute__((noinline)) void SwitchMode();
     /* the two steps of SwitchMode (the bodies of the original's branches) */
     void SwitchRowStep();
     void SwitchCounterStep();
@@ -134,7 +141,7 @@ struct CFogging {
        When the local player's bit is set, a cell with a primary level is cleared and spread (Spread). Otherwise the cell
        with a primary below 3 gets 3, and each of the 19 neighbours (table at 0x66E6EC) with a primary takes the level of
        the first table entry (0x66E6F0) whose cell has primary 0, or 3. */
-    void Stamp(int x, int y, uint32_t level);
+    __attribute__((noinline)) void Stamp(int x, int y, uint32_t level);
     /* 0x51a7d0 (ret 0xC): the sight rings around (x, y). First, the cells of the table at 0x66E6EC (count word at
        0x66E5BE + 4 * ring, plus one) lose their secondary level. Then six rings (ring + 1 .. ring + 6) give their cells
        the secondary level 8 * (ring index), lowering only cells above it. Cells outside the map are skipped. */
@@ -157,23 +164,52 @@ struct CFogging {
     /* 0x51b080 (vfunc 0x10, ret 0): the fog update: the grid is recomputed (ClearSectorLevels, CopyLevelRows over the
        whole map, 32 ObjectSightPass calls), the grid is copied when flag04 is clear, the fade step is sent to GfxEngine
        when set, the rule becomes FogRuleSwitchOnCounter with the counters cleared, and the heap blocks are refreshed. */
-    void Update();
+    __attribute__((noinline)) void Update();
     /* vtable slot 4 (thiscall, no arguments; ret 0): the same body as Update, dispatched through the vtable */
-    void CallUpdate() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this); }
+    void CallUpdate() /* vtable slot 4: the only body of the slot */
+    {
+        S4R_COUNT_WRAPPER(CFogging_Update);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_Update))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
+        else
+            Update();
+    }
 
-    /* vtable slot 2 (AttachGrid; thiscall, two stack arguments: the grid, the levels; ret 8) */
+    /* vtable slot 2 (AttachGrid; the only body of the slot) */
     void CallAttachGrid(void *grid, void *levels)
     {
-        reinterpret_cast<void (CC_THISCALL *)(void *, void *, void *)>(VFUNC(this, 2))(this, grid, levels);
+        S4R_COUNT_WRAPPER(CFogging_AttachGrid);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_AttachGrid))
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *, void *)>(VFUNC(this, 2))(this, grid, levels);
+        else
+            AttachGrid(static_cast<FogCell *>(grid), static_cast<uint8_t *>(levels));
     }
-    /* vtable slot 3 (Reset; thiscall, no arguments) */
-    void CallReset() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this); }
-    /* vtable slot 5 (SwitchMode; thiscall, no arguments) */
-    void CallSwitchMode() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this); }
-    /* vtable slot 7 (Stamp; thiscall, three stack arguments (x, y, level)) */
+    /* vtable slot 3 (Reset; the only body of the slot) */
+    void CallReset()
+    {
+        S4R_COUNT_WRAPPER(CFogging_Reset);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_Reset))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this);
+        else
+            Reset();
+    }
+    /* vtable slot 5 (SwitchMode; the only body of the slot) */
+    void CallSwitchMode()
+    {
+        S4R_COUNT_WRAPPER(CFogging_SwitchMode);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_SwitchMode))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this);
+        else
+            SwitchMode();
+    }
+    /* vtable slot 7 (Stamp; the only body of the slot) */
     void CallStamp(int32_t x, int32_t y, uint32_t level)
     {
-        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t)>(VFUNC(this, 7))(this, x, y, level);
+        S4R_COUNT_WRAPPER(CFogging_Stamp);
+        if (S4R_WRAPPER_VIRTUAL(CFogging_Stamp))
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, uint32_t)>(VFUNC(this, 7))(this, x, y, level);
+        else
+            Stamp(x, y, level);
     }
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");

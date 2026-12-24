@@ -7,6 +7,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"
+#include "WrapperTrace.hpp"
 
 namespace game {
 namespace animals {
@@ -61,10 +62,17 @@ public:
     game::simulation::DrawRecord *StepAndDraw();
     /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. The counter of state 5, or the move of the walker's answer */
     void LogicUpdate();
-    /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound and sub-state update (CAnimal_Update.cpp) */
-    void UpdateByState();
-    /* vtable slot 30 (thiscall, no arguments; ret 0): UpdateByState through the vtable */
-    void CallUpdateByState() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 30))(this); }
+    /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30 (one body in the family). The sound and sub-state update (CAnimal_Update.cpp) */
+    __attribute__((noinline)) void UpdateByState();
+    /* vtable slot 30: UpdateByState, called directly */
+    void CallUpdateByState()
+    {
+        S4R_COUNT_WRAPPER(CAnimal_UpdateByState);
+        if (S4R_WRAPPER_VIRTUAL(CAnimal_UpdateByState))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 30))(this);
+        else
+            UpdateByState();
+    }
     /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
     void StepMoveByRemainder();
     void StepSoundRoll();

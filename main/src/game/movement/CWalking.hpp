@@ -6,6 +6,7 @@
 #include "game/simulation/ObjectProperties.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/CellIndex.hpp"
+#include "WrapperTrace.hpp"
 
 /* CWalking.cpp */
 
@@ -49,7 +50,7 @@ public:
     CWalking *Detach();
     /* 0x523A20 (thiscall, two arguments: pos, flags; slot 2 of all five vtables): the goal (pos; -1 for none) and the
        cell of the goal; sets the state (8 with a goal, 1 for another pos, 0 for -1) and the walker's flags. See CWalking.cpp */
-    void SetPosition(game::map::MapPosition pos, int flags);
+    __attribute__((noinline)) void SetPosition(game::map::MapPosition pos, int flags);
     /* the job state: the dword at +0x08 (id, flag and pad0B are its low, middle and high bytes) */
     /* 0x523B20 (thiscall, two arguments: center, flags; ret 8): the walkers after this one in its job list go to
        the cells around center (see CWalking.cpp; the name is a guess) */
@@ -58,7 +59,7 @@ public:
     void GoalCheck(game::map::MapPosition pos);
     /* 0x523EA0 (thiscall, one argument: pos; ret 4; slot 3 of all five vtables): the walker's state machine, one state
        per call of up to 32 steps (see CWalking_Walk.cpp); returns the value the callers test */
-    int Walk(game::map::MapPosition pos);
+    __attribute__((noinline)) int Walk(game::map::MapPosition pos);
     /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
        the neighbour scan, see CWalking_Scan.cpp */
     int Scan(game::map::MapPosition pos, int b);
@@ -70,9 +71,22 @@ public:
        Each keeps the argument and return types of its call sites. */
     /* slot 2 (SetPosition; two arguments, ret 8). Slots 2, 3 and 13 have one body in the whole family (tools\vtcmp.py), so
        these three call the member; slots 4 to 7 and 15 to 17 are overridden and stay virtual */
-    void CallSetPosition(int pos, int flags) { SetPosition(game::map::MapPosition(pos), flags); }
+    void CallSetPosition(int pos, int flags)
+    {
+        S4R_COUNT_WRAPPER(CWalking_SetPosition);
+        if (S4R_WRAPPER_VIRTUAL(CWalking_SetPosition))
+            reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(VFUNC(this, 2))(this, pos, flags);
+        else
+            SetPosition(game::map::MapPosition(pos), flags);
+    }
     /* vtable slot 3 (Walk; thiscall, one stack argument (pos); ret 4; the raw eax, the callers read all of it) */
-    int CallWalk(int pos) { return Walk(game::map::MapPosition(pos)); }
+    int CallWalk(int pos)
+    {
+        S4R_COUNT_WRAPPER(CWalking_Walk);
+        if (S4R_WRAPPER_VIRTUAL(CWalking_Walk))
+            return reinterpret_cast<int (CC_THISCALL *)(void *, int)>(VFUNC(this, 3))(this, pos);
+        return Walk(game::map::MapPosition(pos));
+    }
     /* slot 4 (Scan), two arguments, ret 8 */
     int CallScan(int a, int b) { return ((int (CC_THISCALL *)(void *, int, int))VFUNC(this, 4))(this, a, b); }
     /* slot 6 (CellClosed): the raw result; the callers keep the low byte */
@@ -80,7 +94,13 @@ public:
     /* slot 7 (RecordValue) */
     int CallRecordValue(int index) { return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 7))(this, index); }
     /* slot 13 (Priority), one argument */
-    int CallPriority(int) { return Priority(); }
+    int CallPriority(int a)
+    {
+        S4R_COUNT_WRAPPER(CWalking_Priority);
+        if (S4R_WRAPPER_VIRTUAL(CWalking_Priority))
+            return reinterpret_cast<int (CC_THISCALL *)(void *, int)>(VFUNC(this, 13))(this, a);
+        return Priority();
+    }
     /* slot 15 (Kind), no argument */
     int CallKind() { return ((int (CC_THISCALL *)(void *))VFUNC(this, 15))(this); }
     /* slot 16 (RecordIndex) */
@@ -110,7 +130,7 @@ public:
        dependent value: the state plus 1 for states 0 to 5, for state 6 the distance (x and y of the goal and of the
        waypoint +0x28 when the next position +0x2C is the goal, else of the next position) as (min(d, 14) + 1) << 4 or
        << 8, for states 7, 8 and 9 the values 0x1000, 0x2000 and 0x4000, otherwise 0. The name is a guess */
-    int Priority() const;
+    __attribute__((noinline)) int Priority() const;
     /* 0x524D00 (thiscall, three arguments: from, to, and a third one the original never reads; ret 0xC; slot 9 of all
        five vtables): when the record values of the two cells differ and the one of from is not 0, FindPath (0x518730)
        from to to with the flags +0x30 | 0x40 gives the first position of its result (when it found a path); otherwise

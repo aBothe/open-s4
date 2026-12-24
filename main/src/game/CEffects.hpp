@@ -7,6 +7,7 @@
 #include "msvc6.h"
 
 #include <stddef.h>
+#include "WrapperTrace.hpp"
 
 namespace io {
 namespace stream {
@@ -257,17 +258,24 @@ public:
        group counts are cleared and the cells of that row from limits[0] (minus 1) to limits[4] (plus 1) are walked. Each
        entry of a cell chain: one whose age is below 0 is kept; one at or past its lifetime is unlinked and freed; a pending
        sound (soundId) plays when the age is 0; the others are queued in the ring group of their y & 0xF while that group's
-       count is below 0x40, else unlinked and freed. Then cursorPos = pos, ringPos = 0, and PopRing (slot 2) runs. */
-    void UpdateCells(int32_t pos);
+       count is below 0x40, else unlinked and freed. Then cursorPos = pos, ringPos = 0, and PopRing (slot 2) runs; its eax (the
+       record, or 0) is the result, which GfxEngine reads. */
+    uint32_t UpdateCells(int32_t pos);
 
     /* 0x4A32D0 (thiscall, no argument, ret; vtable slot 2): takes the next entry of the ring group cursorPos & 0xF at ringPos.
        When the position reaches the group's count it returns 0. Otherwise the entry is drawn: a kind-0xB entry first draws
        its partner (when the partner is valid and is neither free nor kind 0xB), then the entry itself through its draw
        handler (ecx = entry, edx = 0x789968, one stack argument: the age). The entry's x and y are copied to 0x789C28 and
        0x789C2C; the result is 0x789968. */
-    uint32_t PopRing();
-    /* vtable slot 2 (thiscall, no arguments; ret 0): PopRing through the vtable, as the original calls it */
-    uint32_t CallPopRing() { return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this); }
+    __attribute__((noinline)) uint32_t PopRing();
+    /* vtable slot 2 (thiscall, no arguments; ret 0): PopRing; the slot has this one body, so it is called directly */
+    uint32_t CallPopRing()
+    {
+        S4R_COUNT_WRAPPER(CEffects_PopRing);
+        if (S4R_WRAPPER_VIRTUAL(CEffects_PopRing))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 2))(this);
+        return PopRing();
+    }
 
     /* 0x4A3530 (thiscall, one argument, ret 4; eax 0): vtable slot 25; a stub: the argument is not read and the result is 0. */
     int32_t ReturnZero(int32_t arg);
@@ -408,7 +416,7 @@ uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self);
 int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg);
 game::CEffects *S4R_CEffects_Create(void);
 void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
-void CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos);
+uint32_t CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(game::CEffects *self, int32_t index, int32_t frame);
 void CC_THISCALL S4R_CEffects_Entry_FillFrame(game::CEffects::Entry *self, uint32_t frame, int32_t mapX, int32_t mapY);
 int32_t CC_THISCALL S4R_CEffects_Entry_SetTarget(game::CEffects::Entry *self, int32_t mapX, int32_t mapY, uint32_t flag);

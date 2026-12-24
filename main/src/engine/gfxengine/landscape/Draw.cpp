@@ -8,6 +8,7 @@
  */
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/landscape/ViewFrame.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
 #include "engine/gfxengine/landscape/Draw.hpp"
@@ -31,7 +32,9 @@ constexpr uint32_t kLandscapeSkipHr = 0x887601C2u;
 inline int32_t Sar16(int32_t v) { return v >> 16; }
 inline int32_t Abs32(int32_t v) { return v < 0 ? (int32_t)(0u - (uint32_t)v) : v; }
 
-inline int32_t &Global32(uintptr_t addr) { return GAME_VAR(int32_t, addr); }
+/* the row-end table of the landscape: one byte per row index (0x18C76793 + rowsEnd); the original multiplies the byte by
+ * 0x66666667, i.e. divides it by five (the name is by use: GUESS) */
+inline uint8_t &RowsEndTableByte(uint32_t rowsEnd) { return GAME_VAR(uint8_t, 0x18C76793u + rowsEnd); }
 
 /* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C23546 */
 typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *a1, void *a2, uint32_t a3);
@@ -87,13 +90,13 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 {
     /* 0x18C231A5..0x18C231F6: the view scale and the y/x offsets */
     uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
-    int32_t H = RenderConfig().width - Global32(0x18C39028);   /* ebp: clip height minus view y */
-    int32_t W = Global32(0x18C38FF8);                          /* ebx: the viewport width */
+    int32_t H = RenderConfig().width - MapViewGeometry::LeftGuiBorderWidth();   /* ebp: clip height minus view y */
+    int32_t W = MapViewGeometry::ViewWidth();                  /* ebx: the viewport width */
     VertexEnd() = *(uint32_t *)device;      /* the first dword of the device object */
 
     f.scaleX = (int32_t)((((uint32_t)H << 14) + (uint32_t)W) << 2) / W;   /* idiv: cdq, idiv ebx */
-    int32_t offX = Global32(0x18C38FFC);                       /* esi = ecx */
-    int32_t offY = (int32_t)((uint32_t)Global32(0x18C39020) << 16) + offX;   /* edi */
+    int32_t offX = MapViewGeometry::ViewHeight();              /* esi = ecx (the name of 0x18C38FFC is the owner's: see the report) */
+    int32_t offY = (int32_t)((uint32_t)MapViewGeometry::ScrollFracY() << 16) + offX;   /* edi */
     f.offsetY = (int32_t)(0u - (uint32_t)offY);
     f.offsetX = offX;
     f.width = W;
@@ -108,11 +111,11 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 
     /* 0x18C23241..0x18C23266: the row end is pulled back by one fifth of a table byte when it is inside the stride */
     if (rowsEnd + 3 < stride && rowsEnd > 0) {
-        int64_t p = (int64_t)0x66666667 * (int64_t)GAME_VAR(uint8_t, 0x18C76793 + rowsEnd);
-        int32_t hi = (int32_t)(p >> 32);
-        hi >>= 1;
-        hi += (int32_t)((uint32_t)hi >> 31);
-        rowsEnd += hi;
+        int64_t scaled = (int64_t)0x66666667 * (int64_t)RowsEndTableByte((uint32_t)rowsEnd);
+        int32_t mulHigh = (int32_t)(scaled >> 32);
+        mulHigh >>= 1;
+        mulHigh += (int32_t)((uint32_t)mulHigh >> 31);
+        rowsEnd += mulHigh;
     }
     f.rowsEnd = rowsEnd;
 
@@ -123,53 +126,53 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 
     if (full) {
         /* 0x18C2328E..0x18C232C8: full redraw, the saved origins are reset */
-        GAME_VAR(int32_t, 0x18CA07EC) = Global32(0x18C39014);
-        GAME_VAR(int32_t, 0x18CA08C4) = Global32(0x18C39018);
-        GAME_VAR(int32_t, 0x18C76B90) = Global32(0x18C3901C);
-        GAME_VAR(int32_t, 0x18C7678C) = Global32(0x18C39020);
-        GAME_VAR(int32_t, 0x18CA08C0) = 0;
-        GAME_VAR(int32_t, 0x18CA07FC) = 0;
+        SavedScrollX() = MapViewGeometry::ScrollX();
+        SavedScrollY() = MapViewGeometry::ScrollY();
+        SavedFracX() = MapViewGeometry::ScrollFracX();
+        SavedFracY() = MapViewGeometry::ScrollFracY();
+        DirtyColumnOrigin() = 0;
+        DirtyRowOrigin() = 0;
     } else {
         /* 0x18C232CD..0x18C23392: the scrolled origin and the dirty extent in x and y */
-        int32_t v14 = Global32(0x18C39014);
-        int32_t v3901C = Global32(0x18C3901C);
-        int32_t ecxX = Sar16(Imul(v14 - Global32(0x18C76780), W)) - Global32(0x18CA11C8) + v3901C;
-        int32_t eaxY = Sar16(Imul(v14 - Global32(0x18CA07EC), W)) - Global32(0x18C76B90) + v3901C;
-        int32_t v18 = Global32(0x18C39018);
-        int32_t rowsMul = f.rowStart;
-        int32_t edx = Sar16(Imul(v18 - Global32(0x18CA08C4), rowsMul)) - Global32(0x18C7678C) + Global32(0x18C39020);
-        int32_t esi = Sar16(Imul(v18 - Global32(0x18C7677C), rowsMul)) - Global32(0x18C983E0) + Global32(0x18C39020);
+        int32_t scrollX = MapViewGeometry::ScrollX();
+        int32_t scrollFracX = MapViewGeometry::ScrollFracX();
+        int32_t dx = Sar16(Imul(scrollX - PreviousScrollX(), W)) - PreviousFracX() + scrollFracX;
+        int32_t dxFromSaved = Sar16(Imul(scrollX - SavedScrollX(), W)) - SavedFracX() + scrollFracX;
+        int32_t scrollY = MapViewGeometry::ScrollY();
+        int32_t rowFactor = f.rowStart;
+        int32_t dyFromSaved = Sar16(Imul(scrollY - SavedScrollY(), rowFactor)) - SavedFracY() + MapViewGeometry::ScrollFracY();
+        int32_t dy = Sar16(Imul(scrollY - PreviousScrollY(), rowFactor)) - PreviousFracY() + MapViewGeometry::ScrollFracY();
 
-        int32_t c08c0 = Global32(0x18CA08C0);
-        if (c08c0 + ecxX != eaxY)
-            ecxX = eaxY - c08c0;
-        int32_t f07fc = Global32(0x18CA07FC);
-        if (f07fc + esi != edx)
-            esi = edx - f07fc;
-        GAME_VAR(int32_t, 0x18CA07FC) = f07fc + esi;
-        GAME_VAR(int32_t, 0x18CA08C0) = c08c0 + ecxX;
+        int32_t dirtyColumn = DirtyColumnOrigin();
+        if (dirtyColumn + dx != dxFromSaved)
+            dx = dxFromSaved - dirtyColumn;
+        int32_t dirtyRow = DirtyRowOrigin();
+        if (dirtyRow + dy != dyFromSaved)
+            dy = dyFromSaved - dirtyRow;
+        DirtyRowOrigin() = dirtyRow + dy;
+        DirtyColumnOrigin() = dirtyColumn + dx;
 
         /* 0x18C23388..0x18C233AA: a step of a full view size sets the full-redraw flag */
-        int32_t absX = Abs32(ecxX);
+        int32_t absX = Abs32(dx);
         if (absX >= H)
             LayerFullRedraw() = 1;
         int32_t fullW = RenderConfig().width;
-        int32_t absY = Abs32(esi);
+        int32_t absY = Abs32(dy);
         if (absY >= fullW)
             LayerFullRedraw() = 1;
 
         /* 0x18C233B1..0x18C233FC: the x extent of the source and the destination */
         int32_t srcLeft, srcRight, dstRightX;
-        if (ecxX < 0) {
+        if (dx < 0) {
             srcLeft = 0;
-            srcRight = ecxX + fullW;
+            srcRight = dx + fullW;
             dstLeft = absX;
             dstRightX = fullW;
-        } else if (ecxX > 0) {
+        } else if (dx > 0) {
             dstLeft = 0;
             srcLeft = absX;
             srcRight = fullW;
-            dstRightX = fullW - ecxX;
+            dstRightX = fullW - dx;
         } else {
             srcLeft = 0;
             srcRight = fullW;
@@ -183,16 +186,16 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
         /* 0x18C233FC..0x18C2345A: the y extent of the source and the destination */
         int32_t screenH = RenderConfig().height;
         int32_t dstY;
-        if (esi < 0) {
+        if (dy < 0) {
             f.src[1] = 0;
-            f.src[3] = esi + screenH;
+            f.src[3] = dy + screenH;
             dstTop = absY;
             dstY = screenH;
-        } else if (esi > 0) {
+        } else if (dy > 0) {
             f.src[1] = absY;
             dstTop = 0;
             f.src[3] = screenH;
-            dstY = screenH - esi;
+            dstY = screenH - dy;
         } else {
             f.src[1] = 0;
             f.src[3] = screenH;
@@ -203,8 +206,8 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
 
         /* 0x18C2345C..0x18C23483: the rectangles are empty (nothing to blit) when the view did not move */
         flag2f = (dstLeft == 0 && dstRight == fullW) ? 1 : 0;
-        bool al = (dstTop == 0 && dstBottom == screenH);
-        if (flag2f && al)
+        bool fullHeight = (dstTop == 0 && dstBottom == screenH);
+        if (flag2f && fullHeight)
             return kViewReturnTrue;
 
         /* 0x18C2349D..0x18C234EA: the self-blit moves the valid part of the previous frame */
@@ -229,10 +232,10 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
     f.dst[3] = dstBottom;
 
     /* 0x18C234EE..0x18C23515: the state of this frame, saved for the next one */
-    GAME_VAR(int32_t, 0x18C7677C) = Global32(0x18C39018);
-    GAME_VAR(int32_t, 0x18C76780) = Global32(0x18C39014);
-    GAME_VAR(int32_t, 0x18CA11C8) = Global32(0x18C3901C);
-    GAME_VAR(int32_t, 0x18C983E0) = Global32(0x18C39020);
+    PreviousScrollY() = MapViewGeometry::ScrollY();
+    PreviousScrollX() = MapViewGeometry::ScrollX();
+    PreviousFracX() = MapViewGeometry::ScrollFracX();
+    PreviousFracY() = MapViewGeometry::ScrollFracY();
 
     /* the dispatch at 0x18C2351B (0x18C38FCC bit 0 picks the Direct3D draw) */
     f.flag2f = flag2f;

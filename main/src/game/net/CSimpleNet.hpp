@@ -14,6 +14,7 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "msvc6_string.h"
+#include "WrapperTrace.hpp"
 
 namespace io {
 struct PackedEncoder;
@@ -26,24 +27,80 @@ public:
     /* Vtable wrappers of the slots the host (CGameHost) and this class call through the vtable at +0x00. The original's slot
      * numbers are kept. Each one is the body of the slot's own member; CSimpleNet has no subclass that overrides them. */
     /* vtable slot 0 (thiscall, no argument; ret): Delete */
-    void CallDelete() { Delete(); }
+    void CallDelete()
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_Delete);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_Delete))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 0))(this);
+        else
+            Delete();
+    }
     /* vtable slot 1 (thiscall, no argument; ret; returns bool): ReturnByteCC, the message flag at +0xCC */
-    bool CallReturnByteCC() { return ReturnByteCC() != 0; }
+    bool CallReturnByteCC()
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_ReturnByteCC);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_ReturnByteCC))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
+        return ReturnByteCC() != 0;
+    }
     /* vtable slot 2 (thiscall, one argument, the out string; ret 4; returns the out string): CopyBufferTo */
-    msvc6::MsvcString *CallCopyBufferTo(msvc6::MsvcString *out) { return CopyBufferTo(out); }
+    msvc6::MsvcString *CallCopyBufferTo(msvc6::MsvcString *out)
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_CopyBufferTo);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_CopyBufferTo))
+            return reinterpret_cast<msvc6::MsvcString * (CC_THISCALL *)(void *, msvc6::MsvcString *)>(VFUNC(this, 2))(this, out);
+        return CopyBufferTo(out);
+    }
     /* vtable slot 4 (thiscall, no argument; ret; returns the dword): ReturnDword10 */
-    uint32_t CallReturnDword10() { return ReturnDword10(); }
+    uint32_t CallReturnDword10()
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_ReturnDword10);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_ReturnDword10))
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(this, 4))(this);
+        return ReturnDword10();
+    }
     /* vtable slot 5 (thiscall, no argument; ret; returns bool): PollNodes */
-    bool CallPollNodes() { return PollNodes(); }
+    bool CallPollNodes()
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_PollNodes);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_PollNodes))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(this, 5))(this);
+        return PollNodes();
+    }
     /* vtable slot 8 (thiscall, six arguments): SendPacket (addr, id, buffer, size, queued flag, compress flag) */
     void CallSendPacket(uint32_t arg1, uint32_t arg2, const void *src, uint32_t len, uint32_t queued, uint32_t compress)
-    { SendPacket(arg1, arg2, static_cast<const uint8_t *>(src), len, queued, compress); }
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_SendPacket);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_SendPacket))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *, uint32_t, uint32_t, uint32_t)>(VFUNC(this, 8))(this, arg1, arg2, src, len, queued, compress);
+        else
+            SendPacket(arg1, arg2, static_cast<const uint8_t *>(src), len, queued, compress);
+    }
     /* vtable slot 11 (thiscall, one argument, ret 4; returns the text of the address): StoreAddressAndConvert */
-    const char *CallStoreAddressAndConvert(uint32_t address) { return static_cast<const char *>(StoreAddressAndConvert(address)); }
+    const char *CallStoreAddressAndConvert(uint32_t address)
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_StoreAddressAndConvert);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_StoreAddressAndConvert))
+            return reinterpret_cast<const char * (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 11))(this, address);
+        return static_cast<const char *>(StoreAddressAndConvert(address));
+    }
     /* vtable slot 13 (thiscall, one argument, ret 4): RemoveMessagesForAddress */
-    void CallRemoveMessagesForAddress(uint32_t address) { RemoveMessagesForAddress(address); }
+    void CallRemoveMessagesForAddress(uint32_t address)
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_RemoveMessagesForAddress);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_RemoveMessagesForAddress))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 13))(this, address);
+        else
+            RemoveMessagesForAddress(address);
+    }
     /* vtable slot 15 (thiscall, one argument, ret 4; returns bool): IsListedOrCurrent */
-    bool CallIsListedOrCurrent(uint32_t key) { return IsListedOrCurrent(key); }
+    bool CallIsListedOrCurrent(uint32_t key)
+    {
+        S4R_COUNT_WRAPPER(CSimpleNet_IsListedOrCurrent);
+        if (S4R_WRAPPER_VIRTUAL(CSimpleNet_IsListedOrCurrent))
+            return reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 15))(this, key);
+        return IsListedOrCurrent(key);
+    }
 
     /* A circular list of nodes: the sentinel is a node whose next link is the first node and whose prev link is the last
      * one. The list is walked and unlinked through the node's own links (void pointers, the node types differ). */
@@ -66,11 +123,11 @@ public:
     void DestructBody();
 
     /* 0x57EBF0 (thiscall, no stack argument; ret): when this is set, runs DestructBody and frees the object. */
-    void Delete();
+    __attribute__((noinline)) void Delete();
 
     /* Vtable slot 4 at 0x57ED60 (thiscall, no stack argument; ret): returns the dword at +0x10. The whole function is
      * `mov eax, [ecx+0x10]; ret`. */
-    uint32_t ReturnDword10();
+    __attribute__((noinline)) uint32_t ReturnDword10();
 
     /* Vtable slot 9 at 0x57ED70 (thiscall, no stack argument; ret): returns the dword at +0x17C. The whole function is
      * `mov eax, [ecx+0x17C]; ret`. */
@@ -82,7 +139,7 @@ public:
 
     /* Vtable slot 1 at 0x57EC10 (thiscall, no stack argument; ret): returns the byte at +0xCC. The whole function is
      * `mov al, [ecx+0xCC]; ret`. */
-    uint8_t ReturnByteCC();
+    __attribute__((noinline)) uint8_t ReturnByteCC();
 
     /* Unlinks node from the circular list, frees the node, and decrements the count. The two helpers 0x580700 and 0x5806B0
      * do exactly this (the original also writes the next node through an out pointer, which the body does not use). */
@@ -102,7 +159,7 @@ public:
     /* Vtable slot 11 at 0x580590 (thiscall, one stack argument, ret 4; the object is not used): stores the argument
      * at 0xA31C24, then returns the result of the Winsock conversion pointer at 0xA31C1C (inet_ntoa) called with the
      * argument (stdcall, one argument; eax is passed out). The name is a guess from the Winsock call. */
-    static void *StoreAddressAndConvert(uint32_t address);
+    __attribute__((noinline)) static void *StoreAddressAndConvert(uint32_t address);
 
     /* Vtable slot 16 at 0x57EE00 (thiscall, four stack arguments, ret 0x10; returns the inet_addr result (the Winsock
      * conversion pointer at 0xA32588) of the string text, or of the null string when text is null. Then the shared
@@ -114,7 +171,7 @@ public:
      * out. It clears out and copies the allocator byte, then: when out is the same string, it splits out and erases the
      * first n bytes (n is 0 there); when the source is whole and its buffer is not at the count limit 0xFE, it shares the
      * buffer (refcount + 1); otherwise it grows out and copies the bytes and writes the terminator. */
-    msvc6::MsvcString *CopyBufferTo(msvc6::MsvcString *out);
+    __attribute__((noinline)) msvc6::MsvcString *CopyBufferTo(msvc6::MsvcString *out);
 
     /* Vtable slot 3 at 0x57FA30 (thiscall, one stack argument, ret 4; returns out in eax; the argument is a hidden return
      * pointer to a string): constructs out from the NUL-terminated text at +0x14. It clears out, stores the low byte of
@@ -147,7 +204,7 @@ public:
      * stamp address, and returns false when the predicate fails. Otherwise it logs the count, the slot 11 string of
      * +0x10, the bits from +0x16 and the word at +0x1A through 0x4F69B0. Returns true when the walk is complete.
      * The name is a guess from the behaviour. */
-    bool PollNodes();
+    __attribute__((noinline)) bool PollNodes();
 
     /* Vtable slot 6 at 0x57FB00 (thiscall, one stack argument, ret 4; returns bool): with which equal to -1 it fills the
      * select fd set (count at 0xA32480, sockets from 0xA32484) with the unique sockets listed at +0xE4 (count at +0xE0,
@@ -181,7 +238,7 @@ public:
      * The header takes the counter at +0xC4 (which then advances, wrapping at 0x400) and the queued flag. When queued is set,
      * the record is appended to the list at +0xB8 (its count at +0xC0). Then the record is passed to slot 18 (the send).
      * The bound 0x5891E0 is only a size computation with an unused result, so it is not called. */
-    void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
+    __attribute__((noinline)) void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
 
     /* Vtable slot 7 at 0x57FC00 (thiscall, two stack arguments, ret 8; returns bool; the name is a guess): receives from each
      * socket listed at +0xE4 (count at +0xE0, re-read each time) that SelectSockets (slot 6) reports ready. The out pointers
@@ -198,7 +255,7 @@ public:
     /* Vtable slot 13 at 0x57FEE0 (thiscall, one stack argument, ret 4; the name is a guess): removes every node whose dword
      * at +0x10 equals the argument, restarting the scan after each removal. It then traces through 0x4F69B0 with
      * "Removed %d msgs for IP %s!" or "No msgs could be removed for IP %s!", the text coming from slot 11 (+0x2C). */
-    void RemoveMessagesForAddress(uint32_t address);
+    __attribute__((noinline)) void RemoveMessagesForAddress(uint32_t address);
 
     /* Vtable slot 12 at 0x57ED90 (thiscall, no arguments, plain ret; the name is a guess): returns the dword at +0x198. */
     uint32_t ReturnDword198();
@@ -213,7 +270,7 @@ public:
     /* Vtable slot 15 at 0x5805B0 (thiscall, one stack argument, ret 4; returns bool; the name is a guess): true when a node of
      * the list at +4 (count at +0xC) has the argument as its first dword, or else when the argument equals the dword at +0xB4
      * (the value that SetDwordB4 stores) and that dword is not zero. */
-    bool IsListedOrCurrent(uint32_t key);
+    __attribute__((noinline)) bool IsListedOrCurrent(uint32_t key);
 
     /* Vtable slot 19 at 0x5804C0 (thiscall, one stack argument, ret 4; returns bool; the name is a guess): fills the sockaddr at
      * 0xA32458 from the record (port word at +0xC, address dword at +8), sends the record at +0xE with the length (its header

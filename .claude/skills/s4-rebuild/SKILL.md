@@ -311,6 +311,16 @@ et\`.
 - Do not share across groups to save a few lines. Roles of different groups (the military role and the building
   roles) share a helper only when the same code is in both and the names still fit.
 
+## Turning a virtual call into a direct one
+- Only when `tools\vtcmp.py` says the slot has one body in the whole family (DIRECT).
+- **A `void` slot may still return something.** A body can leave a result in eax that no type declares and a caller of the
+  original reads (`CEffects::PopRing`'s record reaches GfxEngine through `UpdateCells`; inlining it crashed GfxEngine).
+  The member called directly is `__attribute__((noinline))`, and a caller that passes the result on returns it.
+- The wrapper gets a row in `main\src\WrapperId.hpp` and starts like the others (see `WrapperTrace.hpp`): it counts the
+  call (`$env:S4R_DEFINES='-DS4R_COUNT_WRAPPERS=1'`, logged at detach) and keeps the raw vtable call for
+  `S4REBUILD_SKIP` of the slot's hook or of `wrapper:Class::CallName`, both before the member call.
+  `-DS4R_COMPARE_EXE=0` compiles the vtable branches out (the final switch).
+
 ## Testing rules
 Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
 config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:

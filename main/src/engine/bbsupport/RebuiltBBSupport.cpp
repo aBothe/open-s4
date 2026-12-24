@@ -13,6 +13,38 @@ namespace bbsupport {
 
 using msvc6::CatchAllFrame;
 
+namespace {
+
+/* Globals of BB_Support.dll that RebuiltBBSupport.hpp does not own (its TraceGate and WarningBoxes accessors stay there).
+   The names are by use, as the header and the callers show them; the addresses are written once, here. */
+
+/* 0x18007B2C: the buffer freed on out-of-memory */
+inline void *&MemoryErrorBuffer() { return GAME_VAR(void *, 0x18007B2Cu); }
+/* 0x18007B30: the error handling mode SetErrorHandlingMode stores */
+inline int32_t &ErrorHandlingMode() { return GAME_VAR(int32_t, 0x18007B30u); }
+/* 0x18007B34: the memory error mode, 1 or -1 (0 until IsMemoryErrorModeSet runs once) */
+inline int32_t &MemoryErrorMode() { return GAME_VAR(int32_t, 0x18007B34u); }
+/* 0x18007B38: the flag SetErrorHandlingMode sets */
+inline int32_t &ErrorHandlingFlag() { return GAME_VAR(int32_t, 0x18007B38u); }
+/* 0x18007B44: the gate of the stack walk and symbol functions (they run only when it is above 0) */
+inline int32_t &StackTraceGate() { return GAME_VAR(int32_t, 0x18007B44u); }
+/* 0x18007B48: the process handle given to the symbol and stack walk calls */
+inline void *&StackTraceProcess() { return GAME_VAR(void *, 0x18007B48u); }
+/* 0x18007B58: the StackWalk procedure (imagehlp; the call below passes machine 0x14C and its nine arguments) */
+inline void *&StackWalkProc() { return GAME_VAR(void *, 0x18007B58u); }
+/* 0x18007B5C: the function table access routine of the StackWalk call */
+inline void *&StackWalkFunctionTableProc() { return GAME_VAR(void *, 0x18007B5Cu); }
+/* 0x18007B60: the module base routine of the StackWalk call */
+inline void *&StackWalkModuleBaseProc() { return GAME_VAR(void *, 0x18007B60u); }
+/* 0x18007B64: the SymFromAddr procedure */
+inline void *&SymFromAddrProc() { return GAME_VAR(void *, 0x18007B64u); }
+/* 0x18007B68: the SymGetLineFromAddr procedure */
+inline void *&SymLineFromAddrProc() { return GAME_VAR(void *, 0x18007B68u); }
+/* 0x18007D88 (the header's TraceGate, read here as the trace object pointer, which is what its gate is): read only */
+inline void *TraceObject() { return reinterpret_cast<void *>(static_cast<uintptr_t>(RebuiltBBSupport::TraceGate())); }
+
+} /* namespace */
+
 /* 0x18001FCA: mov eax, 0x146; ret */
 unsigned RebuiltBBSupport::DllVersion()
 {
@@ -67,14 +99,14 @@ namespace {
 /* 0x18001B4D (plain ret): frees the buffer at 0x18007B2C when it is set and clears the pointer */
 void ReleaseMemoryErrorBuffer()
 {
-    void *buffer = GAME_VAR(void *, 0x18007B2Cu);
+    void *buffer = MemoryErrorBuffer();
     if (buffer != nullptr) {
-        GAME_VAR(void *, 0x18007B2Cu) = nullptr;
+        MemoryErrorBuffer() = nullptr;
         BB_free(buffer);
     }
 }
 
-/* the trace object (0x18007D88): its vtable */
+/* the trace object (see TraceObject()): its vtable */
 void **TraceObjectVtable(void *obj)
 {
     return *reinterpret_cast<void ***>(obj);
@@ -140,11 +172,11 @@ void RebuiltBBSupport::ThrowMemoryError(unsigned size)
 /* 0x18001D7B: if (mode == 0) mode = (0x18002044() != 0) ? 1 : -1; return mode > 0 (mode is 0x18007B34) */
 bool RebuiltBBSupport::IsMemoryErrorModeSet()
 {
-    if (GAME_VAR(int32_t, 0x18007B34u) == 0) {
+    if (MemoryErrorMode() == 0) {
         uint8_t available = reinterpret_cast<uint8_t (*)()>(0x18002044u)();
-        GAME_VAR(int32_t, 0x18007B34u) = available != 0 ? 1 : -1;
+        MemoryErrorMode() = available != 0 ? 1 : -1;
     }
-    return GAME_VAR(int32_t, 0x18007B34u) > 0;
+    return MemoryErrorMode() > 0;
 }
 
 /* 0x180021B0: mode = (arg == -1) ? 0x18007B30 : (arg in 0..3 ? arg : 0); IsMemoryErrorModeSet(); 0x18007B30 = mode;
@@ -152,16 +184,16 @@ bool RebuiltBBSupport::IsMemoryErrorModeSet()
 void RebuiltBBSupport::SetErrorHandlingMode(int mode)
 {
     if (mode == -1) {
-        mode = GAME_VAR(int32_t, 0x18007B30u);
+        mode = ErrorHandlingMode();
     } else if (mode != 0 && mode != 1 && mode != 2 && mode != 3) {
         mode = 0;
     }
     IsMemoryErrorModeSet();
-    GAME_VAR(int32_t, 0x18007B30u) = mode;
+    ErrorHandlingMode() = mode;
     if (mode != 0) {
-        GAME_VAR(int32_t, 0x18007B38u) = mode == 2 ? 1 : 0;
+        ErrorHandlingFlag() = mode == 2 ? 1 : 0;
     } else {
-        GAME_VAR(int32_t, 0x18007B38u) = GAME_VAR(int32_t, 0x18007B34u) > 0 ? 1 : 0;
+        ErrorHandlingFlag() = MemoryErrorMode() > 0 ? 1 : 0;
     }
 }
 
@@ -196,7 +228,7 @@ void RebuiltBBSupport::TracePrintF(int level, const char *fmt, ...)
 /* 0x180038B5: obj = 0x18007D88; if (obj) return obj->vtable[12](obj, dst, size); CopyBoundedString(dst, "", size); return 0 */
 unsigned RebuiltBBSupport::GetTraceFilePath(char *dst, unsigned size)
 {
-    void *obj = GAME_VAR(void *, 0x18007D88u);
+    void *obj = TraceObject();
     if (obj != nullptr) {
         auto slot = reinterpret_cast<unsigned(CC_STDCALL *)(void *, char *, unsigned)>(TraceObjectVtable(obj)[12]);
         return slot(obj, dst, size);
@@ -209,7 +241,7 @@ unsigned RebuiltBBSupport::GetTraceFilePath(char *dst, unsigned size)
 void RebuiltBBSupport::OpenTraceFile(const char *first, const char *second)
 {
     SetErrorHandlingMode(-1);
-    void *obj = GAME_VAR(void *, 0x18007D88u);
+    void *obj = TraceObject();
     if (obj != nullptr && GAME_VAR(int32_t, reinterpret_cast<uintptr_t>(obj) + 0x10u) == 0) {
         auto slot = reinterpret_cast<void(CC_STDCALL *)(void *, const char *, const char *)>(TraceObjectVtable(obj)[3]);
         slot(obj, first, second);
@@ -340,13 +372,13 @@ bool ReadBlueByteDword(const char *valueName, unsigned *data)
 __declspec(noinline) void FormatFrameSymbolBody(char *out, unsigned address, volatile int *length)
 {
     out[0] = 0;
-    void *process = GAME_VAR(void *, 0x18007B48u);
+    void *process = StackTraceProcess();
     SymbolBuffer symbol;
     BB_memset(&symbol, 0, sizeof symbol);
     symbol.symbol.sizeOfStruct = 0x18;
     symbol.symbol.maxNameLength = 0x3E7;
     unsigned displacement = 0;
-    auto symFromAddr = reinterpret_cast<SymFromAddrFn>(GAME_VAR(void *, 0x18007B64u));
+    auto symFromAddr = reinterpret_cast<SymFromAddrFn>(SymFromAddrProc());
     if (symFromAddr(process, address, &displacement, &symbol.symbol)) {
         *length = engine::winapi::user32::wsprintfA(out, DllString(0x1800737Cu), symbol.symbol.name, displacement);
     }
@@ -355,7 +387,7 @@ __declspec(noinline) void FormatFrameSymbolBody(char *out, unsigned address, vol
     BB_memset(&line, 0, sizeof line);
     line.sizeOfStruct = 0x14;
     unsigned lineDisplacement = 0;
-    auto symLineFromAddr = reinterpret_cast<SymLineFromAddrFn>(GAME_VAR(void *, 0x18007B68u));
+    auto symLineFromAddr = reinterpret_cast<SymLineFromAddrFn>(SymLineFromAddrProc());
     if (symLineFromAddr(process, address, &lineDisplacement, &line)) {
         const char *separator = (*length > 0) ? DllString(0x18007378u) : DllString(0x18007B24u);
         *length += engine::winapi::user32::wsprintfA(out + *length, DllString(0x1800736Cu), separator, line.fileName, line.lineNumber);
@@ -368,10 +400,10 @@ __declspec(noinline) void WalkFrameBody(char *out, void *process, void *thread, 
     out[0] = 0;
     auto *frame = static_cast<StackFrameView *>(frameArg);
     auto *context = static_cast<ContextView *>(contextArg);
-    auto stackWalk = reinterpret_cast<StackWalkFn>(GAME_VAR(void *, 0x18007B58u));
+    auto stackWalk = reinterpret_cast<StackWalkFn>(StackWalkProc());
     const unsigned machineI386 = 0x14C;
-    if (!stackWalk(machineI386, process, thread, frame, context, nullptr, GAME_VAR(void *, 0x18007B5Cu),
-                   GAME_VAR(void *, 0x18007B60u), nullptr)) {
+    if (!stackWalk(machineI386, process, thread, frame, context, nullptr, StackWalkFunctionTableProc(),
+                   StackWalkModuleBaseProc(), nullptr)) {
         return;
     }
     *length = engine::winapi::user32::wsprintfA(out, DllString(0x18007384u), context->segCs, frame->addrPc.offset, frame->params[0], frame->params[1],
@@ -455,7 +487,7 @@ void RebuiltBBSupport::TraceDumpModules()
 int RebuiltBBSupport::FormatFrameSymbol(char *out, unsigned address)
 {
     volatile int length = 0;
-    if (GAME_VAR(int32_t, 0x18007B44u) > 0 && out != nullptr) {
+    if (StackTraceGate() > 0 && out != nullptr) {
         volatile CatchAllFrame guard;
         if (CATCH_ALL_TRY(guard)) {
             FormatFrameSymbolBody(out, address, &length);
@@ -469,7 +501,7 @@ int RebuiltBBSupport::FormatFrameSymbol(char *out, unsigned address)
 int RebuiltBBSupport::WalkFrame(char *out, void *process, void *thread, void *frame, void *context)
 {
     volatile int length = 0;
-    if (GAME_VAR(int32_t, 0x18007B44u) > 0 && out != nullptr) {
+    if (StackTraceGate() > 0 && out != nullptr) {
         volatile CatchAllFrame guard;
         if (CATCH_ALL_TRY(guard)) {
             WalkFrameBody(out, process, thread, frame, context, &length);

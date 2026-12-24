@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "WrapperTrace.hpp"
 #include "util/StaticStrings.hpp"
 #include "util/SSystemInfo.hpp"
 #include "msvc6_map.h"
@@ -6750,6 +6751,44 @@ static void InstallCallerTraps()
     }
 }
 
+/* the vtable-slot wrappers that call a member directly (WrapperTrace.hpp): skipping the hook of the slot's body, or the
+   wrapper by its own name, sends them through the vtable again */
+static void SwitchWrappersToVtable(uintptr_t target)
+{
+#if S4R_COMPARE_EXE
+    for (int i = 0; i < hooks::kWrapperCount; i++)
+        if (hooks::WrapperTarget(i) == target)
+            hooks::g_wrapperVirtual[i] = true;
+#else
+    (void)target;
+#endif
+}
+
+static void SwitchSkippedWrappers(const char *skip)
+{
+#if S4R_COMPARE_EXE
+    unsigned switched = 0;
+    for (int i = 0; i < hooks::kWrapperCount; i++) {
+        if (IsListed(skip, hooks::WrapperName(i)))
+            hooks::g_wrapperVirtual[i] = true;
+        switched += hooks::g_wrapperVirtual[i];
+    }
+    if (switched)
+        S4R_Log("%u wrappers call through the vtable (S4REBUILD_SKIP)", switched);
+#else
+    (void)skip;
+#endif
+}
+
+static void DumpWrapperCounts()
+{
+#if S4R_COUNT_WRAPPERS
+    for (int i = 0; i < hooks::kWrapperCount; i++)
+        if (hooks::g_wrapperCounts[i] != 0)
+            S4R_Log("wrapper calls %u %s", (unsigned)hooks::g_wrapperCounts[i], hooks::WrapperName(i));
+#endif
+}
+
 static void InstallHooks()
 {
     char flag[8];
@@ -6786,6 +6825,7 @@ static void InstallHooks()
     unsigned ok = 0, skipped = 0, trapped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
+            SwitchWrappersToVtable(kHooks[i].original);
             skipped++;
             continue;
         }
@@ -6806,6 +6846,7 @@ static void InstallHooks()
         else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
+    SwitchSkippedWrappers(skip);
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     /* the engine DLLs the game imports are loaded by now */
     engine::eventengine::S4R_InstallEventEngineHooks();
@@ -6912,6 +6953,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     if (reason == DLL_PROCESS_DETACH) {
         if (g_counting)
             DumpHitCounts();
+        DumpWrapperCounts();
         if (g_trapping)
             DumpTrapCounts();
         return TRUE;

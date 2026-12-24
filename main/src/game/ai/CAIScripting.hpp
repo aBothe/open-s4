@@ -15,7 +15,7 @@ namespace game::ai {
 class CAIScripting {
 public:
     void Slot1(uint32_t arg); /* 0x50FFB0 (slot 1, ret 4): no body */
-    void Slot2(uint32_t arg); /* 0x50FFC0 (slot 2, ret 4): no body */
+    __attribute__((noinline)) void Slot2(uint32_t arg); /* 0x50FFC0 (slot 2, ret 4): no body */
     /* 0x50FFD0 (slot 3, ret 4): a memory stream is filled twice through this object's slot 2 (the first pass sizes it,
        the second writes it), and the Adler-32 of its buffer is returned, seeded with the argument */
     uint32_t Slot3(uint32_t seed);

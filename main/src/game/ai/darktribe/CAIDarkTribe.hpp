@@ -76,7 +76,7 @@ public:
     void Destroy();                                                  /* 0x4FEED0 (slot 0): deleting destructor */
     uint32_t Slot2(uint32_t packed);                                 /* 0x4FF040 (slot 2) */
     uint32_t Slot3();                                                /* 0x4FF320 (slot 3): removes the entries of the first id */
-    bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
+    __attribute__((noinline)) bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
     bool Slot5(uint32_t type);                                       /* 0x4FF3E0 (slot 5): sends a command when the cell lookup finds one */
     /* 0x500C20 (stdcall, ret 4): slot 5's cell lookup. Takes the recorded block nearest to `position` (with no manakopter hall
        around and not flagged) out of `cells` and returns the first cell of it, packed (y << 16 | x), that lies in the home

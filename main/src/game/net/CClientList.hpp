@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/net/CClient.hpp"
+#include "WrapperTrace.hpp"
 
 /* CClientList.cpp */
 
@@ -36,9 +37,16 @@ struct CClientList {
     void DestructBody();
     /* 0x572E40 (thiscall, one argument: the flags; ret 4; returns this): slot 0 of the vtable 0x603C74, the scalar deleting
        destructor: DestructBody (0x572E60), then game_delete when bit 0 of the flags is set. */
-    CClientList *ScalarDeleting(uint8_t flags);
+    __attribute__((noinline)) CClientList *ScalarDeleting(uint8_t flags);
     /* vtable slot 0 (thiscall, one argument: the flags; ret 4): ScalarDeleting */
-    void CallScalarDeleting(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
+    void CallScalarDeleting(uint32_t flags) /* slot 0: the only body; result unused */
+    {
+        S4R_COUNT_WRAPPER(CClientList_ScalarDeleting);
+        if (S4R_WRAPPER_VIRTUAL(CClientList_ScalarDeleting))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 0))(this, flags);
+        else
+            ScalarDeleting(static_cast<uint8_t>(flags));
+    }
     /* 0x5732B0 (thiscall, no arguments; ret 0; returns al): true when the flag byte at +4 of every client is set, and true for
        an empty list. The name is a guess: the byte is read as a flag and nothing else is named yet. */
     bool AllFlagged() const;

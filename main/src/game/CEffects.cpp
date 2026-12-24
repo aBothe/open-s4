@@ -809,7 +809,7 @@ void CEffects::SampleEntry(int32_t index, uint32_t *a, uint32_t *b, uint32_t *c,
 
 /* 0x4A3180 (see the header): the cells of the row of pos are walked when the row changed; expired entries are freed, pending
    sounds play, the others are queued in their ring group; then PopRing runs through the vtable */
-void CEffects::UpdateCells(int32_t pos)
+uint32_t CEffects::UpdateCells(int32_t pos)
 {
     const int32_t row = pos >> kCellsPerBlockShift;
     if (row != cursorRow) {
@@ -874,7 +874,7 @@ void CEffects::UpdateCells(int32_t pos)
 
     cursorPos = pos;
     ringPos = 0;
-    CallPopRing();
+    return CallPopRing();
 }
 
 /* 0x4A3AB0 (see the header): moves a kind-8 entry to frame id 'frame' and updates the two frame counters */
@@ -1326,9 +1326,9 @@ void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, u
     S4R_NO_TAIL_JUMP();
 }
 
-void CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos)
+uint32_t CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos)
 {
-    self->UpdateCells(pos);
+    return self->UpdateCells(pos);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }

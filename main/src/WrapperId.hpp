@@ -1,0 +1,62 @@
+/*
+ * WrapperId.hpp - the vtable-slot wrappers that call a member directly (not part of the original), one id each.
+ * A row: the id, the address of the slot's only body, the name for S4REBUILD_SKIP. See WrapperTrace.hpp.
+ */
+#ifndef S4R_WRAPPERID_HPP
+#define S4R_WRAPPERID_HPP
+
+#define S4R_WRAPPERS(X) \
+    X(CEffects_PopRing, 0x4A32D0, "wrapper:CEffects::CallPopRing") \
+    X(CGroupMgr_RemoveWord, 0x4747E0, "wrapper:CGroupMgr::CallRemoveWord") \
+    X(CGroupMgr_ClearEntries, 0x474610, "wrapper:CGroupMgr::CallClearEntries") \
+    X(CGroupMgr_ProcessTable, 0x474900, "wrapper:CGroupMgr::CallProcessTable") \
+    X(CGroupMgr_DrainEntry, 0x474970, "wrapper:CGroupMgr::CallDrainEntry") \
+    X(CGroupMgr_AddWord, 0x4746B0, "wrapper:CGroupMgr::CallAddWord") \
+    X(CHJBMgr_Ask, 0x44DF70, "wrapper:CHJBMgr::CallAsk") \
+    X(CHJBMgr_Answer, 0x44DFD0, "wrapper:CHJBMgr::CallAnswer") \
+    X(CAIMain_IsActive, 0x50AF30, "wrapper:CAIMain::CallIsActive") \
+    X(CAIMain_HasPlayer, 0x50B0C0, "wrapper:CAIMain::CallHasPlayer") \
+    X(CAIMain_ForwardPlayerRecordField, 0x50B3C0, "wrapper:CAIMain::CallForwardPlayerRecordField") \
+    X(CAnimal_UpdateByState, 0x413780, "wrapper:CAnimal::CallUpdateByState") \
+    X(CFogging_IsCellVisible, 0x51B630, "wrapper:CFogging::CallIsCellVisible") \
+    X(CFogging_Update, 0x51B080, "wrapper:CFogging::CallUpdate") \
+    X(CFogging_AttachGrid, 0x51AD30, "wrapper:CFogging::CallAttachGrid") \
+    X(CFogging_Reset, 0x51AD90, "wrapper:CFogging::CallReset") \
+    X(CFogging_SwitchMode, 0x51B130, "wrapper:CFogging::CallSwitchMode") \
+    X(CFogging_Stamp, 0x51B4C0, "wrapper:CFogging::CallStamp") \
+    X(CTiling_ResetTables, 0x522660, "wrapper:CTiling::CallResetTables") \
+    X(CTiling_Init, 0x5225B0, "wrapper:CTiling::CallInit") \
+    X(CWalking_SetPosition, 0x523A20, "wrapper:CWalking::CallSetPosition") \
+    X(CWalking_Walk, 0x523EA0, "wrapper:CWalking::CallWalk") \
+    X(CWalking_Priority, 0x524BD0, "wrapper:CWalking::CallPriority") \
+    X(CClientList_ScalarDeleting, 0x572E40, "wrapper:CClientList::CallScalarDeleting") \
+    X(CGameHost_DeletingDestructor, 0x574270, "wrapper:CGameHost::CallDeletingDestructor") \
+    X(CSimpleNet_Delete, 0x57EBF0, "wrapper:CSimpleNet::CallDelete") \
+    X(CSimpleNet_ReturnByteCC, 0x57EC10, "wrapper:CSimpleNet::CallReturnByteCC") \
+    X(CSimpleNet_CopyBufferTo, 0x57EC20, "wrapper:CSimpleNet::CallCopyBufferTo") \
+    X(CSimpleNet_ReturnDword10, 0x57ED60, "wrapper:CSimpleNet::CallReturnDword10") \
+    X(CSimpleNet_PollNodes, 0x580170, "wrapper:CSimpleNet::CallPollNodes") \
+    X(CSimpleNet_SendPacket, 0x57FF80, "wrapper:CSimpleNet::CallSendPacket") \
+    X(CSimpleNet_StoreAddressAndConvert, 0x580590, "wrapper:CSimpleNet::CallStoreAddressAndConvert") \
+    X(CSimpleNet_RemoveMessagesForAddress, 0x57FEE0, "wrapper:CSimpleNet::CallRemoveMessagesForAddress") \
+    X(CSimpleNet_IsListedOrCurrent, 0x5805B0, "wrapper:CSimpleNet::CallIsListedOrCurrent") \
+    X(ObjectBase_SetPosAndRegister, 0x472960, "wrapper:ObjectBase::CallSetPosAndRegister") \
+    X(ObjectBase_UnregisterAndHold, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHold") \
+    X(ObjectBase_NotifyWithValue, 0x472910, "wrapper:ObjectBase::CallNotifyWithValue") \
+    X(ObjectBase_UnregisterAndHoldVirtual, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHoldVirtual") \
+    X(ISettlerRole_BaseStepBody, 0x458F20, "wrapper:ISettlerRole::CallBaseStepBody") \
+    X(CSlaveRole_SpiralStep, 0x45ADB0, "wrapper:CSlaveRole::CallSpiralStep") \
+    X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite")
+
+namespace hooks {
+
+enum class WrapperId : int {
+#define S4R_WRAPPER_ENUM(id, address, name) id,
+    S4R_WRAPPERS(S4R_WRAPPER_ENUM)
+#undef S4R_WRAPPER_ENUM
+    Count
+};
+
+} // namespace hooks
+
+#endif

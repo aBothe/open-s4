@@ -6,6 +6,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "WrapperTrace.hpp"
 
 /* CGameHost.cpp */
 
@@ -185,9 +186,16 @@ public:
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
     /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor. It calls
        DestructBody, then deletes the object (operator delete at 0x5AFEF6) when bit 0 of flags is set. */
-    CGameHost *DeletingDestructor(uint8_t flags);
+    __attribute__((noinline)) CGameHost *DeletingDestructor(uint8_t flags);
     /* vtable slot 0 (thiscall, one argument: the flags; ret 4): DeletingDestructor */
-    void CallDeletingDestructor(uint32_t flags) { ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 0))(this, flags); }
+    void CallDeletingDestructor(uint32_t flags) /* slot 0: the only body; result unused */
+    {
+        S4R_COUNT_WRAPPER(CGameHost_DeletingDestructor);
+        if (S4R_WRAPPER_VIRTUAL(CGameHost_DeletingDestructor))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 0))(this, flags);
+        else
+            DeletingDestructor(static_cast<uint8_t>(flags));
+    }
     /* 0x574510 (thiscall, no argument; ret 0): the body of the destructor: the stacks, the client list, the send target, the engine,
        the eight pointers, the two lists (their nodes are erased by 0x57C070 and 0x57BFD0), then the base's handler table. Its
        C++ exception frame (cleanup only) is not reproduced. */

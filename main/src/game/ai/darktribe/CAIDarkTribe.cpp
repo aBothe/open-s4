@@ -120,7 +120,7 @@ void CAIDarkTribe::EraseCell(uint32_t index)
  * virtual calls stay original. */
 uint32_t CAIDarkTribe::FindBuildCell()
 {
-    if (((uint8_t(CC_STDCALL *)(void *, uint32_t))VFUNC(this, 4))(this, 0x31) == 0)
+    if (!Slot4(0x31))
         return 0;
 
     const uint32_t packed = static_cast<uint32_t>(static_cast<int>(position));

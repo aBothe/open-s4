@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
+#include "WrapperTrace.hpp"
 
 /* hook thunk of game::map::CTiling::SetVtableOnly (0x0051F3F0) */
 void CC_CDECL S4R_CTiling_SetVtableOnly();
@@ -117,6 +118,33 @@ public:
     static constexpr uintptr_t kFlushPendingFlag = 0x008F3E08;
     /* 0x841D30: the sector slot block (AllocateSlot, FreeSlot, ResetBlockTable), see SectorSlots() */
     static constexpr uintptr_t kSectorSlots = 0x00841D30;
+    /* 0x86AD60 (six dwords): a second copy of the neighbour offsets (kNeighbourOffsets6), written by Setup from the same values
+       (dx + dy * W). No reader is found in this class; the name is by use. */
+    static constexpr uintptr_t kNeighbourOffsetCopy = 0x0086AD60;
+    /* 0x86AD7C (0x420 dwords): the block counters that BuildBlocks clears (name by use). The byte grid kBlockLevels starts 0x40 further. */
+    static constexpr uintptr_t kBlockCounters = 0x0086AD7C;
+    /* 0x86ADBC (one byte per block, 0x40 per block row): the block level bytes that BuildBlocks adds to. CAnimalManager::MapLevel
+       is the same address under another name (a guess from its use there). */
+    static constexpr uintptr_t kBlockLevels = 0x0086ADBC;
+    /* 0x8327A8 (0x840 dwords): cleared by RebuildBlockTables; it is the row above the owner bytes (kBlockOwnerBits - 0x80). */
+    static constexpr uintptr_t kBlockScratch = 0x008327A8;
+    /* 0x5F8134 (byte pairs, stride 4 per step): the signed dx (at 0x5F8134) and dy (at 0x5F8135) of the 720 probe steps of FindNeighbour */
+    static constexpr uintptr_t kProbeSteps = 0x005F8134;
+    /* 0x5F91B4 (six dwords): the six neighbour deltas of the walk queue (TileWalkQueue reads the same address as kMarkOffsets). */
+    static constexpr uintptr_t kWalkDeltas = 0x005F91B4;
+    /* 0x8348C8 (dword): the entry count that CTilingBlock::Publish leaves for each block (BuildBlocks reads it after Publish). Name by use. */
+    static constexpr uintptr_t kLastBlockEntries = 0x008348C8;
+    /* 0x9A40F4 (dword): the tag that InitRecords stores (its argument). Name by use. */
+    static constexpr uintptr_t kInitTag = 0x009A40F4;
+    /* 0x8F3E04 and 0x83DB28 (dwords): cleared by InitRecords; no other use is found in the rebuild. Names by use. */
+    static constexpr uintptr_t kInitWordA = 0x008F3E04;
+    static constexpr uintptr_t kInitWordB = 0x0083DB28;
+    /* 0x9041C4 (dword): set to 9 by InitRecords (the head record id). 0x9A40D8 (dword): set to 0x7FFF by InitRecords (the end sentinel). */
+    static constexpr uintptr_t kInitHeadIndex = 0x009041C4;
+    static constexpr uintptr_t kInitEndSentinel = 0x009A40D8;
+    /* 0x9041B0 and 0x9A40EC (dwords): cleared by RebuildFreeList; no other use is found in the rebuild. Names by use. */
+    static constexpr uintptr_t kFreeListSpareA = 0x009041B0;
+    static constexpr uintptr_t kFreeListSpareB = 0x009A40EC;
 
     /* 0x849D34 (dword per sector id): the number of cells of each sector. CountSectors adds one per cell with that sector. */
     static constexpr uintptr_t kSectorCells = 0x00849D34;
@@ -169,6 +197,36 @@ public:
     static void *SectorSlots() { return reinterpret_cast<void *>(static_cast<uintptr_t>(kSectorSlots)); }
     /* the tile record index in entry i of the record list (count RecordCount(), entries from 0x904078; n + 1 entries) */
     static uint32_t &RecordListAt(uintptr_t i) { return GAME_VAR(uint32_t, kRecordList + 4u * i); }
+    /* the copy of the neighbour offsets at 0x86AD60 (kNeighbourOffsetCopy), k = 0 .. 5; Setup writes it (name by use) */
+    static int32_t &NeighbourOffsetCopy(uint32_t k) { return GAME_VAR(int32_t, kNeighbourOffsetCopy + 4u * k); }
+    /* the six neighbour offsets of UpdateEdgeFlag (0x9040D8 + 4k): k = 0 is -1 - W, 1 is -W, 2 is -1, 3 is 1, 4 is W, 5 is W + 1 */
+    static int32_t &EdgeNeighbourOffset(uint32_t k) { return GAME_VAR(int32_t, kEdgeNeighbourOffsets + 4u * k); }
+    /* the block counter i (0x86AD7C + 4i, i below 0x420), cleared by BuildBlocks (name by use) */
+    static int32_t &BlockCounter(uint32_t i) { return GAME_VAR(int32_t, kBlockCounters + 4u * i); }
+    /* the block level byte at 0x86ADBC + offset (offset = 0x40 per block row + one per block; name by use) */
+    static uint8_t &BlockLevelByte(uint32_t offset) { return GAME_VAR(uint8_t, kBlockLevels + offset); }
+    /* the scratch dword i at 0x8327A8 + 4i (i below 0x840), cleared by RebuildBlockTables */
+    static uint32_t &BlockScratch(uint32_t i) { return GAME_VAR(uint32_t, kBlockScratch + 4u * i); }
+    /* the signed dx and dy of probe step i (0x5F8134 + 4i and 0x5F8135 + 4i), read by FindNeighbour */
+    static uint8_t &ProbeStepDx(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 4u * i); }
+    static uint8_t &ProbeStepDy(uint32_t i) { return GAME_VAR(uint8_t, kProbeSteps + 1u + 4u * i); }
+    /* the delta k (0x5F91B4 + 4k) of the six walk neighbours (read only) */
+    static int32_t WalkDelta(uint32_t k) { return GAME_VAR(int32_t, kWalkDeltas + 4u * k); }
+    /* the position delta i (0x5F7FC8 + 4i, see kDeltaTable) (read only) */
+    static uint32_t DeltaAt(uint32_t i) { return GAME_VAR(uint32_t, kDeltaTable + 4u * i); }
+    /* the entry count left by Publish for the last block (0x8348C8); BuildBlocks adds it to the block total */
+    static int32_t &LastBlockEntries() { return GAME_VAR(int32_t, kLastBlockEntries); }
+    /* the tag InitRecords stores (0x9A40F4) */
+    static uint32_t &InitTag() { return GAME_VAR(uint32_t, kInitTag); }
+    /* the words InitRecords clears (0x8F3E04, 0x83DB28; names by use) */
+    static uint32_t &InitWordA() { return GAME_VAR(uint32_t, kInitWordA); }
+    static uint32_t &InitWordB() { return GAME_VAR(uint32_t, kInitWordB); }
+    /* the head index 9 (0x9041C4) and the end sentinel 0x7FFF (0x9A40D8) that InitRecords stores */
+    static uint32_t &InitHeadIndex() { return GAME_VAR(uint32_t, kInitHeadIndex); }
+    static uint32_t &InitEndSentinel() { return GAME_VAR(uint32_t, kInitEndSentinel); }
+    /* the two words RebuildFreeList clears (0x9041B0, 0x9A40EC; names by use) */
+    static uint32_t &FreeListSpareA() { return GAME_VAR(uint32_t, kFreeListSpareA); }
+    static uint32_t &FreeListSpareB() { return GAME_VAR(uint32_t, kFreeListSpareB); }
 
     /* 0x522DA0 (thiscall, one argument, ret 4; vtable slot 9): the int32 at the table 0x849D34 indexed by the argument,
        not below 0 (the table is not named yet) */
@@ -369,23 +427,33 @@ public:
     /* 0x522660 (thiscall, no arguments; ret 0; vtable slot 1): when the flag at 0x9A40F8 is set, clears it, calls slot 3 of the
        fog object (CFogging::Current), CShipRegistry::CleanUp, clears the table pointers at 0x9A4124 and 0x9A4128 and the
        five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
-    static void ResetTables();
+    __attribute__((noinline)) static void ResetTables();
 
     /* vtable slot 1 (ResetTables; thiscall, no arguments; ret 0) */
-    void CallResetTables() { reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this); }
+    void CallResetTables() /* vtable slot 1: the only body of the slot */
+    {
+        S4R_COUNT_WRAPPER(CTiling_ResetTables);
+        if (S4R_WRAPPER_VIRTUAL(CTiling_ResetTables))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 1))(this);
+        else
+            ResetTables();
+    }
 
     /* 0x5225B0 (thiscall, seven stack arguments; ret 0x1C; vtable slot 0): calls slot 1 of this (ResetTables), Setup with the
        width, cells, flags and extra; stores table124 at 0x9A4124 and table128 at 0x9A4128 and sets the flag byte of each cell of
        the width x width grid that has the byte at 4*i+1 of 0x9A413C at most 8 (the flag bit 1 at 0x9A4140 + i); SetBorderFlags;
        slot 2 of the fog object with (cells, extra); CShipRegistry::Begin(table128); BuildBlocks; the original 0x520720; the
        sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
-    void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
+    __attribute__((noinline)) void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
 
     /* vtable slot 0 (Init; thiscall, seven stack arguments; ret 0x1C) */
     void CallInit(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
     {
-        reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, void *, void *, void *, void *, void *, uint32_t)>(VFUNC(this, 0))(
-            this, width, cells, flags, table124, table128, extra, sectorFlag);
+        S4R_COUNT_WRAPPER(CTiling_Init);
+        if (S4R_WRAPPER_VIRTUAL(CTiling_Init))
+            reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, void *, void *, void *, void *, void *, uint32_t)>(VFUNC(this, 0))(this, width, cells, flags, table124, table128, extra, sectorFlag);
+        else
+            Init(width, cells, flags, table124, table128, extra, sectorFlag);
     }
 
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC. The statistic divides by it and

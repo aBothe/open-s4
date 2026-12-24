@@ -11,6 +11,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/tasks/CEntityTask.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "WrapperTrace.hpp"
 
 /* ISettlerRole.cpp */
 
@@ -147,7 +148,13 @@ public:
     /* virtual slot 4 (BaseStepBody, the base step 0x458F20; thiscall, one argument: the settler; ret 4). The body is
        rebuilt as BaseStep; the wrapper keeps the slot's name. */
     void CallBaseStepBody(game::simulation::ObjectBase *settler)
-    { BaseStep(settler); }
+    {
+        S4R_COUNT_WRAPPER(ISettlerRole_BaseStepBody);
+        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_BaseStepBody))
+            reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *)>(VFUNC(this, 4))(this, settler);
+        else
+            BaseStep(settler);
+    }
 
     /* virtual slot 20 (SetByKind, ISelectableSettlerRole::SetByKind 0x459410; thiscall, two arguments: the kind, the value;
        ret 8). Named Call<Name> because the selectable roles have a rebuilt body of that name. */
@@ -277,7 +284,7 @@ public:
        its bits: 0x20 runs slot 9, 0x40 slot 16 with -1; a low nibble of 6 or more registers the settler (1); otherwise the
        settler's step byte +0x45 is set to 0xFF and the duration (+0x06) is 9, or 8 / 7 by the cell flag for the walk jobs 1
        and 0x3C, and the settler is registered with it. */
-    void BaseStep(game::simulation::ObjectBase *settler);
+    __attribute__((noinline)) void BaseStep(game::simulation::ObjectBase *settler);
 
     /* 0x459880 (static: the settler is the one stack argument, ecx is not read; ret 4): the settler's goal check 0x454550
        (thiscall on the settler, no arguments, ret 0; a MovingEntity function, not rebuilt). Returns its eax in full; the

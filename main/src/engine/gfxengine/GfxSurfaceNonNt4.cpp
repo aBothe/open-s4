@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
 #include "engine/gfxengine/DdBltFx.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 
 namespace engine::gfxengine {
 
@@ -21,27 +22,12 @@ namespace {
 constexpr uint32_t kDdErrWasStillDrawing = 0x8876021Cu;
 constexpr uint32_t kDdErrSurfaceBusy = 0x887601AEu;
 constexpr uint32_t kBltAsyncColorFill = 0x600;
-constexpr uintptr_t kFillFx = 0x18C40890;          /* the DDBLTFX used when a fill has none */
-constexpr uintptr_t kDescNonNt4 = 0x18C407A8;      /* the DDSURFACEDESC2 of GetSize and Lock */
-constexpr uintptr_t kDescNt4 = 0x18C40824;         /* the DDSURFACEDESC2 of the NT4 CreateSurface */
+/* the two packed solid-fill DDBLTFX objects (addresses as in GfxSurface.cpp; the names are by use, their meaning is not deduced) */
 constexpr uintptr_t kFillDdBltFxA = 0x18C3B730;
 constexpr uintptr_t kFillDdBltFxB = 0x18C3B6C8;
 
-/* DDSURFACEDESC2 offsets */
-constexpr uintptr_t kDescFlags = 0x04;
-constexpr uintptr_t kDescHeight = 0x08;
-constexpr uintptr_t kDescWidth = 0x0C;
-constexpr uintptr_t kDescPitch = 0x10;
-constexpr uintptr_t kDescBackBuffers = 0x14;
-constexpr uintptr_t kDescSurface = 0x24;
-constexpr uintptr_t kDescPfFlags = 0x4C;
-constexpr uintptr_t kDescPfFourCC = 0x50;
-constexpr uintptr_t kDescPfBitCount = 0x54;
-constexpr uintptr_t kDescPfRMask = 0x58;
-constexpr uintptr_t kDescPfGMask = 0x5C;
-constexpr uintptr_t kDescPfBMask = 0x60;
-constexpr uintptr_t kDescPfAMask = 0x64;
-constexpr uintptr_t kDescCaps = 0x68;
+/* the DDSURFACEDESC2 of GetSize and Lock (0x18C407A8) is GfxSurfaceDescPair::StaticDesc7(); the NT4 CreateSurface writes
+   GfxSurfaceDescPair::StaticSurfaceDesc() (0x18C40824). Their fields are the Desc7 members. */
 
 constexpr uint32_t kDdsdCaps = 0x1;
 constexpr uint32_t kDdpfRgb = 0x40;
@@ -179,9 +165,9 @@ uint32_t GfxSurfaceNonNt4::GetPixelFormat(GfxSurfaceNonNt4 *self, uint8_t *is555
     void *s = self->surface4;
     uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *))Slot(s, 0x54))(s, pf);
     /* the green mask (pf +0x14) of a 555 format is 0x3E0 */
-    uint32_t eax = (hr & 0xFFFFFF00u) | (pf[5] == 0x3E0 ? 1u : 0u);
-    *is555 = (uint8_t)eax;
-    reinterpret_cast<DdBltFx *>(kFillFx)->SetFillColor(0, 0, 0, static_cast<uint8_t>(eax));
+    uint32_t packedIs555 = (hr & 0xFFFFFF00u) | (pf[5] == 0x3E0 ? 1u : 0u);
+    *is555 = (uint8_t)packedIs555;
+    DdBltFx::StaticFill().SetFillColor(0, 0, 0, static_cast<uint8_t>(packedIs555));
     reinterpret_cast<DdBltFx *>(kFillDdBltFxA)->SetFillColor4444(0, 0, 0, 0);
     reinterpret_cast<DdBltFx *>(kFillDdBltFxB)->SetFillColor4444(0, 0xFF, 0, 0xFF);
     return hr;
@@ -200,15 +186,15 @@ uint32_t GfxSurfaceNonNt4::GetBitDepth(GfxSurfaceNonNt4 *self, uint32_t *bits)
 uint32_t GfxSurfaceNonNt4::GetSize(GfxSurfaceNonNt4 *self, uint32_t *width, uint32_t *height)
 {
     void *s = self->surface4;
-    uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *))Slot(s, 0x58))(s, (void *)kDescNonNt4);
-    *width = GAME_VAR(uint32_t, kDescNonNt4 + kDescWidth);
-    *height = GAME_VAR(uint32_t, kDescNonNt4 + kDescHeight);
+    uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *))Slot(s, 0x58))(s, &GfxSurfaceDescPair::StaticDesc7());
+    *width = GfxSurfaceDescPair::StaticDesc7().width;
+    *height = GfxSurfaceDescPair::StaticDesc7().height;
     return hr;
 }
 
 uint32_t GfxSurfaceNonNt4::ColorFill(GfxSurfaceNonNt4 *self, void *fx)
 {
-    void *bltFx = fx != NULL ? fx : (void *)kFillFx;
+    void *bltFx = fx != NULL ? fx : static_cast<void *>(&DdBltFx::StaticFill());
     for (;;) {
         void *s = self->surface4;
         uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *, void *, uint32_t, void *))Slot(s, 0x14))(
@@ -222,7 +208,7 @@ uint32_t GfxSurfaceNonNt4::FillRect(GfxSurfaceNonNt4 *self, int32_t left, int32_
                                     void *fx)
 {
     RECT rect = {left, top, right, bottom};
-    void *bltFx = fx != NULL ? fx : (void *)kFillFx;
+    void *bltFx = fx != NULL ? fx : static_cast<void *>(&DdBltFx::StaticFill());
     for (;;) {
         void *s = self->surface4;
         uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *, void *, uint32_t, void *))Slot(s, 0x14))(
@@ -255,12 +241,12 @@ uint32_t GfxSurfaceNonNt4::Lock(GfxSurfaceNonNt4 *self, uint32_t *pitch, void **
     for (;;) {
         void *s = self->surface4;
         hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *, uint32_t, void *))Slot(s, 0x64))(
-            s, NULL, (void *)kDescNonNt4, 1 /* DDLOCK_WAIT */, NULL);
+            s, NULL, &GfxSurfaceDescPair::StaticDesc7(), 1 /* DDLOCK_WAIT */, NULL);
         if (!IsBusy(hr))
             break;
     }
-    *pitch = GAME_VAR(uint32_t, kDescNonNt4 + kDescPitch);
-    *bits = (void *)GAME_VAR(uintptr_t, kDescNonNt4 + kDescSurface);
+    *pitch = GfxSurfaceDescPair::StaticDesc7().pitch;
+    *bits = reinterpret_cast<void *>(static_cast<uintptr_t>(GfxSurfaceDescPair::StaticDesc7().surface));
     return hr;
 }
 
@@ -295,56 +281,57 @@ uint32_t GfxSurfaceNonNt4::CreateSurface(GfxSurfaceNonNt4 *self, void *ddObj, ui
                                          uint32_t pixelFormatKind, uint8_t isPrimary, uint8_t wantsFlipChain,
                                          uint8_t wantsBackBuffer)
 {
-    GAME_VAR(uint32_t, kDescNt4 + kDescFlags) = kDdsdCaps;
+    GfxSurfaceDescPair::Desc7 &desc = GfxSurfaceDescPair::StaticSurfaceDesc();
+    desc.flags = kDdsdCaps;
     if (isPrimary) {
-        GAME_VAR(uint32_t, kDescNt4 + kDescCaps) = kDdscapsPrimary;
+        desc.caps = kDdscapsPrimary;
         if (wantsBackBuffer) {
-            GAME_VAR(uint32_t, kDescNt4 + kDescCaps) = 0x4218; /* VIDEOMEMORY | PRIMARYSURFACE | FLIP | COMPLEX */
-            GAME_VAR(uint32_t, kDescNt4 + kDescFlags) = 0x21;  /* CAPS | BACKBUFFERCOUNT */
-            GAME_VAR(uint32_t, kDescNt4 + kDescBackBuffers) = 1;
+            desc.caps = 0x4218; /* VIDEOMEMORY | PRIMARYSURFACE | FLIP | COMPLEX */
+            desc.flags = 0x21;  /* CAPS | BACKBUFFERCOUNT */
+            desc.backBufferCount = 1;
         }
     } else {
-        GAME_VAR(uint32_t, kDescNt4 + kDescWidth) = width;
-        GAME_VAR(uint32_t, kDescNt4 + kDescFlags) = 0x1007; /* CAPS | HEIGHT | WIDTH | PIXELFORMAT */
-        GAME_VAR(uint32_t, kDescNt4 + kDescHeight) = height;
-        GAME_VAR(uint32_t, kDescNt4 + kDescPfFlags) = kDdpfRgb;
-        GAME_VAR(uint32_t, kDescNt4 + kDescPfFourCC) = 0;
-        GAME_VAR(uint32_t, kDescNt4 + kDescPfBitCount) = 0x10;
+        desc.width = width;
+        desc.flags = 0x1007; /* CAPS | HEIGHT | WIDTH | PIXELFORMAT */
+        desc.height = height;
+        desc.formatFlags = kDdpfRgb;
+        desc.fourCC = 0;
+        desc.bitCount = 0x10;
         if (pixelFormatKind == 1) {
-            GAME_VAR(uint32_t, kDescNt4 + kDescPfRMask) = 0x7C00; /* 555 */
-            GAME_VAR(uint32_t, kDescNt4 + kDescPfGMask) = 0x3E0;
+            desc.redMask = 0x7C00; /* 555 */
+            desc.greenMask = 0x3E0;
         } else {
-            GAME_VAR(uint32_t, kDescNt4 + kDescPfRMask) = 0xF800; /* 565 */
-            GAME_VAR(uint32_t, kDescNt4 + kDescPfGMask) = 0x7E0;
+            desc.redMask = 0xF800; /* 565 */
+            desc.greenMask = 0x7E0;
         }
-        GAME_VAR(uint32_t, kDescNt4 + kDescPfBMask) = 0x1F;
-        GAME_VAR(uint32_t, kDescNt4 + kDescPfAMask) = 0;
-        uint32_t caps;
+        desc.blueMask = 0x1F;
+        desc.alphaMask = 0;
+        uint32_t surfaceCaps;
         if (isTexture) {
             if (pixelFormatKind == 2) {
-                GAME_VAR(uint32_t, kDescNt4 + kDescPfRMask) = 0xF00; /* 4444 */
-                GAME_VAR(uint32_t, kDescNt4 + kDescPfGMask) = 0xF0;
-                GAME_VAR(uint32_t, kDescNt4 + kDescPfBMask) = 0xF;
-                GAME_VAR(uint32_t, kDescNt4 + kDescPfAMask) = 0xF000;
-                GAME_VAR(uint32_t, kDescNt4 + kDescPfFlags) = kDdpfRgb | kDdpfAlphaPixels;
+                desc.redMask = 0xF00; /* 4444 */
+                desc.greenMask = 0xF0;
+                desc.blueMask = 0xF;
+                desc.alphaMask = 0xF000;
+                desc.formatFlags = kDdpfRgb | kDdpfAlphaPixels;
             }
-            caps = kDdscapsTexture;
+            surfaceCaps = kDdscapsTexture;
         } else {
-            caps = kDdscapsOffscreenPlain;
+            surfaceCaps = kDdscapsOffscreenPlain;
         }
-        caps |= useVideoMemory ? kDdscapsVideoMemory : kDdscapsSystemMemory;
+        surfaceCaps |= useVideoMemory ? kDdscapsVideoMemory : kDdscapsSystemMemory;
         if (wants3DDevice && !isTexture)
-            caps |= kDdscaps3DDevice;
+            surfaceCaps |= kDdscaps3DDevice;
         if (wantsFlipChain && wantsBackBuffer) {
-            caps |= 0x4018; /* VIDEOMEMORY | FLIP | COMPLEX | BACKBUFFER */
-            GAME_VAR(uint32_t, kDescNt4 + kDescFlags) = 0x1027;
-            GAME_VAR(uint32_t, kDescNt4 + kDescBackBuffers) = 1;
+            surfaceCaps |= 0x4018; /* VIDEOMEMORY | FLIP | COMPLEX | BACKBUFFER */
+            desc.flags = 0x1027;
+            desc.backBufferCount = 1;
         }
-        GAME_VAR(uint32_t, kDescNt4 + kDescCaps) = caps;
+        desc.caps = surfaceCaps;
     }
     /* IDirectDraw::CreateSurface(desc, &wrapped8, NULL) through slot 0x18 of the DirectDraw object */
     return ((uint32_t(CC_STDCALL *)(void *, void *, void *, void *))Slot(ddObj, 0x18))(
-        ddObj, (void *)kDescNt4, &self->wrapped8, NULL);
+        ddObj, &desc, &self->wrapped8, NULL);
 }
 
 void *GfxSurfaceNonNt4::GetWrapped(GfxSurfaceNonNt4 *self)
