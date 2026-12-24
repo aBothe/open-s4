@@ -29,6 +29,9 @@
 #include "engine/gfxengine/SoftwareRenderInit.hpp"
 #include "engine/gfxengine/StaticGuiSurfaces.hpp"
 #include "engine/gfxengine/TexturePageLoader.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
+#include "engine/gfxengine/HeightLiftTable.hpp"
+#include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 
 namespace engine::gfxengine {
 
@@ -36,14 +39,14 @@ namespace {
 
 /* the functions of the render setup that are still original */
 struct OriginalRenderSetup {
-    static void InitHardwareStep() { ((void(CC_CDECL *)())0x18C119D0)(); }        /* 0x18C119D0, cdecl */
-    static void ResetRenderState() { ((void(CC_CDECL *)())0x18C06D30)(); }        /* 0x18C06D30, cdecl */
+    static void InitHardwareStep() { MiniMap::UpdateViewFrameSize(); }           /* 0x18C119D0 (rebuilt) */
+    static void ResetRenderState() { HeightLiftTable::FillMain(); }              /* 0x18C06D30 (rebuilt) */
     static void SetRenderWindow(IGfxEngine *self, int a, int b)                   /* 0x18C0F9A0, stdcall, 3 args */
     { ((void(CC_STDCALL *)(IGfxEngine *, int, int))0x18C0F9A0)(self, a, b); }
-    static void SetCameraTriangle(IGfxEngine *self, int value)                    /* 0x18C07E00, stdcall, 2 args */
-    { ((void(CC_STDCALL *)(IGfxEngine *, int))0x18C07E00)(self, value); }
-    static bool InitHardware(GfxDevice *dev)                                      /* 0x18C0DEA0, thiscall */
-    { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0DEA0)(dev); }
+    static void SetCameraTriangle(IGfxEngine *self, int value)                    /* 0x18C07E00 (rebuilt) */
+    { RebuiltGfxEngine::From(self)->SetCameraTriangleSize(value); }
+    static bool InitHardware(GfxDevice *dev)                                      /* 0x18C0DEA0 (rebuilt) */
+    { return engine::gfxengine::InitHardware(dev); }
     static bool CreateRenderDevice(GfxDevice *dev)                                /* 0x18C0D140, thiscall -> bool */
     { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0D140)(dev); }
 };

@@ -218,7 +218,7 @@ int CC_CDECL S4R_LuaCall4B7760(void)
     const int second = IntArg(holder, 2);
     int result = second;
     if ((uint32_t)(first - 1) < GAME_VAR(uint32_t, 0x007D207C) && second > 0)
-        result = ((int (CC_CDECL *)(int, int))0x004B7760)(first, second);
+        result = static_cast<int>(game::statistics::CStatistic::AddToValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
 
@@ -230,7 +230,7 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
     const int second = IntArg(holder, 2);
     int result = second;
     if ((uint32_t)(first - 1) < GAME_VAR(uint32_t, 0x007D207C) && second > 0)
-        result = ((int (CC_CDECL *)(int, int))0x004B77A0)(first, second);
+        result = static_cast<int>(game::statistics::CStatistic::SubtractFromValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
 

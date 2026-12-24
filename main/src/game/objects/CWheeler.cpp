@@ -12,6 +12,8 @@
 #include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
 #include "game/objects/CVehicle.hpp"
+#include "game/objects/CCart.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
@@ -97,8 +99,8 @@ game::simulation::CWheeler *game::simulation::CWheeler::ConstructCreated(int32_t
     fieldAC = 0;
     if (id >= 0) {
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(this->pos));
-        ((void(CC_THISCALL *)(void *, uint32_t))0x0046E530)(this, pos);
-        ((void(CC_CDECL *)(void *))0x00526010)(this);
+        S4R_CCart_MarkCellAndNeighbours(reinterpret_cast<game::simulation::CCart *>(this), pos);
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this));
     } else {
         RemoveFlag(ObjectFlags::Visible);
         AddFlag(ObjectFlags::Held);

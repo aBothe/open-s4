@@ -17,8 +17,6 @@
 
 /* game globals and original functions */
 #define CASTLE_KIND          0xF                                     /* the castle's kind number (slot 28) */
-#define CASTLE_MILITARY_SLOT6  0x00432270                            /* CMilitaryBuildingRole slot 6 (thiscall, one argument; ret 4) */
-#define CASTLE_MILITARY_SLOT27 0x00433120                            /* CMilitaryBuildingRole slot 27 (thiscall, one argument; ret 4) */
 #define CASTLE_PERCENT_FULL  100                                     /* the value Slot6 writes to the four percent bytes */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
@@ -91,7 +89,7 @@ void game::roles::buildings::CCastleRole::StepAndDraw(game::simulation::CBuildin
 void CCastleRole::Slot6(game::simulation::ObjectBase *obj)
 {
     /* the military role's slot 6 runs first (the original calls it with this in ECX) */
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))CASTLE_MILITARY_SLOT6)(this, obj);
+    S4R_CMilitaryBuildingRole_Slot6(reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this), obj);
     percent1B9 = CASTLE_PERCENT_FULL;
     percent1BB = CASTLE_PERCENT_FULL;
     percent1BD = CASTLE_PERCENT_FULL;
@@ -101,7 +99,7 @@ void CCastleRole::Slot6(game::simulation::ObjectBase *obj)
 /* 0x42DA80 (thiscall, one argument: n; ret 4; returns the military role's slot 27) */
 int CCastleRole::Slot27(int n)
 {
-    int result = ((int (CC_THISCALL *)(void *, int))CASTLE_MILITARY_SLOT27)(this, n);
+    int result = S4R_CMilitaryBuildingRole_Slot27(reinterpret_cast<game::roles::buildings::CMilitaryBuildingRole *>(this), n);
     S4R_NO_TAIL_JUMP();   /* no tail jump: the thunk must end in its own ret 4 */
     return result;
 }

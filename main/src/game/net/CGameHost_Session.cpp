@@ -407,7 +407,7 @@ bool CGameHost::StartGameStep()
     ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, clients->first->address);
     game::CGameSettings *const settings = game::CGameSettings::Current();
     if (settings) {
-        ((void(CC_THISCALL *)(void *))0x004EDF10)(settings);
+        S4R_CGameSettings_dtor(settings);
         game_delete(settings);
     }
     game::CGameSettings::Current() = NULL;

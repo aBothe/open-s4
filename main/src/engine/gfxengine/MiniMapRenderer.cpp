@@ -11,6 +11,7 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/HicolColour.hpp"
+#include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include <string.h>
 
 namespace engine::gfxengine {
@@ -110,9 +111,9 @@ inline uint32_t UnlockMiniMap()
     return reinterpret_cast<SurfaceUnlockFn>((*reinterpret_cast<void *const *const *>(surface))[8])(surface);
 }
 
-/* 0x18C06B60 at its address (static stdcall, ret 0xC) */
+/* 0x18C06B60 (rebuilt: RebuiltGfxEngine::ConvertRgbToHicol, static stdcall, ret 0xC) */
 inline uint16_t ToPixel(const MiniMapRenderer::Colour &c)
-{ return ((uint16_t(CC_STDCALL *)(int, int, int))0x18C06B60)(c.red, c.green, c.blue); }
+{ return RebuiltGfxEngine::ConvertRgbToHicol(c.red, c.green, c.blue); }
 
 inline const uint8_t *CellAt(int32_t index)
 { return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(LayerCells() + static_cast<uint32_t>(index) * 4u)); }

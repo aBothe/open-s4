@@ -10,10 +10,10 @@ namespace {
 
 using List = msvc6::DequeRecord<uint16_t>;
 
-/* 0x476E40 (thiscall, no arguments; ret 0; not rebuilt): the elements of one deque are popped and its blocks freed */
+/* 0x476E40 (thiscall, no arguments; ret 0; S4R_DequeRecordDrain): the elements of one deque are popped and its blocks freed */
 void ClearList(List *list)
 {
-    reinterpret_cast<void (CC_THISCALL *)(List *)>(0x00476E40)(list);
+    S4R_DequeRecordDrain(list);
 }
 
 void ClearRange(List *first, List *last)

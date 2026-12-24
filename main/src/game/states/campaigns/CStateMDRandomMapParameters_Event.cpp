@@ -51,8 +51,6 @@ using msvc6::MsvcWString;
 
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
-#define ADDR_MAP_GEN_AI          0x004D3160   /* cdecl, no arguments: the AI level (0x7B8DF8) */
-#define ADDR_MAP_GEN_ADDRESS     0x004D3170   /* thiscall (the net game), no arguments: the host address */
 #define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
 #define ADDR_CALLBACK_CD         0x004CD040   /* the state queued after the start (flag 1) */
 #define ADDR_CALLBACK_BACK       0x004D18F0   /* the state queued by Back (flag = the screen's flag) */
@@ -323,8 +321,8 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     name.res = 0;
     /* g_pObj_65D6D0 slot 10 (0x4DB520): the name and the block */
     ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(::game::states::menus::CStateEndStatistic::Obj65D6D0(), 10))(::game::states::menus::CStateEndStatistic::Obj65D6D0(), &name, &CStateMDRandomMapParameters::Block());
-    int aiLevel = ((int (CC_CDECL *)(void))ADDR_MAP_GEN_AI)();   /* 0x4DB53A */
-    int address = ((int (CC_THISCALL *)(void *))ADDR_MAP_GEN_ADDRESS)(::game::net::CNetGame::Current());   /* 0x4DB549 */
+    int aiLevel = S4R_CGameHost_AILevel();   /* 0x4DB53A */
+    int address = static_cast<int>(S4R_CNetGame_HostAddress(::game::net::CNetGame::Current()));   /* 0x4DB549 */
     int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
     MsvcString copy;
     MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */

@@ -130,7 +130,6 @@ const uint32_t kSlot16Argument2 = 0x0F;
    and the object as the stack argument; then the helper at 0x4B9610 (slot 71) or 0x4B9660 (slot 72), thiscall on the global object at
    0x795938 with the result as its one stack argument */
 const uint32_t kObjectVtableSlot80 = 0x00000080;
-const uint32_t kSlot71Helper = 0x004B9610;
 const uint32_t kSlot72Helper = 0x004B9660;
 /* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
    global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
@@ -413,8 +412,8 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
     void *vptr = *reinterpret_cast<void *const *>(object);
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
     const int32_t value = reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(vptr, object);
-    const int32_t result = reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t, uint32_t, uint32_t)>(0x00427610)(
-        &game::buildings::CBuildingLists::Instance(), x, y, value, player, 0);
+    /* the stack order of the original (x, y, value, player, mode): the member's parameter names player and kind are swapped against it */
+    const int32_t result = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(x), static_cast<int>(y), static_cast<int>(value), static_cast<int>(player), 0);
     return result > 0;
 }
 
@@ -1022,7 +1021,7 @@ uint8_t CEcoManager::Slot76(SectorTarget *target, uint32_t id)
     const game::simulation::CBuilding *object = KindEightObject(id);
     if (object == 0 || object->HasFlag(ObjectFlags::OutOfAction))
         return 0;
-    const uint32_t sector = reinterpret_cast<uint32_t(CC_THISCALL *)(const void *)>(kObjectSectorHelper)(object);
+    const uint32_t sector = object->CellRecordHighWord();
     return sector == target->sector ? 1 : 0;
 }
 
@@ -1261,8 +1260,7 @@ uint32_t CEcoManager::Slot71(void *object)
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
     const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
-    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
-    return reinterpret_cast<Helper>(kSlot71Helper)(&game::statistics::CStatistic::Instance(), result);
+    return game::statistics::CStatistic::Instance().PlayerWord8(result);
 }
 
 uint32_t CEcoManager::Slot72(void *object)
@@ -1948,8 +1946,7 @@ uint32_t CEcoManager::SetByte1EOfIndexedEntry(int32_t value)
 uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
 {
     const uint32_t current = Word20OfIndexedEntry();
-    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t, int32_t)>(kEntrySetWord20)(
-        const_cast<CEcoSector *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
+    return static_cast<uint32_t>(const_cast<CEcoSector *>(IndexedEntry())->StepMode(1, value - static_cast<int32_t>(current)));
 }
 
 /* 0x4F87A0 (slot 12, ret 0xC): the cell at (x, y) is index width * y + x (unsigned) of the word grid whose pointer is at 0x681E08;
@@ -1961,7 +1958,7 @@ uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
     const uint32_t id = grid[index];
     if (id == 0)
         return 0;
-    return reinterpret_cast<uint32_t (CC_CDECL *)(uint32_t)>(kObjectOfId)(id);
+    return game::simulation::CObjectList::KindEightIdOrZero(id);
 }
 
 /* 0x4F87E0 (slot 13, ret 0x10): the object table entry for id; when the object exists, its byte +0x0A is 8 and dword +0x14 has

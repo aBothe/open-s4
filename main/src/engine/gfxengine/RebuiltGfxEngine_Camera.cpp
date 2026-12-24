@@ -29,16 +29,17 @@
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/TerrainCells.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
 
 /* the original helpers (conventions from the prologues and from the callers' stack cleanup) */
-inline void SetupStep()                                                             /* 0x18C119D0, cdecl, no arguments */
-{ ((void(CC_CDECL *)())0x18C119D0)(); }
-inline void RefreshStep()                                                           /* 0x18C11720, cdecl, no arguments */
-{ ((void(CC_CDECL *)())0x18C11720)(); }
+inline void SetupStep()                                                             /* 0x18C119D0: MiniMap::UpdateViewFrameSize */
+{ MiniMap::UpdateViewFrameSize(); }
+inline void RefreshStep()                                                           /* 0x18C11720: MiniMap::DrawViewFrame */
+{ MiniMap::DrawViewFrame(); }
 
 /* the bits of a float, as the original copies it (a dword move) */
 inline uint32_t FloatBits(float value) { return *reinterpret_cast<uint32_t *>(&value); }

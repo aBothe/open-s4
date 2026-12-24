@@ -33,11 +33,10 @@ bool IsBusy(uint32_t hr)
     return hr == kDdErrWasStillDrawing || hr == kDdErrSurfaceBusy;
 }
 
-/* 0x18C03410 (not rebuilt): thiscall, four ints, ret 0x10: packs them into the fill colour of the DDBLTFX at ecx */
+/* 0x18C03410 (DdBltFx::SetFillColor4444): thiscall, four ints, ret 0x10: packs them into the fill colour of the DDBLTFX */
 uint32_t PackFillColour(uintptr_t fx, int32_t a, int32_t b, int32_t c, int32_t d)
 {
-    return ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))0x18C03410)(
-        reinterpret_cast<void *>(fx), a, b, c, d);
+    return reinterpret_cast<DdBltFx *>(fx)->SetFillColor4444(a, b, c, d);
 }
 
 } /* namespace */

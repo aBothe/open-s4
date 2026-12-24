@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
+#include "engine/gfxengine/DdBltFx.hpp"
 
 namespace engine::gfxengine {
 
@@ -23,8 +24,6 @@ constexpr uint32_t kBltAsyncColorFill = 0x600;
 constexpr uintptr_t kFillFx = 0x18C40890;          /* the DDBLTFX used when a fill has none */
 constexpr uintptr_t kDescNonNt4 = 0x18C407A8;      /* the DDSURFACEDESC2 of GetSize and Lock */
 constexpr uintptr_t kDescNt4 = 0x18C40824;         /* the DDSURFACEDESC2 of the NT4 CreateSurface */
-constexpr uintptr_t kFillPacker555 = 0x18C03350;   /* DdBltFx::SetFillColor (thiscall, ret 0x10), not rebuilt here */
-constexpr uintptr_t kFillPacker4444 = 0x18C03410;  /* DdBltFx::SetFillColor4444 (thiscall, ret 0x10) */
 constexpr uintptr_t kFillDdBltFxA = 0x18C3B730;
 constexpr uintptr_t kFillDdBltFxB = 0x18C3B6C8;
 
@@ -182,12 +181,9 @@ uint32_t GfxSurfaceNonNt4::GetPixelFormat(GfxSurfaceNonNt4 *self, uint8_t *is555
     /* the green mask (pf +0x14) of a 555 format is 0x3E0 */
     uint32_t eax = (hr & 0xFFFFFF00u) | (pf[5] == 0x3E0 ? 1u : 0u);
     *is555 = (uint8_t)eax;
-    ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))kFillPacker555)(
-        reinterpret_cast<void *>(kFillFx), 0, 0, 0, (int32_t)eax);
-    ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))kFillPacker4444)(
-        reinterpret_cast<void *>(kFillDdBltFxA), 0, 0, 0, 0);
-    ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t))kFillPacker4444)(
-        reinterpret_cast<void *>(kFillDdBltFxB), 0, 0xFF, 0, 0xFF);
+    reinterpret_cast<DdBltFx *>(kFillFx)->SetFillColor(0, 0, 0, static_cast<uint8_t>(eax));
+    reinterpret_cast<DdBltFx *>(kFillDdBltFxA)->SetFillColor4444(0, 0, 0, 0);
+    reinterpret_cast<DdBltFx *>(kFillDdBltFxB)->SetFillColor4444(0, 0xFF, 0, 0xFF);
     return hr;
 }
 

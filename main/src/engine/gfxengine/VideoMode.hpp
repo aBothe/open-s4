@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/RebuiltGfxEngine.hpp"
 
 namespace engine::gfxengine {
 
@@ -30,13 +31,15 @@ public:
 
     /* 0x18C08270, stdcall, ret 8: releases the surface slot 'index' of the device (result not used here) */
     static void ReleaseSlot(IGfxEngine *self, int index)
-    { ((bool(CC_STDCALL *)(IGfxEngine *, int))0x18C08270)(self, index); }
-    /* 0x18C080B0, stdcall, ret 0xC: creates the video surface of slot 'index'; -1 is the failure value */
+    { RebuiltGfxEngine::From(self)->DestroyGuiSurface(index); }
+    /* 0x18C080B0, stdcall, ret 0xC: creates the video surface of slot 'index'; -1 is the failure value.
+     * Kept at its address: the desc is a VideoMode::SurfaceDesc, while the rebuilt CreateGuiSurface takes a
+     * GfxGuiSurfaceDescription. */
     static int32_t CreateSlot(IGfxEngine *self, int index, const SurfaceDesc *desc)
     { return ((int32_t(CC_STDCALL *)(IGfxEngine *, int, const SurfaceDesc *))0x18C080B0)(self, index, desc); }
     /* 0x18C08430, stdcall, ret 0xC: makes the slot 'index' the active one (result not used here) */
     static void ActivateSlot(IGfxEngine *self, int index, bool active)
-    { ((bool(CC_STDCALL *)(IGfxEngine *, int, bool))0x18C08430)(self, index, active); }
+    { RebuiltGfxEngine::From(self)->SetVisibilityOfGuiSurface(index, static_cast<uint8_t>(active)); }
 };
 
 } /* namespace engine::gfxengine */

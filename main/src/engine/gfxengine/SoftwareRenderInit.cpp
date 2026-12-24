@@ -5,6 +5,8 @@
 #include "engine/gfxengine/DeviceQueries.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
+#include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
+#include "engine/gfxengine/LandscapeColourRamps.hpp"
 
 namespace engine::gfxengine {
 
@@ -37,9 +39,9 @@ bool SoftwareRenderInit::Run(GfxDevice *device)
         return true;
     }
 
-    /* 0x18C2E810 (cdecl): the colour constants of the 555 or 565 format */
-    ((void(CC_CDECL *)(uint32_t))0x18C2E810)(DeviceQueries::ColourClass() == 1 ? 0x555u : 0x565u);
-    ((void(CC_THISCALL *)(void *))0x18C27D30)((void *)0x18C76B98);
+    /* the colour constants of the 555 or 565 format (0x18C2E810) */
+    landscape::SoftwareTriangle::SetColourConstants(DeviceQueries::ColourClass() == 1 ? 0x555u : 0x565u);
+    LandscapeColourRamps::Instance()->Fill();
     landscape::VertexBuffer::Allocate(&GfxDevice::Current()->vertices, 0x100);
 
     const uint32_t pages = static_cast<uint32_t>(

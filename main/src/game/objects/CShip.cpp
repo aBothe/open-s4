@@ -18,6 +18,7 @@
 #include "game/movement/ship/CShipSearch.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/movement/CWalking.hpp"
+#include "CInputProcessor.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/movement/WalkRegistry.hpp"
@@ -115,7 +116,7 @@ game::simulation::CShip *game::simulation::CShip::Construct(int32_t x, int32_t y
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA4E4);
     RegisterCellAndSetId(static_cast<uint32_t>(static_cast<int>(pos)));
     if ((finished & 0xFFu) == 0) {
-        ((void(CC_CDECL *)(void *))0x00526010)(this); /* the CWalking registration, cdecl: this */
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(this)); /* the CWalking registration, cdecl: this */
         const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
         /* QueueWalkTasks (0x46A520, thiscall, three arguments: the low word, the signed high word, 0) */
         QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
@@ -176,7 +177,7 @@ void game::simulation::CShip::ApplyCurrentRecord()
     case 3: {
         /* 0x467857 (kind 36): clears the flag 0x100 of field14, then 0x46C350 with the id, its object at 0x731EF8 (the address) */
         this->RemoveFlag(ObjectFlags::Visible);
-        ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+        S4R_CInputProcessor_RemoveAndKill46C350(static_cast<unsigned>(id));
         return;
     }
     default:

@@ -14,10 +14,10 @@ public:
     /* 0x18C02280, cdecl: sets or clears the dark land bit of the cell (x, y) and updates it and its neighbours.
      * The low byte of flag counts. minRow and maxRow receive the row range that changed. */
     static void CC_CDECL SetCell(int32_t x, int32_t y, uint32_t flag, int32_t *minRow, int32_t *maxRow);
-    /* SetCell through its original entry address (hooked to the above) */
+    /* SetCell under the name the callers of the original entry address use */
     static void SetCellAtEntry(int32_t x, int32_t y, uint32_t flag, int32_t *minRow, int32_t *maxRow)
     {
-        ((void(CC_CDECL *)(int32_t, int32_t, uint32_t, int32_t *, int32_t *))0x18C02280)(x, y, flag, minRow, maxRow);
+        SetCell(x, y, flag, minRow, maxRow);
     }
 
     /* 0x18C02310, cdecl: updates the cell (index, x, y) and its neighbours; recurses into the four neighbours and the

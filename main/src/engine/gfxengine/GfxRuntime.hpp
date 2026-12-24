@@ -8,6 +8,7 @@
 
 #include "msvc6.h"
 #include "engine/gfxengine/GfxSurface.hpp"
+#include "engine/gfxengine/GfxSurfaceFactory.hpp"
 
 namespace engine::gfxengine {
 
@@ -23,7 +24,7 @@ struct GfxRuntime {
 
     /* 0x18C04390, cdecl (rebuilt: GfxSurfaceFactory) */
     static GfxSurface *NewSurface(bool isNT4)
-    { return ((GfxSurface *(CC_CDECL *)(unsigned char))0x18C04390)(isNT4 ? 1 : 0); }
+    { return GfxSurfaceFactory::Create(isNT4); }
 
     /* DirectDrawCreate (ddraw.dll, imported through the thunk 0x18C2FEDC) */
     static uint32_t DirectDrawCreate(void **dd)

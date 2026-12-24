@@ -395,10 +395,9 @@ uint32_t CAIScripting::DbgSaveCfgVars()
    not negative, else 0. */
 uint32_t CAIScripting::ReadThreeArgs(int32_t a, int32_t lo, int32_t hi, int32_t *out0, int32_t *out1, int32_t *out2)
 {
-    const auto parse = reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(0x0050FA10);
-    int32_t x = parse(a);
-    int32_t y = parse(a + 1);
-    int32_t z = parse(a + 2);
+    int32_t x = ArgNonNegative(a);
+    int32_t y = ArgNonNegative(a + 1);
+    int32_t z = ArgNonNegative(a + 2);
 
     if (x >= 0) {
         if (x < lo) {

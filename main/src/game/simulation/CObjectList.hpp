@@ -44,7 +44,7 @@ public:
     void Delete(int id);
 
     /* 0x402D90 (cdecl, one id, plain ret; static): the id itself when the object of that id is a building (kind byte +0x0A
-       is 8), else 0; an empty id gives 0. Its address is the kObjectOfId constant in ecosector/CEcoManager.hpp. */
+       is 8), else 0; an empty id gives 0. CEcoManager::ObjectAtCell calls it. */
     static uint32_t KindEightIdOrZero(uint32_t id);
 
     /* 0x402D70 (cdecl, one id, plain ret; static): the id itself when the object of that id is a settler (kind byte +0x0A

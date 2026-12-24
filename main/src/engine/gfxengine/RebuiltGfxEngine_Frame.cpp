@@ -17,6 +17,9 @@
 #include "engine/gfxengine/HardwareProbe.hpp"
 #include "engine/gfxengine/ObjectLayers.hpp"
 #include "engine/gfxengine/VideoMode.hpp"
+#include "engine/gfxengine/RenderConfigurationCheck.hpp"
+#include "engine/gfxengine/LayerGrid.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
 
 namespace engine::gfxengine {
 
@@ -26,19 +29,19 @@ namespace {
 
 /* 0x18C10520, cdecl, one argument (the configuration), plain ret: clears the low two flag bits when isNT4 is set */
 inline void ValidateRenderConfig(engine::SGfxRenderConfiguration *cfg)
-{ ((void(CC_CDECL *)(engine::SGfxRenderConfiguration *))0x18C10520)(cfg); }
+{ RenderConfigurationCheck::Run(cfg); }
 /* 0x18C02050, cdecl: LayerGrid::Set (called with 0, 0 in the GUI mode) */
 inline void SetLayerSizeZero()
-{ ((void(CC_CDECL *)(uint32_t, uint32_t))0x18C02050)(0, 0); }
-/* 0x18C119D0, cdecl: MiniMap::UpdateViewFrameSize */
+{ LayerGrid::Set(0, nullptr); }
+/* 0x18C119D0: MiniMap::UpdateViewFrameSize */
 inline void UpdateMiniMapViewFrame()
-{ ((void(CC_CDECL *)())0x18C119D0)(); }
-/* 0x18C0F5F0, cdecl, one argument (this), plain ret: the render object setup (the rebuilt InitRenderObject, hooked) */
+{ MiniMap::UpdateViewFrameSize(); }
+/* 0x18C0F5F0, one argument (this): the render object setup (InitRenderObject) */
 inline bool InitRenderObjectAt(IGfxEngine *self)
-{ return ((bool(CC_CDECL *)(IGfxEngine *))0x18C0F5F0)(self); }
-/* 0x18C05CD0, stdcall, (this, 10 dwords of configuration), ret 0x2C: RebuildRenderEnvironment (the hook of this file) */
+{ return RebuiltGfxEngine::From(self)->InitRenderObject(); }
+/* 0x18C05CD0, stdcall, (this, 10 dwords of configuration): RebuildRenderEnvironment */
 inline bool RebuildRenderEnvironmentAt(IGfxEngine *self, engine::SGfxRenderConfiguration cfg)
-{ return ((bool(CC_STDCALL *)(IGfxEngine *, engine::SGfxRenderConfiguration))0x18C05CD0)(self, cfg); }
+{ return RebuiltGfxEngine::From(self)->RebuildRenderEnvironment(cfg); }
 } /* namespace */
 
 /* 0x18C05CD0: RebuildRenderEnvironment (stdcall, ret 0x2C; this first, then the configuration by value).

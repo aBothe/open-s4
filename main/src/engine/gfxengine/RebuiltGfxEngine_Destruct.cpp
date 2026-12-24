@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDeviceLifetime.hpp"
 
 namespace engine::gfxengine {
 
@@ -23,8 +24,8 @@ inline void **ComVTable(void *object)
 
 void RebuiltGfxEngine::Destruct()
 {
-    /* 0x18C0F400: the render device teardown of the original, no arguments (not rebuilt) */
-    ((void(CC_CDECL *)())0x18C0F400)();
+    /* 0x18C0F400: the render device teardown (GfxDeviceLifetime::ReleaseDevice), no arguments */
+    GfxDeviceLifetime::ReleaseDevice();
 
     void *const dd = DirectDrawGlobal();
     if (dd != NULL) {

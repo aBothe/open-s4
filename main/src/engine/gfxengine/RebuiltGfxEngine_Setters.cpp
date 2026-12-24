@@ -15,6 +15,10 @@
 #include "engine/gfxengine/IndexWaveTable.hpp"
 #include "engine/gfxengine/ObjectLayers.hpp"
 #include "engine/gfxengine/RowRange.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/LayerGrid.hpp"
+#include "engine/gfxengine/RowMaxHeights.hpp"
+#include "engine/gfxengine/MiniMap.hpp"
 
 namespace engine::gfxengine {
 
@@ -22,28 +26,26 @@ namespace {
 
 /* 0x18C0F4E0, no arguments (plain ret): 1 when the device at 0x18C664F4 exists and its byte at +0x6F5 is set, else 0 */
 inline bool DeviceByte6F5Set()
-{ return ((bool(CC_CDECL *)())0x18C0F4E0)(); }
+{ return DeviceQueries::IsFlag6F5Set() != 0; }
 /* 0x18C0F500, no arguments (plain ret): the same check for the byte at +0x6F4 */
 inline bool DeviceByte6F4Set()
-{ return ((bool(CC_CDECL *)())0x18C0F500)(); }
-
-/* the calls below stay calls by address, as in the original (the hooks route them to the rebuilt members) */
+{ return DeviceQueries::IsFlag6F4Set() != 0; }
 
 /* 0x18C02050, cdecl: LayerGrid::Set */
 inline void StoreLayerTables(int32_t mapSize, void *cells)
-{ ((void(CC_CDECL *)(int32_t, void *))0x18C02050)(mapSize, cells); }
+{ LayerGrid::Set(mapSize, cells); }
 
 /* 0x18C2C1F0, cdecl: RowMaxHeights::Build (the caller pushes mapSize first and the landscape second) */
 inline void BuildRowMaxHeights(void *landscape, int32_t mapSize)
-{ ((void(CC_CDECL *)(void *, int32_t))0x18C2C1F0)(landscape, mapSize); }
+{ RowMaxHeights::Build(static_cast<const uint8_t *>(landscape), mapSize); }
 
-/* 0x18C11990, cdecl: MiniMap::UpdateScale */
+/* 0x18C11990: MiniMap::UpdateScale */
 inline void UpdateMiniMapScale()
-{ ((void(CC_CDECL *)())0x18C11990)(); }
+{ MiniMap::UpdateScale(); }
 
-/* 0x18C11A40, cdecl: MiniMap::CountCells */
+/* 0x18C11A40: MiniMap::CountCells */
 inline void CountMiniMapCells()
-{ ((void(CC_CDECL *)())0x18C11A40)(); }
+{ MiniMap::CountCells(); }
 
 } /* namespace */
 
@@ -205,7 +207,7 @@ bool RebuiltGfxEngine::EndWriteToVideoSurface()
 {
     if (renderSetupFlag == 0)
         return false;
-    return ((bool(CC_STDCALL *)(IGfxEngine *, uint32_t))0x18C083F0)(this, 0);
+    return RebuiltGfxEngine::EndWriteToSurface(0);
 }
 
 /* 0x18C05090: SetObjectLayerAccess (stdcall, this + 3 arguments, ret 0x10). The object info procedure goes to

@@ -44,7 +44,6 @@ using game::simulation::CObjectList;
 
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
-#define ORIG_BASE_STREAM_CTOR  ((void (CC_THISCALL *)(void *, void *))0x00428D70) /* IBuildingRole stream ctor, one argument */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
 
@@ -290,7 +289,7 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
    has an unwind action for the throw of a bad version (the base part is an IBuildingRole, nothing to destroy here). */
 CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream)
 {
-    ORIG_BASE_STREAM_CTOR(this, &stream);
+    S4R_IBuildingRole_LoadFromStream(this, &stream);
     vtable = SITE_VTABLE;
     uint32_t version = 0;
     stream >> (&version);

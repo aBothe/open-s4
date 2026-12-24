@@ -48,8 +48,7 @@ constexpr size_t DOOR_ROLE_SIZE = 0x2C;
 constexpr uintptr_t DOOR_ROLE_VTABLE = 0x005C6EA4;
 /* the event the AI gets for the count (CAIMain slot 11) */
 constexpr int AI_EVENT_SETTLER_ADDED = 0x14;
-/* the reporter of the original (cdecl, one argument: the text), not rebuilt */
-constexpr uintptr_t REPORT_NO_MORE_SETTLERS = 0x004F69B0;
+/* the reporter of the original (cdecl, one argument: the text): S4R_Trace (0x4F69B0) */
 constexpr const char *TEXT_NO_MORE_SETTLERS = "No more settler allowed!";
 
 /* the owner of the cell (x, y): the cell's tile record, then its owning player (TileRecord::OwningPlayer) */
@@ -73,7 +72,7 @@ uint32_t PlayerRecordDword(unsigned player)
 uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned kind, int count)
 {
     if (settlerCount >= SETTLER_LIMIT) {
-        reinterpret_cast<void(CC_CDECL *)(const char *)>(REPORT_NO_MORE_SETTLERS)(TEXT_NO_MORE_SETTLERS);
+        S4R_Trace(TEXT_NO_MORE_SETTLERS);
         return 0;
     }
     settlerCount = static_cast<uint16_t>(settlerCount + 1);
@@ -133,7 +132,7 @@ uint32_t CSettlers::AddSettler(unsigned x, unsigned y, unsigned player, unsigned
 uint32_t CSettlers::CreateDoorSettler(unsigned x, unsigned y, unsigned player)
 {
     if (settlerCount >= SETTLER_LIMIT) {
-        reinterpret_cast<void(CC_CDECL *)(const char *)>(REPORT_NO_MORE_SETTLERS)(TEXT_NO_MORE_SETTLERS);
+        S4R_Trace(TEXT_NO_MORE_SETTLERS);
         return 0;
     }
     settlerCount = static_cast<uint16_t>(settlerCount + 1);

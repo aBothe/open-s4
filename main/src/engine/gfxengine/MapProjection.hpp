@@ -8,6 +8,9 @@
 
 namespace engine::gfxengine {
 
+/* hook entry of 0x18C068F0 (cdecl, four arguments, the caller cleans): (bx - ax)^2 + (by - ay)^2 */
+int32_t CC_CDECL S4R_MapProjection_SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by);
+
 class MapProjection {
 public:
     /* 0x18C06760, cdecl: the screen position of the cell (x, y). Both outputs are 0 without a cell array. */
@@ -17,15 +20,14 @@ public:
      * first guess outside the map is left in mapX and mapY. */
     static int32_t CC_CDECL ClosestMapPoint(int32_t x, int32_t y, int32_t *mapX, int32_t *mapY, int32_t outsideMap);
 
-    /* the two above through their original entry addresses (hooked to the above) */
+    /* the two above under the names the callers of their original entry addresses use */
     static void ScreenOffsetOfCellAtEntry(int32_t x, int32_t y, int32_t *offX, int32_t *offY)
     {
-        ((void(CC_CDECL *)(int32_t, int32_t, int32_t *, int32_t *))0x18C06760)(x, y, offX, offY);
+        ScreenOffsetOfCell(x, y, offX, offY);
     }
     static int32_t ClosestMapPointAtEntry(int32_t x, int32_t y, int32_t *mapX, int32_t *mapY, int32_t outsideMap)
     {
-        return ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t *, int32_t *, int32_t))0x18C05EC0)(x, y, mapX, mapY,
-                                                                                                 outsideMap);
+        return ClosestMapPoint(x, y, mapX, mapY, outsideMap);
     }
 
     /* the result of GetScreenOffsetsByMapIndices for a screen position: 1 when a value is negative or past the render
@@ -44,19 +46,16 @@ private:
     {
         return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))IAT_PTR(0x18C31078))(value, mask);
     }
-    /* 0x18C068F0, cdecl, not rebuilt: (bx - ax)^2 + (by - ay)^2 */
+    /* 0x18C068F0, cdecl: (bx - ax)^2 + (by - ay)^2 (the rebuilt entry, S4R_MapProjection_SquaredDistance) */
     static int32_t SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by)
     {
-        return ((int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t))0x18C068F0)(ax, ay, bx, by);
+        return S4R_MapProjection_SquaredDistance(ax, ay, bx, by);
     }
 
     static constexpr uint32_t kRoundingMask = 0x300; /* _MCW_RC */
     static constexpr uint32_t kRoundChop = 0x300;    /* _RC_CHOP */
     static constexpr int32_t kNoDistance = 30000;
 };
-
-/* hook entry of 0x18C068F0 (cdecl, four arguments, the caller cleans): (bx - ax)^2 + (by - ay)^2 */
-int32_t CC_CDECL S4R_MapProjection_SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by);
 
 } /* namespace engine::gfxengine */
 

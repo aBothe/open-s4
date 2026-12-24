@@ -12,8 +12,8 @@ bool DeviceQueries::BlitFrameToDib(HWND hwnd, uint32_t dib)
     GfxDevice *device = GfxDevice::Current();
     if (device == NULL || device->landscapeSurface == NULL)
         return false;
-    /* 0x18C0E980, thiscall, ret 8, not rebuilt: returns al */
-    return ((bool(CC_THISCALL *)(GfxDevice *, HWND, uint32_t))0x18C0E980)(device, hwnd, dib);
+    /* 0x18C0E980, thiscall, ret 8: GfxDevice::BlitToDib, returns al */
+    return device->BlitToDib(hwnd, dib);
 }
 
 ShadeFormat DeviceQueries::ShadeFormatOf(const GfxDevice *device)
