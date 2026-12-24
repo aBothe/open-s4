@@ -51,8 +51,6 @@ using io::CFile;
 #include "msvc6_msvcp.h"
 using game::CGameSettings;
 
-#define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
-
 
 /* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
 typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const msvc6::MsvcString *, msvc6::MsvcString *);
@@ -119,7 +117,7 @@ CGameSettings::~CGameSettings() noexcept(false)
 void CGameSettings::Reset()
 {
     m_4a4 = 0;
-    m_name.Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+    m_name.Assign(EmptyName(), (unsigned)crt_wcslen(EmptyName()));
     m_mapFile.Assign("");
     m_mapSize     = 0;
     m_isSinglePlayer         = 1;
@@ -154,7 +152,7 @@ void CGameSettings::Reset()
     memset(m_teamSize, 0, sizeof(m_teamSize));
     for (int i = 0; i < 9; i++) {
         m_playerType[i] = 0;
-        m_playerName[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+        m_playerName[i].Assign(EmptyName(), (unsigned)crt_wcslen(EmptyName()));
         m_team[i]     = 0;
         m_address[i]  = 0;
         m_dbPlayerId[i]      = 0;
@@ -169,7 +167,7 @@ void CGameSettings::Reset()
         m_1ac[i]      = 0;
         m_1d0[i]      = 0;
         m_aiSinceTick[i]      = -1;
-        m_playerName2[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+        m_playerName2[i].Assign(EmptyName(), (unsigned)crt_wcslen(EmptyName()));
         m_21c[i]      = -1;
     }
     m_27c = GameTypeDefault();
@@ -623,7 +621,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             buf[1 + n] = 0;
             /* quirk of the original kept: one string for all players, the last one's text stays */
             m_playerText.Assign(buf + 1);
-            if (crt_wcscmp(pname, GAMETYPE_EMPTY_W) != 0)
+            if (crt_wcscmp(pname, EmptyName()) != 0)
                 m_playerName[i].Assign(pname, (unsigned)crt_wcslen(pname));
             m_isComputerSlot[i] = type == 2;
             if (type == 0) { /* free */
@@ -644,7 +642,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 else
                     m_playerType[i] = 1;
             }
-            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && msvcp_wstring_equals_cstr(&m_playerName[i], GAMETYPE_EMPTY_W)) {
+            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && msvcp_wstring_equals_cstr(&m_playerName[i], EmptyName())) {
                 msvc6::MsvcWString ai;
                 AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);

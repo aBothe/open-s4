@@ -121,8 +121,8 @@ public:
        two walk tasks (types 7 and 0x11) in front of the list's head, sets the settler's walk chain (+0x58) to the list and
        +0x48 to 0xFFFF; with a list of exactly two tasks the cursor (+0x5C) is the first one and the role's slot 10 runs.
        The EH frame of the original is not reproduced (see ISettlerRole.cpp). */
-    void StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
-                        unsigned wordA, unsigned wordB, unsigned flags);
+    __attribute__((noinline)) void StartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
+                                                  unsigned wordA, unsigned wordB, unsigned flags);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
@@ -181,11 +181,35 @@ public:
         return ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
     }
 
-    /* vtable slot 12 (SetWord20, ISelectableSettlerRole::SetWord20 0x444A90; thiscall, one argument: the word; ret 4). The slot
-       is overridden in the subclasses, so it is called through the vtable. */
+    /* vtable slot 12 (SetWord20, ISelectableSettlerRole::SetWord20 0x444A90; thiscall, one argument: the word; ret 4). Every
+       role class has the same body in this slot (vtcmp: DIRECT), so the word goes straight to targetId. The vtable route is
+       kept for S4REBUILD_SKIP of the wrapper. */
     void CallSetWord20(uint32_t word)
     {
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 12))(this, word);
+        S4R_COUNT_WRAPPER(ISettlerRole_SetWord20);
+        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_SetWord20))
+            reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 12))(this, word);
+        else
+            SetTargetWord(word);
+    }
+
+    /* the body of slot 12 (0x444A90): the word at +0x20 (targetId) gets the low 16 bits of the argument. Called directly. */
+    __attribute__((noinline)) void SetTargetWord(uint32_t word)
+    {
+        targetId = static_cast<uint16_t>(word);
+    }
+
+    /* vtable slot 32 (StartWalkTasks, ISettlerRole::StartWalkTasks 0x459260; thiscall, five stack arguments: the settler, the
+       walk list, two words, the flags; ret 0x14; void). Every role class has the same body in this slot (vtcmp: DIRECT). */
+    void CallStartWalkTasks(game::simulation::ObjectBase *settler, game::tasks::EntityTaskList *walk,
+                            unsigned wordA, unsigned wordB, unsigned flags)
+    {
+        S4R_COUNT_WRAPPER(ISettlerRole_StartWalkTasks);
+        if (S4R_WRAPPER_VIRTUAL(ISettlerRole_StartWalkTasks))
+            reinterpret_cast<void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::tasks::EntityTaskList *,
+                                                  unsigned, unsigned, unsigned)>(VFUNC(this, 32))(this, settler, walk, wordA, wordB, flags);
+        else
+            StartWalkTasks(settler, walk, wordA, wordB, flags);
     }
 
     /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4). Bit 0 of the flags

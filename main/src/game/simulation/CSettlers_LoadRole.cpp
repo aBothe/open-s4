@@ -1,10 +1,11 @@
 /*
  * CSettlers_LoadRole.cpp - CSettlers::LoadRole (0x4563B0, cdecl): the settler role of a kind read from a stream. The
- * squad leader has its own reader (0x45D2E0, not rebuilt: it reads through 0x4089C0 and casts to CSquadLeaderRole).
+ * squad leader has its own reader (CSquadLeaderRole::ReadFromStream, 0x45D2E0).
  */
 #include "s4.h"
 #include "game/simulation/CSettlers.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/RttiTypes.hpp"
@@ -42,8 +43,7 @@ game::roles::ISettlerRole *CSettlers::LoadRole(msvc6::IStream &stream, int kind)
     case SettlerRoleId::TOWER_SOLDIER:   type = RttiTypes::CTowerSoldier(); break;
     case SettlerRoleId::HJB:             type = RttiTypes::CHJBRole(); break;
     case SettlerRoleId::SQUAD_LEADER: {
-        using LoadSquadLeaderFn = game::roles::ISettlerRole *(CC_CDECL *)(msvc6::IStream *);
-        return reinterpret_cast<LoadSquadLeaderFn>(0x0045D2E0)(&stream);
+        return reinterpret_cast<game::roles::ISettlerRole *>(game::roles::settlers::CSquadLeaderRole::ReadFromStream(stream));
     }
     default:
         /* kind 6 (planter) and every kind outside 1..0x18 */

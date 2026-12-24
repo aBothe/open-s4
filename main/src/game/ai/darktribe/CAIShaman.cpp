@@ -74,6 +74,8 @@ using game::simulation::DecoKind;
 
 using game::simulation::ObjectFlags;
 
+using game::roles::buildings::CManakopterHallRole;
+
 namespace {
 
 /* the search mask of each kind (a dword table, index = kind) */
@@ -89,8 +91,6 @@ namespace {
 #define AI_SHAMAN_KEY_TABLE    ((const uint32_t *)0x0065FDD8)
 #define AI_SHAMAN_COUNT_TABLE  ((const uint32_t *)0x0065FE18)
 #define AI_SHAMAN_LIMIT        (game::PlayerTeams::HighestPlayer())
-#define AI_SHAMAN_GAME_A       (*reinterpret_cast<const int32_t *>(0x0072C368))
-#define AI_SHAMAN_GAME_B       (*reinterpret_cast<const int32_t *>(0x0072C378))
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */
 const uint32_t SHAMAN_PLAYER_KIND = 0x50;
@@ -117,8 +117,8 @@ uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind)
 uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj)
 {
     const auto *role = static_cast<const game::roles::buildings::CManakopterHallRole *>(obj);
-    int32_t a = AI_SHAMAN_GAME_A - static_cast<int32_t>(role->counter180);
-    int32_t b = AI_SHAMAN_GAME_B - static_cast<int32_t>(role->counter184);
+    int32_t a = static_cast<int32_t>(CManakopterHallRole::SavedCounter180()) - static_cast<int32_t>(role->counter180);
+    int32_t b = static_cast<int32_t>(CManakopterHallRole::SavedCounter184()) - static_cast<int32_t>(role->counter184);
     bool aNotAbove = (a <= b);
     int32_t best = aNotAbove ? b : a;
     uint32_t kind = aNotAbove ? 0x14u : 7u;

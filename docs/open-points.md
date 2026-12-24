@@ -244,6 +244,8 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
   Game Settings screen, not the in-game map, so it does not confirm that the map renders.
 - **Roundtrip load list:** mayans saves load from the campaign list (no `-FreeMaps`, `-Row 1`); check the "loading save" line.
 
+- Before a virtual call is made direct, run `tools\checkwrappers.py` with the new `WrapperId.hpp` row: siblings under the pointer's interface may override the slot. A wrong one can write a broken savegame without any fault; only loading it shows that ("It was not possible to start the game"), in the original too. To narrow it down: save with `S4REBUILD_SKIP=wrapper:...`, then `loadtest.ps1 -Original`.
+
 ### 5.2 Tooling
 
 - **`tools/ghidra.ps1` cannot run from this worktree.** The project path contains `.claude`, which the headless analyzer

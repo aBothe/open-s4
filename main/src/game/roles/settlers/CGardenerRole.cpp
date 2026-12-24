@@ -178,8 +178,8 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
     int kind = static_cast<int>(settler->Player());
-    void *task = S4R_CWalking_Create(0, kind);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    game::movement::CWalking *task = S4R_CWalking_Create(0, kind);
+    task->CallSetPosition(-1, 0);
     return task;
 }
 
@@ -301,8 +301,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
         /* 0x44C068: the trace line; then the role's slot 32 gets the settler, the role's fields (+0x30), the event's entity,
            flags and objectId */
         S4R_Trace(reinterpret_cast<const char *>(0x00629B04u));
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, uint32_t, uint32_t, uint32_t))VFUNC(this, 32))(
-            this, settler, &fields, ev->entity, ev->flags, ev->objectId);
+        CallStartWalkTasks(settler, reinterpret_cast<game::tasks::EntityTaskList *>(&fields), ev->entity, ev->flags, ev->objectId);
         return;
     }
     case 17: {

@@ -21,7 +21,12 @@ inline PersistenceRegistryNode *PersistenceRegistryNil()
     return *reinterpret_cast<PersistenceRegistryNode **>(0x006829F8);
 }
 
+/* 0x409770 (cdecl, no arguments; ret 0): registers the persistent classes, once (CPersistenceRegistry_Register.cpp) */
+void RegisterClasses();
+
 }
+
+void CC_CDECL S4R_PersistenceRegistry_RegisterClasses(); /* 0x409770 */
 
 /* 0x4095F0 (thiscall, one argument: a pointer to the class id; ret 4): the lower bound of the id in the registry:
    the first node whose id is not less than the key, or the head when none is. */

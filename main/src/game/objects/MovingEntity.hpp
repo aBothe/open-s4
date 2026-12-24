@@ -87,7 +87,16 @@ public:
     /* 0x471340 (thiscall, no arguments; ret 0): virtual slot 26 of the vehicle vtables (CCart, CShip and the others share it). It
        empties the events vector (+0x38 begin, +0x3C end): every element gets the CEntityEvent vtable 0x5C2524 at its first dword,
        then the end is set to the begin. The name is a guess. */
-    void ClearEvents();
+    __attribute__((noinline)) void ClearEvents();
+    /* vtable slot 26 (ClearEvents 0x471340): called directly; the vtable route is kept for S4REBUILD_SKIP of the wrapper */
+    void CallClearEvents()
+    {
+        S4R_COUNT_WRAPPER(MovingEntity_ClearEvents);
+        if (S4R_WRAPPER_VIRTUAL(MovingEntity_ClearEvents))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 26))(this);
+        else
+            ClearEvents();
+    }
 };
 
 static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");

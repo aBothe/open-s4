@@ -125,7 +125,16 @@ public:
     void SetStateFlags(int value);
     /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
        (the state dword compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
-    game::map::MapPosition PendingNextPos() const;
+    __attribute__((noinline)) game::map::MapPosition PendingNextPos() const;
+    /* vtable slot 8 (PendingNextPos 0x524CC0; the same body in all five vtables, vtcmp: DIRECT), called directly; returns the
+       position as an int (the callers read eax). The vtable route is kept for S4REBUILD_SKIP of the wrapper. */
+    int CallPendingNextPos()
+    {
+        S4R_COUNT_WRAPPER(CWalking_PendingNextPos);
+        if (S4R_WRAPPER_VIRTUAL(CWalking_PendingNextPos))
+            return reinterpret_cast<int (CC_THISCALL *)(void *)>(VFUNC(this, 8))(this);
+        return static_cast<int>(PendingNextPos());
+    }
     /* 0x524BD0 (thiscall, one argument; slot 13 of all five vtables, ret 4; the argument is not read): the state
        dependent value: the state plus 1 for states 0 to 5, for state 6 the distance (x and y of the goal and of the
        waypoint +0x28 when the next position +0x2C is the goal, else of the next position) as (min(d, 14) + 1) << 4 or

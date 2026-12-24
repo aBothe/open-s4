@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* The credits (state factory 0x4C3270, vtable 0x5D8D00; 4 bytes): four scrolling dialogs (0xE-0x11) whose
-   dialog procedure 0x534DE0 is original, the scroll step is Scroll (0x534CB0); 0x534A90 is DialogProc4 here. Any key
+   dialog procedure 0x534DE0 is DialogProc1, the scroll step is Scroll (0x534CB0); 0x534A90 is DialogProc4 here. Any key
    or mouse click ends it with command 0x6D, which returns to the main menu. */
 namespace game::states::menus {
 class CStateCredits : public CGameState {
@@ -36,6 +36,10 @@ public:
 
     /* two of the four dialog procedures: cdecl with the GuiDialogProc arguments, mov al,1; ret (no cleanup): they return true
        and change nothing. Both have the same listing (0x534A70 and 0x534A80). */
+    /* 0x534de0 (cdecl, GuiDialogProc arguments, ret 0): false without the event engine. Event 0 starts the scroll (the state of
+       Scroll, 0x534AE0, and the places of dialogs 0x10 and 0x11); 1 runs 0x5723D0 with bit 16 of param; 8 empties the
+       tooltip; 9 sets the ext tooltip to the text param (-1: empty). Other events: true. */
+    static bool CC_CDECL DialogProc1(int event, int ctrl, int param);
     static bool CC_CDECL DialogProc2(int event, int ctrl, int param); /* 0x534a70 */
     static bool CC_CDECL DialogProc3(int event, int ctrl, int param); /* 0x534a80 */
     /* dialog procedure of dialog 0x11 (cdecl, GuiDialogProc arguments, ret 0): only the event is read. Event 0 sets the
@@ -65,6 +69,7 @@ void CC_THISCALL S4R_CStateCredits_dtor(::game::states::menus::CStateCredits *se
 bool CC_THISCALL S4R_CStateCredits_Run(::game::states::menus::CStateCredits *self);
 bool CC_THISCALL S4R_CStateCredits_HandleEvent(::game::states::menus::CStateCredits *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateCredits_Open(::game::states::menus::CStateCredits *self);
+bool CC_CDECL S4R_CStateCredits_DialogProc1(int event, int ctrl, int param); /* 0x534DE0 */
 bool CC_CDECL S4R_CStateCredits_DialogProc2(int event, int ctrl, int param); /* 0x534A70 */
 bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param); /* 0x534A80 */
 bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param); /* 0x534A90 */

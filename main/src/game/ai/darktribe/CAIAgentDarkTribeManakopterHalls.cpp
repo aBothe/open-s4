@@ -43,7 +43,6 @@ namespace game::ai::darktribe {
 #define AI_DT_HALLS_TAG_END    0xA59F1004u   /* the end of the part */
 
 #define AI_DT_HALLS_KIND        0x50                          /* the building kind the lookup asks for */
-#define AI_DT_HALLS_PLAYER_TABLE ((const uint32_t *)0x00732C10) /* per player (stride 8): the dword at p * 8 (must be zero) */
 #define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
 
 /* 0x511510 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
@@ -75,7 +74,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
         return 0;
     if (static_cast<game::simulation::ObjectBase *>(building)->HasNoFlag(ObjectFlags::Bit25))
         return 0;
-    if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
+    if (PlayerBlockTable()[p * 2] != 0)
         return 0;
     uint32_t timeValue = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;

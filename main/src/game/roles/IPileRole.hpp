@@ -57,6 +57,12 @@ public:
     /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
        read. Name not known: see UNCERTAIN in the report. */
     uint8_t Slot18Query(void *a, void *b);
+    /* virtual slot 18 (thiscall, two arguments: the pile and a good; ret 8; al): the priest's goods conversion asks the
+       pile's role whether the pile may take the good */
+    uint8_t CallSlot18Query(void *pile, uint32_t good)
+    {
+        return reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, uint32_t)>(VFUNC(this, 18))(this, pile, good);
+    }
 
     /* 0x41BF50 (thiscall, two stack arguments: the pile, an ignored value; ret 8): virtual slot 2, the family base of the pile
        roles (CProductionPileRole calls it first). When the pile is not in a cell list (field14 bit 0x40 clear) and its flag50

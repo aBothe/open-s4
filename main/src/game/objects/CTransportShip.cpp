@@ -256,6 +256,21 @@ bool game::simulation::CTransportShip::HasCountForKey(uint32_t key)
     return false;
 }
 
+/* 0x4686B0 (thiscall, one argument: the key; ret 4; returns the room in eax). See CTransportShip.hpp. The name is a guess. */
+int32_t game::simulation::CTransportShip::RoomForKey(uint32_t key)
+{
+    int32_t room = 0;
+    for (const TransportCargo &slot : cargo)
+    {
+        if (slot.key != key)
+            continue;
+        const int32_t freeRoom = 8 - static_cast<int32_t>(slot.count);
+        if (freeRoom > 0)
+            room += freeRoom;
+    }
+    return room;
+}
+
 /* 0x468E50 (thiscall, one argument: the flag byte; ret 4). See CTransportShip.hpp. */
 void game::simulation::CTransportShip::SetFlagBD(uint8_t flag)
 {
@@ -282,6 +297,13 @@ uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransp
 bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key)
 {
     const bool r = self->HasCountForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int32_t CC_THISCALL S4R_CTransportShip_RoomForKey(game::simulation::CTransportShip *self, uint32_t key)
+{
+    const int32_t r = self->RoomForKey(key);
     S4R_NO_TAIL_JUMP();
     return r;
 }

@@ -134,6 +134,7 @@ static void SaveDecoCallback(void *object, void *ctx)
     s.Stream() << (char)(' ');
     s.Stream().OutBoolByte(static_cast<uint8_t>(static_cast<game::simulation::CDecoObject *>(object)->buildOver));
     s.Stream() << (char)(' ');
+    /* slot 1 stays virtual: CHive, CMushroom, CPlant, CShadowHerb, CStone and CTree override CDecoObject::Save */
     ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s.Stream());
 }
 

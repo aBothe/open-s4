@@ -9,6 +9,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/SJoiningPlayer.hpp"
 #include "game/StateList.hpp"
+#include "game/net/CGameHost.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
@@ -21,25 +22,6 @@ constexpr uintptr_t kStateMessageBox = 0x004DC020, kStateAfterMessage = 0x004D4A
                     kStateGame = 0x004C4850, kStateLoadGame = 0x004CAB50, kStateLobbyConnect = 0x004CBEF0,
                     kStateLobbyMapSettings = 0x004D18F0;
 
-/* a slot request of 0x57D3B0: the values are not decoded */
-struct SSlotRequest {
-    int32_t first;
-    int32_t kind;
-    int32_t value;
-};
-/* the request of 0x57D3F0 */
-struct SSlotRequest2 {
-    int32_t first;
-    int32_t second;
-    int32_t value;
-};
-
-/* not rebuilt: the two requests (cdecl) and two methods of this class (0x4CF370 returns al; 0x4CF540), thiscall */
-using SendSlotRequestFn = void (CC_CDECL *)(const SSlotRequest *);
-using SendSlotRequest2Fn = void (CC_CDECL *)(const SSlotRequest2 *);
-using CheckReadyFn = uint8_t (CC_THISCALL *)(void *);
-using OnType78Fn = void (CC_THISCALL *)(void *);
-
 void QueueState(uintptr_t factory, int param)
 {
     const ::GameState state = {reinterpret_cast<::GameStateFactory>(factory), param};
@@ -48,8 +30,8 @@ void QueueState(uintptr_t factory, int param)
 
 void SendSlotRequest(int32_t first, int32_t kind, int32_t value)
 {
-    const SSlotRequest request = {first, kind, value};
-    reinterpret_cast<SendSlotRequestFn>(0x0057D3B0)(&request);
+    const ::game::net::SSlotRequest request = {first, kind, value};
+    ::game::net::CGameHost::SendSlotRequest(&request);
 }
 
 void SendEvent(unsigned type)
@@ -150,8 +132,8 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
         return true;
 
     case 0x51: {
-        const SSlotRequest2 request = {static_cast<int32_t>(ev->wParam), -1, static_cast<int32_t>(ev->lParam)};
-        reinterpret_cast<SendSlotRequest2Fn>(0x0057D3F0)(&request);
+        const ::game::net::SSlotRequest request = {static_cast<int32_t>(ev->wParam), -1, static_cast<int32_t>(ev->lParam)};
+        ::game::net::CGameHost::SendSlotValueRequest(&request);
         return true;
     }
 
@@ -207,7 +189,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
                 ::game::CGameSettings::ClaimSlot(0, slot);
             }
         }
-        LobbyReadyFlag() = reinterpret_cast<CheckReadyFn>(0x004CF370)(this);
+        LobbyReadyFlag() = CheckReady();
         S4R_CStateLobbyGameSettings_RedrawStep();
         return true;
     }
@@ -217,7 +199,7 @@ bool CStateLobbyGameSettings::HandleEvent(const engine::CEvn_Event *ev)
         return true;
 
     case 0x78:
-        reinterpret_cast<OnType78Fn>(0x004CF540)(this);
+        DrawMapPreview();
         return true;
 
     case 0xFA1:

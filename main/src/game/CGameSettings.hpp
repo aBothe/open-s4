@@ -22,6 +22,8 @@ public:
     static void *&MapChecksumObject() { return GAME_VAR(void *, 0x0065D550); }
     /* the game type a new game starts with (0x00A31B30) */
     static int &GameTypeDefault() { return GAME_VAR(int, 0x00A31B30); }
+    /* L"": the empty name of a player or of the game type (the string at 0x7B76D0) */
+    static const wchar_t *EmptyName() { return reinterpret_cast<const wchar_t *>(0x007B76D0); }
     /* 0x4D0EB0 (stdcall, one argument; ret 4): true when the byte n after m_2d4 equals one of the bytes 0..n-1 before it
      * (guess: a per-slot tag list; the element type is not verified) */
     static bool ByteRepeatsBefore(int n);

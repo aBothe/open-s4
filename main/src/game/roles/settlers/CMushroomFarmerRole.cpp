@@ -42,8 +42,7 @@ using game::simulation::CObjectList;
 
 /* the settler's field the queue step uses (the settler object is larger than ObjectBase) */
 
-/* the settler's virtual slot 26 (0x68): called without arguments by the release */
-#define SETTLER_VT_RELEASE_CALLBACK 26
+/* the settler's slot 26 is MovingEntity::ClearEvents (0x471340, DIRECT in the IMovingEntity family): the release calls it through CallClearEvents */
 
 /* the trace of the update's default branch (0x629F6C) */
 #define TEXT_MUSHROOM_UPDATE_UNKNOWN ((const char *)0x00629F6C)
@@ -98,7 +97,7 @@ uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int 
         game::simulation::ObjectBase *target = CObjectList::Instance()[targetId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
     }
-    ((void (CC_THISCALL *)(void *))VFUNC(settler, SETTLER_VT_RELEASE_CALLBACK))(settler);
+    MovingOf(settler).CallClearEvents();
     return 0;
 }
 

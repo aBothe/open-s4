@@ -845,7 +845,7 @@ void game::roles::settlers::CCarrierRole::HandleEvent(game::simulation::ObjectBa
         const uint16_t target = targetId; /* read before the carry, which may change it */
         CarryOrRelease(settler, 1, 0);
         game::roles::ISettlerRole *role = RoleOf(settler);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(role, 12))(role, target);
+        role->CallSetWord20(target);
         struct {
             void *vtable;
             uint32_t type;

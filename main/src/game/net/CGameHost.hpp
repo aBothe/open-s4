@@ -6,6 +6,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/net/SSlotRequest.hpp"
 #include "WrapperTrace.hpp"
 
 /* CGameHost.cpp */
@@ -157,6 +158,10 @@ public:
        0x11AC bytes whose constructor 0x57EA30 (thiscall, no arguments; returns the block) gives the result. The listing's SEH frame
        only cleans up when the constructor throws; the normal path is ported. */
     static void *CreateEngine();
+    /* 0x57D3B0 and 0x57D3F0 (cdecl, one argument: the request; ret 0): the request (messages 0x41C and 0x420) goes to the
+       own send target when this machine is the host, else to the host. A null request or a negative slot is dropped. */
+    static void CC_CDECL SendSlotRequest(const SSlotRequest *request);
+    static void CC_CDECL SendSlotValueRequest(const SSlotRequest *request);
     /* 0x57B250 (thiscall, six stack arguments: kind, payload, payloadLen, extra, extraLen, sendMode; ret 0x18): the SendToEachClient
        shape without the deliverAsync test and the client loop; one packet to the host address (m_hostAddress). See CGameHost_Mid.cpp. */
     void  SendToHostAddress(int32_t kind, const void *payload, uint32_t payloadLen, const void *extra, uint32_t extraLen, uint32_t sendMode);
@@ -311,6 +316,15 @@ public:
     /* 0x577120 (handler table slot 0x8C; thiscall, one stack argument that is not read; ret 4; al = 1): builds the 0x162-byte game settings
        packet (kind 0x3FE, the name, the map file and the settings fields, see CGameHost_Mid.cpp) and sends it through the engine's slot 8. */
     bool OnSendGameSettings(const void *arg);
+    /* 0x577DB0 (handler table slot 0xA4; thiscall, one stack argument that is not read; ret 4; al = 0): the second list is emptied
+       (EraseListBNode per node), the state 0x4CD040 is pushed, the list-changed flag is set. The name is a guess. See CGameHost_Lobby.cpp. */
+    bool OnClearListBAndPushState(const void *arg);
+    /* 0x5793B0 (handler table slot 0x1C; thiscall, one stack argument: the message; ret 4; al = 1): the player count record of the
+       lobby (0x578F90, m_254, m_sessionPlayerCount). The name is a guess. See CGameHost_Lobby.cpp. */
+    bool OnPlayerCountRecord(const void *message);
+    /* 0x57B870 (handler table slot 0xF8; thiscall, one stack argument: the SSlotRequest; ret 4; al = 1): changes one setting of a
+       player's slot (kind 0..9, see CGameHost_Lobby.cpp), then RedrawStep. The name is a guess. */
+    bool OnSlotChangeRequest(const void *message);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -397,5 +411,11 @@ bool CC_THISCALL S4R_CGameHost_OnChatLine(game::net::CGameHost *self, const void
 bool CC_THISCALL S4R_CGameHost_OnSendChatText(game::net::CGameHost *self, const wchar_t *text);      /* 0x578D70 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSingleEventRecord(game::net::CGameHost *self, const void *record);  /* 0x57ADC0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSendGameSettings(game::net::CGameHost *self, const void *arg);      /* 0x577120 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnClearListBAndPushState(game::net::CGameHost *self, const void *arg); /* 0x577DB0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnPlayerCountRecord(game::net::CGameHost *self, const void *arg);     /* 0x5793B0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSlotChangeRequest(game::net::CGameHost *self, const void *arg);     /* 0x57B870 (ret 4) */
+
+void CC_CDECL S4R_CGameHost_SendSlotRequest(const game::net::SSlotRequest *request);      /* 0x57D3B0 */
+void CC_CDECL S4R_CGameHost_SendSlotValueRequest(const game::net::SSlotRequest *request); /* 0x57D3F0 */
 
 #endif

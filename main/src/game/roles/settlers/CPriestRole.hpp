@@ -144,10 +144,36 @@ void CC_THISCALL S4R_CPriestRole_DestroyBody(game::roles::settlers::CPriestRole 
 int32_t CC_THISCALL S4R_PriestSpellCast_AffectInArea(game::roles::settlers::PriestSpellCast *self, uint32_t playerMask,
                                                      uint32_t classBits, uint32_t effectBit, int32_t unitEffect,
                                                      int32_t areaEffect); /* 0x4B4DC0, ret 0x14 */
+int32_t CC_THISCALL S4R_PriestSpellCast_NoSpell(game::roles::settlers::PriestSpellCast *self); /* 0x4B4ED0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_CreatePresents(game::roles::settlers::PriestSpellCast *self); /* 0x4B4EE0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_ConvertGoods(game::roles::settlers::PriestSpellCast *self); /* 0x4B5180, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_ConvertTerrain(game::roles::settlers::PriestSpellCast *self); /* 0x4B5340, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_AddFish(game::roles::settlers::PriestSpellCast *self); /* 0x4B5500, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_MarkOwnUnitsBit21(game::roles::settlers::PriestSpellCast *self); /* 0x4B56E0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_StrikeWithLightning(game::roles::settlers::PriestSpellCast *self); /* 0x4B5700, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_ConvertEnemySoldiers(game::roles::settlers::PriestSpellCast *self); /* 0x4B5830, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_AddOre(game::roles::settlers::PriestSpellCast *self); /* 0x4B59B0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_SummonAnimals(game::roles::settlers::PriestSpellCast *self); /* 0x4B5BA0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_StunEnemies(game::roles::settlers::PriestSpellCast *self); /* 0x4B5D10, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_MarkOwnUnitsBit20(game::roles::settlers::PriestSpellCast *self); /* 0x4B5D30, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_MarkEnemiesBit22(game::roles::settlers::PriestSpellCast *self); /* 0x4B5D50, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_StrikeBuilding(game::roles::settlers::PriestSpellCast *self); /* 0x4B5D70, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_MarkPlants(game::roles::settlers::PriestSpellCast *self); /* 0x4B5EA0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_TeleportEnemies(game::roles::settlers::PriestSpellCast *self); /* 0x4B5FE0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_UpgradeSoldiers(game::roles::settlers::PriestSpellCast *self); /* 0x4B6370, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_PlantDecorations(game::roles::settlers::PriestSpellCast *self); /* 0x4B6550, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_UpdateDecoArea(game::roles::settlers::PriestSpellCast *self); /* 0x4B6710, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_TeleportPile(game::roles::settlers::PriestSpellCast *self); /* 0x4B67C0, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_FillMinePiles(game::roles::settlers::PriestSpellCast *self); /* 0x4B6950, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_ShieldMilitaryBuildings(game::roles::settlers::PriestSpellCast *self); /* 0x4B6A40, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_MarkOwnPlayerUnitsBit27(game::roles::settlers::PriestSpellCast *self); /* 0x4B6B00, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_DisarmEnemies(game::roles::settlers::PriestSpellCast *self); /* 0x4B6B30, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_RevealArea(game::roles::settlers::PriestSpellCast *self); /* 0x4B6CF0, ret 0 */
 int32_t CC_THISCALL S4R_PriestSpellCast_TurnEnemiesIntoAnimals(game::roles::settlers::PriestSpellCast *self); /* 0x4B6260, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_Threshold(uint32_t kind, int32_t index); /* 0x4B6D30, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id); /* 0x4B6E50, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_SpellDuration(int32_t race, int32_t spell); /* 0x4B7230, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_SpellAmount(int32_t race, int32_t spell); /* 0x4B71A0, cdecl, ret 0 */
+int32_t *CC_CDECL S4R_PriestSpellCast_GetConvertGoods(uint32_t race, int32_t *source, int32_t *target); /* 0x4B73E0, cdecl, ret 0, eax = target */
 
 #endif

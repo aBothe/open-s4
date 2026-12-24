@@ -30,7 +30,7 @@ public:
     static uint8_t &LastCode() { return GAME_VAR(uint8_t, 0x007B76C1); }
     static uint8_t &SkipApply() { return GAME_VAR(uint8_t, 0x007B7673); }
     static uint8_t &ApplyOnDtor() { return GAME_VAR(uint8_t, 0x007B76C0); }
-    static uint8_t &LobbyReadyFlag() { return GAME_VAR(uint8_t, 0x007B76AC); } /* the result of 0x4CF370 (name is a guess) */
+    static uint8_t &LobbyReadyFlag() { return GAME_VAR(uint8_t, 0x007B76AC); } /* the result of CheckReady (name is a guess) */
     static uint8_t &CodeFlag() { return GAME_VAR(uint8_t, 0x007B76C4); } /* set by CodeStep (its name is not known) */
 
     static constexpr int GS_DIRTY_COUNT = 8;   /* the flag bytes at +0x8054..+0x805B (Run loops over them) */
@@ -62,7 +62,7 @@ public:
         int32_t            m_088;              /* +0x088: the local player's m_race */
         int32_t            m_08c;              /* +0x08C: the local player's m_team */
         int32_t            m_090;              /* +0x090: the local player's m_158 */
-        uint8_t            m_094;              /* +0x094: the result of 0x4CF370 */
+        uint8_t            m_094;              /* +0x094: the result of CheckReady */
         uint8_t            m_095;              /* +0x095: CGameSettings m_4ad */
         uint8_t            m_pad096[0xA8 - 0x96];
         uint8_t            m_0a8;              /* +0x0A8: set to 0 by FillRecord and the LoadMP fill */
@@ -119,6 +119,15 @@ public:
        (CStateLobbyGameSettings_RtCompiler.cpp) */
     static int32_t CheckRtCompiler();
 
+    /* 0x4cf370 (ecx not read, so static; ret 0; returns al): false when a slot with its m_1a0 byte set has a player type, when
+       (without SkipApply) a record of a slot without that byte does not have a second text of six characters, or when
+       m_4ad is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
+    static bool CheckReady();
+
+    /* 0x4cf540 (thiscall, no arguments; ret 0): the preview of the settings' map file: the map object (0x65D6D0) loads it, and
+       the preview image is drawn into the dialog's control 0x8C6 (CStateLobbyGameSettings_Ready.cpp) */
+    void DrawMapPreview();
+
     /* 0x4cef90 (thiscall, two stack arguments a and b; ret 8): the apply of one change (see the cpp) */
     void ApplyChange(int a, int b);
 
@@ -156,6 +165,8 @@ void CC_CDECL S4R_CStateLobbyGameSettings_RedrawStep(); /* 0x57d300 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_Update(::game::states::lobby::CStateLobbyGameSettings *self, bool refreshGui); /* 0x4cdb60 (ret 4) */
 bool CC_THISCALL S4R_CStateLobbyGameSettings_HandleEvent(::game::states::lobby::CStateLobbyGameSettings *self, const engine::CEvn_Event *ev); /* 0x4ce550 (ret 4) */
 void CC_CDECL S4R_CStateLobbyGameSettings_CodeStep(); /* 0x4ce440 */
+bool CC_CDECL S4R_CStateLobbyGameSettings_CheckReady(); /* 0x4cf370 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_DrawMapPreview(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cf540 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_DtorBody(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cd690 */
 ::game::states::lobby::CStateLobbyGameSettings *CC_THISCALL S4R_CStateLobbyGameSettings_DeletingDtor(::game::states::lobby::CStateLobbyGameSettings *self, int flags); /* 0x4cd630 */
 int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CStateLobbyGameSettings *self, ::game::states::lobby::CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name); /* 0x4d0ef0 */

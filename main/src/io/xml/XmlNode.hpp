@@ -17,7 +17,6 @@
  * Not ported yet:
  *   0x58F120 and 0x58F2B0 (constructors of XmlTextNode that build "#text" and call 0x58EF50),
  *   0x58F100 (returns false; stdcall, one argument; the class of its caller is not known yet),
- *   0x58F640 (kind == 3 check; calls 0x58F100 otherwise; the caller is not known yet),
  *   0x58F660 and 0x58F6D0 (the SEH factory of a 0x28-byte node, and its wrapper; they need the constructors above).
  *   0x58F6E0 / 0x58F740 are the COwnedObjectList constructor and destructor, not XmlNode.
  */

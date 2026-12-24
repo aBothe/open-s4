@@ -106,8 +106,8 @@ void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 void *CDarkGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
     int kind = static_cast<int>(settler->Player());
-    void *task = S4R_CWalking_Create(0, kind);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    game::movement::CWalking *task = S4R_CWalking_Create(0, kind);
+    task->CallSetPosition(-1, 0);
     return task;
 }
 
@@ -292,8 +292,8 @@ void game::roles::settlers::CDarkGardenerRole::HandleEvent(game::simulation::Obj
 {
     if (ev->event == 0xD) {                                       /* 0x447126 */
         S4R_Trace(reinterpret_cast<const char *>(0x00629560u));
-        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, void *, int, int, int))VFUNC(this, 32))(
-            this, settler, &byte2C, ev->data1, ev->data2, ev->data0);
+        CallStartWalkTasks(settler, reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C),
+                           static_cast<unsigned>(ev->data1), static_cast<unsigned>(ev->data2), static_cast<unsigned>(ev->data0));
         return;
     }
 

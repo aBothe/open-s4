@@ -3,6 +3,7 @@
 #define S4R_CGAMETYPE_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 #include "util/CRandom.hpp"
 #include "game/states/CStateGame.hpp"
 
@@ -21,21 +22,35 @@ struct CGameType {
     util::CRandom random;    /* +0x2C: the game's random generator (seed, then the number of draws) */
     char    pad34[0x3C - 0x34];
     int     type;            /* +0x3C: 3 = economy game (eco statistic), 4 = ... (no end statistic) */
-    char    pad40[0x67 - 0x40];
+    msvc6::MsvcString typeName; /* +0x40: logged as "GameType" */
+    char    pad50[0x54 - 0x50];
+    msvc6::MsvcString modeName; /* +0x54: logged as "GameMode" */
+    char    pad64[0x67 - 0x64];
     uint8_t flag67;          /* +0x67 */
 
     bool IsType4() { return type == 4; } /* 0x5839f0 */
     bool IsType3() { return type == 3; } /* 0x583a00 */
     bool Flag67() { return flag67 != 0; } /* 0x583a10 */
 
+    /* 0x4C50F0 and 0x4C4FB0 (thiscall, the result string as the argument; ret 4; return it): copies of the two names */
+    msvc6::MsvcString *CopyTypeName(msvc6::MsvcString *result) const;
+    msvc6::MsvcString *CopyModeName(msvc6::MsvcString *result) const;
+    /* 0x4C5250 (thiscall, no arguments; ret 0): the body of the destructor: releases the two names */
+    void Destruct();
+
     /* one step of the random generator; returns the whole new seed */
     uint32_t NextRandom() { return random.Step(); }
 };
 static_assert(offsetof(CGameType, random) == 0x2C, "random");
+static_assert(offsetof(CGameType, modeName) == 0x54, "modeName");
 static_assert(offsetof(CGameType, type) == 0x3C, "type");
 }
 bool CC_THISCALL S4R_CGameType_IsType4(game::CGameType *self);
 bool CC_THISCALL S4R_CGameType_IsType3(game::CGameType *self);
 bool CC_THISCALL S4R_CGameType_Flag67(game::CGameType *self);
+
+msvc6::MsvcString *CC_THISCALL S4R_CGameType_CopyTypeName(const game::CGameType *self, msvc6::MsvcString *result); /* 0x4C50F0 */
+msvc6::MsvcString *CC_THISCALL S4R_CGameType_CopyModeName(const game::CGameType *self, msvc6::MsvcString *result); /* 0x4C4FB0 */
+void CC_THISCALL S4R_CGameType_Destruct(game::CGameType *self); /* 0x4C5250 */
 
 #endif

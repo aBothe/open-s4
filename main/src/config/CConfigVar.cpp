@@ -171,6 +171,77 @@ CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(CConfigVar *self, uint
     return r;
 }
 
+/* ------------------------------------------------------------------------ */
+/* The value cell (+8) of the int and float variables (vtables 0x604E0C and 0x604E34)                       */
+/* ------------------------------------------------------------------------ */
+
+/* the cell as the int it is; CStaticConfigVarInt::m_value is the same 4 bytes */
+static int32_t &ValueCell(CConfigVar *self)
+{
+    return reinterpret_cast<config::CStaticConfigVarInt *>(self)->m_value;
+}
+
+/* the cell read as a float (the bits are kept as the original's fld dword does) */
+static float LoadFloatCell(CConfigVar *self)
+{
+    union { int32_t bits; float value; } cell;
+    cell.bits = ValueCell(self);
+    return cell.value;
+}
+
+/* 0x599700 (int variable, slot 0, ret 0): mov eax, [ecx+8] */
+int32_t CC_THISCALL S4R_CConfigVarInt_GetCell(CConfigVar *self)
+{
+    return ValueCell(self);
+}
+
+/* 0x599710 (int variable, slot 1, ret 0): fild dword ptr [ecx+8] leaves the exact integer as a double on the x87 stack */
+double CC_THISCALL S4R_CConfigVarInt_GetCellAsFloat(CConfigVar *self)
+{
+    return (double)ValueCell(self);
+}
+
+/* 0x599730 (int variable, slot 7, ret 4): fld dword ptr [esp+4]; ftol; mov [ecx+8], eax. _ftol returns 0x8000000000000000 for NaN
+ * and out-of-range values, whose low dword is 0; the result (low dword) is also left in eax, the value the original returns. */
+int32_t CC_THISCALL S4R_CConfigVarInt_SetCellFromFloat(CConfigVar *self, float v)
+{
+    int64_t truncated = 0x8000000000000000LL;
+    if (v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)
+        truncated = (int64_t)v;
+    ValueCell(self) = (int32_t)truncated;
+    return ValueCell(self);
+}
+
+/* 0x599720 (int variable, slot 8, ret 4) and 0x5997B0 (float variable, slot 7, ret 4): mov [ecx+8], dword argument; eax = argument */
+int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(CConfigVar *self, int32_t v)
+{
+    ValueCell(self) = v;
+    return v;
+}
+
+/* 0x599780 (float variable, slot 0, ret 0): fld dword ptr [ecx+8]; jmp _ftol (truncation, 64-bit result in edx:eax) */
+int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(CConfigVar *self)
+{
+    float v = LoadFloatCell(self);
+    if (v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)
+        return (int64_t)v;
+    return (int64_t)0x8000000000000000LL;
+}
+
+/* 0x599790 (float variable, slot 1, ret 0): fld dword ptr [ecx+8]; ret (the float on the x87 stack) */
+float CC_THISCALL S4R_CConfigVarFloat_GetCell(CConfigVar *self)
+{
+    return LoadFloatCell(self);
+}
+
+/* 0x5997A0 (float variable, slot 8, ret 4): fild dword ptr [esp+4]; fstp dword ptr [ecx+8] (one rounding to float, as the cast) */
+void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(CConfigVar *self, int32_t v)
+{
+    union { int32_t bits; float value; } cell;
+    cell.value = (float)v;
+    ValueCell(self) = cell.bits;
+}
+
 /* The static initializers. Per variable the original has four little functions:
  *   thunk:  call init; jmp register          (called by the CRT before WinMain)
  *   init:   var.CStaticConfigVarInt(section, key, default)

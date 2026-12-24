@@ -43,6 +43,7 @@
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CGroupMgr.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "WrapperTrace.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/simulation/CLogic.hpp"
@@ -229,8 +230,6 @@ using LoadBuildingsFn = void (CC_THISCALL *)(game::buildings::CBuildingLists *, 
 using LoadVehiclesFn = void (CC_THISCALL *)(util::BlockPool *, io::CMapFile *);
 using LoadFlyingFn = void (CC_THISCALL *)(game::simulation::FlyingEntityBuckets *, io::CMapFile *);
 using LoadDecoFn = void (CC_THISCALL *)(game::simulation::CDecoObjects *, io::CMapFile *);
-/* 0x4E5570 (cdecl, no argument): the step after the chunks are read (marks the kind cells of the deco objects 0x6B, 0x6D) */
-using AfterLoadFn = void (CC_CDECL *)(void);
 }
 
 /* the international trader chunk: the trader object lives for this read only */
@@ -252,6 +251,16 @@ static void __attribute__((noinline)) TryReadTraderChunk(io::CMapFile *f)
         ReadTraderChunk(f);
         CatchAll_End(frame);
     }
+}
+
+/* vtable slot 3 of the AI manager (CAIMain::Start, 0x50AED0; the only body of the slot, rebuilt): called directly */
+static void CallAIMainStart(game::ai::CAIMain *ai)
+{
+    S4R_COUNT_WRAPPER(CAIMain_Start);
+    if (S4R_WRAPPER_VIRTUAL(CAIMain_Start))
+        ((void (CC_THISCALL *)(void *))VFUNC(ai, 3))(ai);
+    else
+        ai->Start();
 }
 
 /* the body of the try block */
@@ -319,13 +328,13 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_STATISTIC\t\tok");
 
     /* the group manager's slot 2 empties it before the load */
-    ((void (CC_THISCALL *)(void *))VFUNC(::CGroupMgr::Current(), 2))(::CGroupMgr::Current());
+    ::CGroupMgr::Current()->CallClearEntries();
     f->ReadChunk(0x86, 0, ::CGroupMgr::Current(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_GROUP\t\tok");
     f->ReadChunk(0x87, 0, ::game::map::MapVisibilityObject(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_FOGMAP\t\tok");
     /* likewise the AI manager's slot 3 */
-    ((void (CC_THISCALL *)(void *))VFUNC(game::ai::CAIMain::Current(), 3))(game::ai::CAIMain::Current());
+    CallAIMainStart(game::ai::CAIMain::Current());
     f->ReadChunk(0x96, 0, game::ai::CAIMain::Current(), 1);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_AI\t\tok");
 
@@ -339,7 +348,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     running.random.counter = general.f854;
 
     f->Close();
-    reinterpret_cast<AfterLoadFn>(0x004E5570)();
+    game::simulation::CDecoObjects::MarkLoadedKindCells();
     game::savegame::SaveGameWriter::SetProgress(0);
     BBSupportTracePrintF(1, "All Done");
     BBSupportTracePrintF(1, "------------------------------------------------------------------");

@@ -71,7 +71,7 @@ public:
        (0x47BB20, 0x47BB30 or 0x47BB80) and kind 4 calls 0x47BB30; kind 5 searches the object table and forwards to the
        walker and the mixin's slots; the other kinds and the values above 8 call the mixin's slot 4. The eax left by the
        original is the result of the last call it made; StepState returns the same value. Callees by address: the
-       callbacks, 0x47B630 (cdecl), 0x47D090, 0x47D4B0 and 0x47D450 (thiscall). See CCatapultMixin.cpp. */
+       callbacks, 0x47B630 (cdecl), 0x47D090, 0x47D4B0 and 0x47D450 (thiscall), all members here. See CCatapultMixin.cpp. */
     uint32_t StepState(game::simulation::CVehicle *owner, uint32_t clock, uint32_t flags);
     /* 0x47D4B0 (thiscall on the mixin, two stack arguments: the owner and the entry; ret 8; the answer is eax): the steps 0 .. the
        last step of the ring of the table's radius (StepTable::dword20; LastStepOfRing inclusive) are tried from the entry's
@@ -88,6 +88,17 @@ public:
     /* 0x47D450 (thiscall, two stack arguments: the owner and the entry; ret 8): 1 when the hex distance between their positions
        lies between the table's +0x1C and +0x20 (+0x20 is one more for an entry of kind 4). Returns 0 or 1 in eax. */
     uint32_t InRange(game::simulation::ObjectBase *from, game::simulation::ObjectBase *target);
+
+    /* the result of FindBestTarget (0x47D090) */
+    struct TargetSearch {
+        uint32_t targetId;     /* +0x00: the best target (0: none) */
+        uint32_t score;        /* +0x04: its class priority, plus 10 inside the range */
+        uint32_t distance;     /* +0x08: its distance */
+        uint32_t nearDistance; /* +0x0C: the distance of the nearest enemy unit of a class priority of 4 or more */
+    };
+    /* 0x47D090 (thiscall, two stack arguments: the owner and the result; ret 8): the best target in the blocks within 31
+       cells of the owner, by the record's class priorities */
+    void FindBestTarget(game::simulation::ObjectBase *owner, TargetSearch *result);
 
     void    *vtbl;       /* +0x00 (owner +0xB0) */
     void    *table04;    /* +0x04: the object the state step reads (its +0x10, +0x14, +0x20 and the 16 dwords at +0x28); the name is not known */
@@ -120,6 +131,7 @@ uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *
 uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target); /* 0x47D450 (ret 8) */
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_StepState(game::simulation::CCatapultMixin *self, void *owner, uint32_t clock, uint32_t flags); /* 0x47BC10 (ret 0xC; eax kept) */
+void CC_THISCALL S4R_CCatapultMixin_FindBestTarget(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::CCatapultMixin::TargetSearch *result); /* 0x47D090 (ret 8) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_FindAcceptedCell(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::ObjectBase *entry); /* 0x47D4B0 (ret 8) */
 
 #endif

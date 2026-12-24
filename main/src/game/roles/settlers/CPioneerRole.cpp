@@ -401,7 +401,7 @@ void CPioneerRole::Dump(msvc6::OStream &stream)
     game::tasks::EntityTaskNode *sentinel = queue.sentinel;
     for (game::tasks::EntityTaskNode *node = sentinel->next; node != sentinel; node = node->next) {
         game::tasks::CEntityTask *task = &node->record;
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(task, 1))(task, &stream);
+        task->CallWrite(stream);
     }
 
     uint8_t index = 0; /* the byte of the original (inc cl wraps at 256) */

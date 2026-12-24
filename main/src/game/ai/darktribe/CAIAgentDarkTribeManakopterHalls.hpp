@@ -23,6 +23,9 @@ public:
     sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */
 
+    /* the per-player table at 0x732C10 (stride 8): the dword of player p at [p * 2] must be zero for the halls to be counted */
+    static const uint32_t *PlayerBlockTable() { return reinterpret_cast<const uint32_t *>(0x00732C10); }
+
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x511510 (ret 0) */
     CAIAgentDarkTribeManakopterHalls *DeletingDtor(uint32_t flags);  /* 0x5114F0 (slot 0, ret 4) */

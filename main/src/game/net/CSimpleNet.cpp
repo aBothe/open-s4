@@ -425,7 +425,6 @@ int CC_THISCALL S4R_CSimpleNet_StartWinsock(CSimpleNet *self)
 }
 
 /* 0x580170 (vtable slot 5), see CSimpleNet.hpp */
-#define S4R_SIMPLENET_TIMEOUT (*reinterpret_cast<const uint32_t *>(0x00A31B70))
 
 bool CSimpleNet::PollNodes()
 {
@@ -443,7 +442,7 @@ bool CSimpleNet::PollNodes()
     }
     for (;;) {
         uint32_t *const stamp = reinterpret_cast<uint32_t *>(node + 8);
-        if (static_cast<uint32_t>(*stamp + S4R_SIMPLENET_TIMEOUT) < now) {
+        if (static_cast<uint32_t>(*stamp + ResendNodeDelay()) < now) {
             *reinterpret_cast<uint32_t *>(node + 0xC) += 1;
             *stamp = now;
             const CheckFn check = reinterpret_cast<CheckFn>((*reinterpret_cast<void *const *const *>(this))[0x48 / 4]);

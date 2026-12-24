@@ -14,6 +14,8 @@
    it are free functions of the original, kept here as static members. Their names are guesses. */
 /* hook thunk of game::CTextMsgHandler::SetVtableOnly (0x004F5810) */
 void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly();
+/* hook thunk of game::CTextMsgHandler::RegisterEventHandle (0x004F5820) */
+bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle();
 /* hook thunk of game::CTextMsgHandler::TextIdByKey (0x004F3230, cdecl, one argument; ret 0) */
 int CC_CDECL S4R_CTextMsgHandler_TextIdByKey(const char *name);
 
@@ -37,6 +39,8 @@ public:
 
     /* 0x004F5810 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();
+    /* 0x4F5820 (cdecl, no arguments; returns al): registers the global object as an event handle of the event engine */
+    static bool RegisterEventHandle();
     static const char *GetKey(unsigned textId);                       /* 0x4f3200: the config key name of a text id */
     /* 0x4f3230 (cdecl, one argument: the key name; ret 0): the text id whose key equals the name, -1 when there is none */
     static int  TextIdByKey(const char *name);

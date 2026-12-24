@@ -1,0 +1,149 @@
+/* CGuiEventHandler_Panels.cpp - the handler's three panel messages: 0x560D90 (open the panel of an object type), 0x5618F0
+ * (refresh it) and 0x561B10 (refresh the info panel). The dialog procedures and refresh functions are passed or called by
+ * their original addresses. */
+#include "s4.h"
+#include "CGuiEventHandler.hpp"
+#include "engine/IEventEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+
+namespace {
+/* the dialog of an object type: its id, its procedure, and whether 0x560960 runs first */
+struct TypePanel {
+    int32_t  type;
+    int32_t  dialog;
+    uint32_t procedure;
+    bool     reset;
+};
+
+const TypePanel kTypePanels[] = {
+    {0, 0x0F, 0x00528320, true},   {1, 0x0E, 0x00527C20, true},   {2, 0x12, 0x0052B210, true},   {3, 0x13, 0x0052BAA0, true},
+    {4, 0x10, 0x00529560, true},   {5, 0x11, 0x0052A760, true},   {6, 0x17, 0x0052E300, true},   {7, 0x16, 0x005271F0, true},
+    {8, 0x14, 0x0052CCC0, true},   {9, 0x18, 0x0052C460, true},   {10, 0x2B, 0x0052F840, false}, {18, 0x2D, 0x0052D400, true},
+    {19, 0x2C, 0x0052DC30, true},  {20, 0x28, 0x0052F2A0, true},  {21, 0x29, 0x0052ECC0, true},  {22, 0x29, 0x0052ECC0, true},
+    {23, 0x2A, 0x00528760, true},  {24, 0x29, 0x0052ECC0, true},  {29, 0x1F, 0x00568400, false}, {30, 0x1E, 0x00567D90, false},
+    {31, 0x20, 0x0055D200, false}, {32, 0x1B, 0x005541F0, false}, {33, 0x19, 0x0056CCD0, false}, {34, 0x1A, 0x0055D9F0, false},
+    {36, 0x4D, 0x0055CD00, false},
+};
+constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
+const TypePanel kSubPanels[] = {
+    {0, 0x09, 0x00554B10, false}, {1, 0x0B, 0x00555F30, false}, {2, 0x0A, 0x00557E30, false},
+    {3, 0x0C, 0x0055A680, false}, {4, 0x0D, 0x00559330, false},
+};
+
+/* the refresh function of each type, 0 for none */
+const uint32_t kTypeRefresh[] = {
+    0x005281C0, 0x00527850, 0x0052AF70, 0x0052B670, 0x00528AC0, 0x0052A450, 0x0052E060, 0x00526F00,
+    0x0052CA20, 0x0052C0B0, 0,          0x005530C0, 0x0054CE70, 0x005502F0, 0x0054F510, 0x0054B200,
+    0x0054A790, 0x0054D6A0, 0x0052D170, 0x0052DBB0, 0x0052F130, 0x0052E850, 0x0052E850, 0x00528650,
+    0x0052E850, 0x00551290, 0x00552310, 0x0054E140, 0,          0x00568260, 0x00567A40, 0x0055CE70,
+    0x00553FA0, 0x0056CBB0, 0x0055D780, 0,          0x0055CBC0,
+};
+constexpr uint32_t kRecordTypeCount = 0x26;      /* the switch of 0x5618F0 covers 0..0x25 */
+constexpr uint32_t kDialog30Type = 0x25;         /* runs 0x55EF80 when dialog30 is open */
+const uint32_t     kSubTypeRefresh[] = {0x00554920, 0x00555CA0, 0x00557C60, 0x0055A4B0, 0x00559150};
+
+void CallRefresh(uint32_t address)
+{
+    reinterpret_cast<void (CC_CDECL *)()>(address)();
+}
+
+void OpenPanel(CGuiEventHandler &self, const TypePanel &panel)
+{
+    if (panel.reset)
+        reinterpret_cast<void (CC_THISCALL *)(CGuiEventHandler *)>(0x00560960)(&self);
+    engine::IGuiEngine::Current()->OpenDialog(panel.dialog, reinterpret_cast<GuiDialogProc>(panel.procedure));
+    self.panelDialog = panel.dialog;
+}
+
+/* the message's lParam record: the key dword, the type dword and, for type 28, a signed byte */
+const int32_t *Record(const engine::CEvn_Event &message)
+{
+    return reinterpret_cast<const int32_t *>(message.lParam);
+}
+}
+
+void CGuiEventHandler::OpenTypePanel(const engine::CEvn_Event &message)
+{
+    const int32_t *const record = Record(message);
+    if (record == nullptr)
+        return;
+    if (panelDialog != -1) {
+        engine::IGuiEngine::Current()->CloseDialog(panelDialog);
+        panelDialog = -1;
+    }
+    const int32_t type = record[1];
+    if (type == kSubTypeSwitch) {
+        const int32_t sub = static_cast<int8_t>(record[2]);
+        for (const TypePanel &panel : kSubPanels) {
+            if (panel.type == sub)
+                OpenPanel(*this, panel);
+        }
+        return;
+    }
+    for (const TypePanel &panel : kTypePanels) {
+        if (panel.type == type) {
+            OpenPanel(*this, panel);
+            return;
+        }
+    }
+}
+
+void CGuiEventHandler::RefreshTypePanel(const engine::CEvn_Event &message)
+{
+    const int32_t *const record = Record(message);
+    if (record == nullptr)
+        return;
+    const uint32_t type = static_cast<uint32_t>(record[1]);
+    if (type >= kRecordTypeCount)
+        return;
+    if (type == static_cast<uint32_t>(kSubTypeSwitch)) {
+        const uint32_t sub = static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(record[2])));
+        if (sub < sizeof(kSubTypeRefresh) / sizeof(kSubTypeRefresh[0]))
+            CallRefresh(kSubTypeRefresh[sub]);
+        return;
+    }
+    if (type == kDialog30Type) {
+        if (dialog30 != -1)
+            CallRefresh(0x0055EF80);
+        return;
+    }
+    if (kTypeRefresh[type] != 0)
+        CallRefresh(kTypeRefresh[type]);
+}
+
+void CGuiEventHandler::RefreshInfoPanel(const engine::CEvn_Event &message)
+{
+    const int32_t *const record = Record(message);
+    if (record == nullptr)
+        return;
+    switch (static_cast<uint32_t>(record[0])) {
+    case 0: CallRefresh(0x00564DD0); break;
+    case 1: CallRefresh(0x005669B0); break;
+    case 2: CallRefresh(0x005646D0); break;
+    case 3: CallRefresh(0x00565B60); break;
+    case 4:
+        CallRefresh(0x0055BE50);
+        CallRefresh(0x0055E690);
+        break;
+    case 5: CallRefresh(0x0055E690); break;
+    default: break;
+    }
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_OpenTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    self->OpenTypePanel(*message);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_RefreshTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    self->RefreshTypePanel(*message);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_RefreshInfoPanel(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    self->RefreshInfoPanel(*message);
+    S4R_NO_TAIL_JUMP();
+}

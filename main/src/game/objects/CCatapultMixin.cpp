@@ -9,6 +9,10 @@
  *   index, as the original does.
  */
 #include "game/ai/AIMaskTables.hpp"
+#include "game/map/BlockList.hpp"
+#include "game/map/CellObjectRecord.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
 #include "s4.h"
 #include "game/objects/CCatapultMixin.hpp"
 #include "game/simulation/OwnerNotify.hpp"
@@ -315,17 +319,8 @@ static_assert(offsetof(StepTable, dword1C) == 0x1C, "dword1C");
 static_assert(offsetof(StepTable, dword20) == 0x20, "dword20");
 static_assert(offsetof(StepTable, table28) == 0x28, "table28");
 
-/* the block that 0x47D090 fills (four dwords; StepState reads the first three) */
-struct StepSearch {
-    uint32_t count;   /* +0x00: the number of results (zero: none) */
-    uint32_t first;   /* +0x04 */
-    uint32_t second;  /* +0x08 */
-    uint32_t third;   /* +0x0C */
-};
-
 /* the calls of StepState by address (thiscall: this, then the stack arguments; the result is the eax of the callee) */
 typedef uint32_t (CC_THISCALL *StepOneArgFn)(void *self, void *owner);
-typedef void (CC_THISCALL *StepSearchFn)(void *self, void *owner, StepSearch *result);
 typedef uint32_t (CC_THISCALL *StepSlot3Fn)(void *self, void *owner, uint32_t index, uint32_t flagsWord);
 
 /* the object table of the game (0x738A4C, one object pointer per id) */
@@ -371,7 +366,7 @@ uint32_t game::simulation::CCatapultMixin::InRange(ObjectBase *from, ObjectBase 
 
 /* 0x47BC10 (thiscall, three stack arguments: the owner, the clock, the flags; ret 0xC): see CCatapultMixin.hpp. The eax returned
    is the eax of the last call made on each path (every path of the original ends with a call), so the result type is kept. The
-   original's search 0x47D090 writes four dwords; the callees are called by address. The walker (owner+0x54) is a CWalking. */
+   search 0x47D090 (FindBestTarget) writes four dwords. The walker (owner+0x54) is a CWalking. */
 /* 0x47D4B0 (thiscall on the mixin, two stack arguments: the owner and the entry; ret 8). See the header. The start cell is the
    entry's position (x low word, y high word, signed). Each step's dx is the byte before its 4-byte entry, dy the first byte of
    it. Both coordinates must be below the map width (unsigned). The owner's type word goes to PointAcceptedForKind. */
@@ -392,6 +387,93 @@ uint32_t game::simulation::CCatapultMixin::FindAcceptedCell(ObjectBase *owner, O
             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
     }
     return 0;
+}
+
+/* 0x47D090 (thiscall, the owner and the result; ret 8). Two walks over the cell chains of the blocks near the owner: first the
+   units (the walkers' list 1 at 0x9A4694): an accepted enemy replaces the best when its score (class priority, plus 10 inside
+   the range) is higher or it is nearer. Then, when the best score is below the priority of class 0xC plus 10, the buildings
+   (the chains at 0x9A4698): the nearest accepted one replaces the best when its score is higher. */
+void game::simulation::CCatapultMixin::FindBestTarget(ObjectBase *owner, TargetSearch *result)
+{
+    using Record = game::roles::CWarriorBehavior::Record;
+    const uint32_t enemies = game::ai::AIMaskTables::SearchMasks()[owner->Player()];
+    const Record *const rec = reinterpret_cast<const Record *>(table04);
+    const uint32_t recordMask = rec->refusedClasses;
+    const int32_t range = rec->range20;
+    const int32_t x = owner->pos.X();
+    const int32_t y = owner->pos.Y();
+    game::map::BlockList blocks;
+    blocks.Collect(x, y, 0x1F);
+    uint32_t bestId = 0;
+    int32_t bestScore = 0;
+    int32_t bestDistance = 0x4000;
+    int32_t nearDistance = 0x4000;
+    const int32_t count = static_cast<int32_t>(blocks.count);
+    const auto distanceTo = [&](const ObjectBase *entry) {
+        return static_cast<int32_t>(game::map::HexDistance(entry->pos.X() - x, entry->pos.Y() - y));
+    };
+    const auto blockIndex = [&](int32_t k) {
+        return (static_cast<uint32_t>(blocks.cells[k].y) << 6) + static_cast<uint32_t>(blocks.cells[k].x);
+    };
+
+    for (int32_t k = 0; k < count; ++k) {
+        uint32_t id = game::movement::WalkTables::CellLists()[5u * blockIndex(k) + 1u].head;
+        while (id != 0) {
+            ObjectBase *const entry = StepObjectAt(id);
+            if ((enemies & ((1u << entry->Player()) >> 1)) != 0 && (TargetFilter(entry, recordMask) & 0xFFu) != 0) {
+                const int32_t distance = distanceTo(entry);
+                const int32_t priority = rec->classPriority[entry->FlagClass()];
+                if (priority >= 4 && distance < nearDistance)
+                    nearDistance = distance;
+                const int32_t score = priority + (distance > range ? 0 : 10);
+                if (score > bestScore || distance < bestDistance) {
+                    bestId = id;
+                    bestScore = score;
+                    bestDistance = distance;
+                }
+            }
+            id = entry->nextId;
+        }
+    }
+
+    const int32_t buildingPriority = rec->classPriority[0xC];
+    if (bestScore < buildingPriority + 10) {
+        uint32_t buildingId = 0;
+        int32_t buildingDistance = 0x4000;
+        for (int32_t k = 0; k < count; ++k) {
+            uint32_t id = game::map::CellObjectRecord::At(blockIndex(k)).firstObjectId;
+            while (id != 0) {
+                ObjectBase *const entry = StepObjectAt(id);
+                if ((enemies & ((1u << entry->Player()) >> 1)) != 0 && (TargetFilter(entry, recordMask) & 0xFFu) != 0) {
+                    const int32_t distance = distanceTo(entry);
+                    if (distance < buildingDistance) {
+                        buildingId = id;
+                        buildingDistance = distance;
+                    }
+                }
+                id = entry->nextId;
+            }
+        }
+        if (static_cast<int32_t>(buildingId) > 0) {
+            const int32_t score = buildingPriority + (buildingDistance > rec->range20 ? 0 : 10);
+            if (score > bestScore) {
+                bestId = buildingId;
+                bestScore = score;
+                bestDistance = buildingDistance;
+            }
+        }
+    }
+
+    result->targetId = bestId;
+    result->score = static_cast<uint32_t>(bestScore);
+    result->distance = static_cast<uint32_t>(bestDistance);
+    result->nearDistance = static_cast<uint32_t>(nearDistance);
+}
+
+void CC_THISCALL S4R_CCatapultMixin_FindBestTarget(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *owner, game::simulation::CCatapultMixin::TargetSearch *result)
+{
+    self->FindBestTarget(owner, result);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
 }
 
 uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t clock, uint32_t flags)
@@ -528,23 +610,23 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
     }
 
     if (geFlag) {
-        /* 0x47BD5E on the flag: the search 0x47D090 */
-        StepSearch search = {0, 0, 0, 0};
-        reinterpret_cast<StepSearchFn>(static_cast<uintptr_t>(0x0047D090))(self, ownerPtr, &search);
-        if (search.count == 0) {
+        /* 0x47BD5E on the flag: the search FindBestTarget (0x47D090) */
+        TargetSearch search = {0, 0, 0, 0};
+        FindBestTarget(owner, &search);
+        if (search.targetId == 0) {
             dword14 = clock + 0x28;
             index0A = 0;
             return callback();
         }
         dword14 = clock + 0x14;
-        if (search.first <= 0xAu) {
+        if (search.score <= 0xAu) {
             index0A = 0;
             return callback();
         }
-        uint32_t eax = search.count;
+        uint32_t eax = search.targetId;
         if (index != 0) {
-            const bool c1 = !((2u * search.third) < dist);
-            const bool c2 = !(middle < search.first);
+            const bool c1 = !((2u * search.nearDistance) < dist);
+            const bool c2 = !(middle < search.score);
             if (c1 && c2)
                 eax = index;
         }

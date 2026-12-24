@@ -493,3 +493,15 @@ void *CC_THISCALL S4R_CBuildingSupplyPriority_MapHeadAddress_48C360(CBuildingSup
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x497DA0 (thiscall, ret 0): see CBuildingSupplyPriority.hpp */
+void game::ecosector::supply::CBuildingSupplyPriority::DestroyTable()
+{
+    Table().Destroy();
+}
+
+void CC_THISCALL S4R_CBuildingSupplyPriority_DestroyTable(game::ecosector::supply::CBuildingSupplyPriority *self)
+{
+    self->DestroyTable();
+    S4R_NO_TAIL_JUMP();
+}

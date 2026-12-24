@@ -220,7 +220,6 @@ namespace {
 
 /* the tables of GoalValue: six encoded deltas (dy << 16 | dx) of the states 0..5 (the same table as the animals' move), and the
    cell offsets: 0x681E1C is read at 1..6 and 0x681E20 at 0..5 (the entry before 0x681E20 is 0x681E1C) */
-#define GOAL_OFFSET_BEFORE  ((const int32_t *)0x00681E1C)
 
 
 /* the walker's virtual slot 5 (CellFlagClear: non-zero when the cell is free) and slot 6 (the cell's step); the original reads
@@ -270,7 +269,7 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
 
     /* no move: the walker's cells of the state (index 6 for state 0) and the next state's cell (index after 5 is 0) */
     const uint32_t firstIndex = state != 0 ? state : 6u;
-    const int32_t firstCell = cell + GOAL_OFFSET_BEFORE[firstIndex];
+    const int32_t firstCell = cell + game::movement::WalkTables::NearOffsetsBefore()[firstIndex];
     if (WalkerCellFree(walker, firstCell) && WalkerCellStep(walker, firstCell))
         return value | 0x88u;
 

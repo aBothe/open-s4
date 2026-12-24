@@ -41,6 +41,10 @@ public:
        squad leader does not set; its meaning is not known, the name is after the result) */
     bool Flag();
 
+    /* 0x45D2E0 (cdecl, the stream; ret 0): the stream reader: 0x4089C0 (not rebuilt) reads the object, the runtime cast to this
+       class follows (a reference cast: a failure throws std::bad_cast) */
+    static CSquadLeaderRole *CC_CDECL ReadFromStream(msvc6::IStream &stream);
+
     /* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Calls the soldier's
        loader 0x45B350 first, then stores the vtables 0x5C7730 at +0 and 0x5C7718 at +0x30, reads the version (unsigned; only
        2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
@@ -106,6 +110,7 @@ public:
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self);
+game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream); /* 0x45D2E0 */
 int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);

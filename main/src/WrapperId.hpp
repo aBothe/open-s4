@@ -46,7 +46,21 @@
     X(ObjectBase_UnregisterAndHoldVirtual, 0x4729B0, "wrapper:ObjectBase::CallUnregisterAndHoldVirtual") \
     X(ISettlerRole_BaseStepBody, 0x458F20, "wrapper:ISettlerRole::CallBaseStepBody") \
     X(CSlaveRole_SpiralStep, 0x45ADB0, "wrapper:CSlaveRole::CallSpiralStep") \
-    X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite")
+    X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite") \
+    X(CAITaskForce_Delete, 0x514750, "wrapper:CAITaskForce::CallDelete") \
+    X(CAIMain_Start, 0x50AED0, "wrapper:CAIMain::CallStart") \
+    X(CFogging_StoreHeapBlock28Key, 0x51A3A0, "wrapper:CFogging::CallStoreHeapBlock28Key") \
+    X(CTiling_ReturnGlobalDifference, 0x522F10, "wrapper:CTiling::CallReturnGlobalDifference") \
+    X(CTiling_ExcludeCellRing, 0x5226C0, "wrapper:CTiling::CallExcludeCellRing") \
+    X(CTiling_SetCellBit9, 0x522750, "wrapper:CTiling::CallSetCellBit9") \
+    X(CTiling_ClearExcludedCellRing, 0x5228D0, "wrapper:CTiling::CallClearExcludedCellRing") \
+    X(CTiling_ClearCellBit9, 0x5229C0, "wrapper:CTiling::CallClearCellBit9") \
+    X(CFileEx_GetSize, 0x58A2B0, "wrapper:CFileEx::CallGetSize") \
+    X(CFogging_SectorRowsDone, 0x51A450, "wrapper:CFogging::CallSectorRowsDone") \
+    X(ISettlerRole_SetWord20, 0x444A90, "wrapper:ISettlerRole::CallSetWord20") \
+    X(ISettlerRole_StartWalkTasks, 0x459260, "wrapper:ISettlerRole::CallStartWalkTasks") \
+    X(MovingEntity_ClearEvents, 0x471340, "wrapper:MovingEntity::CallClearEvents") \
+    X(CWalking_PendingNextPos, 0x524CC0, "wrapper:CWalking::CallPendingNextPos")
 
 namespace hooks {
 

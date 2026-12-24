@@ -534,3 +534,16 @@ void CC_CDECL S4R_ApplyClassMask(unsigned mask)
         ((int *)0x007D1508)[to] = (((unsigned *)0x007D1580)[idx] & mask) ? 1 : 0;
     }
 }
+
+/* 0x4F5820 */
+bool game::CTextMsgHandler::RegisterEventHandle()
+{
+    return engine::IEventEngine::Current()->RegisterHandle(reinterpret_cast<void *>(kInstance));
+}
+
+bool CC_CDECL S4R_CTextMsgHandler_RegisterEventHandle()
+{
+    const bool result = game::CTextMsgHandler::RegisterEventHandle();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

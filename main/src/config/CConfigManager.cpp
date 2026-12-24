@@ -28,6 +28,7 @@
  * section. The tokenizer, the map and the file writer are BaseLib library code
  * and are still the original (manager vtable 0x604EF0).
  */
+#include "config/CEncodedTextFile.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "util/GameHeap.hpp"
@@ -411,17 +412,18 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(CConfigManager *self
    temporary and the section, ret 8, returns al) runs inside a catch(...) of the original that returns false (xor al, al). */
 bool CConfigManager::LoadFileImpl(const char *path, const char *section)
 {
-    alignas(8) unsigned char name[0x18];
-    ((void (CC_THISCALL *)(void *, const char *))0x005A2D50)(name, path);
+    alignas(8) unsigned char storage[sizeof(CEncodedTextFile)];
+    CEncodedTextFile *const file = reinterpret_cast<CEncodedTextFile *>(storage);
+    ((void (CC_THISCALL *)(CEncodedTextFile *, const char *))0x005A2D50)(file, path);
 
     bool ok = false;
     try {
-        ok = ((bool (CC_THISCALL *)(CConfigManager *, void *, const char *))0x00596A70)(this, name, section);
+        ok = ((bool (CC_THISCALL *)(CConfigManager *, void *, const char *))0x00596A70)(this, file, section);
     } catch (...) {
         ok = false;
     }
 
-    ((void (CC_THISCALL *)(void *))0x005A2FC0)(name);
+    file->Destruct();
     return ok;
 }
 

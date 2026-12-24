@@ -35,5 +35,37 @@ void CC_THISCALL S4R_XmlTextNode_DestroyBody(XmlTextNode *self)
     self->DestroyBody();
 }
 
+/* 0x58F3C0 and 0x58F500 (thiscall, one stack argument: the hidden result; ret 4): the allocator byte of the value is copied,
+ * the result starts empty and takes the value's text (assign(value, 0, npos), the library's copy). */
+msvc6::MsvcString *XmlTextNode::CopyValue(msvc6::MsvcString *out) const
+{
+    out->allocator = value.allocator;
+    out->ptr = 0;
+    out->len = 0;
+    out->res = 0;
+    out->Assign(value);
+    return out;
+}
+
+/* 0x58F640 (thiscall, one stack argument: the type; ret 4): the DOM TEXT_NODE type (3) answers true; other types answer false. */
+bool XmlTextNode::IsNodeType(uint32_t type) const
+{
+    return type == 3;
+}
+
+msvc6::MsvcString *CC_THISCALL S4R_XmlTextNode_CopyValue(XmlTextNode *self, msvc6::MsvcString *out)
+{
+    msvc6::MsvcString *result = self->CopyValue(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_XmlTextNode_IsNodeType(XmlTextNode *self, uint32_t type)
+{
+    bool result = self->IsNodeType(type);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 } // namespace xml
 } // namespace io

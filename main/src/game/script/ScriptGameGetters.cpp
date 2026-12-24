@@ -26,6 +26,8 @@
 #include "game/CGameSettings.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/map/CTiling.hpp"
+#include "WrapperTrace.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/script/ScriptIntArgument.hpp"
@@ -122,15 +124,23 @@ int CC_CDECL S4R_LuaGetCurrentZoomFactor(void)
     return r;
 }
 
+/* vtable slot 14 of the fog object (CFogging::SectorRowsDone, 0x51A450; the only body of the slot, rebuilt). The original's
+   eax is setge al (a bool), so the low byte the caller keeps is the bool; the rebuilt call returns 0 or 1. */
+static uint32_t CallFogSectorRowsDone(game::map::CFogging *fog)
+{
+    S4R_COUNT_WRAPPER(CFogging_SectorRowsDone);
+    if (S4R_WRAPPER_VIRTUAL(CFogging_SectorRowsDone))
+        return reinterpret_cast<uint32_t (CC_THISCALL *)(void *)>(VFUNC(fog, 14))(fog);
+    return fog->SectorRowsDone() ? 1u : 0u;
+}
+
 /* 0x484130 (cdecl, plain ret): IsAlmostAllLandExplored. The object at 0x66063C: virtual slot 14 (offset 0x38), thiscall without
    arguments; its eax is cut to the low byte. The holder is read before that call and selected after it, as the original does. */
 int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void)
 {
     SLuaHolder *holder = CurrentHolder();
     game::map::CFogging *const object = game::map::CFogging::Current();
-    using Slot14 = uint32_t(CC_THISCALL *)(game::map::CFogging *);
-    void *slot = VFUNC(object, 14);
-    uint32_t flag = reinterpret_cast<Slot14>(slot)(object) & 0xFFu;
+    uint32_t flag = CallFogSectorRowsDone(object) & 0xFFu;
     int r = PushNumber(holder, (double)(int)flag);
     S4R_NO_TAIL_JUMP();
     return r;
@@ -181,6 +191,15 @@ void CC_CDECL S4R_LuaPlayGuiSound(void)
     S4R_NO_TAIL_JUMP();
 }
 
+/* vtable slot 13 of the tiling object (CTiling::ReturnGlobalDifference, 0x522F10; the only body of the slot, rebuilt) */
+static int32_t CallTilingReturnGlobalDifference(game::map::CTiling *tiling)
+{
+    S4R_COUNT_WRAPPER(CTiling_ReturnGlobalDifference);
+    if (S4R_WRAPPER_VIRTUAL(CTiling_ReturnGlobalDifference))
+        return ((int32_t (CC_THISCALL *)(void *))VFUNC(tiling, 13))(tiling);
+    return S4R_CTiling_ReturnGlobalDifference(tiling);
+}
+
 /* 0x486720 (cdecl, one argument; plain ret): for a valid player, (StrengthBase(player) * 100) divided by the value of the
    virtual slot 13 (offset 0x34) of the tiling object at 0x5F916C, as a double; 0 for an invalid player. The name is a guess:
    a percent of a map quantity. The division is done in double (the original uses x87 fdivr; the rounding may differ). */
@@ -191,8 +210,7 @@ int CC_CDECL S4R_LuaStrengthPercent(void)
     double value = 0.0;
     if (ValidPlayerWithTeam(player)) {
         int32_t scaled = (int32_t)(S4R_CStatistic_StrengthBase(&game::statistics::CStatistic::Instance(), (uint32_t)player) * 100u);
-        void *tiling = GAME_VAR(void *, 0x005F916C);
-        int32_t total = ((int32_t (CC_THISCALL *)(void *))VFUNC(tiling, 13))(tiling);
+        int32_t total = CallTilingReturnGlobalDifference(game::map::CTiling::Current());
         value = (double)scaled / (double)total;
     }
     int r = PushNumber(holder, value);
@@ -268,6 +286,16 @@ int CC_CDECL S4R_LuaKind1ByAttackerTotal(void)
     return r;
 }
 
+/* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
+static void CallFogStoreHeapBlock28Key(game::map::CFogging *fog, uint32_t seed)
+{
+    S4R_COUNT_WRAPPER(CFogging_StoreHeapBlock28Key);
+    if (S4R_WRAPPER_VIRTUAL(CFogging_StoreHeapBlock28Key))
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, seed);
+    else
+        fog->StoreHeapBlock28Key(seed);
+}
+
 /* 0x486AA0 (cdecl, one argument; ret 0): virtual slot 10 (offset 0x28) of the fog object (0x66063C), thiscall with one stack
    argument: the flag. The original tests the argument against 1 with sete al and pushes the whole eax, so the upper 24 bits of
    the argument are kept in the flag; the rebuild does the same. The name is a guess. */
@@ -277,7 +305,7 @@ void CC_CDECL S4R_LuaSetFogFlag(void)
     int value = ReadIntArg(holder, 1);
     uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | ((value == 1) ? 1u : 0u);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    ((void (CC_THISCALL *)(game::map::CFogging *, uint32_t))VFUNC(fog, 10))(fog, flag);
+    CallFogStoreHeapBlock28Key(fog, flag);
 }
 
 /* 0x486EF0 (cdecl, two arguments: dialog and control; ret 0): IGuiEngine::SelectControl(x, y, true) when x is in 0..0x4D and y

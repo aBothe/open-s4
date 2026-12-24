@@ -40,6 +40,7 @@
 #include "util/MessageBox.hpp"
 
 #include "io/CFileEx.hpp"
+#include "WrapperTrace.hpp"
 #include "resources/CGfxManager.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -104,9 +105,13 @@ static void FileEx_VClose(CFileEx *f)
     void *base = FileEx_Base(f);
     ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
 }
-static unsigned FileEx_VSize(CFileEx *f) /* CFileEx slot 4 */
+/* CFileEx slot 4 (GetSize, 0x58A2B0; the only body of the slot, rebuilt): called directly */
+static unsigned FileEx_VSize(CFileEx *f)
 {
-    return ((unsigned (CC_THISCALL *)(CFileEx *))VFUNC(f, 4))(f);
+    S4R_COUNT_WRAPPER(CFileEx_GetSize);
+    if (S4R_WRAPPER_VIRTUAL(CFileEx_GetSize))
+        return ((unsigned (CC_THISCALL *)(CFileEx *))VFUNC(f, 4))(f);
+    return static_cast<unsigned>(S4R_CFileEx_GetSize(f));
 }
 
 /* std::string(s, 0, npos), the copy passed by value */

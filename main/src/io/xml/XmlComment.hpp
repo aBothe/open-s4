@@ -1,0 +1,49 @@
+/* io/xml/XmlComment.hpp - the comment node of the XML reader (namespace io::xml; GUESS from the DOM node type 8, COMMENT_NODE).
+ *
+ * Derived from XmlNode. Only its kind check is ported: the slot 3 of the vtable 0x604DAC (the class's own vtable is not
+ * mapped, the constructors are not ported). The class is a guess until the constructors show the real name.
+ *
+ * Layout, from the destructor 0x58E700 (the constructor is not ported):
+ *   +0x00..+0x17 XmlNode (vtable, name at +0x04, ownerList at +0x14)
+ *   +0x18 value, a MsvcString (16 bytes); released by DestroyBody. Its meaning is a guess (the text of the comment).
+ *
+ * Ported here:
+ *   0x5927A0 ScalarDeletingDtor (thiscall, one stack argument: the flags; ret 4; returns this in eax): DestroyBody, then
+ *            operator delete when bit 0 of the flags is set. Called from the vtable 0x604DAC, slot 0.
+ *   0x58E700 DestroyBody (thiscall, no arguments; ret 0): releases value (ReleaseShared, cleared), then XmlNode::DestroyBase.
+ *   0x592B50 IsKind (slot 3 of vtable 0x604DAC; thiscall, one stack argument: the kind; ret 4): kind == 8 (COMMENT_NODE).
+ *            The original's other path calls 0x58F100, which only returns false.
+ */
+#ifndef S4R_IO_XML_XMLCOMMENT_HPP
+#define S4R_IO_XML_XMLCOMMENT_HPP
+
+#include "msvc6.h"
+#include "msvc6_string.h"
+#include "io/xml/XmlNode.hpp"
+
+namespace io {
+namespace xml {
+
+class XmlComment : public XmlNode {
+public:
+    /* 0x58E700 (thiscall, no arguments; ret 0): the derived part of the destructor, then the base part (DestroyBase). */
+    void DestroyBody();
+
+    /* 0x592B50 (slot 3; thiscall, one stack argument: the kind; ret 4): kind == 8 */
+    static bool IsKind(uint32_t kind);
+
+    msvc6::MsvcString value; /* +0x18 (guess: the text of the comment) */
+};
+
+static_assert(offsetof(XmlComment, value) == 0x18, "value");
+
+/* thunk: the original calling convention (this in ecx, the kind as the one stack argument; ret 4) */
+bool CC_THISCALL S4R_XmlComment_IsKind(XmlComment *self, uint32_t kind); /* 0x592B50; ret 4 */
+/* thunks of the destructor: the scalar deleting destructor returns this in eax */
+XmlComment *CC_THISCALL S4R_XmlComment_ScalarDeletingDtor(XmlComment *self, uint32_t flags); /* 0x5927A0; ret 4 */
+void CC_THISCALL S4R_XmlComment_DestroyBody(XmlComment *self);                               /* 0x58E700 */
+
+} // namespace xml
+} // namespace io
+
+#endif

@@ -67,6 +67,10 @@ public:
        The name is a guess. */
     bool HasCountForKey(uint32_t key);
 
+    /* 0x4686B0 (thiscall, one argument: the key; ret 4; returns the room in eax): the sum of 8 - count over the elements whose key
+       is the argument, each only when 8 - count is positive (signed). The name is a guess. */
+    int32_t RoomForKey(uint32_t key);
+
     /* 0x468E50 (thiscall, one argument: the flag byte; ret 4; void in the port): stores the flag at +0xBD. A zero flag also stores 0 at
        +0x120. A nonzero flag clears the mask 0x30000 of the state word (+0x14) and moves +0x120: 0 or 2 becomes 1, 1 becomes 2, another
        value stays. The eax left at the ret is not reproduced: the callers 0x43F5B5 and 0x441949 do not read it. The name is a guess. */
@@ -221,6 +225,7 @@ void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransp
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id); /* 0x468A90 (ret 4) */
 uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount); /* 0x468580 (ret 8) */
 bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x4687A0 (ret 4) */
+int32_t CC_THISCALL S4R_CTransportShip_RoomForKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x4686B0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *self, uint8_t flag); /* 0x468E50 (ret 4) */
 
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream); /* 0x467F10 (ret 4) */

@@ -253,5 +253,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 248 | `CGameHost` handlers 0x578D10 and 0x578F10 | The received payload is copied into a fixed stack buffer (8 and 0x100 bytes) with the length taken from the packet, so a long packet overwrites the stack. 0x578D10 also indexes the nine-entry table at settings +0x258 with an unchecked byte | copy bounded in the rebuild; index kept |
 | 249 | `CAIAgentDarkTribeAttack` 0x5020F0 (`CAIAgentDarkTribeAttack_Helpers.cpp`) | The fallback when no scattered spot is found takes the offset (-2, +2) from the position (x, y), but checks the sector of the cell (x - 2, x + 2): x is used where y is meant | kept |
 | 250 | `CGameHost` 0x578D70 (chat send, `CGameHost_Small.cpp`) | The chat text is copied into a 0x100-byte message buffer without a length check: a text over 95 units overruns it into the exception frame on the stack | not kept: the rebuild's buffer is 0x1C0 bytes |
+| 251 | priest spell StrikeBuilding 0x4B5D70 (`PriestSpellCast_Goods.cpp`) | The enemy test ANDs the owner's player number with the enemy bit mask, not the owner's bit, so which buildings can be struck does not follow the alliances | kept |
+| 252 | priest spell CreatePresents 0x4B4EE0 | When none of the eight running chance sums is above 0, the picked index is 8 and the good and amount arrays are read one past their end | kept |
+| 253 | priest spell TeleportPile 0x4B67C0 | The casting settler is read before it is checked for NULL: a cast without a casting settler faults | kept |
+| 254 | `CGameHost::OnPlayerCountRecord` 0x5793B0 | The received payload is copied into a 0x78-byte stack record with the length taken from the packet, without a bound check | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

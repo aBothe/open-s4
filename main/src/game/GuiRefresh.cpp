@@ -72,6 +72,17 @@ void CC_CDECL S4R_RefreshExchangeTexts(void)
     gui->SetText(0x2B, 0x704, texts->GetText(0x58D));
 }
 
+/* 0x52F270 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). Otherwise the text 0x377 goes
+ * to control 0x6D9 of dialog 0x28 (IGuiEngine::SetText). The listing ends in the SetText call; its result is not kept. */
+void CC_CDECL S4R_RefreshDialog28Text(void)
+{
+    resources::CTextManager *const texts = resources::CTextManager::Current();
+    if (texts == nullptr)
+        return;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    gui->SetText(0x28, 0x6D9, texts->GetText(0x377));
+}
+
 /* the dword that the refresh of dialog 0x1D clears; its meaning is not known */
 static int &Dialog1DFlag() { return GAME_VAR(int, 0x00A30CB0); }
 

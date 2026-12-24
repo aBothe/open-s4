@@ -118,6 +118,13 @@ public:
 
 private:
 public:
+    /* 0x560D90 (thiscall, the message; ret 4): closes the panel dialog, then opens the one of the record's (lParam) type at
+       +4; types 0x1C are picked by the signed byte at +8. A null record changes nothing (CGuiEventHandler_Panels.cpp). */
+    void OpenTypePanel(const engine::CEvn_Event &message);
+    /* 0x5618F0 (thiscall, the message; ret 4): runs the refresh function of the panel of the record's type (+4) */
+    void RefreshTypePanel(const engine::CEvn_Event &message);
+    /* 0x561B10 (thiscall, the message; ret 4): runs the refresh function of the info panel of the record's key (+0, 0..5) */
+    void RefreshInfoPanel(const engine::CEvn_Event &message);
     /* 0x561430 (thiscall, one stack argument: the flag; ret 4): lays out the dialogs for the screen size (see the .cpp) */
     void Redraw(uint8_t flag);
     /* 0x560C70 (thiscall, one stack argument: the message's lParam record; ret 4): the info panel dialog (panelDialog, +0x1C).
@@ -131,9 +138,6 @@ private:
     /* callees that are not rebuilt, called at their original addresses */
     uint8_t Call561B70(const engine::CEvn_Event &message);
     uint8_t Call562110(const engine::CEvn_Event &message);
-    void Call560D90(const engine::CEvn_Event &message);
-    void Call5618F0(const engine::CEvn_Event &message);
-    void Call561B10(const engine::CEvn_Event &message);
 
     uint8_t OnTick();                                           /* message 0x15 */
     uint8_t OnPanelClosed();                                    /* message 0x27 */
@@ -182,5 +186,9 @@ void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows();                          
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag);                          /* 0x56D5F0 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFontsAndSendEvent();                                                 /* 0x56D530 */
+
+void CC_THISCALL S4R_CGuiEventHandler_OpenTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message);    /* 0x560D90 */
+void CC_THISCALL S4R_CGuiEventHandler_RefreshTypePanel(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x5618F0 */
+void CC_THISCALL S4R_CGuiEventHandler_RefreshInfoPanel(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x561B10 */
 
 #endif

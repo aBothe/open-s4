@@ -235,7 +235,7 @@ void CAISectorAI::ReleaseEmptyTaskForces(uint32_t listIndex)
     while (node != nullptr) {
         taskforce::CAITaskForce *const next = node->listNext;
         if (node->childCount == 0)
-            ((void (CC_THISCALL *)(void *))VFUNC(node, 3))(node);
+            node->CallDelete();
         node = next;
     }
 }

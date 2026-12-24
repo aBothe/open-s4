@@ -72,12 +72,36 @@ public:
         int32_t(CC_THISCALL *findNear)(CWarriorBehavior *, game::simulation::ObjectBase *);                /* +0x08 */
         int32_t(CC_THISCALL *findFar)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t *);     /* +0x0C */
         uint32_t engageArg;  /* +0x10: the third argument of the mixin's virtual slot 3 */
-        uint32_t unused14;   /* +0x14: read by Accepts */
+        uint32_t refusedClasses; /* +0x14: the mask of EntryPasses: a target whose class or flags meet a set bit is refused */
         int32_t  range18;    /* +0x18: added with 1 to the own range for the follow test of mode 7 */
         int32_t  level1C;    /* +0x1C: above 1 the far search has the second try 0x47CE60; InReach reads it as the minimum distance */
         int32_t  range20;    /* +0x20: the maximum distance of InReach (plus one for a target of kind 4); name is a guess */
-        uint8_t  pad24[100 - 0x24];
+        int32_t  farRange;   /* +0x24: the radius of the far searches; name is a guess */
+        int32_t  classPriority[15]; /* +0x28: the worth of a target by its class (flags & 0xF); the searches take the highest.
+                                       A class 15 would read the next record, as in the original */
     };
+
+    /* the handlers of the records (CWarriorBehavior_Search.cpp); each is thiscall on the mixin in the game. The searches
+       return the target's object id (0 or -1 for none). */
+    static bool AlwaysSearches();                                                          /* 0x47B550, 0x47B560 */
+    static bool NeverKeepsTarget();                                                        /* 0x47B760, 0x47B770 */
+    bool KeepsTargetOrPatient(game::simulation::ObjectBase *settler, uint32_t targetId);   /* 0x47B6A0 */
+    int32_t FindNearTarget(game::simulation::ObjectBase *settler);                         /* 0x47C0C0 */
+    int32_t FindRangedTarget(game::simulation::ObjectBase *settler);                       /* 0x47C3F0 */
+    int32_t FindRangedOrFlyingTarget(game::simulation::ObjectBase *settler);               /* 0x47C2B0 */
+    int32_t FindNearPatientOrTarget(game::simulation::ObjectBase *settler);                /* 0x47C5C0 */
+    int32_t FindNearBuildingOrRanged(game::simulation::ObjectBase *settler);               /* 0x47C6A0 */
+    int32_t FindAdjacentBuilding(game::simulation::ObjectBase *settler);                   /* 0x47C930 */
+    int32_t FindFarTarget(game::simulation::ObjectBase *settler, uint32_t *outPos);        /* 0x47CAA0 */
+    int32_t FindFarOrFlyingTarget(game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47C950 */
+    int32_t FindFarPatientOrTarget(game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CC20 */
+    int32_t FindFarBuildingOrTarget(game::simulation::ObjectBase *settler, uint32_t *outPos); /* 0x47CE10 */
+    int32_t FindFarBuilding(game::simulation::ObjectBase *settler, uint32_t *outPos);      /* 0x47CE40 */
+    /* 0x47C6D0 (cdecl) and 0x47C7A0 (cdecl): the building helpers of the searches */
+    static int32_t FindBuildingTarget(game::simulation::ObjectBase *settler, int32_t radius, int32_t reach,
+                                      uint32_t classFilter, uint32_t *outPos);
+    static bool RateApproachCells(int32_t x, int32_t y, int32_t reach, const game::simulation::ObjectBase *building,
+                                  int32_t *best, uint32_t *outPos);
 
     void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
     uint8_t *record;      /* +0x04: the record of the warrior state (100 bytes each, table 0x778A68) */
@@ -91,6 +115,8 @@ public:
 
 static_assert(sizeof(CWarriorBehavior) == 0x18, "the mixin is 0x18 bytes");
 static_assert(sizeof(CWarriorBehavior::Record) == 100, "a warrior state record is 100 bytes");
+static_assert(offsetof(CWarriorBehavior::Record, farRange) == 0x24, "farRange");
+static_assert(offsetof(CWarriorBehavior::Record, classPriority) == 0x28, "classPriority");
 static_assert(offsetof(CWarriorBehavior, vtable) == 0x00, "vtable");
 static_assert(offsetof(CWarriorBehavior, record) == 0x04, "record");
 static_assert(offsetof(CWarriorBehavior, mode) == 0x08, "mode");
@@ -114,5 +140,23 @@ bool CC_THISCALL S4R_CWarriorBehavior_InReach(game::roles::CWarriorBehavior *sel
                                               uint32_t targetId); /* 0x47B570 (ret 8) */
 bool CC_STDCALL S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::ObjectBase *obj); /* 0x47B510 (ret 4) */
 bool CC_STDCALL S4R_CWarriorBehavior_BlockInfluenceAboveTeam(const game::simulation::ObjectBase *obj); /* 0x47B4C0 (ret 4) */
+
+/* the record handlers (CWarriorBehavior_Search.cpp): ret 4 with one stack argument, ret 8 with two */
+uint8_t CC_THISCALL S4R_CWarriorBehavior_AlwaysSearches(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CWarriorBehavior_NeverKeepsTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId);
+uint8_t CC_THISCALL S4R_CWarriorBehavior_KeepsTargetOrPatient(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t targetId);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindNearTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindRangedTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindRangedOrFlyingTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindNearPatientOrTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindNearBuildingOrRanged(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindAdjacentBuilding(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarOrFlyingTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarPatientOrTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuildingOrTarget(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_THISCALL S4R_CWarriorBehavior_FindFarBuilding(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, uint32_t *outPos);
+int32_t CC_CDECL S4R_CWarriorBehavior_FindBuildingTarget(game::simulation::ObjectBase *settler, int32_t radius, int32_t reach, uint32_t classFilter, uint32_t *outPos); /* 0x47C6D0 */
+uint8_t CC_CDECL S4R_CWarriorBehavior_RateApproachCells(int32_t x, int32_t y, int32_t reach, game::simulation::ObjectBase *building, int32_t *best, uint32_t *outPos); /* 0x47C7A0 */
 
 #endif

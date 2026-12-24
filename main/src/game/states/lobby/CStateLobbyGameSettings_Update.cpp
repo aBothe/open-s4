@@ -14,7 +14,6 @@ namespace {
 /* not rebuilt: the player's name (0x4F00C0, thiscall on the settings, the result and the player; ret 8), 0x4CF370 (thiscall,
    returns al) and the GUI refresh 0x5394C0 (cdecl) */
 using SettingsPlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(::game::CGameSettings *, msvc6::MsvcWString *, int);
-using CheckReadyFn = uint8_t (CC_THISCALL *)(void *);
 using RefreshGuiFn = void (CC_CDECL *)(void);
 
 constexpr uint32_t kLoopbackAddress = 0x0100007F;
@@ -136,7 +135,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
             summary.m_ownLogo = settings->m_158[i];
     }
     if (m_41c4 != 0) {
-        const uint8_t ready = reinterpret_cast<CheckReadyFn>(0x004CF370)(this);
+        const uint8_t ready = CheckReady();
         settings = ::game::CGameSettings::Current();
         LobbyReadyFlag() = ready;
     }

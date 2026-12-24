@@ -1003,7 +1003,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                 game::AlertSlots::Instance()
                     .Add(static_cast<int32_t>(targetPos & 0xFFFFu), static_cast<int32_t>(targetPos) >> 16);
             }
-            ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(target, 7))(target, dmg, settlerPlayer);
+            target->CallNotifyWithValue(static_cast<uint32_t>(dmg), settlerPlayer);
 
             const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(&target->pos);
             const int32_t targetX = static_cast<int32_t>(targetPos & 0xFFFFu);
@@ -1036,7 +1036,7 @@ uint32_t game::roles::settlers::CSoldierRole::Slot7(game::simulation::ObjectBase
                     const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - targetX;
                     const int32_t distance = game::map::HexDistance(dx, dy);
                     const uint32_t index = (distance - 1 >= 2) ? 1u : 0u;
-                    ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(obj, 7))(obj, values[index], settlerPlayer);
+                    obj->CallNotifyWithValue(static_cast<uint32_t>(values[index]), settlerPlayer);
                 }
             } else if (type - 0x29u <= 2u) {
                 /* types 0x29..0x2B: the flag 0x800000 and the random chance */

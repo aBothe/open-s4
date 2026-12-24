@@ -169,8 +169,10 @@ void CStateMDRandomMapParameters::Open()
 #define PREVIEW_SIZE         0xA0       /* 0x4DBC90 / 0x4DBD20: the preview is 160 x 160 (the scale's base and the size of the image) */
 #define PREVIEW_CTRL         0x7E6      /* 0x4DBC90: the control of the owner image (LockOwnerImage / UnlockOwnerImage) */
 #define PREVIEW_ICON_BASE    0x34       /* 0x4DBD20: the player icons are the accessory icons 0x34 + player (GetIconImage n) */
-#define PREVIEW_STEP_CONST   (*(const float *)0x005D9478) /* 1/160: the step of a source index (0x4DBD6D, 0x4DBDAF) */
-#define PREVIEW_SCALE_CONST  (*(const float *)0x005D9474) /* 160.0: the numerator of the map scale (0x4DBE23) */
+/* 1/160 (the float 0x3BCCCCCD at 0x5D9478 in .rdata): the step of a source index (0x4DBD6D, 0x4DBDAF) */
+constexpr float kPreviewIndexStep = 0.00625f;
+/* 160.0 (the float 0x43200000 at 0x5D9474 in .rdata): the numerator of the map scale (0x4DBE23) */
+constexpr float kPreviewScaleNumerator = 160.0f;
 #define PREVIEW_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
 // Origin (inferred): compiler-generated from ordinary C++: fild, fmul, _ftol in RenderPreview (0x4DBD20)
@@ -199,7 +201,7 @@ static float PreviewScaleFor(int size)
                      "fdivrs %[c]\n\t"
                      "fstps  %[s]\n\t"
                      : [s] "=m"(s)
-                     : [size] "m"(size), [c] "m"(PREVIEW_SCALE_CONST)
+                     : [size] "m"(size), [c] "m"(kPreviewScaleNumerator)
                      : PREVIEW_X87_CLOBBERS);
     return s;
 }
@@ -216,11 +218,11 @@ void CStateMDRandomMapParameters::RenderPreview(const uint16_t *src, uint16_t *d
     int y = 3;
     unsigned rowBytes = 3 * pitch;           /* y * pitch */
     do {
-        int rowSource = PreviewScaledIndex(y * h, PREVIEW_STEP_CONST) * w;
+        int rowSource = PreviewScaledIndex(y * h, kPreviewIndexStep) * w;
         int dstIndex = (int)(rowBytes >> 1) + counter / 2;
         uint8_t *out = (uint8_t *)dst + 2 * dstIndex + 6;
         for (int x = 3; x < 0x9D; x++) {
-            int index = PreviewScaledIndex(x * w, PREVIEW_STEP_CONST) + rowSource;
+            int index = PreviewScaledIndex(x * w, kPreviewIndexStep) + rowSource;
             uint16_t p = src[index];
             uint16_t px = p;
             if (!raw)

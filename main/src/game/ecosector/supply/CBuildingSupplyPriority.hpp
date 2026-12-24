@@ -56,6 +56,10 @@ struct CBuildingSupplyPriority : game::persistence::CPersistence {
        See CBuildingSupplyPriority_Dump.cpp. */
     void Dump(msvc6::OStream &os);
 
+    /* 0x497DA0 (thiscall, no arguments; ret 0): the destructor body: the table's destructor on the map at +4. The original
+       also calls begin() (0x48C9B0) after the full clear and drops the result. */
+    void DestroyTable();
+
     /* the map of the base (+4), as the map of maps it is in this class */
     CSupplyKindTable &Table() { return *reinterpret_cast<CSupplyKindTable *>(&map); }
 };
@@ -79,6 +83,9 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::supply:
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x489970 */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x48A290 */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x48AAF0 */
+
+/* 0x497DA0 hook entry (thiscall, ret 0) */
+void CC_THISCALL S4R_CBuildingSupplyPriority_DestroyTable(game::ecosector::supply::CBuildingSupplyPriority *self);
 
 /* 0x488B30 hook entry (ret 0: the object in ECX is the only argument) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitCommon(game::ecosector::supply::CBuildingSupplyPriority *self);

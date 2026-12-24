@@ -627,7 +627,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
                 const uint32_t pos = static_cast<uint32_t>(static_cast<int>(target->pos));
                 game::AlertSlots::Instance().Add(PosX(pos), PosY(pos));
             }
-            ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
+            target->CallNotifyWithValue(static_cast<uint32_t>(value), owner);
             field30 = static_cast<uint32_t>(game::CGameClock::Instance().GetTick());
         }
     } else if (state != 17) {

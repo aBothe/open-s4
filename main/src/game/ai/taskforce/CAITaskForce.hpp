@@ -18,6 +18,7 @@
 
 #include "msvc6.h"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
+#include "WrapperTrace.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -123,6 +124,15 @@ public:
 
     /* virtual dispatch (no body here: the bodies are ScalarDtor, AddChild and RemoveChild above). Each one calls the slot of
        this object's vtable, so a derived class's override runs. */
+    /* vtable slot 3 (Delete, the base body 0x514750; thiscall, no arguments; ret 0). The family has this one body, so it is called directly */
+    void CallDelete()
+    {
+        S4R_COUNT_WRAPPER(CAITaskForce_Delete);
+        if (S4R_WRAPPER_VIRTUAL(CAITaskForce_Delete))
+            reinterpret_cast<void (CC_THISCALL *)(void *)>(VFUNC(this, 3))(this);
+        else
+            Delete();
+    }
     /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4) */
     CAITaskForce *CallScalarDtor(uint32_t flags) {
         return reinterpret_cast<CAITaskForce *(CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 2))(this, flags);

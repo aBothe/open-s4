@@ -15,6 +15,7 @@
 #include "game/CGameType.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/CTutorial.hpp"
+#include "game/persistence/CPersistenceRegistry.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/IEventEngine.hpp"
@@ -27,6 +28,7 @@
 #include "game/MiniMapPalette.hpp"
 #include "game/StateList.hpp"
 #include "game/map/CFogging.hpp"
+#include "WrapperTrace.hpp"
 #include "engine/EvnEventType.hpp"
 #include "BBSupportImports.h"
 #include "UnwindGuard.hpp"
@@ -41,22 +43,26 @@ static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
 }
 
 namespace {
-/* not rebuilt: CGameType's constructor and destructor (0x583830, 0x4C5250), its two name getters (0x4C50F0 and 0x4C4FB0,
-   thiscall, the result string as the argument; ret 4), the GUI set-up 0x4C6150 (thiscall on CStateGame; ret 0), the
-   registrations 0x409770 and 0x4F5820 (cdecl) and the game load 0x4E4710 */
+/* not rebuilt: CGameType's constructor (0x583830), the GUI set-up 0x4C6150 (thiscall on CStateGame; ret 0) and the game
+   load 0x4E4710 */
 using GameTypeCtorFn = void (CC_THISCALL *)(::game::CGameType *);
-using GameTypeDtorFn = void (CC_THISCALL *)(::game::CGameType *);
-using GameTypeNameFn = msvc6::MsvcString *(CC_THISCALL *)(::game::CGameType *, msvc6::MsvcString *);
 using GameGuiSetupFn = void (CC_THISCALL *)(::game::states::game::CStateGame *);
-using RegisterStepFn = void (CC_CDECL *)(void);
 using LoadGameRunFn = bool (CC_CDECL *)(void);
 /* CFogging's vtable slot 10 (0x51A3A0), one argument; its meaning is not decoded */
-using FogSlot10Fn = void (CC_THISCALL *)(::game::map::CFogging *, int);
+/* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
+static void CallFogStoreHeapBlock28Key(::game::map::CFogging *fog, uint32_t seed)
+{
+    S4R_COUNT_WRAPPER(CFogging_StoreHeapBlock28Key);
+    if (S4R_WRAPPER_VIRTUAL(CFogging_StoreHeapBlock28Key))
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, seed);
+    else
+        fog->StoreHeapBlock28Key(seed);
+}
 
 void CallFogSlot10()
 {
     ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
-    reinterpret_cast<FogSlot10Fn>(VFUNC(fog, 10))(fog, 1);
+    CallFogStoreHeapBlock28Key(fog, 1);
 }
 }
 
@@ -69,7 +75,7 @@ CStateGame *CStateGame::Construct(int)
     msvc6::UnwindGuard baseGuard([this] { *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C); });
     ::game::CGameType *const clock = static_cast<::game::CGameType *>(Session20());
     reinterpret_cast<GameTypeCtorFn>(0x00583830)(clock);
-    msvc6::UnwindGuard clockGuard([clock] { reinterpret_cast<GameTypeDtorFn>(0x004C5250)(clock); });
+    msvc6::UnwindGuard clockGuard([clock] { clock->Destruct(); });
     /* 8 records of 0x1C bytes, each starting with an empty string (element constructor 0x4C52E0) */
     for (int i = 0; i < 8; i++) {
         msvc6::MsvcString *const record = reinterpret_cast<msvc6::MsvcString *>(static_cast<char *>(Records158()) + 0x1C * i);
@@ -118,11 +124,11 @@ CStateGame *CStateGame::Construct(int)
     static_cast<::game::CGameType *>(CStateGame::Current()->Session20())->tick = tick;
     ::engine::IGfxEngine::Current()->SetTickCounterAdress(&Clock24());
     ::engine::IEventEngine::Current()->CurrentHandle() = reinterpret_cast<void **>(&Clock24());
-    reinterpret_cast<RegisterStepFn>(0x004F5820)();
+    ::game::CTextMsgHandler::RegisterEventHandle();
     MapH() = 0;
     MapW() = ::game::CGameSettings::Current()->m_mapSize;
     MapSize28() = ::game::CGameSettings::Current()->m_mapSize;
-    reinterpret_cast<RegisterStepFn>(0x00409770)();
+    ::game::persistence::RegisterClasses();
 
     if (reinterpret_cast<LoadGameRunFn>(0x004E4710)()) {
         S4R_MiniMapPalette_Initialise();
@@ -154,13 +160,13 @@ CStateGame *CStateGame::Construct(int)
         BBSupportTracePrintF(1, "MapName:        %s", ::game::CGameSettings::Current()->m_mapFile.CStr());
         {
             msvc6::MsvcString name;
-            reinterpret_cast<GameTypeNameFn>(0x004C50F0)(clock, &name);
+            clock->CopyTypeName(&name);
             msvc6::UnwindGuard freeName([&] { name.Free(); });
             BBSupportTracePrintF(1, "GameType:       %s", name.CStr());
         }
         {
             msvc6::MsvcString mode;
-            reinterpret_cast<GameTypeNameFn>(0x004C4FB0)(clock, &mode);
+            clock->CopyModeName(&mode);
             msvc6::UnwindGuard freeMode([&] { mode.Free(); });
             BBSupportTracePrintF(1, "GameMode:       %s", mode.CStr());
         }

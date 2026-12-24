@@ -68,8 +68,8 @@ void CFleeRole::WalkRegister(void *arg)
 void *CFleeRole::CreateTask(game::simulation::ObjectBase *settler)
 {
     int kind = settler->Player();
-    void *task = S4R_CWalking_Create(0, kind);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    game::movement::CWalking *task = S4R_CWalking_Create(0, kind);
+    task->CallSetPosition(-1, 0);
     return task;
 }
 
@@ -174,7 +174,7 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
         sector->AddToWord24(type, 1);
         void *role = game::simulation::CSettlers::CreateRole(static_cast<int>(settler->Race()), type);
         const uint8_t owns = role != nullptr ? 1 : 0;
-        ((void (CC_THISCALL *)(void *))VFUNC(settler, 26))(settler);
+        MovingOf(settler).CallClearEvents();
         reinterpret_cast<game::simulation::CSettler *>(settler)->AssignFleeRole(owns, static_cast<game::roles::ISettlerRole *>(role));
         if (settler->HasNoFlag(ObjectFlags::InCellList)) {
             sector->Push(type, settler->id);

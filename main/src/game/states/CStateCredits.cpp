@@ -32,7 +32,7 @@ using ::game::states::menus::CStateCredits;
 #define DLG_CREDITS_2 0x0F
 #define DLG_CREDITS_3 0x10
 #define DLG_CREDITS_4 0x11
-#define CreditsDialogProc1 ((GuiDialogProc)0x00534DE0)
+#define CreditsDialogProc1 ((GuiDialogProc)&CStateCredits::DialogProc1)
 #define CreditsDialogProc2 ((GuiDialogProc)&CStateCredits::DialogProc2)
 #define CreditsDialogProc3 ((GuiDialogProc)&CStateCredits::DialogProc3)
 #define CreditsDialogProc4 ((GuiDialogProc)&CStateCredits::DialogProc4)
@@ -311,6 +311,49 @@ bool CC_CDECL S4R_CStateCredits_DialogProc3(int event, int ctrl, int param)
 bool CC_CDECL S4R_CStateCredits_DialogProc4(int event, int ctrl, int param)
 {
     const bool result = CStateCredits::DialogProc4(event, ctrl, param);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x534DE0 */
+bool CC_CDECL game::states::menus::CStateCredits::DialogProc1(int event, int, int param)
+{
+    if (engine::IEventEngine::Current() == nullptr)
+        return false;
+    switch (event) {
+    case 0: {
+        ScrollWait() = 0x3C;
+        Dialog4Reset() = 0;
+        ScrollY() = 0x1B8;
+        ScrollDir() = -2;
+        ScrollPhase() = 0;
+        ScrollPhaseLimit() = 0x64;
+        reinterpret_cast<void (CC_CDECL *)()>(0x00534AE0)();
+        engine::IGuiEngine::Current()->MoveDialog(0x10, 0x64, ScrollY() + 0x14);
+        engine::IGuiEngine::Current()->MoveDialog(0x11, 0x7B, ScrollY() + 0x4A);
+        break;
+    }
+    case 1:
+        reinterpret_cast<void (CC_CDECL *)(int)>(0x005723D0)((param & 0x10000) != 0 ? 1 : 0);
+        break;
+    case 8:
+        engine::IGuiEngine::Current()->SetTooltip(reinterpret_cast<const char *>(0x006829C4));
+        break;
+    case 9:
+        if (param == -1)
+            engine::IGuiEngine::Current()->SetTooltipExt(reinterpret_cast<const char *>(0x006829C4));
+        else
+            engine::IGuiEngine::Current()->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
+        break;
+    default:
+        break;
+    }
+    return true;
+}
+
+bool CC_CDECL S4R_CStateCredits_DialogProc1(int event, int ctrl, int param)
+{
+    const bool result = game::states::menus::CStateCredits::DialogProc1(event, ctrl, param);
     S4R_NO_TAIL_JUMP();
     return result;
 }

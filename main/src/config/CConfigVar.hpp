@@ -60,6 +60,17 @@ void CC_THISCALL S4R_CConfigVar_SetVtableOnly(config::CConfigVar *self);
 /* hook thunk of CConfigVar::DefaultString (0x431180, slot 2) */
 msvc6::MsvcString *CC_THISCALL S4R_CConfigVar_DefaultString(config::CConfigVar *self, msvc6::MsvcString *out);
 config::CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(config::CConfigVar *self, uint32_t flags);
+/* The 4-byte value cell at +8 of the two variable classes whose vptr is stored at 0x59598D (vtable 0x604E0C: int) and at 0x595A9D
+ * (vtable 0x604E34: float). Both are 0xC bytes like CStaticConfigVarInt; the cell is the same memory as its m_value.
+ * Slots of 0x604E0C: 0x599700 (slot 0), 0x599710 (slot 1), 0x599730 (slot 7), 0x599720 (slot 8). Slots of 0x604E34:
+ * 0x599780 (slot 0), 0x599790 (slot 1), 0x5997B0 (slot 7), 0x5997A0 (slot 8). Thiscall; the stack arguments as the slot. */
+int32_t CC_THISCALL S4R_CConfigVarInt_GetCell(config::CConfigVar *self);                          /* 0x599700: mov eax, [ecx+8]; ret */
+double CC_THISCALL S4R_CConfigVarInt_GetCellAsFloat(config::CConfigVar *self);                    /* 0x599710: fild [ecx+8]; ret */
+int32_t CC_THISCALL S4R_CConfigVarInt_SetCellFromFloat(config::CConfigVar *self, float v);        /* 0x599730: ftol(v) to +8; ret 4 */
+int32_t CC_THISCALL S4R_CConfigVar_SetCellRaw(config::CConfigVar *self, int32_t v);               /* 0x599720, 0x5997B0: store dword; ret 4 */
+int64_t CC_THISCALL S4R_CConfigVarFloat_GetCellAsInt(config::CConfigVar *self);                   /* 0x599780: fld [ecx+8]; jmp _ftol */
+float CC_THISCALL S4R_CConfigVarFloat_GetCell(config::CConfigVar *self);                          /* 0x599790: fld [ecx+8]; ret */
+void CC_THISCALL S4R_CConfigVarFloat_SetCellFromInt(config::CConfigVar *self, int32_t v);         /* 0x5997A0: fild v; fstp [ecx+8]; ret 4 */
 #define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
 #define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */
 #define VTBL_ConfigVar          ((const void *)0x005C5A40) /* CConfigVar: set by the destructor */

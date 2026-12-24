@@ -509,10 +509,8 @@ void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t fla
 }
 
 typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
-typedef void (CC_THISCALL *MessageCall)(CGuiEventHandler *, const engine::CEvn_Event *);
 uint8_t CGuiEventHandler::Call561B70(const engine::CEvn_Event &m) { return ((MessageQuery)0x00561B70)(this, &m); }
 uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return ((MessageQuery)0x00562110)(this, &m); }
-void CGuiEventHandler::Call560D90(const engine::CEvn_Event &m) { ((MessageCall)0x00560D90)(this, &m); }
 /* 0x560C70: the info panel. A null record (lParam) changes nothing. Otherwise the open panel dialog is closed (-1 when none) and
  * the record's key dword +0 picks the dialog to open (keys 0..5; other keys open nothing). The id is stored in panelDialog. */
 void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
@@ -573,9 +571,6 @@ void CC_THISCALL S4R_CGuiEventHandler_ReplaceSubPanel(CGuiEventHandler *self, co
     self->ReplaceSubPanel(*message);
     S4R_NO_TAIL_JUMP();
 }
-
-void CGuiEventHandler::Call5618F0(const engine::CEvn_Event &m) { ((MessageCall)0x005618F0)(this, &m); }
-void CGuiEventHandler::Call561B10(const engine::CEvn_Event &m) { ((MessageCall)0x00561B10)(this, &m); }
 
 uint8_t CGuiEventHandler::OnTick()
 {
@@ -836,7 +831,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
     case engine::EvnEventType::kSelectionReset: return ResetPanelButtons();
     case engine::EvnEventType::kInfoPanelHide:
         panelFlag = 0;
-        Call560D90(message);
+        OpenTypePanel(message);
         return 1;
     case engine::EvnEventType::kSelectionCleared:
         panelFlag = 0;
@@ -844,7 +839,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     case engine::EvnEventType::kInfoPanelShow:
         if (panelDialog != -1)
-            Call5618F0(message);
+            RefreshTypePanel(message);
         return 1;
     case engine::EvnEventType::kZoom:
         if (sliderDialog != -1)
@@ -852,7 +847,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     case engine::EvnEventType::kInfoSubPanelShow:
         if (subDialog != -1)
-            Call5618F0(message);
+            RefreshTypePanel(message);
         return 1;
     case engine::EvnEventType::kInfoSubPanelHide:
         ReplaceSubPanel(message);
@@ -897,7 +892,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     case engine::EvnEventType::kPanelOpen:
         if (panelFlag != 0 && panelDialog != -1)
-            Call561B10(message);
+            RefreshInfoPanel(message);
         return 1;
     case engine::EvnEventType::kPanelRefresh:
         panelFlag = 1;

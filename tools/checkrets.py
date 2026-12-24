@@ -15,7 +15,8 @@ md = Cs(CS_ARCH_X86, CS_MODE_32)
 # 0x57B320 and 0x4D3170 reach CSimpleNet slot 4 (0x57ED60, plain ret; the class has no subclass)
 # 0x51A410, 0x5226A0 and 0x4729F0 reach CFogging slots 4 and 5 (0x51B080, 0x51B130) and ObjectBase slot 14 (0x4729B0):
 # one body per slot in the family (vtcmp.py), each with a plain ret
-PROVEN_PLAIN_JUMPS = {0x57B320, 0x4D3170, 0x51A410, 0x5226A0, 0x4729F0}
+# 0x599780 ends in a jump into the CRT's _ftol (plain ret); the rebuild converts in C++
+PROVEN_PLAIN_JUMPS = {0x57B320, 0x4D3170, 0x51A410, 0x5226A0, 0x4729F0, 0x599780}
 
 
 def original_rets(v):

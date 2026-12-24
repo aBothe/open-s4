@@ -13,7 +13,14 @@ struct BuildingFootprint {
     int8_t           dy;          /* +0x001 */
     uint8_t          pad002[4];
     uint8_t          byte06;      /* +0x006: when set, the hall search also tests mask310 */
-    uint8_t          pad007[0x2A - 0x007];
+    int8_t           approachCount; /* +0x007: the cells a warrior can attack the building from (name is a guess from
+                                       CWarriorBehavior::RateApproachCells) */
+    struct Approach {
+        int8_t  dx;
+        int8_t  dy;
+        uint8_t unused;
+    } approach[11];               /* +0x008: their offsets from the position; 11 is the room up to +0x02A */
+    uint8_t          pad029;
     int8_t           testDx;      /* +0x02A: offset of the cell whose shape the site search tests first */
     int8_t           testDy;      /* +0x02B */
     int32_t          flagX;       /* +0x02C: the first flag word of the type record (DrawRecord::flagX, the base images 0x429930) */
@@ -43,6 +50,8 @@ struct BuildingFootprint {
         return reinterpret_cast<BuildingFootprint *>(0x0068CFB0u)[index];
     }
 };
+static_assert(offsetof(BuildingFootprint, approachCount) == 0x07, "BuildingFootprint::approachCount");
+static_assert(offsetof(BuildingFootprint, approach) == 0x08, "BuildingFootprint::approach");
 static_assert(offsetof(BuildingFootprint, flagX) == 0x2C, "BuildingFootprint::flagX");
 static_assert(offsetof(BuildingFootprint, flagY) == 0x30, "BuildingFootprint::flagY");
 static_assert(offsetof(BuildingFootprint, byte1F4) == 0x1F4, "BuildingFootprint::byte1F4");

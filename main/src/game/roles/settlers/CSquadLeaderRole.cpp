@@ -12,6 +12,8 @@
    0x45D250 (Dump, slot 1).
    Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read),
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "game/RttiTypes.hpp"
+#include "msvc6_runtime.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
@@ -169,7 +171,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
                      : "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory");
     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
     const bool firstTime = field6C <= 0;
-    int32_t dest = ((int32_t (CC_THISCALL *)(void *))VFUNC(walker, 8))(walker);
+    int32_t dest = walker->CallPendingNextPos();
     if (dest < 0)
         dest = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(&settler->pos));
     CGroupMgr::CellList list;
@@ -240,8 +242,7 @@ uint32_t CSquadLeaderRole::MixinSlot1(game::roles::CWarriorBehavior *sub, game::
                     owner->field70 = static_cast<int32_t>(settlerPos);
                 } else {
                     game::movement::CWalking *walker = static_cast<game::simulation::MovingEntity *>(settler)->walker;
-                    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 2))(walker, fieldPos,
-                                                                                         (sub->flags & 0x1060u) | 0x2000u);
+                    walker->CallSetPosition(static_cast<int>(fieldPos), static_cast<int>((sub->flags & 0x1060u) | 0x2000u));
                 }
             }
         }
@@ -416,4 +417,19 @@ void CC_THISCALL S4R_CSquadLeaderRole_SpreadMembers(game::roles::settlers::CSqua
 {
     self->SpreadMembers(settler);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x45D2E0 */
+game::roles::settlers::CSquadLeaderRole *CC_CDECL game::roles::settlers::CSquadLeaderRole::ReadFromStream(msvc6::IStream &stream)
+{
+    using ReadObjectFn = void *(CC_CDECL *)(msvc6::IStream *);
+    return static_cast<CSquadLeaderRole *>(msvc6::RTDynamicCast(reinterpret_cast<ReadObjectFn>(0x004089C0)(&stream), 0,
+                                                                RttiTypes::CPersistence(), RttiTypes::CSquadLeaderRole(), 1));
+}
+
+game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream)
+{
+    game::roles::settlers::CSquadLeaderRole *const role = game::roles::settlers::CSquadLeaderRole::ReadFromStream(*stream);
+    S4R_NO_TAIL_JUMP();
+    return role;
 }

@@ -9,6 +9,15 @@
 namespace game::map {
 class NeighbourStrides {
 public:
+    /* a step of the spiral table at 0x5F8130; the ring of radius r starts at the step 3 * r * (r - 1) + 1 and the steps of a
+       disc of radius r are those before 3 * r * (r + 1) + 1 */
+    struct RingStep {
+        int8_t dx;
+        int8_t dy;
+        uint8_t pad[2];
+    };
+    static const RingStep *RingSteps() { return reinterpret_cast<const RingStep *>(0x005F8130u); }
+
     /* 0x51BA10 (thiscall, one stack argument: the width; ret 4; eax = the last value): for the six (dx, dy) int32 pairs at 0x5F7F68,
        this[i] = dx + dy * width and this[i + 6] the same value. */
     int32_t FillSixStrides(int32_t width);
