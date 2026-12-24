@@ -63,6 +63,34 @@ const char *StringPointerAt4(const void *s)
     return *reinterpret_cast<const char *const *>(reinterpret_cast<const uint8_t *>(s) + 4);
 }
 
+/* Test aid for the MapGenerator.dll port: with S4REBUILD_TRACEMAPGEN set, logs an FNV-1a hash of a block the generator
+   read or wrote, so two runs (hooks on and left out) can be compared. */
+void TraceMapGen(const char *what, const void *data, uint32_t size)
+{
+    char value[8];
+    if (data == nullptr || GetEnvironmentVariableA("S4REBUILD_TRACEMAPGEN", value, sizeof(value)) == 0)
+        return;
+    const uint8_t *const bytes = static_cast<const uint8_t *>(data);
+    uint32_t hash = 0x811C9DC5u;
+    for (uint32_t i = 0; i < size; ++i)
+        hash = (hash ^ bytes[i]) * 0x01000193u;
+    S4R_Log("mapgen %s: %u bytes, hash %08X", what, size, hash);
+}
+
+/* Test aid: S4REBUILD_MAPGENSEED=<number> replaces the random seed (dword 1 of the parameter block), so two runs of the
+   generator can be compared. */
+void OverrideMapGenSeed(void *params)
+{
+    char value[16];
+    const uint32_t length = GetEnvironmentVariableA("S4REBUILD_MAPGENSEED", value, sizeof(value));
+    if (length == 0 || length >= sizeof(value))
+        return;
+    uint32_t seed = 0;
+    for (uint32_t i = 0; i < length && value[i] >= '0' && value[i] <= '9'; ++i)
+        seed = seed * 10 + static_cast<uint32_t>(value[i] - '0');
+    static_cast<uint32_t *>(params)[1] = seed;
+}
+
 } // namespace
 
 /* 0x4F1E00 (thiscall, one argument: params; ret 4; vtable slot 0). The EH frame of the original is not reproduced: its
@@ -74,6 +102,7 @@ void CRandomMaps::Init(void *params)
 {
     ((void (CC_THISCALL *)(void *))VirtualSlot(this, 1))(this);
     flag04 = 1;
+    OverrideMapGenSeed(params);
 
     void *const hostMemory = game_new(0x140);
     void *host = nullptr;
@@ -91,11 +120,13 @@ void CRandomMaps::Init(void *params)
     dword10 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mapFile));
 
     /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) of MapGenerator.dll (both stdcall) */
+    TraceMapGen("params", params, 0x2E * 4);
     mapgenerator_InitRandomMap(
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)), params);
     mapgenerator_CreatePreview(
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)),
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)), 0xA0);
+    TraceMapGen("preview", buffer, 0xC800);
 
     /* the flag byte at +4 of the CMapFile is set to 1 by 0x4043D0 (S4R_CMapFile_SetClosedFlag; thiscall, no arguments; ret 0) */
     S4R_CMapFile_SetClosedFlag(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
@@ -142,6 +173,9 @@ bool CRandomMaps::RunGenerator()
         return false;
     void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
     mapgenerator_GenerateRandomMap(host);
+    const CMapGeneratorHost &generated = *static_cast<const CMapGeneratorHost *>(host);
+    TraceMapGen("cells138", generated.cells138, static_cast<uint32_t>(generated.count08) * 4);
+    TraceMapGen("cells13C", generated.cells13C, static_cast<uint32_t>(generated.count08) * 4);
     reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
     return true;
 }
