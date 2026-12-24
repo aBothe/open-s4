@@ -28,6 +28,10 @@ public:
        +4, +8 and +0xC. */
     void Reset();
 
+    /* 0x46ABD0 (thiscall, no arguments; ret 0): zeroes the ten dwords from +4 to +0x28 (the buffer pointer and every counter) without
+       freeing anything. The original leaves eax 0 at the ret. The name is a guess. */
+    uint32_t ClearAll();
+
     /* 0x46ABF0 (thiscall, two stack arguments; ret 8): counts one event. Every call first adds 1 to +4 (the field Reset
        frees, see the comment on Count in CStdCargoCounter.cpp). kind 1 adds 1 to +8 and reads the byte table at 0x72E0FC by index: 0 adds 1 to +0x14;
        otherwise +0x10 gets 1 and one of +0x18, +0x1C, +0x20, +0x24 gets 1 (by index - 1 through a jump table, 0..3 only).
@@ -37,6 +41,8 @@ public:
 
 /* the hook entry (thiscall) */
 void CC_THISCALL S4R_CStdCargoCounter_Reset(CStdCargoCounter *self);
+/* 0x46ABD0 (thiscall; ret 0): the hook of CStdCargoCounter::ClearAll */
+uint32_t CC_THISCALL S4R_CStdCargoCounter_ClearAll(CStdCargoCounter *self);
 /* the hook entry (thiscall, two stack arguments) */
 void CC_THISCALL S4R_CStdCargoCounter_Count(CStdCargoCounter *self, uint32_t kind, uint32_t index);
 

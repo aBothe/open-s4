@@ -64,6 +64,15 @@ struct TextLineReader {
      * the next character must be a hex digit (0-9, a-f, A-F), else false. The digits are read into *out as 16 * value + digit
      * until a non-hex character, which is stepped back (0x58AB00); returns true. */
     bool ReadHex(uint32_t *out);
+
+    /* 0x58AD90 (thiscall, no arguments; plain ret; bool in al; guess: SkipBlanks): the next character must be a blank (space,
+     * tab, CR or LF), else it is stepped back and false is returned. Blanks are read up to the first other character, which
+     * is stepped back; returns true. */
+    bool SkipBlanks();
+
+    /* 0x58ADE0 (thiscall, no arguments; plain ret; bool in al; guess: ReadEquals): the state (pos, line, column) is saved;
+     * SkipBlanks, then NextCharIs('='), then SkipBlanks, and true. Else the state is restored and false is returned. */
+    bool ReadEquals();
 };
 
 static_assert(offsetof(TextLineReader, start) == 0x04, "start");
@@ -96,5 +105,9 @@ bool CC_THISCALL S4R_TextLineReader_ReadDecimal(TextLineReader *self, uint32_t *
 
 /* the thunk of 0x58AC70: thiscall, one argument (the output dword), ret 4; bool in al */
 bool CC_THISCALL S4R_TextLineReader_ReadHex(TextLineReader *self, uint32_t *out);
+
+/* the thunks of 0x58AD90 (SkipBlanks) and 0x58ADE0 (ReadEquals): thiscall, no arguments, plain ret; bool in al */
+bool CC_THISCALL S4R_TextLineReader_SkipBlanks(TextLineReader *self);
+bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self);
 
 #endif

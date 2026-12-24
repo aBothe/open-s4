@@ -18,8 +18,16 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/CPlayerGameData.hpp"
+#include "game/statistics/CStatistic.hpp"
+#include "game/map/CFogging.hpp"
+#include "resources/CSoundManager.hpp"
+#include "engine/IGuiEngine.hpp"
 
 #define lua_pushnumber ((void (CC_CDECL *)(double))0x005A3C00)
+#define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
+#define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
 
 namespace game::script {
 
@@ -124,6 +132,147 @@ int CC_CDECL S4R_LuaRandom100(void)
     int r = PushNumber(holder, (double)value);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+namespace {
+
+/* the integer argument `index` of the current Lua C function: the holder is selected and the argument checked first
+   (LuaCheckArg, 0x47F840), then read with lua_getparam and lua_tonumber and truncated (the original's _ftol) */
+int ReadIntArg(SLuaHolder *holder, int index)
+{
+    holder->Select();
+    S4R_LuaCheckArg(holder, index);
+    return (int)lua_tonumber(lua_getparam(index));
+}
+
+/* a player 1..8 that has a team (the team table 0x8076DC); the range test is unsigned, as in the original */
+bool ValidPlayerWithTeam(int player)
+{
+    return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
+}
+
+}
+
+/* 0x4865E0 (cdecl, one argument; ret 0): PlayGuiSound of the argument when it is below 0x6D (unsigned compare). The sound
+   object is the global at 0xA32A20 (CSoundManager::Current). */
+void CC_CDECL S4R_LuaPlayGuiSound(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int id = ReadIntArg(holder, 1);
+    if ((uint32_t)id < 0x6Du)
+        resources::CSoundManager::Current()->PlayGuiSound((unsigned)id);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x486720 (cdecl, one argument; plain ret): for a valid player, (StrengthBase(player) * 100) divided by the value of the
+   virtual slot 13 (offset 0x34) of the tiling object at 0x5F916C, as a double; 0 for an invalid player. The name is a guess:
+   a percent of a map quantity. The division is done in double (the original uses x87 fdivr; the rounding may differ). */
+int CC_CDECL S4R_LuaStrengthPercent(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    double value = 0.0;
+    if (ValidPlayerWithTeam(player)) {
+        int32_t scaled = (int32_t)(S4R_CStatistic_StrengthBase(&game::statistics::CStatistic::Instance(), (uint32_t)player) * 100u);
+        void *tiling = GAME_VAR(void *, 0x005F916C);
+        int32_t total = ((int32_t (CC_THISCALL *)(void *))VFUNC(tiling, 13))(tiling);
+        value = (double)scaled / (double)total;
+    }
+    int r = PushNumber(holder, value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4867E0 (cdecl, one argument; plain ret): the statistic value B of a valid player (S4R_StatValueB), else 0. */
+int CC_CDECL S4R_LuaStatValueB(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    int32_t value = 0;
+    if (ValidPlayerWithTeam(player))
+        value = S4R_StatValueB(player);
+    int r = PushNumber(holder, (double)value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x486860 (cdecl, one argument; plain ret): the first dword of the eight-byte block at +0x78 of the player's game data
+   (CPlayerGameData, the record at 0x7D1B60 + 0x90 * player). 0 for an invalid player. The name is a guess. */
+int CC_CDECL S4R_LuaStatBlock78(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    int32_t value = 0;
+    if (ValidPlayerWithTeam(player))
+        value = *reinterpret_cast<const int32_t *>(game::CPlayerManager::GameData(player).block78);
+    int r = PushNumber(holder, (double)value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4868E0 (cdecl, one argument; plain ret): the dword at +0x7C of the player's game data (the second dword of block78). */
+int CC_CDECL S4R_LuaStatBlock7C(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    int32_t value = 0;
+    if (ValidPlayerWithTeam(player))
+        value = *reinterpret_cast<const int32_t *>(game::CPlayerManager::GameData(player).block78 + 4);
+    int r = PushNumber(holder, (double)value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x486960 (cdecl, two arguments: player and index; plain ret): the value of 0x4B7360 (player, index) for a valid player and
+   an index 0..7, else 0. The name is a guess. */
+int CC_CDECL S4R_LuaStatValueC(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    int index = ReadIntArg(holder, 2);
+    int32_t value = 0;
+    if (ValidPlayerWithTeam(player) && index >= 0 && index < 8)
+        value = (int32_t)((uint32_t (CC_CDECL *)(int, int))0x004B7360)(player, index);
+    int r = PushNumber(holder, (double)value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x486A20 (cdecl, one argument; plain ret): the statistic's PlayerKind1ByAttackerTotal of a valid player, else 0. */
+int CC_CDECL S4R_LuaKind1ByAttackerTotal(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int player = ReadIntArg(holder, 1);
+    int32_t value = 0;
+    if (ValidPlayerWithTeam(player))
+        value = (int32_t)S4R_CStatistic_Kind1ByAttackerTotal(&game::statistics::CStatistic::Instance(), (uint32_t)player);
+    int r = PushNumber(holder, (double)value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x486AA0 (cdecl, one argument; ret 0): virtual slot 10 (offset 0x28) of the fog object (0x66063C), thiscall with one stack
+   argument: the flag. The original tests the argument against 1 with sete al and pushes the whole eax, so the upper 24 bits of
+   the argument are kept in the flag; the rebuild does the same. The name is a guess. */
+void CC_CDECL S4R_LuaSetFogFlag(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int value = ReadIntArg(holder, 1);
+    uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | ((value == 1) ? 1u : 0u);
+    void *fog = GAME_VAR(void *, 0x0066063C);
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, flag);
+}
+
+/* 0x486EF0 (cdecl, two arguments: dialog and control; ret 0): IGuiEngine::SelectControl(x, y, true) when x is in 0..0x4D and y
+   in 1..0xB8A. The engine object is the global at 0xA32A0C. */
+void CC_CDECL S4R_LuaSelectControl(void)
+{
+    SLuaHolder *holder = CurrentHolder();
+    int x = ReadIntArg(holder, 1);
+    int y = ReadIntArg(holder, 2);
+    if (x >= 0 && x < 0x4E && y > 0 && y < 0xB8B)
+        engine::IGuiEngine::Current()->SelectControl(x, y, true);
+    S4R_NO_TAIL_JUMP();
 }
 
 }

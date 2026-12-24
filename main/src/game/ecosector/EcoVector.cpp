@@ -242,6 +242,21 @@ uint32_t EcoVector::FillDwords(uint32_t dst, uint32_t count, const void *value)
     return static_cast<uint32_t>(d);
 }
 
+/* 0x423D50 (cdecl, ret 0; static): the dword at value is stored to out when out is not null; eax (the result) is out or 0. */
+uint32_t EcoVector::CopyDword(uint32_t out, const void *value)
+{
+    if (out == 0)
+        return 0;
+    *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(out)) = *static_cast<const uint32_t *>(value);
+    return out;
+}
+
+/* 0x4238F0 (thiscall, ret 0): the end word of the vector. */
+uint32_t EcoVector::EndAddress() const
+{
+    return end;
+}
+
 /* 0x423D30 (cdecl, ret 0; no this): the byte copy of [first, last) to out, with no null check (as the original). */
 uint32_t EcoVector::CopyBytes(uint32_t first, uint32_t last, uint32_t out)
 {
@@ -276,6 +291,22 @@ uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const
     return r;
 }
 
+/* 0x423D50 (cdecl, ret 0): the hook of EcoVector::CopyDword */
+uint32_t CC_CDECL S4R_EcoVector_CopyDword(uint32_t out, const void *value)
+{
+    const uint32_t r = game::ecosector::EcoVector::CopyDword(out, value);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x4238F0 (thiscall, ret 0): the hook of EcoVector::EndAddress */
+uint32_t CC_THISCALL S4R_EcoVector_EndAddress(const game::ecosector::EcoVector *self)
+{
+    const uint32_t r = self->EndAddress();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x423D30 (cdecl, ret 0): the hook of EcoVector::CopyBytes */
 uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_t out)
 {
@@ -303,6 +334,14 @@ void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *s
 int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self)
 {
     int32_t r = self->Count8();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x49E700 (thiscall, ret 0): see EcoVector.hpp */
+int32_t CC_THISCALL S4R_EcoVector_Count16(const game::ecosector::EcoVector *self)
+{
+    int32_t r = self->Count16();
     S4R_NO_TAIL_JUMP();
     return r;
 }

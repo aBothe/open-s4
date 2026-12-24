@@ -23,6 +23,24 @@ public:
     static void Slot0();
     /* 0x510080 (cdecl, no arguments; ret 0): the vptr store only: the global object at 0x805F40 gets the vtable 0x5F6F78 */
     static void InitGlobal();
+
+    /* The C functions of the Lua library "AI" (the tables at 0x5F6EC0 and 0x5F6EE8). Each is cdecl with no stack
+       arguments (the Lua state is the global at 0x7792A0) and its eax is the count the Lua call reads, so every exit
+       returns the value the original leaves in eax. */
+    /* 0x5A35A0 (cdecl, index) and 0x5A3A50 (cdecl, the stack index) give the number of a Lua argument; _ftol truncates it */
+    static int32_t ArgInt(int index);
+    /* 0x50F7D0 (cdecl, ret 0): ArgInt(1) after the store of **(L + 0xC) at 0xA340E4 (the Lua frame the helpers read) */
+    static int32_t ReadFirstArg();
+    /* 0x50F720 (Lua NewSquad, 4 arguments, ret 0): calls the AI manager's slot 11 with (0x1C, kind, a, b << 16 | c) */
+    static uint32_t NewSquad();
+    /* 0x50FC90 (Lua DarkTribeUseShamans, ret 0): sets (value 0) or clears bit 0x20000000 of the slot's flags, and returns the slot's address */
+    static uint32_t DarkTribeUseShamans();
+    /* 0x50FD20 (Lua DarkTribeDbgIgnoreFighters, ret 0): the same with bit 0x40000000 (set when the value is not 0) */
+    static uint32_t DarkTribeDbgIgnoreFighters();
+    /* 0x50FDB0 (Lua GuardRegion, ret 0): sets bit 0 of the entry kind * 16 + value of the table at 0x7D8D54 */
+    static uint32_t GuardRegion();
+    /* 0x50FE20 (Lua DbgSaveCfgVars, ret 0): the config object's slot 9 with the section "AI" and "Log\AICfgVars.txt" */
+    static uint32_t DbgSaveCfgVars();
 };
 }
 
@@ -33,5 +51,13 @@ uint32_t CC_THISCALL S4R_CAIScripting_Slot3(game::ai::CAIScripting *self, uint32
 void CC_THISCALL S4R_CAIScripting_Slot0(game::ai::CAIScripting *self);
 
 void CC_CDECL S4R_CAIScripting_InitGlobal(); /* 0x510080 (cdecl; ret 0) */
+
+/* the Lua C functions of the library "AI" (cdecl, no arguments, ret 0; eax is the result count) */
+int32_t CC_CDECL S4R_CAIScripting_ReadFirstArg(void);              /* 0x50F7D0 */
+uint32_t CC_CDECL S4R_CAIScripting_NewSquad(void);                 /* 0x50F720 */
+uint32_t CC_CDECL S4R_CAIScripting_DarkTribeUseShamans(void);      /* 0x50FC90 */
+uint32_t CC_CDECL S4R_CAIScripting_DarkTribeDbgIgnoreFighters(void); /* 0x50FD20 */
+uint32_t CC_CDECL S4R_CAIScripting_GuardRegion(void);              /* 0x50FDB0 */
+uint32_t CC_CDECL S4R_CAIScripting_DbgSaveCfgVars(void);           /* 0x50FE20 */
 
 #endif

@@ -319,3 +319,59 @@ bool CC_THISCALL S4R_TextLineReader_ReadHex(TextLineReader *self, uint32_t *out)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/*
+ * Original code (0x58AD90, thiscall, no arguments; plain ret):
+ *   c = NextChar(); if c is not one of 0x20, 9, 0xD, 0xA: step back (0x58AB00); return false
+ *   loop: c = NextChar(); repeat while c is one of those blanks
+ *   step back (0x58AB00); return true
+ */
+bool TextLineReader::SkipBlanks()
+{
+    const auto isBlank = [](uint8_t c) { return c == 0x20 || c == 0x09 || c == 0x0D || c == 0x0A; };
+    uint8_t c = NextChar();
+    if (!isBlank(c)) {
+        ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+        return false;
+    }
+    do {
+        c = NextChar();
+    } while (isBlank(c));
+    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    return true;
+}
+
+/*
+ * Original code (0x58ADE0, thiscall, no arguments; plain ret): the position, the line and the column are saved (+8, +0x10,
+ * +0x14); SkipBlanks; if NextCharIs('=') (0x3D): SkipBlanks, return true. Else the three values are restored and the result
+ * is false (the al of NextCharIs).
+ */
+bool TextLineReader::ReadEquals()
+{
+    uint8_t *const savedPos = pos;
+    const uint32_t savedLine = line;
+    const uint32_t savedColumnValue = column;
+    SkipBlanks();
+    if (NextCharIs(0x3D)) {
+        SkipBlanks();
+        return true;
+    }
+    pos = savedPos;
+    line = savedLine;
+    column = savedColumnValue;
+    return false;
+}
+
+bool CC_THISCALL S4R_TextLineReader_SkipBlanks(TextLineReader *self)
+{
+    const bool result = self->SkipBlanks();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self)
+{
+    const bool result = self->ReadEquals();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

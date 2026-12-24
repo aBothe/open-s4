@@ -81,3 +81,63 @@ void CC_CDECL S4R_CWorldManager_ReleaseGlobals(void)
     CWorldManager::ReleaseGlobals();
     S4R_NO_TAIL_JUMP();
 }
+
+/* the nine helpers 0x4011B0..0x401530: each is `mov dword [global], 0; ret` (the global is the one named in the header) */
+void CWorldManager::ZeroGlobal(uintptr_t addr)
+{
+    GAME_VAR(uint32_t, addr) = 0;
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4011B0(void)
+{
+    CWorldManager::ZeroGlobal(0x00681DFC);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401220(void)
+{
+    CWorldManager::ZeroGlobal(0x0068299C);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401290(void)
+{
+    CWorldManager::ZeroGlobal(0x006829A0);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401300(void)
+{
+    CWorldManager::ZeroGlobal(0x00681CF0);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401370(void)
+{
+    CWorldManager::ZeroGlobal(0x00681E08);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4013E0(void)
+{
+    CWorldManager::ZeroGlobal(0x006829A4);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401450(void)
+{
+    CWorldManager::ZeroGlobal(0x00681E0C);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4014C0(void)
+{
+    CWorldManager::ZeroGlobal(0x00681E04);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401530(void)
+{
+    CWorldManager::ZeroGlobal(0x00681E50);
+    S4R_NO_TAIL_JUMP();
+}

@@ -42,6 +42,8 @@ struct CClientList {
     bool AllFlagged() const;
     /* 0x573450 (thiscall, one argument: the index; ret 4; returns eax): the address field (+8) of the client at index. */
     unsigned AddressAt(unsigned index) const;
+    /* 0x572EB0 (thiscall, no arguments; ret 0; returns eax): the client count, 0 when first is null, else (last - first) >> 5 */
+    int32_t Count() const;
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -60,5 +62,6 @@ void CC_THISCALL S4R_CClientList_DestructBody(game::net::CClientList *self); /* 
 game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CClientList *self, uint8_t flags); /* 0x572E40 (ret 4) */
 bool CC_THISCALL S4R_CClientList_AllFlagged(const game::net::CClientList *self); /* 0x5732B0 (ret 0) */
 unsigned CC_THISCALL S4R_CClientList_AddressAt(const game::net::CClientList *self, unsigned index); /* 0x573450 (ret 4) */
+int32_t CC_THISCALL S4R_CClientList_Count(const game::net::CClientList *self); /* 0x572EB0 (ret 0) */
 
 #endif

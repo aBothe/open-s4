@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SScriptRegEntry.hpp"
+#include "game/script/ScriptLuaCommands.hpp"
 
 /* small functions of the script code, used by CScriptManager (they call the linked Lua API, which stays original).
  * Each takes the Lua holder in ECX, as the original member-like functions do. */
@@ -55,6 +56,17 @@ int CC_CDECL S4R_LuaHeight(void);                   /* 0x485F70 */
 int CC_CDECL S4R_LuaGetCurrentZoomFactor(void);     /* 0x486BE0 */
 int CC_CDECL S4R_LuaIsAlmostAllLandExplored(void);  /* 0x484130 */
 int CC_CDECL S4R_LuaRandom100(void);                /* 0x4845C0 */
+
+/* more Lua commands of ScriptGameGetters.cpp (the names of the commands are guesses where the original's are not known) */
+void CC_CDECL S4R_LuaPlayGuiSound(void);            /* 0x4865E0 */
+int  CC_CDECL S4R_LuaStrengthPercent(void);         /* 0x486720 */
+int  CC_CDECL S4R_LuaStatValueB(void);              /* 0x4867E0 */
+int  CC_CDECL S4R_LuaStatBlock78(void);             /* 0x486860 */
+int  CC_CDECL S4R_LuaStatBlock7C(void);             /* 0x4868E0 */
+int  CC_CDECL S4R_LuaStatValueC(void);              /* 0x486960 */
+int  CC_CDECL S4R_LuaKind1ByAttackerTotal(void);    /* 0x486A20 */
+void CC_CDECL S4R_LuaSetFogFlag(void);              /* 0x486AA0 */
+void CC_CDECL S4R_LuaSelectControl(void);           /* 0x486EF0 */
 }
 
 #endif

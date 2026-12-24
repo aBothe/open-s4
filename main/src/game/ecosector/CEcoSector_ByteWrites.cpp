@@ -124,6 +124,13 @@ void CEcoSector::StoreDwordV3A8(uint32_t value)
         p[3] = static_cast<uint8_t>(value >> 24);
 }
 
+/* 0x49DD60 (thiscall, one stack argument: the index; ret 4): the byte at begin + index of v3A8. A null begin is not checked (the
+   original reads the byte at index from address 0 + index then). */
+uint8_t CEcoSector::ByteV3A8(uint32_t index) const
+{
+    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(v3A8.begin) + index);
+}
+
 } /* namespace game::ecosector */
 
 using game::ecosector::CEcoSector;
@@ -156,4 +163,12 @@ void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(CEcoSector *self, uint32_t value)
 {
     self->StoreDwordV3A8(value);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49DD60 (thiscall, ret 4): the hook of CEcoSector::ByteV3A8; the byte is returned zero-extended in eax */
+uint32_t CC_THISCALL S4R_CEcoSector_ByteV3A8(CEcoSector *self, uint32_t index)
+{
+    const uint32_t r = self->ByteV3A8(index);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

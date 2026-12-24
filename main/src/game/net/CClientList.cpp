@@ -223,3 +223,21 @@ unsigned CC_THISCALL S4R_CClientList_AddressAt(const CClientList *self, unsigned
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x572EB0 (thiscall, no arguments; ret 0; returns eax): the client count. 0 when the list has no array (first is null);
+   else (last - first) >> 5, a signed shift of the byte difference (a client is 0x20 bytes). */
+int32_t CClientList::Count() const
+{
+    if (first == nullptr) {
+        return 0;
+    }
+    const int32_t bytes = static_cast<int32_t>(reinterpret_cast<uintptr_t>(last) - reinterpret_cast<uintptr_t>(first));
+    return bytes >> 5;
+}
+
+int32_t CC_THISCALL S4R_CClientList_Count(const CClientList *self)
+{
+    const int32_t result = self->Count();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

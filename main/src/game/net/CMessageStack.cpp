@@ -207,3 +207,19 @@ engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(CMessageStack *self, 
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x57D770 (thiscall, one stack argument: the state; ret 4; returns eax = timeGetTime()). The name is a guess from the field
+ * it sets: state (+0x10) gets the argument, the stamp (+0x18) gets the time. The timeGetTime import is 0x5C194C. */
+uint32_t CMessageStack::SetState(int32_t value)
+{
+    state   = value;
+    stamp18 = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    return stamp18;
+}
+
+uint32_t CC_THISCALL S4R_CMessageStack_SetState(CMessageStack *self, int32_t value)
+{
+    const uint32_t result = self->SetState(value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

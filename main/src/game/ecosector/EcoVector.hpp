@@ -33,6 +33,15 @@ struct EcoVector {
         return static_cast<int32_t>(end - begin) >> 3;
     }
 
+    /* 0x49E700 (thiscall, no arguments; ret 0): the element count of a vector of 16-byte records. 0 when begin is null;
+       otherwise (end - begin) as a signed dword shifted right by 4. */
+    int32_t Count16() const
+    {
+        if (begin == 0)
+            return 0;
+        return static_cast<int32_t>(end - begin) >> 4;
+    }
+
     /* 0x423B60 (thiscall, three stack arguments: pos, count, the address of the byte to insert; ret 0xC): vector<byte>::insert(pos, count,
        value). Elements are one byte. The storage is grown as size + max(size, count), the new block comes from game_new and the old one
        goes to game_delete. The eax left at the ret is not reproduced: no caller reads it. */
@@ -59,6 +68,13 @@ struct EcoVector {
        Returns out advanced by the number of bytes. */
     static uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t out);
 
+    /* 0x423D50 (cdecl, two stack arguments out, value; ret 0; static): stores the dword at *value to out unless out is null. Returns
+       out (0 when out is null, as the original leaves eax). */
+    static uint32_t CopyDword(uint32_t out, const void *value);
+
+    /* 0x4238F0 (thiscall, no arguments; ret 0): returns the end word (+8) of the vector. The name is a guess. */
+    uint32_t EndAddress() const;
+
     /* 0x49E100 (thiscall, one stack argument: the address of the kind byte; ret 4; returns this): the constructor of an EcoVector
        from a kind byte. The tag is copied from *tag; begin, end and capacity are zeroed. */
     EcoVector *InitFromTag(const uint8_t *tag);
@@ -83,12 +99,15 @@ static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
 int32_t CC_THISCALL S4R_EcoVector_Count48(const game::ecosector::EcoVector *self); /* 0x476FA0 */
 int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self); /* 0x4FC190 */
+int32_t CC_THISCALL S4R_EcoVector_Count16(const game::ecosector::EcoVector *self); /* 0x49E700 (ret 0) */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
 void CC_THISCALL S4R_EcoVector_ReleaseStorage(game::ecosector::EcoVector *self); /* 0x423910 (ret 0) */
 uint32_t CC_STDCALL S4R_EcoVector_CopyDwords(uint32_t first, uint32_t last, uint32_t out); /* 0x423AF0 (ret 0xC) */
 uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const void *value); /* 0x423B20 (ret 0xC) */
 uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_t out); /* 0x423D30 (ret 0) */
+uint32_t CC_CDECL S4R_EcoVector_CopyDword(uint32_t out, const void *value); /* 0x423D50 (ret 0) */
+uint32_t CC_THISCALL S4R_EcoVector_EndAddress(const game::ecosector::EcoVector *self); /* 0x4238F0 (ret 0) */
 game::ecosector::EcoVector *CC_THISCALL S4R_EcoVector_InitFromTag(game::ecosector::EcoVector *self, const uint8_t *tag); /* 0x49E100 (ret 4) */
 void CC_STDCALL S4R_EcoVector_ReleaseRange(uint32_t first, uint32_t last); /* 0x49E720 (ret 8) */
 uint32_t CC_STDCALL S4R_EcoVector_CopyRange(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E860 (ret 0xC) */

@@ -21,9 +21,22 @@ public:
     /* 0x4015B0 (vtable slot 0 of 0x5C1A54; thiscall, one stack argument; ret 4): runs DtorBody, then frees the object
      * (operator delete at 0x5AFEF6) when bit 0 of flags is set. Returns this. */
     void *DeletingDestructor(uint8_t flags);
+
+    /* the nine 0x4011B0..0x401530 helpers (cdecl, no argument; plain ret) each store 0 in one global. Guess: they are the
+     * static initialisers of the globals that ReleaseGlobals frees (the same addresses). Static: they touch only globals. */
+    static void ZeroGlobal(uintptr_t addr);
 };
 
 void *CC_THISCALL S4R_CWorldManager_DeletingDestructor(CWorldManager *self, uint8_t flags); /* 0x4015B0 */
 void CC_CDECL S4R_CWorldManager_ReleaseGlobals(void);                                   /* 0x4018E0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4011B0(void); /* 0x4011B0: mov [0x681DFC], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401220(void); /* 0x401220: mov [0x68299C], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401290(void); /* 0x401290: mov [0x6829A0], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401300(void); /* 0x401300: mov [0x681CF0], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401370(void); /* 0x401370: mov [0x681E08], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4013E0(void); /* 0x4013E0: mov [0x6829A4], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401450(void); /* 0x401450: mov [0x681E0C], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_4014C0(void); /* 0x4014C0: mov [0x681E04], 0 */
+void CC_CDECL S4R_CWorldManager_ZeroGlobal_401530(void); /* 0x401530: mov [0x681E50], 0 */
 
 #endif

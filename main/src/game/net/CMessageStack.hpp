@@ -43,6 +43,9 @@ struct CMessageStack {
     /* 0x57d7e0 (thiscall, one stack argument: the byte to find; ret 4; returns al): true when a node of the list has that byte at
        +0x1C (the event's handled byte, the event being the payload at node +8). Name is a guess. */
     bool HasHandled(uint8_t handled);
+    /* 0x57d770 (thiscall, one stack argument: the state; ret 4; returns eax = timeGetTime()): the state (+0x10) gets the
+       argument and the stamp (+0x18) the time. The name is a guess. */
+    uint32_t SetState(int32_t value);
 };
 static_assert(offsetof(CMessageStack, vtable) == 0x00, "CMessageStack::vtable");
 static_assert(offsetof(CMessageStack, head) == 0x08, "CMessageStack::head");
@@ -60,5 +63,6 @@ void CC_THISCALL S4R_CMessageStack_DestructBody(game::net::CMessageStack *self);
 bool CC_THISCALL S4R_CMessageStack_CountMatchesState(game::net::CMessageStack *self);                                    /* 0x57d790 (ret 0) */
 engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(game::net::CMessageStack *self, engine::CEvn_Logic *out);    /* 0x57d5e0 (ret 4) */
 bool CC_THISCALL S4R_CMessageStack_HasHandled(game::net::CMessageStack *self, uint32_t handled);                       /* 0x57d7e0 (ret 4) */
+uint32_t CC_THISCALL S4R_CMessageStack_SetState(game::net::CMessageStack *self, int32_t value); /* 0x57d770 (ret 4) */
 
 #endif
