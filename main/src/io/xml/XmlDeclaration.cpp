@@ -21,16 +21,16 @@ namespace {
 /* 0x58AD30 (thiscall, one argument: the keyword; ret 4; bool in al): not rebuilt yet */
 bool KeywordEquals(TextLineReader *reader, const char *keyword)
 {
-    using Fn = bool (CC_THISCALL *)(TextLineReader *, const char *);
-    return reinterpret_cast<Fn>(0x0058AD30u)(reader, keyword);
+    using KeywordFn = bool (CC_THISCALL *)(TextLineReader *, const char *);
+    return reinterpret_cast<KeywordFn>(0x0058AD30u)(reader, keyword);
 }
 
 /* 0x58DFF0 (thiscall, the span state in ecx, two arguments: the output string, the trim count; ret 8): not rebuilt yet.
  * The span is the text from state->start to reader->pos minus the trim count; it is assigned to the output string. */
 void AssignSpan(TextSpanState *state, msvc6::MsvcString *out, uint32_t trim)
 {
-    using Fn = void (CC_THISCALL *)(TextSpanState *, msvc6::MsvcString *, uint32_t);
-    reinterpret_cast<Fn>(0x0058DFF0u)(state, out, trim);
+    using SpanAssignFn = void (CC_THISCALL *)(TextSpanState *, msvc6::MsvcString *, uint32_t);
+    reinterpret_cast<SpanAssignFn>(0x0058DFF0u)(state, out, trim);
 }
 
 bool IsLetter(uint8_t c)

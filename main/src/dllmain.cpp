@@ -561,6 +561,10 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/KindIdTables.hpp"
 #include "util/CKeyValueText.hpp"
 #include "io/xml/XmlDeclaration.hpp"
+#include "io/xml/EntityDeclaration.hpp"
+#include "io/xml/XmlNode.hpp"
+#include "io/xml/XmlParseError.hpp"
+#include "io/xml/XmlTextNode.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "config/CConfigVarString.hpp"
 
@@ -6469,6 +6473,16 @@ static const hooks::Hook kHooks[] = {
     {0x005903E0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_COwnedObjectList_FindNamedCopy, "COwnedObjectList::FindNamedCopy (0x5903E0; thiscall; ret 0xC)"},
     {0x00599B40, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CConfigVarString_DestructBody, "config::CConfigVarString::DestructBody (guess; 0x599B40; vtable 0x604E5C)"},
     {0x00599B20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarString_DeletingDestructor, "config::CConfigVarString::DeletingDestructor (guess; 0x599B20; slot 9)"},
+    /* XML cluster */
+    {0x0058C670, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_EntityDeclaration_ReadEntityDef, "io::xml::EntityDeclaration::ReadEntityDef (guess; 0x58C670; thiscall; ret 4; owner ecx passed on)"},
+    {0x0058C780, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_EntityDeclaration_ReadParameterEntityDef, "io::xml::EntityDeclaration::ReadParameterEntityDef (guess; 0x58C780; thiscall; ret 4; owner ecx passed on)"},
+    {0x0058DFA0, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_XmlParseError_Construct, "io::xml::XmlParseError::Construct (guess; 0x58DFA0; thiscall; three arguments; ret 0xC)"},
+    {0x0058DFD0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_XmlParseError_ScalarDeletingDtor, "io::xml::XmlParseError::ScalarDeletingDtor (guess; 0x58DFD0; thiscall; one argument; ret 4)"},
+    {0x0058F090, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNode_ScalarDeletingDtor, "io::xml::XmlNode::ScalarDeletingDtor (0x58F090; thiscall; ret 4)"},
+    {0x0058F0B0, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)io::xml::S4R_XmlNode_DestroyBase, "io::xml::XmlNode::DestroyBase (0x58F0B0; thiscall; ret 0)"},
+    {0x0058F110, {0x51, 0x8B, 0x49, 0x14, 0xE8}, (void *)io::xml::S4R_XmlNode_RemoveFromOwner, "io::xml::XmlNode::RemoveFromOwner (0x58F110; thiscall; ret 0)"},
+    {0x0058F240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlTextNode_ScalarDeletingDtor, "io::xml::XmlTextNode::ScalarDeletingDtor (0x58F240; thiscall; ret 4)"},
+    {0x0058F260, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)io::xml::S4R_XmlTextNode_DestroyBody, "io::xml::XmlTextNode::DestroyBody (0x58F260; thiscall; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
