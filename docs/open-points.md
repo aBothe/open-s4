@@ -411,7 +411,8 @@ No test reached the new hooks of this round except the save list's destructor.
 
 ## MapGenerator.dll (engine::mapgenerator)
 
-- Verify a port with `S4REBUILD_TRACEMAPGEN=1` and `S4REBUILD_MAPGENSEED=<n>`: run `tools\test\random-map.ps1` once with the hooks skipped and once with them on; the preview, cells138 and cells13C hashes must be equal. 43 hooks: equal for seeds 1, 12345 and 987654 with the default random map settings.
+- Verify a port by comparing the trace hashes (`S4REBUILD_TRACEMAPGEN=1`: preview, cells138, cells13C) of a run with the hooks left out and one with them on. Fix the map with the "Random Number" field of the Random Maps screen: `tools\test\random-map.ps1 -Number 12345 [-Mirror k] [-Land k] [-Minerals k]`.
+- 47 hooks: equal for number 12345 with each mirror axis, and for number 777 with 40% land and more minerals.
 - Ported but **wrong** (the output differs or the game crashes); not hooked: MapGenContourGrid::Trace (0x1A801DC0), MapGenDiamondF::ShadeCell (0x1A803000), RebuiltMapGenerator::InitRandomMap (0x1A8031A0, crashes at 0x1A801EF0).
-- Ported but not hooked, because no run calls them: CellField::PickPair, MapGenDiamond::Construct, MapGenDiamondB::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenLcg::PickBranch, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, MapGenWalkField::Construct, MapGenWalkField::PlaceMirroredPoints, RebuiltInitRandomMap, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, TerrainPasses::MirrorGridsAntiDiagonal, TerrainPasses::TransposeGridsAboveDiagonal, WordGrid::Clear.
+- Ported but not hooked, because no run calls them: CellField::PickPair, MapGenDiamond::Construct, MapGenDiamondB::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenLcg::PickBranch, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, RebuiltInitRandomMap, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, WordGrid::Clear.
 - Not ported: GenerateRandomMap 0x1A8042B0.
