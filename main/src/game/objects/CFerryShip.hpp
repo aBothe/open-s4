@@ -115,6 +115,20 @@ public:
        table is compacted (0x466C70) and the virtual slot 37 (0x466500) runs with 1. Entries are 24 bytes; the meaning of the
        counters and of the table is not named yet. */
     void ProcessEntries();
+    /* 0x465E30 (thiscall, three stack arguments: the kind, the pointers to x and y; ret 0xC; returns bool in al): KindCheck (the
+       name is a guess; ProcessEntries calls it). The neighbour offsets of SearchNeighbourCells are tried (the count + 1 of them,
+       from the word at 0x66E5BE + 4 * index). For each, the cell (*x + dx, *y + dy) must lie in the map (unsigned compare). A kind 1
+       cell must have its blocked bit (bit 0 of the flag byte) clear and no cell word; any other kind must pass the stdcall helper
+       0x46C1F0 (x, y, kind; ret 0xC; not rebuilt, called by address). Then no entry may occupy the cell: for every entry, the cell
+       of its packed position plus each of the six offsets at 0x681E20 must differ from the cell plus each of the six offsets. A cell
+       that passes with a zero cell word stores x and y through the pointers and returns true. */
+    bool KindCheck(uint32_t kind, int32_t *x, int32_t *y);
+    /* 0x465B50 (thiscall, three stack arguments: the object id, cellA, cellB; ret 0xC; returns bool in al): ObjectCheck (the name
+       is a guess; ProcessEntries calls it). The object of the id (CObjectList) is taken when its kind is 2 or 4 and it casts to
+       CWheeler (RTTI, source CVehicle); it then gets the event 0x19 (type 0, data0 = this's id, data1 = cellA, data2 = cellB)
+       through its slot 20, and the result is true. Otherwise an object of kind 1 that casts to CSettler (RTTI, the same type twice)
+       gets the event 0x19 with data1 = (cellB << 16) + cellA, and the result is true. Otherwise false. */
+    bool ObjectCheck(uint32_t id, int32_t cellA, int32_t cellB);
     /* 0x465680 (thiscall, no arguments; ret 0; virtual slot 4): ApplyEntries (the name is a guess). Walks the entries while the
        count (recomputed each step) allows. A live entry (count above zero) whose kind is not 1 goes to 0x46C350 with its key. A kind 1
        entry with its flag set goes to CMapObjectMgr::ReleaseId. A kind 1 entry with the flag clear has its object looked up in the
@@ -190,6 +204,8 @@ void CC_THISCALL S4R_CFerryShip_Dump(game::simulation::CFerryShip *self, void *s
 bool CC_THISCALL S4R_CFerryShip_UpdatePendingState(game::simulation::CFerryShip *self); /* 0x466100 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CFerryShip_ReleaseUnmarkedEntries(game::simulation::CFerryShip *self); /* 0x466140 (thiscall, ret 0) */
 bool CC_THISCALL S4R_CFerryShip_AddFlaggedEntry(game::simulation::CFerryShip *self, uint32_t id); /* 0x466E30 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CFerryShip_KindCheck(game::simulation::CFerryShip *self, uint32_t kind, int32_t *x, int32_t *y); /* 0x465E30 (thiscall, ret 0xC) */
+bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, uint32_t id, int32_t cellA, int32_t cellB); /* 0x465B50 (thiscall, ret 0xC) */
 
 
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulation::CFerryShip *self, int32_t id, uint32_t arg2,

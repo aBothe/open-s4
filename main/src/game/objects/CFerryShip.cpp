@@ -306,10 +306,87 @@ uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip 
 
 namespace {
 
-/* the callees of ProcessEntries, all called by address with the original conventions */
-constexpr uintptr_t kFerryKindCheck = 0x00465E30;    /* thiscall: kind, &cellA, &cellB; ret 0xC; returns al */
-constexpr uintptr_t kFerryObjectCheck = 0x00465B50;  /* thiscall: object id, cellA, cellB; ret 0xC; returns al */
+/* the stdcall helper of KindCheck for a kind other than 1 (0x46C1F0: x, y, kind; ret 0xC; not rebuilt, called by address) */
+using KindRuleFn = uint8_t(CC_STDCALL *)(int32_t, int32_t, uint32_t);
+constexpr uintptr_t kKindRule = 0x0046C1F0;
+/* the six layer offsets of the cell index (dwords at 0x681E20 + 4 * n, shared with the map code) */
+constexpr uintptr_t kLayerOffsetTable = 0x00681E20;
+
+int32_t LayerOffset(uint32_t n)
+{
+    return *reinterpret_cast<const int32_t *>(kLayerOffsetTable + 4u * n);
+}
+
 } /* namespace */
+
+/* 0x465E30 (thiscall, three stack arguments: the kind, the pointers to x and y; ret 0xC; bool in al): KindCheck (see the header).
+   The base cell is read from the two pointers as the original does; they are written only on success. */
+bool game::simulation::CFerryShip::KindCheck(uint32_t kind, int32_t *x, int32_t *y)
+{
+    const uint32_t index = static_cast<uint32_t>(searchIndexA8);
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int32_t baseX = *x;
+    const int32_t baseY = *y;
+    for (uint32_t k = 0; k <= count; ++k) {
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        const int32_t sx = baseX + dx;
+        const int32_t sy = baseY + dy;
+        if (static_cast<uint32_t>(sx) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(sy) >= static_cast<uint32_t>(width))
+            continue;
+        const int32_t cell = sy * width + sx;
+
+        if (kind == 1) {
+            if ((game::map::Landscape::Get().CellFlags()[cell] & 1u) != 0)
+                continue;
+            if (game::map::Landscape::Get().CellWords()[cell] != 0)
+                continue;
+        } else if (reinterpret_cast<KindRuleFn>(kKindRule)(sx, sy, kind) == 0) {
+            continue;
+        }
+
+        /* no entry may occupy the cell: the entry's cell plus a layer offset must equal the cell plus another one */
+        bool occupied = false;
+        FerryEntry *const first = entries.first;
+        if (first != nullptr) {
+            for (uint32_t i = 0;; ++i) {
+                const int32_t entryCount =
+                    static_cast<int32_t>(reinterpret_cast<uint8_t *>(entries.last) - reinterpret_cast<uint8_t *>(first)) / 24;
+                if (i >= static_cast<uint32_t>(entryCount))
+                    break;
+                const int32_t packed = static_cast<int32_t>(first[i].packed);
+                const int32_t entryCell = (packed >> 16) * width + (packed & 0xFFFF);
+                for (uint32_t a = 0; a < 6 && !occupied; ++a) {
+                    const int32_t shifted = entryCell + LayerOffset(a);
+                    for (uint32_t b = 0; b < 6; ++b) {
+                        if (shifted == cell + LayerOffset(b)) {
+                            occupied = true;
+                            break;
+                        }
+                    }
+                }
+                if (occupied)
+                    break;
+            }
+        }
+        if (occupied)
+            continue;
+        if (game::map::Landscape::Get().CellWords()[cell] != 0)
+            continue;
+        *x = sx;
+        *y = sy;
+        return true;
+    }
+    return false;
+}
+
+bool CC_THISCALL S4R_CFerryShip_KindCheck(game::simulation::CFerryShip *self, uint32_t kind, int32_t *x, int32_t *y)
+{
+    const bool result = self->KindCheck(kind, x, y);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0xC of this function */
+    return result;
+}
 
 /* 0x466C70 (thiscall, no arguments; ret 0): the cursor starts at the first entry. A null table, a table with fewer than one
    entry, or a cursor at the end ends the loop. An entry whose count is above zero is passed over; any other entry is removed
@@ -354,9 +431,9 @@ void game::simulation::CFerryShip::ProcessEntries()
                     continue;
                 int32_t l1 = cellA;
                 int32_t l2 = cellB;
-                if (!((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t *, int32_t *))kFerryKindCheck)(this, e.kind, &l1, &l2))
+                if (!KindCheck(e.kind, &l1, &l2))
                     continue;
-                if (!((uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))kFerryObjectCheck)(this, e.objectId, l1, l2))
+                if (!ObjectCheck(e.objectId, l1, l2))
                     continue;
                 const int32_t amount = (e.kind == 4 && (e.subkind == 4 || e.subkind == 5)) ? 5 : 1;
                 const int32_t take = e.count * amount;
@@ -436,6 +513,53 @@ constexpr int8_t kReportWordOfSubkind[0x3C] = {
 };
 
 } /* namespace */
+
+/* 0x465B50 (thiscall, three stack arguments: the object id, cellA, cellB; ret 0xC; bool in al): ObjectCheck (see the header). The
+   SEH frame of the original is not reproduced: its body has no destructor and no catch block. The event's data1 of a settler is
+   the packed cell (cellB << 16) + cellA; a vehicle gets this's id in data0 and the two cells in data1 and data2. */
+bool game::simulation::CFerryShip::ObjectCheck(uint32_t id, int32_t cellA, int32_t cellB)
+{
+    const auto rtDynamicCast = reinterpret_cast<RtDynamicCastFn>(kRtDynamicCast);
+    ObjectBase *const vehicleIn = CObjectList::Instance()[id];
+    ObjectBase *const vehicleCandidate =
+        (vehicleIn != nullptr && (vehicleIn->kind == ObjectKind::Vehicle || vehicleIn->kind == ObjectKind::VehicleAlt)) ? vehicleIn : nullptr;
+    void *const wheeler = rtDynamicCast(vehicleCandidate, 0, game::RttiTypes::CVehicle(),
+                                        reinterpret_cast<const void *>(kTypeCWheeler), 0);
+    if (wheeler != nullptr) {
+        game::tasks::CEntityEvent ev;
+        ev.vtbl = ENTITY_EVENT_VTBL;
+        ev.event = 0x19;
+        ev.type = 0;
+        ev.data0 = static_cast<int>(this->id);
+        ev.data1 = cellA;
+        ev.data2 = cellB;
+        reinterpret_cast<ObjectBase *>(wheeler)->CallPostEvent(&ev);
+        return true;
+    }
+
+    ObjectBase *const settlerIn = CObjectList::Instance()[id];
+    ObjectBase *const settlerCandidate = (settlerIn != nullptr && settlerIn->kind == ObjectKind::Settler) ? settlerIn : nullptr;
+    void *const settler = rtDynamicCast(settlerCandidate, 0, reinterpret_cast<const void *>(kTypeCSettler),
+                                        reinterpret_cast<const void *>(kTypeCSettler), 0);
+    if (settler == nullptr)
+        return false;
+    game::tasks::CEntityEvent ev;
+    ev.vtbl = ENTITY_EVENT_VTBL;
+    ev.event = 0x19;
+    ev.type = 0;
+    ev.data0 = 0;
+    ev.data1 = static_cast<int>((static_cast<uint32_t>(cellB) << 16) + static_cast<uint32_t>(cellA));
+    ev.data2 = 0;
+    reinterpret_cast<ObjectBase *>(settler)->CallPostEvent(&ev);
+    return true;
+}
+
+bool CC_THISCALL S4R_CFerryShip_ObjectCheck(game::simulation::CFerryShip *self, uint32_t id, int32_t cellA, int32_t cellB)
+{
+    const bool result = self->ObjectCheck(id, cellA, cellB);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0xC of this function */
+    return result;
+}
 
 /* 0x466140 (thiscall, no arguments; ret 0; bool in al): ReleaseUnmarkedEntries (the name is a guess; see the declaration). The
    entries are walked with the count re-read on each step. Only an entry that MarkEntry marked (byte +0x14 set) and that is not

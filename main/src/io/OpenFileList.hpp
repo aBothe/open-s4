@@ -20,6 +20,9 @@ struct OpenFileList {
     /* 0x59F1D0 (cdecl, one argument; ret 0): the entry whose FILE* is the argument, or null */
     static OpenFileEntry *FindByFile(MsvcFile *file);
 
+    /* 0x59F160 (cdecl, one argument; ret 0): the entry whose name is the argument, or null */
+    static OpenFileEntry *FindByName(const char *name);
+
     /* the mode text of an entry's modeIndex: the table of char pointers at 0x00666FD8 */
     static const char *ModeText(int32_t index) { return reinterpret_cast<const char *const *>(0x00666FD8)[index]; }
 };
@@ -48,6 +51,7 @@ void RemoveOpenFile(OpenFileEntry *entry);
 CC_CDECL io::OpenFileEntry *S4R_io_FindOpenFile(io::MsvcFile *file, const char *fn, const char *srcFile, int32_t line); /* 0x59F210 */
 CC_CDECL void S4R_io_RemoveOpenFile(io::OpenFileEntry *entry);                                                        /* 0x59F0F0 */
 CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByFile(io::MsvcFile *file);                                       /* 0x59F1D0 */
+CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByName(const char *name);                                         /* 0x59F160 */
 CC_CDECL void S4R_io_OpenFileEntry_ReleaseStrings(io::OpenFileEntry *entry);                                          /* 0x59F120 */
 CC_CDECL void S4R_io_ReportDebugError(const char *format, const char *srcFile, int32_t line, ...);                    /* 0x59EDB0 */
 CC_CDECL io::MsvcFile *S4R_io_TrackedFopen(const char *name, const char *mode, const char *srcFile, int32_t line);     /* 0x59ED00 */

@@ -742,20 +742,17 @@ bool CGameHost::OnRefreshSlots(const void *)
     return true;
 }
 
-/* 0x577950: 0x57B250 (not rebuilt; thiscall, six stack arguments (kind, payload, payloadLen, extra, extraLen, sendMode),
-   ret 0x18; the SendToEachClient shape) with kind 0x417, no payload, no extra and sendMode 1; al = 1 */
+/* 0x577950: SendToHostAddress (0x57B250) with kind 0x417, no payload, no extra and sendMode 1; al = 1 */
 bool CGameHost::OnSendToEachClient417(const void *)
 {
-    ((void(CC_THISCALL *)(void *, int32_t, const void *, uint32_t, const void *, uint32_t, uint32_t))0x0057B250)(
-        this, 0x417, NULL, 0u, NULL, 0u, 1u);
+    SendToHostAddress(0x417, NULL, 0u, NULL, 0u, 1u);
     return true;
 }
 
 /* 0x57AA90: the same as 0x577950 with kind 0x3FA */
 bool CGameHost::OnSendToEachClient3FA(const void *)
 {
-    ((void(CC_THISCALL *)(void *, int32_t, const void *, uint32_t, const void *, uint32_t, uint32_t))0x0057B250)(
-        this, 0x3FA, NULL, 0u, NULL, 0u, 1u);
+    SendToHostAddress(0x3FA, NULL, 0u, NULL, 0u, 1u);
     return true;
 }
 

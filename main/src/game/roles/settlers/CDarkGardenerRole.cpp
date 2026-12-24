@@ -23,6 +23,7 @@
 #include "game/objects/ObjectFlags.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 
 using game::simulation::ObjectFlags;
@@ -592,7 +593,76 @@ bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag)
     return game::roles::settlers::CDarkGardenerRole::ProbeCell(x, y, flag != 0);
 }
 
+/* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. The order of the original:
+   1. ISettlerRole::Load (0x458710) first. The base guard (the vtable 0x5C67A8 of 0x444C30) is armed after it.
+   2. The byte +0x2C (byte2C) is copied from the stream argument's stack slot, which no instruction writes: the low byte of the
+      stream pointer (BUGS.md row 140; the same value as CGardenerRole::Load).
+   3. The queue: the sentinel of 0x20 bytes (0x4474D0 with two null arguments), the count +0x34 = 0. The queue guard is armed
+      here: its unwind action (state 1 of the original, 0x413DE0) erases the nodes and frees the sentinel, as DestroyBody does.
+   4. The vtable 0x5C6A60.
+   5. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
+   6. The count (unsigned): for each entry, ReadEntityObject (0x4088D0 and the cast 0x5B03B0) and PushBack (0x447470).
+   7. queueSkipCount (the byte +0x0C, a 16-bit value: its low byte).
+   8. The ints +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C.
+   The EH frame of the original is partly reproduced (the two guards above). */
+game::roles::settlers::CDarkGardenerRole *game::roles::settlers::CDarkGardenerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onBase([this] { *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C67A8); });
+    byte2C = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: the stale stream slot (BUGS.md row 140) */
+
+    game::tasks::EntityTaskList *queue = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
+    fields.queueList = InitListSentinel(game_new(0x20));
+    fields.queueCount = 0;
+    msvc6::UnwindGuard onQueue([this] {
+        game::tasks::EntityTaskList *const list = reinterpret_cast<game::tasks::EntityTaskList *>(&byte2C);
+        game::tasks::EntityTaskNode *const sentinel = static_cast<game::tasks::EntityTaskNode *>(fields.queueList);
+        game::tasks::EntityTaskNode *node = sentinel->next;
+        while (node != sentinel) {
+            game::tasks::EntityTaskNode *const current = node;
+            node = current->next;
+            list->Erase(current);
+        }
+        CALL_OPERATOR_DELETE(fields.queueList);
+        fields.queueList = nullptr;
+        fields.queueCount = 0;
+    });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C6A60);
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        game::tasks::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue->PushBack(entity);
+    }
+
+    queueSkipCount = game::roles::ReadByteField(stream);
+    stream >> &fields.dword38;
+    stream >> &fields.dword3C;
+    stream >> &fields.dword40;
+    stream >> &fields.dword44;
+    stream >> &fields.dword48;
+    stream >> &fields.dword4C;
+
+    onQueue.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
 void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkGardenerRole *self)
 {
     self->DestroyBody();
+}
+
+/* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkGardenerRole::ConstructForLoad */
+game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ConstructForLoad(game::roles::settlers::CDarkGardenerRole *self, void *stream)
+{
+    game::roles::settlers::CDarkGardenerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

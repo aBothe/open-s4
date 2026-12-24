@@ -72,6 +72,11 @@ public:
        Each vector prints its count (unsigned, (end - begin) / 2; 0 for a null begin) and then its values. */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; then the two 16-bit vectors (+0x198 and +0x1A8) and the vptr, with the state-2 unwind action (both vectors freed,
+       then IBuildingRole::SetVtableOnly). See the .cpp */
+    CMilitaryBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
@@ -330,12 +335,12 @@ public:
     uint8_t   field190;      /* +0x190: a byte, printed by the dump as a bool */
     char      pad191[3];
     int32_t   field194;      /* +0x194: printed by the dump */
-    uint8_t  ctorFlag;       /* +0x198: the constructor's argument (the flag byte at [ebp+0x13]); the meaning is not known */
+    uint8_t  ctorFlag;       /* +0x198: the allocator byte of the vector at +0x198 (the stream constructor stores 0; never read) */
     char     pad199[0x19C - 0x199];
     void    *buffer19C;      /* +0x19C: a buffer of the building, freed by ReleaseBuffers (the name is from its use) */
     int32_t  field1A0;       /* +0x1A0: cleared by ReleaseBuffers */
     int32_t  field1A4;       /* +0x1A4: cleared by ReleaseBuffers */
-    uint8_t  ctorFlag2;      /* +0x1A8: the constructor's argument again (the same byte as +0x198) */
+    uint8_t  ctorFlag2;      /* +0x1A8: the allocator byte of the id vector (the stream constructor stores 0; never read) */
     char     pad1A9[0x1AC - 0x1A9];
     uint16_t *idsBegin;      /* +0x1AC: the vector of object ids (the garrison, by RangeTally's use), begin; freed first by
                                 ReleaseBuffers */
@@ -377,6 +382,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuffers(game::roles::buildings
 int CC_THISCALL S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilitaryBuildingRole *self);
 int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitaryBuildingRole *self);
 void CC_THISCALL S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream);
+game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuildingRole_ConstructForLoad(game::roles::buildings::CMilitaryBuildingRole *self, void *stream); /* 0x431D70 (ret 4) */
 void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CMilitaryBuildingRole_BaseStep(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);

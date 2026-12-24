@@ -53,6 +53,10 @@ public:
        its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
     void DestructorBody();
 
+    /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+    CStorageBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E0) */
     int TypeId();
 
@@ -178,7 +182,9 @@ public:
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, SelectFootprint) */
     int32_t   field17C;     /* +0x17C: printed by the dump (int) */
     uint8_t   field180[0x2B]; /* +0x180: 43 bytes, printed by the dump (int each) */
-    char      pad1AB[0x1B0 - 0x1AB];
+    char      pad1AB;           /* +0x1AB */
+    uint8_t   idsAllocator;     /* +0x1AC: the std::allocator byte of the id vector (the stream constructor stores 0; never read) */
+    char      pad1AD[0x1B0 - 0x1AD];
     uint16_t *ids;          /* +0x1B0: the vector of object ids, begin */
     uint16_t *idsEnd;       /* +0x1B4: the vector of object ids, end */
     uint16_t *idsCap;       /* +0x1B8: the vector of object ids, capacity */
@@ -229,5 +235,6 @@ void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildin
 void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B040 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_RefreshSectorEntries(game::roles::buildings::CStorageBuildingRole *self, uint32_t sectorIndex); /* 0x43AED0 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_SendSideBarInfo(game::roles::buildings::CStorageBuildingRole *self, game::info::CStorageSideBarInfo *info, uint8_t flag); /* 0x43A630 (ret 8) */
+game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream); /* 0x439E90 (ret 4) */
 
 #endif

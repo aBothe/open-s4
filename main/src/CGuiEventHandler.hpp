@@ -112,14 +112,18 @@ private:
 public:
     /* 0x561430 (thiscall, one stack argument: the flag; ret 4): lays out the dialogs for the screen size (see the .cpp) */
     void Redraw(uint8_t flag);
+    /* 0x560C70 (thiscall, one stack argument: the message's lParam record; ret 4): the info panel dialog (panelDialog, +0x1C).
+     * Closes the open one, then opens the dialog of the record's key dword +0 (0..5) and stores its id. */
+    void ReplacePanel(const engine::CEvn_Event &message);
+    /* 0x560AA0 (thiscall, one stack argument: the message; ret 4): the sub panel dialog (subDialog, +0x20). Same as ReplacePanel,
+     * with the key in dword +4 (0x0B..0x1B, dialogs 0x2E..0x38); a null record changes nothing (the open dialog stays). */
+    void ReplaceSubPanel(const engine::CEvn_Event &message);
 
 private:
     /* callees that are not rebuilt, called at their original addresses */
     uint8_t Call561B70(const engine::CEvn_Event &message);
     uint8_t Call562110(const engine::CEvn_Event &message);
     void Call560D90(const engine::CEvn_Event &message);
-    void Call560C70(const engine::CEvn_Event &message);
-    void Call560AA0(const engine::CEvn_Event &message);
     void Call5618F0(const engine::CEvn_Event &message);
     void Call561B10(const engine::CEvn_Event &message);
 
@@ -145,6 +149,8 @@ static_assert(offsetof(CGuiEventHandler, netGame) == 0x50, "CGuiEventHandler::ne
 
 /* the hook entry points; the original addresses are in the comments */
 void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t flag);                          /* 0x561430 */
+void CC_THISCALL S4R_CGuiEventHandler_ReplacePanel(CGuiEventHandler *self, const engine::CEvn_Event *message);    /* 0x560C70 */
+void CC_THISCALL S4R_CGuiEventHandler_ReplaceSubPanel(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x560AA0 */
 CGuiEventHandler *CC_THISCALL S4R_CGuiEventHandler_DeletingDestructor(CGuiEventHandler *self, uint32_t flags); /* 0x55F7F0 */
 int32_t CC_THISCALL S4R_CGuiEventHandler_Slot2(CGuiEventHandler *self);                                       /* 0x560930 */
 void CC_THISCALL S4R_CGuiEventHandler_RefreshPanel(CGuiEventHandler *self);                                    /* 0x560940 */

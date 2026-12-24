@@ -67,6 +67,7 @@
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoEntry.hpp"
 #include "game/ecosector/EcoMapArea.hpp"
 #include "game/map/HexDistance.hpp"
@@ -342,7 +343,7 @@ void CEcoManager::DtorBody()
     S4R_EhVectorDestructorIterator(
         tables->entryVector, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     S4R_EhVectorDestructorIterator(
-        tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
+        tables->elements2FC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     *reinterpret_cast<uint32_t *>(tables) = kBaseVtable;
 }
 
@@ -1792,7 +1793,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
     *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
     msvc6::EhVectorConstructorIterator(base + kFirstArrayOffset, kSubArrayC_Size, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BD0u),
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0u));
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0u));

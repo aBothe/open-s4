@@ -81,7 +81,7 @@ struct EvnEventType {
         /* 0x25E: an info record is shown in the sub panel (guess). CWorkshopBuildingRole, CGroupMgr (SendSideBarEvent) and
          * CStorageBuildingRole send it when the flag is set; the handler calls Call5618F0 when a sub dialog is open. */
         kInfoSubPanelShow = 0x25E,
-        /* 0x25F: the sub panel's info is hidden (guess). The counterpart of 0x25E; the handler calls Call560AA0. */
+        /* 0x25F: the sub panel's info is hidden (guess). The counterpart of 0x25E; the handler calls ReplaceSubPanel. */
         kInfoSubPanelHide = 0x25F,
         /* 0x260: the sub dialog is closed. The handler closes subDialog; CInputProcessor sends it in NotifySelectionReset and
          * DispatchSelectedKind before the reset. */

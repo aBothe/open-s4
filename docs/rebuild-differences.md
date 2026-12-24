@@ -47,3 +47,5 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CClientList::EraseAt` (0x5733B0) returns false for an empty list; the original's unsigned bounds test lets index 0 through and walks off the null array.
 
 - `CStateLobbyMapSettings::ScanMaps` (0x4D1DF0) and `SelectEntry` (0x4D31C0): the originals have C++ exception frames that release their temporary strings; the rebuild has no unwind actions, so a throw out of them leaks those strings.
+
+- `CGameHost::SendToHostAddress` (0x57B250) does not send a message above 0x404 bytes; the original has no check and would write past its frame.

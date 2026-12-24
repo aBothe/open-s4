@@ -157,6 +157,33 @@ public:
        0x11AC bytes whose constructor 0x57EA30 (thiscall, no arguments; returns the block) gives the result. The listing's SEH frame
        only cleans up when the constructor throws; the normal path is ported. */
     static void *CreateEngine();
+    /* 0x57B250 (thiscall, six stack arguments: kind, payload, payloadLen, extra, extraLen, sendMode; ret 0x18): the SendToEachClient
+       shape without the deliverAsync test and the client loop; one packet to the host address (m_hostAddress). See CGameHost_Mid.cpp. */
+    void  SendToHostAddress(int32_t kind, const void *payload, uint32_t payloadLen, const void *extra, uint32_t extraLen, uint32_t sendMode);
+    /* the handler table entries 0x5778A0 (slot 0xB8), 0x577970 (0xE4), 0x577A20 (0xE8) and 0x57B400 (0x100): thiscall, one stack argument
+       that is not read, ret 4, al = 1. The body pushes the message box state (0x4DC020 with the text id) and a second state onto the
+       state list and sets the list-changed flag. The names are guesses from the text ids. See CGameHost_Mid.cpp. */
+    bool  OnShowMessage96A(const void *arg);
+    bool  OnShowMessage96C(const void *arg);
+    bool  OnShowMessage96E(const void *arg);
+    bool  OnShowMessage9BE(const void *arg);
+    /* 0x57A5C0 (handler table slot 0x48; thiscall, one stack argument that is not read, ret 4, al = 1): when deliverAsync is set,
+       SendToEachClient(0x3F9) runs once per client (each call sends to all clients: a bug of the original, kept); then the message
+       stacks are made again (RebuildStacksAndNotify in CGameHost_Mid.cpp). The name is a guess. */
+    bool  OnStacksResetAndSend3F9(const void *arg);
+    /* 0x57A970 (handler table slot 0x68; thiscall, one stack argument that is not read, ret 4, al = 1): the message stacks are made
+       again and the event 0x18 is sent (RebuildStacksAndNotify in CGameHost_Mid.cpp). The name is a guess. */
+    bool  OnStacksReset(const void *arg);
+    /* 0x579260 (handler table slot 0x20; thiscall, one stack argument that is not read, ret 4; always false): the database report of the
+       player's clan (proc_addtogame_playerclan through the database connection's slot 3). The name is a guess. See CGameHost_Mid.cpp. */
+    bool  OnReportPlayerClan(const void *arg);
+    /* 0x57AE70 (handler table slot 0x104; thiscall, one stack argument: the message; ret 4; al = 1): the event packet of a player (the
+       events are built in place in the message, see CGameHost_Mid.cpp). The name is a guess. */
+    bool  OnEventPacket(const void *message);
+    /* 0x57AF90 (handler table slot 0xBC; thiscall, one stack argument: the record; ret 4; al = 1): copies the record to the global
+       buffer at 0xA3129C and sends an event built from its globals (see CGameHost_Mid.cpp). The name is a guess. */
+    bool  OnRecordEvent(const void *record);
+    uint32_t ReceivedPayloadLength(); /* 0x5746B0 */
     /* 0x579490 (thiscall, no arguments; ret 0; always true): see CGameHost_Session.cpp. The send target in state 5, and the stamp +0x24
        (set to now when zero) older than the interval 0xA31BB0: the stamp is set, two states are pushed through PushStateInlined
        (0x4DC020 with 0x972, then 0x4CBEF0 with 0), the flag 0x7B93DC is set, the engine's slot 13 forgets the first client, and the
@@ -226,8 +253,8 @@ public:
     bool OnAcceptIgnoredD(const void *arg);
     /* 0x577E50: calls the original 0x577ED0 (thiscall, one argument, ret 4) with flag 0 (not rebuilt); al = 1 */
     bool OnRefreshSlots(const void *arg);
-    /* 0x577950: calls the original 0x57B250 (thiscall, six stack arguments, ret 0x18; the SendToEachClient shape, not
-       rebuilt) with kind 0x417, no payload, no extra and sendMode 1; al = 1 */
+    /* 0x577950: calls SendToHostAddress (0x57B250, thiscall, six stack arguments, ret 0x18) with kind 0x417, no payload,
+       no extra and sendMode 1; al = 1 */
     bool OnSendToEachClient417(const void *arg);
     /* 0x57AA90: the same as OnSendToEachClient417 with kind 0x3FA */
     bool OnSendToEachClient3FA(const void *arg);
@@ -242,6 +269,27 @@ public:
        slot 13 forgets it, the list removes it (when that fails, the engine's name of the address is traced), then RedrawStep;
        al = 1 (the argument is not read) */
     bool OnClientGone(const void *arg);
+    /* 0x577E60 (handler; thiscall, one stack argument (not read); ret 4; al = 1): a 0x40A message per slot below m_playerCount
+       (the index byte, then m_258 as a dword) through SendToEachClient; the lobby stamp (+0x20) becomes now. Name is a guess. */
+    bool OnSendPlayerAddresses(const void *arg);
+    /* 0x5770A0 (handler; thiscall, one stack argument: the address, 0 for all; ret 4; al = 1): traces the host search, sends the word
+       0x3E8 through the engine's slot 8, then ExpireListB. Name is a guess. */
+    bool OnStartHostSearch(uint32_t address);
+    /* 0x57ACD0 (handler; thiscall, one stack argument: a 5-byte record; ret 4; al = 1): SetStateAt(tick, player, state) from the record,
+       then syncSum[player] += tick - Tick2() and syncSamples[player]++. Name is a guess. */
+    bool OnSyncReportA(const uint8_t *record);
+    /* 0x57AD40 (handler; thiscall, one stack argument: a 5-byte record (byte 4 = player, 1 based); ret 4; al = 1): when HasStateAt
+       holds nothing happens, else SetStateAt(tick, slot, 0) and the sums of the slot go on as in OnSyncReportA. Name is a guess. */
+    bool OnSyncReportB(const uint8_t *record);
+    /* 0x57B380 (handler; thiscall, one stack argument: the slot; ret 4; al = 1): slot 13 forgets the slot's address, ClaimSlot with -1,
+       the client list removes it, m_isFreeSlot of the slot becomes 1, a 0x41D message goes to the address, then RedrawStep. Name is a guess. */
+    bool OnRemoveSlot(uint32_t slot);
+    /* the body of 0x57A710 and 0x57AAB0: the engine's slot 14 (no argument), then an event 0x19 to the event engine (SendAMessage) */
+    void EngineEventAfterSlot14();
+    /* 0x57A710 (handler; thiscall, one stack argument (not read); ret 4; al = 1): EngineEventAfterSlot14. Name is a guess. */
+    bool OnEngineEventA(const void *arg);
+    /* 0x57AAB0 (handler; thiscall, one stack argument (not read); ret 4; al = 1): EngineEventAfterSlot14. Name is a guess. */
+    bool OnEngineEventB(const void *arg);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -303,5 +351,24 @@ bool CC_THISCALL S4R_CGameHost_OnSendToEachClient3FA(game::net::CGameHost *self,
 bool CC_THISCALL S4R_CGameHost_OnStartLobbyMsg(game::net::CGameHost *self, const void *arg);    /* 0x579350 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_StampPlayerStacks(game::net::CGameHost *self, const int8_t *player); /* 0x579DA0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnClientGone(game::net::CGameHost *self, const void *arg);       /* 0x577D50 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSendPlayerAddresses(game::net::CGameHost *self, const void *arg); /* 0x577E60 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnStartHostSearch(game::net::CGameHost *self, uint32_t address);   /* 0x5770A0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSyncReportA(game::net::CGameHost *self, const uint8_t *record);  /* 0x57ACD0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSyncReportB(game::net::CGameHost *self, const uint8_t *record);  /* 0x57AD40 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnRemoveSlot(game::net::CGameHost *self, uint32_t slot);           /* 0x57B380 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnEngineEventA(game::net::CGameHost *self, const void *arg);       /* 0x57A710 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnEngineEventB(game::net::CGameHost *self, const void *arg);       /* 0x57AAB0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnShowMessage96A(game::net::CGameHost *self, const void *arg);   /* 0x5778A0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnShowMessage96C(game::net::CGameHost *self, const void *arg);   /* 0x577970 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnShowMessage96E(game::net::CGameHost *self, const void *arg);   /* 0x577A20 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnShowMessage9BE(game::net::CGameHost *self, const void *arg);   /* 0x57B400 (ret 4) */
+void CC_THISCALL S4R_CGameHost_SendToHostAddress(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
+                                                 const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B250 (ret 0x18) */
+bool CC_THISCALL S4R_CGameHost_OnStacksResetAndSend3F9(game::net::CGameHost *self, const void *arg); /* 0x57A5C0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnStacksReset(game::net::CGameHost *self, const void *arg);           /* 0x57A970 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnReportPlayerClan(game::net::CGameHost *self, const void *arg);     /* 0x579260 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnEventPacket(game::net::CGameHost *self, const void *arg);          /* 0x57AE70 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnRecordEvent(game::net::CGameHost *self, const void *arg);          /* 0x57AF90 (ret 4) */
+uint32_t CC_THISCALL S4R_CGameHost_ReceivedPayloadLength(game::net::CGameHost *self);                 /* 0x5746B0 (ret 0) */
 
 #endif

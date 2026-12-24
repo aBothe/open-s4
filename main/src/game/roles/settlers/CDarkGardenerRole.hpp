@@ -75,6 +75,13 @@ public:
        else 0) ' ', and ' ' the dwords +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C (int) ' ' each. */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x4468C0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load (0x458710)
+       first; then the byte +0x2C (ISettlerRole::byte2C, the queue struct) is the low byte of the stream argument (the stale slot
+       of the original, the same as CGardenerRole::Load); the queue sentinel, the count +0x34 = 0; the vtable 0x5C6A60; the version
+       (unsigned) must be 1, else the settler exception; the count (unsigned) of entries, each a CEntityTask pushed on the queue;
+       queueSkipCount (16-bit, low byte); the ints +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C. */
+    CDarkGardenerRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x446C80 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the state switch of the logic. State 6: the
        settler's step byte (+0x45) is cleared and BaseStep runs. State 0x1F: ReleaseStep. State 0x10: when the target (dword40,
        dword44) is set and the cell test 0x40E730 is true, 0x40E8D0 runs with it and the target is cleared after the walker call;
@@ -134,6 +141,7 @@ void CC_THISCALL S4R_CDarkGardenerRole_LogicUpdate(game::roles::settlers::CDarkG
 void CC_THISCALL S4R_CDarkGardenerRole_HandleEvent(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler, game::tasks::CEntityEvent *ev); /* 0x447020, ret 8 */
 game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ScalarDeleting(game::roles::settlers::CDarkGardenerRole *self, unsigned flags); /* 0x4468A0 */
 void CC_THISCALL S4R_CDarkGardenerRole_Dump(game::roles::settlers::CDarkGardenerRole *self, void *stream); /* 0x446A10, ret 4 */
+game::roles::settlers::CDarkGardenerRole *CC_THISCALL S4R_CDarkGardenerRole_ConstructForLoad(game::roles::settlers::CDarkGardenerRole *self, void *stream); /* 0x4468C0, ret 4 */
 
 bool CC_STDCALL S4R_CDarkGardenerRole_ProbeCell(int x, int y, uint8_t flag);
 void CC_THISCALL S4R_CDarkGardenerRole_DestroyBody(game::roles::settlers::CDarkGardenerRole *self);

@@ -48,6 +48,9 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "BBSupportImports.h"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -1658,4 +1661,101 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_ReconcileGarrison(game::roles::buildi
 {
     self->ReconcileGarrison(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first (state -1 to 0; no guard yet). Then the allocator byte of the vector at +0x198 (the low byte of the stream argument slot,
+   uninitialized) is stored as 0 here and never read; the vectors at +0x198 and +0x1A8 are cleared, and their guards (state 2 of the
+   original: the id vector, then the buffer, each freed as the original's vector destructor 0x41E3C0 does) are set before the vptr
+   (0x5C4B9C). The version must be at least 1 (else the invalid-map exception). Then the bytes +0x17C to +0x181 (each read as a short,
+   the low byte kept), the words +0x182 and +0x184; the dword +0x188 when the version is 2 or more; the bool +0x190, the int +0x194 and the
+   int +0x18C when it is 3 or more. The first vector: the count (unsigned) and that many words written through its begin (the original
+   has no resize before this loop, so a count above 0 writes through the null begin, as the original does). The second vector: the count,
+   then each word is appended at its end (SUShortVector::InsertN with one value, 0x41E3F0). */
+game::roles::buildings::CMilitaryBuildingRole *game::roles::buildings::CMilitaryBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    ctorFlag = 0; /* the uninitialized allocator byte of the buffer vector; never read */
+    buffer19C = nullptr;
+    field1A0 = 0;
+    field1A4 = 0;
+    ctorFlag2 = 0; /* the uninitialized allocator byte of the id vector; never read */
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    msvc6::UnwindGuard onBuffer([this] {
+        CALL_OPERATOR_DELETE(buffer19C);
+        buffer19C = nullptr;
+        field1A0 = 0;
+        field1A4 = 0;
+    });
+    msvc6::UnwindGuard onIds([this] {
+        CALL_OPERATOR_DELETE((void *)idsBegin);
+        idsBegin = nullptr;
+        idsEnd = nullptr;
+        idsCap = nullptr;
+    });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4B9Cu;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version < 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short value = 0;
+    stream >> (&value);
+    count = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field17D = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field17E = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field17F = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field180 = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field181 = static_cast<uint8_t>(value);
+    stream >> (&field182);
+    stream >> (&field184);
+
+    if (version >= 2) {
+        unsigned dword = 0;
+        stream >> (&dword);
+        field188 = static_cast<int32_t>(dword);
+    }
+    if (version >= 3) {
+        bool flag = false;
+        stream >> (&flag);
+        field190 = flag ? 1 : 0;
+        stream >> (&field194);
+        stream >> (&field18C);
+    }
+
+    unsigned n1 = 0;
+    stream >> (&n1);
+    for (unsigned i = 0; i < n1; ++i)
+        stream >> (static_cast<uint16_t *>(buffer19C) + i);
+
+    unsigned n2 = 0;
+    stream >> (&n2);
+    for (unsigned i = 0; i < n2; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&ctorFlag2, idsEnd, id);
+    }
+
+    onIds.Dismiss();
+    onBuffer.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
+/* 0x431D70 (thiscall, one argument: the stream; ret 4; returns this): thunk to CMilitaryBuildingRole::ConstructForLoad */
+game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuildingRole_ConstructForLoad(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CMilitaryBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

@@ -20,7 +20,7 @@ struct CMessageStacks {
     const void     *vtable;         /* +0x00: VTBL_CMessageStacks (RTTI CMsgStacks) */
     uint8_t         ready04;        /* +0x04: the result of 0x57DDE0 (the stacks are made), stored by Construct */
     char            pad05[3];
-    int             reserved08;     /* +0x08: the second argument of Construct (0 in the callers; its use is not known) */
+    int             reserved08;     /* +0x08: the second argument of Construct (CGameHost passes m_27c / 71; its use is not known) */
     int             channels;       /* +0x0C: the rows (the outer count of the destructor body) */
     int             players;        /* +0x10: the entries of a row (the inner count of the destructor body) */
     char            stacks14[0x654 - 0x14]; /* +0x14: the stacks, [channel][player], 0x20 bytes per channel; see At() */

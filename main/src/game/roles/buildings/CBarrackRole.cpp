@@ -27,6 +27,10 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
 
 /* game globals and original functions */
 #define BARRACK_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
@@ -621,5 +625,59 @@ int32_t CC_CDECL S4R_CBarrackRole_StepPriority(int32_t kind)
 {
     const int32_t result = game::roles::buildings::CBarrackRole::StepPriority(kind);
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first (state 0: IBuildingRole::SetVtableOnly, 0x41D840). Then the allocator byte of the id vector at +0x180 (the low byte of the
+   stream argument slot, uninitialized) is stored as 0 here and never read; the vector's three pointers are cleared; the state-1 guard
+   frees the id vector (as the original's vector destructor 0x41E3C0 does); the vptr (0x5C439C). The version must be exactly 3 (else the
+   invalid-map exception). The mode byte (+0x17C, the low byte of a short), the count (the low byte of a short, 0 to 255), then that many
+   words, each appended to the id vector (SUShortVector::InsertN with one value, 0x41E3F0). */
+game::roles::buildings::CBarrackRole *game::roles::buildings::CBarrackRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    flag180 = 0; /* the uninitialized allocator byte of the id vector; never read */
+    ids = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    msvc6::UnwindGuard onIds([this] {
+        CALL_OPERATOR_DELETE((void *)ids);
+        ids = nullptr;
+        idsEnd = nullptr;
+        idsCap = nullptr;
+    });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C439Cu;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 3)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short value = 0;
+    stream >> (&value);
+    mode = static_cast<uint8_t>(value);
+
+    short countValue = 0;
+    stream >> (&countValue);
+    const uint8_t count = static_cast<uint8_t>(countValue);
+    for (unsigned i = 0; i < count; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&flag180, idsEnd, id);
+    }
+
+    onIds.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
+/* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): thunk to CBarrackRole::ConstructForLoad */
+game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructForLoad(game::roles::buildings::CBarrackRole *self, void *stream)
+{
+    game::roles::buildings::CBarrackRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

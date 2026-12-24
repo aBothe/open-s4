@@ -145,6 +145,11 @@ void CEcoBlockQueue::VisitNeighbour(uint32_t x, uint32_t y, uint8_t passBit)
     *row = static_cast<uint8_t>(*row | visitBit);
 }
 
+/* 0x4F6BF0 (thiscall, ret 0): the destructor body. The original is a bare ret, so nothing is released. */
+void CEcoBlockQueue::DtorBody()
+{
+}
+
 } /* namespace game::ecosector */
 
 /* 0x4F6BD0 (thiscall, ret 0): returns self, as the original leaves it in eax */
@@ -163,6 +168,13 @@ bool CC_THISCALL S4R_CEcoBlockQueue_IsEmpty(const game::ecosector::CEcoBlockQueu
 void CC_THISCALL S4R_CEcoBlockQueue_Init(game::ecosector::CEcoBlockQueue *self, uint32_t ownerValue)
 {
     self->Init(ownerValue);
+}
+
+/* 0x4F6BF0 (thiscall, ret 0): the destructor body (CEcoBlockQueue::DtorBody) */
+void CC_THISCALL S4R_CEcoBlockQueue_DtorBody(game::ecosector::CEcoBlockQueue *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4F6F00 (thiscall, ret 0) */

@@ -81,6 +81,10 @@ public:
        entries), then " id " for each id (16-bit values). */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+    CBarrackRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x41D920 (thiscall, one argument: the object; ret 4): virtual slot 7, the footprint record of the object: the record
        of the table at 0x68CFB0 at index 83 * (byte +0x20 & 0xF) + word +0xC (the record is 0x350 bytes), stored at +0x178 */
     void SelectFootprint(game::simulation::ObjectBase *obj);
@@ -142,7 +146,7 @@ public:
     uint8_t   *footprint;    /* +0x178: the footprint record of the object (slot 7) */
     uint8_t    mode;         /* +0x17C: the state byte, 2 after the constructor (the name is a guess) */
     char       pad17D[3];
-    uint8_t    flag180;      /* +0x180: the byte argument of the stream constructor 0x41D740 (the name is a guess) */
+    uint8_t    flag180;      /* +0x180: the allocator byte of the id vector (the stream constructor 0x41D740 stores 0; never read) */
     char       pad181[3];
     uint16_t  *ids;          /* +0x184: the vector of 16-bit object ids (begin) */
     uint16_t  *idsEnd;       /* +0x188: the vector's end */
@@ -177,6 +181,7 @@ uint32_t CC_THISCALL S4R_CBarrackRole_FindIdWhereValue(game::roles::buildings::C
 void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRole *self, int a, int b);
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
+game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructForLoad(game::roles::buildings::CBarrackRole *self, void *stream); /* 0x41D740 (ret 4) */
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x41E030 */
 void CC_THISCALL S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41DB60 */

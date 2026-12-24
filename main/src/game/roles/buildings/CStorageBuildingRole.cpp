@@ -28,6 +28,9 @@
 #include "util/ByteRanges.hpp"
 #include "util/SUShortVector.hpp"
 #include "game/map/Landscape.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -809,4 +812,79 @@ void CC_THISCALL S4R_CStorageBuildingRole_Slot22(game::roles::buildings::CStorag
 {
     self->Slot22(object, static_cast<uint8_t>(flag));
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first (state 0: IBuildingRole::SetVtableOnly, 0x41D840). Then the id vector at +0x1AC is cleared (its allocator byte, the low
+   byte of the stream argument slot, is stored as 0 and never read); the state-1 guard frees the id vector (0x41E3C0 does that), then
+   the vptr (0x5C6244). The version must be exactly 1. Then the int at +0x17C, the count of the 43 bytes (read and not checked), and the
+   count N of the bytes: when N is above 43 a temporary buffer of N bytes is filled with the low bytes of N shorts and its first 43 bytes
+   go to +0x180, then the buffer is freed; otherwise N shorts go to +0x180 directly. Then the count M and M words, each appended to the id
+   vector (SUShortVector::InsertN with one value, 0x41E3F0). */
+game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    idsAllocator = 0; /* the uninitialized allocator byte of the id vector; never read */
+    ids = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    msvc6::UnwindGuard onIds([this] {
+        CALL_OPERATOR_DELETE((void *)ids);
+        ids = nullptr;
+        idsEnd = nullptr;
+        idsCap = nullptr;
+    });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    stream >> (&field17C);
+
+    unsigned fixedCount = 0; /* the dump writes 43 here; the original reads it and does not use it */
+    stream >> (&fixedCount);
+
+    unsigned n = 0;
+    stream >> (&n);
+    if (n > 0x2B) {
+        uint8_t *const buffer = static_cast<uint8_t *>(msvc6::OperatorNew(n));
+        for (unsigned i = 0; i < n; ++i) {
+            short value = 0;
+            stream >> (&value);
+            buffer[i] = static_cast<uint8_t>(value);
+        }
+        for (unsigned i = 0; i < 0x2B; ++i)
+            field180[i] = buffer[i];
+        msvc6::OperatorDelete(buffer);
+    } else {
+        for (unsigned i = 0; i < n; ++i) {
+            short value = 0;
+            stream >> (&value);
+            field180[i] = static_cast<uint8_t>(value);
+        }
+    }
+
+    unsigned m = 0;
+    stream >> (&m);
+    for (unsigned i = 0; i < m; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&idsAllocator, idsEnd, id);
+    }
+
+    onIds.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
+/* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): thunk to CStorageBuildingRole::ConstructForLoad */
+game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CStorageBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

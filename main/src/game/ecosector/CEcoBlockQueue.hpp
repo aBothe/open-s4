@@ -19,6 +19,7 @@ public:
     CEcoBlockQueue *Reset();          /* 0x4F6BD0 (thiscall, ret 0): zeroes the whole 0xA10 bytes and returns this (eax) */
     bool IsEmpty() const;             /* 0x4F6C70 (thiscall, ret 0): head == tail */
     void Init(uint32_t ownerValue);   /* 0x4F6C00 (thiscall, ret 4): the constructor body */
+    void DtorBody();                  /* 0x4F6BF0 (thiscall, ret 0): the destructor body, a bare ret: the queue owns no storage */
     void FindStart();                 /* 0x4F6F00 (thiscall, ret 0): the first passable cell whose entry chain holds the owner */
     bool OwnsEntryChain(uint32_t entry) const; /* 0x4F6FC0 (thiscall, ret 4): the record chain from entry holds the owner */
     int32_t NextCell();               /* 0x4F6C90 (thiscall, ret 0): pops the head cell and enqueues its passable neighbours;
@@ -51,6 +52,7 @@ static_assert(offsetof(CEcoBlockQueue, queue) == 0x210, "CEcoBlockQueue::queue")
 game::ecosector::CEcoBlockQueue *CC_THISCALL S4R_CEcoBlockQueue_Reset(game::ecosector::CEcoBlockQueue *self);
 bool CC_THISCALL S4R_CEcoBlockQueue_IsEmpty(const game::ecosector::CEcoBlockQueue *self);
 void CC_THISCALL S4R_CEcoBlockQueue_Init(game::ecosector::CEcoBlockQueue *self, uint32_t ownerValue);
+void CC_THISCALL S4R_CEcoBlockQueue_DtorBody(game::ecosector::CEcoBlockQueue *self);
 void CC_THISCALL S4R_CEcoBlockQueue_FindStart(game::ecosector::CEcoBlockQueue *self);
 bool CC_THISCALL S4R_CEcoBlockQueue_OwnsEntryChain(const game::ecosector::CEcoBlockQueue *self, uint32_t entry);
 int32_t CC_THISCALL S4R_CEcoBlockQueue_NextCell(game::ecosector::CEcoBlockQueue *self);

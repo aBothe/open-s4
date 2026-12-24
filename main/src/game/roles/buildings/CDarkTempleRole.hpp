@@ -44,6 +44,10 @@ public:
        stores the vptr of IBuildingRole (0x5C4244). */
     void Destruct();
 
+    /* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+    CDarkTempleRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
        then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0 (ints), the count of the int vector at +0x1A8
        (unsigned; 0 when the vector is null) and each of its ints. */
@@ -139,7 +143,7 @@ public:
     int32_t   field198;         /* +0x198: cleared by slot 6 (not rebuilt); printed by the dump */
     int32_t   field19C;         /* +0x19C: set to -1024 by slot 6 (not rebuilt); printed by the dump */
     int32_t   field1A0;         /* +0x1A0: cleared by slot 6 (not rebuilt); printed by the dump, counted by slot 19 */
-    uint8_t   mode;             /* +0x1A4: the byte argument of the constructor; not read by the rebuilt code */
+    uint8_t   mode;             /* +0x1A4: the std::allocator byte of the int vector (the stream constructor stores 0, see ConstructForLoad) */
     uint8_t   pad1A5[3];
     int32_t  *itemsBegin;       /* +0x1A8: a vector of ints (begin, end and capacity); freed by the destructor body */
     int32_t  *itemsEnd;         /* +0x1AC */
@@ -187,5 +191,6 @@ uint32_t CC_THISCALL S4R_CDarkTempleRole_SearchPlayerKind35(game::roles::buildin
 uint32_t CC_STDCALL S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::ObjectBase *obj); /* 0x42F650 (stdcall, ret 4) */
 int32_t CC_THISCALL S4R_CDarkTempleRole_CountVisit(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building, uint32_t settlerId); /* 0x42E610 (ret 8) */
 uint32_t CC_THISCALL S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CDarkTempleRole *self, uint32_t player, uint32_t kind, uint32_t flag); /* 0x42EE30 (ret 0xC) */
+game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream); /* 0x42E9A0 (ret 4) */
 
 #endif

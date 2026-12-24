@@ -28,6 +28,9 @@
 #include "game/statistics/CStatistic.hpp"
 #include "game/statistics/PlayerCounterRecord.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "util/DwordVector.hpp"
 #include "resources/CGfxManager.hpp"
@@ -708,4 +711,60 @@ void CC_STDCALL S4R_CDarkTempleRole_SpawnCurseSparks(int32_t count, int32_t x, i
 {
     game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(count, x, y, tableIdx);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). Then: the byte of +0x1A4 (the low
+   byte of the stream argument slot, the uninitialized std::allocator byte of the int vector) is stored as 0 here and never read; the
+   vector's three pointers are cleared; the vptr (0x5C540C); the version (must be 1, else the invalid-map exception); the six counters
+   (+0x180..+0x194), the ints +0x198, +0x19C, +0x1A0; the count and then the ints of the vector at +0x1A8. The original writes these
+   ints through the vector's begin without a resize, so a count above 0 writes through the null begin, as the original does.
+   Then for each of the six keys of 0x5C53F0 that is above 0: the byte at 0x72C2E4 + key gets the index, and the AI manager's
+   virtual slot 13 (0x34) with the key gives the entry of the table 0x72C32C at the index. */
+game::roles::buildings::CDarkTempleRole *game::roles::buildings::CDarkTempleRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    mode = 0; /* the original stores the uninitialized allocator byte here; it is never read */
+    itemsBegin = nullptr;
+    itemsEnd = nullptr;
+    itemsCap = nullptr;
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C540Cu;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    for (int32_t &counter : counters)
+        stream >> (&counter);
+    stream >> (&field198);
+    stream >> (&field19C);
+    stream >> (&field1A0);
+
+    unsigned count = 0;
+    stream >> (&count);
+    for (unsigned i = 0; i < count; ++i)
+        stream >> (itemsBegin + i);
+
+    for (int32_t i = 0; i < 6; ++i) {
+        const int32_t key = reinterpret_cast<const int32_t *>(0x005C53F0u)[i];
+        if (key > 0) {
+            *reinterpret_cast<uint8_t *>(0x0072C2E4u + static_cast<uintptr_t>(key)) = static_cast<uint8_t>(i);
+            game::ai::CAIMain *const ai = game::ai::CAIMain::Current();
+            void *const entry = reinterpret_cast<void *(CC_THISCALL *)(void *, int32_t)>(VFUNC(ai, 13))(ai, key);
+            reinterpret_cast<void **>(0x0072C32Cu)[i] = entry;
+        }
+    }
+    onBase.Dismiss();
+    return this;
+}
+
+/* 0x42E9A0 (thiscall, one argument: the stream; ret 4; returns this): thunk to CDarkTempleRole::ConstructForLoad */
+game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream)
+{
+    game::roles::buildings::CDarkTempleRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

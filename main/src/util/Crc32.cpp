@@ -30,8 +30,13 @@ void Crc32::InitTable()
             table[index] = reversed & 0xffff;
         }
     }
-    /* the CRT registration of the no-op 0x406B00 (the result is not used) */
-    msvc6::AtExit(reinterpret_cast<void *>(0x00406B00));
+    /* the CRT registration of the no-op AtExitNoOp (0x406B00; the result is not used) */
+    msvc6::AtExit(reinterpret_cast<void *>(&S4R_Crc32_AtExitNoOp));
+}
+
+/* 0x406B00 (cdecl, ret 0): the no-op registered with the CRT by InitTable. The original is a bare ret. */
+void Crc32::AtExitNoOp()
+{
 }
 
 }
@@ -46,5 +51,11 @@ unsigned CC_CDECL S4R_Crc16Swapped(const void *data, int length)
 void CC_CDECL S4R_Crc32_InitTable()
 {
     util::Crc32::InitTable();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_Crc32_AtExitNoOp()
+{
+    util::Crc32::AtExitNoOp();
     S4R_NO_TAIL_JUMP();
 }

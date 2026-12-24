@@ -512,8 +512,67 @@ typedef void (CC_THISCALL *MessageCall)(CGuiEventHandler *, const engine::CEvn_E
 uint8_t CGuiEventHandler::Call561B70(const engine::CEvn_Event &m) { return ((MessageQuery)0x00561B70)(this, &m); }
 uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return ((MessageQuery)0x00562110)(this, &m); }
 void CGuiEventHandler::Call560D90(const engine::CEvn_Event &m) { ((MessageCall)0x00560D90)(this, &m); }
-void CGuiEventHandler::Call560C70(const engine::CEvn_Event &m) { ((MessageCall)0x00560C70)(this, &m); }
-void CGuiEventHandler::Call560AA0(const engine::CEvn_Event &m) { ((MessageCall)0x00560AA0)(this, &m); }
+/* 0x560C70: the info panel. A null record (lParam) changes nothing. Otherwise the open panel dialog is closed (-1 when none) and
+ * the record's key dword +0 picks the dialog to open (keys 0..5; other keys open nothing). The id is stored in panelDialog. */
+void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
+{
+    const uint32_t *record = reinterpret_cast<const uint32_t *>(message.lParam);
+    if (record == nullptr)
+        return;
+    if (panelDialog != -1) {
+        Gui().CloseDialog(panelDialog);
+        panelDialog = -1;
+    }
+    switch (record[0]) {
+    case 0: Gui().OpenDialog(0x24, Proc(0x00565330)); panelDialog = 0x24; break;
+    case 1: Gui().OpenDialog(0x25, Proc(0x00566BA0)); panelDialog = 0x25; break;
+    case 2: Gui().OpenDialog(0x26, Proc(0x005648B0)); panelDialog = 0x26; break;
+    case 3: Gui().OpenDialog(0x27, Proc(0x00566010)); panelDialog = 0x27; break;
+    case 4: Gui().OpenDialog(0x3A, Proc(0x0055C0B0)); panelDialog = 0x3A; break;
+    case 5: Gui().OpenDialog(0x21, Proc(0x0055E880)); panelDialog = 0x21; break;
+    default: break;
+    }
+}
+
+/* 0x560AA0: the sub panel. Same shape as ReplacePanel with subDialog and the key in dword +4: 0x0B..0x1B open the dialogs 0x2E..0x38,
+ * the keys 0x12..0x18 and the others open nothing (the dialog is still closed first). A null record changes nothing. */
+void CGuiEventHandler::ReplaceSubPanel(const engine::CEvn_Event &message)
+{
+    const uint32_t *record = reinterpret_cast<const uint32_t *>(message.lParam);
+    if (record == nullptr)
+        return;
+    if (subDialog != -1) {
+        Gui().CloseDialog(subDialog);
+        subDialog = -1;
+    }
+    switch (record[1]) {
+    case 0x0B: Gui().OpenDialog(0x2E, Proc(0x005532D0)); subDialog = 0x2E; break;
+    case 0x0C: Gui().OpenDialog(0x2F, Proc(0x0054CF00)); subDialog = 0x2F; break;
+    case 0x0D: Gui().OpenDialog(0x36, Proc(0x00550B40)); subDialog = 0x36; break;
+    case 0x0E: Gui().OpenDialog(0x35, Proc(0x0054FBF0)); subDialog = 0x35; break;
+    case 0x0F: Gui().OpenDialog(0x32, Proc(0x0054B4E0)); subDialog = 0x32; break;
+    case 0x10: Gui().OpenDialog(0x30, Proc(0x0054AA40)); subDialog = 0x30; break;
+    case 0x11: Gui().OpenDialog(0x33, Proc(0x0054D7A0)); subDialog = 0x33; break;
+    case 0x19: Gui().OpenDialog(0x37, Proc(0x00551360)); subDialog = 0x37; break;
+    case 0x1A: Gui().OpenDialog(0x38, Proc(0x005524F0)); subDialog = 0x38; break;
+    case 0x1B: Gui().OpenDialog(0x34, Proc(0x0054E250)); subDialog = 0x34; break;
+    default: break;
+    }
+}
+
+/* the hook entry points (thiscall, the message as one stack argument) */
+void CC_THISCALL S4R_CGuiEventHandler_ReplacePanel(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    self->ReplacePanel(*message);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGuiEventHandler_ReplaceSubPanel(CGuiEventHandler *self, const engine::CEvn_Event *message)
+{
+    self->ReplaceSubPanel(*message);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CGuiEventHandler::Call5618F0(const engine::CEvn_Event &m) { ((MessageCall)0x005618F0)(this, &m); }
 void CGuiEventHandler::Call561B10(const engine::CEvn_Event &m) { ((MessageCall)0x00561B10)(this, &m); }
 
@@ -795,7 +854,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
             Call5618F0(message);
         return 1;
     case engine::EvnEventType::kInfoSubPanelHide:
-        Call560AA0(message);
+        ReplaceSubPanel(message);
         return 1;
     case engine::EvnEventType::kCloseSubDialog:
         if (subDialog != -1) {
@@ -841,7 +900,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         return 1;
     case engine::EvnEventType::kPanelRefresh:
         panelFlag = 1;
-        Call560C70(message);
+        ReplacePanel(message);
         return 1;
     case engine::EvnEventType::kReleasePanel:
         ReleasePanel();

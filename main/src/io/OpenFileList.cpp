@@ -9,7 +9,8 @@
  *   0x59F0F0 RemoveOpenFile (cdecl, one argument; ret 0): releases the entry's strings (OpenFileEntry::ReleaseStrings, 0x59F120), then the last
  *   entry is copied over the removed one and the count goes down by one.
  *   0x59EDB0 ReportDebugError (cdecl, the format, source file, line, then the arguments; ret 0): the text goes to the trace at level 2.
- *   0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): the open mode parser (0x59EE10), the list search (0x59F160), the C runtime's
+ *   0x59F160 OpenFileList::FindByName (cdecl, one argument; ret 0): the entry whose name is the argument, or null (rebuilt).
+ *   0x59ED00 TrackedFopen (cdecl, four arguments; ret 0): the open mode parser (0x59EE10), the C runtime's
  *   fopen and the record writer (0x59F000) stay original and are called by address.
  *   Checked: build and checkrets only (not run in the game).
  */
@@ -44,15 +45,32 @@ OpenFileEntry *OpenFileList::FindByFile(MsvcFile *file)
 /* 0x59EE10 (cdecl, six arguments; ret 0; the caller pops them): the open mode parser of the tracked fopen. The first argument
  * is the index of the mode table where the parser starts (0 on the fopen path); the flags are written to the last argument. */
 typedef void (CC_CDECL *ParseOpenModeFn)(uint32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags);
-/* 0x59F160 (cdecl, one argument; ret 0): the entry whose name is the argument, or null */
-typedef OpenFileEntry *(CC_CDECL *FindByNameFn)(const char *name);
 /* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them): records a newly opened file in the list. The second argument is
  * pushed as 0 by the tracked fopen; its use is in the original record writer. */
 typedef void (CC_CDECL *RecordOpenFileFn)(MsvcFile *file, uint32_t zeroArg, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags);
 
+/* 0x59F160 (cdecl, one argument; ret 0): the entry whose name is the argument, or null. The name is compared as a plain
+ * string: the first differing byte, or the terminator of both, decides. */
+OpenFileEntry *OpenFileList::FindByName(const char *name)
+{
+    OpenFileEntry *table = Table();
+    const int32_t count = Count();
+    for (int32_t i = 0; i < count; ++i) {
+        const char *a = table[i].name;
+        const char *b = name;
+        while (*a == *b && *a != '\0') {
+            ++a;
+            ++b;
+        }
+        if (*a == *b)
+            return &table[i];
+    }
+    return nullptr;
+}
+
 static OpenFileEntry *FindOpenFileByName(const char *name)
 {
-    return reinterpret_cast<FindByNameFn>(0x0059F160)(name);
+    return OpenFileList::FindByName(name);
 }
 
 OpenFileEntry *FindOpenFile(MsvcFile *file, const char *fn, const char *srcFile, int32_t line)
@@ -156,6 +174,13 @@ CC_CDECL void S4R_io_RemoveOpenFile(io::OpenFileEntry *entry)
 CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByFile(io::MsvcFile *file)
 {
     io::OpenFileEntry *entry = io::OpenFileList::FindByFile(file);
+    S4R_NO_TAIL_JUMP();
+    return entry;
+}
+
+CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByName(const char *name)
+{
+    io::OpenFileEntry *entry = io::OpenFileList::FindByName(name);
     S4R_NO_TAIL_JUMP();
     return entry;
 }
