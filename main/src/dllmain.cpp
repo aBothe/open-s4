@@ -6693,6 +6693,14 @@ static const hooks::Hook kHooks[] = {
     {0x00428AE0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CBuildingLists_FindManakopterHallSite, "game::buildings::CBuildingLists::FindManakopterHallSite (0x428AE0; thiscall; ret 4)"},
     {0x0055CA70, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_WaitDialogProc, "CGuiEventHandler::WaitDialogProc (0x55CA70; GuiDialogProc of the wait dialog 0x4A; cdecl; ret)"},
     {0x0056DA60, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_CGuiEventHandler_TooltipDialogProc, "CGuiEventHandler::TooltipDialogProc (0x56DA60; GuiDialogProc of the tooltip dialog 0x39; cdecl; ret)"},
+    {0x004536F0, {0x6A, 0xFF, 0x68, 0x1B, 0x37}, (void *)S4R_CSettler_ConstructFromStream, "game::simulation::CSettler::ConstructFromStream (0x4536F0; stream constructor)"},
+    {0x005020F0, {0x83, 0xEC, 0x50, 0x55, 0x56}, (void *)S4R_CAIAgentDarkTribeAttack_OrderKindList, "game::ai::darktribe::CAIAgentDarkTribeAttack::OrderKindList (0x5020F0; ret 4)"},
+    {0x00401E30, {0xB8, 0x7C, 0xB6, 0x01, 0x00}, (void *)S4R_CMilitaryBuildingRole_UpdateTerritory, "game::roles::buildings::CMilitaryBuildingRole::UpdateTerritory (0x401E30; cdecl)"},
+    {0x0045FD40, {0x6A, 0xFF, 0x68, 0xCC, 0x3C}, (void *)S4R_CCart_ConstructForLoad, "game::simulation::CCart::ConstructForLoad (0x45FD40)"},
+    {0x0043B4A0, {0x6A, 0xFF, 0x68, 0xCF, 0x2F}, (void *)S4R_CTradingBuildingRole_ConstructForLoad, "game::roles::buildings::CTradingBuildingRole::ConstructForLoad (0x43B4A0)"},
+    {0x00498070, {0x6A, 0xFF, 0x68, 0x2A, 0x5F}, (void *)S4R_CEcoSector_ConstructForLoad, "game::ecosector::CEcoSector::ConstructForLoad (0x498070)"},
+    {0x00435F90, {0x6A, 0xFF, 0x68, 0x32, 0x2C}, (void *)S4R_CProductionBuildingRole_ConstructForLoad, "game::roles::buildings::CProductionBuildingRole::ConstructForLoad (0x435F90; thiscall; ret 4; returns this)"},
+    {0x00467F10, {0x6A, 0xFF, 0x68, 0x08, 0x40}, (void *)S4R_CTransportShip_ConstructForLoad, "game::simulation::CTransportShip::ConstructForLoad (0x467F10; thiscall; ret 4; returns this)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

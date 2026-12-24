@@ -124,8 +124,8 @@ public:
        message 0x9F7 is shown at the object's position (0x4F5E80), and the result is false. */
     bool Slot10();
 
-    /* 0x432FD0 (thiscall, no arguments; ret 0): virtual slot 11, shared with CCastleRole. Shows the position of the owner's object
-       (0x401E30, cdecl, x low word then y high word) and returns true. */
+    /* 0x432FD0 (thiscall, no arguments; ret 0): virtual slot 11, shared with CCastleRole. Updates the territory around the owner's
+       object (UpdateTerritory with its x and y) and returns true. */
     bool Slot11();
 
     /* 0x433340 (thiscall, one argument: an id; ret 4): virtual slot 20, shared with CCastleRole. Returns with nothing when the id is the
@@ -299,9 +299,9 @@ public:
        same owner: the AI manager's slot 11 (10, the owner, the building's id, 0) and the event 0x2BD with the building's id.
        Other owner: 0x476030 (cdecl) with the building's id, the message 0x99E for the local player, the event 0x2BF, RemoveId of the
        building's id on the input processor (local player), 0x4282D0 on the building lists (the building's id and the other owner),
-       the cell of the position is cleared, FootprintWalk, 0x401E30, MarkFootprint, the cell gets the building's id, 0x4BA2A0 on the
+       the cell of the position is cleared, FootprintWalk, UpdateTerritory, MarkFootprint, the cell gets the building's id, 0x4BA2A0 on the
        statistics (other owner, owner, type), and the AI slot 11 (3, the other owner, the building's id, the owner). Both paths end
-       with 0x401E30 and AssignField182Target(building, 0), and the result is false. The EH frame has no try block and is not
+       with UpdateTerritory and AssignField182Target(building, 0), and the result is false. The EH frame has no try block and is not
        reproduced. Caller: Slot19. */
     bool ApproachSettler(game::simulation::CBuilding *building, uint32_t id);
 
@@ -318,6 +318,12 @@ public:
        per cell) selects the 20-byte record at 0x9040F8 + 20 * word; when the low nibble of its first dword equals the player, the
        flag byte at the pointer 0x681CF0 (index y * width + x) gets 0x80. The second out of RangeOfType is not used. */
     static void MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player);
+
+    /* 0x401E30 (cdecl, two arguments: x, y; ret 0; static): the territory around (x, y) is worked out again. Every building
+       within 100 cells whose role has byte1D set and whose type has a range (RangeOfType) puts its strength on the cells of its
+       range into a 101 x 101 window around (x, y). Then each cell of ring 40 around (x, y) gets the flag 0x80 when a player
+       has strength there, and changes to the strongest player's ownership when its owner has none. */
+    static void UpdateTerritory(int32_t x, int32_t y);
 
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
@@ -408,6 +414,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ClearField184AndRunState(game::roles:
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_GarrisonIndexOf(game::roles::buildings::CMilitaryBuildingRole *self, int32_t id); /* 0x434700 */
 void CC_CDECL S4R_CMilitaryBuildingRole_RangeOfType(uint32_t type, int32_t *count, int32_t *second); /* 0x401CF0 (cdecl, ret 0) */
 void CC_CDECL S4R_CMilitaryBuildingRole_MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player); /* 0x401D60 (cdecl, ret 0) */
+void CC_CDECL S4R_CMilitaryBuildingRole_UpdateTerritory(int32_t x, int32_t y); /* 0x401E30 (cdecl, ret 0) */
 
 void CC_THISCALL S4R_CMilitaryBuildingRole_StepAndDraw(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x432CA0 */
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseField182Target(game::roles::buildings::CMilitaryBuildingRole *self, uintptr_t unused); /* 0x433DA0 (ret 4) */

@@ -28,6 +28,7 @@
 #include "resources/CGfxManager.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/NeighbourWalk.hpp"
 #include "util/CRandom.hpp"
@@ -57,8 +58,6 @@ using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define MILITARY_KIND        0xA                                     /* the military building's kind number (slot 28) */
-/* 0x401E30 (cdecl, x and y; ret 0; not rebuilt): one cell step of the footprint, run around FootprintWalk and MarkFootprint */
-#define FootprintCellStep ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
@@ -341,7 +340,7 @@ bool CMilitaryBuildingRole::Slot10()
 bool CMilitaryBuildingRole::Slot11()
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    FootprintCellStep(owner->pos.X(), owner->pos.Y());
+    UpdateTerritory(owner->pos.X(), owner->pos.Y());
     return true;
 }
 
@@ -956,6 +955,13 @@ CC_CDECL void S4R_CMilitaryBuildingRole_RangeOfType(uint32_t type, int32_t *coun
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x401E30 (cdecl, ret 0): thunk to CMilitaryBuildingRole::UpdateTerritory */
+CC_CDECL void S4R_CMilitaryBuildingRole_UpdateTerritory(int32_t x, int32_t y)
+{
+    game::roles::buildings::CMilitaryBuildingRole::UpdateTerritory(x, y);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x401D60 (cdecl, ret 0): thunk to CMilitaryBuildingRole::MarkOwnedSpiral */
 CC_CDECL void S4R_CMilitaryBuildingRole_MarkOwnedSpiral(int32_t x, int32_t y, uint32_t type, uint32_t player)
 {
@@ -1004,6 +1010,144 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
         const game::map::TileRecord &record = game::map::TileRecord::At(word);
         if (record.OwningPlayer() == player)
             flags[cell] = static_cast<uint8_t>(flags[cell] | 0x80u);
+    }
+}
+
+namespace {
+/* one cell of UpdateTerritory's window, 11 bytes in the original */
+struct TerritoryCell {
+    static constexpr int kStrongest = 0; /* the largest strength of any player */
+    static constexpr int kInfo = 9;      /* the owner, with kKnown (on the map) and kReserved (tile word below 10) */
+    static constexpr int kClaimant = 10; /* the player of the largest strength */
+    uint8_t value[11];                   /* bytes 1 to 8: the strength of each player */
+};
+static_assert(sizeof(TerritoryCell) == 11, "TerritoryCell is 11 bytes");
+
+constexpr int32_t kWindowRadius = 50;
+constexpr int32_t kWindowSize = 2 * kWindowRadius + 1;
+constexpr int32_t kSearchRadius = 100;       /* the buildings looked for around the position */
+constexpr int32_t kStrengthBase = 50;        /* the strength at distance 0, and the margin of a building's reach */
+constexpr uint32_t kStrengthMax = 0xFE;
+constexpr uint32_t kChangeRing = 40;         /* the ring whose cells may change */
+constexpr uint8_t kKnown = 0x80;
+constexpr uint8_t kReserved = 0x40;
+constexpr uint32_t kReservedTiles = 10;
+constexpr uint8_t kPlayerBits = 0x3F;
+constexpr uint8_t kCellClaimed = 0x80;       /* cell flag: a player has strength on the cell */
+constexpr uint8_t kCellSiteFlag = 8;         /* cell flag that makes a change of owner look for a manakopter site */
+
+/* the offsets from the position that stay inside the map's cells 1 .. size - 2 */
+int32_t LowOffset(int32_t value, int32_t radius)
+{
+    return value - radius >= 1 ? -radius : 1 - value;
+}
+
+int32_t HighOffset(int32_t value, int32_t radius, int32_t size)
+{
+    return value + radius <= size - 2 ? radius : size - value - 2;
+}
+}
+
+/* 0x401E30 (cdecl, x and y; ret 0; static). See the header. The original keeps the window (0x1B653 bytes) in its stack
+   frame; here it is a heap block, because the DLL has no stack probe for a frame of that size. */
+void game::roles::buildings::CMilitaryBuildingRole::UpdateTerritory(int32_t x, int32_t y)
+{
+    TerritoryCell *const window = static_cast<TerritoryCell *>(
+        HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(TerritoryCell) * kWindowSize * kWindowSize));
+    if (window == nullptr)
+        return;
+    msvc6::UnwindGuard freeWindow([window] { HeapFree(GetProcessHeap(), 0, window); });
+    constexpr int32_t kCentre = kWindowRadius * kWindowSize + kWindowRadius;
+
+    const int32_t width = game::map::Landscape::Get().Size();
+    const int8_t *const spiral = game::movement::WalkTables::Spiral();
+
+    /* the strengths of the buildings around */
+    const int32_t searchLowX = LowOffset(x, kSearchRadius);
+    const int32_t searchHighX = HighOffset(x, kSearchRadius, width);
+    const int32_t searchHighY = HighOffset(y, kSearchRadius, width);
+    for (int32_t dy = LowOffset(y, kSearchRadius); dy <= searchHighY; ++dy) {
+        for (int32_t dx = searchLowX; dx <= searchHighX; ++dx) {
+            const uint32_t word = game::map::Landscape::Get().CellWords()[(y + dy) * width + x + dx];
+            if (word == 0)
+                continue;
+            const uint32_t id = game::simulation::CObjectList::KindEightIdOrZero(word);
+            if (id == 0)
+                continue;
+            game::simulation::CBuilding *const building =
+                static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+            if (building->role->byte1D == 0)
+                continue;
+            int32_t count = 0;
+            int32_t reach = 0;
+            RangeOfType(building->type, &count, &reach);
+            if (count <= 0 || reach + kStrengthBase < game::map::HexDistance(dx, dy))
+                continue;
+            const uint32_t player = building->Player();
+            const int32_t column = dx + kWindowRadius;
+            const int32_t row = dy + kWindowRadius;
+            if (static_cast<uint32_t>(column) < static_cast<uint32_t>(kWindowSize) && static_cast<uint32_t>(row) < static_cast<uint32_t>(kWindowSize)) {
+                TerritoryCell &cell = window[row * kWindowSize + column];
+                cell.value[TerritoryCell::kStrongest] = 0xFF;
+                cell.value[player] = 0xFF;
+                cell.value[TerritoryCell::kClaimant] = static_cast<uint8_t>(player);
+            }
+            for (int32_t i = 1; i <= count; ++i) {
+                const int32_t cellColumn = spiral[4 * i] + column;
+                const int32_t cellRow = spiral[4 * i + 1] + row;
+                if (static_cast<uint32_t>(cellColumn) >= static_cast<uint32_t>(kWindowSize) || static_cast<uint32_t>(cellRow) >= static_cast<uint32_t>(kWindowSize))
+                    continue;
+                TerritoryCell &cell = window[cellRow * kWindowSize + cellColumn];
+                /* the third byte of the spiral entry is taken off; a result below 0 wraps and counts as the largest */
+                uint32_t strength = static_cast<uint32_t>(cell.value[player]) - static_cast<uint8_t>(spiral[4 * i + 2]) + kStrengthBase;
+                if (strength > kStrengthMax)
+                    strength = kStrengthMax;
+                cell.value[player] = static_cast<uint8_t>(strength);
+                if (strength > cell.value[TerritoryCell::kStrongest]) {
+                    cell.value[TerritoryCell::kStrongest] = static_cast<uint8_t>(strength);
+                    cell.value[TerritoryCell::kClaimant] = static_cast<uint8_t>(player);
+                }
+            }
+        }
+    }
+
+    /* the present owners of the window's cells that are on the map */
+    const int32_t lowX = LowOffset(x, kWindowRadius);
+    const int32_t highX = HighOffset(x, kWindowRadius, width);
+    const int32_t highY = HighOffset(y, kWindowRadius, width);
+    const uint16_t *const tileWords = game::map::Landscape::Get().TerritoryIndex();
+    for (int32_t dy = LowOffset(y, kWindowRadius); dy <= highY; ++dy) {
+        for (int32_t dx = lowX; dx <= highX; ++dx) {
+            const uint32_t word = tileWords[(y + dy) * width + x + dx];
+            const uint32_t owner = game::map::TileRecord::At(word).OwningPlayer();
+            window[kCentre + dy * kWindowSize + dx].value[TerritoryCell::kInfo] =
+                static_cast<uint8_t>(owner | (word < kReservedTiles ? kKnown | kReserved : kKnown));
+        }
+    }
+
+    /* the changes */
+    const int32_t last = game::ai::RingOffsetCount(kChangeRing);
+    for (int32_t i = 0; i <= last; ++i) {
+        const int32_t dx = spiral[4 * i];
+        const int32_t dy = spiral[4 * i + 1];
+        const TerritoryCell &cell = window[kCentre + dy * kWindowSize + dx];
+        if ((cell.value[TerritoryCell::kInfo] & kKnown) == 0)
+            continue;
+        const uint32_t owner = cell.value[TerritoryCell::kInfo] & kPlayerBits;
+        const uint32_t claimant = cell.value[TerritoryCell::kClaimant] & kPlayerBits;
+        const int32_t mapX = x + dx;
+        const int32_t mapY = y + dy;
+        uint8_t &flags = game::map::Landscape::Get().CellFlags()[mapY * game::map::Landscape::Get().Size() + mapX];
+        if (claimant == 0) {
+            flags = static_cast<uint8_t>(flags & ~kCellClaimed);
+            continue;
+        }
+        flags = static_cast<uint8_t>(flags | kCellClaimed);
+        if ((owner != 0 && cell.value[owner] != 0) || owner == claimant)
+            continue;
+        if (owner != 0 && (flags & kCellSiteFlag) != 0)
+            game::buildings::CBuildingLists::Instance().FindManakopterSite(mapX, mapY, 0);
+        game::map::CTiling::Current()->ChangeCellOwner(mapX, mapY, claimant);
     }
 }
 
@@ -1548,7 +1692,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         const int32_t cell = y * game::map::Landscape::Get().Size() + x;
         game::map::Landscape::Get().CellWords()[cell] = 0;
         building->FootprintWalk();
-        FootprintCellStep(x, y);
+        UpdateTerritory(x, y);
         building->MarkFootprint();
         game::map::Landscape::Get().CellWords()[cell] = building->id;
 
@@ -1557,7 +1701,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         game::ai::CAIMain::Current()->Event(0x03, static_cast<int>(otherPlayer), static_cast<int>(building->id), static_cast<int>(player));
     }
 
-    FootprintCellStep(x, y);
+    UpdateTerritory(x, y);
     AssignField182Target(building, 0);
     return false;
 }

@@ -24,6 +24,12 @@ public:
        from a save. The kind byte (+0x0A) is set to 0 here; the loader sets it. The vtable is set last. */
     CSettler *ConstructForLoad(uint16_t word0C, int id);
 
+    /* 0x4536F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor, the reverse of Write.
+       MovingEntity::Read, an empty role, the vtable and a null task first; then the version (must be 1), the word +0x48,
+       the index of the current task (only when the word is not 0xFFFF) and the role's kind and record. The task list comes
+       from the goal table (the word +0x48, else the type), and the role's slot 3 gets the settler. */
+    CSettler *ConstructFromStream(msvc6::IStream &stream);
+
     /* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C):
        the creation constructor that places a settler. The original's order is kept (see CSettler.cpp). The name is a guess. */
     CSettler *CreateAndPlace(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
@@ -165,6 +171,7 @@ static_assert(offsetof(CSettler, role) == 0x64, "role");
 /* the hook entries (thiscall unless noted) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream); /* 0x4536F0 (ret 4) */
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);

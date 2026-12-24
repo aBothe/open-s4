@@ -8,7 +8,7 @@
  * The original's calls: the attack's helpers (rebuilt members), the bucket 7 iterator (SAIOwnerIterator), the owner's
  * position, the world map's word table (0x6829A4) and object table (0x738A4C), the sub-kind score 0x431AF0 (rebuilt as
  * S4R_CAIShaman_SubKindScore), the building search (CBuildingLists::FirstObject, rebuilt), the distance 0x5080A0 (rebuilt),
- * the random generator (AIRandom, 0x7D894C), the target search 0x5020F0 (not rebuilt: called through its address) and the
+ * the random generator (AIRandom, 0x7D894C), the order to the kind list (OrderKindList, 0x5020F0) and the
  * attack finder (the object at 0x65FE28; vtable slots 1, 2 and 3 are called with the original arguments).
  *
  * Node flow of the scan (the mode of the nodes is 0xE with targets above zero, else 9; the nodes are the bucket 7 nodes of
@@ -74,9 +74,6 @@ namespace game::ai::darktribe {
 #define AI_DT_CHECK_DRAW_MASK          0x7F
 #define AI_DT_CHECK_NEAR_LIMIT         8       /* the distance above which the finder's slot 1 is asked again */
 
-/* the original's target search 0x5020F0 (thiscall, one argument, ret 4; not rebuilt) */
-#define AI_DT_CHECK_ORIGINAL_TARGETS ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
-
 /* the attack finder (the manager at 0x65FE28, see CShamanRole::Manager): slot 1 (player, mode, &x, &y), slot 2 (&x, &y, score),
    slot 3 (&x, &y, 2); all thiscall. Slot 1 returns al, the others eax. */
 #define AI_DT_CHECK_FINDER_1(mgr, p, mode, x, y) \
@@ -103,7 +100,7 @@ int32_t CAIAgentDarkTribeAttack::Check()
         if (HasKindNode(1) != 0 && BucketsReady() != 0) {
             this->pos.x = owner->posX;
             this->pos.y = owner->posY;
-            AI_DT_CHECK_ORIGINAL_TARGETS(this, 0);
+            OrderKindList(0);
             this->state = AI_DT_CHECK_STATE_RETURN;
             return 1;
         }

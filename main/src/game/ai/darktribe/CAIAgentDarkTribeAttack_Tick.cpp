@@ -2,13 +2,13 @@
  * CAIAgentDarkTribeAttack_Tick.cpp - the tick of the Dark Tribe's attack agent (CAIAgentDarkTribeAttack.hpp, slot 1, 0x502BC0):
  * the state machine of the trace strings "DarkAttack %i: ..." (the player index is the argument). The helpers are in
  * CAIAgentDarkTribeAttack_Helpers.cpp; the attack's start 0x5023F0 is in CAIAgentDarkTribeAttack_Start.cpp and the attack's
- * check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp). The original call 0x5020F0 (targets) stays original.
+ * check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp). 0x5020F0 is OrderKindList (_Helpers.cpp).
  *
  * States (the state at +0x28; the trace text of each transition is in the comments):
  *   0 IDLE: the player's attack count (record P+0) is above zero, the tick is above nextTime and above P+4 * 840, and a node of
  *     the attack list (0x501D50) is counted: SetCandidate(0, 1, 0) (state 1 when no kind-0 node), returns 0xA000.
  *   1 CHECK: the locate and the finder (the object at 0x65FE28): the position is the owner's (+0xF8, +0xFC). With the flag
- *     (kind-0 node) the bucket checks (0x501E40) and the original targets (0x5020F0, 1) go to WAIT; without it the order 3
+ *     (kind-0 node) the bucket checks (0x501E40) and OrderKindList(1) (0x5020F0) go to WAIT; without it the order 3
  *     (0x501F60) goes to WAIT, or the attack is aborted ("CHECK aborted attack": reset).
  *   2 WAIT: with targets above zero and a kind-0 node, the nodes are checked (0x501DE0) and 0x5025A0 (1) runs, then state 3
  *     (returns 0x10000). Otherwise the flagged nodes are counted (0x502620): above zero and the order 9 (0x501FE0) goes to 4
@@ -16,7 +16,7 @@
  *   3 INIT_ATTACK: 0x502070 (flagged orders) and state 4.
  *   4 ATTACK: with targets above zero and a kind-0 node, the original check 0x502840 must be zero, then 0x5023F0 (0, 1) and
  *     state 5. Otherwise the targets are cleared and 0x502840 must be zero, then state 6.
- *   5 WAIT_FOR_RETURN: targets above zero, the bucket checks (0x501E40), the position, then the original 0x5020F0 (0): a
+ *   5 WAIT_FOR_RETURN: targets above zero, the bucket checks (0x501E40), the position, then OrderKindList(0): a
  *     non-zero result goes to 6, a zero result sends the mode 0xA order (0x501EF0) and goes to 6.
  *   6 RETURN: with targets above zero, the nodes checked (0x501DE0), 0x5025A0 (0) and state 7 (returns 0x10000). Otherwise the
  *     flagged nodes are counted (0x502620): below zero stays, else reset ("Finished Attack - FOOT").
@@ -76,9 +76,6 @@ namespace game::ai::darktribe {
 #define AI_DT_ATTACK_ORDER_BUCKET         7         /* the bucket of the attack's nodes */
 #define AI_DT_ATTACK_MODE_TEN             0xA       /* the mode of 0x501EF0 and of the flag set in the abort path */
 #define AI_DT_ATTACK_MODE_THREE           3         /* the mode of the flag set in CHECK -> WAIT */
-
-/* the original's function the tick calls (not rebuilt; thiscall) */
-#define CountDarkTribeAttackTargets ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
 
 /* the attack finder object (0x65FE28) and its slot 0: the player, the kind, the two position fields, the flag */
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
@@ -176,7 +173,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         if (flag != 0) {
             if (!BucketsReady())
                 return 0;
-            this->targets = static_cast<uint32_t>(CountDarkTribeAttackTargets(this, 1));
+            this->targets = OrderKindList(1);
             if (static_cast<int32_t>(this->targets) <= 0)
                 return 0;
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_CHECK_WAIT, p);
@@ -240,7 +237,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         this->pos.x = owner->posX;
         this->pos.y = owner->posY;
-        if (CountDarkTribeAttackTargets(this, 0) != 0) {
+        if (OrderKindList(0) != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_RETURN, p);
         } else {
             OrderMode(AI_DT_ATTACK_MODE_TEN);

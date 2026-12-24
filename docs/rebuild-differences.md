@@ -10,6 +10,7 @@ Bugs of the original are in [BUGS.md](../BUGS.md). This file lists where the reb
 - **Exceptions and cleanup:** where the original relied on C++ unwinding to destroy locals (menu state constructor, 0x4D59C0), an exception passes through the rebuilt frame and its temporary strings leak.
 - **`catch(...)`** blocks are emulated with SEH, which catches the same exceptions.
 - **`catch (CBBFileException&)`** (CSoundManager.cpp, CGfxManager.cpp, CStateLoadGame.cpp) is emulated the same way with a test of the thrown type (`CATCH_TYPE_TRY`). It destroys the exception object before the catch body instead of after it. A catch body that reads the object (the loader, 0x4D5FC3: cause and file name of a `CBBFileException`) reads `frame.thrown`, a copy of the object's first 0x120 bytes that the handler makes before destroying it.
+- **Territory window:** `UpdateTerritory` (0x401E30, CMilitaryBuildingRole.cpp) keeps its 0x1B653-byte window in a heap block, not in the stack frame: the DLL links no `__chkstk` probe.
 - **Hook table:** the `assumedUnused` flag only marks entries; the trampolines only log (see [testing.md](testing.md), "Assumed-unused hooks").
 
 ## Differences and fixed regressions in detail

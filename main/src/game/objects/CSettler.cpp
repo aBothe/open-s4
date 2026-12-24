@@ -11,7 +11,9 @@
  *   AssignFleeRole (0x453AF0, void, two stack arguments: the owned flag and the role as an auto_ptr by value; ret 8).
  *   Its SEH frame (handler 0x5B3740) guards only temporaries whose owned flags are cleared on every path, so no cleanup
  *   is reproduced.
- *   Write (slot 1, 0x4538D0, a debug dump) is rebuilt.
+ *   Write (slot 1, 0x4538D0, a debug dump) is rebuilt, and so is its reverse, the stream constructor ConstructFromStream
+ *   (0x4536F0; unwind actions MovingEntity::Destruct and the role's auto_ptr destructor). The role itself is read by
+ *   0x4563B0, which stays original.
  *   Still original: the creation constructor 0x453180 (trace and SEH frame; calls 0x4533C0, 0x454010, 0x472930, 0x49A910,
  *   0x49A730), and the getter (slot 0, 0x453440, which returns the global
  *   0x62A044, not identified).
@@ -53,6 +55,9 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/tasks/EntityTaskList.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "UnwindGuard.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -73,6 +78,77 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     this->type = word0C;
     action = game::EntityAction::Walk;
     vtbl = CSETTLER_VTBL;
+    return this;
+}
+
+namespace {
+/* 0x4563B0 (cdecl, two arguments: the stream, the role's kind; the caller pops them): the settler role read from the stream
+   (SettlerMgr.cpp: "Can't load settler role %d", then null). Not rebuilt; called through its address. */
+using LoadSettlerRoleFn = game::roles::ISettlerRole *(CC_CDECL *)(msvc6::IStream *stream, int kind);
+}
+
+/* 0x4536F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. The unwind actions of the
+   original (handler 0x5B371B): state 0 MovingEntity::Destruct (0x479CD0), state 1 the role's auto_ptr destructor (0x4348B0).
+   The third state covers the temporary auto_ptr of the loaded role; the member takes its ownership before anything can
+   throw, so it has no guard here. */
+CSettler *CSettler::ConstructFromStream(msvc6::IStream &stream)
+{
+    MovingEntity::Read(&stream);
+    msvc6::UnwindGuard destructBase([this] { MovingEntity::Destruct(); });
+
+    roleOwned = 0;
+    role = nullptr;
+    msvc6::UnwindGuard destroyRole([this] {
+        if (roleOwned != 0 && role != nullptr)
+            role->CallScalarDeleting(1);
+    });
+    vtbl = CSETTLER_VTBL;
+    task = nullptr;
+
+    uint32_t version = 0;
+    stream >> &version;
+    if (version != 1u)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    int16_t markWord = 0;
+    stream >> &markWord;
+    uint8_t taskIndex = 0;
+    if (markWord != -1) {
+        int16_t index = 0;
+        stream >> &index;
+        taskIndex = static_cast<uint8_t>(index);
+    }
+
+    int16_t roleKind = 0;
+    stream >> &roleKind;
+    game::roles::ISettlerRole *loaded = reinterpret_cast<LoadSettlerRoleFn>(static_cast<uintptr_t>(0x004563B0u))(&stream, static_cast<uint8_t>(roleKind));
+    roleOwned = loaded != nullptr ? 1 : 0;
+    role = loaded;
+
+    game::tasks::EntityTaskList *list = nullptr;
+    if (markWord != -1) {
+        word48 = static_cast<uint16_t>(markWord);
+        list = reinterpret_cast<game::tasks::EntityTaskList *>(
+            game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), Race(), static_cast<unsigned>(static_cast<int>(markWord))));
+        taskList = list;
+    }
+    if (list != nullptr) {
+        task = list->sentinel->next;
+        for (unsigned i = 0; i < taskIndex; ++i)
+            task = task->next;
+    } else {
+        /* no mark word, or no list for it: the list of the settler's type, from its first task */
+        word48 = type;
+        list = reinterpret_cast<game::tasks::EntityTaskList *>(
+            game::roles::GoalTable::Lookup(game::roles::GoalTable::Current(), Race(), type));
+        taskList = list;
+        task = list->sentinel->next;
+    }
+
+    role->CallReregisterWalk(this);
+
+    destroyRole.Dismiss();
+    destructBase.Dismiss();
     return this;
 }
 
@@ -229,6 +305,13 @@ void CSettler::FreeBlock(void *block)
 }
 
 /* the hook entries */
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructFromStream(game::simulation::CSettler *self, msvc6::IStream *stream)
+{
+    game::simulation::CSettler *result = self->ConstructFromStream(*stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id)
 {
     return self->ConstructForLoad((uint16_t)word0C, id);

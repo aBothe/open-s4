@@ -129,6 +129,13 @@ public:
        0x5C67A8, CCarrierRole 0x5C6904, CHouseWorkerRole 0x5C7890, CHunterRole 0x5C79F8, CPioneerRole 0x5C7CB0),
        except where the comment says otherwise. Not C++ virtuals: the object has no vptr of its own (layout kept). */
 
+    /* virtual slot 3 (thiscall, one argument: the settler; ret 4): registers the settler's walk again (0x526010; the carrier's
+       ReregisterWalker 0x445440, the house worker's UnregisterWalk 0x44F010). The stream constructor of the settler calls it. */
+    void CallReregisterWalk(game::simulation::ObjectBase *settler)
+    {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 3))(this, settler);
+    }
+
     /* virtual slot 9: the step after a release (ROLE_VT_RELEASE_STEP). Carrier: QueueStep 0x445DC0; House worker
        0x44F6F0; hunter 0x450280; pioneer 0x451600; ISettlerRole itself has the pure stub 0x5B037A */
     void ReleaseStep(game::simulation::ObjectBase *settler)

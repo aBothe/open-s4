@@ -21,6 +21,8 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -748,4 +750,100 @@ uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::
     const uint8_t r = self->AllListBSlot10Hold() ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first; its unwind action (state 0) is IBuildingRole::SetVtableOnly (0x41D840). Then the allocator bytes of the three vectors
+   (+0x180, +0x190 and +0x1A0) take the low byte of the stream pointer (the original reads the stream argument's slot), the vectors are
+   emptied, and the states 1, 2 and 3 free the first word list, the second word list and the byte list. The vptr is 0x5C4DAC. The version
+   must be 2 (else the invalid-map exception). Then the two work counters (the low bytes of two shorts, +0x17C and +0x17D), the first
+   list (an unsigned count, then that many words), the second list (the same) and the byte list (an unsigned count, then that many
+   shorts, each appended as its low byte). */
+game::roles::buildings::CProductionBuildingRole *game::roles::buildings::CProductionBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); }); /* state 0 */
+
+    const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
+    byte180 = allocByte;
+    listA = nullptr;
+    listAEnd = nullptr;
+    listACap = nullptr;
+    msvc6::UnwindGuard onListA([this] { /* state 1 */
+        game_delete(listA);
+        listA = nullptr;
+        listAEnd = nullptr;
+        listACap = nullptr;
+    });
+    byte190 = allocByte;
+    listB = nullptr;
+    listBEnd = nullptr;
+    listBCap = nullptr;
+    msvc6::UnwindGuard onListB([this] { /* state 2 */
+        game_delete(listB);
+        listB = nullptr;
+        listBEnd = nullptr;
+        listBCap = nullptr;
+    });
+    byte1A0 = allocByte;
+    listC = nullptr;
+    listCEnd = nullptr;
+    listCCap = nullptr;
+    msvc6::UnwindGuard onListC([this] { /* state 3 */
+        game_delete(listC);
+        listC = nullptr;
+        listCEnd = nullptr;
+        listCCap = nullptr;
+    });
+    vtable = reinterpret_cast<void *>(0x005C4DACu);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 2)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short work = 0;
+    stream >> (&work);
+    workA = static_cast<uint8_t>(work);
+    stream >> (&work);
+    workB = static_cast<uint8_t>(work);
+
+    unsigned countA = 0;
+    stream >> (&countA);
+    for (unsigned i = 0; i < countA; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&byte180, listAEnd, id);
+    }
+
+    unsigned countB = 0;
+    stream >> (&countB);
+    for (unsigned i = 0; i < countB; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&byte190, listBEnd, id);
+    }
+
+    unsigned countC = 0;
+    stream >> (&countC);
+    for (unsigned i = 0; i < countC; ++i) {
+        short item = 0;
+        stream >> (&item);
+        const uint8_t value = static_cast<uint8_t>(item);
+        InsertOneByte(&byte1A0, listCEnd, &value);
+    }
+
+    onListC.Dismiss();
+    onListB.Dismiss();
+    onListA.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
+/* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
+game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ConstructForLoad(game::roles::buildings::CProductionBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CProductionBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

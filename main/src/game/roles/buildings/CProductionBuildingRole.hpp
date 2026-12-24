@@ -5,8 +5,8 @@
    Rebuilt here: the scalar deleting destructor (slot 2) and its body (the frees of the lists), the dump (slot 1), the type id
    (slot 0), the type setter (slot 7), the list searches (slots 13 and 14), the flag marking of the list objects (slot 18),
    and the slots that return or do nothing (10, 11, 17, 23, 28).
-   Also rebuilt: slots 3 (0x436690), 5 (0x436B90), 6 (0x436370) and 22 (0x437120). Also rebuilt: slot 19 (0x436520; EH frame not reproduced, x87 as inline asm). Still original: the stream constructor and
-   the factory's inline constructor. */
+   Also rebuilt: slots 3 (0x436690), 5 (0x436B90), 6 (0x436370) and 22 (0x437120). Also rebuilt: slot 19 (0x436520; EH frame not reproduced, x87 as inline asm). The stream constructor (ConstructForLoad) is rebuilt; still original: the factory's
+   inline constructor. */
 #ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
 #define S4R_CPRODUCTIONBUILDINGROLE_HPP
 
@@ -61,6 +61,9 @@ public:
        flags and two floats, calls CBuilding::CellOfPoint4C, the logic-update task (0x0E or 0x1F by the type entry's byte 0x1E0), then
        the role's virtual slot 18 with (building, 0). Returns true. See the .cpp */
     bool Slot19(game::simulation::ObjectBase *obj, uint32_t id);
+
+    /* 0x435F90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. See the .cpp */
+    CProductionBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
        word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
@@ -174,5 +177,6 @@ int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildi
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_SumListASlot10BelowEight(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436810 (ret 4; obj unused) */
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_AllListBSlot10Hold(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x436B40 (ret 4; obj unused) */
 uint8_t CC_THISCALL S4R_CProductionBuildingRole_PickListEntry(game::roles::buildings::CProductionBuildingRole *self); /* 0x436860 (ret 0) */
+game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ConstructForLoad(game::roles::buildings::CProductionBuildingRole *self, void *stream); /* 0x435F90 (ret 4) */
 
 #endif

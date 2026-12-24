@@ -274,8 +274,22 @@ public:
     EcoVector v398;                      /* +0x398: a byte vector */
     EcoVector v3A8;                      /* +0x3A8: a byte vector */
     uint32_t dwords3B8[4];               /* +0x3B8: zeroed by the constructor, saved last */
+
+    /* 0x498070 (thiscall, the stream; ret 4; returns this): the constructor from a saved record (versions 5 to 7), the mirror of
+       Save. An unknown version throws. See CEcoSector_Load.cpp. */
+    CEcoSector *ConstructForLoad(msvc6::IStream &stream);
 };
+static_assert(offsetof(CEcoSector, field04) == 0x04, "CEcoSector::field04");
+static_assert(offsetof(CEcoSector, field08) == 0x08, "CEcoSector::field08");
 static_assert(offsetof(CEcoSector, field0C) == 0x0C, "CEcoSector::field0C");
+static_assert(offsetof(CEcoSector, word10) == 0x10, "CEcoSector::word10");
+static_assert(offsetof(CEcoSector, v1A8) == 0x1A8, "CEcoSector::v1A8");
+static_assert(offsetof(CEcoSector, v1B8) == 0x1B8, "CEcoSector::v1B8");
+static_assert(offsetof(CEcoSector, v1C8) == 0x1C8, "CEcoSector::v1C8");
+static_assert(offsetof(CEcoSector, v374) == 0x374, "CEcoSector::v374");
+static_assert(offsetof(CEcoSector, v398) == 0x398, "CEcoSector::v398");
+static_assert(offsetof(CEcoSector, v3A8) == 0x3A8, "CEcoSector::v3A8");
+static_assert(offsetof(CEcoSector, dwords3B8) == 0x3B8, "CEcoSector::dwords3B8");
 static_assert(offsetof(CEcoSector, owner) == 0x12, "CEcoSector::owner");
 static_assert(offsetof(CEcoSector, word18) == 0x18, "CEcoSector::word18");
 static_assert(offsetof(CEcoSector, byte1E) == 0x1E, "CEcoSector::byte1E");
@@ -326,6 +340,7 @@ void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSec
 void CC_CDECL S4R_CEcoSector_RefreshTransportButtons(); /* 0x56CBB0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
 void CC_CDECL S4R_CEcoSector_ResetTransportButtonIndices(); /* 0x56CCA0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
+game::ecosector::CEcoSector *CC_THISCALL S4R_CEcoSector_ConstructForLoad(game::ecosector::CEcoSector *self, msvc6::IStream *stream); /* 0x498070 (ret 4) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */
 uint8_t CC_THISCALL S4R_CEcoSector_ExceedsLimit(game::ecosector::CEcoSector *self, uint8_t withByte1E); /* 0x49DA90 (ret 4) */

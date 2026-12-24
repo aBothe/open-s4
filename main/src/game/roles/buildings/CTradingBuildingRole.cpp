@@ -7,6 +7,10 @@
 #include "game/map/TileRecord.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "util/SUShortVector.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "s4.h"
@@ -2393,11 +2397,11 @@ void CTradingBuildingRole::ReleaseOwnedBlocks()
     msvc6::OperatorDelete(entries2A0);
     entries2A0 = nullptr;
     entries2A4 = nullptr;
-    *reinterpret_cast<uint32_t *>(pad2A8) = 0;
+    entriesCapacity = nullptr;
     msvc6::OperatorDelete(pileIds);
     pileIds = nullptr;
     pileEnd = nullptr;
-    *reinterpret_cast<uint32_t *>(pad26C) = 0;
+    pileCapacity = nullptr;
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C4244u));
 }
 
@@ -3997,5 +4001,164 @@ CC_THISCALL uint32_t S4R_CTradingBuildingRole_BlockShipId(game::roles::buildings
 {
     const uint32_t result = self->BlockShipId(building);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+/* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): see CTradingBuildingRole.hpp. */
+game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    /* the VC6 insert of the entry vector (a std::vector instance, kept as the original): position, count, value */
+    using InsertEntriesFn = void (CC_THISCALL *)(void *vector, Entry2A0 *pos, unsigned count, const Entry2A0 *value);
+    const auto insertEntries = reinterpret_cast<InsertEntriesFn>(0x004423F0);
+
+    IBuildingRole::LoadFromStream(stream); /* 0x428D70 */
+
+    /* the allocator byte of each vector comes from the argument slot, which still holds the stream */
+    const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
+    util::SUShortVector &piles = *reinterpret_cast<util::SUShortVector *>(&pileIdsAlloc);
+    piles.Construct(&allocByte);
+    entriesAlloc = allocByte;
+    entries2A0 = nullptr;
+    entries2A4 = nullptr;
+    entriesCapacity = nullptr;
+
+    /* the original's unwind actions from here: the entry vector (0x4421E0), the pile ids (0x41E3C0), the base (0x41D840) */
+    msvc6::UnwindGuard onThrow([&] {
+        msvc6::OperatorDelete(entries2A0);
+        entries2A0 = nullptr;
+        entries2A4 = nullptr;
+        entriesCapacity = nullptr;
+        msvc6::OperatorDelete(pileIds);
+        pileIds = nullptr;
+        pileEnd = nullptr;
+        pileCapacity = nullptr;
+        IBuildingRole::SetVtableOnly();
+    });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C639Cu));
+
+    void *const block = msvc6::OperatorNew(sizeof(game::trade::CInternationalTrader));
+    {
+        msvc6::UnwindGuard onTraderThrow([block] { msvc6::OperatorDelete(block); });
+        list2AC = block != nullptr
+                      ? S4R_CInternationalTrader_Construct(static_cast<game::trade::CInternationalTrader *>(block)) /* 0x4B1340 */
+                      : nullptr;
+        onTraderThrow.Dismiss();
+    }
+    field2B0 = 0;
+
+    unsigned version = 0;
+    stream >> (&version);
+    for (int i = 0; i < 0x2B; ++i) {
+        table1AB[i] = 0;
+        table201[i] = 0;
+        table22C[i] = 0;
+    }
+    if (version < 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    /* the temporary of every 16-bit read is the argument slot, which now holds the trader's block */
+    uint16_t word = static_cast<uint16_t>(reinterpret_cast<uintptr_t>(list2AC));
+    unsigned elementSize = 0; /* saved before each list; not used */
+    unsigned count = 0;
+    const auto readByte = [&]() -> uint8_t {
+        stream >> (reinterpret_cast<short *>(&word));
+        return static_cast<uint8_t>(word);
+    };
+    const auto readBool = [&](uint8_t &field) { stream >> (reinterpret_cast<bool *>(&field)); };
+    const auto readInt = [&](int32_t &field) { stream >> (&field); };
+    /* a saved table: the element size, the count, then one value per element. A longer table is read into a temporary
+       block and cut to the 43 entries. */
+    const auto readTable = [&](uint8_t *table) {
+        elementSize = 0;
+        count = 0;
+        stream >> (&elementSize);
+        stream >> (&count);
+        if (count > 0x2B) {
+            uint8_t *const saved = static_cast<uint8_t *>(msvc6::OperatorNew(count));
+            for (unsigned i = 0; i < count; ++i)
+                saved[i] = readByte();
+            for (int i = 0; i < 0x2B; ++i)
+                table[i] = saved[i];
+            msvc6::OperatorDelete(saved);
+        } else {
+            for (unsigned i = 0; i < count; ++i)
+                table[i] = readByte();
+        }
+    };
+
+    if (version <= 4) {
+        stream >> (&word17C);
+        readTable(table180);
+        readTable(table1AB);
+        for (int i = 0; i < 8; ++i) /* eight of the nine bytes of run257 */
+            readBool(run257[i]);
+        readTable(reinterpret_cast<uint8_t *>(table1D6));
+
+        count = 0;
+        stream >> (&count);
+        for (unsigned i = 0; i < count; ++i) {
+            stream >> (&word);
+            S4R_SUShortVector_Insert(&piles, pileEnd, &word); /* 0x442240 */
+        }
+
+        readInt(field274);
+        readInt(field278);
+        readBool(flag27C);
+        readBool(flag27D);
+        readInt(field280);
+        readInt(field284);
+        readBool(flag288);
+        readBool(flag289);
+        readInt(field28C);
+        readInt(field290);
+        readBool(flag294);
+        readBool(flag295);
+        readInt(field298);
+
+        /* the entries. Up to version 2 they are two ints (the flag is cleared); later the flag is saved too. */
+        stream >> (&count);
+        Entry2A0 oldEntry{};
+        Entry2A0 entry{};
+        int32_t first = static_cast<int32_t>(elementSize);
+        int32_t second = 0;
+        for (unsigned i = 0; i < count; ++i) {
+            const Entry2A0 *value;
+            if (version <= 2) {
+                readInt(first);
+                readInt(second);
+                oldEntry.dword0 = first;
+                oldEntry.dword4 = second;
+                oldEntry.flag8 = 0;
+                value = &oldEntry;
+            } else {
+                readInt(entry.dword0);
+                readInt(entry.dword4);
+                readBool(entry.flag8);
+                value = &entry;
+            }
+            insertEntries(&entriesAlloc, entries2A4, 1, value);
+        }
+    }
+
+    if (version == 1) {
+        word17E = 0;
+    } else {
+        stream >> (&word17E);
+        if (version >= 3) {
+            readTable(table201);
+            readTable(table22C);
+        }
+        if (version >= 4)
+            readInt(field2B0);
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(
+    game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream)
+{
+    game::roles::buildings::CTradingBuildingRole *const result = self->ConstructForLoad(*stream);
+    S4R_NO_TAIL_JUMP();
     return result;
 }

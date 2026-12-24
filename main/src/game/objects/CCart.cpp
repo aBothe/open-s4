@@ -69,6 +69,9 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/objects/CWheeler.hpp"
+#include "game/persistence/EntityLoad.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "UnwindGuard.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/tasks/CEntityEvent.hpp"
@@ -1023,7 +1026,7 @@ void CCart::ApplyCurrentRecord()
 void CCart::UpdateStateFlags()
 {
     const bool wasBit400 = HasFlag(ObjectFlags::SelectedAux);
-    const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
+    const bool anyFlag = flag128 != 0 || flag129 != 0 || flag12A != 0;
     if (HasFlag(ObjectFlags::UnderConstruction))
         return;
     CallClearField14Bit2000();
@@ -2206,8 +2209,7 @@ void CCart::Dump(msvc6::OStream &os)
     DumpBool(os, sectorMatchD5);
     DumpInt(os, planByteD6);
     DumpInt(os, limitD7);                       /* +0xD7 */
-    /* +0xDC: a dword across the pad bytes D8..DF (read as the original's dword load) */
-    DumpInt(os, *reinterpret_cast<const int32_t *>(&padD8[0xDC - 0xD8]));
+    DumpInt(os, valueDC);
     DumpInt(os, byte74);
     DumpInt(os, count75);
     DumpInt(os, byte76);
@@ -2220,7 +2222,7 @@ void CCart::Dump(msvc6::OStream &os)
     /* the float writes its own separators (' ' float ' '); its bits are the float's, not its value */
     os.OutFloatBits(*reinterpret_cast<const uint32_t *>(&progressScale));
     DumpBool(os, flag128);
-    DumpBool(os, pad129);
+    DumpBool(os, flag129);
     DumpBool(os, flag12A);
     DumpInt(os, field12C);
     DumpInt(os, objectIdA);
@@ -2277,6 +2279,131 @@ game::simulation::CCart *CC_CDECL S4R_CCart_CartOfVehicleId(uint32_t id)
 bool CC_THISCALL S4R_CCart_RefillGarrisonFromCounters(game::simulation::CCart *self)
 {
     const bool result = self->RefillGarrisonFromCounters();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): see CCart.hpp. */
+game::simulation::CCart *game::simulation::CCart::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<CWheeler *>(this)->ConstructForLoad(stream); /* 0x46DF80 */
+
+    /* the two lists are made empty. The original takes the allocator byte of each from the argument slot, which still
+       holds the stream: its low byte. The same slot is the temporary of every 16-bit read below. */
+    const uint32_t streamBits = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&stream));
+    const uint8_t allocByte = static_cast<uint8_t>(streamBits);
+    garrisonSlots.Construct(&allocByte);
+    garrisonPlans.Construct(&allocByte);
+
+    /* the original's unwind actions from here: the plan list (0x462FC0), the slot list (0x462F90), then the vehicle base
+       (0x45FA80). The action of the loop state for the temporary slot (0x460270) is empty. */
+    msvc6::UnwindGuard onThrow([&] {
+        msvc6::OperatorDelete(garrisonPlans.first);
+        garrisonPlans.first = nullptr;
+        garrisonPlans.last = nullptr;
+        garrisonPlans.end = nullptr;
+        msvc6::OperatorDelete(garrisonSlots.first);
+        garrisonSlots.first = nullptr;
+        garrisonSlots.last = nullptr;
+        garrisonSlots.end = nullptr;
+        DestroyBase();
+    });
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9B78);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version < 1 || version > 2)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short value = static_cast<short>(streamBits);
+    const auto readByte = [&]() -> uint8_t {
+        stream >> (&value);
+        return static_cast<uint8_t>(value);
+    };
+    const auto readBool = [&](uint8_t &field) { stream >> (reinterpret_cast<bool *>(&field)); };
+
+    counterD0 = readByte();
+    counterD1 = readByte();
+    counterD2 = readByte();
+    counterD3 = readByte();
+    readBool(directDamageD4);
+    readBool(sectorMatchD5);
+    planByteD6 = readByte();
+    limitD7 = readByte();
+    stream >> (&valueDC);
+    byte74 = readByte();
+    count75 = readByte();
+    byte76 = readByte();
+    count77 = readByte();
+    stream >> (&word78);
+    stream >> (&word7A);
+    stream >> (&word7C);
+    stream >> (&word7E);
+    stream >> (&word80);
+    progressScale = game::roles::ReadFloatToken(stream); /* 0x460200 */
+    readBool(flag128);
+    readBool(flag129);
+    readBool(flag12A);
+    stream >> (&field12C);
+    stream >> (&objectIdA);
+    stream >> (&objectIdB);
+    stream >> (&pending138);
+    lastKind = readByte();
+
+    int slotKind; /* read into wordC of each slot; keeps its value over the slots */
+    for (int i = readByte(); i > 0; --i) {
+        garrison::CGarrisonSlot slot{};
+        stream >> (reinterpret_cast<int *>(&slot.word0));
+        readBool(slot.flag4);
+        stream >> (reinterpret_cast<int *>(&slot.word8));
+        stream >> (&slotKind);
+        slot.wordC = static_cast<uint32_t>(slotKind);
+        S4R_CGarrisonSlotList_InsertN(&garrisonSlots, garrisonSlots.last, 1, &slot); /* 0x462FF0 */
+    }
+
+    for (int i = readByte(); i > 0; --i) {
+        garrison::CGarrisonPlan plan{};
+        stream >> (reinterpret_cast<int *>(&plan.word0));
+        stream >> (reinterpret_cast<int *>(&plan.word1));
+        stream >> (reinterpret_cast<int *>(&plan.word2));
+        stream >> (reinterpret_cast<int *>(&plan.word3));
+        S4R_CGarrisonPlanList_InsertN(&garrisonPlans, garrisonPlans.last, 1, &plan); /* 0x4632F0 */
+    }
+
+    unsigned slotSize = 0; /* the dword count of one goods slot as saved (12); not used */
+    unsigned savedCount = 0;
+    stream >> (&slotSize);
+    stream >> (&savedCount);
+    const auto readGoods = [&](CartGoodsSlot &slot) {
+        stream >> (&slot.kind);
+        stream >> (&slot.count);
+        stream >> (&slot.spare);
+    };
+    if (savedCount > kGoodsSlotCount) {
+        /* a save with more slots: all are read into a temporary block, the first six are kept */
+        CartGoodsSlot *const saved =
+            static_cast<CartGoodsSlot *>(msvc6::OperatorNew(savedCount * static_cast<uint32_t>(sizeof(CartGoodsSlot))));
+        for (unsigned i = 0; i < savedCount; ++i)
+            readGoods(saved[i]);
+        for (unsigned i = 0; i < kGoodsSlotCount; ++i)
+            goods[i] = saved[i];
+        msvc6::OperatorDelete(saved);
+    } else {
+        for (unsigned i = 0; i < savedCount; ++i)
+            readGoods(goods[i]);
+    }
+
+    if (version == 2)
+        readBool(flag13D);
+
+    UpdateStateFlags(); /* 0x462B60 */
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream)
+{
+    game::simulation::CCart *const result = self->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
 }

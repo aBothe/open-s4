@@ -16,7 +16,10 @@
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 {
+class IStream;
+class OStream;
+}
 
 namespace game::simulation {
 
@@ -393,6 +396,11 @@ public:
        only unwind action (0x460270) is a bare ret. */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x45FD40 (thiscall, one argument: the stream; ret 4; returns this): the cart from a save. The wheeler loader
+       (CWheeler::ConstructForLoad) runs first, then the two garrison lists are made empty and the vtable 0x5C9B78 is set. The
+       version must be 1 or 2, otherwise the entity-version error throws; version 2 adds flag13D. UpdateStateFlags runs last. */
+    CCart *ConstructForLoad(msvc6::IStream &stream);
+
     /* the fields, by the original's offsets; the CVehicle part is inherited (size 0xA4, with heading at +0x44 and the flags word at +0x6E) */
     uint32_t packedA4;       /* +0xA4: the packed position of the object HandleObjectReached went to */
     uint32_t objectIdA8;     /* +0xA8: an object id, set by SetValueA8 (slot 17), cleared once it is served */
@@ -407,10 +415,11 @@ public:
     uint8_t  sectorMatchD5;  /* +0xD5: set by the step from the sector comparison (a guess) */
     uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
     uint8_t  limitD7;        /* +0xD7: the limit that CountersWithinLimits compares planByteD6 with; BeginDirectDamage sets it */
-    uint8_t  padD8[0xE0 - 0xD8];
+    uint8_t  padD8[0xDC - 0xD8];
+    int32_t  valueDC;        /* +0xDC: saved and loaded (meaning not known) */
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
     uint8_t  flag128;        /* +0x128: a byte set by SetFlag128 (0x461BC0); read by the notify 0x461930 (not rebuilt yet) */
-    uint8_t  pad129;
+    uint8_t  flag129;        /* +0x129: a bool saved and loaded; UpdateStateFlags tests it */
     uint8_t  flag12A;        /* +0x12A: a byte set by SetFlag12A (0x461BD0) */
     uint8_t  pad12B[0x12C - 0x12B];
     int32_t  field12C;       /* +0x12C: a signed word (set to -1 by 0x460C1C, not rebuilt) */
@@ -430,13 +439,18 @@ static_assert(offsetof(CCart, limitD7) == 0xD7, "limitD7");
 static_assert(offsetof(CCart, counterD3) == 0xD3, "counterD3");
 static_assert(offsetof(CCart, directDamageD4) == 0xD4, "directDamageD4");
 static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
+static_assert(offsetof(CCart, valueDC) == 0xDC, "valueDC");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
+static_assert(offsetof(CCart, flag129) == 0x129, "flag129");
+static_assert(offsetof(CCart, field12C) == 0x12C, "field12C");
+static_assert(offsetof(CCart, flag13D) == 0x13D, "flag13D");
 static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");
 static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 
 }
 
 /* the hook entries (thiscall; ret 4 and ret 0) */
+game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream); /* 0x45FD40 (ret 4) */
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);

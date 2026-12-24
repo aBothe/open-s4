@@ -414,3 +414,9 @@ No test reached the new hooks of this round except the save list's destructor.
 - Verify a port by comparing the trace hashes (`S4REBUILD_TRACEMAPGEN=1`: preview, cells138, cells13C) of a run with the hooks left out and one with them on. Fix the map with the "Random Number" field of the Random Maps screen: `tools\test\random-map.ps1 -MapKey 9KCQHO30` or `-Number 123450 [-Mirror k] [-Land k] [-Minerals k]`.
 - 51 hooks, all four exports among them: equal to the original for ten settings (map sizes 256x256 and others, every mirror axis, several land mass and mineral values).
 - Ported but not hooked, because no run of the original calls them (GenerateRandomMap calls several of them directly, so some do run): CellField::PickPair, MapGenDiamond::Construct, MapGenDiamondB::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenLcg::PickBranch, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, RebuiltInitRandomMap, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, WordGrid::Clear.
+
+## Ported but not yet run
+
+- `CCart::ConstructForLoad` (0x45FD40): no test save has a cart.
+- `CMilitaryBuildingRole::UpdateTerritory` (0x401E30) and `CAIAgentDarkTribeAttack::OrderKindList` (0x5020F0): no test run calls them.
+- `CEcoSector::ConstructForLoad` (0x498070): the branches for record versions 5 and 6 (current saves are version 7).

@@ -35,6 +35,10 @@
 
 /* CTradingBuildingRole.cpp */
 
+namespace msvc6 {
+class IStream;
+}
+
 namespace game {
 namespace simulation {
 class CBuilding;
@@ -72,6 +76,12 @@ public:
         uint8_t flag8;         /* +0x08 */
         uint8_t pad9[3];
     };
+
+    /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream runs
+       first, then the two vectors are made empty, the vptr 0x5C639C is set and the international trader is allocated. A version of 0
+       throws the entity-version error. Version 1 reads the word +0x17C up to the entries; 2 adds word17E, 3 table201 and table22C,
+       4 the int +0x2B0. A version above 4 is not refused: only the parts of 2 and later are read. */
+    CTradingBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x43B3D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. The body 0x43B3F0
        (ReleaseOwnedBlocks) runs first; with flag 1 the block is freed (0x5AFEF6, cdecl). Returns this. */
@@ -511,10 +521,11 @@ public:
     uint8_t   table201[0x2B];                      /* +0x201 */
     uint8_t   table22C[0x2B];                      /* +0x22C */
     uint8_t   run257[9];                           /* +0x257: nine bytes, meaning not known */
-    uint8_t   pad260[0x264 - 0x260];
+    uint8_t   pileIdsAlloc;                        /* +0x260: the allocator byte of the pile id vector (util::SUShortVector) */
+    uint8_t   pad261[0x264 - 0x261];
     uint16_t *pileIds; /* +0x264: the ids of the trade piles, from here to pileEnd */
     uint16_t *pileEnd; /* +0x268: the end of the trade pile ids */
-    uint8_t   pad26C[0x270 - 0x26C];
+    uint16_t *pileCapacity;    /* +0x26C: the end of the capacity of the pile id vector */
     uint8_t   iconLayerFlag;                       /* +0x270: set by slot 12 while the owner is selected, see Slot12 */
     uint8_t   pad271[0x274 - 0x271];
     int32_t   field274;        /* +0x274: printed by the dump as an int (meaning not known) */
@@ -533,10 +544,11 @@ public:
     uint8_t   flag295;         /* +0x295: printed by the dump as a bool */
     uint8_t   pad296[0x298 - 0x296];
     int32_t   field298;        /* +0x298: printed by the dump as an int */
-    uint8_t   pad29C[0x2A0 - 0x29C];
+    uint8_t   entriesAlloc;    /* +0x29C: the allocator byte of the entry vector */
+    uint8_t   pad29D[0x2A0 - 0x29D];
     Entry2A0 *entries2A0;      /* +0x2A0: begin of the 12-byte entries, printed by the dump */
     Entry2A0 *entries2A4;      /* +0x2A4: end of the entries */
-    uint8_t   pad2A8[0x2AC - 0x2A8];
+    Entry2A0 *entriesCapacity; /* +0x2A8: the end of the capacity of the entry vector */
     void     *list2AC; /* +0x2AC: passed to 0x4B16F0 by slot 7 and to 0x4B1720 by slot 11 */
     int32_t   field2B0;        /* +0x2B0: printed by the dump as an int (meaning not known) */
 
@@ -560,7 +572,13 @@ static_assert(offsetof(CTradingBuildingRole, table1AB) == 0x1AB, "table1AB");
 static_assert(offsetof(CTradingBuildingRole, table1D6) == 0x1D6, "table1D6");
 static_assert(offsetof(CTradingBuildingRole, table201) == 0x201, "table201");
 static_assert(offsetof(CTradingBuildingRole, table22C) == 0x22C, "table22C");
+static_assert(offsetof(CTradingBuildingRole, pileIdsAlloc) == 0x260, "pileIdsAlloc");
 static_assert(offsetof(CTradingBuildingRole, pileIds) == 0x264, "pileIds");
+static_assert(offsetof(CTradingBuildingRole, pileCapacity) == 0x26C, "pileCapacity");
+static_assert(offsetof(CTradingBuildingRole, run257) == 0x257, "run257");
+static_assert(offsetof(CTradingBuildingRole, entriesAlloc) == 0x29C, "entriesAlloc");
+static_assert(offsetof(CTradingBuildingRole, entriesCapacity) == 0x2A8, "entriesCapacity");
+static_assert(sizeof(CTradingBuildingRole) == 0x2B4, "the load factory allocates 0x2B4 bytes");
 static_assert(offsetof(CTradingBuildingRole, pileEnd) == 0x268, "pileEnd");
 static_assert(offsetof(CTradingBuildingRole, field274) == 0x274, "field274");
 static_assert(offsetof(CTradingBuildingRole, field278) == 0x278, "field278");
@@ -587,6 +605,7 @@ static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 by
 }
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream); /* 0x43B4A0 (ret 4) */
 game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags);
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
 void CC_THISCALL S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);

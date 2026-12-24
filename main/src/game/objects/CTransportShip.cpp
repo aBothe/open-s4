@@ -22,6 +22,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/tasks/KeyPairList.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -51,10 +53,63 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTransportShip_StepAndDraw(game::s
     return record;
 }
 
+/* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CShip::ConstructForLoad (0x467510) runs
+   first; its unwind action (state 0) is the ship destructor body (CShip::~CShip, 0x467500). Then the byte +0xBD, the dword +0x120 and
+   the byte +0x124 are zeroed and the vtable 0x5CA698 is stored. The version must be 1 to 4 (else the invalid-map exception). Every
+   version reads the ints +0xA8, +0xAC and +0xB0, the bools +0xB4 and +0xB5, the int +0xB8, the low byte of a short (+0xBC) and eight
+   12-byte elements (each read as its count, its word8 and its key). Version 2 then reads the bool +0xBD, version 3 the int +0x120 and
+   version 4 the bool +0x124. */
+game::simulation::CTransportShip *game::simulation::CTransportShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    CShip::ConstructForLoad(stream);
+    msvc6::UnwindGuard onShip([this] { this->CShip::~CShip(); }); /* state 0: the ship destructor body */
+    byteBD = 0;
+    dword120 = 0;
+    byte124 = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA698u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version < 1u || version > 4u)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    stream >> reinterpret_cast<int32_t *>(&objectIdA8);
+    stream >> reinterpret_cast<int32_t *>(&objectIdAC);
+    stream >> reinterpret_cast<int32_t *>(&dwordB0);
+    stream >> reinterpret_cast<bool *>(&flagB4);
+    stream >> reinterpret_cast<bool *>(&flagB5);
+    stream >> reinterpret_cast<int32_t *>(&dwordB8);
+    short kind = 0;
+    stream >> (&kind);
+    kindByteBC = static_cast<uint8_t>(kind);
+    for (TransportCargo &slot : cargo) {
+        stream >> reinterpret_cast<int32_t *>(&slot.count);
+        stream >> reinterpret_cast<int32_t *>(&slot.word8);
+        stream >> reinterpret_cast<int32_t *>(&slot.key);
+    }
+    if (version >= 2u)
+        stream >> reinterpret_cast<bool *>(&byteBD);
+    if (version >= 3u)
+        stream >> reinterpret_cast<int32_t *>(&dword120);
+    if (version >= 4u)
+        stream >> reinterpret_cast<bool *>(&byte124);
+
+    onShip.Dismiss();
+    return this;
+}
+
 /* 0x467ED0 (slot 0): mov eax, [0x62C30C]; ret. The argument is not used. */
 uint32_t game::simulation::CTransportShip::ReadGlobal62C30C()
 {
     return Global62C30C();
+}
+
+/* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the thunk of ConstructForLoad */
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream)
+{
+    game::simulation::CTransportShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self)

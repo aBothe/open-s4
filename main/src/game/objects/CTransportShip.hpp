@@ -28,6 +28,9 @@ public:
        (the address of a result the caller reads; its name is not known). */
     DrawRecord *StepAndDraw();
 
+    /* 0x467F10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. See CTransportShip.cpp */
+    CTransportShip *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x467ED0 (thiscall, no arguments; ret 0; CTransportShip vtable slot 0): returns the dword of the global 0x62C30C. The
        global is unnamed; the name is a guess, as for CCart::ReadGlobal62C114. */
     static uint32_t ReadGlobal62C30C();
@@ -219,6 +222,8 @@ void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTran
 uint32_t CC_THISCALL S4R_CTransportShip_AddCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount); /* 0x468580 (ret 8) */
 bool CC_THISCALL S4R_CTransportShip_HasCountForKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x4687A0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetFlagBD(game::simulation::CTransportShip *self, uint8_t flag); /* 0x468E50 (ret 4) */
+
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_ConstructForLoad(game::simulation::CTransportShip *self, void *stream); /* 0x467F10 (ret 4) */
 
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_Construct(game::simulation::CTransportShip *self, int32_t id,
                                                                           uint32_t arg2, uint32_t arg3, uint32_t arg4,

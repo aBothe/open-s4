@@ -4,8 +4,8 @@
    the tick (0x502BC0, rebuilt: the state machine of the trace strings "DarkAttack %i: ..."), slot 2 the base's no-op, slots 3
    and 4 its own Load (0x501BA0) and Save (0x501C50), which use the tags 0xA59F1000 to 0xA59F1002. Init (0x501CE0) is rebuilt.
    The helpers of the tick are rebuilt in CAIAgentDarkTribeAttack_Helpers.cpp; the attack's start (0x5023F0, StartAttack) is rebuilt in
-   CAIAgentDarkTribeAttack_Start.cpp; the check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp); 0x5020F0 (the world map's
-   target search) stays original (not rebuilt). Namespace game::ai.
+   CAIAgentDarkTribeAttack_Start.cpp; the check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp); 0x5020F0 is OrderKindList
+   (CAIAgentDarkTribeAttack_Helpers.cpp). Namespace game::ai.
 
    The state (+0x28) takes the values of the trace strings: 0 IDLE, 1 CHECK, 2 WAIT, 3 INIT_ATTACK, 4 ATTACK,
    5 WAIT_FOR_RETURN, 6 RETURN, 7 Finished (the reset to IDLE happens in Init). */
@@ -33,7 +33,7 @@ public:
     uint32_t        valueB;          /* +0x30: the candidate's rank (-1 at Init; 0x5027A0 keeps the smaller rank); saved */
     game::map::CellCoord pos;        /* +0x34 (x), +0x38 (y): the owner's cell position for the attack checks (set by the tick; 0 at the finish); saved as two dwords */
     uint32_t        nextTime;        /* +0x3C: the game tick of the next check: at Init the tick + the record's +0x58 * 840 + a draw (0 without an owner); saved from version 2 on */
-    uint32_t        targets;         /* +0x40: the count of the targets found by 0x5020F0 (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
+    uint32_t        targets;         /* +0x40: the count of the kind list's nodes ordered by OrderKindList (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     CAIAgentDarkTribeAttack *Ctor();  /* 0x501B00 (ret 0) */
@@ -49,6 +49,10 @@ public:
     uint8_t BucketsReady();  /* 0x501E40 (ret 0) */
     void OrderMode(uint32_t mode);  /* 0x501EF0 (ret 4) */
     uint32_t OrderLinked();  /* 0x501F60 (ret 0) */
+    /* 0x5020F0 (thiscall, one argument, ret 4): every node of the kind list (the owner's list 8, owner+0xE4) gets order 1 to a
+       spot by the agent's position; returns their count. With a nonzero low byte of scatter the spot is drawn for each node
+       (see the .cpp), otherwise it is the position itself. */
+    uint32_t OrderKindList(uint32_t scatter);
     uint32_t OrderNine();  /* 0x501FE0 (ret 0) */
     uint32_t OrderFlagged();  /* 0x502070 (ret 0) */
     uint32_t CountMode8(uint32_t flag);  /* 0x5025A0 (ret 4) */
@@ -103,6 +107,7 @@ uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Locate(game::ai::darktribe::CAIA
 uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_NodesReady(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                 /* 0x501DE0 (ret 0) */
 uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_BucketsReady(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                              /* 0x501E40 (ret 0) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderMode(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t mode);                  /* 0x501EF0 (ret 4) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderKindList(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t scatter);    /* 0x5020F0 (ret 4) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderLinked(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                              /* 0x501F60 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderNine(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                /* 0x501FE0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderFlagged(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                             /* 0x502070 (ret 0) */

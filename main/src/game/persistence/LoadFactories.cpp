@@ -9,6 +9,8 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/objects/CCart.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/CMayaCatapult.hpp"
 #include "game/objects/CPile.hpp"
@@ -18,6 +20,7 @@
 #include "game/objects/CVikingCatapult.hpp"
 #include "game/objects/CWarShip.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "game/roles/settlers/CDoorRole.hpp"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/roles/settlers/CGeologistRole.hpp"
@@ -59,14 +62,12 @@ const auto kConstructCBigTempleRole = reinterpret_cast<OriginalConstructor>(0x00
 const auto kConstructCBuilderRole = reinterpret_cast<OriginalConstructor>(0x00444B90); /* still original: CBuilderRole from a stream */
 const auto kConstructCBuildingSupplyPriority = reinterpret_cast<OriginalConstructor>(0x004882D0); /* still original: CBuildingSupplyPriority from a stream */
 const auto kConstructCCarrierRole = reinterpret_cast<OriginalConstructor>(0x00445190); /* still original: CCarrierRole from a stream */
-const auto kConstructCCart = reinterpret_cast<OriginalConstructor>(0x0045FD40); /* still original: CCart from a stream */
 const auto kConstructCCastleRole = reinterpret_cast<OriginalConstructor>(0x0042D990); /* still original: CCastleRole from a stream */
 const auto kConstructCDarkGardenerRole = reinterpret_cast<OriginalConstructor>(0x004468C0); /* still original: CDarkGardenerRole from a stream */
 const auto kConstructCDarkMushroomFarmRole = reinterpret_cast<OriginalConstructor>(0x0042DB10); /* still original: CDarkMushroomFarmRole from a stream */
 const auto kConstructCDarkTempleRole = reinterpret_cast<OriginalConstructor>(0x0042E9A0); /* still original: CDarkTempleRole from a stream */
 const auto kConstructCDiggerRole = reinterpret_cast<OriginalConstructor>(0x00447630); /* still original: CDiggerRole from a stream */
 const auto kConstructCDonkeyRole = reinterpret_cast<OriginalConstructor>(0x00448110); /* still original: CDonkeyRole from a stream */
-const auto kConstructCEcoSector = reinterpret_cast<OriginalConstructor>(0x00498070); /* still original: CEcoSector from a stream */
 const auto kConstructCEyeCatcherRole = reinterpret_cast<OriginalConstructor>(0x0042F970); /* still original: CEyeCatcherRole from a stream */
 const auto kConstructCFarmBuildingRole = reinterpret_cast<OriginalConstructor>(0x0042FCE0); /* still original: CFarmBuildingRole from a stream */
 const auto kConstructCFerryShip = reinterpret_cast<OriginalConstructor>(0x00464F50); /* still original: CFerryShip from a stream */
@@ -102,7 +103,6 @@ const auto kConstructCDeliverPileRole = reinterpret_cast<OriginalConstructor>(0x
 const auto kConstructCProductionPileRole = reinterpret_cast<OriginalConstructor>(0x0041C0F0); /* still original: CProductionPileRole from a stream */
 const auto kConstructCStoragePileRole = reinterpret_cast<OriginalConstructor>(0x0041C320); /* still original: CStoragePileRole from a stream */
 const auto kConstructCTradePileRole = reinterpret_cast<OriginalConstructor>(0x0041C4E0); /* still original: CTradePileRole from a stream */
-const auto kConstructCTradingBuildingRole = reinterpret_cast<OriginalConstructor>(0x0043B4A0); /* still original: CTradingBuildingRole from a stream */
 const auto kConstructCTransportShip = reinterpret_cast<OriginalConstructor>(0x00467F10); /* still original: CTransportShip from a stream */
 const auto kConstructCTree = reinterpret_cast<OriginalConstructor>(0x00412D00); /* still original: CTree from a stream */
 const auto kConstructCTrojanCatapult = reinterpret_cast<OriginalConstructor>(0x00464C50); /* still original: CTrojanCatapult from a stream */
@@ -361,7 +361,7 @@ void *CC_CDECL S4R_Load_CStorageBuildingRole(void *stream)
 /* 0x40AAC0: CTradingBuildingRole, 0x2B4 bytes */
 void *CC_CDECL S4R_Load_CTradingBuildingRole(void *stream)
 {
-    return LoadNew(NewBlock, DeleteBlock, 0x2B4, kConstructCTradingBuildingRole, stream);
+    return LoadNew(NewBlock, DeleteBlock, 0x2B4, S4R_CTradingBuildingRole_ConstructForLoad, stream);
 }
 
 /* 0x40AB20: CWorkshopBuildingRole, 0x19C bytes */
@@ -505,7 +505,7 @@ void *CC_CDECL S4R_Load_CSquadLeaderRole(void *stream)
 /* 0x40B3C0: CCart, 0x140 bytes */
 void *CC_CDECL S4R_Load_CCart(void *stream)
 {
-    return LoadNew(kAllocBlock_460980, S4R_BlockPool_FreeShipPool_4609F0, 0x140, kConstructCCart, stream);
+    return LoadNew(kAllocBlock_460980, S4R_BlockPool_FreeShipPool_4609F0, 0x140, S4R_CCart_ConstructForLoad, stream);
 }
 
 /* 0x40B420: CRomanCatapult, 0xD4 bytes */
@@ -595,7 +595,7 @@ void *CC_CDECL S4R_Load_CGoodTransportPriority(void *stream)
 /* 0x40B960: CEcoSector, 0x3C8 bytes */
 void *CC_CDECL S4R_Load_CEcoSector(void *stream)
 {
-    return LoadNew(NewBlock, DeleteBlock, 0x3C8, kConstructCEcoSector, stream);
+    return LoadNew(NewBlock, DeleteBlock, 0x3C8, S4R_CEcoSector_ConstructForLoad, stream);
 }
 
 /* 0x40B9C0: CHJBRole, 0x80 bytes */
