@@ -10,6 +10,8 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CSmallTempleRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -217,6 +219,32 @@ CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRo
 {
     int result = self->Kind();
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4A10, the version (must be 1),
+   the word word17C and the dword dword180. */
+game::roles::buildings::CSmallTempleRole *game::roles::buildings::CSmallTempleRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4A10u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (&word17C);
+    stream >> (&dword180);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CSmallTempleRole *CC_THISCALL S4R_CSmallTempleRole_ConstructForLoad(game::roles::buildings::CSmallTempleRole *self, void *stream)
+{
+    game::roles::buildings::CSmallTempleRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

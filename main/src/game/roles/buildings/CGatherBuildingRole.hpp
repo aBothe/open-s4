@@ -38,6 +38,10 @@ public:
     /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and
        the word at +0x17C, written as the original's calls give them: " 1 " then " " + word + " " (see the .cpp) */
     void Dump(msvc6::OStream &stream);
+    /* 0x430540 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4D28, the
+       version (must be 1) and the word foundId. */
+    CGatherBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB0) */
     int TypeId();
@@ -115,6 +119,7 @@ static_assert(sizeof(CGatherBuildingRole) == 0x180, "the gather building role is
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 void CC_THISCALL S4R_CGatherBuildingRole_Destruct(game::roles::buildings::CGatherBuildingRole *self);
 game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ScalarDeleting(game::roles::buildings::CGatherBuildingRole *self, unsigned flags);
+game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ConstructForLoad(game::roles::buildings::CGatherBuildingRole *self, void *stream); /* 0x430540 (thiscall, ret 4) */
 void CC_THISCALL S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CGatherBuildingRole_SetType(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building); /* 0x430630 */
 int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);

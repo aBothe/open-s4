@@ -9,6 +9,8 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CLookoutTowerRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -225,6 +227,31 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 {
     int result = self->Kind();
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x430CA0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4C20, the version (must be 1)
+   and the bool flag17C (stored as a byte, 0 or 1). */
+game::roles::buildings::CLookoutTowerRole *game::roles::buildings::CLookoutTowerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4C20u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (reinterpret_cast<bool *>(&flag17C));
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CLookoutTowerRole *CC_THISCALL S4R_CLookoutTowerRole_ConstructForLoad(game::roles::buildings::CLookoutTowerRole *self, void *stream)
+{
+    game::roles::buildings::CLookoutTowerRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

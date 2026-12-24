@@ -4,10 +4,12 @@
    destructor), 0x41CB60 (State), 0x41CB80 (Counter), 0x41CB70 (SetCounter).
    0x41C780 (slot 2), 0x41C830 (slot 3), 0x41C660 (slot 10), 0x41CC50 (slot 14), 0x41C950 (slot 15), 0x41CA50 (slot 18).
    0x41C5A0 (slot 1, Dump: IPileRole::Dump, then ' ' 2 ' ', state, counter and field10 as int).
-   Not rebuilt yet (original code): the load constructor (0x41C4E0).
+   Also rebuilt: the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -606,4 +608,38 @@ CC_THISCALL void S4R_CTradePileRole_Dump(game::roles::piles::CTradePileRole *sel
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41C4E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CTradePileRole.hpp). The base
+   load IPileRole::LoadBase runs first; its unwind action is SetVtableOnly (0x4193D0). */
+game::roles::piles::CTradePileRole *game::roles::piles::CTradePileRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadBase(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IPileRole::SetVtableOnly(); });
+    field10 = 0;
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version == 0)
+        game::persistence::ThrowInvalidEntityVersion();
+    int32_t value = 0;
+    stream >> (&value);
+    state = static_cast<uint32_t>(value);
+    stream >> (&value);
+    counter = static_cast<uint32_t>(value);
+    if (version != 1) {
+        stream >> (&value);
+        field10 = static_cast<uint32_t>(value);
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+CC_THISCALL game::roles::piles::CTradePileRole *S4R_CTradePileRole_ConstructForLoad(game::roles::piles::CTradePileRole *self, void *stream)
+{
+    game::roles::piles::CTradePileRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

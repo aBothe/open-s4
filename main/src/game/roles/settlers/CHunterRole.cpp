@@ -10,6 +10,8 @@
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/simulation/CPileManager.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -289,6 +291,33 @@ CC_THISCALL void *S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
     void *walker = self->MakeWalker(settler);
     S4R_NO_TAIL_JUMP();
     return walker;
+}
+
+/* 0x44F940 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C79F8, the version (must be 1) and
+   byte2C, which the original reads as a short and keeps the low byte of. */
+game::roles::settlers::CHunterRole *game::roles::settlers::CHunterRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = reinterpret_cast<void *>(0x005C79F8u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    short raw = 0;
+    stream >> (&raw);
+    byte2C = static_cast<uint8_t>(raw);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ConstructForLoad(game::roles::settlers::CHunterRole *self, void *stream)
+{
+    game::roles::settlers::CHunterRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 CC_THISCALL void S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream)

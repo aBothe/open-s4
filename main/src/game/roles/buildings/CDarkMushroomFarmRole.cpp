@@ -5,6 +5,8 @@
 #include "game/CGameClock.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/GoalFinder.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -582,4 +584,30 @@ void game::roles::buildings::CDarkMushroomFarmRole::CounterEventSlot30(game::sim
     EventArg arg = {reinterpret_cast<void *>(0x005C5318u), {reinterpret_cast<void *>(0x005C2524u), 5, 0, 0, 0, 0}};
     void **vt = *reinterpret_cast<void ***>(obj);
     ((void(CC_THISCALL *)(void *, void *, void *))vt[30])(obj, &arg.event, &arg);
+}
+
+/* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CDarkMushroomFarmRole.hpp). The
+   base load IBuildingRole::LoadFromStream runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). */
+game::roles::buildings::CDarkMushroomFarmRole *game::roles::buildings::CDarkMushroomFarmRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    vtable = reinterpret_cast<void *>(0x005C4908u);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    for (int32_t &word : words180)
+        stream >> (&word);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CDarkMushroomFarmRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ConstructForLoad(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
+{
+    game::roles::buildings::CDarkMushroomFarmRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

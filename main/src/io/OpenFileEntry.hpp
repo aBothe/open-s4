@@ -19,6 +19,10 @@ struct OpenFileEntry {                   /* 0x24 bytes: nine dwords, copied as a
     uint32_t field18;                    /* +0x18: not read by the rebuilt code */
     uint32_t field1C;                    /* +0x1C: not read by the rebuilt code */
     uint32_t field20;                    /* +0x20: not read by the rebuilt code */
+
+    /* 0x59F120 (cdecl, the entry as its one argument; ret 0): frees the name and the two strings of the entry, unless its FILE*
+       is one of the three standard streams (those entries keep their strings). Called by RemoveOpenFile. */
+    void ReleaseStrings();
 };
 
 static_assert(sizeof(OpenFileEntry) == 0x24, "OpenFileEntry is nine dwords");

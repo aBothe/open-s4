@@ -53,6 +53,12 @@ public:
        the kind byte at +0x08 becomes 8. */
     uint32_t Callback1(game::simulation::CVehicle *owner);
 
+    /* 0x47BB80 (thiscall, one stack argument: the owner vehicle; ret 4): the callback of kind 7 in StepState. The target (the
+       object id at dword0C) must be set and carry flag 0x2000000; then a target more than 9 hex cells away first gets 0x47C010
+       (owner and target position; not rebuilt) and the virtual slot 1, a nearer one the virtual slot 2. Otherwise the virtual
+       slot 4 is called. Each path returns the eax of its call. */
+    uint32_t Callback7(game::simulation::CVehicle *owner);
+
     /* 0x47BC10 (thiscall, three stack arguments: the owner vehicle, the clock, the flags; ret 0xC): the state step of the
        mixin (the name is a guess). It switches on the kind byte at +0x08 (0 to 8): kinds 0, 1 and 7 pick a callback
        (0x47BB20, 0x47BB30 or 0x47BB80) and kind 4 calls 0x47BB30; kind 5 searches the object table and forwards to the
@@ -96,6 +102,7 @@ void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self
 void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 uint32_t CC_THISCALL S4R_CCatapultMixin_CallSlot2(game::simulation::CCatapultMixin *self, uint32_t owner); /* 0x47BB20 (ret 4) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner); /* 0x47BB30 (ret 4) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_Callback7(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner); /* 0x47BB80 (ret 4) */
 uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *entry, uint32_t value); /* 0x47B630 (cdecl, ret 0) */
 uint32_t CC_THISCALL S4R_CCatapultMixin_InRange(game::simulation::CCatapultMixin *self, game::simulation::ObjectBase *from, game::simulation::ObjectBase *target); /* 0x47D450 (ret 8) */
 void CC_THISCALL S4R_CCatapultMixin_NotifyOwner(game::simulation::CCatapultMixin *self); /* 0x4639E0 (slot 10, ret 0) */

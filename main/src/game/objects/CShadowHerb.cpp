@@ -3,6 +3,8 @@
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/GoalFinder.hpp"
 #include "game/objects/CShadowHerb.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -185,4 +187,39 @@ void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void 
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4121F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CShadowHerb.hpp). The interface's
+   load runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1) and the fields. */
+game::simulation::CShadowHerb *game::simulation::CShadowHerb::ConstructForLoad(msvc6::IStream &stream)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceLoad(stream);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = SHADOWHERB_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (bool *)(&deco->flag48);
+    short flag49 = 0;
+    stream >> (&flag49);
+    deco->flag49 = static_cast<uint8_t>(flag49);
+    short byte4A = 0;
+    stream >> (&byte4A);
+    deco->byte4A = static_cast<uint8_t>(byte4A);
+    int32_t word4C = 0;
+    stream >> (&word4C);
+    *reinterpret_cast<int32_t *>(&deco->word4C) = word4C; /* the original reads a dword here */
+    onThrow.Dismiss();
+    return this;
+}
+
+CC_THISCALL game::simulation::CShadowHerb *S4R_CShadowHerb_ConstructForLoad(game::simulation::CShadowHerb *self, void *stream)
+{
+    game::simulation::CShadowHerb *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

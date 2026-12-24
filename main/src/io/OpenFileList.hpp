@@ -19,7 +19,19 @@ struct OpenFileList {
 
     /* 0x59F1D0 (cdecl, one argument; ret 0): the entry whose FILE* is the argument, or null */
     static OpenFileEntry *FindByFile(MsvcFile *file);
+
+    /* the mode text of an entry's modeIndex: the table of char pointers at 0x00666FD8 */
+    static const char *ModeText(int32_t index) { return reinterpret_cast<const char *const *>(0x00666FD8)[index]; }
 };
+
+/* 0x59ED00 (cdecl, four arguments, ret 0): BaseLib's tracked fopen. The name, mode, the source file and line of the call. Reports
+ * a null name or mode, and an already open name, through the error reporter; the file is opened with the C runtime's fopen and
+ * recorded in the list. Gives the FILE* or null. Declared in io/FileCommon.hpp as TrackedFopen. */
+
+/* 0x59EDB0 (cdecl: the format, the source file, the line, then the arguments of the format; ret 0): BaseLib's error reporter.
+ * The format's arguments start after the line (the fourth argument). The text is sent to the trace at level 2. */
+void ReportDebugError(const char *format, const char *srcFile, int32_t line, ...);
+void ReportDebugErrorV(const char *format, const char *srcFile, int32_t line, va_list args);
 
 /* 0x59F210 (cdecl, four arguments; ret 0): the entry of a FILE* given to a close or read call. The caller passes the
  * name of the function (fn) and the source file and line. A null FILE* or an unknown one is reported through BaseLib's
@@ -36,5 +48,8 @@ void RemoveOpenFile(OpenFileEntry *entry);
 CC_CDECL io::OpenFileEntry *S4R_io_FindOpenFile(io::MsvcFile *file, const char *fn, const char *srcFile, int32_t line); /* 0x59F210 */
 CC_CDECL void S4R_io_RemoveOpenFile(io::OpenFileEntry *entry);                                                        /* 0x59F0F0 */
 CC_CDECL io::OpenFileEntry *S4R_io_OpenFileList_FindByFile(io::MsvcFile *file);                                       /* 0x59F1D0 */
+CC_CDECL void S4R_io_OpenFileEntry_ReleaseStrings(io::OpenFileEntry *entry);                                          /* 0x59F120 */
+CC_CDECL void S4R_io_ReportDebugError(const char *format, const char *srcFile, int32_t line, ...);                    /* 0x59EDB0 */
+CC_CDECL io::MsvcFile *S4R_io_TrackedFopen(const char *name, const char *mode, const char *srcFile, int32_t line);     /* 0x59ED00 */
 
 #endif

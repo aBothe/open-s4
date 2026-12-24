@@ -43,6 +43,10 @@ public:
     /* 0x44F020 (thiscall, one argument: the settler; ret 4): the cleanup (0x526010), then the walk floats +0x24 and +0x28 are
        zeroed. Virtual slot 11. */
     void ClearWalk(game::simulation::ObjectBase *settler);
+    /* 0x44ED80 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
+       first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7890 and the version (must be 1; else
+       the invalid-map exception), then the two float tokens of the walk step: x (+0x2C) and y (+0x30). */
+    CHouseWorkerRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x44F040 (thiscall, one argument: the settler; ret 4): makes the walker of the settler's player (0x5257F0 with the
        type 1 and the player), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
@@ -94,6 +98,7 @@ void CC_THISCALL S4R_CHouseWorkerRole_HandleEvent(game::roles::settlers::CHouseW
 void CC_THISCALL S4R_CHouseWorkerRole_PopAndUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_UnregisterWalk(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CHouseWorkerRole_ClearWalk(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ConstructForLoad(game::roles::settlers::CHouseWorkerRole *self, void *stream); /* 0x44ED80 (ret 4; returns this) */
 void *CC_THISCALL S4R_CHouseWorkerRole_MakeWalker(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
 int CC_THISCALL S4R_CHouseWorkerRole_Kind(game::roles::settlers::CHouseWorkerRole *self);
 game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ScalarDeleting(game::roles::settlers::CHouseWorkerRole *self, unsigned flags);

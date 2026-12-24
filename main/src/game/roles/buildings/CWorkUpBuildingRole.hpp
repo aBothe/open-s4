@@ -64,6 +64,13 @@ public:
        See the .cpp */
     void StepAndDraw(game::simulation::CBuilding &building, game::simulation::DrawRecord &record);
 
+    /* 0x443DF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840), then the id vector's (0x41E3C0 path, the free). Then the
+       vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short whose low byte is the byte +0x17C); any other version throws
+       the invalid-map exception. Then the word +0x17E, the count and that many words into the id vector. The stack byte stored at +0x180
+       by the original (the vector's allocator) is never read. */
+    CWorkUpBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x443F40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump (IBuildingRole::Dump), then
        " 2 ", the byte at +0x17C as an int, the word at +0x17E, the count of the id list and its words. */
     void Dump(msvc6::OStream &os);
@@ -113,7 +120,8 @@ public:
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: cleared by the setup (slot 6), printed by the debug dump */
     uint16_t word17E;         /* +0x17E: printed by the debug dump */
-    uint32_t listWord180;     /* +0x180: the first dword of the list struct (not used by the rebuilt code) */
+    uint8_t   idsAllocator;   /* +0x180: the allocator byte of the id vector (the vector's object starts here); never read */
+    uint8_t   pad181[3];      /* +0x181: padding of the allocator object */
     uint16_t *idsBegin;       /* +0x184: the list of object ids (uint16 each), begin; freed by the destructor body */
     uint16_t *idsEnd;         /* +0x188: the list end (the count is (end - begin) / 2) */
     uint32_t  idsCap;         /* +0x18C: the storage end (zeroed by the destructor body) */
@@ -128,7 +136,7 @@ public:
 static_assert(offsetof(CWorkUpBuildingRole, tableEntry) == 0x178, "tableEntry");
 static_assert(offsetof(CWorkUpBuildingRole, byte17C) == 0x17C, "byte17C");
 static_assert(offsetof(CWorkUpBuildingRole, word17E) == 0x17E, "word17E");
-static_assert(offsetof(CWorkUpBuildingRole, listWord180) == 0x180, "listWord180");
+static_assert(offsetof(CWorkUpBuildingRole, idsAllocator) == 0x180, "idsAllocator");
 static_assert(offsetof(CWorkUpBuildingRole, idsBegin) == 0x184, "idsBegin");
 static_assert(offsetof(CWorkUpBuildingRole, idsEnd) == 0x188, "idsEnd");
 static_assert(offsetof(CWorkUpBuildingRole, idsCap) == 0x18C, "idsCap");
@@ -159,5 +167,6 @@ uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_Slot19(game::roles::buildings::CWork
 
 void CC_THISCALL S4R_CWorkUpBuildingRole_Slot6(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj); /* 0x444070 */
 void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443F40 */
+game::roles::buildings::CWorkUpBuildingRole *CC_THISCALL S4R_CWorkUpBuildingRole_ConstructForLoad(game::roles::buildings::CWorkUpBuildingRole *self, void *stream); /* 0x443DF0 (ret 4; returns this) */
 
 #endif

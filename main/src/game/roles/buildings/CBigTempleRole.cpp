@@ -11,6 +11,8 @@
 #include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CBigTempleRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
@@ -219,6 +221,37 @@ CC_THISCALL int S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 {
     int result = self->Kind();
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x41E680 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C44F4 and the version: 1 sets
+   orders17C to 0, 2 reads it (a short, the low byte kept), any other version throws the invalid-map exception. */
+game::roles::buildings::CBigTempleRole *game::roles::buildings::CBigTempleRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C44F4u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version == 1) {
+        orders17C = 0;
+    } else if (version == 2) {
+        short raw = 0;
+        stream >> (&raw);
+        orders17C = static_cast<uint8_t>(raw);
+    } else {
+        game::persistence::ThrowInvalidEntityVersion();
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CBigTempleRole *CC_THISCALL S4R_CBigTempleRole_ConstructForLoad(game::roles::buildings::CBigTempleRole *self, void *stream)
+{
+    game::roles::buildings::CBigTempleRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

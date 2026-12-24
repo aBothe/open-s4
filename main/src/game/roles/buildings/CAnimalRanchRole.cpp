@@ -7,6 +7,8 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CAnimalRanchRole.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -256,6 +258,35 @@ CC_THISCALL int S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
 {
     auto result = self->Kind();
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x41CE30 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is CWorkUpBuildingRole::DestroyBody (0x41CF40, on this). The base is the work-up role's stream
+   constructor 0x443DF0 (CWorkUpBuildingRole::ConstructForLoad). Then the vtable 0x5C41C0, the version (must be 1) and flag190, which the
+   original reads as a short and keeps the low byte of. */
+game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    using WorkUpStreamConstructor = void(CC_THISCALL *)(void *, void *);
+    reinterpret_cast<WorkUpStreamConstructor>(0x00443DF0)(this, &stream);
+    msvc6::UnwindGuard onThrow([this] { reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->DestroyBody(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C41C0u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    short raw = 0;
+    stream >> (&raw);
+    flag190 = static_cast<uint8_t>(raw);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CAnimalRanchRole *CC_THISCALL S4R_CAnimalRanchRole_ConstructForLoad(game::roles::buildings::CAnimalRanchRole *self, void *stream)
+{
+    game::roles::buildings::CAnimalRanchRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

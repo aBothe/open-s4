@@ -13,6 +13,9 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -448,7 +451,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot6(game::simulation::Object
         if (kind == 0)
             word17E = static_cast<uint16_t>(id);
         else if (kind == 1)
-            InsertOneWord(&listWord180, idsEnd, id);
+            InsertOneWord(&idsAllocator, idsEnd, id);
     }
     active = 1;
 
@@ -530,6 +533,61 @@ void CC_THISCALL S4R_CWorkUpBuildingRole_Dump(game::roles::buildings::CWorkUpBui
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x443DF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+   runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). The id vector comes next (state 1 of the original: its
+   unwind action frees the vector, 0x41E3C0). The allocator byte is set from an uninitialized argument byte in the original; it is never
+   read, so 0 is stored. Then the vptr 0x5C4E30 and the version: 1 (the byte +0x17C is 0) or 2 (a short, its low byte at +0x17C); any
+   other version throws the invalid-map exception. The word +0x17E, the count and that many words (each appended to the vector). */
+game::roles::buildings::CWorkUpBuildingRole *game::roles::buildings::CWorkUpBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    idsAllocator = 0;
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsCap = 0;
+    msvc6::UnwindGuard onIds([this] {
+        game_delete(idsBegin);
+        idsBegin = nullptr;
+        idsEnd = nullptr;
+        idsCap = 0;
+    });
+    vtable = reinterpret_cast<void *>(0x005C4E30);
+
+    uint32_t version = 0;
+    stream >> (&version);
+    if (version == 1) {
+        byte17C = 0;
+    } else if (version == 2) {
+        short value = 0;
+        stream >> (&value);
+        byte17C = static_cast<uint8_t>(value);
+    } else {
+        game::persistence::ThrowInvalidEntityVersion();
+    }
+    stream >> (&word17E);
+
+    uint32_t count = 0;
+    stream >> (&count);
+    for (uint32_t i = 0; i < count; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&idsAllocator, idsEnd, id);
+    }
+
+    onIds.Dismiss();
+    onBase.Dismiss();
+    return this;
+}
+
+CC_THISCALL game::roles::buildings::CWorkUpBuildingRole *S4R_CWorkUpBuildingRole_ConstructForLoad(game::roles::buildings::CWorkUpBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CWorkUpBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 CC_THISCALL void S4R_CWorkUpBuildingRole_Slot22(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag)

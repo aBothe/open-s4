@@ -41,6 +41,14 @@ public:
        constructor nothing in the body can throw (ResetState only writes memory), so there is no unwind action to run. */
     CWorkshopBuildingRole *Construct();
 
+    /* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the id vector (state 1 of the original: its unwind
+       action frees it), the vptr 0x5C64F4 and the version, which must be 1 (else the invalid-map exception). Then: a short to +0x17D, a
+       short to +0x17C (low bytes), the word +0x17E, the dword +0x180, a count and that many words into the id vector, the count again and
+       that many shorts whose low bytes go to field194[i]. The second loop has no bound check (as the original: a count above 5 writes past
+       field194). */
+    CWorkshopBuildingRole *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x442D40 (thiscall, no arguments; ret 0): the reset of the state. The id vector is emptied (end = begin, nothing freed; the
        copy loop of the original runs over an empty range), and byte +0x17C, byte +0x17D, word +0x17E and dword +0x180 are zeroed,
        as are the five bytes of field194. Called by Construct and by Slot6 (0x442DB0). */
@@ -202,6 +210,7 @@ static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
 uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::buildings::CWorkshopBuildingRole *self, game::info::CAddVehicleBarInfo *info, uint8_t flag); /* 0x443A40 (ret 8) */
 game::roles::buildings::CWorkshopBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_Construct(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4428D0 (ret 0) */
 void CC_THISCALL S4R_CWorkshopBuildingRole_ResetState(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x442D40 (ret 0) */
+game::roles::buildings::CWorkshopBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ConstructForLoad(game::roles::buildings::CWorkshopBuildingRole *self, void *stream); /* 0x4429E0 (ret 4; returns this) */
 void CC_THISCALL S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting(game::roles::buildings::CWorkshopBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);

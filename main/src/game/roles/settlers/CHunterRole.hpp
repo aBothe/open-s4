@@ -91,6 +91,10 @@ public:
     /* 0x44FA10 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ' and ' ' the byte +0x2C (as int) ' ' */
     void Dump(msvc6::OStream &stream);
+    /* 0x44F940 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
+       this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C79F8, the version (must be 1) and the
+       byte2C (read as a short, the low byte kept). */
+    CHunterRole *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
@@ -109,6 +113,7 @@ void *CC_THISCALL S4R_CHunterRole_MakeWalker(game::roles::settlers::CHunterRole 
 void CC_THISCALL S4R_CHunterRole_QueueStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450280, ret 4 */
 void CC_THISCALL S4R_CHunterRole_DtorBody(game::roles::settlers::CHunterRole *self); /* 0x44F930 (thiscall, ret 0) */
 game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ScalarDtor(game::roles::settlers::CHunterRole *self, uint32_t flags); /* 0x44F9F0 (thiscall, ret 4) */
+game::roles::settlers::CHunterRole *CC_THISCALL S4R_CHunterRole_ConstructForLoad(game::roles::settlers::CHunterRole *self, void *stream); /* 0x44F940 (thiscall, ret 4) */
 void CC_THISCALL S4R_CHunterRole_Dump(game::roles::settlers::CHunterRole *self, void *stream); /* 0x44FA10 (thiscall, ret 4) */
 void CC_THISCALL S4R_CHunterRole_WorkStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x44FB30, ret 4 */
 void CC_THISCALL S4R_CHunterRole_LogicStep(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler); /* 0x450000, ret 4 */

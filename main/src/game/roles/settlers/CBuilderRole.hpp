@@ -69,6 +69,10 @@ public:
        (ISettlerRole, called by address), then ' ' 1 ' ', then the byte +0x2C and the byte +0x2D as signed ints, each
        as ' ' value ' ' */
     void Dump(msvc6::OStream &stream);
+    /* 0x444B90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
+       this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C6720, the version (must be 1), the
+       byte2C and the byte2D (each read as a short, the low byte kept). */
+    CBuilderRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* the byte at +0x2D: not named by ISettlerRole (its +0x2C is the byte2C union member) */
     uint8_t &Byte2D();
@@ -91,6 +95,7 @@ void CC_THISCALL S4R_CBuilderRole_QueueStep(game::roles::settlers::CBuilderRole 
 void CC_THISCALL S4R_CBuilderRole_LogicUpdate(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CBuilderRole_HandleEvent(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 uint8_t CC_THISCALL S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, int value);
+game::roles::settlers::CBuilderRole *CC_THISCALL S4R_CBuilderRole_ConstructForLoad(game::roles::settlers::CBuilderRole *self, void *stream); /* 0x444B90 (thiscall, ret 4) */
 void CC_THISCALL S4R_CBuilderRole_Dump(game::roles::settlers::CBuilderRole *self, void *stream); /* 0x444C40 */
 
 #endif

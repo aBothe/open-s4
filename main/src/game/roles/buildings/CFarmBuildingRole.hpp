@@ -68,6 +68,10 @@ public:
     /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the word objectId (+0x17C, unsigned). */
     void Dump(msvc6::OStream &stream);
+    /* 0x42FCE0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4CA4, the
+       version (must be 1) and the word objectId. */
+    CFarmBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425640 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
     int ReturnZeroSlot13(int unused);
@@ -119,6 +123,7 @@ static_assert(offsetof(CFarmBuildingRole, objectId) == 0x17C, "objectId");
 }
 
 /* the hook entries (thiscall) */
+game::roles::buildings::CFarmBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ConstructForLoad(game::roles::buildings::CFarmBuildingRole *self, void *stream); /* 0x42FCE0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CFarmBuildingRole_Dump(game::roles::buildings::CFarmBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ScalarDeleting(game::roles::buildings::CFarmBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self);

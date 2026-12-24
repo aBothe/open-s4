@@ -9,7 +9,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CWarShipMixin.hpp"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
@@ -108,6 +108,18 @@ public:
        0x5CB238 at +0xA8, then tail-jumps to the ship base destructor 0x467500 (CShip dtor, hooked), which stores its own vtable. */
     void DtorBody();
 
+    /* the load part of the four warship kinds' stream constructors (0x46D890 Roman, 0x46D9F0 Viking, 0x46DBC0 Maya, 0x46DD10 Trojan).
+       EH state 0 starts after the base load; its unwind action is DtorBody (0x46CF60). The base is the
+       warship's stream constructor 0x46CF80 (ConstructForLoad, called on this with the stream). Then the kind's vtable goes to
+       +0 and the mixin's to +0xA8, and the version dword (must be 1; else the invalid-map exception) is read. Returns this. */
+    CWarShip *LoadKindRecord(msvc6::IStream &stream, uintptr_t kindVtable, uintptr_t mixinVtable);
+
+    /* 0x46CF80 (thiscall, one argument: the stream; ret 4; returns this): the warship's own load constructor, called by LoadKindRecord.
+       The base load CShip::ConstructForLoad (0x467510) runs first, then the unwind guard (action S4R_CShip_Dtor) is set. Then the mixin is
+       built (CWarriorBehavior::Construct, 0x47B320), the vtables 0x5CB250 and 0x5CB238 are stored, the version (must be 1; else the
+       invalid-map exception), the bool at +0xC0, two ints a and b, and the mixin's Init (0x47B350) with (this, a, b). */
+    CWarShip *ConstructForLoad(msvc6::IStream &stream);
+
     /* 0x46CF40 (thiscall, one argument: the flags; ret 4; returns this; virtual slot 2 of CWarShip 0x5CB250): the deleting
        destructor. It calls DtorBody and, when bit 0 of the flags is set, 0x46D170 (cdecl, one argument: the free, see FreeBlock). */
     CWarShip *DeletingDestructor(uint32_t flags);
@@ -136,6 +148,7 @@ uint32_t CC_THISCALL S4R_CWarShip_NearestRival(game::simulation::CWarShip *self)
 void CC_THISCALL S4R_CWarShip_Slot36(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_Slot47(game::simulation::CWarShip *self);
 void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self);
+game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_ConstructForLoad(game::simulation::CWarShip *self, void *stream); /* 0x46CF80 (ret 4; returns this) */
 game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::simulation::CWarShip *self, uint32_t flags);
 void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block);   /* 0x46D170 (cdecl, one argument, ret 0) */
 

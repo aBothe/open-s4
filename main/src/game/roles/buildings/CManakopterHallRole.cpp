@@ -5,6 +5,8 @@
    see below), slot 17 0x431AA0, slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -486,4 +488,44 @@ void CC_THISCALL S4R_CManakopterHallRole_Dump(game::roles::buildings::CManakopte
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x431530 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CManakopterHallRole.hpp). The base
+   load IBuildingRole::LoadFromStream runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). */
+game::roles::buildings::CManakopterHallRole *game::roles::buildings::CManakopterHallRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    vtable = reinterpret_cast<void *>(0x005C5A6Cu);
+
+    unsigned version = 0;
+    stream >> (&version);
+    field194 = 0;
+    if (version < 1 || version > 3)
+        game::persistence::ThrowInvalidEntityVersion();
+    auto readDword = [&stream](uint32_t &field) {
+        int32_t value = 0;
+        stream >> (&value);
+        field = static_cast<uint32_t>(value);
+    };
+    if (version >= 3) {
+        readDword(field188);
+        readDword(field18C);
+        readDword(field190);
+    }
+    if (version >= 2)
+        readDword(field194);
+    readDword(field17C);
+    readDword(counter180);
+    readDword(counter184);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CManakopterHallRole *CC_THISCALL S4R_CManakopterHallRole_ConstructForLoad(game::roles::buildings::CManakopterHallRole *self, void *stream)
+{
+    game::roles::buildings::CManakopterHallRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

@@ -12,6 +12,8 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/CGameClock.hpp"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
@@ -548,4 +550,29 @@ CC_THISCALL void S4R_CHouseWorkerRole_HandleEvent(game::roles::settlers::CHouseW
 CC_THISCALL void S4R_CHouseWorkerRole_PopAndUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->PopAndUpdate(settler);
+}
+
+/* 0x44ED80 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CHouseWorkerRole.hpp). */
+game::roles::settlers::CHouseWorkerRole *game::roles::settlers::CHouseWorkerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = (void *)0x005C7890;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    walkStepX = ReadFloatToken(stream);
+    walkStepY = ReadFloatToken(stream);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ConstructForLoad(game::roles::settlers::CHouseWorkerRole *self, void *stream)
+{
+    game::roles::settlers::CHouseWorkerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

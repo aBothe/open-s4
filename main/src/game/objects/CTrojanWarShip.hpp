@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
@@ -22,6 +22,9 @@ public:
                   uint32_t runSlot47Flag);
     /* 0x46DCD0 (thiscall, no arguments; ret 0; virtual slot 0 of CTrojanWarShip 0x5CB640): returns the dword at 0x62C51C (the
        Trojan kind's constant; the name is a guess) */
+    /* 0x46DD10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Trojan kind. See
+       CWarShip::LoadKindRecord: the vtable 0x5CB640 and the mixin's 0x5CB628. */
+    CTrojanWarShip *ConstructForLoad(msvc6::IStream &stream);
     uint32_t ReturnKindWord();
     /* 0x46DCE0 (thiscall, one stack argument: the flags, ret 4): the scalar deleting destructor. DtorBody (0x46DD00, a jump to
        CWarShip::DtorBody) runs; when bit 0 of the flags is set the object is released by the free helper 0x46D170 (called by
@@ -31,6 +34,7 @@ public:
 
 }
 
+game::simulation::CTrojanWarShip *CC_THISCALL S4R_CTrojanWarShip_ConstructForLoad(game::simulation::CTrojanWarShip *self, void *stream); /* 0x46DD10 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CTrojanWarShip_ReturnKindWord(game::simulation::CTrojanWarShip *self); /* 0x46DCD0 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CTrojanWarShip_DeletingDestructor(game::simulation::CTrojanWarShip *self, uint32_t flags); /* 0x46DCE0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CTrojanWarShip_Save(game::simulation::CTrojanWarShip *self, msvc6::OStream *stream); /* 0x46DDA0 (thiscall, ret 4) */

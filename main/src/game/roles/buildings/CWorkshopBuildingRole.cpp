@@ -11,6 +11,9 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -253,6 +256,63 @@ CWorkshopBuildingRole *CWorkshopBuildingRole::Construct()
     idsCap = nullptr;
     vtable = reinterpret_cast<void *>(0x005C64F4);
     ResetState();
+    return this;
+}
+
+/* 0x4429E0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see the header. The order of the
+   original's reads: version (must be 1), short to +0x17D, short to +0x17C, word +0x17E, dword +0x180, count and the words of the id
+   vector, count again and the shorts into field194 (low bytes, no bound check: the original's write runs on past the five bytes). */
+CWorkshopBuildingRole *CWorkshopBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+
+    msvc6::UnwindGuard onBase([this] { IBuildingRole::SetVtableOnly(); });
+    idsAllocator = 0; /* the original stores an uninitialized argument byte here (the allocator); it is never read */
+    ids = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    msvc6::UnwindGuard onIds([this] {
+        CALL_OPERATOR_DELETE((void *)ids);
+        ids = nullptr;
+        idsEnd = nullptr;
+        idsCap = nullptr;
+    });
+    vtable = reinterpret_cast<void *>(0x005C64F4);
+
+    uint32_t version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    short value = 0;
+    stream >> (&value);
+    field17D = static_cast<uint8_t>(value);
+    stream >> (&value);
+    field17C = static_cast<uint8_t>(value);
+    stream >> (&field17E);
+
+    uint32_t dword = 0;
+    stream >> (&dword);
+    field180 = static_cast<int32_t>(dword);
+
+    uint32_t count = 0;
+    stream >> (&count);
+    for (uint32_t i = 0; i < count; ++i) {
+        uint16_t id = 0;
+        stream >> (&id);
+        InsertOneWord(&idsAllocator, idsEnd, id);
+    }
+
+    stream >> (&count);
+    uint8_t *bytes = field194; /* bug of the original kept: it writes at +0x194 + i with no bound check on the count read from the stream */
+    for (uint32_t i = 0; i < count; ++i) {
+        short low = 0;
+        stream >> (&low);
+        bytes[i] = static_cast<uint8_t>(low);
+    }
+
+    onIds.Dismiss();
+    onBase.Dismiss();
     return this;
 }
 
@@ -901,5 +961,12 @@ CC_THISCALL uint32_t S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::b
 {
     uint32_t result = self->FillVehicleBarInfo(*info, flag);
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::roles::buildings::CWorkshopBuildingRole *S4R_CWorkshopBuildingRole_ConstructForLoad(game::roles::buildings::CWorkshopBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CWorkshopBuildingRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }

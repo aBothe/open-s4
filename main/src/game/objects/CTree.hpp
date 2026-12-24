@@ -16,6 +16,10 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+namespace msvc6 {
+class IStream;
+}
+
 namespace game::simulation {
 
 class CDecoObject;
@@ -69,6 +73,10 @@ public:
     /* 0x412DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
     void Dump(msvc6::OStream &os);
+    /* 0x412D00 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
+       runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
+       exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts) and the dword at +0x4C. */
+    CTree *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
@@ -86,5 +94,6 @@ void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t un
 game::simulation::DrawRecord *CC_THISCALL S4R_CTree_StepAndDraw(game::simulation::CTree *self); /* 0x412F20 */
 void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412FB0 */
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream); /* 0x412DC0 */
+game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructForLoad(game::simulation::CTree *self, void *stream); /* 0x412D00 (ret 4; returns this) */
 
 #endif

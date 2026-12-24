@@ -6,6 +6,8 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/CGameClock.hpp"
 #include "game/RttiTypes.hpp"
 #include "game/objects/CFerryShip.hpp"
@@ -872,6 +874,79 @@ CFerryShip *CFerryShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint
     return this;
 }
 
+namespace {
+
+/* the low byte of a 16-bit stream value (the original reads a short and keeps its low byte) */
+uint8_t ReadLowByteOfShort(msvc6::IStream &stream)
+{
+    int16_t value = 0;
+    stream >> &value;
+    return static_cast<uint8_t>(value);
+}
+
+}
+
+/* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CFerryShip.hpp. The entry
+   records are 24 bytes and are read in the order of FerryEntry's dump: subkind, count, object id, packed, marked, kind, flag. */
+CFerryShip *CFerryShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    CShip::ConstructForLoad(stream);
+    msvc6::UnwindGuard onShip([this] { S4R_CShip_Dtor(this); }); /* state 0: the ship destructor body */
+    searchIndexA8 = 10;
+    limitAC = 50;
+    const uint8_t allocByte = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&stream));
+    entries.Construct(&allocByte);
+    msvc6::UnwindGuard onEntries([this] {                       /* state 1: the entry block is freed, the vector cleared */
+        msvc6::OperatorDelete(entries.first);
+        entries.first = nullptr;
+        entries.last = nullptr;
+        entries.end = nullptr;
+    });
+    dwordC8 = 0xF;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA328);
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+
+    /* the ints are read into the fields themselves, as the original does (a failed read keeps the field's value) */
+    stream >> reinterpret_cast<int32_t *>(&dwordC0);
+    stream >> reinterpret_cast<int32_t *>(&dwordC4);
+    dwordCC = ReadLowByteOfShort(stream);
+    stream >> reinterpret_cast<int32_t *>(&dwordD0);
+
+    const unsigned count = ReadLowByteOfShort(stream);
+    for (unsigned i = 0; i < count; ++i) {
+        int32_t subkind = 0;
+        int32_t entryCount = 0;
+        int32_t objectId = 0;
+        int32_t packed = 0;
+        bool marked = false;
+        int32_t kind = 0;
+        bool flag = false;
+        stream >> &subkind;
+        stream >> &entryCount;
+        stream >> &objectId;
+        stream >> &packed;
+        stream >> &marked;
+        stream >> &kind;
+        stream >> &flag;
+        FerryEntry record{};
+        record.kind = static_cast<uint32_t>(kind);
+        record.subkind = static_cast<uint32_t>(subkind);
+        record.count = entryCount;
+        record.objectId = static_cast<uint32_t>(objectId);
+        record.packed = static_cast<uint32_t>(packed);
+        record.marked = marked ? 1 : 0;
+        record.flag = flag ? 1 : 0;
+        entries.PushBack(record);
+    }
+    onEntries.Dismiss();
+    onShip.Dismiss();
+    return this;
+}
+
 /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): HasEntryWithKey */
 bool CFerryShip::HasEntryWithKey(uint32_t key)
 {
@@ -892,6 +967,13 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
     self->Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
     S4R_NO_TAIL_JUMP(); /* keeps the ret 0x1C of this function */
     return self;
+}
+
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream)
+{
+    game::simulation::CFerryShip *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key)

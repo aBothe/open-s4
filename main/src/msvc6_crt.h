@@ -21,6 +21,8 @@
 #define crt_fwrite                               ((size_t(CC_CDECL*)(const void*, size_t, size_t, io::MsvcFile*))IAT_PTR(0x005C16C0))
 #define crt_fread                                ((size_t(CC_CDECL*)(void*, size_t, size_t, io::MsvcFile*))IAT_PTR(0x005C16C4))
 #define crt_fclose                               ((int(CC_CDECL*)(io::MsvcFile*))IAT_PTR(0x005C16C8))
+#define crt_fopen                                ((io::MsvcFile*(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C16A0))
+#define crt_iob                                  ((io::MsvcFile*)IAT_PTR(0x005C16A4)) /* the data import _iob: the slot holds its address (stdin is crt_iob + 0) */
 #define crt_malloc                               ((void*(CC_CDECL*)(size_t))IAT_PTR(0x005C16CC))
 #define crt_free                                 ((void(CC_CDECL*)(void*))IAT_PTR(0x005C16D0))
 #define crt_gmtime                               ((msvc6::MsvcTm*(CC_CDECL*)(const int32_t*))IAT_PTR(0x005C16D4))

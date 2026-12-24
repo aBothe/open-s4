@@ -8,7 +8,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
@@ -19,6 +19,10 @@ public:
        kind's vtable 0x005CB34C goes to +0 and the mixin vtable 0x005CB334 to +0xA8. */
     CRomanWarShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                   uint32_t runSlot47Flag);
+    /* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Roman kind. The warship's
+       stream constructor and the unwind action are in CWarShip::LoadKindRecord, which stores this kind's vtable 0x5CB34C and the
+       mixin's 0x5CB334. */
+    CRomanWarShip *ConstructForLoad(msvc6::IStream &stream);
     /* 0x46D850 (thiscall, no arguments; ret 0; virtual slot 0): returns the dword at 0x62C510 (the Roman kind's constant; the
        name is a guess) */
     uint32_t ReturnKindWord();
@@ -34,6 +38,7 @@ public:
 
 }
 
+game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_ConstructForLoad(game::simulation::CRomanWarShip *self, void *stream); /* 0x46D890 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWarShip *self); /* 0x46D850 (thiscall, ret 0) */
 void CC_THISCALL S4R_CRomanWarShip_Save(game::simulation::CRomanWarShip *self, msvc6::OStream *stream); /* 0x46D920 (thiscall, ret 4) */
 void *CC_THISCALL S4R_CRomanWarShip_DeletingDestructor(game::simulation::CRomanWarShip *self, uint32_t flags); /* 0x46D860 (thiscall, ret 4) */

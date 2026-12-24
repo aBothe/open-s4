@@ -12,6 +12,8 @@
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -475,6 +477,35 @@ void CC_THISCALL S4R_CHJBRole_DestructorBody(CHJBRole *self)
 {
     self->DestructorBody();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x44E550 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is CSquadLeaderRole::DestructorBody (0x44E530, on this). The base is CSquadLeaderRole::Load
+   (0x45D1A0). Then the vtable 0x5C768C, the second vptr 0x5C7674 at +0x30, the version (must be 1) and the dwords +0x74, +0x78, +0x7C. */
+CHJBRole *CHJBRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    game::roles::settlers::CSquadLeaderRole *const base = reinterpret_cast<game::roles::settlers::CSquadLeaderRole *>(this);
+    base->Load(stream);
+    msvc6::UnwindGuard onThrow([base] { base->DestructorBody(); });
+    vtable = 0x005C768Cu;
+    vtable30 = 0x005C7674u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (&field74);
+    stream >> (&field78);
+    stream >> (&field7C);
+    onThrow.Dismiss();
+    return this;
+}
+
+CHJBRole *CC_THISCALL S4R_CHJBRole_ConstructForLoad(CHJBRole *self, void *stream)
+{
+    CHJBRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream)

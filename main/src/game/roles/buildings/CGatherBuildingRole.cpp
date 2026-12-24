@@ -10,6 +10,8 @@
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -386,6 +388,31 @@ CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole
 {
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x430540 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4D28, the version (must be 1)
+   and the word foundId. */
+game::roles::buildings::CGatherBuildingRole *game::roles::buildings::CGatherBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4D28u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (&foundId);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ConstructForLoad(game::roles::buildings::CGatherBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CGatherBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

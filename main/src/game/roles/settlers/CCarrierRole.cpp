@@ -39,6 +39,8 @@
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "msvc6_stream.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/ai/CAIMain.hpp"
 
 using game::simulation::ObjectFlags;
@@ -91,6 +93,33 @@ CCarrierRole *CCarrierRole::Construct()
     word32 = 0;
     word34 = 0;
     word36 = (uint16_t)(300 + game::CGameType::Running().random.Next() % 300);
+    return this;
+}
+
+/* 0x445190 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, see CCarrierRole.hpp. The state-0
+   unwind action of the original is ISettlerRole::SetVtableOnly (0x444C30). The version check throws before any field is read. */
+CCarrierRole *CCarrierRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = (void *)0x005C6904;
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1 && version != 2 && version != 3)
+        game::persistence::ThrowInvalidEntityVersion();
+    byte2C = ReadByteField(stream);
+    byte2D = ReadByteField(stream);
+    stream >> &word14;
+    stream >> &word2E;
+    if (version >= 2) {
+        stream >> &word30;
+        stream >> &word32;
+    }
+    if (version == 3) {
+        stream >> &word34;
+        stream >> &word36;
+    }
+    onThrow.Dismiss();
     return this;
 }
 
@@ -927,6 +956,13 @@ CC_THISCALL void S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrier
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self)
 {
     return self->Construct();
+}
+
+game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream)
+{
+    game::roles::settlers::CCarrierRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x445140 (thiscall, no arguments; ret 0): virtual slot 18, returns 1 */

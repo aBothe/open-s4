@@ -18,6 +18,10 @@
 namespace game {
 namespace roles {
 
+/* ISettlerRole.cpp: the float token of the text fields (the walk target and step of the house worker): the spaces are skipped, then
+   the characters up to the next space are read and converted with atof. */
+float ReadFloatToken(msvc6::IStream &stream);
+
 class ISettlerRole {
 public:
     /* 0x4586C0 (thiscall, no arguments; ret 0): the base constructor. Stores the vtable 0x5C67A8 at +0x00 and the

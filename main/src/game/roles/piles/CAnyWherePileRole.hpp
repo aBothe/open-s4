@@ -5,7 +5,7 @@
    slot 10 (0x419530), slot 12 (0x419570), slot 13 (0x419590), slots 15, 16, 17 (no-ops at 0x419430, 0x419440, 0x419450),
    slot 18 (0x4195B0, forwards to 0x41C050) and the scalar deleting destructor (slot 19, 0x419470).
    Also rebuilt: the debug dump (slot 1, 0x4194A0, Dump).
-   Not rebuilt: the load constructor (0x419320, the factory's stream case). */
+   Also rebuilt: the load constructor (0x419320, the factory's stream case). */
 #ifndef S4R_CANYWHEREPILEROLE_HPP
 #define S4R_CANYWHEREPILEROLE_HPP
 

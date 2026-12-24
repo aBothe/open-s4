@@ -14,6 +14,10 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+namespace msvc6 {
+class IStream;
+}
+
 namespace game::simulation {
 
 class CDecoObject;
@@ -65,6 +69,10 @@ public:
     /* 0x411CA0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B, the dword at +0x4C. */
     void Dump(msvc6::OStream &os);
+    /* 0x411BD0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
+       runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
+       exception), the bool at +0x48, the bytes at +0x49, +0x4A and +0x4B (read as shorts) and the dword at +0x4C. */
+    CPlant *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
@@ -81,5 +89,6 @@ void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_
 game::simulation::DrawRecord *CC_THISCALL S4R_CPlant_StepAndDraw(game::simulation::CPlant *self); /* 0x411E20 */
 void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */
 void CC_THISCALL S4R_CPlant_Dump(game::simulation::CPlant *self, void *stream); /* 0x411CA0 */
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructForLoad(game::simulation::CPlant *self, void *stream); /* 0x411BD0 (ret 4; returns this) */
 
 #endif

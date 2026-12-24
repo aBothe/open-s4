@@ -25,6 +25,15 @@
 #include "game/states/CStateGame.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "CInputProcessor.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
+
+namespace {
+
+using WarShipStreamConstructor = void (CC_THISCALL *)(void *, void *);
+const auto kWarShipStreamConstructor = reinterpret_cast<WarShipStreamConstructor>(0x0046CF80); /* CWarShip from a stream (not rebuilt) */
+
+}
 
 /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
 game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
@@ -388,6 +397,58 @@ void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
 {
     self->DtorBody();
     S4R_NO_TAIL_JUMP();
+}
+
+/* the load of the four kinds (0x46D890, 0x46D9F0, 0x46DBC0, 0x46DD10; see CWarShip.hpp): EH state 0 starts after the base load;
+   its unwind action is DtorBody on this (0x46CF60). */
+game::simulation::CWarShip *game::simulation::CWarShip::LoadKindRecord(msvc6::IStream &stream, uintptr_t kindVtable, uintptr_t mixinVtable)
+{
+    kWarShipStreamConstructor(this, &stream);
+    msvc6::UnwindGuard onThrow([this] { DtorBody(); });
+    *reinterpret_cast<uintptr_t *>(this) = kindVtable;
+    mixin.vtbl = reinterpret_cast<void *>(mixinVtable);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    onThrow.Dismiss();
+    return this;
+}
+
+/* 0x46CF80 (thiscall, one argument: the stream; ret 4; returns this): the warship's load constructor (see CWarShip.hpp). The unwind
+   guard is set after the base load (EH state 0), as in LoadKindRecord; its action is the CShip destructor body (0x467500). */
+game::simulation::CWarShip *game::simulation::CWarShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<CShip *>(this)->ConstructForLoad(stream);
+    msvc6::UnwindGuard onThrow([this] { S4R_CShip_Dtor(reinterpret_cast<CShip *>(this)); });
+
+    /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct) */
+    game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
+    mixinBehavior->Construct();
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
+    mixin.vtbl = reinterpret_cast<void *>(0x005CB238);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> reinterpret_cast<bool *>(reinterpret_cast<uint8_t *>(this) + 0xC0); /* the byte at +0xC0 (not named yet) */
+    int32_t target = 0;
+    stream >> (&target);
+    int32_t flags = 0;
+    stream >> (&flags);
+    /* the mixin's init 0x47B350 (CWarriorBehavior::Init: the object, the target, the flags) */
+    mixinBehavior->Init(this, target, static_cast<unsigned>(flags));
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_ConstructForLoad(game::simulation::CWarShip *self, void *stream)
+{
+    game::simulation::CWarShip *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x46CF40 (thiscall, one argument: the flags; ret 4): see CWarShip.hpp. */

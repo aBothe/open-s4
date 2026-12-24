@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace msvc6 { class OStream; }
+namespace msvc6 { class IStream; class OStream; }
 
 namespace game::simulation {
 
@@ -22,6 +22,9 @@ public:
                   uint32_t runSlot47Flag);
     /* 0x46DB70 (thiscall, no arguments; ret 0; virtual slot 0 of CMayaWarShip 0x5CB544): returns the dword at 0x62C518 (the
        Maya kind's constant; the name is a guess) */
+    /* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor of the Maya kind. See
+       CWarShip::LoadKindRecord: the vtable 0x5CB544 and the mixin's 0x5CB52C. */
+    CMayaWarShip *ConstructForLoad(msvc6::IStream &stream);
     uint32_t ReturnKindWord();
     /* 0x46DB80 (thiscall, no arguments; ret 0; a vtable slot of CMayaWarShip): returns 8 (mov eax, 8). The name is a guess. */
     uint32_t ReturnEight();
@@ -33,6 +36,7 @@ public:
 
 }
 
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_ConstructForLoad(game::simulation::CMayaWarShip *self, void *stream); /* 0x46DBC0 (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnKindWord(game::simulation::CMayaWarShip *self); /* 0x46DB70 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip *self); /* 0x46DB80 (thiscall, ret 0) */
 void *CC_THISCALL S4R_CMayaWarShip_DeletingDestructor(game::simulation::CMayaWarShip *self, uint32_t flags); /* 0x46DB90 (thiscall, ret 4) */

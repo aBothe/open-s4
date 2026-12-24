@@ -24,6 +24,14 @@ public:
        is 0xF, dwordCC is 0, dwordD0 is the ship's kind byte (CVehicle::kindByte), and the vtable 0x5CA328 goes to +0. */
     CFerryShip *Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                           uint32_t runSlot47Flag);
+    /* 0x464F50 (thiscall, one argument: the stream; ret 4; returns this): the ferry's load constructor. The ship base load
+       CShip::ConstructForLoad (0x467510) runs first; its unwind action (state 0) is the ship destructor body 0x467500. Then
+       searchIndexA8 = 10, limitAC = 50, the entry vector is empty with its allocator byte set to the low byte of the stream
+       argument (the original reads that argument's stack slot; the rebuilt code does the same), dwordC8 = 0xF and the vtable
+       0x5CA328. Its unwind action (state 1) frees the entry block. Then the version (must be 1), dwordC0 and dwordC4 (ints),
+       dwordCC (the low byte of a 16-bit value), dwordD0 (int), and a count (the low byte of a 16-bit value) of entries, each read
+       as subkind, count, object id, packed, marked (bool), kind and flag (bool) and appended. */
+    CFerryShip *ConstructForLoad(msvc6::IStream &stream);
     /* 0x466D10 (thiscall, one argument: the key; ret 4; returns bool): true when an entry has the key as its objectId (+0xC).
        The helper TryTakeObject uses it (the name is a guess). */
     bool HasEntryWithKey(uint32_t key);
@@ -188,5 +196,6 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_Construct(game::simulat
                                                                    uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                                                                    uint32_t runSlot47Flag); /* 0x464E40 (thiscall, ret 0x1C) */
 bool CC_THISCALL S4R_CFerryShip_HasEntryWithKey(game::simulation::CFerryShip *self, uint32_t key); /* 0x466D10 (thiscall, ret 4) */
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_ConstructForLoad(game::simulation::CFerryShip *self, void *stream); /* 0x464F50 (thiscall, ret 4) */
 
 #endif

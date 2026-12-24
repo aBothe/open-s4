@@ -10,6 +10,13 @@
 namespace game::simulation {
 
 /* 0x46D9A0 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C514. */
+/* 0x46D9F0 (thiscall, one argument: the stream; ret 4; returns this) */
+CVikingWarShip *CVikingWarShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB448u, 0x005CB430u);
+    return this;
+}
+
 uint32_t CVikingWarShip::ReturnKindWord()
 {
     return *reinterpret_cast<const uint32_t *>(0x0062C514);
@@ -122,6 +129,13 @@ uint32_t CC_THISCALL S4R_CVikingWarShip_OwnerStatValue(game::simulation::CViking
 void game::simulation::CVikingWarShip::Save(msvc6::OStream &stream)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->SaveKindRecord(stream);
+}
+
+game::simulation::CVikingWarShip *CC_THISCALL S4R_CVikingWarShip_ConstructForLoad(game::simulation::CVikingWarShip *self, void *stream)
+{
+    game::simulation::CVikingWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 void CC_THISCALL S4R_CVikingWarShip_Save(game::simulation::CVikingWarShip *self, msvc6::OStream *stream)

@@ -57,6 +57,10 @@ public:
     /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump,
        0x429070), then " 1 " and the byte at +0x17C as an int. */
     void Dump(msvc6::OStream &stream);
+    /* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4B18, the
+       version (must be 1) and the count byte (read as a short, the low byte kept). */
+    CResidenceBuildingRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
        through the virtual slot 4 (the IBuildingRole base step) */
@@ -118,6 +122,7 @@ void CC_THISCALL S4R_CResidenceBuildingRole_NoOp17(game::roles::buildings::CResi
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResidenceBuildingRole *self, int a, int b);
 void CC_THISCALL S4R_CResidenceBuildingRole_Slot22(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj, uint8_t flag); /* 0x437970 */
 void CC_THISCALL S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);
+game::roles::buildings::CResidenceBuildingRole *CC_THISCALL S4R_CResidenceBuildingRole_ConstructForLoad(game::roles::buildings::CResidenceBuildingRole *self, void *stream); /* 0x437450 (thiscall, ret 4) */
 void CC_THISCALL S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 uint8_t CC_THISCALL S4R_CResidenceBuildingRole_SubtractLimitFromStatistic(game::roles::buildings::CResidenceBuildingRole *self);

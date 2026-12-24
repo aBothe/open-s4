@@ -27,6 +27,11 @@ public:
     /* 0x4450E0 (thiscall, no arguments; ret 0; returns this): the base constructor, the vtable 0x5C6904 at +0, the
        fields cleared, and the random word +0x36 (see CCarrierRole.cpp) */
     CCarrierRole *Construct();
+    /* 0x445190 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The base load ISettlerRole::Load
+       (0x458710) runs first; its unwind action is ISettlerRole::SetVtableOnly. Then the vtable 0x5C6904, the version (1, 2 or 3;
+       another value throws the invalid-map exception) and the fields: the bytes +0x2C and +0x2D (each a 16-bit value, low byte kept),
+       the words +0x14 and +0x2E; versions 2 and 3 add +0x30 and +0x32; version 3 adds +0x34 and +0x36. */
+    CCarrierRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x445DC0 (thiscall, one argument: the settler; ret 4): takes the next entry of the settler's queue (+0x5C); while
        the queue has entries the logic step (slot 10) runs, else the release (slot 16 with -1). Virtual slot 9. */
@@ -147,6 +152,7 @@ void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarri
 void CC_THISCALL S4R_CCarrierRole_CarryOrRelease(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int a, int b); /* 0x4466C0, ret 0xC */
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
+game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_ConstructForLoad(game::roles::settlers::CCarrierRole *self, void *stream); /* 0x445190, ret 4 */
 
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word30) == 0x30, "word30");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word32) == 0x32, "word32");

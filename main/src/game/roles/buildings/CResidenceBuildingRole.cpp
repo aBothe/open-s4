@@ -9,6 +9,8 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
@@ -445,6 +447,33 @@ CC_THISCALL void S4R_CResidenceBuildingRole_StepAndDraw(game::roles::buildings::
 {
     self->StepAndDraw(*building, *record);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x437450 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vtable 0x5C4B18, the version (must be 1)
+   and the count byte, which the original reads as a short and keeps the low byte of. */
+game::roles::buildings::CResidenceBuildingRole *game::roles::buildings::CResidenceBuildingRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    LoadFromStream(stream);
+    msvc6::UnwindGuard onThrow([this] { IBuildingRole::SetVtableOnly(); });
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C4B18u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    short raw = 0;
+    stream >> (&raw);
+    count = static_cast<uint8_t>(raw);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::buildings::CResidenceBuildingRole *CC_THISCALL S4R_CResidenceBuildingRole_ConstructForLoad(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
+{
+    game::roles::buildings::CResidenceBuildingRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 CC_THISCALL void S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream)

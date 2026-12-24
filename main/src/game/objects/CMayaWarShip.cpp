@@ -9,6 +9,13 @@
 namespace game::simulation {
 
 /* 0x46DB70 (thiscall, no arguments; ret 0): ReturnKindWord. Returns the dword at 0x62C518. */
+/* 0x46DBC0 (thiscall, one argument: the stream; ret 4; returns this) */
+CMayaWarShip *CMayaWarShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB544u, 0x005CB52Cu);
+    return this;
+}
+
 uint32_t CMayaWarShip::ReturnKindWord()
 {
     return *reinterpret_cast<const uint32_t *>(0x0062C518);
@@ -56,6 +63,13 @@ uint32_t CC_THISCALL S4R_CMayaWarShip_ReturnEight(game::simulation::CMayaWarShip
 void game::simulation::CMayaWarShip::Save(msvc6::OStream &stream)
 {
     reinterpret_cast<game::simulation::CWarShip *>(this)->SaveKindRecord(stream);
+}
+
+game::simulation::CMayaWarShip *CC_THISCALL S4R_CMayaWarShip_ConstructForLoad(game::simulation::CMayaWarShip *self, void *stream)
+{
+    game::simulation::CMayaWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 void CC_THISCALL S4R_CMayaWarShip_Save(game::simulation::CMayaWarShip *self, msvc6::OStream *stream)

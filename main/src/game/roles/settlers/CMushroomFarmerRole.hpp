@@ -68,6 +68,10 @@ public:
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
     /* 0x450570 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the mushroom farmer (0xF). */
+    /* 0x4505C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs
+       first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C7B54 and the version: 1 clears the
+       dword +0x2C, 2 reads it (unsigned); any other version is the invalid-map exception. */
+    CMushroomFarmerRole *ConstructForLoad(msvc6::IStream &stream);
     int TypeId();
 
     /* 0x450590 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the scalar deleting destructor. Its body
@@ -108,6 +112,7 @@ int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomF
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CMushroomFarmerRole_Update(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler); /* 0x450850 */
 void CC_THISCALL S4R_CMushroomFarmerRole_Dump(game::roles::settlers::CMushroomFarmerRole *self, void *stream); /* 0x450650, ret 4 */
+game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ConstructForLoad(game::roles::settlers::CMushroomFarmerRole *self, void *stream); /* 0x4505C0 (ret 4; returns this) */
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
 void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */

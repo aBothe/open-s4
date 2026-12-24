@@ -37,6 +37,10 @@ public:
     /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the constant 2
        (unsigned) and the counter at +0x17C (as an int) */
     void Dump(msvc6::OStream &stream);
+    /* 0x41E680 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C44F4 and the
+       version: 1 sets orders17C to 0, 2 reads it (a short, the low byte kept), any other version throws. */
+    CBigTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x41E7A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
        IBuildingRole (0x5C4244); with bit 0 of the flags the block is freed. Returns the object. */
@@ -105,6 +109,7 @@ static_assert(sizeof(CBigTempleRole) == 0x180, "the big temple role is 0x180 byt
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 int CC_THISCALL S4R_CBigTempleRole_TypeId(game::roles::buildings::CBigTempleRole *self);
 int CC_THISCALL S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *self);
+game::roles::buildings::CBigTempleRole *CC_THISCALL S4R_CBigTempleRole_ConstructForLoad(game::roles::buildings::CBigTempleRole *self, void *stream); /* 0x41E680 (thiscall, ret 4) */
 void CC_THISCALL S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CBigTempleRole_ScalarDeleting(game::roles::buildings::CBigTempleRole *self, unsigned flags);
 void CC_THISCALL S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);

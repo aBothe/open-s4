@@ -8,6 +8,13 @@
 
 namespace game::simulation {
 
+/* 0x46D890 (thiscall, one argument: the stream; ret 4; returns this) */
+CRomanWarShip *CRomanWarShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    reinterpret_cast<CWarShip *>(this)->LoadKindRecord(stream, 0x005CB34Cu, 0x005CB334u);
+    return this;
+}
+
 /* 0x46D850 (thiscall, no arguments; ret 0) */
 uint32_t CRomanWarShip::ReturnKindWord()
 {
@@ -30,6 +37,13 @@ void *CRomanWarShip::DeletingDestructor(uint32_t flags)
 }
 
 } /* namespace game::simulation */
+
+game::simulation::CRomanWarShip *CC_THISCALL S4R_CRomanWarShip_ConstructForLoad(game::simulation::CRomanWarShip *self, void *stream)
+{
+    game::simulation::CRomanWarShip *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
+}
 
 uint32_t CC_THISCALL S4R_CRomanWarShip_ReturnKindWord(game::simulation::CRomanWarShip *self)
 {

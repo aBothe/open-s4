@@ -11,6 +11,10 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/objects/ObjectBase.hpp"
 
+namespace msvc6 {
+class IStream;
+}
+
 namespace game::simulation {
 
 class CShadowHerb : public ObjectBase {
@@ -46,6 +50,11 @@ public:
     /* 0x4122B0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0)
        first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dword at +0x4C. */
     void Dump(msvc6::OStream &os);
+    /* 0x4121F0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
+       runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr,
+       the version (must be 1; else the invalid-map exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts)
+       and the dword at +0x4C. */
+    CShadowHerb *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
@@ -60,5 +69,6 @@ void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, 
 game::simulation::DrawRecord *CC_THISCALL S4R_CShadowHerb_StepAndDraw(game::simulation::CShadowHerb *self); /* 0x412410 */
 void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self); /* 0x4124A0 */
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream); /* 0x4122B0 */
+game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructForLoad(game::simulation::CShadowHerb *self, void *stream); /* 0x4121F0 (ret 4; returns this) */
 
 #endif

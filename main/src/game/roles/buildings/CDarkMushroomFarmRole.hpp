@@ -31,6 +31,10 @@ public:
     /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 " and the seven dwords words180 (int each). */
     void Dump(msvc6::OStream &stream);
+    /* 0x42DB10 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
+       runs first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the vptr 0x5C4908, the version (must be 1; else
+       the invalid-map exception) and the seven dwords of words180. */
+    CDarkMushroomFarmRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
@@ -127,6 +131,7 @@ void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot3(game::roles::buildings::CDarkMu
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Slot6(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::ObjectBase *obj); /* 0x42DD70 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_StepAndDraw(game::roles::buildings::CDarkMushroomFarmRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x42E120 */
 void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);
+game::roles::buildings::CDarkMushroomFarmRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ConstructForLoad(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream); /* 0x42DB10 (ret 4; returns this) */
 game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self);
 int CC_THISCALL S4R_CDarkMushroomFarmRole_TypeId(game::roles::buildings::CDarkMushroomFarmRole *self);

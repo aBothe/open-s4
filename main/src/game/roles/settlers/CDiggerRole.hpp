@@ -83,6 +83,10 @@ public:
     /* 0x4476D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump. The base dump 0x458920
        (ISettlerRole, called by address), then ' ' 1 ' ', ' ' the word +0x2C ' ', ' ' the byte +0x2E (int) ' ' */
     void Dump(msvc6::OStream &stream);
+    /* 0x447630 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. ISettlerRole::Load (0x458710) runs on
+       this, under the unwind action ISettlerRole::SetVtableOnly (0x444C30); then the vtable 0x5C6BBC, the version (must be 1), the
+       word Word2C() (+0x2C) and the byte Byte2E() (+0x2E, read as a short, the low byte kept). */
+    CDiggerRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* the word at +0x2C (the walk's byte2C and byte2D together): not named by ISettlerRole (its +0x2C is a union member) */
     uint16_t &Word2C();
@@ -108,6 +112,7 @@ void CC_THISCALL S4R_CDiggerRole_LogicUpdate(game::roles::settlers::CDiggerRole 
 void CC_THISCALL S4R_CDiggerRole_QueueStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDiggerRole_HandleEvent(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 uint8_t CC_THISCALL S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler, int value);
+game::roles::settlers::CDiggerRole *CC_THISCALL S4R_CDiggerRole_ConstructForLoad(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x447630 (thiscall, ret 4) */
 void CC_THISCALL S4R_CDiggerRole_Dump(game::roles::settlers::CDiggerRole *self, void *stream); /* 0x4476D0 */
 uint8_t CC_THISCALL S4R_CDiggerRole_LevelSiteCell(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447D70 (ret 4) */
 void CC_THISCALL S4R_CDiggerRole_WalkStep(game::roles::settlers::CDiggerRole *self, game::simulation::ObjectBase *settler); /* 0x447AB0 (ret 4) */

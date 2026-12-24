@@ -27,8 +27,8 @@ struct MsvcFile {
 /* original code that is still called                                       */
 /* ------------------------------------------------------------------------ */
 
-/* BaseLib's tracked fopen (its list of open files: io/OpenFileList.hpp) */
-#define TrackedFopen  ((io::MsvcFile * (CC_CDECL *)(const char *, const char *, const char *, int))0x0059ED00)
+/* BaseLib's tracked fopen (0x59ED00, rebuilt in io/OpenFileList.cpp; its list of open files: io/OpenFileList.hpp) */
+io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFile, int32_t line);
 
 /* the game's archive file system (object at 0xA32D10): handle based */
 

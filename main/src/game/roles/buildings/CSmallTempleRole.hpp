@@ -65,6 +65,10 @@ public:
     /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the
        constant 1 (unsigned), the word at +0x17C and the dword at +0x180 */
     void Dump(msvc6::OStream &stream);
+    /* 0x439430 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
+       (0x428D70) runs on this, under the unwind action IBuildingRole::SetVtableOnly (0x41D840); then the vtable 0x5C4A10, the
+       version (must be 1), the word word17C and the dword dword180. */
+    CSmallTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
        IBuildingRole (0x5C4244); with bit 0 of the flags the block is freed. Returns the object. */
@@ -121,6 +125,7 @@ static_assert(sizeof(CSmallTempleRole) == 0x184, "the small temple role is 0x184
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 int CC_THISCALL S4R_CSmallTempleRole_TypeId(game::roles::buildings::CSmallTempleRole *self);
 int CC_THISCALL S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRole *self);
+game::roles::buildings::CSmallTempleRole *CC_THISCALL S4R_CSmallTempleRole_ConstructForLoad(game::roles::buildings::CSmallTempleRole *self, void *stream); /* 0x439430 (thiscall, ret 4) */
 void CC_THISCALL S4R_CSmallTempleRole_Dump(game::roles::buildings::CSmallTempleRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CSmallTempleRole_ScalarDeleting(game::roles::buildings::CSmallTempleRole *self, unsigned flags);
 void CC_THISCALL S4R_CSmallTempleRole_SetEntry(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj);

@@ -1295,7 +1295,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         obj = Case424AF0(0x190, 0x00428D10u, 0x005C4E30u, 1, obj);
         if (obj == nullptr) return 0;
         game::roles::buildings::CWorkUpBuildingRole *const role1 = reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(obj);
-        *reinterpret_cast<uint8_t *>(&role1->listWord180) = HighByte424AF0(obj);
+        role1->idsAllocator = HighByte424AF0(obj);
         role1->idsBegin = nullptr;
         role1->idsEnd = nullptr;
         role1->idsCap = 0;

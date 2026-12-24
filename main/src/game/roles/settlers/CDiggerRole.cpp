@@ -6,6 +6,8 @@
 #include "engine/IGfxEngine.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/roles/settlers/CDiggerRole.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -509,6 +511,34 @@ CC_THISCALL uint8_t S4R_CDiggerRole_Release(game::roles::settlers::CDiggerRole *
 {
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x447630 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The original enters EH state 0 after
+   the base load; the unwind action is ISettlerRole::SetVtableOnly (0x444C30). Then the vtable 0x5C6BBC, the version (must be 1),
+   the word at +0x2C and the byte at +0x2E (the byte is read as a short and keeps the low byte). */
+game::roles::settlers::CDiggerRole *game::roles::settlers::CDiggerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = reinterpret_cast<void *>(0x005C6BBCu);
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (&Word2C());
+    short raw = 0;
+    stream >> (&raw);
+    Byte2E() = static_cast<uint8_t>(raw);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::settlers::CDiggerRole *CC_THISCALL S4R_CDiggerRole_ConstructForLoad(game::roles::settlers::CDiggerRole *self, void *stream)
+{
+    game::roles::settlers::CDiggerRole *const result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
     return result;
 }
 

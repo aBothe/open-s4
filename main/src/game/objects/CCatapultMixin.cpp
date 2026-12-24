@@ -182,6 +182,44 @@ uint32_t CC_THISCALL S4R_CCatapultMixin_Callback1(game::simulation::CCatapultMix
     return result;
 }
 
+/* 0x47BB80 (thiscall, one stack argument: the owner vehicle; ret 4): the kind 7 callback (see CCatapultMixin.hpp). The target
+   is the object id at dword0C; the owner's position and the target's give the hex distance (dx = owner x - target x, dy = owner
+   y - target y, as the original passes them). */
+uint32_t game::simulation::CCatapultMixin::Callback7(game::simulation::CVehicle *owner)
+{
+    const int32_t index = static_cast<int32_t>(dword0C);
+    if (index > 0) {
+        ObjectBase *const target = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
+        if ((static_cast<uint32_t>(target->flags) & 0x2000000u) != 0) {
+            const int32_t ownerPos = static_cast<int32_t>(owner->pos);
+            const int32_t targetPos = static_cast<int32_t>(target->pos);
+            const int32_t dx = (ownerPos & 0xFFFF) - (targetPos & 0xFFFF);
+            const int32_t dy = (ownerPos >> 16) - (targetPos >> 16);
+            const int32_t dist = static_cast<int32_t>(game::map::HexDistance(dx, dy));
+            if (dist > 9) {
+                /* 0x47C010 (thiscall, owner then the target position; ret 8), then the virtual slot 1 with the owner */
+                reinterpret_cast<void (CC_THISCALL *)(void *, void *, uint32_t)>(static_cast<uintptr_t>(0x0047C010))(
+                    static_cast<void *>(this), static_cast<void *>(owner), static_cast<uint32_t>(targetPos));
+                return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 1))(
+                    static_cast<void *>(this), static_cast<void *>(owner));
+            }
+            /* the nearer target: the virtual slot 2 with the owner */
+            return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 2))(
+                static_cast<void *>(this), static_cast<void *>(owner));
+        }
+    }
+    /* no target with the flag: the virtual slot 4 with the owner */
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, void *)>(VFUNC(static_cast<void *>(this), 4))(
+        static_cast<void *>(this), static_cast<void *>(owner));
+}
+
+uint32_t CC_THISCALL S4R_CCatapultMixin_Callback7(game::simulation::CCatapultMixin *self, game::simulation::CVehicle *owner)
+{
+    const uint32_t result = self->Callback7(owner);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
 /* 0x47B630 (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CCatapultMixin_TargetFilter(game::simulation::ObjectBase *entry, uint32_t value)
 {
@@ -382,7 +420,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             return CallSlot2(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ownerPtr)));
         if (kind == 1)
             return Callback1(owner);
-        return reinterpret_cast<StepOneArgFn>(static_cast<uintptr_t>(0x0047BB80))(self, ownerPtr);
+        return Callback7(owner);
     };
 
     if ((flags & 2u) != 0) {

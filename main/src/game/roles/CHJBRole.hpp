@@ -22,7 +22,9 @@ public:
     uint8_t  state;     /* +4: the job state; 0x1B is checked by slot 7 (meaning not known) */
     uint8_t  pad05[0x12 - 0x05];
     uint16_t word12;    /* +0x12: the id of the object whose health Slot17 reads (ISettlerRole::settlerId is at the same offset) */
-    uint8_t  pad14[0x38 - 0x14];
+    uint8_t  pad14[0x30 - 0x14];
+    uintptr_t vtable30; /* +0x30: the vptr of the second base (0x5C7674; the squad leader's second vtable) */
+    uint8_t  pad34[0x38 - 0x34];
     uint8_t  mode38;    /* +0x38: the mode byte of the second base at +0x30 (its +0x08); slot 7 tests it for 0 */
     uint8_t  pad39[0x50 - 0x39];
     uint32_t field50;   /* +0x50: a pending job pointer; slot 7 clears it and runs slot 10 when it is set */
@@ -36,6 +38,10 @@ public:
        leader's dump, by address) on this object, then ' ' 1 ' ' and the dwords +0x74, +0x78 and +0x7C (unsigned), each
        as ' ' value ' '. */
     void Dump(msvc6::OStream &stream);
+    /* 0x44E550 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CSquadLeaderRole::Load (0x45D1A0) runs
+       on this, under the unwind action CSquadLeaderRole::DestructorBody (0x44E530); then the vtable 0x5C768C at +0 and 0x5C7674 at +0x30,
+       the version (must be 1; else the invalid-map exception) and the three dwords field74, field78 and field7C. */
+    CHJBRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x44E690 (thiscall, one argument: the settler; ret 4): the entry of the vtable 0x5C768C at slot 3 (by the vtable window of
        findptr; the header's older slot numbers are not checked). When the settler is not null, 0x45B710 runs on this with the
@@ -100,6 +106,7 @@ static_assert(offsetof(CHJBRole, field7C) == 0x7C, "field7C");
 
 /* the hook entries (thiscall) */
 CHJBRole *CC_THISCALL S4R_CHJBRole_Construct(CHJBRole *self); /* 0x44E450 */
+CHJBRole *CC_THISCALL S4R_CHJBRole_ConstructForLoad(CHJBRole *self, void *stream); /* 0x44E550 (thiscall, ret 4) */
 void CC_THISCALL S4R_CHJBRole_Dump(CHJBRole *self, void *stream); /* 0x44E600 */
 void CC_THISCALL S4R_CHJBRole_Slot3(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E690 */
 uint32_t CC_THISCALL S4R_CHJBRole_Slot7(CHJBRole *self, game::simulation::ObjectBase *settler); /* 0x44E6D0 */

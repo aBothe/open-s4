@@ -11,6 +11,8 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "s4.h"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 #include "game/GoalFinder.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
@@ -436,4 +438,35 @@ CC_THISCALL void S4R_CMushroomFarmerRole_Dump(game::roles::settlers::CMushroomFa
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4505C0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor (see CMushroomFarmerRole.hpp). The base
+   load ISettlerRole::Load runs first; its unwind action is ISettlerRole::SetVtableOnly (0x444C30). */
+game::roles::settlers::CMushroomFarmerRole *game::roles::settlers::CMushroomFarmerRole::ConstructForLoad(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+
+    msvc6::UnwindGuard onThrow([this] { ISettlerRole::SetVtableOnly(); });
+    vtable = (void *)0x005C7B54;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version == 1) {
+        dword2C = 0;
+    } else if (version == 2) {
+        unsigned value = 0;
+        stream >> (&value);
+        dword2C = static_cast<int32_t>(value);
+    } else {
+        game::persistence::ThrowInvalidEntityVersion();
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_ConstructForLoad(game::roles::settlers::CMushroomFarmerRole *self, void *stream)
+{
+    game::roles::settlers::CMushroomFarmerRole *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }

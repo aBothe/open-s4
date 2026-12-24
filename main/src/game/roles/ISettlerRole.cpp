@@ -133,8 +133,6 @@ game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
         obj, 0, game::RttiTypes::CPersistence() /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1));
 }
 
-namespace {
-
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
    is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original kept: the buffer is not
    bounded (a longer token writes past it), and at the end of the stream the second loop never finds a space. */
@@ -156,7 +154,6 @@ float ReadFloatToken(msvc6::IStream &stream)
     }
     return (float)crt_atof(buf);
 }
-} /* namespace */
 
 /* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role. Stores the vtable 0x5C67A8, then
    reads the version (a dword): 0 is thrown at once. The fields follow: the bytes +0x04..+0x07, the word +0x08, the bytes
