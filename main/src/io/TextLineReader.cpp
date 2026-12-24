@@ -236,10 +236,30 @@ bool TextLineReader::IsSymbolChar(uint8_t c)
     return false;
 }
 
-/* the error function 0x58AA20 (thiscall, one argument: the code): it throws the parse error and does not return */
-static void RaiseParseError(TextLineReader *self, int code)
+/* 0x58AA20 (thiscall, one argument: the code; ret 4; never returns): the parse error object of the original is 16 bytes at
+ * the bottom of the frame: vptr 0x604CD8 (stored last by its constructor 0x58DFA0, after the base's 0x604CDC), the code, this->line
+ * (+0x10) and this->column (+0x14). It is thrown with _CxxThrowException (0x5B0280, stdcall) and the throw info 0x61CB30. */
+void TextLineReader::RaiseError(int code)
 {
-    ((void (CC_THISCALL *)(void *, int))0x0058AA20u)(self, code);
+    struct ParseError {
+        uint32_t vptr;      /* +0x00: 0x604CD8 */
+        uint32_t code;      /* +0x04 */
+        uint32_t line;      /* +0x08: the reader's line */
+        uint32_t column;    /* +0x0C: the reader's column */
+    };
+    ParseError error;
+    error.vptr = 0x00604CD8u;
+    error.code = static_cast<uint32_t>(code);
+    error.line = this->line;
+    error.column = this->column;
+    ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&error, reinterpret_cast<const void *>(0x0061CB30u));
+}
+
+/* the thunk of 0x58AA20: the original calling convention (thiscall, one argument, ret 4) */
+void CC_THISCALL S4R_TextLineReader_RaiseError(TextLineReader *self, int code)
+{
+    self->RaiseError(code);
+    __builtin_trap();   /* never reached: as in the original, the call does not return and there is no ret */
 }
 
 /*
@@ -271,7 +291,7 @@ void *TextLineReader::BuildFromReader(TextLineReader *reader)
     S4R_TextLineReader_ReadRepeated(esi, reader);
 
     if (reader->NextChar() != 0)
-        RaiseParseError(reader, 0x2B);
+        reader->RaiseError(0x2B);
     return esi;
 }
 
@@ -295,9 +315,9 @@ bool TextLineReader::ReadQuoted(TextLineReader *self)
             return true;
         }
         if (c == 0) {
-            RaiseParseError(self, 1);
+            self->RaiseError(1);
         } else if (c != 0x09 && c != 0x0A && c != 0x0D && static_cast<int8_t>(c) < 0x20) {
-            RaiseParseError(self, 2);
+            self->RaiseError(2);
         }
     }
 }
@@ -322,9 +342,9 @@ bool TextLineReader::ReadQuotedSymbols(TextLineReader *self)
             return true;
         }
         if (c == 0) {
-            RaiseParseError(self, 1);
+            self->RaiseError(1);
         } else if (!IsSymbolChar(c)) {
-            RaiseParseError(self, 0x1C);
+            self->RaiseError(0x1C);
         }
     }
 }
@@ -342,7 +362,7 @@ bool TextLineReader::ReadExternalId(TextLineReader *self)
 {
     if (self->MatchKeyword("SYSTEM")) {
         if (!self->SkipBlanks() || !ReadQuoted(self)) {
-            RaiseParseError(self, 0x29);
+            self->RaiseError(0x29);
         }
         return true;
     }
@@ -350,7 +370,7 @@ bool TextLineReader::ReadExternalId(TextLineReader *self)
         return false;
     }
     if (!self->SkipBlanks() || !ReadQuotedSymbols(self) || !self->SkipBlanks() || !ReadQuoted(self)) {
-        RaiseParseError(self, 0x29);
+        self->RaiseError(0x29);
     }
     return true;
 }
@@ -367,7 +387,7 @@ bool TextLineReader::ReadPublicId(TextLineReader *self)
         return false;
     }
     if (!self->SkipBlanks() || !ReadQuotedSymbols(self)) {
-        RaiseParseError(self, 0x2A);
+        self->RaiseError(0x2A);
     }
     return true;
 }
@@ -548,9 +568,7 @@ bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self)
 uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint8_t *out)
 {
     using Keyword = uint32_t (CC_THISCALL *)(void *, const char *);
-    using Raise = void (CC_THISCALL *)(void *, uint32_t);
     const auto matchKeyword = reinterpret_cast<Keyword>(0x0058AD30u);
-    const auto raise = reinterpret_cast<Raise>(0x0058AA20u);
 
     const uint32_t hasKeyword = matchKeyword(self, "standalone");
     if ((hasKeyword & 0xFFu) == 0) {
@@ -558,17 +576,17 @@ uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint
     }
     const uint8_t quote = self->NextChar();
     if (quote != '\'' && quote != '"') {
-        raise(self, 0x15u);
+        self->RaiseError(0x15);
     }
     if (self->MatchKeyword("yes")) {
         *out = 1;
     } else if (self->MatchKeyword("no")) {
         *out = 0;
     } else {
-        raise(self, 0x16u);
+        self->RaiseError(0x16);
     }
     if (self->NextChar() != quote) {
-        raise(self, 0x16u);
+        self->RaiseError(0x16);
     }
     return 1u;
 }

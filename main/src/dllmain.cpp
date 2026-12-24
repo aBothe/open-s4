@@ -6168,6 +6168,18 @@ static const hooks::Hook kHooks[] = {
     {0x00575080, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CGameHost_SendLobbyPing, "game::net::CGameHost::SendLobbyPing (0x575080; thiscall; plain ret)"},
     {0x0058B000, {0x6A, 0xFF, 0x68, 0xC3, 0xF3}, (void *)S4R_TextLineReader_BuildFromReader, "io::TextLineReader::BuildFromReader (0x58B000; cdecl; ret 0)"},
     {0x0059B460, {0x51, 0x56, 0x57, 0x8B, 0xF1}, (void *)util::S4R_RegistryHolder_ClearVector, "util::RegistryHolder::ClearVector (0x59B460; thiscall; ret 0)"},
+    /* wave: seventeenth wave */
+    {0x00476EF0, {0x8B, 0x41, 0x2C, 0xC3, 0x90}, (void *)S4R_DequeRecordCount, "msvc6::DequeRecord::Count (0x476EF0; thiscall; ret 0)"},
+    {0x00476F90, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_DequeRecordFreeBlock, "msvc6::DequeRecord::FreeBlock (0x476F90; stdcall; ret 8)"},
+    {0x00478AD0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DequeIteratorCopy, "msvc6::DequeIterator::CopyFrom (0x478AD0; thiscall; ret 4)"},
+    {0x00478AF0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_DequeIteratorCopyRange, "msvc6::DequeIterator::CopyRange (0x478AF0; cdecl; plain ret; result pointer in eax)"},
+    {0x004E3290, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_CpuProbe_TscSpeed, "CpuProbe::TscSpeed (0x4E3290; cdecl; ret 0; eax = out)"},
+    {0x004E3590, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CpuProbe_CmosSpeed, "CpuProbe::CmosSpeed (0x4E3590; cdecl; ret 0; eax = out)"},
+    {0x004FE9A0, {0x6A, 0xFF, 0x68, 0xC1, 0xA2}, (void *)S4R_CAIDarkTribe_Construct_4FE9A0, "game::ai::darktribe::CAIDarkTribe::Construct (0x4FE9A0; thiscall; ret 4; returns this)"},
+    {0x005011E0, {0x81, 0xEC, 0xE8, 0x00, 0x00}, (void *)S4R_CAIDarkTribe_NoObjectNear_5011E0, "game::ai::darktribe::CAIDarkTribe::NoObjectNear (0x5011E0; stdcall; ret 0xC; returns bool)"},
+    {0x00504630, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgent_SetOwner, "game::ai::agents::CAIAgent::SetOwner (0x504630; thiscall; ret 4)"},
+    {0x00510130, {0x6A, 0xFF, 0x68, 0xBB, 0xA7}, (void *)S4R_CAISectorAI_Construct, "game::ai::sectors::CAISectorAI::Construct (0x510130; thiscall; ret 4; returns this)"},
+    {0x0058AA20, {0x8B, 0x41, 0x14, 0x8B, 0x49}, (void *)S4R_TextLineReader_RaiseError, "io::TextLineReader::RaiseError (0x58AA20; thiscall; ret 4; never returns)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -73,6 +73,17 @@ template <class T> struct DequeIterator {
         node = nullptr;
     }
 
+    /* 0x478AD0 (copy of an iterator from a pointer; thiscall, one stack argument; ret 4; returns this): the four words of
+       *src are copied to this, in the order blockFirst, blockEnd, cur, node. */
+    DequeIterator *CopyFrom(const DequeIterator *src)
+    {
+        blockFirst = src->blockFirst;
+        blockEnd = src->blockEnd;
+        cur = src->cur;
+        node = src->node;
+        return this;
+    }
+
     /* 0x477D70 (operator++): the next element; at the end of the block the next block's first element */
     void Increment()
     {
@@ -131,6 +142,59 @@ template <class T> struct DequeRecord {
     {
         return (int)(b.node - a.node) * DequeIterator<T>::BlockElems + (int)(b.cur - b.blockFirst)
              - (int)(a.cur - a.blockFirst);
+    }
+
+    /* 0x478AF0 (cdecl; the result pointer, then first, last and dst passed by value as four words each, blockFirst, blockEnd,
+       cur, node; plain ret; returns the result pointer in eax): copies the elements from first.cur up to last.cur into dst,
+       advancing dst's cursor and its block (the dst slot moves to the next block when its cursor reaches the block end, the
+       source slot likewise). When first.cur equals last.cur nothing is copied and result is dst. blockFirst of first and of
+       last are not read. */
+    static DequeIterator<T> *CopyRange(DequeIterator<T> *result, DequeIterator<T> first, DequeIterator<T> last,
+                                       DequeIterator<T> dst)
+    {
+        T *dstFirst = dst.blockFirst;
+        T *dstEnd = dst.blockEnd;
+        T *dstCur = dst.cur;
+        T **dstNode = dst.node;
+        if (first.cur != last.cur) {
+            T *srcEnd = first.blockEnd;
+            T **srcNode = first.node;
+            T *srcCur = first.cur;
+            do {
+                *dstCur = *srcCur;
+                dstCur += 1;
+                if (dstCur == dstEnd) {
+                    dstNode += 1;
+                    dstFirst = *dstNode;
+                    dstCur = dstFirst;
+                    dstEnd = dstFirst + DequeIterator<T>::BlockElems;
+                }
+                srcCur += 1;
+                if (srcCur == srcEnd) {
+                    srcNode += 1;
+                    srcCur = *srcNode;
+                    srcEnd = srcCur + DequeIterator<T>::BlockElems;
+                }
+            } while (srcCur != last.cur);
+        }
+        result->blockFirst = dstFirst;
+        result->blockEnd = dstEnd;
+        result->cur = dstCur;
+        result->node = dstNode;
+        return result;
+    }
+
+    /* 0x476EF0 (thiscall, no arguments; ret 0): the element count, the word at +0x2C (the original returns it in eax). */
+    uint32_t Count() const
+    {
+        return count;
+    }
+
+    /* 0x476F90 (stdcall, two stack arguments; ret 8; no this): operator delete of the first argument (the game's allocator,
+       0x5AFEF6); the second argument is popped and not read. */
+    static void FreeBlock(void *block, uint32_t /* unused */)
+    {
+        DequeFree(block);
     }
 
     /* 0x477F00 (_Buyfront, thiscall, no arguments; ret 0): a new block in front; begin.cur is left one past the place of the
@@ -342,6 +406,14 @@ static_assert(offsetof(DequeRecord<uint16_t>, count) == 0x2C, "DequeRecord::coun
 
 /* the hook entries of the deque steps (uint16_t elements, the list records of the object manager and the eco sectors) */
 void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self);
+msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeIteratorCopy(msvc6::DequeIterator<uint16_t> *self,
+                                                                  const msvc6::DequeIterator<uint16_t> *src); /* 0x478AD0 (ret 4) */
+msvc6::DequeIterator<uint16_t> *CC_CDECL S4R_DequeIteratorCopyRange(msvc6::DequeIterator<uint16_t> *result,
+                                                                    msvc6::DequeIterator<uint16_t> first,
+                                                                    msvc6::DequeIterator<uint16_t> last,
+                                                                    msvc6::DequeIterator<uint16_t> dst); /* 0x478AF0 (cdecl, ret 0) */
+uint32_t CC_THISCALL S4R_DequeRecordCount(const msvc6::DequeRecord<uint16_t> *self); /* 0x476EF0 (ret 0) */
+void CC_STDCALL S4R_DequeRecordFreeBlock(void *block, uint32_t unused); /* 0x476F90 (stdcall, ret 8) */
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self);
 msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);

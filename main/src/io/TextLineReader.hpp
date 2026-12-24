@@ -98,6 +98,11 @@ struct TextLineReader {
      * PUBLIC, then SkipBlanks and a quoted symbol (ReadQuotedSymbols); a failed step raises error 0x2A (through 0x58AA20).
      * Returns false when PUBLIC does not match. */
     static bool ReadPublicId(TextLineReader *self);
+
+    /* 0x58AA20 (thiscall, one argument: the error code; ret 4; never returns): the parse error object is built on the stack
+     * (16 bytes: the vptr 0x604CD8, the code, this->line and this->column, the base constructor 0x594060 is not needed as its
+     * vptr store is overwritten) and thrown with _CxxThrowException (0x5B0280, info 0x61CB30). */
+    void RaiseError(int code);
 };
 
 static_assert(offsetof(TextLineReader, start) == 0x04, "start");
@@ -106,6 +111,9 @@ static_assert(offsetof(TextLineReader, end) == 0x0C, "end");
 static_assert(offsetof(TextLineReader, line) == 0x10, "line");
 static_assert(offsetof(TextLineReader, column) == 0x14, "column");
 static_assert(offsetof(TextLineReader, savedColumn) == 0x18, "savedColumn");
+
+/* the thunk of 0x58AA20 (RaiseError): thiscall, one argument (the error code), ret 4; never returns */
+void CC_THISCALL S4R_TextLineReader_RaiseError(TextLineReader *self, int code);
 
 /* the thunk of 0x58AAB0: the character comes back in al */
 uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self);

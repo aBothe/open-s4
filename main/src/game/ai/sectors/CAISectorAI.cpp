@@ -333,6 +333,39 @@ void CC_THISCALL S4R_CAISectorAI_ResolvePosition(CAISectorAI *self)
     S4R_NO_TAIL_JUMP();
 }
 
+namespace game::ai::sectors {
+
+/* 0x510130: the base constructor (thiscall, one stack argument; ret 4; returns this) */
+CAISectorAI *CAISectorAI::Construct(uint8_t *secondary)
+{
+    vptr = 0x005F7090u;
+    player = secondary;
+    events.Construct();
+    group.Construct(PlayerIndex());
+    vptr = 0x005F7060u;
+    for (taskforce::CAITaskForce *&item : items)
+        item = nullptr;
+    word0E8 = 0;
+    startX = 0;
+    startY = 0;
+    key0F4 = 0;
+    posX = 0;
+    posY = 0;
+    cell = 0;
+    sectorNumber = 0;
+    return this;
+}
+
+} /* namespace game::ai::sectors */
+
+/* 0x510130: thunk to CAISectorAI::Construct (thiscall, one stack argument; ret 4; returns this) */
+CAISectorAI *CC_THISCALL S4R_CAISectorAI_Construct(CAISectorAI *self, uint8_t *secondary)
+{
+    CAISectorAI *const result = self->Construct(secondary);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x5104F0: thunk to CAISectorAI::DtorBody (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_CAISectorAI_DtorBody(CAISectorAI *self)
 {

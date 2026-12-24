@@ -2,7 +2,7 @@
  * @file SystemInfo.cpp
  * @brief -
  * @details
- *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the CPU speed (0x4E30E0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. The CPU type (0x4E34C0) and the timing loop (0x4E31B0) are CpuProbe::CpuType and CpuProbe::SpeedLoop (CpuProbe.cpp). Still original: the timing helpers 0x4E3290, 0x4E3590 and 0x4E3910 (the CPU flag probes are rebuilt in CpuProbe.cpp)
+ *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the CPU speed (0x4E30E0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. The CPU type (0x4E34C0) and the timing loop (0x4E31B0) are CpuProbe::CpuType and CpuProbe::SpeedLoop (CpuProbe.cpp). The TSC and CMOS timing helpers 0x4E3290 and 0x4E3590 are CpuProbe::TscSpeed and CpuProbe::CmosSpeed. Still original: the CMOS seconds read 0x4E3910 (the CPU flag probes are rebuilt in CpuProbe.cpp)
  */
 
 /*
@@ -153,9 +153,9 @@ uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms)
     uint32_t *r;
     if ((features & 0x10) && !inRange) {
         if (ms == 0)
-            r = ((uint32_t *(CC_CDECL *)(uint32_t *))0x004E3290)(local);
+            r = CpuProbe::TscSpeed(local);      /* 0x4e3290 */
         else
-            r = ((uint32_t *(CC_CDECL *)(uint32_t *))0x004E3590)(local);
+            r = CpuProbe::CmosSpeed(local);     /* 0x4e3590 */
     } else if ((uint16_t)cpuType >= 3) {
         /* 0x4e31b0 (CpuProbe::SpeedLoop, cdecl; out, period; ret 0): the timing loop, returns its out pointer */
         r = CpuProbe::SpeedLoop(local, period);

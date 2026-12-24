@@ -35,6 +35,9 @@ public:
     void Virtual2(uint32_t arg);             /* 0x501B50 (slot 2, ret 4, no-op) */
     void Load(io::stream::CMemStream &stream);                 /* 0x503110 (slot 3, ret 8) */
     void Save(io::stream::CMemStream &stream);                 /* 0x503160 (slot 4, ret 8) */
+    /* 0x504630 (thiscall, one stack argument; ret 4): stores the owner pointer in the dword right after the base (the owner of
+       the derived agents is at +0x24, and the base is 0x24 bytes). Used by RegisterAgent of the sector AIs. */
+    void SetOwner(void *owner);
 };
 }
 
@@ -54,5 +57,6 @@ void CC_THISCALL S4R_CAIAgent_DtorBody(game::ai::agents::CAIAgent *self);       
 void CC_THISCALL S4R_CAIAgent_Virtual2(game::ai::agents::CAIAgent *self, uint32_t arg);    /* 0x501B50 (slot 2, ret 4, no-op) */
 void CC_STDCALL S4R_CAIAgent_Load(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503110 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgent_Save(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503160 (slot 4, ret 8) */
+void CC_THISCALL S4R_CAIAgent_SetOwner(game::ai::agents::CAIAgent *self, void *owner);                       /* 0x504630 (thiscall, ret 4) */
 
 #endif

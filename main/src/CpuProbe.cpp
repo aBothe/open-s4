@@ -299,6 +299,188 @@ uint32_t *CpuProbe::SpeedLoop(uint32_t *out, uint32_t period)
     return out;
 }
 
+namespace {
+
+/* RDTSC, the low dword only (the timing loops of TscSpeed read it inline, as the original does) */
+inline uint32_t ReadTscLow()
+{
+    uint32_t low;
+    uint32_t high;
+    __asm__ __volatile__("rdtsc" : "=a"(low), "=d"(high));
+    return low;
+}
+
+/* the test of the CMOS loops of CmosSpeed: 0 while the seconds (cur) are the same as the reference (ref); signed compare,
+ * and a wrap from 59 to 0 counts as ten steps */
+uint32_t CmosStep(uint32_t cur, uint32_t ref)
+{
+    const int32_t c = static_cast<int32_t>(cur);
+    const int32_t r = static_cast<int32_t>(ref);
+    if (c >= r)
+        return (c - r > 0) ? 1u : 0u;      /* setg al */
+    return static_cast<uint32_t>(c - r + 10);
+}
+
+/* |3 * value - sum| > 3 (signed), the test of the convergence in TscSpeed */
+bool FarFromThird(uint32_t value, uint32_t sum)
+{
+    const int32_t d = static_cast<int32_t>(3u * value - sum);
+    const int32_t m = d >> 31;
+    const int32_t a = (d ^ m) - m;         /* cdq; xor; sub: the absolute value */
+    return a > 3;
+}
+
+} // namespace
+
+/* 0x4E3290: the TSC speed measurement (see CpuProbe.hpp). The rounds run the original's instructions in order: a counter read,
+ * the thread priority raised to time-critical for the rounds and restored after them, the waits (QueryPerformanceCounter with
+ * an RDTSC after each read) and the 64-bit scaling with the magic divisor 0xCCCCCCCD * freq >> 35. */
+uint32_t *CpuProbe::TscSpeed(uint32_t *out)
+{
+    LARGE_INTEGER freq;
+    if (!QueryPerformanceFrequency(&freq)) {
+        out[0] = 0;
+        out[1] = 0;
+        out[2] = 0;
+        out[3] = 0;
+        return out;
+    }
+    const uint32_t f = freq.LowPart;
+    const HANDLE thread = GetCurrentThread();
+
+    uint32_t sumTsc = 0;        /* [ebp-0xc]: the TSC deltas, summed over the rounds */
+    uint32_t sumTicks = 0;      /* [ebp-0x10]: the scaled counter ticks, summed over the rounds */
+    uint32_t carryEdi = 0;      /* edi entering a round: the retry path sets it to the previous rounded ratio */
+    uint32_t lastRounded = 0;   /* ebx: the rounded ratio of the last round */
+    uint32_t counter = 0;       /* [ebp-4]: the rounds started */
+
+    for (;;) {
+        ++counter;
+        const uint32_t histEdi = carryEdi;      /* [ebp-0x14] */
+        const uint32_t histEbx = lastRounded;   /* [ebp-8] */
+
+        LARGE_INTEGER t0;
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&t0);
+        const int prio = GetThreadPriority(thread);
+        if (prio != 0x7fffffff)
+            SetThreadPriority(thread, 15);      /* THREAD_PRIORITY_TIME_CRITICAL */
+
+        uint32_t tscA;
+        do {
+            QueryPerformanceCounter(&now);
+            tscA = ReadTscLow();
+        } while (now.LowPart - t0.LowPart < 50u);
+
+        t0.LowPart = now.LowPart;
+        uint32_t tscB;
+        do {
+            QueryPerformanceCounter(&now);
+            tscB = ReadTscLow();
+        } while (now.LowPart - t0.LowPart < 1000u);
+
+        if (prio != 0x7fffffff)
+            SetThreadPriority(thread, prio);
+
+        const uint32_t dTsc = tscB - tscA;                                   /* esi */
+        const uint32_t d = 100000u * now.LowPart - 100000u * t0.LowPart;     /* edi before the divide */
+        const uint32_t divisor = static_cast<uint32_t>((0xCCCCCCCDull * f) >> 32) >> 3;
+        const uint32_t ticks = d / divisor;                                  /* edi: the counter ticks */
+        sumTicks += ticks;
+        sumTsc += dTsc;
+
+        const uint32_t ticksRounded = (ticks % f > (f >> 1)) ? ticks + 1 : ticks;   /* edi after the rounding */
+        uint32_t rounded = dTsc / ticksRounded;                              /* ebx */
+        if (dTsc % ticksRounded > (ticksRounded >> 1))
+            rounded += 1;
+        lastRounded = rounded;
+
+        const uint32_t sum = histEdi + histEbx + rounded;                    /* ecx */
+        bool retry;
+        if (counter < 3)
+            retry = true;
+        else if (counter >= 20)
+            retry = false;
+        else
+            retry = FarFromThird(rounded, sum) || FarFromThird(histEbx, sum) || FarFromThird(histEdi, sum);
+        if (!retry)
+            break;
+        carryEdi = histEbx;                                                  /* mov edi, [ebp-8] */
+    }
+
+    /* the result: the quotient of the sums, and that quotient rounded by its tenths */
+    const uint32_t tsc = sumTsc;
+    const uint32_t ticksSum = sumTicks;
+    uint32_t tenths = (10u * tsc) / ticksSum;                                /* ecx */
+    const uint32_t hundreds = (100u * tsc) / ticksSum;                       /* eax after the divide */
+    const uint32_t fraction = hundreds - 10u * tenths;
+    if (fraction >= 6)
+        tenths += 1;
+    const uint32_t quotient = tsc / ticksSum;                                /* eax */
+    uint32_t quotientRounded = quotient;                                     /* edx */
+    if (tenths - 10u * quotient >= 6)
+        quotientRounded = quotient + 1;
+
+    out[0] = tsc;
+    out[1] = ticksSum;
+    out[2] = quotient;
+    out[3] = quotientRounded;
+    return out;
+}
+
+/* 0x4E3590: the CMOS seconds measurement (see CpuProbe.hpp). Thread priority raised by one for the measurement, restored after
+ * it. The result: n = TSC(second change) - TSC(first change), out[1] = 1000000 * (s2 - s1), out[2] = n / 1000000 (the MHz: magic
+ * 0x431BDE83 with shift 18) and out[3] that rounded by the tenths of n / 100000 (magic 0x4F8B588F, a shift of 16 after the
+ * (n - h) / 2 + h step). */
+uint32_t *CpuProbe::CmosSpeed(uint32_t *out)
+{
+    const HANDLE thread = GetCurrentThread();
+    const int prio = GetThreadPriority(thread);
+    if (prio != 0x7fffffff)
+        SetThreadPriority(thread, prio + 1);
+
+    /* 0x4E3910 reads the CMOS seconds (port 0x70 index 0, then port 0x71); cdecl, no arguments */
+    typedef uint32_t(CC_CDECL * CmosSecondsFn)();
+    const CmosSecondsFn readSeconds = reinterpret_cast<CmosSecondsFn>(0x004E3910);
+
+    const uint32_t s0 = readSeconds();
+    uint32_t s1;
+    do {
+        s1 = readSeconds();
+    } while (CmosStep(s1, s0) == 0);
+
+    uint32_t aHigh;
+    uint32_t aLow;
+    ReadTimestamp(&aHigh, &aLow);
+
+    uint32_t s2;
+    do {
+        s2 = readSeconds();
+    } while (CmosStep(s2, s1) == 0);
+
+    uint32_t bHigh;
+    uint32_t bLow;
+    ReadTimestamp(&bHigh, &bLow);
+
+    if (prio != 0x7fffffff)
+        SetThreadPriority(thread, prio);
+
+    const uint32_t n = bLow - aLow;                                          /* the low dword of the 64-bit difference */
+    const uint32_t h1 = static_cast<uint32_t>((static_cast<uint64_t>(n) * 0x4F8B588Fu) >> 32);
+    const uint32_t a = ((n - h1) >> 1) + h1;                                 /* ecx */
+    const uint32_t h2 = static_cast<uint32_t>((static_cast<uint64_t>(n) * 0x431BDE83u) >> 32);
+    const uint32_t quotient = h2 >> 18;                                      /* ebp */
+    uint32_t quotientRounded = quotient;                                     /* edx */
+    if (((a >> 16) - 10u * quotient) >= 6u)
+        quotientRounded = quotient + 1;
+
+    out[0] = n;
+    out[1] = 1000000u * s2 - 1000000u * s1;
+    out[2] = quotient;
+    out[3] = quotientRounded;
+    return out;
+}
+
 /* hook thunks of CpuType and SpeedLoop: the original calling conventions (cdecl, ret 0) */
 uint32_t CC_CDECL S4R_CpuProbe_CpuType()
 {
@@ -310,6 +492,20 @@ uint32_t CC_CDECL S4R_CpuProbe_CpuType()
 uint32_t *CC_CDECL S4R_CpuProbe_SpeedLoop(uint32_t *out, uint32_t period)
 {
     uint32_t *const r = CpuProbe::SpeedLoop(out, period);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t *CC_CDECL S4R_CpuProbe_TscSpeed(uint32_t *out)
+{
+    uint32_t *const r = CpuProbe::TscSpeed(out);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t *CC_CDECL S4R_CpuProbe_CmosSpeed(uint32_t *out)
+{
+    uint32_t *const r = CpuProbe::CmosSpeed(out);
     S4R_NO_TAIL_JUMP();
     return r;
 }

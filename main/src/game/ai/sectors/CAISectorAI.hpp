@@ -75,6 +75,10 @@ public:
      * out[8] and out[9]; then the object's record gets the game tick as its stamp and its info (kind 0) gets the same two values
      * and the third one. */
     game::ai::entities::CAIEntityInfoEx *FillDefenceRecord(uint32_t id, uint32_t *out);
+    /* 0x510130 (thiscall, one stack argument: the secondary base pointer, kept as player; ret 4; returns this): the base constructor.
+       The vptr 0x5F7090, then the player, the event queue (0x509C10), the task force group with the player's index at +0xC (0x514C90),
+       the vptr 0x5F7060, the fifteen items and the 0x20-byte block at +0xE8 zeroed. The original's exception frame is not kept. */
+    CAISectorAI *Construct(uint8_t *secondary);
     /* 0x5090F0 (cdecl, four stack arguments: player, x, y, out; plain ret; defined in CAISectorAI_DefenceRecord.cpp): TallyBlocks.
        Fills out[0..7] from the block of (x, y) (16 cells square) and its two rings of blocks: out[0..3] for the player's bit,
        out[4..7] for the enemies' mask. Returns out[4] * 16 + out[5] (no caller reads it). The name is a guess. */
@@ -130,6 +134,7 @@ uint32_t CC_THISCALL S4R_CAISectorAI_TakeNode(game::ai::sectors::CAISectorAI *se
 void CC_THISCALL S4R_CAISectorAI_AssignToNode(game::ai::sectors::CAISectorAI *self, void *node, uint32_t pos, uint32_t kind, int32_t count); /* 0x510D90 (thiscall, ret 0x10) */
 bool CC_THISCALL S4R_CAISectorAI_FindAssignPosition(game::ai::sectors::CAISectorAI *self, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4); /* 0x511B50 (thiscall, ret 0x10) */
 game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAISectorAI_FillDefenceRecord(game::ai::sectors::CAISectorAI *self, uint32_t id, uint32_t *out); /* 0x510800 (thiscall, ret 8) */
+game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_Construct(game::ai::sectors::CAISectorAI *self, uint8_t *secondary); /* 0x510130 (thiscall, ret 4) */
 uint32_t CC_CDECL S4R_CAISectorAI_TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_t *out); /* 0x5090F0 (cdecl) */
 
 #endif

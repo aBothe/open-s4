@@ -53,6 +53,9 @@
 #include "game/CGameClock.hpp"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/map/BlockList.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/objects/CBuilding.hpp"
 
 using game::ai::darktribe::CAIDarkTribe;
 
@@ -160,7 +163,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
                     void *const finder = GAME_VAR(void *, 0x0064F0C0);
                     if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(finder, 5))(
                             finder, *reinterpret_cast<const int32_t *>(&player), x, y) != 0) {
-                        if (((uint8_t(CC_STDCALL *)(void *, int32_t, int32_t))0x005011E0u)(this, x, y) != 0)
+                        if (NoObjectNear(x, y))
                             return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
                     }
                 }
@@ -1278,15 +1281,89 @@ void CC_THISCALL S4R_CAIDarkTribe_EraseCell_500EA0(void *cellsVector, uint32_t i
 
 namespace game::ai::darktribe {
 
+/* 0x5011E0 (stdcall, three stack arguments: the object (not read), x, y; ret 0xC; returns bool). BlockList::Collect (0x51C3E0)
+   gives the blocks around (x, y) with radius 22. For each block the first object id is the word at 0x9A4698 + 20 * (by * 64 + bx)
+   (zero: none), and the next id of an object is its nextId (+0x1E). The object's packed position at +0x4C (low word x, high word y,
+   both signed in the high word) gives the distance from (x, y): when dx and dy have different signs it is |dx| + |dy|, else the
+   larger of |dx| and |dy|. A distance of 22 or less returns false; no such object gives true. */
+bool CAIDarkTribe::NoObjectNear(int32_t x, int32_t y)
+{
+    game::map::BlockList list;
+    list.Collect(x, y, 22);
+    const int32_t count = static_cast<int32_t>(list.count);
+    for (int32_t k = 0; k < count; ++k) {
+        const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
+        uint32_t id = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(0x009A4698u + 20u * static_cast<uint32_t>(sector)));
+        while (id != 0) {
+            const game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+            const uint32_t packed = static_cast<uint32_t>(static_cast<const game::simulation::CBuilding *>(obj)->point4C);
+            const int32_t dx = static_cast<int32_t>(packed & 0xFFFFu) - x;
+            const int32_t dy = (static_cast<int32_t>(packed) >> 16) - y;
+            const int32_t ax = dx < 0 ? -dx : dx;
+            const int32_t ay = dy < 0 ? -dy : dy;
+            const int32_t dist = ((dx ^ dy) < 0) ? ax + ay : (ax < ay ? ay : ax);
+            if (dist <= 22)
+                return false;
+            id = obj->nextId;
+        }
+    }
+    return true;
+}
+
+/* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor. The vptr 0x5F57B0
+   first; records, blocks and block counts get the player's byte as their allocator byte and no storage; the search vector
+   (0x5015F0), the node list (0x501660, which makes its sentinel) and the cell vector (0x4FEAD0) are built by their original
+   constructors, which take the allocator byte by pointer (the search one gets the low byte of the cell words' address, the list
+   one a zero: the allocator bytes are not read). Then the fields from +4 to the cell words are zeroed, the vptr 0x5F5790 is set,
+   the width and height are the map width >> 4, the threshold is 1, the player dword is stored (the
+   object's player byte and the three after it), the object becomes the current one (0x7D2814) and its start (0x4FF6E0, stdcall, the
+   object) runs. The original's exception frame (it destroys the members built so far when a later constructor throws) is not
+   kept. */
+CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
+{
+    const uint8_t playerByte = static_cast<uint8_t>(playerArg);
+    vptr = 0x005F57B0u;
+    records.alloc = playerByte;
+    records.first = nullptr;
+    records.last = nullptr;
+    records.end = nullptr;
+    blocks.alloc = playerByte;
+    blocks.first = nullptr;
+    blocks.last = nullptr;
+    blocks.end = nullptr;
+    blockCounts.alloc = playerByte;
+    blockCounts.first = nullptr;
+    blockCounts.last = nullptr;
+    blockCounts.end = nullptr;
+
+    uint8_t searchAlloc = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(&cellWords[0]));
+    ((void(CC_THISCALL *)(void *, const uint8_t *))0x005015F0u)(&search, &searchAlloc);
+    uint8_t listAlloc = 0;
+    ((void(CC_THISCALL *)(void *, const uint8_t *))0x00501660u)(&list, &listAlloc);
+    ((void(CC_THISCALL *)(void *))0x004FEAD0u)(&cells);
+
+    for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)
+        reinterpret_cast<uint8_t *>(this)[i] = 0;
+
+    vptr = 0x005F5790u;
+    width = game::map::Landscape::Get().Size() >> 4;
+    height = game::map::Landscape::Get().Size() >> 4;
+    threshold = 1;
+    *reinterpret_cast<uint32_t *>(&player) = playerArg;   /* the whole dword: FindBuildCell reads it as one */
+    Current() = this;
+    ((void(CC_STDCALL *)(void *))0x004FF6E0u)(this);
+    return this;
+}
+
 /* 0x501460 (stdcall, one stack argument: the pointer to {player, id}; ret 4; returns the object): the factory. The block of 0x4084
-   bytes (operator new, 0x5B0242, cdecl) gets the constructor 0x4FE9A0 (thiscall, one stack argument: the player, the first dword of
-   the key; ret 4). The constructor returns the block (eax = this), which is the result; a null block gives null. */
+   bytes (operator new, 0x5B0242, cdecl) gets the constructor (Construct, 0x4FE9A0). The constructor returns the block (eax = this),
+   which is the result; a null block gives null. */
 CAIDarkTribe *CAIDarkTribe::Create(const uint32_t *key)
 {
     void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x4084u);
     if (block == nullptr)
         return nullptr;
-    return static_cast<CAIDarkTribe *>(((void *(CC_THISCALL *)(void *, uint32_t))0x004FE9A0u)(block, key[0]));
+    return static_cast<CAIDarkTribe *>(block)->Construct(key[0]);
 }
 
 } /* namespace game::ai::darktribe */
@@ -1295,6 +1372,22 @@ CAIDarkTribe *CAIDarkTribe::Create(const uint32_t *key)
 game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key)
 {
     game::ai::darktribe::CAIDarkTribe *const result = game::ai::darktribe::CAIDarkTribe::Create(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4FE9A0: thunk to CAIDarkTribe::Construct (thiscall, one stack argument: the player; ret 4; returns this) */
+CAIDarkTribe *CC_THISCALL S4R_CAIDarkTribe_Construct_4FE9A0(CAIDarkTribe *self, uint32_t player)
+{
+    CAIDarkTribe *const result = self->Construct(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x5011E0: thunk to CAIDarkTribe::NoObjectNear (stdcall: the object (not read), x, y; ret 0xC; returns bool) */
+bool CC_STDCALL S4R_CAIDarkTribe_NoObjectNear_5011E0(void *self, int32_t x, int32_t y)
+{
+    const bool result = Tribe(self)->NoObjectNear(x, y);
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -33,6 +33,42 @@ void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x478AD0 (thiscall, one stack argument; ret 4): the copy of the iterator at src; the original returns this in eax */
+msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeIteratorCopy(msvc6::DequeIterator<uint16_t> *self,
+                                                                  const msvc6::DequeIterator<uint16_t> *src)
+{
+    msvc6::DequeIterator<uint16_t> *r = self->CopyFrom(src);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x478AF0 (cdecl; result pointer, then first, last, dst by value; plain ret): the range copy of DequeIterator::CopyRange.
+   The result pointer is returned in eax, as the original does. */
+msvc6::DequeIterator<uint16_t> *CC_CDECL S4R_DequeIteratorCopyRange(msvc6::DequeIterator<uint16_t> *result,
+                                                                    msvc6::DequeIterator<uint16_t> first,
+                                                                    msvc6::DequeIterator<uint16_t> last,
+                                                                    msvc6::DequeIterator<uint16_t> dst)
+{
+    msvc6::DequeIterator<uint16_t> *r = msvc6::DequeRecord<uint16_t>::CopyRange(result, first, last, dst);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x476EF0 (thiscall, no arguments; ret 0): the element count of the record, returned in eax */
+uint32_t CC_THISCALL S4R_DequeRecordCount(const msvc6::DequeRecord<uint16_t> *self)
+{
+    const uint32_t r = self->Count();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x476F90 (stdcall, two stack arguments; ret 8): operator delete of the first argument; the second is not read */
+void CC_STDCALL S4R_DequeRecordFreeBlock(void *block, uint32_t unused)
+{
+    msvc6::DequeRecord<uint16_t>::FreeBlock(block, unused);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x477D70 */
 {
     self->Increment();

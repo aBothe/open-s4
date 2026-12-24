@@ -315,3 +315,13 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 - `CInstallationInfo::CheckGfx34` (0x4E19A0) writes `Gfx\34.gfx` as the original does; the file was unchanged after the test set.
 - Skipped: 0x4D14C0, 0x401E30, 0x4CEF90, 0x582300 (SEH/std::string or very large), 0x4775A0, 0x476FD0 (eco deque helpers
   not mapped), 0x453C50, 0x5088A0, 0x575100, 0x5754C0, 0x57EA30.
+
+## Seventeenth wave (11 ports)
+- `CpuProbe::TscSpeed` (0x4E3290) runs at every start: "CPU Speed" in the trace is 2095 to 2097 MHz, as with the original.
+- Not reached by the test set, checked against the listing only: `CpuProbe::CmosSpeed` (no caller passes the range that
+  selects it), `TextLineReader::RaiseError` (only on a broken XML file), the four deque helpers (callers are original code).
+- The AI ports (`CAIAgent::SetOwner`, `CAISectorAI::Construct`, `CAIDarkTribe::Construct` and `NoObjectNear`) are called
+  directly by rebuilt code, so there is no hit counter: check a mission with computer players and a Dark Tribe mission.
+  The two constructors drop the original's exception frames.
+- Skipped: 0x425CD0 (throws an unidentified exception type), 0x4B7850, 0x413FB0, 0x4100E0, 0x5020F0 (unverified callees),
+  0x476FD0, 0x4775A0 (callees 0x476E40, 0x4783A0 not mapped), 0x478B80.

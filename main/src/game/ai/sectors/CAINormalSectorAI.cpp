@@ -108,7 +108,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
 {
     char *const base = reinterpret_cast<char *>(this);
     typedef void(CC_THISCALL * PlainFn)(void *);
-    ((void(CC_THISCALL *)(void *, void *))0x00510130u)(this, secondary);
+    CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
 
     /* the five value lists: the vtable, then 0x50B510 */
     static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};

@@ -87,6 +87,9 @@ public:
     void VisitCell(uint32_t packed);                                 /* 0x4FFC90: visits the cell and records its neighbours */
     uint64_t VisitFlagged(uint32_t packed, uint32_t flagArg);        /* 0x4FFA10: the flagged or unflagged visit */
     bool HasMarkedNeighbour(int32_t x, int32_t y) const;             /* 0x5012D0 */
+    /* 0x5011E0 (stdcall, three stack arguments: the object (not read by the code), x, y; ret 0xC; returns bool): false when an
+       object of the blocks around (x, y) lies within 22 cells of (x, y), true otherwise. See the .cpp. */
+    bool NoObjectNear(int32_t x, int32_t y);
 
     /* the cell word and the records */
     int32_t CellWordMinus1(game::map::MapPosition pos) const;                      /* 0x500330 */
@@ -128,6 +131,8 @@ public:
        the constructor 0x4FE9A0 runs on it (thiscall, one stack argument: the player, read as a dword; ret 4), which returns the block.
        A null block gives null. The original's exception frame (it frees the block when the constructor throws) is not kept. */
     static CAIDarkTribe *Create(const uint32_t *key);
+    /* 0x4FE9A0 (thiscall, one stack argument: the player, read as a dword; ret 4; returns this): the constructor, see the .cpp */
+    CAIDarkTribe *Construct(uint32_t player);
 
 private:
     uint32_t Slot2Search(uint32_t packed, util::DwordVector &vec);
@@ -203,6 +208,8 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */
 void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record); /* 0x500180 (thiscall, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index); /* 0x500260 (stdcall, ret 8) */
+game::ai::darktribe::CAIDarkTribe *CC_THISCALL S4R_CAIDarkTribe_Construct_4FE9A0(game::ai::darktribe::CAIDarkTribe *self, uint32_t player); /* 0x4FE9A0 (thiscall, ret 4) */
+bool CC_STDCALL S4R_CAIDarkTribe_NoObjectNear_5011E0(void *self, int32_t x, int32_t y); /* 0x5011E0 (stdcall, ret 0xC) */
 game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key); /* 0x501460 (stdcall, ret 4; returns the object) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */

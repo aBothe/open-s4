@@ -50,6 +50,19 @@ public:
      * count, period / ticks and that quotient rounded. Without a performance frequency all four dwords are zero. */
     static uint32_t *SpeedLoop(uint32_t *out, uint32_t period);
 
+    /* 0x4E3290 (cdecl, one stack argument: out; ret 0; eax = out): the speed measurement by the performance counter and RDTSC
+     * (the ms == 0 case of CPU speed when CPUID(1) has the TSC bit). Each round waits for the counter to move 50 ticks, then
+     * counts 1000 ticks with RDTSC readings at both ends; the TSC delta and the counter ticks are summed over the rounds and the
+     * rounds repeat until the three last ratios agree (at least 3, at most 20 rounds). out gets the TSC sum, the counter sum,
+     * the quotient of the two sums and that quotient rounded. Without a performance frequency all four dwords are zero. */
+    static uint32_t *TscSpeed(uint32_t *out);
+
+    /* 0x4E3590 (cdecl, one stack argument: out; ret 0; eax = out): the speed measurement from the CMOS seconds (port 0x70/0x71,
+     * read by 0x4E3910). Waits for the seconds to change, takes RDTSC, waits for the next change and takes RDTSC again. out gets
+     * the TSC delta, 1000000 times the seconds passed, the TSC delta / 1000000 (MHz) and that quotient rounded by the tenths of
+     * the delta / 100000. */
+    static uint32_t *CmosSpeed(uint32_t *out);
+
     /* the CPU globals the start-up fills (SystemInfo.cpp reads them, CpuProbe.cpp writes the stepping, model and family) */
     static unsigned long &NotIntel() { return GAME_VAR(unsigned long, 0x007B8B34); } /* DWORD: set when the vendor is not "GenuineIntel" */
     static uint8_t &Stepping() { return GAME_VAR(uint8_t, 0x007B8B38); }            /* CPUID(1) stepping (low 4 bits) */
@@ -69,5 +82,7 @@ uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_
                                           uint32_t *outHigh, uint32_t *outLow); /* 0x4E3960 */
 uint32_t CC_CDECL S4R_CpuProbe_CpuType();                    /* 0x4E34C0 */
 uint32_t *CC_CDECL S4R_CpuProbe_SpeedLoop(uint32_t *out, uint32_t period); /* 0x4E31B0 */
+uint32_t *CC_CDECL S4R_CpuProbe_TscSpeed(uint32_t *out);      /* 0x4E3290 */
+uint32_t *CC_CDECL S4R_CpuProbe_CmosSpeed(uint32_t *out);     /* 0x4E3590 */
 
 #endif

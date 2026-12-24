@@ -249,22 +249,22 @@ void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const
 }
 
 /* 0x511850 (thiscall, four stack arguments: the agent, number, a, b; ret 0x10): RegisterAgent. The order is the original's: the
-   agent's owner is set first (0x504630, not rebuilt: thiscall on the agent, one stack argument, ret 4), then the scheduler at the
+   agent's owner is set first (CAIAgent::SetOwner, 0x504630: thiscall on the agent, one stack argument, ret 4), then the scheduler at the
    player's +0x1C takes the agent (CAIScheduler::Init, 0x503240, rebuilt as S4R_CAIScheduler_Init). Same as CAINormalSectorAI. */
 void CAIDarkTribeSectorAI::RegisterAgent(void *agent, uint32_t number, uint32_t a, uint32_t b)
 {
-    ((void(CC_THISCALL *)(void *, void *))0x00504630u)(agent, this);
+    reinterpret_cast<game::ai::agents::CAIAgent *>(agent)->SetOwner(this);
     char *scheduler = reinterpret_cast<char *>(player) + 0x1C;
     S4R_CAIScheduler_Init(reinterpret_cast<game::ai::agents::CAIScheduler *>(scheduler),
                           reinterpret_cast<game::ai::agents::CAIAgent *>(agent), number, a, b);
 }
 
 /* 0x511040 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
-   so far when a later constructor throws) is not reproduced. 0x510130 stays original. */
+   so far when a later constructor throws) is not reproduced. The base constructor is CAISectorAI::Construct (0x510130). */
 CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::Construct(void *secondary, int32_t id)
 {
     char *const base = reinterpret_cast<char *>(this);
-    ((void(CC_THISCALL *)(void *, void *))0x00510130u)(this, secondary);
+    CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
     reinterpret_cast<game::ai::darktribe::CAIAgentDarkTribeAttack *>(base + kPart108)->Ctor();
 
     /* an agent: the CAIAgent constructor with the name (a string of the game), +0x24 (and +0x28) cleared, its vtable */

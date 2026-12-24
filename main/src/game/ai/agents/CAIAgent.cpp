@@ -101,10 +101,22 @@ void CAIAgent::Save(io::stream::CMemStream &stream)
     stream.WriteTag(AI_AGENT_TAG_END);
 }
 
+/* 0x504630 (thiscall, one stack argument; ret 4): the owner setter. The owner dword follows the base (sizeof(CAIAgent) == 0x24),
+   which is the +0x24 field of every derived agent (CAIAgentEvalDefence::owner, CAIAgentAttack::owner, ...). */
+void CAIAgent::SetOwner(void *owner)
+{
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + sizeof(CAIAgent)) = owner;
+}
+
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
 CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(CAIAgent *self, const char *name) { return self->Construct(name); }
+void CC_THISCALL S4R_CAIAgent_SetOwner(CAIAgent *self, void *owner)
+{
+    self->SetOwner(owner);
+    S4R_NO_TAIL_JUMP();
+}
 CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(CAIAgent *self, uint32_t flags) { return self->DeletingDtor(flags); }
 void CC_THISCALL S4R_CAIAgent_DtorBody(CAIAgent *self) { self->DtorBody(); }
 void CC_THISCALL S4R_CAIAgent_Virtual2(CAIAgent *self, uint32_t arg) { self->Virtual2(arg); }
