@@ -1,10 +1,17 @@
 /*
  * MapGenContourGrid.cpp - MapGenContourGrid::Trace (0x1A801DC0, thiscall, ret 0, 2564 bytes).
  *
- * The listing has five parts, in order (Phase A to F), each marked below. Every random draw is CellField::NextDraw, in the
- * order of the listing. The cells of this grid are read two ways: plane bytes at (y*side+x)*2 (+0 and +1) and single bytes at
+ * The listing has six parts, in order (Phase 1, 2, A, B, C, D, E, F), each marked below. Every random draw is CellField::NextDraw,
+ * in the order of the listing. Two sizes are in use, and the listing decides which one each access takes:
+ *  - n = the field's side (CellField::Grid.Side(), 0x1A802B30): the loop bounds of Phase 1 and the bounds of the all-set test;
+ *  - side = this grid's own side (MapGenGrid::side, [this+4]): every index into the planes, the modulus of every random
+ *    draw from Phase A on, and every range check and index of Phases A to F.
+ * The cells of this grid are read two ways: plane bytes at (y*side+x)*2 (+0 and +1) and single bytes at
  * (y*side+x) and (2y+1)*side+2x (+1). The point list (0x1A809068) and the field (0x1A80906C) are the DLL's globals.
  * Written by reading the listing only; nothing was built or run.
+ *
+ * Fixes of this revision (against the listing): indexes and random moduli use `side` (this grid's side) instead of the field side;
+ * the ring walk of Phase B that is not accepted calls 0x1A806A90, which is SetThird (not SetFirst).
  */
 #include "engine/mapgenerator/MapGenContourGrid.hpp"
 #include "engine/mapgenerator/CellField.hpp"
@@ -28,17 +35,18 @@ void MapGenContourGrid::Trace()
 {
     CellField *field = RebuiltMapGenerator::FieldObject();   /* 0x1A80906C */
     const int32_t n = field->Grid.Side();                    /* the field's side (the getter 0x1A802B30) */
+    const int32_t side = Side();                             /* this grid's side ([this+4]) */
     uint8_t *buf = cells;
     const uint8_t mode = static_cast<uint8_t>(CellField::PickMode());
     const int32_t pointCount = static_cast<int32_t>(CellField::PointCount());
     MapGenPointTriple **list = CellField::PointList();
 
-    /* ---- Phase 1: the field's cells with value 1 mark the planes; the total counts the marks */
+    /* ---- Phase 1: the field's cells with value 1 mark the planes; the total counts the marks (0x1A801DC0..0x1A801FBE) */
     int32_t total = 0;
     for (int32_t y = 0; y < n; ++y) {
         for (int32_t x = 0; x < n; ++x) {
-            const int32_t base = (y * n + x) * 2;   /* plane 0 at base, plane 1 at base + 1 */
-            const int32_t odd = (2 * y + 1) * n + 2 * x; /* the other planes at odd and odd + 1 */
+            const int32_t base = (y * side + x) * 2;     /* plane 0 at base, plane 1 at base + 1 */
+            const int32_t odd = (2 * y + 1) * side + 2 * x; /* the other planes at odd and odd + 1 */
 
             if (field->Grid.CellAt(x, y) == 1) {
                 /* k: 100 when the cell is inside and all four neighbours are set (0x1A801E03..0x1A801E8A); otherwise a draw of 6 */
@@ -97,8 +105,8 @@ void MapGenContourGrid::Trace()
 
     /* ---- Phase A: Bound8 marks of 0x66 found by a flood from a random cell (0x1A802064..0x1A8021E5) */
     for (int32_t i = 0; i < Bound8; ++i) {
-        int32_t x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
-        int32_t y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
+        int32_t x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+        int32_t y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
         bool found = FloodFindNearest(&x0, &y0, 1, 1);
         bool mark = found;
         if (!found) {
@@ -108,8 +116,8 @@ void MapGenContourGrid::Trace()
                     mark = false;
                     break;
                 }
-                x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
-                y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
+                x0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+                y0 = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
                 ++tries;
                 found = FloodFindNearest(&x0, &y0, 1, 1);
                 if (!found) {
@@ -120,19 +128,19 @@ void MapGenContourGrid::Trace()
             }
         }
         if (mark) {
-            buf[n * y0 + x0] = 0x66;
+            buf[side * y0 + x0] = 0x66;
             int32_t ex = x0;
             int32_t ey = y0;
-            if (x0 + 1 < n && buf[n * y0 + x0 + 1] == 1) {
+            if (x0 + 1 < side && buf[side * y0 + x0 + 1] == 1) {
                 ex = x0 + 1;
-            } else if (y0 + 1 < n && buf[(y0 + 1) * n + x0] == 1) {
+            } else if (y0 + 1 < side && buf[(y0 + 1) * side + x0] == 1) {
                 ey = y0 + 1;
-            } else if (x0 - 1 > 0 && buf[n * y0 + x0 - 1] == 1) {
+            } else if (x0 - 1 > 0 && buf[side * y0 + x0 - 1] == 1) {
                 ex = x0 - 1;
-            } else if (y0 - 1 > 0 && buf[(y0 - 1) * n + x0] == 1) {
+            } else if (y0 - 1 > 0 && buf[(y0 - 1) * side + x0] == 1) {
                 ey = y0 - 1;
             }
-            buf[n * ey + ex] = 0x66;
+            buf[side * ey + ex] = 0x66;
         }
     }
 
@@ -163,14 +171,14 @@ void MapGenContourGrid::Trace()
         if (bx == 0) {
             bx = 1;
         }
-        if (bx == n - 1) {
-            bx = n - 2;
+        if (bx == side - 1) {
+            bx = side - 2;
         }
         if (by == 0) {
             by = 1;
         }
-        if (by == n - 1) {
-            by = n - 2;
+        if (by == side - 1) {
+            by = side - 2;
         }
         if (next != kk) {
             for (;;) {
@@ -184,11 +192,12 @@ void MapGenContourGrid::Trace()
                 }
                 const int32_t nx = DirX[d] + bx;
                 const int32_t ny = DirY[d] + by;
-                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
-                    uint8_t *cell = buf + ny * n + nx;
+                if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
+                    uint8_t *cell = buf + ny * side + nx;
                     if (*cell != 0x65) {
                         *cell = 0x66;
-                        list[k]->SetFirst(nx, ny);
+                        /* 0x1A802392..0x1A8023A1: the same function as SetThird (0x1A806A90) of the accepted branch */
+                        list[k]->SetThird(nx, ny);
                         flag = true;
                     }
                 }
@@ -205,18 +214,18 @@ void MapGenContourGrid::Trace()
     int32_t countC = 0;
     for (int32_t r = c; r > 0; --r) {
         if (countB <= Bound12) {
-            int32_t x = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
-            int32_t y = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
+            int32_t x = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+            int32_t y = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
             if (FloodFindNearest(&x, &y, 1, 0)) {
-                buf[n * y + x] = 0x68;
+                buf[side * y + x] = 0x68;
                 ++countB;
             }
         }
         if (countC <= Bound16) {
-            int32_t x = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
-            int32_t y = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(n)));
+            int32_t x = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
+            int32_t y = static_cast<int32_t>(CellField::NextDraw(static_cast<uint32_t>(side)));
             if (FloodFindNearest(&x, &y, 1, 0)) {
-                buf[n * y + x] = 0x69;
+                buf[side * y + x] = 0x69;
                 ++countC;
             }
         }
@@ -240,8 +249,8 @@ void MapGenContourGrid::Trace()
                 const int32_t d = next;
                 const int32_t nx = DirX[d] + x2;
                 const int32_t ny = DirY[d] + y2;
-                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
-                    uint8_t *cell = buf + ny * n + nx;
+                if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
+                    uint8_t *cell = buf + ny * side + nx;
                     if (*cell == 0x65) {
                         *cell = 0x68;
                         flag = true;
@@ -275,7 +284,7 @@ void MapGenContourGrid::Trace()
             fy = sy;
             FloodFindNearest(&fx, &fy, 0, 0);
         }
-        buf[fy * n + fx] = 0x6A;
+        buf[fy * side + fx] = 0x6A;
     }
 
     /* ---- Phase F: each point's ring walk from its doubled position with a random start (0x1A8026BB..0x1A8027BC) */
@@ -296,8 +305,8 @@ void MapGenContourGrid::Trace()
                 const int32_t d = next;
                 const int32_t nx = DirX[d] + sx;
                 const int32_t ny = DirY[d] + sy;
-                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
-                    uint8_t *cell = buf + ny * n + nx;
+                if (nx >= 0 && nx < side && ny >= 0 && ny < side) {
+                    uint8_t *cell = buf + ny * side + nx;
                     if (*cell == 1 || *cell == 0x65) {
                         *cell = 0x69;
                         flag = true;

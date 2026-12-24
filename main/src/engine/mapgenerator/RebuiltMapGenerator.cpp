@@ -6,7 +6,9 @@
  * Integer conversions (ftol) truncate toward zero, as _ftol does.
  *
  * Stack slots: the listings address the locals as [esp + n]; they are named here by the variable that holds them.
- * In InitRandomMap the slot at arg2 (params, E+8) is reused as a temporary, so it is kept as slot8 with the same values.
+ * InitRandomMap: the grid side n lives in the arg1 slot (entry E+4, written at 0x1A803393) from its computation until the
+ * point loop overwrites it; the scan state and the walk field take n (scan: n, walk: n / 2). The slot E+8 (arg2 slot)
+ * is only a temporary in the listing (side - 100, then the record / field / walk / scan pointers), never read as a size.
  */
 #include <float.h>
 #include <math.h>
@@ -173,9 +175,6 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
     MapGenPointList::Scale() = static_cast<float>(side - 100) / static_cast<float>(n);
     Budget() = side / (0x96 - FieldExtent()) - static_cast<int32_t>(PointCount());
 
-    /* the first slot of the listing (arg2) holds side - 100 until the record loop overwrites it */
-    int32_t slot8 = side - 100;
-
     /* the point records */
     const int32_t count = static_cast<int32_t>(PointCount());
     for (int32_t i = 0; i < count; ++i) {
@@ -184,23 +183,22 @@ int32_t RebuiltMapGenerator::InitRandomMap(IMapGeneratorHost *host, RandomMapPar
         if (rec != nullptr)
             rec->Construct(entry->Key, static_cast<uint8_t>(entry->Kind & 1));
         PointList()[i] = reinterpret_cast<MapGenPointTriple *>(rec);
-        slot8 = static_cast<int32_t>(reinterpret_cast<intptr_t>(rec));
     }
 
-    /* the field: a CellField when Mode & 3 is 0, a walk field otherwise */
+    /* the field: a CellField when Mode & 3 is 0, a walk field otherwise; both take n / 2 (listing 0x1A803455 / 0x1A80348C:
+     * the value at E+4 is n, not the record or field pointer) */
     if ((PickMode() & 3) == 0) {
         CellField *field = static_cast<CellField *>(Alloc(0x10));
-        slot8 = static_cast<int32_t>(reinterpret_cast<intptr_t>(field));
         FieldObject() = (field != nullptr) ? field->Construct(n / 2, FieldExtent()) : nullptr;
     } else {
         MapGenWalkField *walk = static_cast<MapGenWalkField *>(Alloc(0x10));
-        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(slot8 / 2, FieldExtent())) : nullptr;
+        FieldObject() = (walk != nullptr) ? reinterpret_cast<CellField *>(walk->Construct(n / 2, FieldExtent())) : nullptr;
     }
     CallSlot0(FieldObject());
 
-    /* the scan state */
+    /* the scan state: its constructor 0x1A801D70 takes n (listing 0x1A8034CB reads E+4), not a pointer */
     MapGenScanState *scan = static_cast<MapGenScanState *>(Alloc(0x54));
-    MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(slot8)) : nullptr;
+    MapGenGrid::Current() = (scan != nullptr) ? reinterpret_cast<MapGenGrid *>(scan->Construct(n)) : nullptr;
     CallScanOriginal(MapGenGrid::Current());
 
     /* the points: scale the field's (x, y) points into the host (SetTablePair index i + 1) */

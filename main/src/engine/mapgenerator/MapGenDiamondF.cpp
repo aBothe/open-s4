@@ -75,6 +75,11 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
     MapGenCellMap::Cell *cells = MapGenCellMap::Cells();
     const int32_t centre = Side * y + x;
 
+    /* 0x1A80302A..0x1A803048: before the Flag test the cell's kind (byte +1) becomes RectWidth when it differs.
+     * The port lacked this store; it changes the cell arrays (the preview is not affected). */
+    if (static_cast<int32_t>(cells[centre].Kind) != RectWidth)
+        cells[centre].Kind = static_cast<uint8_t>(RectWidth);
+
     if (Flag == 0)
         return;
 
