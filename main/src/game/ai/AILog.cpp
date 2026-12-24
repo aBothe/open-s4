@@ -16,6 +16,8 @@
 #include "game/ai/AILog.hpp"
 
 #include <stdarg.h>
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 void CC_CDECL S4R_AILog(const char *fmt, ...)
 {

@@ -10,6 +10,7 @@
  * "AI"), 1 and 2 (no-ops) and 3 (a checksum of a memory stream).
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -41,16 +42,16 @@ struct ConstantEntry {
 /* the Lua calls of the game's Lua, by address (CDECL). The names are those of CGameScriptManager.cpp; the bodies were
    checked against the original. lua_settable is 0x5A3820 (it takes table, key and value); 0x5A37F0 is another function. */
 
-int LuaNewTable() { return reinterpret_cast<int (CC_CDECL *)()>(0x005A3840)(); }      /* an empty table, its stack index */
-void LuaBeginBlock() { reinterpret_cast<void (CC_CDECL *)()>(0x005A4460)(); }
-void LuaEndBlock() { reinterpret_cast<void (CC_CDECL *)()>(0x005A44C0)(); }
-void LuaPushValue(int index) { reinterpret_cast<void (CC_CDECL *)(int)>(0x005A3E10)(index); }
-void LuaPushString(const char *s) { reinterpret_cast<void (CC_CDECL *)(const char *)>(0x005A3CA0)(s); }
-void LuaPushNumber(double d) { reinterpret_cast<void (CC_CDECL *)(double)>(0x005A3C00)(d); }
-void LuaPushCClosure(void *fn, int upvalues) { reinterpret_cast<void (CC_CDECL *)(void *, int)>(0x005A3CD0)(fn, upvalues); }
-void LuaSetTable() { reinterpret_cast<void (CC_CDECL *)()>(0x005A3820)(); }        /* table, key and value on the stack */
+int LuaNewTable() { return lua::NewTable(); }      /* an empty table, its stack index */
+void LuaBeginBlock() { lua::BeginBlock(); }
+void LuaEndBlock() { lua::EndBlock(); }
+void LuaPushValue(int index) { lua::PushValue(index); }
+void LuaPushString(const char *s) { lua::PushString(s); }
+void LuaPushNumber(double d) { lua::PushNumber(d); }
+void LuaPushCClosure(void *fn, int upvalues) { lua::PushCClosure(fn, upvalues); }
+void LuaSetTable() { lua::SetTable(); }        /* table, key and value on the stack */
 /* pops the top value and makes it the global name (0x5A38E0). It is not lua_setglobal (0x5A38B0), whose body differs. */
-void LuaSetGlobalPop(const char *name) { reinterpret_cast<void (CC_CDECL *)(const char *)>(0x005A38E0)(name); }
+void LuaSetGlobalPop(const char *name) { lua::SetGlobalPop(name); }
 
 }
 
@@ -147,8 +148,8 @@ void CC_CDECL S4R_CAIScripting_InitGlobal()
    number as a double in st0; _ftol (0x5B043E) truncates it, which the (int32_t) cast does too. */
 int32_t CAIScripting::ArgInt(int index)
 {
-    const uint32_t slot = reinterpret_cast<uint32_t (CC_CDECL *)(int)>(0x005A35A0)(index);
-    const double number = reinterpret_cast<double (CC_CDECL *)(uint32_t)>(0x005A3A50)(slot);
+    const uint32_t slot = lua::GetParam(index);
+    const double number = lua::ToNumber(slot);
     return static_cast<int32_t>(number);
 }
 
@@ -158,7 +159,7 @@ int32_t CAIScripting::ReadFirstArg()
 {
     const uint32_t state = GAME_VAR(uint32_t, 0x007792A0u);
     const uint32_t frame = *reinterpret_cast<const uint32_t *>(state + 0x0C);
-    GAME_VAR(uint32_t, 0x00A340E4u) = *reinterpret_cast<const uint32_t *>(frame);
+    game::script::SLuaHolder::CurrentState() = reinterpret_cast<void *>(*reinterpret_cast<const uint32_t *>(frame));
     return ArgInt(1);
 }
 
@@ -273,11 +274,11 @@ uint32_t CAIScripting::GuardRegion()
    number (lua_isnumber, 0x5A39D0), else -1. The number (0x5A3A50) is truncated (_ftol); below 0 the result is -2. */
 int32_t CAIScripting::ArgNonNegative(int index)
 {
-    const uint32_t slot = reinterpret_cast<uint32_t (CC_CDECL *)(int)>(0x005A35A0)(index);
-    if (reinterpret_cast<int (CC_CDECL *)(uint32_t)>(0x005A39D0)(slot) == 0) {
+    const uint32_t slot = lua::GetParam(index);
+    if (lua::IsNumber(slot) == 0) {
         return -1;
     }
-    const double number = reinterpret_cast<double (CC_CDECL *)(uint32_t)>(0x005A3A50)(slot);
+    const double number = lua::ToNumber(slot);
     const int32_t value = static_cast<int32_t>(number);
     return value >= 0 ? value : -2;
 }

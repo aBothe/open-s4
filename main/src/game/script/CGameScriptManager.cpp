@@ -16,6 +16,8 @@
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
+#include "game/PlayerTeams.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -26,25 +28,26 @@
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
 using game::script::SScriptRefs;
 
-#define lua_newtable      ((int (CC_CDECL *)(void))0x005A3840)   /* an empty table on the stack, its index (inferred from its callees) */
-#define lua_pushvalue     ((void (CC_CDECL *)(int))0x005A3E10)
+#define lua_newtable      lua::NewTable   /* an empty table on the stack, its index (inferred from its callees) */
+#define lua_pushvalue     lua::PushValue
 #define LUA_SCRIPT_VARS   "Vars"                                 /* the global table the library fills (the data cell 0x62CB38 points to it) */
-#define lua_getglobal     ((int (CC_CDECL *)(const char *))0x005A3870) /* the value of a global, as a stack object */
-#define lua_isnil         ((int (CC_CDECL *)(int))0x005A3920)          /* 1 for nil */
-#define lua_isfunction    ((int (CC_CDECL *)(int))0x005A3A30)
-#define lua_doBuffer      ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0) /* runs a text, 0 when it ran */
-#define lua_beginblock    ((void (CC_CDECL *)(void))0x005A4460)
-#define lua_endblock      ((void (CC_CDECL *)(void))0x005A44C0)
-#define lua_getref        ((int (CC_CDECL *)(int))0x005A4540)
-#define lua_callfunction  ((int (CC_CDECL *)(int))0x005A35C0)
-#define lua_pushnumber    ((void (CC_CDECL *)(double))0x005A3C00)
-#define lua_setglobal     ((void (CC_CDECL *)(const char *))0x005A38B0)
+#define lua_getglobal     lua::GetGlobal /* the value of a global, as a stack object */
+#define lua_isnil         lua::IsNil          /* 1 for nil */
+#define lua_isfunction    lua::IsFunction
+#define lua_doBuffer      lua::DoBuffer /* runs a text, 0 when it ran */
+#define lua_beginblock    lua::BeginBlock
+#define lua_endblock      lua::EndBlock
+#define lua_getref        lua::GetRef
+#define lua_callfunction  lua::CallFunction
+#define lua_pushnumber    lua::PushNumber
+#define lua_setglobal     lua::SetGlobal
 
 static_assert(offsetof(CGameScriptManager, state) == 0x08, "CGameScriptManager layout");
 static_assert(offsetof(CGameScriptManager, handlers) == 0x1C, "CGameScriptManager layout");
@@ -456,7 +459,7 @@ int CC_CDECL CGameScriptManager::LookupNameValue(const char *name)
    The count is read once. The EH frame of the original is not reproduced (no catch block). */
 void CC_CDECL CGameScriptManager::SendPlayerStateEvents()
 {
-    const int count = GAME_VAR(int, 0x008076D0);
+    const int count = game::PlayerTeams::HighestPlayer();
     for (int i = 1; i <= count; i++) {
         uint8_t *rec = PlayerRecord(static_cast<uint32_t>(i));
         if (((static_cast<uint32_t>(*rec) - 1u) & 1u) != 0)  /* the flag is even: skip */
@@ -512,14 +515,14 @@ bool CC_CDECL CGameScriptManager::CheckVictory(const char *a, const char *b)
         result = true;
         checkAllOut = true;
     } else {
-        void *obj = GAME_VAR(void *, 0x0065F01C);
+        void *obj = game::ai::CAIMain::Current();
         if (!reinterpret_cast<bool (CC_THISCALL *)(void *)>(VFUNC(obj, 4))(obj)) {
             checkAllOut = true;
         } else {
             const int n = game::CPlayerManager::NumPlayers();
             sendAllOut = true;
             for (int i = 1; i <= n; i++) {
-                obj = GAME_VAR(void *, 0x0065F01C); /* read again for every call, as the original */
+                obj = game::ai::CAIMain::Current(); /* read again for every call, as the original */
                 if (reinterpret_cast<bool (CC_THISCALL *)(void *, int)>(VFUNC(obj, 10))(obj, i))
                     continue;
                 if (((static_cast<uint32_t>(*PlayerRecord(static_cast<uint32_t>(i))) - 1u) & 1u) == 0) {

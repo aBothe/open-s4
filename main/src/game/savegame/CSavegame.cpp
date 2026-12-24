@@ -37,6 +37,8 @@
  */
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "game/simulation/FlyingEntityBuckets.hpp"
+#include "util/BlockPool.hpp"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CGroupMgr.hpp"
@@ -51,6 +53,8 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_msvcp.h"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -61,7 +65,6 @@ using msvc6::MsvcString;
 #define VTBL_CUserLogoChunk          ((const void *)0x005D9914)
 
 
-#define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 
 namespace game::savegame {
 struct SaveLocals {
@@ -104,9 +107,9 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("SETTLERS", 0);
     w.SaveSettlers(&game::simulation::CSettlers::Instance());
     w.WriteSection("VEHICLES", 0);
-    w.SaveVehicles((void *)0x00731EF8);
+    w.SaveVehicles((void *)&util::BlockPool::Instance());
     w.WriteSection("FLYINGENTITIES", 0);
-    w.SaveFlyingEntities((void *)0x00732BC0);
+    w.SaveFlyingEntities((void *)&game::simulation::FlyingEntityBuckets::Instance());
     w.WriteSection("ANIMALS", 0);
     w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
     w.WriteObject(0x83, 0, game::script::CGameScriptManager::OfGameRun(), "SCRIPT", 0);
@@ -182,7 +185,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
             hasDir = memcmp(name->ptr + i, "Save\\", 5) == 0;
     if (!hasDir)
         path.Assign("Save\\");
-    MSVCP60_AppendStr(&path, name, 0, MSVCP60_npos);
+    msvcp_string_append_substr(&path, name, 0, MSVCP60_npos);
 
     game::savegame::SaveLocals l;
     l.fileAlive    = false;

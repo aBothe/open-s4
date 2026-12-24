@@ -35,6 +35,7 @@
 #include "config/CConfigVar.hpp"
 #include "io/CFileSystem.hpp"
 #include "resources/CTextManager.hpp"
+#include "msvc6_crt.h"
 
 using io::CFileSystem;
 

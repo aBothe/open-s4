@@ -139,7 +139,7 @@ bool CEcoPointerList::RemoveAt(int32_t index)
     if (element == 0)
         return false;
     reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(element))->Destroy();
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
     const int32_t last = static_cast<int32_t>(Size()) - 1;
     uint32_t *const words = reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(begin));
     words[index] = words[last];
@@ -171,10 +171,10 @@ void CEcoPointerList::ReleaseNodes()
         const uint32_t element = At(i);
         if (element != 0) {
             reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(element))->Destroy();
-            reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
+            msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(element)));
         }
     }
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
     begin = 0;
     end = 0;
     storageEnd = 0;

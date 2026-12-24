@@ -9,6 +9,7 @@
  * CScriptManager.cpp - CScriptManager, registers the functions of the game's Lua scripts (reg_func)
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 
@@ -18,11 +19,11 @@
 
 
 
-#define lua_getparam                   ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_isfunction                 ((int (CC_CDECL *)(int))0x005A3A30)
-#define lua_pushvalue                  ((void (CC_CDECL *)(int))0x005A3E10)
-#define lua_ref                        ((int (CC_CDECL *)(int))0x005A4510)
-#define lua_getref                     ((int (CC_CDECL *)(int))0x005A4540)
+#define lua_getparam                   lua::GetParam
+#define lua_isfunction                 lua::IsFunction
+#define lua_pushvalue                  lua::PushValue
+#define lua_ref                        lua::Ref
+#define lua_getref                     lua::GetRef
 
 namespace game::script {
 

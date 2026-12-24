@@ -44,7 +44,7 @@
 using game::simulation::ObjectFlags;
 
 /* operator delete (cdecl, one argument: the block) */
-#define CARRIER_OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define CARRIER_OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* the carrier's goal word of slot 6: 0x9A plus a draw of 0 to 2 */
 #define CARRIER_GOAL_WORD_BASE 0x9A
@@ -61,7 +61,7 @@ using game::simulation::CObjectList;
 /* settler flag bits (ObjectBase::field14) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define CallSettlerWithFlag(s, f, a, b) ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(s, f, a, b) /* ret 0xC: the settler; flag, a, b (not named) */
+#define CallSettlerWithFlag(s, f, a, b) SettlerCallWithFlag(s, f, a, b) /* ret 0xC: the settler; flag, a, b */
 
 namespace game {
 namespace roles {

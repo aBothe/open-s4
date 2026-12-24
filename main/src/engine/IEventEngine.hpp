@@ -32,6 +32,10 @@ public:
     void    SetGuiEventProc(void *proc) { ((void (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10BC))(this, proc); }
     bool    RegisterHandle(void *handle) { return ((bool (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10C0))(this, handle); }
     bool    UnRegisterHandle(void *handle) { return ((bool (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10C4))(this, handle); }
+    /* SendAMessage for an event struct that is not a CEvn_Event (the game's RemoveEvent41FBA0 and the like); the answer is dropped */
+    void    SendRawEvent(void *ev) { ((bool (CC_STDCALL *)(IEventEngine *, void *))IAT_PTR(0x005C10A4))(this, ev); }
+    /* SendAMessage returning the whole eax, as the caller of CWorkshopBuildingRole returns it */
+    uint32_t SendAMessageEax(CEvn_Event &ev) { return ((uint32_t (CC_STDCALL *)(IEventEngine *, CEvn_Event *))IAT_PTR(0x005C10A4))(this, &ev); }
     /* data members used by the game */
     HWND   &Window() { return *(HWND *)((char *)this + 0x0C); }
     void  **&CurrentHandle() { return *(void ***)((char *)this + 0x18); }
@@ -110,6 +114,9 @@ inline void *engine::CEvn_Logic::CopyTo(void *dst, const void *src)
 #define GetEvnInterfaceVersion        ((int (CC_STDCALL *)(void))IAT_PTR(0x005C1098))
 #define IEventEngine_ctor             ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C10B8))
 #define CEvn_Event_vftable            IAT_PTR(0x005C10A8)
+#define CEvn_Logic_vftable            IAT_PTR(0x005C10AC)
+/* ??0CEvn_Event@@QAE@ABV0@@Z (EventEngine.dll): the copy constructor, thiscall, one stack argument (the source) */
+#define CEvn_Event_copy_ctor          ((void(CC_THISCALL *)(void *, const void *))IAT_PTR(0x005C1090))
 #define EVENTENGINE_INTERFACE_VERSION 5
 
 /* S4_Main's vtable of IEventEngine (RTTI name ".?AVIEventEngine@@") */

@@ -9,6 +9,7 @@
 #include "CS4InvalidMapException.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ecosector/TransportPriorityVars.hpp"
+#include "msvc6_msvcp.h"
 
 namespace game::ecosector {
 
@@ -286,7 +287,7 @@ void CGoodTransportPriority::Save(msvc6::OStream &stream)
 /* operator>>(unsigned long &) (0x5C1578): the stamp of the record, which the reader drops */
 static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
 {
-    return *(msvc6::IStream *)((void *(CC_THISCALL *)(void *, uint32_t *))IAT_PTR(0x005C1578))(&s, p);
+    return *(msvc6::IStream *)msvcp_istream_get_ulong(&s, p);
 }
 
 /* the version error of the original: the exception object is built by 0x404200 and thrown with CBBException's throw
@@ -295,7 +296,7 @@ static __attribute__((noinline)) void ThrowPriorityVersionError()
 {
     unsigned char ex[0x100];
     reinterpret_cast<CS4InvalidMapException *>(ex)->SetVtableOnlyReturnThis();
-    ((void (CC_CDECL *)(void *, const void *))0x005B0280)(ex, reinterpret_cast<const void *>(0x0060C650));
+    msvc6::CxxThrowException(ex, reinterpret_cast<const void *>(0x0060C650));
 }
 
 /* 0x4A57D0 (thiscall, ret 4): the reader of Save. The stamp (dropped), the version (1, else the throw), ready (bool),
@@ -320,12 +321,12 @@ CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
         for (uint32_t i = 0; i < goods; ++i)
             stream >> &priority[i];
     } else {
-        uint16_t *buffer = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(goods * 2u));
+        uint16_t *buffer = static_cast<uint16_t *>(msvc6::OperatorNew(goods * 2u));
         for (uint32_t i = 0; i < goods; ++i)
             stream >> &buffer[i];
         for (int i = 0; i < game::kGoodKindCount; ++i)
             priority[i] = buffer[i];
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(buffer);
+        msvc6::OperatorDelete(buffer);
     }
     return this;
 }

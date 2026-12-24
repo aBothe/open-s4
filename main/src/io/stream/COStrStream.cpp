@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "io/stream/COStrStream.hpp"
+#include "msvc6_msvcp.h"
 
 using io::stream::COStrStream;
 
@@ -18,12 +19,6 @@ namespace io {
 namespace stream {
 
 /* the imports: their IAT slots hold the functions (the slot of the basic_ios vtable holds its address) */
-#define IAT_ostrstream_ctor   ((void (CC_THISCALL *)(void *, void *, int, int, int))IAT_PTR(0x005C15C4))
-#define IAT_ios_clear         ((void (CC_THISCALL *)(void *, int, bool))IAT_PTR(0x005C15A0))
-#define IAT_freeze            ((void (CC_THISCALL *)(void *, bool))IAT_PTR(0x005C15AC))
-#define IAT_ostrstream_dtor   ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C15A8))
-#define IAT_ios_base_dtor     ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1598))
-#define IAT_basic_ios_vtable  ((void *)IAT_PTR(0x005C15B8))
 
 #define OFF_VBASE_STATE       0x08  /* the state word (exceptions) of the ios_base at disp + 8 */
 #define OFF_STREAMBUF         0x04  /* the strstreambuf */
@@ -40,12 +35,12 @@ static int VBaseDisp(void *obj)
 uint32_t COStrStream::Construct(int count)
 {
     /* the flag 1 is the most-derived construction (the vtables are set) */
-    IAT_ostrstream_ctor(raw, 0, count, 2, 1);
+    msvcp_ostrstream_ctor(raw, 0, count, 2, 1);
     int disp = VBaseDisp(raw);
     uint32_t old = *(uint32_t *)(raw + disp + OFF_VBASE_STATE);
     *(uint32_t *)(raw + disp + OFF_VBASE_STATE) = 6; /* exceptions(badbit | failbit) */
     int state = *(int *)(raw + disp + 4);
-    IAT_ios_clear(raw + disp, state, false);
+    msvcp_ios_base_clear(raw + disp, state, false);
     return old;
 }
 
@@ -54,21 +49,21 @@ void COStrStream::RestoreMask(uint32_t old)
     int disp = VBaseDisp(raw);
     *(uint32_t *)(raw + disp + OFF_VBASE_STATE) = old & 7;
     int state = *(int *)(raw + disp + 4);
-    IAT_ios_clear(raw + disp, state, false);
+    msvcp_ios_base_clear(raw + disp, state, false);
 }
 
 void COStrStream::Destroy()
 {
     /* the original destroys through the ios_base's address (obj + disp), then the ios_base itself */
     int disp = VBaseDisp(raw);
-    IAT_ostrstream_dtor(raw + disp);
-    *(void **)(raw + disp) = IAT_basic_ios_vtable;
-    IAT_ios_base_dtor(raw + disp);
+    msvcp_ostrstream_dtor(raw + disp);
+    *(void **)(raw + disp) = msvcp_basic_ios_vftable;
+    msvcp_ios_base_dtor(raw + disp);
 }
 
 void COStrStream::Freeze(bool on)
 {
-    IAT_freeze(raw + OFF_STREAMBUF, on);
+    msvcp_strstreambuf_freeze(raw + OFF_STREAMBUF, on);
 }
 
 /* the length of the text: the put pointer minus the put base, both read through the addresses stored in the

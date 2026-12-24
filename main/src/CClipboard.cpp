@@ -10,20 +10,12 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "CClipboard.hpp"
+#include "Win32Imports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 /* USER32 / KERNEL32 imports (IAT slots) */
-#define USER_OpenClipboard     ((int32_t(CC_STDCALL *)(void *))IAT_PTR(0x005C1874))
-#define USER_GetClipboardData  ((void *(CC_STDCALL *)(uint32_t))IAT_PTR(0x005C1870))
-#define USER_EmptyClipboard    ((int32_t(CC_STDCALL *)())IAT_PTR(0x005C18E4))
-#define USER_SetClipboardData  ((void *(CC_STDCALL *)(uint32_t, void *))IAT_PTR(0x005C18E8))
-#define USER_CloseClipboard    ((int32_t(CC_STDCALL *)())IAT_PTR(0x005C18EC))
-#define KERNEL_GlobalAlloc     ((void *(CC_STDCALL *)(uint32_t, uint32_t))IAT_PTR(0x005C12F8))
-#define KERNEL_GlobalLock      ((void *(CC_STDCALL *)(void *))IAT_PTR(0x005C12F4))
-#define KERNEL_GlobalUnlock    ((int32_t(CC_STDCALL *)(void *))IAT_PTR(0x005C12F0))
 /* MSVCRT memmove (cdecl) and MSVCP60 std::string internals not in msvc6_string.h */
-#define MSVCRT_memmove         ((void *(CC_CDECL *)(void *, const void *, uint32_t))IAT_PTR(0x005C1718))
-#define MSVCP60_Eos            ((void(CC_THISCALL *)(msvc6::MsvcString *, uint32_t))IAT_PTR(0x005C1548))
-#define MSVCP60_Xlen           ((void(CC_CDECL *)())IAT_PTR(0x005C1560))
 
 namespace {
 
@@ -62,18 +54,18 @@ int32_t CClipboard::SetText(const char *text)
     const int32_t n = static_cast<int32_t>(len);
     if (n <= 0 || n > 0x4000)
         return 0;
-    if (USER_OpenClipboard(nullptr) == 0)
+    if (user32_OpenClipboard(nullptr) == 0)
         return 0;
-    USER_EmptyClipboard();
+    user32_EmptyClipboard();
     const uint32_t size = len + 1u;
-    void *const handle = KERNEL_GlobalAlloc(0x0002u, size);  /* GMEM_MOVEABLE */
+    void *const handle = kernel32_GlobalAlloc(0x0002u, size);  /* GMEM_MOVEABLE */
     if (handle != nullptr) {
-        void *const block = KERNEL_GlobalLock(handle);
+        void *const block = kernel32_GlobalLock(handle);
         __builtin_memcpy(block, text, size);
-        KERNEL_GlobalUnlock(handle);
-        USER_SetClipboardData(1u, handle);  /* CF_TEXT */
+        kernel32_GlobalUnlock(handle);
+        user32_SetClipboardData(1u, handle);  /* CF_TEXT */
     }
-    return USER_CloseClipboard();
+    return user32_CloseClipboard();
 }
 
 int32_t CC_THISCALL S4R_CClipboard_SetText(CClipboard *self, const char *text)
@@ -97,11 +89,11 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         out->len = 0;
         out->ptr[0] = '\0';
     }
-    if (USER_OpenClipboard(nullptr) == 0)
+    if (user32_OpenClipboard(nullptr) == 0)
         return 0;
-    const char *const text = reinterpret_cast<const char *>(USER_GetClipboardData(1u));  /* CF_TEXT */
+    const char *const text = reinterpret_cast<const char *>(user32_GetClipboardData(1u));  /* CF_TEXT */
     if (text == nullptr)
-        return USER_CloseClipboard();
+        return user32_CloseClipboard();
 
     const int32_t textLen = static_cast<int32_t>(CStringLength(text));
     int32_t n = textLen;
@@ -115,10 +107,10 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
         const uint32_t room = npos - out->len;
         const uint32_t need = count - out->len;
         if (!(room > need))
-            MSVCP60_Xlen();  /* does not return */
+            msvcp_xlen();  /* does not return */
         if (need != 0u && MSVCP60_Grow(out, count, false)) {
             __builtin_memset(out->ptr + out->len, 0, need);
-            MSVCP60_Eos(out, count);
+            msvcp_string_eos(out, count);
         }
     } else {
         /* out is at least as long: detach its shared buffer, then cut it to count */
@@ -136,10 +128,10 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
             rest = npos;
         if (rest != 0u) {
             char *const ptr = out->ptr;
-            MSVCRT_memmove(ptr + count, ptr + rest + count, out->len - rest - count);
+            crt_memmove(ptr + count, ptr + rest + count, out->len - rest - count);
             const uint32_t newLen = out->len - rest;
             if (MSVCP60_Grow(out, newLen, false))
-                MSVCP60_Eos(out, newLen);
+                msvcp_string_eos(out, newLen);
         }
     }
 
@@ -161,7 +153,7 @@ int32_t CClipboard::GetText(msvc6::MsvcString *out, int32_t maxLen)
             *dst = text[i - 1];
         } while (i < count);
     }
-    return USER_CloseClipboard();
+    return user32_CloseClipboard();
 }
 
 int32_t CC_THISCALL S4R_CClipboard_GetText(CClipboard *self, msvc6::MsvcString *out, int32_t maxLen)

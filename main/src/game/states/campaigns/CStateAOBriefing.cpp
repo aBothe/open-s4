@@ -37,6 +37,8 @@
 #include "game/states/campaigns/CStateAOCampaignViking.hpp"
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

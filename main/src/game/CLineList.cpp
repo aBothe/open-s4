@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/CLineList.hpp"
+#include "msvc6_crt.h"
 
 using game::CLineList;
 
@@ -100,10 +101,10 @@ bool CLineList::SetTop(int32_t newTop)
 namespace {
 
 /* MSVCRT multibyte string functions (cdecl, through the import table; the same entries as CMenuItemList.cpp) */
-unsigned char *MbsNInc(const char *s, size_t count) { return ((unsigned char *(CC_CDECL *)(const char *, size_t))IAT_PTR(0x005C16FC))(s, count); }
-int MbsNCompare(const char *a, const char *b, size_t count) { return ((int (CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1700))(a, b, count); }
-char *MbsDec(const char *start, const char *current) { return ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C1704))(start, current); }
-char *MbsInc(const char *current) { return ((char *(CC_CDECL *)(const char *))IAT_PTR(0x005C1708))(current); }
+unsigned char *MbsNInc(const char *s, size_t count) { return crt_mbsninc(s, count); }
+int MbsNCompare(const char *a, const char *b, size_t count) { return crt_mbsncmp(a, b, count); }
+char *MbsDec(const char *start, const char *current) { return crt_mbsdec(start, current); }
+char *MbsInc(const char *current) { return crt_mbsinc(current); }
 
 } /* namespace */
 

@@ -30,8 +30,9 @@ no game starts) and verify its key claims in the disassembly (see "Porting metho
 - `src\dllmain.cpp` `kHooks[]`: `{original address, {first 5 bytes}, replacement, name}`. The DLL checks the
   5 bytes, then writes `E9 rel32` at the original entry. `S4REBUILD=0` installs nothing (original runs).
 - S4_Main has no relocations: game globals and functions are fixed addresses. Globals are declared with their owner,
-  not in `src\s4.h` (see "Globals: owned by their class" below); functions and imports stay in `src\s4.h`
-  (`GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls, `IAT_PTR` for imports).
+  not in `src\s4.h` (see "Globals: owned by their class" below); original functions stay in `src\s4.h` or their owner
+  (`GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls). Imports are named in `msvc6_crt.h`, `msvc6_msvcp.h`,
+  `BBSupportImports.h`, `Win32Imports.h`, `GameDllImports.h` and the `engine\` classes; do not write `IAT_PTR` casts elsewhere.
 - Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
 
 ## Namespaces: every class and struct has one
@@ -173,7 +174,7 @@ function calling a nested original that could be rewritten.
    Ghidra's C is a guide only; the instruction listing is authoritative (argument order, `ret` size, inlined
    `std::string` code, EH state numbers).
 2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\<folder>\*.cpp`, the same folders as the class headers (new subsystem = new file; `build.cmd` finds every `.cpp` below `main\src`). Comment each function with its original address.
-   Name rebuilt functions `S4R_*`, still-original ones `FUN_xxxxxxxx_Name` in `s4.h`.
+   Name rebuilt functions `S4R_*`; give a still-original one a single named, typed declaration with its address in a comment.
    A new class gets its own `src\<folder>\<ClassName>.hpp`, in a namespace (see "Namespaces" above), in the folder of its area (`engine`, `io`, `config`,
    `resources`, `addons`, `game`, `game\states`; see the top of `s4.h`, a new area gets a new folder): include
    guard, `#include "msvc6.h"` and the headers it needs by their path from `src` (`"io/CFileEx.hpp"`), the class

@@ -7,17 +7,18 @@
  * WriteDword (all stdcall, the object first).
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "game/script/SScriptHandlers.hpp"
 
-#define lua_getglobal    ((int (CC_CDECL *)(const char *))0x005A3870)
-#define lua_pushvalue    ((void (CC_CDECL *)(int))0x005A3E10)
-#define lua_pushstring   ((void (CC_CDECL *)(const char *))0x005A3CA0)
-#define lua_gettable     ((int (CC_CDECL *)(void))0x005A3780)     /* the key on the stack, the value replaces it */
-#define lua_settable     ((void (CC_CDECL *)(void))0x005A3820)    /* table, key and value on the stack */
-#define lua_pushnumber   ((void (CC_CDECL *)(double))0x005A3C00)
-#define lua_tonumber     ((double (CC_CDECL *)(int))0x005A3A50)
+#define lua_getglobal    lua::GetGlobal
+#define lua_pushvalue    lua::PushValue
+#define lua_pushstring   lua::PushString
+#define lua_gettable     lua::GetTable     /* the key on the stack, the value replaces it */
+#define lua_settable     lua::SetTable    /* table, key and value on the stack */
+#define lua_pushnumber   lua::PushNumber
+#define lua_tonumber     lua::ToNumber
 
 namespace game::script {
 

@@ -57,6 +57,12 @@ public:
             this, dialog, ctrl, rect, pixels, pitch);
     }
     bool UnlockOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1240))(this, dialog, ctrl); }
+    bool MoveDialog(int dialog, int x, int y) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(this, dialog, x, y); }
+    bool GetDialogRect(int dialog, int32_t *rect) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int32_t *))IAT_PTR(0x005C1260))(this, dialog, rect); }
+    void SetDlgToIgnore(int dialog, bool ignore) { ((void (CC_STDCALL *)(IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(this, dialog, ignore); }
+    int32_t GetSliderPosition(int dialog, int ctrl) { return ((int32_t(CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1264))(this, dialog, ctrl); }
+    /* the control status callback (the game passes nullptr to clear it) */
+    void SetCtrlStatusCallback(void *callback) { ((void (CC_STDCALL *)(IGuiEngine *, void *))IAT_PTR(0x005C12C0))(this, callback); }
 };
 }
 #define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))

@@ -28,6 +28,8 @@
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -49,7 +51,7 @@ static const int *const kBriefingTextIds[4][4] = {
 CGameState *CC_CDECL CStateBriefing::Create(int param) { return new CStateBriefing(param); }
 
 /* 0x4D0670, called by the map starts of the briefings (StartMapFile and the other briefing states through
-   FUN_004d0670): copies GFX\35.<ext> over GFX\1.<ext> for the ten extensions. A failed SetFileAttributes is
+   CStateBriefing::CopyGfx35To1 (0x4D0670)): copies GFX\35.<ext> over GFX\1.<ext> for the ten extensions. A failed SetFileAttributes is
    logged and the copy goes on; a failed CopyFile is logged and the function returns false. */
 bool CC_CDECL CStateBriefing::CopyGfx35To1()
 {

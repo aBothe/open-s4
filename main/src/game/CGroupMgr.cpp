@@ -44,7 +44,7 @@ constexpr uintptr_t kTdCMagicSpellSideBarInfo = 0x0062C900u;
 /* __RTDynamicCast (0x5B03B0, cdecl; no virtual base offset): the object as the target type, or null */
 void *RttiCast(void *object, uintptr_t target)
 {
-    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+    return msvc6::RTDynamicCast(
         object, 0, reinterpret_cast<const void *>(kTdCInfoExchange), reinterpret_cast<const void *>(target), 0);
 }
 

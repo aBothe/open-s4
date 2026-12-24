@@ -39,7 +39,7 @@ namespace game::ai::taskforce {
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
-#define SHAMANS_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define SHAMANS_RTDYNAMICCAST msvc6::RTDynamicCast
 #define SHAMANS_TD_IENTITY ((const void *)0x00626AD8)
 #define SHAMANS_TD_IANIMATEDENTITY ((const void *)0x00626AF0)
 /* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */

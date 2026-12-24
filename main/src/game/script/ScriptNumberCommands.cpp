@@ -12,6 +12,8 @@
  */
 
 #include "s4.h"
+#include "lua/LuaCore.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -22,10 +24,10 @@
 #include "game/CPlayerManager.hpp"
 #include "game/statistics/CStatistic.hpp"
 
-#define lua_getparam     ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_tonumber     ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_tostring     ((const char *(CC_CDECL *)(int))0x005A3AA0)
-#define lua_pushnumber   ((void (CC_CDECL *)(double))0x005A3C00)
+#define lua_getparam     lua::GetParam
+#define lua_tonumber     lua::ToNumber
+#define lua_tostring     lua::ToString
+#define lua_pushnumber   lua::PushNumber
 
 namespace game::script {
 
@@ -56,7 +58,7 @@ int PushNumber(SLuaHolder *holder, double value)
 /* the map width (0x6829A8) and the ring limit of the ring commands: the cell (x, y) is on the map and ring is 1..0x4A */
 bool RingArgsInRange(int x, int y, int ring)
 {
-    const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     return (uint32_t)y < width && (uint32_t)x < width && ring > 0 && ring < 0x4B;
 }
 
@@ -218,7 +220,7 @@ int CC_CDECL S4R_LuaCall4B7760(void)
     const int first = IntArg(holder, 1);
     const int second = IntArg(holder, 2);
     int result = second;
-    if ((uint32_t)(first - 1) < GAME_VAR(uint32_t, 0x007D207C) && second > 0)
+    if ((uint32_t)(first - 1) < static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) && second > 0)
         result = static_cast<int>(game::statistics::CStatistic::AddToValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
@@ -230,10 +232,13 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
     const int first = IntArg(holder, 1);
     const int second = IntArg(holder, 2);
     int result = second;
-    if ((uint32_t)(first - 1) < GAME_VAR(uint32_t, 0x007D207C) && second > 0)
+    if ((uint32_t)(first - 1) < static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) && second > 0)
         result = static_cast<int>(game::statistics::CStatistic::SubtractFromValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
+
+/* 0x4B7940 (cdecl, one player argument; returns the number in eax; not rebuilt) */
+#define ScriptPlayerNumber ((int (CC_CDECL *)(int))0x004B7940)
 
 /* 0x485F00 (cdecl, arg1; plain ret; eax is the result of 0x4B7940): 0x4B7940(arg1) */
 int CC_CDECL S4R_LuaCall4B7940(void)
@@ -242,7 +247,7 @@ int CC_CDECL S4R_LuaCall4B7940(void)
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
     const int player = (int)lua_tonumber(lua_getparam(1));
-    return ((int (CC_CDECL *)(int))0x004B7940)(player);
+    return ScriptPlayerNumber(player);
 }
 
 }

@@ -12,19 +12,20 @@
  * ScriptHelpers.cpp - the small script functions of the game (RegisterCFunction, LuaEqualValues, LuaCheckArg)
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/ScriptHelpers.hpp"
 
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/SScriptRegEntry.hpp"
 
-#define lua_pushcclosure    ((void (CC_CDECL *)(void *, int))0x005A3CD0)                    /* (function, upvalues) */
-#define lua_setglobal       ((void (CC_CDECL *)(const char *))0x005A38B0)
-#define lua_toobject        ((int (CC_CDECL *)(int))0x005A3470)                             /* stack value to TObject */
-#define lua_equalobjects    ((int (CC_CDECL *)(int, int))0x005A7640)
-#define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_argcheckvalue   ((int (CC_CDECL *)(int, int))0x005A4190)                       /* (1, index) */
-#define lua_argcheckresult  ((void (CC_CDECL *)(int, int, int))0x005A4210)                /* (result, 1, index) */
+#define lua_pushcclosure    lua::PushCClosure                    /* (function, upvalues) */
+#define lua_setglobal       lua::SetGlobal
+#define lua_toobject        lua::ToObject                             /* stack value to TObject */
+#define lua_equalobjects    lua::EqualObjects
+#define lua_getparam        lua::GetParam
+#define lua_argcheckvalue   lua::ArgCheckValue                       /* (1, index) */
+#define lua_argcheckresult  lua::ArgCheckResult                /* (result, 1, index) */
 
 namespace game::script {
 

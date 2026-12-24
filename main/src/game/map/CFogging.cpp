@@ -39,7 +39,7 @@ using game::map::FogRule;
 /* the game's free (cdecl, one argument), see CAIAgent.cpp */
 static void GameFree(void *p)
 {
-    ((void(CC_CDECL *)(void *))0x005AFEF6)(p);
+    msvc6::OperatorDelete(p);
 }
 
 /* 0x51ad90 (ret 0): clears the state; the grid and the rule go to zero, the two heap blocks are freed */
@@ -151,9 +151,9 @@ void CFogging::SwitchRowStep()
         int start = 0, end = 0;
         SliceRows(sliceStep, 8, &start, &end);
         RefreshRows(start, end);
-        const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
-        if (fade != 0)
-            ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11BC))(fade, end);
+        engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
+        if (gfx != nullptr)
+            gfx->SetFoggingUpdateMode(end);
     }
 
     if (++sliceStep < 8)
@@ -165,12 +165,11 @@ void CFogging::SwitchRowStep()
         CopyLevelRows(0, (::game::map::Landscape::Get().Size()));
     }
     SweepSectors();
-    const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
-    if (fade != 0) {
+    if (engine::IGfxEngine *gfx = engine::IGfxEngine::Current(); gfx != nullptr) {
         if (switchRow < 0)
-            ((void(CC_STDCALL *)(int, int, int))GAME_VAR(uint32_t, 0x005C11C0))(fade, 0, -1);
+            gfx->SetFoggingRange(0, -1);
         else
-            ((void(CC_STDCALL *)(int, int, int))GAME_VAR(uint32_t, 0x005C11C0))(fade, firstChangedRow, switchRow);
+            gfx->SetFoggingRange(firstChangedRow, switchRow);
     }
 
     ruleMode      = FogRuleSwitchOnCounter;
@@ -195,9 +194,8 @@ void CFogging::SwitchCounterStep()
     const bool counts = !(heapOk && heapCheckRuns != 1 && heapCheckRuns != 2);
     if (counts && switchCounter < 15) {
         switchCounter++;
-        const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
-        if (fade != 0)
-            ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, switchCounter);
+        if (engine::IGfxEngine *gfx = engine::IGfxEngine::Current(); gfx != nullptr)
+            gfx->SetFoggingFadingStep(switchCounter);
     }
     if (heapOk) {
         if (heapCheckRuns == 1 || heapCheckRuns == 2) {
@@ -982,9 +980,8 @@ void CFogging::Update()
         unknownFlag04 = 0;
     }
 
-    const int fade = reinterpret_cast<int>(engine::IGfxEngine::Current());
-    if (fade != 0)
-        ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, 0);
+    if (engine::IGfxEngine *gfx = engine::IGfxEngine::Current(); gfx != nullptr)
+        gfx->SetFoggingFadingStep(0);
 
     ruleMode = FogRuleSwitchOnCounter;
     sliceStep = 0;

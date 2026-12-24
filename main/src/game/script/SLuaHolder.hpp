@@ -3,6 +3,7 @@
 #define S4R_GAME_SCRIPT_SLUAHOLDER_HPP
 
 #include "msvc6.h"
+#include "lua/LuaCore.hpp"
 
 namespace game::script {
 
@@ -18,7 +19,7 @@ struct SLuaHolder {
        returns 1 when the status is 0, else 0. The holder is not used; the original's callers load it into ecx anyway. */
     static int DoBuffer(const void *data, unsigned size, const char *name)
     {
-        return ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)(data, size, name) == 0 ? 1 : 0; /* neg, sbb, inc: 1 on success */
+        return lua::DoBuffer(data, size, name) == 0 ? 1 : 0; /* neg, sbb, inc: 1 on success */
     }
 };
 

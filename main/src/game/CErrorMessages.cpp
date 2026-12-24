@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CErrorMessages.hpp"
+#include "BBSupportImports.h"
 
 #define ERROR_MESSAGE_TABLE ((const CErrorMessages::Entry *)0x00654544)
 

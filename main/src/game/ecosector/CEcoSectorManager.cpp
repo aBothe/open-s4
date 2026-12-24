@@ -633,13 +633,13 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (to == 0) {
         /* the cell leaves the sector: the pile of the cell, then its kind-one object */
         sectors[from]->DecrementField04();
-        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        const uint16_t pileWord = game::map::Landscape::Get().ObjectStore()[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
                 static_cast<game::simulation::CPile *>(ObjectTableAt(idx))->LeaveSector(static_cast<int>(from));
         }
-        const uint16_t objectWord = GAME_VAR(const uint16_t *, 0x00681E08u)[cell];
+        const uint16_t objectWord = game::map::Landscape::Get().CellWords()[cell];
         if (objectWord == 0)
             return;
         const uint32_t id = S4R_CObjectList_KindOneIdOrZero(objectWord);
@@ -664,7 +664,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (from == 0) {
         /* the cell joins the sector: only its pile moves */
         sectors[to]->IncrementField04();
-        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        const uint16_t pileWord = game::map::Landscape::Get().ObjectStore()[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
@@ -678,7 +678,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
     if (sectors[from]->owner != sectors[to]->owner)
         return;
     {
-        const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
+        const uint16_t pileWord = game::map::Landscape::Get().ObjectStore()[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
             if (idx != 0)
@@ -688,7 +688,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 
     if (flag0 != 0)
         return;
-    const uint16_t objectWord = GAME_VAR(const uint16_t *, 0x00681E08u)[cell];
+    const uint16_t objectWord = game::map::Landscape::Get().CellWords()[cell];
     if (objectWord == 0)
         return;
     const uint32_t id = S4R_CObjectList_KindOneIdOrZero(objectWord);
@@ -746,7 +746,7 @@ int CEcoSectorManager::FindFreeSlot()
 int CEcoSectorManager::AddSector(int owner)
 {
     const int index = FindFreeSlot();
-    void *const block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x3C8u);
+    void *const block = msvc6::OperatorNew(0x3C8u);
     CEcoSector *const created = static_cast<CEcoSector *>(
         S4R_CEcoSector_Ctor(block, static_cast<uint8_t>(owner), static_cast<uint32_t>(index)));
     reinterpret_cast<game::CPlayerGameData *>(uintptr_t(0x007D1B60u + 0x90u * static_cast<uint32_t>(owner)))

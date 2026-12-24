@@ -2,15 +2,16 @@
  * CGameScriptManager_Resources.cpp - CGameScriptManager::StartResources (0x47DB80): the start resources of a game
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
 
-#define lua_pushnumber    ((void (CC_CDECL *)(double))0x005A3C00)
-#define lua_getglobal    ((int (CC_CDECL *)(const char *))0x005A3870)
-#define lua_isnil        ((int (CC_CDECL *)(int))0x005A3920)
-#define lua_isfunction   ((int (CC_CDECL *)(int))0x005A3A30)
-#define lua_callfunction ((int (CC_CDECL *)(int))0x005A35C0)
-#define lua_doBuffer     ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)
+#define lua_pushnumber    lua::PushNumber
+#define lua_getglobal    lua::GetGlobal
+#define lua_isnil        lua::IsNil
+#define lua_isfunction   lua::IsFunction
+#define lua_callfunction lua::CallFunction
+#define lua_doBuffer     lua::DoBuffer
 
 namespace game::script {
 

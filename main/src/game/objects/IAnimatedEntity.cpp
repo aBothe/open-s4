@@ -85,7 +85,7 @@ void IAnimatedEntity::LoadBase(void *stream)
     for (uint32_t index = 0; index < count; ++index) {
         void *const object = S4R_PersistenceRegistry_ReadObject(&in);
         /* __RTDynamicCast (cdecl): the object, offset 0, source 0x626890, target 0x626B30 (the record type), isReference 1 */
-        void *const record = ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+        void *const record = msvc6::RTDynamicCast(
             object, 0, reinterpret_cast<const void *>(0x00626890u), reinterpret_cast<const void *>(0x00626B30u), 1);
         /* std::vector insert (thiscall on the record array, position, count 1, the value; ret 0xC) at the end */
         game::tasks::CEntityEvent::InsertN(

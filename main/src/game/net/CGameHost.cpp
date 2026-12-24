@@ -17,9 +17,12 @@
 #include "game/net/CGameHost.hpp"
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "game/states/CStateGame.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -28,7 +31,6 @@ using game::net::CMessageStacks;
 using msvc6::MsvcString;
 
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */
-#define snprintf_      ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780)) /* sprintf */
 
 static_assert(offsetof(CGameHost, clients) == 0x10, "CGameHost layout");
 static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost layout");
@@ -84,7 +86,7 @@ bool CGameHost::TickReady(bool commit)
         return blocked();
     }
     /* the sync mask (0x66480C, the player bits) against tick658: only with deliverAsync */
-    if ((GAME_VAR(uint32_t, 0x0066480C) & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
+    if ((game::states::game::CStateGame::SyncPlayerMask() & static_cast<uint32_t>(stacks->tick658)) && deliverAsync) {
         uint32_t mask = 0;
         if (!stacks->CheckTick(Tick2() + 1, &mask)) {
             WaitForPlayers(mask);
@@ -92,7 +94,7 @@ bool CGameHost::TickReady(bool commit)
         }
     }
     if (!stacks->ChannelEmpty(0)) {
-        if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+        if (BBSupportDbgReport(
                 1, reinterpret_cast<const char *>(0x00663D10), 0xBCA, reinterpret_cast<const char *>(0x006640F0)) == 1)
             __asm__ volatile("int3");
         return false;
@@ -158,7 +160,7 @@ bool CGameHost::SendGameResult(int value)
     BBSupportTracePrint(1, "BBGC: Sending game result to database!");
     int  team = game::CGameSettings::Current()->m_dbPlayerId[(signed char)game::CGameSettings::Current()->m_localPlayerIndex];
     char sql[0x400];
-    snprintf_(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_dbGameId, team, team, value);
+    crt_sprintf(sql, "{ ? = CALL proc_add_game_result( %d, %d, %d, %d, '' ) }", game::CGameSettings::Current()->m_dbGameId, team, team, value);
     S4R_Trace(sql); /* bug of the original kept: the statement is the trace's format */
     int  result;
     bool ok = ((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result);
@@ -243,7 +245,7 @@ bool CGameHost::DropPlayer(unsigned addr)
     }
     if (CGameHost::DatabaseConnection()) {
         char sql[0x400];
-        snprintf_(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_dbGameId, game::CGameSettings::Current()->m_dbPlayerId[i]);
+        crt_sprintf(sql, "{ ? = CALL proc_delgame_player( %d, %d, -1, '' ) }", game::CGameSettings::Current()->m_dbGameId, game::CGameSettings::Current()->m_dbPlayerId[i]);
         int  result;
         if (!((bool (CC_STDCALL *)(void *, const char *, int *))VFUNC(CGameHost::DatabaseConnection(), 3))(CGameHost::DatabaseConnection(), sql, &result))
             BBSupportTracePrintF(1, "BBGC: Error executing of proc_delgame_player!");
@@ -452,7 +454,7 @@ void **CC_THISCALL S4R_CGameHost_EraseListBNode(CGameHost *self, void **out, voi
 }
 
 /* the operator delete of the original (cdecl, one argument) */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x574510 (thiscall, no argument; ret 0): the body of the destructor. Its C++ exception frame (cleanup only, no catch) is not
  * reproduced. The order is the original's: the vtable (CGameHost); the message stacks and the client list (their slot 0 with flag 1,

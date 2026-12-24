@@ -10,7 +10,7 @@
 using game::unnamed::CUnnamedVptrB;
 
 /* operator delete of the game (0x5AFEF6, cdecl, one argument: the block) */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x00594070 (thiscall, no arguments; ret 0): stores the vptr 0x00604CDC at +0x00 and nothing else */
 void CUnnamedVptrB::SetVtableOnly()

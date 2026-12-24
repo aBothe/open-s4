@@ -22,6 +22,8 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/CFileCheckState.hpp"
 #include "game/InstallationTables.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 /* 0x4e14e0 */
 bool CC_CDECL S4R_CheckConfigFile(const char *name, int flags)

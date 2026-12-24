@@ -88,6 +88,7 @@ using ::game::states::menus::CStateMainMenu;
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyLoadMP.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using io::CFile;

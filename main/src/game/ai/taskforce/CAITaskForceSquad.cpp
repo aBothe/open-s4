@@ -34,7 +34,7 @@ bool CAITaskForceSquad::InTargetSector()
     const int32_t packedTarget = target[0];
     if (packedTarget <= 0)
         return false;
-    const int32_t stride = GAME_VAR(int32_t, 0x007D8948);
+    const int32_t stride = static_cast<int32_t>(game::map::CellStride());
     const int32_t targetX = packedTarget & 0xFFFF;
     const int32_t targetY = packedTarget >> 16;
     const int32_t targetSector = static_cast<int32_t>(
@@ -114,7 +114,7 @@ void CAITaskForceSquad::ClearMembers()
 uint32_t CAITaskForceSquad::MemberValue(uint32_t memberId)
 {
     void *const object = reinterpret_cast<void *const *>(0x00738A4Cu)[memberId];
-    void *const cast = ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+    void *const cast = msvc6::RTDynamicCast(
         object, 0, reinterpret_cast<const void *>(0x00626AD8u), reinterpret_cast<const void *>(0x00626D00u), 0);
     if (cast == nullptr)
         return 0;

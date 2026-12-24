@@ -32,13 +32,13 @@ namespace msvc6 {
 /* operator delete of the game (0x5AFEF6): a boundary, the game's allocator */
 inline void DequeFree(void *p)
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(p);
+    msvc6::OperatorDelete(p);
 }
 
 /* operator new of the game (0x5B0242): the same boundary */
 inline void *DequeAlloc(uint32_t bytes)
 {
-    return ((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes);
+    return msvc6::OperatorNew(bytes);
 }
 
 template <class T> struct DequeIterator {

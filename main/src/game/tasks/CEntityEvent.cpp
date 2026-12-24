@@ -35,7 +35,7 @@ game::tasks::CEntityEvent *game::tasks::CEntityEvent::DeletingDestructor(unsigne
 {
     vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
     if ((flags & 1u) != 0)
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 
@@ -87,7 +87,7 @@ CEntityEvent *CEntityEvent::Read(msvc6::IStream &stream)
     if (version != 1u) {
         uint32_t exc = 0;
         S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc)); /* 0x404200 */
-        ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&exc, reinterpret_cast<const void *>(0x0060C650u));
+        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650u));
     }
     stream >> &event;
     stream >> &type;

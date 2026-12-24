@@ -13,22 +13,23 @@
  * constants and the numbers) and 0x487750 (the function tables) call them. The Lua core (lua_*) stays original.
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/ScriptHelpers.hpp"
 
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SLuaHolder.hpp"
 
-#define lua_beginblock      ((void (CC_CDECL *)(void))0x005A4460)
-#define lua_endblock        ((void (CC_CDECL *)(void))0x005A44C0)
-#define lua_getglobal       ((int (CC_CDECL *)(const char *))0x005A3870)                  /* the value of a global, as a stack index */
-#define lua_isnil           ((int (CC_CDECL *)(int))0x005A3920)                           /* 1 for nil */
-#define lua_newtable        ((int (CC_CDECL *)(void))0x005A3840)
-#define lua_pushvalue       ((void (CC_CDECL *)(int))0x005A3E10)
-#define lua_setglobal       ((void (CC_CDECL *)(const char *))0x005A38B0)
-#define lua_pushstring      ((void (CC_CDECL *)(const char *))0x005A3CA0)
-#define lua_pushcclosure    ((void (CC_CDECL *)(void *, int))0x005A3CD0)
-#define lua_pushnumber      ((void (CC_CDECL *)(double))0x005A3C00)
-#define lua_settable        ((void (CC_CDECL *)(void))0x005A37F0)                         /* table, key and value on the stack */
+#define lua_beginblock      lua::BeginBlock
+#define lua_endblock        lua::EndBlock
+#define lua_getglobal       lua::GetGlobal                  /* the value of a global, as a stack index */
+#define lua_isnil           lua::IsNil                           /* 1 for nil */
+#define lua_newtable        lua::NewTable
+#define lua_pushvalue       lua::PushValue
+#define lua_setglobal       lua::SetGlobal
+#define lua_pushstring      lua::PushString
+#define lua_pushcclosure    lua::PushCClosure
+#define lua_pushnumber      lua::PushNumber
+#define lua_settable        lua::SetTableVariant                         /* table, key and value on the stack */
 
 namespace game::script {
 
@@ -129,9 +130,9 @@ void CC_THISCALL S4R_LuaRegisterConstants(SLuaHolder *holder, const char *lib, c
 
 }
 
-#define lua_gettable        ((int (CC_CDECL *)(void))0x005A3780)                          /* key on the stack, the value replaces it */
-#define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_isfunction      ((int (CC_CDECL *)(int))0x005A3A30)
+#define lua_gettable        lua::GetTable                          /* key on the stack, the value replaces it */
+#define lua_tonumber        lua::ToNumber
+#define lua_isfunction      lua::IsFunction
 
 namespace game::script {
 

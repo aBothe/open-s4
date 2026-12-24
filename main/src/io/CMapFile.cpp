@@ -23,6 +23,7 @@
 #include "io/CFileEx.hpp"
 #include "io/CMapFile.hpp"
 #include "util/Crc32.hpp"
+#include "Win32Imports.h"
 
 using io::CFile;
 using io::MapNode;
@@ -39,7 +40,6 @@ using msvc6::MsvcString;
 #define TI_CBBException   ((const void *)0x0060C650)
 
 /* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
-#define KERNEL_IsBadReadPtr ((int32_t(CC_STDCALL *)(const void *, uint32_t))IAT_PTR(0x005C135C))
 #define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"
 /* 0x582500 (cdecl, two arguments: the image, the section name; ret 0): the section's name, read as the 8-byte field of the header and
  * compared with the string up to the string's terminator (a mismatch or a zero in the name ends the compare, as in the original). */
@@ -65,12 +65,12 @@ uint32_t CMapFile::PeSectionRawOffset(const void *image, const char *name)
     if (image == nullptr)
         return 0;
     const uint8_t *base = static_cast<const uint8_t *>(image);
-    if (KERNEL_IsBadReadPtr(base, 0x40) != 0)
+    if (kernel32_IsBadReadPtr(base, 0x40) != 0)
         return 0;
     if (*reinterpret_cast<const uint16_t *>(base) != 0x5A4D)
         return 0;
     const uint8_t *nt = base + *reinterpret_cast<const uint32_t *>(base + 0x3C);
-    if (KERNEL_IsBadReadPtr(nt, 0xF8) != 0)
+    if (kernel32_IsBadReadPtr(nt, 0xF8) != 0)
         return 0;
     if (*reinterpret_cast<const uint32_t *>(nt) != 0x4550)
         return 0;
@@ -96,7 +96,7 @@ void __attribute__((noinline)) S4R_ThrowCBBException()
     struct {
         const void *vptr;
     } exc = {VTBL_CBBException};
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, TI_CBBException);
+    msvc6::CxxThrowException(&exc, TI_CBBException);
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

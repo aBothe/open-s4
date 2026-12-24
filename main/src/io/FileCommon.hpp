@@ -5,6 +5,8 @@
 
 #include "s4.h"
 #include "io/CFile.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 
 /* the MSVCRT FILE (its _flag at +0x0C) */
@@ -33,17 +35,11 @@ struct MsvcFile {
 /* the game's archive file system (object at 0xA32D10): handle based */
 
 /* CBBFileException(int code, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
-#define CBBFileException_ctor      ((void (CC_THISCALL *)(void *, int, const char *))IAT_PTR(0x005C1058))
-#define game_CxxThrowException     ((void (CC_STDCALL *)(void *, const void *))0x005B0280)
+#define CBBFileException_ctor      BBSupportFileExceptionConstruct
+#define game_CxxThrowException     msvc6::CxxThrowException
 #define TI_CBBFileException        ((const void *)0x0060D930)
 #define CBBFILEEXCEPTION_SIZE      0x118
 
-#define crt_fread    ((size_t (CC_CDECL *)(void *, size_t, size_t, io::MsvcFile *))IAT_PTR(0x005C16C4))
-#define crt_fwrite   ((size_t (CC_CDECL *)(const void *, size_t, size_t, io::MsvcFile *))IAT_PTR(0x005C16C0))
-#define crt_fseek    ((int (CC_CDECL *)(io::MsvcFile *, long, int))IAT_PTR(0x005C16B8))
-#define crt_ftell    ((long (CC_CDECL *)(io::MsvcFile *))IAT_PTR(0x005C16BC))
-#define crt_fclose   ((int (CC_CDECL *)(io::MsvcFile *))IAT_PTR(0x005C16C8))
-#define crt_vsprintf ((int (CC_CDECL *)(char *, const char *, va_list))IAT_PTR(0x005C16B4))
 
 static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->field2c; }
 

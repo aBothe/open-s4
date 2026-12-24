@@ -11,6 +11,7 @@
 #include "game/roles/piles/CAnyWherePileRole.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
+#include "BBSupportImports.h"
 
 namespace game::roles::piles {
 
@@ -18,7 +19,6 @@ namespace game::roles::piles {
 #define PILE_MGR_INTERNAL_MSG  ((const char *)0x00627A58)   /* "Internal Error (P0)! Aborting! ..." */
 #define PILE_MGR_LINE          0x1B4                          /* the line of the internal error in PileMgr.cpp */
 /* the import BB_Support.dll!BBSupportDbgReport (int, const char *, unsigned, const char *; stdcall) */
-#define BB_SUPPORT_DBG_REPORT  ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
 
 /* the eight-byte roles (no fields of their own): the allocation of 8 bytes, the word at +4 cleared, then the vtable (the
    original's order). NULL when the allocation fails. */
@@ -59,7 +59,7 @@ IPileRole *CreatePileRole(unsigned kind)
     default:
         /* bug of the original kept: an unknown kind reports the internal error and then runs int3 when the report answers 1,
            which stops a game without a debugger; with the report not answering 1 the factory returns NULL and the caller goes on */
-        if (BB_SUPPORT_DBG_REPORT(1, PILE_MGR_SOURCE_FILE, PILE_MGR_LINE, PILE_MGR_INTERNAL_MSG) == 1)
+        if (BBSupportDbgReport(1, PILE_MGR_SOURCE_FILE, PILE_MGR_LINE, PILE_MGR_INTERNAL_MSG) == 1)
             __asm__ volatile("int3");
         return nullptr;
     }

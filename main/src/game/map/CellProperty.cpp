@@ -47,7 +47,7 @@ const uint32_t kCastByte67Offset = 0x67;
    (descriptor 0x626AD8); null when it is not one */
 void *AsAnimatedEntity(void *object)
 {
-    return ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0)(
+    return msvc6::RTDynamicCast(
         object, 0, reinterpret_cast<const void *>(0x00626AD8), reinterpret_cast<const void *>(0x00626AF0), 0);
 }
 
@@ -511,7 +511,7 @@ uint32_t CellProperty::CastByte67(int32_t x, int32_t y)
     if (id == 0) {
         return 0;
     }
-    void *cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0)(
+    void *cast = msvc6::RTDynamicCast(
         ObjectOfId(id), 0, reinterpret_cast<const void *>(0x00626AD8), reinterpret_cast<const void *>(0x0062C198), 0);
     if (cast == nullptr) {
         return 0;

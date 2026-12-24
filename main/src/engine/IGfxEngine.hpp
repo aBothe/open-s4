@@ -114,6 +114,54 @@ public:
     bool ReleaseGuiSurfaceDC(int surface, HDC dc) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, HDC))IAT_PTR(0x005C120C))(this, surface, dc); }
     /* 0x5C1164: the address of the tick counter the engine reads (NULL: none) */
     void SetTickCounterAdress(uint32_t *counter) { ((void (CC_STDCALL *)(IGfxEngine *, uint32_t *))IAT_PTR(0x005C1164))(this, counter); }
+    /* the fog of the map (CFogging): the update mode, the row range and the fading step (stdcall members) */
+    void SetFoggingUpdateMode(int mode) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C11BC))(this, mode); }
+    void SetFoggingRange(int firstRow, int lastRow) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C11C0))(this, firstRow, lastRow); }
+    void SetFoggingFadingStep(int step) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C11C4))(this, step); }
+    /* the index ranges of the animated waves 1..16 and of the boundary stones (0x5C10FC..0x5C117C): first index, count */
+    void SetIndexWave(int wave, int first, int count)
+    {
+        switch (wave) {
+        case 1: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C112C))(this, first, count); break;
+        case 2: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C110C))(this, first, count); break;
+        case 3: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1108))(this, first, count); break;
+        case 4: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1104))(this, first, count); break;
+        case 5: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1128))(this, first, count); break;
+        case 6: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1124))(this, first, count); break;
+        case 7: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C10FC))(this, first, count); break;
+        case 8: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1100))(this, first, count); break;
+        case 9: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1110))(this, first, count); break;
+        case 10: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1114))(this, first, count); break;
+        case 11: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1118))(this, first, count); break;
+        case 12: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C111C))(this, first, count); break;
+        case 13: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1120))(this, first, count); break;
+        case 14: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1170))(this, first, count); break;
+        case 15: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1174))(this, first, count); break;
+        case 16: ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1178))(this, first, count); break;
+        default: break;
+        }
+    }
+    void SetIndexBorderstone(int first, int count) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C117C))(this, first, count); }
+    /* the dark land flag of the cell x, y (0x5C1220); the flag word is passed on as the caller has it (the export reads a bool) */
+    void SetDarkLand(int x, int y, uint32_t flag) { ((void (CC_STDCALL *)(IGfxEngine *, int, int, uint32_t))IAT_PTR(0x005C1220))(this, x, y, flag); }
+    /* the cache page shown with the frame (0x5C121C) */
+    void ShowCachePage(int page, int frame) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C121C))(this, page, frame); }
+    /* the colour of a player (0x5C1190); the RGB words go to rgb[0..2] */
+    bool GetPlayerColor(int player, uint32_t *rgb) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, uint32_t *))IAT_PTR(0x005C1190))(this, player, rgb); }
+    /* the landscape and accessory objects of the image cache (CGfxManager) */
+    bool PutLandscapeObject(int id, void *image, void *palette) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, void *, void *))IAT_PTR(0x005C1180))(this, id, image, palette); }
+    bool PutAccessoryIcon(int id, void *image, void *palette) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, void *, void *))IAT_PTR(0x005C1184))(this, id, image, palette); }
+    bool Use4444Palettes() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11B0))(this); }
+    float GetCurrentZoomFactor() { return ((float (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11AC))(this); }
+    /* the graphics object of the cursor marker (the pointer, or NULL to clear it) */
+    void SetGfxObject(void *object) { ((void (CC_STDCALL *)(IGfxEngine *, void *))IAT_PTR(0x005C11A0))(this, object); }
+    /* the effect system of the engine (NULL to clear it) */
+    void SetEffectSystemInterfacePtr(void *effects) { ((void (CC_STDCALL *)(IGfxEngine *, void *))IAT_PTR(0x005C11F8))(this, effects); }
+    /* whether the ground of the column x, row y may change to z (0x5C11F0) */
+    bool CanChangeGround(int x, int y, int z) { return ((bool (CC_STDCALL *)(IGfxEngine *, int, int, int))IAT_PTR(0x005C11F0))(this, x, y, z); }
+    /* the world position update of one cell (0x5C1208) and of x and y (0x5C1228) */
+    void UpdateWorldPosition(int cell) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1208))(this, cell); }
+    void UpdateWorldPosition(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1228))(this, x, y); }
 };
 }
 #define IGfxEngine_dtor ((void (CC_THISCALL *)(engine::IGfxEngine *))IAT_PTR(0x005C11E8))

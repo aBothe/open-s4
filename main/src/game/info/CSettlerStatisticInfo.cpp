@@ -3,7 +3,7 @@
  * @brief CSettlerStatisticInfo (namespace game::info; info record at 0x00794868, vtable 0x005D7450, size 0x148)
  * @details
  *   `src/game/info/CSettlerStatisticInfo.cpp` (with `CSettlerStatisticInfo.hpp`)
- *   the constructor 0x004A9120 (`Construct`, hooked) and the slot-1 size function 0x004A9140 (`GetSize`, hooked); the readers (CInputProcessor::RegisterSettlerStatisticInfo, FUN_005530c0); of these, the ones written as symbols are rebuilt.
+ *   the constructor 0x004A9120 (`Construct`, hooked) and the slot-1 size function 0x004A9140 (`GetSize`, hooked); the readers (CInputProcessor::RegisterSettlerStatisticInfo, 0x5530C0); of these, the ones written as symbols are rebuilt.
  */
 
 /* game/info/CSettlerStatisticInfo.cpp - the constructor and the slot-1 size function of the info record CSettlerStatisticInfo (vtable 0x005D7450,
@@ -57,7 +57,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
     const uint8_t flagByte = static_cast<uint8_t>(flag);
 
     /* __RTDynamicCast(source, 0, CInfoExchange, CSettlerStatisticInfo, 0) */
-    void *const cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0u)(
+    void *const cast = msvc6::RTDynamicCast(
         source, 0, reinterpret_cast<const void *>(uintptr_t(0x0062BE80u)), reinterpret_cast<const void *>(uintptr_t(0x0062BEA0u)), 0);
     if (cast == nullptr) {
         return 0;

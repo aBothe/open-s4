@@ -12,15 +12,18 @@
  * ScriptFileChecks.cpp - LuaCheckFile, the script's file check of the installation (0x4E1720)
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/ScriptFileChecks.hpp"
 #include "io/FileLookup.hpp"
 #include "game/script/CFileCheckState.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
-#define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_isstring        ((int (CC_CDECL *)(int))0x005A3A10)
-#define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
-#define lua_isnumber        ((int (CC_CDECL *)(int))0x005A39D0)
-#define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
+#define lua_getparam        lua::GetParam
+#define lua_isstring        lua::IsString
+#define lua_tostring        lua::ToString
+#define lua_isnumber        lua::IsNumber
+#define lua_tonumber        lua::ToNumber
 
 
 namespace game::script {

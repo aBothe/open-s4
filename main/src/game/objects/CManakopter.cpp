@@ -47,7 +47,7 @@ uint32_t CManakopter::TypeId()
 }
 
 /* the operator delete of the original (0x5AFEF6, cdecl, one argument: the block; it is called even when the block is null) */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6u)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x46F860 (thiscall, no arguments; ret 0): the destructor body. The parts are taken in the original's order:
      1. the settler list (+0x64) is freed and cleared, and the word +0x6C is zeroed;
@@ -172,7 +172,7 @@ game::simulation::CManakopter *game::simulation::CManakopter::DeletingDestructor
 {
     DestructBody();
     if (flags & 1u)
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 
@@ -430,7 +430,7 @@ void CManakopter::Slot25()
             const uint32_t cellX = packed & 0xFFFFu;
             const int32_t rowY = static_cast<int32_t>(packed) >> 16;
             const int32_t width = game::map::Landscape::Get().Size();
-            const uintptr_t cellAddr = reinterpret_cast<uintptr_t>(*reinterpret_cast<uint8_t *const *>(0x00681CF0u))
+            const uintptr_t cellAddr = reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())
                                        + (static_cast<uint32_t>(rowY) * static_cast<uint32_t>(width)) + cellX;
             if ((*reinterpret_cast<const uint8_t *>(cellAddr) & 4u) != 0)
                 health = *MANAKOPTER_HEALTH_BYTE_GLOBAL;

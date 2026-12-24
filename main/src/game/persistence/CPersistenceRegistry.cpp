@@ -30,7 +30,7 @@ void ThrowPersistenceError(const void *vtable, const void *info)
 {
     PersistenceReadException exc;
     exc.vtable = vtable;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, info);
+    msvc6::CxxThrowException(&exc, info);
     /* not reached: _CxxThrowException does not return */
 }
 

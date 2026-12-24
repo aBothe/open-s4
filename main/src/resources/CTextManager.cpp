@@ -1,6 +1,7 @@
 /* resources/CTextManager.cpp - CTextManager: the constructor (0x4F4ED0). */
 #include "s4.h"
 #include "resources/CTextManager.hpp"
+#include "BBSupportImports.h"
 
 namespace resources {
 
@@ -15,7 +16,7 @@ CTextManager *CTextManager::Construct(int language)
     vtbl = reinterpret_cast<const void *>(0x005F4DA0);
     char format[19];
     __builtin_memcpy(format, reinterpret_cast<const void *>(0x0065DB80), sizeof format);
-    GAME_VAR(TraceFn, 0x005C1064)(1u, reinterpret_cast<const char *>(0x0065DB60), language);
+    BBSupportTracePrintF(1u,reinterpret_cast<const char *>(0x0065DB60), language);
     const SprintfFn print = GAME_VAR(SprintfFn, 0x005C1780); /* MSVCRT sprintf */
     char path[32];
     print(path, format, language);

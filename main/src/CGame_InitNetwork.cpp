@@ -17,7 +17,7 @@
 /* the vtable of the base class game::states::CGameState (declared and hooked elsewhere) */
 #define VTBL_CGameState ((const void *)0x005D816C)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void CGame_InitNetwork::DtorBody()
 {
@@ -60,7 +60,7 @@ struct EntryQueue {
 
 #define QUEUE_PAYLOAD_VTABLE ((const void *)0x004C4850)
 /* 0x5B0242 (cdecl, one argument: the byte count): operator new */
-#define QUEUE_ALLOC(bytes) ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(bytes)
+#define QUEUE_ALLOC(bytes) msvc6::OperatorNew(bytes)
 
 } /* namespace */
 
@@ -72,7 +72,7 @@ bool CGame_InitNetwork::PumpFrame()
     if (frames > 1000) {
         engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
         frames = 0;
-        ((bool(CC_STDCALL *)(engine::IGfxEngine *))IAT_PTR(0x005C116C))(gfx);
+        gfx->ShowFrame();
     }
     game::net::CNetGame *const net = game::net::CNetGame::Current();
     if (net != nullptr)

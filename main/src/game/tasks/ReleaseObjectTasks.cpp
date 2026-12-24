@@ -10,6 +10,7 @@
  *   through. Verified by reading and the gates; the release may not run in romans1.
  */
 #include "msvc6.h"
+#include "util/BlockPool.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/simulation/ObjectIdList.hpp"
 #include "game/simulation/RemoveFromOwnerBucket.hpp"
@@ -58,7 +59,7 @@ void ReleaseObjectTasks(MovingEntity *self)
     const int32_t slot = self->logicUpdateSlot;
     CMapObjectMgr::Current()->UnregisterFromLogicUpdate(slot, static_cast<int32_t>(id));
 
-    RemoveFromOwnerBucket(reinterpret_cast<void *>(0x00731EF8), id);
+    RemoveFromOwnerBucket(static_cast<void *>(&util::BlockPool::Instance()), id);
 
     const uint32_t owner = self->Player();
     void *global = game::ai::CAIMain::Current();

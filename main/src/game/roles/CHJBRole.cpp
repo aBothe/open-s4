@@ -79,7 +79,7 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->SetGoalEntry(settler); /* 0x45B710 */
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
-    GAME_VAR(uint32_t, 0x0072C41C) = settler->Player();
+    game::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
     GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
     void *object = static_cast<void *>(game::CHJBMgr::Current());
     ((void (CC_THISCALL *)(void *))VFUNC(object, 0))(object);

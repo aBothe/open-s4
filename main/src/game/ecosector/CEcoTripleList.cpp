@@ -68,7 +68,7 @@ void CEcoTripleList::Insert(CEcoTriple *pos, uint32_t count, const CEcoTriple *v
        count values, then pos..end */
     const uint32_t size = ElementsBetween(begin, end);
     const uint32_t newSize = size + (size > count ? size : count);
-    CEcoTriple *storage = reinterpret_cast<CEcoTriple *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(newSize * sizeof(CEcoTriple)));
+    CEcoTriple *storage = reinterpret_cast<CEcoTriple *>(msvc6::OperatorNew(newSize * sizeof(CEcoTriple)));
 
     CEcoTriple *out = storage;
     for (CEcoTriple *from = begin; from != pos; ++from, ++out)
@@ -78,7 +78,7 @@ void CEcoTripleList::Insert(CEcoTriple *pos, uint32_t count, const CEcoTriple *v
     for (CEcoTriple *from = pos; from != end; ++from, ++out)
         *out = *from;
 
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
 
     begin = storage;
     end = out;

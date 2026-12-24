@@ -14,6 +14,8 @@ namespace simulation {
 
 class FlyingEntityBuckets {
 public:
+    /* the object at 0x732BC0 (the original's global) */
+    static FlyingEntityBuckets &Instance() { return GAME_VAR(FlyingEntityBuckets, 0x00732BC0); }
     uint32_t unknown0;   /* +0: the id of the last spawned entity (set by Spawn; not read by the rebuilt functions) */
     uint32_t heads[18];  /* +4 */
     uint32_t counts[18]; /* +0x4C */

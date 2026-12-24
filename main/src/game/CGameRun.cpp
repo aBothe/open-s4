@@ -91,7 +91,7 @@ static void Trace(const char *format)
    (W = 0x66177C) minus the render height of the cell. The x87 code is written out as the original's,
    instruction by instruction (fsubp st(1) / st(2) as bytes, since assemblers disagree on their AT&T
    names), so that the rounding is the same. */
-#define RTDynamicCast ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define RTDynamicCast msvc6::RTDynamicCast
 #define TD_IEntity       ((const void *)0x00626AD8)
 #define TD_IMovingEntity ((const void *)0x00626D00)
 
@@ -603,12 +603,12 @@ bool CC_CDECL S4R_GameRun_Exit()
     if (void *a = game::roles::GoalTable::Current()) {
         static_cast<game::roles::GoalTable *>(a)->Destruct();
         game_delete(a);
-        GAME_VAR(void *, 0x00A32A24) = nullptr;
+        game::roles::GoalTable::Current() = nullptr;
     }
-    if (void *b = GAME_VAR(void *, 0x00A32A2C)) {
+    if (void *b = game::simulation::CMapObjectMgr::Current()) {
         static_cast<game::simulation::CMapObjectMgr *>(b)->Destruct();
         game_delete(b);
-        GAME_VAR(void *, 0x00A32A2C) = nullptr;
+        game::simulation::CMapObjectMgr::Current() = nullptr;
     }
     game::animals::CAnimalManager::Instance().Clear();
     if (void *c = game::simulation::CLogic::Current()) {

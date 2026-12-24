@@ -23,6 +23,7 @@
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
+#include "CInputProcessor.hpp"
 
 /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
 game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
@@ -246,7 +247,7 @@ uint32_t game::simulation::CWarShip::NearestRival()
         game::simulation::ObjectBase *const current = iterator.object;
         if (current->type == 0x1F && static_cast<uint8_t>(current->Race()) == race) {
             void *const raw = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(current) + 0x58);
-            void *const cast = ((void *(CC_CDECL *)(void *, int32_t, const void *, const void *, int32_t))0x005B03B0u)(
+            void *const cast = msvc6::RTDynamicCast(
                 raw, 0, reinterpret_cast<const void *>(0x00627AE0u), reinterpret_cast<const void *>(0x00628900u), 0);
             if (cast != nullptr && ((uint8_t(CC_THISCALL *)(void *, uint32_t))VFUNC(cast, 15))(cast, reference) != 0) {
                 const uint32_t id = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(raw, 14))(raw, reference);
@@ -357,7 +358,7 @@ void game::simulation::CWarShip::Slot47()
             /* 0x46D43E: clears the flag 0x100 of +0x14, then 0x46C350 on the table at 0x731EF8 with the word +8; no slot 36 */
             this->RemoveFlag(ObjectFlags::Visible);
             const uint32_t ownId = id;
-            ((void(CC_THISCALL *)(void *, uint32_t))0x0046C350u)(reinterpret_cast<void *>(0x00731EF8u), ownId);
+            S4R_CInputProcessor_RemoveAndKill46C350(ownId); /* the original's ecx (table 0x731EF8) is not read */
             return;
         }
         default:
@@ -409,7 +410,7 @@ game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::si
    util::BlockPool::FreeBlock (see CWarShip.hpp) */
 void game::simulation::CWarShip::FreeBlock(void *block)
 {
-    reinterpret_cast<util::BlockPool *>(0x00731EF8)->FreeBlock(block);
+    util::BlockPool::Instance().FreeBlock(block);
 }
 
 void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block)

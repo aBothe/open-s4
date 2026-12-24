@@ -38,6 +38,8 @@ using ::game::states::lobby::RunFrame;
 #define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
 /* boundary: the GameSettings HandleEvent (0x4CE550, ret 4, original), which the LoadMP slot 2 forwards to */
 #define GS_HANDLE_EVENT ((bool (CC_THISCALL *)(void *, const engine::CEvn_Event *))0x004CE550)
+/* 0x5394C0 (cdecl, no arguments; not rebuilt): the step run after the map record is filled (name by its place) */
+#define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0)
 
 namespace game::states::lobby {
 
@@ -182,7 +184,7 @@ void CStateLobbyLoadMP::FillMapRecord(Record *rec, const msvc6::MsvcString *titl
 
     void **vt = *(void ***)this;
     ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
-    ((void (CC_CDECL *)(void))0x005394C0)();
+    LobbyLoadStep();
 }
 
 /* 0x4D1280: a frame at most every 30 ms (the RunFrame of LobbyCommon, with its own clock), then the network poll when a

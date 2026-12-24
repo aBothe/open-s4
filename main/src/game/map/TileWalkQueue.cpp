@@ -9,6 +9,7 @@
    Checked: checkrets 0 mismatches; random map hits 1982 for Push and 1 for Reset and ResetInstance. Not yet tested in the game. */
 #include "s4.h"
 #include "game/map/TileWalkQueue.hpp"
+#include "game/map/CTiling.hpp"
 
 namespace game::map {
 
@@ -34,7 +35,7 @@ void TileWalkQueue::Push(uint32_t a, uint32_t b)
     const uint32_t blockA = (a & 0xFFFFFFF0u) - 1;   /* eax: (a & ~0xF) - 1, the and on al keeps the other bytes of a */
     const uint32_t blockB = (b & 0xFFFFFFF0u) - 1;   /* edx */
     key_ = (blockB << 16) + blockA;
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134u);
+    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
     cell_ = width * blockB + blockA;
     local_ = (b - blockB) * 32u - blockA + a;
     /* the slot at +0xD + 4 * count gets -1; the count moves on, and goes back to zero after 0x90 entries */

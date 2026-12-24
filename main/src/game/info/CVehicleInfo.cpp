@@ -3,7 +3,7 @@
  * @brief CVehicleInfo (namespace game::info; info record at 0x00794058, vtable 0x005D7420, size 0x20)
  * @details
  *   `src/game/info/CVehicleInfo.cpp` (with `CVehicleInfo.hpp`)
- *   the constructor 0x004A9020 (`Construct`, hooked) and the slot-1 size function 0x004A9040 (`GetSize`, hooked); the readers (CInputProcessor::SendEvent260AndRegister, CInputProcessor::DispatchSelectedKind, FUN_00554920, FUN_00555ca0, FUN_00557c60, FUN_00559150, FUN_0055a4b0); of these, the ones written as symbols are rebuilt.
+ *   the constructor 0x004A9020 (`Construct`, hooked) and the slot-1 size function 0x004A9040 (`GetSize`, hooked); the readers (CInputProcessor::SendEvent260AndRegister, CInputProcessor::DispatchSelectedKind, 0x554920, 0x555CA0, 0x557C60, 0x559150, 0x55A4B0); of these, the ones written as symbols are rebuilt.
  */
 
 /* game/info/CVehicleInfo.cpp - the constructor and the slot-1 size function of the info record CVehicleInfo (vtable 0x005D7420,

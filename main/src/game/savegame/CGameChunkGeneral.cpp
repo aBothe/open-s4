@@ -22,6 +22,8 @@
 #include "game/savegame/GeneralEntry.hpp"
 #include "CS4InvalidMapException.hpp"
 #include "util/Crc32.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using game::savegame::CGameChunkGeneral;
 using game::savegame::GeneralEntry;
@@ -221,11 +223,10 @@ uint32_t CGameChunkGeneral::Load(void *s)
     }
     if (version < 1 || version > 8) {
         /* the original's error: the log line (3, 0x62675C), then the exception object (its vptr 0x5C1B88) thrown */
-        ((void (CC_CDECL *)(int, const char *))(*reinterpret_cast<void *const *>(0x005C1064)))(
-            3, reinterpret_cast<const char *>(0x0062675C));
+        BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x0062675C));
         alignas(8) uint8_t exception[0x10] = {};
         reinterpret_cast<CS4InvalidMapException *>(exception)->SetVtableOnlyReturnThis();
-        reinterpret_cast<void (CC_CDECL *)(void *, const void *)>(0x005B0280)(exception,
+        msvc6::CxxThrowException(exception,
                                                                             reinterpret_cast<const void *>(0x0060C650));
     }
     return version;

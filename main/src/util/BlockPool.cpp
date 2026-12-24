@@ -71,7 +71,7 @@ namespace {
 void __attribute__((noinline)) ThrowOverrun(const char *text)
 {
     const char *message = text;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    msvc6::CxxThrowException(&message, (const void *)0x0060C4C8);
     for (;;) {
     } /* not reached */
 }
@@ -83,7 +83,7 @@ namespace {
 void __attribute__((noinline)) ThrowSizesMismatch()
 {
     const char *message = (const char *)0x00626550;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    msvc6::CxxThrowException(&message, (const void *)0x0060C4C8);
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }
@@ -116,13 +116,13 @@ void BlockPool::FreeBlock(void *block)
 /* 0x4653A0 and 0x4609F0 (cdecl, one argument, ret 0): FreeBlock on the global pool at 0x731EF8 */
 void BlockPool::FreeShipPool(void *block)
 {
-    GAME_VAR(BlockPool, 0x00731EF8).FreeBlock(block);
+    BlockPool::Instance().FreeBlock(block);
 }
 
 /* 0x465330 and 0x4684A0 (cdecl, one argument: the size; ret 0): AllocBlock on the global pool at 0x731EF8 */
 void *BlockPool::AllocShipPool(int size)
 {
-    return GAME_VAR(BlockPool, 0x00731EF8).AllocBlock(size);
+    return BlockPool::Instance().AllocBlock(size);
 }
 
 /* 0x588910 (thiscall, one argument) */

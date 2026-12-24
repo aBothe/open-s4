@@ -45,12 +45,13 @@ inline void  operator delete(void *, void *) noexcept {}
 /* ---------------------------------------------------------------------------
  * std::basic_string (char and wchar_t): msvc6_string.h
  * ------------------------------------------------------------------------- */
+#include "msvc6_runtime.hpp"
 #include "msvc6_string.h"
 
 namespace msvc6 {
 /* MSVCP60 imports used by S4_Main, called through S4_Main's IAT so the very same DLL code runs. */
-#define MSVCP60_Lockit_ctor ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C1538))  /* std::_Lockit */
-#define MSVCP60_Lockit_dtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1534))
+#define MSVCP60_Lockit_ctor msvcp_lockit_ctor  /* std::_Lockit */
+#define MSVCP60_Lockit_dtor msvcp_lockit_dtor
 }
 
 /* ---------------------------------------------------------------------------
@@ -209,5 +210,6 @@ inline void *InitListSentinel(void *node)
 
 
 #include "msvc6_exception.h"
+#include "msvc6_msvcp.h"
 
 #endif

@@ -9,6 +9,7 @@
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/roles/ISettlerRole.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CNetInputProcessor.hpp"
@@ -72,7 +73,7 @@ uint32_t PackedPosOf(const ObjectBase *obj)
 /* 0x5B03B0 (__RTDynamicCast, cdecl): the pointer cast from src to dst (type descriptors), no virtual base offset */
 void *DynamicCast(const void *obj, uintptr_t src, uintptr_t dst)
 {
-    return ((void *(CC_CDECL *)(const void *, long, const void *, const void *, int))0x005B03B0)(
+    return msvc6::RTDynamicCast(
         obj, 0, reinterpret_cast<const void *>(src), reinterpret_cast<const void *>(dst), 0);
 }
 
@@ -229,7 +230,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
         reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t, int32_t, uint32_t)>(VFUNC(mgr, 10))(
             mgr, count, block, wParam & 0xFFFFu, static_cast<int32_t>(wParam) >> 16, lParam);
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        msvc6::OperatorDelete(block);
         break;
     }
     case engine::EvnEventType::kDismissSpecialists: { /* slot 14: a list of settler ids; the settlers of the sender at the sender's tiles are ordered (453C50) */
@@ -259,10 +260,10 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                 const uint32_t owner = holder != nullptr ? *(reinterpret_cast<const uint8_t *>(holder) + 0x12) : 0u;
                 if (owner != sender)
                     continue;
-                ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00453C50)(settler, 1, 1, 0);
+                SettlerCallWithFlag(settler, 1, 1, 0);
             }
         }
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        msvc6::OperatorDelete(block);
         break;
     }
     case engine::EvnEventType::kConstructBuilding: { /* slot 15: the building lists search at 0x6E4F80 (a player, kind and mode) */
@@ -385,7 +386,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
                     mgr, sender, wParam, id);
             }
         }
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(block);
+        msvc6::OperatorDelete(block);
         break;
     }
     case engine::EvnEventType::kStorageAcceptance: { /* slot 28 */

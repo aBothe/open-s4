@@ -631,8 +631,8 @@ bool game::roles::buildings::CMineRole::MarkRandomCell(game::simulation::ObjectB
     else if (v > 1)
         cap = 3 - v;
 
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
-    uint8_t *const grid = GAME_VAR(uint8_t *, 0x00681E0C);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    uint8_t *const grid = game::map::Landscape::Get().LevelBytes();
     for (int32_t pass = 0; pass < n; ++pass) {
         const uint32_t draw = game::CGameType::Current()->NextRandom();
         const uint32_t index = (draw >> 16) & 0x3Fu;

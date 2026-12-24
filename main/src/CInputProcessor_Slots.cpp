@@ -69,6 +69,7 @@
 #include "resources/CSoundManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/map/CellKind.hpp"
+#include "Win32Imports.h"
 
 using game::simulation::VehicleKind;
 
@@ -218,7 +219,7 @@ bool CInputProcessor::SendSwitchBuildingStatus(int)
 bool CInputProcessor::SetRecordStatistics(const engine::CEvn_Event &event)
 {
     simulation::CLogic::Current()->recordStatistics = static_cast<int>(event.wParam) == 1 ? 1 : 0;
-    /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: FUN_004ba360_Statistic in CLogic.cpp */
+    /* 0x4BA360 (thiscall, no arguments) on the statistic object at 0x795938: S4R_PlayerStatSums4BA360 (0x4BA360) in CLogic.cpp */
     S4R_PlayerStatSums4BA360(&game::statistics::CStatistic::Instance());
     return false;
 }
@@ -464,7 +465,7 @@ bool CInputProcessor::SendOrder1390(const engine::CEvn_Event &event)
    stdcall, IAT 0x5C138C) */
 bool CInputProcessor::InternalErrorReturnFalse(const void *)
 {
-    ((void (CC_STDCALL *)(const char *))IAT_PTR(0x005C138C))(reinterpret_cast<const char *>(0x00650DB4u));
+    kernel32_OutputDebugStringA(reinterpret_cast<const char *>(0x00650DB4u));
     return false;
 }
 
@@ -1300,7 +1301,7 @@ void CInputProcessor::MarkWorkingAreaCells(uint32_t objectId)
                 if ((markGuard & 1u) == 0u) {
                     *reinterpret_cast<uint8_t *>(0x00A340FEu) = static_cast<uint8_t>(markGuard | 1u);
                     util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
-                    ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+                    msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
                 }
                 util::TSparseMapU8::Node *node = static_cast<util::TSparseMapU8::Node *>(util::TSparseMapU8::Nodes().AllocBlock(12));
                 if (node != nullptr) {
@@ -1939,7 +1940,7 @@ static uint8_t *AllocSparseNode()
         *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
         /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
         util::TSparseMapU8::Nodes().Init(12u, 0x10, 0u);
-        ((void (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
     uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     if (slot == 0) {
@@ -2000,13 +2001,11 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
     const int32_t wLimit = static_cast<int32_t>(MapSize()) - 5;
     if (flag != 0) {
         scanPass = 0;
-        void *gfx = engine::IGfxEngine::Current();
-        const int32_t width = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C1218))(gfx);
-        const int32_t height = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C122C))(gfx);
-        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
-            gfx, 1, 1, &scanMinX, &scanMinY);
-        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
-            gfx, width - 2, height - 2, &scanMaxX, &scanMaxY);
+        engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
+        const int32_t width = gfx->GetOutputWidth();
+        const int32_t height = gfx->GetOutputHeight();
+        gfx->GetClosestMapPoint(1, 1, scanMinX, scanMinY);
+        gfx->GetClosestMapPoint(width - 2, height - 2, scanMaxX, scanMaxY);
         ClampToRange(&scanMinX, 4, wLimit);
         ClampToRange(&scanMinY, 4, wLimit);
         ClampToRange(&scanMaxX, 4, wLimit);
@@ -2702,14 +2701,13 @@ void CInputProcessor::UpdateSiteCursor()
         code = 0x4Au;
     }
     void *const state = game::states::game::CStateGame::Current();
-    void *const gfx = engine::IGfxEngine::Current();
+    engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
     /* the mouse position of the CStateGame object */
     const int32_t mouseX = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x40);
     const int32_t mouseY = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(state) + 0x44);
     int32_t curX = 0;
     int32_t curY = 0;
-    const int32_t hit = ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
-        gfx, mouseX, mouseY, &curX, &curY);
+    const int32_t hit = gfx->GetClosestMapPoint(mouseX, mouseY, curX, curY);
     if (hit < 0 || static_cast<uint32_t>(curX) >= bound || static_cast<uint32_t>(curY) >= bound) {
         curX = 0;
         curY = 0;
@@ -2752,7 +2750,7 @@ void CInputProcessor::UpdateSiteCursor()
     const uint8_t icon = S4R_GfxIconGet(static_cast<uint32_t>(curX));
     if (icon == 0) {
         CursorMarkerShown() = 0;
-        ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
+        gfx->SetGfxObject(CursorMarker());
         return;
     }
     if (icon >= 10 && icon <= 17) {
@@ -2780,7 +2778,7 @@ void CInputProcessor::UpdateSiteCursor()
     const uint32_t race = static_cast<uint32_t>(::game::CPlayerManager::Info(player).race);
     /* 0x586370 (thiscall on [0xA32A1C]; buffer, race, arg3, 1, 0; ret 0x14) */
     S4R_GfxGetBuildingImage(resources::CGfxManager::Current(), reinterpret_cast<uintptr_t *>(0x00794C2Cu), static_cast<int>(race), arg3, 1u, nullptr);
-    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
+    gfx->SetGfxObject(CursorMarker());
 }
 
 } // namespace game
@@ -2923,7 +2921,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         /* 0x434930: S4R_SUShortVector_DestroyRange (thiscall on the candidates; begin, end) */
         S4R_SUShortVector_DestroyRange(&cand, cand.first, cand.last);
         /* 0x5AFEF6 (boundary; cdecl operator delete of the candidates begin) */
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(cand.first));
+        msvc6::OperatorDelete(static_cast<void *>(cand.first));
         return found;
     }
 
@@ -2970,7 +2968,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
         }
     }
     /* the exit: the candidates begin is freed (0x5AFEF6); the result is the found id or zero */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(cand.first));
+    msvc6::OperatorDelete(static_cast<void *>(cand.first));
     return failed ? 0u : result;
 }
 
@@ -3004,8 +3002,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
     local.first = local.last = local.end = nullptr;
     int32_t c1 = 0;
     int32_t c2 = 0;
-    /* 0x5C1230 (IGfxEngine::GetScreenOffsetsByMapIndices, static, stdcall; x, y, int*, int*) */
-    ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(x, y, &c1, &c2);
+    engine::IGfxEngine::GetScreenOffsetsByMapIndices(x, y, c1, c2);
     uint32_t bestId = 0;
     int32_t bestY = 0;
     const uint32_t count = static_cast<uint32_t>(out->last - out->first);
@@ -3026,7 +3023,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         const int32_t mapY = obj->pos.Y();
         int32_t q1 = 0;
         int32_t q2 = 0;
-        ((int32_t (CC_STDCALL *)(int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(mapX, mapY, &q1, &q2);
+        engine::IGfxEngine::GetScreenOffsetsByMapIndices(mapX, mapY, q1, q2);
         const bool accepted = c1 >= q1 - rect[2] && c1 <= q1 + rect[0] - rect[2]
             && c2 >= q2 - rect[3] && c2 <= q2 + rect[1] - rect[3];
         if (!accepted) {
@@ -3044,7 +3041,7 @@ uint32_t CInputProcessor::FindCandidateAt(void *candidatesPtr, int32_t x, int32_
         }
     }
     /* 0x5AFEF6 (operator delete of the local vector begin; cdecl) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(static_cast<void *>(local.first));
+    msvc6::OperatorDelete(static_cast<void *>(local.first));
     return bestId;
 }
 
@@ -3202,14 +3199,14 @@ static void ListInsert(uint8_t *list, uint32_t tag, uint32_t payload, int32_t ke
 static void ListAppend(uint8_t *list, uint32_t type, uint32_t out)
 {
     uint8_t *const record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
-        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(8u)));
+        msvc6::OperatorNewAddress(8u)));
     if (record == nullptr) {
         return;
     }
     *reinterpret_cast<uint32_t *>(record + 0) = type;
     *reinterpret_cast<uint32_t *>(record + 4) = out;
     uint8_t *const node = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
-        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0xCu)));
+        msvc6::OperatorNewAddress(0xCu)));
     uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(list + 0x10);
     uint8_t *const oldTail = *reinterpret_cast<uint8_t *const *>(sentinel + 4);
     *reinterpret_cast<uint8_t **>(node + 0) = sentinel;
@@ -3259,9 +3256,9 @@ static uint32_t ListDispatch(uint8_t *list, uint32_t type, uint32_t out)
         uint8_t *const prev = *reinterpret_cast<uint8_t *const *>(head + 4);
         *reinterpret_cast<uint8_t **>(prev + 0) = next;
         *reinterpret_cast<uint8_t **>(next + 4) = prev;
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(head);
+        msvc6::OperatorDelete(head);
         *reinterpret_cast<int32_t *>(list + 0x14) -= 1;
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(rec);
+        msvc6::OperatorDelete(rec);
     }
     return result;
 }
@@ -3457,7 +3454,7 @@ static uint8_t *ListConstruct(uint8_t *list, uint8_t *owner, uint32_t n, uint32_
     *reinterpret_cast<uint32_t *>(list + 0x08) = tag;
     *reinterpret_cast<uint8_t *>(list + 0x0C) = static_cast<uint8_t>(n);
     uint8_t *const sentinel = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
-        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0xCu)));
+        msvc6::OperatorNewAddress(0xCu)));
     *reinterpret_cast<uint8_t **>(sentinel + 0) = sentinel;
     *reinterpret_cast<uint8_t **>(sentinel + 4) = sentinel;
     *reinterpret_cast<uint8_t **>(list + 0x10) = sentinel;
@@ -3465,7 +3462,7 @@ static uint8_t *ListConstruct(uint8_t *list, uint8_t *owner, uint32_t n, uint32_
     *reinterpret_cast<uint8_t **>(list + 0x18) = owner;
     const uint32_t bytes = n * 16u;
     uint8_t *const table = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
-        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(bytes)));
+        msvc6::OperatorNewAddress(bytes)));
     *reinterpret_cast<uint8_t **>(list + 0x04) = table;
     for (uint32_t i = 0; i < bytes; ++i) {
         table[i] = 0xFFu;
@@ -3479,7 +3476,7 @@ static void ListClear(uint8_t *list)
 {
     uint8_t *const table = *reinterpret_cast<uint8_t *const *>(list + 0x04);
     if (table != nullptr) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(table);
+        msvc6::OperatorDelete(table);
     }
     uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(list + 0x10);
     uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel + 0);
@@ -3488,11 +3485,11 @@ static void ListClear(uint8_t *list)
         uint8_t *const prev = *reinterpret_cast<uint8_t *const *>(node + 4);
         *reinterpret_cast<uint8_t **>(prev + 0) = next;
         *reinterpret_cast<uint8_t **>(next + 4) = prev;
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(node);
+        msvc6::OperatorDelete(node);
         *reinterpret_cast<int32_t *>(list + 0x14) -= 1;
         node = next;
     }
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(sentinel);
+    msvc6::OperatorDelete(sentinel);
     *reinterpret_cast<uint8_t **>(list + 0x10) = nullptr;
     *reinterpret_cast<uint32_t *>(list + 0x14) = 0u;
 }
@@ -3504,7 +3501,7 @@ static void ListClear(uint8_t *list)
 void CInputProcessor::BuildEventList()
 {
     uint8_t *const block = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(
-        ((uint32_t (CC_CDECL *)(uint32_t))0x005B0242u)(0x1Cu)));
+        msvc6::OperatorNewAddress(0x1Cu)));
     if (block == nullptr) {
         return;
     }
@@ -3848,7 +3845,7 @@ uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t cou
         newCount = 0;
     }
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(newCount) * 8u));
+    uint8_t *const block = static_cast<uint8_t *>(msvc6::OperatorNew(static_cast<uint32_t>(newCount) * 8u));
 
     uint8_t *c = block;
     for (uint8_t *s = oldBegin; s != pos; s += 8) {
@@ -3876,7 +3873,7 @@ uint32_t CC_THISCALL S4R_Vector8InsertN(uint8_t *vec, uint8_t *pos, uint32_t cou
         } while (s != oldEnd);
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: the old begin), called even when it is null */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(oldBegin);
+    msvc6::OperatorDelete(oldBegin);
 
     vCap = block + static_cast<uint32_t>(newCount) * 8u;
     vBegin = block;
@@ -3931,7 +3928,7 @@ static uint8_t *CollectTaggedSlots(uint8_t *self, uint8_t *out, uint32_t kind, u
         count = 0;
     }
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 8u));
+    uint8_t *const block = static_cast<uint8_t *>(msvc6::OperatorNew(static_cast<uint32_t>(count) * 8u));
     *reinterpret_cast<uint8_t **>(out + 4) = block;
     uint8_t *dst = block;
     if (first != last) {
@@ -3945,7 +3942,7 @@ static uint8_t *CollectTaggedSlots(uint8_t *self, uint8_t *out, uint32_t kind, u
     *reinterpret_cast<uint8_t **>(out + 8) = dst;
     *reinterpret_cast<uint8_t **>(out + 0xC) = dst;
     /* 0x5AFEF6: operator delete (cdecl, one argument: the first element, called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(first);
+    msvc6::OperatorDelete(first);
     return out;
 }
 
@@ -3998,7 +3995,7 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
         count = 0;
     }
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 8u));
+    uint8_t *const block = static_cast<uint8_t *>(msvc6::OperatorNew(static_cast<uint32_t>(count) * 8u));
     *reinterpret_cast<uint8_t **>(out + 4) = block;
     uint8_t *dst = block;
     if (tBegin != tEnd) {
@@ -4010,7 +4007,7 @@ uint8_t *CC_THISCALL S4R_CollectByKey4B1C50(uint8_t *container, uint8_t *out, ui
     *reinterpret_cast<uint8_t **>(out + 8) = dst;
     *reinterpret_cast<uint8_t **>(out + 0xC) = dst;
     /* 0x5AFEF6: operator delete (cdecl, one argument: the temporary's begin, called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(tBegin);
+    msvc6::OperatorDelete(tBegin);
     return out;
 }
 
@@ -4067,7 +4064,7 @@ bool MatchTradeSlots(uint32_t a1, uint32_t a2, bool filterIndex, uint32_t index)
         }
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    msvc6::OperatorDelete(begin);
     return found;
 }
 
@@ -4118,7 +4115,7 @@ uint32_t CC_THISCALL S4R_ScanFlagged4B1920(uint8_t *self, uint32_t key, uint32_t
         }
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    msvc6::OperatorDelete(begin);
     return found ? 1u : 0u;
 }
 
@@ -4140,7 +4137,7 @@ uint32_t CC_THISCALL S4R_ScanFlagged4B1980(uint8_t *self, uint8_t *out, uint32_t
         }
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: begin, called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    msvc6::OperatorDelete(begin);
     return found ? 1u : 0u;
 }
 
@@ -4158,7 +4155,7 @@ static bool UnlinkNodeByKey4B1AE0(uint8_t *head, uint32_t key)
             *reinterpret_cast<uint8_t **>(prev) = next;
             *reinterpret_cast<uint8_t **>(next + 4) = prev;
             /* 0x5AFEF6: operator delete (cdecl, one argument: the node) */
-            ((void (CC_CDECL *)(void *))0x005AFEF6u)(node);
+            msvc6::OperatorDelete(node);
             return true;
         }
         node = *reinterpret_cast<uint8_t *const *>(node);
@@ -4247,7 +4244,7 @@ uint32_t CC_STDCALL S4R_ForwardSlotWord4B17C0(uint32_t index, uint8_t *obj, uint
 uint8_t *CC_STDCALL S4R_NewListNode4B2130(uint8_t *first, uint8_t *second)
 {
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-    uint8_t *const node = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x168u));
+    uint8_t *const node = static_cast<uint8_t *>(msvc6::OperatorNew(0x168u));
     *reinterpret_cast<uint8_t **>(node) = (first != nullptr) ? first : node;
     *reinterpret_cast<uint8_t **>(node + 4) = (second != nullptr) ? second : node;
     return node;
@@ -4395,7 +4392,7 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
         newCount = 0;
     }
     /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-    uint8_t *const block = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(newCount) * 4u));
+    uint8_t *const block = static_cast<uint8_t *>(msvc6::OperatorNew(static_cast<uint32_t>(newCount) * 4u));
 
     uint8_t *c = block;
     for (uint8_t *s = oldBegin; s != pos; s += 4) {
@@ -4423,7 +4420,7 @@ uint32_t CC_THISCALL S4R_VectorDwordInsertN(uint8_t *vec, uint8_t *pos, uint32_t
         } while (s != oldEnd);
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: the old begin), called even when it is null */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(oldBegin);
+    msvc6::OperatorDelete(oldBegin);
 
     vCap = block + static_cast<uint32_t>(newCount) * 4u;
     vBegin = block;
@@ -4451,7 +4448,7 @@ void CC_CDECL S4R_ReleaseTables4B0AD0(void)
     }
     *reinterpret_cast<uint8_t *>(0x00794F18u) = static_cast<uint8_t>(flags | 1u);
     void *const block = *reinterpret_cast<void *const *>(0x00794F24u);
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(block);
+    msvc6::OperatorDelete(block);
     *reinterpret_cast<uint32_t *>(0x00794F24u) = 0u;
     *reinterpret_cast<uint32_t *>(0x00794F28u) = 0u;
     *reinterpret_cast<uint32_t *>(0x00794F2Cu) = 0u;
@@ -4488,7 +4485,7 @@ uint32_t CC_THISCALL S4R_LinkBlockNode4B19E0(uint8_t *self, uint8_t *src)
     if (kind == static_cast<uint32_t>(BuildingKind::Marketplace)) {
         uint8_t *const head = *reinterpret_cast<uint8_t *const *>(self + 0x10);
         /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-        uint8_t *const node = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x168u));
+        uint8_t *const node = static_cast<uint8_t *>(msvc6::OperatorNew(0x168u));
         *reinterpret_cast<uint8_t **>(node) = (head != nullptr) ? head : node;
         uint8_t *second = *reinterpret_cast<uint8_t *const *>(head + 4);
         if (second == nullptr) {
@@ -4562,7 +4559,7 @@ uint32_t CC_STDCALL S4R_FindMatchedId4B0CF0(uint8_t *a1, uint8_t *a2, uint8_t *a
     uint8_t *const outerBegin = *reinterpret_cast<uint8_t *const *>(outer + 4);
     uint8_t *const outerEnd = *reinterpret_cast<uint8_t *const *>(outer + 8);
     /* 0x5AFEF6: operator delete (cdecl, one argument: the block) */
-    const auto deleteBlock = [](void *block) { ((void (CC_CDECL *)(void *))0x005AFEF6u)(block); };
+    const auto deleteBlock = [](void *block) { msvc6::OperatorDelete(block); };
     uint32_t result = 0u;
     for (uint8_t *o = outerBegin; o != outerEnd; o += 8) {
         const uint32_t oKey = *reinterpret_cast<const uint32_t *>(o);
@@ -4629,7 +4626,7 @@ void CC_THISCALL S4R_ResetEventTables4AA550(uint8_t *bytes)
     if (list != nullptr) {
         S4R_ListClear(list);
         /* 0x5AFEF6: operator delete (cdecl, one argument: the block) */
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(list);
+        msvc6::OperatorDelete(list);
         self.stateMachine = nullptr;
     }
     self.BuildEventList();
@@ -4683,7 +4680,7 @@ void CC_CDECL S4R_InitTables4B1190(void)
     if (static_cast<int32_t>(n) >= 0) {
         for (uint32_t i = 0u; static_cast<int32_t>(i) <= static_cast<int32_t>(game::CPlayerManager::NumPlayers()); ++i) {
             /* 0x5B0242: operator new (cdecl, one argument: the byte count) */
-            uint8_t *const b = static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x28u));
+            uint8_t *const b = static_cast<uint8_t *>(msvc6::OperatorNew(0x28u));
             if (b != nullptr) {
                 b[0] = kind;
                 *reinterpret_cast<uint32_t *>(b + 4) = reinterpret_cast<uintptr_t>(S4R_NewListNode4B2130(nullptr, nullptr));
@@ -4726,13 +4723,11 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
     const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
     if (static_cast<uint8_t>(flag) != 0) {
         scanPass = 0;
-        void *gfx = engine::IGfxEngine::Current();
-        const int32_t width = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C1218))(gfx);
-        const int32_t height = ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C122C))(gfx);
-        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
-            gfx, 1, 1, &scanMinX, &scanMinY);
-        ((int32_t (CC_STDCALL *)(void *, int32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1224))(
-            gfx, width - 2, height - 2, &scanMaxX, &scanMaxY);
+        engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
+        const int32_t width = gfx->GetOutputWidth();
+        const int32_t height = gfx->GetOutputHeight();
+        gfx->GetClosestMapPoint(1, 1, scanMinX, scanMinY);
+        gfx->GetClosestMapPoint(width - 2, height - 2, scanMaxX, scanMaxY);
         ClampToRange(&scanMinX, 4, limit);
         ClampToRange(&scanMinY, 4, limit);
         ClampToRange(&scanMaxX, 4, limit);
@@ -4808,12 +4803,12 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             if ((guard & 1u) == 0u) {
                 *reinterpret_cast<uint8_t *>(0x00A340FCu) = static_cast<uint8_t>(guard | 1u);
                 S4R_BlockPool_InitWrapper4036E0(static_cast<util::BlockPool *>(pool), 0x10u, 0u);
-                ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+                msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
             }
             if (*reinterpret_cast<const uint32_t *>(0x00A34540u) < 0xCu) {
                 /* 0x5B0280: throws the "Sizes mismatch." exception (a C++ throw, ThrowInfo 0x60C4C8); it does not return */
                 const char *message = reinterpret_cast<const char *>(0x00626550u);
-                ((void (CC_CDECL *)(const char **, void *))0x005B0280u)(&message, reinterpret_cast<void *>(0x0060C4C8u));
+                msvc6::CxxThrowException(&message, reinterpret_cast<void *>(0x0060C4C8u));
                 continue;
             }
 

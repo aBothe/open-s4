@@ -11,21 +11,16 @@
 #include "CRandomMaps.hpp"
 #include "io/CMapFile.hpp"
 #include "game/CMapGeneratorHost.hpp"
+#include "GameDllImports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* MSVCP60 and MSVCRT imports used by the string slots (msvc6_string.h has the rest) */
-#define S4R_MSVCP60_Copy    ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))  /* _Copy(n) */
-#define S4R_MSVCP60_Eos     ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C1548))  /* _Eos(n) */
-#define S4R_MSVCP60_Xlen    ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))                              /* std::_Xlen() */
-#define S4R_MSVCP60_MaxSize ((unsigned (CC_THISCALL *)(const msvc6::MsvcString *))IAT_PTR(0x005C1564))  /* max_size() */
-#define S4R_MSVCRT_strncpy  ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
-#define S4R_MSVCRT_strupr   ((char *(CC_CDECL *)(char *))IAT_PTR(0x005C1738))
-#define S4R_MSVCRT_memmove  ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
 /* substr(off, count) of MSVCP60: the result goes to the first stack argument (the hidden return buffer), thiscall */
-#define S4R_MSVCP60_Substr  ((msvc6::MsvcString * (CC_THISCALL *)(const msvc6::MsvcString *, msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1498))
 /* std::operator+(const std::string &, const std::string &) at 0x5B00C4 (a jump to MSVCP60): cdecl, the return buffer first */
-#define S4R_OperatorPlus    ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const msvc6::MsvcString *))0x005B00C4)
+#define S4R_OperatorPlus    msvc6::OperatorPlusString
 
 namespace {
 
@@ -45,7 +40,7 @@ void InitFromText(msvc6::MsvcString *s, const char *text)
     const uint32_t n = StrLen(text);
     if (MSVCP60_Grow(s, n, true)) {
         __builtin_memcpy(s->ptr, text, n);
-        S4R_MSVCP60_Eos(s, n);
+        msvcp_string_eos(s, n);
     }
 }
 
@@ -96,9 +91,9 @@ void CRandomMaps::Init(void *params)
     dword10 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mapFile));
 
     /* InitRandomMap(host, params) and then CreatePreview(host, buffer, 0xA0) of MapGenerator.dll (both stdcall) */
-    ((void (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C17D4))(
+    mapgenerator_InitRandomMap(
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)), params);
-    ((void (CC_STDCALL *)(void *, void *, int32_t))IAT_PTR(0x005C17D0))(
+    mapgenerator_CreatePreview(
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword08)),
         reinterpret_cast<void *>(static_cast<uintptr_t>(dword0C)), 0xA0);
 
@@ -146,7 +141,7 @@ bool CRandomMaps::RunGenerator()
     if (flag04 == 0)
         return false;
     void *const host = reinterpret_cast<void *>(static_cast<uintptr_t>(dword08));
-    ((void (CC_STDCALL *)(void *))IAT_PTR(0x005C17D8))(host);
+    mapgenerator_GenerateRandomMap(host);
     reinterpret_cast<CMapGeneratorHost *>(host)->WriteBlocks(reinterpret_cast<io::CMapFile *>(static_cast<uintptr_t>(dword10)));
     return true;
 }
@@ -157,7 +152,7 @@ uint32_t CRandomMaps::ForwardToSlot5(void *a, const void *s)
 {
     const char *p = StringPointerAt4(s);
     if (p == nullptr)
-        p = GAME_VAR(const char *, 0x005C1478);
+        p = msvc6::StringOps<char>::Nullstr();
     return ((uint32_t (CC_THISCALL *)(void *, void *, const char *))VirtualSlot(this, 5))(this, a, p);
 }
 
@@ -171,7 +166,7 @@ uint32_t CRandomMaps::Slot8(const void *s, uint32_t b)
     if (length != 0) {
         p = StringPointerAt4(s);
         if (p == nullptr)
-            p = GAME_VAR(const char *, 0x005C1478);
+            p = msvc6::StringOps<char>::Nullstr();
     }
     return ((uint32_t (CC_THISCALL *)(void *, const char *, uint32_t))VirtualSlot(this, 9))(this, p, b);
 }
@@ -215,9 +210,9 @@ bool CRandomMaps::ParseSettings(Settings *out, const char *name)
     __builtin_memset(out, 0, sizeof(Settings));
 
     char buf[0x400];
-    S4R_MSVCRT_strncpy(buf, name, 0x3FF);
+    crt_strncpy(buf, name, 0x3FF);
     buf[0x3FF] = 0;
-    S4R_MSVCRT_strupr(buf);
+    crt_strupr(buf);
 
     uint64_t v = 0;
     for (uint32_t i = 0; i < 8; ++i) {
@@ -249,7 +244,7 @@ bool CRandomMaps::ParseSettings(Settings *out, const char *name)
         return false;
 
     /* the original calls _strupr once more here (a no-op on the upper-cased text), then fills out */
-    S4R_MSVCRT_strupr(buf);
+    crt_strupr(buf);
     out->size = 0xB8;
     out->dword04 = f04;
     out->dword08 = f08;
@@ -273,7 +268,7 @@ void CRandomMaps::FormatSettings(const Settings *s, msvc6::MsvcString *out)
     buf[0x3FF] = 0;
     const uint32_t n = StrLen(buf);
     if (n > 0xFFFFFFFDu)
-        S4R_MSVCP60_Xlen();
+        msvcp_xlen();
 
     msvc6::MsvcString *const o = out;
     bool shared = false;
@@ -286,7 +281,7 @@ void CRandomMaps::FormatSettings(const Settings *s, msvc6::MsvcString *out)
             o->ReleaseShared();
             return;
         }
-        S4R_MSVCP60_Copy(o, n);
+        msvcp_string_copy_buffer(o, n);
     } else {
         if (n == 0) {
             MSVCP60_Tidy(o, true);
@@ -294,7 +289,7 @@ void CRandomMaps::FormatSettings(const Settings *s, msvc6::MsvcString *out)
         }
         if (!(o->res <= 0x1Fu && o->res >= n)) {
             MSVCP60_Tidy(o, true);
-            S4R_MSVCP60_Copy(o, n);
+            msvcp_string_copy_buffer(o, n);
         }
     }
     __builtin_memcpy(o->ptr, buf, n);
@@ -356,8 +351,8 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
     if (!ok) {
         const char *const text = "random map";
         const uint32_t n = StrLen(text);
-        if (S4R_MSVCP60_MaxSize(o) < n)
-            S4R_MSVCP60_Xlen();
+        if (msvcp_string_max_size(o) < n)
+            msvcp_xlen();
         if (o->ptr != nullptr) {
             uint8_t *const count = reinterpret_cast<uint8_t *>(o->ptr) - 1;
             if (*count != 0 && *count != 0xFF) {
@@ -366,7 +361,7 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
                     MSVCP60_Tidy(o, false);
                     return ok;
                 }
-                S4R_MSVCP60_Copy(o, n);
+                msvcp_string_copy_buffer(o, n);
                 __builtin_memcpy(o->ptr, text, n);
                 o->len = n;
                 o->ptr[n] = 0;
@@ -379,7 +374,7 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
         }
         if (!(o->res <= 0x1Fu && o->res >= n)) {
             MSVCP60_Tidy(o, true);
-            S4R_MSVCP60_Copy(o, n);
+            msvcp_string_copy_buffer(o, n);
         }
         __builtin_memcpy(o->ptr, text, n);
         o->len = n;
@@ -399,7 +394,7 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
     const uint32_t size = o->len;
     if (size == 0) {
         /* the original calls _Xlen here; it throws, so the rest is not reached (an empty out after a failed grow) */
-        S4R_MSVCP60_Xlen();
+        msvcp_xlen();
         return ok;
     }
     const uint32_t pos = size - 1;  /* the last character, the '>' */
@@ -422,11 +417,11 @@ bool CRandomMaps::ParseMapName(const char *s, msvc6::MsvcString *out)
         return ok;
     char *const base = o->ptr;
     const uint32_t tail = o->len - erase - pos;
-    S4R_MSVCRT_memmove(base + pos, base + pos + erase, tail);
+    crt_memmove(base + pos, base + pos + erase, tail);
     const uint32_t newLen = o->len - erase;
     if (!MSVCP60_Grow(o, newLen, false))
         return ok;
-    S4R_MSVCP60_Eos(o, newLen);
+    msvcp_string_eos(o, newLen);
     return ok;
 }
 
@@ -516,13 +511,13 @@ void CRandomMaps::ResolveMapName(msvc6::MsvcString *s)
         t3.InitEmpty();
         t3.Assign(".exe");
         msvc6::MsvcString t4;
-        S4R_MSVCP60_Substr(s, &t4, tail, 4);
+        msvcp_string_substr(s, &t4, tail, 4);
         const bool isExe = MSVCP60_EqStr(&t4, &t3);
         t4.Free();
         t3.Free();
         if (isExe) {
             msvc6::MsvcString t5;
-            S4R_MSVCP60_Substr(s, &t5, 0, tail);
+            msvcp_string_substr(s, &t5, 0, tail);
             MSVCP60_AssignStr(&t1, &t5, 0, MSVCP60_npos);
             t5.Free();
             msvc6::MsvcString ext;

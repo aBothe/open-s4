@@ -25,7 +25,7 @@ int32_t *SliderValues() { return reinterpret_cast<int32_t *>(static_cast<uintptr
 /* GuiEngine2 GetSliderPosition (stdcall; this, dialog, control; returns the position) */
 int32_t GetSliderPosition(engine::IGuiEngine *engine, int32_t dialog, int32_t ctrl)
 {
-    return ((int32_t(CC_STDCALL *)(engine::IGuiEngine *, int, int))IAT_PTR(0x005C1264))(engine, dialog, ctrl);
+    return engine->GetSliderPosition(dialog, ctrl);
 }
 
 } /* namespace */
@@ -67,7 +67,7 @@ void CInfoPanel::RefreshSliders()
 /* 0x55D990 (cdecl, no arguments; ret): see CInfoPanel.hpp */
 void CInfoPanel::RefreshImages()
 {
-    if (GAME_VAR(const void *, 0x00A32A3C) == nullptr) {
+    if (resources::CTextManager::Current() == nullptr) {
         return;
     }
     for (int32_t i = 0; i < 5; ++i) {

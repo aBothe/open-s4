@@ -135,7 +135,7 @@ uint16_t CpuProbe::VendorAndFamily()
 
     Cpuid(1, r);
     Stepping() = (uint8_t)(r[0] & 0xf);          /* stepping */
-    GAME_VAR(uint8_t, 0x007B8B39) = (uint8_t)((r[0] >> 4) & 0xf);   /* model */
+    CpuProbe::Model() = (uint8_t)((r[0] >> 4) & 0xf);   /* model */
     const uint16_t family = (uint16_t)((r[0] >> 8) & 0xf);
     Family() = family;
     return family;

@@ -67,6 +67,10 @@ public:
     void ReleasePanel();
     /* 0x56D9A0 (cdecl, no arguments; ret 0): moves the tooltip dialog 0x39 by 10 pixels up/left or down/right in turn */
     static void ShakeTooltip();
+    /* the tooltip shake's countdown (0x66197C): ShakeTooltip counts it down and restarts it at 3 */
+    static int32_t &TooltipShakeCounter() { return GAME_VAR(int32_t, 0x0066197C); }
+    /* the bar blink's countdown (0x661780): the blink of the bar dialog restarts it at 5 */
+    static int32_t &BarBlinkCounter() { return GAME_VAR(int32_t, 0x00661780); }
     /* 0x563500 (cdecl, one stack argument: flags; ret 0; no caller reads eax): sets controls 0x266..0x269 of dialog 0 from bits 0..3 */
     static void SelectMenuButtons(uint32_t flags);
     /* 0x562AD0 (cdecl, no arguments; ret 0; eax = true): the menu list gets three rows (controls 0x3BE..0x3C4 of the menu dialog),

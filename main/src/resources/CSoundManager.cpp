@@ -48,6 +48,8 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/CStateGame.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using io::CFileEx;
 
@@ -59,8 +61,6 @@ using msvc6::MsvcString;
 
 #define SOUNDMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\SoundManager.cpp"
 
-#define BBSupportDbgReportF ((int (CC_CDECL *)(int, const char *, unsigned, const char *, ...))IAT_PTR(0x005C1050))
-#define GetScreenOffsetsByMapIndices ((int (CC_STDCALL *)(int, int, int *, int *))IAT_PTR(0x005C1230))
 
 /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
 namespace resources {
@@ -304,7 +304,7 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
         return;
     }
     int sx, sy;
-    GetScreenOffsetsByMapIndices(x, y, &sx, &sy);
+    engine::IGfxEngine::GetScreenOffsetsByMapIndices(x, y, sx, sy);
     if (sx < 0 || sy < 0) {
         *volume = 0;
         *pan    = 0x7F;

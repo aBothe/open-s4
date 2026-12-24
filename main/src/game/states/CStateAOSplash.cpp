@@ -21,6 +21,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

@@ -60,7 +60,7 @@ bool CAITaskForceSquad::PartnerTest()
         return false;
     }
 
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x007D8948);
+    const int32_t width = static_cast<int32_t>(game::map::CellStride());
     const uint32_t sector2 = SectorOfCell(static_cast<uint32_t>(static_cast<int32_t>(high2) * width + static_cast<int32_t>(low2)));
     /* the original's first cell takes the low word of the first position and the high word of the second (kept as written) */
     const uint32_t cell1 = static_cast<uint32_t>(static_cast<int32_t>(low1) * width + static_cast<int32_t>(high2));

@@ -63,8 +63,8 @@ int32_t CGatherBuildingRole::FindNearest(int x, int y, int32_t radius, bool chec
 {
     game::map::BlockList list;
     list.Collect(x, y, radius);
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint16_t *const cellWords = GAME_VAR(const uint16_t *, 0x00681DFC);
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     int32_t bestDistance = 0x4000;
     int32_t bestPos = -1;
     for (uint32_t i = 0; i < list.count; ++i) {

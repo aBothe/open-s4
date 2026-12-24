@@ -13,9 +13,9 @@
 #define INVALID_MAP_EXCEPTION_VTBL    ((void *)0x005C1B88)
 #define INVALID_MAP_EXCEPTION_INFO    ((const void *)0x0060C650)
 /* 0x5B0280 (stdcall, the exception object and the throw info; does not return): _CxxThrowException */
-#define CXX_THROW_CALL(object, info)  ((void (CC_STDCALL *)(void *, const void *))0x005B0280)((object), (info))
+#define CXX_THROW_CALL(object, info)  msvc6::CxxThrowException((object), (info))
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */
-#define CALL_OPERATOR_DELETE(block)   ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define CALL_OPERATOR_DELETE(block)   msvc6::OperatorDelete((block))
 /* the signed hex step table (0x66E70C, 6 entries of 4 bytes: dx, dy, then two bytes unused): index (heading + 3) % 6 */
 #define HEX_STEP_TABLE                ((const int8_t *)0x0066E70C)
 

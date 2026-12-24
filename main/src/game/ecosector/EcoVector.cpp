@@ -340,7 +340,7 @@ void EcoVector::CopyAssign(EcoVector *dst, const EcoVector *src)
         count = 0;
     /* operator new of two bytes per item (0x5B0242, cdecl; called even for zero bytes) */
     const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
-        ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 2u)));
+        msvc6::OperatorNew(static_cast<uint32_t>(count) * 2u)));
     dst->begin = block;
     /* the items are copied 2 bytes at a time up to the source end; a null cursor is skipped but still advances */
     uint32_t cursor = block;

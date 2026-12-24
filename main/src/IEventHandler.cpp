@@ -13,7 +13,7 @@
 /* the vtable stored by the destructor (0x5D7608, the base vtable that CInputProcessor ends with) */
 #define VTBL_IEventHandler ((const void *)0x005D7608)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void *IEventHandler::DeletingDestructor(uint8_t flags)
 {

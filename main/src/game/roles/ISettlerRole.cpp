@@ -53,6 +53,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "msvc6_crt.h"
 
 using game::simulation::SettlerKind;
 
@@ -108,7 +109,7 @@ struct SettlerLoadException {
 void ThrowSettlerLoadError()
 {
     SettlerLoadException exc = {(const void *)0x005C1B88};
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, (const void *)0x0060C650);
+    msvc6::CxxThrowException(&exc, (const void *)0x0060C650);
 }
 
 /* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte. Shared with the
@@ -125,8 +126,8 @@ uint8_t ReadByteField(msvc6::IStream &stream)
 game::tasks::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
     void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
-    return ((game::tasks::CEntityTask *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
-        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
+    return static_cast<game::tasks::CEntityTask *>(msvc6::RTDynamicCast(
+        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1));
 }
 
 namespace {

@@ -333,7 +333,7 @@ void CLogic::DtorBody()
     S4R_ClearOwnerTables(reinterpret_cast<void *>(0x00731EF8u)); /* 0x46BCD0 */
     game::ecosector::CEcoSectorManager::Instance().Reset(); /* 0x49FE50 */
     game::statistics::CStatistic::Instance().Reset(); /* 0x4B8D20 */
-    GAME_VAR(FlyingEntityBuckets, 0x00732BC0).ClearBuckets(); /* 0x46EDE0 */
+    FlyingEntityBuckets::Instance().ClearBuckets(); /* 0x46EDE0 */
     void *a = *(void **)((char *)this + 0x20);
     if (a) {
         ((void (CC_THISCALL *)(void *))VFUNC(a, 2))(a);

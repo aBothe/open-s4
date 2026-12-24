@@ -16,7 +16,7 @@
 using engine::CEvn_Logic;
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void *CEvn_Logic::VectorDeletingDestructor(uint8_t flags)
 {

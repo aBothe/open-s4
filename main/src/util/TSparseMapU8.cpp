@@ -20,7 +20,7 @@ void FreeNode(TSparseMapU8::Node *node)
         /* 0x4036E0 (thiscall, two stack arguments: perChunk 0x10, debug 0; ret 8) */
         S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
-        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
+        msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
     }
     TSparseMapU8::Nodes().FreeBlock(node);
 }
@@ -34,7 +34,7 @@ BlockPool &SparsePool()
     if ((guard & 1) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A34520) = static_cast<uint8_t>(guard | 1);
         S4R_BlockPool_InitWrapper4036E0(&TSparseMapU8::Nodes(), 0x10, 0);
-        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
+        msvc6::AtExit(reinterpret_cast<void *>(&S4R_TSparseMapU8_ReleaseNodesAtExit)); /* 0x4036C0 is the port of the pool dtor */
     }
     return TSparseMapU8::Nodes();
 }
@@ -48,12 +48,12 @@ void FreeSparseNode(TSparseMapU8::Node *node)
 /* operator new (0x5B0242, cdecl, the byte count) and operator delete (0x5AFEF6, cdecl, the block) */
 void *NewBytes(uint32_t bytes)
 {
-    return ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(bytes);
+    return msvc6::OperatorNew(bytes);
 }
 
 void DeleteBlock(void *block)
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(block);
+    msvc6::OperatorDelete(block);
 }
 
 /* 0x403700 (the capacity of the bucket vector, ecx = vector at +4): 0 without storage, else the storage end minus the begin, over 4
@@ -231,7 +231,7 @@ void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint
 {
     self->ReleaseBuckets();
     if ((flags & 1u) != 0) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6u)(self);
+        msvc6::OperatorDelete(self);
     }
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();

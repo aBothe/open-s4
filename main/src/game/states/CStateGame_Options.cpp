@@ -29,6 +29,7 @@
 #include "game/states/SGameOptions.hpp"
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameType;

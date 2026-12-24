@@ -85,6 +85,17 @@ inline uint32_t &ShadeColourA() { return GAME_VAR(uint32_t, 0x18811BC0); }
 inline uint32_t &ShadeColourB() { return GAME_VAR(uint32_t, 0x18811B24); }
 inline uint32_t &ShadeColourC() { return GAME_VAR(uint32_t, 0x18811B78); }
 
+/* the palette blitter (0x18802150): its eleven arguments in the order of the stack (0x1880B5C0 is arg 0), the running source
+ * pointer (0x1880B734) and the running destination pointer (0x1880B7AC) */
+inline int32_t &PaletteBlitArg(uint32_t i)
+{
+    static const uint32_t kAddr[11] = {0x1880B5C0, 0x1880B6E0, 0x1880B570, 0x1880B7A8, 0x1880B5CC, 0x1880B584,
+                                       0x1880B738, 0x1880B614, 0x1880B6C4, 0x1880B72C, 0x1880B60C};
+    return GAME_VAR(int32_t, kAddr[i]);
+}
+inline int32_t &PaletteBlitSrcPtr() { return GAME_VAR(int32_t, 0x1880B734); }
+inline int32_t &PaletteBlitDstPtr() { return GAME_VAR(int32_t, 0x1880B7AC); }
+
 } /* namespace engine::guiengine */
 
 #endif

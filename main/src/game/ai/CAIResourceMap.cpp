@@ -15,11 +15,11 @@
 #include "msvc6.h"
 #include "game/ai/CAIResourceMap.hpp"
 #include "game/map/Landscape.hpp"
+#include "BBSupportImports.h"
 
 namespace {
 
 /* BBSupportDbgReport (stdcall, the import at 0x5C1054): (int, const char *, unsigned, const char *); it answers an int */
-#define BBSupportDbgReport_Import ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
 
 } /* namespace */
 
@@ -288,7 +288,7 @@ void CAIResourceMap::Init()
         head[i] = 0;
     ClearedWord() = 0;
     CachedThreshold() = -1;
-    GAME_VAR(uint32_t, 0x00805EB4) = 0;
+    CAIResourceMap::CachedCount() = 0;
     Stop();
     SetupConstants();
 
@@ -297,9 +297,9 @@ void CAIResourceMap::Init()
     const int32_t blocks = width >> 4;
     BlockCount() = blocks;
     const uint32_t count = static_cast<uint32_t>(blocks) * static_cast<uint32_t>(blocks) + 0x2F;
-    GAME_VAR(uint32_t, 0x00805E28) = count / 48;
-    GAME_VAR(uint32_t, 0x00805EBC) = 0;
-    GAME_VAR(uint32_t, 0x00805EB8) = 0;
+    CAIResourceMap::StepCount() = static_cast<int32_t>(count / 48);
+    CAIResourceMap::CursorX() = 0;
+    CAIResourceMap::CursorY() = 0;
 
     uint32_t *table = reinterpret_cast<uint32_t *>(0x007DA928);
     for (int i = 0; i < 0xAD40; ++i)
@@ -307,7 +307,7 @@ void CAIResourceMap::Init()
 
     if (width > 0x400 || (width & 0xF) != 0) {
         /* the report of the original: the message, the line 0x308 and the file of AI_ResourceMap.cpp; a breakpoint when it answers 1 */
-        const int answer = BBSupportDbgReport_Import(1, reinterpret_cast<const char *>(0x0065F300), 0x308,
+        const int answer = BBSupportDbgReport(1, reinterpret_cast<const char *>(0x0065F300), 0x308,
                                                      reinterpret_cast<const char *>(0x0065F344));
         if (answer == 1)
             __asm__ volatile("int3");

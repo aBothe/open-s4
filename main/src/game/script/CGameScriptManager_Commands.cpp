@@ -13,6 +13,7 @@
  * unrequest_event(s) (the members of CGameScriptManager that register the script functions to the event handlers)
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -20,9 +21,9 @@
 
 using game::script::CGameScriptManager;
 
-#define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
+#define lua_getparam        lua::GetParam
+#define lua_tonumber        lua::ToNumber
+#define lua_tostring        lua::ToString
 namespace game::script {
 
 /* events 1..0x16 have handlers; 0 and above 0x16 are refused (no list is touched) */

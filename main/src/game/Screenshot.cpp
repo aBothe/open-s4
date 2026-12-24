@@ -12,6 +12,7 @@
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "game/ScreenshotCounter.hpp"
+#include "msvc6_crt.h"
 
 /* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when
  * buffer is NULL), fills the BITMAPINFO header in info (44 bytes) and returns the buffer, or NULL on a failure.

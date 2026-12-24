@@ -78,7 +78,7 @@ bool CEcoTreeNode::RemoveChild(int32_t index)
         return false;
     CEcoTreeNode *const child = reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(children[index]));
     child->Destroy();
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(child);
+    msvc6::OperatorDelete(child);
     children[index] = 0;
     return true;
 }
@@ -93,7 +93,7 @@ void CEcoTreeNode::Destroy()
         if (Child(i) != 0)
             RemoveChild(i);
     }
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(buffer40)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(buffer40)));
     buffer40 = 0;
     unknown44 = 0;
     unknown48 = 0;

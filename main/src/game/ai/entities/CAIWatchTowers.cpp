@@ -126,7 +126,7 @@ uint32_t CAIWatchTowers::UpdateEntry(void *entry)
     const int32_t x = static_cast<int32_t>(words[0] & 0xFFFFu);
     const uint32_t second = words[1];
     const uint32_t kind = second >> 24;
-    const uint32_t stride = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D8948));
+    const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
     const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
 
     int32_t sum = 0;

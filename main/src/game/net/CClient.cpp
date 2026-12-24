@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/net/CClient.hpp"
+#include "Win32Imports.h"
 using game::net::CClient;
 
 static_assert(sizeof(CClient) == 0x20, "CClient");
@@ -71,8 +72,8 @@ CClient *CClient::Construct(unsigned addr, unsigned arg2)
     f14 = 0;
     StoreVtable<0x00603B98u>(this);
     address = addr;
-    f10     = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))(); /* timeGetTime */
-    f14     = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))(); /* timeGetTime */
+    f10     = winmm_timeGetTime();
+    f14     = winmm_timeGetTime();
     f1c     = arg2;
     f0c     = 0;
     b04     = 0;

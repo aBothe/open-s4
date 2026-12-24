@@ -1367,7 +1367,7 @@ void game::CEffects::DestroySecondaryBody(void *secondary)
 
     engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
     if (engine != nullptr)
-        ((void(CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11F8))(engine, nullptr);
+        engine->SetEffectSystemInterfacePtr(nullptr);
 
     *reinterpret_cast<uint32_t *>(base) = 0x005D6FE0u;
 }

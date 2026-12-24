@@ -328,4 +328,8 @@ void CC_THISCALL S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, 
 uint32_t CC_THISCALL S4R_ISettlerRole_SettlerGoalCheck(void *unusedEcx, game::simulation::ObjectBase *settler); /* 0x459880 (static; ret 4) */
 void CC_THISCALL S4R_ISettlerRole_StartSettlerStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, uint32_t value); /* 0x45CC70 (ret 8) */
 
+/* 0x453C50 (thiscall on the settler; flag, a, b; ret 0xC; not rebuilt): the settler's flag step, called by the carrier role,
+   the net input loop and the eco sector tables with (1, 1, 0) or the old flag byte */
+#define SettlerCallWithFlag ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)
+
 #endif

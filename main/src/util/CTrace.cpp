@@ -18,7 +18,7 @@ CTrace *CTrace::DeletingDestructor(uint32_t flags)
 {
     BaseDestructor();
     if ((flags & 1u) != 0u) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }

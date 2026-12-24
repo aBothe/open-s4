@@ -35,6 +35,8 @@
 #include "game/CGameStateHandler.hpp"
 #include "io/CFileSystem.hpp"
 #include "config/CConfigManager.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,

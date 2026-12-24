@@ -1,6 +1,6 @@
 /* game/info/CInfoExchangeInt.hpp - the info record CInfoExchangeInt (RTTI), a fixed-address object of S4_Main.exe at 0x007940e0.
    Vtable 0x005d7384 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a8d00), constructor 0x004a8ce0.
-   Exchange info record (internal). FUN_0x41F960 writes it: +4 gets 10, and +8 gets 0 or 1 depending on the event's kind and the owner's flag (the event handler is not identified). */
+   Exchange info record (internal). S4R_CInfoExchangeInt_Event41F960 (0x41F960) writes it: +4 gets 10, and +8 gets 0 or 1 depending on the event's kind and the owner's flag (the event handler is not identified). */
 #ifndef S4R_CINFOEXCHANGEINT_HPP
 #define S4R_CINFOEXCHANGEINT_HPP
 
@@ -21,8 +21,8 @@ public:
     /* The constructor (0x004a8ce0): clears the first data dword and stores the vtable at +0. */
     void Construct();
 
-    uint32_t exchangeMode;  /* +0x4: set to 10 by FUN_0x41F960 before its checks */
-    uint32_t exchangeFlag;  /* +0x8: set to 1 by FUN_0x41F960 when the exchange is blocked (width as in the decompile) */
+    uint32_t exchangeMode;  /* +0x4: set to 10 by S4R_CInfoExchangeInt_Event41F960 (0x41F960) before its checks */
+    uint32_t exchangeFlag;  /* +0x8: set to 1 by S4R_CInfoExchangeInt_Event41F960 (0x41F960) when the exchange is blocked (width as in the decompile) */
 };
 
 static_assert(sizeof(CInfoExchangeInt) == CInfoExchangeInt::kSize, "CInfoExchangeInt: size");

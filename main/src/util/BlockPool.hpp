@@ -10,6 +10,8 @@
 namespace util {
 
 struct BlockPool {
+    /* the pool object at 0x731EF8 (the vehicles' pool) */
+    static BlockPool &Instance() { return GAME_VAR(BlockPool, 0x00731EF8); }
     int      blockSize;   /* +0x00: the size of a block (an allocation may not be larger) */
     int      tailOffset;  /* +0x04: the distance from a marked block to its tail mark (read by Mark) */
     int      perChunk;    /* +0x08: the blocks of a new chunk */

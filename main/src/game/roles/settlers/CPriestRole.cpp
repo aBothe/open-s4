@@ -10,6 +10,7 @@
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
 #include "s4.h"
+#include "game/CPlayerManager.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
@@ -184,7 +185,7 @@ int32_t CPriestRole::SpellAmount(int32_t race, int32_t spell)
       AI (slot 11) and the script manager (event 0x16) are told; returns 1. */
 int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id)
 {
-    if (static_cast<uint32_t>(player - 1) >= game::roles::settlers::CPriestRole::PlayerCount())
+    if (static_cast<uint32_t>(player - 1) >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()))
         return 0;
     if (static_cast<uint32_t>(spell) >= 8)
         return 0;

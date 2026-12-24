@@ -18,10 +18,10 @@ void CTilingBlock::Build(int32_t a0, int32_t a1)
     words[4] = 0;
     words[5] = 0;
 
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
+    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
     const uint16_t *const ids = game::map::Landscape::Get().TerritoryIndex();
     const uint32_t *const kinds = GAME_VAR(const uint32_t *, 0x009A413C);
-    const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, 0x009A4140);
+    const uint8_t *const flagsOfTile = GAME_VAR(const uint8_t *, game::map::CTiling::kCellFlags);
     const uint16_t *const bits = game::map::Landscape::Get().ShipWords();
 
     for (uint32_t row = 0; row < 16; ++row) {
@@ -65,8 +65,8 @@ void CTilingBlock::BuildFlagged(int32_t a0, int32_t a1)
     words[4] = 0;
     words[5] = 0;
 
-    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
-    const uint8_t *const flags = GAME_VAR(const uint8_t *, 0x009A4140);
+    const uint32_t width = GAME_VAR(uint32_t, game::map::CTiling::kGridWidth);
+    const uint8_t *const flags = GAME_VAR(const uint8_t *, game::map::CTiling::kCellFlags);
 
     for (uint32_t row = 0; row < 16; ++row) {
         bool previousNeg = true; /* the flag al of the original: set at the start of each row */

@@ -16,7 +16,7 @@ using engine::IEventEngine;
 /* 0x5C108C (thiscall, no stack argument): the base destructor in EventEngine.dll */
 #define IEventEngine_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C108C))((self))
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void *IEventEngine::DeletingDestructor(uint8_t flags)
 {

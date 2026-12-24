@@ -181,7 +181,7 @@ ObjectFlags ObjectField14(uint32_t id)
 
 /* the original's __RTDynamicCast import and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
    to IMovingEntity */
-#define PLACE_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define PLACE_RTDYNAMICCAST msvc6::RTDynamicCast
 #define PLACE_TD_IENTITY ((const void *)0x00626AD8)
 #define PLACE_TD_IMOVINGENTITY ((const void *)0x00626D00)
 /* the vtable slot that takes a CEntityEvent (IMovingEntity, the slot 0x50 of the original) */

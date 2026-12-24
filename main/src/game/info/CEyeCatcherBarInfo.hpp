@@ -1,6 +1,6 @@
 /* game/info/CEyeCatcherBarInfo.hpp - the info record CEyeCatcherBarInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007943e0.
    Vtable 0x005d7504 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9510), constructor 0x004a94f0.
-   Eye catcher bar: twelve entries of 16 bytes from +8. FUN_0x426990 (called by 0x4ACF00 with this record as its argument) fills each non-zero entry from the id in its first dword and sets +4 to 0x1B; the event at 0x55B49A carries the record too. */
+   Eye catcher bar: twelve entries of 16 bytes from +8. S4R_LogicRecordCommand426990 (0x426990) (called by 0x4ACF00 with this record as its argument) fills each non-zero entry from the id in its first dword and sets +4 to 0x1B; the event at 0x55B49A carries the record too. */
 #ifndef S4R_CEYECATCHERBARINFO_HPP
 #define S4R_CEYECATCHERBARINFO_HPP
 
@@ -22,9 +22,9 @@ public:
     void Construct();
 
     struct Entry {
-        uint32_t id;      /* +0: the id of the entry (the key of FUN_0x426990; zero: the entry is skipped) */
-        uint32_t value1;  /* +4: FUN_0x4261D0(player, id, 1) */
-        uint32_t value2;  /* +8: FUN_0x4261D0(player, id, 0) */
+        uint32_t id;      /* +0: the id of the entry (the key of S4R_LogicRecordCommand426990 (0x426990); zero: the entry is skipped) */
+        uint32_t value1;  /* +4: CBuildingLists::CountOf (0x4261D0)(player, id, 1) */
+        uint32_t value2;  /* +8: CBuildingLists::CountOf (0x4261D0)(player, id, 0) */
         uint8_t flag0C;   /* +0xC: byte 3 of the table entry at 0x68CFB0 + index * 0x350 */
         uint8_t flag0D;   /* +0xD: byte 2 of the same table entry */
         uint8_t flag0E;   /* +0xE: byte of the table at 0x68CFB4 + index * 0xD4 */
@@ -32,7 +32,7 @@ public:
     };
     static_assert(sizeof(Entry) == 0x10, "CEyeCatcherBarInfo::Entry");
 
-    uint32_t field04;  /* +0x4: set to 0x1B by FUN_0x426990 after the fill; the meaning is not known */
+    uint32_t field04;  /* +0x4: set to 0x1B by S4R_LogicRecordCommand426990 (0x426990) after the fill; the meaning is not known */
     Entry entries[12];  /* +0x8: twelve entries (see the Entry struct) */
 };
 

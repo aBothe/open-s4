@@ -31,6 +31,7 @@
 #include "io/FileCommon.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
+#include "msvc6_crt.h"
 
 using io::CFile;
 using io::CFileEx;

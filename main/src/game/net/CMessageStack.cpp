@@ -13,6 +13,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStack.hpp"
 #include "game/net/SMsgNode.hpp"
+#include "Win32Imports.h"
 using game::net::CMessageStack;
 using game::net::SMsgNode;
 
@@ -50,7 +51,7 @@ uint32_t CMessageStack::Append(engine::CEvn_Logic *ev)
     /* 0x57C0B0 (cdecl, dst then src): the whole event goes to the node's payload at +8 */
     engine::CEvn_Logic::CopyTo(reinterpret_cast<uint8_t *>(node) + 8, ev);
     count++;
-    const uint32_t now = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    const uint32_t now = winmm_timeGetTime();
     stamp18            = now;
     return now;
 }
@@ -190,8 +191,7 @@ engine::CEvn_Logic *CMessageStack::PopFront(engine::CEvn_Logic *out)
     game_delete(node);
     --count;
 
-    /* ??0CEvn_Event@@QAE@ABV0@@Z (EventEngine.dll) */
-    ((void(CC_THISCALL *)(void *, const void *))IAT_PTR(0x005C1090))(out, local);
+    CEvn_Event_copy_ctor(out, local);
     uint8_t *const d = reinterpret_cast<uint8_t *>(out);
     __builtin_memcpy(d + 0x18, local + 0x18, 4);
     __builtin_memcpy(d + 0x1C, local + 0x1C, 2);
@@ -213,7 +213,7 @@ engine::CEvn_Logic *CC_THISCALL S4R_CMessageStack_PopFront(CMessageStack *self, 
 uint32_t CMessageStack::SetState(int32_t value)
 {
     state   = value;
-    stamp18 = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    stamp18 = winmm_timeGetTime();
     return stamp18;
 }
 

@@ -11,7 +11,7 @@ namespace config {
 void CConfigVarArray::DestructBody()
 {
     m_vptr = VTBL_ConfigVarArray;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(m_buffer);
+    msvc6::OperatorDelete(m_buffer);
     CConfigVar::DtorBody();
 }
 

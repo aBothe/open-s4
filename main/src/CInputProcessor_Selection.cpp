@@ -198,7 +198,7 @@ void CInputProcessor::ResetSelectionDisplay()
     icons->field24 = 0;
 
     CursorMarkerShown() = 0;
-    ((void (CC_STDCALL *)(engine::IGfxEngine *, void *))IAT_PTR(0x005C11A0))(gfx, CursorMarker());
+    gfx->SetGfxObject(CursorMarker());
 }
 
 /* 0x4AF560 (thiscall, no arguments; ret; see the header) */
@@ -303,8 +303,7 @@ uint32_t game::CInputProcessor::AddId(int id)
     const uint16_t value = static_cast<uint16_t>(id);
     selectedIds.InsertN(selectedIds.last, 1, &value);
     /* 0x59BB90(0x1E4, 0), thiscall with the object at +8 of this (a boundary: the forwarder is not rebuilt) */
-    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0059BB90u)(
-        *reinterpret_cast<void *const *>(reinterpret_cast<const char *>(this) + 8), 0x1E4u, 0u);
+    S4R_ListForward(*reinterpret_cast<void *const *>(reinterpret_cast<const char *>(this) + 8), 0x1E4u, 0u);
 
     if (obj->HasFlag(ObjectFlags::Selectable))
         obj->AddFlag(ObjectFlags::Selected);
@@ -427,13 +426,13 @@ game::simulation::ObjectBase *FindSelectedOfKindByte(uint8_t flag)
     if (count < 0)
         count = 0;
 
-    uint16_t *const block = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 2u));
+    uint16_t *const block = static_cast<uint16_t *>(msvc6::OperatorNew(static_cast<uint32_t>(count) * 2u));
     uint16_t *dst = block;
     for (const uint16_t *src = begin; src != end; ++src, ++dst)
         S4R_SUShortVector_CopyWord(dst, src); /* 0x442810 */
 
     if (block == nullptr) {
-        ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
+        msvc6::OperatorDelete(block);
         return nullptr;
     }
 
@@ -446,7 +445,7 @@ game::simulation::ObjectBase *FindSelectedOfKindByte(uint8_t flag)
             break;
         }
     }
-    ((void(CC_CDECL *)(void *))0x005AFEF6u)(block);
+    msvc6::OperatorDelete(block);
     return found;
 }
 

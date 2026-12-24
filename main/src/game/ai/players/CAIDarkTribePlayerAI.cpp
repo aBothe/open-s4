@@ -53,6 +53,9 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
+/* 0x5088A0 (cdecl, one id argument; ret 0; not rebuilt): the step run for a flagged member after its place event (name by its use) */
+#define FlaggedIdStep ((void(CC_CDECL *)(uint32_t))0x005088A0u)
+
 using game::ai::players::CAIDarkTribePlayerAI;
 
 namespace {
@@ -90,7 +93,7 @@ void *CAIDarkTribePlayerAI::Construct(void *object, int32_t player)
    allocated by operator new (0x5B0242); the constructor 0x511040 runs on it and its eax is the result. */
 void *CAIDarkTribePlayerAI::CreateListObject(void *secondary, uint32_t value)
 {
-    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x418u);
+    void *block = msvc6::OperatorNew(0x418u);
     if (block == nullptr)
         return nullptr;
     return static_cast<game::ai::sectors::CAIDarkTribeSectorAI *>(block)->Construct(secondary, static_cast<int32_t>(value));
@@ -167,9 +170,9 @@ void CAIDarkTribePlayerAI::NotifyCellItems(uint32_t x, uint32_t y, uint8_t flag)
     while (node != nullptr) {
         taskforce::CAITaskForceMember *const next = node->next;
         const uint32_t id = node->id;
-        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x005085F0u)(id, x, y, 1u);
+        S4R_AIObjectTable_PostPlaceEvent(id, x, y, 1u);
         if (flag != 0)
-            ((void(CC_CDECL *)(uint32_t))0x005088A0u)(id);
+            FlaggedIdStep(id);
         void *const force = base + kForce124;
         void **const vtable = *reinterpret_cast<void ***>(force);
         reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[6])(force, node);
@@ -191,7 +194,7 @@ void CAIDarkTribePlayerAI::DispatchListNodes()
         const uint32_t id = node->id;
         uint32_t kind = 0;
         uint32_t sector = 0;
-        ((void(CC_CDECL *)(uint32_t, uint32_t *, uint32_t *))0x00508520u)(id, &kind, &sector);
+        S4R_ObjectKindSectorKey_508520(id, &kind, &sector);
         if (S4R_CAIPlayerAI_ContainsSectorNumber(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), sector)) {
             reinterpret_cast<game::ai::players::CAIPlayerAI *>(this)->NotifySector(id, kind, sector);
         } else {

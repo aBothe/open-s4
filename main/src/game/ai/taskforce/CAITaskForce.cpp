@@ -896,7 +896,7 @@ uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(game::ai::taskforce
     const uint32_t packed = S4R_AIObjectTable_PackedPosition(id);
     const uint32_t x = packed & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
-    const uint32_t cell = static_cast<uint32_t>(y * GAME_VAR(int32_t, 0x007D8948) + static_cast<int32_t>(x));
+    const uint32_t cell = static_cast<uint32_t>(y * static_cast<int32_t>(game::map::CellStride()) + static_cast<int32_t>(x));
     return S4R_AIMapCell_RecordLowFromB(cell);
 }
 
@@ -912,7 +912,7 @@ void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(game::ai::taskforce::CAI
     const int32_t current = self->position50;
     uint32_t currentValue = 0;
     if (current > 0) {
-        const uint32_t cell = static_cast<uint32_t>((current >> 16) * GAME_VAR(int32_t, 0x007D8948) + (current & 0xFFFF));
+        const uint32_t cell = static_cast<uint32_t>((current >> 16) * static_cast<int32_t>(game::map::CellStride()) + (current & 0xFFFF));
         currentValue = S4R_AIMapCell_RecordLowFromB(cell);
     }
     if (headValue == currentValue)
@@ -950,7 +950,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforc
     }
     if (current < 0)
         return false;
-    const int32_t stride = *reinterpret_cast<const int32_t *>(0x007D8948);
+    const int32_t stride = static_cast<int32_t>(game::map::CellStride());
     const uint32_t cell = static_cast<uint32_t>(current >> 16) * static_cast<uint32_t>(stride) + (static_cast<uint32_t>(current) & 0xFFFF);
     if (S4R_AIMapCell_FlagBit0(cell) == 0)
         return true;
@@ -993,7 +993,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
         return false;
     int32_t index = *reinterpret_cast<const int32_t *>(result + 0x10);
     const uint32_t *ring = reinterpret_cast<const uint32_t *>(result + 0x14);
-    const int32_t stride = *reinterpret_cast<const int32_t *>(0x007D8948);
+    const int32_t stride = static_cast<int32_t>(game::map::CellStride());
     int32_t acc = 0;
     bool flagged = false;
     uint32_t prev = start;
@@ -1077,7 +1077,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforc
 {
     (void)unused;
     if (type == 4) {
-        const int32_t span = *reinterpret_cast<const int32_t *>(0x007D8948) - 0x20;
+        const int32_t span = static_cast<int32_t>(game::map::CellStride()) - 0x20;
         if (span <= 0)
             return -1;
         for (int32_t tries = 0; tries < 5; ++tries) {
@@ -1305,7 +1305,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce
 
 namespace {
 
-uint32_t AllocateTaskForceBlock(uint32_t size) { return ((uint32_t(CC_CDECL *)(uint32_t))0x005B0242u)(size); }
+uint32_t AllocateTaskForceBlock(uint32_t size) { return msvc6::OperatorNewAddress(size); }
 
 void StoreVTable(uint32_t object, uint32_t vtable) { *reinterpret_cast<uint32_t *>(uintptr_t(object)) = vtable; }
 

@@ -20,16 +20,16 @@ namespace game::map {
 
 namespace {
 
-/* IGfxEngine::CanChangeGround (0x5C11F0, stdcall member: the engine, then column x, row y and the value z) */
+/* IGfxEngine::CanChangeGround: the column x, row y and the value z */
 bool CanChangeGroundAt(int32_t x, int32_t y, int32_t z)
 {
-    return ((bool(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t, int32_t))IAT_PTR(0x005C11F0))(engine::IGfxEngine::Current(), x, y, z);
+    return engine::IGfxEngine::Current()->CanChangeGround(x, y, z);
 }
 
-/* IGfxEngine::UpdateWorldPosition (0x5C1208, stdcall member: the engine, then the cell index) */
+/* IGfxEngine::UpdateWorldPosition of one cell index */
 void UpdateWorldPositionOf(int32_t cell)
 {
-    ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t))IAT_PTR(0x005C1208))(engine::IGfxEngine::Current(), cell);
+    engine::IGfxEngine::Current()->UpdateWorldPosition(cell);
 }
 
 } /* namespace */

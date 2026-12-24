@@ -31,6 +31,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "game/map/CTiling.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "engine/IEventEngine.hpp"
@@ -334,9 +335,8 @@ void CBuilding::RemoveFromMap(uint8_t value)
         ev.flag     = 0u;
         ev.sehPrev  = SehHead41FBA0();
         ev.pending  = 0;
-        /* SendAMessage: an import, stdcall with (engine, event); the callee pops its arguments */
-        ((void(CC_STDCALL *)(void *, void *))*reinterpret_cast<const uint32_t *>(0x005C10A4u))(
-            reinterpret_cast<void *>(static_cast<uintptr_t>(engine)), &ev);
+        /* SendAMessage of the event engine (a RemoveEvent41FBA0, not a CEvn_Event); the answer is not used */
+        reinterpret_cast<engine::IEventEngine *>(static_cast<uintptr_t>(engine))->SendRawEvent(&ev);
         ev.vtable  = *reinterpret_cast<const uint32_t *>(0x005C10A8u);
         ev.pending = -1;
         uint32_t *table = reinterpret_cast<uint32_t *>(0x007D1B60u + 0x90u * hallX + 4u);
@@ -955,8 +955,8 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     const uint32_t word18 = static_cast<uint32_t>(static_cast<int>(pos));
     int32_t x = -1;
     int32_t y = -1;
-    const int32_t visible = ((int32_t(CC_STDCALL *)(uint32_t, int32_t, int32_t *, int32_t *))IAT_PTR(0x005C1230))(
-        word18 & 0xFFFFu, static_cast<int32_t>(word18) >> 16, &x, &y);
+    const int32_t visible = engine::IGfxEngine::GetScreenOffsetsByMapIndices(
+        static_cast<int32_t>(word18 & 0xFFFFu), static_cast<int32_t>(word18) >> 16, x, y);
     if (visible == 0)
         return;
 
@@ -984,14 +984,14 @@ void game::simulation::CBuilding::RecordOnScreenValue()
     const uint32_t oldCount = (begin != nullptr) ? static_cast<uint32_t>(end - begin) / 2u : 0u;
     const uint32_t growBy = oldCount > 1u ? oldCount : 1u;
     const uint32_t newCount = oldCount + growBy;
-    uint8_t *const fresh = ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)(newCount * 2u);
+    uint8_t *const fresh = static_cast<uint8_t *>(msvc6::OperatorNew(newCount * 2u));
 
     uint8_t *dst = fresh;
     for (const uint8_t *src = begin; src != end; src += 2, dst += 2)
         *reinterpret_cast<uint16_t *>(dst) = *reinterpret_cast<const uint16_t *>(src);
     *reinterpret_cast<uint16_t *>(dst) = value;
 
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
     begin = fresh;
     end = fresh + oldCount * 2u + 2u;
     capacityEnd = fresh + newCount * 2u;
@@ -1042,7 +1042,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
     const uint32_t growBy = size > 1u ? size : 1u;
     const uint32_t newCount = size + growBy;
     game::tasks::CEntityEvent *const fresh = reinterpret_cast<game::tasks::CEntityEvent *>(
-        ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)(newCount * 0x18u));
+        static_cast<uint8_t *>(msvc6::OperatorNew(newCount * 0x18u)));
 
     game::tasks::CEntityEvent *out = fresh;
     for (game::tasks::CEntityEvent *src = events.first; src != events.last; ++src, ++out)
@@ -1052,7 +1052,7 @@ void game::simulation::CBuilding::PostEvent(const game::tasks::CEntityEvent *eve
 
     for (game::tasks::CEntityEvent *p = events.first; p != events.last; ++p)
         *reinterpret_cast<uint32_t *>(p) = 0x005C2524u;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(events.first);
+    msvc6::OperatorDelete(events.first);
 
     events.first = fresh;
     events.last = out;
@@ -1251,7 +1251,7 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
 
 /* the original's __RTDynamicCast import (0x5B03B0, cdecl: the object, the virtual base offset 0, the source and the target type
    descriptors, the isReference flag) and the source descriptor 0x626890 (CPersistence) */
-#define CBUILDING_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define CBUILDING_RTDYNAMICCAST msvc6::RTDynamicCast
 #define CBUILDING_TD_CPERSISTENCE ((const void *)0x00626890)
 
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role loader (see CBuilding.hpp). The
@@ -1262,6 +1262,9 @@ bool CC_CDECL S4R_CBuilding_StateTest(unsigned typeIndex)
    CCastleRole, CSmallTempleRole, CBigTempleRole, CDarkTempleRole, CEyeCatcherRole, CDarkMushroomFarmRole, CManakopterHallRole).
    Every case reads the object with the persistence reader 0x4088D0 and casts it with __RTDynamicCast. The original's default
    (a type above 0x15) runs the throw code at 0x425CD0 without reading the stream; that code is called by address. */
+/* 0x425CD0 (cdecl, no arguments; the original's throw code, does not return; not rebuilt) */
+#define ThrowUnknownRoleType ((void (CC_CDECL *)(void))0x00425CD0)
+
 game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, unsigned type)
 {
     static const uintptr_t kRoleTypeDescriptors[22] = {
@@ -1271,7 +1274,7 @@ game::roles::IBuildingRole *game::simulation::CBuilding::LoadRole(void *stream, 
     };
     if (type > 0x15u) {
         /* the original's default: a throw (not rebuilt); it does not return */
-        ((void (CC_CDECL *)(void))0x00425CD0)();
+        ThrowUnknownRoleType();
         return nullptr;
     }
     void *const object = S4R_PersistenceRegistry_ReadObject(stream);

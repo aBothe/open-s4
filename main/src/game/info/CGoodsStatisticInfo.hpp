@@ -1,6 +1,6 @@
 /* game/info/CGoodsStatisticInfo.hpp - the info record CGoodsStatisticInfo (RTTI), a fixed-address object of S4_Main.exe at 0x007946c0.
    Vtable 0x005d7474 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9200), constructor 0x004a91e0.
-   Goods statistic info record (0x164 bytes, the largest of the group). FUN_0x4AB5A0 registers it as a logic command target: the command function 0x4A1760 gets this record as its first argument. */
+   Goods statistic info record (0x164 bytes, the largest of the group). CInputProcessor::RegisterGoodsStatisticInfo (0x4AB5A0) registers it as a logic command target: the command function 0x4A1760 gets this record as its first argument. */
 #ifndef S4R_CGOODSSTATISTICINFO_HPP
 #define S4R_CGOODSSTATISTICINFO_HPP
 

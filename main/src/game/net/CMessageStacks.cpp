@@ -10,6 +10,7 @@
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CMessageStacks.hpp"
+#include "Win32Imports.h"
 using engine::CEvn_Logic;
 using game::net::CMessageStack;
 using game::net::CMessageStacks;
@@ -115,7 +116,7 @@ int CMessageStacks::SetTimers(int players_, uint32_t delay)
     if (players_ <= 0)
         return players_;
     for (int pl = 0; pl < players_; pl++) {
-        const uint32_t stamp = static_cast<uint32_t>(((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))()) + delay;
+        const uint32_t stamp = static_cast<uint32_t>(winmm_timeGetTime()) + delay;
         for (int ch = 1; ch < channels; ch++)
             (*At(ch, pl))->stamp18 = stamp;
     }
@@ -224,7 +225,7 @@ bool CMessageStacks::ChannelEmpty(int channel)
 bool CMessageStacks::CheckTick(int tick, uint32_t *mask)
 {
     const int      diff = tick - tick658;
-    const uint32_t now  = ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))();
+    const uint32_t now  = winmm_timeGetTime();
     bool           ok   = true;
     for (int pl = 0; pl < players; ++pl) {
         CMessageStack *const row0 = *At(0, pl);

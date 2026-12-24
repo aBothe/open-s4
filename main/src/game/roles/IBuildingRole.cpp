@@ -28,6 +28,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "msvc6_crt.h"
 
 using game::simulation::CObjectList;
 
@@ -354,7 +355,7 @@ IBuildingRole *IBuildingRole::LoadFromStream(msvc6::IStream &stream)
         ReadByteField(stream, &slot.trigger);
     }
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x178u) = 0u;
-    GAME_VAR(uint32_t, 0x0072C27Cu) = 0u;
+    BaseImageTick() = 0;
     return this;
 }
 

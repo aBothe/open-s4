@@ -252,7 +252,7 @@ void TextLineReader::RaiseError(int code)
     error.code = static_cast<uint32_t>(code);
     error.line = this->line;
     error.column = this->column;
-    ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&error, reinterpret_cast<const void *>(0x0061CB30u));
+    msvc6::CxxThrowException(&error, reinterpret_cast<const void *>(0x0061CB30u));
 }
 
 /* the thunk of 0x58AA20: the original calling convention (thiscall, one argument, ret 4) */
@@ -281,7 +281,7 @@ void *TextLineReader::BuildFromReader(TextLineReader *reader)
     using Ctor = void *(CC_THISCALL *)(void *);
     using Step = void (CC_THISCALL *)(void *, TextLineReader *);
 
-    void *obj = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x58u);
+    void *obj = msvc6::OperatorNew(0x58u);
     void *esi = nullptr;
     if (obj != nullptr)
         esi = reinterpret_cast<Ctor>(0x00593850u)(obj);

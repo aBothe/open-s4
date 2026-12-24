@@ -24,6 +24,8 @@
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/CStateMessageBox.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;
@@ -32,7 +34,6 @@ using ::game::CGameStateHandler;
 using ::game::states::menus::CStateTutorial;
 using msvc6::MsvcString;
 
-#define crt_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define DLG_TUTORIAL           0x0B
 #define TutorialDialogProc     ((GuiDialogProc)0x005433B0) /* original */
 #define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */

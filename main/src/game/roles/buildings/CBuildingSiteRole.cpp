@@ -35,6 +35,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "msvc6_crt.h"
 
 using game::simulation::SettlerKind;
 
@@ -47,7 +48,7 @@ using game::simulation::CObjectList;
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
 
-#define SITE_ATOF(p)            ((double (CC_CDECL *)(const char *))IAT_PTR(0x005C173C))(p)                     /* MSVCRT atof */
+#define SITE_ATOF(p)            crt_atof(p)                     /* MSVCRT atof */
 
 #define SITE_PILE_AMOUNT_SLOT  10     /* 0x28: the pile object's virtual slot: the amount the pile holds (no arguments) */
 
@@ -194,16 +195,16 @@ int32_t PileReach(uint16_t pileId)
     return amount + static_cast<int32_t>(reinterpret_cast<const uint8_t *>(pile)[0x47]);
 }
 
-/* IGfxEngine::CanChangeGround (0x5C11F0, stdcall member: the engine, then x, y and z); the engine is IGfxEngine::Current() */
+/* IGfxEngine::CanChangeGround of x, y and z; the engine is IGfxEngine::Current() */
 bool CanChangeGroundXY(int32_t x, int32_t y, int32_t z)
 {
-    return ((bool(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t, int32_t))IAT_PTR(0x005C11F0))(engine::IGfxEngine::Current(), x, y, z);
+    return engine::IGfxEngine::Current()->CanChangeGround(x, y, z);
 }
 
-/* IGfxEngine::UpdateWorldPosition with x and y (0x5C1228, stdcall member: the engine, then x and y) */
+/* IGfxEngine::UpdateWorldPosition with x and y */
 void UpdateWorldPositionXY(int32_t x, int32_t y)
 {
-    ((void(CC_STDCALL *)(engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(0x005C1228))(engine::IGfxEngine::Current(), x, y);
+    engine::IGfxEngine::Current()->UpdateWorldPosition(x, y);
 }
 
 /* a footprint cell: its word of the table 0x6829A4 is cleared and its flag byte (0x681CF0) gets 8; the index is y * width + x, the

@@ -27,6 +27,7 @@
 #include "util/Ftol.hpp"
 #include "msvc6.h"
 #include "game/states/CStateEndStatistic.hpp"
+#include "msvc6_crt.h"
 
 using ::game::states::CGameState;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -44,8 +45,6 @@ using msvc6::MsvcWString;
 #define RANDOM_MAP_NAME_CHARS    0x100      /* 0x4DAB80: the output buffer of the game name (the original's is larger, see BUGS.md) */
 
 /* the game's CRT imports used by the constructor (cdecl; swprintf is variadic) */
-#define crt_wcscmp  ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
-#define crt_swprintf ((int (CC_CDECL *)(wchar_t *, const wchar_t *, ...))IAT_PTR(0x005C177C))
 
 
 /* 0x4DAB20: the factory (cdecl). The object is allocated with the game's operator new (0 when that fails), constructed

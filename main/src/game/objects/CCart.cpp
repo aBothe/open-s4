@@ -1400,19 +1400,19 @@ bool CCart::BeginDirectDamage()
     }
 
     /* all three sums reached their values: the direct damage mode starts */
-    counterD2 = GAME_VAR(uint8_t, 0x00731E98);   /* a byte read, as the original (mov dl, byte ptr) */
-    counterD3 = GAME_VAR(uint8_t, 0x00731E78);
+    counterD2 = static_cast<uint8_t>(CounterLimit());   /* a byte read, as the original (mov dl, byte ptr) */
+    counterD3 = static_cast<uint8_t>(CounterSumBase());
     planByteD6 = 0;
     directDamageD4 = 1;
     garrisonSlots.CopyDown(garrisonSlots.first, garrisonSlots.last);
     garrisonPlans.CopyDown(garrisonPlans.first, garrisonPlans.last);
-    const game::garrison::CGarrisonPlan planA = {GAME_VAR(uint32_t, 0x00731E88), 7, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planA = {static_cast<uint32_t>(LevelA()), 7, 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planA);
-    const game::garrison::CGarrisonPlan planB = {GAME_VAR(uint32_t, 0x00731EA8), 0x20, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planB = {static_cast<uint32_t>(LevelB()), 0x20, 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planB);
-    const game::garrison::CGarrisonPlan planC = {GAME_VAR(uint32_t, 0x00731EB8), 0x12, 0, 0, 0};
+    const game::garrison::CGarrisonPlan planC = {static_cast<uint32_t>(LevelC()), 0x12, 0, 0, 0};
     garrisonPlans.InsertN(garrisonPlans.last, 1, &planC);
-    limitD7 = static_cast<uint8_t>(GAME_VAR(uint8_t, 0x00731EB8) + GAME_VAR(uint8_t, 0x00731EA8) + GAME_VAR(uint8_t, 0x00731E88));
+    limitD7 = static_cast<uint8_t>(static_cast<uint8_t>(LevelC()) + static_cast<uint8_t>(LevelB()) + static_cast<uint8_t>(LevelA()));
     this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     game::CInputProcessor::Instance().RemoveId(static_cast<int>(id));
     RegisterForLogicUpdate(0x10u);
@@ -2044,7 +2044,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CCart_StepAndDraw(game::simulation
 
 /* the RTTI cast of the original (__RTDynamicCast, 0x5B03B0, cdecl): the object, the offset 0, the source and the target type
    descriptors, 0 (the same import as CGameRun.cpp's RTDynamicCast) */
-#define CART_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define CART_RTDYNAMICCAST msvc6::RTDynamicCast
 #define CART_TD_NEAREST    ((const void *)0x00626D00)   /* the source type of the nearest object (TD_IMovingEntity) */
 #define CART_TD_NEAREST_TO ((const void *)0x0062A048)   /* the target type of the first cast (not named yet) */
 #define CART_TD_INNER      ((const void *)0x00629480)   /* the source type of the second cast (not named yet) */

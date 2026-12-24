@@ -17,7 +17,7 @@
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
 #define VTBL_CFutureEvents_Base ((const void *)0x005D6FE0)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* the tick is game::CGameClock::Instance().GetTick(), which reads the dword at +0x20
  * of the object whose pointer is at 0xA32A04 */
 /* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
@@ -375,7 +375,7 @@ struct LoadException {
 void ThrowLoadError()
 {
     LoadException exc = {reinterpret_cast<const void *>(0x005C1B88)};
-    ((void(CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, reinterpret_cast<const void *>(0x0060C650));
+    msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650));
 }
 
 } /* namespace */

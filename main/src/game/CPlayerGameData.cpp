@@ -14,8 +14,8 @@
 #include "game/CPlayerGameData.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 
-#define OPERATOR_NEW(size) ((void *(CC_CDECL *)(uint32_t))0x005B0242)((size))
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_NEW(size) msvc6::OperatorNew((size))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 #define STREAM_READ(stream, buf, count) \
     (((uint32_t (CC_STDCALL *)(void *, void *, uint32_t))VFUNC((stream), 0))((stream), (buf), (count)))

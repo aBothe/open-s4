@@ -25,7 +25,7 @@ struct SSystemInfo {
     static msvc6::MsvcString &Csd() { return *reinterpret_cast<msvc6::MsvcString *>(0x007B8AE8); } /* std::string: szCSDVersion ("Service Pack n") */
 
     static DWORD &NumCPUs() { return GAME_VAR(DWORD, 0x007B8B00); }            /* dwNumberOfProcessors */
-    static DWORD &CpuSpeed() { return GAME_VAR(DWORD, 0x007B8B04); }           /* 4th result of the speed measurement (FUN_004e30e0) */
+    static DWORD &CpuSpeed() { return GAME_VAR(DWORD, 0x007B8B04); }           /* 4th result of the speed measurement (S4R_CpuSpeed (0x4E30E0)) */
     static DWORD &TotalPhys() { return GAME_VAR(DWORD, 0x007B8B08); }          /* MEMORYSTATUS.dwTotalPhys */
     static DWORD &TotalPage() { return GAME_VAR(DWORD, 0x007B8B0C); }          /* MEMORYSTATUS.dwTotalPageFile (traced as "virtual") */
     static DWORD &FreePhys() { return GAME_VAR(DWORD, 0x007B8B10); }           /* MEMORYSTATUS.dwAvailPhys */

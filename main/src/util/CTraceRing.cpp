@@ -8,11 +8,12 @@
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */
 #include "s4.h"
 #include "util/CTraceRing.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using util::CTraceRing;
 using util::STraceEntry;
 
-#define snprintf_ ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
 
 static_assert(sizeof(STraceEntry) == 0x18, "STraceEntry");
 static_assert(offsetof(CTraceRing, entries) == 8, "CTraceRing layout");
@@ -68,7 +69,7 @@ void CTraceRing::Dump(unsigned level, int)
             const STraceEntry &e = entries[i];
             if (!e.format)
                 continue;
-            snprintf_(buf, 0x3FF, e.format, e.a, e.b, e.c, e.d, e.e);
+            crt_snprintf(buf, 0x3FF, e.format, e.a, e.b, e.c, e.d, e.e);
             if (buf[0])
                 BBSupportTracePrint(level, buf);
         }

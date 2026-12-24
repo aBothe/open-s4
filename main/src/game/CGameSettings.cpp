@@ -42,6 +42,10 @@ using io::CFile;
 #include "config/CConfigManager.hpp"
 #include "game/SErrorDialogText.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "BBSupportImports.h"
+#include "Win32Imports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 using game::CGameSettings;
 
 #define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
@@ -59,18 +63,6 @@ using game::CGameSettings;
 #define MA_GetNumberOfPlayers   ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17A0))
 #define MA_GetPlayerData        ((void (CC_STDCALL *)(int, int, int *, int *, int *, wchar_t **, wchar_t **, int *, int *, int *))IAT_PTR(0x005C17A8))
 #define MA_GetPreviewMapRawData ((void (CC_STDCALL *)(int *, int *, VARIANT *))IAT_PTR(0x005C17C4))
-#define ole_SysStringLen        ((UINT (WINAPI *)(BSTR))IAT_PTR(0x005C17E0))
-#define ole_SysFreeString       ((void (WINAPI *)(BSTR))IAT_PTR(0x005C17E4))
-#define crt_wcstombs            ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
-#define crt_wcscmp              ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
-#define crt_wcslen              ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
-#define crt_mbsstr              ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
-#define crt_strncpy             ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
-#define crt_strstr              ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C169C))
-#define shell_ShellExecuteA     ((HINSTANCE (WINAPI *)(HWND, const char *, const char *, const char *, const char *, int))IAT_PTR(0x005C17F4))
-#define MSVCP60_Append          ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
-#define MSVCP60_CStrFn          ((const void *)IAT_PTR(0x005C1424)) /* the address of std::string::c_str */
-#define MSVCP60_WEq             ((bool (CC_CDECL *)(const msvc6::MsvcWString *, const wchar_t *))IAT_PTR(0x005C149C))
 
 /* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
 typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const msvc6::MsvcString *, msvc6::MsvcString *);
@@ -409,7 +401,7 @@ static void ReadDescription(char *desc, char *tips)
         char name[0x80];
         memset(name, 0, sizeof(name));
         const wchar_t *p = text;
-        int            n = (int)ole_SysStringLen(text);
+        int            n = (int)oleaut32_SysStringLen(text);
         while (n > 0 && *p <= 0x20) {
             p++;
             n--;
@@ -447,7 +439,7 @@ static void ReadDescription(char *desc, char *tips)
                     crt_strncpy(tips, t, 0x3FFF);
             }
         }
-        ole_SysFreeString(text);
+        oleaut32_SysFreeString(text);
     }
     if (token)
         return;
@@ -457,11 +449,11 @@ static void ReadDescription(char *desc, char *tips)
     MA_GetDescriptionText(base, &text);
     if ((int)crt_wcstombs(desc, text, 0x3FFE) <= 0)
         memset(desc, 0, 0x4000);
-    ole_SysFreeString(text);
+    oleaut32_SysFreeString(text);
     MA_GetDescriptionText(base + 1, &text);
     if ((int)crt_wcstombs(tips, text, 0x3FFE) <= 0)
         memset(tips, 0, 0x4000);
-    ole_SysFreeString(text);
+    oleaut32_SysFreeString(text);
 }
 
 /* 0x4EE590: fill the settings from a map or a savegame.
@@ -662,7 +654,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
                 else
                     m_playerType[i] = 1;
             }
-            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && MSVCP60_WEq(&m_playerName[i], GAMETYPE_EMPTY_W)) {
+            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && msvcp_wstring_equals_cstr(&m_playerName[i], GAMETYPE_EMPTY_W)) {
                 msvc6::MsvcWString ai;
                 AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
@@ -678,8 +670,8 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int hostAddress, 
             }
             if (m_campaignMap)
                 m_1a0[i] = 0;
-            ole_SysFreeString(ptext);
-            ole_SysFreeString(pname);
+            oleaut32_SysFreeString(ptext);
+            oleaut32_SysFreeString(pname);
         }
         if (m_playerCount == 1 || (m_317 && m_318) || !openSlots)
             m_listAsSinglePlayer = 1;
@@ -773,15 +765,15 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
     msvc6::MsvcString target;
     target.InitEmpty();
     target.Assign("");
-    MSVCP60_Append(&target, &file, 0, MSVCP60_npos);
+    msvcp_string_append_substr(&target, &file, 0, MSVCP60_npos);
     HINSTANCE r;
     if (params.len) {
-        r = shell_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
+        r = shell32_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
         /* bug of the original kept: the address of std::string::c_str is printed instead of the parameters */
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u>, <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len,
-                             MSVCP60_CStrFn, params.len, r);
+                             msvcp_string_c_str, params.len, r);
     } else {
-        r = shell_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
+        r = shell32_ShellExecuteA(util::SAppGlobals::MainWindow(), "open", target.CStr(), NULL, NULL, SW_SHOW);
         BBSupportTracePrintF(1, "ShowHtml: <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len, r);
     }
     if ((int)(intptr_t)r > 32) {

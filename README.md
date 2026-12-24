@@ -52,7 +52,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 
 Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io\` the files (`CFile`, `CFileEx`, `CFileSystem`) and the packed format, `config\` the config manager and variables, `resources\` the text, graphics and sound managers, `addons\` the extra CD add-on, `game\` the game classes and `game\states\` the game states. Map and coordinate types live in `game\map\`. The AI is split by responsibility: `game\ai\agents\`, `game\ai\darktribe\` and `game\ai\taskforce\`. Headers include each other by their path from `src`.
 
-`msvc6.h` and `msvc6_*.{h,cpp}` hold the MSVC6 ABI glue, `dllmain.cpp` the hook table, `launcher\launcher.cpp` builds `S4Rebuild.exe`.
+`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The game's import slots are named in `msvc6_crt.h` (MSVCRT), `msvc6_msvcp.h` (MSVCP60), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and the statically linked Lua core is named in `lua\LuaCore.hpp`. `dllmain.cpp` the hook table, `launcher\launcher.cpp` builds `S4Rebuild.exe`.
 
 Rules for types: one type per header; a new header is named after its type (`CellKind.hpp`). Some headers outside `src\game` still hold several types.
 

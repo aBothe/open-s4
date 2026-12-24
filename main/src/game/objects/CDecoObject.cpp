@@ -301,7 +301,7 @@ static void __attribute__((noinline)) ThrowDecoException()
     struct {
         const void *vptr;
     } exc = {DECO_CBB_EXC_VTBL};
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, DECO_CBB_EXC_TI);
+    msvc6::CxxThrowException(&exc, DECO_CBB_EXC_TI);
     for (;;) {
     } /* not reached: _CxxThrowException does not return */
 }

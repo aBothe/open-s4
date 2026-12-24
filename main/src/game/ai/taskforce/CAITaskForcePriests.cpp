@@ -66,7 +66,7 @@ uint32_t CAITaskForcePriests::CreateByRace(uint32_t race, uint32_t player, uint3
     default:
         return 0;
     }
-    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x64u);
+    void *block = msvc6::OperatorNew(0x64u);
     if (block == nullptr) {
         return 0;
     }

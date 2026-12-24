@@ -34,6 +34,7 @@ void CC_CDECL S4R_CTextMsgHandler_SetVtableOnly()
 }
 #include "game/SMessageVector.hpp"
 #include "game/SGameMessage.hpp"
+#include "msvc6_crt.h"
 using config::CConfigManager;
 using engine::CEvn_Event;
 using engine::IEventEngine;

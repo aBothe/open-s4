@@ -72,7 +72,7 @@ CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
 {
     DtorBody();
     if ((flags & 1u) != 0) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }

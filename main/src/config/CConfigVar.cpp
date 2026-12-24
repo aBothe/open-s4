@@ -221,6 +221,7 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
     static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
     void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
 #include "config/configvars.inc"
+#include "msvc6_crt.h"
 
 
 #undef CONFIG_VAR

@@ -43,6 +43,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/map/CellKind.hpp"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/TileIdSet.hpp"
+#include "BBSupportImports.h"
 
 namespace game::map {
 
@@ -914,7 +915,7 @@ uint32_t game::map::CTiling::AllocRecord()
         S4R_Trace(reinterpret_cast<const char *>(0x00660740u));
         RebuildFreeList();
         if (UsedTileCount() >= 0x7FF5) {
-            if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+            if (BBSupportDbgReport(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
                 __asm__ __volatile__("int3");
             }
@@ -927,7 +928,7 @@ uint32_t game::map::CTiling::AllocRecord()
         RebuildFreeList();
         idx = NextFreeTile();
         if (idx - 10u > 0x7FF4u) {
-            if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+            if (BBSupportDbgReport(
                     1, reinterpret_cast<const char *>(0x006606E0u), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
                 __asm__ __volatile__("int3");
             }
@@ -1719,13 +1720,13 @@ void game::map::CTiling::ChangeCellOwner(int32_t x, int32_t y, uint32_t owner)
     PlaceFlaggedTile(packed);
 
     if (GAME_VAR(uint32_t, 0x009040D4) != 0) {
-        const uint32_t newTile = GAME_VAR(uint32_t, 0x0090409C);
+        const uint32_t newTile = GAME_VAR(uint32_t, kPendingRecord);
         /* the low word of +4 of the new record (16-bit store, the eco word stays) takes the old sector */
         GAME_VAR(uint16_t, 0x009040FCu + 20u * static_cast<uintptr_t>(newTile)) = static_cast<uint16_t>(oldSector);
         PendingEcoSectorForOwner(owner);
     } else {
         if (owner != 0) {
-            const uint32_t newEco = TileRecord::At(GAME_VAR(uint32_t, 0x0090409C)).EcoSector();
+            const uint32_t newEco = TileRecord::At(GAME_VAR(uint32_t, kPendingRecord)).EcoSector();
             if (newEco != 0)
                 GAME_VAR(uint32_t, game::map::EcoSectorCells::kAddress + 4u * static_cast<uintptr_t>(newEco)) += 1;
             S4R_CEcoSectorManager_ReassignSector(&game::ecosector::CEcoSectorManager::Instance(), static_cast<int>(cell), 0, static_cast<int>(newEco));

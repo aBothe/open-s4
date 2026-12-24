@@ -27,6 +27,8 @@ using msvc6::MsvcTm;
 using resources::CTextManager;
 using msvc6::CatchTypeFrame;
 #include "io/archive/CLibraryArchive.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
 void CC_CDECL S4R_Trace(const char *fmt, ...)

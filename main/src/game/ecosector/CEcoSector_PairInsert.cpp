@@ -74,7 +74,7 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     const int32_t rawCount = static_cast<int32_t>(oldSize + grow);
     const uint32_t allocCount = (rawCount < 0) ? 0u : static_cast<uint32_t>(rawCount);
     const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
-        ((void *(CC_CDECL *)(uint32_t))0x005B0242)(allocCount * 8u)));
+        msvc6::OperatorNew(allocCount * 8u)));
 
     /* the old pairs, from begin up to the old end, go to the new block */
     uint32_t cursor = block;
@@ -89,7 +89,7 @@ bool AppendPair(EcoVector &vec, uint32_t first, uint32_t second, const PairCalle
     reinterpret_cast<VectorCall3>(cal.copyRange)(&vec, end, endBeforeTail, cursor);
 
     EcoRangeDestroy(&vec, vec.begin, vec.end); /* 0x49E760 / 0x49E780: a bare ret 8 in the original */
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
 
     /* the capacity is taken from the raw count (the original stores it before the clamp) */
     vec.capacity = block + static_cast<uint32_t>(rawCount) * 8u;
@@ -186,7 +186,7 @@ bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
     const int32_t rawCount = static_cast<int32_t>(oldSize + grow);
     const uint32_t allocCount = (rawCount < 0) ? 0u : static_cast<uint32_t>(rawCount);
     const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
-        ((void *(CC_CDECL *)(uint32_t))0x005B0242)(allocCount * 12u)));
+        msvc6::OperatorNew(allocCount * 12u)));
 
     /* the old records, from begin up to the old end, go to the new block */
     uint32_t cursor = block;
@@ -199,7 +199,7 @@ bool CEcoSector::AddTripleV1B8(uint32_t owner, uint32_t id, uint32_t value)
     /* the tail after the old end: empty (the old end is read again here, as the original does) */
     CopyRange12(end, vec.end, cursor);
     EcoRangeDestroy(&vec, vec.begin, vec.end);                              /* 0x49E770: a bare ret 8 */
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(vec.begin)));
 
     /* the capacity is taken from the raw count (stored before the new begin is written) */
     vec.capacity = block + static_cast<uint32_t>(rawCount) * 12u;

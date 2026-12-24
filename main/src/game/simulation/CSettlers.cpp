@@ -197,7 +197,7 @@ void CSettlers::ReleaseById(unsigned id)
             UnlinkFromGrid(obj);
         } else {
             const unsigned cell = obj->CellIndex();
-            const uint16_t tileWord = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+            const uint16_t tileWord = game::map::Landscape::Get().TileIds()[cell];
             const unsigned sectorIndex = game::map::TileRecord::At(tileWord).EcoSector();
             if (sectorIndex > 0u) {
                 game::ecosector::CEcoSector *const sector =
@@ -293,12 +293,12 @@ uint32_t CSettlers::PlaceOrder(int x, int y, int player, int kind, int left, int
     const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
     const uintptr_t end = 0x00681F6Du;
     for (; reinterpret_cast<uintptr_t>(offset) < end && left != 0; offset += 4) {
-        const int width = GAME_VAR(int32_t, 0x006829A8);   /* read again after each AddSettler, as the original does */
+        const int width = game::map::Landscape::Get().Size();   /* read again after each AddSettler, as the original does */
         const int nx = x + offset[-1];
         const int ny = y + offset[0];
         if (static_cast<unsigned>(nx) < static_cast<unsigned>(width) && static_cast<unsigned>(ny) < static_cast<unsigned>(width)) {
             const int cell = width * ny + nx;
-            if (GAME_VAR(uint16_t *, 0x00681E08)[cell] == 0 && (GAME_VAR(uint8_t *, 0x00681CF0)[cell] & 0x39u) == 0) {
+            if (game::map::Landscape::Get().CellWords()[cell] == 0 && (game::map::Landscape::Get().CellFlags()[cell] & 0x39u) == 0) {
                 if (AddSettler(static_cast<unsigned>(nx), static_cast<unsigned>(ny), static_cast<unsigned>(player),
                                static_cast<unsigned>(kind), addCount) != 0)
                     --left;
@@ -354,7 +354,7 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
 {
     if (sector <= 0)
         return false;
-    const int width = GAME_VAR(int32_t, 0x006829A8);
+    const int width = game::map::Landscape::Get().Size();
     const int xv = *x;
     const int yv = *y;
     const int count = *reinterpret_cast<const uint16_t *>(0x0066E5FAu);
@@ -366,7 +366,7 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
         ++i;
         if (static_cast<unsigned>(nx) < static_cast<unsigned>(width) && static_cast<unsigned>(ny) < static_cast<unsigned>(width)) {
             const int cell = width * ny + nx;
-            if ((GAME_VAR(uint8_t *, 0x00681CF0)[cell] & 0x21u) == 0 && GAME_VAR(uint16_t *, 0x00681E08)[cell] == 0) {
+            if ((game::map::Landscape::Get().CellFlags()[cell] & 0x21u) == 0 && game::map::Landscape::Get().CellWords()[cell] == 0) {
                 const uint32_t owner = GAME_VAR(uint16_t *, 0x009A4124)[cell];
                 const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * owner);
                 if ((record >> 16) == static_cast<uint32_t>(sector)) {

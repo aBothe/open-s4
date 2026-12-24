@@ -56,6 +56,8 @@ void CC_CDECL S4R_CAIShaman_SetVtableOnly()
     S4R_NO_TAIL_JUMP();
 }
 #include "game/map/CellIndex.hpp"
+#include "game/PlayerTeams.hpp"
+#include "game/ai/AIConstants.hpp"
 #include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -79,12 +81,12 @@ namespace {
    of the cell at +2), the node table (id to node) and the link of a node for a kind (0x49A9A0) */
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
    of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
-#define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
+#define AI_SHAMAN_CELL_WIDTH     (static_cast<int32_t>(game::map::CellStride()))
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
 #define AI_SHAMAN_KEY_TABLE    ((const uint32_t *)0x0065FDD8)
 #define AI_SHAMAN_COUNT_TABLE  ((const uint32_t *)0x0065FE18)
-#define AI_SHAMAN_LIMIT        (*reinterpret_cast<const int32_t *>(0x008076D0))
+#define AI_SHAMAN_LIMIT        (game::PlayerTeams::HighestPlayer())
 #define AI_SHAMAN_GAME_A       (*reinterpret_cast<const int32_t *>(0x0072C368))
 #define AI_SHAMAN_GAME_B       (*reinterpret_cast<const int32_t *>(0x0072C378))
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
@@ -138,7 +140,7 @@ int32_t ChooseSubKind(uint32_t kind)
                 return 2;
         }
     }
-    util::CRandom *rng = *reinterpret_cast<util::CRandom **>(0x007D894C);
+    util::CRandom *rng = AIRandomRef();
     if ((rng->Step() & 0xFFFF0000u) < SHAMAN_RANDOM_LIMIT)
         return 3;
     return static_cast<int32_t>(kind);

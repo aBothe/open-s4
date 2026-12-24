@@ -9,11 +9,12 @@
  */
 #include "s4.h"
 #include "CS4ErrorException.hpp"
+#include "BBSupportImports.h"
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* IAT 0x5C1068 (thiscall, no stack argument): the base destructor */
-#define CS4ErrorException_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1068))((self))
+#define CS4ErrorException_BaseDestructor(self) BBSupportExceptionDestruct((self))
 
 void CS4ErrorException::DtorBody()
 {

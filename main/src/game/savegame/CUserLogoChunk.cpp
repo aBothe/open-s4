@@ -5,6 +5,7 @@
 #include "game/EntityConstants.hpp"
 #include "io/CFileEx.hpp"
 #include "s4.h"
+#include "msvc6_crt.h"
 
 namespace game::savegame {
 namespace {
@@ -20,15 +21,14 @@ constexpr int EXTENSION_BYTES = 5;
 
 void LogoPath(char *path, const char *extension)
 {
-    typedef int (CC_CDECL *Sprintf)(char *, const char *, ...);
-    ((Sprintf)IAT_PTR(0x005C1780))(path, "Gfx\\%d%s", 1, extension);
+    crt_sprintf(path, "Gfx\\%d%s", 1, extension);
 }
 
 /* the invalid-map exception: an object that is only its vtable, thrown with _CxxThrowException. Does not return. */
 void ThrowInvalidMap()
 {
     const void *exception = reinterpret_cast<const void *>(0x005C1B88);
-    ((void (CC_STDCALL *)(const void *, const void *))0x005B0280)(&exception, INVALID_MAP_EXCEPTION_INFO);
+    msvc6::CxxThrowException(&exception, INVALID_MAP_EXCEPTION_INFO);
 }
 
 } /* namespace */

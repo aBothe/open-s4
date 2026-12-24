@@ -42,9 +42,9 @@ CEcoPairList &CEcoPairList::Assign(const CEcoPairList &src)
         return *this;
     }
 
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
     const int32_t bytes = srcCount < 0 ? 0 : srcCount * 8;
-    uint32_t *storage = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(bytes)));
+    uint32_t *storage = reinterpret_cast<uint32_t *>(msvc6::OperatorNew(static_cast<uint32_t>(bytes)));
     begin = storage;
     uint32_t *out = storage;
     for (const uint32_t *from = src.begin; from != 0 && from != src.end; from += 2, out += 2) {

@@ -18,7 +18,7 @@ namespace game {
 #define VTBL_CInputProcessor_Initial ((const void *)0x005D75FC)
 #define VTBL_CInputProcessor_Final   ((const void *)0x005D7608)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void CInputProcessor::ClearQueue(void *qv)
 {

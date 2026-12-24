@@ -9,6 +9,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "resources/CTextManager.hpp"
+#include "Win32Imports.h"
 
 namespace game::statistics {
 
@@ -66,7 +67,7 @@ void CLocalStatisticGraph::DrawAxisMarks()
     const float height = *reinterpret_cast<const float *>(0x006029FCu); /* 179 */
     const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
     const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
-    auto lineDDA = reinterpret_cast<int(CC_STDCALL *)(int, int, int, int, void *, uint32_t)>(IAT_PTR(0x005C10F4u));
+    auto lineDDA = gdi32_LineDDA;
     void *const plot = reinterpret_cast<void *>(0x005691F0u);
     if (width + unit > origin) {
         int x = 20;
@@ -102,7 +103,7 @@ void CLocalStatisticGraph::RedrawRescaled()
     char buf[0x40];
     /* ftol (truncation toward zero) of the largest value, which is at least 10 */
     const int32_t value = static_cast<int32_t>(Instance().largest);
-    ((int(CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1900u))(buf, reinterpret_cast<const char *>(0x0065D96Cu), value);
+    user32_wsprintfA(buf, reinterpret_cast<const char *>(0x0065D96Cu), value);
     engine::IGuiEngine::Current()->SetText(0x4C, 0x5C4, buf);
     Instance().Draw();
 }
@@ -134,9 +135,7 @@ void CLocalStatisticGraph::Draw()
         if (table != nullptr && *newest >= 0) {
             const int32_t player = ::game::CPlayerManager::LocalPlayer();
             uint32_t rgb[4];
-            /* IGfxEngine::GetPlayerColor (GfxEngine.dll) */
-            ((bool (CC_STDCALL *)(engine::IGfxEngine *, int, uint32_t *))IAT_PTR(0x005C1190))(
-                engine::IGfxEngine::Current(), static_cast<int>(::game::CPlayerManager::Info(player).colour), rgb);
+            engine::IGfxEngine::Current()->GetPlayerColor(static_cast<int>(::game::CPlayerManager::Info(player).colour), rgb);
             CStatisticCurve curve;
             curve.color = engine::IGfxEngine::ConvertRgbToHicol(rgb[0], rgb[1], rgb[2]);
             curve.white = white;

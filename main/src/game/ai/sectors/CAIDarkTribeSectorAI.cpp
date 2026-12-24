@@ -113,7 +113,7 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 /* 0x50A140: the Entries16 release (thiscall, no argument, ret 0): frees the storage at begin, then zeroes begin, end and the storage end. */
 void CAIDarkTribeSectorAI::Entries16::Release()
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
     begin = nullptr;
     end = nullptr;
     cap = nullptr;
@@ -156,7 +156,7 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::ScalarDtor(uint32_t flags)
 {
     DtorBody();
     if ((flags & 1u) != 0) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }
@@ -174,12 +174,12 @@ void CAIDarkTribeSectorAI::Entries16::PushBack(const Entry16 &e)
     const int32_t size = begin != nullptr ? static_cast<int32_t>(end - begin) : 0;
     const int32_t grow = (begin != nullptr && size > 1) ? size : 1;
     const int32_t newCount = size + grow;
-    Entry16 *buffer = reinterpret_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
+    Entry16 *buffer = reinterpret_cast<Entry16 *>(msvc6::OperatorNew(static_cast<uint32_t>(newCount) * 16u));
     for (int32_t i = 0; i < size; ++i) {
         buffer[i] = begin[i];
     }
     buffer[size] = e;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
     cap = buffer + newCount;
     begin = buffer;
     end = buffer + (size + 1);
@@ -205,7 +205,7 @@ void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const
         const uint32_t size = begin != nullptr ? static_cast<uint32_t>(end - begin) : 0;
         const uint32_t grow = (begin != nullptr && count < size) ? size : count;
         const int32_t newCount = static_cast<int32_t>(size + grow);
-        Entry16 *const buffer = static_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(
+        Entry16 *const buffer = static_cast<Entry16 *>(msvc6::OperatorNew(
             static_cast<uint32_t>(newCount < 0 ? 0 : newCount) << 4));
         Entry16 *out = buffer;
         for (const Entry16 *in = begin; in != pos; ++in, ++out)
@@ -216,7 +216,7 @@ void CAIDarkTribeSectorAI::Entries16::Insert(Entry16 *pos, uint32_t count, const
         Entry16 *tail = out + count;
         for (const Entry16 *in = pos; in != end; ++in, ++tail)
             *tail = *in;
-        ((void(CC_CDECL *)(void *))0x005AFEF6u)(begin);
+        msvc6::OperatorDelete(begin);
         cap = buffer + newCount;
         const uint32_t oldSize = begin != nullptr ? static_cast<uint32_t>(end - begin) : 0;
         end = buffer + oldSize + count;

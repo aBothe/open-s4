@@ -24,7 +24,6 @@ namespace settlers {
 class CPriestRole : public ISelectableSettlerRole {
 public:
     static uint32_t &GlobalSlot0Value() { return GAME_VAR(uint32_t, 0x00629FE4); } /* the role type id of slot 0 (the global of Slot0Value) */
-    static uint32_t &PlayerCount() { return GAME_VAR(uint32_t, 0x007D207C); } /* the player count bound in CastSpell (guess) */
     static int32_t &SpellRaiseBase() { return GAME_VAR(int32_t, 0x00795338); } /* the base of the spell raise in CastSpell (guess) */
     static int32_t &SpellLimitBase() { return GAME_VAR(int32_t, 0x00795868); } /* the base of the spell limit in CastSpell (guess) */
     static int32_t &ThresholdValue() { return GAME_VAR(int32_t, 0x00795068); }

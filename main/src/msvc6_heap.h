@@ -8,7 +8,7 @@
 
 #include "msvc6.h"
 
-#define game_new       ((void *(CC_CDECL *)(size_t))0x005B0242)
-#define game_delete    ((void (CC_CDECL *)(void *))0x005AFEF6)
+#define game_new       msvc6::OperatorNew
+#define game_delete    msvc6::OperatorDelete
 
 #endif

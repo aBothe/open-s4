@@ -142,7 +142,7 @@ void IFlyingEntity::DetachAllObservers()
     NotifyObjectIdsAndClear(&objectIdList54);                                                             /* 0x47A160 */
 
     S4R_Trace("FlyingEntity: DetachAllObservers for ID %i called!", static_cast<int>(objectId));         /* 0x4F69B0 */
-    GAME_VAR(FlyingEntityBuckets, 0x00732BC0).RemoveCounted(objectId);                                   /* 0x46F540 */
+    FlyingEntityBuckets::Instance().RemoveCounted(objectId);                                   /* 0x46F540 */
 }
 
 }
@@ -294,7 +294,7 @@ void game::simulation::IFlyingEntity::ConstructBase(int32_t id, uint32_t value44
     taskRecordsCapacity = nullptr;
 
     /* the list head of the object id list: a self-linked node of 0xC bytes, size 0 */
-    msvc6::MsvcListNode *node = static_cast<msvc6::MsvcListNode *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0xCu));
+    msvc6::MsvcListNode *node = static_cast<msvc6::MsvcListNode *>(msvc6::OperatorNew(0xCu));
     node->next = node;
     node->prev = node;
     objectIdList54.allocByte = allocByte;

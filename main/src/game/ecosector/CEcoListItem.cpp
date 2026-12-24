@@ -22,7 +22,7 @@ void CEcoListItem::CopyConstruct(CEcoListItem *dst, const CEcoListItem *src)
         count = static_cast<int32_t>(reinterpret_cast<uintptr_t>(src->idsEnd) - reinterpret_cast<uintptr_t>(src->ids)) >> 2;   /* sar eax, 2 */
     if (count < 0)
         count = 0;
-    uint32_t *out = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(count) * 4));
+    uint32_t *out = reinterpret_cast<uint32_t *>(msvc6::OperatorNew(static_cast<uint32_t>(count) * 4));
     dst->ids = out;
 
     const uint32_t *from = src->ids;
@@ -44,7 +44,7 @@ void CEcoListItem::CopyConstruct(CEcoListItem *dst, const CEcoListItem *src)
         byteCount = static_cast<int32_t>(src->bytesEnd - src->bytes);
     if (byteCount < 0)
         byteCount = 0;
-    uint8_t *bout = reinterpret_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(byteCount)));
+    uint8_t *bout = reinterpret_cast<uint8_t *>(msvc6::OperatorNew(static_cast<uint32_t>(byteCount)));
     dst->bytes = bout;
 
     const uint8_t *bfrom = src->bytes;
@@ -93,8 +93,8 @@ void AssignVector(T *&begin, T *&end, T *&storageEnd, const T *srcBegin, const T
         return;
     }
 
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);              /* operator delete */
-    T *out = static_cast<T *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(count * sizeof(T))));  /* operator new */
+    msvc6::OperatorDelete(begin);              /* operator delete */
+    T *out = static_cast<T *>(msvc6::OperatorNew(static_cast<uint32_t>(count * sizeof(T))));  /* operator new */
     begin = out;
     for (const T *p = srcBegin; p != srcEnd; ++p, ++out) {
         if (out != nullptr)
@@ -130,11 +130,11 @@ CEcoListItem &CEcoListItem::Assign(const CEcoListItem &src)
 /* 0x4F7AF0: the byte vector is freed first, then the dword vector; both headers are zeroed. */
 void CEcoListItem::ReleaseVectors()
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(bytes);
+    msvc6::OperatorDelete(bytes);
     bytes = 0;
     bytesEnd = 0;
     bytesStorageEnd = 0;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(ids);
+    msvc6::OperatorDelete(ids);
     ids = 0;
     idsEnd = 0;
     idsStorageEnd = 0;

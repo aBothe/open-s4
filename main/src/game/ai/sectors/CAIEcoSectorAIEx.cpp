@@ -20,6 +20,7 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
+#include "GameDllImports.h"
 
 using game::ai::sectors::CAIEcoSectorAIEx;
 
@@ -125,7 +126,7 @@ CAIEcoSectorAIEx *CAIEcoSectorAIEx::Construct(CAINormalSectorAI *parent, uint32_
     /* 0x4F7410: CEcoManager::Create (three stack arguments: the sector id, the parent, the item queue; the callee does not read ecx) */
     ownedA = game::ecosector::CEcoManager::Create(sectorId, static_cast<void *>(parent), &queue);
     /* IAIEcoSectorAI::CreateEcoSectorAI from EconomyAI.dll (the import slot 0x5C1084, stdcall, one argument) */
-    ownedB = reinterpret_cast<void *(CC_STDCALL *)(void *)>(IAT_PTR(0x005C1084u))(ownedA);
+    ownedB = economyai_CreateEcoSectorAI(ownedA);
 
     void *object = ownedB;
     void **vtable = *reinterpret_cast<void ***>(object);

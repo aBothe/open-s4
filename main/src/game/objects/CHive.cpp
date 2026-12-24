@@ -88,7 +88,7 @@ bool game::simulation::CHive::HasAnimalNeighbour()
         const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
         const int32_t x = static_cast<int32_t>(packed & 0xFFFFu) + dx;
         const int32_t y = (static_cast<int32_t>(packed) >> 16) + dy;
-        const uint32_t width = GAME_VAR(uint32_t, 0x006829A8);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         if (static_cast<uint32_t>(y) >= width || static_cast<uint32_t>(x) >= width)
             continue;
         const uint32_t index = static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x);

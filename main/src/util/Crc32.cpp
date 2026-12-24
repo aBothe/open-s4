@@ -31,7 +31,7 @@ void Crc32::InitTable()
         }
     }
     /* the CRT registration of the no-op 0x406B00 (the result is not used) */
-    ((int32_t(CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x00406B00));
+    msvc6::AtExit(reinterpret_cast<void *>(0x00406B00));
 }
 
 }

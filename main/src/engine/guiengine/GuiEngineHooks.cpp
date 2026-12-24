@@ -8,6 +8,7 @@
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/TextMetrics.hpp"
 #include "engine/guiengine/TooltipWidget.hpp"
+#include "engine/guiengine/PaletteBlit.hpp"
 
 /* thunks defined in GuiControl.cpp, TooltipWidget.cpp and TextMetrics.cpp (the original entries are __cdecl / __thiscall) */
 bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask, uint8_t on);
@@ -18,6 +19,8 @@ void CC_CDECL GuiControl_MeasureCharWidths(engine::guiengine::GuiControl *c);
 void CC_CDECL GuiControl_WrapText(engine::guiengine::GuiControl *c, int32_t mode);
 bool CC_CDECL GuiControl_SetEditCaret(engine::guiengine::GuiControl *c, int32_t x);
 bool CC_CDECL TextMetrics_Measure(int32_t font, const char *text, SIZE *size, int32_t skip, int32_t maxChars);
+void CC_CDECL PaletteBlit_CopyRows(int32_t srcBase, int32_t srcStride, int32_t srcX, int32_t srcRow, int32_t width, int32_t height,
+                                   int32_t dstBase, int32_t dstStride, int32_t dstX, int32_t dstRow, int32_t palette);
 
 namespace {
 
@@ -73,9 +76,16 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18807B10, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)TooltipWidget_SetText, "GuiEngine::TooltipWidget::SetText"},
     {0x18807F20, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)TooltipWidget_ReleaseSurface, "GuiEngine::TooltipWidget::ReleaseSurface"},
     {0x18807F80, {0x53, 0x6A, 0x00, 0xFF, 0x15}, (void *)TextMetrics_Measure, "GuiEngine::TextMetrics::Measure"},
+    {0x18802150, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)PaletteBlit_CopyRows, "GuiEngine::PaletteBlit::CopyRows"},
 };
 
 } /* namespace */
+
+void CC_CDECL PaletteBlit_CopyRows(int32_t srcBase, int32_t srcStride, int32_t srcX, int32_t srcRow, int32_t width, int32_t height,
+                                   int32_t dstBase, int32_t dstStride, int32_t dstX, int32_t dstRow, int32_t palette)
+{
+    engine::guiengine::PaletteBlit::CopyRows(srcBase, srcStride, srcX, srcRow, width, height, dstBase, dstStride, dstX, dstRow, palette);
+}
 
 void S4R_InstallGuiEngineHooks()
 {

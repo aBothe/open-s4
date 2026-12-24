@@ -11,6 +11,7 @@
  * yet): every entry that is not NULL is passed (as this) to one helper.
  */
 #include "s4.h"
+#include "game/map/Landscape.hpp"
 #include "game/ecosector/SectorTables.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -21,6 +22,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/tasks/CEntityEvent.hpp"
 #include "CInputProcessor.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 namespace game::ecosector {
 
@@ -33,10 +35,13 @@ static void EachEntry(void *self, void (CC_THISCALL *fn)(void *))
             fn(*p);
 }
 
+/* 0x49CD00 (thiscall on one entry, no arguments; ret 0; not rebuilt): the per-entry helper of the table at +0x18 (name by its use) */
+#define EcoTableEntryStep ((void (CC_THISCALL *)(void *))0x0049CD00)
+
 /* 0x4a0920: the helper at 0x49cd00 */
 void CC_THISCALL S4R_SectorTable_0x4a0920(void *self)
 {
-    EachEntry(self, (void (CC_THISCALL *)(void *))0x0049CD00);
+    EachEntry(self, EcoTableEntryStep);
 }
 
 /* 0x4a0940: the helper at 0x49bf80 (CEcoSector::ProcessPendingKinds), the same loop with the member called directly */
@@ -68,7 +73,7 @@ void *const *VTableOf(const void *obj)
 /* the cell map word of a cell, then the first dword of its sector record (five dwords a record) */
 uint32_t SectorRecordDword(uint32_t cell)
 {
-    const uint16_t index = (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))[cell];
+    const uint16_t index = game::map::Landscape::Get().TileIds()[cell];
     return reinterpret_cast<const uint32_t *>(0x009040FC)[static_cast<uint32_t>(index) * 5u];
 }
 
@@ -117,7 +122,7 @@ void CEcoSector::ProcessPendingKinds()
                 const uint32_t record = SectorRecordDword(cell);
                 const uint32_t flags14 = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(obj) + 0x14);
                 if ((record >> 16) == *reinterpret_cast<const uint16_t *>(reinterpret_cast<const char *>(this) + 0x10) && !(flags14 & 0x8000u)) {
-                    ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(obj, 1, 1, 0);
+                    SettlerCallWithFlag(obj, 1, 1, 0);
                     *flag = static_cast<int8_t>(*flag + 1);
                 }
                 id = next;
@@ -231,7 +236,7 @@ void CEcoSector::ProcessKindFlags()
                 continue;
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             Remove(id);
-            ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)(obj, 1, 1, 0);
+            SettlerCallWithFlag(obj, 1, 1, 0);
             KeyValueStep(kind, 1);
             continue;
         }

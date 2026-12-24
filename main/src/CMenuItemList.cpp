@@ -3,6 +3,7 @@
 #include "s4.h"
 #include "CMenuItemList.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "msvc6_crt.h"
 
 /* 0x562540 (thiscall, no arguments; ret 0; al = 1): stores 0 at +0x18A04 and -1 at +0x18A00 */
 bool CMenuItemList::Reset()
@@ -14,10 +15,10 @@ bool CMenuItemList::Reset()
 
 /* MSVCRT multibyte string functions (cdecl, through the import table) */
 namespace {
-unsigned char *MbsAdvance(const char *s, size_t count) { return ((unsigned char *(CC_CDECL *)(const char *, size_t))IAT_PTR(0x005C16FC))(s, count); }
-int MbsCompare(const char *a, const char *b, size_t count) { return ((int (CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1700))(a, b, count); }
-char *MbsPrevious(const char *start, const char *current) { return ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C1704))(start, current); }
-char *MbsNext(const char *current) { return ((char *(CC_CDECL *)(const char *))IAT_PTR(0x005C1708))(current); }
+unsigned char *MbsAdvance(const char *s, size_t count) { return crt_mbsninc(s, count); }
+int MbsCompare(const char *a, const char *b, size_t count) { return crt_mbsncmp(a, b, count); }
+char *MbsPrevious(const char *start, const char *current) { return crt_mbsdec(start, current); }
+char *MbsNext(const char *current) { return crt_mbsinc(current); }
 
 /* strcpy forward byte by byte; the source may overlap the destination from above, as with the original's rep movs */
 void CopyText(char *to, const char *from)

@@ -11,6 +11,8 @@
 #include "resources/CTextManager.hpp"
 #include "game/savegame/MsvcFindData.hpp"
 #include "game/savegame/LoadMenuGlobals.hpp"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 #define DLG_LOAD_TYPE 5
 #define DLG_LOAD_GAME 6
@@ -31,13 +33,10 @@
 
 #define LOAD_ROWS       18
 
-#define game_operator_plus_sc     ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const char *))0x005B0118) /* string + "text" */
+#define game_operator_plus_sc     msvc6::OperatorPlusCStr /* string + "text" */
 
 /* MSVCRT, through the game's IAT */
-#define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, msvc6::MsvcFindData *))IAT_PTR(0x005C1724))
-#define crt_findnext    ((int (CC_CDECL *)(intptr_t, msvc6::MsvcFindData *))IAT_PTR(0x005C171C))
-#define crt_mbsstr      ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
-#define MSVCP60_AppendN ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
+#define MSVCP60_AppendN msvcp_string_append
 
 static inline void Append(msvc6::MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
 

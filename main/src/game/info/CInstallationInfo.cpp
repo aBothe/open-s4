@@ -16,6 +16,8 @@
 #include "io/CFileEx.hpp"
 #include "util/Adler32.hpp"
 #include "util/GameHeap.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 /* the start-up tables (the same tables as the installation check: InstallationCheck.cpp) */
 #define CONFIG_STARTUP_TABLE      ((const ::SConfigFileEntry *)0x005DB980)  /* ends at a null name */
 #define GFX_STARTUP_TABLE         ((const ::SGfxFileEntry *)0x005DBA40)     /* ends at a negative index */

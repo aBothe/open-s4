@@ -48,7 +48,7 @@ CDoorRole *CDoorRole::ScalarDeleting(unsigned flags)
 {
     static_cast<game::roles::ISettlerRole *>(this)->SetVtableOnly(); /* 0x449A50 */
     if ((flags & 1) != 0)
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 

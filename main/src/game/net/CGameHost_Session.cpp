@@ -6,6 +6,7 @@
  *   temporaries only) are not reproduced. Not exercised in a test: they need a multiplayer game.
  */
 #include "s4.h"
+#include "game/net/SWinsockLibrary.hpp"
 #include "msvc6_string.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
@@ -13,14 +14,25 @@
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/CGameSettings.hpp"
+
+/* 0x575100 (thiscall on the host, no arguments; ret 0; not rebuilt): the send step of the poll, before the engine check */
+#define SendPacketsStep ((void (CC_THISCALL *)(void *))0x00575100)
+/* 0x57EA30 (thiscall on the block, no arguments; returns the block; not rebuilt): the network engine's constructor */
+#define NetEngineConstruct ((void *(CC_THISCALL *)(void *))0x0057EA30)
 #include "game/CPlayerManager.hpp"
 #include "game/StateList.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "CInputProcessor.hpp"
+#include "game/states/CStateGame.hpp"
+#include "msvc6_string.h"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/CStateMessageBox.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "BBSupportImports.h"
+#include "Win32Imports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -30,7 +42,7 @@ using msvc6::MsvcWString;
 
 namespace {
 
-uint32_t Now() { return ((uint32_t(CC_STDCALL *)(void))IAT_PTR(0x005C194C))(); } /* timeGetTime */
+uint32_t Now() { return winmm_timeGetTime(); }
 
 /* the first word of the event engine's current target handle, 0 without one (the engine itself is not checked) */
 uint32_t CurrentTarget()
@@ -180,7 +192,7 @@ CGameHost *CGameHost::Construct(bool async)
             MsvcString text;
             MsvcString *const r = ((MsvcString *(CC_THISCALL *)(void *, MsvcString *))VFUNC(engine, 2))(engine, &text);
             BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x00661A20),
-                                 r->ptr ? r->ptr : static_cast<const char *>(IAT_PTR(0x005C1478)));
+                                 r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
             text.Free();
             refusesStart = 1;
             return this;
@@ -201,11 +213,11 @@ bool CGameHost::Poll()
         return true;
     if (!isHost && !b09)
         return true;
-    ((void (CC_THISCALL *)(void *))0x00575100)(this);
+    SendPacketsStep(this);
     if (!((bool (CC_THISCALL *)(void *))VFUNC(engine, 5))(engine)) {
         MsvcString text;
         MsvcString *const r = ((MsvcString *(CC_THISCALL *)(void *, MsvcString *))VFUNC(engine, 2))(engine, &text);
-        S4R_Trace(reinterpret_cast<const char *>(0x00661A20), r->ptr ? r->ptr : static_cast<const char *>(IAT_PTR(0x005C1478)));
+        S4R_Trace(reinterpret_cast<const char *>(0x00661A20), r->ptr ? r->ptr : msvc6::StringOps<char>::Nullstr());
         text.Free();
     }
 
@@ -320,7 +332,7 @@ bool CGameHost::Poll()
  * the data limit does not count the 0x20 bytes of the event, so the object can be overrun. */
 bool CGameHost::FlushEventQueue()
 {
-    if (GAME_VAR(uint32_t, 0x0066480C) & CurrentTarget())
+    if (game::states::game::CStateGame::SyncPlayerMask() & CurrentTarget())
         return true;
     if (queueCount == 0) {
         struct __attribute__((packed)) {
@@ -383,12 +395,12 @@ bool CGameHost::FlushEventQueue()
    result is this, the listing's last instruction. */
 void *CGameHost::CreateEngine()
 {
-    if (GAME_VAR(void *, 0x00A3246C) == NULL)
+    if (game::net::SWinsockLibrary::WSAStartup() == nullptr)
         return NULL;
     void *const block = game_new(0x11AC);
     if (!block)
         return NULL;
-    return ((void *(CC_THISCALL *)(void *))0x0057EA30)(block);
+    return NetEngineConstruct(block);
 }
 
 /* 0x579490 (thiscall, no arguments; ret 0; always true): see the header. The two pushes are the inlined PushStateInlined of the
@@ -546,7 +558,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             CEvn_Logic ev(0, 0, 0);
             CEvn_Event_ctor(&ev, 0xFA9u, static_cast<unsigned>(p), static_cast<unsigned>(tick), 0);
             ev.player  = static_cast<uint8_t>(p);
-            ev.vtable  = IAT_PTR(0x005C10AC);
+            ev.vtable  = CEvn_Logic_vftable;
             ev.logic18 = 0;
             ev.logic1c = 0;
             game::net::CNetGame::Current()->SendTo(&ev, 0xFF);
@@ -565,9 +577,9 @@ void CGameHost::WaitForPlayers(uint32_t mask)
             typedef MsvcWString *(CC_THISCALL * PlayerNameFn)(void *, MsvcWString *, int);
             MsvcWString        first, second;
             const MsvcWString *a  = ((PlayerNameFn)0x004F00C0)(game::CGameSettings::Current(), &first, static_cast<int>(i));
-            const wchar_t     *wa = a->ptr ? a->ptr : static_cast<const wchar_t *>(IAT_PTR(0x005C14D8));
+            const wchar_t     *wa = a->ptr ? a->ptr : msvcp_wstring_nullstr;
             const MsvcWString *b  = ((PlayerNameFn)0x004F00C0)(game::CGameSettings::Current(), &second, static_cast<int>(i));
-            const wchar_t     *wb = b->ptr ? b->ptr : static_cast<const wchar_t *>(IAT_PTR(0x005C14D8));
+            const wchar_t     *wb = b->ptr ? b->ptr : msvcp_wstring_nullstr;
             /* the original's buffer is 0x24 bytes and unchecked; the byte before it takes the 0 when wcstombs gives -1 */
             struct {
                 char before;

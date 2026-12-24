@@ -16,8 +16,8 @@ namespace game::persistence {
 
 namespace {
 
-#define LOAD_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)
-#define LOAD_THROW ((void(CC_STDCALL *)(void *, const void *))0x005B0280)
+#define LOAD_RTDYNAMICCAST msvc6::RTDynamicCast
+#define LOAD_THROW msvc6::CxxThrowException
 
 /* the case targets, in kind order */
 const uint32_t kTargets[6] = {0x006279C8, 0x00627730, 0x006279F0, 0x006276E0, 0x00627AB0, 0x00627708};

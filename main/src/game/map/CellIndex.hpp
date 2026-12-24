@@ -17,7 +17,7 @@ struct CellIndex {
 
 /* the row stride of the cell grid: the global dword at 0x7D8948 (the AI code's index is CellStride() * y + x). One accessor, so no
    file repeats the address. */
-inline uint32_t CellStride()
+inline uint32_t &CellStride()
 {
     return GAME_VAR(uint32_t, 0x007D8948);
 }

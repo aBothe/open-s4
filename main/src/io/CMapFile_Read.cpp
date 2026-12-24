@@ -12,7 +12,7 @@
 
 /*
  * CMapFile_Read.cpp - the chunk finder and the chunk reader of CMapFile (io/CMapFile.hpp): FindChunk (0x4043E0), ReadChunk
- * (0x404EA0, called through FUN_00404ea0_Archive_Read by the map header and the save loader before) and FindSaveChunk (0x404750).
+ * (0x404EA0, called through CMapFile::ReadChunk (0x404EA0) by the map header and the save loader before) and FindSaveChunk (0x404750).
  * The tree inserts (0x405190 for trees1, 0x405500 for trees2) are still original and are called by address; their pair argument
  * is {key, value} with value 0.
  */
@@ -21,6 +21,7 @@
 #include "io/PackedDecoder.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "util/GameHeap.hpp"
+#include "BBSupportImports.h"
 
 using io::CMapFile;
 using io::MapNode;

@@ -65,7 +65,7 @@ void CEcoRecordList::Insert(CEcoRecord *pos, uint32_t count, const CEcoRecord *v
     /* not enough capacity: new storage of size + max(size, count) records */
     const uint32_t size = RecordsBetween(begin, end);
     const uint32_t newSize = size + (size > count ? size : count);
-    CEcoRecord *storage = reinterpret_cast<CEcoRecord *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(newSize * sizeof(CEcoRecord)));
+    CEcoRecord *storage = reinterpret_cast<CEcoRecord *>(msvc6::OperatorNew(newSize * sizeof(CEcoRecord)));
 
     CEcoRecord *out = storage;
     for (CEcoRecord *from = begin; from != pos; ++from, ++out)
@@ -77,7 +77,7 @@ void CEcoRecordList::Insert(CEcoRecord *pos, uint32_t count, const CEcoRecord *v
 
     for (CEcoRecord *from = begin; from != end; ++from)
         from->ClearItems();
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
 
     begin = storage;
     end = out;

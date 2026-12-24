@@ -77,6 +77,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/net/CNetGame.hpp"
+#include "BBSupportImports.h"
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
@@ -139,9 +140,9 @@ void CAIMain::Start()
    generator pointer (0x7D894C), the game tick (0x7D8950), the map width (0x7D8948) */
 void CAIMain::StopPartGlobals()
 {
-    GAME_VAR(void *, 0x007D894C) = nullptr;
+    AIRandomRef() = nullptr;
     GameTick() = 0;
-    GAME_VAR(int32_t, 0x007D8948) = 0;
+    game::map::CellStride() = 0;
 }
 
 /* 0x508590 (cdecl, ret 0): the start half of the part. The object pointer at 0xA32A04 is read first, then the width at
@@ -149,8 +150,8 @@ void CAIMain::StopPartGlobals()
 void CAIMain::StartPartGlobals()
 {
     uint8_t *object = reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current());
-    GAME_VAR(int32_t, 0x007D8948) = game::map::Landscape::Get().Size();
-    GAME_VAR(uint8_t *, 0x007D894C) = object + 0x4C;
+    game::map::CellStride() = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    AIRandomRef() = reinterpret_cast<util::CRandom *>(object + 0x4C);
     GameTick() = 0;
     SaveValue() = 0;
 }
@@ -322,7 +323,7 @@ void CAIMain::TransferCellWeight(int x, int y, int from, int to)
     const uint32_t fromAmount = static_cast<uint32_t>(from & 0xF);
     const int toLayer = to >> 4;
     const uint32_t toAmount = static_cast<uint32_t>(to & 0xF);
-    const uint32_t limit = GAME_VAR(uint32_t, 0x00805E3C);
+    const uint32_t limit = static_cast<uint32_t>(game::ai::CAIResourceMap::BlockCount());
 
     game::map::MapSector *own = game::map::MapSector::At(cellX, cellY);
     if (CellLayerWord(own, fromLayer, 0) < fromAmount) {
@@ -545,11 +546,11 @@ void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t va
    (the callees clean their own argument, 0xBE). */
 void CAIMain::ApplyMachineTrace()
 {
-    const uint32_t machineId = reinterpret_cast<uint32_t (CC_STDCALL *)(void)>(IAT_PTR(0x005C1038))();
+    const uint32_t machineId = BBSupportDevelopmentMachineId();
     if (machineId == 1)
-        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(IAT_PTR(0x005C1078))(0xBEu);
+        BBSupportEnableTraceLevel(0xBEu);
     else
-        reinterpret_cast<void (CC_STDCALL *)(uint32_t)>(IAT_PTR(0x005C1074))(0xBEu);
+        BBSupportDisableTraceLevel(0xBEu);
 }
 
 /* 0x508FF0 */

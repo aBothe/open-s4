@@ -45,6 +45,8 @@ using engine::IGfxEngine;
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -59,7 +61,6 @@ struct Resolution { int width, height; };
 using game::Resolution;
 
 /* std::string::append(const char *, size_t) of MSVCP60 */
-#define MSVCP60_AppendN  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
 /* CGfxManager (CGfxManager.cpp): the graphics files; file n is loaded when its images are */
 static bool GfxSetLoaded(int set) { return resources::CGfxManager::Current()->gfx[set].data != NULL; }
@@ -210,9 +211,9 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
             S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", swError, hwError);
             const char *sw = IsDirectXError(swError) ? kSwDirectX : kSwError;
             const char *hw = IsDirectXError(hwError) ? kHwDirectX : kHwError;
-            MSVCP60_AppendN(&text, sw, (unsigned)strlen(sw));
-            MSVCP60_AppendN(&text, "\n\n", 2);
-            MSVCP60_AppendN(&text, hw, (unsigned)strlen(hw));
+            msvcp_string_append(&text, sw, (unsigned)strlen(sw));
+            msvcp_string_append(&text, "\n\n", 2);
+            msvcp_string_append(&text, hw, (unsigned)strlen(hw));
             Fatal(text.CStr());
             crt_exit(0);
         }

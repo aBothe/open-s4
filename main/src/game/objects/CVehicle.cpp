@@ -11,6 +11,7 @@
  *   ship step 0x467600 (not rebuilt).
  */
 #include "s4.h"
+#include "util/BlockPool.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/objects/CVehicle.hpp"
@@ -372,7 +373,7 @@ game::simulation::CVehicle *game::simulation::CVehicle::DeletingDestructor(unsig
 {
     DestroyBase(); /* 0x469250 */
     if (flags & 1u)
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 
@@ -431,7 +432,7 @@ void game::simulation::CVehicle::LogicUpdate()
    for the kind (0x4F5D40), or the debug report for a kind outside 1..4 (0x4F69B0). */
 void game::simulation::CVehicle::RelinkRoleAndNotify()
 {
-    void *table = reinterpret_cast<void *>(0x00731EF8);
+    void *table = static_cast<void *>(&util::BlockPool::Instance());
     const uint32_t owner = this->Player();
     const uint32_t word0C = this->type;
     const uint32_t objId = this->id;

@@ -19,6 +19,8 @@
 #include "game/savegame/SaveHeader.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using game::CGameSettings;
 using game::CGameStateHandler;

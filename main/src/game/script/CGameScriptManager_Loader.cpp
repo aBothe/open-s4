@@ -3,10 +3,11 @@
  * under Script\, and the name helpers of the loader (0x47EF90 ScriptBaseName).
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
 
-#define lua_doBuffer ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)
+#define lua_doBuffer lua::DoBuffer
 
 namespace game::script {
 

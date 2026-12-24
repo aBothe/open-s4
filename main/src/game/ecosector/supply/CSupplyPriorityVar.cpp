@@ -160,7 +160,7 @@ namespace game::ecosector::supply {
 int CSupplyPriorityVar::RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t destructor)
 {
     init();
-    return ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(destructor));
+    return msvc6::AtExit(reinterpret_cast<void *>(destructor));
 }
 
 int CSupplyPriorityVar::RegisterMeatCoalmine() { return RegisterAtExit(&InitMeatCoalmine, 0x0048BF40u); }

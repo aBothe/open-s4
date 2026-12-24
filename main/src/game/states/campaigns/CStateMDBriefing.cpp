@@ -36,6 +36,8 @@
 #include "game/states/campaigns/CStateMDCampaignRoman.hpp"
 #include "game/states/campaigns/CStateMDCampaignViking.hpp"
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

@@ -48,7 +48,7 @@ namespace game::ai::darktribe {
 uint32_t CAIAgentDarkTribeAttack::NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode)
 {
     const unsigned mask = (static_cast<uint8_t>(mode) != 0) ? 2u : 0u;
-    return static_cast<uint32_t>(GAME_VAR(game::simulation::FlyingEntityBuckets, 0x00732BC0)
+    return static_cast<uint32_t>(game::simulation::FlyingEntityBuckets::Instance()
         .FindNearest(static_cast<int>(player), 1, static_cast<int>(x), static_cast<int>(y), mask));
 }
 

@@ -57,6 +57,11 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 
+/* 0x4FEAD0 (thiscall on the cell vector, no arguments; ret 0; not rebuilt): constructs the vector of the cells */
+#define CellVectorConstruct ((void(CC_THISCALL *)(void *))0x004FEAD0u)
+/* 0x4FF6E0 (stdcall on the object, one argument; ret 4; not rebuilt): the object's start, after Current() is set */
+#define AIDarkTribeStart ((void(CC_STDCALL *)(void *))0x004FF6E0u)
+
 using game::ai::darktribe::CAIDarkTribe;
 
 namespace {
@@ -1360,7 +1365,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     search.Construct(&searchAlloc);
     uint8_t listAlloc = 0;
     list.Construct(&listAlloc);
-    ((void(CC_THISCALL *)(void *))0x004FEAD0u)(&cells);
+    CellVectorConstruct(&cells);
 
     for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)
         reinterpret_cast<uint8_t *>(this)[i] = 0;
@@ -1371,7 +1376,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     threshold = 1;
     *reinterpret_cast<uint32_t *>(&player) = playerArg;   /* the whole dword: FindBuildCell reads it as one */
     Current() = this;
-    ((void(CC_STDCALL *)(void *))0x004FF6E0u)(this);
+    AIDarkTribeStart(this);
     return this;
 }
 
@@ -1380,7 +1385,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
    which is the result; a null block gives null. */
 CAIDarkTribe *CAIDarkTribe::Create(const uint32_t *key)
 {
-    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x4084u);
+    void *block = msvc6::OperatorNew(0x4084u);
     if (block == nullptr)
         return nullptr;
     return static_cast<CAIDarkTribe *>(block)->Construct(key[0]);

@@ -196,8 +196,8 @@ void CTutorial::Teardown()
     unknown04 = 0;
     ClearStateTables();
     ResetGuiSize();
-    ((void (CC_STDCALL *)(engine::IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(engine::IGuiEngine::Current(), 0x24, false);
-    ((void (CC_STDCALL *)(engine::IGuiEngine *, void *))IAT_PTR(0x005C12C0))(engine::IGuiEngine::Current(), nullptr);
+    engine::IGuiEngine::Current()->SetDlgToIgnore(0x24, false);
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(nullptr);
     engine::IEventEngine::Current()->UnRegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
 }
 

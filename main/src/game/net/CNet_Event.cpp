@@ -2,6 +2,7 @@
  * @file CNet_Event.cpp
  * @brief game::net::CNet_Event: the destructor body and the deleting destructor (vtable slot 2).
  */
+#include "engine/IEventEngine.hpp"
 #include "s4.h"
 #include "game/net/CNet_Event.hpp"
 
@@ -10,14 +11,14 @@ namespace game::net {
 /* the vtable of CNet_Event (RTTI CNet_Event) */
 #define VTBL_CNet_Event ((const void *)0x00603F70)
 /* 0x5AFEF6 (cdecl, one argument): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x574EF0 (thiscall, no stack argument; plain ret). The base's vtable is the imported data at 0x5C10A8 (IAT_PTR reads it,
    as the original's mov eax, [0x5c10a8] does) */
 void CNet_Event::DestructBody()
 {
     *reinterpret_cast<const void **>(this) = VTBL_CNet_Event;
-    *reinterpret_cast<void **>(this) = IAT_PTR(0x005C10A8);
+    *reinterpret_cast<void **>(this) = CEvn_Event_vftable;
 }
 
 /* 0x574F00 (vtable slot 2; thiscall, one stack argument; ret 4; returns this) */

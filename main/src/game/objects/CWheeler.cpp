@@ -61,7 +61,7 @@ game::simulation::CWheeler *game::simulation::CWheeler::DeletingDestructor(unsig
 {
     DestroyBase();
     if (flags & 1u)
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 

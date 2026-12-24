@@ -15,7 +15,7 @@ CEcoFlaggedPairList *CEcoFlaggedPairList::CopyFrom(const CEcoFlaggedPairList *sr
         ? static_cast<int32_t>(reinterpret_cast<uintptr_t>(src->items.end) - reinterpret_cast<uintptr_t>(src->items.begin)) >> 3
         : 0;
     const uint32_t bytes = srcCount < 0 ? 0u : static_cast<uint32_t>(srcCount) * 8u;
-    uint32_t *storage = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes));
+    uint32_t *storage = reinterpret_cast<uint32_t *>(msvc6::OperatorNew(bytes));
 
     items.begin = storage;
     uint32_t *out = storage;
@@ -31,7 +31,7 @@ CEcoFlaggedPairList *CEcoFlaggedPairList::CopyFrom(const CEcoFlaggedPairList *sr
 /* 0x4FBFC0 */
 void CEcoFlaggedPairList::ClearItems()
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(items.begin);
+    msvc6::OperatorDelete(items.begin);
     items.begin = 0;
     items.end = 0;
     items.storageEnd = 0;

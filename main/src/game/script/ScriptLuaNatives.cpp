@@ -9,16 +9,18 @@
  */
 
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/ScriptLuaNatives.hpp"
 #include "game/script/SLuaHolder.hpp"
 #include "game/map/Landscape.hpp"
+#include "Win32Imports.h"
 
-#define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_tostring   ((const char *(CC_CDECL *)(int))0x005A3AA0)
-#define lua_pushnumber ((int (CC_CDECL *)(double))0x005A3C00)
+#define lua_getparam   lua::GetParam
+#define lua_tonumber   lua::ToNumber
+#define lua_tostring   lua::ToString
+#define lua_pushnumber lua::PushNumber
 
 namespace game::script {
 
@@ -41,11 +43,11 @@ int CC_CDECL S4R_LuaTableValueByKey(void)
         const int32_t *entry = reinterpret_cast<const int32_t *>(0x00794110u + 24u * (uint32_t)i);
         if (entry[0] == key) {
             holder->Select();
-            return lua_pushnumber((double)entry[1]);
+            return lua::PushNumberResult((double)entry[1]);
         }
     }
     holder->Select();
-    return lua_pushnumber(0.0);
+    return lua::PushNumberResult(0.0);
 }
 
 /* 0x481640 (cdecl, two Lua arguments x then y; plain ret). The cell index is y * W + x (W the int at 0x6829A8); the cell word
@@ -72,13 +74,13 @@ int CC_CDECL S4R_LuaCellObjectByte21(void)
                 const uint32_t packed = *reinterpret_cast<const uint32_t *>(obj + 0x18);
                 if (x == (int32_t)(packed & 0xFFFFu) && y == (static_cast<int32_t>(packed) >> 16)) {
                     holder->Select();
-                    return lua_pushnumber((double)obj[0x21]);
+                    return lua::PushNumberResult((double)obj[0x21]);
                 }
             }
         }
     }
     holder->Select();
-    return lua_pushnumber(-1.0);
+    return lua::PushNumberResult(-1.0);
 }
 
 /* 0x4819B0 (cdecl, one Lua argument; plain ret). The byte at 0x628594 becomes 1 when the argument is not 0, else 0. The eax left
@@ -106,8 +108,8 @@ int CC_CDECL S4R_LuaDebugOutput(void)
     int out = (int)(uintptr_t)text;
 
     if (text != nullptr && text[0] != '\0') {
-        out = ((int (CC_STDCALL *)(const char *))IAT_PTR(0x005C138Cu))(text);
-        out = ((int (CC_STDCALL *)(const char *))IAT_PTR(0x005C138Cu))(reinterpret_cast<const char *>(0x0064EC4Cu));
+        out = kernel32_OutputDebugStringA(text);
+        out = kernel32_OutputDebugStringA(reinterpret_cast<const char *>(0x0064EC4Cu));
     }
     return out;
 }

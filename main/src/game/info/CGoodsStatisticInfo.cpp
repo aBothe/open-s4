@@ -42,7 +42,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
 {
     (void)unused;
     uint8_t *const rec = static_cast<uint8_t *>(
-        ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0u)(
+        msvc6::RTDynamicCast(
             source, 0, reinterpret_cast<const void *>(uintptr_t(0x0062BE80u)), reinterpret_cast<const void *>(uintptr_t(0x00650048u)), 0));
     if (rec == nullptr) {
         S4R_NO_TAIL_JUMP();

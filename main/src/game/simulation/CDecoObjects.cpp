@@ -63,12 +63,15 @@ void game::simulation::CDecoObjects::ClearCells()
         cells[i] = 0;
 }
 
+/* 0x4100E0 (thiscall on the deco manager, no arguments; ret 0; not rebuilt): the ObjectInfo.xml loader */
+#define LoadObjectInfoXml ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)
+
 /* 0x40EAC0 (thiscall, no arguments; ret 0). The listing: al = flag1C; when it is 0 the call 0x4100E0 (thiscall on this, the
    ObjectInfo.xml loader, not rebuilt; its SEH frame is kept by the original, not reproduced here); then flag1C = 1. */
 void game::simulation::CDecoObjects::EnsureObjectInfoLoaded()
 {
     if (flag1C == 0)
-        ((void (CC_THISCALL *)(CDecoObjects *))0x004100E0u)(this);
+        LoadObjectInfoXml(this);
     flag1C = 1;
 }
 
@@ -187,11 +190,11 @@ int32_t RingDx(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffse
 int32_t RingDy(uint32_t k) { return *reinterpret_cast<const int8_t *>(kRingOffsets + 4u * k + 1u); }
 uint32_t RangeWord(uint32_t index) { return *reinterpret_cast<const uint16_t *>(kRangeWords + 4u * index); }
 
-/* the map width (0x6829A8), the cell flag bytes (0x681CF0), the word table of 0x6829A4 and the word table of 0x681E08 */
-int32_t MapWidth() { return GAME_VAR(int32_t, 0x006829A8); }
-uint8_t *CellFlags() { return GAME_VAR(uint8_t *, 0x00681CF0); }
-uint16_t *WordTable6829A4() { return GAME_VAR(uint16_t *, 0x006829A4); }
-uint16_t *WordTable681E08() { return GAME_VAR(uint16_t *, 0x00681E08); }
+/* the map width, the cell flag bytes, the word table of 0x6829A4 and the word table of 0x681E08 (all through Landscape) */
+int32_t MapWidth() { return game::map::Landscape::Get().Size(); }
+uint8_t *CellFlags() { return game::map::Landscape::Get().CellFlags(); }
+uint16_t *WordTable6829A4() { return game::map::Landscape::Get().ObjectStore(); }
+uint16_t *WordTable681E08() { return game::map::Landscape::Get().CellWords(); }
 
 /* the flag byte of the cell (x, y) at W * y + x (no test of the bounds, as the original) */
 uint8_t *FlagAt(int32_t x, int32_t y)
@@ -416,7 +419,7 @@ int32_t game::simulation::CDecoObjects::RemoveCellObject(int32_t x, int32_t y, u
     } else if (static_cast<uint8_t>(flag) == 0) {
         RemoveObject(static_cast<int>(id));
     }
-    GAME_VAR(uint8_t *, 0x00681E0C)[cell] = 0;
+    game::map::Landscape::Get().LevelBytes()[cell] = 0;
     return 1;
 }
 

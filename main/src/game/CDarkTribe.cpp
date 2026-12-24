@@ -359,10 +359,7 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
     }
     *cellFlag = (want != 0) ? static_cast<uint8_t>(*cellFlag | 0x04u) : static_cast<uint8_t>(*cellFlag & 0xFBu);
 
-    /* the engine: IGfxEngine::SetDarkLand (stdcall, the engine first); the IAT slot at 0x5C1220 */
-    using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
-    const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
-    setDarkLand(::engine::IGfxEngine::Current(), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+    ::engine::IGfxEngine::Current()->SetDarkLand(static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 }
 
 /* 0x0048F670 (thiscall; four arguments: the id, x, y and flag; ret 0x10; static: the original never reads ecx) */
@@ -400,10 +397,7 @@ uint32_t CDarkTribe::SetDarkLandCell(uint32_t x, uint32_t y, uint32_t flag, uint
     }
     flagBytes[cell] = (want != 0) ? static_cast<uint8_t>(oldFlags | 0x04u) : static_cast<uint8_t>(oldFlags & 0xFBu);
 
-    /* the engine: IGfxEngine::SetDarkLand (GfxEngine.dll, mangled QAG: stdcall, the engine first); the IAT slot at 0x5C1220 */
-    using SetDarkLandFn = void (CC_STDCALL *)(void *, int32_t, int32_t, uint32_t);
-    const SetDarkLandFn setDarkLand = reinterpret_cast<SetDarkLandFn>(*reinterpret_cast<void *const *>(0x005C1220u));
-    setDarkLand(::engine::IGfxEngine::Current(), static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+    ::engine::IGfxEngine::Current()->SetDarkLand(static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
 
     const uint16_t word = game::map::Landscape::Get().ObjectStore()[cell];
     if (word != 0) {

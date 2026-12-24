@@ -44,6 +44,9 @@
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 using game::simulation::ObjectFlags;
 
@@ -76,11 +79,6 @@ using ::game::simulation::ObjectKind;
 
 
 /* imports of the C runtime and of BB_Support, through the game's IAT */
-#define crt_wcslen         ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
-#define crt_wcstombs       ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
-#define crt_mbsstr         ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
-#define crt_mbsupr         ((unsigned char *(CC_CDECL *)(unsigned char *))IAT_PTR(0x005C1720))
-#define BBSupportDbgReport ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
 
 /* original functions still called */
 
@@ -880,7 +878,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* events of the game session                                                */
 /* ------------------------------------------------------------------------ */
 
-#define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
 
 /* both sides still in the game? (the sender of the event and the local player) */
 static bool BothActive(const CEvn_Event *ev)
@@ -964,9 +961,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     }
 }
 
-#define crt_Xlen               ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
-#define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
-#define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
 
 // Origin (inferred): compiler-generated from ordinary C++: fild qword of the tick, fmul, _ftol, store to the save time (0x4CA01B)
 // Float to int: _ftol truncation
@@ -1025,12 +1019,12 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
             const char *exe = (const char *)0x005D9090;
             unsigned    add = (unsigned)strlen(exe);
             if (MSVCP60_npos - name.len <= add)
-                crt_Xlen();
+                msvcp_xlen();
             if (add) {
                 unsigned len = name.len + add;
                 if (MSVCP60_Grow(&name, len, false)) {
                     memcpy(name.ptr + name.len, exe, add);
-                    MSVCP60_Eos(&name, len);
+                    msvcp_string_eos(&name, len);
                 }
             }
             path.Free();
@@ -1039,7 +1033,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         }
     } else {
         MsvcString full;
-        MSVCP60_StrConcat(&full, &::game::states::menus::CStateLoadGame::SaveName(), (const char *)0x005D9090 /* ".exe" */);
+        msvcp_string_concat_cstr(&full, &::game::states::menus::CStateLoadGame::SaveName(), (const char *)0x005D9090 /* ".exe" */);
         name.Assign(full);
         full.Free();
     }

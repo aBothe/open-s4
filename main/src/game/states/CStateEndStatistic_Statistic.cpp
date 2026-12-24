@@ -12,6 +12,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "msvc6_crt.h"
 
 using ::game::CEndStatistic;
 using ::game::states::menus::CStateEndStatistic;
@@ -23,23 +24,17 @@ using ::game::states::menus::CStateEndStatistic;
 #define ES_CTRL(address)   (reinterpret_cast<const int *>(address))
 /* image ids, indexed by the value */
 
-#define ES_snprintf        ((int (CC_CDECL *)(char *, unsigned, const char *, ...))IAT_PTR(0x005C1770))
-#define ES_itoa            ((char *(CC_CDECL *)(int, char *, int))IAT_PTR(0x005C160C))
-#define ES_strrchr         ((char *(CC_CDECL *)(const char *, int))IAT_PTR(0x005C16F4))
-#define ES_strchr          ((char *(CC_CDECL *)(const char *, int))IAT_PTR(0x005C16F8))
-#define ES_strncpy         ((char *(CC_CDECL *)(char *, const char *, unsigned))IAT_PTR(0x005C1744))
-#define ES_wcstombs        ((unsigned (CC_CDECL *)(char *, const wchar_t *, unsigned))IAT_PTR(0x005C1728))
 
 static engine::IGuiEngine *Gui() { return engine::IGuiEngine::Current(); }
 static const char *Text(int id) { return resources::CTextManager::Current()->GetText(id); }
 
 /* the number as text in the 16-byte buffer */
-static const char *Number(int value, char *buffer) { return ES_itoa(value, buffer, 10); }
+static const char *Number(int value, char *buffer) { return crt_itoa(value, buffer, 10); }
 
 /* a value scaled by 256 as a percentage with its sign */
 static const char *Percent(int value, char *buffer)
 {
-    char *text = ES_itoa((int)((unsigned)value * 100u) >> 8, buffer, 10);
+    char *text = crt_itoa((int)((unsigned)value * 100u) >> 8, buffer, 10);
     strcat(text, ES_PERCENT);
     return text;
 }
@@ -143,7 +138,7 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             const int row = player - 1;
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number((int)stats.PlayerWord220(player), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerWord760(player), buffer));
-            char *text = ES_itoa((int)stats.PlayerMaxDisplayStrength(player), buffer, 10);
+            char *text = crt_itoa((int)stats.PlayerMaxDisplayStrength(player), buffer, 10);
             strcat(text, ES_PERCENT);
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], text);
             Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], 3);
@@ -166,7 +161,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
 
     const uint32_t seconds = SecondsOfTicks((uint32_t)stats.GameTime());
     char time[0x34];
-    ES_snprintf(time, 0x32, reinterpret_cast<const char *>(0x0066148C), /* "%02u:%02u:%02u" */
+    crt_snprintf(time, 0x32, reinterpret_cast<const char *>(0x0066148C), /* "%02u:%02u:%02u" */
                 seconds / 3600u, (seconds / 60u) % 60u, seconds % 60u);
 
     Gui()->SetTooltipID(ES_DIALOG, 0xA18, 0x356, 0);
@@ -186,14 +181,14 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
     char map[0x400];
     if (stats.MapName() != nullptr) {
         strcpy(map, stats.MapName());
-        char *name = ES_strrchr(map, '\\');
+        char *name = crt_strrchr(map, '\\');
         if (name != nullptr) {
             ++name;
-            char *end = ES_strchr(name, '.');
+            char *end = crt_strchr(name, '.');
             if (end == nullptr)
                 end = name + strlen(name);
             const unsigned length = (unsigned)(end - name);
-            ES_strncpy(map, name, length);
+            crt_strncpy(map, name, length);
             map[length] = 0;
         }
     } else {
@@ -223,7 +218,7 @@ void CC_CDECL CStateEndStatistic::InitStatistic()
         msvc6::MsvcWString name;
         stats.PlayerName(&name, player);
         char *narrow = static_cast<char *>(game_new(name.len + 1));
-        ES_wcstombs(narrow, name.CStr(), name.len);
+        crt_wcstombs(narrow, name.CStr(), name.len);
         narrow[name.len] = 0;
         Gui()->SetText(ES_DIALOG, CStateEndStatistic::Name()[row], narrow);
         game_delete(narrow);

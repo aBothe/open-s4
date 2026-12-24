@@ -12,11 +12,12 @@
 #include "s4.h"
 #include "CWorldManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 
 /* the game's vtable of CWorldManager (its slot 0 is the deleting destructor) */
 #define VTBL_CWorldManager ((const void *)0x005C1A54)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* one step of the chain: read the global at read_addr, zero the global at zero_addr, free the value read (when set) */
 #define CWORLD_RELEASE_STEP(read_addr, zero_addr)              \
@@ -31,8 +32,8 @@ void CWorldManager::ReleaseGlobals()
 {
     /* the first step zeroes two globals before it frees */
     void *p = game::map::Landscape::Get().TileIds();
-    GAME_VAR(void *, 0x006829A8) = NULL;
-    GAME_VAR(void *, 0x006829AC) = NULL;
+    game::map::Landscape::SizeGlobal() = 0;
+    game::movement::WalkTables::CellLimit() = 0;
     if (p)
         OPERATOR_DELETE(p);
 

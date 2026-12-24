@@ -1,6 +1,6 @@
 /* game/info/CFreeCarrierInfo.hpp - the info record CFreeCarrierInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00793f70.
    Vtable 0x005d7468 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a91c0), constructor 0x004a91a0.
-   Free carrier info record. FUN_0x4AB4A0 registers it as a logic command target: the command function 0x457800 gets this record as its first argument, and the argument byte is the caller's byte at +0x69. */
+   Free carrier info record. CInputProcessor::RegisterFreeCarrierInfo (0x4AB4A0) registers it as a logic command target: the command function 0x457800 gets this record as its first argument, and the argument byte is the caller's byte at +0x69. */
 #ifndef S4R_CFREECARRIERINFO_HPP
 #define S4R_CFREECARRIERINFO_HPP
 

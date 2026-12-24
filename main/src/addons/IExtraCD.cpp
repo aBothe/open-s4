@@ -17,7 +17,7 @@ using addons::IExtraCD;
 /* the game's vtable of IExtraCD (its slot 0 is the deleting destructor) */
 #define VTBL_IExtraCD ((const void *)0x005DC2FC)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void *IExtraCD::DeletingDestructor(uint8_t flags)
 {

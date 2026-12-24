@@ -1,77 +1,79 @@
 /* msvc6_stream.cpp - the out-of-line stream operators and methods of msvc6_stream.h: each one calls its MSVCP60 import
  * through the game's IAT (the slot is the address in the comment), with the arguments the original's call pushes. */
 #include "msvc6_stream.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 namespace msvc6 {
 
 /* operator<<(ostream &, char): a free function (cdecl), the stream first */
 OStream &operator<<(OStream &s, char c)
 {
-    return *(OStream *)((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))(&s, c);
+    return *(OStream *)msvcp_ostream_put_char(&s, c);
 }
 
 /* member operator<< of ostream */
 OStream &operator<<(OStream &s, unsigned v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))(&s, v);
+    return *(OStream *)msvcp_ostream_put_uint(&s, v);
 }
 
 OStream &operator<<(OStream &s, bool v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, bool))IAT_PTR(0x005C1574))(&s, v);
+    return *(OStream *)msvcp_ostream_put_bool(&s, v);
 }
 
 OStream &operator<<(OStream &s, int v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))(&s, v);
+    return *(OStream *)msvcp_ostream_put_int(&s, v);
 }
 
 OStream &operator<<(OStream &s, short v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, short))IAT_PTR(0x005C159C))(&s, v);
+    return *(OStream *)msvcp_ostream_put_short(&s, v);
 }
 
 OStream &operator<<(OStream &s, uint16_t v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C15B0))(&s, v);
+    return *(OStream *)msvcp_ostream_put_ushort(&s, v);
 }
 
 /* member operator>> of istream: the value's address */
 IStream &operator>>(IStream &s, unsigned *p)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, unsigned *))IAT_PTR(0x005C1584))(&s, p);
+    return *(IStream *)msvcp_istream_get_uint(&s, p);
 }
 
 IStream &operator>>(IStream &s, bool *p)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, bool *))IAT_PTR(0x005C1554))(&s, p);
+    return *(IStream *)msvcp_istream_get_bool(&s, p);
 }
 
 IStream &operator>>(IStream &s, short *p)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, short *))IAT_PTR(0x005C151C))(&s, p);
+    return *(IStream *)msvcp_istream_get_short(&s, p);
 }
 
 IStream &operator>>(IStream &s, int *p)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, int *))IAT_PTR(0x005C1588))(&s, p);
+    return *(IStream *)msvcp_istream_get_int(&s, p);
 }
 
 IStream &operator>>(IStream &s, uint16_t *p)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, uint16_t *))IAT_PTR(0x005C1580))(&s, p);
+    return *(IStream *)msvcp_istream_get_ushort(&s, p);
 }
 
 /* the dword whose low byte is the bool, pushed as it is (operator<<(bool) with that argument) */
 OStream &OStream::OutBoolByte(uint32_t v)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574))(this, v);
+    return *(OStream *)msvcp_ostream_put_bool(this, v);
 }
 
 /* ostream::put(char) */
 OStream &OStream::OutPut(char c)
 {
-    return *(OStream *)((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))(this, c);
+    return *(OStream *)msvcp_ostream_put(this, c);
 }
 
 /* 0x460900 (cdecl, ret 0): ' ', the float whose bits are given, ' '. The class of the float (_fpclass of its double, MSVCRT 0x5C178C)
@@ -80,7 +82,7 @@ OStream &OStream::OutPut(char c)
 OStream &OStream::OutFloatBits(uint32_t bits)
 {
     const double value = static_cast<double>(*reinterpret_cast<const float *>(&bits));
-    const int fpclass = ((int(CC_CDECL *)(double))IAT_PTR(0x005C178C))(value);
+    const int fpclass = crt_fpclass(value);
     if (fpclass == 1 || fpclass == 2 || fpclass == 4 || fpclass == 0x200)
         bits = 0;
 
@@ -89,7 +91,7 @@ OStream &OStream::OutFloatBits(uint32_t bits)
     const int32_t saved = *field;
     *field = 0x12;
     *this << ' ';
-    ((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1420))(this, bits);
+    msvcp_ostream_put_float(this, bits);
     *this << ' ';
     *field = saved;
     return *this;
@@ -98,7 +100,7 @@ OStream &OStream::OutFloatBits(uint32_t bits)
 /* istream::read(char *, count) */
 IStream &IStream::InRead(char *p, int n)
 {
-    return *(IStream *)((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))(this, p, n);
+    return *(IStream *)msvcp_istream_read(this, p, n);
 }
 
 }

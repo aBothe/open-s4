@@ -15,6 +15,8 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateSlideshow.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "Win32Imports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;
@@ -24,16 +26,9 @@ using msvc6::MsvcString;
 #define SLIDE_KEY_SPACE                 0x20 /* the slideshow ends with this key (CEvn_Event type 0xD) */
 #define SLIDE_CLICK_EVENT               7
 #define SLIDE_MODE_DEMO_PAGE            1
-#define crt_sprintf                     ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define SLIDE_DEMO_FILE                 "DEMO.HTM"
 /* imports of the game (the original calls them through its import table; none of them is linked by the rebuild) */
 #define SLIDE_LR_LOADFROMFILE           0x10
-#define IMP_LoadImageA                  ((HANDLE (CC_STDCALL *)(HINSTANCE, const char *, UINT, int, int, UINT))IAT_PTR(0x005C18F0))
-#define IMP_CreateCompatibleDC          ((HDC (CC_STDCALL *)(HDC))IAT_PTR(0x005C10F0))
-#define IMP_SelectObject                ((HGDIOBJ (CC_STDCALL *)(HDC, HGDIOBJ))IAT_PTR(0x005C10DC))
-#define IMP_DeleteDC                    ((BOOL (CC_STDCALL *)(HDC))IAT_PTR(0x005C10E8))
-#define IMP_DeleteObject                ((BOOL (CC_STDCALL *)(HGDIOBJ))IAT_PTR(0x005C10E4))
-#define IMP_BitBlt                      ((BOOL (CC_STDCALL *)(HDC, int, int, int, int, HDC, int, int, DWORD))IAT_PTR(0x005C10E0))
 
 /* 0x4DC8E0 */
 CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlideshow(mode); }
@@ -138,7 +133,7 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
             crt_sprintf(name, "upsell%d.bmp", CStateSlideshow::KeyCount());
         else
             crt_sprintf(name, "downsell%d.bmp", CStateSlideshow::KeyCount());
-        bitmap = (HBITMAP)IMP_LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
+        bitmap = (HBITMAP)user32_LoadImageA(NULL, name, 0 /* IMAGE_BITMAP */, 0, 0, SLIDE_LR_LOADFROMFILE);
         if (bitmap)
             break;
         ++CStateSlideshow::KeyCount();
@@ -150,19 +145,19 @@ bool CC_CDECL CStateSlideshow::CountKeyBody()
 
     HDC dc;
     engine::IGfxEngine::Current()->GetGuiSurfaceDC(CStateSlideshow::Surface(), &dc);
-    HDC       memDC     = IMP_CreateCompatibleDC(NULL);
-    HGDIOBJ   oldBitmap = IMP_SelectObject(memDC, bitmap);
+    HDC       memDC     = gdi32_CreateCompatibleDC(NULL);
+    HGDIOBJ   oldBitmap = gdi32_SelectObject(memDC, bitmap);
     engine::IGfxEngine::Current()->GetOutputWidth();  /* the original reads the width and the height here and drops them */
     engine::IGfxEngine::Current()->GetOutputHeight();
     const int height = engine::IGfxEngine::Current()->GetOutputHeight();
     const int width  = engine::IGfxEngine::Current()->GetOutputWidth();
-    if (!IMP_BitBlt(dc, 0, 0, width, height, memDC, 0, 0, SRCCOPY))
+    if (!gdi32_BitBlt(dc, 0, 0, width, height, memDC, 0, 0, SRCCOPY))
         return false;
-    IMP_SelectObject(memDC, oldBitmap);
-    if (!IMP_DeleteDC(memDC))
+    gdi32_SelectObject(memDC, oldBitmap);
+    if (!gdi32_DeleteDC(memDC))
         S4R_Trace("SlideShow.cpp: Could not release compDC!");
     engine::IGfxEngine::Current()->ReleaseGuiSurfaceDC(CStateSlideshow::Surface(), dc);
-    IMP_DeleteObject(bitmap);
+    gdi32_DeleteObject(bitmap);
     return true;
 }
 

@@ -9,6 +9,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -24,8 +25,8 @@ ObjectBase *ClaimNearestFlaggedInCellPair(int32_t mode, uint32_t arg2, uint32_t 
     }
 
     /* the cell words (one uint16 per cell, the row width in cells) of both cells */
-    const uint32_t width = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8u));
-    const uint16_t *const cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint16_t *const cellWords = game::map::Landscape::Get().TileIds();
     const uint16_t word1 = cellWords[width * y + x];
     const uint16_t word2 = cellWords[width * y2 + x2];
 

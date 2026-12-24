@@ -64,54 +64,6 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 
 #define S4_MAIN_TIMESTAMP 0x3F8BE5BBu
 
-/* ===================================================================== */
-/* Imports of S4_Main.exe (IAT slots)                                     */
-/* ===================================================================== */
-
-/* MSVCRT.DLL - called through the game's IAT so the game's CRT state is used */
-namespace msvc6 {
-struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
-}
-#define crt_sprintf    ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
-#define crt_snprintf   ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
-#define crt_vsnprintf  ((int (CC_CDECL *)(char *, size_t, const char *, va_list))IAT_PTR(0x005C1774))
-#define crt_splitpath  ((void (CC_CDECL *)(const char *, char *, char *, char *, char *))IAT_PTR(0x005C1748))
-#define crt_controlfp  ((unsigned (CC_CDECL *)(unsigned, unsigned))IAT_PTR(0x005C1758))
-#define crt_srand      ((void (CC_CDECL *)(unsigned))IAT_PTR(0x005C16E0))
-#define crt_rand       ((int (CC_CDECL *)(void))IAT_PTR(0x005C1784))
-#define crt_getcwd     ((char *(CC_CDECL *)(char *, int))IAT_PTR(0x005C16D8))
-#define crt_chdir      ((int (CC_CDECL *)(const char *))IAT_PTR(0x005C16DC))
-#define crt_stricmp    ((int (CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C161C))
-#define crt_atof       ((double (CC_CDECL *)(const char *))IAT_PTR(0x005C173C))
-#define crt_gmtime     ((MsvcTm * (CC_CDECL *)(const int32_t *))IAT_PTR(0x005C16D4))
-#define crt_malloc     ((void *(CC_CDECL *)(size_t))IAT_PTR(0x005C16CC))
-#define crt_free       ((void (CC_CDECL *)(void *))IAT_PTR(0x005C16D0))
-#define crt_strstr     ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C169C))
-#define crt_exit       ((void (CC_CDECL *)(int))IAT_PTR(0x005C1768))
-#define crt_wcstombs   ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
-#define crt_mbstowcs   ((size_t (CC_CDECL *)(wchar_t *, const char *, size_t))IAT_PTR(0x005C1730))
-#define crt_wcslen     ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
-#define crt_time       ((int32_t (CC_CDECL *)(int32_t *))IAT_PTR(0x005C1750))
-#define crt_localtime  ((MsvcTm * (CC_CDECL *)(const int32_t *))IAT_PTR(0x005C1754))
-#define crt_wcscpy     ((wchar_t *(CC_CDECL *)(wchar_t *, const wchar_t *))IAT_PTR(0x005C1698))
-/* operator new / operator delete / atexit of the game (thunks into MSVCRT); runtime.cpp routes C++ new/delete here */
-#define game_atexit    ((int (CC_CDECL *)(void (CC_CDECL *)(void)))0x005B0204)
-#define game_purecall  ((int (CC_CDECL *)(void))0x005B037A)
-
-/* BB_SUPPORT.DLL (Blue Byte support library: tracing, crash handling) */
-#define BBSupportSetErrorHandlingMode             ((void (CC_STDCALL *)(int))IAT_PTR(0x005C1040))
-#define BBSupportOpenTraceFile                    ((void (CC_STDCALL *)(int, const char *))IAT_PTR(0x005C1024))
-#define BBSupportSmartOpenTraceFile               ((void (CC_STDCALL *)(const char *, const char *))IAT_PTR(0x005C1018))
-#define BBSupportTracePrint                       ((void (CC_STDCALL *)(unsigned, const char *))IAT_PTR(0x005C104C))
-#define BBSupportTracePrintF                      ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
-#define BBSupportLoadDbgHelpDll                   ((int (CC_STDCALL *)(int))IAT_PTR(0x005C101C))
-#define BBSupportActivateUnhandledExceptionFilter ((void (CC_STDCALL *)(void))IAT_PTR(0x005C1020))
-#define BBSupportActivateNewHandler               ((void (CC_STDCALL *)(void))IAT_PTR(0x005C1028))
-#define BBSupportActivateDbgReportHook            ((void (CC_STDCALL *)(void))IAT_PTR(0x005C102C))
-#define BBSupportTraceDumpModules                 ((void (CC_STDCALL *)(void))IAT_PTR(0x005C1030))
-#define BBSupportIsDevelopmentMachine             ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
-#define BBSupportDllVersionString                 ((const char *(CC_CDECL *)(void))IAT_PTR(0x005C1034))
-#define BBSupportGetModuleTimeDateStamp           ((int32_t (CC_STDCALL *)(void *))IAT_PTR(0x005C103C))
 
 /* ===================================================================== */
 /* Classes                                                                */
@@ -197,7 +149,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
 /* configuration manager internals (CConfigManager.cpp): config::CConfigManager's PlayerNameW(), AiNames(), AiNamesEnd(), URLs */
-#define game_operator_plus      ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const char *, const msvc6::MsvcString *))0x005B013C)
+#define game_operator_plus      msvc6::OperatorPlusCStrLeft
 
 /* ===================================================================== */
 /* Rebuilt functions                                                      */

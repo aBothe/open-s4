@@ -40,7 +40,7 @@ using game::simulation::CObjectList;
 
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define CallRtDynamicCast(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
+#define CallRtDynamicCast(p, s, d)    msvc6::RTDynamicCast((p), 0, (s), (d), 0)
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
 

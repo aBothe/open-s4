@@ -24,9 +24,10 @@
 #include "game/statistics/CPlayerStatisticGraph.hpp"
 #include "resources/CTextManager.hpp"
 #include "util/Ftol.hpp"
+#include "msvc6_crt.h"
 
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor: stores the vtable 0x602040 and clears the fields.
  * Every store of the listing is here; +8..+0x17 are left as they are, as in the original. */
@@ -97,18 +98,18 @@ constexpr uintptr_t BAR_PROC = 0x0055E150;
 constexpr uintptr_t MENU_PROC = 0x00562D60;     /* the menu dialogs of a local game */
 constexpr uintptr_t NET_MENU_PROC = 0x0056D630; /* and of a network game */
 
-/* GuiEngine2 entry points without a wrapper in engine/IGuiEngine.hpp */
+/* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)
 {
-    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(&Gui(), dialog, x, y);
+    Gui().MoveDialog(dialog, x, y);
 }
 void GetDialogRect(int dialog, int32_t *rect)
 {
-    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int32_t *))IAT_PTR(0x005C1260))(&Gui(), dialog, rect);
+    Gui().GetDialogRect(dialog, rect);
 }
 void SetDlgToIgnore(int dialog, bool ignore)
 {
-    ((void (CC_STDCALL *)(engine::IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(&Gui(), dialog, ignore);
+    Gui().SetDlgToIgnore(dialog, ignore);
 }
 void SetSliderPosition(int dialog, int ctrl, int value)
 {
@@ -152,7 +153,7 @@ void CGuiEventHandler::ShakeTooltip()
 {
     int32_t rect[4]; /* left, top, right, bottom */
     GetDialogRect(TOOLTIP_DIALOG, rect);
-    if (--GAME_VAR(int32_t, 0x0066197C) > 0)
+    if (--TooltipShakeCounter() > 0)
         return;
     const int32_t left = rect[0];
     const int32_t top = rect[1];
@@ -163,7 +164,7 @@ void CGuiEventHandler::ShakeTooltip()
         MoveDialog(TOOLTIP_DIALOG, left - 10, top - 10);
         GAME_VAR(uint8_t, 0x00A30E2E) = 1;
     }
-    GAME_VAR(int32_t, 0x0066197C) = 3;
+    TooltipShakeCounter() = 3;
 }
 
 /* 0x563500 (cdecl, one stack argument: flags; ret 0). Bit 0 selects control 0x266 of dialog 0, bit 1 control 0x268, bit 2
@@ -464,7 +465,7 @@ uint8_t CGuiEventHandler::OnTick()
     }
     if (barDialog == -1 || barBlinking == 0)
         return 0;
-    if (--GAME_VAR(int32_t, 0x00661780) > 0)
+    if (--BarBlinkCounter() > 0)
         return 0;
     if (GAME_VAR(uint8_t, 0x00A18276) != 0) {
         Gui().SetImages(BAR_DIALOG, 0x37B, 0x148, 0x149);
@@ -473,7 +474,7 @@ uint8_t CGuiEventHandler::OnTick()
         Gui().SetImages(BAR_DIALOG, 0x37B, 0x14A, 0x14B);
         GAME_VAR(uint8_t, 0x00A18276) = 1;
     }
-    GAME_VAR(int32_t, 0x00661780) = 5;
+    BarBlinkCounter() = 5;
     return 0;
 }
 

@@ -91,6 +91,9 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/CellKind.hpp"
 
+/* 0x4FAEF0 (thiscall on the object, (player, player's dword), ret 8; not rebuilt): StepSiteSearch */
+#define StepSiteSearch ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t *))0x004FAEF0)
+
 using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
@@ -254,8 +257,8 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
         tables->cleared3F68C[player] = 0;
     }
     uint32_t *const playerDword = &tables->playerDword[player];
-    /* 0x4FAEF0 (thiscall, ret 8): StepSiteSearch is not rebuilt, so it is called by address */
-    const uint32_t r = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t *))0x004FAEF0)(object, player, playerDword);
+    /* StepSiteSearch (thiscall, ret 8; not rebuilt) */
+    const uint32_t r = StepSiteSearch(object, player, playerDword);
     if (r == 2)
         return 2;
     if (r == 1) {
@@ -306,7 +309,7 @@ bool CEcoManager::ClearPlayer(void *object, uint32_t player)
     if (*playerObject == 0)
         return false;
     reinterpret_cast<game::ecosector::CEcoPointerList *>(static_cast<uintptr_t>(*playerObject))->ReleaseNodes();
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
+    msvc6::OperatorDelete(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
     *playerObject = 0;
     return true;
 }
@@ -328,7 +331,7 @@ void CEcoManager::DtorBody()
         void *const singleton = CEcoManager::Singleton();
         if (singleton != nullptr) {
             CEcoManager::ClearSingleton();
-            reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(singleton);
+            msvc6::OperatorDelete(singleton);
         }
     }
     S4R_EhVectorDestructorIterator(
@@ -347,7 +350,7 @@ void *CEcoManager::BaseDeletingDtor(void *object, uint32_t flags)
 {
     StoreVtable<kBaseVtable>(object);
     if ((flags & 1) != 0)
-        reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(object);
+        msvc6::OperatorDelete(object);
     return object;
 }
 
@@ -362,7 +365,7 @@ void *CEcoManager::DeletingDtor(void *object, uint32_t flags)
 {
     reinterpret_cast<CEcoManager *>(object)->DtorBody();
     if ((flags & 1) != 0)
-        reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(object);
+        msvc6::OperatorDelete(object);
     return object;
 }
 
@@ -1723,7 +1726,7 @@ void CEcoManager::ClearSingleton()
 CEcoManager *CEcoManager::Singleton()
 {
     if (SingletonSlot() == nullptr) {
-        void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x1038u);
+        void *const block = msvc6::OperatorNew(0x1038u);
         if (block != nullptr)
             reinterpret_cast<CEcoManager *>(block)->Construct();
     }
@@ -1736,7 +1739,7 @@ CEcoManager *CEcoManager::Singleton()
    construction (no catch) and is not reproduced. */
 CEcoManager *CEcoManager::Create(uint32_t sectorId, void *parent, void *items)
 {
-    void *const block = reinterpret_cast<void *(CC_CDECL *)(uint32_t)>(0x005B0242)(0x3FE60u);
+    void *const block = msvc6::OperatorNew(0x3FE60u);
     if (block == nullptr)
         return nullptr;
     return reinterpret_cast<CEcoManager *>(block)->ConstructSector(sectorId, parent, items);
@@ -1789,7 +1792,7 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
     *reinterpret_cast<uint32_t *>(base + kSectorIdOffset) = sectorId;
     void *const sector = reinterpret_cast<void *const *>(uintptr_t(0x007798A4u))[sectorId];
     *reinterpret_cast<uint32_t *>(base + kSectorByteOffset) = *(static_cast<const uint8_t *>(sector) + 0x12);
-    const uint8_t halfWidth = static_cast<uint8_t>(GAME_VAR(int32_t, 0x006829A8) / 16);
+    const uint8_t halfWidth = static_cast<uint8_t>(game::map::Landscape::Get().Size() / 16);
     base[kHalfWidthOffsetA] = halfWidth;
     base[kHalfWidthOffsetB] = halfWidth;
     return this;

@@ -43,6 +43,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/CellKind.hpp"
+#include "BBSupportImports.h"
 
 using game::BuildingKind;
 
@@ -565,10 +566,7 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
     }
 
     /* Commit: level the heights until a pass changes nothing. */
-    void *const gfx = engine::IGfxEngine::Current();
-    void *const updateWorldPosition = *reinterpret_cast<void *const *>(0x005C1228u);
-    typedef void(CC_STDCALL * UpdateWorldPositionFn)(void *, int32_t, int32_t);
-    const UpdateWorldPositionFn update = reinterpret_cast<UpdateWorldPositionFn>(updateWorldPosition);
+    engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
     for (;;) {
         bool changed = false;
         for (int32_t j = 0; j <= 30; ++j) {
@@ -600,7 +598,7 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
                     newHeight = height + 1;
                 }
                 map[c * 4] = static_cast<uint8_t>(newHeight);
-                update(gfx, column, row);
+                gfx->UpdateWorldPosition(column, row);
                 changed = true;
             }
         }
@@ -698,8 +696,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
        1F gives 0x3A, the kind 20 gives 0x34); its result replaces the kind, and 0 fails */
     bool flagged = false;
     if (kind == static_cast<int>(BuildingKind::Port) || kind == static_cast<int>(BuildingKind::Shipyard)) {
-        const uint32_t resolved = ((uint32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t))0x00427DD0u)(
-            this, x, y, player, kind == 0x1F ? 0x3Au : 0x34u);
+        const uint32_t resolved = S4R_CallSiteKind427DD0(x, y, player, static_cast<int32_t>(kind == 0x1F ? 0x3Au : 0x34u));
         kind = static_cast<int32_t>(resolved);
         if (resolved == 0u) {
             return -1;
@@ -1218,7 +1215,7 @@ namespace {
 
 uint8_t *NewRoleObject424AF0(uint32_t size)
 {
-    return static_cast<uint8_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242u)(size));
+    return static_cast<uint8_t *>(msvc6::OperatorNew(size));
 }
 
 void Ctor424AF0(uint8_t *obj, uint32_t address)
@@ -1278,8 +1275,8 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
         if (name == nullptr) {
             name = "Unknown";
         }
-        const int report = ((int(CC_CDECL *)(int, const char *, unsigned, const char *, ...))IAT_PTR(0x005C1050u))(
-            0, reinterpret_cast<const char *>(0x006287B8u), 0x32Cu, reinterpret_cast<const char *>(0x00628808u),
+        const int report = BBSupportDbgReportF(
+            0,reinterpret_cast<const char *>(0x006287B8u), 0x32Cu, reinterpret_cast<const char *>(0x00628808u),
             static_cast<int>(index), name, static_cast<int>(group));
         if (report == 0) {
             __asm__ volatile("int3");
@@ -1645,7 +1642,7 @@ uint32_t CBuildingLists::CountChainAtKey(int32_t player, int32_t kind, uint32_t 
         const auto *const building = static_cast<const game::simulation::CBuilding *>(obj);
         if (building->HasFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
             const int32_t point = building->point4C;
-            const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+            const int32_t width = game::map::Landscape::Get().Size();
             const int32_t cell = static_cast<int32_t>(static_cast<uint32_t>(point >> 16) * static_cast<uint32_t>(width) +
                                                       static_cast<uint32_t>(point & 0xFFFF));
             const uint16_t *const cellOwners = *reinterpret_cast<const uint16_t *const *>(static_cast<uintptr_t>(0x009A4124u));

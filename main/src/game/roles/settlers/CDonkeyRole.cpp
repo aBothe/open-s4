@@ -51,7 +51,7 @@ using game::simulation::ObjectFlags;
 /* the global of slot 0 (the owner is not known) */
 
 /* operator delete (cdecl, one argument: the block) */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 /* the ISettlerRole vtable that the base destructor body stores (0x448100 in the original) */
 #define DONKEY_BASE_VTABLE 0x005C67A8

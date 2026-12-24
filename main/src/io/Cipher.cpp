@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "io/Cipher.hpp"
+#include "msvc6_msvcp.h"
 
 using io::CBlockCipher;
 using msvc6::MsvcString;
@@ -17,9 +18,6 @@ using msvc6::MsvcString;
 namespace io {
 
 /* the string members of MSVCP60 that the key setup calls besides those of msvc6_string.h */
-#define CIPHER_Freeze ((void (CC_THISCALL *)(MsvcString *))IAT_PTR(0x005C146C))           /* _Freeze() */
-#define CIPHER_Eos    ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548)) /* _Eos(n) */
-#define CIPHER_Xlen   ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))                      /* std::_Xlen() */
 
 /* 0x589290 */
 CBlockCipher::CBlockCipher()
@@ -112,11 +110,11 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         }
         char c = *s;
         if (MSVCP60_npos - seed.len <= 1)
-            CIPHER_Xlen();
+            msvcp_xlen();
         unsigned n = seed.len + 1;
         if (MSVCP60_Grow(&seed, n, false)) {
             seed.ptr[seed.len] = c;
-            CIPHER_Eos(&seed, n);
+            msvcp_string_eos(&seed, n);
         }
     }
 
@@ -132,7 +130,7 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         s = MsvcString_Nullstr;
         w[1] <<= 8;
         if (seed.len >= (unsigned)(i - 4) && seed.ptr) {
-            CIPHER_Freeze(&seed);
+            msvcp_string_freeze(&seed);
             s = seed.ptr + (i - 4);
         }
         w[1] |= (uint32_t)(int32_t)(signed char)*s;
@@ -140,7 +138,7 @@ void CBlockCipher::SetKey(const MsvcString *keyText)
         s = MsvcString_Nullstr;
         w[2] <<= 8;
         if (seed.len >= (unsigned)i && seed.ptr) {
-            CIPHER_Freeze(&seed);
+            msvcp_string_freeze(&seed);
             s = seed.ptr + i;
         }
         w[2] |= (uint32_t)(int32_t)(signed char)*s;

@@ -14,7 +14,7 @@
 /* the game's vtable of this instance (its slot 0 is the deleting destructor) */
 #define VTBL_CRingBuffer_CEvn_Logic ((const void *)0x005DC41C)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 
 void *CRingBuffer_CEvn_Logic::DeletingDestructor(uint8_t flags)
 {

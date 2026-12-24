@@ -24,7 +24,7 @@ namespace roles {
 namespace {
 
 /* the original's __RTDynamicCast import and the ferry ship type descriptors (the same cast as CFerrySearch::Find) */
-#define HELPER_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)
+#define HELPER_RTDYNAMICCAST msvc6::RTDynamicCast
 #define HELPER_SRC_TYPE      ((const void *)0x00626AD8)
 #define HELPER_DST_TYPE      ((const void *)0x0062A028)
 

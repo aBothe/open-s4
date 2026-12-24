@@ -258,7 +258,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
             continue;
         if (static_cast<uint32_t>(game::CPlayerManager::Team(player)) == value)
             continue;
-        const int id = reinterpret_cast<game::simulation::FlyingEntityBuckets *>(0x00732BC0)->FindNearest(player, 1, x, y, 0);
+        const int id = game::simulation::FlyingEntityBuckets::Instance().FindNearest(player, 1, x, y, 0);
         if (id == 0)
             continue;
         const game::simulation::ObjectBase *object = CObjectList::Instance()[id];

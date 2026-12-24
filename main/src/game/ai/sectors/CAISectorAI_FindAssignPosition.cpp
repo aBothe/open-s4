@@ -41,7 +41,7 @@ namespace game::ai::sectors {
 /* 0x511B50 (thiscall, four stack arguments: x, y, a3, a4; ret 0x10; returns bool). See the file comment. */
 bool CAISectorAI::FindAssignPosition(uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4)
 {
-    const int32_t stride = GAME_VAR(int32_t, 0x007D8948);
+    const int32_t stride = static_cast<int32_t>(game::map::CellStride());
     const int32_t startX = static_cast<int32_t>(*x);
     const int32_t startY = static_cast<int32_t>(*y);
     const uint32_t startCell = static_cast<uint32_t>(startY) * static_cast<uint32_t>(stride) + static_cast<uint32_t>(startX);

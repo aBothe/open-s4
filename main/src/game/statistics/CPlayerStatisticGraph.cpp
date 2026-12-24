@@ -72,9 +72,7 @@ void CPlayerStatisticGraph::Draw(const Panel &panel)
                 if (visible[i] == 0)
                     continue;
                 uint32_t rgb[4];
-                /* IGfxEngine::GetPlayerColor (GfxEngine.dll) */
-                ((bool (CC_STDCALL *)(engine::IGfxEngine *, int, uint32_t *))IAT_PTR(0x005C1190))(
-                    engine::IGfxEngine::Current(), static_cast<int>(::game::CPlayerManager::Info(player).colour), rgb);
+                engine::IGfxEngine::Current()->GetPlayerColor(static_cast<int>(::game::CPlayerManager::Info(player).colour), rgb);
                 CStatisticCurve curve;
                 curve.color = engine::IGfxEngine::ConvertRgbToHicol(rgb[0], rgb[1], rgb[2]);
                 curve.white = white;

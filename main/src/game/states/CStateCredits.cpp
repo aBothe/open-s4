@@ -237,8 +237,8 @@ void CC_CDECL CStateCredits::Scroll()
     }
 
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
-    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(gui, 0x10, 0x64, y + 0x14);
-    ((bool (CC_STDCALL *)(engine::IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(gui, 0x11, 0x7B, ScrollY() + 0x4A);
+    gui->MoveDialog(0x10, 0x64, y + 0x14);
+    gui->MoveDialog(0x11, 0x7B, ScrollY() + 0x4A);
 }
 
 void CC_CDECL S4R_CStateCredits_Scroll()

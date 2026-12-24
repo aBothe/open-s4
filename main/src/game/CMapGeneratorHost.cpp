@@ -9,8 +9,8 @@
 #include "game/simulation/CDecoObjects.hpp"
 #include "io/CMapFile.hpp"
 
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-#define OPERATOR_NEW(bytes) ((void *(CC_CDECL *)(uint32_t))0x005B0242)((bytes))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
+#define OPERATOR_NEW(bytes) msvc6::OperatorNew((bytes))
 
 /* 0x4F16E0 (thiscall, one argument, ret 4; virtual slot 0): returns 2. The argument is not read. */
 int32_t CMapGeneratorHost::Slot0(int32_t unused)

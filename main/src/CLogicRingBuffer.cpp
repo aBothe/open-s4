@@ -3,9 +3,11 @@
  * @brief CLogicRingBuffer (CLogicRingBuffer.hpp): the deleting destructor (0x4E4B90) and the drain of the saved entries (0x4E4B20).
  */
 
+#include "engine/IEventEngine.hpp"
 #include "s4.h"
 #include "CLogicRingBuffer.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
+#include "BBSupportImports.h"
 
 /* the slot types of the ring (thiscall, no arguments) and of the stream and entry calls (stdcall, as the original pushes the
    arguments and does not clean up) */
@@ -58,10 +60,10 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
 {
     uint8_t scratch[0x20];
     __builtin_memset(scratch, 0, sizeof scratch);
-    const uint32_t engine = GAME_VAR(uint32_t, 0x00A32A10);
+    const uint32_t engine = reinterpret_cast<uint32_t>(::engine::IEventEngine::Current());
     const uint32_t child = (engine != 0) ? *reinterpret_cast<const uint32_t *>(engine + 0x18) : 0;
     const uint32_t first = (child != 0) ? *reinterpret_cast<const uint32_t *>(child) : 0;
-    *reinterpret_cast<void **>(scratch + 0x00) = IAT_PTR(0x005C10AC); /* EventEngine.dll CEvn_Logic vtable */
+    *reinterpret_cast<void **>(scratch + 0x00) = CEvn_Logic_vftable; /* EventEngine.dll CEvn_Logic vtable */
     *reinterpret_cast<uint32_t *>(scratch + 0x10) = first;
 
     /* the stream's slot 2 (stdcall, the stream as its one argument: the ecx of the original is the vtable and is not read) */
@@ -72,8 +74,8 @@ uint32_t CLogicRingBuffer::LoadSavedEntries(void *stream)
         if (wrote == 0) {
             BBSupportTracePrint(3, reinterpret_cast<const char *>(0x006549F0u));
             BBSupportTracePrintF(3, reinterpret_cast<const char *>(0x006549D8u), static_cast<unsigned>(i));
-            const int answer = ((int(CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
-                1, reinterpret_cast<const char *>(0x00654938u), 0x30u, reinterpret_cast<const char *>(0x0065497Cu));
+            const int answer = BBSupportDbgReport(
+                1,reinterpret_cast<const char *>(0x00654938u), 0x30u, reinterpret_cast<const char *>(0x0065497Cu));
             if (answer == 1) {
                 __asm__ volatile("int3");
             }

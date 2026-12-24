@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "util/StaticRegistry.hpp"
+#include "msvc6_crt.h"
 
 using util::PtrVector;
 using util::RegistryHolder;

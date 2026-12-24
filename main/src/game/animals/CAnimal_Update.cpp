@@ -16,6 +16,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/map/CFogging.hpp"
+#include "msvc6_crt.h"
 
 using game::simulation::ObjectFlags;
 
@@ -132,7 +133,7 @@ void CAnimal::StepSoundRoll()
     if (kind->sound == 0)
         return;
     if (kind->soundInterval != 100) {
-        int roll = ((int (CC_CDECL *)(void))IAT_PTR(0x005C1784))() % 100 + 1;
+        int roll = crt_rand() % 100 + 1;
         if (roll > (int)kind->soundInterval)
             return;
     }

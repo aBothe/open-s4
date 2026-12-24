@@ -13,7 +13,7 @@ CStringEngine *CStringEngine::DeletingDestructor(uint32_t flags)
 {
     vtable = static_cast<uintptr_t>(0x005F4DACu);
     if ((flags & 1u) != 0u) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }

@@ -14,6 +14,8 @@
  */
 #include "s4.h"
 #include "game/net/SWinsockLibrary.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 /* gets one procedure; a missing one is traced (level 3) and reported as false */
 static bool S4R_WinsockProc(FARPROC *slot, HMODULE module, const char *name, const char *error)

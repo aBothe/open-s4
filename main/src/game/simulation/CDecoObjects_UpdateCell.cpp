@@ -1,6 +1,7 @@
 /* game/simulation/CDecoObjects_UpdateCell.cpp - CDecoObjects::UpdateCell (0x40FCC0). Its EH frame (operator delete of a
    half-built object) is not reproduced. */
 #include "s4.h"
+#include "game/map/Landscape.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -29,7 +30,7 @@ void RunSlot9(ObjectBase *obj, int value)
 void CDecoObjects::UpdateCell(int cell, int arg)
 {
     CObjectList &objects = CObjectList::Instance();
-    const uint32_t id = GAME_VAR(uint16_t *, 0x006829A4)[cell];
+    const uint32_t id = game::map::Landscape::Get().ObjectStore()[cell];
     if (id == 0)
         return;
     CDecoObject *const obj = static_cast<CDecoObject *>(objects[id]);
@@ -37,7 +38,7 @@ void CDecoObjects::UpdateCell(int cell, int arg)
         return;
 
     if (static_cast<uint8_t>(obj->buildOver) != 0) {
-        const int width = GAME_VAR(int32_t, 0x006829A8);
+        const int width = game::map::Landscape::Get().Size();
         const int x = cell % width;
         const int job = obj->word26;
         const int y = cell / width;

@@ -21,6 +21,7 @@
 #include "game/savegame/SaveHeader.hpp"
 #include "game/savegame/SaveEntry.hpp"
 #include "game/savegame/MsvcFindData.hpp"
+#include "msvc6_crt.h"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;
@@ -183,9 +184,6 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
     pattern.Free();
 }
 
-/* IGuiEngine methods of GuiEngine2.dll: __stdcall, this first */
-#define GUI_SetText        ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))
-#define GUI_EnableControl  ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))
 
 /* 0x55e480: the row of the save list at `row` (plus the scroll) was chosen in the in-game save dialog: its name
    goes to the label (control 0x392 of dialog 0x21), becomes the chosen name g_saveName, and the OK control (0x390)
@@ -200,8 +198,8 @@ void CC_CDECL S4R_SelectSaveRow(int row)
     const char *text = ::game::states::menus::CStateLoadGame::SaveList()[i]->name.ptr;
     if (!text)
         text = MsvcString_Nullstr;
-    GUI_SetText(engine::IGuiEngine::Current(), 0x21, 0x392, text);
+    engine::IGuiEngine::Current()->SetText(0x21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
     game::states::menus::CStateLoadGame::SaveName().Assign(text);
-    GUI_EnableControl(engine::IGuiEngine::Current(), 0x21, 0x390, true);
+    engine::IGuiEngine::Current()->EnableControl(0x21, 0x390, true);
 }

@@ -42,12 +42,15 @@
 #include "game/info/CInfoRecord.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
+#include "BBSupportImports.h"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define MILITARY_KIND        0xA                                     /* the military building's kind number (slot 28) */
+/* 0x401E30 (cdecl, x and y; ret 0; not rebuilt): one cell step of the footprint, run around FootprintWalk and MarkFootprint */
+#define FootprintCellStep ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
 
@@ -330,7 +333,7 @@ bool CMilitaryBuildingRole::Slot10()
 bool CMilitaryBuildingRole::Slot11()
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
-    ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)(owner->pos.X(), owner->pos.Y());
+    FootprintCellStep(owner->pos.X(), owner->pos.Y());
     return true;
 }
 
@@ -762,7 +765,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
 
     game::simulation::CBuilding::RemoveIdFromObjects(static_cast<game::simulation::CBuilding *>(obj), id);
     /* the role: a new 0x34-byte CTowerSoldier (the operator new 0x5B0242, then its constructor 0x45E820, which returns this) */
-    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(0x34u);
+    void *block = msvc6::OperatorNew(0x34u);
     game::roles::settlers::CTowerSoldier *role = nullptr;
     if (block != nullptr)
         role = static_cast<game::roles::settlers::CTowerSoldier *>(block)->Construct();
@@ -1537,7 +1540,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         const int32_t cell = y * game::map::Landscape::Get().Size() + x;
         game::map::Landscape::Get().CellWords()[cell] = 0;
         building->FootprintWalk();
-        ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)(x, y);
+        FootprintCellStep(x, y);
         building->MarkFootprint();
         game::map::Landscape::Get().CellWords()[cell] = building->id;
 
@@ -1546,7 +1549,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::ApproachSettler(game::simula
         game::ai::CAIMain::Current()->Event(0x03, static_cast<int>(otherPlayer), static_cast<int>(building->id), static_cast<int>(player));
     }
 
-    ((void (CC_CDECL *)(int32_t, int32_t))0x00401E30)(x, y);
+    FootprintCellStep(x, y);
     AssignField182Target(building, 0);
     return false;
 }

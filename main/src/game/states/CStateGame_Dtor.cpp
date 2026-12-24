@@ -75,7 +75,7 @@ void CStateGame::ReleaseGuiObjects()
 {
     void *&controller = GAME_VAR(void *, 0x00A32A30);
     if (controller != nullptr) {
-        ((bool (CC_STDCALL *)(::engine::IEventEngine *, void *))IAT_PTR(0x005C10C4))(::engine::IEventEngine::Current(), controller);
+        ::engine::IEventEngine::Current()->UnRegisterHandle(controller);
         if (controller != nullptr) {
             void **vtable = *(void ***)controller;
             ((void (CC_THISCALL *)(void *, int))vtable[1])(controller, 1);
@@ -84,7 +84,7 @@ void CStateGame::ReleaseGuiObjects()
     }
     ::engine::IGuiEngine *gui = ::engine::IGuiEngine::Current();
     if (gui != nullptr) {
-        ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1250))(gui);
+        IGuiEngine_dtor(gui);
         game_delete(gui);
         ::engine::IGuiEngine::Current() = nullptr;
     }

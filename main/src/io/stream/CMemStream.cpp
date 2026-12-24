@@ -23,8 +23,8 @@ namespace stream {
 #define STREAM_DEFAULT_BYTES ((void *)&CMemStream::DiscardBytes)  /* was 0x408400 */
 #define STREAM_DEFAULT_DWORD ((void *)&CMemStream::DiscardDword)  /* was 0x408450 */
 #define STREAM_EXC_INFO    ((const void *)0x0060C650)
-#define LIB_FREE           ((void (CC_CDECL *)(void *))0x005AFEF6)
-#define LIB_NEW            ((void *(CC_CDECL *)(size_t))0x005B0242)
+#define LIB_FREE           msvc6::OperatorDelete
+#define LIB_NEW            msvc6::OperatorNew
 
 /* the overflow path of the original: the exception object is built by 0x404200 and thrown through 0x5b0280 */
 static __attribute__((noinline)) void Overflow()

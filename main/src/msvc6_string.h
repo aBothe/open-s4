@@ -15,6 +15,8 @@
 #define S4R_MSVC6_STRING_H
 
 #include "msvc6.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 namespace msvc6 {
 
@@ -23,36 +25,37 @@ typedef BasicString<char>    MsvcString;
 typedef BasicString<wchar_t> MsvcWString;
 
 /* ---- MSVCP60 imports of std::string (char) ---- */
-#define MSVCP60_Tidy        ((void (CC_THISCALL *)(msvc6::MsvcString *, bool))IAT_PTR(0x005C153C))
-#define MSVCP60_Assign      ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C156C))
-#define MSVCP60_AssignStr   ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
-#define MSVCP60_Grow        ((bool (CC_THISCALL *)(msvc6::MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))   /* _Grow(n, keep) */
-#define MSVCP60_EqCStr      ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1430))
-#define MSVCP60_NeCStr      ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1494))
-#define MSVCP60_NeStr       ((bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C14B8))
-#define MSVCP60_EqStr       ((bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C14C4))
-#define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const msvc6::MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
-#define MSVCP60_CopyCtor    ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C13B0))
-#define MSVCP60_CtorAlloc   ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const void *))IAT_PTR(0x005C1568))
-#define MSVCP60_npos        (*(const unsigned *)IAT_PTR(0x005C1558))
-#define MsvcString_Nullstr  ((const char *)IAT_PTR(0x005C1478)) /* "" used when a std::string has no buffer */
+#define MSVCP60_Tidy        msvcp_string_tidy
+#define MSVCP60_Assign      msvcp_string_assign
+#define MSVCP60_AssignStr   msvcp_string_assign_substr
+#define MSVCP60_Grow        msvcp_string_grow   /* _Grow(n, keep) */
+#define MSVCP60_EqCStr      msvcp_string_equals_cstr
+#define MSVCP60_NeCStr      msvcp_string_differs_cstr
+#define MSVCP60_NeStr       msvcp_string_differs
+#define MSVCP60_EqStr       msvcp_string_equals
+#define MSVCP60_CompareCStr msvcp_string_compare
+#define MSVCP60_CopyCtor    msvcp_string_copy_ctor
+#define MSVCP60_CtorAlloc   msvcp_string_ctor
+#define MSVCP60_npos        (*msvcp_string_npos)
 
 /* ---- MSVCP60 imports of std::wstring (wchar_t) ---- */
-#define MSVCP60_WTidy       ((void (CC_THISCALL *)(msvc6::MsvcWString *, bool))IAT_PTR(0x005C14DC))
-#define MSVCP60_WAssign     ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
-#define MSVCP60_WAssignStr  ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, const msvc6::MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
-#define MSVCP60_WGrow       ((bool (CC_THISCALL *)(msvc6::MsvcWString *, unsigned, bool))IAT_PTR(0x005C1414))  /* _Grow(n, keep) */
-#define MSVCP60_WErase      ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C14C8))
-#define MSVCP60_Wnpos       (*(const unsigned *)IAT_PTR(0x005C1508))
-#define MsvcWString_Nullstr ((const wchar_t *)IAT_PTR(0x005C14D8))
-#define MSVCRT_wcslen       ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
+#define MSVCP60_WTidy       msvcp_wstring_tidy
+#define MSVCP60_WAssign     msvcp_wstring_assign
+#define MSVCP60_WAssignStr  msvcp_wstring_assign_substr
+#define MSVCP60_WGrow       msvcp_wstring_grow  /* _Grow(n, keep) */
+#define MSVCP60_WErase      msvcp_wstring_erase
+#define MSVCP60_Wnpos       (*msvcp_wstring_npos)
+#define MsvcWString_Nullstr msvcp_wstring_nullstr
+/* "" used when a std::string has no buffer: the accessor below owns the import slot 0x5C1478 */
+#define MsvcString_Nullstr  (msvc6::StringOps<char>::Nullstr())
+#define MSVCRT_wcslen      crt_wcslen
 
 /* ---- operator+ of the standard library, instantiated in S4_Main (thunks; the result is returned through the first
  *      argument, cdecl) ---- */
 /* std::operator+(const std::string &, const char *) */
-#define MSVCP60_Concat     ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const char *))0x005B0118)
+#define MSVCP60_Concat     msvc6::OperatorPlusCStr
 /* std::operator+(const wchar_t *, const std::wstring &) */
-#define MSVCP60_WConcat    ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *, const wchar_t *, const msvc6::MsvcWString *))IAT_PTR(0x005C14BC))
+#define MSVCP60_WConcat    msvcp_wstring_concat_cstr
 
 /* the operations that differ between char and wchar_t */
 template <class C> struct StringOps;
@@ -87,7 +90,7 @@ template <class C> struct BasicString {
             if (*count != 0 && *count != 0xFF)
                 --*count;
             else
-                ((void (CC_CDECL *)(void *))0x005AFEF6)(count);
+                msvc6::OperatorDelete(count);
         }
         ptr = 0;
         len = 0;
@@ -105,7 +108,8 @@ template <> struct StringOps<char> {
     static void         Assign(MsvcString *s, const char *text, unsigned n) { MSVCP60_Assign(s, text, n); }
     static void         AssignStr(MsvcString *s, const MsvcString *o, unsigned off, unsigned n) { MSVCP60_AssignStr(s, o, off, n); }
     static unsigned     Npos() { return MSVCP60_npos; }
-    static const char  *Nullstr() { return MsvcString_Nullstr; }
+    /* the import slot 0x5C1478 holds the "" that a std::string with no buffer points at */
+    static const char  *Nullstr() { return msvcp_string_nullstr; }
     static unsigned     Length(const char *text) { return (unsigned)strlen(text); }
 };
 

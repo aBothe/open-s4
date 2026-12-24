@@ -11,6 +11,8 @@
  */
 #include "s4.h"
 #include "game/CGameStateHandler.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 /* 0x4eca70 - loads RTComp.dll, checks GetLibVersion() == 1 and takes the instance from GetLibInstance().
  * Failures are traced at level 3. The library is freed on the failures after it was loaded, except when

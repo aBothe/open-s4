@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/map/MapSector.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/CellKind.hpp"
@@ -48,9 +49,9 @@ bool HasNeighbourCell10(int x, int y)
 
 /* the cell array at 0x6829A0 (four bytes per cell: the terrain byte at +1, the flag byte at +2), its width at 0x6829A8
    and the cell count (the limit of the indices) at 0x6829AC */
-static const uint8_t *CellBytes() { return *(uint8_t *const *)0x006829A0; }
-static int CellWidth() { return *(int *)0x006829A8; }
-static int CellLimit() { return *(int *)0x006829AC; }
+static const uint8_t *CellBytes() { return game::map::Landscape::Get().Bytes(); }
+static int CellWidth() { return game::map::Landscape::Get().Size(); }
+static int CellLimit() { return game::movement::WalkTables::CellLimit(); }
 static uint8_t TerrainNibble(int idx) { return (uint8_t)(CellBytes()[idx * 4 + 1] & 0xF0); }
 
 /* 0x416310 (stdcall, two arguments: x, y; ret 8): the cell (x, y) is open (no terrain nibble, flag 0x20 clear) and one of
@@ -78,7 +79,7 @@ bool HasNeighbourInTerrainSet(int x, int y)
 {
     int width = CellWidth();
     int idx = y * width + x;
-    if ((*(const uint8_t *const *)0x00681CF0)[idx] & 4)
+    if (game::map::Landscape::Get().CellFlags()[idx] & 4)
         return false;
     uint8_t t = TerrainNibble(idx);
     if (t != 0x10 && t != 0x20 && t != 0x70)

@@ -1,5 +1,6 @@
 /* util/DumpEscapedChar.cpp - the debug dump's char writer (0x40BAA0), see DumpEscapedChar.hpp */
 #include "util/DumpEscapedChar.hpp"
+#include "msvc6_crt.h"
 
 namespace util {
 
@@ -18,7 +19,7 @@ uint32_t &FormatFlags(msvc6::OStream &os)
 /* the MSVCRT isprint (0x5C1740, cdecl, the char as an int, sign-extended like the original's movsx) */
 bool IsPrint(char c)
 {
-    return ((int(CC_CDECL *)(int))IAT_PTR(0x005C1740))(static_cast<int>(c)) != 0;
+    return crt_isprint(static_cast<int>(c)) != 0;
 }
 
 }

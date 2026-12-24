@@ -18,6 +18,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/TileIdSet.hpp"
+#include "BBSupportImports.h"
 
 namespace game::map {
 
@@ -249,7 +250,7 @@ uint8_t *TileLinks::AllocateLinks(uint32_t count)
     const int32_t third = AllocateWords(static_cast<int32_t>(count));
     if (third != 0)
         return reinterpret_cast<uint8_t *>(TileRecord::WordPool() + third);
-    if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+    if (BBSupportDbgReport(
             1, reinterpret_cast<const char *>(0x006606E0u), 0x558u, reinterpret_cast<const char *>(0x00660790u)) == 1) {
         __asm__ __volatile__("int3");
     }

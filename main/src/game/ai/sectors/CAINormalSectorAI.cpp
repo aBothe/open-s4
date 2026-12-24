@@ -191,7 +191,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
    guess. */
 CAINormalSectorAI *CAINormalSectorAI::Create(void *secondary, uint32_t flag)
 {
-    void *block = ((void *(CC_CDECL *)(uint32_t))0x005B0242)(0x159C);
+    void *block = msvc6::OperatorNew(0x159C);
     if (block == nullptr)
         return nullptr;
     return static_cast<CAINormalSectorAI *>(block)->Construct(secondary, static_cast<int32_t>(flag));
@@ -423,12 +423,12 @@ void CAINormalSectorAI::PushBack(game::ai::CAIEventQueue::Items &v, const game::
     const int32_t size = v.first != nullptr ? static_cast<int32_t>(v.last - v.first) : 0;
     const int32_t grow = (v.first != nullptr && size > 1) ? size : 1;
     const int32_t newCount = size + grow;
-    game::ai::CAIEventQueue::Item *buffer = reinterpret_cast<game::ai::CAIEventQueue::Item *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
+    game::ai::CAIEventQueue::Item *buffer = reinterpret_cast<game::ai::CAIEventQueue::Item *>(msvc6::OperatorNew(static_cast<uint32_t>(newCount) * 16u));
     for (int32_t i = 0; i < size; ++i) {
         buffer[i] = v.first[i];
     }
     buffer[size] = e;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(v.first);
+    msvc6::OperatorDelete(v.first);
     v.end = buffer + newCount;
     v.first = buffer;
     v.last = buffer + (size + 1);
@@ -485,7 +485,7 @@ CAINormalSectorAI *CAINormalSectorAI::ScalarDtor(uint32_t flags)
 {
     DtorBody();
     if ((flags & 1u) != 0) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }

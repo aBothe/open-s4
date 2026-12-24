@@ -15,6 +15,7 @@
  * (0x7792A0) gives the Lua holder (+0x0C); the Lua core (lua_*) stays original.
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -23,9 +24,9 @@
 
 using game::statistics::CStatistic;
 
-#define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_pushnumber      ((void (CC_CDECL *)(double))0x005A3C00)
+#define lua_getparam        lua::GetParam
+#define lua_tonumber        lua::ToNumber
+#define lua_pushnumber      lua::PushNumber
 
 namespace game::script {
 

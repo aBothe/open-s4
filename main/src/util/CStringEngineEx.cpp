@@ -28,11 +28,11 @@ void CStringEngineEx::DtorBody()
     if (table != nullptr) {
         for (int32_t i = 0; i < 0xEFC; ++i) {
             if (table[i] != nullptr) {
-                ((void (CC_CDECL *)(void *))0x005AFEF6)(const_cast<char *>(table[i]));
+                msvc6::OperatorDelete(const_cast<char *>(table[i]));
                 table[i] = nullptr;
             }
         }
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(table);
+        msvc6::OperatorDelete(table);
         table = nullptr;
     }
     vtable = static_cast<uintptr_t>(0x005F4DACu);
@@ -56,7 +56,7 @@ CStringEngineEx *CStringEngineEx::DeletingDestructor(uint32_t flags)
 {
     DtorBody();
     if ((flags & 1u) != 0u) {
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     }
     return this;
 }

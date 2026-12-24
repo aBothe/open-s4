@@ -11,13 +11,14 @@
 #include "s4.h"
 #include "CS4InvalidMapException.hpp"
 #include "StoreVtable.hpp"
+#include "BBSupportImports.h"
 
 /* the game's vtable of CS4InvalidMapException (its slot 0 is the deleting destructor) */
 #define VTBL_CS4InvalidMapException ((const void *)0x005C1B88)
 /* 0x5AFEF6 (cdecl, one argument: the block): operator delete */
-#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+#define OPERATOR_DELETE(block) msvc6::OperatorDelete((block))
 /* IAT 0x5C1068 (thiscall, no stack argument): the base destructor (reached by a jump in the original) */
-#define CS4InvalidMapException_BaseDestructor(self) ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1068))((self))
+#define CS4InvalidMapException_BaseDestructor(self) BBSupportExceptionDestruct((self))
 
 void CS4InvalidMapException::DtorBody()
 {

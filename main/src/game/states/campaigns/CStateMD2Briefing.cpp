@@ -31,6 +31,8 @@
 #include "io/CFileSystem.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateMessageBox.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

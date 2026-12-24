@@ -10,6 +10,7 @@
  * running script files
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "util/GameHeap.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "io/CFileEx.hpp"
@@ -20,14 +21,14 @@
 
 using msvc6::CatchTypeFrame;
 
-#define LuaSetupOpen        ((void (CC_CDECL *)(void))0x005A4560)                         /* the Lua core's setup */
-#define LuaSetupLibs        ((void (CC_CDECL *)(void))0x005A6990)
-#define LuaSetupTags        ((void (CC_CDECL *)(void))0x005A5AE0)
-#define LuaSetupDebug       ((void (CC_CDECL *)(int))0x005A4170)
-#define LuaClose            ((void (CC_CDECL *)(void))0x005A4680)
-#define LuaDoBuffer         ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)
-#define LuaPushNumber       ((void (CC_CDECL *)(double))0x005A3C00)
-#define LuaSetGlobal        ((void (CC_CDECL *)(const char *))0x005A38B0)
+#define LuaSetupOpen        lua::SetupOpen                         /* the Lua core's setup */
+#define LuaSetupLibs        lua::SetupLibs
+#define LuaSetupTags        lua::SetupTags
+#define LuaSetupDebug       lua::SetupDebug
+#define LuaClose            lua::Close
+#define LuaDoBuffer         lua::DoBuffer
+#define LuaPushNumber       lua::PushNumber
+#define LuaSetGlobal        lua::SetGlobal
 
 namespace game::script {
 

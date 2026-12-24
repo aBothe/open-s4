@@ -44,6 +44,7 @@
 #include "io/FileLookup.hpp"
 #include "addons/CExtraCD.hpp"
 #include "addons/SStartScreens.hpp"
+#include "msvc6_crt.h"
 
 using game::CScreenManager;
 using io::CFileEx;

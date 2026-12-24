@@ -17,6 +17,7 @@
  *   - _fltused, and the catch (T&) emulation S4R_CatchTypeHandler (msvc6.h).
  */
 #include "s4.h"
+#include "msvc6_crt.h"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcCatchableType;

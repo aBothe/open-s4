@@ -54,16 +54,16 @@ void *ManagerOf(game::simulation::ObjectBase *object)
     return static_cast<game::simulation::CBuilding *>(object)->role;
 }
 
-/* IGfxEngine::CanChangeGround (import 0x5C11F0, stdcall member: the engine, then x, y and z; the engine is IGfxEngine::Current()) */
+/* IGfxEngine::CanChangeGround of x, y and z; the engine is IGfxEngine::Current() */
 bool DiggerCanChangeGround(int32_t x, int32_t y, int32_t z)
 {
-    return ((bool(CC_STDCALL *)(::engine::IGfxEngine *, int32_t, int32_t, int32_t))IAT_PTR(0x005C11F0))(::engine::IGfxEngine::Current(), x, y, z);
+    return ::engine::IGfxEngine::Current()->CanChangeGround(x, y, z);
 }
 
-/* IGfxEngine::UpdateWorldPosition (import 0x5C1228, stdcall member: the engine, then x and y) */
+/* IGfxEngine::UpdateWorldPosition with x and y */
 void DiggerUpdateWorldPosition(int32_t x, int32_t y)
 {
-    ((void(CC_STDCALL *)(::engine::IGfxEngine *, int32_t, int32_t))IAT_PTR(0x005C1228))(::engine::IGfxEngine::Current(), x, y);
+    ::engine::IGfxEngine::Current()->UpdateWorldPosition(x, y);
 }
 
 }
@@ -146,9 +146,9 @@ game::movement::CWalking *CDiggerRole::CreateWalk(game::simulation::ObjectBase *
    the settler; its answer is not used) and answer false. The index arithmetic is the one of LogicUpdate's state 16 (above). */
 bool CDiggerRole::LevelSiteCell(game::simulation::ObjectBase *settler)
 {
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8u);
-    uint8_t *const cells = GAME_VAR(uint8_t *, 0x006829A0u);
-    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0u);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *const cells = game::map::Landscape::Get().Bytes();
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
     const int32_t index = width * y + x;
@@ -230,9 +230,9 @@ void CDiggerRole::WalkStep(game::simulation::ObjectBase *settler)
     const uint32_t player = static_cast<uint32_t>(settler->Player());
     const uint32_t slot = static_cast<uint32_t>(site->gridSlot) + 30u * player;
 
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8u);
-    uint8_t *const cells = GAME_VAR(uint8_t *, 0x006829A0u);
-    uint8_t *const flags = GAME_VAR(uint8_t *, 0x00681CF0u);
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *const cells = game::map::Landscape::Get().Bytes();
+    uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     uint8_t *const grid = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x006E7E4Eu));
 
     uint32_t counter = 0;

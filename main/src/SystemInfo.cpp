@@ -15,6 +15,7 @@
 #include "util/MessageBox.hpp"
 #include "CpuProbe.hpp"
 #include "util/SSystemInfo.hpp"
+#include "BBSupportImports.h"
 
 using msvc6::MsvcString;
 

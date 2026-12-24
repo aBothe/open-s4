@@ -23,11 +23,16 @@ public:
         return Landscape();
     }
 
-    /* the map size in cells: the map is square, so this is both the width (the row stride) and the height (the global at
-       0x6829A8, read on every call) */
+    /* the map size in cells, the global at 0x6829A8: the map is square, so this is both the width (the row stride) and the
+       height. Read and written on every call (the release zeroes it). */
+    static int32_t &SizeGlobal()
+    {
+        return GAME_VAR(int32_t, 0x006829A8);
+    }
+
     int Size() const
     {
-        return *reinterpret_cast<const int *>(0x006829A8);
+        return SizeGlobal();
     }
 
     /* the array of records */

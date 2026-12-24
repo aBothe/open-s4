@@ -4,6 +4,7 @@
 #include "game/statistics/CStatisticCurve.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
+#include "Win32Imports.h"
 
 namespace game::statistics {
 
@@ -69,14 +70,14 @@ void CStatisticCurve::WriteLabel(int32_t value) const
 {
     char text[0x50];
     /* USER32 wsprintfA with "%d" */
-    ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1900))(text, reinterpret_cast<const char *>(0x0065D96C), value);
+    user32_wsprintfA(text, reinterpret_cast<const char *>(0x0065D96C), value);
     engine::IGuiEngine::Current()->SetText(dialog, *labelCtrl, text);
 }
 
 /* GDI32 LineDDA */
 void CStatisticCurve::Line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint32_t lineColor) const
 {
-    ((int (CC_STDCALL *)(int32_t, int32_t, int32_t, int32_t, const void *, uint32_t))IAT_PTR(0x005C10F4))(x0, y0, x1, y1, plotProc, lineColor);
+    gdi32_LineDDA(x0, y0, x1, y1, plotProc, lineColor);
 }
 
 void CStatisticCurve::Point(int32_t sample, int32_t column, int32_t &prevX, int32_t &prevY)

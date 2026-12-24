@@ -29,6 +29,8 @@
 #include "game/states/CGameState.hpp"
 #include "game/net/CNetGame.hpp"
 #include "resources/CGfxManager.hpp"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -39,13 +41,10 @@ using ::game::states::lobby::RunFrame;
 /* the second flag of the dtor body: with CStateLobbyGameSettings::SkipApply() set, the body applies a change (0x4CEF90, args 0, 0); not decoded further */
 
 /* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
-#define MSVCP60_Append ((msvc6::MsvcString *(CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 /* the rebuild cannot name the check at 0x4CF910 (no arguments, cdecl; non-zero eax is reported by the caller) */
 #define CHECK_RTCOMPILER ((int32_t (CC_CDECL *)(void))0x004CF910)
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
-#define MSVCP60_Copy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
-#define MSVCP60_CharDtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1530))
 #define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
 
 namespace game::states::lobby {
@@ -109,7 +108,7 @@ bool CStateLobbyGameSettings::Run()
  * one it faults here too (kept). The eax that the last call leaves is not reproduced: the result is void. */
 void CC_CDECL CStateLobbyGameSettings::RedrawStep()
 {
-    void *lobby = ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)(
+    void *lobby = msvc6::RTDynamicCast(
         ::game::states::CGameState::Current(), 0, (const void *)0x00651678, (const void *)0x006525E0, 0);
     if (lobby != NULL) {
         void **vt = *(void ***)lobby;
@@ -181,7 +180,7 @@ void CStateLobbyGameSettings::ClearTexts()
                 s.res = 0;
                 continue;
             }
-            MSVCP60_Copy(&s, len);
+            msvcp_string_copy_buffer(&s, len);
         } else {
             if (len == 0) {
                 s.Free();
@@ -189,7 +188,7 @@ void CStateLobbyGameSettings::ClearTexts()
             }
             if (s.res > 0x1Fu || s.res < len) {
                 s.Free();
-                MSVCP60_Copy(&s, len);
+                msvcp_string_copy_buffer(&s, len);
             }
         }
         __builtin_memcpy(s.ptr, text, len);
@@ -220,7 +219,7 @@ void CStateLobbyGameSettings::DtorBody()
         ApplyChange(0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();
-    msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), MSVCP60_CharDtor);
+    msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), msvcp_string_dtor);
     msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
     StoreVtable<0x005D816C>(this);
 }
@@ -279,7 +278,7 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
         for (int k = 0; k < 8; k++) {
             crt_sprintf(buf, "\\HerFig_%d.png", k);
             AssignLogoDir(path);
-            MSVCP60_Append(&path, buf, (unsigned)strlen(buf));
+            msvcp_string_append(&path, buf, (unsigned)strlen(buf));
             const char *from = m_texts[settings->m_158[k]].CStr();
             const char *to = path.CStr();
             if (CopyFileA(from, to, FALSE) == 0)

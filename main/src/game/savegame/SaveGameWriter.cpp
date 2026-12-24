@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "util/SAppGlobals.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -21,6 +22,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/states/CStateGame.hpp"
 #include "config/CConfigManager.hpp"
+#include "BBSupportImports.h"
 
 using msvc6::MsvcString;
 
@@ -38,14 +40,14 @@ void SaveGameWriter::WriteSection(const char *name, const char *alt)
         BBSupportTracePrintF(1, "%s", name);
     if (s)
         file_->WriteHeader(s);
-    if (GAME_VAR(int, 0x006548CC) < 1)
-        GAME_VAR(int, 0x006548CC) = 1;
-    GAME_VAR(int, 0x007B8B60) = GAME_VAR(int, 0x007B8B60) + 1;
-    if (GAME_VAR(int, 0x007B8B60) < 0)
-        GAME_VAR(int, 0x007B8B60) = 0;
-    else if (GAME_VAR(int, 0x006548CC) < GAME_VAR(int, 0x007B8B60))
-        GAME_VAR(int, 0x007B8B60) = GAME_VAR(int, 0x006548CC);
-    SetProgress((GAME_VAR(int, 0x007B8B60) * 100) / GAME_VAR(int, 0x006548CC));
+    if (ProgressTotal() < 1)
+        ProgressTotal() = 1;
+    ProgressDone() = ProgressDone() + 1;
+    if (ProgressDone() < 0)
+        ProgressDone() = 0;
+    else if (ProgressTotal() < ProgressDone())
+        ProgressDone() = ProgressTotal();
+    SetProgress((ProgressDone() * 100) / ProgressTotal());
 }
 
 /* 0x55E400 (cdecl, one argument: the percent; ret 0): the save's progress bar, dialog 0x21, control 0x39F. A positive value
@@ -96,7 +98,7 @@ bool SaveGameWriter::SaveWorld()
     unsigned cells = size * size;
     unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);
-    int count = GAME_VAR(int, 0x006829AC);
+    int count = game::movement::WalkTables::CellLimit();
     const unsigned short *list = game::map::Landscape::Get().TileIds();
     for (int i = 0; i < count; i++)
         flags[i] = ::game::map::TileRecord::At(list[i]).OwningPlayer();

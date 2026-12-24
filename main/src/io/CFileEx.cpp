@@ -14,6 +14,8 @@
 #include "io/archive/CLibraryArchive.hpp"
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
 
 using io::CFile;
 using io::CFileEx;

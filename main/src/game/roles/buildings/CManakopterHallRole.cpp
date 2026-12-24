@@ -14,6 +14,7 @@
 #include "game/simulation/FlyingEntityBuckets.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "BBSupportImports.h"
 
 /* game globals and constants */
 #define MANA_KIND             0x15                         /* the constant of slot 28 (its meaning is not known) */
@@ -315,7 +316,7 @@ void game::roles::buildings::CManakopterHallRole::Step(game::simulation::CBuildi
     {
         const int lo = static_cast<int>(static_cast<uint32_t>(building->point4C) & 0xFFFFu);
         const int hi = building->point4C >> 16;
-        GAME_VAR(game::simulation::FlyingEntityBuckets, 0x00732BC0).Spawn(1, static_cast<uint32_t>(lo), static_cast<uint32_t>(hi),
+        game::simulation::FlyingEntityBuckets::Instance().Spawn(1, static_cast<uint32_t>(lo), static_cast<uint32_t>(hi),
             static_cast<int>(building->Player()), 1);
         field188 = 0;
         field18C = 0;
@@ -408,7 +409,7 @@ void game::roles::buildings::CManakopterHallRole::OnGoodTeleported(int good)
         return;
     }
     const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8);
-    ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))(1, "Shaman teleported invalid good %s to ManakopterHall.",
+    BBSupportTracePrintF(1, "Shaman teleported invalid good %s to ManakopterHall.",
         reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
 }
 
@@ -432,7 +433,7 @@ void game::roles::buildings::CManakopterHallRole::OnGoodsTeleported(int good, ui
         return;
     }
     const uint32_t *names = reinterpret_cast<const uint32_t *>(0x005C58B8);
-    ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))(1, "Shaman teleported %d invalid goods %s to ManakopterHall.",
+    BBSupportTracePrintF(1, "Shaman teleported %d invalid goods %s to ManakopterHall.",
         static_cast<int>(amount), reinterpret_cast<const char *>(names[good * 2]), reinterpret_cast<const char *>(names[good * 2 + 1]));
 }
 

@@ -6,6 +6,7 @@
    (ChooseOwnerAction), 0x441430 (SumTradeAmounts). Not rebuilt: see the header. */
 #include "game/trade/CInternationalTrader.hpp"
 #include "s4.h"
+#include "game/info/CPortInfo.hpp"
 #include "msvc6.h"
 #include "game/roles/buildings/CTradingBuildingRole.hpp"
 #include "CInputProcessor.hpp"
@@ -111,7 +112,7 @@ static uint8_t *AllocLineNode()
     if ((guard & 1u) == 0) {
         *reinterpret_cast<uint8_t *>(0x00A34520u) = static_cast<uint8_t>(guard | 1u);
         S4R_BlockPool_InitWrapper4036E0(&util::TSparseMapU8::Nodes(), 0x10, 0u);
-        ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(0x004036C0u));
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
     }
     uint32_t slot = *reinterpret_cast<const uint32_t *>(0x00A34550u);
     if (slot == 0) {
@@ -243,7 +244,7 @@ IBuildingRole *CTradingBuildingRole::ScalarDeleting(unsigned flags)
 {
     ReleaseOwnedBlocks();
     if ((flags & 1u) != 0)
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+        msvc6::OperatorDelete(this);
     return this;
 }
 
@@ -444,7 +445,7 @@ void FreeIconNodeTrading(util::TSparseMapU8::Node *node)
         /* BlockPool::Init with the block size 12, perChunk 0x10, debug 0 */
         util::TSparseMapU8::Nodes().Init(12u, 0x10, 0);
         /* 0x5B0204 (cdecl atexit) with the pool's dtor 0x4036C0 */
-        ((int (CC_CDECL *)(void *))0x005B0204)(reinterpret_cast<void *>(0x004036C0));
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0));
     }
     util::TSparseMapU8::Nodes().FreeBlock(node);
 }
@@ -1827,10 +1828,10 @@ void CTradingBuildingRole::UpdateShortfallForIndex(uint32_t index)
    object's kind before its null test, so a nonzero cell word of a missing object faults, as in the original. */
 bool CTradingBuildingRole::CellHoldsDonkey(game::simulation::CBuilding *building)
 {
-    const uint32_t width = static_cast<uint32_t>(GAME_VAR(int32_t, 0x006829A8));
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint32_t cell = static_cast<uint32_t>(building->point4C >> 16) * width
                           + (static_cast<uint32_t>(building->point4C) & 0xFFFFu);
-    const uint16_t word = GAME_VAR(uint16_t *, 0x00681E08)[cell];
+    const uint16_t word = game::map::Landscape::Get().CellWords()[cell];
     if (word == 0)
         return false;
     game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[word];
@@ -2381,14 +2382,14 @@ void CTradingBuildingRole::ReleaseOwnedBlocks()
     if (list2AC != nullptr) {
         /* 0x4B1180 (CInternationalTrader::SetVtableOnly, thiscall, no arguments; rebuilt) on the block, then the block is freed */
         reinterpret_cast<game::trade::CInternationalTrader *>(list2AC)->SetVtableOnly();
-        ((void (CC_CDECL *)(void *))0x005AFEF6)(list2AC);
+        msvc6::OperatorDelete(list2AC);
         list2AC = nullptr;
     }
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(entries2A0);
+    msvc6::OperatorDelete(entries2A0);
     entries2A0 = nullptr;
     entries2A4 = nullptr;
     *reinterpret_cast<uint32_t *>(pad2A8) = 0;
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(pileIds);
+    msvc6::OperatorDelete(pileIds);
     pileIds = nullptr;
     pileEnd = nullptr;
     *reinterpret_cast<uint32_t *>(pad26C) = 0;
@@ -2757,7 +2758,7 @@ int32_t game::roles::buildings::CTradingBuildingRole::SumMatchedPileSlot10(game:
         }
     }
     /* 0x5AFEF6: operator delete (cdecl, one argument: the block's begin; called even when it is null) */
-    ((void (CC_CDECL *)(void *))0x005AFEF6u)(begin);
+    msvc6::OperatorDelete(begin);
     return static_cast<int32_t>(acc);
 }
 
@@ -2919,7 +2920,7 @@ static uint32_t BuildingTableValue(uint32_t player, uint32_t word, uint32_t mode
    (flag set) or 0x25A, with the lParam 0x794660. */
 void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    GAME_VAR(game::info::CInfoRecord, 0x00794660).Reset();
+    static_cast<game::info::CInfoRecord &>(game::info::CPortInfo::Instance()).Reset();
     game::roles::buildings::CTradingBuildingRole::StatKind() = 5;
     game::roles::buildings::CTradingBuildingRole::StatRace() = static_cast<uint8_t>(object->Race());
 

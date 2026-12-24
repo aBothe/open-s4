@@ -29,6 +29,7 @@
 #include "game/states/lobby/CMapEntry.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "game/states/CStateMainMenu.hpp"
+#include "msvc6_crt.h"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;
@@ -45,11 +46,6 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_SETTINGS_SIZE    0x4C4       /* CGameSettings object size */
 #define MS_LIST_SLOTS       1000        /* the list at 0x7B778C: 1000 pointers */
 #define MS_SCAN_MAPS        ((int (CC_THISCALL *)(void *))0x004D1DF0) /* the scanner (original, not rebuilt): fills the list */
-#define MS_MBSTOWCS         ((size_t (CC_CDECL *)(wchar_t *, const char *, size_t))IAT_PTR(0x005C1730))
-#define MS_WCSCMP           ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
-#define MS_WCSCPY           ((wchar_t *(CC_CDECL *)(wchar_t *, const wchar_t *))IAT_PTR(0x005C1698))
-#define MS_SWPRINTF         ((int (CC_CDECL *)(wchar_t *, const wchar_t *, ...))IAT_PTR(0x005C177C))
-#define MS_WCSLEN           ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
 
 
 namespace game::states::lobby {
@@ -131,16 +127,16 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     /* the wide name: the text 0x315 is converted; "dummy" is replaced by the format "%s's Game"; the format is
      * filled with the player's name and the result is the wide name */
     wchar_t text[0x200];
-    MS_MBSTOWCS(text, resources::CTextManager::Current()->GetText(MS_TEXT_ID), 0x200);
-    if (MS_WCSCMP(text, MS_TEXT_DUMMY) == 0)
-        MS_WCSCPY(text, MS_TEXT_FORMAT);
+    crt_mbstowcs(text, resources::CTextManager::Current()->GetText(MS_TEXT_ID), 0x200);
+    if (crt_wcscmp(text, MS_TEXT_DUMMY) == 0)
+        crt_wcscpy(text, MS_TEXT_FORMAT);
 
     msvc6::MsvcWString player; /* a copy of the player's name (the original does not free this copy) */
     ::config::CConfigManager::CopyPlayerName(&player);
     wchar_t out[0x200];
-    MS_SWPRINTF(out, text, player.CStr());
+    crt_swprintf(out, text, player.CStr());
     /* the wide game name: the format with the player's name */
-    ::game::states::addons::CStateMDRandomMapParameters::GameName().Assign(out, (unsigned)MS_WCSLEN(out));
+    ::game::states::addons::CStateMDRandomMapParameters::GameName().Assign(out, (unsigned)crt_wcslen(out));
 
     MS_SCAN_MAPS(this);
 }

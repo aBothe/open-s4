@@ -20,20 +20,23 @@
  * ScriptLuaCommands.cpp - the Lua commands listed above (ScriptLuaCommands.hpp).
  */
 #include "s4.h"
+#include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCommands.hpp"
 
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/simulation/CSettlers.hpp"
+#include "game/ai/CAIMain.hpp"
 
-#define lua_getparam   ((int (CC_CDECL *)(int))0x005A35A0)
-#define lua_tonumber   ((double (CC_CDECL *)(int))0x005A3A50)
-#define lua_pushnumber ((void (CC_CDECL *)(double))0x005A3C00)
+#define lua_getparam   lua::GetParam
+#define lua_tonumber   lua::ToNumber
+#define lua_pushnumber lua::PushNumber
 
 /* the globals and tables these commands read */
 #define OBJECT_TABLE            ((void *const *)0x00738A4C)
@@ -41,8 +44,6 @@
 #define SCRIPT_COUNT_GLOBAL     0x007D207Cu /* a count the id arguments of 0x4826D0 must stay below (not named yet) */
 #define EVENT_MANAGER_GLOBAL    0x00A32A28u
 #define GFX_ENGINE_GLOBAL       0x00A32A08u
-#define GFX_SHOW_CACHE_PAGE_IAT 0x005C121Cu
-#define AI_OBJECT_GLOBAL        0x0065F01Cu
 #define DIALOG_OBJECT_GLOBAL    0x0066063Cu
 #define BUILDING_LISTS_OBJECT   0x006E4F80u
 #define SENDER_OFFSET           0x24u
@@ -156,7 +157,7 @@ game::buildings::CBuildingLists *BuildingLists()
 void AIPlayerCommand(int player)
 {
     if (player >= 1 && player <= 8) {
-        void *ai = GAME_VAR(void *, AI_OBJECT_GLOBAL);
+        void *ai = game::ai::CAIMain::Current();
         ((ObjectSlot8Fn)VirtualAt(ai, SLOT_8))(ai, player);
     }
 }
@@ -242,8 +243,8 @@ void CC_CDECL S4R_LuaCommand_482C50(void)
         return;
     const int a2 = ArgInt(holder, 2);
     const int a1 = ArgInt(holder, 1);
-    void *engine = GAME_VAR(void *, GFX_ENGINE_GLOBAL);
-    (*reinterpret_cast<void (CC_STDCALL **)(void *, int, int)>(static_cast<uintptr_t>(GFX_SHOW_CACHE_PAGE_IAT)))(engine, a1, a2);
+    ::engine::IGfxEngine *const gfx = ::engine::IGfxEngine::Current();
+    gfx->ShowCachePage(a1, a2);
 }
 
 /* 0x482CE0 (cdecl; ret 0) */

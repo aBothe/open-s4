@@ -252,7 +252,7 @@ void CAISectorAI::ResolvePosition()
         return;
     }
 
-    const uint32_t stride = static_cast<uint32_t>(GAME_VAR(int32_t, 0x007D8948));
+    const uint32_t stride = static_cast<uint32_t>(game::map::CellStride());
     const uint32_t startCell = startY * stride + startX;
     if (S4R_AIMapCell_FlagBit0(startCell) == 0) {
         posX = startX;

@@ -18,7 +18,7 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
     const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
     uint32_t i = 0;
     do {
-        const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8u);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         const int32_t dx = ring[4u * i];
         const int32_t dy = ring[4u * i + 1u];
         const uint32_t nx = x + static_cast<uint32_t>(dx);

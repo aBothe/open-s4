@@ -2,6 +2,8 @@
 #include "s4.h"
 #include "game/CCDDrive.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_msvcp.h"
 
 #define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904)
 #define S4R_CCDDRIVE_NAME_COUNT 8
@@ -104,7 +106,6 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 }
 
 /* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
-#define MSVCP60_StrCopy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the two empty strings of the original: the default name (0x6829C4) and the directory between drive and name (0x5DA928) */
 #define S4R_CCDDRIVE_SUBDIR       ((const char *)0x005DA928)
 
@@ -135,7 +136,7 @@ static void StoreFoundPath(msvc6::MsvcString *out, const char *src, unsigned n)
         }
     }
     if (copyNow) {
-        MSVCP60_StrCopy(out, n);
+        msvcp_string_copy_buffer(out, n);
     } else {
         if (n == 0) {
             MSVCP60_Tidy(out, true);
@@ -143,7 +144,7 @@ static void StoreFoundPath(msvc6::MsvcString *out, const char *src, unsigned n)
         }
         if (out->res > 0x1F || out->res < n) {
             MSVCP60_Tidy(out, true);
-            MSVCP60_StrCopy(out, n);
+            msvcp_string_copy_buffer(out, n);
         }
     }
     __builtin_memcpy(out->ptr, src, n);

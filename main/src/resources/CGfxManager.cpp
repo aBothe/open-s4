@@ -43,6 +43,9 @@
 #include "resources/CGfxManager.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
+#include "BBSupportImports.h"
+#include "msvc6_crt.h"
+#include "msvc6_msvcp.h"
 
 using io::CFileEx;
 using resources::CGfxManager;
@@ -55,20 +58,8 @@ using msvc6::MsvcString;
 #define GFXMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\GfxManager.cpp"
 #define VTBL_CGfxManager ((const void *)0x00604B0C)
 
-/* GfxEngine (IGfxEngine members, __stdcall with `this` first) */
-#define Gfx_Use4444Palettes      ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11B0))
-#define Gfx_IsGuiMode            ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11E0))
-#define Gfx_GetCurrentZoomFactor ((float (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11AC))
-#define Gfx_PutAccessoryIcon     ((bool (CC_STDCALL *)(IGfxEngine *, int, void *, void *))IAT_PTR(0x005C1184))
-#define Gfx_PutLandscapeObject   ((bool (CC_STDCALL *)(IGfxEngine *, int, void *, void *))IAT_PTR(0x005C1180))
-typedef void(CC_STDCALL *GfxSetIndexProc)(IGfxEngine *, int first, int count);
-#define Gfx_SetIndex(iat)        ((GfxSetIndexProc)IAT_PTR(iat))
-#define BBSupportDbgReport       ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
 
 /* MSVCP60 std::string members not in msvc6.h */
-#define MSVCP60_SubCtor   ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned, const void *))IAT_PTR(0x005C1470))
-#define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
-#define MSVCP60_Erase     ((MsvcString * (CC_THISCALL *)(MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1544))
 
 
 static inline uintptr_t *P(uintptr_t v) { return (uintptr_t *)v; }
@@ -123,14 +114,14 @@ static MsvcString CopyString(const MsvcString &s)
 {
     MsvcString copy;
     char       alloc = 0;
-    MSVCP60_SubCtor(&copy, &s, 0, (unsigned)-1, &alloc);
+    msvcp_string_substr_ctor(&copy, &s, 0, (unsigned)-1, &alloc);
     return copy;
 }
 
 /* s.erase(0, npos); ~s (as the original ends the life of its strings) */
 static void EraseAndFree(MsvcString *s)
 {
-    MSVCP60_Erase(s, 0, MSVCP60_npos);
+    msvcp_string_erase(s, 0, MSVCP60_npos);
     s->Free();
 }
 
@@ -162,7 +153,7 @@ static void ShowFileError(CGfxManager *self, const char *intro, const MsvcString
     self->m_error.Assign(intro);
     MsvcString tail;
     S4R_GfxConcat(&tail, &name, "\"!");
-    MSVCP60_AppendStr(&self->m_error, &tail, 0, MSVCP60_npos);
+    msvcp_string_append_substr(&self->m_error, &tail, 0, MSVCP60_npos);
     EraseAndFree(&tail);
     self->ShowError(CopyString(self->m_error));
 }
@@ -222,7 +213,7 @@ bool CGfxManager::Init()
     EnableGfxFile(5, 3, true, 0x55); /* landscape objects */
     EnableGfxFile(7, 6, true, 0x1A); /* accessory icons */
     EnableGfxFile(8, 5, true, 0xD);  /* animals */
-    if (Gfx_Use4444Palettes(engine::IGfxEngine::Current())) {
+    if (engine::IGfxEngine::Current()->Use4444Palettes()) {
         EnableGfxFile(4, 7, true, 0x21);
         if (m_addOn || m_missionCD)
             EnableGfxFile(0x24, 7, true, 0xC);
@@ -400,7 +391,7 @@ bool CGfxManager::LoadPalette(int file, int version, bool gui)
     char       path[260];
     MsvcString name;
     name.InitEmpty();
-    if ((!Gfx_IsGuiMode(engine::IGfxEngine::Current()) || file != 1) && Gfx_Use4444Palettes(engine::IGfxEngine::Current())) {
+    if ((!engine::IGfxEngine::Current()->IsGuiMode() || file != 1) && engine::IGfxEngine::Current()->Use4444Palettes()) {
         crt_sprintf(path, "%s\\%d.p24", m_path.CStr(), file);
         MsvcString tmp;
         tmp.Init(path);
@@ -624,7 +615,7 @@ CFileEx *CGfxManager::MapFile(MsvcString name, int version)
 bool CGfxManager::PutAccessoryIcons()
 {
     for (int i = 0; i < 96; i++)
-        Gfx_PutAccessoryIcon(engine::IGfxEngine::Current(), i, (void *)gil[7].data[5 + i], (void *)paletteIndex[7][5 + i]);
+        engine::IGfxEngine::Current()->PutAccessoryIcon(i, (void *)gil[7].data[5 + i], (void *)paletteIndex[7][5 + i]);
     return true;
 }
 
@@ -642,15 +633,12 @@ bool CGfxManager::PutLandscapeObjects()
                                         0x214, 0x205, 0x206, 0x207, 0x208,
                                         0x208, /* bug of the original kept: 0x209 meant */
                                         0x20A, 0x20B};
-    static const uintptr_t kSetIndex[16] = {0x005C112C, 0x005C110C, 0x005C1108, 0x005C1104, 0x005C1128, 0x005C1124,
-                                            0x005C10FC, 0x005C1100, 0x005C1110, 0x005C1114, 0x005C1118, 0x005C111C,
-                                            0x005C1120, 0x005C1170, 0x005C1174, 0x005C1178};
     int index = 0x1000;
     for (int w = 0; w < 16; w++) {
-        Gfx_SetIndex(kSetIndex[w])(engine::IGfxEngine::Current(), index, S4R_GfxObjectFrames(this, kWaves[w]));
+        engine::IGfxEngine::Current()->SetIndexWave(w + 1, index, S4R_GfxObjectFrames(this, kWaves[w]));
         index += S4R_GfxObjectFrames(this, kWaves[w]);
     }
-    Gfx_SetIndex(0x005C117C)(engine::IGfxEngine::Current(), index, S4R_GfxObjectFrames(this, 0x215)); /* SetIndexBorderstone */
+    engine::IGfxEngine::Current()->SetIndexBorderstone(index, S4R_GfxObjectFrames(this, 0x215));
     S4R_GfxObjectFrames(this, 0x215);
 
     static const unsigned kObjects[17] = {0x20D, 0x20C, 0x211, 0x210, 0x20F, 0x20E, 0x212, 0x213, 0x214,
@@ -661,7 +649,7 @@ bool CGfxManager::PutLandscapeObjects()
         unsigned n = S4R_GfxObjectFrames(this, kObjects[k]);
         for (unsigned i = 0; i < n; i++) {
             S4R_GfxGetObjectImage(this, &img, kObjects[k], i, 1);
-            Gfx_PutLandscapeObject(engine::IGfxEngine::Current(), id++, (void *)img.image, (void *)img.palette);
+            engine::IGfxEngine::Current()->PutLandscapeObject(id++, (void *)img.image, (void *)img.palette);
         }
     }
     unsigned stones = S4R_GfxObjectFrames(this, 0x215);
@@ -669,7 +657,7 @@ bool CGfxManager::PutLandscapeObjects()
         BBSupportTracePrintF(2, "GfxManager.cpp: Number of boundary stones != 8 !!!!");
     for (int i = id; (unsigned)i < stones + id; i++) {
         S4R_GfxGetObjectImage(this, &img, 0x215, i - id, 1);
-        Gfx_PutLandscapeObject(engine::IGfxEngine::Current(), i, (void *)img.image, (void *)img.palette);
+        engine::IGfxEngine::Current()->PutLandscapeObject(i, (void *)img.image, (void *)img.palette);
     }
     return true;
 }
@@ -1094,8 +1082,8 @@ void CC_THISCALL S4R_GfxGetIconImage(CGfxManager *self, uintptr_t *out, unsigned
 static int ResourceFile(unsigned id)
 {
     if (id < 100)
-        return Gfx_Use4444Palettes(engine::IGfxEngine::Current()) ? 4 : 6;
-    return Gfx_Use4444Palettes(engine::IGfxEngine::Current()) ? 0x24 : 0x25;
+        return engine::IGfxEngine::Current()->Use4444Palettes() ? 4 : 6;
+    return engine::IGfxEngine::Current()->Use4444Palettes() ? 0x24 : 0x25;
 }
 
 /* 0x586810 */
@@ -1150,7 +1138,7 @@ void CC_THISCALL S4R_GfxGetImageRect(CGfxManager *self, int *out, int kind, int 
         break;
     }
     /* x87 multiplies in extended precision; a float * float product is exact as a double */
-    double z = Gfx_GetCurrentZoomFactor(engine::IGfxEngine::Current());
+    double z = engine::IGfxEngine::Current()->GetCurrentZoomFactor();
     out[1]   = (int)(z * f[3]);
     out[0]   = (int)(z * f[2]);
     out[2]   = (int)(z * f[1]);

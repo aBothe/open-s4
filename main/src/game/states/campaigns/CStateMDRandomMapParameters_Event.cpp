@@ -27,6 +27,7 @@
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
+#include "msvc6_crt.h"
 
 using ::game::StateList;
 using ::game::states::addons::CStateMDRandomMapParameters;
@@ -56,7 +57,7 @@ using msvc6::MsvcWString;
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
-#define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
+#define ADDR_STATE_INSERT        0x004C0200   /* node creation of the queue (ECX not read; two stack arguments, ret 8; returns the node) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
@@ -67,7 +68,6 @@ using msvc6::MsvcWString;
 
 /* the typed cast helpers */
 wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n); /* the hook entry of 0x4C1EB0 (game/savegame/SaveLoader.cpp) */
-#define ORIG_ADDR(type, addr)    ((type)(uintptr_t)(addr))
 
 static game::CGameSettings *Settings() { return ::game::CGameSettings::Current(); }
 static CStateMDRandomMapParameters::State &Block() { return CStateMDRandomMapParameters::Block(); }
@@ -107,7 +107,8 @@ static void QueueStateBoundary(GameStateFactory factory, int param)
 {
     StateNode *head = StateHead();
     GameState state = {factory, param};
-    StateNode *node = ORIG_ADDR(StateNode *(CC_THISCALL *)(StateList *, StateNode *, StateNode *), ADDR_STATE_INSERT)(
+    using NodeNew = StateNode *(CC_THISCALL *)(StateList *, StateNode *, StateNode *);
+    StateNode *node = reinterpret_cast<NodeNew>(static_cast<uintptr_t>(ADDR_STATE_INSERT))(
         &::game::StateList::Instance(), head, head->prev);
     head->prev = node;
     node->prev->next = node;

@@ -231,7 +231,7 @@ CEntityTask *CEntityTask::Read(msvc6::IStream &stream)
     if (version != 1u) {
         uint32_t exc = 0;
         S4R_CS4InvalidMapException_SetVtableOnlyReturnThis(reinterpret_cast<CS4InvalidMapException *>(&exc));
-        ((void(CC_STDCALL *)(void *, const void *))0x005B0280u)(&exc, reinterpret_cast<const void *>(0x0060C650u));
+        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C650u));
     }
     short raw = 0;
     stream >> &raw;

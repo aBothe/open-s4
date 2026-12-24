@@ -10,7 +10,7 @@
    zeroed. */
 void CStdCargoCounter::Reset()
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(buffer);
+    msvc6::OperatorDelete(buffer);
     buffer = nullptr;
     count8 = 0;
     countC = 0;

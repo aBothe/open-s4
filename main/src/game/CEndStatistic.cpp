@@ -20,6 +20,7 @@
  * original; they call the constructor and destructor rebuilt here.
  */
 #include "s4.h"
+#include "msvc6_msvcp.h"
 #include "msvc6_ehvec.h"
 #include "game/CEndStatistic.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -40,8 +41,6 @@ static_assert(offsetof(CEndStatistic, race) == 0x9B20, "CEndStatistic layout");
 static_assert(offsetof(CEndStatistic, team) == 0x9B68, "CEndStatistic layout");
 
 /* __vec_ctor / __vec_dtor of the game's CRT (stdcall, they pop their arguments) */
-#define IAT_WString_ctor IAT_PTR(0x005C139C) /* std::wstring default constructor */
-#define IAT_WString_dtor IAT_PTR(0x005C1410)
 
 
 /* ------------------------------------------------------------------------ */
@@ -92,7 +91,7 @@ CEndStatistic *CEndStatistic::Construct()
     mapName.ptr       = NULL;
     mapName.len       = 0;
     mapName.res       = 0;
-    S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, reinterpret_cast<void (CC_THISCALL *)(void *)>(IAT_WString_ctor), reinterpret_cast<void (CC_THISCALL *)(void *)>(IAT_WString_dtor));
+    S4R_EhVectorConstructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_ctor, msvcp_wstring_dtor);
     vtable = (const void *)0x005D70BC;
     Clear();
     return this;
@@ -101,7 +100,7 @@ CEndStatistic *CEndStatistic::Construct()
 /* 0x4A4080 */
 void CEndStatistic::Destruct()
 {
-    S4R_EhVectorDestructorIterator(names, sizeof(msvc6::MsvcWString), 9, reinterpret_cast<void (CC_THISCALL *)(void *)>(IAT_WString_dtor));
+    S4R_EhVectorDestructorIterator(names, sizeof(msvc6::MsvcWString), 9, msvcp_wstring_dtor);
     MSVCP60_Tidy(&mapName, true);
     mapName.ptr = NULL;
     mapName.len = 0;

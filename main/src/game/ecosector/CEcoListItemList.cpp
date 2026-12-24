@@ -66,7 +66,7 @@ void CEcoListItemList::Insert(CEcoListItem *pos, uint32_t count, const CEcoListI
     /* not enough capacity: new storage of size + max(size, count) elements */
     const uint32_t size = ElementsBetween(begin, end);
     const uint32_t newSize = size + (size > count ? size : count);
-    CEcoListItem *storage = reinterpret_cast<CEcoListItem *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(newSize * sizeof(CEcoListItem)));
+    CEcoListItem *storage = reinterpret_cast<CEcoListItem *>(msvc6::OperatorNew(newSize * sizeof(CEcoListItem)));
 
     CEcoListItem *out = storage;
     for (CEcoListItem *from = begin; from != pos; ++from, ++out)
@@ -78,7 +78,7 @@ void CEcoListItemList::Insert(CEcoListItem *pos, uint32_t count, const CEcoListI
 
     for (CEcoListItem *from = begin; from != end; ++from)
         from->ReleaseVectors();
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
 
     begin = storage;
     end = out;
@@ -94,7 +94,7 @@ void CEcoListItemList::ReleaseStorage()
     const uintptr_t last = reinterpret_cast<uintptr_t>(end);
     for (uintptr_t item = reinterpret_cast<uintptr_t>(begin); item != last; item += kItemSize)
         reinterpret_cast<CEcoListItem *>(item)->ReleaseVectors();
-    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(begin);
+    msvc6::OperatorDelete(begin);
     begin = nullptr;
     end = nullptr;
     storageEnd = nullptr;
