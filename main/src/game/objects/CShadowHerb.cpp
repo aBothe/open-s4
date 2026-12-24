@@ -15,12 +15,11 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 #define SHADOWHERB_VTBL       ((void *)0x005C2BA8)            /* CShadowHerb */
-#define SHADOWHERB_CLASS_WORD  GAME_VAR(int, 0x00626CA0)       /* the dword returned by slot 0 */
 
 /* 0x4121B0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CShadowHerb::ClassWord()
 {
-    return SHADOWHERB_CLASS_WORD;
+    return ClassWordValue();
 }
 
 /* 0x4121E0 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */

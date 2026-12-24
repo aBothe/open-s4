@@ -13,6 +13,10 @@ class CMemStream;
 
 class CGroupMgr {
 public:
+    /* 0x62C8DC: the pointer to the group manager (statically 0x733B00, the object that gets the vtable 0x5CC298). Other
+       code calls its slots with an object id and saves it as the GROUPS chunk. */
+    static CGroupMgr *Current() { return GAME_VAR(CGroupMgr *, 0x0062C8DC); }
+
     /* the entry table index for (a, b): 11 * a + b */
     static uint32_t EntryIndex(uint32_t a, uint32_t b) { return 11u * a + b; }
 

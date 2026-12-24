@@ -39,7 +39,7 @@
 #include "s4.h"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
-#include "game/savegame/SaveGroups.hpp"
+#include "game/CGroupMgr.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -113,7 +113,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
     w.WriteObject(0x85, 0, &game::statistics::CStatistic::Instance(), "STATISTIC1", 0);
     w.WriteObject(0x89, 0, &game::statistics::CStatisticArchive::Instance(), "STATISTIC2", 0);
-    w.WriteObject(0x86, 0, game::savegame::SaveGroups::Current(), "GROUPS", 0);
+    w.WriteObject(0x86, 0, ::CGroupMgr::Current(), "GROUPS", 0);
     reinterpret_cast<game::trade::CInternationalTrader *>(l->traders)->Construct();
     l->tradersAlive = true;
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);

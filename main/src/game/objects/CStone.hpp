@@ -19,6 +19,8 @@ class CStone : public ObjectBase {
 public:
     /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CC4 */
     int ClassWord();
+    /* 0x626CC4 (dword): the value ClassWord() returns (the class word of slot 0) */
+    static int &StoredClassWord() { return GAME_VAR(int, 0x00626CC4); }
     /* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CStone *ScalarDeleting(unsigned flags);

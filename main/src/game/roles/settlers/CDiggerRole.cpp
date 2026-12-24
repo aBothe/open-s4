@@ -38,7 +38,6 @@ using game::simulation::CObjectList;
 #define DIGGER_GOAL_WORD_OBJECT   0x44  /* the word of the goal lookup of an object goal (HandleEvent) */
 #define DIGGER_GOAL_WORD_CELL     0xA1  /* the word of the goal lookup of the cell goal (LogicUpdate state 24) */
 
-#define DIGGER_CELL_TABLE ((uint8_t *)0x006E803D)       /* the cell table of the search: index = the step of the walk */
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
@@ -266,7 +265,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
            32 per column of the walk and the two cell rows (the arithmetic of the original, kept as it is) */
         int rows = static_cast<game::roles::buildings::CBuildingSiteRole *>(manager)->gridSlot + kind * 30;
         int index = rows * 1025 + (x2 - x1) * 32 + y2 - y1;
-        Word2C() = DIGGER_CELL_TABLE[index];
+        Word2C() = CDiggerRole::CellTable()[index];
         if (LevelSiteCell(settler)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(duration);

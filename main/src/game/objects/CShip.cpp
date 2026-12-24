@@ -18,6 +18,7 @@
 #include "game/movement/ship/CShipSearch.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/movement/WalkRegistry.hpp"
 #include "game/objects/DrawRecord.hpp"
@@ -268,7 +269,6 @@ void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self)
 }
 
 /* the global bool 0x731EF4, the same byte CVehicle reads after its events (VEHICLE_GLOBAL_WRITE_BOOL in CVehicle.cpp) */
-#define SHIP_EVENT_FLAG GAME_VAR(uint8_t, 0x00731EF4)
 
 /* 0x46A8F0 (slot 27): see CShip.hpp. Event 0xD passes (data1, data2, data0); event 0x11 of type 0xD passes (x, y, data0). */
 void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
@@ -276,14 +276,14 @@ void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
     if (ev->event == 0xD) {
         const uint8_t r = QueueWalkTasks(static_cast<uint32_t>(ev->data1), static_cast<uint32_t>(ev->data2),
                                             static_cast<uint32_t>(ev->data0));
-        SHIP_EVENT_FLAG |= r;
+        EventFlag() |= r;
         return;
     }
     if (ev->event == 0x11 && ev->type == 0xD) {
         const uint32_t x = static_cast<uint32_t>(ev->data1) & 0xFFFFu;
         const uint32_t y = static_cast<uint32_t>(ev->data1 >> 16); /* sar: the high word is signed */
         const uint8_t r = QueueWalkTasks(x, y, static_cast<uint32_t>(ev->data0));
-        SHIP_EVENT_FLAG |= r;
+        EventFlag() |= r;
     }
 }
 
@@ -295,7 +295,6 @@ void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game
 
 /* the map width in cells (the row stride of the cell index) and the cell's id table (one word per cell, indexed y * width + x) */
 /* the six packed steps (y << 16 | x) of the directions, read by MoveToNeighbour */
-#define SHIP_STEP_TABLE ((int32_t *)0x005F7FC8)
 
 /* 0x467BC0 (slot 49): see CShip.hpp. The index and the id word are taken before the registration, as the original does. */
 void game::simulation::CShip::RegisterCellAndSetId(uint32_t pos)
@@ -342,7 +341,7 @@ void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
     }
     const game::map::MapPosition oldPos = pos;
     const unsigned oldCell = this->CellIndex();
-    const int32_t target = SHIP_STEP_TABLE[dir] + static_cast<int32_t>(static_cast<int>(oldPos));
+    const int32_t target = game::movement::WalkTables::GoalSteps()[dir] + static_cast<int32_t>(static_cast<int>(oldPos));
     const unsigned newCell = static_cast<unsigned>(((target >> 16) * game::map::Landscape::Get().Size()) + (target & 0xFFFF));
 
     game::movement::CWalking *w = walker;

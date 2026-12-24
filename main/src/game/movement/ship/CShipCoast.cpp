@@ -23,8 +23,6 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define COAST_RING   ((const int *)0x00681E58)    /* 271 neighbour offsets (dwords) */
-#define COAST_LIMIT  (*(int *)0x006829AC)         /* the cell count */
 
 void CShipCoast::Recompute(game::map::MapPosition pos)
 {
@@ -38,8 +36,8 @@ void CShipCoast::Recompute(game::map::MapPosition pos)
     CShipRegistryLeaves::CollectAround(local, pos);
     words[c] &= 0xF7FF;
     for (int k = 0; k < 271; k++) {
-        int n = COAST_RING[k] + c;
-        if ((unsigned)n >= (unsigned)COAST_LIMIT)
+        int n = WalkTables::RingOffsets()[k] + c;
+        if ((unsigned)n >= (unsigned)WalkTables::CellLimit())
             continue;
         uint32_t w = words[n];
         if (w < 0xC000)

@@ -64,7 +64,6 @@ struct __attribute__((packed)) PackedU16 { uint16_t v; };
 #define HDR_U16(s, off) (((const PackedU16 *)((s) + (off)))->v)
 #define HDR_U8(s, off)  (*(const uint8_t *)((s) + (off)))
 
-#define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
 
 /* 0x4c1eb0 (cdecl, three arguments; ret 0): copy n wide characters (no terminator); returns dst, which the original leaves in eax */
 static wchar_t *CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
@@ -80,7 +79,7 @@ static __attribute__((noinline)) void ReadSettingsTry(CMapFile *f, const MsvcStr
     S4R_CMapFile_Open(f, path, 1, 0);
     BBSupportTracePrintF(1, "\tOpen map file\t\tok");
     game::CPlayerManager::ResetPlayers();
-    f->ReadChunk(0x8C, 0, G_SAVE_DATA, 0);
+    f->ReadChunk(0x8C, 0, game::CPlayerManager::SaveData(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
     game::CPlayerManager::Query(); /* the result is not used here */
     S4R_CMapFile_Close(f);

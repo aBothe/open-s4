@@ -31,7 +31,6 @@ namespace animals {
 
 #define LAND_ANIMAL_VTBL ((void *)0x005C3558)
 #define LAND_ANIMAL_VTBL_ANIMAL ((void *)0x005C2F90)     /* the CAnimal vtable: the object's type while its base is destroyed */
-#define LAND_CLASS_WORD GAME_VAR(int, 0x006276A0)         /* the dword returned by slot 0 (its meaning is not known) */
 #define LAND_BASE_DTOR(p) S4R_MovingEntity_Destruct(reinterpret_cast<game::simulation::MovingEntity *>(p)) /* MovingEntity's destructor, 0x479CD0 */
 
 /* 0x417F30 (thiscall, four arguments) */
@@ -151,7 +150,7 @@ CLandAnimal *CLandAnimal::ScalarDeleting(unsigned flags)
 /* 0x417FD0 (thiscall, no arguments; ret 0): virtual slot 0; the global dword at 0x6276A0 */
 int CLandAnimal::GetClassWord()
 {
-    return LAND_CLASS_WORD;
+    return ClassWordValue();
 }
 
 /* 0x419260 (thiscall, no arguments; ret 0): virtual slot 15; the size of the record (0x18) */

@@ -1649,7 +1649,7 @@ bool CInputProcessor::SelectGroup(const engine::CEvn_Event &event)
         return false;
     }
     const uint32_t player = LocalPlayerIndex();
-    void *obj = *reinterpret_cast<void *const *>(0x0062C8DCu);
+    void *obj = ::CGroupMgr::Current();
     void *const *vt = *reinterpret_cast<void *const *const *>(obj);
     /* slot 3 (vtable +0xC): the count, thiscall with (player, n) */
     const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, int32_t))vt[3])(obj, player, n);

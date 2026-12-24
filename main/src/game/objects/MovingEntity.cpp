@@ -17,6 +17,7 @@
 #include "game/simulation/CMapObjectMgr.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/CFerrySearch.hpp"
@@ -140,9 +141,7 @@ namespace {
 
 /* the tables of GoalValue: six encoded deltas (dy << 16 | dx) of the states 0..5 (the same table as the animals' move), and the
    cell offsets: 0x681E1C is read at 1..6 and 0x681E20 at 0..5 (the entry before 0x681E20 is 0x681E1C) */
-#define GOAL_DELTA_TABLE    ((const int32_t *)0x005F7FC8)
 #define GOAL_OFFSET_BEFORE  ((const int32_t *)0x00681E1C)
-#define GOAL_OFFSET_AFTER   ((const int32_t *)0x00681E20)
 
 
 /* the walker's virtual slot 5 (CellFlagClear: non-zero when the cell is free) and slot 6 (the cell's step); the original reads
@@ -171,14 +170,14 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t packed = static_cast<int32_t>(static_cast<int>(pos));
     const int32_t cell = (packed >> 16) * width + (packed & 0xFFFF);
-    const int32_t stepped = GOAL_DELTA_TABLE[state] + packed;
+    const int32_t stepped = game::movement::WalkTables::GoalSteps()[state] + packed;
     const int32_t steppedCell = (stepped >> 16) * width + (stepped & 0xFFFF);
 
     game::movement::CWalking *const w = walker;
     if (WalkerCellFree(w, steppedCell) && WalkerCellStep(w, steppedCell)) {
         /* the move: the cell words of the old and the new cell, the heading, the position, the registry */
         game::map::Landscape::Get().CellWords()[cell] = 0;
-        const int32_t targetCell = GOAL_OFFSET_AFTER[state] + cell;
+        const int32_t targetCell = game::movement::WalkTables::NearOffsets()[state] + cell;
         game::map::Landscape::Get().CellWords()[targetCell] = id;
         heading = static_cast<game::map::Heading>(static_cast<uint8_t>(state));
         pos = game::map::MapPosition(stepped);
@@ -197,7 +196,7 @@ uint32_t MovingEntity::GoalValue(uint32_t value)
         return value | 0x88u;
 
     const uint32_t secondIndex = state == 5u ? 0u : state + 1u;
-    const int32_t secondCell = cell + GOAL_OFFSET_AFTER[secondIndex];
+    const int32_t secondCell = cell + game::movement::WalkTables::NearOffsets()[secondIndex];
     if (WalkerCellFree(walker, secondCell))
         WalkerCellStep(walker, secondCell);
     return value | 0x88u;

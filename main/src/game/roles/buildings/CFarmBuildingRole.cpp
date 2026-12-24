@@ -11,6 +11,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "resources/CGfxManager.hpp"
@@ -27,7 +28,6 @@ using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
 
 /* game globals and original functions */
-#define FARM_FOOTPRINTS           ((uint8_t *)0x0068CFB0)                  /* the footprint table, 848-byte records (as CBarrackRole) */
 #define FARM_FOOTPRINT_SIZE       848u                                     /* the size of a footprint record */
 #define FARM_FOOTPRINT_KIND       83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
@@ -304,7 +304,7 @@ void CFarmBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
     uint32_t index = FARM_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
-    footprint = FARM_FOOTPRINTS + FARM_FOOTPRINT_SIZE * index;
+    footprint = BuildingFootprintTable::Records() + FARM_FOOTPRINT_SIZE * index;
 }
 
 void CFarmBuildingRole::Dump(msvc6::OStream &stream)

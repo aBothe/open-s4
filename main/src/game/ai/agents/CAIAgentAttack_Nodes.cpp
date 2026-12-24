@@ -232,7 +232,7 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(game::ai::taskforce::CAITaskF
     game::map::CellCoord at = {0, 0};
     if (!S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y)))
         return 0;
-    uint32_t mask = AI_SEARCH_MASK_TABLE[node->flags & 0xF];
+    uint32_t mask = game::ai::AIMaskTables::SearchMasks()[node->flags & 0xF];
     int32_t found[2] = {0, 0};
     if (S4R_AIMapCell_NearestSameCount_51DA40(found, static_cast<int32_t>(at.x), static_cast<int32_t>(at.y), AI_FIND_RANGE, mask))
         *out = found[0];

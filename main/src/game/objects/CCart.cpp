@@ -62,6 +62,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "msvc6_stream.h"
@@ -92,6 +93,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/simulation/NearestObject.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -463,7 +465,6 @@ void CCart::MoveTo(uint32_t packed)
 }
 
 /* 0x46E530 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
-#define CART_NEAR_OFFSETS ((const int32_t *)0x00681E20) /* the six neighbour offsets of a cell */
 void CCart::MarkCellAndNeighbours(uint32_t packed)
 {
     const int32_t width = game::map::Landscape::Get().Size();
@@ -472,7 +473,7 @@ void CCart::MarkCellAndNeighbours(uint32_t packed)
     const int32_t index = y * width + x;
     game::map::Landscape::Get().CellWords()[index] = static_cast<uint16_t>(id);
     for (int32_t k = 0; k < 6; ++k)
-        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
+        game::map::Landscape::Get().CellWords()[index + game::movement::WalkTables::NearOffsets()[k]] = static_cast<uint16_t>(k + 1);
 }
 
 /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
@@ -485,7 +486,7 @@ void CCart::ClearCellAndNeighbours(uint32_t packed)
     const int32_t index = y * width + x;
     game::map::Landscape::Get().CellWords()[index] = 0;
     for (int32_t k = 0; k < 6; ++k)
-        game::map::Landscape::Get().CellWords()[index + CART_NEAR_OFFSETS[k]] = 0;
+        game::map::Landscape::Get().CellWords()[index + game::movement::WalkTables::NearOffsets()[k]] = 0;
 }
 
 /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position (y << 16) + x of
@@ -592,7 +593,7 @@ void CCart::HandleObjectReached(uint32_t objectId)
     const uint8_t flag = this->QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
     *reinterpret_cast<uint8_t *>(0x00731EF4) = static_cast<uint8_t>(*reinterpret_cast<const uint8_t *>(0x00731EF4) | flag);
     reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
-    void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
+    void *const hub = ::CGroupMgr::Current();
     void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
     reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
     if (this->HasFlag(ObjectFlags::Selected)) {
@@ -1291,7 +1292,6 @@ bool CCart::ReleaseDirectDamage()
 
 /* the ring of the cart's cell: the signed (dx, dy) byte pairs at 0x66E6EC + 4i (dy after dx); the word 0x66E5CA (36) is the last
    index, so the ring has 37 offsets */
-#define CART_RING_OFFSETS ((const int8_t *)0x0066E6ECu)
 
 /* 0x4626F0 (thiscall, no arguments; returns bool in al; ret 0). See CCart.hpp. The cart's position and the tile of its cell are read
    once. The owner nibble of the cart (byte +0x20, high nibble) is read for each cell that has the sector. The count is compared
@@ -1305,8 +1305,8 @@ bool CCart::RingCellsReachLimit() const
     int32_t counted = 0;
     const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
     for (unsigned i = 0; i <= lastIndex; ++i) {
-        const int32_t nx = x + CART_RING_OFFSETS[4 * i];
-        const int32_t ny = y + CART_RING_OFFSETS[4 * i + 1];
+        const int32_t nx = x + game::movement::WalkTables::Spiral()[4 * i];
+        const int32_t ny = y + game::movement::WalkTables::Spiral()[4 * i + 1];
         /* unsigned compares: a negative coordinate is outside the map */
         if (static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width))
             continue;
@@ -1338,8 +1338,8 @@ void CCart::ClaimRingCells()
     const uint32_t sector = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector();
     const unsigned lastIndex = GAME_VAR(uint16_t, 0x0066E5CA);
     for (unsigned i = 0; i <= lastIndex; ++i) {
-        const int32_t nx = x + CART_RING_OFFSETS[4 * i];
-        const int32_t ny = y + CART_RING_OFFSETS[4 * i + 1];
+        const int32_t nx = x + game::movement::WalkTables::Spiral()[4 * i];
+        const int32_t ny = y + game::movement::WalkTables::Spiral()[4 * i + 1];
         if (static_cast<uint32_t>(ny) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(nx) >= static_cast<uint32_t>(width))
             continue;
         const uint32_t cellSector = game::map::CTiling::SectorOfCell(nx, ny);

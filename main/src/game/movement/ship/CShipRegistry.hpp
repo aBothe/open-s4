@@ -26,6 +26,18 @@ public:
     static void CleanUp();
     /* 0x526CA0 (cdecl, one argument; ret 0): CleanUp, Init with the array, ClearTable, sets 0xA094C0 */
     static void Begin(uint16_t *words);
+
+private:
+    /* the table B at 0x9F8CB4 (0x4200 dwords, cleared by ClearTable) */
+    static uint32_t *TableB() { return reinterpret_cast<uint32_t *>(0x009F8CB4); }
+    /* the flag at 0xA094B8: set by ClearTable, cleared by ClearFlagB8 */
+    static int &FlagB8() { return GAME_VAR(int, 0x00A094B8); }
+    /* the counter at 0xA094BC: IncCounter and DecCounter */
+    static int &Counter() { return GAME_VAR(int, 0x00A094BC); }
+    /* the flag at 0xA094C0: set by Begin, cleared by CleanUp */
+    static int &FlagC0() { return GAME_VAR(int, 0x00A094C0); }
+    /* the flag at 0xA094C4: set by Init, cleared by ResetWords */
+    static int &FlagC4() { return GAME_VAR(int, 0x00A094C4); }
 };
 
 }

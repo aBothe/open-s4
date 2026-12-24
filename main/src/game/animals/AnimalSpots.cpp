@@ -18,6 +18,7 @@
 #include "game/animals/AnimalSpots.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/CellKind.hpp"
+#include "game/animals/CellValueThresholds.hpp"
 
 using game::simulation::CObjectList;
 
@@ -106,9 +107,6 @@ bool IsAnimalTypeId(int id)
    tests 1..4 compare the value with three thresholds (0x805E38, 0x805E48, 0x805E70), 9 is a map object at 0x9A4698,
    12 looks at the 16x16 block of the cell for an animal object (type 0xB8..0xBC). Cells outside 0..63 are false. */
 
-#define THRESH_A       (*(int *)0x00805E38)
-#define THRESH_B       (*(int *)0x00805E48)
-#define THRESH_C       (*(int *)0x00805E70)
 
 static uint16_t CellValue(int idx) { return game::map::MapSector::Table()[idx].value; }
 static uint8_t CellFlags(int idx)  { return game::map::MapSector::Table()[idx].flags; }
@@ -120,13 +118,13 @@ bool MatchesCell(int test, int x, int y)
     int idx = y * 0x40 + x;
     switch (test) {
     case 1:
-        return CellValue(idx) < THRESH_B;
+        return CellValue(idx) < CellValueThresholds::ThreshB();
     case 2:
-        return CellValue(idx) < THRESH_C && THRESH_B <= (int)CellValue(idx);
+        return CellValue(idx) < CellValueThresholds::ThreshC() && CellValueThresholds::ThreshB() <= (int)CellValue(idx);
     case 3:
-        return CellValue(idx) < THRESH_A && THRESH_C <= (int)CellValue(idx);
+        return CellValue(idx) < CellValueThresholds::ThreshA() && CellValueThresholds::ThreshC() <= (int)CellValue(idx);
     case 4:
-        return THRESH_A <= (int)CellValue(idx);
+        return CellValueThresholds::ThreshA() <= (int)CellValue(idx);
     case 5:
         return (CellFlags(idx) & 0x40) != 0;
     case 6:

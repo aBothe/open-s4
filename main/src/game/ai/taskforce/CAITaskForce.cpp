@@ -269,12 +269,11 @@ void CAITaskForce::SetState(uint32_t v) {
 }
 
 /* 0x514760 (thiscall, one stack argument, ret 4): see the header. The list of a subtype is read from the table at 0x5F75C0. */
-#define AI_TF_SUBTYPE_LIST ((const int32_t *)0x005F75C0)
 
 void CAITaskForce::SetSubtype(int32_t newSubtype) {
     if (subtype == newSubtype)
         return;
-    if (AI_TF_SUBTYPE_LIST[newSubtype] != listIndex)
+    if (static_cast<int32_t>(game::ai::CAIMain::SquadTypeTable()[newSubtype]) != listIndex)
         return;
     if (owner != nullptr) {
         owner->subtypeCounts[subtype] -= 1;
@@ -988,7 +987,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CA
     uint8_t result[0x58];
     if (S4R_AStarTiling_FindPath(start, goal, result, flags) == 0)
         return false;
-    const uint32_t mask = AI_SEARCH_MASK_TABLE[flags & 0xFu];
+    const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[flags & 0xFu];
     int32_t count = *reinterpret_cast<const int32_t *>(result + 0xC);
     if (count <= 0)
         return false;

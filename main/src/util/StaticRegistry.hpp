@@ -19,6 +19,11 @@ struct RegistryHolder {
     uint8_t    built;     /* +0x00: 1 when the vector was allocated */
     uint8_t    pad[3];
     util::PtrVector *vec;       /* +0x04 */
+
+    /* the static at 0xA32CF8 (the holder of the registry, see S4R_RegistryHolder_Get) */
+    static RegistryHolder &Instance() { return GAME_VAR(RegistryHolder, 0x00A32CF8); }
+    /* the guard byte at 0xA32D00 of the static: bit 0 is set once the vector is created */
+    static uint8_t &Guard() { return GAME_VAR(uint8_t, 0x00A32D00); }
 };
 
 static_assert(sizeof(util::PtrVector) == 0x10, "util::PtrVector");

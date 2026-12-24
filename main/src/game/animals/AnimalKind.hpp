@@ -22,6 +22,11 @@ struct AnimalKind {
     int      sound;          /* +0x20 SOUND (-1 becomes 0) */
     uint8_t  soundInterval;  /* +0x24 SOUND_INTERVAL (a byte) */
     uint8_t  pad25[3];
+
+    /* the kind table at 0x68C9A0 (the kinds 0 to 17, see FindKind) */
+    static AnimalKind *Kinds() { return reinterpret_cast<AnimalKind *>(0x0068C9A0); }
+    /* the effect table at 0x68CC78 (the effects 0 to 7, see FindEffect) */
+    static AnimalKind *Effects() { return reinterpret_cast<AnimalKind *>(0x0068CC78); }
 };
 
 static_assert(sizeof(AnimalKind) == 0x28, "kind entry size");

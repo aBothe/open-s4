@@ -15,29 +15,23 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define REG_FLAG_B8   (*(int *)0x00A094B8)
-#define REG_COUNTER   (*(int *)0x00A094BC)
-#define REG_FLAG_C0   (*(int *)0x00A094C0)
-#define REG_FLAG_C4   (*(int *)0x00A094C4)
-#define REG_TABLE_B   ((uint32_t *)0x009F8CB4)
-
 /* 0x526550 (cdecl, no arguments; ret 0): clears the table B (0x4200 dwords) and sets the flag 0xA094B8 */
 void CShipRegistry::ClearTable()
 {
-    memset(REG_TABLE_B, 0, 0x4200 * sizeof(uint32_t));
-    REG_FLAG_B8 = 1;
+    memset(TableB(), 0, 0x4200 * sizeof(uint32_t));
+    FlagB8() = 1;
 }
 
 /* 0x526570 (cdecl, no arguments; ret 0): clears the flag 0xA094B8 */
 void CShipRegistry::ClearFlagB8()
 {
-    REG_FLAG_B8 = 0;
+    FlagB8() = 0;
 }
 
 /* 0x526AD0 (cdecl, no arguments; ret 0): clears the flag 0xA094C4 and the word array pointer */
 void CShipRegistry::ResetWords()
 {
-    REG_FLAG_C4 = 0;
+    FlagC4() = 0;
     game::map::Landscape::Get().ShipWords() = nullptr;
 }
 
@@ -47,29 +41,29 @@ void CShipRegistry::Init(uint16_t *words)
     ResetWords();
     game::map::Landscape::Get().ShipWords() = words;
     CShipCoastMap::Build();
-    REG_FLAG_C4 = 1;
+    FlagC4() = 1;
 }
 
 /* 0x526C80 (fastcall, the argument in ecx; returns it): increments the counter 0xA094BC */
 int CShipRegistry::IncCounter(int value)
 {
-    REG_COUNTER += 1;
+    Counter() += 1;
     return value;
 }
 
 /* 0x526C90 (cdecl, no arguments; ret 0): decrements the counter 0xA094BC */
 void CShipRegistry::DecCounter()
 {
-    REG_COUNTER -= 1;
+    Counter() -= 1;
 }
 
 /* 0x526CD0 (cdecl, no arguments; ret 0): when 0xA094C0 is set, clears 0xA094B8, resets the words and clears 0xA094C0 */
 void CShipRegistry::CleanUp()
 {
-    if (REG_FLAG_C0 != 0) {
+    if (FlagC0() != 0) {
         ClearFlagB8();
         ResetWords();
-        REG_FLAG_C0 = 0;
+        FlagC0() = 0;
     }
 }
 
@@ -79,7 +73,7 @@ void CShipRegistry::Begin(uint16_t *words)
     CleanUp();
     Init(words);
     ClearTable();
-    REG_FLAG_C0 = 1;
+    FlagC0() = 1;
 }
 
 }

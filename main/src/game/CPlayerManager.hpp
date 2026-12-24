@@ -32,6 +32,8 @@ class CPlayerManager {
 public:
     static const uint32_t kVtable = 0x005E8D00; /* stored at +0x00 of the object */
     static const uint32_t kInstance = 0x007D19AC; /* the global object (the store at 0x004F0E40 writes its vptr) */
+    /* 0x7D19AC: the 0x8C bytes of the player data that a save's PLAYERS chunk holds (the global object's address) */
+    static void *SaveData() { return reinterpret_cast<void *>(kInstance); }
 
     /* 0x004F0E40 (cdecl, no arguments; ret 0): stores the vptr at the global object, and nothing else */
     static void SetVtableOnly();

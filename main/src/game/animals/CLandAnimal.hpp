@@ -58,6 +58,8 @@ public:
     CLandAnimal *ScalarDeleting(unsigned flags);
     /* 0x417FD0 (thiscall, no arguments; ret 0): virtual slot 0; the dword at 0x6276A0 */
     int GetClassWord();
+    /* the dword that GetClassWord returns (the global at 0x6276A0; its meaning is not known) */
+    static int &ClassWordValue() { return GAME_VAR(int, 0x006276A0); }
     /* 0x419260 (thiscall, no arguments; ret 0): virtual slot 15; the record size, 0x18 */
     unsigned GetRecordSize();
     /* 0x419220 (thiscall, one argument, unused; ret 4): virtual slot 8; state 4 unless the state is 5 */

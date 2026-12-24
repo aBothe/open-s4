@@ -17,6 +17,8 @@ class CMushroom : public ObjectBase {
 public:
     /* 0x4114A0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C64 */
     int ClassWord();
+    /* the dword that ClassWord returns (the global at 0x626C64) */
+    static int &ClassWordValue() { return GAME_VAR(int, 0x00626C64); }
     /* 0x4114B0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CMushroom *ScalarDeleting(unsigned flags);

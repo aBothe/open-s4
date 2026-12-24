@@ -482,8 +482,6 @@ bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self)
 }
 
 /* 0x57FB00 (vtable slot 6), see CSimpleNet.hpp */
-#define S4R_SIMPLENET_FD_COUNT (*reinterpret_cast<uint32_t *>(0x00A32480))  /* fd_set.fd_count */
-#define S4R_SIMPLENET_FD_ITEMS (reinterpret_cast<uint32_t *>(0x00A32484))   /* fd_set.fd_array */
 #define S4R_WINSOCK_select ((int (CC_STDCALL *)(int, void *, void *, void *, void *))IAT_PTR(0x00A3244C))
 #define S4R_SIMPLENET_WSAGetLastError ((int (CC_STDCALL *)(void))IAT_PTR(0x00A31C20))
 #define S4R_MSVCRT_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
@@ -493,29 +491,29 @@ bool CSimpleNet::SelectSockets(int which)
     uint8_t *const self = reinterpret_cast<uint8_t *>(this);
     S4R_WINMM_timeGetTime();   /* called by the original, result unused */
 
-    S4R_SIMPLENET_FD_COUNT = 0;
+    FdCount() = 0;
     if (which == -1) {
         const int n = *reinterpret_cast<int *>(self + 0xE0);
         uint32_t *const list = reinterpret_cast<uint32_t *>(self + 0xE4);
         for (int i = 0; i < n; ++i) {
             const uint32_t socket = list[i];
             uint32_t k = 0;
-            while (k < S4R_SIMPLENET_FD_COUNT && S4R_SIMPLENET_FD_ITEMS[k] != socket) {
+            while (k < FdCount() && FdItems()[k] != socket) {
                 ++k;
             }
-            if (k == S4R_SIMPLENET_FD_COUNT && S4R_SIMPLENET_FD_COUNT < 0x40) {
-                S4R_SIMPLENET_FD_ITEMS[k] = socket;
-                S4R_SIMPLENET_FD_COUNT += 1;
+            if (k == FdCount() && FdCount() < 0x40) {
+                FdItems()[k] = socket;
+                FdCount() += 1;
             }
         }
     } else {
-        S4R_SIMPLENET_FD_ITEMS[0] = reinterpret_cast<uint32_t *>(self + 0xE4)[which];
-        S4R_SIMPLENET_FD_COUNT = 1;
+        FdItems()[0] = reinterpret_cast<uint32_t *>(self + 0xE4)[which];
+        FdCount() = 1;
     }
 
     /* struct timeval { 0, 0 }: a zero timeout */
     int timeout[2] = {0, 0};
-    const int result = S4R_WINSOCK_select(0, reinterpret_cast<void *>(0x00A32480), 0, 0, timeout);
+    const int result = S4R_WINSOCK_select(0, &FdCount(), 0, 0, timeout);
     if (result == -1) {
         char *const buf = reinterpret_cast<char *>(self + 0x1A0);
         const int error = S4R_SIMPLENET_WSAGetLastError();
@@ -536,7 +534,6 @@ bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int w
 
 /* 0x57FF80 (vtable slot 8), see CSimpleNet.hpp */
 #define S4R_WINSOCK_htons ((uint16_t (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A31C18))
-#define S4R_SIMPLENET_SEND_BLOCK (*reinterpret_cast<game::net::CSimpleNet::SendBlock *>(0x00A31C28))
 #define S4R_SIMPLENET_NEW ((uint8_t *(CC_CDECL *)(uint32_t))0x005B0242)  /* the game's operator new */
 
 void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress)
@@ -545,7 +542,7 @@ void CSimpleNet::SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, ui
     typedef msvc6::ListNode<SendBlock> Node;
 
     uint8_t *const self = reinterpret_cast<uint8_t *>(this);
-    SendBlock &block = S4R_SIMPLENET_SEND_BLOCK;
+    SendBlock &block = SendBlockInstance();
 
     block.tick = S4R_WINMM_timeGetTime();
     block.zero = 0;

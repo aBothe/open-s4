@@ -4,11 +4,11 @@
  * the rebuilt function there once GfxEngine.dll is loaded.
  *
  * The original fills a DDSURFACEDESC in the engine's data (the descriptor at 0x18C407A8, its pixel format at 0x18C407F0,
- * its ddsCaps at 0x18C40810) and calls IDirectDraw::CreateSurface (vtable slot 6) with it. The names of the fields are
+ * its desc.caps at 0x18C40810) and calls IDirectDraw::CreateSurface (vtable slot 6) with it. The names of the fields are
  * the DirectX 7 ones; the values are the DDSD_*, DDPF_* and DDSCAPS_* constants of ddraw.h:
- *   ddsdFlags        dwFlags: 0x1 CAPS, 0x2 HEIGHT, 0x4 WIDTH, 0x20 BACKBUFFERCOUNT, 0x1000 PIXELFORMAT
- *   ddpfFlags        pixel format dwFlags: 0x40 RGB, 0x1 ALPHAPIXELS
- *   ddsCaps          DDSCAPS dwCaps: 0x4 BACKBUFFER, 0x8 COMPLEX, 0x10 FLIP, 0x40 OFFSCREENPLAIN, 0x200 PRIMARYSURFACE,
+ *   desc.flags        dwFlags: 0x1 CAPS, 0x2 HEIGHT, 0x4 WIDTH, 0x20 BACKBUFFERCOUNT, 0x1000 PIXELFORMAT
+ *   desc.formatFlags        pixel format dwFlags: 0x40 RGB, 0x1 ALPHAPIXELS
+ *   desc.caps          DDSCAPS dwCaps: 0x4 BACKBUFFER, 0x8 COMPLEX, 0x10 FLIP, 0x40 OFFSCREENPLAIN, 0x200 PRIMARYSURFACE,
  *                    0x800 SYSTEMMEMORY, 0x1000 TEXTURE, 0x2000 3DDEVICE, 0x4000 VIDEOMEMORY
  * Parameters (the names are deduced from the paths below, not from the original's symbols):
  *   width, height       the surface size
@@ -30,20 +30,9 @@
 #include "engine/gfxengine/DdpfFlags.hpp"
 #include "engine/gfxengine/DdsCaps.hpp"
 #include "engine/gfxengine/DdsdFlags.hpp"
+#include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 
-#define ddsdFlags          GAME_VAR(uint32_t, 0x18C407AC)  /* DDSURFACEDESC dwFlags */
-#define ddsdHeight         GAME_VAR(uint32_t, 0x18C407B0)  /* dwHeight */
-#define ddsdWidth          GAME_VAR(uint32_t, 0x18C407B4)  /* dwWidth */
-#define ddsdBackBufferCount GAME_VAR(uint32_t, 0x18C407BC) /* dwBackBufferCount */
 #define ddsd               ((void *)0x18C407A8)            /* the DDSURFACEDESC passed to CreateSurface */
-#define ddpfFlags          GAME_VAR(uint32_t, 0x18C407F4)  /* DDPIXELFORMAT dwFlags */
-#define ddpfFourCC         GAME_VAR(uint32_t, 0x18C407F8)  /* dwFourCC */
-#define ddpfRGBBitCount    GAME_VAR(uint32_t, 0x18C407FC)  /* dwRGBBitCount */
-#define ddpfRBitMask       GAME_VAR(uint32_t, 0x18C40800)  /* dwRBitMask */
-#define ddpfGBitMask       GAME_VAR(uint32_t, 0x18C40804)  /* dwGBitMask */
-#define ddpfBBitMask       GAME_VAR(uint32_t, 0x18C40808)  /* dwBBitMask */
-#define ddpfAlphaBitMask   GAME_VAR(uint32_t, 0x18C4080C)  /* dwRGBAlphaBitMask */
-#define ddsCaps            GAME_VAR(uint32_t, 0x18C40810)  /* DDSCAPS dwCaps */
 
 namespace engine {
 
@@ -65,44 +54,45 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
                                               unsigned char isPrimary, unsigned char wantsFlipChain,
                                               unsigned char wantsBackBuffer)
 {
-    ddsdFlags = kDdsdCaps;
+    GfxSurfaceDescPair::Desc7 &desc = GfxSurfaceDescPair::StaticDesc7();
+    desc.flags = kDdsdCaps;
     uint32_t caps;
     if (isPrimary) {
         caps = kDdscapsPrimarySurface;
-        ddsCaps = caps;
+        desc.caps = caps;
         if (wantsBackBuffer) {
             caps = kDdscapsPrimarySurface | kDdscapsFlip | kDdscapsComplex;
-            ddsCaps = caps;
-            ddsdFlags = kDdsdCaps | kDdsdBackBufferCount;
-            ddsdBackBufferCount = 1;
+            desc.caps = caps;
+            desc.flags = kDdsdCaps | kDdsdBackBufferCount;
+            desc.backBufferCount = 1;
             if (wants3DDevice) {
                 caps |= kDdscaps3DDevice;
-                ddsCaps = caps;
+                desc.caps = caps;
             }
         }
     } else {
-        ddsdWidth = width;
-        ddsdFlags = kDdsdCaps | kDdsdHeight | kDdsdWidth | kDdsdPixelFormat;
-        ddsdHeight = height;
-        ddpfFlags = kDdpfRgb;
-        ddpfFourCC = 0;
-        ddpfRGBBitCount = 0x10;
+        desc.width = width;
+        desc.flags = kDdsdCaps | kDdsdHeight | kDdsdWidth | kDdsdPixelFormat;
+        desc.height = height;
+        desc.formatFlags = kDdpfRgb;
+        desc.fourCC = 0;
+        desc.bitCount = 0x10;
         if (pixelFormatKind == 1) {
-            ddpfRBitMask = 0x7C00; /* 555 */
-            ddpfGBitMask = 0x3E0;
+            desc.redMask = 0x7C00; /* 555 */
+            desc.greenMask = 0x3E0;
         } else {
-            ddpfRBitMask = 0xF800; /* 565 */
-            ddpfGBitMask = 0x7E0;
+            desc.redMask = 0xF800; /* 565 */
+            desc.greenMask = 0x7E0;
         }
-        ddpfBBitMask = 0x1F;
-        ddpfAlphaBitMask = 0;
+        desc.blueMask = 0x1F;
+        desc.alphaMask = 0;
         if (isTexture) {
             if (pixelFormatKind == 2) {
-                ddpfRBitMask = 0xF00; /* 4444 */
-                ddpfGBitMask = 0xF0;
-                ddpfBBitMask = 0xF;
-                ddpfAlphaBitMask = 0xF000;
-                ddpfFlags = kDdpfRgb | kDdpfAlphaPixels;
+                desc.redMask = 0xF00; /* 4444 */
+                desc.greenMask = 0xF0;
+                desc.blueMask = 0xF;
+                desc.alphaMask = 0xF000;
+                desc.formatFlags = kDdpfRgb | kDdpfAlphaPixels;
             }
             caps = kDdscapsTexture;
         } else {
@@ -115,16 +105,16 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
             caps |= kDdscapsSystemMemory;
         else
             caps |= kDdscapsVideoMemory;
-        ddsCaps = caps;
+        desc.caps = caps;
         if (wants3DDevice && !isTexture) {
             caps |= kDdscaps3DDevice;
-            ddsCaps = caps;
+            desc.caps = caps;
         }
         if (wantsFlipChain && wantsBackBuffer) {
             caps |= kDdscapsVideoMemory | kDdscapsFlip | kDdscapsComplex;
-            ddsdFlags = kDdsdCaps | kDdsdHeight | kDdsdWidth | kDdsdPixelFormat | kDdsdBackBufferCount;
-            ddsCaps = caps;
-            ddsdBackBufferCount = 1;
+            desc.flags = kDdsdCaps | kDdsdHeight | kDdsdWidth | kDdsdPixelFormat | kDdsdBackBufferCount;
+            desc.caps = caps;
+            desc.backBufferCount = 1;
         }
     }
 
@@ -132,13 +122,13 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
      * asks for video memory. They are the sources of the color-keyed blits into the back buffer, which took about 350 ms per
      * frame from video memory (Romans 1 timing log); from system memory the frame takes about 80 ms and the picture is correct.
      * Textures keep their video memory: moving them too drew the landscape and objects black. */
-    if (!isPrimary && (ddsCaps & kDdscapsOffscreenPlain) && !(ddsCaps & kDdscaps3DDevice) && !(ddsCaps & kDdscapsFlip))
-        ddsCaps = (ddsCaps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
+    if (!isPrimary && (desc.caps & kDdscapsOffscreenPlain) && !(desc.caps & kDdscaps3DDevice) && !(desc.caps & kDdscapsFlip))
+        desc.caps = (desc.caps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
     void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
     long hr = CallCreateSurface(ddObj, out);
-    if (hr != 0 && kVideoFirst && useVideoMemory == 0 && (ddsCaps & kDdscapsVideoMemory)) {
+    if (hr != 0 && kVideoFirst && useVideoMemory == 0 && (desc.caps & kDdscapsVideoMemory)) {
         /* video memory failed: the original's system memory surface */
-        ddsCaps = (ddsCaps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
+        desc.caps = (desc.caps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
         hr = CallCreateSurface(ddObj, out);
     }
     return hr;

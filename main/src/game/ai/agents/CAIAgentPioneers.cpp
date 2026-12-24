@@ -160,8 +160,8 @@ bool CAIAgentPioneers::Refresh(int32_t *x, int32_t *y)
     const int32_t player = static_cast<int32_t>(owner->PlayerIndex());
     scanTeam = static_cast<uint32_t>(game::CPlayerManager::Team(player));
 
-    const uint8_t enemyBits = static_cast<uint8_t>(AI_SEARCH_MASK_TABLE[player]);
-    const uint8_t ownBits = static_cast<uint8_t>(AI_PLAYER_MASK_TABLE[player]);
+    const uint8_t enemyBits = static_cast<uint8_t>(game::ai::AIMaskTables::SearchMasks()[player]);
+    const uint8_t ownBits = static_cast<uint8_t>(game::ai::AIMaskTables::PlayerMasks()[player]);
     const int32_t blockX = x0 >> 4;
     const int32_t blockY = y0 >> 4;
     const uint32_t blockLimit = static_cast<uint32_t>(static_cast<int32_t>(stride) >> 4);

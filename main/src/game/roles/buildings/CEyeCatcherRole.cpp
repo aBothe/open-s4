@@ -14,19 +14,11 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/info/CBuildingInfoEx.hpp"
+#include "game/roles/buildings/CBuildingSiteRole.hpp"
 
 /* the statistics block of slot 22 (0x794648) and its bytes; the names are guesses from the writes */
 #define EYE_STATS_BLOCK      0x00794648u                  /* also the event's lParam */
-#define EYE_STATS_DWORD_4C   GAME_VAR(uint32_t, 0x0079464C) /* +4: cleared */
-#define EYE_STATS_TYPE_LOW   GAME_VAR(uint8_t, 0x00794650)  /* +8: low byte of the object's type word */
-#define EYE_STATS_RACE       GAME_VAR(uint8_t, 0x00794651)  /* +9: the object's race (low nibble of +0x20) */
-#define EYE_STATS_BYTE_A     GAME_VAR(uint8_t, 0x00794652)  /* +0xA: cleared */
-#define EYE_STATS_BYTE_D     GAME_VAR(uint8_t, 0x00794655)  /* +0xD: cleared */
-#define EYE_STATS_BYTE_E     GAME_VAR(uint8_t, 0x00794656)  /* +0xE: 0xFF */
-#define EYE_STATS_COUNT_0    GAME_VAR(uint8_t, 0x00794657)  /* +0xF: CountOf(player, type, 0) */
-#define EYE_STATS_COUNT_1    GAME_VAR(uint8_t, 0x00794658)  /* +0x10: CountOf(player, type, 1) */
-#define EYE_STATS_FLAG_AFB   GAME_VAR(uint8_t, 0x00794AFB)  /* a separate global, cleared */
-#define EYE_STATS_FLAG_AFC   GAME_VAR(uint8_t, 0x00794AFC)  /* a separate global: bit 12 of the object's flags */
 
 using game::simulation::ObjectFlags;
 
@@ -158,17 +150,17 @@ void CEyeCatcherRole::NoOpSlot23(int a, int b)
    0x25A; lParam is the statistics block 0x794648, wParam 0. Bug of the original kept: none found. */
 void CEyeCatcherRole::Slot22(game::simulation::ObjectBase *object, uint8_t flag)
 {
-    EYE_STATS_DWORD_4C = 0;
-    EYE_STATS_RACE = static_cast<uint8_t>(object->Race());
-    EYE_STATS_TYPE_LOW = static_cast<uint8_t>(object->type);
-    EYE_STATS_FLAG_AFC = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
-    EYE_STATS_FLAG_AFB = 0;
-    EYE_STATS_BYTE_D = 0;
-    EYE_STATS_BYTE_A = 0;
-    EYE_STATS_BYTE_E = 0xFF;
+    game::info::CBuildingInfoEx::Instance().field04 = 0;
+    CEyeCatcherRole::StatRace() = static_cast<uint8_t>(object->Race());
+    CEyeCatcherRole::StatTypeLow() = static_cast<uint8_t>(object->type);
+    CBuildingSiteRole::StatOwnerBit12() = object->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    CBuildingSiteRole::StatFlagB() = 0;
+    CEyeCatcherRole::StatByteD() = 0;
+    CEyeCatcherRole::StatByteA() = 0;
+    CEyeCatcherRole::StatByteE() = 0xFF;
     const int player = static_cast<int>(object->Player());
-    EYE_STATS_COUNT_0 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 0));
-    EYE_STATS_COUNT_1 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 1));
+    CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 0));
+    CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, object->type, 1));
 
     const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;
     engine::CEvn_Event ev(eventType, 0u, EYE_STATS_BLOCK);

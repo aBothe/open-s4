@@ -17,6 +17,8 @@ namespace game::simulation {
 
 class CShip : public CVehicle {
 public:
+    /* 0x731EF4 (byte): the ship's event flags, or'ed in by the ship events (shared with CCart and CVehicle) */
+    static uint8_t &EventFlag() { return GAME_VAR(uint8_t, 0x00731EF4); }
     /* 0x467600 (thiscall, no arguments; ret 0): the shared ship step, virtual slot of CShip 0x5CA4E4 (not known; called by the
        ship's own slot 5). Returns 0x732C98. */
     DrawRecord *StepAndDraw();

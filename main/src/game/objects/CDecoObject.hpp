@@ -23,6 +23,8 @@ class CDecoObject : public ObjectBase {
 public:
     /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626AD0 */
     int ClassWord();
+    /* the dword at 0x626AD0, returned by slot 0 (ClassWord); its meaning is not known */
+    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626AD0); }
     /* 0x40DB00 (thiscall, one argument; ret 4): virtual slot 6. Always 1 */
     int ReturnOneArg(int unused);
     /* 0x40DB10 (thiscall, one argument; ret 4): virtual slot 8. Nothing */

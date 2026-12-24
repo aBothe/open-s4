@@ -9,12 +9,12 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkTables.hpp"
 
 namespace game {
 namespace animals {
 
 /* the six encoded direction deltas (dy << 16 | dx), the object id word of each cell, the map width */
-#define MOVE_DIR_DELTA   ((uint32_t *)0x005F7FC8)
 
 
 /* the cell index of an encoded position (the same as CMapObject::CellIndex, 0x472930) */
@@ -38,7 +38,7 @@ void CAnimal::Move(unsigned arg)
 
     const game::map::MapPosition oldPos = pos;
     unsigned oldCell = MoveCellOf(oldPos);
-    const game::map::MapPosition newPos = oldPos.Plus(MOVE_DIR_DELTA[dir]);
+    const game::map::MapPosition newPos = oldPos.Plus(reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[dir]);
     unsigned newCell = MoveCellOf(newPos);
 
     void *walker = this->walker;

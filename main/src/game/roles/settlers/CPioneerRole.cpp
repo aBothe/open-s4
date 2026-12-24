@@ -30,6 +30,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/map/MapCell.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -351,7 +352,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
                 game::CInputProcessor::Instance().RemoveId((int)settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);   /* clears 0x200 and 0x2000 (the original's `and ..., 0xFFFFDDFF`) */
-            ((void (CC_THISCALL *)(void *, int))VFUNC(ROLE_MANAGER_OBJ, GUI_VT_OBJECT))(ROLE_MANAGER_OBJ, (int)settler->id);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(::CGroupMgr::Current(), GUI_VT_OBJECT))(::CGroupMgr::Current(), (int)settler->id);
             NotifyGui(0x12, (int)settler->Player(), (int)settler->id, (int)targetId);
             return;
         }

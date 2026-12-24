@@ -7,14 +7,14 @@
 #include "game/map/MapSector.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
+#include "game/animals/CAnimalManager.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/CGameType.hpp"
 
 namespace game {
 namespace animals {
 
-#define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
-#define SEARCH_RECORD_WORDS  ((uint16_t *)0x009A4698)           /* 20-byte entries, index = cell */
 
 /* the direction list of the search (0x418B90 clears it, 0x418BA0 appends a direction once) */
 struct SearchList {
@@ -70,7 +70,7 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
 {
     unsigned self = pos;
     for (int k = 0; k < 6; ++k) {
-        unsigned p = encPos + SEARCH_DIR_ENCODED[k];
+        unsigned p = encPos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[k];
         if (p == self)
             continue;
         unsigned cell = EncodedToCell(p);
@@ -112,7 +112,7 @@ bool CLandAnimal::Feasible(int x, int y)
     AnimalKind *kind = (AnimalKind *)kindEntry;
     int landType = kind->landType;
     if (landType == 9) {
-        bool word = SEARCH_RECORD_WORDS[index * 10] > 0;   /* lea ecx,[edx+edx*4]; cmp word [ecx*4+0x9a4698]: 20 bytes */
+        bool word = CAnimalManager::CellRecordWords()[index * 10] > 0;   /* lea ecx,[edx+edx*4]; cmp word [ecx*4+0x9a4698]: 20 bytes */
         return word && (rec->level == 0);
     }
     int rangeA = kind->rangeA;
@@ -172,13 +172,13 @@ int CLandAnimal::ChooseNearDirection()
 
     int items[3];
     int count = 0;
-    if (CellFree(EncodedToCell(pos + SEARCH_DIR_ENCODED[base]))) {
+    if (CellFree(EncodedToCell(pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[base]))) {
         items[count++] = base;
     }
-    if (CellFree(EncodedToCell(pos + SEARCH_DIR_ENCODED[before]))) {
+    if (CellFree(EncodedToCell(pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[before]))) {
         items[count++] = before;
     }
-    if (CellFree(EncodedToCell(pos + SEARCH_DIR_ENCODED[after]))) {
+    if (CellFree(EncodedToCell(pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[after]))) {
         items[count++] = after;
     }
     if (count == 0)
@@ -237,12 +237,12 @@ int CLandAnimal::TargetSearch()
     uint32_t rng = AnimalNextRandom();
 
     /* the previous direction: free, no neighbour object -> listed */
-    unsigned pp = pos + SEARCH_DIR_ENCODED[prev];
+    unsigned pp = pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[prev];
     if (CellFreeAndState(EncodedToCell(pp)) && !NeighbourHasObject(pp))
         SearchListAdd(&list, prev);
 
     /* the current direction: free, no neighbour object, the random value below 0xB333: a state 0 gives the direction */
-    unsigned cp = pos + SEARCH_DIR_ENCODED[dir];
+    unsigned cp = pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[dir];
     if (CellFreeAndState(EncodedToCell(cp)) && !NeighbourHasObject(cp) && rng < 0xB333) {
         if (states[dir] == 0)
             return dir;
@@ -250,7 +250,7 @@ int CLandAnimal::TargetSearch()
     }
 
     /* the next direction: free, no neighbour object -> listed */
-    unsigned np = pos + SEARCH_DIR_ENCODED[next];
+    unsigned np = pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[next];
     if (CellFreeAndState(EncodedToCell(np)) && !NeighbourHasObject(np))
         SearchListAdd(&list, next);
 
@@ -288,7 +288,7 @@ int CLandAnimal::TargetSearch()
     int pick = dir;
     if (!(rng < 0xB333 && (list.mask & (1u << dir)) != 0))
         pick = list.items[rng % (uint32_t)list.count];
-    unsigned pk = pos + SEARCH_DIR_ENCODED[pick];
+    unsigned pk = pos + reinterpret_cast<const uint32_t *>(game::movement::WalkTables::GoalSteps())[pick];
     if (NeighbourHasObject(pk))
         return -1;
     return pick;

@@ -28,6 +28,9 @@ public:
     static uint32_t &GameTick() { return GAME_VAR(uint32_t, 0x007D8950); }
     /* the value written by the save after the version (0x7D8940; read by the load, not traced) */
     static uint32_t &SaveValue() { return GAME_VAR(uint32_t, 0x007D8940); }
+    /* the squad type table at 0x5F75C0: one dword per type argument, the chain index of the type (AttachMembers, the
+       squad managers); the task forces read the same dwords as their subtype list (CAITaskForce::SetSubtype) */
+    static const uint32_t *SquadTypeTable() { return reinterpret_cast<const uint32_t *>(0x005F75C0); }
 
     /* the AI manager's own methods; the S4R_ hook entries below are thunks to them */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */

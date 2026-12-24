@@ -153,7 +153,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     const uint32_t owner = *reinterpret_cast<const uint32_t *>(static_cast<const char *>(secondary) + 0xC);
     /* 0x50C2F0 (thiscall, three stack arguments: a player mask, 0x2E, 0x30; ret 0xC): the two cursors at +0xD50 and +0xD74 */
     S4R_CBuildingKindCursor_Setup(reinterpret_cast<game::ai::CBuildingKindCursor *>(base + kKindCursor), static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31)) >> 1), 0x2E, 0x30);
-    S4R_CBuildingKindCursor_Setup(reinterpret_cast<game::ai::CBuildingKindCursor *>(base + 0xD74), AI_SEARCH_MASK_TABLE[owner], 0x2E, 0x30);
+    S4R_CBuildingKindCursor_Setup(reinterpret_cast<game::ai::CBuildingKindCursor *>(base + 0xD74), game::ai::AIMaskTables::SearchMasks()[owner], 0x2E, 0x30);
 
     /* 0x513260 (thiscall, four stack arguments: the agent, its number, 0x100, 8; ret 0x10), in the original's order */
     static const uint32_t kAgents[13][2] = {
@@ -541,7 +541,7 @@ void CAINormalSectorAI::OrderEntryToCell(taskforce::CAITaskForce &entry)
    (childCount at +0x0C) and a positive key from its slot 4 (argument 2); its first member position (x, y) is the origin.
    (a) When the entry's flags have mode 0x40 and TestFlagMode(1) holds, its object (+0x3C) is the target so far; when that
    object is of kind 0xC (ObjectKindNibbleFlagged) and its packed position is within 10 cells, the search is skipped.
-   (b) Otherwise the nearest object of kind 0xC in the player's mask (AI_SEARCH_MASK_TABLE[playerIndex]) within radius 0x20
+   (b) Otherwise the nearest object of kind 0xC in the player's mask (game::ai::AIMaskTables::SearchMasks()[playerIndex]) within radius 0x20
    (0x51DA40) replaces the target when it is nearer than the best distance less 10 (best 0x4000 without (a)).
    (c) With no target, the sector's squad list at +0x5AC is refreshed (RefreshIfStale) and its first entry is the target when
    that list has entries. The target is kept only when it is of kind 0xC; the result is the target when it is positive, else 0. */
@@ -575,7 +575,7 @@ int32_t CAINormalSectorAI::ChooseMissionTarget(taskforce::CAITaskForce &entry)
         /* the player's mask: the player object (the sector's +4) has its index at +0xC */
         const uint8_t *player = this->player;
         const uint32_t playerIndex = *reinterpret_cast<const uint32_t *>(player + 0x0C);
-        const uint32_t mask = AI_SEARCH_MASK_TABLE[playerIndex];
+        const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[playerIndex];
         const bool ok = S4R_AIMapCell_NearestSameCount_51DA40(found, static_cast<int32_t>(x), y, 0x20, mask) != 0;
         if (ok && found[1] < best - 10)
             target = found[0];

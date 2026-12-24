@@ -38,8 +38,6 @@ namespace animals {
 #define MODE_NEAR_OBJECTS     9               /* PlaceNearObjects */
 
 /* the cell tables and the kinds */
-#define CELL_IDS_9A4          ((uint16_t *)0x009A4698) /* the 0x14-byte entries per cell; the object id is the first short */
-#define KIND_RECORDS          ((uint8_t *)0x0068C9A4)  /* the animal kinds (0x28 bytes each) */
 
 /* 0x415E80 (thiscall, no arguments): the step of one tick. Every tick the counter goes up; while the animals are
    below the maximum, two draws give a cell (x in the map's width in blocks, y in its height) and Spawn is run for it;
@@ -71,13 +69,13 @@ void CAnimalManager::Spawn(int x, int y)
     int cell = (y << 6) + x;
 
     /* the object count of the cell (+6 of its entry) against the land population, times LAND_POP_SCALE */
-    int count = *(uint16_t *)((uint8_t *)CELL_IDS_9A4 + cell * 20 + 6);
+    int count = *(uint16_t *)((uint8_t *)CAnimalManager::CellRecordWords() + cell * 20 + 6);
     if (count * LAND_POP_SCALE > landPop)
         return;
 
     const game::map::MapSector *rec = &game::map::MapSector::Table()[cell];
     int mode;
-    if (CELL_IDS_9A4[cell * 10] != 0) {
+    if (CAnimalManager::CellRecordWords()[cell * 10] != 0) {
         mode = MODE_NEAR_OBJECTS;
     } else if (rec->level > MAP_LEVEL_LIMIT) {
         mode = MODE_IN_BLOCK;
@@ -108,7 +106,7 @@ void CAnimalManager::Spawn(int x, int y)
             kind = KIND_REPLACEMENT;
     }
 
-    uint8_t *k = KIND_RECORDS + kind * 40;
+    uint8_t *k = CAnimalManager::KindRecords() + kind * 40;
     if (k[0] == 0) {
         if (nonHuntCount >= huntMax)
             return;

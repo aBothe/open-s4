@@ -29,6 +29,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/WalkKinds.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -39,7 +40,6 @@ namespace game {
 namespace movement {
 
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
-#define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
 /* the texts of the original's traces (0x660990 and 0x660938) */
 static const char kWalkBlockedText[] = ">>>>>> CWalking::Walk(): Waypoint blocked! <<<<<<";
@@ -155,7 +155,7 @@ static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
         return false;
     }
     int dir = w->backDirs[w->backIndex]; /* 0x52403C */
-    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[dir]));
+    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WalkTables::GoalSteps()[dir]));
     w->backCount = (uint8_t)(w->backCount - 1);
     w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
     return WalkCommon(w, f, ret, dir);
@@ -236,7 +236,7 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
     }
     /* 0x5243CF: the next direction of the search buffer, the waypoint, and one step back in the buffer */
     int dir = w->backDirs[w->backIndex];
-    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[dir]));
+    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WalkTables::GoalSteps()[dir]));
     w->backCount = (uint8_t)(w->backCount - 1);
     w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
     if (w->linkNext != 0 && w->linkPrev == 0) {   /* 0x524412 */
@@ -244,7 +244,7 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
         int count = w->backCount;
         for (int k = 0; k < count; k++) {
             int idx = (w->backIndex - k) & 0xF;
-            sum += WALK_GOAL_STEPS[w->backDirs[idx]];
+            sum += WalkTables::GoalSteps()[w->backDirs[idx]];
         }
         w->word44 = sum;                 /* 0x52444E */
         w->SpreadJob(sum, 0x40000);      /* 0x523B20 */

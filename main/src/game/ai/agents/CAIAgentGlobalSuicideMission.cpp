@@ -188,7 +188,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     }
     if (!skipSearch) {
         int32_t out[3] = {0, 0, 0};
-        uint32_t mask = AI_SEARCH_MASK_TABLE[owner.playerIndex];
+        uint32_t mask = game::ai::AIMaskTables::SearchMasks()[owner.playerIndex];
         if (S4R_AIMapCell_NearestSameCount_51DA40(out, x, y, 0x20, mask) && out[1] < limit - 10)
             found = static_cast<uint32_t>(out[0]);
     }

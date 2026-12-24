@@ -27,6 +27,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/CPlayerManager.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/simulation/CSettlers.hpp"
 
@@ -35,7 +36,6 @@
 #define lua_pushnumber ((void (CC_CDECL *)(double))0x005A3C00)
 
 /* the globals and tables these commands read */
-#define SCRIPT_TEAM_TABLE       ((const int32_t *)0x008076DC)
 #define OBJECT_TABLE            ((void *const *)0x00738A4C)
 #define MAP_SIZE_GLOBAL         0x006829A8u
 #define SCRIPT_COUNT_GLOBAL     0x007D207Cu /* a count the id arguments of 0x4826D0 must stay below (not named yet) */
@@ -96,7 +96,7 @@ int PushNumberResult(double value)
 /* the team of a player 1..8 is above zero (the original's setg on the team table) */
 bool PlayerHasTeam(int player)
 {
-    return (uint32_t)(player - 1) <= 7u && SCRIPT_TEAM_TABLE[player] > 0;
+    return (uint32_t)(player - 1) <= 7u && game::CPlayerManager::Team(player) > 0;
 }
 
 /* the event manager's sender: the object at +0x24 of the global at 0xA32A28 */
@@ -559,7 +559,7 @@ int CC_CDECL S4R_LuaCommand_485C00(void)
     const int a5 = ArgInt(holder, 5);
 
     int value = 0;
-    if ((uint32_t)(a1 - 1) <= 7u && SCRIPT_TEAM_TABLE[a1] > 0) {
+    if ((uint32_t)(a1 - 1) <= 7u && game::CPlayerManager::Team(a1) > 0) {
         if (a2 < 0)
             a2 = *reinterpret_cast<const int32_t *>(0x007D19B4u + (uint32_t)a1 * 0x30u);
         const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);

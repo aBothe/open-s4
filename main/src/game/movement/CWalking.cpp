@@ -36,17 +36,10 @@ using game::simulation::CObjectList;
 namespace game {
 namespace movement {
 
-#define WALK_ID_POS    ((game::map::MapPosition *)0x009B8CAC)  /* by id: the position; the dword -1 (x and y 0xFFFF) when not registered */
-#define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
-#define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
 /* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
    The other tables ((game::map::Landscape::Get().CellFlags()), (game::map::Landscape::Get().TerritoryIndex()), WALK_ROW_WIDTH) are in WalkTables.hpp. */
-/* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
-#define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
+/* the spiral of SpreadJob: the last entry k (1 to 0xFA0) of WalkTables::Spiral() */
 #define WALK_SPIRAL_LAST  0xFA0
-/* the six cell offsets of the cells around a walker (filled at run time) and the six packed steps of a goal */
-#define WALK_NEAR_CELLS   ((int *)0x00681E20)
-#define WALK_GOAL_STEPS   ((int *)0x005F7FC8)
 /* the trace of GoalCheck for a cell without a record value (the original's text at 0x6608A0) */
 #define WALK_GOALCHECK_TRACE "### CWalkingBase::GoalCheck(): Current sector id is 0! (%i, %i), is blocked land %i, owner %i, sector %i, eco-sector %i, entity %i, not blocked %i. ###"
 
@@ -74,13 +67,6 @@ static int VirtCellFlagClear(CWalking *w, int cell)
     return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
 }
 
-/* the cell list entry: a head id and a count (the count is a short) */
-struct WalkCellList {
-    uint16_t head;
-    int16_t  count;
-};
-#define WALK_CELL_LISTS ((WalkCellList *)0x009A4690)
-
 /* the group of a registered walker's list entry (the three flag tests of 0x525DA0) */
 static int ListGroup(uint8_t flag)
 {
@@ -106,14 +92,14 @@ static bool InfluenceValue(const simulation::ObjectProperties &w, int *value)
 {
     if ((w.flag & 1) == 0) {
         if ((w.flag & 6) != 0) {
-            *value = WALK_TABLE_A[w.type];
+            *value = WalkTables::TypeValueA()[w.type];
         } else if ((w.flag & 0x40) == 0) {
             return false;
         } else {
             *value = 1;
         }
     } else {
-        *value = WALK_TABLE_B[w.type];
+        *value = WalkTables::TypeValueB()[w.type];
     }
     return *value != 0;
 }
@@ -146,9 +132,9 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
 {
     if ((w.flag & 0xDF) == 0)
         return;
-    if (static_cast<int>(WALK_ID_POS[w.id]) >= 0)
+    if (static_cast<int>(WalkTables::IdPositions()[w.id]) >= 0)
         UnregisterIfListed(w); /* 0x526040 */
-    WALK_ID_POS[w.id] = pos;
+    WalkTables::IdPositions()[w.id] = pos;
 
     if (w.HasFlag(simulation::ObjectFlags::ClassMask)) {
         int value;
@@ -157,14 +143,14 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
     }
 
     int idx = ListIndex(pos, w.flag);
-    uint16_t old = WALK_CELL_LISTS[idx].head;
+    uint16_t old = WalkTables::CellLists()[idx].head;
     /* the new head: previous 0, next the old head */
     w.prevId = 0;
     w.nextId = old;
-    WALK_CELL_LISTS[idx].head = w.id;
+    WalkTables::CellLists()[idx].head = w.id;
     if (old != 0)
         CObjectList::Instance()[old]->hdr.prevId = w.id;
-    WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count + 1);
+    WalkTables::CellLists()[idx].count = (int16_t)(WalkTables::CellLists()[idx].count + 1);
 }
 
 /* 0x525ED0 (cdecl): unregister from the position it was registered at */
@@ -172,11 +158,11 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
 {
     if ((w.flag & 0xDF) == 0)
         return;
-    const game::map::MapPosition stored = WALK_ID_POS[w.id];
+    const game::map::MapPosition stored = WalkTables::IdPositions()[w.id];
     if (static_cast<int>(stored) < 0)
         return;
     pos = stored;
-    WALK_ID_POS[w.id] = game::map::MapPosition::None();
+    WalkTables::IdPositions()[w.id] = game::map::MapPosition::None();
     if (w.HasFlag(simulation::ObjectFlags::ClassMask)) {
         int value;
         if (InfluenceValue(w, &value))
@@ -184,9 +170,9 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
     }
 
     int idx = ListIndex(pos, w.flag);
-    WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count - 1);
+    WalkTables::CellLists()[idx].count = (int16_t)(WalkTables::CellLists()[idx].count - 1);
     if (w.prevId == 0)
-        WALK_CELL_LISTS[idx].head = w.nextId;
+        WalkTables::CellLists()[idx].head = w.nextId;
     else
         CObjectList::Instance()[w.prevId]->hdr.nextId = w.nextId;
     if (w.nextId != 0)
@@ -218,7 +204,7 @@ void WalkRegistry::UpdateRegistration(simulation::ObjectProperties &w, game::map
 {
     if ((w.flag & 0xDF) == 0 || w.prevId == 0xFFFF)
         return;
-    const int stored = static_cast<int>(WALK_ID_POS[w.id]);
+    const int stored = static_cast<int>(WalkTables::IdPositions()[w.id]);
     int cur = static_cast<int>(pos);
     if (stored < 0)
         Register(w, pos);
@@ -226,7 +212,7 @@ void WalkRegistry::UpdateRegistration(simulation::ObjectProperties &w, game::map
         cur = stored;
     const int own = static_cast<int>(w.pos);
     if ((((cur >> 4) & 0xFFF) == ((own >> 4) & 0xFFF)) && ((cur >> 20) == (own >> 20))) {
-        WALK_ID_POS[w.id] = w.pos;
+        WalkTables::IdPositions()[w.id] = w.pos;
         return;
     }
     Unregister(w, game::map::MapPosition(cur));
@@ -424,8 +410,8 @@ void CWalking::SpreadJob(int center, int flags)
     while (w != 0) {
         int x, y;
         for (;;) {
-            x = x0 + 2 * WALK_SPIRAL[k * 4];
-            y = y0 + 2 * WALK_SPIRAL[k * 4 + 1];
+            x = x0 + 2 * WalkTables::Spiral()[k * 4];
+            y = y0 + 2 * WalkTables::Spiral()[k * 4 + 1];
             if ((uint32_t)y < (uint32_t)width && (uint32_t)x < (uint32_t)width) {
                 int cell = y * width + x;
                 if (CellRecordValue(cell) == value0 && ((game::map::Landscape::Get().CellFlags())[cell] & 1) == 0)
@@ -486,9 +472,9 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
     if (v == VirtRecordValue(this, cell14))
         return;
     for (int k = 0; k < 6; k++) {
-        int nearCell = cell20 + WALK_NEAR_CELLS[k];
+        int nearCell = cell20 + WalkTables::NearOffsets()[k];
         if (v == VirtRecordValue(this, nearCell)) {
-            goal14 = goal.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[k]));
+            goal14 = goal.Plus(static_cast<uint32_t>(WalkTables::GoalSteps()[k]));
             return; /* the original's test "k < 6" after this store is always true here */
         }
     }

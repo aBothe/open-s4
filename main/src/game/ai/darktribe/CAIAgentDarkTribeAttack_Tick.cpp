@@ -30,6 +30,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
@@ -79,7 +80,6 @@ namespace game::ai::darktribe {
 /* the original's functions the tick calls (not rebuilt; thiscall) */
 #define FUN_005020F0_Targets ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
 #define FUN_00502840_Check   ((int32_t (CC_THISCALL *)(void *self))0x00502840)
-#define AI_DT_ATTACK_FINDER  GAME_VAR(void *, 0x0065FE28)
 
 /* the attack finder object (0x65FE28) and its slot 0: the player, the kind, the two position fields, the flag */
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
@@ -172,7 +172,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         this->pos.x = owner->posX;
         this->pos.y = owner->posY;
-        if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, this->valueA, &this->pos.x, &this->pos.y, flag))
+        if (!AI_DT_ATTACK_FINDER_CALL(game::roles::settlers::CShamanRole::Manager(), p, this->valueA, &this->pos.x, &this->pos.y, flag))
             return 0;
         if (flag != 0) {
             if (!BucketsReady())

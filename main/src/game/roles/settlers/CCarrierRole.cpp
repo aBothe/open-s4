@@ -51,7 +51,6 @@ using game::simulation::ObjectFlags;
 
 using game::simulation::CObjectList;
 
-#define CARRIER_SEARCH_COUNT GAME_VAR(uint16_t, 0x0066E5FA)      /* the number of search offsets minus one */
 #define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */
 
 /* the task of a carry: vtable 0x5C2524 (guess: CEntityTask), type 0x11, sub-type 0xD (the pile search) or 0 (the object) */
@@ -215,7 +214,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 
     int x0 = (int)((uint32_t)static_cast<game::simulation::CBuilding *>(obj)->point50 & 0xFFFF);
     int y0 = (int)((uint32_t)static_cast<game::simulation::CBuilding *>(obj)->point50 >> 16);
-    int count = (int)CARRIER_SEARCH_COUNT;
+    int count = (int)CCarrierRole::SearchCount();
     int size = game::map::Landscape::Get().Size();
     for (int i = 0; i <= count; ++i) {
         int dx = (int8_t)*(uint8_t *)(CARRIER_SEARCH_TABLE - 1 + 4 * i);

@@ -41,13 +41,13 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/CellOffsetTable.hpp"
 
 namespace game::simulation {
 
 namespace {
 
 /* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the y byte at ebx-1, the x byte at ebx) */
-#define CELL_OFFSET_TABLE_BEGIN ((const int8_t *)0x0066E6ED)
 #define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68D)
 /* a word per cell: the object id that occupies it (0x681E08) */
 /* a word per cell: the record index of the cell (0x681DFC) */
@@ -58,7 +58,7 @@ namespace {
 bool CSettlers::Report(int id, int x, int y)
 {
     const int width = (game::map::Landscape::Get().Size());
-    for (const int8_t *p = CELL_OFFSET_TABLE_BEGIN; p < CELL_OFFSET_TABLE_END; p += 4) {
+    for (const int8_t *p = game::CellOffsetTable::Steps(); p < CELL_OFFSET_TABLE_END; p += 4) {
         /* the original's pairing: the second argument (x) with the byte at ebx-1, the third (y) with the byte at ebx */
         const int nx = y + p[0];  /* the y argument, the byte at ebx */
         const int ny = x + p[-1]; /* the x argument, the byte at ebx-1 */

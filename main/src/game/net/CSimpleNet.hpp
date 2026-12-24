@@ -122,6 +122,12 @@ public:
         uint8_t  payload[0x800]; /* +0x12 */
     } __attribute__((packed));
 
+    /* the global send block at 0xA31C28 (the record SendPacket fills and queues, see SendBlock) */
+    static SendBlock &SendBlockInstance() { return *reinterpret_cast<SendBlock *>(0x00A31C28); }
+    /* the select fd set (0x57FB00): fd_set.fd_count at 0xA32480 and fd_set.fd_array at 0xA32484 */
+    static uint32_t &FdCount() { return *reinterpret_cast<uint32_t *>(0x00A32480); }
+    static uint32_t *FdItems() { return reinterpret_cast<uint32_t *>(0x00A32484); }
+
     /* Vtable slot 8 at 0x57FF80 (thiscall, six stack arguments, ret 0x18; the name is a guess): fills the record at 0xA31C28
      * with the tick, zero, arg1 and htons(arg2), then the payload: the raw bytes of src (len bytes, no cap), or, when compress
      * is set, the packed bytes of at most 0x400 of them (the encoder 0x5891C0, the block 0x5891F0 and the release 0x589210).

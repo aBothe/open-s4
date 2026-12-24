@@ -40,7 +40,6 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define SHIP_NEAR         ((const int *)0x00681E20)     /* the six neighbour offsets of a cell */
 #define SHIP_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
 #define SHIP_SPIRAL_END   0x005F8C75u
 #define SHIP_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
@@ -110,7 +109,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     int minV = 10;                                        /* [esp+0x14] */
     int maxV = 0;                                         /* [esp+0x18] */
     for (int k = 0; k < 6; k++) {
-        int n = SHIP_NEAR[k] + cell0;
+        int n = WalkTables::NearOffsets()[k] + cell0;
         int w = game::map::Landscape::Get().ShipWords()[n];
         if ((w & 0x300) != 0) {                           /* test ah, 3: bit 8 or 9 */
             cls[k] = 11;

@@ -28,8 +28,6 @@ namespace game {
 namespace animals {
 
 #define EFFECT_NAMES     ((const char **)0x005C322C)  /* name pointers, eight bytes apart */
-#define ANIMAL_KINDS_TAB ((AnimalKind *)0x0068C9A0)
-#define ANIMAL_EFFECTS   ((AnimalKind *)0x0068CC78)
 #define ANIMAL_SECTION   "ANIMAL_DATA"
 
 /* the config object: GetInt(section, key, default) and SectionExists(section, 0) */
@@ -126,9 +124,9 @@ static void ZeroEntry(AnimalKind *e)
 void CAnimalManager::LoadAnimalData()
 {
     for (int i = 0; i < 0xB4; i++)
-        ((uint32_t *)ANIMAL_KINDS_TAB)[i] = 0;
+        ((uint32_t *)AnimalKind::Kinds())[i] = 0;
     for (int i = 0; i < 0x50; i++)
-        ((uint32_t *)ANIMAL_EFFECTS)[i] = 0;
+        ((uint32_t *)AnimalKind::Effects())[i] = 0;
 
     maxAnimals = ConfigInt(ANIMAL_SECTION, "MAX_ANIMALS", 1000);
     maxMystic = ConfigInt(ANIMAL_SECTION, "MAX_MYSTIC", 4);
@@ -164,7 +162,7 @@ void CAnimalManager::LoadAnimalData()
                 (const char *)0x0062756C, name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
             continue;
         }
-        AnimalKind *e = &ANIMAL_KINDS_TAB[k];
+        AnimalKind *e = &AnimalKind::Kinds()[k];
         ZeroEntry(e);
         e->race = ConfigInt(name, "RACE", -1);
         if (!RaceAccepted(e->race))
@@ -180,7 +178,7 @@ void CAnimalManager::LoadAnimalData()
                 (const char *)0x00627520, name); /* "... No config data for animal effect %s available" */
             continue;
         }
-        AnimalKind *e = &ANIMAL_EFFECTS[k];
+        AnimalKind *e = &AnimalKind::Effects()[k];
         ZeroEntry(e);
         e->race = ConfigInt(name, "RACE", -1);
         if (!RaceAccepted(e->race))

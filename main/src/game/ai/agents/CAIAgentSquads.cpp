@@ -70,7 +70,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_NAME           ((const char *)0x0065EA50)   /* 'squad management' */
 
 /* the game's globals of the squad tick and its tables */
-#define AI_SQUADS_TYPE_TABLE     ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (AttachMembers) */
 #define AI_SQUADS_RECORD_STRIDE  0x17C
 #define AI_SQUADS_TEAM_MEMBERS   0x008078B0                      /* the members of a team: zero-terminated, stride 0x20 */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
@@ -147,7 +146,7 @@ namespace game::ai::agents {
 void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
     game::ai::sectors::CAINormalSectorAI *owner = this->owner;
-    uint32_t index = AI_SQUADS_TYPE_TABLE[typeArg];
+    uint32_t index = game::ai::CAIMain::SquadTypeTable()[typeArg];
     owner->ReleaseEmptyTaskForces(index);
     owner = this->owner;
     CAITaskForce *slotObj = owner->items[slot];

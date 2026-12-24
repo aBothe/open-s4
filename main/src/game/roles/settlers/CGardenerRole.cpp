@@ -36,6 +36,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -361,7 +362,7 @@ void CGardenerRole::HandleEvent(game::simulation::ObjectBase *settler, game::rol
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(settler->id));
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, static_cast<int>(settler->id));
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::SettlerGoal);
-            void *objects = GAME_VAR(void *, 0x0062C8DC);
+            void *objects = ::CGroupMgr::Current();
             ((void (CC_THISCALL *)(void *, int))VFUNC(objects, 7))(objects, static_cast<int>(settler->id));
             NotifyManager(0x12, settler, targetId);
             return;

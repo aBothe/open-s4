@@ -36,6 +36,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "msvc6_stream.h"
 #include "msvc6.h"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -78,7 +79,7 @@ T &At(void *p, int offset)
 /* the manager's slot 7 with the settler id (0x62C8DC) */
 void NotifyManagerSlot7(int id)
 {
-    void *mgr = ROLE_MANAGER_OBJ;
+    void *mgr = ::CGroupMgr::Current();
     ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, GUI_VT_OBJECT))(mgr, id);
 }
 

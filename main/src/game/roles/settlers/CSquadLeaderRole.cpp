@@ -145,7 +145,7 @@ void CSquadLeaderRole::SpreadMembers(game::simulation::ObjectBase *settler)
         field6C = 0;
         return;
     }
-    void *mgr = GAME_VAR(void *, 0x0062C8DC);
+    void *mgr = ::CGroupMgr::Current();
     const int32_t count = ((int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(mgr, 3))(mgr, player, group);
     if (count <= 1) {
         field6C = 0;

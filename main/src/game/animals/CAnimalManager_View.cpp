@@ -31,7 +31,6 @@ namespace animals {
 #define EFFECTS_SLOT        8             /* the virtual method of the effects object that places the kind */
 
 /* the map */
-#define MAP_LEVEL           ((uint8_t *)0x0086ADBC)        /* a byte per cell: above MAP_LEVEL_LIMIT takes a view spawn */
 #define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
 
 /* the effects object (CEffects, the object at +0x24 of the logic object) */
@@ -52,7 +51,7 @@ void CAnimalManager::ViewSpawnCells()
 
     if (x < 0 || x >= cellsX || y < 0 || y >= cellsY)
         return;
-    if (MAP_LEVEL[y * 64 + x] * 2 > 2 * MAP_LEVEL_LIMIT)
+    if (MapLevel()[y * 64 + x] * 2 > 2 * MAP_LEVEL_LIMIT)
         SpawnKindAt(x, y);
 }
 

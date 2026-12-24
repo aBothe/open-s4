@@ -2,9 +2,7 @@
 #include "s4.h"
 #include "game/script/ScriptArgChecks.hpp"
 #include "game/map/Landscape.hpp"
-
-/* the team of each player: a dword per player index (0x8076DC; players with equal teams are allied, see AIConstants.hpp) */
-#define SCRIPT_PLAYER_TEAM_TABLE ((const int32_t *)0x008076DC)
+#include "game/CPlayerManager.hpp"
 
 namespace game::script {
 
@@ -15,7 +13,7 @@ bool ScriptArgChecks::PlayerHasTeam(const char *function, uint32_t player)
     (void)function;
     if (player - 1u >= 8u)
         return false;
-    return SCRIPT_PLAYER_TEAM_TABLE[player] > 0;
+    return game::CPlayerManager::Team(static_cast<int>(player)) > 0;
 }
 
 /* 0x481250 (cdecl, three stack arguments; plain ret): both coordinates are unsigned below the map size; the original's sbb pair

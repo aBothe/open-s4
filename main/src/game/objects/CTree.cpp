@@ -23,12 +23,11 @@
 namespace game::simulation {
 
 #define TREE_VTBL        ((void *)0x005C2E44)                 /* CTree */
-#define TREE_CLASS_WORD  GAME_VAR(int, 0x00626CE0)            /* the dword returned by slot 0 */
 
 /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CTree::ClassWord()
 {
-    return TREE_CLASS_WORD;
+    return SlotZeroWord();
 }
 
 /* 0x412C60 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */

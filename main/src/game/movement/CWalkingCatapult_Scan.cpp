@@ -32,8 +32,6 @@
 namespace game {
 namespace movement {
 
-#define CAT_NEAR         ((const int *)0x00681E20)     /* the six neighbour offsets of a cell */
-#define CAT_RING2        ((const int *)0x00681E58)     /* the second ring: entries 1 to 18 (dword at byte offset 4k) */
 #define CAT_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
 #define CAT_SPIRAL_END   0x005F8C75u
 #define CAT_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
@@ -78,7 +76,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     bool candidate = CatBlockBits(cell0) >= 7;
     if (!candidate) {
         for (int k = 0; k < 6; k++) {
-            int c = CAT_NEAR[k] + cell0;
+            int c = WalkTables::NearOffsets()[k] + cell0;
             if (((game::map::Landscape::Get().CellFlags())[c] & 8) != 0 && CatBlockBits(c) >= 7) {
                 candidate = true;
                 break;
@@ -129,7 +127,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
             /* 0x5252F2: the second ring: a cell with bit 8 set must have flags below 7 (entries 1 to 18) */
             bool ringOk = true;
             for (int k = 1; k <= 18; k++) {
-                int d = CAT_RING2[k] + c;
+                int d = WalkTables::RingOffsets()[k] + c;
                 if (((game::map::Landscape::Get().CellFlags())[d] & 8) != 0 && CatBlockBits(d) >= 7) {
                     ringOk = false;
                     break;

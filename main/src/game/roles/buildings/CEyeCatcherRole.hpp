@@ -26,6 +26,17 @@ namespace buildings {
 class CEyeCatcherRole : public game::roles::IBuildingRole {
 public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00628AA8); } /* the role's type id (slot 0) */
+
+    /* The statistics block of slot 22 (0x794648, the event's lParam); the names are guesses from the writes. Its dword +4 is the
+       building info record: game::info::CBuildingInfoEx::Instance().field04. The bytes at 0x794AFB and 0x794AFC belong to the site
+       (CBuildingSiteRole::StatFlagB and CBuildingSiteRole::StatOwnerBit12). */
+    static uint8_t &StatTypeLow() { return GAME_VAR(uint8_t, 0x00794650); } /* +8: low byte of the object's type word */
+    static uint8_t &StatRace() { return GAME_VAR(uint8_t, 0x00794651); } /* +9: the object's race (low nibble of +0x20) */
+    static uint8_t &StatByteA() { return GAME_VAR(uint8_t, 0x00794652); } /* +0xA: cleared */
+    static uint8_t &StatByteD() { return GAME_VAR(uint8_t, 0x00794655); } /* +0xD: cleared */
+    static uint8_t &StatByteE() { return GAME_VAR(uint8_t, 0x00794656); } /* +0xE: 0xFF */
+    static uint8_t &StatCount0() { return GAME_VAR(uint8_t, 0x00794657); } /* +0xF: CountOf(player, type, 0) */
+    static uint8_t &StatCount1() { return GAME_VAR(uint8_t, 0x00794658); } /* +0x10: CountOf(player, type, 1) */
     /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
     int TypeId();
 

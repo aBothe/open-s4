@@ -16,12 +16,11 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 #define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
-#define STONE_CLASS_WORD  GAME_VAR(int, 0x00626CC4)            /* the dword returned by slot 0 */
 
 /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CStone::ClassWord()
 {
-    return STONE_CLASS_WORD;
+    return StoredClassWord();
 }
 
 /* 0x4127E0 (thiscall, no arguments; ret 0): the vtable store; a stone that cannot be built over (buildOver 0, TooBig) clears

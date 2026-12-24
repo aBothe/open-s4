@@ -9,10 +9,10 @@
 /* game/statistics/CStatistic_Count.cpp - CStatistic::CountEvent (0x4B9020): one counted event of a player and a kind. */
 #include "msvc6.h"
 #include "game/statistics/CStatistic.hpp"
+#include "game/objects/TypeByteTable.hpp"
 
 namespace game::statistics {
 
-#define STAT_KIND_CLASS  ((uint8_t *)0x0072E0B4)   /* the class of each kind (a byte per kind) */
 
 /* 0x4B9020 (thiscall, two stack arguments; ret 8) */
 void CStatistic::CountEvent(int player, int kind)
@@ -25,7 +25,7 @@ void CStatistic::CountEvent(int player, int kind)
     char *block = (char *)this + player * 0x1128;
     *(int *)(block + 0x110) += 1;
 
-    switch (STAT_KIND_CLASS[kind]) {
+    switch (game::simulation::TypeByteTable::Entries()[kind]) {
     case 0:
         *(int *)(block + 0x224) += 1;
         return;
@@ -57,7 +57,7 @@ void game::statistics::CStatistic::UncountEvent(int player, int kind)
     if (*total > 0)
         *total -= 1;
 
-    switch (STAT_KIND_CLASS[kind]) {
+    switch (game::simulation::TypeByteTable::Entries()[kind]) {
     case 0: {
         int32_t *classZero = reinterpret_cast<int32_t *>(block + 0x224);
         if (*classZero > 0)

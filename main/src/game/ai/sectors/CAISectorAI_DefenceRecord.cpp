@@ -55,7 +55,7 @@ uint32_t CAISectorAI::TallyBlocks(uint32_t player, int32_t x, int32_t y, uint32_
 {
     const int32_t by = y >> 4;
     const int32_t bx = x >> 4;
-    const uint32_t mask = AI_SEARCH_MASK_TABLE[player];
+    const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[player];
     const uint32_t bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (player & 31)) >> 1);
     const uint32_t b = GAME_VAR(uint8_t, kBlockTable + 2 * ((by << 6) + bx));
 

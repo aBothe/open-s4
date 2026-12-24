@@ -7,7 +7,6 @@
 
 /* the two tables only the catapult reads (their owners are not known; the names are by use) */
 #define WALK_CATAPULT_CELL_WORD  (game::map::Landscape::Get().PassWords())  /* a word per cell (CellFlagClear) */
-#define WALK_CATAPULT_INDEX      (*(uint16_t **)0x009A4128)  /* a walker index per cell (RecordValue, RecordIndex) */
 
 namespace game {
 namespace movement {
@@ -73,7 +72,7 @@ int CWalkingCatapult::RecordValue(CWalking *self, int index)
 int CWalkingCatapult::RecordIndex(CWalking *self, int index)
 {
     (void)self;
-    uint32_t word = WALK_CATAPULT_INDEX[index];
+    uint32_t word = CWalkingCatapult::CatapultIndex()[index];
     return word >= 0x8000 ? 0 : (int)word;
 }
 

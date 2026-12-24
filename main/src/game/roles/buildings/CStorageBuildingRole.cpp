@@ -10,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
@@ -33,7 +34,6 @@ using game::simulation::ObjectFlags;
 #define STORAGE_KIND           0xC                                      /* the kind number of the storage (slot 28) */
 #define STORAGE_TASK_SLOT22    22                                       /* the role's virtual slot called by slot 3 */
 #define STORAGE_OBJECT_TASK    14                                       /* the task the object gets from slot 3 */
-#define STORAGE_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records */
 #define STORAGE_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
 #define STORAGE_RECORDS        0x218u                                   /* the out block's offset of the records of slot 5 */
 #define STORAGE_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
@@ -160,7 +160,7 @@ void CStorageBuildingRole::SelectFootprint(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
     uint32_t index = STORAGE_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
-    footprint = STORAGE_FOOTPRINTS + STORAGE_FOOTPRINT_SIZE * index;
+    footprint = BuildingFootprintTable::Records() + STORAGE_FOOTPRINT_SIZE * index;
     const uint32_t sector = static_cast<game::simulation::CBuilding *>(obj)->CellRecordHighWord();
     RefreshSectorEntries(sector);
 }

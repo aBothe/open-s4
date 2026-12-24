@@ -34,6 +34,7 @@
 #include "msvc6_stream.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/simulation/CDecoObjects.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::CObjectList;
@@ -645,7 +646,7 @@ void CGeologistRole::HandleEvent(game::simulation::ObjectBase *settler, game::ro
                 game::CInputProcessor::Instance().RemoveId(settler->id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 41))(target, settler->id);
             settler->flags = settler->flags & ~(ObjectFlags::SettlerGoal | ObjectFlags::Selected);
-            void *g = GAME_VAR(void *, 0x0062C8DC);
+            void *g = ::CGroupMgr::Current();
             ((void (CC_THISCALL *)(void *, int))VFUNC(g, 7))(g, settler->id);
             void *ai = static_cast<void *>(game::ai::CAIMain::Current());
             ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, unsigned))VFUNC(ai, 11))(ai, 0x12, settler->Player(), settler->id, targetId);

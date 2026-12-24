@@ -10,6 +10,7 @@
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CFerrySearch.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -20,10 +21,6 @@ namespace game {
 
 namespace {
 
-/* the neighbour offsets: pairs of signed bytes, 4 bytes per step (the byte at p[-1] pairs with x, the byte at p[0] with y) */
-#define FERRY_OFFSET_TABLE   ((const int8_t *)0x0066E6ED)
-/* the number of steps after the first one (the scan is inclusive: 0..count) */
-#define FERRY_OFFSET_COUNT   GAME_VAR(uint16_t, 0x0066E5C6)
 /* a word per cell: the object id that occupies it */
 /* the original's __RTDynamicCast import (a jump to the runtime) and its type descriptors */
 #define FERRY_RTDYNAMICCAST  ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)
@@ -36,8 +33,8 @@ namespace {
 void *CFerrySearch::Find(int x, int y)
 {
     const int width = (game::map::Landscape::Get().Size());
-    const int8_t *p = FERRY_OFFSET_TABLE;
-    for (unsigned i = 0; i <= FERRY_OFFSET_COUNT; ++i, p += 4) {
+    const int8_t *p = CellOffsetTable::Steps();
+    for (unsigned i = 0; i <= CellOffsetTable::StepCount(); ++i, p += 4) {
         const int nx = x + p[-1];
         const int ny = y + p[0];
         /* both inside the square map (the unsigned compare also refuses negative values) */

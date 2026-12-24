@@ -13,19 +13,19 @@
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/CPlayerManager.hpp"
 
 namespace game {
 namespace movement {
 
-#define WALK_CELL_SHORTS ((int16_t *)0x00820324) /* nine shorts per cell */
 
 /* one cell: entry 0 and the entry of the group */
 static void AddToCell(int cell, int group, int value)
 {
-    WALK_CELL_SHORTS[cell * 9] = (int16_t)(WALK_CELL_SHORTS[cell * 9] + value);
-    WALK_CELL_SHORTS[group + cell * 9] = (int16_t)(WALK_CELL_SHORTS[group + cell * 9] + value);
+    WalkTables::CellShorts()[cell * 9] = (int16_t)(WalkTables::CellShorts()[cell * 9] + value);
+    WalkTables::CellShorts()[group + cell * 9] = (int16_t)(WalkTables::CellShorts()[group + cell * 9] + value);
 }
 
 /* 0x51BE00 */
@@ -61,8 +61,8 @@ bool CWalkingCells::HasOtherGroupNear(int x, int y, int radius, int group)
     blocks.Collect(x, y, radius);
     for (uint32_t i = 0; i < blocks.count; ++i) {
         const int cell = blocks.cells[i].x + blocks.cells[i].y * 0x40;
-        const int total = static_cast<uint16_t>(WALK_CELL_SHORTS[cell * 9]);
-        const int own = static_cast<uint16_t>(WALK_CELL_SHORTS[cell * 9 + value]);
+        const int total = static_cast<uint16_t>(WalkTables::CellShorts()[cell * 9]);
+        const int own = static_cast<uint16_t>(WalkTables::CellShorts()[cell * 9 + value]);
         if (total - own > 0)
             return true;
     }

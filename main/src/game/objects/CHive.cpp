@@ -18,12 +18,11 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 #define HIVE_VTBL       ((void *)0x005C27C4)                  /* CHive */
-#define HIVE_CLASS_WORD  GAME_VAR(int, 0x00626C48)             /* the dword returned by slot 0 */
 
 /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CHive::ClassWord()
 {
-    return HIVE_CLASS_WORD;
+    return SlotZeroWord();
 }
 
 /* 0x410CE0 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */

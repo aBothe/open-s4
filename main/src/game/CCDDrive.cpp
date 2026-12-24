@@ -1,6 +1,7 @@
 /* game/CCDDrive.cpp - the CD drive check (0x4DFE10, 0x4DFE50, 0x4DFDC0), see game/CCDDrive.hpp */
 #include "s4.h"
 #include "game/CCDDrive.hpp"
+#include "engine/IGuiEngine.hpp"
 
 #define S4R_CCDDRIVE_NAMES ((const char *const *)0x005DA904)
 #define S4R_CCDDRIVE_NAME_COUNT 8
@@ -105,7 +106,6 @@ int CC_THISCALL S4R_CCDDrive_ProbeDrive(CCDDrive *self, char letter)
 /* MSVCP60 std::string _Copy(n) (thiscall, one argument; import 0x5C155C), not in msvc6_string.h */
 #define MSVCP60_StrCopy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the two empty strings of the original: the default name (0x6829C4) and the directory between drive and name (0x5DA928) */
-#define S4R_CCDDRIVE_DEFAULT_NAME ((const char *)0x006829C4)
 #define S4R_CCDDRIVE_SUBDIR       ((const char *)0x005DA928)
 
 /* SetDriveLetter through the vtable (slot 1), as the listing calls it: the object's dword at +0 is the vtable */
@@ -162,7 +162,7 @@ bool CCDDrive::FindOnDrive(msvc6::MsvcString *out, const char *name, uint32_t fl
     char path[0x400];         /* the search path (esp+0x510) */
 
     if (name == nullptr)
-        name = S4R_CCDDRIVE_DEFAULT_NAME;
+        name = engine::IGuiEngine::EmptyText();
     if ((flags & 1) != 0 && FileExists(name))
         goto dotPath;
 
@@ -207,8 +207,8 @@ noLetterCheck:
         goto dotPath;
     /* no letter and no bit 0x10000: the default (empty) text is stored, the result is false */
     {
-        unsigned n = (unsigned)strlen(S4R_CCDDRIVE_DEFAULT_NAME);
-        StoreFoundPath(out, S4R_CCDDRIVE_DEFAULT_NAME, n);
+        unsigned n = (unsigned)strlen(engine::IGuiEngine::EmptyText());
+        StoreFoundPath(out, engine::IGuiEngine::EmptyText(), n);
     }
     return false;
 

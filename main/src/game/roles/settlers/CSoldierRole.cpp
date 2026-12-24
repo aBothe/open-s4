@@ -44,6 +44,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/CGroupMgr.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 /* the soldier's kind number (slot 18, 0x45B290) */
@@ -772,7 +773,7 @@ void game::roles::settlers::CSoldierRole::ConvertEventIntoGoal(game::simulation:
                 reinterpret_cast<game::CInputProcessor *>(static_cast<uintptr_t>(0x00794B98u))->RemoveId(static_cast<int>(settlerId));
             ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(obj, 41))(obj, settlerId);
             settler->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::SettlerGoal);
-            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(ROLE_MANAGER_OBJ, 7))(ROLE_MANAGER_OBJ, settlerId);
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(::CGroupMgr::Current(), 7))(::CGroupMgr::Current(), settlerId);
             SendAiEvent(0x12, settler->Player(), settlerId, targetId);
             return;
         }

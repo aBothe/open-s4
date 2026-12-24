@@ -20,9 +20,7 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define MARK_RING     ((const int *)0x00681E58)          /* 271 neighbour offsets (dwords), entry k at +4k */
 #define MARK_CODE     ((const uint8_t *)0x005F8132)      /* the code of entry k at +4k */
-#define MARK_LIMIT    (*(int *)0x006829AC)               /* the cell count: a neighbour at or above it is skipped */
 
 void CShipMark::MarkCell(game::map::MapPosition cell)
 {
@@ -33,8 +31,8 @@ void CShipMark::MarkCell(game::map::MapPosition cell)
         return;
     words[c] |= 0x0800;                                   /* the byte at +1 gets 8: bit 11 */
     for (int k = 0; k < 271; k++) {
-        int n = MARK_RING[k] + c;
-        if ((unsigned)n >= (unsigned)MARK_LIMIT)
+        int n = WalkTables::RingOffsets()[k] + c;
+        if ((unsigned)n >= (unsigned)WalkTables::CellLimit())
             continue;
         uint32_t w = words[n];
         if (w < 0xC000)

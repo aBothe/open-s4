@@ -19,6 +19,7 @@
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/info/CBuildingSiteInfo.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -543,30 +544,6 @@ int32_t MaterialGap(uint16_t pileId, uint8_t need, uint8_t delivered, void *sect
 
 /* the statistics block of slot 22 at 0x794AF0 (the event's lParam); the names are guesses from the writes */
 #define SITE_STAT_BLOCK          0x00794AF0u
-#define SITE_STAT_DWORD_4        GAME_VAR(uint32_t, 0x00794AF4) /* +4: set to 1 */
-#define SITE_STAT_TYPE           GAME_VAR(uint8_t, 0x00794AF8)  /* +8: low byte of the object's type word */
-#define SITE_STAT_RACE           GAME_VAR(uint8_t, 0x00794AF9)  /* +9: the object's race */
-#define SITE_STAT_FLAG_B         GAME_VAR(uint8_t, 0x00794AFB)  /* +0xB: set to 1 */
-#define SITE_STAT_OWNER_BIT12    GAME_VAR(uint8_t, 0x00794AFC)  /* +0xC: bit 12 of the owner object's flags */
-#define SITE_STAT_ENTRY_POS      GAME_VAR(uint8_t, 0x00794AFD)  /* +0xD: 1 when the type entry's dword +0x1EC is above zero */
-#define SITE_STAT_CELL_FLAG      GAME_VAR(uint8_t, 0x00794AFE)  /* +0xE: the helper 0x42D460 (the site's float test) */
-#define SITE_STAT_COUNT_0        GAME_VAR(uint8_t, 0x00794AFF)  /* +0xF: CountOf(player, type, 0) */
-#define SITE_STAT_COUNT_1        GAME_VAR(uint8_t, 0x00794B00)  /* +0x10: CountOf(player, type, 1) */
-#define SITE_STAT_ENTRY_1DE      GAME_VAR(uint8_t, 0x00794B01)  /* +0x11: the entry's signed byte +0x1DE, through 0x49A900 */
-#define SITE_STAT_ENTRY_1DF      GAME_VAR(uint8_t, 0x00794B02)  /* +0x12: the entry's signed byte +0x1DF, through 0x49A960 */
-#define SITE_STAT_MAT7_KIND      GAME_VAR(uint8_t, 0x00794B04)  /* +0x14: 7 when the material 7 gap is not zero, else 0 */
-#define SITE_STAT_MAT7_GAP       GAME_VAR(uint8_t, 0x00794B05)  /* +0x15: the material 7 gap */
-#define SITE_STAT_MAT32_KIND     GAME_VAR(uint8_t, 0x00794B06)  /* +0x16: 0x20 when the material 0x20 gap is not zero */
-#define SITE_STAT_MAT32_GAP      GAME_VAR(uint8_t, 0x00794B07)  /* +0x17: the material 0x20 gap */
-#define SITE_STAT_MAT14_KIND     GAME_VAR(uint8_t, 0x00794B08)  /* +0x18: 0xE when the material 0xE gap is not zero */
-#define SITE_STAT_MAT14_GAP      GAME_VAR(uint8_t, 0x00794B09)  /* +0x19: the material 0xE gap */
-#define SITE_STAT_PILE7_SLOT15   GAME_VAR(uint8_t, 0x00794B0A)  /* +0x1A: the pile 7's virtual slot 15 */
-#define SITE_STAT_PILE7_AMOUNT   GAME_VAR(uint8_t, 0x00794B0B)  /* +0x1B: the pile 7's amount (slot 10) */
-#define SITE_STAT_PILE32_SLOT15  GAME_VAR(uint8_t, 0x00794B0C)  /* +0x1C: the pile 0x20's virtual slot 15 */
-#define SITE_STAT_PILE32_AMOUNT  GAME_VAR(uint8_t, 0x00794B0D)  /* +0x1D: the pile 0x20's amount (slot 10) */
-#define SITE_STAT_PILE14_SLOT15  GAME_VAR(uint8_t, 0x00794B0E)  /* +0x1E: the pile 0xE's virtual slot 15 */
-#define SITE_STAT_PILE14_AMOUNT  GAME_VAR(uint8_t, 0x00794B0F)  /* +0x1F: the pile 0xE's amount (slot 10) */
-#define SITE_STAT_FLAG_1B8       GAME_VAR(uint8_t, 0x00794B10)  /* +0x20: the site's flag1B8 */
 
 /* 0x42D4F0 (thiscall, two arguments: the object and the flag; ret 8): virtual slot 22, the site's statistics writer (the same shape
    as the eye catcher's slot 22). The owner's cell (CellOfPoint4C 0x420290) gives the record at 0x9040FC (sector id in the high word,
@@ -585,13 +562,13 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     const uint32_t sectorId = cellRecord >> 16;
     void *sector = reinterpret_cast<void *const *>(0x007798A4u)[sectorId];
 
-    SITE_STAT_DWORD_4 = 1;
-    SITE_STAT_TYPE = static_cast<uint8_t>(obj->type);
-    SITE_STAT_RACE = static_cast<uint8_t>(obj->Race());
-    SITE_STAT_FLAG_B = 1;
+    game::info::CBuildingSiteInfo::Instance().field04 = 1;
+    CBuildingSiteRole::StatType() = static_cast<uint8_t>(obj->type);
+    CBuildingSiteRole::StatRace() = static_cast<uint8_t>(obj->Race());
+    CBuildingSiteRole::StatFlagB() = 1;
     game::simulation::ObjectBase *ownerObj = CObjectList::Instance()[ownerId];
-    SITE_STAT_OWNER_BIT12 = ownerObj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
-    SITE_STAT_FLAG_1B8 = flag1B8;
+    CBuildingSiteRole::StatOwnerBit12() = ownerObj->HasFlag(game::simulation::ObjectFlags::Bit12) ? 1 : 0;
+    CBuildingSiteRole::StatFlag1B8() = flag1B8;
 
     const int8_t *entry = reinterpret_cast<const int8_t *>(tableEntry);
     const int32_t byte1DF = entry[0x1DF];
@@ -600,7 +577,7 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
         uint8_t v = static_cast<uint8_t>(byte1DF);
         if (r <= 0)
             v = static_cast<uint8_t>(-v);
-        SITE_STAT_ENTRY_1DF = v;
+        CBuildingSiteRole::StatEntry1DF() = v;
     }
     const int32_t byte1DE = entry[0x1DE];
     if (byte1DE != 0) {
@@ -608,63 +585,63 @@ void CBuildingSiteRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
         uint8_t v = static_cast<uint8_t>(byte1DE);
         if (r <= 0)
             v = static_cast<uint8_t>(-v);
-        SITE_STAT_ENTRY_1DE = v;
+        CBuildingSiteRole::StatEntry1DE() = v;
     }
-    SITE_STAT_ENTRY_POS = 0;
+    CBuildingSiteRole::StatEntryPos() = 0;
     if (*reinterpret_cast<const int32_t *>(entry + 0x1EC) > 0)
-        SITE_STAT_ENTRY_POS = 1;
+        CBuildingSiteRole::StatEntryPos() = 1;
 
     const int32_t player = static_cast<int32_t>(obj->Player());
     const int32_t type = static_cast<int32_t>(obj->type);
-    SITE_STAT_COUNT_0 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 0));
-    SITE_STAT_COUNT_1 = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 1));
-    SITE_STAT_CELL_FLAG = static_cast<uint8_t>(ProgressPercent());
+    CBuildingSiteRole::StatCount0() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 0));
+    CBuildingSiteRole::StatCount1() = static_cast<uint8_t>(game::buildings::CBuildingLists::Instance().CountOf(player, type, 1));
+    CBuildingSiteRole::StatCellFlag() = static_cast<uint8_t>(ProgressPercent());
 
     /* the three gaps first (0x42D64D, 0x42D6C0, 0x42D731), then the three piles' amounts and slot 15 (0x42D7A4, 0x42D7F2, 0x42D840) */
     if (pile7 != 0) {
         const int32_t gap = MaterialGap(pile7, need7, delivered7, sector, 7u);
-        SITE_STAT_MAT7_GAP = static_cast<uint8_t>(gap);
-        SITE_STAT_MAT7_KIND = gap != 0 ? 7 : 0;
+        CBuildingSiteRole::StatMat7Gap() = static_cast<uint8_t>(gap);
+        CBuildingSiteRole::StatMat7Kind() = gap != 0 ? 7 : 0;
     } else {
-        SITE_STAT_MAT7_KIND = 0;
+        CBuildingSiteRole::StatMat7Kind() = 0;
     }
     if (pile32 != 0) {
         const int32_t gap = MaterialGap(pile32, need32, delivered32, sector, 0x20u);
-        SITE_STAT_MAT32_GAP = static_cast<uint8_t>(gap);
-        SITE_STAT_MAT32_KIND = gap != 0 ? 0x20 : 0;
+        CBuildingSiteRole::StatMat32Gap() = static_cast<uint8_t>(gap);
+        CBuildingSiteRole::StatMat32Kind() = gap != 0 ? 0x20 : 0;
     } else {
-        SITE_STAT_MAT32_KIND = 0;
+        CBuildingSiteRole::StatMat32Kind() = 0;
     }
     if (pile14 != 0) {
         const int32_t gap = MaterialGap(pile14, need14, delivered14, sector, 0xEu);
-        SITE_STAT_MAT14_GAP = static_cast<uint8_t>(gap);
-        SITE_STAT_MAT14_KIND = gap != 0 ? 0xE : 0;
+        CBuildingSiteRole::StatMat14Gap() = static_cast<uint8_t>(gap);
+        CBuildingSiteRole::StatMat14Kind() = gap != 0 ? 0xE : 0;
     } else {
-        SITE_STAT_MAT14_KIND = 0;
+        CBuildingSiteRole::StatMat14Kind() = 0;
     }
     if (pile7 != 0) {
         void *pile = CObjectList::Instance()[pile7];
-        SITE_STAT_PILE7_AMOUNT = static_cast<uint8_t>(PileAmount(pile7));
-        SITE_STAT_PILE7_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile7Amount() = static_cast<uint8_t>(PileAmount(pile7));
+        CBuildingSiteRole::StatPile7Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
-        SITE_STAT_PILE7_AMOUNT = 0;
-        SITE_STAT_PILE7_SLOT15 = 0;
+        CBuildingSiteRole::StatPile7Amount() = 0;
+        CBuildingSiteRole::StatPile7Slot15() = 0;
     }
     if (pile32 != 0) {
         void *pile = CObjectList::Instance()[pile32];
-        SITE_STAT_PILE32_AMOUNT = static_cast<uint8_t>(PileAmount(pile32));
-        SITE_STAT_PILE32_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile32Amount() = static_cast<uint8_t>(PileAmount(pile32));
+        CBuildingSiteRole::StatPile32Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
-        SITE_STAT_PILE32_AMOUNT = 0;
-        SITE_STAT_PILE32_SLOT15 = 0;
+        CBuildingSiteRole::StatPile32Amount() = 0;
+        CBuildingSiteRole::StatPile32Slot15() = 0;
     }
     if (pile14 != 0) {
         void *pile = CObjectList::Instance()[pile14];
-        SITE_STAT_PILE14_AMOUNT = static_cast<uint8_t>(PileAmount(pile14));
-        SITE_STAT_PILE14_SLOT15 = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
+        CBuildingSiteRole::StatPile14Amount() = static_cast<uint8_t>(PileAmount(pile14));
+        CBuildingSiteRole::StatPile14Slot15() = static_cast<uint8_t>(((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile));
     } else {
-        SITE_STAT_PILE14_AMOUNT = 0;
-        SITE_STAT_PILE14_SLOT15 = 0;
+        CBuildingSiteRole::StatPile14Amount() = 0;
+        CBuildingSiteRole::StatPile14Slot15() = 0;
     }
 
     const unsigned eventType = (flag != 0) ? 0x25Cu : 0x25Au;

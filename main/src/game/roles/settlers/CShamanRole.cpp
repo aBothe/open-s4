@@ -31,6 +31,7 @@
 #include "game/RaceKind.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -61,7 +62,6 @@ using game::simulation::CObjectList;
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
-#define SHAMAN_SETTLER_FLAGS   ((const uint8_t *)0x0072E0B4)  /* one byte per settler type, or'ed into the settler's flags */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
 #define JOB_STATE_MODULO_LOW   0x10   /* state 16: UpdateJob's modulo case */
@@ -336,7 +336,7 @@ void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     settlerId = settler->id;
     field50 = 0;
-    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(SHAMAN_SETTLER_FLAGS[settler->type]));
+    settler->AddFlag(ObjectFlags::SettlerGoal | ObjectFlags::Bit16 | ObjectFlags::Bit17 | static_cast<ObjectFlags>(game::simulation::TypeByteTable::Entries()[settler->type]));
     /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
     /* the second base's slot 0 with (settler, -1, 0); the callee pops its three arguments (ret 0xC) */

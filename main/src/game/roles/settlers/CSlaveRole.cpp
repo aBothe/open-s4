@@ -42,6 +42,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityAction.hpp"
 #include "game/tasks/EntityTaskList.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::BuildingKind;
 
@@ -481,7 +482,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
 #define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
-#define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
 #define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
@@ -751,7 +751,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
             SetTargetPos(settler, p & 0xFFFF, p >> 16);
             game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 0));
             settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-            void *manager = *reinterpret_cast<void **>(RELEASE_MANAGER);
+            void *manager = ::CGroupMgr::Current();
             ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, settler->id);
         } else {
             FinderFallback(settler, false);

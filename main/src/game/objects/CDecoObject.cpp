@@ -21,12 +21,10 @@ using game::simulation::ObjectFlags;
 
 namespace game::simulation {
 
-#define DECO_CLASS_WORD GAME_VAR(int, 0x00626AD0)   /* the dword returned by slot 0 (its meaning is not known) */
-
 /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CDecoObject::ClassWord()
 {
-    return DECO_CLASS_WORD;
+    return SlotZeroWord();
 }
 
 /* 0x40DB00 (thiscall, one argument; ret 4): virtual slot 6 */

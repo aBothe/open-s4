@@ -45,6 +45,7 @@
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
 #include "msvc6_stream.h"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -831,7 +832,7 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
     self->SetTarget(settler, result);
     ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
     settler->RemoveFlag(ObjectFlags::Selected | ObjectFlags::Selectable);
-    void *mgr = ROLE_MANAGER_OBJ;
+    void *mgr = ::CGroupMgr::Current();
     ((void(CC_THISCALL *)(void *, int))VFUNC(mgr, 7))(mgr, settler->id);
     uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);
     game::roles::GoalTable::Send(settler, kind, goalWord);

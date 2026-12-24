@@ -23,7 +23,6 @@ namespace game {
 namespace animals {
 
 
-#define REMOVE_KIND_RECORDS ((uint8_t *)0x0068C9A4)     /* the kinds: 0x28-byte records (count at +0x10, limit at +0x18) */
 
 /* 0x415970 (thiscall, one argument: the object id). An id of 0 does nothing. The kind's record (the kind of the object
    at +0x0C) gives the non-huntable counts: a kind that is not huntable (KindFlag 0) lowers the non-huntable count, and
@@ -37,7 +36,7 @@ void CAnimalManager::Remove(int id)
     int kind = obj->type;
     if (KindFlag(kind) == 0) {
         nonHuntCount = nonHuntCount - 1;
-        uint8_t *k = REMOVE_KIND_RECORDS + kind * 40;
+        uint8_t *k = CAnimalManager::KindRecords() + kind * 40;
         if (*(int *)(k + 0x10) >= 0)
             *(int *)(k + 0x18) = *(int *)(k + 0x18) - 1;
     }

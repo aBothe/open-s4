@@ -17,7 +17,9 @@ struct GfxSurfaceDescPair {
         uint32_t flags;                 /* +0x04 */
         uint32_t height;                /* +0x08 */
         uint32_t width;                 /* +0x0C */
-        uint8_t unknown10[0x48 - 0x10];
+        uint8_t unknown10[0x14 - 0x10];
+        uint32_t backBufferCount;       /* +0x14 dwBackBufferCount */
+        uint8_t unknown18[0x48 - 0x18];
         uint32_t formatSize;            /* +0x48 ddpfPixelFormat.dwSize, 0x20 */
         uint32_t formatFlags;           /* +0x4C */
         uint32_t fourCC;                /* +0x50 */
@@ -35,8 +37,13 @@ struct GfxSurfaceDescPair {
 
     /* 0x18C03490: returns this */
     GfxSurfaceDescPair *Construct();
+
+    /* 0x18C407A8: the DDSURFACEDESC2 of the static pair of the DLL (the descriptor that CreateSurface gets; the values are
+       the DDSD_*, DDPF_* and DDSCAPS_* constants of ddraw.h) */
+    static Desc7 &StaticDesc7() { return GAME_VAR(Desc7, 0x18C407A8); }
 };
 
+static_assert(offsetof(GfxSurfaceDescPair::Desc7, backBufferCount) == 0x14, "backBufferCount");
 static_assert(offsetof(GfxSurfaceDescPair::Desc7, formatSize) == 0x48, "formatSize");
 static_assert(offsetof(GfxSurfaceDescPair::Desc7, caps) == 0x68, "caps");
 static_assert(offsetof(GfxSurfaceDescPair, desc1) == 0x7C, "desc1");

@@ -12,12 +12,12 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CGroupMgr.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 
 namespace game::simulation {
 
-/* the object manager at 0x62C8DC; its slot 7 (+0x1C) takes an object id (the same global as the roles' ROLE_MANAGER_OBJ) */
-#define OBJECT_RELEASE_MANAGER GAME_VAR(void *, 0x0062C8DC)
+/* the object manager at 0x62C8DC; its slot 7 (+0x1C) takes an object id (the same global as the roles' CGroupMgr::Current()) */
 /* 0x507EE0 (thiscall, no arguments; ret 0): releases the content of an owned object (the aiMember owner's body). Other
    subsystem, kept original. */
 
@@ -36,7 +36,7 @@ void ObjectBase::ReplaceAiMember(game::ai::taskforce::CAITaskForceMember *value)
 /* 0x472A30 (thiscall, no arguments; ret 0): the object manager's slot 7 (+0x1C) gets this object's id, as an unsigned word */
 void ObjectBase::ReleaseIdInManager()
 {
-    void *manager = OBJECT_RELEASE_MANAGER;
+    void *manager = ::CGroupMgr::Current();
     ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, static_cast<int>(id));
 }
 

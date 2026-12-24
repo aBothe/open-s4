@@ -19,17 +19,15 @@ using util::RegistryHolder;
 
 namespace util {
 
-#define REGISTRY_HOLDER    ((RegistryHolder *)0x00A32CF8)
-#define REGISTRY_GUARD     GAME_VAR(uint8_t, 0x00A32D00)
 #define REGISTRY_EXIT      ((void (CC_CDECL *)(void))0x0059B430) /* the original exit routine (sort, delete, flag) */
 
 /* 0x59B3D0 - the static's address; the first call creates the vector (game_new of 0x10 bytes) and registers REGISTRY_EXIT.
  * The original writes the vector's allocator byte from an unset stack slot: it has no meaning and is zero here. */
 void *CC_CDECL S4R_RegistryHolder_Get()
 {
-    RegistryHolder *h = REGISTRY_HOLDER;
-    if (!(REGISTRY_GUARD & 1)) {
-        REGISTRY_GUARD |= 1;
+    RegistryHolder *h = &RegistryHolder::Instance();
+    if (!(RegistryHolder::Guard() & 1)) {
+        RegistryHolder::Guard() |= 1;
         PtrVector *v = util::Alloc<PtrVector>();
         if (v) {
             v->alloc = 0;

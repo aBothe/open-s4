@@ -42,7 +42,6 @@ using ::game::states::lobby::CStateLobbyMultiplayerType;
 #define MT_CMD_BACK         0x36    /* HandleEvent case 3: the main menu is pushed (Esc sends it too) */
 #define MT_CURSOR_ON        4       /* SetCursorShape(true, 4): the busy cursor while the check runs */
 #define MT_ARROW            0       /* SetCursorShape(true, 0) */
-#define MT_EMPTY_TEXT_PTR   ((const char *)0x006829C4)     /* "" (g_emptyText) */
 
 
 /* the registry check of the chosen text (0x4D4290, ret 0x10: the text is passed by value and the callee frees it) */
@@ -162,7 +161,7 @@ bool CC_CDECL CStateLobbyMultiplayerType::DialogProc(int event, int ctrl, int pa
         return true;
     case GUI_EVENT_TOOLTIP:
         if (param == -1) {
-            engine::IGuiEngine::Current()->SetTooltip(MT_EMPTY_TEXT_PTR);
+            engine::IGuiEngine::Current()->SetTooltip(engine::IGuiEngine::EmptyText());
         } else {
             const char *text = resources::CTextManager::Current()->GetText(param);
             engine::IGuiEngine::Current()->SetTooltip(text);

@@ -36,7 +36,6 @@ using ::game::CGameStateHandler;
 #define AO_GUI_SOUND_CLICK 2    /* GuiSound 2: a click */
 #define AO_GUI_SOUND_HOVER_ON 1 /* hover: the sound 1 when bit 16 of param is set, else 0 */
 /* the briefing of a mission: CStateAOBriefing (factory 0x4BCAD0, 16-byte object), param = wParam << 16 | campaign */
-#define AO_EMPTY_TEXT_PTR   ((const char *)0x006829C4) /* "" in the game's data (g_emptyText) */
 
 namespace game::states::addons::aocampaign {
 
@@ -158,7 +157,7 @@ bool DialogProc(int event, int ctrl, int param, const ScreenLayout &layout, int 
     case GUI_EVENT_TOOLTIP: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltip(AO_EMPTY_TEXT_PTR);
+            gui->SetTooltip(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltip(resources::CTextManager::Current()->GetText(param));
         break;
@@ -166,7 +165,7 @@ bool DialogProc(int event, int ctrl, int param, const ScreenLayout &layout, int 
     case GUI_EVENT_TOOLTIP_EXT: {
         engine::IGuiEngine *gui = engine::IGuiEngine::Current();
         if (param == -1)
-            gui->SetTooltipExt(AO_EMPTY_TEXT_PTR);
+            gui->SetTooltipExt(engine::IGuiEngine::EmptyText());
         else
             gui->SetTooltipExt(resources::CTextManager::Current()->GetText(param));
         break;

@@ -15,12 +15,11 @@ using game::simulation::ObjectFlags;
 namespace game::simulation {
 
 #define MUSHROOM_VTBL        ((void *)0x005C2910)              /* CMushroom */
-#define MUSHROOM_CLASS_WORD  GAME_VAR(int, 0x00626C64)         /* the dword returned by slot 0 */
 
 /* 0x4114A0 (thiscall, no arguments; ret 0): virtual slot 0 */
 int CMushroom::ClassWord()
 {
-    return MUSHROOM_CLASS_WORD;
+    return ClassWordValue();
 }
 
 /* 0x411560 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */

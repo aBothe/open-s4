@@ -15,6 +15,7 @@
 #include "util/CRandom.hpp"
 #include "game/map/CellCoord.hpp"
 #include "game/ai/CAIPlayerSlotTable.hpp"
+#include "game/ai/AIMaskTables.hpp"
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
@@ -35,10 +36,9 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see
    CGameRun.cpp), and the mask of the players on that team, the player itself included (0x807700; the bit of player p is
    (1 << p) >> 1). 0x5185A1 builds the masks from the teams. */
-#define AI_PLAYER_MASK_TABLE     ((uint32_t *)0x00807700)
+/* (the mask tables: AIMaskTables::PlayerMasks() and AIMaskTables::SearchMasks(), game/ai/AIMaskTables.hpp) */
 
 /* the search mask table (0x807724): a dword per player index (a node's flags & 0xF), the mask of that player's enemies: the players with a team that are not in 0x807700 (built with it); the mask of the search 0x51DA40 */
-#define AI_SEARCH_MASK_TABLE     ((const uint32_t *)0x00807724)
 
 /* the strength record of each kind (0x7D89B0 + k * 0x58): its first dword is the strength a kind needs */
 #define AI_KIND_RECORD_TABLE     0x007D89B0

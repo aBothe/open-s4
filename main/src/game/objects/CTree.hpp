@@ -21,6 +21,8 @@ class CTree : public ObjectBase {
 public:
     /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CE0 (the meaning is not known) */
     int ClassWord();
+    /* the dword at 0x626CE0, returned by slot 0 (ClassWord) */
+    static int &SlotZeroWord() { return GAME_VAR(int, 0x00626CE0); }
     /* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
        bit 0 of the flags the object goes back to the deco pool (CDecoObjects::FreeBlock). Returns the object. */
     CTree *ScalarDeleting(unsigned flags);

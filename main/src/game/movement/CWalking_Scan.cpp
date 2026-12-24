@@ -36,9 +36,6 @@
 namespace game {
 namespace movement {
 
-#define SCAN_NEAR         ((const int *)0x00681E20)     /* the six offsets of the neighbours of a cell */
-#define SCAN_RING2        ((const int *)0x00681E58)     /* the offsets of the second ring: dwords at byte offsets 0x1C to 0x48 */
-#define SCAN_CELL_LIMIT   (*(int *)0x006829AC)          /* the count of cells: a second-ring cell at or above it is not checked */
 #define SCAN_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at +0 (signed) */
 #define SCAN_SPIRAL_END   0x005F8C75u
 #define SCAN_FLAG_KEEP    0x20000                       /* +0x30: the target is kept (set by a choice, cleared by a miss) */
@@ -107,9 +104,9 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
     int gbuf[14];
     int *g = gbuf + 1;
     for (int k = 0; k < 12; k++) {                        /* 0x524A57 */
-        int c = SCAN_RING2[7 + k] + cell0;                /* byte offset 0x1C + 4k */
+        int c = WalkTables::RingOffsets()[7 + k] + cell0;                /* byte offset 0x1C + 4k */
         g[k] = 0;
-        if ((unsigned)c < (unsigned)SCAN_CELL_LIMIT && SlotFlagClear(w, c) != 0 && SlotClosed(w, c) != 0)
+        if ((unsigned)c < (unsigned)WalkTables::CellLimit() && SlotFlagClear(w, c) != 0 && SlotClosed(w, c) != 0)
             g[k] = BlockBits(c) < 7 ? 2 : 1;
     }
     gbuf[0] = g[11];                                      /* 0x524AC6 */
@@ -172,7 +169,7 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
     int nC1 = 0;                                          /* classes 1 and 4 ([esp+0x10]) */
     int nC4 = 0;                                          /* class 4 ([esp+0x20]) */
     for (int i = 0; i < 6; i++) {
-        int n = cell0 + SCAN_NEAR[i];
+        int n = cell0 + WalkTables::NearOffsets()[i];
         if (SlotFlagClear(this, n) == 0) {
             cls[i] = 0;
             nA++;

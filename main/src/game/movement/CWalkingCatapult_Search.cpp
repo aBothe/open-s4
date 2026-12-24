@@ -22,7 +22,6 @@
 namespace game {
 namespace movement {
 
-#define CAT_SEARCH_NEAR     ((const int *)0x00681E20)    /* the six neighbour offsets of a cell */
 
 } /* namespace movement */
 } /* namespace game */
@@ -37,7 +36,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     /* 0x5250C5 to 0x525114: the neighbour k (k = 0 to 5) with cost k + 1 is marked and closed for the search */
     bool marked[6];
     for (int k = 0; k < 6; k++) {
-        int n = CAT_SEARCH_NEAR[k] + cell0;
+        int n = game::movement::WalkTables::NearOffsets()[k] + cell0;
         if (::game::map::Landscape::Get().CellWords()[n] == k + 1) {
             ::game::map::Landscape::Get().CellWords()[n] = 0;
             marked[k] = true;
@@ -52,7 +51,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     /* 0x525131 to 0x52515A: the marked neighbours get their cost back */
     for (int k = 0; k < 6; k++) {
         if (marked[k]) {
-            int n = CAT_SEARCH_NEAR[k] + cell0;
+            int n = game::movement::WalkTables::NearOffsets()[k] + cell0;
             ::game::map::Landscape::Get().CellWords()[n] = (uint16_t)(k + 1);
         }
     }

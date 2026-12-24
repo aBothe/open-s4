@@ -35,12 +35,12 @@
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/SettlerRoleId.hpp"
+#include "game/roles/GoalTable.hpp"
 
 namespace game::simulation {
 
 using game::roles::SettlerRoleId;
 
-#define ROLE_TYPE_TABLE      ((uint8_t *)0x0072E148)     /* 44 bytes per entry (4 * 11), the role type first */
 #define ROLE_ROW_STRIDE     44
 #define ROLE_VTBL_HOUSEWKR   ((void *)0x005C7890)        /* CHouseWorkerRole */
 #define ROLE_VTBL_LAB79F8    ((void *)0x005C79F8)        /* the role of type 8 */
@@ -61,7 +61,7 @@ static void *NewListHead()
 /* 0x455E70 (stdcall, two stack arguments; ret 8) */
 void *CSettlers::CreateRole(int player, int index)
 {
-    uint8_t type = ROLE_TYPE_TABLE[(index + player * 0x46) * ROLE_ROW_STRIDE];
+    uint8_t type = game::roles::GoalTable::Table()[(index + player * 0x46) * ROLE_ROW_STRIDE];
     void *obj;
 
     switch (static_cast<SettlerRoleId>(type)) {

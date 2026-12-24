@@ -26,6 +26,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CLogic.hpp"
+#include "game/CGroupMgr.hpp"
 
 using game::simulation::CBuilding;
 using game::simulation::CObjectList;
@@ -224,7 +225,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
     }
     case 0x1396: { /* slot 13: the list of the event goes to the manager at 0x62C8DC (slot 10) and is freed */
         void *block = reinterpret_cast<void *>(static_cast<uintptr_t>(event->logic18));
-        void *mgr = GAME_VAR(void *, 0x0062C8DC);
+        void *mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
         reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t, int32_t, uint32_t)>(VFUNC(mgr, 10))(
             mgr, count, block, wParam & 0xFFFFu, static_cast<int32_t>(wParam) >> 16, lParam);
@@ -367,7 +368,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         uint16_t *const block = reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(event->logic18));
         if (block == nullptr)
             break;
-        void *mgr = GAME_VAR(void *, 0x0062C8DC);
+        void *mgr = ::CGroupMgr::Current();
         const uint32_t count = static_cast<uint32_t>(event->logic1c) >> 1;
         reinterpret_cast<void (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(mgr, 8))(mgr, sender, wParam);
         if (count != 0) {

@@ -123,7 +123,7 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
 }
 
 /* 0x47D3B0 (thiscall on the mixin, two stack arguments: the settler and the entry object; ret 8; returns al). Steps, as the original:
-   1. The search mask of the settler's player (AI_SEARCH_MASK_TABLE, by the player) must contain the bit (1 << entry player) >> 1.
+   1. The search mask of the settler's player (game::ai::AIMaskTables::SearchMasks(), by the player) must contain the bit (1 << entry player) >> 1.
       Player 0 gives the bit 0, so it never passes.
    2. An entry of type 1 and kind 0x40 passes when its flag Bit25 is set; nothing else is tested.
    3. Else: the entry's class nibble (flags & 0xF) and the flags of the entry with its bits 0x2030100 cleared give the mask
@@ -133,7 +133,7 @@ bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simu
 {
     const uint32_t recordMask = *reinterpret_cast<const uint32_t *>(record + 0x14);
     const uint32_t playerBit = (1u << entry->Player()) >> 1;
-    if ((AI_SEARCH_MASK_TABLE[settler->Player()] & playerBit) == 0)
+    if ((game::ai::AIMaskTables::SearchMasks()[settler->Player()] & playerBit) == 0)
         return false;
     return EntryPasses(entry, recordMask);
 }
@@ -156,7 +156,7 @@ bool CWarriorBehavior::EntryPasses(const game::simulation::ObjectBase *entry, ui
 
 /* 0x47B570 (thiscall on the mixin, two stack arguments: the settler, the target id; ret 8; returns al). Steps, as the original:
    1. A zero id fails. The entry is the object of the id (CObjectList).
-   2. The settler's search mask (AI_SEARCH_MASK_TABLE by the settler's player) must hold the entry's player bit (1 << p) >> 1.
+   2. The settler's search mask (game::ai::AIMaskTables::SearchMasks() by the settler's player) must hold the entry's player bit (1 << p) >> 1.
    3. EntryPasses(entry, the record mask at record +0x14) must pass.
    4. The hex distance of the entry from the settler (dx = entry x - settler x, dy = entry y - settler y, HexDistance) must be
       at most record +0x20 plus one when the entry's kind is 4, and at least record +0x1C. */
@@ -167,7 +167,7 @@ bool CWarriorBehavior::InReach(game::simulation::ObjectBase *settler, uint32_t t
     const Record *rec = reinterpret_cast<const Record *>(record);
     game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[targetId];
     const uint32_t entryPlayerBit = (1u << entry->Player()) >> 1;
-    if ((AI_SEARCH_MASK_TABLE[settler->Player()] & entryPlayerBit) == 0)
+    if ((game::ai::AIMaskTables::SearchMasks()[settler->Player()] & entryPlayerBit) == 0)
         return false;
     if (!EntryPasses(entry, *reinterpret_cast<const uint32_t *>(record + 0x14)))
         return false;
@@ -187,7 +187,7 @@ bool CWarriorBehavior::BlockFlagForPlayer(const game::simulation::ObjectBase *ob
     const uint32_t index = static_cast<uint32_t>(obj->pos.BlockX()) + (static_cast<uint32_t>(obj->pos.BlockY()) << 6);
     const uint32_t address = 0x00832829u + index * 2u;
     const uint8_t blockByte = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address));
-    const uint8_t playerMask = static_cast<uint8_t>(AI_SEARCH_MASK_TABLE[obj->Player()]);
+    const uint8_t playerMask = static_cast<uint8_t>(game::ai::AIMaskTables::SearchMasks()[obj->Player()]);
     return (blockByte & playerMask) != 0;
 }
 

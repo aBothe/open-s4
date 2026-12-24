@@ -20,6 +20,8 @@ namespace settlers {
 
 class CDiggerRole : public ISettlerRole {
 public:
+    /* 0x6E803D: the cell table of the search: index = the step of the walk */
+    static uint8_t *CellTable() { return reinterpret_cast<uint8_t *>(0x006E803D); }
     static int &GlobalTypeId() { return GAME_VAR(int, 0x0062963C); } /* the role's type id (slot 0) */
     /* 0x4475C0 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
        then the vtable 0x5C6BBC and the word +0x2C and the byte +0x2E cleared */

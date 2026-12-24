@@ -36,6 +36,7 @@
 #include "game/ai/darktribe/SAIKindIterator.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/CAIMain.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeSquadManager;
@@ -43,7 +44,6 @@ using game::ai::taskforce::CAITaskForce;
 
 namespace game::ai::darktribe {
 
-#define AI_DT_SQUAD_TYPE_TABLE  ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (the squad family's table) */
 #define AI_DT_SQUAD_LINK_FLAG   0x20000000                      /* node flag +0x38: the node is not used by AttachMembers */
 #define AI_DT_SQUAD_RECORD_BIT  0x40000000                      /* the player's slot flag: the squad manager does nothing */
 #define AI_DT_SQUAD_DRAW_MASK   0x1FF                           /* the draw of a node: bits 16 to 24 of the seed */
@@ -76,7 +76,7 @@ CAIAgentDarkTribeSquadManager *CAIAgentDarkTribeSquadManager::DeletingDtor(uint3
 void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
-    uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
+    uint32_t index = game::ai::CAIMain::SquadTypeTable()[typeArg];
     owner->ReleaseEmptyTaskForces(index);
     game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];

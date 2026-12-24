@@ -14,8 +14,6 @@
 namespace game {
 namespace animals {
 
-#define ANIMAL_KINDS ((AnimalKind *)0x0068C9A0)
-#define ANIMAL_EFFECTS ((AnimalKind *)0x0068CC78)
 #define KIND_NAMES   ((const char **)0x005F271C) /* name pointers, eight bytes apart (two dwords per entry) */
 
 /* 0x415300 (stdcall, one argument) */
@@ -23,7 +21,7 @@ AnimalKind *FindKind(int index)
 {
     if (index < 0 || index > 0x11)
         return 0;
-    return &ANIMAL_KINDS[index];
+    return &AnimalKind::Kinds()[index];
 }
 
 /* 0x415320 (stdcall, one argument): the effects are eight entries of the same size, from 0x68CC78 */
@@ -31,7 +29,7 @@ AnimalKind *FindEffect(int index)
 {
     if (index < 0 || index >= 8)
         return 0;
-    return &ANIMAL_EFFECTS[index];
+    return &AnimalKind::Effects()[index];
 }
 
 /* 0x4152E0 (stdcall, one argument) */

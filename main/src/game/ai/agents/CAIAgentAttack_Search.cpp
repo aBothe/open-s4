@@ -156,7 +156,7 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
     int32_t count = static_cast<int32_t>(owner.squadLists[3].count);
     if (search && count > 0) {
         uint32_t p = owner.PlayerIndex();
-        int32_t mask = static_cast<int32_t>(AI_PLAYER_MASK_TABLE[p]);
+        int32_t mask = static_cast<int32_t>(game::ai::AIMaskTables::PlayerMasks()[p]);
         if (static_cast<int32_t>(targetPlayerId) > 0)
             mask = ~SearchKindBit(targetPlayerId);
 

@@ -17,7 +17,6 @@ namespace game {
 namespace movement {
 namespace ship {
 
-#define REG_TABLE_A ((uint32_t *)0x009F90B4)
 
 /* the bucket of a position: the cell number (y * 0x40 + x, the cell of game/MapPosition.hpp), 16 bytes each. The cell words are
    unsigned here, as the original's logical shifts read them. */

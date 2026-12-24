@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
@@ -24,7 +25,6 @@
 #include "game/map/Landscape.hpp"
 
 /* game globals and original functions */
-#define BARRACK_FOOTPRINTS     ((uint8_t *)0x0068CFB0)                  /* the footprint table, 0x350-byte records (CBuilding.cpp) */
 #define BARRACK_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
 #define BARRACK_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 #define BARRACK_SLOT28_VALUE   11                                       /* the value of slot 28 */
@@ -125,7 +125,7 @@ void CBarrackRole::SelectFootprint(game::simulation::ObjectBase *obj)
     const game::RaceKind kind = obj->Race();
     uint16_t word0C = obj->type;
     uint32_t index = BARRACK_FOOTPRINT_KIND * static_cast<unsigned>(kind) + word0C;
-    footprint = BARRACK_FOOTPRINTS + BARRACK_FOOTPRINT_SIZE * index;
+    footprint = BuildingFootprintTable::Records() + BARRACK_FOOTPRINT_SIZE * index;
 }
 
 }
