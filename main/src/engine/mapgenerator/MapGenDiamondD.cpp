@@ -49,7 +49,7 @@ MapGenDiamondD *MapGenDiamondD::Construct(int32_t a1, int32_t a2, int32_t a3, in
 void MapGenDiamondD::PaintCell(int32_t x, int32_t y)
 {
     MarkCell(x, y);
-    Words()[y * Side + x] = static_cast<uint16_t>(RectWidth);
+    Words()[y * Side + x] = static_cast<uint16_t>(PaintValue);
 }
 
 uint16_t *MapGenDiamondD::Words()

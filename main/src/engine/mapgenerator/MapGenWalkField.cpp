@@ -23,8 +23,8 @@ MapGenWalkField *MapGenWalkField::Construct(int32_t size, int32_t extent)
 void MapGenWalkField::Bump(int32_t x, int32_t y)
 {
     MapGenCellMap::Cell *cell = &MapGenCellMap::Cells()[y * Extent + x];
-    if (cell->Kind == 0x10 || cell->Kind == 7) {
-        cell->Kind = 0x10;
+    if (cell->Kind == engine::CellKind::Grass || cell->Kind == engine::CellKind::Water7) {
+        cell->Kind = engine::CellKind::Grass;
         cell->Value = static_cast<uint8_t>(cell->Value + 5);
     }
     Target->Set(x - OriginX, y - OriginY, 1);

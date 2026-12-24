@@ -22,7 +22,7 @@
 #include "game/tasks/EntityTaskList.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_stream.h"
 
@@ -170,7 +170,7 @@ bool CLandAnimal::StateLookup(unsigned cell)
 {
     AnimalKind *kind = (AnimalKind *)kindEntry;
     unsigned type = (unsigned)kind->landType - 1;
-    const bool onGrass = game::map::IsInGroup(game::map::Landscape::Get().KindAt(cell), game::map::CellKind::Grass);
+    const bool onGrass = engine::IsInGroup(game::map::Landscape::Get().KindAt(cell), engine::CellKind::Grass);
     if (type > 8)
         return onGrass;
     switch (type) {

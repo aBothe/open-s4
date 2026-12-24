@@ -1,10 +1,10 @@
-/* game/map/CellKind.hpp - CellKind */
-#ifndef S4R_GAME_CELLKIND_HPP
-#define S4R_GAME_CELLKIND_HPP
+/* engine/CellKind.hpp - CellKind */
+#ifndef S4R_ENGINE_CELLKIND_HPP
+#define S4R_ENGINE_CELLKIND_HPP
 
 #include "msvc6.h"
 
-namespace game::map {
+namespace engine {
 
 /* The terrain kind of a cell: the byte at +1 of its record. The names are rough, from how the software renderer draws a
    whole area of one kind (one screenshot each); only Rock also has a use in the code (the geologists' target,
@@ -62,6 +62,6 @@ inline bool IsInGroup(CellKind kind, CellKind first)
     return (static_cast<uint8_t>(kind) & 0xF0u) == (static_cast<uint8_t>(first) & 0xF0u);
 }
 
-} /* namespace game::map */
+} /* namespace engine */
 
 #endif

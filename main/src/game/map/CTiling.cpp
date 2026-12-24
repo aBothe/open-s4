@@ -43,7 +43,7 @@ void CC_CDECL S4R_CTiling_SetVtableOnly()
 #include "game/map/CTilingBlock.hpp"
 #include "game/movement/ship/CShipRegistry.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "game/map/TileWalkQueue.hpp"
 #include "game/map/TileIdSet.hpp"
 #include "BBSupportImports.h"
@@ -331,7 +331,7 @@ void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *tab
     const uint8_t *const cellTable = CellRecordTable();
     uint8_t *const flagTable = CellFlagTable();
     for (int32_t i = 0; i < count; ++i) {
-        if (!game::map::IsLandKind(static_cast<game::map::CellKind>(cellTable[4 * i + 1])))
+        if (!engine::IsLandKind(static_cast<engine::CellKind>(cellTable[4 * i + 1])))
             flagTable[i] |= 1;
     }
     SetBorderFlags();
@@ -515,7 +515,7 @@ void game::map::CTiling::UpdateEdgeFlag(int32_t x, int32_t y)
                 const uint32_t neighbourType = game::map::TileRecord::At(ids[n]).OwningPlayer();
                 if (neighbourType == type)
                     continue;
-                if (game::map::IsLandKind(static_cast<game::map::CellKind>(cells[n * 4 + 1])))
+                if (engine::IsLandKind(static_cast<engine::CellKind>(cells[n * 4 + 1])))
                     set = true;
             }
         }

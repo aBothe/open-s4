@@ -21,7 +21,7 @@ public:
     MapGenDiamondF *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5,
                               int32_t a6, int32_t a7, int32_t a8, WordGrid *a9);
 
-    /* 0x1A803120 (thiscall, ret 8; vtable slot 1): MarkCell(x, y); the cell at y * Side + x gets kind = (byte)RectWidth
+    /* 0x1A803120 (thiscall, ret 8; vtable slot 1): MarkCell(x, y); the cell at y * Side + x gets kind = (byte)PaintValue
      * when it differs, and its value is raised by one */
     void Stamp(int32_t x, int32_t y);
 

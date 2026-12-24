@@ -1,7 +1,7 @@
 /*
  * MapGenDiamond.hpp - the base of the rectangle/diamond walkers of MapGenerator.dll (vtable 0x1A808078, constructor
  * 0x1A801630). The rectangle is X0..X1 by Y0..Y1; its four edge midpoints form a diamond that DrawEdges walks along.
- * Names are guesses from the listings. Layout: +0 vtable, +4 RectWidth (argument 5), +8 RectHeight (argument 6),
+ * Names are guesses from the listings. Layout: +0 vtable, +4 PaintValue (argument 5), +8 RectHeight (argument 6),
  * +0xC Side (argument 7, the side of the square grid), +0x10..+0x1C the rectangle, +0x20 Grid (a WordGrid),
  * +0x24/+0x28 the origin subtracted from the coordinates before Grid is accessed.
  *
@@ -44,7 +44,7 @@ public:
     static const unsigned kSlotMarkCell = 1;
 
     void *vtable;       /* +0x00: 0x1A808078 */
-    int32_t RectWidth;  /* +0x04 */
+    int32_t PaintValue;  /* +0x04: what the shape paints: a CellKind on the map (its group in E), a colour word in D */
     int32_t RectHeight; /* +0x08 */
     int32_t Side;       /* +0x0C */
     int32_t X0;         /* +0x10 */
@@ -57,7 +57,7 @@ public:
 };
 
 static_assert(offsetof(MapGenDiamond, vtable) == 0x00, "MapGenDiamond::vtable");
-static_assert(offsetof(MapGenDiamond, RectWidth) == 0x04, "MapGenDiamond::RectWidth");
+static_assert(offsetof(MapGenDiamond, PaintValue) == 0x04, "MapGenDiamond::PaintValue");
 static_assert(offsetof(MapGenDiamond, RectHeight) == 0x08, "MapGenDiamond::RectHeight");
 static_assert(offsetof(MapGenDiamond, Side) == 0x0C, "MapGenDiamond::Side");
 static_assert(offsetof(MapGenDiamond, X0) == 0x10, "MapGenDiamond::X0");

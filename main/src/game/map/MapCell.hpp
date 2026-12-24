@@ -11,13 +11,13 @@
 #define S4R_GAME_MAPCELL_HPP
 
 #include "msvc6.h"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 
 namespace game::map {
 
 struct MapCell {
     uint8_t height;  /* +0: the low byte of the cell's dword */
-    CellKind kind;   /* +1: the terrain kind (see CellKind) */
+    engine::CellKind kind;   /* +1: the terrain kind (see CellKind) */
     uint16_t word2;  /* +2: not known */
 };
 

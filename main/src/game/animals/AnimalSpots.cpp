@@ -19,7 +19,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/simulation/CObjectList.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "game/animals/CellValueThresholds.hpp"
 
 using game::simulation::CObjectList;
@@ -32,7 +32,7 @@ namespace animals {
 /* 0x416110 (stdcall, two arguments) */
 bool IsCell10(int x, int y)
 {
-    return game::map::IsInGroup(game::map::Landscape::Get().KindAt(game::map::Landscape::Get().Size() * y + x), game::map::CellKind::Grass);
+    return engine::IsInGroup(game::map::Landscape::Get().KindAt(game::map::Landscape::Get().Size() * y + x), engine::CellKind::Grass);
 }
 
 /* 0x4160A0 (stdcall, two arguments) */
@@ -42,7 +42,7 @@ bool HasNeighbourCell10(int x, int y)
         return false;
     for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
         int idx = (int)p[0] + x + ((int)p[1] + y) * game::map::Landscape::Get().Size();
-        if (game::map::IsInGroup(game::map::Landscape::Get().KindAt(idx), game::map::CellKind::Grass))
+        if (engine::IsInGroup(game::map::Landscape::Get().KindAt(idx), engine::CellKind::Grass))
             return true;
     }
     return false;

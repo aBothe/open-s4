@@ -24,7 +24,7 @@ public:
     /* 0x1A806820 (thiscall, ret 8; vtable slot 2 of 0x1A8080E8): Grid->Set(x - OriginX, y - OriginY, 1). Then one LCG step:
      * when (seed >> 16) % (100 - Value34) is not 0 the call ends. Otherwise every MapGenPointTriple of TripleTable()
      * (TripleCount() of them, the count read on each step) gets GetSecond(&tx, &ty): the call ends when any point is
-     * within 6 of x in x or of y in y (|x - tx| < 7 or |y - ty| < 7). When the cell's kind & 0xF0 equals RectWidth and no
+     * within 6 of x in x or of y in y (|x - tx| < 7 or |y - ty| < 7). When the cell's kind & 0xF0 equals PaintValue and no
      * point was close, one more step gives id = Value2C + (seed >> 16) % Value30, and MapObject()'s vtable slot 6 is
      * called with (x, y, id), then with (y, x, id) when DrawFlags() has bit 1, then (Side-1-y, Side-1-x, id) when it
      * has bit 2, and (Side-1-x, Side-1-y, id) when it has bits 1 and 2. */

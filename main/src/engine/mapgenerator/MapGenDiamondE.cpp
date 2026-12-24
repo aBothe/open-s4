@@ -67,7 +67,7 @@ void MapGenDiamondE::Scatter(int32_t x, int32_t y)
         return;
 
     MapGenCellMap::Cell *cells = MapGenCellMap::Cells();
-    if ((cells[Side * y + x].Kind & 0xF0) != RectWidth)
+    if ((static_cast<uint8_t>(cells[Side * y + x].Kind) & 0xF0) != PaintValue)
         return;
 
     const uint32_t seed2 = lcg->Next();

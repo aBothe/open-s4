@@ -17,7 +17,7 @@ uint8_t HigherHeight(uint8_t a, uint8_t b) { return a > b ? a : b; }
 void ReplaceKindOfCell(TerrainPasses::Cell *cell, unsigned fromKind, uint8_t toKind)
 {
     if (static_cast<unsigned>(cell->Kind) == fromKind) {
-        cell->Kind = toKind;
+        cell->Kind = static_cast<engine::CellKind>(toKind);
     }
 }
 
@@ -73,7 +73,7 @@ void TerrainPasses::ConvertEdgeKind(unsigned fromKind, unsigned nearKind, unsign
                 || static_cast<unsigned>(cell[side].Kind) == nearKind           /* down */
                 || static_cast<unsigned>(cell[side + 1].Kind) == nearKind       /* down-right */
                 || static_cast<unsigned>(cell[-side - 1].Kind) == nearKind) {   /* up-left */
-                cell->Kind = newKind;
+                cell->Kind = static_cast<engine::CellKind>(newKind);
             }
         }
     }
@@ -208,13 +208,13 @@ void TerrainPasses::ApplyThresholdFlag(int index)
 {
     Cell *cell = &PrimaryGrid()[index];
     if (cell->Height > HeightThreshold()) {
-        if (cell->Kind == 0x20) {
-            cell->Kind = 0x80;
+        if (cell->Kind == engine::CellKind::Rock) {
+            cell->Kind = engine::CellKind::Snow;
             SecondaryGrid()[index].Unk3 = 0;
         }
     } else if (cell->Height < HeightThreshold()) {
-        if (cell->Kind == 0x80) {
-            cell->Kind = 0x20;
+        if (cell->Kind == engine::CellKind::Snow) {
+            cell->Kind = engine::CellKind::Rock;
         }
     }
 }

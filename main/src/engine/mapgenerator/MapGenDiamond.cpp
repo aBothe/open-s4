@@ -49,7 +49,7 @@ MapGenDiamond *MapGenDiamond::Construct(int32_t a1, int32_t a2, int32_t a3, int3
     vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(0x1A808078u));
     Grid = a8;
     a8->Clear();
-    RectWidth = a5;
+    PaintValue = a5;
     RectHeight = a6;
     Side = a7;
 

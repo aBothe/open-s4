@@ -48,7 +48,7 @@ public:
     }
 
     /* the terrain kind of a cell */
-    CellKind KindAt(uint32_t cell) const
+    engine::CellKind KindAt(uint32_t cell) const
     {
         return Cells()[cell].kind;
     }

@@ -17,6 +17,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/CellKind.hpp"
 #include "msvc6.h"
 
 namespace engine {
@@ -27,7 +28,7 @@ public:
     /* one grid cell (4 bytes): the height in byte 0, the kind in byte 1, two more bytes */
     struct Cell {
         uint8_t Height; /* +0 */
-        uint8_t Kind;   /* +1 */
+        engine::CellKind Kind;   /* +1 */
         uint8_t Unk2;   /* +2 */
         uint8_t Unk3;   /* +3 */
     };

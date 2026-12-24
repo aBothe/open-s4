@@ -8,6 +8,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/CellKind.hpp"
 #include "msvc6.h"
 
 namespace engine {
@@ -17,7 +18,7 @@ class MapGenCellMap {
 public:
     struct Cell {
         uint8_t Value; /* +0 */
-        uint8_t Kind;  /* +1 */
+        engine::CellKind Kind;  /* +1 */
         uint8_t Pad[2];
     };
 

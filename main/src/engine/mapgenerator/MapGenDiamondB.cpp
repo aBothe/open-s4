@@ -31,7 +31,7 @@ void MapGenDiamondB::RelaxCell(int32_t x, int32_t y)
 {
     MapGenCellMap::Cell *cells = MapGenCellMap::Cells();
     const int32_t centre = y * Side + x;
-    if (cells[centre].Kind != 0x10)
+    if (cells[centre].Kind != engine::CellKind::Grass)
         return;
 
     uint8_t best = 0xFF;

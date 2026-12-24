@@ -225,7 +225,7 @@ int32_t MapGenPointList::FindClearCell(int32_t x, int32_t y)
             queue[tail] = cand;
             tail = (tail + 1) & 0x3FF;
 
-            if (TerrainPasses::PrimaryGrid()[cand].Kind == 0) {
+            if (TerrainPasses::PrimaryGrid()[cand].Kind == engine::CellKind::Water0) {
                 MapGenAllocator::Free(visited);
                 return cand;
             }

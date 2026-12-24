@@ -46,7 +46,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/map/Landscape.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "CInputProcessor.hpp"
 #include "msvc6/MsvcListHead.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -580,7 +580,7 @@ void CBuilding::FootprintWalk()
         b1[5] = static_cast<uint32_t>(col);
         const uint32_t cell = static_cast<uint32_t>(row * stride + col);
         void *g = globalObject();
-        if (game::map::IsLandKind(game::map::Landscape::Get().KindAt(cell))) {
+        if (engine::IsLandKind(game::map::Landscape::Get().KindAt(cell))) {
             reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, int32_t)>(slotOf(g, 0x14))(g, col, row);
             if (grid2[cell] != 0 && lookup(grid2[cell]) != 0) {
                 cellA[cell] = static_cast<uint8_t>(cellA[cell] | 7u);

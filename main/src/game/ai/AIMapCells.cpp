@@ -26,7 +26,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/map/CellObjectRecord.hpp"
 #include "game/map/MapCell.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 
 using game::simulation::ObjectFlags;
 using game::simulation::ClassValue;
@@ -102,7 +102,7 @@ uint32_t MapCellRecordNibble(game::map::CellIndex cell)
 /* 0x508180 (cdecl): the cell record's kind byte (+1, game::map::MapCell::kind) equal to the rock kind, 0x20 */
 uint32_t MapCellIsRock(game::map::CellIndex cell)
 {
-    return game::map::Landscape::Get().At(cell).kind == game::map::CellKind::Rock ? 1 : 0;
+    return game::map::Landscape::Get().At(cell).kind == engine::CellKind::Rock ? 1 : 0;
 }
 
 /* 0x5080A0 (cdecl): the absolute values are taken with the sign mask (xor, then subtract), so a = INT_MIN keeps the

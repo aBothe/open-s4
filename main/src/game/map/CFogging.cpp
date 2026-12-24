@@ -24,7 +24,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "engine/IGfxEngine.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "io/stream/CMemStream.hpp"
 
 using game::simulation::SettlerKind;
@@ -269,7 +269,7 @@ bool CFogging::ScanSector(int col, int row)
     for (int y = row * 16; y < row * 16 + 16; y++) {
         for (int x = col * 16; x < col * 16 + 16; x++) {
             const int idx = W * y + x;
-            const bool grass = game::map::IsInGroup(game::map::Landscape::Get().KindAt(idx), game::map::CellKind::Grass);
+            const bool grass = engine::IsInGroup(game::map::Landscape::Get().KindAt(idx), engine::CellKind::Grass);
             if (!grass && (flags[idx] & 1) != 0)
                 continue;
             if ((cells[idx].state & 0x38) <= 0x18)

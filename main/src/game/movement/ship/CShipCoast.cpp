@@ -17,7 +17,7 @@
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/map/CellIndex.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 
 namespace game {
 namespace movement {
@@ -29,7 +29,7 @@ void CShipCoast::Recompute(game::map::MapPosition pos)
     int W = game::map::Landscape::Get().Size();
     int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
     uint16_t *words = game::map::Landscape::Get().ShipWords();
-    if (game::map::IsLandKind(game::map::Landscape::Get().At(game::map::CellIndex((uint32_t)c)).kind))
+    if (engine::IsLandKind(game::map::Landscape::Get().At(game::map::CellIndex((uint32_t)c)).kind))
         return;
     uint32_t local[64];                                  /* the collected list: no effect outside the call */
     local[0] = 0;

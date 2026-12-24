@@ -49,13 +49,13 @@ MapGenDiamondF *MapGenDiamondF::Construct(int32_t a1, int32_t a2, int32_t a3, in
 }
 
 /* 0x1A803120 (thiscall, ret 8): Set (MarkCell) at (x, y); cell = cells[y * Side + x];
- *   if ((int)cell.Kind != RectWidth) cell.Kind = (byte)RectWidth; cell.Value++ (byte) */
+ *   if ((int)cell.Kind != PaintValue) cell.Kind = (byte)PaintValue; cell.Value++ (byte) */
 void MapGenDiamondF::Stamp(int32_t x, int32_t y)
 {
     MarkCell(x, y);
     MapGenCellMap::Cell *cell = &MapGenCellMap::Cells()[y * Side + x];
-    if (static_cast<int32_t>(cell->Kind) != RectWidth)
-        cell->Kind = static_cast<uint8_t>(RectWidth);
+    if (static_cast<int32_t>(cell->Kind) != PaintValue)
+        cell->Kind = static_cast<engine::CellKind>(PaintValue);
     cell = &MapGenCellMap::Cells()[y * Side + x];
     cell->Value = static_cast<uint8_t>(cell->Value + 1);
 }
@@ -75,10 +75,10 @@ void MapGenDiamondF::ShadeCell(int32_t x, int32_t y)
     MapGenCellMap::Cell *cells = MapGenCellMap::Cells();
     const int32_t centre = Side * y + x;
 
-    /* 0x1A80302A..0x1A803048: before the Flag test the cell's kind (byte +1) becomes RectWidth when it differs.
+    /* 0x1A80302A..0x1A803048: before the Flag test the cell's kind (byte +1) becomes PaintValue when it differs.
      * The port lacked this store; it changes the cell arrays (the preview is not affected). */
-    if (static_cast<int32_t>(cells[centre].Kind) != RectWidth)
-        cells[centre].Kind = static_cast<uint8_t>(RectWidth);
+    if (static_cast<int32_t>(cells[centre].Kind) != PaintValue)
+        cells[centre].Kind = static_cast<engine::CellKind>(PaintValue);
 
     if (Flag == 0)
         return;

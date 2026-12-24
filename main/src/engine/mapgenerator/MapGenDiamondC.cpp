@@ -42,7 +42,7 @@ void MapGenDiamondC::Settle(int32_t x, int32_t y)
         cells[centre].Value = best;
     }
 
-    cells[centre].Kind = cells[centre].Value < TerrainPasses::HeightThreshold() ? 0x20 : 0x80;
+    cells[centre].Kind = cells[centre].Value < TerrainPasses::HeightThreshold() ? engine::CellKind::Rock : engine::CellKind::Snow;
 }
 
 } /* namespace mapgenerator */

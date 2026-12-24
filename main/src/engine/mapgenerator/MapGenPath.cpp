@@ -123,9 +123,9 @@ void MapGenPath::StoreRatio(Ext80 &out, int32_t num, int32_t den)
 /* ---- 0x1A8075F0 ---- */
 
 /* The neighbour value: 1 for kind 0 and for the kinds 0x60 .. 0x63, else 0. */
-static int32_t OpenValue(uint8_t kind)
+static int32_t OpenValue(engine::CellKind kind)
 {
-    return (kind == 0 || (kind >= 0x60 && kind <= 0x63)) ? 1 : 0;
+    return (kind == engine::CellKind::Water0 || (kind >= engine::CellKind::River0 && kind <= engine::CellKind::River3)) ? 1 : 0;
 }
 
 /* cdecl, arguments (x, y, index), ret 0. The original tests each neighbour's coordinates against the side:
@@ -230,8 +230,8 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
         /* the current cell: a cell of kind 0x10 gets the kind 0x60 + count and a random byte in the secondary grid */
         {
             const int32_t cur = side * cy + cx;
-            if (grid[cur].Kind == 0x10 && !flag) {
-                grid[cur].Kind = static_cast<uint8_t>(count + 0x60);
+            if (grid[cur].Kind == engine::CellKind::Grass && !flag) {
+                grid[cur].Kind = static_cast<engine::CellKind>(count + static_cast<int>(engine::CellKind::River0));
                 secondary[cur].Unk3 = static_cast<uint8_t>(DrawRemainder());
             } else {
                 flag = false;
@@ -259,7 +259,7 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
             const int32_t aj = kDirX[j];
             const int32_t bj = kDirY[j];
             const int32_t yy = cy + bj;
-            const uint8_t kind = grid[yy * side + aj + cx].Kind;
+            const uint8_t kind = static_cast<uint8_t>(grid[yy * side + aj + cx].Kind);
             const uint8_t high = static_cast<uint8_t>(kind & 0xF0);
             const bool candidate = high == 0x30 || high == 0x40 || high == 0x10 || kind == 8;
 
@@ -268,20 +268,20 @@ void MapGenPath::Walk(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
                 for (int32_t m = 0; m < 6; ++m) {
                     const int32_t am = kDirX[m];
                     const int32_t idx = (cy + bj + am) * side + (cx + aj + am);
-                    if (grid[idx].Kind == 0) {
+                    if (grid[idx].Kind == engine::CellKind::Water0) {
                         best = 0;
-                        grid[cy0 * side + cx0].Kind = 0x63;
-                        grid[cy * side + cx].Kind = 0x10;
+                        grid[cy0 * side + cx0].Kind = engine::CellKind::River3;
+                        grid[cy * side + cx].Kind = engine::CellKind::Grass;
                     }
                 }
-                grid[yy * side + aj + cx].Kind = 0x10;
+                grid[yy * side + aj + cx].Kind = engine::CellKind::Grass;
             }
 
-            if (grid[yy * side + aj + cx].Kind == 0) {
+            if (grid[yy * side + aj + cx].Kind == engine::CellKind::Water0) {
                 best = 0;
-                grid[cy * side + cx].Kind = 0x63;
+                grid[cy * side + cx].Kind = engine::CellKind::River3;
             }
-            if (grid[yy * side + aj + cx].Kind == 0x11) {
+            if (grid[yy * side + aj + cx].Kind == engine::CellKind::GrassStony) {
                 flag = true;
             }
         }
@@ -317,7 +317,7 @@ void MapGenPath::Trace(int32_t x, int32_t y)
         cy = y + source.NextValue();
         if (cx >= 0 && cx < side && cy >= 0 && cy < side) {
             const int32_t index = side * cy + cx;
-            if (grid[index].Kind == 0x63 && CountFreeNeighbours(cx, cy, index) == 1) {
+            if (grid[index].Kind == engine::CellKind::River3 && CountFreeNeighbours(cx, cy, index) == 1) {
                 found = true;
             }
         }
@@ -333,7 +333,7 @@ void MapGenPath::Trace(int32_t x, int32_t y)
     for (int32_t i = 0; i < tries && !found2; ++i) {
         sx = source.NextValue() + x;
         sy = source.NextValue() + y;
-        if (sx >= 0 && sx < side && sy >= 0 && sy < side && grid[side * sy + sx].Kind == 0) {
+        if (sx >= 0 && sx < side && sy >= 0 && sy < side && grid[side * sy + sx].Kind == engine::CellKind::Water0) {
             found2 = true;
         }
     }
@@ -356,9 +356,9 @@ void MapGenPath::Trace(int32_t x, int32_t y)
         int32_t curX = sx;
         int32_t yPrev = sy;
         for (int32_t k = 1; k <= absDx; ++k) {
-            grid[side * yPrev + curX].Kind = 0;
+            grid[side * yPrev + curX].Kind = engine::CellKind::Water0;
             const int32_t yr = dyv < 0 ? RoundCoordinate(slope, sy, k) : RoundCoordinate(slope, sy, -k);
-            grid[side * yr + curX].Kind = 0;
+            grid[side * yr + curX].Kind = engine::CellKind::Water0;
             if (dxv >= 0) {
                 curX -= 1;
             } else {
@@ -375,9 +375,9 @@ void MapGenPath::Trace(int32_t x, int32_t y)
         int32_t xPrev = sx;
         int32_t curY = sy;
         for (int32_t k = 1; k <= absDy; ++k) {
-            grid[side * curY + xPrev].Kind = 0;
+            grid[side * curY + xPrev].Kind = engine::CellKind::Water0;
             const int32_t xr = dxv < 0 ? RoundCoordinate(slope, sx, k) : RoundCoordinate(slope, sx, -k);
-            grid[side * curY + xr].Kind = 0;
+            grid[side * curY + xr].Kind = engine::CellKind::Water0;
             if (dyv >= 0) {
                 curY -= 1;
             } else {

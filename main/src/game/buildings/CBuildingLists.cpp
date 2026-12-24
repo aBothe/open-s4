@@ -44,7 +44,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/CPlayerManager.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "BBSupportImports.h"
 
 using game::BuildingKind;
@@ -382,7 +382,7 @@ uint32_t CBuildingLists::SiteHeightError(int x, int y, int kind, int owner, int 
                 scratchMarks[i][by] = 0x64;
                 continue;
             }
-            if (game::map::IsInGroup(game::map::Landscape::Get().KindAt(idx), game::map::CellKind::Beach)) {
+            if (engine::IsInGroup(game::map::Landscape::Get().KindAt(idx), engine::CellKind::Beach)) {
                 scratchMarks[i][by] = 0x64;
             }
         }
@@ -526,11 +526,11 @@ int32_t CBuildingLists::SiteFit427E30(int x, int y, int kind, int subIndex, int 
                 if ((flags[cell] & 0x5Fu) != 4u) {
                     return bit - 31;
                 }
-                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cell);
-                if (kind == game::map::CellKind::GrassDark) {
+                const engine::CellKind kind = game::map::Landscape::Get().KindAt(cell);
+                if (kind == engine::CellKind::GrassDark) {
                     return bit - 31;
                 }
-                if (!(game::map::IsInGroup(kind, game::map::CellKind::Grass) || game::map::IsInGroup(kind, game::map::CellKind::Desert) || game::map::IsInGroup(kind, game::map::CellKind::Mud) || kind == game::map::CellKind::Beach)) {
+                if (!(engine::IsInGroup(kind, engine::CellKind::Grass) || engine::IsInGroup(kind, engine::CellKind::Desert) || engine::IsInGroup(kind, engine::CellKind::Mud) || kind == engine::CellKind::Beach)) {
                     return bit - 31;
                 }
             }
@@ -844,13 +844,13 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
-                if (kind != game::map::CellKind::GrassStony) {
-                    if (!game::map::IsInGroup(kind, game::map::CellKind::Rock)) {
+                const engine::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
+                if (kind != engine::CellKind::GrassStony) {
+                    if (!engine::IsInGroup(kind, engine::CellKind::Rock)) {
                         return -1;
                     }
                 }
-                if (kind == game::map::CellKind::Rock) {
+                if (kind == engine::CellKind::Rock) {
                     continue;
                 }
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
@@ -901,11 +901,11 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
                     return -1;
                 }
-                const game::map::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
-                if (kind == game::map::CellKind::GrassDark) {
+                const engine::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
+                if (kind == engine::CellKind::GrassDark) {
                     return -1;
                 }
-                if (game::map::IsInGroup(kind, game::map::CellKind::Beach)) {
+                if (engine::IsInGroup(kind, engine::CellKind::Beach)) {
                     for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
                             return -1;
@@ -1544,7 +1544,7 @@ uint32_t CBuildingLists::FindManakopterSite(int x, int y, int player)
         return static_cast<uint32_t>(y);
     }
     const uint32_t centre = uy * width + ux;
-    if (!game::map::IsLandKind(game::map::Landscape::Get().KindAt(centre))) {
+    if (!engine::IsLandKind(game::map::Landscape::Get().KindAt(centre))) {
         return static_cast<uint32_t>(y);
     }
     const uint16_t *map1 = game::map::Landscape::Get().CellWords();

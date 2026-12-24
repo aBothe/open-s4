@@ -21,7 +21,7 @@ public:
     MapGenDiamondD *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4,
                               int32_t a5, int32_t a6, int32_t a7, WordGrid *a8);
 
-    /* 0x1A806B60 (thiscall, ret 8; vtable slot 2 of 0x1A8080F8): MarkCell(x, y), then Words()[y * Side + x] = (word)RectWidth */
+    /* 0x1A806B60 (thiscall, ret 8; vtable slot 2 of 0x1A8080F8): MarkCell(x, y), then Words()[y * Side + x] = (word)PaintValue */
     void PaintCell(int32_t x, int32_t y);
 
     /* the word buffer the DLL global at 0x1A809074 points to (one word per cell, row-major with Side) */

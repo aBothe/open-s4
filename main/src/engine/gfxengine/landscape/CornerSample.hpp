@@ -7,7 +7,7 @@
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_CORNERSAMPLE_HPP
 
 #include "msvc6.h"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/CellFlagTable.hpp"
@@ -20,7 +20,7 @@ struct CornerSample {
     int32_t lift;         /* the screen y offset of the corner, from the height (cell byte 0) */
     uint32_t diffuse;     /* the vertex colours of the shade level and the light (low nibble of cell byte 2) */
     uint32_t specular;
-    game::map::CellKind drawnKind; /* the cell's kind as it is drawn: the textures are looked up by it */
+    engine::CellKind drawnKind; /* the cell's kind as it is drawn: the textures are looked up by it */
     uint8_t flagged;      /* bit 6 of cell byte 2 */
 
     /* the screen y offset in 16.16 of a height: fild; fmul 24 << 16; fmul 1.65; fmul 1/32; fistp. The original runs this
@@ -52,12 +52,12 @@ struct CornerSample {
         c.flagged = (light & 0x40u) != 0 ? 1 : 0;
 
         /* the table gives the kind it is drawn as: Shore as Beach, the others as themselves */
-        c.drawnKind = static_cast<game::map::CellKind>(DrawnKindByte(static_cast<uint32_t>(TileByte(cell, 1))));
+        c.drawnKind = static_cast<engine::CellKind>(DrawnKindByte(static_cast<uint32_t>(TileByte(cell, 1))));
         /* Dirt and DirtStony are drawn as Grass where the table by level and variation says so */
-        if (c.drawnKind == game::map::CellKind::Dirt || c.drawnKind == game::map::CellKind::DirtStony) {
+        if (c.drawnKind == engine::CellKind::Dirt || c.drawnKind == engine::CellKind::DirtStony) {
             const uint32_t index = (variationA + (static_cast<uint32_t>(level) << 7)) * 8u + variationB;
             if ((CellFlagTable::EntryWord(index * 8u) & 0xFFu) <= 0x3Bu)
-                c.drawnKind = game::map::CellKind::Grass;
+                c.drawnKind = engine::CellKind::Grass;
         }
         return c;
     }
@@ -65,7 +65,7 @@ struct CornerSample {
     /* a corner outside the map */
     static CornerSample Outside()
     {
-        return {0, SampleAUnsigned(), SampleBUnsigned(), game::map::CellKind::Water7, 0};
+        return {0, SampleAUnsigned(), SampleBUnsigned(), engine::CellKind::Water7, 0};
     }
 };
 

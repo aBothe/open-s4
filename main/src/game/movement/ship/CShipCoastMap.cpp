@@ -14,7 +14,7 @@
 #include "game/movement/ship/CShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/map/CellIndex.hpp"
-#include "game/map/CellKind.hpp"
+#include "engine/CellKind.hpp"
 
 namespace game {
 namespace movement {
@@ -90,7 +90,7 @@ void CShipCoastMap::Build()
             int c = r * W + k;
             int B = (r + 2) * s + (k + 2);
             uint8_t v;
-            if (game::map::IsLandKind(land.At(game::map::CellIndex((uint32_t)c)).kind))
+            if (engine::IsLandKind(land.At(game::map::CellIndex((uint32_t)c)).kind))
                 v = (flags[c] & 1) ? 0xC2 : 0x42;
             else
                 v = (flags[c] & 2) ? 0xC5 : 0x81;
