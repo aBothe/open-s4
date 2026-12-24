@@ -124,15 +124,15 @@ public:
     /* virtual dispatch (no body here: the bodies are ScalarDtor, AddChild and RemoveChild above). Each one calls the slot of
        this object's vtable, so a derived class's override runs. */
     /* vtable slot 2 (the scalar deleting destructor; thiscall, one stack argument (the flags); ret 4) */
-    CAITaskForce *DispatchScalarDtor(uint32_t flags) {
+    CAITaskForce *CallScalarDtor(uint32_t flags) {
         return reinterpret_cast<CAITaskForce *(CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 2))(this, flags);
     }
     /* vtable slot 5 (AddChild; thiscall, two stack arguments (the member, the mode); ret 8) */
-    uint32_t DispatchAddChild(CAITaskForceMember *member, uint32_t mode) {
+    uint32_t CallAddChild(CAITaskForceMember *member, uint32_t mode) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, CAITaskForceMember *, uint32_t)>(VFUNC(this, 5))(this, member, mode);
     }
     /* vtable slot 6 (RemoveChild; thiscall, one stack argument (the member); ret 4) */
-    uint32_t DispatchRemoveChild(CAITaskForceMember *member) {
+    uint32_t CallRemoveChild(CAITaskForceMember *member) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, CAITaskForceMember *)>(VFUNC(this, 6))(this, member);
     }
     /* vtable slot 11 (SetCurrent, the hook CAITaskForceDerived::SetCurrent at 0x516130; thiscall, one stack argument (the id,

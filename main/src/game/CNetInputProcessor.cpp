@@ -305,7 +305,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (obj == nullptr || lParam != 0xFFFFFFFFu)
             break;
         LocalCommand rec = {LocalCommandVtable(), 0x12, 0, 0, 0, 0};
-        static_cast<game::simulation::ObjectBase *>(obj)->RunPostEvent(&rec);
+        static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&rec);
         break;
     }
     case 0x13A8: { /* slot 21 */
@@ -313,7 +313,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (obj == nullptr)
             break;
         LocalCommand rec = {LocalCommandVtable(), 0x13, wParam & 0xFFFFu, lParam, 0, 0};
-        static_cast<game::simulation::ObjectBase *>(obj)->RunPostEvent(&rec);
+        static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(&rec);
         break;
     }
     case engine::EvnEventType::kProduceOrder: { /* slot 22 */
@@ -420,7 +420,7 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         if (settler == nullptr || settler->type != 0x2D || settler->Player() != sender)
             break;
         LocalCommand rec = {LocalCommandVtable(), 3, wParam & 0xFFFFu, sender, 0, lParam};
-        static_cast<game::simulation::ObjectBase *>(settler)->RunPostEvent(&rec);
+        static_cast<game::simulation::ObjectBase *>(settler)->CallPostEvent(&rec);
         break;
     }
     case engine::EvnEventType::kDestroyVehicles: { /* slot 31: the object of the id (not through the id checks of the list) */

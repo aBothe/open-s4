@@ -848,7 +848,7 @@ void game::simulation::CPile::EnterSector(int sector)
 {
     const uint32_t owner = static_cast<uint32_t>(game::ecosector::CEcoSectorManager::SectorSlot(sector)->owner);
     const uint32_t record = static_cast<uint32_t>(game::info::CPlayerInfo::Record(static_cast<int>(owner)).race);
-    const uint32_t kind = RunReturnZero15();
+    const uint32_t kind = CallSlot15();
     pileKind = static_cast<uint8_t>(game::map::CellRecordMap::Find(kind, record));
     role->CallNoOpSlot12(this, sector);
     CountAmount(static_cast<int>(amountByte), sector);
@@ -872,7 +872,7 @@ bool game::simulation::CPile::ChangeKindTo(int kind)
 {
     if (kind <= 0 || kind >= 0x2B)
         return false;
-    const uint32_t current = RunReturnZero15();
+    const uint32_t current = CallSlot15();
     if (current == static_cast<uint32_t>(kind))
         return false;
 

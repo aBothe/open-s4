@@ -56,7 +56,7 @@ void CObjectList::Delete(int id)
 {
     ObjectBase *obj = entries[id];
     if (obj != nullptr)
-        obj->RunScalarDeleting(1);
+        obj->CallScalarDeleting(1);
     entries[id] = nullptr;
     if (id < SearchStart())
         SearchStart() = id;

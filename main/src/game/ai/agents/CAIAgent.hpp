@@ -37,7 +37,7 @@ public:
     void Save(io::stream::CMemStream &stream);                 /* 0x503160 (slot 4, ret 8) */
     /* virtual dispatch of slot 1 (the Tick of the agents and of the scheduler; the base has no body there). Thiscall, two
        stack arguments (now, budget); ret 8; returns the result word (the scheduler's Tick returns nothing). */
-    uint32_t DispatchTick(uint32_t now, uint32_t budget) {
+    uint32_t CallTick(uint32_t now, uint32_t budget) {
         return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t)>(VFUNC(this, 1))(this, now, budget);
     }
     /* 0x504630 (thiscall, one stack argument; ret 4): stores the owner pointer in the dword right after the base (the owner of

@@ -118,7 +118,7 @@ uint32_t CSettlers::ReleaseSettlerToBuilding(uint32_t buildingId, uint32_t settl
     /* 0x454700 (thiscall: the settler in ecx, the building's id as the argument; ret 4; ObjectBase::GiveOwnIdTo) */
     S4R_ObjectBase_GiveOwnIdTo(settler, buildingId);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
-    return settler->RunPostEvent(&event);
+    return settler->CallPostEvent(&event);
 }
 
 /* 0x455B50 (thiscall with the manager's ecx never read: static here; two stack arguments: the building id and the settler class;
@@ -173,7 +173,7 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
     settler->ReleaseIdInManager();
     settler->GiveOwnIdTo(buildingId);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(buildingId), 0, 0};
-    settler->RunPostEvent(&event);
+    settler->CallPostEvent(&event);
     return settlerId;
 }
 
@@ -283,7 +283,7 @@ uint32_t CSettlers::TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b)
     settler->ReleaseIdInManager();
     settler->GiveOwnIdTo(ownerId);
     game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 1, 0, static_cast<int>(ownerId), 0, 0};
-    settler->RunPostEvent(&event);
+    settler->CallPostEvent(&event);
     return found;
 }
 

@@ -41,7 +41,7 @@ void CAITaskForceGroup::ClearAll() {
         CAITaskForce *node = lists[type];
         while (node) {
             CAITaskForce *next = node->listNext;
-            node->DispatchScalarDtor(1);
+            node->CallScalarDtor(1);
             node = next;
         }
     }

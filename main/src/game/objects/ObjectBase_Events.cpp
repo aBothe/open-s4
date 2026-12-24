@@ -8,7 +8,7 @@
  *   MovingEntity, CBuilding and CPile: `CBuilding::LogicUpdate` (0x4203B0) and `CPile::LogicUpdate` (0x419D10) call it and then the
  *   role's slot 3 or 10. The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial
  *   destructor; it is not reproduced.
- *   Slot 25 is named `LogicUpdate` for `CAnimal` (was UpdateCounterOrMove) and `CDecoObject` (was NoOpSlot25); `ObjectBase::RunLogicUpdate`
+ *   Slot 25 is named `LogicUpdate` for `CAnimal` (was UpdateCounterOrMove) and `CDecoObject` (was NoOpSlot25); `ObjectBase::CallLogicUpdate`
  *   calls it. `CSettler::LogicUpdate` (0x454510) is in `CSettler.cpp`. `CEntityEvent` has the game's field names (`event`, `type`,
  *   `data0..2`) and one header.
  *   Checked: checkrets 0 mismatches; seed traces on Romans 1 and the dark test map identical with the four hooks skipped (the

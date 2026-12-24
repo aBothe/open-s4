@@ -205,7 +205,7 @@ void CAIMain::Update()
     int tick = static_cast<int>(GameTick());
     game::ai::taskforce::CAITaskForce::Step();
     /* the scheduler's slot 1 (0x5033A0, ret 8) with the tick and 0x1FF */
-    this->Scheduler()->DispatchTick(static_cast<uint32_t>(tick), 0x1FF);
+    this->Scheduler()->CallTick(static_cast<uint32_t>(tick), 0x1FF);
     /* each player's AI object, slot 1 (stdcall, ret 4, the object as its only argument) */
     int count = game::CPlayerManager::NumPlayers();
     for (int i = 0; i < count; i++) {
@@ -246,7 +246,7 @@ void CAIMain::PlayerRemoved(int player)
 void CAIMain::RemoveAllPlayers()
 {
     for (int player = 1; player <= 8; player++)
-        this->DispatchPlayerRemoved(player);
+        this->CallPlayerRemoved(player);
 }
 
 /* 0x50B0C0 (ret 4): slot 10, the manager is active and the player (1..8) has an AI object */

@@ -116,7 +116,7 @@ uint32_t CAITaskForce::AddChild(CAITaskForceMember *member, uint32_t mode) {
         }
     }
     if (CAITaskForce *oldOwner = member->owner) {
-        oldOwner->DispatchRemoveChild(member);
+        oldOwner->CallRemoveChild(member);
     }
     member->owner = this;
     if (mode == 1) {
@@ -255,7 +255,7 @@ CAITaskForce *CAITaskForce::ScalarDtor(uint32_t flags) {
 
 /* 0x514750 (slot 3, ret 0): this->vtable[2](1), the scalar destructor that frees the object (the caller checks for null) */
 void CAITaskForce::Delete() {
-    DispatchScalarDtor(1);
+    CallScalarDtor(1);
 }
 
 /* 0x5167D0 (thiscall, one stack argument, ret 4): sets the state byte to the argument, and when it changes stamps the time */
@@ -420,7 +420,7 @@ uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
     CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 1));
     if (!member)
         return 0;
-    return DispatchAddChild(member, mode);
+    return CallAddChild(member, mode);
 }
 
 /* 0x514910 (thiscall, one stack argument (the id), ret 4): the object of the id (0x508400, cdecl, flag 0) is removed
@@ -429,7 +429,7 @@ uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
     CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 0));
     if (!member)
         return 2;
-    return DispatchRemoveChild(member);
+    return CallRemoveChild(member);
 }
 
 /* 0x515030 (cdecl, no arguments, ret 0): when the flag at 0x80727C is set, the flag is cleared and every task force of the global
@@ -442,7 +442,7 @@ void CAITaskForce::DeleteAll()
     ResetFlag() = 0u;
     CAITaskForce *node = GlobalHead();
     while (node != nullptr) {
-        node->DispatchScalarDtor(1u);
+        node->CallScalarDtor(1u);
         node = GlobalHead();
     }
 }
@@ -510,7 +510,7 @@ void CAITaskForce::RemoveOwnedById(int32_t id)
     if (record == nullptr || record->owner == nullptr)
         return;
     CAITaskForce *owner = record->owner;
-    owner->DispatchRemoveChild(record);
+    owner->CallRemoveChild(record);
 }
 
 } /* namespace game::ai::taskforce */

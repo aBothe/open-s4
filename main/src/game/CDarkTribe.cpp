@@ -334,7 +334,7 @@ void CDarkTribe::SetDarkLandFromDeco(uint32_t id, uint32_t x, uint32_t y, uint32
         return;
     }
     /* virtual slot 10 of the object (thiscall, no arguments) */
-    const uint32_t t = static_cast<game::simulation::ObjectBase *>(obj)->RunGetHealth();
+    const uint32_t t = static_cast<game::simulation::ObjectBase *>(obj)->CallGetHealth();
     const uint8_t want = static_cast<uint8_t>(flag);
     const int32_t k = (want != 0)
         ? game::simulation::CDecoObject::LookupTableKeyFirst(static_cast<int32_t>(type))

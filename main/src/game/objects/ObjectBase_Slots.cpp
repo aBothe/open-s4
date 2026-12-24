@@ -94,7 +94,7 @@ unsigned ObjectBase::AddHealth(int amount)
 void ObjectBase::NotifyWithValue(int first, int value)
 {
     Attacker() = value;
-    RunSubHealth(first);
+    CallSubHealth(first);
     Attacker() = 0;
 }
 

@@ -542,7 +542,7 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
         if (i >= static_cast<uint32_t>(count))
             break;
         const uint32_t *const pairs = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(begin));
-        const uint32_t pileKind = static_cast<game::simulation::ObjectBase *>(pile)->RunReturnZero15();
+        const uint32_t pileKind = static_cast<game::simulation::ObjectBase *>(pile)->CallSlot15();
         if (pairs[i * 2 + 1] != pileKind) {
             ++i;
             continue;
@@ -550,7 +550,7 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
         const uint32_t owner = reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(v1C8.begin))[i * 2];
         game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[owner];
         game::roles::IBuildingRole *const role = BuildingRoleOf(obj);
-        const uint32_t pileKind2 = static_cast<game::simulation::ObjectBase *>(pile)->RunReturnZero15();
+        const uint32_t pileKind2 = static_cast<game::simulation::ObjectBase *>(pile)->CallSlot15();
         uint32_t found = role->CallSlot14(pileKind2);
         if (found == 0)
             found = static_cast<game::roles::buildings::CStorageBuildingRole *>(role)->FindIdWithStateZero();
@@ -579,10 +579,10 @@ uint32_t game::ecosector::CEcoSector::FindForPile(game::simulation::CPile *pile)
     if (FindPairV1A8(bestOwner, bestId) == -1)
         return bestId;
     RemovePairV1A8(bestOwner, bestId);
-    const uint32_t pileKind3 = static_cast<game::simulation::ObjectBase *>(pile)->RunReturnZero15();
+    const uint32_t pileKind3 = static_cast<game::simulation::ObjectBase *>(pile)->CallSlot15();
     AddTripleV1B8(bestOwner, bestId, pileKind3);
     game::roles::IBuildingRole *const ownerRole = BuildingRoleOf(game::simulation::CObjectList::Instance()[bestOwner]);
-    const uint32_t pileKind4 = static_cast<game::simulation::ObjectBase *>(pile)->RunReturnZero15();
+    const uint32_t pileKind4 = static_cast<game::simulation::ObjectBase *>(pile)->CallSlot15();
     static_cast<game::roles::buildings::CStorageBuildingRole *>(ownerRole)->SetPileKindAndState(static_cast<uint8_t>(pileKind4), bestId);
     return bestId;
 }
@@ -681,7 +681,7 @@ bool game::ecosector::CEcoSector::ProduceEntry(uint32_t pileId, uint32_t targetI
     event.data1 = static_cast<int>(pileId);
     event.data2 = static_cast<int>(targetId);
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[found];
-    static_cast<game::simulation::ObjectBase *>(target)->RunPostEvent(&event);
+    static_cast<game::simulation::ObjectBase *>(target)->CallPostEvent(&event);
 
     static_cast<game::simulation::CPile *>(pileObj)->AddEntry(static_cast<int>(found), 1, 2);
     static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[targetId])->AddReserveEntry(static_cast<int>(found));
@@ -802,7 +802,7 @@ uint32_t game::ecosector::CEcoSector::ClaimNearest(uint32_t objectId, int32_t ki
     event.data1 = 0;
     event.data2 = 0;
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[foundId];
-    static_cast<game::simulation::ObjectBase *>(target)->RunPostEvent(&event);
+    static_cast<game::simulation::ObjectBase *>(target)->CallPostEvent(&event);
     return foundId;
 }
 
@@ -844,7 +844,7 @@ int32_t game::ecosector::CEcoSector::DeliverNearest(uint32_t objectId, uint32_t 
     event.data1 = found;
     event.data2 = static_cast<int>(objectId);
     game::simulation::ObjectBase *const target = game::simulation::CObjectList::Instance()[nearestId];
-    static_cast<game::simulation::ObjectBase *>(target)->RunPostEvent(&event);
+    static_cast<game::simulation::ObjectBase *>(target)->CallPostEvent(&event);
     return nearest;
 }
 

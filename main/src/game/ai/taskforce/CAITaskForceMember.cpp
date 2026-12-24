@@ -14,12 +14,12 @@ namespace game::ai::taskforce {
 void CAITaskForceMember::Release()
 {
     if (owner) {
-        owner->DispatchRemoveChild(this);
+        owner->CallRemoveChild(this);
         owner = nullptr;
     }
 
     if (info) {
-        info->DispatchScalarDtor(1);
+        info->CallScalarDtor(1);
         info = nullptr;
     }
 }
@@ -46,7 +46,7 @@ entities::CAIEntityInfoEx *CAITaskForceMember::SetInfo(uint32_t kind)
         const entities::CAIEntityInfoTower *current = reinterpret_cast<const entities::CAIEntityInfoTower *>(info);
         if (static_cast<uint32_t>(current->kind) == kind)
             return info;
-        info->DispatchScalarDtor(1);
+        info->CallScalarDtor(1);
         info = nullptr;
     }
     info = entities::CAIEntityInfoTower::Create(kind);

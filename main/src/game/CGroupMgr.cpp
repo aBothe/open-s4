@@ -36,7 +36,7 @@ bool IsUsableForDispatch(game::simulation::ObjectBase *obj)
 /* the object's virtual slot 20 with the record (the task handler of the object) */
 void SendDispatchRecord(game::simulation::ObjectBase *obj, CGroupMgr::DispatchRecord *record)
 {
-    static_cast<game::simulation::ObjectBase *>(obj)->RunPostEvent(record);
+    static_cast<game::simulation::ObjectBase *>(obj)->CallPostEvent(record);
 }
 
 /* the type descriptors of the two targets of the side bar commands (the source is game::RttiTypes::InfoExchange) */

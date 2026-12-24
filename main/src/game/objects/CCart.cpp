@@ -171,7 +171,7 @@ int CCart::AddGoods(int kind, int amount)
         }
     }
     if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux)) /* test ah, 6 */
-        RunNoOpSlot37(1);
+        CallNoOpSlot37(1);
     if (HasWork() && flag13D == 0) {
         this->AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     } else {
@@ -195,7 +195,7 @@ int CCart::RemoveGoods(int kind, int amount)
         amount -= take;
     }
     if (this->HasFlag(ObjectFlags::Selected)) /* test ah, 2 */
-        RunNoOpSlot37(1);
+        CallNoOpSlot37(1);
     if (!HasWork())
         this->RemoveFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17);
     return amount;
@@ -312,7 +312,7 @@ void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
         if (plan->word1 == kind) {
             plan->word3 -= amount;
             planByteD6 = static_cast<uint8_t>(planByteD6 - amount);
-            RunNoOpSlot37(1u);
+            CallNoOpSlot37(1u);
             return;
         }
     }
@@ -338,7 +338,7 @@ void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
                 plan->word2 += amount;
                 planByteD6 = static_cast<uint8_t>(planByteD6 + amount);
             }
-            RunNoOpSlot37(1u);
+            CallNoOpSlot37(1u);
             return;
         }
     }
@@ -452,7 +452,7 @@ void CCart::LockGarrisonSlot(uint32_t id)
             if (obj->HasFlag(ObjectFlags::Selected))
                 game::CInputProcessor::Instance().RemoveId(static_cast<int>(obj->id));
             idList.RemoveIdAndNotify(id);
-            RunNoOpSlot37(1);
+            CallNoOpSlot37(1);
         }
     }
     NoOpSlot32(id);
@@ -737,7 +737,7 @@ bool CCart::RefillGarrisonFromCounters()
             event.data0 = static_cast<int>(id);
             event.data1 = 0;
             event.data2 = 0;
-            obj->RunPostEvent(&event);
+            obj->CallPostEvent(&event);
             obj->RemoveFlag(game::simulation::ObjectFlags::Selected | game::simulation::ObjectFlags::Selectable);
 
             counterD3 = static_cast<uint8_t>(counterD3 - 1);
@@ -900,9 +900,9 @@ void CCart::Step()
     }
     sectorMatchD5 = match;
 
-    RunSetField14Bit2000();
+    CallSetField14Bit2000();
     if (this->HasFlag(ObjectFlags::Selected | ObjectFlags::SelectedAux))
-        RunNoOpSlot37(1u);
+        CallNoOpSlot37(1u);
 
     const uint8_t kind = kindByte;
     if (kind == 0x11) {
@@ -948,7 +948,7 @@ void CCart::ClearStateFlags()
 /* 0x461FF0 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
 void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 {
-    RunNoOpSlot31(id);
+    CallNoOpSlot31(id);
     NotifyObjectReleased(id);
 }
 
@@ -1016,7 +1016,7 @@ void CCart::ApplyCurrentRecord()
     } else if (kindByte != 0x11) {
         ApplyRecord(nullptr);
     }
-    RunStepWalk();
+    CallStepWalk();
 }
 
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
@@ -1026,7 +1026,7 @@ void CCart::UpdateStateFlags()
     const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
     if (HasFlag(ObjectFlags::UnderConstruction))
         return;
-    RunClearField14Bit2000();
+    CallClearField14Bit2000();
     if (directDamageD4 != 0 && CountersWithinLimits() && !anyFlag
         && objectIdA8 == 0) {
         this->AddFlag(ObjectFlags::Selectable);
@@ -1145,7 +1145,7 @@ void CCart::Notify()
 /* the task of an entity: its vtable slot 20 (0x50) takes the task record by pointer (thiscall, one argument) */
 static void PostTask(ObjectBase *entity, CEntityEvent *task)
 {
-    entity->RunPostEvent(task);
+    entity->CallPostEvent(task);
 }
 
 /* 0x46AB60 (thiscall, three arguments; ret 0xC): the event 0x11 / type 0xD with the position (x in the low word, y in the high word),
@@ -2021,7 +2021,7 @@ game::simulation::DrawRecord *game::simulation::CCart::StepAndDraw()
     const game::RaceKind race = Race();
 
     if (turnDistance != 0) {
-        RunDrawSprite();
+        CallDrawSprite();
     } else {
         /* HasWork is read before the job word: the job is the word, plus 1 without work */
         const uint32_t job = gfxJob + (HasWork() ? 0u : 1u);

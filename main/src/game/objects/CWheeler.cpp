@@ -41,7 +41,7 @@ game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
     const game::RaceKind race = Race();
 
     if (turnDistance != 0) {
-        RunDrawSprite();
+        CallDrawSprite();
     } else {
         const uint32_t job = gfxJob;
         S4R_GfxGetImage30(gfx, out, static_cast<unsigned>(race), job, static_cast<int8_t>(heading), frame, 0u, 0);

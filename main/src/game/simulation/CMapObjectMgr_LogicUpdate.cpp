@@ -98,7 +98,7 @@ void CMapObjectMgr::LogicUpdate()
             entry->b = static_cast<uint8_t>(object->kind);
             entry->c = object->type;
         }
-        object->RunLogicUpdate();
+        object->CallLogicUpdate();
     }
 
     /* the objects killed one ring turn ago go now (Kill put them on the list before the current one) */

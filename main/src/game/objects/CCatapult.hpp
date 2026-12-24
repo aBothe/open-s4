@@ -42,7 +42,7 @@ public:
        constant is not known. */
     int ConstantFour();
     /* virtual slot 57 (ConstantFour) by hook name: the constant the catapult's ring searches and scales are built from */
-    int RunConstantFour() { return reinterpret_cast<int (CC_THISCALL *)(CCatapult *)>(VFUNC(this, 57))(this); }
+    int CallConstantFour() { return reinterpret_cast<int (CC_THISCALL *)(CCatapult *)>(VFUNC(this, 57))(this); }
 
     /* 0x463810 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of CCatapult 0x5C9D58, the deleting
        destructor. The base body (0x463830, called in the original) stores the catapult vtable 0x5C9D58 at +0x00 and the mixin

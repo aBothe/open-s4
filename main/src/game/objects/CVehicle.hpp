@@ -57,20 +57,20 @@ public:
        kinds 6 and 17 depends on the flag 0x40000 of the state dword at +0x14. */
     void AdvanceMotion();
 
-    /* virtual slot dispatch by hook name (see ObjectBase::RunSubHealth): the vehicles' slots 16 NotifyObjectReleased, 31 NoOpSlot31,
+    /* virtual slot dispatch by hook name (see ObjectBase::CallSubHealth): the vehicles' slots 16 NotifyObjectReleased, 31 NoOpSlot31,
        36 StepWalk, 37 NoOpSlot37, 40 RelinkRoleAndNotify, 41 AppendOwnIdNode, 43 and 44 the 14-bit-2000 flag, 46 DrawSprite,
        47 ApplyCurrentRecord (the subclasses' override; CVehicle has none), 51 HasByte6B */
-    void RunNotifyObjectReleased(uint32_t id) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 16))(this, id); }
-    void RunNoOpSlot31(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 31))(this, unusedA); }
-    void RunStepWalk() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 36))(this); }
-    void RunNoOpSlot37(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 37))(this, unusedA); }
-    void RunRelinkRoleAndNotify() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 40))(this); }
-    void RunAppendOwnIdNode(uint32_t arg) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 41))(this, arg); }
-    void RunSetField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 43))(this); }
-    void RunClearField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 44))(this); }
-    void RunDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }
-    void RunApplyCurrentRecord() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 47))(this); }
-    uint32_t RunHasByte6B() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 51))(this); }
+    void CallNotifyObjectReleased(uint32_t id) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 16))(this, id); }
+    void CallNoOpSlot31(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 31))(this, unusedA); }
+    void CallStepWalk() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 36))(this); }
+    void CallNoOpSlot37(uint32_t unusedA) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 37))(this, unusedA); }
+    void CallRelinkRoleAndNotify() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 40))(this); }
+    void CallAppendOwnIdNode(uint32_t arg) { reinterpret_cast<void (CC_THISCALL *)(CVehicle *, uint32_t)>(VFUNC(this, 41))(this, arg); }
+    void CallSetField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 43))(this); }
+    void CallClearField14Bit2000() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 44))(this); }
+    void CallDrawSprite() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 46))(this); }
+    void CallApplyCurrentRecord() { reinterpret_cast<void (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 47))(this); }
+    uint32_t CallHasByte6B() { return reinterpret_cast<uint32_t (CC_THISCALL *)(CVehicle *)>(VFUNC(this, 51))(this); }
 
     /* 0x469250 (thiscall, no arguments; ret 0): the base destructor body of the vehicles (CVehicle vtable 0x5CA9AC). It
        sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node, not rebuilt; the sentinel at

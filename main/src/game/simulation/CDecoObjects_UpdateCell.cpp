@@ -20,7 +20,7 @@ void *AllocGrown(int size)
 /* virtual slot 9 (thiscall, one argument; ret 4) */
 void RunSlot9(ObjectBase *obj, int value)
 {
-    obj->RunNoOp4(value);
+    obj->CallNoOp4(value);
 }
 
 }

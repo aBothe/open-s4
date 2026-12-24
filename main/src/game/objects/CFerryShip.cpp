@@ -367,7 +367,7 @@ void game::simulation::CFerryShip::ProcessEntries()
         }
         CompactEntries();
     }
-    RunNoOpSlot37(1u);
+    CallNoOpSlot37(1u);
 }
 
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self)
@@ -488,7 +488,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
             w->pos = game::map::MapPosition(0);
             CMapObjectMgr::Current()->UnregisterFromLogicUpdate(slot, static_cast<int>(wheelerId));
             w->AddFlag(ObjectFlags::Held);
-            RunNotifyObjectReleased(wheelerId);
+            CallNotifyObjectReleased(wheelerId);
         }
 
         if (settler != nullptr) {
@@ -508,7 +508,7 @@ bool game::simulation::CFerryShip::ReleaseUnmarkedEntries()
         entry->flag = 1;
     }
     if (HasFlag(ObjectFlags::Selected))
-        RunNoOpSlot37(1u);
+        CallNoOpSlot37(1u);
     return true;
 }
 
@@ -562,7 +562,7 @@ bool game::simulation::CFerryShip::AddFlaggedEntry(uint32_t id)
     const bool heavy = obj->kind == ObjectKind::VehicleAlt && (obj->type == 4 || obj->type == 5);
     dwordC0 += heavy ? 5u : 1u;
     if (HasFlag(ObjectFlags::Selected))
-        RunNoOpSlot37(1u);
+        CallNoOpSlot37(1u);
     return true;
 }
 
@@ -614,10 +614,10 @@ void game::simulation::CFerryShip::ApplyEntries()
         ev.data0 = static_cast<int>(this->id);
         ev.data1 = 0;
         ev.data2 = 0;
-        static_cast<ObjectBase *>(object)->RunPostEvent(&ev);
+        static_cast<ObjectBase *>(object)->CallPostEvent(&ev);
         /* the original stores the event vtable value at +4 again after the call (kept) */
         const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
-        RunNotifyObjectReleased(objectWord);
+        CallNotifyObjectReleased(objectWord);
     }
     /* the original's copy loop never runs (its compare is always equal), so the table is only emptied */
     entries.last = entries.first;
@@ -660,7 +660,7 @@ void game::simulation::CFerryShip::EraseEntry(uint32_t key)
     frame.event.data1 = static_cast<int>(pos);
     frame.event.data2 = 0;
     frame.beyondEvent[2] = 0;
-    RunPostEvent(&frame.event);
+    CallPostEvent(&frame.event);
 
     const int32_t amount = (found->kind == 4 && (found->subkind == 4 || found->subkind == 5)) ? 5 : 1;
     dwordC4 -= static_cast<uint32_t>(found->count) * static_cast<uint32_t>(amount);
@@ -763,7 +763,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
         timerA4 = clock;
     }
     if (HasFlag(ObjectFlags::SelectedAux))
-        RunNoOpSlot37(1u);
+        CallNoOpSlot37(1u);
 
     const uint8_t kind = kindByte;
     if (kind == 6) {
@@ -811,7 +811,7 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             reinterpret_cast<void *>(static_cast<uintptr_t>(handle)), 0, game::RttiTypes::IEntity(),
             game::RttiTypes::IMovingEntity(), 0);
         if (object == nullptr) {
-            RunNotifyObjectReleased(entry->objectId);
+            CallNotifyObjectReleased(entry->objectId);
         } else {
             game::tasks::CEntityEvent ev;
             ev.vtbl = ENTITY_EVENT_VTBL;
@@ -820,9 +820,9 @@ void game::simulation::CFerryShip::StepWalkerAndEntries()
             ev.data0 = static_cast<int>(this->id);
             ev.data1 = 0;
             ev.data2 = 0;
-            static_cast<ObjectBase *>(object)->RunPostEvent(&ev);
+            static_cast<ObjectBase *>(object)->CallPostEvent(&ev);
             const uint32_t objectWord = *reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(object) + 8);
-            RunNotifyObjectReleased(objectWord);
+            CallNotifyObjectReleased(objectWord);
         }
         /* the entry is spent: its counter goes down (kind 4 with subkind 4 or 5 counts five times) */
         const uint32_t factor = (entry->kind == 4 && (entry->subkind == 4 || entry->subkind == 5)) ? 5u : 1u;

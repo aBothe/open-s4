@@ -19,7 +19,7 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     CAIEntityInfoEx *ScalarDtor(uint32_t flags);                        /* 0x508000 (slot 0, ret 4) */
     /* virtual dispatch of slot 0 (the scalar deleting destructor, ScalarDtor's hook; thiscall, one stack argument: flags; ret 4) */
-    CAIEntityInfoEx *DispatchScalarDtor(uint32_t flags) {
+    CAIEntityInfoEx *CallScalarDtor(uint32_t flags) {
         return reinterpret_cast<CAIEntityInfoEx *(CC_THISCALL *)(void *, uint32_t)>(VFUNC(this, 0))(this, flags);
     }
 

@@ -48,7 +48,7 @@ namespace game::ai {
 /* 0x50B240 (ret 8): slot 0, the load. Start (slot 3) runs before the version is read, as the original does. */
 void CAIMain::Load(CMemStream &stream)
 {
-    DispatchStart();      /* Start, through the vtable (slot 3) */
+    CallStart();      /* Start, through the vtable (slot 3) */
     CAIEvaluationTable::Instance().EvaluateAll();
 
     uint32_t version = stream.ReadDword();

@@ -115,8 +115,8 @@ void IFlyingEntity::UnloadPassengers()
 
             PassengerTask leave = {kTaskVtable, 0x19, 0, 0, (int)newPos, 0};
             PassengerTask carry = {kTaskVtable, 0x11, 0xD, 0, (int)newPos, 0};
-            settler->RunPostEvent(&leave);
-            settler->RunPostEvent(&carry);
+            settler->CallPostEvent(&leave);
+            settler->CallPostEvent(&carry);
         }
         passengers.last -= 1; /* the element is removed in every case */
     }

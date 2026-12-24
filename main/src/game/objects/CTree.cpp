@@ -283,7 +283,7 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CTree_StepAndDraw(game::simulation
 void game::simulation::CTree::ForwardStep(int32_t unused)
 {
     (void)unused;
-    RunSubHealth(1);
+    CallSubHealth(1);
 }
 
 void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused)

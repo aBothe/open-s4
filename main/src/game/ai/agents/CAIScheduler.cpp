@@ -156,7 +156,7 @@ uint32_t CAIScheduler::Tick(uint32_t now, uint32_t budget)
             break;
         if (child->reserved08[1] > budget)
             break;
-        uint32_t result = child->DispatchTick(now, budget);
+        uint32_t result = child->CallTick(now, budget);
         uint32_t delay = result >> 12;
         uint32_t units = result & 0xFFF;
         if (delay == 0) {
