@@ -19,10 +19,13 @@
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "io/CFile.hpp"
+#include "startup.hpp"
 
 using engine::IEventEngine;
 using msvc6::MsvcTm;
 using resources::CTextManager;
+using msvc6::CatchTypeFrame;
 #include "io/archive/CLibraryArchive.hpp"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
@@ -422,4 +425,43 @@ check_others:
         ::config::CConfigManager::ObjectHw() = 0;
         S4R_SaveGameSettings();
     }
+}
+
+/* the try block of ShowVersionTxt (0x582300): opens Version.txt, zeroes the 0x80-byte buffer, reads the file into it, closes
+ * the file and shows the text in a message box. false when a CBBFileException was thrown (the original's catch
+ * (CBBFileException&) resumes after the try). */
+static bool __attribute__((noinline)) TryShowVersionTxt(io::CFile *file, char *buf)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        S4R_CFile_OpenC(file, "Version.txt", 5, FILE_H, 0);
+        long size = S4R_CFile_GetSize(file);
+        memset(buf, 0, 0x80);
+        S4R_CFile_Read(file, buf, (size_t)size, 1, FILE_H, 0);
+        S4R_CFile_Close(file, FILE_H, 0);
+        MessageBoxA(util::SAppGlobals::MainWindow(), buf, "S4", 0x30);
+        CatchType_End(frame);
+        return true;
+    }
+    return false;
+}
+
+/* 0x582300 (cdecl; ret 0): the version box shown by WinMain. A CFile named "test" with the delimiters " /\n\r\t" reads
+ * Version.txt into a 0x80-byte buffer on the stack. The file is closed again and the two strings are freed after the try,
+ * on both paths (the original's catch resumes at the same close and frees). */
+void CC_CDECL S4R_ShowVersionTxt(void)
+{
+    io::CFile file;
+    char buf[0x80];
+    file.vptr = VTBL_IFile_base;
+    file.name.Init("test");
+    file.delimiters.Init(" /\n\r\t");
+    file.field14 = 1;
+    file.field2c = 0;
+    file.vptr = VTBL_CFile;
+    TryShowVersionTxt(&file, buf);
+    file.vptr = VTBL_CFile;
+    S4R_CFile_Close(&file, FILE_H, 0);
+    file.delimiters.Free();
+    file.name.Free();
 }

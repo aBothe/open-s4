@@ -22,6 +22,7 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#include "startup.hpp"
 #include "util/SAppGlobals.hpp"
 #include "util/SSystemInfo.hpp"
 #include "TestSwitches.hpp"
@@ -348,7 +349,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     if (!S4R_IsDirectory("Save"))
         CreateDirectoryA("Save", NULL);
 
-    FUN_00582300_ShowVersionTxt();
+    S4R_ShowVersionTxt();
 
     /* logging and crash handling */
     BBSupportSetErrorHandlingMode(0);

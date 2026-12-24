@@ -135,8 +135,9 @@ the unhooked functions (`docs/class-coverage.md` covers the classes).
 - **CEcoManager**: vtable slot 6 (0x4F7F20) and slots 53 to 58 (0x4FA030 to 0x4FA170; blocked by the hook prefix,
   item 5.4).
 - **Dark Tribe attack helpers.** 0x502840 (attack check) is rebuilt but no test route reaches it (read against the listing only).
-  0x5020F0 (target search) is still original: its loop test at 0x50216A reads a frame slot ([esp+0x1C]) that nothing in the
-  function appears to write; find out what it holds before a port.
+  0x5020F0 (target search) is still original. The slot its loop test reads at 0x50216A is written at 0x50212E with the
+  result of 0x5080F0 for the start cell (a 16-bit value), so the test is `value > 0`. A port still needs the class and
+  slot 8 of the objects at +0x24 and +0x2C, 0x509370 to its last `ret`, and the return value on every path.
 - **Unreached ports of the same batch:** CSupplyKindMap::Erase (0x48DC00), CSupplyKindTable::Erase (0x48D2C0) and
   RegistryHolder::ShutdownVector (0x59B4C0, runs at shutdown only) have no hit count from a test run.
 - **AI `FUN_` macros.** 6 are left in `game/ai`; 5 of their addresses are unhooked.
@@ -348,4 +349,13 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 - `RenderResource` leaves the second map offset 0 where the original has stack garbage if the offset call writes nothing.
 - Retried and still not ported: 0x18C064B0 (x87 paths, `MapProjection::CellExtent`) and hand-written register-input
   code. 0x18C2B7B0, 0x18C2C050 and 0x18C2E610 in the old candidate list are not function entries.
+
+## Nineteenth wave (3 ports: the version box and two lobby functions)
+- `ShowVersionTxt` (0x582300), `CStateLobbyLoadMP::FillMapRecord` (0x4D14C0), `CStateLobbyGameSettings::ApplyChange`
+  (0x4CEF90). `ApplyChange` is reached once by the random map run; `FillMapRecord` by no test (read against the listing).
+  `ShowVersionTxt` runs at every start, but without a `Version.txt` only its exception path is exercised.
+- 0x4CF910 and 0x5394C0, called by these, are not rebuilt; their convention (cdecl, no arguments) is read from their
+  starts only.
+- Still not ported: 0x401E30 (large local array, spiral loops), 0x413FB0, 0x4100E0, 0x4B7850 (unread callees),
+  0x4783A0, 0x478B80 (the deque assignment), 0x5020F0, 0x425CD0.
 

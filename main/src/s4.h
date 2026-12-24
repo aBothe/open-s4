@@ -188,7 +188,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* ===================================================================== */
 /* Original functions that are still called (not rebuilt)                 */
 /* ===================================================================== */
-#define FUN_00582300_ShowVersionTxt         ((void (CC_CDECL *)(void))0x00582300)   /* uses C++ try/catch */
 /* CGameStateHandler */
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)

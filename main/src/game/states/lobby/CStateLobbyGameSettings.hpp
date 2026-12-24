@@ -85,6 +85,9 @@ public:
      * string, then calls vtable slot 3 of this object with 0; the result of that call is returned. */
     int FillRecord(Record *rec, const msvc6::MsvcString *name);
 
+    /* 0x4cef90 (thiscall, two stack arguments a and b; ret 8): the apply of one change (see the cpp) */
+    void ApplyChange(int a, int b);
+
     Record  m_records[GS_RECORD_COUNT];      /* +0x004..+0x41C3 */
     uint8_t m_41c4;                          /* +0x41C4: copied into record +0x05A by FillRecord */
     uint8_t m_bulk2[0x41C8 - 0x41C5];        /* +0x41C5..+0x41C7: not named */
@@ -122,5 +125,6 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_DtorBody(::game::states::lobby::CSt
 int CC_THISCALL S4R_CStateLobbyGameSettings_FillRecord(::game::states::lobby::CStateLobbyGameSettings *self, ::game::states::lobby::CStateLobbyGameSettings::Record *rec, const msvc6::MsvcString *name); /* 0x4d0ef0 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_ClearTexts(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cda80 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_RecordDestroy(::game::states::lobby::CStateLobbyGameSettings::Record *rec); /* 0x4cd650 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(::game::states::lobby::CStateLobbyGameSettings *self, int a, int b); /* 0x4cef90 */
 
 #endif

@@ -36,9 +36,6 @@ using ::game::states::lobby::RunFrame;
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
 /* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
 #define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
-/* boundary of the LoadMP ctor (original code): the slot 4 fill 0x4D14C0 (thiscall, two stack arguments: the constant
- * 0x7B7618 and the title string; ret 8) */
-#define LM_FILL        ((void (CC_THISCALL *)(void *, const void *, const msvc6::MsvcString *))0x004D14C0)
 /* boundary: the GameSettings HandleEvent (0x4CE550, ret 4, original), which the LoadMP slot 2 forwards to */
 #define GS_HANDLE_EVENT ((bool (CC_THISCALL *)(void *, const engine::CEvn_Event *))0x004CE550)
 
@@ -130,9 +127,62 @@ CStateLobbyLoadMP *CStateLobbyLoadMP::Construct(int unused)
     SetupSettings();
     msvc6::MsvcString title;
     ::game::CGameSettings::Current()->GetMapTitle(&title);
-    LM_FILL(this, (const void *)0x007B7618, &title);
+    FillMapRecord(reinterpret_cast<Record *>(0x007B7618), &title);
     title.ReleaseShared();
     return this;
+}
+
+/* 0x4D14C0 (thiscall, two stack arguments: the record and the map title; ret 8): the slot 4 fill of the LoadMP state, called by
+ * the ctor with the constant record 0x7B7618 and the title. FillRecord (0x4D0EF0) fills the record first. Then the flags of the
+ * record (+0x048, +0x058, +0x059, +0x0A8, +0x0A9) are set; the flag at +0 of every record of the array (the count is the session
+ * player count of the settings) is 1, and the record of the local player's index is 0. When the byte +0x41C4 of this object is
+ * set, the first byte of that record's m_text34 (the record's +0x34) is set to 1. The host's address text (CNetGame::AddressText,
+ * 0x4CA690) goes to a local string; m_text24 takes it: shared with the local string (its buffer count byte below 0xFE, the whole
+ * length), otherwise a copy into a grown buffer. The local string is released, then vtable slot 3 runs with 1, and the code at
+ * 0x5394C0 (no arguments, not rebuilt) runs.
+ * Not reproduced: the unwinding of the local string (the SEH frame). The self-assign branch of the copy cannot be taken, since the
+ * local string is a stack object and never the record's string. Three dwords of the listing are zeroed locals that are never read. */
+void CStateLobbyLoadMP::FillMapRecord(Record *rec, const msvc6::MsvcString *title)
+{
+    FillRecord(rec, title);
+    rec->m_0a9 = 1;
+    rec->m_0a8 = 0;
+    rec->m_059 = 1;
+    rec->m_058 = 1;
+    rec->m_048 = 1;
+
+    ::game::CGameSettings *settings = ::game::CGameSettings::Current();
+    uint32_t count = (uint32_t)settings->m_sessionPlayerCount;
+    for (uint32_t i = 0; i < count; i++)
+        rec->m_list[i].m_flag000 = 1;
+
+    int sel = (int8_t)settings->m_localPlayerIndex;
+    rec->m_list[sel].m_flag000 = 0;
+    if (m_41c4 != 0)
+        m_records[sel].m_text34.allocator = 1; /* the byte at the record's +0x34 (the first byte of m_text34) */
+
+    msvc6::MsvcString text;
+    ::game::net::CNetGame::Current()->AddressText(&text, (unsigned)settings->m_hostAddress);
+    unsigned n = text.len;
+    if (MSVCP60_npos < n)
+        n = MSVCP60_npos;
+    const char *src = text.CStr();
+    if (n != 0 && n == text.len && (uint8_t)src[-1] < 0xFE) {
+        rec->m_text24.ReleaseShared();
+        rec->m_text24.ptr = const_cast<char *>(src);
+        rec->m_text24.len = text.len;
+        rec->m_text24.res = text.res;
+        ((uint8_t *)src)[-1]++;
+    } else if (MSVCP60_Grow(&rec->m_text24, n, true)) {
+        memcpy(rec->m_text24.ptr, src, n);
+        rec->m_text24.len = n;
+        rec->m_text24.ptr[n] = '\0';
+    }
+    text.ReleaseShared();
+
+    void **vt = *(void ***)this;
+    ((void (CC_THISCALL *)(void *, int))vt[3])(this, 1);
+    ((void (CC_CDECL *)(void))0x005394C0)();
 }
 
 /* 0x4D1280: a frame at most every 30 ms (the RunFrame of LobbyCommon, with its own clock), then the network poll when a
@@ -189,5 +239,12 @@ bool CC_THISCALL S4R_CStateLobbyLoadMP_Run(CStateLobbyLoadMP *self) { return sel
 void CC_CDECL S4R_CStateLobbyLoadMP_SetupSettings(void)
 {
     CStateLobbyLoadMP::SetupSettings();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x4D14C0: thiscall, two stack arguments (ret 8), no result */
+void CC_THISCALL S4R_CStateLobbyLoadMP_FillMapRecord(CStateLobbyLoadMP *self, CStateLobbyLoadMP::Record *rec, const msvc6::MsvcString *title)
+{
+    self->FillMapRecord(rec, title);
     S4R_NO_TAIL_JUMP();
 }

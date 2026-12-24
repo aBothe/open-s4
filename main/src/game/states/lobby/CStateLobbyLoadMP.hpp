@@ -28,6 +28,8 @@ public:
     CStateLobbyLoadMP *Construct(int unused);
     /* 0x4d1300 (cdecl, no arguments; ret 0; reads no ecx): the global settings' player table for the lobby (see the cpp) */
     static void CC_CDECL SetupSettings();
+    /* 0x4d14c0 (thiscall, two stack arguments: the record and the map title; ret 8): the slot 4 fill (see the cpp) */
+    void FillMapRecord(Record *rec, const msvc6::MsvcString *title);
 
 protected:
     uint8_t m_805C;                          /* +0x805C: set to 0 by the ctor (0x4D11B3) */
@@ -43,5 +45,6 @@ void CC_THISCALL S4R_CStateLobbyLoadMP_dtor(::game::states::lobby::CStateLobbyLo
 ::game::states::lobby::CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_Construct(::game::states::lobby::CStateLobbyLoadMP *self, int unused); /* 0x4d1180 */
 bool CC_THISCALL S4R_CStateLobbyLoadMP_HandleEvent(::game::states::lobby::CStateLobbyLoadMP *self, const engine::CEvn_Event *ev); /* 0x4d1270 */
 void CC_CDECL S4R_CStateLobbyLoadMP_SetupSettings(void); /* 0x4d1300 */
+void CC_THISCALL S4R_CStateLobbyLoadMP_FillMapRecord(::game::states::lobby::CStateLobbyLoadMP *self, ::game::states::lobby::CStateLobbyLoadMP::Record *rec, const msvc6::MsvcString *title); /* 0x4d14c0 */
 
 #endif

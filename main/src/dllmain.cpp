@@ -533,6 +533,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptLuaNatives.hpp"
 #include "game/script/ScriptLuaCommands.hpp"
 #include "game/script/ScriptNumberCommands.hpp"
+#include "startup.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -6184,6 +6185,10 @@ static const hooks::Hook kHooks[] = {
     {0x00476E40, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_DequeRecordDrain, "msvc6::DequeRecord::Drain (0x476E40; thiscall; ret 0)"},
     {0x00476FD0, {0x81, 0xEC, 0xFC, 0x00, 0x00}, (void *)S4R_EcoVector_InsertQueues, "game::ecosector::EcoVector::InsertQueues (0x476FD0; thiscall; ret 0xC)"},
     {0x004775A0, {0x81, 0xEC, 0x08, 0x01, 0x00}, (void *)S4R_EcoVector_EraseQueues, "game::ecosector::EcoVector::EraseQueues (0x4775A0; thiscall; ret 8; returns first)"},
+    /* wave: nineteenth wave */
+    {0x004CEF90, {0x6A, 0xFF, 0x68, 0x79, 0x7E}, (void *)S4R_CStateLobbyGameSettings_ApplyChange, "game::states::lobby::CStateLobbyGameSettings::ApplyChange (0x4CEF90; thiscall; ret 8)"},
+    {0x004D14C0, {0x6A, 0xFF, 0x68, 0xC9, 0x80}, (void *)S4R_CStateLobbyLoadMP_FillMapRecord, "game::states::lobby::CStateLobbyLoadMP::FillMapRecord (0x4D14C0; thiscall; ret 8)"},
+    {0x00582300, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ShowVersionTxt, "ShowVersionTxt (0x582300; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

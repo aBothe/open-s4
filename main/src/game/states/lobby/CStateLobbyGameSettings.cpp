@@ -28,6 +28,7 @@
 #include "StoreVtable.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/net/CNetGame.hpp"
+#include "resources/CGfxManager.hpp"
 
 using ::game::states::lobby::CStateLobbyGameSettings;
 using ::game::states::lobby::RunFrame;
@@ -37,8 +38,10 @@ using ::game::states::lobby::RunFrame;
 /* when this byte is 0, a set dirty flag calls the apply helper (0x4CEF90) before it is cleared; not decoded further */
 /* the second flag of the dtor body: with CStateLobbyGameSettings::SkipApply() set, the body applies a change (0x4CEF90, args 0, 0); not decoded further */
 
-/* boundary: original code called from Run and from the dtor (signatures from the call sites and the ret values) */
-#define GS_APPLY_CHANGE  ((void (CC_THISCALL *)(void *, int, int))0x004CEF90) /* ret 8: the apply of one change, args -1, -1 */
+/* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
+#define MSVCP60_Append ((msvc6::MsvcString *(CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
+/* the rebuild cannot name the check at 0x4CF910 (no arguments, cdecl; non-zero eax is reported by the caller) */
+#define CHECK_RTCOMPILER ((int32_t (CC_CDECL *)(void))0x004CF910)
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 #define MSVCP60_Copy ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C155C))
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
@@ -71,7 +74,7 @@ bool CStateLobbyGameSettings::Run()
     for (int i = 0; i < GS_DIRTY_COUNT; ++i) {
         if (m_dirty[i] != 0) {
             if (CStateLobbyGameSettings::SkipApply() == 0)
-                GS_APPLY_CHANGE(this, -1, -1);
+                ApplyChange(-1, -1);
             m_dirty[i] = 0;
             changed = true;
         }
@@ -214,12 +217,88 @@ void CStateLobbyGameSettings::DtorBody()
 {
     StoreVtable<0x005D9460>(this);
     if (CStateLobbyGameSettings::SkipApply() != 0 && CStateLobbyGameSettings::ApplyOnDtor() != 0)
-        GS_APPLY_CHANGE(this, 0, 0);
+        ApplyChange(0, 0);
     engine::IGuiEngine::Current()->CloseDialog(m_dialog);
     ClearTexts();
     msvc6::EhVectorDestructorIterator(m_texts, sizeof(m_texts[0]), (int32_t)(sizeof(m_texts) / sizeof(m_texts[0])), MSVCP60_CharDtor);
     msvc6::EhVectorDestructorIterator(m_records, sizeof(Record), GS_RECORD_COUNT, CStateLobbyGameSettings_DestroyRecord);
     StoreVtable<0x005D816C>(this);
+}
+
+/* the logo directory "Logo\Current" assigned to a string: Grow (keep), copy, Eos (the listing's inline assign) */
+static void AssignLogoDir(msvc6::MsvcString &s)
+{
+    static const char kLogoDir[] = "Logo\\Current";
+    unsigned n = (unsigned)(sizeof(kLogoDir) - 1);
+    if (MSVCP60_Grow(&s, n, true)) {
+        memcpy(s.ptr, kLogoDir, n);
+        s.len = n;
+        s.ptr[n] = '\0';
+    }
+}
+
+/* the inline append of the listing (0x4CEF90, the branch with a < 0 or b < 0): Grow (not keep), copy, Eos */
+static void AppendInline(msvc6::MsvcString &s, const char *text, unsigned n)
+{
+    if (n == 0)
+        return;
+    unsigned len = s.len;
+    if (MSVCP60_Grow(&s, len + n, false)) {
+        memcpy(s.ptr + len, text, n);
+        s.len = len + n;
+        s.ptr[len + n] = '\0';
+    }
+}
+
+/* 0x4CEF90 (thiscall, two stack arguments a and b; ret 8): the apply of one change, called by Run with (-1, -1) and by the dtor
+ * body with (0, 0). Gfx file 1 is disabled first (0x587EA0 = CGfxManager::DisableGfxFile). Then, when the settings and the network
+ * object exist, the local player's index comes from FindLocalPlayerIndex (0x4F1530). With a >= 0 and b >= 0, each of the eight
+ * logo indexes of the settings (+0x158) copies the logo file named by m_texts[index] to "Logo\Current\HerFig_k.png" (CopyFileA,
+ * k = 0..7); otherwise only the local player's logo is copied, to "Logo\Current\HerFig_<local index>.png". A failed copy is traced
+ * ("::CopyFile() %s -> %s failed!"). Then the check 0x4CF910 (its non-zero result is traced) and CGfxManager::EnableGfxFile(1, 8,
+ * 1, -1) (a false result is traced) run, and the path string is released.
+ * Not reproduced: the length_error checks of the inline append (they cannot fire: npos minus a short length), the SEH frame of
+ * the original (it only releases the path string while unwinding). */
+void CStateLobbyGameSettings::ApplyChange(int a, int b)
+{
+    ::resources::CGfxManager::Current()->DisableGfxFile(1);
+    msvc6::MsvcString path;
+    path.InitEmpty();
+    char buf[0x40];
+    ::game::CGameSettings *settings = ::game::CGameSettings::Current();
+    if (settings == nullptr || ::game::net::CNetGame::Current() == nullptr) {
+        path.Free();
+        return;
+    }
+    int sel = ::game::CGameSettings::FindLocalPlayerIndex();
+    if (::game::CGameSettings::Current() == nullptr) {
+        path.Free();
+        return;
+    }
+    if (a >= 0 && b >= 0) {
+        for (int k = 0; k < 8; k++) {
+            crt_sprintf(buf, "\\HerFig_%d.png", k);
+            AssignLogoDir(path);
+            MSVCP60_Append(&path, buf, (unsigned)strlen(buf));
+            const char *from = m_texts[settings->m_158[k]].CStr();
+            const char *to = path.CStr();
+            if (CopyFileA(from, to, FALSE) == 0)
+                S4R_Trace("::CopyFile() %s -> %s failed!", from, to);
+        }
+    } else {
+        crt_sprintf(buf, "\\HerFig_%d.png", sel);
+        AssignLogoDir(path);
+        AppendInline(path, buf, (unsigned)strlen(buf));
+        const char *from = m_texts[settings->m_158[sel]].CStr();
+        const char *to = path.CStr();
+        if (CopyFileA(from, to, FALSE) == 0)
+            S4R_Trace("::CopyFile() %s -> %s failed!", from, to);
+    }
+    if (CHECK_RTCOMPILER() != 0)
+        S4R_Trace("Display Error-Dialog (No RTCompiler-Error)");
+    if (!::resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1))
+        S4R_Trace("Display Error-Dialog (Userflags compile error)");
+    path.ReleaseShared();
 }
 
 /* 0x4D0EF0 (thiscall, two stack arguments: the record and a string; ret 8). No EH frame in this function.
@@ -300,5 +379,12 @@ void CC_THISCALL S4R_CStateLobbyGameSettings_ClearTexts(CStateLobbyGameSettings 
 void CC_THISCALL S4R_CStateLobbyGameSettings_RecordDestroy(CStateLobbyGameSettings::Record *rec)
 {
     rec->Destroy();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry point for 0x4CEF90: thiscall, two stack arguments (ret 8), no result */
+void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(CStateLobbyGameSettings *self, int a, int b)
+{
+    self->ApplyChange(a, b);
     S4R_NO_TAIL_JUMP();
 }
