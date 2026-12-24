@@ -30,6 +30,9 @@ struct CSupplyKindTable {
        the insert at a position, with the red-black fixup inline. Writes the new node to *out and returns out */
     SupplyKindTableNode **InsertAt(SupplyKindTableNode **out, SupplyKindTableNode *node, SupplyKindTableNode *parent,
                                    const SupplyKindTableEntry *entry);
+    /* 0x48D2C0 (thiscall, two stack arguments: the result slot out and the node; ret 8; eax = out): the tree erase at an iterator with the
+       red-black fixup; the value of the node (its nested map) is destroyed, the node freed. *out receives the successor */
+    SupplyKindTableNode **Erase(SupplyKindTableNode **out, SupplyKindTableNode *node);
     /* 0x48E5B0 (cdecl, one argument; ret 0): the node of the tree under node whose left child is the nil sentinel (the
        leftmost node; node itself when its left child is nil) */
     static SupplyKindTableNode *Leftmost(SupplyKindTableNode *node);
@@ -67,6 +70,8 @@ game::ecosector::supply::SupplyKindTableNode *CC_CDECL S4R_CSupplyKindTable_Left
 void CC_FASTCALL S4R_CSupplyKindTable_IncrementNode(game::ecosector::supply::SupplyKindTableNode **it); /* 0x48E240 */
 void CC_FASTCALL S4R_CSupplyKindTable_DecrementNode(game::ecosector::supply::SupplyKindTableNode **it); /* 0x48EB20 */
 void CC_THISCALL S4R_CSupplyKindTable_Destroy(game::ecosector::supply::CSupplyKindTable *self); /* 0x49E120 (ret 0) */
+game::ecosector::supply::SupplyKindTableNode **CC_THISCALL S4R_CSupplyKindTable_Erase(game::ecosector::supply::CSupplyKindTable *self,
+    game::ecosector::supply::SupplyKindTableNode **out, game::ecosector::supply::SupplyKindTableNode *node); /* 0x48D2C0 (ret 8) */
 game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *CC_THISCALL S4R_CSupplyKindTable_InsertBalanced(
     game::ecosector::supply::CSupplyKindTable *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *result,
     const game::ecosector::supply::SupplyKindTableEntry *entry); /* 0x48D080 (ret 8) */

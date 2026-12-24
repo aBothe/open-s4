@@ -160,10 +160,10 @@ uint8_t TSparseMapU8::LoadChunk(io::CMapFile *file, uint32_t id)
         bucketsBegin[i]->next = last;
     }
 
-    /* 4. the entries of the chunk: 0x4043E0 (the chunk finder, thiscall with four stack arguments: the id, a = 0, the extra out
-     *    pointer and a null size pointer) gives the first entry. An entry is 12 bytes; a zero byte at its start ends the list. */
+    /* 4. the entries of the chunk: the chunk finder CMapFile::FindChunk (0x4043E0; the id, a = 0, the extra out pointer and a
+     *    null size pointer) gives the first entry. An entry is 12 bytes; a zero byte at its start ends the list. */
     uint32_t extra = 0;
-    uint8_t *entry = FUN_004043e0_CMapFile_FindChunk(file, id, 0, &extra, nullptr);
+    uint8_t *entry = file->FindChunk(id, 0, &extra, nullptr);
     if (*entry != 0) {
         uint8_t *current = entry;
         for (;;) {

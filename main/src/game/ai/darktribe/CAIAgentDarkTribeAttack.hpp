@@ -4,7 +4,8 @@
    the tick (0x502BC0, rebuilt: the state machine of the trace strings "DarkAttack %i: ..."), slot 2 the base's no-op, slots 3
    and 4 its own Load (0x501BA0) and Save (0x501C50), which use the tags 0xA59F1000 to 0xA59F1002. Init (0x501CE0) is rebuilt.
    The helpers of the tick are rebuilt in CAIAgentDarkTribeAttack_Helpers.cpp; the attack's start (0x5023F0, StartAttack) is rebuilt in
-   CAIAgentDarkTribeAttack_Start.cpp; 0x5020F0 and 0x502840 (the world map's tables) stay original (not rebuilt, by size). Namespace game::ai.
+   CAIAgentDarkTribeAttack_Start.cpp; the check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp); 0x5020F0 (the world map's
+   target search) stays original (not rebuilt). Namespace game::ai.
 
    The state (+0x28) takes the values of the trace strings: 0 IDLE, 1 CHECK, 2 WAIT, 3 INIT_ATTACK, 4 ATTACK,
    5 WAIT_FOR_RETURN, 6 RETURN, 7 Finished (the reset to IDLE happens in Init). */
@@ -63,6 +64,9 @@ public:
        player's bucket 1 to (x, y), with the mask 2 when the low byte of mode is not zero, else 0 (FlyingEntityBuckets::FindNearest). */
     static uint32_t NearestFlyingObject(uint32_t player, uint32_t x, uint32_t y, uint32_t mode);
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x502BC0 (slot 1, ret 8) */
+    /* 0x502840 (thiscall, no stack arguments, ret 0; returns a signed int: 1, -1 or the count of the visited nodes): the attack's
+       check, called by the tick in the ATTACK state. See CAIAgentDarkTribeAttack_Check.cpp. */
+    int32_t Check();
 
 private:
     uint32_t Reset();  /* the state's reset (ClearFlags, Init; returns 0), used by the tick (not a hooked function) */
@@ -90,6 +94,7 @@ void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(game::ai::darktribe::CAIAgentDa
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(game::ai::darktribe::CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream);                         /* 0x501C50 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                      /* 0x501CE0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2);   /* 0x502BC0 (slot 1, ret 8) */
+int32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Check(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                  /* 0x502840 (ret 0) */
 
 /* the helpers of the tick (CAIAgentDarkTribeAttack_Helpers.cpp; thiscall unless noted) */
 uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_HasCountedNode(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                              /* 0x501D50 (ret 0) */

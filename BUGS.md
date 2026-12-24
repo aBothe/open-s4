@@ -235,5 +235,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 230 | `CStorageBuildingRole` next set key (0x43ABE0) | With the key 0 and no byte set in the 42-entry table the search never ends | kept |
 | 231 | `CLineList::SetTop` (0x538EE0) | The fill loop does not test the line index; it ends only when the fill helper (0x539100, not rebuilt) returns a negative control, so it relies on the helper for lines below 0 | kept |
 | 232 | Lua command 0x485190 | Stores the value at 0x79F3A4 when `value < count` (0x7D207C) **or** `value > 0`; a range check would need **and**, so only values <= 0 that are also >= count are rejected | kept |
+| 233 | CPU speed (0x4E30E0, `S4R_CpuSpeed`) | For a second argument above 150 the period passed to the timing loop 0x4E31B0 is the out pointer itself (`[esp+0x28]`), not a count. Not reachable: the only caller (CheckCPU) passes 0 | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

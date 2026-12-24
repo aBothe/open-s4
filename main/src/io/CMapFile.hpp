@@ -134,6 +134,11 @@ public:
     /* the chunk reader (io/CMapFile_Read.cpp): the chunk (id, a) is handed to dst's vfunc 0 as a memory stream;
        without the chunk, optional == 0 throws CBBException, else false (0x404ea0) */
     bool     ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional);
+    /* 0x4043E0 (thiscall, four stack arguments: the id, a, the extra out pointer and the size out pointer, or NULL; ret 0x10):
+       the chunk finder. The key is (a << 16) + id (low words). The trees hold the chunks in memory: trees2 counts the uses of
+       a key, trees1 holds the decoded data. On a miss the chunk is read from the file (its header, the packed data, the CRC
+       check and the decoder) and both trees get it. Returns the data, or NULL when the file is closed or the key is missing. */
+    uint8_t *FindChunk(uint32_t id, uint32_t a, uint32_t *extra, uint32_t *size);
     /* 0x404750 (thiscall, two stack arguments: the chunk id and a; ret 8): the chunk of a save header, found by the chunk finder
        0x4043E0 with a zeroed extra word and no size pointer. */
     uint8_t *FindSaveChunk(unsigned id, unsigned a);
@@ -177,6 +182,9 @@ void CC_THISCALL S4R_MapFileSub_Seek(io::MapFileSub *self, long offset, int orig
 bool CC_THISCALL S4R_MapFileSub_OpenWithSivMap(io::MapFileSub *self, const msvc6::MsvcString *name, unsigned mode); /* 0x406de0 */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseNode1(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405850 (ret 8) */
 io::MapNode **CC_THISCALL S4R_MapTree_EraseNode2(io::MapTree *self, io::MapNode **out, io::MapNode *node); /* 0x405f20 (ret 8) */
+
+/* the chunk finder (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX; ret 0x10) */
+uint8_t *CC_THISCALL S4R_CMapFile_FindChunk(io::CMapFile *self, uint32_t id, uint32_t a, uint32_t *extra, uint32_t *size); /* 0x4043e0 */
 
 /* the chunk reader (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX) */
 bool CC_THISCALL S4R_CMapFile_ReadChunk(io::CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */

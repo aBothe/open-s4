@@ -134,7 +134,11 @@ the unhooked functions (`docs/class-coverage.md` covers the classes).
   0x7D8950.
 - **CEcoManager**: vtable slot 6 (0x4F7F20) and slots 53 to 58 (0x4FA030 to 0x4FA170; blocked by the hook prefix,
   item 5.4).
-- **Dark Tribe attack helpers** 0x5020F0 (target search) and 0x502840 (attack check) are called as original code.
+- **Dark Tribe attack helpers.** 0x502840 (attack check) is rebuilt but no test route reaches it (read against the listing only).
+  0x5020F0 (target search) is still original: its loop test at 0x50216A reads a frame slot ([esp+0x1C]) that nothing in the
+  function appears to write; find out what it holds before a port.
+- **Unreached ports of the same batch:** CSupplyKindMap::Erase (0x48DC00), CSupplyKindTable::Erase (0x48D2C0) and
+  RegistryHolder::ShutdownVector (0x59B4C0, runs at shutdown only) have no hit count from a test run.
 - **AI `FUN_` macros.** 6 are left in `game/ai`; 5 of their addresses are unhooked.
 - **Naming.** `CAITaskForceShamans::SendEvent1C` (0x5086A0) is also used by the Squad task force as a member event; a
   shared name fits better. `CAIMain::players[]` is still `void *`. `CAIMain::Event`: only type 2 is typed by

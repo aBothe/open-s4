@@ -2,7 +2,7 @@
  * @file SystemInfo.cpp
  * @brief -
  * @details
- *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. Still original: the CPU speed measurement 0x4E30E0 with its timing and CPU type helpers (0x4E31B0, 0x4E3290, 0x4E3590, 0x4E34C0, 0x4E3910; the CPU flag probes are rebuilt in CpuProbe.cpp)
+ *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the CPU speed (0x4E30E0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. Still original: the timing helpers of the speed measurement (0x4E31B0, 0x4E3290, 0x4E3590, 0x4E34C0, 0x4E3910; the CPU flag probes are rebuilt in CpuProbe.cpp)
  */
 
 /*
@@ -124,7 +124,58 @@ bool CC_CDECL S4R_CheckOS()
     return true;
 }
 
-/* 0x4e2f80 - processor: the speed (FUN_004e30e0), the processor count (GetSystemInfo) and MMX (CPUID(1) edx bit 23).
+/* 0x4e30e0 (cdecl; ret 0; eax = out): the CPU speed measurement. out receives four dwords (the result of the timing helper
+ * 0x4E3290 for ms == 0, of 0x4E3590 for ms < 0 or ms > 150 with bit 4 of the CPUID features set, else of 0x4E31B0 with the
+ * period 4000 * ms, 4000000 for ms <= 0); zeros when the CPU type is below 3 (286 and older).
+ * Bug of the original kept (BUGS.md 233): for ms > 150 the period passed to 0x4E31B0 is the out pointer itself ([esp+0x28]),
+ * not a count. Not reachable: CheckCPU passes ms = 0. */
+uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms)
+{
+    uint32_t local[4];
+    /* 0x4e34c0 (cdecl, no arguments): the CPU type; only its low word is tested (cmp word [esp+0x10], 3) */
+    const uint32_t cpuType = ((uint32_t (CC_CDECL *)(void))0x004E34C0)();
+    /* 0x4e3520: the CPUID(1) feature dword, or 0 without CPUID; only its low byte is tested (test al, 0x10) */
+    const uint32_t features = S4R_CpuFeatures();
+
+    uint32_t period;
+    bool inRange = false;       /* edi: 1 for 0 < ms <= 150 */
+    if (ms > 0) {
+        if (ms <= 150) {
+            period = (uint32_t)ms * 4000u;   /* lea x5, x5, x5, shl 5 = 4000 * ms */
+            inRange = true;
+        } else {
+            period = (uint32_t)(uintptr_t)out;  /* [esp+0x28] = the first argument (see the bug above) */
+        }
+    } else {
+        period = 4000000u;          /* 0x3d0900 */
+    }
+
+    uint32_t *r;
+    if ((features & 0x10) && !inRange) {
+        if (ms == 0)
+            r = ((uint32_t *(CC_CDECL *)(uint32_t *))0x004E3290)(local);
+        else
+            r = ((uint32_t *(CC_CDECL *)(uint32_t *))0x004E3590)(local);
+    } else if ((uint16_t)cpuType >= 3) {
+        /* 0x4e31b0 (cdecl; out, period; ret 0): the timing loop, returns its out pointer */
+        r = ((uint32_t *(CC_CDECL *)(uint32_t *, uint32_t))0x004E31B0)(local, period);
+    } else {
+        /* 0x4e318d: the CPU type is below 3, the out block is zero */
+        out[0] = 0;
+        out[1] = 0;
+        out[2] = 0;
+        out[3] = 0;
+        return out;
+    }
+
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
+    out[3] = r[3];
+    return out;
+}
+
+/* 0x4e2f80 - processor: the speed (S4R_CpuSpeed, 0x4E30E0), the processor count (GetSystemInfo) and MMX (CPUID(1) edx bit 23).
  * The registry values "~MHz", "~Mhz" and "~mhz" of the first processor are read as well; the original never uses them. */
 bool CC_CDECL S4R_CheckCPU()
 {
@@ -145,7 +196,7 @@ bool CC_CDECL S4R_CheckCPU()
     }
 
     uint32_t speed[4];
-    uint32_t *result = FUN_004e30e0_CpuSpeed(speed, 0);     /* CPU speed measurement, still original */
+    uint32_t *result = S4R_CpuSpeed(speed, 0);     /* CPU speed measurement (0x4E30E0) */
     util::SSystemInfo::CpuSpeed() = result[3];
 
     SYSTEM_INFO si;

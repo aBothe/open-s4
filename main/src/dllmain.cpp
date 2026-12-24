@@ -6096,6 +6096,14 @@ static const hooks::Hook kHooks[] = {
     {0x0058B560, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_TextLineReader_ReadRepeated, "TextLineReader::ReadRepeated (guess name; 0x58B560; thiscall; ret 4)"},
     {0x0058CA00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadExternalId, "TextLineReader::ReadExternalId (guess; 0x58CA00; thiscall; ret 4; owner ecx unused)"},
     {0x0058CAA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TextLineReader_ReadPublicId, "TextLineReader::ReadPublicId (guess; 0x58CAA0; thiscall; ret 4; owner ecx unused)"},
+    /* wave: fourteenth wave */
+    {0x004043E0, {0x83, 0xEC, 0x34, 0x8B, 0x44}, (void *)S4R_CMapFile_FindChunk, "io::CMapFile::FindChunk (0x4043E0; thiscall; ret 0x10)"},
+    {0x0048D2C0, {0x83, 0xEC, 0x20, 0x53, 0x55}, (void *)S4R_CSupplyKindTable_Erase, "game::ecosector::supply::CSupplyKindTable::Erase (0x48D2C0; thiscall; ret 8)"},
+    {0x0048DC00, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CSupplyKindMap_Erase, "game::ecosector::supply::CSupplyKindMap::Erase (0x48DC00; thiscall; ret 8)"},
+    {0x004E0F60, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CInstallationInfo_FileRoutine, "game::info::CInstallationInfo::FileRoutine (0x4E0F60; cdecl; ret 0)"},
+    {0x004E30E0, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CpuSpeed, "CpuSpeed (0x4E30E0; cdecl; ret 0; returns out)"},
+    {0x00502840, {0x83, 0xEC, 0x2C, 0x56, 0x8B}, (void *)S4R_CAIAgentDarkTribeAttack_Check, "darktribe::CAIAgentDarkTribeAttack::Check (0x502840; thiscall; ret 0)"},
+    {0x0059B4C0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)util::S4R_RegistryHolder_ShutdownVector, "util::RegistryHolder::ShutdownVector (0x59B4C0; thiscall; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

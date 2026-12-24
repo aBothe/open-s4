@@ -14,7 +14,7 @@
  *   of its flags word (+0x50), and the link flag must hold, else 0. Then the node gets the order (vtable slot 8, (10, id, 0));
  *   its partner, when there is one, gets the same order, is set to the subtype 7, and when its child count is above the
  *   limit at 0x7D2828, the excess members are removed from the front of the child list (RemoveCandidate). Returns 1.
- *   Callers: SetCandidate (mode 1, flag 0), the tick (mode 0, flag 1) and the check 0x502840 (not rebuilt, reads the result).
+ *   Callers: SetCandidate (mode 1, flag 0), the tick (mode 0, flag 1) and the check 0x502840 (Check, rebuilt, reads the result).
  *   The EH frame of the original is not kept (none is needed: the body only calls the rebuilt members).
  */
 

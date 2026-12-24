@@ -247,9 +247,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
         resources::CTextManager::Current() = NULL;
     }
 
-    /* the object registry: its vector is sorted (original) before the registry is released at exit */
+    /* the object registry: its vector is sorted (RegistryHolder::ShutdownVector, 0x59B4C0) before the registry is released at exit */
     RegistryHolder *registry = (RegistryHolder *)S4R_RegistryHolder_Get();
-    FUN_0059b4c0(registry->vec);
+    RegistryHolder::ShutdownVector(registry->vec);
 
     if (::addons::SStartScreens::GuiSet()) {
         game_delete(::addons::SStartScreens::GuiSet());

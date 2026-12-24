@@ -6,8 +6,8 @@
    slot 3 CheckInstallation (0x4E1920, ret 4, rebuilt). The dword after slot 3 (0x5DBCAC+4) is 1, not code, and the RTTI
    object locator of the vtable is at 0x5DBC9C.
 
-   What is rebuilt here: the slots 0 to 3 and the two helpers the slots 0 to 2 call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
-   (0x4E1250). The file routine they call (0x4E0F60, a std::string based loader with a flag accumulator) is not rebuilt.
+   What is rebuilt here: the slots 0 to 3, the two helpers the slots 0 to 2 call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
+   (0x4E1250), and the file routine they call, FileRoutine (0x4E0F60: a file read whose Adler-32 is the flag accumulator).
    The installation check (CheckInstallation, 0x4E1920) is rebuilt; its callee 0x4E19A0 (the Gfx\34 check) is not, and the
    table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
 #ifndef S4R_CINSTALLATIONINFO_HPP
@@ -48,6 +48,11 @@ public:
        pi4 and sil in that order, each call taking the result of the one before as its flags; returns the last result. */
     static uint32_t LoadGfxIndex(int index, uint32_t flags);
 
+    /* 0x4E0F60 (cdecl, the path and the flags; ret 0): an empty or null name returns flags. Otherwise the file is opened
+       (CFileEx, mode 6), read whole, and the result is the Adler-32 of its bytes seeded with flags. A BaseLib file exception
+       while opening or reading keeps the flags (the buffer is then not freed, as the original does). */
+    static uint32_t FileRoutine(const char *name, uint32_t flags);
+
     /* slot 3, 0x4E1920 (thiscall, one stack argument; ret 4): the installation check. Runs the config table check, the
        graphics table check and the script check (game/InstallationCheck.hpp, all with the flags), traces the result, then
        calls the Gfx\34 check 0x4E19A0 (original); returns the AND of the three results. */
@@ -66,6 +71,7 @@ void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallati
 void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadConfigFile(const char *name, uint32_t flags);       /* 0x4E11F0 (ret 0) */
 uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags);                /* 0x4E1250 (ret 0) */
+uint32_t CC_CDECL S4R_CInstallationInfo_FileRoutine(const char *name, uint32_t flags);          /* 0x4E0F60 (ret 0) */
 
 bool CC_THISCALL S4R_CInstallationInfo_CheckInstallation(game::info::CInstallationInfo *self, int flags); /* 0x4E1920 (slot 3, ret 4) */
 

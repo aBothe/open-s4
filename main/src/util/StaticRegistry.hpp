@@ -2,7 +2,7 @@
  * (the registry is filled by the constructor at 0x495E60, vtable 0x5D6AE0, and emptied at shutdown). The static is
  * at 0xA32CF8: a flag byte (built), then the pointer to the vector (+4); the guard byte at 0xA32D00 (bit 0). The
  * vector is a VC6 std::vector of pointers (allocator byte, begin, end, capacity); the sort of it at shutdown
- * (0x59B4C0) is still original. The destructor run at exit (0x59B430) is original too. */
+ * (0x59B4C0, ShutdownVector) is rebuilt; its sort helpers are original. The destructor run at exit (0x59B430) is original too. */
 #ifndef S4R_STATICREGISTRY_HPP
 #define S4R_STATICREGISTRY_HPP
 
@@ -24,6 +24,10 @@ struct RegistryHolder {
     static RegistryHolder &Instance() { return GAME_VAR(RegistryHolder, 0x00A32CF8); }
     /* the guard byte at 0xA32D00 of the static: bit 0 is set once the vector is created */
     static uint8_t &Guard() { return GAME_VAR(uint8_t, 0x00A32D00); }
+
+    /* 0x59B4C0 (thiscall; ret 0): the shutdown of the registry's vector. Sorts the pointers by the dword at +4 of each
+     * object (VC6 std::sort layout, see StaticRegistry.cpp), then calls the virtual slot 0 of every object in that order. */
+    static void ShutdownVector(PtrVector *vec);
 };
 
 static_assert(sizeof(util::PtrVector) == 0x10, "util::PtrVector");
@@ -34,6 +38,8 @@ static_assert(__builtin_offsetof(util::RegistryHolder, vec) == 0x04, "util::Regi
 namespace util {
 /* 0x59B3D0: the static, created on the first call (the vector is allocated and an exit routine is registered) */
 void *CC_CDECL S4R_RegistryHolder_Get();
+/* 0x59B4C0 (thiscall, ret 0): RegistryHolder::ShutdownVector, the vector is the object (ecx) */
+void CC_THISCALL S4R_RegistryHolder_ShutdownVector(void *vec);
 }
 
 #endif

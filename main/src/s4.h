@@ -189,19 +189,10 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* Original functions that are still called (not rebuilt)                 */
 /* ===================================================================== */
 #define FUN_00582300_ShowVersionTxt         ((void (CC_CDECL *)(void))0x00582300)   /* uses C++ try/catch */
-#define FUN_004e30e0_CpuSpeed               ((uint32_t *(CC_CDECL *)(uint32_t *, int))0x004E30E0)  /* CPU speed (timing loops), boundary */
-/* shutdown: the sort of the object registry's vector of pointers (0x59B4C0 with 0x59B700 insertion sort for short
-   ranges, 0x59B770 partition, 0x59B7C0; a std::sort-style routine, read only in part: the comparison was not checked).
-   Kept as a direct call: the sort only orders the pointers, which the exit routine (0x59B430) frees one by one. */
-#define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
 /* CGameStateHandler */
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
 #define CHUNKFILE(p)                        ((io::CMapFile *)(p))
-/* the chunk finder of CMapFile (io/CMapFile_Read.cpp calls it): (this, id, a, &extra, &size) -> data, still original.
-   Scope cut, not rebuilt: 874 bytes with the cache of decoded chunks; its tree iterators (0x405500, 0x405190) and the
-   reference count it bumps in the cache-hit path are not understood yet */
-#define FUN_004043e0_CMapFile_FindChunk     ((uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *))0x004043E0)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
 /* menu helpers */
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
@@ -237,6 +228,7 @@ bool     CC_CDECL S4R_CheckSystemStub();            /* 0x4e30d0 */
 void     CC_CDECL S4R_TraceSystemInfo();            /* 0x4e2b90 */
 bool     CC_CDECL S4R_CpuidSupported();             /* 0x4e36f0 */
 uint32_t CC_CDECL S4R_CpuFeatures();                /* 0x4e3520 */
+uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms); /* 0x4e30e0 (cdecl; ret 0; returns out) */
 void     CC_CDECL S4R_ShowFatalError(const char *text); /* 0x5824d0 */
 void     CC_CDECL S4R_CountResolutions();           /* 0x4e9060 (CGameStateHandler_Render.cpp) */
 bool     CC_CDECL S4R_InitRTCompiler();             /* 0x4eca70 (game/RTComp.cpp) */

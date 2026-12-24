@@ -1,8 +1,8 @@
 /*
  * CAIAgentDarkTribeAttack_Tick.cpp - the tick of the Dark Tribe's attack agent (CAIAgentDarkTribeAttack.hpp, slot 1, 0x502BC0):
  * the state machine of the trace strings "DarkAttack %i: ..." (the player index is the argument). The helpers are in
- * CAIAgentDarkTribeAttack_Helpers.cpp; the three original calls 0x5020F0 (targets), 0x5023F0 (the attack's start) and 0x502840
- * (the attack's check) stay original (not rebuilt, by size).
+ * CAIAgentDarkTribeAttack_Helpers.cpp; the attack's start 0x5023F0 is in CAIAgentDarkTribeAttack_Start.cpp and the attack's
+ * check 0x502840 is Check (CAIAgentDarkTribeAttack_Check.cpp). The original call 0x5020F0 (targets) stays original.
  *
  * States (the state at +0x28; the trace text of each transition is in the comments):
  *   0 IDLE: the player's attack count (record P+0) is above zero, the tick is above nextTime and above P+4 * 840, and a node of
@@ -77,9 +77,8 @@ namespace game::ai::darktribe {
 #define AI_DT_ATTACK_MODE_TEN             0xA       /* the mode of 0x501EF0 and of the flag set in the abort path */
 #define AI_DT_ATTACK_MODE_THREE           3         /* the mode of the flag set in CHECK -> WAIT */
 
-/* the original's functions the tick calls (not rebuilt; thiscall) */
+/* the original's function the tick calls (not rebuilt; thiscall) */
 #define FUN_005020F0_Targets ((int32_t (CC_THISCALL *)(void *self, uint32_t arg))0x005020F0)
-#define FUN_00502840_Check   ((int32_t (CC_THISCALL *)(void *self))0x00502840)
 
 /* the attack finder object (0x65FE28) and its slot 0: the player, the kind, the two position fields, the flag */
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
@@ -220,7 +219,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         return 0;
     case AI_DT_ATTACK_STATE_ATTACK: {
         if (static_cast<int32_t>(this->targets) > 0 && HasKindNode(0)) {
-            if (FUN_00502840_Check(this) > 0)
+            if (this->Check() > 0)
                 return 0;
             this->StartAttack(0, 1);
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_ATTACK_WAIT, p);
@@ -228,7 +227,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         }
         this->targets = 0;
-        if (FUN_00502840_Check(this) > 0)
+        if (this->Check() > 0)
             return 0;
         S4R_Trace(AI_DT_ATTACK_TRACE_ATTACK_RETURN, p);
         this->state = AI_DT_ATTACK_STATE_RETURN;

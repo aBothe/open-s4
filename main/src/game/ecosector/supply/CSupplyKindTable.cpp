@@ -2,7 +2,7 @@
  * @file CSupplyKindTable.cpp
  * @brief CSupplyKindTable (CSupplyKindTable.hpp, guess: the std::map<int, map<int, int>> of CBuildingSupplyPriority)
  * @details
- *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20), NewNode (0x48E630), RotateLeft (0x48E550), RotateRight (0x48E5D0), EraseSubtree (0x48D8D0); the value's destructor is SupplyKindTableEntry::DeletingDestructor (0x48ED60) and its copy is SupplyKindTableEntry::CopyEntry (0x48EB80). The new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`), 0x48E2B0 (`InsertAt`, the insert at a position) and 0x49E120 (the table's destructor). Boundary, original: 0x48D2C0 (erase at a position).
+ *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Ported tree internals: IncrementNode (0x48E240), DecrementNode (0x48EB20), NewNode (0x48E630), RotateLeft (0x48E550), RotateRight (0x48E5D0), EraseSubtree (0x48D8D0); the value's destructor is SupplyKindTableEntry::DeletingDestructor (0x48ED60) and its copy is SupplyKindTableEntry::CopyEntry (0x48EB80). The new header and the copy of a map are CSupplyKindMap::InitHeader (0x48E130) and CopyElements (0x48E000). Ported here too: 0x48D080 (the second copy of insert, called by `At`), 0x48E2B0 (`InsertAt`, the insert at a position), 0x48D2C0 (`Erase`, the erase at a position) and 0x49E120 (the table's destructor).
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -16,7 +16,6 @@ namespace {
 
 /* tree internals, still original */
 typedef SupplyKindTableNode Node;
-#define ORIG_48D2C0_EraseAt    ((void (CC_THISCALL *)(CSupplyKindTable *, Node **, Node *))0x0048D2C0)
 
 }
 
@@ -288,6 +287,165 @@ CSupplyKindMap *CSupplyKindTable::At(const int *kind)
     return &result.node->value.priorities;
 }
 
+/* 0x48D2C0 (thiscall, two stack arguments: the result slot out and the node z; ret 8; eax = out): the _Tree erase at an iterator. The
+   rebalancing is the one of CSupplyKindMap::Erase (0x48DC00) with the colour at +0x20 and the table's rotations. *out receives the
+   successor of z, taken before the erase. Once the lock is released, the value of z is destroyed (DeletingDestructor with 0: the nested
+   map's Destroy, which is the inlined ~map of the original), then z is freed and the size drops by one. */
+SupplyKindTableNode **CSupplyKindTable::Erase(Node **out, Node *z)
+{
+    Node *const nil = SupplyKindTableNil::Node();
+    Node *const head = map.head;
+
+    Node *next = z;
+    IncrementNode(&next);
+
+    /* y is the node that leaves its place, x the child that takes it over */
+    Node *y = z;
+    Node *x;
+    if (z->left == nil) {
+        x = z->right;
+    } else if (z->right == nil) {
+        x = z->left;
+    } else {
+        y = z->right;
+        while (y->left != nil)
+            y = y->left;
+        x = y->right;
+    }
+
+    char lock[4];
+    MSVCP60_Lockit_ctor(lock);
+
+    if (y != z) {
+        /* 0x48D321: two children, y (the leftmost of z's right subtree) takes z's place */
+        z->left->parent = y;
+        y->left = z->left;
+        if (y != z->right) {
+            x->parent = y->parent;
+            y->parent->left = x;
+            y->right = z->right;
+            z->right->parent = y;
+        } else {
+            x->parent = y;
+        }
+        y->parent = z->parent;
+        if (head->parent == z)
+            head->parent = y;
+        else if (z->parent->left == z)
+            z->parent->left = y;
+        else
+            z->parent->right = y;
+        /* the colours of y and z are swapped: z now carries the colour that leaves the tree */
+        const int color = y->color;
+        y->color = z->color;
+        z->color = color;
+    } else {
+        /* 0x48D384: z has at most one child x, which takes z's place */
+        x->parent = z->parent;
+        if (head->parent == z)
+            head->parent = x;
+        else if (z->parent->left == z)
+            z->parent->left = x;
+        else
+            z->parent->right = x;
+
+        if (head->left == z) {
+            /* the new leftmost: z's parent, or the leftmost of its only child */
+            if (z->right == nil) {
+                head->left = z->parent;
+            } else {
+                Node *n = x;
+                while (n->left != nil)
+                    n = n->left;
+                head->left = n;
+            }
+        }
+        if (head->right == z) {
+            /* the new rightmost: z's parent, or the rightmost of its only child */
+            if (z->left == nil) {
+                head->right = z->parent;
+            } else {
+                Node *n = x;
+                while (n->right != nil)
+                    n = n->right;
+                head->right = n;
+            }
+        }
+    }
+
+    /* 0x48D40E: the fixup, when the colour that left the tree was black (1) */
+    if (z->color == 1) {
+        while (x != head->parent && x->color == 1) {
+            Node *const p = x->parent;
+            if (x == p->left) {
+                Node *w = p->right;
+                if (w->color == 0) {
+                    /* red sibling: rotate it up */
+                    w->color = 1;
+                    p->color = 0;
+                    RotateLeft(p);
+                    w = p->right;
+                }
+                if (w->left->color == 1 && w->right->color == 1) {
+                    /* both nephews black */
+                    w->color = 0;
+                    x = p;
+                } else {
+                    if (w->right->color == 1) {
+                        /* the far nephew black: rotate the near one outward */
+                        w->left->color = 1;
+                        w->color = 0;
+                        RotateRight(w);
+                        w = p->right;
+                    }
+                    /* the far nephew red */
+                    w->color = p->color;
+                    p->color = 1;
+                    w->right->color = 1;
+                    RotateLeft(p);
+                    break;
+                }
+            } else {
+                /* x is the right child: the mirror of the case above */
+                Node *w = p->left;
+                if (w->color == 0) {
+                    w->color = 1;
+                    p->color = 0;
+                    RotateRight(p);
+                    w = p->left;
+                }
+                if (w->right->color == 1 && w->left->color == 1) {
+                    w->color = 0;
+                    x = p;
+                } else {
+                    if (w->left->color == 1) {
+                        /* the far nephew black: rotate the near one outward */
+                        w->right->color = 1;
+                        w->color = 0;
+                        RotateLeft(w);
+                        w = p->left;
+                    }
+                    /* the far nephew red */
+                    w->color = p->color;
+                    p->color = 1;
+                    w->left->color = 1;
+                    RotateRight(p);
+                    break;
+                }
+            }
+        }
+        x->color = 1;
+    }
+
+    MSVCP60_Lockit_dtor(lock);
+    z->value.DeletingDestructor(0);   /* 0x48D6B4: the nested map, destroyed inline by the original */
+    game_delete(z);
+    map.size -= 1;
+
+    *out = next;
+    return out;
+}
+
 /* 0x49E120 (thiscall, no arguments; ret 0): the body of the table's destructor (the VC6 ~_Tree). With elements, the tree is erased from the
    root (each node: its right subtree through 0x48D8D0, its value through 0x48ED60 with 0, the node freed, then the left child). Without
    them (size 0) the nodes from the leftmost up to the head are erased one by one through 0x48D2C0. The head is freed, the table's head
@@ -319,7 +477,7 @@ void CSupplyKindTable::Destroy()
             Node *const old = it;
             CSupplyKindTable::IncrementNode(&it);
             Node *out = nullptr;
-            ORIG_48D2C0_EraseAt(this, &out, old);
+            Erase(&out, old);
         }
     }
 
@@ -538,6 +696,15 @@ game::ecosector::supply::SupplyKindTableNode **CC_THISCALL S4R_CSupplyKindTable_
     game::ecosector::supply::SupplyKindTableNode *parent, const game::ecosector::supply::SupplyKindTableEntry *entry)
 {
     game::ecosector::supply::SupplyKindTableNode **r = self->InsertAt(out, node, parent, entry);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x48D2C0 (thiscall, two stack arguments; ret 8; eax = out): the hook of CSupplyKindTable::Erase */
+game::ecosector::supply::SupplyKindTableNode **CC_THISCALL S4R_CSupplyKindTable_Erase(game::ecosector::supply::CSupplyKindTable *self,
+    game::ecosector::supply::SupplyKindTableNode **out, game::ecosector::supply::SupplyKindTableNode *node)
+{
+    game::ecosector::supply::SupplyKindTableNode **r = self->Erase(out, node);
     S4R_NO_TAIL_JUMP();
     return r;
 }
