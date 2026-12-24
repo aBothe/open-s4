@@ -7,6 +7,7 @@
 #include "engine/DllHook.hpp"
 #include "engine/DllHooks.hpp"
 #include "engine/mapgenerator/CellField.hpp"
+#include "engine/mapgenerator/GenerateState.hpp"
 #include "engine/mapgenerator/IMapGeneratorHost.hpp"
 #include "engine/mapgenerator/MapGenAllocator.hpp"
 #include "engine/mapgenerator/MapGenCellMap.hpp"
@@ -58,6 +59,7 @@ const DllHook kHooks[] = {
     {0x1A803120, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)MapGenHook_MapGenDiamondF_Stamp, "MapGenerator::MapGenDiamondF::Stamp"},
     {0x1A8031A0, {0x6A, 0xFF, 0x68, 0x1C, 0x7F}, (void *)MapGenHook_RebuiltMapGenerator_InitRandomMap, "MapGenerator::RebuiltMapGenerator::InitRandomMap"},
     {0x1A8035C0, {0x6A, 0xFF, 0x68, 0x3E, 0x7F}, (void *)MapGenHook_RebuiltMapGenerator_CreatePreview, "MapGenerator::RebuiltMapGenerator::CreatePreview"},
+    {0x1A8042B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)MapGenHook_RebuiltMapGenerator_GenerateRandomMap, "MapGenerator::RebuiltMapGenerator::GenerateRandomMap"},
     {0x1A8059F0, {0x83, 0xEC, 0x08, 0x8B, 0x0D}, (void *)MapGenHook_TerrainPasses_ConvertEdgeKind, "MapGenerator::TerrainPasses::ConvertEdgeKind"},
     {0x1A805AF0, {0xA1, 0x34, 0x90, 0x80, 0x1A}, (void *)MapGenHook_TerrainPasses_ExpandKindRandomly, "MapGenerator::TerrainPasses::ExpandKindRandomly"},
     {0x1A805DB0, {0x56, 0x8B, 0x35, 0x34, 0x90}, (void *)MapGenHook_TerrainPasses_ReplaceKindInside, "MapGenerator::TerrainPasses::ReplaceKindInside"},

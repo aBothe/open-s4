@@ -9,8 +9,9 @@
 # map takes several seconds, hence the long wait after the first OK). The game is closed afterwards.
 #   -Shot name   screenshot in the game after the start (build\test\name)
 # Settings on the Random Maps screen (empty or 0 = leave the screen's value):
-#   -Number n    6 digits, typed into "Random Number" (the generator's seed; the same number and settings give the same map,
+#   -Number n    6 digits (the screen showed the last one as 0), typed into "Random Number" (the generator's seed; the same number and settings give the same map,
 #                also in the original)
+#   -Size k      clicks on the right arrow of "Map Size"; a negative k clicks the left arrow
 #   -Mirror k    clicks on the right arrow of "Mirror Axis" (from None)
 #   -Land k      clicks on the right arrow of "Land Mass"; a negative k clicks the left arrow
 #   -Minerals k  the same for "Mineral Resources"
@@ -18,7 +19,7 @@
 #                replaces the ones above. The clipboard's text is put back afterwards.
 #   -ScreenShot name   screenshot of the Random Maps screen before OK
 param([string]$Shot = "random-map.png", [ValidatePattern('^(\d{6})?$')][string]$Number = "", [int]$Mirror = 0, [int]$Land = 0, [int]$Minerals = 0,
-      [string]$ScreenShot = "", [string]$MapKey = "")
+      [string]$ScreenShot = "", [string]$MapKey = "", [int]$Size = 0)
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 
@@ -38,6 +39,7 @@ try {
         & "$PSScriptRoot\input.ps1" -Seq ($keys -join ";") | Out-Null
         Start-Sleep -Milliseconds 300
     }
+    for ($i = 0; $i -lt [math]::Abs($Size); $i++) { Click $(if ($Size -gt 0) { 327 } else { 154 }) 156 300 }
     for ($i = 0; $i -lt $Mirror; $i++) { Click 327 204 300 }
     for ($i = 0; $i -lt [math]::Abs($Land); $i++) { Click $(if ($Land -gt 0) { 541 } else { 366 }) 157 300 }
     for ($i = 0; $i -lt [math]::Abs($Minerals); $i++) { Click $(if ($Minerals -gt 0) { 540 } else { 366 }) 202 300 }
