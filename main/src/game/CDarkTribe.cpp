@@ -516,6 +516,52 @@ uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, u
     return result;
 }
 
+/* 0x0048F770 (thiscall, three arguments x, y and flag; ret 0xC). The cell index is y * W + x (W = the map width at 0x6829A8, the flag
+   bytes at 0x681CF0). The cell's flag byte gets bit 0x04 set when the flag's low byte is nonzero, else cleared; when bit 0x04 already
+   has that value (the bit as 0 or 1, compared with the flag's low byte as a byte, so a flag of 2 never matches) nothing runs.
+   Otherwise the engine's SetDarkLand (stdcall: the engine at 0xA32A08, then x, y and the whole flag dword) runs, and the six ring
+   neighbours (x + dx, y + dy), with dx at 0x66E6F0 + 4k and dy at 0x66E6F1 + 4k (k = 0..5), are visited in that order. A neighbour
+   inside the map (both coordinates below W, unsigned) whose cell byte has no bit 0x40 and whose bit 0x04 differs from the flag's low
+   byte gets this function again with the neighbour's coordinates. The map width and the flag table are read again for each neighbour,
+   as the original does after the recursive call. The object (ecx) is not read, so the function is static. The eax the original leaves
+   at the ret is not kept (void). */
+void CDarkTribe::SpreadDarkLand(uint32_t x, uint32_t y, uint32_t flag)
+{
+    const uint8_t want = static_cast<uint8_t>(flag);
+    const uint32_t cell = static_cast<uint32_t>(game::map::Landscape::Get().Size()) * y + x;
+    uint8_t *const flagBytes = game::map::Landscape::Get().CellFlags();
+    const uint8_t oldFlags = flagBytes[cell];
+    if (static_cast<uint8_t>((oldFlags >> 2) & 1) == want) {
+        return;
+    }
+    flagBytes[cell] = (want != 0) ? static_cast<uint8_t>(oldFlags | 0x04u) : static_cast<uint8_t>(oldFlags & 0xFBu);
+
+    ::engine::IGfxEngine::Current()->SetDarkLand(static_cast<int32_t>(x), static_cast<int32_t>(y), flag);
+
+    for (uintptr_t p = 0x0066E6F1u; p < 0x0066E709u; p += 4) {
+        const int32_t xp = static_cast<int32_t>(x) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[-1]);
+        const int32_t yp = static_cast<int32_t>(y) + static_cast<int32_t>(reinterpret_cast<const int8_t *>(p)[0]);
+        const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+        if (!(static_cast<uint32_t>(xp) < width && static_cast<uint32_t>(yp) < width)) {
+            continue;
+        }
+        const uint8_t neighbourFlags = game::map::Landscape::Get().CellFlags()[width * static_cast<uint32_t>(yp) + static_cast<uint32_t>(xp)];
+        if ((neighbourFlags & 0x40u) != 0) {
+            continue;
+        }
+        if (static_cast<uint8_t>((neighbourFlags >> 2) & 1) == want) {
+            continue;
+        }
+        SpreadDarkLand(static_cast<uint32_t>(xp), static_cast<uint32_t>(yp), flag);
+    }
+}
+
+void CC_THISCALL S4R_CDarkTribe_SpreadDarkLand(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag)
+{
+    CDarkTribe::SpreadDarkLand(x, y, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x0048F330 (thiscall, three arguments a, b and flag; ret 0xC; vtable slot 3). See CDarkTribe.hpp. The loop counter is
    kept in the flag's argument slot by the original; the flag is only read once, so the counter is a local here. */
 uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)

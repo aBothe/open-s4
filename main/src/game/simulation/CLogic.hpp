@@ -34,6 +34,10 @@ public:
     const void *selectionRefreshRecord; /* +0x14 */
     uint32_t    selectionRefreshId;     /* +0x18 */
     uint8_t     recordStatistics;       /* +0x1C: when 1, Update runs the statistic step 0x4BA360 (guess from that use) */
+    uint8_t     pad1D[3];
+    /* +0x20: an object released by DtorBody (vtable slot 2). Its slot 3 takes the quota messages (7, subtype, 0, packed, y) of
+       CAnimalManager (0x416010 and 0x417860); the object's own type is not known. */
+    void       *objectAt20;
 
     static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
     /* not zero: the ambient sounds are not updated (0x7B8BA0) */
@@ -56,6 +60,7 @@ public:
 static_assert(offsetof(CLogic, panelRefreshFlag) == 0x0C, "panelRefreshFlag");
 static_assert(offsetof(CLogic, selectionRefreshId) == 0x18, "selectionRefreshId");
 static_assert(offsetof(CLogic, recordStatistics) == 0x1C, "recordStatistics");
+static_assert(offsetof(CLogic, objectAt20) == 0x20, "objectAt20");
 }
 void CC_THISCALL S4R_CLogic_Update(game::simulation::CLogic *self);
 void CC_THISCALL S4R_CLogic_SpreadLevels(game::simulation::CLogic *self);

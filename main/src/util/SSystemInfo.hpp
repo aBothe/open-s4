@@ -33,8 +33,15 @@ struct SSystemInfo {
 
     /* std::string names of the OS types, 16 bytes each */
     static msvc6::MsvcString *OsNames() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8A28); }
+
+    /* The destructor of the start-up info (0x4E2650, atexit, cdecl, no arguments, ret 0): guard 0x7B8A21 bit 0x01 runs it once;
+     * then the string at block +0x44 (object 0x7B8B1C, its use is not known) and Csd() are released. */
+    static void ReleaseStrings();
 };
 
 }
+
+/* 0x4E2650: the hook thunk of ReleaseStrings (SSystemInfo_Release.cpp) */
+void CC_CDECL S4R_SSystemInfo_ReleaseStrings(void);
 
 #endif

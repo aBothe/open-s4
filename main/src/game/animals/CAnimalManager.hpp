@@ -76,6 +76,14 @@ public:
     /* 0x415FE0 (thiscall, four arguments; ret 0x10): forwards the four arguments to the quota object's method at 0x413FB0
        (thiscall, ret 0x10, not rebuilt; its meaning is not known) and returns its result */
     int CountQuota4(int a1, int a2, int a3, int a4);
+    /* 0x416010 (thiscall, two arguments: x, y; ret 8): when the quota object exists, CountRandomKind (x, y) is taken and the
+       message (7, 1, 0, (x << 16) | count, y) goes to the object at CLogic +0x20 (slot 3). The name is a guess. */
+    void CountQuotaAndNotify(int x, int y);
+    /* 0x417860 (thiscall, no arguments; ret 0): min(amountButterfly, the size of cells124) draws of the view generator: each
+       picks a packed cell (x low word, y high word) of cells124; when CountRandomKind (x, y) is nonzero, a second draw gives a
+       subtype (seed >> 16) % 20 and the message (7, subtype, 0, (x << 16) | count, y) goes to CLogic +0x20 (slot 3). The name
+       is a guess from amountButterfly. */
+    void SpawnButterflies();
 
     util::BlockPool pool;               /* +0x00: the block pool of the animal objects */
     uint32_t        block18[9];         /* +0x18: zeroed by ClearBlocks (0x415870); meaning not known */
@@ -146,5 +154,7 @@ void CC_THISCALL S4R_CAnimalManager_SpawnKindAt(game::animals::CAnimalManager *s
 int CC_THISCALL S4R_CAnimalManager_PlaceKind(game::animals::CAnimalManager *self, int x, int y, int n, int kind);
 bool CC_THISCALL S4R_CAnimalManager_IsInCells154(game::animals::CAnimalManager *self, int x, int y); /* 0x416230 (thiscall, ret 8) */
 int CC_THISCALL S4R_CAnimalManager_CountQuota4(game::animals::CAnimalManager *self, int a1, int a2, int a3, int a4); /* 0x415FE0 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAnimalManager_CountQuotaAndNotify(game::animals::CAnimalManager *self, int x, int y); /* 0x416010 (thiscall, ret 8) */
+void CC_THISCALL S4R_CAnimalManager_SpawnButterflies(game::animals::CAnimalManager *self); /* 0x417860 (thiscall, ret 0) */
 
 #endif

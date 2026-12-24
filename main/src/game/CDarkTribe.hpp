@@ -84,6 +84,13 @@ public:
        (x, y) whose bit 0x04 differs from the flag, and for each of their six neighbours, the walk of SetDarkLandCell; returns
        the eax of the last step (see CDarkTribe.cpp) */
     uint32_t DarkLandRing(uint32_t x, uint32_t y, uint32_t flag, uint32_t extra);
+
+    /* 0x0048F770 (thiscall, three arguments x, y and flag; ret 0xC). The object (ecx) is passed on to the recursive call and never
+       read, so the member is static. Sets the cell's bit 0x04 for a nonzero flag byte (else clears it) and tells the engine
+       (SetDarkLand) when the bit changed; then each of the six ring neighbours (0x66E6F0 table) inside the map, without bit 0x40 and
+       with the bit different from the flag, gets the same call. Nothing in the executable calls it except itself (dead code of the
+       original); the port is checked by reading the listing only. */
+    static void SpreadDarkLand(uint32_t x, uint32_t y, uint32_t flag);
 };
 
 /* hook thunks: CDarkTribe::SetVtableOnly (0x0048FB20), and the vtable slots 0, 1, 2, 3, 4, 5, 6 and 7 */
@@ -101,6 +108,7 @@ uint32_t CC_STDCALL S4R_CDarkTribe_SearchRing(int32_t x, int32_t y, uint32_t kin
 uint32_t CC_STDCALL S4R_CDarkTribe_SettlerTakesBuilding(uint32_t settlerId, uint32_t buildingId); /* 0x0048F020 (stdcall, ret 8) */
 uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F410 (ret 0x10) */
 uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F500 (ret 0x10) */
+void CC_THISCALL S4R_CDarkTribe_SpreadDarkLand(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F770 (ret 0xC) */
 void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F670 (ret 0x10) */
 
 #endif

@@ -404,6 +404,14 @@ bool CC_THISCALL S4R_CDecoObjects_TestKindCells(game::simulation::CDecoObjects *
    0x681E0C is cleared on both paths at the end. */
 int32_t game::simulation::CDecoObjects::RemoveCellObject(int32_t x, int32_t y, uint32_t flag)
 {
+    return RemoveCellObjectWithA4(x, y, flag, 0);
+}
+
+/* 0x410690 (thiscall, three stack arguments: x, y, flag; ret 0xC; returns eax): the body of 0x4105E0 with a4 = 1 for the
+   ClearKindCells call (0x4105E0 passes 0). Everything else is the same: the id check, the buildOver path (the id cleared),
+   RemoveObject for flag low byte 0 and the level byte cleared on both paths. */
+int32_t game::simulation::CDecoObjects::RemoveCellObjectWithA4(int32_t x, int32_t y, uint32_t flag, uint32_t a4)
+{
     const int32_t cell = MapWidth() * y + x;
     uint16_t *const ids = WordTable6829A4();
     const uint32_t id = ids[cell];
@@ -415,13 +423,49 @@ int32_t game::simulation::CDecoObjects::RemoveCellObject(int32_t x, int32_t y, u
     const uint8_t buildOver = static_cast<uint8_t>(static_cast<const game::simulation::CDecoObject *>(obj)->buildOver);
     if (buildOver != 0) {
         ids[cell] = 0;
-        ClearKindCells(x, y, static_cast<uint32_t>(obj->type), 0);
+        ClearKindCells(x, y, static_cast<uint32_t>(obj->type), a4);
     } else if (static_cast<uint8_t>(flag) == 0) {
         RemoveObject(static_cast<int>(id));
     }
     game::map::Landscape::Get().LevelBytes()[cell] = 0;
     return 1;
 }
+
+/* 0x40E920 (thiscall, five stack arguments: x, y, kind, a4, a5; ret 0x14; returns eax). The order of the original: CreateObject
+   first, then the cell's object id is read (the size and the store are read after the call, as the original does). The object
+   of that id must be a deco object (kind 0x20) with the word +0xC equal to kind; then MarkKindCells (x, y, kind, 1). */
+int game::simulation::CDecoObjects::CreateObjectMarkingKind(int x, int y, int kind, int a4, int a5)
+{
+    const int result = CreateObject(x, y, kind, a4, a5, 0, nullptr);
+    const game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t id = land.ObjectStore()[land.Size() * y + x];
+    if (id != 0) {
+        game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject
+            && static_cast<uint32_t>(obj->type) == static_cast<uint32_t>(kind))
+            MarkKindCells(x, y, static_cast<uint32_t>(kind), 1);
+    }
+    return result;
+}
+
+int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDecoObjects *self, int x, int y, int kind, int a4, int a5)
+{
+    const int result = self->CreateObjectMarkingKind(x, y, kind, a4, a5);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* the hook of 0x410690: its three stack arguments (ret 0xC); the a4 of ClearKindCells is 1 */
+int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObjectWithA4(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag)
+{
+    const int32_t result = self->RemoveCellObjectWithA4(x, y, flag, 1);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x410E90 (cdecl, one argument: the size; ret 0): the same AllocBlock on the deco pool (util::BlockPool::AllocBlock on the pool at
+   0x682A38, the "Sizes mismatch." check, the refill and the debug mark), so the member serves */
+void *CC_CDECL S4R_CDecoObjects_AllocBlock_410E90(int size) { return game::simulation::CDecoObjects::AllocBlock(size); }
 
 int32_t CC_THISCALL S4R_CDecoObjects_RemoveCellObject(game::simulation::CDecoObjects *self, int32_t x, int32_t y, uint32_t flag)
 {

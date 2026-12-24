@@ -240,5 +240,9 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 235 | Script command `pfs` (0x482290) | Reads a player number, looks up that player's team (table 0x8076DC) into a stack slot and returns without using it: the command does nothing | kept |
 | 236 | `CGameSettings` address slot search (0x57B330) | Returns 0 both for a match in slot 0 and when no slot matches | kept |
 | 237 | Transport button index reset (0x56CCA0) | Sets only 34 (0x22) of the 42 (0x2A) entries of the table 0xA30DA0 to -1. Observed in the listing; whether the other 8 matter is not known | kept |
+| 238 | Lua command 0x486680 (team check, `S4R_LuaTeamCheckPushZero`) | The team lookup of the first argument (table 0x8076DC) goes into a stack byte that is never read; the command always pushes 0. Not reproduced in the game. | kept |
+| 239 | Lua commands 0x486F80 and 0x487010 / 0x487090 (tutorial flag clears) | The ranges differ: 0x486F80 skips flag 0 (signed `jle`), the other two clear it. 0x487090 is a copy of 0x487010 whose ClearFlag call goes to 0x4BC840 instead of 0x4BC800 (same body). | kept |
+| 240 | Lua command 0x4873C0 (flying target, `S4R_LuaSetFlyingTarget`) | SetTarget is called on the object of the list's last spawned id with no null test. When that entry is empty or not kind 0x40, the write goes to a low address (access violation). Not reproduced in the game. | kept |
+| 241 | `CDarkTribe` 0x48F770 (`SpreadDarkLand`) | Nothing in the executable calls it except its own recursive call, so no test route reaches it. The port keeps the listing's behaviour; verified by reading only. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

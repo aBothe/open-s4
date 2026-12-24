@@ -17,6 +17,13 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "util/StaticStrings.hpp"
+#include "util/SSystemInfo.hpp"
+#include "msvc6_map.h"
+#include "game/GuiRefreshDialogs.hpp"
+#include "game/script/ScriptFlyingNatives.hpp"
+#include "game/script/ScriptTutorialNatives.hpp"
+#include "game/script/ScriptTeamNatives.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/script/ScriptPlayerNatives.hpp"
 #include "game/map/SpiralSearch.hpp"
@@ -6340,6 +6347,44 @@ static const hooks::Hook kHooks[] = {
     {0x0056D5F0, {0x8A, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CGuiEventHandler_SetMenuControlFont, "CGuiEventHandler::SetMenuControlFont (0x56D5F0; cdecl; ret 0)"},
     {0x0057B330, {0x8B, 0x0D, 0xC0, 0x65, 0x7B}, (void *)S4R_CGameSettings_FindAddressSlot, "game::CGameSettings::FindAddressSlot (0x57B330; stdcall; ret 4; names guess)"},
     {0x0057BC20, {0x8B, 0x0D, 0xC0, 0x65, 0x7B}, (void *)S4R_CGameSettings_SlotTeamIsUnique, "game::CGameSettings::SlotTeamIsUnique (0x57BC20; stdcall; ret 4; names guess)"},
+    {0x0040E920, {0x8B, 0x44, 0x24, 0x14, 0x8B}, (void *)S4R_CDecoObjects_CreateObjectMarkingKind, "game::simulation::CDecoObjects::CreateObjectMarkingKind (0x40E920; thiscall; ret 0x14)"},
+    {0x00410690, {0x53, 0x55, 0x56, 0x8B, 0x35}, (void *)S4R_CDecoObjects_RemoveCellObjectWithA4, "game::simulation::CDecoObjects::RemoveCellObjectWithA4 (0x410690; thiscall; ret 0xC)"},
+    {0x00410E90, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CDecoObjects_AllocBlock_410E90, "game::simulation::CDecoObjects::AllocBlock_410E90 (0x410E90; cdecl; ret 0)"},
+    {0x00416010, {0x8B, 0x89, 0x84, 0x01, 0x00}, (void *)S4R_CAnimalManager_CountQuotaAndNotify, "game::animals::CAnimalManager::CountQuotaAndNotify (0x416010; thiscall; ret 8)"},
+    {0x00417860, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAnimalManager_SpawnButterflies, "game::animals::CAnimalManager::SpawnButterflies (0x417860; thiscall; ret 0)"},
+    {0x00486680, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaTeamCheckPushZero, "Lua TeamCheckPushZero (0x486680; cdecl; ret 0)"},
+    {0x00486F80, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaTutorialResetClear, "Lua TutorialResetClear (0x486F80; cdecl; ret 0)"},
+    {0x00487010, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaTutorialClearFlags, "Lua TutorialClearFlags (0x487010; cdecl; ret 0)"},
+    {0x00487090, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaTutorialClearFlags, "Lua TutorialClearFlags (0x487090; cdecl; ret 0; copy calling 0x4BC840)"},
+    {0x00487290, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaTutorialSetHandleInMap, "Lua TutorialSetHandleInMap (0x487290; cdecl; ret 0)"},
+    {0x00487320, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaSpawnFlyingEntity, "Lua SpawnFlyingEntity (0x487320; cdecl; ret 0)"},
+    {0x004873C0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaSetFlyingTarget, "Lua SetFlyingTarget (0x4873C0; cdecl; ret 0)"},
+    {0x0048F770, {0x51, 0xA1, 0xA8, 0x29, 0x68}, (void *)S4R_CDarkTribe_SpreadDarkLand, "CDarkTribe::SpreadDarkLand (0x48F770; thiscall; three arguments; ret 0xC; dead code of the original)"},
+    {0x004DD010, {0x8B, 0x0D, 0x34, 0x89, 0x7B}, (void *)S4R_StaticString_4DD010, "StaticString destructor (0x4DD010; cdecl; no arguments; string at 0x7B8930)"},
+    {0x004E2650, {0x8A, 0x0D, 0x21, 0x8A, 0x7B}, (void *)S4R_SSystemInfo_ReleaseStrings, "util::SSystemInfo::ReleaseStrings (0x4E2650; cdecl; no arguments; guard 0x7B8A21 bit 1)"},
+    {0x004E7FA0, {0x8A, 0x0D, 0x73, 0x8B, 0x7B}, (void *)S4R_StaticString_4E7FA0, "StaticString destructor (0x4E7FA0; cdecl; no arguments; guard 0x7B8B73 bit 0x20; frees ptr - 2 kept)"},
+    {0x004E80B0, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E80B0, "StaticString destructor (0x4E80B0; cdecl; no arguments; guard 0x7B8B74 bit 1)"},
+    {0x004E8150, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E8150, "StaticString destructor (0x4E8150; cdecl; no arguments; guard 0x7B8B74 bit 2)"},
+    {0x004E81F0, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E81F0, "StaticString destructor (0x4E81F0; cdecl; no arguments; guard 0x7B8B74 bit 4)"},
+    {0x004E8290, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E8290, "StaticString destructor (0x4E8290; cdecl; no arguments; guard 0x7B8B74 bit 8)"},
+    {0x004E8330, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E8330, "StaticString destructor (0x4E8330; cdecl; no arguments; guard 0x7B8B74 bit 0x10)"},
+    {0x004E83D0, {0x8A, 0x0D, 0x74, 0x8B, 0x7B}, (void *)S4R_StaticString_4E83D0, "StaticString destructor (0x4E83D0; cdecl; no arguments; guard 0x7B8B74 bit 0x20)"},
+    {0x004E9EB0, {0x8B, 0x0D, 0x84, 0x8E, 0x7B}, (void *)S4R_StaticString_4E9EB0, "StaticString destructor (0x4E9EB0; cdecl; no arguments; string at 0x7B8E80)"},
+    {0x0054D570, {0x8A, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetBarEntryLabels, "S4R_SetBarEntryLabels (0x54D570; cdecl; index and blank flag; vehicle bar entry labels)"},
+    {0x0054D600, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetBarCountText, "S4R_SetBarCountText (0x54D600; cdecl; ctrl and value on dialog 0x33)"},
+    {0x0054D6A0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshVehicleBarLabels, "S4R_RefreshVehicleBarLabels (0x54D6A0; cdecl; no arguments)"},
+    {0x0054DFF0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_SetRowValueTexts, "S4R_SetRowValueTexts (0x54DFF0; cdecl; value1 value2 ctrl1 ctrl2)"},
+    {0x0054E080, {0x8A, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetEyeCatcherFlagTexts, "S4R_SetEyeCatcherFlagTexts (0x54E080; cdecl; index and blank flag)"},
+    {0x0054E140, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshEyeCatcherTexts, "S4R_RefreshEyeCatcherTexts (0x54E140; cdecl; no arguments)"},
+    {0x0054F440, {0x53, 0x8B, 0x1D, 0x4C, 0x12}, (void *)S4R_RefreshDialog35Rows, "S4R_RefreshDialog35Rows (0x54F440; cdecl; no arguments)"},
+    {0x0054FBB0, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_SelectDialog35Row, "S4R_SelectDialog35Row (0x54FBB0; cdecl; one value)"},
+    {0x00550510, {0x53, 0x8B, 0x1D, 0x4C, 0x12}, (void *)S4R_RefreshDialog36Rows, "S4R_RefreshDialog36Rows (0x550510; cdecl; no arguments)"},
+    {0x00551290, {0x8B, 0x0D, 0x0C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog37Images, "S4R_RefreshDialog37Images (0x551290; cdecl; no arguments)"},
+    {0x00552ED0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog2ESliders, "S4R_RefreshDialog2ESliders (0x552ED0; cdecl; no arguments)"},
+    {0x00552FF0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_SetValueTextDialog2E, "S4R_SetValueTextDialog2E (0x552FF0; cdecl; ctrl and value)"},
+    {0x00553FA0, {0x83, 0xEC, 0x34, 0x8B, 0x0D}, (void *)S4R_RefreshGoodsSelection, "S4R_RefreshGoodsSelection (0x553FA0; cdecl; no arguments)"},
+    {0x00554030, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitGoodsControlTable, "S4R_InitGoodsControlTable (0x554030; cdecl; no arguments)"},
+    {0x00595120, {0x8B, 0x01, 0x56, 0x8B, 0x50}, (void *)S4R_TreeOpaque16_DecrementNode, "TreeNode::DecrementNode (0x595120; thiscall; no arguments)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

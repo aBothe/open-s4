@@ -70,6 +70,36 @@ static_assert(offsetof(TreeNode<Opaque<0x10>>, parent) == 0x04, "TreeNode::paren
 static_assert(offsetof(TreeNode<Opaque<0x10>>, right) == 0x08, "TreeNode::right");
 static_assert(offsetof(TreeNode<Opaque<0x10>>, value) == 0x10, "TreeNode::value");
 
+/* _Tree::_Decrement (VC6 xtree), as in 0x595120 and CSupplyKindMap::DecrementNode: *it moves to the in-order predecessor.
+ * nil is the shared nil node of the tree. The colour is read after the element (see TreeColor). */
+template <class V> void TreeDecrementNode(TreeNode<V> **it, const TreeNode<V> *nil)
+{
+    TreeNode<V> *cur = *it;
+    if (TreeColor(cur) == 0 && cur->parent->parent == cur) {
+        *it = cur->right;
+        return;
+    }
+    if (cur->left != nil) {
+        TreeNode<V> *x = cur->left;
+        while (x->right != nil)
+            x = x->right;
+        *it = x;
+        return;
+    }
+    TreeNode<V> *p = cur->parent;
+    if (cur == p->left) {
+        do {
+            *it = p;
+            p = p->parent;
+        } while (*it == p->left);
+    }
+    *it = p;
 }
+
+}
+
+/* 0x595120 (thiscall, the iterator in ecx, no argument, plain ret): _Tree::_Decrement of the tree whose element is 0x10 bytes
+ * (its nil is the pointer stored at 0x00A32B64; the owner of that tree is not known yet). Defined in msvc6_map.cpp. */
+void CC_THISCALL S4R_TreeOpaque16_DecrementNode(msvc6::TreeNode<msvc6::Opaque<0x10>> **it);
 
 #endif
