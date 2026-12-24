@@ -552,6 +552,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/script/ScriptNumberCommands.hpp"
 #include "startup.hpp"
 #include "engine/eventengine/EventEngineHooks.hpp"
+#include "engine/mapgenerator/MapGeneratorHooks.hpp"
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/soundengine/SoundEngineHooks.hpp"
 #include "engine/videoengine/VideoEngineHooks.hpp"
@@ -6999,6 +7000,7 @@ static void InstallHooks()
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     /* the engine DLLs the game imports are loaded by now */
     engine::eventengine::S4R_InstallEventEngineHooks();
+    engine::mapgenerator::S4R_InstallMapGeneratorHooks();
     S4R_InstallGuiEngineHooks();
     S4R_InstallSoundEngineHooks();
     engine::videoengine::S4R_InstallVideoEngineHooks();

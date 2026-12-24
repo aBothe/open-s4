@@ -408,3 +408,9 @@ Skipped in batches 60-67:
 - 0x4E7240: passes the address of its stack argument to FindChunk as the out pointer; its caller 0x4E63E2 is not rebuilt.
 - The rest of the candidates were library (STL) code.
 No test reached the new hooks of this round except the save list's destructor.
+
+## MapGenerator.dll (engine::mapgenerator)
+
+- Verify a port with `S4REBUILD_TRACEMAPGEN=1` and `S4REBUILD_MAPGENSEED=<n>`: run `tools\test\random-map.ps1` once with the hooks skipped and once with them on; the preview, cells138 and cells13C hashes must be equal (37 hooks: equal for seeds 1, 12345 and 987654).
+- Ported but not hooked, because the default random map never calls them (compare with the listing or reach them with other map settings): WordGrid::Clear, MapGenDiamond::Construct, MapGenLcg::PickBranch, MapGenDiamondB::Construct, MapGenWalkField::Construct, MapGenDiamondB::RelaxCell, MapGenGrid::Allocate, MapGenGrid::SetCell, MapGenPointList::FindClearCell, MapGenRandomSource::BuildGlobalTable, MapGenPath::CountFreeNeighbours, MapGenPath::Trace, MapGenPath::Walk, TerrainPasses::GetRandomMapGeneratorInterfaceVersion, TerrainPasses::TransposeGridsAboveDiagonal, TerrainPasses::MirrorGridsAntiDiagonal.
+- Not ported: InitRandomMap 0x1A8031A0, CreatePreview 0x1A8035C0, GenerateRandomMap 0x1A8042B0 (all SEH-framed), 0x1A801030, 0x1A801A40, 0x1A801DC0, 0x1A802BB0, 0x1A803000, 0x1A8060A0, 0x1A806380, 0x1A806680, 0x1A806820.

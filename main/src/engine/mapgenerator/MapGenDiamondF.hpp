@@ -1,0 +1,48 @@
+/*
+ * MapGenDiamondF.hpp - a MapGenDiamond with the vtable 0x1A8080A4 (slots: Flood 0x1A801A40, Stamp 0x1A803120, 0x1A803000)
+ * and 0x3D bytes (constructor 0x1A802F60, nine arguments). The ninth argument's role in the base is the grid; the fifth
+ * argument is stored as a flag byte at +0x3C. The midpoint and the float are computed like MapGenDiamondD, with 20.0f.
+ */
+#ifndef S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDF_HPP
+#define S4R_ENGINE_MAPGENERATOR_MAPGENDIAMONDF_HPP
+
+#include <stddef.h>
+#include <stdint.h>
+#include "msvc6.h"
+#include "engine/mapgenerator/MapGenDiamond.hpp"
+
+namespace engine {
+namespace mapgenerator {
+
+class MapGenDiamondF : public MapGenDiamond {
+public:
+    /* 0x1A802F60 (thiscall, ret 0x24): MapGenDiamond::Construct(a1, a2, a3, a4, a6, a7, a8, a9), then vtable 0x1A8080A4,
+     * Flag = (byte)a5, HalfSum = ((X1 - X0) + (Y1 - Y0)) / 2, MidX, MidY, Ratio = 20.0f / HalfSum. Returns this. */
+    MapGenDiamondF *Construct(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5,
+                              int32_t a6, int32_t a7, int32_t a8, WordGrid *a9);
+
+    /* 0x1A803120 (thiscall, ret 8; vtable slot 1): MarkCell(x, y); the cell at y * Side + x gets kind = (byte)RectWidth
+     * when it differs, and its value is raised by one */
+    void Stamp(int32_t x, int32_t y);
+
+    int32_t HalfSum; /* +0x2C */
+    int32_t MidX;    /* +0x30 */
+    int32_t MidY;    /* +0x34 */
+    float   Ratio;   /* +0x38 */
+    uint8_t Flag;    /* +0x3C */
+};
+
+static_assert(offsetof(MapGenDiamondF, HalfSum) == 0x2C, "MapGenDiamondF::HalfSum");
+static_assert(offsetof(MapGenDiamondF, Ratio) == 0x38, "MapGenDiamondF::Ratio");
+static_assert(offsetof(MapGenDiamondF, Flag) == 0x3C, "MapGenDiamondF::Flag");
+static_assert(sizeof(MapGenDiamondF) == 0x40, "MapGenDiamondF size");
+
+} /* namespace mapgenerator */
+} /* namespace engine */
+
+/* hook thunks (the replacements installed at 0x1A802F60 and 0x1A803120) */
+engine::mapgenerator::MapGenDiamondF *CC_THISCALL MapGenHook_MapGenDiamondF_Construct(engine::mapgenerator::MapGenDiamondF *self,
+    int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6, int32_t a7, int32_t a8, engine::mapgenerator::WordGrid *a9);
+void CC_THISCALL MapGenHook_MapGenDiamondF_Stamp(engine::mapgenerator::MapGenDiamondF *self, int32_t x, int32_t y);
+
+#endif
