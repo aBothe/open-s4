@@ -204,6 +204,18 @@ void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t of
     game::trade::CInternationalTrader::ToggleFlag(player, offset);
 }
 
+/* 0x4B16B0 (stdcall; ret 8; eax = the flag byte in al, the offset kept in the upper 24 bits) */
+uint32_t game::trade::CInternationalTrader::GetFlag(uint32_t player, uint32_t offset)
+{
+    const uint8_t flag = GAME_VAR(Entry **, 0x00794F24u)[player]->field1C[offset];
+    return (offset & 0xFFFFFF00u) | flag;
+}
+
+uint32_t CC_STDCALL S4R_CInternationalTrader_GetFlag(uint32_t player, uint32_t offset)
+{
+    return game::trade::CInternationalTrader::GetFlag(player, offset);
+}
+
 namespace {
 
 /* the 8-byte pair at an address of the gathered vector (the first dword is not read by the original's loop) */

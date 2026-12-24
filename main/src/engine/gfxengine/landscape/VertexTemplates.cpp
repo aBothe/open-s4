@@ -12,14 +12,83 @@
 
 namespace engine::gfxengine::landscape {
 
-namespace {
+/*
+ * 0x18C2BB80 (cdecl, four stack arguments; the caller pops them with add esp,0x10, plain ret). It writes the three
+ * corners of a template record into out: 0x60 bytes (three vertices of 32 bytes), of which the u and v values at
+ * +0x18/0x1C, +0x38/0x3C and +0x58/0x5C are read back by Build. The switch on c (0..5, unsigned: any other value
+ * returns at once) uses x = a and y = b; the constants are 0.25, 0.125, 0.0625 and 1.0 and every value is exact in
+ * single precision for the integer grid inputs of Build, so plain float arithmetic gives the x87 results.
+ * Element index = byte offset / 4 (out[6] is +0x18, out[7] +0x1C, out[14] +0x38, out[15] +0x3C, out[22] +0x58,
+ * out[23] +0x5C).
+ */
+void CC_CDECL VertexTemplates::BuildCorner(float *out, float b, float a, int32_t c)
+{
+    const float x = a;
+    const float y = b;
+    const float qx = 0.25f * x;
+    const float qy = 0.25f * y;
+    const float qx1 = 0.25f * (x + 1.0f); /* 0.25 * (a + 1) */
+    const float qy1 = 0.25f * (y + 1.0f); /* 0.25 * (b + 1) */
 
-/* 0x18C2BB80, cdecl: four stack arguments (the output buffer, b, a, c); the caller pops them with add esp,0x10.
- * It writes the three corners of a template record into out: 0x60 bytes (three vertices of 32 bytes), of which the
- * u and v values at +0x18/0x1C, +0x38/0x3C and +0x58/0x5C are read back. */
-typedef void(CC_CDECL *BuildCornerFn)(float *out, float b, float a, int32_t c);
+    switch (static_cast<uint32_t>(c)) {
+    case 0:
+        out[6] = qy + 0.1875f;
+        out[7] = qx1;
+        out[14] = qy + 0.0625f;
+        out[15] = qx1;
+        out[22] = qy + 0.125f;
+        out[23] = qx1 - 0.125f;
+        return;
 
-} /* namespace */
+    case 1:
+        out[6] = qx + 0.125f;
+        out[7] = qy + 0.125f;
+        out[14] = qx + 0.0625f;
+        out[15] = qx1;
+        out[22] = qy;
+        out[23] = qx + 0.125f;
+        return;
+
+    case 2:
+        out[6] = qy + 0.125f;
+        out[7] = qx + 0.125f;
+        out[14] = qy;
+        out[15] = qx + 0.125f;
+        out[22] = qy + 0.0625f;
+        out[23] = qx;
+        return;
+
+    case 3:
+        out[6] = qy + 0.1875f;
+        out[7] = qx;
+        out[14] = qy + 0.125f;
+        out[15] = qx + 0.125f;
+        out[22] = qy + 0.0625f;
+        out[23] = qx;
+        return;
+
+    case 4:
+        out[6] = qx1;
+        out[7] = qy + 0.125f;
+        out[14] = qx + 0.125f;
+        out[15] = qy + 0.125f;
+        out[22] = qx + 0.1875f;
+        out[23] = qy;
+        return;
+
+    case 5:
+        out[6] = qy1;
+        out[7] = qx + 0.125f;
+        out[14] = qy + 0.1875f;
+        out[15] = qx1;
+        out[22] = qy + 0.125f;
+        out[23] = qx + 0.125f;
+        return;
+
+    default:
+        return;
+    }
+}
 
 /*
  * 0x18C27780 (thiscall in the listing, ecx unused, one stack argument, ret 4): the template table of 4 blocks of
@@ -42,7 +111,7 @@ void VertexTemplates::Build(uint32_t arg)
         uint32_t q = p; /* the row pointer */
         for (int32_t b = 0; b < 4; ++b, q += 0x240u) {
             for (int32_t c = 0; c < 6; ++c) {
-                ((BuildCornerFn)0x18C2BB80)(out, static_cast<float>(b), static_cast<float>(a), c);
+                BuildCorner(out, static_cast<float>(b), static_cast<float>(a), c);
 
                 /* the record starts at r; the six stores are at r - 4, r, r + 4, r + 8, r + 0xC and r + 0x10 */
                 const uint32_t r = q + 0x18u * static_cast<uint32_t>(c);
@@ -73,3 +142,12 @@ void VertexTemplates::ResetTextureSlot()
 }
 
 } /* namespace engine::gfxengine::landscape */
+
+namespace engine::gfxengine {
+
+void CC_CDECL S4R_VertexTemplates_BuildCorner(float *out, float b, float a, int32_t c)
+{
+    landscape::VertexTemplates::BuildCorner(out, b, a, c);
+}
+
+} /* namespace engine::gfxengine */

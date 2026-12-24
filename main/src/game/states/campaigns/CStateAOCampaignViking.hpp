@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/CTextScroller.hpp"
 
 /* The Add-On's Viking campaign screen (factory 0x4C02D0, vtable 0x5D888C, 4 bytes): dialog 2 of the add-on start screens
  * (procedure 0x5321E0 original). Its mission buttons 0x70..0x73 start the briefings of missions 0..3 (command 0x1F4D),
@@ -19,6 +20,9 @@ public:
     static void CC_CDECL InitTexts();                         /* 0x532100: the title, the mission texts, the buttons */
     static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x5321e0: dialog 2 */
     static CGameState *CC_CDECL Create(int unused);           /* 0x4c02d0 */
+    /* 0x5325B0 (cdecl, no arguments; ret; eax = the scroller): Init of the scroller at 0xA09D30 (a second CTextScroller, unnamed)
+       with the wrap controls 0x81 and 0x7C... (guess of the owner: this state's screens; the caller is not known yet). */
+    static ::game::CTextScroller *CC_CDECL InitScroller();
 };
 static_assert(sizeof(CStateAOCampaignViking) == 4, "CStateAOCampaignViking is the 4-byte object of the factory");
 }
@@ -28,6 +32,7 @@ bool CC_THISCALL S4R_CStateAOCampaignViking_HandleEvent(::game::states::addons::
 ::game::states::addons::CStateAOCampaignViking *CC_THISCALL S4R_CStateAOCampaignViking_ctor(::game::states::addons::CStateAOCampaignViking *self, int unused);
 ::game::states::addons::CStateAOCampaignViking *CC_THISCALL S4R_CStateAOCampaignViking_DeletingDtor(::game::states::addons::CStateAOCampaignViking *self, int flags);
 void CC_THISCALL S4R_CStateAOCampaignViking_dtor(::game::states::addons::CStateAOCampaignViking *self);
+::game::CTextScroller *CC_CDECL S4R_CStateAOCampaignViking_InitScroller(); /* 0x5325B0 (cdecl, ret; eax = scroller) */
 void CC_THISCALL S4R_CStateAOCampaignViking_Open(::game::states::addons::CStateAOCampaignViking *self);
 void CC_CDECL S4R_CStateAOCampaignViking_InitTexts();
 

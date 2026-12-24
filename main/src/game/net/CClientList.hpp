@@ -16,6 +16,20 @@ struct CClientList {
     void    *capacityEnd;  /* +0x10: the end of the allocated block (the vector's capacity end); not read by Remove */
 
     bool     Remove(unsigned addr); /* 0x5732f0 (ret 4): false when the client is not in the list */
+    /* 0x5733B0 (thiscall; ret 4; returns al): removes the client at this index (the same shifting and destruction as Remove).
+       false when the index is not below the count. An empty list gives false here; the original walks off the null array. */
+    bool     EraseAt(unsigned index);
+    /* 0x573490 (stdcall; ret 8; no result): runs the slot 0 of each client from first up to last with flag 0 */
+    static void DestroyRange(CClient *first, CClient *last);
+    /* 0x5734C0 (stdcall; ret 0xC; returns the end of the destination): copy-constructs the clients of [first, last) into dst
+       through the helper at 0x5735D0 */
+    static CClient *CopyConstructRange(const CClient *first, const CClient *last, CClient *dst);
+    /* 0x573500 (stdcall; ret 0xC; no result): copy-constructs count clients from src into dst, one after the other */
+    static void FillConstructRange(CClient *dst, unsigned count, const CClient *src);
+    /* 0x573530 (cdecl; ret 0; returns the end): assigns the fields of src to every client of [dst, end) */
+    static CClient *AssignFillRange(CClient *dst, CClient *end, const CClient *src);
+    /* 0x573580 (cdecl; ret 0; returns the new begin): copies [first, last) backwards so that it ends at destEnd */
+    static CClient *CopyBackward(const CClient *first, const CClient *last, CClient *destEnd);
 
     /* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable, runs the slot 0 of every client
        with flag 0 (the client's destructor without its delete), frees the array and clears the three pointers. */
@@ -34,6 +48,12 @@ static_assert(offsetof(CClientList, capacityEnd) == 0x10, "capacityEnd");
 }
 
 bool CC_THISCALL S4R_CClientList_Remove(game::net::CClientList *self, unsigned addr);
+bool CC_THISCALL S4R_CClientList_EraseAt(game::net::CClientList *self, unsigned index); /* 0x5733B0 (ret 4) */
+void CC_STDCALL S4R_CClientList_DestroyRange(game::net::CClient *first, game::net::CClient *last); /* 0x573490 (ret 8) */
+game::net::CClient *CC_STDCALL S4R_CClientList_CopyConstructRange(const game::net::CClient *first, const game::net::CClient *last, game::net::CClient *dst); /* 0x5734C0 (ret 0xC) */
+void CC_STDCALL S4R_CClientList_FillConstructRange(game::net::CClient *dst, unsigned count, const game::net::CClient *src); /* 0x573500 (ret 0xC) */
+game::net::CClient *CC_CDECL S4R_CClientList_AssignFillRange(game::net::CClient *dst, game::net::CClient *end, const game::net::CClient *src); /* 0x573530 (ret 0) */
+game::net::CClient *CC_CDECL S4R_CClientList_CopyBackward(const game::net::CClient *first, const game::net::CClient *last, game::net::CClient *destEnd); /* 0x573580 (ret 0) */
 void CC_THISCALL S4R_CClientList_DestructBody(game::net::CClientList *self); /* 0x572E60 (ret 0) */
 game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CClientList *self, uint8_t flags); /* 0x572E40 (ret 4) */
 bool CC_THISCALL S4R_CClientList_AllFlagged(const game::net::CClientList *self); /* 0x5732B0 (ret 0) */

@@ -85,3 +85,104 @@ uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/*
+ * Original code (0x58B880, cdecl, one argument; bool in al):
+ *   letters 'a'..'z' and 'A'..'Z' and digits '0'..'9' return 1 (the signed compares give the same result for bytes 0x80 and up,
+ *   which go to the table); any other byte is searched in the 23 bytes from 0x604CBC to 0x604CD3 (exclusive).
+ */
+bool TextLineReader::IsSymbolChar(uint8_t c)
+{
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+        return true;
+    }
+    const uint8_t *table = (const uint8_t *)0x00604CBCu;
+    const uint8_t *tableEnd = (const uint8_t *)0x00604CD3u;
+    for (; table < tableEnd; ++table) {
+        if (*table == c) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* the error function 0x58AA20 (thiscall, one argument: the code): it throws the parse error and does not return */
+static void RaiseParseError(TextLineReader *self, int code)
+{
+    ((void (CC_THISCALL *)(void *, int))0x0058AA20u)(self, code);
+}
+
+/*
+ * Original code (0x58B7B0, stdcall, ret 4; the reader is the argument, ecx is not used):
+ *   quote = NextChar(); if quote is not ' or " return false
+ *   loop: c = NextChar(); if c == quote return true
+ *         if c == 0 raise 1
+ *         if c != 9, 0x0A, 0x0D and (signed) c < 0x20 raise 2
+ *         back to loop
+ */
+bool TextLineReader::ReadQuoted(TextLineReader *self)
+{
+    const uint8_t quote = self->NextChar();
+    if (quote != '\'' && quote != '"') {
+        return false;
+    }
+    for (;;) {
+        const uint8_t c = self->NextChar();
+        if (c == quote) {
+            return true;
+        }
+        if (c == 0) {
+            RaiseParseError(self, 1);
+        } else if (c != 0x09 && c != 0x0A && c != 0x0D && static_cast<int8_t>(c) < 0x20) {
+            RaiseParseError(self, 2);
+        }
+    }
+}
+
+/*
+ * Original code (0x58B810, stdcall, ret 4; the reader is the argument):
+ *   quote = NextChar(); if quote is not ' or " return false
+ *   loop: c = NextChar(); if c == quote return true
+ *         if c == 0 raise 1
+ *         if !IsSymbolChar(c) raise 0x1C
+ *         back to loop
+ */
+bool TextLineReader::ReadQuotedSymbols(TextLineReader *self)
+{
+    const uint8_t quote = self->NextChar();
+    if (quote != '\'' && quote != '"') {
+        return false;
+    }
+    for (;;) {
+        const uint8_t c = self->NextChar();
+        if (c == quote) {
+            return true;
+        }
+        if (c == 0) {
+            RaiseParseError(self, 1);
+        } else if (!IsSymbolChar(c)) {
+            RaiseParseError(self, 0x1C);
+        }
+    }
+}
+
+bool CC_CDECL S4R_TextLineReader_IsSymbolChar(uint8_t c)
+{
+    const bool result = TextLineReader::IsSymbolChar(c);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_STDCALL S4R_TextLineReader_ReadQuoted(TextLineReader *self)
+{
+    const bool result = TextLineReader::ReadQuoted(self);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_STDCALL S4R_TextLineReader_ReadQuotedSymbols(TextLineReader *self)
+{
+    const bool result = TextLineReader::ReadQuotedSymbols(self);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

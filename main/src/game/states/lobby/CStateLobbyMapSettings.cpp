@@ -214,6 +214,26 @@ bool CStateLobbyMapSettings::Run()
     return RunFrame(g_msFrameInit, g_msLastRender);
 }
 
+/* 0x4D3720 (thiscall; ret 0): a bubble sort of the map list. g_msCount - 1 passes; in each pass every neighbour pair
+ * (i, i+1) is compared by 0x4D3780 (this, i, i+1) and swapped when the int result is below 0. eax is not a result
+ * (its value at the ret is left over from the loops), so the port is void. */
+void CStateLobbyMapSettings::SortEntries()
+{
+    for (int pass = 0; pass < g_msCount - 1; ++pass)
+    {
+        for (int i = 0; i < g_msCount - 1; ++i)
+        {
+            int r = ((int (CC_THISCALL *)(void *, int, int))0x004D3780)(this, i, i + 1);
+            if (r < 0)
+            {
+                CMapEntry *tmp = g_msEntries[i];
+                g_msEntries[i] = g_msEntries[i + 1];
+                g_msEntries[i + 1] = tmp;
+            }
+        }
+    }
+}
+
 }
 
 /* hook entry points: the thiscall ones take the state in ECX, see CStateLobbyConnect.cpp for the pattern */
@@ -243,6 +263,12 @@ bool CC_THISCALL S4R_CStateLobbyMapSettings_Run(::game::states::lobby::CStateLob
 void CC_THISCALL S4R_CStateLobbyMapSettings_Open(::game::states::lobby::CStateLobbyMapSettings *self)
 {
     self->CStateLobbyMapSettings::Open();
+}
+
+void CC_THISCALL S4R_CStateLobbyMapSettings_SortEntries(::game::states::lobby::CStateLobbyMapSettings *self)
+{
+    self->CStateLobbyMapSettings::SortEntries();
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CStateLobbyMapSettings_ClearEntries(::game::states::lobby::CStateLobbyMapSettings *self)

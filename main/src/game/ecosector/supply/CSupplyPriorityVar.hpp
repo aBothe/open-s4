@@ -61,6 +61,21 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static CSupplyPriorityVar *InitCoalIronmelt();        /* 0x48B4F0 */
     static CSupplyPriorityVar *InitCoalGoldmelt();        /* 0x48B560 */
 
+    /* 0x48BEF0 .. 0x48C2E0 (cdecl, no arguments; plain ret; eax is the atexit result): the static initializer wrappers of the
+       meat and fish variables. Each calls its Init (the wrapper + 0x10) and registers the destructor (the wrapper + 0x50) with
+       atexit (0x5B0204); the wrapper's own address is the one of the original. */
+    static int RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t destructor);
+    static int RegisterMeatCoalmine();    /* 0x48BEF0 */
+    static int RegisterMeatGoldmine();    /* 0x48BF60 */
+    static int RegisterMeatIronmine();    /* 0x48BFD0 */
+    static int RegisterMeatSulfurmine();  /* 0x48C040 */
+    static int RegisterMeatStonemine();   /* 0x48C0B0 */
+    static int RegisterFishCoalmine();    /* 0x48C120 */
+    static int RegisterFishGoldmine();    /* 0x48C190 */
+    static int RegisterFishIronmine();    /* 0x48C200 */
+    static int RegisterFishSulfurmine();  /* 0x48C270 */
+    static int RegisterFishStonemine();   /* 0x48C2E0 */
+
 private:
     /* constructs the variable in the global at address; the shared int and the five tribe ints as the constructor takes them */
     static CSupplyPriorityVar *Place(uint32_t address, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2,
@@ -104,6 +119,16 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalToolsmith();       /* 0x48B480 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalIronmelt();        /* 0x48B4F0 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt();        /* 0x48B560 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatCoalmine();   /* 0x48BEF0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatGoldmine();   /* 0x48BF60 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatIronmine();   /* 0x48BFD0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatSulfurmine(); /* 0x48C040 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatStonemine();  /* 0x48C0B0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishCoalmine();   /* 0x48C120 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishGoldmine();   /* 0x48C190 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishIronmine();   /* 0x48C200 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishSulfurmine(); /* 0x48C270 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishStonemine();  /* 0x48C2E0 */
 /* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20; returns this): the constructor, as a hook */
 game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
     const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4);

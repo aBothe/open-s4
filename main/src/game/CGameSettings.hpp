@@ -15,6 +15,9 @@ public:
     static int &ConfiguredAILevel() { return *reinterpret_cast<int *>(0x007B8DF8); }
     /* the AI level chosen in the menus (0x7B874C); saved to ConfiguredAILevel() on leaving them */
     static int &ChosenAILevel() { return *reinterpret_cast<int *>(0x007B874C); }
+    /* 0x4D0EB0 (stdcall, one argument; ret 4): true when the byte n after m_2d4 equals one of the bytes 0..n-1 before it
+     * (guess: a per-slot tag list; the element type is not verified) */
+    static bool ByteRepeatsBefore(int n);
     msvc6::MsvcWString m_name;                 /* +0x000 */
     msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */
@@ -156,6 +159,7 @@ msvc6::MsvcWString *CC_CDECL S4R_CGameSettings_AIPlayerName(msvc6::MsvcWString *
 game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team); /* 0x4E54D0 */
 int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks); /* 0x4E5510 */
 bool        CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot);     /* 0x57D020 (ret 0) */
+bool        CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n);                    /* 0x4D0EB0 (stdcall; ret 4) */
 }
 
 #endif

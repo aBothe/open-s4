@@ -12,6 +12,9 @@
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/CGameType.hpp"
+#include "game/animals/AnimalKind.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 
 namespace game::map {
 
@@ -135,6 +138,215 @@ int32_t Landscape::MaxSlopeAt(int32_t cell)
     return (ab < c) ? c : ab;
 }
 
+namespace {
+
+/* the object table 0x738A4C: one pointer per object id. The fields read here, all of the original's records: byte +0xA (the
+   class), word +0xC (the kind), dword +0x14 (flags), byte +0x44 (a flag byte). */
+constexpr uintptr_t kObjectTable = 0x00738A4Cu;
+constexpr uint32_t kObjClassOffset = 0xA;
+constexpr uint32_t kObjKindOffset = 0xC;
+constexpr uint32_t kObjFlagsOffset = 0x14;
+constexpr uint32_t kObjByte44Offset = 0x44;
+
+const uint8_t *ObjectRecord(uint32_t id)
+{
+    return reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+}
+
+uint8_t ObjClass(const uint8_t *rec)
+{
+    return rec[kObjClassOffset];
+}
+
+uint16_t ObjKind(const uint8_t *rec)
+{
+    return *reinterpret_cast<const uint16_t *>(rec + kObjKindOffset);
+}
+
+uint32_t ObjFlags(const uint8_t *rec)
+{
+    return *reinterpret_cast<const uint32_t *>(rec + kObjFlagsOffset);
+}
+
+/* the seven neighbour offsets 0x66E6EC (signed dx at +4i, dy at +4i+1): true when none of their cells has a flag bit of 0x7F
+   in CellFlags. The cell of an offset is (y + dy) * width + x + dx, without bounds checks, as in the original. */
+bool NeighboursFree(int32_t x, int32_t y)
+{
+    const Landscape land = Landscape::Get();
+    const int32_t w = land.Size();
+    const uint8_t *const flags = land.CellFlags();
+    for (uint32_t i = 0; i < 7; ++i) {
+        const int8_t dx = *reinterpret_cast<const int8_t *>(0x0066E6ECu + 4u * i);
+        const int8_t dy = *reinterpret_cast<const int8_t *>(0x0066E6EDu + 4u * i);
+        const int32_t index = (y + dy) * w + x + dx;
+        if ((flags[index] & 0x7F) != 0)
+            return false;
+    }
+    return true;
+}
+
+} /* namespace */
+
+/* 0x437EE0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::SteepFreeCell(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    if ((land.Bytes()[cell * 4 + 1] & 0xF0u) != 0x10u)
+        return 0;
+    if (MaxSlopeAt(cell) <= 7)
+        return 0;
+    if ((land.Bytes()[cell * 4 + 2] & 0x0Fu) < 8u)
+        return 0;
+    return NeighboursFree(x, y) ? -1 : 0;
+}
+
+/* 0x438040 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::FlatFreeCell(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    if ((land.Bytes()[cell * 4 + 1] & 0xF0u) != 0x10u)
+        return 0;
+    if (MaxSlopeAt(cell) > 7)
+        return 0;
+    if (land.Bytes()[cell * 4 + 1] == 0x40u)
+        return 0;
+    return NeighboursFree(x, y) ? -1 : 0;
+}
+
+/* 0x4381A0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::FlatFreeCellNibble40(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    if ((land.Bytes()[cell * 4 + 1] & 0xF0u) != 0x40u)
+        return 0;
+    if (MaxSlopeAt(cell) > 7)
+        return 0;
+    if (land.Bytes()[cell * 4 + 1] == 0x1Du)
+        return 0;
+    return NeighboursFree(x, y) ? -1 : 0;
+}
+
+/* 0x438300 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::FlatFreeCellNot1D(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    if ((land.Bytes()[cell * 4 + 1] & 0xF0u) != 0x10u)
+        return 0;
+    if (MaxSlopeAt(cell) > 7)
+        return 0;
+    if (land.Bytes()[cell * 4 + 1] == 0x1Du)
+        return 0;
+    return NeighboursFree(x, y) ? -1 : 0;
+}
+
+/* 0x438460 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::DecoKindD4Cell(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    if ((land.CellFlags()[cell] & 4u) == 0)
+        return 0;
+    return game::simulation::CDecoObjects::Instance().TestKindCells(x, y, 0xD4u, 0u, 0u) ? -1 : 0;
+}
+
+/* 0x4384A0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::DecoObjectD4To6At(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const uint32_t id = land.ObjectStore()[y * land.Size() + x];
+    if (id == 0)
+        return 0;
+    const uint8_t *const rec = ObjectRecord(id);
+    if (ObjClass(rec) != 0x20u)
+        return 0;
+    const uint16_t kind = ObjKind(rec);
+    if (kind != 0xD4u && kind != 0xD5u && kind != 0xD6u)
+        return 0;
+    if ((ObjFlags(rec) & 0x2000000u) == 0)
+        return 0;
+    if (rec[kObjByte44Offset] == 0)
+        return 0;
+    return static_cast<int32_t>(id);
+}
+
+/* 0x438500 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::DecoObjectD9At(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const int32_t cell = y * land.Size() + x;
+    const uint32_t id = land.ObjectStore()[cell];
+    if (id == 0)
+        return 0;
+    if ((land.CellFlags()[cell] & 0x20u) != 0)
+        return 0;
+    const uint8_t *const rec = ObjectRecord(id);
+    if (ObjClass(rec) != 0x20u)
+        return 0;
+    if (ObjKind(rec) != 0xD9u)
+        return 0;
+    if ((ObjFlags(rec) & 0x2000000u) == 0)
+        return 0;
+    return static_cast<int32_t>(id);
+}
+
+/* 0x438570 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::RandomDecoKindD9(int32_t x, int32_t y)
+{
+    const uint32_t seed = game::CGameType::Current()->NextRandom();
+    const uint32_t value = (seed >> 16) % 3u;
+    return game::simulation::CDecoObjects::Instance().TestKindCells(x, y, 0xD9u, 0u, value) ? -1 : 0;
+}
+
+/* 0x438690 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::HuntableObjectAt(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const uint32_t id = land.CellWords()[y * land.Size() + x];
+    if (id == 0)
+        return 0;
+    const uint8_t *const rec = ObjectRecord(id);
+    if (ObjClass(rec) != 0x80u)
+        return 0;
+    if (game::animals::KindFlag(static_cast<int>(ObjKind(rec))) != 1)
+        return 0;
+    if ((ObjFlags(rec) & 0x3000000u) == 0)
+        return 0;
+    return static_cast<int32_t>(id);
+}
+
+/* 0x4386F0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::KindNibble60(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    const uint8_t kind = land.Bytes()[(y * land.Size() + x) * 4 + 1];
+    return (kind & 0xF0u) == 0x60u ? 1 : 0;
+}
+
+/* 0x438720 and 0x438750 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::LevelNibble10(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.LevelBytes()[y * land.Size() + x] & 0xF0u) == 0x10u ? -1 : 0;
+}
+
+/* 0x438780 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::LevelNibble20(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.LevelBytes()[y * land.Size() + x] & 0xF0u) == 0x20u ? -1 : 0;
+}
+
+/* 0x4387B0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::LevelNibble40(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.LevelBytes()[y * land.Size() + x] & 0xF0u) == 0x40u ? -1 : 0;
+}
+
 } /* namespace game::map */
 
 /* the hook entry of Landscape::UpdateCellGroundDown (0x401AD0, cdecl, one argument; ret 0) */
@@ -157,4 +369,104 @@ void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell)
 {
     game::map::Landscape::UpdateCellGround(cell);
     S4R_NO_TAIL_JUMP();
+}
+
+/* the hook entries of the functions after MaxSlopeAt (cdecl, two arguments x and y; ret 0) */
+int32_t CC_CDECL S4R_Landscape_SteepFreeCell(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::SteepFreeCell(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_FlatFreeCell(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::FlatFreeCell(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_FlatFreeCellNibble40(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::FlatFreeCellNibble40(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_FlatFreeCellNot1D(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::FlatFreeCellNot1D(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_DecoKindD4Cell(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::DecoKindD4Cell(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_DecoObjectD4To6At(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::DecoObjectD4To6At(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_DecoObjectD9At(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::DecoObjectD9At(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_RandomDecoKindD9(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::RandomDecoKindD9(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_HuntableObjectAt(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::HuntableObjectAt(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_KindNibble60(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::KindNibble60(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_LevelNibble10(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::LevelNibble10(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x438750: the same body as 0x438720 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble10B(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::LevelNibble10(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_LevelNibble20(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::LevelNibble20(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_LevelNibble40(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::LevelNibble40(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

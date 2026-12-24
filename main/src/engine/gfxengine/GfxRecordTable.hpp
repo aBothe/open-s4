@@ -2,7 +2,7 @@
  * GfxRecordTable.hpp - the 16-byte record table at 0x18C60F28 (GfxEngine.dll) with its count at 0x18C40E58.
  *
  * GUESS: the name comes from its use (records appended one after the other, flushed when full); the original has no
- * name for it. When the count reaches kCapacity the original flushes through 0x18C0C320 (not rebuilt yet).
+ * name for it. When the count reaches kCapacity the table is flushed (Flush, 0x18C0C320).
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
 #define S4R_ENGINE_GFXENGINE_GFXRECORDTABLE_HPP
@@ -36,7 +36,8 @@ public:
     static void Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5, uint8_t a6,
                        uint8_t a7);
 
-    /* 0x18C0C320 (plain ret 0, not rebuilt yet): called through its original address */
+    /* 0x18C0C320 (cdecl, plain ret 0): sets the texture filters of the object device from the records, adds each record
+     * to its cache manager (a picture manager when flagD has 0x10), then clears the managers and the table */
     static void Flush();
 
     /* 0x18C0C310 (cdecl, ret 0): clears the flag byte at 0x18C60F04 (its name is not known) and the count; returns 0 in eax */
@@ -45,6 +46,9 @@ public:
 
 /* hook entry of 0x18C0C310 (cdecl, no arguments, returns 0) */
 uint32_t CC_CDECL S4R_GfxRecordTable_Clear();
+
+/* hook entry of 0x18C0C320 (cdecl, no arguments) */
+void CC_CDECL S4R_GfxRecordTable_Flush();
 
 /* hook entry of 0x18C0C510 (cdecl, 8 arguments) */
 void CC_CDECL S4R_GfxRecordTable_Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5,

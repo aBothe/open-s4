@@ -1,5 +1,5 @@
-/* config/SpellConfigs.hpp - the start-up initialisers of sixteen TStaticConfigIntArray globals of the section "MAGIC" (the keys
- * SpellEffects*, SpellSoundEffects*, SpellCosts* and SpellRadii*). GUESS: the class name comes from those keys; rename it when the real
+/* config/SpellConfigs.hpp - the start-up initialisers of twenty-one TStaticConfigIntArray globals of the section "MAGIC" (the keys
+ * SpellEffects*, SpellSoundEffects*, SpellCosts*, SpellRadii*, SpellDurations* and SpellLimitsMinRoman). GUESS: the class name comes from those keys; rename it when the real
  * owner is known.
  *
  * Each initialiser calls the TStaticConfigIntArray<7> constructor 0x4B3040 through PresentConfigs::Construct (thiscall, ten stack
@@ -52,6 +52,16 @@ public:
     static TStaticConfigIntArray *InitDurationsDark();
     /* 0x4B3D60 (cdecl, plain ret; returns eax): global 0x795490, key "SpellDurationsTrojan" */
     static TStaticConfigIntArray *InitDurationsTrojan();
+    /* 0x4B3010 (cdecl, plain ret; returns eax): global 0x795740, key "SpellEffectsRoman" */
+    static TStaticConfigIntArray *InitEffectsRoman();
+    /* 0x4B3100 (cdecl, plain ret; returns eax): global 0x7957A0, key "SpellSoundEffectsRoman" */
+    static TStaticConfigIntArray *InitSoundEffectsRoman();
+    /* 0x4B3160 (cdecl, plain ret; returns eax): global 0x795000, key "SpellEffectsViking" */
+    static TStaticConfigIntArray *InitEffectsViking();
+    /* 0x4B31C0 (cdecl, plain ret; returns eax): global 0x795590, key "SpellSoundEffectsViking" */
+    static TStaticConfigIntArray *InitSoundEffectsViking();
+    /* 0x4B3820 (cdecl, plain ret; returns eax): global 0x795270, key "SpellLimitsMinRoman" */
+    static TStaticConfigIntArray *InitLimitsMinRoman();
 };
 }
 
@@ -75,5 +85,10 @@ config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiTrojan(void); 
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsMaya(void);      /* 0x4B3CA0 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsDark(void);      /* 0x4B3D00 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsTrojan(void);    /* 0x4B3D60 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsRoman(void);       /* 0x4B3010 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsRoman(void);  /* 0x4B3100 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsViking(void);      /* 0x4B3160 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsViking(void); /* 0x4B31C0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinRoman(void);     /* 0x4B3820 */
 
 #endif

@@ -1,5 +1,5 @@
 /*
- * SpellConfigs.cpp - the start-up initialisers of the sixteen TStaticConfigIntArray globals of section "MAGIC" (see SpellConfigs.hpp)
+ * SpellConfigs.cpp - the start-up initialisers of the twenty-one TStaticConfigIntArray globals of section "MAGIC" (see SpellConfigs.hpp)
  */
 #include "s4.h"
 #include "config/PresentConfigs.hpp"
@@ -140,7 +140,77 @@ TStaticConfigIntArray *SpellConfigs::InitDurationsTrojan()
     return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795490u), "MAGIC", "SpellDurationsTrojan", values);
 }
 
+/* 0x4B3010 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitEffectsRoman()
+{
+    const int32_t values[8] = {0x18, 0x1B, 0x30, 0x1E, 0x27, 0x31, 0x23, 0x24};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795740u), "MAGIC", "SpellEffectsRoman", values);
+}
+
+/* 0x4B3100 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitSoundEffectsRoman()
+{
+    const int32_t values[8] = {0x41, 0x43, 0x4A, 0x40, 0x48, 0x4B, 0x44, 0x53};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007957A0u), "MAGIC", "SpellSoundEffectsRoman", values);
+}
+
+/* 0x4B3160 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitEffectsViking()
+{
+    const int32_t values[8] = {0x18, 0x1B, 0x2A, 0x1E, 0x2C, 0x21, 0x2E, 0x00};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795000u), "MAGIC", "SpellEffectsViking", values);
+}
+
+/* 0x4B31C0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitSoundEffectsViking()
+{
+    const int32_t values[8] = {0x41, 0x43, 0x49, 0x40, 0x52, 0x46, 0x3C, 0x3E};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795590u), "MAGIC", "SpellSoundEffectsViking", values);
+}
+
+/* 0x4B3820 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMinRoman()
+{
+    const int32_t values[8] = {0x03, 0x0A, 0x28, 0x0A, 0x0A, 0x0A, 0x0A, 0x28};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795270u), "MAGIC", "SpellLimitsMinRoman", values);
+}
+
 } /* namespace config */
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitEffectsRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitSoundEffectsRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitEffectsViking();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitSoundEffectsViking();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMinRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsMaya(void)
 {

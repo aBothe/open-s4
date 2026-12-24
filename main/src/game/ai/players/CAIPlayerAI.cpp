@@ -183,6 +183,20 @@ void CAIPlayerAI::StepItems()
 
 /* 0x50CF60 (thiscall, three stack arguments: id, kind, word; ret 0xC): the list items (each a CAISectorAI) are scanned from
    the first; the first whose sectorNumber equals word gets NotifyItem(id, kind) (0x510460) and the scan ends. */
+/* 0x50D010 (thiscall; ret 4; al = result): true when an item of the list has sectorNumber equal to number. The count is read
+   signed; an empty or negative count gives false. */
+bool CAIPlayerAI::ContainsSectorNumber(uint32_t number)
+{
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
+    for (int32_t i = 0; i < count; ++i) {
+        const game::ai::sectors::CAISectorAI *sector =
+            reinterpret_cast<game::ai::sectors::CAISectorAI *const *>(reinterpret_cast<const char *>(this) + kListItems)[i];
+        if (sector->sectorNumber == number)
+            return true;
+    }
+    return false;
+}
+
 void CAIPlayerAI::NotifySector(uint32_t id, uint32_t kind, uint32_t word)
 {
     const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + kListCount);
@@ -377,6 +391,14 @@ void CC_THISCALL S4R_CAIPlayerAI_NotifySector(CAIPlayerAI *self, uint32_t id, ui
 {
     self->NotifySector(id, kind, word);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50D010 (thiscall, one stack argument; ret 4; al = result): thunk to CAIPlayerAI::ContainsSectorNumber */
+bool CC_THISCALL S4R_CAIPlayerAI_ContainsSectorNumber(CAIPlayerAI *self, uint32_t number)
+{
+    const bool result = self->ContainsSectorNumber(number);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */

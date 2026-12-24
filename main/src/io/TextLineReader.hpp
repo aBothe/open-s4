@@ -27,6 +27,21 @@ struct TextLineReader {
      * at the end of the buffer the position moves one past the end and the result is 0;
      * a CR, or a CR followed by LF, reads as LF; a LF starts a new line, any other character advances the column. */
     uint8_t NextChar();
+
+    /* 0x58B880 (cdecl, one argument: the character; ret, bool in al; guess: a token character test):
+     * a letter or a digit is a symbol character; any other character is one of the 23 bytes at 0x604CBC..0x604CD2 */
+    static bool IsSymbolChar(uint8_t c);
+
+    /* 0x58B7B0 (stdcall, one argument: the reader; ret 4; guess: skips a quoted text):
+     * the first character must be a quote (' or "); the text runs to the same quote. A zero character (end of buffer) raises
+     * error 1; a control character other than tab, LF or CR (a signed byte below 0x20, so 0x80 and up count) raises error 2
+     * (both through 0x58AA20). Returns false when there is no opening quote. */
+    static bool ReadQuoted(TextLineReader *self);
+
+    /* 0x58B810 (stdcall, one argument: the reader; ret 4; guess: reads a quoted symbol):
+     * like ReadQuoted, but every character inside the quotes must be a symbol character (IsSymbolChar), else error 0x1C
+     * (through 0x58AA20). Returns false when there is no opening quote. */
+    static bool ReadQuotedSymbols(TextLineReader *self);
 };
 
 static_assert(offsetof(TextLineReader, pos) == 0x08, "pos");
@@ -37,5 +52,14 @@ static_assert(offsetof(TextLineReader, savedColumn) == 0x18, "savedColumn");
 
 /* the thunk of 0x58AAB0: the character comes back in al */
 uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self);
+
+/* the thunk of 0x58B880: cdecl, the result is bool in al */
+bool CC_CDECL S4R_TextLineReader_IsSymbolChar(uint8_t c);
+
+/* the thunk of 0x58B7B0: stdcall, one argument (the reader), ret 4 */
+bool CC_STDCALL S4R_TextLineReader_ReadQuoted(TextLineReader *self);
+
+/* the thunk of 0x58B810: stdcall, one argument (the reader), ret 4 */
+bool CC_STDCALL S4R_TextLineReader_ReadQuotedSymbols(TextLineReader *self);
 
 #endif

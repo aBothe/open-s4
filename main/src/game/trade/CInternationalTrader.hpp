@@ -65,6 +65,9 @@ public:
     static void SetFlag(uint32_t player, uint32_t offset, uint8_t value);
     /* 0x4B1680 (stdcall: player, offset; ret 8): that byte becomes 1 when it is zero, else 0 */
     static void ToggleFlag(uint32_t player, uint32_t offset);
+    /* 0x4B16B0 (stdcall: player, offset; ret 8; returns eax): the byte offset of the player's entry field1C; the upper 24 bits of
+       eax keep the offset as in the original (only al is set by the load) */
+    static uint32_t GetFlag(uint32_t player, uint32_t offset);
 
     /* 0x4B0B10 (thiscall, one argument: the object, a building of kind 8, or null; ret 4; returns al). The object is released from
        this trader's list (field04 is the player): the pairs of the player's entry keyed by the object are gathered (0x4B1C50), and
@@ -85,6 +88,7 @@ void CC_STDCALL S4R_CInternationalTrader_Load(void *object, void *stream); /* 0x
 void CC_STDCALL S4R_CInternationalTrader_Save(void *object, void *stream); /* 0x4B1560 */
 void CC_STDCALL S4R_CInternationalTrader_SetFlag(uint32_t player, uint32_t offset, uint8_t value); /* 0x4B1660 */
 void CC_STDCALL S4R_CInternationalTrader_ToggleFlag(uint32_t player, uint32_t offset); /* 0x4B1680 */
+uint32_t CC_STDCALL S4R_CInternationalTrader_GetFlag(uint32_t player, uint32_t offset); /* 0x4B16B0 */
 uint8_t CC_THISCALL S4R_CInternationalTrader_ReleaseObject(game::trade::CInternationalTrader *self, game::simulation::ObjectBase *object); /* 0x4B0B10 (ret 4) */
 
 #endif

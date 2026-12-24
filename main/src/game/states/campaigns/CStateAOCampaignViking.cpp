@@ -116,3 +116,18 @@ CStateAOCampaignViking *CC_THISCALL S4R_CStateAOCampaignViking_DeletingDtor(CSta
 void CC_THISCALL S4R_CStateAOCampaignViking_dtor(CStateAOCampaignViking *self) { self->CStateAOCampaignViking::~CStateAOCampaignViking(); }
 void CC_THISCALL S4R_CStateAOCampaignViking_Open(CStateAOCampaignViking *self) { self->CStateAOCampaignViking::Open(); }
 void CC_CDECL S4R_CStateAOCampaignViking_InitTexts() { CStateAOCampaignViking::InitTexts(); }
+
+/* 0x5325B0 (cdecl, no arguments; ret; eax = the scroller): the scroller at 0xA09D30 gets Init(8, 0x81, 8, 0x7C, 4): wrap control
+   0x81 in dialog 8, shown control 0x7C in dialog 8, four lines visible. Guess of the owner (see the header). */
+::game::CTextScroller *CC_CDECL CStateAOCampaignViking::InitScroller()
+{
+    return GAME_VAR(::game::CTextScroller, 0x00A09D30).Init(8, 0x81, 8, 0x7C, 4);
+}
+
+/* 0x5325B0: thunk to CStateAOCampaignViking::InitScroller (cdecl, no arguments; ret; eax = the scroller) */
+::game::CTextScroller *CC_CDECL S4R_CStateAOCampaignViking_InitScroller()
+{
+    ::game::CTextScroller *const result = CStateAOCampaignViking::InitScroller();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

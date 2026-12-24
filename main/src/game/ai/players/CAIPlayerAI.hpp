@@ -44,6 +44,9 @@ public:
      * signed; items from kListItems, each a CAISectorAI) are scanned in order; the first one whose sectorNumber (+0x104) equals word
      * gets NotifyItem(id, kind), then the scan ends. Nothing runs when no item matches. */
     void NotifySector(uint32_t id, uint32_t kind, uint32_t word);
+    /* 0x50D010 (thiscall, one stack argument: the sector number; ret 4; result in al): true when an item of the list (count at
+     * kListCount, signed; items from kListItems) has its sectorNumber (+0x104) equal to the argument. Guess of the name: a lookup. */
+    bool ContainsSectorNumber(uint32_t number);
     /* 0x50D380 (thiscall, no arguments; ret 0; returns the count in eax): AddFreeObjectsToSlotList. For each value of the list at
      * +0x14 (up to the zero), the objects of the first list of the player's value (0x508F00 then 0x508F40 for the next) are
      * passed to AddWhenFree; then the same for the list at +0x18 (0x508E50 and 0x508EA0). AddWhenFree adds the id to the task
@@ -148,6 +151,7 @@ void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);
 void CC_THISCALL S4R_CAIPlayerAI_StepItems(game::ai::players::CAIPlayerAI *self);                            /* 0x50CF40 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_ApplyNodes(game::ai::players::CAIPlayerAI *self);                           /* 0x50D470 (ret 0) */
 void CC_THISCALL S4R_CAIPlayerAI_NotifySector(game::ai::players::CAIPlayerAI *self, uint32_t id, uint32_t kind, uint32_t word); /* 0x50CF60 (ret 0xC) */
+bool CC_THISCALL S4R_CAIPlayerAI_ContainsSectorNumber(game::ai::players::CAIPlayerAI *self, uint32_t number); /* 0x50D010 (ret 4) */
 int32_t CC_THISCALL S4R_CAIPlayerAI_AddFreeObjectsToSlotList(game::ai::players::CAIPlayerAI *self); /* 0x50D380 (ret 0) */
 void *CC_CDECL S4R_CAIPlayerAI_Create(int32_t player, io::stream::CMemStream *arg);                  /* 0x50C740 (cdecl, ret 0; eax) */
 void *CC_THISCALL S4R_CAIPlayerAI_ConstructBase(void *object, int32_t player, uint32_t flag);       /* 0x50C910 (thiscall, ret 8; eax = object) */

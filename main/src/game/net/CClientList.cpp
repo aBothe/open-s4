@@ -41,6 +41,118 @@ bool CClientList::Remove(unsigned addr)
 
 bool CC_THISCALL S4R_CClientList_Remove(CClientList *self, unsigned addr) { return self->Remove(addr); }
 
+/* the field copy of Remove and of the range moves: the byte at +4 and the dwords +8..+0x1C; the vptr is not copied */
+static void CopyClientFields(CClient *dst, const CClient *src)
+{
+    dst->b04     = src->b04;
+    dst->address = src->address;
+    dst->f0c     = src->f0c;
+    dst->f10     = src->f10;
+    dst->f14     = src->f14;
+    dst->f18     = src->f18;
+    dst->f1c     = src->f1c;
+}
+
+/* 0x5733B0 (thiscall; ret 4; returns al): the client at index is removed as in Remove. The original's bounds test (index
+   against count - 1, unsigned) lets an empty list through and walks off its null array; here an empty list gives false. */
+bool CClientList::EraseAt(unsigned index)
+{
+    unsigned count = first ? (unsigned)(last - first) : 0u;
+    if (index >= count)
+        return false;
+    for (CClient *c = first + index; c + 1 != last; c++)
+        CopyClientFields(c, c + 1);
+    CClient *dead = last - 1;
+    ((void (CC_THISCALL *)(void *, int))dead->vtable[0])(dead, 0);
+    last--;
+    return true;
+}
+
+bool CC_THISCALL S4R_CClientList_EraseAt(CClientList *self, unsigned index)
+{
+    bool result = self->EraseAt(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x573490 (stdcall; ret 8; no result): the slot 0 of each client from first up to last, with flag 0 */
+void CClientList::DestroyRange(CClient *first, CClient *last)
+{
+    for (CClient *c = first; c != last; c++)
+        ((void (CC_THISCALL *)(void *, int))c->vtable[0])(c, 0);
+}
+
+void CC_STDCALL S4R_CClientList_DestroyRange(CClient *first, CClient *last)
+{
+    CClientList::DestroyRange(first, last);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x5734C0 (stdcall; ret 0xC; returns the end of the destination): copy-constructs each client of [first, last) into dst
+   through the SEH-framed helper at 0x5735D0 (cdecl: dst, src), which is not rebuilt yet */
+CClient *CClientList::CopyConstructRange(const CClient *first, const CClient *last, CClient *dst)
+{
+    for (const CClient *src = first; src != last; src++, dst++)
+        ((void (CC_CDECL *)(CClient *, const CClient *))0x005735D0)(dst, src);
+    return dst;
+}
+
+CClient *CC_STDCALL S4R_CClientList_CopyConstructRange(const CClient *first, const CClient *last, CClient *dst)
+{
+    CClient *result = CClientList::CopyConstructRange(first, last, dst);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x573500 (stdcall; ret 0xC; no result): copy-constructs count clients from src into dst, one after the other (the helper
+   0x5735D0 again, cdecl: dst, src). A count of 0 calls nothing. */
+void CClientList::FillConstructRange(CClient *dst, unsigned count, const CClient *src)
+{
+    for (unsigned i = 0; i < count; i++, dst++)
+        ((void (CC_CDECL *)(CClient *, const CClient *))0x005735D0)(dst, src);
+}
+
+void CC_STDCALL S4R_CClientList_FillConstructRange(CClient *dst, unsigned count, const CClient *src)
+{
+    CClientList::FillConstructRange(dst, count, src);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x573530 (cdecl; ret 0; returns the end, eax): the fields of src are assigned to every client of [dst, end) */
+CClient *CClientList::AssignFillRange(CClient *dst, CClient *end, const CClient *src)
+{
+    for (CClient *c = dst; c != end; c++)
+        CopyClientFields(c, src);
+    return end;
+}
+
+CClient *CC_CDECL S4R_CClientList_AssignFillRange(CClient *dst, CClient *end, const CClient *src)
+{
+    CClient *result = CClientList::AssignFillRange(dst, end, src);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x573580 (cdecl; ret 0; returns eax = the new begin): copies [first, last) backwards so that the copy ends at destEnd.
+   The fields are copied from the last client down to the first (the vptr is not copied). */
+CClient *CClientList::CopyBackward(const CClient *first, const CClient *last, CClient *destEnd)
+{
+    CClient *dst = destEnd;
+    for (const CClient *src = last; src != first;) {
+        --src;
+        --dst;
+        CopyClientFields(dst, src);
+    }
+    return dst;
+}
+
+CClient *CC_CDECL S4R_CClientList_CopyBackward(const CClient *first, const CClient *last, CClient *destEnd)
+{
+    CClient *result = CClientList::CopyBackward(first, last, destEnd);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x572E60 (thiscall, no arguments; ret 0): the destructor body. It stores the vtable 0x603C74, runs the slot 0 of each
    client from the first up to the end pointer with flag 0 (the client's destructor, which does not free it), frees the
    array (game_delete, 0x5AFEF6) and clears the three pointers. */

@@ -230,5 +230,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 225 | `CGameHost` constructor (0x573B00) | `lobbyRequestStamp` (`+0x38`) is never set; `Poll` reads it as a time. | kept |
 | 226 | `CGameHost` event queue flush (0x579DE0) | The packet limits (data below `+0x4E4`, at most 15 events) are tested only for events with data, and the data limit leaves out the event's own 0x20 bytes, so the object can be overrun. | kept |
 | 227 | `CStateCampaign3X3` store progress (0x4E9640) | A campaign number below 1 or above 4 in the byte branch writes outside the 16 bytes of the save block (0x4E97D8). | kept |
+| 228 | `Landscape` flat cell tests (0x438040, 0x4381A0, 0x438300) | Each compares the whole type byte with a value (0x40, 0x1D, 0x1D) that the high-nibble test before it already rules out, so the comparison never matches. | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

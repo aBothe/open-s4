@@ -32,6 +32,22 @@ public:
        at +0x14 and the search mask of the settler's player decide it; see CWarriorBehavior.cpp. */
     bool Accepts(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry);
 
+    /* 0x47B630 (cdecl core, two stack arguments: the entry, the record mask; plain ret; returns al): the entry test of Accepts
+       without the settler's player mask. An entry of type 1 and kind 0x40 passes with its flag Bit25; otherwise its class nibble
+       (flags & 0xF) and its flags with the bits 0x2030100 inverted make a mask that must not meet the record mask. */
+    static bool EntryPasses(const game::simulation::ObjectBase *entry, uint32_t recordMask);
+
+    /* 0x47B570 (thiscall on the mixin, two stack arguments: the settler, the target id; ret 8; returns al; name is a guess): the
+       target is in reach of the settler. The id 0 fails. The target's player bit must be in the settler's search mask, the entry
+       must pass EntryPasses with the record mask, and the hex distance of the two positions must lie in [record +0x1C, record +0x20
+       plus one when the target's kind is 4]. */
+    bool InReach(game::simulation::ObjectBase *settler, uint32_t targetId);
+
+    /* 0x47B510 (stdcall, one stack argument: the object; ret 4; returns al as a bool; static; name is a guess): the block byte of
+       the object's position (0x832829, two bytes per block, index block x + (block y << 6)) shares a bit with the search mask of
+       the object's player (0x807724). */
+    static bool BlockFlagForPlayer(const game::simulation::ObjectBase *obj);
+
     /* 0x47B780 (thiscall on the mixin, three stack arguments: the settler, the tick, the flags; ret 0xC; returns eax, which the
        callers 0x459ebc and 0x45be13 hand on): the behaviour's step, by `mode`. The flag 0x10 stops the search for a new target.
        The name is a guess. */
@@ -46,8 +62,9 @@ public:
         uint32_t engageArg;  /* +0x10: the third argument of the mixin's virtual slot 3 */
         uint32_t unused14;   /* +0x14: read by Accepts */
         int32_t  range18;    /* +0x18: added with 1 to the own range for the follow test of mode 7 */
-        int32_t  level1C;    /* +0x1C: above 1 the far search has the second try 0x47CE60 */
-        uint8_t  pad20[100 - 0x20];
+        int32_t  level1C;    /* +0x1C: above 1 the far search has the second try 0x47CE60; InReach reads it as the minimum distance */
+        int32_t  range20;    /* +0x20: the maximum distance of InReach (plus one for a target of kind 4); name is a guess */
+        uint8_t  pad24[100 - 0x24];
     };
 
     void *vtable;         /* +0x00: the vtable 0x5CC704 (stored by Construct; the soldier's live one is 0x5C9664) */
@@ -78,5 +95,8 @@ void CC_THISCALL S4R_CWarriorBehavior_Init(game::roles::CWarriorBehavior *self, 
                                            int target, unsigned flags);
 bool CC_THISCALL S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
                                               game::simulation::ObjectBase *entry); /* 0x47D3B0 (ret 8) */
+bool CC_THISCALL S4R_CWarriorBehavior_InReach(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              uint32_t targetId); /* 0x47B570 (ret 8) */
+bool CC_STDCALL S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::ObjectBase *obj); /* 0x47B510 (ret 4) */
 
 #endif

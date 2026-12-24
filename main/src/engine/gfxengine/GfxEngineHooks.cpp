@@ -792,6 +792,10 @@ const GfxHook kGfxHooks[] = {
     {0x18C278C0, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)engine::gfxengine::landscape::S4R_TextureBatch_SelectFirst, "TextureBatch::SelectFirst"},
     {0x18C27AE0, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)engine::gfxengine::landscape::S4R_TextureBatch_SelectSecond, "TextureBatch::SelectSecond"},
     {0x18C2BE80, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)engine::gfxengine::landscape::S4R_TileTriple_Resolve, "TileTriple::Resolve"},
+    /* wave: third pass */
+    {0x18C0C320, {0x83, 0xEC, 0x08, 0x8B, 0x0D}, (void *)engine::gfxengine::S4R_GfxRecordTable_Flush, "GfxRecordTable::Flush"},
+    {0x18C0FE60, {0x8B, 0x44, 0x24, 0x10, 0x81}, (void *)engine::gfxengine::S4R_RenderConfigurationCheck_CheckRenderConfiguration, "RenderConfigurationCheck::CheckRenderConfiguration"},
+    {0x18C2BB80, {0x8B, 0x44, 0x24, 0x10, 0x83}, (void *)engine::gfxengine::S4R_VertexTemplates_BuildCorner, "landscape::VertexTemplates::BuildCorner"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

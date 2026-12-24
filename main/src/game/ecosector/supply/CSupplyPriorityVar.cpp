@@ -144,6 +144,40 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt()
 { return game::ecosector::supply::CSupplyPriorityVar::InitCoalGoldmelt(); }
 
+namespace game::ecosector::supply {
+
+/* the static initializer wrappers 0x48BEF0 .. 0x48C2E0: call the Init, then register the destructor (the wrapper + 0x50) with
+   atexit (0x5B0204, cdecl, one argument); the result of atexit is what the original leaves in eax */
+int CSupplyPriorityVar::RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t destructor)
+{
+    init();
+    return ((int (CC_CDECL *)(void *))0x005B0204u)(reinterpret_cast<void *>(destructor));
+}
+
+int CSupplyPriorityVar::RegisterMeatCoalmine() { return RegisterAtExit(&InitMeatCoalmine, 0x0048BF40u); }
+int CSupplyPriorityVar::RegisterMeatGoldmine() { return RegisterAtExit(&InitMeatGoldmine, 0x0048BFB0u); }
+int CSupplyPriorityVar::RegisterMeatIronmine() { return RegisterAtExit(&InitMeatIronmine, 0x0048C020u); }
+int CSupplyPriorityVar::RegisterMeatSulfurmine() { return RegisterAtExit(&InitMeatSulfurmine, 0x0048C090u); }
+int CSupplyPriorityVar::RegisterMeatStonemine() { return RegisterAtExit(&InitMeatStonemine, 0x0048C100u); }
+int CSupplyPriorityVar::RegisterFishCoalmine() { return RegisterAtExit(&InitFishCoalmine, 0x0048C170u); }
+int CSupplyPriorityVar::RegisterFishGoldmine() { return RegisterAtExit(&InitFishGoldmine, 0x0048C1E0u); }
+int CSupplyPriorityVar::RegisterFishIronmine() { return RegisterAtExit(&InitFishIronmine, 0x0048C250u); }
+int CSupplyPriorityVar::RegisterFishSulfurmine() { return RegisterAtExit(&InitFishSulfurmine, 0x0048C2C0u); }
+int CSupplyPriorityVar::RegisterFishStonemine() { return RegisterAtExit(&InitFishStonemine, 0x0048C330u); }
+
+}
+
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatCoalmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterMeatCoalmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatGoldmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterMeatGoldmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatIronmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterMeatIronmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatSulfurmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterMeatSulfurmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatStonemine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterMeatStonemine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishCoalmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishCoalmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishGoldmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishGoldmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishIronmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishIronmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishSulfurmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishSulfurmine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishStonemine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishStonemine(); }
+
 /* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20): the constructor as a hook thunk; the object is returned in eax */
 game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,
     const char *section, const char *key, int shared, int byTribe0, int byTribe1, int byTribe2, int byTribe3, int byTribe4)

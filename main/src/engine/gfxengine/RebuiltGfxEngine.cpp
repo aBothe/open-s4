@@ -492,10 +492,10 @@ bool RebuiltGfxEngine::ShowFrame()
  * 0xAFC800 for mode 4), with a margin of 0xC350 and the extra 0x5CC600 or 0x173180 when the device flags say so. The
  * display modes are enumerated first (DirectDraw EnumDisplayModes with 0x18C10180 on the NT4 flag, the surface's slot
  * 0x20 with 0x18C100A0 otherwise); the result of each mode is kept in the device (resolutionPossible). */
-bool RebuiltGfxEngine::IsResolutionPossible(int mode)
+/* the part that 0x18C0FC90 (IsResolutionPossible) and 0x18C0FE60 (CheckRenderConfiguration) share: with the device
+ * set up and enough video memory for the mode, the display modes are enumerated, which fills resolutionPossible */
+bool RebuiltGfxEngine::EnumerateModesFor(int mode)
 {
-    if (mode < 0 || mode >= 5)
-        return false;
     GfxDevice *dev = GfxDevice::Current();
     if (dev == NULL)
         return false;
@@ -550,7 +550,14 @@ bool RebuiltGfxEngine::IsResolutionPossible(int mode)
         ReportError(hr, "EnumeratingDisplayModes");
         return false;
     }
-    return dev->resolutionPossible[mode] != 0;
+    return true;
+}
+
+bool RebuiltGfxEngine::IsResolutionPossible(int mode)
+{
+    if (mode < 0 || mode >= 5 || !EnumerateModesFor(mode))
+        return false;
+    return GfxDevice::Current()->resolutionPossible[mode] != 0;
 }
 
 /* 0x18C0FA50 */

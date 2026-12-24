@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 #include "msvc6_string.h"
+#include "game/CTextScroller.hpp"
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
@@ -24,6 +25,9 @@ public:
     void Open();                                   /* 0x4c2030 */
     bool CreateGui(void *guiSet);                  /* 0x4c22d0 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c0eb0 */
+    /* 0x534420 (cdecl, no arguments; ret; eax = the scroller): sets up the single player's briefing scroller (0xA0A548) with
+       controls 0x809, 0x818 and dialog 0xA. Owner is a guess (the briefing state); the caller is not known yet. */
+    static ::game::CTextScroller *CC_CDECL InitBodyScroller();
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4c2420 */
     static bool CC_CDECL CopyGfx35To1();           /* 0x4d0670: copies GFX\35.* over GFX\1.* (ten extensions); false if a copy fails */
 
@@ -40,5 +44,6 @@ bool CC_THISCALL S4R_CStateBriefing_HandleEvent(::game::states::campaigns::CStat
 void CC_THISCALL S4R_CStateBriefing_Open(::game::states::campaigns::CStateBriefing *self);
 void CC_THISCALL S4R_CStateBriefing_ShowPreview(::game::states::campaigns::CStateBriefing *self, bool show);
 bool CC_THISCALL S4R_CStateBriefing_CreateGui(::game::states::campaigns::CStateBriefing *self, void *guiSet);
+::game::CTextScroller *CC_CDECL S4R_CStateBriefing_InitBodyScroller(); /* 0x534420 (cdecl, ret; eax = scroller) */
 
 #endif

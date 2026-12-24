@@ -1,7 +1,15 @@
 /* RenderConfigurationCheck.cpp - see RenderConfigurationCheck.hpp */
 #include "s4.h"
 #include "engine/gfxengine/RenderConfigurationCheck.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/RebuiltGfxEngine.hpp"
+
+namespace {
+
+constexpr uint32_t kResolutionModeCount = 5;
+
+} /* namespace */
 
 namespace engine::gfxengine {
 
@@ -64,6 +72,42 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
     GFX_TRACE("GFX ENGINE: Set window setup: x:%d y:%d excl:%d width:%d height:%d", cfg->x, cfg->y, fullscreen,
               cfg->width, cfg->height);
     return true;
+}
+
+/* 0x18C0FE60: IGfxEngine::CheckRenderConfiguration. Run corrects the configuration first (this is the copy the original
+ * passes to it). The landscape bit selects the renderer (the engine's hardware or software availability). The device must
+ * be set up; GetCaps and the two surface queries give the free video memory; the display modes are enumerated (isNT4:
+ * the DirectDraw object, else the render target); in fullscreen the resolution must be possible. The original returns
+ * al, so the result is a bool. */
+bool RenderConfigurationCheck::CheckRenderConfiguration(engine::IGfxEngine *self, engine::SGfxRenderConfiguration cfg)
+{
+    const int32_t mode = static_cast<int32_t>(cfg.mode);
+    if (mode < 0 || mode >= static_cast<int32_t>(kResolutionModeCount))
+        return false;
+
+    Run(&cfg);
+
+    RebuiltGfxEngine *gfx = RebuiltGfxEngine::From(self);
+    const bool landscapeHw = (cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0;
+    const bool renderer = landscapeHw ? gfx->IsHardwareRenderingPossible() : gfx->IsSoftwareRenderingPossible();
+    if (!renderer) {
+        GFX_TRACE("GFX ENGINE: The requested renderer is not available!");
+        return false;
+    }
+
+    if (!RebuiltGfxEngine::EnumerateModesFor(mode))
+        return false;
+
+    /* the resolution is possible, or the window is not fullscreen */
+    const uint8_t *configBytes = reinterpret_cast<const uint8_t *>(&RenderConfig());
+    return GfxDevice::Current()->resolutionPossible[mode] != 0 || configBytes[1] == 0;
+}
+
+/* the hook of 0x18C0FE60: the engine and the configuration are pushed by the caller (stdcall, ret 0x2C) */
+bool CC_STDCALL S4R_RenderConfigurationCheck_CheckRenderConfiguration(engine::IGfxEngine *self,
+                                                                      engine::SGfxRenderConfiguration cfg)
+{
+    return RenderConfigurationCheck::CheckRenderConfiguration(self, cfg);
 }
 
 } // namespace engine::gfxengine

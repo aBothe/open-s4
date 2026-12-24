@@ -871,6 +871,23 @@ void CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(CGameSettings *self, int 
     self->ApplyMapCheckResult(human);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4D0EB0 (stdcall, one argument; ret 4): see the declaration. Returns the bool in al. */
+bool CGameSettings::ByteRepeatsBefore(int n)
+{
+    if (n <= 0)
+        return false;
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(&Current()->m_2d4);
+    for (int i = 0; i < n; ++i)
+        if (bytes[i] == bytes[n])
+            return true;
+    return false;
+}
+
+bool CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n)
+{
+    return CGameSettings::ByteRepeatsBefore(n);
+}
 }
 
 /*

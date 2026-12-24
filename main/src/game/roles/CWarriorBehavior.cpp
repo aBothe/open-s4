@@ -135,6 +135,12 @@ bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simu
     const uint32_t playerBit = (1u << entry->Player()) >> 1;
     if ((AI_SEARCH_MASK_TABLE[settler->Player()] & playerBit) == 0)
         return false;
+    return EntryPasses(entry, recordMask);
+}
+
+/* 0x47B630 (cdecl core, two stack arguments; plain ret; returns al): the entry test of Accepts, with the record mask as argument */
+bool CWarriorBehavior::EntryPasses(const game::simulation::ObjectBase *entry, uint32_t recordMask)
+{
     if (entry->type == 1 && static_cast<uint8_t>(entry->kind) == 0x40)
         return entry->HasFlag(game::simulation::ObjectFlags::Bit25);
 
@@ -148,6 +154,43 @@ bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simu
     return (recordMask & mask) == 0;
 }
 
+/* 0x47B570 (thiscall on the mixin, two stack arguments: the settler, the target id; ret 8; returns al). Steps, as the original:
+   1. A zero id fails. The entry is the object of the id (CObjectList).
+   2. The settler's search mask (AI_SEARCH_MASK_TABLE by the settler's player) must hold the entry's player bit (1 << p) >> 1.
+   3. EntryPasses(entry, the record mask at record +0x14) must pass.
+   4. The hex distance of the entry from the settler (dx = entry x - settler x, dy = entry y - settler y, HexDistance) must be
+      at most record +0x20 plus one when the entry's kind is 4, and at least record +0x1C. */
+bool CWarriorBehavior::InReach(game::simulation::ObjectBase *settler, uint32_t targetId)
+{
+    if (targetId == 0)
+        return false;
+    const Record *rec = reinterpret_cast<const Record *>(record);
+    game::simulation::ObjectBase *entry = game::simulation::CObjectList::Instance()[targetId];
+    const uint32_t entryPlayerBit = (1u << entry->Player()) >> 1;
+    if ((AI_SEARCH_MASK_TABLE[settler->Player()] & entryPlayerBit) == 0)
+        return false;
+    if (!EntryPasses(entry, *reinterpret_cast<const uint32_t *>(record + 0x14)))
+        return false;
+
+    const int dx = static_cast<int>(entry->pos.X()) - static_cast<int>(settler->pos.X());
+    const int dy = entry->pos.Y() - settler->pos.Y();
+    const int distance = game::map::HexDistance(dx, dy);
+    const int maxDistance = rec->range20 + (static_cast<uint8_t>(entry->kind) == 4 ? 1 : 0);
+    return distance <= maxDistance && distance >= rec->level1C;
+}
+
+/* 0x47B510 (stdcall, one stack argument; ret 4; returns al as a bool). Steps, as the original:
+   the block of the object's position is (x >> 4) + ((y >> 4) << 6), signed y; the block byte at 0x832829 + 2 * index is ANDed
+   with the low byte of the search mask of the object's player (0x807724 + 4 * player), and the result is non-zero. */
+bool CWarriorBehavior::BlockFlagForPlayer(const game::simulation::ObjectBase *obj)
+{
+    const uint32_t index = static_cast<uint32_t>(obj->pos.BlockX()) + (static_cast<uint32_t>(obj->pos.BlockY()) << 6);
+    const uint32_t address = 0x00832829u + index * 2u;
+    const uint8_t blockByte = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(address));
+    const uint8_t playerMask = static_cast<uint8_t>(AI_SEARCH_MASK_TABLE[obj->Player()]);
+    return (blockByte & playerMask) != 0;
+}
+
 }
 }
 
@@ -156,6 +199,23 @@ bool CWarriorBehavior::Accepts(game::simulation::ObjectBase *settler, game::simu
 CC_THISCALL game::roles::CWarriorBehavior *S4R_CWarriorBehavior_Construct(game::roles::CWarriorBehavior *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x47B570 (thiscall on the mixin, two stack arguments; ret 8) */
+CC_THISCALL bool S4R_CWarriorBehavior_InReach(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler,
+                                              uint32_t targetId)
+{
+    const bool reach = self->InReach(settler, targetId);
+    S4R_NO_TAIL_JUMP();
+    return reach;
+}
+
+/* hook entry: 0x47B510 (stdcall, one stack argument; ret 4) */
+CC_STDCALL bool S4R_CWarriorBehavior_BlockFlagForPlayer(const game::simulation::ObjectBase *obj)
+{
+    const bool flagged = game::roles::CWarriorBehavior::BlockFlagForPlayer(obj);
+    S4R_NO_TAIL_JUMP();
+    return flagged;
 }
 
 /* hook entry: 0x47D3B0 (thiscall on the mixin, two stack arguments; ret 8) */

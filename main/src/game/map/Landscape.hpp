@@ -148,6 +148,56 @@ public:
        cell, each the absolute difference of the heights (MapCell::height) of two cells: the west and east neighbours, the cells one
        row above and below (Size() is the row stride), and the diagonal pair one step beyond those. The result is an int. */
     static int32_t MaxSlopeAt(int32_t cell);
+
+    /* 0x437EE0 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the cell's kind high nibble is 0x10, its slope
+       (MaxSlopeAt) is above 7, the low nibble of byte +2 of its record is at least 8, and none of the seven neighbour offsets
+       (0x66E6EC, dx and dy as signed bytes) has a flag bit of 0x7F in CellFlags; otherwise 0. */
+    static int32_t SteepFreeCell(int32_t x, int32_t y);
+
+    /* 0x438040 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the kind high nibble is 0x10, the slope is 7 or
+       less, the kind byte is not 0x40, and the seven neighbours are free (as SteepFreeCell); otherwise 0. */
+    static int32_t FlatFreeCell(int32_t x, int32_t y);
+
+    /* 0x4381A0 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the kind high nibble is 0x40, the slope is 7 or
+       less, the kind byte is not 0x1D, and the seven neighbours are free; otherwise 0. */
+    static int32_t FlatFreeCellNibble40(int32_t x, int32_t y);
+
+    /* 0x438300 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the kind high nibble is 0x10, the slope is 7 or
+       less, the kind byte is not 0x1D, and the seven neighbours are free; otherwise 0. */
+    static int32_t FlatFreeCellNot1D(int32_t x, int32_t y);
+
+    /* 0x438460 (cdecl, two arguments x, y; ret 0). The name is a guess. 0 when CellFlags has no bit 4 at the cell; otherwise -1 when
+       CDecoObjects::TestKindCells (x, y, kind 0xD4, 0, 0) is true, else 0. */
+    static int32_t DecoKindD4Cell(int32_t x, int32_t y);
+
+    /* 0x4384A0 (cdecl, two arguments x, y; ret 0). The name is a guess. The object id of the cell (ObjectStore) when that object's
+       byte +0xA is 0x20, its word +0xC is 0xD4, 0xD5 or 0xD6, its dword +0x14 has 0x2000000 and its byte +0x44 is set; otherwise 0. */
+    static int32_t DecoObjectD4To6At(int32_t x, int32_t y);
+
+    /* 0x438500 (cdecl, two arguments x, y; ret 0). The name is a guess. The object id of the cell (ObjectStore) when CellFlags has no
+       bit 0x20 there, the object's byte +0xA is 0x20, its word +0xC is 0xD9 and its dword +0x14 has 0x2000000; otherwise 0. */
+    static int32_t DecoObjectD9At(int32_t x, int32_t y);
+
+    /* 0x438570 (cdecl, two arguments x, y; ret 0). The name is a guess. One step of the random generator (CGameType::NextRandom); its
+       upper word modulo 3 is the last argument of TestKindCells (x, y, kind 0xD9, 0, that value). -1 when that is true, else 0. */
+    static int32_t RandomDecoKindD9(int32_t x, int32_t y);
+
+    /* 0x438690 (cdecl, two arguments x, y; ret 0). The name is a guess. The object id of the cell (CellWords) when that object's byte
+       +0xA is 0x80, its word +0xC passes animals::KindFlag (equal to 1) and its dword +0x14 has 0x3000000; otherwise 0. */
+    static int32_t HuntableObjectAt(int32_t x, int32_t y);
+
+    /* 0x4386F0 (cdecl, two arguments x, y; ret 0). The name is a guess. 1 when the cell's kind high nibble is 0x60, else 0. */
+    static int32_t KindNibble60(int32_t x, int32_t y);
+
+    /* 0x438720 and 0x438750 (cdecl, two arguments x, y; ret 0; the same body at two addresses). The name is a guess. -1 when the
+       level byte (LevelBytes) of the cell has the high nibble 0x10, else 0. */
+    static int32_t LevelNibble10(int32_t x, int32_t y);
+
+    /* 0x438780 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the level byte's high nibble is 0x20, else 0. */
+    static int32_t LevelNibble20(int32_t x, int32_t y);
+
+    /* 0x4387B0 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the level byte's high nibble is 0x40, else 0. */
+    static int32_t LevelNibble40(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -158,5 +208,20 @@ void CC_CDECL S4R_Landscape_UpdateCellGround(int32_t cell);
 void CC_CDECL S4R_Landscape_UpdateCellGroundDown(int32_t cell);
 /* the hook entry of Landscape::MaxSlopeAt (0x437B10, cdecl, one argument; ret 0) */
 int32_t CC_CDECL S4R_Landscape_MaxSlopeAt(int32_t cell);
+/* the hook entries of the functions added after MaxSlopeAt (cdecl, two arguments x, y; ret 0) */
+int32_t CC_CDECL S4R_Landscape_SteepFreeCell(int32_t x, int32_t y);          /* 0x437EE0 */
+int32_t CC_CDECL S4R_Landscape_FlatFreeCell(int32_t x, int32_t y);          /* 0x438040 */
+int32_t CC_CDECL S4R_Landscape_FlatFreeCellNibble40(int32_t x, int32_t y);  /* 0x4381A0 */
+int32_t CC_CDECL S4R_Landscape_FlatFreeCellNot1D(int32_t x, int32_t y);     /* 0x438300 */
+int32_t CC_CDECL S4R_Landscape_DecoKindD4Cell(int32_t x, int32_t y);        /* 0x438460 */
+int32_t CC_CDECL S4R_Landscape_DecoObjectD4To6At(int32_t x, int32_t y);     /* 0x4384A0 */
+int32_t CC_CDECL S4R_Landscape_DecoObjectD9At(int32_t x, int32_t y);        /* 0x438500 */
+int32_t CC_CDECL S4R_Landscape_RandomDecoKindD9(int32_t x, int32_t y);      /* 0x438570 */
+int32_t CC_CDECL S4R_Landscape_HuntableObjectAt(int32_t x, int32_t y);      /* 0x438690 */
+int32_t CC_CDECL S4R_Landscape_KindNibble60(int32_t x, int32_t y);         /* 0x4386F0 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble10(int32_t x, int32_t y);        /* 0x438720 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble10B(int32_t x, int32_t y);       /* 0x438750 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble20(int32_t x, int32_t y);        /* 0x438780 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble40(int32_t x, int32_t y);        /* 0x4387B0 */
 
 #endif

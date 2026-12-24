@@ -371,6 +371,22 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
     }
 }
 
+/* 0x534420 (cdecl, no arguments; ret; eax = the scroller): the single player's briefing scroller (0xA0A548) is set up with the
+   body control 0x809 (shown), the hidden measuring control 0x818 and dialog 0xA, seven lines visible. Guess of the owner: the
+   briefing state; the caller is not known yet. */
+::game::CTextScroller *CC_CDECL ::game::states::campaigns::CStateBriefing::InitBodyScroller()
+{
+    return CTextScroller::Instance().Init(0xA, 0x818, 0xA, 0x809, 7);
+}
+
+/* 0x534420: thunk to CStateBriefing::InitBodyScroller (cdecl, no arguments; ret) */
+::game::CTextScroller *CC_CDECL S4R_CStateBriefing_InitBodyScroller()
+{
+    ::game::CTextScroller *const result = ::game::states::campaigns::CStateBriefing::InitBodyScroller();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 void CC_CDECL S4R_InitBriefingDialog()
 {
     engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x818, false);
