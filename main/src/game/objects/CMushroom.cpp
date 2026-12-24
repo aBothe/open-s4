@@ -54,7 +54,7 @@ game::simulation::CMushroom *game::simulation::CMushroom::Construct(const uint8_
     *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
     deco->flag49 = 3;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    const uint32_t job = S4R_GfxSeqJob5(gfx, static_cast<int>(this->type));
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(this->type));
     deco->word26 = static_cast<uint16_t>(job + deco->flag49);
     deco->byte4A = record[0x4A];
     deco->byte24 = record[0x24];
@@ -92,7 +92,7 @@ void game::simulation::CMushroom::AdvanceFrames(int32_t unused)
     this->RemoveFlag(ObjectFlags::Bit25);
     deco->byte24 = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    const uint32_t job = S4R_GfxSeqJob5(gfx, (int)this->type);
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, (int)this->type);
     const uint16_t frame = (uint16_t)(job + deco->flag49);
     deco->word26 = frame;
     gfx = resources::CGfxManager::Current();
@@ -148,7 +148,7 @@ void game::simulation::CMushroom::LogicUpdate()
             Counter4C(this) = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
             deco->flag49 = next;
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + next);
             if (next == 3) {
                 CDecoObjects::Instance().SetCellMarks(pos.X(), pos.Y(), (int)type, 0);

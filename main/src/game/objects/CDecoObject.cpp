@@ -185,7 +185,7 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
     ConstructBase(a1, a2, a3, a4, 1);
     vtbl = DECO_VTBL;
 
-    int word = (int)S4R_GfxSeqJob5(resources::CGfxManager::Current(), a3); /* 0x586030 */
+    int word = (int)S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), a3); /* 0x586030 */
     word26 = (uint16_t)word;
     flag48 = 1;
     flag49 = (a6 == 0) ? 1 : 0;

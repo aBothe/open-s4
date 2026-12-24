@@ -4,7 +4,8 @@
    destructor of slot 2 (0x412C40, ScalarDeleting; the pool free is the same code as CDecoObject's, 0x412EE0 = 0x40DD40).
    Also rebuilt and hooked: the tick of slot 5 (0x412F20, Tick), the stage step of slot 8 (0x4131A0, AdvanceStage) and the
    forwarding slot 9 (0x413220, ForwardStep).
-   Not rebuilt (still original): the constructor 0x412C70 and the load 0x412D00 (both with an EH frame and stream operators),
+   Also rebuilt (not yet tested in game): the constructor 0x412C70 (Construct, from a source deco object).
+   Not rebuilt (still original): the load 0x412D00 (EH frame and stream operators),
    the other slots (0x413230, ...). The debug dump of slot 1 (0x412DC0, Dump) is rebuilt. The class
    has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
    destructor on this object by a cast. The class word 0x626CE0 is read from the game global. */
@@ -16,6 +17,8 @@
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
+
+class CDecoObject;
 
 class CTree : public ObjectBase {
 public:
@@ -39,6 +42,11 @@ public:
     int32_t ResolveWord0C(int32_t flag);
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
     void Destruct();
+    /* 0x412C70 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a tree. The interface
+       constructor (0x40D770) takes the source as its record; then the vtable, the word26 (the job of word0C plus flag49 = 3, from
+       0x586030), the bytes byte4A and byte24 copied from the source, flag48 = 1 and word4C = 0. Unlike the plant, no flag bit and
+       no byte4B are set. Returns this.  */
+    CTree *Construct(const CDecoObject *source, int id, int x, int y);
     /* 0x4131A0 (thiscall, one argument, not read; ret 4; virtual slot 8): the tree's per-step update. When flag49 is 3 the
        terrain byte of the object's cell (CellIndex, the terrain pointer at 0x681E0C) is cleared. Then flag49 counts up, byte24
        is zeroed, word26 becomes the sequence job of word0C plus flag49, byte4A the object-frames result of that frame; at flag49 4
@@ -72,6 +80,7 @@ int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t u
 int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
 int32_t CC_THISCALL S4R_CTree_ResolveWord0C(game::simulation::CTree *self, int32_t flag); /* 0x413240 */
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
+game::simulation::CTree *CC_THISCALL S4R_CTree_Construct(game::simulation::CTree *self, const game::simulation::CDecoObject *source, int id, int x, int y); /* 0x412C70 */
 void CC_THISCALL S4R_CTree_AdvanceStage(game::simulation::CTree *self, int32_t unused); /* 0x4131A0 */
 void CC_THISCALL S4R_CTree_ForwardStep(game::simulation::CTree *self, int32_t unused); /* 0x413220 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CTree_StepAndDraw(game::simulation::CTree *self); /* 0x412F20 */

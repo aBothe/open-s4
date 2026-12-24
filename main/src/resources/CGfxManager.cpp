@@ -945,9 +945,10 @@ unsigned CC_THISCALL S4R_GfxSettlerFirstJob(CGfxManager *self, int race, int seq
     return self->jil[f].data[5 + job] != (uintptr_t)self->dil[f].data + 0x14 ? job : 0;
 }
 
-/* 0x586030, 0x586050, 0x586070: first job of sequence n of file 5, of file 8, of file 30 + a */
-unsigned CC_THISCALL S4R_GfxSeqJob5(CGfxManager *self, int n) { return (self->sil[5].data[5 + n] - 0x14) >> 2; }
-unsigned CC_THISCALL S4R_GfxSeqJob30(CGfxManager *self, int a, int n) { return (self->sil[a + 30].data[5 + n] - 0x14) >> 2; }
+/* 0x586030, 0x586050, 0x586070: first job index of sequence n of file 5 (map objects), 8 and 30 + a (settlers).
+ * The .sil entry is the byte offset of that job in the .jil file, whose header is 0x14 bytes. */
+unsigned CC_THISCALL S4R_GfxObjectFirstJob(CGfxManager *self, int n) { return (self->sil[5].data[5 + n] - 0x14) >> 2; }
+unsigned CC_THISCALL S4R_GfxVehicleFirstJob(CGfxManager *self, int a, int n) { return (self->sil[a + 30].data[5 + n] - 0x14) >> 2; }
 
 /* 0x586090: first image entry of job n of building file 10 + a */
 int CC_THISCALL S4R_GfxBuildingJobFirst(CGfxManager *self, int a, int n)

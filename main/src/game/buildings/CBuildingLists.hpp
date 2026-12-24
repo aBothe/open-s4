@@ -132,6 +132,10 @@ struct CBuildingLists {
     /* 0x423EA0 (thiscall, no arguments; ret 0): clears buildingCount, first, counts, cursor, the site grids, the scratch grids
        and the manakopter hall records. The pool and flag2ECC are not touched, as in the original. */
     void Clear();
+    /* 0x423E30 (thiscall, no arguments; ret 0; returns this): the constructor. The pool is initialised (blocks of 0x68 bytes, the size
+       of a CBuilding, 0x20 per chunk, no debug), buildingCount is zeroed and Clear runs. The original's one unwind action (state 0,
+       during Clear) releases the pool's chunks (0x588870), so Clear is guarded by a msvc6::UnwindGuard in CBuildingLists.cpp. */
+    CBuildingLists *Construct();
 };
 
 static_assert(offsetof(CBuildingLists, buildingCount) == 0x18, "buildingCount");
@@ -181,5 +185,6 @@ uint32_t CC_THISCALL S4R_RoleBaseConstruct428D10(void *self); /* 0x428D10 (ret 0
 /* 0x429A30 (thiscall, no stack args; ret 0): clears the two words at +0x14, +0x16, +0x18, +0x1A and the byte at +0x1C of the object. */
 void CC_THISCALL S4R_RoleClearFields429A30(void *self); /* 0x429A30 (ret 0) */
 void CC_THISCALL S4R_CBuildingLists_Clear(game::buildings::CBuildingLists *self); /* 0x423EA0 (ret 0) */
+game::buildings::CBuildingLists *CC_THISCALL S4R_CBuildingLists_Construct(game::buildings::CBuildingLists *self); /* 0x423E30 (ret 0; returns this) */
 
 #endif

@@ -52,7 +52,9 @@ using io::S4R_FileExists;
 
 #define REGISTRY_ROOT "SOFTWARE\\BlueByte\\Settlers4\\"
 
-/* 0x4e3eb0 */
+/* 0x4e3eb0: the body of the destructor: vtable CExtraCD, Reset (0x4e3f30), vtable IExtraCD. The original keeps its
+ * SEH frame (handler 0x5b90d8, not read) around the body. The body has no try block and its only call (Reset) frees a
+ * block and clears two flags, so the rebuilt destructor needs no unwind action of its own. */
 CExtraCD::~CExtraCD() { CExtraCD::Reset(); }
 
 /* 0x4e3e90 (slot 0; thiscall, one stack argument; ret 4): the body is the non-virtual call of 0x4e3eb0, then game_delete
@@ -184,6 +186,9 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
 /* Entry points for the hooks on the original member functions (qualified calls, no virtual dispatch) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
 void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
+
+/* 0x4e3eb0 (thiscall, no arguments; ret): thunk to the destructor body */
+void CC_THISCALL S4R_ExtraCD_Destructor(addons::CExtraCD *self) { self->CExtraCD::~CExtraCD(); }
 
 /* 0x4e3e90: thunk to CExtraCD::DeletingDestructor */
 void *CC_THISCALL S4R_ExtraCD_DeletingDestructor(addons::CExtraCD *self, uint8_t flags)

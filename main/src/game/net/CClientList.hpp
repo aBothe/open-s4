@@ -47,6 +47,18 @@ struct CClientList {
     /* 0x572E20 (thiscall, no arguments; ret 0; returns this): the constructor body. The listing stores byte 3 of the saved ecx
        (the high byte of this) at +4, it reads no argument; then the three pointers are zeroed and the vtable 0x603C74 is stored. */
     CClientList *Construct();
+
+    /* 0x5730C0 (thiscall, one argument: the address; ret 4; returns al): true when a client of the list has this address.
+       The original copy-constructs each client into a temporary CClient and compares its address field; the copy has no
+       effect outside its own frame, so the rebuild compares the client's address directly. */
+    bool ContainsAddress(unsigned addr) const;
+    /* 0x573160 (thiscall, one argument: the address; ret 4; returns eax): the index of the first client with this address,
+       or -1 (0xFFFFFFFF) when none has it. Same loop and temporary as ContainsAddress. */
+    int32_t IndexOfAddress(unsigned addr) const;
+    /* 0x573200 (thiscall, two stack arguments: the address and a flag byte; ret 8): stores the flag byte at +4 (the byte
+       AllFlagged reads) of the first client with this address. The name is a guess: the byte is written and nothing else
+       is named yet. Nothing is stored when no client has the address. */
+    void SetFlagByAddress(unsigned addr, uint8_t flag);
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -68,5 +80,8 @@ unsigned CC_THISCALL S4R_CClientList_AddressAt(const game::net::CClientList *sel
 int32_t CC_THISCALL S4R_CClientList_Count(const game::net::CClientList *self); /* 0x572EB0 (ret 0) */
 game::net::CClientList *CC_THISCALL S4R_CClientList_Construct(game::net::CClientList *self); /* 0x572E20 (ret 0; returns this) */
 void CC_CDECL S4R_CClientList_CopyOne(game::net::CClient *dst, const game::net::CClient *src); /* 0x5735D0 (cdecl; ret 0) */
+bool CC_THISCALL S4R_CClientList_ContainsAddress(const game::net::CClientList *self, unsigned addr); /* 0x5730C0 (ret 4) */
+int32_t CC_THISCALL S4R_CClientList_IndexOfAddress(const game::net::CClientList *self, unsigned addr); /* 0x573160 (ret 4) */
+void CC_THISCALL S4R_CClientList_SetFlagByAddress(game::net::CClientList *self, unsigned addr, uint8_t flag); /* 0x573200 (ret 8) */
 
 #endif

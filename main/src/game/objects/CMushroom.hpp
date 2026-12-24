@@ -25,7 +25,7 @@ public:
 
     /* 0x4114D0 (thiscall, four arguments: the record, the id, x, y; ret 0x10; returns this): the mushroom's constructor. The
        interface's constructor (CDecoObject::InterfaceConstruct), the vtable 0x5C2910, flag48 = 1, flag49 = 3, byte24 and byte4A
-       from the record (+0x24, +0x4A), the sequence job word26 = GfxSeqJob5(word0C) + flag49. The original's exception frame that
+       from the record (+0x24, +0x4A), the sequence job word26 = GfxObjectFirstJob(word0C) + flag49. The original's exception frame that
        only restores the chain is not reproduced. */
     CMushroom *Construct(const uint8_t *record, int id, int x, int y);
     /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */

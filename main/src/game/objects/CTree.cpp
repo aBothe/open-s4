@@ -2,13 +2,14 @@
  * @file CTree.cpp
  * @brief CTree (namespace game::simulation)
  * @details
- *   CTree, partly rebuilt: the class word 0x412C30, the scalar deleting destructor 0x412C40 and the destructor helper 0x412C60. The constructor 0x412C70, load 0x412D00 (EH frames) and save 0x412DC0 stay original.
+ *   CTree, partly rebuilt: the class word 0x412C30, the scalar deleting destructor 0x412C40 and the destructor helper 0x412C60. The constructor 0x412C70 (Construct, not yet tested in game), load 0x412D00 (EH frame) and save 0x412DC0 stay original.
  */
 
 /*
  * game/objects/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).
  */
+#include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/objects/CTree.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -38,6 +39,26 @@ void CTree::Destruct()
     reinterpret_cast<CDecoObject *>(this)->DestructInterface();
 }
 
+/* 0x412C70 (thiscall, four arguments: the source object, the new id, x, y; ret 0x10): the constructor of a tree. See CTree.hpp.
+   The frame has one unwind action: after the interface constructor it destructs that base. */
+CTree *CTree::Construct(const CDecoObject *source, int id, int x, int y)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
+    msvc6::UnwindGuard base([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1C10 */
+    vtbl = TREE_VTBL;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    deco->flag49 = 3;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
+    deco->word26 = (uint16_t)(job + deco->flag49);
+    deco->byte4A = source->byte4A;
+    deco->byte24 = source->byte24;
+    deco->flag48 = 1;
+    base.Dismiss();
+    return this;
+}
+
 /* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CTree *CTree::ScalarDeleting(unsigned flags)
 {
@@ -52,6 +73,10 @@ CTree *CTree::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self) { return self->ClassWord(); }
 game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self) { self->Destruct(); }
+game::simulation::CTree *CC_THISCALL S4R_CTree_Construct(game::simulation::CTree *self, const game::simulation::CDecoObject *source, int id, int x, int y)
+{
+    return self->Construct(source, id, x, y);
+}
 
 /* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): the constant 22 */
 int32_t game::simulation::CTree::ReturnTwentyTwo()
@@ -118,7 +143,7 @@ void game::simulation::CTree::AdvanceStage(int32_t unused)
     const uint32_t sequence = this->type;
     deco->flag49 = (uint8_t)(deco->flag49 + 1);
     deco->byte24 = 0;
-    const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)sequence);
+    const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)sequence);
     deco->word26 = (uint16_t)(job + deco->flag49);
     const uint32_t frame = (job + deco->flag49) & 0xFFFF;
     deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), frame);
@@ -186,7 +211,7 @@ void game::simulation::CTree::LogicUpdate()
             Counter4C(this) = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
             deco->flag49 = next;
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + next);
             if (next == 3) {
                 /* the cell's level byte becomes 0x71 (x plus y times the map size), then the cell marks */
@@ -202,7 +227,7 @@ void game::simulation::CTree::LogicUpdate()
         deco->flag49 = next;
         Counter4C(this) = 0;
         deco->byte24 = 0;
-        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
         deco->word26 = (uint16_t)(job + next);
         deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
         if (FogCellTest(pos.X(), pos.Y()))
@@ -215,7 +240,7 @@ void game::simulation::CTree::LogicUpdate()
             Counter4C(this) = 0;
             deco->byte24 = 0;
             deco->flag49 = next;
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->byte4A = 1;
             deco->word26 = (uint16_t)(job + next);
         }

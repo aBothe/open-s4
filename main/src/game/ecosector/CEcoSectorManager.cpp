@@ -2,13 +2,15 @@
  * @file CEcoSectorManager.cpp
  * @brief CEcoSectorManager, CMapObject
  * @details
- *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Original: the constructor and destructor (0x49FD20, 0x49FDF0), AddSector 0x4A0C80, and 0x4A0530. InheritSplitSector (0x4A0D70) and FindNearestPile (0x4A1BA0) are rebuilt too
+ *   CEcoSectorManager (CEcoSectorManager.hpp, the registry at 0x779890): every 32nd tick it brings, per player, the vector of settler ids to the wanted size (Update 0x49FEE0, Step 0x4A1190, Value 0x4A1620). Also rebuilt: the slots (SetSlot 0x4A0080, ClearSlot 0x4A00C0, RemoveSector 0x4A0D10 and its forward 0x4A0C70, Reset 0x49FE50), the ids (Count 0x49FF70, CountTakenIn 0x49FFA0, RemoveId 0x4A16C0), the bases (0x49FF10, 0x4A1600), the slot searches (0x4A1F60, 0x4A1FA0, 0x4A1F30, 0x4A09D0, 0x4A09C0) and the absorb of a loser sector (AbsorbSector 0x4A0F30). Also rebuilt: the destructor body (DestructBody 0x49FDF0). Original: the constructor (0x49FD20), AddSector 0x4A0C80, and 0x4A0530. InheritSplitSector (0x4A0D70) and FindNearestPile (0x4A1BA0) are rebuilt too
  */
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
+#include "msvc6_ehvec.h"
+#include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
@@ -437,6 +439,25 @@ void CEcoSectorManager::Reset()
         ids[k].last = ids[k].first;
 }
 
+/* 0x49FDF0 (thiscall, no arguments; plain ret): the destructor body. The original's frame has one unwind action (state 0 -> -1,
+   at 0x5B6050): push 0x41E3C0, push 9, push 0x10, the base ids, call 0x5B0286. The normal path is the same destruction after
+   Reset (state -1 at the call). Reset throws only through its CEcoSector destructors, so the guard runs the ids destruction
+   when the throw passes, and it is dismissed before the normal call so that the ids are destroyed once. */
+void CEcoSectorManager::DestructBody()
+{
+    msvc6::UnwindGuard destroyIds([this] { DestroyIds(); });
+    Reset();
+    destroyIds.Dismiss();
+    DestroyIds();
+}
+
+/* the ids destruction: 0x5B0286 (stdcall: base, element size 0x10, count 9, destructor 0x41E3C0) destroys each vector,
+   last element first; 0x41E3C0 (thiscall, no arguments) frees the vector's block through operator delete (0x5AFEF6) and zeroes it */
+void CEcoSectorManager::DestroyIds()
+{
+    msvc6::EhVectorDestructorIterator(ids, sizeof(SUShortVector), 9, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x0041E3C0u));
+}
+
 /* 0x49FFA0 (ret 4): the settlers of the sector's owner (ids[owner]) that stand in the sector `sector`: each id's
    object (NULL unless its type byte at +0xA is 1), its cell (0x472930) and the sector of that cell (the ecoSector of
    the TileRecord of slotIndexTable[cell]). An invalid id gives NULL, and the cell call dereferences it
@@ -768,6 +789,7 @@ void CC_THISCALL S4R_CEcoSectorManager_SetFlag0(CEcoSectorManager *self, int a, 
 void CC_THISCALL S4R_CEcoSectorManager_CallEachSlot(CEcoSectorManager *self) { self->CallEachSlot(); }
 void CC_THISCALL S4R_CEcoSectorManager_RemoveSector(CEcoSectorManager *self, int index) { self->RemoveSector(index); }
 void CC_THISCALL S4R_CEcoSectorManager_Reset(CEcoSectorManager *self) { self->Reset(); }
+void CC_THISCALL S4R_CEcoSectorManager_DestructBody(CEcoSectorManager *self) { self->DestructBody(); }
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(CEcoSectorManager *self, int sector) { return self->CountTakenIn(sector); }
 void CC_THISCALL S4R_CEcoSectorManager_RemoveId(CEcoSectorManager *self, int owner, unsigned id) { self->RemoveId(owner, id); }
 

@@ -4,6 +4,7 @@
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x411E20, Tick).
    Also rebuilt and hooked: the debug dump of slot 1 (0x411CA0, Dump).
+   Also rebuilt (not yet tested in game): the constructor 0x411B20 (Construct, grown from a source deco object).
    Not rebuilt (still original): the load 0x411BD0 (EH frame, stream operators) and the remaining slots. The layout is the decorative layout of CDecoObject, so the destructor helper
    reuses CDecoObject's body by a cast (the same as CTree). */
 #ifndef S4R_CPLANT_HPP
@@ -14,6 +15,8 @@
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
+
+class CDecoObject;
 
 class CPlant : public ObjectBase {
 public:
@@ -37,9 +40,14 @@ public:
     uint8_t ReturnByte4B();
     /* 0x411BC0 (thiscall, no arguments; ret 0): sets the vtable to CPlant's and runs the decorative interface's destructor */
     void Destruct();
+    /* 0x411B20 (thiscall, four arguments: the source deco object, the new id, x, y; ret 0x10): the constructor of a plant that grows
+       out of a source object (CDecoObjects::UpdateCell calls it by address). The interface constructor (0x40D770) takes the source
+       as its record; then bit 0x02000000 of the flags, the vtable, flag49 = 3, word26 = the sequence job of word0C plus 3, and the
+       source's byte4A, byte24 and byte4B; flag48 = 1 and word4C = 0. Returns this.  */
+    CPlant *Construct(const CDecoObject *source, int id, int x, int y);
 
     /* 0x411FF0 (thiscall, one argument: the step, a byte; ret 4; void): virtual slot 9. Adds the step to the decorative flag49,
-       clears bit 0x02000000 of field14 and byte24, sets word26 to the sequence job's frame (S4R_GfxSeqJob5 of word0C) plus flag49,
+       clears bit 0x02000000 of field14 and byte24, sets word26 to the sequence job's frame (S4R_GfxObjectFirstJob of word0C) plus flag49,
        stores the byte the object-frames call returns at byte4A, zeroes the dword at +0x4C and registers for the logic update
        (bit 0x1F). The name is a guess. */
     void AdvanceFrames(uint8_t step);
@@ -68,6 +76,7 @@ int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t
 void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t unused); /* 0x412060 */
 int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_Construct(game::simulation::CPlant *self, const game::simulation::CDecoObject *source, int id, int x, int y); /* 0x411B20 */
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step); /* 0x411FF0 */
 game::simulation::DrawRecord *CC_THISCALL S4R_CPlant_StepAndDraw(game::simulation::CPlant *self); /* 0x411E20 */
 void CC_THISCALL S4R_CPlant_LogicUpdate(game::simulation::CPlant *self); /* 0x411EA0 */

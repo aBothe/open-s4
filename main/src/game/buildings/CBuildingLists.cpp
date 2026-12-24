@@ -19,6 +19,7 @@
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
 #include "s4.h"
+#include "UnwindGuard.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -71,6 +72,20 @@ void CBuildingLists::Clear()
     __builtin_memset(manakopterHalls, 0, sizeof(manakopterHalls));
     __builtin_memset(manakopterHallCount, 0, sizeof(manakopterHallCount));
     __builtin_memset(manakopterHallTime, 0, sizeof(manakopterHallTime));
+}
+
+/* 0x423E30 (thiscall, no arguments; ret 0; returns this): the constructor. Its frame: state -1 during the pool init (0x588820,
+   nothing to unwind when it throws), state 0 during Clear, whose one unwind action is the pool's ReleaseChunks (0x588870,
+   the object as this). The guard is armed only in that state; it is dismissed when Clear returns. flag2ECC is zeroed last. */
+CBuildingLists *CBuildingLists::Construct()
+{
+    pool.Init(0x68, 0x20, 0);
+    msvc6::UnwindGuard releaseChunks([this] { pool.ReleaseChunks(); });
+    buildingCount = 0;
+    Clear();
+    releaseChunks.Dismiss();
+    flag2ECC = 0;
+    return this;
 }
 
 namespace {
@@ -269,6 +284,12 @@ void CC_THISCALL S4R_CBuildingLists_Clear(CBuildingLists *self)
     self->Clear();
     /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x423E30 (thiscall, no arguments; ret 0; returns this) */
+CBuildingLists *CC_THISCALL S4R_CBuildingLists_Construct(CBuildingLists *self)
+{
+    return self->Construct();
 }
 
 bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(CBuildingLists *self, int packed, int player) { return self->HasManakopterHallWithin(packed, player); }

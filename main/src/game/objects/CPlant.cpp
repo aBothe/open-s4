@@ -10,6 +10,7 @@
  * game/objects/CPlant.cpp - the class word (0x411AF0), the scalar deleting destructor (0x411B00) and the destructor helper (0x411BC0)
  * of CPlant (CPlant.hpp).
  */
+#include "UnwindGuard.hpp"
 #include "s4.h"
 #include "game/objects/CPlant.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -37,6 +38,30 @@ void CPlant::Destruct()
     reinterpret_cast<CDecoObject *>(this)->DestructInterface();
 }
 
+/* 0x411B20 (thiscall, four arguments: the source object, the new id, x, y; ret 0x10): the constructor of a grown plant.
+   The source is the interface constructor's record (0x40D770). The order of the stores is the original's: the flags, the
+   vtable, flag49, the word26 (the job of word0C plus flag49, from 0x586030), the bytes copied from the source, flag48. The
+   frame has one unwind action: after the interface constructor it destructs that base. */
+CPlant *CPlant::Construct(const CDecoObject *source, int id, int x, int y)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceConstruct(reinterpret_cast<const uint8_t *>(source), id, x, y);
+    msvc6::UnwindGuard base([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1AF0 */
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+    AddFlag(ObjectFlags::Bit25);
+    vtbl = PLANT_VTBL;
+    deco->flag49 = 3;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
+    deco->word26 = (uint16_t)(job + deco->flag49);
+    deco->byte4A = source->byte4A;
+    deco->byte24 = source->byte24;
+    deco->flag48 = 1;
+    deco->byte4B = source->byte4B;
+    base.Dismiss();
+    return this;
+}
+
 /* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
 CPlant *CPlant::ScalarDeleting(unsigned flags)
 {
@@ -55,7 +80,7 @@ void CPlant::AdvanceFrames(uint8_t step)
     this->RemoveFlag(ObjectFlags::Bit25);
     deco->byte24 = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    const uint32_t job = S4R_GfxSeqJob5(gfx, this->type);
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, this->type);
     const uint16_t frame = (uint16_t)(job + deco->flag49);
     deco->word26 = frame;
     gfx = resources::CGfxManager::Current();
@@ -69,6 +94,10 @@ void CPlant::AdvanceFrames(uint8_t step)
 int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self) { return self->ClassWord(); }
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self) { self->Destruct(); }
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_Construct(game::simulation::CPlant *self, const game::simulation::CDecoObject *source, int id, int x, int y)
+{
+    return self->Construct(source, id, x, y);
+}
 
 void CC_THISCALL S4R_CPlant_AdvanceFrames(game::simulation::CPlant *self, uint8_t step)
 {
@@ -155,7 +184,7 @@ void game::simulation::CPlant::LogicUpdate()
             Counter4C(this) = 0;
             const uint8_t next = static_cast<uint8_t>(state + 1);
             deco->flag49 = next;
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + next);
             if (next == 3) {
                 AddFlag(ObjectFlags::Bit25);

@@ -128,7 +128,7 @@ void game::simulation::CHive::RollSequence(int32_t unused)
     deco->flag49 = first ? 1 : 0;
     deco->byte24 = 0;
     resources::CGfxManager *gfx = resources::CGfxManager::Current();
-    uint32_t value = S4R_GfxSeqJob5(gfx, (int)type);
+    uint32_t value = S4R_GfxObjectFirstJob(gfx, (int)type);
     if (!first)
         value += 1;
     deco->word26 = (uint16_t)value;
@@ -177,7 +177,7 @@ void game::simulation::CHive::LogicUpdate()
         if (AddCounter4C(this, static_cast<uint32_t>(step)) >= 0x14) {
             Counter4C(this) = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)job;
             deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)job);
         }
@@ -193,7 +193,7 @@ void game::simulation::CHive::LogicUpdate()
             Counter4C(this) = 0;
             deco->byte24 = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + 1);
             deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 1));
             AddFlag(ObjectFlags::Bit25);
@@ -206,7 +206,7 @@ void game::simulation::CHive::LogicUpdate()
             RemoveFlag(ObjectFlags::Bit25);
             deco->flag49 = static_cast<uint8_t>(state + 1);
             deco->byte24 = 0;
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + 2);
             deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 2));
         }
@@ -217,7 +217,7 @@ void game::simulation::CHive::LogicUpdate()
             Counter4C(this) = 0;
             deco->byte24 = 0;
             deco->flag49 = static_cast<uint8_t>(state + 1);
-            const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+            const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
             deco->word26 = (uint16_t)(job + 3);
             deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), (uint16_t)(job + 3));
         }

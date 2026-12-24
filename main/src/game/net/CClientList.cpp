@@ -268,3 +268,65 @@ int32_t CC_THISCALL S4R_CClientList_Count(const CClientList *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x5730C0 (thiscall, one argument: the address; ret 4; returns al): true when a client has this address. The listing walks
+   the clients from first to last (a null first gives false), copy-constructs each one into a local CClient (0x572CE0) and
+   compares its address (0x572D80), then destroys the local (0x572D70: the vtable only). The copy has no effect outside its
+   frame and nothing in the loop throws, so the unwind action (state 0: the local's destructor) has nothing to free here. */
+bool CClientList::ContainsAddress(unsigned addr) const
+{
+    if (first == nullptr)
+        return false;
+    for (const CClient *c = first; c != last; c++)
+        if (c->address == addr)
+            return true;
+    return false;
+}
+
+bool CC_THISCALL S4R_CClientList_ContainsAddress(const CClientList *self, unsigned addr)
+{
+    const bool result = self->ContainsAddress(addr);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x573160 (thiscall, one argument: the address; ret 4; returns eax): the index of the first client with this address, or
+   -1 when there is none. The same loop and local copy as ContainsAddress (0x5730C0). */
+int32_t CClientList::IndexOfAddress(unsigned addr) const
+{
+    if (first == nullptr)
+        return -1;
+    int32_t index = 0;
+    for (const CClient *c = first; c != last; c++, index++)
+        if (c->address == addr)
+            return index;
+    return -1;
+}
+
+int32_t CC_THISCALL S4R_CClientList_IndexOfAddress(const CClientList *self, unsigned addr)
+{
+    const int32_t result = self->IndexOfAddress(addr);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x573200 (thiscall, two stack arguments: the address and the flag byte; ret 8): the first client with this address gets the
+   flag byte at +4. The loop, the local copy and its destructor are the same as in ContainsAddress; nothing is written when no
+   client matches. The flag is the byte AllFlagged (0x5732B0) reads. */
+void CClientList::SetFlagByAddress(unsigned addr, uint8_t flag)
+{
+    if (first == nullptr)
+        return;
+    for (CClient *c = first; c != last; c++) {
+        if (c->MatchesAddress(addr)) {
+            c->b04 = flag;
+            return;
+        }
+    }
+}
+
+void CC_THISCALL S4R_CClientList_SetFlagByAddress(CClientList *self, unsigned addr, uint8_t flag)
+{
+    self->SetFlagByAddress(addr, flag);
+    S4R_NO_TAIL_JUMP();
+}

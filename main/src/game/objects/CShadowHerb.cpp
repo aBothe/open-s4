@@ -117,7 +117,7 @@ void game::simulation::CShadowHerb::LogicUpdate()
         deco->byte24 = 0;
         const uint8_t next = static_cast<uint8_t>(state + 1);
         deco->flag49 = next;
-        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
         deco->word26 = (uint16_t)(job + next);
         deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
         RegisterForLogicUpdate(1);
@@ -138,7 +138,7 @@ void game::simulation::CShadowHerb::LogicUpdate()
         deco->byte24 = 0;
         const uint8_t next = static_cast<uint8_t>(state + 1);
         deco->flag49 = next;
-        const uint32_t job = S4R_GfxSeqJob5(resources::CGfxManager::Current(), (int)type);
+        const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), (int)type);
         deco->word26 = (uint16_t)(job + next - 1);
         deco->byte4A = (uint8_t)S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26);
         CallFinderSlot3(pos.X(), pos.Y());
