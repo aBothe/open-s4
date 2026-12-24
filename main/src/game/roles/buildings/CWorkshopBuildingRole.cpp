@@ -1,6 +1,7 @@
 /* CWorkshopBuildingRole.cpp - CWorkshopBuildingRole (CWorkshopBuildingRole.hpp): 0x442980 (slot 2, the scalar deleting
    destructor), 0x4429A0 (its body), 0x442950 (slot 0), 0x442960 (slot 10), 0x443100 (slot 17), 0x442970 (slot 23),
-   0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder).
+   0x442940 (slot 28), 0x442B40 (slot 1, the dump), 0x443630 (slot 5), 0x443370 (AdjustField194), 0x4439C0 (ReleaseHolder),
+   0x4428D0 (the constructor, Construct) and 0x442D40 (ResetState, also used by slot 6).
    Not rebuilt: see the header. */
 #include "game/objects/CBuilding.hpp"
 #include "util/PointAcceptedForKind.hpp"
@@ -10,6 +11,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CWorkshopBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -238,6 +240,33 @@ game::roles::IBuildingRole *CWorkshopBuildingRole::ScalarDeleting(unsigned flags
     if (flags & 1)
         CALL_OPERATOR_DELETE((void *)this);
     return this;
+}
+
+/* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. See the header. The original's SEH frame has
+   states -1 (base constructor), 0 and 1; nothing after the base constructor can throw, so no unwind action is kept. */
+CWorkshopBuildingRole *CWorkshopBuildingRole::Construct()
+{
+    S4R_RoleBaseConstruct428D10(this);
+    idsAllocator = 0; /* the original stores an uninitialized stack byte here; the allocator byte is not read (see the header) */
+    ids = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    vtable = reinterpret_cast<void *>(0x005C64F4);
+    ResetState();
+    return this;
+}
+
+/* 0x442D40 (thiscall, no arguments; ret 0): the reset of the state, see the header. The id copy loop of the original
+   copies from the end to the end (nothing), then the end becomes the begin. */
+void CWorkshopBuildingRole::ResetState()
+{
+    field17C = 0;
+    field17D = 0;
+    field17E = 0;
+    field180 = 0;
+    idsEnd = ids;
+    for (uint8_t &b : field194)
+        b = 0;
 }
 
 /* 0x442950 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -534,13 +563,7 @@ CC_THISCALL uint8_t S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buil
 void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::ObjectBase *obj)
 {
     RoleBaseInit(this, obj);
-    field17C = 0;
-    field17D = 0;
-    field17E = 0;
-    field180 = 0;
-    idsEnd = ids;
-    for (uint8_t &b : field194)
-        b = 0;
+    ResetState();
     active = 1;
 
     const uint8_t *tbl = reinterpret_cast<const uint8_t *>(tableEntry);
@@ -565,7 +588,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot6(game::simulation::Obje
         GivePileToOwner(pile, ownerId);
         if (item[0x41] == 1)
             pile->RemoveFlag(game::simulation::ObjectFlags::Visible);
-        InsertOneWord(&pad184, idsEnd, id);
+        InsertOneWord(&idsAllocator, idsEnd, id); /* the vector starts at +0x184 (its allocator byte), as in the original */
     }
 
     obj->RegisterForLogicUpdate(2);
@@ -612,6 +635,19 @@ CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CW
 CC_THISCALL void S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL game::roles::buildings::CWorkshopBuildingRole *S4R_CWorkshopBuildingRole_Construct(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    game::roles::buildings::CWorkshopBuildingRole *r = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+CC_THISCALL void S4R_CWorkshopBuildingRole_ResetState(game::roles::buildings::CWorkshopBuildingRole *self)
+{
+    self->ResetState();
     S4R_NO_TAIL_JUMP();
 }
 

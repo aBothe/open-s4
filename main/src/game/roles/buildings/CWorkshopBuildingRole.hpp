@@ -1,7 +1,8 @@
 /* game/roles/buildings/CWorkshopBuildingRole.hpp - the workshop's building role (RTTI CWorkshopBuildingRole, vtable 0x5C64F4),
    derived from IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code; its size is not
    confirmed (the fields used by the original reach +0x194).
-   Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
+   Rebuilt here: the constructor (0x4428D0, see Construct), the reset of the state (0x442D40, see ResetState), the scalar
+   deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
    slot 17, slot 23 and slot 28 (kind).
    Also rebuilt: the dump (slot 1, 0x442B40), slot 5 (0x443630), slot 7 (0x442CB0, SetTableEntry), slots 13 to 16 (the id walks), slot 11 (0x443950, the id release), and slot 18 (0x4438F0). Also rebuilt: slot 22 (0x443BA0, the production event; its EH frame is not reproduced). Also rebuilt: slot 3 (0x443110, the state machine, see Step). Also rebuilt: slot 19 (0x442F40,
    the state and the x87 placement; its EH frame is not reproduced). Still original: slot 8 and the shared slots of the interface.
@@ -32,6 +33,19 @@ namespace buildings {
 class CWorkshopBuildingRole : public IBuildingRole {
 public:
     static int &GlobalTypeId() { return GAME_VAR(int, 0x00629474); } /* the role's type id (slot 0) */
+
+    /* 0x4428D0 (thiscall, no arguments; ret 0; returns this): the constructor. Runs the base constructor (0x428D10, rebuilt as
+       S4R_RoleBaseConstruct428D10), stores the allocator byte of the id vector at +0x184 (the original stores the high byte of an
+       uninitialized stack dword there; the byte is not read, so this port stores 0), zeroes the id vector (+0x188, +0x18C, +0x190),
+       stores the vptr 0x5C64F4 and calls ResetState (0x442D40). The original's SEH frame is not reproduced: after the base
+       constructor nothing in the body can throw (ResetState only writes memory), so there is no unwind action to run. */
+    CWorkshopBuildingRole *Construct();
+
+    /* 0x442D40 (thiscall, no arguments; ret 0): the reset of the state. The id vector is emptied (end = begin, nothing freed; the
+       copy loop of the original runs over an empty range), and byte +0x17C, byte +0x17D, word +0x17E and dword +0x180 are zeroed,
+       as are the five bytes of field194. Called by Construct and by Slot6 (0x442DB0). */
+    void ResetState();
+
     /* 0x442B40 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
        then " 1 ", the byte +0x17D, the byte +0x17C (ints), the word +0x17E, the dword +0x180 (unsigned), the id vector (begin +0x188,
        end +0x18C; its count is unsigned, (end - begin) / 2, 0 for a null begin, then its values), " 5 " and the five bytes at
@@ -157,7 +171,9 @@ public:
     uint8_t   field17D;     /* +0x17D: a byte, printed by the dump (int) */
     uint16_t  field17E;     /* +0x17E: a word, printed by the dump */
     int32_t   field180;     /* +0x180: printed by the dump (unsigned) */
-    char      pad184[0x188 - 0x184];
+    uint8_t   idsAllocator; /* +0x184: the id vector is a msvc6::Vector<uint16_t> at +0x184 (see msvc6_vector.h): this byte is its
+                               allocator object (not read); the vector's first, last and end are the three pointers below */
+    char      pad185[0x188 - 0x185];
     uint16_t *ids;          /* +0x188: the vector of object ids, begin */
     uint16_t *idsEnd;       /* +0x18C: the vector of object ids, end */
     uint16_t *idsCap;       /* +0x190: the vector of object ids, capacity */
@@ -168,6 +184,7 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CWorkshopBuildingRole, tableEntry) == 0x178, "tableEntry");
+static_assert(offsetof(CWorkshopBuildingRole, idsAllocator) == 0x184, "idsAllocator");
 static_assert(offsetof(CWorkshopBuildingRole, field17C) == 0x17C, "field17C");
 static_assert(offsetof(CWorkshopBuildingRole, field17E) == 0x17E, "field17E");
 static_assert(offsetof(CWorkshopBuildingRole, field180) == 0x180, "field180");
@@ -183,6 +200,8 @@ static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 uint32_t CC_THISCALL S4R_CWorkshopBuildingRole_FillVehicleBarInfo(game::roles::buildings::CWorkshopBuildingRole *self, game::info::CAddVehicleBarInfo *info, uint8_t flag); /* 0x443A40 (ret 8) */
+game::roles::buildings::CWorkshopBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_Construct(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x4428D0 (ret 0) */
+void CC_THISCALL S4R_CWorkshopBuildingRole_ResetState(game::roles::buildings::CWorkshopBuildingRole *self); /* 0x442D40 (ret 0) */
 void CC_THISCALL S4R_CWorkshopBuildingRole_Dump(game::roles::buildings::CWorkshopBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting(game::roles::buildings::CWorkshopBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);

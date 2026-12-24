@@ -36,6 +36,8 @@
 #include "io/CFileSystem.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6_crt.h"
+#include "UnwindGuard.hpp"
+#include "msvc6_string.h"
 
 using io::CFileSystem;
 
@@ -428,4 +430,36 @@ bool CC_THISCALL S4R_CConfigManager_LoadFile(CConfigManager *self, const char *p
     bool ok = self->LoadFileImpl(path, section);
     S4R_NO_TAIL_JUMP();
     return ok;
+}
+
+/* 0x597EF0: a temporary std::string of the name, the map's lower bound (0x59A840: thiscall on the map, the result through
+   the first argument, ret 8), then std::operator<(const string &, const string &) to tell an equal key from a greater one.
+   The temporary is destroyed before the node is read; it is the frame's only unwind action. */
+int32_t config::CConfigManager::LookupValue(const char *name)
+{
+    static_assert(sizeof(ValueNode) == 0x24 && offsetof(ValueNode, value) == 0x1C, "map node");
+    if (name == nullptr || name[0] == '\0')
+        return -1;
+
+    ValueNode *const head = reinterpret_cast<ValueNode *>(sections.head);
+    ValueNode *found = head;
+    {
+        msvc6::MsvcString key;
+        key.Init(name);
+        msvc6::UnwindGuard destroy([&key] { key.Free(); });
+
+        ValueNode *bound = nullptr;
+        ((void (CC_THISCALL *)(void *, ValueNode **, const msvc6::MsvcString *))0x0059A840)(&sections, &bound, &key);
+        const auto less = reinterpret_cast<bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *)>(IAT_PTR(0x005C1518));
+        if (bound != head && !less(&key, &bound->key))
+            found = bound;
+    }
+    return found != head ? found->value : -1;
+}
+
+int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self, const char *name)
+{
+    const int32_t value = self->LookupValue(name);
+    S4R_NO_TAIL_JUMP();
+    return value;
 }

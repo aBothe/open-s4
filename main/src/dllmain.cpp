@@ -3574,6 +3574,8 @@ static const hooks::Hook kHooks[] = {
     {0x004374E0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CResidenceBuildingRole_Dump, "CResidenceBuildingRole::Dump (vtable slot 1; 0x4374E0)"},
     {0x0043A020, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CStorageBuildingRole_Dump, "CStorageBuildingRole::Dump (vtable slot 1; 0x43A020)"},
     {0x00443630, {0x81, 0xEC, 0xD0, 0x02, 0x00}, (void *)S4R_CWorkshopBuildingRole_StepAndDraw, "CWorkshopBuildingRole::StepAndDraw (slot 5; 0x443630)"},
+    {0x004428D0, {0x6A, 0xFF, 0x68, 0xF6, 0x30}, (void *)S4R_CWorkshopBuildingRole_Construct, "CWorkshopBuildingRole::Construct (0x4428D0; thiscall; no args; ret 0; returns this)"},
+    {0x00442D40, {0x51, 0x33, 0xC0, 0x56, 0x88}, (void *)S4R_CWorkshopBuildingRole_ResetState, "CWorkshopBuildingRole::ResetState (0x442D40; thiscall; no args; ret 0)"},
     {0x00442B40, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CWorkshopBuildingRole_Dump, "CWorkshopBuildingRole::Dump (vtable slot 1; 0x442B40)"},
     {0x0041E720, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero13, "CBigTempleRole::ReturnZero13"},
     {0x0041E730, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CBigTempleRole_ReturnZero14, "CBigTempleRole::ReturnZero14"},
@@ -3976,6 +3978,7 @@ static const hooks::Hook kHooks[] = {
     {0x00599CA0, {0xC7, 0x01, 0xAC, 0x4E, 0x60}, (void *)S4R_CConfigManager_SetVtableOnly, "config::CConfigManager::SetVtableOnly (0x599CA0; base-part store of 0x604EAC)"},
     {0x005963C0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CConfigManager_DeletingDtor, "CConfigManager::DeletingDtor (slot 0 of 0x604EF0; 0x5963C0)"},
     {0x005966F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CConfigManager_LoadFile, "CConfigManager::LoadFile (slot 16 of 0x604EF0; 0x5966F0)"},
+    {0x00597EF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CConfigManager_LookupValue, "CConfigManager::LookupValue (slot 8 of 0x604EF0; 0x597EF0)"},
     {0x004F75A0, {0xC7, 0x01, 0xBC, 0x53, 0x5F}, (void *)S4R_CEcoManager_SetVtableOnly, "game::ecosector::CEcoManager::SetVtableOnly (0x4F75A0; IAIEcoManager base part)"},
     {0x00487B40, {0xC7, 0x01, 0x34, 0x66, 0x5D}, (void *)S4R_IScriptFile_SetVtableOnly, "game::script::IScriptFile::SetVtableOnly (0x487B40)"},
     {0x00403AD0, {0xC7, 0x01, 0x48, 0x1B, 0x5C}, (void *)S4R_CFile_SetVtableOnly, "io::CFile::SetVtableOnly (0x403AD0; IFile base part)"},
@@ -5524,6 +5527,7 @@ static const hooks::Hook kHooks[] = {
     {0x004BAF60, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CStatisticArchive_ArchiveKindCounts, "game::statistics::CStatisticArchive::ArchiveKindCounts (0x4BAF60; thiscall; ret 4)"},
     {0x00404780, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_CMapFile_ReleaseChunk, "io::CMapFile::ReleaseChunk (0x404780; thiscall; ret 8)"},
     {0x004F4ED0, {0x6A, 0xFF, 0x68, 0x88, 0x9D}, (void *)S4R_CTextManager_Construct, "resources::CTextManager::Construct (0x4F4ED0; thiscall; ret 4)"},
+    {0x004F5090, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CTextManager_ExtractStrings, "resources::CTextManager::ExtractStrings (0x004F5090; thiscall; ret 0xC)"},
     {0x004754A0, {0x6A, 0xFF, 0x68, 0x33, 0x48}, (void *)S4R_CMapObjectMgr_Destruct, "game::simulation::CMapObjectMgr::Destruct (0x4754A0; thiscall; ret 0)"},
     {0x00474150, {0x83, 0xEC, 0x24, 0x53, 0x55}, (void *)S4R_GoalTable_Destruct, "game::roles::GoalTable::Destruct (0x474150; thiscall; ret 0)"},
     {0x00561430, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_Redraw, "CGuiEventHandler::Redraw (0x561430)"},
@@ -6547,6 +6551,8 @@ static const hooks::Hook kHooks[] = {
     {0x0059BD10, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)io::archive::S4R_CLibraryArchive_CloseAll, "CLibraryArchive::CloseAll (0x59BD10; thiscall; no arguments)"},
     {0x0059D5F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_ClearTables, "CLibraryArchive::ClearTables (0x59D5F0; thiscall; no arguments)"},
     {0x0059CC20, {0x56, 0x57, 0x8B, 0xF9, 0x8B}, (void *)io::archive::S4R_CLibraryArchive_ReleaseNodeLists, "io::archive::CLibraryArchive::ReleaseNodeLists (0x59CC20)"},
+    {0x0059CCF0, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)io::archive::S4R_CLibraryArchive_WriteFileRecord, "io::archive::CLibraryArchive::WriteFileRecord (0x59CCF0)"},
+    {0x0059CE80, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_PackToHandle, "io::archive::CLibraryArchive::PackToHandle (0x59CE80)"},
     {0x0059F0B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_DupCString, "util::DupCString (0x59F0B0; cdecl)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])

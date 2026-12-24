@@ -22,6 +22,7 @@ namespace kernel32 {
 inline auto const &GetLastError = ImportSlot<uint32_t(CC_STDCALL*)(void)>(0x005C12E0);
 inline auto const &SetFilePointer = ImportSlot<uint32_t(CC_STDCALL*)(void*, int32_t, int32_t*, uint32_t)>(0x005C12E4);
 inline auto const &ReadFile = ImportSlot<int(CC_STDCALL*)(void*, void*, uint32_t, uint32_t*, void*)>(0x005C12E8);
+inline auto const &WriteFile = ImportSlot<int(CC_STDCALL*)(void*, const void*, uint32_t, uint32_t*, void*)>(0x005C12C8);
 inline auto const &GetFileSize = ImportSlot<uint32_t(CC_STDCALL*)(void*, uint32_t*)>(0x005C12EC);
 inline auto const &GlobalUnlock = ImportSlot<int32_t(CC_STDCALL*)(void*)>(0x005C12F0);
 inline auto const &GlobalLock = ImportSlot<void*(CC_STDCALL*)(void*)>(0x005C12F4);

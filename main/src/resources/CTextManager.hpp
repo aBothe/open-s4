@@ -23,6 +23,11 @@ public:
         reinterpret_cast<void (CC_THISCALL *)(CTextManager *, const char *, int)>(0x004F5250)(this, path, append);
     }
 
+    /* 0x4F5090 (thiscall, three arguments: the data, its length and the append flag; ret 0xC): splits the text dat data into
+       the table. Each record is an int length and that many bytes; a missing record gets an empty string unless append is set.
+       Returns false after a trace line for a bad argument, a wrong version, a short record or a count mismatch. */
+    bool ExtractStrings(const uint8_t *data, int32_t length, bool append);
+
     const void *vtbl;   /* +0x00: 0x5F4DA0 */
     uint32_t *table;    /* +0x04: the text table, allocated by Load */
 };
@@ -30,5 +35,6 @@ public:
 
 /* the hook entry (thiscall, ret 4) */
 resources::CTextManager *CC_THISCALL S4R_CTextManager_Construct(resources::CTextManager *self, int language); /* 0x4F4ED0 */
+bool CC_THISCALL S4R_CTextManager_ExtractStrings(resources::CTextManager *self, const uint8_t *data, int32_t length, bool append); /* 0x4F5090 */
 
 #endif

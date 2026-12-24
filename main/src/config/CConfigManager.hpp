@@ -2,6 +2,7 @@
 #ifndef S4R_CCONFIGMANAGER_HPP
 #define S4R_CCONFIGMANAGER_HPP
 
+#include "msvc6_string.h"
 #include "msvc6.h"
 #include "msvc6_map.h"
 #include "msvc6_list.h"
@@ -10,7 +11,8 @@
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
 namespace config {
 
-/* the element type of the configuration's map is not known yet: 0x10 bytes of content (a node is 0x24 bytes) */
+/* a node of the configuration's map as the tree code links it (a node is 0x24 bytes). Its element starts at +0xC, not at
+ * TreeNode's +0x10: see CConfigManager::ValueNode, which names it; only the links are used through this type */
 typedef msvc6::TreeNode<msvc6::Opaque<0x10>> ConfigMapNode;
 
 /* the shared nil node of the configuration's maps (CConfigManager.cpp): its address and its reference count are fixed */
@@ -21,6 +23,19 @@ struct ConfigMapNil {
 
 class CConfigManager {
 public:
+    /* a node of the `sections` map with its element, std::pair<const std::string, int>: the key at +0x0C (the lower bound
+       0x59A840 compares it) and the value at +0x1C (returned by 0x597EF0) */
+    struct ValueNode {
+        ValueNode *left, *parent, *right; /* +0x00 */
+        msvc6::MsvcString key;            /* +0x0C */
+        int32_t value;                    /* +0x1C */
+        int32_t color;                    /* +0x20 */
+    };
+
+    /* 0x597EF0 (virtual slot 8; thiscall, one stack argument: the name; ret 4): the value the map holds for the name, -1 when
+       the name is null or empty or the map has no such key. The method's name is a guess */
+    int32_t LookupValue(const char *name);
+
     /* layout of the 0x20-byte object built by S4R_GetConfig (CConfigManager.cpp) */
     const void              *vtable;   /* +0x00: VTBL_ConfigManagerBase while it is built, VTBL_ConfigManager after */
     msvc6::Tree<ConfigMapNode> sections; /* +0x04: the std::map of sections and keys (0x10 bytes; head +0x08, multi +0x0C, size +0x10) */
@@ -148,5 +163,8 @@ config::CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(config::CCon
 bool CC_THISCALL S4R_CConfigManager_LoadFile(config::CConfigManager *self, const char *path, const char *section); /* 0x5966F0 */
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(config::CConfigManager *self); /* 0x599CA0 */
 msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWString *out); /* 0x4BDAE0 */
+
+/* hook entry (thiscall, ret 4) */
+int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self, const char *name); /* 0x597EF0 */
 
 #endif

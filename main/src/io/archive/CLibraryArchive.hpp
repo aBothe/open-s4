@@ -5,6 +5,7 @@
 #define S4R_CLIBRARYARCHIVE_HPP
 
 #include "msvc6.h"
+#include "io/archive/SArchiveWriteState.hpp"
 
 namespace io {
 namespace archive {
@@ -134,6 +135,14 @@ public:
     struct OneStringNode { char *string; uint32_t unknown[4]; OneStringNode *next; };
     /* 0x59cc20 (thiscall, no arguments, plain ret): frees the three lists, each node's strings before the node */
     void ReleaseNodeLists();
+    /* 0x59ce80 (thiscall, four stack arguments, ret 0x10): packs the whole source file into a buffer (encrypted when the low
+     * byte of `encrypt` is set), stores the record checksum in *checksum and writes the packed bytes to dest. Returns the
+     * packed size, or 0 when the read or the write is short (the buffers are then left allocated). The object is not read. */
+    uint32_t PackToHandle(void *dest, void *src, uint32_t *checksum, uint32_t encrypt);
+    /* 0x59ccf0 (thiscall, four stack arguments, ret 0x10): opens path for reading; with bit 0 of state->flags the file is
+     * packed to dest (bit 1 encrypts), else it is copied in reads of readSize bytes. Returns 0, 5 (short write) or 6 (open or
+     * pack failure). */
+    int WriteFileRecord(const char *path, void *dest, uint32_t readSize, io::archive::SArchiveWriteState *state);
 
     ThreeStringNode *threeStringNodes; /* +0x00 */
     TwoStringNode *twoStringNodes;     /* +0x04 */
@@ -174,6 +183,8 @@ bool CC_THISCALL S4R_CLibraryArchive_HasFile(io::archive::CLibraryArchive *self,
 bool CC_THISCALL S4R_CLibraryArchive_SplitName(io::archive::CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
 io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(io::archive::CLibraryArchive *self, const char *name);
 io::archive::SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(io::archive::CLibraryArchive *self, uint32_t key);
+uint32_t CC_THISCALL S4R_CLibraryArchive_PackToHandle(io::archive::CLibraryArchive *self, void *dest, void *src, uint32_t *checksum, uint32_t encrypt); /* 0x59ce80 */
+int CC_THISCALL S4R_CLibraryArchive_WriteFileRecord(io::archive::CLibraryArchive *self, const char *path, void *dest, uint32_t readSize, io::archive::SArchiveWriteState *state); /* 0x59ccf0 */
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
 io::archive::SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, io::archive::SArchiveDir *dir);
 
