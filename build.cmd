@@ -31,7 +31,7 @@ if not exist build\obj mkdir build\obj
 rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtual functions (not standard-layout);
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof ^
- -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
+ -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 set LDFLAGS=-target x86-windows-gnu
 

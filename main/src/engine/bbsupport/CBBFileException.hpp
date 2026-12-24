@@ -1,7 +1,7 @@
 /*
  * CBBFileException.hpp - engine::bbsupport::CBBFileException (BB_Support.dll, image base 0x18000000). Derives from CBBException.
  * Vtable 0x180051E8. Size 0x118: the vtable, the cause (+4) and the file name buffer (+8, 0x110 bytes).
- * The constructor taking (cause, name) at 0x180016CF installs an SEH frame and is not rebuilt; neither is the wrapper 0x18001157.
+ * The constructor taking (cause, name) at 0x180016CF (Construct) and its wrapper 0x18001157 (ConstructDefault) are rebuilt.
  */
 #ifndef S4R_ENGINE_BBSUPPORT_CBBFILEEXCEPTION_HPP
 #define S4R_ENGINE_BBSUPPORT_CBBFILEEXCEPTION_HPP
@@ -14,6 +14,12 @@ namespace bbsupport {
 
 class CBBFileException : public CBBException {
 public:
+    /* 0x180016CF (thiscall, ret 8; eax = this): the constructor (cause, name). The body is guarded by an unwind action: when it
+       is left by a throw, the base part is destroyed (CBBException::Destruct, the vtable back to 0x180051D0). The original's frame
+       is an __EH_prolog frame with FuncInfo 0x18005558; it has no try block and no catch. */
+    CBBFileException *Construct(int32_t cause_value, const char *name);
+    /* 0x18001157 (thiscall, plain ret; eax = this): the constructor with (0, null), as the compiler's closure calls it */
+    CBBFileException *ConstructDefault();
     /* 0x18001129 (thiscall, ret 4): operator=, copies the cause and the file name; the vtable is not changed; returns this */
     CBBFileException *Assign(const CBBFileException *src);
     /* 0x180010FF (thiscall, ret 4): copy constructor, sets the base vtable, copies the cause and the name, then sets its own vtable;

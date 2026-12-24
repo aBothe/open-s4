@@ -367,14 +367,18 @@ Ports are reviewed by agents against the listing; that has not caught everything
 random-map screen). No test checks sound output; the user heard sounds playing in game on 2026-12-24.
 
 Not ported, original code runs:
-- SoundEngine: VCStart and the voice chat, SoundPlaylist::AddTitle and the functions with SEH frames.
+- SoundEngine: VCStart and the voice chat (0x190013A0, 0x19003C55, 0x19003CFE, 0x19003DC3, 0x19003EA9), 0x190028CC.
 - GuiEngine: 0x18808020 (ext tooltip refresh), 0x18802150 (owner-image blit), 0x18803C70 (dialog render).
-- MapAccess: MA_OpenMapFile, MA_GetPlayerData, MA_GetMapProperty.
-- BB_Support: SEH and DbgHelp functions, the deleting destructors, CBBSupportLogFile::Open and the other log setup,
-  TracePrint, DbgReport.
-- VideoEngine: the constructor (SEH).
+- MapAccess: MA_OpenMapFile 0x19C01130 and the catalog functions it calls.
+- BB_Support: LoadDbgHelpDll and its framed helpers, the Activate* functions, 0x180024F1 / 0x18002477, the deleting
+  destructors, CBBSupportLogFile::Open and the other log setup, TracePrint, DbgReport.
+- Exception-frame functions of S4_Main.exe: about 500 (a count of inline frames, which misses the __EH_prolog style).
 
-Never run by any test: every VideoEngine hook (no video plays) and SoundEngine OnStreamFinished. Fade and UpdateFades
+Exceptions: the DLL is built with C++ exceptions since this batch; unwind actions are msvc6::UnwindGuard. No test forces an
+error path, so no unwind action or catch of the new ports has run.
+
+Video playback was checked with ShowVideos = 1 (the three intro clips, same picture as the original); Set_555_GfxMode
+and the size getters did not run. Never run by any test: SoundEngine OnStreamFinished. Fade and UpdateFades
 are called as members by rebuilt code, so the hook log cannot show them; no test checks the fade behaviour.
 The list below is from the batch before and only covers EventEngine, GuiEngine2 and SoundEngine.
 

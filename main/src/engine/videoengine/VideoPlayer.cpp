@@ -48,5 +48,13 @@ bool VideoPlayer::RenderToSurface(uint16_t *surface, unsigned pitch)
 
 void VideoPlayer::SetSurfaceFormat(int format) { surfaceFormat = format; }
 
+/* 0x19401000 (thiscall, ecx = the block): mov eax, ecx; [eax] = 0; [eax+4] = -1; ret. Returns the block. */
+VideoPlayer *VideoPlayer::Construct()
+{
+    bink = nullptr;
+    surfaceFormat = -1;
+    return this;
+}
+
 } /* namespace videoengine */
 } /* namespace engine */

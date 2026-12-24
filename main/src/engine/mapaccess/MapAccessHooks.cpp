@@ -2,7 +2,8 @@
  * MapAccessHooks.cpp - installs the rebuilt functions of MapAccess.dll (engine::mapaccess). kHooks is the table: each entry is
  * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. The expected bytes were read with pefile from
  * MapAccess.dll. Each entry was checked against the listing (ret N, stores, order, return values, IAT slots).
- * Not hooked: MA_OpenMapFile (0x19C01130, SEH frame), MA_GetPlayerData (0x19C01ED0) and MA_GetMapProperty (0x19C02330).
+ * Not hooked: MA_OpenMapFile (0x19C01130, SEH frame, not rebuilt yet). MA_GetPlayerData (0x19C01ED0) and MA_GetMapProperty (0x19C02330)
+ * are hooked; their catalog callees (0x19C02BA0 .. 0x19C02D70) are read directly by the port and are not hooked.
  * The static initialiser at 0x19C01000 and the catalog constructor (0x19C028A0 / 0x19C028B0) run before any hook is installed, so
  * they are not hooked.
  */
@@ -50,6 +51,14 @@ void CC_CDECL MapAccessHook_ResetGlobals() { RebuiltMapAccess::ResetGlobals(); }
 unsigned CC_THISCALL MapAccessHook_MapCatalog_GetRecordCount(const MapCatalog *self) { return self->GetRecordCount(); }
 /* 0x19C029F0: MapCatalog::GetSetupCount (thiscall, ret 0) */
 unsigned CC_THISCALL MapAccessHook_MapCatalog_GetSetupCount(const MapCatalog *self) { return self->GetSetupCount(); }
+/* 0x19C01ED0: MA_GetPlayerData (stdcall, ret 0x28) */
+void CC_STDCALL MapAccessHook_GetPlayerData(int player, int setup, int *a, int *b, int *c, uint16_t **playerName, uint16_t **setupName,
+                                            int *flag1, int *isFull, int *flag2)
+{
+    RebuiltMapAccess::GetPlayerData(player, setup, a, b, c, playerName, setupName, flag1, isFull, flag2);
+}
+/* 0x19C02330: MA_GetMapProperty (stdcall, ret 8) */
+void CC_STDCALL MapAccessHook_GetMapProperty(int which, int *out) { RebuiltMapAccess::GetMapProperty(which, out); }
 
 } /* namespace */
 
@@ -74,6 +83,8 @@ const engine::DllHook kHooks[] = {
     {0x19C01020, {0x33, 0xC0, 0xC7, 0x05, 0x30}, (void *)MapAccessHook_ResetGlobals, "MapAccess::RebuiltMapAccess::ResetGlobals"},
     {0x19C029E0, {0x8B, 0x81, 0x54, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_GetRecordCount, "MapAccess::MapCatalog::GetRecordCount"},
     {0x19C029F0, {0x8B, 0x81, 0x58, 0x03, 0x00}, (void *)MapAccessHook_MapCatalog_GetSetupCount, "MapAccess::MapCatalog::GetSetupCount"},
+    {0x19C01ED0, {0xA0, 0x88, 0xA0, 0xC0, 0x19}, (void *)MapAccessHook_GetPlayerData, "MapAccess::RebuiltMapAccess::GetPlayerData"},
+    {0x19C02330, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)MapAccessHook_GetMapProperty, "MapAccess::RebuiltMapAccess::GetMapProperty"},
 };
 
 } /* namespace */

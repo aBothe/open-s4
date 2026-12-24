@@ -35,6 +35,14 @@ public:
     EvnNode **Insert(EvnNode **out, EvnNode *position, void *const *value);
     /* 0x184016AC (thiscall on the ring, ret 4): removes every node whose handle equals *value */
     void Erase(void *const *value);
+    /* 0x18401C48 (thiscall, plain ret): destructor. vtable = 0x184030E4; while count != 0 the handle of the first node is erased
+       with all its nodes (Erase) and freed; then ClearRing. The listing's unwind action (state 0 -> -1, 0x18402288) is ClearRing. */
+    void Destruct();
+    /* 0x18401CB5 (thiscall, plain ret): EraseRange from the first node to the sentinel, the sentinel is freed, sentinel = null, count = 0 */
+    void ClearRing();
+    /* 0x18401D38 (thiscall on the ring, ret 0xC): unlinks and frees the nodes from first up to last (last is not freed), count--
+       for each; *out = last */
+    void EraseRange(EvnNode **out, EvnNode *first, EvnNode *last);
 };
 
 static_assert(offsetof(EvnHandleList, flag) == 0x04, "EvnHandleList::flag");

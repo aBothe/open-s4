@@ -8,7 +8,7 @@
 namespace game::script {
 class IScriptFile {
 public:
-    virtual ~IScriptFile() {}
+    virtual ~IScriptFile() noexcept(false) {}
     virtual const void *Data() = 0; /* slot 1 (0x487bc0 for CStdScriptFile) */
     virtual unsigned    Size() = 0; /* slot 2 (0x487bd0 for CStdScriptFile) */
 

@@ -23,7 +23,7 @@ public:
     static CGameScriptManager *&OfGameRun() { return GAME_VAR(CGameScriptManager *, 0x007792A0); }
     CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
                                                                 current one (0x7792A4), then Init */
-    ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release, then the current object is cleared */
+    ~CGameScriptManager() noexcept(false);                                   /* 0x47d7d0 (ret 0): Release, then the current object is cleared */
     /* 0x47ef90 (cdecl, one argument; ret 0): the file name after the last path separator, see the loader .cpp */
     static const char *ScriptBaseName(const char *path);
     void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */

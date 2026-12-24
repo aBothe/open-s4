@@ -40,7 +40,7 @@ CScriptManager::CScriptManager(SLuaHolder *h)
 }
 
 /* 0x487cd0: the current manager is forgotten */
-CScriptManager::~CScriptManager() { Current() = NULL; }
+CScriptManager::~CScriptManager() noexcept(false) { Current() = NULL; }
 
 /* 0x487cf0: the index of the registered function that equals value (the Lua values compare as the game does), -1 */
 int CScriptManager::FindRef(int value)

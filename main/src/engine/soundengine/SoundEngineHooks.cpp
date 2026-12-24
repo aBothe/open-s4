@@ -3,7 +3,8 @@
  * first five bytes read from the DLL (checked before anything is written), the rebuilt function, and the tag used by
  * S4REBUILD_SKIP. Hooked addresses are never jumped into (checked when the table was generated).
  *
- * Not in the table (kept at their original code): the playlist AddTitle 0x19002A9F (SEH frame), and the functions with an
+ * The playlist AddTitle 0x19002A9F (SEH frame) is in the table: its unwind action is UnwindGuard (SoundPlaylist.cpp).
+ * Not in the table (kept at their original code): the functions with an
  * SEH frame or std::string (see SoundEngineCore.cpp). Fade 0x19001E8E and UpdateFades 0x19001FA3 are in the table (x87 in asm).
  */
 #include <stddef.h>
@@ -124,6 +125,11 @@ CC_THISCALL int32_t S4R_SoundPlaylist_SetIndex(SoundPlaylist *self, int32_t valu
 CC_THISCALL int32_t S4R_SoundPlaylist_SetField28(SoundPlaylist *self, int32_t value);
 CC_THISCALL int32_t S4R_SoundPlaylist_SetStream(SoundPlaylist *self, int32_t stream);
 CC_THISCALL uint32_t S4R_SoundPlaylist_GetItemValue(SoundPlaylist *self, int32_t i);
+CC_THISCALL void S4R_SoundPlaylist_AddTitle(SoundPlaylist *self, const msvc6::MsvcString *file, int32_t fadeTime);
+CC_THISCALL void S4R_SoundPlaylist_Construct(SoundPlaylist *self);
+CC_THISCALL void S4R_SoundPlaylist_Destruct(SoundPlaylist *self);
+CC_THISCALL void S4R_SoundEngineCore_CreateQueue(SoundEngineCore *self, int32_t count);
+CC_THISCALL msvc6::MsvcString *S4R_SoundEngineCore_CopyCardName(SoundEngineCore *self, msvc6::MsvcString *result, int32_t index);
 CC_THISCALL void S4R_SoundPlaylist_Init(SoundPlaylist *self, int32_t field20);
 CC_THISCALL void S4R_SoundPlaylist_Clear(SoundPlaylist *self);
 CC_THISCALL void S4R_SoundPlaylist_NextTitle(SoundPlaylist *self);
@@ -197,6 +203,11 @@ const DllHook kSoundEngineHooks[] = {
     {0x19001F56, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_SoundEngineCore_SetTimerInterval, "SoundEngine::SoundEngineCore::SetTimerInterval"},
     {0x19001F60, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_SoundEngineCore_Perform, "SoundEngine::SoundEngineCore::Perform"},
     {0x190020D4, {0x8B, 0x44, 0x24, 0x04, 0xFF}, (void *)S4R_SoundEngineCore_InitPlaylist, "SoundEngine::SoundEngineCore::InitPlaylist"},
+    {0x19002A1F, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)S4R_SoundPlaylist_Construct, "SoundEngine::SoundPlaylist::ctor"},
+    {0x190029CB, {0x55, 0x8B, 0xEC, 0x51, 0x8B}, (void *)S4R_SoundEngineCore_CopyCardName, "SoundEngine::SoundEngineCore::CopyCardName"},
+    {0x19002459, {0xB8, 0xD6, 0x4A, 0x00, 0x19}, (void *)S4R_SoundEngineCore_CreateQueue, "SoundEngine::SoundEngineCore::CreateQueue"},
+    {0x19002A4B, {0xB8, 0xFF, 0x4A, 0x00, 0x19}, (void *)S4R_SoundPlaylist_Destruct, "SoundEngine::SoundPlaylist::dtor"},
+    {0x19002A9F, {0xB8, 0x16, 0x4B, 0x00, 0x19}, (void *)S4R_SoundPlaylist_AddTitle, "SoundEngine::SoundPlaylist::AddTitle"},
     {0x190020EF, {0x8B, 0x51, 0x38, 0x85, 0xD2}, (void *)S4R_SoundEngineCore_AddTitleToPlaylist, "SoundEngine::SoundEngineCore::AddTitleToPlaylist"},
     {0x19002118, {0x56, 0x57, 0xFF, 0x74, 0x24}, (void *)S4R_SoundEngineCore_StopSample, "SoundEngine::SoundEngineCore::StopSample"},
     {0x190021B6, {0x56, 0x8B, 0x71, 0x08, 0x33}, (void *)S4R_SoundEngineCore_SampleIdByHandle, "SoundEngine::SoundEngineCore::SampleIdByHandle"},

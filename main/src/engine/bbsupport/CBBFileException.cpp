@@ -5,6 +5,7 @@
 #include "engine/bbsupport/BBSupportImports.hpp"
 #include "engine/bbsupport/CBBFileException.hpp"
 #include "engine/bbsupport/RebuiltBBSupport.hpp"
+#include "UnwindGuard.hpp"
 
 namespace engine {
 namespace bbsupport {
@@ -16,6 +17,25 @@ const uintptr_t kFormatFileNotFound = 0x1800720Cu;   /* "File \"%s\" not found!"
 const uintptr_t kFormatReadError = 0x18007224u;      /* "Error reading file \"%s\"!" */
 const uintptr_t kFormatGeneric = 0x18007240u;        /* "An file error occurred (\"%s\")!" */
 } /* namespace */
+
+/* 0x180016CF (ret 8): the original stores the cause at +4, sets the vtable to 0x180051E8 and copies the name into +8 with
+   CopyBoundedString (0x110 bytes). Its unwind action (FuncInfo 0x18005558, state 0) calls CBBException::Destruct on this when a
+   throw leaves the body. The body is msvc6::UnwindGuard; eax returns this. */
+CBBFileException *CBBFileException::Construct(int32_t cause_value, const char *name)
+{
+    msvc6::UnwindGuard onThrow([&] { CBBException::Destruct(); });
+    cause = cause_value;
+    vtable = reinterpret_cast<void *>(kVtable);
+    RebuiltBBSupport::CopyBoundedString(fileName, name, 0x110);
+    onThrow.Dismiss();
+    return this;
+}
+
+/* 0x18001157: push 0; push 0; call 0x180016CF; ret (plain ret, the callee pops the two arguments) */
+CBBFileException *CBBFileException::ConstructDefault()
+{
+    return Construct(0, nullptr);
+}
 
 /* 0x18001129: cause = src->cause; the 0x110 bytes at src+8 are copied to +8 one by one; ret 4 (eax = this, unchanged) */
 CBBFileException *CBBFileException::Assign(const CBBFileException *src)

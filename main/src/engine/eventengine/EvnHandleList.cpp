@@ -3,6 +3,7 @@
  * insert, erase and free. Each member is the port of one function of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
 #include "engine/eventengine/EvnHandleList.hpp"
+#include "UnwindGuard.hpp"
 
 #define EVN_VT_HANDLELIST 0x184030E4u /* EvnHandleList vtable */
 
@@ -62,6 +63,47 @@ void EvnHandleList::Erase(void *const *value)
         } else {
             node = node->next;
         }
+    }
+}
+
+/* 0x18401D38: the nodes from first up to last (exclusive) are unlinked and freed, count is decremented for each; *out = last. */
+void EvnHandleList::EraseRange(EvnNode **out, EvnNode *first, EvnNode *last)
+{
+    while (first != last) {
+        EvnNode *next = first->next;
+        first->prev->next = first->next;
+        first->next->prev = first->prev;
+        FreeNode(first);
+        count--;
+        first = next;
+    }
+    *out = first;
+}
+
+/* 0x18401CB5: the ring is emptied (EraseRange from the first node to the sentinel), the sentinel node is freed, sentinel = null, count = 0.
+ * The local out of the listing's EraseRange call is not used afterwards. */
+void EvnHandleList::ClearRing()
+{
+    EvnNode *end = sentinel;
+    EvnNode *local = nullptr;
+    EraseRange(&local, end->next, end);
+    FreeNode(end);
+    sentinel = nullptr;
+    count = 0;
+}
+
+/* 0x18401C48 (thiscall, plain ret). Listing: FuncInfo 0x18403390, handler 0x1840229C, one unwind action (state 0 -> -1, 0x18402288):
+ * ClearRing on this (ecx = this + 4 when this is not null). The body: [this] = 0x184030E4; state 0: while count != 0 { value = the
+ * handle of sentinel->next; Erase(&value); FreeNode(value) } (the listing calls the same CRT free as FreeNode for the handle);
+ * state -1: ClearRing. */
+void EvnHandleList::Destruct()
+{
+    vtable = reinterpret_cast<void *>(static_cast<uintptr_t>(EVN_VT_HANDLELIST));
+    msvc6::UnwindGuard onExit([&] { ClearRing(); });
+    while (count != 0) {
+        void *value = sentinel->next->handle;
+        Erase(&value);
+        FreeNode(static_cast<EvnNode *>(value));
     }
 }
 

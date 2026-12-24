@@ -68,6 +68,24 @@ public:
     static unsigned GetTraceFilePath(char *dst, unsigned size);
     /* 0x1800361C (stdcall, ret 8): SetErrorHandlingMode(-1); when the trace object exists and its field +0x10 is 0, virtual slot 3 */
     static void OpenTraceFile(const char *first, const char *second);
+
+    /* 0x18001FD6 (stdcall, ret 4): the TimeDateStamp of the PE header at module (IMAGE_NT_HEADERS + 8), 0 when module is null, is not
+       an MZ image, or the read faults (the original's __except(1)) */
+    static unsigned GetModuleTimeDateStamp(const void *module);
+    /* 0x18002044 (plain ret, al = bool): HKLM\Software\BlueByte, value "Developer" is 0x1BB7353 or 0x29061971 */
+    static bool IsDevelopmentMachine();
+    /* 0x180020FB (plain ret, eax): the value "DeveloperId" when IsDevelopmentMachine, else 0 */
+    static unsigned DevelopmentMachineId();
+    /* 0x18002204 (plain ret): lists the modules of the process through the Toolhelp functions of KERNEL32 (looked up by name) at trace
+       level 1; when a function is missing or the snapshot fails it writes a message at trace level 2 */
+    static void TraceDumpModules();
+    /* 0x18002317 (stdcall, ret 8): writes "symbol+offset" or "file(line)" for the address into out (through DbgHelp, the
+       functions in 0x18007B64 and 0x18007B68) at the gate 0x18007B44 > 0 and out != null; returns the length written. The body
+       is guarded (the original's __except(1)): a fault keeps the length written so far */
+    static int FormatFrameSymbol(char *out, unsigned address);
+    /* 0x1800251D (cdecl, plain ret, eax): one StackWalk step (0x18007B58) into out at the same gate: the segment:EIP line with the
+       four parameters, then FormatFrameSymbol of the PC; returns the length written (0 when StackWalk fails) */
+    static int WalkFrame(char *out, void *process, void *thread, void *frame, void *context);
 };
 
 } /* namespace bbsupport */

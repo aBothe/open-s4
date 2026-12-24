@@ -2,9 +2,12 @@
  * BBSupportHooks.cpp - installs the rebuilt functions of BB_Support.dll (engine::bbsupport). kHooks is the table: each entry is
  * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. Every entry is 5 bytes or longer and was checked
  * against the disassembly of BB_Support.dll (calling convention, ret N, stored values, return values).
- * Not hooked (see the report of the port): BBSupportActivateDbgReportHook (1 byte), the SEH and DbgHelp functions, the CBBFileException
- * constructor 0x180016CF (SEH frame) and the CBBSupportLogFile functions listed in its header, the trace printing 0x180038E5 and
- * SmartOpenTraceFile 0x18003643, and the 4-byte functions Cause (0x180010F7) and FileName (0x180010FB).
+ * The SEH functions (CBBFileException::Construct, GetModuleTimeDateStamp, TraceDumpModules, FormatFrameSymbol, WalkFrame) are guarded
+ * with the shared helpers (msvc6.h CATCH_ALL_TRY, UnwindGuard.hpp). Not hooked: BBSupportActivateDbgReportHook
+ * (1 byte), LoadDbgHelpDll 0x180025E3 and the DbgHelp/Activate functions with frames (0x18003392, 0x180033A5, 0x18002B2D, 0x18002C5D,
+ * 0x18002D2F, 0x180031DF), the StackWalk caller 0x180024F1 and its object copy 0x18002477, the CBBSupportLogFile functions listed in
+ * its header, the trace printing 0x180038E5 and SmartOpenTraceFile 0x18003643, and the 4-byte functions Cause (0x180010F7) and
+ * FileName (0x180010FB).
  */
 #include "msvc6.h"
 #include "engine/DllHook.hpp"
@@ -38,6 +41,29 @@ unsigned CC_STDCALL BBSupportHook_ReserveTraceLevel() { return RebuiltBBSupport:
 void CC_STDCALL BBSupportHook_EnableTraceLevel(unsigned level) { RebuiltBBSupport::EnableTraceLevel(level); }
 /* 0x18003AA0: BBSupportDisableTraceLevel (stdcall, ret 4) */
 void CC_STDCALL BBSupportHook_DisableTraceLevel(unsigned level) { RebuiltBBSupport::DisableTraceLevel(level); }
+
+/* 0x180016CF: CBBFileException::CBBFileException(int, const char *) (thiscall, ret 8; eax = this) */
+CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_Construct(CBBFileException *self, int32_t cause, const char *name)
+{
+    return self->Construct(cause, name);
+}
+/* 0x18001157: the default-argument closure of the constructor (thiscall, plain ret; eax = this) */
+CBBFileException *CC_THISCALL BBSupportHook_CBBFileException_ConstructDefault(CBBFileException *self) { return self->ConstructDefault(); }
+/* 0x18001FD6: BBSupportGetModuleTimeDateStamp (stdcall, ret 4) */
+unsigned CC_STDCALL BBSupportHook_GetModuleTimeDateStamp(const void *module) { return RebuiltBBSupport::GetModuleTimeDateStamp(module); }
+/* 0x18002044: BBSupportIsDevelopmentMachine (stdcall, plain ret, al = bool) */
+bool CC_STDCALL BBSupportHook_IsDevelopmentMachine() { return RebuiltBBSupport::IsDevelopmentMachine(); }
+/* 0x180020FB: BBSupportDevelopmentMachineId (stdcall, plain ret) */
+unsigned CC_STDCALL BBSupportHook_DevelopmentMachineId() { return RebuiltBBSupport::DevelopmentMachineId(); }
+/* 0x18002204: BBSupportTraceDumpModules (stdcall, plain ret) */
+void CC_STDCALL BBSupportHook_TraceDumpModules() { RebuiltBBSupport::TraceDumpModules(); }
+/* 0x18002317: the symbol text of one address (stdcall, ret 8) */
+int CC_STDCALL BBSupportHook_FormatFrameSymbol(char *out, unsigned address) { return RebuiltBBSupport::FormatFrameSymbol(out, address); }
+/* 0x1800251D: one StackWalk step with its text (cdecl, plain ret) */
+int CC_CDECL BBSupportHook_WalkFrame(char *out, void *process, void *thread, void *frame, void *context)
+{
+    return RebuiltBBSupport::WalkFrame(out, process, thread, frame, context);
+}
 
 /* 0x18001000: CBBException::CBBException() (thiscall, plain ret; eax = this) */
 CBBException *CC_THISCALL BBSupportHook_CBBException_Construct(CBBException *self) { return self->Construct(); }
@@ -163,6 +189,14 @@ const engine::DllHook kHooks[] = {
     {0x18003A52, {0x83, 0x3D, 0x88, 0x7D, 0x00}, (void *)BBSupportHook_ReserveTraceLevel, "BBSupport::BBSupportReserveTraceLevel"},
     {0x18003A7A, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_EnableTraceLevel, "BBSupport::BBSupportEnableTraceLevel"},
     {0x18003AA0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)BBSupportHook_DisableTraceLevel, "BBSupport::BBSupportDisableTraceLevel"},
+    {0x180016CF, {0xB8, 0xE0, 0x3F, 0x00, 0x18}, (void *)BBSupportHook_CBBFileException_Construct, "BBSupport::CBBFileException::Construct"},
+    {0x18001157, {0x6A, 0x00, 0x6A, 0x00, 0xE8}, (void *)BBSupportHook_CBBFileException_ConstructDefault, "BBSupport::CBBFileException::ConstructDefault"},
+    {0x18001FD6, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)BBSupportHook_GetModuleTimeDateStamp, "BBSupport::BBSupportGetModuleTimeDateStamp"},
+    {0x18002044, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)BBSupportHook_IsDevelopmentMachine, "BBSupport::BBSupportIsDevelopmentMachine"},
+    {0x180020FB, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)BBSupportHook_DevelopmentMachineId, "BBSupport::BBSupportDevelopmentMachineId"},
+    {0x18002204, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)BBSupportHook_TraceDumpModules, "BBSupport::BBSupportTraceDumpModules"},
+    {0x18002317, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)BBSupportHook_FormatFrameSymbol, "BBSupport::FormatFrameSymbol"},
+    {0x1800251D, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)BBSupportHook_WalkFrame, "BBSupport::WalkFrame"},
     {0x18001000, {0x8B, 0xC1, 0xC7, 0x00, 0xD0}, (void *)BBSupportHook_CBBException_Construct, "BBSupport::CBBException::Construct"},
     {0x18001009, {0x8B, 0xC1, 0xC7, 0x00, 0xD0}, (void *)BBSupportHook_CBBException_CopyConstruct, "BBSupport::CBBException::CopyConstruct"},
     {0x18001014, {0x8B, 0xC1, 0xC2, 0x04, 0x00}, (void *)BBSupportHook_CBBException_Assign, "BBSupport::CBBException::operator="},

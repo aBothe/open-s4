@@ -43,6 +43,8 @@ public:
     static void *BinkOpenMilesAddress() { return IAT_PTR(0x19402048); }
 
     /* msvcrt.dll */
+    /* 0x19402008: operator new (??2@YAPAXI@Z), cdecl */
+    static void *New(unsigned size) { return ((void *(CC_CDECL *)(unsigned))IAT_PTR(0x19402008))(size); }
     /* 0x19402020: operator delete (??3@YAXPAX@Z), cdecl */
     static void Delete(void *block) { ((void (CC_CDECL *)(void *))IAT_PTR(0x19402020))(block); }
 };

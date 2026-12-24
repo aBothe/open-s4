@@ -26,6 +26,14 @@ void FreeBlock(void *block)
         ((OperatorDeleteFn)IAT_PTR(kIatOperatorDelete))(block);
 }
 
+/* MultiByteToWideChar(0, 1, src, -1, wide, 0x50) followed by SysAllocString(wide): the BSTR of an ANSI string (listing: the
+   0x50-wide-character call in 0x19C01ED0 and the fallback calls). The return value of the conversion is not used. */
+uint16_t *AnsiToBstr(const char *src, uint16_t *wide)
+{
+    ((MultiByteToWideCharFn)IAT_PTR(kIatMultiByteToWideChar))(0, 1, src, -1, wide, 0x50);
+    return static_cast<uint16_t *>(((SysAllocStringFn)IAT_PTR(kIatSysAllocString))(wide));
+}
+
 } /* namespace */
 
 /* 0x19C01120 (stdcall, no arguments; ret 0): mov eax, 0x69 */
@@ -151,9 +159,230 @@ void RebuiltMapAccess::ReleaseBuffers()
     }
 }
 
+/* 0x19C02330 (stdcall, two arguments; ret 8). The listing (below) reads the selector: 1 and 2 and the default all end with the same
+   store, so the value written to *out is always [0x19C0A0A4]. The stores that come before it (1 or 0xFFFFFFFF, and the flag tests of
+   selector 2) are overwritten and have no effect; they are not copied. */
+/* original listing of MA_GetMapProperty (MapAccess.dll, 0x19c02330..0x19c023c0, nops omitted):
+  19c02330  mov    eax, dword ptr [esp + 4]
+  19c02334  dec    eax
+  19c02335  je     0x19c0238a
+  19c02337  dec    eax
+  19c02338  je     0x19c0234f
+  19c0233a  mov    eax, dword ptr [esp + 8]
+  19c0233e  mov    dword ptr [eax], 0xffffffff
+  19c02344  mov    ecx, dword ptr [0x19c0a0a4]
+  19c0234a  mov    dword ptr [eax], ecx
+  19c0234c  ret    8
+  19c0234f  test   byte ptr [0x19c0a084], 0x40
+  19c02356  je     0x19c02377
+  19c02358  mov    al, byte ptr [0x19c0a088]
+  19c0235d  test   al, al
+  19c0235f  je     0x19c02377
+  19c02361  mov    ecx, dword ptr [esp + 8]
+  19c02365  mov    eax, 1
+  19c0236a  mov    dword ptr [ecx], eax
+  19c0236c  mov    edx, dword ptr [0x19c0a0a4]
+  19c02372  mov    dword ptr [ecx], edx
+  19c02374  ret    8
+  19c02377  mov    ecx, dword ptr [esp + 8]
+  19c0237b  xor    eax, eax
+  19c0237d  mov    dword ptr [ecx], eax
+  19c0237f  mov    edx, dword ptr [0x19c0a0a4]
+  19c02385  mov    dword ptr [ecx], edx
+  19c02387  ret    8
+  19c0238a  mov    eax, dword ptr [0x19c0a0a4]
+  19c0238f  test   eax, eax
+  19c02391  je     0x19c023b1
+  19c02393  mov    al, byte ptr [0x19c0a088]
+  19c02398  test   al, al
+  19c0239a  je     0x19c023b1
+  19c0239c  mov    ecx, dword ptr [esp + 8]
+  19c023a0  mov    eax, 1
+  19c023a5  mov    dword ptr [ecx], eax
+  19c023a7  mov    eax, dword ptr [0x19c0a0a4]
+  19c023ac  mov    dword ptr [ecx], eax
+  19c023ae  ret    8
+  19c023b1  mov    ecx, dword ptr [esp + 8]
+  19c023b5  xor    eax, eax
+  19c023b7  mov    dword ptr [ecx], eax
+  19c023b9  mov    eax, dword ptr [0x19c0a0a4]
+  19c023be  mov    dword ptr [ecx], eax
+  19c023c0  ret    8
+ */
+void RebuiltMapAccess::GetMapProperty(int which, int *out)
+{
+    (void)which;
+    *out = MapProperty();
+}
+
+/* 0x19C01ED0 (stdcall, ten arguments; ret 0x28). Arguments as the listing reads them: arg1 player p, arg2 setup s, arg3 *a (dword),
+   arg4 *b, arg5 *c, arg6 **playerName (BSTR), arg7 **setupName (BSTR), arg8 *flag1 (int), arg9 *isFull (int), arg10 *flag2 (int).
+   Open and 1 <= p <= recordCount and 0 <= s < setupCount: the record's a, b, c; flag1 = Flag1(p, s) (0x19C02D50, byte 0x2B1 + 2p + 16s);
+   isFull = (Flag2(p, s) == 0xFF) (0x19C02D70 at 0x2B0 + 2p + 16s); flag2 = Flag2(p, s); playerName = BSTR of the record name (0x19C02C00,
+   the name at +0x0C); setupName = BSTR of the setup name (0x19C02C20, this + 33 * s). Both BSTRs come from a 0x50-wide-character
+   conversion (MultiByteToWideChar with cb -1). Otherwise (fallback): *isFull, *flag1, *c, *b and *a become *flag2 (read before any store),
+   both BSTRs are made from the fallback text 0x19C0A0B8, and *flag2 is not written.
+   Frame: the listing reserves 0x280 bytes; its two wide buffers are at the bottom of the frame (0x00 and 0x140, 0xA0 bytes each).
+   These two buffers are the locals of this port (the rest of the frame is the compiler's). */
+/* original listing of MA_GetPlayerData (MapAccess.dll, 0x19c01ed0..0x19c02080, nops omitted):
+  19c01ed0  mov    al, byte ptr [0x19c0a088]
+  19c01ed5  sub    esp, 0x280
+  19c01edb  test   al, al
+  19c01edd  push   esi
+  19c01ede  push   edi
+  19c01edf  je     0x19c01fe7
+  19c01ee5  mov    esi, dword ptr [esp + 0x28c]
+  19c01eec  test   esi, esi
+  19c01eee  jle    0x19c01fe7
+  19c01ef4  mov    ecx, 0x19c09cf8
+  19c01ef9  call   0x19c029e0
+  19c01efe  cmp    esi, eax
+  19c01f00  jg     0x19c01fe7
+  19c01f06  mov    edi, dword ptr [esp + 0x290]
+  19c01f0d  test   edi, edi
+  19c01f0f  jl     0x19c01fe7
+  19c01f15  mov    ecx, 0x19c09cf8
+  19c01f1a  call   0x19c029f0
+  19c01f1f  cmp    edi, eax
+  19c01f21  jge    0x19c01fe7
+  19c01f27  push   esi
+  19c01f28  mov    ecx, 0x19c09cf8
+  19c01f2d  call   0x19c02ba0
+  19c01f32  push   esi
+  19c01f33  mov    ecx, dword ptr [esp + 0x298]
+  19c01f3a  mov    dword ptr [ecx], eax
+  19c01f3c  mov    ecx, 0x19c09cf8
+  19c01f41  call   0x19c02bc0
+  19c01f46  push   esi
+  19c01f47  mov    ecx, 0x19c09cf8
+  19c01f4c  mov    edx, dword ptr [esp + 0x29c]
+  19c01f53  mov    dword ptr [edx], eax
+  19c01f55  call   0x19c02be0
+  19c01f5a  push   edi
+  19c01f5b  push   esi
+  19c01f5c  mov    ecx, dword ptr [esp + 0x2a4]
+  19c01f63  mov    dword ptr [ecx], eax
+  19c01f65  mov    ecx, 0x19c09cf8
+  19c01f6a  call   0x19c02d50
+  19c01f6f  push   edi
+  19c01f70  push   esi
+  19c01f71  mov    edx, dword ptr [esp + 0x2b0]
+  19c01f78  mov    ecx, 0x19c09cf8
+  19c01f7d  mov    dword ptr [edx], eax
+  19c01f7f  call   0x19c02d70
+  19c01f84  xor    ecx, ecx
+  19c01f86  cmp    eax, 0xff
+  19c01f8b  mov    edx, dword ptr [esp + 0x2ac]
+  19c01f92  push   edi
+  19c01f93  sete   cl
+  19c01f96  mov    dword ptr [edx], ecx
+  19c01f98  push   esi
+  19c01f99  mov    ecx, 0x19c09cf8
+  19c01f9e  call   0x19c02d70
+  19c01fa3  lea    edx, [esp + 8]
+  19c01fa7  push   0x50
+  19c01fa9  mov    ecx, dword ptr [esp + 0x2b4]
+  19c01fb0  push   edx
+  19c01fb1  push   -1
+  19c01fb3  push   esi
+  19c01fb4  mov    dword ptr [ecx], eax
+  19c01fb6  mov    ecx, 0x19c09cf8
+  19c01fbb  call   0x19c02c00
+  19c01fc0  mov    esi, dword ptr [0x19c07010]   ; KERNEL32.dll!MultiByteToWideChar
+  19c01fc6  push   eax
+  19c01fc7  push   1
+  19c01fc9  push   0
+  19c01fcb  call   esi
+  19c01fcd  lea    eax, [esp + 0x148]
+  19c01fd4  push   0x50
+  19c01fd6  push   eax
+  19c01fd7  push   -1
+  19c01fd9  push   edi
+  19c01fda  mov    ecx, 0x19c09cf8
+  19c01fdf  call   0x19c02c20
+  19c01fe4  push   eax
+  19c01fe5  jmp    0x19c02048
+  19c01fe7  mov    edx, dword ptr [esp + 0x2b0]
+  19c01fee  mov    ecx, dword ptr [esp + 0x2ac]
+  19c01ff5  mov    esi, dword ptr [0x19c07010]   ; KERNEL32.dll!MultiByteToWideChar
+  19c01ffb  push   0x50
+  19c01ffd  mov    eax, dword ptr [edx]
+  19c01fff  mov    edx, dword ptr [esp + 0x2ac]
+  19c02006  mov    dword ptr [ecx], eax
+  19c02008  mov    ecx, dword ptr [esp + 0x2a0]
+  19c0200f  mov    dword ptr [edx], eax
+  19c02011  mov    edx, dword ptr [esp + 0x29c]
+  19c02018  mov    dword ptr [ecx], eax
+  19c0201a  mov    ecx, dword ptr [esp + 0x298]
+  19c02021  mov    dword ptr [edx], eax
+  19c02023  lea    edx, [esp + 0xc]
+  19c02027  push   edx
+  19c02028  push   -1
+  19c0202a  push   0x19c0a0b8
+  19c0202f  push   1
+  19c02031  push   0
+  19c02033  mov    dword ptr [ecx], eax
+  19c02035  call   esi
+  19c02037  lea    eax, [esp + 0x148]
+  19c0203e  push   0x50
+  19c02040  push   eax
+  19c02041  push   -1
+  19c02043  push   0x19c0a0b8
+  19c02048  push   1
+  19c0204a  push   0
+  19c0204c  call   esi
+  19c0204e  mov    esi, dword ptr [0x19c07110]   ; OLEAUT32.dll!SysAllocString
+  19c02054  lea    ecx, [esp + 8]
+  19c02058  push   ecx
+  19c02059  call   esi
+  19c0205b  mov    edx, dword ptr [esp + 0x2a0]
+  19c02062  mov    dword ptr [edx], eax
+  19c02064  lea    eax, [esp + 0x148]
+  19c0206b  push   eax
+  19c0206c  call   esi
+  19c0206e  pop    edi
+  19c0206f  pop    esi
+  19c02070  mov    ecx, dword ptr [esp + 0x29c]
+  19c02077  mov    dword ptr [ecx], eax
+  19c02079  add    esp, 0x280
+  19c0207f  ret    0x28
+ */
+void RebuiltMapAccess::GetPlayerData(int player, int setup, int *a, int *b, int *c, uint16_t **playerName, uint16_t **setupName,
+                                     int *flag1, int *isFull, int *flag2)
+{
+    uint16_t playerWide[0x50];
+    uint16_t setupWide[0x50];
+    MapCatalog &catalog = MapCatalog::Instance();
+    if (Open() != 0 && player > 0 && player <= static_cast<int>(catalog.GetRecordCount()) && setup >= 0 &&
+        setup < static_cast<int>(catalog.GetSetupCount())) {
+        const unsigned p = static_cast<unsigned>(player);
+        const unsigned s = static_cast<unsigned>(setup);
+        MapCatalog::Record &record = catalog.RecordAt(p);
+        *a = static_cast<int>(record.a);
+        *b = static_cast<int>(record.b);
+        *c = static_cast<int>(record.c);
+        *flag1 = catalog.Flag1(p, s);
+        *isFull = catalog.Flag2(p, s) == 0xFF ? 1 : 0;
+        *flag2 = catalog.Flag2(p, s);
+        *playerName = AnsiToBstr(record.name, playerWide);
+        *setupName = AnsiToBstr(catalog.SetupName(s), setupWide);
+        return;
+    }
+    /* fallback: the listing reads *flag2 once and writes it to *isFull, *flag1, *c, *b and *a */
+    const int value = *flag2;
+    *isFull = value;
+    *flag1 = value;
+    *c = value;
+    *b = value;
+    *a = value;
+    *playerName = AnsiToBstr(RebuiltMapAccess::FallbackText(), playerWide);
+    *setupName = AnsiToBstr(RebuiltMapAccess::FallbackText(), setupWide);
+}
+
+
 /* 0x19C01020 (cdecl, no arguments; ret 0): the initial state. [0x19C09030] = 0x100 and every other global of the listing is cleared.
-   The listing clears these words too (not used by the rebuilt exports): 0x19C0A058, 0x19C0A05C, 0x19C0A060, 0x19C0A064, 0x19C0A068,
-   0x19C0A0A4 and 0x19C0A0B4. */
+   The other words it clears: 0x19C0A058, 0x19C0A05C, 0x19C0A060, 0x19C0A064, 0x19C0A068, 0x19C0A0A4 (read by GetMapProperty)
+   and 0x19C0A0B4. */
 void RebuiltMapAccess::ResetGlobals()
 {
     PreviewSize() = 0x100;

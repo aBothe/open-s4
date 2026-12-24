@@ -1,7 +1,7 @@
 /*
  * VideoEngineHooks.cpp - installs the rebuilt exports of VideoEngine.dll (engine::videoengine). kHooks is the table: each entry is
  * {original entry, its first 5 bytes, the replacement, the S4REBUILD_SKIP tag}. The expected bytes were read from the file with pefile.
- * The constructor (0x19401104) is not in the table: it installs an SEH frame (see RebuiltVideoEngine.hpp).
+ * The constructor (0x19401104) is in the table: its SEH frame is ported with msvc6::UnwindGuard (see RebuiltVideoEngine.cpp).
  */
 #include "msvc6.h"
 #include "engine/DllHook.hpp"
@@ -89,6 +89,14 @@ bool CC_STDCALL VideoEngineHook_RebuiltVideoEngine_IsReadyForNextFrame(RebuiltVi
     S4R_NO_TAIL_JUMP();
     return ok;
 }
+/* 0x19401104: constructor (thiscall, ret 0, returns this) */
+RebuiltVideoEngine *CC_THISCALL VideoEngineHook_RebuiltVideoEngine_Construct(RebuiltVideoEngine *self)
+{
+    self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
+
 /* 0x19401217: operator= (thiscall, ret 4) */
 RebuiltVideoEngine *CC_THISCALL VideoEngineHook_RebuiltVideoEngine_Assign(RebuiltVideoEngine *self, const RebuiltVideoEngine *src)
 {
@@ -105,6 +113,7 @@ namespace videoengine {
 /* the hook table; kHooks[] is constant data (no dynamic initialiser) */
 const engine::DllHook kHooks[] = {
     {0x194010FE, {0xB8, 0x97, 0x00, 0x00, 0x00}, (void *)VideoEngineHook_RebuiltVideoEngine_GetVideoInterfaceVersion, "VideoEngine::RebuiltVideoEngine::GetVideoInterfaceVersion"},
+    {0x19401104, {0xB8, 0x5E, 0x14, 0x40, 0x19}, (void *)VideoEngineHook_RebuiltVideoEngine_Construct, "VideoEngine::RebuiltVideoEngine::ctor"},
     {0x19401141, {0x8B, 0x0D, 0x10, 0x30, 0x40}, (void *)VideoEngineHook_RebuiltVideoEngine_Destruct, "VideoEngine::RebuiltVideoEngine::Destruct"},
     {0x19401172, {0x83, 0x7C, 0x24, 0x08, 0x00}, (void *)VideoEngineHook_RebuiltVideoEngine_Init, "VideoEngine::RebuiltVideoEngine::Init"},
     {0x19401191, {0xFF, 0x74, 0x24, 0x10, 0x8B}, (void *)VideoEngineHook_RebuiltVideoEngine_StartVideo, "VideoEngine::RebuiltVideoEngine::StartVideo"},

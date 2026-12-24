@@ -374,7 +374,7 @@ Pitfalls of the test scripts:
 - The pink water with hardware landscape rendering happens in the original too (docs/known-issues.md).
 
 ## MSVC6 ABI in C++ (`src\msvc6.h`, `src\s4.h`)
-- Compiled with `zig clang --target=i686-pc-windows-msvc -fno-exceptions -fno-rtti`, linked with zig's MinGW tools;
+- Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's MinGW tools;
   `src\runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`.
 - A rebuilt state is a C++ class derived from `CGameState`; hook thunks (`S4R_STATE_THUNKS`) call its members
   qualified, so the original factory, constructor and vtable slots can all be redirected.
@@ -388,7 +388,9 @@ Pitfalls of the test scripts:
   (`MsvcString_Construct`, `MsvcString_Destroy`, `MSVCP60_*`).
 - A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument.
 - Strings by value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
-- C++ EH of the original is not reproduced. Emulate `catch(...)` with an SEH frame
+- C++ exception frames of the original: write an unwind action as `msvc6::UnwindGuard` (`src\UnwindGuard.hpp`; `Dismiss()`
+  on success for a half-built object), a catch block as `try`/`catch`. Older code emulates `catch(...)` with an SEH frame
+
   (`winmain.cpp`, `S4R_CatchAllHandler` in `CConfigManager.cpp`): record {next, handler, jmpbuf}, `fs:0`, RtlUnwind,
   `__builtin_setjmp/longjmp`, and register the handler with `__asm__(".safeseh _Name")`.
 - Inlined C++ objects (e.g. BaseLib file classes) are laid out byte for byte as structs with the original vtables.

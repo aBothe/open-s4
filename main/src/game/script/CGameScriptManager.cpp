@@ -317,7 +317,7 @@ void CGameScriptManager::Release()
 }
 
 /* 0x47d7d0 (ret 0): the destructor: Release, then the current object (0x7792A4) is cleared */
-CGameScriptManager::~CGameScriptManager()
+CGameScriptManager::~CGameScriptManager() noexcept(false)
 {
     Release();
     Current() = NULL;

@@ -5,8 +5,8 @@
  * (0x19C09030, 0x19C0A058..0x19C0A0B8), read through the accessors below; each accessor is the address of one listing operand.
  * The DLL's globals are shared with the original code, so the rebuilt and the original functions see the same state.
  *
- * Not rebuilt (the original stays): MA_OpenMapFile (0x19C01130, SEH frame and file reads), MA_GetPlayerData (0x19C01ED0) and
- * MA_GetMapProperty (0x19C02330, the rest of the .text section). Their callees (0x19C02190, 0x19C023D0 ...) are not rebuilt either.
+ * Not rebuilt (the original stays): MA_OpenMapFile (0x19C01130, SEH frame and file reads). Its callees (0x19C02190, 0x19C025C0,
+ * 0x19C023D0 ...) are not rebuilt either. MA_GetPlayerData and MA_GetMapProperty are rebuilt (see below).
  */
 #ifndef S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
 #define S4R_ENGINE_MAPACCESS_REBUILTMAPACCESS_HPP
@@ -49,6 +49,15 @@ public:
     /* 0x19C022E0 (stdcall, two arguments: int *, int *; ret 8): the two checksums */
     static void GetDataChecksums(int *checksumA, int *checksumB);
 
+    /* 0x19C02330 (stdcall, two arguments: int which, int *out; ret 8). *out = [0x19C0A0A4] for every value of which (see the comment at the function) */
+    static void GetMapProperty(int which, int *out);
+
+    /* 0x19C01ED0 (stdcall, ten arguments; ret 0x28). Player p (1-based, <= record count) and setup s (0-based, < setup count) while open:
+       a, b, c = the record's three dwords, playerName / setupName = new BSTRs (the record name, the setup name), flag1 = Flag1(p, s),
+       flag2 = Flag2(p, s), isFull = (flag2 == 0xFF). Otherwise the fallback text is used and isFull, flag1, c, b, a get *flag2 */
+    static void GetPlayerData(int player, int setup, int *a, int *b, int *c, uint16_t **playerName, uint16_t **setupName,
+                              int *flag1, int *isFull, int *flag2);
+
     /* 0x19C01090 (cdecl, no arguments; ret 0): clears the editor and campaign flags and the open flag, frees the five buffers
        (operator delete through the IAT slot 0x19C07104), and clears their pointers */
     static void ReleaseBuffers();
@@ -65,6 +74,8 @@ public:
     static char *&DescriptionText(unsigned index) { return GAME_VAR(char *, 0x19C0A090 + 4 * index); }
     static int &IsEditor() { return GAME_VAR(int, 0x19C0A0A0); }
     static int &IsCampaign() { return GAME_VAR(int, 0x19C0A0A8); }
+    /* the value MA_GetMapProperty returns (0x19C0A0A4; cleared by ResetGlobals and by the open at 0x19C01186; name is a guess) */
+    static int &MapProperty() { return GAME_VAR(int, 0x19C0A0A4); }
     /* two flags that GetMapData tests (guess: the map has no setup data when both are zero) */
     static int &FlagAC() { return GAME_VAR(int, 0x19C0A0AC); }
     static int &FlagB0() { return GAME_VAR(int, 0x19C0A0B0); }

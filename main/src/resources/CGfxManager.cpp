@@ -195,7 +195,7 @@ CGfxManager::CGfxManager(bool highColor, bool addOn, bool missionCD)
 }
 
 /* 0x583C30 */
-CGfxManager::~CGfxManager()
+CGfxManager::~CGfxManager() noexcept(false)
 {
     vptr = VTBL_CGfxManager;
     DisableGfxFile(-1);

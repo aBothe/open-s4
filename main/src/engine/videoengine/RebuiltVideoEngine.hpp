@@ -3,8 +3,8 @@
  * engine/IVideoEngine.hpp is the game's view of it). The game allocates one byte for the object and the DLL keeps the real state
  * in a VideoPlayer at the global 0x19403010. The exports ignore `this` and work on that global; every member here has the
  * calling convention of its export (stdcall with `this` on the stack, except the constructor and operator=, which are thiscall).
- * The constructor (0x19401104) is not ported: it installs an SEH frame whose only work is a delete on an exception, which
- * operator new (MSVCRT) cannot raise; it is not hooked and the original code keeps running it.
+ * The constructor (0x19401104) is ported (Construct): its SEH frame is the UnwindGuard below, whose only action is a delete
+ * of the new block when the body is left by a throw.
  */
 #ifndef S4R_VIDEOENGINE_REBUILTVIDEOENGINE_HPP
 #define S4R_VIDEOENGINE_REBUILTVIDEOENGINE_HPP
@@ -46,6 +46,11 @@ public:
     void Set_565_GfxMode();
     /* 0x19401209 (stdcall, ret 4) */
     bool IsReadyForNextFrame();
+    /* 0x19401104 (thiscall, ret 0, returns this): the constructor. Allocates the VideoPlayer (operator new(8)), constructs it
+       (VideoPlayer::Construct, 0x19401000) and stores it in the global. The listing's unwind action (FuncInfo 0x19402080, state
+       0 -> -1) deletes the block when a throw leaves the body after the allocation. */
+    RebuiltVideoEngine *Construct();
+
     /* 0x19401217 (thiscall, ret 4): operator=, copies the one byte of src and returns this */
     RebuiltVideoEngine *Assign(const RebuiltVideoEngine *src);
 };

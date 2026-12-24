@@ -75,7 +75,7 @@ public:
     static int &FileIcons() { return GAME_VAR(int, 0x006662A8); }
 
     CGfxManager(bool highColor, bool addOn, bool missionCD);
-    ~CGfxManager();
+    ~CGfxManager() noexcept(false);
     bool     Init();
     bool     EnableGfxFile(int file, int type, bool mapped, int version);
     bool     DisableGfxFile(int file);

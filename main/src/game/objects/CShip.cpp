@@ -45,7 +45,7 @@ namespace game::simulation {
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
 #define SHIP_VTBL                 ((void *)0x005CA4E4)
 
-CShip::~CShip()
+CShip::~CShip() noexcept(false)
 {
     DestroyBase(); /* 0x469250 */
 }

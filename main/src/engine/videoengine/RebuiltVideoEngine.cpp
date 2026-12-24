@@ -4,6 +4,7 @@
  */
 #include "engine/videoengine/RebuiltVideoEngine.hpp"
 #include "engine/videoengine/VideoEngineImports.hpp"
+#include "UnwindGuard.hpp"
 
 namespace engine {
 namespace videoengine {
@@ -73,6 +74,24 @@ void RebuiltVideoEngine::Set_565_GfxMode() { Current()->SetSurfaceFormat(VideoPl
 bool RebuiltVideoEngine::IsReadyForNextFrame() { return Current()->IsReady(); }
 
 /* 0x19401217 */
+/* 0x19401104 (thiscall, ret 0, returns this). Listing (FuncInfo 0x19402080):
+       push -1 / SEH frame; push 8; call operator new; [ebp-0x10] = block; state 0;
+       if block: eax = 0x19401000(block) (no movie: +0 = 0, +4 = -1); global 0x19403010 = eax; return this.
+   The only unwind action (state 0 -> -1, at 0x19401454) is: push [ebp-0x10]; call operator delete. Ported as msvc6::UnwindGuard, so
+   the block is deleted if the body is left by a throw after the allocation. The VideoPlayer constructor cannot throw. */
+RebuiltVideoEngine *RebuiltVideoEngine::Construct()
+{
+    void *block = nullptr;
+    VideoPlayer *player = nullptr;
+    msvc6::UnwindGuard onThrow([&] { VideoEngineImports::Delete(block); });
+    block = VideoEngineImports::New(8);
+    if (block != nullptr)
+        player = static_cast<VideoPlayer *>(block)->Construct();
+    Current() = player;
+    onThrow.Dismiss();
+    return this;
+}
+
 RebuiltVideoEngine *RebuiltVideoEngine::Assign(const RebuiltVideoEngine *src)
 {
     marker = src->marker;

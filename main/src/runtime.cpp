@@ -95,3 +95,14 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD 
     __builtin_longjmp(f->jmpBuf, 1);
 }
 __asm__(".safeseh _S4R_CatchTypeHandler");
+
+/* C++ exception support (build.cmd: -fexceptions). type_info's vtable: the compiler's catch records refer to it; the handler
+ * (__CxxFrameHandler3 of MSVCRT) matches types by their names only. */
+__asm__(".section .rdata,\"dr\"\n"
+        ".globl \"??_7type_info@@6B@\"\n"
+        "\"??_7type_info@@6B@\":\n"
+        "  .long 0\n"
+        ".text\n");
+
+/* called when an exception leaves a noexcept function or a destructor */
+extern "C" void __std_terminate() { __builtin_trap(); }

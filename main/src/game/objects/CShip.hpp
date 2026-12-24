@@ -40,7 +40,7 @@ public:
 
     /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
        0x469250 (CVehicle, not rebuilt) finishes the object. */
-    ~CShip();
+    ~CShip() noexcept(false);
 
     /* 0x467510 (thiscall, one argument: the stream; ret 4): the load constructor of a ship from a save. The base load 0x469300
        (CVehicle, not rebuilt) runs first, then the vtable CShip 0x5CA4E4, the version (must be 1, else the invalid-map

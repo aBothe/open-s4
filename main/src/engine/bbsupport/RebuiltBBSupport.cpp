@@ -10,6 +10,8 @@
 namespace engine {
 namespace bbsupport {
 
+using msvc6::CatchAllFrame;
+
 /* 0x18001FCA: mov eax, 0x146; ret */
 unsigned RebuiltBBSupport::DllVersion()
 {
@@ -211,6 +213,269 @@ void RebuiltBBSupport::OpenTraceFile(const char *first, const char *second)
         auto slot = reinterpret_cast<void(CC_STDCALL *)(void *, const char *, const char *)>(TraceObjectVtable(obj)[3]);
         slot(obj, first, second);
     }
+}
+
+namespace {
+
+/* a string of the DLL's data at its address */
+inline const char *DllString(uintptr_t address)
+{
+    return reinterpret_cast<const char *>(address);
+}
+
+/* IMAGEHLP_LINE (SymGetLineFromAddr), 0x14 bytes */
+struct ImageHlpLine {
+    uint32_t sizeOfStruct; /* +0x00: 0x14 */
+    uint32_t key;          /* +0x04 */
+    uint32_t lineNumber;   /* +0x08 */
+    const char *fileName;  /* +0x0C */
+    uint32_t address;      /* +0x10 */
+};
+static_assert(offsetof(ImageHlpLine, lineNumber) == 0x08, "ImageHlpLine::lineNumber");
+static_assert(offsetof(ImageHlpLine, fileName) == 0x0C, "ImageHlpLine::fileName");
+static_assert(sizeof(ImageHlpLine) == 0x14, "ImageHlpLine size");
+
+/* IMAGEHLP_SYMBOL (SymGetSymFromAddr): the name follows the fields; the original's buffer is 0x400 bytes with MaxNameLength 0x3E7 */
+struct ImageHlpSymbol {
+    uint32_t sizeOfStruct;  /* +0x00: 0x18 */
+    uint32_t address;       /* +0x04 */
+    uint32_t size;          /* +0x08 */
+    uint32_t flags;         /* +0x0C */
+    uint32_t maxNameLength; /* +0x10: 0x3E7 */
+    char name[4];           /* +0x14 */
+};
+static_assert(offsetof(ImageHlpSymbol, maxNameLength) == 0x10, "ImageHlpSymbol::maxNameLength");
+static_assert(offsetof(ImageHlpSymbol, name) == 0x14, "ImageHlpSymbol::name");
+static_assert(sizeof(ImageHlpSymbol) == 0x18, "ImageHlpSymbol size");
+
+/* the 0x400 byte buffer of the symbol lookup */
+union SymbolBuffer {
+    ImageHlpSymbol symbol;
+    unsigned char raw[0x400];
+};
+static_assert(sizeof(SymbolBuffer) == 0x400, "SymbolBuffer size");
+
+/* MODULEENTRY32 (Module32First/Next), 0x224 bytes */
+struct ModuleEntry32 {
+    uint32_t dwSize;          /* +0x00: 0x224 */
+    uint32_t th32ModuleID;    /* +0x04 */
+    uint32_t th32ProcessID;   /* +0x08 */
+    uint32_t glblcntUsage;    /* +0x0C */
+    uint32_t proccntUsage;    /* +0x10 */
+    uint32_t modBaseAddr;     /* +0x14 */
+    uint32_t modBaseSize;     /* +0x18 */
+    uint32_t hModule;         /* +0x1C */
+    char szModule[256];       /* +0x20 */
+    char szExePath[260];      /* +0x120 */
+};
+static_assert(offsetof(ModuleEntry32, modBaseAddr) == 0x14, "ModuleEntry32::modBaseAddr");
+static_assert(offsetof(ModuleEntry32, hModule) == 0x1C, "ModuleEntry32::hModule");
+static_assert(offsetof(ModuleEntry32, szModule) == 0x20, "ModuleEntry32::szModule");
+static_assert(sizeof(ModuleEntry32) == 0x224, "ModuleEntry32 size");
+
+/* the ADDRESS of a STACKFRAME (12 bytes) and the STACKFRAME fields the port reads; the frame is owned by the caller */
+struct AddressView {
+    uint32_t offset;  /* +0x00 */
+    uint16_t segment; /* +0x04 */
+    uint32_t mode;    /* +0x08 */
+};
+static_assert(sizeof(AddressView) == 12, "AddressView size");
+struct StackFrameView {
+    AddressView addrPc;                         /* +0x00 */
+    unsigned char pad[0x34 - sizeof(AddressView)];
+    uint32_t params[4];                         /* +0x34 */
+};
+static_assert(offsetof(StackFrameView, params) == 0x34, "StackFrameView::params");
+
+/* the CONTEXT fields the port reads: SegCs at +0xBC */
+struct ContextView {
+    unsigned char pad[0xBC];
+    uint32_t segCs; /* +0xBC */
+};
+static_assert(offsetof(ContextView, segCs) == 0xBC, "ContextView::segCs");
+
+typedef int(CC_STDCALL *SymFromAddrFn)(void *process, unsigned address, unsigned *displacement, ImageHlpSymbol *symbol);
+typedef int(CC_STDCALL *SymLineFromAddrFn)(void *process, unsigned address, unsigned *displacement, ImageHlpLine *line);
+typedef int(CC_STDCALL *StackWalkFn)(unsigned machine, void *process, void *thread, StackFrameView *frame, void *context,
+                                     void *readMemory, void *functionTable, void *moduleBase, void *translate);
+
+/* 0x18001FD6, the read: the MZ check and the TimeDateStamp of the PE header. A fault here is caught by the caller's guard. */
+__declspec(noinline) void ReadModuleTimeDateStamp(const unsigned char *module, volatile unsigned *stamp)
+{
+    if (module == nullptr) {
+        return;
+    }
+    if (*reinterpret_cast<const uint16_t *>(module) != 0x5A4D) {
+        return;
+    }
+    const unsigned char *nt = module + *reinterpret_cast<const uint32_t *>(module + 0x3C);
+    *stamp = *reinterpret_cast<const uint32_t *>(nt + 8);
+}
+
+/* 0x18002044 / 0x180020FB: RegOpenKeyExA(HKLM, "Software\\BlueByte", 0, KEY_ALL_ACCESS, &key); RegQueryValueExA(key, name, 0, &type,
+   data, &size); RegCloseKey(key). The strings are the DLL's own (0x18007298 for the key). Returns false when the key does not open or
+   the query fails; then *data is 0. The original's 0x10 byte name buffer holds the same name as the literal used here. */
+bool ReadBlueByteDword(const char *valueName, unsigned *data)
+{
+    void *key = nullptr;
+    const unsigned hklm = 0x80000002u;
+    const unsigned keyAllAccess = 0xF003Fu;
+    if (BB_RegOpenKeyExA(reinterpret_cast<void *>(static_cast<uintptr_t>(hklm)), DllString(0x18007298u), 0, keyAllAccess, &key) != 0) {
+        return false;
+    }
+    unsigned type = 4;
+    unsigned size = 4;
+    *data = 0;
+    long status = BB_RegQueryValueExA(key, valueName, nullptr, &type, data, &size);
+    BB_RegCloseKey(key);
+    if (status != 0) {
+        *data = 0;
+        return false;
+    }
+    return true;
+}
+
+/* 0x18002317 body: out[0] = 0; symbol lookup; on failure the line lookup; *length is kept up to date for the caller's guard */
+__declspec(noinline) void FormatFrameSymbolBody(char *out, unsigned address, volatile int *length)
+{
+    out[0] = 0;
+    void *process = GAME_VAR(void *, 0x18007B48u);
+    SymbolBuffer symbol;
+    BB_memset(&symbol, 0, sizeof symbol);
+    symbol.symbol.sizeOfStruct = 0x18;
+    symbol.symbol.maxNameLength = 0x3E7;
+    unsigned displacement = 0;
+    auto symFromAddr = reinterpret_cast<SymFromAddrFn>(GAME_VAR(void *, 0x18007B64u));
+    if (symFromAddr(process, address, &displacement, &symbol.symbol)) {
+        *length = BB_wsprintfA(out, DllString(0x1800737Cu), symbol.symbol.name, displacement);
+    }
+
+    ImageHlpLine line;
+    BB_memset(&line, 0, sizeof line);
+    line.sizeOfStruct = 0x14;
+    unsigned lineDisplacement = 0;
+    auto symLineFromAddr = reinterpret_cast<SymLineFromAddrFn>(GAME_VAR(void *, 0x18007B68u));
+    if (symLineFromAddr(process, address, &lineDisplacement, &line)) {
+        const char *separator = (*length > 0) ? DllString(0x18007378u) : DllString(0x18007B24u);
+        *length += BB_wsprintfA(out + *length, DllString(0x1800736Cu), separator, line.fileName, line.lineNumber);
+    }
+}
+
+/* 0x1800251D body: the StackWalk step, the line of the frame and the PC text; *length is kept up to date for the caller's guard */
+__declspec(noinline) void WalkFrameBody(char *out, void *process, void *thread, void *frameArg, void *contextArg, volatile int *length)
+{
+    out[0] = 0;
+    auto *frame = static_cast<StackFrameView *>(frameArg);
+    auto *context = static_cast<ContextView *>(contextArg);
+    auto stackWalk = reinterpret_cast<StackWalkFn>(GAME_VAR(void *, 0x18007B58u));
+    const unsigned machineI386 = 0x14C;
+    if (!stackWalk(machineI386, process, thread, frame, context, nullptr, GAME_VAR(void *, 0x18007B5Cu),
+                   GAME_VAR(void *, 0x18007B60u), nullptr)) {
+        return;
+    }
+    *length = BB_wsprintfA(out, DllString(0x18007384u), context->segCs, frame->addrPc.offset, frame->params[0], frame->params[1],
+                           frame->params[2], frame->params[3]);
+    *length += RebuiltBBSupport::FormatFrameSymbol(out + *length, frame->addrPc.offset);
+}
+
+} /* namespace */
+
+/* 0x18001FD6 (stdcall, ret 4): the guard is the original's __except(1), so a fault returns 0 */
+unsigned RebuiltBBSupport::GetModuleTimeDateStamp(const void *module)
+{
+    volatile unsigned stamp = 0;
+    volatile CatchAllFrame guard;
+    if (CATCH_ALL_TRY(guard)) {
+        ReadModuleTimeDateStamp(static_cast<const unsigned char *>(module), &stamp);
+        CatchAll_End(guard);
+    }
+    return stamp;
+}
+
+/* 0x18002044 (plain ret): the value "Developer" is one of the two codes */
+bool RebuiltBBSupport::IsDevelopmentMachine()
+{
+    unsigned value = 0;
+    if (!ReadBlueByteDword("Developer", &value)) {
+        return false;
+    }
+    return value == 0x1BB7353u || value == 0x29061971u;
+}
+
+/* 0x180020FB (plain ret): IsDevelopmentMachine, then the value "DeveloperId"; 0 when either step fails */
+unsigned RebuiltBBSupport::DevelopmentMachineId()
+{
+    if (!IsDevelopmentMachine()) {
+        return 0;
+    }
+    unsigned value = 0;
+    if (!ReadBlueByteDword("DeveloperId", &value)) {
+        return 0;
+    }
+    return value;
+}
+
+/* 0x18002204 (plain ret): see RebuiltBBSupport.hpp. The original's MODULEENTRY32 is a stack buffer of 0x224 bytes (memset, then
+   dwSize = 0x224) and every failure path writes its message at trace level 2. */
+void RebuiltBBSupport::TraceDumpModules()
+{
+    void *kernel = BB_GetModuleHandleA(DllString(0x1800735Cu));
+    if (kernel == nullptr) {
+        TracePrintF(2, DllString(0x180072C0u));
+        return;
+    }
+    auto createSnapshot = reinterpret_cast<void *(CC_STDCALL *)(unsigned, unsigned)>(
+        BB_GetProcAddress(kernel, DllString(0x18007340u)));
+    auto moduleFirst = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(BB_GetProcAddress(kernel, DllString(0x18007330u)));
+    auto moduleNext = reinterpret_cast<int(CC_STDCALL *)(void *, ModuleEntry32 *)>(BB_GetProcAddress(kernel, DllString(0x18007320u)));
+    if (createSnapshot == nullptr || moduleFirst == nullptr || moduleNext == nullptr) {
+        TracePrintF(2, DllString(0x180072C0u));
+        return;
+    }
+    const unsigned th32SnapModule = 8;
+    void *snapshot = createSnapshot(th32SnapModule, 0);
+    if (snapshot == nullptr) {
+        TracePrintF(2, DllString(0x180072E4u));
+        return;
+    }
+    ModuleEntry32 entry;
+    BB_memset(&entry, 0, sizeof entry);
+    entry.dwSize = sizeof entry;
+    if (moduleFirst(snapshot, &entry)) {
+        do {
+            unsigned stamp = GetModuleTimeDateStamp(reinterpret_cast<const void *>(static_cast<uintptr_t>(entry.hModule)));
+            TracePrintF(1, DllString(0x18007304u), entry.modBaseAddr, entry.modBaseSize, entry.szModule, stamp);
+        } while (moduleNext(snapshot, &entry));
+    }
+    BB_CloseHandle(snapshot);
+}
+
+/* 0x18002317 (stdcall, ret 8): the gate and the guard; see FormatFrameSymbolBody */
+int RebuiltBBSupport::FormatFrameSymbol(char *out, unsigned address)
+{
+    volatile int length = 0;
+    if (GAME_VAR(int32_t, 0x18007B44u) > 0 && out != nullptr) {
+        volatile CatchAllFrame guard;
+        if (CATCH_ALL_TRY(guard)) {
+            FormatFrameSymbolBody(out, address, &length);
+            CatchAll_End(guard);
+        }
+    }
+    return length;
+}
+
+/* 0x1800251D (cdecl, plain ret): the gate and the guard; see WalkFrameBody */
+int RebuiltBBSupport::WalkFrame(char *out, void *process, void *thread, void *frame, void *context)
+{
+    volatile int length = 0;
+    if (GAME_VAR(int32_t, 0x18007B44u) > 0 && out != nullptr) {
+        volatile CatchAllFrame guard;
+        if (CATCH_ALL_TRY(guard)) {
+            WalkFrameBody(out, process, thread, frame, context, &length);
+            CatchAll_End(guard);
+        }
+    }
+    return length;
 }
 
 } /* namespace bbsupport */

@@ -110,7 +110,7 @@ CGameSettings::CGameSettings()
 }
 
 /* 0x4EDF10 */
-CGameSettings::~CGameSettings()
+CGameSettings::~CGameSettings() noexcept(false)
 {
     if (m_preview) {
         game_delete(m_preview);

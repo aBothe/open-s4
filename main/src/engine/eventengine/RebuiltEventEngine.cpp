@@ -4,6 +4,7 @@
  * procedure. Port of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
 #include <string.h>
+#include "UnwindGuard.hpp"
 #include "engine/eventengine/RebuiltEventEngine.hpp"
 #include "engine/eventengine/CEvn_Window.hpp"
 
@@ -242,7 +243,7 @@ bool RebuiltEventEngine::UnRegisterHandle(void *handle)
 }
 
 /* 0x184014E8 (stdcall, ret 8). The original's SEH frame (handler 0x1840227E, scope table 0x18403368) has one unwind action: when an
- * exception leaves the state-0 part (the Construct call), it frees the new list storage (FreeNode). The __try/__finally below does
+ * exception leaves the state-0 part (the Construct call), it frees the new list storage (FreeNode). The msvc6::UnwindGuard below does
  * the same. The list is created on the first registration; the value is inserted before the first node of the ring (the sentinel's
  * next). Returns true when the list exists after the insert. */
 bool RebuiltEventEngine::RegisterHandle(void *handle)
@@ -253,12 +254,9 @@ bool RebuiltEventEngine::RegisterHandle(void *handle)
         void *storage = ((void *(CC_CDECL *)(unsigned))IAT_PTR(0x18403038))(sizeof(EvnHandleList));
         EvnHandleList *list = nullptr;
         if (storage != nullptr) {
-            __try {
-                list = reinterpret_cast<EvnHandleList *>(storage)->Construct();
-            } __finally {
-                if (_abnormal_termination())
-                    EvnHandleList::FreeNode(static_cast<EvnNode *>(storage));
-            }
+            msvc6::UnwindGuard onThrow([&] { EvnHandleList::FreeNode(static_cast<EvnNode *>(storage)); });
+            list = reinterpret_cast<EvnHandleList *>(storage)->Construct();
+            onThrow.Dismiss();
         }
         handles = list;
     }

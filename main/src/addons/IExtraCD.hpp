@@ -8,7 +8,7 @@
 namespace addons {
 class IExtraCD {
 public:
-    virtual ~IExtraCD() {}
+    virtual ~IExtraCD() noexcept(false) {}
     virtual void Reset() = 0;
     virtual bool IsAvailable() = 0;
     virtual void ShowStartScreen(int a, int b) = 0;

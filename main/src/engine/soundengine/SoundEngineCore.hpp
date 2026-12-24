@@ -3,7 +3,7 @@
  * 0x44 bytes, built by 0x1900165A (vtable 0x190051B8) and kept in the global at 0x19007264 (Current()).
  *
  * Names are guesses from the uses in the listing (see SoundEngineCore.cpp); the layout is checked by the static_asserts.
- * Not ported: the methods that call the CRT EH frame or std::string (0x19002459, 0x190029CB, 0x190028CC, 0x1900163D).
+ * Ported with their SEH frames or std::string: CreateQueue (0x19002459), CopyCardName (0x190029CB). Not ported: 0x190028CC, 0x1900163D.
  */
 #ifndef S4R_SOUNDENGINE_SOUNDENGINECORE_HPP
 #define S4R_SOUNDENGINE_SOUNDENGINECORE_HPP
@@ -14,6 +14,7 @@
 #include "FadeRecord.hpp"
 #include "SoundCardInfo.hpp"
 #include "SoundPlaylist.hpp"
+#include "msvc6_string.h"
 
 namespace engine::soundengine {
 
@@ -84,6 +85,10 @@ public:
     void UpdateFades();
     void InitPlaylist(int32_t list, int32_t a);
     bool AddTitleToPlaylist(int32_t list, void *file, int32_t fadeTime);
+    /* 0x19002459 (thiscall, 1 argument, ret 4): frees the old queue, then queue = count entries (see SoundEngineCore.cpp) */
+    void CreateQueue(int32_t count);
+    /* 0x190029CB (thiscall, 2 arguments: result, index; ret 8; returns result): copies the name of sound card index into result */
+    msvc6::MsvcString *CopyCardName(msvc6::MsvcString *result, int32_t index);
     int32_t SampleIdByHandle(void *handle);
     bool IsRunning(int32_t id);
     int32_t FindSampleIndex(int32_t id);

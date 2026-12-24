@@ -15,6 +15,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "msvc6_string.h"
 #include "PlaylistEntry.hpp"
 
 namespace engine::soundengine {
@@ -59,6 +60,18 @@ public:
             return title;
         return reinterpret_cast<const char *>(*reinterpret_cast<const uint32_t *>(0x19005050));
     }
+
+    /* 0x19002A1F (thiscall, ret 0): the constructor, run for each element of a queue array (see SoundEngineCore::CreateQueue).
+     * It stores the top byte of this (the listing's [esp+3] after push ecx) at +4, zeroes the vector and the counters, and sets
+     * the vtable. Defined in SoundPlaylist.cpp. */
+    void Construct();
+
+    /* 0x19002A4B (thiscall, ret 0): the destructor (non-deleting): vtable = 0x190051CC, Clear(), then the item vector is freed
+     * (0x19002CEB). The listing's unwind action (state 0 -> -1, 0x19004AF4) frees the vector when Clear throws. */
+    void Destruct();
+
+    /* 0x19002A9F (thiscall, 2 arguments, ret 8): appends a title, a copy of *file, with the value fadeTime. Defined in SoundPlaylist.cpp. */
+    void AddTitle(const msvc6::MsvcString *file, int32_t fadeTime);
 
     /* 0x19002B60 NextTitle, 0x19002C5C SeekFromStreamInfo, 0x19002A84 Init, 0x19002B1A Clear: defined in SoundPlaylist.cpp. */
     void NextTitle();

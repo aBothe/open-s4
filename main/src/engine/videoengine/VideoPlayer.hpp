@@ -34,6 +34,8 @@ public:
     bool RenderToSurface(uint16_t *surface, unsigned pitch);
     /* 0x194010E0 / 0x194010E8: store the format */
     void SetSurfaceFormat(int format);
+    /* 0x19401000 (thiscall, ecx = the new block, eax = the block): no movie (+0 = 0), format -1 (+4); returns this */
+    VideoPlayer *Construct();
 };
 
 static_assert(offsetof(VideoPlayer, bink) == 0x00, "VideoPlayer::bink");

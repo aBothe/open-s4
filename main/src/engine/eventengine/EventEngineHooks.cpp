@@ -135,6 +135,8 @@ void CC_CDECL EventEngineHook_SendLogicStatic_Destruct() { CEvn_Logic::DestructS
 EvnNode *CC_STDCALL EventEngineHook_EvnHandleList_NewNode(EvnNode *next, EvnNode *prev) { return EvnHandleList::NewNode(next, prev); }
 /* 0x18401C00: EvnHandleList::EvnHandleList (thiscall, plain ret; returns this) */
 EvnHandleList *CC_THISCALL EventEngineHook_EvnHandleList_Construct(EvnHandleList *self) { return self->Construct(); }
+/* 0x18401C48: EvnHandleList destructor (thiscall, plain ret) */
+void CC_THISCALL EventEngineHook_EvnHandleList_Destruct(EvnHandleList *self) { self->Destruct(); }
 /* 0x18401F18: frees a node (cdecl, ret 0) */
 void CC_CDECL EventEngineHook_EvnHandleList_FreeNode(EvnNode *node) { EvnHandleList::FreeNode(node); }
 /* 0x18401674: Insert (thiscall, ret 0xC). ECX is the ring at +4 of the list (see EvnHandleList::FromRing). */
@@ -198,6 +200,7 @@ const engine::DllHook kHooks[] = {
     {0x18401DD1, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)EventEngineHook_CEvn_Logic_Load, "EventEngine::CEvn_Logic::Load"},
     {0x18401BDC, {0x6A, 0x0C, 0xE8, 0xC3, 0x03}, (void *)EventEngineHook_EvnHandleList_NewNode, "EventEngine::EvnHandleList::NewNode"},
     {0x18401C00, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)EventEngineHook_EvnHandleList_Construct, "EventEngine::EvnHandleList::Construct"},
+    {0x18401C48, {0xB8, 0x9C, 0x22, 0x40, 0x18}, (void *)EventEngineHook_EvnHandleList_Destruct, "EventEngine::EvnHandleList::Destruct"},
     {0x18401F18, {0xFF, 0x74, 0x24, 0x04, 0xE8}, (void *)EventEngineHook_EvnHandleList_FreeNode, "EventEngine::EvnHandleList::FreeNode"},
     {0x18401674, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)EventEngineHook_EvnHandleList_Insert, "EventEngine::EvnHandleList::Insert"},
     {0x184016AC, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)EventEngineHook_EvnHandleList_Erase, "EventEngine::EvnHandleList::Erase"},

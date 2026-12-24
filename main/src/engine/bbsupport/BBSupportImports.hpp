@@ -14,6 +14,11 @@
 #define BB_DeleteFileA ((int(CC_STDCALL *)(const char *))IAT_PTR(0x18005024))
 #define BB_FlushFileBuffers ((int(CC_STDCALL *)(void *))IAT_PTR(0x18005018))
 #define BB_SetLastError ((void(CC_STDCALL *)(unsigned))IAT_PTR(0x18005060))
+#define BB_RegCloseKey ((long(CC_STDCALL *)(void *))IAT_PTR(0x18005000))
+#define BB_RegQueryValueExA ((long(CC_STDCALL *)(void *, const char *, unsigned *, unsigned *, void *, unsigned *))IAT_PTR(0x18005004))
+#define BB_RegOpenKeyExA ((long(CC_STDCALL *)(void *, const char *, unsigned, unsigned, void **))IAT_PTR(0x18005008))
+#define BB_GetProcAddress ((void *(CC_STDCALL *)(void *, const char *))IAT_PTR(0x18005040))
+#define BB_GetModuleHandleA ((void *(CC_STDCALL *)(const char *))IAT_PTR(0x18005044))
 /* MSVCRT.dll */
 #define BB_malloc ((void *(CC_CDECL *)(size_t))IAT_PTR(0x180050D4))
 #define BB_free ((void(CC_CDECL *)(void *))IAT_PTR(0x18005120))

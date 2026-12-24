@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include "s4.h"
 #include "SoundEngineCore.hpp"
+#include "UnwindGuard.hpp"
 
 namespace engine::soundengine {
 namespace {
@@ -65,6 +66,8 @@ SoundPlaylist *QueueAt(SoundEngineCore *self, int32_t index)
  * at 0x1900509C; the listing jumps there from 0x19004864) takes st(0) and returns the truncated value in eax. */
 #define S4R_X87_CLOBBERS "st", "st(1)", "st(2)", "memory"
 
+// Origin (inferred): compiler-generated from ordinary C++: a double copy (fld/fstp) in Fade (0x19001E8E)
+// Float to int: none
 /* 0x19001EDD (found record) and 0x19001F07 (new record): temp = the value of the record, or (double)GetVolume(id) */
 void FadeTempFromValue(double &temp, const FadeRecord *rec)
 {
@@ -75,6 +78,8 @@ void FadeTempFromValue(double &temp, const FadeRecord *rec)
                      : S4R_X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild and fstp of a double in Fade (0x19001E8E)
+// Float to int: none
 void FadeTempFromVolume(double &temp, int32_t oldVolume)
 {
     __asm__ volatile("fildl %[volume]\n\t"
@@ -84,6 +89,8 @@ void FadeTempFromVolume(double &temp, int32_t oldVolume)
                      : S4R_X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: double arithmetic with fild/fidiv/fdivp in Fade (0x19001E8E)
+// Float to int: none
 /* 0x19001F28 .. 0x19001F4A: value = temp; target = (double)volume; step = (volume - temp) / (ms / timerInterval) */
 void FadeStoreRecord(FadeRecord *rec, double temp, int32_t volume, int32_t ms, int32_t interval)
 {
@@ -101,6 +108,8 @@ void FadeStoreRecord(FadeRecord *rec, double temp, int32_t volume, int32_t ms, i
                      : S4R_X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fadd on the value, then _ftol in UpdateFades (0x19001FA3)
+// Float to int: _ftol truncation
 /* 0x19001FC7 .. 0x19001FF0: value += step (fld step; fadd value; fstp value), then st(0) = value and _ftol. Returns eax. */
 int32_t FadeAdvanceTicks(FadeRecord *rec, void *ftol)
 {
@@ -117,6 +126,8 @@ int32_t FadeAdvanceTicks(FadeRecord *rec, void *ftol)
     return result;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fcomp against 0.0 with fnstsw in UpdateFades (0x19001FA3)
+// Float to int: none
 /* 0x1900205B .. 0x19002078 and 0x19002083..: the fade's end test. stepUp = step > 0.0 (ja after the first compare); valueBelow =
  * value < target or unordered (jb); valueAbove = value > target (ja). The flags come from fnstsw/sahf as in the listing. */
 void FadeCompare(const FadeRecord *rec, unsigned char &stepUp, unsigned char &valueBelow, unsigned char &valueAbove)
@@ -905,7 +916,51 @@ uint32_t SoundEngineCore::PlayQueueEntry(int32_t list, int32_t volume)
     return PlayStream(title, volume, 0x40, false, list);
 }
 
-/* 0x190020EF (thiscall, 3 arguments, ret 0xC, returns bool): adds a title to a queue entry (0x19002A9F, not ported). */
+/* 0x19002459 (thiscall, 1 argument, ret 4). Listing: FuncInfo 0x19005488, handler 0x19004AD6, one unwind action (state 0 -> -1,
+ * 0x19004ACC): push [ebp+8]; operator delete, i.e. the new block is freed when a throw leaves the state-0 part.
+ *   if queue != null: (*queue vtable[0])(queue, 3)     the vector deleting destructor frees the old array (count at block - 4)
+ *   queueCount = count
+ *   block = operator new(count * 0x30 + 4)           state 0 from here (the listing sets it after the store of block)
+ *   if block: block[0] = count; 0x1900486A(block + 4, 0x30, count, 0x19002A1F, 0x19002A4B) (array construct, stdcall, ret 0x14)
+ *   queue = block ? block + 4 : null                 (only when the construction did not throw)
+ * Listing detail: the state stays 0 through the normal path (no state -1 store), so the action only runs on a throw. */
+void SoundEngineCore::CreateQueue(int32_t count)
+{
+    if (queue != nullptr) {
+        void *first = queue;
+        void *const vtable = *static_cast<void *const *>(first);
+        reinterpret_cast<void *(CC_THISCALL *)(void *, int32_t)>(*static_cast<void *const *>(vtable))(first, 3);
+    }
+    queueCount = count;
+    uint8_t *block = nullptr;
+    SoundPlaylist *created = nullptr;
+    msvc6::UnwindGuard onThrow([&] { Free(block); });
+    block = static_cast<uint8_t *>(Alloc(static_cast<size_t>(count) * 0x30 + 4));
+    if (block != nullptr) {
+        *reinterpret_cast<int32_t *>(block) = count;
+        reinterpret_cast<void(CC_STDCALL *)(void *, uint32_t, int32_t, void *, void *)>(0x1900486A)(
+            block + 4, 0x30, count, reinterpret_cast<void *>(0x19002A1F), reinterpret_cast<void *>(0x19002A4B));
+        created = reinterpret_cast<SoundPlaylist *>(block + 4);
+    }
+    onThrow.Dismiss();
+    queue = created;
+}
+
+/* 0x190029CB (thiscall, 2 arguments, ret 8; returns the result in eax). Listing: no frame, no try. The card entry is 20 bytes, its
+ * name string at +4 (SoundCardInfo: deviceId at +0). src = soundCards + index * 20 + 4 (lea eax,[eax+eax*4]; [ecx+eax*4+4]).
+ * Body: result.allocator = src.allocator (byte copy, mov al,[esi]; mov [edi],al); _Tidy(false) on result (0x19005030);
+ * result.assign(src, 0, npos) (0x19005048, npos through the slot 0x1900504C). */
+msvc6::MsvcString *SoundEngineCore::CopyCardName(msvc6::MsvcString *result, int32_t index)
+{
+    msvc6::MsvcString *src = reinterpret_cast<msvc6::MsvcString *>(reinterpret_cast<uint8_t *>(soundCards) + index * 20 + 4);
+    result->allocator = src->allocator;
+    Iat<void(CC_THISCALL *)(void *, bool)>(0x19005030)(result, false);
+    Iat<void *(CC_THISCALL *)(void *, const void *, uint32_t, uint32_t)>(0x19005048)(
+        result, src, 0, *static_cast<const uint32_t *>(*reinterpret_cast<void *const *>(0x1900504C)));
+    return result;
+}
+
+/* 0x190020EF (thiscall, 3 arguments, ret 0xC, returns bool): adds a title to a queue entry (0x19002A9F, ported in SoundPlaylist.cpp). */
 bool SoundEngineCore::AddTitleToPlaylist(int32_t list, void *file, int32_t fadeTime)
 {
     if (!queue)
@@ -1081,6 +1136,11 @@ CC_THISCALL void S4R_SoundEngineCore_InitPlaylist(SoundEngineCore *self, int32_t
 CC_THISCALL bool S4R_SoundEngineCore_AddTitleToPlaylist(SoundEngineCore *self, int32_t list, void *file, int32_t fadeTime)
 {
     return self->AddTitleToPlaylist(list, file, fadeTime);
+}
+CC_THISCALL void S4R_SoundEngineCore_CreateQueue(SoundEngineCore *self, int32_t count) { self->CreateQueue(count); }
+CC_THISCALL msvc6::MsvcString *S4R_SoundEngineCore_CopyCardName(SoundEngineCore *self, msvc6::MsvcString *result, int32_t index)
+{
+    return self->CopyCardName(result, index);
 }
 CC_THISCALL int32_t S4R_SoundEngineCore_SampleIdByHandle(SoundEngineCore *self, void *handle)
 {

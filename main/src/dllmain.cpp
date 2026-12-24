@@ -826,7 +826,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui", true},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc", true},
     /* video state (CStateVideo.cpp) */
-    {0x004DDE70, {0x6A, 0xFF, 0x68, 0xBB, 0x8D}, (void *)game::states::menus::CStateVideo::Create, "CStateVideo factory", true},
+    {0x004DDE70, {0x6A, 0xFF, 0x68, 0xBB, 0x8D}, (void *)game::states::menus::CStateVideo::Create, "CStateVideo factory"},
     {0x004DDED0, {0x6A, 0xFF, 0x68, 0xE3, 0x8D}, (void *)S4R_CStateVideo_ctor, "CStateVideo ctor", true},
     {0x004DE050, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateVideo_DeletingDtor, "CStateVideo deleting dtor"},
     {0x004DE070, {0x6A, 0xFF, 0x68, 0xF8, 0x8D}, (void *)S4R_CStateVideo_dtor, "CStateVideo dtor", true},

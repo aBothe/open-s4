@@ -104,7 +104,7 @@ public:
     int         m_4bc, m_4c0;           /* +0x4bc */
 
     CGameSettings();
-    ~CGameSettings();
+    ~CGameSettings() noexcept(false);
     void        Reset();
     bool        LoadMap(msvc6::MsvcString name, int human, int hostAddress, int preview, int checksums, int setup, int aiType,
                         int mode, int twoPlayers, int notTwo);
