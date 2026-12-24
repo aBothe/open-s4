@@ -15,6 +15,10 @@ namespace game::simulation {
 class ObjectBase;
 }
 
+namespace io {
+class CMapFile;
+}
+
 namespace game::ecosector {
 class CEcoSector;
 class CEcoSectorIterator;
@@ -43,6 +47,8 @@ public:
     void          CallEachSlot();                          /* 0x4a1f30: 0x49dae0 on every slot 1..count */
     void          RemoveSector(int index);                 /* 0x4a0d10 */
     void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
+    /* 0x4A0530 (thiscall, one stack argument: the map file; ret 4): loads chunk 0xB4 of a save (CEcoSectorManager_Load.cpp). */
+    void          Load(io::CMapFile &file);
     /* 0x49FDF0 (thiscall, no arguments; plain ret): the body of the destructor. Reset, then the nine ids vectors are destroyed
        last element first (0x5B0286 with the vector destructor 0x41E3C0). The only unwind action of the original's frame (state 0)
        does the same destruction when Reset throws, so the port keeps it in a msvc6::UnwindGuard. See CEcoSectorManager.cpp. */
@@ -140,6 +146,7 @@ void CC_THISCALL S4R_CEcoSectorManager_CallEachSlot(game::ecosector::CEcoSectorM
 void CC_THISCALL S4R_CEcoSectorManager_RemoveSector(game::ecosector::CEcoSectorManager *self, int index);
 void CC_THISCALL S4R_CEcoSectorManager_RemoveSectorWrap(game::ecosector::CEcoSectorManager *self, int index);
 int  CC_THISCALL S4R_CEcoSectorManager_AddSectorWrap(game::ecosector::CEcoSectorManager *self, int owner);
+void CC_THISCALL S4R_CEcoSectorManager_Load(game::ecosector::CEcoSectorManager *self, io::CMapFile *file); /* 0x4A0530 (ret 4) */
 void CC_THISCALL S4R_CEcoSectorManager_Reset(game::ecosector::CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_DestructBody(game::ecosector::CEcoSectorManager *self); /* 0x49FDF0 (ret 0) */
 int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::ecosector::CEcoSectorManager *self, int sector);

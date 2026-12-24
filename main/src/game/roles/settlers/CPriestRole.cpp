@@ -34,6 +34,12 @@
 #include "game/map/Landscape.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/roles/settlers/PriestSpellCast.hpp"
+#include "game/map/SpiralSearch.hpp"
+#include "game/CellOffsetTable.hpp"
+#include "game/CEffects.hpp"
+#include "game/ai/AIMaskTables.hpp"
+#include "game/animals/CAnimalManager.hpp"
+#include "game/simulation/CMapObjectMgr.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/EntityAction.hpp"
@@ -280,6 +286,64 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
     if (script != nullptr && *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(script) + 0x5F4) > 0)
         script->FireEvent(0x16, player, spell, x, y);
     return 1;
+}
+
+/* 0x4B4DC0 (thiscall, five arguments; ret 0x14): see PriestSpellCast.hpp. foundX and foundY of the search give the cell of
+   the effect. */
+int32_t PriestSpellCast::AffectInArea(uint32_t playerMask, uint32_t classBits, game::simulation::ObjectFlags effectBit,
+                                      int32_t unitEffect, int32_t areaEffect)
+{
+    game::map::SpiralSearch search;
+    search.index = 0;
+    search.x = x;
+    search.y = y;
+    search.count = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(tableValue));
+    search.mask = playerMask;
+    search.limit = classBits;
+
+    int32_t affected = 0;
+    game::simulation::ObjectBase *found;
+    while (static_cast<uint8_t>(search.Step(&found)) != 0) {
+        if (found->HasFlag(effectBit))
+            continue;
+        found->AddFlag(effectBit);
+        void *net = game::simulation::CLogic::Current()->objectAt20;
+        ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, uint32_t))VFUNC(net, 3))(
+            net, 1, time, found->id, 0, game::simulation::Bits(effectBit));
+        if (unitEffect != 0)
+            game::simulation::CLogic::Current()->effects->PlaceResourceEntry(unitEffect, 0, search.foundX, search.foundY, 0, 0, 0);
+        if (++affected >= amount)
+            break;
+    }
+    if (affected > 0 && areaEffect != 0)
+        game::simulation::CLogic::Current()->effects->PlaceResourceEntry(0, areaEffect, x, y, 0, 0, 0);
+    return affected;
+}
+
+/* 0x4B6260 (thiscall, no argument; ret 0): see PriestSpellCast.hpp */
+int32_t PriestSpellCast::TurnEnemiesIntoAnimals()
+{
+    game::map::SpiralSearch search;
+    search.index = 0;
+    search.x = x;
+    search.y = y;
+    search.count = game::CellOffsetTable::LastStepOfRing(static_cast<uint32_t>(tableValue));
+    search.mask = game::ai::AIMaskTables::SearchMasks()[player];
+    search.limit = 8;
+
+    int32_t killed = 0;
+    game::simulation::ObjectBase *found;
+    while (static_cast<uint8_t>(search.Step(&found)) != 0) {
+        const uint32_t variant = (game::CGameType::Running().NextRandom() >> 16) & 3;
+        game::simulation::CLogic::Current()->effects->PlaceResourceEntry(0x38, 0, found->pos.X(), found->pos.Y(),
+                                                                         static_cast<int32_t>(variant), 0, 0);
+        found->RemoveFlag(game::simulation::ObjectFlags::Visible);
+        game::simulation::CMapObjectMgr::Current()->Kill(found->id, 0);
+        game::animals::CAnimalManager::Instance().CountQuotaAndNotify(search.foundX, search.foundY);
+        if (++killed >= amount)
+            break;
+    }
+    return killed;
 }
 
 /* 0x4B6D30 (cdecl, two arguments: the race kind and the index; ret 0): see the header. The result is eax, which Slot7 and LogicStep
@@ -714,6 +778,24 @@ CC_THISCALL void S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self,
 {
     self->Slot7(settler);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B4DC0: thunk to PriestSpellCast::AffectInArea (thiscall, ret 0x14) */
+CC_THISCALL int32_t S4R_PriestSpellCast_AffectInArea(game::roles::settlers::PriestSpellCast *self, uint32_t playerMask,
+                                                     uint32_t classBits, uint32_t effectBit, int32_t unitEffect, int32_t areaEffect)
+{
+    const int32_t result = self->AffectInArea(playerMask, classBits, static_cast<game::simulation::ObjectFlags>(effectBit),
+                                              unitEffect, areaEffect);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B6260: thunk to PriestSpellCast::TurnEnemiesIntoAnimals (thiscall, ret 0) */
+CC_THISCALL int32_t S4R_PriestSpellCast_TurnEnemiesIntoAnimals(game::roles::settlers::PriestSpellCast *self)
+{
+    const int32_t result = self->TurnEnemiesIntoAnimals();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4B6E50 (cdecl, six arguments; ret 0; returns eax) */

@@ -21,6 +21,7 @@ public:
     static void CC_CDECL Shutdown();                                     /* 0x4eb4c0 */
     static void CC_CDECL Cleanup();                                      /* 0x583250 */
     static bool CC_CDECL Tick();                                         /* 0x4eab90 */
+    static bool CC_CDECL PrepareDirectGameStart();                       /* 0x4eb620 */
     static void PushState(GameStateFactory factory, int param);          /* g_stateList.insert(end(), {factory, param}) */
     static void PushStateInlined(GameStateFactory factory, int param);   /* the same, as the compiler inlined it */
     /* the state handler's globals (0x7B93C8.. and the flags of the main loop) */

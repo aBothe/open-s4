@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "msvc6_map.h"
+#include "msvc6_stream.h"
 
 namespace game::persistence {
 
@@ -28,6 +29,10 @@ public:
 
     /* 0x40C090 (cdecl, two stack arguments: the id and the object; plain ret): map[id] = object. */
     static void Set(uint32_t id, void *object);
+
+    /* 0x408BD0 (cdecl, one argument: the input stream; plain ret): reads an id (`>>` unsigned long) and returns it. Throws
+       the (de)-serialisation error when the stream's fail or bad bits are set. */
+    static uint32_t ReadId(msvc6::IStream &in);
 };
 
 static_assert(offsetof(CLoadedObjectMap::Node, id) == 0x0C, "key");
@@ -36,5 +41,6 @@ static_assert(offsetof(CLoadedObjectMap::Node, object) == 0x10, "value");
 }
 
 void CC_CDECL S4R_CLoadedObjectMap_Set(uint32_t id, void *object); /* 0x40C090 (plain ret) */
+uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in);   /* 0x408BD0 (plain ret) */
 
 #endif

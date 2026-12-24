@@ -96,9 +96,6 @@
 #include "game/CPlayerManager.hpp"
 #include "engine/CellKind.hpp"
 
-/* 0x4FAEF0 (thiscall on the object, (player, player's dword), ret 8; not rebuilt): StepSiteSearch */
-#define StepSiteSearch ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t *))0x004FAEF0)
-
 using game::BuildingKind;
 
 using game::simulation::ObjectFlags;
@@ -261,8 +258,7 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
         tables->cleared3F68C[player] = 0;
     }
     uint32_t *const playerDword = &tables->playerDword[player];
-    /* StepSiteSearch (thiscall, ret 8; not rebuilt) */
-    const uint32_t r = StepSiteSearch(object, player, playerDword);
+    const uint32_t r = static_cast<CEcoManager *>(object)->StepSiteSearch(player, playerDword);
     if (r == 2)
         return 2;
     if (r == 1) {

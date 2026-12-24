@@ -8,6 +8,7 @@
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
 
+#include "game/roles/settlers/PriestSpellCast.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
@@ -140,6 +141,10 @@ void *CC_THISCALL S4R_CPriestRole_MakeWalker(game::roles::settlers::CPriestRole 
 void CC_THISCALL S4R_CPriestRole_Dump(game::roles::settlers::CPriestRole *self, void *stream); /* 0x452030, ret 4 */
 void CC_THISCALL S4R_CPriestRole_Slot7(game::roles::settlers::CPriestRole *self, game::simulation::ObjectBase *settler); /* 0x452130, ret 4 */
 void CC_THISCALL S4R_CPriestRole_DestroyBody(game::roles::settlers::CPriestRole *self); /* 0x451D90, ret 0 */
+int32_t CC_THISCALL S4R_PriestSpellCast_AffectInArea(game::roles::settlers::PriestSpellCast *self, uint32_t playerMask,
+                                                     uint32_t classBits, uint32_t effectBit, int32_t unitEffect,
+                                                     int32_t areaEffect); /* 0x4B4DC0, ret 0x14 */
+int32_t CC_THISCALL S4R_PriestSpellCast_TurnEnemiesIntoAnimals(game::roles::settlers::PriestSpellCast *self); /* 0x4B6260, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_Threshold(uint32_t kind, int32_t index); /* 0x4B6D30, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_CastSpell(int32_t player, int32_t spell, int32_t x, int32_t y, uint32_t flags, int32_t id); /* 0x4B6E50, cdecl, ret 0 */
 int32_t CC_CDECL S4R_CPriestRole_SpellDuration(int32_t race, int32_t spell); /* 0x4B7230, cdecl, ret 0 */

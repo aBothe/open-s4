@@ -6743,6 +6743,20 @@ static const hooks::Hook kHooks[] = {
     {0x0052D090, {0x83, 0xEC, 0x34, 0x56, 0x8B}, (void *)S4R_RefreshPercentRow2D, "GuiPercentRow::Dialog2D (0x52D090; cdecl; ret 0)"},
     {0x0052DAF0, {0x83, 0xEC, 0x34, 0x56, 0x8B}, (void *)S4R_RefreshPercentRow2C, "GuiPercentRow::Dialog2C (0x52DAF0; cdecl; ret 0)"},
 
+    {0x00408BD0, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CLoadedObjectMap_ReadId, "game::persistence::CLoadedObjectMap::ReadId (0x408BD0)"},
+    {0x0040E370, {0x6A, 0xFF, 0x68, 0x6A, 0x18}, (void *)S4R_CDecoObjects_Load, "game::simulation::CDecoObjects::Load (0x40E370)"},
+    {0x00424360, {0x6A, 0xFF, 0x68, 0x6A, 0x26}, (void *)S4R_CBuildingLists_Load, "game::buildings::CBuildingLists::Load (0x424360)"},
+    {0x004A0530, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CEcoSectorManager_Load, "game::ecosector::CEcoSectorManager::Load (0x4A0530)"},
+    {0x004B4DC0, {0x83, 0xEC, 0x24, 0x55, 0x56}, (void *)S4R_PriestSpellCast_AffectInArea, "game::roles::settlers::PriestSpellCast::AffectInArea (0x4B4DC0; thiscall; ret 0x14)"},
+    {0x004B6260, {0x83, 0xEC, 0x24, 0x55, 0x56}, (void *)S4R_PriestSpellCast_TurnEnemiesIntoAnimals, "game::roles::settlers::PriestSpellCast::TurnEnemiesIntoAnimals (0x4B6260; thiscall; ret 0)"},
+    {0x004E55F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ReadSave, "ReadSave (0x4E55F0; cdecl; one argument; ret 0)"},
+    {0x004C4950, {0x6A, 0xFF, 0x68, 0x6E, 0x76}, (void *)S4R_CStateGame_Construct, "CStateGame::Construct (0x4C4950; thiscall; ret 4)"},
+    {0x004CF910, {0x6A, 0xFF, 0x68, 0x68, 0x7F}, (void *)S4R_CStateLobbyGameSettings_CheckRtCompiler, "CStateLobbyGameSettings::CheckRtCompiler (0x4CF910; cdecl; ret 0)"},
+    {0x004CE550, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyGameSettings_HandleEvent, "CStateLobbyGameSettings::HandleEvent (0x4CE550; thiscall; ret 4)"},
+    {0x004CDB60, {0x6A, 0xFF, 0x68, 0x32, 0x7E}, (void *)S4R_CStateLobbyGameSettings_Update, "CStateLobbyGameSettings::Update (0x4CDB60; slot 3; thiscall; ret 4)"},
+    {0x004FAEF0, {0x6A, 0xFF, 0x68, 0xA3, 0xA1}, (void *)S4R_CEcoManager_StepSiteSearch, "CEcoManager::StepSiteSearch (0x4FAEF0; thiscall; ret 8)"},
+    {0x004EB620, {0x6A, 0xFF, 0x68, 0x54, 0x96}, (void *)&CGameStateHandler::PrepareDirectGameStart, "CGameStateHandler::PrepareDirectGameStart (0x4EB620)"},
+    {0x004F7160, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CEcoManager_TableWord81C, "CEcoManager::TableWord81C (0x4F7160; thiscall; ret 8)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -18,6 +18,9 @@ public:
     uint32_t Construct(const msvc6::MsvcString &text); /* istringstream(text, in); returns the exception mask it had */
     void  RestoreMask(uint32_t old);   /* the exception mask set back to old & 7, then the state checked again */
     void  Destroy();
+    /* the inlined istream::tellg() as a stream offset: -1 when the stream has failed, else the buffer's read position */
+    long  TellGet();
+    void  SeekGet(long offset);        /* the inlined istream::seekg(streampos(offset)) */
     msvc6::IStream &Stream() { return *reinterpret_cast<msvc6::IStream *>(raw); }
 };
 

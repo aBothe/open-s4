@@ -53,9 +53,21 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/trade/CInternationalTrader.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameType.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/savegame/CGameChunkGeneral.hpp"
+#include "game/states/CStateEndStatistic.hpp"
+#include "game/states/CStateGame.hpp"
+#include "UnwindGuard.hpp"
+#include "CInputProcessor.hpp"
+#include "game/savegame/SaveHeader.hpp"
+#include "msvc6_crt.h"
 #include "BBSupportImports.h"
 #include "msvc6_msvcp.h"
 
+using msvc6::CatchAllFrame;
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
 
@@ -201,4 +213,171 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
     game::savegame::SaveGameWriter::SetProgress(0);
     path.Free();
     return ok;
+}
+
+/* ---------------------------------------------------------------------------
+ * 0x4E55F0 (cdecl, one argument: the save's name; ret 0; al): load the running game from a save. "Save\\" is put in
+ * front of the name unless it starts with it. The order of the chunks is the reverse of the writer above. A failed
+ * international trader chunk is ignored (catch (...)); a file exception or an invalid map makes the result false.
+ * ------------------------------------------------------------------------- */
+namespace {
+/* the loaders of managers that are not rebuilt (thiscall, the file; ret 4), and the map loader (cdecl) */
+using LoadMapFileFn = void (CC_CDECL *)(io::CMapFile *, int);
+using LoadEcoSectorsFn = void (CC_THISCALL *)(game::ecosector::CEcoSectorManager *, io::CMapFile *);
+using LoadMapObjectsFn = void (CC_THISCALL *)(game::simulation::CMapObjectMgr *, io::CMapFile *);
+using LoadBuildingsFn = void (CC_THISCALL *)(game::buildings::CBuildingLists *, io::CMapFile *);
+using LoadVehiclesFn = void (CC_THISCALL *)(util::BlockPool *, io::CMapFile *);
+using LoadFlyingFn = void (CC_THISCALL *)(game::simulation::FlyingEntityBuckets *, io::CMapFile *);
+using LoadDecoFn = void (CC_THISCALL *)(game::simulation::CDecoObjects *, io::CMapFile *);
+/* 0x4E5570 (cdecl, no argument): the step after the chunks are read (marks the kind cells of the deco objects 0x6B, 0x6D) */
+using AfterLoadFn = void (CC_CDECL *)(void);
+}
+
+/* the international trader chunk: the trader object lives for this read only */
+static void __attribute__((noinline)) ReadTraderChunk(io::CMapFile *f)
+{
+    alignas(8) uint8_t storage[TRADERS_SIZE];
+    game::trade::CInternationalTrader *const trader = reinterpret_cast<game::trade::CInternationalTrader *>(storage);
+    trader->Construct();
+    msvc6::UnwindGuard release([trader] { trader->SetVtableOnly(); });
+    f->ReadChunk(0xA7, 0, trader, 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_InternationalTrader\t\tok");
+}
+
+/* try { ... } catch (...) {} around it */
+static void __attribute__((noinline)) TryReadTraderChunk(io::CMapFile *f)
+{
+    volatile msvc6::CatchAllFrame frame;
+    if (CATCH_ALL_TRY(frame)) {
+        ReadTraderChunk(f);
+        CatchAll_End(frame);
+    }
+}
+
+/* the body of the try block */
+static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
+{
+    BBSupportTracePrintF(1, "------------------------------------------------------------------");
+    BBSupportTracePrintF(1, "Start loading %s", path->CStr());
+
+    MsvcString fileName;
+    fileName.InitEmpty();
+    msvc6::UnwindGuard freeName([&] { fileName.Free(); });
+    fileName.Assign(*path);
+    if (strstr(fileName.CStr(), "Save\\") != fileName.CStr()) {
+        MsvcString prefix, joined;
+        prefix.InitEmpty();
+        msvc6::UnwindGuard freePrefix([&] { prefix.Free(); });
+        prefix.Assign("Save\\");
+        msvc6::OperatorPlusString(&joined, &prefix, path);
+        msvc6::UnwindGuard freeJoined([&] { joined.Free(); });
+        fileName.Assign(joined);
+    }
+
+    alignas(8) uint8_t storage[sizeof(io::CMapFile)];
+    io::CMapFile *const f = reinterpret_cast<io::CMapFile *>(storage);
+    f->Construct(0);
+    msvc6::UnwindGuard closeFile([f] { f->Destruct(); });
+    f->Open(&fileName, 1, true);
+    BBSupportTracePrintF(1, "\tOpen map file\t\tok");
+    game::movement::WalkTables::Initialize();
+    reinterpret_cast<LoadMapFileFn>(0x004022D0)(f, game::CGameSettings::Current()->m_mapSize);
+    BBSupportTracePrintF(1, "\tLoad LoadMap\t\tok");
+    reinterpret_cast<LoadEcoSectorsFn>(0x004A0530)(&game::ecosector::CEcoSectorManager::Instance(), f);
+    BBSupportTracePrintF(1, "\tLoad EsMgr\t\tok");
+    reinterpret_cast<LoadMapObjectsFn>(0x00475A50)(game::simulation::CMapObjectMgr::Current(), f);
+    BBSupportTracePrintF(1, "\tLoad MapObjectMgr\t\tok");
+    game::simulation::CPileManager::Instance()->Load(*f);
+    BBSupportTracePrintF(1, "\tLoad PileMgr\t\tok");
+    ::game::animals::CAnimalManager::Instance().Load(*f);
+    BBSupportTracePrintF(1, "\tLoad AnimalMgr\t\tok");
+
+    S4R_ClearTables4B12F0();
+    TryReadTraderChunk(f);
+
+    reinterpret_cast<LoadBuildingsFn>(0x00424360)(&::game::buildings::CBuildingLists::Instance(), f);
+    BBSupportTracePrintF(1, "\tLoad BuildingMrg\t\tok");
+    game::simulation::CSettlers::Instance().Load(*f);
+    BBSupportTracePrintF(1, "\tLoad SettlerMgr\t\tok");
+    reinterpret_cast<LoadVehiclesFn>(0x0046B990)(&util::BlockPool::Instance(), f);
+    BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
+    reinterpret_cast<LoadFlyingFn>(0x0046F030)(&game::simulation::FlyingEntityBuckets::Instance(), f);
+    BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");
+    f->ReadChunk(0x8E, 0, game::simulation::CLogic::Current()->objectAt20, 1);
+    BBSupportTracePrintF(1, "\tLoad FUTURE_EVENTS\t\tok");
+    char *const effects = reinterpret_cast<char *>(game::simulation::CLogic::Current()->effects);
+    f->ReadChunk(0x8F, 0, effects ? effects + 4 : nullptr, 1); /* the effects' second base */
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_EFFECTS\t\tok");
+    reinterpret_cast<LoadDecoFn>(0x0040E370)(&::game::simulation::CDecoObjects::Instance(), f);
+    BBSupportTracePrintF(1, "\tLoad DecoObjMgr\t\tok");
+    f->ReadChunk(0x83, 0, game::script::CGameScriptManager::OfGameRun(), 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_SCRIPT\t\tok");
+    f->ReadChunk(0x8C, 0, reinterpret_cast<void *>(0x007D19AC), 0); /* the player table */
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
+    f->ReadChunk(0x85, 0, &game::statistics::CStatistic::Instance(), 0);
+    f->ReadChunk(0x89, 0, &game::statistics::CStatisticArchive::Instance(), 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_STATISTIC\t\tok");
+
+    /* the group manager's slot 2 empties it before the load */
+    ((void (CC_THISCALL *)(void *))VFUNC(::CGroupMgr::Current(), 2))(::CGroupMgr::Current());
+    f->ReadChunk(0x86, 0, ::CGroupMgr::Current(), 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_GROUP\t\tok");
+    f->ReadChunk(0x87, 0, ::game::map::MapVisibilityObject(), 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_FOGMAP\t\tok");
+    /* likewise the AI manager's slot 3 */
+    ((void (CC_THISCALL *)(void *))VFUNC(game::ai::CAIMain::Current(), 3))(game::ai::CAIMain::Current());
+    f->ReadChunk(0x96, 0, game::ai::CAIMain::Current(), 1);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_AI\t\tok");
+
+    /* the GENERAL chunk again, for the random generator's state (only the vptr is set before the read) */
+    game::savegame::CGameChunkGeneral general;
+    general.vptr = VTBL_SaveHeader;
+    f->ReadChunk(0x82, 0, &general, 0);
+    game::CGameType::Running().tick = game::CGameSettings::Current()->m_298;
+    game::CGameType &running = game::CGameType::Running();
+    running.random.seed = general.f850;
+    running.random.counter = general.f854;
+
+    f->Close();
+    reinterpret_cast<AfterLoadFn>(0x004E5570)();
+    game::savegame::SaveGameWriter::SetProgress(0);
+    BBSupportTracePrintF(1, "All Done");
+    BBSupportTracePrintF(1, "------------------------------------------------------------------");
+}
+
+/* catch (CBBFileException&): 0 = no exception, 1 = caught */
+static int __attribute__((noinline)) TryLoadFile(const MsvcString *path)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        ReadSaveChunks(path);
+        CatchType_End(frame);
+        return 0;
+    }
+    return 1;
+}
+
+/* catch (CS4InvalidMapException&) around it: 2 = caught */
+static int __attribute__((noinline)) TryLoadInvalidMap(const MsvcString *path)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
+        const int r = TryLoadFile(path);
+        CatchType_End(frame);
+        return r;
+    }
+    return 2;
+}
+
+bool CC_CDECL S4R_ReadSave(const MsvcString *name)
+{
+    MsvcString path;
+    path.InitEmpty();
+    msvc6::UnwindGuard freePath([&] { path.Free(); });
+    path.Assign(*name);
+    /* slot 13 of the object at 0x65D6D0 gets the path (before the try block) */
+    void *const files = ::game::states::menus::CStateEndStatistic::Obj65D6D0();
+    ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(files, 13))(files, &path);
+    S4R_Trace("CGame loadgame\n");
+    return TryLoadInvalidMap(&path) == 0;
 }

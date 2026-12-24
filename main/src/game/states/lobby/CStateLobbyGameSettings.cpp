@@ -3,7 +3,7 @@
  * @brief CStateLobbyGameSettings (0x805C bytes, vtable 0x5D9460)
  * @details
  *   `src/game/states/lobby/CStateLobbyGameSettings.cpp` (+ `.hpp`)
- *   factory 0x4CD040, Run 0x4CE330, deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0 (hooked); body 0x4CD690 (DtorBody) rebuilt; ctor 0x4CD0A0, HandleEvent 0x4CE550, slot 3 0x4CDB60 stay original
+ *   factory 0x4CD040, Run 0x4CE330, deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0 (hooked); body 0x4CD690 (DtorBody) rebuilt; ctor 0x4CD0A0 stays original
  *   The network game settings screen (STATE_NETGAME). The factory allocates 0x805C bytes and runs the original ctor. Run: a frame at most every 30 ms (the lobby's RunFrame); applies and clears the eight dirty flags at +0x8054 (with a redraw after a change); the network poll when a session exists; when the settings object exists, compares the state code (0x4CF410) with the last one and calls vtable slot 3 with 1 on a change; then 0x4CE440. The deleting dtor runs the original body and frees the object. Run always returns true.
  *   FillRecord (slot 4): fills one player record (0x838 bytes, at +0x004 of this object) from CGameSettings and the string argument, then calls vtable slot 3 with 0 and returns its result.
  *   Checked against the listing: the hook bytes (read from the exe), the factory's branches and each branch of Run and FillRecord against the disassembly. Not run in the game: the screen needs the network session, and the changed-code branch needs a loaded settings object.
@@ -12,8 +12,8 @@
 /*
  * CStateLobbyGameSettings.cpp - CStateLobbyGameSettings, the network game settings screen (STATE_NETGAME). Rebuilt:
  * the factory 0x4CD040, Run 0x4CE330, the deleting dtor 0x4CD630, slot 4 FillRecord 0x4D0EF0, the redraw step 0x57D300 and
- * the code step 0x4CE440 and the body 0x4CD690 (DtorBody). Still original (called through the boundary defines below): the ctor 0x4CD0A0,
- * HandleEvent 0x4CE550 and slot 3 0x4CDB60. The state code 0x4CF410 is CGameSettings::StateCode.
+ * the code step 0x4CE440 and the body 0x4CD690 (DtorBody). Still original (called through the boundary defines below): the ctor 0x4CD0A0.
+ * Slot 3 0x4CDB60 is in CStateLobbyGameSettings_Update.cpp. The state code 0x4CF410 is CGameSettings::StateCode.
  */
 #include "game/net/CGameHost.hpp"
 #include "s4.h"
@@ -42,8 +42,6 @@ using ::game::states::lobby::RunFrame;
 /* the second flag of the dtor body: with CStateLobbyGameSettings::SkipApply() set, the body applies a change (0x4CEF90, args 0, 0); not decoded further */
 
 /* the MSVCP60 append of a string (basic_string::append(const char *, size), thiscall) */
-/* the rebuild cannot name the check at 0x4CF910 (no arguments, cdecl; non-zero eax is reported by the caller) */
-#define CHECK_RTCOMPILER ((int32_t (CC_CDECL *)(void))0x004CF910)
 /* the MSVCP60 assign that the listing of ClearTexts calls (basic_string::_Copy(unsigned), thiscall, one argument) */
 /* the library's destructor of a std::string (char), called once per string of the array at +0x41D0 (its IAT slot) */
 #define GS_CTOR          ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)     /* ret 4: the ctor (SEH, original) */
@@ -335,7 +333,7 @@ void CStateLobbyGameSettings::ApplyChange(int a, int b)
         if (CopyFileA(from, to, FALSE) == 0)
             S4R_Trace("::CopyFile() %s -> %s failed!", from, to);
     }
-    if (CHECK_RTCOMPILER() != 0)
+    if (CheckRtCompiler() != 0)
         S4R_Trace("Display Error-Dialog (No RTCompiler-Error)");
     if (!::resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1))
         S4R_Trace("Display Error-Dialog (Userflags compile error)");

@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "io/stream/CIStringStream.hpp"
+#include "io/stream/StreamPosition.hpp"
 #include "msvc6_msvcp.h"
 
 namespace io {
@@ -54,6 +55,23 @@ void CIStringStream::RestoreMask(uint32_t old)
     IosBase &ios = VBase(raw);
     ios.exceptMask = old & 7;
     msvcp_ios_base_clear(&ios, ios.state, false);
+}
+
+long CIStringStream::TellGet()
+{
+    StreamPosition position;
+    if (VBase(raw).state & 6) {
+        position = StreamPosition::At(-1);
+    } else {
+        /* rdbuf() is the stringbuf of this object */
+        msvcp_streambuf_pubseekoff(raw + OFF_STRINGBUF, &position, 0, 1 /* cur */, 1 /* in */);
+    }
+    return position.Offset();
+}
+
+void CIStringStream::SeekGet(long offset)
+{
+    msvcp_istream_seekg(raw, StreamPosition::At(offset));
 }
 
 void CIStringStream::Destroy()

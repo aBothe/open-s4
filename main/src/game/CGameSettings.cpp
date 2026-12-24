@@ -45,6 +45,7 @@ using io::CFile;
 #include "game/SErrorDialogText.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "BBSupportImports.h"
+#include "MapAccessImports.h"
 #include "Win32Imports.h"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
@@ -52,19 +53,6 @@ using game::CGameSettings;
 
 #define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
 
-/* MapAccess.dll (__stdcall) */
-#define MA_OpenMapFile          ((void (CC_STDCALL *)(const wchar_t *, int *, int *, int))IAT_PTR(0x005C179C))
-#define MA_CloseMapFile         ((void (CC_STDCALL *)(void))IAT_PTR(0x005C17A4))
-#define MA_GetDataChecksums     ((void (CC_STDCALL *)(int *, int *))IAT_PTR(0x005C17BC))
-#define MA_IsCampaignMap        ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17B8))
-#define MA_IsEditorMap          ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17AC))
-#define MA_GetMapProperty       ((void (CC_STDCALL *)(int, int *))IAT_PTR(0x005C17B4))
-#define MA_GetMapData           ((void (CC_STDCALL *)(int *, int *, int *, int *, int *))IAT_PTR(0x005C17C8))
-#define MA_GetDescriptionText   ((void (CC_STDCALL *)(int, wchar_t **))IAT_PTR(0x005C17B0))
-#define MA_GetNumberOfSetups    ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17C0))
-#define MA_GetNumberOfPlayers   ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17A0))
-#define MA_GetPlayerData        ((void (CC_STDCALL *)(int, int, int *, int *, int *, wchar_t **, wchar_t **, int *, int *, int *))IAT_PTR(0x005C17A8))
-#define MA_GetPreviewMapRawData ((void (CC_STDCALL *)(int *, int *, VARIANT *))IAT_PTR(0x005C17C4))
 
 /* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
 typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const msvc6::MsvcString *, msvc6::MsvcString *);

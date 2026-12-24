@@ -10,6 +10,10 @@
 #include "util/BlockPool.hpp"
 #include "game/simulation/DecoRing.hpp"
 
+namespace io {
+class CMapFile;
+}
+
 namespace game::simulation {
 
 class CDecoObjects {
@@ -32,6 +36,9 @@ public:
     /* 0x40E100 (thiscall, no arguments; ret 0): zeroes the 0x2583 dwords from +0x20 (the cell arrays of this manager; rep stosd).
        CLogic::DtorBody calls it as the destructor body of the object at 0x682A38. */
     void ClearCells();
+    /* 0x40E370 (thiscall, one stack argument: the map file; ret 4): clears the cells and loads chunk 0xA4 of a save
+       (CDecoObjects_Load.cpp). */
+    void Load(io::CMapFile &file);
 
     /* 0x40EAC0 (thiscall, no arguments; ret 0): when flag1C is clear, the object table is loaded from GameData\ObjectInfo.xml
        (0x4100E0, thiscall on this, not rebuilt); then flag1C becomes 1. Called by CMapGeneratorHost::Construct and by an
@@ -146,6 +153,7 @@ void CC_CDECL S4R_CDecoObjects_FreeBlock(void *block);
 void *CC_CDECL S4R_CDecoObjects_AllocBlock(int size);
 /* 0x4116E0 (cdecl, one argument: the size; ret 0): the same code as 0x40DCD0 (a second copy of AllocBlock in the original, the same pool) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_4116E0(int size);
+void CC_THISCALL S4R_CDecoObjects_Load(game::simulation::CDecoObjects *self, io::CMapFile *file); /* 0x40E370 (ret 4) */
 void CC_THISCALL S4R_CDecoObjects_ClearCells(game::simulation::CDecoObjects *self); /* 0x40E100 */
 void CC_THISCALL S4R_CDecoObjects_EnsureObjectInfoLoaded(game::simulation::CDecoObjects *self); /* 0x40EAC0 (ret 0) */
 void CC_THISCALL S4R_CDecoObjects_RemoveObject(game::simulation::CDecoObjects *self, int id); /* 0x40EA10 (thiscall, ret 4) */

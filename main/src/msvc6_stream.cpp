@@ -44,6 +44,11 @@ IStream &operator>>(IStream &s, unsigned *p)
     return *(IStream *)msvcp_istream_get_uint(&s, p);
 }
 
+IStream &operator>>(IStream &s, unsigned long *p)
+{
+    return *(IStream *)msvcp_istream_get_ulong(&s, reinterpret_cast<uint32_t *>(p));
+}
+
 IStream &operator>>(IStream &s, bool *p)
 {
     return *(IStream *)msvcp_istream_get_bool(&s, p);

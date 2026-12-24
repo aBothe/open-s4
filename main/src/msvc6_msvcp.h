@@ -32,6 +32,9 @@
 #define msvcp_ostream_put_char                   ((void*(CC_CDECL*)(void*, char))IAT_PTR(0x005C14E0))
 #define msvcp_wstring_npos                       ((const unsigned*)IAT_PTR(0x005C1508))
 #define msvcp_wstring_assign_substr              ((msvc6::MsvcWString*(CC_THISCALL*)(msvc6::MsvcWString*, const msvc6::MsvcWString*, unsigned, unsigned))IAT_PTR(0x005C150C))
+#define msvcp_fpz                                ((const int64_t *)IAT_PTR(0x005C14F4)) /* std::_Fpz, the zero fpos_t */
+#define msvcp_streambuf_pubseekoff               ((void(CC_THISCALL*)(void*, void*, long, int, int))IAT_PTR(0x005C14F0)) /* (streambuf, fpos result, off, seekdir, openmode) */
+#define msvcp_istream_seekg                      ((void*(CC_THISCALL*)(void*, io::stream::StreamPosition))IAT_PTR(0x005C14F8))
 #define msvcp_istream_get_short                  ((void*(CC_THISCALL*)(void*, short*))IAT_PTR(0x005C151C))
 #define msvcp_string_dtor                        ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1530))
 #define msvcp_lockit_dtor                        ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C1534))

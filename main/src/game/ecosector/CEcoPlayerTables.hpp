@@ -4,6 +4,9 @@
 #define S4R_CECOPLAYERTABLES_HPP
 
 #include "msvc6.h"
+#include "game/ecosector/CEcoBlockQueue.hpp"
+#include "game/ecosector/CEcoListItemList.hpp"
+#include "game/ecosector/CEcoSiteCandidateList.hpp"
 
 namespace game::ecosector {
 
@@ -11,7 +14,8 @@ struct CEcoPlayerTables {
     static constexpr uint32_t kPlayers = 0x53;
 
     void    *vtable;
-    uint8_t  pad004[0x10 - 0x004];
+    uint32_t owner;                        /* +0x04: the sector id (CEcoManager::kIndexField) */
+    uint8_t  pad008[0x10 - 0x008];
     uint32_t playerDword[kPlayers];        /* +0x10: written by 0x4FAEF0 (slot 3), read by 0x4FE450 and slot 5 */
     uint8_t  active[kPlayers];             /* +0x15C: the player's state is set up */
     uint8_t  cleared1AF[kPlayers];         /* +0x1AF */
@@ -29,6 +33,10 @@ struct CEcoPlayerTables {
     uint32_t cleared3FA70[kPlayers];       /* +0x3FA70 */
     uint32_t cleared3FBBC[kPlayers];       /* +0x3FBBC */
     uint32_t cleared3FD08[kPlayers];       /* +0x3FD08 */
+
+    CEcoBlockQueue &Queue(uint32_t kind) { return *reinterpret_cast<CEcoBlockQueue *>(elements2FC[kind]); }
+    CEcoListItemList &Entries(uint32_t kind) { return *reinterpret_cast<CEcoListItemList *>(entryVector[kind]); }
+    CEcoSiteCandidateList &Sites(uint32_t kind) { return *reinterpret_cast<CEcoSiteCandidateList *>(pairLists[kind]); }
 };
 static_assert(offsetof(CEcoPlayerTables, playerDword) == 0x10, "playerDword");
 static_assert(offsetof(CEcoPlayerTables, active) == 0x15C, "active");

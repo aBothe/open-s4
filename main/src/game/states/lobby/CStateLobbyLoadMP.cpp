@@ -12,7 +12,7 @@
  * CStateLobbyLoadMP.cpp - CStateLobbyLoadMP, the network lobby with a loaded map (STATE_NETGAME_LOBBY). Rebuilt: the
  * factory 0x4D1120, Run 0x4D1280, body 0x4D1260, deleting dtor 0x4D1240, HandleEvent 0x4D1270 (a forwarder to 0x4CE550).
  * Rebuilt too: SetupSettings 0x4D1300. Not rebuilt: slot 4 0x4D14C0 (original code, called by address); the GameSettings ctor 0x4CD0A0,
- * body 0x4CD690 and HandleEvent 0x4CE550 are called through the boundary defines below.
+ * body 0x4CD690 is called through the boundary define below; HandleEvent 0x4CE550 is rebuilt.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
@@ -36,8 +36,6 @@ using ::game::states::lobby::RunFrame;
 #define NET_GAME_TICK   S4R_CNetGame_Poll /* 0x57C860: CNetGame's per-frame poll (ret 0) */
 /* boundary: the GameSettings ctor (0x4CD0A0, thiscall, ret 4, original), run first by the LoadMP ctor with the int */
 #define GS_CTOR_BASE    ((void *(CC_THISCALL *)(void *, int))0x004CD0A0)
-/* boundary: the GameSettings HandleEvent (0x4CE550, ret 4, original), which the LoadMP slot 2 forwards to */
-#define GS_HANDLE_EVENT ((bool (CC_THISCALL *)(void *, const engine::CEvn_Event *))0x004CE550)
 /* 0x5394C0 (cdecl, no arguments; not rebuilt): the step run after the map record is filled (name by its place) */
 #define LobbyLoadStep ((void (CC_CDECL *)(void))0x005394C0)
 
@@ -229,7 +227,7 @@ CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_DeletingDtor(CStateLobbyLoa
 /* 0x4D1270: the event is passed on to the GameSettings HandleEvent (0x4CE550) with the same ECX; its result is returned */
 bool CC_THISCALL S4R_CStateLobbyLoadMP_HandleEvent(CStateLobbyLoadMP *self, const engine::CEvn_Event *ev)
 {
-    bool handled = GS_HANDLE_EVENT(self, ev);
+    bool handled = self->CStateLobbyGameSettings::HandleEvent(ev);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk returns with its own ret 4 */
     return handled;
 }

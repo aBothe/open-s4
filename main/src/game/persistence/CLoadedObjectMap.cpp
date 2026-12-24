@@ -44,6 +44,30 @@ void CLoadedObjectMap::Set(uint32_t id, void *object)
     found->object = object;
 }
 
+uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
+{
+    unsigned long id; /* not initialised in the original: the stream writes it */
+    in >> &id;
+
+    /* the ios_base of the stream: its virtual base displacement is the vbtable's second dword; the state is at +4 */
+    const int32_t *const vbtable = *reinterpret_cast<const int32_t *const *>(&in);
+    const uint8_t state = reinterpret_cast<const uint8_t *>(&in)[vbtable[1] + 4];
+    if (state & 6) {
+        /* the (de)-serialisation error: an object of its vtable alone (0x5C1F8C), with the throw info 0x60C8F8 */
+        const void *exception = reinterpret_cast<const void *>(0x005C1F8C);
+        msvc6::CxxThrowException(&exception, reinterpret_cast<const void *>(0x0060C8F8));
+    }
+    return id;
+}
+
+}
+
+/* 0x408BD0 (plain ret) */
+uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in)
+{
+    const uint32_t id = game::persistence::CLoadedObjectMap::ReadId(*in);
+    S4R_NO_TAIL_JUMP();
+    return id;
 }
 
 /* 0x40C090 (plain ret) */

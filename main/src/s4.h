@@ -144,7 +144,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
 #define CHUNKFILE(p)                        ((io::CMapFile *)(p))
-#define PrepareDirectGameStart                        ((bool (CC_CDECL *)(void))0x004EB620)
 /* menu helpers */
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
@@ -259,6 +258,7 @@ int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
 /* CSavegame.cpp */
 bool  CC_CDECL    S4R_WriteSave(const msvc6::MsvcString *name); /* 0x4e5d10 */
+bool  CC_CDECL    S4R_ReadSave(const msvc6::MsvcString *name); /* 0x4e55f0 */
 void  CC_CDECL    S4R_WriteSection(io::CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
 void  CC_CDECL    S4R_WriteObject(io::CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
 bool  CC_CDECL    S4R_SaveCurrent(io::CMapFile *f); /* 0x4e7270 */

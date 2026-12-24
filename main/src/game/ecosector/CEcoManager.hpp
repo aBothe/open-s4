@@ -264,6 +264,8 @@ public:
     static int32_t Slot64(void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8): flood fill of the cells the source keeps into out (dwords); returns its element count */
     static int32_t CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, CEcoRecordList *records); /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; ecx is not read) */
     static const uint32_t kRecordChainEndFlag = 0x08000000; /* bit in the first dword of a record: the walk stops there with false */
+    uint32_t StepSiteSearch(uint32_t kind, uint32_t *kindDword); /* 0x4FAEF0 (thiscall on the object; ret 8): see CEcoManager_SiteSearch.cpp */
+    uint32_t TableWord81C(int32_t row, uint32_t column) const;  /* 0x4F7160 (thiscall on the singleton; ret 8) */
     bool RecordChainHasOwner(uint32_t recordId) const;   /* 0x4FBAD0 (thiscall: this is ecx, the id is the one stack argument, ret 4): compares the owner of the chain's records with this object's kIndexField */
     int32_t ObjectKindIsNotThree() const;                /* 0x4FBB70 (thiscall: this is ecx, ret 0): 0 when this object's vtable slot 0x88 returns 3, else 1 */
     /* 0x4FBBE0 (thiscall: this is ecx, two stack arguments x and y; ret 8; returns bool; name is a guess): the block (y << 6) + x has
@@ -382,6 +384,8 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, v
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 void CC_THISCALL S4R_CEcoManager_SetVtableOnly(game::ecosector::CEcoManager *self); /* 0x4F75A0 (ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
+uint32_t CC_THISCALL S4R_CEcoManager_StepSiteSearch(game::ecosector::CEcoManager *self, uint32_t kind, uint32_t *kindDword); /* 0x4FAEF0 (ret 8) */
+uint32_t CC_THISCALL S4R_CEcoManager_TableWord81C(game::ecosector::CEcoManager *self, int32_t row, uint32_t column); /* 0x4F7160 (ret 8) */
 bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManager *self, uint32_t recordId); /* 0x4FBAD0 (thiscall: this is ecx, ret 4) */
 int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self); /* 0x4FBB70 (thiscall: this is ecx, ret 0) */
 bool CC_THISCALL S4R_CEcoManager_BlockHasFlaggedRecord(game::ecosector::CEcoManager *self, uint32_t x, uint32_t y); /* 0x4FBBE0 (thiscall: this is ecx, ret 8) */

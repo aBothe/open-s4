@@ -47,6 +47,7 @@ template <class T> OStream &operator<<(OStream &s, T v) = delete;
 
 /* operator>>(istream &, T &): the address of the value */
 IStream &operator>>(IStream &s, unsigned *p);
+IStream &operator>>(IStream &s, unsigned long *p);
 IStream &operator>>(IStream &s, bool *p);
 IStream &operator>>(IStream &s, short *p);
 IStream &operator>>(IStream &s, int *p);
