@@ -135,9 +135,9 @@ L18C24C2B:
     edx = 0;
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* the GfxDevice object */
     edx = TileByte(eax, 2);                                /* mov dl,[eax+2] (edx zeroed first) */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
+    eax = (int32_t)TextureSlotBits();
     ebp = edx;
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
+    edx = (int32_t)TextureSlotBiasBits();
     ebp = Add32(ebp, edx);
     if (ebp == eax)
         goto L18C24F7A;                                    /* 0x18C24C47 je */
@@ -174,11 +174,11 @@ L18C24D39:
 
 /* 0x18C24D43: the same block entered from C2 at 0x18C24AE1 (esi and ecx are set by C2) */
 L18C24D43:
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
+    eax = (int32_t)TextureSlotBiasBits();
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
+    eax = (int32_t)TextureSlotBits();
         goto L18C24F7A;
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C24D65..0x18C24F71 */
     esi = (int32_t)VertexEnd();
@@ -438,12 +438,12 @@ L18C24FEE:
     eax = (int32_t)VertexEnd();
     MemF(EA(eax, 0x18)) = FPOP();                          /* fstp [eax+0x18] */
     eax = (int32_t)VertexEnd();
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C33978);         /* mov ecx,[0x18c33978]: the raw dword */
+    ecx = (int32_t)ColumnThresholdBits();         /* mov ecx,[0x18c33978]: the raw dword */
     eax = Sub32(eax, 0x20);
     VertexEnd() = (uint32_t)eax;
     Mem32(EA(eax, 0x18)) = (uint32_t)ecx;                  /* mov [eax+0x18],ecx */
     eax = (int32_t)VertexEnd();
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C33970);         /* mov edx,[0x18c33970]: the raw dword */
+    edx = (int32_t)ColumnBaseBits();         /* mov edx,[0x18c33970]: the raw dword */
     eax = Sub32(eax, 0x20);
     VertexEnd() = (uint32_t)eax;
     Mem32(EA(eax, 0x18)) = (uint32_t)edx;                  /* mov [eax+0x18],edx */
@@ -497,7 +497,7 @@ L18C2538F:
 
 /* ---- 0x18C253E4: the next column: the pointers and the stack copies of the loop ---- */
 L18C253E4:
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18CA07F8);
+    edx = (int32_t)MapStrideBits();
     ebx = (int32_t)S[0x70 / 4];
     ecx = (int32_t)S[0xA4 / 4];
     eax = (int32_t)((uint32_t)edx * 4u);                   /* lea eax,[edx*4] */

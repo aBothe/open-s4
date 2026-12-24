@@ -24,6 +24,8 @@ class GfxDevice {
 public:
     /* the object pointer of the engine (0x18C664F4); NULL when there is no device */
     static GfxDevice *&Current() { return GAME_VAR(GfxDevice *, 0x18C664F4); }
+    /* the same dword as Current(), read as an integer (the delta prologue compares it as a number) */
+    static int32_t &CurrentWord() { return GAME_VAR(int32_t, 0x18C664F4); }
 
     /* 0x18C01950: the software DirectDraw creator. Creates the IDirectDraw object (stored here and in the global
      * 0x18C40958), sets the cooperative level and the mode, and the primary, test and capability surfaces.

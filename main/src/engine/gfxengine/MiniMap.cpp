@@ -64,7 +64,7 @@ void MiniMap::UpdateViewFrameSize()
 {
     /* the triangle size is 16.16 (0x18C38FF8 / 0x18C38FFC); the divisions are signed (cdq, idiv) */
     const int32_t triangleWidth = MapViewGeometry::ViewWidth() >> 16;
-    const int32_t triangleHeight = GAME_VAR(int32_t, 0x18C38FFC) >> 16;
+    const int32_t triangleHeight = MapViewGeometry::ViewHeight() >> 16;
     const int32_t rows = static_cast<int32_t>(RenderConfig().height) / triangleHeight;
     const int32_t columns = static_cast<int32_t>(RenderConfig().width) / triangleWidth;
     ViewFrameHeight() = ScaleToPixels(rows, PixelsPerCell());
@@ -123,7 +123,7 @@ bool MiniMap::DrawViewFrame()
     const uint32_t start = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pixels));
     const uint32_t end = start + pitch * 159u * 2u + 0x140u;
     const int32_t halfY = scrollY / 2; /* cdq; sub; sar: toward zero */
-    const int32_t scrollX = ScaleToPixels(GAME_VAR(int32_t, 0x18C39014), PixelsPerCell());
+    const int32_t scrollX = ScaleToPixels(MapViewGeometry::ScrollX(), PixelsPerCell());
 
     /* the frame is skewed: the column limits (left, right] move by one every second row */
     int32_t column = scrollX;

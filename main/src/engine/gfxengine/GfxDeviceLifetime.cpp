@@ -14,6 +14,7 @@
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
@@ -220,7 +221,7 @@ void GfxDeviceLifetime::Destruct(GfxDevice *gfxDevice)
         GfxRuntime::Delete(vertices);
         device->vertices = NULL;
         GfxDrawBuffers::VertexCursorLimit() = 0;
-        GfxDrawBuffers::Unknown11D8() = 0;
+        landscape::VertexEnd() = 0;
     }
     if (GfxDrawBuffers::LuminanceAllocation() != NULL) {
         GfxRuntime::Delete(GfxDrawBuffers::LuminanceAllocation());

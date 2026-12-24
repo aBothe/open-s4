@@ -4,6 +4,8 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxGlobalSetters.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
 
 namespace engine::gfxengine {
 
@@ -11,7 +13,7 @@ namespace {
 /* the float scale that all three products use (0x18C31138) */
 float Scale()
 {
-    return GAME_VAR(float, 0x18C31138);
+    return MapViewGeometry::ScaleBase();
 }
 } /* namespace */
 
@@ -59,7 +61,7 @@ void GfxGlobalSetters::Scaled7545C()
 
 uint32_t GfxGlobalSetters::ScaledCA07F4()
 {
-    const uint32_t value = ProductLow32(GAME_VAR(float, 0x18C33974), Scale());
+    const uint32_t value = ProductLow32(landscape::ColumnFactor(), Scale());
     GAME_VAR(uint32_t, 0x18CA07F4) = value;
     return value;
 }

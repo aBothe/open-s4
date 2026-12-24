@@ -16,6 +16,7 @@
  * for 555) are written as the original writes them.
  */
 #include "engine/gfxengine/PixelShade.hpp"
+#include "engine/gfxengine/GfxPixelState.hpp"
 
 namespace engine::gfxengine {
 
@@ -35,7 +36,7 @@ void PixelShade::Scale(uint16_t **source, int32_t factor)
 
     const uint32_t f = static_cast<uint32_t>(factor);
     uint16_t *const in = *source;
-    const bool format565 = GAME_VAR(uint32_t, 0x18C39024) == 2;
+    const bool format565 = GfxPixelState::ColourClass() == 2;
     if (format565) {
         GAME_VAR(uint32_t, 0x18C7671C) = static_cast<uint32_t>(uintptr_t(in));
         GAME_VAR(uint32_t, 0x18C76730) = static_cast<uint32_t>(uintptr_t(out));

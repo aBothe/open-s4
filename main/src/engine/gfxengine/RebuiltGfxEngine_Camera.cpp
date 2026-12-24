@@ -24,6 +24,9 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/TerrainCells.hpp"
 
@@ -55,7 +58,7 @@ inline bool SizeInRange(int32_t size) { return size >= 0x20000 && size <= 0xBE00
  * fractions from x and y and the half view sizes; then the two original steps 0x18C119D0 and 0x18C11720. */
 void RebuiltGfxEngine::SetScrollOffsets(int32_t x, int32_t y)
 {
-    CameraViewState::ScrollDirty() = 1;
+    GfxFrameState::Scrolled() = 1;
     CameraViewState::ViewScroll().Set(x, y, CameraViewState::View());
     SetupStep();
     RefreshStep();
@@ -66,10 +69,10 @@ void RebuiltGfxEngine::SetScrollOffsets(int32_t x, int32_t y)
 void RebuiltGfxEngine::SetCameraMode(int32_t mode)
 {
     if (mode >= 0)
-        CameraViewState::CameraMode() = mode;
+        MapViewGeometry::CameraMode() = mode;
     CameraViewState::Extent &view = CameraViewState::View();
-    view.height = (CameraViewState::CameraMode() == 1) ? view.width / 2 : view.width;
-    CameraViewState::ViewChanged() = 1;
+    view.height = (MapViewGeometry::CameraMode() == 1) ? view.width / 2 : view.width;
+    GfxFrameState::ViewChanged() = 1;
     LayerFullRedraw() = 1;
 }
 
@@ -85,10 +88,10 @@ void RebuiltGfxEngine::SetTriangleSize(int32_t size)
         return;
     unk00 = size;
     CameraViewState::View().width = size;
-    CameraViewState::ViewWidthFloat() = static_cast<float>(size);
+    MapViewGeometry::ViewWidthFloat() = static_cast<float>(size);
     SetCameraMode(-1);
     CameraViewState::TriangleScale() = static_cast<float>(CameraViewState::View().width) * CameraViewState::ScaleConstant();
-    CameraViewState::RenderMask() = 0xFFFF0000u;
+    GfxHardwareState::CacheMask() = 0xFFFF0000u;
     LayerFullRedraw() = 1;
     CameraViewState::TriangleTwentyFourth() = CameraViewState::View().width / 24;
     SetupStep();
@@ -151,7 +154,7 @@ void RebuiltGfxEngine::UpdateWorldPositionByIndex(int32_t index)
  * quotients and fractions, from x and y and the half camera sizes. */
 void RebuiltGfxEngine::SetCameraViewPosition(int32_t x, int32_t y)
 {
-    CameraViewState::CameraScrollDirty() = 1;
+    GfxFrameState::CameraScrolled() = 1;
     CameraViewState::CameraScroll().Set(x, y, CameraViewState::CameraView());
 }
 
@@ -167,10 +170,10 @@ void RebuiltGfxEngine::SetCameraTriangleSize(int32_t size)
     unk04 = size;
     CameraViewState::CameraWidthFloat() = static_cast<float>(size);
     CameraViewState::CameraView().width = size;
-    CameraViewState::CameraView().height = (CameraViewState::CameraMode() == 1) ? size / 2 : size;
-    CameraViewState::ViewChanged() = 1;
+    CameraViewState::CameraView().height = (MapViewGeometry::CameraMode() == 1) ? size / 2 : size;
+    GfxFrameState::ViewChanged() = 1;
     CameraViewState::CameraTriangleScale() = static_cast<float>(size) * CameraViewState::ScaleConstant();
-    CameraViewState::RenderMask() = 0xFFFF0000u;
+    GfxHardwareState::CacheMask() = 0xFFFF0000u;
     CameraViewState::CameraTriangleTwentyFourth() = size / 24;
     HeightLiftTable::FillCamera();
 }
@@ -191,7 +194,7 @@ bool RebuiltGfxEngine::EnableCameraWindow(uint8_t flag, int32_t x, int32_t y, in
     window.height = height;
     window.width = width;
     CameraViewState::CameraWindowFlag() = flag;
-    CameraViewState::ViewChanged() = 1;
+    GfxFrameState::ViewChanged() = 1;
     return true;
 }
 

@@ -19,6 +19,7 @@
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/EngineSettings.hpp"
 
 namespace engine::gfxengine {
 
@@ -59,13 +60,13 @@ bool RebuiltGfxEngine::PutLandscapeObject(uint32_t id, uint32_t b, uint32_t c)
 
         if (matched != kIdleKind) {
             unk0C = matched;
-            objectCount = (matched == kBorderstoneKind) ? GAME_VAR(uint8_t, 0x18C665A0) : SlotValue(matched);
+            objectCount = (matched == kBorderstoneKind) ? EngineSettings::BorderstoneValue() : SlotValue(matched);
         }
     }
 
     if (unk0C == kBorderstoneKind) {
         /* the borderstone list (0x18C072E8 in the listing) */
-        int32_t value = GAME_VAR(uint8_t, 0x18C665A0);
+        int32_t value = EngineSettings::BorderstoneValue();
         GAME_VAR(uint32_t, 0x18C66540) = c;
         GAME_VAR(uint32_t, 0x18C66470 + 4 * (value - objectCount)) = b;
         --objectCount;

@@ -32,6 +32,7 @@
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
 
 namespace engine::gfxengine::camera {
 
@@ -81,8 +82,8 @@ uint32_t FlushHardwareWithOrigin(uint32_t device, uint32_t esi)
         uint32_t triangle = start;
         do {
             triangle += 0x60;                                     /* add eax,0x60 */
-            const float ox = static_cast<float>(ViewOriginX());   /* fild [0x18c38ff0] */
-            const float oy = static_cast<float>(ViewOriginY());   /* fild [0x18c38ff4] */
+            const float ox = static_cast<float>(GfxViewState::OriginX());   /* fild [0x18c38ff0] */
+            const float oy = static_cast<float>(GfxViewState::OriginY());   /* fild [0x18c38ff4] */
             MemF(triangle - 0x60) = ox + MemF(triangle - 0x60);   /* fadd [eax-0x60]; fstp [eax-0x60] */
             MemF(triangle - 0x5C) = oy + MemF(triangle - 0x5C);
             MemF(triangle - 0x40) = ox + MemF(triangle - 0x40);
@@ -180,9 +181,9 @@ L18C2DD8A:
     edx = 0;
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* the GfxDevice object */
     edx = TileByte(eax, 2);                                /* mov dl,[eax+2] (edx zeroed first) */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
+    eax = (int32_t)landscape::TextureSlotBits();
     ebp = edx;
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
+    edx = (int32_t)landscape::TextureSlotBiasBits();
     ebp = Add32(ebp, edx);
     if (ebp == eax)
         goto L18C2E0D9;                                    /* 0x18C2DDA6 je */
@@ -219,11 +220,11 @@ L18C2DE98:
 
 /* 0x18C2DEA2: the same block entered from C2 at 0x18C2DC40 (esi and ecx are set by C2) */
 L18C2DEA2:
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11D4);
+    eax = (int32_t)landscape::TextureSlotBiasBits();
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
-    eax = (int32_t)GAME_VAR(uint32_t, 0x18CA11CC);
+    eax = (int32_t)landscape::TextureSlotBits();
     if (ebp == eax)                                        /* cmp ebp,eax; je 0x18c2e0d9 */
         goto L18C2E0D9;
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C2DEC4..0x18C2E0D5 */
@@ -484,12 +485,12 @@ L18C2E14D:
     eax = (int32_t)VertexEnd();
     MemF(EA(eax, 0x18)) = FPOP();                          /* fstp [eax+0x18] */
     eax = (int32_t)VertexEnd();
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C33978);         /* mov ecx,[0x18c33978]: the raw dword */
+    ecx = (int32_t)landscape::ColumnThresholdBits();         /* mov ecx,[0x18c33978]: the raw dword */
     eax = Sub32(eax, 0x20);
     VertexEnd() = (uint32_t)eax;
     Mem32(EA(eax, 0x18)) = (uint32_t)ecx;                  /* mov [eax+0x18],ecx */
     eax = (int32_t)VertexEnd();
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C33970);         /* mov edx,[0x18c33970]: the raw dword */
+    edx = (int32_t)landscape::ColumnBaseBits();         /* mov edx,[0x18c33970]: the raw dword */
     eax = Sub32(eax, 0x20);
     VertexEnd() = (uint32_t)eax;
     Mem32(EA(eax, 0x18)) = (uint32_t)edx;                  /* mov [eax+0x18],edx */
@@ -569,7 +570,7 @@ L18C2E54C:
 
 /* ---- 0x18C2E5A1: the next column: the pointers and the stack copies of the loop ---- */
 L18C2E5A1:
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18CA07F8);
+    edx = (int32_t)landscape::MapStrideBits();
     ebx = (int32_t)S[0x6C / 4];
     ecx = (int32_t)S[0x9C / 4];
     eax = (int32_t)((uint32_t)edx * 4u);                   /* lea eax,[edx*4] */

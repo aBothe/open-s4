@@ -7,6 +7,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/DarkLandMap.hpp"
+#include "engine/gfxengine/TerrainCells.hpp"
 
 namespace engine::gfxengine {
 
@@ -22,7 +23,7 @@ inline int32_t TagOf(const GfxMapCell &cell)
 
 bool DarkLandMap::NeighbourTagsMatch(int32_t x, int32_t y, int32_t index, int32_t tag)
 {
-    const int32_t size = Size();
+    const int32_t size = TerrainCells::MapSize();
     const GfxMapCell *const cells = Cells();
     const auto inside = [size](int32_t v) { return v >= 0 && v < size; };
 

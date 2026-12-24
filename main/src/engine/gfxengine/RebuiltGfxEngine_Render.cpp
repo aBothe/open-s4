@@ -47,7 +47,7 @@ inline int32_t &DrawRowOffset() { return GAME_VAR(int32_t, 0x18C76304); }  /* 2 
 inline uint32_t &DrawOrigin() { return GAME_VAR(uint32_t, 0x18C7672C); }
 
 /* 0x18C76318 points to the view width / 24 of the current view */
-inline int32_t &ViewWidthOver24() { return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(GAME_VAR(uint32_t, 0x18C76318))); }
+inline int32_t &ViewWidthOver24() { return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(GfxViewState::TwentyFourthPointer())); }
 
 /* the error texts of the four error reports (strings of the DLL) */
 inline const char *ErrorText(uintptr_t address) { return reinterpret_cast<const char *>(address); }

@@ -15,6 +15,7 @@
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/DeltaRows.hpp"
 #include "engine/gfxengine/FoggingState.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
@@ -42,7 +43,7 @@ static uint8_t Lo(int32_t r)
 static int64_t LiftOf(uint8_t height)
 {
     double v = ChopToFloat((double)height * (double)MapViewGeometry::ViewWidthFloat());
-    v = ChopToFloat(v * (double)GAME_VAR(float, 0x18C33974));
+    v = ChopToFloat(v * (double)landscape::ColumnFactor());
     v = ChopToFloat(v * (double)ThirtySecondScale());
     return (int64_t)v;
 }
@@ -82,7 +83,7 @@ uint32_t DeltaBody::BeginCell(uint32_t addr)
 
 L18C258C0:
     /* 0x18C258C0..0x18C258CB: the row limit [0x18C39084] + 2; a row past it leaves the range for 0x18C2764F */
-    edx = Add32(CameraViewState::RowMax(), 2);
+    edx = Add32(DeltaRows::Max(), 2);
     if (ebx > edx)
         LEAVE(0x18C2764F);
     /* 0x18C258D1..0x18C258D4: bit 0 of the row picks the path */
@@ -300,8 +301,8 @@ L18C25B7E:
 
 L18C25B96:
     /* 0x18C25B96..0x18C25BC6: the first corner outside the map: the colours of 0x18C76B9C / 0x18C76BDC, kind 7 */
-    ebx = GAME_VAR(int32_t, 0x18C76B9C);
-    edx = GAME_VAR(int32_t, 0x18C76BDC);
+    ebx = landscape::SampleA();
+    edx = landscape::SampleB();
     edi = 7;
     S[0x50 / 4] = 0;
     S[0x30 / 4] = (uint32_t)edi;
@@ -414,8 +415,8 @@ L18C25CF2:
 
 L18C25D07:
     /* 0x18C25D07..0x18C25D2F: the second corner outside the map: 0x18C76B9C / 0x18C76BDC; its flags are 0 */
-    edx = GAME_VAR(int32_t, 0x18C76B9C);
-    ecx = GAME_VAR(int32_t, 0x18C76BDC);
+    edx = landscape::SampleA();
+    ecx = landscape::SampleB();
     S[0x44 / 4] = 0;
     S[0x58 / 4] = 7;
     S[0x78 / 4] = (uint32_t)edx;

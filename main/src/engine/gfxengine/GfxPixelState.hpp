@@ -16,7 +16,6 @@ struct GfxPixelState {
     static uint32_t CursorKey() { return ColourClass() == 1 ? GAME_VAR(uint32_t, 0x18C38FB0) : GAME_VAR(uint32_t, 0x18C38FB8); }
     static void *CursorKeyAddress() { return ColourClass() == 1 ? (void *)0x18C38FB0 : (void *)0x18C38FB8; }
     static void *MiniMapKeyAddress() { return (void *)0x18C665B8; }               /* the colour key of the minimap surfaces */
-    static uint8_t &Unknown39078() { return GAME_VAR(uint8_t, 0x18C39078); }      /* set to 1 by the common init */
 };
 
 } // namespace engine::gfxengine

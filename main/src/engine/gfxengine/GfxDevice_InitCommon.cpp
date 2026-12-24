@@ -13,7 +13,9 @@
 #include "engine/gfxengine/Win32User.hpp"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxCursorState.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 
 namespace engine::gfxengine {
@@ -80,7 +82,7 @@ bool GfxDevice::InitCommon()
     }
 
     /* the wrapper of the +0x40 surface (created for the common init) */
-    GfxPixelState::Unknown39078() = 1;
+    GfxFrameState::MiniMapRefresh() = 1;
     this->testSurface = NewSurface(NT4());
     if (this->testSurface == NULL) {
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
@@ -288,7 +290,7 @@ bool GfxDevice::InitCommon()
     GFX_TRACE("GFX ENGINE: Common init ok.");
     /* the vtables of the engine's objects, as the original stores them at the end of the common init */
     GAME_VAR(uint32_t, 0x18C76738) = 0x18C74C5C;
-    GAME_VAR(uint32_t, 0x18C76318) = 0x18C3A028;
+    GfxViewState::TwentyFourthPointer() = 0x18C3A028;
     return true;
 }
 

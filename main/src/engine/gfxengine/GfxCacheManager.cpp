@@ -8,6 +8,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxCacheManager.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 
@@ -339,7 +340,7 @@ uint32_t GfxCacheManager::UpdateTextureScale()
                      "fmuls %[b]\n\t"
                      "fistpll %[r]"
                      : [r] "=m"(rounded)
-                     : [a] "m"(GAME_VAR(float, 0x18C3319C)), [b] "m"(GAME_VAR(float, 0x18C31138))
+                     : [a] "m"(GAME_VAR(float, 0x18C3319C)), [b] "m"(MapViewGeometry::ScaleBase())
                      : "st");
     uint32_t eax = static_cast<uint32_t>(rounded);
     GAME_VAR(uint32_t, 0x18C3FF98) = eax;

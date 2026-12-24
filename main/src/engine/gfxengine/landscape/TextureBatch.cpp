@@ -8,6 +8,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
@@ -95,8 +96,8 @@ void TextureBatch::Flush(GfxDevice *device, bool addOrigin)
         do {
             Vertex *v = reinterpret_cast<Vertex *>(static_cast<uintptr_t>(triangle));
             for (unsigned i = 0; i < 3; i++) {
-                v[i].x = v[i].x + static_cast<float>(ViewOriginX());
-                v[i].y = v[i].y + static_cast<float>(ViewOriginY());
+                v[i].x = v[i].x + static_cast<float>(GfxViewState::OriginX());
+                v[i].y = v[i].y + static_cast<float>(GfxViewState::OriginY());
             }
             triangle += 3 * sizeof(Vertex);
         } while (triangle < VertexEnd());

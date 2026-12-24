@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxCameraWindow.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/GfxCameraRect.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxFrameCalls.hpp"
@@ -65,11 +66,11 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     /* swapped: TriangleScaleBits() is now the camera's scale and CameraTriangleScaleBits() the main view's */
     device = GfxDevice::Current();
     if (device != NULL && Field6FC(device) != 0)
-        ObjectScaleBits() = GfxViewState::TriangleScaleBits();
+        CameraViewState::TriangleScaleCopy() = GfxViewState::TriangleScaleBits();
     GfxFrameCalls::DrawObjects(1);
     device = GfxDevice::Current();
     if (device != NULL && Field6FC(device) != 0)
-        ObjectScaleBits() = GfxViewState::CameraTriangleScaleBits();
+        CameraViewState::TriangleScaleCopy() = GfxViewState::CameraTriangleScaleBits();
     GfxViewState::Swap(0);
     const int32_t screenHeight = RenderConfig().height;
     const int32_t screenWidth = RenderConfig().width;

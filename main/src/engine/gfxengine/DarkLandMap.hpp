@@ -31,8 +31,7 @@ public:
     static bool CC_CDECL NeighbourTagsMatch(int32_t x, int32_t y, int32_t index, int32_t tag);
 
 private:
-    /* the table's size and cell array, stored by 0x18C02050 */
-    static int32_t &Size() { return GAME_VAR(int32_t, 0x18C3B6B4); }
+    /* the table's size is TerrainCells::MapSize() (0x18C3B6B4), stored by 0x18C02050; the cell array follows */
     static GfxMapCell *Cells() { return GAME_VAR(GfxMapCell *, 0x18C3B6BC); }
     /* the changed row range, widened by 0x18C02310 */
     static int32_t &MinRow() { return GAME_VAR(int32_t, 0x18C3B37C); }

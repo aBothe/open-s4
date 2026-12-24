@@ -8,6 +8,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
+#include "engine/gfxengine/DeltaRows.hpp"
 #include "engine/gfxengine/GfxCameraWindow.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -126,7 +127,7 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     }
 
     /* 0x18C057A3..0x18C057F6: the delta draw */
-    uint8_t delta = GfxFrameState::DeltaChanged();
+    uint8_t delta = DeltaRows::Changed();
     GfxFrameState::Scrolled() = 0;
     LayerFullRedraw() = 0;
     if (delta != 0) {
@@ -143,9 +144,9 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
 
     /* 0x18C05805..0x18C0586C: the landscape surface to the final surface, then the objects */
     uint8_t hwByte = flagByte;
-    GfxFrameState::DeltaChanged() = 0;
-    GfxFrameState::RowMin() = 0x7D0;
-    GfxFrameState::RowMax() = -1;
+    DeltaRows::Changed() = 0;
+    DeltaRows::Min() = 0x7D0;
+    DeltaRows::Max() = -1;
     if ((hwByte & kFlagByteHardware) == 0 || blitWanted != 0) {
         GfxDevice *d = GfxDevice::Current();
         status = GfxSurfaceCalls::Blit(d->finalRenderSurface, NULL, d->landscapeSurface, NULL, 0);

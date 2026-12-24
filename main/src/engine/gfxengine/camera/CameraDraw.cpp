@@ -23,6 +23,7 @@
 #include "engine/gfxengine/camera/CameraDraw.hpp"
 #include "engine/gfxengine/camera/CameraGlobals.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
 
 namespace engine::gfxengine::camera {
 
@@ -70,7 +71,7 @@ bool CameraDraw::Prologue(bool &enterBody)
 
     /* 0x18C2C278..0x18C2C29E: the float constant is 1/512 (bit 2 set) or 1/256; the software path clears it */
     uint8_t mode = LandscapeHwByte();
-    GAME_VAR(uint32_t, 0x18C3A514) = (mode & 4) ? 0x3B000000u : 0x3B800000u;
+    landscape::ColumnOffsetBits() = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
     GfxDevice *device = GfxDevice::Current();
 
@@ -84,7 +85,7 @@ bool CameraDraw::Prologue(bool &enterBody)
             return false; /* 0x18C2C699 */
     } else {
         /* 0x18C2C299..0x18C2C2B8: software path */
-        GAME_VAR(uint32_t, 0x18C3A514) = 0;
+        landscape::ColumnOffsetBits() = 0;
         if (device == NULL || device->initFlag6F4 == 0)
             return false; /* 0x18C2C2BD: xor al,al */
     }
@@ -147,7 +148,7 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
     const int32_t vy = Global32(0x18C39034);
     const int32_t vz = Global32(0x18C39038);
 
-    if (CameraViewState::ViewChanged() != 0) {
+    if (GfxFrameState::ViewChanged() != 0) {
         /* 0x18C2C3D8..0x18C2C40C: full redraw, the saved origins are set to this frame's, and the self-blit is skipped */
         GAME_VAR(int32_t, 0x18CA11D0) = vy;
         GAME_VAR(int32_t, 0x18CA0800) = vx;
@@ -191,10 +192,10 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
         /* 0x18C2C4C0..0x18C2C4E2: a move of a full camera size sets the full-redraw flag */
         const int32_t absX = Abs32(ecxX);
         if (absX >= camW)
-            CameraViewState::ViewChanged() = 1;
+            GfxFrameState::ViewChanged() = 1;
         const int32_t absY = Abs32(esiY);
         if (absY >= camW)
-            CameraViewState::ViewChanged() = 1;
+            GfxFrameState::ViewChanged() = 1;
 
         /* 0x18C2C4E9..0x18C2C531: the x extent of the source and the destination */
         if (ecxX < 0) {
@@ -241,7 +242,7 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
             return kViewReturnTrue;
 
         /* 0x18C2C5D2..0x18C2C61C: the self-blit moves the valid part of the previous frame (skipped on a full redraw) */
-        if (CameraViewState::ViewChanged() == 0) {
+        if (GfxFrameState::ViewChanged() == 0) {
             GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
             uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {

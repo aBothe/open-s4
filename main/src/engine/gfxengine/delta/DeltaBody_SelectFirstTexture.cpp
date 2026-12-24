@@ -56,7 +56,7 @@ inline uint8_t &Byte(uint32_t address) { return *reinterpret_cast<uint8_t *>(sta
 inline double LiftScale(int32_t value)
 {
     double v = ChopToFloat(static_cast<double>(value) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
-    v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C33974)));
+    v = ChopToFloat(v * static_cast<double>(landscape::ColumnFactor()));
     return ChopToFloat(v * static_cast<double>(ThirtySecondScale()));
 }
 
@@ -138,7 +138,7 @@ L18C25D52:
     ebp = (int32_t)S[0x80 / 4];                            /* mov ebp,[esp+80] */
     B[0x13] = cl;                                          /* mov [esp+13],cl */
     if (ebp == edx)
-        GAME_VAR(int32_t, 0x18CA11F8) = 0xF;               /* cmp ebp,edx; jne; mov dword [0x18ca11f8],0xf */
+        landscape::CornerPhase() = 0xF;               /* cmp ebp,edx; jne; mov dword [0x18ca11f8],0xf */
     eax = Add32(eax, 4);                                   /* add eax,4 */
     if (cl == 0)
         goto L18C25EF2;                                    /* test cl,cl; je 0x18c25ef2 */
@@ -171,7 +171,7 @@ L18C25D52:
     cl = static_cast<uint8_t>(cl | static_cast<uint8_t>(edx));   /* or cl,dl */
     ecx = SetLow8(ecx, cl);
     B[0x11] = cl;                                          /* mov [esp+11],cl */
-    ecx = GAME_VAR(int32_t, 0x18CA11F8);                   /* mov ecx,[0x18ca11f8] */
+    ecx = landscape::CornerPhase();                   /* mov ecx,[0x18ca11f8] */
     ecx = Shl32(ecx, 4);                                   /* shl ecx,4 */
     ecx = Add32(ecx, esi);                                 /* add ecx,esi */
     edx = Add32(edi, Shl32(ecx, 3));                       /* lea edx,[edi+ecx*8] */
@@ -195,7 +195,7 @@ L18C25D52:
 
 L18C25EA5:
     /* 0x18C25EA5..0x18C25ED9: the drawn kind is 0x1C or 0x1D: its shade is 0x10 when the table entry is at most 0x3B */
-    edx = GAME_VAR(int32_t, 0x18CA11F8);                   /* mov edx,[0x18ca11f8] */
+    edx = landscape::CornerPhase();                   /* mov edx,[0x18ca11f8] */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)Byte((uint32_t)eax + 3);                /* mov cl,[eax+3] */
     esi = ecx & 7;                                         /* mov esi,ecx; and esi,7 */
@@ -236,7 +236,7 @@ L18C25F23:
     S[0xA8 / 4] = (uint32_t)ecx;                           /* mov [esp+a8],ecx */
     ecx = MapStride();                                     /* mov ecx,[0x18ca07f8] */
     ecx = (int32_t)(0u - static_cast<uint32_t>(ecx));      /* neg ecx */
-    GAME_VAR(int32_t, 0x18CA11F8) = edx;                   /* mov [0x18ca11f8],edx */
+    landscape::CornerPhase() = edx;                   /* mov [0x18ca11f8],edx */
     edx = Add32(eax, Shl32(ecx, 2));                       /* lea edx,[eax+ecx*4] */
     eax = SetLow8(eax, B[0x13]);                           /* mov al,[esp+13] */
     S[0x34 / 4] = (uint32_t)edx;                           /* mov [esp+34],edx */

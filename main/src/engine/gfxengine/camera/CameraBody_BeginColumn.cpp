@@ -24,6 +24,7 @@
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/FoggingState.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 
 namespace engine::gfxengine::camera {
 
@@ -77,7 +78,7 @@ uint32_t CameraBody::BeginColumn(uint32_t entry)
     {
         uint32_t flags = S[0xFC / 4];
         uint32_t scaled = flags * GAME_VAR(uint32_t, 0x18C39044);   /* imul eax,[0x18C39044] */
-        uint32_t mode = S[0xF0 / 4] + 2u * ((scaled >> 1) + GAME_VAR(uint32_t, 0x18C39040));
+        uint32_t mode = S[0xF0 / 4] + 2u * ((scaled >> 1) + CameraViewState::CameraWindowWord());
         Grid::Set(mode, CameraWidth() + 1, CameraHeight() + 1, flags);
     }
     goto L18C2C6E2;

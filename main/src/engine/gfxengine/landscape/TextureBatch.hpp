@@ -16,7 +16,7 @@ namespace engine::gfxengine::landscape {
 
 class TextureBatch {
 public:
-    /* draws the vertices collected so far; VertexEnd() is not moved. addOrigin: in hardware mode, add ViewOriginX/Y to
+    /* draws the vertices collected so far; VertexEnd() is not moved. addOrigin: in hardware mode, add GfxViewState::OriginX/Y to
      * the vertices first when VerticesNeedOrigin() is set (the flushes at the end of a draw do not) */
     static void Flush(GfxDevice *device, bool addOrigin);
 

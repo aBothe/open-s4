@@ -22,8 +22,6 @@ private:
     /* +0x6FC: nonzero makes the object draw of the camera use the camera's triangle scale */
     static uint32_t Field6FC(GfxDevice *device)
     { return *reinterpret_cast<uint32_t *>(device->reserved6FC); }
-    /* 0x18C407A0: the scale of the object draw */
-    static uint32_t &ObjectScaleBits() { return GAME_VAR(uint32_t, 0x18C407A0); }
 };
 
 } /* namespace engine::gfxengine */

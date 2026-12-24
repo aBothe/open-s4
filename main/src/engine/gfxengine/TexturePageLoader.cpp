@@ -4,6 +4,9 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/EngineCallbacks.hpp"
+#include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxDeviceFields.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
 #include <string.h>
@@ -15,7 +18,7 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
 {
     if (hardware == 0) {
         /* software: the page (0x10000 bytes) and its palette (0x300 bytes, after the page in the source) */
-        uint8_t *const table = reinterpret_cast<uint8_t *>(uintptr_t(GAME_VAR(uint32_t, 0x18CA11E4)));
+        uint8_t *const table = reinterpret_cast<uint8_t *>(uintptr_t(GfxDrawBuffers::Unknown11E4Word()));
         memcpy(table + (index << 16), source, 0x10000);
         uint8_t *const palette = reinterpret_cast<uint8_t *>(uintptr_t(0x18C983E4)) + index * 0x300;
         memcpy(palette, static_cast<const uint8_t *>(source) + 0x10000, 0x300);
@@ -59,7 +62,7 @@ bool CC_CDECL S4R_TexturePageLoader_CopyPage(uint32_t index, const void *source,
  * zero-extended bytes (a bool reads only the low byte). */
 bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count)
 {
-    GfxReloadProc reload = GAME_VAR(GfxReloadProc, 0x18C665C0);
+    GfxReloadProc reload = EngineCallbacks::Reload();
     if (reload == NULL)
         return false;
     uint8_t *rec = static_cast<uint8_t *>(reload(1, flag719 != 0, mode555 != 0));
@@ -119,8 +122,8 @@ bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_
     }
 
     /* the final call of the callback: (0, true, mode == 1); the original reads the callback pointer again */
-    const uint32_t mode = GAME_VAR(uint32_t, 0x18C39024);
-    GAME_VAR(GfxReloadProc, 0x18C665C0)(0, true, mode == 1);
+    const uint32_t mode = GfxPixelState::ColourClass();
+    EngineCallbacks::Reload()(0, true, mode == 1);
     return ok;
 }
 

@@ -426,17 +426,17 @@ L18C2D7A2:
     edx = VertexEndSigned();                   /* mov edx,[0x18ca11d8] */
     WrF(U(edx) + 4u, FPop(fp, fn));                        /* fstp [edx+4] */
     eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
-    ecx = GAME_VAR(int32_t, 0x18C33970);                   /* mov ecx,[0x18c33970] */
+    ecx = landscape::ColumnBaseSigned();                   /* mov ecx,[0x18c33970] */
     eax = (int32_t)(U(eax) - 0x20u);                       /* sub eax,0x20 */
     VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(ecx));                          /* mov [eax+0x18],ecx */
     eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
-    edx = GAME_VAR(int32_t, 0x18C33978);                   /* mov edx,[0x18c33978] */
+    edx = landscape::ColumnThresholdSigned();                   /* mov edx,[0x18c33978] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
     VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(edx));                          /* mov [eax+0x18],edx */
     eax = VertexEndSigned();                   /* mov eax,[0x18ca11d8] */
-    ecx = GAME_VAR(int32_t, 0x18C33978);                   /* mov ecx,[0x18c33978] */
+    ecx = landscape::ColumnThresholdSigned();                   /* mov ecx,[0x18c33978] */
     eax = (int32_t)(U(eax) + 0x20u);                       /* add eax,0x20 */
     VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
     Wr32(U(eax) + 0x18u, U(ecx));                          /* mov [eax+0x18],ecx */

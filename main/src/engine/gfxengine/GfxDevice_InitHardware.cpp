@@ -36,7 +36,10 @@
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 #include "engine/gfxengine/GfxHardwareInit.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
@@ -124,9 +127,9 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
 
         /* the object cache divisor and mask (signed division by 24, as the original does) */
         GfxHardwareState::CacheMask() = 0xFFFF0000u;
-        GfxHardwareState::CacheDivisor() = static_cast<uint32_t>(GfxHardwareState::ViewWidth() / 24);
+        GfxHardwareState::CacheDivisor() = static_cast<uint32_t>(MapViewGeometry::ViewWidth() / 24);
         if (GfxDeviceFields::Of(GfxDevice::Current())->pictureManagers[0] != NULL)
-            GfxHardwareState::Unknown407A0() = GfxHardwareState::Unknown39060();
+            CameraViewState::TriangleScaleCopy() = GfxViewState::TriangleScaleBits();
     }
 
     GfxDevice::Current()->initFlag6F5 = 1;
@@ -400,7 +403,7 @@ bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
 {
     uint32_t hr;
     /* the video memory for the cache surfaces (the cache size of the DirectDraw object at +0x34) */
-    GfxHardwareState::Unknown407A0() = GfxHardwareState::Unknown39060();
+    CameraViewState::TriangleScaleCopy() = GfxViewState::TriangleScaleBits();
     uint32_t caps[4] = {0x1000u, 0u, 0u, 0u};
     uint32_t total = 0;
     uint32_t freeMem = 0;

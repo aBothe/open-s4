@@ -3,8 +3,10 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxFramePresenter.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPresentState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/MiniMapPlacement.hpp"
 
 namespace engine::gfxengine {
 
@@ -29,7 +31,7 @@ uint32_t GfxFramePresenter::BlitToView(GfxDeviceFields *device, GfxSurface *sour
 
 bool GfxFramePresenter::BlitMiniMap(GfxDeviceFields *device)
 {
-    RECT dest = GfxPresentState::MiniMapDestination();
+    RECT dest = MiniMapPlacement::ScreenRect();
     RECT source = GfxPresentState::MiniMapSource();
     int32_t width, height;
     /* the original reads the primary surface through the global device pointer here */
@@ -88,7 +90,7 @@ bool GfxFramePresenter::BlitWithMiniMap(GfxDeviceFields *device, uint32_t &resul
     GfxSurface *source = device->surfaces110[0];
     if (source != NULL && device->primarySurface != NULL)
         result = BlitToView(device, source);
-    if (GfxPresentState::MiniMapVisible() == 0 || device->minimapAreaSurface == NULL || device->primarySurface == NULL)
+    if (GfxFrameState::MiniMapOn() == 0 || device->minimapAreaSurface == NULL || device->primarySurface == NULL)
         return true;
     return BlitMiniMap(device);
 }

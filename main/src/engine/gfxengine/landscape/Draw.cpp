@@ -54,7 +54,7 @@ bool Draw::Prologue(bool &enterBody)
 
     /* 0x18C23128..0x18C2313B: the float constant is 1/512 (bit 2 set) or 1/256 */
     uint8_t mode = LandscapeHwByte();
-    GAME_VAR(uint32_t, 0x18C3A514) = (mode & 4) ? 0x3B000000u : 0x3B800000u;
+    ColumnOffsetBits() = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
     GfxDevice *device = GfxDevice::Current();
 
@@ -68,7 +68,7 @@ bool Draw::Prologue(bool &enterBody)
             return false; /* 0x18C2355B */
     } else {
         /* 0x18C2314E..0x18C2316A: software path */
-        GAME_VAR(uint32_t, 0x18C3A514) = 0;
+        ColumnOffsetBits() = 0;
         if (device == NULL || device->initFlag6F4 == 0)
             return false; /* 0x18C2316A: pops, xor al,al */
     }

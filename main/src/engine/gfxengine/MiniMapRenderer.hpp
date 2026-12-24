@@ -47,9 +47,7 @@ private:
     static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>(0x18C667C8); }
     /* 0x18C739E0, indexed by the owner id (entries 1.. are copied from 0x18C337C0 by 0x18C11B90) */
     static const Colour *OwnerColours() { return reinterpret_cast<const Colour *>(0x18C739E0); }
-    /* the game's callbacks (SetMiniMapColorCallback, SetOwnerIDCallback) */
-    static ::GfxMiniMapColorProc &ColourProc() { return GAME_VAR(::GfxMiniMapColorProc, 0x18C737DC); }
-    static ::GfxOwnerIdProc &OwnerProc() { return GAME_VAR(::GfxOwnerIdProc, 0x18C76768); }
+    /* the game's callbacks are EngineCallbacks::MiniMapColor() and EngineCallbacks::OwnerId() */
 
     static uint16_t TerrainPixel(const uint8_t *cell);
 };

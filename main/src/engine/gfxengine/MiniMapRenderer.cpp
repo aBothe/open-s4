@@ -5,6 +5,8 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/MiniMapRenderer.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/EngineCallbacks.hpp"
 #include "engine/gfxengine/FpuControl.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -150,7 +152,7 @@ uint16_t MiniMapRenderer::TerrainPixel(const uint8_t *cell)
     const float &minus5 = GAME_VAR(float, 0x18C337A4); /* -31/255 */
     const float &minus6 = GAME_VAR(float, 0x18C337A0); /* -63/255 */
     const float &plus5 = GAME_VAR(float, 0x18C331A4);  /* 31/255 */
-    const bool is555 = HicolColour::ColourClass() == 1;
+    const bool is555 = DeviceQueries::ColourClass() == 1;
     const uint32_t r = ChannelWord(red, minus5);
     const uint32_t g = ChannelWord(green, is555 ? minus5 : minus6);
     const uint32_t b = ChannelWord(blue, plus5);
@@ -208,7 +210,7 @@ bool MiniMapRenderer::RefreshTerrainStep()
 /* 0x18C10C90: draws the objects and owned land of this frame's cell of every 8x8 cell block */
 bool MiniMapRenderer::RefreshObjectsStep()
 {
-    if (ColourProc() == NULL || OwnerProc() == NULL || LayerCells() == 0)
+    if (EngineCallbacks::MiniMapColor() == NULL || EngineCallbacks::OwnerId() == NULL || LayerCells() == 0)
         return false;
     uint32_t pitch;
     uint8_t *bits;
@@ -235,7 +237,7 @@ bool MiniMapRenderer::RefreshObjectsStep()
                 Countdown()[grid] = --countdown;
             if (countdown != 0 && countdown != 0xFE)
                 continue;
-            const Colour *own = reinterpret_cast<const Colour *>(ColourProc()(cellIndex));
+            const Colour *own = reinterpret_cast<const Colour *>(EngineCallbacks::MiniMapColor()(cellIndex));
             Colour colour;
             if (own != NULL) {
                 if ((CellAt(cellIndex)[3] & kCellFogMask) >= kCellFogHidden)
@@ -246,7 +248,7 @@ bool MiniMapRenderer::RefreshObjectsStep()
                 const uint8_t flags = CellAt(cellIndex)[3];
                 if (!(flags & kCellOwned) || (flags & kCellFogMask) >= kCellFogHidden)
                     continue;
-                const int owner = OwnerProc()(cellIndex);
+                const int owner = EngineCallbacks::OwnerId()(cellIndex);
                 Countdown()[grid] = (&MiniMap::Counts()[0][0])[grid];
                 colour = OwnerColours()[owner];
             }
@@ -266,7 +268,7 @@ bool MiniMapRenderer::RefreshObjectsStep()
 /* 0x18C10EC0: draws the whole minimap. Bug of the original kept: a failed lock is reported as "UnlockMiniMapSurface". */
 bool MiniMapRenderer::Redraw()
 {
-    if (LayerCells() == 0 || OwnerProc() == NULL)
+    if (LayerCells() == 0 || EngineCallbacks::OwnerId() == NULL)
         return false;
     uint32_t pitch;
     uint8_t *bits;
@@ -296,7 +298,7 @@ bool MiniMapRenderer::Redraw()
 
     /* the objects (the original clears the grid a second time when there is a colour callback; no effect) */
     memset(Countdown(), 0, kGridStride * kGridStride);
-    if (ColourProc() != NULL) {
+    if (EngineCallbacks::MiniMapColor() != NULL) {
         uint8_t *origin = bits + kRowBytesOrigin;
         const uint32_t halfPitch = pitch >> 1;
         for (int32_t row = 0; row < LayerMapSize(); ++row) {
@@ -304,7 +306,7 @@ bool MiniMapRenderer::Redraw()
             uint8_t *line = origin + SlantedRowOffset(y, halfPitch) * 2;
             int32_t cellIndex = static_cast<int32_t>(static_cast<uint32_t>(LayerMapSize()) * static_cast<uint32_t>(row));
             for (int32_t column = 0; column < LayerMapSize(); ++column, ++cellIndex) {
-                const Colour *own = reinterpret_cast<const Colour *>(ColourProc()(cellIndex));
+                const Colour *own = reinterpret_cast<const Colour *>(EngineCallbacks::MiniMapColor()(cellIndex));
                 const int32_t x = ScaleToInt(column, MiniMap::PixelsPerCell());
                 const int32_t grid = y + x * kGridStride;
                 Colour colour;
@@ -317,7 +319,7 @@ bool MiniMapRenderer::Redraw()
                     const uint8_t flags = CellAt(cellIndex)[3];
                     if (!(flags & kCellOwned) || (flags & kCellFogMask) >= kCellFogHidden)
                         continue;
-                    const int owner = OwnerProc()(cellIndex);
+                    const int owner = EngineCallbacks::OwnerId()(cellIndex);
                     Countdown()[grid] = (&MiniMap::Counts()[0][0])[grid];
                     colour = OwnerColours()[owner];
                 }

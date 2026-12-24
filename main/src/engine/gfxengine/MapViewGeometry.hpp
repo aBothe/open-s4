@@ -19,6 +19,7 @@ struct MapViewGeometry {
     static int32_t &ScrollFracY() { return GAME_VAR(int32_t, 0x18C39020); }
     static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
     static int32_t &CameraMode() { return GAME_VAR(int32_t, 0x18C386E8); }         /* SetCameraMode */
+    static float &ScaleBase() { return GAME_VAR(float, 0x18C31138); }  /* a float constant of the view scale, read by the screen scale code (GUESS) */
     static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }         /* float(view width) */
     /* 0x18C333F0: the factor 1.65 (GUESS: the name is from the comment of its uses) */
     static float &ScreenScaleFactor() { return GAME_VAR(float, 0x18C333F0); }

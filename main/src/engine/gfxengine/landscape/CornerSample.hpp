@@ -9,6 +9,8 @@
 #include "msvc6.h"
 #include "game/map/CellKind.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
+#include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine::landscape {
 
@@ -23,8 +25,8 @@ struct CornerSample {
      * under the control word 0x0C7F, so every product is cut to single precision and the result is truncated */
     static int32_t Lift(uint8_t height)
     {
-        double v = ChopToFloat(static_cast<double>(height) * static_cast<double>(GAME_VAR(float, 0x18C3A508)));
-        v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C33974)));
+        double v = ChopToFloat(static_cast<double>(height) * static_cast<double>(MapViewGeometry::ViewWidthFloat()));
+        v = ChopToFloat(v * static_cast<double>(ColumnFactor()));
         v = ChopToFloat(v * static_cast<double>(GAME_VAR(float, 0x18C3345C)));
         return static_cast<int32_t>(v);
     }
@@ -61,7 +63,7 @@ struct CornerSample {
     /* a corner outside the map */
     static CornerSample Outside()
     {
-        return {0, GAME_VAR(uint32_t, 0x18C76B9C), GAME_VAR(uint32_t, 0x18C76BDC), game::map::CellKind::Water7, 0};
+        return {0, SampleAUnsigned(), SampleBUnsigned(), game::map::CellKind::Water7, 0};
     }
 };
 

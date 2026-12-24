@@ -14,7 +14,7 @@ public:
     /* 0x18C02050 (cdecl, two stack arguments): stores the map size, the cell array and the cell count (size squared) */
     static void Set(int32_t mapSize, void *cells);
 
-    static int32_t &MapSize() { return GAME_VAR(int32_t, 0x18C3B6B4); }
+    /* the map size is TerrainCells::MapSize() (0x18C3B6B4) */
     static void *&Cells() { return GAME_VAR(void *, 0x18C3B6BC); }
     static uint32_t &CellCount() { return GAME_VAR(uint32_t, 0x18C3B398); }
 };

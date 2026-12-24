@@ -2,6 +2,7 @@
  * HicolColour.cpp - see HicolColour.hpp.
  */
 #include "engine/gfxengine/HicolColour.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
 
 namespace engine::gfxengine {
 
@@ -25,7 +26,7 @@ uint16_t HicolColour::FromRgb(int32_t r, int32_t g, int32_t b)
     const float six = SixBitScale();
     const uint32_t wr = ScaleChannel(r, five);
     uint32_t value;
-    if (ColourClass() == 1) {
+    if (DeviceQueries::ColourClass() == 1) {
         const uint32_t wg = ScaleChannel(g, five);
         const uint32_t wb = ScaleChannel(b, five);
         value = (((wr << 5) + wg) << 5) + wb;

@@ -7,7 +7,9 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxFrameCalls.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
+#include "engine/gfxengine/GfxPresentState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/MiniMapPlacement.hpp"
 
 namespace engine::gfxengine {
 
@@ -35,9 +37,9 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
     GfxFrameCalls::MiniMapStep10920();
     GfxFrameCalls::MiniMapStep11B10();
 
-    RECT src = SourceRect();
+    RECT src = GfxPresentState::MiniMapSource();
     const uint32_t flags = RenderConfig().flags;
-    RECT dst = ScreenRect();
+    RECT dst = MiniMapPlacement::ScreenRect();
     if ((flags & 0x40) != 0)
         return Result::Continue;
 

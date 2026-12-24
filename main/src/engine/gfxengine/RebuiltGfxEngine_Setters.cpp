@@ -7,7 +7,9 @@
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/ExportGlobals.hpp"
+#include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/FpuControl.hpp"
 #include "engine/gfxengine/GfxObjectBlock.hpp"
 #include "engine/gfxengine/IndexWaveTable.hpp"
@@ -177,7 +179,7 @@ bool RebuiltGfxEngine::IsInitialized()
  * the MSVC float return). */
 float RebuiltGfxEngine::GetCurrentZoomFactor()
 {
-    return ExportGlobals::ZoomFactor();
+    return CameraViewState::TriangleScale();
 }
 
 /* 0x18C05210: GetGfxInterfaceVersion (no arguments, plain ret: mov eax, 0xE5). The export name is a macro of
@@ -223,7 +225,7 @@ void RebuiltGfxEngine::SetGfxLayerAccess(int32_t mapSize, void *landscape)
 {
     LayerMapSize() = mapSize;
     LayerCells() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(landscape));
-    ExportGlobals::LayerViewChanged() = 1;
+    GfxFrameState::ViewChanged() = 1;
     LayerFullRedraw() = 1;
     StoreLayerTables(mapSize, landscape);
     const unsigned oldControlWord = FpuControl::ControlFp(FpuControl::kRoundingChop, FpuControl::kRoundingMask);

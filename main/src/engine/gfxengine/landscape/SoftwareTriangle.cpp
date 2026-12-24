@@ -259,8 +259,8 @@ uint32_t ClipIntersect(uint32_t boundAddr, uint32_t vA, uint32_t vB, uint32_t ed
     };
 
     /* the pool: 0x18CA1200 is the next free vertex; [edi] = the new vertex; edi += 4 */
-    uint32_t nv = GAME_VAR(uint32_t, 0x18CA1200);      /* mov esi,[0x18ca1200] */
-    GAME_VAR(uint32_t, 0x18CA1200) = nv + 0x20u;       /* add [0x18ca1200],0x20 */
+    uint32_t nv = SoftwarePoolCursor();      /* mov esi,[0x18ca1200] */
+    SoftwarePoolCursor() = nv + 0x20u;       /* add [0x18ca1200],0x20 */
     GAME_VAR(uint32_t, edi) = nv;                      /* mov [edi],esi */
     edi += 4u;
 
@@ -354,7 +354,7 @@ bool ClipPolygon(uint32_t *frame, uint32_t *outList, uint32_t *outCount)
 {
     const uint32_t list1 = 0x18CA1384u;
 
-    GAME_VAR(uint32_t, 0x18CA1200) = 0x18CA1204u;   /* the pool restarts */
+    SoftwarePoolCursor() = 0x18CA1204u;   /* the pool restarts */
     frame[3] = frame[0];                            /* closing copy: mov [esi+3*4],edx (overwrites arg4's slot) */
     uint32_t e1 = ClipPass((uint32_t)(uintptr_t)frame, 3u, list1, false);
     uint32_t n1 = (e1 - list1) >> 2;
@@ -423,8 +423,8 @@ uint32_t TriangleGradient(const uint32_t *tri, uint32_t count)
         uint32_t g = (uint32_t)FistDword(RF(num * K2));
         return (g << 16) | (g >> 16);                                  /* rol dword,0x10 */
     };
-    GAME_VAR(uint32_t, 0x18CA1590) = Attr(0x18);
-    GAME_VAR(uint32_t, 0x18CA1594) = Attr(0x1C);
+    AttrA() = Attr(0x18);
+    AttrB() = Attr(0x1C);
     return count;
 }
 
@@ -592,8 +592,8 @@ void Rasterize()
     const uint32_t pitch = Grid::Flags();
 
     /* the texel increments: 0x18CB8074 = slope18 + (slope1c << s); 0x18CB8070 = that + (1 << s) */
-    uint32_t tpos = (uint32_t)(int32_t)GAME_VAR(int16_t, 0x18CA1590)
-                    + (((uint32_t)(int32_t)GAME_VAR(int16_t, 0x18CA1594)) << sh);
+    uint32_t tpos = (uint32_t)(int32_t)AttrAHalf()
+                    + (((uint32_t)(int32_t)AttrBHalf()) << sh);
     GAME_VAR(uint32_t, 0x18CB8074) = tpos;
     uint32_t tneg = tpos + (1u << sh);
     GAME_VAR(uint32_t, 0x18CB8070) = tneg;
@@ -637,10 +637,10 @@ void Rasterize()
             uint64_t src = mm4;                                                /* movq mm,mm4 */
             eax = (eax & 0xFFFFFF00u) | (uint32_t)GAME_VAR(uint8_t, ebx);      /* mov al,[ebx] */
             const uint32_t oldV = esiV;
-            esiV += GAME_VAR(uint32_t, 0x18CA1594);                            /* add esi,[0x18ca1594] */
+            esiV += AttrB();                            /* add esi,[0x18ca1594] */
             const uint32_t ebpMask = (esiV < oldV) ? 0xFFFFFFFFu : 0u;         /* sbb ebp,ebp */
             const uint32_t oldU = ecx;
-            ecx += GAME_VAR(uint32_t, 0x18CA1590);                             /* add ecx,[0x18ca1590] */
+            ecx += AttrA();                             /* add ecx,[0x18ca1590] */
             const uint32_t cfU = (ecx < oldU) ? 1u : 0u;
             uint64_t d = Pmulhw(src, GAME_VAR(uint64_t, (uint32_t)(eax << 3)));  /* pmulhw mm,[eax*8] */
             ebx = ebx + GAME_VAR(uint32_t, (uint32_t)(0x18CB8074u + (ebpMask << 2))) + cfU;  /* adc ebx,[ebp*4+0x18cb8074] */

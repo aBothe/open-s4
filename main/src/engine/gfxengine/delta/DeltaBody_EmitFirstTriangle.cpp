@@ -32,6 +32,7 @@
 #include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
 
 namespace engine::gfxengine::delta {
 
@@ -79,23 +80,23 @@ inline void RepMovsd8(uint32_t &esi, uint32_t &edi)
  * of the vertex pair; returns eax after its add 0x60 */
 inline uint32_t AddViewOriginPair(FpuStack &fpu, uint32_t eax)
 {
-    fpu.Push((float)landscape::ViewOriginX());                    /* fild dword [0x18c38ff0] */
+    fpu.Push((float)GfxViewState::OriginX());                    /* fild dword [0x18c38ff0] */
     eax += 0x60;                                                  /* add eax,0x60 */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x60));              /* fadd dword [eax-0x60] */
     WrF(eax - 0x60, fpu.Pop());                                   /* fstp dword [eax-0x60] */
-    fpu.Push((float)landscape::ViewOriginY());                    /* fild dword [0x18c38ff4] */
+    fpu.Push((float)GfxViewState::OriginY());                    /* fild dword [0x18c38ff4] */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x5C));              /* fadd dword [eax-0x5c] */
     WrF(eax - 0x5C, fpu.Pop());                                   /* fstp dword [eax-0x5c] */
-    fpu.Push((float)landscape::ViewOriginX());                    /* fild dword [0x18c38ff0] */
+    fpu.Push((float)GfxViewState::OriginX());                    /* fild dword [0x18c38ff0] */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x40));              /* fadd dword [eax-0x40] */
     WrF(eax - 0x40, fpu.Pop());                                   /* fstp dword [eax-0x40] */
-    fpu.Push((float)landscape::ViewOriginY());                    /* fild dword [0x18c38ff4] */
+    fpu.Push((float)GfxViewState::OriginY());                    /* fild dword [0x18c38ff4] */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x3C));              /* fadd dword [eax-0x3c] */
     WrF(eax - 0x3C, fpu.Pop());                                   /* fstp dword [eax-0x3c] */
-    fpu.Push((float)landscape::ViewOriginX());                    /* fild dword [0x18c38ff0] */
+    fpu.Push((float)GfxViewState::OriginX());                    /* fild dword [0x18c38ff0] */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x20));              /* fadd dword [eax-0x20] */
     WrF(eax - 0x20, fpu.Pop());                                   /* fstp dword [eax-0x20] */
-    fpu.Push((float)landscape::ViewOriginY());                    /* fild dword [0x18c38ff4] */
+    fpu.Push((float)GfxViewState::OriginY());                    /* fild dword [0x18c38ff4] */
     fpu.St0() = ChopSum(fpu.St0(), RdF(eax - 0x1C));              /* fadd dword [eax-0x1c] */
     WrF(eax - 0x1C, fpu.Pop());                                   /* fstp dword [eax-0x1c] */
     return eax;
@@ -626,17 +627,17 @@ L18C267A1:
     edx = (int32_t)landscape::VertexEnd();                 /* mov edx,[0x18ca11d8] */
     WrF((uint32_t)edx + 4u, fpu.Pop());                    /* fstp dword [edx+4] */
     eax = (int32_t)landscape::VertexEnd();                 /* mov eax,[0x18ca11d8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C33970);         /* mov ecx,[0x18c33970] */
+    ecx = (int32_t)landscape::ColumnBaseBits();         /* mov ecx,[0x18c33970] */
     eax = landscape::Sub32(eax, 0x20);                     /* sub eax,0x20 */
     landscape::VertexEnd() = (uint32_t)eax;                /* mov [0x18ca11d8],eax */
     Wr32((uint32_t)eax + 0x18u, (uint32_t)ecx);            /* mov [eax+0x18],ecx */
     eax = (int32_t)landscape::VertexEnd();                 /* mov eax,[0x18ca11d8] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C33978);         /* mov edx,[0x18c33978] */
+    edx = (int32_t)landscape::ColumnThresholdBits();         /* mov edx,[0x18c33978] */
     eax = landscape::Add32(eax, 0x20);                     /* add eax,0x20 */
     landscape::VertexEnd() = (uint32_t)eax;                /* mov [0x18ca11d8],eax */
     Wr32((uint32_t)eax + 0x18u, (uint32_t)edx);            /* mov [eax+0x18],edx */
     eax = (int32_t)landscape::VertexEnd();                 /* mov eax,[0x18ca11d8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C33978);         /* mov ecx,[0x18c33978] */
+    ecx = (int32_t)landscape::ColumnThresholdBits();         /* mov ecx,[0x18c33978] */
     eax = landscape::Add32(eax, 0x20);                     /* add eax,0x20 */
     landscape::VertexEnd() = (uint32_t)eax;                /* mov [0x18ca11d8],eax */
     Wr32((uint32_t)eax + 0x18u, (uint32_t)ecx);            /* mov [eax+0x18],ecx */

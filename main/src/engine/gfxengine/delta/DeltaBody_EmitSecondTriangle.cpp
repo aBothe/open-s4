@@ -35,6 +35,7 @@
 #include "engine/gfxengine/landscape/TextureEntry.hpp"
 #include "engine/gfxengine/landscape/Triangles.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/GfxViewState.hpp"
 
 namespace engine::gfxengine::delta {
 
@@ -224,7 +225,7 @@ L18C26F35:
     eax = (int32_t)Mem32(EA(edi, 0));                           /* mov eax,[edi] */
     edx = Sub32(esi, eax);                                      /* mov edx,esi; sub edx,eax */
     if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto L18C26FE2;   /* test edx,0xffffffe0; jle */
-    cl = GAME_VAR(uint8_t, 0x18CA11FC);                         /* mov cl,[0x18ca11fc] */
+    cl = landscape::VerticesNeedOrigin();                         /* mov cl,[0x18ca11fc] */
     ecx = SetLow8(ecx, cl);
     if (cl == 0) goto L18C26FAA;                                /* test cl,cl; je */
     if ((uint32_t)eax >= (uint32_t)esi) goto L18C26FAA;         /* cmp eax,esi; jae */
@@ -232,12 +233,12 @@ L18C26F35:
 /* 0x18C26F55: the six origin adds of one column of vertices (fild origin; fadd; fstp) */
 L18C26F55:
     eax = Add32(eax, 0x60);                                     /* add eax,0x60 */
-    AddOrigin(EA(eax, -0x60), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x5C), landscape::ViewOriginY());
-    AddOrigin(EA(eax, -0x40), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x3C), landscape::ViewOriginY());
-    AddOrigin(EA(eax, -0x20), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x1C), landscape::ViewOriginY());
+    AddOrigin(EA(eax, -0x60), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x5C), GfxViewState::OriginY());
+    AddOrigin(EA(eax, -0x40), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x3C), GfxViewState::OriginY());
+    AddOrigin(EA(eax, -0x20), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x1C), GfxViewState::OriginY());
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     if ((uint32_t)eax < (uint32_t)esi) goto L18C26F55;          /* cmp eax,esi; jb */
 
@@ -272,7 +273,7 @@ L18C27002:
     eax = (int32_t)Mem32(EA(edi, 0));                           /* mov eax,[edi] */
     edx = Sub32(esi, eax);                                      /* mov edx,esi; sub edx,eax */
     if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto L18C270AF;   /* test edx,0xffffffe0; jle */
-    cl = GAME_VAR(uint8_t, 0x18CA11FC);                         /* mov cl,[0x18ca11fc] */
+    cl = landscape::VerticesNeedOrigin();                         /* mov cl,[0x18ca11fc] */
     ecx = SetLow8(ecx, cl);
     if (cl == 0) goto L18C27077;                                /* test cl,cl; je */
     if ((uint32_t)eax >= (uint32_t)esi) goto L18C27077;         /* cmp eax,esi; jae */
@@ -280,12 +281,12 @@ L18C27002:
 /* 0x18C27022: the six origin adds of one column (see 0x18C26F55) */
 L18C27022:
     eax = Add32(eax, 0x60);                                     /* add eax,0x60 */
-    AddOrigin(EA(eax, -0x60), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x5C), landscape::ViewOriginY());
-    AddOrigin(EA(eax, -0x40), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x3C), landscape::ViewOriginY());
-    AddOrigin(EA(eax, -0x20), landscape::ViewOriginX());
-    AddOrigin(EA(eax, -0x1C), landscape::ViewOriginY());
+    AddOrigin(EA(eax, -0x60), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x5C), GfxViewState::OriginY());
+    AddOrigin(EA(eax, -0x40), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x3C), GfxViewState::OriginY());
+    AddOrigin(EA(eax, -0x20), GfxViewState::OriginX());
+    AddOrigin(EA(eax, -0x1C), GfxViewState::OriginY());
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     if ((uint32_t)eax < (uint32_t)esi) goto L18C27022;          /* cmp eax,esi; jb */
 
@@ -591,12 +592,12 @@ L18C2717D:
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     MemF(EA(eax, 0x18)) = FPOP();                               /* fstp [eax+0x18] */
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
-    ecx = (int32_t)GAME_VAR(uint32_t, 0x18C33978);              /* mov ecx,[0x18c33978] (the raw dword) */
+    ecx = (int32_t)landscape::ColumnThresholdBits();              /* mov ecx,[0x18c33978] (the raw dword) */
     eax = Sub32(eax, 0x20);                                     /* sub eax,0x20 */
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
     Mem32(EA(eax, 0x18)) = (uint32_t)ecx;                       /* mov [eax+0x18],ecx */
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
-    edx = (int32_t)GAME_VAR(uint32_t, 0x18C33970);              /* mov edx,[0x18c33970] (the raw dword) */
+    edx = (int32_t)landscape::ColumnBaseBits();              /* mov edx,[0x18c33970] (the raw dword) */
     eax = Sub32(eax, 0x20);                                     /* sub eax,0x20 */
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
     Mem32(EA(eax, 0x18)) = (uint32_t)edx;                       /* mov [eax+0x18],edx */

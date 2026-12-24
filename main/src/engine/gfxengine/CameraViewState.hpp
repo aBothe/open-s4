@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 #include "msvc6.h"
+#include "engine/gfxengine/DeltaRows.hpp"
 
 namespace engine::gfxengine {
 
@@ -50,21 +51,15 @@ public:
     static Scroll &ViewScroll() { return GAME_VAR(Scroll, 0x18C39014); }
     static Scroll &CameraScroll() { return GAME_VAR(Scroll, 0x18C39030); }
     static Window &CameraWindow() { return GAME_VAR(Window, 0x18C39040); }
+    /* the first dword of CameraWindow (0x18C39040), read as a number by the column code (GUESS) */
+    static uint32_t &CameraWindowWord() { return GAME_VAR(uint32_t, 0x18C39040); }
     static Point &CameraBase() { return GAME_VAR(Point, 0x18C40C18); } /* read by the getters 0x18C08BE0 and 0x18C08BF0 */
     static int32_t &CameraMaxWidth() { return GAME_VAR(int32_t, 0x18C333E4); } /* EnableCameraWindow's bounds */
     static int32_t &CameraMaxHeight() { return GAME_VAR(int32_t, 0x18C333E8); }
     static uint8_t &CameraWindowFlag() { return GAME_VAR(uint8_t, 0x18C39093); }
-    static int32_t &CameraMode() { return GAME_VAR(int32_t, 0x18C386E8); } /* 1: the height is half the width */
-
-    /* change flags */
-    static uint8_t &ViewChanged() { return GAME_VAR(uint8_t, 0x18C3906A); }
-    static uint8_t &WorldChanged() { return GAME_VAR(uint8_t, 0x18C3906C); }
-    static uint8_t &ScrollDirty() { return GAME_VAR(uint8_t, 0x18C3906E); }
-    static uint8_t &CameraScrollDirty() { return GAME_VAR(uint8_t, 0x18C3906F); }
-
-    /* the rows the delta draw redraws, and per row the highest changed cell height */
-    static int32_t &RowMin() { return GAME_VAR(int32_t, 0x18C39080); }
-    static int32_t &RowMax() { return GAME_VAR(int32_t, 0x18C39084); }
+    /* the change flags (ViewChanged, Scrolled, CameraScrolled) are GfxFrameState's; the delta row range (Min, Max) and
+     * its redraw byte (Changed) are DeltaRows' */
+    /* per row the highest changed cell height */
     static uint8_t &RowMaxHeight(int32_t row)
     { return *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x18C76790) + row); }
 
@@ -72,22 +67,22 @@ public:
     {
         if (height > RowMaxHeight(row))
             RowMaxHeight(row) = height;
-        if (row < RowMin())
-            RowMin() = row;
-        if (row > RowMax())
-            RowMax() = row;
-        WorldChanged() = 1;
+        if (row < DeltaRows::Min())
+            DeltaRows::Min() = row;
+        if (row > DeltaRows::Max())
+            DeltaRows::Max() = row;
+        DeltaRows::Changed() = 1;
     }
 
     /* the triangle scale: float(view size) * ScaleConstant() */
     static float &TriangleScale() { return GAME_VAR(float, 0x18C39060); }
     static float &CameraTriangleScale() { return GAME_VAR(float, 0x18C39064); }
     static float ScaleConstant() { return GAME_VAR(float, 0x18C33458); } /* 2/3 / 2^20 */
-    static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }
+    /* ViewWidthFloat is MapViewGeometry's (0x18C3A508) */
     static float &CameraWidthFloat() { return GAME_VAR(float, 0x18C3A50C); }
     static int32_t &TriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A028); } /* view width / 24 */
     static int32_t &CameraTriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A02C); }
-    static uint32_t &RenderMask() { return GAME_VAR(uint32_t, 0x18C3A030); }         /* set to 0xFFFF0000 */
+    /* RenderMask (0x18C3A030) is GfxHardwareState::CacheMask() */
     static uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, 0x18C407A0); } /* the scale's bits */
 
     /* ShowCachePage's page and the two bits of its flags */

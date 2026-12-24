@@ -10,12 +10,10 @@ namespace engine::gfxengine::landscape {
 
 inline uint32_t &VertexEnd() { return GAME_VAR(uint32_t, 0x18CA11D8); }  /* the end of the vertex batch (the next vertex to write) */
 inline int32_t &VertexEndSigned() { return GAME_VAR(int32_t, 0x18CA11D8); }  /* the same dword, where the original computes with it signed */
-inline int32_t &ViewOriginX() { return GAME_VAR(int32_t, 0x18C38FF0); }  /* added to the x of every batched vertex */
-inline int32_t &ViewOriginY() { return GAME_VAR(int32_t, 0x18C38FF4); }  /* added to the y of every batched vertex */
 inline uint8_t &DrawOk() { return GAME_VAR(uint8_t, 0x18C3A504); }  /* cleared after a failed DrawPrimitive */
 inline uint8_t &OddColumn() { return GAME_VAR(uint8_t, 0x18CA11F1); }  /* the column parity flag of the current column */
 inline uint8_t &UvWrapped() { return GAME_VAR(uint8_t, 0x18CA11F2); }  /* set when a u coordinate passed the texture edge */
-inline uint8_t &VerticesNeedOrigin() { return GAME_VAR(uint8_t, 0x18CA11FC); }  /* the batch still needs ViewOriginX/Y added */
+inline uint8_t &VerticesNeedOrigin() { return GAME_VAR(uint8_t, 0x18CA11FC); }  /* the batch still needs GfxViewState::OriginX/Y added */
 inline int32_t &TextureSlot() { return GAME_VAR(int32_t, 0x18CA11CC); }  /* the texture slot of the batch */
 inline int32_t &TextureSlotBias() { return GAME_VAR(int32_t, 0x18CA11D4); }  /* added to the slot table byte */
 inline uint32_t &TexturePixels() { return GAME_VAR(uint32_t, 0x18CA11E0); }  /* the texel base of the software triangle routine */
@@ -31,6 +29,25 @@ inline float &ColumnStep() { return GAME_VAR(float, 0x18C3396C); }  /* the colum
 inline float &ColumnScale() { return GAME_VAR(float, 0x18C3397C); }  /* the column scale constant (GUESS) */
 inline float &ColumnOffset() { return GAME_VAR(float, 0x18C3A514); }  /* the column offset, a float (0x3B000000 and 0x3B800000 are its bit patterns) */
 inline int32_t &ColumnCount() { return GAME_VAR(int32_t, 0x18C3A510); }  /* the last column index plus one (GUESS) */
+/* the same dwords read as integers where the original moves and compares them as raw dwords (see the float accessors above) */
+inline uint32_t &ColumnBaseBits() { return GAME_VAR(uint32_t, 0x18C33970); }  /* ColumnBase, as its raw dword */
+inline int32_t &ColumnBaseSigned() { return GAME_VAR(int32_t, 0x18C33970); }  /* ColumnBase, read signed */
+inline uint32_t &ColumnThresholdBits() { return GAME_VAR(uint32_t, 0x18C33978); }  /* ColumnThreshold, as its raw dword */
+inline int32_t &ColumnThresholdSigned() { return GAME_VAR(int32_t, 0x18C33978); }  /* ColumnThreshold, read signed */
+inline uint32_t &ColumnOffsetBits() { return GAME_VAR(uint32_t, 0x18C3A514); }  /* ColumnOffset, as its raw dword (0x3B000000 / 0x3B800000 are stored here) */
+inline float &ColumnFactor() { return GAME_VAR(float, 0x18C33974); }  /* a float factor of the column code (GUESS) */
+inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
+inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
+inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
+inline uint32_t &SoftwarePoolCursor() { return GAME_VAR(uint32_t, 0x18CA1200); }  /* the next free slot of the software triangle pool (GUESS) */
+inline uint32_t &AttrA() { return GAME_VAR(uint32_t, 0x18CA1590); }  /* a vertex attribute written from Attr(0x18) (GUESS) */
+inline int16_t &AttrAHalf() { return GAME_VAR(int16_t, 0x18CA1590); }  /* the low half of AttrA, read signed (GUESS) */
+inline uint32_t &AttrB() { return GAME_VAR(uint32_t, 0x18CA1594); }  /* a vertex attribute written from Attr(0x1C) (GUESS) */
+inline int16_t &AttrBHalf() { return GAME_VAR(int16_t, 0x18CA1594); }  /* the low half of AttrB, read signed (GUESS) */
+inline int32_t &SampleA() { return GAME_VAR(int32_t, 0x18C76B9C); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, 0x18C76B9C); }  /* SampleA, read unsigned by CornerSample (GUESS) */
+inline int32_t &SampleB() { return GAME_VAR(int32_t, 0x18C76BDC); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, 0x18C76BDC); }  /* SampleB, read unsigned by CornerSample (GUESS) */
 
 } // namespace engine::gfxengine::landscape
 

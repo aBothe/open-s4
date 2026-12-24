@@ -100,7 +100,7 @@ L18C23620:
 L18C23590:
     /* 0x18C23590..0x18C235D1: the view origin, the row bias and the argument compared with the column limit */
     ebp = MapViewGeometry::LeftGuiBorderWidth();
-    edx = GAME_VAR(int32_t, 0x18C3901C);
+    edx = MapViewGeometry::ScrollFracX();
     eax = (int32_t)S[0xD0 / 4];
     esi = VertexEndSigned();
     ebx = (int32_t)MapViewGeometry::ViewWidth() >> 16;   /* 0x18C235A9 sar ebx,16 */
