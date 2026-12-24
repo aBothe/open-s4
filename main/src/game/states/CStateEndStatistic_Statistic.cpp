@@ -3,7 +3,7 @@
  * (the header texts and the eight player rows) and UpdateStatistic 0x540CF0 (the value columns of the chosen page). Both
  * are cdecl without arguments; no caller reads eax. The EH frame of 0x5413E0 (handler 0x5BBD9C) only releases the player
  * name while unwinding and is not reproduced.
- * Still original, called by address: 0x4B8FD0, 0x4B9260, 0x4BA1C0, 0x4BA1F0 and 0x4BA230 (CStatistic getters).
+ * The CStatistic getters 0x4B8FD0, 0x4B9260, 0x4BA1C0, 0x4BA1F0 and 0x4BA230 are called as members of the statistic.
  */
 #include "s4.h"
 #include "msvc6_string.h"
@@ -22,12 +22,6 @@ using ::game::states::menus::CStateEndStatistic;
 /* control ids of the eight rows, indexed by player - 1 */
 #define ES_CTRL(address)   (reinterpret_cast<const int *>(address))
 /* image ids, indexed by the value */
-
-#define ES_Stat8FD0        ((int (CC_THISCALL *)(void *, int, int))0x004B8FD0)
-#define ES_Stat9260        ((int (CC_THISCALL *)(void *, int))0x004B9260)
-#define ES_StatA1C0        ((int (CC_THISCALL *)(void *, int))0x004BA1C0)
-#define ES_StatA1F0        ((int (CC_THISCALL *)(void *, int))0x004BA1F0)
-#define ES_StatA230        ((int (CC_THISCALL *)(void *, int))0x004BA230)
 
 #define ES_snprintf        ((int (CC_CDECL *)(char *, unsigned, const char *, ...))IAT_PTR(0x005C1770))
 #define ES_itoa            ((char *(CC_CDECL *)(int, char *, int))IAT_PTR(0x005C160C))
@@ -98,13 +92,13 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
         int scores[8];
         int best = 0;
         for (int player = 1; player <= 8; ++player) {
-            unsigned sum = (unsigned)ES_Stat8FD0(&stats, player, 0xE);
+            unsigned sum = stats.PlayerSlotWordAB8(player, 0xE);
             sum += stats.PlayerWord220(player);
-            sum += (unsigned)ES_Stat9260(&stats, player);
+            sum += stats.PlayerSumSlotWord114Classes1To6(player);
             const unsigned kills = stats.PlayerKind1ByAttackerTotal(player);
             sum = kills * 5u + sum * 2u;
-            sum += (unsigned)ES_StatA230(&stats, player);
-            sum += (unsigned)ES_StatA1F0(&stats, player);
+            sum += stats.PlayerSumAtADC(player);
+            sum += stats.PlayerSumAtAE0(player);
             sum += stats.PlayerWord1068(player);
             sum += stats.PlayerWord760(player);
             const int score = (int)sum / 10;
@@ -118,13 +112,13 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             if (player > stats.NumPlayers() - hidden)
                 continue;
             const int row = player - 1;
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number(ES_Stat9260(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column0()[row], Number((int)stats.PlayerSumSlotWord114Classes1To6(player), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column1()[row], Number((int)stats.PlayerKind1ByAttackerTotal(player), buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], Percent(RatioRecord(stats, player)[1], buffer));
             Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], scores[row] != best ? 1 : 0);
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number(scores[row], buffer));
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Percent(RatioRecord(stats, player)[0], buffer));
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number(ES_StatA1C0(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number((int)stats.PlayerSumAt6CC(player), buffer));
         }
     } else {
         Gui()->SetTooltipID(ES_DIALOG, 0xA67, 0x35C, 0);
@@ -152,8 +146,8 @@ void CC_CDECL CStateEndStatistic::UpdateStatistic()
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column2()[row], text);
             Gui()->SetFontTemplate(ES_DIALOG, CStateEndStatistic::Score()[row], 3);
             Gui()->SetText(ES_DIALOG, CStateEndStatistic::Score()[row], Number((int)stats.PlayerWord1068(player), buffer));
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Number(ES_StatA1F0(&stats, player), buffer));
-            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number(ES_StatA230(&stats, player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column3()[row], Number((int)stats.PlayerSumAtAE0(player), buffer));
+            Gui()->SetText(ES_DIALOG, CStateEndStatistic::Column4()[row], Number((int)stats.PlayerSumAtADC(player), buffer));
         }
     }
     game_delete(buffer);

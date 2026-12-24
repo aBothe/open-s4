@@ -594,6 +594,30 @@ bool RingFindsRecordLow(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range
     return false;
 }
 
+/* 0x51DF30 (cdecl, four arguments: x, y, the ring index and the player; ret 0; the result is al): false when a cell of the ring that is on
+ * the map (both coordinates below the width, unsigned) has an owner (the low nibble of its object record, TileRecord at the cell's word)
+ * other than the player and a terrain kind byte (+1 of the cell) above 8 (unsigned); true when no such cell exists. The ring walk is the
+ * one of RingFreeOfFlag4. */
+bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t player)
+{
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(kRingCountTable + ring * 4));
+    const uint32_t width = MapWidthCells();
+    const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(0x009A4124u); /* the tile word per cell */
+    const uint8_t *cells = game::map::Landscape::Get().Bytes();
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(kRingOffsetTable);
+    for (int32_t i = 0; i <= count; ++i) {
+        const int32_t cx = static_cast<int32_t>(offsets[4 * i]) + x;
+        const int32_t cy = static_cast<int32_t>(offsets[4 * i + 1]) + y;
+        if (static_cast<uint32_t>(cx) >= width || static_cast<uint32_t>(cy) >= width)
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(cy) * width + static_cast<uint32_t>(cx);
+        const uint32_t owner = game::map::TileRecord::At(words[cell]).OwningPlayer();
+        if (owner != player && cells[4 * cell + 1] > 8)
+            return false;
+    }
+    return true;
+}
+
 /* 0x51DFE0 (cdecl, three arguments: x, y and the ring index; ret 0; the result is al): false when a cell of the ring (the offsets
  * 0..count of the ring added to (x, y); count = the word at 0x66E5BE + 4 * ring) that is on the map (both coordinates below the
  * width, unsigned) has flag bit 2 (0x04 of the flag byte table at 0x681CF0); true when no such cell exists. */
@@ -647,6 +671,14 @@ uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *
 uint8_t CC_CDECL S4R_AIMapCell_RingFreeOfFlag4_51DFE0(int32_t x, int32_t y, uint32_t ring)
 {
     const uint8_t r = game::ai::RingFreeOfFlag4(x, y, ring) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51DF30: thunk to game::ai::RingNoForeignOwnerOnHighKind (cdecl, four arguments; ret 0; al) */
+uint8_t CC_CDECL S4R_AIMapCell_NoForeignOwnerOnHighKind_51DF30(int32_t x, int32_t y, uint32_t ring, uint32_t player)
+{
+    const uint8_t r = game::ai::RingNoForeignOwnerOnHighKind(x, y, ring, player) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return r;
 }

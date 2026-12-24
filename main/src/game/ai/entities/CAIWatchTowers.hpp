@@ -44,6 +44,9 @@ public:
     static void SetEntryValue(void *entry, uint32_t value);
     /* 0x518310 (cdecl, no arguments; ret 0; eax = the object): constructs the global at 0x807380 through 0x518160 */
     static CAIWatchTowers *ConstructGlobal();
+    /* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body. The vptr becomes 0x5F7A48, flag 0 and
+       callback 0x5182B0; the other fields are left as they are. Returns this (the original leaves it in eax). */
+    CAIWatchTowers *ConstructInPlace();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
@@ -84,5 +87,6 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_UpdateEntry(void *entry);               
 void CC_THISCALL S4R_CAIWatchTowers_SetEntryValue(void *entry, uint32_t value);                                             /* 0x517FB0 (ret 4) */
 
 game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal(); /* 0x518310 (cdecl; ret 0; eax = the object) */
+game::ai::entities::CAIWatchTowers *CC_THISCALL S4R_CAIWatchTowers_ConstructInPlace(game::ai::entities::CAIWatchTowers *self); /* 0x518160 (ret 0; eax = this) */
 
 #endif

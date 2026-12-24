@@ -17,6 +17,7 @@
 #include "game/map/TileLinks.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/map/TileIdSet.hpp"
 
 namespace game::map {
 
@@ -305,6 +306,46 @@ int32_t TileLinks::ResetFirstFreeToTop()
     return top;
 }
 
+/* 0x51EA40 (cdecl, no arguments; plain ret). The byte and word stores come first, then the 0xFF00FF00 fill of 0x1FFFE dwords from
+   0x873E08 (which ends at 0x8F3E00, the second pool), then the marks. */
+void TileLinks::ResetPools()
+{
+    *reinterpret_cast<uint8_t *>(0x00873E04u) = 0;
+    *reinterpret_cast<uint16_t *>(0x00873E06u) = 0;
+    *reinterpret_cast<uint8_t *>(0x008F3E00u) = 0;
+    *reinterpret_cast<uint16_t *>(0x008F3E02u) = 0;
+    *reinterpret_cast<uint8_t *>(0x00873E05u) = 0xFC;
+    *reinterpret_cast<uint8_t *>(0x008F3E01u) = 0xFE;
+    *reinterpret_cast<int32_t *>(0x00869D40u) = 1;
+    uint32_t *const fill = reinterpret_cast<uint32_t *>(0x00873E08u);
+    for (uint32_t i = 0; i < 0x1FFFEu; ++i)
+        fill[i] = 0xFF00FF00u;
+    FirstFreeMark() = 2;
+    TopMark() = 2;
+}
+
+/* 0x51EAC0 (cdecl, one stack argument: the set; plain ret; returns the record). The record is bumped from the top mark, which rises by
+   the count rounded up to even, plus 2. The count is a signed compare: a count of 0 or less writes no ids. */
+uint8_t *TileLinks::CreateFromSet(const TileIdSet *set)
+{
+    const int32_t oldTop = TopMark();
+    const int32_t count = static_cast<int32_t>(set->count_);
+    TopMark() = oldTop + count + (count & 1) + 2;
+
+    uint8_t *const record = reinterpret_cast<uint8_t *>(
+        static_cast<uintptr_t>(0x00873E04u) + static_cast<uintptr_t>(static_cast<uint32_t>(oldTop) * 2u));
+    record[0] = static_cast<uint8_t>(count);
+    record[1] = 0xFD;
+    *reinterpret_cast<uint16_t *>(record + 2) = static_cast<uint16_t>(set->value_);
+    if (count > 0) {
+        const uint32_t *const ids = reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(set) + 8);
+        uint16_t *const out = reinterpret_cast<uint16_t *>(record + 4);
+        for (int32_t k = 0; k < count; ++k)
+            out[k] = static_cast<uint16_t>(ids[k]);
+    }
+    return record;
+}
+
 } // namespace game::map
 
 CC_CDECL void S4R_TileLinks_AddWord(uint32_t index, uint32_t value)
@@ -400,4 +441,19 @@ CC_CDECL int32_t S4R_TileLinks_ResetFirstFreeToTop()
     const int32_t top = game::map::TileLinks::ResetFirstFreeToTop();
     S4R_NO_TAIL_JUMP();
     return top;
+}
+
+/* 0x51EA40 (cdecl, no arguments, plain ret): thunk to TileLinks::ResetPools */
+CC_CDECL void S4R_TileLinks_ResetPools()
+{
+    game::map::TileLinks::ResetPools();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51EAC0 (cdecl, one stack argument, plain ret; returns the record): thunk to TileLinks::CreateFromSet */
+CC_CDECL uint8_t *S4R_TileLinks_CreateFromSet(const void *set)
+{
+    uint8_t *const record = game::map::TileLinks::CreateFromSet(static_cast<const game::map::TileIdSet *>(set));
+    S4R_NO_TAIL_JUMP();
+    return record;
 }

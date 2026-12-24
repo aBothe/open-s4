@@ -864,4 +864,16 @@ uint32_t CEcoSector::SendForBuilding(uint32_t buildingId, int32_t kind)
     return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0049B9B0u))(this, buildingId, kind);
 }
 
+/* 0x49A700 (thiscall, no arguments; ret 0): field04 goes up by one. Too short to hook (4 bytes), so the sector manager calls this. */
+void CEcoSector::IncrementField04()
+{
+    ++field04;
+}
+
+/* 0x49A710 (thiscall, no arguments; ret 0): field04 goes down by one. Too short to hook (4 bytes). */
+void CEcoSector::DecrementField04()
+{
+    --field04;
+}
+
 } /* namespace game::ecosector */

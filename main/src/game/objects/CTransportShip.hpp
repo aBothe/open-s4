@@ -163,6 +163,9 @@ public:
        second id of the secondary dispatch. The name is a guess. */
     void SetIdAC(uint32_t value);
 
+    /* 0x4688B0 (thiscall, no arguments; ret 0; eax = the dword at +0xAC): the second id of the secondary dispatch, read only. */
+    uint32_t GetObjectIdAC() const;
+
     uint32_t objectIdA8;   /* +0xA8: the first id of the secondary dispatch */
     uint32_t objectIdAC;   /* +0xAC: the second id */
     uint32_t dwordB0;      /* +0xB0: the point (x low word, y high word) that ResetSecondaryDispatch posts; set by SetPointB0FromObject */
@@ -207,6 +210,7 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
 void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_SetIdA8(game::simulation::CTransportShip *self, uint32_t value); /* 0x4687D0 (ret 4) */
 void CC_THISCALL S4R_CTransportShip_SetIdAC(game::simulation::CTransportShip *self, uint32_t value); /* 0x4688A0 (ret 4) */
+uint32_t CC_THISCALL S4R_CTransportShip_GetObjectIdAC(game::simulation::CTransportShip *self); /* 0x4688B0 (ret 0; eax = +0xAC) */
 uint32_t CC_THISCALL S4R_CTransportShip_ResetSecondaryDispatch(game::simulation::CTransportShip *self); /* 0x468AC0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_PostPositionOfIdA8(game::simulation::CTransportShip *self); /* 0x4689F0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_SetPointB0FromObject(game::simulation::CTransportShip *self, uint32_t id); /* 0x468A90 (ret 4) */

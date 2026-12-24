@@ -2572,9 +2572,9 @@ void CTradingBuildingRole::SetShipField278(uint32_t shipId)
     }
     if (game::simulation::GetDwordB8(ship) != 0)
         return;
-    /* 0x4688B0 (thiscall, no arguments; ret 0; not rebuilt) returns the id that goes to SetIdA8 */
-    const uint32_t id = ((uint32_t (CC_THISCALL *)(void *))0x004688B0)(ship);
     auto *transport = static_cast<game::simulation::CTransportShip *>(ship);
+    /* GetObjectIdAC (0x4688B0) returns the id that goes to SetIdA8 */
+    const uint32_t id = transport->GetObjectIdAC();
     transport->SetIdA8(id);
     transport->SetIdAC(ownerId);
     game::simulation::SetDwordB8(ship, 2u);

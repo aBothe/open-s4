@@ -23,6 +23,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPlayerManager.hpp"
+#include "game/objects/TypeByteTable.hpp"
 using game::CGameSettings;
 using game::CGameType;
 using game::buildings::CBuildingLists;
@@ -777,6 +778,131 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt57C(game::statistics::CStatistic 
     return result;
 }
 
+/* 0x4B8FD0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0xAB8 + 4 * slot of the player's block */
+uint32_t game::statistics::CStatistic::PlayerSlotWordAB8(uint32_t player, uint32_t slot)
+{
+    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + player * 0x1128u + 0xAB8u + 4u * slot);
+}
+
+/* 0x4B9260 (thiscall, one stack argument: the player; ret 4): the kinds 0..66 whose class byte (0x72E0B4 + kind) is 1 to 6 add their
+   dword PlayerSlotWord114 (player, kind); the sum wraps as the original's add does */
+uint32_t game::statistics::CStatistic::PlayerSumSlotWord114Classes1To6(uint32_t player)
+{
+    const uint8_t *const classes = game::simulation::TypeByteTable::Entries();
+    uint32_t sum = 0;
+    for (uint32_t kind = 0; kind < 0x43u; ++kind) {
+        const uint8_t cls = classes[kind];
+        if (cls >= 1u && cls <= 6u)
+            sum += PlayerSlotWord114(player, kind);
+    }
+    return sum;
+}
+
+/* 0x4BA1C0 (thiscall, one stack argument: the player; ret 4): the dwords +0x6CC, +0x6D0 and +0x6D4 of the player's block, summed */
+uint32_t game::statistics::CStatistic::PlayerSumAt6CC(uint32_t player)
+{
+    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
+    return *reinterpret_cast<const uint32_t *>(rec + 0x6D0u) + *reinterpret_cast<const uint32_t *>(rec + 0x6D4u)
+           + *reinterpret_cast<const uint32_t *>(rec + 0x6CCu);
+}
+
+/* 0x4BA1F0 (thiscall, one stack argument: the player; ret 4): the dwords +0xB0C, +0xB3C, +0xAF4 and +0xAE0 of the player's block, summed */
+uint32_t game::statistics::CStatistic::PlayerSumAtAE0(uint32_t player)
+{
+    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
+    return *reinterpret_cast<const uint32_t *>(rec + 0xB0Cu) + *reinterpret_cast<const uint32_t *>(rec + 0xB3Cu)
+           + *reinterpret_cast<const uint32_t *>(rec + 0xAF4u) + *reinterpret_cast<const uint32_t *>(rec + 0xAE0u);
+}
+
+/* 0x4BA230 (thiscall, one stack argument: the player; ret 4): the dwords +0xAE4, +0xB18 and +0xADC of the player's block, summed */
+uint32_t game::statistics::CStatistic::PlayerSumAtADC(uint32_t player)
+{
+    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
+    return *reinterpret_cast<const uint32_t *>(rec + 0xAE4u) + *reinterpret_cast<const uint32_t *>(rec + 0xB18u)
+           + *reinterpret_cast<const uint32_t *>(rec + 0xADCu);
+}
+
+/* 0x4B9F50 (thiscall, no arguments; ret 0): the first pass of ResetAll. See the header for the layout. The count is read once; the
+   share is 0x300 / (count + 4), signed, and is stored unless the player's race (CPlayerInfo +4) is 3, which stores 0x100. */
+void game::statistics::CStatistic::SetPlayerShares()
+{
+    const int32_t count = game::CPlayerManager::NumPlayers();
+    if (count <= 0)
+        return;
+    const int32_t share = 0x300 / (count + 4);
+    for (int32_t player = 1; player <= count; ++player) {
+        char *const rec = reinterpret_cast<char *>(this) + 0x112Cu + 0x1128u * static_cast<uint32_t>(player - 1);
+        const int32_t race = game::CPlayerManager::Info(player).race;
+        *reinterpret_cast<int32_t *>(rec + 0xBA0) = (race == 3) ? 0x100 : share;
+        S4R_PlayerStat_Update(rec, player);
+    }
+}
+
+/* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): see the header. Players outside 1..count and slots of 8 and up
+   give 0; the slot's coded dword is XORed with 0xBDBDBE07 - slot * 0x38567497. */
+uint32_t game::statistics::CStatistic::CodedSlotWordTable(uint32_t player, uint32_t slot)
+{
+    if (player - 1u >= static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) || slot >= 8u)
+        return 0;
+    const uint32_t word = GAME_VAR(const uint32_t, 0x007D1B98u + 4u * (slot + 36u * player));
+    return (0xBDBDBE07u - slot * 0x38567497u) ^ word;
+}
+
+/* 0x4B8FD0: thunk to CStatistic::PlayerSlotWordAB8 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWordAB8(game::statistics::CStatistic *self, uint32_t player, uint32_t slot)
+{
+    const uint32_t result = self->PlayerSlotWordAB8(player, slot);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9260: thunk to CStatistic::PlayerSumSlotWord114Classes1To6 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumSlotWord114Classes1To6(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumSlotWord114Classes1To6(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4BA1C0: thunk to CStatistic::PlayerSumAt6CC (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt6CC(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumAt6CC(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4BA1F0: thunk to CStatistic::PlayerSumAtAE0 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAtAE0(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumAtAE0(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4BA230: thunk to CStatistic::PlayerSumAtADC (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAtADC(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumAtADC(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4B9F50: thunk to CStatistic::SetPlayerShares (thiscall, ret 0) */
+void CC_THISCALL S4R_CStatistic_SetPlayerShares(game::statistics::CStatistic *self)
+{
+    self->SetPlayerShares();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B7360: thunk to CStatistic::CodedSlotWordTable (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CStatistic_CodedSlotWordTable(uint32_t player, uint32_t slot)
+{
+    const uint32_t result = game::statistics::CStatistic::CodedSlotWordTable(player, slot);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4B9A20: thunk to CStatistic::PlayerKind24ByAttackerTotal (thiscall, ret 4) */
 uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::statistics::CStatistic *self, uint32_t player)
 {
@@ -937,11 +1063,11 @@ void CC_THISCALL S4R_CStatistic_SetFightingStrength(game::statistics::CStatistic
     self->SetFightingStrength(player, value);
 }
 
-/* 0x4B8D40 (thiscall, ret 0): Reset, then the passes at 0x4B9F50 and 0x4BA040 (UpdatePlayers), on this */
+/* 0x4B8D40 (thiscall, ret 0): Reset, then the passes at 0x4B9F50 (SetPlayerShares) and 0x4BA040 (UpdatePlayers), on this */
 void game::statistics::CStatistic::ResetAll()
 {
     Reset();
-    ((void (CC_THISCALL *)(void *))0x004B9F50)(this);
+    SetPlayerShares();
     S4R_Statistic_UpdatePlayers(reinterpret_cast<char *>(this));
 }
 

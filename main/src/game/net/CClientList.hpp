@@ -44,6 +44,9 @@ struct CClientList {
     unsigned AddressAt(unsigned index) const;
     /* 0x572EB0 (thiscall, no arguments; ret 0; returns eax): the client count, 0 when first is null, else (last - first) >> 5 */
     int32_t Count() const;
+    /* 0x572E20 (thiscall, no arguments; ret 0; returns this): the constructor body. The listing stores byte 3 of the saved ecx
+       (the high byte of this) at +4, it reads no argument; then the three pointers are zeroed and the vtable 0x603C74 is stored. */
+    CClientList *Construct();
 };
 static_assert(offsetof(CClientList, vtable) == 0x00, "vtable");
 static_assert(offsetof(CClientList, first) == 0x08, "first");
@@ -63,5 +66,7 @@ game::net::CClientList *CC_THISCALL S4R_CClientList_ScalarDeleting(game::net::CC
 bool CC_THISCALL S4R_CClientList_AllFlagged(const game::net::CClientList *self); /* 0x5732B0 (ret 0) */
 unsigned CC_THISCALL S4R_CClientList_AddressAt(const game::net::CClientList *self, unsigned index); /* 0x573450 (ret 4) */
 int32_t CC_THISCALL S4R_CClientList_Count(const game::net::CClientList *self); /* 0x572EB0 (ret 0) */
+game::net::CClientList *CC_THISCALL S4R_CClientList_Construct(game::net::CClientList *self); /* 0x572E20 (ret 0; returns this) */
+void CC_CDECL S4R_CClientList_CopyOne(game::net::CClient *dst, const game::net::CClient *src); /* 0x5735D0 (cdecl; ret 0) */
 
 #endif

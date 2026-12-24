@@ -29,7 +29,13 @@ struct TextLineReader {
      * a CR, or a CR followed by LF, reads as LF; a LF starts a new line, any other character advances the column. */
     uint8_t NextChar();
 
-    /* 0x58AB00 (thiscall, no arguments; not rebuilt, called through a cast): steps back one character (guess: UnreadChar) */
+    /* 0x58AB00 (thiscall, no arguments; plain ret): steps back one character (guess: UnreadChar). The eax left by the
+     * original at its ret is not reproduced (void); no caller reads it. */
+    void StepBack();
+
+    /* 0x58AB50 (thiscall, one argument: the keyword; ret 4; bool in al): the keyword's characters are read with NextChar and
+     * compared one by one. A mismatch restores pos, line and column and returns false; the end of the keyword returns true. */
+    bool MatchKeyword(const char *keyword);
 
     /* 0x58AD00 (thiscall, one argument: the expected character; ret 4; guess: NextCharIs):
      * reads the next character; if it is the expected one returns true, else steps back (0x58AB00) and returns false */
@@ -95,6 +101,12 @@ static_assert(offsetof(TextLineReader, savedColumn) == 0x18, "savedColumn");
 
 /* the thunk of 0x58AAB0: the character comes back in al */
 uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self);
+
+/* the thunk of 0x58AB00 (StepBack): thiscall, no arguments, plain ret */
+void CC_THISCALL S4R_TextLineReader_StepBack(TextLineReader *self);
+
+/* the thunk of 0x58AB50 (MatchKeyword): thiscall, one argument (the keyword), ret 4; bool in al */
+bool CC_THISCALL S4R_TextLineReader_MatchKeyword(TextLineReader *self, const char *keyword);
 
 /* the thunk of 0x58AD00: thiscall, one argument (the expected character), ret 4; bool in al */
 bool CC_THISCALL S4R_TextLineReader_NextCharIs(TextLineReader *self, uint8_t expected);

@@ -223,8 +223,8 @@ int CC_CDECL S4R_LuaStatBlock7C(void)
     return r;
 }
 
-/* 0x486960 (cdecl, two arguments: player and index; plain ret): the value of 0x4B7360 (player, index) for a valid player and
-   an index 0..7, else 0. The name is a guess. */
+/* 0x486960 (cdecl, two arguments: player and index; plain ret): the value of CStatistic::CodedSlotWordTable (player, index) for a valid
+   player and an index 0..7, else 0. The name is a guess. */
 int CC_CDECL S4R_LuaStatValueC(void)
 {
     SLuaHolder *holder = CurrentHolder();
@@ -232,7 +232,7 @@ int CC_CDECL S4R_LuaStatValueC(void)
     int index = ReadIntArg(holder, 2);
     int32_t value = 0;
     if (ValidPlayerWithTeam(player) && index >= 0 && index < 8)
-        value = (int32_t)((uint32_t (CC_CDECL *)(int, int))0x004B7360)(player, index);
+        value = (int32_t)game::statistics::CStatistic::CodedSlotWordTable((uint32_t)player, (uint32_t)index);
     int r = PushNumber(holder, (double)value);
     S4R_NO_TAIL_JUMP();
     return r;

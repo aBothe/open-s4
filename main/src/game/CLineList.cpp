@@ -97,13 +97,78 @@ bool CLineList::SetTop(int32_t newTop)
     return true;
 }
 
-/* 0x539100 (thiscall, two arguments: the line and the control index; ret 8). Not ported: called through its address. */
+namespace {
+
+/* MSVCRT multibyte string functions (cdecl, through the import table; the same entries as CMenuItemList.cpp) */
+unsigned char *MbsNInc(const char *s, size_t count) { return ((unsigned char *(CC_CDECL *)(const char *, size_t))IAT_PTR(0x005C16FC))(s, count); }
+int MbsNCompare(const char *a, const char *b, size_t count) { return ((int (CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1700))(a, b, count); }
+char *MbsDec(const char *start, const char *current) { return ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C1704))(start, current); }
+char *MbsInc(const char *current) { return ((char *(CC_CDECL *)(const char *))IAT_PTR(0x005C1708))(current); }
+
+} /* namespace */
+
+/* 0x539100 (thiscall, two stack arguments: the line and the control index; ret 8; returns the control index left, signed).
+ * The line's text is copied to a local buffer and shown in the control ctrl (the record gets the line as its third dword), and
+ * the control is made visible. When the GUI wraps the text into n lines (n > 0), the lines after the first are shown in the
+ * controls above: the cut is the last blank found walking back from the byte n-1 (the walk stops at the start of the text), or the
+ * byte n-1 itself when no blank is at the cut. The part before the cut goes to control ctrl - 1, the rest to ctrl. The routine returns
+ * ctrl - 1 when the text does not wrap or ctrl is 0, and ctrl - 2 otherwise. The original's signed and unsigned tests are kept. */
 int32_t CLineList::FillControl(int32_t line, int32_t ctrl)
 {
-    return ((int32_t(CC_THISCALL *)(CLineList *, int32_t, int32_t))0x00539100)(this, line, ctrl);
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    char text[kLineSize];
+    const size_t length = __builtin_strlen(Line(line)) + 1;
+    __builtin_memcpy(text, Line(line), length);
+
+    Control &rec = controls[ctrl];
+    gui->SetText(rec.dlg, rec.ctrl, text);
+    gui->SetControlVisibility(rec.dlg, rec.ctrl, true);
+    rec.extra = line;
+
+    const int32_t wrapped = gui->GetWrapPosition(rec.dlg, rec.ctrl);
+    if (wrapped <= 0)
+        return ctrl - 1;
+
+    const int32_t lastByte = wrapped - 1; /* the wrap count less one, used as the byte count of _mbsninc, as in the original */
+    const char *const limit = text;       /* the walk back stops at the start of the text */
+    const char blank[] = " ";             /* 0x62CC10 */
+    char *cut = reinterpret_cast<char *>(MbsNInc(text, static_cast<size_t>(lastByte)));
+    while (reinterpret_cast<uintptr_t>(cut) > reinterpret_cast<uintptr_t>(limit)) {
+        if (MbsNCompare(cut, blank, 1) == 0)
+            break;
+        cut = MbsDec(text, cut);
+    }
+    if (MbsNCompare(cut, blank, 1) == 0)
+        cut = MbsInc(cut);
+    else
+        cut = reinterpret_cast<char *>(MbsNInc(text, static_cast<size_t>(lastByte)));
+
+    const char saved = *cut;
+    *cut = '\0';
+    if (ctrl <= 0) {
+        *cut = saved;
+        gui->SetText(rec.dlg, rec.ctrl, cut);
+        return ctrl - 1;
+    }
+
+    /* the first part goes to the control above, with its line; the rest of the text goes to this control */
+    Control &above = controls[ctrl - 1];
+    gui->SetText(above.dlg, above.ctrl, text);
+    gui->SetControlVisibility(above.dlg, above.ctrl, true);
+    above.extra = line;
+    *cut = saved;
+    gui->SetText(rec.dlg, rec.ctrl, cut);
+    return ctrl - 2;
 }
 
 /* hook entry points: the object is in ECX, the arguments are on the stack (see CStateMD2Briefing.cpp) */
+int32_t CC_THISCALL S4R_CLineList_FillControl(CLineList *self, int32_t line, int32_t ctrl)
+{
+    const int32_t result = self->FillControl(line, ctrl);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 bool CC_THISCALL S4R_CLineList_Reset(CLineList *self) { return self->Reset(); }
 bool CC_THISCALL S4R_CLineList_SetControls(CLineList *self, int32_t n, const CLineList::Control *records) { return self->SetControls(n, records); }
 bool CC_THISCALL S4R_CLineList_AddLine(CLineList *self, const char *text) { return self->AddLine(text); }

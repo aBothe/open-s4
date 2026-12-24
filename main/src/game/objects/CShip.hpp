@@ -85,6 +85,13 @@ public:
        is a guess. */
     void MoveToNeighbour(uint32_t arg);
 
+    /* 0x467400 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ship constructor. CVehicle::ConstructCreated
+       (0x468F60) runs first with the seven arguments; then timerA4 is 0, the vtable 0x5CA4E4 goes to +0, RegisterCellAndSetId
+       (0x467BC0) runs on the packed position (+0x18). When the low byte of finished is 0: the CWalking registration (0x526010, cdecl,
+       this), QueueWalkTasks (0x46A520, low word, signed high word, 0) on the position, and ApplyCurrentRecord (0x4677B0). The argument
+       names follow ConstructCreated; the derived ship constructors pass their own names. */
+    CShip *Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+
     uint32_t timerA4;   /* +0xA4: the tick of the last search for a marked object */
 };
 static_assert(offsetof(CShip, timerA4) == 0xA4, "timerA4");
@@ -97,6 +104,8 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CShip_StepAndDraw(game::simulation
 void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
+game::simulation::CShip *CC_THISCALL S4R_CShip_Construct(game::simulation::CShip *self, int32_t x, int32_t y, uint32_t player, uint32_t id,
+                                                         uint32_t type, int32_t heading, uint32_t finished); /* 0x467400 (thiscall, ret 0x1C) */
 void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg);

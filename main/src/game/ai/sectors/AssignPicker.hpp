@@ -28,6 +28,9 @@ public:
     /* 0x50B850 (thiscall, one stack argument: the reservoir; ret 4): Push for each member of the reservoir's child list, in
        list order, with the member's id and the packed position of the object. */
     void AddList(const taskforce::CAITaskForce *list);
+    /* 0x50B890 (thiscall, two stack arguments: the child list's owner (its childHead at +0x10), the kind mask; ret 8): Push for each
+       member of the list whose kind bit is set in the mask (bit 1 << ObjectKindNibble(id)), with the member's packed position. */
+    void AddKindMembers(const taskforce::CAITaskForce *list, uint32_t kindMask);
     /* 0x50B8F0 (thiscall, no arguments; ret 0; eax is the entry or -1): moves row and counter to the next entry of a row with
        members. Returns the entry the picker is at, or -1 when the rows run out (row 79). */
     int32_t Pick();
@@ -54,5 +57,6 @@ game::ai::sectors::AssignPicker *CC_THISCALL S4R_AssignPicker_Init(game::ai::sec
 void CC_THISCALL S4R_AssignPicker_AddList(game::ai::sectors::AssignPicker *self, const game::ai::taskforce::CAITaskForce *list); /* 0x50B850 (ret 4) */
 int32_t CC_THISCALL S4R_AssignPicker_Pick(game::ai::sectors::AssignPicker *self); /* 0x50B8F0 (ret 0) */
 void CC_THISCALL S4R_AssignPicker_Push(game::ai::sectors::AssignPicker *self, uint32_t pos, uint32_t id); /* 0x50B7F0 (ret 8) */
+void CC_THISCALL S4R_AssignPicker_AddKindMembers(game::ai::sectors::AssignPicker *self, const game::ai::taskforce::CAITaskForce *list, uint32_t kindMask); /* 0x50B890 (ret 8) */
 
 #endif

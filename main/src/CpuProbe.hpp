@@ -40,6 +40,16 @@ public:
      * The DIV leaves its flags undefined, so the result is whatever the CPU leaves in ZF (a CPU probe, kept in the asm). */
     static uint32_t DivFlagProbe();
 
+    /* 0x4E34C0 (cdecl, no arguments; ret 0; eax = the CPU type): the CPUID check, then VendorAndFamily when CPUID exists,
+     * else the 8086 / 286 / 386 probes (type 4 when none of them matches). bit 15 is set when the vendor is not Intel.
+     * Only the low word is used by the caller. */
+    static uint32_t CpuType();
+
+    /* 0x4E31B0 (cdecl, out and period; ret 0; eax = out): the timing loop of the speed measurement. Ten rounds of 4000 spins
+     * between two QueryPerformanceCounter reads, the smallest low-dword delta (esi) is kept; out gets period, the scaled tick
+     * count, period / ticks and that quotient rounded. Without a performance frequency all four dwords are zero. */
+    static uint32_t *SpeedLoop(uint32_t *out, uint32_t period);
+
     /* the CPU globals the start-up fills (SystemInfo.cpp reads them, CpuProbe.cpp writes the stepping, model and family) */
     static unsigned long &NotIntel() { return GAME_VAR(unsigned long, 0x007B8B34); } /* DWORD: set when the vendor is not "GenuineIntel" */
     static uint8_t &Stepping() { return GAME_VAR(uint8_t, 0x007B8B38); }            /* CPUID(1) stepping (low 4 bits) */
@@ -57,5 +67,7 @@ uint32_t CC_CDECL S4R_CpuProbe_DivFlagProbe();              /* 0x4E38D0 */
 uint32_t CC_CDECL S4R_CpuProbe_ReadTimestamp(uint32_t *hi, uint32_t *lo); /* 0x4E3930 */
 uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_t aHigh, uint32_t aLow,
                                           uint32_t *outHigh, uint32_t *outLow); /* 0x4E3960 */
+uint32_t CC_CDECL S4R_CpuProbe_CpuType();                    /* 0x4E34C0 */
+uint32_t *CC_CDECL S4R_CpuProbe_SpeedLoop(uint32_t *out, uint32_t period); /* 0x4E31B0 */
 
 #endif

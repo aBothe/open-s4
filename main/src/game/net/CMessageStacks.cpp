@@ -356,3 +356,22 @@ CMessageStacks *CC_THISCALL S4R_CMessageStacks_ScalarDeleting(CMessageStacks *se
 void CC_THISCALL S4R_CMessageStacks_DestructBody(CMessageStacks *self) { self->DestructBody(); }
 void CC_THISCALL S4R_CMessageStacks_ResetPlayer(CMessageStacks *self, int player) { self->ResetPlayer(player); }
 void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(CMessageStacks *self, int player, uint8_t flag) { self->SetPlayerFlag(player, flag); }
+
+/* 0x57E2D0 (thiscall, three stack arguments: tick, player, state; ret 0xC; returns eax). The listing compares tick - tick658 with 1
+   (signed); below it, eax is that row and nothing else happens. Else the stack At(row, player & 0xFF) gets SetState(state & 0xFF)
+   (CMessageStack::SetState, 0x57D770), and eax is its result. */
+uint32_t CMessageStacks::SetStateAt(int32_t tick, uint32_t player, uint32_t state)
+{
+    const uint32_t row = static_cast<uint32_t>(tick) - static_cast<uint32_t>(tick658);
+    if (static_cast<int32_t>(row) < 1)
+        return row;
+    CMessageStack *const stack = *At(static_cast<int32_t>(row), static_cast<int>(player & 0xFF));
+    return stack->SetState(static_cast<int32_t>(state & 0xFF));
+}
+
+uint32_t CC_THISCALL S4R_CMessageStacks_SetStateAt(CMessageStacks *self, int32_t tick, uint32_t player, uint32_t state)
+{
+    const uint32_t r = self->SetStateAt(tick, player, state);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

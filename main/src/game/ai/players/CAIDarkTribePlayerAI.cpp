@@ -156,8 +156,56 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
-/* 0x50D0D0 (thiscall, no arguments; ret 0). The event is four dwords: the type, then three arguments. 0x508250, 0x50CFB0,
-   0x50D010 is now the rebuilt S4R_CAIPlayerAI_ContainsSectorNumber, and 0x50CFB0 and 0x50D050 stay original. The callers do not read eax. */
+/* 0x50CFB0 (thiscall, three stack arguments: x, y, flag; ret 0xC). See the header. The flag is the low byte of the third argument. */
+void CAIDarkTribePlayerAI::NotifyCellItems(uint32_t x, uint32_t y, uint8_t flag)
+{
+    char *const base = reinterpret_cast<char *>(this);
+    enum : uint32_t { kForce124 = 0x124, kCellList = 0x134 };
+
+    taskforce::CAITaskForceMember *node =
+        *reinterpret_cast<taskforce::CAITaskForceMember *const *>(base + kCellList);
+    while (node != nullptr) {
+        taskforce::CAITaskForceMember *const next = node->next;
+        const uint32_t id = node->id;
+        ((void(CC_CDECL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x005085F0u)(id, x, y, 1u);
+        if (flag != 0)
+            ((void(CC_CDECL *)(uint32_t))0x005088A0u)(id);
+        void *const force = base + kForce124;
+        void **const vtable = *reinterpret_cast<void ***>(force);
+        reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(vtable[6])(force, node);
+        node = next;
+    }
+}
+
+/* 0x50D050 (thiscall, no arguments; ret 0). See the header. The original's out-parameters are two dwords of its frame; here they
+   are locals. */
+void CAIDarkTribePlayerAI::DispatchListNodes()
+{
+    char *const base = reinterpret_cast<char *>(this);
+    enum : uint32_t { kList1D4 = 0x1D4, kForce23C = 0x23C };
+
+    taskforce::CAITaskForceMember *node =
+        *reinterpret_cast<taskforce::CAITaskForceMember *const *>(base + kList1D4);
+    while (node != nullptr) {
+        taskforce::CAITaskForceMember *const next = node->next;
+        const uint32_t id = node->id;
+        uint32_t kind = 0;
+        uint32_t sector = 0;
+        ((void(CC_CDECL *)(uint32_t, uint32_t *, uint32_t *))0x00508520u)(id, &kind, &sector);
+        if (S4R_CAIPlayerAI_ContainsSectorNumber(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), sector)) {
+            reinterpret_cast<game::ai::players::CAIPlayerAI *>(this)->NotifySector(id, kind, sector);
+        } else {
+            void *const force = base + kForce23C;
+            void **const vtable = *reinterpret_cast<void ***>(force);
+            reinterpret_cast<void(CC_THISCALL *)(void *, void *, uint32_t)>(vtable[5])(force, node, 0u);
+        }
+        node = next;
+    }
+}
+
+/* 0x50D0D0 (thiscall, no arguments; ret 0). The event is four dwords: the type, then three arguments. 0x508250 is a helper that
+   stays original; 0x50D010 is the rebuilt S4R_CAIPlayerAI_ContainsSectorNumber, and NotifyCellItems (0x50CFB0) and
+   DispatchListNodes (0x50D050) are rebuilt members. The callers do not read eax. */
 void CAIDarkTribePlayerAI::ProcessEvents()
 {
     char *const base = reinterpret_cast<char *>(this);
@@ -241,11 +289,11 @@ void CAIDarkTribePlayerAI::ProcessEvents()
             const int32_t y = static_cast<int32_t>(ev[3]) >> 16;
             const uint32_t what = ev[2];
             if (what == 8 || what == 0xD) {
-                ((void(CC_THISCALL *)(void *, uint32_t, int32_t, uint32_t))0x0050CFB0u)(this, x, y, what == 8 ? 1u : 0u);
+                NotifyCellItems(x, static_cast<uint32_t>(y), static_cast<uint8_t>(what == 8 ? 1u : 0u));
                 forward = false;
                 break;
             }
-            ((void(CC_THISCALL *)(void *))0x0050D050u)(this);
+            DispatchListNodes();
             uint32_t memberX;
             int32_t memberY;
             if (reinterpret_cast<taskforce::CAITaskForce *>(base + kForce23C)->FirstMemberPosition(&memberX, &memberY) != 0) {
@@ -353,8 +401,9 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
 
     const bool ready = S4R_AIObjectTable_Flag24Or25(value2AC);
     if (!ready || S4R_AIObjectTable_ByteNibble20(value2AC) != value0C) {
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050DAA0)(base + kSlot4Cell,
-            *reinterpret_cast<uint32_t *>(base + kSlot4Arg0), *reinterpret_cast<uint32_t *>(base + kSlot4Arg1));
+        reinterpret_cast<game::ai::CAIEventQueue::Items *>(base + kSlot4Cell)->EraseRange(
+            reinterpret_cast<game::ai::CAIEventQueue::Item *>(*reinterpret_cast<uint32_t *>(base + kSlot4Arg0)),
+            reinterpret_cast<const game::ai::CAIEventQueue::Item *>(*reinterpret_cast<uint32_t *>(base + kSlot4Arg1)));
         *reinterpret_cast<uint32_t *>(base + kSlot4State) = 0;
         return;
     }
@@ -431,6 +480,20 @@ void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_ProcessEvents(CAIDarkTribePlayerAI *self)
 {
     self->ProcessEvents();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50CFB0: thunk to CAIDarkTribePlayerAI::NotifyCellItems (thiscall, three stack arguments, ret 0xC) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_NotifyCellItems(CAIDarkTribePlayerAI *self, uint32_t x, uint32_t y, uint8_t flag)
+{
+    self->NotifyCellItems(x, y, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x50D050: thunk to CAIDarkTribePlayerAI::DispatchListNodes (thiscall, no arguments, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_DispatchListNodes(CAIDarkTribePlayerAI *self)
+{
+    self->DispatchListNodes();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -180,11 +180,10 @@ void CGuiEventHandler::SelectMenuButtons(uint32_t flags)
 
 namespace {
 
-/* 0x562560 (thiscall, two stack arguments: the row count and the rows; ret 8; not rebuilt): hides the rows in use, copies the rows
- * into the menu list and sets the row count. */
+/* hides the rows in use, copies the rows into the menu list and sets the row count (CMenuItemList::SetRows, 0x562560) */
 void SetMenuRows(int32_t count, const CMenuItemList::Row *rows)
 {
-    ((bool (CC_THISCALL *)(CMenuItemList *, int32_t, const CMenuItemList::Row *))0x00562560)(&CMenuItemList::Instance(), count, rows);
+    CMenuItemList::Instance().SetRows(count, rows);
 }
 
 /* the menu dialog (the id at +0x38 of the handler at 0xA32A30) */

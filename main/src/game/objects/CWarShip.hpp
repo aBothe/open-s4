@@ -15,6 +15,13 @@ namespace game::simulation {
 
 class CWarShip : public CVehicle {
 public:
+    /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the warship constructor (the Maya, Roman,
+       Trojan and Viking kinds call it first). The ship constructor CShip::Construct (0x467400) runs on this with the seven
+       arguments; then the mixin at +0xA8 is built (0x47B320, CWarriorBehavior::Construct on it), the byte at +0xC0 is 1, the vtable
+       0x5CB250 goes to +0 and 0x5CB238 to +0xA8, and the mixin's init (0x47B350, CWarriorBehavior::Init: the object, -1, 0) runs.
+       The argument names follow CShip::Construct. The original's EH frame is left out. */
+    CWarShip *Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type, int32_t heading, uint32_t finished);
+
     /* 0x46CF30 (thiscall, no arguments; ret 0; virtual slot 55 of CWarShip 0x5CB250): returns 4, the same class constant as
        CCatapult::ConstantFour (virtual slot 57 of the catapult). */
     uint32_t ClassConstant();
@@ -133,5 +140,8 @@ game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_DeletingDestructor(game::si
 void CC_CDECL S4R_CWarShip_FreeBlock_46D170(void *block);   /* 0x46D170 (cdecl, one argument, ret 0) */
 
 void CC_THISCALL S4R_CWarShip_Dump(game::simulation::CWarShip *self, void *stream); /* 0x46D060 (thiscall, ret 4) */
+
+game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_Construct(game::simulation::CWarShip *self, int32_t x, int32_t y, uint32_t player,
+                                                               uint32_t id, uint32_t type, int32_t heading, uint32_t finished); /* 0x46CE80 (thiscall, ret 0x1C) */
 
 #endif

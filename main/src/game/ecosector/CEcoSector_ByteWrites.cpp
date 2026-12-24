@@ -172,3 +172,31 @@ uint32_t CC_THISCALL S4R_CEcoSector_ByteV3A8(CEcoSector *self, uint32_t index)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+namespace game::ecosector {
+
+/*
+ * Original code (0x49DB90, thiscall, no arguments; ret 0; eax = 0 at the ret):
+ *   the claim counters are zeroed: byte +0x14, byte +0x15, byte +0x16, word +0x18, word +0x1A, byte +0x1C and byte +0x1D.
+ *   The pad byte +0x17 and the rest of the object are not touched.
+ */
+void CEcoSector::ClearClaimCounters()
+{
+    byte14 = 0;
+    byte15 = 0;
+    byte16 = 0;
+    word18 = 0;
+    word1A = 0;
+    byte1C = 0;
+    byte1D = 0;
+}
+
+} /* namespace game::ecosector */
+
+/* 0x49DB90 (thiscall, ret 0): the hook of CEcoSector::ClearClaimCounters; eax is 0 at the ret, as in the original */
+uint32_t CC_THISCALL S4R_CEcoSector_ClearClaimCounters(CEcoSector *self)
+{
+    self->ClearClaimCounters();
+    S4R_NO_TAIL_JUMP();
+    return 0u;
+}

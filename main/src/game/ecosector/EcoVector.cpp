@@ -29,10 +29,62 @@ inline Queue *QueueAt(uintptr_t address)
     return reinterpret_cast<Queue *>(address);
 }
 
-/* the deque copy constructor (0x478290, cdecl; nothing when the destination is null) */
-inline void CopyConstructQueue(uint32_t destination, uint32_t source)
+/* the back block growth of a queue (0x477DA0, thiscall, no arguments; ret 0; not rebuilt): the next block at the back */
+inline void NextBackBlock(Queue *queue)
 {
-    ((void(CC_CDECL *)(uint32_t, uint32_t))0x00478290)(destination, source);
+    ((void(CC_THISCALL *)(void *))0x00477DA0)(queue);
+}
+
+/* 0x478290 (cdecl, two arguments destination, source; plain ret): the copy constructor of an EcoSectorQueue record. Nothing when the
+ * destination is null. The tag byte is copied, the fields +4..+0x2C are cleared, and then every element of the source, from its begin
+ * to its end and block by block, is pushed at the back of the destination: the back block grows (0x477DA0) when the deque is empty or
+ * the end block is full, the count goes up by one per element. The EH frame of the original is left out. */
+void CopyConstructQueueRecord(Queue *dst, const Queue *src)
+{
+    if (dst == nullptr)
+        return;
+    *reinterpret_cast<uint8_t *>(dst) = *reinterpret_cast<const uint8_t *>(src);
+    dst->begin.Clear();
+    dst->end.Clear();
+    dst->map = nullptr;
+    dst->mapSize = 0;
+    dst->count = 0;
+
+    uint16_t *cur = src->begin.cur;
+    uint16_t **node = src->begin.node;
+    uint16_t *blockEnd = src->begin.blockEnd;
+    uint16_t *const sourceEnd = src->end.cur;
+    if (cur == sourceEnd)
+        return;
+    do {
+        if (dst->count == 0 || dst->end.cur == dst->end.blockEnd) {
+            /* the slow path: the back block is grown first, then the end cursor takes the place */
+            NextBackBlock(dst);
+            uint16_t *const place = dst->end.cur;
+            dst->end.cur = place + 1;
+            if (place != nullptr)
+                *place = *cur;
+        } else {
+            uint16_t *const place = dst->end.cur;
+            uint16_t *const next = place + 1;
+            dst->end.cur = next;
+            if (next == dst->end.blockEnd) {
+                if (place != nullptr)
+                    *place = *cur;
+                NextBackBlock(dst);
+            } else if (place != nullptr) {
+                *place = *cur;
+            }
+        }
+        ++dst->count;
+        /* the source iterator moves one element, across the block end into the next block */
+        ++cur;
+        if (cur == blockEnd) {
+            ++node;
+            cur = *node;
+            blockEnd = cur + msvc6::DequeIterator<uint16_t>::BlockElems;
+        }
+    } while (cur != sourceEnd);
 }
 
 } /* namespace */
@@ -190,10 +242,31 @@ void EcoVector::ReleaseRange(uint32_t first, uint32_t last)
         reinterpret_cast<EcoVector *>(s)->ReleaseStorage();
 }
 
-/* 0x49FB90 (cdecl, two arguments dst, src; plain ret): the copy-assign of one EcoVector (kept as the original; it has an EH frame). */
-inline void CopyAssignVector(uint32_t dst, uint32_t src)
+/* 0x49FB90 (cdecl, two arguments dst, src; plain ret; no result in eax): see EcoVector::CopyAssign */
+void EcoVector::CopyAssign(EcoVector *dst, const EcoVector *src)
 {
-    ((void(CC_CDECL *)(uint32_t, uint32_t))0x0049FB90)(dst, src);
+    if (dst == nullptr)
+        return;
+    dst->tag = src->tag;
+    /* the item count of the source: (end - begin) as a signed dword shifted right by 1, zero when begin is null or negative */
+    int32_t count = 0;
+    if (src->begin != 0)
+        count = static_cast<int32_t>(src->end - src->begin) >> 1;
+    if (count < 0)
+        count = 0;
+    /* operator new of two bytes per item (0x5B0242, cdecl; called even for zero bytes) */
+    const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
+        ((void *(CC_CDECL *)(uint32_t))0x005B0242u)(static_cast<uint32_t>(count) * 2u)));
+    dst->begin = block;
+    /* the items are copied 2 bytes at a time up to the source end; a null cursor is skipped but still advances */
+    uint32_t cursor = block;
+    const uint32_t sourceEnd = src->end;
+    for (uint32_t s = src->begin; s != sourceEnd; s += 2, cursor += 2) {
+        if (cursor != 0)
+            *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(cursor)) = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(s));
+    }
+    dst->end = cursor;
+    dst->capacity = cursor;
 }
 
 /* 0x49E860 (stdcall, ret 0xC): the copy-assign of each element of [first, last) to dst, 16 bytes apart. */
@@ -203,7 +276,7 @@ uint32_t EcoVector::CopyRange(uint32_t first, uint32_t last, uint32_t dst)
     if (first == last)
         return d;
     for (uint32_t s = first; s != last; s += 0x10, d += 0x10)
-        CopyAssignVector(d, s);
+        CopyAssign(reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(d)), reinterpret_cast<const EcoVector *>(static_cast<uintptr_t>(s)));
     return d;
 }
 
@@ -214,7 +287,7 @@ uint32_t EcoVector::CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst)
     if (first == last)
         return d;
     for (uint32_t s = first; s != last; s += 0x30, d += 0x30)
-        CopyConstructQueue(d, s);
+        CopyConstructQueueRecord(QueueAt(d), QueueAt(s));
     return d;
 }
 
@@ -313,6 +386,18 @@ uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_
     const uint32_t r = game::ecosector::EcoVector::CopyBytes(first, last, out);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+void CC_CDECL S4R_EcoVector_CopyAssign(game::ecosector::EcoVector *dst, const game::ecosector::EcoVector *src)
+{
+    game::ecosector::EcoVector::CopyAssign(dst, src);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_DequeRecord_CopyConstruct(msvc6::DequeRecord<uint16_t> *dst, const msvc6::DequeRecord<uint16_t> *src)
+{
+    game::ecosector::CopyConstructQueueRecord(dst, src);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x423B60 (thiscall, ret 0xC): the hook of EcoVector::InsertBytes */

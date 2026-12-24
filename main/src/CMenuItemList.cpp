@@ -174,7 +174,28 @@ bool CMenuItemList::Refresh(int32_t newScroll)
     return true;
 }
 
+/* 0x562560 (thiscall, two stack arguments: the row count and the rows; ret 8; al = 1 always) */
+bool CMenuItemList::SetRows(int32_t count, const Row *newRows)
+{
+    for (int32_t i = 0; i < rowCount; ++i) {
+        Row *row = RowAt(i);
+        engine::IGuiEngine::Current()->SetControlVisibility(row->dialog, row->ctrl, false);
+        engine::IGuiEngine::Current()->SetControlVisibility(row->dialog, row->ctrlB, false);
+    }
+    for (int32_t i = 0; i < count; ++i)
+        *RowAt(i) = newRows[i];
+    rowCount = count;
+    return true;
+}
+
 /* the hook thunks (thiscall; the original's ret size is in each comment) */
+bool CC_THISCALL S4R_CMenuItemList_SetRows(CMenuItemList *self, int32_t count, const CMenuItemList::Row *rows)
+{
+    bool result = self->SetRows(count, rows);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 bool CC_THISCALL S4R_CMenuItemList_Reset(CMenuItemList *self)
 {
     bool result = self->Reset();

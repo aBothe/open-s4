@@ -6,13 +6,11 @@
 
 namespace config {
 
-/* 0x4B3040 (thiscall; ten stack arguments: section, key, eight ints; ret 0x28; returns this): the constructor of the
- * TStaticConfigIntArray<7> instances. The first int is stored at +8, the last at +0x24. */
+/* the constructor of the TStaticConfigIntArray<7> instances (0x4B3040, TStaticConfigIntArray::Initialise): the first int is stored at
+ * +8, the last at +0x24. */
 TStaticConfigIntArray *PresentConfigs::Construct(void *object, const char *section, const char *key, const int32_t (&v)[8])
 {
-    return ((TStaticConfigIntArray *(CC_THISCALL *)(void *, const char *, const char *, int32_t, int32_t, int32_t, int32_t, int32_t,
-                                                   int32_t, int32_t, int32_t))0x004B3040u)(object, section, key, v[0], v[1], v[2], v[3],
-                                                                                          v[4], v[5], v[6], v[7]);
+    return reinterpret_cast<TStaticConfigIntArray *>(object)->Initialise(section, key, v);
 }
 
 /* 0x4B3F40 (cdecl; no argument; plain ret; eax = the result of the constructor) */

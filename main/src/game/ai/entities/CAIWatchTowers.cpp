@@ -334,13 +334,27 @@ uint32_t CC_THISCALL S4R_CAIWatchTowers_NextUsed(CAIWatchTowers *self, uint32_t 
     return next;
 }
 
-/* 0x518310 (cdecl, no arguments; ret 0; eax = the object): the global at 0x807380 is constructed by 0x518160 (thiscall; ret 0; not
-   rebuilt; it leaves the object in eax) */
+/* 0x518160 (thiscall, no arguments; ret 0; eax = this): the constructor body (see the header) */
+game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructInPlace()
+{
+    vptr = 0x005F7A48u;
+    flag = 0;
+    callback = 0x005182B0u;
+    return this;
+}
+
+game::ai::entities::CAIWatchTowers *CC_THISCALL S4R_CAIWatchTowers_ConstructInPlace(game::ai::entities::CAIWatchTowers *self)
+{
+    game::ai::entities::CAIWatchTowers *const result = self->ConstructInPlace();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x518310 (cdecl, no arguments; ret 0; eax = the object): the global at 0x807380 is built by ConstructInPlace (0x518160) */
 game::ai::entities::CAIWatchTowers *game::ai::entities::CAIWatchTowers::ConstructGlobal()
 {
     game::ai::entities::CAIWatchTowers *const object = &GAME_VAR(game::ai::entities::CAIWatchTowers, 0x00807380u);
-    ((void (CC_THISCALL *)(void *))0x00518160u)(object);
-    return object;
+    return object->ConstructInPlace();
 }
 
 game::ai::entities::CAIWatchTowers *CC_CDECL S4R_CAIWatchTowers_ConstructGlobal()

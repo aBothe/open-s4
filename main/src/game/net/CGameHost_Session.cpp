@@ -18,6 +18,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "CInputProcessor.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using game::net::CClientList;
@@ -162,10 +163,10 @@ CGameHost *CGameHost::Construct(bool async)
     Current() = this;
     notReadyStamp = 0;
     void *const block = game_new(0x14);
-    clients = block ? ((CClientList *(CC_THISCALL *)(void *))0x00572E20)(block) : NULL;
+    clients = block ? reinterpret_cast<CClientList *>(block)->Construct() : NULL;
 
     if (deliverAsync) {
-        engine = ((void *(CC_CDECL *)(void))0x0057E9C0)();
+        engine = CreateEngine();
         if (!engine) {
             BBSupportTracePrint(3, reinterpret_cast<const char *>(0x00661A34));
             refusesStart = 1;
@@ -301,9 +302,9 @@ bool CGameHost::Poll()
         }
     }
     if (b09)
-        ((void (CC_THISCALL *)(void *))0x00579490)(this);
+        StartGameStep();
     else
-        ((void (CC_THISCALL *)(void *))0x00574F20)(this);
+        CheckLobbyTimeouts();
     return false;
 }
 
@@ -325,9 +326,9 @@ bool CGameHost::FlushEventQueue()
         record.player = static_cast<uint8_t>(game::CPlayerManager::LocalPlayer());
         record.tick   = CurrentTarget();
         if (deliverAsync)
-            ((void (CC_THISCALL *)(void *, int, const void *, int, int, int, int))0x0057B130)(this, 0x41F, &record, 5, 0, 0, 1);
+            SendToEachClient(0x41F, &record, 5, NULL, 0, 1);
         const uint32_t tick = CurrentTarget();
-        ((void (CC_THISCALL *)(void *, uint32_t, int, int))0x0057E2D0)(stacks, tick, game::CPlayerManager::LocalPlayer() - 1, 0);
+        stacks->SetStateAt(static_cast<int32_t>(tick), static_cast<uint32_t>(game::CPlayerManager::LocalPlayer() - 1), 0);
         return true;
     }
 
@@ -368,12 +369,126 @@ bool CGameHost::FlushEventQueue()
     }
     packet.eventCount = (packet.eventCount & ~0xFu) | (n & 0xFu);
     const uint32_t tick = CurrentTarget();
-    ((void (CC_THISCALL *)(void *, uint32_t, int, int))0x0057E2D0)(
-        stacks, tick, game::CPlayerManager::LocalPlayer() - 1, static_cast<int>(n));
+    stacks->SetStateAt(static_cast<int32_t>(tick), static_cast<uint32_t>(game::CPlayerManager::LocalPlayer() - 1), n);
     if (deliverAsync)
-        ((void (CC_THISCALL *)(void *, int, const void *, int, int, int, int))0x0057B130)(
-            this, 0x41E, &packet, static_cast<int>(dest - reinterpret_cast<uint8_t *>(&packet)), 0, 0, 1);
+        SendToEachClient(0x41E, &packet, static_cast<uint32_t>(dest - reinterpret_cast<uint8_t *>(&packet)), NULL, 0, 1);
     return true;
+}
+
+/* 0x57E9C0 (cdecl, no arguments; ret 0; returns eax): see the header. The constructor 0x57EA30 is called through its address; its
+   result is this, the listing's last instruction. */
+void *CGameHost::CreateEngine()
+{
+    if (GAME_VAR(void *, 0x00A3246C) == NULL)
+        return NULL;
+    void *const block = game_new(0x11AC);
+    if (!block)
+        return NULL;
+    return ((void *(CC_THISCALL *)(void *))0x0057EA30)(block);
+}
+
+/* 0x579490 (thiscall, no arguments; ret 0; always true): see the header. The two pushes are the inlined PushStateInlined of the
+   listing (a node before the list head, the value copied, the size up by one). */
+bool CGameHost::StartGameStep()
+{
+    if (!sendTarget || SendState() != 5)
+        return true;
+    if (unk24 == 0) {
+        unk24 = Now();
+        return true;
+    }
+    const uint32_t interval = GAME_VAR(uint32_t, 0x00A31BB0);
+    if (interval + unk24 >= Now())
+        return true;
+    unk24 = Now();
+    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004DC020u)), 0x972);
+    game::CGameStateHandler::PushStateInlined(reinterpret_cast<GameStateFactory>(static_cast<uintptr_t>(0x004CBEF0u)), 0);
+    game::CGameStateHandler::StateListChanged() = 1;
+    ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, clients->first->address);
+    game::CGameSettings *const settings = game::CGameSettings::Current();
+    if (settings) {
+        ((void(CC_THISCALL *)(void *))0x004EDF10)(settings);
+        game_delete(settings);
+    }
+    game::CGameSettings::Current() = NULL;
+    return true;
+}
+
+/* 0x578EC0 (thiscall, no arguments; ret 0; returns eax): see the header. The engine's slot 15 is called with each slot's address. */
+int32_t CGameHost::FindLocalSlot()
+{
+    if (game::CGameSettings::Current()->m_playerCount <= 0)
+        return -1;
+    for (int32_t i = 0;;) {
+        const unsigned addr = static_cast<unsigned>(game::CGameSettings::Current()->m_address[i]);
+        if (((bool(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 15))(engine, addr))
+            return i;
+        ++i;
+        if (i >= game::CGameSettings::Current()->m_playerCount)
+            return -1;
+    }
+}
+
+/* 0x57B130 (thiscall, six stack arguments; ret 0x18): see the header. The message is 0x404 bytes at most, the listing's frame from its
+   start at esp+0x18 to the return address; a longer one is not sent here (the original would overwrite its return address). */
+void CGameHost::SendToEachClient(int32_t kind, const void *payload, uint32_t payloadLen, const void *extra, uint32_t extraLen,
+                                 uint32_t sendMode)
+{
+    if (!deliverAsync)
+        return;
+    const uint32_t size = payloadLen + extraLen + 2;
+    uint8_t        message[0x404];
+    if (size > sizeof(message))
+        return;
+    *reinterpret_cast<uint16_t *>(message) = static_cast<uint16_t>(kind);
+    if (payload)
+        __builtin_memcpy(message + 2, payload, payloadLen);
+    if (extra)
+        __builtin_memcpy(message + 2 + payloadLen, extra, extraLen);
+    const uint32_t flag = (kind == 0x41F || kind == 3 || kind == 0x410) ? 0u : 1u;
+    for (int32_t i = 0; i < clients->Count(); ++i) {
+        const unsigned address = clients->AddressAt(i);
+        ((void(CC_THISCALL *)(void *, unsigned, int, const void *, uint32_t, uint32_t, uint32_t))VFUNC(engine, 8))(
+            engine, address, 0xC21, message, size, sendMode, flag);
+    }
+}
+
+/* 0x574F20 (thiscall, no arguments; plain ret): see the header. The listing's flag byte (set when a client was removed) and the
+   client count are kept as they are: the count is read again only after a removal, and the scan then restarts at index 1. */
+void CGameHost::CheckLobbyTimeouts()
+{
+    if (SendState() != 3)
+        return;
+    ((void(CC_THISCALL *)(void *))0x00575080)(this);
+    if (lobbyStamp20 + 0x1F40u < Now())
+        S4R_ListDispatch(sendTarget, 0x40B, 0);
+    const uint32_t now     = Now();
+    bool           changed = false;
+    int32_t        count   = clients->Count();
+    for (int32_t i = 0; i < count; ++i) {
+        CClient *const c = clients->first + i;
+        if (c->f0c == 0) {
+            c->f0c = now;
+            continue;
+        }
+        if (c->f0c + GAME_VAR(uint32_t, 0x00A31BB0) >= now)
+            continue;
+        const unsigned address = c->address;
+        const char    *name    = ((const char *(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 11))(engine, address);
+        S4R_Trace(reinterpret_cast<const char *>(0x00661C04), i, name);
+        ((void(CC_THISCALL *)(void *, unsigned))VFUNC(engine, 13))(engine, address);
+        S4R_CGameSettings_ClaimSlot(static_cast<int32_t>(address), -1);
+        clients->Remove(address);
+        count   = clients->Count();
+        changed = true;
+        i       = 0; /* the loop's ++i makes the next index 1, as the listing does */
+    }
+    if (changed) {
+        S4R_CStateLobbyGameSettings_RedrawStep();
+        S4R_ListDispatch(sendTarget, 0x403, 0);
+    }
+    if (unkB8 != 0)
+        S4R_ListDispatch(sendTarget, 0x412, 0);
 }
 
 /* 0x579750 (thiscall, one stack argument: the mask; ret 4). For each player of the mask other than the one 0x578EC0 gives: a clear
@@ -387,7 +502,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
     for (uint32_t i = 0; i < static_cast<uint32_t>(game::CGameSettings::Current()->m_sessionPlayerCount); i++) {
         if (!(mask & (1u << (i & 31))))
             continue;
-        if (static_cast<int>(i) == ((int (CC_THISCALL *)(void *))0x00578EC0)(this))
+        if (static_cast<int>(i) == FindLocalSlot())
             continue;
         const uint32_t stamp = (*stacks->At(1, static_cast<int>(i)))->stamp18;
         if (stamp == 0) {
@@ -442,7 +557,7 @@ void CGameHost::WaitForPlayers(uint32_t mask)
         done = true;
     }
     if (done)
-        ((void (CC_THISCALL *)(void *, int, const void *, int, int, int, int))0x0057B130)(this, 0x410, NULL, 0, 0, 0, 0);
+        SendToEachClient(0x410, NULL, 0, NULL, 0, 0);
 }
 
 CGameHost *CC_THISCALL S4R_CGameHost_Construct(CGameHost *self, uint8_t async)
@@ -470,4 +585,38 @@ void CC_THISCALL S4R_CGameHost_WaitForPlayers(CGameHost *self, uint32_t mask)
 {
     self->WaitForPlayers(mask);
     S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CGameHost_FindLocalSlot(CGameHost *self)
+{
+    const int32_t r = self->FindLocalSlot();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CGameHost_SendToEachClient(CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
+                                                const void *extra, uint32_t extraLen, uint32_t sendMode)
+{
+    self->SendToEachClient(kind, payload, payloadLen, extra, extraLen, sendMode);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGameHost_CheckLobbyTimeouts(CGameHost *self)
+{
+    self->CheckLobbyTimeouts();
+    S4R_NO_TAIL_JUMP();
+}
+
+void *CC_CDECL S4R_CGameHost_CreateEngine()
+{
+    void *const r = CGameHost::CreateEngine();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CGameHost_StartGameStep(CGameHost *self)
+{
+    const bool r = self->StartGameStep();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

@@ -105,6 +105,25 @@ game::simulation::DrawRecord *CShip::StepAndDraw()
 
 }
 
+/* 0x467400 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, the ship constructor (see CShip.hpp). The original's
+   EH frame is left out. The packed position is read after the base call, and again after the CWalking registration. */
+game::simulation::CShip *game::simulation::CShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
+                                                             int32_t heading, uint32_t finished)
+{
+    ConstructCreated(x, y, player, id, type, heading, finished);
+    timerA4 = 0;
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CA4E4);
+    RegisterCellAndSetId(static_cast<uint32_t>(static_cast<int>(pos)));
+    if ((finished & 0xFFu) == 0) {
+        ((void(CC_CDECL *)(void *))0x00526010)(this); /* the CWalking registration, cdecl: this */
+        const uint32_t packed = static_cast<uint32_t>(static_cast<int>(pos));
+        /* QueueWalkTasks (0x46A520, thiscall, three arguments: the low word, the signed high word, 0) */
+        QueueWalkTasks(packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
+        ApplyCurrentRecord();
+    }
+    return this;
+}
+
 /* 0x4677B0 (see CShip.hpp): the record at the index byte +0x6C (1-based, in the 24-byte table whose first entry is at +0x8C)
    goes to ApplyRecord; then, by the kind byte +0x67 (6..36), the record is walked to its position or the flag is cleared. */
 void game::simulation::CShip::ApplyCurrentRecord()
@@ -172,6 +191,14 @@ void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self)
 {
     self->ApplyCurrentRecord();
     S4R_NO_TAIL_JUMP();
+}
+
+game::simulation::CShip *CC_THISCALL S4R_CShip_Construct(game::simulation::CShip *self, int32_t x, int32_t y, uint32_t player, uint32_t id,
+                                                         uint32_t type, int32_t heading, uint32_t finished)
+{
+    self->Construct(x, y, player, id, type, heading, finished);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL game::simulation::DrawRecord *S4R_CShip_StepAndDraw(game::simulation::CShip *self)

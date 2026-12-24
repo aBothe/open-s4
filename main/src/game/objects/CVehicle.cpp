@@ -1010,6 +1010,13 @@ void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x45FA80 (thiscall, no arguments; ret 0): jmp 0x469250 (CVehicle::DestroyBase) */
+void CC_THISCALL S4R_CVehicle_BaseDestructorJump(game::simulation::CVehicle *self)
+{
+    self->DestroyBase();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount)
 {
     self->TakeDamage(amount);

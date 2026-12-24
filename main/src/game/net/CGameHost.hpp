@@ -27,7 +27,8 @@ public:
     CMessageStacks *stacks;        /* +0x14 */
     /* +0x18..+0x38: the time stamps (timeGetTime) and counters of Poll (names follow the traces) */
     uint32_t        notReadyStamp;      /* +0x18 */
-    char            pad1C[0x24 - 0x1C];
+    char            pad1C[0x20 - 0x1C];
+    uint32_t        lobbyStamp20;       /* +0x20: a timeGetTime stamp read by CheckLobbyTimeouts (the name is a guess) */
     uint32_t        unk24;              /* +0x24: zeroed by Construct */
     uint32_t        loginStamp;         /* +0x28: the last resend of the login */
     uint32_t        loginRetries;       /* +0x2C */
@@ -121,6 +122,29 @@ public:
     /* 0x57BFD0 (thiscall, two stack arguments: out, node; ret 8; returns out): the same erase for the second list (the object at +0x10C:
        its count is listBCount). The node is deleted without a payload call; *out gets its old next. */
     void **EraseListBNode(void **out, void *node);
+    /* 0x578EC0 (thiscall, no arguments; ret 0; returns eax): the first slot below the player count (CGameSettings::m_playerCount,
+       read again every pass) whose address (m_address) the engine's slot 15 accepts as local; -1 when none, or when the count is
+       not positive. Its name is a guess. */
+    int32_t FindLocalSlot();
+    /* 0x57B130 (thiscall, six stack arguments: kind, payload, payloadLen, extra, extraLen, sendMode; ret 0x18): without deliverAsync
+       nothing happens. Else a message is built: the word kind (low 16 bits), then payloadLen bytes of payload, then extraLen bytes of
+       extra (a null pointer skips its copy). Its flag is 0 for the kinds 0x41F, 3 and 0x410, else 1. For every client the engine's
+       slot 8 gets (address, 0xC21, the message, payloadLen + extraLen + 2, sendMode, flag). The name is a guess. */
+    void  SendToEachClient(int32_t kind, const void *payload, uint32_t payloadLen, const void *extra, uint32_t extraLen, uint32_t sendMode);
+    /* 0x57E9C0 (cdecl, no arguments; ret 0; returns eax): null without WSAStartup (the slot 0xA3246C is null); else a block of
+       0x11AC bytes whose constructor 0x57EA30 (thiscall, no arguments; returns the block) gives the result. The listing's SEH frame
+       only cleans up when the constructor throws; the normal path is ported. */
+    static void *CreateEngine();
+    /* 0x579490 (thiscall, no arguments; ret 0; always true): see CGameHost_Session.cpp. The send target in state 5, and the stamp +0x24
+       (set to now when zero) older than the interval 0xA31BB0: the stamp is set, two states are pushed through PushStateInlined
+       (0x4DC020 with 0x972, then 0x4CBEF0 with 0), the flag 0x7B93DC is set, the engine's slot 13 forgets the first client, and the
+       CGameSettings at 0x7B65C0 is destroyed, deleted and its pointer cleared. The name is a guess. */
+    bool  StartGameStep();
+    /* 0x574F20 (thiscall, no arguments; plain ret): in send-target state 3 only. 0x575080 runs first; a lobby stamp (+0x20) older
+       than 8 s dispatches 0x40B. Then each client whose stamp (+0xC, set to now when zero) is older than the interval at 0xA31BB0
+       is traced, forgotten by the engine, its slot claimed (-1) and removed; the scan restarts at index 1. Changes dispatch 0x403
+       after RedrawStep (0x57D300), and unkB8 dispatches 0x412. */
+    void  CheckLobbyTimeouts();
     /* 0x57B090 (thiscall, no stack argument; ret 0; the eax of the original is not kept, its callers ignore it): with
        deliverAsync clear, the engine gets an event 0x19 (no data; the name is a guess); otherwise the sendTarget gets
        S4R_ListDispatch (0x3FC, 0). */
@@ -145,6 +169,7 @@ public:
     void *InstallHandlerTable();
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
+static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
 static_assert(offsetof(CGameHost, waitStamp) == 0xC0, "CGameHost::waitStamp");
 static_assert(offsetof(CGameHost, engine) == 0xC4, "CGameHost::engine");
 static_assert(offsetof(CGameHost, refusesStart) == 0x108, "CGameHost::refusesStart");
@@ -155,6 +180,12 @@ game::net::CGameHost *CC_THISCALL S4R_CGameHost_Construct(game::net::CGameHost *
 bool CC_THISCALL S4R_CGameHost_Poll(game::net::CGameHost *self);                                     /* 0x574970 (ret 0) */
 bool CC_THISCALL S4R_CGameHost_FlushEventQueue(game::net::CGameHost *self);                          /* 0x579DE0 (ret 0) */
 void CC_THISCALL S4R_CGameHost_WaitForPlayers(game::net::CGameHost *self, uint32_t mask);            /* 0x579750 (ret 4) */
+int32_t CC_THISCALL S4R_CGameHost_FindLocalSlot(game::net::CGameHost *self);                         /* 0x578EC0 (ret 0) */
+void CC_THISCALL S4R_CGameHost_SendToEachClient(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
+                                                const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B130 (ret 0x18) */
+void CC_THISCALL S4R_CGameHost_CheckLobbyTimeouts(game::net::CGameHost *self);                      /* 0x574F20 (ret 0) */
+void *CC_CDECL S4R_CGameHost_CreateEngine();                                                        /* 0x57E9C0 (ret 0) */
+bool CC_THISCALL S4R_CGameHost_StartGameStep(game::net::CGameHost *self);                           /* 0x579490 (ret 0) */
 
 int  CC_CDECL S4R_CGameHost_AILevel(); /* 0x4D3160 */
 game::net::CGameHost *CC_THISCALL S4R_CGameHost_DeletingDestructor(game::net::CGameHost *self, uint8_t flags); /* 0x574270 */

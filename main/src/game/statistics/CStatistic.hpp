@@ -219,6 +219,30 @@ struct CStatistic {
     /* 0x4B97D0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0xB84 + 4 * slot of the player's
        block (stride 0x1128): the third slot table of AddToSlotTable3. The name is a guess. */
     uint32_t    PlayerSlotWordB84(uint32_t player, uint32_t slot);
+
+    /* 0x4B8FD0 (thiscall, two stack arguments: the player and the slot; ret 8): the dword at +0xAB8 + 4 * slot of the player's block
+       (stride 0x1128): the second slot table that AddToSlot (0x4B8F80) adds to. The name is a guess. */
+    uint32_t    PlayerSlotWordAB8(uint32_t player, uint32_t slot);
+    /* 0x4B9260 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0x114 + 4 * kind of the player's block over
+       the kinds 0..66 whose class byte (the table at 0x72E0B4, indexed by the kind) is 1 to 6 (PlayerSlotWord114 per kind). Guess. */
+    uint32_t    PlayerSumSlotWord114Classes1To6(uint32_t player);
+    /* 0x4BA1C0 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0x6CC, +0x6D0 and +0x6D4 of the player's block. */
+    uint32_t    PlayerSumAt6CC(uint32_t player);
+    /* 0x4BA1F0 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0xAE0, +0xAF4, +0xB0C and +0xB3C of the player's
+       block. The field names are unknown. */
+    uint32_t    PlayerSumAtAE0(uint32_t player);
+    /* 0x4BA230 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0xADC, +0xAE4 and +0xB18 of the player's block.
+       The field names are unknown. */
+    uint32_t    PlayerSumAtADC(uint32_t player);
+    /* 0x4B9F50 (thiscall, no arguments; ret 0): the first pass of ResetAll. Reads the player count once; with a count of 0 or less nothing
+       happens. The share is 0x300 / (count + 4) (signed, computed once). For each player p = 1..count, the record rec = this + 0x112C +
+       0x1128 * (p - 1) gets the dword at rec + 0xBA0 = 0x100 when the player's race (CPlayerInfo +4) is 3, else the share; then
+       S4R_PlayerStat_Update runs on the record. The name is a guess. */
+    void        SetPlayerShares();
+    /* 0x4B7360 (cdecl, two arguments: the player and the slot; ret 0; static): the coded dword of the slot in the table at 0x7D1B98
+       (index slot + 36 * player), XOR (0xBDBDBE07 - slot * 0x38567497). 0 for a player outside 1..count or a slot of 8 and up.
+       The name is a guess; the script getter at 0x486960 (S4R_LuaStatValueC) reads it. */
+    static uint32_t CodedSlotWordTable(uint32_t player, uint32_t slot);
 };
 }
 
@@ -331,5 +355,20 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerKindWord614(game::statistics::CStatist
 uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWord114(game::statistics::CStatistic *self, uint32_t player, uint32_t slot);
 /* 0x4B97D0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerSlotWordB84 */
 uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWordB84(game::statistics::CStatistic *self, uint32_t player, uint32_t slot);
+
+/* 0x4B8FD0 (thiscall, two stack arguments; ret 8): thunk to CStatistic::PlayerSlotWordAB8 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSlotWordAB8(game::statistics::CStatistic *self, uint32_t player, uint32_t slot);
+/* 0x4B9260 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumSlotWord114Classes1To6 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumSlotWord114Classes1To6(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4BA1C0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumAt6CC */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt6CC(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4BA1F0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumAtAE0 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAtAE0(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4BA230 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumAtADC */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAtADC(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4B9F50 (thiscall, no arguments; ret 0): thunk to CStatistic::SetPlayerShares */
+void CC_THISCALL S4R_CStatistic_SetPlayerShares(game::statistics::CStatistic *self);
+/* 0x4B7360 (cdecl, two arguments; ret 0): thunk to CStatistic::CodedSlotWordTable; returns the eax of the original */
+uint32_t CC_CDECL S4R_CStatistic_CodedSlotWordTable(uint32_t player, uint32_t slot);
 
 #endif

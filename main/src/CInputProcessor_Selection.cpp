@@ -285,6 +285,42 @@ CC_THISCALL void S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int i
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
+/* 0x4AF1B0 (thiscall, the id; ret 4; returns eax: the object's flags after the change, or the id when nothing is done) */
+uint32_t game::CInputProcessor::AddId(int id)
+{
+    if (id <= 0)
+        return static_cast<uint32_t>(id);
+    if (selectedIds.first != nullptr) {
+        /* the count of the selection: the vector is not grown past 0x63 entries (unsigned compare) */
+        const ptrdiff_t count = selectedIds.last - selectedIds.first;
+        if (static_cast<uint32_t>(count) >= 0x64u)
+            return static_cast<uint32_t>(id);
+    }
+    simulation::ObjectBase *const obj = CObjectList::Instance()[id];
+    if (obj == nullptr)
+        return static_cast<uint32_t>(id);
+
+    const uint16_t value = static_cast<uint16_t>(id);
+    selectedIds.InsertN(selectedIds.last, 1, &value);
+    /* 0x59BB90(0x1E4, 0), thiscall with the object at +8 of this (a boundary: the forwarder is not rebuilt) */
+    ((void(CC_THISCALL *)(void *, uint32_t, uint32_t))0x0059BB90u)(
+        *reinterpret_cast<void *const *>(reinterpret_cast<const char *>(this) + 8), 0x1E4u, 0u);
+
+    if (obj->HasFlag(ObjectFlags::Selectable))
+        obj->AddFlag(ObjectFlags::Selected);
+    else
+        obj->AddFlag(ObjectFlags::SelectedAux);
+    return static_cast<uint32_t>(obj->flags);
+}
+
+/* 0x4AF1B0 (thiscall, one stack argument: the id; ret 4): thunk to CInputProcessor::AddId */
+uint32_t CC_THISCALL S4R_CInputProcessor_AddId(game::CInputProcessor *self, int id)
+{
+    const uint32_t result = self->AddId(id);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    return result;
+}
+
 CC_THISCALL void S4R_CInputProcessor_ClearIds(game::CInputProcessor *self)
 {
     self->ClearIds();

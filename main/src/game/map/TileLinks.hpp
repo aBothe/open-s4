@@ -8,6 +8,8 @@
 
 namespace game::map {
 
+class TileIdSet;
+
 class TileLinks {
 public:
     /* The source of a new link record, as 0x51F0B0 reads it: a dword count at +0, the head word (low word of the dword at +4),
@@ -79,6 +81,18 @@ public:
        the dword at 0x869D40 is cleared (not named yet), then TouchLinks (0x51EDD0, the no-op) runs. Called by
        CTiling::BuildTileNeighbourLists, which does not read the result. */
     static int32_t ResetFirstFreeToTop();
+
+    /* 0x51EA40 (cdecl, no arguments; plain ret): resets the word pools at 0x873E04 and 0x8F3E00: the head bytes and words of each,
+       the 0xFF00 fill of the words from 0x873E08 up to 0x8F3E00 (0x1FFFE dwords of 0xFF00FF00), the byte 0xFC or 0xFE after the first
+       byte, the dword at 0x869D40 = 1, and both the first-free mark (0x869D38) and the top mark (0x86BDFC) = 2. Called by
+       CTiling::BuildTileNeighbourLists before the neighbour lists are built. */
+    static void ResetPools();
+
+    /* 0x51EAC0 (cdecl, one stack argument: the TileIdSet; plain ret; returns the record): a record of the set's ids, bumped from the top
+       mark. The top mark goes up by count (rounded up to even) + 2. The record gets the count byte, the byte 0xFD, the set's value
+       (low word) at +2, then the low word of each id from +4 on. Returns the record's address (0x873E04 + 2 * the old top mark).
+       It does not allocate with FindFreeRun: the caller reads the result as the record (the neighbour list of the tile). */
+    static uint8_t *CreateFromSet(const TileIdSet *set);
 };
 
 } // namespace game::map
@@ -97,5 +111,7 @@ CC_CDECL int32_t S4R_TileLinks_AllocateWords(int32_t count);
 CC_CDECL uint8_t *S4R_TileLinks_AllocateLinks(uint32_t count); /* 0x51F030 (cdecl, ret 0) */
 CC_CDECL void S4R_TileLinks_TouchLinks(); /* 0x51EDD0 (cdecl, no arguments, plain ret): a no-op in this build */
 CC_CDECL int32_t S4R_TileLinks_ResetFirstFreeToTop(); /* 0x51EAA0 (cdecl, no arguments, plain ret; eax = the top mark) */
+CC_CDECL void S4R_TileLinks_ResetPools(); /* 0x51EA40 (cdecl, no arguments, plain ret) */
+CC_CDECL uint8_t *S4R_TileLinks_CreateFromSet(const void *set); /* 0x51EAC0 (cdecl, one stack argument, plain ret; returns the record) */
 
 #endif

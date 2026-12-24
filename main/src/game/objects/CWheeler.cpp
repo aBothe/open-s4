@@ -53,11 +53,11 @@ game::simulation::DrawRecord *game::simulation::CWheeler::StepAndDraw()
     return &record;
 }
 
-/* 0x46DF60 (virtual slot 2): the scalar deleting destructor. The base destructor 0x45FA80 runs on this (a bare jump to the hooked
-   CVehicle::DestroyBase 0x469250), then bit 1 of flags frees the object. */
+/* 0x46DF60 (virtual slot 2): the scalar deleting destructor. The base destructor (0x45FA80, a bare jump to CVehicle::DestroyBase
+   0x469250) runs on this as DestroyBase, then bit 1 of flags frees the object. */
 game::simulation::CWheeler *game::simulation::CWheeler::DeletingDestructor(unsigned flags)
 {
-    ((void (CC_THISCALL *)(void *))0x0045FA80)(this);
+    DestroyBase();
     if (flags & 1u)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     return this;

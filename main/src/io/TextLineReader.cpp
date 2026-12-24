@@ -87,6 +87,73 @@ uint8_t CC_THISCALL S4R_TextLineReader_NextChar(TextLineReader *self)
 }
 
 /*
+ * Original code (0x58AB00, thiscall, no arguments; plain ret):
+ *   eax = pos; edx = end; if eax > edx (unsigned) return
+ *   edx = start; if pos - 1 < start (unsigned): pos = start; savedColumn = column = line = 1; return
+ *   pos = pos - 1; if the byte at pos is LF: when pos > start and the byte before it is CR, pos steps back once more;
+ *       line--
+ *   column = savedColumn
+ */
+void TextLineReader::StepBack()
+{
+    uint8_t *cur = pos;
+    if (cur > end)
+        return;
+    if (reinterpret_cast<uintptr_t>(cur) - 1u < reinterpret_cast<uintptr_t>(start)) {
+        pos = start;
+        savedColumn = 1;
+        column = 1;
+        line = 1;
+        return;
+    }
+    --cur;
+    pos = cur;
+    if (*cur == 0x0A) {
+        if (cur > start && cur[-1] == 0x0D) {
+            --cur;
+            pos = cur;
+        }
+        --line;
+    }
+    column = savedColumn;
+}
+
+void CC_THISCALL S4R_TextLineReader_StepBack(TextLineReader *self)
+{
+    self->StepBack();
+    S4R_NO_TAIL_JUMP();
+}
+
+/*
+ * Original code (0x58AB50, thiscall, one argument: the keyword; ret 4; bool in al):
+ *   saves pos, line and column; each keyword character is read with NextChar (0x58AAB0) and must equal the next character.
+ *   A mismatch restores pos, line and column and returns false; the end of the keyword returns true. savedColumn is not
+ *   restored (as in the original).
+ */
+bool TextLineReader::MatchKeyword(const char *keyword)
+{
+    uint8_t *const savedPos = pos;
+    const uint32_t savedLine = line;
+    const uint32_t savedColumnValue = column;
+    for (const char *k = keyword; *k != 0; ++k) {
+        if (NextChar() != static_cast<uint8_t>(*k)) {
+            pos = savedPos;
+            line = savedLine;
+            column = savedColumnValue;
+            return false;
+        }
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_TextLineReader_MatchKeyword(TextLineReader *self, const char *keyword)
+{
+    const bool result = self->MatchKeyword(keyword);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/*
  * Original code (0x58AD00, thiscall, one argument (a byte); ret 4):
  *   push esi; mov esi, ecx
  *   call 0x58AAB0                ; NextChar
@@ -103,8 +170,7 @@ bool TextLineReader::NextCharIs(uint8_t expected)
     if (NextChar() == expected) {
         return true;
     }
-    /* 0x58AB00: steps back one character (thiscall, no arguments, plain ret) */
-    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    StepBack();
     return false;
 }
 
@@ -167,12 +233,6 @@ bool TextLineReader::IsSymbolChar(uint8_t c)
 static void RaiseParseError(TextLineReader *self, int code)
 {
     ((void (CC_THISCALL *)(void *, int))0x0058AA20u)(self, code);
-}
-
-/* the keyword match 0x58AB50 (thiscall, one argument: the keyword; ret 4; bool in al; not rebuilt, called through a cast) */
-static bool MatchKeyword(TextLineReader *self, const char *keyword)
-{
-    return ((bool (CC_THISCALL *)(void *, const char *))0x0058AB50u)(self, keyword);
 }
 
 /*
@@ -240,13 +300,13 @@ bool TextLineReader::ReadQuotedSymbols(TextLineReader *self)
  */
 bool TextLineReader::ReadExternalId(TextLineReader *self)
 {
-    if (MatchKeyword(self, "SYSTEM")) {
+    if (self->MatchKeyword("SYSTEM")) {
         if (!self->SkipBlanks() || !ReadQuoted(self)) {
             RaiseParseError(self, 0x29);
         }
         return true;
     }
-    if (!MatchKeyword(self, "PUBLIC")) {
+    if (!self->MatchKeyword("PUBLIC")) {
         return false;
     }
     if (!self->SkipBlanks() || !ReadQuotedSymbols(self) || !self->SkipBlanks() || !ReadQuoted(self)) {
@@ -263,7 +323,7 @@ bool TextLineReader::ReadExternalId(TextLineReader *self)
  */
 bool TextLineReader::ReadPublicId(TextLineReader *self)
 {
-    if (!MatchKeyword(self, "PUBLIC")) {
+    if (!self->MatchKeyword("PUBLIC")) {
         return false;
     }
     if (!self->SkipBlanks() || !ReadQuotedSymbols(self)) {
@@ -332,7 +392,7 @@ bool TextLineReader::ReadDecimal(uint32_t *out)
         *out = *out * 10u + static_cast<uint32_t>(static_cast<int32_t>(s) - '0');
         c = NextChar();
     }
-    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    StepBack();
     return true;
 }
 
@@ -367,7 +427,7 @@ bool TextLineReader::ReadHex(uint32_t *out)
         *out = (*out << 4) + value;
         c = NextChar();
     }
-    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    StepBack();
     return true;
 }
 
@@ -396,13 +456,13 @@ bool TextLineReader::SkipBlanks()
     const auto isBlank = [](uint8_t c) { return c == 0x20 || c == 0x09 || c == 0x0D || c == 0x0A; };
     uint8_t c = NextChar();
     if (!isBlank(c)) {
-        ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+        StepBack();
         return false;
     }
     do {
         c = NextChar();
     } while (isBlank(c));
-    ((void (CC_THISCALL *)(void *))0x0058AB00u)(this);
+    StepBack();
     return true;
 }
 
@@ -450,7 +510,6 @@ uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint
     using Keyword = uint32_t (CC_THISCALL *)(void *, const char *);
     using Raise = void (CC_THISCALL *)(void *, uint32_t);
     const auto matchKeyword = reinterpret_cast<Keyword>(0x0058AD30u);
-    const auto matchLiteral = reinterpret_cast<Keyword>(0x0058AB50u);
     const auto raise = reinterpret_cast<Raise>(0x0058AA20u);
 
     const uint32_t hasKeyword = matchKeyword(self, "standalone");
@@ -461,9 +520,9 @@ uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint
     if (quote != '\'' && quote != '"') {
         raise(self, 0x15u);
     }
-    if ((matchLiteral(self, "yes") & 0xFFu) != 0) {
+    if (self->MatchKeyword("yes")) {
         *out = 1;
-    } else if ((matchLiteral(self, "no") & 0xFFu) != 0) {
+    } else if (self->MatchKeyword("no")) {
         *out = 0;
     } else {
         raise(self, 0x16u);

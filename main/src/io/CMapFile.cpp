@@ -38,9 +38,58 @@ using msvc6::MsvcString;
 #define VTBL_CBBException ((const void *)0x005C1B88)
 #define TI_CBBException   ((const void *)0x0060C650)
 
-/* 0x582500 (cdecl, not rebuilt): the file offset of the raw data of the named PE section in a loaded image, else 0 */
-#define Pe_SectionRawOffset ((uint32_t (CC_CDECL *)(const void *, const char *))0x00582500)
+/* KERNEL32 IsBadReadPtr, called through its import slot as the original does */
+#define KERNEL_IsBadReadPtr ((int32_t(CC_STDCALL *)(const void *, uint32_t))IAT_PTR(0x005C135C))
 #define CSAVEFILE_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\LoadSave\\CSaveFile.cpp"
+/* 0x582500 (cdecl, two arguments: the image, the section name; ret 0): the section's name, read as the 8-byte field of the header and
+ * compared with the string up to the string's terminator (a mismatch or a zero in the name ends the compare, as in the original). */
+static bool PeSectionNameIs(const uint8_t *section, const char *name)
+{
+    for (uint32_t i = 0;; ++i) {
+        if (section[i] != static_cast<uint8_t>(name[i]))
+            return false;
+        if (section[i] == 0)
+            return true;
+    }
+}
+
+/*
+ * Original code (0x582500, cdecl; ret 0):
+ *   image == 0: return 0; IsBadReadPtr(image, 0x40) or a non-"MZ" word: return 0
+ *   nt = image + dword[image + 0x3C]; IsBadReadPtr(nt, 0xF8) or a non-"PE\0\0" dword: return 0
+ *   count = word[nt + 6]; section = nt + 0xF8; for each of count sections of 0x28 bytes: when the name matches, return the
+ *   dword at section + 0x14 (PointerToRawData). Else return 0.
+ */
+uint32_t CMapFile::PeSectionRawOffset(const void *image, const char *name)
+{
+    if (image == nullptr)
+        return 0;
+    const uint8_t *base = static_cast<const uint8_t *>(image);
+    if (KERNEL_IsBadReadPtr(base, 0x40) != 0)
+        return 0;
+    if (*reinterpret_cast<const uint16_t *>(base) != 0x5A4D)
+        return 0;
+    const uint8_t *nt = base + *reinterpret_cast<const uint32_t *>(base + 0x3C);
+    if (KERNEL_IsBadReadPtr(nt, 0xF8) != 0)
+        return 0;
+    if (*reinterpret_cast<const uint32_t *>(nt) != 0x4550)
+        return 0;
+    const uint32_t count = *reinterpret_cast<const uint16_t *>(nt + 6);
+    const uint8_t *section = nt + 0xF8;
+    for (uint32_t i = 0; i < count; ++i, section += 0x28) {
+        if (PeSectionNameIs(section, name))
+            return *reinterpret_cast<const uint32_t *>(section + 0x14);
+    }
+    return 0;
+}
+
+uint32_t CC_CDECL S4R_CMapFile_PeSectionRawOffset(const void *image, const char *name)
+{
+    const uint32_t result = CMapFile::PeSectionRawOffset(image, name);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* the exception of Open and Close: the object is its vtable only (0x404200 writes it) */
 void __attribute__((noinline)) S4R_ThrowCBBException()
 {
@@ -794,7 +843,7 @@ bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
         uint8_t *data = util::NewBytes<uint8_t>((size_t)S4R_CFileEx_GetSize(&image));
         S4R_CFileEx_Read(FileEx_Base(&image), data, (int)S4R_CFileEx_GetSize(&image), 1, FILEEX_H, 0x6E);
         S4R_CFileEx_Seek(FileEx_Base(&image), 0, 0, FILEEX_H, 0x81);
-        uint32_t offset = Pe_SectionRawOffset(data, "sivmap");
+        uint32_t offset = CMapFile::PeSectionRawOffset(data, "sivmap");
         if (offset > 0 && offset < (uint32_t)S4R_CFileEx_GetSize(&image))
             *reinterpret_cast<uint32_t *>(data + offset) = (uint32_t)S4R_CFileEx_GetSize(&image);
         S4R_CFile_Write(&file, data, (size_t)S4R_CFileEx_GetSize(&image), 1, FILE_H, 0);
@@ -806,7 +855,7 @@ bool io::MapFileSub::OpenWithSivMap(const MsvcString *name, unsigned mode)
         io::CFileEx image;
         FileEx_Construct(&image);
         S4R_CFileEx_Open(FileEx_Base(&image), name, 6, true, CSAVEFILE_CPP, 0x68);
-        offset = Pe_SectionRawOffset(S4R_CFileEx_GetData(FileEx_Base(&image)), "sivmap");
+        offset = CMapFile::PeSectionRawOffset(S4R_CFileEx_GetData(FileEx_Base(&image)), "sivmap");
         S4R_CFileEx_Close(FileEx_Base(&image), FILEEX_H, 0x92);
 
         S4R_CFile_Open(&file, name, 6, CSAVEFILE_CPP, 0x72);

@@ -89,12 +89,39 @@ void CC_STDCALL S4R_CClientList_DestroyRange(CClient *first, CClient *last)
 }
 
 /* 0x5734C0 (stdcall; ret 0xC; returns the end of the destination): copy-constructs each client of [first, last) into dst
-   through the SEH-framed helper at 0x5735D0 (cdecl: dst, src), which is not rebuilt yet */
+   through the SEH-framed helper 0x5735D0 (cdecl: dst, src; S4R_CClientList_CopyOne) */
 CClient *CClientList::CopyConstructRange(const CClient *first, const CClient *last, CClient *dst)
 {
     for (const CClient *src = first; src != last; src++, dst++)
-        ((void (CC_CDECL *)(CClient *, const CClient *))0x005735D0)(dst, src);
+        S4R_CClientList_CopyOne(dst, src);
     return dst;
+}
+
+/* 0x5735D0 (cdecl: dst, src; ret 0; no result): copy-constructs src into dst when dst is not null. The listing wraps this in an SEH
+   frame whose handler only runs on unwinding; the normal path is ported here, the frame is not. */
+void CC_CDECL S4R_CClientList_CopyOne(CClient *dst, const CClient *src)
+{
+    if (dst)
+        dst->CopyConstruct(src);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x572E20 (thiscall, no arguments; ret 0; returns this): see the header. */
+CClientList *CClientList::Construct()
+{
+    pad4[0] = static_cast<char>(reinterpret_cast<uintptr_t>(this) >> 24);
+    first        = NULL;
+    last         = NULL;
+    capacityEnd  = NULL;
+    vtable       = reinterpret_cast<void **>(static_cast<uintptr_t>(0x00603C74u));
+    return this;
+}
+
+CClientList *CC_THISCALL S4R_CClientList_Construct(CClientList *self)
+{
+    CClientList *const r = self->Construct();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 CClient *CC_STDCALL S4R_CClientList_CopyConstructRange(const CClient *first, const CClient *last, CClient *dst)
@@ -109,7 +136,7 @@ CClient *CC_STDCALL S4R_CClientList_CopyConstructRange(const CClient *first, con
 void CClientList::FillConstructRange(CClient *dst, unsigned count, const CClient *src)
 {
     for (unsigned i = 0; i < count; i++, dst++)
-        ((void (CC_CDECL *)(CClient *, const CClient *))0x005735D0)(dst, src);
+        S4R_CClientList_CopyOne(dst, src);
 }
 
 void CC_STDCALL S4R_CClientList_FillConstructRange(CClient *dst, unsigned count, const CClient *src)

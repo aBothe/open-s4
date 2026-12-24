@@ -601,7 +601,7 @@ static void *ObjectSubAt64(const game::simulation::ObjectBase *obj)
 /* 0x4A09E0 (thiscall, three stack arguments: cell, from, to; ret 0xC). Moves a map cell from eco sector `from` to eco sector `to`
  * (0 = none). The owner byte of sector[from] is read first (the original keeps it in the stack slot of `from`), then slot 11 of the AI
  * manager gets (0xC, cell, from, to). The pile of the cell (table 0x6829A4) and its kind-one object (table 0x681E08) follow the cell.
- * Calls not rebuilt (0x49A700, 0x49A710) are called by their address; the sector's LeaveSlot and the pile's LeaveSector, EnterSector and
+ * The counter of a sector goes up and down by IncrementField04 and DecrementField04 (0x49A700, 0x49A710, too short to hook); the sector's LeaveSlot and the pile's LeaveSector, EnterSector and
  * MoveBetweenSectors are members now. No EH frame. */
 void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 {
@@ -611,7 +611,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 
     if (to == 0) {
         /* the cell leaves the sector: the pile of the cell, then its kind-one object */
-        ((void (CC_THISCALL *)(void *))0x0049A710u)(sectors[from]);
+        sectors[from]->DecrementField04();
         const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
@@ -642,7 +642,7 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
 
     if (from == 0) {
         /* the cell joins the sector: only its pile moves */
-        ((void (CC_THISCALL *)(void *))0x0049A700u)(sectors[to]);
+        sectors[to]->IncrementField04();
         const uint16_t pileWord = GAME_VAR(const uint16_t *, 0x006829A4u)[cell];
         if (pileWord != 0) {
             const uint32_t idx = S4R_CPile_IdIfPile(pileWord);
@@ -652,8 +652,8 @@ void CEcoSectorManager::ReassignSector(int cell, int from, int to)
         return;
     }
 
-    ((void (CC_THISCALL *)(void *))0x0049A700u)(sectors[to]);
-    ((void (CC_THISCALL *)(void *))0x0049A710u)(sectors[from]);
+    sectors[to]->IncrementField04();
+    sectors[from]->DecrementField04();
     if (sectors[from]->owner != sectors[to]->owner)
         return;
     {
@@ -826,7 +826,7 @@ uint32_t CC_THISCALL S4R_CEcoSectorManager_FindNearestPile(game::ecosector::CEco
 
 /* 0x4A0D70 (two stack arguments; ret 8; ecx is not read). 1. The AI manager gets event 0x10 with the source's owner, the word pair
    (target << 16) | source and the target's dword at +0xC. 2. When the source's idle counter (+0x14) is not zero, its claim counters
-   are zeroed (0x49DB90, original) and recounted from the construction sites of its owner: every building kind 1..0x52, the chain of
+   are zeroed (ClearClaimCounters, 0x49DB90) and recounted from the construction sites of its owner: every building kind 1..0x52, the chain of
    CBuildingLists through nextInList, stopping at an empty entry or a non-building. A site with flag bit 24 whose cell sector is the
    source or the target adds its claims (the flags at +0x1B8..+0x1BC) to that sector. 3. The ten bytes at +0x358 of the source are
    added to the target under the keys of the table at 0x627FF8 (8-byte entries). 4. The byte vectors v398/v388 and v374/v364 of the
@@ -840,7 +840,7 @@ void game::ecosector::CEcoSectorManager::InheritSplitSector(int source, int targ
                                         static_cast<int>((static_cast<uint32_t>(target) << 16) | static_cast<uint32_t>(source)),
                                         to->field0C);
     if (from->byte14 != 0) {
-        ((void (CC_THISCALL *)(CEcoSector *))0x0049DB90)(from);
+        from->ClearClaimCounters();
         for (int kind = 1; kind < 0x53; ++kind) {
             uint32_t id = static_cast<uint32_t>(game::buildings::CBuildingLists::Instance().FirstObject(from->owner, kind));
             while (id != 0) {

@@ -296,6 +296,9 @@ uint32_t CC_THISCALL S4R_CVehicle_FindOwnedNeighbour(game::simulation::CVehicle 
 uint32_t CC_THISCALL S4R_CVehicle_FindNearbyWord0C17(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
+/* 0x45FA80 (thiscall, no arguments; ret 0): a bare jump to CVehicle::DestroyBase (0x469250), the base destructor used by the
+   vehicles that derive from CVehicle (CWheeler, the catapults). Its port calls DestroyBase on self. */
+void CC_THISCALL S4R_CVehicle_BaseDestructorJump(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);
 unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self);

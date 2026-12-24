@@ -7,7 +7,7 @@
  *   (ObjectPackedPosition, 0x5082E0) and id to Push. Push (ret 8) takes the map distance (0x5080A0) of the position from (x, y)
  *   as the row: below 0x138 it is distance / 8 (an arithmetic shift), else row 0x26; the id goes to the end of a row with fewer
  *   than 40 entries. Pick (ret 0) returns the entry at (row, counter) after moving on, or -1 when the rows run out.
- *   The original's 0x50B890 (not rebuilt) also calls Push by address: its hook is S4R_AssignPicker_Push.
+ *   AddKindMembers (0x50B890, thiscall, ret 8) is the same walk with a kind mask: it calls Push for the members whose kind bit is set.
  *   The original's frame has no EH.
  */
 
@@ -39,6 +39,19 @@ void AssignPicker::AddList(const taskforce::CAITaskForce *list)
         const uint32_t id = member->id;
         const uint32_t pos = static_cast<uint32_t>(static_cast<int>(ObjectPackedPosition(id)));
         Push(pos, id);
+    }
+}
+
+/* 0x50B890 (thiscall, two stack arguments: the list's owner, the kind mask; ret 8). The walk of AddList, but Push is called only
+   for a member whose kind bit (1 << ObjectKindNibble(id)) is in the mask. Both lookups are pure reads. */
+void AssignPicker::AddKindMembers(const taskforce::CAITaskForce *list, uint32_t kindMask)
+{
+    for (const taskforce::CAITaskForceMember *member = list->childHead; member != nullptr; member = member->next) {
+        const uint32_t id = member->id;
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(ObjectPackedPosition(id)));
+        const uint32_t bit = 1u << ObjectKindNibble(id);
+        if ((kindMask & bit) != 0)
+            Push(pos, id);
     }
 }
 
@@ -108,6 +121,13 @@ int32_t CC_THISCALL S4R_AssignPicker_Pick(game::ai::sectors::AssignPicker *self)
     const int32_t result = self->Pick();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x50B890: thunk to AssignPicker::AddKindMembers (thiscall, two stack arguments, ret 8) */
+void CC_THISCALL S4R_AssignPicker_AddKindMembers(game::ai::sectors::AssignPicker *self, const game::ai::taskforce::CAITaskForce *list, uint32_t kindMask)
+{
+    self->AddKindMembers(list, kindMask);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x50B7F0: thunk to AssignPicker::Push (thiscall, two stack arguments, ret 8) */

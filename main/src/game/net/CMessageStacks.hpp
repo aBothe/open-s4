@@ -48,6 +48,10 @@ struct CMessageStacks {
     void DestructBody();                         /* 0x57dd80 (ret 0): the vtable, then every stack is destroyed and its pointer cleared */
     void ResetPlayer(int player);                /* 0x57e440 (ret 4): empty the player's stacks */
     void SetPlayerFlag(int player, uint8_t flag); /* 0x57e410 (ret 8): CMessageStack::flag in all channels */
+    /* 0x57e2d0 (thiscall, three stack arguments: tick, player, state; ret 0xC; returns eax): the row is tick - tick658. When it is below 1
+       (signed) eax is the row and nothing happens. Else the stack At(row, player & 0xFF) gets SetState(state & 0xFF), and eax is its
+       result (timeGetTime). */
+    uint32_t SetStateAt(int32_t tick, uint32_t player, uint32_t state);
     /* 0x57e110 (thiscall, no argument; ret 0; returns true in al): for each player, the stack of channel 0 moves to the last channel,
        the others move down one channel; that stack gets state -1 and is cleared (0x57D720). */
     bool ShiftChannels();
@@ -86,6 +90,7 @@ static_assert(offsetof(CMessageStacks, tick658) == 0x658, "CMessageStacks::tick6
 
 void CC_THISCALL S4R_CMessageStacks_ResetPlayer(game::net::CMessageStacks *self, int player);
 void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(game::net::CMessageStacks *self, int player, uint8_t flag);
+uint32_t CC_THISCALL S4R_CMessageStacks_SetStateAt(game::net::CMessageStacks *self, int32_t tick, uint32_t player, uint32_t state); /* 0x57e2d0 (ret 0xC) */
 game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_ScalarDeleting(game::net::CMessageStacks *self, uint32_t flags); /* 0x57dd60 */
 void CC_THISCALL S4R_CMessageStacks_DestructBody(game::net::CMessageStacks *self);                                        /* 0x57dd80 */
 game::net::CMessageStacks *CC_THISCALL S4R_CMessageStacks_Construct(game::net::CMessageStacks *self, int players, int reserved, int tick); /* 0x57dcf0 (ret 0xC) */

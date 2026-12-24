@@ -40,6 +40,11 @@ public:
      * items from the scroll position down to 0 while its result is not below zero. */
     bool Refresh(int32_t scroll);
 
+    /* 0x562560 (thiscall, two stack arguments: the row count and the rows; ret 8; al = 1 always): the rows in use (rowCount of them)
+     * are hidden (SetControlVisibility(dialog, ctrl, false) and (dialog, ctrlB, false)), then count rows are copied from rows to
+     * this->rows[0..count) and rowCount becomes count. Signed loops, as the original; the copy does not check against 4 rows. */
+    bool SetRows(int32_t count, const Row *rows);
+
     /* the row i: the rows follow each other in 16-byte steps from +0 (the original does not check i against the four declared rows) */
     Row *RowAt(int32_t i) { return &rows[0] + i; }
 
@@ -72,5 +77,6 @@ bool CC_THISCALL S4R_CMenuItemList_Reset(CMenuItemList *self);                  
 bool CC_THISCALL S4R_CMenuItemList_RemoveAt(CMenuItemList *self, int32_t index);               /* 0x5624C0 */
 bool CC_THISCALL S4R_CMenuItemList_Add(CMenuItemList *self, uint32_t id, const char *text);    /* 0x562360 */
 bool CC_THISCALL S4R_CMenuItemList_Refresh(CMenuItemList *self, int32_t scroll);               /* 0x562420 */
+bool CC_THISCALL S4R_CMenuItemList_SetRows(CMenuItemList *self, int32_t count, const CMenuItemList::Row *rows); /* 0x562560 */
 
 #endif

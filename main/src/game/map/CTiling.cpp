@@ -3056,12 +3056,12 @@ void game::map::CTiling::BuildTileNeighbourLists()
         } while (--left != 0);
     }
 
-    ((void(CC_CDECL *)())0x0051EA40)();
+    TileLinks::ResetPools();
     const int32_t tiles = GAME_VAR(int32_t, kTileCount);
     for (int32_t id = 10; id <= tiles; ++id) {
         TileIdSet *const set = setOf(static_cast<uint32_t>(id));
         set->value_ = static_cast<uint32_t>(id);
-        const uint32_t list = ((uint32_t(CC_CDECL *)(TileIdSet *))0x0051EAC0)(set);
+        const uint32_t list = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(TileLinks::CreateFromSet(set)));
         *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x009041D0u) + static_cast<uint32_t>(id - 10) * 0x14u) = list;
     }
     S4R_TileLinks_ResetFirstFreeToTop();

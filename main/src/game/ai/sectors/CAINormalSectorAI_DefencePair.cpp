@@ -41,8 +41,7 @@ constexpr uint32_t kRingCountTable = 0x0066E5BE;
 constexpr uint32_t kRingOffsetTable = 0x0066E6EC;
 }
 
-/* 0x510970 (thiscall, three stack arguments; ret 0xC). No result is read. 0x50B890 (AssignPicker: add the members of the given
-   kinds) stays original. */
+/* 0x510970 (thiscall, three stack arguments; ret 0xC). No result is read. The kind walk 0x50B890 is AssignPicker::AddKindMembers (rebuilt). */
 void CAINormalSectorAI::TakeNearestForList(uint32_t packedPos, uint32_t listIndex, uint8_t onlyIfEmpty)
 {
     taskforce::CAITaskForce *const list = items[listIndex];
@@ -63,7 +62,7 @@ void CAINormalSectorAI::TakeNearestForList(uint32_t packedPos, uint32_t listInde
         const int32_t subtype = node->subtype;
         taskforce::CAITaskForce *const next = node->listNext;
         if (subtype == 5)
-            ((void(CC_THISCALL *)(AssignPicker *, taskforce::CAITaskForce *, uint32_t))0x0050B890u)(&picker, node, kindMask);
+            picker.AddKindMembers(node, kindMask);
         node = next;
     }
 

@@ -114,6 +114,10 @@ public:
     /* the members (the object is built in place by the callers) */
     void     Construct(uint8_t flag);                             /* 0x403810 */
     void     Destruct();                                          /* 0x403CE0 */
+    /* 0x582500 (cdecl, two arguments: the image, the section name; ret 0; eax = the PointerToRawData of the section, else 0): the
+       file offset of the raw data of the named PE section in a loaded image. MZ, PE and the section table are checked with
+       IsBadReadPtr (KERNEL32, import slot 0x5C135C); the name is compared up to its terminator. */
+    static uint32_t PeSectionRawOffset(const void *image, const char *name);
     CMapFile *ScalarDtor(uint8_t flags);                          /* 0x4039D0 (slot 0, thiscall, ret 4): Destruct, then game_delete when bit 0 is set */
     void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
@@ -221,5 +225,6 @@ io::MapNode **CC_THISCALL S4R_MapTree_EraseRange2(io::MapTree *self, io::MapNode
 
 /* the hook entry (thiscall; ret 8) */
 uint32_t CC_THISCALL S4R_CMapFile_ReleaseChunk(io::CMapFile *self, uint32_t id, uint32_t a); /* 0x404780 */
+uint32_t CC_CDECL S4R_CMapFile_PeSectionRawOffset(const void *image, const char *name); /* 0x582500 (cdecl, ret 0) */
 
 #endif

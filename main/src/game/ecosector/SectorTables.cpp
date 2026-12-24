@@ -176,7 +176,7 @@ void CEcoSector::ProcessPendingKinds()
                     }
                 }
                 if (addHead)
-                    ((void (CC_THISCALL *)(void *, uint32_t))0x004AF1B0)(&CInputProcessor::Instance(), head);
+                    CInputProcessor::Instance().AddId(static_cast<int>(head));
             }
 
             MoveToSlot(head, static_cast<int32_t>(kind));

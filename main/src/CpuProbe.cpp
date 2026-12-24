@@ -214,3 +214,102 @@ uint32_t CC_CDECL S4R_CpuProbe_Subtract64(uint32_t bHigh, uint32_t bLow, uint32_
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* the CPUID check of 0x4E36F0 (SystemInfo.cpp): its caller tests only ax, which is the 0 or 1 of the flag */
+bool CC_CDECL S4R_CpuidSupported();
+
+/* 0x4E34C0: the CPU type. With CPUID the vendor and family probe (0x4E3810) gives it; without CPUID the 8086 probe (0x4E3720)
+ * gives 0 or the 286 probe (0x4E3770) gives 2 or the 386 probe (0x4E37C0) gives 3, else 4. Bit 15 is set when the vendor
+ * is not Intel (the DIV probe 0x4E38D0 stored it in g_cpuNotIntel on the path without CPUID). */
+uint32_t CpuProbe::CpuType()
+{
+    uint32_t eax;
+    if (S4R_CpuidSupported()) {
+        eax = VendorAndFamily();
+    } else {
+        NotIntel() = DivFlagProbe() & 0xffff;
+        eax = Flags8086();
+        if (eax != 0) {
+            eax = Flags286();
+            if (eax != 2) {
+                eax = AcFlagProbe();
+                if (eax != 3)
+                    eax = 4;
+            }
+        }
+    }
+    if (NotIntel() != 0)
+        eax |= 0x8000u;     /* or ah, 0x80 */
+    return eax;
+}
+
+/* 0x4E31B0: the timing loop. Ten rounds of 4000 spins between two counter reads; the smallest low-dword delta is kept
+ * (unsigned). The result is scaled to 100000 * ticks, divided by freq * 0.8 / 8 (the high dword of 0xCCCCCCCD * freq, shifted
+ * by 3) and rounded by the remainder against freq / 2; then period / ticks is written with its rounding against ticks / 2.
+ * out[0] = period, out[1] = ticks, out[2] = period / ticks, out[3] = that quotient rounded. */
+uint32_t *CpuProbe::SpeedLoop(uint32_t *out, uint32_t period)
+{
+    LARGE_INTEGER freq;
+    if (!QueryPerformanceFrequency(&freq)) {
+        out[0] = 0;
+        out[1] = 0;
+        out[2] = 0;
+        out[3] = 0;
+        return out;
+    }
+
+    uint32_t minDelta = 0xffffffffu;    /* esi = -1 */
+    for (int rep = 10; rep != 0; --rep) {
+        LARGE_INTEGER t0;
+        LARGE_INTEGER t1;
+        QueryPerformanceCounter(&t0);
+        /* the timed work, instruction by instruction: 4000 times bsf of 0x80000000. Its duration IS the measurement */
+        __asm__ __volatile__(
+            "movl $0x80000000, %%eax\n"
+            "movw $4000, %%bx\n"
+            "1:\n"
+            "bsfl %%eax, %%ecx\n"
+            "decw %%bx\n"
+            "jne 1b"
+            ::: "eax", "ebx", "ecx", "cc", "memory");
+        QueryPerformanceCounter(&t1);
+        const uint32_t delta = t1.LowPart - t0.LowPart;
+        if (delta < minDelta)
+            minDelta = delta;
+    }
+
+    const uint32_t f = freq.LowPart;                 /* ecx */
+    const uint32_t scaled = (minDelta * 3125u) << 5;  /* five lea x5 steps, then shl 5: 100000 * minDelta */
+    const uint32_t highMul = static_cast<uint32_t>((static_cast<uint64_t>(0xCCCCCCCDu) * f) >> 32);   /* mul ecx: edx */
+    const uint32_t divisor = highMul >> 3;           /* edi */
+    uint32_t ticks = scaled / divisor;               /* div edi: esi */
+    if (ticks % f > (f >> 1))                        /* div ecx: edx; cmp edx, freq / 2 */
+        ticks += 1;
+
+    const uint32_t quotient = period / ticks;        /* div esi: eax (ecx, ebx) */
+    const uint32_t rest     = period % ticks;        /* edx */
+    uint32_t rounded = quotient;                     /* ecx */
+    if (rest > (ticks >> 1))
+        rounded += 1;
+
+    out[0] = period;
+    out[1] = ticks;
+    out[2] = quotient;
+    out[3] = rounded;
+    return out;
+}
+
+/* hook thunks of CpuType and SpeedLoop: the original calling conventions (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CpuProbe_CpuType()
+{
+    const uint32_t r = CpuProbe::CpuType();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t *CC_CDECL S4R_CpuProbe_SpeedLoop(uint32_t *out, uint32_t period)
+{
+    uint32_t *const r = CpuProbe::SpeedLoop(out, period);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

@@ -35,6 +35,14 @@ public:
        forces embedded in the object and passes each event on to the list items (vtable slot 7, four dwords) of its sector.
        The list uses count +0x48 and items from +0x4C. The name is a guess. */
     void ProcessEvents();
+    /* 0x50CFB0 (thiscall, three stack arguments: x, y, flag; ret 0xC): for each node of the list at +0x134 (a task force member:
+       id word at +0, next at +0x10), 5085F0(id, x, y, 1); when the flag's low byte is set, 5088A0(id); then slot 6 of the object at
+       +0x124 with the node. The list's first node is read before the calls. The name is a guess from its use. */
+    void NotifyCellItems(uint32_t x, uint32_t y, uint8_t flag);
+    /* 0x50D050 (thiscall, no arguments; ret 0): for each node of the list at +0x1D4: 508520(id, &kind, &sector); when
+       ContainsSectorNumber(sector) holds, NotifySector(id, kind, sector); otherwise slot 5 of the object at +0x23C with (node, 0).
+       The next node is read before the calls. The name is a guess from its use. */
+    void DispatchListNodes();
     /* 0x5103A0 (cdecl, two stack arguments: the secondary base and the value; returns eax): the list object factory. A block of
      * 0x418 bytes is allocated (operator new 0x5B0242); when the allocation succeeds the constructor 0x511040
      * (CAIDarkTribeSectorAI::Construct) runs on it and its eax is returned; otherwise nullptr. The original's
@@ -72,6 +80,8 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePla
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50DA20 (slot 5, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50D8E0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_ProcessEvents(game::ai::players::CAIDarkTribePlayerAI *self);                     /* 0x50D0D0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_NotifyCellItems(game::ai::players::CAIDarkTribePlayerAI *self, uint32_t x, uint32_t y, uint8_t flag); /* 0x50CFB0 (thiscall, ret 0xC) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_DispatchListNodes(game::ai::players::CAIDarkTribePlayerAI *self);                 /* 0x50D050 (thiscall, ret 0) */
 void *CC_CDECL S4R_CAIDarkTribePlayerAI_CreateListObject(void *secondary, uint32_t value);                                  /* 0x5103A0 (cdecl) */
 void *CC_THISCALL S4R_CAIDarkTribePlayerAI_Construct(void *object, int32_t player);                                        /* 0x50D760 (thiscall, ret 4; eax) */
 

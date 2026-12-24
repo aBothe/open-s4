@@ -22,6 +22,32 @@
 #include "game/tasks/CEntityEvent.hpp"
 #include "util/BlockPool.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
+
+/* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
+game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
+                                                                   int32_t heading, uint32_t finished)
+{
+    reinterpret_cast<CShip *>(this)->Construct(x, y, player, id, type, heading, finished);
+
+    /* the mixin at +0xA8: its constructor 0x47B320 (CWarriorBehavior::Construct, thiscall, no arguments) */
+    game::roles::CWarriorBehavior *const mixinBehavior = reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin);
+    mixinBehavior->Construct();
+    *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0xC0) = 1; /* the byte at +0xC0 (not named yet) */
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005CB250);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xA8) = reinterpret_cast<void *>(0x005CB238);
+    /* the mixin's init 0x47B350 (CWarriorBehavior::Init: the object, -1, 0) */
+    mixinBehavior->Init(this, -1, 0u);
+    return this;
+}
+
+game::simulation::CWarShip *CC_THISCALL S4R_CWarShip_Construct(game::simulation::CWarShip *self, int32_t x, int32_t y, uint32_t player,
+                                                               uint32_t id, uint32_t type, int32_t heading, uint32_t finished)
+{
+    self->Construct(x, y, player, id, type, heading, finished);
+    S4R_NO_TAIL_JUMP();
+    return self;
+}
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityTask;

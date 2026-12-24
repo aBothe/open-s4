@@ -289,6 +289,11 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
 - **Void thunks with a returned eax.** The hooks of 0x41FBA0, 0x476070 (CMapObjectMgr::Kill) and 0x476940 are void, but some
   original callers pass the eax they leave on to their own caller (and CPileManager::KillPile and the CBuildingLists and
   CAnimal ports return it). No caller reads it at the call itself; whether a further caller does is not traced.
+- **Fifteenth wave: most ports not reached by the tests (2026-12-24).** 48 hooks; the save/load, seed and random map runs
+  hit 3 of them (0x478290, 0x58AB00, 0x58AB50). The rest was read against the listing only. To check by hand: the panel
+  statistics graph (0x568700, 0x569260), line lists that wrap (CLineList::FillControl 0x539100), the start-up CPU speed
+  loop (0x4E31B0, compare the reported MHz), and the multiplayer lobby and host functions (0x572E20 to 0x57E9C0).
+  0x57EA30 (still original) reads uninitialised stack bytes, so its flag bytes may differ under the rebuild.
 
 ## 6. Re-measuring
 

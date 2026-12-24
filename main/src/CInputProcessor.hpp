@@ -44,6 +44,10 @@ public:
        clears the bits 0x200 and 0x400 of the object's flags (+0x14); the id is then removed from the vector (the first
        match only). When the vector becomes empty, the originals 0x4AF340 (with 0) and 0x4AF560 run. */
     void RemoveId(int id);
+    /* 0x4AF1B0 (thiscall, one stack argument: the id; ret 4; returns the object's flags, or the id when nothing is done): an id above
+       zero whose object exists is appended to the selection vector (its size must be below 0x64, or the vector empty), the object
+       0x59BB90(0x1E4, 0) is called on the object at +8 of this, and the object gets 0x200 when its 0x2000 flag is set, else 0x400. */
+    uint32_t AddId(int id);
 
     /* 0x4B0240 (thiscall, no arguments; ret): clears the selection. Each selected object loses bits 0x200 and 0x400 of its
        flags; a building (kind 8) also gets virtual slot 12 of its role (+0x58). The vector is then emptied (last = first). */
@@ -514,6 +518,7 @@ void *CC_THISCALL S4R_CInputProcessor_DeletingDestructor(game::CInputProcessor *
 void CC_THISCALL S4R_CInputProcessor_DtorBody(game::CInputProcessor *self);                       /* 0x4AA5F0 */
 void CC_THISCALL S4R_CInputProcessor_SetBlockVtables(game::CInputProcessor *self);                /* 0x4AA680 */
 void CC_THISCALL S4R_CInputProcessor_RemoveId(game::CInputProcessor *self, int id);               /* 0x4AF230 */
+uint32_t CC_THISCALL S4R_CInputProcessor_AddId(game::CInputProcessor *self, int id);              /* 0x4AF1B0 (ret 4; eax = flags or id) */
 void CC_THISCALL S4R_CInputProcessor_ClearIds(game::CInputProcessor *self);                    /* 0x4B0240 */
 bool CC_THISCALL S4R_CInputProcessor_SelectKindInSector(game::CInputProcessor *self, int kind, uint32_t sector); /* 0x4AD540 */
 void CC_THISCALL S4R_CInputProcessor_UpdateSiteScan(game::CInputProcessor *self); /* 0x4AF680 */

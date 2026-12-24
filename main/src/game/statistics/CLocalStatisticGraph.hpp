@@ -35,6 +35,15 @@ public:
     /* 0x569220 (cdecl, no arguments; ret 0; no caller reads eax): when the text manager exists (0xA32A3C), dialog 0x4C gets the format
      * 0x661570 on control 0x5C5 and the literal at 0x62CC10 on control 0x5C9. Does not use an object. */
     static void SetHeaderTexts();
+
+    /* 0x568700 (cdecl, no arguments; static; ret 0; no caller reads eax): the axis marks. Lines of colour ConvertRgbToHicol(50, 100, 50)
+     * through LineDDA (GDI32, IAT 0x5C10F4) with the callback 0x5691F0: vertical lines at x = 20, 40, ... while x < 299 + 1, from y = 0 to
+     * (int)179; then horizontal lines at y = 20, 40, ... while y < 179, from x = 0 to (int)299. The entry tests are 20 > 300 and 20 < 179. */
+    static void DrawAxisMarks();
+
+    /* 0x569260 (cdecl, no arguments; static; ret 0; no caller reads eax): the rescale redraw. yScale = (179 - 1) / largest, the x87 quotient
+     * stored as a float; the text "format" 0x65D96C with (int)largest goes to control 0x5C4 of dialog 0x4C; then Draw (0x5687D0). */
+    static void RedrawRescaled();
 };
 
 static_assert(offsetof(CLocalStatisticGraph, mode) == 0x08, "CLocalStatisticGraph::mode");
@@ -47,5 +56,7 @@ static_assert(offsetof(CLocalStatisticGraph, pixels) == 0x24, "CLocalStatisticGr
 void CC_CDECL S4R_CLocalStatisticGraph_Draw(); /* 0x5687D0 */
 void CC_CDECL S4R_CLocalStatisticGraph_SetModeTexts(); /* 0x5692C0 */
 void CC_CDECL S4R_CLocalStatisticGraph_SetHeaderTexts(); /* 0x569220 */
+void CC_CDECL S4R_CLocalStatisticGraph_DrawAxisMarks(); /* 0x568700 */
+void CC_CDECL S4R_CLocalStatisticGraph_RedrawRescaled(); /* 0x569260 */
 
 #endif

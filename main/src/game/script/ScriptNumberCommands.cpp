@@ -124,7 +124,7 @@ int CC_CDECL S4R_LuaGet51DF30(void)
     const int ring = IntArg(holder, 4);
     int value = 0;
     if (PlayerEntryPositive(player) && RingArgsInRange(x, y, ring))
-        value = (int)(((uint32_t (CC_CDECL *)(int, int, int, int))0x0051DF30)(x, y, ring, player) & 0xFFu);
+        value = (int)(S4R_AIMapCell_NoForeignOwnerOnHighKind_51DF30(x, y, (uint32_t)ring, (uint32_t)player) & 0xFFu);
     return PushNumber(holder, (double)value);
 }
 

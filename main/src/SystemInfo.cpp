@@ -2,7 +2,7 @@
  * @file SystemInfo.cpp
  * @brief -
  * @details
- *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the CPU speed (0x4E30E0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. Still original: the timing helpers of the speed measurement (0x4E31B0, 0x4E3290, 0x4E3590, 0x4E34C0, 0x4E3910; the CPU flag probes are rebuilt in CpuProbe.cpp)
+ *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the CPU speed (0x4E30E0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. The CPU type (0x4E34C0) and the timing loop (0x4E31B0) are CpuProbe::CpuType and CpuProbe::SpeedLoop (CpuProbe.cpp). Still original: the timing helpers 0x4E3290, 0x4E3590 and 0x4E3910 (the CPU flag probes are rebuilt in CpuProbe.cpp)
  */
 
 /*
@@ -132,8 +132,8 @@ bool CC_CDECL S4R_CheckOS()
 uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms)
 {
     uint32_t local[4];
-    /* 0x4e34c0 (cdecl, no arguments): the CPU type; only its low word is tested (cmp word [esp+0x10], 3) */
-    const uint32_t cpuType = ((uint32_t (CC_CDECL *)(void))0x004E34C0)();
+    /* 0x4e34c0 (CpuProbe::CpuType, cdecl, no arguments): the CPU type; only its low word is tested (cmp word [esp+0x10], 3) */
+    const uint32_t cpuType = CpuProbe::CpuType();
     /* 0x4e3520: the CPUID(1) feature dword, or 0 without CPUID; only its low byte is tested (test al, 0x10) */
     const uint32_t features = S4R_CpuFeatures();
 
@@ -157,8 +157,8 @@ uint32_t *CC_CDECL S4R_CpuSpeed(uint32_t *out, int ms)
         else
             r = ((uint32_t *(CC_CDECL *)(uint32_t *))0x004E3590)(local);
     } else if ((uint16_t)cpuType >= 3) {
-        /* 0x4e31b0 (cdecl; out, period; ret 0): the timing loop, returns its out pointer */
-        r = ((uint32_t *(CC_CDECL *)(uint32_t *, uint32_t))0x004E31B0)(local, period);
+        /* 0x4e31b0 (CpuProbe::SpeedLoop, cdecl; out, period; ret 0): the timing loop, returns its out pointer */
+        r = CpuProbe::SpeedLoop(local, period);
     } else {
         /* 0x4e318d: the CPU type is below 3, the out block is zero */
         out[0] = 0;

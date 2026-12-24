@@ -40,6 +40,20 @@ public:
                 return 0;
             return static_cast<int32_t>(last - first);
         }
+
+        /* 0x50DAA0 (thiscall, two stack arguments: first, last; ret 8; returns first): vector::erase(first, last). The items from
+           the second argument up to the end move down to first, and the end moves to first plus the number of moved items.
+           The original also stores the old end in its first argument's stack slot; no caller reads that slot, so it is not
+           reproduced. */
+        Item *EraseRange(Item *dest, const Item *from)
+        {
+            const Item *const oldLast = last;
+            Item *out = dest;
+            for (const Item *src = from; src != oldLast; ++src)
+                *out++ = *src;
+            last = out;
+            return dest;
+        }
     };
 
     uint32_t vptr;         /* +0x00: the vtable 0x5F6470 (set by the constructor; not read by the rebuilt slots) */
@@ -93,6 +107,7 @@ game::ai::CAIEventQueue *CC_THISCALL S4R_CAIEventQueue_Construct(game::ai::CAIEv
 game::ai::CAIEventQueue::Item *CC_STDCALL S4R_CAIEventQueue_CopyItems(const game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last, game::ai::CAIEventQueue::Item *dest); /* 0x50A1A0 (ret 0xC) */
 void CC_STDCALL S4R_CAIEventQueue_FillItems(game::ai::CAIEventQueue::Item *dest, uint32_t count, const game::ai::CAIEventQueue::Item *value); /* 0x50A1F0 (ret 0xC) */
 int32_t CC_THISCALL S4R_CAIEventQueue_Items_Size(const game::ai::CAIEventQueue::Items *self);                                                   /* 0x50A170 (thiscall, ret 0; eax) */
+game::ai::CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Items_EraseRange(game::ai::CAIEventQueue::Items *self, game::ai::CAIEventQueue::Item *first, const game::ai::CAIEventQueue::Item *last); /* 0x50DAA0 (thiscall, ret 8; returns first) */
 void CC_STDCALL S4R_CAIEventQueue_DestroyItems(game::ai::CAIEventQueue::Item *begin, game::ai::CAIEventQueue::Item *end);                       /* 0x50A190 (ret 8) */
 
 #endif

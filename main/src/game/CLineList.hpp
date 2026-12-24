@@ -41,7 +41,9 @@ public:
     bool AddLine(const char *text);                       /* 0x538E30 (thiscall; ret 4): appends a line (drops the first when full) */
     bool RemoveLine(int32_t index);                       /* 0x538F70 (thiscall; ret 4): removes a line, the top is kept on it */
     bool SetTop(int32_t newTop);                          /* 0x538EE0 (thiscall; ret 4): hides the controls, sets the top, fills them */
-    int32_t FillControl(int32_t line, int32_t ctrl);      /* 0x539100 (thiscall; ret 8): not ported; called through its address */
+    /* 0x539100 (thiscall, two stack arguments: the line and the control index; ret 8): shows the line's text in control ctrl, and
+       the wrapped rest in the controls above it. Returns the control index left (see CLineList.cpp). */
+    int32_t FillControl(int32_t line, int32_t ctrl);
 
     /* the global list the next function uses (the object at 0xA0BB90; the name is a guess) */
     static CLineList &Shared() { return GAME_VAR(CLineList, 0x00A0BB90); }
@@ -64,5 +66,6 @@ bool CC_THISCALL S4R_CLineList_AddLine(game::CLineList *self, const char *text);
 bool CC_THISCALL S4R_CLineList_RemoveLine(game::CLineList *self, int32_t index);
 bool CC_THISCALL S4R_CLineList_SetTop(game::CLineList *self, int32_t newTop);
 void CC_CDECL S4R_CLineList_AddLineShowLast(const char *text);
+int32_t CC_THISCALL S4R_CLineList_FillControl(game::CLineList *self, int32_t line, int32_t ctrl); /* 0x539100 (thiscall, ret 8) */
 
 #endif

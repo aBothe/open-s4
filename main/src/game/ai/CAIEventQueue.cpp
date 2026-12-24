@@ -159,6 +159,14 @@ int32_t CC_THISCALL S4R_CAIEventQueue_Items_Size(const CAIEventQueue::Items *sel
     return size;
 }
 
+/* 0x50DAA0 (thiscall, ret 8; returns first): thunk to CAIEventQueue::Items::EraseRange */
+CAIEventQueue::Item *CC_THISCALL S4R_CAIEventQueue_Items_EraseRange(CAIEventQueue::Items *self, CAIEventQueue::Item *first, const CAIEventQueue::Item *last)
+{
+    CAIEventQueue::Item *const result = self->EraseRange(first, last);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x50A190 (stdcall, ret 8): thunk to CAIEventQueue::DestroyItems */
 void CC_STDCALL S4R_CAIEventQueue_DestroyItems(CAIEventQueue::Item *begin, CAIEventQueue::Item *end)
 {

@@ -1,5 +1,5 @@
-/* game/statistics/CLocalStatisticGraph.cpp - 0x5687D0: the graph of panel dialog 0x4C. The axis lines (0x568700), the LineDDA callback
-   (0x5691F0) and the rescale redraw (0x569260) stay original and are used by address. */
+/* game/statistics/CLocalStatisticGraph.cpp - 0x5687D0: the graph of panel dialog 0x4C. The axis lines (0x568700, DrawAxisMarks) and the
+   rescale redraw (0x569260, RedrawRescaled) are members; the LineDDA callback (0x5691F0) stays original and is used by address. */
 #include "s4.h"
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CStatisticArchive.hpp"
@@ -55,6 +55,56 @@ void CLocalStatisticGraph::SetHeaderTexts()
     gui->SetText(0x4C, 0x5C9, reinterpret_cast<const char *>(0x0062CC10));
 }
 
+/* 0x568700 (cdecl, no arguments; ret 0): the axis marks, drawn with LineDDA (GDI32, IAT 0x5C10F4) through the plotter 0x5691F0 (stdcall,
+ * ret 0xC). The colour is the word of ConvertRgbToHicol (50, 100, 50). Vertical lines: x = 20, 40, ... from y = 0 to (int)179, while
+ * (299 + 1) > x. Horizontal lines: y = 20, 40, ... from x = 0 to (int)299, while y < 179. The entry tests are (299 + 1) > 20 and 20 < 179.
+ * The three constants are integers, so the float compares are exact. */
+void CLocalStatisticGraph::DrawAxisMarks()
+{
+    const uint32_t colour = engine::IGfxEngine::ConvertRgbToHicol(0x32, 0x64, 0x32);
+    const float width  = *reinterpret_cast<const float *>(0x006029F8u); /* 299 */
+    const float height = *reinterpret_cast<const float *>(0x006029FCu); /* 179 */
+    const float unit   = *reinterpret_cast<const float *>(0x005C71E0u); /* 1 */
+    const float origin = *reinterpret_cast<const float *>(0x005F4CC4u); /* 20 */
+    auto lineDDA = reinterpret_cast<int(CC_STDCALL *)(int, int, int, int, void *, uint32_t)>(IAT_PTR(0x005C10F4u));
+    void *const plot = reinterpret_cast<void *>(0x005691F0u);
+    if (width + unit > origin) {
+        int x = 20;
+        do {
+            lineDDA(x, 0, x, static_cast<int32_t>(height), plot, colour);
+            x += 20;
+        } while (width + unit > static_cast<float>(x));
+    }
+    if (origin < height) {
+        int y = 20;
+        do {
+            lineDDA(0, y, static_cast<int32_t>(width), y, plot, colour);
+            y += 20;
+        } while (static_cast<float>(y) < height);
+    }
+}
+
+/* 0x569260 (cdecl, no arguments; ret 0): the rescale redraw. yScale = (179 - 1) / largest is computed on the x87 stack (fld, fsub, fdiv)
+ * and stored as a float (fstp), as the original does; then the text (int)largest goes to control 0x5C4 of dialog 0x4C through the format
+ * 0x65D96C (wsprintfA), and the graph is drawn again (0x5691E0 jumps to Draw). */
+void CLocalStatisticGraph::RedrawRescaled()
+{
+    __asm__ __volatile__("flds %1\n\t"
+                         "fsubs %2\n\t"
+                         "fdivs %3\n\t"
+                         "fstps %0"
+                         : "=m"(Instance().yScale)
+                         : "m"(*reinterpret_cast<const float *>(0x006029FCu)), "m"(*reinterpret_cast<const float *>(0x005C71E0u)),
+                           "m"(Instance().largest)
+                         : "cc", "memory");
+    char buf[0x40];
+    /* ftol (truncation toward zero) of the largest value, which is at least 10 */
+    const int32_t value = static_cast<int32_t>(Instance().largest);
+    ((int(CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1900u))(buf, reinterpret_cast<const char *>(0x0065D96Cu), value);
+    engine::IGuiEngine::Current()->SetText(0x4C, 0x5C4, buf);
+    Instance().Draw();
+}
+
 void CLocalStatisticGraph::Draw()
 {
     constexpr int DIALOG = 0x4C;
@@ -67,7 +117,7 @@ void CLocalStatisticGraph::Draw()
     int32_t seen = 0;
     if (pixels != nullptr) {
         pitch >>= 1;
-        ((void (CC_CDECL *)())0x00568700)(); /* the axis marks */
+        DrawAxisMarks();
         const uint32_t white = engine::IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF);
 
         CStatisticArchive &archive = CStatisticArchive::Instance();
@@ -110,7 +160,7 @@ void CLocalStatisticGraph::Draw()
         largest = static_cast<float>(seen);
         if (seen < 10)
             largest = 10.0f;
-        ((void (CC_CDECL *)())0x00569260)();
+        RedrawRescaled();
     }
 }
 
@@ -131,5 +181,17 @@ void CC_CDECL S4R_CLocalStatisticGraph_SetModeTexts()
 void CC_CDECL S4R_CLocalStatisticGraph_SetHeaderTexts()
 {
     game::statistics::CLocalStatisticGraph::SetHeaderTexts();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CLocalStatisticGraph_DrawAxisMarks()
+{
+    game::statistics::CLocalStatisticGraph::DrawAxisMarks();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_CDECL S4R_CLocalStatisticGraph_RedrawRescaled()
+{
+    game::statistics::CLocalStatisticGraph::RedrawRescaled();
     S4R_NO_TAIL_JUMP();
 }

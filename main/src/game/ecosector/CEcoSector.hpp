@@ -207,6 +207,14 @@ public:
     /* 0x49DD60 (thiscall, one stack argument: the index; ret 4; eax = the byte, zero-extended): the byte at begin + index of v3A8.
        No null check, as in the original. The name is a guess (the reader of the bytes that StoreDwordV3A8 writes). */
     uint8_t ByteV3A8(uint32_t index) const;
+    /* 0x49DB90 (thiscall, no arguments; ret 0; eax = 0 at the ret): the claim counters are zeroed: bytes +0x14, +0x15, +0x16,
+       words +0x18 and +0x1A, bytes +0x1C and +0x1D (the pad +0x17 is kept). Called by the sector manager's InheritSplitSector. */
+    void ClearClaimCounters();
+    /* 0x49A700 (thiscall, no arguments; ret 0; 4 bytes, too short to hook, so no hook entry): field04 goes up by one. Called by the
+       sector manager when a cell joins the sector. The name is a guess from the use. */
+    void IncrementField04();
+    /* 0x49A710 (thiscall, no arguments; ret 0; 4 bytes, no hook entry): field04 goes down by one. Called when a cell leaves. */
+    void DecrementField04();
 
     /* Fields named after their offset have no known meaning; the constructor (CEcoSector_Ctor.cpp) and Save (0x499C30) give the
        widths and the array lengths. */
@@ -321,6 +329,7 @@ void CC_THISCALL S4R_CEcoSector_AddAmountByKey374(game::ecosector::CEcoSector *s
 void CC_THISCALL S4R_CEcoSector_SetByte384(game::ecosector::CEcoSector *self, uint8_t flag); /* 0x49DCF0 */
 void CC_THISCALL S4R_CEcoSector_StoreDwordV3A8(game::ecosector::CEcoSector *self, uint32_t value); /* 0x49DD10 */
 uint32_t CC_THISCALL S4R_CEcoSector_ByteV3A8(game::ecosector::CEcoSector *self, uint32_t index); /* 0x49DD60 (ret 4; zero-extended) */
+uint32_t CC_THISCALL S4R_CEcoSector_ClearClaimCounters(game::ecosector::CEcoSector *self); /* 0x49DB90 (ret 0; eax = 0) */
 void CC_THISCALL S4R_CEcoSector_ProducePile49D980(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49D980 (ret 4) */
 uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSector *self, uint32_t pileId, uint32_t targetId); /* 0x49B780 (ret 8) */
 uint32_t CC_THISCALL S4R_CEcoSector_PushToKindQueue49C6E0(game::ecosector::CEcoSector *self, uint32_t id, uint32_t kind); /* 0x49C6E0 (ret 8) */

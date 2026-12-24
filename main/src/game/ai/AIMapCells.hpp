@@ -34,6 +34,9 @@ bool RingFreeOfFlag4(int32_t x, int32_t y, uint32_t ring);
 /* 0x51E070 (cdecl, three arguments: x, y, ring index; ret 0; al): false when an on-map cell of the ring has flag bit 2 clear; true
    when every on-map cell has it set. The name is a guess from the test. */
 bool RingAllFlag4(int32_t x, int32_t y, uint32_t ring);
+/* 0x51DF30 (cdecl, four arguments: x, y, the ring index and the player; ret 0; al): false when an on-map cell of the ring has an owner other
+   than the player and a terrain kind byte above 8; true otherwise. */
+bool RingNoForeignOwnerOnHighKind(int32_t x, int32_t y, uint32_t ring, uint32_t player);
 /* 0x51DD10 (cdecl, three stack arguments: player, x, y; ret 0; the result is eax: -1, 0 or 1; the name is a guess, the
    meaning is what the callers test: 0 is the cell owned by the player, 1 a player's cell found nearby, the caller
    accepts >= 0). The cell index is y * W + x with W at 0x6829A8. */
@@ -62,6 +65,7 @@ int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int3
 uint8_t CC_CDECL S4R_AIMapCell_RingFindsRecordLow_508C90(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range); /* 0x508C90 (cdecl, four arguments, ret 0) */
 uint8_t CC_CDECL S4R_AIMapCell_RingFreeOfFlag4_51DFE0(int32_t x, int32_t y, uint32_t ring); /* 0x51DFE0 (cdecl, three arguments, ret 0; al) */
 uint8_t CC_CDECL S4R_AIMapCell_RingAllFlag4_51E070(int32_t x, int32_t y, uint32_t ring); /* 0x51E070 (cdecl, three arguments, ret 0; al) */
+uint8_t CC_CDECL S4R_AIMapCell_NoForeignOwnerOnHighKind_51DF30(int32_t x, int32_t y, uint32_t ring, uint32_t player); /* 0x51DF30 (cdecl, four arguments, ret 0; al) */
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D150 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D180 (cdecl, four arguments) */

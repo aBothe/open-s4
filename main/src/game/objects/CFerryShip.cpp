@@ -840,8 +840,7 @@ namespace game::simulation {
 CFerryShip *CFerryShip::Construct(int32_t id, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6,
                                   uint32_t runSlot47Flag)
 {
-    ((void *(CC_THISCALL *)(void *, int32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))0x00467400u)(
-        this, id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
+    CShip::Construct(id, arg2, arg3, arg4, arg5, arg6, runSlot47Flag);
     searchIndexA8 = 10;
     limitAC = 50;
     entries.alloc = static_cast<uint8_t>(runSlot47Flag);
