@@ -240,6 +240,19 @@ void CGuiEventHandler::SetMenuFonts(uint32_t control, uint8_t large)
     }
 }
 
+/* 0x56D5F0 (cdecl, two stack arguments: the control and the flag byte; ret 0; no result): the font template of the control on the menu
+   dialog. Template 13 when the flag is set; otherwise 11 for control 0x6AF and 14 for the other controls. Names are guesses. */
+void CGuiEventHandler::SetMenuControlFont(int32_t control, uint8_t flag)
+{
+    const int32_t font = flag != 0 ? 13 : (control == 0x6AF ? 11 : 14);
+    Gui().SetFontTemplate(MenuDialog(), control, font);
+}
+
+void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag)
+{
+    CGuiEventHandler::SetMenuControlFont(control, flag);
+}
+
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3()
 {
     return CGuiEventHandler::ShowMenuRows3();

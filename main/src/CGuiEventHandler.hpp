@@ -83,6 +83,9 @@ public:
      * of the menu dialog. The font is 10 for a set flag, else 9. A control gets it when its font (0xA18284, 0xA18294, 0xA182A4 or 0xA182B4
      * by index) equals the font of the given control (0 when the control is outside 0x3BE..0x3C1). */
     static void SetMenuFonts(uint32_t control, uint8_t large);
+    /* 0x56D5F0 (cdecl, two stack arguments; ret 0): SetFontTemplate of the control on the menu dialog: 13 when the flag byte is set,
+       else 11 (control 0x6AF) or 14 */
+    static void SetMenuControlFont(int32_t control, uint8_t flag);
     /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
     static void UpdateWaitText(uint32_t tick);
     /* 0x562920 (cdecl, one stack argument: the message; ret 0; no caller reads eax): the menu handler of messages 0x264..0x27A */
@@ -149,5 +152,6 @@ bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);               
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3();                                                            /* 0x562AD0 */
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4();                                                            /* 0x562B90 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
+void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag);                          /* 0x56D5F0 */
 
 #endif

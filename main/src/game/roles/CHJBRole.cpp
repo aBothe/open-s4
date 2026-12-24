@@ -17,6 +17,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/Landscape.hpp"
+#include "game/map/SpiralSearch.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/astar/RangeTally.hpp"
 #include "game/AlertSlots.hpp"
@@ -288,8 +289,8 @@ int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
 /* 0x44EBD0 (thiscall, three stack arguments: the settler, fx, fy; ret 0xC; returns eax). The object (ecx) is not used, so the
    member is static. The steps, as the original:
    1. The logic's sender gets slot 4 with (0x2A, fx, fy).
-   2. The spiral search 0x51E280 (thiscall; the context below; one stack argument: the out pointer of the found object), not
-      rebuilt, runs. When it returns a false low byte, its eax is the result.
+   2. The spiral search 0x51E280 (thiscall; the context below; one stack argument: the out pointer of the found object),
+      rebuilt as game::map::SpiralSearch::Step, runs. When it returns a false low byte, its eax is the result.
    3. Loop, at most six times: the seed is stepped; amount = ((seed >> 16) & 7) + 12. When the found object's owner is the
       dword at 0x7D2080, AlertSlots::Add (0x7792F8, rebuilt) takes its position. Slot 8 of the found object runs with amount.
       The sender gets slot 4 with (0x38, found x, found y); the sixth result is returned. Otherwise 0x51E280 runs again: a
@@ -299,32 +300,15 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
 {
     SendToLogic(0x2Au, static_cast<uint32_t>(fx), static_cast<uint32_t>(fy));
 
-    struct SpiralSearch {
-        uint32_t index;  /* +0 */
-        int32_t x;       /* +4 */
-        int32_t y;       /* +8 */
-        uint32_t count;  /* +0xC: the word at 0x66E5D6 */
-        int32_t foundX;  /* +0x10: out, the found position */
-        int32_t foundY;  /* +0x14: out */
-        uint32_t mask;   /* +0x18: the dword of 0x807724 at the settler's owner */
-        uint32_t limit;  /* +0x1C: 0xFC (meaning not known) */
-    };
-    static_assert(sizeof(SpiralSearch) == 0x20, "SpiralSearch");
-    using SearchFn = uint32_t (CC_THISCALL *)(SpiralSearch *, game::simulation::ObjectBase **);
-
     const uint32_t owner = settler->Player();
-    SpiralSearch ctx{};
-    ctx.index = 0;
-    ctx.x = fx;
-    ctx.y = fy;
-    ctx.count = CHJBRole::SearchCount();
+    game::map::SpiralSearch ctx{};
+    ctx.Init(fx, fy, 6u); /* kind 6: count = SearchCount() (0x66E5D6) */
     ctx.mask = reinterpret_cast<const uint32_t *>(0x00807724u)[owner];
     ctx.limit = 0xFCu;
 
     game::simulation::ObjectBase *found = nullptr;
-    uint32_t result = reinterpret_cast<SearchFn>(0x0051E280u)(&ctx, &found);
-    if (static_cast<uint8_t>(result) == 0)
-        return result;
+    if (!ctx.Step(&found))
+        return 0; /* the original returns the search's eax here (al = 0, upper bits not reproduced: GUESS, not verified) */
 
     uint32_t visits = 0;
     for (;;) {
@@ -340,9 +324,8 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
         ++visits;
         if (visits >= 6)
             return sent;
-        result = reinterpret_cast<SearchFn>(0x0051E280u)(&ctx, &found);
-        if (static_cast<uint8_t>(result) == 0)
-            return result;
+        if (!ctx.Step(&found))
+            return 0;
     }
 }
 

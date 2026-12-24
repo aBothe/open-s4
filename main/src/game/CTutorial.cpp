@@ -236,3 +236,90 @@ void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index)
     CTutorial::ClearFlag(index);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace {
+
+/* the control bit table (0x007B3FA8, 0x5D dwords) that Init sets to ones */
+constexpr uintptr_t kCtrlBitTable = 0x007B3FA8;
+constexpr uint32_t kCtrlBitWords = 0x5D;
+/* the GUI dialog that the tutorial ignores (0x24) */
+constexpr int kTutorialDialog = 0x24;
+/* the two control status callbacks that Init sets: the original code at 0x004BBEB0 and 0x004BBF10 (passed by address) */
+constexpr uintptr_t kCtrlStatusCallbackA = 0x004BBEB0;
+constexpr uintptr_t kCtrlStatusCallbackB = 0x004BBF10;
+/* the first argument of the sender's slot 10 (0x39) */
+constexpr uint32_t kSenderHandleKind = 0x39;
+
+} // namespace
+
+/* the event sender: the object at +0x24 of the event manager, whose pointer is the global at 0x00A32A28 (the same offset as
+   CVehicle.cpp and CManakopter.cpp use) */
+void *CTutorial::EventSender()
+{
+    const uint32_t manager = GAME_VAR(uint32_t, 0x00A32A28);
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(GAME_VAR(uint32_t, manager + 0x24)));
+}
+
+/* 0x004BBE30 (thiscall, no arguments; ret 0; returns eax = 0): the order of the original. The GUI object (0xA32A0C) gets
+   SetDlgToIgnore(0x24, true) twice, with the status callback 0x4BBEB0 set in between; the event engine (0xA32A10) registers the
+   global object between ResetGuiSize and the second ignore call, and the second callback is 0x4BBF10. The original clears eax
+   (xor) before its last stores, so eax is zero at the ret, and the port returns 0. */
+int32_t CTutorial::Init()
+{
+    uint32_t *const bits = reinterpret_cast<uint32_t *>(kCtrlBitTable);
+    for (uint32_t k = 0; k < kCtrlBitWords; ++k)
+        bits[k] = 0xFFFFFFFFu;
+    engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(kCtrlStatusCallbackA));
+    ResetGuiSize();
+    engine::IEventEngine::Current()->RegisterHandle(reinterpret_cast<void *>(static_cast<uintptr_t>(kInstance)));
+    engine::IGuiEngine::Current()->SetDlgToIgnore(kTutorialDialog, true);
+    engine::IGuiEngine::Current()->SetCtrlStatusCallback(reinterpret_cast<void *>(kCtrlStatusCallbackB));
+    ClearStateTables();
+    unknown04 = 0;
+    handle = 0;
+    return 0;
+}
+
+/* 0x004BC880 (thiscall, two stack arguments; ret 8): when handle is not zero, the sender's slot 9 gets it. Then the sender (loaded
+   again, as the original does) gets slot 10 with (0x39, first, second); its result is the new handle. The callees pop their own
+   arguments (ret 4 and ret 0xC), so the port's thiscall types match the original's stack. */
+void CTutorial::SetHandle(int32_t first, int32_t second)
+{
+    if (handle != 0) {
+        void *const released = EventSender();
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(released, 9))(released, handle);
+    }
+    void *const sender = EventSender();
+    handle = ((uint32_t (CC_THISCALL *)(void *, uint32_t, int32_t, int32_t))VFUNC(sender, 10))(sender, kSenderHandleKind, first, second);
+}
+
+/* 0x004BC8C0 (thiscall, no arguments; ret 0): when handle is not zero, the sender's slot 9 gets it and handle is cleared. The eax
+   left by the slot call is not a value of the original's own, so void. */
+void CTutorial::ReleaseHandle()
+{
+    if (handle == 0)
+        return;
+    void *const sender = EventSender();
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(sender, 9))(sender, handle);
+    handle = 0;
+}
+
+int32_t CC_THISCALL S4R_CTutorial_Init(CTutorial *self)
+{
+    const int32_t result = self->Init();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+void CC_THISCALL S4R_CTutorial_SetHandle(CTutorial *self, int32_t first, int32_t second)
+{
+    self->SetHandle(first, second);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self)
+{
+    self->ReleaseHandle();
+    S4R_NO_TAIL_JUMP();
+}

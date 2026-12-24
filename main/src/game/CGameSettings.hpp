@@ -137,6 +137,12 @@ public:
      * equals the argument is taken: m_1a0 of it is 1, m_254 goes down by one, m_1ac is 6, m_playerType is 1 and m_isFreeSlot is 1.
      * The slot is the given one, or, when it is -1, the first slot below m_playerCount with that address. Names are guesses. */
     static bool ClaimSlot(int32_t address, int32_t slot);
+    /* 0x57B330 (stdcall, one stack argument (the address); ret 4; eax = the first slot i below 8 whose address (m_address) equals the
+     * argument, 0 when none). Names are guesses. */
+    static int32_t FindAddressSlot(int32_t address);
+    /* 0x57BC20 (stdcall, one stack argument (the slot); ret 4; al = 1 when no other slot below m_playerCount has the same m_slot value
+     * (+0x134) as the slot and a clear m_1a0 byte; 0 otherwise). Names are guesses. */
+    static bool SlotTeamIsUnique(int32_t slot);
 };
 }
 static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
@@ -166,6 +172,8 @@ game::CGameSettings *CC_CDECL S4R_CGameSettings_DecrementTeamsAbove(int32_t team
 int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *marks); /* 0x4E5510 */
 bool        CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot);     /* 0x57D020 (ret 0) */
 bool        CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n);                    /* 0x4D0EB0 (stdcall; ret 4) */
+int32_t     CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address);            /* 0x57B330 (stdcall; ret 4) */
+bool        CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot);              /* 0x57BC20 (stdcall; ret 4) */
 }
 
 #endif

@@ -6,6 +6,7 @@
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/CGameType.hpp"
 #include "resources/CTextManager.hpp"
 #include "Win32Imports.h"
 
@@ -32,6 +33,18 @@ void CC_CDECL S4R_RefreshExchangeTexts(void)
     const int textId = ExchangeMode() == 1 ? 0x9F6 : 0x7B3;
     gui->SetText(0x2B, 0x706, texts->GetText(textId));
     gui->SetText(0x2B, 0x704, texts->GetText(0x58D));
+}
+
+/* 0x567490 (see the header): the flag 0xA30CB0 is cleared first, as the original does before its test. */
+void CC_CDECL S4R_RefreshDialog1D(void)
+{
+    GAME_VAR(int, 0x00A30CB0) = 0;
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
+    if (game::CGameType::Current()->IsType3())
+        gui->SetControlVisibility(0x1D, 0x4DA, false);
+    gui->SelectControl(0x1D, 0x4D8, true);
 }
 
 /* 0x530CC0 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */

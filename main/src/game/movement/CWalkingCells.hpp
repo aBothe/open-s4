@@ -24,6 +24,8 @@ public:
     static bool HasOtherGroupNear(int x, int y, int radius, int group);
     /* 0x51BDD0 (cdecl, no arguments; ret 0; eax = 0): clears the 0x4A40 dwords from 0x81FEA4 and sets the dword at 0x8327A4 to 1 */
     static uint32_t Reset();
+    /* 0x51BDF0 (cdecl, no arguments; plain ret): clears the dword at 0x8327A4, the flag that Reset sets to 1 */
+    static void ClearResetFlag();
 };
 
 }
@@ -33,5 +35,6 @@ void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta);
 bool CC_CDECL S4R_CWalkingCells_HasOtherGroupNear(int x, int y, int radius, int group);
 
 uint32_t CC_CDECL S4R_CWalkingCells_Reset(); /* 0x51BDD0 (cdecl; ret 0; eax = 0) */
+void CC_CDECL S4R_CWalkingCells_ClearResetFlag(); /* 0x51BDF0 (cdecl; plain ret) */
 
 #endif

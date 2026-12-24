@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 
 namespace game::ecosector {
@@ -20,6 +21,8 @@ namespace {
    they describe what the listing of 0x56CBB0 does with the values. */
 constexpr int kTransportDialog  = 0x19;
 constexpr int kTransportButtons = 0x2A;
+/* the words of the index table (0xA30DA0) that ResetTransportButtonIndices sets to -1 (the listing's count of rep stosd) */
+constexpr int kLastIndexResetCount = 0x22;
 
 /* one record of the 20-byte table at 0x602CA4 (the index is the value in 0x7944D8) */
 struct TransportButtonRecord {
@@ -65,6 +68,17 @@ void CEcoSector::RefreshTransportButtons()
                 engine::IGuiEngine::Current()->SelectControl(kTransportDialog, ButtonControl(i), true);
         }
     }
+    ButtonsBusy() = 0;
+}
+
+/* 0x56CCA0 (cdecl, no arguments; ret 0; see the header): the listing fills 0x22 dwords (34 of the 42 buttons) with -1 and clears the
+   busy flag. The count is the listing's literal, kept as it is. */
+void CEcoSector::ResetTransportButtonIndices()
+{
+    if (resources::CTextManager::Current() == nullptr)
+        return;
+    for (int i = 0; i < kLastIndexResetCount; ++i)
+        ButtonLastIndex(i) = -1;
     ButtonsBusy() = 0;
 }
 
@@ -137,5 +151,12 @@ void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(CEcoSector *self, game::
 void CC_CDECL S4R_CEcoSector_RefreshTransportButtons()
 {
     CEcoSector::RefreshTransportButtons();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x56CCA0 (cdecl, no arguments; ret 0): the hook of CEcoSector::ResetTransportButtonIndices */
+void CC_CDECL S4R_CEcoSector_ResetTransportButtonIndices()
+{
+    CEcoSector::ResetTransportButtonIndices();
     S4R_NO_TAIL_JUMP();
 }

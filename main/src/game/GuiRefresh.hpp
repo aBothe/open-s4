@@ -13,6 +13,10 @@ void CC_CDECL S4R_RefreshExchangeTexts(void);
    control 0x41 selected when the global 0x7B874C is not 0, else control 0x40 */
 void CC_CDECL S4R_RefreshDialog0Texts(void);
 
+/* 0x567490 (cdecl, no arguments; ret 0): clears the global 0xA30CB0 (not named); then nothing when the text manager does not exist
+   (0xA32A3C). Otherwise control 0x4DA of dialog 0x1D is hidden when CGameType::IsType3, and control 0x4D8 is selected */
+void CC_CDECL S4R_RefreshDialog1D(void);
+
 /* 0x533530 (cdecl, no arguments; ret 0): texts 0x7CF, 0x814 and 0x836 on dialog 2 (controls 0x907, 0x8E4, 0x8E2), the literal 0x660AA4 on
    control 0x8E3, and the edit properties of controls 0x908 (0x20, 4) and 0x909 (0x20, 0xC) */
 void CC_CDECL S4R_RefreshDialog2Edits(void);

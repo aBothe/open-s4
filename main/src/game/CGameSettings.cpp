@@ -974,3 +974,42 @@ bool CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x57B330 (see the header): the scan of the eight address slots (m_address) in order; the index of the first match, else 0. */
+int32_t CGameSettings::FindAddressSlot(int32_t address)
+{
+    const CGameSettings *const g = Current();
+    for (int32_t i = 0; i < 8; ++i) {
+        if (g->m_address[i] == address)
+            return i;
+    }
+    return 0;
+}
+
+int32_t CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address)
+{
+    const int32_t r = CGameSettings::FindAddressSlot(address);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x57BC20 (see the header): the team slots (m_slot, +0x134) are compared; the slot itself is skipped. A clear m_1a0 byte of the other
+ * slot makes it false. The original reads the global settings without a null check, as this does. */
+bool CGameSettings::SlotTeamIsUnique(int32_t slot)
+{
+    const CGameSettings *const g = Current();
+    for (int32_t i = 0; i < g->m_playerCount; ++i) {
+        if (i == slot)
+            continue;
+        if (g->m_slot[i] == g->m_slot[slot] && g->m_1a0[i] == 0)
+            return false;
+    }
+    return true;
+}
+
+bool CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot)
+{
+    const bool r = CGameSettings::SlotTeamIsUnique(slot);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}

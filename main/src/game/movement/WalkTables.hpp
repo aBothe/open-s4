@@ -47,8 +47,27 @@ struct WalkTables {
 
     /* 0x820324 (shorts): nine shorts per cell */
     static int16_t *CellShorts() { return reinterpret_cast<int16_t *>(0x00820324); }
+
+    /* 0x9F8CAC (dword): set to 1 by Initialize (the end of 0x525CE0), cleared by ReleaseCellReset. The original has no
+       name; it is the dword just behind the id table 0x9B8CAC (0x10000 dwords). Nonzero means the cell influence
+       table (CWalkingCells::Reset) has to be released first. */
+    static uint32_t &CellResetPending() { return GAME_VAR(uint32_t, 0x009F8CACu); }
+
+    /* 0x525D80 (cdecl, no arguments; plain ret): when a cell reset is pending, clears the cell influence flag
+       (CWalkingCells::ClearResetFlag, 0x51BDF0) and the pending dword. */
+    static void ReleaseCellReset();
+
+    /* 0x525CE0 (cdecl, no arguments; plain ret): releases a pending cell reset, zeroes the table at 0x9A4190 (0x5280
+       dwords) and the type table 0x9B8B90 (0x46 dwords), sets the id table 0x9B8CAC (0x10000 dwords) to -1, zeroes the
+       6 dwords at 0x9A4174, fills 0x9B8B90 from the pair list at 0x5F95D0 and 0x9A4174 from the pair list at 0x5F96C0
+       (each record: key, value; a negative key ends the list), runs CWalkingCells::Reset and sets the pending dword to 1. */
+    static void Initialize();
 };
 
 } /* namespace game::movement */
+
+/* hook thunks of WalkTables.cpp */
+void CC_CDECL S4R_WalkTables_ReleaseCellReset(); /* 0x525D80 */
+void CC_CDECL S4R_WalkTables_Initialize();       /* 0x525CE0 */
 
 #endif

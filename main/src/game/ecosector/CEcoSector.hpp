@@ -90,6 +90,9 @@ public:
        button tables at 0x6618F4, 0x7944D4, 0x7944D8, 0x602CA4 and 0xA30DA0. The eax left at the ret is not reproduced (the callers are
        dispatch stubs that return it, see CEcoSector_Priority.cpp). */
     static void RefreshTransportButtons();
+    /* 0x56CCA0 (cdecl, no arguments; ret 0): when the text manager exists (0xA32A3C), the first 34 words of the button index table
+       (0xA30DA0) are set to -1 and the busy flag (0xA30D9C) is cleared. The table has 42 buttons: the rest keep their values (kept). */
+    static void ResetTransportButtonIndices();
     /* 0x49E210 (thiscall on the v198 vector itself, ecx = sector + 0x198, hence static; no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     static void ReleaseV198Entries(EcoVector &entries);
@@ -316,6 +319,7 @@ void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector
 void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
 void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::GoodKind good, int change);
 void CC_CDECL S4R_CEcoSector_RefreshTransportButtons(); /* 0x56CBB0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
+void CC_CDECL S4R_CEcoSector_ResetTransportButtonIndices(); /* 0x56CCA0 (cdecl, ret 0; CEcoSector_Priority.cpp) */
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 void CC_THISCALL S4R_CEcoSector_CleanUpBuildingNeed49C8A0(game::ecosector::CEcoSector *self, uint32_t id); /* 0x49C8A0 (ret 4; CEcoSector_BuildingNeed.cpp) */
 void CC_THISCALL S4R_CEcoSector_StepEachSlot(game::ecosector::CEcoSector *self); /* 0x49DAE0 */

@@ -99,3 +99,15 @@ uint32_t CC_CDECL S4R_CWalkingCells_Reset()
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x51BDF0 (cdecl, no arguments; plain ret): the flag of 0x8327A4 is cleared (Reset sets it to 1) */
+void game::movement::CWalkingCells::ClearResetFlag()
+{
+    GAME_VAR(uint32_t, 0x008327A4u) = 0;
+}
+
+void CC_CDECL S4R_CWalkingCells_ClearResetFlag()
+{
+    game::movement::CWalkingCells::ClearResetFlag();
+    S4R_NO_TAIL_JUMP();
+}

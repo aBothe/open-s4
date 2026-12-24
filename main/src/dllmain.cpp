@@ -17,6 +17,9 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/movement/WalkTables.hpp"
+#include "game/script/ScriptPlayerNatives.hpp"
+#include "game/map/SpiralSearch.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/ai/CFlaggedKindCursor.hpp"
 #include "game/ai/sectors/AssignPicker.hpp"
@@ -6321,6 +6324,22 @@ static const hooks::Hook kHooks[] = {
     {0x00437D40, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_Landscape_DecoCellWithDrawOr40, "game::map::Landscape::DecoCellWithDrawOr40 (0x437D40; cdecl; three arguments; ret 0)"},
     {0x004385C0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_TakeLevelCell, "game::map::Landscape::TakeLevelCell (0x4385C0; cdecl; two arguments; ret 0)"},
     {0x0046C6B0, {0x8B, 0x01, 0x8B, 0x51, 0x04}, (void *)S4R_CFlaggedKindCursor_NextFlagged, "game::ai::CFlaggedKindCursor::NextFlagged (0x46C6B0; thiscall; ret 0)"},
+    {0x0046A8C0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_SpiralSearch_Construct, "game::map::SpiralSearch::Init (0x46A8C0)"},
+    {0x0051E280, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_SpiralSearch_Step, "game::map::SpiralSearch::Step (0x51E280)"},
+    {0x00482290, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaPfs, "game::script::LuaPfs (0x482290)"},
+    {0x00482300, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaActivateAI, "game::script::LuaActivateAI (0x482300)"},
+    {0x004BBE30, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CTutorial_Init, "CTutorial::Init (0x4BBE30; thiscall; ret 0; returns 0)"},
+    {0x004BC880, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CTutorial_SetHandle, "CTutorial::SetHandle (0x4BC880; thiscall; ret 8)"},
+    {0x004BC8C0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CTutorial_ReleaseHandle, "CTutorial::ReleaseHandle (0x4BC8C0; thiscall; ret 0)"},
+    {0x0051E360, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_SpiralSearch_CellObjectId, "game::map::SpiralSearch::CellObjectId (0x51E360; cdecl; one stack argument; plain ret)"},
+    {0x0051BDF0, {0xC7, 0x05, 0xA4, 0x27, 0x83}, (void *)S4R_CWalkingCells_ClearResetFlag, "game::movement::CWalkingCells::ClearResetFlag (0x51BDF0; cdecl; no arguments; plain ret)"},
+    {0x00525D80, {0xA1, 0xAC, 0x8C, 0x9F, 0x00}, (void *)S4R_WalkTables_ReleaseCellReset, "game::movement::WalkTables::ReleaseCellReset (0x525D80; cdecl; no arguments; plain ret)"},
+    {0x00525CE0, {0x57, 0xE8, 0x9A, 0x00, 0x00}, (void *)S4R_WalkTables_Initialize, "game::movement::WalkTables::Initialize (0x525CE0; cdecl; no arguments; plain ret)"},
+    {0x00567490, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog1D, "game GUI refresh dialog 0x1D (0x567490; cdecl; ret 0; free function, guess owner)"},
+    {0x0056CCA0, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoSector_ResetTransportButtonIndices, "CEcoSector::ResetTransportButtonIndices (0x56CCA0; cdecl; ret 0)"},
+    {0x0056D5F0, {0x8A, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CGuiEventHandler_SetMenuControlFont, "CGuiEventHandler::SetMenuControlFont (0x56D5F0; cdecl; ret 0)"},
+    {0x0057B330, {0x8B, 0x0D, 0xC0, 0x65, 0x7B}, (void *)S4R_CGameSettings_FindAddressSlot, "game::CGameSettings::FindAddressSlot (0x57B330; stdcall; ret 4; names guess)"},
+    {0x0057BC20, {0x8B, 0x0D, 0xC0, 0x65, 0x7B}, (void *)S4R_CGameSettings_SlotTeamIsUnique, "game::CGameSettings::SlotTeamIsUnique (0x57BC20; stdcall; ret 4; names guess)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -33,8 +33,12 @@ public:
     /* +0x00: the vtable pointer (kVtable) */
     uint32_t vtable;
 
-    /* +0x04: cleared by Teardown; no other use is known */
+    /* +0x04: cleared by Teardown and Init; no other use is known */
     uint32_t unknown04;
+
+    /* +0x08: the handle that the event sender returned for SetHandle (the sender's slot 10); released by ReleaseHandle
+       (slot 9); zero when nothing is held. The name is a guess from the two functions. */
+    uint32_t handle;
 
     /* the event record that the second argument of HandleEvent points to (only the fields the slot reads) */
     struct Message {
@@ -76,15 +80,33 @@ public:
        (2955 bits, 0x5D dwords), when index < 0xB8B. The eax left at the ret is not a value of the original's own, so void. */
     static void ClearFlag(uint32_t index);
 
+    /* 0x004BBE30 (thiscall, no arguments; ret 0; returns eax = 0): the tutorial's start. Fills the control bit table
+       (0x7B3FA8, 0x5D dwords) with ones, sets the GUI's dialog 0x24 to be ignored, sets the two control status callbacks
+       (0x4BBEB0, then 0x4BBF10 after the second ignore call), resizes the GUI, registers the global object as an event handle,
+       clears the state tables and the +0x04 and +0x08 fields. */
+    int32_t Init();
+
+    /* 0x004BC880 (thiscall, two stack arguments; ret 8): releases the held handle when there is one (ReleaseHandle's slot 9
+       call), then stores the sender's slot 10 result (0x39, first, second) in handle. */
+    void SetHandle(int32_t first, int32_t second);
+
+    /* 0x004BC8C0 (thiscall, no arguments; ret 0): when handle is not zero, the sender's slot 9 gets it and handle is cleared. */
+    void ReleaseHandle();
+
 private:
 
     /* the int at +offset of the script manager object (0x7792A0), read at each use */
     static int32_t ManagerInt(uint32_t offset);
 
+    /* the event sender (the object at +0x24 of the event manager whose pointer is the global at 0xA32A28); its slots 9 and 10
+       take the handle. The same offset is used by CVehicle.cpp and CManakopter.cpp. */
+    static void *EventSender();
+
 };
 
 static_assert(sizeof(CTutorial::Message) == 0x10, "CTutorial::Message is four dwords");
 static_assert(offsetof(CTutorial, unknown04) == 0x04, "CTutorial::unknown04");
+static_assert(offsetof(CTutorial, handle) == 0x08, "CTutorial::handle");
 
 
 
@@ -110,6 +132,15 @@ void CC_CDECL S4R_CTutorial_SetFlag22(uint32_t index);
 
 /* hook thunk of CTutorial::ClearFlag (0x004BC800 and 0x004BC840, stdcall, ret 4) */
 void CC_STDCALL S4R_CTutorial_ClearFlag(uint32_t index);
+
+/* hook thunk of CTutorial::Init (0x004BBE30, thiscall, ret 0; returns 0) */
+int32_t CC_THISCALL S4R_CTutorial_Init(CTutorial *self);
+
+/* hook thunk of CTutorial::SetHandle (0x004BC880, thiscall, ret 8) */
+void CC_THISCALL S4R_CTutorial_SetHandle(CTutorial *self, int32_t first, int32_t second);
+
+/* hook thunk of CTutorial::ReleaseHandle (0x004BC8C0, thiscall, ret 0) */
+void CC_THISCALL S4R_CTutorial_ReleaseHandle(CTutorial *self);
 
 
 
