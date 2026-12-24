@@ -173,6 +173,51 @@ void EcoVector::ReleaseStorage()
     capacity = 0;
 }
 
+/* 0x49E100 (thiscall, one argument; ret 4): the kind byte is copied, begin, end and capacity are zeroed; returns this. */
+EcoVector *EcoVector::InitFromTag(const uint8_t *tag)
+{
+    this->tag = *tag;
+    begin = 0;
+    end = 0;
+    capacity = 0;
+    return this;
+}
+
+/* 0x49E720 (stdcall, ret 8): ReleaseStorage of each element of [first, last) (the original deletes begin and zeroes the three words). */
+void EcoVector::ReleaseRange(uint32_t first, uint32_t last)
+{
+    for (uintptr_t s = first; s != last; s += 0x10)
+        reinterpret_cast<EcoVector *>(s)->ReleaseStorage();
+}
+
+/* 0x49FB90 (cdecl, two arguments dst, src; plain ret): the copy-assign of one EcoVector (kept as the original; it has an EH frame). */
+inline void CopyAssignVector(uint32_t dst, uint32_t src)
+{
+    ((void(CC_CDECL *)(uint32_t, uint32_t))0x0049FB90)(dst, src);
+}
+
+/* 0x49E860 (stdcall, ret 0xC): the copy-assign of each element of [first, last) to dst, 16 bytes apart. */
+uint32_t EcoVector::CopyRange(uint32_t first, uint32_t last, uint32_t dst)
+{
+    uint32_t d = dst;
+    if (first == last)
+        return d;
+    for (uint32_t s = first; s != last; s += 0x10, d += 0x10)
+        CopyAssignVector(d, s);
+    return d;
+}
+
+/* 0x49E790 (stdcall, ret 0xC): the deque copy constructor of each 0x30-byte record of [first, last), 48 bytes apart. */
+uint32_t EcoVector::CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst)
+{
+    uint32_t d = dst;
+    if (first == last)
+        return d;
+    for (uint32_t s = first; s != last; s += 0x30, d += 0x30)
+        CopyConstructQueue(d, s);
+    return d;
+}
+
 /* 0x423AF0 (stdcall, ret 0xC; no this): the dword copy of [first, last) to out. A null out is not written, the cursor advances. */
 uint32_t EcoVector::CopyDwords(uint32_t first, uint32_t last, uint32_t out)
 {
@@ -258,6 +303,37 @@ void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *s
 int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self)
 {
     int32_t r = self->Count8();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x49E100 (thiscall, ret 4): the hook of EcoVector::InitFromTag */
+game::ecosector::EcoVector *CC_THISCALL S4R_EcoVector_InitFromTag(game::ecosector::EcoVector *self, const uint8_t *tag)
+{
+    game::ecosector::EcoVector *r = self->InitFromTag(tag);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x49E720 (stdcall, ret 8): the hook of EcoVector::ReleaseRange */
+void CC_STDCALL S4R_EcoVector_ReleaseRange(uint32_t first, uint32_t last)
+{
+    game::ecosector::EcoVector::ReleaseRange(first, last);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x49E860 (stdcall, ret 0xC): the hook of EcoVector::CopyRange */
+uint32_t CC_STDCALL S4R_EcoVector_CopyRange(uint32_t first, uint32_t last, uint32_t dst)
+{
+    const uint32_t r = game::ecosector::EcoVector::CopyRange(first, last, dst);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x49E790 (stdcall, ret 0xC): the hook of EcoVector::CopyQueueRange */
+uint32_t CC_STDCALL S4R_EcoVector_CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst)
+{
+    const uint32_t r = game::ecosector::EcoVector::CopyQueueRange(first, last, dst);
     S4R_NO_TAIL_JUMP();
     return r;
 }

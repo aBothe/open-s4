@@ -60,11 +60,25 @@ struct CSupplyPriorityVar : config::CConfigVar {
     static CSupplyPriorityVar *InitCoalToolsmith();       /* 0x48B480 */
     static CSupplyPriorityVar *InitCoalIronmelt();        /* 0x48B4F0 */
     static CSupplyPriorityVar *InitCoalGoldmelt();        /* 0x48B560 */
+    /* 0x48B5D0, 0x48B640, 0x48B6B0 (cdecl, no arguments; plain ret; eax is the object): the same shape, all six ints 0 */
+    static CSupplyPriorityVar *InitCoalAmmomakerhut();    /* 0x48B5D0 */
+    static CSupplyPriorityVar *InitIronbarWeaponsmith();  /* 0x48B640 */
+    static CSupplyPriorityVar *InitIronbarToolsmith();    /* 0x48B6B0 */
 
     /* 0x48BEF0 .. 0x48C2E0 (cdecl, no arguments; plain ret; eax is the atexit result): the static initializer wrappers of the
        meat and fish variables. Each calls its Init (the wrapper + 0x10) and registers the destructor (the wrapper + 0x50) with
-       atexit (0x5B0204); the wrapper's own address is the one of the original. */
+       atexit (0x5B0204); the wrapper's own address is the one of the original. The coal, ironbar and log wrappers of
+       0x48B470 .. 0x48B940 have the same shape and are registered the same way. */
     static int RegisterAtExit(CSupplyPriorityVar *(*init)(), uint32_t destructor);
+    static int RegisterCoalToolsmith();      /* 0x48B470 */
+    static int RegisterCoalIronmelt();       /* 0x48B4E0 */
+    static int RegisterCoalGoldmelt();       /* 0x48B550 */
+    static int RegisterIronbarShipyard();    /* 0x48B710 */
+    static int RegisterIronbarVehiclehall(); /* 0x48B780 */
+    static int RegisterLogAmmomakerhut();    /* 0x48B7F0 */
+    static int RegisterLogCharcoalmaker();   /* 0x48B860 */
+    static int RegisterLogSawmill();         /* 0x48B8D0 */
+    static int RegisterGrainAnimalranch();   /* 0x48B940 */
     static int RegisterMeatCoalmine();    /* 0x48BEF0 */
     static int RegisterMeatGoldmine();    /* 0x48BF60 */
     static int RegisterMeatIronmine();    /* 0x48BFD0 */
@@ -119,6 +133,18 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalToolsmith();       /* 0x48B480 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalIronmelt();        /* 0x48B4F0 */
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt();        /* 0x48B560 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalAmmomakerhut();    /* 0x48B5D0 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarWeaponsmith();  /* 0x48B640 */
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarToolsmith();    /* 0x48B6B0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalToolsmith();      /* 0x48B470 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalIronmelt();       /* 0x48B4E0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalGoldmelt();       /* 0x48B550 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarShipyard();    /* 0x48B710 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarVehiclehall(); /* 0x48B780 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogAmmomakerhut();    /* 0x48B7F0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogCharcoalmaker();   /* 0x48B860 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogSawmill();         /* 0x48B8D0 */
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterGrainAnimalranch();   /* 0x48B940 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatCoalmine();   /* 0x48BEF0 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatGoldmine();   /* 0x48BF60 */
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterMeatIronmine();   /* 0x48BFD0 */

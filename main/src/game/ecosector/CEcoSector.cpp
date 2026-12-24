@@ -407,6 +407,28 @@ void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x49AAA0 (thiscall, ret 4): PopV198Word, the last word of the index-th record of v198 (see CEcoSector.hpp) */
+uint32_t CEcoSector::PopV198Word(uint32_t index)
+{
+    EcoVector *const record = reinterpret_cast<EcoVector *>(static_cast<uintptr_t>(v198.begin) + static_cast<uintptr_t>(index) * 0x10);
+    if (record->begin == 0)
+        return 0;
+    if (((record->end - record->begin) & ~1u) == 0)
+        return 0;
+    const uintptr_t last = static_cast<uintptr_t>(record->end) - 2;
+    const uint32_t word = *reinterpret_cast<const uint16_t *>(last);
+    record->end = static_cast<uint32_t>(last);
+    return word;
+}
+
+/* 0x49AAA0 (thiscall, ret 4): the hook of CEcoSector::PopV198Word */
+uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *self, uint32_t index)
+{
+    const uint32_t r = self->PopV198Word(index);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self->FirstId(slot); }
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }

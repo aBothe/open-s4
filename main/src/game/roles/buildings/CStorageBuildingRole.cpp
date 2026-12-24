@@ -261,6 +261,52 @@ uint32_t CStorageBuildingRole::FindIdWithStateZero()
     return 0;
 }
 
+/* 0x43A9D0 (thiscall, no arguments; ret 0; returns eax): see the header */
+int CStorageBuildingRole::CountKeysSet()
+{
+    int count = 0;
+    for (int32_t i = 0; i < 0x2B; ++i) {
+        if (field180[i] != 0)
+            ++count;
+    }
+    return count;
+}
+
+/* 0x43A9F0 (thiscall, no arguments; ret 0; returns eax): see the header. The same walk over the listed ids as SumForKey */
+int CStorageBuildingRole::CountPilesNotStateZero()
+{
+    int count = 0;
+    for (int32_t i = 0; i < static_cast<int8_t>(static_cast<uint8_t *>(footprint)[0x39]); ++i) {
+        game::simulation::ObjectBase *pile = game::simulation::CObjectList::Instance()[ids[i]];
+        if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
+            pile = nullptr;
+        game::simulation::CPile *const cpile = static_cast<game::simulation::CPile *>(pile);
+        /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
+        const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
+        if (state != 0)
+            ++count;
+    }
+    return count;
+}
+
+/* 0x43ABE0 (thiscall, one argument: the key; ret 4; returns eax): see the header. The original starts at key + 1 (1 after 42) and
+   tests the byte; when it is zero and the index is not the key, it steps on. */
+int CStorageBuildingRole::NextKeySet(int32_t key)
+{
+    int32_t index = key + 1;
+    if (index == 0x2B)
+        index = 1;
+    for (;;) {
+        if (field180[index] != 0)
+            return index;
+        if (index == key)
+            return index;
+        ++index;
+        if (index == 0x2B)
+            index = 1;
+    }
+}
+
 /* 0x43AD30 (thiscall, two stack arguments: the kind, the id; ret 8; returns bool): see the header. The role's SetState(2) (0x41CAC0)
  * runs first, then the pile's kind (+0x44) takes the low byte of kind. A missing pile faults as the original does. */
 bool CStorageBuildingRole::SetPileKindAndState(uint8_t kind, uint32_t id)
@@ -678,6 +724,27 @@ uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindPileIdForKey(game::roles::buil
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdWithStateZero(game::roles::buildings::CStorageBuildingRole *self)
 {
     const uint32_t r = self->FindIdWithStateZero();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int CC_THISCALL S4R_CStorageBuildingRole_CountKeysSet(game::roles::buildings::CStorageBuildingRole *self)
+{
+    const int r = self->CountKeysSet();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int CC_THISCALL S4R_CStorageBuildingRole_CountPilesNotStateZero(game::roles::buildings::CStorageBuildingRole *self)
+{
+    const int r = self->CountPilesNotStateZero();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int CC_THISCALL S4R_CStorageBuildingRole_NextKeySet(game::roles::buildings::CStorageBuildingRole *self, int32_t key)
+{
+    const int r = self->NextKeySet(key);
     S4R_NO_TAIL_JUMP();
     return r;
 }

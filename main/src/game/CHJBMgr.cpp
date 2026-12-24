@@ -201,3 +201,12 @@ bool CC_THISCALL S4R_CHJBMgr_Validate(CHJBMgr *self) { return self->Validate(); 
 void CC_THISCALL S4R_CHJBMgr_Activate(CHJBMgr *self, int player) { self->Activate(player); }
 bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(CHJBMgr *self) { return self->CheckDataFile(); }
 CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(CHJBMgr *self) { return self->Construct(); }
+
+/* 0x44E3C0 (cdecl, no arguments; ret 0; returns eax): the static initializer of the CHJBMgr object (0x72C408). The original sets
+   ecx to the object and jumps to the constructor 0x44E0D0, so the constructor's result (this) is the result. */
+CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit()
+{
+    CHJBMgr *const result = CHJBMgr::Instance().Construct();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

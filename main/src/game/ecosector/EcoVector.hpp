@@ -59,6 +59,23 @@ struct EcoVector {
        Returns out advanced by the number of bytes. */
     static uint32_t CopyBytes(uint32_t first, uint32_t last, uint32_t out);
 
+    /* 0x49E100 (thiscall, one stack argument: the address of the kind byte; ret 4; returns this): the constructor of an EcoVector
+       from a kind byte. The tag is copied from *tag; begin, end and capacity are zeroed. */
+    EcoVector *InitFromTag(const uint8_t *tag);
+
+    /* 0x49E720 (stdcall, two stack arguments first, last; ret 8): ReleaseStorage() of every EcoVector of [first, last). The eax left
+       at the ret is not reproduced (the callers are void). */
+    static void ReleaseRange(uint32_t first, uint32_t last);
+
+    /* 0x49E860 (stdcall, three stack arguments first, last, dst; ret 0xC): copies every EcoVector of [first, last) to dst through the
+       original copy-assign (0x49FB90), advancing dst by 16 per element. Returns dst advanced (dst itself when first equals last). */
+    static uint32_t CopyRange(uint32_t first, uint32_t last, uint32_t dst);
+
+    /* 0x49E790 (stdcall, three stack arguments first, last, dst; ret 0xC): copies every 0x30-byte record of [first, last) (an
+       EcoSectorQueue) to dst with the deque copy constructor (0x478290), advancing dst by 48 per record. Returns dst advanced
+       (dst itself when first equals last). */
+    static uint32_t CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst);
+
 };
 static_assert(sizeof(EcoVector) == 0x10, "EcoVector is 0x10 bytes");
 
@@ -72,5 +89,9 @@ void CC_THISCALL S4R_EcoVector_ReleaseStorage(game::ecosector::EcoVector *self);
 uint32_t CC_STDCALL S4R_EcoVector_CopyDwords(uint32_t first, uint32_t last, uint32_t out); /* 0x423AF0 (ret 0xC) */
 uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const void *value); /* 0x423B20 (ret 0xC) */
 uint32_t CC_CDECL S4R_EcoVector_CopyBytes(uint32_t first, uint32_t last, uint32_t out); /* 0x423D30 (ret 0) */
+game::ecosector::EcoVector *CC_THISCALL S4R_EcoVector_InitFromTag(game::ecosector::EcoVector *self, const uint8_t *tag); /* 0x49E100 (ret 4) */
+void CC_STDCALL S4R_EcoVector_ReleaseRange(uint32_t first, uint32_t last); /* 0x49E720 (ret 8) */
+uint32_t CC_STDCALL S4R_EcoVector_CopyRange(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E860 (ret 0xC) */
+uint32_t CC_STDCALL S4R_EcoVector_CopyQueueRange(uint32_t first, uint32_t last, uint32_t dst); /* 0x49E790 (ret 0xC) */
 
 #endif

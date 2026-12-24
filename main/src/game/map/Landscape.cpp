@@ -347,6 +347,37 @@ int32_t Landscape::LevelNibble40(int32_t x, int32_t y)
     return (land.LevelBytes()[y * land.Size() + x] & 0xF0u) == 0x40u ? -1 : 0;
 }
 
+/* 0x4387E0 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp */
+int32_t Landscape::LevelNibble50(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.LevelBytes()[y * land.Size() + x] & 0xF0u) == 0x50u ? -1 : 0;
+}
+
+/* 0x438810 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp. The original tests the bit with and/neg/sbb. */
+int32_t Landscape::CellFlag4Set(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.CellFlags()[y * land.Size() + x] & 0x04u) != 0 ? -1 : 0;
+}
+
+/* 0x438830 (cdecl, x and y; ret 0; the name is a guess): see Landscape.hpp. The inverse of CellFlag4Set. */
+int32_t Landscape::CellFlag4Clear(int32_t x, int32_t y)
+{
+    const Landscape land = Get();
+    return (land.CellFlags()[y * land.Size() + x] & 0x04u) == 0 ? -1 : 0;
+}
+
+/* 0x438860 (cdecl, one argument; ret 0; the names and the table are guesses): see Landscape.hpp. */
+uint8_t *Landscape::RecordOrFirst(int32_t index)
+{
+    constexpr uintptr_t kRecordTable = 0x00629228u;
+    constexpr int32_t kRecordCount = 27;
+    if (index <= 0 || index >= kRecordCount)
+        return reinterpret_cast<uint8_t *>(kRecordTable);
+    return reinterpret_cast<uint8_t *>(kRecordTable + 16u * static_cast<uintptr_t>(index));
+}
+
 } /* namespace game::map */
 
 /* the hook entry of Landscape::UpdateCellGroundDown (0x401AD0, cdecl, one argument; ret 0) */
@@ -467,6 +498,34 @@ int32_t CC_CDECL S4R_Landscape_LevelNibble20(int32_t x, int32_t y)
 int32_t CC_CDECL S4R_Landscape_LevelNibble40(int32_t x, int32_t y)
 {
     const int32_t result = game::map::Landscape::LevelNibble40(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_LevelNibble50(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::LevelNibble50(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_CellFlag4Set(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::CellFlag4Set(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y)
+{
+    const int32_t result = game::map::Landscape::CellFlag4Clear(x, y);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index)
+{
+    uint8_t *const result = game::map::Landscape::RecordOrFirst(index);
     S4R_NO_TAIL_JUMP();
     return result;
 }

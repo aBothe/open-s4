@@ -526,6 +526,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/map/NeighbourStrides.hpp"
 #include "game/simulation/FilteredObjectIterator.hpp"
 #include "game/script/ScriptArgChecks.hpp"
+#include "util/BoundedCopy.hpp"
+#include "game/CLineList.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -5833,6 +5835,65 @@ static const hooks::Hook kHooks[] = {
     /* wave: seventh wave */
     {0x0041AA00, {0x8B, 0x41, 0x18, 0x56, 0x8B}, (void *)S4R_CPile_RequestProduction, "game::simulation::CPile::RequestProduction (0x41AA00; thiscall; ret 0)"},
     {0x00534CB0, {0xA1, 0x4C, 0xAD, 0xA0, 0x00}, (void *)S4R_CStateCredits_Scroll, "game::states::menus::CStateCredits::Scroll (0x534CB0; cdecl; ret 0)"},
+    /* wave: eighth wave */
+    {0x004387E0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_LevelNibble50, "game::map::Landscape::LevelNibble50 (0x4387E0; cdecl; ret 0)"},
+    {0x00438810, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_CellFlag4Set, "game::map::Landscape::CellFlag4Set (0x438810; cdecl; ret 0)"},
+    {0x00438830, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_Landscape_CellFlag4Clear, "game::map::Landscape::CellFlag4Clear (0x438830; cdecl; ret 0)"},
+    {0x00438860, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_Landscape_RecordOrFirst, "game::map::Landscape::RecordOrFirst (0x438860; cdecl; ret 0)"},
+    {0x0043A9D0, {0x33, 0xC0, 0x53, 0x33, 0xD2}, (void *)S4R_CStorageBuildingRole_CountKeysSet, "game::roles::buildings::CStorageBuildingRole::CountKeysSet (0x43A9D0; thiscall; ret 0)"},
+    {0x0043A9F0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CStorageBuildingRole_CountPilesNotStateZero, "game::roles::buildings::CStorageBuildingRole::CountPilesNotStateZero (0x43A9F0; thiscall; ret 0)"},
+    {0x0043ABE0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_CStorageBuildingRole_NextKeySet, "game::roles::buildings::CStorageBuildingRole::NextKeySet (0x43ABE0; thiscall; ret 4)"},
+    {0x0044E3C0, {0xB9, 0x08, 0xC4, 0x72, 0x00}, (void *)S4R_CHJBMgr_StaticInit, "game::CHJBMgr static initializer (0x44E3C0; cdecl; ret 0)"},
+    {0x0048B470, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalToolsmith, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalToolsmith (0x48B470; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B4E0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalIronmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalIronmelt (0x48B4E0; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B550, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalGoldmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalGoldmelt (0x48B550; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B5D0, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitCoalAmmomakerhut, "game::ecosector::supply::CSupplyPriorityVar::InitCoalAmmomakerhut (0x48B5D0; cdecl; ret)"},
+    {0x0048B640, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitIronbarWeaponsmith, "game::ecosector::supply::CSupplyPriorityVar::InitIronbarWeaponsmith (0x48B640; cdecl; ret)"},
+    {0x0048B6B0, {0x6A, 0x00, 0x6A, 0x00, 0x6A}, (void *)S4R_CSupplyPriorityVar_InitIronbarToolsmith, "game::ecosector::supply::CSupplyPriorityVar::InitIronbarToolsmith (0x48B6B0; cdecl; ret)"},
+    {0x0048B710, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarShipyard, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarShipyard (0x48B710; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B780, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterIronbarVehiclehall, "game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarVehiclehall (0x48B780; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B7F0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogAmmomakerhut, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogAmmomakerhut (0x48B7F0; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B860, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogCharcoalmaker, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogCharcoalmaker (0x48B860; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B8D0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterLogSawmill, "game::ecosector::supply::CSupplyPriorityVar::RegisterLogSawmill (0x48B8D0; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0048B940, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterGrainAnimalranch, "game::ecosector::supply::CSupplyPriorityVar::RegisterGrainAnimalranch (0x48B940; cdecl; ret; static initializer wrapper with atexit)"},
+    {0x0049AAA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_PopV198Word, "game::ecosector::CEcoSector::PopV198Word (0x49AAA0; thiscall; ret 4)"},
+    {0x0049E100, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_EcoVector_InitFromTag, "game::ecosector::EcoVector::InitFromTag (0x49E100; thiscall; ret 4)"},
+    {0x0049E720, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_EcoVector_ReleaseRange, "game::ecosector::EcoVector::ReleaseRange (0x49E720; stdcall; ret 8)"},
+    {0x0049E790, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_EcoVector_CopyQueueRange, "game::ecosector::EcoVector::CopyQueueRange (0x49E790; stdcall; ret 0xC)"},
+    {0x0049E860, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_EcoVector_CopyRange, "game::ecosector::EcoVector::CopyRange (0x49E860; stdcall; ret 0xC)"},
+    {0x004B3880, {0x6A, 0x0A, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMinViking, "config::SpellConfigs::InitLimitsMinViking (0x4B3880; cdecl; plain ret; returns eax)"},
+    {0x004B38E0, {0x6A, 0x04, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMinMaya, "config::SpellConfigs::InitLimitsMinMaya (0x4B38E0; cdecl; plain ret; returns eax)"},
+    {0x004B3940, {0x6A, 0x04, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMinDark, "config::SpellConfigs::InitLimitsMinDark (0x4B3940; cdecl; plain ret; returns eax)"},
+    {0x004B39A0, {0x6A, 0x04, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMinTrojan, "config::SpellConfigs::InitLimitsMinTrojan (0x4B39A0; cdecl; plain ret; returns eax)"},
+    {0x004B3A00, {0x6A, 0x3C, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMaxRoman, "config::SpellConfigs::InitLimitsMaxRoman (0x4B3A00; cdecl; plain ret; returns eax)"},
+    {0x004B3A60, {0x6A, 0x0A, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMaxViking, "config::SpellConfigs::InitLimitsMaxViking (0x4B3A60; cdecl; plain ret; returns eax)"},
+    {0x004B3AC0, {0x6A, 0x08, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMaxMaya, "config::SpellConfigs::InitLimitsMaxMaya (0x4B3AC0; cdecl; plain ret; returns eax)"},
+    {0x004B3B20, {0x6A, 0x08, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMaxDark, "config::SpellConfigs::InitLimitsMaxDark (0x4B3B20; cdecl; plain ret; returns eax)"},
+    {0x004B3B80, {0x6A, 0x0A, 0x6A, 0x0A, 0x6A}, (void *)S4R_SpellConfigs_InitLimitsMaxTrojan, "config::SpellConfigs::InitLimitsMaxTrojan (0x4B3B80; cdecl; plain ret; returns eax)"},
+    {0x004B3BE0, {0x6A, 0x14, 0x6A, 0x14, 0x6A}, (void *)S4R_SpellConfigs_InitDurationsRoman, "config::SpellConfigs::InitDurationsRoman (0x4B3BE0; cdecl; plain ret; returns eax)"},
+    {0x004B3C40, {0x6A, 0x14, 0x6A, 0x14, 0x6A}, (void *)S4R_SpellConfigs_InitDurationsViking, "config::SpellConfigs::InitDurationsViking (0x4B3C40; cdecl; plain ret; returns eax)"},
+    {0x004B9680, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_AddToTableB68AndB80, "game::statistics::CStatistic::AddToTableB68AndB80 (0x4B9680; thiscall; ret 0xC; returns eax = address of +0xB80)"},
+    {0x004BA300, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerSumAt430, "game::statistics::CStatistic::PlayerSumAt430 (0x4BA300; thiscall; ret 4)"},
+    {0x004BA330, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerSumAt57C, "game::statistics::CStatistic::PlayerSumAt57C (0x4BA330; thiscall; ret 4)"},
+    {0x004E9A40, {0xA0, 0x04, 0x41, 0xA3, 0x00}, (void *)S4R_Crc32_InitTable, "util::Crc32::InitTable (the same code as 0x406A30; 0x4E9A40; cdecl; ret)"},
+    {0x004F0D10, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_BoundedCopy_Chars, "util::BoundedCopy::Chars (0x4F0D10; cdecl; ret; returns dst)"},
+    {0x004F0D60, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_BoundedCopy_Words, "util::BoundedCopy::Words (0x4F0D60; cdecl; ret; returns dst)"},
+    {0x00538E30, {0x53, 0x8B, 0xD9, 0x57, 0x81}, (void *)S4R_CLineList_AddLine, "game::CLineList::AddLine (0x538E30; thiscall; ret 4; class guess)"},
+    {0x00538EE0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CLineList_SetTop, "game::CLineList::SetTop (0x538EE0; thiscall; ret 4; class guess)"},
+    {0x00538F70, {0x51, 0x8B, 0x81, 0xBC, 0x9C}, (void *)S4R_CLineList_RemoveLine, "game::CLineList::RemoveLine (0x538F70; thiscall; ret 4; class guess)"},
+    {0x00539010, {0x53, 0x55, 0x8B, 0xE9, 0x56}, (void *)S4R_CLineList_Reset, "game::CLineList::Reset (0x539010; thiscall; ret 0; class guess)"},
+    {0x00539070, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CLineList_SetControls, "game::CLineList::SetControls (0x539070; thiscall; ret 8; class guess)"},
+    {0x00542FB0, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)S4R_CStateMD2Briefing_TextIdOf, "game::states::addons::CStateMD2Briefing::TextIdOf (0x542FB0; cdecl; ret 0; class guess)"},
+    {0x00543C60, {0x6A, 0x07, 0x68, 0x0D, 0x07}, (void *)S4R_CStateMD2Briefing_InitScroller, "game::states::addons::CStateMD2Briefing::InitScroller (0x543C60; cdecl; ret 0)"},
+    {0x00549750, {0x6A, 0x07, 0x68, 0x65, 0x0B}, (void *)S4R_CStateXMD3Briefing_InitScroller, "game::states::addons::CStateXMD3Briefing::InitScroller (0x549750; cdecl; ret 0)"},
+    {0x005808D0, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CellProperty_BuildingId, "game::map::CellProperty::BuildingId (0x5808D0; stdcall; ret 8; table tag 0x62 Building Id)"},
+    {0x00580910, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CellProperty_CatapultSectorId, "game::map::CellProperty::CatapultSectorId (0x580910; stdcall; ret 8; table tag 0x43 Catapult-Sector Id)"},
+    {0x00580950, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CellProperty_CatapultTileId, "game::map::CellProperty::CatapultTileId (0x580950; stdcall; ret 8; table tag 0x63 Catapult-Tile Id)"},
+    {0x00580990, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CellProperty_DecoObjectId, "game::map::CellProperty::DecoObjectId (0x580990; stdcall; ret 8; table tag 0x64 Deco-Object Id)"},
+    {0x005809C0, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CellProperty_EcoSectorId, "game::map::CellProperty::EcoSectorId (0x5809C0; stdcall; ret 8; table tag 0x45 Eco-Sector Id)"},
+    {0x005809F0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CellProperty_SquareBorders, "game::map::CellProperty::SquareBorders (0x5809F0; stdcall; ret 8; table tag 0x42 Square Borders)"},
+    {0x00580A30, {0x8B, 0x0D, 0xA8, 0x29, 0x68}, (void *)S4R_CellProperty_EntityDir, "game::map::CellProperty::EntityDir (0x580A30; stdcall; ret 8; table tag 0x61 Entity Dir)"},
+    {0x00580A80, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CellProperty_EntityTask, "game::map::CellProperty::EntityTask (0x580A80; stdcall; ret 8; table tag 0x65 Entity Task)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

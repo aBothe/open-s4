@@ -146,6 +146,16 @@ struct CStatistic {
        the block stride 0x1128). The original leaves the address of the second counter in eax; the only caller overwrites eax
        before reading it. */
     void        CountPlayerKindPair(uint32_t first, uint32_t second, uint32_t kind);
+    /* 0x4B9680 (thiscall, three stack arguments: player, kind and amount; ret 0xC): adds the amount to the dword at +0xB68 + 4 * (kind
+       + 1098 * player) and to the dword at +0xB80 of the player's block (stride 0x1128). Names are dummies (table at +0xB68, total
+       at +0xB80). Returns the address of the +0xB80 dword, the eax the original leaves. */
+    uint32_t   *AddToTableB68AndB80(uint32_t player, uint32_t kind, uint32_t amount);
+    /* 0x4BA300 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0x430, +0x434 and +0x438 of the player's block
+       (stride 0x1128). Field names are unknown. */
+    uint32_t    PlayerSumAt430(uint32_t player);
+    /* 0x4BA330 (thiscall, one stack argument: the player; ret 4): the sum of the dwords +0x57C, +0x580 and +0x584 of the player's block
+       (stride 0x1128). Field names are unknown. */
+    uint32_t    PlayerSumAt57C(uint32_t player);
 
     /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
        Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
@@ -276,6 +286,12 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWordE40(game::statistics::CStatistic *
 void CC_THISCALL S4R_CStatistic_IncrementPlayerWordE40(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4BA2A0 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::CountPlayerKindPair */
 void CC_THISCALL S4R_CStatistic_CountPlayerKindPair(game::statistics::CStatistic *self, uint32_t first, uint32_t second, uint32_t kind);
+/* 0x4B9680 (thiscall, three stack arguments; ret 0xC): thunk to CStatistic::AddToTableB68AndB80 (returns the address as eax) */
+uint32_t CC_THISCALL S4R_CStatistic_AddToTableB68AndB80(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, uint32_t amount);
+/* 0x4BA300 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumAt430 */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt430(game::statistics::CStatistic *self, uint32_t player);
+/* 0x4BA330 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerSumAt57C */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt57C(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9A20 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByAttackerTotal */
 uint32_t CC_THISCALL S4R_CStatistic_Kind24ByAttackerTotal(game::statistics::CStatistic *self, uint32_t player);
 /* 0x4B9AC0 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerKind24ByOwnerTotal */

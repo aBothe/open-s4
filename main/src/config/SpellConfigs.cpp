@@ -175,6 +175,83 @@ TStaticConfigIntArray *SpellConfigs::InitLimitsMinRoman()
     return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795270u), "MAGIC", "SpellLimitsMinRoman", values);
 }
 
+/* 0x4B3880 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMinViking()
+{
+    const int32_t values[8] = {3, 10, 3, 10, 10, 10, 10, 10};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795610u), "MAGIC", "SpellLimitsMinViking", values);
+}
+
+/* 0x4B38E0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMinMaya()
+{
+    const int32_t values[8] = {3, 10, 10, 10, 10, 10, 10, 4};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00794FB0u), "MAGIC", "SpellLimitsMinMaya", values);
+}
+
+/* 0x4B3940 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMinDark()
+{
+    const int32_t values[8] = {3, 10, 10, 10, 10, 10, 10, 4};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795638u), "MAGIC", "SpellLimitsMinDark", values);
+}
+
+/* 0x4B39A0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMinTrojan()
+{
+    const int32_t values[8] = {3, 10, 10, 10, 10, 10, 10, 4};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007950A8u), "MAGIC", "SpellLimitsMinTrojan", values);
+}
+
+/* 0x4B3A00 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMaxRoman()
+{
+    const int32_t values[8] = {5, 10, 0x3C, 10, 10, 10, 10, 0x3C};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795248u), "MAGIC", "SpellLimitsMaxRoman", values);
+}
+
+/* 0x4B3A60 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMaxViking()
+{
+    const int32_t values[8] = {5, 10, 6, 10, 10, 10, 10, 10};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007951F8u), "MAGIC", "SpellLimitsMaxViking", values);
+}
+
+/* 0x4B3AC0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMaxMaya()
+{
+    const int32_t values[8] = {5, 10, 10, 10, 10, 10, 10, 8};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795140u), "MAGIC", "SpellLimitsMaxMaya", values);
+}
+
+/* 0x4B3B20 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMaxDark()
+{
+    const int32_t values[8] = {5, 10, 10, 10, 10, 10, 10, 8};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00795308u), "MAGIC", "SpellLimitsMaxDark", values);
+}
+
+/* 0x4B3B80 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitLimitsMaxTrojan()
+{
+    const int32_t values[8] = {5, 10, 10, 10, 10, 10, 10, 10};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007956A0u), "MAGIC", "SpellLimitsMaxTrojan", values);
+}
+
+/* 0x4B3BE0 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitDurationsRoman()
+{
+    const int32_t values[8] = {0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14, 0x14};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x007956F0u), "MAGIC", "SpellDurationsRoman", values);
+}
+
+/* 0x4B3C40 (cdecl; plain ret; eax = the constructor's result) */
+TStaticConfigIntArray *SpellConfigs::InitDurationsViking()
+{
+    const int32_t values[8] = {0x14, 0x14, 0x32, 0x14, 0x14, 0x14, 0x14, 0x14};
+    return PresentConfigs::Construct(reinterpret_cast<void *>(0x00794F88u), "MAGIC", "SpellDurationsViking", values);
+}
+
 } /* namespace config */
 
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsRoman(void)
@@ -341,6 +418,83 @@ config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiDark(void)
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitRadiiTrojan(void)
 {
     config::TStaticConfigIntArray *const result = config::SpellConfigs::InitRadiiTrojan();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMinViking();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinMaya(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMinMaya();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinDark(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMinDark();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinTrojan(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMinTrojan();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMaxRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMaxViking();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxMaya(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMaxMaya();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxDark(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMaxDark();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxTrojan(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitLimitsMaxTrojan();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsRoman(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitDurationsRoman();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsViking(void)
+{
+    config::TStaticConfigIntArray *const result = config::SpellConfigs::InitDurationsViking();
     S4R_NO_TAIL_JUMP();
     return result;
 }

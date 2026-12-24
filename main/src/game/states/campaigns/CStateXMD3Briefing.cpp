@@ -366,6 +366,15 @@ bool CStateXMD3Briefing::HandleEvent(const CEvn_Event *ev)
 }
 
 /* hook entry points: qualified calls with `this` in ECX, see CStateMDBriefing.cpp */
+/* 0x549750 (cdecl, no arguments; ret 0): the scroller (0xA172A0) is set up for the briefing text: Init(wrapDlg 1,
+   wrapCtrl 0xB6B, dlg 1, ctrl 0xB65, visible 7), the arguments as the listing pushes them. */
+void CC_CDECL CStateXMD3Briefing::InitScroller()
+{
+    Scroller().Init(1, 0xB6B, 1, 0xB65, 7);
+}
+
+void CC_CDECL S4R_CStateXMD3Briefing_InitScroller() { CStateXMD3Briefing::InitScroller(); }
+
 CStateXMD3Briefing *CC_THISCALL S4R_CStateXMD3Briefing_ctor(CStateXMD3Briefing *self, int param) { return new (self) CStateXMD3Briefing(param); }
 CStateXMD3Briefing *CC_THISCALL S4R_CStateXMD3Briefing_DeletingDtor(CStateXMD3Briefing *self, int flags)
 {

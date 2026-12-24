@@ -231,5 +231,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 226 | `CGameHost` event queue flush (0x579DE0) | The packet limits (data below `+0x4E4`, at most 15 events) are tested only for events with data, and the data limit leaves out the event's own 0x20 bytes, so the object can be overrun. | kept |
 | 227 | `CStateCampaign3X3` store progress (0x4E9640) | A campaign number below 1 or above 4 in the byte branch writes outside the 16 bytes of the save block (0x4E97D8). | kept |
 | 228 | `Landscape` flat cell tests (0x438040, 0x4381A0, 0x438300) | Each compares the whole type byte with a value (0x40, 0x1D, 0x1D) that the high-nibble test before it already rules out, so the comparison never matches. | kept |
+| 229 | `CLineList::AddLine` (0x538E30) | A text of exactly 200 bytes passes the length test; its terminating zero lands one byte past its line (the next line, or the field after the last line) | kept |
+| 230 | `CStorageBuildingRole` next set key (0x43ABE0) | With the key 0 and no byte set in the 42-entry table the search never ends | kept |
+| 231 | `CLineList::SetTop` (0x538EE0) | The fill loop does not test the line index; it ends only when the fill helper (0x539100, not rebuilt) returns a negative control, so it relies on the helper for lines below 0 | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

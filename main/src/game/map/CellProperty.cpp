@@ -8,6 +8,7 @@
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/TileRecord.hpp"
+#include "game/simulation/CObjectList.hpp"
 
 namespace game::map {
 
@@ -33,6 +34,12 @@ const uint32_t kLogicUpdateValueOffset = 0x30;
 /* the object of Walking State: the dword at +0x54 (its class is not known) and the vtable slot called on it (0x34 / 4) */
 const uint32_t kWalkingStateOffset = 0x54;
 const uint32_t kWalkingStateSlot = 13;
+/* the object of Entity Dir: the signed byte at +0x44, plus 10 (names from the table text, guesses) */
+const uint32_t kEntityDirOffset = 0x44;
+const int32_t kEntityDirBias = 10;
+/* the object of Entity Task: the pointer at +0x64, and the signed byte +4 of the block it points to (guesses) */
+const uint32_t kEntityTaskBlockOffset = 0x64;
+const uint32_t kEntityTaskByteOffset = 4;
 
 /* __RTDynamicCast (0x5B03B0, cdecl, five arguments): the object as an IAnimatedEntity (descriptor 0x626AF0) from IEntity
    (descriptor 0x626AD8); null when it is not one */
@@ -400,6 +407,94 @@ uint32_t CellProperty::RecordWordForMode(int32_t x, int32_t y)
     return *reinterpret_cast<const uint16_t *>(0x007DB3A8u + 42u * BlockOf(x, y) + 2u * mode);
 }
 
+namespace {
+
+/* the catapult index of the cell (0x580910 and 0x580950): the word of the cell in the table at 0x9A4128 when it is below 0x8000;
+   else 0 */
+uint32_t CatapultTileIndex(int32_t x, int32_t y)
+{
+    const uint16_t *table = *reinterpret_cast<const uint16_t *const *>(0x009A4128u);
+    const uint32_t word   = table[CellOf(x, y)];
+    return word < 0x8000u ? word : 0u;
+}
+
+} /* namespace */
+
+/* 0x5808D0 (stdcall; ret 8): the cell word when it is not zero, through KindEightIdOrZero (cdecl 0x402D90); else 0 */
+uint32_t CellProperty::BuildingId(int32_t x, int32_t y)
+{
+    const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
+    if (id == 0) {
+        return 0;
+    }
+    return game::simulation::CObjectList::KindEightIdOrZero(id);
+}
+
+/* 0x580910 (stdcall; ret 8; name is the table text): the sector (+4) of the tile record at the catapult index of the cell */
+uint32_t CellProperty::CatapultSectorId(int32_t x, int32_t y)
+{
+    return TileRecord::At(CatapultTileIndex(x, y)).Sector();
+}
+
+/* 0x580950 (stdcall; ret 8): the catapult index of the cell */
+uint32_t CellProperty::CatapultTileId(int32_t x, int32_t y)
+{
+    return CatapultTileIndex(x, y);
+}
+
+/* 0x580990 (stdcall; ret 8): the object-store word of the cell (table 0x6829A4), zero-extended */
+uint32_t CellProperty::DecoObjectId(int32_t x, int32_t y)
+{
+    return Landscape::Get().ObjectStore()[CellOf(x, y)];
+}
+
+/* 0x5809C0 (stdcall; ret 8): the eco sector (+6) of the tile record at the territory word of the cell (table 0x9A4124) */
+uint32_t CellProperty::EcoSectorId(int32_t x, int32_t y)
+{
+    return TileRecord::At(Landscape::Get().TerritoryIndex()[CellOf(x, y)]).EcoSector();
+}
+
+/* 0x5809F0 (stdcall; ret 8): x >> 4 when the low nibble of x is zero; else y >> 4 when the low nibble of y is zero; else 0 */
+int32_t CellProperty::SquareBorders(int32_t x, int32_t y)
+{
+    if ((static_cast<uint32_t>(x) & 15u) == 0) {
+        return x >> 4;
+    }
+    if ((static_cast<uint32_t>(y) & 15u) == 0) {
+        return y >> 4;
+    }
+    return 0;
+}
+
+/* 0x580A30 (stdcall; ret 8): 0 when flag bit 0 of the cell is set or its cell word is 0; else the signed byte +0x44 of the object
+   of the word, plus 10 */
+int32_t CellProperty::EntityDir(int32_t x, int32_t y)
+{
+    const uint32_t cell = CellOf(x, y);
+    if ((Landscape::Get().CellFlags()[cell] & 1u) != 0) {
+        return 0;
+    }
+    const uint32_t id = Landscape::Get().CellWords()[cell];
+    if (id == 0) {
+        return 0;
+    }
+    const int8_t *object = reinterpret_cast<const int8_t *>(ObjectOfId(id));
+    return static_cast<int32_t>(object[kEntityDirOffset]) + kEntityDirBias;
+}
+
+/* 0x580A80 (stdcall; ret 8): when the object of the cell word has kind 1 (byte +0x0A), the signed byte +4 of the block at +0x64 of
+   that object; else 0 */
+int32_t CellProperty::EntityTask(int32_t x, int32_t y)
+{
+    const uint32_t id = Landscape::Get().CellWords()[CellOf(x, y)];
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(ObjectOfId(id));
+    if (object == nullptr || object[kLogicUpdateKindOffset] != kLogicUpdateKind) {
+        return 0;
+    }
+    const int8_t *block = *reinterpret_cast<const int8_t *const *>(object + kEntityTaskBlockOffset);
+    return static_cast<int32_t>(block[kEntityTaskByteOffset]);
+}
+
 /* 0x581AF0 (cdecl; ret 0): the tag byte of a row found by name. The tag must be 0 or an ASCII letter. The first getter of the table
    must be set; the rows are compared from the first one on while the next row's getter is not null. */
 bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
@@ -596,6 +691,62 @@ uint32_t CC_STDCALL S4R_CellProperty_RecordByteForMode(int32_t x, int32_t y)
 uint32_t CC_STDCALL S4R_CellProperty_RecordWordForMode(int32_t x, int32_t y)
 {
     const uint32_t r = game::map::CellProperty::RecordWordForMode(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_BuildingId(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::BuildingId(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_CatapultSectorId(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::CatapultSectorId(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_CatapultTileId(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::CatapultTileId(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_DecoObjectId(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::DecoObjectId(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_CellProperty_EcoSectorId(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CellProperty::EcoSectorId(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int32_t CC_STDCALL S4R_CellProperty_SquareBorders(int32_t x, int32_t y)
+{
+    const int32_t r = game::map::CellProperty::SquareBorders(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int32_t CC_STDCALL S4R_CellProperty_EntityDir(int32_t x, int32_t y)
+{
+    const int32_t r = game::map::CellProperty::EntityDir(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+int32_t CC_STDCALL S4R_CellProperty_EntityTask(int32_t x, int32_t y)
+{
+    const int32_t r = game::map::CellProperty::EntityTask(x, y);
     S4R_NO_TAIL_JUMP();
     return r;
 }

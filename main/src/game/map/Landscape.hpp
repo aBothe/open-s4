@@ -198,6 +198,19 @@ public:
 
     /* 0x4387B0 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the level byte's high nibble is 0x40, else 0. */
     static int32_t LevelNibble40(int32_t x, int32_t y);
+
+    /* 0x4387E0 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the level byte's high nibble is 0x50, else 0. */
+    static int32_t LevelNibble50(int32_t x, int32_t y);
+
+    /* 0x438810 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the cell flags (CellFlags) have the bit 0x04, else 0. */
+    static int32_t CellFlag4Set(int32_t x, int32_t y);
+
+    /* 0x438830 (cdecl, two arguments x, y; ret 0). The name is a guess. -1 when the cell flags (CellFlags) lack the bit 0x04, else 0. */
+    static int32_t CellFlag4Clear(int32_t x, int32_t y);
+
+    /* 0x438860 (cdecl, one argument: the index; ret 0; returns a pointer). The name and the table are guesses (the table at 0x629228 is
+       not named elsewhere): the 16-byte record at 0x629228 + 16 * index for an index from 1 to 26, else the record at 0x629228. */
+    static uint8_t *RecordOrFirst(int32_t index);
 };
 
 } /* namespace game::map */
@@ -223,5 +236,9 @@ int32_t CC_CDECL S4R_Landscape_LevelNibble10(int32_t x, int32_t y);        /* 0x
 int32_t CC_CDECL S4R_Landscape_LevelNibble10B(int32_t x, int32_t y);       /* 0x438750 */
 int32_t CC_CDECL S4R_Landscape_LevelNibble20(int32_t x, int32_t y);        /* 0x438780 */
 int32_t CC_CDECL S4R_Landscape_LevelNibble40(int32_t x, int32_t y);        /* 0x4387B0 */
+int32_t CC_CDECL S4R_Landscape_LevelNibble50(int32_t x, int32_t y);        /* 0x4387E0 */
+int32_t CC_CDECL S4R_Landscape_CellFlag4Set(int32_t x, int32_t y);         /* 0x438810 */
+int32_t CC_CDECL S4R_Landscape_CellFlag4Clear(int32_t x, int32_t y);       /* 0x438830 */
+uint8_t *CC_CDECL S4R_Landscape_RecordOrFirst(int32_t index);              /* 0x438860 */
 
 #endif

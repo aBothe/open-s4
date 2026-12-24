@@ -62,6 +62,28 @@ public:
     static TStaticConfigIntArray *InitSoundEffectsViking();
     /* 0x4B3820 (cdecl, plain ret; returns eax): global 0x795270, key "SpellLimitsMinRoman" */
     static TStaticConfigIntArray *InitLimitsMinRoman();
+    /* 0x4B3880 (cdecl, plain ret; returns eax): global 0x795610, key "SpellLimitsMinViking" */
+    static TStaticConfigIntArray *InitLimitsMinViking();
+    /* 0x4B38E0 (cdecl, plain ret; returns eax): global 0x794FB0, key "SpellLimitsMinMaya" */
+    static TStaticConfigIntArray *InitLimitsMinMaya();
+    /* 0x4B3940 (cdecl, plain ret; returns eax): global 0x795638, key "SpellLimitsMinDark" */
+    static TStaticConfigIntArray *InitLimitsMinDark();
+    /* 0x4B39A0 (cdecl, plain ret; returns eax): global 0x7950A8, key "SpellLimitsMinTrojan" */
+    static TStaticConfigIntArray *InitLimitsMinTrojan();
+    /* 0x4B3A00 (cdecl, plain ret; returns eax): global 0x795248, key "SpellLimitsMaxRoman" */
+    static TStaticConfigIntArray *InitLimitsMaxRoman();
+    /* 0x4B3A60 (cdecl, plain ret; returns eax): global 0x7951F8, key "SpellLimitsMaxViking" */
+    static TStaticConfigIntArray *InitLimitsMaxViking();
+    /* 0x4B3AC0 (cdecl, plain ret; returns eax): global 0x795140, key "SpellLimitsMaxMaya" */
+    static TStaticConfigIntArray *InitLimitsMaxMaya();
+    /* 0x4B3B20 (cdecl, plain ret; returns eax): global 0x795308, key "SpellLimitsMaxDark" */
+    static TStaticConfigIntArray *InitLimitsMaxDark();
+    /* 0x4B3B80 (cdecl, plain ret; returns eax): global 0x7956A0, key "SpellLimitsMaxTrojan" */
+    static TStaticConfigIntArray *InitLimitsMaxTrojan();
+    /* 0x4B3BE0 (cdecl, plain ret; returns eax): global 0x7956F0, key "SpellDurationsRoman" */
+    static TStaticConfigIntArray *InitDurationsRoman();
+    /* 0x4B3C40 (cdecl, plain ret; returns eax): global 0x794F88, key "SpellDurationsViking" */
+    static TStaticConfigIntArray *InitDurationsViking();
 };
 }
 
@@ -90,5 +112,16 @@ config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsRoman(v
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitEffectsViking(void);      /* 0x4B3160 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitSoundEffectsViking(void); /* 0x4B31C0 */
 config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinRoman(void);     /* 0x4B3820 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinViking(void);    /* 0x4B3880 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinMaya(void);      /* 0x4B38E0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinDark(void);      /* 0x4B3940 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMinTrojan(void);    /* 0x4B39A0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxRoman(void);     /* 0x4B3A00 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxViking(void);    /* 0x4B3A60 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxMaya(void);      /* 0x4B3AC0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxDark(void);      /* 0x4B3B20 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitLimitsMaxTrojan(void);    /* 0x4B3B80 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsRoman(void);     /* 0x4B3BE0 */
+config::TStaticConfigIntArray *CC_CDECL S4R_SpellConfigs_InitDurationsViking(void);    /* 0x4B3C40 */
 
 #endif

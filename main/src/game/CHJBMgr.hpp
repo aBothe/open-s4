@@ -45,5 +45,6 @@ bool CC_THISCALL S4R_CHJBMgr_Validate(game::CHJBMgr *self);
 void CC_THISCALL S4R_CHJBMgr_Activate(game::CHJBMgr *self, int player);
 bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::CHJBMgr *self);
 game::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::CHJBMgr *self);
+game::CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit(); /* 0x44E3C0: the constructor on the object at 0x72C408, entered by a jump */
 
 #endif

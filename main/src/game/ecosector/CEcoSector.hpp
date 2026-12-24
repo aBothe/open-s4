@@ -93,6 +93,11 @@ public:
     /* 0x49E210 (thiscall, no arguments; ret 0): every 16-byte record of v198 frees the pointer at its +4 (the free is called even
        for zero) and its words +4, +8 and +0xC are zeroed; then the array itself is freed and the three words of v198 are zeroed. */
     void ReleaseV198Entries();
+    /* 0x49AAA0 (thiscall, one stack argument: the record index; ret 4): the record of v198 at index holds a word array (begin, end at +4 and
+       +8, 2-byte words). Returns 0 when its begin is null or it holds fewer than two bytes; otherwise removes the last word from the array
+       and returns it (zero-extended). The original's loop that shifts the words down never runs (its start equals its end), so it is not
+       reproduced. */
+    uint32_t PopV198Word(uint32_t index);
     void CleanUpBuildingNeed(uint32_t id); /* 0x49C8A0 (thiscall, one stack argument; ret 4): erases the first element equal to id from each of the 43 records */
     /* 0x49DAE0 (thiscall, no arguments; ret 0): called on every slot sector by CEcoSectorManager::CallEachSlot (0x4A1F30). Reads
        the words at +0x20, +0x22, +0x26, +0x28, +0x2A, +0x2D0 and +0x2EA first; when words26 - words22 - word20 is positive it calls
@@ -272,6 +277,7 @@ static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::CEcoSector *self); /* 0x49E210 */
+uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *self, uint32_t index); /* 0x49AAA0, ret 4 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B010, ret 0xC */
 int32_t CC_THISCALL S4R_CEcoSector_FindTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B550, ret 0xC */

@@ -620,6 +620,34 @@ void game::statistics::CStatistic::CountPlayerKindPair(uint32_t first, uint32_t 
     ++*reinterpret_cast<uint32_t *>(self + 0x4C4u + 4u * (kind + 1098u * second));
 }
 
+/* 0x4B9680 (thiscall, three stack arguments: player, kind, amount; ret 0xC): the dword at +0xB68 + 4 * (kind + 1098 * player) gets the
+   amount, then the dword at +0xB80 of the player's block (stride 0x1128) gets it too. The original leaves the address of the second
+   dword in eax, which is returned. Names are dummies. */
+uint32_t *game::statistics::CStatistic::AddToTableB68AndB80(uint32_t player, uint32_t kind, uint32_t amount)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint32_t *>(self + 0xB68u + 4u * (kind + 1098u * player)) += amount;
+    uint32_t *const total = reinterpret_cast<uint32_t *>(self + 0x1128u * player + 0xB80u);
+    *total += amount;
+    return total;
+}
+
+/* 0x4BA300 (thiscall, one stack argument: the player; ret 4): the dwords +0x430, +0x434 and +0x438 of the player's block, summed */
+uint32_t game::statistics::CStatistic::PlayerSumAt430(uint32_t player)
+{
+    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
+    return *reinterpret_cast<const uint32_t *>(rec + 0x430u) + *reinterpret_cast<const uint32_t *>(rec + 0x434u)
+           + *reinterpret_cast<const uint32_t *>(rec + 0x438u);
+}
+
+/* 0x4BA330 (thiscall, one stack argument: the player; ret 4): the dwords +0x57C, +0x580 and +0x584 of the player's block, summed */
+uint32_t game::statistics::CStatistic::PlayerSumAt57C(uint32_t player)
+{
+    const uint8_t *const rec = reinterpret_cast<const uint8_t *>(this) + 0x1128u * player;
+    return *reinterpret_cast<const uint32_t *>(rec + 0x57Cu) + *reinterpret_cast<const uint32_t *>(rec + 0x580u)
+           + *reinterpret_cast<const uint32_t *>(rec + 0x584u);
+}
+
 /* 0x4B9A20 (thiscall, one stack argument: the player; ret 4): the total of table 3 (+0xF50 of the player's block).
    Table 3 (CountKindTable3, +0xE44) counts the kills of kinds 2 and 4 by the attacker, per object type. */
 uint32_t game::statistics::CStatistic::PlayerKind24ByAttackerTotal(uint32_t player)
@@ -724,6 +752,30 @@ void CC_THISCALL S4R_CStatistic_CountPlayerKindPair(game::statistics::CStatistic
 {
     self->CountPlayerKindPair(first, second, kind);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4B9680: thunk to CStatistic::AddToTableB68AndB80 (thiscall, ret 0xC; eax = the address returned) */
+uint32_t CC_THISCALL S4R_CStatistic_AddToTableB68AndB80(game::statistics::CStatistic *self, uint32_t player, uint32_t kind, uint32_t amount)
+{
+    const uint32_t result = reinterpret_cast<uint32_t>(self->AddToTableB68AndB80(player, kind, amount));
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4BA300: thunk to CStatistic::PlayerSumAt430 (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt430(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumAt430(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4BA330: thunk to CStatistic::PlayerSumAt57C (thiscall, ret 4) */
+uint32_t CC_THISCALL S4R_CStatistic_PlayerSumAt57C(game::statistics::CStatistic *self, uint32_t player)
+{
+    const uint32_t result = self->PlayerSumAt57C(player);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* 0x4B9A20: thunk to CStatistic::PlayerKind24ByAttackerTotal (thiscall, ret 4) */

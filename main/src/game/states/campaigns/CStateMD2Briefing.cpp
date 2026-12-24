@@ -359,7 +359,33 @@ bool CStateMD2Briefing::HandleEvent(const CEvn_Event *ev)
     }
 }
 
+/* 0x543C60 (cdecl, no arguments; ret 0): the scroller (0xA161C8) is set up for the briefing text: Init(wrapDlg 1,
+   wrapCtrl 0x713, dlg 1, ctrl 0x70D, visible 7). The arguments are pushed in that order by the listing (7 first). */
+void CC_CDECL CStateMD2Briefing::InitScroller()
+{
+    Scroller().Init(1, 0x713, 1, 0x70D, 7);
+}
+
+/* 0x542FB0 (cdecl, one argument; ret 0). Guess: the class is not proven, so the function sits here by its job. The
+   listing is a switch on n - 1 (unsigned compare with 0x29; any other value gives 0x13A) through a 42-entry jump table
+   at 0x5430C4; each case is "mov eax, id; ret". The table below holds those ids in the order of the table. */
+static const int32_t kMd2TextIds[42] = {
+    0x119, 0x118, 0x117, 0x131, 0x130, 0x12E, 0x13A, 0x12D, 0x12B, 0x122, 0x12A, 0x129, 0x128, 0x139, 0x127, 0x126,
+    0x125, 0x138, 0x124, 0x12F, 0x116, 0x137, 0x11B, 0x123, 0x136, 0x121, 0x135, 0x134, 0x133, 0x120, 0x132, 0x12C,
+    0x11F, 0x11C, 0x11E, 0x11D, 0x11A, 0x14A, 0x148, 0x149, 0x147, 0x14B,
+};
+
+int32_t CC_CDECL CStateMD2Briefing::TextIdOf(int32_t n)
+{
+    const uint32_t index = (uint32_t)(n - 1);
+    if (index > 0x29)
+        return 0x13A;
+    return kMd2TextIds[index];
+}
+
 /* hook entry points: qualified calls with `this` in ECX, see CStateMDBriefing.cpp */
+void CC_CDECL S4R_CStateMD2Briefing_InitScroller() { CStateMD2Briefing::InitScroller(); }
+int32_t CC_CDECL S4R_CStateMD2Briefing_TextIdOf(int32_t n) { return CStateMD2Briefing::TextIdOf(n); }
 CStateMD2Briefing *CC_THISCALL S4R_CStateMD2Briefing_ctor(CStateMD2Briefing *self, int param) { return new (self) CStateMD2Briefing(param); }
 CStateMD2Briefing *CC_THISCALL S4R_CStateMD2Briefing_DeletingDtor(CStateMD2Briefing *self, int flags)
 {

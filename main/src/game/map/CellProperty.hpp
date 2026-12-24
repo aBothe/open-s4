@@ -95,6 +95,27 @@ public:
     /* 0x580890 (stdcall; ret 8; name is a guess): the 16-bit word at +2 * the mode global in the cell record of the block that holds
        (x, y) (records of 42 bytes at 0x7DB3A8) */
     static uint32_t RecordWordForMode(int32_t x, int32_t y);
+    /* 0x5808D0 (stdcall; ret 8; tag 0x62 "Building Id"): KindEightIdOrZero of the cell word; 0 when the word is 0 */
+    static uint32_t BuildingId(int32_t x, int32_t y);
+    /* 0x580910 (stdcall; ret 8; tag 0x43 "Catapult-Sector Id"): the sector (+4) of the tile record whose index is CatapultTileId */
+    static uint32_t CatapultSectorId(int32_t x, int32_t y);
+    /* 0x580950 (stdcall; ret 8; tag 0x63 "Catapult-Tile Id"): the word of the cell in the table at 0x9A4128 when it is below 0x8000;
+       else 0 */
+    static uint32_t CatapultTileId(int32_t x, int32_t y);
+    /* 0x580990 (stdcall; ret 8; tag 0x64 "Deco-Object Id"): the object-store word of the cell (ObjectStore), zero-extended */
+    static uint32_t DecoObjectId(int32_t x, int32_t y);
+    /* 0x5809C0 (stdcall; ret 8; tag 0x45 "Eco-Sector Id"): the eco sector (+6) of the tile record whose index is the territory word
+       of the cell */
+    static uint32_t EcoSectorId(int32_t x, int32_t y);
+    /* 0x5809F0 (stdcall; ret 8; tag 0x42 "Square Borders"; name is the table text): x >> 4 when x is a multiple of 16; else y >> 4
+       when y is a multiple of 16; else 0 */
+    static int32_t SquareBorders(int32_t x, int32_t y);
+    /* 0x580A30 (stdcall; ret 8; tag 0x61 "Entity Dir"): 0 when the cell's flag bit 0 is set or its cell word is 0; else the signed byte
+       +0x44 of the object of that word, plus 10 */
+    static int32_t EntityDir(int32_t x, int32_t y);
+    /* 0x580A80 (stdcall; ret 8; tag 0x65 "Entity Task"): when the cell word's object has kind 1 (byte +0x0A), the signed byte +4 of the
+       block at +0x64 of that object; else 0 */
+    static int32_t EntityTask(int32_t x, int32_t y);
 };
 
 } /* namespace game::map */
@@ -132,6 +153,14 @@ uint32_t CC_STDCALL S4R_CellProperty_WaterFlags(int32_t x, int32_t y);         /
 uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y);               /* 0x581210 */
 uint32_t CC_STDCALL S4R_CellProperty_RecordByteForMode(int32_t x, int32_t y);  /* 0x580840 */
 uint32_t CC_STDCALL S4R_CellProperty_RecordWordForMode(int32_t x, int32_t y);  /* 0x580890 */
+uint32_t CC_STDCALL S4R_CellProperty_BuildingId(int32_t x, int32_t y);         /* 0x5808D0 */
+uint32_t CC_STDCALL S4R_CellProperty_CatapultSectorId(int32_t x, int32_t y);   /* 0x580910 */
+uint32_t CC_STDCALL S4R_CellProperty_CatapultTileId(int32_t x, int32_t y);     /* 0x580950 */
+uint32_t CC_STDCALL S4R_CellProperty_DecoObjectId(int32_t x, int32_t y);       /* 0x580990 */
+uint32_t CC_STDCALL S4R_CellProperty_EcoSectorId(int32_t x, int32_t y);        /* 0x5809C0 */
+int32_t CC_STDCALL S4R_CellProperty_SquareBorders(int32_t x, int32_t y);       /* 0x5809F0 */
+int32_t CC_STDCALL S4R_CellProperty_EntityDir(int32_t x, int32_t y);           /* 0x580A30 */
+int32_t CC_STDCALL S4R_CellProperty_EntityTask(int32_t x, int32_t y);          /* 0x580A80 */
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /* 0x581AF0 (cdecl; ret 0) */
 
 #endif

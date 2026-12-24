@@ -63,6 +63,9 @@ CSupplyPriorityVar *CSupplyPriorityVar::InitCoalWeaponsmith() { return Place(0x0
 CSupplyPriorityVar *CSupplyPriorityVar::InitCoalToolsmith() { return Place(0x00779430, At(0x0064EE6C), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitCoalIronmelt() { return Place(0x007795D8, At(0x0064EE7C), 0, 0, 0, 0, 0, 0); }
 CSupplyPriorityVar *CSupplyPriorityVar::InitCoalGoldmelt() { return Place(0x007793F0, At(0x0064EE8C), 0, 0, 0, 0, 0, 0); }
+CSupplyPriorityVar *CSupplyPriorityVar::InitCoalAmmomakerhut() { return Place(0x007797B8, At(0x0064EE9C), 0, 0, 0, 0, 0, 0); }     /* 0x48B5D0 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarWeaponsmith() { return Place(0x00779470, At(0x0064EEB0), 0, 0, 0, 0, 0, 0); }   /* 0x48B640 */
+CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarToolsmith() { return Place(0x00779550, At(0x0064EEC4), 0, 0, 0, 0, 0, 0); }     /* 0x48B6B0 */
 
 /* the ten initializers at 0x48B720 .. 0x48C2F0 (cdecl, no arguments; plain ret; eax is the object): the same shape, all six ints 0 */
 CSupplyPriorityVar *CSupplyPriorityVar::InitIronbarShipyard() { return Place(0x007794D0, At(0x0064EED8), 0, 0, 0, 0, 0, 0); }   /* 0x48B720 */
@@ -143,6 +146,12 @@ game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_Ini
 { return game::ecosector::supply::CSupplyPriorityVar::InitCoalIronmelt(); }
 game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalGoldmelt()
 { return game::ecosector::supply::CSupplyPriorityVar::InitCoalGoldmelt(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitCoalAmmomakerhut()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitCoalAmmomakerhut(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarWeaponsmith()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitIronbarWeaponsmith(); }
+game::ecosector::supply::CSupplyPriorityVar *CC_CDECL S4R_CSupplyPriorityVar_InitIronbarToolsmith()
+{ return game::ecosector::supply::CSupplyPriorityVar::InitIronbarToolsmith(); }
 
 namespace game::ecosector::supply {
 
@@ -164,6 +173,15 @@ int CSupplyPriorityVar::RegisterFishGoldmine() { return RegisterAtExit(&InitFish
 int CSupplyPriorityVar::RegisterFishIronmine() { return RegisterAtExit(&InitFishIronmine, 0x0048C250u); }
 int CSupplyPriorityVar::RegisterFishSulfurmine() { return RegisterAtExit(&InitFishSulfurmine, 0x0048C2C0u); }
 int CSupplyPriorityVar::RegisterFishStonemine() { return RegisterAtExit(&InitFishStonemine, 0x0048C330u); }
+int CSupplyPriorityVar::RegisterCoalToolsmith() { return RegisterAtExit(&InitCoalToolsmith, 0x0048B4C0u); }
+int CSupplyPriorityVar::RegisterCoalIronmelt() { return RegisterAtExit(&InitCoalIronmelt, 0x0048B530u); }
+int CSupplyPriorityVar::RegisterCoalGoldmelt() { return RegisterAtExit(&InitCoalGoldmelt, 0x0048B5A0u); }
+int CSupplyPriorityVar::RegisterIronbarShipyard() { return RegisterAtExit(&InitIronbarShipyard, 0x0048B760u); }
+int CSupplyPriorityVar::RegisterIronbarVehiclehall() { return RegisterAtExit(&InitIronbarVehiclehall, 0x0048B7D0u); }
+int CSupplyPriorityVar::RegisterLogAmmomakerhut() { return RegisterAtExit(&InitLogAmmomakerhut, 0x0048B840u); }
+int CSupplyPriorityVar::RegisterLogCharcoalmaker() { return RegisterAtExit(&InitLogCharcoalmaker, 0x0048B8B0u); }
+int CSupplyPriorityVar::RegisterLogSawmill() { return RegisterAtExit(&InitLogSawmill, 0x0048B920u); }
+int CSupplyPriorityVar::RegisterGrainAnimalranch() { return RegisterAtExit(&InitGrainAnimalranch, 0x0048B990u); }
 
 }
 
@@ -177,6 +195,15 @@ int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishGoldmine() { return game::ecosec
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishIronmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishIronmine(); }
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishSulfurmine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishSulfurmine(); }
 int CC_CDECL S4R_CSupplyPriorityVar_RegisterFishStonemine() { return game::ecosector::supply::CSupplyPriorityVar::RegisterFishStonemine(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalToolsmith() { return game::ecosector::supply::CSupplyPriorityVar::RegisterCoalToolsmith(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalIronmelt() { return game::ecosector::supply::CSupplyPriorityVar::RegisterCoalIronmelt(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterCoalGoldmelt() { return game::ecosector::supply::CSupplyPriorityVar::RegisterCoalGoldmelt(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarShipyard() { return game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarShipyard(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterIronbarVehiclehall() { return game::ecosector::supply::CSupplyPriorityVar::RegisterIronbarVehiclehall(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogAmmomakerhut() { return game::ecosector::supply::CSupplyPriorityVar::RegisterLogAmmomakerhut(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogCharcoalmaker() { return game::ecosector::supply::CSupplyPriorityVar::RegisterLogCharcoalmaker(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterLogSawmill() { return game::ecosector::supply::CSupplyPriorityVar::RegisterLogSawmill(); }
+int CC_CDECL S4R_CSupplyPriorityVar_RegisterGrainAnimalranch() { return game::ecosector::supply::CSupplyPriorityVar::RegisterGrainAnimalranch(); }
 
 /* 0x48B3C0 (thiscall, eight stack arguments, ret 0x20): the constructor as a hook thunk; the object is returned in eax */
 game::ecosector::supply::CSupplyPriorityVar *CC_THISCALL S4R_CSupplyPriorityVar_Ctor(game::ecosector::supply::CSupplyPriorityVar *self,

@@ -117,6 +117,19 @@ public:
        False when no listed id matches. Called by CEcoSector::FindForPile. */
     bool SetPileKindAndState(uint8_t kind, uint32_t id);
 
+    /* 0x43A9D0 (thiscall, no arguments; ret 0; returns eax): the number of the 43 bytes at +0x180 that are nonzero. The name is a guess. */
+    int CountKeysSet();
+
+    /* 0x43A9F0 (thiscall, no arguments; ret 0; returns eax): over the listed ids (the vector at +0x1B0; the count is the footprint's byte
+       +0x39, signed), the number of piles whose role state (0x41CB60) is not 0. The object must be a pile, else null, and the role read
+       faults as the original does. The name is a guess. */
+    int CountPilesNotStateZero();
+
+    /* 0x43ABE0 (thiscall, one argument: the key; ret 4; returns eax): the first index after the key whose byte at +0x180 is nonzero,
+       cycling over 1 to 42 (the index after 42 is 1); the key itself when the cycle returns to it. The original has no exit when the
+       key is 0 and no byte is set; this port keeps that. The name is a guess. */
+    int NextKeySet(int32_t key);
+
     /* 0x43A480 (thiscall, two arguments: the object and the flag, of which only the low byte counts; ret 8): virtual slot 22.
        Sets the globals 0x7945A0 to 0x7945A9 and the pairs at 0x7945AC from the listed objects, then sends the event 0x25C (flag)
        or 0x25A. See the .cpp */
@@ -198,6 +211,9 @@ void CC_THISCALL S4R_CStorageBuildingRole_SetKeyState(game::roles::buildings::CS
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_SumForKey(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43AE10 (ret 4) */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdWithStateZero(game::roles::buildings::CStorageBuildingRole *self); /* 0x43ADA0 (ret 0) */
 bool CC_THISCALL S4R_CStorageBuildingRole_SetPileKindAndState(game::roles::buildings::CStorageBuildingRole *self, uint8_t kind, uint32_t id); /* 0x43AD30 (ret 8) */
+int CC_THISCALL S4R_CStorageBuildingRole_CountKeysSet(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A9D0 (ret 0) */
+int CC_THISCALL S4R_CStorageBuildingRole_CountPilesNotStateZero(game::roles::buildings::CStorageBuildingRole *self); /* 0x43A9F0 (ret 0) */
+int CC_THISCALL S4R_CStorageBuildingRole_NextKeySet(game::roles::buildings::CStorageBuildingRole *self, int32_t key); /* 0x43ABE0 (ret 4) */
 uint32_t CC_THISCALL S4R_CStorageBuildingRole_FindIdToRelease(game::roles::buildings::CStorageBuildingRole *self, uint32_t key); /* 0x43AC20 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_ReleaseListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B120 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings::CStorageBuildingRole *self, uint32_t id); /* 0x43B040 (ret 4) */

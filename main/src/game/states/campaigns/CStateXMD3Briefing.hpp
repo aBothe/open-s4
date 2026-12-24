@@ -31,6 +31,8 @@ public:
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4df260 */
     static void CC_CDECL InitDialog();                       /* 0x549790: the dialog's open handler */
     static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x549870: dialog 1 */
+    /* 0x549750 (cdecl, no arguments; ret 0): Init of the scroller (0xA172A0) with wrapDlg 1, wrapCtrl 0xB6B, dlg 1, ctrl 0xB65, visible 7 */
+    static void CC_CDECL InitScroller();
 
     int     m_campaign;     /* +4: 0x15..0x18 for the Mission CD 3 campaigns; the campaign of the param's low word */
     int     m_mission;      /* +8: 0-based */
@@ -48,5 +50,6 @@ void CC_THISCALL S4R_CStateXMD3Briefing_dtor(::game::states::addons::CStateXMD3B
 bool CC_THISCALL S4R_CStateXMD3Briefing_Run(::game::states::addons::CStateXMD3Briefing *self);
 bool CC_THISCALL S4R_CStateXMD3Briefing_HandleEvent(::game::states::addons::CStateXMD3Briefing *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateXMD3Briefing_Open(::game::states::addons::CStateXMD3Briefing *self);
+void CC_CDECL S4R_CStateXMD3Briefing_InitScroller(); /* 0x549750 */
 
 #endif

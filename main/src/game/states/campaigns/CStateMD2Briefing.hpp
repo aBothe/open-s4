@@ -32,6 +32,11 @@ public:
     static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4d71f0 */
     static void CC_CDECL InitDialog();                       /* 0x543ca0: the dialog's open handler */
     static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x543db0: dialog 1 */
+    /* 0x543c60 (cdecl, no arguments; ret 0): Init of the scroller (0xA161C8) with wrapDlg 1, wrapCtrl 0x713, dlg 1, ctrl 0x70D, visible 7 */
+    static void CC_CDECL InitScroller();
+    /* 0x542fb0 (cdecl, one argument n; ret 0; guess: the class is not proven, the job is a table): the text id of the
+       entry n = 1..42 (table of 42 ids, 0x116..0x14B); any other n gives 0x13A. */
+    static int32_t CC_CDECL TextIdOf(int32_t n);
 
     int     m_campaign;     /* +4: 0x11..0x14 for the Mission CD 2 campaigns; the campaign of the param's low word */
     int     m_mission;      /* +8: 0-based */
@@ -49,5 +54,7 @@ void CC_THISCALL S4R_CStateMD2Briefing_dtor(::game::states::addons::CStateMD2Bri
 bool CC_THISCALL S4R_CStateMD2Briefing_Run(::game::states::addons::CStateMD2Briefing *self);
 bool CC_THISCALL S4R_CStateMD2Briefing_HandleEvent(::game::states::addons::CStateMD2Briefing *self, const engine::CEvn_Event *ev);
 void CC_THISCALL S4R_CStateMD2Briefing_Open(::game::states::addons::CStateMD2Briefing *self);
+void CC_CDECL S4R_CStateMD2Briefing_InitScroller(); /* 0x543C60 */
+int32_t CC_CDECL S4R_CStateMD2Briefing_TextIdOf(int32_t n); /* 0x542FB0 */
 
 #endif
