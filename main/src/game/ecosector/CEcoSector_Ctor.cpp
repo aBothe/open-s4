@@ -2,7 +2,7 @@
  * game/CEcoSector_Ctor.cpp - the constructor of CEcoSector (0x4975A0, thiscall, a byte and a dword; ret 8).
  *
  * The whole original is rebuilt here, from 0x4975A0 to the registry call and the epilogue (0x497D8F). The calls
- * to helpers that are not rebuilt go to their original addresses (ORIG_* macros below). The constructor calls
+ * to helpers that are not rebuilt go to their original addresses. The constructor calls
  * EcoVector::EraseQueues (0x4775A0) only when the vector at +0x188 holds more than 43 elements, which a fresh sector
  * never does; the other helpers are listed in the boundary below with their confidence in docs/eco-ctor-helpers.md.
  *
@@ -307,11 +307,11 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         if (begin != 0)
             size = (uint32_t)((int32_t)(end - begin) / 48);  /* 0x497843..0x49785C: the magic multiply, /48 */
         if (size < 43) {
-            /* 0x49788F: EcoVector::InsertQueues (0x476FD0, thiscall, three stack arguments, ret 0xC; not rebuilt: called by address) */
-            ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)(&s->v188, end, 43 - size, &elem);
+            /* 0x49788F: EcoVector::InsertQueues (0x476FD0) */
+            s->v188.InsertQueues(end, 43 - size, reinterpret_cast<const msvc6::DequeRecord<uint16_t> *>(&elem));
         } else if (static_cast<int32_t>(size) > 43) {                /* 0x497898..0x4978A0: the signed count of 0x476FA0 (EcoVector::Count48), the vector unchanged */
-            /* 0x4978B2: erase(begin+0x810, end); EcoVector::EraseQueues (0x4775A0, thiscall, ret 8; not rebuilt: called by address) */
-            ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)(&s->v188, begin + 43 * 48, end);
+            /* 0x4978B2: erase(begin+0x810, end); EcoVector::EraseQueues (0x4775A0) */
+            s->v188.EraseQueues(begin + 43 * 48, end);
         }
     }
 

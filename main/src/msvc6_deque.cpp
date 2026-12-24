@@ -69,6 +69,12 @@ void CC_STDCALL S4R_DequeRecordFreeBlock(void *block, uint32_t unused)
     S4R_NO_TAIL_JUMP();
 }
 
+void CC_THISCALL S4R_DequeRecordDrain(msvc6::DequeRecord<uint16_t> *self)
+{
+    self->Drain();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x477D70 */
 {
     self->Increment();

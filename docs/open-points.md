@@ -325,3 +325,10 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   The two constructors drop the original's exception frames.
 - Skipped: 0x425CD0 (throws an unidentified exception type), 0x4B7850, 0x413FB0, 0x4100E0, 0x5020F0 (unverified callees),
   0x476FD0, 0x4775A0 (callees 0x476E40, 0x4783A0 not mapped), 0x478B80.
+
+## Eighteenth wave (3 ports: the eco sector's vector of deques)
+- `EcoVector::InsertQueues` (0x476FD0) and `DequeRecord::Drain` (0x476E40) run when eco sectors are built (hit counters in every
+  test step). Only the reallocating case of the insert is reached by a fresh sector; the two cases with spare capacity are
+  checked against the listing only.
+- `EcoVector::EraseQueues` (0x4775A0) is unreached (a vector with more than 43 records): listing only. The deque
+  assignment operator (0x4783A0) stays original, with its callee 0x478B80.

@@ -53,6 +53,15 @@ struct EcoVector {
        (operator delete) and begin, end and capacity are zeroed. Called for the eco sector's list at +0x188 by ~CEcoSector. */
     void DestroyQueueRecords();
 
+    /* 0x476FD0 (thiscall, three stack arguments pos, count, value; ret 0xC): vector<deque>::insert(pos, count, value). pos is the
+       address of a record of this vector (or end). Records are copied with the deque copy constructor (0x478290) and assigned
+       with the deque assignment (0x4783A0, original). */
+    void InsertQueues(uint32_t pos, uint32_t count, const msvc6::DequeRecord<uint16_t> *value);
+
+    /* 0x4775A0 (thiscall, two stack arguments first, last; ret 8; returns first): vector<deque>::erase(first, last). The records
+       behind last are assigned down, the records left over at the end are emptied, and end moves down. */
+    uint32_t EraseQueues(uint32_t first, uint32_t last);
+
     /* 0x423910 (thiscall, no arguments; ret 0): operator delete of the storage (begin), then begin, end and capacity are zeroed.
        The original leaves the saved ecx slot holding the old begin; no caller reads ecx after the call. */
     void ReleaseStorage();
@@ -109,6 +118,9 @@ int32_t CC_THISCALL S4R_EcoVector_Count8(const game::ecosector::EcoVector *self)
 int32_t CC_THISCALL S4R_EcoVector_Count16(const game::ecosector::EcoVector *self); /* 0x49E700 (ret 0) */
 void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count, const void *value); /* 0x423B60 (ret 0xC) */
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self); /* 0x476D10 (ret 0) */
+void CC_THISCALL S4R_EcoVector_InsertQueues(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count,
+                                            const msvc6::DequeRecord<uint16_t> *value); /* 0x476FD0 (ret 0xC) */
+uint32_t CC_THISCALL S4R_EcoVector_EraseQueues(game::ecosector::EcoVector *self, uint32_t first, uint32_t last); /* 0x4775A0 (ret 8) */
 void CC_THISCALL S4R_EcoVector_ReleaseStorage(game::ecosector::EcoVector *self); /* 0x423910 (ret 0) */
 uint32_t CC_STDCALL S4R_EcoVector_CopyDwords(uint32_t first, uint32_t last, uint32_t out); /* 0x423AF0 (ret 0xC) */
 uint32_t CC_STDCALL S4R_EcoVector_FillDwords(uint32_t dst, uint32_t count, const void *value); /* 0x423B20 (ret 0xC) */

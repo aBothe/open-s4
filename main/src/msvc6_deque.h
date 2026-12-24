@@ -184,6 +184,17 @@ template <class T> struct DequeRecord {
         return result;
     }
 
+    /* 0x476E40 (thiscall, no arguments; ret 0): every element is popped from the front, which frees the blocks and the map. */
+    void Drain()
+    {
+        while (count != 0) {
+            begin.cur += 1;
+            count -= 1;
+            if (count == 0 || begin.cur == begin.blockEnd)
+                PopFront();
+        }
+    }
+
     /* 0x476EF0 (thiscall, no arguments; ret 0): the element count, the word at +0x2C (the original returns it in eax). */
     uint32_t Count() const
     {
@@ -406,6 +417,7 @@ static_assert(offsetof(DequeRecord<uint16_t>, count) == 0x2C, "DequeRecord::coun
 
 /* the hook entries of the deque steps (uint16_t elements, the list records of the object manager and the eco sectors) */
 void CC_THISCALL S4R_DequeIteratorClear(msvc6::DequeIterator<uint16_t> *self);
+void CC_THISCALL S4R_DequeRecordDrain(msvc6::DequeRecord<uint16_t> *self); /* 0x476E40 (ret 0) */
 msvc6::DequeIterator<uint16_t> *CC_THISCALL S4R_DequeIteratorCopy(msvc6::DequeIterator<uint16_t> *self,
                                                                   const msvc6::DequeIterator<uint16_t> *src); /* 0x478AD0 (ret 4) */
 msvc6::DequeIterator<uint16_t> *CC_CDECL S4R_DequeIteratorCopyRange(msvc6::DequeIterator<uint16_t> *result,

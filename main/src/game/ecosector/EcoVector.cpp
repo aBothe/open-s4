@@ -16,6 +16,24 @@ namespace game::ecosector {
 
 namespace {
 
+/* the record at an address of the vector of deques (0x30 bytes each) */
+inline msvc6::DequeRecord<uint16_t> *RecordAt(uint32_t address)
+{
+    return reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(address));
+}
+
+/* the deque copy constructor (0x478290) between two record addresses */
+inline void CopyConstructQueue(uint32_t dst, uint32_t src)
+{
+    S4R_DequeRecord_CopyConstruct(RecordAt(dst), RecordAt(src));
+}
+
+/* the deque assignment operator, still original (0x4783A0, thiscall, one stack argument; ret 4) */
+inline void AssignQueue(uint32_t dst, const msvc6::DequeRecord<uint16_t> *src)
+{
+    ((void(CC_THISCALL *)(void *, const void *))0x004783A0u)(RecordAt(dst), src);
+}
+
 inline uint8_t &ByteAt(uintptr_t address)
 {
     return *reinterpret_cast<uint8_t *>(address);
@@ -196,18 +214,90 @@ void EcoVector::DestroyQueueRecords()
 {
     const uint32_t last = end;
     for (uint32_t p = begin; p != last; p += 0x30) {
-        msvc6::DequeRecord<uint16_t> *rec = reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(static_cast<uintptr_t>(p));
-        while (rec->count != 0) {
-            rec->begin.cur += 1;
-            rec->count -= 1;
-            if (rec->count == 0 || rec->begin.cur == rec->begin.blockEnd)
-                rec->PopFront();
-        }
+        RecordAt(p)->Drain();
     }
     msvc6::DequeFree(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
     begin = 0;
     end = 0;
     capacity = 0;
+}
+
+/* 0x476FD0: vector<deque>::insert(pos, count, value). Three cases: too little capacity (a new block of size + max(size, count)
+   records, everything is copy-constructed into it and the old records are destroyed); fewer records behind pos than count (the
+   tail is copy-constructed count records up, value is copy-constructed into the gap and assigned over the old tail); otherwise
+   (the last count records are copy-constructed past the end, the rest of the tail is assigned upwards, value is assigned into
+   the gap). The capacity tests are unsigned, as in the original. */
+void EcoVector::InsertQueues(uint32_t pos, uint32_t count, const msvc6::DequeRecord<uint16_t> *value)
+{
+    constexpr uint32_t kRecord = 0x30;
+    const auto records = [](uint32_t bytes) { return static_cast<uint32_t>(static_cast<int32_t>(bytes) / 48); };
+
+    if (records(capacity - end) < count) {
+        const uint32_t size = static_cast<uint32_t>(Count48());
+        const uint32_t grow = (begin != 0 && count < size) ? size : count;
+        int32_t newCapacity = static_cast<int32_t>(size + grow);
+        if (newCapacity < 0)
+            newCapacity = 0;
+        const uint32_t block = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game_new(static_cast<uint32_t>(newCapacity) * kRecord)));
+
+        uint32_t out = block;
+        for (uint32_t p = begin; p != pos; p += kRecord, out += kRecord)
+            CopyConstructQueue(out, p);
+        for (uint32_t i = 0; i < count; ++i)
+            S4R_DequeRecord_CopyConstruct(RecordAt(out + i * kRecord), value);
+        uint32_t tail = out + count * kRecord;
+        for (uint32_t p = pos; p != end; p += kRecord, tail += kRecord)
+            CopyConstructQueue(tail, p);
+
+        for (uint32_t p = begin; p != end; p += kRecord)
+            RecordAt(p)->Drain();
+        msvc6::DequeFree(reinterpret_cast<void *>(static_cast<uintptr_t>(begin)));
+
+        capacity = block + static_cast<uint32_t>(newCapacity) * kRecord;
+        const uint32_t newSize = count + static_cast<uint32_t>(Count48());   /* from the old begin and end */
+        begin = block;
+        end = block + newSize * kRecord;
+        return;
+    }
+
+    const uint32_t oldEnd = end;
+    if (records(oldEnd - pos) < count) {
+        uint32_t out = pos + count * kRecord;
+        for (uint32_t p = pos; p != oldEnd; p += kRecord, out += kRecord)
+            CopyConstructQueue(out, p);
+        const uint32_t gap = count - records(oldEnd - pos);
+        for (uint32_t i = 0; i < gap; ++i)
+            S4R_DequeRecord_CopyConstruct(RecordAt(oldEnd + i * kRecord), value);
+        for (uint32_t p = pos; p != oldEnd; p += kRecord)
+            AssignQueue(p, value);
+        end += count * kRecord;
+    } else if (count != 0) {
+        uint32_t out = oldEnd;
+        for (uint32_t p = oldEnd - count * kRecord; p != oldEnd; p += kRecord, out += kRecord)
+            CopyConstructQueue(out, p);
+        uint32_t src = oldEnd - count * kRecord;
+        uint32_t dst = oldEnd;
+        while (src != pos) {
+            src -= kRecord;
+            dst -= kRecord;
+            AssignQueue(dst, RecordAt(src));
+        }
+        for (uint32_t p = pos; p != pos + count * kRecord; p += kRecord)
+            AssignQueue(p, value);
+        end += count * kRecord;
+    }
+}
+
+/* 0x4775A0: vector<deque>::erase(first, last). The original has the deque assignment inlined; it is called here. */
+uint32_t EcoVector::EraseQueues(uint32_t first, uint32_t last)
+{
+    uint32_t out = first;
+    for (uint32_t p = last; p != end; p += 0x30, out += 0x30)
+        AssignQueue(out, RecordAt(p));
+    for (uint32_t p = out; p != end; p += 0x30)
+        RecordAt(p)->Drain();
+    end = out;
+    return first;
 }
 
 /* 0x423910 (thiscall, no arguments; ret 0): operator delete of begin (unconditional, as the original), then the three words are zeroed. */
@@ -402,6 +492,20 @@ void CC_THISCALL S4R_EcoVector_InsertBytes(game::ecosector::EcoVector *self, uin
 }
 
 /* 0x476D10 (thiscall, ret 0): the hook of EcoVector::DestroyQueueRecords */
+void CC_THISCALL S4R_EcoVector_InsertQueues(game::ecosector::EcoVector *self, uint32_t pos, uint32_t count,
+                                            const msvc6::DequeRecord<uint16_t> *value)
+{
+    self->InsertQueues(pos, count, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_EcoVector_EraseQueues(game::ecosector::EcoVector *self, uint32_t first, uint32_t last)
+{
+    const uint32_t r = self->EraseQueues(first, last);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 void CC_THISCALL S4R_EcoVector_DestroyQueueRecords(game::ecosector::EcoVector *self)
 {
     self->DestroyQueueRecords();

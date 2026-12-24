@@ -6180,6 +6180,10 @@ static const hooks::Hook kHooks[] = {
     {0x00504630, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIAgent_SetOwner, "game::ai::agents::CAIAgent::SetOwner (0x504630; thiscall; ret 4)"},
     {0x00510130, {0x6A, 0xFF, 0x68, 0xBB, 0xA7}, (void *)S4R_CAISectorAI_Construct, "game::ai::sectors::CAISectorAI::Construct (0x510130; thiscall; ret 4; returns this)"},
     {0x0058AA20, {0x8B, 0x41, 0x14, 0x8B, 0x49}, (void *)S4R_TextLineReader_RaiseError, "io::TextLineReader::RaiseError (0x58AA20; thiscall; ret 4; never returns)"},
+    /* wave: eighteenth wave */
+    {0x00476E40, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_DequeRecordDrain, "msvc6::DequeRecord::Drain (0x476E40; thiscall; ret 0)"},
+    {0x00476FD0, {0x81, 0xEC, 0xFC, 0x00, 0x00}, (void *)S4R_EcoVector_InsertQueues, "game::ecosector::EcoVector::InsertQueues (0x476FD0; thiscall; ret 0xC)"},
+    {0x004775A0, {0x81, 0xEC, 0x08, 0x01, 0x00}, (void *)S4R_EcoVector_EraseQueues, "game::ecosector::EcoVector::EraseQueues (0x4775A0; thiscall; ret 8; returns first)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
