@@ -282,6 +282,10 @@ See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
   tick 70); a rerun gave 7 of 7. The trace is limited by wall-clock time, so one short run is not a result: rerun before
   judging a seed comparison.
 
+- **Void thunks with a returned eax.** The hooks of 0x41FBA0, 0x476070 (CMapObjectMgr::Kill) and 0x476940 are void, but some
+  original callers pass the eax they leave on to their own caller (and CPileManager::KillPile and the CBuildingLists and
+  CAnimal ports return it). No caller reads it at the call itself; whether a further caller does is not traced.
+
 ## 6. Re-measuring
 
 1. Coverage: `tools/ghidra.ps1 Funcs.java <log> <out> 0x401000 0x5A0000` from the main checkout (item 5.2), summed over the

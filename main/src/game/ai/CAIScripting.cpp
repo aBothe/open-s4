@@ -242,7 +242,7 @@ uint32_t CAIScripting::DarkTribeDbgIgnoreFighters()
     return SetSlotFlagBit(player, value == 0 ? 1 : 0, 0x40000000u);
 }
 
-/* 0x50FDB0 (Lua GuardRegion, cdecl, ret 0): the kind must be 1..8 with team (0x8076DC) above 0, and the value 1..16;
+/* 0x50FDB0 (Lua GuardRegion, cdecl, ret 0): the kind must be 1..8 with team (0x8076DC) above 0, and the value 1..15;
    then the dword at 0x7D8D54 + (kind * 16 + value) * 4 gets bit 0 set. Exits: kind - 1 when the kind is out of range; the
    kind - 1 with its low byte replaced by the team test (setg) when the team is not above 0; the value when it is out of
    range; the entry's address otherwise. */
@@ -259,7 +259,7 @@ uint32_t CAIScripting::GuardRegion()
     }
     const int32_t value = ArgInt(2);
     const uint32_t valueMinus1 = static_cast<uint32_t>(value - 1);
-    if (valueMinus1 >= 0x10u) {
+    if (valueMinus1 >= 0x0Fu) {
         return static_cast<uint32_t>(value);
     }
     const uint32_t index = static_cast<uint32_t>(kind) * 16u + static_cast<uint32_t>(value);
