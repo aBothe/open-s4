@@ -1,6 +1,7 @@
 #ifndef GAME_OBJECTS_RINGSCAN_HPP
 #define GAME_OBJECTS_RINGSCAN_HPP
 
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/map/Landscape.hpp"
@@ -15,7 +16,7 @@ template <class Mixin>
 uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
 {
     const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *ring = game::movement::WalkTables::Spiral();
     uint32_t i = 0;
     do {
         const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());

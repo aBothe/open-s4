@@ -34,6 +34,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/movement/WalkTables.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CPile.hpp"
@@ -287,7 +288,7 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
  */
 uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
-    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int8_t *pairs = game::movement::WalkTables::Spiral();
     const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
     const uint16_t *cellIds = game::map::Landscape::Get().ObjectStore();
 

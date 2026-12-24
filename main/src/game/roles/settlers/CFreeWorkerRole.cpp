@@ -11,6 +11,7 @@
    Also rebuilt: the logic step (0x44AB80, slot 10, LogicStep, hooked as S4R_CFreeWorkerRole_LogicStep).
    Not rebuilt yet: the load constructor (0x44A240). HandleEvent (0x44B0E0) and Release (0x44B330)
    are rebuilt below. */
+#include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
@@ -567,7 +568,7 @@ void ScanRingHeading(game::simulation::ObjectBase *settler)
     const int32_t width = game::map::Landscape::Get().Size();
     uint8_t *cells = game::map::Landscape::Get().Bytes();
     uint8_t *flagMap = game::map::Landscape::Get().LevelBytes();
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *ring = game::movement::WalkTables::Spiral();
     uint8_t carried = 0;
     for (uint32_t j = 0; j < 19; ++j) {
         const int8_t *entry = ring + 4 * j;

@@ -2,6 +2,7 @@
  * CellProperty.cpp - the cell property getters of the table at 0x665500 (see CellProperty.hpp). Each getter reads the map
  * globals through Landscape and TileRecord. No EH frame in any of them.
  */
+#include "game/animals/CAnimalManager.hpp"
 #include "msvc6.h"
 #include "game/map/CellProperty.hpp"
 #include "game/map/CFogging.hpp"
@@ -336,7 +337,7 @@ uint32_t CellProperty::WaterCount(int32_t x, int32_t y)
         return 0;
     }
     /* 0x86ADBC is the byte array itself (indexed directly by the original), not a pointer variable */
-    const uint8_t *blocks = reinterpret_cast<const uint8_t *>(0x0086ADBCu);
+    const uint8_t *blocks = game::animals::CAnimalManager::MapLevel();
     return static_cast<uint32_t>(blocks[BlockOf(x, y)]) * 2u;
 }
 

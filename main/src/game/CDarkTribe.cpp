@@ -4,6 +4,8 @@
  *        2 (0x0048F2D0), 4 (0x0048F640) and 6 (0x0048EE30).
  */
 
+#include "game/movement/WalkTables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/CDarkTribe.hpp"
@@ -568,7 +570,7 @@ uint32_t CDarkTribe::Slot3(uint32_t a, uint32_t b, uint32_t flag)
 {
     const int count = ((flag & 0xFF) != 0) ? 7 : 1;
     util::CRandom *rng = reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
-    const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *offset = game::CellOffsetTable::Steps();
     for (int i = 0; i < count; ++i, offset += 4) {
         if (reinterpret_cast<uintptr_t>(offset) > 0x0066E6EDu && reinterpret_cast<uintptr_t>(offset) != 0x0066E705u) {
             if ((rng->Step() & 0xFFFF0000u) < 0x40000000u) {
@@ -683,7 +685,7 @@ bool CDarkTribe::Slot7(uint32_t cell, uint8_t flag)
 {
     const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     const uint8_t *cells = game::map::Landscape::Get().Bytes();
-    const int32_t *ring = reinterpret_cast<const int32_t *>(0x00681E20u);
+    const int32_t *ring = game::movement::WalkTables::NearOffsets();
     const uint32_t mask = (flag != 0) ? 0x40u : 0x48u;
     const uint32_t bit2 = (flag != 0) ? 4u : 0u;
 

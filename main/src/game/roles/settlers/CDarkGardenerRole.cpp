@@ -1,5 +1,6 @@
 /* CDarkGardenerRole.cpp - CDarkGardenerRole (CDarkGardenerRole.hpp): 0x446FD0 (QueueStep, slot 9), 0x446BA0 (ResetQueue,
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
+#include "game/movement/WalkTables.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -352,7 +353,7 @@ bool game::roles::settlers::CDarkGardenerRole::FindTargetCell(game::simulation::
         return false;
     }
 
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int8_t *offsets = game::movement::WalkTables::Spiral();
     uint32_t bestMetric = 0xFFFFFFFFu;
     int32_t bestX = -1;
     int32_t bestY = -1;

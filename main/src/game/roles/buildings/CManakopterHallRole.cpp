@@ -3,6 +3,7 @@
    (ReturnZero, slots 13 and 14), 0x431500 (NoOp23).
    Also rebuilt: slot 1 0x431630 (Dump), slot 3 0x4317F0 (Step), slot 5 0x431A10. Not rebuilt (original code): slot 6 0x431780 (rebuilt,
    see below), slot 17 0x431AA0, slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -279,7 +280,7 @@ bool game::roles::buildings::CManakopterHallRole::FindPlacement(game::simulation
 
     void *const finder = game::roles::settlers::CShamanRole::Manager();
     void **const finderVtable = *reinterpret_cast<void ***>(finder);
-    const uint32_t raceEntry = reinterpret_cast<const uint32_t *>(0x00807724)[player];
+    const uint32_t raceEntry = game::ai::AIMaskTables::SearchMasks()[player];
     const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *, uint32_t)>(finderVtable[0])(
         finder, static_cast<uint32_t>(player), raceEntry, &x, &y, 0u);
     if (found != 0)

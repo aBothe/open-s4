@@ -107,7 +107,7 @@ void CC_CDECL S4R_RefreshRandomMapCounts(void)
     const bool cycleA = CStateMDRandomMapParameters::CycleA() != 0;
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7C8, cycleA);
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7C9, cycleA);
-    const bool cycleB = GAME_VAR(uint8_t, 0x007B7727) != 0;
+    const bool cycleB = game::states::addons::CStateMDRandomMapParameters::CycleB() != 0;
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7CE, cycleB);
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7CF, cycleB);
     gui->EnableControl(CStateMainMenu::CurrentDialog(), 0x7E1, CStateMainMenu::CurrentDialog() == 7);

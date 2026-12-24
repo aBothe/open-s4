@@ -6,6 +6,8 @@
    0x438BF0 (slot 3, Step).
    Not rebuilt yet (original code): the stream constructor (0x438920).
    Also rebuilt: slot 19 (0x438B00). */
+#include "game/roles/buildings/BuildingFootprintTable.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -221,7 +223,7 @@ void game::roles::buildings::CSimpleBuildingRole::Step(game::simulation::ObjectB
     const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(building->point50) & 0xFFFFu);
     const int32_t y0 = building->point50 >> 16;
     const int32_t width = game::map::Landscape::Get().Size();
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int8_t *offsets = game::movement::WalkTables::Spiral();
     int32_t steps = 30;
     bool found = false;
     for (int32_t i = 0; i < 30; ++i) {
@@ -355,7 +357,7 @@ void CSimpleBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     const game::RaceKind a = building->Race();
     uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
-    typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
+    typeEntry = game::roles::buildings::BuildingFootprintTable::Records() + 848 * e;
     if (building->buildingKind == BuildingKind::Healerhut) {
         field20 = 0;
         return;

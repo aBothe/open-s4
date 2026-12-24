@@ -12,6 +12,7 @@
  * CStatistic.cpp - CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
+#include "game/roles/settlers/CPriestRole.hpp"
 #include "game/statistics/StatisticKindBlock.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
@@ -270,7 +271,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
         return cache[slot];
 
     const int32_t s = static_cast<int32_t>((flags >> 1) & 1u);
-    const int32_t g1 = GAME_VAR(int32_t, 0x00795338);
+    const int32_t g1 = game::roles::settlers::CPriestRole::SpellRaiseBase();
     const int32_t x1 = static_cast<int32_t>(static_cast<uint32_t>(g1 >> s) << 8);
     const int32_t e1 = x1 / 100;
     const int32_t *weights = reinterpret_cast<int32_t *const *>(static_cast<uintptr_t>(0x005D78D8u))[race];
@@ -281,7 +282,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
     } else {
         w = 1;
     }
-    const int32_t g2 = GAME_VAR(int32_t, 0x00795868);
+    const int32_t g2 = game::roles::settlers::CPriestRole::SpellLimitBase();
     const int32_t x2 = static_cast<int32_t>((static_cast<uint32_t>(g2) + 100u) * static_cast<uint32_t>(w));
     const int32_t q = x2 / 100;
     const uint32_t slotWord = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007D1B78u + 4u * (slot + 36u * player)));

@@ -1,6 +1,7 @@
 /*
  * game/astar/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
  */
+#include "game/movement/WalkTables.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CAStar64Catapult.hpp"
@@ -16,7 +17,7 @@ static uint16_t *CatapultCellWords()
 /* the seven neighbour offsets of the step cost (0x681E58, dwords; filled at run time) */
 static const int *CatapultOffsets()
 {
-    return reinterpret_cast<const int *>(0x00681E58);
+    return game::movement::WalkTables::RingOffsets();
 }
 
 /* 0x518700 (cdecl, no arguments): the object at 0x81FE04 gets this class's vtable */

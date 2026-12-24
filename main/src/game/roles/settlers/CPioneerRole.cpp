@@ -7,6 +7,7 @@
  */
 
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
@@ -166,7 +167,7 @@ bool CPioneerRole::FindWorkCell(game::simulation::ObjectBase *settler)
     const int sx = settler->pos.X();
     const int sy = settler->pos.Y();
     const uint16_t sector0 = game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[sy * width + sx]).Sector();
-    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *pairs = game::movement::WalkTables::Spiral();
 
     uint32_t bestCost = 0xFFFFFFFFu;
     int bestX = -1;

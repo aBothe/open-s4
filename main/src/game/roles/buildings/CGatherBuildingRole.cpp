@@ -4,6 +4,7 @@
    0x430630 (slot 7, the type setter with the 0x72E154 kind table).
    Also rebuilt: slot 3 (0x4307F0, the step: the state machine, see Step), slot 5 (0x430A20), slot 6 (0x4306A0) and slot 22
    (0x430AA0). Not rebuilt yet (original code): the stream constructor (0x430540). */
+#include "game/roles/buildings/BuildingFootprintTable.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -360,7 +361,7 @@ void CGatherBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     const game::RaceKind a = building->Race();
     uint32_t e = 83 * static_cast<unsigned>(a) + building->type;
-    typeEntry = reinterpret_cast<uint8_t *>(0x0068CFB0) + 848 * e;
+    typeEntry = game::roles::buildings::BuildingFootprintTable::Records() + 848 * e;
     int32_t kind = static_cast<int8_t>(reinterpret_cast<uint8_t *>(typeEntry)[0x1DE]);
     int32_t idx = 11 * kind + 770 * static_cast<int32_t>(a);
     uint32_t record = reinterpret_cast<uint32_t *>(0x0072E154)[idx];

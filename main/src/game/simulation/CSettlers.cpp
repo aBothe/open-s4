@@ -220,8 +220,8 @@ void CSettlers::ReleaseById(unsigned id)
         UncountSettler(player, type);
     }
     --settlerCount;
-    if (GAME_VAR(int32_t, 0x00629BC8) == static_cast<int32_t>(id))
-        GAME_VAR(int32_t, 0x00629BC8) = 0;
+    if (game::CHJBMgr::ResetFlag() == static_cast<int32_t>(id))
+        game::CHJBMgr::ResetFlag() = 0;
 }
 
 namespace {
@@ -290,7 +290,7 @@ uint32_t CSettlers::TakeNearestSettler(uint32_t ownerId, uint32_t a, uint32_t b)
    The loop runs while left is not 0 and the offset is below 0x681F6D; each offset is 4 bytes (dx at -1, dy at 0). */
 uint32_t CSettlers::PlaceOrder(int x, int y, int player, int kind, int left, int addCount)
 {
-    const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *offset = game::CellOffsetTable::Steps();
     const uintptr_t end = 0x00681F6Du;
     for (; reinterpret_cast<uintptr_t>(offset) < end && left != 0; offset += 4) {
         const int width = game::map::Landscape::Get().Size();   /* read again after each AddSettler, as the original does */
@@ -360,7 +360,7 @@ bool CSettlers::FindSettlerCell(int *x, int *y, int sector)
     const int count = *reinterpret_cast<const uint16_t *>(0x0066E5FAu);
     int i = 0;
     while (i <= count) {
-        const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu) + 4 * i;
+        const int8_t *offset = game::CellOffsetTable::Steps() + 4 * i;
         const int nx = xv + offset[-1];
         const int ny = yv + offset[0];
         ++i;

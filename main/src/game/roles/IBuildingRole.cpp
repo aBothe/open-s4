@@ -1,5 +1,7 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
+#include "game/movement/WalkTables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "msvc6_stream.h"
@@ -533,8 +535,8 @@ bool IBuildingRole::SearchCandidate(game::simulation::CBuilding *building, int n
             int32_t i = 0;
             for (; i < len; ++i) {
                 const uint32_t idx = static_cast<uint32_t>(v + i);
-                const int32_t dx = GAME_VAR(int8_t, 0x0066E6ECu + 4u * idx);
-                const int32_t dy = GAME_VAR(int8_t, 0x0066E6EDu + 4u * idx);
+                const int32_t dx = game::movement::WalkTables::Spiral()[4u * idx];
+                const int32_t dy = game::CellOffsetTable::Steps()[4u * idx];
                 const int32_t cx = x + dx;
                 const int32_t cy = y + dy;
 

@@ -3,6 +3,7 @@
  * The owner's team mask is the dword at 0x807700 + 4 * owner; the object list is CObjectList (0x738A4C), the cell lists
  * are the word heads at 0x9A4690 + 20 * block (block = y * 64 + x, from BlockList::Collect).
  */
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -24,7 +25,7 @@ void CAINearbyCounts::Fill(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_
     game::map::BlockList list;
     list.Collect(static_cast<int>(x), static_cast<int>(y), static_cast<int>(radius));
 
-    const uint32_t mask = reinterpret_cast<const uint32_t *>(0x00807700u)[owner];
+    const uint32_t mask = game::ai::AIMaskTables::PlayerMasks()[owner];
     int32_t c[6] = {0, 0, 0, 0, 0, 0};
 
     const int32_t blockCount = static_cast<int32_t>(list.count);

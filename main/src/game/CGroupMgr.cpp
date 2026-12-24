@@ -1,4 +1,5 @@
 /* game/CGroupMgr.cpp - the indexing slots 3 and 4 of CGroupMgr (0x474650, 0x474680), see game/CGroupMgr.hpp */
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -117,7 +118,7 @@ CGroupMgr::CellList *CGroupMgr::CellList::Fill(int32_t x, int32_t y, int32_t cel
         const uint32_t searchCount = game::roles::settlers::CCarrierRole::SearchCount();
         bool found = false;
         for (uint32_t k = 0; k <= searchCount && !found; ++k) {
-            const int8_t *const offsets = reinterpret_cast<const int8_t *>(0x0066E6ECu) + 4u * k;
+            const int8_t *const offsets = game::movement::WalkTables::Spiral() + 4u * k;
             const int32_t candX = x + offsets[0];
             const int32_t candY = y + offsets[1];
             if (static_cast<uint32_t>(candX) < width && static_cast<uint32_t>(candY) < width &&

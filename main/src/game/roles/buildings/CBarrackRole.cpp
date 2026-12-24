@@ -2,6 +2,7 @@
    0x41D6A0 (slot 0), 0x41D6B0 (slot 10), 0x41D6C0 (slot 11), 0x41D680 (slot 17), 0x41DAF0 (slot 19), 0x41E3B0 (slot 20),
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup), 0x41D850 (slot 1, the dump),
    0x41D960 (slot 6, the start with the piles), 0x41E220 (slot 22, the event), 0x41DB60 (slot 3, the step). */
+#include "game/objects/TypeByteTable.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
@@ -356,7 +357,7 @@ namespace buildings {
    gives 1, 4 gives 2. Any other class gives -1 (the listing's compare, neg, sbb and and steps give -1 for every other byte). */
 int32_t CBarrackRole::RankOfKind(int32_t kind)
 {
-    const uint8_t klass = reinterpret_cast<const uint8_t *>(0x0072E0B4u)[kind];
+    const uint8_t klass = game::simulation::TypeByteTable::Entries()[kind];
     if (klass == 2)
         return 0;
     if (klass == 3)

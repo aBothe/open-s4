@@ -12,6 +12,7 @@
    the cell test CellTest (0x44D7C0) and the target search SearchTarget (0x44D550).
    Also rebuilt: the deposit report ReportDeposits (0x44D940), called by WorkStep (state 16).
    Not rebuilt yet (original code, see the header): the save 0x44CBD0 (rebuilt elsewhere), slot 17 (0x452DF0). */
+#include "game/CellOffsetTable.hpp"
 #include "game/CPlayerManager.hpp"
 #include "s4.h"
 #include "game/EntityConstants.hpp"
@@ -307,7 +308,7 @@ bool game::roles::settlers::CGeologistRole::SearchTarget(game::simulation::Objec
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *tiles = game::map::Landscape::Get().TileIds();
     const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
-    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6ED);
+    const int8_t *spiral = game::CellOffsetTable::Steps();
     const int32_t x = settler->pos.X();
     const int32_t y = settler->pos.Y();
 
@@ -447,7 +448,7 @@ void CGeologistRole::ReportDeposits(game::simulation::ObjectBase *settler)
     }
 
     int32_t count = 0;
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *ring = game::CellOffsetTable::Steps();
     if (static_cast<uint8_t>(ring[5]) < 4) {
         int32_t i = 1;
         do {

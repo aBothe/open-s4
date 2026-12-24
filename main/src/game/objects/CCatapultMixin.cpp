@@ -8,6 +8,7 @@
  *   The walker's virtual slot 3 (0x523EA0, one argument) and slot 4 (0x524700, two arguments) are called by their vtable
  *   index, as the original does.
  */
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "game/objects/CCatapultMixin.hpp"
 #include "game/simulation/OwnerNotify.hpp"
@@ -404,7 +405,7 @@ uint32_t game::simulation::CCatapultMixin::StepState(CVehicle *owner, uint32_t c
             const uint32_t k1 = entry->Player();
             const int32_t testMask = static_cast<int32_t>(1u << k1) >> 1;
             const uint32_t k2 = owner->Player();
-            ok = (reinterpret_cast<const uint32_t *>(0x00807724)[k2] & static_cast<uint32_t>(testMask)) != 0;
+            ok = (game::ai::AIMaskTables::SearchMasks()[k2] & static_cast<uint32_t>(testMask)) != 0;
         }
         if (ok) {
             ok = (TargetFilter(entry, P->dword14) & 0xFFu) != 0;

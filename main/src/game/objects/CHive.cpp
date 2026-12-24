@@ -2,6 +2,7 @@
  * game/objects/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
  * of CHive (CHive.hpp).
  */
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/objects/CHive.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -81,7 +82,7 @@ bool game::simulation::CHive::HasAnimalNeighbour()
 {
     const uint32_t start = GAME_VAR(uint32_t, 0x0066E5C4) & 0xFFFFu;
     const uint32_t end = start + 0x50u;
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *ring = game::movement::WalkTables::Spiral();
     for (uint32_t i = start; i < end; ++i) {
         const int32_t dx = ring[4 * i];
         const int32_t dy = ring[4 * i + 1];

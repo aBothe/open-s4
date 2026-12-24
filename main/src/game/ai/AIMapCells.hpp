@@ -7,6 +7,7 @@
 #ifndef S4R_AIMAPCELLS_HPP
 #define S4R_AIMAPCELLS_HPP
 
+#include "game/movement/WalkTables.hpp"
 #include "msvc6.h"
 #include "game/map/CellIndex.hpp"
 
@@ -49,8 +50,8 @@ int32_t FindSectorCell(uint32_t *x, uint32_t *y, uint32_t range);
 /* the search rings (0x508D50, 0x509370, and the sector code's copies): the offset count of ring r is a word at 0x66E5BE + 4 * r;
    the offsets are signed byte pairs at 0x66E6EC + 4 * i (dx) and +1 (dy) */
 inline uint16_t RingOffsetCount(uint32_t range) { return GAME_VAR(uint16_t, 0x0066E5BE + 4 * range); }
-inline int8_t RingDx(uint32_t i) { return GAME_VAR(int8_t, 0x0066E6EC + 4 * i); }
-inline int8_t RingDy(uint32_t i) { return GAME_VAR(int8_t, 0x0066E6EC + 4 * i + 1); }
+inline int8_t RingDx(uint32_t i) { return game::movement::WalkTables::Spiral()[4 * i]; }
+inline int8_t RingDy(uint32_t i) { return game::movement::WalkTables::Spiral()[4 * i + 1]; }
 /* the six layer offsets (dwords at 0x681E20 + 4 * n, added to the flag map's cell index); the names of the layers are not known */
 inline uint32_t LayerOffset(uint32_t n) { return GAME_VAR(uint32_t, 0x00681E20 + 4 * n); }
 }

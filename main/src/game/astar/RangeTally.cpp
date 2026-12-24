@@ -2,6 +2,7 @@
  * @file RangeTally.cpp
  * @brief RangeTally (RangeTally.hpp): the object tally of a range, at 0x51D530.
  */
+#include "game/ai/AIMaskTables.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -53,7 +54,7 @@ void RangeTally::Count(uint32_t *out, int32_t x, int32_t y, int32_t radius, int3
     cells.Collect(x, y, radius);
 
     uint32_t slot[0x30 / 4] = {};
-    slot[kSlotMask] = reinterpret_cast<const uint32_t *>(0x00807700)[player];
+    slot[kSlotMask] = game::ai::AIMaskTables::PlayerMasks()[player];
 
     const int32_t count = static_cast<int32_t>(cells.count);
     for (int32_t i = 0; i < count; ++i) {
@@ -113,7 +114,7 @@ void RangeTally::CountLinked(uint32_t *out, int32_t x, int32_t y, int32_t radius
 
     auto *rc = reinterpret_cast<game::map::BlockList *>(frame + 0x68);
     rc->Collect(x, y, radius);
-    at(0x20) = reinterpret_cast<const uint32_t *>(0x00807700)[player];
+    at(0x20) = game::ai::AIMaskTables::PlayerMasks()[player];
 
     const int32_t count = static_cast<int32_t>(rc->count);
     for (int32_t i = 0; i < count; ++i) {

@@ -9,6 +9,8 @@
    Not rebuilt (original code): the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads),
    and the callee 0x42A660 (called by its address).
    Also rebuilt: 0x42EFF0 (CurseEnemies) and 0x42F360 (SpawnCurseSparks). */
+#include "game/movement/WalkTables.hpp"
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -263,7 +265,7 @@ void game::roles::buildings::CDarkTempleRole::SpawnCurseSparks(int32_t count, in
     for (int32_t i = 0; i < n; ++i) {
         const uint32_t draw = game::CGameType::Current()->random.Step();
         const uint32_t idx = first + (draw >> 16) % range;
-        const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EC) + idx * 4;
+        const int8_t *entry = game::movement::WalkTables::Spiral() + idx * 4;
         void *effects = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(game::simulation::CLogic::Current()) + 0x24);
         ((void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t))VFUNC(effects, 4))(
             effects, 0x4E, i % count == 0 ? 0x30 : 0, x + entry[0], y + entry[1], i * 2, 0, 0);
@@ -297,7 +299,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
 
     SpawnCurseSparks(n, x, y, 0x10);
 
-    const uint32_t mask = reinterpret_cast<const uint32_t *>(0x00807724)[player];
+    const uint32_t mask = game::ai::AIMaskTables::SearchMasks()[player];
     int32_t size = game::map::Landscape::Get().Size();
     const int32_t last = reinterpret_cast<const uint16_t *>(0x0066E5BC)[tableIdx * 2 + 1];
     int32_t i = 0;
@@ -308,7 +310,7 @@ void game::roles::buildings::CDarkTempleRole::CurseEnemies(game::simulation::Obj
         do {
             if (i > last)
                 return;
-            const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EC) + i * 4;
+            const int8_t *entry = game::movement::WalkTables::Spiral() + i * 4;
             cx = x + entry[0];
             cy = y + entry[1];
             ++i;

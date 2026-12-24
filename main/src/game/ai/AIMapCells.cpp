@@ -11,6 +11,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/ai/AIMaskTables.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/TileRecord.hpp"
@@ -383,7 +384,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
 uint8_t CC_CDECL S4R_AIMapCell_EnemyInArea_51CDB0(int32_t x, int32_t y, int32_t radius, uint32_t flagArg, int32_t player)
 {
     const int32_t team = reinterpret_cast<const int32_t *>(0x008076DCu)[player];
-    const uint32_t enemyMask = reinterpret_cast<const uint32_t *>(0x00807724u)[player];
+    const uint32_t enemyMask = game::ai::AIMaskTables::SearchMasks()[player];
     const uint16_t *weights = reinterpret_cast<const uint16_t *>(0x00820324u);
     if (radius <= 0x10) {
         const int32_t cell = (y >> 4) * 64 + (x >> 4);

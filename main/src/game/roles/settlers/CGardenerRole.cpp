@@ -8,6 +8,7 @@
 
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/movement/WalkTables.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/roles/SettlerRoleId.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -474,7 +475,7 @@ bool CGardenerRole::SearchCell(game::simulation::ObjectBase *settler, int search
 
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
     const uint16_t *tiles = game::map::Landscape::Get().TileIds();
-    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int8_t *spiral = game::movement::WalkTables::Spiral();
     const int32_t sx = settler->pos.X();
     const int32_t sy = settler->pos.Y();
     const uint16_t settlerTile = tiles[static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx)];

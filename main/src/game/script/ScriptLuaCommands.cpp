@@ -19,6 +19,7 @@
 /*
  * ScriptLuaCommands.cpp - the Lua commands listed above (ScriptLuaCommands.hpp).
  */
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/ScriptLuaCommands.hpp"
@@ -527,7 +528,7 @@ int CC_CDECL S4R_LuaCommand_483F00(void)
     const uint32_t size = GAME_VAR(uint32_t, MAP_SIZE_GLOBAL);
     if ((uint32_t)x < size && (uint32_t)y < size && r > 0 && r < 0x4B) {
         const int last = reinterpret_cast<const uint16_t *>(0x0066E5BEu)[r * 2];
-        const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+        const int8_t *offsets = game::movement::WalkTables::Spiral();
         for (int i = 0; i <= last; ++i) {
             const uint32_t cx = (uint32_t)(x + offsets[i * 4]);
             const uint32_t cy = (uint32_t)(y + offsets[i * 4 + 1]);

@@ -15,6 +15,8 @@
  *   130 of 131 lines compared, identical.
  */
 
+#include "game/movement/WalkTables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "StoreVtable.hpp"
 #include "game/map/CTiling.hpp"
@@ -587,8 +589,8 @@ void game::map::CTiling::Setup(int32_t width, void *cells, void *flags, void *ex
 
     /* 19 values: dy * W + dx of the signed byte pairs at 0x66E6EC (dx) and 0x66E6ED (dy), one per four bytes */
     for (int32_t k = 0; k < 0x4C; k += 4) {
-        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + k);
-        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + k);
+        const int32_t dx = game::movement::WalkTables::Spiral()[k];
+        const int32_t dy = game::CellOffsetTable::Steps()[k];
         GAME_VAR(int32_t, kNeighbourOffsets19 + k) = dy * width + dx;
     }
     GAME_VAR(int32_t, kGeometrySet) = 1;
@@ -1463,8 +1465,8 @@ void game::map::CTiling::ExcludeCellRing(int32_t x, int32_t y)
     flags[index] |= 1;
     CellLeavesTile(0u, x, y);
     for (uint32_t k = 0; k < 19; ++k) {
-        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + 4 * k);
-        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + 4 * k);
+        const int32_t dx = game::movement::WalkTables::Spiral()[4 * k];
+        const int32_t dy = game::CellOffsetTable::Steps()[4 * k];
         CellLeavesTile(1u, x + dx, y + dy);
     }
     UpdateEdgeFlagsAround(x, y);
@@ -1566,12 +1568,12 @@ void game::map::CTiling::ClearExcludedCellRing(int32_t x, int32_t y)
     flags[index] = static_cast<uint8_t>(flags[index] & 0xFE);
     CellTakesFlaggedTile(0u, x, y);
     for (uint32_t k = 0; k < 19; ++k) {
-        const int32_t dx = GAME_VAR(int8_t, 0x0066E6EC + 4 * k);
-        const int32_t dy = GAME_VAR(int8_t, 0x0066E6ED + 4 * k);
+        const int32_t dx = game::movement::WalkTables::Spiral()[4 * k];
+        const int32_t dy = game::CellOffsetTable::Steps()[4 * k];
         bool blocked = false;
         for (uint32_t m = 0; m < 19 && !blocked; ++m) {
-            const int32_t dxm = GAME_VAR(int8_t, 0x0066E6EC + 4 * m);
-            const int32_t dym = GAME_VAR(int8_t, 0x0066E6ED + 4 * m);
+            const int32_t dxm = game::movement::WalkTables::Spiral()[4 * m];
+            const int32_t dym = game::CellOffsetTable::Steps()[4 * m];
             const uint8_t *const grid = GAME_VAR(const uint8_t *, kCellFlags);
             if (grid[width * (y + dy + dym) + (x + dx) + dxm] & 1)
                 blocked = true;

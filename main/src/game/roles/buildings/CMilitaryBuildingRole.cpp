@@ -9,6 +9,9 @@
    Also here: ReleaseBuildingObjects (0x4347D0), TryReservePlace (0x433180), ReleaseIdToSettler (0x4335C0) and ApproachSettler
    (0x432430), the members called by the raw address before.
    Not rebuilt yet (original code): 0x432CA0 (slot 5) and the factory 0x424E52 (the allocation and the constructor's stores). */
+#include "game/objects/TypeByteTable.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -787,7 +790,7 @@ bool game::roles::buildings::CMilitaryBuildingRole::Slot19(game::simulation::Obj
     other->RemoveFlag(ObjectFlags::Bit5 | ObjectFlags::Bit16 | ObjectFlags::Bit17);
 
     /* the per-type byte table at 0x72E0B4 (indexed by the type word, zero-extended) picks the list */
-    const uint8_t listKind = reinterpret_cast<const uint8_t *>(0x0072E0B4u)[other->type];
+    const uint8_t listKind = game::simulation::TypeByteTable::Entries()[other->type];
     if (listKind == 3) {
         /* class 3: the first record of the type entry with its flag byte set (+0xE9, 12-byte records) and a zero id slot */
         const uint8_t *entry = static_cast<const uint8_t *>(typeEntry);
@@ -983,7 +986,7 @@ void game::roles::buildings::CMilitaryBuildingRole::MarkOwnedSpiral(int32_t x, i
     if (count <= 0)
         return;
     const int32_t width = game::map::Landscape::Get().Size();
-    const int8_t *const spiral = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *const spiral = game::movement::WalkTables::Spiral();
     const uint16_t *const cellWords = game::map::Landscape::Get().TerritoryIndex();
     uint8_t *const flags = game::map::Landscape::Get().CellFlags();
     for (int32_t k = 0; k <= count; ++k) {            /* inclusive: count is the last index of the spiral */
@@ -1110,7 +1113,7 @@ void game::roles::buildings::CMilitaryBuildingRole::RefillClassTwoSlots()
         if (id == 0)
             continue;
         game::simulation::ObjectBase *const obj = game::simulation::CObjectList::Instance()[id];
-        if (reinterpret_cast<const uint8_t *>(0x0072E0B4u)[obj->type] != 2)
+        if (game::simulation::TypeByteTable::Entries()[obj->type] != 2)
             continue;
         if (cursor >= limit)
             continue;
@@ -1366,7 +1369,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
         uint8_t *const flagMap = game::map::Landscape::Get().CellFlags();
         int32_t dir = 2;
         for (int32_t j = 5; j >= 0; --j) {
-            const int32_t offset = reinterpret_cast<const int32_t *>(0x00681E20)[j];
+            const int32_t offset = game::movement::WalkTables::NearOffsets()[j];
             if ((flagMap[cell + offset] & 1) == 0) {
                 dir = j;
                 break;
@@ -1385,7 +1388,7 @@ void game::roles::buildings::CMilitaryBuildingRole::SeekGarrisonTarget()
     /* Phase A */
     byte1D = 0;
     const uint32_t ownerPlayer = static_cast<uint32_t>(owner->Player());
-    const uint32_t P = reinterpret_cast<const uint32_t *>(0x00807724)[ownerPlayer];
+    const uint32_t P = game::ai::AIMaskTables::SearchMasks()[ownerPlayer];
     game::map::NeighbourWalk walk = {0, static_cast<int32_t>(owner48 & 0xFFFFu), point48 >> 16,
                                      static_cast<int32_t>(game::roles::buildings::CMilitaryBuildingRole::NeighbourWalkLimit())};
     const uint16_t *const objectIds = game::map::Landscape::Get().CellWords();

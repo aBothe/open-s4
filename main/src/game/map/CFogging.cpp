@@ -7,6 +7,7 @@
  */
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
+#include "game/movement/WalkTables.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CGameClock.hpp"
@@ -919,7 +920,7 @@ void CFogging::ClearSectorLevels()
                         continue;
                     bool changed = false;
                     for (uint32_t k = 0; k < 6; k++) {
-                        const int32_t offset = GAME_VAR(int32_t, 0x00681E20 + 4u * k);
+                        const int32_t offset = game::movement::WalkTables::NearOffsets()[k];
                         uint8_t *nb = &levels[idx + offset];
                         if (*nb > 1) {
                             *nb = 1;

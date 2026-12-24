@@ -4,6 +4,8 @@
  *        0x4F1730)
  */
 
+#include "game/movement/WalkTables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "game/CMapGeneratorHost.hpp"
 #include "game/simulation/CDecoObjects.hpp"
@@ -197,12 +199,12 @@ static uint32_t OffsetListEnd(uint32_t v)
 
 static int32_t OffsetDx(uint32_t k)
 {
-    return GAME_VAR(int8_t, 0x0066E6ECu + 4u * k);
+    return game::movement::WalkTables::Spiral()[4u * k];
 }
 
 static int32_t OffsetDy(uint32_t k)
 {
-    return GAME_VAR(int8_t, 0x0066E6EDu + 4u * k);
+    return game::CellOffsetTable::Steps()[4u * k];
 }
 
 /* 0x4F1990 (thiscall, three stack arguments: x, y, kind; ret 0xC; not a vtable slot; returns bool in al). The steps follow the

@@ -27,6 +27,7 @@
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The debug dump Write (slot 1, 0x4538D0) is at the end.
  * The creation constructor 0x453180 and the getter (slot 0, 0x453440) stay original.
  */
+#include "game/ai/AIMaskTables.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/CPlayerManager.hpp"
@@ -679,7 +680,7 @@ inline int32_t TeamOf(uint32_t player)
 /* the player mask of a player (the dword table at 0x807700) */
 inline uint32_t PlayerMaskOf(uint32_t player)
 {
-    return reinterpret_cast<const uint32_t *>(0x00807700u)[player];
+    return game::ai::AIMaskTables::PlayerMasks()[player];
 }
 } /* namespace */
 

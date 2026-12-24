@@ -3,6 +3,8 @@
  * @brief CHJBRole (slot 39, 0x44E4A0)
  */
 
+#include "game/ai/AIMaskTables.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
@@ -254,7 +256,7 @@ int32_t CHJBRole::FindKeyCell(int32_t x, int32_t y, uint32_t key)
 
     const int32_t width = game::map::Landscape::Get().Size();
     const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(uintptr_t(0x0066E5FAu)));
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *ring = game::CellOffsetTable::Steps();
     int32_t bestX = -1;
     int32_t bestY = -1;
     int32_t i = 0;
@@ -303,7 +305,7 @@ uint32_t CHJBRole::SendAndSearch(game::simulation::ObjectBase *settler, int32_t 
     const uint32_t owner = settler->Player();
     game::map::SpiralSearch ctx{};
     ctx.Init(fx, fy, 6u); /* kind 6: count = SearchCount() (0x66E5D6) */
-    ctx.mask = reinterpret_cast<const uint32_t *>(0x00807724u)[owner];
+    ctx.mask = game::ai::AIMaskTables::SearchMasks()[owner];
     ctx.limit = 0xFCu;
 
     game::simulation::ObjectBase *found = nullptr;

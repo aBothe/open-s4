@@ -18,6 +18,7 @@
  * the loop inserts into a list, so both loops find an empty list and do nothing. The rebuild therefore runs each drain once,
  * in FreeList, which is the same effect.
  */
+#include "engine/IGuiEngine.hpp"
 #include "s4.h"
 #include "game/net/CSimpleNet.hpp"
 #include "io/PackedEncoder.hpp"
@@ -372,7 +373,7 @@ void CC_THISCALL S4R_CSimpleNet_SetMessage(CSimpleNet *self, const char *text, b
 
 void CSimpleNet::SetMessageLiteral()
 {
-    SetMessage(reinterpret_cast<const char *>(0x006829C4), false);
+    SetMessage(engine::IGuiEngine::EmptyText(), false);
 }
 
 void CC_THISCALL S4R_CSimpleNet_SetMessageLiteral(CSimpleNet *self)

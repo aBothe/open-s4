@@ -7,6 +7,8 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/objects/TypeByteTable.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "s4.h"
 #include "CInputProcessor.hpp"
 #include "game/simulation/CLogic.hpp"
@@ -718,7 +720,7 @@ uint32_t CInputProcessor::FindOwnEcoSectorAtCursor()
     const uint32_t player = LocalPlayerIndex();
     const uintptr_t end = 0x0066E87Du;
     uint32_t found = 0;
-    for (const int8_t *p = reinterpret_cast<const int8_t *>(0x0066E6EDu); reinterpret_cast<uintptr_t>(p) < end; p += 4) {
+    for (const int8_t *p = game::CellOffsetTable::Steps(); reinterpret_cast<uintptr_t>(p) < end; p += 4) {
         const uint32_t px = static_cast<uint32_t>(x + p[-1]);
         const uint32_t py = static_cast<uint32_t>(y + p[0]);
         if (px < width && py < width) {
@@ -985,7 +987,7 @@ bool CInputProcessor::ApplySelectionAction(const engine::CEvn_Event &event)
         ClearIds();
         boxFinishPending = 1;
         boxActive = 1;
-        const uint32_t table = *(reinterpret_cast<const uint8_t *>(0x0072E0B4u) + action);
+        const uint32_t table = *(game::simulation::TypeByteTable::Entries() + action);
         boxObjectKey = AreaValue4A9710(1u, action, table);
         boxMode = 2;
         boxPlayer = LocalPlayerIndex();
@@ -1344,7 +1346,7 @@ bool CInputProcessor::FindWorkingAreaCell(uint32_t objectId, int32_t *x, int32_t
     int32_t py = px;
     uint8_t control = *reinterpret_cast<const uint8_t *>(0x0066E6EEu);
     if (control < 5) {
-        const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+        const int8_t *entry = game::CellOffsetTable::Steps();
         for (;;) {
             px = x0 + entry[-1];
             py = y0 + entry[0];
@@ -1404,7 +1406,7 @@ bool CInputProcessor::SendTradeDestination(const engine::CEvn_Event &event)
     const int32_t y0 = at.Y();
     const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5D2u);
     const uint32_t width = MapSize();
-    const int8_t *entry = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *entry = game::CellOffsetTable::Steps();
     const uint16_t *first = selectedIds.first;
     for (uint32_t it = 0; it <= count; it++, entry += 4) {
         const int32_t px = x0 + entry[-1];
@@ -1498,7 +1500,7 @@ bool CInputProcessor::PickTileObjects(const engine::CEvn_Event &event)
     ObjectBase *cur = nullptr;
     ObjectBase *lastObject = nullptr;
     const uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5C6u);
-    const int8_t *ring = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *ring = game::CellOffsetTable::Steps();
     for (uint32_t it = 0; it <= count; it++, ring += 4) {
         const int32_t px = x + ring[-1];
         const int32_t py = y + ring[0];
@@ -2817,7 +2819,7 @@ void CInputProcessor::SelectSameKindAround(int32_t x, int32_t y)
     const uint32_t width = MapSize();
     const uint16_t *const idMap = map::Landscape::Get().CellWords();
     const uint16_t *const tileIds = map::Landscape::Get().TileIds();
-    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *spiral = game::CellOffsetTable::Steps();
     for (int32_t i = 0; i < iterations; ++i, spiral += 4) {
         const int32_t nx = x + spiral[-1];
         const int32_t ny = y + spiral[0];
@@ -2890,7 +2892,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
     const uint32_t width = MapSize();
     const uint16_t *const idMap = map::Landscape::Get().CellWords();
     const uint32_t player = LocalPlayerIndex();
-    const int8_t *spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    const int8_t *spiral = game::CellOffsetTable::Steps();
 
     const uint32_t countA = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5C6u)) + 1u;
     for (uint32_t i = 0; i < countA; ++i, spiral += 4) {
@@ -2927,7 +2929,7 @@ uint32_t CInputProcessor::PickObjectIdAt(int32_t x, int32_t y)
 
     const uint16_t *const tileIds = map::Landscape::Get().ObjectStore();
     const uint32_t countB = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5D2u)) + 1u;
-    spiral = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    spiral = game::CellOffsetTable::Steps();
     uint32_t result = 0;
     bool failed = false;
     for (uint32_t i = 0; i < countB && !failed; ++i, spiral += 4) {
@@ -3705,7 +3707,7 @@ static uint32_t FindOwnedObjectAtCursor458000(void)
     const uint16_t *grid = game::map::Landscape::Get().TileIds();
     const uint32_t player = game::CPlayerManager::LocalPlayer();
     uint32_t index = 0;
-    for (const int8_t *offset = reinterpret_cast<const int8_t *>(0x0066E6EDu);
+    for (const int8_t *offset = game::CellOffsetTable::Steps();
          offset < reinterpret_cast<const int8_t *>(0x0066E87Du); offset += 4) {
         const int32_t cx = x + offset[-1];
         const int32_t cy = y + offset[0];

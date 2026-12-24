@@ -10,6 +10,7 @@
    (HandleEvent, slot 14), 0x449D60 (Begin, slot 11), 0x449DA0 (CreateTask, slot 5), 0x449C70 (ScalarDelete, slot 2),
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16),
    0x449D20 (Dump, slot 1) */
+#include "game/movement/WalkTables.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/EntityConstants.hpp"
@@ -123,7 +124,7 @@ bool CFleeRole::FindCellNearSector(int player, int32_t *x, int32_t *y)
     if (startSector == 0)
         return false;
     const uint16_t limit = game::roles::settlers::CFleeRole::SectorSearchLimit();
-    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+    const int8_t *pairs = game::movement::WalkTables::Spiral();
     for (int i = 0; i <= static_cast<int>(limit); ++i) {
         const int32_t xn = x0 + pairs[4 * i];
         const int32_t yn = y0 + pairs[4 * i + 1];
@@ -199,7 +200,7 @@ void CFleeRole::FleeSearch(game::simulation::ObjectBase *settler)
     const bool found = FindCellNearSector(static_cast<int>(player), &outX, &outY);
     if (!found) {
         const uint16_t startSector = startRecord.Sector();
-        const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6ECu);
+        const int8_t *pairs = game::movement::WalkTables::Spiral();
         const int32_t y = y0;
         const int32_t x = x0;
         bool hit = false;
