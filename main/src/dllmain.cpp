@@ -17,6 +17,7 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "game/simulation/AddToOwnerBucket.hpp"
 #include "WrapperTrace.hpp"
 #include "util/StaticStrings.hpp"
 #include "util/SSystemInfo.hpp"
@@ -6701,6 +6702,8 @@ static const hooks::Hook kHooks[] = {
     {0x00498070, {0x6A, 0xFF, 0x68, 0x2A, 0x5F}, (void *)S4R_CEcoSector_ConstructForLoad, "game::ecosector::CEcoSector::ConstructForLoad (0x498070)"},
     {0x00435F90, {0x6A, 0xFF, 0x68, 0x32, 0x2C}, (void *)S4R_CProductionBuildingRole_ConstructForLoad, "game::roles::buildings::CProductionBuildingRole::ConstructForLoad (0x435F90; thiscall; ret 4; returns this)"},
     {0x00467F10, {0x6A, 0xFF, 0x68, 0x08, 0x40}, (void *)S4R_CTransportShip_ConstructForLoad, "game::simulation::CTransportShip::ConstructForLoad (0x467F10; thiscall; ret 4; returns this)"},
+    {0x004A2EE0, {0x6A, 0xFF, 0x68, 0xFB, 0x61}, (void *)S4R_CEffects_Construct, "CEffects::Construct (0x4A2EE0; thiscall no arguments; ret 0; eax this)"},
+    {0x0046BD00, {0x51, 0x8B, 0x44, 0x24, 0x14}, (void *)S4R_AddToOwnerBucket, "game::simulation::AddToOwnerBucket (0x46BD00; thiscall; six stack args; ret 0x18)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

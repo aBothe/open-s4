@@ -283,6 +283,9 @@ public:
     /* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. operator new of sizeof(CEffects) (0x44388, 0x5B0242), then the
        original constructor 0x4A2EE0 (thiscall); the result is the constructed object, or null when the allocation fails. */
     static CEffects *Create();
+    /* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): the original constructor. It fills the object (the vtables,
+       the cell heads, the entry free list, the frame counters) and returns it. See CEffects.cpp. */
+    CEffects *Construct();
 
     /* 0x4A3B50 (thiscall, five arguments, ret 0x14; vtable slot 13): index selects the entry. *a is its id. The elapsed time is
        the clock's tick minus startTick (0 before it). When elapsed >= spanOrLevel, *b and *c are targetX and targetY; when
@@ -415,6 +418,8 @@ void CC_THISCALL S4R_CEffects_SetLimits(game::CEffects *self, int32_t a1, int32_
 uint32_t CC_THISCALL S4R_CEffects_PopRing(game::CEffects *self);
 int32_t CC_THISCALL S4R_CEffects_ReturnZero(game::CEffects *self, int32_t arg);
 game::CEffects *S4R_CEffects_Create(void);
+/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): thunk to CEffects::Construct */
+game::CEffects *CC_THISCALL S4R_CEffects_Construct(game::CEffects *self);
 void CC_THISCALL S4R_CEffects_SampleEntry(game::CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 uint32_t CC_THISCALL S4R_CEffects_UpdateCells(game::CEffects *self, int32_t pos);
 void CC_THISCALL S4R_CEffects_SetEntryFrame(game::CEffects *self, int32_t index, int32_t frame);

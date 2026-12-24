@@ -1078,18 +1078,62 @@ void CEffects::Save(io::stream::CMemStream &stream)
     stream.WriteTag(0x56939346u);
 }
 
+/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): the constructor. The original's EH frame has state -1 until the
+   zeroing below and state 0 after it; its one unwind action (0x5B61F0) runs 0x4A3000, which stores 0x5D6FE0 in the secondary
+   base's vtable (ownedObject). Nothing before the engine call can throw, so the guard is made just before the zeroing.
+   The engine call is the last store: SetEffectSystemInterfacePtr(this) on the engine (no null check in the original). */
+CEffects *CEffects::Construct()
+{
+    unknown04 = 0x005CC820u;
+    ownedObject = 0x005D6FE0u;
+    vtable = 0x005D6F74u;
+    unknown04 = 0x005D6F68u;
+    ownedObject = 0x005D6F60u;
+
+    msvc6::UnwindGuard onThrow([this] { ownedObject = 0x005D6FE0u; });
+
+    /* limits .. entryValues (0x0C .. 0x401B0) are cleared: the fields, cellHead, the 0x2100 bytes after it and the entries */
+    __builtin_memset(reinterpret_cast<uint8_t *>(this) + offsetof(CEffects, limits), 0,
+                     offsetof(CEffects, entryValues) - offsetof(CEffects, limits));
+    cursorPos = -1;
+    cursorRow = -1;
+    for (int32_t &value : entryValues)
+        value = -1;
+
+    /* the entry free list: entry 1 is the sentinel, 2..0xFFF follow it; entry i links to i - 1 and i + 1, the last has next 0 */
+    entries[1].prev = 0;
+    entries[1].next = 2;
+    entries[2].prev = 1;
+    entries[2].next = 3;
+    for (uint32_t index = 3; index < kEntryCount - 1; ++index) {
+        entries[index].prev = static_cast<uint16_t>(index - 1);
+        entries[index].next = static_cast<uint16_t>(index + 1);
+    }
+    entries[kEntryCount - 1].prev = static_cast<uint16_t>(kEntryCount - 2);
+    entries[kEntryCount - 1].next = 0;
+
+    sweepCursor = 0;
+    sweepTick = 0;
+    __builtin_memset(frameCounts, 0, sizeof(frameCounts));
+    __builtin_memset(reinterpret_cast<void *>(static_cast<uintptr_t>(kRecordOutputAddr)), 0, 0xB4u * 4u);
+
+    engine::IGfxEngine::Current()->SetEffectSystemInterfacePtr(this);
+    onThrow.Dismiss();
+    return this;
+}
+
 /* 0x4A2E80 (cdecl, no arguments, plain ret): new CEffects. The block of sizeof(CEffects) (0x44388) bytes comes from operator new
-   (0x5B0242); a null block gives null and the constructor does not run. The constructor 0x4A2EE0 (thiscall) returns its object
-   in eax, which is the result. Its unwind action (0x5B61D0) frees the block when the constructor throws; UnwindGuard does that. */
+   (0x5B0242); a null block gives null and the constructor does not run. The constructor 0x4A2EE0 returns its object in eax,
+   which is the result. Its unwind action (0x5B61D0) frees the block when the constructor throws; UnwindGuard does that. */
 CEffects *CEffects::Create()
 {
     void *const block = game_new(sizeof(CEffects));
     if (block == nullptr)
         return nullptr;
     msvc6::UnwindGuard onThrow([&] { game_delete(block); });
-    void *const object = ((void *(CC_THISCALL *)(void *))0x004A2EE0)(block);
+    CEffects *const object = static_cast<CEffects *>(block)->Construct();
     onThrow.Dismiss();
-    return static_cast<CEffects *>(object);
+    return object;
 }
 
 } /* namespace game */
@@ -1102,6 +1146,15 @@ game::CEffects *S4R_CEffects_Create(void)
     /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x4A2EE0 (thiscall, no arguments, ret 0; eax result: this): thunk to CEffects::Construct */
+game::CEffects *CC_THISCALL S4R_CEffects_Construct(game::CEffects *self)
+{
+    game::CEffects *const result = self->Construct();
+    /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 int32_t CC_THISCALL S4R_CEffects_ReadFrameCount(game::CEffects *self, int32_t index)
