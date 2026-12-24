@@ -44,6 +44,8 @@ static const char *Percent(int value, char *buffer)
     return text;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild qword, fmul by 0.001f, _ftol in UpdateStatistic (0x540CF0)
+// Float to int: _ftol truncation
 /* milliseconds = ticks * 71; the original multiplies the unsigned product by 0.001f on the x87 stack and truncates with
  * the game's _ftol (0x5B043E) */
 static uint32_t SecondsOfTicks(uint32_t ticks)

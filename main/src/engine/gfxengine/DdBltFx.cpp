@@ -24,6 +24,58 @@ DdBltFx *DdBltFx::Construct()
     return this;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// The channel product of 0x18C03350 (SetFillColor, 555 format); listing below.
+// Original 0x18C03350-0x18C0340B, 46 instructions:
+//   18C03350  fild dword ptr [esp + 4]             ; x87: int to float
+//   18C03354  mov al, byte ptr [esp + 0x10]
+//   18C03358  sub esp, 8
+//   18C0335B  test al, al
+//   18C0335D  fmul dword ptr [0x18c331a4]          ; x87: arithmetic
+//   18C03363  je 0x18c033b8
+//   18C03365  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C03369  mov ax, word ptr [esp]
+//   18C0336E  and eax, 0xffff
+//   18C03373  shl eax, 5
+//   18C03376  fild dword ptr [esp + 0x10]          ; x87: int to float
+//   18C0337A  fmul dword ptr [0x18c331a4]          ; x87: arithmetic
+//   18C03380  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C03384  mov dx, word ptr [esp]
+//   18C03389  and edx, 0xffff
+//   18C0338F  add eax, edx
+//   18C03391  shl eax, 5
+//   18C03394  fild dword ptr [esp + 0x14]          ; x87: int to float
+//   18C03398  fmul dword ptr [0x18c331a4]          ; x87: arithmetic
+//   18C0339E  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C033A2  mov dx, word ptr [esp]
+//   18C033A7  and edx, 0xffff
+//   18C033AD  add eax, edx
+//   18C033AF  mov dword ptr [ecx + 0x50], eax
+//   18C033B2  add esp, 8
+//   18C033B5  ret 0x10
+//   18C033B8  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C033BC  mov ax, word ptr [esp]
+//   18C033C1  and eax, 0xffff
+//   18C033C6  shl eax, 6
+//   18C033C9  fild dword ptr [esp + 0x10]          ; x87: int to float
+//   18C033CD  fmul dword ptr [0x18c331a0]          ; x87: arithmetic
+//   18C033D3  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C033D7  mov dx, word ptr [esp]
+//   18C033DC  and edx, 0xffff
+//   18C033E2  add eax, edx
+//   18C033E4  shl eax, 5
+//   18C033E7  fild dword ptr [esp + 0x14]          ; x87: int to float
+//   18C033EB  fmul dword ptr [0x18c331a4]          ; x87: arithmetic
+//   18C033F1  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C033F5  mov dx, word ptr [esp]
+//   18C033FA  and edx, 0xffff
+//   18C03400  add eax, edx
+//   18C03402  mov dword ptr [ecx + 0x50], eax
+//   18C03405  add esp, 8
+//   18C03408  ret 0x10
 uint32_t DdBltFx::ScaleChannel(int32_t value, float factor)
 {
     int64_t result;

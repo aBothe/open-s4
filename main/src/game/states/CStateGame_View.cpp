@@ -82,6 +82,8 @@ void CStateGame::CenterOn(int mapX, int mapY)
     UpdateView();
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild qword/fidiv, fmul, _ftol in CStateGame::ZoomUp/ZoomDown (0x4CA6C0)
+// Float to int: _ftol truncation
 /* after a change of the zoom: the scroll offsets scale with it. The x87 code is the original's (the rounding
    must be the same): offset = ftol(offset * (new / old)). */
 static void ScaleOffsets(CStateGame *g, unsigned long long newZoom, bool signedDword, int oldZoom)
@@ -123,6 +125,8 @@ static void ScaleOffsets(CStateGame *g, unsigned long long newZoom, bool signedD
     g->ViewY() = ny;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild qword and fmul by a double, _ftol in ZoomUp/ZoomDown (0x4CA6C0)
+// Float to int: _ftol truncation
 /* event 0x25D: the zoom as a fraction of its range, lParam = ftol((zoom - min) * *0x5D90B0) */
 static void SendZoomEvent(CStateGame *g, bool signedDword)
 {

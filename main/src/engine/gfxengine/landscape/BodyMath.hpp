@@ -28,6 +28,8 @@ inline int32_t Mod8Fixup(int32_t v)
 
 /* a product as the x87 keeps it under the game's control word 0x0C7F (set in WinMain): cut off to single precision, toward
  * zero. exact must hold the exact product, which it does for two values of single precision */
+// C++ stand-in for the x87 single-precision cut that the original gets from the control word 0x0C7F (24-bit
+// precision, RC chop). The original has no such function; the x87 ranges of the landscape body functions apply.
 inline double ChopToFloat(double exact)
 {
     uint64_t bits;

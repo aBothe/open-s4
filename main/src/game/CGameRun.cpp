@@ -99,6 +99,52 @@ static void Trace(const char *format)
 #define X87_FSUBP_ST2 ".byte 0xDE, 0xEA\n\t" /* fsubp st(2), st */
 #define X87_CLOBBERS  "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
+// Float->int: _ftol truncation (call 0x5B043E, 2x)
+// Original listing 0x004E4E90 (43 insns):
+//  004E4E90  mov eax, dword ptr [esi + 0x18]
+//  004E4E93  fild dword ptr [0x66177c]
+//  004E4E99  and eax, 0xffff
+//  004E4E9E  mov dword ptr [0xa1826c], eax
+//  004E4EA3  mov ecx, dword ptr [esi + 0x18]
+//  004E4EA6  sar ecx, 0x10
+//  004E4EA9  mov dword ptr [0xa18270], ecx
+//  004E4EAF  mov word ptr [0xa18262], bx
+//  004E4EB6  fild dword ptr [0xa18270]
+//  004E4EBC  fld st(1)
+//  004E4EBE  fmul qword ptr [0x5dc460]
+//  004E4EC4  fld st(2)
+//  004E4EC6  fmul qword ptr [0x5c5d18]
+//  004E4ECC  mov dword ptr [0xa18264], ebx
+//  004E4ED2  fmul st(2)
+//  004E4ED4  fld st(1)
+//  004E4ED6  fmul qword ptr [0x5dc458]
+//  004E4EDC  fsubp st(1)
+//  004E4EDE  fsub qword ptr [0x5dc450]
+//  004E4EE4  call 0x5b043e
+//  004E4EE9  fild dword ptr [0xa1826c]
+//  004E4EEF  fxch st(2)
+//  004E4EF1  fmul qword ptr [0x5c5d18]
+//  004E4EF7  push eax
+//  004E4EF8  fsubp st(2)
+//  004E4EFA  fxch st(1)
+//  004E4EFC  fmul st(2)
+//  004E4EFE  fsub qword ptr [0x5dc440]
+//  004E4F04  fxch st(1)
+//  004E4F06  fmul qword ptr [0x5dc448]
+//  004E4F0C  fsubp st(1)
+//  004E4F0E  call 0x5b043e
+//  004E4F13  mov edx, dword ptr [0xa32a08]
+//  004E4F19  push eax
+//  004E4F1A  push edx
+//  004E4F1B  fstp st(0)
+//  004E4F1D  call dword ptr [0x5c1200]
+//  004E4F23  pop edi
+//  004E4F24  pop esi
+//  004E4F25  pop ebp
+//  004E4F26  pop ebx
+//  004E4F27  add esp, 0x14
+//  004E4F2A  ret
 /* the view position of a cell without height (0x4E4F9F, 0x4E4F2B, 0x4E4E90) */
 static void CellToView(const int *x, const int *y, int *vx, int *vy)
 {
@@ -130,6 +176,9 @@ static void CellToView(const int *x, const int *y, int *vx, int *vy)
                      : X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
+// Float->int: _ftol truncation (call 0x5B043E, 2x)
+// Original 0x004E4CC2-0x004E4DA1 (68 insns, too long to list; end from ret + padding)
 /* the followed object's cell minus its render height h (0x4E4CC2) */
 static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
@@ -162,6 +211,40 @@ static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, 
                      : X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 2 _ftol calls for the float->int casts, x87 ops fmul/fild/fld/fsubp)
+// Float->int: _ftol truncation (call 0x5B043E, 2x)
+// Original listing 0x004E4DA7 (31 insns):
+//  004E4DA7  fild dword ptr [esp + 0x10]
+//  004E4DAB  fild dword ptr [0x66177c]
+//  004E4DB1  mov dword ptr [esp + 0x20], eax
+//  004E4DB5  fld st(0)
+//  004E4DB7  fmul qword ptr [0x5dc460]
+//  004E4DBD  fild dword ptr [esp + 0x14]
+//  004E4DC1  fld st(3)
+//  004E4DC3  fmul qword ptr [0x5c5d18]
+//  004E4DC9  fsubp st(1)
+//  004E4DCB  fmul st(2)
+//  004E4DCD  fsub qword ptr [0x5dc440]
+//  004E4DD3  fld st(1)
+//  004E4DD5  fmul qword ptr [0x5dc448]
+//  004E4DDB  fsubp st(1)
+//  004E4DDD  call 0x5b043e
+//  004E4DE2  fxch st(1)
+//  004E4DE4  fmul qword ptr [0x5c5d18]
+//  004E4DEA  mov esi, eax
+//  004E4DEC  fmul st(2)
+//  004E4DEE  fxch st(1)
+//  004E4DF0  fmul qword ptr [0x5dc458]
+//  004E4DF6  fsubp st(1)
+//  004E4DF8  fsub qword ptr [0x5dc450]
+//  004E4DFE  fisub dword ptr [esp + 0x20]
+//  004E4E02  call 0x5b043e
+//  004E4E07  mov edi, eax
+//  004E4E09  mov eax, ebx
+//  004E4E0B  sub eax, esi
+//  004E4E0D  mov ebp, dword ptr [esp + 0x18]
+//  004E4E11  cdq
+//  004E4E12  fstp st(0)
 /* the cell the object moves to, minus its render height h (0x4E4DA7); the terms in another order */
 static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
 {
@@ -193,6 +276,54 @@ static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, 
                      : X87_CLOBBERS);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 4 _ftol calls for the float->int casts, x87 ops fmul/fild/fstp)
+// Float->int: _ftol truncation (call 0x5B043E, 4x)
+// Original listing 0x004E4E14 (45 insns):
+//  004E4E14  fild dword ptr [esp + 0x1c]
+//  004E4E18  xor eax, edx
+//  004E4E1A  sub eax, edx
+//  004E4E1C  mov dword ptr [esp + 0x14], eax
+//  004E4E20  mov eax, ebp
+//  004E4E22  fild dword ptr [esp + 0x14]
+//  004E4E26  sub eax, edi
+//  004E4E28  cdq
+//  004E4E29  fmul qword ptr [0x5dc438]
+//  004E4E2F  xor eax, edx
+//  004E4E31  sub eax, edx
+//  004E4E33  cmp ebx, esi
+//  004E4E35  mov dword ptr [esp + 0x18], eax
+//  004E4E39  fmul st(1)
+//  004E4E3B  jle 0x4e4e46
+//  004E4E3D  call 0x5b043e
+//  004E4E42  sub ebx, eax
+//  004E4E44  jmp 0x4e4e4d
+//  004E4E46  call 0x5b043e
+//  004E4E4B  add ebx, eax
+//  004E4E4D  fild dword ptr [esp + 0x18]
+//  004E4E51  cmp ebp, edi
+//  004E4E53  fmul qword ptr [0x5dc438]
+//  004E4E59  fmul st(1)
+//  004E4E5B  jle 0x4e4e68
+//  004E4E5D  call 0x5b043e
+//  004E4E62  fstp st(0)
+//  004E4E64  sub ebp, eax
+//  004E4E66  jmp 0x4e4e71
+//  004E4E68  call 0x5b043e
+//  004E4E6D  fstp st(0)
+//  004E4E6F  add ebp, eax
+//  004E4E71  mov dword ptr [esp + 0x18], ebp
+//  004E4E75  mov ecx, dword ptr [esp + 0x18]
+//  004E4E79  mov edx, dword ptr [0xa32a08]
+//  004E4E7F  push ecx
+//  004E4E80  push ebx
+//  004E4E81  push edx
+//  004E4E82  call dword ptr [0x5c1200]
+//  004E4E88  pop edi
+//  004E4E89  pop esi
+//  004E4E8A  pop ebp
+//  004E4E8B  pop ebx
+//  004E4E8C  add esp, 0x14
+//  004E4E8F  ret
 /* (int)(d * (1/255.0) * progress) for both distances (0x4E4E14) */
 static void StepTowards(const int *progress, const int *dx, const int *dy, int *sx, int *sy)
 {
@@ -289,6 +420,30 @@ void CC_CDECL S4R_UpdateCamera()
 /* 0x4CAF90: a reminder message every 1800 s of game time                    */
 /* ------------------------------------------------------------------------ */
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 1 _ftol calls for the float->int casts, x87 ops fild/fmul)
+// Float->int: _ftol truncation (call 0x5B043E, 1x)
+// Original listing 0x004CAF90 (21 insns):
+//  004CAF90  sub esp, 8
+//  004CAF93  mov eax, dword ptr [0xa32a04]
+//  004CAF98  mov dword ptr [esp + 4], 0
+//  004CAFA0  mov ecx, dword ptr [eax + 0x20]
+//  004CAFA3  mov dword ptr [esp], ecx
+//  004CAFA7  fild qword ptr [esp]
+//  004CAFAB  fmul dword ptr [0x5d6548]
+//  004CAFB1  call 0x5b043e
+//  004CAFB6  mov edx, dword ptr [0x7b75bc]
+//  004CAFBC  add edx, 0x708
+//  004CAFC2  cmp edx, eax
+//  004CAFC4  jae 0x4cafde
+//  004CAFC6  mov dword ptr [0x7b75bc], eax
+//  004CAFCB  mov eax, dword ptr [0x7d2080]
+//  004CAFD0  push eax
+//  004CAFD1  push 0x1bd
+//  004CAFD6  call 0x4f5f40
+//  004CAFDB  add esp, 8
+//  004CAFDE  mov al, 1
+//  004CAFE0  add esp, 8
+//  004CAFE3  ret
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
     long long tick = static_cast<unsigned>(game::CGameClock::Instance().GetTick());

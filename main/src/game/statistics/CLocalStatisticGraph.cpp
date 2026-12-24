@@ -84,6 +84,8 @@ void CLocalStatisticGraph::DrawAxisMarks()
     }
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fdiv/fstp, _ftol and wsprintf in 0x569260
+// Float to int: _ftol truncation
 /* 0x569260 (cdecl, no arguments; ret 0): the rescale redraw. yScale = (179 - 1) / largest is computed on the x87 stack (fld, fsub, fdiv)
  * and stored as a float (fstp), as the original does; then the text (int)largest goes to control 0x5C4 of dialog 0x4C through the format
  * 0x65D96C (wsprintfA), and the graph is drawn again (0x5691E0 jumps to Draw). */

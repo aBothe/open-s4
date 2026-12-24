@@ -497,6 +497,9 @@ void CC_THISCALL S4R_CAIDarkTribePlayerAI_DispatchListNodes(CAIDarkTribePlayerAI
     S4R_NO_TAIL_JUMP();
 }
 
+// Origin (inferred): compiler-generated from ordinary C++ (MSVC-style codegen: 1 _ftol calls for the float->int casts, x87 ops fild/fsqrt)
+// Float->int: _ftol truncation (call 0x5B043E, 1x)
+// Original 0x0050D8E0-0x0050DA14 (108 insns, too long to list; end from ret + padding)
 /* 0x50D8E0 (slot 4): thunk to CAIDarkTribePlayerAI::Slot4 (stdcall, the object first, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(CAIDarkTribePlayerAI *self)
 {

@@ -79,6 +79,8 @@ inline void PostSettlerEnteredEvent(game::simulation::ObjectBase &building, int 
     ((void (CC_THISCALL *)(void *, game::tasks::CEntityEvent *))VFUNC(&building, 31))(&building, &event);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: the float chain of the Slot19 functions (0x4351A0, same in 0x4441F0)
+// Float to int: none
 /* the walk target of the settler's role from the owner's footprint point (+0x48) relative to its position:
    walkX = (dx - dy * 0.5f) * 24.0f and walkY = dy * 24.0f * 0.5. The x87 chain of the listing, one instruction for one (the
    constants are the exe's: 0x5C5D24 float 0.5, 0x5C5D20 float 24.0, 0x5C5D18 double 0.5); fsubp is written as its bytes

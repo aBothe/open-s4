@@ -331,12 +331,26 @@ uint32_t GfxCacheManager::FindKey(uint32_t key)
 }
 
 /*
- * 0x18C04310 (no arguments). The product of two floats, rounded to the nearest integer as fistp does, is stored in
+ * 0x18C04310 (no arguments). The product of two floats, converted by fistp (the current control word truncates), is stored in
  * the global at 0x18C3FF98 (just before the coordinate table); eax is its low dword. Guess: the texture size scale.
  */
+// Origin (inferred): compiler-generated: a few x87 operations on stack arguments and globals, plain ret (no MMX, no
+// pushal).
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// The product of the constant at 0x18C3319C and 0x18C31138 goes through fistp qword into 0x18C3FF98.
+// Original 0x18C04310-0x18C04330, 8 instructions:
+//   18C04310  sub esp, 8
+//   18C04313  fld dword ptr [0x18c3319c]           ; x87: float move
+//   18C04319  fmul dword ptr [0x18c31138]          ; x87: arithmetic
+//   18C0431F  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C04323  mov eax, dword ptr [esp]
+//   18C04327  mov dword ptr [0x18c3ff98], eax
+//   18C0432C  add esp, 8
+//   18C0432F  ret
 uint32_t GfxCacheManager::UpdateTextureScale()
 {
-    int64_t rounded;   /* fld, fmul, fistp: rounded with the current FPU mode, as the original */
+    int64_t rounded;   /* fld, fmul, fistp: converted with the current FPU rounding mode, as the original */
     __asm__ volatile("flds %[a]\n\t"
                      "fmuls %[b]\n\t"
                      "fistpll %[r]"

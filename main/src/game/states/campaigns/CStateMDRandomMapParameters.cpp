@@ -174,6 +174,8 @@ void CStateMDRandomMapParameters::Open()
 #define PREVIEW_SCALE_CONST  (*(const float *)0x005D9474) /* 160.0: the numerator of the map scale (0x4DBE23) */
 #define PREVIEW_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
+// Origin (inferred): compiler-generated from ordinary C++: fild, fmul, _ftol in RenderPreview (0x4DBD20)
+// Float to int: _ftol truncation
 /* int(n * f): fild n, fmul f, call _ftol (the original's sequence for each scaled index) */
 static int PreviewScaledIndex(int n, float f)
 {
@@ -188,6 +190,8 @@ static int PreviewScaledIndex(int n, float f)
     return r;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild, fdivr, fst in RenderPreview (0x4DBD20)
+// Float to int: none
 /* 160 / size rounded to a float: fild size, fdivr 160.0 (the scale of the map at 0x4DBE11), fst */
 static float PreviewScaleFor(int size)
 {

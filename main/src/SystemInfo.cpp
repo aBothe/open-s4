@@ -18,6 +18,28 @@
 
 using msvc6::MsvcString;
 
+// Origin (inferred): hand-written asm (popfd/pushfd are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E36F0 (19 insns):
+//  004E36F0  push ebp
+//  004E36F1  mov ebp, esp
+//  004E36F3  push ecx
+//  004E36F4  mov dword ptr [ebp - 4], 1
+//  004E36FB  pushfd
+//  004E36FC  pop eax
+//  004E36FD  mov ecx, eax
+//  004E36FF  xor eax, 0x200000
+//  004E3704  push eax
+//  004E3705  popfd
+//  004E3706  pushfd
+//  004E3707  pop eax
+//  004E3708  xor eax, ecx
+//  004E370A  jne 0x4e3713
+//  004E370C  mov dword ptr [ebp - 4], 0
+//  004E3713  mov ax, word ptr [ebp - 4]
+//  004E3717  mov esp, ebp
+//  004E3719  pop ebp
+//  004E371A  ret
 /* 0x4e36f0 - the CPUID instruction exists: EFLAGS bit 21 can be changed */
 bool CC_CDECL S4R_CpuidSupported()
 {
@@ -39,6 +61,52 @@ bool CC_CDECL S4R_CpuidSupported()
     return diff != 0;
 }
 
+// Origin (inferred): hand-written asm (cpuid are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E3520 (43 insns):
+//  004E3520  push ebp
+//  004E3521  mov ebp, esp
+//  004E3523  push ecx
+//  004E3524  push esi
+//  004E3525  xor esi, esi
+//  004E3527  mov dword ptr [ebp - 4], esi
+//  004E352A  call 0x4e36f0
+//  004E352F  test ax, ax
+//  004E3532  je 0x4e3587
+//  004E3534  push ebx
+//  004E3535  xor eax, eax
+//  004E3537  cpuid
+//  004E3539  mov dword ptr [0x65401c], ebx
+//  004E353F  mov dword ptr [0x654020], edx
+//  004E3545  mov dword ptr [0x654024], ecx
+//  004E354B  xor eax, eax
+//  004E354D  mov ecx, 1
+//  004E3552  mov dl, byte ptr [eax + 0x65401c]
+//  004E3558  mov bl, byte ptr [eax + 0x65402c]
+//  004E355E  cmp dl, bl
+//  004E3560  je 0x4e3568
+//  004E3562  mov dword ptr [0x7b8b34], ecx
+//  004E3568  inc eax
+//  004E3569  cmp eax, 0xc
+//  004E356C  jl 0x4e3552
+//  004E356E  cmp eax, 1
+//  004E3571  jl 0x4e357b
+//  004E3573  xor eax, eax
+//  004E3575  inc eax
+//  004E3576  cpuid
+//  004E3578  mov dword ptr [ebp - 4], edx
+//  004E357B  mov eax, dword ptr [ebp - 4]
+//  004E357E  mov eax, dword ptr [ebp - 4]
+//  004E3581  pop ebx
+//  004E3582  pop esi
+//  004E3583  mov esp, ebp
+//  004E3585  pop ebp
+//  004E3586  ret
+//  004E3587  mov eax, esi
+//  004E3589  pop esi
+//  004E358A  mov esp, ebp
+//  004E358C  pop ebp
+//  004E358D  ret
 /* CPUID with leaf in eax; eax, ebx, edx, ecx are returned in r[0..3] */
 static void S4R_Cpuid(uint32_t leaf, uint32_t r[4])
 {

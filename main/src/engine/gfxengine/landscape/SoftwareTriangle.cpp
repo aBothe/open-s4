@@ -42,6 +42,8 @@ namespace {
  * MXCSR has to be set as well as the x87 control word (llrintf); both are put back on return. */
 class NearestRounding {
 public:
+    // Origin (inferred): hand-written asm: pushal, fninit and fldcw in the original routine 0x18C2E8CB (its MXCSR part is not in the original)
+    // Float to int: none
     NearestRounding()
     {
         const uint32_t csr = 0x1F80u;                       /* all exceptions masked, round to nearest */
@@ -51,6 +53,8 @@ public:
         __asm__ volatile("ldmxcsr %0" : : "m"(csr));
         __asm__ volatile("fldcw %0" : : "m"(cw));
     }
+    // Origin (inferred): hand-written asm: fldcw restore and popal in the original routine 0x18C2E8CB
+    // Float to int: none
     ~NearestRounding()
     {
         __asm__ volatile("ldmxcsr %0" : : "m"(savedCsr_));

@@ -18,6 +18,41 @@ float Scale()
 }
 } /* namespace */
 
+// Origin (inferred): compiler-generated: a few x87 operations on stack arguments and globals, plain ret (no MMX, no
+// pushal).
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// The product of the float argument and the constant 0x18C31138. Listing for 0x18C08C10; the same shape is at
+// 0x18C09F10, 0x18C0D120, 0x18C11B60, 0x18C15C50 and 0x18C0C5A0 (not listed here).
+// Original 0x18C08C10-0x18C08C50, 28 instructions:
+//   18C08C10  sub esp, 8
+//   18C08C13  fld dword ptr [0x18c335f8]           ; x87: float move
+//   18C08C19  fmul dword ptr [0x18c31138]          ; x87: arithmetic
+//   18C08C1F  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C08C23  mov eax, dword ptr [esp]
+//   18C08C27  mov dword ptr [0x18c40b80], eax
+//   18C08C2C  add esp, 8
+//   18C08C2F  ret
+//   18C08C30  jmp 0x18c08c40
+//   18C08C35  nop
+//   18C08C36  nop
+//   18C08C37  nop
+//   18C08C38  nop
+//   18C08C39  nop
+//   18C08C3A  nop
+//   18C08C3B  nop
+//   18C08C3C  nop
+//   18C08C3D  nop
+//   18C08C3E  nop
+//   18C08C3F  nop
+//   18C08C40  mov ecx, 0x18c40ed8
+//   18C08C45  jmp 0x18c04ef0
+//   18C08C4A  nop
+//   18C08C4B  nop
+//   18C08C4C  nop
+//   18C08C4D  nop
+//   18C08C4E  nop
+//   18C08C4F  nop
 uint32_t GfxGlobalSetters::ProductLow32(float a, float b)
 {
     int64_t result;

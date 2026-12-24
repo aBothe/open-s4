@@ -14,6 +14,8 @@ namespace {
 const float &One() { return *reinterpret_cast<const float *>(0x005C71E0); }        /* 1.0f */
 const float &FirstColumn() { return *reinterpret_cast<const float *>(0x00602A04); } /* 15.0f */
 
+// Origin (inferred): compiler-generated from ordinary C++: fld and _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
+// Float to int: _ftol truncation
 int32_t Truncate(const float &value)
 {
     int32_t result;
@@ -28,6 +30,8 @@ int32_t Truncate(const float &value)
 
 } /* namespace */
 
+// Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fild/fmul chains with _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
+// Float to int: _ftol truncation
 /* (height - 1) - value * yScale */
 int32_t CStatisticCurve::ValueY(int32_t value) const
 {
@@ -45,6 +49,8 @@ int32_t CStatisticCurve::ValueY(int32_t value) const
     return result;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fild/fmul chains with _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
+// Float to int: _ftol truncation
 /* column * xScale */
 int32_t CStatisticCurve::ColumnX(int32_t column) const
 {
@@ -90,6 +96,8 @@ void CStatisticCurve::Point(int32_t sample, int32_t column, int32_t &prevX, int3
     }
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fld/fsub/fild/fmul chains with _ftol in the graph bodies (0x5687D0, 0x569E20, 0x56B600)
+// Float to int: _ftol truncation
 void CStatisticCurve::Draw(bool labelFirst, const float *fit)
 {
     const int32_t first = *newest;

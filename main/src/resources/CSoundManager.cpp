@@ -90,6 +90,8 @@ struct AmbientSlot {
    (presumably the fog of war of the local player) */
 
 
+// Origin (inferred): compiler-generated from ordinary C++: imul chain, fild, fmul by a float, _ftol in 0x4F35B0
+// Float to int: _ftol truncation
 /* (int)(v * k) as the original computes it: fild, fmul with a float constant, _ftol */
 static int MulFtol(int v, const float *k)
 {
@@ -291,6 +293,8 @@ int CSoundManager::CalcVolume(int a, int b, int c)
     return r < 0 ? 0 : r;
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild/fmul/fadd with _ftol in 0x4F4B20
+// Float to int: _ftol truncation
 /* 0x4F4B20: volume (0..127) and pan (0 left .. 127 right) of a sound at map position x, y */
 void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
 {

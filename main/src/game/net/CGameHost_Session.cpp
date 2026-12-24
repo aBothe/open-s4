@@ -74,6 +74,8 @@ const SHandlerEntry kSendHandlers[] = {
 };
 static_assert(sizeof(kSendHandlers) / sizeof(kSendHandlers[0]) == 68, "68 inserts in the listing");
 
+// Origin (inferred): compiler-generated from ordinary C++: fild/fidiv and fcom with fnstsw in CGameHost::Poll (0x574970)
+// Float to int: none
 /* the ratio test of Poll in x87, as the original: 0 when sum / samples < 3.0, else 1 when the ratio is at most `limit`,
  * else 2 */
 int JudgeRatio(const int32_t *sum, int32_t samples, int32_t limit)

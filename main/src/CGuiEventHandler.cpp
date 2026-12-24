@@ -259,6 +259,9 @@ namespace {
 /* the x87 chains of 0x55C990 (the same instructions as the original; _ftol truncates st(0) to eax and pops it) */
 #define X87_CALL_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "memory"
 
+// Origin (inferred): compiler-generated (same chain as S4R_CGuiEventHandler_UpdateWaitText (0x55C990, listed above))
+// Float->int: _ftol truncation (call 0x5B043E, 2x)
+// Original 0x0055C990-0x0055CA6A (75 insns, too long to list; end from ret + padding)
 /* st(0) = start - tick * 0.071 (the flag at 0xA18224 is set) */
 int32_t CountdownTicks(int32_t start, int32_t tick)
 {
@@ -275,6 +278,9 @@ int32_t CountdownTicks(int32_t start, int32_t tick)
     return result;
 }
 
+// Origin (inferred): compiler-generated (same chain as S4R_CGuiEventHandler_UpdateWaitText (0x55C990, listed above))
+// Float->int: _ftol truncation (call 0x5B043E, 2x)
+// Original 0x0055C990-0x0055CA6A (75 insns, too long to list; end from ret + padding)
 /* st(0) = tick * 0.071 (the flag at 0xA18224 is clear) */
 int32_t ScaledTicks(int32_t tick)
 {

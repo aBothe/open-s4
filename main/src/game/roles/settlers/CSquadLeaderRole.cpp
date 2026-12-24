@@ -125,6 +125,8 @@ void game::roles::settlers::CSquadLeaderRole::MixinSlot4(game::roles::CWarriorBe
     CSoldierRole::SecondarySlot4(sub, settler);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild, fsqrt, fmul/fadd on doubles, _ftol in 0x45D530
+// Float to int: _ftol truncation
 /* 0x45D530 (thiscall, one argument: the settler; ret 4; no result): see the header. Steps, as the original:
    1. Nothing while the game tick (+0x20 of the object at 0xA32A04) is below field64 (unsigned).
    2. group = the high nibble of word2C; the group manager (pointer at 0x62C8DC) counts the members (slot 3, player and group). With group

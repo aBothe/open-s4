@@ -31,6 +31,12 @@ struct Extended {
 };
 
 /* fild v; fmul scale; fadd 0.5; fistp qword (the low dword is used) */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Helper of the terrain and object passes: 0x18C10920 (TerrainPixel), 0x18C10C90 (RefreshObjectsStep) and 0x18C10EC0
+// (Redraw); their ranges are given at those functions.
 inline int32_t ScaleToInt(int32_t v, const float &scale)
 {
     const float &half = HalfConstant();
@@ -46,6 +52,12 @@ inline int32_t ScaleToInt(int32_t v, const float &scale)
 }
 
 /* position = (float)rowBase + x * scale */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Helper of the terrain and object passes: 0x18C10920 (TerrainPixel), 0x18C10C90 (RefreshObjectsStep) and 0x18C10EC0
+// (Redraw); their ranges are given at those functions.
 inline void StartPosition(Extended &position, int32_t rowBase, const int32_t &x, const float &scale)
 {
     __asm__ volatile("fildl  %[b]\n\t"
@@ -59,6 +71,12 @@ inline void StartPosition(Extended &position, int32_t rowBase, const int32_t &x,
 }
 
 /* fistp(position + 0.5) */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Helper of the terrain and object passes: 0x18C10920 (TerrainPixel), 0x18C10C90 (RefreshObjectsStep) and 0x18C10EC0
+// (Redraw); their ranges are given at those functions.
 inline int32_t PositionToInt(const Extended &position)
 {
     const float &half = HalfConstant();
@@ -72,6 +90,12 @@ inline int32_t PositionToInt(const Extended &position)
     return static_cast<int32_t>(result);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Helper of the terrain and object passes: 0x18C10920 (TerrainPixel), 0x18C10C90 (RefreshObjectsStep) and 0x18C10EC0
+// (Redraw); their ranges are given at those functions.
 inline void AdvancePosition(Extended &position, const float &step)
 {
     __asm__ volatile("fldt   %[p]\n\t"
@@ -83,6 +107,12 @@ inline void AdvancePosition(Extended &position, const float &step)
 }
 
 /* fild v; fmul k; fistp: the low word */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Helper of the terrain and object passes: 0x18C10920 (TerrainPixel), 0x18C10C90 (RefreshObjectsStep) and 0x18C10EC0
+// (Redraw); their ranges are given at those functions.
 inline uint32_t ChannelWord(int32_t v, const float &k)
 {
     int64_t result;

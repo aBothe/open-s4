@@ -20,6 +20,8 @@ static void *const kCIpow = (void *)0x005B060A;
 #define X87_FADDP_ST1 ".byte 0xDE, 0xC1\n\t" /* faddp st(1), st: st(1) = st(1) + st(0), pop */
 #define X87_CLOBBERS  "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
 
+// Origin (inferred): compiler-generated from ordinary C++: CRT _CIpow call, fild/faddp, _ftol in Construct (0x57DCF0)
+// Float to int: _ftol truncation
 /* the rows of Construct: (int)(_CIpow(the int at 0x66480C, 2.0) + (2 * reserved + 1)), truncated by _ftol; 1 becomes 2.
  * The x87 order is the original's: fild, fld, call _CIpow, fild of the integer, faddp, call _ftol (it pops). */
 static int ChannelCount(int reserved)

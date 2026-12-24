@@ -9,6 +9,12 @@ namespace engine::gfxengine {
 
 namespace {
 
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Part of 0x18C27D30 (the colour ramp fill); range below.
+// Original 0x18C27D30-0x18C27ECB, 98 instructions: range only, listing not repeated here.
 inline uint32_t Round(float value)
 {
     long long result;

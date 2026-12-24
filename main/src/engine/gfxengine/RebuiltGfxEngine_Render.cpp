@@ -81,6 +81,14 @@ uint32_t UnlockSurface(GfxSurface *surface)
 }
 
 /* low dword of the 64-bit fistp of (int32 * float): fild, fmul, fistp qword, as the original's x87 code */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Used by RenderResource (0x18C15CD0, first range) and RenderObject (0x18C15EF0, second range). The fistp qword of
+// RenderResource truncates under 0x0C7F; RenderObject has none.
+// Original 0x18C15CD0-0x18C15EF0, 149 instructions: range only, listing not repeated here.
+// Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 int32_t LowDwordOfIntTimesFloat(int32_t value, float factor)
 {
     int64_t product;
@@ -94,6 +102,14 @@ int32_t LowDwordOfIntTimesFloat(int32_t value, float factor)
 }
 
 /* low dword of the 64-bit fistp of (float * float): fld, fmul, fistp qword */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Used by RenderResource (0x18C15CD0, first range) and RenderObject (0x18C15EF0, second range). The fistp qword of
+// RenderResource truncates under 0x0C7F; RenderObject has none.
+// Original 0x18C15CD0-0x18C15EF0, 149 instructions: range only, listing not repeated here.
+// Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 int32_t LowDwordOfFloatTimesFloat(float value, float factor)
 {
     int64_t product;
@@ -107,6 +123,14 @@ int32_t LowDwordOfFloatTimesFloat(float value, float factor)
 }
 
 /* target = float(int32) * target, stored as a float: fild, fmul, fstp */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Used by RenderResource (0x18C15CD0, first range) and RenderObject (0x18C15EF0, second range). The fistp qword of
+// RenderResource truncates under 0x0C7F; RenderObject has none.
+// Original 0x18C15CD0-0x18C15EF0, 149 instructions: range only, listing not repeated here.
+// Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 void ScaleFloatByInt(float &target, int32_t factor)
 {
     __asm__ volatile("fildl  %[k]\n\t"
@@ -118,6 +142,14 @@ void ScaleFloatByInt(float &target, int32_t factor)
 }
 
 /* target = target * factor, stored as a float: fld, fmul, fstp */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Used by RenderResource (0x18C15CD0, first range) and RenderObject (0x18C15EF0, second range). The fistp qword of
+// RenderResource truncates under 0x0C7F; RenderObject has none.
+// Original 0x18C15CD0-0x18C15EF0, 149 instructions: range only, listing not repeated here.
+// Original 0x18C15EF0-0x18C160A0, 136 instructions: range only, listing not repeated here.
 void ScaleFloatByFloat(float &target, float factor)
 {
     __asm__ volatile("flds   %[t]\n\t"

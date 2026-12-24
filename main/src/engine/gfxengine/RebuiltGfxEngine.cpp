@@ -383,6 +383,23 @@ void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
  *   18c07eb1: sar   eax, 0x10
  *   18c07eb4: add   esp, 8
  *   18c07eb7: ret   8 */
+// Origin (inferred): compiler-generated: a few x87 operations on stack arguments and globals, plain ret (no MMX, no
+// pushal).
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// The camera width (0x18C3A50C) times 1.65 (0x18C333F0) times 0.03125 (0x18C3345C), through fistp qword, then sar 16.
+// The partial listing above is the same code; the full listing is below.
+// Original 0x18C07E90-0x18C07EBA, 10 instructions:
+//   18C07E90  sub esp, 8
+//   18C07E93  fild dword ptr [esp + 0x10]          ; x87: int to float
+//   18C07E97  fmul dword ptr [0x18c3a50c]          ; x87: arithmetic
+//   18C07E9D  fmul dword ptr [0x18c333f0]          ; x87: arithmetic
+//   18C07EA3  fmul dword ptr [0x18c3345c]          ; x87: arithmetic
+//   18C07EA9  fistp qword ptr [esp]                ; x87: float to int, rounded by the control word
+//   18C07EAD  mov eax, dword ptr [esp]
+//   18C07EB1  sar eax, 0x10
+//   18C07EB4  add esp, 8
+//   18C07EB7  ret 8
 int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
 {
     const float width = CameraViewState::CameraWidthFloat();

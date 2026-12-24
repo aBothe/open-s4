@@ -18,6 +18,33 @@ void Cpuid(uint32_t leaf, uint32_t r[4])
 
 } /* namespace */
 
+// Origin (inferred): hand-written asm (popf/pushf are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E3720 (24 insns):
+//  004E3720  push ebp
+//  004E3721  mov ebp, esp
+//  004E3723  push ecx
+//  004E3724  mov dword ptr [ebp - 4], 0xffff
+//  004E372B  pushf
+//  004E372D  pop ax
+//  004E372F  mov cx, ax
+//  004E3732  and ax, 0xfff
+//  004E3736  push ax
+//  004E3738  popf
+//  004E373A  pushf
+//  004E373C  pop ax
+//  004E373E  and ax, 0xf000
+//  004E3742  cmp ax, 0xf000
+//  004E3746  mov word ptr [ebp - 4], 0
+//  004E374C  je 0x4e3754
+//  004E374E  mov word ptr [ebp - 4], 0xffff
+//  004E3754  push cx
+//  004E3756  popf
+//  004E3758  mov ax, word ptr [ebp - 4]
+//  004E375C  mov ax, word ptr [ebp - 4]
+//  004E3760  mov esp, ebp
+//  004E3762  pop ebp
+//  004E3763  ret
 /* 0x4E3720: FLAGS with bits 0..11 kept and bits 12..15 cleared is loaded; the FLAGS read back decide the result */
 uint16_t CpuProbe::Flags8086()
 {
@@ -40,6 +67,34 @@ uint16_t CpuProbe::Flags8086()
     return ((probe & 0xf000) == 0xf000) ? 0 : 0xffff;
 }
 
+// Origin (inferred): hand-written asm (popf/pushf are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E3770 (25 insns):
+//  004E3770  push ebp
+//  004E3771  mov ebp, esp
+//  004E3773  push ecx
+//  004E3774  push ebx
+//  004E3775  mov dword ptr [ebp - 4], 0xffff
+//  004E377C  pushf
+//  004E377E  pop cx
+//  004E3780  mov bx, cx
+//  004E3783  or cx, 0xf000
+//  004E3788  push cx
+//  004E378A  popf
+//  004E378C  pushf
+//  004E378E  pop ax
+//  004E3790  and ax, 0xf000
+//  004E3794  mov word ptr [ebp - 4], 2
+//  004E379A  je 0x4e37a2
+//  004E379C  mov word ptr [ebp - 4], 0xffff
+//  004E37A2  push bx
+//  004E37A4  popf
+//  004E37A6  mov ax, word ptr [ebp - 4]
+//  004E37AA  mov ax, word ptr [ebp - 4]
+//  004E37AE  pop ebx
+//  004E37AF  mov esp, ebp
+//  004E37B1  pop ebp
+//  004E37B2  ret
 /* 0x4E3770: FLAGS with bits 12..15 set is loaded; the FLAGS read back decide the result (2 when they stay clear) */
 uint16_t CpuProbe::Flags286()
 {
@@ -86,6 +141,27 @@ uint16_t CpuProbe::VendorAndFamily()
     return family;
 }
 
+// Origin (inferred): hand-written asm (rdtsc are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E3930 (18 insns):
+//  004E3930  push ebp
+//  004E3931  mov ebp, esp
+//  004E3933  sub esp, 8
+//  004E3936  xor eax, eax
+//  004E3938  mov dword ptr [ebp - 4], eax
+//  004E393B  mov dword ptr [ebp - 8], eax
+//  004E393E  rdtsc
+//  004E3940  mov dword ptr [ebp - 8], eax
+//  004E3943  mov dword ptr [ebp - 4], edx
+//  004E3946  mov eax, dword ptr [ebp + 8]
+//  004E3949  mov ecx, dword ptr [ebp - 4]
+//  004E394C  mov edx, dword ptr [ebp + 0xc]
+//  004E394F  mov dword ptr [eax], ecx
+//  004E3951  mov eax, dword ptr [ebp - 8]
+//  004E3954  mov dword ptr [edx], eax
+//  004E3956  mov esp, ebp
+//  004E3958  pop ebp
+//  004E3959  ret
 /* 0x4E3930: RDTSC; the high dword goes to *hi, the low dword to *lo and is returned in eax */
 uint32_t CpuProbe::ReadTimestamp(uint32_t *hi, uint32_t *lo)
 {
@@ -108,6 +184,38 @@ uint32_t CpuProbe::Subtract64(uint32_t bHigh, uint32_t bLow, uint32_t aHigh, uin
     return *outLow;
 }
 
+// Origin (inferred): hand-written asm (popfd/pushfd are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E37C0 (29 insns):
+//  004E37C0  push ebp
+//  004E37C1  mov ebp, esp
+//  004E37C3  push ecx
+//  004E37C4  push ebx
+//  004E37C5  mov dword ptr [ebp - 4], 0xffff
+//  004E37CC  mov bx, sp
+//  004E37CF  and sp, 0xfffc
+//  004E37D3  pushfd
+//  004E37D4  pop eax
+//  004E37D5  mov ecx, eax
+//  004E37D7  xor eax, 0x40000
+//  004E37DC  push eax
+//  004E37DD  popfd
+//  004E37DE  pushfd
+//  004E37DF  pop eax
+//  004E37E0  xor eax, ecx
+//  004E37E2  mov word ptr [ebp - 4], 3
+//  004E37E8  je 0x4e37f0
+//  004E37EA  mov word ptr [ebp - 4], 0xffff
+//  004E37F0  push ecx
+//  004E37F1  popfd
+//  004E37F2  mov sp, bx
+//  004E37F5  mov ax, word ptr [ebp - 4]
+//  004E37F9  and eax, 0xffff
+//  004E37FE  mov ax, word ptr [ebp - 4]
+//  004E3802  pop ebx
+//  004E3803  mov esp, ebp
+//  004E3805  pop ebp
+//  004E3806  ret
 /* 0x4E37C0: the stack pointer's low word is aligned (and sp, 0xfffc) around the probe and restored from bx; EFLAGS is read,
  * the AC bit flipped and read back; equal means the bit did not change (3), else 0xFFFF. The flags are restored at the end. */
 uint16_t CpuProbe::AcFlagProbe()
@@ -138,6 +246,31 @@ uint16_t CpuProbe::AcFlagProbe()
     return (uint16_t)result;
 }
 
+// Origin (inferred): hand-written asm (div/pushf are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E38D0 (22 insns):
+//  004E38D0  push ebp
+//  004E38D1  mov ebp, esp
+//  004E38D3  push ecx
+//  004E38D4  mov dword ptr [ebp - 4], 0
+//  004E38DB  mov ax, 0x5555
+//  004E38DF  xor dx, dx
+//  004E38E2  mov cx, 2
+//  004E38E6  div cx
+//  004E38E9  clc
+//  004E38EA  jne 0x4e38ee
+//  004E38EC  jmp 0x4e38ef
+//  004E38EE  stc
+//  004E38EF  pushf
+//  004E38F1  pop ax
+//  004E38F3  and al, 1
+//  004E38F5  xor al, 1
+//  004E38F7  mov word ptr [ebp - 4], ax
+//  004E38FB  mov eax, dword ptr [ebp - 4]
+//  004E38FE  and eax, 1
+//  004E3901  mov esp, ebp
+//  004E3903  pop ebp
+//  004E3904  ret
 /* 0x4E38D0: DIV 0x5555 by 2 (16 bits), then CF is set on the path taken when ZF is clear; the result is CF inverted, bit 0 */
 uint32_t CpuProbe::DivFlagProbe()
 {
@@ -165,6 +298,22 @@ uint32_t CpuProbe::DivFlagProbe()
     return result;
 }
 
+// Origin (inferred): hand-written asm (in/out are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original listing 0x004E3910 (13 insns):
+//  004E3910  push ebp
+//  004E3911  mov ebp, esp
+//  004E3913  push ecx
+//  004E3914  mov dword ptr [ebp - 4], 0
+//  004E391B  xor ax, ax
+//  004E391E  out 0x70, al
+//  004E3920  xor ax, ax
+//  004E3923  in al, 0x71
+//  004E3925  mov word ptr [ebp - 4], ax
+//  004E3929  mov eax, dword ptr [ebp - 4]
+//  004E392C  mov esp, ebp
+//  004E392E  pop ebp
+//  004E392F  ret
 /* 0x4E3910 (cdecl, no arguments; ret 0; eax = the byte read, the upper bits zero): the CMOS register 0 (the seconds). The
  * index 0 goes to port 0x70 and the value comes from port 0x71; the original clears eax first, so only the low byte is set. */
 uint32_t CpuProbe::ReadCmosSeconds()
@@ -266,6 +415,9 @@ uint32_t CpuProbe::CpuType()
     return eax;
 }
 
+// Origin (inferred): hand-written asm (div are not emitted by C codegen; the original is inline asm)
+// Float->int: none
+// Original 0x004E31B0-0x004E328A (95 insns, too long to list; end from ret + padding)
 /* 0x4E31B0: the timing loop. Ten rounds of 4000 spins between two counter reads; the smallest low-dword delta is kept
  * (unsigned). The result is scaled to 100000 * ticks, divided by freq * 0.8 / 8 (the high dword of 0xCCCCCCCD * freq, shifted
  * by 3) and rounded by the remainder against freq / 2; then period / ticks is written with its rounding against ticks / 2.

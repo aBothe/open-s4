@@ -20,6 +20,12 @@ inline int32_t ThirtyWidths(int32_t width) { return S(U(width) * 30u) >> 16; }
 
 /* the pixel lift of a cell's height as CellExtent computes it: fild, three fmul (view width, 1.65, 1/32), fistp qword,
  * then the low dword >> 16 */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// The height lift used by the cell code of 0x18C06760 and 0x18C05EC0 (ranges below). The port's inline asm (fildl,
+// fistpll) mirrors the original's fild, fmul, fistp qword.
 inline int32_t ExtentLift(uint8_t height)
 {
     const int32_t value = height;
@@ -57,6 +63,13 @@ uint8_t MapProjection::CellHeight(int32_t x, int32_t y)
 }
 
 /* 0x18C06760 (cdecl, ret 0) */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Original 0x18C06760 changes no control word: its fistp uses whatever word is current (0x0C7F, or the chop that
+// ClosestMapPoint sets).
+// Original 0x18C06760-0x18C068BF, 121 instructions: range only, listing not repeated here.
 void CC_CDECL MapProjection::ScreenOffsetOfCell(int32_t x, int32_t y, int32_t *offX, int32_t *offY)
 {
     const uint32_t cellsAddress = LayerCells();
@@ -173,6 +186,12 @@ void CC_CDECL MapProjection::CellExtent(int32_t x, int32_t y, int32_t *offX, int
 }
 
 /* 0x18C05EC0 (cdecl, ret 0) */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word
+// before each return, so the conversion truncates. The DLL imports no _ftol (checked).
+// Entry: _controlfp(0x300, 0x300) at 0x18C05EF9; restores at 0x18C06404, 0x18C06445 and 0x18C06478.
+// Original 0x18C05EC0-0x18C0675D, 763 instructions: range only, listing not repeated here.
 int32_t CC_CDECL MapProjection::ClosestMapPoint(int32_t x, int32_t y, int32_t *mapX, int32_t *mapY, int32_t outsideMap)
 {
     if (LayerCells() == 0) {

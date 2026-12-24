@@ -92,6 +92,55 @@ uint16_t RebuiltGfxEngine::ConvertRgbToHicol(int r, int g, int b)
  * tmp = the cell's byte * 1.65 * 0.75 cut to an integer (0 outside the map or without cells);
  *   offsetX = (x - 0.5 * y) * 24.0;  offsetY = y * 12.0 - tmp.
  * The x87 instructions are those of the original (fild, fmul, fistp, fisub, fsubp st(1), fstp dword). */
+// Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
+// fstp dword), globals read directly, no MMX, no pushal.
+// Float to int: fistp under the process control word 0x0C7F that WinMain sets (24-bit precision, RC chop), so the
+// conversion truncates. The DLL imports no _ftol (checked).
+// Listing of 0x18C07A80 below. The int version at 0x18C07B20 has no x87 instruction.
+// Original 0x18C07A80-0x18C07B12, 43 instructions:
+//   18C07A80  sub esp, 8
+//   18C07A83  mov ecx, dword ptr [esp + 0x10]
+//   18C07A87  mov edx, dword ptr [esp + 0x14]
+//   18C07A8B  mov eax, ecx
+//   18C07A8D  push esi
+//   18C07A8E  or eax, edx
+//   18C07A90  mov dword ptr [esp + 4], 0
+//   18C07A98  jl 0x18c07adb
+//   18C07A9A  mov eax, dword ptr [0x18c39008]
+//   18C07A9F  cmp ecx, eax
+//   18C07AA1  jge 0x18c07adb
+//   18C07AA3  cmp edx, eax
+//   18C07AA5  jge 0x18c07adb
+//   18C07AA7  mov esi, dword ptr [0x18c3900c]
+//   18C07AAD  test esi, esi
+//   18C07AAF  je 0x18c07adb
+//   18C07AB1  imul eax, edx
+//   18C07AB4  add eax, ecx
+//   18C07AB6  xor ecx, ecx
+//   18C07AB8  mov cl, byte ptr [esi + eax*4]
+//   18C07ABB  mov dword ptr [esp + 4], ecx
+//   18C07ABF  fild dword ptr [esp + 4]             ; x87: int to float
+//   18C07AC3  fmul dword ptr [0x18c333f0]          ; x87: arithmetic
+//   18C07AC9  fmul dword ptr [0x18c33468]          ; x87: arithmetic
+//   18C07ACF  fistp qword ptr [esp + 4]            ; x87: float to int, rounded by the control word
+//   18C07AD3  mov edx, dword ptr [esp + 4]
+//   18C07AD7  mov dword ptr [esp + 4], edx
+//   18C07ADB  fild dword ptr [esp + 0x18]          ; x87: int to float
+//   18C07ADF  mov eax, dword ptr [esp + 0x20]
+//   18C07AE3  mov ecx, dword ptr [esp + 0x1c]
+//   18C07AE7  pop esi
+//   18C07AE8  fld st(0)                            ; x87: float move
+//   18C07AEA  fmul dword ptr [0x18c331b4]          ; x87: arithmetic
+//   18C07AF0  fisub dword ptr [esp]                ; x87: arithmetic
+//   18C07AF4  fstp dword ptr [eax]                 ; x87: float move
+//   18C07AF6  fild dword ptr [esp + 0x10]          ; x87: int to float
+//   18C07AFA  fxch st(1)                           ; x87: float move
+//   18C07AFC  fmul dword ptr [0x18c331b8]          ; x87: arithmetic
+//   18C07B02  fsubp st(1)                          ; x87: arithmetic
+//   18C07B04  fmul dword ptr [0x18c33464]          ; x87: arithmetic
+//   18C07B0A  fstp dword ptr [ecx]                 ; x87: float move
+//   18C07B0C  add esp, 8
+//   18C07B0F  ret 0x14
 void RebuiltGfxEngine::ConvertMapPositionToWorldScreenOffsets(int x, int y, float &offsetX, float &offsetY)
 {
     int32_t tmp = 0;

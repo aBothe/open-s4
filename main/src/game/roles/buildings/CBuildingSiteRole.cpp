@@ -935,6 +935,8 @@ void CBuildingSiteRole::PlaceCellsAndPiles(game::simulation::ObjectBase *obj)
     ForEachRowBit(DwordAt(entryAddress + 0x340 + 4), DwordAt(entryAddress + 0x340 + 8), x0, y0, SetCellFlag);
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fcom with the C3 test, fild/fdiv, _ftol in 0x42D460
+// Float to int: _ftol truncation
 /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; the value in eax). The progress of the site in percent, 0 to 100:
    1. when amount1C4 is 0 (fcomp: C3 set, equal or unordered), amount1C4 becomes (workTotal + cellsToLevel) * 0.01 (the product is
       compared unrounded, as the original does); when that compares equal as well, it becomes 1.0;

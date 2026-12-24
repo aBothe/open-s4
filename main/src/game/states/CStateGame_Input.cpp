@@ -198,6 +198,8 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
         ::game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
 }
 
+// Origin (inferred): compiler-generated from ordinary C++: fild qword, fmul/fidiv, _ftol in CStateGame::HandleEvent (0x4C75F0)
+// Float to int: _ftol truncation
 /* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the
    original's x87 instructions and its _ftol (0x5B043E), so the rounding is the same */
 static void OnZoom(CStateGame *self, const CEvn_Event *ev)
@@ -966,6 +968,8 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
 
+// Origin (inferred): compiler-generated from ordinary C++: fild qword of the tick, fmul, _ftol, store to the save time (0x4CA01B)
+// Float to int: _ftol truncation
 /* 0x29 / 0xFA8: save the game; wParam 1 = quick save. Multiplayer quick saves are named after the
    map, single player ones "QuickSave.exe"; other saves use the name in 0x7b65fc */
 static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
