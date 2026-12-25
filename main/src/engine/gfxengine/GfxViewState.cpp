@@ -41,7 +41,7 @@ void GfxViewState::Swap(uint32_t toCamera)
         SetPair408F4(0, 0);
         OriginY() = 0;
         OriginX() = 0;
-        Table76738() = 0x18C74C5C;
+        Table76738() = GFX_ADDR(S4R_mainLift);
         TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     }
 

@@ -15,7 +15,7 @@ class HeightLiftTable {
 public:
     static const int32_t kEntries = 512;
 
-    static int32_t *Main() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(0x18C74C5C)); }
+    static int32_t *Main() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_mainLift))); }
     static int32_t *Camera() { return reinterpret_cast<int32_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_cameraLift))); }
 
     /* 0x18C06D30 (cdecl, no arguments): fills the main table from the main triangle scale (0x18C39060) */

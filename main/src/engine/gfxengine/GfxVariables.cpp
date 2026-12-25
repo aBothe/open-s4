@@ -27,5 +27,6 @@ uint32_t S4R_cameraLift[0x200];
 uint32_t S4R_factor565[0x1];
 uint32_t S4R_rowScratch[0x80];
 uint32_t S4R_drawScratch[0x7];
+uint32_t S4R_mainLift[0x200];
 
 } /* extern "C" */

@@ -11,6 +11,7 @@
  * Ported from Exe\GfxEngine.dll; the trace texts, error names, error codes and
  * the order of the side effects are the original's. The COM calls are stdcall with the object pushed.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
@@ -322,7 +323,7 @@ bool GfxDevice::CreateRenderDevice()
     }
 
     /* the vtables of the engine's objects, stored before the trace (the listing's order: stores, then the call) */
-    GfxViewState::Table76738() = 0x18C74C5C;
+    GfxViewState::Table76738() = GFX_ADDR(S4R_mainLift);
     GfxViewState::TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     GFX_TRACE("GFX ENGINE: Common init ok.");
     return true;

@@ -8,6 +8,7 @@
  * (0x2C create, 0x30 colour key, 0x34 pixel format, 0x38 bit depth, 0x10 clear, 0x40 clipper, 0x44..0x4C back buffer).
  * Their argument lists are the original's; the meaning of most of them is not known.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -290,7 +291,7 @@ bool GfxDevice::InitCommon()
 
     GFX_TRACE("GFX ENGINE: Common init ok.");
     /* the vtables of the engine's objects, as the original stores them at the end of the common init */
-    GfxViewState::Table76738() = 0x18C74C5C;
+    GfxViewState::Table76738() = GFX_ADDR(S4R_mainLift);
     GfxViewState::TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     return true;
 }
