@@ -91,11 +91,17 @@ jobs:
             echo
             echo "Install: copy S4Rebuild.exe and S4Rebuild.dll next to S4_Main.exe, then start S4Rebuild.exe."
             echo
+            echo "Licences: S4Rebuild is GPLv3 (LICENSE.txt); source: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/tree/${SHA}"
+            echo "S4Rebuild.dll contains Lua 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio (Lua-COPYRIGHT.txt)."
+            echo
             echo "Changes since the previous nightly:"
             cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/body.md"
+          # the notices go with the binaries (Lua requires its notice in every copy)
+          cp LICENSE build/LICENSE.txt
+          cp dependencies/lua-3.2.1/COPYRIGHT build/Lua-COPYRIGHT.txt
           gh release create nightly \
-            build/S4Rebuild.exe build/S4Rebuild.dll \
+            build/S4Rebuild.exe build/S4Rebuild.dll build/LICENSE.txt build/Lua-COPYRIGHT.txt \
             --target "$SHA" \
             --prerelease \
             --title "Nightly $date (${SHA:0:8})" \
