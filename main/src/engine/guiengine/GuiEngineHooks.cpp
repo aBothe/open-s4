@@ -96,15 +96,15 @@ const CodeRange kReplacedCode[] = {
 
 /* Fills the replaced code with int3, so that a remaining call into it faults instead of running unnoticed. The jumps of the
  * hooks stay. Off with S4REBUILD_GUIWIPE=0 and when S4REBUILD_SKIP leaves out a GuiEngine hook. */
-void WipeReplacedCode()
+bool WipeReplacedCode()
 {
     char value[4] = {};
     if (GetEnvironmentVariableA("S4REBUILD_GUIWIPE", value, sizeof value) != 0 && value[0] == '0')
-        return;
+        return false;
     static char skip[32768];
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
     if (strstr(skip, "GuiEngine::") != nullptr)
-        return;
+        return false;
     unsigned wiped = 0;
     for (const CodeRange &range : kReplacedCode) {
         DWORD old = 0;
@@ -123,6 +123,35 @@ void WipeReplacedCode()
     }
     FlushInstructionCache(GetCurrentProcess(), nullptr, 0);
     S4R_Log("GuiEngine2.dll: %u bytes of original code wiped", wiped);
+    return true;
+}
+
+/* the target of the hook jump at an export's entry (the rebuilt function, or the counting stub in front of it); NULL when
+ * no hook was installed there */
+void *HookTarget(uintptr_t original, const void *)
+{
+    for (const engine::DllHook &hook : kGuiEngineHooks) {
+        const uint8_t *entry = reinterpret_cast<const uint8_t *>(original);
+        if (hook.addr != original || entry[0] != 0xE9)
+            continue;
+        int32_t rel;
+        memcpy(&rel, entry + 1, sizeof rel);
+        return reinterpret_cast<void *>(original + 5 + rel);
+    }
+    return nullptr;
+}
+
+/* fills the jump of a redirected export with int3 too: only an import slot called it */
+void WipeEntry(uintptr_t original, const void *context)
+{
+    if (!*static_cast<const bool *>(context))
+        return;
+    DWORD old = 0;
+    if (!VirtualProtect(reinterpret_cast<void *>(original), 5, PAGE_EXECUTE_READWRITE, &old))
+        return;
+    memset(reinterpret_cast<void *>(original), 0xCC, 5);
+    VirtualProtect(reinterpret_cast<void *>(original), 5, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void *>(original), 5);
 }
 
 } /* namespace */
@@ -136,6 +165,12 @@ void CC_CDECL PaletteBlit_CopyRows(int32_t srcBase, int32_t srcStride, int32_t s
 void S4R_InstallGuiEngineHooks()
 {
     if (engine::InstallDllHooks("GuiEngine2.dll", 0x18800000, kGuiEngineHooks,
-                                static_cast<unsigned>(sizeof kGuiEngineHooks / sizeof kGuiEngineHooks[0])))
-        WipeReplacedCode();
+                                static_cast<unsigned>(sizeof kGuiEngineHooks / sizeof kGuiEngineHooks[0]))) {
+        const bool wiped = WipeReplacedCode();
+        /* the game's imports go to the rebuilt functions directly (in memory only) */
+        unsigned total = 0;
+        const unsigned redirected =
+            engine::RedirectImports(nullptr, "GuiEngine2.dll", HookTarget, &wiped, WipeEntry, &total);
+        S4R_Log("GuiEngine2 imports: %u of %u redirected in the game", redirected, total);
+    }
 }

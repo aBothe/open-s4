@@ -7,6 +7,7 @@
  * switch as for the game's hooks), so a rebuilt function can be compared with the original.
  */
 #include <string.h>
+#include "engine/DllHooks.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -1064,39 +1065,34 @@ void *ReplacementOf(uintptr_t addr, const char *skip)
     return nullptr;
 }
 
+/* what the import redirect needs: the hooks left out, and the engine whose entries S4REBUILD_GFXWIPE fills (else NULL) */
+struct RedirectContext {
+    const char *skip;
+    unsigned char *wipedBase;
+};
+
 /* Points the module's GfxEngine.dll imports at the rebuilt functions, so its calls do not pass through the original
- * DLL. Only the import table in memory changes, not the file. wipedBase: the engine whose redirected entries
- * S4REBUILD_GFXWIPE fills, else NULL. */
+ * DLL. Only the import table in memory changes, not the file. */
 void RedirectImports(const char *name, const char *skip, unsigned char *wipedBase)
 {
-    unsigned char *module = reinterpret_cast<unsigned char *>(GetModuleHandleA(name));
-    if (module == nullptr) {
-        S4R_Log("GfxEngine imports: %s is not loaded", name != nullptr ? name : "the game");
+    const char *shownName = name != nullptr ? name : "the game";
+    if (GetModuleHandleA(name) == nullptr) {
+        S4R_Log("GfxEngine imports: %s is not loaded", shownName);
         return;
     }
-    const auto *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(module);
-    const auto *nt = reinterpret_cast<const IMAGE_NT_HEADERS32 *>(module + dos->e_lfanew);
-    const IMAGE_DATA_DIRECTORY &directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
-    unsigned redirected = 0, total = 0;
-    for (auto *descriptor = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR *>(module + directory.VirtualAddress);
-         descriptor->Name != 0; descriptor++) {
-        if (lstrcmpiA(reinterpret_cast<const char *>(module + descriptor->Name), "GfxEngine.dll") != 0)
-            continue;
-        for (auto *slot = reinterpret_cast<uintptr_t *>(module + descriptor->FirstThunk); *slot != 0; slot++) {
-            total++;
-            const uintptr_t original = *slot;
-            void *replacement = ReplacementOf(original, skip);
-            DWORD old = 0;
-            if (replacement == nullptr || !VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old))
-                continue;
-            *slot = reinterpret_cast<uintptr_t>(replacement);
-            VirtualProtect(slot, sizeof *slot, old, &old);
-            redirected++;
-            if (wipedBase != nullptr)
-                WipeEntry(wipedBase, original);
-        }
-    }
-    S4R_Log("GfxEngine imports: %u of %u redirected in %s", redirected, total, name != nullptr ? name : "the game");
+    const RedirectContext context = {skip, wipedBase};
+    unsigned total = 0;
+    const unsigned redirected = engine::RedirectImports(
+        name, "GfxEngine.dll",
+        [](uintptr_t original, const void *c) { return ReplacementOf(original, static_cast<const RedirectContext *>(c)->skip); },
+        &context,
+        [](uintptr_t original, const void *c) {
+            unsigned char *base = static_cast<const RedirectContext *>(c)->wipedBase;
+            if (base != nullptr)
+                WipeEntry(base, original);
+        },
+        &total);
+    S4R_Log("GfxEngine imports: %u of %u redirected in %s", redirected, total, shownName);
 }
 
 } /* namespace */

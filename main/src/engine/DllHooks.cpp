@@ -100,4 +100,36 @@ bool InstallDllHooks(const char *dllName, uintptr_t imageBase, const DllHook *ho
     return true;
 }
 
+unsigned RedirectImports(const char *module, const char *dllName, void *(*replacementOf)(uintptr_t original, const void *context),
+                         const void *context, void (*redirected)(uintptr_t original, const void *context), unsigned *total)
+{
+    *total = 0;
+    unsigned char *image = reinterpret_cast<unsigned char *>(GetModuleHandleA(module));
+    if (image == nullptr)
+        return 0;
+    const auto *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(image);
+    const auto *nt = reinterpret_cast<const IMAGE_NT_HEADERS32 *>(image + dos->e_lfanew);
+    const IMAGE_DATA_DIRECTORY &directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    unsigned changed = 0;
+    for (auto *descriptor = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR *>(image + directory.VirtualAddress);
+         descriptor->Name != 0; descriptor++) {
+        if (lstrcmpiA(reinterpret_cast<const char *>(image + descriptor->Name), dllName) != 0)
+            continue;
+        for (auto *slot = reinterpret_cast<uintptr_t *>(image + descriptor->FirstThunk); *slot != 0; slot++) {
+            (*total)++;
+            const uintptr_t original = *slot;
+            void *replacement = replacementOf(original, context);
+            DWORD old = 0;
+            if (replacement == nullptr || !VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old))
+                continue;
+            *slot = reinterpret_cast<uintptr_t>(replacement);
+            VirtualProtect(slot, sizeof *slot, old, &old);
+            changed++;
+            if (redirected != nullptr)
+                redirected(original, context);
+        }
+    }
+    return changed;
+}
+
 } /* namespace engine */
