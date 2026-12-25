@@ -13,6 +13,7 @@
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/landscape/Draw.hpp"
+#include "engine/gfxengine/objectdraw/DrawShadow.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
@@ -826,6 +827,14 @@ const GfxHook kGfxHooks[] = {
     /* wave: render exports */
     {0x18C15CD0, {0x8B, 0x44, 0x24, 0x1C, 0x81}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderResource, "RebuiltGfxEngine::RenderResource"},
     {0x18C15EF0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderObject, "RebuiltGfxEngine::RenderObject"},
+    /* the software object draws (the slots of GfxHardwareState::ObjectProcs) */
+    {0x18C160A0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<0>, "ObjectDraw0"},
+    {0x18C1D060, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<1>, "ObjectDraw1"},
+    {0x18C1EF70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<2>, "ObjectDraw2"},
+    {0x18C17350, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<3>, "ObjectDraw3"},
+    {0x18C1E790, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<4>, "ObjectDraw4"},
+    {0x18C22550, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<5>, "ObjectDraw5"},
+    {0x18C16B70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<6>, "ObjectDraw6"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

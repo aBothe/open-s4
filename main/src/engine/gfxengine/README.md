@@ -56,6 +56,7 @@ Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbe
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
 | `GfxSurface.cpp`, `GfxSurfaceNonNt4.*` | the two surface wrappers around the DirectDraw surface (vtables 0x18C33214 and 0x18C331C0; the second name is a guess) |
 | `GfxCacheManager.*`, `GfxRecordTable.*`, `GfxGlobalSetters.*` | the cache manager's entry and lock methods, the 16-byte record list at 0x18C60F28, and small global setters (the last two names are guesses) |
+| `objectdraw\` | the seven software object draws (0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70; slots 0..6, namespace `engine::gfxengine::objectdraw`, `ObjectDrawSlot<n>`, names are guesses) and `DrawShadow`, their hook entries with the in-game comparison against the original |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\disasm.py`, string and IAT annotations) |
@@ -77,8 +78,22 @@ Verification plan:
    (same text, same order); the `swError`, `hwError` and `hwInfo` values must match too.
 3. A menu-to-mission run and `tools\test\random-map.ps1`.
 
+## Comparing the object draws
+
+The ports are live. `S4REBUILD_DRAWDIFF=N` compares every Nth call of each draw: the original runs, the memory it
+wrote is put back (for draw 3 also the list entries and count it appends on its caller's stack), the port runs, and the data sections, the surface between its clip limits, the object record and
+the result are compared. Mismatches are logged and the original's result is kept. `S4REBUILD_DRAWDIFF_SLOT=0..6`
+compares one draw only; use it for the rare ones, because comparing every draw makes frames so slow that they get
+few calls. `S4REBUILD_SKIP=ObjectDraw<n>` leaves a port out. `tools\test\seedrun.ps1` does not see drawing errors.
+
 ## Open
 
+- Object draws: 0x18C22550 (slot 5) was never called on the test maps. In 0x18C1EF70 only the unscaled main draw was
+  seen running; in 0x18C17350 the shade scale, the first record, the mode 0xFFFF and scaled modes, the groups of
+  info+0x220 and info+0x68, the fallback to the info+0x58 record when info+0 is empty, the second draw and the queue write of entry 20 did not run. These are checked by reading
+  the listing only.
+- Still original in the object drawing: `DrawObjects` (0x18C11BB0), the seven hardware draws (0x18C08C50, 0x18C09F30,
+  0x18C0A3E0, 0x18C09230, 0x18C0A2C0, 0x18C0AB30, 0x18C09110) and their helpers (0x18C0AC40, 0x18C0B5C0, 0x18C0BCB0).
 - Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
 
 - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
