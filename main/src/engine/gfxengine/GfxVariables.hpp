@@ -17,6 +17,7 @@ extern uint32_t S4R_renderConfig[0xA];   /* 0x18C38FC8: the SGfxRenderConfigurat
 extern uint32_t S4R_viewState[0x2A];   /* 0x18C38FF0: view origin, sizes, scroll positions, scales, flags and the delta rows */
 extern uint32_t S4R_scaleCopy[0x1];   /* 0x18C407A0: the copy of the triangle scale */
 extern uint32_t S4R_surfaceDescs[0x3A];   /* 0x18C407A8: the static surface description pair */
+extern uint32_t S4R_staticFill[0x19];   /* 0x18C40890: a DDBLTFX */
 
 } /* extern "C" */
 

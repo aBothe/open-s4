@@ -20,7 +20,7 @@ constexpr uint32_t kLockFlags = 0x21;                   /* DDLOCK_WAIT | DDLOCK_
 constexpr uint32_t kDdPixelFormatSize = 0x20;           /* dwSize of a DDPIXELFORMAT */
 constexpr uint32_t kGreen555Mask = 0x3E0;               /* the green mask of a 555 pixel format */
 const uintptr_t kStaticSurfaceDesc = (GFX_ADDR(S4R_surfaceDescs) + 0x7C);    /* the DDSURFACEDESC2 of GetSurfaceDesc and Lock */
-constexpr uintptr_t kStaticFillDdBltFx = 0x18C40890;    /* the DDBLTFX used when a fill has none */
+const uintptr_t kStaticFillDdBltFx = GFX_ADDR(S4R_staticFill);    /* the DDBLTFX used when a fill has none */
 
 /* the vtable slot of the inner surface at the byte offset (COM: the first dword of the object is its vtable) */
 void *InnerSlot(const GfxSurface *s, uint32_t offset)

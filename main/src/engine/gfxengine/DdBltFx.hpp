@@ -5,6 +5,7 @@
 #define S4R_ENGINE_GFXENGINE_DDBLTFX_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -35,7 +36,7 @@ public:
     static uint8_t &GuiFillGuard() { return GAME_VAR(uint8_t, 0x18C65D60); }
     static uint8_t &GuiRectFillGuard() { return GAME_VAR(uint8_t, 0x18C65EC8); }
     /* 0x18C40890: the DDBLTFX of the solid fills that have none (GfxSurface::FillSurface and FillRect) */
-    static DdBltFx &StaticFill() { return GAME_VAR(DdBltFx, 0x18C40890); }
+    static DdBltFx &StaticFill() { return GAME_VAR(DdBltFx, GFX_ADDR(S4R_staticFill)); }
     /* the two solid fills of the surface and cache code, and the one of the present path */
     static DdBltFx &FillA() { static DdBltFx value = {}; return value; }
     static DdBltFx &FillB() { static DdBltFx value = {}; return value; }
