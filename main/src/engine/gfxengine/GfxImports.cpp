@@ -1,6 +1,7 @@
 /* GfxImports.cpp - see GfxImports.hpp. */
 #include <windows.h>
 #include "engine/gfxengine/GfxImports.hpp"
+#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
 
@@ -17,8 +18,10 @@ template <class Function> bool Find(Function &function, const char *library, con
 
 bool GfxImports::Load()
 {
+    if (!Find(directDrawCreate, "ddraw.dll", "DirectDrawCreate"))
+        return false;
+    directDrawCreate = opengl::DirectDrawBackend::Create(directDrawCreate);
     return Find(trace, "BB_Support.dll", "?BBSupportTracePrintF@@YAXIPBDZZ")
-        && Find(directDrawCreate, "ddraw.dll", "DirectDrawCreate")
         && Find(operatorNew, "msvcrt.dll", "??2@YAPAXI@Z")
         && Find(free, "msvcrt.dll", "free")
         && Find(rand, "msvcrt.dll", "rand")

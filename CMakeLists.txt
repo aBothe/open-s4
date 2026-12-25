@@ -15,7 +15,7 @@ option(S4R_TESTS "Build the tests in main/test into the DLL" OFF)
 set(S4R_COMPILE_FLAGS
     --target=i686-pc-windows-msvc
     -std=c++17
-    -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof
+    -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec
     -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_
     -resource-dir ${ZIG_LIB_DIR}
     -isystem ${ZIG_LIB_DIR}/libc/include/any-windows-any)
@@ -59,7 +59,7 @@ target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/sr
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # The DLL is built for i686 (the game is 32-bit); the link goes through zig's gnu target, as in build.cmd.
 target_link_options(S4Rebuild PRIVATE -target x86-windows-gnu)
-target_link_libraries(S4Rebuild PRIVATE version winmm advapi32 user32 kernel32 gdi32)
+target_link_libraries(S4Rebuild PRIVATE version winmm advapi32 user32 kernel32 gdi32 opengl32)
 set_target_properties(S4Rebuild PROPERTIES PREFIX "" OUTPUT_NAME S4Rebuild)
 
 if(S4R_TESTS)

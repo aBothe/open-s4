@@ -24,6 +24,7 @@
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/EngineSettings.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
+#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
 
@@ -105,6 +106,7 @@ bool GfxDevice::CreateRenderDevice()
             return false;
         }
         DirectDrawCreateExFn createEx = (DirectDrawCreateExFn)(uintptr_t)engine::winapi::kernel32::GetProcAddress(ddraw, "DirectDrawCreateEx");
+        createEx = opengl::DirectDrawBackend::CreateEx(createEx);
         if (createEx == NULL) {
             GFX_TRACE("GFX ENGINE: DirectDrawCreateEx not found! Interface 7 or higher not available!");
             return false;

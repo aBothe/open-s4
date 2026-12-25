@@ -30,6 +30,9 @@ The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DL
 
 What the DLL does is logged to `S4Rebuild.log` next to it. Set `S4REBUILD=0` to install nothing, so the original code runs; this is useful for comparing `Log\TraceNNN.txt` between the two.
 
+## OpenGL
+The DLL draws the game through OpenGL with its own software DirectDraw; the landscape and objects are rendered by the engine's software renderer. Set `S4REBUILD_OPENGL=0` for the system DirectDraw (and Direct3D hardware rendering). Details: [docs/rebuild-differences.md](docs/rebuild-differences.md).
+
 ## Compatibility fix
 The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.dll` loads the system `dbghelp.dll` first. It does so even when `S4REBUILD=0` is set.
 

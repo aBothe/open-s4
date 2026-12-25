@@ -12,6 +12,7 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/HardwareProbe.hpp"
+#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
 
@@ -153,6 +154,7 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
     typedef uint32_t(CC_STDCALL *CreateExFn)(const void *guid, void **dd, const void *iid, void *outer);
     CreateExFn createEx = reinterpret_cast<CreateExFn>(
         engine::winapi::kernel32::GetProcAddress(ddraw, "DirectDrawCreateEx"));
+    createEx = opengl::DirectDrawBackend::CreateEx(createEx);
     if (createEx == nullptr) {
         GFX_TRACE("GFX ENGINE: DirectDrawCreateEx not found! Interface 7 or higher not available!");
         return kNoCreateEx;

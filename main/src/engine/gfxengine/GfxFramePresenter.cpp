@@ -7,6 +7,7 @@
 #include "engine/gfxengine/GfxPresentState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/MiniMapPlacement.hpp"
+#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 
 namespace engine::gfxengine {
 
@@ -120,6 +121,7 @@ bool GfxFramePresenter::CheckResult(GfxDeviceFields *device, uint32_t result)
 bool GfxFramePresenter::Present(GfxDevice *gfxDevice)
 {
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
+    const opengl::DirectDrawBackend::Frame frame; /* the frame and the minimap over it are shown together */
     uint32_t result = 0;
     if (RenderConfig().Has(engine::GfxConfigFlags::Unknown40)) {
         if (!BlitWithMiniMap(device, result))

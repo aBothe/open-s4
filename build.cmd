@@ -30,7 +30,7 @@ if not exist build\obj mkdir build\obj
 
 rem -Wno-invalid-offsetof: the layout asserts use offsetof on classes with virtual functions (not standard-layout);
 rem the offsets are what the game uses, and the asserts still fail the build when they move.
-set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof ^
+set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof -Wno-microsoft-exception-spec ^
  -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 rem The vendored Lua library (C): its own flags, warnings off; LUA_STATE_AT = the game's lua_state (README.S4R.md)
@@ -43,7 +43,7 @@ set LDFLAGS=-target x86-windows-gnu
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\compile.ps1" -Zig "%ZIG%" -Tests %TESTS% || exit /b 1
 %ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp ^
-    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -loleaut32 || exit /b 1
+    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 -lopengl32 -loleaut32 || exit /b 1
 
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
 %ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o -luser32 -lkernel32 || exit /b 1
