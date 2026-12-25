@@ -295,7 +295,7 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
   entries of the exe are hooked to the same functions. The other 377 functions are no longer reached: campaign start,
   tutorial 12, save and load ran with their code filled with `int3`. They are not hooked, so `tools/unhooked.py` still
   counts them (the figures above were measured before the 61 hooks). The exe's `lua_state` at 0xA340E4 is the
-  library's state pointer. Open: the CMake build with the library is untested; only the commands the test maps call
+  library's state pointer. Open: only the commands the test maps call
   have run. Lua computes with SSE2 here, the exe used x87.
 - **Random map parameters menu**: HandleEvent is rebuilt; the dialog procedure 0x548070 is original.
 - **Packed format**: the shared tables

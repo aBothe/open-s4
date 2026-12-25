@@ -9,14 +9,14 @@ endif()
 # S4R_TESTS: also build main/test into the DLL, as "build.cmd test" does (the test sources get S4R_TESTS).
 option(S4R_TESTS "Build the tests in main/test into the DLL" OFF)
 
-# The flags of build.cmd (CXXFLAGS): the game's MSVC ABI for i686, no C++ exceptions or RTTI, zig's libc headers.
+# The flags of build.cmd (CXXFLAGS): the game's MSVC ABI for i686, C++ exceptions on, no RTTI, zig's libc headers.
 # Always -O2, as build.cmd: at -O0 the inline assembly of CGameRun.cpp needs more registers than x86 has.
 # Debug adds the debug information (-g); Release has none (-g0).
 set(S4R_COMPILE_FLAGS
     --target=i686-pc-windows-msvc
     -std=c++17
-    -Wall -Wextra -Wno-unused-parameter
-    -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_
+    -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof
+    -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_
     -resource-dir ${ZIG_LIB_DIR}
     -isystem ${ZIG_LIB_DIR}/libc/include/any-windows-any)
 # Older zig releases keep the MinGW headers in generic-mingw as well; zig 0.17 has them in any-windows-any only.
@@ -51,6 +51,9 @@ target_include_directories(S4RLua PUBLIC ${S4R_LUA_DIR}/include ${S4R_LUA_DIR}/s
 target_compile_definitions(S4RLua PRIVATE LUA_STATE_AT=0x00A340E4)
 target_compile_options(S4RLua PRIVATE --target=i686-pc-windows-msvc -w -fno-ms-compatibility -fms-extensions -D_X86_ -resource-dir ${ZIG_LIB_DIR}
     -isystem ${ZIG_LIB_DIR}/libc/include/any-windows-any ${S4R_OPTIMIZE_FLAGS})
+if(EXISTS "${ZIG_LIB_DIR}/libc/include/generic-mingw")
+    target_compile_options(S4RLua PRIVATE -isystem ${ZIG_LIB_DIR}/libc/include/generic-mingw)
+endif()
 target_link_libraries(S4Rebuild PRIVATE S4RLua)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})

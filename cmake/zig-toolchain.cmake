@@ -33,3 +33,10 @@ set(CMAKE_CXX_COMPILE_OBJECT
 # The ABI detection above already ran the compiler on a test file, so the probe is skipped; the project
 # builds only a DLL and executables.
 set(CMAKE_CXX_COMPILER_WORKS 1)
+
+# The same for C (the vendored Lua library, dependencies/).
+set(CMAKE_C_COMPILER "${ZIG_EXE}")
+set(CMAKE_C_COMPILER_ARG1 "cc")
+set(CMAKE_C_COMPILE_OBJECT
+    "\"${ZIG_EXE}\" clang <DEFINES> <INCLUDES> <FLAGS> -MD -MT <DEP_TARGET> -MF <DEP_FILE> -o <OBJECT> -c <SOURCE>")
+set(CMAKE_C_COMPILER_WORKS 1)
