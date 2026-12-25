@@ -12,7 +12,11 @@ struct GfxObjectBlock {
 
     uint32_t dwords[kDwords];
 
-    static GfxObjectBlock &Instance() { return GAME_VAR(GfxObjectBlock, 0x18C3A038); }
+    static GfxObjectBlock &Instance()
+    {
+        static GfxObjectBlock value = {{kNone, kNone, kNone}};
+        return value;
+    }
 };
 
 static_assert(sizeof(GfxObjectBlock) == 0x2E0, "GfxObjectBlock size");

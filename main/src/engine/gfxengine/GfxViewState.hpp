@@ -6,6 +6,8 @@
 #define S4R_ENGINE_GFXENGINE_GFXVIEWSTATE_HPP
 
 #include "msvc6.h"
+#include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 
@@ -26,8 +28,8 @@ public:
     static uint32_t &TriangleScaleBits()       { return GAME_VAR(uint32_t, 0x18C39060); }
     static uint32_t &CameraTriangleScaleBits() { return GAME_VAR(uint32_t, 0x18C39064); }
     /* floats as dwords: float(view size) of each view; the draws multiply heights by the current one */
-    static uint32_t &HeightScaleBits()       { return GAME_VAR(uint32_t, 0x18C3A508); }
-    static uint32_t &CameraHeightScaleBits() { return GAME_VAR(uint32_t, 0x18C3A50C); }
+    static uint32_t &HeightScaleBits()       { return reinterpret_cast<uint32_t &>(S4R_viewWidthFloat); }
+    static uint32_t &CameraHeightScaleBits() { return reinterpret_cast<uint32_t &>(CameraViewState::CameraWidthFloat()); }
 
     /* 0x18C76318: points to "view width / 24" of the current view (0x18C3A028 main, 0x18C3A02C camera) */
     static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, 0x18C76318); }

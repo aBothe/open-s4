@@ -12,7 +12,8 @@ namespace engine::gfxengine::landscape {
 
 inline uint32_t &VertexEnd() { return GAME_VAR(uint32_t, 0x18CA11D8); }  /* the end of the vertex batch (the next vertex to write) */
 inline int32_t &VertexEndSigned() { return GAME_VAR(int32_t, 0x18CA11D8); }  /* the same dword, where the original computes with it signed */
-inline uint8_t &DrawOk() { return GAME_VAR(uint8_t, 0x18C3A504); }  /* cleared after a failed DrawPrimitive */
+inline uint8_t s_drawOk = 1;   /* 0x18C3A504 */
+inline uint8_t &DrawOk() { return s_drawOk; }  /* cleared after a failed DrawPrimitive */
 inline uint8_t &OddColumn() { return GAME_VAR(uint8_t, 0x18CA11F1); }  /* the column parity flag of the current column */
 inline uint8_t &UvWrapped() { return GAME_VAR(uint8_t, 0x18CA11F2); }  /* set when a u coordinate passed the texture edge */
 inline uint8_t &VerticesNeedOrigin() { return GAME_VAR(uint8_t, 0x18CA11FC); }  /* the batch still needs GfxViewState::OriginX/Y added */
@@ -31,14 +32,16 @@ inline const float &ColumnThreshold() { return constants::kColumnThreshold; }  /
 inline const float &ColumnBase() { return constants::kColumnBase; }  /* the column base constant (GUESS) */
 inline const float &ColumnStep() { return constants::kColumnStep; }  /* the column step constant (GUESS) */
 inline const float &ColumnScale() { return constants::kColumnScale; }  /* the column scale constant (GUESS) */
-inline float &ColumnOffset() { return GAME_VAR(float, 0x18C3A514); }  /* the column offset, a float (0x3B000000 and 0x3B800000 are its bit patterns) */
-inline int32_t &ColumnCount() { return GAME_VAR(int32_t, 0x18C3A510); }  /* the last column index plus one (GUESS) */
+inline int32_t s_columnCount = -50000;   /* 0x18C3A510 */
+inline float s_columnOffset = 1.0f / 512.0f;   /* 0x18C3A514 */
+inline float &ColumnOffset() { return s_columnOffset; }  /* the column offset, a float (0x3B000000 and 0x3B800000 are its bit patterns) */
+inline int32_t &ColumnCount() { return s_columnCount; }  /* the last column index plus one (GUESS) */
 /* the same dwords read as integers where the original moves and compares them as raw dwords (see the float accessors above) */
 inline uint32_t ColumnBaseBits() { return __builtin_bit_cast(uint32_t, constants::kColumnBase); }  /* ColumnBase, as its raw dword */
 inline int32_t ColumnBaseSigned() { return __builtin_bit_cast(int32_t, constants::kColumnBase); }  /* ColumnBase, read signed */
 inline uint32_t ColumnThresholdBits() { return __builtin_bit_cast(uint32_t, constants::kColumnThreshold); }  /* ColumnThreshold, as its raw dword */
 inline int32_t ColumnThresholdSigned() { return __builtin_bit_cast(int32_t, constants::kColumnThreshold); }  /* ColumnThreshold, read signed */
-inline uint32_t &ColumnOffsetBits() { return GAME_VAR(uint32_t, 0x18C3A514); }  /* ColumnOffset, as its raw dword (0x3B000000 / 0x3B800000 are stored here) */
+inline uint32_t &ColumnOffsetBits() { return reinterpret_cast<uint32_t &>(s_columnOffset); }  /* ColumnOffset, as its raw dword (0x3B000000 / 0x3B800000 are stored here) */
 inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a float factor of the column code (GUESS) */
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */

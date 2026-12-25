@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
@@ -37,7 +38,7 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C76304: the width in bytes of the clip window of one row (used by the clipped draws only) */
     static int32_t &SurfaceClipWidth() { return GAME_VAR(int32_t, 0x18C76304); }
     /* 0x18C3A030: the start value of the horizontal phase accumulator (16.16) */
-    static int32_t &Phase0() { return GAME_VAR(int32_t, 0x18C3A030); }
+    static int32_t &Phase0() { return reinterpret_cast<int32_t &>(S4R_renderMask); }
     /* 0x18C76758: the pixel table (256 16-bit pixels) of the second draw; the draw is skipped while it is NULL */
     static uint32_t &SecondPalette() { return GAME_VAR(uint32_t, 0x18C76758); }
     /* 0x18C7631C: a table of 256 pointers, indexed by the flag byte of the record; the pointer is the second draw's data */

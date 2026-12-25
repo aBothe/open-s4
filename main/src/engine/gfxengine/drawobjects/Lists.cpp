@@ -16,6 +16,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/drawobjects/BlitScratch.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -120,7 +121,7 @@ __attribute__((noinline)) void FillUnclipped()
         "xor eax, eax\n\t"
         "mov ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
-        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov ecx, dword ptr [_S4R_renderMask]\n\t"
         "mov dword ptr [_S4R_blitScratch+64], ecx\n\t"
         "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
         "jmp L18c13207\n\t"
@@ -151,7 +152,7 @@ __attribute__((noinline)) void FillUnclipped()
         "xor ebx, ebx\n\t"
         "L18c13209:\n\t"
         "mov edi, dword ptr [_S4R_blitScratch+48]\n\t"
-        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov ecx, dword ptr [_S4R_renderMask]\n\t"
         "mov edx, dword ptr [_S4R_blitScratch+64]\n\t"
         "L18c1321b:\n\t"
         "add edx, dword ptr [_S4R_blitScratch+44]\n\t"
@@ -336,7 +337,7 @@ __attribute__((noinline)) void FillClipped()
         "mov ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
         "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
-        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov ecx, dword ptr [_S4R_renderMask]\n\t"
         "mov dword ptr [_S4R_blitScratch+64], ecx\n\t"
         "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
         "jmp L18c134d8\n\t"
@@ -367,7 +368,7 @@ __attribute__((noinline)) void FillClipped()
         "xor ebx, ebx\n\t"
         "L18c134da:\n\t"
         "mov edi, dword ptr [_S4R_blitScratch+48]\n\t"
-        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov ecx, dword ptr [_S4R_renderMask]\n\t"
         "mov edx, dword ptr [_S4R_blitScratch+64]\n\t"
         "L18c134ec:\n\t"
         "add edx, dword ptr [_S4R_blitScratch+44]\n\t"

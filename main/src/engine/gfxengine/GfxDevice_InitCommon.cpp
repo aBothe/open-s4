@@ -291,7 +291,7 @@ bool GfxDevice::InitCommon()
     GFX_TRACE("GFX ENGINE: Common init ok.");
     /* the vtables of the engine's objects, as the original stores them at the end of the common init */
     GfxViewState::Table76738() = 0x18C74C5C;
-    GfxViewState::TwentyFourthPointer() = 0x18C3A028;
+    GfxViewState::TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     return true;
 }
 

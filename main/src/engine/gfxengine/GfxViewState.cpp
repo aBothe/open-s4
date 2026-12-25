@@ -8,6 +8,9 @@
 #include "engine/gfxengine/GfxScrollState.hpp"
 #include "engine/gfxengine/GfxViewSize.hpp"
 
+__attribute__((used)) uint32_t S4R_renderMask = 0xFFFF0000u;
+__attribute__((used)) float S4R_viewWidthFloat = 24.0f;
+
 namespace engine::gfxengine {
 
 namespace {
@@ -32,13 +35,13 @@ void GfxViewState::Swap(uint32_t toCamera)
         OriginX() = x;
         OriginY() = y;
         Table76738() = 0x18C7423C;
-        TwentyFourthPointer() = 0x18C3A02C;
+        TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&CameraViewState::CameraTriangleTwentyFourth());
     } else {
         SetPair408F4(0, 0);
         OriginY() = 0;
         OriginX() = 0;
         Table76738() = 0x18C74C5C;
-        TwentyFourthPointer() = 0x18C3A028;
+        TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     }
 
     GfxScrollState &scroll = GfxScrollState::Main();

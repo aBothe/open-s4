@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0GLOBALS_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine::objectdraw {
@@ -20,7 +21,7 @@ struct ObjectDrawSlot0Globals {
     static float &ScaleFactor() { return GAME_VAR(float, 0x18C39060); }
 
     /* the start value of the horizontal accumulator of every row (0x18C3A030, the same word as GfxHardwareState::CacheMask()) */
-    static uint32_t &InitialAccumulator() { return GAME_VAR(uint32_t, 0x18C3A030); }
+    static uint32_t &InitialAccumulator() { return S4R_renderMask; }
 
     /* a pointer to the int32 extent table (0x18C76738): entry b0 gives the horizontal extent, entry b1 the vertical one */
     static int32_t *&ExtentTable() { return GAME_VAR(int32_t *, 0x18C76738); }

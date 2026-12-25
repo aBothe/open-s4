@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include "msvc6.h"
 #include "engine/gfxengine/DeltaRows.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
 
 namespace engine::gfxengine {
 
@@ -80,9 +81,9 @@ public:
     static float &CameraTriangleScale() { return GAME_VAR(float, 0x18C39064); }
     static const float &ScaleConstant() { return constants::kCameraScale; } /* 2/3 / 2^20 */
     /* ViewWidthFloat is MapViewGeometry's (0x18C3A508) */
-    static float &CameraWidthFloat() { return GAME_VAR(float, 0x18C3A50C); }
-    static int32_t &TriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A028); } /* view width / 24 */
-    static int32_t &CameraTriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A02C); }
+    static float &CameraWidthFloat() { static float value = 24.0f; return value; }
+    static int32_t &TriangleTwentyFourth() { return reinterpret_cast<int32_t &>(GfxHardwareState::CacheDivisor()); } /* view width / 24 */
+    static int32_t &CameraTriangleTwentyFourth() { static int32_t value = 0x10000; return value; }
     /* RenderMask (0x18C3A030) is GfxHardwareState::CacheMask() */
     static uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, 0x18C407A0); } /* the scale's bits */
 

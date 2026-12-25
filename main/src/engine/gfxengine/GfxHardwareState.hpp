@@ -6,6 +6,9 @@
 
 #include "msvc6.h"
 
+/* 0x18C3A030: 0xFFFF0000 at start; a C symbol because the fill loops' inline asm reads it */
+extern "C" uint32_t S4R_renderMask;
+
 namespace engine::gfxengine {
 
 struct GfxHardwareState {
@@ -19,8 +22,8 @@ struct GfxHardwareState {
     static const uint32_t *TableTriple(uint32_t i) { return &GAME_VAR(uint32_t, 0x18C739EC + 12 * i); }
     /* the view width (0x18C38FF8) is MapViewGeometry::ViewWidth(); the scale bits (0x18C39060, and their copy at
      * 0x18C407A0) are GfxViewState::TriangleScaleBits() and CameraViewState::TriangleScaleCopy() */
-    static uint32_t &CacheDivisor() { return GAME_VAR(uint32_t, 0x18C3A028); }  /* view width / 24 */
-    static uint32_t &CacheMask() { return GAME_VAR(uint32_t, 0x18C3A030); }     /* 0xFFFF0000 (RenderMask of the view) */
+    static uint32_t &CacheDivisor() { static uint32_t value = 0x10000; return value; }  /* view width / 24 */
+    static uint32_t &CacheMask() { return S4R_renderMask; }     /* 0xFFFF0000 (RenderMask of the view) */
 };
 
 } // namespace engine::gfxengine

@@ -13,6 +13,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/landscape/Globals.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/CellFlagTable.hpp"
 #include "engine/gfxengine/EngineCallbacks.hpp"
@@ -78,7 +79,7 @@ int32_t TickCounter()
 /* 0x18C3A510: the row limit below which the flag of the row is zero */
 int32_t RowFlagLimit()
 {
-    return GAME_VAR(int32_t, 0x18C3A510);
+    return landscape::ColumnCount();
 }
 
 /* 0x18CA11F4: the source of CellFlagTable::Flag() for a row (FoggingState::Unk18CA11F4 names the same dword) */

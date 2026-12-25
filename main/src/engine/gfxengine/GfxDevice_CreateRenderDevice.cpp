@@ -323,7 +323,7 @@ bool GfxDevice::CreateRenderDevice()
 
     /* the vtables of the engine's objects, stored before the trace (the listing's order: stores, then the call) */
     GfxViewState::Table76738() = 0x18C74C5C;
-    GfxViewState::TwentyFourthPointer() = 0x18C3A028;
+    GfxViewState::TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&GfxHardwareState::CacheDivisor());
     GFX_TRACE("GFX ENGINE: Common init ok.");
     return true;
 }

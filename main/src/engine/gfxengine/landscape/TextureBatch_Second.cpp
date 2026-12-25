@@ -50,7 +50,7 @@ void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
         /* 0x18C27C76: flag 0x18CA11F1 chooses between the two results */
         if (OddColumn() == 0) {
             /* 0x18C27C7F..0x18C27C94: R1 = [0x18C3A514] + K; the flag 0x18CA11F2 is set */
-            R1 = (float)((double)FloatAt(0x18C3A514) + (double)K);
+            R1 = (float)((double)ColumnOffset() + (double)K);
             UvWrapped() = 1;
         } else {
             /* 0x18C27C96..0x18C27CA6: R1 = Q - K; the stack argument becomes argF - K */

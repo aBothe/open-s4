@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/drawobjects/BlitScratch.hpp"
 #include "engine/gfxengine/drawobjects/Frame.hpp"
@@ -254,7 +255,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c141a1 xor eax, eax */ { uint32_t t = Logic(fl, eax ^ eax, 32); eax = t; }
          /* 18c141a3 mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c141a9 mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
-         /* 18c141af mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c141af mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c141b5 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c141bb mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c141c1 jmp 0x18c141f7 */ goto L_18c141f7;
@@ -279,7 +280,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c141f5 jmp 0x18c1420b */ goto L_18c1420b;
         L_18c141f7: /* 18c141f7 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c141f9: /* 18c141f9 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c141ff mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c141ff mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c14205 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c1420b: /* 18c1420b add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c14211 jl 0x18c141c3 */ if (fl.sf != fl.of) goto L_18c141c3;
@@ -442,7 +443,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c1446b mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c14471 mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
          /* 18c14477 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
-         /* 18c1447d mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c1447d mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c14483 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c14489 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c1448f jmp 0x18c144c5 */ goto L_18c144c5;
@@ -467,7 +468,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c144c3 jmp 0x18c144d9 */ goto L_18c144d9;
         L_18c144c5: /* 18c144c5 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c144c7: /* 18c144c7 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c144cd mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c144cd mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c144d3 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c144d9: /* 18c144d9 add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c144df jl 0x18c14491 */ if (fl.sf != fl.of) goto L_18c14491;
@@ -764,7 +765,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c14940 xor eax, eax */ { uint32_t t = Logic(fl, eax ^ eax, 32); eax = t; }
          /* 18c14942 mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c14948 mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
-         /* 18c1494e mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c1494e mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c14954 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c1495a mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c14960 jmp 0x18c14996 */ goto L_18c14996;
@@ -789,7 +790,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c14994 jmp 0x18c149aa */ goto L_18c149aa;
         L_18c14996: /* 18c14996 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c14998: /* 18c14998 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c1499e mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c1499e mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c149a4 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c149aa: /* 18c149aa add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c149b0 jl 0x18c14962 */ if (fl.sf != fl.of) goto L_18c14962;
@@ -952,7 +953,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c14c0a mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c14c10 mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
          /* 18c14c16 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
-         /* 18c14c1c mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c14c1c mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c14c22 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c14c28 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c14c2e jmp 0x18c14c64 */ goto L_18c14c64;
@@ -977,7 +978,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c14c62 jmp 0x18c14c78 */ goto L_18c14c78;
         L_18c14c64: /* 18c14c64 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c14c66: /* 18c14c66 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c14c6c mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c14c6c mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c14c72 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c14c78: /* 18c14c78 add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c14c7e jl 0x18c14c30 */ if (fl.sf != fl.of) goto L_18c14c30;
@@ -1274,7 +1275,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c150df xor eax, eax */ { uint32_t t = Logic(fl, eax ^ eax, 32); eax = t; }
          /* 18c150e1 mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c150e7 mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
-         /* 18c150ed mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c150ed mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c150f3 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c150f9 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c150ff jmp 0x18c15135 */ goto L_18c15135;
@@ -1299,7 +1300,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c15133 jmp 0x18c15149 */ goto L_18c15149;
         L_18c15135: /* 18c15135 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c15137: /* 18c15137 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c1513d mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c1513d mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c15143 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c15149: /* 18c15149 add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c1514f jl 0x18c15101 */ if (fl.sf != fl.of) goto L_18c15101;
@@ -1462,7 +1463,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c153a9 mov ebx, dword ptr [0x18cb7e00] */ ebx = static_cast<uint32_t>(S4R_blitScratch.cols);
          /* 18c153af mov dword ptr [0x18cb7e34], ebx */ S4R_blitScratch.rowColumns = static_cast<uint32_t>(ebx);
          /* 18c153b5 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
-         /* 18c153bb mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c153bb mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c153c1 mov dword ptr [0x18cb7e38], ecx */ S4R_blitScratch.fractionY = static_cast<uint32_t>(ecx);
          /* 18c153c7 mov dword ptr [0x18cb7e3c], ecx */ S4R_blitScratch.fractionX = static_cast<uint32_t>(ecx);
          /* 18c153cd jmp 0x18c15403 */ goto L_18c15403;
@@ -1487,7 +1488,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c15401 jmp 0x18c15417 */ goto L_18c15417;
         L_18c15403: /* 18c15403 xor ebx, ebx */ { uint32_t t = Logic(fl, ebx ^ ebx, 32); ebx = t; }
         L_18c15405: /* 18c15405 mov edi, dword ptr [0x18cb7e28] */ edi = static_cast<uint32_t>(S4R_blitScratch.rowStart);
-         /* 18c1540b mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c3a030u)));
+         /* 18c1540b mov ecx, dword ptr [0x18c3a030] */ ecx = static_cast<uint32_t>(S4R_renderMask);
          /* 18c15411 mov edx, dword ptr [0x18cb7e38] */ edx = static_cast<uint32_t>(S4R_blitScratch.fractionY);
         L_18c15417: /* 18c15417 add edx, dword ptr [0x18cb7e24] */ { uint32_t t = Add(fl, edx, static_cast<uint32_t>(S4R_blitScratch.step), 32); edx = t; }
          /* 18c1541d jl 0x18c153cf */ if (fl.sf != fl.of) goto L_18c153cf;

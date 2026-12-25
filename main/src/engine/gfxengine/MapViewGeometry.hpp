@@ -9,6 +9,9 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 
+/* 0x18C3A508: float(view width), 24 at start; a C symbol because drawobjects/Math.hpp reads it in inline asm */
+extern "C" float S4R_viewWidthFloat;
+
 namespace engine::gfxengine {
 
 struct MapViewGeometry {
@@ -21,7 +24,7 @@ struct MapViewGeometry {
     static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
     static int32_t &CameraMode() { static int32_t value = 1; return value; }         /* SetCameraMode */
     static const float &ScaleBase() { return constants::kViewScaleBase; }  /* a float constant of the view scale, read by the screen scale code (GUESS) */
-    static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }         /* float(view width) */
+    static float &ViewWidthFloat() { return S4R_viewWidthFloat; }         /* float(view width) */
     /* 0x18C333F0: the factor 1.65 (GUESS: the name is from the comment of its uses) */
     static const float &ScreenScaleFactor() { return constants::kScale165; }
     /* 1.65 * [0x18C31138] as an integer, written by 0x18C068D0 */

@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
@@ -33,7 +34,7 @@ struct ObjectDrawGlobals {
     /* 0x18C76318: pointer to the 16.16 step (source columns to output pixels) */
     static int32_t *&Step() { return GAME_VAR(int32_t *, 0x18C76318); }
     /* 0x18C3A030: the fraction the accumulator starts a row with */
-    static int32_t &FracStart() { return GAME_VAR(int32_t, 0x18C3A030); }
+    static int32_t &FracStart() { return reinterpret_cast<int32_t &>(S4R_renderMask); }
     /* 0x18C76720: bytes per surface row */
     static int32_t &Pitch() { return GAME_VAR(int32_t, 0x18C76720); }
     /* 0x18C76728: address of the destination surface */

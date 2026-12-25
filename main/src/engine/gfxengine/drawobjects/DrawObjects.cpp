@@ -3,6 +3,7 @@
  * (Pieces.hpp): the delayed draw of a cell (0x18C12D92..0x18C12DEA), the column advance, the row's extra list
  * (0x18C12E15..0x18C12F74), the row advance and the single object after the map (0x18C12F92..0x18C13010).
  */
+#include "engine/gfxengine/GfxObjectBlock.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/CellFlagTable.hpp"
@@ -90,20 +91,22 @@ void DrawExtras(Frame &f)
     }
 }
 
-/* the one object the engine keeps at 0x18C3A044, at its map position */
+/* the one object of the block that SetGfxObject fills, at its map position */
 void DrawSingle(Frame &f)
 {
-    if (GAME_VAR(int32_t, 0x18C3A038) < 0 || GAME_VAR(uint8_t, 0x18C3A314) == 0)
+    const uint32_t *const block = GfxObjectBlock::Instance().dwords;
+    /* block[0]: negative without an object; the low byte of block[0xB7] (+0x2DC): draw it */
+    if (static_cast<int32_t>(block[0]) < 0 || static_cast<uint8_t>(block[0xB7]) == 0)
         return;
     const uint8_t *const state = GAME_VAR(uint8_t *, 0x18C664F4);
     if (state[0x740] != 0 || state[0x768] != 0)
         return;
     /* the two origin slots are reused for the screen position */
-    RebuiltGfxEngine::GetScreenOffsetsByMapIndices(GAME_VAR(int32_t, 0x18C3A03C), GAME_VAR(int32_t, 0x18C3A040),
+    RebuiltGfxEngine::GetScreenOffsetsByMapIndices(static_cast<int32_t>(block[1]), static_cast<int32_t>(block[2]),
                                                    f.originY, f.originX);
     Slot<SingleDrawProc>(3)(0xFF, static_cast<int32_t>(static_cast<uint32_t>(f.originY) << 16),
                             static_cast<int32_t>(static_cast<uint32_t>(f.originX) << 16),
-                            reinterpret_cast<const void *>(0x18C3A044), &f.list[f.listCount], &f.listCount);
+                            block + 3, &f.list[f.listCount], &f.listCount);
 }
 
 Step DrawRowCells(Frame &f)
