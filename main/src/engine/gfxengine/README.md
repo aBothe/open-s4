@@ -133,8 +133,9 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   probe that runs only when `mmx` is set; route 2 (`InitEngine` through `InitRenderObject`) is the real init. The choice
   between the common init 0x18C0C5C0 and the helper 0x18C0D140 depends on `isNT4`, which the trace of a normal run shows
   (the "Begin common init" line appears in the logs of this machine).
-- Still original, called by rebuilt code at their addresses: 0x18C0FC80 (HRESULT error report) and the runtime stubs
-  0x18C2FEE8 and 0x18C2FF00.
+- The HRESULT error report 0x18C0FC80 is a bare `ret` in this DLL; the runtime stubs (new, free, DirectDrawCreate) are
+  called through the DLL's import table. Of the DLL's code, rebuilt code still calls the CRT's atexit (0x18C2FF3E,
+  `DdBltFx.cpp`) at its address.
 - `HardwareProbe::Run` (0x18C01000, with its callback 0x18C01F20) was compared with the original by its result, flags,
   adapter data and trace lines on this machine, where it succeeds: identical. None of its failure paths has run.
 - `GfxCacheManager::AddRecord` (0x18C03DF0) was compared with the original, vertex buffer and result, on hardware

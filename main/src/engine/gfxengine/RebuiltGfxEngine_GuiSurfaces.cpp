@@ -28,9 +28,8 @@ namespace engine::gfxengine {
 namespace {
 
 /* ReportError with its third argument: the original pushes the slot's wrapper (deleted just before) and leaves it on the
- * stack, so the call reads three arguments */
-inline void ReportErrorOf(uint32_t hr, const char *what, void *wrapper)               /* 0x18C0FC80, cdecl */
-{ ((void(CC_CDECL *)(uint32_t, const char *, void *))0x18C0FC80)(hr, what, wrapper); }
+ * stack. 0x18C0FC80 is a bare ret, so nothing happens. */
+inline void ReportErrorOf(uint32_t, const char *, void *) {}
 
 /* the wrapper's Create (vtable slot 0x2C, thiscall) with the description, as both create exports call it: the target is
  * the IDirectDraw object (+0x04) for NT4 and the render target (+0x34) otherwise; the size is right - left, bottom - top;
