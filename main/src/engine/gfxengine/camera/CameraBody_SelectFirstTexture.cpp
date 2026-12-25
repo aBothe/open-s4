@@ -23,6 +23,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the block that follows it; the gotos are the original jumps.
  * Every local is declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/camera/CameraBody.hpp"
@@ -237,7 +238,7 @@ L18C2D1BA:
 
     /* 0x18C2D1BE..0x18C2D202: the tile-table entry of the cell (ecx = 39 * byte[ecx] + byte[edx]) and its record */
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edx, ebp, 0x18CA08C8u);
+        const TextureEntry t = TextureEntry::Find(ecx, edx, ebp, GFX_ADDR(S4R_vertexTemplates));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -256,7 +257,7 @@ L18C2D21F:
     if (ecx != edx)
         goto L18C2D273;                                    /* 0x18C2D21F cmp ecx,edx; 0x18C2D221 jne */
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA08F8u);
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x30));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -267,7 +268,7 @@ L18C2D273:
     if (edx != edi)
         goto L18C2D2CA;                                    /* 0x18C2D273 cmp edx,edi; 0x18C2D275 jne */
     {
-        const TextureEntry t = TextureEntry::Find(edx, ecx, ebp, 0x18CA0928u);
+        const TextureEntry t = TextureEntry::Find(edx, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x60));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -294,7 +295,7 @@ L18C2D2CA:
 
     /* 0x18C2D30A..0x18C2D362: the last tile-table entry, with esi = [0x18CA11D8]; falls through to 0x18C2D362 */
     {
-        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x30 / 4], ebp, 0x18CA08C8u);
+        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x30 / 4], ebp, GFX_ADDR(S4R_vertexTemplates));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }

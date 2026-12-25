@@ -222,7 +222,7 @@ L_18C2C119:
     t = (uint32_t)e[1] + 4u * ((uint32_t)e[0] + bump);
     u = ecxv + 6u * t;
     ret = 3u * u;
-    *out = 8u * ret + 0x18CA08C8u;
+    *out = 8u * ret + GFX_ADDR(S4R_vertexTemplates);
     return ret;
 
 L_18C2C142:
@@ -301,7 +301,7 @@ L_18C2C025:
 
 L_18C2C1C4:
     /* 0x18C2C1C4..0x18C2C1D8: *out = 24 * u + 0x18CA08C8, eax = that value; ret */
-    ret = 24u * u + 0x18CA08C8u;
+    ret = 24u * u + GFX_ADDR(S4R_vertexTemplates);
     *out = ret;
     return ret;
 

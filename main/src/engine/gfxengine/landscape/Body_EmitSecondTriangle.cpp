@@ -22,6 +22,7 @@
  * where a jump or the entry switch uses it. All variables are declared at the top, so no goto jumps over an
  * initialisation.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
@@ -150,7 +151,7 @@ L18C24C91:
         goto L18C24CE8;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                /* and ebp,0xff */
     {
-        const TextureEntry t = TextureEntry::Find(edx, ecx, ebp, 0x18CA0940u);
+        const TextureEntry t = TextureEntry::Find(edx, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -160,7 +161,7 @@ L18C24C91:
 L18C24CE8:
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edx, ebp, 0x18CA08E0u);
+        const TextureEntry t = TextureEntry::Find(ecx, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }

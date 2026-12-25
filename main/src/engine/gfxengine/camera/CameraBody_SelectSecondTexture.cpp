@@ -31,6 +31,7 @@
  *
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/camera/CameraBody.hpp"
@@ -216,7 +217,7 @@ L18C2DBDE:
     /* 0x18C2DBE2..0x18C2DC28: al = [ecx+0x18C33868], dl = [edi+0x18C33868]; ecx = 39 * al + dl; then the table entry */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA0910u);
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -228,7 +229,7 @@ L18C2DC45:
         goto L18C2DC99;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(eax, ecx, ebp, 0x18CA0940u);
+        const TextureEntry t = TextureEntry::Find(eax, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -240,7 +241,7 @@ L18C2DC99:
         goto L18C2DCF0;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, eax, ebp, 0x18CA08E0u);
+        const TextureEntry t = TextureEntry::Find(ecx, eax, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -271,7 +272,7 @@ L18C2DCF0:
     /* 0x18C2DD30..0x18C2DD7A: the table entry from al = [ecx+0x18C33868] and dl = [[esp+0x3C]+0x18C33868] */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x3C / 4], ebp, 0x18CA0910u);
+        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x3C / 4], ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }

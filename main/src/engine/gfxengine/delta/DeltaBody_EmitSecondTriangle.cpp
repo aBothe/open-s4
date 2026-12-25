@@ -178,7 +178,7 @@ L18C26DF6:
 L18C26E20:
     if (edx != (int32_t)S[0x2C / 4]) goto L18C26E77;           /* cmp edx,[esp+0x2c]; jne */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                     /* and ebp,0xff */
-    te = landscape::TextureEntry::Find(edx, ecx, ebp, 0x18CA0940u);
+    te = landscape::TextureEntry::Find(edx, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
     goto L18C26DB0;                                             /* jmp 0x18c26db0 */
@@ -186,7 +186,7 @@ L18C26E20:
 /* ---- 0x18C26E77: the texture entry when edx differs from the row limit ---- */
 L18C26E77:
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                     /* and ebp,0xff */
-    te = landscape::TextureEntry::Find(ecx, edx, ebp, 0x18CA08E0u);
+    te = landscape::TextureEntry::Find(ecx, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
     goto L18C26DB0;                                             /* jmp 0x18c26db0 */

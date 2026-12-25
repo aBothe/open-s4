@@ -25,6 +25,7 @@
  */
 #include <string.h>
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
@@ -130,7 +131,7 @@ L18C2427F:
     if (ecx != esi)
         goto L18C242DA;                                    /* 0x18C24283 cmp; 0x18C24285 jne */
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA08F8u);
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x30));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
@@ -139,7 +140,7 @@ L18C2427F:
 L18C242DA:
     /* 0x18C242DA..0x18C2432B: the same lookup with the table of esi and the second table base */
     {
-        const TextureEntry t = TextureEntry::Find(esi, ecx, ebp, 0x18CA0928u);
+        const TextureEntry t = TextureEntry::Find(esi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x60));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }

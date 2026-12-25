@@ -184,14 +184,14 @@ L18C26420:
     if (ecx != esi)
         goto L18C26477;                                    /* cmp ecx,esi; jne 0x18c26477 */
     /* 0x18C26428..0x18C26472: the texture entry of the pair (ecx, edi) with the table at 0x18ca08f8 */
-    te = landscape::TextureEntry::Find(ecx, edi, ebp, 0x18CA08F8u);
+    te = landscape::TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x30));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
     C1_LEAVE(0x18C2639A);                                  /* jmp 0x18c2639a */
 
 L18C26477:
     /* 0x18C26477..0x18C264C5: the texture entry of the pair (esi, ecx) with the table at 0x18ca0928 */
-    te = landscape::TextureEntry::Find(esi, ecx, ebp, 0x18CA0928u);
+    te = landscape::TextureEntry::Find(esi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x60));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
     C1_LEAVE(0x18C2639A);                                  /* jmp 0x18c2639a */

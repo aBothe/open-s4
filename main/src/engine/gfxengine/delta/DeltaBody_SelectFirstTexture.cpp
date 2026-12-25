@@ -467,7 +467,7 @@ L18C261F8:
     ecx = (int32_t)Byte(static_cast<uint32_t>(eax) + 1u);  /* xor ecx,ecx; mov cl,[eax+1] */
     edi = Add32(edi, ecx);                                 /* add edi,ecx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
-    ecx = Add32(ecx, 0x18CA08C8);                          /* add ecx,0x18ca08c8 */
+    ecx = Add32(ecx, GFX_ADDR(S4R_vertexTemplates));                          /* add ecx,0x18ca08c8 */
     goto L18C2624C;
 
 L18C26263:
@@ -491,7 +491,7 @@ L18C26263:
     ecx = (int32_t)Byte(static_cast<uint32_t>(eax) + 1u);  /* xor ecx,ecx; mov cl,[eax+1] */
     edi = Add32(edi, ecx);                                 /* add edi,ecx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
-    ecx = Add32(ecx, 0x18CA08F8);                          /* add ecx,0x18ca08f8 */
+    ecx = Add32(ecx, (GFX_ADDR(S4R_vertexTemplates) + 0x30));                          /* add ecx,0x18ca08f8 */
     goto L18C2624C;
 
 L18C262B9:
@@ -516,7 +516,7 @@ L18C262B9:
     edx = (int32_t)Byte(static_cast<uint32_t>(eax) + 1u);  /* mov dl,[eax+1] */
     edi = Add32(edi, edx);                                 /* add edi,edx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
-    ecx = Add32(ecx, 0x18CA0928);                          /* add ecx,0x18ca0928 */
+    ecx = Add32(ecx, (GFX_ADDR(S4R_vertexTemplates) + 0x60));                          /* add ecx,0x18ca0928 */
     goto L18C2624C;
 
 L18C2630C:
@@ -556,7 +556,7 @@ L18C2630C:
     edx = (int32_t)Byte(static_cast<uint32_t>(eax) + 1u);  /* mov dl,[eax+1] */
     ecx = Add32(ecx, edx);                                 /* add ecx,edx */
     ecx = Shl32(Add32(ecx, Shl32(ecx, 3)), 4);             /* lea ecx,[ecx+ecx*8]; shl ecx,4 */
-    ecx = Add32(ecx, 0x18CA08C8);                          /* add ecx,0x18ca08c8 */
+    ecx = Add32(ecx, GFX_ADDR(S4R_vertexTemplates));                          /* add ecx,0x18ca08c8 */
 L18C2639A:   /* also jumped to from EmitFirstTriangle (0x18C26472, 0x18C264C5) */
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */

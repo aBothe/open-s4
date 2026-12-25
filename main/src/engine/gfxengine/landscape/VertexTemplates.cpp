@@ -5,6 +5,7 @@
  * Floating point: the original adds with x87 under the game's control word 0x0C7F (single precision, toward zero);
  * ChopToFloat cuts the exact sum the same way.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
@@ -107,8 +108,8 @@ void VertexTemplates::Build(uint32_t arg)
     /* the 0x60 bytes of the frame above the locals: the output of 0x18C2BB80 */
     float out[0x60 / sizeof(float)];
 
-    uint32_t p = 0x18CA08CCu; /* the block pointer, from the prologue */
-    for (int32_t a = 0; p < 0x18CA0B0Cu; ++a, p += 0x90u) {
+    uint32_t p = (GFX_ADDR(S4R_vertexTemplates) + 0x4); /* the block pointer, from the prologue */
+    for (int32_t a = 0; p < (GFX_ADDR(S4R_vertexTemplates) + 0x244); ++a, p += 0x90u) {
         uint32_t q = p; /* the row pointer */
         for (int32_t b = 0; b < 4; ++b, q += 0x240u) {
             for (int32_t c = 0; c < 6; ++c) {

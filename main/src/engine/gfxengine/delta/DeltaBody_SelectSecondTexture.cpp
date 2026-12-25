@@ -28,6 +28,7 @@
  *
  * Labels: each `L18C2xxxx:` is the original address of the first instruction of that block.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
@@ -198,7 +199,7 @@ L18C26C12:
     /* 0x18C26C16..0x18C26C60: pair = [edi + 0x18C33868] * 39 + [edx + 0x18C33868]; the entry is in the table at 0x18CA0910 */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(edi, edx, ebp, 0x18CA0910u);
+        const TextureEntry t = TextureEntry::Find(edi, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
         edx = (int32_t)GAME_VAR(uint8_t, t.address);
@@ -220,7 +221,7 @@ L18C26C79:
     /* 0x18C26C7D..0x18C26CC9: pair = [ecx + 0x18C33868] * 39 + [edi + 0x18C33868]; the entry is in the table at 0x18CA0940 */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, 0x18CA0940u);
+        const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
         edx = (int32_t)GAME_VAR(uint8_t, t.address);
@@ -234,7 +235,7 @@ L18C26CCB:
     /* 0x18C26CCF..0x18C26D1B: pair = [edi + 0x18C33868] * 39 + [ecx + 0x18C33868]; the entry is in the table at 0x18CA08E0 */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(edi, ecx, ebp, 0x18CA08E0u);
+        const TextureEntry t = TextureEntry::Find(edi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
         edx = (int32_t)GAME_VAR(uint8_t, t.address);
@@ -267,7 +268,7 @@ L18C26D20:
      * 0x18CA0910; the block falls through to the next one at 0x18C26DB0 */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
-        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x2C / 4], ebp, 0x18CA0910u);
+        const TextureEntry t = TextureEntry::Find(ecx, (int32_t)S[0x2C / 4], ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x48));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
         edx = (int32_t)GAME_VAR(uint8_t, t.address);
