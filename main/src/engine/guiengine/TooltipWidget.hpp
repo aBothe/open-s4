@@ -27,6 +27,10 @@ struct TooltipWidget {
     void SetText(const char *src);
     /* 0x18807F20: hides and destroys the surface; false when there is none or it cannot be destroyed */
     bool ReleaseSurface();
+    /* 0x18807AB0 / 0x18807AF0 (atexit stubs of the DLL, run when it is unloaded): release the surface of the plain / the
+     * ext tooltip. Once ~IGuiEngine has cleared the gfx handle this does nothing. */
+    static void CC_CDECL ReleasePlainAtExit();
+    static void CC_CDECL ReleaseExtAtExit();
 };
 
 static_assert(sizeof(TooltipWidget) == 0x150, "TooltipWidget is 0x150 bytes");

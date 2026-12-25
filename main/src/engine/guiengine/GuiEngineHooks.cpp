@@ -80,6 +80,9 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18806500, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)GuiControl_SelectRadio, "GuiEngine::GuiControl::SelectRadio"},
     {0x18807B10, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)TooltipWidget_SetText, "GuiEngine::TooltipWidget::SetText"},
     {0x18807F20, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)TooltipWidget_ReleaseSurface, "GuiEngine::TooltipWidget::ReleaseSurface"},
+    /* the atexit stubs of the DLL's two tooltip records: they release the rebuild's records instead */
+    {0x18807AB0, {0xB9, 0x30, 0x1D, 0x81, 0x18}, (void *)TooltipWidget::ReleasePlainAtExit, "GuiEngine::TooltipWidget::ReleasePlainAtExit"},
+    {0x18807AF0, {0xB9, 0xD8, 0x1B, 0x81, 0x18}, (void *)TooltipWidget::ReleaseExtAtExit, "GuiEngine::TooltipWidget::ReleaseExtAtExit"},
     {0x18807F80, {0x53, 0x6A, 0x00, 0xFF, 0x15}, (void *)TextMetrics_Measure, "GuiEngine::TextMetrics::Measure"},
     {0x18802150, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)PaletteBlit_CopyRows, "GuiEngine::PaletteBlit::CopyRows"},
 };
