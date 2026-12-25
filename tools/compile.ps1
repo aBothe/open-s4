@@ -19,12 +19,14 @@ $files = @(Get-ChildItem -Path "main\src" -Recurse -Filter *.cpp | ForEach-Objec
 if ($Tests -eq 1) { $files += @(Get-ChildItem -Path "main\test" -Recurse -Filter *.cpp | ForEach-Object { $_.FullName }) }
 
 $flags = $env:CXXFLAGS
+$cFlags = $env:CFLAGS
+$files += @(Get-ChildItem -Path "dependencies\lua-3.2.1\src" -Recurse -Filter *.c | ForEach-Object { $_.FullName })
 $outDir = "build\main\obj"
 if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Path $outDir | Out-Null }
 
 # A different compiler or flag set invalidates every object.
 $stampPath = Join-Path $outDir "flags.txt"
-$stamp = "$Zig`n$flags"
+$stamp = "$Zig`n$flags`n$cFlags"
 $oldStamp = if (Test-Path $stampPath) { [IO.File]::ReadAllText((Join-Path $root $stampPath)) } else { "" }
 if ($oldStamp -ne $stamp) {
     Get-ChildItem -Path $outDir -Include *.o, *.d -Recurse | Remove-Item -Force
@@ -64,7 +66,7 @@ $skipped = 0
 foreach ($f in $files) {
     $rel = $f.Substring($root.Length + 1)
     # The object mirrors the source's folder: main\src\addons\CAddOn.cpp -> build\main\obj\main\src\addons\CAddOn.o
-    $obj = "$outDir\" + ($rel -replace '\.cpp$', '.o')
+    $obj = "$outDir\" + ($rel -replace '\.c(pp)?$', '.o')
     [void]$objs.Add($obj)
     if (Test-ObjectCurrent $obj) { $skipped++; continue }
     $objDir = Split-Path -Parent $obj
@@ -75,7 +77,8 @@ foreach ($f in $files) {
     # The test sources get the test switches and their include folder here, not in the flags, so main\src objects are
     # the same in both builds and switching between them recompiles nothing.
     $extra = if ($rel.StartsWith("main\test\")) { " -DS4R_TESTS -I main\test" } else { "" }
-    $cmd = "$Zig clang $flags$extra -MD -MF `"$obj.d`" -c `"$f`" -o `"$obj`""
+    $use = if ($rel.EndsWith(".c")) { $cFlags } else { $flags }
+    $cmd = "$Zig clang $use$extra -MD -MF `"$obj.d`" -c `"$f`" -o `"$obj`""
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = "cmd.exe"
     $psi.Arguments = "/d /c " + $cmd

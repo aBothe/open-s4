@@ -7,7 +7,7 @@ The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original cl
 ## Status
 - **Works end to end:** start, main menu, configuration, graphics and sound setup, shutdown; single-player "The Three Races" campaign into a mission and back via the statistics; the running game (frame loop, input, tick order, logic step, camera, sound, statistics); writing a save that the original game loads; "Load Game" up to the loaded game, the loader included; Add-On and Mission CD campaign menus and briefings.
 - **Not yet reached:** the Settle and Bonus Add-On screens and the MD2/XMD3 screens.
-- **Counts** (2026-12-25): 6678 hooks, `checkrets.py` 0 mismatches; 81.1 % of the code bytes in 0x401000-0x59FFFF are hooked (6675 of 12316 functions, most of the rest small compiler code); 308 of the 338 RTTI class names are declared and hooked. Details: [docs/open-points.md](docs/open-points.md).
+- **Counts** (2026-12-25): 6739 hooks, `checkrets.py` 0 mismatches; 81.1 % of the code bytes in 0x401000-0x59FFFF are hooked (6675 of 12316 functions, most of the rest small compiler code); 308 of the 338 RTTI class names are declared and hooked. Details: [docs/open-points.md](docs/open-points.md).
 
 ## Documentation
 | File | Content |
@@ -52,7 +52,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 
 Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io\` the files (`CFile`, `CFileEx`, `CFileSystem`) and the packed format, `config\` the config manager and variables, `resources\` the text, graphics and sound managers, `addons\` the extra CD add-on, `game\` the game classes and `game\states\` the game states. Map and coordinate types live in `game\map\`. The AI is split by responsibility: `game\ai\agents\`, `game\ai\darktribe\` and `game\ai\taskforce\`. Headers include each other by their path from `src`.
 
-`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The game's import slots are named in `msvc6_crt.h` (MSVCRT), `msvc6_msvcp.h` (MSVCP60), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and the statically linked Lua core is named in `lua\LuaCore.hpp`. `dllmain.cpp` the hook table, `launcher\launcher.cpp` builds `S4Rebuild.exe`.
+`msvc6.h` and `msvc6_*.{h,hpp,cpp}` hold the MSVC6 ABI glue. The game's import slots are named in `msvc6_crt.h` (MSVCRT), `msvc6_msvcp.h` (MSVCP60), `BBSupportImports.h`, `Win32Imports.h` and `GameDllImports.h`, the engine DLL calls are members of the classes in `engine\`, and `lua\LuaCore.hpp` is the Lua API (upstream Lua 3.2.1 from `dependencies\lua-3.2.1`, which replaces the exe's statically linked copy). `dllmain.cpp` the hook table, `launcher\launcher.cpp` builds `S4Rebuild.exe`.
 
 Rules for types: one type per header; a new header is named after its type (`CellKind.hpp`). Some headers outside `src\game` still hold several types.
 
@@ -60,3 +60,5 @@ Rules for types: one type per header; a new header is named after its type (`Cel
 
 ## License
 This project is licensed under the GNU General Public License, version 3 (GPLv3). See [LICENSE](LICENSE).
+
+`dependencies/lua-3.2.1` is [Lua](https://www.lua.org/) 3.2.1, Copyright (c) 1994-1999 TeCGraf, PUC-Rio, under its own permissive licence ([COPYRIGHT](dependencies/lua-3.2.1/COPYRIGHT)). It is built into `S4Rebuild.dll`, so a binary release must carry that notice.

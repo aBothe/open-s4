@@ -33,6 +33,11 @@ rem the offsets are what the game uses, and the asserts still fail the build whe
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter -Wno-invalid-offsetof ^
  -fexceptions -fcxx-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  %S4R_DEFINES% -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+rem The vendored Lua library (C): its own flags, warnings off; LUA_STATE_AT = the game's lua_state (README.S4R.md)
+set LUADIR=dependencies\lua-3.2.1
+set CXXFLAGS=%CXXFLAGS% -I %LUADIR%\include -I %LUADIR%\src
+set CFLAGS=--target=i686-pc-windows-msvc -O2 -g0 -w -fno-ms-compatibility -fms-extensions -D_X86_ -DLUA_STATE_AT=0x00A340E4 -I %LUADIR%\include -I %LUADIR%\src ^
+ -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 set LDFLAGS=-target x86-windows-gnu
 
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1

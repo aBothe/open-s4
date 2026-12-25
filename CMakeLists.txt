@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(S4Rebuild LANGUAGES CXX)
+project(S4Rebuild LANGUAGES C CXX)
 
 # Configure with the zig toolchain (cmake/zig-toolchain.cmake), or with the CMakePresets.json preset.
 if(NOT ZIG_LIB_DIR)
@@ -41,6 +41,17 @@ endif()
 file(GLOB_RECURSE S4R_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*.cpp)
 
 add_library(S4Rebuild SHARED ${S4R_SOURCES})
+
+# The vendored Lua library (dependencies/lua-3.2.1/README.S4R.md), as build.cmd builds it: its own flags, warnings off,
+# lua_state at the game's address.
+set(S4R_LUA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dependencies/lua-3.2.1)
+file(GLOB_RECURSE S4R_LUA_SOURCES CONFIGURE_DEPENDS ${S4R_LUA_DIR}/src/*.c)
+add_library(S4RLua OBJECT ${S4R_LUA_SOURCES})
+target_include_directories(S4RLua PUBLIC ${S4R_LUA_DIR}/include ${S4R_LUA_DIR}/src)
+target_compile_definitions(S4RLua PRIVATE LUA_STATE_AT=0x00A340E4)
+target_compile_options(S4RLua PRIVATE --target=i686-pc-windows-msvc -w -fno-ms-compatibility -fms-extensions -D_X86_ -resource-dir ${ZIG_LIB_DIR}
+    -isystem ${ZIG_LIB_DIR}/libc/include/any-windows-any ${S4R_OPTIMIZE_FLAGS})
+target_link_libraries(S4Rebuild PRIVATE S4RLua)
 target_include_directories(S4Rebuild PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/main/src)
 target_compile_options(S4Rebuild PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTIMIZE_FLAGS})
 # The DLL is built for i686 (the game is 32-bit); the link goes through zig's gnu target, as in build.cmd.

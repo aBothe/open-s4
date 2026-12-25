@@ -232,6 +232,17 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
             lua_endblock();
             if (isFn) okFunctions++; else badFunctions++;
         }
+    /* errors: each chunk must fail and come back here (the library leaves a failing chunk by longjmp), and the state
+       must still run a chunk afterwards. The last failing one raises inside foreach, below a second C frame. */
+    static const char *const kFailing[] = {
+        "x = (", "local a = nil; a()", "error('lua check')", "foreach({1}, function(k, v) error('lua check') end)",
+    };
+    unsigned caught = 0;
+    for (const char *chunk : kFailing)
+        if (holder->DoString(chunk) == 0)
+            caught++;
+    int after = holder->DoString("foreach({1}, function(k, v) end)");
+    S4R_Log("lua check: errors caught %u of 4, a chunk after them %s", caught, after ? "ran" : "failed");
     S4R_Log("lua check: constants and numbers ok %u bad %u (constants without a prefix skipped %u, replaced by a later one %u); functions ok %u bad %u",
             okNumbers, badNumbers, skipped, shadowed, okFunctions, badFunctions);
 }

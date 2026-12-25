@@ -322,6 +322,11 @@ et\`.
   `-DS4R_COMPARE_EXE=0` compiles the vtable branches out (the final switch).
 
 ## Testing rules
+
+- **Lua** is the upstream library in `dependencies\lua-3.2.1`, not the exe's copy. Never name a `lua::` entry hook in
+  `S4REBUILD_SKIP`: original callers would then run the exe's library with another heap on the same state. After script
+  or Lua changes, load tutorial 12 (`S4REBUILD_MAP`) with `S4REBUILD_LUACHECK=1` and expect `errors caught 4 of 4`,
+  `ok 1782 bad 0` and `functions ok 170 bad 0`.
 Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
 config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:
 - `run.ps1 [-Original] [-KeepRunning] [-Shot n]` - check that the game is not running, back up `Config\*.cfg`,

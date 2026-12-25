@@ -1,0 +1,2 @@
+# Third-party sources are kept byte for byte as upstream ships them.
+dependencies/** -text
