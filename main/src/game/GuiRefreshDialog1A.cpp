@@ -1,8 +1,9 @@
 /* game/GuiRefreshDialog1A.cpp - GUI refresh of dialog 0x1A (see GuiRefreshDialog1A.hpp). Free functions: the owner of the table at 0x7943A0 is
-   not known. The names are guesses from the use: the owner global 0x7943A4 and the kind of an entry are the two arguments of the helpers
-   0x571720 (image) and 0x571A90 (text). Both helpers are not rebuilt and are called at their original addresses. */
+   not known. The owner global 0x7943A4 (EntryOwner) and the kind of an entry are the arguments of the image (OwnerKindImage) and the
+   text (TypeText) of game::GuiKindImages. */
 #include "s4.h"
 #include "game/GuiRefreshDialog1A.hpp"
+#include "game/GuiKindImages.hpp"
 #include "engine/IGuiEngine.hpp"
 
 namespace {
@@ -17,9 +18,8 @@ const int kEntries = 5;
    is below the count (read on every pass, as the original does) */
 int32_t EntryCount() { return GAME_VAR(int32_t, 0x007943A0); }
 
-/* the race global (0x7943A4; name a guess: the first argument of the two helpers 0x571720 and 0x571A90, which take (race, type) in
-   GuiRefreshBuildings.cpp): the first argument of the two helpers of each entry */
-int32_t RaceGlobal() { return GAME_VAR(int32_t, 0x007943A4); }
+/* the owner global (0x7943A4): the first argument of the image and of the text of each entry */
+int32_t EntryOwner() { return GAME_VAR(int32_t, 0x007943A4); }
 
 /* the entries: 8-byte pairs from 0x7943A8. The first dword (0x7943A8 + 8i) is the kind of the entry (the second argument of the helpers);
    the second dword (0x7943AC + 8i) is the value that the slider shows and that 0xA1823C[i] keeps */
@@ -35,18 +35,6 @@ int32_t VisibilityControl(int32_t i) { return GAME_VAR(int32_t, 0x00661750u + 4u
 
 /* the value kept per entry (0xA1823C[i], five dwords; the same array as CInfoPanel::SliderValues) */
 int32_t &SliderValue(int32_t i) { return GAME_VAR(int32_t, 0x00A1823Cu + 4u * static_cast<uint32_t>(i)); }
-
-/* 0x571720 (cdecl, two arguments: the owner and the kind; the caller pops them; the result is the image id). Not rebuilt: called at its address. */
-int32_t KindImage(int32_t owner, int32_t kind)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t)>(static_cast<uintptr_t>(0x00571720u))(owner, kind);
-}
-
-/* 0x571A90 (cdecl, two arguments: the owner and the kind; the caller pops them; the result is the text). Not rebuilt: called at its address. */
-const char *KindText(int32_t owner, int32_t kind)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(static_cast<uintptr_t>(0x00571A90u))(owner, kind);
-}
 
 } /* namespace */
 
@@ -68,13 +56,13 @@ void CC_CDECL S4R_RefreshDialog1ASliders(void)
             SliderValue(i) = EntryValue(i);
 
             /* the image: SetImages(0x1A, image control, image, 0); the image2 argument 0 is the value that the original leaves on the stack.
-               0x571720 reads only its two arguments (checked in the listing), so the 0 is not its third argument. */
-            const int32_t image = KindImage(RaceGlobal(), EntryKind(i));
+               OwnerKindImage takes only its two arguments, so the 0 is not one of them. */
+            const int32_t image = game::GuiKindImages::OwnerKindImage(EntryOwner(), EntryKind(i));
             gui->SetImages(kDialog1A, ImageControl(i), image, 0);
             gui->SetControlVisibility(kDialog1A, ImageControl(i), true);
 
             /* the text control gets the text of the kind, then the slider control is shown with the value (read again, as the original does) */
-            const char *const text = KindText(RaceGlobal(), EntryKind(i));
+            const char *const text = game::GuiKindImages::TypeText(EntryOwner(), EntryKind(i));
             gui->SetText(kDialog1A, TextControl(i), text);
             gui->SetControlVisibility(kDialog1A, TextControl(i), true);
             gui->SetControlVisibility(kDialog1A, VisibilityControl(i), true);

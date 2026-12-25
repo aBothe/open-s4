@@ -1,6 +1,6 @@
 /* game/GuiRefreshWorkshop.cpp - GUI refresh of the workshop panel (0x52C0B0, dialog 0x18, object type 9). The data comes from the info
-   record CVehicleProductionInfo (0x794698), which CWorkshopBuildingRole::Slot22 fills. The helpers 0x5706B0 (image of a race and type),
-   0x571A90 (text of a type), 0x572190 (image of a kind of answer) are not rebuilt and are called at their original addresses.
+   record CVehicleProductionInfo (0x794698), which CWorkshopBuildingRole::Slot22 fills. The image of a race and type, the text of a type and
+   the image of a kind of answer come from game::GuiKindImages.
 
    Listing order (the calls are made in this order, as the original does):
      1. SetImages(0x55C, image(race, type)); SetText(0x556, text(race, type))
@@ -9,10 +9,12 @@
      4. five answer rows (the pairs at +0x14): text, image, tooltip, visibility, font
      5. the statistic of 7 * race + roleByte17C: image, tooltip and visibility of 0x569 and 0x567 (hidden when roleByte17C <= 0)
      6. slider 0x568 at progress (visible above 0, hidden otherwise)
-     7. the dialog's select flag (0xA094F1) selects control 0x565 and is cleared; the busy flag (0xA094F4) is 1 during the refresh
+     7. the pending select flag (PendingSelectFlag, 0xA094F1) selects control 0x565 and is cleared; the busy flag (0xA094F4) is 1 during the refresh
    Every number is the one of the listing; the names of the flags and the tables are the ones of their use, not known from the game. */
 #include "s4.h"
 #include "game/GuiRefreshWorkshop.hpp"
+#include "game/GuiKindImages.hpp"
+#include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/info/CVehicleProductionInfo.hpp"
@@ -103,29 +105,6 @@ const StatEntry *StatEntries() { return reinterpret_cast<const StatEntry *>(0x00
 /* the busy flag of the refresh (0xA094F4): 1 while the refresh runs; the dispatcher writes it too */
 uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F4); }
 
-/* the select flag (0xA094F1): set elsewhere; this refresh selects control 0x565 of dialog 0x18 and clears it (the same flag
-   GuiRefreshUnits.cpp selects 0x6E1 for on dialog 0x28) */
-uint8_t &SelectOnRefreshFlag() { return GAME_VAR(uint8_t, 0x00A094F1); }
-
-/* 0x5706B0 (cdecl, three arguments: race, type, 0; ret 0): the image of the workshop for the race and the type. The original pushes a
-   fourth zero that is the image2 argument of SetImages; this port passes the zero as the third argument and as image2 below. */
-int32_t WorkshopImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 0);
-}
-
-/* 0x571A90 (cdecl, two arguments: race, type; ret 0): the text of the type, or the empty text */
-const char *WorkshopTypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
-/* 0x572190 (cdecl, one argument: the kind of the answer; ret 0): the image of the kind */
-int32_t KindImage(int32_t kind)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t)>(0x00572190u)(kind);
-}
-
 /* 0x660A44 = "+%u" (read-only data): a positive count */
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
 
@@ -145,8 +124,8 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
     const int32_t objectType = info.objectType;
     char buf[0x34];
 
-    gui->SetImages(kWorkshopDialog, kRaceImageCtrl, WorkshopImage(race, objectType), 0);
-    gui->SetText(kWorkshopDialog, kTypeTextCtrl, WorkshopTypeText(race, objectType));
+    gui->SetImages(kWorkshopDialog, kRaceImageCtrl, game::GuiKindImages::StatisticImage(race, objectType, 0), 0);
+    gui->SetText(kWorkshopDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, objectType));
 
     /* the finished count, as "%u" of the signed byte */
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(static_cast<int32_t>(info.countFinished)));
@@ -186,7 +165,7 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
         gui->SetText(kWorkshopDialog, ctrl.textCtrl, buf);
 
         const int32_t kind = answer.kind;
-        gui->SetImages(kWorkshopDialog, ctrl.imageCtrl, KindImage(kind), 0);
+        gui->SetImages(kWorkshopDialog, ctrl.imageCtrl, game::GuiKindImages::MaterialImage(kind), 0);
         const KindTooltip &tip = KindTooltips()[kind];
         gui->SetTooltipID(kWorkshopDialog, ctrl.imageCtrl, tip.text, tip.text2);
         gui->SetControlVisibility(kWorkshopDialog, ctrl.textCtrl, true);
@@ -218,14 +197,14 @@ int32_t CC_CDECL S4R_RefreshWorkshopPanel(void)
         gui->SetControlVisibility(kWorkshopDialog, kSliderCtrl, false);
     }
 
-    /* the select flag is read, the busy flag is cleared, and a set select flag selects control 0x565 and is cleared */
-    const bool selectRequested = SelectOnRefreshFlag() != 0;
+    /* the pending select flag is read, the busy flag is cleared, and a set flag selects control 0x565 and is cleared */
+    const bool selectRequested = PendingSelectFlag() != 0;
     RefreshBusyFlag() = 0;
     if (!selectRequested)
         return 0; /* the original's eax is the flag's low byte here: 0 */
 
     /* the original's eax is the result of SelectControl here (its low byte, the bool) */
     const bool selected = gui->SelectControl(kWorkshopDialog, kPendingSelectCtrl, true);
-    SelectOnRefreshFlag() = 0;
+    PendingSelectFlag() = 0;
     return selected ? 1 : 0;
 }

@@ -27,6 +27,9 @@ public:
     /* 0x4D0EB0 (stdcall, one argument; ret 4): true when the byte n after m_2d4 equals one of the bytes 0..n-1 before it
      * (guess: a per-slot tag list; the element type is not verified) */
     static bool ByteRepeatsBefore(int n);
+    /* 0x4D0E10 (thiscall in the listing, the object is not read; ret 0): fills the seven entries of m_2d4 of the current settings
+     * (CGameSettings_RandomizeEntries.cpp). The name is a guess. */
+    static void RandomizeEntries();
     msvc6::MsvcWString m_name;                 /* +0x000 */
     msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */
@@ -181,8 +184,10 @@ int32_t     CC_CDECL S4R_CGameSettings_MarkTeams(int32_t teamCount, int32_t *mar
 bool        CC_CDECL S4R_CGameSettings_ClaimSlot(int32_t address, int32_t slot);     /* 0x57D020 (ret 0) */
 bool        CC_CDECL S4R_CGameSettings_SeatJoiningPlayer(const game::SJoiningPlayer *player, int32_t slot); /* 0x57CD20 (ret 0) */
 bool        CC_STDCALL S4R_CGameSettings_ByteRepeatsBefore(int n);                    /* 0x4D0EB0 (stdcall; ret 4) */
+void        CC_THISCALL S4R_CGameSettings_RandomizeEntries(game::CGameSettings *self); /* 0x4D0E10 (thiscall; ret 0) */
 int32_t     CC_STDCALL S4R_CGameSettings_FindAddressSlot(int32_t address);            /* 0x57B330 (stdcall; ret 4) */
 bool        CC_STDCALL S4R_CGameSettings_SlotTeamIsUnique(int32_t slot);              /* 0x57BC20 (stdcall; ret 4) */
+void        CC_CDECL S4R_CGameSettings_SetupPlayers_4E5390(void);                     /* 0x4E5390 (cdecl, no arguments; ret 0; CGameSettings_SetupPlayers.cpp) */
 }
 
 #endif

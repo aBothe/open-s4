@@ -36,9 +36,15 @@ public:
     /* 0x58BBF0 (thiscall, the owner in ecx, two arguments: the reader and an unused argument; ret 8; bool in al; guess: ReadGroup).
      * Fails (false) when the group does not start with '('; any malformed group raises a parse error through RaiseError. */
     static bool ReadGroup(void *owner, TextLineReader *reader);
+
+    /* 0x58B910 (thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al; guess: ReadElementDecl): the <!ELEMENT
+     * keyword, a blank, a name (ReadName, 0x58AE20), a blank, the content spec (ReadContentSpec), a blank and '>'. Any failed step
+     * raises error 0x1D. The name is released on every path (its SEH frame of the original). */
+    static bool ReadElementDecl(void *owner, TextLineReader *reader);
 };
 
 /* thunks: thiscall (the owner in ecx) with the original stack arguments; bool in al */
+bool CC_THISCALL S4R_ElementContentModel_ReadElementDecl(void *owner, TextLineReader *reader); /* 0x58B910; ret 4 */
 bool CC_THISCALL S4R_ElementContentModel_ReadMarkupDecl(void *owner, TextLineReader *reader);
 bool CC_THISCALL S4R_ElementContentModel_ReadContentSpec(void *owner, TextLineReader *reader);
 bool CC_THISCALL S4R_ElementContentModel_ReadGroupWithSuffix(void *owner, TextLineReader *reader);

@@ -15,7 +15,8 @@
 
 namespace game::states::game {
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
- * ends the game (CStateGame_Run.cpp) and the constructor (Construct); the members are reached through their offsets. */
+ * ends the game (CStateGame_Run.cpp), the constructor (Construct) and the factory (Create, CStateGame_Create.cpp); the members are
+ * reached through their offsets. */
 class CStateGame : public CGameState {
 public:
 
@@ -23,6 +24,13 @@ public:
        state factory (0x4C4850) allocated. It builds the running game's members, loads the game (0x4E4710; a failure queues
        two states), sets the view on the local player and traces the game info. (CStateGame_Dtor.cpp) */
     CStateGame *Construct(int unused);
+    /* 0x4C4850 (cdecl, one stack argument; ret 0): the state factory (STATE_GAME). Allocates 0x238 bytes, runs Construct with
+       the argument and returns its result; a failed allocation returns null. (CStateGame_Create.cpp) */
+    static CGameState *CC_CDECL Create(int unused);
+    /* 0x4C6F10 (thiscall, one stack argument: the GUI set; ret 4; returns true): builds the in-game GUI (the GUI engine, then the
+       GUI event handler at 0xA32A30), registers the handler with the event engine and sends event 0x272 with the screen rectangle.
+       (CStateGame_SetupGui.cpp; the name is a guess) */
+    bool SetupGui(void *guiSet);
     /* members set or read by Construct and not decoded further (+0x24 to +0x58 lie in the clock object at +0x20) */
     uint32_t &Clock24() { return *(uint32_t *)((char *)this + 0x24); } /* the engines get its address as the tick counter */
     int     &MapSize28() { return *(int *)((char *)this + 0x28); }
@@ -173,5 +181,6 @@ void CC_THISCALL S4R_CStateGame_DestructBody(::game::states::game::CStateGame *s
 void CC_THISCALL S4R_CStateGame_Begin(::game::states::game::CStateGame *self); /* 0x4caaa0 (ret 0) */
 void CC_CDECL S4R_CStateGame_ReleaseGuiObjects(); /* 0x4c6430 (ret 0) */
 ::game::states::game::CStateGame *CC_THISCALL S4R_CStateGame_Construct(::game::states::game::CStateGame *self, int unused); /* 0x4c4950 (ret 4) */
+bool CC_THISCALL S4R_CStateGame_SetupGui(::game::states::game::CStateGame *self, void *guiSet); /* 0x4c6f10 (ret 4) */
 
 #endif

@@ -2,11 +2,12 @@
  * @file ElementContentModel.cpp
  * @brief ElementContentModel: the content model parsers of an <!ELEMENT> declaration (guess; see ElementContentModel.hpp)
  * @details
- *   Functions 0x58B8C0, 0x58BA00, 0x58BBB0 and 0x58BBF0 of S4_Main.exe. The keyword, blank and character helpers are the rebuilt
- *   TextLineReader members. Still original, called by their address: 0x58BA50, 0x58BC90, 0x58BD90, 0x58C4C0, 0x58C8F0, 0x58B910.
+ *   Functions 0x58B8C0, 0x58B910, 0x58BA00, 0x58BBB0 and 0x58BBF0 of S4_Main.exe. The keyword, blank and character helpers are the
+ *   rebuilt TextLineReader members. Still original, called by their address: 0x58BA50, 0x58BC90, 0x58BD90, 0x58C4C0, 0x58C8F0.
  */
 
 #include "io/xml/ElementContentModel.hpp"
+#include "io/xml/ReadNameSlot.hpp"
 
 namespace io {
 namespace xml {
@@ -80,6 +81,44 @@ bool ElementContentModel::ReadMarkupDecl(void *owner, TextLineReader *reader)
         return true;
     }
     return false;
+}
+
+/*
+ * Original code (0x58B910, thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al; SEH frame):
+ *   if !MatchKeyword("<!ELEMENT") return false                 (0x58AB50; no object exists yet)
+ *   name = empty slot; the flag byte is the low byte of the reader (no reader reads it back)
+ *   if !SkipBlanks() RaiseError(0x1D)                          (0x58AD90)
+ *   if !ReadName(&name) RaiseError(0x1D)                        (0x58AE20)
+ *   if !SkipBlanks() RaiseError(0x1D)
+ *   if !ReadContentSpec(owner, reader) RaiseError(0x1D)         (0x58BA00)
+ *   SkipBlanks()
+ *   if NextChar() != '>' RaiseError(0x1D)                       (0x58AAB0)
+ *   release name (the normal path and the unwind path both release it); return true
+ * RaiseError throws, so the steps after a failed check never run.
+ */
+bool ElementContentModel::ReadElementDecl(void *owner, TextLineReader *reader)
+{
+    if (!reader->MatchKeyword("<!ELEMENT")) {
+        return false;
+    }
+    ReadNameSlot name(ReadNameSlot::FlagFromReader(reader));
+    if (!reader->SkipBlanks()) {
+        reader->RaiseError(0x1D);
+    }
+    if (!CallReadName(reader, &name)) {
+        reader->RaiseError(0x1D);
+    }
+    if (!reader->SkipBlanks()) {
+        reader->RaiseError(0x1D);
+    }
+    if (!ReadContentSpec(owner, reader)) {
+        reader->RaiseError(0x1D);
+    }
+    reader->SkipBlanks();
+    if (reader->NextChar() != '>') {
+        reader->RaiseError(0x1D);
+    }
+    return true;
 }
 
 /*
@@ -178,6 +217,13 @@ bool ElementContentModel::ReadGroup(void *owner, TextLineReader *reader)
             return true;
         }
     }
+}
+
+bool CC_THISCALL S4R_ElementContentModel_ReadElementDecl(void *owner, TextLineReader *reader)
+{
+    const bool result = ElementContentModel::ReadElementDecl(owner, reader);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 bool CC_THISCALL S4R_ElementContentModel_ReadMarkupDecl(void *owner, TextLineReader *reader)

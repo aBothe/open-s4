@@ -65,3 +65,13 @@ uint16_t *CC_CDECL S4R_SUShortVector_CopyWord(uint16_t *dest, const uint16_t *sr
     }
     return dest;
 }
+
+/* 0x41E3C0 (thiscall, no arguments; plain ret): the vector destructor. The original calls operator delete (0x5AFEF6) on the
+   block at +4, then stores null into +4, +8 and +0xC. The delete is not guarded, as in the original. */
+void CC_THISCALL S4R_SUShortVector_Free(util::SUShortVector *self)
+{
+    msvc6::OperatorDelete(self->first);
+    self->first = nullptr;
+    self->last = nullptr;
+    self->end = nullptr;
+}

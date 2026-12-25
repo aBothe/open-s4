@@ -17,7 +17,7 @@ void CC_CDECL S4R_RefreshStorageStats(void);
    the image of the statistic (0x5706B0, control 0x151), the type text (0x571A90, control 0x14B), the counts 0x794240 ("%u", control 0x14C) and
    0x79423F ("+%u" above 0, control 0x14D), the control 0x14A selected when the working byte is 0 and shown when the byte 0x79423B is set;
    controls 0x14F and 0x14E are hidden; then the five pairs at 0x794244 (key byte, amount byte) fill the rows of 0x5F9898; the busy byte is
-   cleared, and control 0x158 is selected when the pending byte 0xA094F1 was set (the byte is cleared then). */
+   cleared, and control 0x158 is selected when the pending select flag (PendingSelectFlag, 0xA094F1) was set (the flag is cleared then). */
 void CC_CDECL S4R_RefreshBarracksStats(void);
 
 #endif

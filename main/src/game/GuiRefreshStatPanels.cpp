@@ -1,10 +1,12 @@
 /* game/GuiRefreshStatPanels.cpp - GUI refresh of the statistic panels of the storage (0x52E060, dialog 0x17) and of the barracks (0x526F00,
    dialog 0x16). Both are the refresh of the side bar entries after the building's slot 22 (CStorageBuildingRole::Slot22 and
-   CBarrackRole::Slot22 write the statistic bytes read here). The two helpers 0x5706B0 (image of the statistic) and 0x571A90 (text of the
-   type) and the image helper 0x572190 are called at their original addresses. The listing of both functions was checked line by line.
-   Bytes named "pending" (0xA0950B, 0xA094F1) are the flags that ask for one selection at the end; they are not named by the original. */
+   CBarrackRole::Slot22 write the statistic bytes read here). The image of the statistic, the text of the type and the material image come
+   from game::GuiKindImages. The listing of both functions was checked line by line.
+   The pending flags (0xA0950B for the storage, the shared PendingSelectFlag 0xA094F1 for the barracks) ask for one selection at the end. */
 #include "s4.h"
 #include "game/GuiRefreshStatPanels.hpp"
+#include "game/GuiKindImages.hpp"
+#include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
@@ -15,27 +17,6 @@ using game::roles::buildings::CBarrackRole;
 using game::roles::buildings::CStorageBuildingRole;
 
 namespace {
-
-/* ---- helpers of the original (cdecl) ---- */
-
-/* 0x5706B0 (cdecl, three arguments; the caller pops them): the image of the statistic for the race and the type. The original pushes a
-   fourth zero before the call; it stays on the stack and is the image2 argument of SetImages, so the callers pass zero there. */
-int32_t StatImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(static_cast<uintptr_t>(0x005706B0u))(race, type, 0);
-}
-
-/* 0x571A90 (cdecl, two arguments): the text of the type, the race first, as the original pushes them */
-const char *StatTypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(static_cast<uintptr_t>(0x00571A90u))(race, type);
-}
-
-/* 0x572190 (cdecl, one argument): the image index of a key (the kind of the listed object) */
-int32_t KeyImage(int32_t key)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t)>(static_cast<uintptr_t>(0x00572190u))(key);
-}
 
 /* ---- the constant strings and the flags ---- */
 
@@ -48,9 +29,8 @@ int32_t Magnitude(int32_t value) { return value < 0 ? -value : value; }
 uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508); }
 uint8_t &StoragePendingFlag() { return GAME_VAR(uint8_t, 0x00A0950B); }
 
-/* the busy byte of the barracks refresh (0xA094CC) and its pending selection (0xA094F1) */
+/* the busy byte of the barracks refresh (0xA094CC); its pending selection is PendingSelectFlag() of GuiRefresh.hpp */
 uint8_t &BarracksBusyFlag() { return GAME_VAR(uint8_t, 0x00A094CC); }
-uint8_t &BarracksPendingFlag() { return GAME_VAR(uint8_t, 0x00A094F1); }
 
 /* ---- the storage (0x52E060) ---- */
 
@@ -96,7 +76,7 @@ void StorageRow(engine::IGuiEngine *gui, int i, char *buf)
     const int32_t amount = StoragePairAmount(i);
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
     gui->SetText(kStorageDialog, textCtrl, buf);
-    gui->SetImages(kStorageDialog, imageCtrl, KeyImage(key), 0);
+    gui->SetImages(kStorageDialog, imageCtrl, game::GuiKindImages::MaterialImage(key), 0);
     gui->SetTooltipID(kStorageDialog, imageCtrl, StorageTooltipText(key), StorageTooltipText2(key));
     gui->SetControlVisibility(kStorageDialog, textCtrl, true);
     gui->SetControlVisibility(kStorageDialog, imageCtrl, true);
@@ -166,8 +146,8 @@ void CC_CDECL S4R_RefreshStorageStats(void)
     const int32_t race = static_cast<int8_t>(CStorageBuildingRole::StatRace());
     const int32_t type = static_cast<int8_t>(CStorageBuildingRole::StatTypeLow());
 
-    gui->SetImages(kStorageDialog, kStorageImageCtrl, StatImage(race, type), 0);
-    gui->SetText(kStorageDialog, kStorageTypeTextCtrl, StatTypeText(race, type));
+    gui->SetImages(kStorageDialog, kStorageImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kStorageDialog, kStorageTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x20];
 
@@ -213,8 +193,8 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
     const int32_t race = static_cast<int8_t>(CBarrackRole::StatRace());
     const int32_t type = static_cast<int8_t>(CBarrackRole::StatTypeLow());
 
-    gui->SetImages(kBarracksDialog, kBarracksImageCtrl, StatImage(race, type), 0);
-    gui->SetText(kBarracksDialog, kBarracksTypeTextCtrl, StatTypeText(race, type));
+    gui->SetImages(kBarracksDialog, kBarracksImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kBarracksDialog, kBarracksTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x20];
 
@@ -253,17 +233,17 @@ void CC_CDECL S4R_RefreshBarracksStats(void)
 
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(Magnitude(amount)));
         gui->SetText(kBarracksDialog, textCtrl, buf);
-        gui->SetImages(kBarracksDialog, imageCtrl, KeyImage(key), 0);
+        gui->SetImages(kBarracksDialog, imageCtrl, game::GuiKindImages::MaterialImage(key), 0);
         gui->SetControlVisibility(kBarracksDialog, textCtrl, true);
         gui->SetControlVisibility(kBarracksDialog, imageCtrl, true);
         /* the font calls use the dialog 0xE of the original, with the text control; 1 when the amount is not negative, else 2 */
         gui->SetFontTemplate(kBarracksFontDialog, textCtrl, amount >= 0 ? 1 : 2);
     }
 
-    const bool pending = BarracksPendingFlag() != 0;
+    const bool pending = PendingSelectFlag() != 0;
     BarracksBusyFlag() = 0;
     if (pending) {
         engine::IGuiEngine::Current()->SelectControl(kBarracksDialog, kBarracksPendingSelectCtrl, true);
-        BarracksPendingFlag() = 0;
+        PendingSelectFlag() = 0;
     }
 }

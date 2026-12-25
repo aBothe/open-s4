@@ -1,0 +1,32 @@
+/* game/states/lobby/CStateLobbyGameSettings_OpenDialog.cpp - OpenDialog (0x4CF330) of the network game settings screen */
+#include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
+
+namespace {
+constexpr int kDialogSkipApply = 4;     /* the dialog when SkipApply (0x7B7673) is set */
+constexpr int kDialogDefault = 0x13;    /* the dialog otherwise */
+constexpr uintptr_t kSettingsProc = 0x0053A540; /* the dialog procedure of the settings screen (not rebuilt, original code) */
+}
+
+namespace game::states::lobby {
+
+/* 0x4cf330 (thiscall, no arguments; ret 0; the eax left by the GUI call is not read by the caller 0x4CD0A0):
+ * the dialog id is 4 when SkipApply is set, else 0x13. It is stored at +0x8050 and in the page global 0x7B76BC, then the
+ * GUI engine (0xA32A0C) opens it with the settings procedure 0x53A540. The name is a guess from its job. */
+void CStateLobbyGameSettings::OpenDialog()
+{
+    const int dialog = SkipApply() ? kDialogSkipApply : kDialogDefault;
+    m_dialog = dialog;
+    PageDialog() = dialog;
+    engine::IGuiEngine::Current()->OpenDialog(dialog, reinterpret_cast<GuiDialogProc>(kSettingsProc));
+}
+
+}
+
+/* hook entry point for 0x4CF330: thiscall, no arguments, no result */
+void CC_THISCALL S4R_CStateLobbyGameSettings_OpenDialog(::game::states::lobby::CStateLobbyGameSettings *self)
+{
+    self->OpenDialog();
+    S4R_NO_TAIL_JUMP();
+}

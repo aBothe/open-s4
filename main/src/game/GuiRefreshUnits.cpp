@@ -2,6 +2,7 @@
    GuiEngine2 (IGuiEngine); the texts come from CTextManager. The ferry load info is game::info::CFerryLoadInfo (at 0x7945D8). */
 #include "s4.h"
 #include "game/GuiRefreshUnits.hpp"
+#include "game/GuiRefresh.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/info/CFerryLoadInfo.hpp"
@@ -12,9 +13,6 @@ namespace {
 
 /* the row records of dialog 0x28 (0x794060): three pairs of dwords, (kind, value), 8 bytes each */
 int32_t *Dialog28Records() { return reinterpret_cast<int32_t *>(0x00794060); }
-
-/* the flag of dialog 0x28 (0xA094F1): set elsewhere; S4R_RefreshDialog28Rows selects control 0x6E1 and clears it */
-uint8_t &Dialog28SelectFlag() { return GAME_VAR(uint8_t, 0x00A094F1); }
 
 /* the ferry values of dialog 0x2A: count values from index first, each shown as "%u" on the control of its table entry. The table
    (0x5F9EF0, 0x5F9EC8 or 0x5F9F18) has one 8-byte entry per value: the control is the first dword of the entry. */
@@ -82,8 +80,9 @@ void CC_CDECL S4R_RefreshDialog28Rows(void)
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
         gui->SetText(0x28, textCtrl, buf);
     }
-    if (Dialog28SelectFlag() != 0) {
+    /* the pending select flag (0xA094F1) selects control 0x6E1 and is cleared */
+    if (PendingSelectFlag() != 0) {
         gui->SelectControl(0x28, 0x6E1, true);
-        Dialog28SelectFlag() = 0;
+        PendingSelectFlag() = 0;
     }
 }

@@ -7,6 +7,7 @@
 #include "game/net/CClientList.hpp"
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/SSlotRequest.hpp"
+#include "game/net/SLobbyRecord.hpp"
 #include "WrapperTrace.hpp"
 
 /* CGameHost.cpp */
@@ -325,6 +326,10 @@ public:
     /* 0x57B870 (handler table slot 0xF8; thiscall, one stack argument: the SSlotRequest; ret 4; al = 1): changes one setting of a
        player's slot (kind 0..9, see CGameHost_Lobby.cpp), then RedrawStep. The name is a guess. */
     bool OnSlotChangeRequest(const void *message);
+    /* 0x578F90 (thiscall, one stack argument: the record; ret 4): unpacks a lobby player record into the game settings: the
+       host address (when unset, the first client's address), the player's name (and name 2), the slot fields. Then RedrawStep.
+       The name is a guess. See CGameHost_LobbyRecord.cpp. */
+    void ApplyLobbyRecord(const SLobbyRecord *record);
 };
 static_assert(sizeof(CGameHost) == 0x4F0, "CGameHost: game_new(0x4F0) in NetGame::Start");
 static_assert(offsetof(CGameHost, lobbyStamp20) == 0x20, "CGameHost::lobbyStamp20");
@@ -338,6 +343,7 @@ game::net::CGameHost *CC_THISCALL S4R_CGameHost_Construct(game::net::CGameHost *
 bool CC_THISCALL S4R_CGameHost_Poll(game::net::CGameHost *self);                                     /* 0x574970 (ret 0) */
 bool CC_THISCALL S4R_CGameHost_FlushEventQueue(game::net::CGameHost *self);                          /* 0x579DE0 (ret 0) */
 void CC_THISCALL S4R_CGameHost_WaitForPlayers(game::net::CGameHost *self, uint32_t mask);            /* 0x579750 (ret 4) */
+void CC_THISCALL S4R_CGameHost_ApplyLobbyRecord(game::net::CGameHost *self, const game::net::SLobbyRecord *record); /* 0x578F90 (ret 4) */
 int32_t CC_THISCALL S4R_CGameHost_FindLocalSlot(game::net::CGameHost *self);                         /* 0x578EC0 (ret 0) */
 void CC_THISCALL S4R_CGameHost_SendToEachClient(game::net::CGameHost *self, int32_t kind, const void *payload, uint32_t payloadLen,
                                                 const void *extra, uint32_t extraLen, uint32_t sendMode); /* 0x57B130 (ret 0x18) */

@@ -192,6 +192,7 @@ void CC_THISCALL S4R_CAIMain_PlayerRemoved(game::ai::CAIMain *self, int player);
 void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /* 0x50B0A0 (slot 9) */
 bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
 void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, io::stream::CMemStream *arg); /* 0x50AF80 */
+void CC_CDECL S4R_CAIMain_SelectPlayerRows_4E6500(void);                 /* 0x4E6500 (cdecl, ret 0; CAIMainPlayerRows.cpp) */
 void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int b, int c); /* 0x50B0F0 (slot 11) */
 void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(game::ai::CAIMain *self, int player); /* 0x50B3C0 (slot 12) */
 void *CC_THISCALL S4R_CAIMain_GlobalForKind(game::ai::CAIMain *self, int kind);           /* 0x50B3F0 (slot 13) */

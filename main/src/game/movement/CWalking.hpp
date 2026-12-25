@@ -12,6 +12,7 @@
 
 namespace msvc6 {
 class OStream;
+class IStream;
 }
 
 /* CWalking (RTTI, vtable 0x5F933C; its base CWalkingBase 0x5F937C). A walker is one 0xC0-byte object of the
@@ -33,6 +34,10 @@ public:
     /* the common part of the constructors: zero the bytes after the vtable, store kind, id 1, the argument (the
        int at +0x34) and the vtable */
     static CWalking *Init(CWalking *self, void *vtbl, int kind, int arg);
+
+    /* 0x525890 (cdecl, one argument: the stream; the caller pops it): the walker read from a save (CWalkingRead.cpp; the
+       name is a guess); NULL when the factory gives none. Throws the invalid-map exception when the version is not 1. */
+    static CWalking *ReadFromStream(msvc6::IStream &in);
 
     /* 0x525DA0 (cdecl): register at position pos (game/MapPosition.hpp: x the low word, y the high word, cells in bits 4..15 of each); a walker already listed is
        unregistered first */
@@ -289,6 +294,7 @@ static_assert(offsetof(CWalking, backDirs) == 0xA2, "backDirs");
 }
 
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg);
+game::movement::CWalking *CC_CDECL S4R_CWalking_ReadFromStream(msvc6::IStream *stream); /* 0x525890 */
 void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);

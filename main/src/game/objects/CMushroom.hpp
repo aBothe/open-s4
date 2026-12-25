@@ -28,6 +28,16 @@ public:
        from the record (+0x24, +0x4A), the sequence job word26 = GfxObjectFirstJob(word0C) + flag49. The original's exception frame that
        only restores the chain is not reproduced. */
     CMushroom *Construct(const uint8_t *record, int id, int x, int y);
+    /* 0x4113B0 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a new mushroom placed by
+       the map. CDecoObject::ConstructBase (0x40D640, flag 0 or 1) runs first; then the vptr, the bool 1 at +0x48, the raw flag byte at +0x49,
+       the dword at +0x4C = 0, word26 = the sequence job of word0C plus the flag byte, byte +0x4A = the frame count of word26. With a zero
+       flag byte the object registers with 0x1F and byte +0x24 = 0. Otherwise one step of the shared random (CStateGame +0x4C) sets byte
+       +0x24 to (seed >> 16) modulo the frame count and bit 0x02000000 is set. Name is a guess. */
+    CMushroom *ConstructPlaced(int x, int y, int word0C, int id, int flag);
+    /* 0x411570 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad.
+       CDecoObject::InterfaceLoad (0x40D910) runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version
+       (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A and the dword at +0x4C. */
+    CMushroom *ConstructForLoad(msvc6::IStream &stream);
     /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
     /* 0x411900 (thiscall, one argument, unused; ret 4; virtual slot 8): one step of the mushroom's sequence. The same
@@ -60,6 +70,8 @@ game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simu
 int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, int32_t unused);
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_Construct(game::simulation::CMushroom *self, const uint8_t *record, int id, int x, int y); /* 0x4114D0 (ret 0x10) */
+game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ConstructPlaced(game::simulation::CMushroom *self, int x, int y, int word0C, int id, int flag); /* 0x4113B0 (ret 0x14; returns this) */
+game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ConstructForLoad(game::simulation::CMushroom *self, void *stream); /* 0x411570 (ret 4; returns this) */
 void CC_THISCALL S4R_CMushroom_AdvanceFrames(game::simulation::CMushroom *self, int32_t unused);
 game::simulation::DrawRecord *CC_THISCALL S4R_CMushroom_StepAndDraw(game::simulation::CMushroom *self); /* 0x411790 */
 void CC_THISCALL S4R_CMushroom_LogicUpdate(game::simulation::CMushroom *self); /* 0x411810 */

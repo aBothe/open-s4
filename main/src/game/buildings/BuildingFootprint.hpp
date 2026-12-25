@@ -35,10 +35,12 @@ struct BuildingFootprint {
     uint8_t          byte1DD;     /* +0x1DD: read by the role factory (0x424AF0) */
     uint8_t          pad1DE[0x1F4 - 0x1DE];
     uint8_t          byte1F4;     /* +0x1F4: the argument of the object's virtual slot 6 at the role's base init (0x42A160) */
-    uint8_t          pad1F5[0x2D0 - 0x1F5];
+    uint8_t          pad1F5[0x2C0 - 0x1F5];
+    BuildingMaskList byteList2C0; /* +0x2C0: a byte list header (head, begin, end, capacity); cleared by 0x420970 */
     BuildingMaskList siteMask;    /* +0x2D0: the cells that must be free */
     BuildingMaskList heightMask;  /* +0x2E0: the cells whose heights are averaged */
-    uint8_t          pad2F0[0x310 - 0x2F0];
+    BuildingMaskList mask2F0;     /* +0x2F0: meaning not known (cleared by 0x420970) */
+    BuildingMaskList mask300;     /* +0x300: meaning not known (cleared by 0x420970) */
     BuildingMaskList mask310;     /* +0x310: meaning not known */
     BuildingMaskList mask320;     /* +0x320: meaning not known */
     BuildingMaskList mask330;     /* +0x330: meaning not known (walk 1 of CBuilding, set when byte06 is set) */
@@ -59,6 +61,8 @@ static_assert(offsetof(BuildingFootprint, siteMask) == 0x2D0, "BuildingFootprint
 static_assert(offsetof(BuildingFootprint, mask310) == 0x310, "BuildingFootprint::mask310");
 static_assert(offsetof(BuildingFootprint, testDx) == 0x2A, "BuildingFootprint::testDx");
 static_assert(offsetof(BuildingFootprint, tradePileCount) == 0x39, "BuildingFootprint::tradePileCount");
+static_assert(offsetof(BuildingFootprint, byteList2C0) == 0x2C0, "BuildingFootprint::byteList2C0");
+static_assert(offsetof(BuildingFootprint, mask2F0) == 0x2F0, "BuildingFootprint::mask2F0");
 static_assert(offsetof(BuildingFootprint, mask340) == 0x340, "BuildingFootprint::mask340");
 static_assert(sizeof(BuildingFootprint) == 0x350, "BuildingFootprint is 0x350 bytes");
 

@@ -1,0 +1,62 @@
+/* game/net/SLobbyRecord.hpp - the 0x77-byte player record of the lobby: 0x578F90 unpacks it into the game settings,
+ * 0x577ED0 builds it from them (and sends it with SendToEachClient, kind 0x402 or 0x408).
+ * Offsets are the record's own. The two wide names are not members: name 1 is a wide string at +5, name 2 at +0x45
+ * (both read with wcslen, so their length is not fixed by the record). */
+#ifndef S4R_SLOBBYRECORD_HPP
+#define S4R_SLOBBYRECORD_HPP
+
+#include "msvc6.h"
+
+namespace game::net {
+
+struct __attribute__((packed)) SLobbyRecord {
+    uint8_t  flag;            /* +0x00: 1 for a player record (the lobby tests it before 0x578F90) */
+    uint8_t  settingsByte1;   /* +0x01: settings m_254 */
+    uint8_t  sessionPlayers;  /* +0x02: settings m_sessionPlayerCount */
+    uint8_t  playerIndex;     /* +0x03: the slot index of the player (the settings' per-player arrays) */
+    uint8_t  unused04;        /* +0x04 */
+
+    /* +0x05: wide name 1 (wcslen), stored as m_playerName[playerIndex] */
+    const wchar_t *Name() const { return reinterpret_cast<const wchar_t *>(reinterpret_cast<const uint8_t *>(this) + 0x05); }
+    /* +0x45: wide name 2 (wcslen), stored through CGameSettings::SetPlayerName2 */
+    const wchar_t *Name2() const { return reinterpret_cast<const wchar_t *>(reinterpret_cast<const uint8_t *>(this) + 0x45); }
+
+    uint8_t  pad05[0x51 - 0x05]; /* +0x05..+0x50: the two names (see Name, Name2), not members */
+    uint32_t address;         /* +0x51: settings m_address[playerIndex] */
+    uint32_t dbPlayerId;      /* +0x55: settings m_dbPlayerId[playerIndex] */
+    uint8_t  race;            /* +0x59: settings m_race[playerIndex] */
+    uint8_t  slot;            /* +0x5A: settings m_slot[playerIndex] */
+    uint8_t  m158;            /* +0x5B: settings m_158[playerIndex] */
+    uint8_t  team;            /* +0x5C: settings m_team[playerIndex] */
+    uint8_t  playerType;      /* +0x5D: settings m_playerType[playerIndex] */
+    uint8_t  a1a0;            /* +0x5E: settings m_1a0[playerIndex] (bytes) */
+    uint8_t  a1ac;            /* +0x5F: settings m_1ac[playerIndex] */
+    uint8_t  mapData28;       /* +0x60: settings m_mapData28 */
+    uint8_t  m30c;            /* +0x61: settings m_30c */
+    uint32_t head;            /* +0x62: settings m_2d4 */
+    uint16_t word66;          /* +0x66: settings m_2d8 */
+    uint8_t  byte68;          /* +0x68: settings m_2da */
+    uint32_t field69;         /* +0x69: settings m_21c[playerIndex] */
+    uint16_t word6D;          /* +0x6D: settings m_27c */
+    uint32_t dbGameId;        /* +0x6F: settings m_dbGameId */
+    uint8_t  m218;            /* +0x73: settings m_218 */
+    uint8_t  tail[0x77 - 0x74]; /* +0x74..+0x76 */
+};
+
+static_assert(sizeof(SLobbyRecord) == 0x77, "SLobbyRecord: 0x77 bytes (0x577ED0 sends 0x77)");
+static_assert(__builtin_offsetof(SLobbyRecord, settingsByte1) == 0x01, "SLobbyRecord::settingsByte1");
+static_assert(__builtin_offsetof(SLobbyRecord, playerIndex) == 0x03, "SLobbyRecord::playerIndex");
+static_assert(__builtin_offsetof(SLobbyRecord, address) == 0x51, "SLobbyRecord::address");
+static_assert(__builtin_offsetof(SLobbyRecord, dbPlayerId) == 0x55, "SLobbyRecord::dbPlayerId");
+static_assert(__builtin_offsetof(SLobbyRecord, race) == 0x59, "SLobbyRecord::race");
+static_assert(__builtin_offsetof(SLobbyRecord, slot) == 0x5A, "SLobbyRecord::slot");
+static_assert(__builtin_offsetof(SLobbyRecord, team) == 0x5C, "SLobbyRecord::team");
+static_assert(__builtin_offsetof(SLobbyRecord, m30c) == 0x61, "SLobbyRecord::m30c");
+static_assert(__builtin_offsetof(SLobbyRecord, head) == 0x62, "SLobbyRecord::head");
+static_assert(__builtin_offsetof(SLobbyRecord, field69) == 0x69, "SLobbyRecord::field69");
+static_assert(__builtin_offsetof(SLobbyRecord, dbGameId) == 0x6F, "SLobbyRecord::dbGameId");
+static_assert(__builtin_offsetof(SLobbyRecord, m218) == 0x73, "SLobbyRecord::m218");
+
+}
+
+#endif

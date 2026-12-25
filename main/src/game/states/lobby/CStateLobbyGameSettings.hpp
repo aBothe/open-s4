@@ -124,6 +124,11 @@ public:
        m_4ad is set and fewer players of type 1 than m_sessionPlayerCount exist (CStateLobbyGameSettings_Ready.cpp) */
     static bool CheckReady();
 
+    static int32_t &PageDialog() { return GAME_VAR(int32_t, 0x007B76BC); } /* the page of the settings screen (its name is a guess) */
+
+    /* 0x4cf330 (thiscall, no arguments; ret 0): opens the settings dialog (4 or 0x13, see SkipApply); CStateLobbyGameSettings_OpenDialog.cpp */
+    void OpenDialog();
+
     /* 0x4cf540 (thiscall, no arguments; ret 0): the preview of the settings' map file: the map object (0x65D6D0) loads it, and
        the preview image is drawn into the dialog's control 0x8C6 (CStateLobbyGameSettings_Ready.cpp) */
     void DrawMapPreview();
@@ -176,5 +181,6 @@ int32_t CC_CDECL S4R_CStateLobbyGameSettings_CheckRtCompiler(); /* 0x4cf910 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_ApplyChange(::game::states::lobby::CStateLobbyGameSettings *self, int a, int b); /* 0x4cef90 */
 void CC_THISCALL S4R_CStateLobbyGameSettings_AddNamedLine(::game::states::lobby::CStateLobbyGameSettings *self, const wchar_t *name, const wchar_t *text); /* 0x4ceee0 */
 void CC_CDECL S4R_CStateLobbyGameSettings_ShowNamedLine(const wchar_t *name, const wchar_t *text); /* 0x57d350 */
+void CC_THISCALL S4R_CStateLobbyGameSettings_OpenDialog(::game::states::lobby::CStateLobbyGameSettings *self); /* 0x4cf330 (ret 0) */
 
 #endif

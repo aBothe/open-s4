@@ -1,9 +1,10 @@
 /* game/GuiRefreshResourceCollector.cpp - GUI refresh of dialog 0x12 (0x52AF70; see GuiRefreshResourceCollector.hpp). The bytes read are the
    fields of the block at 0x793F20 that CFarmBuildingRole writes (its names are in CFarmBuildingRole.hpp; the block is the object of
-   CResourceCollectorInfo). The helpers 0x5706B0 (image of the statistic), 0x571A90 (text of a type) and 0x572190 (image of a stat index) are
-   not rebuilt and are called at their original addresses. The tooltip table at 0x5FAA0C has 20-byte records. */
+   CResourceCollectorInfo). The image of the statistic, the text of a type and the image of a stat index come from game::GuiKindImages.
+   The tooltip table at 0x5FAA0C has 20-byte records. */
 #include "s4.h"
 #include "game/GuiRefreshResourceCollector.hpp"
+#include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
@@ -34,25 +35,6 @@ const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660
 /* the busy flag of the refresh functions (0xA094EC): 1 while this function runs; the other refresh functions set it the same way */
 uint8_t &RefreshBusyFlag() { return GAME_VAR(uint8_t, 0x00A094EC); }
 
-/* 0x5706B0 (cdecl; the caller pops three): the image of the statistic for the race and the type; the third argument is zero */
-int32_t StatImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t (CC_CDECL *)(int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 0);
-}
-
-/* 0x571A90 (cdecl; the caller pops two): the text of the type for the race and the type */
-const char *TypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
-/* 0x572190 (cdecl, one argument: the stat index; ret 0): the image id of the stat index (as CInfoPanel calls it). The original's extra
-   zero push is the image2 argument of SetImages, which the port passes itself. */
-int32_t StatImageOfIndex(int32_t index)
-{
-    return reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(0x00572190u)(index);
-}
-
 /* the tooltip table at 0x5FAA0C: the record of the index (signed, 20 bytes each); the two text ids are the dwords at +0 and +4 */
 void TooltipOf(int32_t index, int32_t &text, int32_t &text2)
 {
@@ -77,8 +59,8 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
 
     RefreshBusyFlag() = 1;
 
-    gui->SetImages(kPanelDialog, kImageCtrl, StatImage(race, type), 0);
-    gui->SetText(kPanelDialog, kTypeTextCtrl, TypeText(race, type));
+    gui->SetImages(kPanelDialog, kImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kPanelDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x34]; /* the frame size of the original (sub esp, 0x34) */
 
@@ -120,7 +102,7 @@ void CC_CDECL S4R_RefreshResourceCollectorPanel(void)
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(value));
         gui->SetText(kPanelDialog, kStatTextCtrl, buf);
 
-        gui->SetImages(kPanelDialog, kStatImageCtrl, StatImageOfIndex(statIndex), 0);
+        gui->SetImages(kPanelDialog, kStatImageCtrl, game::GuiKindImages::MaterialImage(statIndex), 0);
 
         int32_t tooltipText = 0;
         int32_t tooltipText2 = 0;

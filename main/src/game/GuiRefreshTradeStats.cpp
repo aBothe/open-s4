@@ -1,10 +1,11 @@
 /* game/GuiRefreshTradeStats.cpp - GUI refresh of the trade statistic panel (0x52A450, dialog 0x11; see GuiRefreshTradeStats.hpp).
    The statistic block at 0x794660 is written by CTradingBuildingRole (its names are used here; CEyeCatcherRole names the same bytes).
-   The helpers 0x5706B0 (image of the statistic, a switch over the type), 0x571A90 (text of the type), 0x572190 (image of a trade kind)
-   and the table of the control pairs (0x5FA8B4) and of the kind records (0x5FA564) are not rebuilt yet and are read or called at their
-   original addresses. The dialog's name is not known: the controls are the ids of the original's calls. */
+   The image of the statistic, the text of the type and the image of a trade kind come from game::GuiKindImages. The table of the control
+   pairs (0x5FA8B4) and of the kind records (0x5FA564) are read at their addresses. The dialog's name is not known: the controls are the
+   ids of the original's calls. */
 #include "s4.h"
 #include "game/GuiRefreshTradeStats.hpp"
+#include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/CGameSettings.hpp"
@@ -64,24 +65,6 @@ const KindRecord *KindRecords() { return reinterpret_cast<const KindRecord *>(0x
 /* 0x62CC14 = "%u" (read-only data) and 0x660A44 = "+%u" */
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44u); }
 
-/* 0x5706B0 (cdecl; the caller pops three): the image of the statistic for the race and the type; the third argument is zero */
-int32_t StatImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 0);
-}
-
-/* 0x571A90 (cdecl; the caller pops two): the text of the type; the race is the first argument, as the original pushes it */
-const char *StatTypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
-/* 0x572190 (cdecl; one argument: the trade kind; ret 0): the image id of the kind (the original's eax) */
-int32_t KindImage(int32_t kind)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t)>(0x00572190u)(kind);
-}
-
 } /* namespace */
 
 /* 0x52A450 (cdecl, no arguments; ret 0): see GuiRefreshTradeStats.hpp. The GUI object is read once; nothing in between changes it.
@@ -97,8 +80,8 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
     const int32_t type = static_cast<int8_t>(CTradingBuildingRole::StatTypeLow());
 
     BusyFlag() = 1;
-    gui->SetImages(kDialog, kImageCtrl, StatImage(race, type), 0);
-    gui->SetText(kDialog, kTypeTextCtrl, StatTypeText(race, type));
+    gui->SetImages(kDialog, kImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x100];
 
@@ -132,7 +115,7 @@ void CC_CDECL S4R_RefreshTradeStatPanel(void)
             winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(magnitude));
             gui->SetText(kDialog, pair.textCtrl, buf);
 
-            gui->SetImages(kDialog, pair.imageCtrl, KindImage(kind), 0);
+            gui->SetImages(kDialog, pair.imageCtrl, game::GuiKindImages::MaterialImage(kind), 0);
 
             const KindRecord &record = KindRecords()[kind];
             gui->SetTooltipID(kDialog, pair.imageCtrl, record.tooltipText, record.tooltipText2);

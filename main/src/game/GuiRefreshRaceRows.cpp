@@ -3,6 +3,7 @@
    0x5FA3E4 are not named by other code; they are read as the original reads them. */
 #include "s4.h"
 #include "game/GuiRefreshRaceRows.hpp"
+#include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
@@ -87,19 +88,6 @@ int32_t RaceBlockValue(int32_t race, int32_t block, int32_t field)
     return GAME_VAR(int32_t, kRaceRecordsBase + kRaceRecordSize * static_cast<uintptr_t>(race) + static_cast<uintptr_t>(block + field));
 }
 
-/* 0x5706B0 (cdecl; the caller pops three): the image of the race header for the race and the type (the switch over the type); the
-   original pushes a fourth zero that stays on the stack and is the image2 argument of SetImages: zero. */
-int32_t RaceImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 0);
-}
-
-/* 0x571A90 (cdecl; the caller pops two): the text of the type, or the empty text when the text manager does not exist */
-const char *RaceTypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
 /* one row of the original's loop (rows 0..9 left, 10..19 right). A special kind (0xFE, 0xFF) sets the image of control A to its special
    image, the slider of control B to the argument, shows A and hides B. Other kinds of 0 or below hide both controls. Kinds 0x1D..0x2C
    with a block also set the images and the tooltip of control A from the race record. Every other positive kind sets the slider and
@@ -152,8 +140,8 @@ void CC_CDECL S4R_RefreshRaceRows(void)
 
     const int32_t race = RaceIndex();
     const int32_t type = HeaderType();
-    gui->SetImages(kDialog, kRaceImageCtrl, RaceImage(race, type), 0);
-    gui->SetText(kDialog, kTypeTextCtrl, RaceTypeText(race, type));
+    gui->SetImages(kDialog, kRaceImageCtrl, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kDialog, kTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x100];
     const int32_t count = HeaderCount();

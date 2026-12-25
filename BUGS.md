@@ -258,5 +258,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 253 | priest spell TeleportPile 0x4B67C0 | The casting settler is read before it is checked for NULL: a cast without a casting settler faults | kept |
 | 254 | `CGameHost::OnPlayerCountRecord` 0x5793B0 | The received payload is copied into a 0x78-byte stack record with the length taken from the packet, without a bound check | kept |
 | 255 | `CEcoSector::SendForBuilding` 0x49B9B0 (`CEcoSector.cpp`) | When no pile is found, the call to `ShowEventMessage` (0x49BD40) passes the building id where the message switch expects values 4 to 31, so the intended "missing goods" message is shown only for a building whose id happens to be one of them | kept |
+| 256 | `io::xml::EntityValue::Read` 0x58C7B0 (`EntityValue.cpp`) | The loop never updates the character it switches on in its default case (only write at 0x58C812), so the closing quote of a non-empty value is never seen: reading goes on until a control character or the end of the file raises error 2 | kept |
+| 257 | Lua `AmountInArea` (vehicles) 0x480CD0 and `GetFerryCargoInArea` 0x481020 | An object of the walked list that is not a vehicle is turned into NULL and then read at +0x18: access violation | not kept: the rebuild ends the walk (rebuild-differences.md) |
+| 258 | Lua `KillVehicles` 0x481280 | A nonzero object id whose table entry is empty is dereferenced | not kept: the rebuild skips it (rebuild-differences.md) |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

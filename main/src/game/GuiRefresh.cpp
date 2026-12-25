@@ -22,9 +22,6 @@ namespace {
 /* the mode of the exchange texts (0x7940E8): set to 1 by CInfoExchangeInt */
 int ExchangeMode() { return static_cast<int>(game::info::CInfoExchangeInt::Instance().exchangeFlag); }
 
-/* the selected flag of dialog 0 (0x7B874C, CGameSettings::ChosenAILevel: the name is a guess from the menus): not named, set elsewhere */
-int &DialogZeroFlag() { return game::CGameSettings::ChosenAILevel(); }
-
 /* the text of control 0x8E3 of dialog 2 (the string at 0x660AA4 of the read-only data; the text itself is not decoded here) */
 const char *Dialog2Control8E3Text() { return reinterpret_cast<const char *>(0x00660AA4); }
 
@@ -109,7 +106,7 @@ void CC_CDECL S4R_RefreshDialog0Texts(void)
     gui->SetText(0, 0x4A, texts->GetText(0x74));
     gui->SetControlVisibility(0, 0x4C, false);
     gui->ResetRadioGroup(0, 0x41);
-    gui->SelectControl(0, DialogZeroFlag() != 0 ? 0x41 : 0x40, true);
+    gui->SelectControl(0, game::CGameSettings::ChosenAILevel() != 0 ? 0x41 : 0x40, true);
 }
 
 /* 0x533530 (cdecl, no arguments; ret 0): nothing when the text manager does not exist (0xA32A3C). */

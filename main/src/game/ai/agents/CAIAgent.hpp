@@ -57,6 +57,7 @@ static_assert(sizeof(game::ai::agents::CAIAgent) == 0x24, "CAIAgent layout");
 
 /* hook entry points (the rebuilt code of CAIAgent.cpp; thiscall unless noted) */
 game::ai::agents::CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(game::ai::agents::CAIAgent *self, const char *name); /* 0x5030A0 (ret 4) */
+game::ai::agents::CAIAgent *CC_THISCALL S4R_CAIAgentNormalSector_Ctor_505F10(game::ai::agents::CAIAgent *self); /* 0x505F10 (thiscall, no arguments; ret 0; CAIAgentNormalSector.cpp) */
 game::ai::agents::CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(game::ai::agents::CAIAgent *self, uint32_t flags); /* 0x5030D0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgent_DtorBody(game::ai::agents::CAIAgent *self);                  /* 0x5030F0 (ret 0) */
 void CC_THISCALL S4R_CAIAgent_Virtual2(game::ai::agents::CAIAgent *self, uint32_t arg);    /* 0x501B50 (slot 2, ret 4, no-op) */

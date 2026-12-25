@@ -237,6 +237,18 @@ public:
        kindByte becomes 0x1B, and it returns true. The name is a guess. */
     bool BeginDirectDamage();
 
+    /* 0x462D50 (thiscall, no arguments; ret 0): the starting garrison of a cart made with the creation id 0x406 (the constructor 0x45F860
+       calls it last). The name is a guess. It sets counterD2 and counterD3 to the low bytes of the dwords 0x731E98 and 0x731E78 and
+       directDamageD4 to 1, empties the slot and plan lists (CopyDown with first as dest and last as src), inserts three plans
+       (word0 = the dword 0x731E88 / 0x731EA8 / 0x731EB8, word1 = 7 / 0x20 / 0x12, word2 to word4 zero), sets limitD7 and planByteD6
+       to the low byte of the three dwords summed, sets the bits 0x30000 of the flags, RegisterForLogicUpdate(1), kindByte 0x1B, and
+       zeroes counterD0 to counterD3. Then, for each of the N = [0x731E98] + [0x731E78] (signed; none when N <= 0) settlers: CSettlers
+       AddSettler(1, 1, the owner, 0x2F, 0) returns an id; the object at that id must be a settler, else the loop stops. The settler gets
+       GoalTable::SendOwnGoal, its virtual slot 14, UnregisterFromLogicUpdate, and loses the bits 0x100 and 0x2000 of its flags. A slot
+       {word0 1, flag4 1, word8 the id, wordC the object's type} is appended to the slot list and counterD0 is incremented. The unwind
+       actions of the original are not reproduced. */
+    void FillStartingGarrison();
+
     /* 0x4612D0 (thiscall, no arguments; returns bool in al; ret 0). False when the cart's cell has no eco sector; otherwise true only when
        SectorChainSum(7) >= [0x731E88], SectorChainSum(0x20) >= [0x731EA8] and SectorChainSum(0x12) >= [0x731EB8] (signed compares).
        Called by Slot37 (the sector flag 0x79438A). The name is a guess. */
@@ -453,6 +465,7 @@ static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation::CCart *self, msvc6::IStream *stream); /* 0x45FD40 (ret 4) */
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self); /* 0x462D50 (ret 0) */
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount);

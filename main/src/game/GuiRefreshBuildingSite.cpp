@@ -1,9 +1,9 @@
 /* game/GuiRefreshBuildingSite.cpp - GUI refresh of the building site statistic (0x527850, dialog 0xE; the refresh of type 1 in
    CGuiEventHandler_Panels.cpp). The statistics block at 0x794AF0 is written by CBuildingSiteRole slot 22 (0x42D4F0); the bytes read here
-   are the accessors of CBuildingSiteRole.hpp. The helpers 0x5706B0 (image of the site for the race and the type), 0x571A90 (text of the
-   type) and 0x572190 (image of a material kind) are not rebuilt yet and are called at their original addresses. */
+   are the accessors of CBuildingSiteRole.hpp. The images and the type text come from game::GuiKindImages. */
 #include "s4.h"
 #include "game/GuiRefreshBuildingSite.hpp"
+#include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
@@ -62,26 +62,6 @@ const MaterialTip &TipOf(int32_t kind)
     return *reinterpret_cast<const MaterialTip *>(static_cast<uintptr_t>(address));
 }
 
-/* 0x5706B0 (cdecl; four arguments, the caller pops three): the image of the site for the race and the type. The fourth argument, zero,
-   stays on the stack in the original and is the image2 argument of SetImages: the caller passes zero there. */
-int32_t SiteImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 1, 0);
-}
-
-/* 0x571A90 (cdecl; the caller pops two): the text of the type, or the empty text when the text manager does not exist */
-const char *SiteTypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
-/* 0x572190 (cdecl; the original pushes the kind and a zero, pops one): the image of a material kind. The zero is the image2 argument
-   of SetImages in the original, and the caller passes zero there too. */
-int32_t MaterialImage(int32_t kind)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t)>(0x00572190u)(kind, 0);
-}
-
 /* a row whose kind is not zero: the text of the signed value as its absolute value ("%u"), the image of the kind on the image control,
    the tooltip of the kind on the tooltip control, both controls shown, and the font 2 for a negative value (1 otherwise). The tooltip
    control is the first image control for every row, also for the piles (the original reads that control at esi + 0x5F9CF4 both times). */
@@ -92,7 +72,7 @@ void ShowRow(engine::IGuiEngine *gui, const SiteRow &row, const RowControls &ctr
     char buf[0x34];
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), magnitude);
     gui->SetText(kSiteDialog, ctrl.text, buf);
-    gui->SetImages(kSiteDialog, ctrl.image, MaterialImage(row.kind), 0);
+    gui->SetImages(kSiteDialog, ctrl.image, game::GuiKindImages::MaterialImage(row.kind), 0);
     const MaterialTip &tip = TipOf(row.kind);
     gui->SetTooltipID(kSiteDialog, tipCtrl, tip.first, tip.second);
     gui->SetControlVisibility(kSiteDialog, ctrl.text, true);
@@ -120,8 +100,9 @@ void CC_CDECL S4R_RefreshBuildingSitePanel(void)
     const int32_t type = static_cast<int8_t>(CBuildingSiteRole::StatType());
     const int32_t race = static_cast<int8_t>(CBuildingSiteRole::StatRace());
     RefreshBusyFlag() = 1;
-    gui->SetImages(kSiteDialog, kSiteImageCtrl, SiteImage(race, type), 0);
-    gui->SetText(kSiteDialog, kSiteTypeTextCtrl, SiteTypeText(race, type));
+    /* the site's image is the statistic with flag 1 (the step of the cell is added) */
+    gui->SetImages(kSiteDialog, kSiteImageCtrl, game::GuiKindImages::StatisticImage(race, type, 1), 0);
+    gui->SetText(kSiteDialog, kSiteTypeTextCtrl, game::GuiKindImages::TypeText(race, type));
 
     char buf[0x34];
 

@@ -45,6 +45,17 @@ public:
        happens. The counter dword at +0x4C grows by the step (states 0 to 2) or by 1 (states 4 and 5); state 3 counts the dword at
        +0x50 down. Every case that does not return ends in the registration with 0x1F. Name is a guess. */
     void LogicUpdate();
+    /* 0x410B70 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a new hive. The base
+       constructor CDecoObject::ConstructBase (0x40D640) runs first with flag as 0 or 1; its unwind action is DestructInterface. Then the
+       vptr, +0x50 = 0x196, the bool 1 at +0x48, the byte flag at +0x49, the dword at +0x4C = 0. The predicate 0x411270 picks the
+       sequence job: true adds 1 to +0x49 and uses the job of word0C; false keeps +0x49 and uses the job plus 1. Then word26, the frame
+       count into +0x4A, the registration with 0x1F and byte +0x24 = 0. Name is a guess. */
+    CHive *ConstructPlaced(int x, int y, int word0C, int id, int flag);
+    /* 0x410CF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad.
+       CDecoObject::InterfaceLoad (0x40D910) runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version
+       (must be 1; else the invalid-map exception), the bool at +0x48, the shorts at +0x49 and +0x4A, the dword at +0x4C and the dword
+       at +0x50. */
+    CHive *ConstructForLoad(msvc6::IStream &stream);
     /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump. The interface's record (0x40D9A0,
        CDecoObject::SaveInterface) first, then 1, the bool at +0x48, the bytes at +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
     void Dump(msvc6::OStream &os);
@@ -61,6 +72,8 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CHive_StepAndDraw(game::simulation
 void CC_THISCALL S4R_CHive_RollSequence(game::simulation::CHive *self, int32_t unused); /* 0x4111B0 */
 void CC_THISCALL S4R_CHive_LogicUpdate(game::simulation::CHive *self); /* 0x410FC0 */
 bool CC_THISCALL S4R_CHive_HasAnimalNeighbour(game::simulation::CHive *self); /* 0x411270 (thiscall, ret 0) */
+game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructPlaced(game::simulation::CHive *self, int x, int y, int word0C, int id, int flag); /* 0x410B70 (ret 0x14; returns this) */
+game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructForLoad(game::simulation::CHive *self, void *stream); /* 0x410CF0 (ret 4; returns this) */
 void CC_THISCALL S4R_CHive_Dump(game::simulation::CHive *self, void *stream); /* 0x410DC0 */
 
 #endif

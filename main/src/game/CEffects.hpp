@@ -437,5 +437,14 @@ void CC_THISCALL S4R_CEffects_DestroySecondaryBody(void *secondary);
    object + 4 in their listings (the sweep is called with object = self - 4), so the thunks pass self - 4 to Load and Save. */
 void CC_STDCALL S4R_CEffects_SecondaryLoad(void *self, io::stream::CMemStream *stream);
 void CC_STDCALL S4R_CEffects_SecondarySave(void *self, io::stream::CMemStream *stream);
+/* the draw handlers of the kinds (CEffectsDraw.cpp): fastcall (entry in ecx, record in edx), the age on the stack, ret 4 */
+void CC_FASTCALL S4R_CEffects_Draw_Move(game::CEffects::Entry *self, void *out, uint32_t age);        /* 0x4A29E0 */
+void CC_FASTCALL S4R_CEffects_Draw_Animal(game::CEffects::Entry *self, void *out, uint32_t age);      /* 0x4A2A40 */
+void CC_FASTCALL S4R_CEffects_Draw_FlaggedImage(game::CEffects::Entry *self, void *out, uint32_t age); /* 0x4A2B50 */
+void CC_FASTCALL S4R_CEffects_Draw_Partnered(game::CEffects::Entry *self, void *out, uint32_t age);   /* 0x4A2D40 */
+void CC_FASTCALL S4R_CEffects_Draw_Settler(game::CEffects::Entry *self, void *out, uint32_t age);     /* 0x4A2C10 */
+void CC_FASTCALL S4R_CEffects_Draw_Arc(game::CEffects::Entry *self, void *out, uint32_t age);         /* 0x4A2BA0 */
+void CC_FASTCALL S4R_CEffects_Draw_ArcCopy(game::CEffects::Entry *self, void *out, uint32_t age);     /* 0x4A2CD0 */
+void CC_FASTCALL S4R_CEffects_Draw_ArcTicks(game::CEffects::Entry *self, void *out, uint32_t age);    /* 0x4A2C70 */
 
 #endif

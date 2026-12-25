@@ -14,6 +14,8 @@
 #include "game/simulation/CObjectList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/Landscape.hpp"
+#include "UnwindGuard.hpp"
+#include "game/persistence/EntityLoad.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -252,6 +254,83 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CHive_StepAndDraw(game::simulation
     game::simulation::DrawRecord *record = self->StepAndDraw();
     S4R_NO_TAIL_JUMP();
     return record;
+}
+
+/* 0x410B70 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): see CHive.hpp. The flag byte stored at +0x49 is
+   the raw argument (ebx, not normalised); the base constructor gets 0 or 1 (setne). */
+game::simulation::CHive *game::simulation::CHive::ConstructPlaced(int x, int y, int word0C, int id, int flag)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = HIVE_VTBL;
+    Field50(this) = 0x196;
+    deco->flag48 = 1;
+    deco->flag49 = static_cast<uint8_t>(flag);
+    Counter4C(this) = 0;
+
+    const bool animalNear = HasAnimalNeighbour();
+    uint32_t value = 0;
+    if (animalNear) {
+        deco->flag49 = static_cast<uint8_t>(deco->flag49 + 1);
+        value = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type));
+    } else {
+        value = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)) + 1;
+    }
+    deco->word26 = static_cast<uint16_t>(value);
+    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), static_cast<uint16_t>(value)));
+    RegisterForLogicUpdate(0x1F);
+    deco->byte24 = 0;
+    onThrow.Dismiss();
+    return this;
+}
+
+CC_THISCALL game::simulation::CHive *S4R_CHive_ConstructPlaced(game::simulation::CHive *self, int x, int y, int word0C, int id, int flag)
+{
+    game::simulation::CHive *result = self->ConstructPlaced(x, y, word0C, id, flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
+    return result;
+}
+
+/* 0x410CF0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad
+   (CPlant.cpp), with the dword at +0x50 after the dword at +0x4C. The interface's load runs first; its unwind action is
+   DestructInterface (0x40D800). Then the vptr, the version (must be 1; else ThrowInvalidEntityVersion), the bool at +0x48, the shorts at
+   +0x49 and +0x4A, the dwords at +0x4C and +0x50. */
+game::simulation::CHive *game::simulation::CHive::ConstructForLoad(msvc6::IStream &stream)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceLoad(stream);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = HIVE_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (bool *)(&deco->flag48);
+    short flag49 = 0;
+    stream >> (&flag49);
+    deco->flag49 = static_cast<uint8_t>(flag49);
+    short byte4A = 0;
+    stream >> (&byte4A);
+    deco->byte4A = static_cast<uint8_t>(byte4A);
+    int32_t counter4C = 0;
+    stream >> (&counter4C);
+    Counter4C(this) = counter4C;
+    int32_t field50 = 0;
+    stream >> (&field50);
+    Field50(this) = field50;
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CHive *CC_THISCALL S4R_CHive_ConstructForLoad(game::simulation::CHive *self, void *stream)
+{
+    game::simulation::CHive *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x410DC0 (thiscall, one argument: the stream; ret 4; virtual slot 1): the debug dump (CHive.hpp). The callers ignore the eax

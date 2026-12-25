@@ -1,0 +1,112 @@
+/* game/GuiRefreshDialog2DPanel.cpp - 0x52D170 (see GuiRefreshDialog2DPanel.hpp). A free function: the owner is a guess. The rows are the 12-byte
+   GuiPercentRow entries; the pairs of control ids are read from the tables at 0x5FBE1C.. (eight bytes per group, three groups). */
+#include "s4.h"
+#include "game/GuiRefreshDialog2DPanel.hpp"
+#include "game/GuiPercentRow.hpp"
+#include "game/GuiRefresh.hpp"
+#include "engine/IEventEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "Win32Imports.h"
+
+namespace {
+
+/* the dialog and its controls */
+constexpr int32_t kDialog = 0x2D;
+constexpr int32_t kButtonCtrl = 0x5A4;
+constexpr int32_t kTextCtrlA = 0x5A5;
+constexpr int32_t kTextCtrlB = 0x58E;
+constexpr int32_t kTextCtrlC = 0x5A8;
+
+/* the fixed rows and their controls: text 0x58D and slider 0x59C; text 0x5A2 and slider 0x5A3 */
+constexpr uintptr_t kFixedRowA = 0x00794A94;
+constexpr uintptr_t kFixedRowB = 0x00794AA0;
+constexpr int32_t kFixedRowATextCtrl = 0x58D;
+constexpr int32_t kFixedRowASliderCtrl = 0x59C;
+constexpr int32_t kFixedRowBTextCtrl = 0x5A2;
+constexpr int32_t kFixedRowBSliderCtrl = 0x5A3;
+
+/* the three groups of rows: group k (k = 0..2) has rows at kRowBase + 12 k + the offsets below; the control pairs are eight bytes per group */
+constexpr uintptr_t kGroupRowFirst = 0x00794A28; /* row of the left column: the middle row minus 0x24 */
+constexpr uintptr_t kGroupRowMid = 0x00794A4C;   /* middle row */
+constexpr uintptr_t kGroupRowLast = 0x00794A70;  /* row of the right column: the middle row plus 0x24 */
+constexpr uintptr_t kRowStride = 0x0C;
+constexpr uintptr_t kGroupCount = 3;
+constexpr uintptr_t kPairStride = 0x08;
+constexpr uintptr_t kPairsFirst = 0x005FBE34;    /* text of the first row, slider = +4 */
+constexpr uintptr_t kPairsMid = 0x005FBE1C;      /* text of the middle row, slider = +4 */
+constexpr uintptr_t kPairsLast = 0x005FBE4C;     /* text of the last row, slider = +4 */
+
+/* the events of the pending flag: a CEvn_Logic of type 0x1CC, then a CEvn_Event of type 0x260 */
+constexpr unsigned kMessageLogicType = 0x1CC;
+constexpr unsigned kMessageEventType = 0x260;
+
+/* the format "%u%%" (0x660A48) and "%u" (0x62CC14) */
+const char *PercentFormat() { return reinterpret_cast<const char *>(0x00660A48); }
+const char *UnsignedFormat() { return reinterpret_cast<const char *>(0x0062CC14); }
+
+/* the pending flag (0xA094FF): sends the two messages before the button is disabled */
+uint8_t &PendingMessageFlag() { return GAME_VAR(uint8_t, 0x00A094FF); }
+/* the select flag (0xA09500): set by the percent rows, selects control 0x5A4 when set */
+uint8_t &RowSelectFlag() { return GAME_VAR(uint8_t, 0x00A09500); }
+
+/* a dword of the tables and of the counts */
+int32_t Dword(uintptr_t address) { return GAME_VAR(int32_t, address); }
+
+game::GuiPercentRow *Row(uintptr_t address) { return reinterpret_cast<game::GuiPercentRow *>(address); }
+
+/* the two messages sent when the pending flag is set */
+void SendPendingMessages()
+{
+    engine::CEvn_Logic logic(kMessageLogicType, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(logic);
+
+    engine::CEvn_Event event(kMessageEventType, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(event);
+}
+
+} /* namespace */
+
+/* 0x52D170 (cdecl, no arguments; ret 0): see GuiRefreshDialog2DPanel.hpp. The GUI engine is read again before each call, as the original
+   does. The caller (the panel dispatcher, and 0x561922) does not read eax. */
+void CC_CDECL S4R_RefreshDialog2DPanel(void)
+{
+    if (engine::IGuiEngine::Current() == nullptr)
+        return;
+
+    for (uintptr_t k = 0; k < kGroupCount; ++k) {
+        const uintptr_t pair = kPairStride * k;
+        S4R_RefreshPercentRow2D(Row(kGroupRowFirst + kRowStride * k), Dword(kPairsFirst + pair), Dword(kPairsFirst + pair + 4));
+        S4R_RefreshPercentRow2D(Row(kGroupRowMid + kRowStride * k), Dword(kPairsMid + pair), Dword(kPairsMid + pair + 4));
+        S4R_RefreshPercentRow2D(Row(kGroupRowLast + kRowStride * k), Dword(kPairsLast + pair), Dword(kPairsLast + pair + 4));
+    }
+
+    S4R_RefreshPercentRow2D(Row(kFixedRowA), kFixedRowATextCtrl, kFixedRowASliderCtrl);
+    S4R_RefreshPercentRow2D(Row(kFixedRowB), kFixedRowBTextCtrl, kFixedRowBSliderCtrl);
+
+    const game::GuiPercentRow *const rowB = Row(kFixedRowB);
+    if (rowB->part == 0 && rowB->rest == 0) {
+        if (PendingMessageFlag() != 0) {
+            SendPendingMessages();
+            PendingMessageFlag() = 0;
+        }
+        engine::IGuiEngine::Current()->EnableControl(kDialog, kButtonCtrl, false);
+        RowSelectFlag() = 0;
+    } else {
+        engine::IGuiEngine::Current()->EnableControl(kDialog, kButtonCtrl, true);
+    }
+
+    char buf[0x40];
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword(0x00794AAC)));
+    engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlA, buf);
+
+    winapi::user32::wsprintfA(buf, PercentFormat(), static_cast<uint32_t>(Dword(0x00794AB0)));
+    engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlB, buf);
+
+    winapi::user32::wsprintfA(buf, UnsignedFormat(), static_cast<uint32_t>(Dword(0x00794AB4)));
+    engine::IGuiEngine::Current()->SetText(kDialog, kTextCtrlC, buf);
+
+    if (RowSelectFlag() != 0) {
+        engine::IGuiEngine::Current()->SelectControl(kDialog, kButtonCtrl, true);
+        RowSelectFlag() = 0;
+    }
+}

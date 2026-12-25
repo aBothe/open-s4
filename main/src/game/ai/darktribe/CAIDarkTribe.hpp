@@ -239,5 +239,7 @@ bool CC_STDCALL S4R_CAIDarkTribe_NoObjectNear_5011E0(void *self, int32_t x, int3
 game::ai::darktribe::CAIDarkTribe *CC_STDCALL S4R_CAIDarkTribe_Create_501460(const uint32_t *key); /* 0x501460 (stdcall, ret 4; returns the object) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
+util::DwordVector *CC_THISCALL S4R_CAIDarkTribe_CellsConstruct_4FEAD0(util::DwordVector *self); /* 0x4FEAD0 (thiscall, no arguments; ret 0; returns self; CAIDarkTribeCells.cpp) */
+uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordsInsertN_501780(uint8_t *vec, uint8_t *pos, uint32_t count, const uint8_t *value); /* 0x501780 (thiscall, ret 0xC; CAIDarkTribeRecords.cpp) */
 
 #endif

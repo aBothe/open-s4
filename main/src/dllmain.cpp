@@ -571,6 +571,47 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/script/ScriptWaitDialogNatives.hpp"
+#include "game/roles/ReadFloatTokenThunk.hpp"
+#include "io/xml/XmlMisc.hpp"
+#include "io/xml/AttDefaultValue.hpp"
+#include "io/xml/EntityValue.hpp"
+#include "io/xml/ContentNode.hpp"
+#include "io/xml/ContentText.hpp"
+#include "game/GuiRefreshDialogCImage.hpp"
+#include "game/GuiRefreshGameClock.hpp"
+#include "game/GuiRefreshCameraWindow.hpp"
+#include "game/GuiRefreshDialog2DPanel.hpp"
+#include "game/GuiRefreshPanelReset.hpp"
+#include "game/GuiRefreshMenuMessage.hpp"
+#include "game/GuiRefreshDialog24Buttons.hpp"
+#include "game/states/lobby/LobbyPreviewRefresh.hpp"
+#include "game/TypeTokenCheck.hpp"
+#include "game/BuildingInfoOnce.hpp"
+#include "game/PointerCursorScan.hpp"
+#include "game/RangeConstants.hpp"
+#include "game/simulation/CSettlers_LoadRecords.hpp"
+#include "game/simulation/CopyRecord_46B4B0.hpp"
+#include "game/ai/darktribe/DarkTribeModeDispatch.hpp"
+#include "game/SlotGrid.hpp"
+#include "game/script/ScriptMiscNatives.hpp"
+#include "game/script/ScriptSettlerNatives.hpp"
+#include "game/script/ScriptAmountNatives.hpp"
+#include "game/simulation/EventSendTables.hpp"
+#include "game/script/StartResourceLoop.hpp"
+#include "game/TutorialFlagsInit.hpp"
+#include "game/CEffectsDrawInterp.hpp"
+#include "game/simulation/KindEntryUpdate.hpp"
+#include "game/BuildingInfoRowsReset.hpp"
+#include "game/NearbySiteSearch.hpp"
+#include "game/BuildingListsChunkRecords.hpp"
+#include "game/ConcatStrings.hpp"
+#include "game/script/ScriptSettlerAreaNatives.hpp"
+#include "game/script/ScriptSettlerKillNatives.hpp"
+#include "game/script/ScriptSettlerFerryNatives.hpp"
+#include "game/script/ScriptVehicleNatives.hpp"
+#include "game/script/ScriptDebugOlNatives.hpp"
+#include "game/net/SimpleNetPopFront.hpp"
 #include "game/GuiKindImages.hpp"
 #include "game/simulation/CMapObjectMgr_DebugDump.hpp"
 #include "io/xml/ElementContentModel.hpp"
@@ -7009,6 +7050,88 @@ static const hooks::Hook kHooks[] = {
     {0x00571A90, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_GuiKindImages_TypeText, "GuiKindImages::TypeText (0x571A90; cdecl; two arguments; ret 0)"},
     {0x00572190, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)S4R_GuiKindImages_MaterialImage, "GuiKindImages::MaterialImage (0x572190; cdecl; one argument; ret 0)"},
     {0x00571720, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_GuiKindImages_OwnerKindImage, "GuiKindImages::OwnerKindImage (0x571720; cdecl; two arguments; ret 0)"},
+    {0x00578F90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_ApplyLobbyRecord, "game::net::CGameHost::ApplyLobbyRecord (0x578F90; thiscall; ret 4)"},
+    {0x004849F0, {0x6A, 0xFF, 0x68, 0x99, 0x4A}, (void *)game::script::S4R_LuaOpenWaitDialog, "game::script::LuaOpenWaitDialog (Lua native; event 0x273 and countdown; 0x4849F0)"},
+    {0x00460200, {0x81, 0xEC, 0x00, 0x01, 0x00}, (void *)S4R_ReadFloatTokenOut, "game::roles::ReadFloatToken out-pointer thunk (0x460200)"},
+    {0x00442750, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_WordFill, "util::FillWords (0x442750; stdcall; ret 0xC)"},
+    {0x00591520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)io::xml::S4R_XmlElement_ConstructDefault, "io::xml::XmlElement::ConstructDefault (0x591520)"},
+    {0x00591580, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlElement_Construct, "io::xml::XmlElement::Construct (0x591580)"},
+    {0x005915C0, {0x6A, 0xFF, 0x68, 0x13, 0xFB}, (void *)io::xml::S4R_XmlElement_DestroyChildren, "io::xml::XmlElement::DestroyChildren (0x5915C0)"},
+    {0x005919B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)io::xml::S4R_XmlElement_FindChildNamed, "io::xml::XmlElement::FindChildNamed (0x5919B0)"},
+    {0x0058B910, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ElementContentModel_ReadElementDecl, "io::xml::ElementContentModel::ReadElementDecl (0x58B910)"},
+    {0x0058B490, {0x6A, 0xFF, 0x68, 0x00, 0xF4}, (void *)io::xml::S4R_XmlMisc_ReadMisc, "io::xml::XmlMisc::ReadMisc (0x58B490)"},
+    {0x0058C340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttDefaultValue_Read, "io::xml::AttDefaultValue::Read (0x58C340)"},
+    {0x0058C7B0, {0x6A, 0xFF, 0x68, 0x98, 0xF5}, (void *)io::xml::S4R_EntityValue_Read, "io::xml::EntityValue::Read (0x58C7B0)"},
+    {0x0058D140, {0x6A, 0xFF, 0x68, 0x68, 0xF6}, (void *)io::xml::S4R_ContentNode_ReadContentNode, "io::xml::ContentNode::ReadContentNode (0x58D140)"},
+    {0x0058D470, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_ContentText_ReadContentText, "io::xml::ContentText::ReadContentText (0x58D470)"},
+    {0x004E6500, {0x53, 0x8B, 0x1D, 0x7C, 0x20}, (void *)S4R_CAIMain_SelectPlayerRows_4E6500, "CAIMain::SelectPlayerRows (0x4E6500; cdecl; no arguments; ret 0)"},
+    {0x004E5390, {0x83, 0xEC, 0x28, 0x53, 0x56}, (void *)S4R_CGameSettings_SetupPlayers_4E5390, "CGameSettings::SetupPlayers (0x4E5390; cdecl; no arguments; ret 0)"},
+    {0x004FEAD0, {0x6A, 0xFF, 0x68, 0xD8, 0xA2}, (void *)S4R_CAIDarkTribe_CellsConstruct_4FEAD0, "CAIDarkTribe::CellVectorConstruct (0x4FEAD0; thiscall; no arguments; ret 0; returns this)"},
+    {0x00505F10, {0x56, 0x8B, 0xF1, 0x68, 0xA8}, (void *)S4R_CAIAgentNormalSector_Ctor_505F10, "CAIAgentNormalSector::Ctor (0x505F10; thiscall; no arguments; ret 0; returns this; name a guess)"},
+    {0x00501780, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CAIDarkTribe_RecordsInsertN_501780, "CAIDarkTribe records InsertN (0x501780; thiscall; pos count value; ret 0xC; 8-byte elements)"},
+    {0x00540B10, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialogCImage, "game GUI refresh dialog 0xC image (0x540B10; cdecl; ret 0; free function; guess owner)"},
+    {0x00542C40, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshGameClock, "game GUI refresh game clock (0x542C40; cdecl; ret 0; free function)"},
+    {0x0055F2E0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_SetupCameraWindow, "game GUI camera window setup (0x55F2E0; cdecl; ret 0; free function; guess owner)"},
+    {0x0052D170, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshDialog2DPanel, "game GUI refresh dialog 0x2D panel (0x52D170; cdecl; ret 0; free function; guess owner)"},
+    {0x00560960, {0x6A, 0xFF, 0x68, 0x62, 0xD9}, (void *)S4R_CGuiEventHandler_ResetPanelDialogs, "CGuiEventHandler::ResetPanelDialogs (0x560960; thiscall; ret 0)"},
+    {0x00562110, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_HandleMenuMessage, "CGuiEventHandler::HandleMenuMessage (0x562110; thiscall; ret 4)"},
+    {0x00564DD0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog24Buttons, "game GUI refresh dialog 0x24 buttons (0x564DD0; cdecl; ret 0; free function; guess owner)"},
+    {0x0057D0B0, {0xA1, 0xD4, 0x93, 0x7B, 0x00}, (void *)S4R_LobbyPreviewRefresh_57D0B0, "LobbyPreviewRefresh (0x57D0B0)"},
+    {0x00410590, {0x81, 0xF9, 0x30, 0x2B, 0xA3}, (void *)S4R_IsKnownTypeToken_410590, "TypeTokenCheck::IsKnownTypeToken (0x410590; fastcall; ret 0)"},
+    {0x00423870, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_ResolveTypeToken_423870, "TypeTokenCheck::ResolveTypeToken (0x423870; thiscall; ret 8)"},
+    {0x004238B0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_ResolveTypeToken_4238B0, "TypeTokenCheck::ResolveTypeToken (0x4238B0; thiscall; ret 8; same body as 0x423870)"},
+    {0x00420B10, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_LoadBuildingInfoOnce_420B10, "BuildingInfoOnce::Load (0x420B10; thiscall; ret 4)"},
+    {0x00410A70, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_ScanUntilPredicate_410A70, "PointerCursorScan::ScanUntilPredicate (0x410A70; thiscall; ret 0)"},
+    {0x00454900, {0xE9, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_StoreRangeConstants_454900, "RangeConstants::Store (0x454900; jmp to 0x454910; cdecl; ret 0)"},
+    {0x00457220, {0x83, 0xEC, 0x0C, 0x56, 0x33}, (void *)S4R_CSettlers_LoadRecords, "CSettlers::LoadRecords (0x457220; thiscall; ret 8)"},
+    {0x0046B4B0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CopyRecord_46B4B0, "record copy bytes 4-0x15 (0x46B4B0; thiscall; ret 4; owner guess)"},
+    {0x00581260, {0xA1, 0x14, 0x28, 0x7D, 0x00}, (void *)S4R_DarkTribeDispatchByMode_581260, "darktribe::DispatchByMode (0x581260; stdcall; ret 8)"},
+    {0x0057DEC0, {0x6A, 0xFF, 0x68, 0xCB, 0xE9}, (void *)S4R_SlotGrid_AppendColumn, "game::SlotGrid::AppendColumn (0x57DEC0 thiscall ret 0 owner guess)"},
+    {0x00462D50, {0x6A, 0xFF, 0x68, 0xA8, 0x3D}, (void *)S4R_CCart_FillStartingGarrison, "CCart::FillStartingGarrison (0x462D50)"},
+    {0x00481740, {0x83, 0xEC, 0x08, 0x33, 0xC9}, (void *)game::script::S4R_LuaFreeze, "Lua Freeze (0x481740)"},
+    {0x004817A0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaDb, "Lua db (0x4817A0)"},
+    {0x0047FAE0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaAddSettlers, "Lua AddSettlers (0x47FAE0)"},
+    {0x00480BB0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaAmount, "Lua Amount (0x480BB0)"},
+    {0x004B93A0, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_KindCountAt22C, "CStatistic::KindCountAt22C (0x4B93A0)"},
+    {0x004B4D50, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EventSendTables_4B4D50, "SendTableEvent (0x4B4D50)"},
+    {0x004B2800, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_StartResourceLoop_4B2800, "StartResourceLoop (0x4B2800)"},
+    {0x004BC700, {0x33, 0xC0, 0x57, 0xA3, 0x98}, (void *)S4R_TutorialFlagsInit_4BC700, "TutorialFlagsInit (0x4BC700)"},
+    {0x004A2A90, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_CEffects_Draw_Interp_4A2A90, "CEffects draw interp (0x4A2A90)"},
+    {0x004A5590, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_KindEntryUpdate_4A5590, "KindEntryUpdate (0x4A5590)"},
+    {0x00525890, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CWalking_ReadFromStream, "CWalking::ReadFromStream (0x525890)"},
+    {0x004C4850, {0x6A, 0xFF, 0x68, 0x0B, 0x76}, (void *)::game::states::game::CStateGame::Create, "CStateGame::Create (state factory 0x4C4850; cdecl; ret 0)"},
+    {0x004C6F10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_SetupGui, "CStateGame::SetupGui (0x4C6F10; thiscall; ret 4)"},
+    {0x00420970, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_ResetBuildingInfoRows_420970, "ResetBuildingInfoRows (0x420970; thiscall; ret 0; 415 footprint records)"},
+    {0x00424940, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)S4R_SearchNearbySites_424940, "CBuildingLists::SearchNearbySites (0x424940; thiscall; six args; ret 0x18)"},
+    {0x00426AD0, {0x83, 0xEC, 0x18, 0x56, 0x57}, (void *)S4R_CBuildingLists_LoadChunkRecords426AD0, "CBuildingLists::LoadChunkRecords (0x426AD0; thiscall; two args; ret 8)"},
+    {0x00583830, {0x6A, 0xFF, 0x68, 0xD8, 0xEC}, (void *)S4R_CGameType_Construct, "CGameType::Construct (0x583830)"},
+    {0x00581A40, {0x6A, 0xFF, 0x68, 0x69, 0xEB}, (void *)S4R_ConcatStrings_581A40, "ConcatStrings (0x581A40)"},
+    {0x00410B70, {0x6A, 0xFF, 0x68, 0x38, 0x1A}, (void *)S4R_CHive_ConstructPlaced, "CHive::ConstructPlaced (0x410B70)"},
+    {0x00410CF0, {0x6A, 0xFF, 0x68, 0x58, 0x1A}, (void *)S4R_CHive_ConstructForLoad, "CHive::ConstructForLoad (0x410CF0)"},
+    {0x004113B0, {0x6A, 0xFF, 0x68, 0x78, 0x1A}, (void *)S4R_CMushroom_ConstructPlaced, "CMushroom::ConstructPlaced (0x4113B0)"},
+    {0x00411570, {0x6A, 0xFF, 0x68, 0xB8, 0x1A}, (void *)S4R_CMushroom_ConstructForLoad, "CMushroom::ConstructForLoad (0x411570)"},
+    {0x00480210, {0x83, 0xEC, 0x2C, 0xA1, 0xA0}, (void *)game::script::S4R_LuaSetHealthInArea, "Lua SetHealthInArea (0x480210)"},
+    {0x00480480, {0x83, 0xEC, 0x28, 0xA1, 0xA0}, (void *)game::script::S4R_LuaAmountInArea, "Lua AmountInArea Settlers (0x480480)"},
+    {0x0047FDB0, {0x83, 0xEC, 0x24, 0xA1, 0xA0}, (void *)game::script::S4R_LuaKillSelectableSettlers, "Lua KillSelectableSettlers (0x47FDB0)"},
+    {0x0047FC10, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaAddSettlersToFerry, "Lua AddSettlersToFerry (0x47FC10)"},
+    {0x004808A0, {0x83, 0xEC, 0x14, 0xA1, 0xA0}, (void *)game::script::S4R_LuaAddVehicle, "Lua AddVehicle (0x4808A0)"},
+    {0x00480AB0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaAddWheelerToFerry, "Lua AddWheelerToFerry (0x480AB0)"},
+    {0x00480CD0, {0x83, 0xEC, 0x0C, 0xA1, 0xA0}, (void *)game::script::S4R_LuaVehicleAmountInArea, "Lua AmountInArea Vehicles (0x480CD0)"},
+    {0x00481280, {0x83, 0xEC, 0x24, 0xA1, 0xA0}, (void *)game::script::S4R_LuaKillVehicles, "Lua KillVehicles (0x481280)"},
+    {0x00481020, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)game::script::S4R_LuaGetFerryCargoInArea, "Lua GetFerryCargoInArea (0x481020)"},
+    {0x004819F0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaOl, "Lua ol (0x4819F0)"},
+    {0x004CF330, {0xA0, 0x73, 0x76, 0x7B, 0x00}, (void *)S4R_CStateLobbyGameSettings_OpenDialog, "CStateLobbyGameSettings::OpenDialog (0x4CF330)"},
+    {0x004D0E10, {0x53, 0x56, 0x57, 0x8B, 0x3D}, (void *)S4R_CGameSettings_RandomizeEntries, "game::CGameSettings::RandomizeEntries (0x4D0E10)"},
+    {0x0041E3C0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_SUShortVector_Free, "util::SUShortVector::Free (0x41E3C0; vector destructor)"},
+    {0x004A29E0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_Move, "CEffects::Draw Move (0x4A29E0; fastcall ret 4)"},
+    {0x004A2A40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_Animal, "CEffects::Draw Animal (0x4A2A40; fastcall ret 4)"},
+    {0x004A2B50, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_FlaggedImage, "CEffects::Draw FlaggedImage (0x4A2B50; fastcall ret 4)"},
+    {0x004A2C10, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEffects_Draw_Settler, "CEffects::Draw Settler (0x4A2C10; fastcall ret 4)"},
+    {0x004A2C70, {0x56, 0x57, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEffects_Draw_ArcTicks, "CEffects::Draw ArcTicks (0x4A2C70; fastcall ret 4)"},
+    {0x004A2BA0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_Arc, "CEffects::Draw Arc (0x4A2BA0; fastcall ret 4)"},
+    {0x004A2CD0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_ArcCopy, "CEffects::Draw ArcCopy (0x4A2CD0; fastcall ret 4)"},
+    {0x004A2D40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_Partnered, "CEffects::Draw Partnered (0x4A2D40; fastcall ret 4)"},
+    {0x00580650, {0x8B, 0x11, 0x8B, 0x02, 0x89}, (void *)S4R_SimpleNetPopFront, "SimpleNetPopFront (0x580650 list pop; owner guess CSimpleNet)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

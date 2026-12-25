@@ -60,6 +60,21 @@ uint32_t FillBytes(uint32_t dst, uint32_t count, uint32_t src)
     return out;
 }
 
+uint32_t FillWords(uint32_t dst, uint32_t count, uint32_t src)
+{
+    /* 0x442750: the word of src is stored count times (src is not advanced); count 0 returns 0 (the count register, as the
+       original); otherwise the cursor advances 2 per word and the result is dst + 2 * count. The null test is on the cursor. */
+    if (count == 0)
+        return 0;
+    uint32_t out = dst;
+    for (uint32_t i = count; i != 0; --i) {
+        if (out != 0) /* the word is read here each time, as the original (the source is read only for a non-null cursor) */
+            *reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(out)) = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(src));
+        out += 2;
+    }
+    return out;
+}
+
 }
 
 uint32_t CC_STDCALL S4R_ByteCopy(uint32_t first, uint32_t last, uint32_t dst)
@@ -86,6 +101,13 @@ uint16_t *CC_CDECL S4R_WordCopyUnchecked(uint16_t *first, uint16_t *last, uint16
 uint32_t CC_STDCALL S4R_ByteFill(uint32_t dst, uint32_t count, uint32_t src)
 {
     uint32_t r = util::FillBytes(dst, count, src);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
+    return r;
+}
+
+uint32_t CC_STDCALL S4R_WordFill(uint32_t dst, uint32_t count, uint32_t src)
+{
+    uint32_t r = util::FillWords(dst, count, src);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC here (no tail jump to the namespace function) */
     return r;
 }

@@ -40,7 +40,7 @@ public:
     int32_t waitDialog;        /* +0x4C: dialog 0x4A */
     uint8_t netGame;           /* +0x50: picks the menu dialog set and blocks several messages */
     uint8_t barBlinking;       /* +0x51: the bar dialog's button blinks */
-    uint8_t pad52;             /* +0x52: cleared by the destructor body (ResetFields); no reader is known */
+    uint8_t pad52;             /* +0x52: cleared by the destructor body (ResetFields); read by HandleMenuMessage (0x562110) and set by 0x55C970 */
 
     /* Vtable slot 0 at 0x55F860 (stdcall: this and the message are stack arguments, ecx is not read; ret 8). Returns al. */
     uint8_t HandleEvent(const engine::CEvn_Event &message);
@@ -54,6 +54,16 @@ public:
 
     /* 0x560940 (thiscall, no arguments; ret 0): when the slider dialog is open, selects control 0x25E of dialog 0 */
     void RefreshPanel();
+
+    /* 0x560960 (thiscall, no arguments; ret 0): sends the messages 0x1CC (CEvn_Logic) and 0x260, resets the radio group 0x25E of dialog 0 when
+       the slider dialog (+0x24) is open, closes the panel dialog (+0x1C) and dialog28 (+0x28) when open and sets them to -1. Defined in
+       game/GuiRefreshPanelReset.cpp. */
+    void ResetPanelDialogs();
+
+    /* 0x562110 (thiscall, one stack argument: the message; ret 4; returns bool): by the message's wParam, 0x1B selects controls 0x263 of
+       dialog 0 and 0x3A2 of dialog 8, 0x75 does the same with 0x3A3 unless netGame, 0x76 (unless pad52) sends 0x274 when the wait dialog
+       is open, else 0x273 and clears the flag through 0x55C970. Other values return false. Defined in game/GuiRefreshMenuMessage.cpp. */
+    uint8_t HandleMenuMessage(const engine::CEvn_Event &message);
 
     /* 0x55F810 (thiscall, no arguments; ret 0): the body of the destructor. Stores the vtable 0x602040 at +0, sets the dialog
      * ids and pad dwords to -1 (+0x1C..+0x4C), clears +0x18, +4, +5, +0x50, +0x51 and +0x52. Does not touch +8..+0x17. */

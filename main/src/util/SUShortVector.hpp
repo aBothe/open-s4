@@ -24,5 +24,8 @@ void CC_THISCALL S4R_SUShortVector_DestroyRange(util::SUShortVector *self, uint1
 uint16_t *CC_THISCALL S4R_SUShortVector_Insert(util::SUShortVector *self, uint16_t *pos, const uint16_t *value);
 /* 0x442810 (cdecl, two stack arguments: dest and src; plain ret; eax is dest): copies one word from src to dest unless dest is null */
 uint16_t *CC_CDECL S4R_SUShortVector_CopyWord(uint16_t *dest, const uint16_t *src);
+/* 0x41E3C0 (thiscall, no arguments; plain ret): the vector destructor of the 16-byte vectors (the eco sector ids): operator delete of
+   the block at first (+4, not checked for null, as the original), then first, last and end are null */
+void CC_THISCALL S4R_SUShortVector_Free(util::SUShortVector *self);
 
 #endif

@@ -17,9 +17,6 @@ uint8_t &OptionsBusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
 /* the busy flag of dialog 0x25 (0xA30CA8): set while its values are refreshed (not rebuilt) */
 uint8_t &SoundBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA8); }
 
-/* the global 0x7B874C (CGameSettings::ChosenAILevel, the name is a guess; GuiRefresh.cpp calls it the selected flag of dialog 0); here it picks the text of control 0x476 */
-int OptionsTextFlag() { return game::CGameSettings::ChosenAILevel(); }
-
 /* the busy flag of dialog 0x27 (0xA30CA4): set while the message level checkboxes are refreshed (not rebuilt) */
 uint8_t &MsgLevelBusyFlag() { return GAME_VAR(uint8_t, 0x00A30CA4); }
 
@@ -41,7 +38,8 @@ void CC_CDECL S4R_RefreshOptionsDialog26Values(void)
     gui->SelectControl(0x26, 0x47A, options->borderScroll != 0);
     gui->SelectControl(0x26, 0x47E, options->popupAllMsgs != 0);
     gui->SetSliderPosition(0x26, 0x47D, options->scrollStep);
-    const int textId = OptionsTextFlag() == 0 ? 0x379 : 0x37B;
+    /* the AI level (CGameSettings::ChosenAILevel, 0x7B874C) picks the text of control 0x476 */
+    const int textId = game::CGameSettings::ChosenAILevel() == 0 ? 0x379 : 0x37B;
     gui->SetText(0x26, 0x476, resources::CTextManager::Current()->GetText(textId));
     OptionsBusyFlag() = 0;
 }

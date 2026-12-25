@@ -101,6 +101,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/simulation/NearestObject.hpp"
 #include "game/CGroupMgr.hpp"
+#include "game/roles/GoalTable.hpp"
 
 using game::simulation::ObjectFlags;
 using game::tasks::CEntityEvent;
@@ -2406,4 +2407,80 @@ game::simulation::CCart *CC_THISCALL S4R_CCart_ConstructForLoad(game::simulation
     game::simulation::CCart *const result = self->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x462D50 (thiscall, no arguments; ret 0): see CCart.hpp. Called last by the constructor 0x45F860 when the creation id is 0x406.
+   The unwind actions of the original are not reproduced (its scope table was not decoded). The object-table entries and the settler
+   lookups are those of the rebuilt callees. */
+void game::simulation::CCart::FillStartingGarrison()
+{
+    /* the counter bytes take the low bytes of the two globals; the zeroing further down overwrites counterD2 and counterD3 */
+    counterD2 = static_cast<uint8_t>(CounterLimit());
+    counterD3 = static_cast<uint8_t>(CounterSumBase());
+    directDamageD4 = 1;
+
+    /* both lists are emptied: CopyDown with first as the destination and last as the source (the list is then empty) */
+    garrisonSlots.CopyDown(garrisonSlots.first, garrisonSlots.last);
+    garrisonPlans.CopyDown(garrisonPlans.first, garrisonPlans.last);
+
+    /* three plans, appended at the end: word0 = the level, word1 = the kind, word2 and word3 = the level again, word4 = 0 (the
+       listing writes the level to +0, +8 and +0xC of the 20-byte record) */
+    const uint32_t levelA = static_cast<uint32_t>(LevelA());
+    const uint32_t levelB = static_cast<uint32_t>(LevelB());
+    const uint32_t levelC = static_cast<uint32_t>(LevelC());
+    const auto insertPlan = [this](uint32_t level, uint32_t kind) {
+        const game::garrison::CGarrisonPlan plan{level, kind, level, level, 0};
+        garrisonPlans.InsertN(garrisonPlans.last, 1, &plan);
+    };
+    insertPlan(levelA, 7);
+    insertPlan(levelB, 0x20);
+    insertPlan(levelC, 0x12);
+
+    /* the limit and the plan count are the low byte of the three levels summed (8-bit adds in the original) */
+    const uint8_t levelSum = static_cast<uint8_t>(static_cast<uint8_t>(levelA) + static_cast<uint8_t>(levelB) +
+                                                  static_cast<uint8_t>(levelC));
+    limitD7 = levelSum;
+    planByteD6 = levelSum;
+
+    AddFlag(ObjectFlags::Bit16 | ObjectFlags::Bit17); /* the bits 0x30000 of the flags */
+    RegisterForLogicUpdate(1);
+    kindByte = 0x1B;
+
+    counterD0 = 0;
+    counterD1 = 0;
+    counterD2 = 0;
+    counterD3 = 0;
+
+    /* one settler per unit of the sum of the two counters (signed; none when the sum is not positive) */
+    const int32_t settlerTotal = static_cast<int32_t>(CounterLimit()) + static_cast<int32_t>(CounterSumBase());
+    for (int32_t i = 0; i < settlerTotal; ++i) {
+        const uint32_t owner = playerAndRace >> 4;
+        const uint32_t id = game::simulation::CSettlers::Instance().AddSettler(1, 1, owner, 0x2F, 0);
+        ObjectBase *const settler = game::simulation::CObjectList::Instance()[id];
+        if (settler == nullptr || settler->kind != ObjectKind::Settler)
+            break;
+
+        game::roles::GoalTable::SendOwnGoal(settler);
+        /* virtual slot 14 of the settler (vtable offset 0x38), no arguments */
+        using SettlerNoArgSlot = void(CC_THISCALL *)(void *);
+        void *const *const settlerVtable = static_cast<void *const *>(settler->vtbl);
+        reinterpret_cast<SettlerNoArgSlot>(settlerVtable[14])(settler);
+        settler->UnregisterFromLogicUpdate();
+        settler->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Selectable);
+
+        game::garrison::CGarrisonSlot slot{};
+        slot.word0 = 1;
+        slot.flag4 = 1;
+        slot.word8 = id;
+        slot.wordC = settler->type;
+        garrisonSlots.InsertN(garrisonSlots.last, 1, &slot);
+        ++counterD0;
+    }
+}
+
+/* 0x462D50 (thiscall, no arguments; ret 0): thunk to CCart::FillStartingGarrison */
+void CC_THISCALL S4R_CCart_FillStartingGarrison(game::simulation::CCart *self)
+{
+    self->FillStartingGarrison();
+    S4R_NO_TAIL_JUMP();
 }

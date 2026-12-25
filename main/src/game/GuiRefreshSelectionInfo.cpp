@@ -2,10 +2,11 @@
    GuiRefreshSelectionInfo.hpp). The globals 0x7944B0 .. 0x7944C0 are written by 0x439AB0 from the selected object (its type word at +0x0C,
    the nibble at +0x20, the bytes of its class at +0x1D and the helpers 0x4261D0, 0x4B72F0 and two virtual calls); the names here are
    guesses from what the refresh reads.
-   The original's stack holds one spare zero after the call to 0x5706B0 and after the call to 0x572190. The GUI engine's SetImages takes a
-   fourth int after the image: the spare zero is that argument, so the port passes zero. */
+   The images and the type text come from game::GuiKindImages. The GUI engine's SetImages takes a fourth int after the image: the
+   original's spare zero is that argument, so the port passes zero. */
 #include "s4.h"
 #include "game/GuiRefreshSelectionInfo.hpp"
+#include "game/GuiKindImages.hpp"
 #include "game/GuiStrings.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "Win32Imports.h"
@@ -53,24 +54,6 @@ uint32_t SelNumber() { return GAME_VAR(uint32_t, 0x007944C0); }
 /* the format "+%u" (read-only data; GuiRefreshDialogs.cpp uses the same string) */
 const char *PlusUnsignedFormat() { return reinterpret_cast<const char *>(0x00660A44); }
 
-/* 0x5706B0 (cdecl; the caller pops three): the image of the type for the race and the type; the original's third argument is zero */
-int32_t TypeImage(int32_t race, int32_t type)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t, int32_t, int32_t)>(0x005706B0u)(race, type, 0);
-}
-
-/* 0x571A90 (cdecl; the caller pops two): the text of the type, the race first as in the original */
-const char *TypeText(int32_t race, int32_t type)
-{
-    return reinterpret_cast<const char *(CC_CDECL *)(int32_t, int32_t)>(0x00571A90u)(race, type);
-}
-
-/* 0x572190 (cdecl; the caller pops one): the image of the row */
-int32_t RowImage(int32_t row)
-{
-    return reinterpret_cast<int32_t(CC_CDECL *)(int32_t)>(0x00572190u)(row);
-}
-
 /* the info table at 0x5FB9F8: 20-byte records; the dword at +0 is the tooltip text of the row, the dword at +4 the second text */
 int32_t RowTooltip(int32_t row)
 {
@@ -94,8 +77,8 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
 
     const int32_t race = SelRace();
     const int32_t type = SelType();
-    gui->SetImages(kDialog, kCtrlTypeImage, TypeImage(race, type), 0);
-    gui->SetText(kDialog, kCtrlTypeText, TypeText(race, type));
+    gui->SetImages(kDialog, kCtrlTypeImage, game::GuiKindImages::StatisticImage(race, type, 0), 0);
+    gui->SetText(kDialog, kCtrlTypeText, game::GuiKindImages::TypeText(race, type));
 
     char buf[kBufSize];
     winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(SelCount()));
@@ -115,7 +98,7 @@ void CC_CDECL S4R_RefreshSelectionInfo(void)
         const int32_t sign = SelRowSign();
         winapi::user32::wsprintfA(buf, game::GuiStrings::PercentU(), static_cast<uint32_t>(sign < 0 ? -sign : sign));
         gui->SetText(kDialog, kCtrlRowText, buf);
-        gui->SetImages(kDialog, kCtrlRowImage, RowImage(row), 0);
+        gui->SetImages(kDialog, kCtrlRowImage, game::GuiKindImages::MaterialImage(row), 0);
         gui->SetTooltipID(kDialog, kCtrlRowImage, RowTooltip(row), RowTooltip2(row));
         gui->SetControlVisibility(kDialog, kCtrlRowText, true);
         gui->SetControlVisibility(kDialog, kCtrlRowImage, true);

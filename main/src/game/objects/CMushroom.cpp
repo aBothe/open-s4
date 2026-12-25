@@ -2,7 +2,11 @@
  * game/objects/CMushroom.cpp - the class word (0x4114A0), the scalar deleting destructor (0x4114B0) and the destructor helper (0x411560)
  * of CMushroom (CMushroom.hpp).
  */
+#include "UnwindGuard.hpp"
 #include "s4.h"
+#include "game/persistence/EntityLoad.hpp"
+#include "util/CRandom.hpp"
+#include "game/states/CStateGame.hpp"
 #include "game/objects/CMushroom.hpp"
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
@@ -65,6 +69,79 @@ game::simulation::CMushroom *game::simulation::CMushroom::Construct(const uint8_
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_Construct(game::simulation::CMushroom *self, const uint8_t *record, int id, int x, int y)
 {
     return self->Construct(record, id, x, y);
+}
+
+/* 0x4113B0 (thiscall, five arguments: x, y, word0C, id, flag; ret 0x14; returns this): see CMushroom.hpp. The flag byte at +0x49 is the raw
+   argument; the base constructor gets 0 or 1 (setne). The frame count divides the random value: a zero count faults in the original too. */
+game::simulation::CMushroom *game::simulation::CMushroom::ConstructPlaced(int x, int y, int word0C, int id, int flag)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = MUSHROOM_VTBL;
+    deco->flag48 = 1;
+    deco->flag49 = static_cast<uint8_t>(flag);
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x4C) = 0;
+
+    const uint32_t job = S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type));
+    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
+    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    if (deco->flag49 == 0) {
+        RegisterForLogicUpdate(0x1F);
+        deco->byte24 = 0;
+    } else {
+        util::CRandom *rng = reinterpret_cast<util::CRandom *>(
+            reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+        const uint32_t seed = rng->Step();
+        deco->byte24 = static_cast<uint8_t>((seed >> 16) % deco->byte4A);
+        AddFlag(ObjectFlags::Bit25);
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+CC_THISCALL game::simulation::CMushroom *S4R_CMushroom_ConstructPlaced(game::simulation::CMushroom *self, int x, int y, int word0C, int id, int flag)
+{
+    game::simulation::CMushroom *result = self->ConstructPlaced(x, y, word0C, id, flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
+    return result;
+}
+
+/* 0x411570 (thiscall, one argument: the stream; ret 4; returns this): the load constructor, the mirror of CPlant::ConstructForLoad
+   (CPlant.cpp). The interface's load runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1;
+   else ThrowInvalidEntityVersion), the bool at +0x48, the shorts at +0x49 and +0x4A and the dword at +0x4C. */
+game::simulation::CMushroom *game::simulation::CMushroom::ConstructForLoad(msvc6::IStream &stream)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->InterfaceLoad(stream);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); });
+    vtbl = MUSHROOM_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::persistence::ThrowInvalidEntityVersion();
+    stream >> (bool *)(&deco->flag48);
+    short flag49 = 0;
+    stream >> (&flag49);
+    deco->flag49 = static_cast<uint8_t>(flag49);
+    short byte4A = 0;
+    stream >> (&byte4A);
+    deco->byte4A = static_cast<uint8_t>(byte4A);
+    int32_t word4C = 0;
+    stream >> (&word4C);
+    *reinterpret_cast<int32_t *>(&deco->word4C) = word4C; /* the original reads a dword here */
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ConstructForLoad(game::simulation::CMushroom *self, void *stream)
+{
+    game::simulation::CMushroom *result = self->ConstructForLoad(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 4 of this function */
+    return result;
 }
 
 /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
