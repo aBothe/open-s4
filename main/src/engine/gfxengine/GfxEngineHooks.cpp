@@ -15,6 +15,7 @@
 #include "engine/gfxengine/landscape/Draw.hpp"
 #include "engine/gfxengine/objectdraw/DrawShadow.hpp"
 #include "engine/gfxengine/objectdraw/HardwareShadow.hpp"
+#include "engine/gfxengine/objectdraw/HelperShadow.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
@@ -843,6 +844,9 @@ const GfxHook kGfxHooks[] = {
     {0x18C0A2C0, {0x53, 0x8B, 0x1D, 0x40, 0x65}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<4>, "ObjectDrawHardware4"},
     {0x18C0AB30, {0x53, 0x8B, 0x1D, 0x58, 0x67}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<5>, "ObjectDrawHardware5"},
     {0x18C09110, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<6>, "ObjectDrawHardware6"},
+    {0x18C0BCB0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::CachedPicture, "ObjectDrawCachedPicture"},
+    {0x18C0B5C0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::Blit, "ObjectDrawBlit"},
+    {0x18C0AC40, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::CacheEntry, "ObjectDrawCacheEntry"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
