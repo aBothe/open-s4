@@ -21,10 +21,10 @@ public:
     static uint32_t Step(int32_t *first, int32_t *second, int32_t value);
 
 private:
-    static int32_t &Count() { return GAME_VAR(int32_t, 0x18C386DC); }
-    static int32_t &State() { return GAME_VAR(int32_t, 0x18C386E0); }
-    static int32_t &CursorA() { return GAME_VAR(int32_t, 0x18C3B6C0); }
-    static int32_t &CursorB() { return GAME_VAR(int32_t, 0x18C3B6C4); }
+    static int32_t &Count() { static int32_t value = 1; return value; }     /* 0x18C386DC */
+    static int32_t &State() { static int32_t value = 3; return value; }     /* 0x18C386E0 */
+    static int32_t &CursorA() { static int32_t value = 0; return value; }   /* 0x18C3B6C0 */
+    static int32_t &CursorB() { static int32_t value = 0; return value; }   /* 0x18C3B6C4 */
 };
 
 /* hook entry of 0x18C027F0 (cdecl, 3 arguments) */

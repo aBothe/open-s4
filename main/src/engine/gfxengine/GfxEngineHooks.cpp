@@ -926,6 +926,10 @@ constexpr MovedRange kMovedState[] = {
     {0x18C3A740, 0x18C3AF3C}, /* the float(i) table of the software triangle (computed now) */
     {0x18CA1200, 0x18CB7DA0}, /* SoftwareTriangle's working memory and landscape::s_templateWord */
     {0x18CB7DF8, 0x18CB7E4C}, /* drawobjects::BlitScratch */
+    {0x18C386DC, 0x18C386E4}, /* CellRunWalker: count, state */
+    {0x18C386E8, 0x18C386EC}, /* MapViewGeometry::CameraMode */
+    {0x18C386F0, 0x18C38708}, /* GfxPresentState::MiniMapSource, RowRange::Fogging */
+    {0x18C3B6C0, 0x18C3B6C8}, /* CellRunWalker: cursors */
     {0x18CB8000, 0x18CB8078}, /* SoftwareTriangle: gradients, colour constants, texel steps */
     {0x18C66AC8, 0x18C6D14C}, /* MiniMap::Counts */
     {0x18C6D150, 0x18C737DC}, /* MiniMapRenderer: countdown and scan position */

@@ -12,7 +12,7 @@ struct GfxPresentState {
     /* the minimap's destination rectangle is MiniMapPlacement::ScreenRect(); the minimap is blitted too when
      * GfxFrameState::MiniMapOn() is nonzero (0x18C3906D) */
     /* the rectangle of the minimap surface; only its extent is used */
-    static RECT &MiniMapSource() { return GAME_VAR(RECT, 0x18C386F0); }
+    static RECT &MiniMapSource() { static RECT value = {0, 0, 240, 160}; return value; }   /* 0x18C386F0 */
     /* the DDBLTFX of the frame blits */
     static void *BltFx() { return (void *)0x18C66490; }
 };
