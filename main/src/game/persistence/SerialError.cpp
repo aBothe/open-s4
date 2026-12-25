@@ -10,13 +10,13 @@
 #include "game/persistence/SerialError.hpp"
 
 /* the message string in the game's data */
-#define SERIAL_ERROR_MESSAGE ((const char *)0x00626830)
+static inline const char * SerialErrorMessage() { return reinterpret_cast<const char *>(0x00626830); }
 
 namespace game::persistence {
 
 const char *SerialError::What()
 {
-    return SERIAL_ERROR_MESSAGE;
+    return SerialErrorMessage();
 }
 
 }

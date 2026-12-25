@@ -70,7 +70,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
      * built byte for byte as the inlined constructor does and keeps the original vtables. */
     CConfigManager *mgr = util::NewBytes<CConfigManager>(0x20);
     if (mgr) {
-        mgr->vtable = VTBL_ConfigManagerBase;
+        mgr->vtable = CConfigManager::BaseVtable();
         msvc6::Tree<ConfigMapNode> &map = mgr->sections;
         map.compare = 0; /* empty comparator / allocator objects */
         map.alloc   = 0;
@@ -108,7 +108,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
         mgr->list.alloc = 0;
         mgr->list.InitEmpty();
 
-        mgr->vtable = VTBL_ConfigManager;
+        mgr->vtable = CConfigManager::Vtable();
     }
     CConfigManager::Manager() = mgr;
     return CConfigManager::Manager();
@@ -364,7 +364,7 @@ void CC_THISCALL S4R_CConfigManager_Slot1(CConfigManager *self, const char *path
    The vtable is stored before the flags are tested, as in the original */
 CConfigManager *CConfigManager::ScalarDeleting(uint8_t flags)
 {
-    vtable = VTBL_ConfigManagerBase;
+    vtable = BaseVtable();
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -380,7 +380,7 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(CConfigManager *se
 /* 0x599CA0 (thiscall, no arguments; ret 0): the base-part store of VTBL_ConfigManagerBase */
 void CConfigManager::SetVtableOnly()
 {
-    StoreVtable(this, VTBL_ConfigManagerBase);
+    StoreVtable(this, BaseVtable());
 }
 
 void CC_THISCALL S4R_CConfigManager_SetVtableOnly(CConfigManager *self)

@@ -65,8 +65,8 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 
-#define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
-#define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
+static const char *TakeJobUnknownText() { return reinterpret_cast<const char *>(0x0062C068); } /* "ThiefRole - TakeJob unknown task" */
+static const char *LogicUpdateWrongText() { return reinterpret_cast<const char *>(0x0062C040); } /* "Thief role wrong task in LogicUpdate" */
 
 #define THIEF_STATE_MOVING    6      /* the walk back: set by the start and walk states of the logic step */
 
@@ -379,7 +379,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     }
 
     default:
-        S4R_Trace(TEXT_TAKEJOB_UNKNOWN);
+        S4R_Trace(TakeJobUnknownText());
         return;
     }
 }
@@ -441,7 +441,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     default:
-        S4R_Trace(TEXT_LOGICUPDATE_WRONG);
+        S4R_Trace(LogicUpdateWrongText());
         entity = carry40;
         return;
     }

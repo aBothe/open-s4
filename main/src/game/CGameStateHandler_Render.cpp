@@ -120,10 +120,10 @@ bool CC_CDECL S4R_InitGfxEngine()
 }
 
 /* the messages when nothing works (English and German, in the game's data) */
-#define kSwDirectX ((const char *)0x0065CF08) /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
-#define kSwError   ((const char *)0x0065CEA0) /* "Software 3D: Error initializing Graphic Interface! ..." */
-#define kHwDirectX ((const char *)0x0065CDB4) /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
-#define kHwError   ((const char *)0x0065CD4C) /* "Hardware 3D: Error initializing Graphic Interface! ..." */
+static const char *SwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CF08); } /* "Software 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *SwErrorMessage() { return reinterpret_cast<const char *>(0x0065CEA0); } /* "Software 3D: Error initializing Graphic Interface! ..." */
+static const char *HwDirectXMessage() { return reinterpret_cast<const char *>(0x0065CDB4); } /* "Hardware 3D: The Settlers IV needs at least DirectX7.0 ..." */
+static const char *HwErrorMessage() { return reinterpret_cast<const char *>(0x0065CD4C); } /* "Hardware 3D: Error initializing Graphic Interface! ..." */
 
 /* error codes 1..4 and 6 of InitEngine mean "DirectX missing" */
 static bool IsDirectXError(int e) { return e > 0 && (e <= 4 || e == 6); }
@@ -209,8 +209,8 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
             msvc6::MsvcString text;
             text.InitEmpty();
             S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", swError, hwError);
-            const char *sw = IsDirectXError(swError) ? kSwDirectX : kSwError;
-            const char *hw = IsDirectXError(hwError) ? kHwDirectX : kHwError;
+            const char *sw = IsDirectXError(swError) ? SwDirectXMessage() : SwErrorMessage();
+            const char *hw = IsDirectXError(hwError) ? HwDirectXMessage() : HwErrorMessage();
             msvcp_string_append(&text, sw, (unsigned)strlen(sw));
             msvcp_string_append(&text, "\n\n", 2);
             msvcp_string_append(&text, hw, (unsigned)strlen(hw));

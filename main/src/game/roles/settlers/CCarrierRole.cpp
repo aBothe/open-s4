@@ -17,6 +17,7 @@
 #include "game/simulation/CPileManager.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CellOffsetTable.hpp"
 #include "game/simulation/CPileManager.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -52,8 +53,6 @@ using game::simulation::ObjectFlags;
 #define CARRIER_GOAL_WORD_BASE 0x9A
 
 using game::simulation::CObjectList;
-
-#define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */
 
 /* the task of a carry: vtable 0x5C2524 (guess: CEntityTask), type 0x11, sub-type 0xD (the pile search) or 0 (the object) */
 #define CARRIER_TASK_VTABLE  ((void *)0x005C2524)
@@ -246,8 +245,8 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     int count = (int)CCarrierRole::SearchCount();
     int size = game::map::Landscape::Get().Size();
     for (int i = 0; i <= count; ++i) {
-        int dx = (int8_t)*(uint8_t *)(CARRIER_SEARCH_TABLE - 1 + 4 * i);
-        int dy = (int8_t)*(uint8_t *)(CARRIER_SEARCH_TABLE + 4 * i);
+        int dx = CellOffsetTable::Steps()[4 * i - 1]; /* (dx, dy) pairs, 4 bytes per step */
+        int dy = CellOffsetTable::Steps()[4 * i];
         int cx = x0 + dx;
         int cy = y0 + dy;
         if ((unsigned)cx >= (unsigned)size || (unsigned)cy >= (unsigned)size)

@@ -88,8 +88,8 @@ namespace {
 #define AI_SHAMAN_CELL_WIDTH     (static_cast<int32_t>(game::map::CellStride()))
 /* the team table (a dword per kind), the key table (dword, index = rem + 4 * kind), the count table (dword per kind), the limit
    of the loop (a dword) and the object's score helper (thiscall on the object at +0x58, returns 7, 0x14 or other) */
-#define AI_SHAMAN_KEY_TABLE    ((const uint32_t *)0x0065FDD8)
-#define AI_SHAMAN_COUNT_TABLE  ((const uint32_t *)0x0065FE18)
+static inline const uint32_t * AiShamanKeyTable() { return reinterpret_cast<const uint32_t *>(0x0065FDD8); }
+static inline const uint32_t * AiShamanCountTable() { return reinterpret_cast<const uint32_t *>(0x0065FE18); }
 #define AI_SHAMAN_LIMIT        (game::PlayerTeams::HighestPlayer())
 /* the constants of slot 0: the player's building list kind of FirstObject, the object flag and the scores that pick a sub-kind,
    the generator threshold for sub-kind 3, and the kinds of the vtable searches (slot 2 for 7 and 0x14, slot 3 for 0x19) */
@@ -326,7 +326,7 @@ uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
    state's generator (+0x4C). Returns true as soon as a scan has a best score above 0; (x, y) is then the scan's position. */
 bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32_t &x, int32_t &y)
 {
-    uint32_t count = AI_SHAMAN_COUNT_TABLE[sel];
+    uint32_t count = AiShamanCountTable()[sel];
     util::CRandom *stateRng = reinterpret_cast<util::CRandom *>(
         reinterpret_cast<uint8_t *>(game::states::game::CStateGame::Current()) + 0x4C);
     int32_t cnt = static_cast<int32_t>(count);
@@ -340,12 +340,12 @@ bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32
             continue;
         for (int32_t i = 0; i < cnt - 1; ++i) {
             int32_t rem = (r + i) % cnt;
-            ScanChain(static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
+            ScanChain(static_cast<uint32_t>(step), AiShamanKeyTable()[rem + 4 * sel], &x, &y, &best, anyCell);
         }
         if (best > 0)
             return true;
         int32_t rem = (r + cnt - 1) % cnt;
-        ScanChain(static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
+        ScanChain(static_cast<uint32_t>(step), AiShamanKeyTable()[rem + 4 * sel], &x, &y, &best, anyCell);
         if (best > 0)
             return true;
     }

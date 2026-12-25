@@ -51,8 +51,8 @@ static_assert(offsetof(CGameHost, ownedPtr98) == 0x98, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBHead) == 0x110, "CGameHost layout");
 static_assert(offsetof(CGameHost, listBCount) == 0x114, "CGameHost layout");
 /* the vtable of CGameHost (RTTI CGameHost) and the vtable the base class's part leaves behind at the end of the destructor body */
-#define VTBL_CGameHost     ((const void *)0x00603F64)
-#define VTBL_CGameHostBase ((const void *)0x005D7608)
+static const void *CGameHostVtable() { return reinterpret_cast<const void *>(0x00603F64); }
+static const void *CGameHostBaseVtable() { return reinterpret_cast<const void *>(0x005D7608); }
 
 /* the network engine's functions through its vtable (INetworkEngine; the slot numbers are the original's) */
 #define NET_SEND(eng, addr, id, buf, size) static_cast<game::net::CSimpleNet *>(eng)->CallSendPacket(addr, id, buf, size, 1, 1)
@@ -570,7 +570,7 @@ void CC_THISCALL S4R_CGameHost_ExpireListB(CGameHost *self)
  * is deleted); last the base's part: the handler table (+4) is deleted and the vtable becomes 0x5D7608. */
 void CGameHost::DestructBody()
 {
-    vptr = VTBL_CGameHost;
+    vptr = CGameHostVtable();
     if (stacks) {
         stacks->CallScalarDeleting(1);
         stacks = NULL;
@@ -628,7 +628,7 @@ void CGameHost::DestructBody()
     listBCount = 0;
     /* the base's part: the handler table is deleted (not cleared) and the vtable of the base is stored */
     OPERATOR_DELETE(handlerTable);
-    vptr = VTBL_CGameHostBase;
+    vptr = CGameHostBaseVtable();
 }
 
 /* 0x574270 (vtable slot 0; thiscall, one stack argument; ret 4; returns this): the deleting destructor */

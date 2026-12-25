@@ -29,7 +29,7 @@ using game::ai::darktribe::CAIAgentDarkTribeAttack;
 namespace game::ai::darktribe {
 
 #define AI_VTABLE_DARKTRIBEATTACK ((const void *)0x005F58A4)
-#define AI_DARKTRIBEATTACK_NAME   ((const char *)0x0065E2C8)   /* 'dark attack' */
+static const char *DarkTribeAttackName() { return reinterpret_cast<const char *>(0x0065E2C8); } /* 'dark attack' */
 
 /* the tags of the attack part, after the base's part (the original's values; Load expects them in this order) */
 #define AI_DT_ATTACK_TAG_BEGIN  0xA59F1000u   /* before the version (1 or 2) */
@@ -44,7 +44,7 @@ namespace game::ai::darktribe {
    order of the two stores is not observable) and runs Init. */
 CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::Ctor()
 {
-    S4R_CAIAgent_Ctor(this, AI_DARKTRIBEATTACK_NAME);
+    S4R_CAIAgent_Ctor(this, DarkTribeAttackName());
     this->vtable = AI_VTABLE_DARKTRIBEATTACK;
     this->owner = nullptr;
     Init();

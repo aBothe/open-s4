@@ -48,15 +48,15 @@ using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 
-#define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
-#define TEXT_GATHER_SENT     ((const char *)0x00629ED4)  /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
-#define TEXT_UPDATE_UNKNOWN_TASK ((const char *)0x00629E90)  /* "HunterJob - Update unknown task" (ReduceFrame) */
-#define TEXT_TAKEJOB_UNKNOWN_TASK ((const char *)0x00629EB0)  /* "HunterJob - TakeJob unknown task" (LogicStep) */
-#define TEXT_OUT_OF_SECTOR   ((const char *)0x00629E50)  /* "HunterRole: Animal went out of our economy sector. Going home!" */
-#define TEXT_TOOK_ANIMAL     ((const char *)0x00629E24)  /* "HunterRole: Hunter %d took animal entity %d" */
-#define TEXT_MISSED_ANIMAL   ((const char *)0x00629DF0)  /* "HunterRole: Hunter %d missed animal %d. Going home!" */
-#define TEXT_KILLED_ANIMAL   ((const char *)0x00629DB8)  /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
-#define TEXT_NO_CHASE_TARGET ((const char *)0x00629D64)  /* "No more animal in chasing mode! This may not happen! ..." (HasChaseTarget) */
+static inline const char * TextUnknownEvent() { return reinterpret_cast<const char *>(0x00629F0C); } /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
+static inline const char * TextGatherSent() { return reinterpret_cast<const char *>(0x00629ED4); } /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
+static inline const char * TextUpdateUnknownTask() { return reinterpret_cast<const char *>(0x00629E90); } /* "HunterJob - Update unknown task" (ReduceFrame) */
+static inline const char * TextTakejobUnknownTask() { return reinterpret_cast<const char *>(0x00629EB0); } /* "HunterJob - TakeJob unknown task" (LogicStep) */
+static inline const char * TextOutOfSector() { return reinterpret_cast<const char *>(0x00629E50); } /* "HunterRole: Animal went out of our economy sector. Going home!" */
+static inline const char * TextTookAnimal() { return reinterpret_cast<const char *>(0x00629E24); } /* "HunterRole: Hunter %d took animal entity %d" */
+static inline const char * TextMissedAnimal() { return reinterpret_cast<const char *>(0x00629DF0); } /* "HunterRole: Hunter %d missed animal %d. Going home!" */
+static inline const char * TextKilledAnimal() { return reinterpret_cast<const char *>(0x00629DB8); } /* "HunterRole: Hunter %d killed animal %d. Harvesting..." */
+static inline const char * TextNoChaseTarget() { return reinterpret_cast<const char *>(0x00629D64); } /* "No more animal in chasing mode! This may not happen! ..." (HasChaseTarget) */
 
 namespace game {
 namespace roles {
@@ -93,7 +93,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         if (!CheckGoal(settler))
             return;
         SetTask((int)ev->entity);
-        S4R_Trace(TEXT_GATHER_SENT, (int)settler->id, (int)ev->entity);
+        S4R_Trace(TextGatherSent(), (int)settler->id, (int)ev->entity);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 2));
         return;
     }
@@ -108,7 +108,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     if (!CheckGoal(settler))
         return;
     if (settler->HasNoFlag(ObjectFlags::EventHandled)) {
-        S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
+        S4R_Trace(TextUnknownEvent(), ev->type);
         settler->RegisterForLogicUpdate(1);
     }
 }
@@ -212,7 +212,7 @@ void game::roles::settlers::CHunterRole::ReduceFrame(game::simulation::MovingEnt
         else
             settler->frame = 0;
     } else {
-        S4R_Trace(TEXT_UPDATE_UNKNOWN_TASK);
+        S4R_Trace(TextUpdateUnknownTask());
     }
 }
 
@@ -354,7 +354,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
             }
             const int settlerPos = static_cast<int>(settler->pos);
             if (!SameSector(settlerPos, target)) {
-                S4R_Trace(TEXT_OUT_OF_SECTOR);
+                S4R_Trace(TextOutOfSector());
                 ReleaseTarget(settler);
                 return;
             }
@@ -389,7 +389,7 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         obj->CallNoOp4(1);
         obj = CObjectList::Instance()[taskObjectId];
         obj->flags = obj->flags & ~ObjectFlags::Visible;
-        S4R_Trace(TEXT_TOOK_ANIMAL, (int)settler->id, (int)taskObjectId);
+        S4R_Trace(TextTookAnimal(), (int)settler->id, (int)taskObjectId);
         taskObjectId = 0;
         ReleaseStep(settler);
         return;
@@ -421,11 +421,11 @@ void game::roles::settlers::CHunterRole::WorkStep(game::simulation::ObjectBase *
         }
         obj->CallSubHealth(1);
         if (obj->HasNoFlag(game::simulation::ObjectFlags::UnderConstruction | game::simulation::ObjectFlags::Bit25)) {
-            S4R_Trace(TEXT_KILLED_ANIMAL, (int)settler->id, (int)obj->id);
+            S4R_Trace(TextKilledAnimal(), (int)settler->id, (int)obj->id);
             Harvest(settler);
             return;
         }
-        S4R_Trace(TEXT_MISSED_ANIMAL, (int)settler->id, (int)obj->id);
+        S4R_Trace(TextMissedAnimal(), (int)settler->id, (int)obj->id);
         SetTask(0);
         ReleaseTarget(settler);
         return;
@@ -442,7 +442,7 @@ bool game::roles::settlers::CHunterRole::HasChaseTarget(game::simulation::Object
         return false;
     game::simulation::ObjectBase *chased = game::simulation::CObjectList::Instance()[taskObjectId];
     if (chased == nullptr) {
-        S4R_Trace(TEXT_NO_CHASE_TARGET);
+        S4R_Trace(TextNoChaseTarget());
         SetTask(0);
         ReleaseTarget(settler);
         return false;
@@ -599,7 +599,7 @@ void game::roles::settlers::CHunterRole::LogicStep(game::simulation::ObjectBase 
         return;
     }
     default: /* the other states, and the states outside the table (0x450222) */
-        S4R_Trace(TEXT_TAKEJOB_UNKNOWN_TASK);
+        S4R_Trace(TextTakejobUnknownTask());
         return;
     }
 }

@@ -3,15 +3,15 @@
 
 namespace config {
 
-/* The VTBL_ of the class (0x604E5C): stored by the destructor before the string is released. */
-#define VTBL_ConfigVarString ((const void *)0x00604E5C)
+/* The vtable of the class (0x604E5C): stored by the destructor before the string is released. */
+static const void *ConfigVarStringVtable() { return reinterpret_cast<const void *>(0x00604E5C); }
 
 /* 0x599B40: stores this class's vtable, releases the std::string at +8 (the release of 0x594380 / ReleaseShared: the
  * reference count byte before the buffer, or the buffer itself is freed), then runs the base destructor body, which stores
  * the CConfigVar vtable. The original order is kept. */
 void CConfigVarString::DestructBody()
 {
-    m_vptr = VTBL_ConfigVarString;
+    m_vptr = ConfigVarStringVtable();
     m_text.ReleaseShared();
     CConfigVar::DtorBody();
 }

@@ -501,7 +501,6 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 /* the map visibility object at 0x66063C: its slot 8 tests a cell (x low word, y high word); not rebuilt */
 /* the sound manager (0xA32A20), the same object as IBuildingRole's sound */
 /* the walk table: 8-byte records at 0x732F80 (see ISettlerRole::WalkRecord) */
-#define ROLE_WALK_TABLE      ((game::roles::ISettlerRole::WalkRecord *)(uintptr_t)0x00732F80)
 /* 0x479FF0 (thiscall, the entity, one argument; ret 4): the entity's move/speed (MovingEntity, not rebuilt) */
 
 /* the case of each state (state - 1) of WalkStep: the byte table at 0x458EF4 */
@@ -518,7 +517,7 @@ static const uint8_t kWalkStateCase[31] = {
    writes the dword, then the byte at +5 and the byte at +4; the copy is the same. Only WalkStep calls it. */
 void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
 {
-    const WalkRecord *entry = &ROLE_WALK_TABLE[index];
+    const WalkRecord *entry = &WalkTable()[index];
     out->value = entry->value;
     out->flag = entry->flag;
     out->kind = entry->kind;

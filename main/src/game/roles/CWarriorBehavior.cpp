@@ -29,7 +29,7 @@
 using game::simulation::SettlerKind;
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
-#define WARRIOR_RECORD_TABLE    0x00778A68
+static inline uintptr_t WarriorRecordTable() { return 0x00778A68; }
 #define WARRIOR_RECORD_SIZE     100
 /* the vtable of the mixin itself (RTTI CWarriorBehavior) */
 #define WARRIOR_BEHAVIOR_VTABLE 0x005CC704
@@ -60,7 +60,7 @@ CWarriorBehavior *CWarriorBehavior::Construct()
     target = 0;
     flags = 0;
     searchTick = 0;
-    record = reinterpret_cast<uint8_t *>(WARRIOR_RECORD_TABLE);
+    record = reinterpret_cast<uint8_t *>(WarriorRecordTable());
     vtable = reinterpret_cast<void *>(WARRIOR_BEHAVIOR_VTABLE);
     return this;
 }
@@ -91,7 +91,7 @@ void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsig
         }
     }
 
-    record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(WARRIOR_RECORD_TABLE)) + state * WARRIOR_RECORD_SIZE;
+    record = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(WarriorRecordTable())) + state * WARRIOR_RECORD_SIZE;
     this->target = (flags & 0x700000) ? target : -1;
 
     uint32_t combined = (obj->Player()) | (flags & 0xFFFFFFF0u);
@@ -385,7 +385,7 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
                 const int dy = (static_cast<int32_t>(ownPos) >> 16) - (static_cast<int32_t>(followedPos) >> 16);
                 const int distance = game::map::HexDistance(dx, dy);
                 /* the record of the followed object's class nibble, used as a state index */
-                const Record *const followedRec = reinterpret_cast<const Record *>(static_cast<uintptr_t>(WARRIOR_RECORD_TABLE))
+                const Record *const followedRec = reinterpret_cast<const Record *>(static_cast<uintptr_t>(WarriorRecordTable()))
                                                   + (entryFlags & 0xFu);
                 if (distance > followedRec->range18 + rec()->range18 + 1) {
                     reinterpret_cast<game::simulation::CCatapultMixin *>(this)->SendWalkerToTarget(

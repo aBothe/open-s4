@@ -73,8 +73,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_SQUADS_RECORD_STRIDE  0x17C
 #define AI_SQUADS_TEAM_MEMBERS   0x008078B0                      /* the members of a team: zero-terminated, stride 0x20 */
 #define AI_SQUADS_MEMBER_STRIDE  0x58
-#define AI_SQUADS_PLAYER_RECORD  0x007D89B0                      /* the player's 0x58-byte record (+4 and +8 are the draw's factors) */
-#define AI_SQUADS_PLAYER_STRIDE  0x58
 
 
 /* a field of an object at a byte offset (for the objects that have no type here) */
@@ -84,10 +82,10 @@ static T &SquadsField(void *base, uint32_t offset)
     return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
 }
 
-/* the player's record word at +off (the 0x58-byte records at 0x7D89B0 indexed by the player) */
+/* the player's record word at +off (the 0x58-byte kind records at AI_KIND_RECORD_TABLE indexed by the player; AIConstants.hpp) */
 static int32_t PlayerRecordWord(uint32_t player, uint32_t off)
 {
-    return *reinterpret_cast<int32_t *>(AI_SQUADS_PLAYER_RECORD + AI_SQUADS_PLAYER_STRIDE * player + off);
+    return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(AI_KIND_RECORD_TABLE) + AI_KIND_RECORD_STRIDE * player + off);
 }
 
 namespace game::ai::agents {

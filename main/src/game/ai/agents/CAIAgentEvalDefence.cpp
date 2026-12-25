@@ -22,7 +22,7 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvalDefence;
 
 #define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)0x005F5D40)
-#define AI_EVALDEF_NAME               ((const char *)0x0065E93C)   /* 'defence evaluation' */
+static inline const char * AiEvaldefName() { return reinterpret_cast<const char *>(0x0065E93C); } /* 'defence evaluation' */
 
 /* the tags of the defence part, after the base's part (the original's values) */
 #define AI_EVALDEF_TAG_BEGIN   0xA59F5000u   /* before the one-value index */
@@ -35,7 +35,7 @@ namespace game::ai::agents {
    one stores its own vtable after it (the original's order). The owner and the value start at zero. */
 CAIAgentEvalDefence *CAIAgentEvalDefence::Ctor()
 {
-    S4R_CAIAgent_Ctor(this, AI_EVALDEF_NAME);
+    S4R_CAIAgent_Ctor(this, AiEvaldefName());
     this->vtable = AI_VTABLE_CAIAGENTEVALDEFENCE;
     this->owner = nullptr;
     this->value = 0;

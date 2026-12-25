@@ -36,7 +36,8 @@
 using game::simulation::CObjectList;
 
 /* the trace of the logic step's default branch (0x629F98) */
-#define MUSHROOM_TEXT_TAKEJOB_UNKNOWN ((const char *)0x00629F98)
+static inline const char * MushroomTextTakejobUnknown() { return reinterpret_cast<const char *>(0x00629F98); }
+static inline const char * TextMushroomUpdateUnknown() { return reinterpret_cast<const char *>(0x00629F6C); }
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
@@ -45,7 +46,6 @@ using game::simulation::CObjectList;
 /* the settler's slot 26 is MovingEntity::ClearEvents (0x471340, DIRECT in the IMovingEntity family): the release calls it through CallClearEvents */
 
 /* the trace of the update's default branch (0x629F6C) */
-#define TEXT_MUSHROOM_UPDATE_UNKNOWN ((const char *)0x00629F6C)
 
 namespace game {
 namespace roles {
@@ -173,7 +173,7 @@ void CMushroomFarmerRole::Update(game::simulation::ObjectBase *settler)
         return;
     }
     default:
-        S4R_Trace(TEXT_MUSHROOM_UPDATE_UNKNOWN);
+        S4R_Trace(TextMushroomUpdateUnknown());
         return;
     }
 }
@@ -355,7 +355,7 @@ void game::roles::settlers::CMushroomFarmerRole::LogicStep(game::simulation::Obj
         settler->RegisterForLogicUpdate(static_cast<uint8_t>(frames));
         return;
     default:
-        S4R_Trace(MUSHROOM_TEXT_TAKEJOB_UNKNOWN);
+        S4R_Trace(MushroomTextTakejobUnknown());
         return;
     }
 }

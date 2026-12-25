@@ -27,7 +27,7 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
 
 #define AI_VTABLE_CAIAGENTATTACK ((const void *)0x005F5A94)
-#define AI_ATTACK_NAME           ((const char *)0x0065E560)   /* 'attack' */
+static const char *AttackName() { return reinterpret_cast<const char *>(0x0065E560); } /* 'attack' */
 
 /* the tags of the attack part, after the base's part (the original's values) */
 #define AI_ATTACK_TAG_BEGIN  0xA59F4000u   /* before the one-value index (the state) */
@@ -40,7 +40,7 @@ namespace game::ai::agents {
    vtable next (the vptr rule), then the owner and the start values. */
 CAIAgentAttack *CAIAgentAttack::Ctor()
 {
-    S4R_CAIAgent_Ctor(this, AI_ATTACK_NAME);
+    S4R_CAIAgent_Ctor(this, AttackName());
     this->vtable = AI_VTABLE_CAIAGENTATTACK;
     this->owner = nullptr;
     Init();

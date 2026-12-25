@@ -61,7 +61,7 @@ typedef void *(CC_THISCALL *SaveDataProc)(void *);
 /* the map checksum (an object of the original, slot 0) */
 #define MapChecksum(a, b, c, d, e) \
     ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(CGameSettings::MapChecksumObject(), 0))(CGameSettings::MapChecksumObject(), a, b, c, d, e)
-#define GAMETYPE_AENEAS_W         ((const wchar_t *)0x0065D4E4) /* L"Aeneas" */
+static inline const wchar_t * GametypeAeneasW() { return reinterpret_cast<const wchar_t *>(0x0065D4E4); } /* L"Aeneas" */
 /* texts of the briefing of a loaded savegame (cleared) */
 
 /* ------------------------------------------------------------------------ */
@@ -323,7 +323,7 @@ void CGameSettings::ApplyMapCheckResult(int human)
             m_playerType[1] = 1;
         }
     } else if (result == 2) {
-        m_playerName[1].Assign(GAMETYPE_AENEAS_W);
+        m_playerName[1].Assign(GametypeAeneasW());
     }
 }
 

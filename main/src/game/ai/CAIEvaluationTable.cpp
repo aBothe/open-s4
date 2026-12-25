@@ -12,19 +12,22 @@
 #include "game/ai/AILog.hpp"
 #include "game/PlayerTeams.hpp"
 
-#define AI_EVAL_TICK_FORMAT ((const char *)0x0065ED70)  /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
-#define AI_EVAL_GOODS_FORMAT ((const char *)0x0065EE2C)  /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
-#define AI_EVAL_MILUNITS_FORMAT ((const char *)0x0065EE60)  /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
-#define AI_EVAL_MILBUILDINGS_FORMAT ((const char *)0x0065EFD0)  /* 'CAIPlayerEvaluation(MilBuildings): Player %i: %i %i' */
-#define AI_EVAL_SETTLER_FORMAT ((const char *)0x0065EFA4)  /* 'SettlerEvals %i, Eval type %i number: %i' */
-#define AI_EVAL_SETTLEREX_FORMAT ((const char *)0x0065EF78)  /* 'SettlerEvalsEx %i, Eval type %i number: %i' */
-#define AI_EVAL_FIGHTER_FORMAT ((const char *)0x0065EF44)  /* 'FighterNumber %i, FighterValue %i, LeaderValue %i.' */
-#define AI_EVAL_OFFERED_FORMAT ((const char *)0x0065EEFC)  /* 'OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i.' */
-#define AI_EVAL_SPECIALISTS_FORMAT ((const char *)0x0065EEC0)  /* 'SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i' */
-#define AI_EVAL_FIGHTEREX_FORMAT ((const char *)0x0065EE98)  /* 'FighterNumberEx %i, FighterValueEx %i' */
-#define AI_EVAL_STRIDE_67 67  /* the player stride of the kind table at 0x72D744 */
-
 namespace {
+
+/* the trace formats of the evaluation, in the game's string table */
+const char *EvalTickFormat() { return reinterpret_cast<const char *>(0x0065ED70); } /* '==> Evaluation: AI_tick %u, seed 0x%08x, counter %u' */
+const char *EvalGoodsFormat() { return reinterpret_cast<const char *>(0x0065EE2C); } /* 'CAIPlayerEvaluation(Goods): Player %i: %i %i %i %i' */
+const char *EvalMilUnitsFormat() { return reinterpret_cast<const char *>(0x0065EE60); } /* 'CAIPlayerEvaluation(MilUnits): Player %i: %i %i %i %i' */
+const char *EvalMilBuildingsFormat() { return reinterpret_cast<const char *>(0x0065EFD0); } /* 'CAIPlayerEvaluation(MilBuildings): Player %i: %i %i' */
+const char *EvalSettlerFormat() { return reinterpret_cast<const char *>(0x0065EFA4); } /* 'SettlerEvals %i, Eval type %i number: %i' */
+const char *EvalSettlerExFormat() { return reinterpret_cast<const char *>(0x0065EF78); } /* 'SettlerEvalsEx %i, Eval type %i number: %i' */
+const char *EvalFighterFormat() { return reinterpret_cast<const char *>(0x0065EF44); } /* 'FighterNumber %i, FighterValue %i, LeaderValue %i.' */
+const char *EvalOfferedFormat() { return reinterpret_cast<const char *>(0x0065EEFC); } /* 'OfferedSwordmen %i, OfferedBowmen %i, TotalSwordmen %i, TotalBowmen %i.' */
+const char *EvalSpecialistsFormat() { return reinterpret_cast<const char *>(0x0065EEC0); } /* 'SpecialistsNumber %i, LeadersNumber %i, PriestsNumber %i' */
+const char *EvalFighterExFormat() { return reinterpret_cast<const char *>(0x0065EE98); } /* 'FighterNumberEx %i, FighterValueEx %i' */
+
+/* the player stride of the kind table at 0x72D744 */
+constexpr uint32_t kKindStridePerPlayer = 67;
 
 /* a row of the two settler tables (0x65EB88 and 0x65EC88): the kind to count, the eval type (0..7) and the weight; kind 0 ends */
 struct KindTypeRow {
@@ -73,7 +76,7 @@ void CAIEvaluationTable::Entry::Evaluate(uint32_t player)
     const uint32_t tick = values[0];
     const util::CRandom &random = game::CGameType::Current()->random;
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_TICK_FORMAT;
+        e->format = EvalTickFormat();
         e->a = tick;
         e->b = random.seed;
         e->c = random.counter;
@@ -116,7 +119,7 @@ void CAIEvaluationTable::Entry::EvaluateGoods(uint32_t player)
     values[4] = values[2] + values[3] + values[1];
     values[5] = StatisticCount(player, 0x0E);
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_GOODS_FORMAT;
+        e->format = EvalGoodsFormat();
         e->a = player;
         e->b = values[1];
         e->c = values[2];
@@ -143,7 +146,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EB88); row->kind != 0; ++row, ++counter) {
         const uint32_t count = CAIMain::PlayerKindCount(player, row->kind);
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-            e->format = AI_EVAL_SETTLER_FORMAT;
+            e->format = EvalSettlerFormat();
             e->a = counter;
             e->b = row->type;
             e->c = count;
@@ -152,12 +155,12 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
         val(row->type) += row->weight * count;
     }
 
-    const uint32_t kindBase = AI_EVAL_STRIDE_67 * player;
+    const uint32_t kindBase = kKindStridePerPlayer * player;
     counter = 0;
     for (const KindTypeRow *row = reinterpret_cast<const KindTypeRow *>(0x0065EC88); row->kind != 0; ++row, ++counter) {
         const uint32_t count = reinterpret_cast<const uint32_t *>(0x0072D744)[row->kind + kindBase];
         if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-            e->format = AI_EVAL_SETTLEREX_FORMAT;
+            e->format = EvalSettlerExFormat();
             e->a = counter;
             e->b = row->type;
             e->c = count;
@@ -171,7 +174,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     const uint32_t fighterValue = val(3) + val(4) + val(5);       /* v3 + v4 + v5 */
     const uint32_t leaderValue = val(6);                          /* v6 */
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_FIGHTER_FORMAT;
+        e->format = EvalFighterFormat();
         e->a = fighterNumber;
         e->b = fighterValue;
         e->c = leaderValue;
@@ -182,7 +185,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     values[8] = num(3);
     values[9] = num(4);
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_OFFERED_FORMAT;
+        e->format = EvalOfferedFormat();
         e->a = num(1);
         e->b = num(2);
         e->c = num(3);
@@ -193,7 +196,7 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     values[11] = num(6);
     values[12] = num(7);
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_SPECIALISTS_FORMAT;
+        e->format = EvalSpecialistsFormat();
         e->a = num(5);
         e->b = num(6);
         e->c = num(7);
@@ -204,12 +207,12 @@ void CAIEvaluationTable::Entry::EvaluateSettlers(uint32_t player)
     values[15] = num(1) + num(2) + num(5) + num(6) + num(7);      /* n1 + n2 + n5 + n6 + n7 */
     values[16] = val(1) + val(2) + val(5) + val(6);               /* v1 + v2 + v5 + v6 */
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_FIGHTEREX_FORMAT;
+        e->format = EvalFighterExFormat();
         e->a = num(1) + num(2) + num(5);
         e->b = val(1) + val(2) + val(5);
     }
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_MILUNITS_FORMAT;
+        e->format = EvalMilUnitsFormat();
         e->a = player;
         e->b = values[13];
         e->c = values[14];
@@ -238,7 +241,7 @@ void CAIEvaluationTable::Entry::EvaluateMilBuildings(uint32_t player)
     values[21] = weighted;
 
     if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
-        e->format = AI_EVAL_MILBUILDINGS_FORMAT;
+        e->format = EvalMilBuildingsFormat();
         e->a = player;
         e->b = total;
         e->c = weighted;

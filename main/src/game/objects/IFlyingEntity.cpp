@@ -39,7 +39,7 @@ namespace game::simulation {
 
 /* the step table of UnloadPassengers: 6 entries of 4 bytes, the signed (dx, dy) of a hex step in the first two bytes (a guess for the
    hex neighbours; the values are read from the game's memory, index -5..5) */
-#define FLYING_STEP_TABLE 0x0066E70C
+static inline uintptr_t FlyingStepTable() { return 0x0066E70C; }
 
 /* the task record a settler gets from UnloadPassengers (0x18 bytes); the vtable 0x5C2524 is the entity task of the carry code (see
    CCarrierRole.cpp, a guess: CEntityTask). The first task has type 0x19; the second has type 0x11 and sub-type 0xD. */
@@ -105,7 +105,7 @@ void IFlyingEntity::UnloadPassengers()
         if (settler != nullptr && settler->kind == ObjectKind::Settler && (uint32_t)settler->serial == entry.serial) {
             /* the step: (heading + 3) % 6 with a signed heading (idiv truncates), an index of the table at 0x66E70C */
             const int index = (static_cast<int8_t>(heading) + 3) % 6;
-            const int8_t *step = reinterpret_cast<const int8_t *>(FLYING_STEP_TABLE) + index * 4;
+            const int8_t *step = reinterpret_cast<const int8_t *>(FlyingStepTable()) + index * 4;
             const int dx = step[0];
             const int dy = step[1];
 

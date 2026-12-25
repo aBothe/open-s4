@@ -25,7 +25,7 @@
 namespace game::simulation {
 
 /* the threshold global of the manakopter's damage (0x732C68; its name is not known yet) */
-#define MANAKOPTER_DAMAGE_THRESHOLD_GLOBAL ((int *)(uintptr_t)0x00732C68)
+static int &ManakopterDamageThresholdGlobal() { return GAME_VAR(int, 0x00732C68); }
 
 /* 0x46FE90: an amount above the threshold takes the excess from the health; otherwise 1 is taken */
 void CManakopter::TakeDamage(int amount)
@@ -33,7 +33,7 @@ void CManakopter::TakeDamage(int amount)
     if (amount <= 0) {
         return;
     }
-    int threshold = *MANAKOPTER_DAMAGE_THRESHOLD_GLOBAL;
+    int threshold = ManakopterDamageThresholdGlobal();
     if (amount > threshold) {
         SubHealth(amount - threshold);
     } else {
@@ -441,7 +441,7 @@ void CManakopter::Delete()
 }
 
 /* the byte global that the cell flag 4 copies into the health (0x732C78; its name is not known yet) */
-#define MANAKOPTER_HEALTH_BYTE_GLOBAL ((const uint8_t *)(uintptr_t)0x00732C78u)
+static const uint8_t &ManakopterHealthByteGlobal() { return GAME_VAR(const uint8_t, 0x00732C78u); }
 
 /* 0x46FEC0 (thiscall, no arguments; ret 0): virtual slot 25 of CManakopter 0x5CBBE4 (the name is a guess). The x87 code is
    translated one for one: the floats are the int fields converted with fild and rounded with fstp dword.
@@ -507,7 +507,7 @@ void CManakopter::Slot25()
             const uintptr_t cellAddr = reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())
                                        + (static_cast<uint32_t>(rowY) * static_cast<uint32_t>(width)) + cellX;
             if ((*reinterpret_cast<const uint8_t *>(cellAddr) & 4u) != 0)
-                health = *MANAKOPTER_HEALTH_BYTE_GLOBAL;
+                health = ManakopterHealthByteGlobal();
         }
         goto afterSteps;
     }

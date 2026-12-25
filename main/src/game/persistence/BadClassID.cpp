@@ -10,13 +10,13 @@
 #include "game/persistence/BadClassID.hpp"
 
 /* the message string in the game's data */
-#define BAD_CLASS_ID_MESSAGE ((const char *)0x00626858)
+static const char *BadClassIdMessage() { return reinterpret_cast<const char *>(0x00626858); }
 
 namespace game::persistence {
 
 const char *BadClassID::What()
 {
-    return BAD_CLASS_ID_MESSAGE;
+    return BadClassIdMessage();
 }
 
 }

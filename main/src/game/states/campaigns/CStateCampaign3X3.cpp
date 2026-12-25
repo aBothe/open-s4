@@ -32,7 +32,7 @@ using ::game::states::campaigns::CStateCampaign3X3;
 /* 0x4E9470 - campaign progress                                              */
 /* ------------------------------------------------------------------------ */
 
-#define MISCDATA2     ((const char *)0x00655514) /* "MISCDATA2" */
+static inline const char * MiscData2Section() { return reinterpret_cast<const char *>(0x00655514); } /* "MISCDATA2": the config section of the campaign data */
 
 /* Campaigns 1-4: a byte each in Data01..04 (encrypted, with a CRC), 5-9 / 11-16 / 17-20: 4 bits
    each in Data05 / Data06 / Data07, 10: bit 31 of Data05 (set when the campaigns 5-9 are won),
@@ -41,27 +41,27 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
 {
     CConfigManager *cfg = config::CConfigManager::Current();
     if (n >= 5 && n < 11) {
-        CStateCampaign3X3::MiscData05() = cfg->GetInt(MISCDATA2, CStateCampaign3X3::Data05Key(), 0);
+        CStateCampaign3X3::MiscData05() = cfg->GetInt(MiscData2Section(), CStateCampaign3X3::Data05Key(), 0);
         if (n == 10)
             return (unsigned)CStateCampaign3X3::MiscData05() >> 31;
         return ((unsigned)CStateCampaign3X3::MiscData05() >> (4 * n - 20)) & 0xF;
     }
     if (n >= 11 && n < 17) {
-        CStateCampaign3X3::MiscData06() = cfg->GetInt(MISCDATA2, (const char *)0x0065550C, 0);
+        CStateCampaign3X3::MiscData06() = cfg->GetInt(MiscData2Section(), (const char *)0x0065550C, 0);
         return ((unsigned)CStateCampaign3X3::MiscData06() >> (4 * n - 44)) & 0xF;
     }
     if (n >= 17 && n < 21) {
-        CStateCampaign3X3::MiscData07() = cfg->GetInt(MISCDATA2, (const char *)0x00655504, 0);
+        CStateCampaign3X3::MiscData07() = cfg->GetInt(MiscData2Section(), (const char *)0x00655504, 0);
         return ((unsigned)CStateCampaign3X3::MiscData07() >> (4 * n - 68)) & 0xF;
     }
     if (n >= 21 && n < 25)
         return 0xF;
 
     int *data = (int *)CStateCampaign3X3::MiscData01();
-    data[0] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554FC, 0);
-    data[1] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554F4, 0);
-    data[2] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554EC, 0);
-    data[3] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554E4, 0);
+    data[0] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554FC, 0);
+    data[1] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554F4, 0);
+    data[2] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554EC, 0);
+    data[3] = config::CConfigManager::Current()->GetInt(MiscData2Section(), (const char *)0x006554E4, 0);
     uint8_t any = 0;
     for (unsigned i = 0; i < 16; i++)
         any |= CStateCampaign3X3::MiscData01()[i];
@@ -92,7 +92,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
 {
     const char *const path = (const char *)0x00655528; /* "Config\MiscData2.cfg" */
     auto write = [](const char *key, const int &value) {
-        void *entry = CConfigManager::Current()->GetEntry(MISCDATA2, key);
+        void *entry = CConfigManager::Current()->GetEntry(MiscData2Section(), key);
         ((void (CC_THISCALL *)(void *, int))VFUNC(entry, 8))(entry, value); /* value is read after the lookup */
     };
     for (;;) {
@@ -111,7 +111,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
             const int shift = 4 * campaign - 20;
             CStateCampaign3X3::MiscData05() = (int)(((unsigned)CStateCampaign3X3::MiscData05() & ~(0xFu << shift)) | ((unsigned)missionsWon << shift));
             write(CStateCampaign3X3::Data05Key(), CStateCampaign3X3::MiscData05());
-            CConfigManager::Current()->Save(MISCDATA2, path);
+            CConfigManager::Current()->Save(MiscData2Section(), path);
             if (((unsigned)CStateCampaign3X3::MiscData05() & 0x7FFFFFFFu) != 0x33555)
                 return;
             missionsWon = 1;
@@ -146,7 +146,7 @@ void CC_CDECL CStateCampaign3X3::SetCampaignProgress(int campaign, int missionsW
         write((const char *)0x006554E4, data[3]);
         break;
     }
-    CConfigManager::Current()->Save(MISCDATA2, path);
+    CConfigManager::Current()->Save(MiscData2Section(), path);
 }
 
 CGameState *CC_CDECL CStateCampaign3X3::Create(int param) { return new CStateCampaign3X3(param); }

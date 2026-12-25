@@ -33,8 +33,9 @@ using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
 
 #define AI_VTABLE_CAIAGENTINTRUDERCOMBAT ((const void *)0x005F5D58)
-#define AI_INTRUDER_NAME                 ((const char *)0x0065E978)   /* 'intruder combat' */
-#define AI_INTRUDER_KIND_TABLE           ((const uint32_t *)0x0065E760) /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
+static const char *IntruderName() { return reinterpret_cast<const char *>(0x0065E978); } /* 'intruder combat' */
+/* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
+static const uint32_t *IntruderKindTable() { return reinterpret_cast<const uint32_t *>(0x0065E760); }
 
 #define AI_PLAYER_INDEX        0x0C    /* the player index, in the player's data object */
 
@@ -57,7 +58,7 @@ namespace game::ai::agents {
    one stores its own vtable next; the owner and the field at +0x28 start at zero. */
 CAIAgentIntruderCombat *CAIAgentIntruderCombat::Ctor()
 {
-    S4R_CAIAgent_Ctor(this, AI_INTRUDER_NAME);
+    S4R_CAIAgent_Ctor(this, IntruderName());
     this->vtable = AI_VTABLE_CAIAGENTINTRUDERCOMBAT;
     this->owner = nullptr;
     this->kindIndex = 0;
@@ -139,7 +140,7 @@ uint32_t CAIAgentIntruderCombat::NextScan()
     if (index > 5) {
         this->kindIndex = 0;
     }
-    return ScanKind(AI_INTRUDER_KIND_TABLE[this->kindIndex]);
+    return ScanKind(IntruderKindTable()[this->kindIndex]);
 }
 } /* namespace game::ai::agents */
 

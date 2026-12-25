@@ -46,6 +46,9 @@ public:
     static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34); }
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
     static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6C); }
+    /* the vtables of the manager: the base part while it is built (0x604EAC), the class after (0x604EF0) */
+    static const void *BaseVtable() { return reinterpret_cast<const void *>(0x00604EAC); }
+    static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0); }
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
     static int &Language() { return GAME_VAR(int, 0x007B8D48); } /* 1 = German */
     static int &TextureQuality() { return GAME_VAR(int, 0x007B8B80); }
@@ -158,10 +161,6 @@ static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMa
 }
 /* config entry: vfunc 5 = set from a std::string */
 #define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const msvc6::MsvcString *))VFUNC(e, 5))(e, s)
-
-/* its vtables (CConfigManager.cpp) */
-#define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)
-#define VTBL_ConfigManager      ((const void *)0x00604EF0)
 
 void CC_THISCALL S4R_CConfigManager_Slot1(config::CConfigManager *self, const char *path); /* 0x596780 */
 config::CConfigManager *CC_THISCALL S4R_CConfigManager_ScalarDeleting(config::CConfigManager *self, uint8_t flags); /* 0x599CB0 */

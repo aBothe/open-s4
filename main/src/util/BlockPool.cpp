@@ -64,8 +64,8 @@ namespace {
 
 #define BLOCK_TAIL_MARK   0x55555555u
 #define BLOCK_HEAD_MARK   0xBBBBBBBBu
-#define EXC_TAIL_OVERRUN  ((const char *)0x0066676C)   /* "Block tail has been overrun." */
-#define EXC_HEAD_OVERRUN  ((const char *)0x0066674C)   /* "Block header has been overrun." */
+const char *TailOverrunText() { return reinterpret_cast<const char *>(0x0066676C); } /* "Block tail has been overrun." */
+const char *HeadOverrunText() { return reinterpret_cast<const char *>(0x0066674C); } /* "Block header has been overrun." */
 
 /* the exception is a const char * (throw info 0x60C4C8), thrown through the game's _CxxThrowException (stdcall, no return) */
 void __attribute__((noinline)) ThrowOverrun(const char *text)
@@ -132,9 +132,9 @@ void BlockPool::Unmark(void **local)
     uint8_t *header = user - 4;
     *local = header;
     if (*reinterpret_cast<uint32_t *>(user + tailOffset) != BLOCK_TAIL_MARK)
-        ThrowOverrun(EXC_TAIL_OVERRUN);
+        ThrowOverrun(TailOverrunText());
     if (*reinterpret_cast<uint32_t *>(header) != BLOCK_HEAD_MARK)
-        ThrowOverrun(EXC_HEAD_OVERRUN);
+        ThrowOverrun(HeadOverrunText());
 }
 
 } /* namespace util */
