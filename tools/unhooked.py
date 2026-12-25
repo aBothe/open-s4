@@ -124,11 +124,15 @@ while True:
         continue
     covered = set().union(*bodies.values())
     gap = set()
+    # in address order: what an accepted candidate reaches by its own branches is not a further start
     for a in range(lo + (-lo % 16), hi - 4, 16):
         o = a - ebase
-        # padding or a ret before it, code at it, and not a jump table (a dword that points into .text)
-        if (a not in covered and (eimg[o - 1] in (0x90, 0xCC, 0xC3) or eimg[o - 3] == 0xC2)
+        # nop padding or a ret before it (0xCC is no padding here: the asserts have an inline int3), code at it, and
+        # not a jump table (a dword that points into .text)
+        if (a not in covered and (eimg[o - 1] in (0x90, 0xC3) or eimg[o - 3] == 0xC2)
                 and eimg[o] not in (0x90, 0xCC, 0x00) and not lo <= u32(a) < hi):
+            i = bisect.bisect_right(order, a)
+            covered |= walk(a, order[i] if i < len(order) else hi)[0]
             gap.add(a)
     if gap <= starts:
         break
@@ -141,7 +145,7 @@ def kind(a):
     head = eimg[a - ebase:a - ebase + 24]
     if name.startswith(('Unwind@', 'Catch@')):
         return 'unwind/catch funclet'
-    if name.startswith('thunk_') or head[0] in (0xE9, 0xEB) or head[:2] == b'\xff\x25':
+    if name.startswith('thunk_') or (len(bodies[a]) <= 16 and (head[0] in (0xE9, 0xEB) or head[:2] == b'\xff\x25')):
         return 'jump thunk'
     if name and not name.startswith(('FUN_', 'caseD_')):
         return 'library (named by Ghidra)'
