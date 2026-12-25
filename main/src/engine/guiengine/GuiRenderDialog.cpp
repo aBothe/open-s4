@@ -116,7 +116,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
         return;
 
     void *gfx = GuiHandle;
-    for (uint32_t slot = 0; slot < 14; ++slot) {
+    for (uint32_t slot = 0; slot < kDialogCount; ++slot) {
         int32_t open = OpenedDialogs[slot];
         if (open == 0)
             continue;
@@ -257,7 +257,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
         return false;
 
     int32_t slot = ctrl->textSlot;
-    const char *slotText = TextPool + slot * 300;
+    const char *slotText = TextPool + slot * kTextSlotBytes;
     const char *textPtr = slotText;
     uint8_t type = ctrl->type;
 
@@ -291,7 +291,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
     int32_t len = static_cast<int32_t>(GUI_mbstrlen(textPtr));
 
     uint32_t font = ctrl->font;
-    if (font >= 0x13)
+    if (font >= kFontCount)
         font = 0;
     HGDIOBJ oldFont = SelectObject(dc, static_cast<HGDIOBJ>(FontHandles[font]));
 

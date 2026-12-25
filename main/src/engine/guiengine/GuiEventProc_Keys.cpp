@@ -31,9 +31,6 @@ namespace {
 /* the largest text length an edit field takes from the character insert (OnChar 0x18804C31: the length byte is clamped) */
 const uint32_t kMaxEditText = 0x7D;
 
-/* the bytes of one text slot (0x18804C67: textSlot * 75 * 4) */
-const int32_t kTextSlotBytes = 300;
-
 /* the edit caret state (EditCaretState) that every change of the edit field sets to 3 */
 const int32_t kCaretStateChanged = 3;
 

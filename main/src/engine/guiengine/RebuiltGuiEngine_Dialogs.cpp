@@ -53,7 +53,7 @@ int32_t ClampUpper255(int32_t v)
  * runs the unported startup at 0x18801000. Returns this. */
 void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 {
-    for (int32_t i = 0; i < 0x13; ++i)
+    for (int32_t i = 0; i < kFontCount; ++i)
         FontHandles[i] = nullptr;
     GuiOwner = nullptr;
     GuiSetBase = nullptr;
@@ -71,7 +71,7 @@ void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 /* 0x18807270 (thiscall): ??1IGuiEngine: deletes the font handles, clears the globals, sets the event input off */
 void CC_THISCALL RebuiltGuiEngine::dtor(void *)
 {
-    for (int32_t i = 0; i < 0x13; ++i) {
+    for (int32_t i = 0; i < kFontCount; ++i) {
         void *font = FontHandles[i];
         if (font != nullptr)
             engine::winapi::gdi32::DeleteObject(font);
@@ -95,7 +95,7 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
 {
     int32_t r = 0x96, g = 4, b = 0xc;
     int32_t counter = 0;
-    for (uint16_t *entry = ShadeTableA; entry < ShadeTableA + 16; ++entry, ++counter) {
+    for (uint16_t *entry = ShadeTableA; entry < ShadeTableA + kShadeCount; ++entry, ++counter) {
         *entry = GUI_ConvertRgbToHicol(r, g, b);
         double t = static_cast<double>(counter) * 0.08f + 1.0;
         r = ClampUpper255(static_cast<int32_t>(t * 150.0));
@@ -107,7 +107,7 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
     g = 0x96;
     b = 3;
     counter = 0;
-    for (uint16_t *entry = ShadeTableB; entry < ShadeTableB + 16; ++entry, ++counter) {
+    for (uint16_t *entry = ShadeTableB; entry < ShadeTableB + kShadeCount; ++entry, ++counter) {
         *entry = GUI_ConvertRgbToHicol(r, g, b);
         double t = static_cast<double>(counter) * 0.08f + 1.0;
         r = ClampUpper255(static_cast<int32_t>(t * 10.0));
@@ -192,7 +192,7 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
                 GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot open dialog. Not enough string cache!");
                 return false;
             }
-            TextPool[static_cast<int32_t>(c->textSlot) * 300] = 0;
+            TextPool[static_cast<int32_t>(c->textSlot) * kTextSlotBytes] = 0;
         }
         NotifyCtrlStatus(dialog, c, 3);
     }
@@ -231,7 +231,7 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
         return false;
 
     bool open = false;
-    for (uint32_t i = 0; i < 14; ++i) {
+    for (uint32_t i = 0; i < kDialogCount; ++i) {
         if (OpenedDialogs[i] == dialog + 1) {
             open = true;
             break;
@@ -249,7 +249,7 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
     for (uint16_t i = 0; i < d->controlCount; ++i) {
         GuiControl *c = d->Controls() + i;
         if (c->textSlot >= 0) {
-            TextPool[static_cast<int32_t>(c->textSlot) * 300] = 0;
+            TextPool[static_cast<int32_t>(c->textSlot) * kTextSlotBytes] = 0;
             TextSlotUsed[c->textSlot] = 0;
         }
         c->textSlot = -1;

@@ -39,7 +39,7 @@ void CC_CDECL RebuiltGuiEngine::ResizeSurfaces(void)
 {
     if (GuiHandle == nullptr || GuiSetBase == nullptr || GuiOwner == nullptr)
         return;
-    for (int32_t k = 0; k < 14; ++k) {
+    for (int32_t k = 0; k < kDialogCount; ++k) {
         GUI_SetVisibilityOfGuiSurface(GuiHandle, k, false);
         int32_t opened = OpenedDialogs[static_cast<uint32_t>(k)];
         if (opened == 0)

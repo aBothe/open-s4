@@ -81,7 +81,7 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     }
 
     void **handles = FontHandles;
-    for (int32_t i = 0; i < 19; ++i) {
+    for (int32_t i = 0; i < kFontCount; ++i) {
         const uint8_t *t = kFontTemplates[i];
         if (handles[i] != nullptr)
             engine::winapi::gdi32::DeleteObject(handles[i]);
@@ -102,11 +102,11 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     GUI_SetWidthOfLeftGuiBorder(GuiHandle, 0xD4);
 
     GuiOwner = mgr;
-    for (uint32_t i = 0; i < 14; ++i)
+    for (uint32_t i = 0; i < kDialogCount; ++i)
         OpenedDialogs[i] = 0;
-    __builtin_memset(TextPool, 0, 0x1770 * 4);
-    __builtin_memset(TextSlotUsed, 0, 0x14 * 4);
-    for (int32_t i = 0; i < 4; ++i)
+    __builtin_memset(TextPool, 0, sizeof TextPool);
+    __builtin_memset(TextSlotUsed, 0, sizeof TextSlotUsed);
+    for (int32_t i = 0; i < kCachedControlCount; ++i)
         CachedControls[i] = nullptr;
     GuiSetBase = static_cast<uint8_t *>(dialogSet);
 

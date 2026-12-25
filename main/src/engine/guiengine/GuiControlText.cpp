@@ -20,7 +20,7 @@ void GuiControl::MeasureCharWidths()
 {
     if (textSlot < 0)
         return;
-    const char *text = TextPool + textSlot * 300;
+    const char *text = TextPool + textSlot * kTextSlotBytes;
     int32_t len = static_cast<int32_t>(GUI_mbstrlen(text));
     if (len < 1)
         return;
@@ -56,7 +56,7 @@ void GuiControl::MeasureCharWidths()
  *     wrapSkip = length of the text - that count (one byte). Other modes change nothing. */
 void GuiControl::WrapText(int32_t mode)
 {
-    const char *text = TextPool + textSlot * 300;
+    const char *text = TextPool + textSlot * kTextSlotBytes;
     SIZE size = {0, 0};
     int32_t skip = wrapSkip;
     TextMetrics::Measure(static_cast<int32_t>(font), text, &size, skip, static_cast<int32_t>(charCount) - skip);
@@ -132,7 +132,7 @@ bool GuiControl::SetEditCaret(int32_t x)
 {
     MeasureCharWidths();
     GuiDialogRecord *rec = OwnerDialogOf(this);
-    const char *text = TextPool + textSlot * 300;
+    const char *text = TextPool + textSlot * kTextSlotBytes;
     const char *visible = GUI_mbsninc(text, wrapSkip);
     int32_t visLen = static_cast<int32_t>(GUI_mbstrlen(visible));
     charCount = wrapSkip;

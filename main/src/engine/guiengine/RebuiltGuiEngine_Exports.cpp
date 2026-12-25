@@ -33,7 +33,7 @@ const char *CC_STDCALL RebuiltGuiEngine::GetText(void *, int32_t dialog, int32_t
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->textSlot < 0)
         return nullptr;
-    return TextPool + static_cast<int32_t>(c->textSlot) * 300;
+    return TextPool + static_cast<int32_t>(c->textSlot) * kTextSlotBytes;
 }
 
 /* 0x18803320 (ret 0xC): the slider value for kinds 7 and 8, else -1 */
@@ -62,7 +62,7 @@ bool CC_STDCALL RebuiltGuiEngine::GetDialogRect(void *, int32_t dialog, int32_t 
 bool CC_STDCALL RebuiltGuiEngine::SetFontTemplate(void *, int32_t dialog, int32_t ctrl, int32_t font)
 {
     GuiControl *c = FindControl(dialog, ctrl);
-    if (c == nullptr || font >= 0x13)
+    if (c == nullptr || font >= kFontCount)
         return false;
     if (static_cast<uint32_t>(c->font) == static_cast<uint32_t>(font))
         return true;
@@ -171,15 +171,15 @@ bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, 
     bool fresh = false;
     if (c->textSlot < 0) {
         int slot = 0;
-        while (slot < 0x50 && TextSlotUsed[slot] != 0)
+        while (slot < kTextSlotCount && TextSlotUsed[slot] != 0)
             ++slot;
-        if (slot >= 0x50)
+        if (slot >= kTextSlotCount)
             return false;
         c->textSlot = static_cast<int8_t>(slot);
         TextSlotUsed[slot] = 1;
         fresh = true;
     }
-    char *dst = TextPool + static_cast<int32_t>(c->textSlot) * 300;
+    char *dst = TextPool + static_cast<int32_t>(c->textSlot) * kTextSlotBytes;
     if (len != 0) {
         if (GUI_mbscmp(dst, text) == 0)
             return true;
@@ -383,7 +383,7 @@ int32_t CC_STDCALL RebuiltGuiEngine::GetWrapPosition(void *, int32_t dialog, int
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->textSlot < 0)
         return -1;
-    char *text = TextPool + static_cast<int32_t>(c->textSlot) * 300;
+    char *text = TextPool + static_cast<int32_t>(c->textSlot) * kTextSlotBytes;
     if (text[0] == 0)
         return -1;
     SIZE size = {0, 0};
