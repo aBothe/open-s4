@@ -571,6 +571,26 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/GuiRefreshDialog38.hpp"
+#include "game/GuiRefreshDialog3A.hpp"
+#include "game/GuiRefreshBuildings.hpp"
+#include "game/GuiRefreshUnits.hpp"
+#include "game/GuiRefreshPanels.hpp"
+#include "util/ReleaseSlot.hpp"
+#include "game/GuiRefreshDialog1A.hpp"
+#include "game/GuiRefreshDialog36Flags.hpp"
+#include "game/GuiRefreshGoodsStatistic.hpp"
+#include "game/GuiRefreshDialog20.hpp"
+#include "game/GuiRefreshInGameSave.hpp"
+#include "game/GuiRefreshDialog11.hpp"
+#include "game/GuiRefreshBuildingSite.hpp"
+#include "game/GuiRefreshTradeStats.hpp"
+#include "game/GuiRefreshRaceRows.hpp"
+#include "game/GuiRefreshResourceCollector.hpp"
+#include "game/GuiRefreshDialog13.hpp"
+#include "game/GuiRefreshStatPanels.hpp"
+#include "game/GuiRefreshSelectionInfo.hpp"
+#include "game/GuiRefreshWorkshop.hpp"
 #include "config/CEncodedTextFile.hpp"
 #include "io/xml/XmlElement.hpp"
 #include "io/xml/XmlComment.hpp"
@@ -6876,6 +6896,30 @@ static const hooks::Hook kHooks[] = {
     {0x004FF4D0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_CAIDarkTribe_BlockRecordFlagIs1Or2_4FF4D0, "darktribe::CAIDarkTribe::BlockRecordFlagIs1Or2 (0x4FF4D0)"},
     {0x004FF6E0, {0x83, 0xEC, 0x18, 0x53, 0x56}, (void *)S4R_CAIDarkTribe_Start_4FF6E0, "darktribe::CAIDarkTribe::Start (0x4FF6E0)"},
     {0x004FD8E0, {0x8A, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoTreeNode_Construct_4FD8E0, "game::ecosector::CEcoTreeNode::Construct (0x4FD8E0; thiscall; ret 0x10)"},
+    {0x00552310, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog38Texts, "GuiRefreshDialog38Texts (0x552310; cdecl; ret)"},
+    {0x0055BE50, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog3ARows, "GuiRefreshDialog3ARows (0x55BE50; cdecl; ret)"},
+    {0x005281C0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshEyeCatcherStats, "RefreshEyeCatcherStats (0x5281C0)"},
+    {0x00528650, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog2ALabels, "GuiRefreshUnits RefreshDialog2ALabels (0x528650; cdecl; ret 0)"},
+    {0x0052F130, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog28Rows, "GuiRefreshUnits RefreshDialog28Rows (0x52F130; cdecl; ret 0)"},
+    {0x005530C0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog2EEnables, "S4R_RefreshDialog2EEnables (0x5530C0; cdecl; no arguments)"},
+    {0x00403040, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_ReleaseSlot, "util::ReleaseSlot (0x403040; thiscall; ret 0)"},
+    {0x0042F360, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_CDarkTempleRole_SpawnCurseSparks, "CDarkTempleRole::SpawnCurseSparks (0x42F360; stdcall; ret 0x10)"},
+    {0x0055D780, {0x51, 0xA1, 0x0C, 0x2A, 0xA3}, (void *)S4R_RefreshDialog1ASliders, "GuiRefreshDialog1A::RefreshSliders (0x55D780)"},
+    {0x005502F0, {0x53, 0x8B, 0x1D, 0x4C, 0x12}, (void *)S4R_RefreshDialog36Flags, "GuiRefreshDialog36Flags::Refresh (0x5502F0)"},
+    {0x0055EF80, {0xA1, 0x20, 0x46, 0x79, 0x00}, (void *)S4R_RefreshGoodsStatisticTexts, "RefreshGoodsStatisticTexts (dialog 1 goods texts; 0x55EF80)"},
+    {0x0055CE70, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog20Values, "RefreshDialog20Values (dialog 0x20 values; 0x55CE70)"},
+    {0x0055E690, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshInGameSaveDialog, "GuiRefreshInGameSave RefreshInGameSaveDialog (0x55E690; cdecl; guard then body 0x55E6A0)"},
+    {0x0055E6A0, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshInGameSaveDialogBody, "GuiRefreshInGameSave RefreshInGameSaveDialogBody (0x55E6A0; cdecl; ret 0)"},
+    {0x00555CA0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog11Rows, "GuiRefreshDialog11 RefreshDialog11Rows (0x555CA0; cdecl; ret)"},
+    {0x00527850, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshBuildingSitePanel, "GuiRefreshBuildingSite RefreshBuildingSitePanel (0x527850; dialog 0xE; cdecl; ret)"},
+    {0x0052A450, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshTradeStatPanel, "RefreshTradeStatPanel (0x52A450; cdecl)"},
+    {0x00528AC0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshRaceRows, "GuiRefresh::RefreshRaceRows (0x528AC0; cdecl; ret 0)"},
+    {0x0052AF70, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshResourceCollectorPanel, "RefreshResourceCollectorPanel (0x52AF70; cdecl; ret 0; dialog 0x12)"},
+    {0x0052B670, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog13Panel, "GuiRefresh::RefreshDialog13Panel (0x52B670; cdecl; ret 0; dialog 0x13)"},
+    {0x0052E060, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshStorageStats, "GuiRefreshStatPanels::S4R_RefreshStorageStats (0x52E060; cdecl; ret 0; storage statistic dialog 0x17)"},
+    {0x00526F00, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshBarracksStats, "GuiRefreshStatPanels::S4R_RefreshBarracksStats (0x526F00; cdecl; ret 0; barracks statistic dialog 0x16)"},
+    {0x0052CA20, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshSelectionInfo, "game GUI refresh selection info dialog 0x14 (0x52CA20; cdecl; ret 0; free function)"},
+    {0x0052C0B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshWorkshopPanel, "S4R_RefreshWorkshopPanel (0x52C0B0; workshop panel dialog 0x18; GuiRefreshWorkshop.cpp)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
