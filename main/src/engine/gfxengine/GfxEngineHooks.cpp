@@ -948,6 +948,7 @@ constexpr MovedRange kMovedState[] = {
     {0x18C6D14C, 0x18C6D150}, /* S4R_scaled6D14C */
     {0x18C737DC, 0x18C737E0}, /* S4R_miniMapColorProc */
     {0x18C737E0, 0x18C73A4C}, /* S4R_playerColours */
+    {0x18C73A4C, 0x18C74230}, /* S4R_objectListC */
     {0x18C40938, 0x18C65D2C}, /* settings, temporary text, GUI surfaces, object draw scratch, record table */
     {0x18C65D48, 0x18C65D4C}, {0x18C65D54, 0x18C65D58}, /* object draw streams */
     {0x18C3A504, 0x18C3A518}, /* DrawOk, the two width floats, the column count and offset */

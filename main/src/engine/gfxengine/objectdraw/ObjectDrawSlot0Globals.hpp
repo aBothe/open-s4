@@ -48,7 +48,7 @@ struct ObjectDrawSlot0Globals {
     static uint32_t &ListCCount() { return GAME_VAR(uint32_t, 0x18C76308); }
     static int32_t *ListARecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C75460u + index * 12u)); }
     static int32_t *ListBRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C75B20u + index * 20u)); }
-    static int32_t *ListCRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C73A4Cu + index * 20u)); }
+    static int32_t *ListCRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListC) + index * 20u)); }
 
     /* the palette table (64-byte entries, 0x18C737E0) and the three scratch blocks the draw copies into: the
      * 0x180-byte block at 0x18C74A40 (also the first row the scaler reads), 0x18C74BC0 and 0x18C74C00 */

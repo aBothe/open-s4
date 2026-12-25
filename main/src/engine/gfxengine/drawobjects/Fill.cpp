@@ -673,7 +673,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c147cd xor edi, edi */ { uint32_t t = Logic(fl, edi ^ edi, 32); edi = t; }
          /* 18c147cf test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c147d1 jle 0x18c14f55 */ if ((fl.zf || fl.sf != fl.of)) goto L_18c14f55;
-         /* 18c147d7 mov esi, 0x18c73a50 */ esi = 0x18c73a50u;
+         /* 18c147d7 mov esi, 0x18c73a50 */ esi = (GFX_ADDR(S4R_objectListC) + 0x4);
         L_18c147dc: /* 18c147dc fild dword ptr [esi] */ fpuValue = static_cast<int32_t>(static_cast<uint32_t>(At<uint32_t>((esi))));
          /* 18c147de push 0 */ esp -= 4u; At<uint32_t>(esp) = 0x0u;
          /* 18c147e0 push 0 */ esp -= 4u; At<uint32_t>(esp) = 0x0u;
@@ -708,7 +708,7 @@ bool Pieces::Fill(Frame &f)
         L_18c1482d: /* 18c1482d test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c1482f mov dword ptr [ebp - 0x18], 0 */ f.row = static_cast<decltype(f.row)>(0x0u);
          /* 18c14836 jle 0x18c14f55 */ if ((fl.zf || fl.sf != fl.of)) goto L_18c14f55;
-         /* 18c1483c mov eax, 0x18c73a54 */ eax = 0x18c73a54u;
+         /* 18c1483c mov eax, 0x18c73a54 */ eax = (GFX_ADDR(S4R_objectListC) + 0x8);
          /* 18c14841 mov dword ptr [ebp - 0x28], eax */ f.rowCellIndex = static_cast<decltype(f.rowCellIndex)>(eax);
          /* 18c14844 jmp 0x18c14849 */ goto L_18c14849;
         L_18c14846: /* 18c14846 mov eax, dword ptr [ebp - 0x28] */ eax = static_cast<uint32_t>(f.rowCellIndex);

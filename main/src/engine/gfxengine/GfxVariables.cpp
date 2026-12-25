@@ -21,5 +21,6 @@ uint32_t S4R_terrainColours[0x140];
 uint32_t S4R_scaled6D14C[0x1];
 uint32_t S4R_miniMapColorProc[0x1];
 uint32_t S4R_playerColours[0x9B];
+uint32_t S4R_objectListC[0x1F9];
 
 } /* extern "C" */
