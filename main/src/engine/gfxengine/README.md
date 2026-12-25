@@ -111,7 +111,16 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   counted.
 - Hardware helpers: compared without mismatches on the same maps with zooming. A run count of 0 in a picture stream
   writes nothing in the ports, where the original's loop would run on through memory.
-- Still original in the object drawing: `DrawObjects` (0x18C11BB0).
+- `DrawObjects` (0x18C11BB0) is rebuilt in `drawobjects/` (hook `DrawObjects`). Its pieces: `Setup`, `Ground`,
+  `CellObjects`, `Lists`, `Fill` and `Finish` (`Pieces.hpp`), sharing the stack slots of the original in `Frame`.
+  `S4REBUILD_OBJDIFF=N` runs the original and the port on every Nth frame and compares the object draw calls and the
+  result, and with software object drawing also the data section and the surface pixels
+  (`S4REBUILD_OBJDIFF_CONTROL=1` compares the original with itself). No mismatches on software and hardware runs.
+- Not reached by any run, checked against the listing only: the hardware loops of the three groups in `Fill` (the queues
+  were empty in every hardware frame), queue C altogether, the software pixel copies and the byte-size (-2) entries of
+  `Lists`, the edge-of-map checks of `Ground`. `Fill.cpp` is still one statement per instruction: every instruction of
+  0x18C13FF5..0x18C15753 is present in order, with the same constants, registers and jumps (compared by script).
+  To do: merge its three groups and replace the emulated registers and flags with plain C++.
 - Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
 
 - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.

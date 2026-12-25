@@ -1,0 +1,204 @@
+/*
+ * Setup.cpp - GfxEngine.dll 0x18C11BB0..0x18C11EA2: Pieces::Setup (Pieces.hpp). It clears the frame and the column map,
+ * checks the preconditions, computes the grid metrics, locks the surface of the device (or counts the device's own
+ * draw), gives the extra list the area to draw (vtable slot 0) and starts the row loop at the first row.
+ */
+#include <stdint.h>
+#include "msvc6.h"
+#include "engine/gfxengine/EngineCallbacks.hpp"
+#include "engine/gfxengine/ExportGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxRuntime.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/drawobjects/ExtraList.hpp"
+#include "engine/gfxengine/drawobjects/Pieces.hpp"
+
+namespace engine::gfxengine::drawobjects {
+
+namespace {
+
+/* the device fields that have no name yet: the object at +0x18 and the counter at +0x704 */
+constexpr uint32_t kDeviceObjectOffset = 0x18;
+constexpr uint32_t kDeviceCounterOffset = 0x704;
+/* vtable offsets: the object's draw (slot 5), the surface lock (slot 7) */
+constexpr uint32_t kVtableOffsetDraw = 0x14;
+constexpr uint32_t kVtableOffsetLock = 0x1C;
+/* the message ids of the original (IAT 0x18C31000 texts and the error texts) */
+constexpr uint32_t kTextNoCells = 0x18C3A44C;
+constexpr uint32_t kTextCounter = 0x18C3A3F8;
+constexpr uint32_t kTextDrawFailed = 0x18C3A438;
+constexpr uint32_t kTextLockFailed = 0x18C3A3DC;
+
+const char *Text(uint32_t address) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(address)); }
+
+/* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
+void Trace(uint32_t address) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, Text(address)); }
+
+void TraceCount(uint32_t address, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, Text(address), value); }
+
+/* the original's (x + (x < 0 ? 1 : 0)) / 2 with the sign taken from cdq: (v - sign) >> 1 */
+int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
+
+using ThiscallNoArgs = uint32_t(CC_THISCALL *)(void *);
+using ThiscallLock = uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *, uint32_t);
+
+void *VTableEntry(void *object, uint32_t offset)
+{
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
+    return vtable[offset / sizeof(void *)];
+}
+
+/* the surface lock: thiscall, the out-parameters pushed in the order of the listing (height, width, 1) */
+uint32_t SurfaceLock(void *surface, uint32_t *height, uint32_t *width)
+{
+    return reinterpret_cast<ThiscallLock>(VTableEntry(surface, kVtableOffsetLock))(surface, height, width, 1u);
+}
+
+/* push obj; mov ecx,[obj]; call [ecx+offset]: the object is pushed as an argument and the callee pops it (ret 4) */
+uint32_t CallPushedObject(void *object, uint32_t offset)
+{
+    uint32_t result;
+    __asm__ __volatile__("pushl %1\n\t"
+                         "movl (%1), %%ecx\n\t"
+                         "call *%c2(%%ecx)"
+                         : "=a"(result)
+                         : "r"(object), "i"(offset)
+                         : "ecx", "edx", "memory", "cc");
+    return result;
+}
+
+/* fild value; fmul scale; fimul factor; fistp qword: the rounded product in the original's order (no C++ float math) */
+int64_t RoundedProduct(const int32_t &value, const float &scale, const int32_t &factor)
+{
+    int64_t result;
+    __asm__ __volatile__("fildl %1\n\tfmuls %2\n\tfimull %3\n\tfistpll %0"
+                         : "=m"(result)
+                         : "m"(value), "m"(scale), "m"(factor)
+                         : "st");
+    return result;
+}
+
+/* the device object at 0x18C664F4 (GfxDevice::Current) and the two fields that have no name yet */
+int32_t *CounterOf(GfxDevice *device)
+{
+    return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(device) + kDeviceCounterOffset);
+}
+
+void *ObjectAt(const GfxDevice *device, uint32_t offset)
+{
+    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(device) + offset);
+}
+
+} /* namespace */
+
+Status Pieces::Setup(Frame &f)
+{
+    /* 0x18C11BB0: every column starts with no delayed entry; the counts and the marks start at zero */
+    const int32_t stride = GAME_VAR(int32_t, 0x18C39008);
+    for (int32_t column = 0; column < stride; ++column)
+        f.columnMap[column] = Frame::kNoDelayed;
+    f.topCount = 0;
+    f.listCount = 0;
+    GAME_VAR(int32_t, 0x18C74234) = 0;
+    GAME_VAR(int32_t, 0x18C7630C) = 0;
+    GAME_VAR(int32_t, 0x18C76308) = 0;
+    f.mark = 0;
+
+    /* the early exits: a missing callback or array ends DrawObjects with success (no trace) */
+    if (ExportGlobals::ObjectInfoProc() == nullptr)
+        return Status::Done;
+    if (GAME_VAR(int32_t, 0x18C39054) == 0)
+        return Status::Done;
+    if (GAME_VAR(int32_t, 0x18C39058) == 0)
+        return Status::Done;
+    if (EngineCallbacks::OwnerId() == nullptr)
+        return Status::Done;
+
+    f.stride = stride;
+    f.cells = GAME_VAR(GfxMapCell *, 0x18C3900C);
+    if (f.cells == nullptr) {
+        Trace(kTextNoCells);
+        return Status::Done;
+    }
+
+    /* 0x18C11C48: the grid metrics, the cell size and the origin (16.16 where the listing shifts by 16) */
+    const int32_t rows = GAME_VAR(int32_t, 0x18C38FD8);
+    const int32_t origin = GAME_VAR(int32_t, 0x18C39028);
+    const int32_t cellWidth = GAME_VAR(int32_t, 0x18C38FF8);
+    const int32_t cellHeight = GAME_VAR(int32_t, 0x18C38FFC);
+    f.viewWidth = cellWidth;
+    f.viewHeight = cellHeight;
+    const uint32_t spanBase = (static_cast<uint32_t>(rows - origin) << 14) + static_cast<uint32_t>(cellWidth);
+    f.columnSpan = static_cast<int32_t>(spanBase << 2) / cellWidth;
+    const int32_t cols = GAME_VAR(int32_t, 0x18C38FDC);
+    f.rowSpan = static_cast<int32_t>((static_cast<uint32_t>(cols) << 16) + static_cast<uint32_t>(cellHeight)) / cellHeight;
+
+    /* the last row of the loop: the scroll row plus the span, clamped to the map by the table at 0x18C76790 */
+    const int32_t scrollY = MapViewGeometry::ScrollY();
+    int32_t lastRow = scrollY + f.rowSpan + 2;
+    if (lastRow < GAME_VAR(int32_t, 0x18CA07F8) && lastRow > 0)
+        lastRow += GAME_VAR(uint8_t, 0x18C76790u + static_cast<uint32_t>(lastRow)) >> 3;
+    lastRow += 11;
+    f.lastRow = lastRow;
+
+    f.heightOffset = static_cast<int32_t>(static_cast<uint32_t>(-cellHeight) << 3);
+    const int32_t scale = GAME_VAR(int32_t, 0x18C39020);
+    f.screenY = f.heightOffset - static_cast<int32_t>(static_cast<uint32_t>(scale) << 16);
+    const int32_t halfWidth = HalfOf(cellWidth);
+    f.halfViewWidth = halfWidth;
+    f.halfCellOffset = -halfWidth;
+    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, GAME_VAR(float, 0x18C33858), GAME_VAR(int32_t, 0x18C39014)));
+    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, GAME_VAR(float, 0x18C33858), GAME_VAR(int32_t, 0x18C39018)));
+
+    /* the device: either its own draw (counted at +0x704) or the surface lock with the surface globals */
+    GfxDevice *const device = GfxDevice::Current();
+    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
+        int32_t *const counter = CounterOf(device);
+        if (*counter != 0) {
+            TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
+            GfxRuntime::ReportError(0xFFFFFFFFu, Text(kTextDrawFailed));
+            return Status::Failed;
+        }
+        const uint32_t hr = CallPushedObject(ObjectAt(device, kDeviceObjectOffset), kVtableOffsetDraw);
+        ++*counter;
+        if (hr != 0) {
+            GfxRuntime::ReportError(hr, Text(kTextDrawFailed));
+            return Status::Failed;
+        }
+    } else {
+        const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
+        if (hr != 0) {
+            GfxRuntime::ReportError(hr, Text(kTextLockFailed));
+            return Status::Failed;
+        }
+        const uint32_t height = f.deviceHeight;
+        const uint32_t width = f.deviceWidth;
+        const uint32_t heightOfRows = GAME_VAR(uint32_t, 0x18C38FF4) * height;
+        const uint32_t surfacePointer = (width + heightOfRows) + 2u * GAME_VAR(uint32_t, 0x18C38FF0);
+        GAME_VAR(uint32_t, 0x18C76720) = height;
+        GAME_VAR(uint32_t, 0x18C76728) = surfacePointer;
+        GAME_VAR(uint32_t, 0x18C76724) = surfacePointer;
+        const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18C38FD8)) * 2u;
+        GAME_VAR(uint32_t, 0x18C76304) = doubleRows;
+        const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18C38FDC)) - 1u;
+        GAME_VAR(uint32_t, 0x18C7672C) = lastColumn * height + doubleRows + surfacePointer;
+    }
+
+    /* the first row is the scroll row minus 7; the extra list gets the area (vtable slot 0, five arguments:
+     * firstX, firstY, middle, lastRow, lastX, the order the listing pushes them in reverse) */
+    const int32_t firstRow = scrollY - 7;
+    ExtraList *const extra = ExtraList::Current();
+    if (extra != nullptr) {
+        const int32_t sHalf = HalfOf(firstRow) + GAME_VAR(int32_t, 0x18C39014);
+        const int32_t firstX = sHalf - 30;
+        const int32_t middle = HalfOf(lastRow - firstRow) + firstX;
+        const int32_t lastX = sHalf + middle + f.columnSpan + 9;
+        extra->Prepare(firstX, firstRow, middle, lastRow, lastX);
+    }
+    /* the caller loops while row < lastRow */
+    f.row = firstRow;
+    return Status::Continue;
+}
+
+} /* namespace engine::gfxengine::drawobjects */

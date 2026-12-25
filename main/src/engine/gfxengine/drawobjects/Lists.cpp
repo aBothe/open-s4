@@ -1,0 +1,738 @@
+/*
+ * Lists.cpp - GfxEngine.dll 0x18C13011..0x18C13FF4, the flush of the two lists of DrawObjects (Pieces::Lists): first the
+ * object list (Frame::list, count listCount), then the top list (Frame::top, count topCount).
+ *
+ * The object list has three kinds of entry by id:
+ *   0xFFFFFFFF (-1) the sprite with word sizes; the cache key is the counter less 1000000 (18C13088);
+ *   0xFFFFFFFE (-2) the sprite with byte sizes; the palette of the entry is copied first (18C137B3);
+ *   any other id   an object: the info callback (fastcall, id, -1) and slot 2 (18C13F6A).
+ * The -1 and -2 entries go to the cache helper (0x18C0AC40, HardwareHelpers::CacheEntry) when the flag 0x02 of
+ * [0x18C38FCC] is set, otherwise they are shaded (0x18C22F30) and drawn by the software blit.
+ *
+ * The blit bodies (listing 18C1314D..18C133EB unclipped, 18C133F4..18C137AA clipped) are inline assembly, generated from
+ * the listing. The -2 entries run the same two bodies (18C13907..18C13BA5 and 18C13BAE..18C13F64, identical after the
+ * branch targets are normalised). The bodies read and write only the blit globals 0x18CB7DF8..0x18CB7E48, the surface
+ * and the scratch copies, which the C++ preambles set up here.
+ */
+#include <stddef.h>
+#include <stdint.h>
+#include "msvc6.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/ExportGlobals.hpp"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
+#include "engine/gfxengine/drawobjects/Frame.hpp"
+#include "engine/gfxengine/drawobjects/Pieces.hpp"
+#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
+
+namespace engine::gfxengine::drawobjects {
+
+namespace {
+
+/* the ids of the sprite entries of the object list (the id is stored as an unsigned value) */
+constexpr uint32_t kIdWordSizes = 0xFFFFFFFFu; /* -1 */
+constexpr uint32_t kIdByteSizes = 0xFFFFFFFEu; /* -2 */
+
+/* the cache key counter starts at 11000000 (0xA7D8C0, the value of [ebp-0x50]) and counts one per list entry */
+constexpr uint32_t kKeyCounterStart = 0xA7D8C0u;
+/* the key of a -1 entry is the counter less 1000000 (add 0xFFF0BDC0 at 18C13088) */
+constexpr uint32_t kWordKeyOffset = 1000000u;
+
+/* the flag of [0x18C38FCC] that sends the entries to the cache helper */
+constexpr uint8_t kCacheFlag = 0x02;
+
+/* the info block of a top draw is built at ebp-0x368 (inside the column map: columnMap starts at ebp-0x498) */
+constexpr uint32_t kInfoBlockOffset = Frame::kColumns - 0x368;
+constexpr uint32_t kInfoFlagOffset = 0x16; /* ebp-0x352 */
+
+/* the 16 bytes of a palette row copy, the 0x180-byte copy of the palette source */
+constexpr uint32_t kSourceDwords = 0x60;
+constexpr uint32_t kRowDwords = 0x10;
+
+using PixelShadeProc = void(CC_CDECL *)(uint32_t *source, uint32_t factor);    /* 0x18C22F30 */
+using Slot1Proc = void(CC_CDECL *)(uint32_t a1, uint32_t xy, uint32_t yOnly, uint32_t info);
+using Slot2Proc = void(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, uint32_t info);
+
+PixelShadeProc PixelShadeScale()
+{
+    return reinterpret_cast<PixelShadeProc>(static_cast<uintptr_t>(0x18C22F30u));
+}
+
+Slot1Proc TopDrawProc()
+{
+    return reinterpret_cast<Slot1Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[1]));
+}
+
+Slot2Proc ListDrawProc()
+{
+    return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[2]));
+}
+
+/* the blit state the fill bodies read (listing 0x18CB7DF8..0x18CB7E24; the bodies also use 0x18CB7E28..0x18CB7E48) */
+uint32_t &BlitPalette() { return GAME_VAR(uint32_t, 0x18CB7DF8); }
+uint32_t &BlitStream() { return GAME_VAR(uint32_t, 0x18CB7DFC); }
+int32_t &BlitCols() { return GAME_VAR(int32_t, 0x18CB7E00); }
+int32_t &BlitRows() { return GAME_VAR(int32_t, 0x18CB7E04); }
+int32_t &BlitWidth() { return GAME_VAR(int32_t, 0x18CB7E08); }
+int32_t &BlitHeight() { return GAME_VAR(int32_t, 0x18CB7E0C); }
+int32_t &BlitYLimit() { return GAME_VAR(int32_t, 0x18CB7E10); }
+int32_t &BlitY() { return GAME_VAR(int32_t, 0x18CB7E14); }
+int32_t &BlitSurfaceMin() { return GAME_VAR(int32_t, 0x18CB7E18); }
+int32_t &BlitSurfaceMax() { return GAME_VAR(int32_t, 0x18CB7E1C); }
+int32_t &BlitX() { return GAME_VAR(int32_t, 0x18CB7E20); }
+int32_t &BlitStep() { return GAME_VAR(int32_t, 0x18CB7E24); }
+
+/* the address held in a 32-bit field */
+uintptr_t AddressOf(uint32_t value) { return static_cast<uintptr_t>(value); }
+
+const uint8_t *HeaderOf(int32_t field) { return reinterpret_cast<const uint8_t *>(AddressOf(static_cast<uint32_t>(field))); }
+
+uint16_t ReadWord(const uint8_t *p) { return *reinterpret_cast<const uint16_t *>(p); }
+
+void WriteDword(uint8_t *p, uint32_t value) { *reinterpret_cast<uint32_t *>(p) = value; }
+
+void CopyDwords(uint32_t *dst, const uint32_t *src, uint32_t count)
+{
+    for (uint32_t i = 0; i < count; ++i) {
+        dst[i] = src[i];
+    }
+}
+
+/* the colour key of the entry: (a1 & 0xFF) * 0x10101, as the listing builds it in esi */
+uint32_t ShadeKey(uint32_t a1)
+{
+    const uint32_t shade = a1 & 0xFFu;
+    return (shade << 16) + (shade << 8) + shade;
+}
+
+/* the fill bodies: the unclipped one (18C1314D..18C133EB) and the clipped one (18C133F4..18C137AA) */
+__attribute__((noinline)) void FillUnclipped()
+{
+    __asm__ __volatile__(
+        ".intel_syntax noprefix\n\t"
+        "pushal\n\t"
+        "mov ebx, dword ptr [0x18cb7e14]\n\t"
+        "cmp ebx, dword ptr [0x18c38fdc]\n\t"
+        "jge L18c133eb\n\t"
+        "add ebx, dword ptr [0x18cb7e0c]\n\t"
+        "jl L18c133eb\n\t"
+        "mov edi, dword ptr [0x18c76728]\n\t"
+        "mov esi, dword ptr [0x18cb7dfc]\n\t"
+        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "xor edx, edx\n\t"
+        "mov eax, dword ptr [0x18cb7e14]\n\t"
+        "dec eax\n\t"
+        "imul eax, dword ptr [0x18c76720]\n\t"
+        "add edi, eax\n\t"
+        "add edi, dword ptr [0x18cb7e20]\n\t"
+        "add edi, dword ptr [0x18cb7e20]\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [0x18cb7e30], 0\n\t"
+        "xor eax, eax\n\t"
+        "mov ebx, dword ptr [0x18cb7e00]\n\t"
+        "mov dword ptr [0x18cb7e34], ebx\n\t"
+        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov dword ptr [0x18cb7e38], ecx\n\t"
+        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "jmp L18c13207\n\t"
+        "L18c131d3:\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "cmp ebx, 0\n\t"
+        "jg L18c131f5\n\t"
+        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "jmp L18c131f5\n\t"
+        "L18c131e6:\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c133eb\n\t"
+        "sub ebx, eax\n\t"
+        "jle L18c131ff\n\t"
+        "L18c131f5:\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jbe L18c131e6\n\t"
+        "dec ebx\n\t"
+        "jg L18c131f5\n\t"
+        "L18c131ff:\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "jmp L18c1321b\n\t"
+        "L18c13207:\n\t"
+        "xor ebx, ebx\n\t"
+        "L18c13209:\n\t"
+        "mov edi, dword ptr [0x18cb7e28]\n\t"
+        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov edx, dword ptr [0x18cb7e38]\n\t"
+        "L18c1321b:\n\t"
+        "add edx, dword ptr [0x18cb7e24]\n\t"
+        "jl L18c131d3\n\t"
+        "add edi, dword ptr [0x18c76720]\n\t"
+        "inc dword ptr [0x18cb7e14]\n\t"
+        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "sub edx, 0x10000\n\t"
+        "jl L18c13269\n\t"
+        "sub edx, dword ptr [0x18cb7e24]\n\t"
+        "mov esi, dword ptr [0x18cb7e2c]\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov edx, dword ptr [0x18cb7e30]\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov ebx, dword ptr [0x18cb7e34]\n\t"
+        "mov ecx, dword ptr [0x18cb7e3c]\n\t"
+        "jmp L18c132ad\n\t"
+        "L18c13269:\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov eax, dword ptr [0x18cb7e00]\n\t"
+        "sub eax, ebx\n\t"
+        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "mov edx, ecx\n\t"
+        "add edx, 0x10000\n\t"
+        "add edx, eax\n\t"
+        "shr edx, 0x10\n\t"
+        "add cx, ax\n\t"
+        "mov dword ptr [0x18cb7e30], edx\n\t"
+        "mov dword ptr [0x18cb7e34], ebx\n\t"
+        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "xor eax, eax\n\t"
+        "L18c132ad:\n\t"
+        "lea edi, [edi + edx*2]\n\t"
+        "cmp edi, dword ptr [0x18cb7e18]\n\t"
+        "jl L18c13331\n\t"
+        "cmp edi, dword ptr [0x18cb7e1c]\n\t"
+        "jge L18c133eb\n\t"
+        "L18c132c4:\n\t"
+        "dec ebx\n\t"
+        "jl L18c13207\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jb L18c13341\n\t"
+        "je L18c1336e\n\t"
+        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "L18c132de:\n\t"
+        "jl L18c132c4\n\t"
+        "mov dx, word ptr [ebp + eax*2]\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c132c4\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c132c4\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c132c4\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jmp L18c132de\n\t"
+        "L18c1331d:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c133eb\n\t"
+        "sub ebx, eax\n\t"
+        "jl L18c13209\n\t"
+        "L18c13331:\n\t"
+        "dec ebx\n\t"
+        "jl L18c13207\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jbe L18c1331d\n\t"
+        "jmp L18c13331\n\t"
+        "L18c13341:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "sub ebx, eax\n\t"
+        "jl L18c13209\n\t"
+        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "mov edx, ecx\n\t"
+        "add edx, 0x10000\n\t"
+        "add edx, eax\n\t"
+        "shr edx, 0x10\n\t"
+        "add cx, ax\n\t"
+        "lea edi, [edi + edx*2]\n\t"
+        "xor eax, eax\n\t"
+        "jmp L18c132c4\n\t"
+        "L18c1336e:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c133eb\n\t"
+        "sub ebx, eax\n\t"
+        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "mov edx, ecx\n\t"
+        "mov ebp, dword ptr [0x18cb7e14]\n\t"
+        "add edx, 0x10000\n\t"
+        "shl ebp, 1\n\t"
+        "add edx, eax\n\t"
+        "add cx, ax\n\t"
+        "mov eax, edi\n\t"
+        "shr edx, 0x10\n\t"
+        "and ebp, 2\n\t"
+        "and eax, 2\n\t"
+        "xor ebp, eax\n\t"
+        "lea ebp, [edi + edx*2]\n\t"
+        "je L18c133aa\n\t"
+        "dec edx\n\t"
+        "add edi, 2\n\t"
+        "L18c133aa:\n\t"
+        "cmp edx, 8\n\t"
+        "jl L18c133ce\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "mov word ptr [edi + 4], 0\n\t"
+        "mov word ptr [edi + 8], 0\n\t"
+        "mov word ptr [edi + 0xc], 0\n\t"
+        "sub edx, 8\n\t"
+        "add edi, 0x10\n\t"
+        "jmp L18c133aa\n\t"
+        "L18c133ce:\n\t"
+        "dec edx\n\t"
+        "jl L18c133dc\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "dec edx\n\t"
+        "add edi, 4\n\t"
+        "jmp L18c133ce\n\t"
+        "L18c133dc:\n\t"
+        "mov edi, ebp\n\t"
+        "xor eax, eax\n\t"
+        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "jmp L18c132c4\n\t"
+        "L18c133eb:\n\t"
+        "popal\n\t"
+        ".att_syntax prefix\n\t"
+        :
+        :
+        : "memory", "cc");
+}
+
+__attribute__((noinline)) void FillClipped()
+{
+    __asm__ __volatile__(
+        ".intel_syntax noprefix\n\t"
+        "pushal\n\t"
+        "mov ebx, dword ptr [0x18cb7e14]\n\t"
+        "cmp ebx, dword ptr [0x18c38fdc]\n\t"
+        "jge L18c137aa\n\t"
+        "add ebx, dword ptr [0x18cb7e0c]\n\t"
+        "jl L18c137aa\n\t"
+        "mov ebx, dword ptr [0x18cb7e20]\n\t"
+        "cmp ebx, dword ptr [0x18c38fd8]\n\t"
+        "jge L18c137aa\n\t"
+        "add ebx, dword ptr [0x18cb7e08]\n\t"
+        "jl L18c137aa\n\t"
+        "mov edi, dword ptr [0x18c76728]\n\t"
+        "mov esi, dword ptr [0x18cb7dfc]\n\t"
+        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "xor edx, edx\n\t"
+        "mov eax, dword ptr [0x18cb7e14]\n\t"
+        "dec eax\n\t"
+        "imul eax, dword ptr [0x18c76720]\n\t"
+        "add edi, eax\n\t"
+        "mov dword ptr [0x18cb7e40], edi\n\t"
+        "add edi, dword ptr [0x18cb7e20]\n\t"
+        "add edi, dword ptr [0x18cb7e20]\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [0x18cb7e30], 0\n\t"
+        "xor eax, eax\n\t"
+        "mov ebx, dword ptr [0x18cb7e00]\n\t"
+        "mov dword ptr [0x18cb7e34], ebx\n\t"
+        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov dword ptr [0x18cb7e38], ecx\n\t"
+        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "jmp L18c134d8\n\t"
+        "L18c134a4:\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "cmp ebx, 0\n\t"
+        "jg L18c134c6\n\t"
+        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "jmp L18c134c6\n\t"
+        "L18c134b7:\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c137aa\n\t"
+        "sub ebx, eax\n\t"
+        "jle L18c134d0\n\t"
+        "L18c134c6:\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jbe L18c134b7\n\t"
+        "dec ebx\n\t"
+        "jg L18c134c6\n\t"
+        "L18c134d0:\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "jmp L18c134ec\n\t"
+        "L18c134d8:\n\t"
+        "xor ebx, ebx\n\t"
+        "L18c134da:\n\t"
+        "mov edi, dword ptr [0x18cb7e28]\n\t"
+        "mov ecx, dword ptr [0x18c3a030]\n\t"
+        "mov edx, dword ptr [0x18cb7e38]\n\t"
+        "L18c134ec:\n\t"
+        "add edx, dword ptr [0x18cb7e24]\n\t"
+        "jl L18c134a4\n\t"
+        "add edi, dword ptr [0x18c76720]\n\t"
+        "mov eax, dword ptr [0x18cb7e40]\n\t"
+        "add eax, dword ptr [0x18c76720]\n\t"
+        "mov dword ptr [0x18cb7e40], eax\n\t"
+        "cmp eax, dword ptr [0x18cb7e18]\n\t"
+        "jge L18c13517\n\t"
+        "mov eax, dword ptr [0x18cb7e18]\n\t"
+        "L18c13517:\n\t"
+        "mov dword ptr [0x18cb7e44], eax\n\t"
+        "add eax, dword ptr [0x18c76304]\n\t"
+        "cmp eax, dword ptr [0x18cb7e1c]\n\t"
+        "jl L18c1352f\n\t"
+        "mov eax, dword ptr [0x18cb7e1c]\n\t"
+        "L18c1352f:\n\t"
+        "mov dword ptr [0x18cb7e48], eax\n\t"
+        "inc dword ptr [0x18cb7e14]\n\t"
+        "xor eax, eax\n\t"
+        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "sub edx, 0x10000\n\t"
+        "jl L18c13576\n\t"
+        "sub edx, dword ptr [0x18cb7e24]\n\t"
+        "mov esi, dword ptr [0x18cb7e2c]\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov edx, dword ptr [0x18cb7e30]\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov ebx, dword ptr [0x18cb7e34]\n\t"
+        "mov ecx, dword ptr [0x18cb7e3c]\n\t"
+        "jmp L18c135ba\n\t"
+        "L18c13576:\n\t"
+        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov dword ptr [0x18cb7e28], edi\n\t"
+        "mov eax, dword ptr [0x18cb7e00]\n\t"
+        "sub eax, ebx\n\t"
+        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "mov edx, ecx\n\t"
+        "add edx, 0x10000\n\t"
+        "add edx, eax\n\t"
+        "shr edx, 0x10\n\t"
+        "add cx, ax\n\t"
+        "mov dword ptr [0x18cb7e30], edx\n\t"
+        "mov dword ptr [0x18cb7e34], ebx\n\t"
+        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "xor eax, eax\n\t"
+        "L18c135ba:\n\t"
+        "lea edi, [edi + edx*2]\n\t"
+        "mov edx, dword ptr [0x18cb7e18]\n\t"
+        "add edx, dword ptr [0x18c76304]\n\t"
+        "cmp edi, edx\n\t"
+        "jl L18c1367a\n\t"
+        "cmp edi, dword ptr [0x18cb7e1c]\n\t"
+        "jge L18c137aa\n\t"
+        "L18c135dd:\n\t"
+        "dec ebx\n\t"
+        "jl L18c134d8\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jb L18c136b6\n\t"
+        "je L18c136e3\n\t"
+        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "L18c135fb:\n\t"
+        "jl L18c135dd\n\t"
+        "mov dx, word ptr [ebp + eax*2]\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13615\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13615\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "L18c13615:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c135dd\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13633\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13633\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "L18c13633:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c135dd\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13651\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13651\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "L18c13651:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c135dd\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c1366f\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c1366f\n\t"
+        "mov word ptr [edi], dx\n\t"
+        "L18c1366f:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jmp L18c135fb\n\t"
+        "L18c1367a:\n\t"
+        "mov eax, dword ptr [0x18cb7e14]\n\t"
+        "cmp eax, dword ptr [0x18cb7e10]\n\t"
+        "mov eax, 0\n\t"
+        "jg L18c135dd\n\t"
+        "jmp L18c136a6\n\t"
+        "L18c13692:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c137aa\n\t"
+        "sub ebx, eax\n\t"
+        "jl L18c134da\n\t"
+        "L18c136a6:\n\t"
+        "dec ebx\n\t"
+        "jl L18c134d8\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "cmp al, 1\n\t"
+        "jbe L18c13692\n\t"
+        "jmp L18c136a6\n\t"
+        "L18c136b6:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "sub ebx, eax\n\t"
+        "jl L18c134da\n\t"
+        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "mov edx, ecx\n\t"
+        "add edx, 0x10000\n\t"
+        "add edx, eax\n\t"
+        "shr edx, 0x10\n\t"
+        "add cx, ax\n\t"
+        "lea edi, [edi + edx*2]\n\t"
+        "xor eax, eax\n\t"
+        "jmp L18c135dd\n\t"
+        "L18c136e3:\n\t"
+        "inc ebx\n\t"
+        "mov al, byte ptr [esi]\n\t"
+        "inc esi\n\t"
+        "test al, al\n\t"
+        "je L18c137aa\n\t"
+        "sub ebx, eax\n\t"
+        "mov edx, edi\n\t"
+        "inc eax\n\t"
+        "and edx, 2\n\t"
+        "jne L18c136fa\n\t"
+        "dec edx\n\t"
+        "L18c136fa:\n\t"
+        "test dword ptr [0x18cb7e14], 1\n\t"
+        "je L18c13708\n\t"
+        "neg edx\n\t"
+        "L18c13708:\n\t"
+        "dec eax\n\t"
+        "je L18c135dd\n\t"
+        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "L18c13715:\n\t"
+        "jl L18c13708\n\t"
+        "neg edx\n\t"
+        "jl L18c13730\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13730\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13730\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "L18c13730:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c13708\n\t"
+        "neg edx\n\t"
+        "jl L18c13754\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13754\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13754\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "L18c13754:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c13708\n\t"
+        "neg edx\n\t"
+        "jl L18c13778\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c13778\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c13778\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "L18c13778:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jl L18c13708\n\t"
+        "neg edx\n\t"
+        "jl L18c1379c\n\t"
+        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "jl L18c1379c\n\t"
+        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "jge L18c1379c\n\t"
+        "mov word ptr [edi], 0\n\t"
+        "L18c1379c:\n\t"
+        "add edi, 2\n\t"
+        "sub ecx, 0x10000\n\t"
+        "jmp L18c13715\n\t"
+        "L18c137aa:\n\t"
+        "popal\n\t"
+        ".att_syntax prefix\n\t"
+        :
+        :
+        : "memory", "cc");
+}
+
+/* the blit state of a -1 entry (18C13107..18C1314D); true when the entry is clipped (18C13137, 18C13147) */
+bool SetupWordBlit(const ListDraw &e, uint32_t palette)
+{
+    const uint8_t *header = HeaderOf(e.field0C);
+    const int32_t cols = ReadWord(header);
+    const int32_t rows = ReadWord(header + 2);
+    const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
+
+    BlitPalette() = palette;
+    BlitStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 0xC));
+    BlitCols() = cols;
+    BlitRows() = rows;
+    BlitWidth() = sizes[cols];
+    BlitHeight() = sizes[rows];
+    BlitYLimit() = 0;
+    BlitY() = e.y >> 16;
+    BlitSurfaceMin() = objectdraw::ObjectDrawGlobals::SurfaceMin();
+    BlitSurfaceMax() = objectdraw::ObjectDrawGlobals::SurfaceMax();
+    BlitX() = e.x >> 16;
+    BlitStep() = *objectdraw::ObjectDrawGlobals::Step();
+
+    return BlitX() < 0 || BlitX() + BlitWidth() >= objectdraw::ObjectDrawGlobals::ClipRight();
+}
+
+/* the blit state of a -2 entry (18C13875..18C138F1); true when the entry is clipped (18C138F1, 18C13901) */
+bool SetupByteBlit(const ListDraw &e, uint32_t palette)
+{
+    const uint8_t *header = HeaderOf(e.field0C);
+    const int32_t cols = header[0];
+    const int32_t rows = header[1];
+    const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
+
+    BlitPalette() = palette;
+    BlitStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 8));
+    BlitCols() = cols;
+    BlitRows() = rows;
+    BlitWidth() = sizes[cols];
+    BlitHeight() = sizes[rows];
+    BlitYLimit() = 0;
+    BlitY() = e.y;
+    BlitSurfaceMin() = objectdraw::ObjectDrawGlobals::SurfaceMin();
+    BlitSurfaceMax() = objectdraw::ObjectDrawGlobals::SurfaceMax();
+    BlitX() = e.x;
+    BlitStep() = *objectdraw::ObjectDrawGlobals::Step();
+
+    return BlitX() < 0 || BlitX() + BlitWidth() >= objectdraw::ObjectDrawGlobals::ClipRight();
+}
+
+void RunFill(bool clipped)
+{
+    if (clipped) {
+        FillClipped();
+    } else {
+        FillUnclipped();
+    }
+}
+
+/* a -1 entry: the cache helper when the flag is set (18C13038), else the shade and the software blit (18C1309C) */
+void DrawWordEntry(const ListDraw &e, uint32_t key)
+{
+    const uint8_t *header = HeaderOf(e.field0C);
+    if ((LandscapeHwByte() & kCacheFlag) != 0) {
+        const uint8_t *stream = header + 0xC;
+        objectdraw::HardwareHelpers::CacheEntry(
+            key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(e.field10))),
+            stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(e.x), static_cast<float>(e.y),
+            ShadeKey(e.a1), 0, 0, 0);
+        return;
+    }
+    /* the palette is the entry's field10; the shade factor is the whole a1 (18C1309C) */
+    uint32_t palette = static_cast<uint32_t>(e.field10);
+    PixelShadeScale()(&palette, e.a1);
+    RunFill(SetupWordBlit(e, palette));
+}
+
+/* a -2 entry: the palette copies (18C137B3..18C13807), then the cache helper (18C13822) or the shade and the blit (18C13866) */
+void DrawByteEntry(const ListDraw &e, uint32_t key)
+{
+    const uint8_t *header = HeaderOf(e.field0C);
+    const uint32_t shade = static_cast<uint32_t>(static_cast<int32_t>(e.a1) >> 16);
+    const uint32_t *source = reinterpret_cast<const uint32_t *>(AddressOf(static_cast<uint32_t>(e.field10)));
+
+    /* the copies of 18C137B3..18C13807: the 0x180-byte palette source, the shade's palette row and the row at shade+8 */
+    CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), source, kSourceDwords);
+    const uint32_t *paletteRow = reinterpret_cast<const uint32_t *>(objectdraw::ObjectDrawGlobals::PaletteRow(shade));
+    CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::PaletteCopy()), paletteRow, kRowDwords);
+    /* (shade + 8) * 64 bytes on, in 32-bit arithmetic as the listing's shl and add */
+    const uint32_t *recordRow = reinterpret_cast<const uint32_t *>(
+        AddressOf(static_cast<uint32_t>(e.field10) + ((shade + 8u) << 6)));
+    CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::RecordCopy()), recordRow, kRowDwords);
+
+    if ((LandscapeHwByte() & kCacheFlag) != 0) {
+        const uint8_t *stream = header + 8;
+        objectdraw::HardwareHelpers::CacheEntry(
+            key, reinterpret_cast<uint16_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), stream, header[0], header[1],
+            static_cast<float>(e.x), static_cast<float>(e.y), ShadeKey(e.a1), 0, 0, 0);
+        return;
+    }
+    /* the palette starts at the scaled source (18C13807), the factor is a1 & 0xFF (18C13866) */
+    uint32_t palette = static_cast<uint32_t>(AddressOf(0x18C74A40u));
+    PixelShadeScale()(&palette, e.a1 & 0xFFu);
+    RunFill(SetupByteBlit(e, palette));
+}
+
+/* an object entry: the info callback (ecx = id, edx = -1; 18C13F6A) and slot 2 (a1, x, y, info) */
+void DrawObjectEntry(const ListDraw &e)
+{
+    const SGfxObjectInfo *info = ExportGlobals::ObjectInfoProc()(e.id, -1);
+    ListDrawProc()(e.a1, e.x, e.y, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+}
+
+} /* namespace */
+
+void Pieces::Lists(Frame &f)
+{
+    /* the object list (18C13011..18C13F89) */
+    for (int32_t i = 0; i < f.listCount; ++i) {
+        const ListDraw &e = f.list[i];
+        const uint32_t key = kKeyCounterStart + static_cast<uint32_t>(i);
+        if (e.id == kIdWordSizes) {
+            DrawWordEntry(e, key);
+        } else if (e.id == kIdByteSizes) {
+            DrawByteEntry(e, key);
+        } else {
+            DrawObjectEntry(e);
+        }
+    }
+
+    /* the top list (18C13FA6..18C13FF4): slot 1 with the info block at ebp-0x368 */
+    uint8_t *info = &f.columnMap[kInfoBlockOffset];
+    for (int32_t i = 0; i < f.topCount; ++i) {
+        const TopDraw &t = f.top[i];
+        WriteDword(info, t.stream);
+        WriteDword(info + 4, t.data);
+        info[kInfoFlagOffset] = 0;
+        TopDrawProc()(t.a1, t.xy << 16, t.xy & 0xFFFF0000u, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info)));
+    }
+}
+
+} /* namespace engine::gfxengine::drawobjects */

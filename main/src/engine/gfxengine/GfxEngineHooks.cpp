@@ -14,6 +14,7 @@
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/landscape/Draw.hpp"
 #include "engine/gfxengine/objectdraw/DrawShadow.hpp"
+#include "engine/gfxengine/drawobjects/DrawObjectsShadow.hpp"
 #include "engine/gfxengine/objectdraw/HardwareShadow.hpp"
 #include "engine/gfxengine/objectdraw/HelperShadow.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
@@ -829,6 +830,7 @@ const GfxHook kGfxHooks[] = {
     /* wave: render exports */
     {0x18C15CD0, {0x8B, 0x44, 0x24, 0x1C, 0x81}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderResource, "RebuiltGfxEngine::RenderResource"},
     {0x18C15EF0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderObject, "RebuiltGfxEngine::RenderObject"},
+    {0x18C11BB0, {0x55, 0x8B, 0xEC, 0xB8, 0x98}, (void *)engine::gfxengine::drawobjects::DrawObjectsShadow::Run, "DrawObjects"},
     /* the software object draws (the slots of GfxHardwareState::ObjectProcs) */
     {0x18C160A0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<0>, "ObjectDraw0"},
     {0x18C1D060, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<1>, "ObjectDraw1"},
