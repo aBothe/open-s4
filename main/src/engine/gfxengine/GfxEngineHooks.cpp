@@ -974,6 +974,7 @@ constexpr MovedRange kMovedState[] = {
     {0x18CA0804, 0x18CA08B4}, /* S4R_texturePages */
     {0x18CA08B4, 0x18CA08C8}, /* S4R_cameraState */
     {0x18CA08C8, 0x18CA11C8}, /* S4R_vertexTemplates */
+    {0x18CA11C8, 0x18CA1200}, /* S4R_landscapeState */
     {0x18C40938, 0x18C65D2C}, /* settings, temporary text, GUI surfaces, object draw scratch, record table */
     {0x18C65D48, 0x18C65D4C}, {0x18C65D54, 0x18C65D58}, /* object draw streams */
     {0x18C3A504, 0x18C3A518}, /* DrawOk, the two width floats, the column count and offset */

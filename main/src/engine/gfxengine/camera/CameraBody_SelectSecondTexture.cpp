@@ -253,7 +253,7 @@ L18C2DCF0:
     callRet = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),
                                        reinterpret_cast<int32_t *>(&S[0x3C / 4]),
                                        reinterpret_cast<int32_t *>(&S[0x68 / 4]),
-                                       reinterpret_cast<uint8_t *>(uintptr_t(0x18CA11F0u)),
+                                       reinterpret_cast<uint8_t *>(uintptr_t((GFX_ADDR(S4R_landscapeState) + 0x28))),
                                        1u,
                                        &S[0x24 / 4]);
 

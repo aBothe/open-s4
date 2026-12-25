@@ -17,7 +17,7 @@ class CellFlagTable {
 public:
     /* the global table and its flag (the original addresses) */
     static inline const uint32_t kTableAddress = (GFX_ADDR(S4R_landscapeColours) + 0x2844);
-    static constexpr uint32_t kFlagAddress = 0x18CA11F8;
+    static inline const uint32_t kFlagAddress = (GFX_ADDR(S4R_landscapeState) + 0x30);
     static constexpr uint32_t kEntryBytes = 8;
 
     /* 0x18CA11F8: the flag (0..15) that selects the table block */

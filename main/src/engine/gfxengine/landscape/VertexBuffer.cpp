@@ -4,6 +4,7 @@
  * to the buffer plus 0x1E00, and in software mode allocates the luminance tables (0x16800 bytes, the pointer aligned up
  * to 2 KiB: TextureBatch::Bind addresses them as base + slot << 11).
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -22,7 +23,7 @@ struct Vertex {
 static_assert(sizeof(Vertex) == 0x20, "Vertex");
 
 /* 0x18CA11E8: the luminance tables as GfxNew returned them (the pointer that is freed) */
-inline uint32_t &LuminanceAllocation() { return GAME_VAR(uint32_t, 0x18CA11E8); }
+inline uint32_t &LuminanceAllocation() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeState) + 0x20)); }
 
 inline void *Pointer(uint32_t address) { return reinterpret_cast<void *>(static_cast<uintptr_t>(address)); }
 

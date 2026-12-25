@@ -47,5 +47,6 @@ uint32_t S4R_scrollState[0x8];
 uint32_t S4R_texturePages[0x2C];
 uint32_t S4R_cameraState[0x5];
 uint32_t S4R_vertexTemplates[0x240];
+uint32_t S4R_landscapeState[0xE];
 
 } /* extern "C" */

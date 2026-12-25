@@ -130,7 +130,7 @@ L18C25D52:
     /* 0x18C25D90..0x18C25DB5: cl = 1 when the column [esp+88] + OddColumn() + 1 is in 0..MapStride-1 */
     ecx = (int32_t)S[0x88 / 4];                            /* mov ecx,[esp+88] */
     edx = 0;                                               /* xor edx,edx */
-    edx = Byte(0x18CA11F1u);                               /* mov dl,[0x18ca11f1] (OddColumn) */
+    edx = Byte((GFX_ADDR(S4R_landscapeState) + 0x29));                               /* mov dl,[0x18ca11f1] (OddColumn) */
     ecx = Add32(Add32(edx, ecx), 1);                       /* lea ecx,[edx+ecx+1] */
     cl = (ecx >= 0 && ecx < MapStride()) ? 1 : 0;          /* test ecx,ecx; jl; cmp ecx,[stride]; jge; mov cl,1 / xor cl,cl */
     ecx = SetLow8(ecx, cl);

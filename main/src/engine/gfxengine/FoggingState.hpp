@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_FOGGINGSTATE_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/landscape/Globals.hpp"
 
@@ -16,7 +17,7 @@ public:
     static void SetUpdateMode(uint32_t mode);
     static void SetFadingStep(int32_t step);
     /* 0x18CA11F4: 0xF after SetUpdateMode, the step after SetFadingStep (meaning not known) */
-    static int32_t &Unk18CA11F4() { return GAME_VAR(int32_t, 0x18CA11F4); }
+    static int32_t &Unk18CA11F4() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeState) + 0x2C)); }
 
 private:
     /* 0x18C3A510: the mode of SetUpdateMode, or 0xFFFF3CB0 (-50000) (meaning not known) */

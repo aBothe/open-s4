@@ -54,6 +54,7 @@ extern uint32_t S4R_scrollState[0x8];   /* 0x18CA07E4: saved and previous scroll
 extern uint32_t S4R_texturePages[0x2C];   /* 0x18CA0804: 44 texture pointers */
 extern uint32_t S4R_cameraState[0x5];   /* 0x18CA08B4: camera sums and origins */
 extern uint32_t S4R_vertexTemplates[0x240];   /* 0x18CA08C8: the texture templates */
+extern uint32_t S4R_landscapeState[0xE];   /* 0x18CA11C8: the landscape draw variables */
 
 } /* extern "C" */
 

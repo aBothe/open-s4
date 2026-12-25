@@ -52,7 +52,7 @@ int32_t ExtraCoordinate(const float &value, const float &bias)
 
 uint32_t Visibility(const GfxMapCell &cell)
 {
-    const uint32_t layer = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18CA11F8));
+    const uint32_t layer = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeState) + 0x30)));
     const uint32_t index = (cell.flags3 >> 3 & 7u) + ((layer << 7) + (cell.flags3 & 7u)) * 8u;
     return CellFlagTable::EntryWord(index * 8u) & 0xFFu;
 }

@@ -87,7 +87,7 @@ int32_t RowFlagLimit()
 /* 0x18CA11F4: the source of CellFlagTable::Flag() for a row (FoggingState::Unk18CA11F4 names the same dword) */
 uint32_t FlagSource()
 {
-    return GAME_VAR(uint32_t, 0x18CA11F4);
+    return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeState) + 0x2C));
 }
 
 /* 0x18C66544 + index: a divisor byte (GUESS: the wave steps). The index may be negative (the original adds it as a
