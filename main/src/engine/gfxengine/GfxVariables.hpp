@@ -43,6 +43,7 @@ extern uint32_t S4R_objectListB[0x1F9];   /* 0x18C75B20: 20 byte records */
 extern uint32_t S4R_drawState[0x6];   /* 0x18C76304: row bytes, list counts, pitch, a shade target and the step pointer */
 extern uint32_t S4R_accessoryIcons[0x100];   /* 0x18C7631C: 256 pointers */
 extern uint32_t S4R_surfaceState[0x8];   /* 0x18C7671C: the draw surface: pitch, limits, origin and the size table pointer */
+extern uint32_t S4R_engineCallbacks[0xF];   /* 0x18C7673C: the object draw routines, callbacks and lock flags */
 
 } /* extern "C" */
 

@@ -41,7 +41,7 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C3A030: the start value of the horizontal phase accumulator (16.16) */
     static int32_t &Phase0() { return reinterpret_cast<int32_t &>(S4R_renderMask); }
     /* 0x18C76758: the pixel table (256 16-bit pixels) of the second draw; the draw is skipped while it is NULL */
-    static uint32_t &SecondPalette() { return GAME_VAR(uint32_t, 0x18C76758); }
+    static uint32_t &SecondPalette() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_engineCallbacks) + 0x1C)); }
     /* 0x18C7631C: a table of 256 pointers, indexed by the flag byte of the record; the pointer is the second draw's data */
     static uint32_t &FlagTable(uint8_t flag) { return GAME_VAR(uint32_t, GFX_ADDR(S4R_accessoryIcons) + flag * 4); }
 };

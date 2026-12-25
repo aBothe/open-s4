@@ -47,7 +47,7 @@ struct ObjectDrawGlobals {
     /* 0x18C76304: bytes of one visible row, from its first byte */
     static int32_t &RowBytes() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
     /* 0x18C76758: the unscaled source row of slot 5 (also read by the second draw of slot 1) */
-    static uint16_t *&RawSourceRow() { return GAME_VAR(uint16_t *, 0x18C76758); }
+    static uint16_t *&RawSourceRow() { return GAME_VAR(uint16_t *, (GFX_ADDR(S4R_engineCallbacks) + 0x1C)); }
     /* 0x18C7631C[index]: pointer to a second stream record (slot 5 indexes it by info) */
     static const uint8_t *&SecondRecord(uint32_t info) { return GAME_VAR(const uint8_t *, GFX_ADDR(S4R_accessoryIcons) + info * 4); }
     /* 0x18C33860: float factor of the row heights (the step of the scaled rows) */

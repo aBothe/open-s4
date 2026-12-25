@@ -15,7 +15,7 @@ public:
 
     static bool IsValidIndex(int index) { return index >= 0 && index < kCount; }
     static void **Icons() { return reinterpret_cast<void **>(uintptr_t(GFX_ADDR(S4R_accessoryIcons))); }  /* kCount pointers */
-    static uint32_t &PaletteIndex() { return GAME_VAR(uint32_t, 0x18C76758); }         /* one for all icons */
+    static uint32_t &PaletteIndex() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_engineCallbacks) + 0x1C)); }         /* one for all icons */
 };
 
 } /* namespace engine::gfxengine */
