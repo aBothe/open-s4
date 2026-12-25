@@ -20,8 +20,7 @@ public:
     static bool CheckRenderConfiguration(engine::IGfxEngine *self, engine::SGfxRenderConfiguration cfg);
 
 private:
-    /* the size of the resolution mode, read from the immediates of the original's switch (they stay in place behind
-     * the hook): a patched GfxEngine.dll (1920x1080 in place of 1024x768) keeps its size */
+    /* the size of the resolution mode; an illegal mode is traced and gives the default */
     static void ResolutionSize(uint32_t mode, int32_t &width, int32_t &height);
 };
 

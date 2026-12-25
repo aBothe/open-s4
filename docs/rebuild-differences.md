@@ -62,3 +62,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CGameHost::OnJoinRecord` (0x57A7A0) sends zeros in the ten record bytes the original leaves as stack contents.
 - The tick length setup (0x59AEC0) uses C double arithmetic where the original uses x87, so the last bit may differ.
 - `CGameHost::OnMapBlockRequest` (0x5783F0) fills the rest of a short last block with zeros; the original sends stale stack bytes. `OnMapBlockArrived` (0x578840) copies at most 0x304 bytes of the record; the original can overrun its frame.
+- **Resolution table** (`RenderConfigurationCheck.cpp`) is in C++, no longer read from GfxEngine.dll's instructions: a patched or swapped DLL no longer changes a size. `S4REBUILD_MODE2=1920x1080` replaces the 1024x768 of mode 2, which is what the patched DLL did.
