@@ -57,6 +57,10 @@ public:
 
     /* 0x4035F0 (thiscall, no arguments, ret 0; the body of the destructor): the vtable becomes 0x5C1A5C, the bucket vector's begin is
      * freed (operator delete 0x5AFEF6) and its three pointers are zeroed. The copy loop in front of it runs zero times. */
+    /* 0x403060 (thiscall, three stack arguments: the sentinel key, the bucket count and the flag byte; ret 0xC; the thunk returns
+     * this): the constructor, run on a 0x2C byte block by CellMapSetup. Defined in util/TSparseMapU8Construct.cpp. */
+    void Construct(uint32_t sentinelKey, uint32_t count, uint8_t flag);
+
     void ReleaseBuckets();
 
     uint8_t *vtbl;             /* +0x00 */
@@ -86,5 +90,7 @@ void *CC_THISCALL S4R_TSparseMapU8_ScalarDeleting(util::TSparseMapU8 *self, uint
 void CC_STDCALL S4R_TSparseMapU8_Ignored(uint32_t first, uint32_t second);                                  /* 0x4036B0 (stdcall, two arguments; ret 8): a no-op */
 int32_t CC_CDECL S4R_TSparseMapU8_ReleaseNodesAtExit();                                                     /* 0x4036C0 (cdecl, no arguments; ret 0) */
 void *CC_CDECL S4R_TSparseMapU8_SparsePool();                                                              /* 0x403670 (cdecl, no arguments; ret 0; returns the pool at 0xA34540) */
+
+void *CC_THISCALL S4R_TSparseMapU8_Construct(util::TSparseMapU8 *self, uint32_t sentinelKey, uint32_t bucketCount, uint8_t flag); /* 0x403060 (thiscall, three stack arguments; ret 0xC; returns this) */
 
 #endif

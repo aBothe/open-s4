@@ -392,15 +392,13 @@ void CC_THISCALL S4R_CMapGeneratorHost_SetVerticalNibble(CMapGeneratorHost *self
    cells138 (count08 * 4 bytes), kind 6 with cells13C (count08 * 4 bytes) and kind 0xDC with the 0x5C bytes at +0xC4. Sub-kind 0 for all. */
 void CMapGeneratorHost::WriteBlocks(io::CMapFile *file)
 {
-    using WriteBlockFn = void (CC_THISCALL *)(io::CMapFile *, uint32_t, uint32_t, const void *, uint32_t, uint32_t);
-    const WriteBlockFn write = reinterpret_cast<WriteBlockFn>(0x00404950u);
     const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
     const uint32_t cellBytes = static_cast<uint32_t>(count08) << 2;
 
-    write(file, 1u, 0u, base + 0x120, 0x18u, 0u);
-    write(file, 0xDu, 0u, cells138, cellBytes, 0u);
-    write(file, 6u, 0u, cells13C, cellBytes, 0u);
-    write(file, 0xDCu, 0u, base + 0xC4, 0x5Cu, 0u);
+    file->WriteBlock(1u, 0u, base + 0x120, 0x18u, 0u);
+    file->WriteBlock(0xDu, 0u, cells138, cellBytes, 0u);
+    file->WriteBlock(6u, 0u, cells13C, cellBytes, 0u);
+    file->WriteBlock(0xDCu, 0u, base + 0xC4, 0x5Cu, 0u);
 }
 
 void CC_THISCALL S4R_CMapGeneratorHost_WriteBlocks(CMapGeneratorHost *self, io::CMapFile *file)

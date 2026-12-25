@@ -30,6 +30,7 @@ struct SLuaHolder {
 int CC_STDCALL S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const char *name); /* 0x47F100 */
 int CC_THISCALL S4R_SLuaHolder_DoString(SLuaHolder *self, const char *s); /* 0x47F3A0 */
 void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name); /* 0x47F900: foreach over a global table (ret 4) */
+void CC_CDECL S4R_SLuaHolder_ForEachCallback(void); /* 0x47F990: the C closure of foreach (Lua C function, plain ret) */
 
 } /* namespace game::script */
 

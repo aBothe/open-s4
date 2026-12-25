@@ -57,12 +57,14 @@ public:
     void UpdateCell(int cell, int arg);
 
     /* 0x40EFD0 (thiscall, seven stack arguments; ret 0x1C): creates (id 0) or loads (id and stream set) a deco object and returns
-       its id. Original code: a port changed the romans1 seed trace from tick 10 and was taken out (docs/open-points.md). */
-    int CreateObject(int x, int y, int kind, int variant, int pooled, int id, void *stream)
-    {
-        return reinterpret_cast<int (CC_THISCALL *)(CDecoObjects *, int, int, int, int, int, int, void *)>(0x0040EFD0)(
-            this, x, y, kind, variant, pooled, id, stream);
-    }
+       its id. The body is in CDecoObjects_CreateObject.cpp (the groups of the listing's dispatch). */
+    int CreateObject(int x, int y, int kind, int variant, int pooled, int id, void *stream);
+
+    /* the kinds 124..136 (group C of CreateObject): the id of each kind at +0x1358 (a dword per kind), the count of those
+       objects at +0x1546 and the byte at +0x1544 that is set to 12 while the count is zero */
+    uint32_t &GroupCId(int kind) { return reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x1358)[kind]; }
+    uint8_t &GroupCCount() { return *(reinterpret_cast<uint8_t *>(this) + 0x1546); }
+    uint8_t &GroupCLimit() { return *(reinterpret_cast<uint8_t *>(this) + 0x1544); }
 
     /* the ring of the kind, at +0x20 + 0x84 * kind */
     DecoRing &Ring(int kind) { return reinterpret_cast<DecoRing *>(reinterpret_cast<uint8_t *>(this) + 0x20)[kind]; }
@@ -177,5 +179,6 @@ int CC_THISCALL S4R_CDecoObjects_CreateObjectMarkingKind(game::simulation::CDeco
 int CC_THISCALL S4R_CDecoObjects_CreateObjectByteFlag(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int id, uint8_t pooledByte, void *stream); /* 0x40E9D0 (ret 0x1C) */
 /* 0x410E90 (cdecl, one argument: the size; ret 0): a third copy of 0x40DCD0 (the same AllocBlock on the deco pool 0x682A38) */
 void *CC_CDECL S4R_CDecoObjects_AllocBlock_410E90(int size);
+int CC_THISCALL S4R_CDecoObjects_CreateObject(game::simulation::CDecoObjects *self, int x, int y, int kind, int variant, int pooled, int id, void *stream); /* 0x40EFD0 (ret 0x1C) */
 
 #endif

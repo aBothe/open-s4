@@ -399,6 +399,7 @@ int32_t CC_THISCALL S4R_ISettlerRole_WatchAreaInterval(game::roles::ISettlerRole
 void CC_THISCALL S4R_ISettlerRole_SetTaskObject(game::roles::ISettlerRole *self, int value);
 int CC_THISCALL S4R_ISettlerRole_TaskObjectPos(game::roles::ISettlerRole *self);
 void CC_THISCALL S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self); /* 0x444B60, 0x447620, 0x448100 */
+msvc6::OStream *CC_THISCALL S4R_ISettlerRole_DumpBase(void *self, msvc6::OStream *stream); /* 0x458920: slot 1, the debug dump */
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

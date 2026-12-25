@@ -153,6 +153,7 @@ public:
 
     /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
     void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 */
+    void WriteBlock(unsigned kind, unsigned sub, const void *data, unsigned size, unsigned zero); /* 0x404950 (thiscall, five stack arguments; ret 0x14) */
     void WriteHeader(const char *name);                           /* 0x405020: the section header record (chunk 0xFA) */
     void WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zero);                /* 0x404F80 */
 };
@@ -205,6 +206,7 @@ unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n);           
 
 /* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
 void CC_THISCALL S4R_CMapFile_WriteSection(io::CMapFile *self, const char *name);     /* 0x405020 */
+void CC_THISCALL S4R_CMapFile_WriteBlock(io::CMapFile *self, unsigned kind, unsigned sub, const void *data, unsigned size, unsigned zero); /* 0x404950 (ret 0x14) */
 void CC_THISCALL S4R_CMapFile_WriteObject(io::CMapFile *self, unsigned id, unsigned a, void *obj, unsigned zero); /* 0x404F80 */
 
 /* the tree helpers (io/CMapFile.cpp): the thiscall ones get the object (or the iterator) in ecx, unused where noted */

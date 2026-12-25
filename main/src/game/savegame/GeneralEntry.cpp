@@ -37,6 +37,31 @@ void GeneralEntry::Load(void *s)
     ReadBytes(s, &b50, 1);
 }
 
+/* stream slot 4: write n bytes from p (stdcall: the stream, the buffer, the count) */
+static void WriteStreamBytes(void *s, const void *p, uint32_t n)
+{
+    reinterpret_cast<io::stream::CMemStream *>(s)->WriteBytes(p, n);
+}
+
+/* 0x4076E0: the version dword 1, then the tag, the 0x40 text bytes, d44, d48, d4c and the byte b50 (thiscall, one stack argument: the stream; ret 4) */
+void GeneralEntry::Save(void *s)
+{
+    uint32_t version = 1;
+    WriteStreamBytes(s, &version, 4);
+    WriteStreamBytes(s, &tag, 4);
+    WriteStreamBytes(s, text, 0x40);
+    WriteStreamBytes(s, &d44, 4);
+    WriteStreamBytes(s, &d48, 4);
+    WriteStreamBytes(s, &d4c, 4);
+    WriteStreamBytes(s, &b50, 1);
+}
+
+void CC_THISCALL S4R_GeneralEntry_Save(GeneralEntry *self, void *stream)
+{
+    self->Save(stream);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_GeneralEntry_Load(GeneralEntry *self, void *stream)
 {
     self->Load(stream);

@@ -45,13 +45,14 @@
  *   47F982  pop esi
  *   47F983  ret 4
  *
- * The callback 0x47F990 (not rebuilt here) reads the holder from 0x7792B8, selects it, converts argument 1 with lua_tostring
+ * The callback 0x47F990 (S4R_SLuaHolder_ForEachCallback, below) reads the holder from 0x7792B8, selects it, converts argument 1 with lua_tostring
  * and argument 2 with lua_tonumber, and returns with the eax of the last call. The callers of 0x47F900 (0x481E86, the
  * script's name command) ignore its eax, so the thunk is void. */
 
 #include "s4.h"
 #include "lua/LuaCore.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/script/ScriptHelpers.hpp"
 
 namespace game::script {
 
@@ -63,10 +64,10 @@ SLuaHolder *&CallbackHolder()
     return GAME_VAR(SLuaHolder *, 0x007792B8);
 }
 
-/* the C closure that foreach calls for each entry (0x47F990, the original's code; the address is pushed as the function) */
+/* the C closure that foreach calls for each entry (S4R_SLuaHolder_ForEachCallback, 0x47F990; pushed as the function) */
 void *ForEachCallback()
 {
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(0x0047F990u));
+    return reinterpret_cast<void *>(&S4R_SLuaHolder_ForEachCallback);
 }
 
 /* 1 when the value at the stack index has the tag -3 (0x5A3950); the original takes this test for the table argument */
@@ -96,6 +97,22 @@ void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name
         CallbackHolder() = nullptr;
     }
     lua::EndBlock();
+}
+
+/* 0x47F990 (cdecl, no arguments, plain ret; the Lua C function that foreach calls for each entry, pushed by 0x47F900):
+   the holder of the foreach (0x7792B8) is selected, its argument 1 is checked (LuaCheckArg, 0x47F840) and converted with
+   lua_tostring (0x5A3AA0; a number on the stack becomes a string), then argument 2 is checked and converted with lua_tonumber
+   (0x5A3A50, whose double the original drops with fstp st(0)). Lua 3.2 C functions return void, so no result is set. */
+void CC_CDECL S4R_SLuaHolder_ForEachCallback(void)
+{
+    SLuaHolder *holder = CallbackHolder();
+    holder->Select();
+    S4R_LuaCheckArg(holder, 1);
+    (void)lua::ToString(lua::GetParam(1));
+    holder = CallbackHolder();
+    holder->Select();
+    S4R_LuaCheckArg(holder, 2);
+    (void)lua::ToNumber(lua::GetParam(2));
 }
 
 } /* namespace game::script */

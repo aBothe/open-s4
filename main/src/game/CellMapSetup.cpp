@@ -25,9 +25,6 @@ namespace game {
 
 namespace {
 
-/* the constructor of TSparseMapU8 at 0x403060 (thiscall, three stack arguments: two ints and a byte; ret 0xC; returns this) */
-using SparseMapCtorFn = void *(CC_THISCALL *)(void *self, int32_t first, int32_t second, uint8_t flag);
-
 /* replaces the block a pointer holds by a new zeroed block of bytes bytes: the old block is freed and the pointer cleared first */
 template <class T>
 void ReplaceZeroedBlock(T *&slot, uint32_t bytes)
@@ -80,9 +77,10 @@ void SetupCellMaps(int32_t size)
         return;
     }
     msvc6::UnwindGuard freeBlock([&] { msvc6::OperatorDelete(block); });
-    void *const object = reinterpret_cast<SparseMapCtorFn>(0x00403060)(block, size, size, 0);
+    util::TSparseMapU8 *const object = static_cast<util::TSparseMapU8 *>(block);
+    object->Construct(static_cast<uint32_t>(size), static_cast<uint32_t>(size), 0);
     freeBlock.Dismiss();
-    iconLayer = static_cast<util::TSparseMapU8 *>(object);
+    iconLayer = object;
 }
 
 } // namespace game

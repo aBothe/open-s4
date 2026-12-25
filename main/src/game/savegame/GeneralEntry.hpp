@@ -17,10 +17,12 @@ struct GeneralEntry {
     uint8_t  pad[3];
 
     void Load(void *stream);                 /* 0x407750 (thiscall, one stack argument: the stream; ret 4) */
+    void Save(void *stream);                 /* 0x4076E0 (thiscall, one stack argument: the stream; ret 4) */
 };
 static_assert(sizeof(GeneralEntry) == 0x54, "GeneralEntry");
 
 } /* namespace game::savegame */
 void CC_THISCALL S4R_GeneralEntry_Load(game::savegame::GeneralEntry *self, void *stream); /* 0x407750 */
+void CC_THISCALL S4R_GeneralEntry_Save(game::savegame::GeneralEntry *self, void *stream); /* 0x4076E0 */
 
 #endif

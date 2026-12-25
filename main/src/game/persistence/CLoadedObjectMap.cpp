@@ -44,6 +44,35 @@ void CLoadedObjectMap::Set(uint32_t id, void *object)
     found->object = object;
 }
 
+/* 0x40CD80 (thiscall on the tree, one stack argument: the address of the key; ret 4): _Tree::lower_bound. Returns the first
+ * node whose id is not less than the key, or the header node when there is none. */
+static CLoadedObjectMap::Node *LowerBoundId(msvc6::Tree<CLoadedObjectMap::Node> *tree, const uint32_t *key)
+{
+    using LowerBoundFn = CLoadedObjectMap::Node *(CC_THISCALL *)(msvc6::Tree<CLoadedObjectMap::Node> *, const uint32_t *);
+    return reinterpret_cast<LowerBoundFn>(0x0040CD80)(tree, key);
+}
+
+/* 0x40C310 (cdecl, one stack argument: the id; plain ret) */
+void *CLoadedObjectMap::Get(uint32_t id)
+{
+    msvc6::Tree<Node> &tree = Tree();
+    Node *const node = LowerBoundId(&tree, &id);
+    /* no node: the value slot of the header is returned, as the original does */
+    if (node == tree.head || id < node->id)
+        return tree.head->object;
+    return node->object;
+}
+
+/* 0x40C360 (cdecl, one stack argument: the id; plain ret) */
+void *CLoadedObjectMap::Find(uint32_t id)
+{
+    msvc6::Tree<Node> &tree = Tree();
+    Node *const node = LowerBoundId(&tree, &id);
+    if (node == tree.head || id < node->id)
+        return nullptr;
+    return node->object;
+}
+
 uint32_t CLoadedObjectMap::ReadId(msvc6::IStream &in)
 {
     unsigned long id; /* not initialised in the original: the stream writes it */
@@ -68,6 +97,22 @@ uint32_t CC_CDECL S4R_CLoadedObjectMap_ReadId(msvc6::IStream *in)
     const uint32_t id = game::persistence::CLoadedObjectMap::ReadId(*in);
     S4R_NO_TAIL_JUMP();
     return id;
+}
+
+/* 0x40C310 (plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_Get(uint32_t id)
+{
+    void *object = game::persistence::CLoadedObjectMap::Get(id);
+    S4R_NO_TAIL_JUMP();
+    return object;
+}
+
+/* 0x40C360 (plain ret) */
+void *CC_CDECL S4R_CLoadedObjectMap_Find(uint32_t id)
+{
+    void *object = game::persistence::CLoadedObjectMap::Find(id);
+    S4R_NO_TAIL_JUMP();
+    return object;
 }
 
 /* 0x40C090 (plain ret) */

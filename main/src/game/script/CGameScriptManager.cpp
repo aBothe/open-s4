@@ -30,6 +30,7 @@
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
+#include "UnwindGuard.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
@@ -181,10 +182,16 @@ CGameScriptManager::CGameScriptManager()
 void CGameScriptManager::Init()
 {
     void *holderMem = operator new(sizeof(SLuaHolder));
+    /* state 0 of the original's frame: a throw from the holder's constructor frees its block */
+    msvc6::UnwindGuard freeHolder([&] { operator delete(holderMem); });
     lua = holderMem ? S4R_LuaHolderCreate((SLuaHolder *)holderMem) : NULL;
+    freeHolder.Dismiss();
 
     void *managerMem = operator new(0x110);
+    /* state 1: a throw from the manager's constructor frees its block (the holder stays with the object) */
+    msvc6::UnwindGuard freeManager([&] { operator delete(managerMem); });
     refs = managerMem ? (SScriptRefs *)new (managerMem) game::script::CScriptManager(lua) : NULL;
+    freeManager.Dismiss();
 
     S4R_RegisterCFunction(lua, (void *)CGameScriptManager::RequestEvent, "request_event");
     S4R_RegisterCFunction(lua, (void *)CGameScriptManager::RequestEvents, "request_events");
@@ -370,6 +377,12 @@ void CGameScriptManager::Update(unsigned tick)
     }
 }
 
+/* 0x47d7f0 (thiscall, ret 0): CGameScriptManager::Init, the hook of the address (the constructor calls the method) */
+void CC_THISCALL S4R_CGameScriptManager_Init(CGameScriptManager *self)
+{
+    self->Init();
+    S4R_NO_TAIL_JUMP();
+}
 void CC_THISCALL S4R_CGameScriptManager_FireEvent0(CGameScriptManager *self, int ev) { self->FireEvent(ev); }
 void CC_THISCALL S4R_CGameScriptManager_FireEvent1(CGameScriptManager *self, int ev, int a) { self->FireEvent(ev, a); }
 void CC_THISCALL S4R_CGameScriptManager_FireEvent2(CGameScriptManager *self, int ev, int a, int b) { self->FireEvent(ev, a, b); }

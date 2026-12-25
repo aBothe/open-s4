@@ -983,10 +983,40 @@ void game::roles::ISettlerRole::SetVtableOnly()
 
 msvc6::OStream &game::roles::ISettlerRole::DumpBase(void *self, msvc6::OStream &stream)
 {
-    using Fn = msvc6::OStream *(CC_THISCALL *)(void *, msvc6::OStream *);
-    /* 0x458920 (thiscall, one argument: the stream; ret 4). Not rebuilt: the port was not verified against the listing, so
-       the original runs, called by its address. It returns the stream in eax. */
-    return *reinterpret_cast<Fn>(static_cast<uintptr_t>(0x00458920u))(self, &stream);
+    /* 0x458920 (thiscall, one argument: the stream; ret 4; returns eax, the stream). Slot 1 of ISettlerRole, the debug dump of the
+       base fields; the derived dumps run it first. Every value is written as ' ' value ' ' with the operator of its listing slot:
+       the stamp first (0x408740 = ObjectBase::WriteStamp, which calls slot 0 of the object), then the constant 2 (unsigned), then the
+       fields in the listing's order. Signed bytes are movsx (+0x04, +0x06), the others zero-extend; the words +0x0E and +0x10 are
+       signed shorts, the rest unsigned. The two floats go through OutFloatBits (the _fpclass check and the precision 0x12). */
+    auto *role = reinterpret_cast<ISettlerRole *>(self);
+    reinterpret_cast<game::simulation::ObjectBase *>(role)->WriteStamp(stream);
+    stream << ' ' << 2u << ' ';
+    stream << ' ' << static_cast<int>(role->state) << ' ';                                   /* +0x04 */
+    stream << ' ' << static_cast<int>(static_cast<uint8_t>(role->goalFlags)) << ' ';         /* +0x05 */
+    stream << ' ' << static_cast<int>(role->duration) << ' ';                                /* +0x06 */
+    stream << ' ' << static_cast<int>(static_cast<uint8_t>(role->frames)) << ' ';            /* +0x07 */
+    stream << ' ' << static_cast<uint16_t>(role->elapsedTicks) << ' ';                       /* +0x08 */
+    stream << ' ' << static_cast<int>(role->forward) << ' ';                                 /* +0x0A */
+    stream << ' ' << static_cast<int>(role->entity) << ' ';                                  /* +0x0B */
+    stream << ' ' << role->stepX << ' ';                                                     /* +0x0E */
+    stream << ' ' << role->stepY << ' ';                                                     /* +0x10 */
+    stream << ' ' << static_cast<uint16_t>(role->settlerId) << ' ';                         /* +0x12 */
+    stream << ' ' << static_cast<int>(role->targetPos) << ' ';                              /* +0x18 */
+    stream << ' ' << role->prevPos << ' ';                                                   /* +0x1C */
+    stream << ' ' << static_cast<uint16_t>(role->targetId) << ' ';                          /* +0x20 */
+    stream << ' ' << static_cast<uint16_t>(role->taskObjectId) << ' ';                      /* +0x22 */
+    stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkX));                          /* +0x24 */
+    stream.OutFloatBits(__builtin_bit_cast(uint32_t, role->walkY));                          /* +0x28 */
+    stream << ' ' << static_cast<uint16_t>(role->word14) << ' ';                            /* +0x14 */
+    stream << ' ' << static_cast<int>(role->queueSkipCount) << ' ';                         /* +0x0C */
+    return stream;
+}
+
+CC_THISCALL msvc6::OStream *S4R_ISettlerRole_DumpBase(void *self, msvc6::OStream *stream)
+{
+    msvc6::OStream *result = &game::roles::ISettlerRole::DumpBase(self, *stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetVtableOnly(game::roles::ISettlerRole *self)

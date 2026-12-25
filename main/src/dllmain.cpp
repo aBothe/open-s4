@@ -571,6 +571,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/script/ScriptDebugAccessViolation.hpp"
+#include "game/script/ScriptDebugSetConfig.hpp"
 #include "io/stream/ReadEscapedChar.hpp"
 #include "io/stream/ReadQuotedString.hpp"
 #include "game/info/SideBarRecordFill41E0B0.hpp"
@@ -7388,6 +7390,17 @@ static const hooks::Hook kHooks[] = {
     {0x004183D0, {0x6A, 0xFF, 0x68, 0x48, 0x1E}, (void *)S4R_CAnimal_SetKindEntry, "CAnimal::SetKindEntry (0x4183D0; thiscall; kind entry and skip count on the stack; ret 8)"},
     {0x0047F900, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)game::script::S4R_SLuaHolder_ForEachGlobal, "game::script::SLuaHolder::ForEachGlobal (0x47F900; thiscall; ret 4)"},
     {0x00484500, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaRandomRoll, "game::script::S4R_LuaRandomRoll (0x484500; cdecl; ret 0)"},
+    {0x00403060, {0x6A, 0xFF, 0x68, 0x9B, 0x09}, (void *)S4R_TSparseMapU8_Construct, "util::TSparseMapU8 constructor (0x403060; thiscall; ret 0xC; returns this)"},
+    {0x004076E0, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_GeneralEntry_Save, "game::savegame::GeneralEntry::Save (0x4076E0)"},
+    {0x00404950, {0x83, 0xEC, 0x1C, 0x8B, 0x44}, (void *)S4R_CMapFile_WriteBlock, "io::CMapFile::WriteBlock (0x404950)"},
+    {0x0040C310, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CLoadedObjectMap_Get, "game::persistence::CLoadedObjectMap::Get (0x40C310; cdecl; plain ret)"},
+    {0x0040C360, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CLoadedObjectMap_Find, "game::persistence::CLoadedObjectMap::Find (0x40C360; cdecl; plain ret)"},
+    {0x0040EFD0, {0x6A, 0xFF, 0x68, 0x93, 0x19}, (void *)S4R_CDecoObjects_CreateObject, "game::simulation::CDecoObjects::CreateObject (0x40EFD0; thiscall; ret 0x1C)"},
+    {0x00482B70, {0x8A, 0x0D, 0xC6, 0x92, 0x77}, (void *)game::script::S4R_LuaDbgAccessViolation, "dbg.av (0x482B70)"},
+    {0x0047F990, {0x8B, 0x0D, 0xB8, 0x92, 0x77}, (void *)game::script::S4R_SLuaHolder_ForEachCallback, "SLuaHolder::ForEachCallback (0x47F990)"},
+    {0x0047D7F0, {0x6A, 0xFF, 0x68, 0x66, 0x49}, (void *)S4R_CGameScriptManager_Init, "CGameScriptManager::Init (0x47D7F0; thiscall; ret 0)"},
+    {0x00484670, {0x6A, 0xFF, 0x68, 0x82, 0x4A}, (void *)game::script::S4R_LuaDbgSetConfigValue, "dbg.scv (0x484670)"},
+    {0x00458920, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_ISettlerRole_DumpBase, "game::roles::ISettlerRole::DumpBase (0x458920)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

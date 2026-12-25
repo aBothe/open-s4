@@ -60,9 +60,9 @@ private:
     static int  EventArgument(SLuaHolder *holder, int arg);
     static void SingleEvent(bool add);
     static void ManyEvents(bool add);
-    void Init();                                             /* 0x47d7f0 (ret 0): the Lua state, the CScriptManager, the
-                                                                command functions, the table Vars and the library tables */
 public:
+    void Init();                                             /* 0x47d7f0 (ret 0): the Lua state, the CScriptManager, the
+                                                                command functions, the table Vars and the library tables (public for the hook thunk) */
     void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
     bool SetBuffer(const void *data, unsigned size);         /* 0x47d9a0 (ret 8): copies the text and runs it (public for the hook thunk) */
@@ -122,5 +122,6 @@ void CC_CDECL S4R_CGameScriptManager_SendPlayerStateEvents(); /* 0x4850B0 */
 bool CC_CDECL S4R_CGameScriptManager_CheckVictory(const char *a, const char *b); /* 0x485230 */
 int CC_CDECL S4R_CGameScriptManager_PlayerHasNoListedBuilding(int player); /* 0x485090 */
 int CC_CDECL S4R_CGameScriptManager_LookupNameValue(const char *name); /* 0x484B90 */
+void CC_THISCALL S4R_CGameScriptManager_Init(game::script::CGameScriptManager *self); /* 0x47D7F0 */
 
 #endif
