@@ -33,9 +33,14 @@ public:
 
     /* 0x18C01000, thiscall (the device), three stack arguments, ret 0xC: the result is the error code (0 when hardware
      * rendering is possible) and the out byte receives a flag */
-    static uint32_t Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd)
-    { return ((uint32_t(CC_THISCALL *)(GfxDevice *, uint8_t *, uint32_t, HWND))0x18C01000)(dev, outFlag, dwordAtCfgPlusOne, hwnd); }
+    static uint32_t Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd);
+
+    /* 0x18C01F20, the callback of IDirect3DDevice7::EnumTextureFormats (stdcall, ret 8) */
+    static uint32_t CC_STDCALL NoteTextureFormat(const uint32_t *format, uint8_t *found);
 };
+
+/* hook entry (0x18C01000, thiscall): installed by GfxEngineHooks.cpp */
+uint32_t CC_THISCALL S4R_HardwareProbe_Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd);
 
 } /* namespace engine::gfxengine */
 

@@ -38,6 +38,7 @@
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/GfxViewport.hpp"
 #include "engine/gfxengine/GuiSurfaceClip.hpp"
+#include "engine/gfxengine/HardwareProbe.hpp"
 #include "engine/gfxengine/HeightLiftTable.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
@@ -565,6 +566,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C078B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookIsSoftwareRenderingAvailable, "SoftwareProbe"},
     {0x18C01950, {0xA1, 0x58, 0x09, 0xC4, 0x18}, (void *)HookCreateSoftware, "CreateSoftware"},
     {0x18C0F5F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitRenderObject, "InitRenderObject"},
+    {0x18C01000, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)engine::gfxengine::S4R_HardwareProbe_Run, "HardwareProbe::Run"},
     {0x18C0D140, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)engine::gfxengine::S4R_GfxDevice_CreateRenderDevice, "GfxDevice::CreateRenderDevice"},
     {0x18C0C5C0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)HookInitCommon, "InitCommon"},
     {0x18C05DF0, {0xA0, 0xCA, 0x8F, 0xC3, 0x18}, (void *)HookIsGuiMode, "IsGuiMode"},
