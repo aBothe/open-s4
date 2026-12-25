@@ -31,10 +31,10 @@ public:
     static uint32_t ScaleChannel(int32_t value, float factor);
 
     /* the static objects of SolidColorFillGuiSurface and SolidColorFillGuiSurfaceRect, with their guard bytes */
-    static DdBltFx &GuiFill() { return GAME_VAR(DdBltFx, 0x18C65E60); }
-    static DdBltFx &GuiRectFill() { return GAME_VAR(DdBltFx, 0x18C65D68); }
-    static uint8_t &GuiFillGuard() { return GAME_VAR(uint8_t, 0x18C65D60); }
-    static uint8_t &GuiRectFillGuard() { return GAME_VAR(uint8_t, 0x18C65EC8); }
+    static DdBltFx &GuiFill() { return GAME_VAR(DdBltFx, (GFX_ADDR(S4R_guiFill) + 0x100)); }
+    static DdBltFx &GuiRectFill() { return GAME_VAR(DdBltFx, (GFX_ADDR(S4R_guiFill) + 0x8)); }
+    static uint8_t &GuiFillGuard() { return GAME_VAR(uint8_t, GFX_ADDR(S4R_guiFill)); }
+    static uint8_t &GuiRectFillGuard() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_guiFill) + 0x168)); }
     /* 0x18C40890: the DDBLTFX of the solid fills that have none (GfxSurface::FillSurface and FillRect) */
     static DdBltFx &StaticFill() { return GAME_VAR(DdBltFx, GFX_ADDR(S4R_staticFill)); }
     /* the two solid fills of the surface and cache code, and the one of the present path */

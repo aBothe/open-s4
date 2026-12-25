@@ -18,7 +18,7 @@ struct GfxCursorState {
     static uint32_t &ClassCursor() { return GAME_VAR(uint32_t, 0x18C665A8); }      /* the class cursor to restore, or 0 */
     static uint32_t &Instance() { return GAME_VAR(uint32_t, 0x18C665AC); }         /* HINSTANCE of the resources */
     static uint8_t &CursorClipped() { return GAME_VAR(uint8_t, 0x18C665B0); }      /* ClipCursor is active */
-    static uint32_t *Cursors() { return &GAME_VAR(uint32_t, 0x18C65DCC); }         /* kCursorCount HCURSORs */
+    static uint32_t *Cursors() { return &GAME_VAR(uint32_t, (GFX_ADDR(S4R_guiFill) + 0x6C)); }         /* kCursorCount HCURSORs */
 };
 
 } // namespace engine::gfxengine

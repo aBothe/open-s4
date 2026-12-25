@@ -14,5 +14,6 @@ uint32_t S4R_staticFill[0x19];
 uint32_t S4R_pair408F4[0x3];
 uint32_t S4R_videoConfig[0xA];
 uint32_t S4R_textParameters[0x4];
+uint32_t S4R_guiFill[0x5B];
 
 } /* extern "C" */

@@ -7,6 +7,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 
@@ -35,7 +36,7 @@ public:
     static uint32_t &Global3AF40() { static uint32_t value = {}; return value; }
     static uint32_t &Global40B80() { static uint32_t value = {}; return value; }
     static uint32_t &Global40EA4() { static uint32_t value = {}; return value; }
-    static uint32_t &Global65EC4() { return GAME_VAR(uint32_t, 0x18C65EC4); }
+    static uint32_t &Global65EC4() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_guiFill) + 0x164)); }
     static uint32_t &Global6D14C() { return GAME_VAR(uint32_t, 0x18C6D14C); }
     static uint32_t &Global7545C() { return GAME_VAR(uint32_t, 0x18C7545C); }
     static uint32_t &GlobalCA07F4() { return GAME_VAR(uint32_t, 0x18CA07F4); }
