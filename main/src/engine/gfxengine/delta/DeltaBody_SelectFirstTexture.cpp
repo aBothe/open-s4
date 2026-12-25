@@ -450,12 +450,12 @@ L18C261F8:
         goto L18C26263;                                    /* cmp eax,ecx; jne 0x18c26263 */
 
     /* 0x18C261FC..0x18C2623E: the first and second corner kinds are the same: the entry of their pair (eax = kind) */
-    ecx = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(eax));   /* xor ecx; mov cl,[eax+0x18c33868] */
+    ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* xor ecx; mov cl,[eax+0x18c33868] */
     eax = ecx;                                             /* mov eax,ecx */
     ecx = 0;                                               /* xor ecx,ecx */
     edx = Sub32(Shl32(Add32(eax, Shl32(eax, 2)), 3), eax);   /* lea edx,[eax+eax*4]; shl edx,3; sub edx,eax (39 * eax) */
     eax = 0;                                               /* xor eax,eax */
-    eax = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(edi));   /* mov al,[edi+0x18c33868] */
+    eax = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(edi));   /* mov al,[edi+0x18c33868] */
     edx = Add32(edx, eax);                                 /* add edx,eax */
     ecx = (int32_t)Byte(0x18C76C1Bu + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
     eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
@@ -474,11 +474,11 @@ L18C26263:
     if (eax != edi)
         goto L18C262B9;                                    /* cmp eax,edi; jne 0x18c262b9 */
     edx = 0;                                               /* xor edx,edx */
-    edx = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(eax));   /* mov dl,[eax+0x18c33868] */
+    edx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* mov dl,[eax+0x18c33868] */
     eax = edx;                                             /* mov eax,edx */
     edx = Sub32(Shl32(Add32(eax, Shl32(eax, 2)), 3), eax);   /* lea edx,[eax+eax*4]; shl edx,3; sub edx,eax (39 * eax) */
     eax = 0;                                               /* xor eax,eax */
-    eax = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(ecx));   /* mov al,[ecx+0x18c33868] */
+    eax = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(ecx));   /* mov al,[ecx+0x18c33868] */
     ecx = 0;                                               /* xor ecx,ecx */
     edx = Add32(edx, eax);                                 /* add edx,eax */
     ecx = (int32_t)Byte(0x18C76C1Bu + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
@@ -498,10 +498,10 @@ L18C262B9:
     if (edi != ecx)
         goto L18C2630C;                                    /* cmp edi,ecx; jne 0x18c2630c */
     ecx = 0;                                               /* xor ecx,ecx */
-    ecx = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(edi));   /* mov cl,[edi+0x18c33868] */
+    ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(edi));   /* mov cl,[edi+0x18c33868] */
     edx = Sub32(Shl32(Add32(ecx, Shl32(ecx, 2)), 3), ecx);   /* lea edx,[ecx+ecx*4]; shl edx,3; sub edx,ecx (39 * ecx) */
     ecx = 0;                                               /* xor ecx,ecx */
-    ecx = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(eax));   /* mov cl,[eax+0x18c33868] */
+    ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* mov cl,[eax+0x18c33868] */
     edx = Add32(edx, ecx);                                 /* add edx,ecx */
     ecx = ebp & 0xFF;                                      /* mov ecx,ebp; and ecx,0xff */
     eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
@@ -538,10 +538,10 @@ L18C2630C:
     /* 0x18C2634C..0x18C263A3: the last entry of the pair (ecx = kind, [esp+30]); the address goes to [esp+1c] */
     eax = 0;                                               /* xor eax,eax */
     edx = 0;                                               /* xor edx,edx */
-    eax = (int32_t)Byte(0x18C33868u + static_cast<uint32_t>(ecx));   /* mov al,[ecx+0x18c33868] */
+    eax = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(ecx));   /* mov al,[ecx+0x18c33868] */
     ecx = Sub32(Shl32(Add32(eax, Shl32(eax, 2)), 3), eax);   /* lea ecx,[eax+eax*4]; shl ecx,3; sub ecx,eax (39 * eax) */
     eax = S[0x30 / 4];                                     /* mov eax,[esp+30] */
-    edx = SetLow8(edx, Byte(0x18C33868u + static_cast<uint32_t>(eax)));   /* mov dl,[eax+0x18c33868] */
+    edx = SetLow8(edx, landscape::TextureKindByte(static_cast<uint32_t>(eax)));   /* mov dl,[eax+0x18c33868] */
     ecx = Add32(ecx, edx);                                 /* add ecx,edx */
     edx = ebp & 0xFF;                                      /* mov edx,ebp; and edx,0xff */
     eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(ecx) * 4u);       /* lea eax,[ecx*4+0x18c76c18] */

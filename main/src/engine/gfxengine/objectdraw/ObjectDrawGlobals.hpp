@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 
@@ -48,9 +49,9 @@ struct ObjectDrawGlobals {
     /* 0x18C7631C[index]: pointer to a second stream record (slot 5 indexes it by info) */
     static const uint8_t *&SecondRecord(uint32_t info) { return GAME_VAR(const uint8_t *, 0x18C7631C + info * 4); }
     /* 0x18C33860: float factor of the row heights (the step of the scaled rows) */
-    static float &RowScale() { return GAME_VAR(float, 0x18C33860); }
+    static const float &RowScale() { return constants::kRowScale; }
     /* 0x18C337BC: the dither mask of the second scaled pass (a colour column is dropped when mask & cols != 0) */
-    static int32_t &DitherMask() { return GAME_VAR(int32_t, 0x18C337BC); }
+    static const int32_t &DitherMask() { return constants::kDitherMask; }
     /* 0x18C737E0: palette rows of 64 bytes, the first 64 bytes copied to 0x18C74BC0 for the object's palette index */
     static const uint8_t *PaletteRow(uint32_t index) { return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x18C737E0u + index * 64u)); }
     /* 0x18C74A40: the 384-byte scratch copy of the main record that PixelShade::Scale scales in place */

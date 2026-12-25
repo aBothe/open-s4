@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 #define S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include "msvc6.h"
 #include "engine/gfxengine/DeltaRows.hpp"
@@ -54,8 +55,8 @@ public:
     /* the first dword of CameraWindow (0x18C39040), read as a number by the column code (GUESS) */
     static uint32_t &CameraWindowWord() { return GAME_VAR(uint32_t, 0x18C39040); }
     static Point &CameraBase() { return GAME_VAR(Point, 0x18C40C18); } /* read by the getters 0x18C08BE0 and 0x18C08BF0 */
-    static int32_t &CameraMaxWidth() { return GAME_VAR(int32_t, 0x18C333E4); } /* EnableCameraWindow's bounds */
-    static int32_t &CameraMaxHeight() { return GAME_VAR(int32_t, 0x18C333E8); }
+    static const int32_t &CameraMaxWidth() { return constants::kCameraMaxWidth; } /* EnableCameraWindow's bounds */
+    static const int32_t &CameraMaxHeight() { return constants::kCameraMaxHeight; }
     static uint8_t &CameraWindowFlag() { return GAME_VAR(uint8_t, 0x18C39093); }
     /* the change flags (ViewChanged, Scrolled, CameraScrolled) are GfxFrameState's; the delta row range (Min, Max) and
      * its redraw byte (Changed) are DeltaRows' */
@@ -77,7 +78,7 @@ public:
     /* the triangle scale: float(view size) * ScaleConstant() */
     static float &TriangleScale() { return GAME_VAR(float, 0x18C39060); }
     static float &CameraTriangleScale() { return GAME_VAR(float, 0x18C39064); }
-    static float ScaleConstant() { return GAME_VAR(float, 0x18C33458); } /* 2/3 / 2^20 */
+    static const float &ScaleConstant() { return constants::kCameraScale; } /* 2/3 / 2^20 */
     /* ViewWidthFloat is MapViewGeometry's (0x18C3A508) */
     static float &CameraWidthFloat() { return GAME_VAR(float, 0x18C3A50C); }
     static int32_t &TriangleTwentyFourth() { return GAME_VAR(int32_t, 0x18C3A028); } /* view width / 24 */

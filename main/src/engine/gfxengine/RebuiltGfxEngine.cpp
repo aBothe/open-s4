@@ -8,6 +8,7 @@
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxHardwareState.hpp"
@@ -411,8 +412,8 @@ int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
                      "fmuls %4\n\t"
                      "fistpll %0"
                      : "=m"(product)
-                     : "m"(value), "m"(width), "m"(*reinterpret_cast<const float *>(0x18C333F0)),
-                       "m"(*reinterpret_cast<const float *>(0x18C3345C)));
+                     : "m"(value), "m"(width), "m"(constants::kScale165),
+                       "m"(constants::kThirtySecond));
     return static_cast<int32_t>(product) >> 16;
 }
 

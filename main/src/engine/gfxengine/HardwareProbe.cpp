@@ -4,6 +4,7 @@
  * caps and the texture formats and releases what it made. The error codes, the trace texts and the order of the calls
  * are the original's. COM calls are stdcall with the object pushed.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -74,9 +75,9 @@ static_assert(offsetof(AdapterIdentifier, driverVersionLow) == 0x400, "AdapterId
 static_assert(offsetof(AdapterIdentifier, whqlLevel) == 0x428, "AdapterIdentifier::whqlLevel");
 
 inline AdapterIdentifier &Adapter() { return GAME_VAR(AdapterIdentifier, 0x18C3AF48); }
-inline const void *IidDirectDraw7() { return reinterpret_cast<const void *>(0x18C355E8); }
-inline const void *IidDirect3D7() { return reinterpret_cast<const void *>(0x18C353D8); }
-inline const void *IidHardwareDevice() { return reinterpret_cast<const void *>(0x18C353A8); }
+inline const void *IidDirectDraw7() { return constants::kIidDirectDraw7; }
+inline const void *IidDirect3D7() { return constants::kIidDirect3D7; }
+inline const void *IidHardwareDevice() { return constants::kIidHardwareDevice; }
 /* the largest texture width of the probed device */
 inline uint32_t &MaxTextureWidth() { return GAME_VAR(uint32_t, 0x18C3908C); }
 

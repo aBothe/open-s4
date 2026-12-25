@@ -47,6 +47,7 @@
  * size and a position with a threshold in extended precision, as the listing does.
  * The 0x18CB7Dxx spill globals of the listing are locals here.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
 #include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
@@ -166,7 +167,7 @@ float ClipBottomF()
 /* 0x18C336C8: the threshold of the row sums (a float) */
 float RowThreshold()
 {
-    return GAME_VAR(float, 0x18C336C8);
+    return constants::kZero;
 }
 
 /* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0, the message at messageAddress */

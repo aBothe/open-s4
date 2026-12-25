@@ -374,7 +374,19 @@ void MiniMapRenderer::CopyOwnerColours()
 {
     constexpr int kCopiedEntries = 0x1B * 4 / sizeof(Colour);
     Colour *destination = const_cast<Colour *>(OwnerColours()) + 1;
-    memcpy(destination, reinterpret_cast<const Colour *>(0x18C337C0), kCopiedEntries * sizeof(Colour));
+    /* the colours at 0x18C337C0; the last one is what lies behind the eight players' colours there */
+    static const Colour kOwnerColours[kCopiedEntries] = {
+    {240, 21, 21},
+    {69, 62, 210},
+    {0, 200, 54},
+    {250, 238, 0},
+    {190, 75, 255},
+    {253, 160, 36},
+    {33, 197, 181},
+    {230, 255, 255},
+    {2031647, 2031647, 132122592},
+    };
+    memcpy(destination, kOwnerColours, sizeof kOwnerColours);
 }
 
 void CC_CDECL S4R_MiniMapRenderer_CopyOwnerColours()

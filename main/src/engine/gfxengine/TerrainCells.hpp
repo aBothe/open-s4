@@ -41,7 +41,8 @@ private:
     /* one row of the table 0x18C3119C per ground type: the ground types it may border, ended by -1 */
     static const int32_t kNeighbourListLength = 16;
     static const int16_t *AllowedNeighbours(int32_t type)
-    { return reinterpret_cast<const int16_t *>(static_cast<uintptr_t>(0x18C3119C)) + type * kNeighbourListLength; }
+    { return kAllowedNeighbours[type]; }
+    static const int16_t kAllowedNeighbours[256][kNeighbourListLength]; /* GfxEngine.dll 0x18C3119C */
 
     /* marks the cell for redraw and returns its ground type */
     static int32_t MarkNeighbour(int32_t index);

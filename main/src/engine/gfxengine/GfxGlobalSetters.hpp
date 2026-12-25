@@ -7,6 +7,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXGLOBALSETTERS_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -39,12 +40,12 @@ public:
     static uint32_t &Global7545C() { return GAME_VAR(uint32_t, 0x18C7545C); }
     static uint32_t &GlobalCA07F4() { return GAME_VAR(uint32_t, 0x18CA07F4); }
     /* the float constants the setters multiply with the scale (named after their addresses) */
-    static float &Factor310D0() { return GAME_VAR(float, 0x18C310D0); }
-    static float &Factor335F8() { return GAME_VAR(float, 0x18C335F8); }
-    static float &Factor33660() { return GAME_VAR(float, 0x18C33660); }
-    static float &Factor336D0() { return GAME_VAR(float, 0x18C336D0); }
-    static float &Factor33738() { return GAME_VAR(float, 0x18C33738); }
-    static float &Factor337B8() { return GAME_VAR(float, 0x18C337B8); }
+    static const float &Factor310D0() { return constants::kScale165; }
+    static const float &Factor335F8() { return constants::kScale165; }
+    static const float &Factor33660() { return constants::kScale165; }
+    static const float &Factor336D0() { return constants::kScale165; }
+    static const float &Factor33738() { return constants::kScale165; }
+    static const float &Factor337B8() { return constants::kScale165; }
 
 private:
     /* the int32 of the product as fld; fmul; fistp qword leaves it (round to nearest), its low dword */

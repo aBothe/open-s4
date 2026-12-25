@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
 #define S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 
@@ -19,10 +20,10 @@ struct MapViewGeometry {
     static int32_t &ScrollFracY() { return GAME_VAR(int32_t, 0x18C39020); }
     static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
     static int32_t &CameraMode() { return GAME_VAR(int32_t, 0x18C386E8); }         /* SetCameraMode */
-    static float &ScaleBase() { return GAME_VAR(float, 0x18C31138); }  /* a float constant of the view scale, read by the screen scale code (GUESS) */
+    static const float &ScaleBase() { return constants::kViewScaleBase; }  /* a float constant of the view scale, read by the screen scale code (GUESS) */
     static float &ViewWidthFloat() { return GAME_VAR(float, 0x18C3A508); }         /* float(view width) */
     /* 0x18C333F0: the factor 1.65 (GUESS: the name is from the comment of its uses) */
-    static float &ScreenScaleFactor() { return GAME_VAR(float, 0x18C333F0); }
+    static const float &ScreenScaleFactor() { return constants::kScale165; }
     /* 1.65 * [0x18C31138] as an integer, written by 0x18C068D0 */
     static int32_t &CellScreenScale() { return GAME_VAR(int32_t, 0x18C40938); }
     static int32_t RenderWidth() { return static_cast<int32_t>(RenderConfig().width); }   /* 0x18C38FD8 */

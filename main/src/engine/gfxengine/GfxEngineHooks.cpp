@@ -892,6 +892,29 @@ void WipeOriginalCode(unsigned char *base)
     S4R_Log("GfxEngine code wipe: the original code is gone");
 }
 
+/* S4REBUILD_GFXWIPE: overwrites the read-only data whose content is in C++ now, so a reader left on the original
+ * shows up (GfxConstants.hpp, TextureTables.hpp and the tables of the classes). */
+void WipeMovedData(unsigned char *base)
+{
+    struct Range { uintptr_t from, to; };
+    static const Range kMoved[] = {
+        {0x18C310D0, 0x18C310D4}, {0x18C31138, 0x18C3113C}, {0x18C3119C, 0x18C331A8}, {0x18C331B4, 0x18C331C0},
+        {0x18C333E4, 0x18C333EC}, {0x18C333F0, 0x18C333F4}, {0x18C33458, 0x18C335FC}, {0x18C33660, 0x18C33664},
+        {0x18C336C8, 0x18C336CC}, {0x18C336D0, 0x18C336D4}, {0x18C33738, 0x18C3373C}, {0x18C337A0, 0x18C3382C},
+        {0x18C33858, 0x18C33B8C}, {0x18C353A8, 0x18C353B8}, {0x18C353D8, 0x18C353E8}, {0x18C355E8, 0x18C355F8}};
+    for (const Range &range : kMoved) {
+        unsigned char *start = base + (range.from - kImageBase);
+        const size_t size = range.to - range.from;
+        DWORD old = 0;
+        if (!VirtualProtect(start, size, PAGE_READWRITE, &old)) {
+            S4R_Log("GfxEngine data wipe: VirtualProtect failed");
+            return;
+        }
+        memset(start, 0xCC, size);
+        VirtualProtect(start, size, old, &old);
+    }
+}
+
 } /* namespace */
 
 /* installs the hooks once, into the GfxEngine.dll mapped at base. Returns true if all the non-skipped hooks are in. */
@@ -949,6 +972,7 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     if (left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", wipe, sizeof wipe) != 0 && wipe[0] == '1')
     {
         WipeOriginalCode(base);
+        WipeMovedData(base);
         GfxStaticInit::RebuildFromZero();
     }
 

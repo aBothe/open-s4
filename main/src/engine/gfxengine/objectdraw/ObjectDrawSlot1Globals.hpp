@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 
@@ -20,7 +21,7 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C39060: the zoom of the object draws (float, multiplies the header offsets and the rounding) */
     static float &ZoomScale() { return GAME_VAR(float, 0x18C39060); }
     /* 0x18C331B8: the factor a half-size draw multiplies the zoom with (float constant) */
-    static float &ZoomHalf() { return GAME_VAR(float, 0x18C331B8); }
+    static const float &ZoomHalf() { return constants::kHalf; }
     /* 0x18C76318 points to the horizontal step (16.16) of the draws: a half-size draw halves it */
     static int32_t &StepValue() { return GAME_VAR(int32_t, GAME_VAR(uint32_t, 0x18C76318)); }
     /* 0x18C76738 points to a table of dwords; the header indices select the width and height in it */

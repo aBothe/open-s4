@@ -13,6 +13,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
@@ -32,16 +33,16 @@ inline bool LandscapeHwBit() { return RenderConfig().Has(engine::GfxConfigFlags:
 /* the low byte of RenderConfig().flags at 0x18C38FCC, read by the landscape and camera draws as a byte */
 inline uint8_t &LandscapeHwByte() { return GAME_VAR(uint8_t, 0x18C38FCC); }
 /* 0x18C331B8: the constant 0.5 (its uses are the halves of the minimap and the coordinate code) */
-inline float &HalfConstant() { return GAME_VAR(float, 0x18C331B8); }
+inline const float &HalfConstant() { return constants::kHalf; }
 /* 0x18C3345C: the constant 1/32 (MapProjection's comment; the name is a GUESS) */
-inline float &ThirtySecondScale() { return GAME_VAR(float, 0x18C3345C); }
+inline const float &ThirtySecondScale() { return constants::kThirtySecond; }
 /* the float constants of the draws and the screen coordinates (their values are not named; the names come from the use) */
-inline float &ConstantC1() { return GAME_VAR(float, 0x18C33468); }
-inline float &ConstantC2() { return GAME_VAR(float, 0x18C3385C); }
+inline const float &ConstantC1() { return constants::kConstantC1; }
+inline const float &ConstantC2() { return constants::kConstantC2; }
 /* 0x18C331B4: the factor of y in the screen row offset (GUESS: name from its use in ConvertMapPositionToWorldScreenOffsets) */
-inline float &ScreenRowFactor() { return GAME_VAR(float, 0x18C331B4); }
+inline const float &ScreenRowFactor() { return constants::kScreenRowFactor; }
 /* 0x18C33464: the factor of (x - 0.5 * y) in the screen column offset (GUESS: name from its use) */
-inline float &ScreenColumnFactor() { return GAME_VAR(float, 0x18C33464); }
+inline const float &ScreenColumnFactor() { return constants::kScreenColumnFactor; }
 
 /* the map layer of IGfxEngine::SetGfxLayerAccess (GfxLayerAccess.hpp) */
 inline int32_t &LayerMapSize() { return GfxLayerAccess::MapSize(); }

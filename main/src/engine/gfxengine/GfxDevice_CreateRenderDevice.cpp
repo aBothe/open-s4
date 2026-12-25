@@ -11,6 +11,7 @@
  * Ported from Exe\GfxEngine.dll; the trace texts, error names, error codes and
  * the order of the side effects are the original's. The COM calls are stdcall with the object pushed.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -40,7 +41,7 @@ typedef uint32_t(CC_STDCALL *ClipSetHWndFn)(void *self, uint32_t flags, void *hw
 inline void **VT(void *obj) { return *(void ***)obj; }
 
 /* IID_IDirectDraw7 ({15E65EC0-3B9C-11D2-B92F-00609797EA5B}) as the original has it at 0x18C355E8 */
-inline const void *IID_IDirectDraw7Address() { return (const void *)(uintptr_t)0x18C355E8; }
+inline const void *IID_IDirectDraw7Address() { return constants::kIidDirectDraw7; }
 
 /* the cursor ids loaded into GfxCursorState::Cursors() (the original's order) */
 const uint32_t kCursorIds[GfxCursorState::kCursorCount] = {

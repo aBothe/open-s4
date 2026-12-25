@@ -3,6 +3,7 @@
  * checks the preconditions, computes the grid metrics, locks the surface of the device (or counts the device's own
  * draw), gives the extra list the area to draw (vtable slot 0) and starts the row loop at the first row.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/gfxengine/EngineCallbacks.hpp"
@@ -148,8 +149,8 @@ Status Pieces::Setup(Frame &f)
     const int32_t halfWidth = HalfOf(cellWidth);
     f.halfViewWidth = halfWidth;
     f.halfCellOffset = -halfWidth;
-    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, GAME_VAR(float, 0x18C33858), GAME_VAR(int32_t, 0x18C39014)));
-    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, GAME_VAR(float, 0x18C33858), GAME_VAR(int32_t, 0x18C39018)));
+    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, GAME_VAR(int32_t, 0x18C39014)));
+    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, GAME_VAR(int32_t, 0x18C39018)));
 
     /* the device: either its own draw (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();

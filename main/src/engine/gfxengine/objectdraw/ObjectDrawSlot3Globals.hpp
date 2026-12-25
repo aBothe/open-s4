@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT3GLOBALS_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 
@@ -12,7 +13,7 @@ namespace engine::gfxengine::objectdraw {
 
 struct ObjectDrawSlot3Globals {
     /* 0x18C337BC: mask of the dithered draw; a source column whose cols counter ANDs with it is skipped (no pixel) */
-    static int32_t &DitherMask() { return GAME_VAR(int32_t, 0x18C337BC); }
+    static const int32_t &DitherMask() { return constants::kDitherMask; }
 };
 
 } /* namespace engine::gfxengine::objectdraw */

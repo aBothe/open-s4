@@ -3,6 +3,7 @@
  * (Pieces.hpp): the delayed draw of a cell (0x18C12D92..0x18C12DEA), the column advance, the row's extra list
  * (0x18C12E15..0x18C12F74), the row advance and the single object after the map (0x18C12F92..0x18C13010).
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/CellFlagTable.hpp"
 #include "engine/gfxengine/ExportGlobals.hpp"
@@ -39,11 +40,11 @@ void DrawDelayed(Frame &f)
 }
 
 /* fld value; fsub [bias]; fmul [0x18C39060]; fistp */
-int32_t ExtraCoordinate(const float &value, uint32_t bias)
+int32_t ExtraCoordinate(const float &value, const float &bias)
 {
     int64_t result;
-    __asm__ __volatile__("flds %1\n\tfsubs (%2)\n\tfmuls 0x18C39060\n\tfistpll %0"
-                         : "=m"(result) : "m"(value), "r"(bias) : "st");
+    __asm__ __volatile__("flds %1\n\tfsubs %2\n\tfmuls 0x18C39060\n\tfistpll %0"
+                         : "=m"(result) : "m"(value), "m"(bias) : "st");
     return static_cast<int32_t>(result);
 }
 
@@ -65,8 +66,8 @@ void DrawExtras(Frame &f)
         return;
     f.m70 = f.halfViewWidth >> 16;
     for (; record != NULL; record = list->Next()) {
-        const int32_t y = ExtraCoordinate(record->y, 0x18C331B4) - MapViewGeometry::ScrollFracY() - f.originY;
-        const int32_t x = ExtraCoordinate(record->x, 0x18C33464) - f.m70 - MapViewGeometry::ScrollFracX() - f.originX
+        const int32_t y = ExtraCoordinate(record->y, constants::kScreenRowFactor) - MapViewGeometry::ScrollFracY() - f.originY;
+        const int32_t x = ExtraCoordinate(record->x, constants::kScreenColumnFactor) - f.m70 - MapViewGeometry::ScrollFracX() - f.originX
                           + MapViewGeometry::LeftGuiBorderWidth();
         const uint32_t visibility = Visibility(rowCells[record->cellOffset]);
         if (visibility <= kMinVisibility)

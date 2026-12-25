@@ -22,6 +22,7 @@
  *   scaled U/C 2    18C1843F/186F7   top pointer        bottom ptr Yt1 row     yes
  * GUESSES: "bottom pointer" = [ebp+8] after its clamps; "top pointer" = [ebp+0x1C] after its clamps.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
@@ -69,9 +70,9 @@ int32_t RoundProduct(const float &a, const float &b)
 }
 
 /* 0x18C33860: the float that scales the row count of the mode draw (name is a GUESS) */
-float &ModeRowScale()
+const float &ModeRowScale()
 {
-    return GAME_VAR(float, 0x18C33860);
+    return constants::kRowScale;
 }
 
 /* the pass checks of the listing (17D59.., 17FFC.., 18B96.., 18E3A.., 1843F.., 186F7..): a pass that fails them is

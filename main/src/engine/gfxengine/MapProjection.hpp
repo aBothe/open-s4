@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
 #define S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 
 namespace engine::gfxengine {
@@ -53,7 +54,7 @@ private:
     }
 
     /* 0x18C33460: the constant -1/32 that CellExtent's lift multiplies with (the name is a GUESS from its use) */
-    static float &NegativeThirtySecond() { return GAME_VAR(float, 0x18C33460); }
+    static const float &NegativeThirtySecond() { return constants::kNegativeThirtySecond; }
 
     static constexpr uint32_t kRoundingMask = 0x300; /* _MCW_RC */
     static constexpr uint32_t kRoundChop = 0x300;    /* _RC_CHOP */

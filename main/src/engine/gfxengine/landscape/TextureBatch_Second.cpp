@@ -8,6 +8,7 @@
  * The float work uses double for the intermediate sums (x87 keeps 64-bit mantissas; a float store rounds the result),
  * so a stored value equals the original's up to the rounding of a double sum of two floats (exact in practice).
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
@@ -28,7 +29,7 @@ inline float &FloatAt(uint32_t addr) { return GAME_VAR(float, addr); }
 void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
 {
     /* 0x18C27AE7..0x18C27AF5: ebp = (int8)[index + 0x18C3398C] + [0x18CA11D4] */
-    int32_t ebp = (int32_t)GAME_VAR(int8_t, 0x18C3398Cu + index) + TextureSlotBias();
+    int32_t ebp = (int32_t)(int8_t)TextureSelectByte((uint32_t)index) + TextureSlotBias();
 
     /* 0x18C27AFB..0x18C27C47: draw the batch and switch the texture when the slot changes */
     Switch(device, ebp);
@@ -36,10 +37,10 @@ void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
     /* 0x18C27C4A..0x18C27C5E: the float constants. V = [0x18C76788]; Q = V + [0x18C3396C] + [0x18C33970].
      * The stack argument slot (esp+4 after the pops) receives V here; later code reads and writes it again (argF). */
     float V = FloatAt(0x18C76788);
-    float c1 = FloatAt(0x18C3396C);
-    float c2 = FloatAt(0x18C33970);
+    float c1 = constants::kColumnStep;
+    float c2 = constants::kColumnBase;
     float T = FloatAt(0x18C76784);
-    float K = FloatAt(0x18C3397C);
+    float K = constants::kColumnScale;
     float argF = V;
     double Q = ((double)V + (double)c1) + (double)c2;
 

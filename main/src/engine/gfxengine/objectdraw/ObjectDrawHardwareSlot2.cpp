@@ -33,6 +33,7 @@
  * The main-record test that repeats the ClipRight and ClipBottom culls (listing 18C0A688..18C0A6A0) is not repeated
  * here: the status it reads is the one of the step-4 culls, which already passed, so it never jumps.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
 #include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
@@ -179,7 +180,7 @@ void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainCols, i
     const int32_t overY = WordAt(overlay, 6);
 
     /* the four culls of the overlay: they jump to the tables (not to the result) */
-    const float &zero = GAME_VAR(float, 0x18C336C8);
+    const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
     if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), fX) & 0x100)
         return;
@@ -218,7 +219,7 @@ void DrawTable(uint8_t &index, int32_t xPx, int32_t yPx)
     const float y = OffsetFloat(yPx, yOffset, scale);
 
     /* the four culls: a failing one ends this table (the next one is drawn) */
-    const float &zero = GAME_VAR(float, 0x18C336C8);
+    const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
     if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), x) & 0x100)
         return;
@@ -325,7 +326,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
     const float fY = OffsetFloat(yPx, Add32(mainY, overTop), scale);
 
     /* the four culls of the listing (18C0A55F..18C0A5F6): a failing one returns 1 and draws nothing */
-    const float &zero = GAME_VAR(float, 0x18C336C8);
+    const float &zero = constants::kZero;
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
     if (CompareIntWithFloat(ObjectDrawGlobals::ClipRight(), fX) & 0x100)
         return 1;

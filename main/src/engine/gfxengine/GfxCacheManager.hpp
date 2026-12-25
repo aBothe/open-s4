@@ -12,6 +12,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
 #define S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include "msvc6.h"
 
@@ -49,7 +50,7 @@ struct GfxCacheManager {
     static Record3B7A0 *Records() { return &GAME_VAR(Record3B7A0, 0x18C3B7A0); }
     static float *Coordinates() { return &GAME_VAR(float, 0x18C3FF9C); }   /* i / 512 + 1 / 1024 */
     /* 0x18C3319C: the float factor that UpdateTextureScale multiplies with ScaleBase (the name is a GUESS) */
-    static float &TextureScaleConstant() { return GAME_VAR(float, 0x18C3319C); }
+    static const float &TextureScaleConstant() { return constants::kScale165; }
     /* 0x18C3FF98: the rounded texture scale that UpdateTextureScale stores (the name is a GUESS) */
     static uint32_t &TextureScaleResult() { return GAME_VAR(uint32_t, 0x18C3FF98); }
 

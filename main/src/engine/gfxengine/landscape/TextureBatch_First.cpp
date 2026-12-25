@@ -23,7 +23,7 @@ namespace engine::gfxengine::landscape {
 void TextureBatch::SelectFirst(GfxDevice *self, int32_t index)
 {
     /* 0x18C278C0..0x18C278D5: ebp = (int8)[index + 0x18C3398C] + [0x18CA11D4] */
-    int32_t ebp = (int32_t)GAME_VAR(int8_t, (uint32_t)(0x18C3398Cu + (uint32_t)index));
+    int32_t ebp = (int32_t)(int8_t)TextureSelectByte((uint32_t)index);
     ebp = (int32_t)((uint32_t)ebp + (uint32_t)TextureSlotBias());
 
     /* 0x18C278DB..0x18C27A27: draw the batch and switch the texture when the slot changes */

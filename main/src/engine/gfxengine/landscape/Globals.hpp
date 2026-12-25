@@ -4,6 +4,8 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
 
+#include "engine/gfxengine/landscape/TextureTables.hpp"
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine::landscape {
@@ -24,19 +26,19 @@ inline uint32_t &TemplateWord() { return GAME_VAR(uint32_t, 0x18CA155C); }  /* a
 inline int32_t &TemplateWordSigned() { return GAME_VAR(int32_t, 0x18CA155C); }  /* TemplateWord, read signed (the software triangle shifts it) */
 inline float &ColumnTempA() { return GAME_VAR(float, 0x18C76784); }  /* a float temporary of the column code (GUESS) */
 inline float &ColumnTempB() { return GAME_VAR(float, 0x18C76788); }  /* the float temporary of the column code (GUESS) */
-inline float &ColumnThreshold() { return GAME_VAR(float, 0x18C33978); }  /* the column threshold (GUESS: a constant read by BeginColumn) */
-inline float &ColumnBase() { return GAME_VAR(float, 0x18C33970); }  /* the column base constant (GUESS) */
-inline float &ColumnStep() { return GAME_VAR(float, 0x18C3396C); }  /* the column step constant (GUESS) */
-inline float &ColumnScale() { return GAME_VAR(float, 0x18C3397C); }  /* the column scale constant (GUESS) */
+inline const float &ColumnThreshold() { return constants::kColumnThreshold; }  /* the column threshold (GUESS: a constant read by BeginColumn) */
+inline const float &ColumnBase() { return constants::kColumnBase; }  /* the column base constant (GUESS) */
+inline const float &ColumnStep() { return constants::kColumnStep; }  /* the column step constant (GUESS) */
+inline const float &ColumnScale() { return constants::kColumnScale; }  /* the column scale constant (GUESS) */
 inline float &ColumnOffset() { return GAME_VAR(float, 0x18C3A514); }  /* the column offset, a float (0x3B000000 and 0x3B800000 are its bit patterns) */
 inline int32_t &ColumnCount() { return GAME_VAR(int32_t, 0x18C3A510); }  /* the last column index plus one (GUESS) */
 /* the same dwords read as integers where the original moves and compares them as raw dwords (see the float accessors above) */
-inline uint32_t &ColumnBaseBits() { return GAME_VAR(uint32_t, 0x18C33970); }  /* ColumnBase, as its raw dword */
-inline int32_t &ColumnBaseSigned() { return GAME_VAR(int32_t, 0x18C33970); }  /* ColumnBase, read signed */
-inline uint32_t &ColumnThresholdBits() { return GAME_VAR(uint32_t, 0x18C33978); }  /* ColumnThreshold, as its raw dword */
-inline int32_t &ColumnThresholdSigned() { return GAME_VAR(int32_t, 0x18C33978); }  /* ColumnThreshold, read signed */
+inline uint32_t ColumnBaseBits() { return __builtin_bit_cast(uint32_t, constants::kColumnBase); }  /* ColumnBase, as its raw dword */
+inline int32_t ColumnBaseSigned() { return __builtin_bit_cast(int32_t, constants::kColumnBase); }  /* ColumnBase, read signed */
+inline uint32_t ColumnThresholdBits() { return __builtin_bit_cast(uint32_t, constants::kColumnThreshold); }  /* ColumnThreshold, as its raw dword */
+inline int32_t ColumnThresholdSigned() { return __builtin_bit_cast(int32_t, constants::kColumnThreshold); }  /* ColumnThreshold, read signed */
 inline uint32_t &ColumnOffsetBits() { return GAME_VAR(uint32_t, 0x18C3A514); }  /* ColumnOffset, as its raw dword (0x3B000000 / 0x3B800000 are stored here) */
-inline float &ColumnFactor() { return GAME_VAR(float, 0x18C33974); }  /* a float factor of the column code (GUESS) */
+inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a float factor of the column code (GUESS) */
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
 inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
@@ -65,9 +67,9 @@ inline int32_t &PreviousFracX() { return GAME_VAR(int32_t, 0x18CA11C8); }
 inline int32_t &PreviousFracY() { return GAME_VAR(int32_t, 0x18C983E0); }
 
 /* the byte tables of the landscape, indexed by the offset the caller computes (the names come from their uses) */
-inline uint8_t &DrawnKindByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C33A8C + i); }   /* 0x18C33A8C: the drawn kind of a cell kind */
-inline uint8_t &TextureKindByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C33868u + i); } /* 0x18C33868: the entry pair index of a drawn kind */
-inline uint8_t &TextureSelectByte(uint32_t i) { return GAME_VAR(uint8_t, 0x18C3398Cu + i); } /* 0x18C3398C: the texture select per index */
+inline const uint8_t &DrawnKindByte(uint32_t i) { return tables::kDrawnKind[i]; }   /* 0x18C33A8C: the drawn kind of a cell kind */
+inline const uint8_t &TextureKindByte(uint32_t i) { return tables::kTextureKind[i]; } /* 0x18C33868: the entry pair index of a drawn kind */
+inline const uint8_t &TextureSelectByte(uint32_t i) { return tables::kTextureSelect[i]; } /* 0x18C3398C: the texture select per index */
 /* 0x18CA0804 + 4 * slot: the texel base of each texture slot (TexturePixels is the one the draw uses) */
 inline uint32_t &TexturePixelTable(uint32_t slot) { return GAME_VAR(uint32_t, 0x18CA0804u + slot * 4u); }
 /* the 8-byte colour entries (offset = index * 8): the diffuse and the specular dword of a shade and light entry */

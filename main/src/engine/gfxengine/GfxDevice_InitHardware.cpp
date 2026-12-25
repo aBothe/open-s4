@@ -31,6 +31,7 @@
  * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
  * other functions, which is not what this function stores there).
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
@@ -96,7 +97,7 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     LandscapeColourRamps::Instance()->Fill();
 
     /* the IDirect3D7 object: QueryInterface on the render target (surface34), kept at +0x10 */
-    uint32_t hr = ((QueryInterfaceFn)VT(device->renderTarget)[0])(device->renderTarget, DATA_AT(0x18C353D8),
+    uint32_t hr = ((QueryInterfaceFn)VT(device->renderTarget)[0])(device->renderTarget, const_cast<uint8_t *>(constants::kIidDirect3D7),
                                                                   &device->d3d);
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C383C0)); /* "QueryD3DInterface" */
@@ -198,7 +199,7 @@ bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
      * &device at +0x14); the device pointer is the 4th argument, pushed before the slot 0x44 call */
     engine::directx::IDirect3D7 *d3d = static_cast<engine::directx::IDirect3D7 *>(device->d3d);
     void *inner = GfxSurfaceCalls::Inner(device->landscapeSurface);
-    uint32_t hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &device->landscapeDevice));
+    uint32_t hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->landscapeDevice));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C39708)); /* "CreateLandscapeRenderDevice" */
         return false;
@@ -206,7 +207,7 @@ bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
 
     /* the object render device at +0x18 (from the final render surface) */
     inner = GfxSurfaceCalls::Inner(device->finalRenderSurface);
-    hr = Hr(d3d->CreateDevice(DATA_AT(0x18C353A8), inner, &device->objectDevice));
+    hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->objectDevice));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C396CC)); /* "CreateObjectRenderDevice" */
         return false;

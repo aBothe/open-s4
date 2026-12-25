@@ -10,6 +10,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
 #define S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/MiniMap.hpp"
@@ -41,8 +42,8 @@ private:
     static int32_t &ScanX() { return GAME_VAR(int32_t, 0x18C737D4); }
     static int32_t &ScanY() { return GAME_VAR(int32_t, 0x18C737D8); }
     /* the float colour factors of the minimap: -31/255 (red, and green on 555) and -63/255 (green on 565) */
-    static float &NegativeThirtyOneOver255() { return GAME_VAR(float, 0x18C337A4); }
-    static float &NegativeSixtyThreeOver255() { return GAME_VAR(float, 0x18C337A0); }
+    static const float &NegativeThirtyOneOver255() { return constants::kNegativeThirtyOneOver255; }
+    static const float &NegativeSixtyThreeOver255() { return constants::kNegativeSixtyThreeOver255; }
     /* 0x18C6D150: per pixel, the frames until the object pass or the terrain pass may draw it again (0 = now; an object
      * with a minimap colour of its own, set by Redraw to 0xFF) */
     static uint8_t *Countdown() { return reinterpret_cast<uint8_t *>(0x18C6D150); }

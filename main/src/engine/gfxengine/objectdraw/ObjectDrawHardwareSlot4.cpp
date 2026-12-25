@@ -11,6 +11,7 @@
  *    of the record, the float left and top, and a1 replicated into the three colour bytes (a1 * 0x10101).
  *  - the result is 1.
  */
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
 #include "msvc6.h"
@@ -113,7 +114,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot4::Run(uint32_t a1, int32_t x, int32_t y,
     const int32_t *sizes = ObjectDrawGlobals::Sizes();
     if ((CompareSumWithInt(sizes[srcCols], left, ObjectDrawGlobals::ClipLeft()) & 0x4100) == 0)  /* ClipLeft > left + width */
         return 1;
-    const float &zero = GAME_VAR(float, 0x18C336C8);                           /* 0.0 */
+    const float &zero = constants::kZero;                           /* 0.0 */
     if (CompareSumWithFloat(sizes[srcRows], top, zero) & 0x100)                /* top + height < 0.0 */
         return 1;
 

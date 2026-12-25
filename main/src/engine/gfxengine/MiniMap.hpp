@@ -6,6 +6,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MINIMAP_HPP
 #define S4R_ENGINE_GFXENGINE_MINIMAP_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -33,9 +34,9 @@ public:
     static float &CellsPerPixel() { return GAME_VAR(float, 0x18C39F9C); }  /* map size * 0.00625 */
     static float &Scale39FA0() { return GAME_VAR(float, 0x18C39FA0); }      /* CellsPerPixel * 8; use not named */
     /* the float constants of UpdateScale (0x18C337B0 = 1/160, 0x18C337AC = 8, 0x18C337A8 = 160; named after their values) */
-    static float &OneOver160() { return GAME_VAR(float, 0x18C337B0); }
-    static float &Eight() { return GAME_VAR(float, 0x18C337AC); }
-    static float &Width160() { return GAME_VAR(float, 0x18C337A8); }
+    static const float &OneOver160() { return constants::kOneOver160; }
+    static const float &Eight() { return constants::kEight; }
+    static const float &Width160() { return constants::kMiniMapWidth160; }
     static int32_t &ViewFrameWidth() { return GAME_VAR(int32_t, 0x18C39FA4); }
     static int32_t &ViewFrameHeight() { return GAME_VAR(int32_t, 0x18C39FA8); }
     static CellCounts &Counts() { return GAME_VAR(CellCounts, 0x18C66AC8); }

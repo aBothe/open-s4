@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_DRAWOBJECTS_MATH_HPP
 #define S4R_ENGINE_GFXENGINE_DRAWOBJECTS_MATH_HPP
 
+#include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include "msvc6.h"
@@ -15,8 +16,8 @@ inline int32_t HeightOffset(uint8_t height)
 {
     int32_t value = height;
     int64_t result;
-    __asm__ __volatile__("fildl %1\n\tfmuls 0x18C3A508\n\tfmuls 0x18C337B8\n\tfmuls 0x18C3345C\n\tfistpll %0"
-                         : "=m"(result) : "m"(value) : "st");
+    __asm__ __volatile__("fildl %1\n\tfmuls 0x18C3A508\n\tfmuls %2\n\tfmuls %3\n\tfistpll %0"
+                         : "=m"(result) : "m"(value), "m"(constants::kScale165), "m"(constants::kThirtySecond) : "st");
     return static_cast<int32_t>(result);
 }
 
