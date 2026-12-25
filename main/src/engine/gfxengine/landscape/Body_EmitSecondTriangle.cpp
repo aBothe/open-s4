@@ -173,7 +173,7 @@ newSlotLoaded:
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C24D65..0x18C24F71 */
     esi = (int32_t)VertexEnd();
     ecx = (int32_t)S[0x24 / 4];
-    /* falls into L18C24F7A */
+    /* falls into writeTextureCoords */
 
 /* ---- 0x18C24F7A: store the four records of the row (and the frame values) and the stack pointer update ---- */
 writeTextureCoords:
@@ -446,7 +446,7 @@ softwareAdvance:
     esi = (int32_t)VertexEnd();
     fpn--;                                                 /* fstp st(0) */
     esi = Add32(esi, 0x20);
-    /* falls into L18C252FA */
+    /* falls into storeCursor */
 
 storeCursor:
     VertexEnd() = (uint32_t)esi;        /* mov [0x18ca11d8],esi */
@@ -458,7 +458,7 @@ flushCheck:
     TextureBatch::Flush(GfxDevice::Current(), false);      /* 0x18C2530C..0x18C25387 */
     esi = (int32_t)GfxDevice::Current()->vertices;
     VertexEnd() = (uint32_t)esi;
-    /* falls into L18C2538F */
+    /* falls into advanceColumn */
 
 /* ---- 0x18C2538F: the float steps of the column, the flag byte at [esp+0xBC] and the compare with 0x18C3397C ---- */
 advanceColumn:
@@ -483,7 +483,7 @@ advanceColumn:
     FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
     ST0() = ST0() - ColumnScale();           /* fsub dword [0x18c3397c] */
     ColumnTempB() = FPOP();                  /* fstp dword [0x18c76788] */
-    /* falls into L18C253E4 */
+    /* falls into nextMapCell */
 
 /* ---- 0x18C253E4: the next column: the pointers and the stack copies of the loop ---- */
 nextMapCell:
@@ -533,7 +533,7 @@ columnTail:
     ecx = Add32(ecx, eax);
     S[0x38 / 4] = (uint32_t)ecx;
     edi = ecx;                                             /* mov edi,ecx */
-    /* falls into L18C254BF */
+    /* falls into nextRow */
 
 /* ---- 0x18C254BF: the row epilogue of the column loop: the column counter against [esp+0xD0] ---- */
 nextRow:
@@ -542,13 +542,13 @@ nextRow:
     S[0xB8 / 4] = (uint32_t)ebx;
     if (ebx < eax)                                         /* cmp ebx,eax; jl: signed */
         C3_EXIT_TO(BodyBlock::DirtyRectTest);                           /* the body's loop head (not in this range) */
-    /* falls into L18C254D6 */
+    /* falls into finish */
 
 /* ---- 0x18C254D6: the final frame steps (flag at [0x18CA11FC] style loop with the surface method) ---- */
 finish:
     ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::Flush(GfxDevice::Current(), false);      /* 0x18C254D6..0x18C25552 */
-    /* falls into L18C25552 */
+    /* falls into finalFlushDone */
 
 /* ---- 0x18C25552: the screen's record pointer and the final flag test ---- */
     eax = (int32_t)Mem32((uint32_t)ebx);                   /* mov eax,[ebx] */
@@ -577,7 +577,7 @@ unlockDirect3D:
         goto endScene;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
     engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
-    /* falls into L18C255A0 */
+    /* falls into endScene */
 
 endScene:
     eax = (int32_t)Mem32(EA(esi, 0x14));                   /* mov eax,[esi+0x14] */
@@ -588,11 +588,11 @@ endScene:
     if (eax == 0)                                          /* test eax,eax; je */
         goto countUnlock;
     ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
-    /* falls into L18C255BB */
+    /* falls into countUnlock */
 
 countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
-    /* falls into L18C255C1 */
+    /* falls into done */
 
 /* ---- 0x18C255C1: the final value of al and the return of the draw ---- */
 done:

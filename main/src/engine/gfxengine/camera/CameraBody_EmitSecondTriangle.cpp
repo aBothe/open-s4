@@ -219,7 +219,7 @@ newSlotLoaded:
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C2DEC4..0x18C2E0D5 */
     esi = (int32_t)VertexEnd();
     ecx = (int32_t)S[0x24 / 4];
-    /* falls into L18C2E0D9 */
+    /* falls into writeTextureCoords */
 
 /* ---- 0x18C2E0D9: store the four records of the row (and the frame values) and the stack pointer update ---- */
 writeTextureCoords:
@@ -492,7 +492,7 @@ softwareAdvance:
     esi = (int32_t)VertexEnd();
     fpn--;                                                 /* fstp st(0) */
     esi = Add32(esi, 0x20);
-    /* falls into L18C2E44D */
+    /* falls into storeCursor */
 
 storeCursor:
     VertexEnd() = (uint32_t)esi;        /* mov [0x18ca11d8],esi */
@@ -524,13 +524,13 @@ flushCheck:
 /* 0x18C2E4A5: hardware with the view origin added to the batch (the flag bit set) */
 flushHardware:
     esi = (int32_t)FlushHardwareWithOrigin((uint32_t)ebx, (uint32_t)esi);
-    /* falls into L18C2E544 */
+    /* falls into flushDone */
 
 /* 0x18C2E544: VertexEnd = the start of the device's batch (entered from the flushes and the jumps above) */
 flushDone:
     esi = (int32_t)Mem32((uint32_t)ebx);                   /* mov esi,[ebx] */
     VertexEnd() = (uint32_t)esi;                           /* mov [0x18ca11d8],esi */
-    /* falls into L18C2E54C */
+    /* falls into advanceColumn */
 
 /* ---- 0x18C2E54C: the float steps of the column, the flag byte at [esp+0xC4] and the compare with 0x18C3397C ---- */
 advanceColumn:
@@ -555,7 +555,7 @@ advanceColumn:
     FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
     ST0() = ST0() - ColumnScale();           /* fsub dword [0x18c3397c] */
     ColumnTempB() = FPOP();                  /* fstp dword [0x18c76788] */
-    /* falls into L18C2E5A1 */
+    /* falls into nextMapCell */
 
 /* ---- 0x18C2E5A1: the next column: the pointers and the stack copies of the loop ---- */
 nextMapCell:
@@ -605,7 +605,7 @@ columnTail:
     S[0x38 / 4] = (uint32_t)ecx;
     edi = ecx;                                             /* mov edi,ecx */
     eax = (int32_t)S[0x74 / 4];                            /* mov eax,[esp+0x74] */
-    /* falls into L18C2E679 */
+    /* falls into nextRow */
 
 /* ---- 0x18C2E679: the row epilogue of the column loop: the column counter against [esp+0xC8] (entered from C2 at
  * 0x18C2C772 with eax and edi set) ---- */
@@ -617,7 +617,7 @@ nextRow:
         /* the listing's target is 0x18C2C72F (mov ecx,[esp+0x50]); 0x18C2C72B (mov eax,[esp+0x74]) is returned instead:
          * BeginColumn has no entry at 0x18C2C72F, and eax already holds [esp+0x74] here, so the two are the same */
         C3_EXIT_TO(CameraBlock::DirtyRectTest);
-    /* falls into L18C2E690 */
+    /* falls into finish */
 
 /* ---- 0x18C2E690: the final batch flush (flag bit 0 at [0x18C38FCC] picks the hardware path) ---- */
 finish:
@@ -646,7 +646,7 @@ finish:
 finalFlushDone:
     eax = (int32_t)Mem32((uint32_t)edi);                   /* mov eax,[edi] */
     VerticesNeedOrigin() = 0;                              /* mov byte [0x18ca11fc],0 */
-    /* falls into L18C2E77F */
+    /* falls into restoreCursor */
 
 /* ---- 0x18C2E77F: the screen's record pointer and the final flag test ---- */
     VertexEnd() = (uint32_t)eax;                           /* mov [0x18ca11d8],eax */
@@ -674,7 +674,7 @@ unlockDirect3D:
         goto endScene;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
     engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
-    /* falls into L18C2E7DC */
+    /* falls into endScene */
 
 endScene:
     eax = (int32_t)Mem32(EA(esi, 0x14));                   /* mov eax,[esi+0x14] */
@@ -685,11 +685,11 @@ endScene:
     if (eax == 0)                                          /* test eax,eax; je */
         goto countUnlock;
     ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
-    /* falls into L18C2E7F7 */
+    /* falls into countUnlock */
 
 countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
-    /* falls into L18C2E7FD */
+    /* falls into done */
 
 /* ---- 0x18C2E7FD: the final value of al and the return of the draw ---- */
 done:
