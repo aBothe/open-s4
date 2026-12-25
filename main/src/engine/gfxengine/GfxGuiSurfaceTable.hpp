@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXGUISURFACETABLE_HPP
 #define S4R_ENGINE_GFXENGINE_GFXGUISURFACETABLE_HPP
 
+#include "engine/gfxengine/GfxGuiScreenRects.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxGuiSurfaceEntry.hpp"
@@ -23,12 +24,15 @@ public:
     static GfxSurface *Slot(GfxDevice *device, int32_t index)
     { return reinterpret_cast<GfxSurface **>(device->reserved110)[index]; }
 
-    static GfxGuiSurfaceEntry &Entry(int32_t index)
-    { return reinterpret_cast<GfxGuiSurfaceEntry *>(uintptr_t(0x18C40A68))[index]; }
-    static uint8_t &Visible(int32_t index) { return reinterpret_cast<uint8_t *>(uintptr_t(0x18C40D50))[index]; }
+    static inline GfxGuiSurfaceEntry s_entries[kCount] = {};   /* 0x18C40A68 */
+    static inline uint8_t s_visible[kCount] = {};              /* 0x18C40D50 */
+    static inline RECT s_surfaceRects[kCount] = {};            /* 0x18C40D60 */
+
+    static GfxGuiSurfaceEntry &Entry(int32_t index) { return s_entries[index]; }
+    static uint8_t &Visible(int32_t index) { return s_visible[index]; }
     /* the clipped rectangles that 0x18C08920 makes of the entry: on the screen, and inside the surface */
-    static RECT &ScreenRect(int32_t index) { return reinterpret_cast<RECT *>(uintptr_t(0x18C40B88))[index]; }
-    static RECT &SurfaceRect(int32_t index) { return reinterpret_cast<RECT *>(uintptr_t(0x18C40D60))[index]; }
+    static RECT &ScreenRect(int32_t index) { return s_guiScreenRects[index]; }
+    static RECT &SurfaceRect(int32_t index) { return s_surfaceRects[index]; }
 
 private:
     static bool DrawHardware();

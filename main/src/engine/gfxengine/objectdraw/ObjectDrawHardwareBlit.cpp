@@ -18,8 +18,8 @@
  * Blit codes of the stream (both blitters): a code above 1 writes rowBuf[code] to one pixel; code 0 is a run of
  * transparent pixels (count byte); code 1 is a run of count pixels (0x7000 with the flag set, shade with it clear),
  * and a count of 0 ends the stream. A row ends when its bodyWidth columns are used; a run longer than the rest of the
- * row goes on in the next row (the zero-fill blitter only; the shade blitter also wraps a skip). The stores of the
- * listing's globals are kept (see ObjectDrawHardwareBlitGlobals.hpp).
+ * row goes on in the next row (the zero-fill blitter only; the shade blitter also wraps a skip). The arguments the
+ * original also stores in globals are not kept, except the entry position (see the class).
  */
 #include <stdint.h>
 #include <string.h>
@@ -32,13 +32,10 @@
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
-#include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlitGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlit.hpp"
 
 namespace engine::gfxengine::objectdraw {
 namespace {
-
-using Globals = ObjectDrawHardwareBlitGlobals;
 
 /* 32-bit wrapping arithmetic as the listing does it */
 int32_t Add32(int32_t a, int32_t b)
@@ -222,15 +219,16 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
         return;
     }
 
+    uint32_t entryIndex = 0;
     if (flag != 0) {
         /* 0x18C0B607..0x18C0B6AD: add the entry (a second try after Flush), keep its index, blit its strips */
-        if (static_cast<uint8_t>(CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &Globals::EntryX(),
-                                                          &Globals::EntryY())) == 0) {
+        if (static_cast<uint8_t>(CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX,
+                                                          &s_entryY)) == 0) {
             CacheCalls::Flush();
-            CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &Globals::EntryX(), &Globals::EntryY());
+            CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX, &s_entryY);
         }
         const uint32_t index = CurrentCache()->keyCount - 1;
-        Globals::EntryIndex() = static_cast<int32_t>(index);
+        entryIndex = index;
         const uint32_t hr = CacheCalls::BltStrips(CurrentCache(), static_cast<int32_t>(index), top, bottom, left, right,
                                                       CameraViewState::CachePageBit1());
         if (hr != 0)
@@ -242,25 +240,17 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     uint32_t pitch = 0;
     uint32_t surface = 0;
     CacheCalls::LockSurface0(CurrentCache(), &pitch, &surface);
-    const int32_t rowsOfEntry = Add32(static_cast<int32_t>(Globals::EntryY()), top);
+    const int32_t rowsOfEntry = Add32(static_cast<int32_t>(s_entryY), top);
     const int32_t firstOffset = Add32(Add32(HalfOfProduct(Mul32(rowsOfEntry, static_cast<int32_t>(pitch))),
-                                            static_cast<int32_t>(Globals::EntryX())),
+                                            static_cast<int32_t>(s_entryX)),
                                       left);
     uint32_t dst = surface + static_cast<uint32_t>(firstOffset) * 2u;
 
     if (flag != 0) {
         /* 0x18C0B70A..0x18C0BB4A: the flag set blit */
-        Globals::SourceRow() = rowBuf;
-        Globals::Stream() = stream;
-        Globals::Pitch() = static_cast<int32_t>(pitch);
-        Globals::Dst() = PixelsAt(dst);
-        Globals::Columns() = bodyWidth;
-        Globals::BodyHeight() = bodyHeight;
-        Globals::StepValue() = *ObjectDrawGlobals::Step();
-
         BlitWithFill(rowBuf, stream, dst, bodyWidth, static_cast<int32_t>(pitch));
         CacheCalls::UnlockSurface0(CurrentCache());
-        CacheCalls::Append(key, FloatBits(x), FloatBits(y), 1, static_cast<uint8_t>(Globals::EntryIndex()), 0,
+        CacheCalls::Append(key, FloatBits(x), FloatBits(y), 1, static_cast<uint8_t>(entryIndex), 0,
                                0x10, static_cast<uint8_t>(recordFlag));
         return;
     }
@@ -268,14 +258,6 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     /* 0x18C0BB4D..0x18C0BBA5: the flag clear blit; its position is moved by x (a column) and y (rows of pitch) */
     const int32_t rowsOffset = HalfOfProduct(Mul32(RoundLow32(y), static_cast<int32_t>(pitch)));
     dst = dst + static_cast<uint32_t>(Add32(rowsOffset, RoundLow32(x))) * 2u;
-
-    Globals::ShadePitch() = static_cast<int32_t>(pitch);
-    Globals::ShadeBodyHeight() = bodyHeight;
-    Globals::ShadeStream() = stream;
-    Globals::ShadeSourceRow() = rowBuf;
-    Globals::ShadeStepValue() = *ObjectDrawGlobals::Step();
-    Globals::ShadeDst() = PixelsAt(dst);
-    Globals::ShadeColumns() = bodyWidth;
 
     BlitShade(rowBuf, stream, dst, bodyWidth, static_cast<int32_t>(pitch));
     CacheCalls::UnlockSurface0(CurrentCache());

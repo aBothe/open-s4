@@ -13,6 +13,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/EngineSettings.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/CellFlagTable.hpp"
@@ -73,7 +74,7 @@ int32_t MapBound()
 /* 0x18C40950: a pointer to the tick counter; the listing reads it as an int */
 int32_t TickCounter()
 {
-    return *GAME_VAR(int32_t *, 0x18C40950);
+    return *static_cast<int32_t *>(EngineSettings::TickCounterAddress());
 }
 
 /* 0x18C3A510: the row limit below which the flag of the row is zero */

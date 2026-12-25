@@ -17,7 +17,7 @@ public:
 
     static Origin &Position() { return GAME_VAR(Origin, 0x18C39070); }
     static HWND &Window() { return GAME_VAR(HWND, 0x18C39050); }   /* also the clipper's window */
-    static RECT &ScreenRect() { return GAME_VAR(RECT, 0x18C40940); } /* (a, b) to (a + 0xF0, b + 0xA0) */
+    static RECT &ScreenRect() { static RECT value = {}; return value; } /* (a, b) to (a + 0xF0, b + 0xA0) */
 
     /* 0x18C04F50 (cdecl, no arguments): stores ScreenRect from Position(); returns the right edge (eax of the original) */
     static int32_t UpdateScreenRect();

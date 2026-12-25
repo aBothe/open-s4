@@ -21,7 +21,7 @@ public:
 private:
     /* 0x18C3A510: the mode of SetUpdateMode, or 0xFFFF3CB0 (-50000) (meaning not known) */
     static uint32_t &UpdateMode() { return reinterpret_cast<uint32_t &>(landscape::s_columnCount); }
-    static int32_t &LastFadingStep() { return GAME_VAR(int32_t, 0x18C40A64); }
+    static int32_t &LastFadingStep() { static int32_t value = {}; return value; }
 };
 
 } // namespace engine::gfxengine

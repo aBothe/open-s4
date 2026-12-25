@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 #define S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 
+#include "engine/gfxengine/GfxGuiScreenRects.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include "msvc6.h"
@@ -55,7 +56,7 @@ public:
     static Window &CameraWindow() { return GAME_VAR(Window, 0x18C39040); }
     /* the first dword of CameraWindow (0x18C39040), read as a number by the column code (GUESS) */
     static uint32_t &CameraWindowWord() { return GAME_VAR(uint32_t, 0x18C39040); }
-    static Point &CameraBase() { return GAME_VAR(Point, 0x18C40C18); } /* read by the getters 0x18C08BE0 and 0x18C08BF0 */
+    static Point &CameraBase() { return reinterpret_cast<Point &>(s_guiScreenRects[9]); } /* read by the getters 0x18C08BE0 and 0x18C08BF0 */
     static const int32_t &CameraMaxWidth() { return constants::kCameraMaxWidth; } /* EnableCameraWindow's bounds */
     static const int32_t &CameraMaxHeight() { return constants::kCameraMaxHeight; }
     static uint8_t &CameraWindowFlag() { return GAME_VAR(uint8_t, 0x18C39093); }

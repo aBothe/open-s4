@@ -10,8 +10,8 @@
 namespace engine::gfxengine {
 
 struct GfxFrameState {
-    static uint32_t &ReinitCountdown() { return GAME_VAR(uint32_t, 0x18C40A5C); } /* frames skipped after a reinit */
-    static uint8_t &WasMinimized()     { return GAME_VAR(uint8_t, 0x18C40A60); }
+    static uint32_t &ReinitCountdown() { static uint32_t value = {}; return value; } /* frames skipped after a reinit */
+    static uint8_t &WasMinimized()     { static uint8_t value = {}; return value; }
     static uint8_t &ViewChanged()      { return GAME_VAR(uint8_t, 0x18C3906A); }
     /* the delta flag (0x18C3906C) is DeltaRows::Changed() and the row range (0x18C39080, 0x18C39084) DeltaRows::Min/Max() */
     static uint8_t &MiniMapOn()        { return GAME_VAR(uint8_t, 0x18C3906D); }

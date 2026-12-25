@@ -50,7 +50,8 @@ inline uint32_t &LayerCells() { return GfxLayerAccess::Cells(); }
 inline uint8_t &LayerFullRedraw() { return GfxLayerAccess::FullRedraw(); }
 
 /* the IDirectDraw object of the engine (the device object keeps a copy at +0x04) */
-inline void *&DirectDrawGlobal() { return GAME_VAR(void *, 0x18C40958); }
+inline void *s_directDraw = nullptr;   /* 0x18C40958 */
+inline void *&DirectDrawGlobal() { return s_directDraw; }
 
 /* BBSupportTracePrintF of BB_Support.dll, through GfxEngine's import slot */
 typedef void(CC_CDECL *GfxTraceFn)(unsigned level, const char *fmt, ...);

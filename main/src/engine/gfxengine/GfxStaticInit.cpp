@@ -27,12 +27,6 @@ void GfxStaticInit::Run()
     InitMoved();
     GfxSurfaceDescPair::Static407A8().Construct();
     DdBltFx::StaticFill().Construct();
-    MapViewGeometry::UpdateCellScreenScale();
-    MiniMapPlacement::UpdateScreenRect();
-    GfxGlobalSetters::Scaled40B80();
-    GfxSurfaceDescPair::StaticPair().Construct();
-    GfxGlobalSetters::Scaled40EA4();
-    GfxTable40ED8::Instance()->Clear();
     GfxGlobalSetters::Scaled65EC4();
     DdBltFx::PresentFill().Construct();
     GfxGlobalSetters::Scaled6D14C();
@@ -52,6 +46,12 @@ void GfxStaticInit::InitMoved()
     __asm__ volatile("fnstcw %0" : "=m"(saved));
     __asm__ volatile("fldcw %0" : : "m"(atLoad));
     GfxGlobalSetters::Scaled3AF40();
+    MapViewGeometry::UpdateCellScreenScale();
+    MiniMapPlacement::UpdateScreenRect();
+    GfxGlobalSetters::Scaled40B80();
+    GfxSurfaceDescPair::StaticPair().Construct();
+    GfxGlobalSetters::Scaled40EA4();
+    GfxTable40ED8::Instance()->Clear();
     GfxCacheManager::UpdateTextureScale();
     DdBltFx::FillA().Construct();
     DdBltFx::FillB().Construct();
@@ -63,8 +63,8 @@ void GfxStaticInit::RebuildFromZero()
     /* address and size of what Run() writes (the ramps and the table are two parts of one object) */
     static const struct { uint32_t address, size; } kRanges[] = {
         {0x18C407A8, 0xE8},    {0x18C40890, 0x64}, 
-        {0x18C40938, 4},    {0x18C40940, 0x10},    {0x18C40B80, 4},    {0x18C40C68, 0xE8},
-        {0x18C40EA4, 4},     {0x18C40ED8, 0x20004}, {0x18C65EC4, 4},    {0x18C66490, 0x64}, {0x18C6D14C, 4},
+        
+        {0x18C65EC4, 4},    {0x18C66490, 0x64}, {0x18C6D14C, 4},
         {0x18C665C8, 0x500}, {0x18C7545C, 4},    {0x18C739EC, 0x6C},    {0x18CA07F4, 4},    {0x18C76B98, 0x80},
         {0x18C76C18, 0x5F1 * 4},
     };

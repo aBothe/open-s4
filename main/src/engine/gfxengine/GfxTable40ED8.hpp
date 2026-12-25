@@ -11,7 +11,7 @@
 namespace engine::gfxengine {
 
 struct GfxTable40ED8 {
-    static GfxTable40ED8 *Instance() { return &GAME_VAR(GfxTable40ED8, 0x18C40ED8); }
+    static GfxTable40ED8 *Instance() { static GfxTable40ED8 value = {}; return &value; }
 
     uint8_t pairs[0x10000][2];   /* +0x00000 */
     uint32_t unknown20000;       /* +0x20000 */

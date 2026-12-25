@@ -27,7 +27,6 @@
 #include "engine/gfxengine/GfxTable40ED8.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
-#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPictureGlobals.hpp"
 
 namespace engine::gfxengine::objectdraw {
 namespace {
@@ -131,17 +130,9 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
     CacheCalls::LockSurface4(manager, &pitch, &surface);
 
     const int32_t pitchBytes = (int32_t)pitch;
-    ObjectDrawHardwareCachedPictureGlobals::Pitch() = pitchBytes;
-    ObjectDrawHardwareCachedPictureGlobals::Width() = width;
-    ObjectDrawHardwareCachedPictureGlobals::Height() = height;
     /* dst = surface + 2 * ((pitch * y) / 2 + x), with the signed division of the listing (cdq, sub, sar) */
     const int32_t halfRow = (int32_t)((uint32_t)pitchBytes * outY) / 2;
     const uint32_t dst = surface + (uint32_t)(halfRow + (int32_t)outX) * 2u;
-    ObjectDrawHardwareCachedPictureGlobals::Dst() = dst;
-    ObjectDrawHardwareCachedPictureGlobals::SourceRow() = a1;
-    ObjectDrawHardwareCachedPictureGlobals::Stream() = a2;
-    const int32_t step = *ObjectDrawGlobals::Step();
-    ObjectDrawHardwareCachedPictureGlobals::StepValue() = step;
 
     DecodeRows(reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(a1)),
                reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(a2)), dst, width, pitchBytes);

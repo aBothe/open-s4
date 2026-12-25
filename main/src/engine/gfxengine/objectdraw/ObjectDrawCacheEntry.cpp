@@ -25,7 +25,6 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
-#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntryGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 
 namespace engine::gfxengine::objectdraw {
@@ -36,7 +35,6 @@ using u16 = uint16_t;
 using u32 = uint32_t;
 using i32 = int32_t;
 using i64 = int64_t;
-using Globals = ObjectDrawCacheEntryGlobals;
 
 /* memory of the listing, by address (the blitters write through the addresses the listing computes) */
 u8 Rd8(u32 address)
@@ -94,48 +92,49 @@ void AppendRecord(u32 recordKey, float x, float y, i32 index, u8 entryFlag, u8 d
 }
 
 /* the scaled pass (listing 0x18C0ADBA..0x18C0B156, pushal..popal). The registers of the listing are locals here; the
- * globals the pass stores are in ObjectDrawCacheEntryGlobals. */
-void ScaledPass()
+ * original also keeps the arguments and the per-row state in globals (0x18C40E44..0x18C65D48); locals here. */
+void ScaledPass(u32 dstStart, const u16 *sourceRow, const u8 *stream, u32 pitch, i32 cols, i32 pictureWidth,
+                i32 pictureHeight, i32 step)
 {
     u32 eax = 0, ebx = 0, ecx = 0, edx = 0, edi = 0, esi = 0, count = 0;
     u32 tmp = 0, dx = 0;
     i64 sum = 0;
-    const u32 rowPtr = Globals::PictureRow();
+    const u32 rowPtr = static_cast<u32>(reinterpret_cast<uintptr_t>(sourceRow));
+    i32 row = 0, savedCols = 0, acc = 0, savedAcc = 0;
+    u32 rowDst = 0, rowStream = 0, rowPixels = 0;
 
     /* 0x18C0ADBA: the row must be below ClipBottom and its bottom must not be above 0 */
-    ebx = static_cast<u32>(Globals::Row());
+    ebx = static_cast<u32>(row);
     if (static_cast<i32>(ebx) >= ObjectDrawGlobals::ClipBottom())
         return;
-    sum = static_cast<i64>(static_cast<i32>(ebx)) + static_cast<i64>(Globals::PictureHeight());
+    sum = static_cast<i64>(static_cast<i32>(ebx)) + static_cast<i64>(pictureHeight);
     ebx = static_cast<u32>(sum);
     if (sum < 0)
         return;
 
     /* 0x18C0ADDF..0x18C0AE43 */
-    edi = Globals::PictureDst();
-    esi = Globals::PictureStream();
+    edi = dstStart;
+    esi = static_cast<u32>(reinterpret_cast<uintptr_t>(stream));
     edx = 0;
-    eax = static_cast<u32>(Globals::Row()) - 1u;
-    eax = eax * Globals::PicturePitch();
+    eax = static_cast<u32>(row) - 1u;
+    eax = eax * pitch;
     edi += eax;
-    edi += static_cast<u32>(Globals::ColumnOffset());
-    edi += static_cast<u32>(Globals::ColumnOffset());
-    Globals::Dst() = edi;
-    Globals::Stream() = esi;
-    Globals::RowPixels() = 0;
+    rowDst = edi;
+    rowStream = esi;
+    rowPixels = 0;
     eax = 0;
-    ebx = static_cast<u32>(Globals::PictureCols());
-    Globals::SavedCols() = static_cast<i32>(ebx);
+    ebx = static_cast<u32>(cols);
+    savedCols = static_cast<i32>(ebx);
     ecx = static_cast<u32>(ObjectDrawGlobals::FracStart());
-    Globals::Acc() = static_cast<i32>(ecx);
-    Globals::SavedAcc() = static_cast<i32>(ecx);
+    acc = static_cast<i32>(ecx);
+    savedAcc = static_cast<i32>(ecx);
     /* jmp 0x18C0AE74 */
     goto ae74;
 
 ae78:
     /* 0x18C0AE78: the row is cleared to its end */
-    edx = Globals::Dst() - edi;
-    count = static_cast<u32>(Globals::PictureWidth()) << 1;
+    edx = rowDst - edi;
+    count = static_cast<u32>(pictureWidth) << 1;
     sum = static_cast<i64>(static_cast<i32>(edx)) + static_cast<i64>(static_cast<i32>(count));
     edx += count;
     if (sum <= 0)
@@ -167,48 +166,48 @@ ae74:
 
 aec8:
     /* 0x18C0AEC8 */
-    edi = Globals::Dst();
-    edx = static_cast<u32>(Globals::Acc());
+    edi = rowDst;
+    edx = static_cast<u32>(acc);
     ecx = static_cast<u32>(ObjectDrawGlobals::FracStart());   /* 0x18C0AEDA */
 
 aee6:
     /* 0x18C0AEE6: acc += step; a negative sum starts the next source column */
-    sum = static_cast<i64>(static_cast<i32>(edx)) + static_cast<i64>(Globals::StepCopy());
-    edx += static_cast<u32>(Globals::StepCopy());
+    sum = static_cast<i64>(static_cast<i32>(edx)) + static_cast<i64>(step);
+    edx += static_cast<u32>(step);
     if (sum < 0)
         goto ae40;
 
     /* 0x18C0AEF2: the row ends: the next row, the acc drops by one pixel */
-    edi += Globals::PicturePitch();
-    Globals::Row() += 1;
-    ebx += static_cast<u32>(Globals::PictureCols());
+    edi += pitch;
+    row += 1;
+    ebx += static_cast<u32>(cols);
     sum = static_cast<i64>(static_cast<i32>(edx)) - 0x10000;
     edx -= 0x10000u;
     if (sum < 0)
         goto af38;
-    edx -= static_cast<u32>(Globals::StepCopy());
-    esi = Globals::Stream();
-    Globals::Acc() = static_cast<i32>(edx);
-    edx = Globals::RowPixels();
-    Globals::Dst() = edi;
-    ebx = static_cast<u32>(Globals::SavedCols());
-    ecx = static_cast<u32>(Globals::SavedAcc());
+    edx -= static_cast<u32>(step);
+    esi = rowStream;
+    acc = static_cast<i32>(edx);
+    edx = rowPixels;
+    rowDst = edi;
+    ebx = static_cast<u32>(savedCols);
+    ecx = static_cast<u32>(savedAcc);
     goto af7c;
 
 af38:
     /* 0x18C0AF38 */
-    Globals::Acc() = static_cast<i32>(edx);
-    Globals::Dst() = edi;
-    eax = static_cast<u32>(Globals::PictureCols()) - ebx;
-    eax = eax * static_cast<u32>(Globals::StepCopy());
+    acc = static_cast<i32>(edx);
+    rowDst = edi;
+    eax = static_cast<u32>(cols) - ebx;
+    eax = eax * static_cast<u32>(step);
     edx = ecx + 0x10000u;
     edx += eax;
     edx >>= 16;
     ecx = (ecx & 0xFFFF0000u) | ((ecx + eax) & 0xFFFFu);
-    Globals::RowPixels() = edx;
-    Globals::SavedCols() = static_cast<i32>(ebx);
-    Globals::SavedAcc() = static_cast<i32>(ecx);
-    Globals::Stream() = esi;
+    rowPixels = edx;
+    savedCols = static_cast<i32>(ebx);
+    savedAcc = static_cast<i32>(ecx);
+    rowStream = esi;
     eax = 0;
 
 af7c:
@@ -252,8 +251,8 @@ afc4:
         goto b041;
     if (static_cast<u8>(eax) == 1)
         goto b09e;
-    sum = static_cast<i64>(static_cast<i32>(ecx)) + static_cast<i64>(Globals::StepCopy());
-    ecx += static_cast<u32>(Globals::StepCopy());
+    sum = static_cast<i64>(static_cast<i32>(ecx)) + static_cast<i64>(step);
+    ecx += static_cast<u32>(step);
     if (sum < 0)
         goto afc4;
     dx = Rd16(rowPtr + eax * 2);
@@ -267,10 +266,10 @@ afc4:
 
 ae40:
     /* 0x18C0AE40 */
-    Globals::Acc() = static_cast<i32>(edx);
+    acc = static_cast<i32>(edx);
     if (static_cast<i32>(ebx) > 0)
         goto ae62;
-    ebx += static_cast<u32>(Globals::PictureCols());
+    ebx += static_cast<u32>(cols);
 
 ae62:
     /* 0x18C0AE62: read a byte; above 1 it is one column */
@@ -283,7 +282,7 @@ ae62:
         goto ae62;
 
 ae6c:
-    Globals::Stream() = esi;
+    rowStream = esi;
     goto aee6;
 
 ae53:
@@ -309,8 +308,8 @@ b041:
         goto ae78;
 
 b04d:
-    sum = static_cast<i64>(static_cast<i32>(ecx)) + static_cast<i64>(Globals::StepCopy());
-    ecx += static_cast<u32>(Globals::StepCopy());
+    sum = static_cast<i64>(static_cast<i32>(ecx)) + static_cast<i64>(step);
+    ecx += static_cast<u32>(step);
     if (sum < 0)
         goto b095;
     do {
@@ -336,7 +335,7 @@ b09e:
     edx = ecx;
     ebx -= eax;
     edx += 0x10000u;
-    eax = eax * static_cast<u32>(Globals::StepCopy());
+    eax = eax * static_cast<u32>(step);
     edx += eax;
     ecx = (ecx & 0xFFFF0000u) | ((ecx + eax) & 0xFFFFu);
     edx >>= 16;
@@ -362,8 +361,8 @@ b09e:
 
 b106:
     /* 0x18C0B106: the stream ended: clear the rest of the row */
-    edx = Globals::Dst() - edi;
-    count = static_cast<u32>(Globals::PictureWidth()) << 1;
+    edx = rowDst - edi;
+    count = static_cast<u32>(pictureWidth) << 1;
     sum = static_cast<i64>(static_cast<i32>(edx)) + static_cast<i64>(static_cast<i32>(count));
     edx += count;
     if (sum <= 0)
@@ -393,17 +392,17 @@ b14b:
 /* the raw pass (listing 0x18C0B197..0x18C0B562, pushal..popal): the same states as ObjectDrawHardwareBlit's blitter
  * with the zero and 0x7000 fills. A control byte 0 with a count of 0 writes nothing (the listing would run on through
  * memory there). */
-void RawPass()
+void RawPass(u32 dstStart, const u16 *sourceRow, const u8 *stream, i32 pitch, i32 cols)
 {
     u32 eax = 0, ebx = 0, ecx = 0, edx = 0, edi = 0, esi = 0;
     u32 rowPtr = 0;
     u16 bx = 0;
 
-    rowPtr = Globals::RawRow();
-    esi = Globals::RawStream();
-    edi = Globals::RawDst();
+    rowPtr = static_cast<u32>(reinterpret_cast<uintptr_t>(sourceRow));
+    esi = static_cast<u32>(reinterpret_cast<uintptr_t>(stream));
+    edi = dstStart;
     edx = 0xFFFFFFFFu;
-    ecx = static_cast<u32>(Globals::RawCols());
+    ecx = static_cast<u32>(cols);
     eax = 0;
 
 b1ca:
@@ -432,9 +431,9 @@ b1ca:
     }
     if (ecx != 0)
         goto b2bf;
-    ecx = static_cast<u32>(Globals::RawCols());
+    ecx = static_cast<u32>(cols);
     edx = 0xFFFFFFFFu;
-    edi += static_cast<u32>(Globals::RawPitch());
+    edi += static_cast<u32>(pitch);
     goto b2da;
 
 b2bf:
@@ -444,9 +443,9 @@ b2bf:
         edx += 1;
         ecx -= 1;
     } while (ecx != 0);
-    ecx = static_cast<u32>(Globals::RawCols());
+    ecx = static_cast<u32>(cols);
     edx = 0xFFFFFFFFu;
-    edi += static_cast<u32>(Globals::RawPitch());
+    edi += static_cast<u32>(pitch);
 
 b2da:
     /* 0x18C0B2DA: the zero run continues: ebx columns of zero pixels */
@@ -477,8 +476,8 @@ b397:
 
 b3a0:
     /* 0x18C0B3A0: the row is done */
-    edi += static_cast<u32>(Globals::RawPitch());
-    ecx = static_cast<u32>(Globals::RawCols());
+    edi += static_cast<u32>(pitch);
+    ecx = static_cast<u32>(cols);
     edx = 0xFFFFFFFFu;
     goto b1ca;
 
@@ -587,28 +586,11 @@ void ObjectDrawCacheEntry::Run(uint32_t key, uint16_t *rowBuf, const uint8_t *st
 
     if (picture) {
         /* 0x18C0AD5C..0x18C0ADB5 */
-        Globals::PictureDst() = dst;
-        Globals::PictureRow() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rowBuf));
-        Globals::PicturePitch() = pitch;
-        Globals::PictureStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(stream));
-        Globals::PictureCols() = cols;
-        Globals::PictureRows() = rows;
-        Globals::PictureWidth() = ObjectDrawGlobals::Sizes()[cols];
-        Globals::PictureHeight() = ObjectDrawGlobals::Sizes()[rows];
-        Globals::ColumnOffset() = 0;
-        Globals::Row() = 0;
-        Globals::StepCopy() = *ObjectDrawGlobals::Step();
-        ScaledPass();
+        ScaledPass(dst, rowBuf, stream, pitch, cols, ObjectDrawGlobals::Sizes()[cols], ObjectDrawGlobals::Sizes()[rows],
+                   *ObjectDrawGlobals::Step());
     } else {
         /* 0x18C0B15C..0x18C0B1A4 */
-        Globals::RawDst() = dst;
-        Globals::RawRow() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rowBuf));
-        Globals::RawStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(stream));
-        Globals::RawPitch() = static_cast<int32_t>(pitch);
-        Globals::RawCols() = cols;
-        Globals::RawRows() = rows;
-        Globals::RawStep() = *ObjectDrawGlobals::Step();
-        RawPass();
+        RawPass(dst, rowBuf, stream, static_cast<int32_t>(pitch), cols);
     }
 
     /* 0x18C0B563..0x18C0B5B4: UnlockSurface0; the key goes to the key table after the last entry; Append it */

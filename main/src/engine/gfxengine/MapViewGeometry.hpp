@@ -28,7 +28,7 @@ struct MapViewGeometry {
     /* 0x18C333F0: the factor 1.65 (GUESS: the name is from the comment of its uses) */
     static const float &ScreenScaleFactor() { return constants::kScale165; }
     /* 1.65 * [0x18C31138] as an integer, written by 0x18C068D0 */
-    static int32_t &CellScreenScale() { return GAME_VAR(int32_t, 0x18C40938); }
+    static int32_t &CellScreenScale() { static int32_t value = {}; return value; }
     static int32_t RenderWidth() { return static_cast<int32_t>(RenderConfig().width); }   /* 0x18C38FD8 */
     static int32_t RenderHeight() { return static_cast<int32_t>(RenderConfig().height); } /* 0x18C38FDC */
 

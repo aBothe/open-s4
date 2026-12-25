@@ -25,6 +25,12 @@ public:
     static void Draw(uint32_t unusedArgument, uint16_t *rowBuf, const uint8_t *stream, int32_t bodyWidth,
                      int32_t bodyHeight, float x, float y, uint32_t recordFlag, uint32_t key, int32_t left,
                      int32_t right, int32_t top, int32_t bottom, uint8_t flag);
+
+private:
+    /* the position of the last entry added (0x18C40EB4, 0x18C40E64). They outlive the call: without the flag no entry
+     * is added and the draw goes to the position of the last one. */
+    static inline uint32_t s_entryX = 0;
+    static inline uint32_t s_entryY = 0;
 };
 
 } /* namespace engine::gfxengine::objectdraw */

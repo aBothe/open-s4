@@ -33,8 +33,8 @@ public:
 
     /* the int32 globals the setters store (named after their addresses; the meaning is not known yet) */
     static uint32_t &Global3AF40() { static uint32_t value = {}; return value; }
-    static uint32_t &Global40B80() { return GAME_VAR(uint32_t, 0x18C40B80); }
-    static uint32_t &Global40EA4() { return GAME_VAR(uint32_t, 0x18C40EA4); }
+    static uint32_t &Global40B80() { static uint32_t value = {}; return value; }
+    static uint32_t &Global40EA4() { static uint32_t value = {}; return value; }
     static uint32_t &Global65EC4() { return GAME_VAR(uint32_t, 0x18C65EC4); }
     static uint32_t &Global6D14C() { return GAME_VAR(uint32_t, 0x18C6D14C); }
     static uint32_t &Global7545C() { return GAME_VAR(uint32_t, 0x18C7545C); }

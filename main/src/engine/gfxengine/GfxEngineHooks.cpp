@@ -932,6 +932,8 @@ constexpr MovedRange kMovedState[] = {
     {0x18C3B6C0, 0x18C3B6C8}, /* CellRunWalker: cursors */
     {0x18C3A028, 0x18C3A034}, /* the view width / 24 pair and S4R_renderMask */
     {0x18C3A038, 0x18C3A318}, /* GfxObjectBlock */
+    {0x18C40938, 0x18C65D2C}, /* settings, temporary text, GUI surfaces, object draw scratch, record table */
+    {0x18C65D48, 0x18C65D4C}, {0x18C65D54, 0x18C65D58}, /* object draw streams */
     {0x18C3A504, 0x18C3A518}, /* DrawOk, the two width floats, the column count and offset */
     {0x18C3AF40, 0x18C3AF44}, /* GfxGlobalSetters::Global3AF40 */
     {0x18C3AF48, 0x18C3B374}, /* HardwareProbe: the adapter identifier */

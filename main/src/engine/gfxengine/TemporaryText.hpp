@@ -9,6 +9,8 @@
 
 namespace engine::gfxengine {
 
+inline char s_temporaryText[0x100] = {};   /* 0x18C4095C */
+
 struct TemporaryText {
     static constexpr size_t kMaxLength = 0xFF;
 
@@ -20,7 +22,7 @@ struct TemporaryText {
     int32_t fontWidth;    /* +0x14 CreateFontA nWidth */
 
     static TemporaryText &Parameters() { return GAME_VAR(TemporaryText, 0x18C40928); }
-    static char *Buffer() { return reinterpret_cast<char *>(uintptr_t(0x18C4095C)); }   /* kMaxLength + 1 bytes */
+    static char *Buffer() { return s_temporaryText; }   /* kMaxLength + 1 bytes */
 };
 static_assert(offsetof(TemporaryText, fontWidth) == 0x14, "TemporaryText::fontWidth");
 static_assert(sizeof(TemporaryText) == 0x18, "TemporaryText");

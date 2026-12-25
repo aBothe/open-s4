@@ -29,10 +29,13 @@ class GfxRecordTable {
 public:
     static const int32_t kCapacity = 0x4E0;
 
-    static GfxRecord *Table() { return &GAME_VAR(GfxRecord, 0x18C60F28); }
-    static int32_t &Count() { return GAME_VAR(int32_t, 0x18C40E58); }
+    static inline GfxRecord s_table[kCapacity] = {};   /* 0x18C60F28 */
+    static inline int32_t s_count = 0;                   /* 0x18C40E58 */
+    static inline uint8_t s_flushedFlag = 0;             /* 0x18C60F04 */
+    static GfxRecord *Table() { return s_table; }
+    static int32_t &Count() { return s_count; }
     /* 0x18C60F04: a flag that Flush and Clear reset to 0 with the count (its meaning is a GUESS) */
-    static uint8_t &FlushedFlag() { return GAME_VAR(uint8_t, 0x18C60F04); }
+    static uint8_t &FlushedFlag() { return s_flushedFlag; }
     /* 0x18C331BC: the float the picture records compare the triangle scale with (the name is a GUESS) */
     static const float &PictureSizeLimit() { return constants::kPictureSizeLimit; }
 
