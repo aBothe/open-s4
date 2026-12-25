@@ -24,7 +24,7 @@ inline int32_t &CameraPreviousFracY() { return GAME_VAR(int32_t, 0x18CA07E4); }
 /* the origin of the last full redraw (set when the view changed; the dirty tests of the next frames compare against it) */
 inline int32_t &CameraRedrawScrollX() { return GAME_VAR(int32_t, 0x18CA0800); }
 inline int32_t &CameraRedrawScrollY() { return GAME_VAR(int32_t, 0x18CA11D0); }
-inline int32_t &CameraRedrawFracX() { return GAME_VAR(int32_t, 0x18C983DC); }
+inline int32_t &CameraRedrawFracX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_previousFraction)); }
 inline int32_t &CameraRedrawFracY() { return GAME_VAR(int32_t, 0x18CA07F0); }
 /* the running sums of the scroll deltas that the dirty tests correct (GUESS: names from their use) */
 inline int32_t &CameraDeltaSumX() { return GAME_VAR(int32_t, 0x18CA08B8); }

@@ -64,7 +64,7 @@ inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, 0x18CA07FC); }
 inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x4)); }
 inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x8)); }
 inline int32_t &PreviousFracX() { return GAME_VAR(int32_t, 0x18CA11C8); }
-inline int32_t &PreviousFracY() { return GAME_VAR(int32_t, 0x18C983E0); }
+inline int32_t &PreviousFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousFraction) + 0x4)); }
 
 /* the byte tables of the landscape, indexed by the offset the caller computes (the names come from their uses) */
 inline const uint8_t &DrawnKindByte(uint32_t i) { return tables::kDrawnKind[i]; }   /* 0x18C33A8C: the drawn kind of a cell kind */
