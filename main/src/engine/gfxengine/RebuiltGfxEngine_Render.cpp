@@ -36,7 +36,7 @@ namespace {
 /* the lock pairs (the pitch and the bits the wrapper's Lock writes) and the flags of the two calls */
 inline uint8_t &ResourceLocked() { return GAME_VAR(uint8_t, 0x18C76770); }  /* the render surface is locked for RenderResource */
 inline uint8_t &ObjectLocked() { return GAME_VAR(uint8_t, 0x18C76771); }    /* the render surface is locked for RenderObject */
-inline uint32_t &ResourcePitch() { return GAME_VAR(uint32_t, 0x18C74C40); }
+inline uint32_t &ResourcePitch() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_drawScratch)); }
 inline uint32_t &ResourceBits() { return GAME_VAR(uint32_t, 0x18C75B1C); }
 inline uint32_t &ObjectPitch() { return GAME_VAR(uint32_t, 0x18C76310); }
 inline uint32_t &ObjectBits() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_objectCounts)); }

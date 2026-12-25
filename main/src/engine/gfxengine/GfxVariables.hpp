@@ -33,6 +33,7 @@ extern uint32_t S4R_objectCounts[0x3];   /* 0x18C74230: object surface bits, a l
 extern uint32_t S4R_cameraLift[0x200];   /* 0x18C7423C: HeightLiftTable::Camera */
 extern uint32_t S4R_factor565[0x1];   /* 0x18C74A3C: a shade factor */
 extern uint32_t S4R_rowScratch[0x80];   /* 0x18C74A40: the row and palette copies of the object draws */
+extern uint32_t S4R_drawScratch[0x7];   /* 0x18C74C40: resource pitch, the rectangle bounds and a shade source */
 
 } /* extern "C" */
 

@@ -184,20 +184,20 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         int32_t maxA = a < c ? c : a;
         int32_t minB = b < d ? b : d;
         int32_t maxB = b < d ? d : b;
-        GAME_VAR(int32_t, 0x18C74C48) = minA;
-        GAME_VAR(int32_t, 0x18C74C4C) = minB;
-        GAME_VAR(int32_t, 0x18C74C50) = maxA;
-        GAME_VAR(int32_t, 0x18C74C54) = maxB;
+        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x8)) = minA;
+        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0xC)) = minB;
+        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x10)) = maxA;
+        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x14)) = maxB;
         if (minA < 0)
-            GAME_VAR(int32_t, 0x18C74C48) = minA = 0;
+            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x8)) = minA = 0;
         if (minB < 0)
-            GAME_VAR(int32_t, 0x18C74C4C) = minB = 0;
+            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0xC)) = minB = 0;
         const int32_t cols = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14));
         if (maxB >= cols)
-            GAME_VAR(int32_t, 0x18C74C54) = maxB = cols - 1;
+            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x14)) = maxB = cols - 1;
         const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
         if (maxA >= rows)
-            GAME_VAR(int32_t, 0x18C74C50) = maxA = rows - 1;
+            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x10)) = maxA = rows - 1;
 
         /* the rectangle fill (pushal/popal in the listing): words of 0x18C39068 in the surface */
         const int32_t pitch = GAME_VAR(int32_t, 0x18C76720);
