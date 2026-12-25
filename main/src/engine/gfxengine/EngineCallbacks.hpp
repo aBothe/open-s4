@@ -15,7 +15,7 @@ struct EngineCallbacks {
     static GfxIconGetProc &IconGet() { return GAME_VAR(GfxIconGetProc, 0x18C76764); }
     static GfxReloadProc &Reload() { return GAME_VAR(GfxReloadProc, (GFX_ADDR(S4R_cursorSettings) + 0x20)); }
     static GfxOwnerIdProc &OwnerId() { return GAME_VAR(GfxOwnerIdProc, 0x18C76768); }
-    static GfxMiniMapColorProc &MiniMapColor() { return GAME_VAR(GfxMiniMapColorProc, 0x18C737DC); }
+    static GfxMiniMapColorProc &MiniMapColor() { return GAME_VAR(GfxMiniMapColorProc, GFX_ADDR(S4R_miniMapColorProc)); }
 };
 
 } // namespace engine::gfxengine

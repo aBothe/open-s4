@@ -19,5 +19,6 @@ uint32_t S4R_objectRecords[0x1B5];
 uint32_t S4R_cursorSettings[0xA];
 uint32_t S4R_terrainColours[0x140];
 uint32_t S4R_scaled6D14C[0x1];
+uint32_t S4R_miniMapColorProc[0x1];
 
 } /* extern "C" */
