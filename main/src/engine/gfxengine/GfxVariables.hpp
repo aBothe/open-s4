@@ -36,6 +36,7 @@ extern uint32_t S4R_rowScratch[0x80];   /* 0x18C74A40: the row and palette copie
 extern uint32_t S4R_drawScratch[0x7];   /* 0x18C74C40: resource pitch, the rectangle bounds and a shade source */
 extern uint32_t S4R_mainLift[0x200];   /* 0x18C74C5C: HeightLiftTable::Main */
 extern uint32_t S4R_scaled7545C[0x1];   /* 0x18C7545C: a scaled constant */
+extern uint32_t S4R_objectListA[0x12F];   /* 0x18C75460: 12 byte records */
 
 } /* extern "C" */
 

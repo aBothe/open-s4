@@ -46,7 +46,7 @@ struct ObjectDrawSlot0Globals {
     static uint32_t &ListACount() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)); }
     static uint32_t &ListBCount() { return GAME_VAR(uint32_t, 0x18C7630C); }
     static uint32_t &ListCCount() { return GAME_VAR(uint32_t, 0x18C76308); }
-    static int32_t *ListARecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C75460u + index * 12u)); }
+    static int32_t *ListARecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListA) + index * 12u)); }
     static int32_t *ListBRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C75B20u + index * 20u)); }
     static int32_t *ListCRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListC) + index * 20u)); }
 
