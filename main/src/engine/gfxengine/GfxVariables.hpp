@@ -1,0 +1,19 @@
+/*
+ * GfxVariables.hpp - the variables of GfxEngine.dll that the rebuild owns now. Each block keeps the layout of the
+ * original: several names index the same memory. The comments give the original address of the block.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXVARIABLES_HPP
+#define S4R_ENGINE_GFXENGINE_GFXVARIABLES_HPP
+
+#include <stdint.h>
+
+/* the 32-bit address of a block, where the code computes with addresses */
+#define GFX_ADDR(block) static_cast<uint32_t>(reinterpret_cast<uintptr_t>(block))
+
+extern "C" {
+
+extern uint32_t S4R_cursorKeys[0x8];   /* 0x18C38FA8: the cursor state and the colour keys */
+
+} /* extern "C" */
+
+#endif

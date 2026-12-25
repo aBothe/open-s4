@@ -1,6 +1,7 @@
 /*
  * GfxGuiSurfaceTable.cpp - 0x18C08560 of GfxEngine.dll: the blits of the GUI surfaces.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -27,7 +28,7 @@ bool GfxGuiSurfaceTable::IsOffScreen(int32_t index)
 /* the wrapper's SetColorKey (slot 0x30) with 8 and the key at 0x18C38FC0; the result is not read */
 void GfxGuiSurfaceTable::SetKey(GfxSurface *surface)
 {
-    surface->vtable->SetColorKey(surface, 8, reinterpret_cast<void *>(uintptr_t(0x18C38FC0)));
+    surface->vtable->SetColorKey(surface, 8, reinterpret_cast<void *>(uintptr_t((GFX_ADDR(S4R_cursorKeys) + 0x18))));
 }
 
 bool GfxGuiSurfaceTable::Fail(uint32_t hr)
