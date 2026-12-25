@@ -20,8 +20,8 @@
  *         the main size, fX, fY, the record flag (+0x5C >> 8), key a1 * 0x10101 and the four overhangs.
  *  6. The overlay (+0x0C nonzero; it is cleared): four culls like step 4 with the main fX and fY but the overlay
  *     sizes (return to the tables, not the result), then blit 0x18C0B5C0 with flag 0: the overlay row (+0x10), the
- *     stream at its +12, its own size, x = float(mainRows - overX), y = float(mainCols - overY) (as the listing
- *     computes them; the two main sizes are swapped against the offsets), record flag 0, key a1 * 0x10101 and the
+ *     stream at its +12, its own size, x = float(mainX - overX), y = float(mainY - overY), record flag 0, key
+ *     a1 * 0x10101 and the
  *     four overhangs. Without a main record (+0x00 zero) the overlay is skipped.
  *  7. +0x5C is cleared. The table records C (+0x16), B (+0x15) and A (+0x14) are drawn in that order: a nonzero index
  *     clears its byte, takes the record 0x18C7631C[index], places it at x - xOff * scale, y - yOff * scale and, when the
@@ -168,7 +168,7 @@ uint32_t KeyOf(uint32_t a1)
 }
 
 /* the overlay record: its blit (listing 18C0A72C..18C0A822). Called only when the main record was handled. */
-void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainCols, int32_t mainRows, int32_t overLeft,
+void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainX, int32_t mainY, int32_t overLeft,
                  int32_t overTop, int32_t overRight, int32_t overBottom)
 {
     const uint32_t overlay = obj->overlayStream;
@@ -193,9 +193,9 @@ void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainCols, i
     if (CompareSumWithFloat(sizes[rows], fY, zero) & 0x100)
         return;
 
-    /* the listing's pushes: x = float(mainRows - overX), y = float(mainCols - overY) (see the header comment) */
-    const float x = IntToFloat(Sub32(mainRows, overX));
-    const float y = IntToFloat(Sub32(mainCols, overY));
+    /* the position against the main record (listing 18C0A7E5..18C0A809: the two header offsets of each) */
+    const float x = IntToFloat(Sub32(mainX, overX));
+    const float y = IntToFloat(Sub32(mainY, overY));
     engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(WordAt(overlay, 8), reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(obj->overlayRow)),
                                  BytesAt(overlay + 12), cols, rows, x, y, 0, KeyOf(a1), overLeft, overRight, overTop,
                                  overBottom, 0);
@@ -358,7 +358,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
                                          BytesAt(stream + 12), mainCols, mainRows, fX, fY, obj->recordFlagWord >> 8,
                                          KeyOf(a1), overLeft, overRight, overTop, overBottom, 1);
         }
-        DrawOverlay(obj, a1, fX, fY, mainCols, mainRows, overLeft, overTop, overRight, overBottom);
+        DrawOverlay(obj, a1, fX, fY, mainX, mainY, overLeft, overTop, overRight, overBottom);
     }
 
     /* listing 18C0A822: the record flag is cleared, then the tables C, B and A */
