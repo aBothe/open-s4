@@ -504,3 +504,10 @@ No test reached the new hooks of this round except the save list's destructor.
 - `CCart::ConstructForLoad` (0x45FD40): no test save has a cart.
 - `CMilitaryBuildingRole::UpdateTerritory` (0x401E30) and `CAIAgentDarkTribeAttack::OrderKindList` (0x5020F0): no test run calls them.
 - `CEcoSector::ConstructForLoad` (0x498070): the branches for record versions 5 and 6 (current saves are version 7).
+
+## GfxEngine: a black band with hardware rendering
+
+With `ObjectHardware` and `LandscapeHardware` = 1, on `Map\User\2-building-test.map`, a screenshot a few seconds after
+the start sometimes shows a horizontal strip of landscape that was not drawn (buildings are drawn over it). Seen once in
+five runs with and once in five without `S4REBUILD_GFXWIPE`, so it does not come from the wiped code. Not compared with
+the original yet (`S4REBUILD=0`); that would settle whether a port causes it.

@@ -47,6 +47,8 @@ struct GfxSurfaceDescPair {
     static Desc7 &StaticSurfaceDesc() { return GAME_VAR(Desc7, 0x18C40824); }
     /* 0x18C40C68: the second static pair of the DLL (ConstructStatic) */
     static GfxSurfaceDescPair &StaticPair() { return GAME_VAR(GfxSurfaceDescPair, 0x18C40C68); }
+    /* the first static pair, whose two descriptors are StaticDesc7 and StaticSurfaceDesc */
+    static GfxSurfaceDescPair &Static407A8() { return GAME_VAR(GfxSurfaceDescPair, 0x18C407A8); }
 };
 
 static_assert(offsetof(GfxSurfaceDescPair::Desc7, pitch) == 0x10, "pitch");

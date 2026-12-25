@@ -70,6 +70,7 @@
 #include "engine/gfxengine/CellFlagTable.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/gfxengine/landscape/TileTriple.hpp"
+#include "engine/gfxengine/GfxStaticInit.hpp"
 
 namespace engine::gfxengine {
 
@@ -946,7 +947,10 @@ bool S4R_GfxInstallHooks(unsigned char *base)
 
     char wipe[4] = {};
     if (left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", wipe, sizeof wipe) != 0 && wipe[0] == '1')
+    {
         WipeOriginalCode(base);
+        GfxStaticInit::RebuildFromZero();
+    }
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,

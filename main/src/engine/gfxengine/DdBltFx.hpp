@@ -36,6 +36,10 @@ public:
     static uint8_t &GuiRectFillGuard() { return GAME_VAR(uint8_t, 0x18C65EC8); }
     /* 0x18C40890: the DDBLTFX of the solid fills that have none (GfxSurface::FillSurface and FillRect) */
     static DdBltFx &StaticFill() { return GAME_VAR(DdBltFx, 0x18C40890); }
+    /* the two solid fills of the surface and cache code, and the one of the present path */
+    static DdBltFx &FillA() { return GAME_VAR(DdBltFx, 0x18C3B730); }
+    static DdBltFx &FillB() { return GAME_VAR(DdBltFx, 0x18C3B6C8); }
+    static DdBltFx &PresentFill() { return GAME_VAR(DdBltFx, 0x18C66490); }
 };
 static_assert(offsetof(DdBltFx, fillColor) == 0x50, "DdBltFx::fillColor");
 static_assert(sizeof(DdBltFx) == 0x64, "DdBltFx is a DDBLTFX");

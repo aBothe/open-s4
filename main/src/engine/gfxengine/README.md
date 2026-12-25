@@ -148,4 +148,7 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
 `S4REBUILD_GFXWIPE=1` overwrites the original code of GfxEngine.dll with `int3` after the hooks are installed (the jumps,
 the import stubs and the CRT stay). Original code that still runs shows up as `CRASH exception 0x80000003`; original
 data kept among the code shows up as wrong behaviour. Run it after changing what still comes from the DLL.
-It does not cover the static initializers (they run at DLL load) or the DLL's data sections.
+It does not cover the rest of the DLL's data sections.
+
+The wipe also zeroes what the 21 static initializers wrote and rebuilds it with `GfxStaticInit::Run`, which gave the
+same bytes as the original initializers (compared 2026-12-25).
