@@ -99,11 +99,11 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
 
     if (Byte76EC() != 0) {
         gui->SetText(dialog, 0x7CC, texts->GetText(0x80C));
-        gui->SetEditProperties(dialog, 0x7D3, 8, 0x7F);
+        gui->SetEditProperties(dialog, 0x7D3, 8, engine::guiengine::EditFlags::AllChars);
     }
-    gui->SetEditProperties(dialog, 0x7C1, 0x20, 4);
-    gui->SetEditProperties(dialog, 0x7B4, 6, 1);
-    gui->SetEditProperties(dialog, 0x7BF, 8, 3);
+    gui->SetEditProperties(dialog, 0x7C1, 0x20, engine::guiengine::EditFlags::Name);
+    gui->SetEditProperties(dialog, 0x7B4, 6, engine::guiengine::EditFlags::Digits);
+    gui->SetEditProperties(dialog, 0x7BF, 8, engine::guiengine::EditFlags::Digits | engine::guiengine::EditFlags::Letters);
 
     gui->SetText(dialog, 0x7BE, texts->GetText(0xBB2));
     gui->SetText(dialog, 0x7B3, texts->GetText(0xBB4));

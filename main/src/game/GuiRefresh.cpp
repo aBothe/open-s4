@@ -120,8 +120,8 @@ void CC_CDECL S4R_RefreshDialog2Edits(void)
     gui->SetText(2, 0x8E4, texts->GetText(0x814));
     gui->SetText(2, 0x8E2, texts->GetText(0x836));
     gui->SetText(2, 0x8E3, Dialog2Control8E3Text());
-    gui->SetEditProperties(2, 0x908, 0x20, 4);
-    gui->SetEditProperties(2, 0x909, 0x20, 0xC);
+    gui->SetEditProperties(2, 0x908, 0x20, engine::guiengine::EditFlags::Name);
+    gui->SetEditProperties(2, 0x909, 0x20, engine::guiengine::EditFlags::Name | engine::guiengine::EditFlags::Punctuation);
 }
 
 /* 0x53CF10 (cdecl, no arguments; ret 0): the two values as text on the current dialog. One buffer of 0x100 bytes; the second value

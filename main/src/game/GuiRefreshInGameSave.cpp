@@ -58,7 +58,7 @@ void CC_CDECL S4R_RefreshInGameSaveDialogBody(void)
     gui->EnableControl(kDialog, kOkButton, false);
     gui->SetControlVisibility(kDialog, kControl391, false);
     game::savegame::LoadMenuGlobals::DialogScroll() = 0;
-    gui->SetEditProperties(kDialog, kNameLabel, 0x10, 4);
+    gui->SetEditProperties(kDialog, kNameLabel, 0x10, engine::guiengine::EditFlags::Name);
     S4R_RefreshInGameSaveRows();
 
     if (!saves.isNetGame)

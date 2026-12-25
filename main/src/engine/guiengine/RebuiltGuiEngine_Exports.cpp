@@ -114,15 +114,16 @@ bool CC_STDCALL RebuiltGuiEngine::SetUserLogoImage(void *, int32_t dialog, int32
     return true;
 }
 
-/* 0x18803870 (ret 0x14): only for edit kinds 5 and 0x14. editMaxLen = min(a, 0x73) (unsigned byte compare), editLen = a.
- * The listing reads the first argument only; the second is not used. */
-bool CC_STDCALL RebuiltGuiEngine::SetEditProperties(void *, int32_t dialog, int32_t ctrl, uint8_t a, uint8_t)
+/* 0x18803870 (ret 0x14): only for edit kinds 5 and 0x14. editMaxLen = min(maxLen, 0x73) (unsigned byte compare),
+ * editFlags = flags. Both arguments are read with `mov al, [esp+0x18]`; the second read follows a `pop edi`, so it is one
+ * slot higher than the first. */
+bool CC_STDCALL RebuiltGuiEngine::SetEditProperties(void *, int32_t dialog, int32_t ctrl, uint8_t maxLen, EditFlags flags)
 {
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || (c->type != 5 && c->type != 0x14))
         return false;
-    c->editMaxLen = a >= 0x73 ? 0x73 : a;
-    c->editLen = a;
+    c->editMaxLen = maxLen >= 0x73 ? 0x73 : maxLen;
+    c->editFlags = flags;
     return true;
 }
 

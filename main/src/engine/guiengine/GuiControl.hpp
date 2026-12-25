@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/guiengine/EditFlags.hpp"
 
 namespace engine::guiengine {
 
@@ -16,7 +17,7 @@ struct GuiControl {
     uint16_t image;        /* +0x08 first image id (SetImages, SetUserLogoImage) */
     uint16_t id;           /* +0x0A control id, the search key of every lookup */
     uint8_t editMaxLen;    /* +0x0C edit field: clamped length (SetEditProperties, max 0x73) */
-    uint8_t editLen;       /* +0x0D edit field: length as given */
+    EditFlags editFlags;   /* +0x0D edit field: accepted characters and password display (SetEditProperties) */
     uint16_t image2;       /* +0x0E second image id */
     uint32_t text;         /* +0x10 text pointer of kind 0x15 (SetText) */
     uint16_t tooltipId;    /* +0x14 text id of the tooltip (SetTooltipID) */
@@ -52,7 +53,7 @@ struct GuiControl {
 static_assert(sizeof(GuiControl) == 0x24, "GuiControl is 0x24 bytes");
 static_assert(offsetof(GuiControl, id) == 0x0A, "id at +0x0A");
 static_assert(offsetof(GuiControl, editMaxLen) == 0x0C, "editMaxLen at +0x0C");
-static_assert(offsetof(GuiControl, editLen) == 0x0D, "editLen at +0x0D");
+static_assert(offsetof(GuiControl, editFlags) == 0x0D, "editFlags at +0x0D");
 static_assert(offsetof(GuiControl, image2) == 0x0E, "image2 at +0x0E");
 static_assert(offsetof(GuiControl, tooltipId) == 0x14, "tooltipId at +0x14");
 static_assert(offsetof(GuiControl, tooltipId2) == 0x16, "tooltipId2 at +0x16");

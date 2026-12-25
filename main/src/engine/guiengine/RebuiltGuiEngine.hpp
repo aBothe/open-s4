@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "msvc6.h"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
+#include "engine/guiengine/EditFlags.hpp"
 
 namespace engine::guiengine {
 
@@ -21,7 +22,7 @@ public:
     static bool CC_STDCALL SetTooltipID(void *self, int32_t dialog, int32_t ctrl, int32_t text, int32_t text2);
     static bool CC_STDCALL SetImages(void *self, int32_t dialog, int32_t ctrl, int32_t image, int32_t image2);
     static bool CC_STDCALL SetUserLogoImage(void *self, int32_t dialog, int32_t ctrl, int32_t image);
-    static bool CC_STDCALL SetEditProperties(void *self, int32_t dialog, int32_t ctrl, uint8_t a, uint8_t b);
+    static bool CC_STDCALL SetEditProperties(void *self, int32_t dialog, int32_t ctrl, uint8_t maxLen, EditFlags flags);
     static void CC_STDCALL SetDlgToIgnore(void *self, int32_t dialog, bool ignore);
     static void CC_STDCALL EnableEventInput(void *self, bool enable);
     static void CC_STDCALL EnableShortcuts(void *self, bool enable);

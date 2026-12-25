@@ -563,8 +563,8 @@ void CC_CDECL S4R_InitGameSetupDialog()
     SetDialogText(0x9B1, 0x802);
     SetDialogText(0x9B3, 0x807);
     SetDialogText(0x9BD, 0x80C);
-    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x9BE, 8, 0x7F);
-    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x994, 0x20, 4);
+    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x9BE, 8, engine::guiengine::EditFlags::AllChars);
+    engine::IGuiEngine::Current()->SetEditProperties(CStateMainMenu::CurrentDialog(), 0x994, 0x20, engine::guiengine::EditFlags::Name);
     SetDialogText(0x9CA, 0x804);
     SetDialogText(0x9CD, 0x129);
 

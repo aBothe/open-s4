@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
+#include "engine/guiengine/EditFlags.hpp"
 
 /* dialog procedure of GuiEngine2: bool cb(int event, int control, int param) */
 typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
@@ -44,7 +45,7 @@ public:
     bool EnableControl(int dialog, int ctrl, bool enable) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))(this, dialog, ctrl, enable); }
     bool SelectControl(int dialog, int ctrl, bool select) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C12B8))(this, dialog, ctrl, select); }
     bool ResetRadioGroup(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1290))(this, dialog, ctrl); }
-    bool SetEditProperties(int dialog, int ctrl, uint8_t a, uint8_t b) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, uint8_t, uint8_t))IAT_PTR(0x005C1278))(this, dialog, ctrl, a, b); }
+    bool SetEditProperties(int dialog, int ctrl, uint8_t maxLen, guiengine::EditFlags flags) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, uint8_t, guiengine::EditFlags))IAT_PTR(0x005C1278))(this, dialog, ctrl, maxLen, flags); }
     bool SetTooltip(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1284))(this, text); }
     bool SetTooltipExt(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1280))(this, text); }
     bool SetUserLogoImage(int dialog, int ctrl, int image) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1268))(this, dialog, ctrl, image); }

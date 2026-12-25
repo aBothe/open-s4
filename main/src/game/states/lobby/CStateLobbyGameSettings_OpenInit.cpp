@@ -81,7 +81,7 @@ void CC_CDECL CStateLobbyGameSettings::OpenDialogInit()
     list.Reset();
     list.SetTop(0);
 
-    gui->SetEditProperties(dialog, 0x869, 0x60, 0x7F);
+    gui->SetEditProperties(dialog, 0x869, 0x60, engine::guiengine::EditFlags::AllChars);
     gui->SetUserLogoImage(dialog, 0x8D0, UserLogoImage());
     gui->SelectControl(dialog, 0x8C4, SelectFlag76C2() != 0);
 }

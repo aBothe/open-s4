@@ -14,7 +14,7 @@ namespace engine::guiengine {
 
 /* 0x18806600 (cdecl, one argument): the text slot of the control holds `len` characters (_mbstrlen). A memory DC gets the
  * control's font; each character is copied (_mbsncpy, _mbsninc) and measured alone; its width goes to the table 0x188115C4.
- * When editLen has 0x80 (a password field) the measured string is the star at 0x188091E4 instead. A negative text slot
+ * When editFlags has Password the measured string is the star at 0x188091E4 instead. A negative text slot
  * returns at once; no DC returns after a trace. */
 void GuiControl::MeasureCharWidths()
 {
@@ -37,7 +37,7 @@ void GuiControl::MeasureCharWidths()
         GUI_mbsncpy(one, cursor, 1);
         cursor = GUI_mbsninc(cursor, 1);
         SIZE size = {0, 0};
-        if ((editLen & 0x80) != 0)
+        if ((editFlags & EditFlags::Password) != EditFlags::None)
             engine::winapi::gdi32::GetTextExtentPoint32A(hdc, "*", 1, &size);
         else
             engine::winapi::gdi32::GetTextExtentPoint32A(hdc, one, 1, &size);

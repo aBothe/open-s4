@@ -314,7 +314,7 @@ void CGuiEventHandler::ShowMenuEditRows()
         {dialog, 0x3BE, 0x3C2, 0}, {dialog, 0x3BF, 0x3C3, 0}, {dialog, 0x3C0, 0x3C4, 0}, {dialog, 0x3C1, 0x3C5, 0}};
     SetMenuRows(4, rows);
     CMenuItemList::Instance().Refresh(0);
-    Gui().SetEditProperties(dialog, 0x3C9, 0x60, 0x7F);
+    Gui().SetEditProperties(dialog, 0x3C9, 0x60, engine::guiengine::EditFlags::AllChars);
 }
 
 void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows()
