@@ -39,9 +39,9 @@ namespace engine::gfxengine::objectdraw {
 namespace {
 
 /* the buffers and the palette table of the groups (addresses from the listing) */
-constexpr uint32_t kRowCopy = 0x18C74A40;      /* 0x60 dwords copied from the row of an entry, then Scale'd */
-constexpr uint32_t kPaletteCopyB = 0x18C74BC0; /* 0x10 dwords from the palette table at palette * 64 */
-constexpr uint32_t kPaletteCopyC = 0x18C74C00; /* 0x10 dwords from the row of an entry at (palette + 8) * 64 */
+const uint32_t kRowCopy = GFX_ADDR(S4R_rowScratch);      /* 0x60 dwords copied from the row of an entry, then Scale'd */
+const uint32_t kPaletteCopyB = (GFX_ADDR(S4R_rowScratch) + 0x180); /* 0x10 dwords from the palette table at palette * 64 */
+const uint32_t kPaletteCopyC = (GFX_ADDR(S4R_rowScratch) + 0x1C0); /* 0x10 dwords from the row of an entry at (palette + 8) * 64 */
 const uint32_t kPaletteTable = GFX_ADDR(S4R_playerColours); /* GUESS: palette table, 64 bytes per palette */
 
 template <typename T>

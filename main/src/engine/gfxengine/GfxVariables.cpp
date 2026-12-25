@@ -25,5 +25,6 @@ uint32_t S4R_objectListC[0x1F9];
 uint32_t S4R_objectCounts[0x3];
 uint32_t S4R_cameraLift[0x200];
 uint32_t S4R_factor565[0x1];
+uint32_t S4R_rowScratch[0x80];
 
 } /* extern "C" */

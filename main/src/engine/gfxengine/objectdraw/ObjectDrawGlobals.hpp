@@ -57,11 +57,11 @@ struct ObjectDrawGlobals {
     /* 0x18C737E0: palette rows of 64 bytes, the first 64 bytes copied to 0x18C74BC0 for the object's palette index */
     static const uint8_t *PaletteRow(uint32_t index) { return reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_playerColours) + index * 64u)); }
     /* 0x18C74A40: the 384-byte scratch copy of the main record that PixelShade::Scale scales in place */
-    static uint8_t *ScaleSource() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x18C74A40u)); }
+    static uint8_t *ScaleSource() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_rowScratch))); }
     /* 0x18C74BC0: 64-byte scratch copy of a palette row (written by the main draw) */
-    static uint8_t *PaletteCopy() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x18C74BC0u)); }
+    static uint8_t *PaletteCopy() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>((GFX_ADDR(S4R_rowScratch) + 0x180))); }
     /* 0x18C74C00: 64-byte scratch copy of a record row (written by the main draw) */
-    static uint8_t *RecordCopy() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x18C74C00u)); }
+    static uint8_t *RecordCopy() { return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>((GFX_ADDR(S4R_rowScratch) + 0x1C0))); }
 };
 
 } /* namespace engine::gfxengine::objectdraw */

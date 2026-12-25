@@ -684,7 +684,7 @@ void DrawByteEntry(const ListDraw &e, uint32_t key)
         return;
     }
     /* the palette starts at the scaled source (18C13807), the factor is a1 & 0xFF (18C13866) */
-    uint32_t palette = static_cast<uint32_t>(AddressOf(0x18C74A40u));
+    uint32_t palette = static_cast<uint32_t>(AddressOf(GFX_ADDR(S4R_rowScratch)));
     PixelShadeScale()(&palette, e.a1 & 0xFFu);
     RunFill(SetupByteBlit(e, palette));
 }
