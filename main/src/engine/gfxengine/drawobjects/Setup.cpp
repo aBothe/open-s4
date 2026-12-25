@@ -139,7 +139,7 @@ Status Pieces::Setup(Frame &f)
     const int32_t scrollY = MapViewGeometry::ScrollY();
     int32_t lastRow = scrollY + f.rowSpan + 2;
     if (lastRow < GAME_VAR(int32_t, 0x18CA07F8) && lastRow > 0)
-        lastRow += GAME_VAR(uint8_t, 0x18C76790u + static_cast<uint32_t>(lastRow)) >> 3;
+        lastRow += GAME_VAR(uint8_t, GFX_ADDR(S4R_rowMaxHeights) + static_cast<uint32_t>(lastRow)) >> 3;
     lastRow += 11;
     f.lastRow = lastRow;
 

@@ -65,7 +65,7 @@ public:
      * its redraw byte (Changed) are DeltaRows' */
     /* per row the highest changed cell height */
     static uint8_t &RowMaxHeight(int32_t row)
-    { return *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x18C76790) + row); }
+    { return *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_rowMaxHeights)) + row); }
 
     static void MarkRowChanged(int32_t row, uint8_t height)
     {

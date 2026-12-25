@@ -9,6 +9,7 @@
  * Returned addresses: 0x18C258C0 (the cell block), 0x18C27637 (the row step, the emit blocks) and 0x18C27649 (the end of
  * the rows, the close of the frame). 0 with state_.result set when the draw returns.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
@@ -147,7 +148,7 @@ L18C256E5:
     if (ebp <= 0) goto L18C25774;                          /* test ebp,ebp; jle */
 
     /* 0x18C25753..0x18C2576D: the row end is pulled back by a fifth of a table byte (imul by 0x66666667) */
-    ecx = (int32_t)TileByte(ebp, 0x18C76793);              /* mov cl,[ebp+0x18c76793] (ecx zero-extended) */
+    ecx = (int32_t)TileByte(ebp, (GFX_ADDR(S4R_rowMaxHeights) + 0x3));              /* mov cl,[ebp+0x18c76793] (ecx zero-extended) */
     edx = (int32_t)(((int64_t)0x66666667 * (int64_t)ecx) >> 32);   /* imul ecx: the high dword in edx */
     edx = edx >> 1;                                        /* sar edx,1 */
     eax = (int32_t)((uint32_t)edx >> 31);                  /* mov eax,edx; shr eax,0x1f */

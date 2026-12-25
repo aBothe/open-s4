@@ -6,6 +6,7 @@
  *   Draw::Run         the whole function: the two above, the surface call (0x18C23529..0x18C2354B, non-Direct3D path
  *                     only) and the body (Body.hpp)
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
@@ -34,7 +35,7 @@ inline int32_t Abs32(int32_t v) { return v < 0 ? (int32_t)(0u - (uint32_t)v) : v
 
 /* the row-end table of the landscape: one byte per row index (0x18C76793 + rowsEnd); the original multiplies the byte by
  * 0x66666667, i.e. divides it by five (the name is by use: GUESS) */
-inline uint8_t &RowsEndTableByte(uint32_t rowsEnd) { return GAME_VAR(uint8_t, 0x18C76793u + rowsEnd); }
+inline uint8_t &RowsEndTableByte(uint32_t rowsEnd) { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_rowMaxHeights) + 0x3) + rowsEnd); }
 
 /* thiscall, three stack arguments, callee cleans; the landscape surface wrapper's slot 7 (+0x1C), called at 0x18C23546 */
 typedef uint32_t(CC_THISCALL *SurfaceCall3Fn)(GfxSurface *self, void *a1, void *a2, uint32_t a3);
