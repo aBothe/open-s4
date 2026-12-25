@@ -31,6 +31,10 @@ public:
     /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
        animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */
     void SetKind(AnimalKind *kind);
+    /* 0x4183D0 (thiscall, two stack arguments: the kind entry and the number of task nodes to skip; ret 8; void): kindEntry = entry,
+       the walker is made as in SetKind (without the flags and the cell entry), Reregister (0x526010), then the task pointer is the
+       list's first node (taskList->sentinel->next) moved on by the count. CAnimal_SetKindEntry.cpp. */
+    void SetKindEntry(AnimalKind *entry, unsigned skip);
     /* 0x413950 (thiscall, one argument: a flag; virtual slot 32 of the animal classes): loads the animation record of
        the object's current record pointer (+0x5C, its byte 8) into the fields, sets the state 0x48, and calls the
        object manager (0x470C70) for the flag */
@@ -152,6 +156,7 @@ game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal
 uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index);
 void CC_CDECL S4R_AddKindTasks(game::animals::CAnimal *animal, int kind);
 void CC_THISCALL S4R_CAnimal_SetKind(game::animals::CAnimal *self, game::animals::AnimalKind *kind);
+void CC_THISCALL S4R_CAnimal_SetKindEntry(game::animals::CAnimal *self, game::animals::AnimalKind *entry, unsigned skip); /* 0x4183D0 */
 void CC_THISCALL S4R_CAnimal_SetRecord(game::animals::CAnimal *self, int flag);
 void CC_THISCALL S4R_CAnimal_AppendTask(game::animals::CAnimal *self, const game::tasks::CEntityTask *task); /* 0x413D40 */
 void CC_THISCALL S4R_CAnimal_SetPending(game::animals::CAnimal *self, int flag);

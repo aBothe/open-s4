@@ -23,6 +23,7 @@ int CC_CDECL S4R_LuaGet4B72F0(void);            /* 0x485D80: pushes 0x4B72F0(pla
 int CC_CDECL S4R_LuaCall4B7760(void);           /* 0x485E00: 0x4B7760(arg1, arg2) when arg1 - 1 < 0x7D207C and arg2 > 0 */
 int CC_CDECL S4R_LuaCall4B77A0(void);           /* 0x485E80: 0x4B77A0(arg1, arg2) when arg1 - 1 < 0x7D207C and arg2 > 0 */
 int CC_CDECL S4R_LuaCall4B7940(void);           /* 0x485F00: 0x4B7940(arg1); eax is the result */
+int CC_CDECL S4R_LuaRandomRoll(void);           /* 0x484500: a random number in [0, arg1) for 1.0 <= arg1 <= 10000.0, else 0 */
 
 } /* namespace game::script */
 

@@ -2,7 +2,7 @@
  * @file CAddSoldierSideBarInfo.cpp
  * @brief CAddSoldierSideBarInfo
  * @details
- *   the info record of the side bar entry 'add soldier' (RTTI, fixed object 0x7940F0, 0x18 bytes): constructor 0x4A93B0 and slot 1 size 0x4A93D0 (0x18) rebuilt; the vtable 0x5D74C8 is the game's. Registered as a logic command target by 0x4ACD20 (thunk 0x4268D0 passes the record to 0x41E0B0, not rebuilt). Constructor runs at start-up (static initializer table); the size is read only through Reset. NOT RUN.
+ *   the info record of the side bar entry 'add soldier' (RTTI, fixed object 0x7940F0, 0x18 bytes): constructor 0x4A93B0 and slot 1 size 0x4A93D0 (0x18) rebuilt; the vtable 0x5D74C8 is the game's. Registered as a logic command target by 0x4ACD20 (thunk 0x4268D0 passes the record to 0x41E0B0, rebuilt as game::info::SideBarRecordFill41E0B0, unverified). Constructor runs at start-up (static initializer table); the size is read only through Reset. NOT RUN.
  */
 
 /* game/info/CAddSoldierSideBarInfo.cpp - the constructor and the slot 1 size function of CAddSoldierSideBarInfo (RTTI); the vtable and the object are in the header. */

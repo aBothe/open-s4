@@ -29,6 +29,7 @@
 #include "util/SUShortVector.hpp"
 #include "UnwindGuard.hpp"
 #include "msvc6_stream.h"
+#include "io/stream/ReadEscapedChar.hpp"
 #include "game/persistence/EntityLoad.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DumpEscapedChar.hpp"
@@ -675,12 +676,9 @@ void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole 
    vptr: the allocator byte of each is the low byte of the stream argument's own stack slot in the original, stored as 0 here. Their unwind
    actions are the vector free 0x41E3C0 (state 1: the first vector at +0x188; state 2: the second at +0x198). Then the version (1), the
    bytes, the words, the two lists (InsertN, 0x41E3F0, at each list's end) and the 15 table bytes (0x40BC30, cdecl: stream, the byte's
-   address, 1, not rebuilt). The counter +0x1B8 is zeroed last. */
+   address, 1, rebuilt as io::stream::ReadEscapedChar). The counter +0x1B8 is zeroed last. */
 game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    typedef void (CC_CDECL *TableReadFn)(void *stream, void *dest, int count);
-    const auto readTableByte = reinterpret_cast<TableReadFn>(static_cast<uintptr_t>(0x0040BC30u));
-
     IBuildingRole::LoadFromStream(stream);
     msvc6::UnwindGuard onBaseThrow([this] { IBuildingRole::SetVtableOnly(); }); /* 0x41D840 */
 
@@ -726,7 +724,7 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
     }
 
     for (int i = 0; i < 15; ++i)
-        readTableByte(&stream, &table1A8[i], 1); /* 0x40BC30 */
+        ::io::stream::ReadEscapedChar(stream, reinterpret_cast<char *>(&table1A8[i]), true); /* 0x40BC30, skipws on */
     counter1B8 = 0;
 
     onVector2Throw.Dismiss();

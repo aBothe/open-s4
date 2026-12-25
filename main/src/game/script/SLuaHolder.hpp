@@ -29,6 +29,7 @@ struct SLuaHolder {
 /* the thunk of SLuaHolder::DoBuffer (defined in CGameScriptManager.cpp) */
 int CC_STDCALL S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const char *name); /* 0x47F100 */
 int CC_THISCALL S4R_SLuaHolder_DoString(SLuaHolder *self, const char *s); /* 0x47F3A0 */
+void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name); /* 0x47F900: foreach over a global table (ret 4) */
 
 } /* namespace game::script */
 

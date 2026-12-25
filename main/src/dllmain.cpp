@@ -571,6 +571,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "io/stream/ReadEscapedChar.hpp"
+#include "io/stream/ReadQuotedString.hpp"
+#include "game/info/SideBarRecordFill41E0B0.hpp"
 #include "io/xml/XmlProlog.hpp"
 #include "io/xml/XmlRootElement.hpp"
 #include "io/xml/XmlNodeScalarDtor593A20.hpp"
@@ -7376,6 +7379,15 @@ static const hooks::Hook kHooks[] = {
     {0x00483620, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_483620, "game::script::LuaCommand 483620 (0x483620; building count of player and kind)"},
     {0x00483840, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_483840, "game::script::LuaCommand 483840 (0x483840; building action by id)"},
     {0x00483D70, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_483D70, "game::script::LuaCommand 483D70 (0x483D70; byte of 0x51CF60 for player and area)"},
+    {0x00598270, {0x6A, 0xFF, 0x68, 0xDB, 0x02}, (void *)S4R_CConfigManager_GetInt, "CConfigManager::GetInt (slot 3 of 0x604EF0; 0x598270; thiscall; ret 0xC)"},
+    {0x005985E0, {0x6A, 0xFF, 0x68, 0x2B, 0x03}, (void *)S4R_CConfigManager_GetFloat, "CConfigManager::GetFloat (slot 4 of 0x604EF0; 0x5985E0; thiscall; ret 0xC; float in st0)"},
+    {0x00598950, {0x6A, 0xFF, 0x68, 0x7B, 0x03}, (void *)S4R_CConfigManager_GetString, "CConfigManager::GetString (slot 5 of 0x604EF0; 0x598950; thiscall; ret 0x10)"},
+    {0x0040BC30, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::stream::S4R_ReadEscapedChar, "ReadEscapedChar (0x40BC30)"},
+    {0x0040BD60, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)io::stream::S4R_ReadQuotedString, "ReadQuotedString (0x40BD60)"},
+    {0x0041E0B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SideBarRecordFill_41E0B0, "SideBarRecordFill (0x41E0B0; thiscall; self in ecx; record and flag on the stack; ret 8; returns eax)"},
+    {0x004183D0, {0x6A, 0xFF, 0x68, 0x48, 0x1E}, (void *)S4R_CAnimal_SetKindEntry, "CAnimal::SetKindEntry (0x4183D0; thiscall; kind entry and skip count on the stack; ret 8)"},
+    {0x0047F900, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)game::script::S4R_SLuaHolder_ForEachGlobal, "game::script::SLuaHolder::ForEachGlobal (0x47F900; thiscall; ret 4)"},
+    {0x00484500, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaRandomRoll, "game::script::S4R_LuaRandomRoll (0x484500; cdecl; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

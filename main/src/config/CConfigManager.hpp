@@ -149,6 +149,13 @@ public:
     ConfigSection *FindSection(const msvc6::MsvcString *name, bool create);
     /* 0x598E50 (virtual slot 10; thiscall, one stack argument: the section name; ret 4): the key count of the section, 0 if none */
     int32_t SectionKeyCount(const char *sec);
+    /* 0x598270 (virtual slot 3 of VTBL_ConfigManager 0x604EF0; thiscall, three stack arguments: the section, the key and the default;
+       ret 0xC; returns int): the key's value, or the default, which is inserted into the section when the key is missing (CConfigManagerValues.cpp) */
+    int32_t GetIntValue(const char *sec, const char *key, int32_t def);
+    /* 0x5985E0 (virtual slot 4; the float twin of GetIntValue: thiscall, ret 0xC; returns float on the x87 stack) */
+    float GetFloatValue(const char *sec, const char *key, float def);
+    /* 0x598950 (virtual slot 5; thiscall: the hidden result string, the section, the key and the default string; ret 0x10; returns the result) */
+    msvc6::MsvcString *GetStringValue(msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def);
 };
 
 static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
@@ -171,5 +178,10 @@ msvc6::MsvcWString *CC_CDECL S4R_CConfigManager_CopyPlayerName(msvc6::MsvcWStrin
 
 /* hook entry (thiscall, ret 4) */
 int32_t CC_THISCALL S4R_CConfigManager_LookupValue(config::CConfigManager *self, const char *name); /* 0x597EF0 */
+
+/* hook entries of the typed getters (CConfigManagerValues.cpp): thiscall, the stack arguments of each slot */
+int32_t CC_THISCALL S4R_CConfigManager_GetInt(config::CConfigManager *self, const char *sec, const char *key, int32_t def); /* 0x598270 */
+float CC_THISCALL S4R_CConfigManager_GetFloat(config::CConfigManager *self, const char *sec, const char *key, float def); /* 0x5985E0 */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigManager_GetString(config::CConfigManager *self, msvc6::MsvcString *out, const char *sec, const char *key, const msvc6::MsvcString *def); /* 0x598950 */
 
 #endif

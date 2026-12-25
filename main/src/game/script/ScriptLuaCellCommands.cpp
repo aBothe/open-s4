@@ -70,7 +70,6 @@ namespace {
 #define SPIRAL_RECORD_SIZE    0x350u
 #define SPIRAL_RADIUS_OFFSET  0x38u
 
-typedef void (CC_THISCALL *LuaNameHolderFn)(SLuaHolder *holder, const char *name);
 typedef void (CC_THISCALL *Slot2Fn)(void *self, int x, int y);
 typedef void (CC_THISCALL *Slot3Fn)(void *self, int x, int y, int z);
 
@@ -192,7 +191,7 @@ void CC_CDECL S4R_LuaCommand_481E50(void)
     S4R_LuaCheckArg(holder, 1);
     const char *name = lua::ToString(lua::GetParam(1));
     if (name != nullptr && name[0] != '\0')
-        ((LuaNameHolderFn)0x0047F900u)(holder, name);
+        S4R_SLuaHolder_ForEachGlobal(holder, name);
 }
 
 /* 0x481EE0 (cdecl; void): two arguments (x, y); the tiling object's slot 3 for a kind above 8, else slot 4 */

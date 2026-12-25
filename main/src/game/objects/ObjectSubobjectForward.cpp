@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/objects/ObjectSubobjectForward.hpp"
 #include "game/simulation/CObjectList.hpp"
+#include "game/info/SideBarRecordFill41E0B0.hpp"
 
 namespace {
 
@@ -20,7 +21,7 @@ uint32_t ForwardToSubobject(uint32_t target, uint32_t a, uint32_t b, uint32_t id
 
 uint32_t CC_CDECL S4R_ObjectForward4268D0(uint32_t a, uint32_t b, uint32_t id)
 {
-    const uint32_t result = ForwardToSubobject(0x0041E0B0u, a, b, id);
+    const uint32_t result = game::info::SideBarRecordFill41E0B0ForId(a, b, id);
     S4R_NO_TAIL_JUMP();
     return result;
 }

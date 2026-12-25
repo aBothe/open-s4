@@ -68,8 +68,6 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
    (the original leaves that stack byte unset there). The kind entry is &AnimalKind::Kinds()[type] (the word at +0xC). */
 CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
 {
-    using SetKindEntryFn = void(CC_THISCALL *)(void *self, void *entry, unsigned flag);
-    const auto setKindEntry = reinterpret_cast<SetKindEntryFn>(static_cast<uintptr_t>(0x004183D0u));
 
     CAnimal::ConstructForLoad(stream); /* 0x413470 */
     msvc6::UnwindGuard onBaseThrow([this] { CAnimal::DtorBody(); }); /* 0x413410 */
@@ -128,7 +126,7 @@ CLandAnimal *CLandAnimal::ConstructForLoad(msvc6::IStream &stream)
 
     const int kindIndex = static_cast<int>(type);
     AddKindTasks(this, kindIndex); /* 0x416D10 */
-    setKindEntry(this, AnimalKind::Kinds() + kindIndex, flag); /* 0x4183D0 */
+    SetKindEntry(AnimalKind::Kinds() + kindIndex, flag); /* 0x4183D0, CAnimal::SetKindEntry */
 
     onBaseThrow.Dismiss();
     return this;

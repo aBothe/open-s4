@@ -19,7 +19,7 @@ public:
        version: from 1 on six dwords (+0x88, +0x8C, +0x90, +0x9C, +0xA0, +0xA4), +0xA8 = -1, +0x98 = +0x94 = 0; from 2 on the dword
        +0xA8 and a short whose low byte is the flag of the kind entry; from 3 on the dwords +0x98 and +0x94. Then the ring list is
        emptied, the task list is the ring list object (+0x58), the kind's tasks are added (AddKindTasks) and the kind entry is set
-       (0x4183D0, not rebuilt, called by its address). No throw. */
+       (0x4183D0, CAnimal::SetKindEntry, rebuilt; called as a member). No throw. */
     CLandAnimal *ConstructForLoad(msvc6::IStream &stream);
     /* 0x419240 (thiscall, one argument, unused): virtual slot 9 of the land animal: the animal (its id, the word at +8)
        leaves the animal manager (CAnimalManager::Remove) */
