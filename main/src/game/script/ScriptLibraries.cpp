@@ -168,7 +168,7 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
         S4R_Log("lua check: a library is missing, the entries are not read");
         return;
     }
-    unsigned okNumbers = 0, badNumbers = 0, skipped = 0, okFunctions = 0, badFunctions = 0;
+    unsigned okNumbers = 0, badNumbers = 0, skipped = 0, shadowed = 0, okFunctions = 0, badFunctions = 0;
     struct Group { const char *lib; const char *prefix; const LuaConstant *table; unsigned count; };
     const Group groups[] = {
         {"Buildings", "BUILDING_", (const LuaConstant *)0x005D41B8, 0x17B}, {"Effects", "EFFECT_", (const LuaConstant *)0x005D4D90, 0x56},
@@ -183,9 +183,18 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
                 skipped++;
                 continue;
             }
+            /* a later entry with the same key replaces this one (BUGS 260), so its value is the expected one */
+            int expected = g.table[i].value;
+            for (unsigned j = i + 1; j < g.count; j++) {
+                const char *later = g.table[j].name;
+                if (strlen(later) > prefixLen && strcmp(later + prefixLen, name + prefixLen) == 0)
+                    expected = g.table[j].value;
+            }
+            if (expected != g.table[i].value)
+                shadowed++;
             double got = 0;
             LuaReadNumber(g.lib, name + prefixLen, &got);
-            if (got == (double)g.table[i].value) okNumbers++; else { badNumbers++; if (badNumbers <= 8) S4R_Log("lua check bad: %s.%s got %d expected %d", g.lib, name + prefixLen, (int)got, g.table[i].value); }
+            if (got == (double)expected) okNumbers++; else { badNumbers++; if (badNumbers <= 8) S4R_Log("lua check bad: %s.%s got %d expected %d", g.lib, name + prefixLen, (int)got, expected); }
         }
     }
     struct NumberTable { const char *lib; const LuaLibraryNumber *table; };
@@ -223,8 +232,8 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
             lua_endblock();
             if (isFn) okFunctions++; else badFunctions++;
         }
-    S4R_Log("lua check: constants and numbers ok %u bad %u (constants without a prefix skipped %u); functions ok %u bad %u",
-            okNumbers, badNumbers, skipped, okFunctions, badFunctions);
+    S4R_Log("lua check: constants and numbers ok %u bad %u (constants without a prefix skipped %u, replaced by a later one %u); functions ok %u bad %u",
+            okNumbers, badNumbers, skipped, shadowed, okFunctions, badFunctions);
 }
 
 /* the constant tables (0x4875f0, cdecl, the holder as the argument): the buildings, effects, goods, settlers, sounds and
@@ -234,6 +243,7 @@ void CC_CDECL S4R_LuaConstantLibraries(SLuaHolder *holder)
     S4R_LuaRegisterConstants(holder, "Buildings", "BUILDING_", (const LuaConstant *)0x005D41B8, 0x17B);
     S4R_LuaRegisterConstants(holder, "Effects", "EFFECT_", (const LuaConstant *)0x005D4D90, 0x56);
     S4R_LuaRegisterConstants(holder, "Goods", "GOOD_", (const LuaConstant *)0x005D5040, 0x2B);
+    /* BUGS 260: only the first 67 of the 0x1B2 entries are SETTLER_ names (kept as in the original) */
     S4R_LuaRegisterConstants(holder, "Settlers", "SETTLER_", (const LuaConstant *)0x005D5198, 0x1B2);
     S4R_LuaRegisterConstants(holder, "Sounds", "SOUND_", (const LuaConstant *)0x005D5F28, 0x6D);
     S4R_LuaRegisterConstants(holder, "Vehicles", "VEHICLE_", (const LuaConstant *)0x005D6290, 0x3B);

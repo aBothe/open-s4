@@ -262,5 +262,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 257 | Lua `AmountInArea` (vehicles) 0x480CD0 and `GetFerryCargoInArea` 0x481020 | An object of the walked list that is not a vehicle is turned into NULL and then read at +0x18: access violation | not kept: the rebuild ends the walk (rebuild-differences.md) |
 | 258 | Lua `KillVehicles` 0x481280 | A nonzero object id whose table entry is empty is dereferenced | not kept: the rebuild skips it (rebuild-differences.md) |
 | 259 | multiplayer type registry check `CStateLobbyMultiplayerType::CheckRegistry` 0x4D4290 | The HKLM App Paths\BBGChan.exe key from RegCreateKeyExA is never closed (no RegCloseKey), so one handle leaks on every check | kept |
+| 260 | Lua constant tables 0x4875F0 (`ScriptLibraries.cpp`) | The `Settlers` constants are registered with a count of 434, but only the first 67 entries are `SETTLER_` names; the other 367 are a different name table (`DUMMY_NONE`, `C_WALK`, ..., by the names job or animation steps). Eight characters are cut off every name longer than that, so `Settlers` also gets 178 meaningless keys (`XE`, `OAL`, `RAIN`, ...) that replace one another. The 67 settler constants are not affected | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).
