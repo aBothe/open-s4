@@ -219,7 +219,7 @@ int Draw::SetupView(uint32_t arg2, ViewFrame &f)
             f.dst[3] = dstBottom;
             uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {
-                ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A5EC)));
+                ReportError(hr, "DeltaScrollBlitError");
                 dstLeft = dstTop = dstRight = dstBottom = -1;
             }
         }
@@ -269,7 +269,7 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
     uint32_t *S = draw.State().S;
     uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
     if (hr != 0) {
-        ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A5C0)));   /* 0x18C2354D */
+        ReportError(hr, "LockLandscapeSurfaceForSoftwareRendering");   /* 0x18C2354D */
         return false;                                       /* 0x18C2355B */
     }
 

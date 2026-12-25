@@ -240,7 +240,7 @@ int CameraDraw::SetupView(uint32_t arg2, ViewFrame &f)
             GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
             uint32_t hr = ((SurfaceBltFn)VTableOf(surface)[0x14 / 4])(surface, f.dst, surface, f.src, 0, NULL);
             if (hr != 0) {
-                ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A6E8)));  /* CamDeltaScrollBlitError */
+                ReportError(hr, "CamDeltaScrollBlitError");  /* CamDeltaScrollBlitError */
                 f.dst[0] = f.dst[1] = f.dst[2] = f.dst[3] = -1;
             }
         }
@@ -290,7 +290,7 @@ bool CameraDraw::Run(uint32_t arg1, uint32_t arg2)
     uint32_t *S = draw.State().S;
     uint32_t hr = ((SurfaceCall3Fn)VTableOf(surface)[0x1C / 4])(surface, &S[0xFC / 4], &S[0xF0 / 4], 1u);
     if (hr != 0) {
-        ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A6BC)));   /* CamLockLandscapeSurfaceForSoftwareRendering */
+        ReportError(hr, "CamLockLandscapeSurfaceForSoftwareRendering");   /* CamLockLandscapeSurfaceForSoftwareRendering */
         VerticesNeedOrigin() = 0;                                                /* 0x18C2C692 */
         return false;                                                            /* 0x18C2C699 */
     }

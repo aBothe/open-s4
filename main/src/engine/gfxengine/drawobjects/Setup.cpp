@@ -26,17 +26,16 @@ constexpr uint32_t kDeviceCounterOffset = 0x704;
 constexpr uint32_t kVtableOffsetDraw = 0x14;
 constexpr uint32_t kVtableOffsetLock = 0x1C;
 /* the message ids of the original (IAT 0x18C31000 texts and the error texts) */
-constexpr uint32_t kTextNoCells = 0x18C3A44C;
-constexpr uint32_t kTextCounter = 0x18C3A3F8;
-constexpr uint32_t kTextDrawFailed = 0x18C3A438;
-constexpr uint32_t kTextLockFailed = 0x18C3A3DC;
+constexpr const char *kTextNoCells = "GFX ENGINE: Can't render objects without having a world!";
+constexpr const char *kTextCounter = "GFX ENGINE: WARNING: ObjectScene Lockcounter is %d instead of 0";
+constexpr const char *kTextDrawFailed = "BeginObjectScene";
+constexpr const char *kTextLockFailed = "LockObjectRenderSurfaceSW";
 
-const char *Text(uint32_t address) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(address)); }
 
 /* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
-void Trace(uint32_t address) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, Text(address)); }
+void Trace(const char *text) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text); }
 
-void TraceCount(uint32_t address, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, Text(address), value); }
+void TraceCount(const char *text, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text, value); }
 
 /* the original's (x + (x < 0 ? 1 : 0)) / 2 with the sign taken from cdq: (v - sign) >> 1 */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
@@ -158,19 +157,19 @@ Status Pieces::Setup(Frame &f)
         int32_t *const counter = CounterOf(device);
         if (*counter != 0) {
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
-            GfxRuntime::ReportError(0xFFFFFFFFu, Text(kTextDrawFailed));
+            GfxRuntime::ReportError(0xFFFFFFFFu, kTextDrawFailed);
             return Status::Failed;
         }
         const uint32_t hr = CallPushedObject(ObjectAt(device, kDeviceObjectOffset), kVtableOffsetDraw);
         ++*counter;
         if (hr != 0) {
-            GfxRuntime::ReportError(hr, Text(kTextDrawFailed));
+            GfxRuntime::ReportError(hr, kTextDrawFailed);
             return Status::Failed;
         }
     } else {
         const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
         if (hr != 0) {
-            GfxRuntime::ReportError(hr, Text(kTextLockFailed));
+            GfxRuntime::ReportError(hr, kTextLockFailed);
             return Status::Failed;
         }
         const uint32_t height = f.deviceHeight;

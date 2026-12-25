@@ -106,7 +106,7 @@ void TextureBatch::Flush(GfxDevice *device, bool addOrigin)
     const int32_t count = static_cast<int32_t>(VertexEnd() - start) >> 5;
     const uint32_t hr = DrawTriangles(Direct3D(device), start, static_cast<uint32_t>(count));
     if (hr != 0) {
-        ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C3A558)));
+        ReportError(hr, "DrawPrimitive");
         DrawOk() = 0;
     }
     CountDrawCall(Direct3D(device));

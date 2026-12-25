@@ -51,11 +51,10 @@ inline uint32_t &DrawOrigin() { return GAME_VAR(uint32_t, 0x18C7672C); }
 inline int32_t &ViewWidthOver24() { return *reinterpret_cast<int32_t *>(static_cast<uintptr_t>(GfxViewState::TwentyFourthPointer())); }
 
 /* the error texts of the four error reports (strings of the DLL) */
-inline const char *ErrorText(uintptr_t address) { return reinterpret_cast<const char *>(address); }
-inline const char *ResourceLockError() { return ErrorText(0x18C3A4A8); }
-inline const char *ResourceUnlockError() { return ErrorText(0x18C3A488); }
-inline const char *ObjectLockError() { return ErrorText(0x18C3A4E8); }
-inline const char *ObjectUnlockError() { return ErrorText(0x18C3A4C8); }
+inline const char *ResourceLockError() { return "LockRenderSurfaceForResources"; }
+inline const char *ResourceUnlockError() { return "UnlockRenderSurfaceForResources"; }
+inline const char *ObjectLockError() { return "LockRenderSurfaceForEditor"; }
+inline const char *ObjectUnlockError() { return "UnlockRenderSurfaceForEditor"; }
 
 /* the object draw routines (cdecl, four arguments; the caller removes them) */
 typedef void(CC_CDECL *ObjectDrawFn)(uint32_t alpha, uint32_t x, uint32_t y, void *info);

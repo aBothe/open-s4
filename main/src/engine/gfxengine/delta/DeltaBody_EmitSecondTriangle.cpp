@@ -49,7 +49,6 @@ inline float &MemF(uint32_t addr) { return *reinterpret_cast<float *>(static_cas
 /* the address base + off, computed in 32 bits */
 inline uint32_t EA(int32_t base, int32_t off) { return (uint32_t)base + (uint32_t)off; }
 /* a string literal of the original image */
-inline const char *StrAt(uint32_t addr) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(addr)); }
 
 /* the high and low byte of a register (ch / cl) */
 inline uint8_t Hi8(int32_t v) { return (uint8_t)(((uint32_t)v >> 8) & 0xFFu); }
@@ -251,7 +250,7 @@ L18C26FAA:
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0) goto L18C26FDE;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A558));   /* 'DrawPrimitive' */
+    gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C26FDE: the reload of the record pointer (entered from the paths that call DrawPrimitive) */
@@ -299,7 +298,7 @@ L18C27077:
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0) goto L18C270AB;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A558));   /* 'DrawPrimitive' */
+    gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C270AB: the reload of the record pointer */
@@ -647,7 +646,7 @@ L18C274C2:
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0) goto L18C274FE;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A558));   /* 'DrawPrimitive' */
+    gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C274FE: the vertex end from the device's batch base */
@@ -769,7 +768,7 @@ L18C2768F:
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
     if (eax == 0) goto L18C276CB;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A558));   /* 'DrawPrimitive' */
+    gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C276CB: the vertex end from the device's batch base, then the lock release of the landscape surface */
@@ -786,7 +785,7 @@ L18C276CB:
     eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);   /* call [edx+0x20] */
     if (eax == 0) goto L18C2773A;                               /* test eax,eax; je 0x18c2773a */
     /* push 0x18c3a52c; jmp 0x18c257d4: ReportError(eax, string) and return false from the draw */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A52C));
+    gfxengine::ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
     D3_EXIT_TO(0);
 
@@ -796,7 +795,7 @@ L18C276F7:
     eax = (int32_t)Mem32(EA(esi, 0x708));                       /* mov eax,[esi+0x708] */
     if (eax <= 1) goto L18C27719;                               /* cmp eax,1; jle */
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0 */
-    ((gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, StrAt(0x18C3A348), eax);
+    ((gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
 
 /* 0x18C27719: the release of the scene object (stdcall, the object is the first argument) */
 L18C27719:
@@ -805,7 +804,7 @@ L18C27719:
     fn = Mem32(EA(ecx, 0x18));
     eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);   /* push eax; call [ecx+0x18] */
     if (eax == 0) goto L18C27734;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, StrAt(0x18C3A518));   /* 'EndLandscapeScene' */
+    gfxengine::ReportError((uint32_t)eax, "EndLandscapeScene");   /* 'EndLandscapeScene' */
 
 /* 0x18C27734: the lock count goes down */
 L18C27734:

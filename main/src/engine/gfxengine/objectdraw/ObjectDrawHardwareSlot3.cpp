@@ -170,10 +170,10 @@ float RowThreshold()
     return constants::kZero;
 }
 
-/* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0, the message at messageAddress */
-void Trace(uint32_t messageAddress)
+/* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
+void Trace(const char *message)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(static_cast<uintptr_t>(messageAddress)));
+    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, message);
 }
 
 /* the culls of the listing (the same order): the position past ClipRight or ClipBottom, or a size sum below the
@@ -420,7 +420,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t a1, int32_t x, int32_t y,
     const int32_t baseOffX = SWordAt(base, 4);
     const int32_t baseOffY = SWordAt(base, 6);
     if (baseW >= 0x200 || baseH >= 0x200) {
-        Trace(0x18C38DC0);
+        Trace("GFX ENGINE: A building is too big! No rendering!");
         return 0;
     }
 
@@ -523,8 +523,8 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot3::Run(uint32_t a1, int32_t x, int32_t y,
     const int32_t extT = Add32(minT, top);
     const int32_t extB = Add32(maxB, top);
     if (extL < 0 || extT < 0 || extB >= 0x200 || extR >= 0x200) {
-        Trace(0x18C38E1C);
-        Trace(0x18C38DF4);
+        Trace("GFX ENGINE: The building patches exceeds the allowed max size of 512 x 512!");
+        Trace("GFX ENGINE: Building won't be rendered!");
         return 0;
     }
 

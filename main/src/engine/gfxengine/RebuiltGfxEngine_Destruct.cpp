@@ -36,7 +36,7 @@ void RebuiltGfxEngine::Destruct()
     }
 
     /* the trace line 0x18C38738, level 1 (cdecl, the caller cleans; the original's eax here is the trace function's) */
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(1u, reinterpret_cast<const char *>(uintptr_t(0x18C38738)));
+    ((GfxTraceFn)IAT_PTR(0x18C31000))(1u, "GFX ENGINE: Engine object successfully destroyed.");
 }
 
 void CC_THISCALL S4R_RebuiltGfxEngine_Destruct(RebuiltGfxEngine *self)

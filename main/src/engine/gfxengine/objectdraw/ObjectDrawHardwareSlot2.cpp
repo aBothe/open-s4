@@ -153,10 +153,10 @@ uint32_t FloatBits(float value)
     return bits;
 }
 
-/* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0, the message at messageAddress */
-void Trace(uint32_t messageAddress)
+/* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
+void Trace(const char *message)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(static_cast<uintptr_t>(messageAddress)));
+    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, message);
 }
 
 /* the listing's main-record and overlay blits take the key as a1 replicated into the three colour bytes */
@@ -259,7 +259,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
     const int32_t mainX = SignedWordAt(header, 4);
     const int32_t mainY = SignedWordAt(header, 6);
     if (mainCols >= 0x200 || mainRows >= 0x200) {
-        Trace(0x18C38E68);
+        Trace("GFX ENGINE: A vehicle is too big! No rendering!");
         return 0;
     }
 
@@ -315,8 +315,8 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
     top = Add32(top, overTop);
     bottom = Add32(bottom, overTop);
     if (boxLeft < 0 || top < 0 || bottom >= 0x200 || right >= 0x200) {
-        Trace(0x18C38E1C);
-        Trace(0x18C38DF4);
+        Trace("GFX ENGINE: The building patches exceeds the allowed max size of 512 x 512!");
+        Trace("GFX ENGINE: Building won't be rendered!");
         return 0;
     }
 

@@ -27,9 +27,9 @@ inline uint32_t &LuminanceAllocation() { return GAME_VAR(uint32_t, 0x18CA11E8); 
 inline void *Pointer(uint32_t address) { return reinterpret_cast<void *>(static_cast<uintptr_t>(address)); }
 
 /* BBSupportTracePrintF(level 0, fmt): the original pushes 0 (GFX_TRACE uses level 1) */
-void TraceLevel0(uint32_t fmtAddress)
+void TraceLevel0(const char *fmt)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0, reinterpret_cast<const char *>(static_cast<uintptr_t>(fmtAddress)));
+    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0, fmt);
 }
 
 } // namespace
@@ -54,7 +54,7 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
     void *buffer = GfxNew(static_cast<uint32_t>(count) << 5);
     *bufferSlot = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(buffer));
     if (buffer == nullptr) {
-        TraceLevel0(0x18C3A604u);  /* "GFX ENGINE: Not enough memory to allocate vertices" */
+        TraceLevel0("GFX ENGINE: Not enough memory to allocate vertices");  /* "GFX ENGINE: Not enough memory to allocate vertices" */
         return false;
     }
 
@@ -75,7 +75,7 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
         void *luminance = GfxNew(0x16800u);
         LuminanceAllocation() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(luminance));
         if (luminance == nullptr) {
-            TraceLevel0(0x18C3A638u);  /* "GFX ENGINE: Not enough memory to allocate luminance tables!" */
+            TraceLevel0("GFX ENGINE: Not enough memory to allocate luminance tables!");  /* "GFX ENGINE: Not enough memory to allocate luminance tables!" */
             GfxDrawBuffers::LuminanceTables() = 0;
             return false;
         }

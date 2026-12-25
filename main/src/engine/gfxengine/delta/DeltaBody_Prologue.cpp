@@ -189,7 +189,7 @@ L18C25774:
         eax = (int32_t)((LockFn)((void **)AddrPtr(LoadWord(esi, 0)))[0x1C / 4])(AddrPtr(esi), arg1, arg2, 1u);
     }
     if (eax == 0) goto L18C257EA;                          /* test eax,eax; je */
-    ReportError((uint32_t)eax, reinterpret_cast<const char *>(uintptr_t(0x18C3A5C0)));   /* LockLandscapeSurfaceForSoftwareRendering */
+    ReportError((uint32_t)eax, "LockLandscapeSurfaceForSoftwareRendering");   /* LockLandscapeSurfaceForSoftwareRendering */
 
 L18C257DD:
     /* 0x18C257DD..0x18C257E9: the draw returns false */
@@ -239,7 +239,7 @@ L18C25852:
     eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
     ebx = (int32_t)((StdThisFn)((void **)AddrPtr(eax))[0x14 / 4])(AddrPtr(esi));   /* push esi; call [eax+0x14] */
     if (ebx == 0) goto L18C25885;                          /* test ebx,ebx; je */
-    ReportError((uint32_t)ebx, reinterpret_cast<const char *>(uintptr_t(0x18C3A5AC)));   /* BeginLandscapeScene */
+    ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* BeginLandscapeScene */
 
 L18C25885:
     /* 0x18C25885..0x18C25893: the lock counter is incremented; a failed BeginScene (ebx != 0) is an error */
@@ -248,14 +248,14 @@ L18C25885:
     ecx = Add32(ecx, 1);                                   /* inc ecx */
     StoreWord(eax, 0, ecx);                                /* mov [eax],ecx */
     if (ebx == 0) goto L18C25811;                          /* je 0x18C25811 */
-    ReportError((uint32_t)ebx, reinterpret_cast<const char *>(uintptr_t(0x18C3A5AC)));   /* 0x18C2589F: jmp 0x18C257D5 */
+    ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* 0x18C2589F: jmp 0x18C257D5 */
     return Finish(false);                                  /* 0x18C257DD */
 
 L18C258A4:
     /* 0x18C258A4..0x18C258BB: the lock counter was not 0: the warning of BB_Support (level 0, the counter as argument),
      * then the error with ebx (-1) */
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(uintptr_t(0x18C3A568)), (uint32_t)eax);
-    ReportError((uint32_t)ebx, reinterpret_cast<const char *>(uintptr_t(0x18C3A5AC)));   /* BeginLandscapeScene */
+    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", (uint32_t)eax);
+    ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* BeginLandscapeScene */
     return Finish(false);                                  /* 0x18C257DD */
 }
 

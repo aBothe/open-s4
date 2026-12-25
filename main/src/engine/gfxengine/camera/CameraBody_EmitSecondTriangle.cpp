@@ -47,7 +47,6 @@ inline float &MemF(uint32_t addr) { return *reinterpret_cast<float *>(static_cas
 /* the address base + off, computed in 32 bits */
 inline uint32_t EA(int32_t base, int32_t off) { return (uint32_t)base + (uint32_t)off; }
 /* a string literal of the original image (the format and the messages at these addresses) */
-inline const char *StrAt(uint32_t addr) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(addr)); }
 
 /* a float stored in a stack slot (fst/fstp dword [esp+N]) and read back (fld dword [esp+N]) */
 inline void StoreFloatBits(uint32_t &slot, float f)
@@ -98,7 +97,7 @@ uint32_t FlushHardwareWithOrigin(uint32_t device, uint32_t esi)
     const int32_t count = static_cast<int32_t>(esi - start) >> 5; /* sub esi,ecx; sar esi,5 */
     const uint32_t hr = DrawTriangles(Mem32(EA(device, 0x14)), start, static_cast<uint32_t>(count));
     if (hr != 0) {                                                /* test eax,eax; je */
-        ReportError(hr, StrAt(0x18C3A558));                       /* 'DrawPrimitive' */
+        ReportError(hr, "DrawPrimitive");                       /* 'DrawPrimitive' */
         DrawOk() = 0;                                             /* mov byte [0x18c3a504],0 */
     }
     return static_cast<uint32_t>(count);                          /* esi is still the count (stdcall keeps esi) */
@@ -674,7 +673,7 @@ L18C2E77F:
     if (eax == 0)                                          /* test eax,eax; je 0x18C2E7FD */
         goto L18C2E7FD;
     /* 0x18C2E79F: push 0x18c3a674; push eax; call ReportError; add esp,8; xor al,al; pop x4; add esp,0xf0; ret */
-    ReportError((uint32_t)eax, StrAt(0x18C3A674));
+    ReportError((uint32_t)eax, "CamUnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
     C3_EXIT_TO(0);
 
@@ -685,7 +684,7 @@ L18C2E7BA:
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto L18C2E7DC;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, StrAt(0x18C3A348), eax);
+    ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
     /* falls into L18C2E7DC */
 
 L18C2E7DC:
@@ -696,7 +695,7 @@ L18C2E7DC:
     eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);
     if (eax == 0)                                          /* test eax,eax; je */
         goto L18C2E7F7;
-    ReportError((uint32_t)eax, StrAt(0x18C3A518));         /* push 0x18c3a518; push eax; call ReportError */
+    ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
     /* falls into L18C2E7F7 */
 
 L18C2E7F7:

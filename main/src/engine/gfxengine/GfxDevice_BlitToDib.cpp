@@ -25,11 +25,11 @@ bool GfxDevice::BlitToDib(HWND hwnd, uint32_t dib)
     HDC surfaceDc = NULL;
     uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, HDC *))surfaceVtable[0x24 / 4])(surface, &surfaceDc);
     if (hr == kDdErrSurfaceLost) {
-        GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C397DC)));
+        GFX_TRACE("GFX ENGINE: Blit to DIB failed! (Case 1)");
         return false;
     }
     if (hr != 0)
-        GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C397B0)));
+        GFX_TRACE("GFX ENGINE: Blit to DIB failed! (Case 2)");
 
     HDC windowDc = engine::winapi::user32::GetDC(hwnd);
     HDC memoryDc = engine::winapi::gdi32::CreateCompatibleDC(windowDc);
@@ -39,7 +39,7 @@ bool GfxDevice::BlitToDib(HWND hwnd, uint32_t dib)
     const int32_t height = MapViewGeometry::RenderHeight();
     const BOOL copied = engine::winapi::gdi32::BitBlt(memoryDc, 0, 0, width, height, surfaceDc, 0, 0, kSrcCopy);
     if (copied == 0)
-        GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39784)));
+        GFX_TRACE("GFX ENGINE: Blit to DIB failed! (Case 3)");
 
     ((uint32_t(CC_THISCALL *)(void *, HDC))surfaceVtable[0x28 / 4])(surface, surfaceDc);
     engine::winapi::user32::ReleaseDC(hwnd, windowDc);

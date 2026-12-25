@@ -93,8 +93,8 @@ L18C2C77C:
         uint32_t *counter = (uint32_t *)(device + 0x708);
         esi = -1;                                                           /* 0x18C2C77C or esi,0xffffffff */
         if (*counter != 0) {
-            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, (const char *)(uintptr_t)0x18C3A568, *counter);
-            ReportError(0xFFFFFFFFu, (const char *)(uintptr_t)0x18C3A6A4);  /* 0x18C2C7DB */
+            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
+            ReportError(0xFFFFFFFFu, "CamBeginLandscapeScene");  /* 0x18C2C7DB */
             VerticesNeedOrigin() = 0;                                       /* 0x18C2C692 */
             return Finish(st, false);
         }
@@ -102,11 +102,11 @@ L18C2C77C:
         uint32_t hr = ((BeginSceneFn)VTableOf(scene)[0x14 / 4])(scene);   /* device slot 5 (+0x14) */
         esi = (int32_t)hr;
         if (hr != 0)
-            ReportError(hr, (const char *)(uintptr_t)0x18C3A5AC);          /* 0x18C2C7A4: BeginLandscapeScene */
+            ReportError(hr, "BeginLandscapeScene");          /* 0x18C2C7A4: BeginLandscapeScene */
         *counter = *counter + 1;                                            /* 0x18C2C7B2 */
         if (hr == 0)
             goto L18C2C6E2;
-        ReportError(hr, (const char *)(uintptr_t)0x18C3A6A4);              /* 0x18C2C7BF: CamBeginLandscapeScene */
+        ReportError(hr, "CamBeginLandscapeScene");              /* 0x18C2C7BF: CamBeginLandscapeScene */
         VerticesNeedOrigin() = 0;                                           /* 0x18C2C692 */
         return Finish(st, false);
     }

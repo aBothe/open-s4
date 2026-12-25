@@ -244,7 +244,7 @@ void CC_THISCALL S4R_GfxDeviceLifetime_Destruct(GfxDevice *device)
  * vtable slot 0x4C (stdcall, the object is the only argument). Then the device is destroyed and the global cleared. */
 bool GfxDeviceLifetime::ReleaseDevice()
 {
-    GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39990)));
+    GFX_TRACE("GFX ENGINE: Begin destroying DD interface object.");
 
     GfxDevice *device = GfxDevice::Current();
     if (device != NULL && FullscreenByte() != 0) {
@@ -259,7 +259,7 @@ bool GfxDeviceLifetime::ReleaseDevice()
     }
 
     if (device == NULL) {
-        GFX_TRACE(reinterpret_cast<const char *>(uintptr_t(0x18C39968)));
+        GFX_TRACE("GFX ENGINE: Engine is not initialized!");
         return false;
     }
     GfxRuntime::DeviceDtor(device);

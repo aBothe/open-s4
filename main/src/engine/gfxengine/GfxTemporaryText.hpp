@@ -23,7 +23,7 @@ private:
     static int32_t &FontWidth()   { return GAME_VAR(int32_t, 0x18C4093C); }
     static uint32_t &Color()      { return GAME_VAR(uint32_t, 0x18C40928); }
     /* the string "Hallo" in the DLL's data */
-    static const char *DebugText() { return reinterpret_cast<const char *>(uintptr_t(0x18C38BCC)); }
+    static const char *DebugText() { return "Hallo"; }
 };
 
 } /* namespace engine::gfxengine */

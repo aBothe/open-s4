@@ -28,15 +28,14 @@ constexpr uint32_t kVtableOffsetLock = 0x1C;
 constexpr uint32_t kVtableOffsetEnd = 0x20;
 constexpr uint32_t kVtableOffsetPushedEnd = 0x18;
 /* the texts of the original */
-constexpr uint32_t kTextLockFailed = 0x18C3A38C;
-constexpr uint32_t kTextEndFailed = 0x18C3A318;
-constexpr uint32_t kTextCounter = 0x18C3A348;
-constexpr uint32_t kTextCountFailed = 0x18C3A338;
+constexpr const char *kTextLockFailed = "LockSoftwareObjectSurface";
+constexpr const char *kTextEndFailed = "UnlockFinalObjectRenderSurface";
+constexpr const char *kTextCounter = "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1";
+constexpr const char *kTextCountFailed = "EndObjectScene";
 
-const char *Text(uint32_t address) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(address)); }
 
 /* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
-void TraceCount(uint32_t address, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, Text(address), value); }
+void TraceCount(const char *text, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text, value); }
 
 /* the original's (v - sign) >> 1 with the sign from cdq */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
@@ -166,7 +165,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
             const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
             if (hr != 0) {
-                GfxRuntime::ReportError(hr, Text(kTextLockFailed));
+                GfxRuntime::ReportError(hr, kTextLockFailed);
                 return Status::Failed;
             }
             GAME_VAR(uint32_t, 0x18C76728) = f.deviceWidth;
@@ -231,7 +230,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
             const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
             if (hr != 0) {
-                GfxRuntime::ReportError(hr, Text(kTextEndFailed));
+                GfxRuntime::ReportError(hr, kTextEndFailed);
                 return Status::Failed;
             }
         }
@@ -245,18 +244,18 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
         const uint32_t hr = CallPushedObject(ObjectAt(device, kDeviceObjectOffset), kVtableOffsetPushedEnd);
         if (hr != 0)
-            GfxRuntime::ReportError(hr, Text(kTextCountFailed));
+            GfxRuntime::ReportError(hr, kTextCountFailed);
         --*counter;
         if (hr == 0)
             return Status::Done;
-        GfxRuntime::ReportError(hr, Text(kTextCountFailed));
+        GfxRuntime::ReportError(hr, kTextCountFailed);
         return Status::Failed;
     }
 
     const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
     if (hr == 0)
         return Status::Done;
-    GfxRuntime::ReportError(hr, Text(kTextEndFailed));
+    GfxRuntime::ReportError(hr, kTextEndFailed);
     return Status::Failed;
 }
 

@@ -83,18 +83,18 @@ L18C23620:
         uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
         uint32_t *counter = (uint32_t *)(device + 0x708);
         if (*counter != 0) {
-            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, (const char *)(uintptr_t)0x18C3A568, *counter);
-            ReportError(0xFFFFFFFFu, (const char *)(uintptr_t)0x18C3A5AC);
+            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
+            ReportError(0xFFFFFFFFu, "BeginLandscapeScene");
             return Finish(st, false);
         }
         void *scene = *(void **)(device + 0x14);
         uint32_t hr = ((BeginSceneFn)VTableOf(scene)[0x14 / 4])(scene);   /* device slot 5 (+0x14) */
         if (hr != 0)
-            ReportError(hr, (const char *)(uintptr_t)0x18C3A5AC);          /* 0x18C2364E */
+            ReportError(hr, "BeginLandscapeScene");          /* 0x18C2364E */
         *counter = *counter + 1;                                            /* 0x18C23656 */
         if (hr == 0)
             goto L18C23590;
-        ReportError(hr, (const char *)(uintptr_t)0x18C3A5AC);              /* 0x18C23665 .. 0x18C23558 */
+        ReportError(hr, "BeginLandscapeScene");              /* 0x18C23665 .. 0x18C23558 */
         return Finish(st, false);
     }
 

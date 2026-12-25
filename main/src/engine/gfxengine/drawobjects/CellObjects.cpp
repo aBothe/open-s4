@@ -222,7 +222,7 @@ void DrawVariant(Frame &f, GfxMapCell *cell, ObjectRecord *info, uint32_t flag, 
     const uint32_t index = static_cast<uint32_t>(static_cast<int32_t>(info->variant) + 1);
     if (index > 6) {
         /* unknown variant: BB_Support trace (level 0) with the string at 0x18C3A3A8, then the draw at (0, 0) */
-        ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(uintptr_t(0x18C3A3A8)));
+        ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: DATA ERROR: Illegal value in iDirection");
         DrawOffset(f, flag, slot, 0, 0, info);
         return;
     }
@@ -330,7 +330,7 @@ void DrawLayerOne(Frame &f, GfxMapCell *cell)
             NeighbourPoint(f, cell, variant, nx, ny);
         } else {
             /* unknown variant: trace (level 0) and queue at (0, 0) */
-            ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(uintptr_t(0x18C3A3A8)));
+            ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: DATA ERROR: Illegal value in iDirection");
         }
         QueueOrDelay(f, info, nx, ny);
         ClearQueuedRecord(info);

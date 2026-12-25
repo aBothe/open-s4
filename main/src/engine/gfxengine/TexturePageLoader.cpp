@@ -33,7 +33,7 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
     uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, void **, uint32_t))vtable[0x1C / 4])(page, &pitch, &bits,
                                                                                                   0);
     if (hr != 0) {
-        GfxRuntime::ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C399E8)));
+        GfxRuntime::ReportError(hr, "LockTextureSurfaceForContentLoad");
         return false;
     }
 
@@ -43,7 +43,7 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
 
     hr = ((uint32_t(CC_THISCALL *)(void *))vtable[0x20 / 4])(page);
     if (hr != 0) {
-        GfxRuntime::ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C399C4)));
+        GfxRuntime::ReportError(hr, "UnlockTextureSurfaceForContentLoad");
         return false;
     }
     return true;

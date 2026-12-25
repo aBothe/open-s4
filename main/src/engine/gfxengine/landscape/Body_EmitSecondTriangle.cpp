@@ -41,7 +41,6 @@ inline float &MemF(uint32_t addr) { return *reinterpret_cast<float *>(static_cas
 /* the address base + off, computed in 32 bits */
 inline uint32_t EA(int32_t base, int32_t off) { return (uint32_t)base + (uint32_t)off; }
 /* a string literal of the original image (the format and the messages at these addresses) */
-inline const char *StrAt(uint32_t addr) { return reinterpret_cast<const char *>(static_cast<uintptr_t>(addr)); }
 
 /* a float stored in a stack slot (fst/fstp dword [esp+N]) and read back (fld dword [esp+N]) */
 inline void StoreFloatBits(uint32_t &slot, float f)
@@ -576,7 +575,7 @@ L18C25552:
     if (eax == 0)                                          /* test eax,eax; je 0x18C255C1 */
         goto L18C255C1;
     /* push 0x18c3a52c; jmp 0x18c23552: the body's common error exit (ReportError, then return false) */
-    ReportError((uint32_t)eax, StrAt(0x18C3A52C));
+    ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
     C3_EXIT_TO(0);
 
@@ -587,7 +586,7 @@ L18C2557E:
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto L18C255A0;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, StrAt(0x18C3A348), eax);
+    ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
     /* falls into L18C255A0 */
 
 L18C255A0:
@@ -598,7 +597,7 @@ L18C255A0:
     eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);
     if (eax == 0)                                          /* test eax,eax; je */
         goto L18C255BB;
-    ReportError((uint32_t)eax, StrAt(0x18C3A518));         /* push 0x18c3a518; push eax; call ReportError */
+    ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
     /* falls into L18C255BB */
 
 L18C255BB:

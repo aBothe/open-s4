@@ -269,7 +269,7 @@ L18C265C2:
     if (eax == 0)
         goto L18C265F6;                                    /* test eax,eax; je 0x18c265f6 */
     /* push 'DrawPrimitive'; push eax; call 0x18c0fc80; add esp,8 */
-    engine::gfxengine::ReportError((uint32_t)eax, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x18C3A558u)));
+    engine::gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");
     landscape::DrawOk() = 0;                               /* mov byte [0x18c3a504],0 */
 
 L18C265F6:
@@ -327,7 +327,7 @@ L18C266B4:
     }
     if (eax == 0)
         goto L18C266E8;                                    /* test eax,eax; je 0x18c266e8 */
-    engine::gfxengine::ReportError((uint32_t)eax, reinterpret_cast<const char *>(static_cast<uintptr_t>(0x18C3A558u)));
+    engine::gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");
     landscape::DrawOk() = 0;                               /* mov byte [0x18c3a504],0 */
 
 L18C266E8:

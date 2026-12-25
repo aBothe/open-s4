@@ -310,7 +310,7 @@ int32_t CC_CDECL MapProjection::ClosestMapPoint(int32_t x, int32_t y, int32_t *m
         const int32_t nowX = *mapX;
         const int32_t nowY = *mapY;
         if ((nowX | nowY) < 0 || nowX >= LayerMapSize() || nowY >= LayerMapSize()) {
-            GFX_TRACE(reinterpret_cast<const char *>(0x18C38B0C)); /* "GFX ENGINE: Error while calculating coordinates!" */
+            GFX_TRACE("GFX ENGINE: Error while calculating coordinates!"); /* "GFX ENGINE: Error while calculating coordinates!" */
             *mapY = 0;
             *mapX = 0;
             ControlFp(oldControl, kRoundingMask);

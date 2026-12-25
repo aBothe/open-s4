@@ -54,7 +54,6 @@ namespace engine::gfxengine {
 namespace {
 
 /* a string or a constant of GfxEngine.dll, by its original address */
-#define STR_AT(addr) ((const char *)(uintptr_t)(addr))
 #define DATA_AT(addr) ((const void *)(uintptr_t)(addr))
 
 /* the helper calls of GfxEngine.dll (calling conventions in the header comment above) */
@@ -88,9 +87,9 @@ inline uint32_t Hr(long value) { return static_cast<uint32_t>(value); }
 bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
 {
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
-    GFX_TRACE(STR_AT(0x18C39760)); /* "GFX ENGINE: Begin hardware init." */
+    GFX_TRACE("GFX ENGINE: Begin hardware init."); /* "GFX ENGINE: Begin hardware init." */
     if (device->initFlag6F5 != 0 || device->initFlag6F4 != 0) {
-        GFX_TRACE(STR_AT(0x18C39414)); /* "GFX ENGINE: INIT HARDWARE: Engine is already initialized!" */
+        GFX_TRACE("GFX ENGINE: INIT HARDWARE: Engine is already initialized!"); /* "GFX ENGINE: INIT HARDWARE: Engine is already initialized!" */
         return true;
     }
 
@@ -100,7 +99,7 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     uint32_t hr = ((QueryInterfaceFn)VT(device->renderTarget)[0])(device->renderTarget, const_cast<uint8_t *>(constants::kIidDirect3D7),
                                                                   &device->d3d);
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C383C0)); /* "QueryD3DInterface" */
+        ReportError(hr, "QueryD3DInterface"); /* "QueryD3DInterface" */
         return false;
     }
 
@@ -134,7 +133,7 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     }
 
     GfxDevice::Current()->initFlag6F5 = 1;
-    GFX_TRACE(STR_AT(0x18C394E0)); /* "GFX ENGINE: Hardware init ok." */
+    GFX_TRACE("GFX ENGINE: Hardware init ok."); /* "GFX ENGINE: Hardware init ok." */
     return true;
 }
 
@@ -146,13 +145,13 @@ bool GfxHardwareInit::CreateLandscapeTextures(GfxDevice *device, uint32_t size)
         GfxSurface *surface = NewSurface(IsNT4());
         GfxDeviceFields::Of(device)->landscapeTextures[i] = surface;
         if (surface == NULL) {
-            GFX_TRACE(STR_AT(0x18C38388)); /* "GFX ENGINE: Not enough memory to create surface object!" */
+            GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!"); /* "GFX ENGINE: Not enough memory to create surface object!" */
             return false;
         }
         hr = GfxSurfaceCalls::Create(surface, Target(device), size, size, 1, 1, 1, GfxPixelState::IsClassOne(), 0, 0,
                                                     FullscreenByte());
         if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39740)); /* "CreateLandscapeTextureSurface" */
+            ReportError(hr, "CreateLandscapeTextureSurface"); /* "CreateLandscapeTextureSurface" */
             return false;
         }
     }
@@ -167,12 +166,12 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
         GfxSurface *surface = NewSurface(IsNT4());
         GfxDeviceFields::Of(device)->objectTextures[i] = surface;
         if (surface == NULL) {
-            GFX_TRACE(STR_AT(0x18C38388));
+            GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
             return false;
         }
         hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 1, 0, 1, 2, 0, 0, FullscreenByte());
         if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C39724)); /* "CreateObjectTextureSurface" */
+            ReportError(hr, "CreateObjectTextureSurface"); /* "CreateObjectTextureSurface" */
             return false;
         }
     }
@@ -181,12 +180,12 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
         GfxSurface *surface = NewSurface(IsNT4());
         GfxDeviceFields::Of(device)->objectTexturesSystem[i] = surface;
         if (surface == NULL) {
-            GFX_TRACE(STR_AT(0x18C38388));
+            GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
             return false;
         }
         hr = GfxSurfaceCalls::Create(surface, Target(device), 0x200, 0x200, 0, 0, 1, 2, 0, 0, FullscreenByte());
         if (hr != 0) {
-            ReportError(hr, STR_AT(0x18C396E8)); /* "CreateObjectTextureSystemMemory" */
+            ReportError(hr, "CreateObjectTextureSystemMemory"); /* "CreateObjectTextureSystemMemory" */
             return false;
         }
     }
@@ -201,7 +200,7 @@ bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
     void *inner = GfxSurfaceCalls::Inner(device->landscapeSurface);
     uint32_t hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->landscapeDevice));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39708)); /* "CreateLandscapeRenderDevice" */
+        ReportError(hr, "CreateLandscapeRenderDevice"); /* "CreateLandscapeRenderDevice" */
         return false;
     }
 
@@ -209,7 +208,7 @@ bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
     inner = GfxSurfaceCalls::Inner(device->finalRenderSurface);
     hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->objectDevice));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C396CC)); /* "CreateObjectRenderDevice" */
+        ReportError(hr, "CreateObjectRenderDevice"); /* "CreateObjectRenderDevice" */
         return false;
     }
     return true;
@@ -230,13 +229,13 @@ bool GfxHardwareInit::SetViewports(GfxDeviceFields *device)
     engine::directx::IDirect3DDevice7 *landDev = Device7(device->landscapeDevice);
     hr = Hr(landDev->SetViewport(&viewport));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C396B4)); /* "SetLandscapeViewport" */
+        ReportError(hr, "SetLandscapeViewport"); /* "SetLandscapeViewport" */
         return false;
     }
     engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
     hr = Hr(objDev->SetViewport(&viewport));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C396A0)); /* "SetObjectViewport" */
+        ReportError(hr, "SetObjectViewport"); /* "SetObjectViewport" */
         return false;
     }
     return true;
@@ -250,44 +249,44 @@ bool GfxHardwareInit::SetLandscapeStates(GfxDeviceFields *device)
     void *texture = GfxSurfaceCalls::Inner(device->landscapeTextures[0]);
     hr = Hr(landDev->SetTexture(0, texture));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39684)); /* "SetDefaultLandscapeTexture" */
+        ReportError(hr, "SetDefaultLandscapeTexture"); /* "SetDefaultLandscapeTexture" */
         return false;
     }
 
     hr = Hr(landDev->SetRenderState(0x16 /* D3DRENDERSTATE_CULLMODE */, 1));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39678)); /* "SetCulling" */
+        ReportError(hr, "SetCulling"); /* "SetCulling" */
         return false;
     }
     hr = Hr(landDev->SetRenderState(4 /* D3DRENDERSTATE_TEXTUREPERSPECTIVE */, 0));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39660)); /* "SetTextureCorrecture" */
+        ReportError(hr, "SetTextureCorrecture"); /* "SetTextureCorrecture" */
         return false;
     }
     hr = Hr(landDev->SetRenderState(7 /* D3DRENDERSTATE_ZENABLE */, 0));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39650)); /* "DisableZBuffer" */
+        ReportError(hr, "DisableZBuffer"); /* "DisableZBuffer" */
         return false;
     }
     hr = Hr(landDev->SetRenderState(0x8E, 0));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C3963C)); /* "DisableCameraView" */
+        ReportError(hr, "DisableCameraView"); /* "DisableCameraView" */
         return false;
     }
     /* SetTextureStageState(stage 0, D3DTSS_ADDRESS = 12, D3DTADDRESS_WRAP = 1) */
     hr = Hr(((D3DSetTextureStageStateFn)VT(landDev)[0x94 / 4])(landDev, 0, 0xC, 1));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39624)); /* "SetTextureAdressMode" */
+        ReportError(hr, "SetTextureAdressMode"); /* "SetTextureAdressMode" */
         return false;
     }
     hr = Hr(landDev->SetRenderState(9 /* D3DRENDERSTATE_SHADEMODE */, 2 /* D3DSHADE_GOURAUD */));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39610)); /* "SetLandscapeShading" */
+        ReportError(hr, "SetLandscapeShading"); /* "SetLandscapeShading" */
         return false;
     }
     hr = Hr(landDev->SetRenderState(0x1D /* D3DRENDERSTATE_LIGHTING */, 1));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C395F8)); /* "SetLandscapeLighting" */
+        ReportError(hr, "SetLandscapeLighting"); /* "SetLandscapeLighting" */
         return false;
     }
     return true;
@@ -304,44 +303,44 @@ bool GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
     void *objectTexture = GfxSurfaceCalls::Inner(device->objectTextures[0]);
     hr = Hr(objDev->SetTexture(0, objectTexture));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C395E0)); /* "SetDefaultObjectTexture" */
+        ReportError(hr, "SetDefaultObjectTexture"); /* "SetDefaultObjectTexture" */
         return false;
     }
     hr = Hr(objDev->SetRenderState(9, 1 /* D3DSHADE_FLAT */));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C395CC)); /* "SetObjectShading" */
+        ReportError(hr, "SetObjectShading"); /* "SetObjectShading" */
         return false;
     }
     hr = Hr(objDev->SetRenderState(0x1D, 0));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C395B8)); /* "SetObjectLighting" */
+        ReportError(hr, "SetObjectLighting"); /* "SetObjectLighting" */
         return false;
     }
     hr = Hr(objDev->SetRenderState(0x1B /* D3DRENDERSTATE_ALPHABLENDENABLE */, 1));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C395A4)); /* "EnableAlphaBlending" */
+        ReportError(hr, "EnableAlphaBlending"); /* "EnableAlphaBlending" */
         return false;
     }
     hr = Hr(objDev->SetRenderState(0x13 /* D3DRENDERSTATE_SRCBLEND */, 5 /* D3DBLEND_SRCALPHA */));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39594)); /* "SetSourceBlend" */
+        ReportError(hr, "SetSourceBlend"); /* "SetSourceBlend" */
         return false;
     }
     hr = Hr(objDev->SetRenderState(0x14 /* D3DRENDERSTATE_DESTBLEND */, 6 /* D3DBLEND_INVSRCALPHA */));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39584)); /* "SetDestBlend" */
+        ReportError(hr, "SetDestBlend"); /* "SetDestBlend" */
         return false;
     }
     /* the filter: 2 (linear) when the flag bit 8 of the render flags is set, else 1 (point); MAG then MIN */
     uint32_t filter = RenderConfig().Has(engine::GfxConfigFlags::Filtering) ? 2u : 1u;
     hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x10 /* D3DTSS_MAGFILTER */, filter));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
+        ReportError(hr, "SetObjectFiltering"); /* "SetObjectFiltering" */
         return false;
     }
     hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x11 /* D3DTSS_MINFILTER */, filter));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */
+        ReportError(hr, "SetObjectFiltering"); /* "SetObjectFiltering" */
         return false;
     }
     return true;
@@ -393,7 +392,7 @@ bool GfxHardwareInit::CreatePictureManagers(GfxDeviceFields *device)
         }
         device->pictureManagers[i] = manager;
         if (manager == NULL) {
-            GFX_TRACE(STR_AT(0x18C39530)); /* "GFX ENGINE: No memory to create PictureManager" */
+            GFX_TRACE("GFX ENGINE: No memory to create PictureManager"); /* "GFX ENGINE: No memory to create PictureManager" */
             return false;
         }
     }
@@ -411,10 +410,10 @@ bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
     void *renderTarget = device->renderTarget;
     hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
     if (hr != 0) {
-        ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
+        ReportError(hr, "GetVideoMemory"); /* "GetVideoMemory" */
         return false;
     }
-    GFX_TRACE(STR_AT(0x18C39500), freeMem); /* "GFX ENGINE: Available vid mem for cache is %d" */
+    GFX_TRACE("GFX ENGINE: Available vid mem for cache is %d", freeMem); /* "GFX ENGINE: Available vid mem for cache is %d" */
 
     /* the cache surfaces are made only when the free memory is above 0x118C30 (signed test); the count is zero
      * until then */
@@ -448,15 +447,15 @@ bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
                 hr = Hr(((DDCreateSurfaceFn)VT(renderTarget)[0x18 / 4])(renderTarget, &desc, &cacheSurface, NULL));
                 if (hr != 0) {
                     if (hr == 0x8876017Cu) { /* DDERR_OUTOFVIDEOMEMORY: the cache is full */
-                        GFX_TRACE(STR_AT(0x18C3949C), count); /* "%d cache surfaces created. Running out of video mem!" */
+                        GFX_TRACE("GFX ENGINE: %d cache surfaces created. Running out of video mem!", count); /* "%d cache surfaces created. Running out of video mem!" */
                         break;
                     }
-                    ReportError(hr, STR_AT(0x18C39488)); /* "CreateCacheSurfaces" */
+                    ReportError(hr, "CreateCacheSurfaces"); /* "CreateCacheSurfaces" */
                     return false;
                 }
                 hr = Hr(((DDAvailVidMemFn)VT(renderTarget)[0x5C / 4])(renderTarget, caps, &total, &freeMem));
                 if (hr != 0) {
-                    ReportError(hr, STR_AT(0x18C39560)); /* "GetVideoMemory" */
+                    ReportError(hr, "GetVideoMemory"); /* "GetVideoMemory" */
                     return false;
                 }
                 more = (freeMem - 0x198C30u) != 0 ? 1u : 0u;
@@ -467,7 +466,7 @@ bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
                 device->cacheManagers[count] = cacheManager;
                 count = device->cacheCount;
                 if (device->cacheManagers[count] == NULL) {
-                    GFX_TRACE(STR_AT(0x18C39450)); /* "GFX ENGINE: Out of memory while creating CacheManager" */
+                    GFX_TRACE("GFX ENGINE: Out of memory while creating CacheManager"); /* "GFX ENGINE: Out of memory while creating CacheManager" */
                     return false;
                 }
                 device->cacheCount = count + 1;

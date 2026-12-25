@@ -218,7 +218,7 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     const int32_t height = Add32(Add32(bodyHeight, top), bottom);
     if ((width | height) < 0 || height > 0x200 || width > 0x200) {
         /* 0x18C0BC92: trace (level 0, width, height); no other work */
-        ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, reinterpret_cast<const char *>(uintptr_t(0x18C38E98)), width, height);
+        ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: DATA ERROR: Multilayerobject exceeds too big! Width:%d Height:%d", width, height);
         return;
     }
 
@@ -234,7 +234,7 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
         const uint32_t hr = CacheCalls::BltStrips(CurrentCache(), static_cast<int32_t>(index), top, bottom, left, right,
                                                       CameraViewState::CachePageBit1());
         if (hr != 0)
-            GfxRuntime::ReportError(hr, reinterpret_cast<const char *>(uintptr_t(0x18C38EE8)));
+            GfxRuntime::ReportError(hr, "EraseRectangularBuildingExtensions");
     }
 
     /* 0x18C0B6BB..0x18C0B6FC: lock the cache surface; the first pixel of the entry is

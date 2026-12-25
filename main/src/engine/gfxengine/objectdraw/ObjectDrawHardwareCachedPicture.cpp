@@ -50,11 +50,6 @@ GfxTraceFn TraceFn()
     return reinterpret_cast<GfxTraceFn>(IAT_PTR(0x18C31000));
 }
 
-const char *StringAt(uint32_t address)
-{
-    return reinterpret_cast<const char *>(static_cast<uintptr_t>(address));
-}
-
 uint16_t *PixelAt(uint32_t address)
 {
     return reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(address));
@@ -78,8 +73,8 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
 
     /* 1. size limit (signed compares, as the listing's jg) */
     if (width > 0x200 || height > 0x200) {
-        TraceFn()(0u, StringAt(0x18C38F38u), a4, a3, a5, a6);
-        TraceFn()(0u, StringAt(0x18C38F0Cu));
+        TraceFn()(0u, "GFX ENGINE: The following object exceed the size limits: Object of type: %d Object ID: %d Width: %d Height: %d", a4, a3, a5, a6);
+        TraceFn()(0u, "GFX ENGINE: This object will be ignored!");
         return 0;
     }
 
