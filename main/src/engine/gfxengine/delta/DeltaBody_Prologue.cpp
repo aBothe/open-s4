@@ -16,6 +16,7 @@
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 #include "engine/gfxengine/landscape/BodyMath.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
+#include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/DeltaRows.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
@@ -35,9 +36,6 @@ typedef uint32_t(CC_THISCALL *LockFn)(void *self, void *a1, void *a2, uint32_t a
 
 /* stdcall, this pushed, callee cleans: the Direct3D scene object's slot 5 (+0x14, BeginScene) */
 typedef uint32_t(CC_STDCALL *StdThisFn)(void *self);
-
-/* cdecl, four stack arguments: the landscape grid setter 0x18C2E89A (Grid::Set) */
-typedef void(CC_CDECL *GridSetFn)(uint32_t mode, int32_t columnsPlusOne, int32_t rowsPlusOne, uint32_t flags);
 
 inline void *AddrPtr(int32_t v) { return (void *)(uintptr_t)(uint32_t)v; }
 /* mov reg,[base+off] and mov [base+off],reg, for a 32-bit pointer base */
@@ -205,7 +203,7 @@ L18C257EA:
     ecx = MapViewGeometry::RenderWidth();
     eax = Add32(eax, 1);                                   /* inc eax */
     ecx = Add32(ecx, 1);                                   /* inc ecx (after the first push) */
-    ((GridSetFn)0x18C2E89A)((uint32_t)S[0xC4 / 4], ecx, eax, (uint32_t)S[0xC8 / 4]);
+    Grid::Set((uint32_t)S[0xC4 / 4], ecx, eax, (uint32_t)S[0xC8 / 4]);
     edx = (int32_t)S[0xC4 / 4];                            /* mov edx,[esp+0xc4] (the last push's read) */
 
 L18C25811:
