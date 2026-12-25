@@ -8,6 +8,7 @@
 
 void S4R_PackedEncoderSelfTest(); /* main\test\io\PackedEncoderTest.cpp (S4REBUILD_ENCTEST=1) */
 void S4R_PackedDecoderSelfTest(); /* main\test\io\PackedDecoderTest.cpp (S4REBUILD_DECTEST=1) */
+void S4R_XmlParserSelfTest();     /* main\test\io\XmlParserTest.cpp (S4REBUILD_XMLTEST=1) */
 
 void S4R_TestSwitchAI()
 {
@@ -24,6 +25,8 @@ void S4R_TestSwitchLoop()
         S4R_PackedEncoderSelfTest();
     if (GetEnvironmentVariableA("S4REBUILD_DECTEST", flag, sizeof flag) && flag[0] == '1')
         S4R_PackedDecoderSelfTest();
+    if (GetEnvironmentVariableA("S4REBUILD_XMLTEST", flag, sizeof flag) && flag[0] == '1')
+        S4R_XmlParserSelfTest();
     if (GetEnvironmentVariableA("S4REBUILD_SELFTEST", flag, sizeof flag) && lstrcmpA(flag, "astar") == 0)
         game::astar::CAStar64SelfTest();
 }

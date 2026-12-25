@@ -7085,7 +7085,7 @@ static const hooks::Hook kHooks[] = {
     {0x00591520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)io::xml::S4R_XmlElement_ConstructDefault, "io::xml::XmlElement::ConstructDefault (0x591520)"},
     {0x00591580, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlElement_Construct, "io::xml::XmlElement::Construct (0x591580)"},
     {0x005915C0, {0x6A, 0xFF, 0x68, 0x13, 0xFB}, (void *)io::xml::S4R_XmlElement_DestroyChildren, "io::xml::XmlElement::DestroyChildren (0x5915C0)"},
-    {0x005919B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)io::xml::S4R_XmlElement_FindChildNamed, "io::xml::XmlElement::FindChildNamed (0x5919B0)"},
+    {0x005919B0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)io::xml::S4R_XmlElement_FindAttribute, "io::xml::XmlElement::FindAttribute (0x5919B0)"},
     {0x0058B910, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ElementContentModel_ReadElementDecl, "io::xml::ElementContentModel::ReadElementDecl (0x58B910)"},
     {0x0058B490, {0x6A, 0xFF, 0x68, 0x00, 0xF4}, (void *)io::xml::S4R_XmlMisc_ReadMisc, "io::xml::XmlMisc::ReadMisc (0x58B490)"},
     {0x0058C340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttDefaultValue_Read, "io::xml::AttDefaultValue::Read (0x58C340)"},

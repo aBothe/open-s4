@@ -22,6 +22,7 @@ These are for testing. None is part of the original game.
 | `S4REBUILD_FORCE_ADDONS=name,name` | Reports the named add-ons as installed (`CExtraCD.cpp`). |
 | `S4REBUILD_ATTACK_GATE_DIV=N`, `S4REBUILD_ATTACK_GATE_OFF=1` | Shorten or skip the time gates of the Dark Tribe attack agent. |
 | `S4REBUILD_ENCTEST=1`, `S4REBUILD_DECTEST=1`, `S4REBUILD_SELFTEST=name` | Self tests of the test build (`build.cmd test`, `main\test`). |
+| `S4REBUILD_XMLTEST=1` | XML parser self test (`tools\test\xmltest.ps1`; with `-Original` the XML hooks are skipped, and the `xml dump` lines of both runs must be equal). |
 
 **Determinism check.** The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same `S4REBUILD_TRACESEED` lines. This is how `CLogic.cpp` and `CStateGame_Input.cpp` were checked, with the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 

@@ -14,6 +14,8 @@
  * Functions:
  *   0x58DFA0 Construct (thiscall, three arguments; ret 0xC; returns this in eax)
  *   0x58DFD0 ScalarDeletingDtor (thiscall, one argument: flags; ret 4; returns this in eax)
+ *
+ * The C++ type of the thrown object in the original's throw info (0x61CB30) is AdvXMLParser::ParsingException.
  */
 #ifndef S4R_IO_XML_XMLPARSEERROR_HPP
 #define S4R_IO_XML_XMLPARSEERROR_HPP

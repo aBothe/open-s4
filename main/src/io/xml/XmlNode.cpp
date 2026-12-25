@@ -72,9 +72,10 @@ void CC_THISCALL S4R_XmlNode_RemoveFromOwner(XmlNode *self)
     self->RemoveFromOwner();
 }
 
-void CC_THISCALL S4R_XmlNode_Construct(XmlNode *self, game::COwnedObjectList *owner, const msvc6::MsvcString *source)
+XmlNode *CC_THISCALL S4R_XmlNode_Construct(XmlNode *self, game::COwnedObjectList *owner, const msvc6::MsvcString *source)
 {
     self->Construct(owner, source);
+    return self; /* the original returns this in eax; the callers use it */
 }
 
 } // namespace xml

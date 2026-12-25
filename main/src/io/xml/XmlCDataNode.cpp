@@ -84,15 +84,17 @@ void CC_THISCALL S4R_XmlCDataNode_DestroyBody(XmlCDataNode *self)
     self->DestroyBody();
 }
 
-void CC_THISCALL S4R_XmlCDataNode_ConstructCData(XmlCDataNode *self, game::COwnedObjectList *owner,
+XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCData(XmlCDataNode *self, game::COwnedObjectList *owner,
                                                  const msvc6::MsvcString *value)
 {
     self->ConstructCData(owner, value);
+    return self; /* the original returns this in eax; the callers use it */
 }
 
-void CC_THISCALL S4R_XmlCDataNode_ConstructCDataWithDefaultOwner(XmlCDataNode *self, const msvc6::MsvcString *value)
+XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCDataWithDefaultOwner(XmlCDataNode *self, const msvc6::MsvcString *value)
 {
     self->ConstructCDataWithDefaultOwner(value);
+    return self; /* the original returns this in eax; the callers use it */
 }
 
 } // namespace xml

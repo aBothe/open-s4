@@ -7,7 +7,8 @@
  * Layout (from the constructors 0x591520 and 0x591580 and the destructor 0x5915C0):
  *   +0x00 vtable (0x604D94), +0x04 .. +0x2B base (COwnedObjectList; the base flag at +0x18, the base vector at +0x1C..+0x24)
  *   +0x2C flag byte (the low byte of the source argument of the constructor)
- *   +0x30 childBegin, +0x34 childEnd, +0x38 childCapEnd: the child element pointers (vector of object pointers)
+ *   +0x30 attributeBegin, +0x34 attributeEnd, +0x38 attributeCapEnd: the attribute pointers (vector of object pointers). The child
+ *        nodes (elements, text, CDATA, comments) are in the base vector at +0x1C
  *   +0x3C flag byte (zeroed by the constructors)
  *
  * Ported here:
@@ -16,11 +17,11 @@
  *   0x591520 ConstructDefault (thiscall, one stack argument: the source; ret 4; returns this): owner = the global default
  *            owner list (0xA32A60), then the same as the next constructor.
  *   0x591580 Construct (thiscall, two stack arguments: the owner, the source; ret 8; returns this): the base constructor
- *            0x58F6E0 (original, called by its address), flag +0x2C = low byte of the source, children and flag +0x3C zeroed.
- *   0x5915C0 DestroyChildren (thiscall, no arguments; ret 0): the destructor body. Each child is deleted through its
- *            slot 0 (flag 1), the child buffer is released, then the base destructor 0x58F740 (original) runs.
- *   0x5919B0 FindChildNamed (thiscall, one stack argument: a C string; ret 4): the first child whose name (MsvcString at
- *            child +4) equals the string; returns the child, or the sentinel 0xA32B30 (a global of the original) when none.
+ *            0x58F6E0 (original, called by its address), flag +0x2C = low byte of the source, attributes and flag +0x3C zeroed.
+ *   0x5915C0 DestroyChildren (thiscall, no arguments; ret 0): the destructor body. Each attribute is deleted through its
+ *            slot 0 (flag 1), the attribute buffer is released, then the base destructor 0x58F740 (original) runs.
+ *   0x5919B0 FindAttribute (thiscall, one stack argument: a C string; ret 4): the first attribute whose name (MsvcString at
+ *            attribute +4) equals the string; returns the attribute, or the sentinel 0xA32B30 (a global of the original) when none.
  */
 #ifndef S4R_IO_XML_XMLELEMENT_HPP
 #define S4R_IO_XML_XMLELEMENT_HPP
@@ -46,20 +47,20 @@ public:
     /* 0x5915C0 (thiscall, no arguments; ret 0): the destructor body (the base destructor is called last) */
     void DestroyChildren();
 
-    /* 0x5919B0 (thiscall, one stack argument: the name; ret 4): the child with that name, or the sentinel 0xA32B30 */
-    void *FindChildNamed(const char *name);
+    /* 0x5919B0 (thiscall, one stack argument: the name; ret 4): the attribute with that name among the attributes, or the sentinel 0xA32B30 */
+    void *FindAttribute(const char *name);
 
     uint8_t flag2C;                 /* +0x2C: the low byte of the constructor's source argument */
-    void **childBegin;              /* +0x30 */
-    void **childEnd;                /* +0x34 */
-    void **childCapEnd;             /* +0x38 */
+    void **attributeBegin;              /* +0x30 */
+    void **attributeEnd;                /* +0x34 */
+    void **attributeCapEnd;             /* +0x38 */
     uint8_t flag3C;                 /* +0x3C: zeroed by the constructors */
 };
 
 static_assert(offsetof(XmlElement, flag2C) == 0x2C, "flag2C");
-static_assert(offsetof(XmlElement, childBegin) == 0x30, "childBegin");
-static_assert(offsetof(XmlElement, childEnd) == 0x34, "childEnd");
-static_assert(offsetof(XmlElement, childCapEnd) == 0x38, "childCapEnd");
+static_assert(offsetof(XmlElement, attributeBegin) == 0x30, "attributeBegin");
+static_assert(offsetof(XmlElement, attributeEnd) == 0x34, "attributeEnd");
+static_assert(offsetof(XmlElement, attributeCapEnd) == 0x38, "attributeCapEnd");
 static_assert(offsetof(XmlElement, flag3C) == 0x3C, "flag3C");
 
 /* thunks: the original calling conventions (this in ecx, the stack arguments as the original; the callee pops them) */
@@ -68,7 +69,7 @@ XmlElement *CC_THISCALL S4R_XmlElement_ConstructDefault(XmlElement *self, const 
 XmlElement *CC_THISCALL S4R_XmlElement_Construct(XmlElement *self, game::COwnedObjectList *owner,
                                                  const msvc6::MsvcString *source);                           /* 0x591580; ret 8 */
 void CC_THISCALL S4R_XmlElement_DestroyChildren(XmlElement *self);                                           /* 0x5915C0; ret 0 */
-void *CC_THISCALL S4R_XmlElement_FindChildNamed(XmlElement *self, const char *name);                         /* 0x5919B0; ret 4 */
+void *CC_THISCALL S4R_XmlElement_FindAttribute(XmlElement *self, const char *name);                         /* 0x5919B0; ret 4 */
 
 } // namespace xml
 } // namespace io

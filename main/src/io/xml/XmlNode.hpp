@@ -60,7 +60,7 @@ static_assert(offsetof(XmlNode, ownerList) == 0x14, "ownerList");
 XmlNode *CC_THISCALL S4R_XmlNode_ScalarDeletingDtor(XmlNode *self, uint32_t flags); /* 0x58F090 */
 void CC_THISCALL S4R_XmlNode_DestroyBase(XmlNode *self);                           /* 0x58F0B0 */
 void CC_THISCALL S4R_XmlNode_RemoveFromOwner(XmlNode *self);                       /* 0x58F110 */
-void CC_THISCALL S4R_XmlNode_Construct(XmlNode *self, game::COwnedObjectList *owner,
+XmlNode *CC_THISCALL S4R_XmlNode_Construct(XmlNode *self, game::COwnedObjectList *owner,
                                        const msvc6::MsvcString *source);           /* 0x58EF50; ret 8 */
 
 } // namespace xml

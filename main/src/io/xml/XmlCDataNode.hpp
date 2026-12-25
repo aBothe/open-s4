@@ -49,9 +49,9 @@ public:
 static_assert(offsetof(XmlCDataNode, value) == 0x18, "value");
 
 /* thunks: the original calling conventions (this in ecx, the stack arguments as the original pushes them) */
-void CC_THISCALL S4R_XmlCDataNode_ConstructCData(XmlCDataNode *self, game::COwnedObjectList *owner,
+XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCData(XmlCDataNode *self, game::COwnedObjectList *owner,
                                                  const msvc6::MsvcString *value); /* 0x5933E0; ret 8 */
-void CC_THISCALL S4R_XmlCDataNode_ConstructCDataWithDefaultOwner(XmlCDataNode *self,
+XmlCDataNode *CC_THISCALL S4R_XmlCDataNode_ConstructCDataWithDefaultOwner(XmlCDataNode *self,
                                                                  const msvc6::MsvcString *value); /* 0x5932A0; ret 4 */
 bool CC_THISCALL S4R_XmlCDataNode_IsKind(XmlCDataNode *self, uint32_t kind); /* 0x593770; ret 4 */
 /* thunks of the destructor: the scalar deleting destructor returns this in eax */

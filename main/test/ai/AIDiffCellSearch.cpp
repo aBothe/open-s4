@@ -4,6 +4,7 @@
  */
 #ifdef S4R_TESTS
 
+#include "game/ai/AIMaskTables.hpp"
 #include "s4.h"
 #include "ai/AIDiffGroups.hpp"
 #include "ai/AIDiffShared.hpp"
@@ -66,7 +67,7 @@ int TestCellSearch51CAE0()
            (some pass the flag test for each object), all ones, or random */
         const uint32_t kindMask = (NextRandom() % 2u == 0u) ? 0xFFFFFFFFu : NextRandom();
         const uint32_t flagMode = NextRandom() % 3u;
-        const uint32_t flagMask = flagMode == 0u ? 0xFFFFFFFFu : (flagMode == 1u ? AI_SEARCH_MASK_TABLE[NextRandom() % 16u] : NextRandom());
+        const uint32_t flagMask = flagMode == 0u ? 0xFFFFFFFFu : (flagMode == 1u ? game::ai::AIMaskTables::SearchMasks()[NextRandom() % 16u] : NextRandom());
 
         game::map::BlockList blocks;
         blocks.Collect(x, y, radius);
