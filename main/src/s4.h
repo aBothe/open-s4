@@ -312,6 +312,16 @@ bool  CC_CDECL    S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_BarDialog_MessageProc(int msg, int wParam, int lParam);
+/* the message procedures of dialogs 0x2A (0x528760), 0x12 (0x52B210) and 0x14 (0x52CCC0), game/states/InGameMessageDialogs.cpp */
+bool  CC_CDECL    S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog12_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog14_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of the in-game options dialog 0x26 (game/states/OptionsDialog26MessageProc.cpp): 0x5648B0 */
+bool  CC_CDECL    S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x1E (game/states/Dialog1EMessageProc.cpp): 0x567D90 */
+bool  CC_CDECL    S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of the menu dialogs of a network game (game/states/NetworkMenuDialogMessageProc.cpp): 0x56D630 */
+bool  CC_CDECL    S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */

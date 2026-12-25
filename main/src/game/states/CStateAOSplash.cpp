@@ -21,6 +21,8 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "game/CTextScroller.hpp"
+#include "game/GuiRefreshAddOnPicture.hpp"
 #include "msvc6_crt.h"
 
 using engine::CEvn_Event;
@@ -28,8 +30,10 @@ using ::game::states::CGameState;
 using ::game::states::addons::CStateAOSplash;
 
 #define DLG_AO_SPLASH              8
-#define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */
 #define EV_AO_SPLASH_END           0x1F57  /* ends the splash without the music being stopped */
+#define CTRL_AO_SPLASH_UP          0x7D
+#define CTRL_AO_SPLASH_DOWN        0x7E
+#define CTRL_AO_SPLASH_OK          0x80
 
 /* 0x4C06A0 */
 CGameState *CC_CDECL CStateAOSplash::Create(int param) { return new CStateAOSplash(param); }
@@ -64,13 +68,13 @@ void CStateAOSplash::Open()
             crt_exit(0);
         }
     } else {
-        ::addons::CAddOn::Current()->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
-        engine::IGuiEngine::Current()->OpenDialog(DLG_AO_SPLASH, AOSplashDialogProc);
+        ::addons::CAddOn::Current()->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)S4R_CStateAOSplash_DialogProc);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_AO_SPLASH, S4R_CStateAOSplash_DialogProc);
     }
 }
 
 /* 0x4C0B80, a copy of 0x4D6050 for dialog 8 */
-bool CStateAOSplash::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_AO_SPLASH, AOSplashDialogProc); }
+bool CStateAOSplash::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_AO_SPLASH, S4R_CStateAOSplash_DialogProc); }
 
 /* 0x4C0860: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateAOSplash::Run()
@@ -106,6 +110,63 @@ bool CStateAOSplash::HandleEvent(const CEvn_Event *ev)
         return true;
     }
     return false;
+}
+
+/* 0x532AD0 (GuiDialogProc of dialog 8, cdecl, three arguments: event, ctrl, param; ret; returns al). Without the event engine
+ * it returns false. Events: 0 the picture refresh (0x532740); 1 GuiSound 1 when bit 16 of param is set, else 0; 3 the buttons
+ * of the text box: ctrl 0x7D scrolls up, 0x7E down, 0x80 (OK) plays GuiSound 2, sends event 0x1F57, clears the Esc flag and stops
+ * the music and the sounds; 8 and 9 set the tooltip (or the extended one) to the text of param, -1 is blank; 10 the mouse wheel
+ * in the high word of ctrl: > 0 scrolls up, < 0 down. Every other event returns true with nothing done. */
+bool CC_CDECL S4R_CStateAOSplash_DialogProc(int event, int ctrl, int param)
+{
+    if (engine::IEventEngine::Current() == NULL)
+        return false;
+    switch (event) {
+    case 0:
+        S4R_RefreshAddOnPicture();
+        break;
+    case 1:
+        S4R_GuiSound((param & 0x10000) != 0 ? 1 : 0);
+        break;
+    case 3:
+        switch (ctrl & 0xFFFF) {
+        case CTRL_AO_SPLASH_UP:
+            GAME_VAR(::game::CTextScroller, 0x00A09D30).Up();
+            break;
+        case CTRL_AO_SPLASH_DOWN:
+            GAME_VAR(::game::CTextScroller, 0x00A09D30).Down();
+            break;
+        case CTRL_AO_SPLASH_OK: {
+            S4R_GuiSound(2);
+            CEvn_Event ev(EV_AO_SPLASH_END, 0, 0);
+            engine::IEventEngine::Current()->SendAMessage(ev);
+            CStateAOSplash::EscFlag() = 0;
+            resources::CSoundManager::Current()->StopMusic();
+            resources::CSoundManager::Current()->StopSounds();
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    case 8:
+        SetTooltip(param);
+        break;
+    case 9:
+        SetTooltipExt(param);
+        break;
+    case 10: {
+        int16_t wheel = (int16_t)((unsigned)ctrl >> 16);
+        if (wheel > 0)
+            GAME_VAR(::game::CTextScroller, 0x00A09D30).Up();
+        else if (wheel < 0)
+            GAME_VAR(::game::CTextScroller, 0x00A09D30).Down();
+        break;
+    }
+    default:
+        break;
+    }
+    return true;
 }
 
 /* hook entry points: qualified calls with `this` in ECX, see CGameState.hpp */

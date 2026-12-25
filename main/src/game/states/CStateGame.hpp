@@ -31,6 +31,12 @@ public:
        GUI event handler at 0xA32A30), registers the handler with the event engine and sends event 0x272 with the screen rectangle.
        (CStateGame_SetupGui.cpp; the name is a guess) */
     bool SetupGui(void *guiSet);
+    /* 0x4C6150 (thiscall, no argument; ret 0): loads the GUI set of the local player's race, builds the GUI with SetupGui and sets
+       the tooltips (CStateGame_GuiSet.cpp) */
+    void LoadRaceGuiSet();
+    /* 0x4E4710 (cdecl, no arguments; returns bool in al): the game load that creates the game's objects and runs the setup
+       steps (CStateGame_InitGameRun.cpp). False when a save does not load. */
+    static bool InitGameRun();
     /* members set or read by Construct and not decoded further (+0x24 to +0x58 lie in the clock object at +0x20) */
     uint32_t &Clock24() { return *(uint32_t *)((char *)this + 0x24); } /* the engines get its address as the tick counter */
     int     &MapSize28() { return *(int *)((char *)this + 0x28); }
@@ -182,5 +188,7 @@ void CC_THISCALL S4R_CStateGame_Begin(::game::states::game::CStateGame *self); /
 void CC_CDECL S4R_CStateGame_ReleaseGuiObjects(); /* 0x4c6430 (ret 0) */
 ::game::states::game::CStateGame *CC_THISCALL S4R_CStateGame_Construct(::game::states::game::CStateGame *self, int unused); /* 0x4c4950 (ret 4) */
 bool CC_THISCALL S4R_CStateGame_SetupGui(::game::states::game::CStateGame *self, void *guiSet); /* 0x4c6f10 (ret 4) */
+void CC_THISCALL S4R_CStateGame_LoadRaceGuiSet(::game::states::game::CStateGame *self); /* 0x4c6150 (ret 0) */
+bool CC_CDECL S4R_CStateGame_InitGameRun(void); /* 0x4e4710 (cdecl, no arguments; bool in al) */
 
 #endif

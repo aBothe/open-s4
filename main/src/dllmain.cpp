@@ -571,6 +571,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/states/GuiDialogMessageProcs.hpp"
+#include "game/LoadMapFile.hpp"
+#include "game/simulation/CreateVehicle.hpp"
 #include "game/LoadMapCellMaps.hpp"
 #include "game/SetWaitCountdown.hpp"
 #include "game/simulation/PlaceSettlerNearBuilding.hpp"
@@ -7188,6 +7191,20 @@ static const hooks::Hook kHooks[] = {
     {0x005541F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1B_MessageProc, "Dialog 0x1B message procedure (0x5541F0)"},
     {0x00568400, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1F_MessageProc, "Dialog 0x1F message procedure (0x568400)"},
     {0x0055E150, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BarDialog_MessageProc, "Bar dialog message procedure (0x55E150)"},
+    {0x00528760, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2A_MessageProc, "Dialog 0x2A message procedure (0x528760)"},
+    {0x0052B210, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog12_MessageProc, "Dialog 0x12 message procedure (0x52B210)"},
+    {0x0052CCC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog14_MessageProc, "Dialog 0x14 message procedure (0x52CCC0)"},
+    {0x005648B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_OptionsDialog26_MessageProc, "Options dialog 0x26 message procedure (0x5648B0)"},
+    {0x00567D90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1E_MessageProc, "Dialog 0x1E message procedure (0x567D90)"},
+    {0x0056D630, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_NetworkMenuDialog_MessageProc, "Network game menu dialog message procedure (0x56D630)"},
+    {0x0055D200, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog20_MessageProc, "Dialog20 message proc (0x55D200; cdecl; dialog 0x20 panel 31)"},
+    {0x0055F340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog02_CameraMessageProc, "Dialog02 camera message proc (0x55F340; cdecl; dialog 0x02)"},
+    {0x0052F2A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog28_MessageProc, "Dialog28 message proc (0x52F2A0; cdecl; dialog 0x28 panel 20)"},
+    {0x00532AD0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOSplash_DialogProc, "CStateAOSplash::DialogProc (0x532AD0; GuiDialogProc of dialog 8; cdecl; ret)"},
+    {0x004022D0, {0x6A, 0xFF, 0x68, 0x58, 0x09}, (void *)S4R_LoadMapFile_4022D0, "game::LoadMapFile (0x4022D0 cdecl two stack arguments returns true)"},
+    {0x0046BDC0, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_CreateVehicle_46BDC0, "game::simulation::CreateVehicle (0x46BDC0 cdecl six stack arguments)"},
+    {0x004C6150, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_LoadRaceGuiSet, "CStateGame::LoadRaceGuiSet (0x4C6150)"},
+    {0x004E4710, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_InitGameRun, "CStateGame::InitGameRun (0x4E4710)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

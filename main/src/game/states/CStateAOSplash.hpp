@@ -34,5 +34,6 @@ bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(::game::states::addons::CStateAO
 void CC_THISCALL S4R_CStateAOSplash_dtor(::game::states::addons::CStateAOSplash *self);
 void CC_THISCALL S4R_CStateAOSplash_Open(::game::states::addons::CStateAOSplash *self);
 bool CC_THISCALL S4R_CStateAOSplash_CreateGui(::game::states::addons::CStateAOSplash *self, void *guiSet);
+bool CC_CDECL S4R_CStateAOSplash_DialogProc(int event, int ctrl, int param); /* 0x532AD0: GuiDialogProc of dialog 8 */
 
 #endif

@@ -58,6 +58,7 @@
 #include "game/CGameType.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/LoadMapFile.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/CStateGame.hpp"
@@ -222,8 +223,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
  * international trader chunk is ignored (catch (...)); a file exception or an invalid map makes the result false.
  * ------------------------------------------------------------------------- */
 namespace {
-/* the loaders of managers that are not rebuilt (thiscall, the file; ret 4), and the map loader (cdecl) */
-using LoadMapFileFn = void (CC_CDECL *)(io::CMapFile *, int);
+/* the loaders of managers that are not rebuilt (thiscall, the file; ret 4) */
 using LoadEcoSectorsFn = void (CC_THISCALL *)(game::ecosector::CEcoSectorManager *, io::CMapFile *);
 using LoadMapObjectsFn = void (CC_THISCALL *)(game::simulation::CMapObjectMgr *, io::CMapFile *);
 using LoadBuildingsFn = void (CC_THISCALL *)(game::buildings::CBuildingLists *, io::CMapFile *);
@@ -290,7 +290,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     f->Open(&fileName, 1, true);
     BBSupportTracePrintF(1, "\tOpen map file\t\tok");
     game::movement::WalkTables::Initialize();
-    reinterpret_cast<LoadMapFileFn>(0x004022D0)(f, game::CGameSettings::Current()->m_mapSize);
+    S4R_LoadMapFile_4022D0(f, game::CGameSettings::Current()->m_mapSize);
     BBSupportTracePrintF(1, "\tLoad LoadMap\t\tok");
     reinterpret_cast<LoadEcoSectorsFn>(0x004A0530)(&game::ecosector::CEcoSectorManager::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad EsMgr\t\tok");

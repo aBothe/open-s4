@@ -42,6 +42,14 @@ class IGfxEngine {
 public:
     /* g_pGfxEngine (0xA32A08): the pointer variable of the graphics engine object (reference: the game assigns it) */
     static IGfxEngine *&Current() { return GAME_VAR(IGfxEngine *, 0x00A32A08); }
+    /* IGfxEngine::EnableCameraWindow (0x005C11B4, stdcall member; ?EnableCameraWindow@IGfxEngine@@QAG_N_NHHHH@Z): the camera
+       window on or off, with its rectangle */
+    bool EnableCameraWindow(bool enable, int x, int y, int width, int height)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, bool, int, int, int, int))IAT_PTR(0x005C11B4))(this, enable, x, y, width, height);
+    }
+    /* IGfxEngine::SetCameraTriangleSize (0x005C11B8, stdcall member; ?SetCameraTriangleSize@IGfxEngine@@QAGXH@Z) */
+    void SetCameraTriangleSize(int size) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C11B8))(this, size); }
     /* IGfxEngine::ConvertMapPositionToWorldScreenOffsets (0x005C11FC, stdcall member): the screen offsets of the map
        position (x, y) */
     void ConvertMapPositionToWorldScreenOffsets(int x, int y, float &offsetX, float &offsetY)

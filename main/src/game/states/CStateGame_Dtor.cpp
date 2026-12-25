@@ -43,11 +43,8 @@ static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
 }
 
 namespace {
-/* not rebuilt: CGameType's constructor (0x583830), the GUI set-up 0x4C6150 (thiscall on CStateGame; ret 0) and the game
-   load 0x4E4710 */
+/* not rebuilt: CGameType's constructor (0x583830) */
 using GameTypeCtorFn = void (CC_THISCALL *)(::game::CGameType *);
-using GameGuiSetupFn = void (CC_THISCALL *)(::game::states::game::CStateGame *);
-using LoadGameRunFn = bool (CC_CDECL *)(void);
 /* CFogging's vtable slot 10 (0x51A3A0), one argument; its meaning is not decoded */
 /* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
 static void CallFogStoreHeapBlock28Key(::game::map::CFogging *fog, uint32_t seed)
@@ -130,14 +127,14 @@ CStateGame *CStateGame::Construct(int)
     MapSize28() = ::game::CGameSettings::Current()->m_mapSize;
     ::game::persistence::RegisterClasses();
 
-    if (reinterpret_cast<LoadGameRunFn>(0x004E4710)()) {
+    if (InitGameRun()) {
         S4R_MiniMapPalette_Initialise();
         S4R_SetGuiGfxMode(-1);
         ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         ChatMask() = -1;
         FillOptions();
         ApplySoundOptions();
-        reinterpret_cast<GameGuiSetupFn>(0x004C6150)(this);
+        LoadRaceGuiSet();
         if (clock->IsType4())
             CTutorial::Instance().Init();
         SetupMapLayers();

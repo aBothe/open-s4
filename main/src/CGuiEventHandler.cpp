@@ -19,6 +19,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
+#include "game/states/GuiDialogMessageProcs.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
@@ -113,7 +114,6 @@ constexpr int NOTICE_DIALOG = 0x48;
 constexpr int WAIT_DIALOG = 0x4A;
 constexpr uintptr_t BAR_PROC = 0x0055E150;
 constexpr uintptr_t MENU_PROC = 0x00562D60;     /* the menu dialogs of a local game */
-constexpr uintptr_t NET_MENU_PROC = 0x0056D630; /* and of a network game */
 
 /* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)
@@ -486,7 +486,7 @@ void CGuiEventHandler::Redraw(uint8_t flag)
         if (height <= 768) {
             CloseIfOpen(dialog34);
         } else if (dialog34 == -1) {
-            Gui().OpenDialog(2, Proc(0x0055F340));
+            Gui().OpenDialog(2, S4R_Dialog02_CameraMessageProc);
             dialog34 = 2;
         }
     }
@@ -539,7 +539,7 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
     switch (record[0]) {
     case 0: Gui().OpenDialog(0x24, Proc(0x00565330)); panelDialog = 0x24; break;
     case 1: Gui().OpenDialog(0x25, Proc(0x00566BA0)); panelDialog = 0x25; break;
-    case 2: Gui().OpenDialog(0x26, Proc(0x005648B0)); panelDialog = 0x26; break;
+    case 2: Gui().OpenDialog(0x26, S4R_OptionsDialog26_MessageProc); panelDialog = 0x26; break;
     case 3: Gui().OpenDialog(0x27, Proc(0x00566010)); panelDialog = 0x27; break;
     case 4: Gui().OpenDialog(0x3A, Proc(0x0055C0B0)); panelDialog = 0x3A; break;
     case 5: Gui().OpenDialog(0x21, Proc(0x0055E880)); panelDialog = 0x21; break;
@@ -732,7 +732,7 @@ uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
 uint8_t CGuiEventHandler::ShowMenuDialog(int dialog, bool network)
 {
     menuDialog = dialog;
-    Gui().OpenDialog(dialog, Proc(network ? NET_MENU_PROC : MENU_PROC));
+    Gui().OpenDialog(dialog, network ? S4R_NetworkMenuDialog_MessageProc : Proc(MENU_PROC));
     if (!network)
         Send(engine::EvnEventType::kMessageRefresh);
     Redraw(1);

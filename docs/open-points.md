@@ -110,6 +110,12 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   signature of its tree insert 0x409380 is not reconciled). VC6 `std::` tree, vector and deque instances stay original.
 - **Reviewed, not run:** the dialog procedures 0x53EF70, 0x528320, 0x52F840, 0x5541F0, 0x568400 and the join record
   0x57A7A0. A GUI test should open dialogs 0x0F, 0x1B, 0x1F and 0x2B.
+- **Dialog procedures without a test** (reviewed against the listings): 0x528760, 0x52B210, 0x52CCC0, 0x52F2A0,
+  0x532AD0, 0x55D200, 0x55F340, 0x5648B0, 0x567D90, 0x56D630. The options, camera window and network menu ones are now
+  called directly by rebuilt code, so a player reaches them. Two reviews of this kind found wrong arguments or control
+  ids, so a GUI click test with screenshots is the next test to write.
+- **Still original:** 0x538AF0 and 0x542C60 (statistics dialog procedures), 0x46B990 (`LoadVehicles`: the read of
+  [ebp+0xB] is not explained).
 
 ## 2. Hit-count tables from the last measured runs
 
