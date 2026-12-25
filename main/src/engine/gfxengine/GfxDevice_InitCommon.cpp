@@ -14,6 +14,7 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxCursorState.hpp"
+#include "engine/gfxengine/GfxResources.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
@@ -32,12 +33,6 @@ typedef uint32_t(CC_STDCALL *DDModeFn)(void *self, uint32_t w, uint32_t h, uint3
 typedef uint32_t(CC_STDCALL *ClipSetHWndFn)(void *self, uint32_t flags, void *hwnd);
 
 inline void **VT(void *obj) { return *(void ***)obj; }
-
-/* the cursor ids loaded into GfxCursorState::Cursors() (the original's order) */
-const uint32_t kCursorIds[GfxCursorState::kCursorCount] = {
-    0x65, 0x66, 0x6D, 0x6E, 0x6F, 0x70, 0x71, 0x72, 0x77, 0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E, 0x7F, 0x80,
-    0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8B, 0x8C, 0x8D, 0x8E, 0x8F, 0x90, 0x91, 0x92, 0x93,
-};
 
 inline uint32_t Fullscreen() { return (uint8_t)RenderConfig().fullscreen; }
 inline bool NT4() { return (uint8_t)RenderConfig().isNT4 != 0; }
@@ -73,8 +68,7 @@ bool GfxDevice::InitCommon()
     GfxCursorState::Unknown38FAC() = 0xFFFFFFFFu;
     uint32_t *cursors = GfxCursorState::Cursors();
     for (int i = 0; i < GfxCursorState::kCursorCount; i++) {
-        cursors[i] = (uint32_t)(uintptr_t)engine::winapi::user32::LoadCursorA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
-                                                              (LPCSTR)(uintptr_t)kCursorIds[i]);
+        cursors[i] = (uint32_t)(uintptr_t)GfxResources::Cursor(GfxResources::kCursorIds[i]);
     }
     for (int i = 0; i < GfxCursorState::kCursorCount; i++) {
         if (cursors[i] == 0) {
@@ -174,7 +168,7 @@ bool GfxDevice::InitCommon()
         ReportError(hr, "CreateMoveCursorSurface");
         return false;
     }
-    CursorAt(this->cursor71C)->Load(0x73, this->moveCursorSurface, GfxPixelState::CursorKey());
+    CursorAt(this->cursor71C)->Load(GfxResources::kMoveCursorBitmap, this->moveCursorSurface, GfxPixelState::CursorKey());
     GfxSurfaceCalls::SetColorKey(this->moveCursorSurface, 8, GfxPixelState::CursorKeyAddress()); /* colour key, result not checked */
 
     /* the zoom cursor surface (+0x14C) and its cursor object (+0x744) */
@@ -189,7 +183,7 @@ bool GfxDevice::InitCommon()
         ReportError(hr, "CreationZoomCursorSurface");
         return false;
     }
-    CursorAt(this->cursor744)->Load(0x74, this->zoomCursorSurface, GfxPixelState::CursorKey());
+    CursorAt(this->cursor744)->Load(GfxResources::kZoomCursorBitmap, this->zoomCursorSurface, GfxPixelState::CursorKey());
     GfxSurfaceCalls::SetColorKey(this->zoomCursorSurface, 8, GfxPixelState::CursorKeyAddress());
 
     /* the minimap surface (+0x108), 240 x 160 */

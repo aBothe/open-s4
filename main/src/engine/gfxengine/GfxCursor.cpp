@@ -5,7 +5,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
-#include "engine/gfxengine/GfxCursorState.hpp"
+#include "engine/gfxengine/GfxResources.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 
 namespace engine::gfxengine {
@@ -13,8 +13,7 @@ namespace engine::gfxengine {
 void GfxCursor::Load(uint32_t resourceId, GfxSurface *cursorSurface, uint32_t otherColour)
 {
     surface = cursorSurface;
-    HBITMAP bitmap = engine::winapi::user32::LoadBitmapA((HINSTANCE)(uintptr_t)GfxCursorState::Instance(),
-                                         (LPCSTR)(uintptr_t)(resourceId & 0xFFFF));
+    HBITMAP bitmap = GfxResources::Bitmap(static_cast<uint16_t>(resourceId));
     if (bitmap == NULL) {
         GFX_TRACE("GFX ENGINE: Cannot open resource bitmap!");
         return;
