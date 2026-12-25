@@ -40,20 +40,20 @@ BodyBlock Body::SampleCorners(BodyBlock addr)
 
     /* the entries of this range: the body's entries and the jump targets inside the range */
     switch (addr) {
-    case BodyBlock::SampleCorners: goto L18C23ADB;
-    case BodyBlock::CornerOutsideMap: goto L18C23BC9;
-    case BodyBlock::NextCorner: goto L18C23C28;
+    case BodyBlock::SampleCorners: goto sampleCorners;
+    case BodyBlock::CornerOutsideMap: goto topCornerOutside;
+    case BodyBlock::NextCorner: goto nextCorner;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as not drawn */
         st.result = false;
         return BodyBlock::Done;
     }
 
-L18C23ADB:
+sampleCorners:
     /* 0x18C23ADB..0x18C23AE1: al = [esp+0x1B]; when clear, the draw goes to the column block at 0x18C23BC9 */
     al = B[0x1B];
     if (al == 0)
-        goto L18C23BC9;
+        goto topCornerOutside;
 
     /* 0x18C23AE7..0x18C23BC7: the second corner */
     {
@@ -64,9 +64,9 @@ L18C23ADB:
         S[0x40 / 4] = static_cast<uint32_t>(c.drawnKind);
         B[0xCC] = c.flagged;
     }
-    goto L18C23BFA;
+    goto topCornerDone;
 
-L18C23BC9:
+topCornerOutside:
     /* 0x18C23BC9..0x18C23BF2: the corner outside the map */
     {
         const CornerSample c = CornerSample::Outside();
@@ -77,7 +77,7 @@ L18C23BC9:
         B[0xCC] = c.flagged;
     }
 
-L18C23BFA:
+topCornerDone:
     /* 0x18C23BFA..0x18C23C0B: the column is compared with the limit at [esp+0x88]; past it, the draw goes to 0x18C2549A */
     eax = (int32_t)S[0x34 / 4];
     ecx = (int32_t)S[0x88 / 4];
@@ -91,62 +91,62 @@ L18C23BFA:
     ecx = ecx + edx;
     S[0xE0 / 4] = (uint32_t)ecx;
 
-L18C23C28:
+nextCorner:
     /* 0x18C23C28..0x18C23C3B: entered from EmitSecondTriangle (its return of 0x18C23C28); edi = [esp+0xB8] */
     edi = (int32_t)S[0xB8 / 4];
     ecx = MapStride();
     if (edi < 0)
-        goto L18C23C42;                                   /* test edi,edi; jl */
+        goto columnOutside;                                   /* test edi,edi; jl */
     B[0x13] = 1;                                          /* mov byte [esp+0x13],1 (flags from the cmp below) */
     if (edi < ecx)
-        goto L18C23C47;                                   /* cmp edi,ecx; jl */
+        goto checkNextColumn;                                   /* cmp edi,ecx; jl */
 
-L18C23C42:
+columnOutside:
     B[0x13] = 0;
 
-L18C23C47:
+checkNextColumn:
     /* 0x18C23C47..0x18C23C5A: dl = 0 <= [esp+0xF8] < stride */
     eax = (int32_t)S[0xF8 / 4];
     if (eax < 0)
-        goto L18C23C5A;
+        goto nextColumnOutside;
     if (eax >= ecx)
-        goto L18C23C5A;
+        goto nextColumnOutside;
     dl = 1;
-    goto L18C23C5C;
+    goto checkRow;
 
-L18C23C5A:
+nextColumnOutside:
     dl = 0;
 
-L18C23C5C:
+checkRow:
     /* 0x18C23C5C..0x18C23C79: al = 0 <= [0x18CA11F1] + [esp+0x4C] + 1 < stride; the row limit sets the flag 0x18CA11F8 to 15 */
     ebp = (int32_t)S[0x4C / 4];
     eax = OddColumn();                  /* xor eax; mov al,[0x18CA11F1] */
     eax = (int32_t)((uint32_t)eax + (uint32_t)ebp + 1u);  /* lea eax,[eax+ebp+1] */
     if (eax < 0)
-        goto L18C23C77;
+        goto rowOutside;
     if (eax >= ecx)
-        goto L18C23C77;
+        goto rowOutside;
     al = 1;
-    goto L18C23C79;
+    goto checkLastColumn;
 
-L18C23C77:
+rowOutside:
     al = 0;
 
-L18C23C79:
+checkLastColumn:
     ecx = ColumnCount();
     B[0x1B] = al;
     ecx = (int32_t)((uint32_t)ecx - 1u);                  /* dec ecx */
     if (edi != ecx)
-        goto L18C23C92;                                   /* cmp edi,ecx; jne */
+        goto checkRightCorner;                                   /* cmp edi,ecx; jne */
     CornerPhase() = 0xF;
 
-L18C23C92:
+checkRightCorner:
     /* 0x18C23C92..0x18C23C9B: ebp = [esp+0x70] + 4, the tile pointer of the column; al and dl must both be set */
     ebp = (int32_t)((uint32_t)S[0x70 / 4] + 4u);          /* mov ebp,[esp+0x70]; add ebp,4 */
     if (al == 0)
-        goto L18C23D8A;                                   /* test al,al; je */
+        goto rightCornerOutside;                                   /* test al,al; je */
     if (dl == 0)
-        goto L18C23D8A;                                   /* test dl,dl; je */
+        goto rightCornerOutside;                                   /* test dl,dl; je */
 
     /* 0x18C23CA9..0x18C23D88: the third corner; its drawn kind stays in edi */
     {
@@ -160,7 +160,7 @@ L18C23C92:
     }
     LEAVE(BodyBlock::SelectFirstTexture);
 
-L18C23D8A:
+rightCornerOutside:
     /* 0x18C23D8A..0x18C23DB1: the corner outside the map */
     {
         const CornerSample c = CornerSample::Outside();

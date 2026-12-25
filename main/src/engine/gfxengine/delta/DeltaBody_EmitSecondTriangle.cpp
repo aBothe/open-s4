@@ -126,18 +126,18 @@ DeltaBlock DeltaBody::EmitSecondTriangle(DeltaBlock addr)
 
     /* the entry: the dispatcher calls this with the address of a label of the range */
     switch (addr) {
-    case DeltaBlock::EmitSecondTriangle: goto L18C26DB0;
-    case DeltaBlock::SecondTriangleLoaded: goto L18C26DBA;
-    case DeltaBlock::SecondTriangleCheckSlot: goto L18C26E20;
-    case DeltaBlock::SecondTriangleNewSlot: goto L18C26EC8;
-    case DeltaBlock::SecondTriangleNewSlotLoaded: goto L18C26ED2;
-    case DeltaBlock::Tail: goto L18C27179;
-    case DeltaBlock::TailLoaded: goto L18C2717D;
-    case DeltaBlock::FlushCheck: goto L18C27477;
-    case DeltaBlock::ColumnTail: goto L18C27609;
-    case DeltaBlock::NextRow: goto L18C27637;
-    case DeltaBlock::EndOfRows: goto L18C27649;
-    case DeltaBlock::Finish: goto L18C2764F;
+    case DeltaBlock::EmitSecondTriangle: goto emitSecondTriangle;
+    case DeltaBlock::SecondTriangleLoaded: goto loaded;
+    case DeltaBlock::SecondTriangleCheckSlot: goto checkCachedTile;
+    case DeltaBlock::SecondTriangleNewSlot: goto newSlot;
+    case DeltaBlock::SecondTriangleNewSlotLoaded: goto newSlotLoaded;
+    case DeltaBlock::Tail: goto tail;
+    case DeltaBlock::TailLoaded: goto tailLoaded;
+    case DeltaBlock::FlushCheck: goto flushCheck;
+    case DeltaBlock::ColumnTail: goto columnTail;
+    case DeltaBlock::NextRow: goto nextRow;
+    case DeltaBlock::EndOfRows: goto endOfRows;
+    case DeltaBlock::Finish: goto finish;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as failed */
         st.result = false;
@@ -145,12 +145,12 @@ DeltaBlock DeltaBody::EmitSecondTriangle(DeltaBlock addr)
     }
 
 /* ---- 0x18C26DB0: the entry of the second triangle (the fall-through of SelectSecondTexture) ---- */
-L18C26DB0:
+emitSecondTriangle:
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     S[0x20 / 4] = (uint32_t)ecx;                                /* mov [esp+0x20],ecx */
 
 /* 0x18C26DBA: the same block, entered from 0x18C26C6E (je) with the record address in eax */
-L18C26DBA:
+loaded:
     edx = 0;                                                    /* xor edx,edx */
     edi = (int32_t)(uint32_t)(uintptr_t)gfxengine::GfxDevice::Current();   /* mov edi,[0x18c664f4] */
     edx = (int32_t)landscape::TileByte(eax, 2);                 /* mov dl,[eax+2] */
@@ -158,81 +158,81 @@ L18C26DBA:
     ebp = edx;                                                  /* mov ebp,edx */
     edx = landscape::TextureSlotBias();                         /* mov edx,[0x18ca11d4] */
     ebp = Add32(ebp, edx);                                      /* add ebp,edx */
-    if (ebp == eax) goto L18C27109;                             /* cmp ebp,eax; je */
-    if (LandscapeHwByte() & 1) goto L18C27002;      /* test byte [0x18c38fcc],1; jg */
+    if (ebp == eax) goto writeTextureCoords;                             /* cmp ebp,eax; je */
+    if (LandscapeHwByte() & 1) goto flushHardware;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
-    if ((uint32_t)ebx >= (uint32_t)esi) goto L18C270AF;         /* cmp ebx,esi; jae */
+    if ((uint32_t)ebx >= (uint32_t)esi) goto batchFlushed;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
 
 /* 0x18C26DF6: the loop over the vertices of the triangle row (each step draws one software triangle) */
-L18C26DF6:
+drawSoftwareLoop:
     eax = (int32_t)landscape::TexturePixels();                  /* mov eax,[0x18ca11e0] */
     ecx = Add32(esi, 0x20);                                     /* lea ecx,[esi+0x20] */
     landscape::SoftwareTriangle::Draw((uint32_t)ebx, (uint32_t)esi, (uint32_t)ecx, (uint32_t)eax, 8);
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     ebx = Add32(ebx, 0x60);                                     /* add ebx,0x60 */
     esi = Add32(esi, 0x60);                                     /* add esi,0x60 */
-    if ((uint32_t)ebx < (uint32_t)eax) goto L18C26DF6;          /* cmp ebx,eax; jb */
-    goto L18C270AB;                                             /* jmp 0x18c270ab */
+    if ((uint32_t)ebx < (uint32_t)eax) goto drawSoftwareLoop;          /* cmp ebx,eax; jb */
+    goto softwareDrawn;                                             /* jmp 0x18c270ab */
 
 /* ---- 0x18C26E20: the texture entry when edx equals the row limit [esp+0x2c] ---- */
-L18C26E20:
-    if (edx != (int32_t)S[0x2C / 4]) goto L18C26E77;           /* cmp edx,[esp+0x2c]; jne */
+checkCachedTile:
+    if (edx != (int32_t)S[0x2C / 4]) goto findTexture;           /* cmp edx,[esp+0x2c]; jne */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                     /* and ebp,0xff */
     te = landscape::TextureEntry::Find(edx, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
-    goto L18C26DB0;                                             /* jmp 0x18c26db0 */
+    goto emitSecondTriangle;                                             /* jmp 0x18c26db0 */
 
 /* ---- 0x18C26E77: the texture entry when edx differs from the row limit ---- */
-L18C26E77:
+findTexture:
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                     /* and ebp,0xff */
     te = landscape::TextureEntry::Find(ecx, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
-    goto L18C26DB0;                                             /* jmp 0x18c26db0 */
+    goto emitSecondTriangle;                                             /* jmp 0x18c26db0 */
 
 /* ---- 0x18C26EC8: the entry of the path with the flag at [0x18ca11f0] cleared ---- */
-L18C26EC8:
+newSlot:
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[0x20 / 4];                                 /* mov ecx,[esp+0x20] */
 
 /* 0x18C26ED2: the same block, entered from 0x18C26C74 (jmp) with esi and ecx set */
-L18C26ED2:
+newSlotLoaded:
     eax = landscape::TextureSlotBias();                         /* mov eax,[0x18ca11d4] */
     edi = (int32_t)(uint32_t)(uintptr_t)gfxengine::GfxDevice::Current();   /* mov edi,[0x18c664f4] */
     TextureFlagByte() = 0;                          /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                        /* lea ebp,[eax+5] */
     eax = landscape::TextureSlot();                             /* mov eax,[0x18ca11cc] */
-    if (ebp == eax) goto L18C27109;                             /* cmp ebp,eax; je */
-    if (LandscapeHwByte() & 1) goto L18C26F35;      /* test byte [0x18c38fcc],1; jg */
+    if (ebp == eax) goto writeTextureCoords;                             /* cmp ebp,eax; je */
+    if (LandscapeHwByte() & 1) goto copy2FlushHardware;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
-    if ((uint32_t)ebx >= (uint32_t)esi) goto L18C26FE2;         /* cmp ebx,esi; jae */
+    if ((uint32_t)ebx >= (uint32_t)esi) goto copy2BatchFlushed;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
 
 /* 0x18C26F0A: the loop of the same triangles on the second path (the texels from [0x18ca11e0]) */
-L18C26F0A:
+copy2DrawSoftwareLoop:
     ecx = (int32_t)landscape::TexturePixels();                  /* mov ecx,[0x18ca11e0] */
     edx = Add32(esi, 0x20);                                     /* lea edx,[esi+0x20] */
     landscape::SoftwareTriangle::Draw((uint32_t)ebx, (uint32_t)esi, (uint32_t)edx, (uint32_t)ecx, 8);
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     ebx = Add32(ebx, 0x60);
     esi = Add32(esi, 0x60);
-    if ((uint32_t)ebx < (uint32_t)eax) goto L18C26F0A;          /* cmp ebx,eax; jb */
-    goto L18C26FDE;                                             /* jmp 0x18c26fde */
+    if ((uint32_t)ebx < (uint32_t)eax) goto copy2DrawSoftwareLoop;          /* cmp ebx,eax; jb */
+    goto copy2SoftwareDrawn;                                             /* jmp 0x18c26fde */
 
 /* ---- 0x18C26F35: the flagged path (the flag at [0x18ca11f0] is set): the sweep of the origin into the batch ---- */
-L18C26F35:
+copy2FlushHardware:
     eax = (int32_t)Mem32(EA(edi, 0));                           /* mov eax,[edi] */
     edx = Sub32(esi, eax);                                      /* mov edx,esi; sub edx,eax */
-    if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto L18C26FE2;   /* test edx,0xffffffe0; jle */
+    if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto copy2BatchFlushed;   /* test edx,0xffffffe0; jle */
     cl = landscape::VerticesNeedOrigin();                         /* mov cl,[0x18ca11fc] */
     ecx = SetLow8(ecx, cl);
-    if (cl == 0) goto L18C26FAA;                                /* test cl,cl; je */
-    if ((uint32_t)eax >= (uint32_t)esi) goto L18C26FAA;         /* cmp eax,esi; jae */
+    if (cl == 0) goto copy2SubmitHardware;                                /* test cl,cl; je */
+    if ((uint32_t)eax >= (uint32_t)esi) goto copy2SubmitHardware;         /* cmp eax,esi; jae */
 
 /* 0x18C26F55: the six origin adds of one column of vertices (fild origin; fadd; fstp) */
-L18C26F55:
+copy2AddOriginLoop:
     eax = Add32(eax, 0x60);                                     /* add eax,0x60 */
     AddOrigin(EA(eax, -0x60), GfxViewState::OriginX());
     AddOrigin(EA(eax, -0x5C), GfxViewState::OriginY());
@@ -241,46 +241,46 @@ L18C26F55:
     AddOrigin(EA(eax, -0x20), GfxViewState::OriginX());
     AddOrigin(EA(eax, -0x1C), GfxViewState::OriginY());
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
-    if ((uint32_t)eax < (uint32_t)esi) goto L18C26F55;          /* cmp eax,esi; jb */
+    if ((uint32_t)eax < (uint32_t)esi) goto copy2AddOriginLoop;          /* cmp eax,esi; jb */
 
 /* 0x18C26FAA: DrawPrimitive of the batch from [edi] for (VertexEnd - [edi]) / 32 vertices */
-L18C26FAA:
+copy2SubmitHardware:
     ecx = (int32_t)Mem32(EA(edi, 0));                           /* mov ecx,[edi] */
     eax = (int32_t)Mem32(EA(edi, 0x14));                        /* mov eax,[edi+0x14] */
     esi = Sub32(esi, ecx);                                      /* sub esi,ecx */
     esi = (int32_t)esi >> 5;                                    /* sar esi,5 */
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
-    if (eax == 0) goto L18C26FDE;                               /* test eax,eax; je */
+    if (eax == 0) goto copy2SoftwareDrawn;                               /* test eax,eax; je */
     gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C26FDE: the reload of the record pointer (entered from the paths that call DrawPrimitive) */
-L18C26FDE:
+copy2SoftwareDrawn:
     ecx = (int32_t)S[0x20 / 4];                                 /* mov ecx,[esp+0x20] */
 
 /* 0x18C26FE2: the common tail of the path: the vertex end, the slot and the flag test */
-L18C26FE2:
+copy2BatchFlushed:
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
     landscape::TextureSlot() = ebp;                             /* mov [0x18ca11cc],ebp */
-    if (al & 1) goto L18C270E4;                                 /* test al,1; jg */
-    goto L18C270C6;                                             /* jmp 0x18c270c6 */
+    if (al & 1) goto setDeviceTexture;                                 /* test al,1; jg */
+    goto bindTexturePage;                                             /* jmp 0x18c270c6 */
 
 /* ---- 0x18C27002: the flagged path of the first block (the flag at [0x18c38fcc] is set): the same sweep ---- */
-L18C27002:
+flushHardware:
     eax = (int32_t)Mem32(EA(edi, 0));                           /* mov eax,[edi] */
     edx = Sub32(esi, eax);                                      /* mov edx,esi; sub edx,eax */
-    if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto L18C270AF;   /* test edx,0xffffffe0; jle */
+    if ((int32_t)((uint32_t)edx & 0xFFFFFFE0u) <= 0) goto batchFlushed;   /* test edx,0xffffffe0; jle */
     cl = landscape::VerticesNeedOrigin();                         /* mov cl,[0x18ca11fc] */
     ecx = SetLow8(ecx, cl);
-    if (cl == 0) goto L18C27077;                                /* test cl,cl; je */
-    if ((uint32_t)eax >= (uint32_t)esi) goto L18C27077;         /* cmp eax,esi; jae */
+    if (cl == 0) goto submitHardware;                                /* test cl,cl; je */
+    if ((uint32_t)eax >= (uint32_t)esi) goto submitHardware;         /* cmp eax,esi; jae */
 
 /* 0x18C27022: the six origin adds of one column (see 0x18C26F55) */
-L18C27022:
+addOriginLoop:
     eax = Add32(eax, 0x60);                                     /* add eax,0x60 */
     AddOrigin(EA(eax, -0x60), GfxViewState::OriginX());
     AddOrigin(EA(eax, -0x5C), GfxViewState::OriginY());
@@ -289,45 +289,45 @@ L18C27022:
     AddOrigin(EA(eax, -0x20), GfxViewState::OriginX());
     AddOrigin(EA(eax, -0x1C), GfxViewState::OriginY());
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
-    if ((uint32_t)eax < (uint32_t)esi) goto L18C27022;          /* cmp eax,esi; jb */
+    if ((uint32_t)eax < (uint32_t)esi) goto addOriginLoop;          /* cmp eax,esi; jb */
 
 /* 0x18C27077: DrawPrimitive of the batch (the same call as 0x18C26FAA) */
-L18C27077:
+submitHardware:
     ecx = (int32_t)Mem32(EA(edi, 0));                           /* mov ecx,[edi] */
     eax = (int32_t)Mem32(EA(edi, 0x14));                        /* mov eax,[edi+0x14] */
     esi = Sub32(esi, ecx);                                      /* sub esi,ecx */
     esi = (int32_t)esi >> 5;                                    /* sar esi,5 */
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
-    if (eax == 0) goto L18C270AB;                               /* test eax,eax; je */
+    if (eax == 0) goto softwareDrawn;                               /* test eax,eax; je */
     gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C270AB: the reload of the record pointer */
-L18C270AB:
+softwareDrawn:
     ecx = (int32_t)S[0x20 / 4];                                 /* mov ecx,[esp+0x20] */
 
 /* 0x18C270AF: the common tail (the vertex end, the slot and the flag test), entered from DBA and 27002 */
-L18C270AF:
+batchFlushed:
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
     landscape::TextureSlot() = ebp;                             /* mov [0x18ca11cc],ebp */
-    if (al & 1) goto L18C270E4;                                 /* test al,1; jg */
+    if (al & 1) goto setDeviceTexture;                                 /* test al,1; jg */
 
 /* 0x18C270C6: the texel base and the record pointer of the slot (the unflagged end of the tail) */
-L18C270C6:
+bindTexturePage:
     eax = (int32_t)landscape::TexturePixelTable((uint32_t)ebp);   /* mov eax,[ebp*4+0x18ca0804] */
     landscape::TexturePixels() = (uint32_t)eax;                 /* mov [0x18ca11e0],eax */
     eax = (int32_t)GfxDrawBuffers::LuminanceTables();             /* mov eax,[0x18ca11ec] */
     ebp = Shl32(ebp, 0xb);                                      /* shl ebp,0xb */
     ebp = Add32(ebp, eax);                                      /* add ebp,eax */
     TemplateWord() = (uint32_t)ebp;            /* mov [0x18ca155c],ebp */
-    goto L18C27109;                                             /* jmp 0x18c27109 */
+    goto writeTextureCoords;                                             /* jmp 0x18c27109 */
 
 /* ---- 0x18C270E4: the texture of the slot from its surface object (the flagged tail) ---- */
-L18C270E4:
+setDeviceTexture:
     ecx = (int32_t)Mem32(EA(edi, (int32_t)((uint32_t)ebp * 4u + 0x48u)));   /* mov ecx,[edi+ebp*4+0x48] */
     edx = (int32_t)Mem32(EA(edi, 0x14));                        /* mov edx,[edi+0x14] */
     eax = (int32_t)Mem32((uint32_t)ecx);                        /* mov eax,[ecx] */
@@ -341,7 +341,7 @@ L18C270E4:
     ecx = (int32_t)S[0x20 / 4];                                 /* mov ecx,[esp+0x20] */
 
 /* ---- 0x18C27109: the four records of the triangle and the advance of the vertex end ---- */
-L18C27109:
+writeTextureCoords:
     edx = (int32_t)Mem32((uint32_t)ecx);                        /* mov edx,[ecx] */
     Mem32(EA(esi, 0x18)) = (uint32_t)edx;                       /* mov [esi+0x18],edx */
     eax = (int32_t)S[0x20 / 4];                                 /* mov eax,[esp+0x20] */
@@ -373,11 +373,11 @@ L18C27109:
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
 
 /* 0x18C27179: entered from SelectSecondTexture (jmp 0x18c26bd7) with the loop registers set */
-L18C27179:
+tail:
     ebx = (int32_t)S[0x70 / 4];                                 /* mov ebx,[esp+0x70] */
 
 /* 0x18C2717D: entered from SelectSecondTexture (jmp 0x18c26b7e) with ebx set */
-L18C2717D:
+tailLoaded:
     ecx = (int32_t)landscape::VertexEnd();                      /* mov ecx,[0x18ca11d8] */
     eax = (int32_t)S[0x68 / 4];                                 /* mov eax,[esp+0x68] */
     esi = (int32_t)S[0x84 / 4];                                 /* mov esi,[esp+0x84] */
@@ -449,7 +449,7 @@ L18C2717D:
     MemF(EA(eax, 4)) = FPOP();                                  /* fstp [eax+4] */
     al = landscape::UvWrapped();                                /* mov al,[0x18ca11f2] */
     eax = SetLow8(eax, al);
-    if (al == 0) goto L18C27466;                                /* test al,al; je 0x18c27466 */
+    if (al == 0) goto softwareAdvance;                                /* test al,al; je 0x18c27466 */
 
     /* the flagged path: the byte at [0x18ca11f2] is set (the tile index and the records of the triangle) */
     eax = 0;                                                    /* xor eax,eax */
@@ -604,60 +604,60 @@ L18C2717D:
     Mem32(EA(eax, 0x18)) = (uint32_t)edx;                       /* mov [eax+0x18],edx */
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     esi = Add32(esi, 0x60);                                     /* add esi,0x60 */
-    goto L18C27471;                                             /* jmp 0x18c27471 */
+    goto storeCursor;                                             /* jmp 0x18c27471 */
 
 /* ---- 0x18C27466: the unflagged path: the pending float of the column is dropped ---- */
-L18C27466:
+softwareAdvance:
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     FPOP();                                                     /* fstp st(0) */
     esi = Add32(esi, 0x20);                                     /* add esi,0x20 */
 
 /* 0x18C27471: store the vertex end (entered from the paths above) */
-L18C27471:
+storeCursor:
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
 
 /* 0x18C27477: entered from SelectSecondTexture (jne 0x18c26add) with esi set */
-L18C27477:
-    if ((uint32_t)esi <= GfxDrawBuffers::VertexCursorLimit()) goto L18C27506;   /* cmp esi,[0x18ca11dc]; jbe */
+flushCheck:
+    if ((uint32_t)esi <= GfxDrawBuffers::VertexCursorLimit()) goto advanceColumn;   /* cmp esi,[0x18ca11dc]; jbe */
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
-    if (al & 1) goto L18C274C2;                                 /* test al,1; jg */
+    if (al & 1) goto flushHardwareBatch;                                 /* test al,1; jg */
     edi = (int32_t)Mem32(EA(ebx, 0));                           /* mov edi,[ebx] */
-    if ((uint32_t)edi >= (uint32_t)esi) goto L18C274FE;         /* cmp edi,esi; jae */
+    if ((uint32_t)edi >= (uint32_t)esi) goto flushDone;         /* cmp edi,esi; jae */
     esi = Add32(edi, 0x20);                                     /* lea esi,[edi+0x20] */
 
 /* 0x18C2749B: the loop of the second triangles of the flushed row (the texels from [0x18ca11e0]) */
-L18C2749B:
+flushSoftwareLoop:
     eax = (int32_t)landscape::TexturePixels();                  /* mov eax,[0x18ca11e0] */
     ecx = Add32(esi, 0x20);                                     /* lea ecx,[esi+0x20] */
     landscape::SoftwareTriangle::Draw((uint32_t)edi, (uint32_t)esi, (uint32_t)ecx, (uint32_t)eax, 8);
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     edi = Add32(edi, 0x60);
     esi = Add32(esi, 0x60);
-    if ((uint32_t)edi < (uint32_t)eax) goto L18C2749B;          /* cmp edi,eax; jb */
-    goto L18C274FE;                                             /* jmp 0x18c274fe */
+    if ((uint32_t)edi < (uint32_t)eax) goto flushSoftwareLoop;          /* cmp edi,eax; jb */
+    goto flushDone;                                             /* jmp 0x18c274fe */
 
 /* 0x18C274C2: the flagged path of the batch: DrawPrimitive from [ebx] (the device's batch) */
-L18C274C2:
+flushHardwareBatch:
     ecx = (int32_t)Mem32(EA(ebx, 0));                           /* mov ecx,[ebx] */
     esi = Sub32(esi, ecx);                                      /* sub esi,ecx */
-    if ((int32_t)((uint32_t)esi & 0xFFFFFFE0u) <= 0) goto L18C274FE;   /* test esi,0xffffffe0; jle */
+    if ((int32_t)((uint32_t)esi & 0xFFFFFFE0u) <= 0) goto flushDone;   /* test esi,0xffffffe0; jle */
     eax = (int32_t)Mem32(EA(ebx, 0x14));                        /* mov eax,[ebx+0x14] */
     esi = (int32_t)esi >> 5;                                    /* sar esi,5 */
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
-    if (eax == 0) goto L18C274FE;                               /* test eax,eax; je */
+    if (eax == 0) goto flushDone;                               /* test eax,eax; je */
     gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C274FE: the vertex end from the device's batch base */
-L18C274FE:
+flushDone:
     esi = (int32_t)Mem32(EA(ebx, 0));                           /* mov esi,[ebx] */
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
 
 /* 0x18C27506: the float step of the column (the flag byte at [esp+0x8c] and the compare with 0x18C3397C) */
-L18C27506:
+advanceColumn:
     FPUSH(ColumnTempB());                         /* fld dword [0x18c76788] */
     ST0() = FAdd(ST0(), ColumnStep());           /* fadd dword [0x18c3396c] */
     eax = (int32_t)S[0xA4 / 4];                                 /* mov eax,[esp+0xa4] */
@@ -673,13 +673,13 @@ L18C27506:
     ecx = SetLow8(ecx, cl);
     B[0x8C] = cl;                                               /* mov [esp+0x8c],cl */
     eax = (int32_t)(((uint32_t)eax & 0xFFFF0000u) | (c0 ? 0x0100u : 0u));   /* fnstsw ax: C0 is bit 8 */
-    if (eax & 0x100) goto L18C2755B;                            /* test ah,1; jne */
+    if (eax & 0x100) goto nextMapCell;                            /* test ah,1; jne */
     FPUSH(ColumnTempB());                         /* fld dword [0x18c76788] */
     ST0() = FSub(ST0(), ColumnScale());           /* fsub dword [0x18c3397c] */
     ColumnTempB() = FPOP();                       /* fstp dword [0x18c76788] */
 
 /* 0x18C2755B: the column's pointers, the stack copies and the loop of the cells (inc and the compare) */
-L18C2755B:
+nextMapCell:
     edx = (int32_t)S[0x34 / 4];                                 /* mov edx,[esp+0x34] */
     ecx = (int32_t)S[0x84 / 4];                                 /* mov ecx,[esp+0x84] */
     ebp = (int32_t)S[0x98 / 4];                                 /* mov ebp,[esp+0x98] */
@@ -717,7 +717,7 @@ L18C2755B:
     if (ecx < edx) D3_EXIT_TO(DeltaBlock::FirstTextureRowCheck);                     /* cmp ecx,edx; jl (signed) */
 
 /* 0x18C27609: entered from SelectFirstTexture-side flow (jge 0x18c25d4c) with the registers set */
-L18C27609:
+columnTail:
     eax = (int32_t)S[0x6C / 4];                                 /* mov eax,[esp+0x6c] */
     ecx = (int32_t)S[0x3C / 4];                                 /* mov ecx,[esp+0x3c] */
     ebp = (int32_t)S[0xB8 / 4];                                 /* mov ebp,[esp+0xb8] */
@@ -729,91 +729,91 @@ L18C27609:
     ecx = (int32_t)Mem32((GFX_ADDR(S4R_viewState) + 0x2C));                          /* mov ecx,[0x18c3901c] */
 
 /* 0x18C27637: the row loop (entered from the prologue with jmp 0x18c2584d) */
-L18C27637:
+nextRow:
     ebx = Add32(ebx, 1);                                        /* inc ebx */
     S[0x80 / 4] = (uint32_t)ebx;                                /* mov [esp+0x80],ebx */
     if (ebx < ebp) D3_EXIT_TO(DeltaBlock::RowLoop);                     /* cmp ebx,ebp; jl (signed) */
-    goto L18C2764F;                                             /* jmp 0x18c2764f */
+    goto finish;                                             /* jmp 0x18c2764f */
 
 /* ---- 0x18C27649: entered from the prologue (jge 0x18c25821) with esi not yet loaded ---- */
-L18C27649:
+endOfRows:
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
 
 /* 0x18C2764F: the final flush of the batch and the epilogue (entered from the row loop with esi set) */
-L18C2764F:
+finish:
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
-    if (al & 1) goto L18C2768F;                                 /* test al,1; jg */
+    if (al & 1) goto finalHardware;                                 /* test al,1; jg */
     edi = (int32_t)Mem32(EA(ebx, 0));                           /* mov edi,[ebx] */
-    if ((uint32_t)edi >= (uint32_t)esi) goto L18C276CB;         /* cmp edi,esi; jae */
+    if ((uint32_t)edi >= (uint32_t)esi) goto restoreCursor;         /* cmp edi,esi; jae */
     esi = Add32(edi, 0x20);                                     /* lea esi,[edi+0x20] */
 
 /* 0x18C27667: the loop of the second triangles of the last batch */
-L18C27667:
+finalSoftwareLoop:
     ecx = (int32_t)landscape::TexturePixels();                  /* mov ecx,[0x18ca11e0] */
     edx = Add32(esi, 0x20);                                     /* lea edx,[esi+0x20] */
     landscape::SoftwareTriangle::Draw((uint32_t)edi, (uint32_t)esi, (uint32_t)edx, (uint32_t)ecx, 8);
     eax = (int32_t)landscape::VertexEnd();                      /* mov eax,[0x18ca11d8] */
     edi = Add32(edi, 0x60);
     esi = Add32(esi, 0x60);
-    if ((uint32_t)edi < (uint32_t)eax) goto L18C27667;          /* cmp edi,eax; jb */
-    goto L18C276CB;                                             /* jmp 0x18c276cb */
+    if ((uint32_t)edi < (uint32_t)eax) goto finalSoftwareLoop;          /* cmp edi,eax; jb */
+    goto restoreCursor;                                             /* jmp 0x18c276cb */
 
 /* 0x18C2768F: the flagged path of the last batch: DrawPrimitive from [ebx] */
-L18C2768F:
+finalHardware:
     ecx = (int32_t)Mem32(EA(ebx, 0));                           /* mov ecx,[ebx] */
     esi = Sub32(esi, ecx);                                      /* sub esi,ecx */
-    if ((int32_t)((uint32_t)esi & 0xFFFFFFE0u) <= 0) goto L18C276CB;   /* test esi,0xffffffe0; jle */
+    if ((int32_t)((uint32_t)esi & 0xFFFFFFE0u) <= 0) goto restoreCursor;   /* test esi,0xffffffe0; jle */
     eax = (int32_t)Mem32(EA(ebx, 0x14));                        /* mov eax,[ebx+0x14] */
     esi = (int32_t)esi >> 5;                                    /* sar esi,5 */
     hr = landscape::DrawTriangles((uint32_t)eax, (uint32_t)ecx, (uint32_t)esi);
     eax = (int32_t)hr;
-    if (eax == 0) goto L18C276CB;                               /* test eax,eax; je */
+    if (eax == 0) goto restoreCursor;                               /* test eax,eax; je */
     gfxengine::ReportError((uint32_t)eax, "DrawPrimitive");   /* 'DrawPrimitive' */
     landscape::DrawOk() = 0;                                    /* mov byte [0x18c3a504],0 */
 
 /* 0x18C276CB: the vertex end from the device's batch base, then the lock release of the landscape surface */
-L18C276CB:
+restoreCursor:
     eax = (int32_t)Mem32(EA(ebx, 0));                           /* mov eax,[ebx] */
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     eax = SetLow8(eax, al);
-    if (al & 1) goto L18C276F7;                                 /* test al,1; jg */
+    if (al & 1) goto unlockDirect3D;                                 /* test al,1; jg */
     ecx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ecx,[0x18c664f4] */
     ecx = (int32_t)Mem32(EA(ecx, 0x38));                        /* mov ecx,[ecx+0x38] */
     edx = (int32_t)Mem32((uint32_t)ecx);                        /* mov edx,[ecx] */
     fn = Mem32(EA(edx, 0x20));
     eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);   /* call [edx+0x20] */
-    if (eax == 0) goto L18C2773A;                               /* test eax,eax; je 0x18c2773a */
+    if (eax == 0) goto done;                               /* test eax,eax; je 0x18c2773a */
     /* push 0x18c3a52c; jmp 0x18c257d4: ReportError(eax, string) and return false from the draw */
     gfxengine::ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
     D3_EXIT_TO(DeltaBlock::Done);
 
 /* 0x18C276F7: the trace of the lock count and the release of the scene object */
-L18C276F7:
+unlockDirect3D:
     esi = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov esi,[0x18c664f4] */
     eax = (int32_t)Mem32(EA(esi, 0x708));                       /* mov eax,[esi+0x708] */
-    if (eax <= 1) goto L18C27719;                               /* cmp eax,1; jle */
+    if (eax <= 1) goto endScene;                               /* cmp eax,1; jle */
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0 */
     engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
 
 /* 0x18C27719: the release of the scene object (stdcall, the object is the first argument) */
-L18C27719:
+endScene:
     eax = (int32_t)Mem32(EA(esi, 0x14));                        /* mov eax,[esi+0x14] */
     ecx = (int32_t)Mem32((uint32_t)eax);                        /* mov ecx,[eax] */
     fn = Mem32(EA(ecx, 0x18));
     eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);   /* push eax; call [ecx+0x18] */
-    if (eax == 0) goto L18C27734;                               /* test eax,eax; je */
+    if (eax == 0) goto countUnlock;                               /* test eax,eax; je */
     gfxengine::ReportError((uint32_t)eax, "EndLandscapeScene");   /* 'EndLandscapeScene' */
 
 /* 0x18C27734: the lock count goes down */
-L18C27734:
+countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;         /* dec dword [esi+0x708] */
 
 /* 0x18C2773A: the result of the draw is the draw flag (the epilogue's al) */
-L18C2773A:
+done:
     st.result = (landscape::DrawOk() != 0);                     /* mov al,[0x18c3a504]; the epilogue returns al */
     D3_EXIT_TO(DeltaBlock::Done);
 

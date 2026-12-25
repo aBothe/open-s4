@@ -13,7 +13,7 @@
  * Calls: none. x87: none. Globals: bytes 0x18C33868, 0x18C3386D, 0x18C3386F; the byte table at 0x18C76C18 (read only).
  * The table address 0x18CA08C8 is an address constant in lea, not a memory read.
  *
- * The labels follow the original addresses of the branch targets (L_xxxx = 0x18xxxxxx).
+ * The labels are named after what their branch does; the listing address of each is in the comment below it.
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -85,7 +85,7 @@ uint32_t TileTriple::Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4,
     /* 0x18C2BF5A..0x18C2BF64: sum = n63 + n62 + n61 + n60 (eax); exactly two tile values take the pair path */
     sum = n63 + n62 + n61 + n60;
     if (sum != 2)
-        goto L_18C2BFCD;
+        goto normalizeAndCompare;
 
     /* 0x18C2BF66..0x18C2BF83: the new tile value: 0x63 if n63 > 0, else 0x62 if n62 > 0, else 0x60 + (n61 > 0) */
     if (n63 > 0)
@@ -97,28 +97,28 @@ uint32_t TileTriple::Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4,
 
     /* 0x18C2BF86..0x18C2BFA4: *p1 must be in range, then *p2 */
     if (!TileInRange(*p1))
-        goto L_18C2BFBC;
+        goto storeThirdAndSecond;
     if (!TileInRange(*p2))
-        goto L_18C2BFAF;
+        goto storeThirdAndFirst;
 
     /* 0x18C2BFA6..0x18C2BFAE */
     *p2 = tile;
     *p1 = tile;
     return (uint32_t)tile;
 
-L_18C2BFAF:
+storeThirdAndFirst:
     /* 0x18C2BFAF..0x18C2BFBB: *p3 = tile; *p1 = tile */
     *p3 = tile;
     *p1 = tile;
     return (uint32_t)tile;
 
-L_18C2BFBC:
+storeThirdAndSecond:
     /* 0x18C2BFBC..0x18C2BFCC: *p3 = tile; *p2 = tile */
     *p3 = tile;
     *p2 = tile;
     return (uint32_t)tile;
 
-L_18C2BFCD:
+normalizeAndCompare:
     /* 0x18C2BFCD..0x18C2BFE1: A = normalized *p1 (esi) */
     A = TileNormalize(*p1);
     /* 0x18C2BFE6..0x18C2BFFA: B = normalized *p2 (eax) */
@@ -128,26 +128,26 @@ L_18C2BFCD:
 
     /* 0x18C2C018..0x18C2C023: A == B; then B == C; then C == 0x63 */
     if (A != B)
-        goto L_18C2C062;
+        goto compareThirdWithSecond;
     if (B != C)
-        goto L_18C2C06A;
+        goto compareThirdWithFirst;
     if (C != 0x63)
-        goto L_18C2C062;
-    goto L_18C2C025;                           /* all three 0x63: the table path at 0x18C2C025 */
+        goto compareThirdWithSecond;
+    goto uniformTile;                           /* all three 0x63: the table path at 0x18C2C025 */
 
-L_18C2C062:
+compareThirdWithSecond:
     /* 0x18C2C062..0x18C2C068: C == B -> store */
     if (C == B)
-        goto L_18C2C1D9;
+        goto storeNormalized;
 
-L_18C2C06A:
+compareThirdWithFirst:
     /* 0x18C2C06A..0x18C2C070: C == A -> store */
     if (C == A)
-        goto L_18C2C1D9;
+        goto storeNormalized;
 
     /* 0x18C2C072..0x18C2C078 (fall-through when none is equal): A == B -> store; otherwise the all-distinct path */
     if (A == B)
-        goto L_18C2C1D9;
+        goto storeNormalized;
 
     /* 0x18C2C07A: all three distinct */
     /* 0x18C2C07C: *p4 = 1 (ebp = a4) */
@@ -161,62 +161,62 @@ L_18C2C06A:
     /* 0x18C2C0A3..0x18C2C0A7: cmp byte ptr [a5], cl (cl = 0); jne 0x18C2C142 */
     selLo = sel & 0xFFu;
     if (selLo != 0)
-        goto L_18C2C142;
+        goto selectedOrder;
 
     /* 0x18C2C0AD..0x18C2C0C1: A == 0x10 */
     if (A != 0x10)
-        goto L_18C2C0C3;
+        goto firstNot10;
     /* 0x18C2C0B2..0x18C2C0BC: B == 0x30 and C == 0x63 gives ecx = 2 */
     if (B != 0x30)
-        goto L_18C2C0EF;
+        goto first10SecondNot30;
     if (C != 0x63)
-        goto L_18C2C119;
+        goto lookupTriple;
     ecxv = 2;
-    goto L_18C2C119;
+    goto lookupTriple;
 
-L_18C2C0C3:
+firstNot10:
     /* 0x18C2C0C3..0x18C2C0D0: A == 0x30; B == 0x63 and C == 0x10 gives ecx = 4 */
     if (A != 0x30)
-        goto L_18C2C105;
+        goto firstNot30;
     if (B != 0x63)
-        goto L_18C2C0D9;
+        goto first30SecondNot63;
     if (C != 0x10)
-        goto L_18C2C119;
+        goto lookupTriple;
     ecxv = 4;
-    goto L_18C2C119;
+    goto lookupTriple;
 
-L_18C2C0D9:
+first30SecondNot63:
     /* 0x18C2C0D9..0x18C2C0E8: A == 0x30, B == 0x10 and C == 0x63: edi = 1, ecx = 2 */
     if (B != 0x10)
-        goto L_18C2C119;
+        goto lookupTriple;
     if (C != 0x63)
-        goto L_18C2C119;
+        goto lookupTriple;
     bump = 1;
     ecxv = 2;
-    goto L_18C2C119;
+    goto lookupTriple;
 
-L_18C2C0EF:
+first10SecondNot30:
     /* 0x18C2C0EF..0x18C2C0FE: A == 0x10, B == 0x63 and C == 0x30: edi = 1, ecx = 4 */
     if (B != 0x63)
-        goto L_18C2C119;
+        goto lookupTriple;
     if (C != 0x30)
-        goto L_18C2C119;
+        goto lookupTriple;
     bump = 1;
     ecxv = 4;
-    goto L_18C2C119;
+    goto lookupTriple;
 
-L_18C2C105:
+firstNot30:
     /* 0x18C2C105..0x18C2C114: A == 0x63, B == 0x30 and C == 0x10: edi = 1 (ecx stays 0) */
     if (A != 0x63)
-        goto L_18C2C119;
+        goto lookupTriple;
     if (B != 0x30)
-        goto L_18C2C119;
+        goto lookupTriple;
     if (C != 0x10)
-        goto L_18C2C119;
+        goto lookupTriple;
     bump = 1;
     /* falls to 0x18C2C119 */
 
-L_18C2C119:
+lookupTriple:
     /* 0x18C2C119..0x18C2C141: t = byte[e+1] + 4 * (byte[e] + bump); u = ecx + 6 * t; eax = 3 * u;
      * *out = 8 * eax + 0x18CA08C8 (= 24 * u + base); return eax (= 3 * u) */
     t = (uint32_t)e[1] + 4u * ((uint32_t)e[0] + bump);
@@ -225,71 +225,71 @@ L_18C2C119:
     *out = 8u * ret + GFX_ADDR(S4R_vertexTemplates);
     return ret;
 
-L_18C2C142:
+selectedOrder:
     /* 0x18C2C142..0x18C2C1AB: the non-zero select byte: eax = 1, 3 or 5 */
     if (A != 0x10)
-        goto L_18C2C158;
+        goto selFirstNot10;
     if (B != 0x30)
-        goto L_18C2C181;
+        goto selFirst10SecondNot30;
     if (C != 0x63)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     eaxv = 1;
-    goto L_18C2C1B0;
+    goto selLookup;
 
-L_18C2C158:
+selFirstNot10:
     /* 0x18C2C158..0x18C2C15B */
     if (A != 0x30)
-        goto L_18C2C197;
+        goto selFirstNot30;
     /* 0x18C2C15D..0x18C2C167 */
     if (B != 0x63)
-        goto L_18C2C16E;
+        goto selFirst30SecondNot63;
     if (C != 0x10)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     eaxv = 3;
-    goto L_18C2C1B0;
+    goto selLookup;
 
-L_18C2C16E:
+selFirst30SecondNot63:
     /* 0x18C2C16E..0x18C2C178: A == 0x30, B == 0x10, C == 0x63: edi = 1, eax = 1 */
     if (B != 0x10)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     if (C != 0x63)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     bump = 1;
     eaxv = bump;
-    goto L_18C2C1B0;
+    goto selLookup;
 
-L_18C2C181:
+selFirst10SecondNot30:
     /* 0x18C2C181..0x18C2C18B: A == 0x10, B == 0x63, C == 0x30: edi = 1, eax = 3 */
     if (B != 0x63)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     if (C != 0x30)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     bump = 1;
     eaxv = 3;
-    goto L_18C2C1B0;
+    goto selLookup;
 
-L_18C2C197:
+selFirstNot30:
     /* 0x18C2C197..0x18C2C1A6: A == 0x63, B == 0x30, C == 0x10: edi = 1 (eax falls to 5) */
     if (A != 0x63)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     if (B != 0x30)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     if (C != 0x10)
-        goto L_18C2C1AB;
+        goto selOtherOrder;
     bump = 1;
     /* falls to 0x18C2C1AB */
 
-L_18C2C1AB:
+selOtherOrder:
     /* 0x18C2C1AB: eax = 5 */
     eaxv = 5;
 
-L_18C2C1B0:
+selLookup:
     /* 0x18C2C1B0..0x18C2C1C1: t = byte[e+1] + 4 * (byte[e] + bump); eax = eaxv + 6 * t */
     t = (uint32_t)e[1] + 4u * ((uint32_t)e[0] + bump);
     u = eaxv + 6u * t;
-    goto L_18C2C1C4;
+    goto storeTableEntry;
 
-L_18C2C025:
+uniformTile:
     /* 0x18C2C025..0x18C2C05D: x = byte[0x18C33868]; the table entry is 0x18C76C18 + 160 * x; selLo = a5 & 0xFF.
      * eax = selLo + 6 * (byte[e+1] + 4 * byte[e]) */
     x = (uint32_t)TextureKindByte(0);
@@ -299,13 +299,13 @@ L_18C2C025:
     u = selLo + 6u * t;
     /* falls to 0x18C2C1C4 */
 
-L_18C2C1C4:
+storeTableEntry:
     /* 0x18C2C1C4..0x18C2C1D8: *out = 24 * u + 0x18CA08C8, eax = that value; ret */
     ret = 24u * u + GFX_ADDR(S4R_vertexTemplates);
     *out = ret;
     return ret;
 
-L_18C2C1D9:
+storeNormalized:
     /* 0x18C2C1D9..0x18C2C1E3: *p1 = A (esi); *p2 = B (eax); *p3 = C (edx); return B */
     *p1 = A;
     *p2 = B;

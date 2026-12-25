@@ -66,13 +66,13 @@ CameraBlock CameraBody::BeginColumn(CameraBlock entry)
     uint8_t cl = st.cl, al = st.al, dl = st.dl;
 
     if (entry == CameraBlock::DirtyRectTest)
-        goto L18C2C72B;
+        goto dirtyRectTest;
     if (entry == CameraBlock::ColumnSetup)
-        goto L18C2C6EF;
+        goto columnSetupJoin;
     if (entry == CameraBlock::StartDirect3D)
-        goto L18C2C77C;
+        goto startDirect3D;
     if (entry == CameraBlock::ColumnFlag)
-        goto L18C2C8D9;
+        goto columnFlag;
 
     /* 0x18C2C6A6..0x18C2C6DF: the grid setter gets (mode, camera width + 1, camera height + 1, flags); mode is
      * [esp+0xF0] + 2 * (((flags * [0x18C39044]) >> 1) + [0x18C39040]) and flags is [esp+0xFC] */
@@ -82,9 +82,9 @@ CameraBlock CameraBody::BeginColumn(CameraBlock entry)
         uint32_t mode = S[0xF0 / 4] + 2u * ((scaled >> 1) + CameraViewState::CameraWindowWord());
         Grid::Set(mode, CameraWidth() + 1, CameraHeight() + 1, flags);
     }
-    goto L18C2C6E2;
+    goto columnSetup;
 
-L18C2C77C:
+startDirect3D:
     {
         /* 0x18C2C77C..0x18C2C7B9: the Direct3D entry. esi is -1 until BeginScene returns its result. BeginScene is called
          * on the object at device +0x14 (stdcall, this only); the counter at device +0x708 must be zero, otherwise it is
@@ -106,18 +106,18 @@ L18C2C77C:
             ReportError(hr, "BeginLandscapeScene");          /* 0x18C2C7A4: BeginLandscapeScene */
         *counter = *counter + 1;                                            /* 0x18C2C7B2 */
         if (hr == 0)
-            goto L18C2C6E2;
+            goto columnSetup;
         ReportError(hr, "CamBeginLandscapeScene");              /* 0x18C2C7BF: CamBeginLandscapeScene */
         VerticesNeedOrigin() = 0;                                           /* 0x18C2C692 */
         return Finish(st, false);
     }
 
-L18C2C6E2:
+columnSetup:
     /* 0x18C2C6E2..0x18C2C6EE: esi is [0x18C39038], ebx is the second argument */
     esi = CameraViewState::CameraScroll().fracX;
     ebx = (int32_t)arg2;                                                    /* 0x18C2C6E8 */
 
-L18C2C6EF:
+columnSetupJoin:
     /* 0x18C2C6EF..0x18C2C721: the column limit, the view origin of the row (ebp comes in from the previous block) and the
      * argument compared with the column limit */
     eax = (int32_t)S[0xC8 / 4];
@@ -135,7 +135,7 @@ L18C2C6EF:
     /* 0x18C2C727: the running y offset of the column starts at [esp+0x38] */
     edi = (int32_t)S[0x38 / 4];
 
-L18C2C72B:
+dirtyRectTest:
     /* 0x18C2C72B..0x18C2C73B: the first dirty-rectangle test; edi is the loop's running y offset */
     eax = (int32_t)S[0x74 / 4];
     ecx = (int32_t)S[0x50 / 4];
@@ -146,32 +146,32 @@ L18C2C72B:
     /* 0x18C2C741..0x18C2C772: the second test, only when the flag at [esp+0x2F] is set */
     cl = B[0x2F];
     if (cl == 0)
-        goto L18C2C855;                                                     /* 0x18C2C747 je */
+        goto testDirtyFlag;                                                     /* 0x18C2C747 je */
     ecx = (int32_t)S[0x54 / 4];
     if (ecx != 0)
-        goto L18C2C7E6;                                                     /* 0x18C2C753 jne */
+        goto checkBottomRow;                                                     /* 0x18C2C753 jne */
     edx = (int32_t)S[0x5C / 4];
     ecx = Add32(eax, edi) >> 16;                                            /* 0x18C2C75D lea, sar */
     if (ecx >= edx)
-        goto L18C2C7E6;                                                     /* 0x18C2C765 jge */
+        goto checkBottomRow;                                                     /* 0x18C2C765 jge */
     edi = edi + (int32_t)S[0x98 / 4];
     S[0x38 / 4] = (uint32_t)edi;
     return HANDOFF(CameraBlock::NextRow);                                             /* 0x18C2C772 jmp: the row epilogue */
 
-L18C2C7E6:
+checkBottomRow:
     /* 0x18C2C7E6..0x18C2C7F2: the rows of the clip, the column limit and the first table lookup of ebx */
     edx = (int32_t)S[0x5C / 4];
     ecx = CameraHeight();                                                   /* 0x18C2C7EA mov ecx,[0x18C3904C] */
     if (edx != ecx)
-        goto L18C2C855;                                                     /* 0x18C2C7F2 jne */
+        goto testDirtyFlag;                                                     /* 0x18C2C7F2 jne */
     ecx = Add32(eax, eax);                                                  /* 0x18C2C7F4 lea ecx,[eax+eax] */
     edx = Sub32(edi, ecx) >> 16;                                            /* 0x18C2C7F7..0x18C2C7FF */
     ecx = (int32_t)S[0x54 / 4];
     if (edx <= ecx)
-        goto L18C2C855;                                                     /* 0x18C2C804 jle */
+        goto testDirtyFlag;                                                     /* 0x18C2C804 jle */
     ecx = (int32_t)S[0x8C / 4];
     if (ecx != -1)
-        goto L18C2C84D;                                                     /* 0x18C2C810 jne */
+        goto checkLastRow;                                                     /* 0x18C2C810 jne */
     if (ebx < 0)
         return HANDOFF(CameraBlock::Finish);                                         /* 0x18C2C814 jl */
     if (ebx >= LayerMapSize())
@@ -185,30 +185,30 @@ L18C2C7E6:
         edx = hi + ebx;
         S[0x8C / 4] = (uint32_t)edx;
     }
-    goto L18C2C855;                                                         /* 0x18C2C84B jmp */
+    goto testDirtyFlag;                                                         /* 0x18C2C84B jmp */
 
-L18C2C84D:
+checkLastRow:
     /* 0x18C2C84D..0x18C2C84F: the column is past the limit in [esp+0x8C] */
     if (ebx > ecx)
         return HANDOFF(CameraBlock::Finish);                                         /* 0x18C2C84F jg */
 
-L18C2C855:
+testDirtyFlag:
     /* 0x18C2C855..0x18C2C86B: the row test with [esp+0x54] and the column limit; falls to 0x18C2C86B when it does not
      * jump to 0x18C2C8D4 */
     ecx = (int32_t)S[0x54 / 4];
     if (ecx != 0)
-        goto L18C2C86B;                                                     /* 0x18C2C859 jne */
+        goto checkBottomRowFlag;                                                     /* 0x18C2C859 jne */
     edx = (int32_t)S[0x5C / 4];
     ecx = Add32(eax, edi) >> 16;                                            /* 0x18C2C861 lea, sar */
     if (ecx < edx)
-        goto L18C2C8D4;                                                     /* 0x18C2C869 jl */
+        goto clearColumnFlag;                                                     /* 0x18C2C869 jl */
 
-L18C2C86B:
+checkBottomRowFlag:
     /* 0x18C2C86B..0x18C2C87D: the row of the clip is the column limit: edi moves back by two rows */
     edx = (int32_t)S[0x5C / 4];
     ecx = CameraHeight();                                                   /* 0x18C2C86F mov ecx,[0x18C3904C] */
     if (edx != ecx)
-        goto L18C2C8D9;                                                     /* 0x18C2C877 jne */
+        goto columnFlag;                                                     /* 0x18C2C877 jne */
     eax = Add32(eax, eax);                                                  /* 0x18C2C879 add eax,eax */
     edi = Sub32(edi, eax);                                                  /* 0x18C2C87B sub edi,eax */
 
@@ -216,14 +216,14 @@ L18C2C86B:
     eax = (int32_t)S[0x54 / 4];                                             /* 0x18C2C87D */
     edi = edi >> 16;                                                        /* 0x18C2C881 sar edi,16 */
     if (edi <= eax)
-        goto L18C2C8D9;                                                     /* 0x18C2C886 jle */
+        goto columnFlag;                                                     /* 0x18C2C886 jle */
     eax = (int32_t)S[0x8C / 4];
     if (eax != -1)
-        goto L18C2C8D0;                                                     /* 0x18C2C892 jne */
+        goto checkDirtyEnd;                                                     /* 0x18C2C892 jne */
     if (ebx < 0)
-        goto L18C2C8C3;                                                     /* 0x18C2C896 jl */
+        goto rowOutsideMap;                                                     /* 0x18C2C896 jl */
     if (ebx >= LayerMapSize())
-        goto L18C2C8C3;                                                     /* 0x18C2C89E jge */
+        goto rowOutsideMap;                                                     /* 0x18C2C89E jge */
     {
         /* 0x18C2C8A0..0x18C2C8BA: the same table step as at 0x18C2C826, stored to [esp+0x8C] */
         int64_t p = (int64_t)0x66666667 * (int64_t)CameraViewState::RowMaxHeight(ebx);
@@ -233,36 +233,36 @@ L18C2C86B:
         edx = hi + ebx;
         S[0x8C / 4] = (uint32_t)edx;
     }
-    goto L18C2C8D9;                                                         /* 0x18C2C8C1 jmp */
+    goto columnFlag;                                                         /* 0x18C2C8C1 jmp */
 
-L18C2C8C3:
+rowOutsideMap:
     /* 0x18C2C8C3..0x18C2C8CE: no table step, the value is zero */
     S[0x8C / 4] = 0;
-    goto L18C2C8D4;
+    goto clearColumnFlag;
 
-L18C2C8D0:
+checkDirtyEnd:
     /* 0x18C2C8D0..0x18C2C8D2: the column is not past the value in [esp+0x8C] */
     if (ebx <= eax)
-        goto L18C2C8D9;                                                     /* 0x18C2C8D2 jle */
+        goto columnFlag;                                                     /* 0x18C2C8D2 jle */
 
-L18C2C8D4:
+clearColumnFlag:
     B[0x13] = 0;                                                            /* 0x18C2C8D4 */
 
-L18C2C8D9:
+columnFlag:
     /* 0x18C2C8D9..0x18C2C8FD: the column flag from bit 0 of ebx; cl is the row-flag that the rest of the body reads */
     if ((ebx & 1) == 0)
-        goto L18C2C8EF;                                                     /* 0x18C2C8DC je */
+        goto evenRow;                                                     /* 0x18C2C8DC je */
     S[0x4C / 4] = (uint32_t)ebp;
     cl = 1;
-    goto L18C2C8F5;
+    goto setOddColumn;
 
-L18C2C8EF:
+evenRow:
     ecx = (int32_t)S[0xD4 / 4];
     ebp = ebp + ecx;
     cl = 0;
     S[0x4C / 4] = (uint32_t)ebp;
 
-L18C2C8F5:
+setOddColumn:
     /* 0x18C2C8F5..0x18C2C901: the flag at 0x18CA11F1 is cl, inverted when ebx is negative */
     if (ebx >= 0) {
         OddColumn() = cl;
@@ -383,7 +383,7 @@ L18C2C8F5:
     B[0x13] = al;
     CornerPhase() = ebp;                   /* 0x18C2CAEF, before the branch below */
     if (dl == 0 || al == 0)
-        goto L18C2CBD7;                                    /* 0x18C2CAF5 / 0x18C2CAFB */
+        goto leftCornerOutside;                                    /* 0x18C2CAF5 / 0x18C2CAFB */
 
     /* 0x18C2CB03..0x18C2CBD5: the corner; its diffuse colour stays in ebx until the vertex writes */
     {
@@ -395,9 +395,9 @@ L18C2C8F5:
         B[0xBC] = c.flagged;
         ebx = (int32_t)c.diffuse;
     }
-    goto L18C2CC06;
+    goto leftCornerDone;
 
-L18C2CBD7:
+leftCornerOutside:
     /* 0x18C2CBD7..0x18C2CBFE: the corner outside the map */
     {
         const CornerSample c = CornerSample::Outside();
@@ -409,7 +409,7 @@ L18C2CBD7:
         ebx = (int32_t)c.diffuse;
     }
 
-L18C2CC06:
+leftCornerDone:
     /* 0x18C2CC06..0x18C2CC22: the last column sets the flag 0x18CA11F8 to 15 */
     edx = (int32_t)ColumnCount() - 1;
     eax = (int32_t)S[0xB8 / 4];

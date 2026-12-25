@@ -63,20 +63,20 @@ BodyBlock Body::BeginColumn(BodyBlock entry)
     if (entry == BodyBlock::Start || entry == BodyBlock::StartDirect3D)
         edi = (int32_t)S[0x38 / 4];   /* 0x18C234EA: the y offset of the frame seeds the loop of a new draw */
     if (entry == BodyBlock::DirtyRectTest)
-        goto L18C235D7;
+        goto dirtyRectTest;
     if (entry == BodyBlock::ColumnSetup)
-        goto L18C23590;
+        goto columnSetup;
     if (entry == BodyBlock::StartDirect3D)
-        goto L18C23620;
+        goto startDirect3D;
     if (entry == BodyBlock::ColumnFlag)
-        goto L18C23765;
+        goto columnFlag;
 
     /* 0x18C23568..0x18C2358D: the grid setter gets (mode, clip width + 1, clip height + 1, flags) */
     Grid::Set(S[0xF0 / 4], (int32_t)RenderConfig().width + 1,
                             (int32_t)RenderConfig().height + 1, S[0xFC / 4]);
-    goto L18C23590;
+    goto columnSetup;
 
-L18C23620:
+startDirect3D:
     {
         /* 0x18C23620..0x18C2366A: the Direct3D entry. BeginScene is called on the object at device +0x14 (stdcall, this
          * only); the counter at device +0x708 must be zero, otherwise it is traced and the draw fails (0x18C23670).
@@ -94,12 +94,12 @@ L18C23620:
             ReportError(hr, "BeginLandscapeScene");          /* 0x18C2364E */
         *counter = *counter + 1;                                            /* 0x18C23656 */
         if (hr == 0)
-            goto L18C23590;
+            goto columnSetup;
         ReportError(hr, "BeginLandscapeScene");              /* 0x18C23665 .. 0x18C23558 */
         return Finish(st, false);
     }
 
-L18C23590:
+columnSetup:
     /* 0x18C23590..0x18C235D1: the view origin, the row bias and the argument compared with the column limit */
     ebp = MapViewGeometry::LeftGuiBorderWidth();
     edx = MapViewGeometry::ScrollFracX();
@@ -117,7 +117,7 @@ L18C23590:
     if (ebx >= eax)
         return HANDOFF(BodyBlock::Finish); /* 0x18C235D1 jge: the column is past the last one */
 
-L18C235D7:
+dirtyRectTest:
     /* 0x18C235D7..0x18C235E3: the first dirty-rectangle test; edi is the loop's running y offset (it is not reloaded here) */
     eax = (int32_t)S[0x54 / 4];
     B[0x13] = 1;                                           /* 0x18C235DB */
@@ -126,32 +126,32 @@ L18C235D7:
 
     /* 0x18C235E9..0x18C23610: the second test, only when the flag at [esp+0x2F] is set */
     if (B[0x2F] == 0)
-        goto L18C236EF;
+        goto loadDirtyFlag;
     eax = (int32_t)S[0x58 / 4];
     if (eax != 0)
-        goto L18C2368C;
+        goto checkBottomRow;
     ecx = (int32_t)S[0x50 / 4] + edi;
     ecx = ecx >> 16;
     if (ecx >= (int32_t)S[0x60 / 4])
-        goto L18C2368C;
+        goto checkBottomRow;
     edi = edi + (int32_t)S[0xA0 / 4];
     S[0x38 / 4] = (uint32_t)edi;
     return HANDOFF(BodyBlock::NextRow);                     /* 0x18C2361B jmp: the row epilogue (EmitSecondTriangle) */
 
-L18C2368C:
+checkBottomRow:
     /* 0x18C2368C..0x18C236EF: the rows of the clip, the column limit and the first table lookup of ebx */
     ecx = (int32_t)S[0x60 / 4];
     if (ecx != (int32_t)RenderConfig().height)
-        goto L18C236F3;
+        goto testDirtyFlag;
     edx = (int32_t)S[0x50 / 4];
     ecx = edx + edx;
     edx = edi - ecx;
     edx = edx >> 16;
     if (edx <= eax)
-        goto L18C236F3;
+        goto testDirtyFlag;
     edx = (int32_t)S[0x78 / 4];
     if (edx != -1)
-        goto L18C236E7;
+        goto checkLastRow;
     if (ebx < 0)
         return HANDOFF(BodyBlock::Finish);                 /* 0x18C236B5 jl */
     if (ebx >= (int32_t)LayerMapSize())
@@ -165,40 +165,40 @@ L18C2368C:
         edx = hi + ebx;
         S[0x78 / 4] = (uint32_t)edx;
     }
-    goto L18C236EF;
+    goto loadDirtyFlag;
 
-L18C236E7:
+checkLastRow:
     if (ebx > edx)
         return HANDOFF(BodyBlock::Finish);                 /* 0x18C236E9 jg */
 
-L18C236EF:
+loadDirtyFlag:
     eax = (int32_t)S[0x58 / 4];
 
-L18C236F3:
+testDirtyFlag:
     if (eax != 0)
-        goto L18C23706;
+        goto checkBottomRowFlag;
     ecx = (int32_t)S[0x50 / 4] + edi;
     ecx = ecx >> 16;
     if (ecx < (int32_t)S[0x60 / 4])
-        goto L18C23760;
+        goto clearColumnFlag;
 
-L18C23706:
+checkBottomRowFlag:
     ecx = (int32_t)RenderConfig().height;
     if ((int32_t)S[0x60 / 4] != ecx)
-        goto L18C23765;
+        goto columnFlag;
     ecx = (int32_t)S[0x50 / 4];
     ecx = ecx + ecx;
     edi = edi - ecx;
     edi = edi >> 16;
     if (edi <= eax)
-        goto L18C23765;
+        goto columnFlag;
     edx = (int32_t)S[0x78 / 4];
     if (edx != -1)
-        goto L18C2375C;
+        goto checkDirtyEnd;
     if (ebx < 0)
-        goto L18C23752;
+        goto rowOutsideMap;
     if (ebx >= (int32_t)LayerMapSize())
-        goto L18C23752;
+        goto rowOutsideMap;
     {
         int64_t p = (int64_t)0x66666667 * (int64_t)RowMaxHeights::Table()[ebx];
         int32_t hi = (int32_t)(p >> 32);
@@ -207,34 +207,34 @@ L18C23706:
         edx = hi + ebx;
         S[0x78 / 4] = (uint32_t)edx;
     }
-    goto L18C23765;
+    goto columnFlag;
 
-L18C23752:
+rowOutsideMap:
     S[0x78 / 4] = 0;
-    goto L18C23760;
+    goto clearColumnFlag;
 
-L18C2375C:
+checkDirtyEnd:
     if (ebx <= edx)
-        goto L18C23765;
+        goto columnFlag;
 
-L18C23760:
+clearColumnFlag:
     B[0x13] = 0;
 
-L18C23765:
+columnFlag:
     /* 0x18C23765..0x18C23789: the column flag from bit 0 of ebx; cl is the row-flag that the rest of the body reads */
     if ((ebx & 1) == 0)
-        goto L18C23772;
+        goto evenRow;
     S[0x48 / 4] = (uint32_t)ebp;
     cl = 1;
-    goto L18C23781;
+    goto setOddColumn;
 
-L18C23772:
+evenRow:
     ecx = (int32_t)S[0xDC / 4];
     ebp = ebp + ecx;
     cl = 0;
     S[0x48 / 4] = (uint32_t)ebp;
 
-L18C23781:
+setOddColumn:
     /* 0x18C23781..0x18C2378D: the flag at 0x18CA11F1 is cl, inverted when ebx is negative */
     if (ebx >= 0) {
         OddColumn() = cl;
@@ -359,7 +359,7 @@ L18C23781:
     B[0x13] = al;
     CornerPhase() = ebp;                   /* 0x18C2398A, before the branch below */
     if (dl == 0 || al == 0)
-        goto L18C23A72;                                    /* 0x18C23990 / 0x18C23996 */
+        goto leftCornerOutside;                                    /* 0x18C23990 / 0x18C23996 */
 
     /* 0x18C2399E..0x18C23A70: the corner; its diffuse colour stays in ebx until the vertex writes */
     {
@@ -371,9 +371,9 @@ L18C23781:
         B[0xC4] = c.flagged;
         ebx = (int32_t)c.diffuse;
     }
-    goto L18C23AA1;
+    goto leftCornerDone;
 
-L18C23A72:
+leftCornerOutside:
     /* 0x18C23A72..0x18C23A99: the corner outside the map */
     {
         const CornerSample c = CornerSample::Outside();
@@ -385,7 +385,7 @@ L18C23A72:
         ebx = (int32_t)c.diffuse;
     }
 
-L18C23AA1:
+leftCornerDone:
     /* 0x18C23AA1..0x18C23ABD: the last column sets the flag 0x18CA11F8 to 15 */
     edx = (int32_t)ColumnCount() - 1;
     eax = (int32_t)S[0xB8 / 4];

@@ -60,59 +60,59 @@ DeltaBlock DeltaBody::Prologue(DeltaBlock addr)
     auto Finish = [&](bool result) -> DeltaBlock { state_.result = result; Store(); return DeltaBlock::Done; };
 
     switch (addr) {
-    case DeltaBlock::RowLoop: goto L18C25838;
+    case DeltaBlock::RowLoop: goto rowLoop;
     default: break;   /* 0x18C25610: the entry */
     }
 
     /* 0x18C25610..0x18C2562B: the map size of the landscape (0x18C39080) is compared with 2000; the draw flag is set */
     eax = DeltaRows::Min();
     DrawOk() = 1;                                          /* 0x18C25620: mov byte [0x18c3a504],1 */
-    if (eax != 0x7d0) goto L18C2563A;                      /* 0x18C2562B: jne */
+    if (eax != 0x7d0) goto readMapSize;                      /* 0x18C2562B: jne */
     return Finish(true);                                   /* 0x18C25630: mov al,1; ret */
 
-L18C2563A:
+readMapSize:
     /* 0x18C2563A..0x18C2563F: the layer's map size is copied to MapStride */
     eax = LayerMapSize();
     MapStride() = eax;
     /* 0x18C25644..0x18C2564B: the cell array pointer, kept in [esp+0xC0] */
     eax = (int32_t)LayerCells();
     S[0xC0 / 4] = (uint32_t)eax;
-    if (eax != 0) goto L18C25661;                          /* 0x18C25652: jne */
+    if (eax != 0) goto chooseColumnOffset;                          /* 0x18C25652: jne */
     return Finish(true);                                   /* 0x18C25654: mov al,1; ret */
 
-L18C25661:
+chooseColumnOffset:
     /* 0x18C25661..0x18C25674: the mode byte (bit 2 picks 1/512, else 1/256 as float, or 0 when the software path clears
      * it below) */
     eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
     landscape::ColumnOffsetBits() = 0x3B000000u;          /* 0x18C25666 */
-    if (((uint8_t)eax & 4) != 0) goto L18C2567E;           /* 0x18C25672: test al,4; jg */
+    if (((uint8_t)eax & 4) != 0) goto checkSoftware;           /* 0x18C25672: test al,4; jg */
     landscape::ColumnOffsetBits() = 0x3B800000u;          /* 0x18C25674 */
 
-L18C2567E:
+checkSoftware:
     /* 0x18C2567E..0x18C25680: bit 0 picks the Direct3D path */
-    if (((uint8_t)eax & 1) != 0) goto L18C256B1;           /* test al,1; jg */
+    if (((uint8_t)eax & 1) != 0) goto checkHardwareDevice;           /* test al,1; jg */
 
     /* 0x18C25682..0x18C256A0: the software path: the device object (0x18C664F4), its initFlag at +0x6F4 */
     esi = GfxDevice::CurrentWord();
     landscape::ColumnOffsetBits() = 0;                    /* 0x18C25688 */
-    if (esi == 0) goto L18C257DD;                          /* 0x18C25694: je */
+    if (esi == 0) goto fail;                          /* 0x18C25694: je */
     eax = SetLow8(eax, TileByte(esi, 0x6f4));              /* mov al,[esi+0x6f4] */
-    if ((uint8_t)eax != 0) goto L18C256E5;                 /* test al,al; jne */
+    if ((uint8_t)eax != 0) goto readViewport;                 /* test al,al; jne */
     return Finish(false);                                  /* 0x18C256A6..0x18C256B0: xor al,al; ret */
 
-L18C256B1:
+checkHardwareDevice:
     /* 0x18C256B1..0x18C256D9: the Direct3D path: the device's surface (+0x38) and its flag at +0x6F5 */
     eax = GfxDevice::CurrentWord();
-    if (eax == 0) goto L18C257DD;                          /* 0x18C256B8: je */
+    if (eax == 0) goto fail;                          /* 0x18C256B8: je */
     ecx = SetLow8(ecx, TileByte(eax, 0x6f5));              /* mov cl,[eax+0x6f5] */
-    if ((uint8_t)ecx == 0) goto L18C257DD;                 /* test cl,cl; je */
+    if ((uint8_t)ecx == 0) goto fail;                 /* test cl,cl; je */
     ecx = LoadWord(eax, 0x38);                             /* mov ecx,[eax+0x38] */
     edx = LoadWord(ecx, 0);                                /* mov edx,[ecx] */
     eax = (int32_t)((ThisRetFn)((void **)AddrPtr(edx))[8 / 4])(AddrPtr(ecx));   /* call [edx+8] */
-    if ((uint32_t)eax == 0x887601C2u) goto L18C257DD;      /* cmp eax,0x887601c2; je */
+    if ((uint32_t)eax == 0x887601C2u) goto fail;      /* cmp eax,0x887601c2; je */
     esi = GfxDevice::CurrentWord();                   /* 0x18C256DF */
 
-L18C256E5:
+readViewport:
     /* 0x18C256E5..0x18C256F3: the first dword of the device is the vertex end; the view values */
     eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
     ebp = MapViewGeometry::LeftGuiBorderWidth();
@@ -142,8 +142,8 @@ L18C256E5:
     eax = MapStride();                                     /* mov eax,[0x18ca07f8] */
     S[0xB8 / 4] = (uint32_t)ebp;                           /* mov [esp+0xb8],ebp */
     edx = Add32(ebp, 3);                                   /* lea edx,[ebp+3] */
-    if (edx >= eax) goto L18C25774;                        /* cmp edx,eax; jge */
-    if (ebp <= 0) goto L18C25774;                          /* test ebp,ebp; jle */
+    if (edx >= eax) goto computeScroll;                        /* cmp edx,eax; jge */
+    if (ebp <= 0) goto computeScroll;                          /* test ebp,ebp; jle */
 
     /* 0x18C25753..0x18C2576D: the row end is pulled back by a fifth of a table byte (imul by 0x66666667) */
     ecx = (int32_t)TileByte(ebp, (GFX_ADDR(S4R_rowMaxHeights) + 0x3));              /* mov cl,[ebp+0x18c76793] (ecx zero-extended) */
@@ -154,7 +154,7 @@ L18C256E5:
     ebp = Add32(ebp, edx);                                 /* add ebp,edx */
     S[0xB8 / 4] = (uint32_t)ebp;                           /* mov [esp+0xb8],ebp */
 
-L18C25774:
+computeScroll:
     /* 0x18C25774..0x18C2578B: the column origin (-((0x18C39020 << 16) + ebx)) and the first column extent */
     eax = MapViewGeometry::ScrollFracY();
     eax = Shl32(eax, 16);                                  /* shl eax,0x10 */
@@ -177,7 +177,7 @@ L18C25774:
 
     /* 0x18C257A2..0x18C257A9: bit 0 of the mode byte picks the Direct3D path at 0x18C25852 */
     eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
-    if (((uint8_t)eax & 1) != 0) goto L18C25852;           /* test al,1; jg */
+    if (((uint8_t)eax & 1) != 0) goto beginScene;           /* test al,1; jg */
 
     /* 0x18C257AF..0x18C257CB: the software path: Lock on the landscape surface (+0x38, slot 7 at +0x1C), this = esi,
      * arguments [esp+0xC8] (pushed last, the first argument), [esp+0xC4] and 1 */
@@ -187,14 +187,14 @@ L18C25774:
         void *arg2 = &S[0xC4 / 4];                         /* lea eax,[esp+0xc4] before the pushes */
         eax = (int32_t)((LockFn)((void **)AddrPtr(LoadWord(esi, 0)))[0x1C / 4])(AddrPtr(esi), arg1, arg2, 1u);
     }
-    if (eax == 0) goto L18C257EA;                          /* test eax,eax; je */
+    if (eax == 0) goto setGrid;                          /* test eax,eax; je */
     ReportError((uint32_t)eax, "LockLandscapeSurfaceForSoftwareRendering");   /* LockLandscapeSurfaceForSoftwareRendering */
 
-L18C257DD:
+fail:
     /* 0x18C257DD..0x18C257E9: the draw returns false */
     return Finish(false);
 
-L18C257EA:
+setGrid:
     /* 0x18C257EA..0x18C2580E: the grid setter (cdecl, four arguments): [esp+0xC4] (mode), 0x18C38FD8 + 1, 0x18C38FDC + 1
      * and [esp+0xC8] (the last argument, pushed first) */
     eax = MapViewGeometry::RenderHeight();
@@ -205,7 +205,7 @@ L18C257EA:
     Grid::Set((uint32_t)S[0xC4 / 4], ecx, eax, (uint32_t)S[0xC8 / 4]);
     edx = (int32_t)S[0xC4 / 4];                            /* mov edx,[esp+0xc4] (the last push's read) */
 
-L18C25811:
+startRows:
     /* 0x18C25811..0x18C2582B: the loop head; the row is ebx, [esp+0x80] keeps it */
     ebx = (int32_t)S[0xE4 / 4];                            /* mov ebx,[esp+0xe4] */
     S[0x80 / 4] = (uint32_t)ebx;                           /* mov [esp+0x80],ebx */
@@ -214,7 +214,7 @@ L18C25811:
     eax = MapViewGeometry::LeftGuiBorderWidth();
     esi = VertexEndSigned();
 
-L18C25838:
+rowLoop:
     /* 0x18C25838..0x18C25843: the row end is the map size (0x18C39080) minus two */
     edx = DeltaRows::Min();
     edx = Add32(edx, -2);
@@ -225,32 +225,32 @@ L18C25838:
     S[0x3C / 4] = (uint32_t)Add32((int32_t)S[0x3C / 4], edx);   /* add dword [esp+0x3c],edx */
     return Exit(DeltaBlock::NextRow);                              /* jmp 0x18C27637 */
 
-L18C25852:
+beginScene:
     /* 0x18C25852..0x18C25866: the Direct3D path: the lock counter of the landscape scene (device +0x708) */
     eax = Add32(esi, 0x708);                               /* lea eax,[esi+0x708] */
     ebx = -1;                                              /* or ebx,0xffffffff */
     S[0x98 / 4] = (uint32_t)eax;                           /* mov [esp+0x98],eax */
     eax = LoadWord(eax, 0);                                /* mov eax,[eax] */
-    if (eax != 0) goto L18C258A4;                          /* test eax,eax; jne */
+    if (eax != 0) goto lockCountError;                          /* test eax,eax; jne */
 
     /* 0x18C25868..0x18C25873: BeginScene of the scene object (+0x14), stdcall with this pushed */
     esi = LoadWord(esi, 0x14);                             /* mov esi,[esi+0x14] */
     eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
     ebx = (int32_t)((StdThisFn)((void **)AddrPtr(eax))[0x14 / 4])(AddrPtr(esi));   /* push esi; call [eax+0x14] */
-    if (ebx == 0) goto L18C25885;                          /* test ebx,ebx; je */
+    if (ebx == 0) goto sceneLocked;                          /* test ebx,ebx; je */
     ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* BeginLandscapeScene */
 
-L18C25885:
+sceneLocked:
     /* 0x18C25885..0x18C25893: the lock counter is incremented; a failed BeginScene (ebx != 0) is an error */
     eax = (int32_t)S[0x98 / 4];                            /* mov eax,[esp+0x98] */
     ecx = LoadWord(eax, 0);                                /* mov ecx,[eax] */
     ecx = Add32(ecx, 1);                                   /* inc ecx */
     StoreWord(eax, 0, ecx);                                /* mov [eax],ecx */
-    if (ebx == 0) goto L18C25811;                          /* je 0x18C25811 */
+    if (ebx == 0) goto startRows;                          /* je 0x18C25811 */
     ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* 0x18C2589F: jmp 0x18C257D5 */
     return Finish(false);                                  /* 0x18C257DD */
 
-L18C258A4:
+lockCountError:
     /* 0x18C258A4..0x18C258BB: the lock counter was not 0: the warning of BB_Support (level 0, the counter as argument),
      * then the error with ebx (-1) */
     engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", (uint32_t)eax);

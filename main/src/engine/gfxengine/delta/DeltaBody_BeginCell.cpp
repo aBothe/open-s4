@@ -75,21 +75,21 @@ DeltaBlock DeltaBody::BeginCell(DeltaBlock addr)
 
     /* the entries of this range: only the start is jumped to from outside (Prologue, 0x18C25843) */
     switch (addr) {
-    case DeltaBlock::BeginCell: goto L18C258C0;
+    case DeltaBlock::BeginCell: goto beginCell;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as not drawn */
         st.result = false;
         return DeltaBlock::Done;
     }
 
-L18C258C0:
+beginCell:
     /* 0x18C258C0..0x18C258CB: the row limit [0x18C39084] + 2; a row past it leaves the range for 0x18C2764F */
     edx = Add32(DeltaRows::Max(), 2);
     if (ebx > edx)
         LEAVE(DeltaBlock::Finish);
     /* 0x18C258D1..0x18C258D4: bit 0 of the row picks the path */
     if ((ebx & 1) == 0)
-        goto L18C258E8;
+        goto evenRow;
 
     /* 0x18C258D6..0x18C258E6: an odd row: [esp+0x60] = ((eax - (edi >> 16)) - ecx) << 16; cl = 1 */
     edi = edi >> 16;
@@ -98,9 +98,9 @@ L18C258C0:
     ecx = SetLow8(ecx, 1);
     eax = Shl32(eax, 16);
     S[0x60 / 4] = (uint32_t)eax;
-    goto L18C25901;
+    goto setOddColumn;
 
-L18C258E8:
+evenRow:
     /* 0x18C258E8..0x18C258FB: an even row: [esp+0x60] = (((eax - (edi >> 16)) - ecx) << 16) + [esp+0xBC]; cl = 0 */
     edi = edi >> 16;
     eax = Sub32(eax, edi);
@@ -111,7 +111,7 @@ L18C258E8:
     ecx = SetLow8(ecx, 0);
     S[0x60 / 4] = (uint32_t)eax;
 
-L18C25901:
+setOddColumn:
     /* 0x18C25901..0x18C25915: the column parity [0x18CA11F1] = cl; for a negative row it is inverted */
     landscape::OddColumn() = Lo(ecx);
     if (ebx < 0) {
@@ -169,7 +169,7 @@ L18C25901:
     f = ChopToFloat(f + (double)ColumnOffset());
     ColumnTempA() = (float)f;
     if (Lo(ecx) == 0)
-        goto L18C259EE;
+        goto columnOffsetFromStep;
 
     /* 0x18C259C6..0x18C259EC: m2 = ([esp+0x40] - edi) mod 8 into [esp+0x34]; st0 = m2 * 0x18C3396C + 0x18C33970 */
     eax = Sub32((int32_t)S[0x40 / 4], edi);
@@ -177,16 +177,16 @@ L18C25901:
     S[0x34 / 4] = (uint32_t)eax;
     f = ChopToFloat((double)eax * (double)ColumnStep());
     f = ChopToFloat(f + (double)ColumnBase());
-    goto L18C25A0F;
+    goto wrapColumnOffset;
 
-L18C259EE:
+columnOffsetFromStep:
     /* 0x18C259EE..0x18C25A09: the same m2 without the add; ecx is the m2 of this path */
     ecx = Sub32((int32_t)S[0x40 / 4], edi);
     ecx = Mod8Fixup(ecx);
     S[0x34 / 4] = (uint32_t)ecx;
     f = ChopToFloat((double)ecx * (double)ColumnStep());
 
-L18C25A0F:
+wrapColumnOffset:
     /* 0x18C25A0F..0x18C25A30: st0 < 0x18C33978 adds 0x18C3397C; then the add of 0x18C3A514; stored to 0x18C76788 */
     if (f < (double)ColumnThreshold())
         f = ChopToFloat(f + (double)ColumnScale());
@@ -213,9 +213,9 @@ L18C25A0F:
     B[0x12] = Lo(ecx);
     CornerPhase() = eax;
     if (Lo(edx) == 0)
-        goto L18C25B96;
+        goto topCornerOutside;
     if (Lo(ecx) == 0)
-        goto L18C25B96;
+        goto topCornerOutside;
 
     /* 0x18C25A91..0x18C25A9F: the first corner of the cell [ebp]: bl = its variation byte; ecx = its light byte */
     ebx = SetLow8(ebx, TileByte(ebp, 3));
@@ -270,11 +270,11 @@ L18C25A0F:
     edx = SetLow8(edx, (uint8_t)((Lo(edx) & 0x40) != 0 ? 1 : 0));   /* test dl,0x40; seta dl */
     B[0x90] = Lo(edx);
     if (eax == 0x1C)
-        goto L18C25B4C;
+        goto adjustTopTile1C;
     if (eax != 0x1D)
-        goto L18C25B7E;
+        goto clearTopCornerBit;
 
-L18C25B4C:
+adjustTopTile1C:
     /* 0x18C25B4C..0x18C25B76: Dirt and DirtStony are drawn as Grass where the table by level and variation says so */
     eax = (int32_t)TileByte(ebp, 3);                    /* xor eax,eax; mov al,[ebp+3] */
     edx = eax;                                          /* mov edx,eax */
@@ -287,10 +287,10 @@ L18C25B4C:
     ecx = (int32_t)CellFlagTable::EntryWord((uint32_t)eax * 8u);
     ecx = ecx & 0xff;
     if ((int32_t)ecx > 0x3B)
-        goto L18C25B7E;
+        goto clearTopCornerBit;
     S[0x30 / 4] = 0x10;
 
-L18C25B7E:
+clearTopCornerBit:
     /* 0x18C25B7E..0x18C25B94: cl = [esp+0x12]; bit 6 of byte 3 of the cell is cleared (the dirty bit); esi = VertexEnd */
     eax = SetLow8(eax, TileByte(ebp, 3));               /* mov al,[ebp+3] */
     ecx = SetLow8(ecx, B[0x12]);                        /* mov cl,[esp+0x12] */
@@ -298,9 +298,9 @@ L18C25B7E:
     SetTileByte(ebp, 3, Lo(eax));                       /* mov [ebp+3],al */
     esi = (int32_t)landscape::VertexEnd();                         /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                         /* mov edi,[esp+0x30] */
-    goto L18C25BC8;
+    goto checkLastColumn;
 
-L18C25B96:
+topCornerOutside:
     /* 0x18C25B96..0x18C25BC6: the first corner outside the map: the colours of 0x18C76B9C / 0x18C76BDC, kind 7 */
     ebx = landscape::SampleA();
     edx = landscape::SampleB();
@@ -312,24 +312,24 @@ L18C25B96:
     B[0x27] = 0;
     B[0x90] = 0;
 
-L18C25BC8:
+checkLastColumn:
     /* 0x18C25BC8..0x18C25BD9: the row's last column ([esp+0x80] == [0x18C3A510] - 1) sets [0x18CA11F8] to 15 */
     eax = ColumnCount();
     edx = (int32_t)S[0x80 / 4];
     eax = Sub32(eax, 1);
     if (edx != eax)
-        goto L18C25BE3;
+        goto sampleBottomCorner;
     CornerPhase() = 0xF;
 
-L18C25BE3:
+sampleBottomCorner:
     /* 0x18C25BE3..0x18C25BFB: eax = ebp + stride * 4 (the cell below); the second corner needs cl and [esp+0x11] */
     edx = landscape::MapStride();
     eax = Add32(ebp, Shl32(edx, 2));                    /* lea eax,[ebp+edx*4] */
     if (Lo(ecx) == 0)
-        goto L18C25D07;
+        goto bottomCornerOutside;
     ecx = SetLow8(ecx, B[0x11]);                        /* mov cl,[esp+0x11] */
     if (Lo(ecx) == 0)
-        goto L18C25D07;
+        goto bottomCornerOutside;
 
     /* 0x18C25C01..0x18C25C2F: the second corner (the cell [eax]): the height, the light and the row term */
     ecx = (int32_t)TileByte(eax, 0);                    /* xor ecx,ecx; mov cl,[eax] */
@@ -384,11 +384,11 @@ L18C25BE3:
     ecx = SetLow8(ecx, (uint8_t)((Lo(ecx) & 0x40) != 0 ? 1 : 0));  /* test cl,0x40; seta cl */
     B[0x9C] = Lo(ecx);                                  /* mov [esp+0x9c],cl */
     if (esi == 0x1C)
-        goto L18C25CC0;
+        goto adjustBottomTile1C;
     if (esi != 0x1D)
-        goto L18C25CF2;
+        goto clearBottomCornerBit;
 
-L18C25CC0:
+adjustBottomTile1C:
     /* 0x18C25CC0..0x18C25CEA: the dirt test of the second corner (index by level and variation) */
     ecx = 0;                                            /* xor ecx,ecx */
     ecx = (int32_t)TileByte(eax, 3);                    /* mov cl,[eax+3] */
@@ -402,10 +402,10 @@ L18C25CC0:
     ecx = (int32_t)CellFlagTable::EntryWord((uint32_t)edx * 8u);
     ecx = ecx & 0xff;
     if ((int32_t)ecx > 0x3B)
-        goto L18C25CF2;
+        goto clearBottomCornerBit;
     S[0x58 / 4] = 0x10;
 
-L18C25CF2:
+clearBottomCornerBit:
     /* 0x18C25CF2..0x18C25D05: bit 6 of byte 3 of the second cell is cleared; esi = VertexEnd; edi = the first kind */
     ecx = SetLow8(ecx, TileByte(eax, 3));               /* mov cl,[eax+3] */
     ecx = SetLow8(ecx, Lo(ecx) & 0xBF);                 /* and cl,0xbf */
@@ -414,7 +414,7 @@ L18C25CF2:
     edi = (int32_t)S[0x30 / 4];                         /* mov edi,[esp+0x30] */
     LEAVE(DeltaBlock::SelectFirstTexture);
 
-L18C25D07:
+bottomCornerOutside:
     /* 0x18C25D07..0x18C25D2F: the second corner outside the map: 0x18C76B9C / 0x18C76BDC; its flags are 0 */
     edx = landscape::SampleA();
     ecx = landscape::SampleB();

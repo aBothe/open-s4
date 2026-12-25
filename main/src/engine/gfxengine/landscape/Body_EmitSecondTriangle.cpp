@@ -98,17 +98,17 @@ BodyBlock Body::EmitSecondTriangle(BodyBlock addr)
 
     /* the entry: the dispatcher calls this with the address of a label of the range */
     switch (addr) {
-    case BodyBlock::EmitSecondTriangle: goto L18C24C21;
-    case BodyBlock::SecondTriangleLoaded: goto L18C24C2B;
-    case BodyBlock::SecondTriangleCheckSlot: goto L18C24C91;
-    case BodyBlock::SecondTriangleNewSlot: goto L18C24D39;
-    case BodyBlock::SecondTriangleNewSlotLoaded: goto L18C24D43;
-    case BodyBlock::Tail: goto L18C24FEA;
-    case BodyBlock::TailLoaded: goto L18C24FEE;
-    case BodyBlock::FlushCheck: goto L18C25300;
-    case BodyBlock::ColumnTail: goto L18C2549A;
-    case BodyBlock::NextRow: goto L18C254BF;
-    case BodyBlock::Finish: goto L18C254D6;
+    case BodyBlock::EmitSecondTriangle: goto emitSecondTriangle;
+    case BodyBlock::SecondTriangleLoaded: goto loaded;
+    case BodyBlock::SecondTriangleCheckSlot: goto checkCachedTile;
+    case BodyBlock::SecondTriangleNewSlot: goto newSlot;
+    case BodyBlock::SecondTriangleNewSlotLoaded: goto newSlotLoaded;
+    case BodyBlock::Tail: goto tail;
+    case BodyBlock::TailLoaded: goto tailLoaded;
+    case BodyBlock::FlushCheck: goto flushCheck;
+    case BodyBlock::ColumnTail: goto columnTail;
+    case BodyBlock::NextRow: goto nextRow;
+    case BodyBlock::Finish: goto finish;
     default:
         /* not a label of this range: nothing to run; the draw is reported as failed */
         st.result = false;
@@ -116,12 +116,12 @@ BodyBlock Body::EmitSecondTriangle(BodyBlock addr)
     }
 
 /* ---- 0x18C24C21..0x18C24C5E: the first tile test of the row ---- */
-L18C24C21:
+emitSecondTriangle:
     esi = (int32_t)VertexEnd();
     S[0x24 / 4] = (uint32_t)ecx;                           /* mov [esp+0x24],ecx */
 
 /* 0x18C24C2B: the same block entered from C2 at 0x18C24ADB (je after the test of [0x18CA11F0]); esi and the stack copy of ecx are set by C2 */
-L18C24C2B:
+loaded:
     edx = 0;
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* the GfxDevice object */
     edx = TileByte(eax, 2);                                /* mov dl,[eax+2] (edx zeroed first) */
@@ -130,53 +130,53 @@ L18C24C2B:
     edx = (int32_t)TextureSlotBiasBits();
     ebp = Add32(ebp, edx);
     if (ebp == eax)
-        goto L18C24F7A;                                    /* 0x18C24C47 je */
+        goto writeTextureCoords;                                    /* 0x18C24C47 je */
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C24C4D..0x18C24F71 */
     esi = (int32_t)VertexEnd();
     ecx = (int32_t)S[0x24 / 4];
-    goto L18C24F7A;
+    goto writeTextureCoords;
 
-L18C24C91:
+checkCachedTile:
     if ((uint32_t)edx != S[0x3C / 4])                      /* cmp edx,[esp+0x3c]; jne */
-        goto L18C24CE8;
+        goto findTexture;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);                /* and ebp,0xff */
     {
         const TextureEntry t = TextureEntry::Find(edx, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    goto L18C24C21;                                        /* 0x18C24CE3 jmp */
+    goto emitSecondTriangle;                                        /* 0x18C24CE3 jmp */
 
 /* ---- 0x18C24CE8: the table lookup when edx differs from the row limit ---- */
-L18C24CE8:
+findTexture:
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
         const TextureEntry t = TextureEntry::Find(ecx, edx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    goto L18C24C21;                                        /* 0x18C24D34 jmp */
+    goto emitSecondTriangle;                                        /* 0x18C24D34 jmp */
 
 /* ---- 0x18C24D39: the entry of the path with the flag at [0x18C38FCC] ---- */
-L18C24D39:
+newSlot:
     esi = (int32_t)VertexEnd();
     ecx = S[0x24 / 4];                                     /* mov ecx,[esp+0x24] */
 
 /* 0x18C24D43: the same block entered from C2 at 0x18C24AE1 (esi and ecx are set by C2) */
-L18C24D43:
+newSlotLoaded:
     eax = (int32_t)TextureSlotBiasBits();
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureFlagByte() = 0;                     /* mov byte [0x18ca11f0],0 */
     ebp = Add32(eax, 5);                                   /* lea ebp,[eax+5] */
     eax = (int32_t)TextureSlotBits();
-        goto L18C24F7A;
+        goto writeTextureCoords;
     TextureBatch::Switch(GfxDevice::Current(), ebp);       /* 0x18C24D65..0x18C24F71 */
     esi = (int32_t)VertexEnd();
     ecx = (int32_t)S[0x24 / 4];
     /* falls into L18C24F7A */
 
 /* ---- 0x18C24F7A: store the four records of the row (and the frame values) and the stack pointer update ---- */
-L18C24F7A:
+writeTextureCoords:
     edx = (int32_t)Mem32((uint32_t)ecx);                   /* mov edx,[ecx] */
     Mem32(EA(esi, 0x18)) = (uint32_t)edx;                  /* mov [esi+0x18],edx */
     eax = S[0x24 / 4];
@@ -207,10 +207,10 @@ L18C24F7A:
     eax = Sub32(eax, 0x40);
     VertexEnd() = (uint32_t)eax;
 /* 0x18C24FEA: the tail of the row copy (entered from C2 at 0x18C24A44) */
-L18C24FEA:
+tail:
     ebx = (int32_t)S[0x74 / 4];                            /* mov ebx,[esp+0x74] */
 /* 0x18C24FEE: the same tail from C2 at 0x18C249EB, after the ebx load */
-L18C24FEE:
+tailLoaded:
     ecx = (int32_t)VertexEnd();
     eax = (int32_t)S[0x80 / 4];
     esi = (int32_t)S[0x90 / 4];
@@ -287,7 +287,7 @@ L18C24FEE:
     MemF(EA(eax, 4)) = FPOP();                             /* fstp [eax+4] */
     al = UvWrapped();                    /* mov al,[0x18ca11f2] */
     if (al == 0)                                           /* test al,al; je */
-        goto L18C252EF;
+        goto softwareAdvance;
 
     /* 0x18C2510F..0x18C252ED: the flagged path (the byte at [0x18CA11F2] set): the tile index and the records */
     /* The byte loads go into eax/ecx/edx, not al/cl/dl: the colour sums below read the full registers. */
@@ -439,29 +439,29 @@ L18C24FEE:
     Mem32(EA(eax, 0x18)) = (uint32_t)edx;                  /* mov [eax+0x18],edx */
     esi = (int32_t)VertexEnd();
     esi = Add32(esi, 0x60);
-    goto L18C252FA;                                        /* jmp */
+    goto storeCursor;                                        /* jmp */
 
 /* ---- 0x18C252EF: the flag at [0x18CA11F2] clear: the pending float is dropped ---- */
-L18C252EF:
+softwareAdvance:
     esi = (int32_t)VertexEnd();
     fpn--;                                                 /* fstp st(0) */
     esi = Add32(esi, 0x20);
     /* falls into L18C252FA */
 
-L18C252FA:
+storeCursor:
     VertexEnd() = (uint32_t)esi;        /* mov [0x18ca11d8],esi */
 
 /* 0x18C25300: the compare of the row end (entered from C2 at 0x18C24961 and 0x18C2498F with the store done) */
-L18C25300:
+flushCheck:
     if ((uint32_t)esi < GfxDrawBuffers::VertexCursorLimit())    /* cmp esi,[0x18ca11dc]; jb */
-        goto L18C2538F;
+        goto advanceColumn;
     TextureBatch::Flush(GfxDevice::Current(), false);      /* 0x18C2530C..0x18C25387 */
     esi = (int32_t)GfxDevice::Current()->vertices;
     VertexEnd() = (uint32_t)esi;
     /* falls into L18C2538F */
 
 /* ---- 0x18C2538F: the float steps of the column, the flag byte at [esp+0xBC] and the compare with 0x18C3397C ---- */
-L18C2538F:
+advanceColumn:
     FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
     ST0() = ST0() + ColumnStep();           /* fadd dword [0x18c3396c] */
     eax = (int32_t)S[0xC0 / 4];                            /* mov eax,[esp+0xc0] */
@@ -479,14 +479,14 @@ L18C2538F:
     eax = (int32_t)(((uint32_t)eax & 0xFFFF0000u) | (c0 ? 0x0100u : 0u));   /* fnstsw ax: C0 is bit 8 */
     ecx = (int32_t)(((uint32_t)ecx & 0xFFFFFF00u) | cl);
     if (eax & 0x100)                                       /* test ah,1; jne */
-        goto L18C253E4;
+        goto nextMapCell;
     FPUSH(ColumnTempB());                    /* fld dword [0x18c76788] */
     ST0() = ST0() - ColumnScale();           /* fsub dword [0x18c3397c] */
     ColumnTempB() = FPOP();                  /* fstp dword [0x18c76788] */
     /* falls into L18C253E4 */
 
 /* ---- 0x18C253E4: the next column: the pointers and the stack copies of the loop ---- */
-L18C253E4:
+nextMapCell:
     edx = (int32_t)MapStrideBits();
     ebx = (int32_t)S[0x70 / 4];
     ecx = (int32_t)S[0xA4 / 4];
@@ -524,7 +524,7 @@ L18C253E4:
         C3_EXIT_TO(BodyBlock::NextCorner);
 
 /* 0x18C2549A: the column past the limit (entered from A at 0x18C23C0B); the column loop's end */
-L18C2549A:
+columnTail:
     eax = (int32_t)S[0xA0 / 4];
     ecx = (int32_t)S[0x38 / 4];
     ebx = (int32_t)S[0xB8 / 4];
@@ -536,7 +536,7 @@ L18C2549A:
     /* falls into L18C254BF */
 
 /* ---- 0x18C254BF: the row epilogue of the column loop: the column counter against [esp+0xD0] ---- */
-L18C254BF:
+nextRow:
     eax = (int32_t)S[0xD0 / 4];
     ebx = Add32(ebx, 1);                                   /* inc ebx */
     S[0xB8 / 4] = (uint32_t)ebx;
@@ -545,18 +545,17 @@ L18C254BF:
     /* falls into L18C254D6 */
 
 /* ---- 0x18C254D6: the final frame steps (flag at [0x18CA11FC] style loop with the surface method) ---- */
-L18C254D6:
+finish:
     ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::Flush(GfxDevice::Current(), false);      /* 0x18C254D6..0x18C25552 */
     /* falls into L18C25552 */
 
 /* ---- 0x18C25552: the screen's record pointer and the final flag test ---- */
-L18C25552:
     eax = (int32_t)Mem32((uint32_t)ebx);                   /* mov eax,[ebx] */
     VertexEnd() = (uint32_t)eax;
     al = LandscapeHwByte();
     if (al & 1)                                            /* test al,1; jg */
-        goto L18C2557E;
+        goto unlockDirect3D;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     ecx = (int32_t)Mem32(EA(ecx, 0x38));                   /* mov ecx,[ecx+0x38] */
     edx = (int32_t)Mem32((uint32_t)ecx);
@@ -564,39 +563,39 @@ L18C25552:
     fn = Mem32(EA(edx, 0x20));
     eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);
     if (eax == 0)                                          /* test eax,eax; je 0x18C255C1 */
-        goto L18C255C1;
+        goto done;
     /* push 0x18c3a52c; jmp 0x18c23552: the body's common error exit (ReportError, then return false) */
     ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
     C3_EXIT_TO(BodyBlock::Done);
 
 /* ---- 0x18C2557E: the trace of the count and the release of the object ---- */
-L18C2557E:
+unlockDirect3D:
     esi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     eax = (int32_t)Mem32(EA(esi, 0x708));
     if (eax <= 1)                                          /* cmp eax,1; jle */
-        goto L18C255A0;
+        goto endScene;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
     engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
     /* falls into L18C255A0 */
 
-L18C255A0:
+endScene:
     eax = (int32_t)Mem32(EA(esi, 0x14));                   /* mov eax,[esi+0x14] */
     /* push eax; mov ecx,[eax]; call [ecx+0x18]: stdcall, the object is the first argument */
     ecx = (int32_t)Mem32((uint32_t)eax);
     fn = Mem32(EA(ecx, 0x18));
     eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);
     if (eax == 0)                                          /* test eax,eax; je */
-        goto L18C255BB;
+        goto countUnlock;
     ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
     /* falls into L18C255BB */
 
-L18C255BB:
+countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
     /* falls into L18C255C1 */
 
 /* ---- 0x18C255C1: the final value of al and the return of the draw ---- */
-L18C255C1:
+done:
     al = DrawOk();                    /* mov al,[0x18c3a504] */
     st.result = (al != 0);
     C3_EXIT_TO(BodyBlock::Done);

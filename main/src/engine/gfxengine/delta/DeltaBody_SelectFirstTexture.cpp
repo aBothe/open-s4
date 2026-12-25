@@ -97,16 +97,16 @@ DeltaBlock DeltaBody::SelectFirstTexture(DeltaBlock addr)
 
     /* the block starts entered from outside the range; the others are reached only by the jumps inside it */
     switch (addr) {
-    case DeltaBlock::SelectFirstTexture: goto L18C25D38;
-    case DeltaBlock::FirstTextureRowCheck: goto L18C25D52;
-    case DeltaBlock::FirstTextureCursor: goto L18C2639A;
+    case DeltaBlock::SelectFirstTexture: goto selectFirstTexture;
+    case DeltaBlock::FirstTextureRowCheck: goto rowCheck;
+    case DeltaBlock::FirstTextureCursor: goto firstTextureCursor;
     default:
         /* no other address starts a block of this range */
         st.result = false;
         return DeltaBlock::Done;
     }
 
-L18C25D38:
+selectFirstTexture:
     /* 0x18C25D38..0x18C25D4C: the column counter [esp+40] against the limit [esp+a0] */
     ecx = (int32_t)S[0x40 / 4];                            /* mov ecx,[esp+40] */
     edx = (int32_t)S[0xA0 / 4];                            /* mov edx,[esp+a0] */
@@ -114,7 +114,7 @@ L18C25D38:
     if (ecx >= edx)
         EXIT_TO(DeltaBlock::ColumnTail);                               /* cmp ecx,edx; jge */
 
-L18C25D52:
+rowCheck:
     /* 0x18C25D52..0x18C25D6C: [esp+3b] is set when [esp+80] is in 0..MapStride-1 */
     ecx = (int32_t)S[0x80 / 4];                            /* mov ecx,[esp+80] */
     if (ecx >= 0)
@@ -143,12 +143,12 @@ L18C25D52:
         landscape::CornerPhase() = 0xF;               /* cmp ebp,edx; jne; mov dword [0x18ca11f8],0xf */
     eax = Add32(eax, 4);                                   /* add eax,4 */
     if (cl == 0)
-        goto L18C25EF2;                                    /* test cl,cl; je 0x18c25ef2 */
+        goto rightCornerOutside;                                    /* test cl,cl; je 0x18c25ef2 */
 
     /* 0x18C25DE0..0x18C25DEA: [esp+11] must be set too */
     ecx = SetLow8(ecx, B[0x11]);                           /* mov cl,[esp+11] */
     if (static_cast<uint8_t>(ecx) == 0)
-        goto L18C25EF2;                                    /* test cl,cl; je 0x18c25ef2 */
+        goto rightCornerOutside;                                    /* test cl,cl; je 0x18c25ef2 */
 
     /* 0x18C25DEC..0x18C25E8D: the first corner: its lift (into [esp+40]), its colour, its drawn kind (into [esp+2c]) */
     ecx = (int32_t)Byte((uint32_t)eax);                    /* xor ecx; mov cl,[eax] */
@@ -191,11 +191,11 @@ L18C25D52:
     edx = SetLow8(edx, Byte((uint32_t)eax + 2));           /* mov dl,[eax+2] */
     B[0x94] = (edx & 0x40) != 0 ? 1 : 0;                   /* test dl,0x40; seta [esp+94] */
     if (ecx == 0x1C)
-        goto L18C25EA5;                                    /* cmp ecx,0x1c; je 0x18c25ea5 */
+        goto adjustRightTile1C;                                    /* cmp ecx,0x1c; je 0x18c25ea5 */
     if (ecx != 0x1D)
-        goto L18C25EDD;                                    /* cmp ecx,0x1d; jne 0x18c25edd */
+        goto clearRightCornerBit;                                    /* cmp ecx,0x1d; jne 0x18c25edd */
 
-L18C25EA5:
+adjustRightTile1C:
     /* 0x18C25EA5..0x18C25ED9: the drawn kind is 0x1C or 0x1D: its shade is 0x10 when the table entry is at most 0x3B */
     edx = landscape::CornerPhase();                   /* mov edx,[0x18ca11f8] */
     ecx = 0;                                               /* xor ecx,ecx */
@@ -208,19 +208,19 @@ L18C25EA5:
     ecx = Add32(ecx, Shl32(esi, 3));                       /* lea ecx,[ecx+esi*8] */
     edx = (int32_t)(CellFlagTable::EntryWord(static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
     if (edx > 0x3B)
-        goto L18C25EDD;                                    /* cmp edx,0x3b; jg 0x18c25edd */
+        goto clearRightCornerBit;                                    /* cmp edx,0x3b; jg 0x18c25edd */
     S[0x2C / 4] = 0x10;                                    /* mov dword [esp+2c],0x10 */
 
-L18C25EDD:
+clearRightCornerBit:
     /* 0x18C25EDD..0x18C25EEC: clears bit 6 of the cell's byte 3 (the flag of the corner), then the batch state */
     cl = static_cast<uint8_t>(Byte((uint32_t)eax + 3) & 0xBF);   /* mov cl,[eax+3]; and cl,0xbf */
     Byte((uint32_t)eax + 3) = cl;                          /* mov [eax+3],cl */
     ecx = SetLow8(ecx, cl);
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                            /* mov edi,[esp+30] */
-    goto L18C25F23;                                        /* jmp 0x18c25f23 */
+    goto sampleLowerCorner;                                        /* jmp 0x18c25f23 */
 
-L18C25EF2:
+rightCornerOutside:
     /* 0x18C25EF2..0x18C25F1B: no corner: the outside corner (lift 0, the two colours of the table, drawn kind 7) */
     ecx = (int32_t)LandscapeColourRamps::Ramp04First();         /* mov ecx,[0x18c76b9c] */
     edx = (int32_t)LandscapeColourRamps::Ramp44First();         /* mov edx,[0x18c76bdc] */
@@ -231,7 +231,7 @@ L18C25EF2:
     B[0x11] = 0;                                           /* mov byte [esp+11],0 */
     B[0x94] = 0;                                           /* mov byte [esp+94],0 */
 
-L18C25F23:
+sampleLowerCorner:
     /* 0x18C25F23..0x18C25F40: the row above (eax - 4 * MapStride) is the pointer [esp+34]; [esp+13] picks the corner */
     ecx = (int32_t)S[0x2C / 4];                            /* mov ecx,[esp+2c] */
     edx = (int32_t)S[0x7C / 4];                            /* mov edx,[esp+7c] */
@@ -243,10 +243,10 @@ L18C25F23:
     eax = SetLow8(eax, B[0x13]);                           /* mov al,[esp+13] */
     S[0x34 / 4] = (uint32_t)edx;                           /* mov [esp+34],edx */
     if (static_cast<uint8_t>(eax) == 0)
-        goto L18C26069;                                    /* test al,al; je 0x18c26069 */
+        goto lowerCornerOutside;                                    /* test al,al; je 0x18c26069 */
     eax = SetLow8(eax, B[0x3B]);                           /* mov al,[esp+3b] */
     if (static_cast<uint8_t>(eax) == 0)
-        goto L18C26069;                                    /* test al,al; je 0x18c26069 */
+        goto lowerCornerOutside;                                    /* test al,al; je 0x18c26069 */
 
     /* 0x18C25F5F..0x18C2601D: both flags set: the corner of the row above (its lift, colours, kind) */
     eax = 0;                                               /* xor eax,eax */
@@ -288,11 +288,11 @@ L18C25F23:
     edx = SetLow8(edx, Byte((uint32_t)eax + 2));           /* mov dl,[eax+2] */
     B[0xB0] = (edx & 0x40) != 0 ? 1 : 0;                   /* test dl,0x40; seta [esp+b0] */
     if (ecx == 0x1C)
-        goto L18C2601E;                                    /* cmp ecx,0x1c; je 0x18c2601e */
+        goto adjustLowerTile1C;                                    /* cmp ecx,0x1c; je 0x18c2601e */
     if (ecx != 0x1D)
-        goto L18C26050;                                    /* cmp ecx,0x1d; jne 0x18c26050 */
+        goto clearLowerCornerBit;                                    /* cmp ecx,0x1d; jne 0x18c26050 */
 
-L18C2601E:
+adjustLowerTile1C:
     /* 0x18C2601E..0x18C2604E: the same shade test for the row above; its shade is 0x10 when the entry is at most 0x3B */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)Byte((uint32_t)eax + 3);                /* mov cl,[eax+3] */
@@ -305,19 +305,19 @@ L18C2601E:
     ecx = Add32(ecx, Shl32(edx, 3));                       /* lea ecx,[ecx+edx*8] */
     edx = (int32_t)(CellFlagTable::EntryWord(static_cast<uint32_t>(ecx) * 8u) & 0xFFu);   /* mov edx,[ecx*8+0x18c793dc]; and edx,0xff */
     if (edx > 0x3B)
-        goto L18C26050;                                    /* cmp edx,0x3b; jg 0x18c26050 */
+        goto clearLowerCornerBit;                                    /* cmp edx,0x3b; jg 0x18c26050 */
     S[0x48 / 4] = 0x10;                                    /* mov dword [esp+48],0x10 */
 
-L18C26050:
+clearLowerCornerBit:
     /* 0x18C26050..0x18C26067: the same flag clearing for the row above, then the batch state */
     cl = static_cast<uint8_t>(Byte((uint32_t)eax + 3) & 0xBF);   /* mov cl,[eax+3]; and cl,0xbf */
     Byte((uint32_t)eax + 3) = cl;                          /* mov [eax+3],cl */
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                            /* mov edi,[esp+30] */
     ecx = (int32_t)S[0x48 / 4];                            /* mov ecx,[esp+48] */
-    goto L18C2609D;                                        /* jmp 0x18c2609d */
+    goto checkBottomClip;                                        /* jmp 0x18c2609d */
 
-L18C26069:
+lowerCornerOutside:
     /* 0x18C26069..0x18C2609B: a flag is clear: the outside corner of the row above */
     eax = (int32_t)LandscapeColourRamps::Ramp04First();         /* mov eax,[0x18c76b9c] */
     edx = (int32_t)LandscapeColourRamps::Ramp44First();         /* mov edx,[0x18c76bdc] */
@@ -329,19 +329,19 @@ L18C26069:
     B[0x13] = 0;                                           /* mov byte [esp+13],0 */
     B[0xB0] = 0;                                           /* mov byte [esp+b0],0 */
 
-L18C2609D:
+checkBottomClip:
     /* 0x18C2609D..0x18C260C5: the column against [esp+bc] (the index of the triangle's end) */
     eax = (int32_t)S[0x60 / 4];                            /* mov eax,[esp+60] */
     edx = (int32_t)S[0xBC / 4];                            /* mov edx,[esp+bc] */
     ebp = (int32_t)S[0x8C / 4];                            /* mov ebp,[esp+8c] */
     S[0xCC / 4] = (uint32_t)ecx;                           /* mov [esp+cc],ecx */
     if (eax != edx)
-        goto L18C260C7;                                    /* cmp eax,edx; jne 0x18c260c7 */
+        goto classifyTiles;                                    /* cmp eax,edx; jne 0x18c260c7 */
     eax = SetLow8(eax, OddColumn());                       /* mov al,[0x18ca11f1] */
     if (static_cast<uint8_t>(eax) == 0)
         EXIT_TO(DeltaBlock::SecondTextureFromFirstTriangle);                               /* test al,al; je 0x18c26ac3 */
 
-L18C260C7:
+classifyTiles:
     /* 0x18C260C7..0x18C260E1: the row [esp+3c] (sar 16) minus [esp+50] against the view height */
     edx = (int32_t)S[0x3C / 4];                            /* mov edx,[esp+3c] */
     eax = (int32_t)S[0x50 / 4];                            /* mov eax,[esp+50] */
@@ -374,18 +374,18 @@ L18C260C7:
     /* 0x18C2612E..0x18C26155: one triangle, with its three corners in the same slot: the single SelectFirst call */
     eax = (int32_t)S[0x58 / 4];                            /* mov eax,[esp+58] */
     if (edi != eax)
-        goto L18C26157;                                    /* cmp edi,eax; jne 0x18c26157 */
+        goto countTile1C;                                    /* cmp edi,eax; jne 0x18c26157 */
     if (eax != (int32_t)S[0x2C / 4])
-        goto L18C26157;                                    /* cmp eax,[esp+2c]; jne 0x18c26157 */
+        goto countTile1C;                                    /* cmp eax,[esp+2c]; jne 0x18c26157 */
     ecx = SetLow8(ecx, landscape::TextureSelectByte(static_cast<uint32_t>(edi)));   /* mov cl,[edi+0x18c3398c] */
     if (static_cast<int8_t>(static_cast<uint8_t>(ecx)) < 0)
-        goto L18C26157;                                    /* test cl,cl; jl 0x18c26157 */
+        goto countTile1C;                                    /* test cl,cl; jl 0x18c26157 */
     device = GfxDevice::Current();                         /* mov ecx,[0x18c664f4] */
     ecx = (int32_t)(uintptr_t)device;
     TextureBatch::SelectFirst(device, edi);                /* push edi; call 0x18c278c0 */
     EXIT_TO(DeltaBlock::FirstTriangleStore);                                   /* jmp 0x18c267a1 */
 
-L18C26157:
+countTile1C:
     /* 0x18C26157..0x18C261A4: the counts of the 0x1C and of the 0x1D flags of the three corners (eax, edi, [esp+2c]) */
     ecx = (int32_t)S[0x2C / 4];                            /* mov ecx,[esp+2c] */
     edx = 0;                                               /* xor edx,edx */
@@ -409,7 +409,7 @@ L18C26157:
     edx = (int32_t)S[0x18 / 4];                            /* mov edx,[esp+18] */
     edx = Add32(edx, ecx);                                 /* add edx,ecx */
     if (edx != 3)
-        goto L18C261B8;                                    /* cmp edx,3; jne 0x18c261b8 */
+        goto splitTile1C;                                    /* cmp edx,3; jne 0x18c261b8 */
 
     /* 0x18C261A6..0x18C261B3: three corners of the 0x1C/0x1D kinds: the SelectFirst call with index 0x1D */
     device = GfxDevice::Current();                         /* mov ecx,[0x18c664f4] */
@@ -417,38 +417,38 @@ L18C26157:
     TextureBatch::SelectFirst(device, 0x1D);               /* push 0x1d; call 0x18c278c0 */
     EXIT_TO(DeltaBlock::FirstTriangleStore);                                   /* jmp 0x18c267a1 */
 
-L18C261B8:
+splitTile1C:
     /* 0x18C261B8..0x18C261F2: the 0x1C tiles of the row and the column are replaced by 0x1D where the counts allow */
     edx = (int32_t)S[0x18 / 4];                            /* mov edx,[esp+18] */
     if (edx <= 0)
-        goto L18C261F4;                                    /* test edx,edx; jle 0x18c261f4 */
+        goto loadThirdTile;                                    /* test edx,edx; jle 0x18c261f4 */
     if (ecx <= 0)
-        goto L18C261F4;                                    /* test ecx,ecx; jle 0x18c261f4 */
+        goto loadThirdTile;                                    /* test ecx,ecx; jle 0x18c261f4 */
     if (edi != 0x1C)
-        goto L18C261D2;                                    /* cmp edi,0x1c; jne 0x18c261d2 */
+        goto splitSecondTile;                                    /* cmp edi,0x1c; jne 0x18c261d2 */
     edi = 0x1D;                                            /* mov edi,0x1d */
     S[0x30 / 4] = (uint32_t)edi;                           /* mov [esp+30],edi */
 
-L18C261D2:
+splitSecondTile:
     if (eax != 0x1C)
-        goto L18C261E0;                                    /* cmp eax,0x1c; jne 0x18c261e0 */
+        goto splitThirdTile;                                    /* cmp eax,0x1c; jne 0x18c261e0 */
     eax = 0x1D;                                            /* mov eax,0x1d */
     S[0x58 / 4] = (uint32_t)eax;                           /* mov [esp+58],eax */
 
-L18C261E0:
+splitThirdTile:
     ecx = (int32_t)S[0x2C / 4];                            /* mov ecx,[esp+2c] */
     if (ecx != 0x1C)
-        goto L18C261F8;                                    /* cmp ecx,0x1c; jne 0x18c261f8 */
+        goto matchFirstSecond;                                    /* cmp ecx,0x1c; jne 0x18c261f8 */
     ecx = 0x1D;                                            /* mov ecx,0x1d */
     S[0x2C / 4] = (uint32_t)ecx;                           /* mov [esp+2c],ecx */
-    goto L18C261F8;                                        /* jmp 0x18c261f8 */
+    goto matchFirstSecond;                                        /* jmp 0x18c261f8 */
 
-L18C261F4:
+loadThirdTile:
     ecx = (int32_t)S[0x2C / 4];                            /* mov ecx,[esp+2c] */
 
-L18C261F8:
+matchFirstSecond:
     if (eax != ecx)
-        goto L18C26263;                                    /* cmp eax,ecx; jne 0x18c26263 */
+        goto matchSecondThird;                                    /* cmp eax,ecx; jne 0x18c26263 */
 
     /* 0x18C261FC..0x18C2623E: the first and second corner kinds are the same: the entry of their pair (eax = kind) */
     ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* xor ecx; mov cl,[eax+0x18c33868] */
@@ -468,12 +468,12 @@ L18C261F8:
     edi = Add32(edi, ecx);                                 /* add edi,ecx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
     ecx = Add32(ecx, GFX_ADDR(S4R_vertexTemplates));                          /* add ecx,0x18ca08c8 */
-    goto L18C2624C;
+    goto textureChosen;
 
-L18C26263:
+matchSecondThird:
     /* 0x18C26263..0x18C262B7: the first corner kind equals the index edi: the entry of the other pair */
     if (eax != edi)
-        goto L18C262B9;                                    /* cmp eax,edi; jne 0x18c262b9 */
+        goto matchThirdFirst;                                    /* cmp eax,edi; jne 0x18c262b9 */
     edx = 0;                                               /* xor edx,edx */
     edx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* mov dl,[eax+0x18c33868] */
     eax = edx;                                             /* mov eax,edx */
@@ -492,12 +492,12 @@ L18C26263:
     edi = Add32(edi, ecx);                                 /* add edi,ecx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
     ecx = Add32(ecx, (GFX_ADDR(S4R_vertexTemplates) + 0x30));                          /* add ecx,0x18ca08f8 */
-    goto L18C2624C;
+    goto textureChosen;
 
-L18C262B9:
+matchThirdFirst:
     /* 0x18C262B9..0x18C26307: the index edi equals the second corner kind: the entry of the third pair */
     if (edi != ecx)
-        goto L18C2630C;                                    /* cmp edi,ecx; jne 0x18c2630c */
+        goto resolveTriple;                                    /* cmp edi,ecx; jne 0x18c2630c */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(edi));   /* mov cl,[edi+0x18c33868] */
     edx = Sub32(Shl32(Add32(ecx, Shl32(ecx, 2)), 3), ecx);   /* lea edx,[ecx+ecx*4]; shl edx,3; sub edx,ecx (39 * ecx) */
@@ -517,9 +517,9 @@ L18C262B9:
     edi = Add32(edi, edx);                                 /* add edi,edx */
     ecx = Shl32(Add32(edi, Shl32(edi, 3)), 4);             /* lea ecx,[edi+edi*8]; shl ecx,4 */
     ecx = Add32(ecx, (GFX_ADDR(S4R_vertexTemplates) + 0x60));                          /* add ecx,0x18ca0928 */
-    goto L18C2624C;
+    goto textureChosen;
 
-L18C2630C:
+resolveTriple:
     /* 0x18C2630C..0x18C26331: the six pushes of TileTriple::Resolve (see the file comment for the arguments) */
     ret = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),   /* p1 = [esp+30] */
                               reinterpret_cast<int32_t *>(&S[0x58 / 4]),   /* p2 = [esp+58] */
@@ -557,12 +557,12 @@ L18C2630C:
     ecx = Add32(ecx, edx);                                 /* add ecx,edx */
     ecx = Shl32(Add32(ecx, Shl32(ecx, 3)), 4);             /* lea ecx,[ecx+ecx*8]; shl ecx,4 */
     ecx = Add32(ecx, GFX_ADDR(S4R_vertexTemplates));                          /* add ecx,0x18ca08c8 */
-L18C2639A:   /* also jumped to from EmitFirstTriangle (0x18C26472, 0x18C264C5) */
+firstTextureCursor:   /* also jumped to from EmitFirstTriangle (0x18C26472, 0x18C264C5) */
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */
     EXIT_TO(DeltaBlock::EmitFirstTriangle);                                   /* falls through into EmitFirstTriangle */
 
-L18C2624C:
+textureChosen:
     /* 0x18C2624C..0x18C26258: the record of the triangle (ecx) is stored in [esp+1c]; the flag [0x18ca11f0] picks the exit */
     edx = SetLow8(edx, landscape::TextureFlagByte());     /* mov dl,[0x18ca11f0] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */

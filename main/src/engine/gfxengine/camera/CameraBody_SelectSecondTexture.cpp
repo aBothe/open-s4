@@ -66,15 +66,15 @@ CameraBlock CameraBody::SelectSecondTexture(CameraBlock addr)
 
     /* the entries of the range: the start, and every jump target of the range */
     switch (addr) {
-    case CameraBlock::SelectSecondTexture: goto L18C2DA8A;
-    case CameraBlock::SecondTextureFromFirstTriangle: goto L18C2DAA3;
-    case CameraBlock::SecondTextureFromFirstSelect: goto L18C2DAAA;
+    case CameraBlock::SelectSecondTexture: goto selectSecondTexture;
+    case CameraBlock::SecondTextureFromFirstTriangle: goto fromFirstTriangle;
+    case CameraBlock::SecondTextureFromFirstSelect: goto fromFirstSelect;
     default:
         st.result = false;
         return CameraBlock::Done;
     }
 
-L18C2DA8A:
+selectSecondTexture:
     /* 0x18C2DA8A..0x18C2DA9D: esi = [0x18CA11D8] + 0x20, stored back as the new cursor; edi = [esp+0x3C]; eax = [esp+0x68] */
     esi = VertexEndSigned();
     edi = (int32_t)S[0x3C / 4];
@@ -83,29 +83,29 @@ L18C2DA8A:
     /* 0x18C2DA9B: fstp st(0), the x87 stack pop, has no value to keep */
     VertexEndSigned() = esi;
 
-L18C2DAA3:
+fromFirstTriangle:
     /* 0x18C2DAA3..0x18C2DAAA: edx = [esp+0xA0] (the entry of EmitFirstTriangle, jmp at 0x18C2DA88) */
     edx = (int32_t)S[0xA0 / 4];
 
-L18C2DAAA:
+fromFirstSelect:
     /* 0x18C2DAAA..0x18C2DAB1: ecx = [esp+0x84] - 1 (the entry of SelectFirstTexture, je at 0x18C2D099 and jg at 0x18C2D0B0) */
     ecx = (int32_t)S[0x84 / 4];
     ecx = Sub32(ecx, 1);
 
     /* 0x18C2DAB2..0x18C2DAC0: when [esp+0x48] equals ecx, the flag at 0x18CA11F1 is tested; a set flag leaves the draw path */
     if ((int32_t)S[0x48 / 4] != ecx)
-        goto L18C2DAC6;
+        goto checkBottomClip;
     ecx = SetLow8(ecx, OddColumn());
     if ((uint8_t)ecx != 0)
         RANGE_C2_EXIT(CameraBlock::FlushCheck);
 
-L18C2DAC6:
+checkBottomClip:
     /* 0x18C2DAC6..0x18C2DADB: ecx = [esp+0x38] >> 16 (sar), saved to [esp+0x28]; ecx -= [esp+0x60]; jle when ecx <= [0x18C3904C] */
     ecx = (int32_t)S[0x38 / 4] >> 16;
     S[0x28 / 4] = (uint32_t)ecx;
     ecx = Sub32(ecx, (int32_t)S[0x60 / 4]);
     if (ecx <= CameraHeight())
-        goto L18C2DAF4;
+        goto classifyTiles;
 
     /* 0x18C2DADD..0x18C2DAEE: ecx = [esp+0x28] - [esp+0x94]; jg when ecx > [0x18C3904C] */
     ecx = (int32_t)S[0x28 / 4];
@@ -113,7 +113,7 @@ L18C2DAC6:
     if (ecx > CameraHeight())
         RANGE_C2_EXIT(CameraBlock::FlushCheck);
 
-L18C2DAF4:
+classifyTiles:
     /* 0x18C2DAF4..0x18C2DB20: ecx = ((([esp+0xD0] & 0xFF) | (edx & 0xFF) | ([esp+0xBC] & 0xFF)) * 22); stored to 0x18CA11D4.
      * The lea/shl sequence: edx = x * 5; ecx = x + 2 * edx = x * 11; shl 1 */
     ecx = (int32_t)S[0xD0 / 4];
@@ -130,12 +130,12 @@ L18C2DAF4:
     /* 0x18C2DB26..0x18C2DB3A: ecx = [esp+0x30]; when ecx == eax and eax == edi, the table byte at ecx+0x18C3398C decides */
     ecx = (int32_t)S[0x30 / 4];
     if (ecx != eax)
-        goto L18C2DB4F;
+        goto countTile1C;
     if (eax != edi)
-        goto L18C2DB4F;
+        goto countTile1C;
     edx = SetLow8(edx, landscape::TextureSelectByte((uint32_t)ecx));
     if ((int8_t)(uint8_t)edx < 0)
-        goto L18C2DB4F;
+        goto countTile1C;
 
     /* 0x18C2DB3C..0x18C2DB4A: the tile update of index eax on the device at 0x18C664F4 (ret 4 callee, no pop) */
     eax = ecx;
@@ -143,7 +143,7 @@ L18C2DAF4:
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), (uint32_t)eax);
     RANGE_C2_EXIT(CameraBlock::TailLoaded);
 
-L18C2DB4F:
+countTile1C:
     /* 0x18C2DB4F..0x18C2DB6B: edx = (eax == 0x1C) + (edi == 0x1C) + (ecx == 0x1C); saved to [esp+0x14] */
     edx = (eax == 0x1C) ? 1 : 0;
     ebx = (edi == 0x1C) ? 1 : 0;
@@ -163,45 +163,45 @@ L18C2DB4F:
     ebx = (int32_t)S[0x14 / 4];
     ebx = Add32(ebx, edx);
     if (ebx != 3)
-        goto L18C2DBA8;
+        goto splitTile1C;
 
     /* 0x18C2DB96..0x18C2DBA3: the tile update of index 0x1D on the device at 0x18C664F4 */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), 0x1Du);
     RANGE_C2_EXIT(CameraBlock::Tail);
 
-L18C2DBA8:
+splitTile1C:
     /* 0x18C2DBA8..0x18C2DBB2: ebx = [esp+0x14]; when ebx <= 0 or edx <= 0 the replacements are skipped */
     ebx = (int32_t)S[0x14 / 4];
     if (ebx <= 0)
-        goto L18C2DBDE;
+        goto matchFirstSecond;
     if (edx <= 0)
-        goto L18C2DBDE;
+        goto matchFirstSecond;
 
     /* 0x18C2DBB4..0x18C2DBBE: a 0x1C in ecx becomes 0x1D, stored to [esp+0x30] */
     if (ecx != 0x1C)
-        goto L18C2DBC2;
+        goto splitSecondTile;
     ecx = 0x1D;
     S[0x30 / 4] = (uint32_t)ecx;
 
-L18C2DBC2:
+splitSecondTile:
     /* 0x18C2DBC2..0x18C2DBCC: a 0x1C in eax becomes 0x1D, stored to [esp+0x68] */
     if (eax != 0x1C)
-        goto L18C2DBD0;
+        goto splitThirdTile;
     eax = 0x1D;
     S[0x68 / 4] = (uint32_t)eax;
 
-L18C2DBD0:
+splitThirdTile:
     /* 0x18C2DBD0..0x18C2DBDA: a 0x1C in edi becomes 0x1D, stored to [esp+0x3C] */
     if (edi != 0x1C)
-        goto L18C2DBDE;
+        goto matchFirstSecond;
     edi = 0x1D;
     S[0x3C / 4] = (uint32_t)edi;
 
-L18C2DBDE:
+matchFirstSecond:
     /* 0x18C2DBDE..0x18C2DBE0: ecx == eax selects the table path with the byte table at 0x18C33868 */
     if (ecx != eax)
-        goto L18C2DC45;
+        goto matchSecondThird;
 
     /* 0x18C2DBE2..0x18C2DC28: al = [ecx+0x18C33868], dl = [edi+0x18C33868]; ecx = 39 * al + dl; then the table entry */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
@@ -210,33 +210,33 @@ L18C2DBDE:
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    goto L18C2DC2E;
+    goto textureChosen;
 
-L18C2DC45:
+matchSecondThird:
     /* 0x18C2DC45..0x18C2DC97: eax == edi (the second table path); the entry is at 0x18CA0940 */
     if (eax != edi)
-        goto L18C2DC99;
+        goto matchThirdFirst;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
         const TextureEntry t = TextureEntry::Find(eax, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x78));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    goto L18C2DC2E;
+    goto textureChosen;
 
-L18C2DC99:
+matchThirdFirst:
     /* 0x18C2DC99..0x18C2DCEB: ecx == edi (the third table path); the entry is at 0x18CA08E0 */
     if (ecx != edi)
-        goto L18C2DCF0;
+        goto resolveTriple;
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
     {
         const TextureEntry t = TextureEntry::Find(ecx, eax, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x18));
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    goto L18C2DC2E;
+    goto textureChosen;
 
-L18C2DCF0:
+resolveTriple:
     /* 0x18C2DCF0..0x18C2DD0B: the cdecl call of BE80 with its six arguments, pushed last to first:
      * p1 = &[esp+0x30], p2 = &[esp+0x3C], p3 = &[esp+0x68], p4 = &byte 0x18CA11F0, sel = 1, out = &[esp+0x24] */
     callRet = TileTriple::Resolve(reinterpret_cast<int32_t *>(&S[0x30 / 4]),
@@ -268,7 +268,7 @@ L18C2DCF0:
     /* 0x18C2DD80: the next block (the start of EmitSecondTriangle) */
     RANGE_C2_EXIT(CameraBlock::EmitSecondTriangle);
 
-L18C2DC2E:
+textureChosen:
     /* 0x18C2DC2E..0x18C2DC38: dl = the flag at 0x18CA11F0; [esp+0x24] = ecx; a clear flag goes to 0x18C2DD8A */
     edx = SetLow8(edx, TextureFlagByte());
     S[0x24 / 4] = (uint32_t)ecx;

@@ -92,11 +92,11 @@ BodyBlock Body::EmitFirstTriangle(BodyBlock addr)
     } while (0)
 
     switch (addr) {
-    case BodyBlock::EmitFirstTriangle: goto L18C24203;
-    case BodyBlock::FirstTriangleCheckTile: goto L18C2427F;
-    case BodyBlock::FirstTriangleReload: goto L18C2432D;
-    case BodyBlock::FirstTriangleSecondCopy: goto L18C24337;
-    case BodyBlock::FirstTriangleStore: goto L18C24603;
+    case BodyBlock::EmitFirstTriangle: goto emitFirstTriangle;
+    case BodyBlock::FirstTriangleCheckTile: goto checkTile;
+    case BodyBlock::FirstTriangleReload: goto reload;
+    case BodyBlock::FirstTriangleSecondCopy: goto secondCopy;
+    case BodyBlock::FirstTriangleStore: goto storeVertices;
     default:
         /* not a block head of this range: nothing is run, the draw is reported as not drawn */
         C1_SAVE();
@@ -104,7 +104,7 @@ BodyBlock Body::EmitFirstTriangle(BodyBlock addr)
         return BodyBlock::Done;
     }
 
-L18C24203:
+emitFirstTriangle:
     /* 0x18C24203..0x18C24224: the row of the tile at eax (byte [eax+2]) plus the view offset; compared with the limit */
     edi = TextureSlotBias();
     edx = (int32_t)TileByte(eax, 2);                       /* mov dl,[eax+2]; eax is the record address */
@@ -114,19 +114,19 @@ L18C24203:
     edi = (int32_t)(uintptr_t)GfxDevice::Current();                   /* 0x18C24218: the pointer value, not the value at it */
     S[5] = U(eax);                                         /* 0x18C24220: mov [esp+0x14],eax */
     if (eax == edx)
-        goto L18C24593;                                    /* 0x18C24224 je */
+        goto writeTextureCoords;                                    /* 0x18C24224 je */
 
     /* 0x18C2422A..0x18C2456D: draw the batch and switch the texture */
     TextureBatch::Switch(GfxDevice::Current(), eax);
     esi = VertexEndSigned();
     ecx = (int32_t)S[8];                                   /* [esp+0x20] */
-    goto L18C24593;
+    goto writeTextureCoords;
 
-L18C2427F:
+checkTile:
     /* 0x18C2427F..0x18C242D5: ecx against the saved value; the table lookups for the tile of ecx and edi */
     esi = (int32_t)S[0x30 / 4];                            /* mov esi,[esp+0x30] */
     if (ecx != esi)
-        goto L18C242DA;                                    /* 0x18C24283 cmp; 0x18C24285 jne */
+        goto findTexture;                                    /* 0x18C24283 cmp; 0x18C24285 jne */
     {
         const TextureEntry t = TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x30));
         eax = (int32_t)t.address;
@@ -134,7 +134,7 @@ L18C2427F:
     }
     C1_LEAVE(BodyBlock::FirstTextureCursor);                                  /* 0x18C242D5 jmp 0x18c241f9: the block before this range */
 
-L18C242DA:
+findTexture:
     /* 0x18C242DA..0x18C2432B: the same lookup with the table of esi and the second table base */
     {
         const TextureEntry t = TextureEntry::Find(esi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x60));
@@ -143,12 +143,12 @@ L18C242DA:
     }
     C1_LEAVE(BodyBlock::FirstTextureCursor);                                  /* 0x18C24328 jmp 0x18c241f9 (the other path) */
 
-L18C2432D:
+reload:
     /* 0x18C2432D..0x18C24336: esi = [0x18ca11d8]; ecx = the argument at [esp+0x20] */
     esi = VertexEndSigned();                   /* 0x18C2432D */
     ecx = (int32_t)S[8];                                   /* 0x18C24333 mov ecx,[esp+0x20] */
 
-L18C24337:
+secondCopy:
     /* 0x18C24337..0x18C243AC: the second copy of the block above, for the flag of the row before; the entry of
      * SelectFirstTexture (0x18C240BB jmp) starts here with esi and ecx already set */
     edx = TextureSlotBias();                   /* 0x18C24337 */
@@ -158,12 +158,12 @@ L18C24337:
     edx = TextureSlot();                   /* 0x18C2434D */
     S[5] = U(eax);                                         /* 0x18C24355 */
     if (eax == edx)
-        goto L18C24593;                                    /* 0x18C24359 je */
+        goto writeTextureCoords;                                    /* 0x18C24359 je */
     TextureBatch::Switch(GfxDevice::Current(), eax);
     esi = VertexEndSigned();
     ecx = (int32_t)S[8];                                   /* [esp+0x20] */
 
-L18C24593:
+writeTextureCoords:
     /* 0x18C24593..0x18C24642: the stores of the frame's rows into the table at [0x18ca11d8] */
     edx = (int32_t)Rd32(U(ecx));                           /* mov edx,[ecx] */
     Wr32(U(esi) + 0x18u, U(edx));                          /* mov [esi+0x18],edx */
@@ -195,7 +195,7 @@ L18C24593:
     eax = (int32_t)(U(eax) - 0x40u);                       /* sub eax,0x40 */
     VertexEndSigned() = eax;                   /* mov [0x18ca11d8],eax */
 
-L18C24603:
+storeVertices:
     /* 0x18C24603..0x18C24642: the entry of SelectFirstTexture (jmp at 0x18C23FB1 and 0x18C24016); the stores go on into 0x18C24643 */
     ecx = VertexEndSigned();                   /* mov ecx,[0x18ca11d8] */
     eax = (int32_t)S[0x34 / 4];                            /* mov eax,[esp+0x34] */
@@ -212,7 +212,6 @@ L18C24603:
     eax = eax >> 16;                                       /* sar eax,0x10 */
     S[5] = U(eax);                                         /* mov [esp+0x14],eax */
 
-L18C24643:
     /* 0x18C24643..0x18C2471D: the frame's float stores; one float stays on the x87 stack (see the top of the file) */
     fa = (float)(int32_t)S[5];                             /* fild [esp+0x14]: S[5] is still an int here */
     FPush(fp, fn, fa);
