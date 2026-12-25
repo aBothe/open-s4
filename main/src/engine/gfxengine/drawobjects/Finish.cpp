@@ -105,7 +105,7 @@ void FinalRow(Frame &f)
     const int32_t colStart = sHalf - 30;
     f.heightOffset = f.rowCellIndex + s + half - 30;
 
-    if (row < 0 || row >= GAME_VAR(int32_t, 0x18CA07F8))
+    if (row < 0 || row >= GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14)))
         return;
     EngineCallbacks::IconSelect()(row);
     const int32_t colEnd = sHalf + f.columnSpan + 9;
@@ -116,7 +116,7 @@ void FinalRow(Frame &f)
     int32_t counter = colStart;
     int32_t column = colStart + parity;
     const GfxMapCell *cell = f.cells + (f.heightOffset + parity);
-    const int32_t mapLimit = GAME_VAR(int32_t, 0x18CA07F8);
+    const int32_t mapLimit = GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14));
     do {
         if (column >= 0 && column < mapLimit) {
             const uint8_t visibility = EngineCallbacks::IconGet()(static_cast<unsigned>(column));

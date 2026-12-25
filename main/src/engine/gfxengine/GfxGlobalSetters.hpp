@@ -39,7 +39,7 @@ public:
     static uint32_t &Global65EC4() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_guiFill) + 0x164)); }
     static uint32_t &Global6D14C() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_scaled6D14C)); }
     static uint32_t &Global7545C() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_scaled7545C)); }
-    static uint32_t &GlobalCA07F4() { return GAME_VAR(uint32_t, 0x18CA07F4); }
+    static uint32_t &GlobalCA07F4() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_scrollState) + 0x10)); }
     /* the float constants the setters multiply with the scale (named after their addresses) */
     static const float &Factor310D0() { return constants::kScale165; }
     static const float &Factor335F8() { return constants::kScale165; }

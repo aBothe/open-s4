@@ -21,7 +21,7 @@ inline uint8_t &VerticesNeedOrigin() { return GAME_VAR(uint8_t, 0x18CA11FC); }  
 inline int32_t &TextureSlot() { return GAME_VAR(int32_t, 0x18CA11CC); }  /* the texture slot of the batch */
 inline int32_t &TextureSlotBias() { return GAME_VAR(int32_t, 0x18CA11D4); }  /* added to the slot table byte */
 inline uint32_t &TexturePixels() { return GAME_VAR(uint32_t, 0x18CA11E0); }  /* the texel base of the software triangle routine */
-inline int32_t &MapStride() { return GAME_VAR(int32_t, 0x18CA07F8); }  /* the map size in cells (LayerMapSize, copied by the prologue) */
+inline int32_t &MapStride() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14)); }  /* the map size in cells (LayerMapSize, copied by the prologue) */
 inline uint8_t &TextureFlagByte() { return GAME_VAR(uint8_t, 0x18CA11F0); }  /* the flag byte of the texture select (GUESS: name from its uses) */
 inline int32_t &CornerPhase() { return GAME_VAR(int32_t, 0x18CA11F8); }  /* set to ebp or 0xF by the column code, read as the corner index (GUESS) */
 inline uint32_t s_templateWord = 0;   /* 0x18CA155C: a dword of the vertex templates (GUESS: name from its uses) */
@@ -46,7 +46,7 @@ inline uint32_t &ColumnOffsetBits() { return reinterpret_cast<uint32_t &>(s_colu
 inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a float factor of the column code (GUESS) */
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
-inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
+inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_scrollState) + 0x14)); }  /* MapStride, as its raw dword */
 inline int32_t &SampleA() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeColours) + 0x4)); }  /* a corner sample word read by BeginCell (GUESS) */
 inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x4)); }  /* SampleA, read unsigned by CornerSample (GUESS) */
 inline int32_t &SampleB() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeColours) + 0x44)); }  /* a corner sample word read by BeginCell (GUESS) */
@@ -55,12 +55,12 @@ inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_lan
 /* the view state of the landscape draw: the origin and the fractions of the last full redraw (Saved*), the dirty origins
  * of the column and the row (DirtyColumnOrigin, DirtyRowOrigin), and the view of the previous frame (Previous*). The
  * names are GUESSES from their uses in Draw.cpp; the addresses are the original's */
-inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, 0x18CA07EC); }
+inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x8)); }
 inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, 0x18CA08C4); }
 inline int32_t &SavedFracX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_savedFracX)); }
 inline int32_t &SavedFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x14)); }
 inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, 0x18CA08C0); }
-inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, 0x18CA07FC); }
+inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x18)); }
 inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x4)); }
 inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x8)); }
 inline int32_t &PreviousFracX() { return GAME_VAR(int32_t, 0x18CA11C8); }

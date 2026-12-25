@@ -69,7 +69,7 @@ GfxMapCell *Cells()
 /* 0x18CA07F8: the map size in cells; the rows and the columns of the loops stay below it */
 int32_t MapBound()
 {
-    return GAME_VAR(int32_t, 0x18CA07F8);
+    return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14));
 }
 
 /* 0x18C40950: a pointer to the tick counter; the listing reads it as an int */

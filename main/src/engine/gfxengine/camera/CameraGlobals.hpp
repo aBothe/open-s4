@@ -19,13 +19,13 @@ inline uint32_t &CameraGridScale() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_vie
  * from that use). The values are the camera's own, not the landscape's (landscape::Previous* and Saved* are other dwords) */
 inline int32_t &CameraPreviousScrollX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_previousScroll)); }
 inline int32_t &CameraPreviousScrollY() { return GAME_VAR(int32_t, 0x18CA08BC); }
-inline int32_t &CameraPreviousFracX() { return GAME_VAR(int32_t, 0x18CA07E8); }
-inline int32_t &CameraPreviousFracY() { return GAME_VAR(int32_t, 0x18CA07E4); }
+inline int32_t &CameraPreviousFracX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x4)); }
+inline int32_t &CameraPreviousFracY() { return GAME_VAR(int32_t, GFX_ADDR(S4R_scrollState)); }
 /* the origin of the last full redraw (set when the view changed; the dirty tests of the next frames compare against it) */
-inline int32_t &CameraRedrawScrollX() { return GAME_VAR(int32_t, 0x18CA0800); }
+inline int32_t &CameraRedrawScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x1C)); }
 inline int32_t &CameraRedrawScrollY() { return GAME_VAR(int32_t, 0x18CA11D0); }
 inline int32_t &CameraRedrawFracX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_previousFraction)); }
-inline int32_t &CameraRedrawFracY() { return GAME_VAR(int32_t, 0x18CA07F0); }
+inline int32_t &CameraRedrawFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0xC)); }
 /* the running sums of the scroll deltas that the dirty tests correct (GUESS: names from their use) */
 inline int32_t &CameraDeltaSumX() { return GAME_VAR(int32_t, 0x18CA08B8); }
 inline int32_t &CameraDeltaSumY() { return GAME_VAR(int32_t, 0x18CA08B4); }

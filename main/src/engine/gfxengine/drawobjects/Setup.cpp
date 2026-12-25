@@ -138,7 +138,7 @@ Status Pieces::Setup(Frame &f)
     /* the last row of the loop: the scroll row plus the span, clamped to the map by the table at 0x18C76790 */
     const int32_t scrollY = MapViewGeometry::ScrollY();
     int32_t lastRow = scrollY + f.rowSpan + 2;
-    if (lastRow < GAME_VAR(int32_t, 0x18CA07F8) && lastRow > 0)
+    if (lastRow < GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x14)) && lastRow > 0)
         lastRow += GAME_VAR(uint8_t, GFX_ADDR(S4R_rowMaxHeights) + static_cast<uint32_t>(lastRow)) >> 3;
     lastRow += 11;
     f.lastRow = lastRow;
