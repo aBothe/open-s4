@@ -16,8 +16,8 @@ struct EngineSettings {
     static void *&TickCounterAddress() { static void * value = {}; return value; }           /* SetTickCounterAdress */
     /* set when the cooperative level is exclusive fullscreen (the common init); cleared by the constructor */
     static uint8_t &ExclusiveModeSet() { static uint8_t value = {}; return value; }
-    static uint8_t &BorderstoneValue() { return GAME_VAR(uint8_t, 0x18C665A0); }          /* SetIndexBorderstone */
-    static uint32_t &BorderstoneIndex() { return GAME_VAR(uint32_t, 0x18C665A4); }
+    static uint8_t &BorderstoneValue() { return GAME_VAR(uint8_t, GFX_ADDR(S4R_cursorSettings)); }          /* SetIndexBorderstone */
+    static uint32_t &BorderstoneIndex() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_cursorSettings) + 0x4)); }
 };
 
 } // namespace engine::gfxengine
