@@ -1,7 +1,7 @@
 /* GuiEngineExports.cpp - rebuilt exports of GuiEngine2.dll. Each body follows its listing (checked against the disassembly of
  * GuiEngine2.dll: ret N, argument order, stores, call order, return values). The offsets are in GuiControl.hpp and
- * GuiDialogRecord.hpp; the lookups are in GuiEngineLookup.hpp. Return values are the eax the callers read.
- * Unported callees stay at their addresses: 0x18806F30 (edit select), 0x18808020 (ext tooltip refresh). */
+ * GuiDialogRecord.hpp; the lookups are in GuiEngineLookup.hpp. Return values are the eax the callers read. */
+#include "engine/guiengine/GuiTooltipDraw.hpp"
 #include <string.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -244,7 +244,7 @@ void CC_STDCALL RebuiltGuiEngine::EnableTooltipsExt(void *, bool enable)
     int32_t key = static_cast<int32_t>((static_cast<uint32_t>(owner->flags) << 16) + owner->id);
     DialogProcTable()[OwnerDialogOf(owner)->id](9, key, static_cast<int32_t>(static_cast<int16_t>(owner->tooltipId2)));
     ext.dialogId = OwnerDialogOf(TooltipOwner())->id;
-    reinterpret_cast<bool(CC_THISCALL *)(void *)>(uintptr_t(0x18808020))(&ext);
+    TooltipDraw::ShowForDialog(&ext);
 }
 
 /* 0x18802BC0 (ret 0x10): the status callback (if set) decides the state, then flag 4 is set to !state; without a callback
@@ -277,7 +277,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetControlVisibility(void *, int32_t dialog, i
 
 /* 0x188033A0 (ret 0x10): selects or deselects a control. Nothing to do when its state already matches `select`. Radio kind 2
  * (only when selecting) and kind 3 (always) go through SelectRadio, kind 1 sets flag 1, kinds 0 and 0xD call the dialog
- * procedure (event 3) when selected, edit kinds 5 and 0x14 call 0x18806F30 (unported) with 0xF00000. */
+ * procedure (event 3) when selected, edit kinds 5 and 0x14 call 0x18806F30 (SetEditCaret) with 0xF00000. */
 bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t ctrl, bool select)
 {
     if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
@@ -310,7 +310,7 @@ bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t 
     }
     if ((c->type == 5 || c->type == 0x14) && select) {
         EditControl() = c;
-        reinterpret_cast<void(CC_CDECL *)(GuiControl *, uint32_t)>(uintptr_t(0x18806F30))(c, 0xF00000);
+        c->SetEditCaret(0xF00000);
     }
     return true;
 }

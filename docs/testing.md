@@ -10,6 +10,7 @@ These are for testing. None is part of the original game.
 | `S4REBUILD=0` | Installs no hooks; the original code runs. |
 | `S4REBUILD_SKIP=name,name` | Leaves out the hooks with these full `kHooks` names; the original code runs for them. Short names skip nothing. |
 | `S4REBUILD_GFXWIPE=0` | Keeps the original code of GfxEngine.dll. By default it is overwritten with `int3` after the hooks are installed (not with `S4REBUILD_SKIP`), so original code that still runs stops the game (`main/src/engine/gfxengine/README.md`). |
+| `S4REBUILD_GUIWIPE=0` | Keeps the original code of GuiEngine2.dll. By default it is overwritten with `int3` after the hooks are installed (not when `S4REBUILD_SKIP` leaves out a GuiEngine hook). |
 | `S4REBUILD_TRAP=0` | Leaves out the trampolines that log assumed-unused hooks (see below). |
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |

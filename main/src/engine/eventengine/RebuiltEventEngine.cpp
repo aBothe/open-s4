@@ -3,6 +3,7 @@
  * functions, OnEvent (record, GUI proc, registered handles), the message pump, the setters, RegisterHandle and the window
  * procedure. Port of the listing. The hook thunks are in EventEngineHooks.cpp.
  */
+#include "engine/EvnEventType.hpp"
 #include "engine/WinApi.hpp"
 #include <string.h>
 #include "UnwindGuard.hpp"
@@ -284,24 +285,24 @@ int32_t RebuiltEventEngine::WindowProcedure(void *hwnd, unsigned msg, unsigned w
     unsigned type  = 0;
     bool shiftAsync = false;
     switch (msg) {
-    case 0x02: route = Route::Plain; type = 4; break;
-    case 0x03: route = Route::Plain; type = 2; break;
-    case 0x05: route = Route::Plain; type = 3; break;
-    case 0x08: route = Route::Plain; type = 0x6E; break;
-    case 0x10: route = Route::Plain; type = 0x75; break;
-    case 0x1C: route = Route::Plain; type = 0x16; break;
-    case 0xA0: route = Route::Plain; type = 6; break;
-    case 0x100: route = Route::Key; type = 0xB; shiftAsync = true; break;
-    case 0x101: route = Route::Key; type = 0x14; break;
-    case 0x102: route = Route::Key; type = 0xD; break;
-    case 0x104: route = Route::Key; type = 0xC; shiftAsync = true; break;
-    case 0x111: route = Route::Plain; type = 0; break;
-    case 0x200: route = Route::Plain; type = 5; break;
-    case 0x201: route = Route::Mouse; type = 7; break;
-    case 0x202: route = Route::Mouse; type = 8; break;
-    case 0x204: route = Route::Mouse; type = 9; break;
-    case 0x205: route = Route::Mouse; type = 0xA; break;
-    case 0x20A: route = Route::AltOnly; type = 0xE; break;
+    case 0x02: route = Route::Plain; type = engine::EvnEventType::kWindowDestroyed; break;
+    case 0x03: route = Route::Plain; type = engine::EvnEventType::kWindowMoved; break;
+    case 0x05: route = Route::Plain; type = engine::EvnEventType::kWindowSized; break;
+    case 0x08: route = Route::Plain; type = engine::EvnEventType::kKillFocus; break;
+    case 0x10: route = Route::Plain; type = engine::EvnEventType::kWindowClose; break;
+    case 0x1C: route = Route::Plain; type = engine::EvnEventType::kActivateApp; break;
+    case 0xA0: route = Route::Plain; type = engine::EvnEventType::kNcMouseMove; break;
+    case 0x100: route = Route::Key; type = engine::EvnEventType::kKeyDown; shiftAsync = true; break;
+    case 0x101: route = Route::Key; type = engine::EvnEventType::kKeyUp; break;
+    case 0x102: route = Route::Key; type = engine::EvnEventType::kChar; break;
+    case 0x104: route = Route::Key; type = engine::EvnEventType::kSysKeyDown; shiftAsync = true; break;
+    case 0x111: route = Route::Plain; type = engine::EvnEventType::kMenuCommand; break;
+    case 0x200: route = Route::Plain; type = engine::EvnEventType::kMouseMove; break;
+    case 0x201: route = Route::Mouse; type = engine::EvnEventType::kLeftButtonDown; break;
+    case 0x202: route = Route::Mouse; type = engine::EvnEventType::kLeftButtonUp; break;
+    case 0x204: route = Route::Mouse; type = engine::EvnEventType::kRightButtonDown; break;
+    case 0x205: route = Route::Mouse; type = engine::EvnEventType::kRightButtonUp; break;
+    case 0x20A: route = Route::AltOnly; type = engine::EvnEventType::kMouseWheel; break;
     default: break;
     }
     if (route == Route::Default)

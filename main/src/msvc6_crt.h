@@ -6,6 +6,7 @@
 #include "MsvcTm.hpp"
 #include "msvc6_runtime.hpp"
 #include <stdarg.h>
+#include <windows.h>
 
 #define crt_itoa                                 ((char*(CC_CDECL*)(int, char*, int))IAT_PTR(0x005C160C))
 #define crt_stricmp                              ((int(CC_CDECL*)(const char*, const char*))IAT_PTR(0x005C161C))
@@ -61,6 +62,31 @@
 #define crt_rand                                 ((int(CC_CDECL*)(void))IAT_PTR(0x005C1784))
 #define crt_fpclass                              ((int(CC_CDECL*)(double))IAT_PTR(0x005C178C))
 #define crt_wcslen                               ((size_t(CC_CDECL*)(const wchar_t*))IAT_PTR(0x005C1794))
+
+/* functions of the same MSVCRT.DLL that the game does not import (the other DLLs do): looked up in the loaded module, so the
+ * _mbs functions see the game's code page */
+inline FARPROC crt_proc(const char *name) { return GetProcAddress(GetModuleHandleA("msvcrt.dll"), name); }
+inline size_t crt_mbstrlen(const char *text)
+{
+    static size_t(CC_CDECL *proc)(const char *);
+    if (proc == nullptr) /* no initialized local static: the DLL has no thread-safe static support */
+        proc = reinterpret_cast<size_t(CC_CDECL *)(const char *)>(crt_proc("_mbstrlen"));
+    return proc(text);
+}
+inline char *crt_mbsncpy(char *to, const char *from, size_t count)
+{
+    static char *(CC_CDECL *proc)(char *, const char *, size_t);
+    if (proc == nullptr) /* no initialized local static: the DLL has no thread-safe static support */
+        proc = reinterpret_cast<char *(CC_CDECL *)(char *, const char *, size_t)>(crt_proc("_mbsncpy"));
+    return proc(to, from, count);
+}
+inline char *crt_mbscpy(char *to, const char *from)
+{
+    static char *(CC_CDECL *proc)(char *, const char *);
+    if (proc == nullptr) /* no initialized local static: the DLL has no thread-safe static support */
+        proc = reinterpret_cast<char *(CC_CDECL *)(char *, const char *)>(crt_proc("_mbscpy"));
+    return proc(to, from);
+}
 
 /* operator new / operator delete / atexit of the game (thunks into MSVCRT); runtime.cpp routes C++ new/delete here */
 #define game_atexit                              msvc6::AtExit

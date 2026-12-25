@@ -1,6 +1,8 @@
 /* GuiEngineDialogs.cpp - ported dialog functions of GuiEngine2.dll, checked against the disassembly (ret N, argument order,
  * stores, call order, return values). Hooked callees are called by name; unported callees stay at their addresses:
  * 0x18801000 (startup), 0x18803C70 (render dialogs), 0x18804B60 (event proc). */
+#include "engine/guiengine/GuiEventProc.hpp"
+#include "engine/guiengine/GuiRenderDialog.hpp"
 #include "engine/WinApi.hpp"
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -14,14 +16,6 @@
 namespace engine::guiengine {
 
 namespace {
-
-typedef void (CC_CDECL *RenderDialogsFn)(int32_t dialog);
-typedef void (CC_CDECL *StartupFn)(void);
-typedef bool (CC_STDCALL *GuiEventProcFn)(void *event);
-
-RenderDialogsFn OriginalRenderDialogs() { return reinterpret_cast<RenderDialogsFn>(uintptr_t(0x18803C70)); }
-StartupFn OriginalStartup() { return reinterpret_cast<StartupFn>(uintptr_t(0x18801000)); }
-GuiEventProcFn OriginalEventProc() { return reinterpret_cast<GuiEventProcFn>(uintptr_t(0x18804B60)); }
 
 /* 0x18807860 helper: when a cached control belongs to the record with `recordId`, forget it */
 void ForgetCachedControl(int32_t i, uint8_t *set, uint16_t recordId)
@@ -69,7 +63,7 @@ void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
     CachedControl(3) = nullptr;
     StatusCallback() = nullptr;
     EventInputFlag() = 1;
-    OriginalStartup()();
+    RebuiltGuiEngine::BuildRampTables();
     return self;
 }
 
@@ -211,7 +205,7 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
     for (uint16_t i = 0; i < d->controlCount; ++i)
         NotifyCtrlStatus(dialog, d->Controls() + i, 1);
 
-    OriginalRenderDialogs()(id);
+    GuiRenderDialog::Render(id);
 
     struct {
         int32_t type;
@@ -219,7 +213,7 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
         uint32_t packed;
         int32_t extra;
     } event = {5, 0, (EventDataHigh() << 16) + EventDataLow(), 0};
-    OriginalEventProc()(&event);
+    GuiEventProc::Proc(reinterpret_cast<GuiEventStruct *>(&event));
     return true;
 }
 
@@ -277,7 +271,7 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
 /* 0x18807850 (ret 4): RenderGui(): runs the unported renderer 0x18803C70 for all dialogs (-1), always true */
 bool CC_STDCALL RebuiltGuiEngine::RenderGui(void *)
 {
-    OriginalRenderDialogs()(-1);
+    GuiRenderDialog::Render(-1);
     return true;
 }
 

@@ -1,11 +1,14 @@
 /* GuiEngineHooks.cpp - the hook table of GuiEngine2.dll. Each entry: original entry, the first 5 bytes of the original (checked
  * before anything is written), the rebuilt function and the S4REBUILD_SKIP tag. */
 #include <stdint.h>
+#include <string.h>
+#include "s4.h"
 #include "engine/DllHook.hpp"
 #include "engine/DllHooks.hpp"
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiEngineHooks.hpp"
 #include "engine/guiengine/GuiControl.hpp"
+#include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/TextMetrics.hpp"
 #include "engine/guiengine/TooltipWidget.hpp"
 #include "engine/guiengine/PaletteBlit.hpp"
@@ -70,6 +73,8 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18801000, {0x56, 0x33, 0xC9, 0x33, 0xF6}, (void *)RebuiltGuiEngine::BuildRampTables, "GuiEngine::RebuiltGuiEngine::BuildRampTables"},
     {0x18802E20, {0x8B, 0x44, 0x24, 0x10, 0x81}, (void *)RebuiltGuiEngine::LockOwnerImage, "GuiEngine::RebuiltGuiEngine::LockOwnerImage"},
     {0x18803070, {0xA1, 0x08, 0x1B, 0x81, 0x18}, (void *)RebuiltGuiEngine::EraseOwnerImage, "GuiEngine::RebuiltGuiEngine::EraseOwnerImage"},
+    /* the event procedure (export GuiEngine2_EventProc) */
+    {0x18804B60, {0xA1, 0x08, 0x1B, 0x81, 0x18}, (void *)GuiEventProc::Proc, "GuiEngine::GuiEventProc::Proc"},
     /* helpers that the original code also calls */
     {0x18806380, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)GuiControl_SetFlag, "GuiEngine::GuiControl::SetFlag"},
     {0x18806500, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)GuiControl_SelectRadio, "GuiEngine::GuiControl::SelectRadio"},
@@ -78,6 +83,47 @@ const engine::DllHook kGuiEngineHooks[] = {
     {0x18807F80, {0x53, 0x6A, 0x00, 0xFF, 0x15}, (void *)TextMetrics_Measure, "GuiEngine::TextMetrics::Measure"},
     {0x18802150, {0x55, 0x8B, 0xEC, 0x8B, 0x45}, (void *)PaletteBlit_CopyRows, "GuiEngine::PaletteBlit::CopyRows"},
 };
+
+/* The code of GuiEngine2.dll that the rebuild replaces, [from, to): the blits, the exports, OpenDialog, the renderers, the
+ * event procedure with its helpers and the tooltips. Not in it: the static initializers and atexit thunks between these
+ * ranges and the CRT from 0x18808520 on. */
+struct CodeRange {
+    uintptr_t from, to;
+};
+const CodeRange kReplacedCode[] = {
+    {0x18801000, 0x18803970}, {0x188039F0, 0x188071A0}, {0x18807220, 0x18807A00}, {0x18807B10, 0x18808520},
+};
+
+/* Fills the replaced code with int3, so that a remaining call into it faults instead of running unnoticed. The jumps of the
+ * hooks stay. Off with S4REBUILD_GUIWIPE=0 and when S4REBUILD_SKIP leaves out a GuiEngine hook. */
+void WipeReplacedCode()
+{
+    char value[4] = {};
+    if (GetEnvironmentVariableA("S4REBUILD_GUIWIPE", value, sizeof value) != 0 && value[0] == '0')
+        return;
+    static char skip[32768];
+    GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
+    if (strstr(skip, "GuiEngine::") != nullptr)
+        return;
+    unsigned wiped = 0;
+    for (const CodeRange &range : kReplacedCode) {
+        DWORD old = 0;
+        if (!VirtualProtect(reinterpret_cast<void *>(range.from), range.to - range.from, PAGE_EXECUTE_READWRITE, &old))
+            continue;
+        for (uintptr_t at = range.from; at < range.to; ++at) {
+            bool hookJump = false;
+            for (const engine::DllHook &hook : kGuiEngineHooks)
+                hookJump = hookJump || (at >= hook.addr && at < hook.addr + 5);
+            if (!hookJump) {
+                *reinterpret_cast<uint8_t *>(at) = 0xCC;
+                ++wiped;
+            }
+        }
+        VirtualProtect(reinterpret_cast<void *>(range.from), range.to - range.from, old, &old);
+    }
+    FlushInstructionCache(GetCurrentProcess(), nullptr, 0);
+    S4R_Log("GuiEngine2.dll: %u bytes of original code wiped", wiped);
+}
 
 } /* namespace */
 
@@ -89,6 +135,7 @@ void CC_CDECL PaletteBlit_CopyRows(int32_t srcBase, int32_t srcStride, int32_t s
 
 void S4R_InstallGuiEngineHooks()
 {
-    engine::InstallDllHooks("GuiEngine2.dll", 0x18800000, kGuiEngineHooks,
-                            static_cast<unsigned>(sizeof kGuiEngineHooks / sizeof kGuiEngineHooks[0]));
+    if (engine::InstallDllHooks("GuiEngine2.dll", 0x18800000, kGuiEngineHooks,
+                                static_cast<unsigned>(sizeof kGuiEngineHooks / sizeof kGuiEngineHooks[0])))
+        WipeReplacedCode();
 }

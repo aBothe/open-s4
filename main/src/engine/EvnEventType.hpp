@@ -8,6 +8,27 @@
 namespace engine {
 struct EvnEventType {
     enum : unsigned {
+        /* 0..0x16, 0x6E, 0x75: the window messages, translated by RebuiltEventEngine::WindowProcedure (0x1840100A; the
+         * message is named in each comment). They reach GuiEngine2_EventProc. */
+        kMenuCommand = 0x00,       /* WM_COMMAND */
+        kWindowMoved = 0x02,       /* WM_MOVE */
+        kWindowSized = 0x03,       /* WM_SIZE */
+        kWindowDestroyed = 0x04,   /* WM_DESTROY */
+        kMouseMove = 0x05,         /* WM_MOUSEMOVE */
+        kNcMouseMove = 0x06,       /* WM_NCMOUSEMOVE */
+        kLeftButtonDown = 0x07,    /* WM_LBUTTONDOWN */
+        kLeftButtonUp = 0x08,      /* WM_LBUTTONUP */
+        kRightButtonDown = 0x09,   /* WM_RBUTTONDOWN */
+        kRightButtonUp = 0x0A,     /* WM_RBUTTONUP */
+        kKeyDown = 0x0B,           /* WM_KEYDOWN */
+        kSysKeyDown = 0x0C,        /* WM_SYSKEYDOWN */
+        kChar = 0x0D,              /* WM_CHAR */
+        kMouseWheel = 0x0E,        /* WM_MOUSEWHEEL */
+        kKeyUp = 0x14,             /* WM_KEYUP */
+        kActivateApp = 0x16,       /* WM_ACTIVATEAPP */
+        kKillFocus = 0x6E,         /* WM_KILLFOCUS */
+        kWindowClose = 0x75,       /* WM_CLOSE */
+
         /* 0x15: the tick of the event engine. CTextMsgHandler::HandleEvent ages the message line every 20th tick. */
         kTick = 0x15,
         /* 0x1771: activates message number wParam (CTextMsgHandler::HandleEvent, Activate). */

@@ -22,7 +22,8 @@ src = open(os.path.join(here, 'checkrets.py')).read()
 walkers = src[src.index('def original_rets'):src.index('# find the table')]
 # checked by hand: the rebuilt side ends in a tail jump (or a helper call) that the walker cannot follow
 KNOWN = {0x1840125D, 0x18401F18, 0x18401F68, 0x19001D69, 0x19001F60, 0x19002362, 0x1900236F,
-         0x188075D0}
+         0x188075D0,
+         0x18804B60}  # the event switch ends in a jump table
 bad_total = 0
 for name, table in TABLES:
     pe = pefile.PE(os.path.join(game, name))

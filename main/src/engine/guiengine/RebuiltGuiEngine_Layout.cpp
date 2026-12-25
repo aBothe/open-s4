@@ -2,6 +2,7 @@
  * and its body ResizeSurfaces (0x18807470: cdecl, no arguments, plain ret). Checked against the listing: ret sizes, the order of
  * every push, the flag byte of the description, the status callback arguments and the calls after them.
  * Unported callee: 0x18803C70 (render dialogs: cdecl, one argument), called by address. */
+#include "engine/guiengine/GuiRenderDialog.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -14,10 +15,8 @@ namespace engine::guiengine {
 
 namespace {
 
-typedef void (CC_CDECL *RenderDialogsFn)(int32_t dialog);
 
 /* 0x18803C70 (cdecl, one argument): the unported renderer, called with the record slot index */
-RenderDialogsFn OriginalRenderDialogs() { return reinterpret_cast<RenderDialogsFn>(uintptr_t(0x18803C70)); }
 
 } /* namespace */
 
@@ -67,7 +66,7 @@ void CC_CDECL RebuiltGuiEngine::ResizeSurfaces(void)
             }
         }
 
-        OriginalRenderDialogs()(k);
+        GuiRenderDialog::Render(k);
         GuiDialogCallback proc = DialogProcTable()[record->id];
         if (proc != nullptr)
             proc(0xB, 0, 0);

@@ -18,6 +18,8 @@ struct GuiDialogRecord {
     uint16_t ownerKey;      /* +0x0A key of the owner image of the dialog: passed to the owner's lookup (slot 0) by LockOwnerImage
                              * and EraseOwnerImage (guess: the owner image id) */
     uint16_t controlCount;  /* +0x0C */
+    uint8_t flags;          /* +0x0E: bit 1 (0x02) makes the whole dialog rectangle a hit (0x18806260) */
+    uint8_t pad0F;
     uint32_t pad10;         /* +0x10: first control starts here */
 
     GuiControl *Controls() { return reinterpret_cast<GuiControl *>(reinterpret_cast<uint8_t *>(this) + 0x10); }

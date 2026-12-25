@@ -5,6 +5,7 @@
  *
  * Frame of LockOwnerImage (S = esp after the prologue): out[0] at S+0x10, out[1] at S+0x14. EraseOwnerImage: out[0] at S+0x14,
  * out[1] at S+0x18; its pitch local is at S+0x10. */
+#include "engine/guiengine/PaletteBlit.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -31,14 +32,15 @@ static_assert(sizeof(OwnerImageRef) == 0x2D0, "OwnerImageRef");
  * key first, so out is the first argument. The callee pops both. */
 typedef void (CC_THISCALL *OwnerLookupFn)(void *owner, OwnerImageRef *out, uint32_t key);
 
-/* 0x18802150: blit of the owner image rows into the locked surface (cdecl, eleven arguments, caller pops). Unported. */
-typedef void (CC_CDECL *OwnerImageBlitFn)(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, uint32_t ctrlW,
-                                          uint32_t ctrlH, uint16_t *pixels, uint32_t pitch, uint32_t ctrlX2, uint32_t ctrlY2,
-                                          uint32_t extra);
-
-OwnerImageBlitFn OwnerImageBlit()
+/* 0x18802150: blit of the owner image rows into the locked surface */
+void OwnerImageBlit(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, uint32_t ctrlW, uint32_t ctrlH,
+                    uint16_t *pixels, uint32_t pitch, uint32_t ctrlX2, uint32_t ctrlY2, uint32_t extra)
 {
-    return reinterpret_cast<OwnerImageBlitFn>(uintptr_t(0x18802150));
+    PaletteBlit::CopyRows(static_cast<int32_t>(reinterpret_cast<uintptr_t>(image)), static_cast<int32_t>(recW),
+                          static_cast<int32_t>(ctrlX), static_cast<int32_t>(ctrlY), static_cast<int32_t>(ctrlW),
+                          static_cast<int32_t>(ctrlH), static_cast<int32_t>(reinterpret_cast<uintptr_t>(pixels)),
+                          static_cast<int32_t>(pitch), static_cast<int32_t>(ctrlX2), static_cast<int32_t>(ctrlY2),
+                          static_cast<int32_t>(extra));
 }
 
 /* the owner lookup: the owner's slot 0 with &out and key = the record's ownerKey */
@@ -92,7 +94,7 @@ bool CC_STDCALL RebuiltGuiEngine::LockOwnerImage(void *, int32_t dialog, int32_t
         return false;
     LockedKey() = d->id;
 
-    OwnerImageBlit()(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, *pixels, *pitch,
+    OwnerImageBlit(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, *pixels, *pitch,
                      c->x, c->y, out.extra);
 
     /* *pixels += (pitch / 2) * y * 2 bytes, then += 2 * x bytes */
@@ -127,7 +129,7 @@ bool CC_STDCALL RebuiltGuiEngine::EraseOwnerImage(void *, int32_t dialog, int32_
     if (pixels == nullptr)
         return false;
 
-    OwnerImageBlit()(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, pixels, pitch, c->x,
+    OwnerImageBlit(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, pixels, pitch, c->x,
                      c->y, out.extra);
     return GUI_EndWriteToSurface(GuiHandle(), d->id);
 }
