@@ -35,6 +35,7 @@ extern uint32_t S4R_factor565[0x1];   /* 0x18C74A3C: a shade factor */
 extern uint32_t S4R_rowScratch[0x80];   /* 0x18C74A40: the row and palette copies of the object draws */
 extern uint32_t S4R_drawScratch[0x7];   /* 0x18C74C40: resource pitch, the rectangle bounds and a shade source */
 extern uint32_t S4R_mainLift[0x200];   /* 0x18C74C5C: HeightLiftTable::Main */
+extern uint32_t S4R_scaled7545C[0x1];   /* 0x18C7545C: a scaled constant */
 
 } /* extern "C" */
 
