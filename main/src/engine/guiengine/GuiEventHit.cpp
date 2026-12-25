@@ -13,9 +13,6 @@ namespace engine::guiengine {
 
 namespace {
 
-/* the number of open slots (OpenedDialog 0..13) */
-const uint32_t kOpenSlots = 14;
-
 /* the text buffer of the two string edits: 0x12C bytes, the rest of their frame */
 const size_t kTextBuffer = 0x12C;
 
@@ -85,7 +82,7 @@ bool GuiEventHit::FindControlAt(int32_t x, int32_t y, GuiControl **outCtrl, int3
         return false;
 
     /* the open slots from the last (13) down to the first (0): the first dialog that holds the point decides */
-    for (int32_t slot = kOpenSlots - 1; slot >= 0; --slot) {
+    for (int32_t slot = kDialogCount - 1; slot >= 0; --slot) {
         int32_t opened = OpenedDialogs[static_cast<uint32_t>(slot)];
         if (opened == 0)
             continue;
@@ -134,7 +131,7 @@ bool GuiEventHit::FindOpenedDialogAt(int32_t x, int32_t y, GuiDialogRecord **out
     if (set == nullptr)
         return false;
 
-    for (int32_t slot = kOpenSlots - 1; slot >= 0; --slot) {
+    for (int32_t slot = kDialogCount - 1; slot >= 0; --slot) {
         int32_t opened = OpenedDialogs[static_cast<uint32_t>(slot)];
         if (opened == 0)
             continue;
@@ -155,7 +152,7 @@ bool GuiEventHit::OwnerMaskHit(int32_t x, int32_t y)
         return false;
 
     /* the open slots from 0 up to 13 (ascending, the opposite of the two functions above) */
-    for (uint32_t slot = 0; slot < kOpenSlots; ++slot) {
+    for (uint32_t slot = 0; slot < kDialogCount; ++slot) {
         int32_t opened = OpenedDialogs[slot];
         if (opened == 0)
             continue;
