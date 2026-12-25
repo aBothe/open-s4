@@ -2963,7 +2963,7 @@ void game::roles::buildings::CTradingBuildingRole::Slot22(game::simulation::Obje
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794660; wParam 0 */
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event event(eventType, 0, 0x00794660u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }

@@ -69,7 +69,7 @@ int32_t CTutorial::HandleEvent(int32_t *out, const Message *msg)
         break;
 
     case 0x192: /* 0x004BC2DF: +0x45C > 0: FireEvent(0x10, 0). Also reached by kind 0x25A */
-    case engine::EvnEventType::kInfoPanelHide:
+    case engine::EvnEventType::kInfoPanelOpen:
         if (ManagerInt(0x45C) > 0) CGameScriptManager::OfGameRun()->FireEvent(0x10, 0);
         break;
 

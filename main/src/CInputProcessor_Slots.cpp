@@ -5323,7 +5323,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426710(void *recordPtr, uint32_t eventFl
     }
 
     DwordAtLogicRecord(record, 0x04) = 0x1C;
-    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
@@ -5354,7 +5354,7 @@ uint32_t CC_CDECL S4R_LogicRecordCommand426990(void *recordPtr, uint32_t flag)
     }
 
     DwordAtLogicRecord(record, 0x04) = 0x1B;
-    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     uint32_t result = 0;
@@ -5379,7 +5379,7 @@ void CC_CDECL S4R_CursorRecord4A19B0(void *record, uint32_t flag)
     } else {
         rec[0x08] = 0u;
     }
-    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
     if (events != nullptr) {
@@ -5421,7 +5421,7 @@ void CC_CDECL S4R_CursorRecord4A18C0(void *record)
         *reinterpret_cast<uint32_t *>(rec + 0x40u) = id;
         engine::IEventEngine *const events = engine::IEventEngine::Current();
         if (events != nullptr) {
-            engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelShow, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
+            engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));
             events->SendAMessage(ev);
         }
     }
@@ -5452,7 +5452,7 @@ void CC_CDECL S4R_SelectionCounts46C500(void *record, uint32_t eventFlag)
         }
     }
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x14u;
-    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
         engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(record)));

@@ -9,7 +9,7 @@
    then CMissionCD3 when bit 0 is still clear). The flags go to the button flags of the state (0x7B7750) and the controls of the current
    dialog are set. Nothing else happens when the text manager does not exist (0xA32A3C). Otherwise the state block at 0x7B8860 is cleared
    and set up (the random seed is (rand() * 32767 + rand()) % 1000000), the nine entries are reset, the texts of the dialog are set, and
-   the add-on controls are shown; the last call is 0x5478F0 (not rebuilt). */
+   the add-on controls are shown; the last call is 0x5478F0 (S4R_RefreshRandomMapParameterValues, GuiRefreshRandomMapValues.hpp). */
 void CC_CDECL S4R_RefreshRandomMapParameters(void);
 
 #endif

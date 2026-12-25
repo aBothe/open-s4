@@ -2148,7 +2148,7 @@ void game::simulation::CCart::Slot37(uint8_t flag)
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; lParam is the CVehicleLoadInfo record at 0x794290 */
     game::roles::settlers::CDonkeyRole::SnapshotSize() = 0x15;
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event event(eventType, 0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CVehicleLoadInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(event);
 }

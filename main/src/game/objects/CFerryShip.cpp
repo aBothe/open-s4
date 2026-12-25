@@ -850,7 +850,7 @@ void game::simulation::CFerryShip::ReportSubkindCounts(uint32_t flag)
             ReportWord(static_cast<unsigned>(reportWord)) += static_cast<uint32_t>(entry->count);
     }
 
-    const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(eventType, 0, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CFerryLoadInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

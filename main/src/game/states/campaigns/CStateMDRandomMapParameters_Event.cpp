@@ -18,6 +18,7 @@
 #include "game/net/CNetGame.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6.h"
@@ -56,7 +57,6 @@ using msvc6::MsvcWString;
 
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
-#define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
@@ -73,7 +73,7 @@ static StateNode *&StateHead() { return ::game::StateList::Head(); }
 
 static void RefreshGui()
 {
-    ((void (CC_CDECL *)(void))ADDR_REFRESH)();
+    S4R_RefreshRandomMapParameterValues();   /* 0x5478F0 (GuiRefreshRandomMapValues.cpp) */
 }
 
 static void CloseScreenDialog()

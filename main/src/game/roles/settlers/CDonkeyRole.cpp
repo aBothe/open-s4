@@ -938,7 +938,7 @@ bool CDonkeyRole::Slot33(bool flag)
     game::roles::settlers::CDonkeyRole::SnapshotField5C() = entries[0].field08;           /* +0x14 <- this +0x5C */
     game::roles::settlers::CDonkeyRole::SnapshotSecond60() = entries[1].first;             /* +0x18 <- this +0x60 */
     game::roles::settlers::CDonkeyRole::SnapshotSize() = 0x18;                         /* +0x04 */
-    const unsigned type = flag ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = flag ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0u, reinterpret_cast<uintptr_t>(&info));
     return engine::IEventEngine::Current()->SendAMessage(ev);
 }

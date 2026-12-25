@@ -482,7 +482,7 @@ void game::roles::buildings::CProductionBuildingRole::Slot22(game::simulation::O
     StoreItemPairs(listB, listBEnd, reinterpret_cast<ItemPair *>(kPairsListB));
     StoreItemPairs(listA, listAEnd, reinterpret_cast<ItemPair *>(kPairsListA));
 
-    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CResourceUpgradeInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

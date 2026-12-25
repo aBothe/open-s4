@@ -39,9 +39,8 @@ uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatistic
 void S4R_CGoodsStatisticInfo_Construct(void) { game::info::CGoodsStatisticInfo::Instance().Construct(); }
 
 /* 0x4A1760: the goods statistic logic command (cdecl; ret 0). See the declaration in CGoodsStatisticInfo.hpp. */
-void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uint32_t flag, uint32_t eventFlag)
+void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t refresh, uint32_t detailFlag)
 {
-    (void)unused;
     uint8_t *const rec = static_cast<uint8_t *>(
         msvc6::RTDynamicCast(
             source, 0, game::RttiTypes::InfoExchange(), reinterpret_cast<const void *>(uintptr_t(0x00650048u)), 0));
@@ -49,8 +48,8 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
         S4R_NO_TAIL_JUMP();
         return;
     }
-    rec[0x08] = static_cast<uint8_t>(flag);
-    if (static_cast<uint8_t>(flag) == 0) {
+    rec[0x08] = static_cast<uint8_t>(detailFlag);
+    if (static_cast<uint8_t>(detailFlag) == 0) {
         const uint32_t player = game::CPlayerManager::LocalPlayer();
         for (uint32_t k = 1; k < 0x2Bu; ++k) {
             uint8_t *const entry = rec + 0x0Cu + 8u * (k - 1u);
@@ -76,7 +75,7 @@ void CC_CDECL S4R_GoodsStatisticCommand4A1760(void *source, uint32_t unused, uin
         }
     }
     *reinterpret_cast<uint32_t *>(rec + 0x04u) = 0x20u;
-    const unsigned type = static_cast<uint8_t>(eventFlag) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = static_cast<uint8_t>(refresh) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
         engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(rec)));
@@ -106,7 +105,7 @@ void CC_CDECL S4R_GoodsStatisticRefresh4BA690(void)
             }
         }
     }
-    const unsigned type = engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
         engine::CEvn_Event ev(type, 0u, reinterpret_cast<uintptr_t>(&game::info::CEconomyGameInfo::Instance()));
@@ -179,7 +178,7 @@ void CC_THISCALL S4R_PlayerStatSums4BA360(void *self)
     *reinterpret_cast<uint32_t *>(uintptr_t(0x00794614u)) = 0x25u;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events != nullptr) {
-        engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelShow, 0u, reinterpret_cast<uintptr_t>(&game::info::CExtendedMenuInfo::Instance()));
+        engine::CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0u, reinterpret_cast<uintptr_t>(&game::info::CExtendedMenuInfo::Instance()));
         events->SendAMessage(ev);
     }
     S4R_NO_TAIL_JUMP();

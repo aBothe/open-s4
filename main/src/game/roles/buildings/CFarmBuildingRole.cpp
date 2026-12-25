@@ -246,7 +246,7 @@ void CFarmBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
     target = CObjectList::Instance()[objectId];
     game::roles::buildings::CFarmBuildingRole::StatSlot15() = reinterpret_cast<ByteGetter>(VFUNC(target, 15))(target);
 
-    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CResourceCollectorInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

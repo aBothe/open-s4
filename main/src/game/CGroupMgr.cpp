@@ -58,7 +58,7 @@ void SendSideBarEvent(void *info, uint8_t flag)
     if (events == nullptr) {
         return;
     }
-    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen;
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(info)));
     events->SendAMessage(ev);
 }

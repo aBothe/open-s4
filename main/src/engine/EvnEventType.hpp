@@ -66,23 +66,24 @@ struct EvnEventType {
         /* 0x259: the selection is reset; the handler resets the panel buttons (ResetPanelButtons). Sent by NotifySelectionReset
          * and BeginBoxSelection after 0x260 (guess: the name of the reset is from the handler). */
         kSelectionReset = 0x259,
-        /* 0x25A: an info record is hidden (guess). Sent with the record as lParam when the flag is clear (CMineRole, CStorageBuildingRole,
-         * CFarmBuildingRole and about 25 other senders); the handler clears the panel flag. */
-        kInfoPanelHide = 0x25A,
+        /* 0x25A: open the panel of an info record. Sent with the record as lParam when the flag is clear (CMineRole, CStorageBuildingRole,
+         * CFarmBuildingRole and about 25 other senders); the handler clears the panel flag and opens the
+         * panel (OpenTypePanel). */
+        kInfoPanelOpen = 0x25A,
         /* 0x25B: the selection is cleared (guess). EmptySelection and the quit dialog's "No" (CMD_QUIT_NO_1) send it; the handler clears
          * the panel flag and refreshes the panel (RefreshPanel). */
         kSelectionCleared = 0x25B,
-        /* 0x25C: an info record is shown (guess). The counterpart of 0x25A: sent when the flag is set; the handler calls Call5618F0
+        /* 0x25C: refresh the open panel from an info record. The counterpart of 0x25A: sent when the flag is set; the handler calls Call5618F0
          * when the panel is open. */
-        kInfoPanelShow = 0x25C,
+        kInfoPanelRefresh = 0x25C,
         /* 0x25D: the zoom changed. CStateGame_View (event 0x25D, lParam the zoom as a fraction); CStateGame ZoomUp and ZoomDown send it;
          * the handler moves the slider (SetSliderPosition). */
         kZoom = 0x25D,
-        /* 0x25E: an info record is shown in the sub panel (guess). CWorkshopBuildingRole, CGroupMgr (SendSideBarEvent) and
+        /* 0x25E: refresh the sub panel from an info record (guess). CWorkshopBuildingRole, CGroupMgr (SendSideBarEvent) and
          * CStorageBuildingRole send it when the flag is set; the handler calls Call5618F0 when a sub dialog is open. */
-        kInfoSubPanelShow = 0x25E,
-        /* 0x25F: the sub panel's info is hidden (guess). The counterpart of 0x25E; the handler calls ReplaceSubPanel. */
-        kInfoSubPanelHide = 0x25F,
+        kInfoSubPanelRefresh = 0x25E,
+        /* 0x25F: open the sub panel of an info record (guess). The counterpart of 0x25E; the handler calls ReplaceSubPanel. */
+        kInfoSubPanelOpen = 0x25F,
         /* 0x260: the sub dialog is closed. The handler closes subDialog; CInputProcessor sends it in NotifySelectionReset and
          * DispatchSelectedKind before the reset. */
         kCloseSubDialog = 0x260,

@@ -384,7 +384,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     rec.slot15Value = static_cast<uint8_t>(target->CallSlot15());
     rec.statValue = static_cast<uint32_t>(S4R_StatValueA(player));
 
-    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, 0x007944A8u);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }

@@ -4,6 +4,7 @@
    this port does the same. The 64-bit remainder of the seed (helper 0x5B04B0) is computed in 32 bits: rand() <= 32767, so the sum fits. */
 #include "s4.h"
 #include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "addons/CAddOn.hpp"
@@ -120,6 +121,6 @@ void CC_CDECL S4R_RefreshRandomMapParameters(void)
     if (addons::CMissionCD2::Current()->IsAvailable())
         gui->SetText(dialog, 0x7EA, texts->GetText(0xA1A));
 
-    /* the last call of the original: 0x5478F0 (not rebuilt; no arguments) */
-    reinterpret_cast<void(CC_CDECL *)(void)>(0x005478F0)();
+    /* the last call of the original: 0x5478F0 (GuiRefreshRandomMapValues.cpp; no arguments) */
+    S4R_RefreshRandomMapParameterValues();
 }

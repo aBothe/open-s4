@@ -437,7 +437,7 @@ void CStorageBuildingRole::Slot22(game::simulation::ObjectBase *object, uint8_t 
     }
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794598; wParam 0 */
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event event(eventType, 0, 0x00794598u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }
@@ -562,7 +562,7 @@ void CStorageBuildingRole::SendSideBarInfo(game::info::CStorageSideBarInfo *info
         pairs[2 * i + 1] = field180[i];
     }
 
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen;
     engine::CEvn_Event event(eventType, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(info)));
     if (engine::IEventEngine::Current() != nullptr)
         engine::IEventEngine::Current()->SendAMessage(event);

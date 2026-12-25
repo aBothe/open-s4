@@ -578,7 +578,7 @@ void game::roles::buildings::CWorkshopBuildingRole::Slot22(game::simulation::Obj
         info.roleByte17C = field17C;
     }
 
-    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -949,7 +949,7 @@ uint32_t game::roles::buildings::CWorkshopBuildingRole::FillVehicleBarInfo(game:
     }
 
     info.field04 = 0x11;
-    engine::CEvn_Event event(flag != 0 ? engine::EvnEventType::kInfoSubPanelShow : engine::EvnEventType::kInfoSubPanelHide, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
+    engine::CEvn_Event event(flag != 0 ? engine::EvnEventType::kInfoSubPanelRefresh : engine::EvnEventType::kInfoSubPanelOpen, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     if (events == NULL)
         return 0;

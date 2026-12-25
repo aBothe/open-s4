@@ -144,7 +144,7 @@ void CEcoSectorManager::ChangeTransportPriorityAndNotify(uint32_t good, int32_t 
         return; /* no sector: no change and no event */
     sector->ChangeTransportPriority(static_cast<game::GoodKind>(good), change);
     engine::IEventEngine *const events = engine::IEventEngine::Current();
-    CEvn_Event ev(engine::EvnEventType::kInfoPanelShow, 0,static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CTransportpriorityInfo::Instance())));
+    CEvn_Event ev(engine::EvnEventType::kInfoPanelRefresh, 0,static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CTransportpriorityInfo::Instance())));
     if (events != nullptr)
         events->SendAMessage(ev);
 }

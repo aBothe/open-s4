@@ -39,7 +39,7 @@ constexpr int kRowCount = 8;
 constexpr int kTextSize = 0x100;
 
 /* 0x56ACF0 (thiscall: the record in ecx, the out pointer on the stack, ret 4; returns the out pointer): copies the record's name, a
- * {bool; std::wstring} object of 0x14 bytes whose string starts at +4 */
+ * std::wstring at +0x18 of the record, into the wstring at the out pointer */
 typedef uint8_t *(CC_THISCALL *CopyRecordNameFn)(const void *record, uint8_t *out);
 
 int32_t ReadInt(uintptr_t address)
@@ -47,18 +47,13 @@ int32_t ReadInt(uintptr_t address)
     return *reinterpret_cast<const int32_t *>(address);
 }
 
-msvc6::MsvcWString &NameOf(uint8_t *copy)
-{
-    return *reinterpret_cast<msvc6::MsvcWString *>(copy + 4);
-}
-
 /* the name of a record as the text of its row: the copy of the name, converted with wcstombs (256 bytes), then the copy is released
  * (the buffer's count byte: operator delete at 0 or 0xFF, else decremented) */
 void ConvertName(uintptr_t record, char (&text)[kTextSize])
 {
-    alignas(4) uint8_t copy[0x14];
+    alignas(4) uint8_t copy[sizeof(msvc6::MsvcWString)];
     reinterpret_cast<CopyRecordNameFn>(kNameCopy)(reinterpret_cast<const void *>(record), copy);
-    msvc6::MsvcWString &name = NameOf(copy);
+    msvc6::MsvcWString &name = *reinterpret_cast<msvc6::MsvcWString *>(copy);
     crt_wcstombs(text, name.CStr(), kTextSize);
     name.ReleaseShared();
 }

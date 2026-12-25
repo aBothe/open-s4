@@ -276,7 +276,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot22(game::simulation::Objec
         info.target.slot15 = WorkUpSlot15Of(CObjectList::Instance()[word17E]);
     }
 
-    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&record)));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 

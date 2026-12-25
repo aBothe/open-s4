@@ -120,8 +120,12 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   0x52E300, 0x52ECC0, 0x530D60, 0x5335F0, 0x535270, 0x55D9F0, 0x55E880, the keyboard shortcuts 0x561B70, the
   multiplayer handlers 0x5783F0, 0x578840, 0x57B4B0 (with 0x578140) and 0x4D4290. In 0x578840 the argument mapping
   of the `LoadMap` call should be checked with a network game.
-- **Cleanup:** the panel dialog files repeat the same helpers (sound of a word, send logic then sound, tooltip) in
-  anonymous namespaces; move them to one header.
+- **Still original:** 0x562D60 (a dialog procedure; the `std::string` block of control 0x3C9, 0x56316D to 0x563376, is
+  the open part. Message 0 calls 0x562A00, messages 5 and 6 call 0x562C70 for controls 0x3BE to 0x3C1, message 10 also
+  calls `CMenuItemList::Refresh` 0x562420).
+- **Panel click test** (`tools/test/paneltest.ps1`, 27 steps; `-Original` takes the reference shots): compare the two
+  sets of screenshots by eye. It found a crash in the statistic legend and wrong argument slots in the goods and settler
+  statistic commands 0x4A1760 and 0x4572E0. Hooks in the "assumed unused" table never ran in a test, so their argument order is unproven.
 
 ## 2. Hit-count tables from the last measured runs
 

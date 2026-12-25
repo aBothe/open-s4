@@ -344,7 +344,7 @@ uint8_t game::roles::buildings::CBarrackRole::Slot22(game::simulation::ObjectBas
     } ev;
     engine::IEventEngine *events = engine::IEventEngine::Current();
     ev.vtable = CEvn_Event_vftable;
-    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     ev.wParam = 0;
     ev.lParam = 0x00794230;
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */

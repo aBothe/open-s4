@@ -571,6 +571,10 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/VehicleBarDialogProc.hpp"
+#include "game/PanelDialog24MessageProc.hpp"
+#include "game/SoundDialog25MessageProc.hpp"
+#include "game/GuiRefreshRandomMapValues.hpp"
 #include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "game/LoadMapFile.hpp"
@@ -4302,14 +4306,14 @@ static const hooks::Hook kHooks[] = {
     {0x00457620, {0x6A, 0xFF, 0x68, 0xA9, 0x3A}, (void *)S4R_CSettlerProductionInfo_Command457620, "settler production info command (0x457620; cdecl; record and flag byte; ret 0; SEH frame dropped)", true},
     {0x00457970, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSoldierInfo_Command457970, "settler selection command (0x457970; cdecl; record and a second argument that the original overwrites with the count; ret 0; SEH frame dropped)", true},
     {0x00457BC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSpecialistsInfo_Command457BC0, "specialists selection command (0x457BC0; cdecl; record and a second argument that the original overwrites with the count; ret 0; SEH frame dropped)", true},
-    {0x004572E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettlerStatisticInfo_Command4572E0, "settler statistic command (0x4572E0; cdecl; source object and a flag byte; ret 0; dynamic cast and SEH frame dropped)", true},
+    {0x004572E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettlerStatisticInfo_Command4572E0, "settler statistic command (0x4572E0; cdecl; source object; refresh and detail flag bytes; ret 0; dynamic cast and SEH frame dropped)", true},
     {0x00426710, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LogicRecordCommand426710, "logic record command (0x426710; cdecl; record, event flag, selection flag byte; ret 0; SEH frame dropped)"},
     {0x00426990, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LogicRecordCommand426990, "logic record command 2 (0x426990; cdecl; record and a flag byte; ret 0; SEH frame dropped)", true},
     {0x0041F960, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CInfoExchangeInt_Event41F960, "first selected object event (0x41F960; thiscall; no arguments; eax kept on the no-engine path; SEH frame dropped)", true},
     {0x0046E230, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_MovingEntity_HandleEvent46E230, "moving entity base event handler (0x46E230; thiscall; one event argument; ret 4; SEH frame dropped)"},
     {0x004A19B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CursorRecord4A19B0, "cursor object record command (0x4A19B0; cdecl; record and flag; ret 0; SEH frame dropped)", true},
     {0x004A18C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CursorRecord4A18C0, "cursor object record update (0x4A18C0; cdecl; one record argument; ret 0; SEH frame dropped)", true},
-    {0x004A1760, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_GoodsStatisticCommand4A1760, "goods statistic logic command (0x4A1760; cdecl; four arguments; ret 0; SEH frame dropped)", true},
+    {0x004A1760, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_GoodsStatisticCommand4A1760, "goods statistic logic command (0x4A1760; cdecl; three arguments; ret 0; SEH frame dropped)", true},
     {0x0046C500, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SelectionCounts46C500, "selection count record command (0x46C500; cdecl; record and flag; ret 0; SEH frame dropped)", true},
     {0x004BA690, {0x6A, 0xFF, 0x68, 0x89, 0x6B}, (void *)S4R_GoodsStatisticRefresh4BA690, "statistic refresh of 0x7949B0 (0x4BA690; cdecl; no arguments; ret 0; SEH frame dropped)", true},
     {0x004BA360, {0x6A, 0xFF, 0x68, 0x69, 0x6B}, (void *)S4R_PlayerStatSums4BA360, "per-player statistic sums (0x4BA360; thiscall; no stack arguments; ret 0; SEH frame dropped)", true},
@@ -7224,6 +7228,23 @@ static const hooks::Hook kHooks[] = {
     {0x00535270, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateCampaignDark_DialogProc, "CStateCampaignDark dialog proc (0x535270; cdecl; dialog 9)"},
     {0x005783F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnMapBlockRequest, "CGameHost::OnMapBlockRequest (0x5783F0; handler table 0xD0)"},
     {0x00578840, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnMapBlockArrived, "CGameHost::OnMapBlockArrived (0x578840; handler table 0xD4)"},
+    {0x00529560, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog10_MessageProc, "Dialog 0x10 message procedure (0x529560; race panel; cdecl; bool)"},
+    {0x0052A760, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog11_MessageProc, "Dialog 0x11 message procedure (0x52A760; trade statistic panel; cdecl; bool)"},
+    {0x0052D400, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2D_MessageProc, "Dialog 0x2D message procedure (0x52D400; percent panel; cdecl; bool)"},
+    {0x0056CCD0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog19_MessageProc, "Dialog 0x19 message procedure (0x56CCD0; value panel; cdecl; bool)"},
+    {0x005271F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog16_MessageProc, "Dialog 0x16 message procedure (0x5271F0; barracks statistic)"},
+    {0x00559330, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0D_MessageProc, "Dialog 0x0D message procedure (0x559330; sub panel 28/4)"},
+    {0x00557E30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0A_MessageProc, "Dialog 0x0A message procedure (0x557E30; sub panel 28/2)"},
+    {0x0054AA40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog30_MessageProc, "Dialog 0x30 message proc (0x54AA40; cdecl; ret 0; bool)"},
+    {0x0054CF00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2F_MessageProc, "Dialog 0x2F message proc (0x54CF00; cdecl; ret 0; bool)"},
+    {0x0054FBF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog35_MessageProc, "Dialog 0x35 message proc (0x54FBF0; cdecl; ret 0; bool)"},
+    {0x00550B40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog36_MessageProc, "Dialog 0x36 message proc (0x550B40; cdecl; ret 0; bool)"},
+    {0x0054D7A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_VehicleBarDialogProc, "S4R_VehicleBarDialogProc (0x54D7A0; GuiDialogProc of the vehicle bar dialog 0x33; cdecl; ret)"},
+    {0x00565330, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_PanelDialog24MessageProc, "S4R_PanelDialog24MessageProc (0x565330; GuiDialogProc of the panel dialog 0x24; cdecl; ret)"},
+    {0x00566BA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SoundDialog25MessageProc, "S4R_SoundDialog25MessageProc (0x566BA0; GuiDialogProc of the sound dialog 0x25; cdecl; ret)"},
+    {0x005433B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateTutorial_DialogProc, "CStateTutorial::DialogProc (0x5433B0; GuiDialogProc of dialog 0xB; cdecl; ret)"},
+    {0x005478F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshRandomMapParameterValues, "GuiRefresh::RandomMapParameterValues (0x5478F0; cdecl; ret 0)"},
+    {0x00566010, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_OptionsDialog27_MessageProc, "CGuiEventHandler options dialog 0x27 message proc (0x566010; cdecl; ret 0; bool; header: CGuiEventHandler.hpp)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

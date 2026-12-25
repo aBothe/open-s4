@@ -193,6 +193,11 @@ void CC_CDECL S4R_CGuiEventHandler_SelectMenuButtons(uint32_t flags);           
 void CC_CDECL S4R_CGuiEventHandler_UpdateWaitText(uint32_t tick);                                              /* 0x55C990 */
 bool CC_CDECL S4R_CGuiEventHandler_TooltipDialogProc(int32_t event, int32_t ctrl, int32_t param); /* 0x56DA60 */
 bool CC_CDECL S4R_CGuiEventHandler_WaitDialogProc(int32_t event, int32_t ctrl, int32_t param);    /* 0x55CA70 */
+bool CC_CDECL S4R_Dialog30_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54AA40 */
+bool CC_CDECL S4R_Dialog2F_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54CF00 */
+bool CC_CDECL S4R_Dialog35_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54FBF0 */
+bool CC_CDECL S4R_Dialog36_MessageProc(int msg, int wParam, int lParam);                                       /* 0x550B40 */
+bool CC_CDECL S4R_OptionsDialog27_MessageProc(int event, int ctrl, int param);                                       /* 0x566010 */
 void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message);                             /* 0x562920 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */
 void CC_THISCALL S4R_CGuiEventHandler_ResetFields(CGuiEventHandler *self);                                    /* 0x55F810 */

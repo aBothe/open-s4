@@ -755,7 +755,7 @@ void game::roles::buildings::CMilitaryBuildingRole::Slot22(game::simulation::Obj
         MilitarySetPair(listB, k, 0xFF, 0);
 
     /* the event: 0x25C when the flag's low byte is set, else 0x25A; wParam 0; lParam the record at 0x794250 */
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event event(eventType, 0, 0x00794250u);
     engine::IEventEngine::Current()->SendAMessage(event);
 }

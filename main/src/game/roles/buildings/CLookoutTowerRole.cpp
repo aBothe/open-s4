@@ -369,7 +369,7 @@ uint8_t game::roles::buildings::CLookoutTowerRole::Slot22(game::simulation::Obje
     } ev;
     engine::IEventEngine *events = engine::IEventEngine::Current();
     ev.vtable = CEvn_Event_vftable;
-    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    ev.type = (static_cast<uint8_t>(flag) != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     ev.wParam = 0;
     ev.lParam = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()));
     /* extra: the first word of the event engine's current handle, 0 when there is none (the same as the inline constructor) */

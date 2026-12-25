@@ -487,7 +487,7 @@ void game::roles::buildings::CMineRole::Slot22(game::simulation::ObjectBase *obj
     game::roles::buildings::CMineRole::StatByte1E() = static_cast<uint8_t>(watched->CallSlot15());
 
     /* the event: 0x25C with the flag (its low byte), else 0x25A; the lParam is the address 0x794AB8; wParam 0 */
-    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned eventType = (flag != 0) ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event event(eventType, 0, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CResourceUpgradeInfo::Instance())));
     engine::IEventEngine::Current()->SendAMessage(event);
 }

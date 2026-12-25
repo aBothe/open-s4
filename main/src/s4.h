@@ -322,9 +322,19 @@ bool  CC_CDECL    S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lPara
 bool  CC_CDECL    S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of dialog 0x0E, the building site panel (game/states/Dialog0EMessageProc.cpp): 0x527C20 */
 bool  CC_CDECL    S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog10_MessageProc(int msg, int wParam, int lParam);  /* 0x529560: race panel (object type 4) */
+bool  CC_CDECL    S4R_Dialog11_MessageProc(int msg, int wParam, int lParam);  /* 0x52A760: trade statistic panel (object type 5) */
+bool  CC_CDECL    S4R_Dialog2D_MessageProc(int msg, int wParam, int lParam);  /* 0x52D400: percent panel (object type 18) */
+bool  CC_CDECL    S4R_Dialog19_MessageProc(int msg, int wParam, int lParam);  /* 0x56CCD0: value panel (object type 33) */
 /* the message procedures of dialog 0x2C (game/states/Dialog2CMessageProc.cpp): 0x52DC30, and of dialog 0x29 (Dialog29MessageProc.cpp): 0x52ECC0 */
 bool  CC_CDECL    S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_Dialog29_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x16, the barracks statistic (game/states/Dialog16MessageProc.cpp): 0x5271F0 */
+bool  CC_CDECL    S4R_Dialog16_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0D, the sub-panel of statistic type 28 sub type 4 (game/states/Dialog0DMessageProc.cpp): 0x559330 */
+bool  CC_CDECL    S4R_Dialog0D_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0A, the sub-panel of statistic type 28 sub type 2 (game/states/Dialog0AMessageProc.cpp): 0x557E30 */
+bool  CC_CDECL    S4R_Dialog0A_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the menu dialogs of a network game (game/states/NetworkMenuDialogMessageProc.cpp): 0x56D630 */
 bool  CC_CDECL    S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */

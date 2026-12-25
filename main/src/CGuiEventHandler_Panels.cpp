@@ -25,17 +25,17 @@ struct TypePanel {
 
 const TypePanel kTypePanels[] = {
     {0, 0x0F, 0x00528320, true},   {1, 0x0E, reinterpret_cast<uint32_t>(S4R_Dialog0E_MessageProc), true},   {2, 0x12, reinterpret_cast<uint32_t>(S4R_Dialog12_MessageProc), true},   {3, 0x13, reinterpret_cast<uint32_t>(S4R_Dialog13_MessageProc), true},
-    {4, 0x10, 0x00529560, true},   {5, 0x11, 0x0052A760, true},   {6, 0x17, reinterpret_cast<uint32_t>(S4R_Dialog17_MessageProc), true},   {7, 0x16, 0x005271F0, true},
-    {8, 0x14, reinterpret_cast<uint32_t>(S4R_Dialog14_MessageProc), true},   {9, 0x18, reinterpret_cast<uint32_t>(S4R_Dialog18_MessageProc), true},   {10, 0x2B, 0x0052F840, false}, {18, 0x2D, 0x0052D400, true},
+    {4, 0x10, reinterpret_cast<uint32_t>(S4R_Dialog10_MessageProc), true},   {5, 0x11, reinterpret_cast<uint32_t>(S4R_Dialog11_MessageProc), true},   {6, 0x17, reinterpret_cast<uint32_t>(S4R_Dialog17_MessageProc), true},   {7, 0x16, reinterpret_cast<uint32_t>(S4R_Dialog16_MessageProc), true},
+    {8, 0x14, reinterpret_cast<uint32_t>(S4R_Dialog14_MessageProc), true},   {9, 0x18, reinterpret_cast<uint32_t>(S4R_Dialog18_MessageProc), true},   {10, 0x2B, 0x0052F840, false}, {18, 0x2D, reinterpret_cast<uint32_t>(S4R_Dialog2D_MessageProc), true},
     {19, 0x2C, reinterpret_cast<uint32_t>(S4R_Dialog2C_MessageProc), true},  {20, 0x28, 0x0052F2A0, true},  {21, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},  {22, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},
     {23, 0x2A, reinterpret_cast<uint32_t>(S4R_Dialog2A_MessageProc), true},  {24, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},  {29, 0x1F, 0x00568400, false}, {30, 0x1E, 0x00567D90, false},
-    {31, 0x20, 0x0055D200, false}, {32, 0x1B, 0x005541F0, false}, {33, 0x19, 0x0056CCD0, false}, {34, 0x1A, reinterpret_cast<uint32_t>(S4R_Dialog1A_MessageProc), false},
+    {31, 0x20, 0x0055D200, false}, {32, 0x1B, 0x005541F0, false}, {33, 0x19, reinterpret_cast<uint32_t>(S4R_Dialog19_MessageProc), false}, {34, 0x1A, reinterpret_cast<uint32_t>(S4R_Dialog1A_MessageProc), false},
     {36, 0x4D, 0x0055CD00, false},
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
 const TypePanel kSubPanels[] = {
-    {0, 0x09, 0x00554B10, false}, {1, 0x0B, 0x00555F30, false}, {2, 0x0A, 0x00557E30, false},
-    {3, 0x0C, 0x0055A680, false}, {4, 0x0D, 0x00559330, false},
+    {0, 0x09, 0x00554B10, false}, {1, 0x0B, 0x00555F30, false}, {2, 0x0A, reinterpret_cast<uint32_t>(S4R_Dialog0A_MessageProc), false},
+    {3, 0x0C, 0x0055A680, false}, {4, 0x0D, reinterpret_cast<uint32_t>(S4R_Dialog0D_MessageProc), false},
 };
 
 /* the refresh function of each type, 0 for none */

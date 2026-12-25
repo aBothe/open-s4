@@ -22,6 +22,9 @@
 #include "game/GuiRefreshMenuMessage.hpp"
 #include "game/GuiRefreshInGameSave.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
+#include "game/VehicleBarDialogProc.hpp"
+#include "game/PanelDialog24MessageProc.hpp"
+#include "game/SoundDialog25MessageProc.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
@@ -537,10 +540,10 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
         panelDialog = -1;
     }
     switch (record[0]) {
-    case 0: Gui().OpenDialog(0x24, Proc(0x00565330)); panelDialog = 0x24; break;
-    case 1: Gui().OpenDialog(0x25, Proc(0x00566BA0)); panelDialog = 0x25; break;
+    case 0: Gui().OpenDialog(0x24, S4R_PanelDialog24MessageProc); panelDialog = 0x24; break;
+    case 1: Gui().OpenDialog(0x25, S4R_SoundDialog25MessageProc); panelDialog = 0x25; break;
     case 2: Gui().OpenDialog(0x26, S4R_OptionsDialog26_MessageProc); panelDialog = 0x26; break;
-    case 3: Gui().OpenDialog(0x27, Proc(0x00566010)); panelDialog = 0x27; break;
+    case 3: Gui().OpenDialog(0x27, S4R_OptionsDialog27_MessageProc); panelDialog = 0x27; break;
     case 4: Gui().OpenDialog(0x3A, Proc(0x0055C0B0)); panelDialog = 0x3A; break;
     case 5: Gui().OpenDialog(0x21, S4R_InGameSaveDialog_MessageProc); panelDialog = 0x21; break;
     default: break;
@@ -560,12 +563,12 @@ void CGuiEventHandler::ReplaceSubPanel(const engine::CEvn_Event &message)
     }
     switch (record[1]) {
     case 0x0B: Gui().OpenDialog(0x2E, Proc(0x005532D0)); subDialog = 0x2E; break;
-    case 0x0C: Gui().OpenDialog(0x2F, Proc(0x0054CF00)); subDialog = 0x2F; break;
-    case 0x0D: Gui().OpenDialog(0x36, Proc(0x00550B40)); subDialog = 0x36; break;
-    case 0x0E: Gui().OpenDialog(0x35, Proc(0x0054FBF0)); subDialog = 0x35; break;
+    case 0x0C: Gui().OpenDialog(0x2F, S4R_Dialog2F_MessageProc); subDialog = 0x2F; break;
+    case 0x0D: Gui().OpenDialog(0x36, S4R_Dialog36_MessageProc); subDialog = 0x36; break;
+    case 0x0E: Gui().OpenDialog(0x35, S4R_Dialog35_MessageProc); subDialog = 0x35; break;
     case 0x0F: Gui().OpenDialog(0x32, Proc(0x0054B4E0)); subDialog = 0x32; break;
-    case 0x10: Gui().OpenDialog(0x30, Proc(0x0054AA40)); subDialog = 0x30; break;
-    case 0x11: Gui().OpenDialog(0x33, Proc(0x0054D7A0)); subDialog = 0x33; break;
+    case 0x10: Gui().OpenDialog(0x30, S4R_Dialog30_MessageProc); subDialog = 0x30; break;
+    case 0x11: Gui().OpenDialog(0x33, S4R_VehicleBarDialogProc); subDialog = 0x33; break;
     case 0x19: Gui().OpenDialog(0x37, Proc(0x00551360)); subDialog = 0x37; break;
     case 0x1A: Gui().OpenDialog(0x38, Proc(0x005524F0)); subDialog = 0x38; break;
     case 0x1B: Gui().OpenDialog(0x34, Proc(0x0054E250)); subDialog = 0x34; break;
@@ -843,7 +846,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
     case 0x0B: return Call562110(message);
     case engine::EvnEventType::kPanelClosed: return OnPanelClosed();
     case engine::EvnEventType::kSelectionReset: return ResetPanelButtons();
-    case engine::EvnEventType::kInfoPanelHide:
+    case engine::EvnEventType::kInfoPanelOpen:
         panelFlag = 0;
         OpenTypePanel(message);
         return 1;
@@ -851,7 +854,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         panelFlag = 0;
         RefreshPanel();
         return 1;
-    case engine::EvnEventType::kInfoPanelShow:
+    case engine::EvnEventType::kInfoPanelRefresh:
         if (panelDialog != -1)
             RefreshTypePanel(message);
         return 1;
@@ -859,11 +862,11 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         if (sliderDialog != -1)
             SetSliderPosition(sliderDialog, 0x265, static_cast<int>(message.lParam));
         return 1;
-    case engine::EvnEventType::kInfoSubPanelShow:
+    case engine::EvnEventType::kInfoSubPanelRefresh:
         if (subDialog != -1)
             RefreshTypePanel(message);
         return 1;
-    case engine::EvnEventType::kInfoSubPanelHide:
+    case engine::EvnEventType::kInfoSubPanelOpen:
         ReplaceSubPanel(message);
         return 1;
     case engine::EvnEventType::kCloseSubDialog:

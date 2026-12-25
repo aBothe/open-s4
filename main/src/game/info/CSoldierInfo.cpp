@@ -97,7 +97,7 @@ uint32_t CSoldierInfo::Command(CSoldierInfo *record, uint32_t flag)
     DwordAtS(r, 0x94) = game::statistics::CStatistic::Instance().PlayerWord1064(player);
     DwordAtS(r, 0x04) = 0x12;
 
-    const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
     uint32_t result = 0;

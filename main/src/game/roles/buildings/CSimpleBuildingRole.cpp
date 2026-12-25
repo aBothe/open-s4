@@ -541,7 +541,7 @@ void game::roles::buildings::CSimpleBuildingRole::Slot22(game::simulation::Objec
         rec.pad15 = 0;
     }
 
-    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide;
+    const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, typeIs1B ? static_cast<unsigned>(reinterpret_cast<uintptr_t>(&game::info::CBuildingInfoEx::Instance()))
                                             : 0x00793F20u);
     engine::IEventEngine::Current()->SendAMessage(ev);

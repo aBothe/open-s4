@@ -35,10 +35,13 @@ using ::game::states::menus::CStateTutorial;
 using msvc6::MsvcString;
 
 #define DLG_TUTORIAL           0x0B
-#define TutorialDialogProc     ((GuiDialogProc)0x005433B0) /* original */
 #define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */
 #define CMD_TUTORIAL_BACK      0x69
 #define CMD_TUTORIAL_CLOSE_ERR 0x72
+#define CTRL_TUTORIAL_BACK        0xAED  /* the back button; 0xAEE..0xAF9 are the tutorials 0..11 */
+#define CTRL_TUTORIAL_FIRST       0xAEE
+#define CTRL_TUTORIAL_LAST        0xAF9
+#define CTRL_TUTORIAL_DESCRIPTION 0xB03  /* the description text of the chosen tutorial */
 
 /* 0x4DD060 */
 CGameState *CC_CDECL CStateTutorial::Create(int param) { return new CStateTutorial(param); }
@@ -58,7 +61,7 @@ CStateTutorial::CStateTutorial(int)
 CStateTutorial::~CStateTutorial() { engine::IGuiEngine::Current()->CloseDialog(DLG_TUTORIAL); }
 
 /* 0x4DD750 */
-void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTORIAL, TutorialDialogProc); }
+void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTORIAL, S4R_CStateTutorial_DialogProc); }
 
 /* text id and control of each text of dialog 0xB, in the order of the original (0x5431F0); control 0xAED has no text */
 static const int kTutorialDialogTexts[][2] = {
@@ -160,6 +163,61 @@ bool CStateTutorial::HandleEvent(const CEvn_Event *ev)
         return true;
     }
     return false;
+}
+
+/* the description texts of the tutorials 0..11 (controls 0xAEE..0xAF9), the case of the listing 0x5434E0 table */
+static const int kTutorialDescriptionTextIds[] = {
+    0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827, 0x828, 0x81D, 0x81E, 0x81F,
+};
+
+/* 0x5433B0 (GuiDialogProc of dialog 0xB, cdecl, three arguments: event, ctrl, param; ret; returns al). Without the event engine
+ * it returns false, otherwise true. Events: 0 the texts (0x5431F0); 1 GuiSound 1 when bit 16 of ctrl is set, else 0; 3 the back
+ * button 0xAED sends command 0x69, the tutorials 0xAEE..0xAF9 send command 0x68 with wParam = control - 0xAEE, each after GuiSound 2;
+ * 5 the description of the tutorial in control 0xAEE..0xAF9 is set to its text (0xB03); 6 the same control is cleared for
+ * 0xAEE..0xAF9; 8 and 9 set the tooltip (or the extended one) to the text of param, -1 is blank. Every other event does nothing. */
+bool CC_CDECL S4R_CStateTutorial_DialogProc(int event, int ctrl, int param)
+{
+    if (engine::IEventEngine::Current() == NULL)
+        return false;
+    const unsigned id = (unsigned)ctrl & 0xFFFF;
+    switch (event) {
+    case 0:
+        CStateTutorial::FillDialogTexts();
+        break;
+    case 1:
+        S4R_GuiSound(((unsigned)ctrl & 0x10000) != 0 ? 1 : 0);
+        break;
+    case 3:
+        if (id == CTRL_TUTORIAL_BACK) {
+            S4R_GuiSound(2);
+            CEvn_Event ev(CMD_TUTORIAL_BACK, 0, 0);
+            engine::IEventEngine::Current()->SendAMessage(ev);
+        } else if (id >= CTRL_TUTORIAL_FIRST && id <= CTRL_TUTORIAL_LAST) {
+            S4R_GuiSound(2);
+            CEvn_Event ev(CMD_TUTORIAL_START, id - CTRL_TUTORIAL_FIRST, 0);
+            engine::IEventEngine::Current()->SendAMessage(ev);
+        }
+        break;
+    case 5:
+        if (id >= CTRL_TUTORIAL_FIRST && id <= CTRL_TUTORIAL_LAST) {
+            const char *text = resources::CTextManager::Current()->GetText(kTutorialDescriptionTextIds[id - CTRL_TUTORIAL_FIRST]);
+            engine::IGuiEngine::Current()->SetText(DLG_TUTORIAL, CTRL_TUTORIAL_DESCRIPTION, text);
+        }
+        break;
+    case 6:
+        if (id >= CTRL_TUTORIAL_FIRST && id <= CTRL_TUTORIAL_LAST)
+            engine::IGuiEngine::Current()->SetText(DLG_TUTORIAL, CTRL_TUTORIAL_DESCRIPTION, engine::IGuiEngine::EmptyText());
+        break;
+    case 8:
+        engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param));
+        break;
+    case 9:
+        engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param));
+        break;
+    default:
+        break;
+    }
+    return true;
 }
 
 S4R_STATE_THUNKS(CStateTutorial)

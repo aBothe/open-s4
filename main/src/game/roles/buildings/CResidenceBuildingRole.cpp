@@ -186,7 +186,7 @@ void CResidenceBuildingRole::Slot22(game::simulation::ObjectBase *obj, uint8_t f
     game::roles::buildings::CEyeCatcherRole::StatCount0() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 0));
     game::roles::buildings::CEyeCatcherRole::StatCount1() = static_cast<uint8_t>(CBuildingLists::Instance().CountOf(player, kind, 1));
 
-    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelShow : engine::EvnEventType::kInfoPanelHide, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
+    engine::CEvn_Event ev(flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&CBuildingInfoEx::Instance())));
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
