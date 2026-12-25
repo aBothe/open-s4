@@ -75,6 +75,11 @@ the loaded GfxEngine at its original entry addresses: `S4R_GfxInstallRenderHooks
 with `VirtualProtect`, and logs how many were installed. `S4REBUILD_SKIP=<name>` leaves a hook out, as for the
 game's hooks, so a rebuilt function can be compared with the original.
 
+After the hooks, the installer points the `GfxEngine.dll` imports of `S4_Main.exe` and `GuiEngine2.dll` at the rebuilt
+functions (`RedirectImports`; the import tables in memory only, the files stay untouched). Their calls then no longer
+pass through the original DLL, which Windows still loads because both files import it. The cursors and bitmaps are read
+from the DLL file (`GfxResources`).
+
 Verification plan:
 1. `tools\checkrets.py` only covers the game's hooks; the GfxEngine hooks are checked against the `ret N` of the
    originals in `docs\InitEngine-chain.md` (0x3C, 0, 8, 0, 0).
@@ -131,7 +136,7 @@ them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with
 ## Testing without the original code
 
 `S4REBUILD_GFXWIPE=1` overwrites the original code of GfxEngine.dll with `int3` after the hooks are installed (the jumps,
-the import stubs and the CRT stay). Original code that still runs shows up as `CRASH exception 0x80000003`; original
+the import stubs and the CRT stay), and fills the jumps of the redirected exports too. Original code that still runs shows up as `CRASH exception 0x80000003`; original
 data kept among the code shows up as wrong behaviour. Run it after changing what still comes from the DLL.
 It also overwrites the read-only constants and tables that are C++ now (`WipeMovedData`:
 `GfxConstants.hpp`, `landscape/TextureTables.hpp` and the tables of the classes), so a reader left on them shows up.

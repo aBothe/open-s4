@@ -907,8 +907,24 @@ void WipeOriginalCode(unsigned char *base)
     S4R_Log("GfxEngine code wipe: the original code is gone");
 }
 
-/* S4REBUILD_GFXWIPE: the entries of functions that only the rebuild calls, and directly (no export among them). Their jumps are filled with
- * int3, so a caller still going through the original address stops there. */
+/* S4REBUILD_GFXWIPE: fills the jump of an entry with int3, so a caller still going through the original address stops
+ * there */
+bool WipeEntry(unsigned char *base, uintptr_t entry)
+{
+    unsigned char *code = base + (entry - kImageBase);
+    DWORD old = 0;
+    if (!VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &old)) {
+        S4R_Log("GfxEngine entry wipe: VirtualProtect failed");
+        return false;
+    }
+    memset(code, 0xCC, 5);
+    VirtualProtect(code, 5, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), code, 5);
+    return true;
+}
+
+/* S4REBUILD_GFXWIPE: the entries of functions that only the rebuild calls, and directly (no export among them; those are wiped when
+ * their imports are redirected) */
 void WipeDirectlyCalledEntries(unsigned char *base)
 {
     static const uint32_t kEntries[] = {
@@ -919,17 +935,9 @@ void WipeDirectlyCalledEntries(unsigned char *base)
         0x18C10260, 0x18C27750, 0x18C2BA60, 0x18C27780, 0x18C0C310, 0x18C22D10, 0x18C0DE80, 0x18C15C70, 0x18C15CA0,
         0x18C22F30, 0x18C0FB50, 0x18C2E88A, 0x18C11BB0, 0x18C0EE50, 0x18C0EF70, 0x18C01E90, 0x18C0EA50, 0x18C049A0,
         0x18C04420, 0x18C10180, 0x18C100A0, 0x18C2E89A};
-    for (const uint32_t entry : kEntries) {
-        unsigned char *code = base + (entry - kImageBase);
-        DWORD old = 0;
-        if (!VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &old)) {
-            S4R_Log("GfxEngine entry wipe: VirtualProtect failed");
+    for (const uint32_t entry : kEntries)
+        if (!WipeEntry(base, entry))
             return;
-        }
-        memset(code, 0xCC, 5);
-        VirtualProtect(code, 5, old, &old);
-        FlushInstructionCache(GetCurrentProcess(), code, 5);
-    }
 }
 
 /* S4REBUILD_GFXWIPE: overwrites the read-only data whose content is in C++ now, so a reader left on the original
@@ -1047,6 +1055,50 @@ void WipeMovedState(unsigned char *base)
     s_wipedBase = base;
 }
 
+/* the rebuilt function of the original entry point, or NULL when no hook covers it or S4REBUILD_SKIP leaves it out */
+void *ReplacementOf(uintptr_t addr, const char *skip)
+{
+    for (unsigned i = 0; i < kHookCount; i++)
+        if (kGfxHooks[i].addr == addr)
+            return Skipped(kGfxHooks[i].tag, skip) ? nullptr : kGfxHooks[i].replacement;
+    return nullptr;
+}
+
+/* Points the module's GfxEngine.dll imports at the rebuilt functions, so its calls do not pass through the original
+ * DLL. Only the import table in memory changes, not the file. wipedBase: the engine whose redirected entries
+ * S4REBUILD_GFXWIPE fills, else NULL. */
+void RedirectImports(const char *name, const char *skip, unsigned char *wipedBase)
+{
+    unsigned char *module = reinterpret_cast<unsigned char *>(GetModuleHandleA(name));
+    if (module == nullptr) {
+        S4R_Log("GfxEngine imports: %s is not loaded", name != nullptr ? name : "the game");
+        return;
+    }
+    const auto *dos = reinterpret_cast<const IMAGE_DOS_HEADER *>(module);
+    const auto *nt = reinterpret_cast<const IMAGE_NT_HEADERS32 *>(module + dos->e_lfanew);
+    const IMAGE_DATA_DIRECTORY &directory = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    unsigned redirected = 0, total = 0;
+    for (auto *descriptor = reinterpret_cast<const IMAGE_IMPORT_DESCRIPTOR *>(module + directory.VirtualAddress);
+         descriptor->Name != 0; descriptor++) {
+        if (lstrcmpiA(reinterpret_cast<const char *>(module + descriptor->Name), "GfxEngine.dll") != 0)
+            continue;
+        for (auto *slot = reinterpret_cast<uintptr_t *>(module + descriptor->FirstThunk); *slot != 0; slot++) {
+            total++;
+            const uintptr_t original = *slot;
+            void *replacement = ReplacementOf(original, skip);
+            DWORD old = 0;
+            if (replacement == nullptr || !VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old))
+                continue;
+            *slot = reinterpret_cast<uintptr_t>(replacement);
+            VirtualProtect(slot, sizeof *slot, old, &old);
+            redirected++;
+            if (wipedBase != nullptr)
+                WipeEntry(wipedBase, original);
+        }
+    }
+    S4R_Log("GfxEngine imports: %u of %u redirected in %s", redirected, total, name != nullptr ? name : "the game");
+}
+
 } /* namespace */
 
 void S4R_GfxCheckMovedState()
@@ -1117,8 +1169,10 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         installed++;
     }
 
-    char wipe[4] = {};
-    if (left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", wipe, sizeof wipe) != 0 && wipe[0] == '1')
+    char value[4] = {};
+    const bool wipe =
+        left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", value, sizeof value) != 0 && value[0] == '1';
+    if (wipe)
     {
         WipeOriginalCode(base);
         WipeDirectlyCalledEntries(base);
@@ -1126,6 +1180,8 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         WipeMovedState(base);
     }
     GfxStaticInit::Run();
+    RedirectImports(nullptr, skip, wipe ? base : nullptr);
+    RedirectImports("GuiEngine2.dll", skip, wipe ? base : nullptr);
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,
