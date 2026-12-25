@@ -1033,13 +1033,8 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         WipeOriginalCode(base);
         WipeMovedData(base);
         WipeMovedState(base);
-        GfxStaticInit::RebuildFromZero();
     }
-    else
-    {
-        /* the DLL's own initializers wrote the DLL's copies; the moved variables need theirs */
-        GfxStaticInit::InitMoved();
-    }
+    GfxStaticInit::Run();
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,
