@@ -24,6 +24,7 @@
  * the engine asks for video memory (the frame drops from about 350 ms to 80 ms of blit time). The sizes come from the
  * Romans 1 timing log of the ddraw shim; see README.md "Known issue: slow frames in a mission".
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/DdpfFlags.hpp"
@@ -32,7 +33,7 @@
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 #include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
 
-#define ddsd               ((void *)0x18C407A8)            /* the DDSURFACEDESC passed to CreateSurface */
+#define ddsd               ((void *)GFX_ADDR(S4R_surfaceDescs))            /* the DDSURFACEDESC passed to CreateSurface */
 
 namespace engine {
 

@@ -3,6 +3,7 @@
  * 0x18C04EE0). The inner object is at +0x08 of the wrapper; each call goes through its vtable (COM: stdcall, the object
  * as the first argument). The static DDSURFACEDESC2 at 0x18C40824 is the one GetSurfaceDesc and Lock fill.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/DdBltFx.hpp"
@@ -18,7 +19,7 @@ constexpr uint32_t kBltFillFlags = 0x600;               /* the flags of the soli
 constexpr uint32_t kLockFlags = 0x21;                   /* DDLOCK_WAIT | DDLOCK_SURFACEMEMORYPTR */
 constexpr uint32_t kDdPixelFormatSize = 0x20;           /* dwSize of a DDPIXELFORMAT */
 constexpr uint32_t kGreen555Mask = 0x3E0;               /* the green mask of a 555 pixel format */
-constexpr uintptr_t kStaticSurfaceDesc = 0x18C40824;    /* the DDSURFACEDESC2 of GetSurfaceDesc and Lock */
+const uintptr_t kStaticSurfaceDesc = (GFX_ADDR(S4R_surfaceDescs) + 0x7C);    /* the DDSURFACEDESC2 of GetSurfaceDesc and Lock */
 constexpr uintptr_t kStaticFillDdBltFx = 0x18C40890;    /* the DDBLTFX used when a fill has none */
 
 /* the vtable slot of the inner surface at the byte offset (COM: the first dword of the object is its vtable) */

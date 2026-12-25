@@ -7,6 +7,7 @@
 #define S4R_ENGINE_GFXENGINE_GFXSURFACEDESCPAIR_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -42,13 +43,13 @@ struct GfxSurfaceDescPair {
 
     /* 0x18C407A8: the DDSURFACEDESC2 of the static pair of the DLL (the descriptor that CreateSurface gets; the values are
        the DDSD_*, DDPF_* and DDSCAPS_* constants of ddraw.h) */
-    static Desc7 &StaticDesc7() { return GAME_VAR(Desc7, 0x18C407A8); }
+    static Desc7 &StaticDesc7() { return GAME_VAR(Desc7, GFX_ADDR(S4R_surfaceDescs)); }
     /* 0x18C40824: the DDSURFACEDESC2 that GetSurfaceDesc and Lock (GfxSurface) and the NT4 CreateSurface (GfxSurfaceNonNt4) fill */
-    static Desc7 &StaticSurfaceDesc() { return GAME_VAR(Desc7, 0x18C40824); }
+    static Desc7 &StaticSurfaceDesc() { return GAME_VAR(Desc7, (GFX_ADDR(S4R_surfaceDescs) + 0x7C)); }
     /* 0x18C40C68: the second static pair of the DLL (ConstructStatic) */
     static GfxSurfaceDescPair &StaticPair() { static GfxSurfaceDescPair value = {}; return value; }
     /* the first static pair, whose two descriptors are StaticDesc7 and StaticSurfaceDesc */
-    static GfxSurfaceDescPair &Static407A8() { return GAME_VAR(GfxSurfaceDescPair, 0x18C407A8); }
+    static GfxSurfaceDescPair &Static407A8() { return GAME_VAR(GfxSurfaceDescPair, GFX_ADDR(S4R_surfaceDescs)); }
 };
 
 static_assert(offsetof(GfxSurfaceDescPair::Desc7, pitch) == 0x10, "pitch");

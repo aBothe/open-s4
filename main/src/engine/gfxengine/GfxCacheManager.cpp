@@ -6,6 +6,7 @@
  * COM calls go through the vtable of the surface (IDirectDrawSurface slots: 5 Blt, 25 Lock, 27 Restore, 32 Unlock);
  * the device call of CheckSurfaces is slot 0xAC of the render device (not identified).
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/DdBltFx.hpp"
@@ -257,7 +258,7 @@ uint32_t GfxCacheManager::LockSurface0(uint32_t *pitch, uint32_t *surface)
         *surface = lockedSurface;
         return 0;
     }
-    uint32_t hr = SurfaceLock(surface0, GameAddress(0x18C407A8u), kLockFlags);
+    uint32_t hr = SurfaceLock(surface0, GameAddress(GFX_ADDR(S4R_surfaceDescs)), kLockFlags);
     if (hr != 0)
         return hr;
     lockedPitch = GfxSurfaceDescPair::StaticDesc7().pitch;
@@ -276,7 +277,7 @@ uint32_t GfxCacheManager::LockSurface4(uint32_t *pitch, uint32_t *surface)
         *surface = lockedSurface;
         return 0;
     }
-    uint32_t hr = SurfaceLock(surface4, GameAddress(0x18C407A8u), kLockFlags);
+    uint32_t hr = SurfaceLock(surface4, GameAddress(GFX_ADDR(S4R_surfaceDescs)), kLockFlags);
     if (hr != 0)
         return hr;
     lockedPitch = GfxSurfaceDescPair::StaticDesc7().pitch;
