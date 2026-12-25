@@ -41,7 +41,7 @@ public:
        squad leader does not set; its meaning is not known, the name is after the result) */
     bool Flag();
 
-    /* 0x45D2E0 (cdecl, the stream; ret 0): the stream reader: 0x4089C0 (not rebuilt) reads the object, the runtime cast to this
+    /* 0x45D2E0 (cdecl, the stream; ret 0): the stream reader: S4R_CSquadLeaderRole_ReadObject (0x4089C0) reads the object, the runtime cast to this
        class follows (a reference cast: a failure throws std::bad_cast) */
     static CSquadLeaderRole *CC_CDECL ReadFromStream(msvc6::IStream &stream);
 
@@ -111,6 +111,7 @@ public:
 /* the hook entries (thiscall) */
 game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self);
 game::roles::settlers::CSquadLeaderRole *CC_CDECL S4R_CSquadLeaderRole_ReadFromStream(msvc6::IStream *stream); /* 0x45D2E0 */
+void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream); /* 0x4089C0 (cdecl, the stream; ret 0; returns the new object) */
 int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);

@@ -10,6 +10,8 @@
 
 namespace game::ecosector {
 
+struct CEcoSiteCandidateList;
+
 class CEcoPointerList {
 public:
     uint32_t Size() const;                  /* 0x4FE3E0 (thiscall, ret 0): (end - begin) / 4, or 0 when begin is null */
@@ -40,6 +42,12 @@ public:
        (CEcoTreeNode::RemoveFromSubtree, 0x4FE670), true is returned. Otherwise false. */
     bool RemoveLookupMatch(const LookupKey *key);
 
+    /* 0x4FE1D0 (thiscall, four stack arguments: kind, x, y, candidates; ret 0x10; returns al, the low byte of the index): the
+       element whose key (ReadKey) is (x >> 2, y >> 2) is looked for; when found, its index is the result. Otherwise a new node is
+       built (0x68 bytes) with (0x40, kind, x >> 2, y >> 2), appended to the list and its index (size - 1) is the result. The node
+       then gets the candidates through 0x4FDB80 (node, x, y, candidates), with the unshifted x and y. The name is a guess. */
+    uint8_t AddSite(uint32_t kind, uint32_t x, uint32_t y, CEcoSiteCandidateList *candidates);
+
     /* 0x4FE0F0 (thiscall, no arguments; ret 0): destroys each non-null element (CEcoTreeNode::Destroy, then the cdecl delete),
        frees the storage at begin with the cdecl delete, and zeroes begin, end and storageEnd. The list's own SEH frame is not
        reproduced: it has no try state changes and no catch. The dead copy loop of the original is not reproduced (it never runs). */
@@ -66,6 +74,7 @@ uint32_t CC_THISCALL S4R_CEcoPointerList_CountByKind(const game::ecosector::CEco
 bool CC_THISCALL S4R_CEcoPointerList_RemoveAt(game::ecosector::CEcoPointerList *self, int32_t index); /* 0x4FE2F0 (ret 4) */
 bool CC_THISCALL S4R_CEcoPointerList_RemoveFromSubtree(void *list, uint32_t element, uint32_t target); /* 0x4FE670 (ecx: the list, unused; ret 8) */
 bool CC_THISCALL S4R_CEcoPointerList_RemoveLookupMatch(game::ecosector::CEcoPointerList *self, const game::ecosector::CEcoPointerList::LookupKey *key); /* 0x4FE360 */
+uint8_t CC_THISCALL S4R_CEcoPointerList_AddSite_4FE1D0(game::ecosector::CEcoPointerList *self, uint32_t kind, uint32_t x, uint32_t y, game::ecosector::CEcoSiteCandidateList *candidates); /* 0x4FE1D0 (ret 0x10) */
 void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerList *self); /* 0x4FE0F0 */
 
 #endif

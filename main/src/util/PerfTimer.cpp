@@ -14,13 +14,25 @@
 namespace util {
 
 #define PERFTIMER_FREQUENCY_READY_FLAG GAME_VAR(uint32_t, 0x00A32CF0)
+#define PERFTIMER_FREQUENCY            GAME_VAR(int64_t, 0x00A32BC0)
+#define PERFTIMER_MS_PER_TICK          GAME_VAR(double, 0x00A32CC8)
 #define PERFTIMER_RING_MASK            0x0Fu
 
-/* 0x59AE90 (thiscall; plain ret): the frequency setup 0x59AEC0 is called when the flag at 0xA32CF0 is 0 (cdecl, no argument). */
+/* 0x59AEC0 (cdecl, no arguments; plain ret): the flag at 0xA32CF0 is set, QueryPerformanceFrequency writes the frequency into
+ * 0xA32BC0, and the milliseconds per tick go to 0xA32CC8: (1.0 / frequency) * 1000.0. The original does this in x87 (fild, fdivr,
+ * fmul, fstp); the x87 control word of Win32 keeps 53-bit precision, so the double operations give the same bits. */
+void SetupFrequency()
+{
+    PERFTIMER_FREQUENCY_READY_FLAG = 1;
+    QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER *>(&PERFTIMER_FREQUENCY));
+    PERFTIMER_MS_PER_TICK = (1.0 / static_cast<double>(PERFTIMER_FREQUENCY)) * 1000.0;
+}
+
+/* 0x59AE90 (thiscall; plain ret): the frequency setup is called when the flag at 0xA32CF0 is 0. */
 PerfTimer *PerfTimer::InitCounters()
 {
     if (PERFTIMER_FREQUENCY_READY_FLAG == 0) {
-        ((void (CC_CDECL *)())0x0059AEC0)();
+        SetupFrequency();
     }
     start = 0;
     total = 0;
@@ -53,6 +65,13 @@ uint32_t PerfTimer::AddSinceMark()
     return count;
 }
 
+}
+
+/* 0x59AEC0 (cdecl, no arguments; plain ret) */
+void CC_CDECL S4R_PerfTimer_SetupFrequency()
+{
+    util::SetupFrequency();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x59AE90 */

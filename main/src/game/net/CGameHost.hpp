@@ -305,6 +305,10 @@ public:
     /* 0x578D10 (handler table slot 0xAC; thiscall, one stack argument: the record; ret 4; al = 1): the record's index byte (byte 0)
        and the dword after it (bytes 1..4) go to settings m_258[index], then RedrawStep. The name is a guess. */
     bool OnSetSlotAddress(const void *record);
+    /* 0x57A7A0 (handler table slot 0x5C; thiscall, one stack argument (the mode); ret 4; al = 1): mode 1 sends the join record
+       (SJoinRecord, kind 0x3F5) to the host; any other mode refreshes the client list from the settings' player addresses.
+       The name is a guess. See CGameHost_JoinRecord.cpp. */
+    bool OnJoinRecord(const void *mode);
     /* 0x578F10 (handler table slot 0xB4; thiscall, one stack argument: the record; ret 4; al = 1): the record (0x100 bytes at most) holds a
        name (wide, 0x40 bytes) and a text (wide, from byte 0x40). A host sends it to every client (0x40C, 0x100 bytes, sendMode 1); the
        line is then shown by CStateLobbyGameSettings::ShowNamedLine. The name is a guess. */
@@ -416,6 +420,7 @@ bool CC_THISCALL S4R_CGameHost_OnRecordEvent(game::net::CGameHost *self, const v
 uint32_t CC_THISCALL S4R_CGameHost_ReceivedPayloadLength(game::net::CGameHost *self);                 /* 0x5746B0 (ret 0) */
 bool CC_THISCALL S4R_CGameHost_OnSendLocalPlayerIndex(game::net::CGameHost *self, const void *arg);  /* 0x579D60 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSetSlotAddress(game::net::CGameHost *self, const void *record);     /* 0x578D10 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnJoinRecord(game::net::CGameHost *self, const void *mode);          /* 0x57A7A0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnChatLine(game::net::CGameHost *self, const void *record);           /* 0x578F10 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSendChatText(game::net::CGameHost *self, const wchar_t *text);      /* 0x578D70 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSingleEventRecord(game::net::CGameHost *self, const void *record);  /* 0x57ADC0 (ret 4) */

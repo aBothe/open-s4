@@ -23,6 +23,7 @@
 #include "UnwindGuard.hpp"
 #include "msvc6_string.h"
 #include "game/LoadMapAndScripts.hpp"
+#include "game/LoadMapCellMaps.hpp"
 #include "game/BuildingListsChunkRecords.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -53,10 +54,19 @@ using FileManagerIsSaveFn = uint8_t (CC_THISCALL *)(void *self, const msvc6::Msv
 using FileManagerMapFn = io::CMapFile *(CC_THISCALL *)(void *self);
 using AIManagerNoArgFn = void (CC_THISCALL *)(void *self);
 using MapDeleteFn = void (CC_THISCALL *)(void *self, uint32_t deleting);
-using MapStartProbeFn = uint8_t (CC_CDECL *)(io::CMapFile *map);                 /* 0x4E7240: one argument, ret 0 */
-using MapStartCdeclFn = void (CC_CDECL *)(io::CMapFile *map, uint32_t id, uint32_t value); /* 0x402790: three arguments, ret 0 */
 
 } // namespace
+
+/* 0x4E7240 (cdecl, one stack argument: the map; ret 0; returns true in al). Probes chunk 1: FindChunk(1, 0, &extra, 0)
+ * and ReleaseChunk(1, 0). The original's out slot for extra is its own argument; it is never read again, so a local is used. */
+bool CC_CDECL S4R_MapProbeChunk1_4E7240(io::CMapFile *map)
+{
+    constexpr uint32_t kProbeChunkId = 1;
+    uint32_t extra = 0;
+    S4R_CMapFile_FindChunk(map, kProbeChunkId, 0, &extra, nullptr);
+    S4R_CMapFile_ReleaseChunk(map, kProbeChunkId, 0);
+    return true;
+}
 
 /* 0x4E6360 (cdecl, name and flag on the stack, ret 0; returns true in al) */
 bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32_t flag)
@@ -79,10 +89,10 @@ bool CC_CDECL S4R_LoadMapAndScripts_4E6360(const msvc6::MsvcString *name, uint32
         S4R_CMapFile_Open(map, name, 1, 1);
     }
 
-    ((MapStartProbeFn)0x004E7240)(map);
+    S4R_MapProbeChunk1_4E7240(map);
     const uint32_t stateGameValue = *reinterpret_cast<const uint32_t *>(
         reinterpret_cast<const char *>(::game::states::game::CStateGame::Current()) + kStateGameValueOffset);
-    ((MapStartCdeclFn)0x00402790)(map, 0x0D, stateGameValue);
+    S4R_LoadMapCellMaps_402790(map, 0x0D, static_cast<int32_t>(stateGameValue));
     ::game::movement::WalkTables::Initialize();
 
     S4R_CBuildingLists_LoadChunkRecords426AD0(&::game::buildings::CBuildingLists::Instance(), map, 8);

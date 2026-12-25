@@ -5,6 +5,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptIntArgument.hpp"
+#include "game/SetWaitCountdown.hpp"
 #include "game/script/ScriptWaitDialogNatives.hpp"
 
 namespace game::script {
@@ -19,7 +20,7 @@ void CC_CDECL S4R_LuaOpenWaitDialog(void)
     const int32_t seconds = ReadIntArgument(holder, 1);
     engine::CEvn_Event ev(0x273, 0, 0);
     engine::IEventEngine::Current()->SendAMessage(ev);
-    ((void (CC_CDECL *)(int32_t))0x0055C970)(seconds); /* countdown setter (guess: SetWaitCountdown), called by address */
+    S4R_SetWaitCountdown(seconds); /* 0x55C970: the countdown setter */
     S4R_NO_TAIL_JUMP();
 }
 

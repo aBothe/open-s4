@@ -14,6 +14,7 @@
    and the other secondary slots. The other slots are the soldier's functions (CSoldierRole.cpp). */
 #include "game/RttiTypes.hpp"
 #include "msvc6_runtime.hpp"
+#include "UnwindGuard.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "s4.h"
@@ -419,11 +420,45 @@ void CC_THISCALL S4R_CSquadLeaderRole_SpreadMembers(game::roles::settlers::CSqua
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4089C0 (cdecl, the stream; ret 0; returns the new object or null): the object reader of the squad leader. The original
+   reads an unsigned long and drops it; a stream whose fail or bad bits (the byte at the virtual base displacement + 4,
+   bits 2 and 4) are set throws the serial error (vtable 0x5C1F8C, throw info 0x60C8F8; as CPersistenceRegistry.cpp).
+   Then a 0x74-byte block is allocated and CSquadLeaderRole::Load (0x45D1A0) reads the object into it. The block is
+   released when the load throws, as the original's frame does; a null block gives null. */
+namespace {
+struct SerialErrorObject {
+    const void *vtable;
+};
+}
+
+void *CC_CDECL S4R_CSquadLeaderRole_ReadObject(msvc6::IStream *stream)
+{
+    msvc6::IStream &in = *stream;
+    unsigned long discarded = 0;
+    in >> &discarded;
+
+    /* the stream's virtual base displacement: the vtable's second dword */
+    const void *const vtbl = *reinterpret_cast<const void *const *>(stream);
+    const int32_t disp = static_cast<const int32_t *>(vtbl)[1];
+    const uint8_t state = reinterpret_cast<const uint8_t *>(stream)[disp + 4];
+    if (state & 6) {
+        SerialErrorObject exc;
+        exc.vtable = reinterpret_cast<const void *>(0x005C1F8C);
+        msvc6::CxxThrowException(&exc, reinterpret_cast<const void *>(0x0060C8F8));
+    }
+
+    void *const block = msvc6::OperatorNew(0x74);
+    msvc6::UnwindGuard onThrow([&] { msvc6::OperatorDelete(block); });
+    if (block != nullptr)
+        static_cast<game::roles::settlers::CSquadLeaderRole *>(block)->Load(in);
+    onThrow.Dismiss();
+    return block;
+}
+
 /* 0x45D2E0 */
 game::roles::settlers::CSquadLeaderRole *CC_CDECL game::roles::settlers::CSquadLeaderRole::ReadFromStream(msvc6::IStream &stream)
 {
-    using ReadObjectFn = void *(CC_CDECL *)(msvc6::IStream *);
-    return static_cast<CSquadLeaderRole *>(msvc6::RTDynamicCast(reinterpret_cast<ReadObjectFn>(0x004089C0)(&stream), 0,
+    return static_cast<CSquadLeaderRole *>(msvc6::RTDynamicCast(S4R_CSquadLeaderRole_ReadObject(&stream), 0,
                                                                 RttiTypes::CPersistence(), RttiTypes::CSquadLeaderRole(), 1));
 }
 

@@ -6,7 +6,8 @@
  *   +0x18 sample (QWORD): the counter read by AddSinceMark
  *   +0x20 ring (16 QWORDs): the laps, the lap n goes to ring[n & 15]
  *   +0xA0 count (DWORD): the number of laps taken
- * Still original: the frequency setup 0x59AEC0 (x87: it stores the seconds per tick at 0xA32CC8) and the float reports of
+ * The frequency setup 0x59AEC0 is rebuilt (S4R_PerfTimer_SetupFrequency; it stores the milliseconds per tick at 0xA32CC8).
+ * Still original: the float reports of
  * the timer 0x59AF30, 0x59AF90, 0x59B0D0, 0x59B110 and 0x59B1B0 (x87 code, not rebuilt).
  */
 #ifndef S4R_UTIL_PERFTIMER_HPP
@@ -55,5 +56,6 @@ util::PerfTimer *CC_THISCALL S4R_PerfTimer_InitCounters(util::PerfTimer *self); 
 int32_t CC_THISCALL S4R_PerfTimer_Reset(util::PerfTimer *self); /* 0x59B050 */
 int32_t CC_THISCALL S4R_PerfTimer_Mark(util::PerfTimer *self); /* 0x59B070 */
 uint32_t CC_THISCALL S4R_PerfTimer_AddSinceMark(util::PerfTimer *self); /* 0x59B080 */
+void CC_CDECL S4R_PerfTimer_SetupFrequency(); /* 0x59AEC0 */
 
 #endif

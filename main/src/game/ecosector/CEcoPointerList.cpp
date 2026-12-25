@@ -5,8 +5,18 @@
    caller never reads them back, so the result is the same. */
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
+#include "UnwindGuard.hpp"
+#include "msvc6_runtime.hpp"
 
 namespace game::ecosector {
+
+namespace {
+constexpr uint32_t kAddSiteNodeBytes = 0x68u;                  /* the size of the node (operator new) */
+/* 0x4FE710 (thiscall; ret 0xC): the library's vector::insert(pos, count, value) of the list, not rebuilt */
+using PointerListInsertFn = void(CC_THISCALL *)(CEcoPointerList *self, uint32_t pos, uint32_t count, const uint32_t *value);
+/* 0x4FDB80 (thiscall, three stack arguments: x, y, candidates; ret 0xC): the node's candidate pass, not rebuilt */
+using NodeAddSitesFn = void(CC_THISCALL *)(CEcoTreeNode *self, uint32_t x, uint32_t y, CEcoSiteCandidateList *candidates);
+} /* namespace */
 
 /* 0x4FE3E0: mov edx, [ecx + 4]; test edx, edx; jne +; xor eax, eax; ret; +: mov eax, [ecx + 8]; sub eax, edx; sar eax, 2; ret. */
 uint32_t CEcoPointerList::Size() const
@@ -162,6 +172,56 @@ bool CEcoPointerList::RemoveLookupMatch(const LookupKey *key)
     return false;
 }
 
+/* 0x4FE1D0 (thiscall, four stack arguments: kind, x, y, candidates; ret 0x10; returns al, the low byte of the index). The original's
+ * paths: the elements are walked in order (the list size is read again after each one); the first non-null element whose key
+ * (ReadKey) is (x >> 2, y >> 2) is the match and its index is the result. Otherwise a node of 0x68 bytes is built by the
+ * constructor with (0x40, kind, x >> 2, y >> 2) (a throw in it frees the block, the original's state 0), it is inserted at the end
+ * and its index (size - 1, -1 for an empty list) is the result. Either way the node gets the candidates through 0x4FDB80 with the
+ * unshifted x and y. */
+uint8_t CEcoPointerList::AddSite(uint32_t kind, uint32_t x, uint32_t y, CEcoSiteCandidateList *candidates)
+{
+    const int32_t keyX = static_cast<int32_t>(x) >> 2;
+    const int32_t keyY = static_cast<int32_t>(y) >> 2;
+    uint32_t node = 0;
+    int32_t index = 0;
+    bool matched = false;
+
+    if (static_cast<int32_t>(Size()) > 0) {
+        do {
+            node = At(index);
+            if (node != 0) {
+                uint32_t a = 0;
+                uint32_t b = 0;
+                reinterpret_cast<const CEcoTreeNode *>(static_cast<uintptr_t>(node))->ReadKey(&a, &b);
+                if (static_cast<int32_t>(a) == keyX && static_cast<int32_t>(b) == keyY) {
+                    matched = true;
+                    break;
+                }
+            }
+            ++index;
+        } while (index < static_cast<int32_t>(Size()));
+    }
+
+    if (!matched) {
+        void *const block = msvc6::OperatorNew(kAddSiteNodeBytes);
+        uint32_t created = 0;
+        if (block != nullptr) {
+            /* the state 0 of the original: a throw in the constructor frees the block only */
+            msvc6::UnwindGuard onCtorThrow([block] { msvc6::OperatorDelete(block); });
+            created = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(static_cast<CEcoTreeNode *>(block)->Construct(
+                0x40u, kind, static_cast<uint32_t>(keyX), static_cast<uint32_t>(keyY))));
+            onCtorThrow.Dismiss();
+        }
+        node = created;
+        const uint32_t element = node;
+        reinterpret_cast<PointerListInsertFn>(0x004FE710)(this, end, 1u, &element);
+        index = static_cast<int32_t>(Size()) - 1;
+    }
+
+    reinterpret_cast<NodeAddSitesFn>(0x004FDB80)(reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(node)), x, y, candidates);
+    return static_cast<uint8_t>(index);
+}
+
 /* 0x4FE0F0 (ret 0): each non-null element is destroyed (CEcoTreeNode::Destroy) and freed with the cdecl delete (0x5AFEF6). The storage
    at begin is then freed, and begin, end and storageEnd are zeroed. The original's end is set to begin before the free; the free does
    not read the list, so that store is not kept. */
@@ -241,4 +301,11 @@ void CC_THISCALL S4R_CEcoPointerList_ReleaseNodes(game::ecosector::CEcoPointerLi
 {
     self->ReleaseNodes();
     S4R_NO_TAIL_JUMP();
+}
+
+uint8_t CC_THISCALL S4R_CEcoPointerList_AddSite_4FE1D0(game::ecosector::CEcoPointerList *self, uint32_t kind, uint32_t x, uint32_t y, game::ecosector::CEcoSiteCandidateList *candidates)
+{
+    const uint8_t result = self->AddSite(kind, x, y, candidates);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

@@ -6,6 +6,7 @@
 #include "game/GuiRefreshMenuMessage.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/SetWaitCountdown.hpp"
 
 namespace {
 
@@ -61,7 +62,7 @@ uint8_t CGuiEventHandler::HandleMenuMessage(const engine::CEvn_Event &message)
                 SendMessageNoArgs(kWaitOpenMessage);
             } else {
                 SendMessageNoArgs(kWaitClosedMessage);
-                reinterpret_cast<void (CC_CDECL *)(int32_t)>(0x0055C970)(0);
+                S4R_SetWaitCountdown(0);
             }
         }
         return 1;

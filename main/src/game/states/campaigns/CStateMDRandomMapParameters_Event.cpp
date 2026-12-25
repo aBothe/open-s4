@@ -60,7 +60,6 @@ using msvc6::MsvcWString;
 #define ADDR_STATE_INSERT        0x004C0200   /* node creation of the queue (ECX not read; two stack arguments, ret 8; returns the node) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
-#define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
 #define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
 #define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
 #define ERROR_DIALOG             0x14         /* dialog 20 */
@@ -307,7 +306,7 @@ static bool HandleStart(CStateMDRandomMapParameters *self)
     ::game::SErrorDialogText::Text()->Assign(text, (unsigned)strlen(text));   /* 0x4DB49B-0x4DB4BD: the string of the error box */
     CloseScreenDialog();                           /* 0x4DB4CE */
     ShowMainScreenNone();                          /* 0x4DB4DA */
-    engine::IGuiEngine::Current()->OpenDialog(ERROR_DIALOG, (GuiDialogProc)(uintptr_t)ADDR_ERROR_DIALOG_PROC);   /* 0x4DB4F2 */
+    engine::IGuiEngine::Current()->OpenDialog(ERROR_DIALOG, (GuiDialogProc)S4R_InGameInfoDialog);   /* 0x4DB4F2: the rebuilt 0x53EF70 */
     return true;
 }
 

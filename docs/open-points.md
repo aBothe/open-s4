@@ -104,6 +104,12 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   0x56C170, 0x532740 (need a test that opens those dialogs and compares screenshots); the network functions 0x57D0E0,
   0x57BD70, 0x575100 (need a multiplayer test); the save check 0x4E6750, the vehicle event 0x469EA0 and the debug
   profile commands 0x481880, 0x481940.
+- **Game host handlers still original:** 0x5747F0, 0x577AD0, 0x57A310 (join-record family, layout `SJoinRecord`),
+  0x577260, 0x578220, 0x57AB40 (need unwind guards). Also original: 0x58F740 (the unwind action calls 0x594270, not
+  decoded), 0x596270, 0x596A70, 0x5A2D50 (`CConfigManager`, inline MSVCP60 containers), 0x408770 (`RegisterClass`: the
+  signature of its tree insert 0x409380 is not reconciled). VC6 `std::` tree, vector and deque instances stay original.
+- **Reviewed, not run:** the dialog procedures 0x53EF70, 0x528320, 0x52F840, 0x5541F0, 0x568400 and the join record
+  0x57A7A0. A GUI test should open dialogs 0x0F, 0x1B, 0x1F and 0x2B.
 
 ## 2. Hit-count tables from the last measured runs
 

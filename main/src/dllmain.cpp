@@ -571,6 +571,8 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/LoadMapCellMaps.hpp"
+#include "game/SetWaitCountdown.hpp"
 #include "game/simulation/PlaceSettlerNearBuilding.hpp"
 #include "game/GuiRefreshAddOnPicture.hpp"
 #include "game/LoadMapAndScripts.hpp"
@@ -7172,6 +7174,20 @@ static const hooks::Hook kHooks[] = {
     {0x00475150, {0x6A, 0xFF, 0x68, 0x15, 0x48}, (void *)S4R_CMapObjectMgr_Construct, "CMapObjectMgr::Construct (0x475150)"},
     {0x004E6750, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CheckSaveFileAddOns, "S4R_CheckSaveFileAddOns (0x4E6750; cdecl; returns al)"},
     {0x00575100, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_ReceiveMessages, "CGameHost::ReceiveMessages (0x575100; thiscall; plain ret; the receive step of Poll)"},
+    {0x00402790, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_LoadMapCellMaps_402790, "game::LoadMapCellMaps (0x402790 cdecl three stack arguments plain ret)"},
+    {0x004089C0, {0x6A, 0xFF, 0x68, 0x7B, 0x0C}, (void *)S4R_CSquadLeaderRole_ReadObject, "CSquadLeaderRole::ReadObject (0x4089C0)"},
+    {0x004E7240, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_MapProbeChunk1_4E7240, "MapProbeChunk1 (0x4E7240; cdecl; ret 0)"},
+    {0x00518470, {0xA1, 0xD0, 0x79, 0x80, 0x00}, (void *)S4R_PlayerTeams_BuildTeamLists_518470, "PlayerTeams::BuildTeamLists (0x518470; cdecl; ret 0; bool)"},
+    {0x004FE1D0, {0x6A, 0xFF, 0x68, 0x5B, 0xA2}, (void *)S4R_CEcoPointerList_AddSite_4FE1D0, "CEcoPointerList::AddSite (0x4FE1D0; thiscall; ret 0x10)"},
+    {0x0055C970, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SetWaitCountdown, "SetWaitCountdown (0x55C970)"},
+    {0x0059AEC0, {0x68, 0xC0, 0x2B, 0xA3, 0x00}, (void *)S4R_PerfTimer_SetupFrequency, "PerfTimer::SetupFrequency (0x59AEC0)"},
+    {0x0057A7A0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CGameHost_OnJoinRecord, "CGameHost::OnJoinRecord (0x57A7A0; handler; ret 4; join record or client list)"},
+    {0x0053EF70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameInfoDialog, "Dialog 0x14 message procedure (0x53EF70)"},
+    {0x00528320, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0F_MessageProc, "Dialog 0x0F message procedure (0x528320)"},
+    {0x0052F840, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2B_MessageProc, "Dialog 0x2B message procedure (0x52F840)"},
+    {0x005541F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1B_MessageProc, "Dialog 0x1B message procedure (0x5541F0)"},
+    {0x00568400, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1F_MessageProc, "Dialog 0x1F message procedure (0x568400)"},
+    {0x0055E150, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BarDialog_MessageProc, "Bar dialog message procedure (0x55E150)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

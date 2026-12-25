@@ -18,9 +18,6 @@ using SearchFindObjectFn = uint32_t(CC_STDCALL *)(void *, uint32_t, int32_t);
 using SearchPlayerFn     = int32_t(CC_STDCALL *)(void *);
 using SearchRowFn        = uint32_t(CC_STDCALL *)(void *);
 using SearchCellTestFn   = uint32_t(CC_STDCALL *)(void *, int32_t, uint32_t, uint32_t);
-/* not rebuilt: CEcoPointerList 0x4FE1D0 (thiscall on the list: kind, x, y, the candidates; ret 0x10) */
-using SearchAddSitesFn = uint8_t(CC_THISCALL *)(game::ecosector::CEcoPointerList *, uint32_t, uint32_t, uint32_t,
-                                                game::ecosector::CEcoSiteCandidateList *);
 
 template <class Fn> Fn Slot(const void *object, int index)
 {
@@ -151,7 +148,7 @@ uint32_t CEcoManager::StepSiteSearch(uint32_t kind, uint32_t *kindDword)
             tables->cleared255[kind] = 1;
     } else {
         if (sites.begin != nullptr && sites.end - sites.begin != 0) {
-            reinterpret_cast<SearchAddSitesFn>(0x004FE1D0)(list, kind, x, y, &sites);
+            list->AddSite(kind, x, y, &sites);
             tables->cleared3FBBC[kind]++;
         }
         tables->cleared202[kind] = 0;

@@ -4,8 +4,8 @@
  * @details
  *   CGameHost (CGameHost.hpp): 0x577DB0 (handler table entry 0xA4), 0x5793B0 (entry 0x1C) and 0x57B870 (entry 0xF8).
  *   The names are guesses from the bodies. Not exercised by a test: they need a multiplayer lobby.
- *   Not ported here: 0x57A7A0, 0x57A310, 0x577AD0 and 0x5747F0 (the join records with the version checks and the player
- *   names; their record fields are read before they are written), and 0x57D0E0 (the GUI walk over the second list).
+ *   Not ported here: 0x57A310, 0x577AD0 and 0x5747F0 (the join records with the version checks and the player names),
+ *   and 0x57D0E0 (the GUI walk over the second list). 0x57A7A0 is in CGameHost_JoinRecord.cpp.
  */
 #include "s4.h"
 #include "game/CGameSettings.hpp"

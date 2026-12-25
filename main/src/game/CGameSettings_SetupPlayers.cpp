@@ -6,8 +6,8 @@
  * Callees: 0x4F11C0 ResetPlayers (rebuilt), 0x4F00C0 the player's name (thiscall on the settings, the result, the slot;
  * ret 8, not rebuilt), 0x4F1220 the start setup of a slot (cdecl, seven arguments (see below); ret 0; not rebuilt; SEH-framed in the
  * original), 0x4F13F0 Query (rebuilt), 0x4E5510 MarkTeams (rebuilt), 0x4E54D0 DecrementTeamsAbove (rebuilt),
- * 0x5183A0 PlayerTeams::Reset (rebuilt), 0x5183E0 PlayerTeams::SetPlayerTeam (rebuilt), 0x518470 (cdecl, no arguments,
- * bool in al, not rebuilt; its result is not used here).
+ * 0x5183A0 PlayerTeams::Reset (rebuilt), 0x5183E0 PlayerTeams::SetPlayerTeam (rebuilt), 0x518470 PlayerTeams::BuildTeamLists
+ * (rebuilt; cdecl, no arguments, bool in al; its result is not used here).
  */
 #include "s4.h"
 #include "msvc6.h"
@@ -27,12 +27,8 @@ using PlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(CGameSettings *, void *
  * the player type is stored in the table's record. Both were checked in the listing of 0x4F1220 (the arguments at E+0x18
  * and E+0x28, E = its return address). */
 using StartSetupFn = void (CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t, msvc6::Opaque<0x10>, int32_t);
-/* 0x518470: cdecl, no arguments; ret 0; bool in al */
-using PlayerTeamsPassFn = bool (CC_CDECL *)();
-
 constexpr uintptr_t kPlayerNameFn = 0x004F00C0;
 constexpr uintptr_t kStartSetupFn = 0x004F1220;
-constexpr uintptr_t kPlayerTeamsPassFn = 0x00518470;
 constexpr int32_t kMaxTeam = 8;
 } /* namespace */
 
@@ -94,7 +90,7 @@ void SetupPlayers()
         S4R_PlayerTeams_SetPlayerTeam(i + 1, team + 1);
     }
 
-    reinterpret_cast<PlayerTeamsPassFn>(kPlayerTeamsPassFn)();
+    PlayerTeams::BuildTeamLists();
 }
 
 } /* namespace */

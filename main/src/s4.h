@@ -306,6 +306,12 @@ bool  CC_CDECL    S4R_InitSoundManager();                                       
 /* the in-game info dialog (game/states/CStateGame_InfoDialog.cpp): the message procedure 0x53EF70 and its texts 0x53EF00 */
 bool  CC_CDECL    S4R_InGameInfoDialog(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_InGameInfoDialog_UpdateTexts();
+/* the message procedures of five GUI dialogs (game/states/InGameMessageDialogs.cpp): 0x528320, 0x52F840, 0x5541F0, 0x568400, 0x55E150 */
+bool  CC_CDECL    S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_BarDialog_MessageProc(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
