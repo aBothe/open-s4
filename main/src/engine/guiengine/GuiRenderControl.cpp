@@ -62,7 +62,7 @@ bool CC_CDECL GuiRenderControl::Draw(uint8_t *dst, int32_t stride, int32_t surfW
      * with the dialog's owner key (dialog + 0xA) */
     GuiDialogRecord *dialog = OwnerDialogOf(ctrl);
     OwnerImageBlock out = {};
-    void *owner = GuiOwner();
+    void *owner = GuiOwner;
     void **vtable = *static_cast<void ***>(owner);
     reinterpret_cast<OwnerSlot0Fn>(vtable[0])(owner, &out, dialog->ownerKey);
 
@@ -138,7 +138,7 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     /* 0x188042EC: value > 0: columns x + 1 .. x + w - 2, rows top .. bottom with ShadeTableB */
     if (value > 0) {
         for (int32_t col = x + 1; col < x + w - 1; ++col) {
-            const uint16_t colour = ShadeTableB()[static_cast<int32_t>(acc)];
+            const uint16_t colour = ShadeTableB[static_cast<int32_t>(acc)];
             blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, col, top, bottom, colour);
             acc = static_cast<float>(static_cast<double>(step) + static_cast<double>(acc));
         }
@@ -148,7 +148,7 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     acc = 0.0f;
     if (value < 100) {
         for (int32_t col = x + 1; col < x + w - 1; ++col) {
-            const uint16_t colour = ShadeTableA()[static_cast<int32_t>(acc)];
+            const uint16_t colour = ShadeTableA[static_cast<int32_t>(acc)];
             blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, col, y + 1, top, colour);
             acc = static_cast<float>(static_cast<double>(step) + static_cast<double>(acc));
         }
@@ -157,8 +157,8 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     /* 0x188043C2 .. 0x1880447C: the frame: left column (x, y .. bottom) and top row (y, x .. right) with 0x18811B24;
      * right column (right, y .. bottom) and bottom row (bottom, x .. right) with 0x18811BC0. Words of the dwords. */
     const int32_t right = x + w - 1;
-    const uint16_t frameB = static_cast<uint16_t>(ShadeColourB());
-    const uint16_t frameA = static_cast<uint16_t>(ShadeColourA());
+    const uint16_t frameB = static_cast<uint16_t>(ShadeColourB);
+    const uint16_t frameA = static_cast<uint16_t>(ShadeColourA);
     blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, x, y, bottom, frameB);
     blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, right, y, bottom, frameA);
     blit::GuiBlitC::FillRowSpan(Addr(dst), stride, x, y, right, frameB);
@@ -171,7 +171,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
                                  OwnerImageBlock *out)
 {
     /* 0x18804489 .. 0x188044CC: value -10 (0xF6): slot 1 with image + 1 (image < 8, unsigned), else out.image = 0 and trace */
-    void *owner = GuiOwner();
+    void *owner = GuiOwner;
     void **vtable = *static_cast<void ***>(owner);
     if (ctrl->value == static_cast<int8_t>(0xF6)) {
         if (ctrl->image < 8) {
@@ -215,7 +215,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     }
 
     /* 0x18804564 .. 0x18804583: the gfx mode must be 1 for the 555 blitters; the image size must equal the control size */
-    const bool mode1 = GUI_GetGfxMode(GuiHandle()) == 1;
+    const bool mode1 = GUI_GetGfxMode(GuiHandle) == 1;
     const uint16_t imageW = *reinterpret_cast<const uint16_t *>(image);
     const uint16_t imageH = *reinterpret_cast<const uint16_t *>(image + 2);
     if (imageW != ctrl->w || imageH != ctrl->h) {
@@ -254,7 +254,7 @@ bool GuiRenderControl::DrawCaret(uint8_t *dst, int32_t stride, const GuiControl 
     if ((ctrl->flags & 0xC0) == 0xC0) {
         int32_t sum = 0;
         for (int32_t i = ctrl->wrapSkip; i < ctrl->charCount; ++i)
-            sum += CharWidths()[i];
+            sum += CharWidths[i];
         uint8_t *base = dst + ctrl->y * stride + 2 * ctrl->x;
         blit::GuiBlitC::FillColumnSpan(Addr(base), stride, sum + 2, 0, ctrl->h - 1, 0xFFFF);
     }

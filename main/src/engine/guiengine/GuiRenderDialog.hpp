@@ -1,7 +1,5 @@
 /* GuiRenderDialog.hpp - the dialog render of GuiEngine2.dll (image base 0x18800000): the redraw of the open dialogs and the
- * text drawing of one control. Both are plain cdecl functions; the caller pops the arguments.
- *
- * Import used here that GuiImports.hpp does not have: _mbsnset (0x1880909C), MSVCRT cdecl. */
+ * text drawing of one control. Both are plain cdecl functions; the caller pops the arguments. */
 #ifndef S4R_GUI_GUIRENDERDIALOG_HPP
 #define S4R_GUI_GUIRENDERDIALOG_HPP
 
@@ -9,9 +7,6 @@
 #include <windows.h>
 #include "msvc6.h"
 #include "engine/guiengine/GuiControl.hpp"
-
-/* MSVCRT import missing from GuiImports.hpp (the IAT slot of GuiEngine2.dll; GUI_mbscpy comes from GuiImports.hpp) */
-#define GUI_mbsnset  ((char *(CC_CDECL *)(char *, int, size_t))IAT_PTR(0x1880909C))
 
 namespace engine::guiengine {
 

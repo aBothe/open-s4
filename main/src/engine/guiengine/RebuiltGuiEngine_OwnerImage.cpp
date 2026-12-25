@@ -46,7 +46,7 @@ void OwnerImageBlit(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, 
 /* the owner lookup: the owner's slot 0 with &out and key = the record's ownerKey */
 void LookupOwnerImage(uint16_t key, OwnerImageRef *out)
 {
-    void *owner = GuiOwner();
+    void *owner = GuiOwner;
     void **vtable = *static_cast<void ***>(owner);
     reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
 }
@@ -79,7 +79,7 @@ bool CC_STDCALL RebuiltGuiEngine::LockOwnerImage(void *, int32_t dialog, int32_t
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->type != 9)
         return false;
-    if (LockedKey() >= 0)
+    if (LockedKey >= 0)
         return false;
 
     OwnerImageRef out = {};
@@ -89,10 +89,10 @@ bool CC_STDCALL RebuiltGuiEngine::LockOwnerImage(void *, int32_t dialog, int32_t
         return false;
     }
 
-    *pixels = GUI_BeginWriteToSurface(GuiHandle(), d->id, pitch);
+    *pixels = GUI_BeginWriteToSurface(GuiHandle, d->id, pitch);
     if (*pixels == nullptr)
         return false;
-    LockedKey() = d->id;
+    LockedKey = d->id;
 
     OwnerImageBlit(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, *pixels, *pitch,
                      c->x, c->y, out.extra);
@@ -114,7 +114,7 @@ bool CC_STDCALL RebuiltGuiEngine::EraseOwnerImage(void *, int32_t dialog, int32_
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->type != 9)
         return false;
-    if (LockedKey() >= 0)
+    if (LockedKey >= 0)
         return false;
 
     OwnerImageRef out = {};
@@ -125,13 +125,13 @@ bool CC_STDCALL RebuiltGuiEngine::EraseOwnerImage(void *, int32_t dialog, int32_
     }
 
     uint32_t pitch = 0;
-    uint16_t *pixels = GUI_BeginWriteToSurface(GuiHandle(), d->id, &pitch);
+    uint16_t *pixels = GUI_BeginWriteToSurface(GuiHandle, d->id, &pitch);
     if (pixels == nullptr)
         return false;
 
     OwnerImageBlit(reinterpret_cast<void *>(uintptr_t(out.image) + 0xC), d->w, c->x, c->y, c->w, c->h, pixels, pitch, c->x,
                      c->y, out.extra);
-    return GUI_EndWriteToSurface(GuiHandle(), d->id);
+    return GUI_EndWriteToSurface(GuiHandle, d->id);
 }
 
 } /* namespace engine::guiengine */

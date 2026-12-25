@@ -1,6 +1,7 @@
 /* GuiEngineDialogs.cpp - ported dialog functions of GuiEngine2.dll, checked against the disassembly (ret N, argument order,
  * stores, call order, return values). Hooked callees are called by name; unported callees stay at their addresses:
  * 0x18801000 (startup), 0x18803C70 (render dialogs), 0x18804B60 (event proc). */
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/GuiRenderDialog.hpp"
 #include "engine/WinApi.hpp"
@@ -20,20 +21,20 @@ namespace {
 /* 0x18807860 helper: when a cached control belongs to the record with `recordId`, forget it */
 void ForgetCachedControl(int32_t i, uint8_t *set, uint16_t recordId)
 {
-    GuiControl *c = CachedControl(i);
+    GuiControl *c = CachedControls[i];
     if (c == nullptr)
         return;
     uint8_t *record = set + *reinterpret_cast<int32_t *>(set + 0x10 + c->dialogIndex * 4);
     if (*reinterpret_cast<uint16_t *>(record) == recordId)
-        CachedControl(i) = nullptr;
+        CachedControls[i] = nullptr;
 }
 
 /* 0x188039F0 helper: the control status callback, called with phase 3 (loop A) or 1 (loop B) for each control. The listing
  * skips the call when the dialog is the one to ignore; the result feeds flag 4 of the control through SetFlag. */
 void NotifyCtrlStatus(int32_t dialog, GuiControl *c, int32_t phase)
 {
-    GuiStatusCallback callback = StatusCallback();
-    if (callback == nullptr || dialog == DialogToIgnore())
+    GuiStatusCallback callback = StatusCallback;
+    if (callback == nullptr || dialog == DialogToIgnore)
         return;
     bool flag = (c->flags & 4) == 0;
     bool result = callback(dialog, c->id, c->type, flag ? 1 : 0, phase);
@@ -53,16 +54,16 @@ int32_t ClampUpper255(int32_t v)
 void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 {
     for (int32_t i = 0; i < 0x13; ++i)
-        FontHandles()[i] = nullptr;
-    GuiOwner() = nullptr;
-    GuiSetBase() = nullptr;
-    GuiHandle() = nullptr;
-    CachedControl(2) = nullptr;
-    CachedControl(1) = nullptr;
-    CachedControl(0) = nullptr;
-    CachedControl(3) = nullptr;
-    StatusCallback() = nullptr;
-    EventInputFlag() = 1;
+        FontHandles[i] = nullptr;
+    GuiOwner = nullptr;
+    GuiSetBase = nullptr;
+    GuiHandle = nullptr;
+    CachedControls[2] = nullptr;
+    CachedControls[1] = nullptr;
+    CachedControls[0] = nullptr;
+    CachedControls[3] = nullptr;
+    StatusCallback = nullptr;
+    EventInputFlag = 1;
     RebuiltGuiEngine::BuildRampTables();
     return self;
 }
@@ -71,19 +72,19 @@ void *CC_THISCALL RebuiltGuiEngine::ctor(void *self)
 void CC_THISCALL RebuiltGuiEngine::dtor(void *)
 {
     for (int32_t i = 0; i < 0x13; ++i) {
-        void *font = FontHandles()[i];
+        void *font = FontHandles[i];
         if (font != nullptr)
             engine::winapi::gdi32::DeleteObject(font);
     }
-    GuiOwner() = nullptr;
-    GuiSetBase() = nullptr;
-    GuiHandle() = nullptr;
-    CachedControl(2) = nullptr;
-    CachedControl(1) = nullptr;
-    CachedControl(0) = nullptr;
-    CachedControl(3) = nullptr;
-    StatusCallback() = nullptr;
-    EventInputFlag() = 1;
+    GuiOwner = nullptr;
+    GuiSetBase = nullptr;
+    GuiHandle = nullptr;
+    CachedControls[2] = nullptr;
+    CachedControls[1] = nullptr;
+    CachedControls[0] = nullptr;
+    CachedControls[3] = nullptr;
+    StatusCallback = nullptr;
+    EventInputFlag = 1;
 }
 
 /* 0x188072D0 (thiscall, no args): builds the two shade tables of 16 colours each. Entry i of the first table is
@@ -94,7 +95,7 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
 {
     int32_t r = 0x96, g = 4, b = 0xc;
     int32_t counter = 0;
-    for (uint16_t *entry = ShadeTableA(); entry < ShadeTableB(); ++entry, ++counter) {
+    for (uint16_t *entry = ShadeTableA; entry < ShadeTableB; ++entry, ++counter) {
         *entry = GUI_ConvertRgbToHicol(r, g, b);
         double t = static_cast<double>(counter) * 0.08f + 1.0;
         r = ClampUpper255(static_cast<int32_t>(t * 150.0));
@@ -106,7 +107,7 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
     g = 0x96;
     b = 3;
     counter = 0;
-    for (uint16_t *entry = ShadeTableB(); entry < ShadeTableEnd(); ++entry, ++counter) {
+    for (uint16_t *entry = ShadeTableB; entry < ShadeTableB + 16; ++entry, ++counter) {
         *entry = GUI_ConvertRgbToHicol(r, g, b);
         double t = static_cast<double>(counter) * 0.08f + 1.0;
         r = ClampUpper255(static_cast<int32_t>(t * 10.0));
@@ -114,9 +115,9 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
         b = ClampUpper255(static_cast<int32_t>(t * 3.0));
     }
 
-    ShadeColourA() = GUI_ConvertRgbToHicol(199, 178, 111);
-    ShadeColourB() = GUI_ConvertRgbToHicol(50, 41, 45);
-    ShadeColourC() = GUI_ConvertRgbToHicol(50, 50, 50);
+    ShadeColourA = GUI_ConvertRgbToHicol(199, 178, 111);
+    ShadeColourB = GUI_ConvertRgbToHicol(50, 41, 45);
+    ShadeColourC = GUI_ConvertRgbToHicol(50, 50, 50);
 }
 
 /* 0x18803630 (ret 0x18): SetDialogRect(dialog, left, top, right, bottom): stores x = left, y = top, w = right - left + 1,
@@ -130,7 +131,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetDialogRect(void *, int32_t dialog, int32_t 
     d->w = static_cast<uint16_t>(right - left + 1);
     d->y = static_cast<uint16_t>(top);
     d->h = static_cast<uint16_t>(bottom - top + 1);
-    GUI_SetGuiSurfacePosition(GuiHandle(), d->id, left, top);
+    GUI_SetGuiSurfacePosition(GuiHandle, d->id, left, top);
     return true;
 }
 
@@ -142,7 +143,7 @@ bool CC_STDCALL RebuiltGuiEngine::MoveDialog(void *, int32_t dialog, int32_t x, 
         return false;
     d->x = static_cast<uint16_t>(x);
     d->y = static_cast<uint16_t>(y);
-    return GUI_SetGuiSurfacePosition(GuiHandle(), d->id, x, y);
+    return GUI_SetGuiSurfacePosition(GuiHandle, d->id, x, y);
 }
 
 /* 0x18802FD0 (ret 0xC): UnlockOwnerImage(dialog, ctrl): the control must be of kind 9 and an owner image must be locked
@@ -155,10 +156,10 @@ bool CC_STDCALL RebuiltGuiEngine::UnlockOwnerImage(void *, int32_t dialog, int32
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->type != 9)
         return false;
-    if (LockedKey() < 0)
+    if (LockedKey < 0)
         return false;
-    LockedKey() = -1;
-    return GUI_EndWriteToSurface(GuiHandle(), d->id);
+    LockedKey = -1;
+    return GUI_EndWriteToSurface(GuiHandle, d->id);
 }
 
 /* 0x188039F0 (ret 0xC): OpenDialog(dialog, proc). Fails when the dialog is missing, already open or proc is null. Loop A clears
@@ -172,7 +173,7 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
     if (d == nullptr || proc == nullptr)
         return false;
     int32_t id = d->id;
-    if (OpenedDialog(id) != 0)
+    if (OpenedDialogs[id] != 0)
         return false;
 
     GuiSurfaceDescription desc = {};
@@ -187,19 +188,19 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
         if (c->flags & 1)
             c->flags = static_cast<uint8_t>(c->flags & 0xFE);
         if ((c->type == 5 || c->type == 0x14) && c->textSlot < 0) {
-            if (!RebuiltGuiEngine::SetText(self, dialog, c->id, OpenDialogBuffer())) {
+            if (!RebuiltGuiEngine::SetText(self, dialog, c->id, kEmptyText)) {
                 GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot open dialog. Not enough string cache!");
                 return false;
             }
-            TextPool()[static_cast<int32_t>(c->textSlot) * 300] = 0;
+            TextPool[static_cast<int32_t>(c->textSlot) * 300] = 0;
         }
         NotifyCtrlStatus(dialog, c, 3);
     }
 
-    GUI_CreateGuiSurface(GuiHandle(), id, &desc);
-    GUI_SetVisibilityOfGuiSurface(GuiHandle(), id, true);
-    OpenedDialog(id) = dialog + 1;
-    DialogProcTable()[id] = proc;
+    GUI_CreateGuiSurface(GuiHandle, id, &desc);
+    GUI_SetVisibilityOfGuiSurface(GuiHandle, id, true);
+    OpenedDialogs[id] = dialog + 1;
+    DialogProcTable[id] = proc;
     proc(0, 0, 0);
 
     for (uint16_t i = 0; i < d->controlCount; ++i)
@@ -212,7 +213,7 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
         int32_t ctrl;
         uint32_t packed;
         int32_t extra;
-    } event = {5, 0, (EventDataHigh() << 16) + EventDataLow(), 0};
+    } event = {5, 0, (EventDataHigh << 16) + EventDataLow, 0};
     GuiEventProc::Proc(reinterpret_cast<GuiEventStruct *>(&event));
     return true;
 }
@@ -222,8 +223,8 @@ bool CC_STDCALL RebuiltGuiEngine::OpenDialog(void *self, int32_t dialog, GuiDial
  * surface when it belongs to the same id, and clears the open and procedure tables. */
 bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
 {
-    uint8_t *set = GuiSetBase();
-    if (set == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    uint8_t *set = GuiSetBase;
+    if (set == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     int32_t count = *reinterpret_cast<int32_t *>(set + 4);
     if (dialog >= count || dialog < 0)
@@ -231,7 +232,7 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
 
     bool open = false;
     for (uint32_t i = 0; i < 14; ++i) {
-        if (OpenedDialog(i) == dialog + 1) {
+        if (OpenedDialogs[i] == dialog + 1) {
             open = true;
             break;
         }
@@ -243,13 +244,13 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
     if (d == nullptr)
         return false;
     int32_t id = d->id;
-    GUI_SetVisibilityOfGuiSurface(GuiHandle(), id, false);
+    GUI_SetVisibilityOfGuiSurface(GuiHandle, id, false);
 
     for (uint16_t i = 0; i < d->controlCount; ++i) {
         GuiControl *c = d->Controls() + i;
         if (c->textSlot >= 0) {
-            TextPool()[static_cast<int32_t>(c->textSlot) * 300] = 0;
-            TextSlotUsed()[c->textSlot] = 0;
+            TextPool[static_cast<int32_t>(c->textSlot) * 300] = 0;
+            TextSlotUsed[c->textSlot] = 0;
         }
         c->textSlot = -1;
     }
@@ -259,12 +260,12 @@ bool CC_STDCALL RebuiltGuiEngine::CloseDialog(void *, int32_t dialog)
     ForgetCachedControl(0, set, static_cast<uint16_t>(id));
     ForgetCachedControl(1, set, static_cast<uint16_t>(id));
 
-    TooltipWidget &ext = ExtTooltip();
+    TooltipWidget &ext = ExtTooltip;
     if (ext.hasSurface != 0 && ext.dialogId == id)
         ext.ReleaseSurface();
 
-    OpenedDialog(static_cast<uint32_t>(id)) = 0;
-    DialogProcTable()[id] = nullptr;
+    OpenedDialogs[static_cast<uint32_t>(id)] = 0;
+    DialogProcTable[id] = nullptr;
     return true;
 }
 
@@ -278,7 +279,7 @@ bool CC_STDCALL RebuiltGuiEngine::RenderGui(void *)
 /* 0x18807460 (ret 8): SetCtrlStatusCallback(callback): stores the callback */
 void CC_STDCALL RebuiltGuiEngine::SetCtrlStatusCallback(void *, GuiStatusCallback callback)
 {
-    StatusCallback() = callback;
+    StatusCallback = callback;
 }
 
 } /* namespace engine::guiengine */

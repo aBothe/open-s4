@@ -33,7 +33,7 @@ const char *CC_STDCALL RebuiltGuiEngine::GetText(void *, int32_t dialog, int32_t
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->textSlot < 0)
         return nullptr;
-    return TextPool() + static_cast<int32_t>(c->textSlot) * 300;
+    return TextPool + static_cast<int32_t>(c->textSlot) * 300;
 }
 
 /* 0x18803320 (ret 0xC): the slider value for kinds 7 and 8, else -1 */
@@ -67,7 +67,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetFontTemplate(void *, int32_t dialog, int32_
     if (static_cast<uint32_t>(c->font) == static_cast<uint32_t>(font))
         return true;
     c->font = static_cast<uint8_t>(font);
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     c->dirty = 1;
     return true;
 }
@@ -95,7 +95,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetImages(void *, int32_t dialog, int32_t ctrl
         static_cast<uint32_t>(c->image2) == static_cast<uint32_t>(image2))
         return true;
     c->image = static_cast<uint16_t>(image);
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     c->image2 = static_cast<uint16_t>(image2);
     c->dirty = 1;
     return true;
@@ -109,7 +109,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetUserLogoImage(void *, int32_t dialog, int32
         return false;
     c->value = static_cast<int8_t>(0xF6);
     c->image = static_cast<uint16_t>(image);
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     c->dirty = 1;
     return true;
 }
@@ -130,21 +130,21 @@ bool CC_STDCALL RebuiltGuiEngine::SetEditProperties(void *, int32_t dialog, int3
 /* 0x18803920 (ret 0xC): stores the dialog index when it is in range; a false flag clears it to -1 */
 void CC_STDCALL RebuiltGuiEngine::SetDlgToIgnore(void *, int32_t dialog, bool ignore)
 {
-    uint8_t *set = GuiSetBase();
-    if (set == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    uint8_t *set = GuiSetBase;
+    if (set == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return;
     int32_t count = *reinterpret_cast<int32_t *>(set + 4);
     if (dialog >= count || dialog < 0)
         return;
-    DialogToIgnore() = dialog;
+    DialogToIgnore = dialog;
     if (!ignore)
-        DialogToIgnore() = -1;
+        DialogToIgnore = -1;
 }
 
 /* 0x188079D0 (ret 8): stores !enable in the event input flag */
 void CC_STDCALL RebuiltGuiEngine::EnableEventInput(void *, bool enable)
 {
-    EventInputFlag() = enable ? 0 : 1;
+    EventInputFlag = enable ? 0 : 1;
 }
 
 /* 0x188079F0 (ret 8): `ret 8` only, the listing has no body */
@@ -156,7 +156,7 @@ void CC_STDCALL RebuiltGuiEngine::EnableShortcuts(void *, bool)
  * text pool. An equal text returns true at once; an empty text frees the slot (kinds 5 and 0x14 keep it). */
 bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, const char *text)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr || text == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -165,27 +165,27 @@ bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, 
     if (c->type == 0x15) {
         c->text = len == 0 ? 0 : static_cast<uint32_t>(reinterpret_cast<uintptr_t>(text));
         c->dirty = 1;
-        RedrawFlag() = 1;
+        RedrawFlag = 1;
         return true;
     }
     bool fresh = false;
     if (c->textSlot < 0) {
         int slot = 0;
-        while (slot < 0x50 && TextSlotUsed()[slot] != 0)
+        while (slot < 0x50 && TextSlotUsed[slot] != 0)
             ++slot;
         if (slot >= 0x50)
             return false;
         c->textSlot = static_cast<int8_t>(slot);
-        TextSlotUsed()[slot] = 1;
+        TextSlotUsed[slot] = 1;
         fresh = true;
     }
-    char *dst = TextPool() + static_cast<int32_t>(c->textSlot) * 300;
+    char *dst = TextPool + static_cast<int32_t>(c->textSlot) * 300;
     if (len != 0) {
         if (GUI_mbscmp(dst, text) == 0)
             return true;
         size_t n = len < 0x12B ? len : 0x12B;
         GUI_strncpy(dst, text, n);
-        RedrawFlag() = 1;
+        RedrawFlag = 1;
         dst[n] = 0;
         c->dirty = 1;
         return true;
@@ -195,15 +195,15 @@ bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, 
     dst[0] = 0;
     if (c->type == 5 || c->type == 0x14) {
         if (!fresh) {
-            RedrawFlag() = 1;
+            RedrawFlag = 1;
             c->dirty = 1;
         }
         return true;
     }
-    TextSlotUsed()[c->textSlot] = 0;
+    TextSlotUsed[c->textSlot] = 0;
     c->textSlot = -1;
     if (!fresh) {
-        RedrawFlag() = 1;
+        RedrawFlag = 1;
         c->dirty = 1;
     }
     return true;
@@ -212,18 +212,18 @@ bool CC_STDCALL RebuiltGuiEngine::SetText(void *, int32_t dialog, int32_t ctrl, 
 /* 0x18802970 (ret 8): plain tooltip text */
 bool CC_STDCALL RebuiltGuiEngine::SetTooltip(void *, const char *text)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr || text == nullptr)
         return false;
-    PlainTooltip().SetText(text);
+    PlainTooltip.SetText(text);
     return true;
 }
 
 /* 0x18802A40 (ret 8): ext tooltip text */
 bool CC_STDCALL RebuiltGuiEngine::SetTooltipExt(void *, const char *text)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr || text == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr || text == nullptr)
         return false;
-    ExtTooltip().SetText(text);
+    ExtTooltip.SetText(text);
     return true;
 }
 
@@ -232,18 +232,18 @@ bool CC_STDCALL RebuiltGuiEngine::SetTooltipExt(void *, const char *text)
  * dialog id and refreshes the ext tooltip through 0x18808020 (unported: called by address). */
 void CC_STDCALL RebuiltGuiEngine::EnableTooltipsExt(void *, bool enable)
 {
-    TooltipWidget &ext = ExtTooltip();
+    TooltipWidget &ext = ExtTooltip;
     if (ext.hasSurface != 0 && !enable) {
         ext.dialogId = -1;
         ext.ReleaseSurface();
     }
     ext.active = enable ? 1 : 0;
-    if (!enable || TooltipOwner() == nullptr)
+    if (!enable || TooltipOwner == nullptr)
         return;
-    GuiControl *owner = TooltipOwner();
+    GuiControl *owner = TooltipOwner;
     int32_t key = static_cast<int32_t>((static_cast<uint32_t>(owner->flags) << 16) + owner->id);
-    DialogProcTable()[OwnerDialogOf(owner)->id](9, key, static_cast<int32_t>(static_cast<int16_t>(owner->tooltipId2)));
-    ext.dialogId = OwnerDialogOf(TooltipOwner())->id;
+    DialogProcTable[OwnerDialogOf(owner)->id](9, key, static_cast<int32_t>(static_cast<int16_t>(owner->tooltipId2)));
+    ext.dialogId = OwnerDialogOf(TooltipOwner)->id;
     TooltipDraw::ShowForDialog(&ext);
 }
 
@@ -251,12 +251,12 @@ void CC_STDCALL RebuiltGuiEngine::EnableTooltipsExt(void *, bool enable)
  * flag 4 is set to !enable. */
 bool CC_STDCALL RebuiltGuiEngine::EnableControl(void *, int32_t dialog, int32_t ctrl, bool enable)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
         return false;
-    GuiStatusCallback status = StatusCallback();
+    GuiStatusCallback status = StatusCallback;
     if (status != nullptr) {
         bool state = status(dialog, c->id, c->type, enable ? 1 : 0, 8);
         return c->SetFlag(4, !state);
@@ -267,7 +267,7 @@ bool CC_STDCALL RebuiltGuiEngine::EnableControl(void *, int32_t dialog, int32_t 
 /* 0x18802C80 (ret 0x10): visibility is flag 8 (set when hidden) */
 bool CC_STDCALL RebuiltGuiEngine::SetControlVisibility(void *, int32_t dialog, int32_t ctrl, bool visible)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -280,7 +280,7 @@ bool CC_STDCALL RebuiltGuiEngine::SetControlVisibility(void *, int32_t dialog, i
  * procedure (event 3) when selected, edit kinds 5 and 0x14 call 0x18806F30 (SetEditCaret) with 0xF00000. */
 bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t ctrl, bool select)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -301,7 +301,7 @@ bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t 
         return true;
     }
     if ((c->type == 0 || c->type == 0xD) && select) {
-        GuiDialogCallback proc = DialogProcTable()[OwnerDialogOf(c)->id];
+        GuiDialogCallback proc = DialogProcTable[OwnerDialogOf(c)->id];
         if (proc != nullptr) {
             int32_t key = static_cast<int32_t>((static_cast<uint32_t>(c->flags) << 16) + c->id);
             proc(3, key, 0);
@@ -309,7 +309,7 @@ bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t 
         return true;
     }
     if ((c->type == 5 || c->type == 0x14) && select) {
-        EditControl() = c;
+        EditControl = c;
         c->SetEditCaret(0xF00000);
     }
     return true;
@@ -319,7 +319,7 @@ bool CC_STDCALL RebuiltGuiEngine::SelectControl(void *, int32_t dialog, int32_t 
  * too) */
 bool CC_STDCALL RebuiltGuiEngine::ResetRadioGroup(void *, int32_t dialog, int32_t ctrl)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr)
@@ -338,24 +338,24 @@ bool CC_STDCALL RebuiltGuiEngine::ResetRadioGroup(void *, int32_t dialog, int32_
  * 0.01f and 0.5f (verified); the x87 code runs in double precision (Windows default), so double is used here. */
 bool CC_STDCALL RebuiltGuiEngine::SetSliderPosition(void *, int32_t dialog, int32_t ctrl, int32_t value)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return false;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || value < 0 || value > 0x64)
         return false;
-    GuiControl *focus = FocusedControl();
+    GuiControl *focus = FocusedControl;
     if (c->type == 8 && focus != nullptr && focus->group == c->group)
         return false;
     if ((c->flags & 1) != 0) {
         c->flags = static_cast<uint8_t>(c->flags & 0xFE);
-        focus = FocusedControl();
+        focus = FocusedControl;
     }
     if (c->type == 7 && focus != nullptr && focus == c)
         return false;
     if (c->value == value)
         return true;
     c->value = static_cast<int8_t>(value);
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     c->dirty = 1;
     if (c->type != 7 && c->type != 8)
         return true;
@@ -378,12 +378,12 @@ bool CC_STDCALL RebuiltGuiEngine::SetSliderPosition(void *, int32_t dialog, int3
  * follows (its width is not used); then characters are added while their width fits. At most 0xFB are tried. */
 int32_t CC_STDCALL RebuiltGuiEngine::GetWrapPosition(void *, int32_t dialog, int32_t ctrl)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return -1;
     GuiControl *c = FindControl(dialog, ctrl);
     if (c == nullptr || c->textSlot < 0)
         return -1;
-    char *text = TextPool() + static_cast<int32_t>(c->textSlot) * 300;
+    char *text = TextPool + static_cast<int32_t>(c->textSlot) * 300;
     if (text[0] == 0)
         return -1;
     SIZE size = {0, 0};

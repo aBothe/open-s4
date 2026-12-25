@@ -2,6 +2,7 @@
  * Stack arguments are cdecl (the caller pops). The originals compare with signed jl/jg and unsigned jb/jae where the listing
  * shows it; the MSVCRT string functions are the GUI_* macros of GuiImports.hpp and GuiEventHit.hpp. */
 #include <stdint.h>
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiEventHit.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
@@ -63,7 +64,7 @@ bool ControlContains(const GuiDialogRecord *d, const GuiControl *c, int32_t x, i
 /* the owner lookup: the owner's slot 0 with &out and the key of the dialog */
 void LookupOwnerMask(uint16_t key, OwnerMaskBlock *out)
 {
-    void *owner = GuiOwner();
+    void *owner = GuiOwner;
     void **vtable = *static_cast<void ***>(owner);
     reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
 }
@@ -79,13 +80,13 @@ bool GuiEventHit::FindControlAt(int32_t x, int32_t y, GuiControl **outCtrl, int3
     *outIndex = 0;
     *outSlot = 0;
 
-    uint8_t *set = GuiSetBase();
+    uint8_t *set = GuiSetBase;
     if (set == nullptr)
         return false;
 
     /* the open slots from the last (13) down to the first (0): the first dialog that holds the point decides */
     for (int32_t slot = kOpenSlots - 1; slot >= 0; --slot) {
-        int32_t opened = OpenedDialog(static_cast<uint32_t>(slot));
+        int32_t opened = OpenedDialogs[static_cast<uint32_t>(slot)];
         if (opened == 0)
             continue;
         GuiDialogRecord *d = RecordOfOpened(set, opened);
@@ -129,12 +130,12 @@ bool GuiEventHit::FindOpenedDialogAt(int32_t x, int32_t y, GuiDialogRecord **out
 {
     *outRecord = nullptr;
 
-    uint8_t *set = GuiSetBase();
+    uint8_t *set = GuiSetBase;
     if (set == nullptr)
         return false;
 
     for (int32_t slot = kOpenSlots - 1; slot >= 0; --slot) {
-        int32_t opened = OpenedDialog(static_cast<uint32_t>(slot));
+        int32_t opened = OpenedDialogs[static_cast<uint32_t>(slot)];
         if (opened == 0)
             continue;
         GuiDialogRecord *d = RecordOfOpened(set, opened);
@@ -149,13 +150,13 @@ bool GuiEventHit::FindOpenedDialogAt(int32_t x, int32_t y, GuiDialogRecord **out
 /* 0x18806260 (cdecl, ret): see GuiEventHit.hpp. arg0 x, arg1 y. The original reserves 0x2D4 bytes; the owner block is 0x2D0. */
 bool GuiEventHit::OwnerMaskHit(int32_t x, int32_t y)
 {
-    uint8_t *set = GuiSetBase();
+    uint8_t *set = GuiSetBase;
     if (set == nullptr)
         return false;
 
     /* the open slots from 0 up to 13 (ascending, the opposite of the two functions above) */
     for (uint32_t slot = 0; slot < kOpenSlots; ++slot) {
-        int32_t opened = OpenedDialog(slot);
+        int32_t opened = OpenedDialogs[slot];
         if (opened == 0)
             continue;
         GuiDialogRecord *d = RecordOfOpened(set, opened);
@@ -170,7 +171,7 @@ bool GuiEventHit::OwnerMaskHit(int32_t x, int32_t y)
         LookupOwnerMask(d->ownerKey, &out);
         if (out.image == 0) {
             GUI_BBSupportTracePrintF(0, "GUI ENGINE: Can't get source data from gfx manager for mask test.");
-            GUI_EndWriteToSurface(GuiHandle(), d->id);
+            GUI_EndWriteToSurface(GuiHandle, d->id);
             return false;
         }
 
@@ -193,7 +194,7 @@ bool GuiEventHit::RemoveCharAt(char *s, int32_t n)
         return false;
     int32_t mbLen = static_cast<int32_t>(mbLenU);
 
-    const char *scratch = OpenDialogBuffer();
+    const char *scratch = kEmptyText;
     char buf[kTextBuffer];
     const char *rest;
     char *end;
@@ -233,7 +234,7 @@ bool GuiEventHit::InsertCharAt(char *s, int32_t maxLen, int32_t n, int32_t c)
         return false;
     int32_t mbLen = static_cast<int32_t>(mbLenU);
 
-    const char *scratch = OpenDialogBuffer();
+    const char *scratch = kEmptyText;
     char buf[kTextBuffer];
     const char *tail = s;
     char *dst;

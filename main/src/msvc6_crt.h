@@ -80,6 +80,13 @@ inline char *crt_mbsncpy(char *to, const char *from, size_t count)
         proc = reinterpret_cast<char *(CC_CDECL *)(char *, const char *, size_t)>(crt_proc("_mbsncpy"));
     return proc(to, from, count);
 }
+inline char *crt_mbsnset(char *text, int value, size_t count)
+{
+    static char *(CC_CDECL *proc)(char *, int, size_t);
+    if (proc == nullptr)
+        proc = reinterpret_cast<char *(CC_CDECL *)(char *, int, size_t)>(crt_proc("_mbsnset"));
+    return proc(text, value, count);
+}
 inline char *crt_mbscpy(char *to, const char *from)
 {
     static char *(CC_CDECL *proc)(char *, const char *);

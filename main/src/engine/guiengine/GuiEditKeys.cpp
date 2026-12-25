@@ -27,10 +27,10 @@ int32_t KeyOf(const GuiControl *c)
     return static_cast<int32_t>((static_cast<uint32_t>(c->flags) << 16) + c->id);
 }
 
-/* DialogProcTable()[dialog->id](2, key, value) when the table entry is set (0x18806BE0 and 0x18806DA0 test it) */
+/* DialogProcTable[dialog->id](2, key, value) when the table entry is set (0x18806BE0 and 0x18806DA0 test it) */
 void NotifySliderMoved(const GuiControl *c, int32_t value)
 {
-    GuiDialogCallback proc = DialogProcTable()[OwnerDialogOf(c)->id];
+    GuiDialogCallback proc = DialogProcTable[OwnerDialogOf(c)->id];
     if (proc != nullptr)
         proc(2, KeyOf(c), value);
 }

@@ -1,4 +1,4 @@
-/* TooltipWidget.hpp - one tooltip record of GuiEngine2 (0x150 bytes). The plain tooltip is at 0x18811D30, the ext tooltip at 0x18811BD8. */
+/* TooltipWidget.hpp - one tooltip record of GuiEngine2 (0x150 bytes). The plain and the ext tooltip are the two objects below. */
 #ifndef S4R_GUI_TOOLTIPWIDGET_HPP
 #define S4R_GUI_TOOLTIPWIDGET_HPP
 
@@ -18,7 +18,7 @@ struct TooltipWidget {
     int32_t h;              /* +0x140 (guess: height) */
     uint8_t pad144[4];      /* +0x144 */
     uint8_t hasSurface;     /* +0x148 the GUI surface exists (ReleaseSurface clears it) */
-    uint8_t pad149;         /* +0x149 */
+    uint8_t suppressed;     /* +0x149 the plain tooltip was hidden; blocks a new show until the next hover (guess) */
     uint8_t active;         /* +0x14A tooltips enabled (EnableTooltipsExt) */
     uint8_t pad14B;         /* +0x14B */
     int32_t controlIndex;   /* +0x14C (guess) */
@@ -37,8 +37,10 @@ static_assert(offsetof(TooltipWidget, active) == 0x14A, "active at +0x14A");
 static_assert(offsetof(TooltipWidget, controlIndex) == 0x14C, "controlIndex at +0x14C");
 
 /* the plain tooltip (SetTooltip) and the ext tooltip (SetTooltipExt, EnableTooltipsExt, the owner surface of CloseDialog) */
-inline TooltipWidget &PlainTooltip() { return GAME_VAR(TooltipWidget, 0x18811D30); }
-inline TooltipWidget &ExtTooltip() { return GAME_VAR(TooltipWidget, 0x18811BD8); }
+/* the start values are those of the constructors 0x18807B50 (plain) and 0x18807B90 (ext); the DLL's records at 0x18811D30 and
+ * 0x18811BD8 are unused */
+inline TooltipWidget PlainTooltip{10, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, 0};
+inline TooltipWidget ExtTooltip{7, -1, {}, 0, 0, 0, 0, {1}, 0, 0, 1, 0, -1};
 
 } /* namespace engine::guiengine */
 

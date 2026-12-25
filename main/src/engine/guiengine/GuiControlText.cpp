@@ -20,7 +20,7 @@ void GuiControl::MeasureCharWidths()
 {
     if (textSlot < 0)
         return;
-    const char *text = TextPool() + textSlot * 300;
+    const char *text = TextPool + textSlot * 300;
     int32_t len = static_cast<int32_t>(GUI_mbstrlen(text));
     if (len < 1)
         return;
@@ -29,8 +29,8 @@ void GuiControl::MeasureCharWidths()
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: No DC available!");
         return;
     }
-    HGDIOBJ oldFont = engine::winapi::gdi32::SelectObject(hdc, static_cast<HGDIOBJ>(FontHandles()[font]));
-    int32_t *out = CharWidths();
+    HGDIOBJ oldFont = engine::winapi::gdi32::SelectObject(hdc, static_cast<HGDIOBJ>(FontHandles[font]));
+    int32_t *out = CharWidths;
     const char *cursor = text;
     for (int32_t remaining = len; remaining > 0; --remaining) {
         char one[4] = {0, 0, 0, 0};
@@ -56,14 +56,14 @@ void GuiControl::MeasureCharWidths()
  *     wrapSkip = length of the text - that count (one byte). Other modes change nothing. */
 void GuiControl::WrapText(int32_t mode)
 {
-    const char *text = TextPool() + textSlot * 300;
+    const char *text = TextPool + textSlot * 300;
     SIZE size = {0, 0};
     int32_t skip = wrapSkip;
     TextMetrics::Measure(static_cast<int32_t>(font), text, &size, skip, static_cast<int32_t>(charCount) - skip);
 
     int32_t width = size.cx;
     int32_t maxWidth = static_cast<int32_t>(w) - 30;
-    int32_t *table = CharWidths();
+    int32_t *table = CharWidths;
 
     if (width > maxWidth && mode == 1) {
         int32_t dl = 0;
@@ -125,20 +125,20 @@ void GuiControl::WrapText(int32_t mode)
  *   MeasureCharWidths(); the visible text starts at wrapSkip characters; charCount = wrapSkip; textLeft = record->x + x + 2;
  *   when the visible text is not empty and x > textLeft, charCount grows by one for each character whose width fits (x > textLeft);
  *   when charCount != 0: textLeft -= (width of the last counted character) / 2, and charCount-- when x < textLeft;
- *   SetFlag(0x40, true); EditCaretState() = 3; SetFlag(0x80, true); dirty = 1;
+ *   SetFlag(0x40, true); EditCaretState = 3; SetFlag(0x80, true); dirty = 1;
  *   with baseX = record->x + x + 2 (the control's x, not the argument): WrapText(0) when x < baseX + 30; WrapText(1) when
  *   x > w + baseX - 32. */
 bool GuiControl::SetEditCaret(int32_t x)
 {
     MeasureCharWidths();
     GuiDialogRecord *rec = OwnerDialogOf(this);
-    const char *text = TextPool() + textSlot * 300;
+    const char *text = TextPool + textSlot * 300;
     const char *visible = GUI_mbsninc(text, wrapSkip);
     int32_t visLen = static_cast<int32_t>(GUI_mbstrlen(visible));
     charCount = wrapSkip;
     int32_t textLeft = static_cast<int32_t>(rec->x) + static_cast<int32_t>(this->x) + 2;
     if (visLen > 0 && x > textLeft) {
-        const int32_t *p = CharWidths() + wrapSkip;
+        const int32_t *p = CharWidths + wrapSkip;
         for (int32_t k = 0; k < visLen; ++k) {
             if (!(x > textLeft))
                 break;
@@ -147,13 +147,13 @@ bool GuiControl::SetEditCaret(int32_t x)
         }
     }
     if (charCount != 0) {
-        int32_t half = CharWidths()[charCount - 1] / 2;
+        int32_t half = CharWidths[charCount - 1] / 2;
         textLeft -= half;
         if (x < textLeft)
             --charCount;
     }
     SetFlag(0x40, true);
-    EditCaretState() = 3;
+    EditCaretState = 3;
     SetFlag(0x80, true);
     dirty = 1;
 

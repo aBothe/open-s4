@@ -14,10 +14,10 @@ int32_t KeyOf(const GuiControl *c, uint8_t flags)
     return static_cast<int32_t>((static_cast<uint32_t>(flags) << 16) + c->id);
 }
 
-/* DialogProcTable()[dialog->id](cmd, key, 0); the original does not check the entry */
+/* DialogProcTable[dialog->id](cmd, key, 0); the original does not check the entry */
 void Notify(const GuiControl *c, int32_t cmd, int32_t key)
 {
-    GuiDialogCallback proc = DialogProcTable()[OwnerDialogOf(c)->id];
+    GuiDialogCallback proc = DialogProcTable[OwnerDialogOf(c)->id];
     proc(cmd, key, 0);
 }
 
@@ -34,7 +34,7 @@ bool GuiControl::SetFlag(uint8_t mask, bool on)
             return false;
     }
     flags = on ? static_cast<uint8_t>(flags | mask) : static_cast<uint8_t>(flags & ~mask);
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     dirty = 1;
     if (mask == 0x40) {
         wrapSkip = 0;

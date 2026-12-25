@@ -7,7 +7,7 @@
  * The shared end of the original is GuiEventProc::Proc: 0x18805EDF runs the redraw check (state.redraw) and 0x18805EF8
  * returns state.handled. Every case returns where the original jumps to one of them. The two jumps to 0x18805EF8 that
  * skip the redraw check happen before any redraw is set (redraw is 0 there), so returning here is the same.
- * The cached globals (TooltipOwner, FocusedControl, EditControl, CachedControl(3)) are read again after every call that can
+ * The cached globals (TooltipOwner, FocusedControl, EditControl, CachedControls[3]) are read again after every call that can
  * change them, as the original does. The x87 scaling is inline asm (see ScaleToTrack); the truncation is fisttp, which is
  * the chopping _ftol of the original. */
 #include "engine/guiengine/GuiEngineConstants.hpp"
@@ -55,10 +55,10 @@ int32_t KeyOf(const GuiControl *c)
     return static_cast<int32_t>((static_cast<uint32_t>(c->flags) << 16) + c->id);
 }
 
-/* DialogProcTable()[dialog of c](event, KeyOf(c), param). The original calls the entry without a null check. */
+/* DialogProcTable[dialog of c](event, KeyOf(c), param). The original calls the entry without a null check. */
 void CallDialogProc(const GuiControl *c, int32_t event, int32_t param)
 {
-    GuiDialogCallback proc = DialogProcTable()[OwnerDialogOf(c)->id];
+    GuiDialogCallback proc = DialogProcTable[OwnerDialogOf(c)->id];
     proc(event, KeyOf(c), param);
 }
 
@@ -128,29 +128,29 @@ void CallExtTooltipRefresh(TooltipWidget &tip)
  * the path with the _mbstrlen check of the text. */
 void UpdateExtTooltip(GuiControl *ctrl)
 {
-    const bool extFlag = ExtTooltip().hasSurface != 0; /* 0x18805DC8, before the call */
+    const bool extFlag = ExtTooltip.hasSurface != 0; /* 0x18805DC8, before the call */
     CallDialogProc(ctrl, 9, static_cast<int16_t>(ctrl->tooltipId2));
-    GuiControl *owner = TooltipOwner();
+    GuiControl *owner = TooltipOwner;
 
     if (!extFlag) {
         /* 0x18805E73..0x18805ED5 */
-        ExtTooltip().dialogId = static_cast<int32_t>(OwnerDialogOf(owner)->id);
-        CallExtTooltipRefresh(ExtTooltip());
-        ExtTooltipTimer() = 0xFFFFFFFFu;
+        ExtTooltip.dialogId = static_cast<int32_t>(OwnerDialogOf(owner)->id);
+        CallExtTooltipRefresh(ExtTooltip);
+        ExtTooltipTimer = 0xFFFFFFFFu;
         return;
     }
     /* 0x18805DD6..0x18805E43 */
-    if (GUI_mbstrlen(ExtTooltip().text) == 0) {
-        ExtTooltip().dialogId = -1;
-        ExtTooltip().text[0] = 0;
-        CallExtTooltipReset(ExtTooltip());
-        ExtTooltipTimer() = GetTickCount() + 0x2BC;
+    if (GUI_mbstrlen(ExtTooltip.text) == 0) {
+        ExtTooltip.dialogId = -1;
+        ExtTooltip.text[0] = 0;
+        CallExtTooltipReset(ExtTooltip);
+        ExtTooltipTimer = GetTickCount() + 0x2BC;
         return;
     }
     /* 0x18805E48..0x18805ED5 */
-    ExtTooltip().dialogId = static_cast<int32_t>(OwnerDialogOf(owner)->id);
-    CallExtTooltipReset(ExtTooltip());
-    ExtTooltipTimer() = 0xFFFFFFFFu;
+    ExtTooltip.dialogId = static_cast<int32_t>(OwnerDialogOf(owner)->id);
+    CallExtTooltipReset(ExtTooltip);
+    ExtTooltipTimer = 0xFFFFFFFFu;
 }
 
 /* 0x18805B02..0x18805C52: the focused control is a slider (kind 7 or 8) and the mouse is on it. The position is clamped to
@@ -188,19 +188,19 @@ bool DragFocusedSlider(const GuiEventStruct &event, GuiEventState &state, GuiCon
 
     /* knob.x = c - dialog.x (only the low word is stored), then the value byte of the focused control (eax reloaded) */
     focused->x = static_cast<uint16_t>(c - dialogX);
-    FocusedControl()->value = static_cast<int8_t>(value);
+    FocusedControl->value = static_cast<int8_t>(value);
 
     int32_t newValue = value;
-    if (FocusedControl()->type == kKindSlider) {
-        GuiEditKeys::RestoreSliderValuesFromCharCount(FocusedControl());
-        GuiControl *now = FocusedControl();
+    if (FocusedControl->type == kKindSlider) {
+        GuiEditKeys::RestoreSliderValuesFromCharCount(FocusedControl);
+        GuiControl *now = FocusedControl;
         int32_t delta = static_cast<int32_t>(now->charCount) - value;
         GuiEditKeys::ShiftSliderValue(now, delta);
-        GuiEditKeys::NormalizeSliderGroup(FocusedControl());
-        newValue = static_cast<int8_t>(FocusedControl()->value);
+        GuiEditKeys::NormalizeSliderGroup(FocusedControl);
+        newValue = static_cast<int8_t>(FocusedControl->value);
     }
 
-    GuiControl *cur = FocusedControl();
+    GuiControl *cur = FocusedControl;
     ControlBefore(cur)->dirty = 1;
     cur->dirty = 1;
     state.redraw = 1;
@@ -228,7 +228,7 @@ void GuiEventProc::OnRightButtonDown(GuiEventStruct &event, GuiEventState &state
     int32_t outIndex = 0;
     bool found = GuiEventHit::FindControlAt(x, y, &ctrl, &outSlot, &outIndex);
 
-    if (TooltipOwner() == ctrl && FocusedControl() != ctrl) {
+    if (TooltipOwner == ctrl && FocusedControl != ctrl) {
         GuiControl *knob = ctrl;
         if (found && ctrl->type == kKindSliderArea) {
             knob = ctrl + 1;
@@ -252,10 +252,10 @@ void GuiEventProc::OnRightButtonDown(GuiEventStruct &event, GuiEventState &state
 
     /* 0x1880577A */
     state.handled = 1;
-    LastTickCount() = GetTickCount();
-    if (PlainTooltip().hasSurface != 0) {
-        PlainTooltip().ReleaseSurface();
-        PlainTooltipReleased() = 1;
+    LastHitTick = GetTickCount();
+    if (PlainTooltip.hasSurface != 0) {
+        PlainTooltip.ReleaseSurface();
+        PlainTooltip.suppressed = 1;
     }
 }
 
@@ -267,13 +267,13 @@ void GuiEventProc::OnRightButtonUp(GuiEventStruct &event, GuiEventState &state)
     const int32_t x = static_cast<int32_t>(event.lParam & 0xFFFF);
     const int32_t y = static_cast<int32_t>(event.lParam >> 16);
     const bool hit = GuiEventHit::OwnerMaskHit(x, y);
-    if (!hit && FocusedControl() == nullptr)
+    if (!hit && FocusedControl == nullptr)
         return;
 
     state.handled = 1;
-    LastTickCount() = GetTickCount();
+    LastHitTick = GetTickCount();
 
-    GuiControl *owner = TooltipOwner();
+    GuiControl *owner = TooltipOwner;
     if (owner == nullptr || owner->type > 0x14)
         return;
     if (kCase10Path[owner->type] != 0)
@@ -289,21 +289,21 @@ void GuiEventProc::OnRightButtonUp(GuiEventStruct &event, GuiEventState &state)
 void GuiEventProc::OnLeftButtonUp(GuiEventStruct &event, GuiEventState &state)
 {
     /* 0x1880586A: the hover control 3 is released */
-    if (GuiControl *hover = CachedControl(3)) {
+    if (GuiControl *hover = CachedControls[3]) {
         state.redraw = static_cast<uint8_t>(hover->SetFlag(1, false) ? 1 : 0);
-        CachedControl(3) = nullptr;
+        CachedControls[3] = nullptr;
     }
 
     const int32_t x = static_cast<int32_t>(event.lParam & 0xFFFF);
     const int32_t y = static_cast<int32_t>(event.lParam >> 16);
-    if (!GuiEventHit::OwnerMaskHit(x, y) && FocusedControl() == nullptr)
+    if (!GuiEventHit::OwnerMaskHit(x, y) && FocusedControl == nullptr)
         return;
 
     /* 0x188058AF */
     state.handled = 1;
-    LastTickCount() = GetTickCount();
+    LastHitTick = GetTickCount();
 
-    GuiControl *focused = FocusedControl();
+    GuiControl *focused = FocusedControl;
     if (focused != nullptr && (focused->type == 7 || focused->type == kKindSlider)) {
         GuiControl *track = ControlBefore(focused);
         if (track->type != kKindSliderArea) {
@@ -317,13 +317,13 @@ void GuiEventProc::OnLeftButtonUp(GuiEventStruct &event, GuiEventState &state)
     }
 
     /* 0x188059A0: the focused control is cleared; the edit control loses its mask unless it is the owner */
-    GuiControl *editCtl = EditControl();
-    GuiControl *owner = TooltipOwner();
-    FocusedControl() = nullptr;
+    GuiControl *editCtl = EditControl;
+    GuiControl *owner = TooltipOwner;
+    FocusedControl = nullptr;
     if (editCtl != nullptr && editCtl != owner) {
         OrRedraw(state, editCtl->SetFlag(0x40, false));
-        EditControl() = nullptr;
-        owner = TooltipOwner();
+        EditControl = nullptr;
+        owner = TooltipOwner;
     }
 
     if (owner != nullptr && owner->type <= 0x14) {
@@ -334,14 +334,14 @@ void GuiEventProc::OnLeftButtonUp(GuiEventStruct &event, GuiEventState &state)
             /* 0x18805A08: a selected owner is deselected and the dialog of the owner gets (3, key, flags) */
             if (owner->flags & 1) {
                 OrRedraw(state, owner->SetFlag(1, false));
-                GuiControl *now = TooltipOwner(); /* 0x18805A41 reloads the owner */
+                GuiControl *now = TooltipOwner; /* 0x18805A41 reloads the owner */
                 CallDialogProc(now, 3, static_cast<int32_t>(EventFlags(event)));
             }
             break;
         case 5:
         case 20:
             /* 0x18805A7D: the owner becomes the edit control and takes the caret at x */
-            EditControl() = owner;
+            EditControl = owner;
             OrRedraw(state, owner->SetEditCaret(x));
             break;
         default:
@@ -360,9 +360,9 @@ void GuiEventProc::OnMouseMove(GuiEventStruct &event, GuiEventState &state)
 {
     const uint32_t x = event.lParam & 0xFFFF;
     const uint32_t y = event.lParam >> 16;
-    EventDataLow() = x;
-    EventDataHigh() = y;
-    LastTickCount() = GetTickCount();
+    EventDataLow = x;
+    EventDataHigh = y;
+    LastHitTick = GetTickCount();
 
     GuiControl *outCtrl = nullptr;
     int32_t outSlot = 0;
@@ -370,7 +370,7 @@ void GuiEventProc::OnMouseMove(GuiEventStruct &event, GuiEventState &state)
     const bool found = GuiEventHit::FindControlAt(static_cast<int32_t>(x), static_cast<int32_t>(y), &outCtrl, &outSlot,
                                                   &outIndex);
 
-    GuiControl *focused = FocusedControl();
+    GuiControl *focused = FocusedControl;
     if (focused != nullptr && (focused->type == 7 || focused->type == kKindSlider)) {
         /* 0x18805B02 */
         if (!DragFocusedSlider(event, state, focused))
@@ -379,61 +379,61 @@ void GuiEventProc::OnMouseMove(GuiEventStruct &event, GuiEventState &state)
         /* 0x18805C54 and 0x18805C81: the focused control is not a slider */
         if (focused != nullptr && !(focused == outCtrl && found) && (focused->flags & 1)) {
             OrRedraw(state, focused->SetFlag(1, false));
-            focused = FocusedControl(); /* 0x18805C72 reloads the focus */
+            focused = FocusedControl; /* 0x18805C72 reloads the focus */
         }
         if (focused != nullptr && focused == outCtrl && found && !(focused->flags & 1))
             OrRedraw(state, focused->SetFlag(1, true));
     }
 
     /* 0x18805CBA: the owner of the tooltip */
-    GuiControl *owner = TooltipOwner();
+    GuiControl *owner = TooltipOwner;
     if (owner != nullptr) {
         if (owner == outCtrl && found)
             return; /* 0x18805D8C */
 
         /* 0x18805CD9..0x18805D16 */
         OrRedraw(state, owner->SetFlag(2, false));
-        GuiControl *hover = CachedControl(3);
-        TooltipOwner() = nullptr;
+        GuiControl *hover = CachedControls[3];
+        TooltipOwner = nullptr;
         if (hover != nullptr) {
             OrRedraw(state, hover->SetFlag(1, false));
-            CachedControl(3) = nullptr;
+            CachedControls[3] = nullptr;
         }
 
         /* 0x18805D1A: the ext tooltip (its hasSurface byte) is released */
-        if (ExtTooltip().hasSurface != 0) {
-            ExtTooltip().text[0] = 0;
-            CallExtTooltipReset(ExtTooltip());
-            ExtTooltip().dialogId = -1;
-            CallExtTooltipReset(ExtTooltip());
-            ExtTooltipTimer() = GetTickCount() + 0x2BC;
+        if (ExtTooltip.hasSurface != 0) {
+            ExtTooltip.text[0] = 0;
+            CallExtTooltipReset(ExtTooltip);
+            ExtTooltip.dialogId = -1;
+            CallExtTooltipReset(ExtTooltip);
+            ExtTooltipTimer = GetTickCount() + 0x2BC;
         }
         /* 0x18805D54: the plain tooltip */
-        if (PlainTooltip().hasSurface != 0)
-            PlainTooltipTimer() = GetTickCount();
+        if (PlainTooltip.hasSurface != 0)
+            PlainTooltipTimer = GetTickCount();
         /* 0x18805D64 */
-        PlainTooltip().ReleaseSurface();
-        PlainTooltipReleased() = 0;
+        PlainTooltip.ReleaseSurface();
+        PlainTooltip.suppressed = 0;
     }
 
     /* 0x18805D80: no owner now. Without a found control, or on the owner itself, the procedure leaves. */
     if (!found)
         return;
-    if (outCtrl == TooltipOwner())
+    if (outCtrl == TooltipOwner)
         return;
 
     /* 0x18805D94: the control under the point becomes the owner when nothing has the focus, or when it is the focused one */
-    focused = FocusedControl();
+    focused = FocusedControl;
     if (focused != nullptr && !(found && outCtrl == focused)) {
         /* 0x18805DC0: the tooltip is updated for the owner register when there is one (none in every path that gets here) */
-        if (GuiControl *current = TooltipOwner())
+        if (GuiControl *current = TooltipOwner)
             UpdateExtTooltip(current);
         return;
     }
 
     /* 0x18805DA0 */
     OrRedraw(state, outCtrl->SetFlag(2, true));
-    TooltipOwner() = outCtrl;
+    TooltipOwner = outCtrl;
     UpdateExtTooltip(outCtrl);
 }
 

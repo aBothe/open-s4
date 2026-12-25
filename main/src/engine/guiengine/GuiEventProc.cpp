@@ -11,14 +11,14 @@ namespace engine::guiengine {
 
 bool CC_STDCALL GuiEventProc::Proc(GuiEventStruct *event)
 {
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr)
         return false;
-    if (GUI_IsGfxEngineRebuilded(GuiHandle())) {
+    if (GUI_IsGfxEngineRebuilded(GuiHandle)) {
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: Refreshing surfaces!");
         RebuiltGuiEngine::ResizeSurfaces();
     }
     /* with the event input disabled only the tick passes */
-    if (EventInputFlag() != 0 && event->type != engine::EvnEventType::kTick)
+    if (EventInputFlag != 0 && event->type != engine::EvnEventType::kTick)
         return false;
 
     GuiEventState state = {0, 0};
@@ -35,7 +35,7 @@ bool CC_STDCALL GuiEventProc::Proc(GuiEventStruct *event)
     default: break;
     }
     if (state.redraw != 0) {
-        RedrawFlag() = 1;
+        RedrawFlag = 1;
         GuiRenderDialog::Render(-1);
     }
     return state.handled != 0;

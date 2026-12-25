@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <windows.h>
 #include "engine/guiengine/GuiRenderDialog.hpp"
+#include "engine/guiengine/TooltipWidget.hpp"
 #include "engine/guiengine/blit/GuiBlitC.hpp"
 #include "engine/guiengine/blit/PaletteBlit.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -71,7 +72,7 @@ void *BeginWrite(void *gfx, uint16_t surface, uint32_t *pitch)
 
 void LookupOwnerImage(uint16_t key, OwnerImageRef *out)
 {
-    void *owner = GuiOwner();
+    void *owner = GuiOwner;
     void **vtable = *static_cast<void ***>(owner);
     reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
 }
@@ -109,19 +110,19 @@ private:
  * the text controls are drawn by 0x18804820 in the DC of the surface. RedrawFlag is cleared when every slot was visited. */
 void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
 {
-    if (dialog == -1 && RedrawFlag() == 0)
+    if (dialog == -1 && RedrawFlag == 0)
         return;
-    if (GuiSetBase() == nullptr || GuiHandle() == nullptr || GuiOwner() == nullptr)
+    if (GuiSetBase == nullptr || GuiHandle == nullptr || GuiOwner == nullptr)
         return;
 
-    void *gfx = GuiHandle();
+    void *gfx = GuiHandle;
     for (uint32_t slot = 0; slot < 14; ++slot) {
-        int32_t open = OpenedDialog(slot);
+        int32_t open = OpenedDialogs[slot];
         if (open == 0)
             continue;
 
         /* the dialog record: set + the dword at set + 0x10 + (open - 1) * 4 */
-        uint8_t *set = GuiSetBase();
+        uint8_t *set = GuiSetBase;
         GuiDialogRecord *dlg = reinterpret_cast<GuiDialogRecord *>(
             set + *reinterpret_cast<int32_t *>(set + 0xC + uint32_t(open) * 4u));
 
@@ -242,7 +243,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
             GUI_ReleaseGuiSurfaceDC(gfx, dlg->id, dc);
     }
 
-    RedrawFlag() = 0;
+    RedrawFlag = 0;
 }
 
 /* 0x18804820 (cdecl, two arguments: dc, ctrl; ret). Text of one control, as the listing: the text is the text slot, the
@@ -256,14 +257,14 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
         return false;
 
     int32_t slot = ctrl->textSlot;
-    const char *slotText = TextPool() + slot * 300;
+    const char *slotText = TextPool + slot * 300;
     const char *textPtr = slotText;
     uint8_t type = ctrl->type;
 
     if (type == 0x0E) {
-        textPtr = reinterpret_cast<const char *>(uintptr_t(0x18811D38));
+        textPtr = PlainTooltip.text;
     } else if (type == 0x0F) {
-        textPtr = reinterpret_cast<const char *>(uintptr_t(0x18811BE0));
+        textPtr = ExtTooltip.text;
     } else if (type == 0x15) {
         if (ctrl->text == 0)
             return false;
@@ -273,7 +274,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
             return false;
         if (*slotText == '\0')
             return false;
-        if (TextSlotUsed()[slot] == 0)
+        if (TextSlotUsed[slot] == 0)
             return false;
     }
 
@@ -292,7 +293,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
     uint32_t font = ctrl->font;
     if (font >= 0x13)
         font = 0;
-    HGDIOBJ oldFont = SelectObject(dc, static_cast<HGDIOBJ>(FontHandles()[font]));
+    HGDIOBJ oldFont = SelectObject(dc, static_cast<HGDIOBJ>(FontHandles[font]));
 
     int32_t value = ctrl->value;
     RECT rect;
@@ -315,7 +316,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
         rect.bottom += dy;
     }
 
-    int32_t format = kTextFormats[FontVariantFlag() + 2 * ctrl->pad20];
+    int32_t format = kTextFormats[FontVariantFlag + 2 * ctrl->pad20];
 
     if (style.ShadowFlag() != 0) {
         int32_t sx = style.ShadowX();

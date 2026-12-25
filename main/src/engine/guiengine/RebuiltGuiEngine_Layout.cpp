@@ -28,7 +28,7 @@ void CC_STDCALL RebuiltGuiEngine::Resize(void *, int32_t, int32_t, int32_t, int3
 }
 
 /* 0x18807470 (cdecl, no arguments, plain ret). Returns at once unless the GFX handle, the dialog set and the owner are all set.
- * For each record slot k = 0..13 (OpenedDialog(k)):
+ * For each record slot k = 0..13 (OpenedDialogs[k]):
  *   1. hides the GUI surface k (SetVisibilityOfGuiSurface(handle, k, false)), open or not;
  *   2. when the slot is open: the record gets a surface {x, y, x + w, y + h} with flag10 = 1, the surface is shown
  *      (SetVisibility with the record id), and when a status callback is set every control is reported with phase 4
@@ -37,14 +37,14 @@ void CC_STDCALL RebuiltGuiEngine::Resize(void *, int32_t, int32_t, int32_t, int3
  * The listing reads the slot again for each control (the dialog number), as this port does. */
 void CC_CDECL RebuiltGuiEngine::ResizeSurfaces(void)
 {
-    if (GuiHandle() == nullptr || GuiSetBase() == nullptr || GuiOwner() == nullptr)
+    if (GuiHandle == nullptr || GuiSetBase == nullptr || GuiOwner == nullptr)
         return;
     for (int32_t k = 0; k < 14; ++k) {
-        GUI_SetVisibilityOfGuiSurface(GuiHandle(), k, false);
-        int32_t opened = OpenedDialog(static_cast<uint32_t>(k));
+        GUI_SetVisibilityOfGuiSurface(GuiHandle, k, false);
+        int32_t opened = OpenedDialogs[static_cast<uint32_t>(k)];
         if (opened == 0)
             continue;
-        uint8_t *set = GuiSetBase();
+        uint8_t *set = GuiSetBase;
         GuiDialogRecord *record = reinterpret_cast<GuiDialogRecord *>(
             set + *reinterpret_cast<int32_t *>(set + 0x10 + (opened - 1) * 4));
 
@@ -54,20 +54,20 @@ void CC_CDECL RebuiltGuiEngine::ResizeSurfaces(void)
         desc.right = record->x + record->w;
         desc.bottom = record->y + record->h;
         desc.flag10 = 1;
-        GUI_CreateGuiSurface(GuiHandle(), record->id, &desc);
-        GUI_SetVisibilityOfGuiSurface(GuiHandle(), record->id, true);
+        GUI_CreateGuiSurface(GuiHandle, record->id, &desc);
+        GUI_SetVisibilityOfGuiSurface(GuiHandle, record->id, true);
 
-        if (StatusCallback() != nullptr) {
+        if (StatusCallback != nullptr) {
             for (uint32_t i = 0; i < record->controlCount; ++i) {
                 GuiControl *c = &record->Controls()[i];
                 bool flag = (c->flags & 4) == 0;
-                bool result = StatusCallback()(OpenedDialog(static_cast<uint32_t>(k)) - 1, c->id, c->type, flag ? 1 : 0, 4);
+                bool result = StatusCallback(OpenedDialogs[static_cast<uint32_t>(k)] - 1, c->id, c->type, flag ? 1 : 0, 4);
                 c->SetFlag(4, !result);
             }
         }
 
         GuiRenderDialog::Render(k);
-        GuiDialogCallback proc = DialogProcTable()[record->id];
+        GuiDialogCallback proc = DialogProcTable[record->id];
         if (proc != nullptr)
             proc(0xB, 0, 0);
     }

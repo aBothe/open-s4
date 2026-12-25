@@ -60,9 +60,9 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     if (gfx == nullptr || dialogSet == nullptr || mgr == nullptr)
         return false;
 
-    DialogToIgnore() = -1;
-    EventInputFlag() = 1;
-    GuiHandle() = gfx;
+    DialogToIgnore = -1;
+    EventInputFlag = 1;
+    GuiHandle = gfx;
     if (GUI_GetGfxInterfaceVersion() != 0xE5) {
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: Wrong version of gfx engine!");
         return false;
@@ -72,7 +72,7 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     bool variant = false;
     int32_t heightOffset = 0;
     int32_t charset = ChooseFont(static_cast<uint32_t>(fontKind) - 5u, scale, heightOffset, variant);
-    FontVariantFlag() = variant ? 1 : 0;
+    FontVariantFlag = variant ? 1 : 0;
 
     HDC hdc = engine::winapi::user32::GetDC(nullptr);
     if (hdc == nullptr) {
@@ -80,7 +80,7 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
         return false;
     }
 
-    void **handles = FontHandles();
+    void **handles = FontHandles;
     for (int32_t i = 0; i < 19; ++i) {
         const uint8_t *t = kFontTemplates[i];
         if (handles[i] != nullptr)
@@ -99,22 +99,22 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
     }
     engine::winapi::user32::ReleaseDC(nullptr, hdc);
 
-    GUI_SetWidthOfLeftGuiBorder(GuiHandle(), 0xD4);
+    GUI_SetWidthOfLeftGuiBorder(GuiHandle, 0xD4);
 
-    GuiOwner() = mgr;
+    GuiOwner = mgr;
     for (uint32_t i = 0; i < 14; ++i)
-        OpenedDialog(i) = 0;
-    __builtin_memset(TextPool(), 0, 0x1770 * 4);
-    __builtin_memset(TextSlotUsed(), 0, 0x14 * 4);
+        OpenedDialogs[i] = 0;
+    __builtin_memset(TextPool, 0, 0x1770 * 4);
+    __builtin_memset(TextSlotUsed, 0, 0x14 * 4);
     for (int32_t i = 0; i < 4; ++i)
-        CachedControl(i) = nullptr;
-    GuiSetBase() = static_cast<uint8_t *>(dialogSet);
+        CachedControls[i] = nullptr;
+    GuiSetBase = static_cast<uint8_t *>(dialogSet);
 
     InitShadeTables(self);
 
-    RedrawFlag() = 1;
+    RedrawFlag = 1;
     OpenDialog(self, dialog, cb);
-    EventInputFlag() = 0;
+    EventInputFlag = 0;
     return true;
 }
 

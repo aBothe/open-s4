@@ -16,7 +16,10 @@ constexpr float kSixTenths = 0.6f;  /* [0x188091E0] */
 constexpr float kSixteen = 16.0f;   /* [0x1880992C] */
 constexpr float kHundred = 100.0f;  /* [0x18809930] */
 
-/* [0x188092B0] 16 int32: the DrawText formats of 0x18804820, indexed by FontVariantFlag() + 2 * the control's alignment */
+/* [0x18811B20] zero at load and never written: the empty text of OpenDialog and the slider code */
+constexpr char kEmptyText[] = "";
+
+/* [0x188092B0] 16 int32: the DrawText formats of 0x18804820, indexed by FontVariantFlag + 2 * the control's alignment */
 constexpr int32_t kTextFormats[16] = { 0, 131074, 1, 131073, 2, 131072, 36, 131110, 37, 131109, 38, 131110, 16, 131090, 17, 131089 };
 
 /* [0x188092F0] 19 font records of 0x54 bytes: +0x00 height, +0x04 width, +0x08 weight (int32), +0x0C flag bytes

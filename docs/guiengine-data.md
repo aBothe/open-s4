@@ -1,5 +1,7 @@
 # GuiEngine2.dll data map
 
+This is the map of the data inside the original DLL. The rebuild no longer reads any of it: the writable state is in `engine/guiengine/GuiEngineGlobals.hpp` and `TooltipWidget.hpp`, the constants are in `GuiEngineConstants.hpp`, and the scratch words and ramp tables of the blitters are in `engine/guiengine/blit/`. Only the DLL's own start-up code (the gaps that are not wiped) still uses its copies.
+
 Generated from `GuiEngine2.dll` (image base 0x18800000) with pefile, the DLL data references of the disassembly (`guidata.txt`), and the names of the rebuilt code in `main\src\engine\guiengine\`. Sizes and initial values are read from the DLL image (`.bss` is zero). A name marked (guess) comes from its use only. `Users` lists the functions whose code references the object (`sub_` = not yet named). Read-only values are in `main\src\engine\guiengine\GuiEngineConstants.hpp`.
 
 ## Sections
@@ -34,7 +36,7 @@ Generated from `GuiEngine2.dll` (image base 0x18800000) with pefile, the DLL dat
 | 0x18809930 | - | (inside object) | kFloatsScale (guess)+0x4 | (inside object) | GuiEngine2_EventProc (0x18804B60) | inside a listed object |
 | 0x18809938 | - | (inside object) | kFloatsScale (guess)+0xC | (inside object) | InitShadeTables (0x188072D0) | inside a listed object |
 | 0x1880993C | - | (inside object) | kFloatsScale (guess)+0x10 | (inside object) | InitShadeTables (0x188072D0) | inside a listed object |
-| 0x18809940 | 0x63C | uint8_t[19][0x54] | FontTemplate (kFontTemplates) | 19 records, bytes in GuiEngineConstants.hpp | Init (0x188075D0) | 19 font records, accessor FontTemplate(i) in GuiEngineGlobals.hpp |
+| 0x18809940 | 0x63C | uint8_t[19][0x54] | FontTemplate (kFontTemplates) | 19 records, bytes in GuiEngineConstants.hpp | Init (0x188075D0) | 19 font records, kFontTemplates in GuiEngineConstants.hpp |
 | 0x18809962 | - | (inside object) | FontTemplate (kFontTemplates)+0x22 | (inside object) | Init (0x188075D0) | inside a listed object |
 | 0x18809F7C | 0x18 | float[6] | kFloatsTable9F7C (guess) | (constant; see GuiEngineConstants.hpp) | InitShadeTables (0x188072D0) | 3.0f, 10.0f, 12.0f, 4.0f, 150.0f, 1.0f; fmul/fadd operands of 188072d0 |
 | 0x18809F80 | - | (inside object) | kFloatsTable9F7C (guess)+0x4 | (inside object) | InitShadeTables (0x188072D0) | inside a listed object |

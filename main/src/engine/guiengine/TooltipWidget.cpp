@@ -22,7 +22,7 @@ bool TooltipWidget::ReleaseSurface()
 {
     if (hasSurface == 0)
         return false;
-    void *gfx = GuiHandle();
+    void *gfx = GuiHandle;
     if (gfx == nullptr)
         return false;
     GUI_SetVisibilityOfGuiSurface(gfx, surfaceId, false);

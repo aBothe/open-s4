@@ -19,7 +19,7 @@ namespace {
 /* the dialog record at index `index` of the dialog set (the offset of each dialog at set + 0x10 + 4 * i) */
 GuiDialogRecord *TooltipDialogAt(int32_t index)
 {
-    uint8_t *set = GuiSetBase();
+    uint8_t *set = GuiSetBase;
     int32_t offset = *reinterpret_cast<int32_t *>(set + 0x10 + index * 4);
     return reinterpret_cast<GuiDialogRecord *>(set + offset);
 }
@@ -27,7 +27,7 @@ GuiDialogRecord *TooltipDialogAt(int32_t index)
 /* the number of dialogs of the set (dword at set + 4) */
 int32_t TooltipDialogCount()
 {
-    return *reinterpret_cast<int32_t *>(GuiSetBase() + 4);
+    return *reinterpret_cast<int32_t *>(GuiSetBase + 4);
 }
 
 /* the start address of the surface pixels as the blitters take it (32-bit address) */
@@ -44,7 +44,7 @@ TooltipWidget *TooltipDraw::ConstructPlain(TooltipWidget *self)
 {
     memset(self->text, 0, sizeof(self->text));
     self->hasSurface = 0;
-    self->pad149 = 0;
+    self->suppressed = 0;
     self->pad144[0] = 1;
     self->active = 1;
     self->surfaceId = 10;
@@ -59,7 +59,7 @@ TooltipWidget *TooltipDraw::ConstructExt(TooltipWidget *self)
     ConstructPlain(self);
     memset(self->text, 0, sizeof(self->text));
     self->hasSurface = 0;
-    self->pad149 = 0;
+    self->suppressed = 0;
     self->surfaceId = 7;
     self->pad144[0] = 1;
     self->controlIndex = -1;
@@ -100,7 +100,7 @@ bool TooltipDraw::ShowAt(TooltipWidget *self, int32_t x, int32_t y)
         return true;
     if (self->hasSurface != 0)
         self->ReleaseSurface();
-    void *gfx = GuiHandle();
+    void *gfx = GuiHandle;
     if (gfx == nullptr)
         return false;
     if (self->text[0] == 0)
@@ -186,7 +186,7 @@ bool TooltipDraw::ShowForDialog(TooltipWidget *self)
         return true;
     if (self->hasSurface != 0)
         self->ReleaseSurface();
-    void *gfx = GuiHandle();
+    void *gfx = GuiHandle;
     if (gfx == nullptr)
         return false;
     if (self->text[0] == 0)
@@ -277,7 +277,7 @@ bool TooltipDraw::RepaintForDialog(TooltipWidget *self)
         return true;
     if (self->hasSurface == 0)
         return false;
-    void *gfx = GuiHandle();
+    void *gfx = GuiHandle;
     if (gfx == nullptr)
         return false;
     if (self->controlIndex < 0)

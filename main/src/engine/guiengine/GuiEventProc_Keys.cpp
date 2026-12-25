@@ -12,7 +12,7 @@
  * state.handled is the [esp+0x12] byte of the original. Only OnMouseWheel (type 14) returns handled directly, without the end.
  *
  * Stack arguments are cdecl (the caller pops). Helper calls are the rebuilt members (GuiControl, GuiEditKeys, GuiEventHit);
- * the dialog procedures are called through DialogProcTable() like the original's call [id * 4 + 0x18811588].
+ * the dialog procedures are called through DialogProcTable like the original's call [id * 4 + 0x18811588].
  * The original's character string buffers are the text pool slot of the control (TextPool, 300 bytes per slot). */
 #include <stddef.h>
 #include <stdint.h>
@@ -47,29 +47,29 @@ const int32_t kEventEnter = 3;         /* 0x18804D10: Enter (key 0x0D) */
 const int32_t kEventEscape = 4;        /* 0x18804CCC: Escape (key 0x1B) */
 const int32_t kEventOwnerMask = 10;    /* 0x18804E3C: the dialog procedure of an owner mask hit */
 
-/* the text slot of the control: TextPool() + textSlot * 300 (the slot index is a signed byte) */
+/* the text slot of the control: TextPool + textSlot * 300 (the slot index is a signed byte) */
 char *TextSlotOf(const GuiControl *ctrl)
 {
-    return TextPool() + int32_t(int8_t(ctrl->textSlot)) * kTextSlotBytes;
+    return TextPool + int32_t(int8_t(ctrl->textSlot)) * kTextSlotBytes;
 }
 
 /* the dialog procedure of a control (the original's inline sequence): the dialog of ctrl is found through the set base
- * (GuiSetBase() + the dword at +0x10 + dialogIndex * 4), its id is the word at its record, and the procedure gets
+ * (GuiSetBase + the dword at +0x10 + dialogIndex * 4), its id is the word at its record, and the procedure gets
  * (event, packed, param) with packed = (flags << 16) + id of the control. */
 void CallControlDialog(const GuiControl *ctrl, int32_t event, int32_t param)
 {
-    uint8_t *base = GuiSetBase();
+    uint8_t *base = GuiSetBase;
     uint32_t recordOffset = *reinterpret_cast<uint32_t *>(base + 0x10 + uint32_t(ctrl->dialogIndex) * 4);
     const GuiDialogRecord *record = reinterpret_cast<const GuiDialogRecord *>(base + recordOffset);
     int32_t packed = int32_t((uint32_t(ctrl->flags) << 16) + uint32_t(ctrl->id));
-    DialogProcTable()[record->id](event, packed, param);
+    DialogProcTable[record->id](event, packed, param);
 }
 
 /* the start of every change of the text (0x1880B0D4 = 3, then SetFlag(ctrl, 0x80, true)): the caret state and the no
  * notification flag. The original sets the caret before the flag call. */
 void MarkEditChanged(GuiControl *ctrl)
 {
-    EditCaretState() = kCaretStateChanged;
+    EditCaretState = kCaretStateChanged;
     ctrl->SetFlag(kFlagNoNotify, true);
 }
 
@@ -82,21 +82,21 @@ size_t TextLength(const GuiControl *ctrl)
 /* key 0x08 (backspace), original 0x18804D76: removes the character before the caret. Redraws unless nothing is removed. */
 void EditBackspace(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (ctrl->charCount == 0) {
         return;
     }
     if (!GuiEventHit::RemoveCharAt(TextSlotOf(ctrl), int32_t(ctrl->charCount) - 1)) {
         return;
     }
-    MarkEditChanged(EditControl());
-    ctrl = EditControl();
+    MarkEditChanged(EditControl);
+    ctrl = EditControl;
     ctrl->charCount = uint8_t(ctrl->charCount - 1);
-    EditControl()->MeasureCharWidths();
-    ctrl = EditControl();
+    EditControl->MeasureCharWidths();
+    ctrl = EditControl;
     ctrl->dirty = 1;
     ctrl->WrapText(0);
-    CallControlDialog(EditControl(), kEventTextChanged, 0);
+    CallControlDialog(EditControl, kEventTextChanged, 0);
     state.redraw = 1;
 }
 
@@ -104,11 +104,11 @@ void EditBackspace(GuiEventState &state)
  * the edit field is left when the control has no pending flag. The redraw result is the SetFlag(0x40, false) result. */
 void EditLeave(GuiEventState &state, int32_t event)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     state.redraw = ctrl->SetFlag(kFlagPending, false) ? 1 : 0;
-    CallControlDialog(EditControl(), event, 0);
-    if ((EditControl()->flags & kFlagPending) == 0) {
-        EditControl() = nullptr;
+    CallControlDialog(EditControl, event, 0);
+    if ((EditControl->flags & kFlagPending) == 0) {
+        EditControl = nullptr;
     }
     /* the original jumps to 0x18805EDF: the procedure renders when state.redraw is set */
 }
@@ -116,30 +116,30 @@ void EditLeave(GuiEventState &state, int32_t event)
 /* any other key of OnChar (original 0x18804C1A): inserts the character at the caret. Accepted by the edit field's filter. */
 void EditTypeCharacter(GuiEventStruct &event, GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (!GuiEditKeys::IsAcceptedEditChar(int32_t(event.wParam), uint8_t(ctrl->editFlags))) {
         return;
     }
-    ctrl = EditControl();
+    ctrl = EditControl;
     uint32_t maxLen = ctrl->editMaxLen < kMaxEditText ? ctrl->editMaxLen : kMaxEditText;
     if (!GuiEventHit::InsertCharAt(TextSlotOf(ctrl), int32_t(maxLen), int32_t(ctrl->charCount), int32_t(event.wParam))) {
         return;
     }
-    MarkEditChanged(EditControl());
-    ctrl = EditControl();
+    MarkEditChanged(EditControl);
+    ctrl = EditControl;
     ctrl->charCount = uint8_t(ctrl->charCount + 1);
-    EditControl()->MeasureCharWidths();
-    ctrl = EditControl();
+    EditControl->MeasureCharWidths();
+    ctrl = EditControl;
     ctrl->dirty = 1;
     ctrl->WrapText(1);
-    CallControlDialog(EditControl(), kEventTextChanged, 0);
+    CallControlDialog(EditControl, kEventTextChanged, 0);
     state.redraw = 1;
 }
 
 /* key 0x23 (END), original 0x18804FFD: the caret goes to the end of the text, the text is counted again and wrapped (mode 2) */
 void EditEnd(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (static_cast<int8_t>(ctrl->textSlot) < 0) {
         return;
     }
@@ -147,8 +147,8 @@ void EditEnd(GuiEventState &state)
     if (ctrl->charCount >= length) {
         return;
     }
-    MarkEditChanged(EditControl());
-    ctrl = EditControl();
+    MarkEditChanged(EditControl);
+    ctrl = EditControl;
     ctrl->charCount = uint8_t(TextLength(ctrl));
     ctrl->dirty = 1;
     ctrl->WrapText(2);
@@ -158,12 +158,12 @@ void EditEnd(GuiEventState &state)
 /* key 0x24 (HOME), original 0x18804FB1: the caret goes to the start, the skip of the wrapped text is cleared */
 void EditHome(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (ctrl->charCount == 0) {
         return;
     }
     MarkEditChanged(ctrl);
-    ctrl = EditControl();
+    ctrl = EditControl;
     ctrl->wrapSkip = 0;
     ctrl->charCount = 0;
     ctrl->dirty = 1;
@@ -173,12 +173,12 @@ void EditHome(GuiEventState &state)
 /* key 0x25 (LEFT), original 0x1880509A: the caret moves one character back, the text is wrapped from the start (mode 0) */
 void EditLeft(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (ctrl->charCount == 0) {
         return;
     }
     MarkEditChanged(ctrl);
-    ctrl = EditControl();
+    ctrl = EditControl;
     ctrl->charCount = uint8_t(ctrl->charCount - 1);
     ctrl->dirty = 1;
     ctrl->WrapText(0);
@@ -188,7 +188,7 @@ void EditLeft(GuiEventState &state)
 /* key 0x27 (RIGHT), original 0x188050ED: the caret moves one character forward when the text has more characters */
 void EditRight(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     if (static_cast<int8_t>(ctrl->textSlot) < 0) {
         return;
     }
@@ -196,8 +196,8 @@ void EditRight(GuiEventState &state)
     if (ctrl->charCount >= length) {
         return;
     }
-    MarkEditChanged(EditControl());
-    ctrl = EditControl();
+    MarkEditChanged(EditControl);
+    ctrl = EditControl;
     ctrl->charCount = uint8_t(ctrl->charCount + 1);
     ctrl->dirty = 1;
     ctrl->WrapText(1);
@@ -208,19 +208,19 @@ void EditRight(GuiEventState &state)
  * again, the dialog gets the text event and the field is redrawn. */
 void EditDelete(GuiEventState &state)
 {
-    GuiControl *ctrl = EditControl();
+    GuiControl *ctrl = EditControl;
     uint32_t caret = ctrl->charCount;
     size_t length = TextLength(ctrl);
     if (caret >= length) {
         return;
     }
-    ctrl = EditControl();
+    ctrl = EditControl;
     if (!GuiEventHit::RemoveCharAt(TextSlotOf(ctrl), int32_t(caret))) {
         return;
     }
-    MarkEditChanged(EditControl());
-    EditControl()->MeasureCharWidths();
-    ctrl = EditControl();
+    MarkEditChanged(EditControl);
+    EditControl->MeasureCharWidths();
+    ctrl = EditControl;
     ctrl->dirty = 1;
     CallControlDialog(ctrl, kEventTextChanged, 0);
     state.redraw = 1;
@@ -229,11 +229,11 @@ void EditDelete(GuiEventState &state)
 } /* namespace */
 
 /* 0x18804BE9 (event type 13; a case of the procedure, no own convention): the key of the edit field, wParam of the event.
- * Returns with handled 0 when EditControl() is null. Keys 8, 0x0D and 0x1B have their own cases, every other key goes to
+ * Returns with handled 0 when EditControl is null. Keys 8, 0x0D and 0x1B have their own cases, every other key goes to
  * the character insert. */
 void GuiEventProc::OnChar(GuiEventStruct &event, GuiEventState &state)
 {
-    if (EditControl() == nullptr) {
+    if (EditControl == nullptr) {
         return;
     }
     state.handled = 1;
@@ -268,7 +268,7 @@ void GuiEventProc::OnMouseWheel(GuiEventStruct &event, GuiEventState &state)
         return;
     }
     state.handled = 1;
-    DialogProcTable()[record->id](kEventOwnerMask, int32_t(event.wParam), int32_t(event.lParam));
+    DialogProcTable[record->id](kEventOwnerMask, int32_t(event.wParam), int32_t(event.lParam));
     /* the original returns here (ret 4 with al = handled), so the redraw test of the end does not run */
     state.redraw = 0;
 }
@@ -277,7 +277,7 @@ void GuiEventProc::OnMouseWheel(GuiEventStruct &event, GuiEventState &state)
  * case; every other key returns handled (set above) with nothing done. */
 void GuiEventProc::OnKeyDown(GuiEventStruct &event, GuiEventState &state)
 {
-    if (EditControl() == nullptr) {
+    if (EditControl == nullptr) {
         return;
     }
     state.handled = 1;
