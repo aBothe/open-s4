@@ -47,10 +47,10 @@ inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a fl
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
 inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
-inline int32_t &SampleA() { return GAME_VAR(int32_t, 0x18C76B9C); }  /* a corner sample word read by BeginCell (GUESS) */
-inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, 0x18C76B9C); }  /* SampleA, read unsigned by CornerSample (GUESS) */
-inline int32_t &SampleB() { return GAME_VAR(int32_t, 0x18C76BDC); }  /* a corner sample word read by BeginCell (GUESS) */
-inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, 0x18C76BDC); }  /* SampleB, read unsigned by CornerSample (GUESS) */
+inline int32_t &SampleA() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_colourRamps) + 0x4)); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_colourRamps) + 0x4)); }  /* SampleA, read unsigned by CornerSample (GUESS) */
+inline int32_t &SampleB() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_colourRamps) + 0x44)); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_colourRamps) + 0x44)); }  /* SampleB, read unsigned by CornerSample (GUESS) */
 
 /* the view state of the landscape draw: the origin and the fractions of the last full redraw (Saved*), the dirty origins
  * of the column and the row (DirtyColumnOrigin, DirtyRowOrigin), and the view of the previous frame (Previous*). The

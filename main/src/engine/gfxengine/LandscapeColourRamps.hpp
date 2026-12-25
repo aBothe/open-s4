@@ -7,12 +7,13 @@
 #define S4R_ENGINE_GFXENGINE_LANDSCAPECOLOURRAMPS_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
 
 struct LandscapeColourRamps {
-    static LandscapeColourRamps *Instance() { return &GAME_VAR(LandscapeColourRamps, 0x18C76B98); }
+    static LandscapeColourRamps *Instance() { return &GAME_VAR(LandscapeColourRamps, GFX_ADDR(S4R_colourRamps)); }
 
     uint32_t colour00;        /* +0x00 */
     uint32_t ramp04[16];      /* +0x04: 8 greys (black to white), 7 white, 1 black */
