@@ -571,6 +571,12 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "io/xml/XmlProlog.hpp"
+#include "io/xml/XmlRootElement.hpp"
+#include "io/xml/XmlNodeScalarDtor593A20.hpp"
+#include "io/xml/XmlDocumentFactory.hpp"
+#include "config/ConfigSectionLookup.hpp"
+#include "game/script/ScriptLuaCommandsMore.hpp"
 #include "util/SyncRingsDump.hpp"
 #include "game/script/ScriptPointEvent.hpp"
 #include "util/RegistryEntry.hpp"
@@ -7352,6 +7358,24 @@ static const hooks::Hook kHooks[] = {
     {0x005999E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)S4R_CConfigVarString_SetString, "config::CConfigVarString::SetString (slot 5 of 0x604E5C; 0x5999E0)"},
     {0x00599930, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CConfigVarString_SetText, "config::CConfigVarString::SetText (slot 6 of 0x604E5C; 0x599930)"},
     {0x0059AE70, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_ConfigMapKey_Destruct, "config map key destructor (guess; 0x59AE70; flags bit 0 deletes)"},
+    {0x0047F3A0, {0x8B, 0x01, 0x8B, 0x4C, 0x24}, (void *)game::script::S4R_SLuaHolder_DoString, "game::script::SLuaHolder::DoString (0x47F3A0; thiscall; ret 4)"},
+    {0x005891C0, {0x6A, 0x18, 0xE8, 0x7B, 0x70}, (void *)io::S4R_PackedEncoder_New, "io::PackedEncoder::New (0x5891C0)"},
+    {0x00589210, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::S4R_PackedEncoder_Delete, "io::PackedEncoder::Delete (0x589210)"},
+    {0x0050F7D0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)S4R_CAIScripting_ReadFirstArg, "CAIScripting::ReadFirstArg (0x50F7D0)"},
+    {0x0058B120, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_XmlProlog_Read, "XmlProlog::Read (0x58B120; thiscall; ret 4)"},
+    {0x0058B0A0, {0x6A, 0xFF, 0x68, 0xD8, 0xF3}, (void *)io::xml::S4R_XmlRootElement_ReadRoot, "XmlRootElement::ReadRoot (0x58B0A0; thiscall; ret 4)"},
+    {0x00593A20, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNodeScalarDtor593A20, "XmlNodeScalarDtor (0x593A20; thiscall; ret 4)"},
+    {0x00593FD0, {0x6A, 0xFF, 0x68, 0xB3, 0xFE}, (void *)io::xml::S4R_XmlDocumentFactory_Create, "XmlDocumentFactory::Create (0x593FD0; thiscall; ret)"},
+    {0x00598180, {0x6A, 0xFF, 0x68, 0xAB, 0x02}, (void *)S4R_CConfigManager_FindSection, "config::CConfigManager::FindSection (0x598180; thiscall; two args; ret 8)"},
+    {0x00598E50, {0x6A, 0xFF, 0x68, 0xD9, 0x03}, (void *)S4R_CConfigManager_SectionKeyCount, "config::CConfigManager::SectionKeyCount (slot 10 of 0x604EF0; 0x598E50; thiscall; ret 4)"},
+    {0x00482BB0, {0x68, 0x00, 0xCA, 0x9A, 0x3B}, (void *)game::script::S4R_LuaCommand_482BB0, "game::script::LuaCommand 482BB0 (0x482BB0; allocation test of 1000000000 bytes)"},
+    {0x00482BD0, {0x68, 0x90, 0xEC, 0x64, 0x00}, (void *)game::script::S4R_LuaCommand_482BD0, "game::script::LuaCommand 482BD0 (0x482BD0; Debug.FatalError)"},
+    {0x00482BF0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_482BF0, "game::script::LuaCommand 482BF0 (0x482BF0; message line text)"},
+    {0x00482E00, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_482E00, "game::script::LuaCommand 482E00 (0x482E00; demolish building by id)"},
+    {0x00483440, {0x83, 0xEC, 0x14, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483440, "game::script::LuaCommand 483440 (0x483440; selection has building type)"},
+    {0x00483620, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_483620, "game::script::LuaCommand 483620 (0x483620; building count of player and kind)"},
+    {0x00483840, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_483840, "game::script::LuaCommand 483840 (0x483840; building action by id)"},
+    {0x00483D70, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_483D70, "game::script::LuaCommand 483D70 (0x483D70; byte of 0x51CF60 for player and area)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -13,6 +13,9 @@ struct SLuaHolder {
 
     /* the current state of the linked Lua (0xA340E4): every lua_* call works on it */
     static void *&CurrentState() { return GAME_VAR(void *, 0x00A340E4); }
+    /* 0x47F3A0 (thiscall, one argument; ret 4; the result is 0 or 1 in eax): selects the holder, then runs the text as a chunk
+       (lua::DoString, 0x5A7580). Returns 1 when the status is 0, as DoBuffer does. */
+    int DoString(const char *s) const { Select(); return lua::DoString(s) == 0 ? 1 : 0; }
     /* makes this holder's state the current one */
     void Select() const { CurrentState() = L; }
     /* 0x47F100 (stdcall, three arguments; ret 0xC; the result is 0 or 1 in eax): lua_doBuffer(data, size, name) (0x5A75A0),
@@ -25,6 +28,7 @@ struct SLuaHolder {
 
 /* the thunk of SLuaHolder::DoBuffer (defined in CGameScriptManager.cpp) */
 int CC_STDCALL S4R_SLuaHolder_DoBuffer(const void *data, unsigned size, const char *name); /* 0x47F100 */
+int CC_THISCALL S4R_SLuaHolder_DoString(SLuaHolder *self, const char *s); /* 0x47F3A0 */
 
 } /* namespace game::script */
 

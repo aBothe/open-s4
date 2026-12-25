@@ -37,6 +37,7 @@ def callee(a):
         r,w=i.regs_access()
         names_r={i.reg_name(x) for x in r}; names_w={i.reg_name(x) for x in w}
         if i.mnemonic in('xor','sub') and i.op_str in('ecx, ecx',): break
+        if i.mnemonic=='or' and i.op_str in('ecx, 0xffffffff','ecx, -1'): break   # a write, not a use
         if i.mnemonic=='push' and i.op_str=='ecx': p+=i.size; continue   # often just a stack slot
         if names_r & {'ecx','cl','cx'}: uses=True; break
         if names_w & {'ecx','cl','cx'}: break

@@ -10,8 +10,7 @@
  *   Not named yet (the callees are called at their addresses): 0x424940 (thiscall on 0x6E4F80, six arguments), 0x43CD00
  *   (thiscall on the object's data, no arguments), the object table at 0x738A4C (one pointer per id; the fields used are
  *   the kind byte +0x0A, the type word +0x0C, the next word +0x2A and the data pointer +0x58, all guesses by use).
- *   Skipped: 0x482BB0, 0x482BF0, 0x482E00, 0x483440, 0x483620, 0x483840 and 0x483D70 (tail jumps, an unnamed string
- *   call, or a long path search: see the report).
+ *   Ported in ScriptLuaCommandsMore.cpp: 0x482BB0, 0x482BD0, 0x482BF0, 0x482E00, 0x483440, 0x483620, 0x483840 and 0x483D70.
  *   The getters return the eax of their lua_pushnumber call (the Lua state pointer, as in ScriptFightingStrength.cpp);
  *   the setters return nothing.
  */

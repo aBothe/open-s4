@@ -6,6 +6,7 @@
 #include "msvc6.h"
 #include "msvc6_map.h"
 #include "msvc6_list.h"
+#include "config/ConfigSection.hpp"
 #include "engine/GfxResolutionMode.hpp"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
@@ -140,6 +141,11 @@ public:
        original frame (ctor 0x5A2D50 from the path), calls 0x596A70 (thiscall, the name object and the section; ret 8; the core of
        the load, not rebuilt) inside a catch(...) that returns false, then destroys the temporary (0x5A2FC0) */
     bool LoadFileImpl(const char *path, const char *section);
+    /* 0x598180 (thiscall, two stack arguments: the name (const std::string &) and the create flag; ret 8): the section of the name
+       in the list (+0x14), or a new one appended to the list when create is set; 0 when there is none (ConfigSectionLookup.cpp) */
+    ConfigSection *FindSection(const msvc6::MsvcString *name, bool create);
+    /* 0x598E50 (virtual slot 10; thiscall, one stack argument: the section name; ret 4): the key count of the section, 0 if none */
+    int32_t SectionKeyCount(const char *sec);
 };
 
 static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");

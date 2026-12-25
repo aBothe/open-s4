@@ -53,6 +53,8 @@
 #include "io/TextLineReader.hpp"
 #include "io/xml/KeywordAssign.hpp"
 #include "io/xml/XmlMisc.hpp"
+#include "io/xml/XmlProlog.hpp"
+#include "io/xml/XmlRootElement.hpp"
 #include "s4.h"
 
 uint8_t TextLineReader::NextChar()
@@ -281,15 +283,14 @@ void CC_THISCALL S4R_TextLineReader_RaiseError(TextLineReader *self, int code)
 void *TextLineReader::BuildFromReader(TextLineReader *reader)
 {
     using Ctor = void *(CC_THISCALL *)(void *);
-    using Step = void (CC_THISCALL *)(void *, TextLineReader *);
 
     void *obj = msvc6::OperatorNew(0x58u);
     void *esi = nullptr;
     if (obj != nullptr)
         esi = reinterpret_cast<Ctor>(0x00593850u)(obj);
 
-    reinterpret_cast<Step>(0x0058B120u)(esi, reader);
-    reinterpret_cast<Step>(0x0058B0A0u)(esi, reader);
+    io::xml::XmlProlog::Read(esi, reader);
+    io::xml::XmlRootElement::ReadRoot(esi, reader);
     S4R_TextLineReader_ReadRepeated(esi, reader);
 
     if (reader->NextChar() != 0)

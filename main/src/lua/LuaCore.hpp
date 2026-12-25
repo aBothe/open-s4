@@ -94,6 +94,11 @@ inline int DoBuffer(const void *data, unsigned size, const char *name)
 {
     return ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0)(data, size, name);
 }
+/* runs a string as a chunk (0x5A7580, cdecl; the length is strlen of the string and the string is also the chunk name): 0 on success */
+inline int DoString(const char *s)
+{
+    return ((int (CC_CDECL *)(const char *))0x005A7580)(s);
+}
 /* equality of two stack values, 1 when equal (0x5A7640) */
 inline int EqualObjects(int left, int right) { return ((int (CC_CDECL *)(int, int))0x005A7640)(left, right); }
 
