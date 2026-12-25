@@ -22,7 +22,7 @@ dimg, dbase = dll.get_memory_mapped_image(), dll.OPTIONAL_HEADER.ImageBase
 md = Cs(CS_ARCH_X86, CS_MODE_32)
 text = next(s for s in exe.sections if s.Name.startswith(b'.text'))
 lo, hi = ebase + text.VirtualAddress, ebase + text.VirtualAddress + text.Misc_VirtualSize
-MAIN_END = 0x5A0000  # the range of the earlier coverage figure; above it are CRT glue and unwind funclets
+MAIN_END = 0x5A0000  # the range of the earlier coverage figure; above: XML, Lua core, CRT glue, funclets
 
 
 def u32(va):
