@@ -91,8 +91,10 @@ struct StatisticPlayerRecord {
     /* +0x105C: the total of CountKindTable4 (+0x1060 of the block; PlayerKind24ByOwnerTotal reads it). */
     uint32_t kindTable4Total;
     /* +0x1060 .. +0x106F: fields that are not declared yet. */
-    uint8_t  pad1060[0x1070 - 0x1060];
-    /* +0x1070: the maximum of the display value kept by the update (PlayerMaxDisplayStrength reads it at +0x106C). */
+    uint8_t  pad1060[0x106C - 0x1060];
+    /* +0x106C: the dword read by CStatistic::PlayerWord106C (0x4BA280); the name is a guess */
+    uint32_t playerWord106C;
+    /* +0x1070: the maximum of the display value kept by the update (PlayerMaxDisplayStrength reads it at +0x1070). */
     uint32_t maxDisplayStrength;
     /* +0x1074: the maximum of the value of the update; AddToPlayerSums reads it before the update runs. */
     uint32_t maxStrength;

@@ -7280,6 +7280,10 @@ static const hooks::Hook kHooks[] = {
     {0x00513B80, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CAINormalSectorAI_AddSectorChildren, "sectors::CAINormalSectorAI::AddSectorChildren (0x513B80)"},
     {0x0050AF70, {0xB9, 0x78, 0x89, 0x7D, 0x00}, (void *)S4R_CAIEvaluationTable_EvaluateAllGlobal_50AF70, "CAIEvaluationTable::EvaluateAll on 0x7D8978 (0x50AF70)"},
     {0x004015E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SetupCellMaps_4015E0, "game::SetupCellMaps (0x4015E0; cdecl; one argument; ret 0)"},
+    {0x004BA280, {0x8B, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_CStatistic_PlayerWord106C, "CStatistic::PlayerWord106C (0x4BA280)"},
+    {0x00467F00, {0xC7, 0x01, 0x98, 0xA6, 0x5C}, (void *)S4R_CTransportShip_DtorBody, "game::simulation::CTransportShip::DtorBody (0x467F00; thiscall; no arguments; ret 0)"},
+    {0x00468EC0, {0x33, 0xC0, 0x88, 0x81, 0xBD}, (void *)S4R_CTransportShip_ArmCargoDrain, "game::simulation::CTransportShip::ArmCargoDrain (0x468EC0; thiscall; no arguments; ret 0; eax 0)"},
+    {0x004686F0, {0x33, 0xC0, 0x81, 0xC1, 0xC0}, (void *)S4R_CTransportShip_FreeSlotCapacity, "game::simulation::CTransportShip::FreeSlotCapacity (0x4686F0; thiscall; no arguments; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

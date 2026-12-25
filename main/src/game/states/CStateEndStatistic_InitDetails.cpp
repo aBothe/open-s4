@@ -51,7 +51,7 @@ int &DetailRowCount() { return GAME_VAR(int, 0x00A0BB8C); }
 /* the player's word at +0x106C of its block (0x4BA280); the getter is not named in CStatistic yet. The blocks are 0x1128 bytes */
 uint32_t PlayerWord106C(const game::statistics::CStatistic &stats, uint32_t player)
 {
-    return *reinterpret_cast<const uint32_t *>(reinterpret_cast<const char *>(&stats) + 0x106C + player * 0x1128);
+    return stats.PlayerWord106C(player);
 }
 
 /* milliseconds = ticks * 71, times 0.001f on the x87 stack, truncated by the game's _ftol (0x5B043E); the same as the statistic's

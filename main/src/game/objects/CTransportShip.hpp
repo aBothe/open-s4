@@ -76,6 +76,17 @@ public:
        value stays. The eax left at the ret is not reproduced: the callers 0x43F5B5 and 0x441949 do not read it. The name is a guess. */
     void SetFlagBD(uint8_t flag);
 
+    /* 0x467F00 (thiscall, no arguments; ret 0): stores the vtable 0x5CA698 at +0, then the ship destructor body 0x467500 (CShip::~CShip). */
+    void DtorBody();
+
+    /* 0x468EC0 (thiscall, no arguments; ret 0; eax is 0 at the ret, the hook returns 0): clears byteBD and dword120, then sets the
+       drain bits 0x30000 of the state word (+0x14). The opposite of DrainAllKeys, which clears them. The name is a guess. */
+    void ArmCargoDrain();
+
+    /* 0x4686F0 (thiscall, no arguments; ret 0; returns eax): 8 for each of the eight cargo elements whose key (dword +0) is 0.
+       The name is a guess. */
+    uint32_t FreeSlotCapacity() const;
+
     /* 0x468780 (thiscall, no arguments; returns bool; ret 0): true when any of the eight elements has a nonzero count.
        The flag helper 0x468A40 runs its drain only when this is true. The name is a guess. */
     bool HasAnyCount();
@@ -207,6 +218,9 @@ uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTrans
 uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount);
 bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_DtorBody(game::simulation::CTransportShip *self); /* 0x467F00 (ret 0) */
+uint32_t CC_THISCALL S4R_CTransportShip_ArmCargoDrain(game::simulation::CTransportShip *self); /* 0x468EC0 (ret 0) */
+uint32_t CC_THISCALL S4R_CTransportShip_FreeSlotCapacity(game::simulation::CTransportShip *self); /* 0x4686F0 (ret 0) */
 void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self);
 bool CC_THISCALL S4R_CTransportShip_CanAcceptKey(game::simulation::CTransportShip *self, uint32_t key); /* 0x468670 (ret 4) */
 bool CC_THISCALL S4R_CTransportShip_IsLoadFull(game::simulation::CTransportShip *self); /* 0x468710 (ret 0) */
