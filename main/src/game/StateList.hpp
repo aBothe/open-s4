@@ -37,6 +37,8 @@ StateNode **CC_THISCALL S4R_StateList_Erase(game::StateList *self, StateNode **o
 StateNode **CC_THISCALL S4R_StateList_Insert(game::StateList *self, StateNode **out, StateNode *where, const GameState *value); /* 0x4be800 */
 void CC_THISCALL S4R_StateList_PushBack(game::StateList *self, const GameState *value);                                 /* 0x4bf960 */
 void CC_CDECL    S4R_GameState_Copy(GameState *dst, const GameState *src);                                       /* 0x4c0230 */
+/* the node factory of the list (stdcall, ret 8; ECX is not read): next and prev, a null one stands for the node itself */
+StateNode *CC_STDCALL S4R_StateNode_New(StateNode *next, StateNode *prev);                                      /* 0x4c0200 */
 }
 
 #endif

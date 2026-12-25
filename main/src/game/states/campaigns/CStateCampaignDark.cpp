@@ -30,7 +30,6 @@ using ::game::CGameStateHandler;
 using ::game::states::campaigns::CStateCampaignDark;
 
 #define DLG_CAMPAIGN_DARK         9
-#define CampaignDarkDialogProc    ((GuiDialogProc)0x00535270) /* original */
 #define CMD_DARK_START            0x64 /* wParam = the chosen mission (0..11) */
 #define CMD_DARK_LOCAL_TYPE       0x65 /* pushes the single player type menu; Esc sends it too */
 #define STATE_VIDEO_FACTORY       (&::game::states::menus::CStateVideo::Create) /* 0x4DDE70 */
@@ -53,7 +52,7 @@ CStateCampaignDark::CStateCampaignDark(int)
 CStateCampaignDark::~CStateCampaignDark() { engine::IGuiEngine::Current()->CloseDialog(DLG_CAMPAIGN_DARK); }
 
 /* 0x4C31D0 */
-void CStateCampaignDark::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_CAMPAIGN_DARK, CampaignDarkDialogProc); }
+void CStateCampaignDark::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_CAMPAIGN_DARK, S4R_CStateCampaignDark_DialogProc); }
 
 /* 0x4C3160: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateCampaignDark::Run()
@@ -151,3 +150,42 @@ void CC_CDECL CStateCampaignDark::RefreshTexts()
 }
 
 void CC_CDECL S4R_CStateCampaignDark_RefreshTexts(void) { CStateCampaignDark::RefreshTexts(); }
+
+/* 0x535270 (GuiDialogProc of dialog 9, the Dark Tribe campaign menu; cdecl, three arguments: event, ctrl, param; ret; returns al).
+ * Without the event engine it returns false. Events: 0 the texts (RefreshTexts, 0x534FB0); 1 GuiSound 1 when bit 16 of param
+ * is set, else 0; 3 the buttons (ctrl & 0xFFFF): 0x820 sends 0x65 (the single player type menu), 0x821 to 0x82C send 0x64 with
+ * the mission (ctrl - 0x821, 0 to 11) as wParam; each plays GuiSound 2 first; 8 and 9 set the tooltip (or the extended one) to
+ * the text of param, -1 is blank. Every other event returns true with nothing done. */
+bool CC_CDECL S4R_CStateCampaignDark_DialogProc(int event, int ctrl, int param)
+{
+    if (engine::IEventEngine::Current() == NULL)
+        return false;
+    switch (event) {
+    case 0:
+        CStateCampaignDark::RefreshTexts();
+        break;
+    case 1:
+        S4R_GuiSound((((unsigned)param >> 16) & 1) != 0 ? 1 : 0);
+        break;
+    case 3: {
+        const unsigned button = (unsigned)ctrl & 0xFFFF;
+        if (button == 0x820) {
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_DARK_LOCAL_TYPE);
+        } else if (button >= 0x821 && button <= 0x82C) {
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_DARK_START, button - 0x821);
+        }
+        break;
+    }
+    case 8:
+        SetTooltip(param);
+        break;
+    case 9:
+        SetTooltipExt(param);
+        break;
+    default:
+        break;
+    }
+    return true;
+}

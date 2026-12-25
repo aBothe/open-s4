@@ -333,6 +333,17 @@ public:
     /* 0x57B870 (handler table slot 0xF8; thiscall, one stack argument: the SSlotRequest; ret 4; al = 1): changes one setting of a
        player's slot (kind 0..9, see CGameHost_Lobby.cpp), then RedrawStep. The name is a guess. */
     bool OnSlotChangeRequest(const void *message);
+    /* 0x5783F0 (handler table entry 0xD0; thiscall, one stack argument: the message, read only for its null test; ret 4; al = 1):
+       a null argument sends the next map block of every slot with a buffer (or finishes the slot); otherwise the sender's slot gets
+       its buffer, read from the map file. The name is a guess. See CGameHost_MapBlocks.cpp. */
+    bool OnMapBlockRequest(const void *arg);
+    /* 0x578840 (handler table entry 0xD4; thiscall, one stack argument: the record; ret 4; al = 1): a map block arrives; when all
+       blocks are here the map file is written and the map is checked and loaded. The name is a guess. See CGameHost_MapBlocks.cpp. */
+    bool OnMapBlockArrived(const void *record);
+    /* 0x57B4B0 (handler table slot 0x10C; thiscall, one stack argument: the SSlotSwapRequest; ret 4; al = 1): swaps the two
+       slots' per-player data of the settings (the names too), then RedrawStep. Negative indexes change nothing. The name is a
+       guess. See CGameHost_SlotSwap.cpp. */
+    bool OnSwapSlots(const void *message);
     /* 0x578F90 (thiscall, one stack argument: the record; ret 4): unpacks a lobby player record into the game settings: the
        host address (when unset, the first client's address), the player's name (and name 2), the slot fields. Then RedrawStep.
        The name is a guess. See CGameHost_LobbyRecord.cpp. */
@@ -428,8 +439,11 @@ bool CC_THISCALL S4R_CGameHost_OnSendGameSettings(game::net::CGameHost *self, co
 bool CC_THISCALL S4R_CGameHost_OnClearListBAndPushState(game::net::CGameHost *self, const void *arg); /* 0x577DB0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnPlayerCountRecord(game::net::CGameHost *self, const void *arg);     /* 0x5793B0 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnSlotChangeRequest(game::net::CGameHost *self, const void *arg);     /* 0x57B870 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnSwapSlots(game::net::CGameHost *self, const void *arg);            /* 0x57B4B0 (ret 4) */
 
 void CC_CDECL S4R_CGameHost_SendSlotRequest(const game::net::SSlotRequest *request);      /* 0x57D3B0 */
 void CC_CDECL S4R_CGameHost_SendSlotValueRequest(const game::net::SSlotRequest *request); /* 0x57D3F0 */
+bool CC_THISCALL S4R_CGameHost_OnMapBlockRequest(game::net::CGameHost *self, const void *arg); /* 0x5783F0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_OnMapBlockArrived(game::net::CGameHost *self, const void *record); /* 0x578840 (ret 4) */
 
 #endif

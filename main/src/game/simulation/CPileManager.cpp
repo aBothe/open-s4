@@ -81,7 +81,7 @@ uint32_t CPileManager::KillPile(uint32_t id)
     if (id == 0)
         return 0;
     --creations;
-    return ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00476070)(static_cast<void *>(game::simulation::CMapObjectMgr::Current()), id, 0);
+    return game::simulation::CMapObjectMgr::Current()->Kill(id, 0);
 }
 
 }

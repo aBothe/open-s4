@@ -57,7 +57,6 @@ using msvc6::MsvcWString;
 
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
-#define ADDR_STATE_INSERT        0x004C0200   /* node creation of the queue (ECX not read; two stack arguments, ret 8; returns the node) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
@@ -101,14 +100,12 @@ static void QueueState(GameStateFactory factory, int param)
     ::game::CGameStateHandler::StateListChanged() = 1;
 }
 
-/* the queue insert through the list's own helpers at 0x4C0200 and 0x4C0230, as the original's 0x4DB30E / 0x4DB342 */
+/* the queue insert through the list's own helpers at 0x4C0200 (S4R_StateNode_New) and 0x4C0230, as the original's 0x4DB30E / 0x4DB342 */
 static void QueueStateBoundary(GameStateFactory factory, int param)
 {
     StateNode *head = StateHead();
     GameState state = {factory, param};
-    using NodeNew = StateNode *(CC_THISCALL *)(StateList *, StateNode *, StateNode *);
-    StateNode *node = reinterpret_cast<NodeNew>(static_cast<uintptr_t>(ADDR_STATE_INSERT))(
-        &::game::StateList::Instance(), head, head->prev);
+    StateNode *node = ::game::S4R_StateNode_New(head, head->prev);
     head->prev = node;
     node->prev->next = node;
     ::game::S4R_GameState_Copy(&node->value, &state);

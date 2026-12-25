@@ -334,6 +334,36 @@ void CGameSettings::SetPlayerName2(int player, const msvc6::MsvcWString &name)
         m_playerName2[player].Assign(name);
 }
 
+/* 0x578140 (thiscall, two stack arguments: out, index; ret 8; eax = out). The listing: a temporary string gets 0 in its
+ * allocator dword (+0), then the low byte of `out` is stored at +4 (the ptr field's low byte, [esp+0x10]); the temporary is
+ * tidied (the library's _Tidy(false)); then out gets the allocator byte of m_playerName2[index] and the copy of that name
+ * when m_usePlayerName2 is set, or the temporary's allocator byte (0) and an empty copy otherwise.
+ * The temporary is released last, on every path (the guard also releases it when a throw passes). */
+msvc6::MsvcWString *CGameSettings::CopyPlayerName2(msvc6::MsvcWString *out, int index) const
+{
+    msvc6::MsvcWString temp;
+    temp.allocator = 0;
+    *reinterpret_cast<uint8_t *>(&temp.ptr) = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(out));
+    msvc6::StringOps<wchar_t>::Tidy(&temp, false);
+    msvc6::UnwindGuard releaseTemp([&temp] { temp.ReleaseShared(); });
+
+    if (m_usePlayerName2) {
+        const msvc6::MsvcWString &source = m_playerName2[index];
+        out->allocator                   = source.allocator;
+        out->ptr                         = nullptr;
+        out->len                         = 0;
+        out->res                         = 0;
+        out->Assign(source);
+    } else {
+        out->allocator = temp.allocator;
+        out->ptr       = nullptr;
+        out->len       = 0;
+        out->res       = 0;
+        out->Assign(temp);
+    }
+    return out;
+}
+
 /* 0x578CF0: the byte at +0x4a7 (m_4a7); the caller at 0x578A30 reads it from g_gameSettings */
 uint8_t CGameSettings::Get4A7() const
 {
@@ -814,6 +844,13 @@ msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self
 void CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const msvc6::MsvcWString *name)
 {
     self->SetPlayerName2(player, *name);
+}
+/* hook entry point for 0x578140: thiscall, two stack arguments; the result pointer is returned in eax */
+msvc6::MsvcWString *CC_THISCALL S4R_CGameSettings_CopyPlayerName2(CGameSettings *self, msvc6::MsvcWString *out, int index)
+{
+    msvc6::MsvcWString *r = self->CopyPlayerName2(out, index);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 /* 0x578CF0: thunk to CGameSettings::Get4A7 */
 uint8_t CC_THISCALL S4R_CGameSettings_Get4A7(CGameSettings *self)

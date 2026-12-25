@@ -72,5 +72,6 @@ void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobb
 void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset);                                                /* 0x532de0 */
 void CC_CDECL S4R_CStateLobbyConnect_RefreshDialog();                                                            /* 0x5332e0 */
 void CC_CDECL S4R_CStateLobbyConnect_RebuildSessionList();                                                       /* 0x57d0e0 */
+bool CC_CDECL S4R_CStateLobbyConnect_DialogProc(int event, int ctrl, int param);                                 /* 0x5335f0: GuiDialogProc of dialog 2 */
 
 #endif

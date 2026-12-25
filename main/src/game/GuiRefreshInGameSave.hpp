@@ -13,5 +13,8 @@
    the table at 0x601D98 are enabled. */
 void CC_CDECL S4R_RefreshInGameSaveDialog(void);
 void CC_CDECL S4R_RefreshInGameSaveDialogBody(void);
+/* 0x55E880 (cdecl; msg, wParam, lParam; returns false only without the event engine): the message procedure of dialog 0x21
+   (CGuiEventHandler_InGameSave.cpp). It is opened by CGuiEventHandler::ReplacePanel for panel key 5. */
+bool CC_CDECL S4R_InGameSaveDialog_MessageProc(int msg, int wParam, int lParam);
 
 #endif

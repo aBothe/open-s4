@@ -36,5 +36,6 @@ bool CC_THISCALL S4R_CStateCampaignDark_HandleEvent(::game::states::campaigns::C
 void CC_THISCALL S4R_CStateCampaignDark_dtor(::game::states::campaigns::CStateCampaignDark *self);
 void CC_THISCALL S4R_CStateCampaignDark_Open(::game::states::campaigns::CStateCampaignDark *self);
 void CC_CDECL S4R_CStateCampaignDark_RefreshTexts(void);
+bool CC_CDECL S4R_CStateCampaignDark_DialogProc(int event, int ctrl, int param); /* 0x535270: GuiDialogProc of dialog 9 */
 
 #endif

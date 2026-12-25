@@ -56,13 +56,18 @@ public:
     int RegisterForLogicUpdate(int delta, int id);
 
     /* 0x476940 (thiscall, two stack arguments: the slot and the id; ret 8): when the update list of the slot (0..0x1F) has
-       the id, it is erased and the object's flag 0x20000000 (+0x14) is cleared. Other slots and ids: nothing. */
-    void UnregisterFromLogicUpdate(int slot, int id);
+       the id, it is erased and the object's flag 0x20000000 (+0x14) is cleared. Returns the eax the original leaves:
+       found -> the object pointer CObjectList[id] (its flag is cleared); not found -> the end cursor of the slot's update
+       list (end.cur of the slot's list); slot outside 0..0x1F -> the entry eax, which the port returns as the slot (exact for
+       CAnimal::CallObjectUpdateAndGetFlags, the only reader, which loads its slot into eax before the call; other callers'
+       entry eax may differ). That caller returns this value through virtual slot 4. */
+    uint32_t UnregisterFromLogicUpdate(int slot, int id);
 
     /* 0x476070 (thiscall, two stack arguments: the id and the attacker; ret 8): marks the object as killed and records it
-       (the trace line, the statistics when the attacker is set, the owned members released, killedLists).
-       CMapObjectMgr_Kill.cpp */
-    void Kill(uint32_t id, int attacker);
+       (the trace line, the statistics when the attacker is set, the owned members released, killedLists). Returns the eax the
+       original leaves: an object already killed (serial bit 0x20000000) -> its serial word (+0x04); otherwise the new cursor
+       of the killed list after the push (begin.cur, 0 when none). CMapObjectMgr_Kill.cpp */
+    uint32_t Kill(uint32_t id, int attacker);
 
     /* 0x455550 (thiscall, one stack argument: the id; ret 4; the caller's ecx is not used): Kill(id, 0) on the manager */
     static void ReleaseId(int id);
@@ -94,12 +99,12 @@ int CC_THISCALL S4R_CMapObjectMgr_RegisterForLogicUpdate(game::simulation::CMapO
 void CC_THISCALL S4R_CMapObjectMgr_ReleaseId(void *unusedEcx, int id);
 
 /* the hook entry for 0x476940 (thiscall: the manager in ecx; the slot and the id are the stack arguments) */
-void CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id);
+uint32_t CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id);
 
 /* the hook entry for 0x476A90 (thiscall; one stack argument; ret 4) */
 void CC_THISCALL S4R_CMapObjectMgr_DumpObjectOwners(game::simulation::CMapObjectMgr *self, int32_t detail);
 
 /* the hook entry for 0x476070 (thiscall; ret 8) */
-void CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker);
+uint32_t CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker);
 
 #endif

@@ -28,8 +28,7 @@ uint32_t CAnimal::CallObjectUpdateAndGetFlags()
         ::game::map::Landscape::Get().CellWords()[eax] = 0;                              /* the cell's object id word (0x681E08) is cleared */
     }
     if (this->HasFlag(ObjectFlags::OnUpdateList)) {               /* test [esi+0x14],0x20000000 */
-        void *mgr = game::simulation::CMapObjectMgr::Current();                              /* 0xA32A2C */
-        eax = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00476940)(mgr, logicUpdateSlot, (int)id);   /* ret 8 */
+        eax = game::simulation::CMapObjectMgr::Current()->UnregisterFromLogicUpdate(logicUpdateSlot, (int)id);   /* 0xA32A2C; ret 8; eax kept */
     }
     return eax;
 }

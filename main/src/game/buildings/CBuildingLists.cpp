@@ -1521,10 +1521,11 @@ bool HallBitSet425D50(const uint8_t *vec, int32_t base, int32_t row0, int32_t x,
     return ((word >> (31 - column)) & 1u) != 0u;
 }
 
-/* the callee 0x41FBA0 (thiscall on the object, one stack argument, ret 4): not ported */
+/* the callee 0x41FBA0 (CBuilding::RemoveFromMap, thiscall on the object, one stack argument, ret 4): its eax (the role's slot 11
+   result) is what FindManakopterSite returns on this path */
 uint32_t CallHallSite425D50(game::simulation::CBuilding *record, int32_t arg)
 {
-    return ((uint32_t(CC_THISCALL *)(void *, int32_t))0x0041FBA0u)(record, arg);
+    return record->RemoveFromMap(static_cast<uint8_t>(arg));
 }
 
 } // namespace

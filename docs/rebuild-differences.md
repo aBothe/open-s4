@@ -61,3 +61,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - Empty-allocator bytes that the originals copy from unwritten stack slots are stored as 0 (0x475150, 0x4E6750, 0x532740).
 - `CGameHost::OnJoinRecord` (0x57A7A0) sends zeros in the ten record bytes the original leaves as stack contents.
 - The tick length setup (0x59AEC0) uses C double arithmetic where the original uses x87, so the last bit may differ.
+- `CGameHost::OnMapBlockRequest` (0x5783F0) fills the rest of a short last block with zeros; the original sends stale stack bytes. `OnMapBlockArrived` (0x578840) copies at most 0x304 bytes of the record; the original can overrun its frame.

@@ -116,10 +116,12 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   ids, so a GUI click test with screenshots is the next test to write.
 - **Still original:** 0x538AF0 and 0x542C60 (statistics dialog procedures), 0x46B990 (`LoadVehicles`: the read of
   [ebp+0xB] is not explained).
-- **`void` hooks whose callers read eax:** 0x476940 (`CAnimal::CallObjectUpdateAndGetFlags`), 0x41FBA0
-  (`CallHallSite425D50` in CBuildingLists.cpp) and 0x476070 (`CPileManager::KillPile`) still call by address. The
-  address is hooked and the port is `void`, so these callers get an undefined value. Read each original to its ret,
-  see whether a caller of the caller uses it, and give the port a return type if so.
+- **Ported, reviewed against the listing, never run:** dialog procedures 0x527C20, 0x52BAA0, 0x52C460, 0x52DC30,
+  0x52E300, 0x52ECC0, 0x530D60, 0x5335F0, 0x535270, 0x55D9F0, 0x55E880, the keyboard shortcuts 0x561B70, the
+  multiplayer handlers 0x5783F0, 0x578840, 0x57B4B0 (with 0x578140) and 0x4D4290. In 0x578840 the argument mapping
+  of the `LoadMap` call should be checked with a network game.
+- **Cleanup:** the panel dialog files repeat the same helpers (sound of a word, send logic then sound, tooltip) in
+  anonymous namespaces; move them to one header.
 
 ## 2. Hit-count tables from the last measured runs
 

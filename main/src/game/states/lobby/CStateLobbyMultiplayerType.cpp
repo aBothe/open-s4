@@ -4,7 +4,7 @@
  * @details
  *   `src/game/states/lobby/CStateLobbyMultiplayerType.cpp` (+ `.hpp`, `LobbyCommon.cpp/.hpp`)
  *   factory 0x4D3A10, ctor 0x4D3A70, deleting dtor 0x4D3AE0, dtor 0x4D3B00, Run 0x4D4450, HandleEvent 0x4D3B50, Open 0x4D44C0, InitTexts 0x549450, DialogProc 0x549480, text copies 0x4D3D90 / 0x4D3ED0 / 0x4D4010 / 0x4D4150
- *   The multiplayer type menu (from the main menu's "Multiplayer", 630,289): Esc (0x0B key) sends 0x36, which pushes the main menu; the lobby button (0x9D9) sends 0x35 (push CStateLobbyConnect, factory 0x4CBEF0); the check (0x34) copies one of four global texts and passes it to the registry check 0x4D4290 (still original). Frame every 30 ms.
+ *   The multiplayer type menu (from the main menu's "Multiplayer", 630,289): Esc (0x0B key) sends 0x36, which pushes the main menu; the lobby button (0x9D9) sends 0x35 (push CStateLobbyConnect, factory 0x4CBEF0); the check (0x34) copies one of four global texts and passes it to the registry check 0x4D4290 (rebuilt, CheckRegistry). Frame every 30 ms.
  *   Checked in game against the original: the screen; the icons at 570,170 and 650,170 (same screenshots); Esc (same main menu). Not run: the check (0x34) and the lobby button (0x35), which need the network and the registry state.
  */
 
@@ -12,7 +12,7 @@
  * CStateLobbyMultiplayerType.cpp - CStateLobbyMultiplayerType, the multiplayer type menu (dialog 1). Factory 0x4D3A10,
  * ctor 0x4D3A70, deleting dtor 0x4D3AE0, dtor 0x4D3B00, Run 0x4D4450, HandleEvent 0x4D3B50, Open 0x4D44C0, InitTexts
  * 0x549450, DialogProc 0x549480, text copies 0x4D3D90 / 0x4D3ED0 / 0x4D4010 / 0x4D4150 (all original addresses).
- * Still original: the registry check 0x4D4290 (ret 0x10: the text by value), called by the 0x34 command.
+ * The registry check 0x4D4290 (ret 0x10: the text by value) is rebuilt as CheckRegistry, called by the 0x34 command.
  */
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "s4.h"
@@ -43,11 +43,6 @@ using ::game::states::lobby::CStateLobbyMultiplayerType;
 #define MT_CMD_BACK         0x36    /* HandleEvent case 3: the main menu is pushed (Esc sends it too) */
 #define MT_CURSOR_ON        4       /* SetCursorShape(true, 4): the busy cursor while the check runs */
 #define MT_ARROW            0       /* SetCursorShape(true, 0) */
-
-
-/* the registry check of the chosen text (0x4D4290, ret 0x10: the text is passed by value and the callee frees it) */
-typedef bool (CC_THISCALL *MtCheckRegistryFn)(void *self, msvc6::MsvcString text);
-#define MT_CHECK_REGISTRY ((MtCheckRegistryFn)0x004D4290)
 
 namespace game::states::lobby {
 
@@ -108,7 +103,7 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
                 CopyText_7B8B88(&text);
         }
         /* the text is passed by value: the registry check frees it (the original does the same) */
-        if (MT_CHECK_REGISTRY(this, text))
+        if (CStateLobbyMultiplayerType::CheckRegistry(text))
             PostQuitMessage(0);
         engine::IGfxEngine::Current()->SetCursorShape(true, MT_ARROW);
         return true;
@@ -125,6 +120,47 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
     default:
         return false;
     }
+}
+
+/* 0x4D4290 (thiscall: `this` is not read, the text is passed by value and ret 0x10; the callee frees the text, as the
+ * original does, and the hook thunk keeps that convention). The check looks up the default value of
+ * HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\BBGChan.exe. When it is registered, ShowHtml opens that
+ * program with the parameter "LobbyS4.ini". When it is not, or ShowHtml fails, ShowHtml opens the text itself with no
+ * parameters. Returns the result of the last ShowHtml.
+ * Bug of the original kept: the registry key is never closed (no RegCloseKey, the handle leaks on every check).
+ * Not rebuilt: the original's exception frame (it frees the temporaries when a string operation throws); a throw here
+ * means that memory is exhausted, and the rebuilt code does not clean up in that case. */
+bool CStateLobbyMultiplayerType::CheckRegistry(msvc6::MsvcString text)
+{
+    static const char kAppPathKey[] = "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\BBGChan.exe";
+    static const char kParams[] = "LobbyS4.ini";
+    HKEY key = nullptr;
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, kAppPathKey, 0, nullptr, 0, KEY_READ, nullptr, &key, nullptr) == ERROR_SUCCESS) {
+        /* not cleared, as in the original: the registry writes the value and its terminator */
+        char path[0x104];
+        DWORD type = 0;
+        DWORD size = sizeof(path);
+        if (RegQueryValueExA(key, nullptr, nullptr, &type, reinterpret_cast<LPBYTE>(path), &size) == ERROR_SUCCESS) {
+            msvc6::MsvcString file;
+            file.Init(path);
+            msvc6::MsvcString params;
+            params.Init(kParams);
+            /* the two strings are passed by value: ShowHtml frees its copies, the locals are not released here */
+            if (S4R_ShowHtml(file, params)) {
+                text.ReleaseShared();
+                return true;
+            }
+        }
+    }
+    /* the text itself: a copy goes to ShowHtml with the empty parameter (the original's copy shares the buffer) */
+    msvc6::MsvcString file;
+    file.InitEmpty();
+    file.Assign(text);
+    msvc6::MsvcString params;
+    params.Init(""); /* the empty text at 0x6829C4 */
+    const bool result = S4R_ShowHtml(file, params);
+    text.ReleaseShared();
+    return result;
 }
 
 /* 0x549450: the title text of the dialog (0x809 from the text manager, set on control 0x9DA) */
@@ -225,6 +261,14 @@ CStateLobbyMultiplayerType *CC_THISCALL S4R_CStateLobbyMultiplayerType_DeletingD
 void CC_THISCALL S4R_CStateLobbyMultiplayerType_dtor(CStateLobbyMultiplayerType *self) { self->CStateLobbyMultiplayerType::~CStateLobbyMultiplayerType(); }
 void CC_THISCALL S4R_CStateLobbyMultiplayerType_Open(CStateLobbyMultiplayerType *self) { self->CStateLobbyMultiplayerType::Open(); }
 void CC_CDECL S4R_CStateLobbyMultiplayerType_InitTexts() { CStateLobbyMultiplayerType::InitTexts(); }
+/* 0x4D4290: thiscall, the text by value (ret 0x10); `self` is not read by the check */
+bool CC_THISCALL S4R_CStateLobbyMultiplayerType_CheckRegistry(CStateLobbyMultiplayerType *self, msvc6::MsvcString text)
+{
+    (void)self;
+    const bool result = CStateLobbyMultiplayerType::CheckRegistry(text);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C38(msvc6::MsvcString *out) { return ::game::states::lobby::CopyText_7B8C38(out); }
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C98(msvc6::MsvcString *out) { return ::game::states::lobby::CopyText_7B8C98(out); }
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8B88(msvc6::MsvcString *out) { return ::game::states::lobby::CopyText_7B8B88(out); }

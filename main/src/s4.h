@@ -320,6 +320,11 @@ bool  CC_CDECL    S4R_Dialog14_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_OptionsDialog26_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of dialog 0x1E (game/states/Dialog1EMessageProc.cpp): 0x567D90 */
 bool  CC_CDECL    S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0E, the building site panel (game/states/Dialog0EMessageProc.cpp): 0x527C20 */
+bool  CC_CDECL    S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam);
+/* the message procedures of dialog 0x2C (game/states/Dialog2CMessageProc.cpp): 0x52DC30, and of dialog 0x29 (Dialog29MessageProc.cpp): 0x52ECC0 */
+bool  CC_CDECL    S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog29_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the menu dialogs of a network game (game/states/NetworkMenuDialogMessageProc.cpp): 0x56D630 */
 bool  CC_CDECL    S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam);
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */

@@ -11,6 +11,8 @@
 #include "game/GuiRefreshOptions.hpp"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/GuiRefreshInGameSave.hpp"
+#include "game/info/CInfoPanel.hpp"
+#include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
 
 namespace {
 /* the dialog of an object type: its id, its procedure, and whether 0x560960 runs first */
@@ -22,12 +24,12 @@ struct TypePanel {
 };
 
 const TypePanel kTypePanels[] = {
-    {0, 0x0F, 0x00528320, true},   {1, 0x0E, 0x00527C20, true},   {2, 0x12, reinterpret_cast<uint32_t>(S4R_Dialog12_MessageProc), true},   {3, 0x13, 0x0052BAA0, true},
-    {4, 0x10, 0x00529560, true},   {5, 0x11, 0x0052A760, true},   {6, 0x17, 0x0052E300, true},   {7, 0x16, 0x005271F0, true},
-    {8, 0x14, reinterpret_cast<uint32_t>(S4R_Dialog14_MessageProc), true},   {9, 0x18, 0x0052C460, true},   {10, 0x2B, 0x0052F840, false}, {18, 0x2D, 0x0052D400, true},
-    {19, 0x2C, 0x0052DC30, true},  {20, 0x28, 0x0052F2A0, true},  {21, 0x29, 0x0052ECC0, true},  {22, 0x29, 0x0052ECC0, true},
-    {23, 0x2A, reinterpret_cast<uint32_t>(S4R_Dialog2A_MessageProc), true},  {24, 0x29, 0x0052ECC0, true},  {29, 0x1F, 0x00568400, false}, {30, 0x1E, 0x00567D90, false},
-    {31, 0x20, 0x0055D200, false}, {32, 0x1B, 0x005541F0, false}, {33, 0x19, 0x0056CCD0, false}, {34, 0x1A, 0x0055D9F0, false},
+    {0, 0x0F, 0x00528320, true},   {1, 0x0E, reinterpret_cast<uint32_t>(S4R_Dialog0E_MessageProc), true},   {2, 0x12, reinterpret_cast<uint32_t>(S4R_Dialog12_MessageProc), true},   {3, 0x13, reinterpret_cast<uint32_t>(S4R_Dialog13_MessageProc), true},
+    {4, 0x10, 0x00529560, true},   {5, 0x11, 0x0052A760, true},   {6, 0x17, reinterpret_cast<uint32_t>(S4R_Dialog17_MessageProc), true},   {7, 0x16, 0x005271F0, true},
+    {8, 0x14, reinterpret_cast<uint32_t>(S4R_Dialog14_MessageProc), true},   {9, 0x18, reinterpret_cast<uint32_t>(S4R_Dialog18_MessageProc), true},   {10, 0x2B, 0x0052F840, false}, {18, 0x2D, 0x0052D400, true},
+    {19, 0x2C, reinterpret_cast<uint32_t>(S4R_Dialog2C_MessageProc), true},  {20, 0x28, 0x0052F2A0, true},  {21, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},  {22, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},
+    {23, 0x2A, reinterpret_cast<uint32_t>(S4R_Dialog2A_MessageProc), true},  {24, 0x29, reinterpret_cast<uint32_t>(S4R_Dialog29_MessageProc), true},  {29, 0x1F, 0x00568400, false}, {30, 0x1E, 0x00567D90, false},
+    {31, 0x20, 0x0055D200, false}, {32, 0x1B, 0x005541F0, false}, {33, 0x19, 0x0056CCD0, false}, {34, 0x1A, reinterpret_cast<uint32_t>(S4R_Dialog1A_MessageProc), false},
     {36, 0x4D, 0x0055CD00, false},
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */

@@ -30,5 +30,6 @@ bool CC_THISCALL S4R_CStateAOCampaigns_Run(::game::states::addons::CStateAOCampa
 void CC_THISCALL S4R_CStateAOCampaigns_dtor(::game::states::addons::CStateAOCampaigns *self);
 void CC_THISCALL S4R_CStateAOCampaigns_Open(::game::states::addons::CStateAOCampaigns *self);
 bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(::game::states::addons::CStateAOCampaigns *self, const engine::CEvn_Event *ev);
+bool CC_CDECL S4R_CStateAOCampaigns_DialogProc(int event, int ctrl, int param); /* 0x530D60: GuiDialogProc of dialog 0 */
 
 #endif

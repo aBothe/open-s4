@@ -34,7 +34,9 @@ using Record16 = msvc6::DequeRecord<uint16_t>;
 using game::statistics::CStatistic;
 
 /* 0x476070 (thiscall, two stack arguments; ret 8) */
-void CMapObjectMgr::Kill(uint32_t id, int attacker)
+/* The eax the original leaves at its ret 8 (see the header): already killed -> the serial word of the object (the early exit
+   keeps it in eax); otherwise the new begin cursor of the killed list after the push (0 when there is none). */
+uint32_t CMapObjectMgr::Kill(uint32_t id, int attacker)
 {
     ObjectBase *o = CObjectList::Instance()[id];
     uint32_t kind = static_cast<uint8_t>(o->kind);
@@ -51,7 +53,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     }
 
     if (o->serial & 0x20000000)
-        return;
+        return o->serial;
     o->serial |= 0x20000000;
 
     if (o->HasFlag(ObjectFlags::UnderConstruction))
@@ -97,11 +99,14 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     int32_t index = (currentSlot - 1) & 0x1F;
     Record16 *R = killedLists + index;
     R->PushFront(static_cast<uint16_t>(id));
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(R->begin.cur));
 }
 
 }
 
-void CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker)
+uint32_t CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker)
 {
-    self->Kill(id, attacker);
+    const uint32_t eax = self->Kill(id, attacker);
+    S4R_NO_TAIL_JUMP();
+    return eax;
 }

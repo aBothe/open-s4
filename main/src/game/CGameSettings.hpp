@@ -118,6 +118,10 @@ public:
     int         CountHumans() const;
     msvc6::MsvcString *GetMapTitle(msvc6::MsvcString *out) const;
     void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
+    /* 0x578140 (thiscall, two stack arguments: the result, the player index; ret 8; eax = the result): a copy of the second name
+     * m_playerName2[index] when m_usePlayerName2 is set, else an empty string. The result's allocator byte is 0 on the empty
+     * path (the listing copies it from the temporary's allocator byte; nothing reads it). See CGameSettings.cpp. */
+    msvc6::MsvcWString *CopyPlayerName2(msvc6::MsvcWString *out, int index) const;
     uint8_t     Get4A7() const;         /* 0x578CF0: m_4a7 */
     void        ApplyMapCheckResult(int human); /* 0x4F02C0: thiscall, one stack argument; ret 4 */
 
@@ -174,6 +178,7 @@ bool        CC_THISCALL S4R_CGameSettings_LoadMap(game::CGameSettings *self, msv
 int         CC_THISCALL S4R_CGameSettings_CountHumans(game::CGameSettings *self);
 msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(game::CGameSettings *self, msvc6::MsvcString *out);
 void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(game::CGameSettings *self, int player, const msvc6::MsvcWString *name);
+msvc6::MsvcWString *CC_THISCALL S4R_CGameSettings_CopyPlayerName2(game::CGameSettings *self, msvc6::MsvcWString *out, int index); /* 0x578140 (ret 8) */
 uint8_t     CC_THISCALL S4R_CGameSettings_Get4A7(game::CGameSettings *self);
 void        CC_THISCALL S4R_CGameSettings_ApplyMapCheckResult(game::CGameSettings *self, int human); /* 0x4F02C0 */
 int8_t      CC_CDECL S4R_CGameSettings_FindLocalPlayerIndex(void); /* 0x4F1530 */

@@ -306,7 +306,7 @@ uint32_t SehHead41FBA0()
 
 /* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4). The removal step; see the header. The game state
    at 0x7B65C0 is read without a null check, as the original reads it. The original's SEH frame is not modelled. */
-void CBuilding::RemoveFromMap(uint8_t value)
+uint32_t CBuilding::RemoveFromMap(uint8_t value)
 {
     const uint32_t x = static_cast<uint32_t>(pos.x) & 0xFFFFu;
     const int32_t  y = pos.Y();
@@ -392,8 +392,10 @@ void CBuilding::RemoveFromMap(uint8_t value)
     if (!eventPath) {
         game::simulation::CMapObjectMgr::Current()->Kill(static_cast<uint32_t>(id), 0);
     }
-    ((void(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
+    /* the role's slot 11 result is the eax the original leaves at its ret 4 (the last call of every path) */
+    const uint32_t eax = ((uint32_t(CC_THISCALL *)(void *))VSlot41FBA0(role, 11))(role);
     byte25 = 0;
+    return eax;
 }
 /* 0x41F570 (thiscall, no arguments; ret 0). The footprint of the building, in the type record's lists (the record of its
    kind and type): pass 1 (the list at +0x304) marks A |= 7 and B |= 2; pass 2 (+0x2D4) marks B |= 8, and when the building
@@ -1314,11 +1316,12 @@ void CC_CDECL S4R_CBuilding_ThrowUnknownRoleType(void)
     S4R_NO_TAIL_JUMP();
 }
 /* 0x41FBA0 (thiscall, one stack argument; ret 4) */
-void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value)
+uint32_t CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value)
 {
-    self->RemoveFromMap(static_cast<uint8_t>(value));
+    const uint32_t eax = self->RemoveFromMap(static_cast<uint8_t>(value));
     /* not a tail call: a jump at the end would hide this function's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
+    return eax;
 }
 /* 0x41F570 (thiscall, no arguments; ret 0) */
 void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self)

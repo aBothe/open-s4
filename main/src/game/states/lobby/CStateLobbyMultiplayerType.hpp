@@ -28,6 +28,7 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4d3b50 */
     void Open();                                             /* 0x4d44c0: OpenDialog(1, DialogProc) */
     static void InitTexts();                                 /* 0x549450: the text of the title button (0x9DA) */
+    static bool CheckRegistry(msvc6::MsvcString text);       /* 0x4d4290: the check of the chosen text (text by value, freed here) */
     static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x549480: dialog 1 */
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4d3a10 */
 };
@@ -48,6 +49,7 @@ bool CC_THISCALL S4R_CStateLobbyMultiplayerType_HandleEvent(::game::states::lobb
 void CC_THISCALL S4R_CStateLobbyMultiplayerType_dtor(::game::states::lobby::CStateLobbyMultiplayerType *self);
 void CC_THISCALL S4R_CStateLobbyMultiplayerType_Open(::game::states::lobby::CStateLobbyMultiplayerType *self);
 void CC_CDECL S4R_CStateLobbyMultiplayerType_InitTexts();
+bool CC_THISCALL S4R_CStateLobbyMultiplayerType_CheckRegistry(::game::states::lobby::CStateLobbyMultiplayerType *self, msvc6::MsvcString text);
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C38(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8C98(msvc6::MsvcString *out);
 msvc6::MsvcString *CC_CDECL S4R_CStateLobbyMultiplayerType_CopyText_7B8B88(msvc6::MsvcString *out);

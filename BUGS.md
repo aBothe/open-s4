@@ -261,5 +261,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 256 | `io::xml::EntityValue::Read` 0x58C7B0 (`EntityValue.cpp`) | The loop never updates the character it switches on in its default case (only write at 0x58C812), so the closing quote of a non-empty value is never seen: reading goes on until a control character or the end of the file raises error 2 | kept |
 | 257 | Lua `AmountInArea` (vehicles) 0x480CD0 and `GetFerryCargoInArea` 0x481020 | An object of the walked list that is not a vehicle is turned into NULL and then read at +0x18: access violation | not kept: the rebuild ends the walk (rebuild-differences.md) |
 | 258 | Lua `KillVehicles` 0x481280 | A nonzero object id whose table entry is empty is dereferenced | not kept: the rebuild skips it (rebuild-differences.md) |
+| 259 | multiplayer type registry check `CStateLobbyMultiplayerType::CheckRegistry` 0x4D4290 | The HKLM App Paths\BBGChan.exe key from RegCreateKeyExA is never closed (no RegCloseKey), so one handle leaks on every check | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

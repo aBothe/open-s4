@@ -152,8 +152,8 @@ public:
     /* 0x41F880 (thiscall, no arguments; ret 0): the after-load step. Kind 1 with word +0x0C 0x2F and kind 2 with 0x30 call the tiling
        object's virtual slot 5 (the kind is byte +0x20 & 0xF). */
     void AfterLoadStep();
-    /* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4): the removal step of a building whose health ran out (see SubHealthByRole). Sends a removal event on the event path, else clears the cell entry of a kind-8 building and calls the tiling and role slots; then stores value in byte +0x25 and removes the map object unless the event path ran. Returns nothing the callers use. */
-    void RemoveFromMap(uint8_t value);
+    /* 0x41FBA0 (thiscall, one stack argument: the low byte of value; ret 4): the removal step of a building whose health ran out (see SubHealthByRole). Sends a removal event on the event path, else clears the cell entry of a kind-8 building and calls the tiling and role slots; then stores value in byte +0x25 and removes the map object unless the event path ran. Returns the eax the original leaves at its ret 4: the result of the role's virtual slot 11 (the role at +0x58), on every path. */
+    uint32_t RemoveFromMap(uint8_t value);
     /* 0x41F570 (thiscall, no arguments; ret 0): marks the footprint of this building in the cell maps A (0x681E04) and B (0x681CF0); four passes over the type record lists, with virtual slots 0x1C, 0x0C and 0x10 of the object at 0x5F916C; ends with the after-load step. */
     void MarkFootprint();
     /* 0x41FE40 (thiscall, no arguments; ret 0): the footprint walk of the building (pass over the list at +0x2D4, then the walks over +0x330 and +0x340 when byte +6 of the type is set). */
@@ -265,7 +265,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_AfterLoadStep(game::simulation::CBuilding *self); /* 0x41F880 (ret 0) */
-void CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4) */
+uint32_t CC_THISCALL S4R_CBuilding_RemoveFromMap41FBA0(game::simulation::CBuilding *self, uint32_t value); /* 0x41FBA0 (ret 4; eax = the role's slot 11 result) */
 void CC_THISCALL S4R_CBuilding_MarkFootprint41F570(game::simulation::CBuilding *self); /* 0x41F570 (ret 0) */
 void CC_THISCALL S4R_CBuilding_FootprintWalk41FE40(game::simulation::CBuilding *self); /* 0x41FE40 (ret 0) */
 uint32_t CC_THISCALL S4R_CBuilding_Demolish(game::simulation::CBuilding *self); /* 0x41FA60 (ret 0; eax = the slot 11 result) */

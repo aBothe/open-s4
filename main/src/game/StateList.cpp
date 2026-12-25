@@ -86,4 +86,15 @@ void CC_CDECL S4R_GameState_Copy(GameState *dst, const GameState *src)
         *dst = *src;
 }
 
+/* 0x4c0200 - the node of the list: a 0x10 block from game_new, next and prev from the two stack arguments (ECX is not
+ * read; stdcall, ret 8; returns the node in EAX). A null argument stands for the node itself. The value is left as the
+ * allocation gave it: the caller copies it. */
+StateNode *CC_STDCALL S4R_StateNode_New(StateNode *next, StateNode *prev)
+{
+    StateNode *node = util::Alloc<StateNode>();
+    node->next = next ? next : node;
+    node->prev = prev ? prev : node;
+    return node;
+}
+
 }

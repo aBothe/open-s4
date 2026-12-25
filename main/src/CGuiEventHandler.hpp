@@ -147,10 +147,13 @@ public:
     /* 0x560AA0 (thiscall, one stack argument: the message; ret 4): the sub panel dialog (subDialog, +0x20). Same as ReplacePanel,
      * with the key in dword +4 (0x0B..0x1B, dialogs 0x2E..0x38); a null record changes nothing (the open dialog stays). */
     void ReplaceSubPanel(const engine::CEvn_Event &message);
+    /* 0x561B70 (thiscall, one stack argument: the message; ret 4; returns bool): message 0x0D sends 0x269 and shows the menu rows
+     * (ShowMenuRows3) outside a network game; wParam 0x41..0x7A selects the controls of its key group. Defined in
+     * CGuiEventHandler_Shortcut.cpp. */
+    uint8_t OnShortcut(const engine::CEvn_Event &message);
 
 private:
     /* callees that are not rebuilt, called at their original addresses */
-    uint8_t Call561B70(const engine::CEvn_Event &message);
     uint8_t Call562110(const engine::CEvn_Event &message);
 
     uint8_t OnTick();                                           /* message 0x15 */
@@ -198,6 +201,7 @@ bool CC_CDECL S4R_CGuiEventHandler_SetNoticeText(uint32_t which);               
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows3();                                                            /* 0x562AD0 */
 bool CC_CDECL S4R_CGuiEventHandler_ShowMenuRows4();                                                            /* 0x562B90 */
 void CC_CDECL S4R_CGuiEventHandler_ShowMenuEditRows();                                                         /* 0x562A00 */
+uint8_t CC_THISCALL S4R_CGuiEventHandler_OnShortcut(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x561B70 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFonts(uint32_t control, uint8_t large);                              /* 0x562C70 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuControlFont(int32_t control, uint8_t flag);                          /* 0x56D5F0 */
 void CC_CDECL S4R_CGuiEventHandler_SetMenuFontsAndSendEvent();                                                 /* 0x56D530 */

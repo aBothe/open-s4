@@ -571,6 +571,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "game/LoadMapFile.hpp"
 #include "game/simulation/CreateVehicle.hpp"
@@ -7205,6 +7206,24 @@ static const hooks::Hook kHooks[] = {
     {0x0046BDC0, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_CreateVehicle_46BDC0, "game::simulation::CreateVehicle (0x46BDC0 cdecl six stack arguments)"},
     {0x004C6150, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_LoadRaceGuiSet, "CStateGame::LoadRaceGuiSet (0x4C6150)"},
     {0x004E4710, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_InitGameRun, "CStateGame::InitGameRun (0x4E4710)"},
+    {0x004C0200, {0x6A, 0x10, 0xE8, 0x3B, 0x00}, (void *)game::S4R_StateNode_New, "StateNode factory (0x4C0200)"},
+    {0x004D4290, {0x6A, 0xFF, 0x68, 0xE1, 0x82}, (void *)S4R_CStateLobbyMultiplayerType_CheckRegistry, "CStateLobbyMultiplayerType::CheckRegistry (0x4D4290; thiscall; text by value ret 0x10)"},
+    {0x00578140, {0x6A, 0xFF, 0x68, 0x59, 0xE5}, (void *)S4R_CGameSettings_CopyPlayerName2, "CGameSettings::CopyPlayerName2 (0x578140)"},
+    {0x0057B4B0, {0x6A, 0xFF, 0x68, 0x4B, 0xE8}, (void *)S4R_CGameHost_OnSwapSlots, "CGameHost::OnSwapSlots (handler slot 0x10C; 0x57B4B0)"},
+    {0x00527C20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0E_MessageProc, "Dialog 0x0E message procedure (0x527C20)"},
+    {0x0052DC30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2C_MessageProc, "Dialog 0x2C message procedure (0x52DC30)"},
+    {0x0052ECC0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog29_MessageProc, "Dialog 0x29 message procedure (0x52ECC0)"},
+    {0x0052E300, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog17_MessageProc, "Dialog 0x17 message procedure (0x52E300; storage statistic)"},
+    {0x0052C460, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog18_MessageProc, "Dialog 0x18 message procedure (0x52C460; workshop)"},
+    {0x0052BAA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog13_MessageProc, "Dialog 0x13 message procedure (0x52BAA0; vehicle panel)"},
+    {0x00561B70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGuiEventHandler_OnShortcut, "CGuiEventHandler::OnShortcut (0x561B70; thiscall; ret 4)"},
+    {0x0055E880, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameSaveDialog_MessageProc, "in-game save dialog 0x21 message proc (0x55E880; cdecl; ret 0; bool)"},
+    {0x0055D9F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog1A_MessageProc, "info panel dialog 0x1A message proc (0x55D9F0; cdecl; ret 0; bool)"},
+    {0x00530D60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaigns_DialogProc, "CStateAOCampaigns dialog proc (0x530D60; cdecl; dialog 0)"},
+    {0x005335F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyConnect_DialogProc, "CStateLobbyConnect dialog proc (0x5335F0; cdecl; dialog 2)"},
+    {0x00535270, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateCampaignDark_DialogProc, "CStateCampaignDark dialog proc (0x535270; cdecl; dialog 9)"},
+    {0x005783F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnMapBlockRequest, "CGameHost::OnMapBlockRequest (0x5783F0; handler table 0xD0)"},
+    {0x00578840, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnMapBlockArrived, "CGameHost::OnMapBlockArrived (0x578840; handler table 0xD4)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

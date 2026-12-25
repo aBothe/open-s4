@@ -69,10 +69,15 @@ void CMapObjectMgr::ReleaseId(int id)
 
 /* 0x476940: the id is searched in the slot's list from begin to end; when it is there, it is erased (the one element,
    0x477A30) and the object's flag 0x20000000 (+0x14) is cleared. The slot must be 0..0x1F. */
-void CMapObjectMgr::UnregisterFromLogicUpdate(int slot, int id)
+/* The eax of the original at its ret 8 (see the header): found -> the object pointer CObjectList[id] (table at 0x738A4C);
+   not found -> the end cursor of the list (the original compares the begin cursor with it on each step and leaves its value
+   in eax). A slot outside 0..0x1F: the original does not write eax, so the value is the caller's entry eax. The one caller
+   that reads it (CAnimal::CallObjectUpdateAndGetFlags, 0x413DC6) loads its slot into eax right before the call, so the slot
+   is returned; other callers' entry eax is not reproduced. */
+uint32_t CMapObjectMgr::UnregisterFromLogicUpdate(int slot, int id)
 {
     if (slot < 0 || slot >= 0x20)
-        return;
+        return static_cast<uint32_t>(slot);
 
     msvc6::DequeRecord<uint16_t> *list = updateLists + slot;
     msvc6::DequeIterator<uint16_t> it = list->begin;
@@ -82,11 +87,13 @@ void CMapObjectMgr::UnregisterFromLogicUpdate(int slot, int id)
             last.Add(1);
             msvc6::DequeIterator<uint16_t> removed;
             list->Erase(&removed, it, last);
-            CObjectList::Instance()[id]->RemoveFlag(ObjectFlags::OnUpdateList);
-            return;
+            ObjectBase *object = CObjectList::Instance()[id];
+            object->RemoveFlag(ObjectFlags::OnUpdateList);
+            return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object));
         }
         it.Increment();
     }
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(list->end.cur));
 }
 
 }
@@ -102,7 +109,9 @@ void CC_THISCALL S4R_CMapObjectMgr_ReleaseId(void *unusedEcx, int id)
     game::simulation::CMapObjectMgr::ReleaseId(id);
 }
 
-void CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id)
+uint32_t CC_THISCALL S4R_CMapObjectMgr_UnregisterFromLogicUpdate(game::simulation::CMapObjectMgr *self, int slot, int id)
 {
-    self->UnregisterFromLogicUpdate(slot, id);
+    const uint32_t eax = self->UnregisterFromLogicUpdate(slot, id);
+    S4R_NO_TAIL_JUMP();
+    return eax;
 }

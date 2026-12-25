@@ -20,6 +20,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
 #include "game/GuiRefreshMenuMessage.hpp"
+#include "game/GuiRefreshInGameSave.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
@@ -523,8 +524,6 @@ void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t fla
     S4R_NO_TAIL_JUMP();
 }
 
-typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
-uint8_t CGuiEventHandler::Call561B70(const engine::CEvn_Event &m) { return ((MessageQuery)0x00561B70)(this, &m); }
 uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return S4R_CGuiEventHandler_HandleMenuMessage(this, &m); }
 /* 0x560C70: the info panel. A null record (lParam) changes nothing. Otherwise the open panel dialog is closed (-1 when none) and
  * the record's key dword +0 picks the dialog to open (keys 0..5; other keys open nothing). The id is stored in panelDialog. */
@@ -543,7 +542,7 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
     case 2: Gui().OpenDialog(0x26, S4R_OptionsDialog26_MessageProc); panelDialog = 0x26; break;
     case 3: Gui().OpenDialog(0x27, Proc(0x00566010)); panelDialog = 0x27; break;
     case 4: Gui().OpenDialog(0x3A, Proc(0x0055C0B0)); panelDialog = 0x3A; break;
-    case 5: Gui().OpenDialog(0x21, Proc(0x0055E880)); panelDialog = 0x21; break;
+    case 5: Gui().OpenDialog(0x21, S4R_InGameSaveDialog_MessageProc); panelDialog = 0x21; break;
     default: break;
     }
 }
@@ -840,7 +839,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
 {
     switch (message.type) {
     case engine::EvnEventType::kTick: return OnTick();
-    case 0x0D: return Call561B70(message);
+    case 0x0D: return OnShortcut(message);
     case 0x0B: return Call562110(message);
     case engine::EvnEventType::kPanelClosed: return OnPanelClosed();
     case engine::EvnEventType::kSelectionReset: return ResetPanelButtons();
