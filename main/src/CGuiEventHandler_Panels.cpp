@@ -34,8 +34,8 @@ const TypePanel kTypePanels[] = {
 };
 constexpr int32_t kSubTypeSwitch = 28; /* this type picks its dialog by the signed byte at +8 of the record */
 const TypePanel kSubPanels[] = {
-    {0, 0x09, 0x00554B10, false}, {1, 0x0B, 0x00555F30, false}, {2, 0x0A, reinterpret_cast<uint32_t>(S4R_Dialog0A_MessageProc), false},
-    {3, 0x0C, 0x0055A680, false}, {4, 0x0D, reinterpret_cast<uint32_t>(S4R_Dialog0D_MessageProc), false},
+    {0, 0x09, reinterpret_cast<uint32_t>(S4R_Dialog09_MessageProc), false}, {1, 0x0B, reinterpret_cast<uint32_t>(S4R_Dialog0B_MessageProc), false}, {2, 0x0A, reinterpret_cast<uint32_t>(S4R_Dialog0A_MessageProc), false},
+    {3, 0x0C, reinterpret_cast<uint32_t>(S4R_Dialog0C_MessageProc), false}, {4, 0x0D, reinterpret_cast<uint32_t>(S4R_Dialog0D_MessageProc), false},
 };
 
 /* the refresh function of each type, 0 for none */

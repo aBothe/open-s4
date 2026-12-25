@@ -571,6 +571,7 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 #include "game/VehicleBarDialogProc.hpp"
 #include "game/PanelDialog24MessageProc.hpp"
 #include "game/SoundDialog25MessageProc.hpp"
@@ -7245,6 +7246,21 @@ static const hooks::Hook kHooks[] = {
     {0x005433B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateTutorial_DialogProc, "CStateTutorial::DialogProc (0x5433B0; GuiDialogProc of dialog 0xB; cdecl; ret)"},
     {0x005478F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshRandomMapParameterValues, "GuiRefresh::RandomMapParameterValues (0x5478F0; cdecl; ret 0)"},
     {0x00566010, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_OptionsDialog27_MessageProc, "CGuiEventHandler options dialog 0x27 message proc (0x566010; cdecl; ret 0; bool; header: CGuiEventHandler.hpp)"},
+    {0x005532D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog2E_MessageProc, "Dialog 0x2E message procedure (0x5532D0; ReplaceSubPanel case 0x0B)"},
+    {0x0055A680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0C_MessageProc, "Dialog 0x0C message procedure (0x55A680; sub panel 28/3)"},
+    {0x0054B4E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog32_MessageProc, "Dialog 0x32 message procedure (0x54B4E0; cdecl; msg wParam lParam; sub panel selection list)"},
+    {0x0054E250, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog34_MessageProc, "S4R_Dialog34_MessageProc (0x54E250; cdecl; msg wParam lParam)"},
+    {0x005524F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog38_MessageProc, "S4R_Dialog38_MessageProc (0x5524F0; cdecl; msg wParam lParam)"},
+    {0x0055C0B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog3A_MessageProc, "Dialog3A MessageProc (0x55C0B0)"},
+    {0x00551360, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog37_MessageProc, "Dialog37 MessageProc (0x551360)"},
+    {0x00562D60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_MenuDialog_MessageProc, "Menu dialog message procedure of a local game (0x562D60)"},
+    {0x00563590, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog0_MessageProc, "In-game dialog 0 message procedure (0x563590)"},
+    {0x0053A540, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LobbyGameSettingsDialogProc, "LobbyGameSettings dialog proc (0x53A540)"},
+    {0x00535C60, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::menus::CStateEndStatistic::InitDetails, "CStateEndStatistic::InitDetails (0x535C60; cdecl; ret 0)"},
+    {0x00554B10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog09_MessageProc, "Dialog 0x09 message procedure (0x554B10; sub panel 28/0)"},
+    {0x00555F30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0B_MessageProc, "Dialog 0x0B message procedure (0x555F30; sub panel 28/1)"},
+    {0x0053DC40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_MapSettingsDialogProc, "CStateLobbyMapSettings dialog procedure (0x53DC40; cdecl; three arguments; returns bool; guess name)"},
+    {0x005420B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshGameClockPanel, "game clock; map name; icons and team or player table (0x5420B0; cdecl; no arguments)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

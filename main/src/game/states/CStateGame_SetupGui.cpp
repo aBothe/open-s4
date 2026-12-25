@@ -15,7 +15,8 @@
  *      the event engine. The event's extra word is the engine's current handle, as the CEvn_Event constructor sets it.
  *   The EH frame frees the block being built when an exception unwinds: the GUI engine's block (state 0) or the event
  *   handler's block (state 1). After the event is sent (state 2) nothing is freed.
- *   Not checked against the game: the dialog procedure 0x563590 is only given its address.
+ *   The dialog procedure is S4R_InGameDialog0_MessageProc (0x563590, game/states/InGameDialog0MessageProc.cpp); it is
+ *   ported from the listing and not checked against the game.
  */
 
 /* CStateGame_SetupGui.cpp - CStateGame::SetupGui, the in-game GUI set-up */
@@ -48,7 +49,7 @@ bool CStateGame::SetupGui(void *guiSet)
         engine::IGuiEngine *gui = mem ? IGuiEngine_ctor(mem) : nullptr;
         engine::IGuiEngine::Current() = gui;
         gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, 0,
-                  reinterpret_cast<GuiDialogProc>(0x00563590), ::config::CConfigManager::Language());
+                  S4R_InGameDialog0_MessageProc, ::config::CConfigManager::Language());
 
         /* 2. the screen origin and the window rectangle */
         POINT origin = {0, 0};

@@ -197,6 +197,10 @@ bool CC_CDECL S4R_Dialog30_MessageProc(int msg, int wParam, int lParam);        
 bool CC_CDECL S4R_Dialog2F_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54CF00 */
 bool CC_CDECL S4R_Dialog35_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54FBF0 */
 bool CC_CDECL S4R_Dialog36_MessageProc(int msg, int wParam, int lParam);                                       /* 0x550B40 */
+bool CC_CDECL S4R_Dialog3A_MessageProc(int msg, int wParam, int lParam);                                       /* 0x55C0B0 */
+bool CC_CDECL S4R_Dialog34_MessageProc(int msg, int wParam, int lParam);                                       /* 0x54E250 */
+bool CC_CDECL S4R_Dialog37_MessageProc(int msg, int wParam, int lParam);                                       /* 0x551360 */
+bool CC_CDECL S4R_Dialog38_MessageProc(int msg, int wParam, int lParam);                                       /* 0x5524F0 */
 bool CC_CDECL S4R_OptionsDialog27_MessageProc(int event, int ctrl, int param);                                       /* 0x566010 */
 void CC_CDECL S4R_CGuiEventHandler_MenuMessage(const engine::CEvn_Event *message);                             /* 0x562920 */
 uint8_t CC_STDCALL S4R_CGuiEventHandler_HandleEvent(CGuiEventHandler *self, const engine::CEvn_Event *message); /* 0x55F860 */

@@ -59,6 +59,16 @@ inline void SendPlainEvent(unsigned type)
     ::engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
+/* a CEvn_Logic made by the imported constructor of CEvn_Event (0x5C10B0, the call the original makes with four arguments), then given
+ * the Logic vtable and the zero logic fields by FromImport; lParam is set after the call (the same convention as InGameMessageDialogs) */
+inline void SendLogicImported(unsigned type, unsigned wParam, unsigned lParam)
+{
+    ::engine::CEvn_Logic ev(type, wParam, 0);
+    ::engine::CEvn_Logic::FromImport(&ev, type, wParam, 0);
+    ev.lParam = lParam;
+    ::engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
 /* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1; plain or extended */
 inline void SetTooltipOf(int lParam, bool extended)
 {

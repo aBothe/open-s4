@@ -88,5 +88,6 @@ void CC_THISCALL S4R_CStateLobbyMapSettings_SelectEntry(::game::states::lobby::C
 void CC_THISCALL S4R_CStateLobbyMapSettings_RefreshEntries(::game::states::lobby::CStateLobbyMapSettings *self);        /* 0x4d3710 */
 void CC_CDECL S4R_CStateLobbyMapSettings_RefreshDialog();                                                              /* 0x53d690 */
 void CC_CDECL S4R_CStateLobbyMapSettings_RefreshList();                                                                /* 0x53cf90 */
+bool CC_CDECL S4R_MapSettingsDialogProc(int cmd, int wParam, int lParam);                                              /* 0x53dc40 (GuiDialogProc) */
 
 #endif

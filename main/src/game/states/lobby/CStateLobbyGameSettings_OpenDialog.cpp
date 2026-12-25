@@ -2,24 +2,24 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 
 namespace {
 constexpr int kDialogSkipApply = 4;     /* the dialog when SkipApply (0x7B7673) is set */
 constexpr int kDialogDefault = 0x13;    /* the dialog otherwise */
-constexpr uintptr_t kSettingsProc = 0x0053A540; /* the dialog procedure of the settings screen (not rebuilt, original code) */
 }
 
 namespace game::states::lobby {
 
 /* 0x4cf330 (thiscall, no arguments; ret 0; the eax left by the GUI call is not read by the caller 0x4CD0A0):
  * the dialog id is 4 when SkipApply is set, else 0x13. It is stored at +0x8050 and in the page global 0x7B76BC, then the
- * GUI engine (0xA32A0C) opens it with the settings procedure 0x53A540. The name is a guess from its job. */
+ * GUI engine (0xA32A0C) opens it with the settings procedure 0x53A540 (S4R_LobbyGameSettingsDialogProc). The name is a guess from its job. */
 void CStateLobbyGameSettings::OpenDialog()
 {
     const int dialog = SkipApply() ? kDialogSkipApply : kDialogDefault;
     m_dialog = dialog;
     PageDialog() = dialog;
-    engine::IGuiEngine::Current()->OpenDialog(dialog, reinterpret_cast<GuiDialogProc>(kSettingsProc));
+    engine::IGuiEngine::Current()->OpenDialog(dialog, S4R_LobbyGameSettingsDialogProc);
 }
 
 }

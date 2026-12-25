@@ -52,6 +52,7 @@ public:
     static void CC_CDECL UpdateStatistic();        /* 0x540cf0: the value columns of the page (_Statistic.cpp) */
     static void CC_CDECL SetDetailHeaders();       /* 0x535bf0: the three header texts of dialog 0x15 (_Details.cpp) */
     static void CC_CDECL SetDetailRows();          /* 0x535b00: the ten rows of dialog 0x15 (font and two texts; _Details.cpp) */
+    static void CC_CDECL InitDetails(int player);  /* 0x535c60: the rows of the details of one player (_InitDetails.cpp) */
 };
 }
 ::game::states::menus::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(::game::states::menus::CStateEndStatistic *self, int param);

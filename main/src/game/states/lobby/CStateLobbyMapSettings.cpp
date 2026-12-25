@@ -47,7 +47,6 @@ using ::game::states::lobby::CStateLobbyMapSettings;
 #define MS_VTABLE_BASE      0x005D816C  /* CGameState's vtable, set by the dtor at the end */
 #define MS_DIALOG_SINGLE    0x12        /* dialog id when the flag is 0 */
 #define MS_DIALOG_MULTI     3           /* dialog id when the flag is set */
-#define MS_PROC             ((GuiDialogProc)0x0053DC40) /* the dialog procedure (original code, not rebuilt) */
 #define MS_TEXT_ID          0x315       /* the text of the default game name: "dummy" or the "%s's Game" format */
 #define MS_TEXT_DUMMY       L"dummy"    /* the text is replaced by the format L"%s's Game" when it is "dummy" */
 #define MS_TEXT_FORMAT      L"%s's Game"
@@ -197,7 +196,7 @@ void CStateLobbyMapSettings::Open()
 {
     dialogId = (flag != 0) ? MS_DIALOG_MULTI : MS_DIALOG_SINGLE;
     ::game::states::menus::CStateMainMenu::CurrentDialog() = dialogId;
-    engine::IGuiEngine::Current()->OpenDialog(dialogId, MS_PROC);
+    engine::IGuiEngine::Current()->OpenDialog(dialogId, S4R_MapSettingsDialogProc);
 }
 
 /* 0x4D2620: a frame at most every 30 ms (the shared lobby frame) */

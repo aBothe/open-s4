@@ -118,7 +118,6 @@ constexpr int TOOLTIP_DIALOG = 0x39;
 constexpr int NOTICE_DIALOG = 0x48;
 constexpr int WAIT_DIALOG = 0x4A;
 constexpr uintptr_t BAR_PROC = 0x0055E150;
-constexpr uintptr_t MENU_PROC = 0x00562D60;     /* the menu dialogs of a local game */
 
 /* GuiEngine2 entry points of the game's dialogs, on the GUI engine (members of engine::IGuiEngine) */
 void MoveDialog(int dialog, int x, int y)
@@ -544,7 +543,7 @@ void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
     case 1: Gui().OpenDialog(0x25, S4R_SoundDialog25MessageProc); panelDialog = 0x25; break;
     case 2: Gui().OpenDialog(0x26, S4R_OptionsDialog26_MessageProc); panelDialog = 0x26; break;
     case 3: Gui().OpenDialog(0x27, S4R_OptionsDialog27_MessageProc); panelDialog = 0x27; break;
-    case 4: Gui().OpenDialog(0x3A, Proc(0x0055C0B0)); panelDialog = 0x3A; break;
+    case 4: Gui().OpenDialog(0x3A, S4R_Dialog3A_MessageProc); panelDialog = 0x3A; break;
     case 5: Gui().OpenDialog(0x21, S4R_InGameSaveDialog_MessageProc); panelDialog = 0x21; break;
     default: break;
     }
@@ -562,16 +561,16 @@ void CGuiEventHandler::ReplaceSubPanel(const engine::CEvn_Event &message)
         subDialog = -1;
     }
     switch (record[1]) {
-    case 0x0B: Gui().OpenDialog(0x2E, Proc(0x005532D0)); subDialog = 0x2E; break;
+    case 0x0B: Gui().OpenDialog(0x2E, S4R_Dialog2E_MessageProc); subDialog = 0x2E; break;
     case 0x0C: Gui().OpenDialog(0x2F, S4R_Dialog2F_MessageProc); subDialog = 0x2F; break;
     case 0x0D: Gui().OpenDialog(0x36, S4R_Dialog36_MessageProc); subDialog = 0x36; break;
     case 0x0E: Gui().OpenDialog(0x35, S4R_Dialog35_MessageProc); subDialog = 0x35; break;
-    case 0x0F: Gui().OpenDialog(0x32, Proc(0x0054B4E0)); subDialog = 0x32; break;
+    case 0x0F: Gui().OpenDialog(0x32, S4R_Dialog32_MessageProc); subDialog = 0x32; break;
     case 0x10: Gui().OpenDialog(0x30, S4R_Dialog30_MessageProc); subDialog = 0x30; break;
     case 0x11: Gui().OpenDialog(0x33, S4R_VehicleBarDialogProc); subDialog = 0x33; break;
-    case 0x19: Gui().OpenDialog(0x37, Proc(0x00551360)); subDialog = 0x37; break;
-    case 0x1A: Gui().OpenDialog(0x38, Proc(0x005524F0)); subDialog = 0x38; break;
-    case 0x1B: Gui().OpenDialog(0x34, Proc(0x0054E250)); subDialog = 0x34; break;
+    case 0x19: Gui().OpenDialog(0x37, S4R_Dialog37_MessageProc); subDialog = 0x37; break;
+    case 0x1A: Gui().OpenDialog(0x38, S4R_Dialog38_MessageProc); subDialog = 0x38; break;
+    case 0x1B: Gui().OpenDialog(0x34, S4R_Dialog34_MessageProc); subDialog = 0x34; break;
     default: break;
     }
 }
@@ -620,7 +619,7 @@ uint8_t CGuiEventHandler::OnTick()
 uint8_t CGuiEventHandler::OnPanelClosed()
 {
     sliderDialog = 0;
-    Gui().OpenDialog(9, Proc(0x00554B10));
+    Gui().OpenDialog(9, S4R_Dialog09_MessageProc);
     panelDialog = -1;
     if (netGame != 0)
         SetDlgToIgnore(0x24, true);
@@ -735,7 +734,7 @@ uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
 uint8_t CGuiEventHandler::ShowMenuDialog(int dialog, bool network)
 {
     menuDialog = dialog;
-    Gui().OpenDialog(dialog, network ? S4R_NetworkMenuDialog_MessageProc : Proc(MENU_PROC));
+    Gui().OpenDialog(dialog, network ? S4R_NetworkMenuDialog_MessageProc : S4R_MenuDialog_MessageProc);
     if (!network)
         Send(engine::EvnEventType::kMessageRefresh);
     Redraw(1);

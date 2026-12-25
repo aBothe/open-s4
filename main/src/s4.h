@@ -335,8 +335,21 @@ bool  CC_CDECL    S4R_Dialog16_MessageProc(int msg, int wParam, int lParam);
 bool  CC_CDECL    S4R_Dialog0D_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of dialog 0x0A, the sub-panel of statistic type 28 sub type 2 (game/states/Dialog0AMessageProc.cpp): 0x557E30 */
 bool  CC_CDECL    S4R_Dialog0A_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x2E, the sub-panel 0x0B of CGuiEventHandler::ReplaceSubPanel (game/states/Dialog2EMessageProc.cpp): 0x5532D0 */
+bool  CC_CDECL    S4R_Dialog2E_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0C, the sub-panel 0x0C of kSubPanels in CGuiEventHandler_Panels.cpp (game/states/Dialog0CMessageProc.cpp): 0x55A680 */
+bool  CC_CDECL    S4R_Dialog0C_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x09, the sub-panel of statistic type 28 sub type 0 (game/states/Dialog09MessageProc.cpp): 0x554B10 */
+bool  CC_CDECL    S4R_Dialog09_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of dialog 0x0B, the sub-panel of statistic type 28 sub type 1 (game/states/Dialog0BMessageProc.cpp): 0x555F30 */
+bool  CC_CDECL    S4R_Dialog0B_MessageProc(int msg, int wParam, int lParam);
 /* the message procedure of the menu dialogs of a network game (game/states/NetworkMenuDialogMessageProc.cpp): 0x56D630 */
 bool  CC_CDECL    S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of the menu dialogs of a local game (game/states/MenuDialogMessageProc.cpp): 0x562D60 */
+bool  CC_CDECL    S4R_MenuDialog_MessageProc(int msg, int wParam, int lParam);
+/* the message procedure of the initial dialog 0 of the in-game GUI (game/states/InGameDialog0MessageProc.cpp): 0x563590 */
+bool  CC_CDECL    S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam);
+bool  CC_CDECL    S4R_Dialog32_MessageProc(int msg, int wParam, int lParam); /* 0x54B4E0 (game/states/Dialog32MessageProc.cpp) */
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
