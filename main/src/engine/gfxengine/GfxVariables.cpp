@@ -30,5 +30,6 @@ uint32_t S4R_drawScratch[0x7];
 uint32_t S4R_mainLift[0x200];
 uint32_t S4R_scaled7545C[0x1];
 uint32_t S4R_objectListA[0x12F];
+uint32_t S4R_shadeOut[0x80];
 
 } /* extern "C" */

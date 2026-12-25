@@ -15,6 +15,7 @@
  * The scratch globals of the original (0x18C7671C, 0x18C76730, 0x18C74A3C for 565; 0x18C74C58, 0x18C76314, 0x18C74238
  * for 555) are written as the original writes them.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/PixelShade.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 
@@ -23,7 +24,7 @@ namespace engine::gfxengine {
 /* 0x18C22F30 (rebuilt): cdecl, two stack arguments */
 void PixelShade::Scale(uint16_t **source, int32_t factor)
 {
-    uint16_t *const out = reinterpret_cast<uint16_t *>(uintptr_t(0x18C7591C));
+    uint16_t *const out = reinterpret_cast<uint16_t *>(uintptr_t(GFX_ADDR(S4R_shadeOut)));
     if (factor > 0xE6)
         return;
     if (factor <= 0) {
