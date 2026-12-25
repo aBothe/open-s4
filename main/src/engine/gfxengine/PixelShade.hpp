@@ -24,7 +24,7 @@ public:
      * the 565 path (0x18C7671C, 0x18C76730, 0x18C74A3C) and of the other formats (0x18C74C58, 0x18C76314, 0x18C74238) */
     static uint32_t &Source565() { return GAME_VAR(uint32_t, 0x18C7671C); }
     static uint32_t &Target565() { return GAME_VAR(uint32_t, 0x18C76730); }
-    static uint32_t &Factor565() { return GAME_VAR(uint32_t, 0x18C74A3C); }
+    static uint32_t &Factor565() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_factor565)); }
     static uint32_t &Source555() { return GAME_VAR(uint32_t, 0x18C74C58); }
     static uint32_t &Target555() { return GAME_VAR(uint32_t, 0x18C76314); }
     static uint32_t &Factor555() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x8)); }
