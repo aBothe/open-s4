@@ -293,7 +293,7 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
 - **Lua 3.2.1 core** (about 0x5A3400-0x5AFE00, 438 functions, 45 KB, statically linked): none hooked. A scan of direct
   calls, jumps and pointers (2026-12-25) finds 40 entries used from outside; every such caller is hooked or dead
   (0x47F630, 0x47F720, 0x47F870 have no reference; 0x47F2AF is part of the hooked 0x47F120). `lua/LuaCore.hpp` wraps
-  all 40 (and 22 more API entries), under the upstream names; `lua::State()` is the current state, the global at
+  all 40 (and 21 more API entries), under the upstream names; `lua::State()` is the current state, the global at
   0xA340E4, and no code outside the core uses the core's other state. Two names are uncertain: `StrLibOpen`
   (0x5A5AE0) and `OsIoLibsOpen` (0x5A6990) come from the registered function lists alone. `lua_Number` is a double
   (0x5A3C00). No engine DLL contains a second copy.
