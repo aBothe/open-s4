@@ -260,7 +260,7 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
     draw.State().Load(f, arg1, arg2, LayerCells());
 
     /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
-    if ((LandscapeHwBit()) != 0)
+    if (LandscapeHwBit())
         return draw.Run(0x18C23620u);
 
     /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers

@@ -73,7 +73,7 @@ void GfxRecordTable::Flush()
     pictureB->CheckSurfaces(&hrB);
 
     /* the texture filters of the object device: linear when the configuration has filtering, else point */
-    const bool linear = (RenderConfig().flags & GFX_CFG_FILTERING) != 0;
+    const bool linear = RenderConfig().Has(engine::GfxConfigFlags::Filtering);
     const uint32_t filter = linear ? kFilterLinear : kFilterPoint;
     SetStageState(device->objectDevice, kStageMagFilter, filter);
     SetStageState(device->objectDevice, kStageMinFilter, filter);

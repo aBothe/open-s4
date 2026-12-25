@@ -102,7 +102,7 @@ void VertexTemplates::Build(uint32_t arg)
 {
     (void)arg; /* the listing never reads the stack argument; ret 4 only pops it */
 
-    const float k = LandscapeHwBit() != 0 ? 0.001953125f : 0.0f; /* 0x3B000000 = 2^-9 */
+    const float k = LandscapeHwBit() ? 0.001953125f : 0.0f; /* 0x3B000000 = 2^-9 */
 
     /* the 0x60 bytes of the frame above the locals: the output of 0x18C2BB80 */
     float out[0x60 / sizeof(float)];

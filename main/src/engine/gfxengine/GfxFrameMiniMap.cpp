@@ -38,9 +38,9 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
     GfxFrameCalls::MiniMapStep11B10();
 
     RECT src = GfxPresentState::MiniMapSource();
-    const uint32_t flags = RenderConfig().flags;
+    const bool flag40 = RenderConfig().Has(engine::GfxConfigFlags::Unknown40);
     RECT dst = MiniMapPlacement::ScreenRect();
-    if ((flags & 0x40) != 0)
+    if (flag40)
         return Result::Continue;
 
     const int32_t screenHeight = RenderConfig().height;

@@ -19,7 +19,7 @@ public:
         probe.fullscreen = false;
         probe.guiMode = false;
         probe.isNT4 = false;
-        probe.flags = 2;
+        probe.flags = engine::GfxConfigFlags::ObjectHw;
         probe.mode = saved.mode;
         probe.hwnd = 0;
         probe.width = saved.width;

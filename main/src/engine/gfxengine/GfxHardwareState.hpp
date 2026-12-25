@@ -12,7 +12,7 @@ struct GfxHardwareState {
     static constexpr int kProcCount = 7;
 
     /* hardware object rendering: the object textures, the picture managers and the cache */
-    static bool ObjectHardware() { return GAME_VAR(uint8_t, 0x18C3907A) != 0; }
+    static uint8_t &ObjectHardware() { return GAME_VAR(uint8_t, 0x18C3907A); }
     /* the seven object draw routines (addresses of GfxEngine.dll), at 0x18C7673C..0x18C76754 */
     static uint32_t *ObjectProcs() { return &GAME_VAR(uint32_t, 0x18C7673C); }
     /* 8 triples that are passed to 0x18C22D10 */

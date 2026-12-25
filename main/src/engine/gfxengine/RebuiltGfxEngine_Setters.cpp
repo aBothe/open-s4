@@ -5,6 +5,7 @@
  * typed at their call sites with the convention of their own prologue and ret.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
@@ -164,7 +165,7 @@ void RebuiltGfxEngine::SetEffectSystemInterfacePtr(void *ptr)
 uint8_t RebuiltGfxEngine::Use4444Palettes()
 {
     if (LandscapeHwBit())
-        return ExportGlobals::HardwareObjectRendering();
+        return GfxHardwareState::ObjectHardware();
     return 0;
 }
 

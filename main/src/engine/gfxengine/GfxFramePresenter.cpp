@@ -12,7 +12,6 @@ namespace engine::gfxengine {
 
 namespace {
 
-constexpr uint32_t kRenderFlag40 = 0x40;            /* the bit of the render flags that selects the minimap path */
 constexpr uint32_t kBltAsync = 0x200;               /* DDBLT_ASYNC */
 constexpr uint32_t kBltKeySrc = 0x8000;             /* DDBLT_KEYSRC */
 
@@ -122,7 +121,7 @@ bool GfxFramePresenter::Present(GfxDevice *gfxDevice)
 {
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
     uint32_t result = 0;
-    if ((RenderConfig().flags & kRenderFlag40) != 0) {
+    if (RenderConfig().Has(engine::GfxConfigFlags::Unknown40)) {
         if (!BlitWithMiniMap(device, result))
             return false;
     } else {

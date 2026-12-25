@@ -150,7 +150,7 @@ bool TexturePageLoader::Run()
 {
     GFX_TRACE("GFX ENGINE: Read in all texture pages...");
     /* the software mode sets flag719 (before the null check, as the original) */
-    if (LandscapeHwBit() == 0)
+    if (!LandscapeHwBit())
         GfxDevice::Current()->flag719 = 1;
     GfxDevice *device = GfxDevice::Current();
     if (device == NULL)
@@ -164,7 +164,7 @@ bool TexturePageLoader::Run()
         return false;
     }
 
-    if (LandscapeHwBit() == 0) {
+    if (!LandscapeHwBit()) {
         GFX_TRACE("GFX ENGINE: Begin set up luminance tables.");
         /* 0x18C2E88A (cdecl: palette, table): builds 0x800 bytes of luminance table from the 0x300 bytes of the
          * page's palette (filled by 0x18C0F520) */

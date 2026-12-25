@@ -56,7 +56,7 @@ bool GfxDevice::InitCommon()
     }
 
     this->flag71A = 0;
-    this->flag719 = (RenderConfig().flags & GFX_CFG_TEXTURE_HQ) != 0 ? 1 : 0;
+    this->flag719 = RenderConfig().Has(engine::GfxConfigFlags::TextureHq) ? 1 : 0;
 
     /* a cursor of a previous init is put back on the window class */
     uint32_t oldCursor = GfxCursorState::ClassCursor();
@@ -233,7 +233,7 @@ bool GfxDevice::InitCommon()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    uint32_t renderFlag = LandscapeHwBit() != 0 ? 1u : 0u;
+    uint32_t renderFlag = LandscapeHwBit() ? 1u : 0u;
     hr = GfxSurfaceCalls::Create(this->landscapeSurface, Target(this, this->dd), RenderConfig().width,
                                                    RenderConfig().height, 1, renderFlag, 0, GfxPixelState::IsClassOne(), 0, 0,
                                                    Fullscreen());

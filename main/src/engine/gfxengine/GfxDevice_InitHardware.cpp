@@ -107,7 +107,7 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     ResetObjectsFn resetObjects = (ResetObjectsFn)0x18C2BA60;
     resetObjects(GfxDevice::Current(), 0x100);
     uint32_t cacheSize = 0x100u;
-    if (GfxDevice::Current()->flag719 == 0 && LandscapeHwBit() != 0)
+    if (GfxDevice::Current()->flag719 == 0 && LandscapeHwBit())
         cacheSize = 0x80u;
     ((SetCacheSizeFn)0x18C27780)(gfxDevice, cacheSize);
 
@@ -332,7 +332,7 @@ bool GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
         return false;
     }
     /* the filter: 2 (linear) when the flag bit 8 of the render flags is set, else 1 (point); MAG then MIN */
-    uint32_t filter = (RenderConfig().flags & GFX_CFG_FILTERING) != 0 ? 2u : 1u;
+    uint32_t filter = RenderConfig().Has(engine::GfxConfigFlags::Filtering) ? 2u : 1u;
     hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x10 /* D3DTSS_MAGFILTER */, filter));
     if (hr != 0) {
         ReportError(hr, STR_AT(0x18C39570)); /* "SetObjectFiltering" */

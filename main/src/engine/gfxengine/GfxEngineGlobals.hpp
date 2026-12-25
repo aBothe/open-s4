@@ -26,9 +26,9 @@ constexpr uintptr_t kImageBase = 0x18C00000;
 
 /* the render configuration copy of GfxEngine (InitEngine copies its cfg here; the fields are named in IGfxEngine.hpp) */
 inline engine::SGfxRenderConfiguration &RenderConfig() { return GAME_VAR(engine::SGfxRenderConfiguration, 0x18C38FC8); }
-/* the landscape hardware bit (GFX_CFG_LANDSCAPE_HW, bit 0 of RenderConfig().flags, which the original reads as the low
- * byte at 0x18C38FCC): nonzero when the landscape draw takes the Direct3D path */
-inline uint32_t LandscapeHwBit() { return RenderConfig().flags & GFX_CFG_LANDSCAPE_HW; }
+/* the landscape hardware bit (GfxConfigFlags::LandscapeHw, bit 0 of RenderConfig().flags, which the original reads as the low
+ * byte at 0x18C38FCC): set when the landscape draw takes the Direct3D path */
+inline bool LandscapeHwBit() { return RenderConfig().Has(engine::GfxConfigFlags::LandscapeHw); }
 /* the low byte of RenderConfig().flags at 0x18C38FCC, read by the landscape and camera draws as a byte */
 inline uint8_t &LandscapeHwByte() { return GAME_VAR(uint8_t, 0x18C38FCC); }
 /* 0x18C331B8: the constant 0.5 (its uses are the halves of the minimap and the coordinate code) */

@@ -25,10 +25,10 @@ bool StaticGuiSurfaces::Create(IGfxEngine *engine)
     GFX_TRACE0("GFX ENGINE: Begin creating static gui surfaces...");
     uint8_t &guiMode = reinterpret_cast<uint8_t &>(RenderConfig().guiMode);
     const uint8_t savedGuiMode = guiMode;
-    const uint32_t flags = RenderConfig().flags;
+    const bool flag40 = RenderConfig().Has(engine::GfxConfigFlags::Unknown40);
     guiMode = 1;
 
-    if ((flags & 0x40) != 0) {
+    if (flag40) {
         if (!CreateOne(engine, 0, RenderConfig().width, RenderConfig().height) ||
             !CreateOne(engine, 1, 0x400, 0x400)) {
             GFX_TRACE0("GFX ENGINE: Error while creating static editor gui surface!");

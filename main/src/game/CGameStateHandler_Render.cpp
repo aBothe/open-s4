@@ -47,6 +47,7 @@ using engine::IGfxEngine;
 #include "game/CGameStateHandler.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
+using engine::GfxConfigFlags;
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -107,7 +108,7 @@ bool CC_CDECL S4R_InitGfxEngine()
     engine::IGfxEngine::Current()->EnableMiniMap(true, 0xF, 8, NULL);
     if (S4R_SetupRenderConfig(false, true)) {
         S4R_Log("gfx engine created, %dx%d, mode %d, flags %02X", RenderConfig().width, RenderConfig().height,
-                RenderConfig().mode, RenderConfig().flags);
+                RenderConfig().mode, static_cast<uint32_t>(RenderConfig().flags));
         return true;
     }
     IGfxEngine *engine = engine::IGfxEngine::Current();
@@ -166,14 +167,12 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.x = origin.x;
     cfg.y = origin.y;
 
-    uint32_t flags = cfg.flags;
-    flags = ::config::CConfigManager::Filtering() == 1 ? flags | GFX_CFG_FILTERING : flags & ~GFX_CFG_FILTERING;
-    flags = ::config::CConfigManager::LandscapeHw() == 1 ? flags | GFX_CFG_LANDSCAPE_HW : flags & ~GFX_CFG_LANDSCAPE_HW;
-    flags = ::config::CConfigManager::ObjectHw() == 1 ? flags | GFX_CFG_OBJECT_HW : flags & ~GFX_CFG_OBJECT_HW;
-    flags = ::config::CConfigManager::TextureQuality() != 0 ? flags | GFX_CFG_TEXTURE_HQ : flags & ~GFX_CFG_TEXTURE_HQ;
-    flags = ::config::CConfigManager::PureSoftware() != 0 ? flags | GFX_CFG_PURE_SW : flags & ~GFX_CFG_PURE_SW;
-    flags = ::config::CConfigManager::ForceBlit() != 0 ? flags | GFX_CFG_FORCE_BLIT : flags & ~GFX_CFG_FORCE_BLIT;
-    cfg.flags = flags;
+    cfg.Set(GfxConfigFlags::Filtering, ::config::CConfigManager::Filtering() == 1);
+    cfg.Set(GfxConfigFlags::LandscapeHw, ::config::CConfigManager::LandscapeHw() == 1);
+    cfg.Set(GfxConfigFlags::ObjectHw, ::config::CConfigManager::ObjectHw() == 1);
+    cfg.Set(GfxConfigFlags::TextureHq, ::config::CConfigManager::TextureQuality() != 0);
+    cfg.Set(GfxConfigFlags::PureSoftware, ::config::CConfigManager::PureSoftware() != 0);
+    cfg.Set(GfxConfigFlags::ForceBlit, ::config::CConfigManager::ForceBlit() != 0);
 
     int  swError = 0, hwError = 0, hwInfo = 0;
     bool ok;
@@ -200,7 +199,8 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         CEvn_Event ev(0x6E, hwError == 0x1A ? 1 : 0, 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
-        cfg.flags  = (cfg.flags & ~(GFX_CFG_FILTERING | GFX_CFG_LANDSCAPE_HW | GFX_CFG_OBJECT_HW)) | GFX_CFG_TEXTURE_HQ;
+        cfg.Set(GfxConfigFlags::Filtering | GfxConfigFlags::LandscapeHw | GfxConfigFlags::ObjectHw, false);
+        cfg.Set(GfxConfigFlags::TextureHq, true);
         cfg.mode   = engine::kGfxModeMenu800x600;
         cfg.width  = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].width;
         cfg.height = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].height;
@@ -225,13 +225,13 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
     ::config::CConfigManager::GfxMode() = cfg.mode;
     S4R_SaveGameSettings();
-    ::config::CConfigManager::Filtering() = (cfg.flags & GFX_CFG_FILTERING) != 0;
+    ::config::CConfigManager::Filtering() = cfg.Has(GfxConfigFlags::Filtering);
     S4R_SaveGameSettings();
-    ::config::CConfigManager::ObjectHw() = (cfg.flags & GFX_CFG_OBJECT_HW) != 0;
+    ::config::CConfigManager::ObjectHw() = cfg.Has(GfxConfigFlags::ObjectHw);
     S4R_SaveGameSettings();
-    ::config::CConfigManager::LandscapeHw() = (cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0;
+    ::config::CConfigManager::LandscapeHw() = cfg.Has(GfxConfigFlags::LandscapeHw);
     S4R_SaveGameSettings();
-    ::config::CConfigManager::TextureQuality() = (cfg.flags & GFX_CFG_TEXTURE_HQ) != 0;
+    ::config::CConfigManager::TextureQuality() = cfg.Has(GfxConfigFlags::TextureHq);
     S4R_SaveGameSettings();
     return true;
 }
@@ -359,7 +359,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         RenderConfig().x      = origin.x;
         engine::IGfxEngine::Current()->RebuildRenderEnvironment(RenderConfig());
     }
-    if (((old.flags & GFX_CFG_OBJECT_HW) != 0) != ((RenderConfig().flags & GFX_CFG_OBJECT_HW) != 0)) {
+    if (old.Has(GfxConfigFlags::ObjectHw) != RenderConfig().Has(GfxConfigFlags::ObjectHw)) {
         resources::CGfxManager::Current()->DisableGfxFile(-1);
         resources::CGfxManager::Current()->Init();
     }

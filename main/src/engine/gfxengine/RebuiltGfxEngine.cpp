@@ -10,6 +10,7 @@
  */
 #include "engine/WinApi.hpp"
 #include "s4.h"
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -115,7 +116,7 @@ bool RebuiltGfxEngine::InitRenderObject()
         return true;
 
     StaticGuiSurfaces::Create(this);
-    const bool initialized = (RenderConfig().flags & 1) != 0 ? OriginalRenderSetup::InitHardware(GfxDevice::Current())
+    const bool initialized = LandscapeHwBit() ? OriginalRenderSetup::InitHardware(GfxDevice::Current())
                                                              : SoftwareRenderInit::Run(GfxDevice::Current());
     if (!initialized)
         return false;
@@ -143,7 +144,7 @@ bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
     probe.fullscreen = false;
     probe.guiMode = false;
     probe.isNT4 = true;
-    probe.flags = 2;
+    probe.flags = engine::GfxConfigFlags::ObjectHw;
     probe.mode = saved.mode;
     probe.hwnd = NULL;
     probe.width = saved.width;
@@ -218,11 +219,11 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     LayerFullRedraw() = 1;
-    if ((cfg.flags & 2) != 0 && hwObjectPossible != 0) {
-        ExportGlobals::HardwareObjectRendering() = 1;
+    if (cfg.Has(engine::GfxConfigFlags::ObjectHw) && hwObjectPossible != 0) {
+        GfxHardwareState::ObjectHardware() = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     } else {
-        ExportGlobals::HardwareObjectRendering() = 0;
+        GfxHardwareState::ObjectHardware() = 0;
         GFX_TRACE("GFX ENGINE: Hardware object rendering disabled.");
     }
     if (hwObjectPossible != 0) {
@@ -241,7 +242,7 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
         renderFlag = 1;
 
     /* the configuration must be possible: flag 1 needs hardware, otherwise software is needed */
-    if ((cfg.flags & 1) != 0) {
+    if (cfg.Has(engine::GfxConfigFlags::LandscapeHw)) {
         if (hwAvailable == 0) {
             GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
             return false;
@@ -612,7 +613,7 @@ bool RebuiltGfxEngine::IsHardwareEngine()
 {
     if (renderFlag == 0)
         return false;
-    return (RenderConfig().flags & 1) != 0;
+    return LandscapeHwBit();
 }
 
 /* 0x18C02010 */

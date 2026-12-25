@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include <string.h>
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -56,8 +57,8 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
         return false;
 
     /* the flag test reads the configuration before the validation (0x18C10520 changes the flags only with isNT4) */
-    bool hwObject = (cfg.flags & GFX_CFG_OBJECT_HW) != 0 && hwObjectPossible != 0;
-    ExportGlobals::HardwareObjectRendering() = hwObject ? 1 : 0;
+    bool hwObject = cfg.Has(engine::GfxConfigFlags::ObjectHw) && hwObjectPossible != 0;
+    GfxHardwareState::ObjectHardware() = hwObject ? 1 : 0;
     if (hwObject)
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     else
@@ -77,7 +78,7 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
     /* the configuration (read after the validation) must be available: the landscape hardware bit (bit 0) asks for the
      * hardware, otherwise the software renderer */
     bool available;
-    if ((cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0)
+    if (cfg.Has(engine::GfxConfigFlags::LandscapeHw))
         available = hwAvailable != 0;
     else
         available = swAvailable != 0;
@@ -121,7 +122,7 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     renderSetupFlag = 1;
     VideoMode::SavedConfig() = RenderConfig();
     engine::SGfxRenderConfiguration &live = RenderConfig();
-    live.flags &= 0xFFFFFFFCu;   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
+    live.Set(engine::GfxConfigFlags::LandscapeHw | engine::GfxConfigFlags::ObjectHw, false);   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
     live.guiMode = true;         /* mov byte [0x18C38FCA], 1 */
     live.mode = static_cast<GfxResolutionMode>(0);
     live.width = 640;

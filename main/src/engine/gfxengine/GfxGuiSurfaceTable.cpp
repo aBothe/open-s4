@@ -13,7 +13,7 @@ bool GfxGuiSurfaceTable::Draw()
     GfxDevice *device = GfxDevice::Current();
     if (device == NULL || device->finalRenderSurface == NULL)
         return true;
-    if ((RenderConfig().flags & 0x40) != 0)
+    if (RenderConfig().Has(engine::GfxConfigFlags::Unknown40))
         return DrawHardware();
     return DrawSoftware();
 }

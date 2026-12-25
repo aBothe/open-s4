@@ -71,7 +71,7 @@ bool VertexBuffer::Allocate(uint32_t *bufferSlot, int32_t count)
     GfxDrawBuffers::VertexCursorLimit() = *bufferSlot + 0x1E00u;
 
     /* software mode only: bit 0 of the render configuration set (LandscapeHwBit) skips the luminance tables */
-    if (LandscapeHwBit() == 0) {
+    if (!LandscapeHwBit()) {
         void *luminance = GfxNew(0x16800u);
         LuminanceAllocation() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(luminance));
         if (luminance == nullptr) {

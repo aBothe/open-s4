@@ -40,14 +40,14 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
     const uint8_t &isNT4 = bytes[3];
 
     if (isNT4 != 0)
-        cfg->flags &= ~static_cast<uint32_t>(GFX_CFG_LANDSCAPE_HW | GFX_CFG_OBJECT_HW);
+        cfg->Set(engine::GfxConfigFlags::LandscapeHw | engine::GfxConfigFlags::ObjectHw, false);
 
     GFX_TRACE("GFX ENGINE: ---------------------");
     GFX_TRACE("GFX ENGINE: Requested render configuration is:");
-    GFX_TRACE("GFX ENGINE: Hardware(Lsc): %d", (cfg->flags & GFX_CFG_LANDSCAPE_HW) != 0 ? 1 : 0);
-    GFX_TRACE("GFX ENGINE: Hardware(Obj): %d", (cfg->flags & GFX_CFG_OBJECT_HW) != 0 ? 1 : 0);
-    GFX_TRACE("GFX ENGINE: HQTextQuality: %d", (cfg->flags & GFX_CFG_TEXTURE_HQ) != 0 ? 1 : 0);
-    GFX_TRACE("GFX ENGINE: Filtering:     %d", (cfg->flags & GFX_CFG_FILTERING) != 0 ? 1 : 0);
+    GFX_TRACE("GFX ENGINE: Hardware(Lsc): %d", cfg->Has(engine::GfxConfigFlags::LandscapeHw) ? 1 : 0);
+    GFX_TRACE("GFX ENGINE: Hardware(Obj): %d", cfg->Has(engine::GfxConfigFlags::ObjectHw) ? 1 : 0);
+    GFX_TRACE("GFX ENGINE: HQTextQuality: %d", cfg->Has(engine::GfxConfigFlags::TextureHq) ? 1 : 0);
+    GFX_TRACE("GFX ENGINE: Filtering:     %d", cfg->Has(engine::GfxConfigFlags::Filtering) ? 1 : 0);
     GFX_TRACE("GFX ENGINE: Fullscreen:    %d", fullscreen);
     GFX_TRACE("GFX ENGINE: DD3-Interface: %d", isNT4);
     GFX_TRACE("GFX ENGINE: GUI only mode: %d", guiMode);
@@ -91,7 +91,7 @@ bool RenderConfigurationCheck::CheckRenderConfiguration(engine::IGfxEngine *self
     Run(&cfg);
 
     RebuiltGfxEngine *gfx = RebuiltGfxEngine::From(self);
-    const bool landscapeHw = (cfg.flags & GFX_CFG_LANDSCAPE_HW) != 0;
+    const bool landscapeHw = cfg.Has(engine::GfxConfigFlags::LandscapeHw);
     const bool renderer = landscapeHw ? gfx->IsHardwareRenderingPossible() : gfx->IsSoftwareRenderingPossible();
     if (!renderer) {
         GFX_TRACE("GFX ENGINE: The requested renderer is not available!");

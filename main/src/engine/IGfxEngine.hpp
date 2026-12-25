@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "GfxResolutionMode.hpp"
 #include "engine/GfxGuiSurfaceDescription.hpp"
+#include "engine/GfxConfigFlags.hpp"
 
 /* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
 namespace engine {
@@ -13,21 +14,19 @@ struct SGfxRenderConfiguration {
     bool     fullscreen;
     bool     guiMode;    /* the 800x600 menus (no game running) */
     bool     isNT4;
-    uint32_t flags;      /* GFX_CFG_* */
+    GfxConfigFlags flags;
     GfxResolutionMode mode; /* resolution index into game::CGameStateHandler::Resolutions() */
     HWND     hwnd;
     int      width, height;
     int      x, y;       /* client origin on the screen */
     int      f20, f24;   /* always 0 */
+
+    /* true when any of the given bits is set */
+    bool Has(GfxConfigFlags f) const { return (flags & f) != GfxConfigFlags::None; }
+    void Set(GfxConfigFlags f, bool on) { flags = on ? flags | f : flags & ~f; }
 };
 }
 static_assert(sizeof(engine::SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
-#define GFX_CFG_LANDSCAPE_HW 0x01
-#define GFX_CFG_OBJECT_HW    0x02
-#define GFX_CFG_TEXTURE_HQ   0x04
-#define GFX_CFG_FILTERING    0x08
-#define GFX_CFG_PURE_SW      0x10
-#define GFX_CFG_FORCE_BLIT   0x20
 struct SGfxColor;
 struct SGfxObjectInfo;
 typedef SGfxObjectInfo *(CC_FASTCALL *GfxObjectInfoProc)(unsigned id, int unused);
