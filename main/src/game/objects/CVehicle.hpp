@@ -218,6 +218,10 @@ public:
     /* 0x469E80 (thiscall, one stack argument; ret 4): this+0x70 becomes the dword at the type data's +0x4C plus the argument.
        The +0x70 field is not declared on CVehicle; the body writes it raw, as the original does. */
     void SetField70(uint32_t value);
+    /* 0x469EA0 (thiscall, two stack arguments: arg4 is an object id, arg5 a packed position (x low word, y high word); ret 8; the
+       name is a guess): sends the vehicle's event through the sender at +0x24 of the CLogic (see CVehicle_FlaggedEvent.cpp). It is
+       the expiry handler's call (CFutureEvents::Record::CallVehicleFlagged469EA0). */
+    void FlaggedEvent(uint32_t arg4, uint32_t arg5);
     /* 0x469A90 (thiscall, one stack argument: the kind; ret 4): true when the counter of the kind is set. Kind 7 reads the byte +0x75,
        kind 0x14 the byte +0x77; other kinds give false. The name is a guess. */
     bool IsCounterPending(uint32_t kind);
@@ -353,6 +357,7 @@ void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsign
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
+void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t arg4, uint32_t arg5); /* 0x469EA0 (ret 8) */
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const game::tasks::CEntityTask *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
 uint8_t CC_THISCALL S4R_CVehicle_QueueWalkTasks(game::simulation::CVehicle *self, uint32_t x, uint32_t y, uint32_t flags); /* 0x46A520 (ret 0xC) */

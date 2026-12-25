@@ -571,6 +571,13 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/simulation/PlaceSettlerNearBuilding.hpp"
+#include "game/GuiRefreshAddOnPicture.hpp"
+#include "game/LoadMapAndScripts.hpp"
+#include "game/net/CGameHostRecordTest.hpp"
+#include "game/script/ScriptDebugProfile.hpp"
+#include "game/savegame/SaveFileAddOnsCheck.hpp"
+#include "game/net/CGameHost_Receive.hpp"
 #include "game/GuiRefreshDialog29Goods.hpp"
 #include "game/GuiRefreshRandomMapParameters.hpp"
 #include "game/script/ScriptNamedRangeNatives.hpp"
@@ -7154,6 +7161,17 @@ static const hooks::Hook kHooks[] = {
     {0x0056C170, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_RefreshLegend1C, "CPlayerStatisticGraph::RefreshLegend1C (0x56C170)"},
     {0x004F00C0, {0x6A, 0xFF, 0x68, 0x09, 0x9A}, (void *)S4R_CGameSettings_PlayerName, "game::CGameSettings::PlayerName (0x4F00C0; thiscall; ret 8; returns out)"},
     {0x004F1220, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameSettings_StartSetup, "game::CGameSettings::StartSetup (0x4F1220; cdecl; seven stack arguments; ret 0; returns index)"},
+    {0x00426C20, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_PlaceSettlerNearBuilding, "PlaceSettlerNearBuilding (0x426C20; stdcall; ret 8)"},
+    {0x00532740, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshAddOnPicture, "GuiRefreshAddOnPicture (0x532740; cdecl; ret)"},
+    {0x0057D0E0, {0x81, 0xEC, 0x18, 0x04, 0x00}, (void *)S4R_CStateLobbyConnect_RebuildSessionList, "CStateLobbyConnect::RebuildSessionList (0x57D0E0)"},
+    {0x004E6360, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LoadMapAndScripts_4E6360, "LoadMapAndScripts (0x4E6360; cdecl; name and flag; plain ret)"},
+    {0x0057BD70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_RecordTest, "CGameHost::RecordTest (0x57BD70)"},
+    {0x00469EA0, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CVehicle_FlaggedEvent, "CVehicle::FlaggedEvent (0x469EA0; thiscall; two stack args; ret 8)"},
+    {0x00481880, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)S4R_ProfileCheckBuild, "Debug.ProfileCheckBuild (0x481880; cdecl; no args; plain ret)"},
+    {0x00481940, {0x83, 0xEC, 0x18, 0x8D, 0x4C}, (void *)S4R_ProfileMiniMap, "Debug.ProfileMiniMap (0x481940; cdecl; no args; plain ret)"},
+    {0x00475150, {0x6A, 0xFF, 0x68, 0x15, 0x48}, (void *)S4R_CMapObjectMgr_Construct, "CMapObjectMgr::Construct (0x475150)"},
+    {0x004E6750, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CheckSaveFileAddOns, "S4R_CheckSaveFileAddOns (0x4E6750; cdecl; returns al)"},
+    {0x00575100, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_ReceiveMessages, "CGameHost::ReceiveMessages (0x575100; thiscall; plain ret; the receive step of Poll)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

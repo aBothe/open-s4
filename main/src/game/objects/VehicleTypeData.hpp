@@ -26,7 +26,10 @@ struct VehicleTypeData {
     uint8_t  pad2D[0x30 - 0x2D];
     uint32_t maxHealth30;    /* +0x30: the divisor of the health frame (the maximum health) */
     int32_t  damageCap34;    /* +0x34: TakeDamage halves the amount above it */
-    uint8_t  pad38[0x48 - 0x38];
+    int32_t  scale38;        /* +0x38: the multiplier of the flagged-event damage (0x469EA0: (base * scale38 + 127) >> 8) */
+    uint32_t arg3C;          /* +0x3C: the first argument of the event send of 0x469EA0 (meaning not known) */
+    uint32_t arg40;          /* +0x40: the first argument of the second send of 0x469EA0, sent only when not 0 */
+    uint32_t arg44;          /* +0x44: the second argument of that second send */
     uint32_t value48;        /* +0x48: plus the turn distance, the argument of the 0xA32A28 event (meaning not known) */
     uint32_t delay4C;        /* +0x4C: added to the tick by SetField70 */
     uint32_t ownerRef50;     /* +0x50: the reference FindOwnedNeighbour matches */
@@ -44,6 +47,10 @@ static_assert(offsetof(VehicleTypeData, byte2C) == 0x2C, "byte2C");
 static_assert(offsetof(VehicleTypeData, byte24) == 0x24, "byte24");
 static_assert(offsetof(VehicleTypeData, flags28) == 0x28, "flags28");
 static_assert(offsetof(VehicleTypeData, maxHealth30) == 0x30, "maxHealth30");
+static_assert(offsetof(VehicleTypeData, scale38) == 0x38, "scale38");
+static_assert(offsetof(VehicleTypeData, arg3C) == 0x3C, "arg3C");
+static_assert(offsetof(VehicleTypeData, arg40) == 0x40, "arg40");
+static_assert(offsetof(VehicleTypeData, arg44) == 0x44, "arg44");
 static_assert(offsetof(VehicleTypeData, value48) == 0x48, "value48");
 static_assert(offsetof(VehicleTypeData, ammoCapacity54) == 0x54, "ammoCapacity54");
 

@@ -46,6 +46,10 @@ public:
     /* 0x5332E0 (cdecl, no arguments; ret 0): when there is a session list, the two name fields of dialog 2 (0x908 the wide name,
        0x909 the narrow name) are set and the session rows are filled (0x532E70). */
     static void RefreshDialog();
+    /* 0x57d0e0 (cdecl, no arguments; ret 0; no result): when the running state is this screen, the session list is rebuilt from
+       the game host's second list (one record per node, see SListBRecord.hpp): session i and its pointer at tail[i], then
+       SessionCount and Sessions are set and RefreshDialog runs. The original has no bound of 20 sessions; kept. */
+    static void RebuildSessionList();
     static ::game::states::CGameState *CC_CDECL Create(int unused); /* 0x4cbef0 */
 
     static void InitSession(CLobbySession *s);  /* 0x4cc130: the element ctor (ecx = the session, ret) */
@@ -67,5 +71,6 @@ void CC_THISCALL S4R_CStateLobbyConnect_InitSession(::game::states::lobby::CLobb
 void CC_THISCALL S4R_CStateLobbyConnect_FreeSession(::game::states::lobby::CLobbySession *s);                     /* 0x4cc170 */
 void CC_CDECL S4R_CStateLobbyConnect_SetScrollTarget(int offset);                                                /* 0x532de0 */
 void CC_CDECL S4R_CStateLobbyConnect_RefreshDialog();                                                            /* 0x5332e0 */
+void CC_CDECL S4R_CStateLobbyConnect_RebuildSessionList();                                                       /* 0x57d0e0 */
 
 #endif

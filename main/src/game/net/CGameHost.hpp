@@ -83,6 +83,9 @@ public:
     /* 0x574970 (thiscall, no argument; plain ret; returns al): the lobby's poll (sync judging of the players, the
        timeouts of the start); true when there is nothing to do, else false */
     bool  Poll();
+    /* 0x575100 (thiscall, no argument; plain ret): the receive step of Poll, called before the engine check. It pops the
+       engine's messages and handles each one by kind (CGameHost_Receive.cpp) */
+    void  ReceiveMessages();
     /* 0x579DE0 (thiscall, no argument; plain ret; al = 1): the queued events go to the message stacks and, with
        deliverAsync, to the other players */
     bool  FlushEventQueue();

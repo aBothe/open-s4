@@ -1,0 +1,96 @@
+/**
+ * @file CVehicle_FlaggedEvent.cpp
+ * @brief CVehicle::FlaggedEvent (0x469EA0, thiscall, two stack arguments, ret 8)
+ * @details
+ *   The expiry handler of kind 6 (CFutureEvents::Record::CallVehicleFlagged469EA0) runs this on a vehicle whose flag bit
+ *   0x2000000 is set. The function sends events through the event manager at 0xA32A28 (CLogic::Current): the sender at +0x24
+ *   (its slots 4 and 6) and the manager at +0x20 (its slot 3). Its damage value is the base of the cell of the vehicle's
+ *   position (the same rule as CSoldierRole's SoldierBaseDamage) times the type data's scale at +0x38.
+ *   The eax the original leaves at its ret is not kept: the only caller discards it.
+ */
+#include "s4.h"
+#include "game/objects/CVehicle.hpp"
+#include "game/CPlayerManager.hpp"
+#include "game/simulation/CLogic.hpp"
+#include "game/simulation/CObjectList.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/TileRecord.hpp"
+
+namespace game::simulation {
+
+namespace {
+
+/* the base value of the cell under an object (the original's inline code, 0x469EA0 lines 0x469F63 to 0x469FDF): the cell is
+   y * width + x of the object's position (x low word, y high word, the width at 0x6829A8); the tile word of the territory map
+   (0x9A4124) gives a tile record whose low nibble is the owner. When the owner and the object's player share a team (the team
+   table 0x8076DC), the value is the dword at 0x7964F8 + 0x1128 * player, else the one at 0x7964FC + 0x1128 * player. */
+int32_t FlaggedEventBaseValue(const ObjectBase *obj)
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(&obj->pos);
+    const int32_t cell = (static_cast<int32_t>(pos) >> 16) * width + static_cast<int32_t>(pos & 0xFFFFu);
+    const uint16_t tile = game::map::Landscape::Get().TerritoryIndex()[cell];
+    const uint32_t cellOwner = game::map::TileRecord::At(tile).OwningPlayer();
+    const uint32_t player = obj->Player();
+    const uint32_t offset = 0x1128u * player;
+    if (game::CPlayerManager::Team(static_cast<int>(player)) == game::CPlayerManager::Team(static_cast<int>(cellOwner)))
+        return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964F8u + offset));
+    return *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x007964FCu + offset));
+}
+
+/* the signature of a virtual send with seven stack arguments (the sender's slots 4 and 6 take fewer; see the calls) */
+using SendSeven = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+using SendSix = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+using SendFive = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+
+} /* namespace */
+
+/* 0x469EA0 (thiscall, arg4 and arg5 on the stack, ret 8). arg4 is an object id (the table 0x738A4C); arg5 is a packed position.
+   The original's order of the sends is kept: the sender's slot 6 or 4 first (its eax becomes the base of the next arguments),
+   then a second slot 4 send when arg40 is not 0, then the manager's slot 3 send when the target's flag 0x2000000 is set. */
+void CVehicle::FlaggedEvent(uint32_t arg4, uint32_t arg5)
+{
+    CLogic *const logic = CLogic::Current();
+    void *const sender = logic->effects;
+    const VehicleTypeData *const info = typeData;
+    const uint32_t x = arg5 & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(arg5) >> 16;
+
+    /* the first send: slot 4 for race 1 of kind 4, else slot 6 (the vehicle's own position is its second argument) */
+    uint32_t sendResult;
+    if ((playerAndRace & 0x0Fu) == 1u && type == 4u) {
+        sendResult = reinterpret_cast<SendSeven>(VFUNC(sender, 4))(sender, 0x17u, 0u, x, x, 1u, 0u, 1u);
+    } else {
+        const uint32_t ownPos = *reinterpret_cast<const uint32_t *>(&pos);
+        sendResult = reinterpret_cast<SendSix>(VFUNC(sender, 6))(sender, info->arg3C, ownPos, arg5, 1u, 0u, 0u);
+    }
+    const uint32_t next = sendResult + 1u; /* the original's ebx + 1 */
+
+    /* the second send, only when the type data's arg40 is not 0 */
+    if (info->arg40 != 0u) {
+        reinterpret_cast<SendSeven>(VFUNC(sender, 4))(sender, info->arg40, info->arg44, x, static_cast<uint32_t>(y), next, 0u, 1u);
+    }
+
+    /* the damage: (base * scale38 + 127) >> 8 (signed; the product wraps as 32 bits), and 1 when that is 0 */
+    const int32_t base = FlaggedEventBaseValue(this);
+    const int32_t product = static_cast<int32_t>(static_cast<uint32_t>(base) * static_cast<uint32_t>(info->scale38));
+    const int32_t dmg = (product + 0x7F) >> 8;
+
+    /* the target (the object of the id in the object table) must have the flag 0x2000000 */
+    ObjectBase *const target = CObjectList::Instance()[arg4];
+    if ((static_cast<uint32_t>(target->flags) & 0x02000000u) != 0) {
+        void *const manager = logic->objectAt20;
+        const uint32_t dmgOut = dmg != 0 ? static_cast<uint32_t>(dmg) : 1u;
+        const uint32_t owner = Player(); /* the original's eax here is the owner nibble of this vehicle */
+        reinterpret_cast<SendFive>(VFUNC(manager, 3))(manager, 2u, next, arg4, dmgOut, owner);
+    }
+}
+
+} /* namespace game::simulation */
+
+/* 0x469EA0 */
+void CC_THISCALL S4R_CVehicle_FlaggedEvent(game::simulation::CVehicle *self, uint32_t arg4, uint32_t arg5)
+{
+    self->FlaggedEvent(arg4, arg5);
+    S4R_NO_TAIL_JUMP();
+}

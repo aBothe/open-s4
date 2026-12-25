@@ -17,8 +17,9 @@
 #include "game/net/CSimpleNet.hpp"
 #include "game/CGameSettings.hpp"
 
-/* 0x575100 (thiscall on the host, no arguments; ret 0; not rebuilt): the send step of the poll, before the engine check */
-#define SendPacketsStep ((void (CC_THISCALL *)(void *))0x00575100)
+/* 0x575100 (thiscall, no arguments; plain ret): the receive step of the poll, which pops the engine's messages and handles
+ * each one (S4R_CGameHost_ReceiveMessages, CGameHost_Receive.cpp) */
+#define ReceiveMessagesStep ((void (CC_THISCALL *)(void *))0x00575100)
 /* 0x57EA30 (thiscall on the block, no arguments; returns the block; not rebuilt): the network engine's constructor */
 #define NetEngineConstruct ((void *(CC_THISCALL *)(void *))0x0057EA30)
 #include "game/CPlayerManager.hpp"
@@ -236,7 +237,7 @@ bool CGameHost::Poll()
         return true;
     if (!isHost && !b09)
         return true;
-    SendPacketsStep(this);
+    ReceiveMessagesStep(this);
     if (!static_cast<game::net::CSimpleNet *>(engine)->CallPollNodes()) {
         MsvcString text;
         MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);

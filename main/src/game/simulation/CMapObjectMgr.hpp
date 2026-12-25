@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "msvc6_deque.h"
+#include "game/ecosector/EcoVector.hpp"
 
 namespace game::simulation {
 
@@ -21,6 +22,17 @@ public:
     msvc6::DequeRecord<uint16_t> *killedLists;   /* +0x18: 0x20 more lists: Kill puts the id on the one before currentSlot */
     msvc6::DequeRecord<uint16_t> *killedListsEnd;       /* +0x1C */
     msvc6::DequeRecord<uint16_t> *killedListsCapacity;  /* +0x20 */
+
+    /* the two list vectors as EcoVector (the same layout: tag byte, begin, end, storage end). The list vectors are at +0x00
+       and +0x14, so the tag bytes sit in pad00 and pad14. */
+    game::ecosector::EcoVector &UpdateVector() { return *reinterpret_cast<game::ecosector::EcoVector *>(&pad00); }
+    game::ecosector::EcoVector &KilledVector() { return *reinterpret_cast<game::ecosector::EcoVector *>(&pad14); }
+
+    /* 0x475150 (thiscall, no arguments; ret 0; returns this in eax): the constructor. Both list vectors start empty and get 32
+       empty records; the object table is cleared, the id counters start (SearchStart 1, NextSerial 1), the logic checksum is 1.
+       Six settlers are loaded and dropped (the original keeps no pointer to them): AllocBlock(0x68), then
+       ConstructForLoad(0x44, AllocId()). CMapObjectMgr_Construct.cpp */
+    CMapObjectMgr *Construct();
 
     /* 0x4754A0 (thiscall, no arguments; ret 0): the destructor body (CMapObjectMgr_Destruct.cpp): every object of the table is
        deleted, the list vectors are emptied and freed, the id counters are reset. Its EH frame is not reproduced. */
@@ -65,6 +77,9 @@ public:
 static_assert(offsetof(game::simulation::CMapObjectMgr, updateLists) == 0x04, "CMapObjectMgr::updateLists");
 static_assert(offsetof(game::simulation::CMapObjectMgr, currentSlot) == 0x10, "CMapObjectMgr::currentSlot");
 static_assert(offsetof(game::simulation::CMapObjectMgr, killedLists) == 0x18, "CMapObjectMgr::killedLists");
+
+/* the hook entry for 0x475150 (thiscall, no arguments; ret 0; returns this in eax) */
+game::simulation::CMapObjectMgr *CC_THISCALL S4R_CMapObjectMgr_Construct(game::simulation::CMapObjectMgr *self);
 
 /* the hook entry for 0x4754A0 (thiscall; ret 0) */
 void CC_THISCALL S4R_CMapObjectMgr_Destruct(game::simulation::CMapObjectMgr *self);
