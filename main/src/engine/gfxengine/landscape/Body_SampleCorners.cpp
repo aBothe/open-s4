@@ -22,7 +22,7 @@
 
 namespace engine::gfxengine::landscape {
 
-uint32_t Body::SampleCorners(uint32_t addr)
+BodyBlock Body::SampleCorners(BodyBlock addr)
 {
     BodyState &st = state_;
     uint32_t *S = st.S;                                   /* [esp+N] = S[N / 4] */
@@ -35,24 +35,18 @@ uint32_t Body::SampleCorners(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;          \
         st.edi = edi; st.esi = esi; st.cl = cl; st.al = al; st.dl = dl;                \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the entries of this range: the body's entries and the jump targets inside the range */
     switch (addr) {
-    case 0x18C23ADB: goto L18C23ADB;
-    case 0x18C23BC9: goto L18C23BC9;
-    case 0x18C23BFA: goto L18C23BFA;
-    case 0x18C23C28: goto L18C23C28;
-    case 0x18C23C42: goto L18C23C42;
-    case 0x18C23C47: goto L18C23C47;
-    case 0x18C23C5C: goto L18C23C5C;
-    case 0x18C23C92: goto L18C23C92;
-    case 0x18C23D8A: goto L18C23D8A;
+    case BodyBlock::SampleCorners: goto L18C23ADB;
+    case BodyBlock::CornerOutsideMap: goto L18C23BC9;
+    case BodyBlock::NextCorner: goto L18C23C28;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as not drawn */
         st.result = false;
-        return 0;
+        return BodyBlock::Done;
     }
 
 L18C23ADB:
@@ -89,7 +83,7 @@ L18C23BFA:
     ecx = (int32_t)S[0x88 / 4];
     S[0x4C / 4] = (uint32_t)eax;
     if (eax >= ecx)
-        LEAVE(0x18C2549A);
+        LEAVE(BodyBlock::ColumnTail);
 
     /* 0x18C23C11..0x18C23C3B: [esp+0xE0] = [esp+0xD8] + [esp+0xDC]; edi = [esp+0xB8]; the flag at [esp+0x13] is set for 0 <= edi < stride */
     ecx = (int32_t)S[0xD8 / 4];
@@ -164,7 +158,7 @@ L18C23C92:
         B[0x8C] = c.flagged;
         edi = static_cast<int32_t>(c.drawnKind);
     }
-    LEAVE(0x18C23DB9);
+    LEAVE(BodyBlock::SelectFirstTexture);
 
 L18C23D8A:
     /* 0x18C23D8A..0x18C23DB1: the corner outside the map */
@@ -177,7 +171,7 @@ L18C23D8A:
         B[0x8C] = c.flagged;
         edi = static_cast<int32_t>(c.drawnKind);
     }
-    LEAVE(0x18C23DB9);
+    LEAVE(BodyBlock::SelectFirstTexture);
 
 #undef LEAVE
 }

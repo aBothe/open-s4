@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_CAMERA_BODY_HPP
 #define S4R_ENGINE_GFXENGINE_CAMERA_BODY_HPP
 
+#include "engine/gfxengine/camera/CameraBlock.hpp"
 #include "engine/gfxengine/camera/CameraBodyState.hpp"
 
 namespace engine::gfxengine::camera {
@@ -17,15 +18,15 @@ public:
     CameraBodyState &State() { return state_; }
 
     /* runs the blocks from addr until the draw returns; returns the draw's result */
-    bool Run(uint32_t addr);
+    bool Run(CameraBlock addr);
 
 private:
-    uint32_t BeginColumn(uint32_t addr);          /* [0x18C2C6A6, 0x18C2CC40) rows of a column, first corner tile */
-    uint32_t SampleCorners(uint32_t addr);        /* [0x18C2CC40, 0x18C2CF1E) the next two corner tiles */
-    uint32_t SelectFirstTexture(uint32_t addr);   /* [0x18C2CF1E, 0x18C2D362) */
-    uint32_t EmitFirstTriangle(uint32_t addr);    /* [0x18C2D362, 0x18C2DA8A) */
-    uint32_t SelectSecondTexture(uint32_t addr);  /* [0x18C2DA8A, 0x18C2DD80) */
-    uint32_t EmitSecondTriangle(uint32_t addr);   /* [0x18C2DD80, 0x18C2E80C) and the advance to the next cell */
+    CameraBlock BeginColumn(CameraBlock addr);          /* [0x18C2C6A6, 0x18C2CC40) rows of a column, first corner tile */
+    CameraBlock SampleCorners(CameraBlock addr);        /* [0x18C2CC40, 0x18C2CF1E) the next two corner tiles */
+    CameraBlock SelectFirstTexture(CameraBlock addr);   /* [0x18C2CF1E, 0x18C2D362) */
+    CameraBlock EmitFirstTriangle(CameraBlock addr);    /* [0x18C2D362, 0x18C2DA8A) */
+    CameraBlock SelectSecondTexture(CameraBlock addr);  /* [0x18C2DA8A, 0x18C2DD80) */
+    CameraBlock EmitSecondTriangle(CameraBlock addr);   /* [0x18C2DD80, 0x18C2E80C) and the advance to the next cell */
 
     CameraBodyState state_;
 };

@@ -12,18 +12,18 @@ namespace engine::gfxengine::camera {
 using namespace engine::gfxengine::landscape;
 
 
-bool CameraBody::Run(uint32_t addr)
+bool CameraBody::Run(CameraBlock addr)
 {
-    while (addr != 0) {
-        if (addr >= 0x18C2C6A6u && addr < 0x18C2CC40u)
+    while (addr != CameraBlock::Done) {
+        if (addr >= CameraBlock::Start && addr < CameraBlock::SampleCorners)
             addr = CameraBody::BeginColumn(addr);
-        else if (addr < 0x18C2CF1Eu)
+        else if (addr < CameraBlock::SelectFirstTexture)
             addr = CameraBody::SampleCorners(addr);
-        else if (addr < 0x18C2D362u)
+        else if (addr < CameraBlock::EmitFirstTriangle)
             addr = CameraBody::SelectFirstTexture(addr);
-        else if (addr < 0x18C2DA8Au)
+        else if (addr < CameraBlock::SelectSecondTexture)
             addr = CameraBody::EmitFirstTriangle(addr);
-        else if (addr < 0x18C2DD80u)
+        else if (addr < CameraBlock::EmitSecondTriangle)
             addr = CameraBody::SelectSecondTexture(addr);
         else
             addr = CameraBody::EmitSecondTriangle(addr);

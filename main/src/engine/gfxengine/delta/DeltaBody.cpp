@@ -9,19 +9,19 @@ bool DeltaBody::Draw(uint32_t arg1, uint32_t arg2)
     DeltaBody body;
     body.state_.S[0xE0 / 4] = arg1;
     body.state_.S[0xE4 / 4] = arg2;
-    uint32_t addr = 0x18C25610u;
-    while (addr != 0) {
-        if (addr < 0x18C258C0u)
+    DeltaBlock addr = DeltaBlock::Draw;
+    while (addr != DeltaBlock::Done) {
+        if (addr < DeltaBlock::BeginCell)
             addr = body.Prologue(addr);
-        else if (addr < 0x18C25D38u)
+        else if (addr < DeltaBlock::SelectFirstTexture)
             addr = body.BeginCell(addr);
-        else if (addr < 0x18C263A4u)
+        else if (addr < DeltaBlock::EmitFirstTriangle)
             addr = body.SelectFirstTexture(addr);
-        else if (addr < 0x18C26AAAu)
+        else if (addr < DeltaBlock::SelectSecondTexture)
             addr = body.EmitFirstTriangle(addr);
-        else if (addr < 0x18C26DB0u)
+        else if (addr < DeltaBlock::EmitSecondTriangle)
             addr = body.SelectSecondTexture(addr);
-        else if (addr < 0x18C2774Au)
+        else if (addr < DeltaBlock::End)
             addr = body.EmitSecondTriangle(addr);
         else
             break;

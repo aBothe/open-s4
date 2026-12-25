@@ -68,7 +68,7 @@ static inline void RepMovsd8(uint32_t &esi, uint32_t &edi)
 } // namespace
 
 /* the blocks of 0x18C24203..0x18C2492B. Returns the next block's address when a jump leaves the range. */
-uint32_t Body::EmitFirstTriangle(uint32_t addr)
+BodyBlock Body::EmitFirstTriangle(BodyBlock addr)
 {
     BodyState &st = state_;
     uint32_t *S = st.S;                                    /* S[N / 4] is [esp+N] */
@@ -92,19 +92,16 @@ uint32_t Body::EmitFirstTriangle(uint32_t addr)
     } while (0)
 
     switch (addr) {
-    case 0x18C24203u: goto L18C24203;
-    case 0x18C2427Fu: goto L18C2427F;
-    case 0x18C242DAu: goto L18C242DA;
-    case 0x18C2432Du: goto L18C2432D;
-    case 0x18C24337u: goto L18C24337;
-    case 0x18C24593u: goto L18C24593;
-    case 0x18C24603u: goto L18C24603;
-    case 0x18C24643u: goto L18C24643;
+    case BodyBlock::EmitFirstTriangle: goto L18C24203;
+    case BodyBlock::FirstTriangleCheckTile: goto L18C2427F;
+    case BodyBlock::FirstTriangleReload: goto L18C2432D;
+    case BodyBlock::FirstTriangleSecondCopy: goto L18C24337;
+    case BodyBlock::FirstTriangleStore: goto L18C24603;
     default:
         /* not a block head of this range: nothing is run, the draw is reported as not drawn */
         C1_SAVE();
         st.result = false;
-        return 0;
+        return BodyBlock::Done;
     }
 
 L18C24203:
@@ -135,7 +132,7 @@ L18C2427F:
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    C1_LEAVE(0x18C241F9);                                  /* 0x18C242D5 jmp 0x18c241f9: the block before this range */
+    C1_LEAVE(BodyBlock::FirstTextureCursor);                                  /* 0x18C242D5 jmp 0x18c241f9: the block before this range */
 
 L18C242DA:
     /* 0x18C242DA..0x18C2432B: the same lookup with the table of esi and the second table base */
@@ -144,7 +141,7 @@ L18C242DA:
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    C1_LEAVE(0x18C241F9);                                  /* 0x18C24328 jmp 0x18c241f9 (the other path) */
+    C1_LEAVE(BodyBlock::FirstTextureCursor);                                  /* 0x18C24328 jmp 0x18c241f9 (the other path) */
 
 L18C2432D:
     /* 0x18C2432D..0x18C24336: esi = [0x18ca11d8]; ecx = the argument at [esp+0x20] */
@@ -276,7 +273,7 @@ L18C24643:
     WrF(U(eax) + 4u, FPop(fp, fn));                        /* fstp [eax+4] */
     eax = (eax & (int32_t)0xFFFFFF00) | UvWrapped(); /* mov al,[0x18ca11f2] */
     if ((eax & 0xff) == 0)
-        C1_LEAVE(0x18C2492B);                              /* test al,al; je 0x18c2492b (one float is left on the x87 stack) */
+        C1_LEAVE(BodyBlock::SelectSecondTexture);                              /* test al,al; je 0x18c2492b (one float is left on the x87 stack) */
 
     /* 0x18C24725..0x18C24928: the second epilogue, the stores of the frame's other rows */
     eax = 0;
@@ -443,7 +440,7 @@ L18C24643:
     eax = (int32_t)S[0x6C / 4];                            /* mov eax,[esp+0x6c] */
     esi = (int32_t)(U(esi) + 0x80u);                       /* add esi,0x80 */
     VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
-    C1_LEAVE(0x18C24944);                                  /* 0x18C24929 jmp 0x18c24944 */
+    C1_LEAVE(BodyBlock::SecondTextureFromFirstTriangle);                                  /* 0x18C24929 jmp 0x18c24944 */
 }
 
 } // namespace engine::gfxengine::landscape

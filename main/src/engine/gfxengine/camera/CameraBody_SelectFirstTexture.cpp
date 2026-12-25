@@ -41,7 +41,7 @@ using namespace engine::gfxengine::landscape;
 
 
 /* 0x18C2CF1E..0x18C2D362. Returns the address to run next (a block of another range), or 0 when the draw returns. */
-uint32_t CameraBody::SelectFirstTexture(uint32_t addr)
+CameraBlock CameraBody::SelectFirstTexture(CameraBlock addr)
 {
     CameraBodyState &st = state_;
     /* the registers and the byte flags of the original at the entry of the block */
@@ -59,30 +59,17 @@ uint32_t CameraBody::SelectFirstTexture(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;           \
         st.edi = edi; st.esi = esi; st.al = al; st.cl = cl; st.dl = dl;                 \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the block starts of this range; the entry is 0x18C2CF1E, the others are the targets of the jumps inside it */
     switch (addr) {
-    case 0x18C2CF1E: goto L18C2CF1E;
-    case 0x18C2D03D: goto L18C2D03D;
-    case 0x18C2D06D: goto L18C2D06D;
-    case 0x18C2D09F: goto L18C2D09F;
-    case 0x18C2D115: goto L18C2D115;
-    case 0x18C2D17A: goto L18C2D17A;
-    case 0x18C2D194: goto L18C2D194;
-    case 0x18C2D1A6: goto L18C2D1A6;
-    case 0x18C2D1B6: goto L18C2D1B6;
-    case 0x18C2D1BA: goto L18C2D1BA;
-    case 0x18C2D208: goto L18C2D208;
-    case 0x18C2D21F: goto L18C2D21F;
-    case 0x18C2D273: goto L18C2D273;
-    case 0x18C2D2CA: goto L18C2D2CA;
-    case 0x18C2D358: goto L18C2D358;
+    case CameraBlock::SelectFirstTexture: goto L18C2CF1E;
+    case CameraBlock::FirstTextureCursor: goto L18C2D358;
     default:
         /* no other address starts a block of this range: no jump from another range enters it elsewhere */
         st.result = false;
-        return 0;
+        return CameraBlock::Done;
     }
 
     /* 0x18C2CF1E..0x18C2CF4E: the row offset of the tile (ebp - [esp+0x14]); the flags at [esp+0x1B] and [esp+0x13] */
@@ -139,14 +126,14 @@ L18C2D06D:
     cl = OddColumn();                    /* 0x18C2D091 mov cl,[0x18ca11f1] */
     ecx = SetLow8(ecx, cl);
     if (cl == 0)
-        EXIT_TO(0x18C2DAAA);                               /* 0x18C2D097 test cl,cl; 0x18C2D099 je */
+        EXIT_TO(CameraBlock::SecondTextureFromFirstSelect);                               /* 0x18C2D097 test cl,cl; 0x18C2D099 je */
 
     /* 0x18C2D09F..0x18C2D0B0: the view row (sar of [esp+38], less [esp+64]) against the row limit */
 L18C2D09F:
     ecx = (int32_t)S[0x38 / 4] >> 16;                      /* 0x18C2D09F mov ecx,[esp+38]; 0x18C2D0A3 sar ecx,16 */
     ecx = (int32_t)((uint32_t)ecx - S[0x60 / 4]);          /* 0x18C2D0A6 sub ecx,[esp+64] */
     if (ecx > CameraHeight())
-        EXIT_TO(0x18C2DAAA);                               /* 0x18C2D0B0 cmp ecx,[0x18c38fdc]; 0x18C2D0B0 jg */
+        EXIT_TO(CameraBlock::SecondTextureFromFirstSelect);                               /* 0x18C2D0B0 cmp ecx,[0x18c38fdc]; 0x18C2D0B0 jg */
 
     /* 0x18C2D0B6..0x18C2D0E7: the combined flag bits (of [esp+0xBC], [esp+0xA0], [esp+0xCC]) times 22 into 0x18CA11D4 */
     ecx = (int32_t)S[0xBC / 4];                            /* 0x18C2D0B6 mov ecx,[esp+c4] */
@@ -176,7 +163,7 @@ L18C2D09F:
     eax = ecx;                                             /* 0x18C2D102 mov eax,ecx */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C2D104 mov ecx,[0x18c664f4] */
     TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), eax);   /* 0x18C2D10A push eax; 0x18C2D10B call */
-    EXIT_TO(0x18C2D762);                                   /* 0x18C2D110 jmp */
+    EXIT_TO(CameraBlock::FirstTriangleStore);                                   /* 0x18C2D110 jmp */
 
     /* 0x18C2D115..0x18C2D163: the number of the cells in the 3-set of the tile kind 0x1C/0x1D around this cell */
 L18C2D115:
@@ -201,7 +188,7 @@ L18C2D115:
     /* 0x18C2D168..0x18C2D175: exactly three of the flags are set; the 278C0 call with index 0x1D */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C2D168 mov ecx,[0x18c664f4] */
     TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), 0x1D);   /* 0x18C2D16E push 0x1d; 0x18C2D170 call */
-    EXIT_TO(0x18C2D762);                                   /* 0x18C2D175 jmp */
+    EXIT_TO(CameraBlock::FirstTriangleStore);                                   /* 0x18C2D175 jmp */
 
     /* 0x18C2D17A..0x18C2D1BC: the 0x1C tiles of the row and the column are replaced by 0x1D where the count allows */
 L18C2D17A:
@@ -249,8 +236,8 @@ L18C2D208:
     edx = SetLow8(edx, dl);
     S[0x20 / 4] = (uint32_t)ecx;                           /* 0x18C2D20E mov [esp+20],ecx */
     if (dl == 0)
-        EXIT_TO(0x18C2D362);                               /* 0x18C2D212 test dl,dl; 0x18C2D214 je */
-    EXIT_TO(0x18C2D496);                                   /* 0x18C2D21A jmp */
+        EXIT_TO(CameraBlock::EmitFirstTriangle);                               /* 0x18C2D212 test dl,dl; 0x18C2D214 je */
+    EXIT_TO(CameraBlock::FirstTriangleSecondCopy);                                   /* 0x18C2D21A jmp */
 
     /* 0x18C2D21F..0x18C2D271: the same tile-table entry with the second cell (ecx, edi) when ecx != edx */
 L18C2D21F:
@@ -287,11 +274,11 @@ L18C2D2CA:
     eax = SetLow8(eax, al);
     /* 0x18C2D2EF add esp,0x18: the cdecl cleanup */
     if (al != 0)
-        EXIT_TO(0x18C2D48C);                               /* 0x18C2D2F2 test al,al; 0x18C2D2F4 jne */
+        EXIT_TO(CameraBlock::FirstTriangleReload);                               /* 0x18C2D2F2 test al,al; 0x18C2D2F4 jne */
     ecx = (int32_t)S[0x40 / 4];                            /* 0x18C2D2FA mov ecx,[esp+40] */
     edi = (int32_t)S[0x3C / 4];                            /* 0x18C2D2FE mov edi,[esp+3c] */
     if (ecx != edi)
-        EXIT_TO(0x18C2D3DE);                               /* 0x18C2D302 cmp ecx,edi; 0x18C2D304 jne */
+        EXIT_TO(CameraBlock::FirstTriangleCheckTile);                               /* 0x18C2D302 cmp ecx,edi; 0x18C2D304 jne */
 
     /* 0x18C2D30A..0x18C2D362: the last tile-table entry, with esi = [0x18CA11D8]; falls through to 0x18C2D362 */
     {
@@ -302,7 +289,7 @@ L18C2D2CA:
 L18C2D358:
     esi = (int32_t)VertexEnd();         /* 0x18C2D358 mov esi,[0x18ca11d8] (C1 jumps here) */
     S[0x20 / 4] = (uint32_t)ecx;                           /* 0x18C2D35E mov [esp+20],ecx */
-    EXIT_TO(0x18C2D362);                                   /* 0x18C2D362: the next block, in EmitFirstTriangle */
+    EXIT_TO(CameraBlock::EmitFirstTriangle);                                   /* 0x18C2D362: the next block, in EmitFirstTriangle */
 
 #undef EXIT_TO
 }

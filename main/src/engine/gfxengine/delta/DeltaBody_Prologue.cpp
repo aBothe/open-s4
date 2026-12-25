@@ -45,7 +45,7 @@ inline void StoreWord(int32_t base, int32_t off, int32_t v) { *(int32_t *)AddrPt
 } // namespace
 
 /* 0x18C25610..0x18C258C0. Entries: see the header comment. */
-uint32_t DeltaBody::Prologue(uint32_t addr)
+DeltaBlock DeltaBody::Prologue(DeltaBlock addr)
 {
     int32_t eax = state_.eax, ebx = state_.ebx, ecx = state_.ecx, edx = state_.edx;
     int32_t ebp = state_.ebp, edi = state_.edi, esi = state_.esi;
@@ -56,12 +56,11 @@ uint32_t DeltaBody::Prologue(uint32_t addr)
         state_.eax = eax; state_.ebx = ebx; state_.ecx = ecx; state_.edx = edx;
         state_.ebp = ebp; state_.edi = edi; state_.esi = esi;
     };
-    auto Exit = [&](uint32_t next) -> uint32_t { Store(); return next; };
-    auto Finish = [&](bool result) -> uint32_t { state_.result = result; Store(); return 0; };
+    auto Exit = [&](DeltaBlock next) -> DeltaBlock { Store(); return next; };
+    auto Finish = [&](bool result) -> DeltaBlock { state_.result = result; Store(); return DeltaBlock::Done; };
 
     switch (addr) {
-    case 0x18C25811u: goto L18C25811;
-    case 0x18C25838u: goto L18C25838;
+    case DeltaBlock::RowLoop: goto L18C25838;
     default: break;   /* 0x18C25610: the entry */
     }
 
@@ -210,7 +209,7 @@ L18C25811:
     /* 0x18C25811..0x18C2582B: the loop head; the row is ebx, [esp+0x80] keeps it */
     ebx = (int32_t)S[0xE4 / 4];                            /* mov ebx,[esp+0xe4] */
     S[0x80 / 4] = (uint32_t)ebx;                           /* mov [esp+0x80],ebx */
-    if (ebx >= ebp) return Exit(0x18C27649u);              /* cmp ebx,ebp; jge */
+    if (ebx >= ebp) return Exit(DeltaBlock::EndOfRows);              /* cmp ebx,ebp; jge */
     ecx = MapViewGeometry::ScrollFracX();
     eax = MapViewGeometry::LeftGuiBorderWidth();
     esi = VertexEndSigned();
@@ -219,12 +218,12 @@ L18C25838:
     /* 0x18C25838..0x18C25843: the row end is the map size (0x18C39080) minus two */
     edx = DeltaRows::Min();
     edx = Add32(edx, -2);
-    if (ebx >= edx) return Exit(0x18C258C0u);              /* cmp ebx,edx; jge: the cell block */
+    if (ebx >= edx) return Exit(DeltaBlock::BeginCell);              /* cmp ebx,edx; jge: the cell block */
 
     /* 0x18C25845..0x18C2584D: the row step (the origin of the row) and the jump to the emit blocks */
     edx = (int32_t)S[0x6C / 4];                            /* mov edx,[esp+0x6c] */
     S[0x3C / 4] = (uint32_t)Add32((int32_t)S[0x3C / 4], edx);   /* add dword [esp+0x3c],edx */
-    return Exit(0x18C27637u);                              /* jmp 0x18C27637 */
+    return Exit(DeltaBlock::NextRow);                              /* jmp 0x18C27637 */
 
 L18C25852:
     /* 0x18C25852..0x18C25866: the Direct3D path: the lock counter of the landscape scene (device +0x708) */

@@ -107,7 +107,7 @@ uint32_t FlushHardwareWithOrigin(uint32_t device, uint32_t esi)
 
 } // namespace
 
-uint32_t CameraBody::EmitSecondTriangle(uint32_t addr)
+CameraBlock CameraBody::EmitSecondTriangle(CameraBlock addr)
 {
     CameraBodyState &st = state_;
     /* the registers of the original, as locals (the body's values on entry) */
@@ -132,7 +132,7 @@ uint32_t CameraBody::EmitSecondTriangle(uint32_t addr)
 #define C3_EXIT_TO(target)                                                                         \
     do {                                                                                           \
         C3_SAVE_REGS();                                                                            \
-        return (uint32_t)(target);                                                                 \
+        return (target);                                                                 \
     } while (0)
 #define FPUSH(v) (fp[fpn++] = (v))
 #define FPOP() (fp[--fpn])
@@ -140,36 +140,24 @@ uint32_t CameraBody::EmitSecondTriangle(uint32_t addr)
 
     /* the entry: the dispatcher calls this with the address of a label of the range */
     switch (addr) {
-    case 0x18C2DD80u: goto L18C2DD80;
-    case 0x18C2DD8Au: goto L18C2DD8A;
-    case 0x18C2DDF0u: goto L18C2DDF0;
-    case 0x18C2DE47u: goto L18C2DE47;
-    case 0x18C2DE98u: goto L18C2DE98;
-    case 0x18C2DEA2u: goto L18C2DEA2;
-    case 0x18C2E0D9u: goto L18C2E0D9;
-    case 0x18C2E149u: goto L18C2E149;
-    case 0x18C2E14Du: goto L18C2E14D;
-    case 0x18C2E442u: goto L18C2E442;
-    case 0x18C2E44Du: goto L18C2E44D;
-    case 0x18C2E453u: goto L18C2E453;
-    case 0x18C2E54Cu: goto L18C2E54C;
-    case 0x18C2E5A1u: goto L18C2E5A1;
-    case 0x18C2E654u: goto L18C2E654;
-    case 0x18C2E679u: goto L18C2E679;
+    case CameraBlock::EmitSecondTriangle: goto L18C2DD80;
+    case CameraBlock::SecondTriangleLoaded: goto L18C2DD8A;
+    case CameraBlock::SecondTriangleCheckSlot: goto L18C2DDF0;
+    case CameraBlock::SecondTriangleNewSlot: goto L18C2DE98;
+    case CameraBlock::SecondTriangleNewSlotLoaded: goto L18C2DEA2;
+    case CameraBlock::Tail: goto L18C2E149;
+    case CameraBlock::TailLoaded: goto L18C2E14D;
+    case CameraBlock::FlushCheck: goto L18C2E453;
+    case CameraBlock::ColumnTail: goto L18C2E654;
+    case CameraBlock::NextRow: goto L18C2E679;
     /* CameraBody_BeginColumn.cpp hands off the jmp at 0x18C2C772 to 0x18C2E679 (formerly 0x18C2E680), the instruction after the listing's
      * target 0x18C2E679 (mov ecx,[esp+0xc8]). The entry is taken here as 0x18C2E679, the right behaviour; that file
      * should hand off to 0x18C2E679 */
-    case 0x18C2E680u: goto L18C2E679;
-    case 0x18C2E690u: goto L18C2E690;
-    case 0x18C2E77Fu: goto L18C2E77F;
-    case 0x18C2E7BAu: goto L18C2E7BA;
-    case 0x18C2E7DCu: goto L18C2E7DC;
-    case 0x18C2E7F7u: goto L18C2E7F7;
-    case 0x18C2E7FDu: goto L18C2E7FD;
+    case CameraBlock::Finish: goto L18C2E690;
     default:
         /* not a label of this range: nothing to run; the draw is reported as failed */
         st.result = false;
-        C3_EXIT_TO(0);
+        C3_EXIT_TO(CameraBlock::Done);
     }
 
 /* ---- 0x18C2DD80..0x18C2DDBD: the first tile test of the row ---- */
@@ -605,7 +593,7 @@ L18C2E5A1:
     S[0x48 / 4] = (uint32_t)eax;
     S[0xDC / 4] = (uint32_t)edx;
     if (eax < ecx)                                         /* cmp eax,ecx; jl: signed */
-        C3_EXIT_TO(0x18C2CD8Du);
+        C3_EXIT_TO(CameraBlock::NextCorner);
 
 /* 0x18C2E654: the column past the limit (entered from A at 0x18C2CD70); the column loop's end */
 L18C2E654:
@@ -628,7 +616,7 @@ L18C2E679:
     if (ebx < ecx)                                         /* cmp ebx,ecx; jl: signed */
         /* the listing's target is 0x18C2C72F (mov ecx,[esp+0x50]); 0x18C2C72B (mov eax,[esp+0x74]) is returned instead:
          * BeginColumn has no entry at 0x18C2C72F, and eax already holds [esp+0x74] here, so the two are the same */
-        C3_EXIT_TO(0x18C2C72Bu);
+        C3_EXIT_TO(CameraBlock::DirtyRectTest);
     /* falls into L18C2E690 */
 
 /* ---- 0x18C2E690: the final batch flush (flag bit 0 at [0x18C38FCC] picks the hardware path) ---- */
@@ -677,7 +665,7 @@ L18C2E77F:
     /* 0x18C2E79F: push 0x18c3a674; push eax; call ReportError; add esp,8; xor al,al; pop x4; add esp,0xf0; ret */
     ReportError((uint32_t)eax, "CamUnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
-    C3_EXIT_TO(0);
+    C3_EXIT_TO(CameraBlock::Done);
 
 /* ---- 0x18C2E7BA: the trace of the count and the release of the object ---- */
 L18C2E7BA:
@@ -708,7 +696,7 @@ L18C2E7F7:
 L18C2E7FD:
     al = DrawOk();                    /* mov al,[0x18c3a504] */
     st.result = (al != 0);
-    C3_EXIT_TO(0);
+    C3_EXIT_TO(CameraBlock::Done);
 
 #undef C3_SAVE_REGS
 #undef C3_EXIT_TO

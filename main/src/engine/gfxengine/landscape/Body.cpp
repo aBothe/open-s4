@@ -9,18 +9,18 @@
 
 namespace engine::gfxengine::landscape {
 
-bool Body::Run(uint32_t addr)
+bool Body::Run(BodyBlock addr)
 {
-    while (addr != 0) {
-        if (addr >= 0x18C23568u && addr < 0x18C23ADBu)
+    while (addr != BodyBlock::Done) {
+        if (addr >= BodyBlock::Start && addr < BodyBlock::SampleCorners)
             addr = Body::BeginColumn(addr);
-        else if (addr < 0x18C23DB9u)
+        else if (addr < BodyBlock::SelectFirstTexture)
             addr = Body::SampleCorners(addr);
-        else if (addr < 0x18C24203u)
+        else if (addr < BodyBlock::EmitFirstTriangle)
             addr = Body::SelectFirstTexture(addr);
-        else if (addr < 0x18C2492Bu)
+        else if (addr < BodyBlock::SelectSecondTexture)
             addr = Body::EmitFirstTriangle(addr);
-        else if (addr < 0x18C24C21u)
+        else if (addr < BodyBlock::EmitSecondTriangle)
             addr = Body::SelectSecondTexture(addr);
         else
             addr = Body::EmitSecondTriangle(addr);

@@ -73,7 +73,7 @@ inline void StoreQword(uint32_t *S, uint32_t off, double v)
 } // namespace
 
 /* 0x18C25D38..0x18C263A3. Returns the address to run next (a block of another range), or 0 when the draw returns. */
-uint32_t DeltaBody::SelectFirstTexture(uint32_t addr)
+DeltaBlock DeltaBody::SelectFirstTexture(DeltaBlock addr)
 {
     DeltaBodyState &st = state_;
     /* the registers of the original at the entry of the block */
@@ -92,18 +92,18 @@ uint32_t DeltaBody::SelectFirstTexture(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;           \
         st.edi = edi; st.esi = esi;                                                     \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the block starts entered from outside the range; the others are reached only by the jumps inside it */
     switch (addr) {
-    case 0x18C25D38: goto L18C25D38;
-    case 0x18C25D52: goto L18C25D52;
-    case 0x18C2639A: goto L18C2639A;
+    case DeltaBlock::SelectFirstTexture: goto L18C25D38;
+    case DeltaBlock::FirstTextureRowCheck: goto L18C25D52;
+    case DeltaBlock::FirstTextureCursor: goto L18C2639A;
     default:
         /* no other address starts a block of this range */
         st.result = false;
-        return 0;
+        return DeltaBlock::Done;
     }
 
 L18C25D38:
@@ -112,7 +112,7 @@ L18C25D38:
     edx = (int32_t)S[0xA0 / 4];                            /* mov edx,[esp+a0] */
     S[0x88 / 4] = (uint32_t)ecx;                           /* mov [esp+88],ecx */
     if (ecx >= edx)
-        EXIT_TO(0x18C27609);                               /* cmp ecx,edx; jge */
+        EXIT_TO(DeltaBlock::ColumnTail);                               /* cmp ecx,edx; jge */
 
 L18C25D52:
     /* 0x18C25D52..0x18C25D6C: [esp+3b] is set when [esp+80] is in 0..MapStride-1 */
@@ -339,7 +339,7 @@ L18C2609D:
         goto L18C260C7;                                    /* cmp eax,edx; jne 0x18c260c7 */
     eax = SetLow8(eax, OddColumn());                       /* mov al,[0x18ca11f1] */
     if (static_cast<uint8_t>(eax) == 0)
-        EXIT_TO(0x18C26AC3);                               /* test al,al; je 0x18c26ac3 */
+        EXIT_TO(DeltaBlock::SecondTextureFromFirstTriangle);                               /* test al,al; je 0x18c26ac3 */
 
 L18C260C7:
     /* 0x18C260C7..0x18C260E1: the row [esp+3c] (sar 16) minus [esp+50] against the view height */
@@ -349,7 +349,7 @@ L18C260C7:
     edx = Sub32(edx, eax);                                 /* sub edx,eax */
     eax = (int32_t)RenderConfig().height;                  /* mov eax,[0x18c38fdc] */
     if (edx > eax)
-        EXIT_TO(0x18C26AC3);                               /* cmp edx,eax; jg 0x18c26ac3 */
+        EXIT_TO(DeltaBlock::SecondTextureFromFirstTriangle);                               /* cmp edx,eax; jg 0x18c26ac3 */
 
     /* 0x18C260E1..0x18C260F1: the flags [esp+11], [esp+12] and [esp+27] must not all be clear */
     eax = SetLow8(eax, B[0x11]);                           /* mov al,[esp+11] */
@@ -358,7 +358,7 @@ L18C260C7:
     edx = SetLow8(edx, B[0x27]);                           /* mov dl,[esp+27] */
     eax = SetLow8(eax, static_cast<uint8_t>(eax | edx));   /* or al,dl */
     if (static_cast<uint8_t>(eax) == 0)
-        EXIT_TO(0x18C26AC3);                               /* je 0x18c26ac3 */
+        EXIT_TO(DeltaBlock::SecondTextureFromFirstTriangle);                               /* je 0x18c26ac3 */
 
     /* 0x18C260F7..0x18C26129: the texture slot bias [0x18ca11d4] = 0x22 * (the three shade bytes, low 8 bits) */
     eax = (int32_t)(S[0x94 / 4] & 0xFFu);                  /* mov eax,[esp+94]; and eax,0xff */
@@ -383,7 +383,7 @@ L18C260C7:
     device = GfxDevice::Current();                         /* mov ecx,[0x18c664f4] */
     ecx = (int32_t)(uintptr_t)device;
     TextureBatch::SelectFirst(device, edi);                /* push edi; call 0x18c278c0 */
-    EXIT_TO(0x18C267A1);                                   /* jmp 0x18c267a1 */
+    EXIT_TO(DeltaBlock::FirstTriangleStore);                                   /* jmp 0x18c267a1 */
 
 L18C26157:
     /* 0x18C26157..0x18C261A4: the counts of the 0x1C and of the 0x1D flags of the three corners (eax, edi, [esp+2c]) */
@@ -415,7 +415,7 @@ L18C26157:
     device = GfxDevice::Current();                         /* mov ecx,[0x18c664f4] */
     ecx = (int32_t)(uintptr_t)device;
     TextureBatch::SelectFirst(device, 0x1D);               /* push 0x1d; call 0x18c278c0 */
-    EXIT_TO(0x18C267A1);                                   /* jmp 0x18c267a1 */
+    EXIT_TO(DeltaBlock::FirstTriangleStore);                                   /* jmp 0x18c267a1 */
 
 L18C261B8:
     /* 0x18C261B8..0x18C261F2: the 0x1C tiles of the row and the column are replaced by 0x1D where the counts allow */
@@ -530,11 +530,11 @@ L18C2630C:
     eax = (int32_t)ret;                                    /* the callee's eax at its ret */
     eax = SetLow8(eax, landscape::TextureFlagByte());     /* mov al,[0x18ca11f0] */
     if (static_cast<uint8_t>(eax) != 0)
-        EXIT_TO(0x18C264CA);                               /* test al,al; jne 0x18c264ca (after add esp,0x18) */
+        EXIT_TO(DeltaBlock::FirstTriangleReload);                               /* test al,al; jne 0x18c264ca (after add esp,0x18) */
     ecx = (int32_t)S[0x58 / 4];                            /* mov ecx,[esp+58] */
     edi = (int32_t)S[0x2C / 4];                            /* mov edi,[esp+2c] */
     if (ecx != edi)
-        EXIT_TO(0x18C26420);                               /* cmp ecx,edi; jne 0x18c26420 */
+        EXIT_TO(DeltaBlock::FirstTriangleCheckTile);                               /* cmp ecx,edi; jne 0x18c26420 */
 
     /* 0x18C2634C..0x18C263A3: the last entry of the pair (ecx = kind, [esp+30]); the address goes to [esp+1c] */
     eax = 0;                                               /* xor eax,eax */
@@ -560,15 +560,15 @@ L18C2630C:
 L18C2639A:   /* also jumped to from EmitFirstTriangle (0x18C26472, 0x18C264C5) */
     esi = (int32_t)VertexEnd();                            /* mov esi,[0x18ca11d8] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */
-    EXIT_TO(0x18C263A4);                                   /* falls through into EmitFirstTriangle */
+    EXIT_TO(DeltaBlock::EmitFirstTriangle);                                   /* falls through into EmitFirstTriangle */
 
 L18C2624C:
     /* 0x18C2624C..0x18C26258: the record of the triangle (ecx) is stored in [esp+1c]; the flag [0x18ca11f0] picks the exit */
     edx = SetLow8(edx, landscape::TextureFlagByte());     /* mov dl,[0x18ca11f0] */
     S[0x1C / 4] = (uint32_t)ecx;                           /* mov [esp+1c],ecx */
     if (static_cast<uint8_t>(edx) == 0)
-        EXIT_TO(0x18C263A4);                               /* test dl,dl; je 0x18c263a4 */
-    EXIT_TO(0x18C264D4);                                   /* jmp 0x18c264d4 */
+        EXIT_TO(DeltaBlock::EmitFirstTriangle);                               /* test dl,dl; je 0x18c263a4 */
+    EXIT_TO(DeltaBlock::FirstTriangleSecondCopy);                                   /* jmp 0x18c264d4 */
 
 #undef EXIT_TO
 }

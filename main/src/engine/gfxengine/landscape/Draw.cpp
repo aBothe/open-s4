@@ -262,7 +262,7 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
 
     /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
     if (LandscapeHwBit())
-        return draw.Run(0x18C23620u);
+        return draw.Run(BodyBlock::StartDirect3D);
 
     /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers
      * [P+0xFC] and [P+0xF0] and the flag 1. Pushes: 1, &[P+0xF0], &[P+0xFC] (the last one is the first argument). */
@@ -275,7 +275,7 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
     }
 
     /* 0x18C23568: the body, the non-Direct3D entry (the grid setter first) */
-    return draw.Run(0x18C23568u);
+    return draw.Run(BodyBlock::Start);
 }
 
 } // namespace engine::gfxengine::landscape

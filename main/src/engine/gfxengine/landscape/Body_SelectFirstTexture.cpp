@@ -37,7 +37,7 @@
 namespace engine::gfxengine::landscape {
 
 /* 0x18C23DB9..0x18C24202. Returns the address to run next (a block of another range), or 0 when the draw returns. */
-uint32_t Body::SelectFirstTexture(uint32_t addr)
+BodyBlock Body::SelectFirstTexture(BodyBlock addr)
 {
     BodyState &st = state_;
     /* the registers and the byte flags of the original at the entry of the block */
@@ -55,30 +55,17 @@ uint32_t Body::SelectFirstTexture(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;           \
         st.edi = edi; st.esi = esi; st.al = al; st.cl = cl; st.dl = dl;                 \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the block starts of this range; the entry is 0x18C23DB9, the others are the targets of the jumps inside it */
     switch (addr) {
-    case 0x18C23DB9: goto L18C23DB9;
-    case 0x18C23EDB: goto L18C23EDB;
-    case 0x18C23F0E: goto L18C23F0E;
-    case 0x18C23F40: goto L18C23F40;
-    case 0x18C23FB6: goto L18C23FB6;
-    case 0x18C2401B: goto L18C2401B;
-    case 0x18C24035: goto L18C24035;
-    case 0x18C24047: goto L18C24047;
-    case 0x18C24057: goto L18C24057;
-    case 0x18C2405B: goto L18C2405B;
-    case 0x18C240A9: goto L18C240A9;
-    case 0x18C240C0: goto L18C240C0;
-    case 0x18C24114: goto L18C24114;
-    case 0x18C2416B: goto L18C2416B;
-    case 0x18C241F9: goto L18C241F9;
+    case BodyBlock::SelectFirstTexture: goto L18C23DB9;
+    case BodyBlock::FirstTextureCursor: goto L18C241F9;
     default:
         /* no other address starts a block of this range: no jump from another range enters it elsewhere */
         st.result = false;
-        return 0;
+        return BodyBlock::Done;
     }
 
     /* 0x18C23DB9..0x18C23DE9: the row offset of the tile (ebp - [esp+0x14]); the flags at [esp+0x1B] and [esp+0x13] */
@@ -135,14 +122,14 @@ L18C23F0E:
     cl = OddColumn();                    /* 0x18C23F32 mov cl,[0x18ca11f1] */
     ecx = SetLow8(ecx, cl);
     if (cl == 0)
-        EXIT_TO(0x18C2494B);                               /* 0x18C23F38 test cl,cl; 0x18C23F3A je */
+        EXIT_TO(BodyBlock::SecondTextureFromFirstSelect);                               /* 0x18C23F38 test cl,cl; 0x18C23F3A je */
 
     /* 0x18C23F40..0x18C23F51: the view row (sar of [esp+38], less [esp+64]) against the row limit */
 L18C23F40:
     ecx = (int32_t)S[0x38 / 4] >> 16;                      /* 0x18C23F40 mov ecx,[esp+38]; 0x18C23F44 sar ecx,16 */
     ecx = (int32_t)((uint32_t)ecx - S[0x64 / 4]);          /* 0x18C23F47 sub ecx,[esp+64] */
     if (ecx > (int32_t)RenderConfig().height)
-        EXIT_TO(0x18C2494B);                               /* 0x18C23F4B cmp ecx,[0x18c38fdc]; 0x18C23F51 jg */
+        EXIT_TO(BodyBlock::SecondTextureFromFirstSelect);                               /* 0x18C23F4B cmp ecx,[0x18c38fdc]; 0x18C23F51 jg */
 
     /* 0x18C23F57..0x18C23F88: the combined flag bits (of [esp+0xC4], [esp+0x8C], [esp+0xCC]) times 22 into 0x18CA11D4 */
     ecx = (int32_t)S[0xC4 / 4];                            /* 0x18C23F57 mov ecx,[esp+c4] */
@@ -172,7 +159,7 @@ L18C23F40:
     eax = ecx;                                             /* 0x18C23FA3 mov eax,ecx */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C23FA5 mov ecx,[0x18c664f4] */
     TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), eax);   /* 0x18C23FAB push eax; 0x18C23FAC call */
-    EXIT_TO(0x18C24603);                                   /* 0x18C23FB1 jmp */
+    EXIT_TO(BodyBlock::FirstTriangleStore);                                   /* 0x18C23FB1 jmp */
 
     /* 0x18C23FB6..0x18C24004: the number of the cells in the 3-set of the tile kind 0x1C/0x1D around this cell */
 L18C23FB6:
@@ -197,7 +184,7 @@ L18C23FB6:
     /* 0x18C24009..0x18C24016: exactly three of the flags are set; the 278C0 call with index 0x1D */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();         /* 0x18C24009 mov ecx,[0x18c664f4] */
     TextureBatch::SelectFirst(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), 0x1D);   /* 0x18C2400F push 0x1d; 0x18C24011 call */
-    EXIT_TO(0x18C24603);                                   /* 0x18C24016 jmp */
+    EXIT_TO(BodyBlock::FirstTriangleStore);                                   /* 0x18C24016 jmp */
 
     /* 0x18C2401B..0x18C2405D: the 0x1C tiles of the row and the column are replaced by 0x1D where the count allows */
 L18C2401B:
@@ -245,8 +232,8 @@ L18C240A9:
     edx = SetLow8(edx, dl);
     S[0x20 / 4] = (uint32_t)ecx;                           /* 0x18C240AF mov [esp+20],ecx */
     if (dl == 0)
-        EXIT_TO(0x18C24203);                               /* 0x18C240B3 test dl,dl; 0x18C240B5 je */
-    EXIT_TO(0x18C24337);                                   /* 0x18C240BB jmp */
+        EXIT_TO(BodyBlock::EmitFirstTriangle);                               /* 0x18C240B3 test dl,dl; 0x18C240B5 je */
+    EXIT_TO(BodyBlock::FirstTriangleSecondCopy);                                   /* 0x18C240BB jmp */
 
     /* 0x18C240C0..0x18C24112: the same tile-table entry with the second cell (ecx, edi) when ecx != edx */
 L18C240C0:
@@ -283,11 +270,11 @@ L18C2416B:
     eax = SetLow8(eax, al);
     /* 0x18C24190 add esp,0x18: the cdecl cleanup */
     if (al != 0)
-        EXIT_TO(0x18C2432D);                               /* 0x18C24193 test al,al; 0x18C24195 jne */
+        EXIT_TO(BodyBlock::FirstTriangleReload);                               /* 0x18C24193 test al,al; 0x18C24195 jne */
     ecx = (int32_t)S[0x40 / 4];                            /* 0x18C2419B mov ecx,[esp+40] */
     edi = (int32_t)S[0x3C / 4];                            /* 0x18C2419F mov edi,[esp+3c] */
     if (ecx != edi)
-        EXIT_TO(0x18C2427F);                               /* 0x18C241A3 cmp ecx,edi; 0x18C241A5 jne */
+        EXIT_TO(BodyBlock::FirstTriangleCheckTile);                               /* 0x18C241A3 cmp ecx,edi; 0x18C241A5 jne */
 
     /* 0x18C241AB..0x18C24202: the last tile-table entry, with esi = [0x18CA11D8]; falls through to 0x18C24203 */
     {
@@ -298,7 +285,7 @@ L18C2416B:
 L18C241F9:
     esi = (int32_t)VertexEnd();         /* 0x18C241F9 mov esi,[0x18ca11d8] (C1 jumps here) */
     S[0x20 / 4] = (uint32_t)ecx;                           /* 0x18C241FF mov [esp+20],ecx */
-    EXIT_TO(0x18C24203);                                   /* 0x18C24203: the next block, in EmitFirstTriangle */
+    EXIT_TO(BodyBlock::EmitFirstTriangle);                                   /* 0x18C24203: the next block, in EmitFirstTriangle */
 
 #undef EXIT_TO
 }

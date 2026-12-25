@@ -45,10 +45,10 @@ namespace engine::gfxengine::delta {
     do {                                                                           \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx;                    \
         st.ebp = ebp; st.edi = edi; st.esi = esi;                                  \
-        return (uint32_t)(target);                                                 \
+        return (target);                                                 \
     } while (0)
 
-uint32_t DeltaBody::SelectSecondTexture(uint32_t addr)
+DeltaBlock DeltaBody::SelectSecondTexture(DeltaBlock addr)
 {
     using namespace landscape;
 
@@ -61,11 +61,11 @@ uint32_t DeltaBody::SelectSecondTexture(uint32_t addr)
 
     /* the entries of the range: the start, and the one jump target of the range that code outside it jumps to */
     switch (addr) {
-    case 0x18C26AAAu: goto L18C26AAA;
-    case 0x18C26AC3u: goto L18C26AC3;
+    case DeltaBlock::SelectSecondTexture: goto L18C26AAA;
+    case DeltaBlock::SecondTextureFromFirstTriangle: goto L18C26AC3;
     default:
         st.result = false;
-        return 0;
+        return DeltaBlock::Done;
     }
 
 L18C26AAA:
@@ -87,7 +87,7 @@ L18C26AC3:
     /* 0x18C26AD6..0x18C26ADD: al = the flag at 0x18CA11F1; a set flag leaves the draw path */
     eax = SetLow8(eax, OddColumn());
     if ((uint8_t)eax != 0)
-        DELTA_C2_EXIT(0x18C27477u);
+        DELTA_C2_EXIT(DeltaBlock::FlushCheck);
 
 L18C26AE3:
     /* 0x18C26AE3..0x18C26AF0: eax = [esp+0x3C] >> 16 (sar); edx = eax - [esp+0x50]; jle when edx <= [0x18C38FDC] */
@@ -100,7 +100,7 @@ L18C26AE3:
     eax = Sub32(eax, edx);
     edx = RenderConfig().height;
     if (eax > edx)
-        DELTA_C2_EXIT(0x18C27477u);
+        DELTA_C2_EXIT(DeltaBlock::FlushCheck);
 
 L18C26B0F:
     /* 0x18C26B0F..0x18C26B1F: al = [esp+0x13] | dl, with dl = [esp+0x11] and then [esp+0x27]; a zero result leaves the draw */
@@ -110,7 +110,7 @@ L18C26B0F:
     edx = SetLow8(edx, B[0x27]);
     eax = SetLow8(eax, (uint8_t)((uint32_t)eax | (uint32_t)edx));
     if ((uint8_t)eax == 0)
-        DELTA_C2_EXIT(0x18C27477u);
+        DELTA_C2_EXIT(DeltaBlock::FlushCheck);
 
     /* 0x18C26B25..0x18C26B5D: eax = ((([esp+0xB0] & 0xFF) | ([esp+0x94] & 0xFF)) | ([esp+0x90] & 0xFF)) * 22;
      * edx = [esp+0x2C]; stored to 0x18CA11D4. The lea sequence: edx = x * 5; eax = x + 2 * edx = x * 11; shl 1 */
@@ -139,7 +139,7 @@ L18C26B0F:
     /* 0x18C26B72..0x18C26B7E: the tile update of index edi on the device at 0x18C664F4 (ret 4 callee, no pop) */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>((uint32_t)ecx)), (uint32_t)edi);
-    DELTA_C2_EXIT(0x18C2717Du);
+    DELTA_C2_EXIT(DeltaBlock::TailLoaded);
 
 L18C26B83:
     /* 0x18C26B83..0x18C26BBD: eax = how many of ecx, edx, edi are 0x1C; [esp+0x14] = that count; then eax = how many are
@@ -162,7 +162,7 @@ L18C26B83:
         goto L18C26BDC;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>((uint32_t)ecx)), 0x1Du);
-    DELTA_C2_EXIT(0x18C27179u);
+    DELTA_C2_EXIT(DeltaBlock::Tail);
 
 L18C26BDC:
     /* 0x18C26BDC..0x18C26BE6: ebx = [esp+0x14]; when ebx <= 0 or eax <= 0 the replacements are skipped */
@@ -211,8 +211,8 @@ L18C26C62:
     edx = SetLow8(edx, landscape::TextureFlagByte());
     S[0x20 / 4] = (uint32_t)ecx;
     if ((uint8_t)edx == 0)
-        DELTA_C2_EXIT(0x18C26DBAu);
-    DELTA_C2_EXIT(0x18C26ED2u);
+        DELTA_C2_EXIT(DeltaBlock::SecondTriangleLoaded);
+    DELTA_C2_EXIT(DeltaBlock::SecondTriangleNewSlotLoaded);
 
 L18C26C79:
     /* 0x18C26C79..0x18C26C7B: ecx == edx (and edi != ecx) selects the second table path */
@@ -257,12 +257,12 @@ L18C26D20:
      * a set flag goes to 0x18C26EC8 */
     eax = SetLow8((int32_t)callRet, landscape::TextureFlagByte());
     if ((uint8_t)eax != 0)
-        DELTA_C2_EXIT(0x18C26EC8u);
+        DELTA_C2_EXIT(DeltaBlock::SecondTriangleNewSlot);
     /* 0x18C26D50..0x18C26D5A: ecx = [esp+0x30], edx = [esp+0x48]; a difference goes to 0x18C26E20 */
     ecx = (int32_t)S[0x30 / 4];
     edx = (int32_t)S[0x48 / 4];
     if (ecx != edx)
-        DELTA_C2_EXIT(0x18C26E20u);
+        DELTA_C2_EXIT(DeltaBlock::SecondTriangleCheckSlot);
 
     /* 0x18C26D60..0x18C26DAA: pair = [ecx + 0x18C33868] * 39 + [[esp+0x2C] + 0x18C33868]; the entry is in the table at
      * 0x18CA0910; the block falls through to the next one at 0x18C26DB0 */
@@ -274,7 +274,7 @@ L18C26D20:
         edx = (int32_t)GAME_VAR(uint8_t, t.address);
     }
     /* 0x18C26DB0: the next block (the start of EmitSecondTriangle) */
-    DELTA_C2_EXIT(0x18C26DB0u);
+    DELTA_C2_EXIT(DeltaBlock::EmitSecondTriangle);
 }
 
 #undef DELTA_C2_EXIT

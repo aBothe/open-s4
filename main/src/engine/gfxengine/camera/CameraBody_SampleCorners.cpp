@@ -25,7 +25,7 @@ namespace engine::gfxengine::camera {
 using namespace engine::gfxengine::landscape;
 
 
-uint32_t CameraBody::SampleCorners(uint32_t addr)
+CameraBlock CameraBody::SampleCorners(CameraBlock addr)
 {
     CameraBodyState &st = state_;
     uint32_t *S = st.S;                                   /* [esp+N] = S[N / 4] */
@@ -38,24 +38,18 @@ uint32_t CameraBody::SampleCorners(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;          \
         st.edi = edi; st.esi = esi; st.cl = cl; st.al = al; st.dl = dl;                \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the entries of this range: the body's entries and the jump targets inside the range */
     switch (addr) {
-    case 0x18C2CC40: goto L18C2CC40;
-    case 0x18C2CD2E: goto L18C2CD2E;
-    case 0x18C2CD5F: goto L18C2CD5F;
-    case 0x18C2CD8D: goto L18C2CD8D;
-    case 0x18C2CDA7: goto L18C2CDA7;
-    case 0x18C2CDAC: goto L18C2CDAC;
-    case 0x18C2CDC1: goto L18C2CDC1;
-    case 0x18C2CDF7: goto L18C2CDF7;
-    case 0x18C2CEEF: goto L18C2CEEF;
+    case CameraBlock::SampleCorners: goto L18C2CC40;
+    case CameraBlock::CornerOutsideMap: goto L18C2CD2E;
+    case CameraBlock::NextCorner: goto L18C2CD8D;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as not drawn */
         st.result = false;
-        return 0;
+        return CameraBlock::Done;
     }
 
 L18C2CC40:
@@ -92,7 +86,7 @@ L18C2CD5F:
     ecx = (int32_t)S[0x84 / 4];
     S[0x48 / 4] = (uint32_t)eax;
     if (eax >= ecx)
-        LEAVE(0x18C2E654);
+        LEAVE(CameraBlock::ColumnTail);
 
     /* 0x18C2CD76..0x18C2CDA0: [esp+0xE0] = [esp+0xD8] + [esp+0xD4]; edi = [esp+0xB8]; the flag at [esp+0x13] is set for 0 <= edi < stride */
     ecx = (int32_t)S[0xD8 / 4];
@@ -167,7 +161,7 @@ L18C2CDF7:
         B[0xA0] = c.flagged;
         edi = static_cast<int32_t>(c.drawnKind);
     }
-    LEAVE(0x18C2CF1E);
+    LEAVE(CameraBlock::SelectFirstTexture);
 
 L18C2CEEF:
     /* 0x18C2CEEF..0x18C2CF16: the corner outside the map */
@@ -180,7 +174,7 @@ L18C2CEEF:
         B[0xA0] = c.flagged;
         edi = static_cast<int32_t>(c.drawnKind);
     }
-    LEAVE(0x18C2CF1E);
+    LEAVE(CameraBlock::SelectFirstTexture);
 
 #undef LEAVE
 }

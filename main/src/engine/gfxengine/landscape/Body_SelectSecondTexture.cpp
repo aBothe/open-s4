@@ -49,10 +49,10 @@ namespace engine::gfxengine::landscape {
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx;                    \
         st.ebp = ebp; st.edi = edi; st.esi = esi;                                  \
         st.cl = (uint8_t)ecx; st.al = (uint8_t)eax; st.dl = (uint8_t)edx;          \
-        return (uint32_t)(target);                                                 \
+        return (target);                                                 \
     } while (0)
 
-uint32_t Body::SelectSecondTexture(uint32_t addr)
+BodyBlock Body::SelectSecondTexture(BodyBlock addr)
 {
     BodyState &st = state_;
     uint32_t *S = st.S;
@@ -62,23 +62,12 @@ uint32_t Body::SelectSecondTexture(uint32_t addr)
 
     /* the entries of the range: the start, and every jump target of the range */
     switch (addr) {
-    case 0x18C2492Bu: goto L18C2492B;
-    case 0x18C24944u: goto L18C24944;
-    case 0x18C2494Bu: goto L18C2494B;
-    case 0x18C24967u: goto L18C24967;
-    case 0x18C24995u: goto L18C24995;
-    case 0x18C249F0u: goto L18C249F0;
-    case 0x18C24A49u: goto L18C24A49;
-    case 0x18C24A63u: goto L18C24A63;
-    case 0x18C24A71u: goto L18C24A71;
-    case 0x18C24A7Fu: goto L18C24A7F;
-    case 0x18C24ACFu: goto L18C24ACF;
-    case 0x18C24AE6u: goto L18C24AE6;
-    case 0x18C24B3Au: goto L18C24B3A;
-    case 0x18C24B91u: goto L18C24B91;
+    case BodyBlock::SelectSecondTexture: goto L18C2492B;
+    case BodyBlock::SecondTextureFromFirstTriangle: goto L18C24944;
+    case BodyBlock::SecondTextureFromFirstSelect: goto L18C2494B;
     default:
         st.result = false;
-        return 0;
+        return BodyBlock::Done;
     }
 
 L18C2492B:
@@ -104,7 +93,7 @@ L18C2494B:
         goto L18C24967;
     ecx = SetLow8(ecx, OddColumn());
     if ((uint8_t)ecx != 0)
-        RANGE_C2_EXIT(0x18C25300u);
+        RANGE_C2_EXIT(BodyBlock::FlushCheck);
 
 L18C24967:
     /* 0x18C24967..0x18C24976: ecx = [esp+0x38] >> 16 (sar), saved to [esp+0x28]; ecx -= [esp+0x64]; jle when ecx <= [0x18C38FDC] */
@@ -118,7 +107,7 @@ L18C24967:
     ecx = (int32_t)S[0x28 / 4];
     ecx = Sub32(ecx, (int32_t)S[0x90 / 4]);
     if (ecx > RenderConfig().height)
-        RANGE_C2_EXIT(0x18C25300u);
+        RANGE_C2_EXIT(BodyBlock::FlushCheck);
 
 L18C24995:
     /* 0x18C24995..0x18C249C1: ecx = ((([esp+0xC8] & 0xFF) | (edx & 0xFF) | ([esp+0xC4] & 0xFF)) * 22); stored to 0x18CA11D4.
@@ -148,7 +137,7 @@ L18C24995:
     eax = ecx;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), (uint32_t)eax);
-    RANGE_C2_EXIT(0x18C24FEEu);
+    RANGE_C2_EXIT(BodyBlock::TailLoaded);
 
 L18C249F0:
     /* 0x18C249F0..0x18C24A0C: edx = (eax == 0x1C) + (edi == 0x1C) + (ecx == 0x1C); saved to [esp+0x14] */
@@ -175,7 +164,7 @@ L18C249F0:
     /* 0x18C24A37..0x18C24A44: the tile update of index 0x1D on the device at 0x18C664F4 */
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();
     TextureBatch::SelectSecond(reinterpret_cast<GfxDevice *>(static_cast<uintptr_t>(ecx)), 0x1Du);
-    RANGE_C2_EXIT(0x18C24FEAu);
+    RANGE_C2_EXIT(BodyBlock::Tail);
 
 L18C24A49:
     /* 0x18C24A49..0x18C24A53: ebx = [esp+0x14]; when ebx <= 0 or edx <= 0 the replacements are skipped */
@@ -257,13 +246,13 @@ L18C24B91:
      * a set flag leaves the draw path */
     eax = SetLow8((int32_t)callRet, TextureFlagByte());
     if ((uint8_t)eax != 0)
-        RANGE_C2_EXIT(0x18C24D39u);
+        RANGE_C2_EXIT(BodyBlock::SecondTriangleNewSlot);
 
     /* 0x18C24BC1..0x18C24BCB: ecx = [esp+0x30] (set by BE80), edx = [esp+0x6C]; a difference leaves the range */
     ecx = (int32_t)S[0x30 / 4];
     edx = (int32_t)S[0x6C / 4];
     if (ecx != edx)
-        RANGE_C2_EXIT(0x18C24C91u);
+        RANGE_C2_EXIT(BodyBlock::SecondTriangleCheckSlot);
 
     /* 0x18C24BD1..0x18C24C1B: the table entry from al = [ecx+0x18C33868] and dl = [[esp+0x3C]+0x18C33868] */
     ebp = (int32_t)((uint32_t)ebp & 0xFFu);
@@ -273,17 +262,17 @@ L18C24B91:
         ecx = (int32_t)t.uv;
     }
     /* 0x18C24C21: the next block (the start of EmitSecondTriangle) */
-    RANGE_C2_EXIT(0x18C24C21u);
+    RANGE_C2_EXIT(BodyBlock::EmitSecondTriangle);
 
 L18C24ACF:
     /* 0x18C24ACF..0x18C24AD9: dl = the flag at 0x18CA11F0; [esp+0x24] = ecx; a clear flag goes to 0x18C24C2B */
     edx = SetLow8(edx, TextureFlagByte());
     S[0x24 / 4] = (uint32_t)ecx;
     if ((uint8_t)edx == 0)
-        RANGE_C2_EXIT(0x18C24C2Bu);
+        RANGE_C2_EXIT(BodyBlock::SecondTriangleLoaded);
 
     /* 0x18C24ADB..0x18C24AE1: a set flag goes to 0x18C24D43 */
-    RANGE_C2_EXIT(0x18C24D43u);
+    RANGE_C2_EXIT(BodyBlock::SecondTriangleNewSlotLoaded);
 }
 
 #undef RANGE_C2_EXIT

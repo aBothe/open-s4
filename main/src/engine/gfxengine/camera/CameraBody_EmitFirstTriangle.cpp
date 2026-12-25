@@ -71,7 +71,7 @@ static inline void RepMovsd8(uint32_t &esi, uint32_t &edi)
 } // namespace
 
 /* the blocks of 0x18C2D362..0x18C2DA8A. Returns the next block's address when a jump leaves the range. */
-uint32_t CameraBody::EmitFirstTriangle(uint32_t addr)
+CameraBlock CameraBody::EmitFirstTriangle(CameraBlock addr)
 {
     CameraBodyState &st = state_;
     uint32_t *S = st.S;                                    /* S[N / 4] is [esp+N] */
@@ -95,19 +95,16 @@ uint32_t CameraBody::EmitFirstTriangle(uint32_t addr)
     } while (0)
 
     switch (addr) {
-    case 0x18C2D362u: goto L18C2D362;
-    case 0x18C2D3DEu: goto L18C2D3DE;
-    case 0x18C2D439u: goto L18C2D439;
-    case 0x18C2D48Cu: goto L18C2D48C;
-    case 0x18C2D496u: goto L18C2D496;
-    case 0x18C2D6F2u: goto L18C2D6F2;
-    case 0x18C2D762u: goto L18C2D762;
-    case 0x18C2D7A2u: goto L18C2D7A2;
+    case CameraBlock::EmitFirstTriangle: goto L18C2D362;
+    case CameraBlock::FirstTriangleCheckTile: goto L18C2D3DE;
+    case CameraBlock::FirstTriangleReload: goto L18C2D48C;
+    case CameraBlock::FirstTriangleSecondCopy: goto L18C2D496;
+    case CameraBlock::FirstTriangleStore: goto L18C2D762;
     default:
         /* not a block head of this range: nothing is run, the draw is reported as not drawn */
         C1_SAVE();
         st.result = false;
-        return 0;
+        return CameraBlock::Done;
     }
 
 L18C2D362:
@@ -138,7 +135,7 @@ L18C2D3DE:
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    C1_LEAVE(0x18C2D358);                                  /* 0x18C2D434 jmp 0x18C2D358: the block before this range */
+    C1_LEAVE(CameraBlock::FirstTextureCursor);                                  /* 0x18C2D434 jmp 0x18C2D358: the block before this range */
 
 L18C2D439:
     /* 0x18C2D439..0x18C2D48C: the same lookup with the table of esi and the second table base */
@@ -147,7 +144,7 @@ L18C2D439:
         eax = (int32_t)t.address;
         ecx = (int32_t)t.uv;
     }
-    C1_LEAVE(0x18C2D358);                                  /* 0x18C2D487 jmp 0x18C2D358 (the other path) */
+    C1_LEAVE(CameraBlock::FirstTextureCursor);                                  /* 0x18C2D487 jmp 0x18C2D358 (the other path) */
 
 L18C2D48C:
     /* 0x18C2D48C..0x18C2D496: esi = [0x18ca11d8]; ecx = the argument at [esp+0x20] */
@@ -279,7 +276,7 @@ L18C2D7A2:
     WrF(U(eax) + 4u, FPop(fp, fn));                        /* fstp [eax+4] */
     eax = (eax & (int32_t)0xFFFFFF00) | UvWrapped(); /* mov al,[0x18ca11f2] */
     if ((eax & 0xff) == 0)
-        C1_LEAVE(0x18C2DA8A);                              /* test al,al; je 0x18C2DA8A (one float is left on the x87 stack) */
+        C1_LEAVE(CameraBlock::SelectSecondTexture);                              /* test al,al; je 0x18C2DA8A (one float is left on the x87 stack) */
 
     /* 0x18C2D884..0x18C2DA88: the second epilogue, the stores of the frame's other rows */
     eax = 0;
@@ -446,7 +443,7 @@ L18C2D7A2:
     eax = (int32_t)S[0x68 / 4];                            /* mov eax,[esp+0x68] */
     esi = (int32_t)(U(esi) + 0x80u);                       /* add esi,0x80 */
     VertexEndSigned() = esi;                   /* mov [0x18ca11d8],esi */
-    C1_LEAVE(0x18C2DAA3);                                  /* 0x18C2DA88 jmp 0x18C2DAA3 */
+    C1_LEAVE(CameraBlock::SecondTextureFromFirstTriangle);                                  /* 0x18C2DA88 jmp 0x18C2DAA3 */
 }
 
 } // namespace engine::gfxengine::camera

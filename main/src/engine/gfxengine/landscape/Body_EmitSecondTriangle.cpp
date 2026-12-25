@@ -65,7 +65,7 @@ typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
 
 } // namespace
 
-uint32_t Body::EmitSecondTriangle(uint32_t addr)
+BodyBlock Body::EmitSecondTriangle(BodyBlock addr)
 {
     BodyState &st = state_;
     /* the registers of the original, as locals (the body's values on entry) */
@@ -90,7 +90,7 @@ uint32_t Body::EmitSecondTriangle(uint32_t addr)
 #define C3_EXIT_TO(target)                                                                         \
     do {                                                                                           \
         C3_SAVE_REGS();                                                                            \
-        return (uint32_t)(target);                                                                 \
+        return (target);                                                                 \
     } while (0)
 #define FPUSH(v) (fp[fpn++] = (v))
 #define FPOP() (fp[--fpn])
@@ -98,32 +98,21 @@ uint32_t Body::EmitSecondTriangle(uint32_t addr)
 
     /* the entry: the dispatcher calls this with the address of a label of the range */
     switch (addr) {
-    case 0x18C24C21u: goto L18C24C21;
-    case 0x18C24C2Bu: goto L18C24C2B;
-    case 0x18C24C91u: goto L18C24C91;
-    case 0x18C24CE8u: goto L18C24CE8;
-    case 0x18C24D39u: goto L18C24D39;
-    case 0x18C24D43u: goto L18C24D43;
-    case 0x18C24F7Au: goto L18C24F7A;
-    case 0x18C24FEAu: goto L18C24FEA;
-    case 0x18C24FEEu: goto L18C24FEE;
-    case 0x18C252EFu: goto L18C252EF;
-    case 0x18C252FAu: goto L18C252FA;
-    case 0x18C25300u: goto L18C25300;
-    case 0x18C2538Fu: goto L18C2538F;
-    case 0x18C253E4u: goto L18C253E4;
-    case 0x18C2549Au: goto L18C2549A;
-    case 0x18C254BFu: goto L18C254BF;
-    case 0x18C254D6u: goto L18C254D6;
-    case 0x18C25552u: goto L18C25552;
-    case 0x18C2557Eu: goto L18C2557E;
-    case 0x18C255A0u: goto L18C255A0;
-    case 0x18C255BBu: goto L18C255BB;
-    case 0x18C255C1u: goto L18C255C1;
+    case BodyBlock::EmitSecondTriangle: goto L18C24C21;
+    case BodyBlock::SecondTriangleLoaded: goto L18C24C2B;
+    case BodyBlock::SecondTriangleCheckSlot: goto L18C24C91;
+    case BodyBlock::SecondTriangleNewSlot: goto L18C24D39;
+    case BodyBlock::SecondTriangleNewSlotLoaded: goto L18C24D43;
+    case BodyBlock::Tail: goto L18C24FEA;
+    case BodyBlock::TailLoaded: goto L18C24FEE;
+    case BodyBlock::FlushCheck: goto L18C25300;
+    case BodyBlock::ColumnTail: goto L18C2549A;
+    case BodyBlock::NextRow: goto L18C254BF;
+    case BodyBlock::Finish: goto L18C254D6;
     default:
         /* not a label of this range: nothing to run; the draw is reported as failed */
         st.result = false;
-        C3_EXIT_TO(0);
+        C3_EXIT_TO(BodyBlock::Done);
     }
 
 /* ---- 0x18C24C21..0x18C24C5E: the first tile test of the row ---- */
@@ -532,7 +521,7 @@ L18C253E4:
     S[0x4C / 4] = (uint32_t)eax;
     S[0xD4 / 4] = (uint32_t)edx;
     if (eax < ecx)                                         /* cmp eax,ecx; jl: signed */
-        C3_EXIT_TO(0x18C23C28u);
+        C3_EXIT_TO(BodyBlock::NextCorner);
 
 /* 0x18C2549A: the column past the limit (entered from A at 0x18C23C0B); the column loop's end */
 L18C2549A:
@@ -552,7 +541,7 @@ L18C254BF:
     ebx = Add32(ebx, 1);                                   /* inc ebx */
     S[0xB8 / 4] = (uint32_t)ebx;
     if (ebx < eax)                                         /* cmp ebx,eax; jl: signed */
-        C3_EXIT_TO(0x18C235D7u);                           /* the body's loop head (not in this range) */
+        C3_EXIT_TO(BodyBlock::DirtyRectTest);                           /* the body's loop head (not in this range) */
     /* falls into L18C254D6 */
 
 /* ---- 0x18C254D6: the final frame steps (flag at [0x18CA11FC] style loop with the surface method) ---- */
@@ -579,7 +568,7 @@ L18C25552:
     /* push 0x18c3a52c; jmp 0x18c23552: the body's common error exit (ReportError, then return false) */
     ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
-    C3_EXIT_TO(0);
+    C3_EXIT_TO(BodyBlock::Done);
 
 /* ---- 0x18C2557E: the trace of the count and the release of the object ---- */
 L18C2557E:
@@ -610,7 +599,7 @@ L18C255BB:
 L18C255C1:
     al = DrawOk();                    /* mov al,[0x18c3a504] */
     st.result = (al != 0);
-    C3_EXIT_TO(0);
+    C3_EXIT_TO(BodyBlock::Done);
 
 #undef C3_SAVE_REGS
 #undef C3_EXIT_TO

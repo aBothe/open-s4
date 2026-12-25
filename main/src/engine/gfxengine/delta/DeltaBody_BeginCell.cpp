@@ -55,7 +55,7 @@ static void SetTileByte(int32_t record, int offset, uint8_t v)
     ((uint8_t *)(uintptr_t)(uint32_t)record)[offset] = v;
 }
 
-uint32_t DeltaBody::BeginCell(uint32_t addr)
+DeltaBlock DeltaBody::BeginCell(DeltaBlock addr)
 {
     DeltaBodyState &st = state_;
     uint32_t *S = st.S;                                 /* [esp+N] = S[N / 4] */
@@ -70,23 +70,23 @@ uint32_t DeltaBody::BeginCell(uint32_t addr)
     do {                                                                                \
         st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp;          \
         st.edi = edi; st.esi = esi;                                                     \
-        return (uint32_t)(target);                                                      \
+        return (target);                                                      \
     } while (0)
 
     /* the entries of this range: only the start is jumped to from outside (Prologue, 0x18C25843) */
     switch (addr) {
-    case 0x18C258C0u: goto L18C258C0;
+    case DeltaBlock::BeginCell: goto L18C258C0;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as not drawn */
         st.result = false;
-        return 0;
+        return DeltaBlock::Done;
     }
 
 L18C258C0:
     /* 0x18C258C0..0x18C258CB: the row limit [0x18C39084] + 2; a row past it leaves the range for 0x18C2764F */
     edx = Add32(DeltaRows::Max(), 2);
     if (ebx > edx)
-        LEAVE(0x18C2764F);
+        LEAVE(DeltaBlock::Finish);
     /* 0x18C258D1..0x18C258D4: bit 0 of the row picks the path */
     if ((ebx & 1) == 0)
         goto L18C258E8;
@@ -412,7 +412,7 @@ L18C25CF2:
     SetTileByte(eax, 3, Lo(ecx));                       /* mov [eax+3],cl */
     esi = (int32_t)landscape::VertexEnd();                         /* mov esi,[0x18ca11d8] */
     edi = (int32_t)S[0x30 / 4];                         /* mov edi,[esp+0x30] */
-    LEAVE(0x18C25D38);
+    LEAVE(DeltaBlock::SelectFirstTexture);
 
 L18C25D07:
     /* 0x18C25D07..0x18C25D2F: the second corner outside the map: 0x18C76B9C / 0x18C76BDC; its flags are 0 */
@@ -426,7 +426,7 @@ L18C25D07:
     B[0x9C] = 0;
 
     /* 0x18C25D38: the next block, SelectFirstTexture */
-    LEAVE(0x18C25D38);
+    LEAVE(DeltaBlock::SelectFirstTexture);
 
 #undef LEAVE
 }

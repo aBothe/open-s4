@@ -92,7 +92,7 @@ using landscape::Sub32;
 using landscape::Shl32;
 using landscape::SetLow8;
 
-uint32_t DeltaBody::EmitSecondTriangle(uint32_t addr)
+DeltaBlock DeltaBody::EmitSecondTriangle(DeltaBlock addr)
 {
     DeltaBodyState &st = state_;
     /* the registers of the original, as locals (the values on entry) */
@@ -118,7 +118,7 @@ uint32_t DeltaBody::EmitSecondTriangle(uint32_t addr)
 #define D3_EXIT_TO(target)                                                                          \
     do {                                                                                            \
         D3_SAVE_REGS();                                                                             \
-        return (uint32_t)(target);                                                                  \
+        return (target);                                                                  \
     } while (0)
 #define FPUSH(v) (fp[fpn++] = (v))
 #define FPOP() (fp[--fpn])
@@ -126,22 +126,22 @@ uint32_t DeltaBody::EmitSecondTriangle(uint32_t addr)
 
     /* the entry: the dispatcher calls this with the address of a label of the range */
     switch (addr) {
-    case 0x18C26DB0u: goto L18C26DB0;
-    case 0x18C26DBAu: goto L18C26DBA;
-    case 0x18C26E20u: goto L18C26E20;
-    case 0x18C26EC8u: goto L18C26EC8;
-    case 0x18C26ED2u: goto L18C26ED2;
-    case 0x18C27179u: goto L18C27179;
-    case 0x18C2717Du: goto L18C2717D;
-    case 0x18C27477u: goto L18C27477;
-    case 0x18C27609u: goto L18C27609;
-    case 0x18C27637u: goto L18C27637;
-    case 0x18C27649u: goto L18C27649;
-    case 0x18C2764Fu: goto L18C2764F;
+    case DeltaBlock::EmitSecondTriangle: goto L18C26DB0;
+    case DeltaBlock::SecondTriangleLoaded: goto L18C26DBA;
+    case DeltaBlock::SecondTriangleCheckSlot: goto L18C26E20;
+    case DeltaBlock::SecondTriangleNewSlot: goto L18C26EC8;
+    case DeltaBlock::SecondTriangleNewSlotLoaded: goto L18C26ED2;
+    case DeltaBlock::Tail: goto L18C27179;
+    case DeltaBlock::TailLoaded: goto L18C2717D;
+    case DeltaBlock::FlushCheck: goto L18C27477;
+    case DeltaBlock::ColumnTail: goto L18C27609;
+    case DeltaBlock::NextRow: goto L18C27637;
+    case DeltaBlock::EndOfRows: goto L18C27649;
+    case DeltaBlock::Finish: goto L18C2764F;
     default:
         /* not an entry of this range: nothing to run; the draw is reported as failed */
         st.result = false;
-        D3_EXIT_TO(0);
+        D3_EXIT_TO(DeltaBlock::Done);
     }
 
 /* ---- 0x18C26DB0: the entry of the second triangle (the fall-through of SelectSecondTexture) ---- */
@@ -714,7 +714,7 @@ L18C2755B:
     S[0x70 / 4] = (uint32_t)ebx;                                /* mov [esp+0x70],ebx */
     S[0x88 / 4] = (uint32_t)ecx;                                /* mov [esp+0x88],ecx */
     S[0x98 / 4] = (uint32_t)ebp;                                /* mov [esp+0x98],ebp */
-    if (ecx < edx) D3_EXIT_TO(0x18C25D52u);                     /* cmp ecx,edx; jl (signed) */
+    if (ecx < edx) D3_EXIT_TO(DeltaBlock::FirstTextureRowCheck);                     /* cmp ecx,edx; jl (signed) */
 
 /* 0x18C27609: entered from SelectFirstTexture-side flow (jge 0x18c25d4c) with the registers set */
 L18C27609:
@@ -732,7 +732,7 @@ L18C27609:
 L18C27637:
     ebx = Add32(ebx, 1);                                        /* inc ebx */
     S[0x80 / 4] = (uint32_t)ebx;                                /* mov [esp+0x80],ebx */
-    if (ebx < ebp) D3_EXIT_TO(0x18C25838u);                     /* cmp ebx,ebp; jl (signed) */
+    if (ebx < ebp) D3_EXIT_TO(DeltaBlock::RowLoop);                     /* cmp ebx,ebp; jl (signed) */
     goto L18C2764F;                                             /* jmp 0x18c2764f */
 
 /* ---- 0x18C27649: entered from the prologue (jge 0x18c25821) with esi not yet loaded ---- */
@@ -789,7 +789,7 @@ L18C276CB:
     /* push 0x18c3a52c; jmp 0x18c257d4: ReportError(eax, string) and return false from the draw */
     gfxengine::ReportError((uint32_t)eax, "UnlockLandscapeSurfaceForSoftwareRendering");
     st.result = false;
-    D3_EXIT_TO(0);
+    D3_EXIT_TO(DeltaBlock::Done);
 
 /* 0x18C276F7: the trace of the lock count and the release of the scene object */
 L18C276F7:
@@ -815,7 +815,7 @@ L18C27734:
 /* 0x18C2773A: the result of the draw is the draw flag (the epilogue's al) */
 L18C2773A:
     st.result = (landscape::DrawOk() != 0);                     /* mov al,[0x18c3a504]; the epilogue returns al */
-    D3_EXIT_TO(0);
+    D3_EXIT_TO(DeltaBlock::Done);
 
 #undef D3_SAVE_REGS
 #undef D3_EXIT_TO

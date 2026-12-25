@@ -106,7 +106,7 @@ inline uint32_t AddViewOriginPair(FpuStack &fpu, uint32_t eax)
 } // namespace
 
 /* the blocks of 0x18C263A4..0x18C26AAA. Returns the address of the next block when a jump leaves the range. */
-uint32_t DeltaBody::EmitFirstTriangle(uint32_t addr)
+DeltaBlock DeltaBody::EmitFirstTriangle(DeltaBlock addr)
 {
     DeltaBodyState &st = state_;
     uint32_t *S = st.S;                                    /* S[N / 4] is [esp+N] */
@@ -129,16 +129,16 @@ uint32_t DeltaBody::EmitFirstTriangle(uint32_t addr)
     } while (0)
 
     switch (addr) {
-    case 0x18C263A4u: goto L18C263A4;
-    case 0x18C26420u: goto L18C26420;
-    case 0x18C264CAu: goto L18C264CA;
-    case 0x18C264D4u: goto L18C264D4;
-    case 0x18C267A1u: goto L18C267A1;
+    case DeltaBlock::EmitFirstTriangle: goto L18C263A4;
+    case DeltaBlock::FirstTriangleCheckTile: goto L18C26420;
+    case DeltaBlock::FirstTriangleReload: goto L18C264CA;
+    case DeltaBlock::FirstTriangleSecondCopy: goto L18C264D4;
+    case DeltaBlock::FirstTriangleStore: goto L18C267A1;
     default:
         /* not a block head of this range: nothing is run, the draw is reported as not drawn */
         C1_SAVE();
         st.result = false;
-        return 0;
+        return DeltaBlock::Done;
     }
 
 L18C263A4:
@@ -187,14 +187,14 @@ L18C26420:
     te = landscape::TextureEntry::Find(ecx, edi, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x30));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
-    C1_LEAVE(0x18C2639A);                                  /* jmp 0x18c2639a */
+    C1_LEAVE(DeltaBlock::FirstTextureCursor);                                  /* jmp 0x18c2639a */
 
 L18C26477:
     /* 0x18C26477..0x18C264C5: the texture entry of the pair (esi, ecx) with the table at 0x18ca0928 */
     te = landscape::TextureEntry::Find(esi, ecx, ebp, (GFX_ADDR(S4R_vertexTemplates) + 0x60));
     eax = (int32_t)te.address;
     ecx = (int32_t)te.uv;
-    C1_LEAVE(0x18C2639A);                                  /* jmp 0x18c2639a */
+    C1_LEAVE(DeltaBlock::FirstTextureCursor);                                  /* jmp 0x18c2639a */
 
 L18C264CA:
     /* 0x18C264CA..0x18C264D3: entry from the jne of SelectFirstTexture */
@@ -478,7 +478,7 @@ L18C267A1:
     /* 0x18C26AA0..: the wrap flag of the texture u (al = UvWrapped) */
     eax = landscape::SetLow8(eax, landscape::UvWrapped());         /* mov al,[0x18ca11f2] */
     if ((eax & 0xff) == 0)
-        C1_LEAVE(0x18C26AAA);                              /* test al,al; je 0x18c26aaa (one float is left on the x87 stack) */
+        C1_LEAVE(DeltaBlock::SelectSecondTexture);                              /* test al,al; je 0x18c26aaa (one float is left on the x87 stack) */
 
     /* 0x18C268B6..0x18C26AA8: the second epilogue, the stores of the frame's other rows (a wrapped u) */
     eax = 0;
@@ -648,7 +648,7 @@ L18C267A1:
     esi = landscape::Add32(esi, 0x80);                     /* add esi,0x80 */
     landscape::VertexEnd() = (uint32_t)esi;                /* mov [0x18ca11d8],esi */
     /* jmp 0x18c26ac3 */
-    C1_LEAVE(0x18C26AC3);
+    C1_LEAVE(DeltaBlock::SecondTextureFromFirstTriangle);
 }
 
 } // namespace engine::gfxengine::delta

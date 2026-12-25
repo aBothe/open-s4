@@ -32,7 +32,7 @@ namespace engine::gfxengine::landscape {
 typedef uint32_t(CC_STDCALL *BeginSceneFn)(void *self);
 
 /* leaves the body at addr: the registers and flags go back into the state; the dispatcher runs the block at addr */
-static uint32_t SaveNext(BodyState &st, uint32_t addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
+static BodyBlock SaveNext(BodyState &st, BodyBlock addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
                          int32_t ebp, int32_t edi, int32_t esi, uint8_t cl, uint8_t al, uint8_t dl)
 {
     st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp; st.edi = edi; st.esi = esi;
@@ -41,17 +41,17 @@ static uint32_t SaveNext(BodyState &st, uint32_t addr, int32_t eax, int32_t ebx,
 }
 
 /* the draw returns result: the dispatcher stops at 0 */
-static uint32_t Finish(BodyState &st, bool result)
+static BodyBlock Finish(BodyState &st, bool result)
 {
     st.result = result;
-    return 0;
+    return BodyBlock::Done;
 }
 
 #define HANDOFF(addr) SaveNext(st, (addr), eax, ebx, ecx, edx, ebp, edi, esi, cl, al, dl)
 
 /* one run of the body from entry (0x18C23568, 0x18C23620, 0x18C23590, 0x18C235D7), returns the next block's address
  * (0 when the draw has returned, with st.result). The stack and the registers are in st. */
-uint32_t Body::BeginColumn(uint32_t entry)
+BodyBlock Body::BeginColumn(BodyBlock entry)
 {
     BodyState &st = state_;
     uint32_t *S = st.S;
@@ -60,15 +60,15 @@ uint32_t Body::BeginColumn(uint32_t entry)
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx, ebp = st.ebp, edi = st.edi, esi = st.esi;
     uint8_t cl = st.cl, al = st.al, dl = st.dl;
 
-    if (entry == 0x18C23568u || entry == 0x18C23620u)
+    if (entry == BodyBlock::Start || entry == BodyBlock::StartDirect3D)
         edi = (int32_t)S[0x38 / 4];   /* 0x18C234EA: the y offset of the frame seeds the loop of a new draw */
-    if (entry == 0x18C235D7u)
+    if (entry == BodyBlock::DirtyRectTest)
         goto L18C235D7;
-    if (entry == 0x18C23590u)
+    if (entry == BodyBlock::ColumnSetup)
         goto L18C23590;
-    if (entry == 0x18C23620u)
+    if (entry == BodyBlock::StartDirect3D)
         goto L18C23620;
-    if (entry == 0x18C23765u)
+    if (entry == BodyBlock::ColumnFlag)
         goto L18C23765;
 
     /* 0x18C23568..0x18C2358D: the grid setter gets (mode, clip width + 1, clip height + 1, flags) */
@@ -115,14 +115,14 @@ L18C23590:
     S[0x78 / 4] = (uint32_t)edx;
     S[0xB8 / 4] = (uint32_t)ebx;
     if (ebx >= eax)
-        return HANDOFF(0x18C254D6); /* 0x18C235D1 jge: the column is past the last one */
+        return HANDOFF(BodyBlock::Finish); /* 0x18C235D1 jge: the column is past the last one */
 
 L18C235D7:
     /* 0x18C235D7..0x18C235E3: the first dirty-rectangle test; edi is the loop's running y offset (it is not reloaded here) */
     eax = (int32_t)S[0x54 / 4];
     B[0x13] = 1;                                           /* 0x18C235DB */
     if (eax == -1)
-        return HANDOFF(0x18C23765);                 /* 0x18C235E3 je */
+        return HANDOFF(BodyBlock::ColumnFlag);                 /* 0x18C235E3 je */
 
     /* 0x18C235E9..0x18C23610: the second test, only when the flag at [esp+0x2F] is set */
     if (B[0x2F] == 0)
@@ -136,7 +136,7 @@ L18C235D7:
         goto L18C2368C;
     edi = edi + (int32_t)S[0xA0 / 4];
     S[0x38 / 4] = (uint32_t)edi;
-    return HANDOFF(0x18C254BF);                     /* 0x18C2361B jmp: the row epilogue (EmitSecondTriangle) */
+    return HANDOFF(BodyBlock::NextRow);                     /* 0x18C2361B jmp: the row epilogue (EmitSecondTriangle) */
 
 L18C2368C:
     /* 0x18C2368C..0x18C236EF: the rows of the clip, the column limit and the first table lookup of ebx */
@@ -153,9 +153,9 @@ L18C2368C:
     if (edx != -1)
         goto L18C236E7;
     if (ebx < 0)
-        return HANDOFF(0x18C254D6);                 /* 0x18C236B5 jl */
+        return HANDOFF(BodyBlock::Finish);                 /* 0x18C236B5 jl */
     if (ebx >= (int32_t)LayerMapSize())
-        return HANDOFF(0x18C254D6);                 /* 0x18C236C1 jge */
+        return HANDOFF(BodyBlock::Finish);                 /* 0x18C236C1 jge */
     {
         /* 0x18C236C7..0x18C236E1: edx = ebx + ((table byte * 0x66666667) >> 32) / 2, rounded to zero */
         int64_t p = (int64_t)0x66666667 * (int64_t)RowMaxHeights::Table()[ebx];
@@ -169,7 +169,7 @@ L18C2368C:
 
 L18C236E7:
     if (ebx > edx)
-        return HANDOFF(0x18C254D6);                 /* 0x18C236E9 jg */
+        return HANDOFF(BodyBlock::Finish);                 /* 0x18C236E9 jg */
 
 L18C236EF:
     eax = (int32_t)S[0x58 / 4];
@@ -398,10 +398,10 @@ L18C23AA1:
     edi = edi + eax;
     S[0x70 / 4] = (uint32_t)edi;
     if (B[0x13] == 0)
-        return HANDOFF(0x18C23BC9);                 /* 0x18C23AD5 je */
+        return HANDOFF(BodyBlock::CornerOutsideMap);                 /* 0x18C23AD5 je */
 
     /* 0x18C23ADB: the path with the flag at [esp+0x1B] starts the SampleCorners blocks */
-    return HANDOFF(0x18C23ADB);
+    return HANDOFF(BodyBlock::SampleCorners);
 }
 
 } // namespace engine::gfxengine::landscape

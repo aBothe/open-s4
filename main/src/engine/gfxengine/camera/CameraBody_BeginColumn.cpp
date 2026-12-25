@@ -36,7 +36,7 @@ using namespace engine::gfxengine::landscape;
 typedef uint32_t(CC_STDCALL *BeginSceneFn)(void *self);
 
 /* leaves the body at addr: the registers and flags go back into the state; the dispatcher runs the block at addr */
-static uint32_t SaveNext(CameraBodyState &st, uint32_t addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
+static CameraBlock SaveNext(CameraBodyState &st, CameraBlock addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
                          int32_t ebp, int32_t edi, int32_t esi, uint8_t cl, uint8_t al, uint8_t dl)
 {
     st.eax = eax; st.ebx = ebx; st.ecx = ecx; st.edx = edx; st.ebp = ebp; st.edi = edi; st.esi = esi;
@@ -45,17 +45,17 @@ static uint32_t SaveNext(CameraBodyState &st, uint32_t addr, int32_t eax, int32_
 }
 
 /* the draw returns result: the dispatcher stops at 0 */
-static uint32_t Finish(CameraBodyState &st, bool result)
+static CameraBlock Finish(CameraBodyState &st, bool result)
 {
     st.result = result;
-    return 0;
+    return CameraBlock::Done;
 }
 
 #define HANDOFF(addr) SaveNext(st, (addr), eax, ebx, ecx, edx, ebp, edi, esi, cl, al, dl)
 
 /* one run of the body from entry (0x18C2C6A6, 0x18C2C77C, 0x18C2C6EF, 0x18C2C72B, 0x18C2C8D9), returns the next block's
  * address (0 when the draw has returned, with st.result). The stack and the registers are in st. */
-uint32_t CameraBody::BeginColumn(uint32_t entry)
+CameraBlock CameraBody::BeginColumn(CameraBlock entry)
 {
     CameraBodyState &st = state_;
     uint32_t *S = st.S;
@@ -65,13 +65,13 @@ uint32_t CameraBody::BeginColumn(uint32_t entry)
     int32_t eax = st.eax, ebx = st.ebx, ecx = st.ecx, edx = st.edx, ebp = st.ebp, edi = st.edi, esi = st.esi;
     uint8_t cl = st.cl, al = st.al, dl = st.dl;
 
-    if (entry == 0x18C2C72Bu)
+    if (entry == CameraBlock::DirtyRectTest)
         goto L18C2C72B;
-    if (entry == 0x18C2C6EFu)
+    if (entry == CameraBlock::ColumnSetup)
         goto L18C2C6EF;
-    if (entry == 0x18C2C77Cu)
+    if (entry == CameraBlock::StartDirect3D)
         goto L18C2C77C;
-    if (entry == 0x18C2C8D9u)
+    if (entry == CameraBlock::ColumnFlag)
         goto L18C2C8D9;
 
     /* 0x18C2C6A6..0x18C2C6DF: the grid setter gets (mode, camera width + 1, camera height + 1, flags); mode is
@@ -130,7 +130,7 @@ L18C2C6EF:
     S[0xD8 / 4] = (uint32_t)ebp;
     S[0xB8 / 4] = (uint32_t)ebx;
     if (ebx >= eax)
-        return HANDOFF(0x18C2E690); /* 0x18C2C721 jge: the column is past the last one */
+        return HANDOFF(CameraBlock::Finish); /* 0x18C2C721 jge: the column is past the last one */
 
     /* 0x18C2C727: the running y offset of the column starts at [esp+0x38] */
     edi = (int32_t)S[0x38 / 4];
@@ -141,7 +141,7 @@ L18C2C72B:
     ecx = (int32_t)S[0x50 / 4];
     B[0x13] = 1;                                                            /* 0x18C2C733 */
     if (ecx == -1)
-        return HANDOFF(0x18C2C8D9);                                         /* 0x18C2C73B je */
+        return HANDOFF(CameraBlock::ColumnFlag);                                         /* 0x18C2C73B je */
 
     /* 0x18C2C741..0x18C2C772: the second test, only when the flag at [esp+0x2F] is set */
     cl = B[0x2F];
@@ -156,7 +156,7 @@ L18C2C72B:
         goto L18C2C7E6;                                                     /* 0x18C2C765 jge */
     edi = edi + (int32_t)S[0x98 / 4];
     S[0x38 / 4] = (uint32_t)edi;
-    return HANDOFF(0x18C2E679);                                             /* 0x18C2C772 jmp: the row epilogue */
+    return HANDOFF(CameraBlock::NextRow);                                             /* 0x18C2C772 jmp: the row epilogue */
 
 L18C2C7E6:
     /* 0x18C2C7E6..0x18C2C7F2: the rows of the clip, the column limit and the first table lookup of ebx */
@@ -173,9 +173,9 @@ L18C2C7E6:
     if (ecx != -1)
         goto L18C2C84D;                                                     /* 0x18C2C810 jne */
     if (ebx < 0)
-        return HANDOFF(0x18C2E690);                                         /* 0x18C2C814 jl */
+        return HANDOFF(CameraBlock::Finish);                                         /* 0x18C2C814 jl */
     if (ebx >= LayerMapSize())
-        return HANDOFF(0x18C2E690);                                         /* 0x18C2C820 jge */
+        return HANDOFF(CameraBlock::Finish);                                         /* 0x18C2C820 jge */
     {
         /* 0x18C2C826..0x18C2C844: edx = ebx + ((table byte * 0x66666667) >> 32) / 2, rounded to zero */
         int64_t p = (int64_t)0x66666667 * (int64_t)CameraViewState::RowMaxHeight(ebx);
@@ -190,7 +190,7 @@ L18C2C7E6:
 L18C2C84D:
     /* 0x18C2C84D..0x18C2C84F: the column is past the limit in [esp+0x8C] */
     if (ebx > ecx)
-        return HANDOFF(0x18C2E690);                                         /* 0x18C2C84F jg */
+        return HANDOFF(CameraBlock::Finish);                                         /* 0x18C2C84F jg */
 
 L18C2C855:
     /* 0x18C2C855..0x18C2C86B: the row test with [esp+0x54] and the column limit; falls to 0x18C2C86B when it does not
@@ -422,10 +422,10 @@ L18C2CC06:
     edi = edi + eax;
     S[0x6C / 4] = (uint32_t)edi;
     if (B[0x13] == 0)
-        return HANDOFF(0x18C2CD2E);                 /* 0x18C2CC3A je */
+        return HANDOFF(CameraBlock::CornerOutsideMap);                 /* 0x18C2CC3A je */
 
     /* 0x18C2CC40: the path with the flag at [esp+0x1B] starts the SampleCorners blocks */
-    return HANDOFF(0x18C2CC40);
+    return HANDOFF(CameraBlock::SampleCorners);
 }
 
 } // namespace engine::gfxengine::camera

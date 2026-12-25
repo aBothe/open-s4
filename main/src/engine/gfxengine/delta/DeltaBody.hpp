@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_DELTA_DELTABODY_HPP
 #define S4R_ENGINE_GFXENGINE_DELTA_DELTABODY_HPP
 
+#include "engine/gfxengine/delta/DeltaBlock.hpp"
 #include "engine/gfxengine/delta/DeltaBodyState.hpp"
 
 namespace engine::gfxengine::delta {
@@ -17,12 +18,12 @@ public:
     static bool __cdecl Draw(uint32_t arg1, uint32_t arg2);
 
 private:
-    uint32_t Prologue(uint32_t addr);   /* [0x18C25610, 0x18C258C0) */
-    uint32_t BeginCell(uint32_t addr);   /* [0x18C258C0, 0x18C25D38) */
-    uint32_t SelectFirstTexture(uint32_t addr);   /* [0x18C25D38, 0x18C263A4) */
-    uint32_t EmitFirstTriangle(uint32_t addr);   /* [0x18C263A4, 0x18C26AAA) */
-    uint32_t SelectSecondTexture(uint32_t addr);   /* [0x18C26AAA, 0x18C26DB0) */
-    uint32_t EmitSecondTriangle(uint32_t addr);   /* [0x18C26DB0, 0x18C2774A) */
+    DeltaBlock Prologue(DeltaBlock addr);   /* [0x18C25610, 0x18C258C0) */
+    DeltaBlock BeginCell(DeltaBlock addr);   /* [0x18C258C0, 0x18C25D38) */
+    DeltaBlock SelectFirstTexture(DeltaBlock addr);   /* [0x18C25D38, 0x18C263A4) */
+    DeltaBlock EmitFirstTriangle(DeltaBlock addr);   /* [0x18C263A4, 0x18C26AAA) */
+    DeltaBlock SelectSecondTexture(DeltaBlock addr);   /* [0x18C26AAA, 0x18C26DB0) */
+    DeltaBlock EmitSecondTriangle(DeltaBlock addr);   /* [0x18C26DB0, 0x18C2774A) */
 
     DeltaBodyState state_{};
 };
