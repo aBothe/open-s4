@@ -33,10 +33,10 @@ struct ObjectDrawSlot0Globals {
     static int32_t &SurfacePitch() { return GAME_VAR(int32_t, 0x18C76720); }
     static uint8_t *&SurfaceLow() { return GAME_VAR(uint8_t *, 0x18C76724); }
     static uint8_t *&SurfaceHigh() { return GAME_VAR(uint8_t *, 0x18C7672C); }
-    static int32_t &RowBytes() { return GAME_VAR(int32_t, 0x18C76304); }
+    static int32_t &RowBytes() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
 
     /* the per-pixel step of the horizontal accumulator: 0x18C76318 holds a pointer to the int32 (the value is *ptr) */
-    static int32_t &PixelStep() { return *GAME_VAR(int32_t *, 0x18C76318); }
+    static int32_t &PixelStep() { return *GAME_VAR(int32_t *, (GFX_ADDR(S4R_drawState) + 0x14)); }
 
     /* the table of record pointers, indexed by the flag byte of the info block (0x18C7631C, one pointer per index) */
     static uint16_t *&Record(uint32_t index) { return GAME_VAR(uint16_t *, 0x18C7631C + index * 4); }
@@ -44,8 +44,8 @@ struct ObjectDrawSlot0Globals {
     /* the three queues the draw appends to: list A (12-byte records at 0x18C75460, count 0x18C74234), list B (20-byte
      * records at 0x18C75B20, count 0x18C7630C), list C (20-byte records at 0x18C73A4C, count 0x18C76308) */
     static uint32_t &ListACount() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)); }
-    static uint32_t &ListBCount() { return GAME_VAR(uint32_t, 0x18C7630C); }
-    static uint32_t &ListCCount() { return GAME_VAR(uint32_t, 0x18C76308); }
+    static uint32_t &ListBCount() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x8)); }
+    static uint32_t &ListCCount() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x4)); }
     static int32_t *ListARecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListA) + index * 12u)); }
     static int32_t *ListBRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListB) + index * 20u)); }
     static int32_t *ListCRecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(GFX_ADDR(S4R_objectListC) + index * 20u)); }

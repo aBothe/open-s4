@@ -33,5 +33,6 @@ uint32_t S4R_objectListA[0x12F];
 uint32_t S4R_shadeOut[0x80];
 uint32_t S4R_resourceBits[0x1];
 uint32_t S4R_objectListB[0x1F9];
+uint32_t S4R_drawState[0x6];
 
 } /* extern "C" */

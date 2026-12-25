@@ -25,7 +25,7 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C331B8: the factor a half-size draw multiplies the zoom with (float constant) */
     static const float &ZoomHalf() { return constants::kHalf; }
     /* 0x18C76318 points to the horizontal step (16.16) of the draws: a half-size draw halves it */
-    static int32_t &StepValue() { return GAME_VAR(int32_t, GAME_VAR(uint32_t, 0x18C76318)); }
+    static int32_t &StepValue() { return GAME_VAR(int32_t, GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14))); }
     /* 0x18C76738 points to a table of dwords; the header indices select the width and height in it */
     static int32_t TableAt(uint32_t index) { return GAME_VAR(int32_t, GAME_VAR(uint32_t, 0x18C76738) + index * 4); }
     /* 0x18C76724: the lowest byte address of the surface row window (the surface's first byte) */
@@ -37,7 +37,7 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C76720: the byte pitch of the surface rows */
     static int32_t &SurfacePitch() { return GAME_VAR(int32_t, 0x18C76720); }
     /* 0x18C76304: the width in bytes of the clip window of one row (used by the clipped draws only) */
-    static int32_t &SurfaceClipWidth() { return GAME_VAR(int32_t, 0x18C76304); }
+    static int32_t &SurfaceClipWidth() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
     /* 0x18C3A030: the start value of the horizontal phase accumulator (16.16) */
     static int32_t &Phase0() { return reinterpret_cast<int32_t &>(S4R_renderMask); }
     /* 0x18C76758: the pixel table (256 16-bit pixels) of the second draw; the draw is skipped while it is NULL */

@@ -38,14 +38,14 @@ inline uint8_t &ResourceLocked() { return GAME_VAR(uint8_t, 0x18C76770); }  /* t
 inline uint8_t &ObjectLocked() { return GAME_VAR(uint8_t, 0x18C76771); }    /* the render surface is locked for RenderObject */
 inline uint32_t &ResourcePitch() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_drawScratch)); }
 inline uint32_t &ResourceBits() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_resourceBits)); }
-inline uint32_t &ObjectPitch() { return GAME_VAR(uint32_t, 0x18C76310); }
+inline uint32_t &ObjectPitch() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0xC)); }
 inline uint32_t &ObjectBits() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_objectCounts)); }
 
 /* the draw origin of the current view, as the object draw reads it (guesses) */
 inline uint32_t &DrawPitch() { return GAME_VAR(uint32_t, 0x18C76720); }
 inline uint32_t &DrawBits() { return GAME_VAR(uint32_t, 0x18C76724); }       /* 0x18C76728 is the same value */
 inline uint32_t &DrawBitsCopy() { return GAME_VAR(uint32_t, 0x18C76728); }
-inline int32_t &DrawRowOffset() { return GAME_VAR(int32_t, 0x18C76304); }  /* 2 * 0x18C38FD8 */
+inline int32_t &DrawRowOffset() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }  /* 2 * 0x18C38FD8 */
 inline uint32_t &DrawOrigin() { return GAME_VAR(uint32_t, 0x18C7672C); }
 
 /* 0x18C76318 points to the view width / 24 of the current view */

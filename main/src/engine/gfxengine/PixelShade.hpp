@@ -26,7 +26,7 @@ public:
     static uint32_t &Target565() { return GAME_VAR(uint32_t, 0x18C76730); }
     static uint32_t &Factor565() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_factor565)); }
     static uint32_t &Source555() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawScratch) + 0x18)); }
-    static uint32_t &Target555() { return GAME_VAR(uint32_t, 0x18C76314); }
+    static uint32_t &Target555() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x10)); }
     static uint32_t &Factor555() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x8)); }
 };
 

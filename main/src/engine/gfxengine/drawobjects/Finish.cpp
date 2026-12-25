@@ -171,7 +171,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             }
             GAME_VAR(uint32_t, 0x18C76728) = f.deviceWidth;
             GAME_VAR(uint32_t, 0x18C76724) = f.deviceWidth;
-            GAME_VAR(uint32_t, 0x18C76304) = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
+            GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
             GAME_VAR(uint32_t, 0x18C76720) = f.deviceHeight;
         }
 

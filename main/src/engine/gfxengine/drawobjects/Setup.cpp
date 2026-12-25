@@ -102,8 +102,8 @@ Status Pieces::Setup(Frame &f)
     f.topCount = 0;
     f.listCount = 0;
     GAME_VAR(int32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)) = 0;
-    GAME_VAR(int32_t, 0x18C7630C) = 0;
-    GAME_VAR(int32_t, 0x18C76308) = 0;
+    GAME_VAR(int32_t, (GFX_ADDR(S4R_drawState) + 0x8)) = 0;
+    GAME_VAR(int32_t, (GFX_ADDR(S4R_drawState) + 0x4)) = 0;
     f.mark = 0;
 
     /* the early exits: a missing callback or array ends DrawObjects with success (no trace) */
@@ -181,7 +181,7 @@ Status Pieces::Setup(Frame &f)
         GAME_VAR(uint32_t, 0x18C76728) = surfacePointer;
         GAME_VAR(uint32_t, 0x18C76724) = surfacePointer;
         const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
-        GAME_VAR(uint32_t, 0x18C76304) = doubleRows;
+        GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = doubleRows;
         const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14))) - 1u;
         GAME_VAR(uint32_t, 0x18C7672C) = lastColumn * height + doubleRows + surfacePointer;
     }

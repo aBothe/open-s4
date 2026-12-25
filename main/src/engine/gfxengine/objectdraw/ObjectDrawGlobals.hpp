@@ -33,7 +33,7 @@ struct ObjectDrawGlobals {
     /* 0x18C76738: pointer to the table of sizes that the header words index */
     static int32_t *&Sizes() { return GAME_VAR(int32_t *, 0x18C76738); }
     /* 0x18C76318: pointer to the 16.16 step (source columns to output pixels) */
-    static int32_t *&Step() { return GAME_VAR(int32_t *, 0x18C76318); }
+    static int32_t *&Step() { return GAME_VAR(int32_t *, (GFX_ADDR(S4R_drawState) + 0x14)); }
     /* 0x18C3A030: the fraction the accumulator starts a row with */
     static int32_t &FracStart() { return reinterpret_cast<int32_t &>(S4R_renderMask); }
     /* 0x18C76720: bytes per surface row */
@@ -45,7 +45,7 @@ struct ObjectDrawGlobals {
     /* 0x18C7672C: first byte behind the visible surface */
     static int32_t &SurfaceMax() { return GAME_VAR(int32_t, 0x18C7672C); }
     /* 0x18C76304: bytes of one visible row, from its first byte */
-    static int32_t &RowBytes() { return GAME_VAR(int32_t, 0x18C76304); }
+    static int32_t &RowBytes() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
     /* 0x18C76758: the unscaled source row of slot 5 (also read by the second draw of slot 1) */
     static uint16_t *&RawSourceRow() { return GAME_VAR(uint16_t *, 0x18C76758); }
     /* 0x18C7631C[index]: pointer to a second stream record (slot 5 indexes it by info) */

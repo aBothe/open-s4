@@ -33,7 +33,7 @@ public:
     static uint32_t &CameraHeightScaleBits() { return reinterpret_cast<uint32_t &>(CameraViewState::CameraWidthFloat()); }
 
     /* 0x18C76318: points to "view width / 24" of the current view (0x18C3A028 main, 0x18C3A02C camera) */
-    static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, 0x18C76318); }
+    static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14)); }
 
     /* 0x18C76738: a table pointer (0x18C74C5C main, 0x18C7423C camera); what the tables hold is not known */
     static uint32_t &Table76738() { return GAME_VAR(uint32_t, 0x18C76738); }

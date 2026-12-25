@@ -40,6 +40,7 @@ extern uint32_t S4R_objectListA[0x12F];   /* 0x18C75460: 12 byte records */
 extern uint32_t S4R_shadeOut[0x80];   /* 0x18C7591C: the shaded palette */
 extern uint32_t S4R_resourceBits[0x1];   /* 0x18C75B1C: the resource surface bits */
 extern uint32_t S4R_objectListB[0x1F9];   /* 0x18C75B20: 20 byte records */
+extern uint32_t S4R_drawState[0x6];   /* 0x18C76304: row bytes, list counts, pitch, a shade target and the step pointer */
 
 } /* extern "C" */
 
