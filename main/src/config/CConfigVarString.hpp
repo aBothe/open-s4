@@ -22,11 +22,22 @@ public:
     CConfigVarString *DeletingDestructor(uint32_t flags);
 
     msvc6::MsvcString m_text; /* +8: the std::string, released by the destructor */
+
+    /* 0x5997F0 (virtual slot 2 of 0x604E5C; thiscall, one stack argument: out; ret 4; returns out): out = a copy of the text */
+    msvc6::MsvcString *Value(msvc6::MsvcString *out);
+    /* 0x5999E0 (virtual slot 5; thiscall, one stack argument: the source; ret 4): the text = *src */
+    void SetString(const msvc6::MsvcString *src);
+    /* 0x599930 (virtual slot 6; thiscall, one stack argument: the text; ret 4): the text = text (a C string) */
+    void SetText(const char *text);
 };
 }
 
 /* hook thunks of the members above */
 void CC_THISCALL S4R_CConfigVarString_DestructBody(config::CConfigVarString *self);
 config::CConfigVarString *CC_THISCALL S4R_CConfigVarString_DeletingDestructor(config::CConfigVarString *self, uint32_t flags);
+/* hook thunks of Value (0x5997F0), SetString (0x5999E0) and SetText (0x599930) (CConfigVarStringText.cpp) */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigVarString_Value(config::CConfigVarString *self, msvc6::MsvcString *out);
+void CC_THISCALL S4R_CConfigVarString_SetString(config::CConfigVarString *self, const msvc6::MsvcString *src);
+void CC_THISCALL S4R_CConfigVarString_SetText(config::CConfigVarString *self, const char *text);
 
 #endif

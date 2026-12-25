@@ -35,7 +35,9 @@
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/CCastleRole.hpp"
+#include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/roles/buildings/CBigTempleRole.hpp"
+#include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "game/statistics/StatisticKindBlock.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -1386,7 +1388,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 10: // 0x190; 41D640 returns the object
         obj = NewRoleObject424AF0(0x190);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x0041D640u);
+        return reinterpret_cast<uintptr_t>(reinterpret_cast<game::roles::buildings::CBarrackRole *>(obj)->ConstructDefault());
     case 11: // 0x1BC; 439D00 returns the object
         obj = NewRoleObject424AF0(0x1BC);
         if (obj == nullptr) return 0;
@@ -1425,7 +1427,7 @@ uint32_t CC_CDECL S4R_CreateBuildingRole424AF0(int32_t index, uint32_t group, ui
     case 17: // 0x1B4; 42E7D0 returns the object
         obj = NewRoleObject424AF0(0x1B4);
         if (obj == nullptr) return 0;
-        return CtorReturn424AF0(obj, 0x0042E7D0u);
+        return reinterpret_cast<uintptr_t>(S4R_CDarkTempleRole_Construct(reinterpret_cast<game::roles::buildings::CDarkTempleRole *>(obj)));
     case 18: // 0x17C, vtable 5C498C
         obj = Case424AF0(0x17C, 0x00428D10u, 0x005C498Cu, 18, obj);
         return obj == nullptr ? 0u : reinterpret_cast<uintptr_t>(obj);

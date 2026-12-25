@@ -62,6 +62,7 @@ private:
     static void ManyEvents(bool add);
     void Init();                                             /* 0x47d7f0 (ret 0): the Lua state, the CScriptManager, the
                                                                 command functions, the table Vars and the library tables */
+public:
     void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
     bool SetBuffer(const void *data, unsigned size);         /* 0x47d9a0 (ret 8): copies the text and runs it (public for the hook thunk) */
@@ -103,6 +104,9 @@ void CC_THISCALL S4R_CGameScriptManager_Load(game::script::CGameScriptManager *s
 void CC_THISCALL S4R_CGameScriptManager_LoadScript(game::script::CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
 void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s);
 void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s);
+void CC_THISCALL S4R_CGameScriptManager_Release(game::script::CGameScriptManager *self); /* 0x47D940 */
+void CC_THISCALL S4R_CGameScriptManager_GetVars(game::script::CGameScriptManager *self, double *out, int n); /* 0x47E8F0 */
+void CC_THISCALL S4R_CGameScriptManager_SetVars(game::script::CGameScriptManager *self, const double *in, int n); /* 0x47E980 */
 void CC_THISCALL S4R_CGameScriptManager_ClearHandlers(game::script::CGameScriptManager *self); /* 0x47D910 */
 void CC_THISCALL S4R_CGameScriptManager_RunBuffer(game::script::CGameScriptManager *self);     /* 0x47DA20 */
 void CC_THISCALL S4R_CGameScriptManager_RegisterFunctions(game::script::CGameScriptManager *self); /* 0x47DA40 */

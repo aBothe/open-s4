@@ -172,6 +172,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(io::archive::CLibraryArchive *se
 void CC_THISCALL S4R_CLibraryArchive_Finish(io::archive::CLibraryArchive *self);
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(io::archive::CLibraryArchive *self, const char *name, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(io::archive::CLibraryArchive *self, int32_t index);
+void CC_THISCALL S4R_CLibraryArchive_MoveSlotToNewest(io::archive::CLibraryArchive *self, io::archive::SArchiveSlot *slot); /* 0x59DEC0 */
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(io::archive::CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(io::archive::CLibraryArchive *self, uint32_t key);
 int CC_THISCALL S4R_CLibraryArchive_ReadEntry(io::archive::CLibraryArchive *self, uint32_t key, void *dst, uint32_t checksum, uint32_t rawRead);

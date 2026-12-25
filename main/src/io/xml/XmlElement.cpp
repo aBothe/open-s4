@@ -20,9 +20,7 @@ constexpr uintptr_t kXmlElementVtable = 0x00604D94u;
 constexpr uintptr_t kDefaultOwnerListAddr = 0x00A32A60u;
 /* the result of a failed search of FindAttribute: the address of a global of the original, returned as it is */
 constexpr uintptr_t kNotFoundSentinelAddr = 0x00A32B30u;
-/* the base constructor (COwnedObjectList, thiscall, owner and source; ret 8) and destructor body (thiscall; ret 0) */
-constexpr uintptr_t kBaseConstructorAddr = 0x0058F6E0u;
-constexpr uintptr_t kBaseDestructorAddr = 0x0058F740u;
+
 
 /* the attribute protocol (see COwnedObjectList): slot 0 is the deleting destructor, called with flag 1 */
 constexpr unsigned kAttributeSlotDelete = 0;
@@ -31,8 +29,6 @@ constexpr uint32_t kDeleteFlag = 1u;
 constexpr uintptr_t kAttributeNameOffset = 4;
 
 typedef void(CC_THISCALL *AttributeDeleteFn)(void *, uint32_t);
-typedef void(CC_THISCALL *BaseConstructFn)(void *, game::COwnedObjectList *, const msvc6::MsvcString *);
-typedef void(CC_THISCALL *BaseDestructFn)(void *);
 } // namespace
 
 /* 0x591900 (slot 3): kind == 1. The original returns al; the other path returns the false of 0x58F100. */
@@ -59,7 +55,7 @@ XmlElement *XmlElement::ConstructDefault(const msvc6::MsvcString *source)
  * original address (it is still original); the flag and the attributes are written after it, the vtable last. */
 XmlElement *XmlElement::Construct(game::COwnedObjectList *owner, const msvc6::MsvcString *source)
 {
-    reinterpret_cast<BaseConstructFn>(kBaseConstructorAddr)(this, owner, source);
+    COwnedObjectList::Construct(owner, source);
     flag2C = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(source) & 0xFFu);
     attributeBegin = nullptr;
     attributeEnd = nullptr;
@@ -85,7 +81,7 @@ void XmlElement::DestroyChildren()
     attributeBegin = nullptr;
     attributeEnd = nullptr;
     attributeCapEnd = nullptr;
-    reinterpret_cast<BaseDestructFn>(kBaseDestructorAddr)(this);
+    COwnedObjectList::DestroyBody();
 }
 
 /* 0x5919B0 (thiscall, one stack argument: the name; ret 4): each attribute, from the first to the end (the end is read again on

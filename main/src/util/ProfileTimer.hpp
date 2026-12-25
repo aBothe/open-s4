@@ -23,6 +23,10 @@ public:
     /* 0x59AF10 (thiscall, no argument; plain ret): the counter is written into end; endTick = GetTickCount(). */
     void Stop();
 
+    /* 0x59AF30 (thiscall, no argument; plain ret; x87 in the original): the elapsed time in milliseconds, returned as a double.
+     * The counter difference is used unless it disagrees with the tick difference by 1000 ms or more. Display only. */
+    double ElapsedMs() const;
+
     /* 0x59AF90 (thiscall, two stack arguments: first, then second; ret 8; x87 code, not rebuilt, so it is called by address):
      * returns the text of the elapsed time (eax). The original is called with (0, 3) by both profile functions. */
     const char *Report(uint32_t first, uint32_t second);

@@ -48,6 +48,10 @@ public:
        runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
     CDarkTempleRole *ConstructForLoad(msvc6::IStream &stream);
 
+    /* 0x42E7D0 (thiscall, no arguments; ret 0; returns this): the constructor of a new dark temple (the base 0x428D10, the vptr 0x5C540C,
+       the mode byte 0 and the vector pointers, then the one-time index and entry tables; CDarkTempleRole_Construct.cpp) */
+    CDarkTempleRole *Construct();
+
     /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
        then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0 (ints), the count of the int vector at +0x1A8
        (unsigned; 0 when the vector is null) and each of its ints. */
@@ -205,5 +209,6 @@ uint32_t CC_STDCALL S4R_CDarkTempleRole_NotifyOwnerSettlers(game::simulation::Ob
 int32_t CC_THISCALL S4R_CDarkTempleRole_CountVisit(game::roles::buildings::CDarkTempleRole *self, game::simulation::ObjectBase *building, uint32_t settlerId); /* 0x42E610 (ret 8) */
 uint32_t CC_THISCALL S4R_CDarkTempleRole_PlaceSettler(game::roles::buildings::CDarkTempleRole *self, uint32_t player, uint32_t kind, uint32_t flag); /* 0x42EE30 (ret 0xC) */
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ConstructForLoad(game::roles::buildings::CDarkTempleRole *self, void *stream); /* 0x42E9A0 (ret 4) */
+game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_Construct(game::roles::buildings::CDarkTempleRole *self); /* 0x42E7D0 (ret 0) */
 
 #endif

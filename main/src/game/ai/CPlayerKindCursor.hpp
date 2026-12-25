@@ -58,5 +58,6 @@ uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextSettler(game::ai::CPlayerKindCurs
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextWordHead(game::ai::CPlayerKindCursor *self); /* 0x50BFA0 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_NextBuilding(game::ai::CPlayerKindCursor *self); /* 0x50C270 (thiscall, ret 0) */
 uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekCounted(game::ai::CPlayerKindCursor *self); /* 0x50C1A0 (thiscall, ret 0) */
+uint32_t CC_THISCALL S4R_CPlayerKindCursor_SeekFound(game::ai::CPlayerKindCursor *self); /* 0x50C1D0 (thiscall, ret 0) */
 
 #endif

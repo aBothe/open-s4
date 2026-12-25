@@ -696,6 +696,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
     self->InsertFile(dir, name, rec, id, flags);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
+void CC_THISCALL S4R_CLibraryArchive_MoveSlotToNewest(CLibraryArchive *self, SArchiveSlot *slot) { self->MoveSlotToNewest(slot); }
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key) { return self->SizeKey(key); }

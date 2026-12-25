@@ -83,6 +83,10 @@ public:
 
     /* 0x41D740 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
+    /* 0x41D640 (thiscall, no arguments; ret 0; returns this): the default constructor (the base 0x428D10, the vptr 0x5C439C, mode 2,
+       an empty id vector, flag180 = the high byte of this). Defined in CBarrackRole_ConstructDefault.cpp */
+    CBarrackRole *ConstructDefault();
+
     CBarrackRole *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x41D920 (thiscall, one argument: the object; ret 4): virtual slot 7, the footprint record of the object: the record
@@ -182,6 +186,7 @@ void CC_THISCALL S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRol
 int CC_THISCALL S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self);
 void CC_THISCALL S4R_CBarrackRole_Dump(game::roles::buildings::CBarrackRole *self, void *stream);
 game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructForLoad(game::roles::buildings::CBarrackRole *self, void *stream); /* 0x41D740 (ret 4) */
+game::roles::buildings::CBarrackRole *CC_THISCALL S4R_CBarrackRole_ConstructDefault(game::roles::buildings::CBarrackRole *self); /* 0x41D640 (ret 0; returns this) */
 void CC_THISCALL S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj);
 void CC_THISCALL S4R_CBarrackRole_StepAndDraw(game::roles::buildings::CBarrackRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record); /* 0x41E030 */
 void CC_THISCALL S4R_CBarrackRole_Slot3(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj); /* 0x41DB60 */

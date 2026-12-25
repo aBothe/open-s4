@@ -50,5 +50,7 @@ private:
 void CC_THISCALL S4R_AlertSlots_Add(game::AlertSlots *self, int x, int y);
 /* hook entry of AlertSlots::Slot::Fill (0x487F30): thiscall on the slot, three stack arguments (ret 0xC) */
 bool CC_THISCALL S4R_AlertSlots_SlotFill(game::AlertSlots::Slot *self, int tick, int x, int y);
+/* hook entry of 0x487F00 (AlertSlots::NearActive): thiscall on the slot, two stack arguments x and y (ret 8) */
+bool CC_THISCALL S4R_AlertSlots_NearActive(const game::AlertSlots::Slot *self, int x, int y);
 
 #endif

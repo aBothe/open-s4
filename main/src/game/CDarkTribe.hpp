@@ -110,5 +110,7 @@ uint32_t CC_THISCALL S4R_CDarkTribe_DarkLandRing(CDarkTribe *self, uint32_t x, u
 uint32_t CC_THISCALL S4R_CDarkTribe_SetDarkLandCell(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag, uint32_t extra); /* 0x0048F500 (ret 0x10) */
 void CC_THISCALL S4R_CDarkTribe_SpreadDarkLand(CDarkTribe *self, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F770 (ret 0xC) */
 void CC_THISCALL S4R_CDarkTribe_SetDarkLandFromDeco(CDarkTribe *self, uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x0048F670 (ret 0x10) */
+int32_t CC_STDCALL S4R_CDarkTribe_FirstObjectOfKind32Or33(uint32_t id); /* 0x0048EE00 (stdcall, ret 4) */
+bool CC_STDCALL S4R_CDarkTribe_BuildingWithBit25OfPlayer(uint32_t player, game::simulation::ObjectBase **building, uint32_t *value); /* 0x0048EE70 (stdcall, ret 0xC) */
 
 #endif

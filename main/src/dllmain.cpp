@@ -571,6 +571,18 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "util/SyncRingsDump.hpp"
+#include "game/script/ScriptPointEvent.hpp"
+#include "util/RegistryEntry.hpp"
+#include "game/states/campaigns/CreateGui_4BDF40.hpp"
+#include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
+#include "game/CellWordTable.hpp"
+#include "game/CountedHandle.hpp"
+#include "io/xml/AttDefaultList.hpp"
+#include "io/xml/XmlNamedNode.hpp"
+#include "io/xml/XmlNodeScalarDtors.hpp"
+#include "util/ProfileTimerReport.hpp"
+#include "config/ConfigMapKey.hpp"
 #include "game/states/InGameDialogProcs.hpp"
 #include "game/states/Dialog1EControls.hpp"
 #include "game/CellMapSetup.hpp"
@@ -694,6 +706,14 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "game/SettlerFrameCheck.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "config/CConfigVarString.hpp"
+#include "game/roles/buildings/CTradingBuildingRole_SendSideBarInfo.hpp"
+#include "game/roles/buildings/CTradingBuildingRole_FillSideBarRecord0D.hpp"
+#include "game/info/SideBarRecordFill436E20.hpp"
+#include "game/info/SideBarRecordFill436FF0.hpp"
+#include "game/NoOp4423E0.hpp"
+#include "game/simulation/ObjectIds.hpp"
+#include "io/stream/StrStreamBufScalarDelete.hpp"
+#include "io/stream/CIStrStreamScalarDelete.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
@@ -7284,6 +7304,54 @@ static const hooks::Hook kHooks[] = {
     {0x00467F00, {0xC7, 0x01, 0x98, 0xA6, 0x5C}, (void *)S4R_CTransportShip_DtorBody, "game::simulation::CTransportShip::DtorBody (0x467F00; thiscall; no arguments; ret 0)"},
     {0x00468EC0, {0x33, 0xC0, 0x88, 0x81, 0xBD}, (void *)S4R_CTransportShip_ArmCargoDrain, "game::simulation::CTransportShip::ArmCargoDrain (0x468EC0; thiscall; no arguments; ret 0; eax 0)"},
     {0x004686F0, {0x33, 0xC0, 0x81, 0xC1, 0xC0}, (void *)S4R_CTransportShip_FreeSlotCapacity, "game::simulation::CTransportShip::FreeSlotCapacity (0x4686F0; thiscall; no arguments; ret 0)"},
+    {0x0041D640, {0x51, 0x56, 0x8B, 0xF1, 0xE8}, (void *)S4R_CBarrackRole_ConstructDefault, "CBarrackRole::ConstructDefault (0x41D640)"},
+    {0x00452850, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CEntityTask_CopyThis, "game::tasks::CEntityTask copy into this (0x452850; thiscall; ret 4)"},
+    {0x0046F3B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FlyingEntityOfId_46F3B0, "game::FlyingEntityOfId twin (0x46F3B0; stdcall; ret 4)"},
+    {0x00455160, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_StrStreamBufScalarDelete_455160, "strstreambuf-derived scalar deleting dtor (0x455160; thiscall; ret 4)"},
+    {0x0043D720, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::roles::buildings::S4R_CTradingBuildingRole_SendSideBarInfo, "CTradingBuildingRole::SendSideBarInfo (0x43D720; thiscall; ret 8)"},
+    {0x00455180, {0x56, 0x8D, 0x71, 0xA8, 0x57}, (void *)S4R_CIStrStreamScalarDelete_455180, "CIStrStream scalar deleting dtor via the ios base (0x455180; thiscall; ret 4)"},
+    {0x0045F860, {0x6A, 0xFF, 0x68, 0x64, 0x3C}, (void *)S4R_CCart_ConstructCreated, "game::simulation::CCart::ConstructCreated (0x45F860; thiscall; ret 0x1C)"},
+    {0x0042E7D0, {0x6A, 0xFF, 0x68, 0x16, 0x29}, (void *)S4R_CDarkTempleRole_Construct, "game::roles::buildings::CDarkTempleRole::Construct (0x42E7D0; thiscall; ret 0)"},
+    {0x00436E20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SideBarRecordFill_436E20, "SideBarRecordFill (0x436E20; thiscall; self in ecx; record and flag on the stack; ret 8)"},
+    {0x0043D5E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CTradingBuildingRole_FillSideBarRecord0D, "CTradingBuildingRole::FillSideBarRecord0D (0x43D5E0; thiscall; record; flag; ret 8)"},
+    {0x00436FF0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SideBarRecordFill_436FF0, "SideBarRecordFill (0x436FF0; thiscall; self in ecx; record and flag on the stack; ret 8)"},
+    {0x004423E0, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_NoOp_4423E0, "NoOp (0x4423E0; stdcall; two arguments; ret 8)"},
+    {0x00487F00, {0x8B, 0x41, 0x08, 0x8B, 0x54}, (void *)S4R_AlertSlots_NearActive, "game::AlertSlots::NearActive (0x487F00; thiscall; ret 8)"},
+    {0x0048EE00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CDarkTribe_FirstObjectOfKind32Or33, "CDarkTribe first object of kind 0x32 or 0x33 (0x48EE00; stdcall; ret 4)"},
+    {0x0048EE70, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CDarkTribe_BuildingWithBit25OfPlayer, "CDarkTribe building of the player with bit 0x02000000 (0x48EE70; stdcall; ret 0xC)"},
+    {0x0047D940, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CGameScriptManager_Release, "game::script::CGameScriptManager::Release (0x47D940; thiscall; ret 0)"},
+    {0x0047E8F0, {0x83, 0xEC, 0x10, 0xA1, 0x20}, (void *)S4R_CGameScriptManager_GetVars, "game::script::CGameScriptManager::GetVars (0x47E8F0; thiscall; ret 8)"},
+    {0x0047E980, {0x55, 0x8B, 0xEC, 0x83, 0xE4}, (void *)S4R_CGameScriptManager_SetVars, "game::script::CGameScriptManager::SetVars (0x47E980; thiscall; ret 8)"},
+    {0x00481860, {0x8B, 0x0D, 0x88, 0xD5, 0x65}, (void *)S4R_SyncRingsDump_481860, "util::SyncRingsDump both sync rings at level 1 (0x481860; cdecl; ret 0)"},
+    {0x00481BE0, {0x83, 0xEC, 0x20, 0xA1, 0xA0}, (void *)game::script::ScriptPointEvent_481BE0, "game::script::ScriptPointEvent 0x481BE0 (Lua command; cdecl; ret 0)"},
+    {0x00495E60, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)S4R_RegistryEntry_Ctor_495E60, "util::RegistryEntry ctor (0x495E60; thiscall; ret 4)"},
+    {0x004BDF40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)::game::states::campaigns::S4R_CreateGui_4BDF40, "game::states::campaigns::S4R_CreateGui_4BDF40 (0x4BDF40; stdcall; ret 4; GUI set-up with dialog 10)"},
+    {0x0049E830, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_ByteFill, "util::FillBytes (0x49E830; stdcall; ret 0xC)"},
+    {0x004B7850, {0x83, 0xEC, 0x2C, 0x8B, 0x44}, (void *)S4R_PriestSpellEvent_4B7850, "PriestSpellEvent 0x4B7850 (cdecl; three arguments; plain ret)"},
+    {0x00508E00, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_LookupCellWord, "game::LookupCellWord (0x508E00; guessed name)"},
+    {0x00589AC0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CountedHandle_Release, "game::CountedHandle::Release (0x589AC0)"},
+    {0x0050C1D0, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CPlayerKindCursor_SeekFound, "game::ai::CPlayerKindCursor::SeekFound (0x50C1D0)"},
+    {0x0058F6E0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_COwnedObjectList_Construct, "COwnedObjectList::Construct (0x58F6E0; thiscall; two arguments; ret 8; returns this)"},
+    {0x0058F740, {0x6A, 0xFF, 0x68, 0x33, 0xF9}, (void *)S4R_COwnedObjectList_DestroyBody, "COwnedObjectList::DestroyBody (0x58F740; thiscall; ret 0; no unwind frame)"},
+    {0x00590490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_AttDefaultList_Construct, "io::xml::AttDefaultList::Construct (0x590490; thiscall; two arguments; ret 8; returns this)"},
+    {0x005904B0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)io::xml::S4R_AttDefaultList_ScalarDeletingDtor, "io::xml::AttDefaultList scalar deleting dtor (0x5904B0; thiscall; ret 4)"},
+    {0x005904D0, {0x51, 0x8B, 0x01, 0x56, 0x8B}, (void *)io::xml::S4R_AttDefaultList_ForwardSlot2, "io::xml::AttDefaultList::ForwardSlot2 (0x5904D0; vtable 0x604D30 slot 1; thiscall; ret 4)"},
+    {0x00590740, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)io::xml::S4R_XmlNamedNode_Construct, "io::xml::XmlNamedNode::Construct (0x590740; thiscall; two arguments; ret 8; returns this)"},
+    {0x00590760, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)io::xml::S4R_XmlNamedNode_ScalarDeletingDtor, "io::xml::XmlNamedNode scalar deleting dtor (0x590760; thiscall; ret 4)"},
+    {0x00591560, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)io::xml::S4R_XmlElement_ScalarDeletingDtor, "io::xml::XmlElement scalar deleting dtor (0x591560; thiscall; ret 4)"},
+    {0x00590890, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590890, "unnamed XmlNode subclass scalar deleting dtor (guess owner; 0x590890; thiscall; ret 4)"},
+    {0x00590BC0, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590BC0, "unnamed XmlNode subclass scalar deleting dtor (guess owner; 0x590BC0; thiscall; ret 4)"},
+    {0x00590DB0, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)S4R_XmlNodeSub_ScalarDeletingDtor_590DB0, "unnamed scalar deleting dtor calling 0x590BE0 (guess owner; 0x590DB0; thiscall; ret 4)"},
+    {0x0058F860, {0x53, 0x8B, 0xD9, 0x56, 0x8B}, (void *)S4R_COwnedObjectList_PushResultsTo, "COwnedObjectList::PushResultsTo (0x58F860; thiscall; ret 4; guessed name)"},
+    {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},
+    {0x0059AF30, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_ProfileTimer_ElapsedMs, "util::ProfileTimer::ElapsedMs (0x59AF30; x87 result in st0)"},
+    {0x0059AF90, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_ProfileTimer_Report, "util::ProfileTimer::Report (0x59AF90)"},
+    {0x0059B0D0, {0x8B, 0x81, 0xA0, 0x00, 0x00}, (void *)S4R_PerfTimer_AverageLapMs, "util::PerfTimer::AverageLapMs (0x59B0D0; x87 result in st0)"},
+    {0x0059DEC0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)io::archive::S4R_CLibraryArchive_MoveSlotToNewest, "CLibraryArchive::MoveSlotToNewest (0x59DEC0)"},
+    {0x005997F0, {0x51, 0x8A, 0x41, 0x08, 0x53}, (void *)S4R_CConfigVarString_Value, "config::CConfigVarString::Value (slot 2 of 0x604E5C; 0x5997F0)"},
+    {0x005999E0, {0xA1, 0x58, 0x15, 0x5C, 0x00}, (void *)S4R_CConfigVarString_SetString, "config::CConfigVarString::SetString (slot 5 of 0x604E5C; 0x5999E0)"},
+    {0x00599930, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CConfigVarString_SetText, "config::CConfigVarString::SetText (slot 6 of 0x604E5C; 0x599930)"},
+    {0x0059AE70, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_ConfigMapKey_Destruct, "config map key destructor (guess; 0x59AE70; flags bit 0 deletes)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

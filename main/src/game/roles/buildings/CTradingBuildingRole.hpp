@@ -48,6 +48,9 @@ class ObjectBase;
 namespace tasks {
 struct CEntityEvent;
 }
+namespace info {
+class CInfoRecord;
+}
 }
 
 namespace game {
@@ -124,6 +127,17 @@ public:
     /* 0x4421B0 (thiscall, two arguments: the index and the mask; ret 8; not virtual): 1 when table1D6[index] (signed byte) and the mask
        have a common bit, else 0. The listing's neg, sbb, neg gives the 0/1 result. */
     int32_t TestTable1D6(int32_t index, int32_t mask);
+
+    /* 0x43D720 (thiscall, two stack arguments: the info record and the flag; ret 8; void; the sub-object forward 0x426930 reaches it):
+       the record gets 0x0E as its kind dword (+4), the 43 bytes from +8 are table1AB[i] where TestTable1D6(i, 2) holds (else 0). The event
+       is 0x25E when the flag is nonzero, else 0x25F, with the record as its lParam. (CTradingBuildingRole_SendSideBarInfo.cpp) */
+    void SendSideBarInfo(game::info::CInfoRecord *info, uint8_t flag);
+
+    /* 0x43D5E0 (thiscall, two stack arguments: the info record and the flag; ret 8; void): the record gets 0x0D as its kind dword (+4);
+       the owner (the object of ownerId) must be a building and list2AC must be set; the record's bytes +8, +0xC and +0x10 are cleared, then
+       +8+i (i = 1..the player count) get 4B16B0 (the owner's player, i), and +0x11+i (i = 0..42) get 4B17C0 (the owner's player, the owner, i);
+       the event 0x25E (flag nonzero) or 0x25F, with the record as its lParam, is sent when the event engine exists (CTradingBuildingRole_FillSideBarRecord0D.cpp). */
+    void FillSideBarRecord0D(game::info::CInfoRecord *info, uint8_t flag);
 
     /* 0x442190 (thiscall, two arguments: the index and the mask; ret 8; not virtual): table1D6[index] loses the bits of the mask
        (the low byte of the mask). eax is the index at the ret, so it is returned. The name is a guess. */

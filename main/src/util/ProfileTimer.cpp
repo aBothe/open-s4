@@ -35,11 +35,5 @@ void ProfileTimer::Stop()
     endTick = engine::winapi::kernel32::GetTickCount();
 }
 
-/* 0x59AF90 (thiscall, two stack arguments; ret 8): the original's report, called by its address; eax is the text */
-const char *ProfileTimer::Report(uint32_t first, uint32_t second)
-{
-    using ReportFn = const char *(CC_THISCALL *)(ProfileTimer *, uint32_t, uint32_t);
-    return reinterpret_cast<ReportFn>(static_cast<uintptr_t>(0x0059AF90u))(this, first, second);
-}
 
 } /* namespace util */

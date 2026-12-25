@@ -389,6 +389,13 @@ game::script::CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(game::
 }
 void CC_THISCALL S4R_CGameScriptManager_Start(game::script::CGameScriptManager *self) { self->Start(); }
 void CC_THISCALL S4R_CGameScriptManager_Load(game::script::CGameScriptManager *self, const void *data, unsigned size) { self->Load(data, size); }
+
+/* hook entry: 0x0047D940 (thiscall; ret 0): the registry, the Lua state, the text and the load state are freed or cleared */
+void CC_THISCALL S4R_CGameScriptManager_Release(game::script::CGameScriptManager *self)
+{
+    self->Release();
+    S4R_NO_TAIL_JUMP();
+}
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags)
 {
     self->game::script::CGameScriptManager::~CGameScriptManager();

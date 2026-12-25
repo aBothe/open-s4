@@ -32,7 +32,7 @@ namespace game {
    through its original address, so its unwind frame still runs there. */
 COwnedObjectList *COwnedObjectList::DeletingDestructor(uint32_t flags)
 {
-    ((void(CC_THISCALL *)(COwnedObjectList *))0x0058F740)(this);
+    DestroyBody();
     if ((flags & kDeleteFlag) != 0) {
         msvc6::OperatorDelete(this);
     }

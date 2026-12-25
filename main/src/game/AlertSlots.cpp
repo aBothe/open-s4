@@ -83,6 +83,15 @@ void CC_THISCALL S4R_AlertSlots_Add(game::AlertSlots *self, int x, int y)
     S4R_NO_TAIL_JUMP();
 }
 
+/* hook entry: 0x487F00 (AlertSlots::NearActive; thiscall on the slot, two stack arguments x and y; ret 8). The method is
+   private, so the thunk makes the same test itself: the hex distance of the differences is at most RANGE. */
+bool CC_THISCALL S4R_AlertSlots_NearActive(const game::AlertSlots::Slot *self, int x, int y)
+{
+    const bool isNear = game::map::HexDistance(x - self->x, y - self->y) <= game::AlertSlots::RANGE;
+    S4R_NO_TAIL_JUMP();
+    return isNear;
+}
+
 /* hook entry: 0x487F30 (see AlertSlots::Slot::Fill) */
 bool CC_THISCALL S4R_AlertSlots_SlotFill(game::AlertSlots::Slot *self, int tick, int x, int y)
 {

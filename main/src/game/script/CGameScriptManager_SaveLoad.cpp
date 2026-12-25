@@ -195,6 +195,20 @@ void CGameScriptManager::SaveChunk(void *s)
 void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s) { self->LoadChunk(s); }
 void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s) { self->SaveChunk(s); }
 
+/* hook entry: 0x0047E8F0 (thiscall, two stack arguments out and n; ret 8) */
+void CC_THISCALL S4R_CGameScriptManager_GetVars(game::script::CGameScriptManager *self, double *out, int n)
+{
+    self->GetVars(out, n);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x0047E980 (thiscall, two stack arguments in and n; ret 8) */
+void CC_THISCALL S4R_CGameScriptManager_SetVars(game::script::CGameScriptManager *self, const double *in, int n)
+{
+    self->SetVars(in, n);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* the thunks of SScriptHandlers::Load (0x47D6C0) and Save (0x47D700): thiscall, the stream as the argument, ret 4 */
 void CC_THISCALL S4R_SScriptHandlers_Load(game::script::SScriptHandlers *self, void *s)
 {

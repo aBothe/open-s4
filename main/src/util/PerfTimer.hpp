@@ -35,6 +35,9 @@ public:
      * ring[count & 15]; count is incremented. Returns the new count (eax). mark is not moved. */
     uint32_t AddSinceMark();
 
+    /* 0x59B0D0 (thiscall, no argument; plain ret; x87 in the original): the mean lap in milliseconds (0.0 when no lap was taken). */
+    double AverageLapMs() const;
+
     uint64_t start;
     uint64_t total;
     uint64_t mark;
@@ -57,5 +60,6 @@ int32_t CC_THISCALL S4R_PerfTimer_Reset(util::PerfTimer *self); /* 0x59B050 */
 int32_t CC_THISCALL S4R_PerfTimer_Mark(util::PerfTimer *self); /* 0x59B070 */
 uint32_t CC_THISCALL S4R_PerfTimer_AddSinceMark(util::PerfTimer *self); /* 0x59B080 */
 void CC_CDECL S4R_PerfTimer_SetupFrequency(); /* 0x59AEC0 */
+double CC_THISCALL S4R_PerfTimer_AverageLapMs(util::PerfTimer *self); /* 0x59B0D0 (x87: st0) */
 
 #endif

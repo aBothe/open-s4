@@ -75,6 +75,22 @@ static bool BuildingWithBit25OfPlayer(uint32_t player, ObjectBase **building, ui
     return false;
 }
 
+/* hook entry: 0x0048EE00 (stdcall, one argument: the id; ret 4) */
+int32_t CC_STDCALL S4R_CDarkTribe_FirstObjectOfKind32Or33(uint32_t id)
+{
+    const int32_t r = FirstObjectOfKind32Or33(id);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* hook entry: 0x0048EE70 (stdcall, the player and two out pointers; ret 0xC) */
+bool CC_STDCALL S4R_CDarkTribe_BuildingWithBit25OfPlayer(uint32_t player, game::simulation::ObjectBase **building, uint32_t *value)
+{
+    const bool found = BuildingWithBit25OfPlayer(player, building, value);
+    S4R_NO_TAIL_JUMP();
+    return found;
+}
+
 /* the cell of a building: CBuilding::CellOfPoint4C (0x420290, the point at +0x4C) */
 static uint32_t CellOfBuilding(const ObjectBase *obj)
 {

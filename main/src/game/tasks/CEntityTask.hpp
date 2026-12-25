@@ -85,6 +85,8 @@ static_assert(sizeof(CEntityTask) == 0x18, "CEntityTask is 0x18 bytes");
 /* 0x413E30 (cdecl, the destination and the source of a CEntityTask): game/tasks/CEntityTask.cpp */
 game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_Read(game::tasks::CEntityTask *self, msvc6::IStream *stream); /* 0x472CE0 (thiscall, ret 4) */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
+/* 0x452850 (thiscall, one stack argument: the source; ret 4; returns this): the copy constructor into this (CEntityTask_CopyThis.cpp) */
+game::tasks::CEntityTask *CC_THISCALL S4R_CEntityTask_CopyThis(game::tasks::CEntityTask *self, const game::tasks::CEntityTask *src);
 
 /* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */
 void CC_THISCALL S4R_CEntityTask_Write(game::tasks::CEntityTask *self, msvc6::OStream *stream);

@@ -7,6 +7,7 @@
  */
 
 #include "io/xml/AttDefaultValue.hpp"
+#include "io/xml/AttDefaultList.hpp"
 #include "game/COwnedObjectList.hpp"
 #include "msvc6_string.h"
 #include "msvc6_msvcp.h"
@@ -19,10 +20,6 @@ namespace {
 
 /* the document's default owner list (the global at 0x00A32A60, see XmlNode::DefaultOwnerList) */
 constexpr uintptr_t kDefaultOwnerListAddr = 0x00A32A60u;
-/* the derived list constructor (thiscall, the owner and the source string; ret 8; it calls 0x58F6E0 and sets vtable 0x604D30) */
-constexpr uintptr_t kListConstructorAddr = 0x00590490u;
-/* the list's destructor body (0x58F740, thiscall, ret 0); the derived destructor 0x58C4B0 is a jump to it */
-constexpr uintptr_t kListDestructorAddr = 0x0058F740u;
 /* the member of the list that reads the quoted default value (0x58D9F0, thiscall, the reader; ret 4; bool in al) */
 constexpr uintptr_t kQuotedValueReaderAddr = 0x0058D9F0u;
 /* the literal 0x6829C4 is the empty string: its length is 0 */
@@ -30,8 +27,6 @@ constexpr unsigned kEmptyLiteralLength = 0u;
 /* the error code raised when #FIXED is not followed by blanks */
 constexpr int kFixedWithoutBlanksError = 0x25;
 
-typedef void(CC_THISCALL *ListConstructFn)(void *, game::COwnedObjectList *, const msvc6::MsvcString *);
-typedef void(CC_THISCALL *ListDestructFn)(void *);
 typedef bool(CC_THISCALL *QuotedValueFn)(void *, TextLineReader *);
 
 } // namespace
@@ -64,11 +59,11 @@ bool AttDefaultValue::Read(TextLineReader *reader)
 
     /* the list takes its own name from the string; the string is released afterwards */
     uint32_t listStorage[0x2C / sizeof(uint32_t)];
-    game::COwnedObjectList *const list = reinterpret_cast<game::COwnedObjectList *>(listStorage);
+    AttDefaultList *const list = reinterpret_cast<AttDefaultList *>(listStorage);
     game::COwnedObjectList *const owner = *reinterpret_cast<game::COwnedObjectList **>(kDefaultOwnerListAddr);
-    reinterpret_cast<ListConstructFn>(kListConstructorAddr)(list, owner, &text);
+    list->Construct(owner, &text);
     /* the list's destructor runs on the normal path (after the decision) and when a throw passes */
-    msvc6::UnwindGuard listGuard([&] { reinterpret_cast<ListDestructFn>(kListDestructorAddr)(list); });
+    msvc6::UnwindGuard listGuard([&] { list->DestroyBody(); });
 
     text.ReleaseShared();
     textGuard.Dismiss();

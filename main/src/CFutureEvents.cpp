@@ -18,6 +18,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/roles/settlers/PriestSpellEvent_4B7850.hpp"
 #include "io/stream/CMemStream.hpp"
 
 /* the base vtable stored by the body (the same as CLogic's base vtable) */
@@ -312,7 +313,7 @@ void CFutureEvents::Record::NotifyObjectIfFlagged()
    what the original returns. */
 int32_t CFutureEvents::Record::ForwardToGlobal4B7850()
 {
-    return ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x004B7850u)(objectId, arg4, arg5);
+    return S4R_PriestSpellEvent_4B7850(objectId, arg4, arg5);
 }
 
 /* 0x4A5350 (expiry handler of kind 5; the listing: the id word at +2 indexes the object table, a null object or a kind other than

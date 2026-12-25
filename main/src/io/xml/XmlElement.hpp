@@ -44,6 +44,10 @@ public:
     /* 0x591580 (thiscall, two stack arguments: the owner, the source; ret 8; returns this) */
     XmlElement *Construct(game::COwnedObjectList *owner, const msvc6::MsvcString *source);
 
+    /* 0x591560 (thiscall, one stack argument: the flags; ret 4; returns this): the destructor body DestroyChildren, then
+     * operator delete when bit 0 of the flags is set */
+    XmlElement *ScalarDeletingDtor(uint32_t flags);
+
     /* 0x5915C0 (thiscall, no arguments; ret 0): the destructor body (the base destructor is called last) */
     void DestroyChildren();
 
@@ -68,6 +72,7 @@ bool CC_THISCALL S4R_XmlElement_IsKind(XmlElement *self, uint32_t kind); /* 0x59
 XmlElement *CC_THISCALL S4R_XmlElement_ConstructDefault(XmlElement *self, const msvc6::MsvcString *source); /* 0x591520; ret 4 */
 XmlElement *CC_THISCALL S4R_XmlElement_Construct(XmlElement *self, game::COwnedObjectList *owner,
                                                  const msvc6::MsvcString *source);                           /* 0x591580; ret 8 */
+XmlElement *CC_THISCALL S4R_XmlElement_ScalarDeletingDtor(XmlElement *self, uint32_t flags); /* 0x591560; ret 4 */
 void CC_THISCALL S4R_XmlElement_DestroyChildren(XmlElement *self);                                           /* 0x5915C0; ret 0 */
 void *CC_THISCALL S4R_XmlElement_FindAttribute(XmlElement *self, const char *name);                         /* 0x5919B0; ret 4 */
 

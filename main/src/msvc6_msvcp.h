@@ -65,6 +65,8 @@
 #define msvcp_ios_base_clear                     ((void(CC_THISCALL*)(void*, int, bool))IAT_PTR(0x005C15A0))
 #define msvcp_ostrstream_dtor                    ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C15A8))
 #define msvcp_strstreambuf_freeze                ((void(CC_THISCALL*)(void*, bool))IAT_PTR(0x005C15AC))
+#define msvcp_strstreambuf_dtor                  ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C13C4))
+#define msvcp_basic_ios_dtor                    ((void(CC_THISCALL*)(void*))IAT_PTR(0x005C15C0))
 #define msvcp_ostream_put_ushort                 ((void*(CC_THISCALL*)(void*, unsigned))IAT_PTR(0x005C15B0))
 #define msvcp_ostream_put                        ((void*(CC_THISCALL*)(void*, char))IAT_PTR(0x005C15B4))
 #define msvcp_basic_ios_vftable                  ((void*)IAT_PTR(0x005C15B8))

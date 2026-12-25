@@ -35,14 +35,25 @@ namespace game {
 class COwnedObjectList {
 public:
     /* 0x58F720 (thiscall, one stack argument (the flags); ret 4): the deleting destructor of this base class (vtable 0x604D18
-     * slot 0). Calls the destructor body 0x58F740 (original, not ported), then operator delete when bit 0 of flags is set.
+     * slot 0). Calls the destructor body DestroyBody (0x58F740), then operator delete when bit 0 of flags is set.
      * Returns the object in eax. */
     COwnedObjectList *DeletingDestructor(uint32_t flags);
+
+    /* 0x58F6E0 (thiscall, two stack arguments: the owner, the source; ret 8; returns this): the base constructor. The name part
+     * 0x58EF50 runs first, then the flag (the low byte of the source, +0x18), the slots are zeroed and the vtable 0x604D18 is written. */
+    COwnedObjectList *Construct(COwnedObjectList *owner, const msvc6::MsvcString *source);
+
+    /* 0x58F740 (thiscall, no arguments; ret 0): the destructor body (elements deleted, slot buffer freed, name part 0x58F0B0). */
+    void DestroyBody();
 
     /* 0x590300 (thiscall, two stack arguments (the value, the position); ret 8). Walks from the position to the end and
      * returns true at the first slot whose element equals value; the position stays on that slot. When nothing matches the
      * position is left at the end and the result is false. */
     bool FindValue(void *value, void ***position);
+
+    /* 0x58F860 (thiscall, one stack argument: the target; ret 4): for each element from begin to end, the element's slot 4 is
+     * called with the target, and the result is handed to the target's push (0x58F8A0). Guessed name: the meaning of the target is not settled. */
+    void PushResultsTo(void *target);
 
     /* 0x590050 (thiscall, one stack argument (the iterator, by value); ret 4). Deletes the element in the slot (slot 0 with
      * flags 1, when it is not null), moves the slots behind it one step back and drops the end by one slot. */
@@ -82,7 +93,11 @@ static_assert(offsetof(COwnedObjectList, capacityEnd) == 0x24, "capacityEnd");
 
 /* Hook entry points (thiscall; the stack arguments are as in the original, the callee pops them). */
 game::COwnedObjectList *CC_THISCALL S4R_COwnedObjectList_DeletingDestructor(game::COwnedObjectList *self, uint32_t flags); /* 0x58F720 */
+game::COwnedObjectList *CC_THISCALL S4R_COwnedObjectList_Construct(game::COwnedObjectList *self, game::COwnedObjectList *owner,
+                                                                   const msvc6::MsvcString *source); /* 0x58F6E0; ret 8 */
+void CC_THISCALL S4R_COwnedObjectList_DestroyBody(game::COwnedObjectList *self);                     /* 0x58F740; ret 0 */
 bool CC_THISCALL S4R_COwnedObjectList_FindValue(game::COwnedObjectList *self, void *value, void ***position);      /* 0x590300 */
+void CC_THISCALL S4R_COwnedObjectList_PushResultsTo(game::COwnedObjectList *self, void *target); /* 0x58F860; ret 4 */
 void CC_THISCALL S4R_COwnedObjectList_EraseAt(game::COwnedObjectList *self, void **slot);                           /* 0x590050 */
 void CC_THISCALL S4R_COwnedObjectList_Remove(game::COwnedObjectList *self, void *object);                           /* 0x590090 */
 bool CC_THISCALL S4R_COwnedObjectList_FindVirtual(game::COwnedObjectList *self, void *argument, void ***position);  /* 0x5901F0 */
