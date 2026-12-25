@@ -118,7 +118,9 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   (`S4REBUILD_OBJDIFF_CONTROL=1` compares the original with itself). No mismatches on software and hardware runs.
 - Not reached by any run, checked against the listing only: the hardware loops of the three groups in `Fill` (the queues
   were empty in every hardware frame), queue C altogether, the software pixel copies and the byte-size (-2) entries of
-  `Lists`, the edge-of-map checks of `Ground`. `Fill.cpp` is still one statement per instruction: every instruction of
+  `Lists`, the edge-of-map checks of `Ground` and its early return for flag 0x40, the variant -1 and unknown-variant
+  draws and the out-of-range kind of `CellObjects`, and in `Finish` the end of the icon list (0xFF), the clamps of the
+  selection rectangle and, in hardware mode, its surface lock and unlock. `Fill.cpp` is still one statement per instruction: every instruction of
   0x18C13FF5..0x18C15753 is present in order, with the same constants, registers and jumps (compared by script).
   To do: merge its three groups and replace the emulated registers and flags with plain C++.
 - Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
