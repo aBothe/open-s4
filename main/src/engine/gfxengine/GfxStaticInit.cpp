@@ -8,6 +8,7 @@
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 #include "engine/gfxengine/GfxTable40ED8.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
+#include "engine/gfxengine/LandscapeShadeTable.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/MiniMapPlacement.hpp"
 #include "engine/gfxengine/MiniMapRenderer.hpp"
@@ -45,6 +46,7 @@ void GfxStaticInit::Run()
     GfxGlobalSetters::ScaledCA07F4();
     LandscapeColourRamps::Instance()->Fill();
     TileTransitionTable::Instance().Construct();
+    LandscapeShadeTable::Behind(*LandscapeColourRamps::Instance()).Construct(*LandscapeColourRamps::Instance());
     __asm__ volatile("fldcw %0" : : "m"(saved));
 }
 

@@ -13,7 +13,7 @@
 namespace engine::gfxengine {
 
 struct LandscapeColourRamps {
-    static LandscapeColourRamps *Instance() { return &GAME_VAR(LandscapeColourRamps, GFX_ADDR(S4R_colourRamps)); }
+    static LandscapeColourRamps *Instance() { return &GAME_VAR(LandscapeColourRamps, GFX_ADDR(S4R_landscapeColours)); }
 
     uint32_t colour00;        /* +0x00 */
     uint32_t ramp04[16];      /* +0x04: 8 greys (black to white), 7 white, 1 black */

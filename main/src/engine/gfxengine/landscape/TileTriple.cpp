@@ -50,7 +50,7 @@ inline int32_t TileNormalize(int32_t v)
 uint32_t TileTriple::Resolve(int32_t *p1, int32_t *p2, int32_t *p3, uint8_t *p4, uint32_t sel, uint32_t *out)
 {
     /* the byte table at 0x18C76C18 (4-byte entries, read only) */
-    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(uintptr_t(GFX_ADDR(S4R_tileTransitions)));
+    const uint8_t *tbl = reinterpret_cast<const uint8_t *>(uintptr_t((GFX_ADDR(S4R_landscapeColours) + 0x80)));
     const uint8_t *e = NULL;
 
     int32_t v1 = 0, v2 = 0, v3 = 0;

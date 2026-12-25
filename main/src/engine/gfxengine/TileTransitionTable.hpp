@@ -15,7 +15,7 @@ class TileTransitionTable {
 public:
     static constexpr uint32_t kTypeCount = 39;
 
-    static TileTransitionTable &Instance() { return *reinterpret_cast<TileTransitionTable *>(GFX_ADDR(S4R_tileTransitions)); }
+    static TileTransitionTable &Instance() { return *reinterpret_cast<TileTransitionTable *>((GFX_ADDR(S4R_landscapeColours) + 0x80)); }
 
     void Construct();
 

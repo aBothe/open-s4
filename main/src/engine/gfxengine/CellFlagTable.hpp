@@ -8,6 +8,7 @@
 #define S4R_ENGINE_GFXENGINE_CELLFLAGTABLE_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -15,7 +16,7 @@ namespace engine::gfxengine {
 class CellFlagTable {
 public:
     /* the global table and its flag (the original addresses) */
-    static constexpr uint32_t kTableAddress = 0x18C793DC;
+    static inline const uint32_t kTableAddress = (GFX_ADDR(S4R_landscapeColours) + 0x2844);
     static constexpr uint32_t kFlagAddress = 0x18CA11F8;
     static constexpr uint32_t kEntryBytes = 8;
 

@@ -47,8 +47,7 @@ extern uint32_t S4R_engineCallbacks[0xF];   /* 0x18C7673C: the object draw routi
 extern uint32_t S4R_previousScroll[0x6];   /* 0x18C76778: the previous scroll position and column temporaries */
 extern uint32_t S4R_rowMaxHeights[0x100];   /* 0x18C76790: RowMaxHeights */
 extern uint32_t S4R_savedFracX[0x2];   /* 0x18C76B90: the saved scroll fraction */
-extern uint32_t S4R_colourRamps[0x20];   /* 0x18C76B98: LandscapeColourRamps */
-extern uint32_t S4R_tileTransitions[0x5F1];   /* 0x18C76C18: TileTransitionTable */
+extern uint32_t S4R_landscapeColours[0x8611];   /* 0x18C76B98: the colour ramps, the tile transitions and the shade table: one object */
 
 } /* extern "C" */
 

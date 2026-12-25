@@ -47,10 +47,10 @@ inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a fl
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
 inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
-inline int32_t &SampleA() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_colourRamps) + 0x4)); }  /* a corner sample word read by BeginCell (GUESS) */
-inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_colourRamps) + 0x4)); }  /* SampleA, read unsigned by CornerSample (GUESS) */
-inline int32_t &SampleB() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_colourRamps) + 0x44)); }  /* a corner sample word read by BeginCell (GUESS) */
-inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_colourRamps) + 0x44)); }  /* SampleB, read unsigned by CornerSample (GUESS) */
+inline int32_t &SampleA() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeColours) + 0x4)); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x4)); }  /* SampleA, read unsigned by CornerSample (GUESS) */
+inline int32_t &SampleB() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_landscapeColours) + 0x44)); }  /* a corner sample word read by BeginCell (GUESS) */
+inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x44)); }  /* SampleB, read unsigned by CornerSample (GUESS) */
 
 /* the view state of the landscape draw: the origin and the fractions of the last full redraw (Saved*), the dirty origins
  * of the column and the row (DirtyColumnOrigin, DirtyRowOrigin), and the view of the previous frame (Previous*). The
@@ -73,8 +73,8 @@ inline const uint8_t &TextureSelectByte(uint32_t i) { return tables::kTextureSel
 /* 0x18CA0804 + 4 * slot: the texel base of each texture slot (TexturePixels is the one the draw uses) */
 inline uint32_t &TexturePixelTable(uint32_t slot) { return GAME_VAR(uint32_t, 0x18CA0804u + slot * 4u); }
 /* the 8-byte colour entries (offset = index * 8): the diffuse and the specular dword of a shade and light entry */
-inline uint32_t &ColourDiffuse(uint32_t offset) { return GAME_VAR(uint32_t, 0x18C783DCu + offset); }
-inline uint32_t &ColourSpecular(uint32_t offset) { return GAME_VAR(uint32_t, 0x18C783E0u + offset); }
+inline uint32_t &ColourDiffuse(uint32_t offset) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x1844) + offset); }
+inline uint32_t &ColourSpecular(uint32_t offset) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x1848) + offset); }
 
 } // namespace engine::gfxengine::landscape
 

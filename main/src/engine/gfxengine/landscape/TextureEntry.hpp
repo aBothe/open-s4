@@ -21,7 +21,7 @@ struct TextureEntry {
     {
         const uint32_t pair = TextureKindByte(static_cast<uint32_t>(first)) * 39u
                               + TextureKindByte(static_cast<uint32_t>(second));
-        const uint32_t address = GFX_ADDR(S4R_tileTransitions) + pair * 4u;
+        const uint32_t address = (GFX_ADDR(S4R_landscapeColours) + 0x80) + pair * 4u;
         const uint32_t record = (GAME_VAR(uint8_t, address + 3) & static_cast<uint32_t>(variant) & 0xFFu)
                                 + GAME_VAR(uint8_t, address) * 4u + GAME_VAR(uint8_t, address + 1);
         return {address, records + record * (9u * 16u)};
