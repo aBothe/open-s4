@@ -11,11 +11,12 @@
  *
  * The blit bodies (listing 18C1314D..18C133EB unclipped, 18C133F4..18C137AA clipped) are inline assembly, generated from
  * the listing. The -2 entries run the same two bodies (18C13907..18C13BA5 and 18C13BAE..18C13F64, identical after the
- * branch targets are normalised). The bodies read and write only the blit globals 0x18CB7DF8..0x18CB7E48, the surface
+ * branch targets are normalised). The bodies read and write only S4R_blitScratch, the surface
  * and the scratch copies, which the C++ preambles set up here.
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/drawobjects/BlitScratch.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/ExportGlobals.hpp"
@@ -69,20 +70,6 @@ Slot2Proc ListDrawProc()
     return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[2]));
 }
 
-/* the blit state the fill bodies read (listing 0x18CB7DF8..0x18CB7E24; the bodies also use 0x18CB7E28..0x18CB7E48) */
-uint32_t &BlitPalette() { return GAME_VAR(uint32_t, 0x18CB7DF8); }
-uint32_t &BlitStream() { return GAME_VAR(uint32_t, 0x18CB7DFC); }
-int32_t &BlitCols() { return GAME_VAR(int32_t, 0x18CB7E00); }
-int32_t &BlitRows() { return GAME_VAR(int32_t, 0x18CB7E04); }
-int32_t &BlitWidth() { return GAME_VAR(int32_t, 0x18CB7E08); }
-int32_t &BlitHeight() { return GAME_VAR(int32_t, 0x18CB7E0C); }
-int32_t &BlitYLimit() { return GAME_VAR(int32_t, 0x18CB7E10); }
-int32_t &BlitY() { return GAME_VAR(int32_t, 0x18CB7E14); }
-int32_t &BlitSurfaceMin() { return GAME_VAR(int32_t, 0x18CB7E18); }
-int32_t &BlitSurfaceMax() { return GAME_VAR(int32_t, 0x18CB7E1C); }
-int32_t &BlitX() { return GAME_VAR(int32_t, 0x18CB7E20); }
-int32_t &BlitStep() { return GAME_VAR(int32_t, 0x18CB7E24); }
-
 /* the address held in a 32-bit field */
 uintptr_t AddressOf(uint32_t value) { return static_cast<uintptr_t>(value); }
 
@@ -112,36 +99,36 @@ __attribute__((noinline)) void FillUnclipped()
     __asm__ __volatile__(
         ".intel_syntax noprefix\n\t"
         "pushal\n\t"
-        "mov ebx, dword ptr [0x18cb7e14]\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+28]\n\t"
         "cmp ebx, dword ptr [0x18c38fdc]\n\t"
         "jge L18c133eb\n\t"
-        "add ebx, dword ptr [0x18cb7e0c]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+20]\n\t"
         "jl L18c133eb\n\t"
         "mov edi, dword ptr [0x18c76728]\n\t"
-        "mov esi, dword ptr [0x18cb7dfc]\n\t"
-        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "mov esi, dword ptr [_S4R_blitScratch+4]\n\t"
+        "mov ebp, dword ptr [_S4R_blitScratch+0]\n\t"
         "xor edx, edx\n\t"
-        "mov eax, dword ptr [0x18cb7e14]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+28]\n\t"
         "dec eax\n\t"
         "imul eax, dword ptr [0x18c76720]\n\t"
         "add edi, eax\n\t"
-        "add edi, dword ptr [0x18cb7e20]\n\t"
-        "add edi, dword ptr [0x18cb7e20]\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
-        "mov dword ptr [0x18cb7e30], 0\n\t"
+        "add edi, dword ptr [_S4R_blitScratch+40]\n\t"
+        "add edi, dword ptr [_S4R_blitScratch+40]\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+56], 0\n\t"
         "xor eax, eax\n\t"
-        "mov ebx, dword ptr [0x18cb7e00]\n\t"
-        "mov dword ptr [0x18cb7e34], ebx\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+8]\n\t"
+        "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
         "mov ecx, dword ptr [0x18c3a030]\n\t"
-        "mov dword ptr [0x18cb7e38], ecx\n\t"
-        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
         "jmp L18c13207\n\t"
         "L18c131d3:\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
         "cmp ebx, 0\n\t"
         "jg L18c131f5\n\t"
-        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "jmp L18c131f5\n\t"
         "L18c131e6:\n\t"
         "mov al, byte ptr [esi]\n\t"
@@ -158,51 +145,51 @@ __attribute__((noinline)) void FillUnclipped()
         "dec ebx\n\t"
         "jg L18c131f5\n\t"
         "L18c131ff:\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
         "jmp L18c1321b\n\t"
         "L18c13207:\n\t"
         "xor ebx, ebx\n\t"
         "L18c13209:\n\t"
-        "mov edi, dword ptr [0x18cb7e28]\n\t"
+        "mov edi, dword ptr [_S4R_blitScratch+48]\n\t"
         "mov ecx, dword ptr [0x18c3a030]\n\t"
-        "mov edx, dword ptr [0x18cb7e38]\n\t"
+        "mov edx, dword ptr [_S4R_blitScratch+64]\n\t"
         "L18c1321b:\n\t"
-        "add edx, dword ptr [0x18cb7e24]\n\t"
+        "add edx, dword ptr [_S4R_blitScratch+44]\n\t"
         "jl L18c131d3\n\t"
         "add edi, dword ptr [0x18c76720]\n\t"
-        "inc dword ptr [0x18cb7e14]\n\t"
-        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "inc dword ptr [_S4R_blitScratch+28]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "sub edx, 0x10000\n\t"
         "jl L18c13269\n\t"
-        "sub edx, dword ptr [0x18cb7e24]\n\t"
-        "mov esi, dword ptr [0x18cb7e2c]\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
-        "mov edx, dword ptr [0x18cb7e30]\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov ebx, dword ptr [0x18cb7e34]\n\t"
-        "mov ecx, dword ptr [0x18cb7e3c]\n\t"
+        "sub edx, dword ptr [_S4R_blitScratch+44]\n\t"
+        "mov esi, dword ptr [_S4R_blitScratch+52]\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
+        "mov edx, dword ptr [_S4R_blitScratch+56]\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+60]\n\t"
+        "mov ecx, dword ptr [_S4R_blitScratch+68]\n\t"
         "jmp L18c132ad\n\t"
         "L18c13269:\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov eax, dword ptr [0x18cb7e00]\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+8]\n\t"
         "sub eax, ebx\n\t"
-        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "imul eax, dword ptr [_S4R_blitScratch+44]\n\t"
         "mov edx, ecx\n\t"
         "add edx, 0x10000\n\t"
         "add edx, eax\n\t"
         "shr edx, 0x10\n\t"
         "add cx, ax\n\t"
-        "mov dword ptr [0x18cb7e30], edx\n\t"
-        "mov dword ptr [0x18cb7e34], ebx\n\t"
-        "mov dword ptr [0x18cb7e3c], ecx\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+56], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
+        "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
         "xor eax, eax\n\t"
         "L18c132ad:\n\t"
         "lea edi, [edi + edx*2]\n\t"
-        "cmp edi, dword ptr [0x18cb7e18]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+32]\n\t"
         "jl L18c13331\n\t"
-        "cmp edi, dword ptr [0x18cb7e1c]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+36]\n\t"
         "jge L18c133eb\n\t"
         "L18c132c4:\n\t"
         "dec ebx\n\t"
@@ -212,7 +199,7 @@ __attribute__((noinline)) void FillUnclipped()
         "cmp al, 1\n\t"
         "jb L18c13341\n\t"
         "je L18c1336e\n\t"
-        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "add ecx, dword ptr [_S4R_blitScratch+44]\n\t"
         "L18c132de:\n\t"
         "jl L18c132c4\n\t"
         "mov dx, word ptr [ebp + eax*2]\n\t"
@@ -254,7 +241,7 @@ __attribute__((noinline)) void FillUnclipped()
         "inc esi\n\t"
         "sub ebx, eax\n\t"
         "jl L18c13209\n\t"
-        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "imul eax, dword ptr [_S4R_blitScratch+44]\n\t"
         "mov edx, ecx\n\t"
         "add edx, 0x10000\n\t"
         "add edx, eax\n\t"
@@ -270,9 +257,9 @@ __attribute__((noinline)) void FillUnclipped()
         "test al, al\n\t"
         "je L18c133eb\n\t"
         "sub ebx, eax\n\t"
-        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "imul eax, dword ptr [_S4R_blitScratch+44]\n\t"
         "mov edx, ecx\n\t"
-        "mov ebp, dword ptr [0x18cb7e14]\n\t"
+        "mov ebp, dword ptr [_S4R_blitScratch+28]\n\t"
         "add edx, 0x10000\n\t"
         "shl ebp, 1\n\t"
         "add edx, eax\n\t"
@@ -306,7 +293,7 @@ __attribute__((noinline)) void FillUnclipped()
         "L18c133dc:\n\t"
         "mov edi, ebp\n\t"
         "xor eax, eax\n\t"
-        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "mov ebp, dword ptr [_S4R_blitScratch+0]\n\t"
         "jmp L18c132c4\n\t"
         "L18c133eb:\n\t"
         "popal\n\t"
@@ -321,43 +308,43 @@ __attribute__((noinline)) void FillClipped()
     __asm__ __volatile__(
         ".intel_syntax noprefix\n\t"
         "pushal\n\t"
-        "mov ebx, dword ptr [0x18cb7e14]\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+28]\n\t"
         "cmp ebx, dword ptr [0x18c38fdc]\n\t"
         "jge L18c137aa\n\t"
-        "add ebx, dword ptr [0x18cb7e0c]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+20]\n\t"
         "jl L18c137aa\n\t"
-        "mov ebx, dword ptr [0x18cb7e20]\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+40]\n\t"
         "cmp ebx, dword ptr [0x18c38fd8]\n\t"
         "jge L18c137aa\n\t"
-        "add ebx, dword ptr [0x18cb7e08]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+16]\n\t"
         "jl L18c137aa\n\t"
         "mov edi, dword ptr [0x18c76728]\n\t"
-        "mov esi, dword ptr [0x18cb7dfc]\n\t"
-        "mov ebp, dword ptr [0x18cb7df8]\n\t"
+        "mov esi, dword ptr [_S4R_blitScratch+4]\n\t"
+        "mov ebp, dword ptr [_S4R_blitScratch+0]\n\t"
         "xor edx, edx\n\t"
-        "mov eax, dword ptr [0x18cb7e14]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+28]\n\t"
         "dec eax\n\t"
         "imul eax, dword ptr [0x18c76720]\n\t"
         "add edi, eax\n\t"
-        "mov dword ptr [0x18cb7e40], edi\n\t"
-        "add edi, dword ptr [0x18cb7e20]\n\t"
-        "add edi, dword ptr [0x18cb7e20]\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
-        "mov dword ptr [0x18cb7e30], 0\n\t"
+        "mov dword ptr [_S4R_blitScratch+72], edi\n\t"
+        "add edi, dword ptr [_S4R_blitScratch+40]\n\t"
+        "add edi, dword ptr [_S4R_blitScratch+40]\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+56], 0\n\t"
         "xor eax, eax\n\t"
-        "mov ebx, dword ptr [0x18cb7e00]\n\t"
-        "mov dword ptr [0x18cb7e34], ebx\n\t"
-        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+8]\n\t"
+        "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
+        "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
         "mov ecx, dword ptr [0x18c3a030]\n\t"
-        "mov dword ptr [0x18cb7e38], ecx\n\t"
-        "mov dword ptr [0x18cb7e3c], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
         "jmp L18c134d8\n\t"
         "L18c134a4:\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
         "cmp ebx, 0\n\t"
         "jg L18c134c6\n\t"
-        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "jmp L18c134c6\n\t"
         "L18c134b7:\n\t"
         "mov al, byte ptr [esi]\n\t"
@@ -374,68 +361,68 @@ __attribute__((noinline)) void FillClipped()
         "dec ebx\n\t"
         "jg L18c134c6\n\t"
         "L18c134d0:\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
         "jmp L18c134ec\n\t"
         "L18c134d8:\n\t"
         "xor ebx, ebx\n\t"
         "L18c134da:\n\t"
-        "mov edi, dword ptr [0x18cb7e28]\n\t"
+        "mov edi, dword ptr [_S4R_blitScratch+48]\n\t"
         "mov ecx, dword ptr [0x18c3a030]\n\t"
-        "mov edx, dword ptr [0x18cb7e38]\n\t"
+        "mov edx, dword ptr [_S4R_blitScratch+64]\n\t"
         "L18c134ec:\n\t"
-        "add edx, dword ptr [0x18cb7e24]\n\t"
+        "add edx, dword ptr [_S4R_blitScratch+44]\n\t"
         "jl L18c134a4\n\t"
         "add edi, dword ptr [0x18c76720]\n\t"
-        "mov eax, dword ptr [0x18cb7e40]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+72]\n\t"
         "add eax, dword ptr [0x18c76720]\n\t"
-        "mov dword ptr [0x18cb7e40], eax\n\t"
-        "cmp eax, dword ptr [0x18cb7e18]\n\t"
+        "mov dword ptr [_S4R_blitScratch+72], eax\n\t"
+        "cmp eax, dword ptr [_S4R_blitScratch+32]\n\t"
         "jge L18c13517\n\t"
-        "mov eax, dword ptr [0x18cb7e18]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+32]\n\t"
         "L18c13517:\n\t"
-        "mov dword ptr [0x18cb7e44], eax\n\t"
+        "mov dword ptr [_S4R_blitScratch+76], eax\n\t"
         "add eax, dword ptr [0x18c76304]\n\t"
-        "cmp eax, dword ptr [0x18cb7e1c]\n\t"
+        "cmp eax, dword ptr [_S4R_blitScratch+36]\n\t"
         "jl L18c1352f\n\t"
-        "mov eax, dword ptr [0x18cb7e1c]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+36]\n\t"
         "L18c1352f:\n\t"
-        "mov dword ptr [0x18cb7e48], eax\n\t"
-        "inc dword ptr [0x18cb7e14]\n\t"
+        "mov dword ptr [_S4R_blitScratch+80], eax\n\t"
+        "inc dword ptr [_S4R_blitScratch+28]\n\t"
         "xor eax, eax\n\t"
-        "add ebx, dword ptr [0x18cb7e00]\n\t"
+        "add ebx, dword ptr [_S4R_blitScratch+8]\n\t"
         "sub edx, 0x10000\n\t"
         "jl L18c13576\n\t"
-        "sub edx, dword ptr [0x18cb7e24]\n\t"
-        "mov esi, dword ptr [0x18cb7e2c]\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
-        "mov edx, dword ptr [0x18cb7e30]\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov ebx, dword ptr [0x18cb7e34]\n\t"
-        "mov ecx, dword ptr [0x18cb7e3c]\n\t"
+        "sub edx, dword ptr [_S4R_blitScratch+44]\n\t"
+        "mov esi, dword ptr [_S4R_blitScratch+52]\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
+        "mov edx, dword ptr [_S4R_blitScratch+56]\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov ebx, dword ptr [_S4R_blitScratch+60]\n\t"
+        "mov ecx, dword ptr [_S4R_blitScratch+68]\n\t"
         "jmp L18c135ba\n\t"
         "L18c13576:\n\t"
-        "mov dword ptr [0x18cb7e38], edx\n\t"
-        "mov dword ptr [0x18cb7e28], edi\n\t"
-        "mov eax, dword ptr [0x18cb7e00]\n\t"
+        "mov dword ptr [_S4R_blitScratch+64], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+48], edi\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+8]\n\t"
         "sub eax, ebx\n\t"
-        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "imul eax, dword ptr [_S4R_blitScratch+44]\n\t"
         "mov edx, ecx\n\t"
         "add edx, 0x10000\n\t"
         "add edx, eax\n\t"
         "shr edx, 0x10\n\t"
         "add cx, ax\n\t"
-        "mov dword ptr [0x18cb7e30], edx\n\t"
-        "mov dword ptr [0x18cb7e34], ebx\n\t"
-        "mov dword ptr [0x18cb7e3c], ecx\n\t"
-        "mov dword ptr [0x18cb7e2c], esi\n\t"
+        "mov dword ptr [_S4R_blitScratch+56], edx\n\t"
+        "mov dword ptr [_S4R_blitScratch+60], ebx\n\t"
+        "mov dword ptr [_S4R_blitScratch+68], ecx\n\t"
+        "mov dword ptr [_S4R_blitScratch+52], esi\n\t"
         "xor eax, eax\n\t"
         "L18c135ba:\n\t"
         "lea edi, [edi + edx*2]\n\t"
-        "mov edx, dword ptr [0x18cb7e18]\n\t"
+        "mov edx, dword ptr [_S4R_blitScratch+32]\n\t"
         "add edx, dword ptr [0x18c76304]\n\t"
         "cmp edi, edx\n\t"
         "jl L18c1367a\n\t"
-        "cmp edi, dword ptr [0x18cb7e1c]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+36]\n\t"
         "jge L18c137aa\n\t"
         "L18c135dd:\n\t"
         "dec ebx\n\t"
@@ -445,40 +432,40 @@ __attribute__((noinline)) void FillClipped()
         "cmp al, 1\n\t"
         "jb L18c136b6\n\t"
         "je L18c136e3\n\t"
-        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "add ecx, dword ptr [_S4R_blitScratch+44]\n\t"
         "L18c135fb:\n\t"
         "jl L18c135dd\n\t"
         "mov dx, word ptr [ebp + eax*2]\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13615\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13615\n\t"
         "mov word ptr [edi], dx\n\t"
         "L18c13615:\n\t"
         "add edi, 2\n\t"
         "sub ecx, 0x10000\n\t"
         "jl L18c135dd\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13633\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13633\n\t"
         "mov word ptr [edi], dx\n\t"
         "L18c13633:\n\t"
         "add edi, 2\n\t"
         "sub ecx, 0x10000\n\t"
         "jl L18c135dd\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13651\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13651\n\t"
         "mov word ptr [edi], dx\n\t"
         "L18c13651:\n\t"
         "add edi, 2\n\t"
         "sub ecx, 0x10000\n\t"
         "jl L18c135dd\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c1366f\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c1366f\n\t"
         "mov word ptr [edi], dx\n\t"
         "L18c1366f:\n\t"
@@ -486,8 +473,8 @@ __attribute__((noinline)) void FillClipped()
         "sub ecx, 0x10000\n\t"
         "jmp L18c135fb\n\t"
         "L18c1367a:\n\t"
-        "mov eax, dword ptr [0x18cb7e14]\n\t"
-        "cmp eax, dword ptr [0x18cb7e10]\n\t"
+        "mov eax, dword ptr [_S4R_blitScratch+28]\n\t"
+        "cmp eax, dword ptr [_S4R_blitScratch+24]\n\t"
         "mov eax, 0\n\t"
         "jg L18c135dd\n\t"
         "jmp L18c136a6\n\t"
@@ -513,7 +500,7 @@ __attribute__((noinline)) void FillClipped()
         "inc esi\n\t"
         "sub ebx, eax\n\t"
         "jl L18c134da\n\t"
-        "imul eax, dword ptr [0x18cb7e24]\n\t"
+        "imul eax, dword ptr [_S4R_blitScratch+44]\n\t"
         "mov edx, ecx\n\t"
         "add edx, 0x10000\n\t"
         "add edx, eax\n\t"
@@ -535,20 +522,20 @@ __attribute__((noinline)) void FillClipped()
         "jne L18c136fa\n\t"
         "dec edx\n\t"
         "L18c136fa:\n\t"
-        "test dword ptr [0x18cb7e14], 1\n\t"
+        "test dword ptr [_S4R_blitScratch+28], 1\n\t"
         "je L18c13708\n\t"
         "neg edx\n\t"
         "L18c13708:\n\t"
         "dec eax\n\t"
         "je L18c135dd\n\t"
-        "add ecx, dword ptr [0x18cb7e24]\n\t"
+        "add ecx, dword ptr [_S4R_blitScratch+44]\n\t"
         "L18c13715:\n\t"
         "jl L18c13708\n\t"
         "neg edx\n\t"
         "jl L18c13730\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13730\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13730\n\t"
         "mov word ptr [edi], 0\n\t"
         "L18c13730:\n\t"
@@ -557,9 +544,9 @@ __attribute__((noinline)) void FillClipped()
         "jl L18c13708\n\t"
         "neg edx\n\t"
         "jl L18c13754\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13754\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13754\n\t"
         "mov word ptr [edi], 0\n\t"
         "L18c13754:\n\t"
@@ -568,9 +555,9 @@ __attribute__((noinline)) void FillClipped()
         "jl L18c13708\n\t"
         "neg edx\n\t"
         "jl L18c13778\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c13778\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c13778\n\t"
         "mov word ptr [edi], 0\n\t"
         "L18c13778:\n\t"
@@ -579,9 +566,9 @@ __attribute__((noinline)) void FillClipped()
         "jl L18c13708\n\t"
         "neg edx\n\t"
         "jl L18c1379c\n\t"
-        "cmp edi, dword ptr [0x18cb7e44]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+76]\n\t"
         "jl L18c1379c\n\t"
-        "cmp edi, dword ptr [0x18cb7e48]\n\t"
+        "cmp edi, dword ptr [_S4R_blitScratch+80]\n\t"
         "jge L18c1379c\n\t"
         "mov word ptr [edi], 0\n\t"
         "L18c1379c:\n\t"
@@ -604,20 +591,20 @@ bool SetupWordBlit(const ListDraw &e, uint32_t palette)
     const int32_t rows = ReadWord(header + 2);
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
 
-    BlitPalette() = palette;
-    BlitStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 0xC));
-    BlitCols() = cols;
-    BlitRows() = rows;
-    BlitWidth() = sizes[cols];
-    BlitHeight() = sizes[rows];
-    BlitYLimit() = 0;
-    BlitY() = e.y >> 16;
-    BlitSurfaceMin() = objectdraw::ObjectDrawGlobals::SurfaceMin();
-    BlitSurfaceMax() = objectdraw::ObjectDrawGlobals::SurfaceMax();
-    BlitX() = e.x >> 16;
-    BlitStep() = *objectdraw::ObjectDrawGlobals::Step();
+    S4R_blitScratch.palette = palette;
+    S4R_blitScratch.stream = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 0xC));
+    S4R_blitScratch.cols = cols;
+    S4R_blitScratch.rows = rows;
+    S4R_blitScratch.width = sizes[cols];
+    S4R_blitScratch.height = sizes[rows];
+    S4R_blitScratch.yLimit = 0;
+    S4R_blitScratch.y = e.y >> 16;
+    S4R_blitScratch.surfaceMin = objectdraw::ObjectDrawGlobals::SurfaceMin();
+    S4R_blitScratch.surfaceMax = objectdraw::ObjectDrawGlobals::SurfaceMax();
+    S4R_blitScratch.x = e.x >> 16;
+    S4R_blitScratch.step = *objectdraw::ObjectDrawGlobals::Step();
 
-    return BlitX() < 0 || BlitX() + BlitWidth() >= objectdraw::ObjectDrawGlobals::ClipRight();
+    return S4R_blitScratch.x < 0 || S4R_blitScratch.x + S4R_blitScratch.width >= objectdraw::ObjectDrawGlobals::ClipRight();
 }
 
 /* the blit state of a -2 entry (18C13875..18C138F1); true when the entry is clipped (18C138F1, 18C13901) */
@@ -628,20 +615,20 @@ bool SetupByteBlit(const ListDraw &e, uint32_t palette)
     const int32_t rows = header[1];
     const int32_t *sizes = objectdraw::ObjectDrawGlobals::Sizes();
 
-    BlitPalette() = palette;
-    BlitStream() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 8));
-    BlitCols() = cols;
-    BlitRows() = rows;
-    BlitWidth() = sizes[cols];
-    BlitHeight() = sizes[rows];
-    BlitYLimit() = 0;
-    BlitY() = e.y;
-    BlitSurfaceMin() = objectdraw::ObjectDrawGlobals::SurfaceMin();
-    BlitSurfaceMax() = objectdraw::ObjectDrawGlobals::SurfaceMax();
-    BlitX() = e.x;
-    BlitStep() = *objectdraw::ObjectDrawGlobals::Step();
+    S4R_blitScratch.palette = palette;
+    S4R_blitScratch.stream = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(header + 8));
+    S4R_blitScratch.cols = cols;
+    S4R_blitScratch.rows = rows;
+    S4R_blitScratch.width = sizes[cols];
+    S4R_blitScratch.height = sizes[rows];
+    S4R_blitScratch.yLimit = 0;
+    S4R_blitScratch.y = e.y;
+    S4R_blitScratch.surfaceMin = objectdraw::ObjectDrawGlobals::SurfaceMin();
+    S4R_blitScratch.surfaceMax = objectdraw::ObjectDrawGlobals::SurfaceMax();
+    S4R_blitScratch.x = e.x;
+    S4R_blitScratch.step = *objectdraw::ObjectDrawGlobals::Step();
 
-    return BlitX() < 0 || BlitX() + BlitWidth() >= objectdraw::ObjectDrawGlobals::ClipRight();
+    return S4R_blitScratch.x < 0 || S4R_blitScratch.x + S4R_blitScratch.width >= objectdraw::ObjectDrawGlobals::ClipRight();
 }
 
 void RunFill(bool clipped)
