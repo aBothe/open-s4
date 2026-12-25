@@ -65,7 +65,7 @@ Slot1Proc TopDrawProc()
 
 Slot2Proc ListDrawProc()
 {
-    return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProc(ObjectProcSlot::Queued)));
+    return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProc(ObjectProcSlot::Ship)));
 }
 
 /* the address held in a 32-bit field */

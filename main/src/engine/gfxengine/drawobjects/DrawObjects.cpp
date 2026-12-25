@@ -39,7 +39,7 @@ void DrawDelayed(Frame &f)
     f.columnMap[x] = Frame::kNoDelayed;
     const DelayedDraw &d = f.delayed[index];
     const void *record = ExportGlobals::ObjectInfoProc()(d.id, -1);
-    Slot<DrawProc>(ObjectProcSlot::Queued)(d.a1, d.x, d.y, record);
+    Slot<DrawProc>(ObjectProcSlot::Ship)(d.a1, d.x, d.y, record);
 }
 
 /* fld value; fsub [bias]; fmul [0x18C39060]; fistp */
