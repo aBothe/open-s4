@@ -97,7 +97,7 @@ bool CC_CDECL S4R_InitGfxEngine()
         return true;
     }
     /* the GfxEngine hooks (the constructor too) are in place before the engine object is made */
-    engine::S4R_GfxInstallSurfacePatch();
+    engine::S4R_GfxInstallRenderHooks();
     memset(&RenderConfig(), 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
     engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
@@ -176,12 +176,12 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 
     int  swError = 0, hwError = 0, hwInfo = 0;
     bool ok;
-    engine::S4R_GfxInstallSurfacePatch();
+    engine::S4R_GfxInstallRenderHooks();
     if (rebuild) {
         ok = engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg);
     } else {
         ok = engine::IGfxEngine::Current()->InitEngine(cfg, util::SSystemInfo::HasMMX() == 1, swError, hwError, hwInfo);
-        engine::S4R_GfxInstallSurfacePatch();
+        engine::S4R_GfxInstallRenderHooks();
         if (hwInfo == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
             game::CGameStateHandler::HwObjectsOff() = 1;

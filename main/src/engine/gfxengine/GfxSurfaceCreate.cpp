@@ -1,7 +1,6 @@
 ﻿/*
  * GfxSurfaceCreate.cpp - the surface creation of GfxEngine.dll, rebuilt (original at 0x18C04450, ret 0x28, thiscall with
- * ten stack arguments). The engine's table entry at 0x18C331EC holds the function; S4R_GfxInstallSurfacePatch stores
- * the rebuilt function there once GfxEngine.dll is loaded.
+ * ten stack arguments): slot 0x2C of the surface vtable (GfxSurfaceVTables.cpp).
  *
  * The original fills a DDSURFACEDESC in the engine's data (the descriptor at 0x18C407A8, its pixel format at 0x18C407F0,
  * its desc.caps at 0x18C40810) and calls IDirectDraw::CreateSurface (vtable slot 6) with it. The names of the fields are
@@ -31,6 +30,7 @@
 #include "engine/gfxengine/DdsCaps.hpp"
 #include "engine/gfxengine/DdsdFlags.hpp"
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
+#include "engine/gfxengine/GfxSurfaceNonNt4.hpp"
 
 #define ddsd               ((void *)0x18C407A8)            /* the DDSURFACEDESC passed to CreateSurface */
 
@@ -47,8 +47,8 @@ static long CallCreateSurface(void *ddObj, void **out)
     return ((long (CC_STDCALL *)(void *, void *, void **, void *))VFUNC(ddObj, 6))(ddObj, ddsd, out, NULL);
 }
 
-/* 0x18C04450 (rebuilt): the surface creation; the entry of the engine's table at 0x18C331EC */
-static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, unsigned height,
+/* 0x18C04450 (rebuilt): the surface creation; slot 0x2C of the non-NT4 surface vtable */
+long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, unsigned height,
                                               unsigned char useVideoMemory, unsigned char wants3DDevice,
                                               unsigned char isTexture, unsigned pixelFormatKind,
                                               unsigned char isPrimary, unsigned char wantsFlipChain,
@@ -134,28 +134,11 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
     return hr;
 }
 
-/* installs the rebuilt function into the engine's table, once the engine is loaded; the entry must still hold the
- * original address (0x18C04450) */
-void S4R_GfxInstallSurfacePatch()
+/* installs the GfxEngine render path hooks (GfxEngineHooks.cpp) once GfxEngine.dll is loaded, before InitEngine runs */
+void S4R_GfxInstallRenderHooks()
 {
-    static bool done = false;
     HMODULE gfx = GetModuleHandleA("GfxEngine.dll");
-    if (!gfx)
-        return;
-    /* the entry hooks of the GfxEngine render path (GfxEngineHooks.cpp): installed once, before InitEngine runs */
-    engine::gfxengine::S4R_GfxInstallHooks((unsigned char *)gfx);
-    if (done)
-        return;
-    unsigned char *base = (unsigned char *)gfx;
-    void **slot = (void **)(base + (0x18C331ECu - 0x18C00000u));
-    void *original = base + (0x18C04450u - 0x18C00000u);
-    if (*slot != original)
-        return;
-    done = true;
-    DWORD old = 0;
-    VirtualProtect(slot, sizeof(void *), PAGE_READWRITE, &old);
-    *slot = (void *)S4R_GfxCreateSurface;
-    VirtualProtect(slot, sizeof(void *), old, &old);
-    S4R_Log("GfxEngine surface creation: rebuilt function installed (same behaviour as the original)");
+    if (gfx)
+        engine::gfxengine::S4R_GfxInstallHooks((unsigned char *)gfx);
 }
 }

@@ -46,7 +46,7 @@ Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbe
 
 | Path | What |
 |---|---|
-| `GfxSurfaceCreate.cpp` | the surface creation 0x18C04450 (rebuilt before, moved here); `S4R_GfxInstallSurfacePatch` installs it and the hooks below |
+| `GfxSurfaceCreate.cpp` | the surface creation 0x18C04450 (rebuilt before, moved here); `S4R_GfxInstallRenderHooks` installs the hooks below |
 | `GfxEngineGlobals.hpp` | the GfxEngine globals used by the rebuilt functions (the `SGfxRenderConfiguration` copy at 0x18C38FC8, the device pointer at 0x18C664F4, the original helpers) |
 | `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
 | `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
@@ -57,6 +57,7 @@ Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbe
 | `landscape\VertexBuffer.cpp`, `landscape\VertexTemplates.cpp` | the vertex buffer 0x18C2BA60, the texture coordinate templates 0x18C27780 and the slot reset 0x18C27890 |
 | `delta\` | the landscape delta draw (0x18C25610), namespace `engine::gfxengine::delta`: `DeltaBody`, one file per address range; it redraws the cells with bit 0x40 of byte 3 set, in the row range [0x18C39080, 0x18C39084] |
 | `camera\` | the camera window draw (0x18C2C240), namespace `engine::gfxengine::camera`: `CameraDraw` and `CameraBody`, a copy of the landscape draw with its own globals and stack layout; it uses the landscape `TextureBatch`, `TileTriple` and `SoftwareTriangle` |
+| `GfxSurfaceVTables.cpp` | the two surface vtables, defined here: the wrappers no longer use the DLL's, so `S4REBUILD_SKIP` of a surface hook does not reach calls through a vtable |
 | `GfxSurface.cpp`, `GfxSurfaceNonNt4.*` | the two surface wrappers around the DirectDraw surface (vtables 0x18C33214 and 0x18C331C0; the second name is a guess) |
 | `GfxCacheManager.*`, `GfxRecordTable.*`, `GfxGlobalSetters.*` | the cache manager's entry and lock methods, the 16-byte record list at 0x18C60F28, and small global setters (the last two names are guesses) |
 | `objectdraw\` | the seven software object draws (0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70; slots 0..6, namespace `engine::gfxengine::objectdraw`, `ObjectDrawSlot<n>`, names are guesses) and `DrawShadow`, their hook entries with the in-game comparison against the original; the seven hardware draws (`ObjectDrawHardwareSlot<n>`), their hook entries `HardwareShadow` and the helper addresses `HardwareHelpers`; the helpers (`ObjectDrawHardwareCachedPicture`, `ObjectDrawHardwareBlit`, `ObjectDrawCacheEntry`), their hook entries `HelperShadow` and their callee addresses `CacheCalls` |
@@ -68,7 +69,7 @@ Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbe
 ## How the hooks work
 
 `Exe\GfxEngine.dll` is not replaced and stays untouched (it is a game file). The rebuilt functions are installed into
-the loaded GfxEngine at its original entry addresses: `S4R_GfxInstallSurfacePatch` (called before `InitEngine` in
+the loaded GfxEngine at its original entry addresses: `S4R_GfxInstallRenderHooks` (called before `InitEngine` in
 `CGameStateHandler_Render.cpp`) calls the installer in `GfxEngineHooks.cpp`, which checks that the module is at
 0x18C00000 (the rebuild uses absolute addresses), checks the 5 expected bytes of each entry, writes `E9 rel32`
 with `VirtualProtect`, and logs how many were installed. `S4REBUILD_SKIP=<name>` leaves a hook out, as for the

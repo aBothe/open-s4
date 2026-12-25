@@ -23,8 +23,9 @@ namespace engine::gfxengine {
 
 class GfxSurfaceNonNt4 {
 public:
-    static constexpr uintptr_t kVtableNonNt4 = 0x18C331C0; /* the vtable of the constructor 0x18C04420 */
-    static constexpr uintptr_t kVtableNt4 = 0x18C33214;    /* the vtable of the NT4 constructor 0x18C049A0 */
+    static constexpr int kSlotCount = 21;
+    static void *const kVtableNonNt4[kSlotCount]; /* of the constructor 0x18C04420 (DLL: 0x18C331C0); GfxSurfaceVTables.cpp */
+    static void *const kVtableNt4[kSlotCount];    /* of the NT4 constructor 0x18C049A0 (DLL: 0x18C33214) */
 
     const void *vtable;   /* +0x00 */
     void *surface4;       /* +0x04 */
@@ -141,5 +142,13 @@ void *CC_THISCALL S4R_GfxSurfaceNonNt4_GetWrapped(GfxSurfaceNonNt4 *self);
 void *CC_THISCALL S4R_GfxSurfaceNonNt4_SetWrapped(GfxSurfaceNonNt4 *self, void *surface);
 
 } /* namespace engine::gfxengine */
+
+namespace engine {
+/* 0x18C04450 (rebuilt, GfxSurfaceCreate.cpp): slot 0x2C of the non-NT4 vtable */
+long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, unsigned height,
+                                      unsigned char useVideoMemory, unsigned char wants3DDevice,
+                                      unsigned char isTexture, unsigned pixelFormatKind, unsigned char isPrimary,
+                                      unsigned char wantsFlipChain, unsigned char wantsBackBuffer);
+} /* namespace engine */
 
 #endif

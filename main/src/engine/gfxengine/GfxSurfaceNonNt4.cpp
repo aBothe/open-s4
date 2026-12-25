@@ -64,7 +64,7 @@ bool IsBusy(uint32_t hr)
 
 GfxSurfaceNonNt4 *GfxSurfaceNonNt4::Construct(GfxSurfaceNonNt4 *self)
 {
-    self->vtable = reinterpret_cast<const void *>(kVtableNonNt4);
+    self->vtable = kVtableNonNt4;
     self->wrapped8 = NULL;
     self->surface4 = NULL;
     self->flag = 0;
@@ -73,7 +73,7 @@ GfxSurfaceNonNt4 *GfxSurfaceNonNt4::Construct(GfxSurfaceNonNt4 *self)
 
 GfxSurfaceNonNt4 *GfxSurfaceNonNt4::ConstructNt4(GfxSurfaceNonNt4 *self)
 {
-    self->vtable = reinterpret_cast<const void *>(kVtableNt4);
+    self->vtable = kVtableNt4;
     self->wrapped8 = NULL;
     self->flag = 0;
     return self;
