@@ -56,10 +56,10 @@ inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_lan
  * of the column and the row (DirtyColumnOrigin, DirtyRowOrigin), and the view of the previous frame (Previous*). The
  * names are GUESSES from their uses in Draw.cpp; the addresses are the original's */
 inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x8)); }
-inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, 0x18CA08C4); }
+inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_cameraState) + 0x10)); }
 inline int32_t &SavedFracX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_savedFracX)); }
 inline int32_t &SavedFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x14)); }
-inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, 0x18CA08C0); }
+inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_cameraState) + 0xC)); }
 inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_scrollState) + 0x18)); }
 inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x4)); }
 inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x8)); }

@@ -52,6 +52,7 @@ extern uint32_t S4R_previousFraction[0x2];   /* 0x18C983DC: the previous scroll 
 extern uint32_t S4R_texturePalettes[0x2100];   /* 0x18C983E4: 44 palettes of 0x300 bytes */
 extern uint32_t S4R_scrollState[0x8];   /* 0x18CA07E4: saved and previous scroll values, the map stride */
 extern uint32_t S4R_texturePages[0x2C];   /* 0x18CA0804: 44 texture pointers */
+extern uint32_t S4R_cameraState[0x5];   /* 0x18CA08B4: camera sums and origins */
 
 } /* extern "C" */
 

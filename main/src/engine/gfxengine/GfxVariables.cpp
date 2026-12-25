@@ -45,5 +45,6 @@ uint32_t S4R_previousFraction[0x2];
 uint32_t S4R_texturePalettes[0x2100];
 uint32_t S4R_scrollState[0x8];
 uint32_t S4R_texturePages[0x2C];
+uint32_t S4R_cameraState[0x5];
 
 } /* extern "C" */
