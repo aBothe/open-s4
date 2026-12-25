@@ -26,14 +26,14 @@ public:
     static uint64_t &ShiftCount() { return GAME_VAR(uint64_t, 0x18CB8028); }   /* psrld (count) */
 
     /* the source qwords of the two colour formats that SetColourConstants copies into MaskLow..ShiftCount (0x18CB8030..68) */
-    static uint64_t &Format555Low() { return GAME_VAR(uint64_t, 0x18CB8030); }
-    static uint64_t &Format555Multiplier() { return GAME_VAR(uint64_t, 0x18CB8038); }
-    static uint64_t &Format555High() { return GAME_VAR(uint64_t, 0x18CB8040); }
-    static uint64_t &Format555Shift() { return GAME_VAR(uint64_t, 0x18CB8048); }
-    static uint64_t &Format565Low() { return GAME_VAR(uint64_t, 0x18CB8050); }
-    static uint64_t &Format565Multiplier() { return GAME_VAR(uint64_t, 0x18CB8058); }
-    static uint64_t &Format565High() { return GAME_VAR(uint64_t, 0x18CB8060); }
-    static uint64_t &Format565Shift() { return GAME_VAR(uint64_t, 0x18CB8068); }
+    static constexpr uint64_t Format555Low() { return 0x00F800F800F800F8ull; } /* 0x18CB8030 */
+    static constexpr uint64_t Format555Multiplier() { return 0x2000000820000008ull; } /* 0x18CB8038 */
+    static constexpr uint64_t Format555High() { return 0x0000F8000000F800ull; } /* 0x18CB8040 */
+    static constexpr uint64_t Format555Shift() { return 0x0000000000000006ull; } /* 0x18CB8048 */
+    static constexpr uint64_t Format565Low() { return 0x00F800F800F800F8ull; } /* 0x18CB8050 */
+    static constexpr uint64_t Format565Multiplier() { return 0x2000000420000004ull; } /* 0x18CB8058 */
+    static constexpr uint64_t Format565High() { return 0x0000FC000000FC00ull; } /* 0x18CB8060 */
+    static constexpr uint64_t Format565Shift() { return 0x0000000000000005ull; } /* 0x18CB8068 */
 
     /* the gradient table at 0x18CB8000: one int16 per channel, index = channel - 0x10 (channels 0x10..0x12 at index 0..2,
      * channels 0x14..0x16 at index 4..6; index 3 is not written). Written by the gradient step of Draw (GUESS on the layout) */
