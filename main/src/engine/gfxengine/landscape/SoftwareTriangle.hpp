@@ -19,11 +19,59 @@ public:
      * control word through the original 0x18C2FE1C. Preserves every register. */
     static void SetColourConstants(uint32_t format);
 
-    /* the four masks of the pixel conversion, as SetColourConstants writes them (the names are GUESSES from the uses) */
-    static uint64_t &MaskLow() { return GAME_VAR(uint64_t, 0x18CB8010); }      /* pand (mask) */
-    static uint64_t &Multiplier() { return GAME_VAR(uint64_t, 0x18CB8018); }   /* pmaddwd (multiplier) */
-    static uint64_t &MaskHigh() { return GAME_VAR(uint64_t, 0x18CB8020); }     /* pand (mask) */
-    static uint64_t &ShiftCount() { return GAME_VAR(uint64_t, 0x18CB8028); }   /* psrld (count) */
+    /* the variables of the DLL that the routine works in (0x18CA1200..0x18CB7DA0 and 0x18CB8000..0x18CB8078), all zero at
+     * start. The names of the fields are GUESSES from their uses */
+
+    /* one side of the triangle, per screen row (0x18CA159C left, 0x18CAC99C right): x, and on the left side the start
+     * values of the texture position and of the six colour channels */
+    static constexpr int32_t kRows = 1280;
+    struct EdgeTable {
+        uint32_t x[kRows];
+        uint32_t u[kRows];          /* +0x1400: attribute +0x18, 16.16 */
+        uint32_t v[kRows];          /* +0x2800: attribute +0x1C, 16.16 */
+        uint32_t colour12[kRows];   /* +0x3C00: the channel of vertex byte +0x12 */
+        uint32_t colour11[kRows];   /* +0x5000 */
+        uint32_t colour10[kRows];   /* +0x6400 */
+        uint32_t colour16[kRows];   /* +0x7800 */
+        uint32_t colour15[kRows];   /* +0x8C00 */
+        uint32_t colour14[kRows];   /* +0xA000 */
+    };
+    static_assert(sizeof(EdgeTable) == 0xB400, "one side of the edge tables");
+    static inline EdgeTable s_edges[2] = {};     /* [0] left, [1] right */
+
+    static inline uint32_t s_poolCursor = 0;     /* 0x18CA1200: address of the next free vertex of the pool */
+    static inline uint32_t s_pool[12][8] = {};   /* 0x18CA1204: the vertices the clipper creates, 0x20 bytes each */
+    static inline uint32_t s_clipList[96] = {};  /* 0x18CA1384: vertex addresses, the outputs of the two clip passes */
+
+    static inline uint32_t s_texelBase = 0;      /* 0x18CA1538: the texels argument of the call */
+    static inline uint32_t s_rowBase = 0;        /* 0x18CA153C: address of the first x of the current edge */
+    static inline int32_t s_minY = 0;            /* 0x18CA1544: the rows of the triangle */
+    static inline int32_t s_maxY = 0;            /* 0x18CA1548 */
+    static inline uint32_t s_attrA = 0;          /* 0x18CA1590: the x step of attribute +0x18, rotated by 16 */
+    static inline uint32_t s_attrB = 0;          /* 0x18CA1594: the same for attribute +0x1C */
+
+    static inline uint16_t s_savedControlWord = 0;    /* 0x18CB7D9C: the caller's x87 control word */
+    static inline uint16_t s_triangleControlWord = 0; /* 0x18CB7D9E: the control word of the routine */
+
+    /* 0x18CB8000: the x steps of the colour channels, index = vertex byte - 0x10 (index 3 and 7 are not written); the
+     * texel loop loads the two halves as qwords */
+    alignas(8) static inline int16_t s_gradient[8] = {};
+    static uint64_t GradientQword(uint32_t half)
+    {
+        uint64_t q;
+        __builtin_memcpy(&q, &s_gradient[half * 4u], sizeof q);
+        return q;
+    }
+
+    /* 0x18CB8010..0x18CB8028: the masks of the pixel conversion, written by SetColourConstants */
+    static inline uint64_t s_maskLow = 0;      /* pand (mask) */
+    static inline uint64_t s_multiplier = 0;   /* pmaddwd (multiplier) */
+    static inline uint64_t s_maskHigh = 0;     /* pand (mask) */
+    static inline uint64_t s_shiftCount = 0;   /* psrld (count) */
+
+    /* 0x18CB8070 and 0x18CB8074: the texel steps of the row loop. [1] is slope18 + (slope1C << shift), [0] is that plus
+     * 1 << shift; the loop takes [0] when the v fraction carries */
+    static inline uint32_t s_texelStep[2] = {};
 
     /* the source qwords of the two colour formats that SetColourConstants copies into MaskLow..ShiftCount (0x18CB8030..68) */
     static constexpr uint64_t Format555Low() { return 0x00F800F800F800F8ull; } /* 0x18CB8030 */
@@ -34,23 +82,6 @@ public:
     static constexpr uint64_t Format565Multiplier() { return 0x2000000420000004ull; } /* 0x18CB8058 */
     static constexpr uint64_t Format565High() { return 0x0000FC000000FC00ull; } /* 0x18CB8060 */
     static constexpr uint64_t Format565Shift() { return 0x0000000000000005ull; } /* 0x18CB8068 */
-
-    /* the gradient table at 0x18CB8000: one int16 per channel, index = channel - 0x10 (channels 0x10..0x12 at index 0..2,
-     * channels 0x14..0x16 at index 4..6; index 3 is not written). Written by the gradient step of Draw (GUESS on the layout) */
-    static int16_t &GradientWord(uint32_t index) { return GAME_VAR(int16_t, 0x18CB8000u + index * 2u); }
-    /* the two qwords of the table, loaded into the mm6 and mm7 of the texel loop */
-    static uint64_t &GradientQwordLow() { return GAME_VAR(uint64_t, 0x18CB8000); }
-    static uint64_t &GradientQwordHigh() { return GAME_VAR(uint64_t, 0x18CB8008); }
-
-    /* the texel steps of the row loop: TexelStep (0x18CB8074) is slope18 + (slope1C << shift), TexelStepPlusOne (0x18CB8070)
-     * is that plus 1 << shift (GUESS on the names). TexelStepAt is the same table indexed by a byte offset */
-    static uint32_t &TexelStep() { return GAME_VAR(uint32_t, 0x18CB8074); }
-    static uint32_t &TexelStepPlusOne() { return GAME_VAR(uint32_t, 0x18CB8070); }
-    static uint32_t &TexelStepAt(uint32_t offset) { return GAME_VAR(uint32_t, 0x18CB8074u + offset); }
-
-    /* the texel base pointer of the call (the texels argument, stored at entry) and the base of the current row (GUESS) */
-    static uint32_t &TexelBase() { return GAME_VAR(uint32_t, 0x18CA1538); }
-    static uint32_t &RowBase() { return GAME_VAR(uint32_t, 0x18CA153C); }
 
     /* the float constants of the clip, gradient and slope code (0x18C3A700..0x18C3A728; the names are GUESSES) */
     static constexpr float kClipLowerBound = 0.0f;           /* 0x18C3A700 */
@@ -69,9 +100,6 @@ public:
     /* the shift count of the texel steps (cl is taken & 31 by the shift) */
     static inline uint32_t s_texelShift = 8;   /* 0x18C3A73C */
 
-    /* the clip bounds of the triangle's rows: 0x7FFF is set as the first (minY), 0xFFFF8001 as the second (GUESS) */
-    static int32_t &MinY() { return GAME_VAR(int32_t, 0x18CA1544); }
-    static int32_t &MaxY() { return GAME_VAR(int32_t, 0x18CA1548); }
 };
 
 /* hook entry of 0x18C2E8CB (cdecl, five stack arguments, the caller pops them) */

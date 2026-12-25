@@ -923,6 +923,9 @@ struct MovedRange { uintptr_t from, to; };
 constexpr MovedRange kMovedState[] = {
     {0x18C39F98, 0x18C39FAC}, /* MiniMap: scales and view frame */
     {0x18C3A72C, 0x18C3A740}, /* Grid and SoftwareTriangle::s_texelShift */
+    {0x18C3A740, 0x18C3AF3C}, /* the float(i) table of the software triangle (computed now) */
+    {0x18CA1200, 0x18CB7DA0}, /* SoftwareTriangle's working memory and landscape::s_templateWord */
+    {0x18CB8000, 0x18CB8078}, /* SoftwareTriangle: gradients, colour constants, texel steps */
     {0x18C66AC8, 0x18C6D14C}, /* MiniMap::Counts */
     {0x18C6D150, 0x18C737DC}, /* MiniMapRenderer: countdown and scan position */
 };

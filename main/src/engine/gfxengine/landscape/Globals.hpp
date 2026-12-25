@@ -22,8 +22,9 @@ inline uint32_t &TexturePixels() { return GAME_VAR(uint32_t, 0x18CA11E0); }  /* 
 inline int32_t &MapStride() { return GAME_VAR(int32_t, 0x18CA07F8); }  /* the map size in cells (LayerMapSize, copied by the prologue) */
 inline uint8_t &TextureFlagByte() { return GAME_VAR(uint8_t, 0x18CA11F0); }  /* the flag byte of the texture select (GUESS: name from its uses) */
 inline int32_t &CornerPhase() { return GAME_VAR(int32_t, 0x18CA11F8); }  /* set to ebp or 0xF by the column code, read as the corner index (GUESS) */
-inline uint32_t &TemplateWord() { return GAME_VAR(uint32_t, 0x18CA155C); }  /* a dword of the vertex templates (GUESS: name from its uses) */
-inline int32_t &TemplateWordSigned() { return GAME_VAR(int32_t, 0x18CA155C); }  /* TemplateWord, read signed (the software triangle shifts it) */
+inline uint32_t s_templateWord = 0;   /* 0x18CA155C: a dword of the vertex templates (GUESS: name from its uses) */
+inline uint32_t &TemplateWord() { return s_templateWord; }
+inline int32_t &TemplateWordSigned() { return reinterpret_cast<int32_t &>(s_templateWord); }  /* TemplateWord, read signed (the software triangle shifts it) */
 inline float &ColumnTempA() { return GAME_VAR(float, 0x18C76784); }  /* a float temporary of the column code (GUESS) */
 inline float &ColumnTempB() { return GAME_VAR(float, 0x18C76788); }  /* the float temporary of the column code (GUESS) */
 inline const float &ColumnThreshold() { return constants::kColumnThreshold; }  /* the column threshold (GUESS: a constant read by BeginColumn) */
@@ -42,11 +43,6 @@ inline const float &ColumnFactor() { return constants::kColumnFactor; }  /* a fl
 inline uint32_t &TextureSlotBits() { return GAME_VAR(uint32_t, 0x18CA11CC); }  /* TextureSlot, as its raw dword */
 inline uint32_t &TextureSlotBiasBits() { return GAME_VAR(uint32_t, 0x18CA11D4); }  /* TextureSlotBias, as its raw dword */
 inline uint32_t &MapStrideBits() { return GAME_VAR(uint32_t, 0x18CA07F8); }  /* MapStride, as its raw dword */
-inline uint32_t &SoftwarePoolCursor() { return GAME_VAR(uint32_t, 0x18CA1200); }  /* the next free slot of the software triangle pool (GUESS) */
-inline uint32_t &AttrA() { return GAME_VAR(uint32_t, 0x18CA1590); }  /* a vertex attribute written from Attr(0x18) (GUESS) */
-inline int16_t &AttrAHalf() { return GAME_VAR(int16_t, 0x18CA1590); }  /* the low half of AttrA, read signed (GUESS) */
-inline uint32_t &AttrB() { return GAME_VAR(uint32_t, 0x18CA1594); }  /* a vertex attribute written from Attr(0x1C) (GUESS) */
-inline int16_t &AttrBHalf() { return GAME_VAR(int16_t, 0x18CA1594); }  /* the low half of AttrB, read signed (GUESS) */
 inline int32_t &SampleA() { return GAME_VAR(int32_t, 0x18C76B9C); }  /* a corner sample word read by BeginCell (GUESS) */
 inline uint32_t &SampleAUnsigned() { return GAME_VAR(uint32_t, 0x18C76B9C); }  /* SampleA, read unsigned by CornerSample (GUESS) */
 inline int32_t &SampleB() { return GAME_VAR(int32_t, 0x18C76BDC); }  /* a corner sample word read by BeginCell (GUESS) */

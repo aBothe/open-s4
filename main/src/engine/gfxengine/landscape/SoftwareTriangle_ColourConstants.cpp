@@ -8,19 +8,20 @@
  *   call 0x18C2FE1C (BuildControlWords below).
  * The copies are fld qword / fstp qword pairs; a copy of the 64 bits gives the same value (the constants are not NaNs).
  */
+#include <stdint.h>
 #include "msvc6.h"
 #include "engine/gfxengine/landscape/SoftwareTriangle.hpp"
 
 namespace engine::gfxengine::landscape {
 
-/* 0x18C2FE1C: saves the x87 control word to 0x18CB7D9C and builds at 0x18CB7D9E the one the triangle code loads: the
+/* 0x18C2FE1C: saves the x87 control word to s_savedControlWord and builds in s_triangleControlWord the one the triangle code loads: the
  * same word with 24 bit precision, round to nearest and all exceptions masked (nothing is loaded here) */
 namespace {
 void BuildControlWords()
 {
-    uint16_t &saved = GAME_VAR(uint16_t, 0x18CB7D9C);
+    uint16_t &saved = SoftwareTriangle::s_savedControlWord;
     __asm__ __volatile__("fstcw %0" : "=m"(saved));
-    GAME_VAR(uint16_t, 0x18CB7D9E) = static_cast<uint16_t>((saved & 0xF0C0) | 0x3F);
+    SoftwareTriangle::s_triangleControlWord = static_cast<uint16_t>((saved & 0xF0C0) | 0x3F);
 }
 } /* namespace */
 
@@ -28,16 +29,16 @@ void BuildControlWords()
 void SoftwareTriangle::SetColourConstants(uint32_t format)
 {
     if (format == 0x555) {
-        SoftwareTriangle::MaskLow() = SoftwareTriangle::Format555Low();
-        SoftwareTriangle::Multiplier() = SoftwareTriangle::Format555Multiplier();
-        SoftwareTriangle::MaskHigh() = SoftwareTriangle::Format555High();
-        SoftwareTriangle::ShiftCount() = SoftwareTriangle::Format555Shift();
+        SoftwareTriangle::s_maskLow = SoftwareTriangle::Format555Low();
+        SoftwareTriangle::s_multiplier = SoftwareTriangle::Format555Multiplier();
+        SoftwareTriangle::s_maskHigh = SoftwareTriangle::Format555High();
+        SoftwareTriangle::s_shiftCount = SoftwareTriangle::Format555Shift();
     }
     if (format == 0x565) {
-        SoftwareTriangle::MaskLow() = SoftwareTriangle::Format565Low();
-        SoftwareTriangle::Multiplier() = SoftwareTriangle::Format565Multiplier();
-        SoftwareTriangle::MaskHigh() = SoftwareTriangle::Format565High();
-        SoftwareTriangle::ShiftCount() = SoftwareTriangle::Format565Shift();
+        SoftwareTriangle::s_maskLow = SoftwareTriangle::Format565Low();
+        SoftwareTriangle::s_multiplier = SoftwareTriangle::Format565Multiplier();
+        SoftwareTriangle::s_maskHigh = SoftwareTriangle::Format565High();
+        SoftwareTriangle::s_shiftCount = SoftwareTriangle::Format565Shift();
     }
     BuildControlWords();
     S4R_NO_TAIL_JUMP();
