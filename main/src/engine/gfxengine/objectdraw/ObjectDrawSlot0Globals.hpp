@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT0GLOBALS_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "msvc6.h"
 
@@ -13,8 +14,8 @@ namespace engine::gfxengine::objectdraw {
 
 struct ObjectDrawSlot0Globals {
     /* clip limits of the view in units (x: 0x18C38FD8, y: 0x18C38FDC) and the lower x limit of the extent test (0x18C39028) */
-    static int32_t &ClipRight() { return GAME_VAR(int32_t, 0x18C38FD8); }
-    static int32_t &ClipBottom() { return GAME_VAR(int32_t, 0x18C38FDC); }
+    static int32_t &ClipRight() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10)); }
+    static int32_t &ClipBottom() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14)); }
     static int32_t &ClipLeft() { return GAME_VAR(int32_t, 0x18C39028); }
 
     /* the zoom factor as a float (0x18C39060, the same word as CameraViewState::TriangleScale()) */

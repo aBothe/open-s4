@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWSLOT1GLOBALS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -14,9 +15,9 @@ namespace engine::gfxengine::objectdraw {
 
 struct ObjectDrawSlot1Globals {
     /* 0x18C38FD8: the first column behind the clip rectangle (a draw starting there or further right is skipped) */
-    static int32_t &ClipRight() { return GAME_VAR(int32_t, 0x18C38FD8); }
+    static int32_t &ClipRight() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10)); }
     /* 0x18C38FDC: the first row behind the clip rectangle */
-    static int32_t &ClipBottom() { return GAME_VAR(int32_t, 0x18C38FDC); }
+    static int32_t &ClipBottom() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14)); }
     /* 0x18C39028: the leftmost column a draw may reach (the top edge is tested against 0 instead) */
     static int32_t &ClipLeft() { return GAME_VAR(int32_t, 0x18C39028); }
     /* 0x18C39060: the zoom of the object draws (float, multiplies the header offsets and the rounding) */

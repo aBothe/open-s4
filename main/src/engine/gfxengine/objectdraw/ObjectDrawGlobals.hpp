@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_OBJECTDRAW_OBJECTDRAWGLOBALS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -26,9 +27,9 @@ struct ObjectDrawGlobals {
     /* 0x18C39028: left edge of the clip rectangle */
     static int32_t &ClipLeft() { return GAME_VAR(int32_t, 0x18C39028); }
     /* 0x18C38FD8: right edge of the clip rectangle */
-    static int32_t &ClipRight() { return GAME_VAR(int32_t, 0x18C38FD8); }
+    static int32_t &ClipRight() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10)); }
     /* 0x18C38FDC: bottom edge of the clip rectangle */
-    static int32_t &ClipBottom() { return GAME_VAR(int32_t, 0x18C38FDC); }
+    static int32_t &ClipBottom() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14)); }
     /* 0x18C76738: pointer to the table of sizes that the header words index */
     static int32_t *&Sizes() { return GAME_VAR(int32_t *, 0x18C76738); }
     /* 0x18C76318: pointer to the 16.16 step (source columns to output pixels) */

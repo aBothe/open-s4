@@ -5,6 +5,7 @@
  * fill of the rectangle, and the object's end calls. Returns Done for al=1 and Failed for al=0.
  */
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/EngineCallbacks.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -170,7 +171,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             }
             GAME_VAR(uint32_t, 0x18C76728) = f.deviceWidth;
             GAME_VAR(uint32_t, 0x18C76724) = f.deviceWidth;
-            GAME_VAR(uint32_t, 0x18C76304) = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18C38FD8)) * 2u;
+            GAME_VAR(uint32_t, 0x18C76304) = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
             GAME_VAR(uint32_t, 0x18C76720) = f.deviceHeight;
         }
 
@@ -191,10 +192,10 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             GAME_VAR(int32_t, 0x18C74C48) = minA = 0;
         if (minB < 0)
             GAME_VAR(int32_t, 0x18C74C4C) = minB = 0;
-        const int32_t cols = GAME_VAR(int32_t, 0x18C38FDC);
+        const int32_t cols = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14));
         if (maxB >= cols)
             GAME_VAR(int32_t, 0x18C74C54) = maxB = cols - 1;
-        const int32_t rows = GAME_VAR(int32_t, 0x18C38FD8);
+        const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
         if (maxA >= rows)
             GAME_VAR(int32_t, 0x18C74C50) = maxA = rows - 1;
 

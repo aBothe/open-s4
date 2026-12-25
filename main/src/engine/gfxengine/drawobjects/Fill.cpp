@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/drawobjects/BlitScratch.hpp"
@@ -230,12 +231,12 @@ bool Pieces::Fill(Frame &f)
          /* 18c14121 mov dword ptr [0x18cb7e24], edx */ S4R_blitScratch.step = static_cast<uint32_t>(edx);
          /* 18c14127 jl 0x18c143e1 */ if (fl.sf != fl.of) goto L_18c143e1;
          /* 18c1412d add eax, ecx */ { uint32_t t = Add(fl, eax, ecx, 32); eax = t; }
-         /* 18c1412f mov ecx, dword ptr [0x18c38fd8] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u)));
+         /* 18c1412f mov ecx, dword ptr [0x18c38fd8] */ ecx = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10))));
          /* 18c14135 cmp eax, ecx */ (void)Sub(fl, eax, ecx, 32);
          /* 18c14137 jge 0x18c143e1 */ if (fl.sf == fl.of) goto L_18c143e1;
          /* 18c1413d pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c1413e mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c14144 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c14144 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c1414a jge 0x18c143db */ if (fl.sf == fl.of) goto L_18c143db;
          /* 18c14150 add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c14156 jl 0x18c143db */ if (fl.sf != fl.of) goto L_18c143db;
@@ -416,12 +417,12 @@ bool Pieces::Fill(Frame &f)
          /* 18c143dc jmp 0x18c14798 */ goto L_18c14798;
         L_18c143e1: /* 18c143e1 pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c143e2 mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c143e8 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c143e8 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c143ee jge 0x18c14797 */ if (fl.sf == fl.of) goto L_18c14797;
          /* 18c143f4 add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c143fa jl 0x18c14797 */ if (fl.sf != fl.of) goto L_18c14797;
          /* 18c14400 mov ebx, dword ptr [0x18cb7e20] */ ebx = static_cast<uint32_t>(S4R_blitScratch.x);
-         /* 18c14406 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u))), 32);
+         /* 18c14406 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10)))), 32);
          /* 18c1440c jge 0x18c14797 */ if (fl.sf == fl.of) goto L_18c14797;
          /* 18c14412 add ebx, dword ptr [0x18cb7e08] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.width), 32); ebx = t; }
          /* 18c14418 jl 0x18c14797 */ if (fl.sf != fl.of) goto L_18c14797;
@@ -739,13 +740,13 @@ bool Pieces::Fill(Frame &f)
          /* 18c148c0 test ecx, ecx */ (void)Logic(fl, ecx & ecx, 32);
          /* 18c148c2 mov dword ptr [0x18cb7e24], eax */ S4R_blitScratch.step = static_cast<uint32_t>(eax);
          /* 18c148c7 jl 0x18c14b80 */ if (fl.sf != fl.of) goto L_18c14b80;
-         /* 18c148cd mov eax, dword ptr [0x18c38fd8] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u)));
+         /* 18c148cd mov eax, dword ptr [0x18c38fd8] */ eax = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10))));
          /* 18c148d2 add ecx, edx */ { uint32_t t = Add(fl, ecx, edx, 32); ecx = t; }
          /* 18c148d4 cmp ecx, eax */ (void)Sub(fl, ecx, eax, 32);
          /* 18c148d6 jge 0x18c14b80 */ if (fl.sf == fl.of) goto L_18c14b80;
          /* 18c148dc pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c148dd mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c148e3 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c148e3 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c148e9 jge 0x18c14b7a */ if (fl.sf == fl.of) goto L_18c14b7a;
          /* 18c148ef add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c148f5 jl 0x18c14b7a */ if (fl.sf != fl.of) goto L_18c14b7a;
@@ -926,12 +927,12 @@ bool Pieces::Fill(Frame &f)
          /* 18c14b7b jmp 0x18c14f37 */ goto L_18c14f37;
         L_18c14b80: /* 18c14b80 pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c14b81 mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c14b87 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c14b87 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c14b8d jge 0x18c14f36 */ if (fl.sf == fl.of) goto L_18c14f36;
          /* 18c14b93 add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c14b99 jl 0x18c14f36 */ if (fl.sf != fl.of) goto L_18c14f36;
          /* 18c14b9f mov ebx, dword ptr [0x18cb7e20] */ ebx = static_cast<uint32_t>(S4R_blitScratch.x);
-         /* 18c14ba5 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u))), 32);
+         /* 18c14ba5 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10)))), 32);
          /* 18c14bab jge 0x18c14f36 */ if (fl.sf == fl.of) goto L_18c14f36;
          /* 18c14bb1 add ebx, dword ptr [0x18cb7e08] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.width), 32); ebx = t; }
          /* 18c14bb7 jl 0x18c14f36 */ if (fl.sf != fl.of) goto L_18c14f36;
@@ -1249,13 +1250,13 @@ bool Pieces::Fill(Frame &f)
          /* 18c1505f test ecx, ecx */ (void)Logic(fl, ecx & ecx, 32);
          /* 18c15061 mov dword ptr [0x18cb7e24], eax */ S4R_blitScratch.step = static_cast<uint32_t>(eax);
          /* 18c15066 jl 0x18c1531f */ if (fl.sf != fl.of) goto L_18c1531f;
-         /* 18c1506c mov eax, dword ptr [0x18c38fd8] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u)));
+         /* 18c1506c mov eax, dword ptr [0x18c38fd8] */ eax = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10))));
          /* 18c15071 add ecx, edx */ { uint32_t t = Add(fl, ecx, edx, 32); ecx = t; }
          /* 18c15073 cmp ecx, eax */ (void)Sub(fl, ecx, eax, 32);
          /* 18c15075 jge 0x18c1531f */ if (fl.sf == fl.of) goto L_18c1531f;
          /* 18c1507b pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c1507c mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c15082 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c15082 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c15088 jge 0x18c15319 */ if (fl.sf == fl.of) goto L_18c15319;
          /* 18c1508e add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c15094 jl 0x18c15319 */ if (fl.sf != fl.of) goto L_18c15319;
@@ -1436,12 +1437,12 @@ bool Pieces::Fill(Frame &f)
          /* 18c1531a jmp 0x18c156d6 */ goto L_18c156d6;
         L_18c1531f: /* 18c1531f pushal */ esp -= 32u; At<uint32_t>(esp + 28u) = eax; At<uint32_t>(esp + 24u) = ecx; At<uint32_t>(esp + 20u) = edx; At<uint32_t>(esp + 16u) = ebx; At<uint32_t>(esp + 12u) = esp + 32u; At<uint32_t>(esp + 8u) = ebp; At<uint32_t>(esp + 4u) = esi; At<uint32_t>(esp) = edi;
          /* 18c15320 mov ebx, dword ptr [0x18cb7e14] */ ebx = static_cast<uint32_t>(S4R_blitScratch.y);
-         /* 18c15326 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fdcu))), 32);
+         /* 18c15326 cmp ebx, dword ptr [0x18c38fdc] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x14)))), 32);
          /* 18c1532c jge 0x18c156d5 */ if (fl.sf == fl.of) goto L_18c156d5;
          /* 18c15332 add ebx, dword ptr [0x18cb7e0c] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.height), 32); ebx = t; }
          /* 18c15338 jl 0x18c156d5 */ if (fl.sf != fl.of) goto L_18c156d5;
          /* 18c1533e mov ebx, dword ptr [0x18cb7e20] */ ebx = static_cast<uint32_t>(S4R_blitScratch.x);
-         /* 18c15344 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>((0x18c38fd8u))), 32);
+         /* 18c15344 cmp ebx, dword ptr [0x18c38fd8] */ (void)Sub(fl, ebx, static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_renderConfig) + 0x10)))), 32);
          /* 18c1534a jge 0x18c156d5 */ if (fl.sf == fl.of) goto L_18c156d5;
          /* 18c15350 add ebx, dword ptr [0x18cb7e08] */ { uint32_t t = Add(fl, ebx, static_cast<uint32_t>(S4R_blitScratch.width), 32); ebx = t; }
          /* 18c15356 jl 0x18c156d5 */ if (fl.sf != fl.of) goto L_18c156d5;

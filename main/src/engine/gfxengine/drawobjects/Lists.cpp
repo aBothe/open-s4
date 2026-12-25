@@ -16,6 +16,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/drawobjects/BlitScratch.hpp"
 #include "msvc6.h"
@@ -101,7 +102,7 @@ __attribute__((noinline)) void FillUnclipped()
         ".intel_syntax noprefix\n\t"
         "pushal\n\t"
         "mov ebx, dword ptr [_S4R_blitScratch+28]\n\t"
-        "cmp ebx, dword ptr [0x18c38fdc]\n\t"
+        "cmp ebx, dword ptr [_S4R_renderConfig+20]\n\t"
         "jge L18c133eb\n\t"
         "add ebx, dword ptr [_S4R_blitScratch+20]\n\t"
         "jl L18c133eb\n\t"
@@ -310,12 +311,12 @@ __attribute__((noinline)) void FillClipped()
         ".intel_syntax noprefix\n\t"
         "pushal\n\t"
         "mov ebx, dword ptr [_S4R_blitScratch+28]\n\t"
-        "cmp ebx, dword ptr [0x18c38fdc]\n\t"
+        "cmp ebx, dword ptr [_S4R_renderConfig+20]\n\t"
         "jge L18c137aa\n\t"
         "add ebx, dword ptr [_S4R_blitScratch+20]\n\t"
         "jl L18c137aa\n\t"
         "mov ebx, dword ptr [_S4R_blitScratch+40]\n\t"
-        "cmp ebx, dword ptr [0x18c38fd8]\n\t"
+        "cmp ebx, dword ptr [_S4R_renderConfig+16]\n\t"
         "jge L18c137aa\n\t"
         "add ebx, dword ptr [_S4R_blitScratch+16]\n\t"
         "jl L18c137aa\n\t"

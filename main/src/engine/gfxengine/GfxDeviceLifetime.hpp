@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXDEVICELIFETIME_HPP
 #define S4R_ENGINE_GFXENGINE_GFXDEVICELIFETIME_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxDeviceFields.hpp"
 
@@ -18,8 +19,8 @@ public:
     static bool ReleaseDevice();
     /* the bytes of the render configuration copy that ReleaseDevice reads: the fullscreen flag (byte 1 of RenderConfig(),
      * 0x18C38FC9) and the isNT4 flag (byte 3, 0x18C38FCB; the NT4 path releases the DirectDraw object) */
-    static uint8_t &FullscreenByte() { return GAME_VAR(uint8_t, 0x18C38FC9); }
-    static uint8_t &IsNT4Byte() { return GAME_VAR(uint8_t, 0x18C38FCB); }
+    static uint8_t &FullscreenByte() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_renderConfig) + 0x1)); }
+    static uint8_t &IsNT4Byte() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_renderConfig) + 0x3)); }
 
 private:
     static void ReleaseManagers(GfxDeviceFields *device);

@@ -3,6 +3,7 @@
  * checks the preconditions, computes the grid metrics, locks the surface of the device (or counts the device's own
  * draw), gives the extra list the area to draw (vtable slot 0) and starts the row loop at the first row.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include "msvc6.h"
@@ -123,7 +124,7 @@ Status Pieces::Setup(Frame &f)
     }
 
     /* 0x18C11C48: the grid metrics, the cell size and the origin (16.16 where the listing shifts by 16) */
-    const int32_t rows = GAME_VAR(int32_t, 0x18C38FD8);
+    const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
     const int32_t origin = GAME_VAR(int32_t, 0x18C39028);
     const int32_t cellWidth = GAME_VAR(int32_t, 0x18C38FF8);
     const int32_t cellHeight = GAME_VAR(int32_t, 0x18C38FFC);
@@ -131,7 +132,7 @@ Status Pieces::Setup(Frame &f)
     f.viewHeight = cellHeight;
     const uint32_t spanBase = (static_cast<uint32_t>(rows - origin) << 14) + static_cast<uint32_t>(cellWidth);
     f.columnSpan = static_cast<int32_t>(spanBase << 2) / cellWidth;
-    const int32_t cols = GAME_VAR(int32_t, 0x18C38FDC);
+    const int32_t cols = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14));
     f.rowSpan = static_cast<int32_t>((static_cast<uint32_t>(cols) << 16) + static_cast<uint32_t>(cellHeight)) / cellHeight;
 
     /* the last row of the loop: the scroll row plus the span, clamped to the map by the table at 0x18C76790 */
@@ -179,9 +180,9 @@ Status Pieces::Setup(Frame &f)
         GAME_VAR(uint32_t, 0x18C76720) = height;
         GAME_VAR(uint32_t, 0x18C76728) = surfacePointer;
         GAME_VAR(uint32_t, 0x18C76724) = surfacePointer;
-        const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18C38FD8)) * 2u;
+        const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
         GAME_VAR(uint32_t, 0x18C76304) = doubleRows;
-        const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, 0x18C38FDC)) - 1u;
+        const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14))) - 1u;
         GAME_VAR(uint32_t, 0x18C7672C) = lastColumn * height + doubleRows + surfacePointer;
     }
 
