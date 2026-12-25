@@ -1,0 +1,83 @@
+/*
+ * ObjectDrawHardwareSlot6.cpp - GfxEngine.dll 0x18C09110, a hardware object draw (table position 6).
+ *
+ * GUESS: the names of the draw and of its values. What the listing does:
+ *  - the source row is SourceRowOf(info) (NULL: result 0); the record is RecordOf(a5, info) (NULL: result 1).
+ *  - header words 0 and 1 are the source columns and rows; words 2 and 3 are offsets, scaled with ScaleRound (fistp
+ *    qword). left = (x - ScaleRound(word2)) >> 16 and top = (y - ScaleRound(word3)) >> 16, both integers.
+ *  - four integer tests return 1 before the call: left > ClipRight; top > ClipBottom;
+ *    left + (Sizes()[word0] >> 1) < ClipLeft; top + (Sizes()[word1] >> 1) < 0 (the halves are the listing's sar 1).
+ *  - otherwise the helper 0x18C0BCB0 draws the picture with the row, the stream (record + 12), word 5, 0x20, the sizes
+ *    of the record, the left and top as float bits, and a1 replicated into the three colour bytes (a1 * 0x10101), and 8.
+ *  - the result is 1.
+ */
+#include <stdint.h>
+#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "msvc6.h"
+#include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot6.hpp"
+
+namespace engine::gfxengine::objectdraw {
+namespace {
+
+/* 32-bit add as the listing does it (wraps, no trap) */
+int32_t Add32(int32_t a, int32_t b)
+{
+    return (int32_t)((uint32_t)a + (uint32_t)b);
+}
+
+/* fild/fmul/fistp qword: the header offset times the float factor, rounded by the FPU's mode; the low dword */
+int32_t ScaleRound(int32_t value, const float &scale)
+{
+    int64_t rounded;
+    __asm__ __volatile__("fildl %1\n\tfmuls %2\n\tfistpll %0" : "=m"(rounded) : "m"(value), "m"(scale));
+    return (int32_t)rounded;
+}
+
+/* fild of an integer, fstp dword: the float bits that the listing passes on */
+uint32_t FloatBitsOf(int32_t value)
+{
+    float asFloat;
+    __asm__ __volatile__("fildl %1\n\tfstps %0" : "=m"(asFloat) : "m"(value) : "st", "memory");
+    uint32_t bits;
+    __builtin_memcpy(&bits, &asFloat, sizeof bits);
+    return bits;
+}
+
+} /* namespace */
+
+uint8_t CC_CDECL ObjectDrawHardwareSlot6::Run(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5, uint32_t a6)
+{
+    (void)a6;
+    uint16_t *const row = ObjectDrawGlobals::SourceRowOf(info);
+    if (row == NULL)
+        return 0;
+    const uint8_t *record = ObjectDrawGlobals::RecordOf(a5, info);
+    if (record == NULL)
+        return 1;
+
+    const uint16_t *words = (const uint16_t *)record;
+    const int32_t srcCols = words[0];
+    const int32_t srcRows = words[1];
+    const float &scale = ObjectDrawGlobals::OffsetScale();
+    const int32_t left = Add32(x, -ScaleRound(words[2], scale)) >> 16;
+    const int32_t top = Add32(y, -ScaleRound(words[3], scale)) >> 16;
+
+    /* the four tests of the listing: signed compares, and the sizes halved by sar 1 */
+    if (left > ObjectDrawGlobals::ClipRight())
+        return 1;
+    if (top > ObjectDrawGlobals::ClipBottom())
+        return 1;
+    const int32_t *sizes = ObjectDrawGlobals::Sizes();
+    if (Add32(left, sizes[srcCols] >> 1) < ObjectDrawGlobals::ClipLeft())
+        return 1;
+    if (Add32(top, sizes[srcRows] >> 1) < 0)
+        return 1;
+
+    HardwareHelpers::CachedPicture((uint32_t)(uintptr_t)row, (uint32_t)(uintptr_t)(record + 12),
+                                         words[5], 0x20, (uint32_t)srcCols, (uint32_t)srcRows,
+                                         FloatBitsOf(left), FloatBitsOf(top), 0, a1 * 0x10101u, 0, 8);
+    return 1;
+}
+
+} /* namespace engine::gfxengine::objectdraw */
