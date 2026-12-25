@@ -56,6 +56,8 @@ void CC_THISCALL S4R_CAIEvaluationTable_Entry_Evaluate_50A4E0(CAIEvaluationTable
 
 }
 
+void CC_CDECL S4R_CAIEvaluationTable_EvaluateAllGlobal_50AF70(void); /* 0x50AF70 (cdecl, ret 0): EvaluateAll of the object at 0x7D8978 */
+
 /* hook entry points of the three parts: file scope, thiscall on the entry with the player; ret 4 (CAIEvaluationTable.cpp) */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateGoods_50A5C0(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);      /* 0x50A5C0 */
 void CC_THISCALL S4R_CAIEvaluationTable_Entry_EvaluateSettlers_50A690(game::ai::CAIEvaluationTable::Entry *self, uint32_t player);   /* 0x50A690 */

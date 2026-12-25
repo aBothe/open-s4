@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/LoadMapFile.hpp"
+#include "game/CellMapSetup.hpp"
 #include "CWorldManager.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
@@ -48,8 +49,8 @@ void CopyChunkWhole(io::CMapFile *f, uint32_t id, void *dest, uint32_t bytes)
 /* 0x4022D0 (cdecl, two stack arguments; ret; returns true) */
 bool CC_CDECL S4R_LoadMapFile_4022D0(io::CMapFile *f, int32_t size)
 {
-    /* 1. the cell maps for size x size cells (0x4015E0: cdecl, one argument; not rebuilt) */
-    reinterpret_cast<void(CC_CDECL *)(int32_t)>(0x004015E0)(size);
+    /* 1. the cell maps for size x size cells (game::SetupCellMaps, the port of 0x4015E0) */
+    game::SetupCellMaps(size);
 
     /* 2. the temporary tile byte buffer: W * W bytes, zeroed, then the chunk 0xD2 */
     const uint32_t width = static_cast<uint32_t>(::game::map::Landscape::SizeGlobal());

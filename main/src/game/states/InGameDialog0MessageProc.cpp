@@ -22,6 +22,7 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/states/InGameDialogProcs.hpp"
 
 using namespace game::states::dialogproc;
 
@@ -39,9 +40,6 @@ constexpr unsigned EVENT_REPLY = 0x12;             /* sent by control 0x265, lPa
 /* the flag byte (0xA30C94: set while the flags are blocked) and the flag word (0xA30C90) of the four flag controls */
 uint8_t &FlagsBlocked() { return GAME_VAR(uint8_t, 0x00A30C94); }
 uint32_t &FlagWord() { return GAME_VAR(uint32_t, 0x00A30C90); }
-
-/* a GuiDialogProc at a fixed address of the game (the dialogs 3..8 have no rebuilt names here) */
-GuiDialogProc DialogProcAt(uintptr_t address) { return reinterpret_cast<GuiDialogProc>(address); }
 
 /* the dialog switch of 0x25E..0x263: nothing when the dialog is open already; the events are the same for every dialog,
  * except that the event 0x260 of dialog 3 is a logic event (the listing builds it with the logic vtable) */
@@ -105,11 +103,11 @@ bool CC_CDECL S4R_InGameDialog0_MessageProc(int msg, int wParam, int lParam)
         return true;
     case MSG_EVENT:                                 /* msg 3 */
         switch (control) {
-        case 0x25E: OpenDialogCase(3, DialogProcAt(0x0056DB80), true); break;
-        case 0x25F: OpenDialogCase(4, DialogProcAt(0x0056E9E0), false); break;
-        case 0x260: OpenDialogCase(5, DialogProcAt(0x0056FD90), false); break;
-        case 0x261: OpenDialogCase(6, DialogProcAt(0x00570200), false); break;
-        case 0x262: OpenDialogCase(7, DialogProcAt(0x0056F860), false); break;
+        case 0x25E: OpenDialogCase(3, S4R_InGameDialog03_MessageProc, true); break;
+        case 0x25F: OpenDialogCase(4, S4R_InGameDialog04_MessageProc, false); break;
+        case 0x260: OpenDialogCase(5, S4R_InGameDialog05_MessageProc, false); break;
+        case 0x261: OpenDialogCase(6, S4R_InGameDialog06_MessageProc, false); break;
+        case 0x262: OpenDialogCase(7, S4R_InGameDialog07_MessageProc, false); break;
         case 0x263: OpenDialogCase(8, S4R_ExtrasDialogProc, false); break;
         case 0x266: SetFlagCase((unsigned)wParam, 1); break;
         case 0x267: SetFlagCase((unsigned)wParam, 4); break;

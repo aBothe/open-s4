@@ -125,6 +125,17 @@ public:
     static bool CheckReady();
 
     static int32_t &PageDialog() { return GAME_VAR(int32_t, 0x007B76BC); } /* the page of the settings screen (its name is a guess) */
+    /* one record of the slot table at 0x5FDD30 (eight records of 0x2C bytes): the slot number label of the slot, and the pair of slot controls at +0x24 */
+    struct SlotRecord {
+        int32_t label;        /* +0x00: the control of the slot number */
+        int32_t unused04[8];  /* +0x04 */
+        int32_t pairFirst;    /* +0x24: disabled first (when the byte 0x7B7672 is 0) */
+        int32_t pairSecond;   /* +0x28 */
+    };
+    static_assert(sizeof(SlotRecord) == 0x2C, "SlotRecord is 0x2C bytes");
+    static const SlotRecord *SlotTable() { return reinterpret_cast<const SlotRecord *>(0x005FDD30); }
+    /* 0x53a2c0 (cdecl, no arguments; ret 0): the init of the open: the gate on, the slot -1, the texts, the slot pairs, the labels, the line list; CStateLobbyGameSettings_OpenInit.cpp */
+    static void CC_CDECL OpenDialogInit();
 
     /* 0x4cf330 (thiscall, no arguments; ret 0): opens the settings dialog (4 or 0x13, see SkipApply); CStateLobbyGameSettings_OpenDialog.cpp */
     void OpenDialog();

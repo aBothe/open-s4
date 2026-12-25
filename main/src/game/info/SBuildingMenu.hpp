@@ -30,12 +30,26 @@ struct SBuildingMenu {
     const void *vtable;
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */
     uint32_t firstDword;
-    /* +0x08: the rest of the record, not decoded yet. */
-    uint8_t reserved[kSize - 8];
+    /* +0x08: the tab byte of the menu record (gActiveMenu minus 0xD60 in CTutorial): 0 to 4 for the in-game dialogs 3..7 */
+    uint8_t tab;
+    /* +0x09: the flag byte that the dialog 0xB refresh reads (0x793FB1) */
+    uint8_t flag09;
+    uint8_t pad0A[2];
+    /* one row of the record: the key (the key of the row), then two values that the row refresh of dialog 0xB reads */
+    struct Row {
+        uint32_t key;
+        uint32_t value1;
+        uint32_t value2;
+        uint32_t pad;
+    };
+    /* +0x0C..0xAC: the ten rows of 16 bytes at 0x793FB4 */
+    Row rows[10];
 };
 
 static_assert(sizeof(SBuildingMenu) == SBuildingMenu::kSize, "SBuildingMenu is 0xAC bytes");
 static_assert(offsetof(SBuildingMenu, firstDword) == 0x04, "SBuildingMenu: +0x04");
+static_assert(offsetof(SBuildingMenu, tab) == 0x08, "SBuildingMenu: +0x08");
+static_assert(offsetof(SBuildingMenu, rows) == 0x0C, "SBuildingMenu: rows at +0x0C");
 
 } /* namespace game::info */
 

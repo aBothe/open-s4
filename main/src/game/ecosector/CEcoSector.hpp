@@ -327,6 +327,7 @@ static_assert(sizeof(CEcoSector) == 0x3C8, "CEcoSector size");
 }
 
 void CC_THISCALL S4R_CEcoSector_ReleaseV198Entries(game::ecosector::EcoVector *entries); /* 0x49E210; this = v198 */
+int32_t CC_THISCALL S4R_CEcoSector_ClampStep(void *self, uint32_t word, int32_t byteValue, int32_t amount); /* 0x49BCF0 (ret 0xC; ecx is ignored, the static CEcoSector::ClampStep is called) */
 uint32_t CC_THISCALL S4R_CEcoSector_PopV198Word(game::ecosector::CEcoSector *self, uint32_t index); /* 0x49AAA0, ret 4 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemovePairV1A8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id); /* 0x49AD10, ret 8 */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveTripleV1B8(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t id, uint32_t value); /* 0x49B010, ret 0xC */

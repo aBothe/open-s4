@@ -58,6 +58,8 @@ public:
     /* 0x534af0 (cdecl, no arguments; ret 0): moves the index at 0xA0AD3C (set by DialogProc4) to the next row, clamps it to the
        rows of the three scroll phases, and sets the texts of controls 0x81D, 0x81E and 0x81C of dialog 0x11 from that row */
     static void CC_CDECL UpdateTexts();
+    /* 0x534ae0 (cdecl, no arguments; the original is one ret byte, no effect): called when the scroll starts (DialogProc1, event 0) */
+    static void CC_CDECL ScrollStart() {}
     /* 0x534cb0 (cdecl, no arguments; ret 0): one step of the scroll; see CStateCredits.cpp. */
     static void CC_CDECL Scroll();
 };

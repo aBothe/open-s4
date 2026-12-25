@@ -37,6 +37,10 @@ public:
     /* 0x50B500 (thiscall, one stack argument: the label of a debug dump, ret 4): PrintStub. The original is a bare return; the sector
        AI calls it on its goal sub-objects for the debug dump, and the dump is not written in this build. */
     void PrintStub(const char *label);
+
+    /* 0x50B510 (thiscall, no argument, ret 0): Reset. The count and the head record are cleared, the head's third field becomes
+       0x7FFFFFFF, and the dword at +0x188 becomes 0 (defined in CAIKeyedRecordList_Reset.cpp). */
+    void Reset();
 };
 
 }
@@ -46,5 +50,6 @@ void CC_THISCALL S4R_CAIKeyedRecordList_PrintStub(game::ai::sectors::CAIKeyedRec
 void CC_THISCALL S4R_CAIKeyedRecordList_EraseAt(game::ai::sectors::CAIKeyedRecordList *self, int32_t index);    /* 0x50B560 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_RemoveKey(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key);   /* 0x50B5B0 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAIKeyedRecordList_Insert(game::ai::sectors::CAIKeyedRecordList *self, uint32_t key, uint32_t third); /* 0x50B5D0 (thiscall, ret 8) */
+void CC_THISCALL S4R_CAIKeyedRecordList_Reset(game::ai::sectors::CAIKeyedRecordList *self); /* 0x50B510 (thiscall, ret 0) */
 
 #endif

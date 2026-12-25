@@ -151,10 +151,8 @@ const uint32_t kVectorEndOffset = 0x8;
    the value; ret 0xC) and the vtable slot at +0xA8 of the object (Slot42, stdcall, four stack arguments) */
 const uint32_t kObjectVtableSlot164 = 0x000000A4;
 const uint32_t kObjectVtableSlot168 = 0x000000A8;
-/* slot 48: the erase helper at 0x4FD050 (a bare ret 8, thiscall with two stack arguments: it does nothing) and the visited word per
+/* slot 48: the visited word per
    cell at 0x832828 (index (y << 6) + x, two bytes each); the low byte of the word is tested against the mask */
-const uint32_t kSlot48Erase = 0x004FD050;
-const uint32_t kSlot63Erase = 0x004FD390;
 const uint32_t kObjectVtableSlot244 = 0x000000F4;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
@@ -806,14 +804,11 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot44(void *object, uint32_t arg2, uint32_t
 }
 
 /* 0x4F9950 (slot 47, stdcall, ret 0xC: the object, arg2 and the vector). The vector's copy loop runs zero times (its end is compared
-   with itself). The erase helper 0x4FD050 is then called with begin pushed after end, so its first stack argument is begin; the
-   port's typedef takes (first, last) in that order. end = begin. When the entry pointer table entry for kIndexField is null, the
+   with itself). The erase helper 0x4FD050 (a bare ret 8, which does nothing) is not called; end = begin. When the entry pointer table entry for kIndexField is null, the
    result is 0. Otherwise the grid scan of ScanCellGrid runs, testing through vtable slot 41 (+0xA4) and inserting through 0x4FCD20. */
 uint32_t CEcoManager::Slot47(void *object, uint32_t arg2, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    typedef void(CC_THISCALL * Erase)(void *self, void *first, void *last);
-    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorBeginOffset), *reinterpret_cast<void **>(v + kVectorEndOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
@@ -886,14 +881,12 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot27(const void *object, uint32_t value, u
     return CEcoManager::Slot27(object, value, x, y);
 }
 
-/* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is erased by 0x4FD050 (a bare ret 8) and
-   end = begin. When the entry pointer table entry for kIndexField is null, the result is 0. Otherwise the grid scan of
+/* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is emptied (the erase helper 0x4FD050 is a bare ret 8,
+   so it is not called) and end = begin. When the entry pointer table entry for kIndexField is null, the result is 0. Otherwise the grid scan of
    ScanCellGrid runs, testing through vtable slot 42 and inserting through 0x4FCD20. */
 uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    typedef void(CC_THISCALL * Erase)(void *self, void *last, void *first); /* the original pushes end, then begin */
-    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), *reinterpret_cast<void **>(v + kVectorBeginOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (CEcoSectorManager::Instance().slots[index] == nullptr)
@@ -901,14 +894,12 @@ uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
     return ScanCellGrid(object, arg2, vector, kObjectVtableSlot168, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
-/* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is erased by
-   0x4FD390 (a bare ret 8) after an empty copy loop (end to end, so it moves nothing), and end = begin; the tests go through vtable slot 61 (+0xF4) and the insert through 0x4FD060, which is the
+/* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is emptied (the erase helper 0x4FD390 is a bare ret 8,
+   so it is not called, and the copy loop before it moves nothing) and end = begin; the tests go through vtable slot 61 (+0xF4) and the insert through 0x4FD060, which is the
    same vector insert as 0x4FCD20 (count of free slots against n, then the copy). */
 uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    typedef void(CC_THISCALL * Erase)(void *self, void *last, void *first); /* the original pushes end, then begin */
-    reinterpret_cast<Erase>(kSlot63Erase)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), *reinterpret_cast<void **>(v + kVectorBeginOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }

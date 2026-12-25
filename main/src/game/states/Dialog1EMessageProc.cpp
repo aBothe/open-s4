@@ -2,7 +2,7 @@
  * game/states/Dialog1EMessageProc.cpp - the message procedure of dialog 0x1E (0x567D90; cdecl: msg, wParam, lParam; returns
  * false without the event engine, true otherwise). Ported from the listing. The original's exception frame only restores
  * fs:[0] on the way out, and nothing in the body owns an object that needs unwinding, so the port has no unwind guard.
- *   msg 0: the routine 0x567CC0 (not rebuilt: the visibility of the controls of the dialog, which ends by the refresh
+ *   msg 0: the routine 0x567CC0 (Dialog1EControls.cpp: the visibility of the controls of the dialog, which ends by the refresh
  *          0x567A40), then the refresh of the rows, S4R_RefreshDialog1ERows (0x567A40).
  *   msg 1: the GUI sound of bit 16 of lParam (0 or 1). The other messages read wParam, this one reads lParam.
  *   msg 3: the low word of wParam picks the control. 0x4E3 .. 0x4E7 store the selection 0x32, 0x31, 0x2E, 0x2F or 0x30
@@ -17,6 +17,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
 #include "game/states/DialogProcHelpers.hpp"
+#include "game/states/Dialog1EControls.hpp"
 #include "resources/CTextManager.hpp"
 
 using namespace game::states::dialogproc;
@@ -40,12 +41,6 @@ uint32_t &Selection() { return GAME_VAR(uint32_t, 0x00A30CB8); }
 /* the byte 0x7941A4: the buttons of the dialog are enabled (set by the refresh 0x567A40); the events are sent only then */
 bool ButtonsEnabled() { return GAME_VAR(uint8_t, 0x007941A4) != 0; }
 
-/* the routine 0x567CC0 (cdecl, no arguments; ret 0; not rebuilt): called at its address */
-void CallRoutine(uintptr_t address)
-{
-    reinterpret_cast<void (CC_CDECL *)()>(address)();
-}
-
 /* a CEvn_Logic 0x1E1 (wParam the selection, player 0, lParam as given) sent to the event engine */
 void SendButtonEvent(int32_t lParam)
 {
@@ -63,7 +58,7 @@ bool CC_CDECL S4R_Dialog1E_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        CallRoutine(0x00567CC0);
+        S4R_Dialog1EControls();
         S4R_RefreshDialog1ERows();
         return true;
     case MSG_SOUND:

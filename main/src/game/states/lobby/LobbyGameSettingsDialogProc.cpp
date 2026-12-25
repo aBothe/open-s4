@@ -31,11 +31,9 @@ namespace dp = ::game::states::dialogproc;
 
 namespace {
 
-/* the original functions the procedure calls at their addresses (neither is rebuilt yet) */
-using LobbyInitFn = void(CC_CDECL *)(); /* 0x53A2C0 (cdecl, no arguments; ret 0): the init of the open; sets the gate and the slot -1 */
+/* the original function the procedure calls at its address (not rebuilt yet) */
 using LobbyRedrawFn = void(CC_CDECL *)(); /* 0x5394C0 (cdecl, no arguments): the redraw of the settings dialog */
 
-constexpr uintptr_t kLobbyInitAddr = 0x0053A2C0;
 constexpr uintptr_t kLobbyRedrawAddr = 0x005394C0;
 
 /* the dialog's controls (the page is CStateLobbyGameSettings::PageDialog) */
@@ -163,7 +161,7 @@ void ResolveSelectedSlot()
 void OnOpen()
 {
     OpenBusy() = 1;
-    reinterpret_cast<LobbyInitFn>(kLobbyInitAddr)();
+    ::game::states::lobby::CStateLobbyGameSettings::OpenDialogInit(); /* 0x53A2C0 (CStateLobbyGameSettings_OpenInit.cpp) */
     Redraw();
     OpenBusy() = 0;
 }

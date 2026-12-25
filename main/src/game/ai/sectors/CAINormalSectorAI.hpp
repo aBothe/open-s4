@@ -83,6 +83,10 @@ public:
        for the pair, the key is not yet a child after PruneChildren, the sector of the key is this object's sector number
        (kSectorNumber) and OwnsSectorStrongly holds. Then the child made by 0x507D00 (CAIEcoSectorAIEx::Create) is appended. */
     void AddChild(uint32_t key, uint32_t value);
+    /* 0x513B80 (thiscall, no argument, ret 0): AddSectorChildren (defined in CAINormalSectorAI_AddSectorChildren.cpp). Walks the eco
+       sector ids of kSectorNumber with FindSectorIdByKey and appends a CAIEcoSectorAIEx child (0x507D00) for each id that is not a
+       child yet and passes OwnsSectorStrongly. */
+    void AddSectorChildren();
     /* 0x510E90 (thiscall, three stack arguments: the node, value, count; ret 0xC; defined in CAINormalSectorAI_GiveTarget.cpp):
        gives a squad node its target. The node's virtual slot 4 is read for the keys 2, 3, 4 and 5; the counts at +0xC of the
        objects at this+0x28, +0x2C, +0x30 and +0x34 are read after those; AssignToNode (0x510D90) runs for the node with keys 2 and 3
@@ -252,5 +256,6 @@ void CC_THISCALL S4R_CAINormalSectorAI_TakeNearestForList(game::ai::sectors::CAI
 uint32_t CC_THISCALL S4R_CAINormalSectorAI_DefencePosition(const game::ai::sectors::CAINormalSectorAI *self, uint32_t packedPos); /* 0x510A50 (thiscall, ret 4) */
 void CC_THISCALL S4R_CAINormalSectorAI_PushRecordToChildren(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x513290 (thiscall, ret 0x10) */
 void CC_THISCALL S4R_CAINormalSectorAI_RegisterAgent(game::ai::sectors::CAINormalSectorAI *self, void *agent, uint32_t number, uint32_t a, uint32_t b); /* 0x513260 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAINormalSectorAI_AddSectorChildren(game::ai::sectors::CAINormalSectorAI *self); /* 0x513B80 (thiscall, ret 0) */
 
 #endif

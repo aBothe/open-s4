@@ -328,7 +328,7 @@ bool CC_CDECL game::states::menus::CStateCredits::DialogProc1(int event, int, in
         ScrollDir() = -2;
         ScrollPhase() = 0;
         ScrollPhaseLimit() = 0x64;
-        reinterpret_cast<void (CC_CDECL *)()>(0x00534AE0)();
+        CStateCredits::ScrollStart(); /* 0x534AE0 */
         engine::IGuiEngine::Current()->MoveDialog(0x10, 0x64, ScrollY() + 0x14);
         engine::IGuiEngine::Current()->MoveDialog(0x11, 0x7B, ScrollY() + 0x4A);
         break;

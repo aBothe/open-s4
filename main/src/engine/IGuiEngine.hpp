@@ -47,6 +47,7 @@ public:
     bool SetEditProperties(int dialog, int ctrl, uint8_t a, uint8_t b) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, uint8_t, uint8_t))IAT_PTR(0x005C1278))(this, dialog, ctrl, a, b); }
     bool SetTooltip(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1284))(this, text); }
     bool SetTooltipExt(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1280))(this, text); }
+    bool SetUserLogoImage(int dialog, int ctrl, int image) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1268))(this, dialog, ctrl, image); }
     void EnableEventInput(bool enable) { ((void (CC_STDCALL *)(IGuiEngine *, bool))IAT_PTR(0x005C12A4))(this, enable); }
     const char *GetText(int dialog, int ctrl) { return ((const char *(CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1274))(this, dialog, ctrl); }
     bool EraseOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1254))(this, dialog, ctrl); }

@@ -103,19 +103,18 @@ uint32_t &GlobalCounter7D8950()
 namespace game::ai::sectors {
 
 /* 0x512650 (thiscall, two stack arguments, ret 8; returns this). The original's exception frame (it destroys the parts built
-   so far when a later constructor throws) is not reproduced. 0x510130, 0x50B510, 0x505F10, 0x5066A0, 0x50C2F0, 0x513260 and
-   0x513B80 stay original. */
+   so far when a later constructor throws) is not reproduced. 0x510130, 0x505F10, 0x5066A0, 0x50C2F0, 0x513260 and
+   stay original. */
 CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedPos)
 {
     char *const base = reinterpret_cast<char *>(this);
-    typedef void(CC_THISCALL * PlainFn)(void *);
     CAISectorAI::Construct(static_cast<uint8_t *>(secondary));
 
     /* the five value lists: the vtable, then 0x50B510 */
     static const uint32_t kLists[5] = {kPart108, kPart294, kPart420, kPart5AC, kPart738};
     for (uint32_t i = 0; i < 5; ++i) {
         *reinterpret_cast<uint32_t *>(base + kLists[i]) = 0x005F73FCu;
-        ((PlainFn)0x0050B510u)(base + kLists[i]);
+        reinterpret_cast<CAIKeyedRecordList *>(base + kLists[i])->Reset();
     }
 
     /* seven task forces; the player index is read from the secondary base for each one */
@@ -178,7 +177,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
         posY = static_cast<uint32_t>(y);
         cell = static_cast<uint32_t>(x) + game::map::CellStride() * static_cast<uint32_t>(y);
         sectorNumber = game::ai::MapCellRecordLow(static_cast<game::map::CellIndex>(cell));
-        ((PlainFn)0x00513B80u)(this);
+        AddSectorChildren();
     }
     return this;
 }

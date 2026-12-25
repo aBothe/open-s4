@@ -571,6 +571,9 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/states/InGameDialogProcs.hpp"
+#include "game/states/Dialog1EControls.hpp"
+#include "game/CellMapSetup.hpp"
 #include "game/states/lobby/LobbyGameSettingsDialogProc.hpp"
 #include "game/VehicleBarDialogProc.hpp"
 #include "game/PanelDialog24MessageProc.hpp"
@@ -7261,6 +7264,22 @@ static const hooks::Hook kHooks[] = {
     {0x00555F30, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Dialog0B_MessageProc, "Dialog 0x0B message procedure (0x555F30; sub panel 28/1)"},
     {0x0053DC40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_MapSettingsDialogProc, "CStateLobbyMapSettings dialog procedure (0x53DC40; cdecl; three arguments; returns bool; guess name)"},
     {0x005420B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_RefreshGameClockPanel, "game clock; map name; icons and team or player table (0x5420B0; cdecl; no arguments)"},
+    {0x0056DB80, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog03_MessageProc, "In-game dialog 3 message procedure (0x56DB80; tabs 0x218..0x21C)"},
+    {0x0056E9E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog04_MessageProc, "In-game dialog 4 message procedure (0x56E9E0; controls 0x2E9..0x2EC)"},
+    {0x0056FD90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog05_MessageProc, "In-game dialog 5 message procedure (0x56FD90; controls 0x42B..0x42D)"},
+    {0x00570200, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog06_MessageProc, "In-game dialog 6 message procedure (0x570200; controls 0x618..0x61A)"},
+    {0x0056F860, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_InGameDialog07_MessageProc, "In-game dialog 7 message procedure (0x56F860; controls 0x3FD..0x400)"},
+    {0x00567CC0, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_Dialog1EControls, "dialog 0x1E controls (0x567CC0; cdecl; ret 0)"},
+    {0x00534AE0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)game::states::menus::CStateCredits::ScrollStart, "CStateCredits::ScrollStart (0x534AE0; empty)"},
+    {0x0053A2C0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)game::states::lobby::CStateLobbyGameSettings::OpenDialogInit, "CStateLobbyGameSettings::OpenDialogInit (0x53A2C0)"},
+    {0x0049E260, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_EcoVector_ReleaseStorage, "game::ecosector::EcoVector::ReleaseStorage (0x49E260; thiscall; ret 0; same code as 0x423910; CEcoSector_Load v1A8)"},
+    {0x0049E290, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_EcoVector_ReleaseStorage, "game::ecosector::EcoVector::ReleaseStorage (0x49E290; thiscall; ret 0; same code as 0x423910; CEcoSector_Load v1B8)"},
+    {0x0049E2C0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_EcoVector_ReleaseStorage, "game::ecosector::EcoVector::ReleaseStorage (0x49E2C0; thiscall; ret 0; same code as 0x423910; CEcoSector_Load v1C8)"},
+    {0x0049BCF0, {0x8B, 0x44, 0x24, 0x0C, 0x85}, (void *)S4R_CEcoSector_ClampStep, "game::ecosector::CEcoSector::ClampStep (0x49BCF0; stack arguments word byte amount; ret 0xC; ecx ignored)"},
+    {0x0050B510, {0x33, 0xC0, 0x89, 0x41, 0x04}, (void *)S4R_CAIKeyedRecordList_Reset, "sectors::CAIKeyedRecordList::Reset (0x50B510)"},
+    {0x00513B80, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CAINormalSectorAI_AddSectorChildren, "sectors::CAINormalSectorAI::AddSectorChildren (0x513B80)"},
+    {0x0050AF70, {0xB9, 0x78, 0x89, 0x7D, 0x00}, (void *)S4R_CAIEvaluationTable_EvaluateAllGlobal_50AF70, "CAIEvaluationTable::EvaluateAll on 0x7D8978 (0x50AF70)"},
+    {0x004015E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_SetupCellMaps_4015E0, "game::SetupCellMaps (0x4015E0; cdecl; one argument; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

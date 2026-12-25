@@ -23,6 +23,7 @@
  */
 #include "s4.h"
 #include "game/LoadMapCellMaps.hpp"
+#include "game/CellMapSetup.hpp"
 #include "CWorldManager.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
@@ -48,8 +49,8 @@ bool IsSkippedRecordType(uint32_t type)
 /* 0x402790 (cdecl, three stack arguments; ret 0) */
 void CC_CDECL S4R_LoadMapCellMaps_402790(io::CMapFile *map, uint32_t chunkId, int32_t size)
 {
-    /* 1. the cell maps for size x size cells (0x4015E0: cdecl, one argument, ret 0; not rebuilt) */
-    reinterpret_cast<void(CC_CDECL *)(int32_t)>(0x004015E0)(size);
+    /* 1. the cell maps for size x size cells (game::SetupCellMaps, the port of 0x4015E0) */
+    game::SetupCellMaps(size);
 
     /* 2. the records of the two chunks (FindChunk: thiscall, four arguments, ret 0x10) */
     uint32_t chunkCount = 0;
