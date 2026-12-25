@@ -101,7 +101,7 @@ Status Pieces::Setup(Frame &f)
         f.columnMap[column] = Frame::kNoDelayed;
     f.topCount = 0;
     f.listCount = 0;
-    GAME_VAR(int32_t, 0x18C74234) = 0;
+    GAME_VAR(int32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)) = 0;
     GAME_VAR(int32_t, 0x18C7630C) = 0;
     GAME_VAR(int32_t, 0x18C76308) = 0;
     f.mark = 0;

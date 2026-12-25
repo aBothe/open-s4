@@ -29,6 +29,7 @@ extern uint32_t S4R_scaled6D14C[0x1];   /* 0x18C6D14C: a scaled constant */
 extern uint32_t S4R_miniMapColorProc[0x1];   /* 0x18C737DC: the mini map colour callback */
 extern uint32_t S4R_playerColours[0x9B];   /* 0x18C737E0: the player shade table, the owner colours and the player colour table */
 extern uint32_t S4R_objectListC[0x1F9];   /* 0x18C73A4C: 20 byte records */
+extern uint32_t S4R_objectCounts[0x3];   /* 0x18C74230: object surface bits, a list count and a shade factor */
 
 } /* extern "C" */
 

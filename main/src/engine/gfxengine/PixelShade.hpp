@@ -7,6 +7,7 @@
 #define S4R_ENGINE_GFXENGINE_PIXELSHADE_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -26,7 +27,7 @@ public:
     static uint32_t &Factor565() { return GAME_VAR(uint32_t, 0x18C74A3C); }
     static uint32_t &Source555() { return GAME_VAR(uint32_t, 0x18C74C58); }
     static uint32_t &Target555() { return GAME_VAR(uint32_t, 0x18C76314); }
-    static uint32_t &Factor555() { return GAME_VAR(uint32_t, 0x18C74238); }
+    static uint32_t &Factor555() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x8)); }
 };
 
 } // namespace engine::gfxengine

@@ -18,6 +18,7 @@
  * the original leaves the stack as it is).
  */
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/AccessoryIcons.hpp"
@@ -38,7 +39,7 @@ inline uint8_t &ObjectLocked() { return GAME_VAR(uint8_t, 0x18C76771); }    /* t
 inline uint32_t &ResourcePitch() { return GAME_VAR(uint32_t, 0x18C74C40); }
 inline uint32_t &ResourceBits() { return GAME_VAR(uint32_t, 0x18C75B1C); }
 inline uint32_t &ObjectPitch() { return GAME_VAR(uint32_t, 0x18C76310); }
-inline uint32_t &ObjectBits() { return GAME_VAR(uint32_t, 0x18C74230); }
+inline uint32_t &ObjectBits() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_objectCounts)); }
 
 /* the draw origin of the current view, as the object draw reads it (guesses) */
 inline uint32_t &DrawPitch() { return GAME_VAR(uint32_t, 0x18C76720); }

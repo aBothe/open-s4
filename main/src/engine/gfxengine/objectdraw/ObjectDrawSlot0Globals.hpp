@@ -43,7 +43,7 @@ struct ObjectDrawSlot0Globals {
 
     /* the three queues the draw appends to: list A (12-byte records at 0x18C75460, count 0x18C74234), list B (20-byte
      * records at 0x18C75B20, count 0x18C7630C), list C (20-byte records at 0x18C73A4C, count 0x18C76308) */
-    static uint32_t &ListACount() { return GAME_VAR(uint32_t, 0x18C74234); }
+    static uint32_t &ListACount() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectCounts) + 0x4)); }
     static uint32_t &ListBCount() { return GAME_VAR(uint32_t, 0x18C7630C); }
     static uint32_t &ListCCount() { return GAME_VAR(uint32_t, 0x18C76308); }
     static int32_t *ListARecord(uint32_t index) { return reinterpret_cast<int32_t *>(uintptr_t(0x18C75460u + index * 12u)); }

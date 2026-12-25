@@ -146,7 +146,7 @@ bool Pieces::Fill(Frame &f)
     Flags fl = {false, false, false, false};
     int32_t fpuValue = 0;
 
-         /* 18c13ff5 mov eax, dword ptr [0x18c74234] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c74234u)));
+         /* 18c13ff5 mov eax, dword ptr [0x18c74234] */ eax = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_objectCounts) + 0x4))));
          /* 18c13ffa test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c13ffc je 0x18c147b6 */ if (fl.zf) goto L_18c147b6;
          /* 18c14002 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>(((GFX_ADDR(S4R_viewState) + 0x8A))))) & 0xFFu);
@@ -184,7 +184,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c1405e push eax */ esp -= 4u; At<uint32_t>(esp) = eax;
          /* 18c1405f push edx */ esp -= 4u; At<uint32_t>(esp) = edx;
          /* 18c14060 call 0x18c0bcb0 */ { uint8_t r = CallCachedPicture(esp); eax = (eax & 0xFFFFFF00u) | r; }
-         /* 18c14065 mov eax, dword ptr [0x18c74234] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c74234u)));
+         /* 18c14065 mov eax, dword ptr [0x18c74234] */ eax = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_objectCounts) + 0x4))));
          /* 18c1406a add esp, 0x30 */ { uint32_t t = Add(fl, esp, 0x30u, 32); esp = t; }
          /* 18c1406d inc edi */ { uint32_t t = Inc(fl, edi, 32); edi = t; }
          /* 18c1406e add esi, 0xc */ { uint32_t t = Add(fl, esi, 0xcu, 32); esi = t; }
@@ -657,7 +657,7 @@ bool Pieces::Fill(Frame &f)
         L_18c14797: /* 18c14797 popal */ edi = At<uint32_t>(esp); esi = At<uint32_t>(esp + 4u); ebp = At<uint32_t>(esp + 8u); ebx = At<uint32_t>(esp + 16u); edx = At<uint32_t>(esp + 20u); ecx = At<uint32_t>(esp + 24u); eax = At<uint32_t>(esp + 28u); esp += 32u;
         L_18c14798: /* 18c14798 mov eax, dword ptr [ebp - 0x18] */ eax = static_cast<uint32_t>(f.row);
          /* 18c1479b mov edx, dword ptr [ebp - 0x28] */ edx = static_cast<uint32_t>(f.rowCellIndex);
-         /* 18c1479e mov ecx, dword ptr [0x18c74234] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c74234u)));
+         /* 18c1479e mov ecx, dword ptr [0x18c74234] */ ecx = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_objectCounts) + 0x4))));
          /* 18c147a4 inc eax */ { uint32_t t = Inc(fl, eax, 32); eax = t; }
          /* 18c147a5 add edx, 0xc */ { uint32_t t = Add(fl, edx, 0xcu, 32); edx = t; }
          /* 18c147a8 cmp eax, ecx */ (void)Sub(fl, eax, ecx, 32);
