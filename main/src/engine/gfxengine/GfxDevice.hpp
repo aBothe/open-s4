@@ -37,6 +37,10 @@ public:
     /* 0x18C0C5C0: the common init (the cursors, the DirectDraw objects, the surfaces of the render engine). */
     bool InitCommon();
 
+    /* 0x18C0D140 (thiscall, ret 0, bool in al): the render device creation, the "Interface 7" sibling of InitCommon
+     * (DirectDrawCreateEx, the IDirectDraw7 object kept at +0x34 for the cooperative level, mode and clippers). */
+    bool CreateRenderDevice();
+
     /* 0x18C0E980 (thiscall, ret 8, bool in al): copies the final render surface into the DIB through a memory DC of the
      * window's DC. Returns false when the surface is lost (DDERR_SURFACELOST). */
     bool BlitToDib(HWND hwnd, uint32_t dib);
@@ -77,6 +81,7 @@ public:
 /* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): installed by GfxEngineHooks.cpp */
 uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd);
 bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
+bool CC_THISCALL S4R_GfxDevice_CreateRenderDevice(GfxDevice *self);
 bool CC_THISCALL S4R_GfxDevice_BlitToDib(GfxDevice *self, HWND hwnd, uint32_t dib);
 
 static_assert(offsetof(GfxDevice, dd) == 0x04, "GfxDevice::dd");

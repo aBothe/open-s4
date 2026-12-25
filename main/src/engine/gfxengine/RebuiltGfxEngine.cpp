@@ -50,7 +50,7 @@ struct OriginalRenderSetup {
     static bool InitHardware(GfxDevice *dev)                                      /* 0x18C0DEA0 (rebuilt) */
     { return engine::gfxengine::InitHardware(dev); }
     static bool CreateRenderDevice(GfxDevice *dev)                                /* 0x18C0D140, thiscall -> bool */
-    { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0D140)(dev); }
+    { return dev->CreateRenderDevice(); }
 };
 
 /* a new device object, as the original makes it: operator new(0x76C), then the constructor 0x18C0EE50 */

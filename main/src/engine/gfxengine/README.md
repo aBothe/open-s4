@@ -13,8 +13,11 @@ Checked so far:
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
 
 Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render setup takes the other device path
-(`isNT4` false, so `CreateRenderDevice` 0x18C0D140 of the original runs; its trace line says "Interface 7", while the
-line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is built, but nothing has run it yet.
+(`isNT4` false, so `GfxDevice::CreateRenderDevice` 0x18C0D140 runs; its trace line says "Interface 7", while the line of
+0x18C0C5C0 says "Interface 3"). The hook is installed and the code is built, but nothing has run it yet.
+`CreateRenderDevice` was compared with the original by the descriptions of the eight surfaces it creates, the device
+flags and the colour class, in software and hardware mode: identical. Its error paths, the `isNT4` surface targets and
+the "already initialized" return have not run.
 
 `tools\test\emu\gfx_diff.py` runs every hook of the table twice in a CPU emulator from the same random state (original code
 and rebuilt trampoline, callees and imports stubbed) and compares the engine's data, the memory, the calls, the return
@@ -130,8 +133,7 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   probe that runs only when `mmx` is set; route 2 (`InitEngine` through `InitRenderObject`) is the real init. The choice
   between the common init 0x18C0C5C0 and the helper 0x18C0D140 depends on `isNT4`, which the trace of a normal run shows
   (the "Begin common init" line appears in the logs of this machine).
-- Still original, called by rebuilt code at their addresses: 0x18C0D140 (render device creation), 0x18C01000
-  (hardware probe), 0x18C0FC80 (HRESULT error report) and the runtime stubs 0x18C2FEE8 and 0x18C2FF00.
+- Still original, called by rebuilt code at their addresses: 0x18C01000 (hardware probe), 0x18C0FC80 (HRESULT error report) and the runtime stubs 0x18C2FEE8 and 0x18C2FF00.
 - `GfxCacheManager::AddRecord` (0x18C03DF0) was compared with the original, vertex buffer and result, on hardware
   runs without mismatches. No run passes it a fraction, so its strip path was compared with fraction values forced by
   the temporary harness.
