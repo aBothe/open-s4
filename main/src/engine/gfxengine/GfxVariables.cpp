@@ -11,5 +11,6 @@ uint32_t S4R_viewState[0x2A] = {0x0, 0x0, 0x180000, 0x180000, 0x180000, 0x180000
 uint32_t S4R_scaleCopy[0x1];
 uint32_t S4R_surfaceDescs[0x3A];
 uint32_t S4R_staticFill[0x19];
+uint32_t S4R_pair408F4[0x3];
 
 } /* extern "C" */

@@ -18,6 +18,7 @@ extern uint32_t S4R_viewState[0x2A];   /* 0x18C38FF0: view origin, sizes, scroll
 extern uint32_t S4R_scaleCopy[0x1];   /* 0x18C407A0: the copy of the triangle scale */
 extern uint32_t S4R_surfaceDescs[0x3A];   /* 0x18C407A8: the static surface description pair */
 extern uint32_t S4R_staticFill[0x19];   /* 0x18C40890: a DDBLTFX */
+extern uint32_t S4R_pair408F4[0x3];   /* 0x18C408F4: a position pair */
 
 } /* extern "C" */
 

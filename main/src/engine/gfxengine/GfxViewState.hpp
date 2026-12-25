@@ -39,8 +39,8 @@ public:
     static uint32_t &Table76738() { return GAME_VAR(uint32_t, 0x18C76738); }
 
     /* 0x18C408F4 and 0x18C408F8: the pair that SetPair408F4 stores (their use is not known; named after their addresses) */
-    static int32_t &Pair408F4X() { return GAME_VAR(int32_t, 0x18C408F4); }
-    static int32_t &Pair408F8Y() { return GAME_VAR(int32_t, 0x18C408F8); }
+    static int32_t &Pair408F4X() { return GAME_VAR(int32_t, GFX_ADDR(S4R_pair408F4)); }
+    static int32_t &Pair408F8Y() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_pair408F4) + 0x4)); }
 
     /* 0x18C03310 (cdecl, x, y): stores the pair at 0x18C408F4 and 0x18C408F8 (their use is not known); returns x,
      * which the original leaves in eax */
