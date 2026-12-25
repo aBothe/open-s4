@@ -5,6 +5,7 @@
 #define S4R_ENGINE_GFXENGINE_TEMPORARYTEXT_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -21,7 +22,7 @@ struct TemporaryText {
     uint32_t unk10;       /* +0x10 not written by SetTemporaryText */
     int32_t fontWidth;    /* +0x14 CreateFontA nWidth */
 
-    static TemporaryText &Parameters() { return GAME_VAR(TemporaryText, 0x18C40928); }
+    static TemporaryText &Parameters() { return GAME_VAR(TemporaryText, GFX_ADDR(S4R_textParameters)); }
     static char *Buffer() { return s_temporaryText; }   /* kMaxLength + 1 bytes */
 };
 static_assert(offsetof(TemporaryText, fontWidth) == 0x14, "TemporaryText::fontWidth");

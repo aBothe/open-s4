@@ -20,6 +20,7 @@ extern uint32_t S4R_surfaceDescs[0x3A];   /* 0x18C407A8: the static surface desc
 extern uint32_t S4R_staticFill[0x19];   /* 0x18C40890: a DDBLTFX */
 extern uint32_t S4R_pair408F4[0x3];   /* 0x18C408F4: a position pair */
 extern uint32_t S4R_videoConfig[0xA];   /* 0x18C40900: the render configuration of the video mode */
+extern uint32_t S4R_textParameters[0x4];   /* 0x18C40928: colour, font height and position of the temporary text */
 
 } /* extern "C" */
 
