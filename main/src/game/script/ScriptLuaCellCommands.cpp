@@ -84,7 +84,7 @@ int ArgInt(SLuaHolder *holder, int index)
 {
     holder->Select();
     S4R_LuaCheckArg(holder, index);
-    return (int)lua::ToNumber(lua::GetParam(index));
+    return (int)lua::GetNumber(lua::Lua2C(index));
 }
 
 /* the Lua argument `index` as a string: selected, type checked, then lua_tostring */
@@ -92,7 +92,7 @@ const char *ArgString(SLuaHolder *holder, int index)
 {
     holder->Select();
     S4R_LuaCheckArg(holder, index);
-    return lua::ToString(lua::GetParam(index));
+    return lua::GetString(lua::Lua2C(index));
 }
 
 /* the function at byte offset `slot` of the object's vtable */
@@ -189,7 +189,7 @@ void CC_CDECL S4R_LuaCommand_481E50(void)
     SLuaHolder *holder = CurrentLuaHolder();
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
-    const char *name = lua::ToString(lua::GetParam(1));
+    const char *name = lua::GetString(lua::Lua2C(1));
     if (name != nullptr && name[0] != '\0')
         S4R_SLuaHolder_ForEachGlobal(holder, name);
 }

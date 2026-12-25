@@ -38,8 +38,8 @@
 
 
 #define lua_pushnumber lua::PushNumber
-#define lua_getparam   lua::GetParam
-#define lua_tonumber   lua::ToNumber
+#define lua_getparam   lua::Lua2C
+#define lua_tonumber   lua::GetNumber
 
 namespace game::script {
 

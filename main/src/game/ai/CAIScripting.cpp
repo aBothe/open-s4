@@ -44,16 +44,16 @@ struct ConstantEntry {
 /* the Lua calls of the game's Lua, by address (CDECL). The names are those of CGameScriptManager.cpp; the bodies were
    checked against the original. lua_settable is 0x5A3820 (it takes table, key and value); 0x5A37F0 is another function. */
 
-int LuaNewTable() { return lua::NewTable(); }      /* an empty table, its stack index */
+int LuaNewTable() { return lua::CreateTable(); }      /* an empty table, its stack index */
 void LuaBeginBlock() { lua::BeginBlock(); }
 void LuaEndBlock() { lua::EndBlock(); }
-void LuaPushValue(int index) { lua::PushValue(index); }
+void LuaPushValue(int index) { lua::PushObject(index); }
 void LuaPushString(const char *s) { lua::PushString(s); }
 void LuaPushNumber(double d) { lua::PushNumber(d); }
 void LuaPushCClosure(void *fn, int upvalues) { lua::PushCClosure(fn, upvalues); }
-void LuaSetTable() { lua::SetTable(); }        /* table, key and value on the stack */
+void LuaSetTable() { lua::RawSetTable(); }        /* table, key and value on the stack */
 /* pops the top value and makes it the global name (0x5A38E0). It is not lua_setglobal (0x5A38B0), whose body differs. */
-void LuaSetGlobalPop(const char *name) { lua::SetGlobalPop(name); }
+void LuaSetGlobalPop(const char *name) { lua::RawSetGlobal(name); }
 
 }
 
@@ -155,8 +155,8 @@ void CC_CDECL S4R_CAIScripting_InitGlobal()
    number as a double in st0; _ftol (0x5B043E) truncates it, which the (int32_t) cast does too. */
 int32_t CAIScripting::ArgInt(int index)
 {
-    const uint32_t slot = lua::GetParam(index);
-    const double number = lua::ToNumber(slot);
+    const uint32_t slot = lua::Lua2C(index);
+    const double number = lua::GetNumber(slot);
     return static_cast<int32_t>(number);
 }
 
@@ -281,11 +281,11 @@ uint32_t CAIScripting::GuardRegion()
    number (lua_isnumber, 0x5A39D0), else -1. The number (0x5A3A50) is truncated (_ftol); below 0 the result is -2. */
 int32_t CAIScripting::ArgNonNegative(int index)
 {
-    const uint32_t slot = lua::GetParam(index);
+    const uint32_t slot = lua::Lua2C(index);
     if (lua::IsNumber(slot) == 0) {
         return -1;
     }
-    const double number = lua::ToNumber(slot);
+    const double number = lua::GetNumber(slot);
     const int32_t value = static_cast<int32_t>(number);
     return value >= 0 ? value : -2;
 }

@@ -56,11 +56,11 @@ int32_t &TableWord(uintptr_t table, int row, int column)
 /* an optional integer argument: -1 when it is not a number; a negative truncated value becomes -2 (0x50FA10) */
 int32_t OptionalIntArgument(int index)
 {
-    const int value = lua::GetParam(index);
+    const int value = lua::Lua2C(index);
     if (lua::IsNumber(value) == 0) {
         return -1;
     }
-    const int32_t number = TruncateLikeFtol(lua::ToNumber(value));
+    const int32_t number = TruncateLikeFtol(lua::GetNumber(value));
     return number >= 0 ? number : -2;
 }
 
@@ -85,7 +85,7 @@ int32_t ClampToRange(int32_t value, int32_t min, int32_t max)
 void CC_CDECL S4R_LuaSetNamedRangeRow(void)
 {
     CurrentLuaHolder()->Select();
-    const int32_t player = TruncateLikeFtol(lua::ToNumber(lua::GetParam(1)));
+    const int32_t player = TruncateLikeFtol(lua::GetNumber(lua::Lua2C(1)));
     if (player != 0) {
         if (static_cast<uint32_t>(player) - 1u > 7u) {
             return;
@@ -95,7 +95,7 @@ void CC_CDECL S4R_LuaSetNamedRangeRow(void)
         }
     }
 
-    const char *name = lua::ToString(lua::GetParam(2));
+    const char *name = lua::GetString(lua::Lua2C(2));
     if (name == nullptr || *name == '\0') {
         return;
     }

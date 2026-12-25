@@ -29,9 +29,9 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/script/ScriptLuaCommandsMore.hpp"
 
-#define lua_getparam   lua::GetParam
-#define lua_tonumber   lua::ToNumber
-#define lua_tostring   lua::ToString
+#define lua_getparam   lua::Lua2C
+#define lua_tonumber   lua::GetNumber
+#define lua_tostring   lua::GetString
 #define lua_pushnumber lua::PushNumber
 
 /* the globals and the fields these commands read (guesses by use where the original has no name) */

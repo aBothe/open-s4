@@ -44,7 +44,7 @@ void ClearArgumentFlags(SLuaHolder *holder, int32_t lowest)
 {
     for (int index = 1;; ++index) {
         holder->Select();
-        if (lua::GetParam(index) == 0) {
+        if (lua::Lua2C(index) == 0) {
             break;
         }
         const int32_t flag = ReadIntArgument(holder, index);

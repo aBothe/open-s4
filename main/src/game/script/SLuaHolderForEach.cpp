@@ -70,10 +70,10 @@ void *ForEachCallback()
     return reinterpret_cast<void *>(&S4R_SLuaHolder_ForEachCallback);
 }
 
-/* 1 when the value at the stack index has the tag -3 (0x5A3950); the original takes this test for the table argument */
+/* 1 when the value at the stack index has the tag -3 (lua::IsTable, 0x5A3950); the original takes this test for the table argument */
 int HasTableTag(int index)
 {
-    return ((int (CC_CDECL *)(int))0x005A3950)(index);
+    return lua::IsTable(index);
 }
 
 } /* namespace */
@@ -88,7 +88,7 @@ void CC_THISCALL S4R_SLuaHolder_ForEachGlobal(SLuaHolder *self, const char *name
     const int table = lua::GetGlobal(name);
     if (HasTableTag(table) != 0) {
         CallbackHolder() = self;
-        lua::PushValue(table);
+        lua::PushObject(table);
         lua::PushCClosure(ForEachCallback(), 0);
         self->Select();
         const int foreach = lua::GetGlobal("foreach");
@@ -108,11 +108,11 @@ void CC_CDECL S4R_SLuaHolder_ForEachCallback(void)
     SLuaHolder *holder = CallbackHolder();
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
-    (void)lua::ToString(lua::GetParam(1));
+    (void)lua::GetString(lua::Lua2C(1));
     holder = CallbackHolder();
     holder->Select();
     S4R_LuaCheckArg(holder, 2);
-    (void)lua::ToNumber(lua::GetParam(2));
+    (void)lua::GetNumber(lua::Lua2C(2));
 }
 
 } /* namespace game::script */

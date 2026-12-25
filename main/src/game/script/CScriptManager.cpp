@@ -19,9 +19,9 @@
 
 
 
-#define lua_getparam                   lua::GetParam
+#define lua_getparam                   lua::Lua2C
 #define lua_isfunction                 lua::IsFunction
-#define lua_pushvalue                  lua::PushValue
+#define lua_pushvalue                  lua::PushObject
 #define lua_ref                        lua::Ref
 #define lua_getref                     lua::GetRef
 

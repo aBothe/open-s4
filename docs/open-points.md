@@ -292,10 +292,11 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
   0x5970A0, 0x597B80, 0x599BB0, 0x599D30, 0x59A150, 0x59EC00 (looks like CRT), and functions of the XML reader.
 - **Lua 3.2.1 core** (about 0x5A3400-0x5AFE00, 438 functions, 45 KB, statically linked): none hooked. A scan of direct
   calls, jumps and pointers (2026-12-25) finds 40 entries used from outside; every such caller is hooked or dead
-  (0x47F630, 0x47F720, 0x47F870 have no reference; 0x47F2AF is part of the hooked 0x47F120). `lua/LuaCore.hpp` names
-  all entries but 0x5A3950, 0x5A3B40, 0x5A3BD0, 0x5A3D50, 0x5A4350 and 0x5A43D0. The current state is the global at
-  0xA340E4; no code outside the core uses the core's other state. `lua_Number` is a double (0x5A3C00). No engine DLL
-  contains a second copy.
+  (0x47F630, 0x47F720, 0x47F870 have no reference; 0x47F2AF is part of the hooked 0x47F120). `lua/LuaCore.hpp` wraps
+  all 40 (and 22 more API entries), under the upstream names; `lua::State()` is the current state, the global at
+  0xA340E4, and no code outside the core uses the core's other state. Two names are uncertain: `StrLibOpen`
+  (0x5A5AE0) and `OsIoLibsOpen` (0x5A6990) come from the registered function lists alone. `lua_Number` is a double
+  (0x5A3C00). No engine DLL contains a second copy.
 - **Random map parameters menu**: HandleEvent is rebuilt; the dialog procedure 0x548070 is original.
 - **Packed format**: the shared tables
   (0x667260, 0x667B60, 0x667BE0, 0x6675C8, 0x667E48, 0x6676A8, 0x667760) are read from the binary.

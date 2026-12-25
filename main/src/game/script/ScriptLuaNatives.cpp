@@ -18,9 +18,9 @@
 #include "game/simulation/CObjectList.hpp"
 #include "Win32Imports.h"
 
-#define lua_getparam   lua::GetParam
-#define lua_tonumber   lua::ToNumber
-#define lua_tostring   lua::ToString
+#define lua_getparam   lua::Lua2C
+#define lua_tonumber   lua::GetNumber
+#define lua_tostring   lua::GetString
 #define lua_pushnumber lua::PushNumber
 
 namespace game::script {

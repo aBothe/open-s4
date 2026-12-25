@@ -21,10 +21,10 @@
 
 using msvc6::CatchTypeFrame;
 
-#define LuaSetupOpen        lua::SetupOpen                         /* the Lua core's setup */
-#define LuaSetupLibs        lua::SetupLibs
-#define LuaSetupTags        lua::SetupTags
-#define LuaSetupDebug       lua::SetupDebug
+#define LuaOpen        lua::Open                         /* the Lua core's setup */
+#define LuaOsIoLibsOpen        lua::OsIoLibsOpen
+#define LuaStrLibOpen        lua::StrLibOpen
+#define LuaSetDebug       lua::SetDebug
 #define LuaClose            lua::Close
 #define LuaDoBuffer         lua::DoBuffer
 #define LuaPushNumber       lua::PushNumber
@@ -36,10 +36,10 @@ namespace game::script {
 SLuaHolder *CC_THISCALL S4R_LuaHolderCreate(SLuaHolder *holder)
 {
     game::script::SLuaHolder::CurrentState() = NULL;
-    LuaSetupOpen();
-    LuaSetupLibs();
-    LuaSetupTags();
-    LuaSetupDebug(1);
+    LuaOpen();
+    LuaOsIoLibsOpen();
+    LuaStrLibOpen();
+    LuaSetDebug(1);
     holder->L = game::script::SLuaHolder::CurrentState();
     return holder;
 }

@@ -23,13 +23,13 @@
 #define lua_endblock        lua::EndBlock
 #define lua_getglobal       lua::GetGlobal                  /* the value of a global, as a stack index */
 #define lua_isnil           lua::IsNil                           /* 1 for nil */
-#define lua_newtable        lua::NewTable
-#define lua_pushvalue       lua::PushValue
+#define lua_newtable        lua::CreateTable
+#define lua_pushvalue       lua::PushObject
 #define lua_setglobal       lua::SetGlobal
 #define lua_pushstring      lua::PushString
 #define lua_pushcclosure    lua::PushCClosure
 #define lua_pushnumber      lua::PushNumber
-#define lua_settable        lua::SetTableVariant                         /* table, key and value on the stack */
+#define lua_settable        lua::SetTable                         /* table, key and value on the stack */
 
 namespace game::script {
 
@@ -130,8 +130,8 @@ void CC_THISCALL S4R_LuaRegisterConstants(SLuaHolder *holder, const char *lib, c
 
 }
 
-#define lua_gettable        lua::GetTable                          /* key on the stack, the value replaces it */
-#define lua_tonumber        lua::ToNumber
+#define lua_rawgettable        lua::RawGetTable                          /* key on the stack, the value replaces it */
+#define lua_tonumber        lua::GetNumber
 #define lua_isfunction      lua::IsFunction
 
 namespace game::script {
@@ -144,7 +144,7 @@ static unsigned LuaReadNumber(const char *lib, const char *name, double *out)
     int table = lua_getglobal(lib);
     lua_pushvalue(table);   /* the registration's pattern: the table is a copy on top, the key above it */
     lua_pushstring(name);
-    int value = lua_gettable();
+    int value = lua_rawgettable();
     *out = lua_tonumber(value);
     (void)table;
     return 1;
@@ -218,7 +218,7 @@ void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
             int table = lua_getglobal(t.lib);
             lua_pushvalue(table);
             lua_pushstring(e->name);
-            int value = lua_gettable();
+            int value = lua_rawgettable();
             int isFn = lua_isfunction(value);
             lua_endblock();
             if (isFn) okFunctions++; else badFunctions++;

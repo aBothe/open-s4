@@ -21,11 +21,9 @@
 
 #define lua_pushcclosure    lua::PushCClosure                    /* (function, upvalues) */
 #define lua_setglobal       lua::SetGlobal
-#define lua_toobject        lua::ToObject                             /* stack value to TObject */
-#define lua_equalobjects    lua::EqualObjects
-#define lua_getparam        lua::GetParam
-#define lua_argcheckvalue   lua::ArgCheckValue                       /* (1, index) */
-#define lua_argcheckresult  lua::ArgCheckResult                /* (result, 1, index) */
+#define lua_toobject        lua::Address                             /* stack value to TObject */
+#define lua_equalobjects    lua::EqualObj
+#define lua_getparam        lua::Lua2C
 
 namespace game::script {
 
@@ -41,18 +39,20 @@ void CC_THISCALL S4R_RegisterCFunction(SLuaHolder *holder, void *fn, const char 
 bool CC_THISCALL S4R_LuaEqualValues(SLuaHolder *holder, int a, int b)
 {
     holder->Select();
-    int ta = lua_toobject(a);
-    int tb = lua_toobject(b);
+    const void *ta = lua_toobject(a);
+    const void *tb = lua_toobject(b);
     return lua_equalobjects(tb, ta) != 0;
 }
 
-/* 0x47f840: the argument is fetched, then checked against the expected type of the function (1) */
+/* 0x47f840: the argument is fetched, then checked against the expected type of the function (1). The original pushes
+ * (1, index) to lua_stackedfunction (0x5A4190 takes only the level) and then (result, 1, index) to lua_currentline
+ * (0x5A4210 takes only the function): the extra cdecl arguments are ignored by the callees, so they are not pushed. */
 void CC_THISCALL S4R_LuaCheckArg(SLuaHolder *holder, int index)
 {
     holder->Select();
     lua_getparam(index);
-    int result = lua_argcheckvalue(1, index);
-    lua_argcheckresult(result, 1, index);
+    const lua::Object result = lua::StackedFunction(1);
+    (void)lua::CurrentLine(result);
 }
 
 }

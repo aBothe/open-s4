@@ -19,11 +19,11 @@
 #include "BBSupportImports.h"
 #include "msvc6_crt.h"
 
-#define lua_getparam        lua::GetParam
+#define lua_getparam        lua::Lua2C
 #define lua_isstring        lua::IsString
-#define lua_tostring        lua::ToString
+#define lua_tostring        lua::GetString
 #define lua_isnumber        lua::IsNumber
-#define lua_tonumber        lua::ToNumber
+#define lua_tonumber        lua::GetNumber
 
 
 namespace game::script {

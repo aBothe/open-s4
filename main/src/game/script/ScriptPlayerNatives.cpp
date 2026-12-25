@@ -22,8 +22,8 @@
 #include "game/script/SLuaHolder.hpp"
 #include "game/ai/CAIMain.hpp"
 
-#define lua_getparam   lua::GetParam
-#define lua_tonumber   lua::ToNumber
+#define lua_getparam   lua::Lua2C
+#define lua_tonumber   lua::GetNumber
 
 namespace game::script {
 

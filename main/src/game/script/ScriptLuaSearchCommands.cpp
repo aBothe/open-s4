@@ -61,7 +61,7 @@ int ArgInt(SLuaHolder *holder, int index)
 {
     holder->Select();
     S4R_LuaCheckArg(holder, index);
-    return (int)lua::ToNumber(lua::GetParam(index));
+    return (int)lua::GetNumber(lua::Lua2C(index));
 }
 
 /* pushes the number and returns the eax the original leaves (the Lua state pointer) */
@@ -152,7 +152,7 @@ int CC_CDECL S4R_LuaCommand_483070(void)
     const int radius = ArgInt(holder, 5);
     int mode = 1;
     holder->Select();
-    if (lua::GetParam(6) != 0)
+    if (lua::Lua2C(6) != 0)
         mode = ArgInt(holder, 6);
 
     bool found = false;

@@ -14,12 +14,12 @@
 #include "game/script/SScriptHandlers.hpp"
 
 #define lua_getglobal    lua::GetGlobal
-#define lua_pushvalue    lua::PushValue
+#define lua_pushvalue    lua::PushObject
 #define lua_pushstring   lua::PushString
-#define lua_gettable     lua::GetTable     /* the key on the stack, the value replaces it */
-#define lua_settable     lua::SetTable    /* table, key and value on the stack */
+#define lua_rawgettable     lua::RawGetTable     /* the key on the stack, the value replaces it */
+#define lua_rawsettable     lua::RawSetTable    /* table, key and value on the stack */
 #define lua_pushnumber   lua::PushNumber
-#define lua_tonumber     lua::ToNumber
+#define lua_tonumber     lua::GetNumber
 
 namespace game::script {
 
@@ -85,7 +85,7 @@ void CGameScriptManager::GetVars(double *out, int n)
         MakeVarKey(key, i);
         lua_pushvalue(table);
         lua_pushstring(key);
-        int value = lua_gettable();
+        int value = lua_rawgettable();
         out[i] = lua_tonumber(value);
     }
 }
@@ -101,7 +101,7 @@ void CGameScriptManager::SetVars(const double *in, int n)
         lua_pushvalue(table);
         lua_pushstring(key);
         lua_pushnumber(in[i]);
-        lua_settable();
+        lua_rawsettable();
     }
 }
 

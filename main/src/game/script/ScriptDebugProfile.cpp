@@ -31,7 +31,7 @@ void ProfileCheckBuild()
 
     /* argument 1 is checked with the frame as the holder, then read as a number and truncated */
     S4R_LuaCheckArg(reinterpret_cast<SLuaHolder *>(static_cast<uintptr_t>(frame)), 1);
-    const int32_t kind = TruncateLikeFtol(lua::ToNumber(lua::GetParam(1)));
+    const int32_t kind = TruncateLikeFtol(lua::GetNumber(lua::Lua2C(1)));
     if (kind <= 0 || kind >= 0x53)
         return;
 

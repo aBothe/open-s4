@@ -29,7 +29,7 @@ inline int32_t ReadIntArgument(SLuaHolder *holder, int index)
 {
     holder->Select();
     S4R_LuaCheckArg(holder, index);
-    return TruncateLikeFtol(lua::ToNumber(lua::GetParam(index)));
+    return TruncateLikeFtol(lua::GetNumber(lua::Lua2C(index)));
 }
 
 }

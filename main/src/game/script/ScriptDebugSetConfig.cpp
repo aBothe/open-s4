@@ -106,18 +106,18 @@ void CC_CDECL S4R_LuaDbgSetConfigValue(void)
 
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
-    AppendText(section, lua::ToString(lua::GetParam(1)));
+    AppendText(section, lua::GetString(lua::Lua2C(1)));
 
     holder->Select();
     S4R_LuaCheckArg(holder, 2);
-    AppendText(key, lua::ToString(lua::GetParam(2)));
+    AppendText(key, lua::GetString(lua::Lua2C(2)));
 
     const int32_t value = ReadIntArgument(holder, 3);
 
     holder->Select();
     bool hasIndex = false;
     int32_t index = 0;
-    if (lua::GetParam(4) != 0) {
+    if (lua::Lua2C(4) != 0) {
         index = ReadIntArgument(holder, 4);
         hasIndex = true;
     }

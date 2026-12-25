@@ -36,8 +36,8 @@ using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;
 using game::script::SScriptRefs;
 
-#define lua_newtable      lua::NewTable   /* an empty table on the stack, its index (inferred from its callees) */
-#define lua_pushvalue     lua::PushValue
+#define lua_newtable      lua::CreateTable   /* an empty table on the stack, its index (inferred from its callees) */
+#define lua_pushvalue     lua::PushObject
 #define LUA_SCRIPT_VARS   "Vars"                                 /* the global table the library fills (the data cell 0x62CB38 points to it) */
 #define lua_getglobal     lua::GetGlobal /* the value of a global, as a stack object */
 #define lua_isnil         lua::IsNil          /* 1 for nil */

@@ -135,7 +135,7 @@ int CC_CDECL S4R_LuaRandomRoll(void)
     SLuaHolder *holder = CGameScriptManager::OfGameRun()->lua;
     holder->Select();
     S4R_LuaCheckArg(holder, 1);
-    const double x = lua::ToNumber(lua::GetParam(1));
+    const double x = lua::GetNumber(lua::Lua2C(1));
     int32_t result = 0;
     if (x >= kLowerLimit && x <= kUpperLimit)
         result = ScaledRoll(x, DrawHighWord());

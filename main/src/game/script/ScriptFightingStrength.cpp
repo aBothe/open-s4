@@ -24,8 +24,8 @@
 
 using game::statistics::CStatistic;
 
-#define lua_getparam        lua::GetParam
-#define lua_tonumber        lua::ToNumber
+#define lua_getparam        lua::Lua2C
+#define lua_tonumber        lua::GetNumber
 #define lua_pushnumber      lua::PushNumber
 
 namespace game::script {
