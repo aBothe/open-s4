@@ -23,5 +23,6 @@ uint32_t S4R_miniMapColorProc[0x1];
 uint32_t S4R_playerColours[0x9B];
 uint32_t S4R_objectListC[0x1F9];
 uint32_t S4R_objectCounts[0x3];
+uint32_t S4R_cameraLift[0x200];
 
 } /* extern "C" */

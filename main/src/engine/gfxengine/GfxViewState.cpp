@@ -1,6 +1,7 @@
 /*
  * GfxViewState.cpp - 0x18C05420 of GfxEngine.dll: the swap between the main view and the camera view.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/GfxCameraRect.hpp"
@@ -34,7 +35,7 @@ void GfxViewState::Swap(uint32_t toCamera)
         const int32_t y = camera.y;
         OriginX() = x;
         OriginY() = y;
-        Table76738() = 0x18C7423C;
+        Table76738() = GFX_ADDR(S4R_cameraLift);
         TwentyFourthPointer() = reinterpret_cast<uintptr_t>(&CameraViewState::CameraTriangleTwentyFourth());
     } else {
         SetPair408F4(0, 0);

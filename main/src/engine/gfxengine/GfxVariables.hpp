@@ -30,6 +30,7 @@ extern uint32_t S4R_miniMapColorProc[0x1];   /* 0x18C737DC: the mini map colour 
 extern uint32_t S4R_playerColours[0x9B];   /* 0x18C737E0: the player shade table, the owner colours and the player colour table */
 extern uint32_t S4R_objectListC[0x1F9];   /* 0x18C73A4C: 20 byte records */
 extern uint32_t S4R_objectCounts[0x3];   /* 0x18C74230: object surface bits, a list count and a shade factor */
+extern uint32_t S4R_cameraLift[0x200];   /* 0x18C7423C: HeightLiftTable::Camera */
 
 } /* extern "C" */
 
