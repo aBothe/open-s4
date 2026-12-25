@@ -311,6 +311,14 @@ static DWORD TestTickMs()
     return value;
 }
 
+/* not part of the original: the mouse or the keyboard was used within the last 200 ms. The world changes only with a game
+ * tick, so without input a frame drawn between two ticks would be the same picture again. */
+static bool InputRecent()
+{
+    LASTINPUTINFO last = {sizeof(LASTINPUTINFO), 0};
+    return !GetLastInputInfo(&last) || GetTickCount() - last.dwTime < 200;
+}
+
 bool CStateGame::Run()
 {
     FrameDrawn()       = 0;
@@ -367,15 +375,23 @@ bool CStateGame::Run()
         engine::IGuiEngine::Current()->RenderGui();
         RenderHistory() >>= 1;
         if (late < 0) {
-            /* ahead of time: draw, and keep drawing until the tick is due */
+            /* ahead of time: draw, and keep drawing until the tick is due (the original always; here only after input) */
             DrawGame();
             RenderHistory() |= 0x80000000;
+            bool drawn = true; /* a frame that is not shown yet */
             while (timeGetTime() + RenderTime() < NextFrameTime()) {
-                engine::IGfxEngine::Current()->ShowFrame();
+                if (drawn)
+                    engine::IGfxEngine::Current()->ShowFrame();
+                else
+                    Sleep(1);
+                drawn = false;
                 if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
-                engine::IGuiEngine::Current()->RenderGui();
-                DrawGame();
+                if (InputRecent()) {
+                    engine::IGuiEngine::Current()->RenderGui();
+                    DrawGame();
+                    drawn = true;
+                }
             }
             int left = (int)(timeGetTime() - NextFrameTime());
             if (left < 0)
