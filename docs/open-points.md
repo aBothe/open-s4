@@ -295,8 +295,16 @@ config and STL 0x595000-0x59AFFF 19 KB (61); the Lua command functions 0x47F900-
   entries of the exe are hooked to the same functions. The other 377 functions are no longer reached: campaign start,
   tutorial 12, save and load ran with their code filled with `int3`. They are not hooked, so `tools/unhooked.py` still
   counts them (the figures above were measured before the 61 hooks). The exe's `lua_state` at 0xA340E4 is the
-  library's state pointer. Open: only the commands the test maps call
-  have run. Lua computes with SSE2 here, the exe used x87.
+  library's state pointer. Not covered by the checks:
+  - **Script commands:** only those the test maps' scripts call have run; most of the libraries' functions never have.
+  - **Errors:** raised on purpose only through `SLuaHolder::DoString` and the library's own functions
+    (`S4REBUILD_LUACHECK=1`). No error was raised below a rebuilt function that Lua calls; the library leaves by
+    `longjmp`, which can skip C++ destructors in such a function.
+  - **Saves:** mission saves load across the old and new DLL, but no script variable was checked to keep its value
+    through a save and load.
+  - **Arithmetic:** the library computes with SSE2, the exe's copy used the x87. Non-integer results could differ in
+    rounding, which would matter in multiplayer against the original game.
+  - **Nightly workflow:** not yet run with the Lua sources or the added licence files (as of 2026-12-25).
 - **Random map parameters menu**: HandleEvent is rebuilt; the dialog procedure 0x548070 is original.
 - **Packed format**: the shared tables
   (0x667260, 0x667B60, 0x667BE0, 0x6675C8, 0x667E48, 0x6676A8, 0x667760) are read from the binary.
