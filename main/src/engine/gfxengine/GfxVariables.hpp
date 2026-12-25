@@ -38,6 +38,7 @@ extern uint32_t S4R_mainLift[0x200];   /* 0x18C74C5C: HeightLiftTable::Main */
 extern uint32_t S4R_scaled7545C[0x1];   /* 0x18C7545C: a scaled constant */
 extern uint32_t S4R_objectListA[0x12F];   /* 0x18C75460: 12 byte records */
 extern uint32_t S4R_shadeOut[0x80];   /* 0x18C7591C: the shaded palette */
+extern uint32_t S4R_resourceBits[0x1];   /* 0x18C75B1C: the resource surface bits */
 
 } /* extern "C" */
 

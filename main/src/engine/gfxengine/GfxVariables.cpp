@@ -31,5 +31,6 @@ uint32_t S4R_mainLift[0x200];
 uint32_t S4R_scaled7545C[0x1];
 uint32_t S4R_objectListA[0x12F];
 uint32_t S4R_shadeOut[0x80];
+uint32_t S4R_resourceBits[0x1];
 
 } /* extern "C" */
