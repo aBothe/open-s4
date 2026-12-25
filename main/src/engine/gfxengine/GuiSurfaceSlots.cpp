@@ -2,6 +2,7 @@
  * GuiSurfaceSlots.cpp - see GuiSurfaceSlots.hpp. RestoreLost is the loop inlined in BeginWriteToSurface
  * (0x18C08342..0x18C08377) and GetGuiSurfaceDC (0x18C0882D..0x18C08867).
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GuiSurfaceSlots.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -36,7 +37,7 @@ bool GuiSurfaceSlots::IsLost(GfxSurface *surface)
 
 void GuiSurfaceSlots::TraceLevel0(const char *text)
 {
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(0, text);
+    engine::gfxengine::GfxImports::trace(0, text);
 }
 
 bool GuiSurfaceSlots::RestoreLost(GfxDevice *device)

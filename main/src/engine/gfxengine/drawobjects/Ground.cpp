@@ -6,13 +6,14 @@
  *
  * GUESS: the names (the listing is the truth). The callees 0x18C15C70 (thiscall, three stack arguments, ret 0xC),
  * 0x18C15CA0 (cdecl, one argument) are called at their original addresses; the CRT calls rand (0x18C31070) and
- * srand (0x18C31074) go through the IAT.
+ * srand (0x18C31074) are msvcrt's (GfxImports).
  *
  * The listing pushes the arguments of the draws in reverse order: the last push is the first argument. Each draw
  * below is written with the arguments in the order the callee reads them.
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/EngineSettings.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -101,14 +102,14 @@ uint32_t DivisorAt(int32_t index)
 /* 0x18C31070 = rand: cdecl without arguments */
 int32_t CrtRand()
 {
-    return ((int32_t(CC_CDECL *)())IAT_PTR(0x18C31070))();
+    return engine::gfxengine::GfxImports::rand();
 }
 
 /* 0x18C31074 = srand: cdecl, one argument (the cell index), no result. The listing does not remove this argument in
  * one place (kinds 1 and 2 to 4 path) and removes it with the 0x18C15CA0 call in the other; the net stack is the same */
 void CrtSrand(int32_t cellIndex)
 {
-    ((void(CC_CDECL *)(int32_t))IAT_PTR(0x18C31074))(cellIndex);
+    engine::gfxengine::GfxImports::srand(cellIndex);
 }
 
 /* the cell index: stride * row + column (the listing's imul and add) */

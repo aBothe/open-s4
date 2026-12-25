@@ -47,6 +47,7 @@
  * size and a position with a threshold in extended precision, as the listing does.
  * The 0x18CB7Dxx spill globals of the listing are locals here.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
@@ -173,7 +174,7 @@ float RowThreshold()
 /* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
 void Trace(const char *message)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, message);
+    engine::gfxengine::GfxImports::trace(0u, message);
 }
 
 /* the culls of the listing (the same order): the position past ClipRight or ClipBottom, or a size sum below the

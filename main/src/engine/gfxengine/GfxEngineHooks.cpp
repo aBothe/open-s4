@@ -71,6 +71,7 @@
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/gfxengine/landscape/TileTriple.hpp"
 #include "engine/gfxengine/GfxStaticInit.hpp"
+#include "engine/gfxengine/GfxImports.hpp"
 
 namespace engine::gfxengine {
 
@@ -903,7 +904,9 @@ void WipeMovedData(unsigned char *base)
         {0x18C336C8, 0x18C336CC}, {0x18C336D0, 0x18C336D4}, {0x18C33738, 0x18C3373C}, {0x18C337A0, 0x18C3382C},
         {0x18C33858, 0x18C33B8C}, {0x18C353A8, 0x18C353B8}, {0x18C353D8, 0x18C353E8}, {0x18C355E8, 0x18C355F8}, {0x18C3A700, 0x18C3A70C},
         {0x18C3A710, 0x18C3A714}, {0x18C3A718, 0x18C3A724}, {0x18C3A728, 0x18C3A72C},
-        {0x18CB8030, 0x18CB8070}};
+        {0x18CB8030, 0x18CB8070},
+        /* import slots that GfxImports replaces (free stays: the DLL's shutdown uses it) */
+        {0x18C31000, 0x18C31004}, {0x18C31008, 0x18C3100C}, {0x18C3106C, 0x18C3107C}};
     for (const Range &range : kMoved) {
         unsigned char *start = base + (range.from - kImageBase);
         const size_t size = range.to - range.from;
@@ -1036,6 +1039,11 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     /* a list longer than the buffer comes back empty from GetEnvironmentVariableA, so the buffer is generous */
     char skip[2048] = {};
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
+
+    if (!GfxImports::Load()) {
+        S4R_Log("GfxEngine hooks: not installed, an import of GfxImports is missing");
+        return false;
+    }
 
     /* check first: nothing is written unless every entry is as expected */
     for (unsigned i = 0; i < kHookCount; i++) {

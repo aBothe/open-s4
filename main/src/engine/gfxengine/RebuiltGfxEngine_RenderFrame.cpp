@@ -6,6 +6,7 @@
  * surface, the camera window, the minimap and the two cursors. It does not show the frame (ShowFrame does).
  * The camera window is GfxCameraWindow, the minimap GfxFrameMiniMap.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
@@ -28,7 +29,7 @@ namespace {
 constexpr uint32_t kFlagByteHardware = 0x40;        /* bit 6 of the low flag byte of the render configuration */
 
 /* BBSupportTracePrintF with level 0 (GFX_TRACE uses level 1) */
-inline void TraceFrame(const char *text) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0, text); }
+inline void TraceFrame(const char *text) { engine::gfxengine::GfxImports::trace(0, text); }
 
 } /* namespace */
 

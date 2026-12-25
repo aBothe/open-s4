@@ -1,4 +1,5 @@
 /* StaticGuiSurfaces.cpp - see StaticGuiSurfaces.hpp */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "s4.h"
 #include "engine/gfxengine/StaticGuiSurfaces.hpp"
 #include "engine/gfxengine/StaticGuiSurfaceEntry.hpp"
@@ -8,7 +9,7 @@
 namespace engine::gfxengine {
 
 /* the traces of this function have level 0 (GFX_TRACE is level 1) */
-#define GFX_TRACE0(text) (((GfxTraceFn)IAT_PTR(0x18C31000))(0, text))
+#define GFX_TRACE0(text) (engine::gfxengine::GfxImports::trace(0, text))
 
 bool StaticGuiSurfaces::CreateOne(IGfxEngine *engine, int index, int32_t width, int32_t height)
 {

@@ -9,6 +9,7 @@
  * Returned addresses: 0x18C258C0 (the cell block), 0x18C27637 (the row step, the emit blocks) and 0x18C27649 (the end of
  * the rows, the close of the frame). 0 with state_.result set when the draw returns.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -255,7 +256,7 @@ L18C25885:
 L18C258A4:
     /* 0x18C258A4..0x18C258BB: the lock counter was not 0: the warning of BB_Support (level 0, the counter as argument),
      * then the error with ebx (-1) */
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", (uint32_t)eax);
+    engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", (uint32_t)eax);
     ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* BeginLandscapeScene */
     return Finish(false);                                  /* 0x18C257DD */
 }

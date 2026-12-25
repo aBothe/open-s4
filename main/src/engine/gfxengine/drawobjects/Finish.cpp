@@ -5,6 +5,7 @@
  * fill of the rectangle, and the object's end calls. Returns Done for al=1 and Failed for al=0.
  */
 #include <stdint.h>
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/EngineCallbacks.hpp"
@@ -36,7 +37,7 @@ constexpr const char *kTextCountFailed = "EndObjectScene";
 
 
 /* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
-void TraceCount(const char *text, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text, value); }
+void TraceCount(const char *text, uint32_t value) { engine::gfxengine::GfxImports::trace(0u, text, value); }
 
 /* the original's (v - sign) >> 1 with the sign from cdq */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }

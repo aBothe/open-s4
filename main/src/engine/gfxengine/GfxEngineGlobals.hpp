@@ -8,11 +8,12 @@
  *   thiscall:  0x18C0EE50 / 0x18C0EF70 (device ctor / dtor), 0x18C0D140, 0x18C0DD10, 0x18C0DEA0, 0x18C0F780
  *              (-> bool, on the device object), 0x18C01E90 (cleanup), 0x18C10340 (3 args), 0x18C07720 (-> bool, on IGfxEngine)
  *   stdcall:   0x18C0F9A0 (self, int, int), 0x18C07E00 (self, int), the DirectDrawCreate thunk 0x18C2FEDC
- *   BB_Support: IAT slot 0x18C31000 (BBSupportTracePrintF(level, fmt, ...))
+ *   BB_Support: BBSupportTracePrintF(level, fmt, ...), through GfxImports
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXENGINEGLOBALS_HPP
 
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
@@ -56,7 +57,7 @@ inline void *&DirectDrawGlobal() { return s_directDraw; }
 
 /* BBSupportTracePrintF of BB_Support.dll, through GfxEngine's import slot */
 typedef void(CC_CDECL *GfxTraceFn)(unsigned level, const char *fmt, ...);
-#define GFX_TRACE(...) (((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(1, __VA_ARGS__))
+#define GFX_TRACE(...) (engine::gfxengine::GfxImports::trace(1, __VA_ARGS__))
 
 /* the original helpers of GfxEngine.dll (GfxRuntime.hpp has their addresses) */
 inline uint32_t DirectDrawCreate(void **dd) { return GfxRuntime::DirectDrawCreate(dd); }

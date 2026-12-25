@@ -33,6 +33,7 @@
  * The main-record test that repeats the ClipRight and ClipBottom culls (listing 18C0A688..18C0A6A0) is not repeated
  * here: the status it reads is the one of the step-4 culls, which already passed, so it never jumps.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
@@ -156,7 +157,7 @@ uint32_t FloatBits(float value)
 /* the trace of the draw: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
 void Trace(const char *message)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, message);
+    engine::gfxengine::GfxImports::trace(0u, message);
 }
 
 /* the listing's main-record and overlay blits take the key as a1 replicated into the three colour bytes */

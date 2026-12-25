@@ -23,6 +23,7 @@
  */
 #include <stdint.h>
 #include <string.h>
+#include "engine/gfxengine/GfxImports.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/objectdraw/CacheCalls.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
@@ -215,7 +216,7 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     const int32_t height = Add32(Add32(bodyHeight, top), bottom);
     if ((width | height) < 0 || height > 0x200 || width > 0x200) {
         /* 0x18C0BC92: trace (level 0, width, height); no other work */
-        ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: DATA ERROR: Multilayerobject exceeds too big! Width:%d Height:%d", width, height);
+        engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: DATA ERROR: Multilayerobject exceeds too big! Width:%d Height:%d", width, height);
         return;
     }
 

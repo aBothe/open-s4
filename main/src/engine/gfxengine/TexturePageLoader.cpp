@@ -1,4 +1,5 @@
 /* TexturePageLoader.cpp - see TexturePageLoader.hpp */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/TexturePageLoader.hpp"
@@ -161,7 +162,7 @@ bool TexturePageLoader::Run()
     typedef bool(CC_CDECL *LoadTextureSetFn)(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count);
     if (!((LoadTextureSetFn)0x18C0FB50)(static_cast<uint8_t>(LandscapeHwBit()), device->flag719,
                                         DeviceQueries::ColourClass() == 1 ? 1 : 0, 0x2C)) {
-        ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: Error while loading texture set!");
+        engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: Error while loading texture set!");
         return false;
     }
 

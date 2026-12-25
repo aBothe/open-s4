@@ -26,6 +26,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block. Only the labels that are
  * jumped to or are entries are used. All variables are declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -796,7 +797,7 @@ L18C276F7:
     eax = (int32_t)Mem32(EA(esi, 0x708));                       /* mov eax,[esi+0x708] */
     if (eax <= 1) goto L18C27719;                               /* cmp eax,1; jle */
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0 */
-    ((gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
+    engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
 
 /* 0x18C27719: the release of the scene object (stdcall, the object is the first argument) */
 L18C27719:

@@ -15,6 +15,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block; the gotos are the
  * original jumps. All variables are declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/camera/CameraBody.hpp"
@@ -93,7 +94,7 @@ L18C2C77C:
         uint32_t *counter = (uint32_t *)(device + 0x708);
         esi = -1;                                                           /* 0x18C2C77C or esi,0xffffffff */
         if (*counter != 0) {
-            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
+            engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
             ReportError(0xFFFFFFFFu, "CamBeginLandscapeScene");  /* 0x18C2C7DB */
             VerticesNeedOrigin() = 0;                                       /* 0x18C2C692 */
             return Finish(st, false);

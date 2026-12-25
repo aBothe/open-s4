@@ -22,6 +22,7 @@
  * where a jump or the entry switch uses it. All variables are declared at the top, so no goto jumps over an
  * initialisation.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -587,7 +588,7 @@ L18C2557E:
     if (eax <= 1)                                          /* cmp eax,1; jle */
         goto L18C255A0;
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0, caller cleans */
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
+    engine::gfxengine::GfxImports::trace(0u, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1", eax);
     /* falls into L18C255A0 */
 
 L18C255A0:

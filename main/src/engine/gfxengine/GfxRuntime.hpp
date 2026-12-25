@@ -6,6 +6,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
 #define S4R_ENGINE_GFXENGINE_GFXRUNTIME_HPP
 
+#include "engine/gfxengine/GfxImports.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/GfxSurface.hpp"
 #include "engine/gfxengine/GfxSurfaceFactory.hpp"
@@ -17,10 +18,10 @@ struct GfxRuntime {
     static void ReportError(uint32_t, const char *) {}
 
     static void *New(uint32_t size)                             /* the stub 0x18C2FF00: MSVCRT operator new */
-    { return ((void *(CC_CDECL *)(uint32_t))IAT_PTR(0x18C3106C))(size); }
+    { return engine::gfxengine::GfxImports::operatorNew(size); }
 
     static void Delete(void *p)                                 /* the stub 0x18C2FEE8: MSVCRT free */
-    { ((void(CC_CDECL *)(void *))IAT_PTR(0x18C31064))(p); }
+    { engine::gfxengine::GfxImports::free(p); }
 
     /* 0x18C04390, cdecl (rebuilt: GfxSurfaceFactory) */
     static GfxSurface *NewSurface(bool isNT4)
@@ -28,7 +29,7 @@ struct GfxRuntime {
 
     /* DirectDrawCreate (ddraw.dll, the stub 0x18C2FEDC) */
     static uint32_t DirectDrawCreate(void **dd)
-    { return ((uint32_t(CC_STDCALL *)(void *, void **, void *))IAT_PTR(0x18C31008))(NULL, dd, NULL); }
+    { return engine::gfxengine::GfxImports::directDrawCreate(NULL, dd, NULL); }
 
     /* 0x18C0EE50 (rebuilt: GfxDeviceLifetime::Construct), thiscall, returns this */
     static void *DeviceCtor(void *self) { return ((void *(CC_THISCALL *)(void *))0x18C0EE50)(self); }

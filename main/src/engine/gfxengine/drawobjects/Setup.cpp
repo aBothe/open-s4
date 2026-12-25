@@ -3,6 +3,7 @@
  * checks the preconditions, computes the grid metrics, locks the surface of the device (or counts the device's own
  * draw), gives the extra list the area to draw (vtable slot 0) and starts the row loop at the first row.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -34,9 +35,9 @@ constexpr const char *kTextLockFailed = "LockObjectRenderSurfaceSW";
 
 
 /* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
-void Trace(const char *text) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text); }
+void Trace(const char *text) { engine::gfxengine::GfxImports::trace(0u, text); }
 
-void TraceCount(const char *text, uint32_t value) { ((GfxTraceFn)IAT_PTR(0x18C31000))(0u, text, value); }
+void TraceCount(const char *text, uint32_t value) { engine::gfxengine::GfxImports::trace(0u, text, value); }
 
 /* the original's (x + (x < 0 ? 1 : 0)) / 2 with the sign taken from cdq: (v - sign) >> 1 */
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }

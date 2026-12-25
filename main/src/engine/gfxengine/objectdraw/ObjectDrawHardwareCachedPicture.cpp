@@ -17,6 +17,7 @@
  * unordered too), so flag = !(scale >= limit) ? 0x40 : 0 gives the same result for NaN.
  */
 #include <stdint.h>
+#include "engine/gfxengine/GfxImports.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/objectdraw/CacheCalls.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -46,7 +47,7 @@ void CallDraw18C0AC40(uint32_t index, uint32_t a1, uint32_t a2, uint32_t width, 
 /* the trace of the size check: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
 GfxTraceFn TraceFn()
 {
-    return reinterpret_cast<GfxTraceFn>(IAT_PTR(0x18C31000));
+    return engine::gfxengine::GfxImports::trace;
 }
 
 uint16_t *PixelAt(uint32_t address)

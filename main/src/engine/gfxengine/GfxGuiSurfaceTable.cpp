@@ -1,6 +1,7 @@
 /*
  * GfxGuiSurfaceTable.cpp - 0x18C08560 of GfxEngine.dll: the blits of the GUI surfaces.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
@@ -34,7 +35,7 @@ void GfxGuiSurfaceTable::SetKey(GfxSurface *surface)
 bool GfxGuiSurfaceTable::Fail(uint32_t hr)
 {
     ReportError(hr, "BlitGuiSurface");
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: Problem with gui surfaces! Stop rendering...");
+    engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: Problem with gui surfaces! Stop rendering...");
     GfxDevice::Current()->flag718 = 1;
     return false;
 }

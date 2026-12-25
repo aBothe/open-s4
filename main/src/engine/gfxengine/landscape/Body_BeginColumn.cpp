@@ -14,6 +14,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block; the gotos are the
  * original jumps. All variables are declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/landscape/Body.hpp"
@@ -83,7 +84,7 @@ L18C23620:
         uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
         uint32_t *counter = (uint32_t *)(device + 0x708);
         if (*counter != 0) {
-            ((GfxTraceFn)IAT_PTR(0x18C31000))(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
+            engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 0", *counter);
             ReportError(0xFFFFFFFFu, "BeginLandscapeScene");
             return Finish(st, false);
         }

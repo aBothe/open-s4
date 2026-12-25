@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
 #define S4R_ENGINE_GFXENGINE_MAPPROJECTION_HPP
 
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 
@@ -45,7 +46,7 @@ private:
     /* MSVCRT _controlfp through GfxEngine's import slot */
     static uint32_t ControlFp(uint32_t value, uint32_t mask)
     {
-        return ((uint32_t(CC_CDECL *)(uint32_t, uint32_t))IAT_PTR(0x18C31078))(value, mask);
+        return engine::gfxengine::GfxImports::controlfp(value, mask);
     }
     /* 0x18C068F0, cdecl: (bx - ax)^2 + (by - ay)^2 (the rebuilt entry, S4R_MapProjection_SquaredDistance) */
     static int32_t SquaredDistance(int32_t ax, int32_t ay, int32_t bx, int32_t by)

@@ -2,6 +2,7 @@
  * RebuiltGfxEngine_Destruct.cpp - 0x18C04FD0 (rebuilt): the IGfxEngine destructor, exported as ??1IGfxEngine@@QAE@XZ.
  * thiscall, ret 0. The engine object has no fields that need work here; only the global DirectDraw object is released.
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -36,7 +37,7 @@ void RebuiltGfxEngine::Destruct()
     }
 
     /* the trace line 0x18C38738, level 1 (cdecl, the caller cleans; the original's eax here is the trace function's) */
-    ((GfxTraceFn)IAT_PTR(0x18C31000))(1u, "GFX ENGINE: Engine object successfully destroyed.");
+    engine::gfxengine::GfxImports::trace(1u, "GFX ENGINE: Engine object successfully destroyed.");
 }
 
 void CC_THISCALL S4R_RebuiltGfxEngine_Destruct(RebuiltGfxEngine *self)

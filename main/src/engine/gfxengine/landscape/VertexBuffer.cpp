@@ -4,6 +4,7 @@
  * to the buffer plus 0x1E00, and in software mode allocates the luminance tables (0x16800 bytes, the pointer aligned up
  * to 2 KiB: TextureBatch::Bind addresses them as base + slot << 11).
  */
+#include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -30,7 +31,7 @@ inline void *Pointer(uint32_t address) { return reinterpret_cast<void *>(static_
 /* BBSupportTracePrintF(level 0, fmt): the original pushes 0 (GFX_TRACE uses level 1) */
 void TraceLevel0(const char *fmt)
 {
-    ((engine::gfxengine::GfxTraceFn)IAT_PTR(0x18C31000))(0, fmt);
+    engine::gfxengine::GfxImports::trace(0, fmt);
 }
 
 } // namespace
