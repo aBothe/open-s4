@@ -49,7 +49,7 @@ struct ObjectDrawGlobals {
     /* 0x18C76758: the unscaled source row of slot 5 (also read by the second draw of slot 1) */
     static uint16_t *&RawSourceRow() { return GAME_VAR(uint16_t *, 0x18C76758); }
     /* 0x18C7631C[index]: pointer to a second stream record (slot 5 indexes it by info) */
-    static const uint8_t *&SecondRecord(uint32_t info) { return GAME_VAR(const uint8_t *, 0x18C7631C + info * 4); }
+    static const uint8_t *&SecondRecord(uint32_t info) { return GAME_VAR(const uint8_t *, GFX_ADDR(S4R_accessoryIcons) + info * 4); }
     /* 0x18C33860: float factor of the row heights (the step of the scaled rows) */
     static const float &RowScale() { return constants::kRowScale; }
     /* 0x18C337BC: the dither mask of the second scaled pass (a colour column is dropped when mask & cols != 0) */

@@ -39,7 +39,7 @@ struct ObjectDrawSlot0Globals {
     static int32_t &PixelStep() { return *GAME_VAR(int32_t *, (GFX_ADDR(S4R_drawState) + 0x14)); }
 
     /* the table of record pointers, indexed by the flag byte of the info block (0x18C7631C, one pointer per index) */
-    static uint16_t *&Record(uint32_t index) { return GAME_VAR(uint16_t *, 0x18C7631C + index * 4); }
+    static uint16_t *&Record(uint32_t index) { return GAME_VAR(uint16_t *, GFX_ADDR(S4R_accessoryIcons) + index * 4); }
 
     /* the three queues the draw appends to: list A (12-byte records at 0x18C75460, count 0x18C74234), list B (20-byte
      * records at 0x18C75B20, count 0x18C7630C), list C (20-byte records at 0x18C73A4C, count 0x18C76308) */

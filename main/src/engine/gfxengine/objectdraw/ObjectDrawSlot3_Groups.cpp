@@ -377,7 +377,7 @@ void DrawSecond(const ObjectDrawSlot3::GroupFrame &f)
     const uint32_t raw = Mem<uint32_t>(0x18C76758);
     if (raw == 0)
         return;
-    const uint32_t p = Mem<uint32_t>(0x18C7631C + 4 * index);
+    const uint32_t p = Mem<uint32_t>(GFX_ADDR(S4R_accessoryIcons) + 4 * index);
 
     const uint32_t w0 = Mem<uint16_t>(p);
     const uint32_t w1 = Mem<uint16_t>(p + 2);

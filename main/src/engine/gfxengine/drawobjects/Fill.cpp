@@ -159,7 +159,7 @@ bool Pieces::Fill(Frame &f)
         L_18c1401b: /* 18c1401b mov ecx, dword ptr [esi + 4] */ ecx = static_cast<uint32_t>(At<uint32_t>((esi + 0x4u)));
          /* 18c1401e push 0 */ esp -= 4u; At<uint32_t>(esp) = 0x0u;
          /* 18c14020 fild dword ptr [esi] */ fpuValue = static_cast<int32_t>(static_cast<uint32_t>(At<uint32_t>((esi))));
-         /* 18c14022 mov eax, dword ptr [ecx*4 + 0x18c7631c] */ eax = static_cast<uint32_t>(At<uint32_t>((ecx*4u + 0x18c7631cu)));
+         /* 18c14022 mov eax, dword ptr [ecx*4 + 0x18c7631c] */ eax = static_cast<uint32_t>(At<uint32_t>((ecx*4u + GFX_ADDR(S4R_accessoryIcons))));
          /* 18c14029 xor ecx, ecx */ { uint32_t t = Logic(fl, ecx ^ ecx, 32); ecx = t; }
          /* 18c1402b push 0 */ esp -= 4u; At<uint32_t>(esp) = 0x0u;
          /* 18c1402d push 0xffffff */ esp -= 4u; At<uint32_t>(esp) = 0xffffffu;
@@ -202,7 +202,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c14099 xor ecx, ecx */ { uint32_t t = Logic(fl, ecx ^ ecx, 32); ecx = t; }
          /* 18c1409b mov edi, dword ptr [0x18c76758] */ edi = static_cast<uint32_t>(At<uint32_t>((0x18c76758u)));
          /* 18c140a1 xor edx, edx */ { uint32_t t = Logic(fl, edx ^ edx, 32); edx = t; }
-         /* 18c140a3 mov eax, dword ptr [eax*4 + 0x18c7631c] */ eax = static_cast<uint32_t>(At<uint32_t>((eax*4u + 0x18c7631cu)));
+         /* 18c140a3 mov eax, dword ptr [eax*4 + 0x18c7631c] */ eax = static_cast<uint32_t>(At<uint32_t>((eax*4u + GFX_ADDR(S4R_accessoryIcons))));
          /* 18c140aa mov cx, word ptr [eax] */ ecx = (ecx & 0xFFFF0000u) | ((static_cast<uint32_t>(At<uint16_t>((eax)))) & 0xFFFFu);
          /* 18c140ad mov dx, word ptr [eax + 2] */ edx = (edx & 0xFFFF0000u) | ((static_cast<uint32_t>(At<uint16_t>((eax + 0x2u)))) & 0xFFFFu);
          /* 18c140b1 add eax, 2 */ { uint32_t t = Add(fl, eax, 0x2u, 32); eax = t; }
