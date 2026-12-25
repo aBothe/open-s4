@@ -26,35 +26,11 @@
 #include "game/GuiRefreshUnits.hpp"
 #include "game/GuiRefreshResourceCollector.hpp"
 #include "game/GuiRefreshSelectionInfo.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
-
-/* the message numbers shared by the dialogs */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialogs play */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
-
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with the words, sent to the event engine (sender 0); the GUI sound 2 follows */
-void SendLogicThenSound(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
 
 /* the same event as SendLogicThenSound(type, 0, 0), built by the imported constructor of EventEngine.dll (the original's
    calls at 0x52B345, 0x52B3AB and 0x52CF72 go through it; the inline constructor fills the same fields) */
@@ -63,26 +39,7 @@ void SendImportedLogicThenSound(unsigned type)
     engine::CEvn_Logic ev(0);
     engine::CEvn_Logic::FromImport(&ev, type, 0, 0);
     engine::IEventEngine::Current()->SendAMessage(ev);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
-
-/* a plain CEvn_Event of the type (wParam 0, lParam 0) sent to the event engine */
-void SendPlainEvent(unsigned type)
-{
-    engine::CEvn_Event ev(type, 0, 0);
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
+    S4R_GuiSound(SOUND_CLICK);
 }
 
 } // namespace
@@ -104,7 +61,7 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
         return true;
     }
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -136,7 +93,7 @@ bool CC_CDECL S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshExchangeTexts();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -174,14 +131,14 @@ bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
     case MSG_SOUND:
         if (GAME_VAR(uint8_t, 0x00A18154) != 0)
             return true;
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT:
         if (GAME_VAR(uint8_t, 0x00A18154) != 0)
             return true;
         if (((unsigned)lParam & WORD_MASK) != 0x143)
             return true;
-        SendLogicThenSound(0x1B8, 0, SoundOfWord((unsigned)lParam));
+        SendLogicThenSound(0x1B8, 0, Bit16((unsigned)lParam));
         return true;
     case MSG_TOOLTIP:
         SetTooltipOf(lParam, false);
@@ -209,14 +166,14 @@ bool CC_CDECL S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam)
     case MSG_SOUND:
         if (GAME_VAR(uint8_t, 0x00A30CBC) != 0)
             return true;
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT:
         if (GAME_VAR(uint8_t, 0x00A30CBC) != 0)
             return true;
         if (((unsigned)lParam & WORD_MASK) != 0x546)
             return true;
-        SendLogicThenSound(0x1B8, 0, SoundOfWord((unsigned)lParam));
+        SendLogicThenSound(0x1B8, 0, Bit16((unsigned)lParam));
         return true;
     case MSG_TOOLTIP:
         SetTooltipOf(lParam, false);
@@ -238,13 +195,13 @@ bool CC_CDECL S4R_BarDialog_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case 1:
-        S4R_GuiSound(SoundOfWord((unsigned)wParam));
+        S4R_GuiSound(Bit16((unsigned)wParam));
         return true;
     case 3:
         if (((unsigned)wParam & WORD_MASK) == 0x37B) {
             SendPlainEvent(0x269);
             SendPlainEvent(0x1773);
-            S4R_GuiSound(SOUND_AFTER_EVENT);
+            S4R_GuiSound(SOUND_CLICK);
         }
         return true;
     case 8:
@@ -269,7 +226,7 @@ bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog2ALabels();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -305,7 +262,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshResourceCollectorPanel();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -318,7 +275,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x43E) {
             if (GAME_VAR(uint8_t, 0x00A094EC) != 0)
                 return true;
-            SendLogicThenSound(0x196, 0, SoundOfWord((unsigned)wParam) != 0 ? 0 : 1);
+            SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         }
         return true;
     }
@@ -346,7 +303,7 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshSelectionInfo();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -357,7 +314,7 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x56D) {
             if (GAME_VAR(uint8_t, 0x00A094F8) != 0)
                 return true;
-            SendLogicThenSound(0x196, 0, SoundOfWord((unsigned)wParam) != 0 ? 0 : 1);
+            SendLogicThenSound(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         }
         return true;
     }

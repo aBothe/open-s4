@@ -17,38 +17,16 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefresh.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialog play */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
+/* the dialog and its text control */
 constexpr int DIALOG = 0x2C;                       /* the dialog id of the texts */
 constexpr int CONTROL_TEXT = 0x5AA;                /* the control of the text 0x376 */
 constexpr unsigned TEXT_ID = 0x376;
-
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with wParam and lParam, sender 0, sent to the event engine; the GUI sound 2 follows */
-void SendLogicThenSound(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
 
 /* the event 0x5BA without bit 16: the logic 0x1CC, then the plain CEvn_Event 0x260 (wParam 0, lParam 0), then the GUI sound 2.
    The listing sends both events through the same engine pointer (0x52DE5D to 0x52DF8F). */
@@ -58,19 +36,7 @@ void SendLogicThenEventThenSound(unsigned logicType, unsigned eventType)
     engine::IEventEngine::Current()->SendAMessage(logic);
     engine::CEvn_Event event(eventType, 0, 0);
     engine::IEventEngine::Current()->SendAMessage(event);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
+    S4R_GuiSound(SOUND_CLICK);
 }
 
 } // namespace
@@ -86,7 +52,7 @@ bool CC_CDECL S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog2CRows();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
@@ -97,7 +63,7 @@ bool CC_CDECL S4R_Dialog2C_MessageProc(int msg, int wParam, int lParam)
             if (wordBit16)
                 SendLogicThenSound(0x1C2, 0, 0);
             else
-                SendLogicThenEventThenSound(0x1CC, 0x260);
+                SendLogicThenEventThenSound(0x1CC, EVENT_PLAIN_AFTER_1CC);
             break;
         case 0x5BB: SendLogicThenSound(0x1A7, 0, 0); break;
         default: break;

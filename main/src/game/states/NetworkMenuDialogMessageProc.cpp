@@ -16,53 +16,23 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
+/* the font messages of this procedure (the others are in the header) */
 constexpr int MSG_FONT_LARGE = 5;
 constexpr int MSG_FONT_SMALL = 6;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
 
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned BIT16 = 0x10000;                /* bit 16 of a word: the sound 1 (not 0) */
 constexpr int SOUND_OFF = 0;                       /* the GUI sound 0 that follows the two menu events */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
 
 /* the two menu controls with a font template (0x6AF and 0x6B0) */
 constexpr unsigned CONTROL_FIRST = 0x6AF;
 constexpr unsigned CONTROL_SECOND = 0x6B0;
 constexpr unsigned EVENT_FIRST = 0x276;            /* sent by the control 0x6AF */
 constexpr unsigned EVENT_SECOND = 0x275;           /* sent by the control 0x6B0 */
-
-/* 1 when bit 16 of the word is set, else 0 (the original's test of the bit) */
-int Bit16(unsigned word)
-{
-    return (word & BIT16) ? 1 : 0;
-}
-
-/* a plain CEvn_Event of the type (wParam 0, lParam 0) sent to the event engine */
-void SendMenuEvent(unsigned type)
-{
-    engine::CEvn_Event ev(type, 0, 0);
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
-}
 
 /* the controls 0x6AF and 0x6B0 of the menu dialog, by the low word of wParam */
 bool IsFontControl(unsigned control)
@@ -87,9 +57,9 @@ bool CC_CDECL S4R_NetworkMenuDialog_MessageProc(int msg, int wParam, int lParam)
     case MSG_EVENT: {
         const unsigned control = (unsigned)wParam & WORD_MASK;
         if (control == CONTROL_FIRST) {
-            SendMenuEvent(EVENT_FIRST);
+            SendPlainEvent(EVENT_FIRST);
         } else if (control == CONTROL_SECOND) {
-            SendMenuEvent(EVENT_SECOND);
+            SendPlainEvent(EVENT_SECOND);
         } else {
             return true;
         }

@@ -16,35 +16,11 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefreshBuildingSite.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
-
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialog play */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
-
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with wParam and lParam, sender 0, sent to the event engine; the GUI sound 2 follows */
-void SendLogicThenSound(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
 
 /* the events 0x197 and 0x1A1 of the dialog: nothing while the busy flag 0xA094D0 is set; else the logic of the type with
    lParam = bit 16 of the message's wParam (the original tests it with shr 0x10 and test dl,1) */
@@ -52,19 +28,7 @@ void SendBusyGatedLogicThenSound(unsigned type, unsigned wParam)
 {
     if (GAME_VAR(uint8_t, 0x00A094D0) != 0)
         return;
-    SendLogicThenSound(type, 0, SoundOfWord(wParam));
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
+    SendLogicThenSound(type, 0, Bit16(wParam));
 }
 
 } // namespace
@@ -80,7 +44,7 @@ bool CC_CDECL S4R_Dialog0E_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshBuildingSitePanel();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;

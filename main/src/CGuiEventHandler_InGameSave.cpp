@@ -18,6 +18,9 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
@@ -34,9 +37,6 @@ constexpr int32_t kScrollDown = 0x39E;
 /* the messages of GuiEngine2 that this procedure takes beyond the ones in GuiEngine.hpp */
 constexpr int kEventNameEdit = 2;
 
-/* the GUI sounds: 2 is the click sound that every handled control plays */
-constexpr int kSoundClick = 2;
-
 /* the scroll step of the list and the rows it shows */
 constexpr int kScrollRows = 10;
 
@@ -44,24 +44,11 @@ constexpr int kScrollRows = 10;
 constexpr unsigned kEventSaveRequest = 0x29;  /* CEvn_Event, the save of the chosen name (single player) */
 constexpr unsigned kEventSaveNetwork = 0x2A;  /* CEvn_Event, sent for the control 0x391 with a chosen name */
 
-/* the sound of a word: 1 when bit 16 is set, else 0 */
-int SoundOfWord(unsigned word)
-{
-    return (word & 0x10000) ? 1 : 0;
-}
-
-/* a plain CEvn_Event of the type (wParam 0, lParam 0) to the event engine */
-void SendPlainEvent(unsigned type)
-{
-    engine::CEvn_Event ev(type, 0, 0);
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
 /* the scroll position of the save list (0xA18258) is changed, the click sound plays and the ten rows are refreshed (0x55E5C0) */
 void SetScroll(int value)
 {
     game::savegame::LoadMenuGlobals::DialogScroll() = value;
-    S4R_GuiSound(kSoundClick);
+    S4R_GuiSound(SOUND_CLICK);
     S4R_RefreshInGameSaveRows();
 }
 
@@ -85,7 +72,7 @@ void ScrollDown()
  * takes the text (the original's std::string assign from the GUI's text) */
 void OnNameEdit()
 {
-    S4R_GuiSound(kSoundClick);
+    S4R_GuiSound(SOUND_CLICK);
     engine::IGuiEngine *const gui = engine::IGuiEngine::Current();
     const char *text = gui->GetText(kDialog, kNameLabel);
     const bool hasText = text[0] != '\0';
@@ -106,7 +93,7 @@ void OnOkButton()
                 game->SendFA8() = 1;
         }
     }
-    S4R_GuiSound(kSoundClick);
+    S4R_GuiSound(SOUND_CLICK);
 }
 
 /* control 0x391 clicked: with a chosen name, the event 0x2A is sent */
@@ -114,7 +101,7 @@ void OnControl391()
 {
     if (game::states::menus::SaveListGlobals::Instance().saveName.len != 0)
         SendPlainEvent(kEventSaveNetwork);
-    S4R_GuiSound(kSoundClick);
+    S4R_GuiSound(SOUND_CLICK);
 }
 
 /* a click on a control id (wParam low word); ids outside 0x390..0x39E change nothing */
@@ -135,18 +122,6 @@ void OnClick(unsigned id)
         ScrollDown();
 }
 
-/* the tooltip of the text id lParam (-1: the empty text), plain or ext */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == -1)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
-}
-
 } // namespace
 
 /* 0x55E880 (cdecl; the in-game save dialog 0x21). See the file comment. The wheel: the signed high word of wParam, above 0
@@ -160,7 +135,7 @@ bool CC_CDECL S4R_InGameSaveDialog_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshInGameSaveDialogBody();
         return true;
     case GUI_EVENT_HOVER:
-        S4R_GuiSound(SoundOfWord(static_cast<unsigned>(wParam)));
+        S4R_GuiSound(Bit16(static_cast<unsigned>(wParam)));
         return true;
     case kEventNameEdit:
         if ((static_cast<unsigned>(wParam) & 0xFFFF) == static_cast<unsigned>(kNameLabel))

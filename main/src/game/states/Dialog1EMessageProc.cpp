@@ -16,20 +16,12 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/GuiRefresh.hpp"
+#include "game/states/DialogProcHelpers.hpp"
 #include "resources/CTextManager.hpp"
 
+using namespace game::states::dialogproc;
+
 namespace {
-
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned BIT16 = 0x10000;                /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
 
 /* the radio controls 0x4E3 .. 0x4E7 and the buttons 0x4F4 .. 0x4F8 of the dialog (the byte table 0x5681BC of the listing) */
 constexpr unsigned CONTROL_RADIO_FIRST = 0x4E3;
@@ -54,30 +46,12 @@ void CallRoutine(uintptr_t address)
     reinterpret_cast<void (CC_CDECL *)()>(address)();
 }
 
-/* 1 when bit 16 of the word is set, else 0 (the original's shr 0x10 and test cl,1) */
-int Bit16(unsigned word)
-{
-    return (word & BIT16) ? 1 : 0;
-}
-
 /* a CEvn_Logic 0x1E1 (wParam the selection, player 0, lParam as given) sent to the event engine */
 void SendButtonEvent(int32_t lParam)
 {
     engine::CEvn_Logic ev(EVENT_DIALOG1E, Selection(), 0);
     ev.lParam = static_cast<unsigned>(lParam);
     engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
 }
 
 } // namespace

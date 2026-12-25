@@ -20,6 +20,9 @@
 #include "game/states/CStateGame.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
@@ -31,50 +34,17 @@ constexpr unsigned CONTROL_SCROLL_STEP = 0x47D;   /* scroll step slider: the opt
 constexpr unsigned CONTROL_SCROLL_LABEL = 0x47C;  /* enabled together with the scroll step by the border scroll */
 constexpr unsigned CONTROL_POPUP_ALL = 0x47E;     /* popup all messages: the option popupAllMsgs */
 
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
+/* the message number of the value (the others are in the header) */
 constexpr int MSG_VALUE = 2;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
 
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned BIT16 = 0x10000;                /* bit 16 of a word: the on flag of the option, and the sound 1 */
 constexpr int SOUND_ON = 1;                        /* the GUI sound of the options (GuiSound 1) */
 constexpr unsigned EVENT_OPTION = 0x21;            /* the plain event each option sends */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
 
 /* the busy flag of dialog 0x26 (0xA30C9C; the byte GuiRefreshOptions.cpp also uses): set while the values are refreshed */
 uint8_t &BusyFlag() { return GAME_VAR(uint8_t, 0x00A30C9C); }
 
 /* the options the panel shows: the object at 0xA32A04 is the running game (CStateGame), whose options start at +0xE4 */
 game::states::game::SGameOptions &Options() { return *game::states::game::CStateGame::Current()->Options(); }
-
-/* 1 when bit 16 of the word is set, else 0 (the original's shr 0x10 and test cl,1) */
-int Bit16(unsigned word)
-{
-    return (word & BIT16) ? 1 : 0;
-}
-
-/* a plain CEvn_Event 0x21 (wParam 0, lParam 0) sent to the event engine; its sender is the engine's current handle */
-void SendOptionEvent()
-{
-    engine::CEvn_Event ev(EVENT_OPTION, 0, 0);
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
-}
 
 /* msg 3 for the control id: the option (when the control has one) takes bit 16 of wParam, then the sound and the event.
    Nothing happens while the busy flag is set. */
@@ -103,7 +73,7 @@ void OnControlEvent(unsigned control, unsigned wParam)
         return;
     }
     S4R_GuiSound(SOUND_ON);
-    SendOptionEvent();
+    SendPlainEvent(EVENT_OPTION);
 }
 
 } // namespace

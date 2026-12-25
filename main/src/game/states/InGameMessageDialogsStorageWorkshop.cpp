@@ -26,20 +26,11 @@
 #include "game/GuiRefreshWorkshop.hpp"
 #include "game/GuiRefreshDialog13.hpp"
 #include "game/states/InGameMessageDialogsStorageWorkshop.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
-
-/* the message numbers shared by the dialogs */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialogs play */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
 
 /* the busy, pending and state bytes of the three dialogs (the refresh functions named in the headers keep them) */
 uint8_t &StorageBusyFlag() { return GAME_VAR(uint8_t, 0x00A09508); }
@@ -48,45 +39,12 @@ uint8_t &WorkshopBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F4); }
 uint8_t &VehicleBusyFlag() { return GAME_VAR(uint8_t, 0x00A094F0); }
 uint8_t &VehicleStateType() { return GAME_VAR(uint8_t, 0x00794AC0); } /* the low byte of the type word (see CMineRole) */
 
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with the words, sent to the event engine (sender from the engine's current handle) */
-void SendLogic(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
 /* the same event as SendLogic(type, 0, 0), built by the imported constructor of EventEngine.dll (the original calls it) */
 void SendImportedLogic(unsigned type)
 {
     engine::CEvn_Logic ev(0);
     engine::CEvn_Logic::FromImport(&ev, type, 0, 0);
     engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* a plain CEvn_Event of the type (wParam 0, lParam 0) sent to the event engine */
-void SendPlainEvent(unsigned type)
-{
-    engine::CEvn_Event ev(type, 0, 0);
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
 }
 
 } // namespace
@@ -103,7 +61,7 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshStorageStats();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
@@ -114,17 +72,17 @@ bool CC_CDECL S4R_Dialog17_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x647) {
             if (StorageBusyFlag() != 0)
                 return true;
-            SendLogic(0x196, 0, SoundOfWord((unsigned)wParam) != 0 ? 0 : 1);
+            SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x657) {
-            if (SoundOfWord((unsigned)wParam) != 0) {
+            if (Bit16((unsigned)wParam) != 0) {
                 SendLogic(0x1C9, 0, 0);
             } else {
                 SendLogic(0x1CC, 0, 0);
-                SendPlainEvent(0x260);
+                SendPlainEvent(EVENT_PLAIN_AFTER_1CC);
             }
         } else
             return true;
-        S4R_GuiSound(SOUND_AFTER_EVENT);
+        S4R_GuiSound(SOUND_CLICK);
         return true;
     }
     case MSG_TOOLTIP:
@@ -149,7 +107,7 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshWorkshopPanel();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
@@ -160,19 +118,19 @@ bool CC_CDECL S4R_Dialog18_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x555) {
             if (WorkshopBusyFlag() != 0)
                 return true;
-            SendLogic(0x196, 0, SoundOfWord((unsigned)wParam) != 0 ? 0 : 1);
+            SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x565) {
-            if (SoundOfWord((unsigned)wParam) != 0) {
+            if (Bit16((unsigned)wParam) != 0) {
                 SendImportedLogic(0x1CB);
             } else {
                 SendLogic(0x1CC, 0, 0);
-                SendPlainEvent(0x260);
+                SendPlainEvent(EVENT_PLAIN_AFTER_1CC);
             }
         } else if (word == 0x567)
             SendLogic(0x1BF, 0, 0);
         else
             return true;
-        S4R_GuiSound(SOUND_AFTER_EVENT);
+        S4R_GuiSound(SOUND_CLICK);
         return true;
     }
     case MSG_TOOLTIP:
@@ -197,7 +155,7 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog13Panel();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;
@@ -208,11 +166,11 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
         else if (word == 0x44B) {
             if (VehicleBusyFlag() != 0)
                 return true;
-            SendLogic(0x196, 0, SoundOfWord((unsigned)wParam) != 0 ? 0 : 1);
+            SendLogic(0x196, 0, Bit16((unsigned)wParam) != 0 ? 0 : 1);
         } else if (word == 0x472) {
             if (VehicleBusyFlag() != 0)
                 return true;
-            if (SoundOfWord((unsigned)wParam) != 0) {
+            if (Bit16((unsigned)wParam) != 0) {
                 if (VehicleStateType() == 0x15)
                     SendLogic(0x1C4, 0, 0);
                 else if (VehicleStateType() == 0x16)
@@ -220,11 +178,11 @@ bool CC_CDECL S4R_Dialog13_MessageProc(int msg, int wParam, int lParam)
                 /* other state types: no event, the sound still plays (the original's jump to the sound) */
             } else {
                 SendLogic(0x1CC, 0, 0);
-                SendPlainEvent(0x260);
+                SendPlainEvent(EVENT_PLAIN_AFTER_1CC);
             }
         } else
             return true;
-        S4R_GuiSound(SOUND_AFTER_EVENT);
+        S4R_GuiSound(SOUND_CLICK);
         return true;
     }
     case MSG_TOOLTIP:

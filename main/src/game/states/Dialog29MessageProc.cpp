@@ -16,49 +16,9 @@
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/GuiRefreshDialog29Goods.hpp"
+#include "game/states/DialogProcHelpers.hpp"
 
-namespace {
-
-/* the message numbers */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialog play */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
-
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with wParam and lParam, sender 0, sent to the event engine; the GUI sound 2 follows */
-void SendLogicThenSound(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-    S4R_GuiSound(SOUND_AFTER_EVENT);
-}
-
-/* the tooltip of the dialog's bottom control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
-}
-
-} // namespace
+using namespace game::states::dialogproc;
 
 /* 0x52ECC0 (cdecl; dialog 0x29). See the header comment above for the messages. */
 bool CC_CDECL S4R_Dialog29_MessageProc(int msg, int wParam, int lParam)
@@ -70,7 +30,7 @@ bool CC_CDECL S4R_Dialog29_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog29Goods();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         const unsigned word = (unsigned)wParam & WORD_MASK;

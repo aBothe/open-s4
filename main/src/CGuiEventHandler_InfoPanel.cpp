@@ -19,15 +19,15 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
 /* the dialog's message numbers beyond GuiEngine.hpp's GUI_EVENT_* (the open, hover and tooltip ones are there) */
 constexpr int kEventRefreshSliders = 2;
 constexpr int kEventClick = 3;
-
-/* the click sound */
-constexpr int kSoundClick = 2;
 
 /* the control ids of the click */
 constexpr uint32_t kRowFirst = 0x308;  /* the row events 0x308..0x30E */
@@ -56,12 +56,6 @@ int32_t &SelectedRow() { return GAME_VAR(int32_t, 0x007943D8); }
 /* the entries' second dwords (0x7943AC + 8i) and the slider values kept per entry (0xA1823C[i]) */
 int32_t &EntryValue(int32_t i) { return GAME_VAR(int32_t, 0x007943AC + 8u * static_cast<uint32_t>(i)); }
 int32_t &SliderValue(int32_t i) { return GAME_VAR(int32_t, 0x00A1823C + 4u * static_cast<uint32_t>(i)); }
-
-/* the sound of a word: 1 when bit 16 is set, else 0 */
-int SoundOfWord(unsigned word)
-{
-    return (word & 0x10000) ? 1 : 0;
-}
 
 /* a CEvn_Logic of the type with the wParam and lParam 0 (player 0), sent to the event engine */
 void SendLogic(unsigned type, unsigned wParam)
@@ -107,25 +101,13 @@ void OnClick(uint32_t id)
             SendRowEventImported(kRowWParam[index]);
         else
             SendRowEvent(kRowWParam[index]);
-        S4R_GuiSound(kSoundClick);
+        S4R_GuiSound(SOUND_CLICK);
     } else if (id >= kSliderFirst && id <= kSliderLast) {
         OnSliderBlock();
     } else if (id == kControlWide) {
         SendRowEventImported(kWideWParam);
-        S4R_GuiSound(kSoundClick);
+        S4R_GuiSound(SOUND_CLICK);
     }
-}
-
-/* the tooltip of the text id lParam (-1: the empty text), plain or ext */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == -1)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
 }
 
 } // namespace
@@ -140,7 +122,7 @@ bool CC_CDECL S4R_Dialog1A_MessageProc(int msg, int wParam, int lParam)
         S4R_CInfoPanel_RefreshImages();
         return true;
     case GUI_EVENT_HOVER:
-        S4R_GuiSound(SoundOfWord(static_cast<unsigned>(wParam)));
+        S4R_GuiSound(Bit16(static_cast<unsigned>(wParam)));
         return true;
     case kEventRefreshSliders:
         S4R_CInfoPanel_RefreshSliders();

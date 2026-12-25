@@ -28,27 +28,19 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/states/DialogProcHelpers.hpp"
+
+using namespace game::states::dialogproc;
 
 namespace {
 
-/* the message numbers shared by the dialogs */
-constexpr int MSG_TEXTS = 0;
-constexpr int MSG_SOUND = 1;
-constexpr int MSG_EVENT = 3;
-constexpr int MSG_TOOLTIP = 8;
-constexpr int MSG_TOOLTIP_EXT = 9;
+/* the camera procedure's message numbers (the others are in the header) */
 constexpr int MSG_HOVER_CAMERA = 7;                /* the camera procedure only */
 constexpr int MSG_CLOSE_CAMERA = 11;               /* the camera procedure only */
-
-constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word of wParam) */
-constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
-constexpr int SOUND_CLICK = 2;                     /* the sound after the events of the dialogs */
-constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
 
 /* the event types */
 constexpr unsigned EVENT_VIEW = 0x13;              /* the plain event of the camera view cell and of a hovered object */
 constexpr unsigned EVENT_STATE_20 = 0x1BA;         /* dialog 0x20: the state event */
-constexpr unsigned EVENT_PLAIN_28 = 0x260;         /* dialog 0x28: the plain event after the logic event 0x1CC */
 
 /* dialog 0x20 */
 constexpr int DIALOG_20 = 0x20;
@@ -65,37 +57,11 @@ constexpr int CAMERA_ENABLE_W = 0xAE;
 constexpr int CAMERA_ENABLE_H = 0xBE;
 constexpr int CAMERA_TRIANGLE_SHIFT = 16;
 
-/* the GUI sound of a word: 1 when bit 16 is set, else 0 */
-int SoundOfWord(unsigned word)
-{
-    return (word & SOUND_FLAG) ? 1 : 0;
-}
-
-/* a CEvn_Logic of the type with the words (player 0), sent to the event engine */
-void SendLogic(unsigned type, unsigned wParam, unsigned lParam)
-{
-    engine::CEvn_Logic ev(type, wParam, 0);
-    ev.lParam = lParam;
-    engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
 /* a plain CEvn_Event of the type with the words, sent to the event engine */
 void SendPlain(unsigned type, unsigned wParam, unsigned lParam)
 {
     engine::CEvn_Event ev(type, wParam, lParam);
     engine::IEventEngine::Current()->SendAMessage(ev);
-}
-
-/* the tooltip of a control: the text of lParam, the empty text for -1 */
-void SetTooltipOf(int lParam, bool extended)
-{
-    const char *text = (lParam == CONTROL_NONE)
-        ? engine::IGuiEngine::EmptyText()
-        : resources::CTextManager::Current()->GetText(lParam);
-    if (extended)
-        engine::IGuiEngine::Current()->SetTooltipExt(text);
-    else
-        engine::IGuiEngine::Current()->SetTooltip(text);
 }
 
 /* the state word of dialog 0x20 (0xA18234) */
@@ -184,7 +150,7 @@ bool CC_CDECL S4R_Dialog20_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog20Values();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)wParam));
+        S4R_GuiSound(Bit16((unsigned)wParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -253,7 +219,7 @@ bool CC_CDECL S4R_Dialog02_CameraMessageProc(int msg, int wParam, int lParam)
         return true;
     }
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)wParam));
+        S4R_GuiSound(Bit16((unsigned)wParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -312,7 +278,7 @@ bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
         S4R_RefreshDialog28Rows();
         return true;
     case MSG_SOUND:
-        S4R_GuiSound(SoundOfWord((unsigned)lParam));
+        S4R_GuiSound(Bit16((unsigned)lParam));
         return true;
     case MSG_EVENT: {
         unsigned word = (unsigned)wParam & WORD_MASK;
@@ -322,7 +288,7 @@ bool CC_CDECL S4R_Dialog28_MessageProc(int msg, int wParam, int lParam)
                 SendLogic(0x1C2, 0, 0);
             } else {
                 SendLogic(0x1CC, 0, 0);
-                SendPlain(EVENT_PLAIN_28, 0, 0);
+                SendPlain(EVENT_PLAIN_AFTER_1CC, 0, 0);
             }
             S4R_GuiSound(SOUND_CLICK);
             break;
