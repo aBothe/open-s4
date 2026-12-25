@@ -77,6 +77,13 @@ public:
         uint8_t pad9[3];
     };
 
+    /* 0x43B240 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10), the vptr 0x5C639C, the
+       pile-id vector and the entry vector emptied (their allocator bytes at +0x260 and +0x29C stored as 0: the original stores an
+       uninitialised stack byte, MSVC6's empty allocator), the words at +0x17C and +0x17E, the fields +0x270 to +0x298 zeroed, the trader
+       (12 bytes, 0x4B1340; null when the allocation gives null) at +0x2AC and +0x2B0 = 0. The only unwind action is the trader's block
+       (the operator delete 0x5AFEF6 when its construction throws); the vectors hold nothing to free. */
+    CTradingBuildingRole *Construct();
+
     /* 0x43B4A0 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream runs
        first, then the two vectors are made empty, the vptr 0x5C639C is set and the international trader is allocated. A version of 0
        throws the entity-version error. Version 1 reads the word +0x17C up to the entries; 2 adds word17E, 3 table201 and table22C,
@@ -606,6 +613,7 @@ static_assert(sizeof(CTradingBuildingRole::Entry2A0) == 0x0C, "Entry2A0 is 12 by
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream); /* 0x43B4A0 (ret 4) */
+game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_Construct(game::roles::buildings::CTradingBuildingRole *self); /* 0x43B240 (ret 0) */
 game::roles::IBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ScalarDeleting(game::roles::buildings::CTradingBuildingRole *self, unsigned flags);
 int CC_THISCALL S4R_CTradingBuildingRole_TypeId(game::roles::buildings::CTradingBuildingRole *self);
 void CC_THISCALL S4R_CTradingBuildingRole_StepAndDraw(game::roles::buildings::CTradingBuildingRole *self, game::simulation::CBuilding *building, game::simulation::DrawRecord *record);

@@ -21,6 +21,8 @@
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/CFogging.hpp"
+#include "util/CRandom.hpp"
+#include "game/states/CStateGame.hpp"
 
 namespace game::simulation {
 
@@ -195,7 +197,46 @@ bool FogCellTest(int32_t x, int32_t y)
     return ((bool (CC_THISCALL *)(void *, int32_t, int32_t))(uintptr_t)vtbl[8])(fog, x, y);
 }
 
+/* the game's random generator: the CRandom at +0x4C of the CStateGame object at 0xA32A04 (the same as CMushroom) */
+util::CRandom &GameRandom()
+{
+    return *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+}
+
 } /* namespace */
+
+/* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): see CTree.hpp. The raw flag byte goes
+   to +0x49 (the callers pass 3 or 0). Unlike the plant, no flag bit and no byte4B are set. */
+game::simulation::CTree *game::simulation::CTree::ConstructPlaced(int x, int y, int word0C, int id, int flag)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1BF0 */
+    vtbl = TREE_VTBL;
+    deco->flag48 = 1;
+    deco->flag49 = static_cast<uint8_t>(flag);
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
+    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
+    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    Counter4C(this) = 0;
+    if (static_cast<uint8_t>(deco->buildOver) == 0) {
+        RegisterForLogicUpdate(0x1F);
+    } else {
+        const uint32_t seed = GameRandom().Step();
+        deco->byte24 = static_cast<uint8_t>((seed >> 16) % deco->byte4A);
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation::CTree *self, int x, int y, int word0C, int id, int flag)
+{
+    game::simulation::CTree *result = self->ConstructPlaced(x, y, word0C, id, flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
+    return result;
+}
 
 /* 0x412FB0 (thiscall, no arguments; ret 0; virtual slot 25): see CTree.hpp. The state index table and the case targets are the
    original's. Only the state-3 path of states 0 to 2 and the removal path of state 10 return before the registration with 0x1F;

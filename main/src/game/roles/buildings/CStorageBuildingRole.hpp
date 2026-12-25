@@ -53,6 +53,12 @@ public:
        its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
     void DestructorBody();
 
+    /* 0x439D00 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10), the vptr 0x5C6244, the
+       43 bytes at +0x180 and the int at +0x17C zeroed, the id vector (begin, end and capacity at +0x1B0, +0x1B4, +0x1B8) set to null (its
+       end is its begin, as the original's empty copy leaves it), and the allocator byte at +0x1AC stored as 0 (the original stores an
+       uninitialised stack byte: MSVC6's empty allocator). */
+    CStorageBuildingRole *Construct();
+
     /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream (0x428D70)
        runs first; the unwind action of the rest (state 0) is IBuildingRole::SetVtableOnly (0x41D840). See the .cpp */
     CStorageBuildingRole *ConstructForLoad(msvc6::IStream &stream);
@@ -236,5 +242,6 @@ void CC_THISCALL S4R_CStorageBuildingRole_ClearListedPile(game::roles::buildings
 void CC_THISCALL S4R_CStorageBuildingRole_RefreshSectorEntries(game::roles::buildings::CStorageBuildingRole *self, uint32_t sectorIndex); /* 0x43AED0 (ret 4) */
 void CC_THISCALL S4R_CStorageBuildingRole_SendSideBarInfo(game::roles::buildings::CStorageBuildingRole *self, game::info::CStorageSideBarInfo *info, uint8_t flag); /* 0x43A630 (ret 8) */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream); /* 0x439E90 (ret 4) */
+game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_Construct(game::roles::buildings::CStorageBuildingRole *self); /* 0x439D00 (ret 0) */
 
 #endif

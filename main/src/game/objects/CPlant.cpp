@@ -19,6 +19,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/CGameClock.hpp"
+#include "util/CRandom.hpp"
+#include "game/states/CStateGame.hpp"
 
 using game::simulation::ObjectFlags;
 
@@ -162,6 +164,12 @@ int32_t &Counter4C(void *obj)
     return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
 }
 
+/* the game's random generator: the CRandom at +0x4C of the CStateGame object at 0xA32A04 (the same as CMushroom) */
+util::CRandom &GameRandom()
+{
+    return *reinterpret_cast<util::CRandom *>(reinterpret_cast<uint8_t *>(static_cast<void *>(game::states::game::CStateGame::Current())) + 0x4C);
+}
+
 /* adds to the counter at +0x4C (unsigned add, as the original) and returns the new value for the signed compares */
 int32_t AddCounter4C(void *obj, uint32_t add)
 {
@@ -171,6 +179,43 @@ int32_t AddCounter4C(void *obj, uint32_t add)
 }
 
 } /* namespace */
+
+/* 0x4119F0 (thiscall, six stack arguments: x, y, word0C, id, byte4B, flag; ret 0x18; returns this): see CPlant.hpp. The raw flag
+   byte goes to +0x49 (the base constructor gets 0 or 1). The word26 is the job of word0C plus the flag byte. A zero byte4A
+   divides by zero here as in the original. */
+game::simulation::CPlant *game::simulation::CPlant::ConstructPlaced(int x, int y, int word0C, int id, int byte4B, int flag)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, static_cast<uint8_t>(flag != 0 ? 1 : 0));
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1AD0 */
+    vtbl = PLANT_VTBL;
+    deco->flag48 = 1;
+    deco->flag49 = static_cast<uint8_t>(flag);
+    deco->byte4B = static_cast<uint8_t>(byte4B);
+    Counter4C(this) = 0;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
+    deco->word26 = static_cast<uint16_t>(job + deco->flag49);
+    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    if (static_cast<uint8_t>(deco->buildOver) == 0) {
+        RegisterForLogicUpdate(0x1F);
+    } else {
+        const uint32_t seed = GameRandom().Step();
+        const uint32_t remainder = (seed >> 16) % deco->byte4A;
+        AddFlag(ObjectFlags::Bit25);
+        deco->byte24 = static_cast<uint8_t>(remainder);
+    }
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_ConstructPlaced(game::simulation::CPlant *self, int x, int y, int word0C, int id, int byte4B, int flag)
+{
+    game::simulation::CPlant *result = self->ConstructPlaced(x, y, word0C, id, byte4B, flag);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x18 of this function */
+    return result;
+}
 
 /* 0x411EA0 (thiscall, no arguments; ret 0; virtual slot 25): see CPlant.hpp. */
 void game::simulation::CPlant::LogicUpdate()

@@ -881,6 +881,30 @@ game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBu
     return this;
 }
 
+/* 0x439D00 (thiscall, no arguments; ret 0; returns this): see CStorageBuildingRole.hpp */
+game::roles::buildings::CStorageBuildingRole *game::roles::buildings::CStorageBuildingRole::Construct()
+{
+    S4R_RoleBaseConstruct428D10(this);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C6244u;
+    /* the allocator byte of the id vector: the original stores an uninitialised stack byte here (MSVC6's empty allocator), so 0 */
+    idsAllocator = 0;
+    for (int i = 0; i < 0x2B; ++i)
+        field180[i] = 0;
+    field17C = 0;
+    ids = nullptr;
+    idsEnd = nullptr;
+    idsCap = nullptr;
+    return this;
+}
+
+/* 0x439D00 (thiscall, no arguments; ret 0; returns this): thunk to CStorageBuildingRole::Construct */
+game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_Construct(game::roles::buildings::CStorageBuildingRole *self)
+{
+    game::roles::buildings::CStorageBuildingRole *const result = self->Construct();
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return result;
+}
+
 /* 0x439E90 (thiscall, one argument: the stream; ret 4; returns this): thunk to CStorageBuildingRole::ConstructForLoad */
 game::roles::buildings::CStorageBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ConstructForLoad(game::roles::buildings::CStorageBuildingRole *self, void *stream)
 {

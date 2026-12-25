@@ -571,6 +571,13 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/GuiRefreshDialog29Goods.hpp"
+#include "game/GuiRefreshRandomMapParameters.hpp"
+#include "game/script/ScriptNamedRangeNatives.hpp"
+#include "game/EventSettlerSend.hpp"
+#include "game/statistics/CPlayerStatisticLegend.hpp"
+#include "game/CGameSettings_PlayerName.hpp"
+#include "game/CGameSettings_StartSetup.hpp"
 #include "game/script/ScriptWaitDialogNatives.hpp"
 #include "game/roles/ReadFloatTokenThunk.hpp"
 #include "io/xml/XmlMisc.hpp"
@@ -7132,6 +7139,21 @@ static const hooks::Hook kHooks[] = {
     {0x004A2CD0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_ArcCopy, "CEffects::Draw ArcCopy (0x4A2CD0; fastcall ret 4)"},
     {0x004A2D40, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_Draw_Partnered, "CEffects::Draw Partnered (0x4A2D40; fastcall ret 4)"},
     {0x00580650, {0x8B, 0x11, 0x8B, 0x02, 0x89}, (void *)S4R_SimpleNetPopFront, "SimpleNetPopFront (0x580650 list pop; owner guess CSimpleNet)"},
+    {0x004119F0, {0x6A, 0xFF, 0x68, 0xD8, 0x1A}, (void *)S4R_CPlant_ConstructPlaced, "CPlant::ConstructPlaced (0x4119F0)"},
+    {0x00412100, {0x6A, 0xFF, 0x68, 0x38, 0x1B}, (void *)S4R_CShadowHerb_ConstructPlaced, "CShadowHerb::ConstructPlaced (0x412100)"},
+    {0x00412690, {0x6A, 0xFF, 0x68, 0x78, 0x1B}, (void *)S4R_CStone_ConstructPlaced, "CStone::ConstructPlaced (0x412690)"},
+    {0x00412B40, {0x6A, 0xFF, 0x68, 0xF8, 0x1B}, (void *)S4R_CTree_ConstructPlaced, "CTree::ConstructPlaced (0x412B40)"},
+    {0x004349F0, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CMineRole_Construct, "CMineRole::Construct (0x4349F0)"},
+    {0x00439D00, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CStorageBuildingRole_Construct, "CStorageBuildingRole::Construct (0x439D00)"},
+    {0x0043B240, {0x6A, 0xFF, 0x68, 0x5F, 0x2F}, (void *)S4R_CTradingBuildingRole_Construct, "CTradingBuildingRole::Construct (0x43B240)"},
+    {0x0052E850, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshDialog29Goods, "GuiRefresh::Dialog29Goods (0x52E850 cdecl no arguments ret 0)"},
+    {0x005472F0, {0x8B, 0x0D, 0x50, 0x8B, 0x7B}, (void *)S4R_RefreshRandomMapParameters, "GuiRefresh::RandomMapParameters (0x5472F0 cdecl no arguments ret 0)"},
+    {0x0050F800, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)game::script::S4R_LuaSetNamedRangeRow, "game::script::LuaSetNamedRangeRow (0x50F800; cdecl; no arguments; ret 0; Lua name unknown; guess)"},
+    {0x0053D5F0, {0x6A, 0xFF, 0x68, 0x29, 0xBB}, (void *)game::S4R_SendSettlerEvent47, "game::SendSettlerEvent47 (0x53D5F0; cdecl; one argument; void port: callers overwrite eax; guess name)"},
+    {0x0056A990, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_RefreshLegend4B, "CPlayerStatisticGraph::RefreshLegend4B (0x56A990)"},
+    {0x0056C170, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CPlayerStatisticGraph_RefreshLegend1C, "CPlayerStatisticGraph::RefreshLegend1C (0x56C170)"},
+    {0x004F00C0, {0x6A, 0xFF, 0x68, 0x09, 0x9A}, (void *)S4R_CGameSettings_PlayerName, "game::CGameSettings::PlayerName (0x4F00C0; thiscall; ret 8; returns out)"},
+    {0x004F1220, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameSettings_StartSetup, "game::CGameSettings::StartSetup (0x4F1220; cdecl; seven stack arguments; ret 0; returns index)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

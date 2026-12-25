@@ -736,6 +736,41 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
     return this;
 }
 
+/* 0x4349F0 (thiscall, no arguments; ret 0; returns this): see CMineRole.hpp */
+game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::Construct()
+{
+    S4R_RoleBaseConstruct428D10(this);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C5C98u;
+    byte17C = 0;
+    byte17D = 0;
+    word17E = 0;
+    word180 = 0;
+    word182 = 0;
+    word184 = 0;
+    /* the allocator byte of the first list: the original stores an uninitialised stack byte here (MSVC6's empty allocator), so 0 */
+    *reinterpret_cast<uint8_t *>(&listWord188) = 0;
+    idsBegin = nullptr;
+    idsEnd = nullptr;
+    idsStorageEnd = nullptr;
+    /* the allocator byte of the second list: the same uninitialised stack byte, stored as 0 */
+    *reinterpret_cast<uint8_t *>(&listWord198) = 0;
+    ids2Begin = nullptr;
+    ids2End = nullptr;
+    ids2StorageEnd = nullptr;
+    for (int i = 0; i < 15; ++i)
+        table1A8[i] = 0;
+    counter1B8 = 0;
+    return this;
+}
+
+/* 0x4349F0 (thiscall, no arguments; ret 0; returns this): the thunk of CMineRole::Construct */
+game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_Construct(game::roles::buildings::CMineRole *self)
+{
+    game::roles::buildings::CMineRole *const result = self->Construct();
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return result;
+}
+
 /* the hook entry of ConstructForLoad (0x434BB0: thiscall, one stack argument, the stream; ret 4; returns this) */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(game::roles::buildings::CMineRole *self, void *stream)
 {

@@ -57,3 +57,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - The Lua script command at 0x4825E0 returns when the object-table entry is missing; the original reads address 0xA there and faults.
 - The Lua commands `AmountInArea` for vehicles (0x480CD0) and `GetFerryCargoInArea` (0x481020) end their object walk at a non-vehicle, and `KillVehicles` (0x481280) skips an empty table entry; the originals fault there (BUGS.md 257, 258).
 - `XmlElement::DestroyChildren` (0x5915C0) has no unwind actions; `ConcatStrings` (0x581A40) releases its temporary with the inline string release when an exception unwinds, where the original calls the MSVCP destructor.
+- `CGameSettings::StartSetup` (0x4F1220) has no unwind cleanup for the name passed by value; the original's handler releases it (not read).

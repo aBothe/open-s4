@@ -4155,6 +4155,58 @@ game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBu
     return this;
 }
 
+/* 0x43B240 (thiscall, no arguments; ret 0; returns this): see CTradingBuildingRole.hpp */
+game::roles::buildings::CTradingBuildingRole *game::roles::buildings::CTradingBuildingRole::Construct()
+{
+    S4R_RoleBaseConstruct428D10(this);
+    *reinterpret_cast<uintptr_t *>(this) = 0x005C639Cu;
+    /* the allocator bytes of the two vectors: the original stores an uninitialised stack byte (MSVC6's empty allocator), so 0 */
+    pileIdsAlloc = 0;
+    pileIds = nullptr;
+    pileEnd = nullptr;
+    pileCapacity = nullptr;
+    entriesAlloc = 0;
+    entries2A0 = nullptr;
+    entries2A4 = nullptr;
+    entriesCapacity = nullptr;
+    word17C = 0;
+    word17E = 0;
+    iconLayerFlag = 0;
+    field274 = 0;
+    field278 = 0;
+    flag27C = 0;
+    flag27D = 0;
+    field280 = 0;
+    field284 = 0;
+    flag288 = 0;
+    flag289 = 0;
+    field28C = 0;
+    field290 = 0;
+    flag294 = 0;
+    flag295 = 0;
+    field298 = 0;
+
+    /* the trader: the original allocates 12 bytes (push 0xC); its construction 0x4B1340 may throw, and then the block is freed */
+    void *const block = msvc6::OperatorNew(0x0C);
+    {
+        msvc6::UnwindGuard onTraderThrow([block] { msvc6::OperatorDelete(block); });
+        list2AC = block != nullptr
+                      ? S4R_CInternationalTrader_Construct(static_cast<game::trade::CInternationalTrader *>(block)) /* 0x4B1340 */
+                      : nullptr;
+        onTraderThrow.Dismiss();
+    }
+    field2B0 = 0;
+    return this;
+}
+
+/* 0x43B240 (thiscall, no arguments; ret 0; returns this): thunk to CTradingBuildingRole::Construct */
+game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_Construct(game::roles::buildings::CTradingBuildingRole *self)
+{
+    game::roles::buildings::CTradingBuildingRole *const result = self->Construct();
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0 of this function */
+    return result;
+}
+
 game::roles::buildings::CTradingBuildingRole *CC_THISCALL S4R_CTradingBuildingRole_ConstructForLoad(
     game::roles::buildings::CTradingBuildingRole *self, msvc6::IStream *stream)
 {

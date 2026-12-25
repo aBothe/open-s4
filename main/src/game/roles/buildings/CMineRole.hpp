@@ -66,6 +66,12 @@ public:
        cleared, then the first list (+0x18C) likewise, then the vptr becomes 0x5C4244. The frees are the CRT's (0x5AFEF6). */
     void DtorBody();
 
+    /* 0x4349F0 (thiscall, no arguments; ret 0; returns this): the constructor. The base constructor (0x428D10), the bytes +0x17C and
+       +0x17D, the words +0x17E to +0x184 and the counter +0x1B8 zeroed, the two id lists emptied (their ends set to their begins; the
+       copy loops of the original run on empty ranges), the 15 table bytes at +0x1A8 cleared, the allocator bytes of the two lists
+       (+0x188 and +0x198) stored as 0 (the original stores an uninitialised stack byte: MSVC6's empty allocator), the vptr 0x5C5C98. */
+    CMineRole *Construct();
+
     /* 0x434BB0 (thiscall, one stack argument: the stream; ret 4; returns this): the load constructor. IBuildingRole::LoadFromStream
        (0x428D70) first; its unwind action is IBuildingRole::SetVtableOnly (0x41D840). Then the two id vectors (+0x188 and +0x198,
        the allocator bytes stored as 0; their unwind actions are the vector free 0x41E3C0), the vptr 0x5C5C98 and the version, which
@@ -210,6 +216,7 @@ static_assert(offsetof(CMineRole, counter1B8) == 0x1B8, "counter1B8");
 int CC_THISCALL S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self);
 void CC_THISCALL S4R_CMineRole_DtorBody(game::roles::buildings::CMineRole *self); /* 0x434B50 */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ConstructForLoad(game::roles::buildings::CMineRole *self, void *stream); /* 0x434BB0, ret 4 */
+game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_Construct(game::roles::buildings::CMineRole *self); /* 0x4349F0, ret 0 */
 void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *obj); /* 0x4355F0 */
 game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags);
 int CC_THISCALL S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self);

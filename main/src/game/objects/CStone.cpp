@@ -190,6 +190,28 @@ game::simulation::CStone *CC_THISCALL S4R_CStone_Construct(game::simulation::CSt
     return result;
 }
 
+/* 0x412690 (thiscall, five stack arguments: x, y, word0C, count, id; ret 0x14; returns this): see CStone.hpp. The unwind action of
+   the original frame is DestructInterface (0x5B1B70); nothing after the base constructor throws. */
+game::simulation::CStone *game::simulation::CStone::ConstructPlaced(int x, int y, int word0C, int count, int id)
+{
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, 1);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1B70 */
+    vtbl = STONE_VTBL;
+    deco->word26 = static_cast<uint16_t>(S4R_GfxObjectFirstJob(resources::CGfxManager::Current(), static_cast<int>(type)));
+    health = static_cast<uint8_t>(count);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructPlaced(game::simulation::CStone *self, int x, int y, int word0C, int count, int id)
+{
+    game::simulation::CStone *result = self->ConstructPlaced(x, y, word0C, count, id);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
+    return result;
+}
+
 /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. CDecoObject::InterfaceLoad (0x40D910)
    runs first; its unwind action is DestructInterface (0x40D800), run when a throw passes the rest of the body. Then the vptr and the
    version (must be 1; else the invalid-map exception). */

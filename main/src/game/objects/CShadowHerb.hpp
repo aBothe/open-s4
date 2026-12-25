@@ -3,7 +3,9 @@
    of slot 2 (0x4121C0, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x4121E0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Also rebuilt and hooked: the tick of slot 5 (0x412410, Tick).
-   Also rebuilt and hooked: the debug dump of slot 1 (0x4122B0, Dump). Not rebuilt (still original): the remaining slots (0x4125E0, 0x4125F0, ...). */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x4122B0, Dump).
+   Also rebuilt (not yet tested in game): the placed constructor 0x412100 (ConstructPlaced).
+   Not rebuilt (still original): the remaining slots (0x4125E0, 0x4125F0, ...). */
 #ifndef S4R_CSHADOWHERB_HPP
 #define S4R_CSHADOWHERB_HPP
 
@@ -55,6 +57,10 @@ public:
        the version (must be 1; else the invalid-map exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts)
        and the dword at +0x4C. */
     CShadowHerb *ConstructForLoad(msvc6::IStream &stream);
+    /* 0x412100 (thiscall, five stack arguments: x, y, word0C, id, unused; ret 0x14; returns this): the placed constructor. The base
+       constructor gets the flag 0; the fifth argument is not read. The job word at +0x26, flag48 1, flag49 0, the frame count byte
+       at +0x4A and the dword at +0x4C = 0; then it registers with the frame count as task. */
+    CShadowHerb *ConstructPlaced(int x, int y, int word0C, int id, int unused);
 };
 
 }
@@ -70,5 +76,6 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CShadowHerb_StepAndDraw(game::simu
 void CC_THISCALL S4R_CShadowHerb_LogicUpdate(game::simulation::CShadowHerb *self); /* 0x4124A0 */
 void CC_THISCALL S4R_CShadowHerb_Dump(game::simulation::CShadowHerb *self, void *stream); /* 0x4122B0 */
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructForLoad(game::simulation::CShadowHerb *self, void *stream); /* 0x4121F0 (ret 4; returns this) */
+game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructPlaced(game::simulation::CShadowHerb *self, int x, int y, int word0C, int id, int unused); /* 0x412100 (ret 0x14; returns this) */
 
 #endif

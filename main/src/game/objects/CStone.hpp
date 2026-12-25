@@ -5,7 +5,9 @@
    at 0x681E0C) is cleared; then the decorative interface's destructor 0x40D800).
    The original helper has an EH frame (handler 0x5B1BB8); nothing in its body throws, so the rebuild does not reproduce it.
    Rebuilt and hooked: the image update of slot 5 (0x4129A0, StepAndDraw).
-   Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump), the constructor 0x412760 (Construct) and the load constructor 0x412840 (ConstructForLoad). Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
+   Also rebuilt and hooked: the debug dump of slot 1 (0x4128C0, Dump), the constructor 0x412760 (Construct) and the load constructor 0x412840 (ConstructForLoad).
+   Also rebuilt (not yet tested in game): the placed constructor 0x412690 (ConstructPlaced).
+   Not rebuilt (still original): the other slots (0x412A10, 0x412AB0, ...). */
 #ifndef S4R_CSTONE_HPP
 #define S4R_CSTONE_HPP
 
@@ -70,6 +72,10 @@ public:
     /* 0x412840 (thiscall, one argument: the stream; ret 4; returns this): the load constructor. The interface's load 0x40D910 runs
        first (CDecoObject::InterfaceLoad); then the vptr, and the version (must be 1; else the invalid-map exception). */
     CStone *ConstructForLoad(msvc6::IStream &stream);
+    /* 0x412690 (thiscall, five stack arguments: x, y, word0C, count, id; ret 0x14; returns this): the constructor of a stone placed on
+       the map. The base constructor gets the flag 1 and the id (the fifth argument); the job of word0C goes to word26 and the count
+       (the fourth argument, low byte) to the health byte at +0x21. The callers pass (x, y, word0C, count, id). */
+    CStone *ConstructPlaced(int x, int y, int word0C, int count, int id);
 };
 
 }
@@ -88,5 +94,6 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CStone_StepAndDraw(game::simulatio
 void CC_THISCALL S4R_CStone_Dump(game::simulation::CStone *self, void *stream); /* 0x4128C0 */
 game::simulation::CStone *CC_THISCALL S4R_CStone_Construct(game::simulation::CStone *self, const game::simulation::CDecoObject *source, int id, int x, int y); /* 0x412760 (ret 0x10; returns this) */
 game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructForLoad(game::simulation::CStone *self, void *stream); /* 0x412840 (ret 4; returns this) */
+game::simulation::CStone *CC_THISCALL S4R_CStone_ConstructPlaced(game::simulation::CStone *self, int x, int y, int word0C, int count, int id); /* 0x412690 (ret 0x14; returns this) */
 
 #endif

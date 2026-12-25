@@ -109,6 +109,46 @@ void CallFinderSlot3(int32_t x, int32_t y)
 
 } /* namespace */
 
+namespace {
+
+/* the dword at +0x4C (the header has a word there; the original writes a dword) */
+int32_t &Counter4C(void *obj)
+{
+    return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+}
+
+} /* namespace */
+
+/* 0x412100 (thiscall, five stack arguments: x, y, word0C, id, unused; ret 0x14; returns this): see CShadowHerb.hpp. The base
+   constructor gets the flag 0. The job of word0C goes to word26 unchanged (no flag byte is added), flag49 is 0, and the frame
+   count of the job becomes byte4A. The registration uses that count as its task. */
+game::simulation::CShadowHerb *game::simulation::CShadowHerb::ConstructPlaced(int x, int y, int word0C, int id, int unused)
+{
+    (void)unused;
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    deco->ConstructBase(x, y, word0C, id, 0);
+
+    msvc6::UnwindGuard onThrow([deco] { deco->DestructInterface(); }); /* unwind action 0x5B1B30 */
+    vtbl = SHADOWHERB_VTBL;
+    resources::CGfxManager *gfx = resources::CGfxManager::Current();
+    const uint32_t job = S4R_GfxObjectFirstJob(gfx, static_cast<int>(type));
+    deco->word26 = static_cast<uint16_t>(job);
+    deco->flag48 = 1;
+    deco->flag49 = 0;
+    deco->byte4A = static_cast<uint8_t>(S4R_GfxObjectFrames(resources::CGfxManager::Current(), deco->word26));
+    Counter4C(this) = 0;
+    RegisterForLogicUpdate(deco->byte4A);
+    onThrow.Dismiss();
+    return this;
+}
+
+game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ConstructPlaced(game::simulation::CShadowHerb *self, int x, int y, int word0C, int id, int unused)
+{
+    game::simulation::CShadowHerb *result = self->ConstructPlaced(x, y, word0C, id, unused);
+    S4R_NO_TAIL_JUMP(); /* keeps the ret 0x14 of this function */
+    return result;
+}
+
 /* 0x4124A0 (thiscall, no arguments; ret 0; virtual slot 25): see CShadowHerb.hpp. States 0 and 2 end with their own
    registration (1, and the frame count); state 1 registers with 1 or with 0x1F; state 3 returns after the removal. */
 void game::simulation::CShadowHerb::LogicUpdate()

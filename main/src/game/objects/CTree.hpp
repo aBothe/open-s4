@@ -5,6 +5,7 @@
    Also rebuilt and hooked: the tick of slot 5 (0x412F20, Tick), the stage step of slot 8 (0x4131A0, AdvanceStage) and the
    forwarding slot 9 (0x413220, ForwardStep).
    Also rebuilt (not yet tested in game): the constructor 0x412C70 (Construct, from a source deco object).
+   Also rebuilt (not yet tested in game): the placed constructor 0x412B40 (ConstructPlaced).
    Not rebuilt (still original): the load 0x412D00 (EH frame and stream operators),
    the other slots (0x413230, ...). The debug dump of slot 1 (0x412DC0, Dump) is rebuilt. The class
    has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
@@ -77,6 +78,11 @@ public:
        runs first; its unwind action is DestructInterface (0x40D800). Then the vptr, the version (must be 1; else the invalid-map
        exception), the bool at +0x48, the bytes at +0x49 and +0x4A (read as shorts) and the dword at +0x4C. */
     CTree *ConstructForLoad(msvc6::IStream &stream);
+    /* 0x412B40 (thiscall, five stack arguments: x, y, word0C, id, flag; ret 0x14; returns this): the constructor of a tree placed on
+       the map. The base constructor gets the flag as 0 or 1; the raw flag byte is stored at +0x49. The word26 is the job of word0C plus
+       the flag byte, byte4A its frame count, and the dword at +0x4C is zeroed. No flag bit and no byte4B are set. When the buildOver
+       byte is zero the object registers with task 0x1F; otherwise byte24 takes a random value modulo byte4A. */
+    CTree *ConstructPlaced(int x, int y, int word0C, int id, int flag);
 };
 
 }
@@ -95,5 +101,6 @@ game::simulation::DrawRecord *CC_THISCALL S4R_CTree_StepAndDraw(game::simulation
 void CC_THISCALL S4R_CTree_LogicUpdate(game::simulation::CTree *self); /* 0x412FB0 */
 void CC_THISCALL S4R_CTree_Dump(game::simulation::CTree *self, void *stream); /* 0x412DC0 */
 game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructForLoad(game::simulation::CTree *self, void *stream); /* 0x412D00 (ret 4; returns this) */
+game::simulation::CTree *CC_THISCALL S4R_CTree_ConstructPlaced(game::simulation::CTree *self, int x, int y, int word0C, int id, int flag); /* 0x412B40 (ret 0x14; returns this) */
 
 #endif

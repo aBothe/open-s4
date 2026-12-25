@@ -94,12 +94,17 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   files (tested only with `S4REBUILD_FORCE_ADDONS`, where the original draws the same corrupt screen).
 - **Network.** The lobby classes are hooked; their network parts are not (section 3.7). `CStateLobbyGameSettings` and
   `CStateLobbyLoadMP` have never run in the game: the path to them is not mapped and they need a network session.
-- **Left over after that wave** (unhooked unless noted). Exception-framed or large, not read to the end: 0x4CD0A0, 0x4CD740, 0x4CC4A0,
-  0x577ED0 with 0x578140 (argument layout unresolved), 0x57BD70, 0x575100, 0x52E850, 0x5472F0, 0x4E6360, 0x4F1220, 0x4F00C0, 0x4E6750,
-  0x475150, 0x475A50, 0x4349F0, 0x439D00, 0x43B240, 0x426C20, 0x57EA30, 0x57D0E0, 0x56A990, 0x56C170, 0x50F800, 0x532740, 0x53D5F0
-  (the port must return `GuiSound`'s eax), 0x469EA0, 0x458920, 0x481880 and 0x481940 (the timer class does not fit `util::PerfTimer`),
-  0x4119F0, 0x412100, 0x412690, 0x412B40, 0x47FD60. `CCart`'s constructor 0x45F860 tests a stack slot that none of its arguments
-  define: decide on a fixed value before porting it.
+- **Left over** (unhooked). Exception-framed or large, not read to the end: 0x4CD0A0, 0x4CD740, 0x4CC4A0,
+  0x577ED0 with 0x578140 (argument layout unresolved), 0x57BD70, 0x575100, 0x4E6750, 0x475150, 0x475A50, 0x57EA30,
+  0x469EA0, 0x458920, 0x481880 and 0x481940 (the timer class does not fit `util::PerfTimer`). `CCart`'s constructor 0x45F860
+  tests a stack slot that none of its arguments define: decide on a fixed value before porting it.
+- **Left over from the wave after.** 0x426C20 (the packed position at building +0x4C and the settler slot at +0x30 have
+  no verified names); 0x532740 (large GUI refresh, not started); 0x57D0E0 (session list of the lobby connect state: the
+  second half and the callees 0x5B03B0, 0x5332E0 are not verified); 0x4E6360 (state constructor with about 14 callees
+  of unknown convention).
+- **Reviewed but never run** (no test reaches them): the placed constructors of CPlant and CShadowHerb, the load
+  constructors 0x439D00 and 0x43B240, the event sender 0x53D5F0 and the panel refreshes 0x52E850, 0x5472F0, 0x56A990,
+  0x56C170. The last four need a test that opens those dialogs and compares screenshots.
 
 ## 2. Hit-count tables from the last measured runs
 
