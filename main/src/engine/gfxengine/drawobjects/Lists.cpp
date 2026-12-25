@@ -14,6 +14,7 @@
  * branch targets are normalised). The bodies read and write only S4R_blitScratch, the surface
  * and the scratch copies, which the C++ preambles set up here.
  */
+#include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/PixelShade.hpp"
 #include <stddef.h>
 #include <stdint.h>
@@ -59,12 +60,12 @@ using Slot2Proc = void(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, uint32_t i
 
 Slot1Proc TopDrawProc()
 {
-    return reinterpret_cast<Slot1Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[1]));
+    return reinterpret_cast<Slot1Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProc(ObjectProcSlot::MapObject)));
 }
 
 Slot2Proc ListDrawProc()
 {
-    return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[2]));
+    return reinterpret_cast<Slot2Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProc(ObjectProcSlot::Queued)));
 }
 
 /* the address held in a 32-bit field */

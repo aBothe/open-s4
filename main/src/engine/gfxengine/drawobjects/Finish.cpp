@@ -4,6 +4,7 @@
  * icon; then the teardown: the device's call at 0x18C0C320, the surface lock (cameraView 0), the bounding box, the
  * fill of the rectangle, and the object's end calls. Returns Done for al=1 and Failed for al=0.
  */
+#include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/GfxImports.hpp"
@@ -129,9 +130,9 @@ void FinalRow(Frame &f)
                 const uint8_t height = cell->height;
                 f.heightOffset = height;
                 const int32_t y = f.screenY - HeightOffset(height);
-                /* slot 5: four arguments, pushed as 0, x, y, visibility */
+                /* the building spot draw: four arguments, pushed as 0, x, y, visibility */
                 reinterpret_cast<void(CC_CDECL *)(uint32_t, int32_t, int32_t, uint32_t)>(
-                    GfxHardwareState::ObjectProcs()[5])(0u, screenX, y, visibility);
+                    GfxHardwareState::ObjectProc(ObjectProcSlot::BuildingSpot))(0u, screenX, y, visibility);
             }
         }
         screenX += f.viewWidth;

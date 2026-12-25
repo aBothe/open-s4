@@ -10,6 +10,7 @@
  *
  * The offsets of the record that ObjectRecord does not name yet are GUESSes (see the constants below).
  */
+#include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxImports.hpp"
 #include "s4.h"
 #include "engine/gfxengine/CellFlagTable.hpp"
@@ -57,7 +58,7 @@ uint8_t RouteOfKind(uint32_t kindIndex)
     }
 }
 /* the slot of the direct draw (route 4, and the kinds outside the table) */
-constexpr uint32_t kDirectSlot = 1;
+constexpr ObjectProcSlot kDirectSlot = ObjectProcSlot::MapObject;
 
 /* the kinds that the code compares */
 constexpr uint8_t kKindQueue = 2;
@@ -79,12 +80,12 @@ typedef void(CC_CDECL *ObjectDrawFourProc)(uint32_t flag, int32_t x, int32_t y, 
 typedef void(CC_CDECL *ObjectDrawSixProc)(uint32_t flag, int32_t x, int32_t y, ObjectRecord *info, ListDraw *entry,
                                           int32_t *count);
 
-template <typename Proc> Proc SlotProc(uint32_t slot)
+template <typename Proc> Proc SlotProc(ObjectProcSlot slot)
 {
-    return reinterpret_cast<Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProcs()[slot]));
+    return reinterpret_cast<Proc>(static_cast<uintptr_t>(GfxHardwareState::ObjectProc(slot)));
 }
 
-void DrawFour(uint32_t slot, uint32_t flag, int32_t x, int32_t y, ObjectRecord *info)
+void DrawFour(ObjectProcSlot slot, uint32_t flag, int32_t x, int32_t y, ObjectRecord *info)
 {
     SlotProc<ObjectDrawFourProc>(slot)(flag, x, y, info);
 }
@@ -92,7 +93,7 @@ void DrawFour(uint32_t slot, uint32_t flag, int32_t x, int32_t y, ObjectRecord *
 /* the list draw (slot 3): the entry at the end of the list and the count, which the draw may change */
 void DrawList(Frame &f, uint32_t flag, int32_t y, ObjectRecord *info)
 {
-    SlotProc<ObjectDrawSixProc>(3)(flag, f.screenX, y, info, f.list + f.listCount, &f.listCount);
+    SlotProc<ObjectDrawSixProc>(ObjectProcSlot::Building)(flag, f.screenX, y, info, f.list + f.listCount, &f.listCount);
 }
 
 /* the record's bytes that the original clears (rep stosd of 0xB4 dwords, from the record's first byte) */
@@ -207,7 +208,7 @@ void NeighbourPoint(Frame &f, const GfxMapCell *cell, uint32_t variant, int32_t 
 }
 
 /* the draw through a slot at the offset point (variants with a lift, and the out-of-range variants with (0, 0)) */
-void DrawOffset(Frame &f, uint32_t flag, uint32_t slot, int32_t nx, int32_t ny, ObjectRecord *info)
+void DrawOffset(Frame &f, uint32_t flag, ObjectProcSlot slot, int32_t nx, int32_t ny, ObjectRecord *info)
 {
     const uint32_t lift = f.cellX;
     const int32_t h = f.m44;
@@ -218,7 +219,7 @@ void DrawOffset(Frame &f, uint32_t flag, uint32_t slot, int32_t nx, int32_t ny, 
 
 /* the variant tables B (kind 0x80, slot 1) and C (kind 1, slot 0). Index = variant + 1: 0 is the variant -1 draw at
  * the record's own offsets, 1..6 the neighbours 0..5, anything else traces and draws at (0, 0) */
-void DrawVariant(Frame &f, GfxMapCell *cell, ObjectRecord *info, uint32_t flag, int32_t h, uint32_t slot)
+void DrawVariant(Frame &f, GfxMapCell *cell, ObjectRecord *info, uint32_t flag, int32_t h, ObjectProcSlot slot)
 {
     const uint32_t index = static_cast<uint32_t>(static_cast<int32_t>(info->variant) + 1);
     if (index > 6) {
@@ -292,7 +293,7 @@ void DrawLayerTwo(Frame &f, GfxMapCell *cell, uint32_t id)
     if (info->kind == kKindLayerTwoSkip && flag <= kDrawFlagMin) {
         return;
     }
-    DrawFour(1, flag, f.screenX, f.screenY - h, info);
+    DrawFour(ObjectProcSlot::MapObject, flag, f.screenX, f.screenY - h, info);
 }
 
 /* the layer 1 object (id a in Frame::m58; 0x18C12592..0x18C12D92) */
@@ -321,7 +322,7 @@ void DrawLayerOne(Frame &f, GfxMapCell *cell)
     const uint8_t route = RouteOfKind(kindIndex);
     switch (route) {
     case kRouteVariantC:
-        DrawVariant(f, cell, info, flag, h, 0);
+        DrawVariant(f, cell, info, flag, h, ObjectProcSlot::Settler);
         break;
     case kRouteQueue: {
         int32_t nx = 0;
@@ -342,7 +343,7 @@ void DrawLayerOne(Frame &f, GfxMapCell *cell)
         ZeroRecord(info);
         break;
     case kRouteVariantB:
-        DrawVariant(f, cell, info, flag, h, 1);
+        DrawVariant(f, cell, info, flag, h, ObjectProcSlot::MapObject);
         break;
     default:
         DrawFour(kDirectSlot, flag, f.screenX, f.screenY - h, info);

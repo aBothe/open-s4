@@ -3,6 +3,7 @@
  * (Pieces.hpp): the delayed draw of a cell (0x18C12D92..0x18C12DEA), the column advance, the row's extra list
  * (0x18C12E15..0x18C12F74), the row advance and the single object after the map (0x18C12F92..0x18C13010).
  */
+#include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxObjectBlock.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -27,7 +28,7 @@ using SingleDrawProc = uint8_t(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, co
 constexpr uint32_t kMinVisibility = 0x3B;
 constexpr uint8_t kKindSlot0 = 1, kTopLevel = 0xC0;
 
-template <class Proc> Proc Slot(int slot) { return reinterpret_cast<Proc>(GfxHardwareState::ObjectProcs()[slot]); }
+template <class Proc> Proc Slot(ObjectProcSlot slot) { return reinterpret_cast<Proc>(GfxHardwareState::ObjectProc(slot)); }
 
 void DrawDelayed(Frame &f)
 {
@@ -38,7 +39,7 @@ void DrawDelayed(Frame &f)
     f.columnMap[x] = Frame::kNoDelayed;
     const DelayedDraw &d = f.delayed[index];
     const void *record = ExportGlobals::ObjectInfoProc()(d.id, -1);
-    Slot<DrawProc>(2)(d.a1, d.x, d.y, record);
+    Slot<DrawProc>(ObjectProcSlot::Queued)(d.a1, d.x, d.y, record);
 }
 
 /* fld value; fsub [bias]; fmul [0x18C39060]; fistp */
@@ -77,7 +78,7 @@ void DrawExtras(Frame &f)
         const int32_t fixedX = static_cast<int32_t>(static_cast<uint32_t>(x) << 16);
         const int32_t fixedY = static_cast<int32_t>(static_cast<uint32_t>(y) << 16);
         if (record->kind == kKindSlot0) {
-            Slot<DrawProc>(0)(visibility, fixedX, fixedY, record);
+            Slot<DrawProc>(ObjectProcSlot::Settler)(visibility, fixedX, fixedY, record);
         } else if (record->level >= kTopLevel) {
             if (f.topCount < Frame::kTop) {
                 TopDraw &top = f.top[f.topCount++];
@@ -87,7 +88,7 @@ void DrawExtras(Frame &f)
                 top.a1 = visibility;
             }
         } else {
-            Slot<DrawProc>(1)(visibility, fixedX, fixedY, record);
+            Slot<DrawProc>(ObjectProcSlot::MapObject)(visibility, fixedX, fixedY, record);
         }
     }
 }
@@ -105,7 +106,7 @@ void DrawSingle(Frame &f)
     /* the two origin slots are reused for the screen position */
     RebuiltGfxEngine::GetScreenOffsetsByMapIndices(static_cast<int32_t>(block[1]), static_cast<int32_t>(block[2]),
                                                    f.originY, f.originX);
-    Slot<SingleDrawProc>(3)(0xFF, static_cast<int32_t>(static_cast<uint32_t>(f.originY) << 16),
+    Slot<SingleDrawProc>(ObjectProcSlot::Building)(0xFF, static_cast<int32_t>(static_cast<uint32_t>(f.originY) << 16),
                             static_cast<int32_t>(static_cast<uint32_t>(f.originX) << 16),
                             block + 3, &f.list[f.listCount], &f.listCount);
 }

@@ -1,21 +1,8 @@
 /*
  * ObjectDrawSlot3.cpp - GfxEngine.dll 0x18C17350, a software object draw (six arguments, cdecl, result in al).
  *
- * PARTIAL PORT. Ported: the prologue (row scaling, the 256-pixel row copy), the blitter (Blit: the state machine of
- * ObjectDrawSlot4 with the U and C forms and the dithered column of 0x18C337BC), and the first record draw (R2 =
- * info+0x58, listing 18C173CA..18C17B41). NOT ported (the listing is still needed for these ranges):
- *   18C17B4D..18C18ACD  record R1 / R2 draw with the mode word info+0x5C (mode 0 path 18C18ACD, mode 0xFFFF exit,
- *                       scaled path 18C17BC5..18C18ACC with 0x80008001 / mul size arithmetic), passes 18C17D58..18C183B2
- *                       and 18C18B96..18C18E34 (U) and their C forms
- *   18C18E3A..18C1A110  dithered passes 18C1843F / 18C186F7 (mode path), see Blit::dither
- *   18C191F1..18C198FB  group info+0x20 (4 record pointers, stride 4)
- *   18C19952..18C1A113  group info+0x220 (10 entries, stride 16, fields +0 stream, +4 index, +8 x, +0xC y)
- *   18C1A12D..18C1A9A4  group info+0xC8 (21 entries, stride 16), queue writes at 18C1A2C7
- *   18C1AA15..18C1B121  group info+0x34 (5 record pointers)
- *   18C1B127..18C1B90C  pair info+0x50/+0x54;  18C1B90C..18C1C0C2  pair info+0x48/+0x4c
- *   18C1C0C2..18C1C899  group info+0x68 (6 entries, stride 16)
- *   18C1C8AC..18C1D054  second draw from 0x18C76758 with table 0x18C7631C[info+0x16] (no Scale call)
- * Until those are ported, Run() draws only what is listed above and then returns 1: its output is NOT the original's.
+ * The record draw with the mode word is in ObjectDrawSlot3_Mode.cpp, the record groups and the second draw in
+ * ObjectDrawSlot3_Groups.cpp.
  *
  * What the listing does (names are GUESSES):
  *  - info is a pointer to an object block: +0 R1 (stream record), +4 the source row (256 pixels), +0x58 R2, +0x5C a

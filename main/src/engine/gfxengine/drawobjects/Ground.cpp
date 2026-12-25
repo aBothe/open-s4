@@ -11,6 +11,7 @@
  * The listing pushes the arguments of the draws in reverse order: the last push is the first argument. Each draw
  * below is written with the arguments in the order the callee reads them.
  */
+#include "engine/gfxengine/ObjectProcSlot.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include "engine/gfxengine/GfxImports.hpp"
@@ -32,8 +33,8 @@ namespace engine::gfxengine::drawobjects {
 namespace {
 
 /* the object draw slots (GfxHardwareState::ObjectProcs()[n]) that the cell draws use */
-constexpr int kMarkerSlot = 4;  /* 0x18C7674C: the marker of a cell (flags3 bit 0x80) */
-constexpr int kGroundSlot = 6;  /* 0x18C76754: the ground draw of the kind cases */
+constexpr ObjectProcSlot kMarkerSlot = ObjectProcSlot::BorderMarker;    /* 0x18C7674C: cells with flags3 bit 0x80 */
+constexpr ObjectProcSlot kGroundSlot = ObjectProcSlot::GroundAnimation; /* 0x18C76754: the draw of the kind cases */
 
 /* GfxMapCell::flags3 bit 0x80: the cell has a marker, drawn above the ground (GUESS: the name) */
 constexpr uint8_t kMarkerBit = 0x80;
@@ -43,9 +44,9 @@ typedef uint8_t(CC_CDECL *Draw4Fn)(uint32_t a1, int32_t x, int32_t y, uint32_t i
 typedef uint8_t(CC_CDECL *Draw5Fn)(uint32_t a1, int32_t x, int32_t y, uint32_t info, uint32_t a5);
 
 template <typename Fn>
-Fn ObjectProc(int slot)
+Fn ObjectProc(ObjectProcSlot slot)
 {
-    return (Fn)(uintptr_t)GfxHardwareState::ObjectProcs()[slot];
+    return (Fn)(uintptr_t)GfxHardwareState::ObjectProc(slot);
 }
 
 /* 0x18C15C70: thiscall on LandscapeColourRamps (ecx), three stack arguments, ret 0xC */
