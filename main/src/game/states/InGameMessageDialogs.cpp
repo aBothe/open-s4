@@ -20,6 +20,12 @@
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GuiRefreshBuildings.hpp"
+#include "game/GuiRefresh.hpp"
+#include "game/GuiRefreshDialogs.hpp"
+#include "game/GuiRefreshUnits.hpp"
+#include "game/GuiRefreshResourceCollector.hpp"
+#include "game/GuiRefreshSelectionInfo.hpp"
 
 namespace {
 
@@ -34,12 +40,6 @@ constexpr unsigned WORD_MASK = 0xFFFF;             /* the control id (low word o
 constexpr unsigned SOUND_FLAG = 0x10000;           /* bit 16 of a word: the sound 1 (not 0) */
 constexpr int SOUND_AFTER_EVENT = 2;               /* the sound the events of the dialogs play */
 constexpr int CONTROL_NONE = -1;                   /* lParam -1: the empty tooltip */
-
-/* the original's routines without arguments (cdecl, plain ret) that the dialogs call by address */
-void CallRoutine(uintptr_t address)
-{
-    reinterpret_cast<void (CC_CDECL *)()>(address)();
-}
 
 /* the GUI sound of a word: 1 when bit 16 is set, else 0 (the original's shr 0x10 and test cl,1) */
 int SoundOfWord(unsigned word)
@@ -100,7 +100,7 @@ bool CC_CDECL S4R_Dialog0F_MessageProc(int msg, int wParam, int lParam)
         uint8_t mode = GAME_VAR(uint8_t, 0x00794650);
         bool visible = (mode == 0x28 || mode == 0x29 || mode == 0x2A);
         engine::IGuiEngine::Current()->SetControlVisibility(DIALOG, CONTROL, visible);
-        CallRoutine(0x005281C0);
+        S4R_RefreshEyeCatcherStats();
         return true;
     }
     case MSG_SOUND:
@@ -133,7 +133,7 @@ bool CC_CDECL S4R_Dialog2B_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        CallRoutine(0x0052F7C0);
+        S4R_RefreshExchangeTexts();
         return true;
     case MSG_SOUND:
         S4R_GuiSound(SoundOfWord((unsigned)lParam));
@@ -168,8 +168,8 @@ bool CC_CDECL S4R_Dialog1B_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:
         GAME_VAR(uint8_t, 0x00A18154) = 0;
-        CallRoutine(0x00554030);
-        CallRoutine(0x00553FA0);
+        S4R_InitGoodsControlTable();
+        S4R_RefreshGoodsSelection();
         return true;
     case MSG_SOUND:
         if (GAME_VAR(uint8_t, 0x00A18154) != 0)
@@ -204,7 +204,7 @@ bool CC_CDECL S4R_Dialog1F_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:
         GAME_VAR(uint8_t, 0x00A30CBC) = 0;
-        CallRoutine(0x00568260);
+        S4R_RefreshDialog1FValues();
         return true;
     case MSG_SOUND:
         if (GAME_VAR(uint8_t, 0x00A30CBC) != 0)
@@ -266,7 +266,7 @@ bool CC_CDECL S4R_Dialog2A_MessageProc(int msg, int wParam, int lParam)
         return false;
     switch (msg) {
     case MSG_TEXTS:
-        CallRoutine(0x00528650);
+        S4R_RefreshDialog2ALabels();
         return true;
     case MSG_SOUND:
         S4R_GuiSound(SoundOfWord((unsigned)lParam));
@@ -302,7 +302,7 @@ bool CC_CDECL S4R_Dialog12_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:
         GAME_VAR(uint8_t, 0x00A094EC) = 0;
-        CallRoutine(0x0052AF70);
+        S4R_RefreshResourceCollectorPanel();
         return true;
     case MSG_SOUND:
         S4R_GuiSound(SoundOfWord((unsigned)lParam));
@@ -343,7 +343,7 @@ bool CC_CDECL S4R_Dialog14_MessageProc(int msg, int wParam, int lParam)
     switch (msg) {
     case MSG_TEXTS:
         GAME_VAR(uint8_t, 0x00A094F8) = 0;
-        CallRoutine(0x0052CA20);
+        S4R_RefreshSelectionInfo();
         return true;
     case MSG_SOUND:
         S4R_GuiSound(SoundOfWord((unsigned)lParam));

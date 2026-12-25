@@ -131,8 +131,7 @@ uint32_t CEcoPointerList::CountByKind(uint32_t kind) const
     if (kind == 0x10u) {
         for (int32_t i = 0; i < static_cast<int32_t>(Size()); ++i) {
             const uint32_t element = At(i);
-            total += reinterpret_cast<uint32_t (CC_THISCALL *)(const void *)>(0x004FDED0)(
-                reinterpret_cast<const void *>(static_cast<uintptr_t>(element)));
+            total += S4R_CEcoTreeNode_Unknown5C(reinterpret_cast<const CEcoTreeNode *>(static_cast<uintptr_t>(element)));
         }
         return total;
     }

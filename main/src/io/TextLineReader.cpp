@@ -51,6 +51,8 @@
  *   ret
  */
 #include "io/TextLineReader.hpp"
+#include "io/xml/KeywordAssign.hpp"
+#include "io/xml/XmlMisc.hpp"
 #include "s4.h"
 
 uint8_t TextLineReader::NextChar()
@@ -567,10 +569,8 @@ bool CC_THISCALL S4R_TextLineReader_ReadEquals(TextLineReader *self)
  * 0x16. The same quote must follow, else error 0x16. The result is 1 (the upper bits of eax are not reproduced). */
 uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint8_t *out)
 {
-    using Keyword = uint32_t (CC_THISCALL *)(void *, const char *);
-    const auto matchKeyword = reinterpret_cast<Keyword>(0x0058AD30u);
-
-    const uint32_t hasKeyword = matchKeyword(self, "standalone");
+    /* KeywordAssign::ReadKeywordAssign (0x58AD30): the flag is read from the low byte of the result */
+    const uint32_t hasKeyword = S4R_KeywordAssign_ReadKeywordAssign(self, "standalone") ? 1u : 0u;
     if ((hasKeyword & 0xFFu) == 0) {
         return hasKeyword;
     }
@@ -596,11 +596,9 @@ uint32_t CC_STDCALL S4R_TextLineReader_ReadStandalone(TextLineReader *self, uint
  * eax of the last call is the result. */
 uint32_t CC_THISCALL S4R_TextLineReader_ReadRepeated(void *owner, TextLineReader *self)
 {
-    using Step = uint32_t (CC_THISCALL *)(void *, TextLineReader *);
-    const auto step = reinterpret_cast<Step>(0x0058B490u);
-    uint32_t result = step(owner, self);
+    uint32_t result = io::xml::S4R_XmlMisc_ReadMisc(owner, self);
     while ((result & 0xFFu) != 0) {
-        result = step(owner, self);
+        result = io::xml::S4R_XmlMisc_ReadMisc(owner, self);
     }
     return result;
 }

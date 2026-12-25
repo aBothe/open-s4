@@ -13,6 +13,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
+#include "game/GuiTooltips.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
@@ -23,7 +24,6 @@ using ::game::states::CGameState;
 using ::game::states::menus::CStateVictoryScreen;
 
 #define DLG_VICTORY            0x0C
-#define VictoryDialogProc      ((GuiDialogProc)0x00540B80) /* original */
 
 /* 0x4DD7F0 */
 CGameState *CC_CDECL CStateVictoryScreen::Create(int param) { return new CStateVictoryScreen(param); }
@@ -48,10 +48,10 @@ CStateVictoryScreen::~CStateVictoryScreen()
 }
 
 /* 0x4DDA00 */
-void CStateVictoryScreen::Open() { S4R_OpenStartScreensWith(DLG_VICTORY, VictoryDialogProc); }
+void CStateVictoryScreen::Open() { S4R_OpenStartScreensWith(DLG_VICTORY, S4R_DialogProc_540B80); }
 
 /* 0x4DDCA0, a copy of 0x4D6050 for dialog 0xC */
-bool CStateVictoryScreen::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_VICTORY, VictoryDialogProc); }
+bool CStateVictoryScreen::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_VICTORY, S4R_DialogProc_540B80); }
 
 /* 0x4DD990 */
 bool CStateVictoryScreen::Run()

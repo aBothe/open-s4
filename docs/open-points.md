@@ -116,6 +116,10 @@ run (`S4REBUILD_COUNT=1`) settles each one.
   ids, so a GUI click test with screenshots is the next test to write.
 - **Still original:** 0x538AF0 and 0x542C60 (statistics dialog procedures), 0x46B990 (`LoadVehicles`: the read of
   [ebp+0xB] is not explained).
+- **`void` hooks whose callers read eax:** 0x476940 (`CAnimal::CallObjectUpdateAndGetFlags`), 0x41FBA0
+  (`CallHallSite425D50` in CBuildingLists.cpp) and 0x476070 (`CPileManager::KillPile`) still call by address. The
+  address is hooked and the port is `void`, so these callers get an undefined value. Read each original to its ret,
+  see whether a caller of the caller uses it, and give the port a return type if so.
 
 ## 2. Hit-count tables from the last measured runs
 

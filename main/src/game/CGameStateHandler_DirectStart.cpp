@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CGameSettings_PlayerName.hpp"
 #include "config/CConfigManager.hpp"
 #include "util/SAppGlobals.hpp"
 #include "Win32Imports.h"
@@ -19,9 +20,6 @@ using game::CGameSettings;
 using game::CGameStateHandler;
 
 namespace {
-/* not rebuilt: the player's name (0x4F00C0, thiscall on the settings, the result and the player; ret 8) */
-using DirectStartPlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(CGameSettings *, msvc6::MsvcWString *, int);
-
 constexpr int kLocalHostAddress = 0x0100007F; /* 127.0.0.1 */
 }
 
@@ -100,7 +98,7 @@ bool CC_CDECL CGameStateHandler::PrepareDirectGameStart()
     for (uint32_t i = 0; i < (uint32_t)CGameSettings::Current()->m_sessionPlayerCount; i++) {
         {
             msvc6::MsvcWString current;
-            reinterpret_cast<DirectStartPlayerNameFn>(0x004F00C0)(CGameSettings::Current(), &current, (int)i);
+            S4R_CGameSettings_PlayerName(CGameSettings::Current(), &current, (int)i);
             const bool unnamed = msvcp_wstring_equals_cstr(&current, L"");
             current.ReleaseShared();
             if (unnamed)

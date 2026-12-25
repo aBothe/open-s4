@@ -8,37 +8,35 @@
 
 #include "io/xml/ElementContentModel.hpp"
 #include "io/xml/ReadNameSlot.hpp"
+#include "io/xml/AttListDeclaration.hpp"
+#include "io/xml/EntityDecl.hpp"
+#include "io/xml/MixedContent.hpp"
+#include "io/xml/ContentParticle.hpp"
 
 namespace io {
 namespace xml {
 
 namespace {
 
-/* 0x58B910 (ELEMENT declaration; thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al): not rebuilt (SEH frame) */
-using ElementDeclFn = bool (CC_THISCALL *)(void *, TextLineReader *);
-/* 0x58BD90, 0x58C4C0 and 0x58C8F0 (the other declaration kinds; same convention): not rebuilt */
-using OtherDeclFn = bool (CC_THISCALL *)(void *, TextLineReader *);
-using SecondDeclFn = bool (CC_THISCALL *)(void *, TextLineReader *);
+/* 0x58C8F0 (one of the other declaration kinds; thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al): not rebuilt */
 using ThirdDeclFn = bool (CC_THISCALL *)(void *, TextLineReader *);
-/* 0x58BA50 (mixed content; thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al): not rebuilt */
-using MixedContentFn = bool (CC_THISCALL *)(void *, TextLineReader *);
-/* 0x58BC90 (content particle; thiscall, the owner in ecx, one argument: the reader; ret 4; bool in al): not rebuilt */
-using ContentParticleFn = bool (CC_THISCALL *)(void *, TextLineReader *);
 
-/* the ELEMENT keyword is tried first in 0x58B8C0 (0x58B910), then the other kinds */
+/* the ELEMENT keyword is tried first in 0x58B8C0 (0x58B910, the rebuilt ElementContentModel::ReadElementDecl), then the other kinds */
 bool CallElementDecl(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<ElementDeclFn>(0x0058B910u)(owner, reader);
+    return S4R_ElementContentModel_ReadElementDecl(owner, reader);
 }
 
+/* 0x58BD90 (ATTLIST, the rebuilt AttListDeclaration::ReadAttListDecl) */
 bool CallOtherDecl(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<OtherDeclFn>(0x0058BD90u)(owner, reader);
+    return S4R_AttListDeclaration_ReadAttListDecl(owner, reader);
 }
 
+/* 0x58C4C0 (ENTITY, the rebuilt EntityDecl::ReadEntityDecl) */
 bool CallSecondDecl(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<SecondDeclFn>(0x0058C4C0u)(owner, reader);
+    return S4R_EntityDecl_ReadEntityDecl(owner, reader);
 }
 
 bool CallThirdDecl(void *owner, TextLineReader *reader)
@@ -46,14 +44,16 @@ bool CallThirdDecl(void *owner, TextLineReader *reader)
     return reinterpret_cast<ThirdDeclFn>(0x0058C8F0u)(owner, reader);
 }
 
+/* 0x58BA50 (mixed content, the rebuilt MixedContent::ReadMixedContent) */
 bool CallMixedContent(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<MixedContentFn>(0x0058BA50u)(owner, reader);
+    return S4R_MixedContent_ReadMixedContent(owner, reader);
 }
 
+/* 0x58BC90 (content particle, the rebuilt ContentParticle::ReadContentParticle) */
 bool CallContentParticle(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<ContentParticleFn>(0x0058BC90u)(owner, reader);
+    return S4R_ContentParticle_ReadContentParticle(owner, reader);
 }
 
 } // namespace

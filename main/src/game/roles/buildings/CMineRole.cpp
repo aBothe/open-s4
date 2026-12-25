@@ -3,6 +3,7 @@
    0x4352E0 (slot 3, StartObjectTask), 0x435560 (slot 14, FindIdForKey), 0x434FC0 (slot 6, Slot6).
    The destructor body 0x434B50 is rebuilt (DtorBody); slot 6 0x434FC0 (Slot6, the setup) too. The debug dump 0x434D80 (Dump) too. Not rebuilt (original code):
    slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
+#include "util/SUShortVector.hpp"
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "msvc6.h"
@@ -677,9 +678,7 @@ void CC_THISCALL S4R_CMineRole_FillSecondList(game::roles::buildings::CMineRole 
    address, 1, not rebuilt). The counter +0x1B8 is zeroed last. */
 game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    typedef void (CC_THISCALL *VectorFreeFn)(void *self);
     typedef void (CC_CDECL *TableReadFn)(void *stream, void *dest, int count);
-    const auto freeVector = reinterpret_cast<VectorFreeFn>(static_cast<uintptr_t>(0x0041E3C0u));
     const auto readTableByte = reinterpret_cast<TableReadFn>(static_cast<uintptr_t>(0x0040BC30u));
 
     IBuildingRole::LoadFromStream(stream);
@@ -689,12 +688,12 @@ game::roles::buildings::CMineRole *game::roles::buildings::CMineRole::ConstructF
     idsBegin = nullptr;
     idsEnd = nullptr;
     idsStorageEnd = nullptr;
-    msvc6::UnwindGuard onVector1Throw([this, freeVector] { freeVector(&listWord188); }); /* 0x41E3C0 on +0x188 */
+    msvc6::UnwindGuard onVector1Throw([this] { S4R_SUShortVector_Free(reinterpret_cast<util::SUShortVector *>(&listWord188)); }); /* 0x41E3C0 on +0x188 */
     listWord198 = 0;
     ids2Begin = nullptr;
     ids2End = nullptr;
     ids2StorageEnd = nullptr;
-    msvc6::UnwindGuard onVector2Throw([this, freeVector] { freeVector(&listWord198); }); /* 0x41E3C0 on +0x198 */
+    msvc6::UnwindGuard onVector2Throw([this] { S4R_SUShortVector_Free(reinterpret_cast<util::SUShortVector *>(&listWord198)); }); /* 0x41E3C0 on +0x198 */
     *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C5C98u);
 
     unsigned version = 0;

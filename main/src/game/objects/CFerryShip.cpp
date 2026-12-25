@@ -11,6 +11,7 @@
 #include "game/CGameClock.hpp"
 #include "game/RttiTypes.hpp"
 #include "game/objects/CFerryShip.hpp"
+#include "util/BlockPool.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/DrawRecord.hpp"
 #include "game/simulation/CObjectList.hpp"
@@ -98,8 +99,7 @@ CFerryShip *CFerryShip::DeletingDestructor(uint32_t flags)
 {
     BaseDestructor();
     if (flags & 1u) {
-        using FreeListPushFn = void(CC_CDECL *)(void *);
-        reinterpret_cast<FreeListPushFn>(static_cast<uintptr_t>(0x004653A0u))(this);
+        S4R_BlockPool_FreeShipPool_4653A0(this);
     }
     return this;
 }

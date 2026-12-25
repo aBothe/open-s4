@@ -5,6 +5,12 @@
 #include "CGuiEventHandler.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/GuiRefreshPanelReset.hpp"
+#include "game/GuiRefreshGoodsStatistic.hpp"
+#include "game/GuiRefreshDialog24Buttons.hpp"
+#include "game/GuiRefreshOptions.hpp"
+#include "game/GuiRefreshDialog3A.hpp"
+#include "game/GuiRefreshInGameSave.hpp"
 
 namespace {
 /* the dialog of an object type: its id, its procedure, and whether 0x560960 runs first */
@@ -50,7 +56,7 @@ void CallRefresh(uint32_t address)
 void OpenPanel(CGuiEventHandler &self, const TypePanel &panel)
 {
     if (panel.reset)
-        reinterpret_cast<void (CC_THISCALL *)(CGuiEventHandler *)>(0x00560960)(&self);
+        S4R_CGuiEventHandler_ResetPanelDialogs(&self);
     engine::IGuiEngine::Current()->OpenDialog(panel.dialog, reinterpret_cast<GuiDialogProc>(panel.procedure));
     self.panelDialog = panel.dialog;
 }
@@ -104,7 +110,7 @@ void CGuiEventHandler::RefreshTypePanel(const engine::CEvn_Event &message)
     }
     if (type == kDialog30Type) {
         if (dialog30 != -1)
-            CallRefresh(0x0055EF80);
+            S4R_RefreshGoodsStatisticTexts();
         return;
     }
     if (kTypeRefresh[type] != 0)
@@ -117,15 +123,15 @@ void CGuiEventHandler::RefreshInfoPanel(const engine::CEvn_Event &message)
     if (record == nullptr)
         return;
     switch (static_cast<uint32_t>(record[0])) {
-    case 0: CallRefresh(0x00564DD0); break;
-    case 1: CallRefresh(0x005669B0); break;
-    case 2: CallRefresh(0x005646D0); break;
-    case 3: CallRefresh(0x00565B60); break;
+    case 0: S4R_RefreshDialog24Buttons(); break;
+    case 1: S4R_RefreshSoundDialog25Values(); break;
+    case 2: S4R_RefreshOptionsDialog26Values(); break;
+    case 3: S4R_RefreshOptionsDialog27Checks(); break;
     case 4:
-        CallRefresh(0x0055BE50);
-        CallRefresh(0x0055E690);
+        S4R_RefreshDialog3ARows();
+        S4R_RefreshInGameSaveDialog();
         break;
-    case 5: CallRefresh(0x0055E690); break;
+    case 5: S4R_RefreshInGameSaveDialog(); break;
     default: break;
     }
 }

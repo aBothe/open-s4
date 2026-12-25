@@ -16,6 +16,8 @@
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/simulation/CSettlers.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoManager.hpp"
 #include "CInputProcessor.hpp"
 
 namespace game::info {
@@ -31,14 +33,10 @@ namespace {
 
 uint32_t &DwordAt(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
 
-uint32_t CallObjectGetter(uintptr_t getter, void *object, uint32_t argument)
-{
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))getter)(object, argument);
-}
-
 } /* namespace */
 
-/* 0x457620 (see the header). The getters are called by address: 0x49A900, 0x49BEB0 (EntryLookup), 0x49A960 (EntryChainSum). */
+/* 0x457620 (see the header). The getters are the rebuilt S4R_CEcoSector_Word24 (0x49A900), S4R_EntryLookup49BEB0 (0x49BEB0) and
+   S4R_EntryChainSum49A960 (0x49A960). */
 uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_t flag)
 {
     static const uint32_t kKeys[5] = {0x30u, 0x32u, 0x31u, 0x2Eu, 0x2Fu};
@@ -57,7 +55,8 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
     if (owned) {
         const uint32_t player = game::CPlayerManager::LocalPlayer();
         const uint32_t word20 = *reinterpret_cast<const uint16_t *>(object + 0x20);
-        const int32_t diff = static_cast<int32_t>(CallObjectGetter(0x0049A900u, object, 1) - word20);
+        const int32_t diff = static_cast<int32_t>(
+            static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(object), 1)) - word20);
         DwordAt(r, 0x98) = diff > 0 ? static_cast<uint32_t>(diff) : 0u;
 
         const uint32_t a = 67u * player + 0x262u;
@@ -67,9 +66,9 @@ uint32_t CSettlerProductionInfo::Command(CSettlerProductionInfo *record, uint32_
             const uint32_t key = kKeys[i];
             DwordAt(block, 0x00) = key;
             DwordAt(block, 0x04) = *reinterpret_cast<const uint32_t *>(reinterpret_cast<uintptr_t>(&game::simulation::CSettlers::Instance()) + 4u * (a + key));
-            DwordAt(block, 0x08) = static_cast<uint32_t>(CallObjectGetter(0x0049BEB0u, object, key));
+            DwordAt(block, 0x08) = static_cast<uint32_t>(S4R_EntryLookup49BEB0(object, key));
             const uint32_t kind = game::roles::SettlerTypeEntry::At(key + 70u * c).sectorGoal;
-            const int32_t sum = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, kind));
+            const int32_t sum = static_cast<int32_t>(S4R_EntryChainSum49A960(object, kind));
             block[0x0C] = sum > 0 ? 1 : 0;
             DwordAt(block, 0x10) = static_cast<uint32_t>(sum);
         }

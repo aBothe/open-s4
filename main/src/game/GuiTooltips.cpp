@@ -5,6 +5,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/GuiRefreshDialogs.hpp"
+#include "game/GuiRefreshDialogCImage.hpp"
 #include "resources/CTextManager.hpp"
 
 /* SetTooltip (0x5C1284) or SetTooltipExt (0x5C1280) with the text of the id: -1 gives the empty text. The original reads the text
@@ -66,7 +67,7 @@ bool CC_CDECL S4R_DialogProc_554720(int32_t event, int32_t ctrl, int32_t param)
 bool CC_CDECL S4R_DialogProc_540B80(int32_t event, int32_t ctrl, int32_t param)
 {
     return RefreshingDialogProc(event, event == 1 ? param : ctrl, param,
-                                [] { reinterpret_cast<void (CC_CDECL *)()>(0x00540B10u)(); });
+                                [] { S4R_RefreshDialogCImage(); });
 }
 
 /* 0x55F170 (event 0 resets the labels of dialog 1) */

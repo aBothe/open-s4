@@ -13,6 +13,7 @@
 
 #include "s4.h"
 #include "game/CPlayerManager.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -59,7 +60,8 @@ void CallCellSlot(int32_t x, int32_t y, int32_t player)
 /* 0x425D50 (thiscall on the object at 0x6E4F80, three stack arguments (x, y, -1); ret 0xC) */
 void CallSite425D50(int32_t x, int32_t y)
 {
-    reinterpret_cast<void (CC_THISCALL *)(void *, int32_t, int32_t, int32_t)>(0x00425D50u)(reinterpret_cast<void *>(0x006E4F80u), x, y, -1);
+    S4R_CBuildingLists_FindManakopterSite425D50(reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(0x006E4F80u)),
+                                                x, y, -1);
 }
 
 }

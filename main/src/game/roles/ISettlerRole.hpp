@@ -420,6 +420,10 @@ void CC_THISCALL S4R_ISettlerRole_StartSettlerStep(game::roles::ISettlerRole *se
 
 /* 0x453C50 (thiscall on the settler; flag, a, b; ret 0xC; rebuilt as CSettler::ChangeType: flag is the new type), called by the carrier role,
    the net input loop and the eco sector tables with (1, 1, 0) or the old flag byte */
-#define SettlerCallWithFlag ((void (CC_THISCALL *)(void *, int, int, int))0x00453C50)
+namespace game::simulation {
+class CSettler;
+}
+void CC_THISCALL S4R_CSettler_ChangeType(game::simulation::CSettler *self, unsigned newType, unsigned sendGoal, unsigned addToSector);
+#define SettlerCallWithFlag(self, flag, a, b) S4R_CSettler_ChangeType(reinterpret_cast<game::simulation::CSettler *>(self), (flag), (a), (b))
 
 #endif

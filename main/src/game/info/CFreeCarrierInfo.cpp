@@ -10,6 +10,8 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoManager.hpp"
 #include "CInputProcessor.hpp"
 
 namespace game::info {
@@ -27,15 +29,11 @@ namespace {
 
 uint32_t &DwordAt(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
 
-uint32_t CallObjectGetter(uintptr_t getter, void *object, uint32_t argument)
-{
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))getter)(object, argument);
-}
-
 } /* namespace */
 
-/* 0x457800 (see the header). The object's getters are called by address, as in the rest of the rebuild: 0x49A900 (word of an index),
-   0x49C2C0 (key value), 0x49A960 (sum over the chain at +0x130). The word of the object at +0x20 is zero-extended. */
+/* 0x457800 (see the header). The object's getters are the rebuilt S4R_CEcoSector_Word24 (0x49A900, word of an index),
+   S4R_CEcoSector_KeyValueByte (0x49C2C0, key value) and S4R_EntryChainSum49A960 (0x49A960, sum over the chain at +0x130).
+   The word of the object at +0x20 is zero-extended. */
 uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
 {
     uint8_t *const r = reinterpret_cast<uint8_t *>(record);
@@ -51,19 +49,20 @@ uint32_t CFreeCarrierInfo::Command(CFreeCarrierInfo *record, uint32_t flag)
     }
 
     if (owned) {
-        const uint32_t w1 = CallObjectGetter(0x0049A900u, object, 1);
+        auto *const sector = reinterpret_cast<game::ecosector::CEcoSector *>(object);
+        const uint32_t w1 = static_cast<uint32_t>(S4R_CEcoSector_Word24(sector, 1));
         DwordAt(r, 0x08) = w1;
         const uint32_t w20 = *reinterpret_cast<const uint16_t *>(object + 0x20);
         DwordAt(r, 0x0C) = w20;
         DwordAt(r, 0x10) = w1 - w20;
-        DwordAt(r, 0x14) = CallObjectGetter(0x0049A900u, object, 2);
-        DwordAt(r, 0x18) = CallObjectGetter(0x0049C2C0u, object, 2);
-        r[0x1C] = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, 0x1F)) > 0;
-        DwordAt(r, 0x20) = CallObjectGetter(0x0049A960u, object, 0x1F);
-        DwordAt(r, 0x24) = CallObjectGetter(0x0049A900u, object, 3);
-        DwordAt(r, 0x28) = CallObjectGetter(0x0049C2C0u, object, 3);
-        r[0x2C] = static_cast<int32_t>(CallObjectGetter(0x0049A960u, object, 0x12)) > 0;
-        DwordAt(r, 0x30) = CallObjectGetter(0x0049A960u, object, 0x12);
+        DwordAt(r, 0x14) = static_cast<uint32_t>(S4R_CEcoSector_Word24(sector, 2));
+        DwordAt(r, 0x18) = static_cast<uint32_t>(S4R_CEcoSector_KeyValueByte(sector, 2));
+        r[0x1C] = static_cast<int32_t>(S4R_EntryChainSum49A960(object, 0x1F)) > 0;
+        DwordAt(r, 0x20) = S4R_EntryChainSum49A960(object, 0x1F);
+        DwordAt(r, 0x24) = static_cast<uint32_t>(S4R_CEcoSector_Word24(sector, 3));
+        DwordAt(r, 0x28) = static_cast<uint32_t>(S4R_CEcoSector_KeyValueByte(sector, 3));
+        r[0x2C] = static_cast<int32_t>(S4R_EntryChainSum49A960(object, 0x12)) > 0;
+        DwordAt(r, 0x30) = S4R_EntryChainSum49A960(object, 0x12);
         r[0x34] = 1;
     } else {
         DwordAt(r, 0x08) = 0;

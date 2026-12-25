@@ -38,6 +38,7 @@
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/simulation/FlyingEntityBuckets.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "util/BlockPool.hpp"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
@@ -224,12 +225,8 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
  * ------------------------------------------------------------------------- */
 namespace {
 /* the loaders of managers that are not rebuilt (thiscall, the file; ret 4) */
-using LoadEcoSectorsFn = void (CC_THISCALL *)(game::ecosector::CEcoSectorManager *, io::CMapFile *);
 using LoadMapObjectsFn = void (CC_THISCALL *)(game::simulation::CMapObjectMgr *, io::CMapFile *);
-using LoadBuildingsFn = void (CC_THISCALL *)(game::buildings::CBuildingLists *, io::CMapFile *);
 using LoadVehiclesFn = void (CC_THISCALL *)(util::BlockPool *, io::CMapFile *);
-using LoadFlyingFn = void (CC_THISCALL *)(game::simulation::FlyingEntityBuckets *, io::CMapFile *);
-using LoadDecoFn = void (CC_THISCALL *)(game::simulation::CDecoObjects *, io::CMapFile *);
 }
 
 /* the international trader chunk: the trader object lives for this read only */
@@ -292,7 +289,7 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     game::movement::WalkTables::Initialize();
     S4R_LoadMapFile_4022D0(f, game::CGameSettings::Current()->m_mapSize);
     BBSupportTracePrintF(1, "\tLoad LoadMap\t\tok");
-    reinterpret_cast<LoadEcoSectorsFn>(0x004A0530)(&game::ecosector::CEcoSectorManager::Instance(), f);
+    S4R_CEcoSectorManager_Load(&game::ecosector::CEcoSectorManager::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad EsMgr\t\tok");
     reinterpret_cast<LoadMapObjectsFn>(0x00475A50)(game::simulation::CMapObjectMgr::Current(), f);
     BBSupportTracePrintF(1, "\tLoad MapObjectMgr\t\tok");
@@ -304,20 +301,20 @@ static void __attribute__((noinline)) ReadSaveChunks(const MsvcString *path)
     S4R_ClearTables4B12F0();
     TryReadTraderChunk(f);
 
-    reinterpret_cast<LoadBuildingsFn>(0x00424360)(&::game::buildings::CBuildingLists::Instance(), f);
+    S4R_CBuildingLists_Load(&::game::buildings::CBuildingLists::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad BuildingMrg\t\tok");
     game::simulation::CSettlers::Instance().Load(*f);
     BBSupportTracePrintF(1, "\tLoad SettlerMgr\t\tok");
     reinterpret_cast<LoadVehiclesFn>(0x0046B990)(&util::BlockPool::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad VehicleMgr\t\tok");
-    reinterpret_cast<LoadFlyingFn>(0x0046F030)(&game::simulation::FlyingEntityBuckets::Instance(), f);
+    S4R_FlyingEntityBuckets_Load(&game::simulation::FlyingEntityBuckets::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad FlyingMgr\t\tok");
     f->ReadChunk(0x8E, 0, game::simulation::CLogic::Current()->objectAt20, 1);
     BBSupportTracePrintF(1, "\tLoad FUTURE_EVENTS\t\tok");
     char *const effects = reinterpret_cast<char *>(game::simulation::CLogic::Current()->effects);
     f->ReadChunk(0x8F, 0, effects ? effects + 4 : nullptr, 1); /* the effects' second base */
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_EFFECTS\t\tok");
-    reinterpret_cast<LoadDecoFn>(0x0040E370)(&::game::simulation::CDecoObjects::Instance(), f);
+    S4R_CDecoObjects_Load(&::game::simulation::CDecoObjects::Instance(), f);
     BBSupportTracePrintF(1, "\tLoad DecoObjMgr\t\tok");
     f->ReadChunk(0x83, 0, game::script::CGameScriptManager::OfGameRun(), 0);
     BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_SCRIPT\t\tok");

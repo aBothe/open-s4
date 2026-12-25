@@ -139,7 +139,7 @@ CAINormalSectorAI *CAINormalSectorAI::Construct(void *secondary, int32_t packedP
     agent(kPartBC0, 0x0065FCECu, 0x005F73B4u); /* gardeners */
     reinterpret_cast<agents::CAIAgentIntruderCombat *>(base + kPartBE8)->Ctor();
     agent(kPartC14, 0x0065FCE0u, 0x005F739Cu); /* moving home */
-    ((PlainFn)0x00505F10u)(base + kPartC3C);
+    S4R_CAIAgentNormalSector_Ctor_505F10(reinterpret_cast<agents::CAIAgent *>(base + kPartC3C));
     S4R_CAIAgentRecruitment_Ctor(reinterpret_cast<game::ai::agents::CAIAgentRecruitment *>(base + kPartC84));
     agent(kPartCB0, 0x0065FCCCu, 0x005F7384u); /* suicide missions */
     reinterpret_cast<agents::CAIAgentSquads *>(base + kPartCD8)->Ctor();

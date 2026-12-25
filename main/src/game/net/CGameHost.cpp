@@ -21,6 +21,8 @@
 #include "game/net/CSimpleNet.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/lobby/CStateLobbyConnect.hpp"
+#include "game/net/CGameHostRecordTest.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
@@ -467,11 +469,9 @@ static_assert(sizeof(CGameHost::ListBNode) == 0x171, "ListBNode layout: 8 bytes 
  * copied byte for byte (0x169 bytes, at node + 8). */
 bool CGameHost::QueueListB(const uint8_t *record)
 {
-    typedef bool (CC_THISCALL *RecordTestFn)(CGameHost *, const uint8_t *);
-    typedef void (CC_CDECL *PlainFn)();
     const uint32_t kRecordSize = 0x169;
 
-    if (!reinterpret_cast<RecordTestFn>(0x0057BD70)(this, record))
+    if (!S4R_CGameHost_RecordTest(this, record))
         return true;
 
     ListBNode *const sentinel = static_cast<ListBNode *>(listBHead);
@@ -509,7 +509,7 @@ bool CGameHost::QueueListB(const uint8_t *record)
         game_delete(old);
     }
 
-    reinterpret_cast<PlainFn>(0x0057D0E0)();
+    S4R_CStateLobbyConnect_RebuildSessionList();
     return true;
 }
 
@@ -528,7 +528,6 @@ void CGameHost::ExpireListB()
 {
     const uint32_t kLifetimeMs = 6000;
 
-    typedef void (CC_CDECL *PlainFn)();
     ListBNode *const sentinel = static_cast<ListBNode *>(listBHead);
     const uint32_t now = winapi::winmm::timeGetTime();
     bool changed = false;
@@ -551,7 +550,7 @@ void CGameHost::ExpireListB()
     }
 
     if (changed)
-        reinterpret_cast<PlainFn>(0x0057D0E0)();
+        S4R_CStateLobbyConnect_RebuildSessionList();
 }
 
 void CC_THISCALL S4R_CGameHost_ExpireListB(CGameHost *self)

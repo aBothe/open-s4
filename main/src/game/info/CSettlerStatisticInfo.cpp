@@ -15,6 +15,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 #include "CInputProcessor.hpp"
 #include "game/CPlayerManager.hpp"
 
@@ -30,16 +31,11 @@ void CSettlerStatisticInfo::Construct() {
 namespace {
 
 /* The helper object of the original's getters (0x779890) and the owner table (0x7798A4) and the player's per-type tables. */
-void *const kStatisticHelper = &game::ecosector::CEcoSectorManager::Instance();
+game::ecosector::CEcoSectorManager *const kStatisticHelper = &game::ecosector::CEcoSectorManager::Instance();
 
 uint32_t &DwordAtStat(uint8_t *base, uint32_t offset) { return *reinterpret_cast<uint32_t *>(base + offset); }
 
 uint32_t ReadGameDword(uintptr_t address) { return *reinterpret_cast<const uint32_t *>(address); }
-
-uint32_t CallThisWithOne(uintptr_t function, void *self, uint32_t argument)
-{
-    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))function)(self, argument);
-}
 
 /* The sum of the three dwords at table + 4 * index (the three values of the original's per-player tables). */
 uint32_t SumThreeAt(uintptr_t table, uint32_t index)
@@ -95,7 +91,7 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
             value = SumThreeAt(kCaseTables[caseIndex], playerIndex);
         } else if (flagByte != 0) {
             if (owner != nullptr) {
-                value = CallThisWithOne(0x0049A900u, owner, key);
+                value = static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), static_cast<int32_t>(key)));
             }
         } else {
             value = game::ai::CAIMain::PlayerKindCounter(key + playerIndex);
@@ -103,20 +99,20 @@ uint32_t CSettlerStatisticInfo::Command(void *source, uint32_t flag)
         DwordAtStat(entry, 4) = value;
     }
 
-    DwordAtStat(r, 0x0C) = CallThisWithOne(0x004A1620u, kStatisticHelper, player);
-    DwordAtStat(r, 0x10) = CallThisWithOne(0x004A1600u, kStatisticHelper, player);
+    DwordAtStat(r, 0x0C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Value(kStatisticHelper, static_cast<int>(player)));
+    DwordAtStat(r, 0x10) = static_cast<uint32_t>(S4R_CEcoSectorManager_Base(kStatisticHelper, static_cast<int>(player)));
     DwordAtStat(r, 0x14) = DwordAtStat(r, 0x0C) - DwordAtStat(r, 0x10);
     const uint32_t table = ReadGameDword(uintptr_t(0x0072CDDCu) + 4u * playerIndex);
-    DwordAtStat(r, 0x1C) = CallThisWithOne(0x0049FF70u, kStatisticHelper, player);
+    DwordAtStat(r, 0x1C) = static_cast<uint32_t>(S4R_CEcoSectorManager_Count(kStatisticHelper, static_cast<int>(player)));
     DwordAtStat(r, 0x18) = table - DwordAtStat(r, 0x1C);
     if (flagByte != 0) {
         uint32_t ownerValue = 0;
         if (owner != nullptr) {
-            ownerValue = CallThisWithOne(0x0049A900u, owner, 1u);
+            ownerValue = static_cast<uint32_t>(S4R_CEcoSector_Word24(reinterpret_cast<game::ecosector::CEcoSector *>(owner), 1));
         }
         uint32_t removed = 0;
         if (index > 0) {
-            removed = CallThisWithOne(0x0049FFA0u, kStatisticHelper, static_cast<uint32_t>(index));
+            removed = static_cast<uint32_t>(S4R_CEcoSectorManager_CountTakenIn(kStatisticHelper, index));
         }
         DwordAtStat(r, 0x24) = removed;
         DwordAtStat(r, 0x20) = ownerValue - removed;

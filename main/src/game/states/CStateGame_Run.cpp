@@ -44,6 +44,7 @@
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/CStateMainMenu.hpp"
 #include "game/states/CStateVideo.hpp"
+#include "game/GuiTooltips.hpp"
 
 using ::game::CEndStatistic;
 using engine::CEvn_Event;
@@ -81,7 +82,6 @@ using msvc6::MsvcString;
 #define STATE_0x4C06A0          (&::game::states::addons::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
 #define STATE_0x4DD7F0          (&::game::states::menus::CStateVictoryScreen::Create) /* 0x4DD7F0: param = campaign 1..3, after its third mission */
 
-#define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
 
 static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? engine::IGuiEngine::EmptyText() : resources::CTextManager::Current()->GetText(param)); }
@@ -141,7 +141,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
             if (CStateGame::ExtrasEconomyGame())
                 SendLogic(CMD_EXTRAS_GOALS);
             else if (CGuiEventHandler::Current())
-                OpenPopup(DLG_GOALS, GoalsDialogProc);
+                OpenPopup(DLG_GOALS, S4R_DialogProc_554720);
             break;
         case 0x3A2: /* "Quit" */
             S4R_GuiSound(2);

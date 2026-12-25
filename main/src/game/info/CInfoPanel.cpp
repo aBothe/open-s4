@@ -11,6 +11,7 @@
 #include "resources/CTextManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
+#include "game/GuiKindImages.hpp"
 
 namespace game::info {
 
@@ -128,8 +129,8 @@ void CInfoPanel::RefreshCountRows()
         wsprintfA(buf, "%u", static_cast<uint32_t>(valueB));
         engine::IGuiEngine::Current()->SetText(0x4D, ctrlB, buf);
 
-        /* 0x572190 (cdecl, one argument: the stat index; ret 0) gives the image id; it is not rebuilt, called at its address */
-        const int32_t image = reinterpret_cast<int32_t (CC_CDECL *)(int32_t)>(static_cast<uintptr_t>(0x00572190u))(index);
+        /* the image id of the stat index: GuiKindImages::MaterialImage (0x572190, cdecl, one argument) */
+        const int32_t image = S4R_GuiKindImages_MaterialImage(index);
         engine::IGuiEngine::Current()->SetImages(0x4D, imageCtrl, image, 0);
         engine::IGuiEngine::Current()->SetTooltipID(0x4D, imageCtrl, TooltipTextId(index, 0), TooltipTextId(index, 1));
     }

@@ -10,14 +10,15 @@
 #include "s4.h"
 #include "engine/WinApi.hpp"
 #include "util/ProfileTimer.hpp"
+#include "util/PerfTimer.hpp"
 
 namespace util {
 
 /* 0x59AE90 (thiscall; plain ret): the original's InitCounters, which zeroes the first two QWORDs and returns this */
 ProfileTimer *ProfileTimer::Init()
 {
-    using InitFn = ProfileTimer *(CC_THISCALL *)(ProfileTimer *);
-    return reinterpret_cast<InitFn>(static_cast<uintptr_t>(0x0059AE90u))(this);
+    /* the same memory as PerfTimer's InitCounters sees it (the first two QWORDs), passed as the original does */
+    return reinterpret_cast<ProfileTimer *>(S4R_PerfTimer_InitCounters(reinterpret_cast<util::PerfTimer *>(this)));
 }
 
 /* 0x59AEF0 (thiscall; plain ret): the tick count first, then the counter (QueryPerformanceCounter writes start in place) */

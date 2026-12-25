@@ -9,25 +9,25 @@
 
 #include "io/xml/EntityDeclaration.hpp"
 #include "io/TextLineReader.hpp"
+#include "io/xml/EntityValue.hpp"
+#include "io/xml/NDataDeclaration.hpp"
 
 namespace io {
 namespace xml {
 
 namespace {
 
-/* 0x58C7B0 (thiscall, one argument: the reader; ret 4; bool in al): not rebuilt yet; it passes the owner on to 0x58B6F0 */
+/* 0x58C7B0 (thiscall, one argument: the reader; ret 4; bool in al): the rebuilt EntityValue::Read */
 bool ReadEntityValue(void *owner, TextLineReader *reader)
 {
-    using EntityValueFn = bool (CC_THISCALL *)(void *, TextLineReader *);
-    return reinterpret_cast<EntityValueFn>(0x0058C7B0u)(owner, reader);
+    return S4R_EntityValue_Read(owner, reader);
 }
 
-/* 0x58C6B0 (ret 4; one argument: the reader, the owner in ecx is passed on as the original does): not rebuilt yet.
+/* 0x58C6B0 (ret 4; one argument: the reader, the owner in ecx is passed on as the original does): the rebuilt NDataDeclaration::ReadNDataDecl.
  * Its result is not used by ReadEntityDef. */
 void ReadNDataDecl(void *owner, TextLineReader *reader)
 {
-    using NDataDeclFn = void (CC_THISCALL *)(void *, TextLineReader *);
-    reinterpret_cast<NDataDeclFn>(0x0058C6B0u)(owner, reader);
+    S4R_NDataDeclaration_ReadNDataDecl(owner, reader);
 }
 
 } // namespace

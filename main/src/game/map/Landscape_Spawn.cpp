@@ -5,10 +5,10 @@
  * @details
  *   Each helper reads the cell tables first (CellFlags, LevelBytes, ObjectStore) and the object of the cell's id, then takes
  *   the id (CObjectList::AllocId), then a block from the class's pool, and constructs the object from the source object (the
- *   constructors: CTree::Construct and CPlant::Construct are rebuilt, the stone constructor 0x412760 is called by its address).
+ *   constructors: CTree::Construct and CPlant::Construct are rebuilt, the stone constructor is CStone::Construct).
  *   The block is released by the pool's release (0x412EE0, 0x412960 or 0x411DE0) when the constructor throws: the unwind action
  *   of the original's frame, as msvc6::UnwindGuard. The allocators 0x412E70, 0x4128F0 and 0x411D70 are the pool allocations of
- *   CTree, CStone and CPlant, called by their addresses (still original).
+ *   CTree, CStone and CPlant, the pool allocation CDecoObjects::AllocBlock.
  *   Boundary: AllocId (rebuilt), the constructors and the pool functions above. The EH frames are the original's, with the
  *   scope tables 0x60F098 to 0x60F180 (one unwind action each).
  */
@@ -18,6 +18,9 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/CTree.hpp"
+#include "game/objects/CStone.hpp"
+#include "game/objects/CPlant.hpp"
+#include "game/simulation/CDecoObjects.hpp"
 #include "game/objects/CPlant.hpp"
 
 namespace game::map {
@@ -26,16 +29,7 @@ namespace {
 
 using BlockAllocator = void *(CC_CDECL *)(int);
 using BlockRelease   = void(CC_CDECL *)(void *);
-/* CStone's constructor 0x412760 (thiscall, four stack arguments: the source, the id, x, y; ret 0x10). Not rebuilt. */
-using StoneConstructor = void *(CC_THISCALL *)(void *, const game::simulation::CDecoObject *, int, int, int);
 
-const auto kAllocTree      = reinterpret_cast<BlockAllocator>(0x00412E70); /* still original: the allocation pool of CTree */
-const auto kReleaseTree    = reinterpret_cast<BlockRelease>(0x00412EE0);   /* still original: the release of a CTree block (unwind) */
-const auto kAllocStone     = reinterpret_cast<BlockAllocator>(0x004128F0); /* still original: the allocation pool of CStone */
-const auto kReleaseStone   = reinterpret_cast<BlockRelease>(0x00412960);   /* still original: the release of a CStone block (unwind) */
-const auto kConstructStone = reinterpret_cast<StoneConstructor>(0x00412760); /* still original: CStone::Construct */
-const auto kAllocPlant     = reinterpret_cast<BlockAllocator>(0x00411D70); /* still original: the allocation pool of CPlant */
-const auto kReleasePlant   = reinterpret_cast<BlockRelease>(0x00411DE0);   /* still original: the release of a CPlant block (unwind) */
 
 constexpr int kTreeSize  = 0x50; /* CTree */
 constexpr int kStoneSize = 0x48; /* CStone */
@@ -78,7 +72,7 @@ const game::simulation::CDecoObject *PlantSourceAt(int32_t cell, IsType isType)
 
 int32_t GrowPlant(int32_t x, int32_t y, const game::simulation::CDecoObject *source)
 {
-    return SpawnObject(kAllocPlant, kReleasePlant, kPlantSize, [&](void *block, int32_t id) {
+    return SpawnObject(&S4R_CDecoObjects_AllocBlock, &S4R_CDecoObjects_FreeBlock, kPlantSize, [&](void *block, int32_t id) {
         S4R_CPlant_Construct(static_cast<game::simulation::CPlant *>(block), source, id, x, y);
     });
 }
@@ -101,7 +95,7 @@ int32_t Landscape::GrowTree(int32_t x, int32_t y)
     const auto *const source = static_cast<const game::simulation::CDecoObject *>(game::simulation::CObjectList::Instance()[objectId]);
     if (static_cast<uint8_t>(source->buildOver) == 0)
         return 0;
-    return SpawnObject(kAllocTree, kReleaseTree, kTreeSize, [&](void *block, int32_t id) {
+    return SpawnObject(&S4R_CDecoObjects_AllocBlock, &S4R_CDecoObjects_FreeBlock, kTreeSize, [&](void *block, int32_t id) {
         S4R_CTree_Construct(static_cast<game::simulation::CTree *>(block), source, id, x, y);
     });
 }
@@ -120,8 +114,8 @@ int32_t Landscape::GrowStone(int32_t x, int32_t y)
     const auto *const source = static_cast<const game::simulation::CDecoObject *>(game::simulation::CObjectList::Instance()[objectId]);
     if (source == nullptr || static_cast<uint8_t>(source->buildOver) == 0)
         return 0;
-    return SpawnObject(kAllocStone, kReleaseStone, kStoneSize, [&](void *block, int32_t id) {
-        kConstructStone(block, source, id, x, y);
+    return SpawnObject(&S4R_CDecoObjects_AllocBlock, &S4R_CDecoObjects_FreeBlock, kStoneSize, [&](void *block, int32_t id) {
+        S4R_CStone_Construct(static_cast<game::simulation::CStone *>(block), source, id, x, y);
     });
 }
 

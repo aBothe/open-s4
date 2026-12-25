@@ -16,6 +16,7 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/objects/CBuilding.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "io/stream/CMemStream.hpp"
 
@@ -340,7 +341,7 @@ void CFutureEvents::Record::CallVehicleFlagged469EA0()
         return;
     if ((static_cast<uint32_t>(obj->flags) & 0x2000000u) == 0)
         return;
-    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00469EA0u)(obj, arg4, arg5);
+    S4R_CVehicle_FlaggedEvent(static_cast<game::simulation::CVehicle *>(obj), arg4, arg5);
 }
 
 /* 0x4A53D0 (expiry handler of kind 7): CAnimalManager::Instance().CountQuota4(a1, a2, a3, a4) with a1 = the low word of arg4, a2 = its

@@ -43,8 +43,6 @@ static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
 }
 
 namespace {
-/* not rebuilt: CGameType's constructor (0x583830) */
-using GameTypeCtorFn = void (CC_THISCALL *)(::game::CGameType *);
 /* CFogging's vtable slot 10 (0x51A3A0), one argument; its meaning is not decoded */
 /* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
 static void CallFogStoreHeapBlock28Key(::game::map::CFogging *fog, uint32_t seed)
@@ -71,7 +69,7 @@ CStateGame *CStateGame::Construct(int)
     *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C); /* the base class */
     msvc6::UnwindGuard baseGuard([this] { *reinterpret_cast<const void **>(this) = reinterpret_cast<const void *>(0x005D816C); });
     ::game::CGameType *const clock = static_cast<::game::CGameType *>(Session20());
-    reinterpret_cast<GameTypeCtorFn>(0x00583830)(clock);
+    S4R_CGameType_Construct(clock);
     msvc6::UnwindGuard clockGuard([clock] { clock->Destruct(); });
     /* 8 records of 0x1C bytes, each starting with an empty string (element constructor 0x4C52E0) */
     for (int i = 0; i < 8; i++) {

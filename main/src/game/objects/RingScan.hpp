@@ -7,6 +7,17 @@
 #include "game/map/Landscape.hpp"
 
 namespace game {
+namespace roles {
+class CWarriorBehavior;
+}
+namespace simulation {
+class ObjectBase;
+}
+}
+
+bool CC_THISCALL S4R_CWarriorBehavior_Accepts(game::roles::CWarriorBehavior *self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *entry);
+
+namespace game {
 namespace simulation {
 
 /* The body shared by CCatapult::ScanRingCells (0x4642F0) and CWarShip::ScanRingCells (0x46D570), which differ only in where their
@@ -30,7 +41,7 @@ uint8_t ScanRingForTarget(void *self, Mixin &mixin, uint32_t x, int32_t y)
             const uint32_t cell = grid[index];
             if (cell != 0) {
                 void *entry = game::simulation::CObjectList::Instance()[cell];
-                if (((uint8_t(CC_THISCALL *)(void *, void *, void *))0x0047D3B0u)(&mixin, self, entry) != 0) {
+                if (S4R_CWarriorBehavior_Accepts(reinterpret_cast<game::roles::CWarriorBehavior *>(&mixin), static_cast<game::simulation::ObjectBase *>(self), static_cast<game::simulation::ObjectBase *>(entry))) {
                     ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(&mixin, 0))(&mixin, self, cell, 0x00700000u);
                     return 1;
                 }

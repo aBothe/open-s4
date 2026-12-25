@@ -63,8 +63,7 @@ void CAITaskForceGroup::AddTaskForce(CAITaskForce *tf) {
 
 /* 0x514CD0 (one argument, ret 4): the factory 0x515060 is cdecl with (the group's arg, the type); the new task force is added */
 CAITaskForce *CAITaskForceGroup::CreateTaskForce(uint32_t type) {
-    using FactoryFn = CAITaskForce *(CC_CDECL *)(uint32_t, uint32_t);
-    CAITaskForce *tf = reinterpret_cast<FactoryFn>(0x00515060u)(arg, type);
+    CAITaskForce *tf = reinterpret_cast<CAITaskForce *>(S4R_CAITaskForce_CreateForPlayer515060(arg, type));
     if (tf)
         AddTaskForce(tf);
     return tf;

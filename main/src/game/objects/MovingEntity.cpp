@@ -8,6 +8,8 @@
 /*
  * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
  */
+#include "game/movement/CWalking.hpp"
+#include "game/objects/IAnimatedEntity.hpp"
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityConstants.hpp"
@@ -116,7 +118,6 @@ namespace game::simulation {
 namespace {
 /* 0x525890 (cdecl, one argument: the stream; the caller pops it): the walker object read from the stream. The name is a guess
    (CWalking's loader); the original is called through its address and is not rebuilt. */
-using ReadWalker525890Fn = game::movement::CWalking *(CC_CDECL *)(void *stream);
 }
 
 /* 0x479D70 (thiscall, one argument: the stream; ret 4; returns this): the moving record, the reverse of Write (0x479EC0).
@@ -132,7 +133,7 @@ using ReadWalker525890Fn = game::movement::CWalking *(CC_CDECL *)(void *stream);
 game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
 {
     /* the base record: IAnimatedEntity::LoadBase, through its original address (its hook runs the rebuilt code) */
-    ((void (CC_THISCALL *)(void *, void *))0x004709C0u)(this, stream);
+    S4R_IAnimatedEntity_LoadBase(reinterpret_cast<game::simulation::IAnimatedEntity *>(this), stream);
 
     *reinterpret_cast<void **>(this) = MOVING_ENTITY_VTBL;
     taskList = nullptr;
@@ -162,7 +163,7 @@ game::simulation::MovingEntity *MovingEntity::Read(msvc6::IStream *stream)
     bool hasWalker = false;
     in >> &hasWalker;
     if (hasWalker) {
-        game::movement::CWalking *const read = reinterpret_cast<ReadWalker525890Fn>(static_cast<uintptr_t>(0x00525890u))(stream);
+        game::movement::CWalking *const read = S4R_CWalking_ReadFromStream(stream);
         /* auto_ptr operator= of (owns = read != 0, read) into byte50 and walker */
         const uint8_t owns = read != nullptr ? 1 : 0;
         if (walker == read) {

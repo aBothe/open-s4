@@ -17,6 +17,7 @@
 #include "game/net/CGameHostRecordTest.hpp"
 #include "UnwindGuard.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "game/savegame/SaveFileAddOnsCheck.hpp"
 
 namespace {
 
@@ -27,8 +28,6 @@ const uint32_t kProbeResultOffset = 0x840;     /* int in the probe after 0x4E675
 const uint32_t kProbeSize = 0x858;
 const uintptr_t kProbeVtable = 0x005D91B0;
 const uintptr_t kProbeVtableOffset = 0;        /* the vptr is the probe's first dword (listing: [esp+0x2C]) */
-
-typedef bool (CC_CDECL *ProbeFillFn)(const char *title, void *probe); /* 0x4E6750 */
 
 } // namespace
 
@@ -56,7 +55,7 @@ extern "C" bool CC_THISCALL S4R_CGameHost_RecordTest(void *self, const uint8_t *
     uint8_t probe[kProbeSize];
     *reinterpret_cast<uintptr_t *>(probe + kProbeVtableOffset) = kProbeVtable;
 
-    const bool filled = reinterpret_cast<ProbeFillFn>(0x004E6750)(title.CStr(), probe);
+    const bool filled = S4R_CheckSaveFileAddOns(title.CStr(), probe);
     if (!filled)
         return false;
 

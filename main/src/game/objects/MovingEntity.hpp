@@ -145,4 +145,7 @@ uint32_t CC_THISCALL S4R_MovingEntity_GoalValue(game::simulation::MovingEntity *
    The SEH frame of the original is not reproduced. */
 void CC_THISCALL S4R_MovingEntity_HandleEvent46E230(void *self, void *event);
 
+/* 0x47A030 (thiscall, no arguments; ret 0): sets the byte at +0x45 to 0xFF (see CAnimal.hpp) */
+void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self);
+
 #endif

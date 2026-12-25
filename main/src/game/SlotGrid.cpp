@@ -5,12 +5,10 @@
 
 #include "s4.h"
 #include "game/SlotGrid.hpp"
+#include "game/net/CMessageStack.hpp"
 #include "UnwindGuard.hpp"
 
 namespace game {
-
-/* the constructor of one row block, thiscall on the block, no stack arguments, ret 0; eax result: the block */
-typedef void *(CC_THISCALL *ItemConstructFn)(void *block);
 
 /* 0x57DEC0 (thiscall on the grid, no stack arguments, ret 0; al = 1). Original listing:
  *   for (row = 0; row < rowCount; ++row) {
@@ -30,7 +28,7 @@ bool SlotGrid::AppendColumn()
         if (block != nullptr) {
             /* the unwind action of the original: the constructor threw, so the block is freed again */
             msvc6::UnwindGuard onThrow([&] { game_delete(block); });
-            cell = reinterpret_cast<ItemConstructFn>(0x0057D4B0)(block);
+            cell = S4R_CMessageStack_Construct(static_cast<game::net::CMessageStack *>(block));
             onThrow.Dismiss();
         }
         slots[filledColumns + 8u * static_cast<uint32_t>(row)] = cell;

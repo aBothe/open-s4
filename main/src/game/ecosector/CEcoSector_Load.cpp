@@ -23,14 +23,10 @@ namespace game::ecosector {
 namespace {
 
 /* original callees: STL instances and the sub-object that is not rebuilt */
-using SupplyPriorityLoadFn    = void *(CC_THISCALL *)(void *self, msvc6::IStream *stream);
-using SupplyPriorityDestroyFn = void(CC_THISCALL *)(void *self);
 using QueuePushFn             = void(CC_THISCALL *)(msvc6::DequeRecord<uint16_t> *self, const uint32_t *value);
 using InsertVectorFn          = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const msvc6::Vector<uint16_t> *value);
 using InsertByteFn            = void *(CC_THISCALL *)(EcoVector *self, uint32_t pos, const uint8_t *value);
 
-const auto kLoadSupplyPriority    = reinterpret_cast<SupplyPriorityLoadFn>(0x004882D0);    /* ret 4 */
-const auto kDestroySupplyPriority = reinterpret_cast<SupplyPriorityDestroyFn>(0x00497DA0); /* ret 0 */
 const auto kQueuePush             = reinterpret_cast<QueuePushFn>(0x00479240);             /* ret 4 */
 const auto kInsertVector          = reinterpret_cast<InsertVectorFn>(0x0049E570);          /* ret 8 */
 const auto kInsertByte            = reinterpret_cast<InsertByteFn>(0x0049E2F0);            /* ret 8 */
@@ -79,8 +75,8 @@ CEcoSector *CEcoSector::ConstructForLoad(msvc6::IStream &stream)
         ReleaseV198Entries(v198);
         v188.DestroyQueueRecords();
     });
-    kLoadSupplyPriority(&supplyPriority, &stream);
-    msvc6::UnwindGuard supplyGuard([this] { kDestroySupplyPriority(&supplyPriority); });
+    S4R_CBuildingSupplyPriority_ConstructForLoad(&supplyPriority, &stream);
+    msvc6::UnwindGuard supplyGuard([this] { S4R_CBuildingSupplyPriority_DestroyTable(&supplyPriority); });
     S4R_CGoodTransportPriority_Read(&transportPriority, &stream);
     InitVector(v364, allocByte);
     InitVector(v374, allocByte);

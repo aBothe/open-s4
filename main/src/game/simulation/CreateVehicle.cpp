@@ -21,6 +21,7 @@
  *   The guard of a leaf is dismissed once its constructor has returned: the original leaves its state set and returns, so
  *   nothing is released after a normal return.
  */
+#include "game/simulation/CObjectList.hpp"
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "BBSupportImports.h"
@@ -36,7 +37,6 @@ using CtorFn = void *(CC_THISCALL *)(void *self, uint32_t a1, uint32_t a2, uint3
                                      uint32_t a5, uint32_t a6);
 
 /* the object list's id allocator (0x475F50, cdecl, no arguments; the id or -1) */
-using AllocIdFn = int(CC_CDECL *)();
 
 /* the owners' records: 0x30 bytes each from 0x7D19B4; the first word of a record is the sub kind of kinds 1 and 4 */
 constexpr uint32_t kPlayerTable = 0x007D19B4u;
@@ -148,7 +148,7 @@ uint32_t CreateVehicle(uint32_t pairA, uint32_t pairB, uint32_t owner, uint32_t 
     const uint32_t kind = (kindArg == kNoKind) ? kDefaultKind : kindArg;
     const uint32_t sub = *reinterpret_cast<const uint32_t *>(kPlayerTable + owner * kPlayerRecordSize);
 
-    const uint32_t id = static_cast<uint32_t>(reinterpret_cast<AllocIdFn>(0x00475F50u)());
+    const uint32_t id = static_cast<uint32_t>(S4R_CObjectList_AllocId());
     const Args args{pairA, pairB, owner, id, productKind, weightFlag};
 
     Leaf leaf{};

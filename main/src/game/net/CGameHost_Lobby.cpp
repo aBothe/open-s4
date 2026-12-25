@@ -52,7 +52,7 @@ bool game::net::CGameHost::OnPlayerCountRecord(const void *message)
         const uint16_t length = static_cast<uint16_t>(ReceivedPayloadLength());
         __builtin_memcpy(record, message, length);
         if (record[0] == 1) {
-            ((void(CC_THISCALL *)(void *, const uint8_t *))0x00578F90)(this, record);
+            S4R_CGameHost_ApplyLobbyRecord(this, reinterpret_cast<const game::net::SLobbyRecord *>(record));
             game::CGameSettings *const settings = game::CGameSettings::Current();
             settings->m_254 = record[1];
             settings->m_sessionPlayerCount = record[2];

@@ -10,6 +10,7 @@
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
+#include "util/SUShortVector.hpp"
 #include "UnwindGuard.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -469,7 +470,7 @@ void CEcoSectorManager::DestructBody()
    last element first; 0x41E3C0 (thiscall, no arguments) frees the vector's block through operator delete (0x5AFEF6) and zeroes it */
 void CEcoSectorManager::DestroyIds()
 {
-    msvc6::EhVectorDestructorIterator(ids, sizeof(SUShortVector), 9, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x0041E3C0u));
+    msvc6::EhVectorDestructorIterator(ids, sizeof(SUShortVector), 9, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_SUShortVector_Free));
 }
 
 /* 0x49FFA0 (ret 4): the settlers of the sector's owner (ids[owner]) that stand in the sector `sector`: each id's

@@ -28,13 +28,6 @@
 #include "UnwindGuard.hpp"
 #include "game/persistence/EntityLoad.hpp"
 
-namespace {
-
-using WarShipStreamConstructor = void (CC_THISCALL *)(void *, void *);
-const auto kWarShipStreamConstructor = reinterpret_cast<WarShipStreamConstructor>(0x0046CF80); /* CWarShip from a stream (not rebuilt) */
-
-}
-
 /* 0x46CE80 (thiscall, seven stack arguments; ret 0x1C; returns this): Construct, see CWarShip.hpp */
 game::simulation::CWarShip *game::simulation::CWarShip::Construct(int32_t x, int32_t y, uint32_t player, uint32_t id, uint32_t type,
                                                                    int32_t heading, uint32_t finished)
@@ -403,7 +396,7 @@ void CC_THISCALL S4R_CWarShip_DtorBody(game::simulation::CWarShip *self)
    its unwind action is DtorBody on this (0x46CF60). */
 game::simulation::CWarShip *game::simulation::CWarShip::LoadKindRecord(msvc6::IStream &stream, uintptr_t kindVtable, uintptr_t mixinVtable)
 {
-    kWarShipStreamConstructor(this, &stream);
+    S4R_CWarShip_ConstructForLoad(this, &stream);
     msvc6::UnwindGuard onThrow([this] { DtorBody(); });
     *reinterpret_cast<uintptr_t *>(this) = kindVtable;
     mixin.vtbl = reinterpret_cast<void *>(mixinVtable);

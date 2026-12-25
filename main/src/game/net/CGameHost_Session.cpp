@@ -16,10 +16,11 @@
 #include "game/net/CMessageStacks.hpp"
 #include "game/net/CSimpleNet.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CGameSettings_PlayerName.hpp"
+#include "game/net/CGameHost_Receive.hpp"
 
 /* 0x575100 (thiscall, no arguments; plain ret): the receive step of the poll, which pops the engine's messages and handles
  * each one (S4R_CGameHost_ReceiveMessages, CGameHost_Receive.cpp) */
-#define ReceiveMessagesStep ((void (CC_THISCALL *)(void *))0x00575100)
 /* 0x57EA30 (thiscall on the block, no arguments; returns the block; not rebuilt): the network engine's constructor */
 #define NetEngineConstruct ((void *(CC_THISCALL *)(void *))0x0057EA30)
 #include "game/CPlayerManager.hpp"
@@ -237,7 +238,7 @@ bool CGameHost::Poll()
         return true;
     if (!isHost && !b09)
         return true;
-    ReceiveMessagesStep(this);
+    S4R_CGameHost_ReceiveMessages(this);
     if (!static_cast<game::net::CSimpleNet *>(engine)->CallPollNodes()) {
         MsvcString text;
         MsvcString *const r = static_cast<game::net::CSimpleNet *>(engine)->CallCopyBufferTo(&text);
@@ -595,11 +596,10 @@ void CGameHost::WaitForPlayers(uint32_t mask)
                 continue;
             S4R_Trace(reinterpret_cast<const char *>(0x00664158), i);
             waitStamp = now;
-            typedef MsvcWString *(CC_THISCALL * PlayerNameFn)(void *, MsvcWString *, int);
             MsvcWString        first, second;
-            const MsvcWString *a  = ((PlayerNameFn)0x004F00C0)(game::CGameSettings::Current(), &first, static_cast<int>(i));
+            const MsvcWString *a  = S4R_CGameSettings_PlayerName(game::CGameSettings::Current(), &first, static_cast<int>(i));
             const wchar_t     *wa = a->ptr ? a->ptr : msvcp_wstring_nullstr;
-            const MsvcWString *b  = ((PlayerNameFn)0x004F00C0)(game::CGameSettings::Current(), &second, static_cast<int>(i));
+            const MsvcWString *b  = S4R_CGameSettings_PlayerName(game::CGameSettings::Current(), &second, static_cast<int>(i));
             const wchar_t     *wb = b->ptr ? b->ptr : msvcp_wstring_nullstr;
             /* the original's buffer is 0x24 bytes and unchecked; the byte before it takes the 0 when wcstombs gives -1 */
             struct {

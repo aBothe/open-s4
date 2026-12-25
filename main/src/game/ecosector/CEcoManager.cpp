@@ -1788,14 +1788,14 @@ CEcoManager *CEcoManager::ConstructSector(uint32_t sectorId, void *parent, void 
 
     *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
     msvc6::EhVectorConstructorIterator(base + kFirstArrayOffset, kSubArrayC_Size, kPlayerCount,
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BD0u),
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_Reset),
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoBlockQueue_DtorBody));
     msvc6::EhVectorConstructorIterator(base + kSecondArrayOffset, 0x10, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7680u),
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0u));
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoListItemList_ReleaseStorage));
     msvc6::EhVectorConstructorIterator(base + kThirdArrayOffset, 0x10, kPlayerCount,
                                        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76A0u),
-                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FBFC0u));
+                                       reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
     *reinterpret_cast<void **>(base + kItemsOffset) = items;
     *reinterpret_cast<void **>(base + kParentOffset) = parent;
     *reinterpret_cast<uint32_t *>(base) = kVtable;

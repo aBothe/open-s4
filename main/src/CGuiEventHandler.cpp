@@ -19,6 +19,7 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/GuiTooltips.hpp"
+#include "game/GuiRefreshMenuMessage.hpp"
 #include "game/states/GuiDialogMessageProcs.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameClock.hpp"
@@ -478,7 +479,7 @@ void CGuiEventHandler::Redraw(uint8_t flag)
         CloseIfOpen(dialog34);
     } else {
         if (dialog30 == -1) {
-            Gui().OpenDialog(1, Proc(0x0055F170));
+            Gui().OpenDialog(1, S4R_DialogProc_55F170);
             dialog30 = 1;
             SendLogic(0x1E2, 1);
             reportPanel = 1;
@@ -524,7 +525,7 @@ void CC_THISCALL S4R_CGuiEventHandler_Redraw(CGuiEventHandler *self, uint8_t fla
 
 typedef uint8_t (CC_THISCALL *MessageQuery)(CGuiEventHandler *, const engine::CEvn_Event *);
 uint8_t CGuiEventHandler::Call561B70(const engine::CEvn_Event &m) { return ((MessageQuery)0x00561B70)(this, &m); }
-uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return ((MessageQuery)0x00562110)(this, &m); }
+uint8_t CGuiEventHandler::Call562110(const engine::CEvn_Event &m) { return S4R_CGuiEventHandler_HandleMenuMessage(this, &m); }
 /* 0x560C70: the info panel. A null record (lParam) changes nothing. Otherwise the open panel dialog is closed (-1 when none) and
  * the record's key dword +0 picks the dialog to open (keys 0..5; other keys open nothing). The id is stored in panelDialog. */
 void CGuiEventHandler::ReplacePanel(const engine::CEvn_Event &message)
@@ -719,7 +720,7 @@ uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
 {
     if (noticeDialog != -1)
         return 1;
-    Gui().OpenDialog(NOTICE_DIALOG, Proc(0x00554560));
+    Gui().OpenDialog(NOTICE_DIALOG, S4R_DialogProc_554560);
     noticeDialog = NOTICE_DIALOG;
     int32_t rect[4]; /* left, top, right, bottom */
     GetDialogRect(NOTICE_DIALOG, rect);

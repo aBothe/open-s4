@@ -31,6 +31,7 @@
 #include "game/script/SLuaHolder.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/NearbySiteSearch.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/CPlayerManager.hpp"
@@ -75,7 +76,6 @@ typedef void (CC_THISCALL *SenderSlot6Fn)(void *, int, int, int, int, int, int);
 typedef void (CC_THISCALL *SenderSlot8Fn)(void *, int, int, int, int, int, int);
 typedef void (CC_THISCALL *ObjectSlot8Fn)(void *, int);
 typedef void (CC_THISCALL *ObjectSlot13Fn)(void *, int);
-typedef int (CC_THISCALL *Callee424940Fn)(void *, int, int, int, int, int, int);
 typedef int (CC_THISCALL *Callee43CD00Fn)(void *);
 
 SLuaHolder *CurrentLuaHolder()
@@ -139,10 +139,11 @@ void *PtrAt(const void *obj, uint32_t offset)
     return *reinterpret_cast<void *const *>(static_cast<uintptr_t>(reinterpret_cast<uintptr_t>(obj) + offset));
 }
 
-/* 0x424940 (thiscall on the building lists, six stack arguments; not named yet) */
+/* 0x424940 (thiscall on the building lists, six stack arguments): NearbySiteSearch */
 int Callee424940(int a1, int a2, int a3, int a4, int p5, int p6)
 {
-    return ((Callee424940Fn)0x00424940u)((void *)static_cast<uintptr_t>(BUILDING_LISTS_OBJECT), a1, a2, a3, a4, p5, p6);
+    return S4R_SearchNearbySites_424940(reinterpret_cast<game::buildings::CBuildingLists *>(static_cast<uintptr_t>(BUILDING_LISTS_OBJECT)),
+                                        a1, a2, a3, a4, p5, p6);
 }
 
 /* 0x43CD00 (thiscall on the data pointer of an object; not named yet) */

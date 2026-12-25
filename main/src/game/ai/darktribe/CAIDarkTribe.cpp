@@ -59,9 +59,6 @@
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 
-/* 0x4FEAD0 (thiscall on the cell vector, no arguments; ret 0; not rebuilt): constructs the vector of the cells */
-#define CellVectorConstruct ((void(CC_THISCALL *)(void *))0x004FEAD0u)
-
 using game::ai::darktribe::CAIDarkTribe;
 
 namespace {
@@ -1521,7 +1518,7 @@ CAIDarkTribe *CAIDarkTribe::Construct(uint32_t playerArg)
     search.Construct(&searchAlloc);
     uint8_t listAlloc = 0;
     list.Construct(&listAlloc);
-    CellVectorConstruct(&cells);
+    S4R_CAIDarkTribe_CellsConstruct_4FEAD0(&cells);
 
     for (size_t i = offsetof(CAIDarkTribe, player); i < offsetof(CAIDarkTribe, cellWords); ++i)
         reinterpret_cast<uint8_t *>(this)[i] = 0;

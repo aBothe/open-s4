@@ -11,6 +11,7 @@
 
 #include "io/xml/XmlDeclaration.hpp"
 #include "io/xml/TextSpanState.hpp"
+#include "io/xml/KeywordAssign.hpp"
 #include "io/TextLineReader.hpp"
 
 namespace io {
@@ -21,8 +22,7 @@ namespace {
 /* 0x58AD30 (thiscall, one argument: the keyword; ret 4; bool in al): not rebuilt yet */
 bool KeywordEquals(TextLineReader *reader, const char *keyword)
 {
-    using KeywordFn = bool (CC_THISCALL *)(TextLineReader *, const char *);
-    return reinterpret_cast<KeywordFn>(0x0058AD30u)(reader, keyword);
+    return S4R_KeywordAssign_ReadKeywordAssign(reader, keyword);
 }
 
 /* 0x58DFF0 (thiscall, the span state in ecx, two arguments: the output string, the trim count; ret 8): not rebuilt yet.

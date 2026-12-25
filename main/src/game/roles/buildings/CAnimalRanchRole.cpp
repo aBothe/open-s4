@@ -4,6 +4,7 @@
    Not rebuilt (original code): the slots shared with CWorkUpBuildingRole (0x444500 slot 5, 0x41CF20 slot 10,
    0x4449D0 slot 11, 0x444730 slot 13, 0x4446A0 slot 14, 0x444340 slot 17, 0x444970 slot 18, 0x444790 slot 22,
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
+#include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -267,8 +268,7 @@ CC_THISCALL int S4R_CAnimalRanchRole_Kind(game::roles::buildings::CAnimalRanchRo
    original reads as a short and keeps the low byte of. */
 game::roles::buildings::CAnimalRanchRole *game::roles::buildings::CAnimalRanchRole::ConstructForLoad(msvc6::IStream &stream)
 {
-    using WorkUpStreamConstructor = void(CC_THISCALL *)(void *, void *);
-    reinterpret_cast<WorkUpStreamConstructor>(0x00443DF0)(this, &stream);
+    S4R_CWorkUpBuildingRole_ConstructForLoad(reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this), &stream);
     msvc6::UnwindGuard onThrow([this] { reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->DestroyBody(); });
     *reinterpret_cast<uintptr_t *>(this) = 0x005C41C0u;
 

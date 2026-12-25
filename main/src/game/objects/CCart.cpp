@@ -625,7 +625,6 @@ void CCart::ApplyDirection(uint32_t flags)
 {
     using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
     using BoolArgFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
-    using VoidNoArgFn = void(CC_THISCALL *)(void *);
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
     uint32_t bits = flags;
@@ -646,10 +645,10 @@ void CCart::ApplyDirection(uint32_t flags)
         if (ok) {
             reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, newPos);
             if (static_cast<int32_t>(kind) != static_cast<int8_t>(heading)) {
-                reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x0046A0E0u))(this, kind);
+                S4R_CVehicle_TurnToHeading(reinterpret_cast<game::simulation::CVehicle *>(this), static_cast<int>(kind));
             }
             pos = static_cast<game::map::MapPosition>(newPos);
-            reinterpret_cast<VoidNoArgFn>(static_cast<uintptr_t>(0x0047A030u))(this);
+            S4R_MovingEntity_ClearByte45(reinterpret_cast<game::simulation::MovingEntity *>(this));
             S4R_CWalking_UpdateRegistration(reinterpret_cast<game::movement::CWalking *>(this), static_cast<int>(oldPos)); /* 0x526060 */
         } else {
             reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, oldPos);

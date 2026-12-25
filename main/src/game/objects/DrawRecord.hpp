@@ -8,6 +8,11 @@
 #include "msvc6.h"
 #include "game/objects/ObjectFlags.hpp"
 
+namespace game::simulation {
+class CBuilding;
+}
+void CC_THISCALL S4R_CBuilding_RecordOnScreenValue(game::simulation::CBuilding *self);
+
 namespace game {
 namespace simulation {
 
@@ -42,7 +47,7 @@ struct DrawRecord {
     static void RecordPickIfRequested(void *object)
     {
         if (PickFlagA() != 0 || PickFlagB() != 0)
-            reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00470E50u)(object);
+            S4R_CBuilding_RecordOnScreenValue(static_cast<game::simulation::CBuilding *>(object));
     }
 
     /* visible: the object's flags have Visible and not Hidden */

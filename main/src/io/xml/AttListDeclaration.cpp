@@ -5,6 +5,7 @@
 
 #include "io/xml/AttListDeclaration.hpp"
 #include "io/xml/ReadNameSlot.hpp"
+#include "io/xml/AttDefaultValue.hpp"
 
 namespace io {
 namespace xml {
@@ -12,12 +13,10 @@ namespace xml {
 namespace {
 
 /* 0x58C340 (the attribute default: #REQUIRED, #IMPLIED, #FIXED; thiscall, the owner in ecx, one argument: the reader; ret 4;
- * bool in al): not rebuilt, called by its address */
-using AttDefaultFn = bool(CC_THISCALL *)(void *, TextLineReader *);
-
+ * bool in al): the rebuilt AttDefaultValue::Read */
 bool CallReadAttDefault(void *owner, TextLineReader *reader)
 {
-    return reinterpret_cast<AttDefaultFn>(0x0058C340u)(owner, reader);
+    return S4R_AttDefaultValue_Read(owner, reader);
 }
 
 } // namespace

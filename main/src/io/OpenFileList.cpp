@@ -44,11 +44,6 @@ OpenFileEntry *OpenFileList::FindByFile(MsvcFile *file)
     return nullptr;
 }
 
-/* 0x59EE10 (cdecl, six arguments; ret 0; the caller pops them): the open mode parser (ParseOpenMode below). Called by address. */
-typedef void (CC_CDECL *ParseOpenModeFn)(uint32_t fnIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t *flags);
-/* 0x59F000 (cdecl, seven arguments; ret 0; the caller pops them; eax = the new entry): RecordOpenFile below. Called by address. */
-typedef OpenFileEntry *(CC_CDECL *RecordOpenFileFn)(MsvcFile *file, int32_t modeIndex, int32_t line, const char *srcFile, const char *name, const char *mode, uint32_t flags);
-
 /* 0x59F160 (cdecl, one argument; ret 0): the entry whose name is the argument, or null. The name is compared as a plain
  * string: the first differing byte, or the terminator of both, decides. */
 OpenFileEntry *OpenFileList::FindByName(const char *name)
@@ -255,7 +250,8 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
         io::ReportDebugError("Mode argument to fopen is NULL", srcFile, line);
 
     uint32_t modeFlags = 0;
-    reinterpret_cast<io::ParseOpenModeFn>(0x0059EE10)(0, line, srcFile, name, mode, &modeFlags);
+    /* 0x59EE10: the open mode parser (S4R_io_ParseOpenMode, the ParseOpenMode below) */
+    S4R_io_ParseOpenMode(0, line, srcFile, name, mode, &modeFlags);
 
     if (io::OpenFileEntry *open = io::FindOpenFileByName(name)) {
         io::ReportDebugError("File `%s' is already open in fopen (due to earlier %s on line %d, file `%s')", srcFile, line, name,
@@ -265,7 +261,8 @@ io::MsvcFile *TrackedFopen(const char *name, const char *mode, const char *srcFi
     io::MsvcFile *file = crt_fopen(name, mode);
     if (file == nullptr)
         return nullptr;
-    reinterpret_cast<io::RecordOpenFileFn>(0x0059F000)(file, 0, line, srcFile, name, mode, modeFlags);
+    /* 0x59F000: RecordOpenFile (S4R_io_RecordOpenFile); the new entry is not needed here */
+    S4R_io_RecordOpenFile(file, 0, line, srcFile, name, mode, modeFlags);
     return file;
 }
 

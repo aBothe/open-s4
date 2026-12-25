@@ -5,6 +5,7 @@
 #include "game/simulation/CDecoObjects.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "game/objects/CPlant.hpp"
 
 namespace game::simulation {
 
@@ -14,7 +15,7 @@ namespace {
    ret 0x10): the object that grows out of another one */
 void *AllocGrown(int size)
 {
-    return reinterpret_cast<void *(CC_CDECL *)(int)>(0x00411D70)(size);
+    return S4R_CDecoObjects_AllocBlock(size);
 }
 
 /* virtual slot 9 (thiscall, one argument; ret 4) */
@@ -61,7 +62,7 @@ void CDecoObjects::UpdateCell(int cell, int arg)
             return;
         void *grown = AllocGrown(0x50);
         if (grown != nullptr)
-            reinterpret_cast<void *(CC_THISCALL *)(void *, CDecoObject *, int, int, int)>(0x00411B20)(grown, obj, newId, x, y);
+            S4R_CPlant_Construct(static_cast<CPlant *>(grown), obj, newId, x, y);
         RunSlot9(objects[newId], step);
         return;
     }

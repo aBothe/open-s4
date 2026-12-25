@@ -5,15 +5,14 @@
 #include "UnwindGuard.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CGameSettings_PlayerName.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "game/states/lobby/SLobbyPlayerSlot.hpp"
 
 namespace {
-/* not rebuilt: the player's name (0x4F00C0, thiscall on the settings, the result and the player; ret 8), 0x4CF370 (thiscall,
-   returns al) and the GUI refresh 0x5394C0 (cdecl) */
-using SettingsPlayerNameFn = msvc6::MsvcWString *(CC_THISCALL *)(::game::CGameSettings *, msvc6::MsvcWString *, int);
+/* not rebuilt: 0x4CF370 (thiscall, returns al) and the GUI refresh 0x5394C0 (cdecl) */
 using RefreshGuiFn = void (CC_CDECL *)(void);
 
 constexpr uint32_t kLoopbackAddress = 0x0100007F;
@@ -59,7 +58,7 @@ void CStateLobbyGameSettings::Update(bool refreshGui)
             ++::game::CGameSettings::Current()->m_254;
         {
             msvc6::MsvcWString name;
-            reinterpret_cast<SettingsPlayerNameFn>(0x004F00C0)(::game::CGameSettings::Current(), &name, i);
+            S4R_CGameSettings_PlayerName(::game::CGameSettings::Current(), &name, i);
             msvc6::UnwindGuard freeName([&] { name.ReleaseShared(); });
             slot.name.Assign(name);
         }

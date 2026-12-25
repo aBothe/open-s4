@@ -23,6 +23,7 @@
 #include "game/script/ScriptIntArgument.hpp"
 #include "game/script/ScriptTutorialNatives.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/TutorialFlagsInit.hpp"
 
 namespace game::script {
 
@@ -60,7 +61,7 @@ void ClearArgumentFlags(SLuaHolder *holder, int32_t lowest)
 void CC_CDECL S4R_LuaTutorialResetClear(void)
 {
     SLuaHolder *holder = CurrentLuaHolder();
-    reinterpret_cast<void(CC_CDECL *)(void)>(static_cast<uintptr_t>(0x004BC700u))();
+    S4R_TutorialFlagsInit_4BC700();
     ClearArgumentFlags(holder, 1);
     CTutorial::ResetGuiSize();
 }

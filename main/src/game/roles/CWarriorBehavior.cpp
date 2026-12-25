@@ -270,7 +270,6 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
 {
     using ObjectSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *);
     using EngageSlotFn = uint32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t, uint32_t);
-    using SecondSearchFn = int32_t(CC_THISCALL *)(CWarriorBehavior *, game::simulation::ObjectBase *, uint32_t *);
     using WalkerGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *);
     using WalkerSetGoalFn = uint32_t(CC_THISCALL *)(game::movement::CWalking *, int, uint32_t);
 
@@ -327,7 +326,7 @@ uint32_t game::roles::CWarriorBehavior::Step(game::simulation::ObjectBase *settl
                 uint32_t position = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(settler));
                 int32_t found = rec()->findFar(this, settler, &position);
                 if (found == 0 && rec()->level1C > 1)
-                    found = reinterpret_cast<SecondSearchFn>(static_cast<uintptr_t>(0x0047CE60u))(this, settler, &position);
+                    found = S4R_CWarriorBehavior_FindSecondFarTarget(this, settler, &position);
                 if (found > 0) {
                     stateFlags |= kFarEnemy;
                     enemyId = static_cast<uint16_t>(found);

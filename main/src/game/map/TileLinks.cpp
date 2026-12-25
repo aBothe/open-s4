@@ -27,7 +27,7 @@ namespace {
 /* 0x51EDD0 (cdecl, no arguments, plain ret): does nothing in this build. Still original. */
 void TouchLinks()
 {
-    reinterpret_cast<void(CC_CDECL *)()>(0x0051EDD0u)();
+    S4R_TileLinks_TouchLinks();
 }
 
 /* the first-free mark of the word pool (0x869D38, signed) and the top mark (0x86BDFC, signed) */

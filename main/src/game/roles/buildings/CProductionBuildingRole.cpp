@@ -4,6 +4,7 @@
    0x436690 (slot 3), 0x437120 (slot 22).
    Not rebuilt yet (original code): the stream constructor (around 0x436000) and the factory's inline
    constructor (0x424CE0). */
+#include "game/ecosector/EcoVector.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -336,7 +337,7 @@ namespace {
 /* 0x423B60 (thiscall, the vector, the position, the count, the value; ret 0xC): inserts one byte element */
 void InsertOneByte(void *vec, void *pos, const void *value)
 {
-    reinterpret_cast<void (CC_THISCALL *)(void *, void *, uint32_t, const void *)>(0x00423B60u)(vec, pos, 1, value);
+    S4R_EcoVector_InsertBytes(reinterpret_cast<game::ecosector::EcoVector *>(vec), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pos)), 1, value);
 }
 }
 
