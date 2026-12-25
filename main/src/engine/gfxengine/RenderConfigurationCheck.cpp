@@ -4,7 +4,6 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
-#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
 #include <stdlib.h>
 
 namespace {
@@ -64,9 +63,7 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
     const uint8_t &guiMode = bytes[2];
     const uint8_t &isNT4 = bytes[3];
 
-    /* rebuild difference: the OpenGL backend has no Direct3D, so a request for hardware rendering is a software
-     * request (without this the engine refuses the configuration and the game falls back to 800x600) */
-    if (isNT4 != 0 || (opengl::DirectDrawBackend::Enabled() && !opengl::DirectDrawBackend::HardwareEnabled()))
+    if (isNT4 != 0)
         cfg->Set(engine::GfxConfigFlags::LandscapeHw | engine::GfxConfigFlags::ObjectHw, false);
 
     GFX_TRACE("GFX ENGINE: ---------------------");

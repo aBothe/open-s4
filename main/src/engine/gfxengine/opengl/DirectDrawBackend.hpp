@@ -17,8 +17,6 @@ public:
     typedef uint32_t(CC_STDCALL *CreateExFn)(const void *guid, void **directDraw, const void *iid, void *outer);
 
     static bool Enabled();
-    /* S4REBUILD_GLHW=1: the backend also has Direct3D (hardware rendering over OpenGL); in work */
-    static bool HardwareEnabled();
 
     /* DirectDrawCreate and DirectDrawCreateEx: the rebuild's when enabled, else the functions given or found in ddraw.dll */
     static CreateFn Create(CreateFn system);

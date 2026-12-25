@@ -35,16 +35,6 @@ bool DirectDrawBackend::Enabled()
     return enabled != 0;
 }
 
-bool DirectDrawBackend::HardwareEnabled()
-{
-    static int enabled = -1;
-    if (enabled < 0) {
-        char value[8];
-        enabled = GetEnvironmentVariableA("S4REBUILD_GLHW", value, sizeof value) != 0 && value[0] == '1';
-    }
-    return enabled != 0 && Enabled();
-}
-
 DirectDrawBackend::CreateFn DirectDrawBackend::Create(CreateFn system)
 {
     return Enabled() ? &CreateSoft : system;

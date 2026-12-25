@@ -21,14 +21,13 @@ SoftDirectDraw7::SoftDirectDraw7() { SoftDisplay::Instance().AddDirectDraw(); }
 
 HRESULT WINAPI SoftDirectDraw7::QueryInterface(REFIID iid, LPVOID *out)
 {
-    if (DirectDrawBackend::HardwareEnabled()
-        && memcmp(&iid, constants::kIidDirect3D7, sizeof constants::kIidDirect3D7) == 0) {
+    if (memcmp(&iid, constants::kIidDirect3D7, sizeof constants::kIidDirect3D7) == 0) {
         *out = static_cast<IDirect3D7 *>(new SoftDirect3D7());
         return DD_OK;
     }
     if (memcmp(&iid, constants::kIidDirectDraw7, sizeof constants::kIidDirectDraw7) != 0) {
         *out = NULL;
-        return E_NOINTERFACE; /* without Direct3D the engine renders in software */
+        return E_NOINTERFACE;
     }
     AddRef();
     *out = static_cast<IDirectDraw7 *>(this);
