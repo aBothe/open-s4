@@ -20,7 +20,6 @@ constexpr uint32_t kSlotSetTextureStageState = 0x94; /* IDirect3DDevice7::SetTex
 constexpr uint8_t kFlagDPointBit = 0x08;           /* flagD: the point filter for the record */
 constexpr uint8_t kFlagDPictureBit = 0x10;         /* flagD: the record goes to a picture manager */
 constexpr uint8_t kFlagDSlowBit = 0x40;            /* flagD: with the size test below */
-constexpr uint32_t kCacheManagerAddRecord = 0x18C03DF0; /* GfxCacheManager, thiscall, ret 0x1C (not rebuilt) */
 
 /* the texture stage 0 state of the object device (IDirect3DDevice7 is the object pushed first: stdcall) */
 void SetStageState(void *objectDevice, uint32_t state, uint32_t value)
@@ -30,12 +29,12 @@ void SetStageState(void *objectDevice, uint32_t state, uint32_t value)
         vtable[kSlotSetTextureStageState / sizeof(void *)])(objectDevice, 0, state, value);
 }
 
-/* 0x18C03DF0 on a cache manager (thiscall; the seven arguments in the order the caller pushes them, p1 last) */
+/* 0x18C03DF0 on a cache manager: the arguments in the order of the listing's call; p2 and p3 are float bits */
 void AddRecordToManager(void *manager, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
                         uint32_t p7)
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t)>(
-        kCacheManagerAddRecord)(manager, p1, p2, p3, p4, p5, p6, p7);
+    static_cast<GfxCacheManager *>(manager)->AddRecord(static_cast<int32_t>(p1), __builtin_bit_cast(float, p2),
+        __builtin_bit_cast(float, p3), p4, static_cast<uint8_t>(p5), p6, static_cast<uint8_t>(p7));
 }
 
 } /* namespace */

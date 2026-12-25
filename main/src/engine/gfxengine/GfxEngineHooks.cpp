@@ -731,6 +731,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C035A0, {0x8A, 0x81, 0x18, 0x08, 0x00}, (void *)engine::gfxengine::S4R_GfxCacheManager_CloseSurface0, "GfxCacheManager::CloseSurface0"},
     {0x18C035B0, {0x83, 0xEC, 0x10, 0x33, 0xC0}, (void *)engine::gfxengine::S4R_GfxCacheManager_BltStrips, "GfxCacheManager::BltStrips"},
     {0x18C03740, {0x8B, 0x81, 0xFC, 0x07, 0x00}, (void *)engine::gfxengine::S4R_GfxCacheManager_AddEntry, "GfxCacheManager::AddEntry"},
+    {0x18C03DF0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)engine::gfxengine::S4R_GfxCacheManager_AddRecord, "GfxCacheManager::AddRecord"},
     {0x18C03D40, {0x33, 0xC0, 0x89, 0x41, 0x14}, (void *)engine::gfxengine::S4R_GfxCacheManager_ClearEntries, "GfxCacheManager::ClearEntries"},
     {0x18C03D60, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_CheckSurfaces, "GfxCacheManager::CheckSurfaces"},
     {0x18C041D0, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)engine::gfxengine::S4R_GfxCacheManager_LockSurface0, "GfxCacheManager::LockSurface0"},

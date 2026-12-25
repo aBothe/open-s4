@@ -123,8 +123,6 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   selection rectangle and, in hardware mode, its surface lock and unlock. `Fill.cpp` is still one statement per instruction: every instruction of
   0x18C13FF5..0x18C15753 is present in order, with the same constants, registers and jumps (compared by script).
   To do: merge its three groups and replace the emulated registers and flags with plain C++.
-- Still original, called by the new ports: 0x18C2BB80 (by `VertexTemplates`) and 0x18C27D30 (by `InitHardware`).
-
 - The delta draw calls the rebuilt software rasteriser directly; 0x18C2E8CB itself is not hooked.
 - The hardware object branches of `InitHardware` have not run (`ObjectHardware = 0` in every test).
 
@@ -132,6 +130,8 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   probe that runs only when `mmx` is set; route 2 (`InitEngine` through `InitRenderObject`) is the real init. The choice
   between the common init 0x18C0C5C0 and the helper 0x18C0D140 depends on `isNT4`, which the trace of a normal run shows
   (the "Begin common init" line appears in the logs of this machine).
-- Helpers that stay original (called by the rebuilt code at their addresses): 0x18C10520, 0x18C07720, 0x18C119D0,
-  0x18C0F350, 0x18C0FC80, 0x18C04390, 0x18C0EE50, 0x18C0EF70, 0x18C2FEE8, 0x18C2FF00, 0x18C0D140, 0x18C0DEA0,
-  0x18C0DD10, 0x18C08A40, 0x18C0F780, 0x18C0F9A0, 0x18C06D30, 0x18C07E00, 0x18C10340, 0x18C01E90.
+- Still original, called by rebuilt code at their addresses: 0x18C0D140 (render device creation), 0x18C01000
+  (hardware probe), 0x18C0FC80 (HRESULT error report) and the runtime stubs 0x18C2FEE8 and 0x18C2FF00.
+- `GfxCacheManager::AddRecord` (0x18C03DF0) was compared with the original, vertex buffer and result, on hardware
+  runs without mismatches. No run passes it a fraction, so its strip path was compared with fraction values forced by
+  the temporary harness.

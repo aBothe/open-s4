@@ -90,6 +90,10 @@ struct GfxCacheManager {
                       uint32_t *outY);
     /* 0x18C03D40: resets the shelf layout and the entry count (guess name); returns 0 */
     uint32_t ClearEntries();
+    /* 0x18C03DF0, ret 0x1C: draws record `index` as a quad of two triangles and, with a fraction, a strip below it; x and
+     * y are the screen offset and top; `fraction` is an 8.8 part of the height (0xFF draws nothing); `inset` shrinks the
+     * record by one texel; returns the DrawPrimitive result (guess name) */
+    uint32_t AddRecord(int32_t index, float x, float y, uint32_t color, uint8_t flagD, uint32_t fraction, uint8_t inset);
     /* 0x18C03D60, ret 4: device query of the surfaces; when surface4 is lost it restores it (guess name) */
     uint32_t CheckSurfaces(uint32_t *outHr);
     /* 0x18C041D0, ret 8: locks surface0 (DDLOCK 0x21) and returns its pitch and bits */
@@ -131,6 +135,8 @@ uint32_t CC_THISCALL S4R_GfxCacheManager_AddEntry(GfxCacheManager *self, float a
                                                   int32_t height, uint32_t key, uint8_t flag, uint32_t *outX,
                                                   uint32_t *outY);
 uint32_t CC_THISCALL S4R_GfxCacheManager_ClearEntries(GfxCacheManager *self);
+uint32_t CC_THISCALL S4R_GfxCacheManager_AddRecord(GfxCacheManager *self, int32_t index, float x, float y, uint32_t color,
+                                                   uint8_t flagD, uint32_t fraction, uint8_t inset);
 uint32_t CC_THISCALL S4R_GfxCacheManager_CheckSurfaces(GfxCacheManager *self, uint32_t *outHr);
 uint32_t CC_THISCALL S4R_GfxCacheManager_LockSurface0(GfxCacheManager *self, uint32_t *pitch, uint32_t *surface);
 uint32_t CC_THISCALL S4R_GfxCacheManager_LockSurface4(GfxCacheManager *self, uint32_t *pitch, uint32_t *surface);
