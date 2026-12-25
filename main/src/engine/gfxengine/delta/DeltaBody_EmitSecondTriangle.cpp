@@ -619,7 +619,7 @@ L18C27471:
 L18C27477:
     if ((uint32_t)esi <= GfxDrawBuffers::VertexCursorLimit()) goto L18C27506;   /* cmp esi,[0x18ca11dc]; jbe */
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
-    ebx = (int32_t)Mem32(0x18C664F4u);                          /* mov ebx,[0x18c664f4] */
+    ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C274C2;                                 /* test al,1; jg */
     edi = (int32_t)Mem32(EA(ebx, 0));                           /* mov edi,[ebx] */
@@ -741,7 +741,7 @@ L18C27649:
 /* 0x18C2764F: the final flush of the batch and the epilogue (entered from the row loop with esi set) */
 L18C2764F:
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
-    ebx = (int32_t)Mem32(0x18C664F4u);                          /* mov ebx,[0x18c664f4] */
+    ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C2768F;                                 /* test al,1; jg */
     edi = (int32_t)Mem32(EA(ebx, 0));                           /* mov edi,[ebx] */
@@ -779,7 +779,7 @@ L18C276CB:
     al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
     eax = SetLow8(eax, al);
     if (al & 1) goto L18C276F7;                                 /* test al,1; jg */
-    ecx = (int32_t)Mem32(0x18C664F4u);                          /* mov ecx,[0x18c664f4] */
+    ecx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ecx,[0x18c664f4] */
     ecx = (int32_t)Mem32(EA(ecx, 0x38));                        /* mov ecx,[ecx+0x38] */
     edx = (int32_t)Mem32((uint32_t)ecx);                        /* mov edx,[ecx] */
     fn = Mem32(EA(edx, 0x20));
@@ -792,7 +792,7 @@ L18C276CB:
 
 /* 0x18C276F7: the trace of the lock count and the release of the scene object */
 L18C276F7:
-    esi = (int32_t)Mem32(0x18C664F4u);                          /* mov esi,[0x18c664f4] */
+    esi = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov esi,[0x18c664f4] */
     eax = (int32_t)Mem32(EA(esi, 0x708));                       /* mov eax,[esi+0x708] */
     if (eax <= 1) goto L18C27719;                               /* cmp eax,1; jle */
     /* push eax; push 0x18c3a348; push 0; call [0x18c31000]: cdecl, level 0 */

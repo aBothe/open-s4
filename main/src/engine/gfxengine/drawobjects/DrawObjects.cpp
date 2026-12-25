@@ -99,7 +99,7 @@ void DrawSingle(Frame &f)
     /* block[0]: negative without an object; the low byte of block[0xB7] (+0x2DC): draw it */
     if (static_cast<int32_t>(block[0]) < 0 || static_cast<uint8_t>(block[0xB7]) == 0)
         return;
-    const uint8_t *const state = GAME_VAR(uint8_t *, 0x18C664F4);
+    const uint8_t *const state = GAME_VAR(uint8_t *, (GFX_ADDR(S4R_objectRecords) + 0x628));
     if (state[0x740] != 0 || state[0x768] != 0)
         return;
     /* the two origin slots are reused for the screen position */

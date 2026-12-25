@@ -15,13 +15,13 @@ namespace engine::gfxengine::objectdraw {
 
 struct ObjectDrawGlobals {
     /* 0x18C66540: pointer to the 256-pixel source row that the blitter scales */
-    static uint16_t *&SourceRow() { return GAME_VAR(uint16_t *, 0x18C66540); }
+    static uint16_t *&SourceRow() { return GAME_VAR(uint16_t *, (GFX_ADDR(S4R_objectRecords) + 0x674)); }
     /* 0x18C6646C[info]: pointer to the stream record of an object (12-byte header, then the RLE stream) */
-    static const uint8_t *&Record(uint32_t info) { return GAME_VAR(const uint8_t *, 0x18C6646C + info * 4); }
+    static const uint8_t *&Record(uint32_t info) { return GAME_VAR(const uint8_t *, (GFX_ADDR(S4R_objectRecords) + 0x5A0) + info * 4); }
     /* 0x18C664F8[info]: pointer to the 256-pixel source row of an object (the sixth draw takes it per info, not the global row) */
-    static uint16_t *&SourceRowOf(uint32_t info) { return GAME_VAR(uint16_t *, 0x18C664F8 + info * 4); }
+    static uint16_t *&SourceRowOf(uint32_t info) { return GAME_VAR(uint16_t *, (GFX_ADDR(S4R_objectRecords) + 0x62C) + info * 4); }
     /* 0x18C65ECC[a5 + 20 * info]: pointer to the stream record of the sixth draw (index in dwords) */
-    static const uint8_t *&RecordOf(uint32_t a5, uint32_t info) { return GAME_VAR(const uint8_t *, 0x18C65ECC + (a5 + 20u * info) * 4); }
+    static const uint8_t *&RecordOf(uint32_t a5, uint32_t info) { return GAME_VAR(const uint8_t *, GFX_ADDR(S4R_objectRecords) + (a5 + 20u * info) * 4); }
     /* 0x18C39060: float factor that turns the header offsets into pixels */
     static float &OffsetScale() { return GAME_VAR(float, (GFX_ADDR(S4R_viewState) + 0x70)); }
     /* 0x18C39028: left edge of the clip rectangle */

@@ -10,6 +10,7 @@
 #define S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxSurface.hpp"
@@ -23,9 +24,9 @@ namespace engine::gfxengine {
 class GfxDevice {
 public:
     /* the object pointer of the engine (0x18C664F4); NULL when there is no device */
-    static GfxDevice *&Current() { return GAME_VAR(GfxDevice *, 0x18C664F4); }
+    static GfxDevice *&Current() { return GAME_VAR(GfxDevice *, (GFX_ADDR(S4R_objectRecords) + 0x628)); }
     /* the same dword as Current(), read as an integer (the delta prologue compares it as a number) */
-    static int32_t &CurrentWord() { return GAME_VAR(int32_t, 0x18C664F4); }
+    static int32_t &CurrentWord() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_objectRecords) + 0x628)); }
     /* 0x18C3B378: a flag of CreateSoftware, cleared on entry (its meaning is not known; the name comes from its use) */
     static uint8_t &CreateFlag() { static uint8_t value = {}; return value; }
 

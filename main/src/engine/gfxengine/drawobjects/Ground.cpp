@@ -94,7 +94,7 @@ uint32_t FlagSource()
  * 32-bit value) */
 uint32_t DivisorAt(int32_t index)
 {
-    return GAME_VAR(uint8_t, 0x18C66544u + static_cast<uint32_t>(index));
+    return GAME_VAR(uint8_t, (GFX_ADDR(S4R_objectRecords) + 0x678) + static_cast<uint32_t>(index));
 }
 
 /* the CRT imports of GfxEngine.dll, called through the IAT: 0x18C31070 is rand, 0x18C31074 is srand (MSVCRT) */

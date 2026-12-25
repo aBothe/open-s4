@@ -40,7 +40,7 @@ public:
     /* the two solid fills of the surface and cache code, and the one of the present path */
     static DdBltFx &FillA() { static DdBltFx value = {}; return value; }
     static DdBltFx &FillB() { static DdBltFx value = {}; return value; }
-    static DdBltFx &PresentFill() { return GAME_VAR(DdBltFx, 0x18C66490); }
+    static DdBltFx &PresentFill() { return GAME_VAR(DdBltFx, (GFX_ADDR(S4R_objectRecords) + 0x5C4)); }
 };
 static_assert(offsetof(DdBltFx, fillColor) == 0x50, "DdBltFx::fillColor");
 static_assert(sizeof(DdBltFx) == 0x64, "DdBltFx is a DDBLTFX");

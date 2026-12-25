@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_INDEXWAVETABLE_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -17,7 +18,7 @@ struct IndexWaveTable {
     uint8_t reserved12[2];
     uint32_t indices[kSlots]; /* 0x18C66558 */
 
-    static IndexWaveTable &Instance() { return GAME_VAR(IndexWaveTable, 0x18C66544); }
+    static IndexWaveTable &Instance() { return GAME_VAR(IndexWaveTable, (GFX_ADDR(S4R_objectRecords) + 0x678)); }
 
     /* the store of SetIndexWave<wave>, wave 1..18 */
     void Store(int wave, uint32_t index, uint8_t value)

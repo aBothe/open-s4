@@ -16,6 +16,7 @@
  *   entry table 0x18C65ECC + 4*(value_k + 20k - count) (the b argument of each put of a slot)
  *   borderstone table 0x18C66470 + 4*(value - count) (the b argument), last c 0x18C66540, last b 0x18C6646C
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -33,18 +34,18 @@ constexpr int32_t kIdleKind = -1;
 constexpr int32_t kEntriesPerKind = 20;
 
 /* the index that selects slot k (dword at 0x18C66558 + 4k) */
-inline uint32_t SlotIndex(int32_t k) { return GAME_VAR(uint32_t, 0x18C66558 + 4 * k); }
+inline uint32_t SlotIndex(int32_t k) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectRecords) + 0x68C) + 4 * k); }
 /* the value of slot k (byte at 0x18C66544 + k) */
-inline uint8_t SlotValue(int32_t k) { return GAME_VAR(uint8_t, 0x18C66544 + k); }
+inline uint8_t SlotValue(int32_t k) { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_objectRecords) + 0x678) + k); }
 /* the last c argument of the borderstone list (0x18C66540) and the last b argument (0x18C6646C) */
-inline uint32_t &BorderstoneLastC() { return GAME_VAR(uint32_t, 0x18C66540); }
-inline uint32_t &BorderstoneLastB() { return GAME_VAR(uint32_t, 0x18C6646C); }
+inline uint32_t &BorderstoneLastC() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectRecords) + 0x674)); }
+inline uint32_t &BorderstoneLastB() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectRecords) + 0x5A0)); }
 /* the borderstone entry table: the b argument of each put (0x18C66470 + 4 * i) */
-inline uint32_t &BorderstoneEntry(int32_t i) { return GAME_VAR(uint32_t, 0x18C66470 + 4 * i); }
+inline uint32_t &BorderstoneEntry(int32_t i) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectRecords) + 0x5A4) + 4 * i); }
 /* the kind table: the c argument of the last put of each slot (0x18C664F8 + 4 * kind) */
-inline uint32_t &KindC(int32_t kind) { return GAME_VAR(uint32_t, 0x18C664F8 + 4 * kind); }
+inline uint32_t &KindC(int32_t kind) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_objectRecords) + 0x62C) + 4 * kind); }
 /* the entry table of the wave slots: the b argument of each put (0x18C65ECC + 4 * entry) */
-inline uint32_t &EntryB(int32_t entry) { return GAME_VAR(uint32_t, 0x18C65ECC + 4 * entry); }
+inline uint32_t &EntryB(int32_t entry) { return GAME_VAR(uint32_t, GFX_ADDR(S4R_objectRecords) + 4 * entry); }
 
 } /* namespace */
 
