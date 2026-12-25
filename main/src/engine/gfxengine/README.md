@@ -99,12 +99,15 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
 
 ## Open
 
-- Object draws: 0x18C22550 (slot 5) was never called on the test maps. In 0x18C1EF70 only the unscaled main draw was
+- Object draws: 0x18C22550 (slot 5) draws the building-spot markers, so plain map runs never call it. The placement
+  test (`tools\test\selection.ps1`) with `S4REBUILD_DRAWDIFF=1` and `S4REBUILD_DRAWDIFF_SLOT=5` does: 758 calls, no
+  mismatches. In 0x18C1EF70 only the unscaled main draw was
   seen running; in 0x18C17350 the shade scale, the first record, the mode 0xFFFF and scaled modes, the groups of
   info+0x220 and info+0x68, the fallback to the info+0x58 record when info+0 is empty, the second draw and the queue write of entry 20 did not run. These are checked by reading
   the listing only.
 - Hardware object draws: compared without mismatches on the maps 1,1, 2,1, 3,1 and 2-building-test. Slot 5
-  (0x18C0AB30) was never called, and slot 2 (0x18C0A3E0) made few helper calls; which of their branches ran was not
+  (0x18C0AB30) is compared by the placement test as above (10709 calls, 6614 helper calls, no mismatches). Slot 2
+  (0x18C0A3E0) made few helper calls; which of their branches ran was not
   counted.
 - Hardware helpers: compared without mismatches on the same maps with zooming. A run count of 0 in a picture stream
   writes nothing in the ports, where the original's loop would run on through memory.
