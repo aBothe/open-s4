@@ -135,9 +135,10 @@ them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with
 
 ## Testing without the original code
 
-`S4REBUILD_GFXWIPE=1` overwrites the original code of GfxEngine.dll with `int3` after the hooks are installed (the jumps,
-the import stubs and the CRT stay), and fills the jumps of the redirected exports too. Original code that still runs shows up as `CRASH exception 0x80000003`; original
-data kept among the code shows up as wrong behaviour. Run it after changing what still comes from the DLL.
+The installer overwrites the original code of GfxEngine.dll with `int3` after the hooks are installed (the jumps,
+the import stubs and the CRT stay), and fills the jumps of the redirected exports too. `S4REBUILD_GFXWIPE=0` turns this off, and so does a hook left out with `S4REBUILD_SKIP`, which needs the original
+code. Original code that still runs shows up as `CRASH exception 0x80000003`; original
+data kept among the code shows up as wrong behaviour.
 It also overwrites the read-only constants and tables that are C++ now (`WipeMovedData`:
 `GfxConstants.hpp`, `landscape/TextureTables.hpp` and the tables of the classes), so a reader left on them shows up.
 It does not cover the rest of the DLL's data sections (strings, variables, resources).

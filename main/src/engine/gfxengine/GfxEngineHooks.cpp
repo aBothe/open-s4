@@ -884,7 +884,7 @@ bool Skipped(const char *tag, const char *skip)
     return false;
 }
 
-/* S4REBUILD_GFXWIPE=1, a test of independence: every byte of the original code except the installed jumps becomes int3,
+/* The wipe, on unless S4REBUILD_GFXWIPE=0: every byte of the original code except the installed jumps becomes int3,
  * so original code that still runs, or is still read as data, shows up. The import stubs and the CRT at the end of
  * .text stay: the loader calls the DLL's entry point for every thread and at exit. */
 void WipeOriginalCode(unsigned char *base)
@@ -1170,8 +1170,9 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     }
 
     char value[4] = {};
+    /* off with S4REBUILD_GFXWIPE=0, and when S4REBUILD_SKIP needs the original code */
     const bool wipe =
-        left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", value, sizeof value) != 0 && value[0] == '1';
+        left == 0 && !(GetEnvironmentVariableA("S4REBUILD_GFXWIPE", value, sizeof value) != 0 && value[0] == '0');
     if (wipe)
     {
         WipeOriginalCode(base);
