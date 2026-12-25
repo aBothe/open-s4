@@ -55,7 +55,7 @@ bool GlContext::Create(HWND hwnd)
     const SwapIntervalFn swapInterval = reinterpret_cast<SwapIntervalFn>(
         reinterpret_cast<void *>(wglGetProcAddress("wglSwapIntervalEXT")));
     if (swapInterval != NULL)
-        swapInterval(0); /* as the original's asynchronous blit: no wait for the vertical blank */
+        swapInterval(1); /* no more frames than the screen shows; the original's asynchronous blit does not wait */
     S4R_Log("OpenGL: %s, %s", reinterpret_cast<const char *>(glGetString(GL_RENDERER)),
             reinterpret_cast<const char *>(glGetString(GL_VERSION)));
     return true;
