@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXFRAMECALLS_HPP
 
+#include "engine/gfxengine/drawobjects/DrawObjects.hpp"
 #include "engine/WinApi.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -29,7 +30,7 @@ struct GfxFrameCalls {
     static uint8_t DrawCameraLandscape(uint32_t x, uint32_t y)       /* 0x18C2C240 (rebuilt: camera::CameraDraw) */
     { return camera::CameraDraw::Run(x, y); }
     static void DrawObjects(uint32_t cameraView)                     /* 0x18C11BB0, cdecl (0 main view, 1 camera) */
-    { ((void(CC_CDECL *)(uint32_t))0x18C11BB0)(cameraView); }
+    { drawobjects::DrawObjects::Run(cameraView); }
     static void MiniMapStep10EC0() { MiniMapRenderer::Redraw(); }
     static void MiniMapStep11720() { MiniMap::DrawViewFrame(); }
     static void MiniMapStep10C90() { MiniMapRenderer::RefreshObjectsStep(); }

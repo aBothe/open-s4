@@ -8,6 +8,7 @@
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
  */
+#include "engine/gfxengine/DisplayModeEnumerator.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
@@ -45,7 +46,7 @@ struct OriginalRenderSetup {
     static void InitHardwareStep() { MiniMap::UpdateViewFrameSize(); }           /* 0x18C119D0 (rebuilt) */
     static void ResetRenderState() { HeightLiftTable::FillMain(); }              /* 0x18C06D30 (rebuilt) */
     static void SetRenderWindow(IGfxEngine *self, int a, int b)                   /* 0x18C0F9A0, stdcall, 3 args */
-    { ((void(CC_STDCALL *)(IGfxEngine *, int, int))0x18C0F9A0)(self, a, b); }
+    { RebuiltGfxEngine::From(self)->SetCursorShape(a != 0, b); }
     static void SetCameraTriangle(IGfxEngine *self, int value)                    /* 0x18C07E00 (rebuilt) */
     { RebuiltGfxEngine::From(self)->SetCameraTriangleSize(value); }
     static bool InitHardware(GfxDevice *dev)                                      /* 0x18C0DEA0 (rebuilt) */
@@ -579,9 +580,9 @@ bool RebuiltGfxEngine::EnumerateModesFor(int mode)
 
     /* the display modes, enumerated once; the callback fills resolutionPossible */
     if (RenderConfig().isNT4) {
-        hr = dev->dd->vtable->EnumDisplayModes(dev->dd, 0, NULL, NULL, (void *)(uintptr_t)0x18C10180);
+        hr = dev->dd->vtable->EnumDisplayModes(dev->dd, 0, NULL, NULL, reinterpret_cast<void *>(&DisplayModeEnumerator::OnDirectDrawMode));
     } else {
-        hr = dev->surface34->vtable->EnumModes(dev->surface34, 2, NULL, NULL, (void *)(uintptr_t)0x18C100A0);
+        hr = dev->surface34->vtable->EnumModes(dev->surface34, 2, NULL, NULL, reinterpret_cast<void *>(&DisplayModeEnumerator::OnRenderTargetMode));
     }
     if (hr != 0) {
         ReportError(hr, "EnumeratingDisplayModes");

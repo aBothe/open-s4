@@ -14,6 +14,7 @@
  * branch targets are normalised). The bodies read and write only S4R_blitScratch, the surface
  * and the scratch copies, which the C++ preambles set up here.
  */
+#include "engine/gfxengine/PixelShade.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -53,14 +54,8 @@ constexpr uint32_t kInfoFlagOffset = 0x16; /* ebp-0x352 */
 constexpr uint32_t kSourceDwords = 0x60;
 constexpr uint32_t kRowDwords = 0x10;
 
-using PixelShadeProc = void(CC_CDECL *)(uint32_t *source, uint32_t factor);    /* 0x18C22F30 */
 using Slot1Proc = void(CC_CDECL *)(uint32_t a1, uint32_t xy, uint32_t yOnly, uint32_t info);
 using Slot2Proc = void(CC_CDECL *)(uint32_t a1, int32_t x, int32_t y, uint32_t info);
-
-PixelShadeProc PixelShadeScale()
-{
-    return reinterpret_cast<PixelShadeProc>(static_cast<uintptr_t>(0x18C22F30u));
-}
 
 Slot1Proc TopDrawProc()
 {
@@ -656,7 +651,7 @@ void DrawWordEntry(const ListDraw &e, uint32_t key)
     }
     /* the palette is the entry's field10; the shade factor is the whole a1 (18C1309C) */
     uint32_t palette = static_cast<uint32_t>(e.field10);
-    PixelShadeScale()(&palette, e.a1);
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(e.a1));
     RunFill(SetupWordBlit(e, palette));
 }
 
@@ -685,7 +680,7 @@ void DrawByteEntry(const ListDraw &e, uint32_t key)
     }
     /* the palette starts at the scaled source (18C13807), the factor is a1 & 0xFF (18C13866) */
     uint32_t palette = static_cast<uint32_t>(AddressOf(GFX_ADDR(S4R_rowScratch)));
-    PixelShadeScale()(&palette, e.a1 & 0xFFu);
+    PixelShade::Scale(reinterpret_cast<uint16_t **>(&palette), static_cast<int32_t>(e.a1 & 0xFFu));
     RunFill(SetupByteBlit(e, palette));
 }
 

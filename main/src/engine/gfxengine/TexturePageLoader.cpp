@@ -159,8 +159,7 @@ bool TexturePageLoader::Run()
         return true;
 
     /* 0x18C0FB50 (cdecl, 4 arguments): loads the texture set through the reload callback */
-    typedef bool(CC_CDECL *LoadTextureSetFn)(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count);
-    if (!((LoadTextureSetFn)0x18C0FB50)(static_cast<uint8_t>(LandscapeHwBit()), device->flag719,
+    if (!LoadTextureSet(static_cast<uint8_t>(LandscapeHwBit()), device->flag719,
                                         DeviceQueries::ColourClass() == 1 ? 1 : 0, 0x2C)) {
         engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: Error while loading texture set!");
         return false;
@@ -170,10 +169,9 @@ bool TexturePageLoader::Run()
         GFX_TRACE("GFX ENGINE: Begin set up luminance tables.");
         /* 0x18C2E88A (cdecl: palette, table): builds 0x800 bytes of luminance table from the 0x300 bytes of the
          * page's palette (filled by 0x18C0F520) */
-        typedef void(CC_CDECL *LuminanceFn)(const void *palette, uint32_t table);
         for (int i = 0; i < 44; i++) {
-            ((LuminanceFn)0x18C2E88A)(reinterpret_cast<const void *>(static_cast<uintptr_t>(GFX_ADDR(S4R_texturePalettes) + 0x300 * i)),
-                                      GfxDrawBuffers::LuminanceTables() + 0x800 * i);
+            WidenPalette(reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(GFX_ADDR(S4R_texturePalettes) + 0x300 * i)),
+                                      reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(GfxDrawBuffers::LuminanceTables() + 0x800 * i)));
         }
         GFX_TRACE("GFX ENGINE: End set up luminance tables.");
     }

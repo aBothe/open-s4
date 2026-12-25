@@ -5,6 +5,8 @@
  * Callees at their addresses (thiscall, no stack arguments): 0x18C10260 (GfxCursor constructor), 0x18C27750 (clears the
  * landscape texture table). The manager destructors (0x18C035A0 and its jump 0x18C0F340) are CloseSurface0.
  */
+#include "engine/gfxengine/GfxCursor.hpp"
+#include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/WinApi.hpp"
 #include <string.h>
 #include "s4.h"
@@ -19,8 +21,6 @@
 namespace engine::gfxengine {
 
 namespace {
-
-inline void Thiscall(uint32_t address, void *self) { ((void(CC_THISCALL *)(void *))address)(self); }
 
 /* IUnknown::Release (stdcall, slot 2) */
 inline void Release(void *com) { ((uint32_t(CC_STDCALL *)(void *))(*(void ***)com)[2])(com); }
@@ -58,8 +58,8 @@ inline void DeleteManager(void *&slot)
 GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
 {
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
-    Thiscall(0x18C10260, device->moveCursor);
-    Thiscall(0x18C10260, device->zoomCursor);
+    engine::gfxengine::S4R_GfxCursor_Construct(reinterpret_cast<engine::gfxengine::GfxCursor *>(device->moveCursor));
+    engine::gfxengine::S4R_GfxCursor_Construct(reinterpret_cast<engine::gfxengine::GfxCursor *>(device->zoomCursor));
 
     device->unknown714 = 0x7D0;
     device->flipPending = 0;
@@ -77,7 +77,7 @@ GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
     GfxPixelState::ColourClass() = 0;
     memset(device->surfaces110, 0, sizeof(device->surfaces110));
 
-    Thiscall(0x18C27750, device);
+    engine::gfxengine::landscape::S4R_TextureBatch_ClearTable(gfxDevice);
 
     device->dd = NULL;
     device->renderTarget = NULL;

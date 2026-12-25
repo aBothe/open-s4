@@ -32,13 +32,13 @@ struct GfxRuntime {
     { return engine::gfxengine::GfxImports::directDrawCreate(NULL, dd, NULL); }
 
     /* 0x18C0EE50 (rebuilt: GfxDeviceLifetime::Construct), thiscall, returns this */
-    static void *DeviceCtor(void *self) { return ((void *(CC_THISCALL *)(void *))0x18C0EE50)(self); }
+    static void *DeviceCtor(void *self);
     /* 0x18C0EF70 (rebuilt: GfxDeviceLifetime::Destruct), thiscall */
-    static void DeviceDtor(void *self) { ((void(CC_THISCALL *)(void *))0x18C0EF70)(self); }
+    static void DeviceDtor(void *self);
     /* 0x18C01E90, thiscall (rebuilt: the cleanup of the software creator) */
-    static void DeviceCleanup(void *self) { ((void(CC_THISCALL *)(void *))0x18C01E90)(self); }
+    static void DeviceCleanup(void *self);
     /* 0x18C0EA50 (rebuilt: GfxFramePresenter::Present), thiscall on the device */
-    static bool DeviceRenderFrame(void *device) { return ((bool(CC_THISCALL *)(void *))0x18C0EA50)(device); }
+    static bool DeviceRenderFrame(void *device);
 };
 
 } // namespace engine::gfxengine

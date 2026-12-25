@@ -31,6 +31,11 @@
  * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
  * other functions, which is not what this function stores there).
  */
+#include "engine/gfxengine/landscape/VertexBuffer.hpp"
+#include "engine/gfxengine/landscape/VertexTemplates.hpp"
+#include "engine/gfxengine/DeviceQueries.hpp"
+#include "engine/gfxengine/PlayerShadeTable.hpp"
+#include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot2.hpp"
@@ -72,12 +77,6 @@ namespace {
 #define DATA_AT(addr) ((const void *)(uintptr_t)(addr))
 
 /* the helper calls of GfxEngine.dll (calling conventions in the header comment above) */
-typedef uint32_t(CC_THISCALL *DeviceValueFn)(void *self);                              /* 0x18C0DE80 */
-typedef void(CC_THISCALL *ResetObjectsFn)(void *self, uint32_t count);                 /* 0x18C2BA60 */
-typedef void(CC_THISCALL *SetCacheSizeFn)(void *self, uint32_t size);                  /* 0x18C27780 */
-typedef void(CC_THISCALL *TableSetupFn)(void *self, uint32_t index, uint32_t d0, uint32_t d1, uint32_t d2,
-                                        uint32_t mode);                                /* 0x18C22D10 */
-typedef void(CC_CDECL *PlainFn)(void);                                                 /* 0x18C0C310 */
 
 /* the COM methods that the headers do not declare (stdcall, the object first) */
 typedef uint32_t(CC_STDCALL *QueryInterfaceFn)(void *self, const void *riid, void **ppv);          /* slot 0 */
@@ -119,12 +118,11 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     }
 
     /* the cache size (edi): 0x80 when the flag at +0x719 is clear and the landscape HW bit is set, else 0x100 */
-    ResetObjectsFn resetObjects = (ResetObjectsFn)0x18C2BA60;
-    resetObjects(GfxDevice::Current(), 0x100);
+    landscape::VertexBuffer::Allocate(reinterpret_cast<uint32_t *>(GfxDevice::Current()), 0x100);
     uint32_t cacheSize = 0x100u;
     if (GfxDevice::Current()->flag719 == 0 && LandscapeHwBit())
         cacheSize = 0x80u;
-    ((SetCacheSizeFn)0x18C27780)(gfxDevice, cacheSize);
+    landscape::VertexTemplates::Build(cacheSize);
 
     if (!CreateLandscapeTextures(gfxDevice, cacheSize))
         return false;
@@ -312,8 +310,7 @@ bool GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
     uint32_t hr;
     engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
     /* the object side (the object textures and render states) */
-    PlainFn clear = (PlainFn)0x18C0C310;
-    clear();
+    S4R_GfxRecordTable_Clear();
 
     void *objectTexture = GfxSurfaceCalls::Inner(device->objectTextures[0]);
     hr = Hr(objDev->SetTexture(0, objectTexture));
@@ -368,7 +365,8 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
         GfxTable40ED8::Instance()->Clear();
         for (uint32_t i = 0; i < 8; i++) {
             const uint32_t *triple = GfxHardwareState::TableTriple(i);
-            ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], 2);
+            reinterpret_cast<PlayerShadeTable *>(GFX_ADDR(S4R_playerColours))
+                ->SetColor(i, {triple[0], triple[1], triple[2]}, static_cast<ShadeFormat>(2));
         }
         GfxHardwareState::ObjectProcs()[0] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot0::Run);
         GfxHardwareState::ObjectProcs()[1] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot1::Run);
@@ -381,8 +379,9 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
         /* the same table calls with the mode value of 0x18C0DE80 as the last argument */
         for (uint32_t i = 0; i < 8; i++) {
             const uint32_t *triple = GfxHardwareState::TableTriple(i);
-            uint32_t mode = ((DeviceValueFn)0x18C0DE80)(device);
-            ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], mode);
+            uint32_t mode = static_cast<uint32_t>(DeviceQueries::ShadeFormatOf(device));
+            reinterpret_cast<PlayerShadeTable *>(GFX_ADDR(S4R_playerColours))
+                ->SetColor(i, {triple[0], triple[1], triple[2]}, static_cast<ShadeFormat>(mode));
         }
         GfxHardwareState::ObjectProcs()[0] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot0::Run);
         GfxHardwareState::ObjectProcs()[1] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot1::Run);

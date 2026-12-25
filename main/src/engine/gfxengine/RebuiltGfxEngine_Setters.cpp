@@ -199,7 +199,7 @@ uint16_t *RebuiltGfxEngine::BeginWriteToVideoSurface(unsigned *pitch)
 {
     if (renderSetupFlag == 0)
         return nullptr;
-    return ((uint16_t *(CC_STDCALL *)(IGfxEngine *, uint32_t, unsigned *))0x18C082F0)(this, 0, pitch);
+    return reinterpret_cast<uint16_t *>(BeginWriteToSurface(0, reinterpret_cast<uint32_t>(pitch)));
 }
 
 /* 0x18C07520: EndWriteToVideoSurface (stdcall, this only, ret 4). Without the render setup flag (+0x14) the result is

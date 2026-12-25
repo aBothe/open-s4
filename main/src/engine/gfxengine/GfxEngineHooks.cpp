@@ -907,7 +907,7 @@ void WipeOriginalCode(unsigned char *base)
     S4R_Log("GfxEngine code wipe: the original code is gone");
 }
 
-/* S4REBUILD_GFXWIPE: the entries of functions that the rebuild only calls directly. Their jumps are filled with
+/* S4REBUILD_GFXWIPE: the entries of functions that only the rebuild calls, and directly (no export among them). Their jumps are filled with
  * int3, so a caller still going through the original address stops there. */
 void WipeDirectlyCalledEntries(unsigned char *base)
 {
@@ -915,7 +915,10 @@ void WipeDirectlyCalledEntries(unsigned char *base)
         0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70, /* software object draws */
         0x18C08C50, 0x18C09F30, 0x18C0A3E0, 0x18C09230, 0x18C0A2C0, 0x18C0AB30, 0x18C09110, /* hardware object draws */
         0x18C0BCB0, 0x18C0B5C0, 0x18C0AC40,                                                 /* their helpers */
-        0x18C03740, 0x18C035B0, 0x18C041D0, 0x18C04250, 0x18C042D0, 0x18C04330, 0x18C04F20, 0x18C0C510, 0x18C0C320};
+        0x18C03740, 0x18C035B0, 0x18C041D0, 0x18C04250, 0x18C042D0, 0x18C04330, 0x18C04F20, 0x18C0C510, 0x18C0C320,
+        0x18C10260, 0x18C27750, 0x18C2BA60, 0x18C27780, 0x18C0C310, 0x18C22D10, 0x18C0DE80, 0x18C15C70, 0x18C15CA0,
+        0x18C22F30, 0x18C0FB50, 0x18C2E88A, 0x18C11BB0, 0x18C0EE50, 0x18C0EF70, 0x18C01E90, 0x18C0EA50, 0x18C049A0,
+        0x18C04420, 0x18C10180, 0x18C100A0};
     for (const uint32_t entry : kEntries) {
         unsigned char *code = base + (entry - kImageBase);
         DWORD old = 0;

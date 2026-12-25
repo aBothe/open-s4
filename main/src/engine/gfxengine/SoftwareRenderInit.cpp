@@ -1,4 +1,5 @@
 /* SoftwareRenderInit.cpp - see SoftwareRenderInit.hpp */
+#include "engine/gfxengine/PlayerShadeTable.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawProc.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
@@ -66,11 +67,10 @@ bool SoftwareRenderInit::Run(GfxDevice *device)
 
     landscape::VertexTemplates::ResetTextureSlot();
     /* 0x18C22D10 (thiscall on 0x18C737E0, ret 0x14): the colour tables of the 8 players */
-    typedef void(CC_THISCALL *TableSetupFn)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
     for (uint32_t i = 0; i < 8; i++) {
         const uint32_t mode = TableMode(device);
-        ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, PlayerColorWord(i, 0), PlayerColorWord(i, 1),
-                                   PlayerColorWord(i, 2), mode);
+        reinterpret_cast<PlayerShadeTable *>(GFX_ADDR(S4R_playerColours))
+            ->SetColor(i, {PlayerColorWord(i, 0), PlayerColorWord(i, 1), PlayerColorWord(i, 2)}, static_cast<ShadeFormat>(mode));
     }
     landscape::VertexTemplates::Build(0x100);
 

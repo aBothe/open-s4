@@ -49,10 +49,8 @@ Fn ObjectProc(int slot)
 }
 
 /* 0x18C15C70: thiscall on LandscapeColourRamps (ecx), three stack arguments, ret 0xC */
-typedef uint32_t(CC_THISCALL *LookupFn)(void *self, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 
 /* 0x18C15CA0: cdecl, one argument (a cell pointer); the result is compared as a signed value */
-typedef uint32_t(CC_CDECL *FlagOfCellFn)(const GfxMapCell *cell);
 
 /* the globals this part reads that have no accessor yet (addresses of GfxEngine.dll) */
 /* 0x18C39008: cells per row (the row stride of the cell array) */
@@ -123,14 +121,13 @@ int32_t CellIndexOf(int32_t stride, int32_t row, int32_t column)
 uint32_t ColourLookup(uint8_t flags3)
 {
     const uint32_t b = flags3;
-    return ((LookupFn)(uintptr_t)0x18C15C70)(static_cast<void *>(LandscapeColourRamps::Instance()), CellFlagTable::Flag(),
-                                             b & 7u, (b >> 3) & 7u);
+    return LandscapeColourRamps::Instance()->Lookup(CellFlagTable::Flag(), b & 7u, (b >> 3) & 7u);
 }
 
 /* 0x18C15CA0 for the cell at a pointer: the low byte of its table entry (the listing compares it as signed) */
 int32_t FlagOfCell(const GfxMapCell *cell)
 {
-    return static_cast<int32_t>(((FlagOfCellFn)(uintptr_t)0x18C15CA0)(cell));
+    return static_cast<int32_t>(engine::gfxengine::S4R_CellFlagTable_FlagOfCell(reinterpret_cast<const uint8_t *>(cell)));
 }
 
 /* the marker of one cell: slot 4, when the cell has the marker bit and its table value is above 0x3B (and the hardware
