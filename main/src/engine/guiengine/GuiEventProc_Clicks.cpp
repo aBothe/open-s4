@@ -10,6 +10,7 @@
  * The cached globals (TooltipOwner, FocusedControl, EditControl, CachedControl(3)) are read again after every call that can
  * change them, as the original does. The x87 scaling is inline asm (see ScaleToTrack); the truncation is fisttp, which is
  * the chopping _ftol of the original. */
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiTooltipDraw.hpp"
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/GuiEventProc_Clicks.hpp"
@@ -82,8 +83,8 @@ void OrRedraw(GuiEventState &state, bool changed)
  * range must not be zero. */
 int32_t ScaleToTrack(int32_t factor, int32_t range)
 {
-    const float hundred = *reinterpret_cast<const float *>(uintptr_t(0x18809930));
-    const float half = *reinterpret_cast<const float *>(uintptr_t(0x188091D4));
+    const float hundred = kHundred;
+    const float half = kHalf;
     int32_t out;
     /* AT&T mnemonics for the memory forms: fildl = fild m32, fdivrs = fdivr m32, fimull = fimul m32, fadds = fadd m32,
      * fisttpl = fisttp m32 */

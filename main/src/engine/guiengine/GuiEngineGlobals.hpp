@@ -32,9 +32,6 @@ inline uint8_t &RedrawFlag() { return GAME_VAR(uint8_t, 0x18811BC4); }
 inline uint8_t &EventInputFlag() { return GAME_VAR(uint8_t, 0x18811B28); }
 /* [0x18811BD4]: set to 1 by Init for font kind 12 only (guess: a font variant flag) */
 inline int32_t &FontVariantFlag() { return GAME_VAR(int32_t, 0x18811BD4); }
-/* [0x18809940]: the font templates of Init, 19 records of 0x54 bytes: +0 height, +4 width, +8 weight (dwords), +0x20 quality
- * byte (non-zero = antialiased), +0x22 the face name ("Arial") */
-inline uint8_t *FontTemplate(int32_t i) { return reinterpret_cast<uint8_t *>(uintptr_t(0x18809940)) + i * 0x54; }
 /* [0x1880B3BC]: dialog index to ignore (-1 = none) */
 inline int32_t &DialogToIgnore() { return GAME_VAR(int32_t, 0x1880B3BC); }
 /* [0x18811B0C] .. [0x18811B18]: four cached control pointers, forgotten by CloseDialog */

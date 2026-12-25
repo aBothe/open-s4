@@ -16,6 +16,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiRenderControl.hpp"
 #include "engine/guiengine/blit/GuiBlitA.hpp"
 #include "engine/guiengine/blit/GuiBlitB.hpp"
@@ -36,30 +37,16 @@ namespace {
 typedef void (CC_THISCALL *OwnerSlot0Fn)(void *owner, GuiRenderControl::OwnerImageBlock *out, uint32_t key);
 typedef void (CC_THISCALL *OwnerSlot1Fn)(void *owner, GuiRenderControl::OwnerImageBlock *out, uint32_t key, uint32_t zero);
 
-/* the float constants of the listing: 0.01 (0x188091D8), 0.5 (0x188091D4), 16.0 (0x1880992C) */
-float ScaleConstant()
-{
-    return *reinterpret_cast<const float *>(uintptr_t(0x188091D8));
-}
-float HalfConstant()
-{
-    return *reinterpret_cast<const float *>(uintptr_t(0x188091D4));
-}
-float SixteenConstant()
-{
-    return *reinterpret_cast<const float *>(uintptr_t(0x1880992C));
-}
-
 /* a pointer as the 32-bit stack value the originals push */
 int32_t Addr(const void *p)
 {
     return static_cast<int32_t>(reinterpret_cast<uintptr_t>(p));
 }
 
-/* BB_Support trace, category 0, with the message at the given address of the DLL */
-void Trace(uintptr_t message)
+/* BB_Support trace, category 0 */
+void Trace(const char *message)
 {
-    GUI_BBSupportTracePrintF(0, reinterpret_cast<const char *>(message));
+    GUI_BBSupportTracePrintF(0, message);
 }
 
 } /* namespace */
@@ -83,7 +70,7 @@ bool CC_CDECL GuiRenderControl::Draw(uint8_t *dst, int32_t stride, int32_t surfW
     const uint16_t *palette = reinterpret_cast<const uint16_t *>(uintptr_t(out.palette));
     /* 0x1880412D .. 0x18804139: no image or no palette: trace 0x1880B1D4, false */
     if (image == nullptr || palette == nullptr) {
-        Trace(0x1880B1D4);
+        Trace(kMsgBackgroundGfxNotAccessible);
         return false;
     }
 
@@ -139,13 +126,13 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
 
     /* the top of the fill: bottom - (int)((h - 2) * 0.01 * value + 0.5), in the x87 order of the listing (53-bit double) */
     const int32_t bottom = y + h - 1;
-    double scaled = static_cast<double>(h - 2) * static_cast<double>(ScaleConstant());
+    double scaled = static_cast<double>(h - 2) * static_cast<double>(kHundredth);
     scaled = scaled * static_cast<double>(value);
-    scaled = scaled + static_cast<double>(HalfConstant());
+    scaled = scaled + static_cast<double>(kHalf);
     const int32_t top = bottom - static_cast<int32_t>(scaled);
 
     /* the column step: 16.0 / (w - 2), stored as a float (fstp dword) */
-    const float step = static_cast<float>(static_cast<double>(SixteenConstant()) / static_cast<double>(w - 2));
+    const float step = static_cast<float>(static_cast<double>(kSixteen) / static_cast<double>(w - 2));
     float acc = 0.0f;
 
     /* 0x188042EC: value > 0: columns x + 1 .. x + w - 2, rows top .. bottom with ShadeTableB */
@@ -191,7 +178,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
             reinterpret_cast<OwnerSlot1Fn>(vtable[1])(owner, out, static_cast<uint32_t>(ctrl->image) + 1, 0);
         } else {
             out->image = 0;
-            Trace(0x1880B2D4);
+            Trace(kMsgWrongGfxIndexUserLogo);
         }
     } else {
         /* 0x188044CE .. 0x188044F1: slot 0 with image2 when flags bit 0 is set, else image */
@@ -202,7 +189,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     /* 0x188044F1 .. 0x188044FD: no image: trace 0x1880B2A4, false */
     uint8_t *image = reinterpret_cast<uint8_t *>(uintptr_t(out->image));
     if (image == nullptr) {
-        Trace(0x1880B2A4);
+        Trace(kMsgNoGfxForControl);
         return false;
     }
 
@@ -212,7 +199,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     const int32_t w = ctrl->w;
     const int32_t h = ctrl->h;
     if (y + h > surfH || x + w > surfW) {
-        Trace(0x1880B200);
+        Trace(kMsgControlExceedsContainer);
         return false;
     }
 
@@ -223,7 +210,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     /* 0x1880454B .. 0x1880455D: no palette: trace 0x1880B270, false */
     const uint16_t *palette = reinterpret_cast<const uint16_t *>(uintptr_t(out->palette));
     if (palette == nullptr) {
-        Trace(0x1880B270);
+        Trace(kMsgNoPaletteForControl);
         return false;
     }
 
@@ -232,7 +219,7 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     const uint16_t imageW = *reinterpret_cast<const uint16_t *>(image);
     const uint16_t imageH = *reinterpret_cast<const uint16_t *>(image + 2);
     if (imageW != ctrl->w || imageH != ctrl->h) {
-        GUI_BBSupportTracePrintF(0, reinterpret_cast<const char *>(uintptr_t(0x1880B230)),
+        GUI_BBSupportTracePrintF(0, kMsgControlSizeMismatchFormat,
                                  static_cast<int32_t>(ctrl->id));
         return false;
     }

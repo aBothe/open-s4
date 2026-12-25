@@ -2,6 +2,7 @@
  * Checked against the listing: the jump table at 0x188077FC (14 entries, index = fontKind - 5, unsigned range check), the
  * font templates at 0x18809940 (stride 0x54), the call order, the stores and the early returns.
  * Unported callees: none; InitShadeTables and OpenDialog are called by name. */
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/WinApi.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
@@ -81,14 +82,14 @@ bool CC_STDCALL RebuiltGuiEngine::Init(void *self, void *gfx, void *mgr, void *d
 
     void **handles = FontHandles();
     for (int32_t i = 0; i < 19; ++i) {
-        uint8_t *t = FontTemplate(i);
+        const uint8_t *t = kFontTemplates[i];
         if (handles[i] != nullptr)
             engine::winapi::gdi32::DeleteObject(handles[i]);
-        int32_t height = *reinterpret_cast<int32_t *>(t + 0) + heightOffset;
+        int32_t height = *reinterpret_cast<const int32_t *>(t + 0) + heightOffset;
         if (scale)
             height = engine::winapi::kernel32::MulDiv(height, engine::winapi::gdi32::GetDeviceCaps(hdc, 0x5A) * 4, 0x176);
-        int32_t width = *reinterpret_cast<int32_t *>(t + 4);
-        int32_t weight = *reinterpret_cast<int32_t *>(t + 8);
+        int32_t width = *reinterpret_cast<const int32_t *>(t + 4);
+        int32_t weight = *reinterpret_cast<const int32_t *>(t + 8);
         uint32_t quality = t[0x20] != 0 ? 4u : 0u;
         void *font = engine::winapi::gdi32::CreateFontA(height, width, 0, 0, weight, 0, 0, 0, static_cast<uint32_t>(charset), 0, 0, quality, 0,
                                      reinterpret_cast<const char *>(t + 0x22));

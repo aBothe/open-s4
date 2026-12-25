@@ -3,6 +3,7 @@
  * one (0x1880710C, index bytes at 0x18807114, indexed by ch - 0x21) sends the punctuation set "!\"#()*+,-./:;=?_" to the
  * punctuation test and every other character of 0x21..0x5F to the default; the second one (0x18807154, index bytes at
  * 0x1880715C, indexed by ch - 0xC4) accepts the seven umlauts and sharp s and no other character of 0xC4..0xFC. */
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiEditKeys.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -44,8 +45,8 @@ void NotifySliderMoved(const GuiControl *c, int32_t value)
  * The x87 part is inline asm; the truncation is the cast, since every value here is an exact double. */
 int32_t TruncScaledOffset(int32_t diff, int32_t factor)
 {
-    const float scale = *reinterpret_cast<const float *>(uintptr_t(0x188091D8));
-    const float half = *reinterpret_cast<const float *>(uintptr_t(0x188091D4));
+    const float scale = kHundredth;
+    const float half = kHalf;
     double out;
     __asm__ volatile(
         "fildl %[diff]\n\t"

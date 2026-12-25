@@ -6,6 +6,7 @@
  *    sides before the first DrawText and subtracts it again after it.
  * Calls that are not in this file: 0x188040E0 (GuiRenderControl::Draw), blit::PaletteBlit::CopyRows (0x18802150),
  * blit::GuiBlitC::FillDitheredRows (0x188023D0) and the GfxEngine / MSVCRT imports of GuiImports.hpp. */
+#include "engine/guiengine/GuiEngineConstants.hpp"
 #include "engine/guiengine/GuiRenderControl.hpp"
 #include <stddef.h>
 #include <stdint.h>
@@ -57,10 +58,10 @@ void DrawDirtyControl(uint16_t *pixels, uint32_t pitch, uint32_t w, uint32_t h, 
  * Loop two: 0 draws text (the DC and 0x18804820), 1 skips the control (also every out-of-range type). */
 const uint8_t kSwitchMap[0x12] = {0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0};
 
-/* the messages of the trace (BB_Support), addresses of the DLL strings */
-void Trace(uint32_t address)
+/* the messages of the trace (BB_Support) */
+void Trace(const char *message)
 {
-    GUI_BBSupportTracePrintF(0, reinterpret_cast<const char *>(uintptr_t(address)));
+    GUI_BBSupportTracePrintF(0, message);
 }
 
 void *BeginWrite(void *gfx, uint16_t surface, uint32_t *pitch)
@@ -75,11 +76,11 @@ void LookupOwnerImage(uint16_t key, OwnerImageRef *out)
     reinterpret_cast<OwnerLookupFn>(vtable[0])(owner, out, key);
 }
 
-/* one 0x54-byte text style record of the fonts: 0x188092F0 + font * 0x54 (read-only data of the DLL) */
+/* one 0x54-byte text style record of the fonts: kTextStyles[font] */
 class TextStyle {
 public:
     explicit TextStyle(uint32_t font)
-        : base_(reinterpret_cast<const uint8_t *>(uintptr_t(0x188092F0)) + font * 0x54u)
+        : base_(kTextStyles[font])
     {
     }
     uint32_t Colour() const { return Read32(0x0C); }     /* 0x188092FC: text colour, 0x00BBGGRR-style RGB as read by 0x18804820 */
@@ -145,20 +146,20 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
                 OwnerImageRef ref;
                 LookupOwnerImage(dlg->ownerKey, &ref);
                 if (ref.image == 0) {
-                    Trace(0x1880B180); /* background gfx of the owner not accessible */
+                    Trace(kMsgNoSourceDataGfxManager); /* background gfx of the owner not accessible */
                     return;
                 }
                 OwnerImageHeader *img = reinterpret_cast<OwnerImageHeader *>(uintptr_t(ref.image));
                 if (dlg->w > img->width) {
-                    Trace(0x1880B11C);
+                    Trace(kMsgBackgroundGfxGreaterThanDialog);
                     return;
                 }
                 if (dlg->h > img->height) {
-                    Trace(0x1880B11C);
+                    Trace(kMsgBackgroundGfxGreaterThanDialog);
                     return;
                 }
                 if ((img->flags8 & 0x20) == 0) {
-                    Trace(0x1880B154);
+                    Trace(kMsgDialogPackedIllegal);
                     return;
                 }
                 pixels = BeginWrite(gfx, dlg->id, &pitch);
@@ -221,7 +222,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
                 if (idx <= 0x11 && kSwitchMap[idx] == 0) {
                     if (!writing) {
                         if (!GUI_GetGuiSurfaceDC(gfx, dlg->id, &dc)) {
-                            Trace(0x1880B1B4); /* the surface has no DC */
+                            Trace(kMsgNoTextDC); /* the surface has no DC */
                             advance = false;   /* the original skips the pointer step here too */
                         } else {
                             SetBkMode(dc, TRANSPARENT);
@@ -248,7 +249,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
  * fixed texts of kinds 0x0E and 0x0F, or the text pointer of kind 0x15; edit kinds (5 and 0x14) skip wrapSkip characters
  * and, with the password flag 0x80, show stars. The rect is the control rect shifted by 2 on the sides for every kind but
  * 0x0E; flag 1 adds the alternate offset, and a non-zero shadow flag draws a black copy first at the shadow offset. The
- * format is 0x188092B0[FontVariantFlag + 2 * pad20]. Colour flag 4 darkens the colour by 0.6 per channel. */
+ * format is kTextFormats[FontVariantFlag + 2 * pad20]. Colour flag 4 darkens the colour by 0.6 per channel. */
 bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
 {
     if ((ctrl->flags & 8) != 0)
@@ -314,8 +315,7 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
         rect.bottom += dy;
     }
 
-    int32_t format = *reinterpret_cast<const int32_t *>(
-        uintptr_t(0x188092B0) + uint32_t(FontVariantFlag() + 2 * ctrl->pad20) * 4u);
+    int32_t format = kTextFormats[FontVariantFlag() + 2 * ctrl->pad20];
 
     if (style.ShadowFlag() != 0) {
         int32_t sx = style.ShadowX();
@@ -334,8 +334,8 @@ bool CC_CDECL GuiRenderDialog::DrawControlText(HDC dc, GuiControl *ctrl)
 
     uint32_t colour = style.Colour();
     if ((ctrl->flags & 4) != 0) {
-        /* each channel times 0.6 (the float at 0x188091E0), truncated, then packed as R << 16 | G << 8 | B */
-        double k = static_cast<double>(*reinterpret_cast<const float *>(uintptr_t(0x188091E0)));
+        /* each channel times 0.6 (kSixTenths), truncated, then packed as R << 16 | G << 8 | B */
+        double k = static_cast<double>(kSixTenths);
         uint32_t r = (colour >> 16) & 0xFF;
         uint32_t g = (colour >> 8) & 0xFF;
         uint32_t b = colour & 0xFF;
