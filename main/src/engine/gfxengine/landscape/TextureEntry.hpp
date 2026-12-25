@@ -6,6 +6,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREENTRY_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_TEXTUREENTRY_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/landscape/Globals.hpp"
 
@@ -20,7 +21,7 @@ struct TextureEntry {
     {
         const uint32_t pair = TextureKindByte(static_cast<uint32_t>(first)) * 39u
                               + TextureKindByte(static_cast<uint32_t>(second));
-        const uint32_t address = 0x18C76C18u + pair * 4u;
+        const uint32_t address = GFX_ADDR(S4R_tileTransitions) + pair * 4u;
         const uint32_t record = (GAME_VAR(uint8_t, address + 3) & static_cast<uint32_t>(variant) & 0xFFu)
                                 + GAME_VAR(uint8_t, address) * 4u + GAME_VAR(uint8_t, address + 1);
         return {address, records + record * (9u * 16u)};

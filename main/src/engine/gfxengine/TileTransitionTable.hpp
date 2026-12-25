@@ -6,6 +6,7 @@
 #ifndef S4_TILETRANSITIONTABLE_HPP
 #define S4_TILETRANSITIONTABLE_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include <stdint.h>
 
 namespace engine::gfxengine {
@@ -14,7 +15,7 @@ class TileTransitionTable {
 public:
     static constexpr uint32_t kTypeCount = 39;
 
-    static TileTransitionTable &Instance() { return *reinterpret_cast<TileTransitionTable *>(0x18C76C18); }
+    static TileTransitionTable &Instance() { return *reinterpret_cast<TileTransitionTable *>(GFX_ADDR(S4R_tileTransitions)); }
 
     void Construct();
 

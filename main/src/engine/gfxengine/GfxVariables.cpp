@@ -41,5 +41,6 @@ uint32_t S4R_previousScroll[0x6];
 uint32_t S4R_rowMaxHeights[0x100];
 uint32_t S4R_savedFracX[0x2];
 uint32_t S4R_colourRamps[0x20];
+uint32_t S4R_tileTransitions[0x5F1];
 
 } /* extern "C" */

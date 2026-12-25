@@ -48,6 +48,7 @@ extern uint32_t S4R_previousScroll[0x6];   /* 0x18C76778: the previous scroll po
 extern uint32_t S4R_rowMaxHeights[0x100];   /* 0x18C76790: RowMaxHeights */
 extern uint32_t S4R_savedFracX[0x2];   /* 0x18C76B90: the saved scroll fraction */
 extern uint32_t S4R_colourRamps[0x20];   /* 0x18C76B98: LandscapeColourRamps */
+extern uint32_t S4R_tileTransitions[0x5F1];   /* 0x18C76C18: TileTransitionTable */
 
 } /* extern "C" */
 

@@ -22,6 +22,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the block that follows it; the gotos are the original jumps.
  * Every local is declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/CellFlagTable.hpp"
@@ -457,8 +458,8 @@ L18C261F8:
     eax = 0;                                               /* xor eax,eax */
     eax = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(edi));   /* mov al,[edi+0x18c33868] */
     edx = Add32(edx, eax);                                 /* add edx,eax */
-    ecx = (int32_t)Byte(0x18C76C1Bu + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
-    eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
+    ecx = (int32_t)Byte((GFX_ADDR(S4R_tileTransitions) + 0x3) + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
+    eax = (int32_t)(GFX_ADDR(S4R_tileTransitions) + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
     edx = ebp & 0xFF;                                      /* mov edx,ebp; and edx,0xff */
     ecx &= edx;                                            /* and ecx,edx */
     edx = (int32_t)Byte(static_cast<uint32_t>(eax));       /* xor edx,edx; mov dl,[eax] */
@@ -481,8 +482,8 @@ L18C26263:
     eax = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(ecx));   /* mov al,[ecx+0x18c33868] */
     ecx = 0;                                               /* xor ecx,ecx */
     edx = Add32(edx, eax);                                 /* add edx,eax */
-    ecx = (int32_t)Byte(0x18C76C1Bu + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
-    eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
+    ecx = (int32_t)Byte((GFX_ADDR(S4R_tileTransitions) + 0x3) + static_cast<uint32_t>(edx) * 4u);   /* mov cl,[edx*4+0x18c76c1b] */
+    eax = (int32_t)(GFX_ADDR(S4R_tileTransitions) + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
     edx = ebp & 0xFF;                                      /* mov edx,ebp; and edx,0xff */
     ecx &= edx;                                            /* and ecx,edx */
     edx = (int32_t)Byte(static_cast<uint32_t>(eax));       /* xor edx,edx; mov dl,[eax] */
@@ -504,7 +505,7 @@ L18C262B9:
     ecx = (int32_t)landscape::TextureKindByte(static_cast<uint32_t>(eax));   /* mov cl,[eax+0x18c33868] */
     edx = Add32(edx, ecx);                                 /* add edx,ecx */
     ecx = ebp & 0xFF;                                      /* mov ecx,ebp; and ecx,0xff */
-    eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
+    eax = (int32_t)(GFX_ADDR(S4R_tileTransitions) + static_cast<uint32_t>(edx) * 4u);       /* lea eax,[edx*4+0x18c76c18] */
     edx = 0;                                               /* xor edx,edx */
     edx = (int32_t)Byte(static_cast<uint32_t>(eax) + 3u);  /* mov dl,[eax+3] */
     edx &= ecx;                                            /* and edx,ecx */
@@ -544,7 +545,7 @@ L18C2630C:
     edx = SetLow8(edx, landscape::TextureKindByte(static_cast<uint32_t>(eax)));   /* mov dl,[eax+0x18c33868] */
     ecx = Add32(ecx, edx);                                 /* add ecx,edx */
     edx = ebp & 0xFF;                                      /* mov edx,ebp; and edx,0xff */
-    eax = (int32_t)(0x18C76C18u + static_cast<uint32_t>(ecx) * 4u);       /* lea eax,[ecx*4+0x18c76c18] */
+    eax = (int32_t)(GFX_ADDR(S4R_tileTransitions) + static_cast<uint32_t>(ecx) * 4u);       /* lea eax,[ecx*4+0x18c76c18] */
     ecx = 0;                                               /* xor ecx,ecx */
     ecx = (int32_t)Byte(static_cast<uint32_t>(eax) + 3u);  /* mov cl,[eax+3] */
     ecx &= edx;                                            /* and ecx,edx */
