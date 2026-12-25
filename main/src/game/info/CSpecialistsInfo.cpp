@@ -48,9 +48,6 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
     if (ids != nullptr) {
         selectedCount = static_cast<uint32_t>(selection.last - ids);
     }
-    /* the original overwrites the flag argument with the count (the stack slot is shared); the event below reads the count */
-    (void)flag;
-
     for (uint32_t i = 0; i < selectedCount; ++i) {
         const uint32_t id = ids[i];
         const game::simulation::ObjectBase *const object = game::simulation::CObjectList::Instance()[id];
@@ -81,7 +78,8 @@ uint32_t CSpecialistsInfo::Command(CSpecialistsInfo *record, uint32_t flag)
 
     DwordAtSp(r, 0x04) = 0x13;
 
-    const unsigned type = static_cast<uint8_t>(selectedCount) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
+    /* the flag is 0 when the input processor opens the panel and 1 in the periodic refresh of CLogic::Update */
+    const unsigned type = static_cast<uint8_t>(flag) != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::IEventEngine *const events = engine::IEventEngine::Current();
     engine::CEvn_Event ev(type, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(r)));
     uint32_t result = 0;

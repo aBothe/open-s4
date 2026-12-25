@@ -29,8 +29,8 @@ public:
 
     /* 0x457BC0 (cdecl, the record and a second argument, ret 0; returns eax): the command of the selection for this record. Calls slot 0
        (Reset), counts the selected ids (0x794C0C..0x794C10) and, for each kind-1 object whose type is 0x2E..0x32, adds its amount to one of
-       the record's 12-byte blocks at +0x20, +0x2C, +0x38, +0x14 or +8 (by the type). The original stores the count over the second
-       argument; the event tests the count's low byte (0x25C when set, else 0x25A). Sets +4 to 0x13. The SEH frame is not reproduced. */
+       the record's 12-byte blocks at +0x20, +0x2C, +0x38, +0x14 or +8 (by the type). The original stores the count over the first
+       argument; the event tests the second one, the panel flag (0x25C when set, else 0x25A). Sets +4 to 0x13. The SEH frame is not reproduced. */
     static uint32_t Command(CSpecialistsInfo *record, uint32_t flag);
 
     /* +0x04: the first data dword, cleared by the constructor (named after that write; its meaning is not known). */

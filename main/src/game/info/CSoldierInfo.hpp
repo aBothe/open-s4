@@ -29,7 +29,7 @@ public:
 
     /* 0x457970 (cdecl, the record and a second argument, ret 0; returns eax): the command of the settler-kind selection for this record.
        Calls slot 0 (Reset), then counts the selected ids (0x794C0C..0x794C10, 2 bytes each). The original stores that count over the
-       second argument's stack slot; the event tests the count's low byte (0x25C when set, else 0x25A). Each selected object of kind 1 whose
+       first argument's stack slot; the event tests the second one, the panel flag (0x25C when set, else 0x25A). Each selected object of kind 1 whose
        type is 0x1D..0x3F adds its amount to one of the record's 12-byte blocks, then the record's +0x8C, +0x90 and +0x94 are set. The SEH
        frame of the original is not reproduced. */
     static uint32_t Command(CSoldierInfo *record, uint32_t flag);
