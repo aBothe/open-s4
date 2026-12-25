@@ -17,5 +17,6 @@ uint32_t S4R_textParameters[0x4];
 uint32_t S4R_guiFill[0x5B];
 uint32_t S4R_objectRecords[0x1B5];
 uint32_t S4R_cursorSettings[0xA];
+uint32_t S4R_terrainColours[0x140];
 
 } /* extern "C" */

@@ -24,6 +24,7 @@ extern uint32_t S4R_textParameters[0x4];   /* 0x18C40928: colour, font height an
 extern uint32_t S4R_guiFill[0x5B];   /* 0x18C65D60: GUI DDBLTFXs, their guards, the cursors and a word */
 extern uint32_t S4R_objectRecords[0x1B5];   /* 0x18C65ECC: the object draw records, their source rows, the present DDBLTFX, the current device, the index waves */
 extern uint32_t S4R_cursorSettings[0xA];   /* 0x18C665A0: borderstone, cursor and callback words */
+extern uint32_t S4R_terrainColours[0x140];   /* 0x18C665C8: TerrainColourTable */
 
 } /* extern "C" */
 

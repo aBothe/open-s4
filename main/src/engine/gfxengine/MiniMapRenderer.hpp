@@ -10,6 +10,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
 #define S4R_ENGINE_GFXENGINE_MINIMAPRENDERER_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
@@ -48,7 +49,7 @@ private:
      * with a minimap colour of its own, set by Redraw to 0xFF) */
     static uint8_t *Countdown() { return s_countdown; }
     /* 0x18C667C8: the minimap colour of each landscape type (cell byte 1) */
-    static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>(0x18C667C8); }
+    static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>((GFX_ADDR(S4R_terrainColours) + 0x200)); }
     /* 0x18C739E0, indexed by the owner id (entries 1.. are copied from 0x18C337C0 by 0x18C11B90) */
     static const Colour *OwnerColours() { return reinterpret_cast<const Colour *>(0x18C739E0); }
     /* the game's callbacks are EngineCallbacks::MiniMapColor() and EngineCallbacks::OwnerId() */

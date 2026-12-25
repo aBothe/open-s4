@@ -8,6 +8,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/MiniMapRenderer.hpp"
 
 namespace engine::gfxengine {
@@ -16,7 +17,7 @@ class TerrainColourTable {
 public:
     static constexpr uint32_t kTypeCount = 256;
 
-    static TerrainColourTable &Instance() { return *reinterpret_cast<TerrainColourTable *>(0x18C665C8); }
+    static TerrainColourTable &Instance() { return *reinterpret_cast<TerrainColourTable *>(GFX_ADDR(S4R_terrainColours)); }
 
     void Construct(); /* 0x18C11320 */
 
