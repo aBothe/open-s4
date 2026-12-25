@@ -31,7 +31,7 @@ triangles as the original (hardware path).
 | 0x18C3900C | `LayerCells()` | same export; the game's `Landscape::Bytes()` |
 | 0x18C3906B | `LayerFullRedraw()` | same export sets it; the draw reads it |
 | 0x18C664F4 | `GfxDevice::Current()` | existing name |
-| 0x18C3A72C / 30 / 34 / 38 | `GridMode()` / `GridFlags()` / `GridWidth()` / `GridHeight()` | existing names (grid setter) |
+| 0x18C3A72C / 30 / 34 / 38 | `Grid::s_target` / `s_pitch` / `s_width` / `s_height` | moved into C++ (grid setter) |
 | 0x18C40958 | `DirectDrawGlobal()` | existing name |
 
 Not named (guesses or unknown): the view and scroll values 0x18C39008.. (partly named above), the clip origins

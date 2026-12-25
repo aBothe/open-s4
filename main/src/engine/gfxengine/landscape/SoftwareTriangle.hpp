@@ -67,7 +67,7 @@ public:
     static const float &InverseNumerator() { return kInverseNumerator; }   /* divided by the row's height */
     static const float &PixelCentre() { return kPixelCentre; }        /* added to the row's y */
     /* the shift count of the texel steps (cl is taken & 31 by the shift) */
-    static uint32_t &TexelShift() { return GAME_VAR(uint32_t, 0x18C3A73C); }
+    static inline uint32_t s_texelShift = 8;   /* 0x18C3A73C */
 
     /* the clip bounds of the triangle's rows: 0x7FFF is set as the first (minY), 0xFFFF8001 as the second (GUESS) */
     static int32_t &MinY() { return GAME_VAR(int32_t, 0x18CA1544); }

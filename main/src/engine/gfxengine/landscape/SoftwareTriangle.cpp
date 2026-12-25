@@ -6,10 +6,10 @@
  * routine returns void. Stack arguments as seen by the body after pushal (esp+0x24 .. esp+0x34):
  *   arg1, arg2, arg3 (esp+0x24, +0x28, +0x2C): the three vertex pointers of the triangle (the clip list starts with them);
  *   arg4 (esp+0x30): the texel base pointer, stored to 0x18CA1538;
- *   arg5 (esp+0x34): the shift count of the fixed-point texture addresses, stored to 0x18C3A73C.
+ *   arg5 (esp+0x34): the shift count of the fixed-point texture addresses, stored to TexelShift (0x18C3A73C).
  *
  * Original callees ported here as functions of the anonymous namespace (their addresses are in each comment):
- *   0x18C2E90F  clip: pass X (against 0x18C3A734, the lower bound 0x18C3A700) then pass Y (against 0x18C3A738)
+ *   0x18C2E90F  clip: pass X (against Grid::s_width, the lower bound 0x18C3A700) then pass Y (against Grid::s_height)
  *   0x18C2EAA5 / 0x18C2EC94  clip intersection for the X / the Y pass (ClipIntersect)
  *   0x18C2EE83  edge setup: vertex scaling, the per-row edge tables (EdgeSetup)
  *   0x18C2F491  the triangle's gradients, from the three original vertices (TriangleGradient)
@@ -307,7 +307,7 @@ uint32_t ClipIntersect(uint32_t boundAddr, uint32_t vA, uint32_t vB, uint32_t ed
 uint32_t ClipPass(uint32_t list, uint32_t count, uint32_t edi, bool yAxis)
 {
     const uint32_t ax = yAxis ? 4u : 0u;
-    const uint32_t hiAddr = yAxis ? 0x18C3A738u : 0x18C3A734u;   /* the upper bound: 240 (y) or 320 (x) */
+    const uint32_t hiAddr = (uint32_t)(uintptr_t)(yAxis ? &Grid::s_height : &Grid::s_width);   /* the upper bound */
     const uint32_t loAddr = (uint32_t)(uintptr_t)&SoftwareTriangle::kClipLowerBound;
 
     uint32_t esi = list;
@@ -592,8 +592,8 @@ void Rasterize()
     if (rows <= 0)
         return;                                                   /* jle 0x18c2fde9: emms; ret */
 
-    const uint32_t sh = SoftwareTriangle::TexelShift() & 31u;      /* shl r,cl uses cl & 31 */
-    const uint32_t pitch = Grid::Flags();
+    const uint32_t sh = SoftwareTriangle::s_texelShift & 31u;      /* shl r,cl uses cl & 31 */
+    const uint32_t pitch = Grid::s_pitch;
 
     /* the texel increments: 0x18CB8074 = slope18 + (slope1c << s); 0x18CB8070 = that + (1 << s) */
     uint32_t tpos = (uint32_t)(int32_t)AttrAHalf()
@@ -602,7 +602,7 @@ void Rasterize()
     uint32_t tneg = tpos + (1u << sh);
     SoftwareTriangle::TexelStepPlusOne() = tneg;
 
-    uint32_t fb = Grid::Mode() + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
+    uint32_t fb = Grid::s_target + (uint32_t)minY * pitch;   /* imul ebx; add edi,eax */
     uint32_t leftRow = 0x18CA159Cu + (uint32_t)minY * 4u;                    /* lea esi,[ebx*4+0x18ca159c] */
 
     for (int32_t r = 0; r < rows; ++r, leftRow += 4u, fb += pitch) {
@@ -715,7 +715,7 @@ void SoftwareTriangle::Draw(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_
 
     EdgeSetup(list, count, frame);                       /* lea ebp,[esp+0x24]; call 0x18c2ee83 */
 
-    SoftwareTriangle::TexelShift() = frame[4];           /* mov ebp,[esp+0x34]; mov [0x18c3a73c],ebp */
+    SoftwareTriangle::s_texelShift = frame[4];           /* mov ebp,[esp+0x34]; mov [0x18c3a73c],ebp */
 
     Rasterize();                                         /* call 0x18c2f639 */
 

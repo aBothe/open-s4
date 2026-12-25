@@ -922,6 +922,7 @@ void WipeMovedData(unsigned char *base)
 struct MovedRange { uintptr_t from, to; };
 constexpr MovedRange kMovedState[] = {
     {0x18C39F98, 0x18C39FAC}, /* MiniMap: scales and view frame */
+    {0x18C3A72C, 0x18C3A740}, /* Grid and SoftwareTriangle::s_texelShift */
     {0x18C66AC8, 0x18C6D14C}, /* MiniMap::Counts */
     {0x18C6D150, 0x18C737DC}, /* MiniMapRenderer: countdown and scan position */
 };
