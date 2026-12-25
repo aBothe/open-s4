@@ -1,7 +1,7 @@
 /* SoftDirectDraw.cpp - see SoftDirectDraw.hpp. */
-#include "engine/gfxengine/opengl/SoftDirectDraw.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftDirectDraw.hpp"
 #include <string.h>
-#include "engine/gfxengine/opengl/SoftDirectDraw7.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftDirectDraw7.hpp"
 
 namespace engine::gfxengine::opengl {
 

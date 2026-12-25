@@ -3,12 +3,13 @@
  * IDirectDrawSurface calls of the older interface are a prefix of it, so one class serves both. The pixels are a DIB
  * section, so GetDC gives GDI the same memory. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_SOFTSURFACE_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_SOFTSURFACE_HPP
+#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTSURFACE_HPP
+#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTSURFACE_HPP
 
 #include <windows.h>
 #include <ddraw.h>
 #include <stdint.h>
+#include "engine/gfxengine/opengl/hardware/GpuImage.hpp"
 
 namespace engine::gfxengine::opengl {
 
@@ -22,7 +23,17 @@ public:
     uint32_t Width() const { return width; }
     uint32_t Height() const { return height; }
     uint32_t Pitch() const { return pitch; }
-    const uint8_t *Bits() const { return bits; }
+    /* the pixels for the CPU: read back first when a device has drawn to the surface */
+    const uint8_t *Bits()
+    {
+        image.BeforeCpuAccess(Pixels());
+        return bits;
+    }
+    /* for a device: binds the current pixels as a texture, or as what is drawn to */
+    void BindAsTexture() { image.Texture(Pixels()); }
+    bool BindAsTarget() { return image.BindTarget(Pixels()); }
+    void Drawn();
+    bool OnGpu() const { return image.OnGpu(); }
     bool Is555() const { return format.dwGBitMask == 0x3E0; }
 
     HRESULT WINAPI QueryInterface(REFIID, LPVOID *) override;
@@ -84,6 +95,7 @@ private:
     HRESULT Copy(RECT dest, SoftSurface &source, RECT from, bool keyed);
     void Fill(const RECT &rect, uint16_t colour);
     void Written();
+    SurfacePixels Pixels() const { return {bits, width, height, pitch, format.dwGBitMask, format.dwRGBAlphaBitMask}; }
 
     ULONG references = 1;
     uint32_t width = 0;
@@ -99,6 +111,7 @@ private:
     uint16_t sourceKey = 0;
     SoftClipper *clipper = NULL;
     SoftSurface *backBuffer = NULL;
+    GpuImage image;
 };
 
 } // namespace engine::gfxengine::opengl

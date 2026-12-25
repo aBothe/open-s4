@@ -1,7 +1,7 @@
 /* SoftSurface.cpp - see SoftSurface.hpp. */
-#include "engine/gfxengine/opengl/SoftSurface.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 #include <string.h>
-#include "engine/gfxengine/opengl/SoftClipper.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftClipper.hpp"
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
 
 namespace engine::gfxengine::opengl {
@@ -69,6 +69,8 @@ bool SoftSurface::Allocate(uint32_t w, uint32_t h, const DDPIXELFORMAT &pixels)
     pitch = (w * 2 + 3) & ~3u;
     format = pixels;
     format.dwSize = sizeof format;
+    if (!(format.dwFlags & DDPF_ALPHAPIXELS))
+        format.dwRGBAlphaBitMask = 0;
 
     struct {
         BITMAPINFOHEADER header;
@@ -97,6 +99,13 @@ bool SoftSurface::Contains(const RECT &rect) const
            && rect.bottom <= static_cast<LONG>(height) && rect.left < rect.right && rect.top < rect.bottom;
 }
 
+void SoftSurface::Drawn()
+{
+    image.Drawn();
+    SoftDisplay::Instance().Written(this);
+}
+
+/* shows the surface when it is the primary one; who wrote it has told `image` */
 void SoftSurface::Written()
 {
     SoftDisplay::Instance().Written(this);
@@ -104,6 +113,11 @@ void SoftSurface::Written()
 
 void SoftSurface::Fill(const RECT &rect, uint16_t colour)
 {
+    if (image.OnGpu() && image.Fill(Pixels(), rect, colour))
+        return;
+    image.BeforeCpuAccess(Pixels(), rect.left == 0 && rect.top == 0 && rect.right == static_cast<LONG>(width)
+                                        && rect.bottom == static_cast<LONG>(height));
+    image.CpuWritten();
     for (LONG y = rect.top; y < rect.bottom; ++y) {
         uint16_t *row = Row(y);
         for (LONG x = rect.left; x < rect.right; ++x)
@@ -126,6 +140,26 @@ HRESULT SoftSurface::Copy(RECT dest, SoftSurface &source, RECT from, bool keyed)
         return DD_OK;
 
     const bool stretched = destWidth != fromWidth || destHeight != fromHeight;
+    const bool plain = !(keyed && source.hasSourceKey) && &source != this;
+    const bool whole = EqualRect(&clipped, &bounds) && plain;
+    /* a plain copy of what a device drew stays on the GPU (a stretched one only unclipped, to keep its scale) */
+    if (plain && source.image.OnGpu() && (!stretched || EqualRect(&clipped, &dest))) {
+        RECT part = from;
+        if (!stretched) {
+            part = clipped;
+            OffsetRect(&part, from.left - dest.left, from.top - dest.top);
+        }
+        if (image.Blit(Pixels(), clipped, source.image, source.Pixels(), part, whole))
+            return DD_OK;
+    }
+    source.image.BeforeCpuAccess(source.Pixels());
+    /* onto a picture that is on the GPU, CPU pixels are drawn there, not copied after a read back */
+    if (&source != this && image.OnGpu()
+        && image.Draw(Pixels(), dest, clipped, source.Row(0), source.pitch, from, keyed && source.hasSourceKey,
+                      source.sourceKey))
+        return DD_OK;
+    image.BeforeCpuAccess(Pixels(), whole);
+    image.CpuWritten();
     /* rows are taken bottom-up when a surface is copied downwards onto itself */
     const bool upwards = &source == this && dest.top > from.top;
     for (LONG n = 0; n < clipped.bottom - clipped.top; ++n) {
@@ -192,7 +226,13 @@ HRESULT WINAPI SoftSurface::Flip(LPDIRECTDRAWSURFACE7, DWORD)
     if (backBuffer == NULL)
         return DDERR_NOTFLIPPABLE;
     /* a copy, so the back buffer keeps the frame */
-    memcpy(bits, backBuffer->bits, pitch * height);
+    const RECT all = Bounds(width, height);
+    if (!backBuffer->image.OnGpu() || !image.Blit(Pixels(), all, backBuffer->image, backBuffer->Pixels(), all, true)) {
+        backBuffer->image.BeforeCpuAccess(backBuffer->Pixels());
+        image.BeforeCpuAccess(Pixels(), true);
+        memcpy(bits, backBuffer->bits, pitch * height);
+        image.CpuWritten();
+    }
     Written();
     return DD_OK;
 }
@@ -217,6 +257,7 @@ HRESULT WINAPI SoftSurface::GetSurfaceDesc(LPDDSURFACEDESC2 desc)
 HRESULT WINAPI SoftSurface::Lock(LPRECT rect, LPDDSURFACEDESC2 desc, DWORD, HANDLE)
 {
     GdiFlush();
+    image.BeforeCpuAccess(Pixels());
     Describe(*desc);
     desc->lpSurface = rect ? static_cast<void *>(Row(rect->top) + rect->left) : static_cast<void *>(bits);
     return DD_OK;
@@ -224,6 +265,7 @@ HRESULT WINAPI SoftSurface::Lock(LPRECT rect, LPDDSURFACEDESC2 desc, DWORD, HAND
 
 HRESULT WINAPI SoftSurface::Unlock(LPRECT)
 {
+    image.CpuWritten();
     Written();
     return DD_OK;
 }
@@ -236,6 +278,7 @@ HRESULT WINAPI SoftSurface::GetDC(HDC *dc)
             return DDERR_GENERIC;
         previousBitmap = SelectObject(memoryDc, bitmap);
     }
+    image.BeforeCpuAccess(Pixels());
     SetViewportOrgEx(memoryDc, 0, kGuardRows, NULL);
     *dc = memoryDc;
     return DD_OK;
@@ -244,6 +287,7 @@ HRESULT WINAPI SoftSurface::GetDC(HDC *dc)
 HRESULT WINAPI SoftSurface::ReleaseDC(HDC)
 {
     GdiFlush();
+    image.CpuWritten();
     Written();
     return DD_OK;
 }
@@ -296,6 +340,7 @@ ULONG WINAPI SoftSurface::Release()
     if (left == 0) {
         SoftDisplay::Instance().Forget(this);
         SetClipper(NULL);
+        image.Free();
         if (backBuffer != NULL)
             backBuffer->Release();
         if (memoryDc != NULL) {

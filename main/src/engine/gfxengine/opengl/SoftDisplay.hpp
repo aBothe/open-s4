@@ -24,6 +24,7 @@ public:
     bool SetDisplayMode(uint32_t width, uint32_t height);
     /* the window of a clipper, used while SetCooperativeLevel has given none */
     void SetClipperWindow(HWND hwnd);
+    HWND Window() const { return window; }
     uint32_t Width() const;
     uint32_t Height() const;
 

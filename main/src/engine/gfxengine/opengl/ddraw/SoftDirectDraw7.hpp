@@ -1,9 +1,9 @@
 /*
- * SoftDirectDraw7.hpp - SoftDirectDraw7: the IDirectDraw7 of the software DirectDraw. It refuses IDirect3D7, so the
- * engine finds no hardware rendering and draws in software. No original counterpart.
+ * SoftDirectDraw7.hpp - SoftDirectDraw7: the IDirectDraw7 of the software DirectDraw. It offers IDirect3D7 only with
+ * S4REBUILD_GLHW=1; without it the engine finds no hardware rendering and draws in software. No original counterpart.
  */
-#ifndef S4R_ENGINE_GFXENGINE_OPENGL_SOFTDIRECTDRAW7_HPP
-#define S4R_ENGINE_GFXENGINE_OPENGL_SOFTDIRECTDRAW7_HPP
+#ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP
+#define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP
 
 #include <windows.h>
 #include <ddraw.h>

@@ -1,11 +1,13 @@
 /* SoftDirectDraw7.cpp - see SoftDirectDraw7.hpp. */
-#include "engine/gfxengine/opengl/SoftDirectDraw7.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftDirectDraw7.hpp"
 #include <stddef.h>
 #include <string.h>
 #include "engine/gfxengine/GfxConstants.hpp"
-#include "engine/gfxengine/opengl/SoftClipper.hpp"
+#include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
+#include "engine/gfxengine/opengl/hardware/SoftDirect3D7.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftClipper.hpp"
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
-#include "engine/gfxengine/opengl/SoftSurface.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 
 namespace engine::gfxengine::opengl {
 
@@ -19,9 +21,14 @@ SoftDirectDraw7::SoftDirectDraw7() { SoftDisplay::Instance().AddDirectDraw(); }
 
 HRESULT WINAPI SoftDirectDraw7::QueryInterface(REFIID iid, LPVOID *out)
 {
+    if (DirectDrawBackend::HardwareEnabled()
+        && memcmp(&iid, constants::kIidDirect3D7, sizeof constants::kIidDirect3D7) == 0) {
+        *out = static_cast<IDirect3D7 *>(new SoftDirect3D7());
+        return DD_OK;
+    }
     if (memcmp(&iid, constants::kIidDirectDraw7, sizeof constants::kIidDirectDraw7) != 0) {
         *out = NULL;
-        return E_NOINTERFACE; /* no Direct3D: the engine renders in software */
+        return E_NOINTERFACE; /* without Direct3D the engine renders in software */
     }
     AddRef();
     *out = static_cast<IDirectDraw7 *>(this);
@@ -112,8 +119,10 @@ HRESULT WINAPI SoftDirectDraw7::GetAvailableVidMem(LPDDSCAPS2, LPDWORD total, LP
 {
     if (total != NULL)
         *total = kVideoMemory;
+    /* asked for the object cache surfaces only: too little for any, as on a card above 2 GB with Windows' Direct3D
+     * (its sizes are negative to the engine's signed test) */
     if (free != NULL)
-        *free = kVideoMemory;
+        *free = 1u << 20;
     return DD_OK;
 }
 

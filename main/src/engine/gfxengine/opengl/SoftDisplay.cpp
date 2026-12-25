@@ -1,6 +1,6 @@
 /* SoftDisplay.cpp - see SoftDisplay.hpp. */
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
-#include "engine/gfxengine/opengl/SoftSurface.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 
 namespace engine::gfxengine::opengl {
 

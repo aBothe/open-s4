@@ -66,7 +66,7 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
 
     /* rebuild difference: the OpenGL backend has no Direct3D, so a request for hardware rendering is a software
      * request (without this the engine refuses the configuration and the game falls back to 800x600) */
-    if (isNT4 != 0 || opengl::DirectDrawBackend::Enabled())
+    if (isNT4 != 0 || (opengl::DirectDrawBackend::Enabled() && !opengl::DirectDrawBackend::HardwareEnabled()))
         cfg->Set(engine::GfxConfigFlags::LandscapeHw | engine::GfxConfigFlags::ObjectHw, false);
 
     GFX_TRACE("GFX ENGINE: ---------------------");

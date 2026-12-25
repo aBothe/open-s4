@@ -14,18 +14,15 @@ class SoftSurface;
 
 class GlPresenter {
 public:
-    void Show(HWND hwnd, const SoftSurface &surface);
+    void Show(HWND hwnd, SoftSurface &surface);
 
 private:
-    bool Attach(HWND hwnd);
+    void Upload(SoftSurface &surface);
 
-    HWND window = NULL;
-    HDC dc = NULL;
-    HGLRC context = NULL;
+    uint32_t generation = 0;
     unsigned texture = 0;
     uint32_t textureWidth = 0;
     uint32_t textureHeight = 0;
-    bool failed = false;
 };
 
 } // namespace engine::gfxengine::opengl
