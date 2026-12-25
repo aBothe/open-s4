@@ -95,7 +95,7 @@ void CC_THISCALL RebuiltGuiEngine::InitShadeTables(void *)
 {
     int32_t r = 0x96, g = 4, b = 0xc;
     int32_t counter = 0;
-    for (uint16_t *entry = ShadeTableA; entry < ShadeTableB; ++entry, ++counter) {
+    for (uint16_t *entry = ShadeTableA; entry < ShadeTableA + 16; ++entry, ++counter) {
         *entry = GUI_ConvertRgbToHicol(r, g, b);
         double t = static_cast<double>(counter) * 0.08f + 1.0;
         r = ClampUpper255(static_cast<int32_t>(t * 150.0));
