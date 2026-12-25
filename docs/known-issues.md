@@ -20,6 +20,9 @@ Not tested: the correct arguments to clear the layers on game end, and whether t
 ## Sawmill disappears (open, not reproduced)
 After some time in a game the sawmill vanishes, leaving only the grass-less ground site. Suspects: the object-code commits 93fd5bd (per-cell object lists), 96df94a (LoadObjectByKind), 0339c15 (ReleaseObjectTasks) and 601fadd (ReleaseTaskLists). Not suspected: the hook listing (the assumed-unused flag only marks entries; the trap only logs) and the release and callback changes 30d8354, 8e2eead and aa7a806, which call the functions the hooks already jumped to. To reproduce: run a mission (romans1 or a sawmill map) with the current build, then bisect the object commits.
 
+## Building-spot markers are slow on large maps (open, to optimise later)
+Reported by the user for the original game: the frame rate drops severely on large maps when the markers are about to be shown. Not measured here yet, so the cause is open. The markers are drawn per cell by object draw slot 5 (software 0x18C22550, hardware 0x18C0AB30), and `DrawObjects` asks the game for each cell's icon through `S4R_GfxIconGet` (0x402F30), which walks its sorted list from the start on every call. That walk is a candidate, as are the game's computation of the markers and the drawing itself.
+
 ## Save and load (open)
 `savetest.ps1 -Name rt2` on romans1 wrote a save; the script then printed "TIMEOUT waiting for 'starting the game'", a wait marker that did not appear. The save itself was made, and the wait is not yet checked against the script. `loadtest.ps1 -Save rt2` loaded it: "loading save 'S4RLoadTest'", "the state for the loaded game is pushed", normal exit, no fatal exception. The loaded game screenshot shows a correct mission. Open: the "file could not be loaded: Gfx\9.p24" line appears in the load log and is not yet compared with the original.
 
