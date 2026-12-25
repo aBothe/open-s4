@@ -15,10 +15,34 @@
  *                     ramp table (0x1880B780), then recombined;
  *   RleRemapRgb565    R5 and B5 as above, G6 (5..10) through the 64-entry ramp table (0x1880B740).
  */
-#include "engine/guiengine/GuiBlitA.hpp"
+#include "engine/guiengine/blit/GuiRampTables.hpp"
+#include "engine/guiengine/blit/GuiBlitA.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 
-namespace engine::guiengine {
+/* The scratch words of the three RLE blitters: the asm stores its arguments and running values here, as the original does in its own
+ * data (the original address is in each comment). C names, so that the asm can use them. */
+extern "C" {
+__attribute__((used)) int32_t S4RGui_RleRgb555Width; /* 0x1880B58C */
+__attribute__((used)) int32_t S4RGui_RleRgb565Arg5; /* 0x1880B5AC */
+__attribute__((used)) int32_t S4RGui_RleRgb565Stride; /* 0x1880B5C8 */
+__attribute__((used)) int32_t S4RGui_RlePaletteArg5; /* 0x1880B5D8 */
+__attribute__((used)) int32_t S4RGui_RlePaletteWidth; /* 0x1880B5DC */
+__attribute__((used)) int32_t S4RGui_RleRgb565Width; /* 0x1880B5F0 */
+__attribute__((used)) int32_t S4RGui_RleRgb565Dst; /* 0x1880B5F8 */
+__attribute__((used)) int32_t S4RGui_RleRgb565Palette; /* 0x1880B600 */
+__attribute__((used)) int32_t S4RGui_RleRgb555Stride; /* 0x1880B610 */
+__attribute__((used)) int32_t S4RGui_RleRgb555Palette; /* 0x1880B618 */
+__attribute__((used)) int32_t S4RGui_RlePaletteDst; /* 0x1880B6A8 */
+__attribute__((used)) int32_t S4RGui_RlePalettePalette; /* 0x1880B6D0 */
+__attribute__((used)) int32_t S4RGui_RleRgb555Src; /* 0x1880B6D8 */
+__attribute__((used)) int32_t S4RGui_RleRgb565Src; /* 0x1880B6F0 */
+__attribute__((used)) int32_t S4RGui_RleRgb555Dst; /* 0x1880B700 */
+__attribute__((used)) int32_t S4RGui_RlePaletteStride; /* 0x1880B704 */
+__attribute__((used)) int32_t S4RGui_RlePaletteSrc; /* 0x1880B7B4 */
+__attribute__((used)) int32_t S4RGui_RleRgb555Arg5; /* 0x1880B7B8 */
+}
+
+namespace engine::guiengine::blit {
 
 /* 0x18801670, cdecl, 6 stack arguments (palette, src, dst, stride, width, arg5): the RLE copy of palette words. Literal
  * pixel: dst word = palette[n]. Stash globals: RlePaletteArg(0..5). */
@@ -30,24 +54,24 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RlePalette(int32_t palette, const
         "mov eax, dword ptr [ebp + 8]\n\t"
         "mov ecx, dword ptr [ebp + 0x10]\n\t"
         "mov edx, dword ptr [ebp + 0xc]\n\t"
-        "mov dword ptr [0x1880b6d0], eax\n\t"
+        "mov dword ptr [_S4RGui_RlePalettePalette], eax\n\t"
         "mov eax, dword ptr [ebp + 0x14]\n\t"
-        "mov dword ptr [0x1880b6a8], ecx\n\t"
+        "mov dword ptr [_S4RGui_RlePaletteDst], ecx\n\t"
         "mov ecx, dword ptr [ebp + 0x18]\n\t"
-        "mov dword ptr [0x1880b7b4], edx\n\t"
+        "mov dword ptr [_S4RGui_RlePaletteSrc], edx\n\t"
         "mov edx, dword ptr [ebp + 0x1c]\n\t"
         "push ebx\n\t"
         "push esi\n\t"
         "push edi\n\t"
-        "mov dword ptr [0x1880b704], eax\n\t"
-        "mov dword ptr [0x1880b5dc], ecx\n\t"
-        "mov dword ptr [0x1880b5d8], edx\n\t"
+        "mov dword ptr [_S4RGui_RlePaletteStride], eax\n\t"
+        "mov dword ptr [_S4RGui_RlePaletteWidth], ecx\n\t"
+        "mov dword ptr [_S4RGui_RlePaletteArg5], edx\n\t"
         "pushal\n\t"
-        "mov ebp, dword ptr [0x1880b6d0]\n\t"
-        "mov esi, dword ptr [0x1880b7b4]\n\t"
-        "mov edi, dword ptr [0x1880b6a8]\n\t"
+        "mov ebp, dword ptr [_S4RGui_RlePalettePalette]\n\t"
+        "mov esi, dword ptr [_S4RGui_RlePaletteSrc]\n\t"
+        "mov edi, dword ptr [_S4RGui_RlePaletteDst]\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b5dc]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RlePaletteWidth]\n\t"
         "xor eax, eax\n\t"
         "jmp r1_loop\n\t"
         "r1_loop:\n\t"
@@ -63,8 +87,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RlePalette(int32_t palette, const
         "jbe r1_skipadd\n\t"
         "sub ebx, ecx\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b5dc]\n\t"
-        "add edi, dword ptr [0x1880b704]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RlePaletteWidth]\n\t"
+        "add edi, dword ptr [_S4RGui_RlePaletteStride]\n\t"
         "r1_skipadd:\n\t"
         "add edx, ebx\n\t"
         "sub ecx, ebx\n\t"
@@ -75,8 +99,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RlePalette(int32_t palette, const
         "test ecx, ecx\n\t"
         "jg r1_loop\n\t"
         "r1_rowend:\n\t"
-        "add edi, dword ptr [0x1880b704]\n\t"
-        "mov ecx, dword ptr [0x1880b5dc]\n\t"
+        "add edi, dword ptr [_S4RGui_RlePaletteStride]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RlePaletteWidth]\n\t"
         "mov edx, 0xffffffff\n\t"
         "jmp r1_loop\n\t"
         "r1_lit:\n\t"
@@ -166,24 +190,24 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb555(int32_t palette, c
         "mov eax, dword ptr [ebp + 8]\n\t"
         "mov ecx, dword ptr [ebp + 0x10]\n\t"
         "mov edx, dword ptr [ebp + 0xc]\n\t"
-        "mov dword ptr [0x1880b618], eax\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Palette], eax\n\t"
         "mov eax, dword ptr [ebp + 0x14]\n\t"
-        "mov dword ptr [0x1880b700], ecx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Dst], ecx\n\t"
         "mov ecx, dword ptr [ebp + 0x18]\n\t"
-        "mov dword ptr [0x1880b6d8], edx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Src], edx\n\t"
         "mov edx, dword ptr [ebp + 0x1c]\n\t"
         "push ebx\n\t"
         "push esi\n\t"
         "push edi\n\t"
-        "mov dword ptr [0x1880b610], eax\n\t"
-        "mov dword ptr [0x1880b58c], ecx\n\t"
-        "mov dword ptr [0x1880b7b8], edx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Stride], eax\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Width], ecx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb555Arg5], edx\n\t"
         "pushal\n\t"
-        "mov ebp, dword ptr [0x1880b618]\n\t"
-        "mov esi, dword ptr [0x1880b6d8]\n\t"
-        "mov edi, dword ptr [0x1880b700]\n\t"
+        "mov ebp, dword ptr [_S4RGui_RleRgb555Palette]\n\t"
+        "mov esi, dword ptr [_S4RGui_RleRgb555Src]\n\t"
+        "mov edi, dword ptr [_S4RGui_RleRgb555Dst]\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b58c]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb555Width]\n\t"
         "xor eax, eax\n\t"
         "jmp r2_loop\n\t"
         "r2_loop:\n\t"
@@ -199,8 +223,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb555(int32_t palette, c
         "jbe r2_skipadd\n\t"
         "sub ebx, ecx\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b58c]\n\t"
-        "add edi, dword ptr [0x1880b610]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb555Width]\n\t"
+        "add edi, dword ptr [_S4RGui_RleRgb555Stride]\n\t"
         "r2_skipadd:\n\t"
         "add edx, ebx\n\t"
         "sub ecx, ebx\n\t"
@@ -211,8 +235,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb555(int32_t palette, c
         "test ecx, ecx\n\t"
         "jg r2_loop\n\t"
         "r2_rowend:\n\t"
-        "add edi, dword ptr [0x1880b610]\n\t"
-        "mov ecx, dword ptr [0x1880b58c]\n\t"
+        "add edi, dword ptr [_S4RGui_RleRgb555Stride]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb555Width]\n\t"
         "mov edx, 0xffffffff\n\t"
         "jmp r2_loop\n\t"
         "r2_lit:\n\t"
@@ -226,9 +250,9 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb555(int32_t palette, c
         "shr eax, 0xa\n\t"
         "shr edx, 5\n\t"
         "and ebx, 0x1f\n\t"
-        "mov al, byte ptr [eax + 0x1880b780]\n\t"
-        "mov dl, byte ptr [edx + 0x1880b780]\n\t"
-        "mov bl, byte ptr [ebx + 0x1880b780]\n\t"
+        "mov al, byte ptr [eax + _S4RGui_RampTable32]\n\t"
+        "mov dl, byte ptr [edx + _S4RGui_RampTable32]\n\t"
+        "mov bl, byte ptr [ebx + _S4RGui_RampTable32]\n\t"
         "shl eax, 0xa\n\t"
         "shl edx, 5\n\t"
         "add ebx, eax\n\t"
@@ -319,24 +343,24 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb565(int32_t palette, c
         "mov eax, dword ptr [ebp + 8]\n\t"
         "mov ecx, dword ptr [ebp + 0x10]\n\t"
         "mov edx, dword ptr [ebp + 0xc]\n\t"
-        "mov dword ptr [0x1880b600], eax\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Palette], eax\n\t"
         "mov eax, dword ptr [ebp + 0x14]\n\t"
-        "mov dword ptr [0x1880b5f8], ecx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Dst], ecx\n\t"
         "mov ecx, dword ptr [ebp + 0x18]\n\t"
-        "mov dword ptr [0x1880b6f0], edx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Src], edx\n\t"
         "mov edx, dword ptr [ebp + 0x1c]\n\t"
         "push ebx\n\t"
         "push esi\n\t"
         "push edi\n\t"
-        "mov dword ptr [0x1880b5c8], eax\n\t"
-        "mov dword ptr [0x1880b5f0], ecx\n\t"
-        "mov dword ptr [0x1880b5ac], edx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Stride], eax\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Width], ecx\n\t"
+        "mov dword ptr [_S4RGui_RleRgb565Arg5], edx\n\t"
         "pushal\n\t"
-        "mov ebp, dword ptr [0x1880b600]\n\t"
-        "mov esi, dword ptr [0x1880b6f0]\n\t"
-        "mov edi, dword ptr [0x1880b5f8]\n\t"
+        "mov ebp, dword ptr [_S4RGui_RleRgb565Palette]\n\t"
+        "mov esi, dword ptr [_S4RGui_RleRgb565Src]\n\t"
+        "mov edi, dword ptr [_S4RGui_RleRgb565Dst]\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b5f0]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb565Width]\n\t"
         "xor eax, eax\n\t"
         "jmp r3_loop\n\t"
         "r3_loop:\n\t"
@@ -352,8 +376,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb565(int32_t palette, c
         "jbe r3_skipadd\n\t"
         "sub ebx, ecx\n\t"
         "mov edx, 0xffffffff\n\t"
-        "mov ecx, dword ptr [0x1880b5f0]\n\t"
-        "add edi, dword ptr [0x1880b5c8]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb565Width]\n\t"
+        "add edi, dword ptr [_S4RGui_RleRgb565Stride]\n\t"
         "r3_skipadd:\n\t"
         "add edx, ebx\n\t"
         "sub ecx, ebx\n\t"
@@ -364,8 +388,8 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb565(int32_t palette, c
         "test ecx, ecx\n\t"
         "jg r3_loop\n\t"
         "r3_rowend:\n\t"
-        "add edi, dword ptr [0x1880b5c8]\n\t"
-        "mov ecx, dword ptr [0x1880b5f0]\n\t"
+        "add edi, dword ptr [_S4RGui_RleRgb565Stride]\n\t"
+        "mov ecx, dword ptr [_S4RGui_RleRgb565Width]\n\t"
         "mov edx, 0xffffffff\n\t"
         "jmp r3_loop\n\t"
         "r3_lit:\n\t"
@@ -379,9 +403,9 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb565(int32_t palette, c
         "shr eax, 0xb\n\t"
         "shr edx, 5\n\t"
         "and ebx, 0x1f\n\t"
-        "mov al, byte ptr [eax + 0x1880b780]\n\t"
-        "mov dl, byte ptr [edx + 0x1880b740]\n\t"
-        "mov bl, byte ptr [ebx + 0x1880b780]\n\t"
+        "mov al, byte ptr [eax + _S4RGui_RampTable32]\n\t"
+        "mov dl, byte ptr [edx + _S4RGui_RampTable64]\n\t"
+        "mov bl, byte ptr [ebx + _S4RGui_RampTable32]\n\t"
         "shl edx, 5\n\t"
         "shl eax, 0xb\n\t"
         "add ebx, edx\n\t"
@@ -463,4 +487,4 @@ __attribute__((naked)) void CC_CDECL GuiBlitA::RleRemapRgb565(int32_t palette, c
         ".att_syntax prefix\n\t");
 }
 
-} /* namespace engine::guiengine */
+} /* namespace engine::guiengine::blit */

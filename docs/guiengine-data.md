@@ -244,7 +244,7 @@ Both records are set by the static initializers of the CRT list (0x1880B024 -> t
 - 0x18811AFC is the end pointer of OpenedDialog (14 entries), not an object.
 - CONFLICT: 0x18811E7C is PlainTooltip+0x14C (controlIndex) by the 0x150 record size, but 0x188086DA uses it as a counter (CRT _onexit-like code). One of the two is wrong; the record size or the counter address needs checking in the disassembly.
 - 0x18811E80, 0x18811E84..0x18811E87, 0x18811E88, 0x18811E8C..0x18811E8F: CRT bookkeeping of the code at 0x188086xx (guess); the code is not decoded here.
-- 0x1880B570..0x1880B7C0 (about 75 scratch words, one per use in the blitter routines 0x18801000-0x18802720): named by use only; 11 of them (PaletteBlitArg) and the two pointers (PaletteBlitSrcPtr, PaletteBlitDstPtr) are named in GuiEngineGlobals.hpp.
+- 0x1880B570..0x1880B7C0 (about 75 scratch words, one per use in the blitter routines 0x18801000-0x18802720): named by use only; in the rebuild they are C++ variables in engine/guiengine/blit/ (asm blitters) or locals (C++ blitters); the DLL words are unused.
 - 0x1880B7BC and 0x1880B7BD: address-only references in 0x18803970 (static init); no size known.
 - The CRT list entries 0x18808826 (_initterm, guess from the call pattern) and the thunks 0x18808520 and 0x18808560: only the ctor of the tooltip is decoded; the two byte flags are set by the thunks but not decoded.
 - Address-only references (size unknown, no access width): 0x18809F9E. The rows are shown with size '?'.

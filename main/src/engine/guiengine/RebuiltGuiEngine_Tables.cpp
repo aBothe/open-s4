@@ -4,24 +4,30 @@
  * 0x55555556 is i / 3. The routine takes no arguments and returns nothing (plain ret). */
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
-#include "engine/guiengine/GuiEngineGlobals.hpp"
+#include "engine/guiengine/blit/GuiRampTables.hpp"
+
+extern "C" {
+uint8_t S4RGui_RampTable32[32];
+uint8_t S4RGui_RampTable64[64];
+uint8_t S4RGui_RampTable96[96];
+}
 
 namespace engine::guiengine {
 
 /* 0x18801000 (cdecl, no arguments): fills the three tables */
 void CC_CDECL RebuiltGuiEngine::BuildRampTables(void)
 {
-    uint8_t *a = RampTable32();
+    uint8_t *a = S4RGui_RampTable32;
     for (uint32_t i = 0; i < 32; ++i) {
         uint32_t v = i + (4 * i) / 10;
         a[i] = static_cast<uint8_t>(v > 31 ? 31 : v);
     }
-    uint8_t *b = RampTable64();
+    uint8_t *b = S4RGui_RampTable64;
     for (uint32_t i = 0; i < 64; ++i) {
         uint32_t v = i + (4 * i) / 10;
         b[i] = static_cast<uint8_t>(v > 63 ? 63 : v);
     }
-    uint8_t *c = RampTable96();
+    uint8_t *c = S4RGui_RampTable96;
     for (uint32_t i = 0; i < 96; ++i)
         c[i] = static_cast<uint8_t>(i / 3);
 }

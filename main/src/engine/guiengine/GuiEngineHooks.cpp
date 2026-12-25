@@ -11,7 +11,7 @@
 #include "engine/guiengine/GuiEventProc.hpp"
 #include "engine/guiengine/TextMetrics.hpp"
 #include "engine/guiengine/TooltipWidget.hpp"
-#include "engine/guiengine/PaletteBlit.hpp"
+#include "engine/guiengine/blit/PaletteBlit.hpp"
 
 /* thunks defined in GuiControl.cpp, TooltipWidget.cpp and TextMetrics.cpp (the original entries are __cdecl / __thiscall) */
 bool CC_CDECL GuiControl_SetFlag(engine::guiengine::GuiControl *c, uint8_t mask, uint8_t on);
@@ -130,7 +130,7 @@ void WipeReplacedCode()
 void CC_CDECL PaletteBlit_CopyRows(int32_t srcBase, int32_t srcStride, int32_t srcX, int32_t srcRow, int32_t width, int32_t height,
                                    int32_t dstBase, int32_t dstStride, int32_t dstX, int32_t dstRow, int32_t palette)
 {
-    engine::guiengine::PaletteBlit::CopyRows(srcBase, srcStride, srcX, srcRow, width, height, dstBase, dstStride, dstX, dstRow, palette);
+    engine::guiengine::blit::PaletteBlit::CopyRows(srcBase, srcStride, srcX, srcRow, width, height, dstBase, dstStride, dstX, dstRow, palette);
 }
 
 void S4R_InstallGuiEngineHooks()

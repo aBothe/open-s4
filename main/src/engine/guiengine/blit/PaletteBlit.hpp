@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include "msvc6.h"
 
-namespace engine::guiengine {
+namespace engine::guiengine::blit {
 
 struct PaletteBlit {
     /* 0x18802150: copies `height` rows (at least one) of `width` pixels. Source and destination are byte addresses:
@@ -15,6 +15,6 @@ struct PaletteBlit {
                          int32_t dstBase, int32_t dstStride, int32_t dstX, int32_t dstRow, int32_t palette);
 };
 
-} /* namespace engine::guiengine */
+} /* namespace engine::guiengine::blit */
 
 #endif

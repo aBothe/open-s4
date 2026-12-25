@@ -17,10 +17,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "engine/guiengine/GuiRenderControl.hpp"
-#include "engine/guiengine/GuiBlitA.hpp"
-#include "engine/guiengine/GuiBlitB.hpp"
-#include "engine/guiengine/GuiBlitC.hpp"
-#include "engine/guiengine/PaletteBlit.hpp"
+#include "engine/guiengine/blit/GuiBlitA.hpp"
+#include "engine/guiengine/blit/GuiBlitB.hpp"
+#include "engine/guiengine/blit/GuiBlitC.hpp"
+#include "engine/guiengine/blit/PaletteBlit.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -112,7 +112,7 @@ void GuiRenderControl::DrawBackground(uint8_t *dst, int32_t stride, const GuiCon
 
     if ((flags & 1) == 0) {
         /* 0x188041FD: the palette itself, source row width = the dialog width (dialog + 6) */
-        PaletteBlit::CopyRows(Addr(image + 0xC), dialog->w, x, y, w, h, Addr(dst), stride, x, y, Addr(palette));
+        blit::PaletteBlit::CopyRows(Addr(image + 0xC), dialog->w, x, y, w, h, Addr(dst), stride, x, y, Addr(palette));
         return;
     }
     if ((flags & 2) == 0) {
@@ -121,11 +121,11 @@ void GuiRenderControl::DrawBackground(uint8_t *dst, int32_t stride, const GuiCon
         __builtin_memcpy(local, palette, sizeof(local));
         local[0] = 0x1F;
         local[1] = 0x1F;
-        PaletteBlit::CopyRows(Addr(image + 0xC), dialog->w, x, y, w, h, Addr(dst), stride, x, y, Addr(local));
+        blit::PaletteBlit::CopyRows(Addr(image + 0xC), dialog->w, x, y, w, h, Addr(dst), stride, x, y, Addr(local));
         return;
     }
     /* 0x18804169: bit 0 and bit 1: checkered fill, colours 0 and 0x1F */
-    GuiBlitC::FillCheckeredRows(Addr(dst), stride, x, y, w, h, 0, 0x1F);
+    blit::GuiBlitC::FillCheckeredRows(Addr(dst), stride, x, y, w, h, 0, 0x1F);
 }
 
 /* 0x18804280 .. 0x18804481 (kind 0xA), then the frame of 0x188043C2 .. 0x1880447C: always true */
@@ -152,7 +152,7 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     if (value > 0) {
         for (int32_t col = x + 1; col < x + w - 1; ++col) {
             const uint16_t colour = ShadeTableB()[static_cast<int32_t>(acc)];
-            GuiBlitC::FillColumnSpan(Addr(dst), stride, col, top, bottom, colour);
+            blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, col, top, bottom, colour);
             acc = static_cast<float>(static_cast<double>(step) + static_cast<double>(acc));
         }
     }
@@ -162,7 +162,7 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     if (value < 100) {
         for (int32_t col = x + 1; col < x + w - 1; ++col) {
             const uint16_t colour = ShadeTableA()[static_cast<int32_t>(acc)];
-            GuiBlitC::FillColumnSpan(Addr(dst), stride, col, y + 1, top, colour);
+            blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, col, y + 1, top, colour);
             acc = static_cast<float>(static_cast<double>(step) + static_cast<double>(acc));
         }
     }
@@ -172,10 +172,10 @@ bool GuiRenderControl::DrawBar(uint8_t *dst, int32_t stride, const GuiControl *c
     const int32_t right = x + w - 1;
     const uint16_t frameB = static_cast<uint16_t>(ShadeColourB());
     const uint16_t frameA = static_cast<uint16_t>(ShadeColourA());
-    GuiBlitC::FillColumnSpan(Addr(dst), stride, x, y, bottom, frameB);
-    GuiBlitC::FillColumnSpan(Addr(dst), stride, right, y, bottom, frameA);
-    GuiBlitC::FillRowSpan(Addr(dst), stride, x, y, right, frameB);
-    GuiBlitC::FillRowSpan(Addr(dst), stride, x, bottom, right, frameA);
+    blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, x, y, bottom, frameB);
+    blit::GuiBlitC::FillColumnSpan(Addr(dst), stride, right, y, bottom, frameA);
+    blit::GuiBlitC::FillRowSpan(Addr(dst), stride, x, y, right, frameB);
+    blit::GuiBlitC::FillRowSpan(Addr(dst), stride, x, bottom, right, frameA);
     return true;
 }
 
@@ -244,18 +244,18 @@ bool GuiRenderControl::DrawImage(uint8_t *dst, int32_t stride, int32_t surfW, in
     if (flags & 2) {
         /* 0x18801810 (mode 1) or 0x188019F0 */
         if (mode1)
-            GuiBlitA::RleRemapRgb555(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
+            blit::GuiBlitA::RleRemapRgb555(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
         else
-            GuiBlitA::RleRemapRgb565(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
+            blit::GuiBlitA::RleRemapRgb565(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
     } else if (flags & 4) {
         /* 0x18801BD0 (mode 1) or 0x18801DA0 */
         if (mode1)
-            GuiBlitB::BlitRle555Grey(palette, src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
+            blit::GuiBlitB::BlitRle555Grey(palette, src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
         else
-            GuiBlitB::BlitRle565Grey(palette, src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
+            blit::GuiBlitB::BlitRle565Grey(palette, src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
     } else {
         /* 0x18801670 */
-        GuiBlitA::RlePalette(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
+        blit::GuiBlitA::RlePalette(Addr(palette), src, reinterpret_cast<uint16_t *>(pos), stride, w, h);
     }
     return DrawCaret(dst, stride, ctrl);
 }
@@ -269,7 +269,7 @@ bool GuiRenderControl::DrawCaret(uint8_t *dst, int32_t stride, const GuiControl 
         for (int32_t i = ctrl->wrapSkip; i < ctrl->charCount; ++i)
             sum += CharWidths()[i];
         uint8_t *base = dst + ctrl->y * stride + 2 * ctrl->x;
-        GuiBlitC::FillColumnSpan(Addr(base), stride, sum + 2, 0, ctrl->h - 1, 0xFFFF);
+        blit::GuiBlitC::FillColumnSpan(Addr(base), stride, sum + 2, 0, ctrl->h - 1, 0xFFFF);
     }
     return true;
 }

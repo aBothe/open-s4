@@ -5,7 +5,7 @@
  *
  * Frame of LockOwnerImage (S = esp after the prologue): out[0] at S+0x10, out[1] at S+0x14. EraseOwnerImage: out[0] at S+0x14,
  * out[1] at S+0x18; its pitch local is at S+0x10. */
-#include "engine/guiengine/PaletteBlit.hpp"
+#include "engine/guiengine/blit/PaletteBlit.hpp"
 #include <stdint.h>
 #include "engine/guiengine/RebuiltGuiEngine.hpp"
 #include "engine/guiengine/GuiControl.hpp"
@@ -36,7 +36,7 @@ typedef void (CC_THISCALL *OwnerLookupFn)(void *owner, OwnerImageRef *out, uint3
 void OwnerImageBlit(void *image, uint32_t recW, uint32_t ctrlX, uint32_t ctrlY, uint32_t ctrlW, uint32_t ctrlH,
                     uint16_t *pixels, uint32_t pitch, uint32_t ctrlX2, uint32_t ctrlY2, uint32_t extra)
 {
-    PaletteBlit::CopyRows(static_cast<int32_t>(reinterpret_cast<uintptr_t>(image)), static_cast<int32_t>(recW),
+    blit::PaletteBlit::CopyRows(static_cast<int32_t>(reinterpret_cast<uintptr_t>(image)), static_cast<int32_t>(recW),
                           static_cast<int32_t>(ctrlX), static_cast<int32_t>(ctrlY), static_cast<int32_t>(ctrlW),
                           static_cast<int32_t>(ctrlH), static_cast<int32_t>(reinterpret_cast<uintptr_t>(pixels)),
                           static_cast<int32_t>(pitch), static_cast<int32_t>(ctrlX2), static_cast<int32_t>(ctrlY2),

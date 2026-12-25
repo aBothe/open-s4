@@ -4,15 +4,15 @@
  *  - the owner block (0x2D0 bytes: image at +0, palette at +4) and the palette copy (512 bytes) are locals of Render;
  *  - the text rect of DrawControlText is {left, top, right, bottom}; the shadow step adds the shadow offset to all four
  *    sides before the first DrawText and subtracts it again after it.
- * Calls that are not in this file: 0x188040E0 (GuiRenderControl::Draw), PaletteBlit::CopyRows (0x18802150),
- * GuiBlitC::FillDitheredRows (0x188023D0) and the GfxEngine / MSVCRT imports of GuiImports.hpp. */
+ * Calls that are not in this file: 0x188040E0 (GuiRenderControl::Draw), blit::PaletteBlit::CopyRows (0x18802150),
+ * blit::GuiBlitC::FillDitheredRows (0x188023D0) and the GfxEngine / MSVCRT imports of GuiImports.hpp. */
 #include "engine/guiengine/GuiRenderControl.hpp"
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
 #include "engine/guiengine/GuiRenderDialog.hpp"
-#include "engine/guiengine/GuiBlitC.hpp"
-#include "engine/guiengine/PaletteBlit.hpp"
+#include "engine/guiengine/blit/GuiBlitC.hpp"
+#include "engine/guiengine/blit/PaletteBlit.hpp"
 #include "engine/guiengine/GuiControl.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
@@ -137,7 +137,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
                 pixels = BeginWrite(gfx, dlg->id, &pitch);
                 if (pixels == nullptr)
                     return;
-                GuiBlitC::FillDitheredRows(static_cast<int32_t>(uintptr_t(pixels)), static_cast<int32_t>(pitch), 0, 0,
+                blit::GuiBlitC::FillDitheredRows(static_cast<int32_t>(uintptr_t(pixels)), static_cast<int32_t>(pitch), 0, 0,
                                            dlg->w, dlg->h, 0);
                 writing = true;
             } else {
@@ -178,7 +178,7 @@ void CC_CDECL GuiRenderDialog::Render(int32_t dialog)
                     words[1] = 0x1F;
                     palette = static_cast<uint32_t>(uintptr_t(localPalette));
                 }
-                PaletteBlit::CopyRows(static_cast<int32_t>(uintptr_t(img) + 0xC), img->width, 0, 0, img->width, img->height,
+                blit::PaletteBlit::CopyRows(static_cast<int32_t>(uintptr_t(img) + 0xC), img->width, 0, 0, img->width, img->height,
                                       static_cast<int32_t>(uintptr_t(pixels)), static_cast<int32_t>(pitch), 0, 0,
                                       static_cast<int32_t>(palette));
             }

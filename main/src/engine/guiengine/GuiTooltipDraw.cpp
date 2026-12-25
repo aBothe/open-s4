@@ -4,8 +4,8 @@
 #include "engine/guiengine/GuiRenderDialog.hpp"
 #include <string.h>
 #include "engine/WinApi.hpp"
-#include "engine/guiengine/GuiBlitB.hpp"
-#include "engine/guiengine/GuiBlitC.hpp"
+#include "engine/guiengine/blit/GuiBlitB.hpp"
+#include "engine/guiengine/blit/GuiBlitC.hpp"
 #include "engine/guiengine/GuiDialogRecord.hpp"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/GuiImports.hpp"
@@ -152,7 +152,7 @@ bool TooltipDraw::ShowAt(TooltipWidget *self, int32_t x, int32_t y)
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot lock tooltip surface!");
         return false;
     }
-    GuiBlitB::FrameRect16(reinterpret_cast<uint8_t *>(pixels), static_cast<int32_t>(pitch), 0, 0, size.cx + 3, size.cy + 3, 0);
+    blit::GuiBlitB::FrameRect16(reinterpret_cast<uint8_t *>(pixels), static_cast<int32_t>(pitch), 0, 0, size.cx + 3, size.cy + 3, 0);
     GUI_EndWriteToSurface(gfx, self->surfaceId);
 
     HDC hdc = nullptr;
@@ -243,7 +243,7 @@ bool TooltipDraw::ShowForDialog(TooltipWidget *self)
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot lock tooltip surface!");
         return false;
     }
-    GuiBlitC::FillDitheredRows(PixelAddress(pixels), static_cast<int32_t>(pitch), 0, 0, d->w, d->h, 0x1F);
+    blit::GuiBlitC::FillDitheredRows(PixelAddress(pixels), static_cast<int32_t>(pitch), 0, 0, d->w, d->h, 0x1F);
     GUI_EndWriteToSurface(gfx, self->surfaceId);
 
     HDC hdc = nullptr;
@@ -295,7 +295,7 @@ bool TooltipDraw::RepaintForDialog(TooltipWidget *self)
         GUI_BBSupportTracePrintF(0, "GUI ENGINE: Cannot lock tooltip surface!");
         return false;
     }
-    GuiBlitC::FillDitheredRows(PixelAddress(pixels), static_cast<int32_t>(pitch), 0, 0, d->w, d->h, 0x1F);
+    blit::GuiBlitC::FillDitheredRows(PixelAddress(pixels), static_cast<int32_t>(pitch), 0, 0, d->w, d->h, 0x1F);
     GUI_EndWriteToSurface(gfx, self->surfaceId);
 
     if (self->text[0] == 0)
