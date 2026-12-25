@@ -169,10 +169,10 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
                 GfxRuntime::ReportError(hr, kTextLockFailed);
                 return Status::Failed;
             }
-            GAME_VAR(uint32_t, 0x18C76728) = f.deviceWidth;
-            GAME_VAR(uint32_t, 0x18C76724) = f.deviceWidth;
+            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0xC)) = f.deviceWidth;
+            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)) = f.deviceWidth;
             GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
-            GAME_VAR(uint32_t, 0x18C76720) = f.deviceHeight;
+            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)) = f.deviceHeight;
         }
 
         /* the bounding box: the two pairs in order (min and max), then clamped to the grid */
@@ -200,8 +200,8 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x10)) = maxA = rows - 1;
 
         /* the rectangle fill (pushal/popal in the listing): words of 0x18C39068 in the surface */
-        const int32_t pitch = GAME_VAR(int32_t, 0x18C76720);
-        uint8_t *edi = GAME_VAR(uint8_t *, 0x18C76724) + minB * pitch + minA + minA;
+        const int32_t pitch = GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x4));
+        uint8_t *edi = GAME_VAR(uint8_t *, (GFX_ADDR(S4R_surfaceState) + 0x8)) + minB * pitch + minA + minA;
         uint8_t *const start = edi;
         uint8_t *esi = start + 2 * (maxA - minA);
         const uint16_t word = GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78));

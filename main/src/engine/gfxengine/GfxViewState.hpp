@@ -36,7 +36,7 @@ public:
     static uint32_t &TwentyFourthPointer() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14)); }
 
     /* 0x18C76738: a table pointer (0x18C74C5C main, 0x18C7423C camera); what the tables hold is not known */
-    static uint32_t &Table76738() { return GAME_VAR(uint32_t, 0x18C76738); }
+    static uint32_t &Table76738() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x1C)); }
 
     /* 0x18C408F4 and 0x18C408F8: the pair that SetPair408F4 stores (their use is not known; named after their addresses) */
     static int32_t &Pair408F4X() { return GAME_VAR(int32_t, GFX_ADDR(S4R_pair408F4)); }

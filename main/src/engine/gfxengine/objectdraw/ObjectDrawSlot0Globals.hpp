@@ -25,14 +25,14 @@ struct ObjectDrawSlot0Globals {
     static uint32_t &InitialAccumulator() { return S4R_renderMask; }
 
     /* a pointer to the int32 extent table (0x18C76738): entry b0 gives the horizontal extent, entry b1 the vertical one */
-    static int32_t *&ExtentTable() { return GAME_VAR(int32_t *, 0x18C76738); }
+    static int32_t *&ExtentTable() { return GAME_VAR(int32_t *, (GFX_ADDR(S4R_surfaceState) + 0x1C)); }
 
     /* the destination surface: first pixel byte (0x18C76728), row pitch in bytes (0x18C76720), the clip window
      * as byte addresses (first byte 0x18C76724, behind-last byte 0x18C7672C) and the row width in bytes (0x18C76304) */
-    static uint8_t *&SurfaceBase() { return GAME_VAR(uint8_t *, 0x18C76728); }
-    static int32_t &SurfacePitch() { return GAME_VAR(int32_t, 0x18C76720); }
-    static uint8_t *&SurfaceLow() { return GAME_VAR(uint8_t *, 0x18C76724); }
-    static uint8_t *&SurfaceHigh() { return GAME_VAR(uint8_t *, 0x18C7672C); }
+    static uint8_t *&SurfaceBase() { return GAME_VAR(uint8_t *, (GFX_ADDR(S4R_surfaceState) + 0xC)); }
+    static int32_t &SurfacePitch() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)); }
+    static uint8_t *&SurfaceLow() { return GAME_VAR(uint8_t *, (GFX_ADDR(S4R_surfaceState) + 0x8)); }
+    static uint8_t *&SurfaceHigh() { return GAME_VAR(uint8_t *, (GFX_ADDR(S4R_surfaceState) + 0x10)); }
     static int32_t &RowBytes() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
 
     /* the per-pixel step of the horizontal accumulator: 0x18C76318 holds a pointer to the int32 (the value is *ptr) */

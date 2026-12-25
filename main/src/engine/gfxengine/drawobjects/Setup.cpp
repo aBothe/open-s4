@@ -177,13 +177,13 @@ Status Pieces::Setup(Frame &f)
         const uint32_t width = f.deviceWidth;
         const uint32_t heightOfRows = GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x4)) * height;
         const uint32_t surfacePointer = (width + heightOfRows) + 2u * GAME_VAR(uint32_t, GFX_ADDR(S4R_viewState));
-        GAME_VAR(uint32_t, 0x18C76720) = height;
-        GAME_VAR(uint32_t, 0x18C76728) = surfacePointer;
-        GAME_VAR(uint32_t, 0x18C76724) = surfacePointer;
+        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)) = height;
+        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0xC)) = surfacePointer;
+        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)) = surfacePointer;
         const uint32_t doubleRows = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
         GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = doubleRows;
         const uint32_t lastColumn = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14))) - 1u;
-        GAME_VAR(uint32_t, 0x18C7672C) = lastColumn * height + doubleRows + surfacePointer;
+        GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x10)) = lastColumn * height + doubleRows + surfacePointer;
     }
 
     /* the first row is the scroll row minus 7; the extra list gets the area (vtable slot 0, five arguments:

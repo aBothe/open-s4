@@ -27,15 +27,15 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C76318 points to the horizontal step (16.16) of the draws: a half-size draw halves it */
     static int32_t &StepValue() { return GAME_VAR(int32_t, GAME_VAR(uint32_t, (GFX_ADDR(S4R_drawState) + 0x14))); }
     /* 0x18C76738 points to a table of dwords; the header indices select the width and height in it */
-    static int32_t TableAt(uint32_t index) { return GAME_VAR(int32_t, GAME_VAR(uint32_t, 0x18C76738) + index * 4); }
+    static int32_t TableAt(uint32_t index) { return GAME_VAR(int32_t, GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x1C)) + index * 4); }
     /* 0x18C76724: the lowest byte address of the surface row window (the surface's first byte) */
-    static int32_t &SurfaceLow() { return GAME_VAR(int32_t, 0x18C76724); }
+    static int32_t &SurfaceLow() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)); }
     /* 0x18C7672C: the first byte address behind the surface */
-    static int32_t &SurfaceHigh() { return GAME_VAR(int32_t, 0x18C7672C); }
+    static int32_t &SurfaceHigh() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x10)); }
     /* 0x18C76728: the address of the surface pixel (0, 0) */
-    static uint32_t &SurfaceBase() { return GAME_VAR(uint32_t, 0x18C76728); }
+    static uint32_t &SurfaceBase() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0xC)); }
     /* 0x18C76720: the byte pitch of the surface rows */
-    static int32_t &SurfacePitch() { return GAME_VAR(int32_t, 0x18C76720); }
+    static int32_t &SurfacePitch() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)); }
     /* 0x18C76304: the width in bytes of the clip window of one row (used by the clipped draws only) */
     static int32_t &SurfaceClipWidth() { return GAME_VAR(int32_t, GFX_ADDR(S4R_drawState)); }
     /* 0x18C3A030: the start value of the horizontal phase accumulator (16.16) */
