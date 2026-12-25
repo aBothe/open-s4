@@ -868,6 +868,29 @@ bool Skipped(const char *tag, const char *skip)
     return false;
 }
 
+/* S4REBUILD_GFXWIPE=1, a test of independence: every byte of the original code except the installed jumps becomes int3,
+ * so original code that still runs, or is still read as data, shows up. The import stubs and the CRT at the end of
+ * .text stay: the loader calls the DLL's entry point for every thread and at exit. */
+void WipeOriginalCode(unsigned char *base)
+{
+    constexpr uintptr_t kTextStart = 0x18C01000, kCrtStart = 0x18C2FE46;
+    unsigned char *start = base + (kTextStart - kImageBase);
+    const size_t size = kCrtStart - kTextStart;
+    DWORD old = 0;
+    if (!VirtualProtect(start, size, PAGE_EXECUTE_READWRITE, &old)) {
+        S4R_Log("GfxEngine code wipe: VirtualProtect failed");
+        return;
+    }
+    static uint8_t keep[kCrtStart - kTextStart];
+    for (unsigned i = 0; i < kHookCount; i++)
+        memset(keep + (kGfxHooks[i].addr - kTextStart), 1, 5);
+    for (size_t i = 0; i < size; i++)
+        if (!keep[i])
+            start[i] = 0xCC;
+    FlushInstructionCache(GetCurrentProcess(), start, size);
+    S4R_Log("GfxEngine code wipe: the original code is gone");
+}
+
 } /* namespace */
 
 /* installs the hooks once, into the GfxEngine.dll mapped at base. Returns true if all the non-skipped hooks are in. */
@@ -920,6 +943,10 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         FlushInstructionCache(GetCurrentProcess(), at, 5);
         installed++;
     }
+
+    char wipe[4] = {};
+    if (left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", wipe, sizeof wipe) != 0 && wipe[0] == '1')
+        WipeOriginalCode(base);
 
     ok = true;
     S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,

@@ -142,3 +142,10 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
 - `GfxCacheManager::AddRecord` (0x18C03DF0) was compared with the original, vertex buffer and result, on hardware
   runs without mismatches. No run passes it a fraction, so its strip path was compared with fraction values forced by
   the temporary harness.
+
+## Testing without the original code
+
+`S4REBUILD_GFXWIPE=1` overwrites the original code of GfxEngine.dll with `int3` after the hooks are installed (the jumps,
+the import stubs and the CRT stay). Original code that still runs shows up as `CRASH exception 0x80000003`; original
+data kept among the code shows up as wrong behaviour. Run it after changing what still comes from the DLL.
+It does not cover the static initializers (they run at DLL load) or the DLL's data sections.

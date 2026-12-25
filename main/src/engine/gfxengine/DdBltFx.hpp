@@ -23,8 +23,8 @@ public:
     /* 0x18C03410, thiscall, ret 0x10 (name is a guess from the job): packs the colour as 4444 (alpha in the top nibble,
      * then red, green, blue; each channel scaled by 15/255), stores it in fillColor and returns it */
     uint32_t SetFillColor4444(int32_t red, int32_t green, int32_t blue, int32_t alpha);
-    /* the first call constructs the object and registers exitStub (bit 0 of guard is set first) */
-    void EnsureConstructed(uint8_t &guard, uint32_t exitStub);
+    /* the first call constructs the object (bit 0 of guard is set first) */
+    void EnsureConstructed(uint8_t &guard);
 
     /* the low 16 bits of value * factor as the original computes them (fild; fmul dword; fistp qword) */
     static uint32_t ScaleChannel(int32_t value, float factor);

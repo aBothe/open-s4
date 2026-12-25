@@ -3,8 +3,7 @@
  * index down, as in the original.
  *
  * Callees at their addresses (thiscall, no stack arguments): 0x18C10260 (GfxCursor constructor), 0x18C27750 (clears the
- * landscape texture table), 0x18C04330 / 0x18C042D0 (unlock the surfaces of a GfxCacheManager), 0x18C035A0 and its jump
- * 0x18C0F340 (the manager destructors).
+ * landscape texture table). The manager destructors (0x18C035A0 and its jump 0x18C0F340) are CloseSurface0.
  */
 #include "engine/WinApi.hpp"
 #include <string.h>
@@ -39,20 +38,18 @@ inline void DeleteSurface(GfxSurface *&surface)
     }
 }
 
-/* unlocks the surfaces of a manager, then its destructor `dtor` and delete */
-inline void DeleteManager(void *&slot, uint32_t dtor)
+/* unlocks the surfaces of a manager, then its destructor and delete */
+inline void DeleteManager(void *&slot)
 {
     if (slot == NULL)
         return;
-    if (static_cast<GfxCacheManager *>(slot)->surface4Locked != 0)
-        Thiscall(0x18C04330, slot);
-    if (static_cast<GfxCacheManager *>(slot)->surface0Locked != 0)
-        Thiscall(0x18C042D0, slot);
-    void *manager = slot;
-    if (manager != NULL) {
-        Thiscall(dtor, manager);
-        GfxRuntime::Delete(manager);
-    }
+    GfxCacheManager *manager = static_cast<GfxCacheManager *>(slot);
+    if (manager->surface4Locked != 0)
+        manager->UnlockSurface4();
+    if (manager->surface0Locked != 0)
+        manager->UnlockSurface0();
+    manager->CloseSurface0();
+    GfxRuntime::Delete(manager);
     slot = NULL;
 }
 
@@ -115,14 +112,14 @@ GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
 void GfxDeviceLifetime::ReleaseManagers(GfxDeviceFields *device)
 {
     for (int i = GfxDeviceFields::kCacheCount - 1; i >= 0; i--) {
-        DeleteManager(device->cacheManagers[i], 0x18C035A0);
+        DeleteManager(device->cacheManagers[i]);
         if (device->cacheSurfaces[i] != NULL) {
             Release(device->cacheSurfaces[i]);
             device->cacheSurfaces[i] = NULL;
         }
     }
     for (int i = 1; i >= 0; i--) {
-        DeleteManager(device->pictureManagers[i], 0x18C0F340);
+        DeleteManager(device->pictureManagers[i]);
         DeleteSurface(device->objectTexturesSystem[i]);
         DeleteSurface(device->objectTextures[i]);
     }

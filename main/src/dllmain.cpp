@@ -7812,7 +7812,9 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
     /* 0xE06D7363: a C++ throw (MSVC _CxxThrowException) that nothing catches, the one of the fatal error "Exception 0xe06d7363" */
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
-        code != 0xE06D7363)
+        code != 0xE06D7363 &&
+        /* an int3 inside GfxEngine's code: the wiped original code ran (S4REBUILD_GFXWIPE) */
+        !(code == EXCEPTION_BREAKPOINT && reinterpret_cast<uintptr_t>(ep->ExceptionRecord->ExceptionAddress) - 0x18C01000u < 0x2F03Au))
         return EXCEPTION_CONTINUE_SEARCH;
     /* the startup throws (failed Version.txt open, caught by the game) use up the first entries: keep the limit high
        enough that the throws after the save load are logged too */

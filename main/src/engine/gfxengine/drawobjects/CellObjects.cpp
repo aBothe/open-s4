@@ -28,8 +28,7 @@ namespace {
 constexpr uint32_t kLayerTwoFlagMin = 0x11;
 constexpr uint32_t kDrawFlagMin = 0x3B;
 
-/* the kind byte of the record (1-based) that the kind table at 0x18C15B64 routes to a variant table or a draw */
-constexpr uint32_t kKindRouteTable = 0x18C15B64;
+/* the kind byte of the record (1-based) that RouteOfKind routes to a variant table or a draw */
 constexpr uint32_t kKindRouteCount = 0x80;
 enum KindRoute : uint8_t {
     kRouteVariantC = 0, /* kind 1: the variant table C, drawn through slot 0 */
@@ -38,6 +37,24 @@ enum KindRoute : uint8_t {
     kRouteVariantB = 3, /* kind 0x80: the variant table B, drawn through slot 1 */
     kRouteDirect = 4    /* the others: slot 1 at (x, y - height offset) */
 };
+
+/* the route of a kind index (kind - 1, below kKindRouteCount): the byte table the original keeps at 0x18C15B64 */
+uint8_t RouteOfKind(uint32_t kindIndex)
+{
+    switch (kindIndex + 1) {
+    case 1:
+        return kRouteVariantC;
+    case 2:
+    case 4:
+        return kRouteQueue;
+    case 8:
+        return kRouteList;
+    case 0x80:
+        return kRouteVariantB;
+    default:
+        return kRouteDirect;
+    }
+}
 /* the slot of the direct draw (route 4, and the kinds outside the table) */
 constexpr uint32_t kDirectSlot = 1;
 
@@ -300,7 +317,7 @@ void DrawLayerOne(Frame &f, GfxMapCell *cell)
         DrawFour(kDirectSlot, flag, f.screenX, f.screenY - h, info);
         return;
     }
-    const uint8_t route = GAME_VAR(uint8_t, kKindRouteTable + kindIndex);
+    const uint8_t route = RouteOfKind(kindIndex);
     switch (route) {
     case kRouteVariantC:
         DrawVariant(f, cell, info, flag, h, 0);

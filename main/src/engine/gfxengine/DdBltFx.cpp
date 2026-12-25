@@ -116,15 +116,13 @@ uint32_t CC_THISCALL S4R_DdBltFx_SetFillColor4444(DdBltFx *self, int32_t red, in
     return self->SetFillColor4444(red, green, blue, alpha);
 }
 
-void DdBltFx::EnsureConstructed(uint8_t &guard, uint32_t exitStub)
+void DdBltFx::EnsureConstructed(uint8_t &guard)
 {
     const uint8_t value = guard;
     if ((value & 1) != 0)
         return;
     guard = uint8_t(value | 1);
-    Construct();
-    /* 0x18C2FF3E, cdecl: the atexit of the original */
-    ((int(CC_CDECL *)(void *))0x18C2FF3E)((void *)(uintptr_t)exitStub);
+    Construct(); /* the original also registers an empty function with atexit */
 }
 
 } /* namespace engine::gfxengine */

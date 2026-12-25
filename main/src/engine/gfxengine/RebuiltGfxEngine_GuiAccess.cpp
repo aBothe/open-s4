@@ -87,7 +87,7 @@ bool RebuiltGfxEngine::ReleaseGuiSurfaceDC(int index, HDC dc)
 }
 
 /* 0x18C10720: SolidColorFillGuiSurface (stdcall, ret 0x14: this, index, r, g, b). Initializes its DDBLTFX once
- * (0x18C65E60, guard 0x18C65D60, exit stub 0x18C107F0), packs the colour bytes (555 when GfxMode == 1, global
+ * (0x18C65E60, guard 0x18C65D60), packs the colour bytes (555 when GfxMode == 1, global
  * 0x18C39024), and calls Slot10 (+0x10) of the surface at index with the DDBLTFX. A failed HRESULT is reported
  * as 'SetGuiSurfaceSolidColor' and the export returns FALSE. */
 bool RebuiltGfxEngine::SolidColorFillGuiSurface(int index, uint32_t red, uint32_t green, uint32_t blue)
@@ -97,7 +97,7 @@ bool RebuiltGfxEngine::SolidColorFillGuiSurface(int index, uint32_t red, uint32_
     if (surface == NULL)
         return false;
     DdBltFx &fx = DdBltFx::GuiFill();
-    fx.EnsureConstructed(DdBltFx::GuiFillGuard(), 0x18C107F0);
+    fx.EnsureConstructed(DdBltFx::GuiFillGuard());
     fx.SetFillColor(red & 0xFF, green & 0xFF, blue & 0xFF, DeviceQueries::ColourClass() == 1);
     uint32_t hr = surface->vtable->Slot10(surface, (uint32_t)(uintptr_t)&fx);
     if (hr != 0) {
@@ -108,7 +108,7 @@ bool RebuiltGfxEngine::SolidColorFillGuiSurface(int index, uint32_t red, uint32_
 }
 
 /* 0x18C10800: SolidColorFillGuiSurfaceRect (stdcall, ret 0x24: this, index, r, g, b, left, top, right, bottom). The same
- * as 0x18C10720 with its own DDBLTFX (0x18C65D68, guard 0x18C65EC8, exit stub 0x18C108F0), and with the fill
+ * as 0x18C10720 with its own DDBLTFX (0x18C65D68, guard 0x18C65EC8), and with the fill
  * rectangle: slot +0x0C of the surface gets the four rectangle values and the DDBLTFX as the fifth argument
  * (the names left, top, right, bottom are guesses from the order of the arguments). */
 bool RebuiltGfxEngine::SolidColorFillGuiSurfaceRect(int index, uint32_t red, uint32_t green, uint32_t blue, uint32_t left,
@@ -119,7 +119,7 @@ bool RebuiltGfxEngine::SolidColorFillGuiSurfaceRect(int index, uint32_t red, uin
     if (surface == NULL)
         return false;
     DdBltFx &fx = DdBltFx::GuiRectFill();
-    fx.EnsureConstructed(DdBltFx::GuiRectFillGuard(), 0x18C108F0);
+    fx.EnsureConstructed(DdBltFx::GuiRectFillGuard());
     fx.SetFillColor(red & 0xFF, green & 0xFF, blue & 0xFF, DeviceQueries::ColourClass() == 1);
     uint32_t hr = GuiSurfaceSlots::Method<GuiSurfaceSlots::FillRectFn>(surface, 0x0C)(surface, left, top, right, bottom, &fx);
     if (hr != 0) {
