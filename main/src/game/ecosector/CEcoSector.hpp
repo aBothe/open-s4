@@ -85,6 +85,12 @@ public:
        negative one gives byte + amount while the word + byte + amount is not negative, else -word. Not hooked: the first five bytes
        split the test at 0x49BCF4. */
     static int32_t ClampStep(uint32_t word, int32_t byteValue, int32_t amount);
+    /* 0x49BD40 (stdcall, five stack arguments: id, guard, x, y, param; ret 0x14; no use of this): id - 4 must be 0..0x1B
+       (unsigned), else nothing happens. id 4 shows 0x995, id 8 0x139, id 18 0x996 (not when guard is 3), id 25 0x997,
+       id 27 0x998, id 28 0x999, id 29 0x99A and id 31 0x99C (not when guard is 2), each through
+       CTextMsgHandler::ShowMessageAt(text, param, x, y). The caller SendForBuilding (0x49B9B0) passes the building's id as id
+       and its kind as guard, so the switch reads the building id (as the original does). The five-byte hook ends inside the add at 0x49BD44. */
+    static void ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t y, int32_t param);
 
     /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
     void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
@@ -374,6 +380,8 @@ uint8_t CC_THISCALL S4R_CEcoSector_ProduceEntry49B780(game::ecosector::CEcoSecto
 uint32_t CC_THISCALL S4R_CEcoSector_PushToKindQueue49C6E0(game::ecosector::CEcoSector *self, uint32_t id, uint32_t kind); /* 0x49C6E0 (ret 8) */
 uint32_t CC_THISCALL S4R_CEcoSector_FindForPile49B360(game::ecosector::CEcoSector *self, game::simulation::CPile *pile); /* 0x49B360 (ret 4) */
 uint32_t CC_STDCALL S4R_CEcoSector_NearestPileInChain(uint32_t id, int32_t x, int32_t y); /* 0x41B630 (ret 0xC) */
+uint32_t CC_THISCALL S4R_CEcoSector_SendForBuilding(game::ecosector::CEcoSector *self, uint32_t buildingId, int32_t kind); /* 0x49B9B0 (ret 8) */
+void CC_STDCALL S4R_CEcoSector_ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t y, int32_t param); /* 0x49BD40 (ret 0x14) */
 int32_t CC_THISCALL S4R_CEcoSector_FindOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B5F0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_RemoveOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B2D0 (ret 8) */
 uint8_t CC_THISCALL S4R_CEcoSector_AddOwnerKeyEntry(game::ecosector::CEcoSector *self, uint32_t owner, uint32_t key); /* 0x49B0D0 (ret 8) */

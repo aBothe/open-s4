@@ -57,6 +57,12 @@ public:
        SaveGameWriter::SavePiles); each pile read raises the creation counter. */
     void Load(io::CMapFile &file);
 
+    /* 0x41B940 (thiscall, two stack arguments: the chunk file and a value the body never reads; ret 8): creates a pile for each
+       record of chunk 9 (8-byte records: word x, word y, byte kind, byte amount, byte flag; the role kind is 3 when the flag is 0xFE,
+       else 2) with Create. The chunk is found by CMapFile::FindChunk (0x4043E0, id 9). The name is a guess. Returns the record
+       count when it is positive, else the chunk's record pointer (the eax the original leaves). */
+    uint32_t LoadStartPiles(io::CMapFile &file, unsigned unusedArgument);
+
     /* +0x00..+0x17: the pile block pool (util::BlockPool, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
@@ -76,5 +82,6 @@ uint32_t CC_THISCALL S4R_CPileManager_KillPile(game::simulation::CPileManager *s
 uint32_t CC_THISCALL S4R_CPileManager_KillPile_41B600(game::simulation::CPileManager *self, uint32_t id); /* 0x41B600 (ret 4) */
 void CC_STDCALL S4R_CPileManager_IgnoreId_41B620(uint32_t id); /* 0x41B620 (ret 4) */
 void CC_THISCALL S4R_CPileManager_Load(game::simulation::CPileManager *self, io::CMapFile *file); /* 0x41AF30 (ret 4) */
+uint32_t CC_THISCALL S4R_CPileManager_LoadStartPiles(game::simulation::CPileManager *self, io::CMapFile *file, unsigned unusedArgument); /* 0x41B940 (ret 8) */
 
 #endif

@@ -17,6 +17,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/TypeByteTable.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -857,12 +858,131 @@ int32_t CC_THISCALL S4R_CEcoSector_DeliverNearest(game::ecosector::CEcoSector *s
 
 namespace game::ecosector {
 
+/* the 44-byte records of the table at 0x72E148 (index kind + 70 * the low nibble of the building's +0x20): byte +5 of the record at
+   index is the pile kind the settler must fetch from (0 for none). The index is the original's 11 * index dwords, so 44 * index bytes. */
+static uint8_t RequiredPileKind(uint32_t index)
+{
+    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Du + 44u * index));
+}
+
+/* posts an entity event (the event record of the original: vtable 0x5C2524, then the event, the type 0 and the three data words) */
+static void PostEntityEvent(game::simulation::ObjectBase *target, int eventNumber, int data0, int data1, int data2)
+{
+    game::tasks::CEntityEvent event;
+    event.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    event.event = eventNumber;
+    event.type = 0;
+    event.data0 = data0;
+    event.data1 = data1;
+    event.data2 = data2;
+    target->CallPostEvent(&event);
+}
+
+/* 0x49B9B0 (thiscall, two stack arguments: the building's id and the kind; ret 8; returns eax). The original's EH frame (handler
+   0x5B5F98, FuncInfo 0x612D18) has three unwind actions that only run the constructor body of the event record (it stores the
+   vtable 0x5C2524): with no destructor to run, the event is a plain local here. The original's CellOfPoint4C call (0x420290) only
+   reads the building and its result is dropped, so it is left out. */
 uint32_t CEcoSector::SendForBuilding(uint32_t buildingId, int32_t kind)
 {
-    using Fn = uint32_t(CC_THISCALL *)(CEcoSector *, uint32_t, int32_t);
-    /* 0x49B9B0 (thiscall, two stack arguments; ret 8; returns eax). Not rebuilt: the port was not verified against the
-       listing, so the original runs, called by its address. */
-    return reinterpret_cast<Fn>(static_cast<uintptr_t>(0x0049B9B0u))(this, buildingId, kind);
+    /* a kind with a nonzero class byte sends nothing */
+    if (game::simulation::TypeByteTable::Entries()[kind] != 0)
+        return 0;
+    game::simulation::ObjectBase *const building = game::simulation::CObjectList::Instance()[buildingId];
+    const uint32_t buildingPos = static_cast<uint32_t>(static_cast<int>(building->pos));
+    const int32_t bx = static_cast<int32_t>(buildingPos & 0xFFFFu);
+    const int32_t by = static_cast<int32_t>(buildingPos) >> 16;
+
+    /* the nearest flagged object of the kind's slot leaves it, takes the building's id and gets event 1 */
+    const int32_t nearest = NearestFlagged(kind, bx, by);
+    if (nearest != 0) {
+        const uint32_t nearestId = static_cast<uint32_t>(nearest);
+        Remove(nearestId);
+        game::simulation::CObjectList::Instance()[nearestId]->GiveOwnIdTo(buildingId);
+        PostEntityEvent(game::simulation::CObjectList::Instance()[nearestId], 1, static_cast<int>(buildingId), 0, 0);
+        return nearestId;
+    }
+
+    const uint8_t playerAndRace = building->playerAndRace;
+    const int32_t buildingOwner = playerAndRace >> 4;
+    const int32_t limit = static_cast<int32_t>(Word24(1));
+    if (static_cast<int32_t>(word20) >= limit) {
+        /* the sector has no room: the message for the local player only (kinds 2 and 3 are left out) */
+        if (kind == 2 || kind == 3)
+            return 0;
+        if (buildingOwner == game::CPlayerManager::LocalPlayer())
+            game::CTextMsgHandler::ShowMessageAt(0x99B, buildingOwner, bx, by);
+        return 0;
+    }
+
+    const uint32_t nibble = static_cast<uint32_t>(playerAndRace) & 0xFu;
+    const uint8_t requiredPile = RequiredPileKind(static_cast<uint32_t>(kind) + 70u * nibble);
+    if (requiredPile == 0) {
+        /* no pile needed: the nearest object of slot 1 moves to the kind's slot */
+        const int32_t candidate = NearestFlagged(1, bx, by);
+        if (candidate == 0) {
+            if (buildingOwner == game::CPlayerManager::LocalPlayer()) {
+                game::CTextMsgHandler::ShowMessageAt(0x99B, buildingOwner, bx, by);
+                return static_cast<uint32_t>(kind); /* the original returns the kind here (its eax) */
+            }
+            return 0;
+        }
+        const uint32_t candidateId = static_cast<uint32_t>(candidate);
+        MoveToSlot(candidateId, kind);
+        game::simulation::CObjectList::Instance()[candidateId]->GiveOwnIdTo(buildingId);
+        PostEntityEvent(game::simulation::CObjectList::Instance()[candidateId], 0x16, kind, static_cast<int>(buildingId), 0);
+        return candidateId;
+    }
+
+    /* a pile is needed: the pile nearest to the building in the chain of the link word, then the nearest object of slot 1 to it */
+    const uint32_t link = words130[requiredPile];
+    const uint32_t pileId = NearestPileInChain(link, bx, by);
+    if (pileId != 0) {
+        game::simulation::ObjectBase *const pile = game::simulation::CObjectList::Instance()[pileId];
+        const uint32_t pilePos = static_cast<uint32_t>(static_cast<int>(pile->pos));
+        const int32_t fetch = NearestFlagged(1, static_cast<int32_t>(pilePos & 0xFFFFu), static_cast<int32_t>(pilePos) >> 16);
+        if (fetch == 0)
+            return 0;
+        const uint32_t fetchId = static_cast<uint32_t>(fetch);
+        MoveToSlot(fetchId, kind);
+        static_cast<game::simulation::CPile *>(game::simulation::CObjectList::Instance()[pileId])->AddEntry(static_cast<int>(fetchId), 1, 2);
+        game::simulation::CObjectList::Instance()[fetchId]->GiveOwnIdTo(buildingId);
+        PostEntityEvent(game::simulation::CObjectList::Instance()[fetchId], 0x17, kind, static_cast<int>(pileId), static_cast<int>(buildingId));
+        return fetchId;
+    }
+    /* no pile: the message for the sector's owner, with the building's owner as the parameter */
+    if (static_cast<int32_t>(owner) == game::CPlayerManager::LocalPlayer())
+        ShowEventMessage(static_cast<int32_t>(buildingId), kind, bx, by, buildingOwner);
+    return 0;
+}
+
+/* 0x49BD40 (stdcall, five stack arguments; ret 0x14). The jump table at 0x49BD58 (index bytes at 0x49BE94, targets at 0x49BE70)
+   maps kind - 4 to a case; every case calls 0x4F5E80 (cdecl) as ShowMessageAt(id, param, x, y) and then returns.
+   Case targets: 0x49BDB3 -> 0x995, 0x49BE4E -> 0x139, 0x49BD89 -> 0x996 (skipped when guard == 3), 0x49BDD2 -> 0x997,
+   0x49BE10 -> 0x998, 0x49BDF1 -> 0x999, 0x49BE2F -> 0x99A, 0x49BD5F -> 0x99C (skipped when guard == 2). The table index
+   bytes map kind - 4 = 0 to 0x995, 4 to 0x139, 14 to 0x996, 21 to 0x997, 23 to 0x998, 24 to 0x999, 25 to 0x99A, 27 to 0x99C. */
+void CEcoSector::ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t y, int32_t param)
+{
+    /* the first argument is the building's id (SendForBuilding passes it there; the switch reads it as the original does) */
+    const uint32_t k = static_cast<uint32_t>(id) - 4u;
+    if (k > 0x1Bu)
+        return;
+    switch (k) {
+    case 0x00: game::CTextMsgHandler::ShowMessageAt(0x995, param, x, y); break;
+    case 0x04: game::CTextMsgHandler::ShowMessageAt(0x139, param, x, y); break;
+    case 0x0E:
+        if (guard != 3)
+            game::CTextMsgHandler::ShowMessageAt(0x996, param, x, y);
+        break;
+    case 0x15: game::CTextMsgHandler::ShowMessageAt(0x997, param, x, y); break;
+    case 0x17: game::CTextMsgHandler::ShowMessageAt(0x998, param, x, y); break;
+    case 0x18: game::CTextMsgHandler::ShowMessageAt(0x999, param, x, y); break;
+    case 0x19: game::CTextMsgHandler::ShowMessageAt(0x99A, param, x, y); break;
+    case 0x1B:
+        if (guard != 2)
+            game::CTextMsgHandler::ShowMessageAt(0x99C, param, x, y);
+        break;
+    default: break;
+    }
 }
 
 /* 0x49A700 (thiscall, no arguments; ret 0): field04 goes up by one. Too short to hook (4 bytes), so the sector manager calls this. */
@@ -878,3 +998,18 @@ void CEcoSector::DecrementField04()
 }
 
 } /* namespace game::ecosector */
+
+/* 0x49B9B0 (thiscall, two stack arguments; ret 8) */
+uint32_t CC_THISCALL S4R_CEcoSector_SendForBuilding(game::ecosector::CEcoSector *self, uint32_t buildingId, int32_t kind)
+{
+    const uint32_t result = self->SendForBuilding(buildingId, kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x49BD40 (stdcall, five stack arguments; ret 0x14) */
+void CC_STDCALL S4R_CEcoSector_ShowEventMessage(int32_t id, int32_t guard, int32_t x, int32_t y, int32_t param)
+{
+    game::ecosector::CEcoSector::ShowEventMessage(id, guard, x, y, param);
+    S4R_NO_TAIL_JUMP();
+}

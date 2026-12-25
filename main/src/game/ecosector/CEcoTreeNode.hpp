@@ -33,12 +33,26 @@ struct CEcoTreeNode {
        returned; otherwise each non-null child is searched in turn the same way (recursion), and the first true ends it. Returns
        false when target is not found below this node. The thunk for the original convention is in CEcoPointerList.cpp. */
     bool RemoveFromSubtree(uint32_t target);
+    /* 0x4FDB50 (thiscall, one stack argument: the index; ret 4): the word at 0x2C + 2 * (index >> 4) (arithmetic shift, as the
+       original), zero-extended. The callers pass 0..7, so the word is always words2C[0]. */
+    uint16_t Word2C(int32_t index) const;
+    /* 0x4FDA00 (thiscall, no arguments; ret 0; returns true, al = 1, always). Name is a guess (a bottom-up aggregate). Every non-null
+       child gets the same call first (recursion). Then unknown5C is zeroed and the kind at +0x0C decides: 0x10 copies the 42-byte cell
+       record of cell = (key1 << 6) + key0 (MapSector::Record) into field2C (its first 16 bytes) and field10[i] (its byte 32 + i, i 0..6);
+       0x20 or 0x40 zeroes field2C, sums the children's Word2C(k) into words2C[k] (k 0..7) for each non-null child, and sets unknown5C to
+       NonNullChildCount() (0x20) or adds the children's Unknown5C() (0x40). Other kinds change nothing more. */
+    bool Aggregate();
 
     uint32_t key0;                                     /* +0x00: first dword of the key pair; meaning not known */
     uint32_t key1;                                     /* +0x04: second dword of the key pair; meaning not known */
     uint32_t arg08;                                    /* +0x08: the second constructor argument (0x4FD8E0 stores it); meaning not known */
     uint32_t arg0C;                                    /* +0x0C: the first constructor argument as a dword (0x4FD8E0 stores it); meaning not known */
-    uint8_t unknown10[0x30];                           /* +0x10..+0x3F: not known */
+    uint32_t field10[7];                               /* +0x10..+0x2B: seven dwords; Aggregate (kind 0x10) stores the bytes 32..38 of a cell record */
+    union {
+        uint32_t field2C[4];                           /* +0x2C..+0x3B: the first 16 bytes of a cell record (kind 0x10) or zeroed (kinds 0x20, 0x40) */
+        uint16_t words2C[8];                           /* the same 16 bytes as words: the sums of the children's Word2C (kinds 0x20, 0x40) */
+    };
+    uint32_t unknown3C;                                /* +0x3C..+0x3F: not known */
     uint32_t buffer40;                                 /* +0x40: a block freed by Destroy (the name is not known) */
     uint32_t unknown44;                                /* +0x44: zeroed by Destroy */
     uint32_t unknown48;                                /* +0x48: zeroed by Destroy */
@@ -55,6 +69,8 @@ static_assert(offsetof(CEcoTreeNode, key1) == 0x04, "CEcoTreeNode::key1");
 static_assert(offsetof(CEcoTreeNode, buffer40) == 0x40, "CEcoTreeNode::buffer40");
 static_assert(offsetof(CEcoTreeNode, children) == 0x4C, "CEcoTreeNode::children");
 static_assert(offsetof(CEcoTreeNode, unknown5C) == 0x5C, "CEcoTreeNode::unknown5C");
+static_assert(offsetof(CEcoTreeNode, words2C) == 0x2C, "CEcoTreeNode::words2C");
+static_assert(offsetof(CEcoTreeNode, field10) == 0x10, "CEcoTreeNode::field10");
 
 } /* namespace game::ecosector */
 
@@ -68,5 +84,7 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_Unknown5C(const game::ecosector::CEcoTreeN
 void CC_THISCALL S4R_CEcoTreeNode_Destroy(game::ecosector::CEcoTreeNode *self); /* 0x4FD920 (ret 0) */
 bool CC_THISCALL S4R_CEcoTreeNode_RemoveChild(game::ecosector::CEcoTreeNode *self, int32_t index); /* 0x4FDF10 (ret 4) */
 game::ecosector::CEcoTreeNode *CC_THISCALL S4R_CEcoTreeNode_Construct_4FD8E0(game::ecosector::CEcoTreeNode *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4); /* 0x4FD8E0 (thiscall, ret 0x10) */
+uint16_t CC_THISCALL S4R_CEcoTreeNode_Word2C(const game::ecosector::CEcoTreeNode *self, int32_t index); /* 0x4FDB50 (thiscall, ret 4) */
+bool CC_THISCALL S4R_CEcoTreeNode_Aggregate(game::ecosector::CEcoTreeNode *self); /* 0x4FDA00 (thiscall, ret 0; returns al = 1) */
 
 #endif

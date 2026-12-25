@@ -3,6 +3,7 @@
    two arguments: the index of the first non-null child whose key equals the two arguments, -1 when none), Destroy (0x4FD920, the
    node's destructor) and RemoveFromSubtree (0x4FE670, the search that removes a descendant), with their thunks. */
 #include "game/ecosector/CEcoTreeNode.hpp"
+#include "game/map/MapSector.hpp"
 
 namespace game::ecosector {
 
@@ -169,6 +170,55 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_Child(const game::ecosector::CEcoTreeNode 
     return self->Child(index);
 }
 
+/* 0x4FDB50 (thiscall, one stack argument: the index; ret 4): the word at 0x2C + 2 * (index >> 4), zero-extended. The original
+   shifts the index arithmetically; the callers pass 0..7, so this is always words2C[0]. */
+uint16_t game::ecosector::CEcoTreeNode::Word2C(int32_t index) const
+{
+    return words2C[index >> 4];
+}
+
+/* 0x4FDA00 (thiscall, no arguments; ret 0; al = 1). The name is a guess: a bottom-up aggregate of the subtree (see the header).
+   Recursion: each non-null child is aggregated first, as the original does. Then unknown5C is zeroed and the kind decides. */
+bool game::ecosector::CEcoTreeNode::Aggregate()
+{
+    const int32_t total = static_cast<int32_t>(ChildCount());
+    for (int32_t i = 0; i < total; ++i) {
+        const uint32_t childPtr = Child(i);
+        if (childPtr != 0)
+            reinterpret_cast<CEcoTreeNode *>(static_cast<uintptr_t>(childPtr))->Aggregate();
+    }
+
+    unknown5C = 0;
+    if (arg0C == 0x10) {
+        /* the 42-byte cell record of cell = (key1 << 6) + key0 (32-bit wrap, as the original's shl and add) */
+        const uint32_t cell = (key1 << 6) + key0;
+        uint8_t record[0x2A];
+        __builtin_memcpy(record, &game::map::MapSector::Record(cell), sizeof(record));
+        __builtin_memcpy(field2C, record, 16);
+        for (uint32_t i = 0; i < 7; ++i)
+            field10[i] = record[0x20 + i];
+        return true;
+    }
+
+    if (arg0C == 0x20 || arg0C == 0x40) {
+        for (uint32_t i = 0; i < 4; ++i)
+            field2C[i] = 0;
+        if (arg0C == 0x20)
+            unknown5C = NonNullChildCount();
+        for (int32_t j = 0; j < total; ++j) {
+            const uint32_t childPtr = Child(j);
+            if (childPtr == 0)
+                continue;
+            const CEcoTreeNode *child = reinterpret_cast<const CEcoTreeNode *>(static_cast<uintptr_t>(childPtr));
+            for (int32_t k = 0; k < 8; ++k)
+                words2C[k] = static_cast<uint16_t>(words2C[k] + child->Word2C(k));
+            if (arg0C == 0x40)
+                unknown5C += child->Unknown5C();
+        }
+    }
+    return true;
+}
+
 /* 0x4FDED0 (thiscall, no arguments; ret 0): the dword at +0x5C of the node (a single load in the original) */
 uint32_t game::ecosector::CEcoTreeNode::Unknown5C() const
 {
@@ -202,4 +252,18 @@ void CC_THISCALL S4R_CEcoTreeNode_ReadKey(const game::ecosector::CEcoTreeNode *s
 int32_t CC_THISCALL S4R_CEcoTreeNode_FindChild(const game::ecosector::CEcoTreeNode *self, uint32_t a, uint32_t b)
 {
     return self->FindChild(a, b);
+}
+
+uint16_t CC_THISCALL S4R_CEcoTreeNode_Word2C(const game::ecosector::CEcoTreeNode *self, int32_t index)
+{
+    const uint16_t result = self->Word2C(index);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+bool CC_THISCALL S4R_CEcoTreeNode_Aggregate(game::ecosector::CEcoTreeNode *self)
+{
+    const bool result = self->Aggregate();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

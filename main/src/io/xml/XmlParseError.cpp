@@ -32,6 +32,27 @@ void *XmlParseError::Construct(uint32_t code, uint32_t line, uint32_t column)
     return this;
 }
 
+/*
+ * Original code (0x58AA50, thiscall, one argument: the source; ret 4; eax = this at the ret):
+ *   mov eax, ecx
+ *   mov ecx, [esp+4]              ; source
+ *   mov [eax], 0x604CDC           ; base vptr
+ *   mov edx, [ecx+4]  ; mov [eax+4], edx   (code)
+ *   mov edx, [ecx+8]  ; mov [eax+8], edx   (line)
+ *   mov ecx, [ecx+0xc]; mov [eax+0xc], ecx (column)
+ *   mov [eax], 0x604CD8
+ *   ret 4
+ */
+void *XmlParseError::CopyConstruct(const XmlParseError *other)
+{
+    StoreVtable<kBaseVtable>(this);
+    this->code = other->code;
+    this->line = other->line;
+    this->column = other->column;
+    this->vptr = kXmlParseErrorVtable;
+    return this;
+}
+
 /* 0x58DFD0 (thiscall, one argument: flags; ret 4; returns this in eax) */
 void *XmlParseError::ScalarDeletingDtor(uint32_t flags)
 {
@@ -48,6 +69,13 @@ void *XmlParseError::ScalarDeletingDtor(uint32_t flags)
 void *CC_THISCALL S4R_XmlParseError_Construct(io::xml::XmlParseError *self, uint32_t code, uint32_t line, uint32_t column)
 {
     void *r = self->Construct(code, line, column);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void *CC_THISCALL S4R_XmlParseError_CopyConstruct(io::xml::XmlParseError *self, const io::xml::XmlParseError *other)
+{
+    void *r = self->CopyConstruct(other);
     S4R_NO_TAIL_JUMP();
     return r;
 }

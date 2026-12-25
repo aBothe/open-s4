@@ -571,6 +571,27 @@ wchar_t *S4R_SaveLoader_CopyWide(wchar_t *dst, const wchar_t *src, unsigned n);
 #include "io/xml/XmlTextNode.hpp"
 #include "game/script/ScriptEventNatives.hpp"
 #include "io/xml/XmlCDataNode.hpp"
+#include "game/GuiKindImages.hpp"
+#include "game/simulation/CMapObjectMgr_DebugDump.hpp"
+#include "io/xml/ElementContentModel.hpp"
+#include "io/xml/KeywordAssign.hpp"
+#include "util/PerfTimer.hpp"
+#include "util/ZeroedDwordTable.hpp"
+#include "game/script/ScriptNumberCommandsRest.hpp"
+#include "game/ecosector/supply/CSupplyKindMapCopy.hpp"
+#include "game/astar/FindPathLandingCell.hpp"
+#include "game/ecosector/EcoSectorKeyScan.hpp"
+#include "game/ai/NearestKeyedEntry.hpp"
+#include "game/script/ScriptLuaCellCommands.hpp"
+#include "game/script/ScriptLuaSearchCommands.hpp"
+#include "io/xml/DocTypeDeclaration.hpp"
+#include "io/xml/EntityDecl.hpp"
+#include "io/xml/NDataDeclaration.hpp"
+#include "io/xml/NameToken.hpp"
+#include "io/xml/ParameterEntityRef.hpp"
+#include "io/xml/MixedContent.hpp"
+#include "io/xml/ContentParticle.hpp"
+#include "io/xml/AttListDeclaration.hpp"
 #include "game/GuiRefreshDialog38.hpp"
 #include "game/GuiRefreshDialog3A.hpp"
 #include "game/GuiRefreshBuildings.hpp"
@@ -6920,6 +6941,74 @@ static const hooks::Hook kHooks[] = {
     {0x00526F00, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshBarracksStats, "GuiRefreshStatPanels::S4R_RefreshBarracksStats (0x526F00; cdecl; ret 0; barracks statistic dialog 0x16)"},
     {0x0052CA20, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshSelectionInfo, "game GUI refresh selection info dialog 0x14 (0x52CA20; cdecl; ret 0; free function)"},
     {0x0052C0B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_RefreshWorkshopPanel, "S4R_RefreshWorkshopPanel (0x52C0B0; workshop panel dialog 0x18; GuiRefreshWorkshop.cpp)"},
+    {0x0058F720, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_COwnedObjectList_DeletingDestructor, "COwnedObjectList deleting destructor (vtable 0x604D18 slot 0; 0x58F720)"},
+    {0x00481E20, {0xFF, 0x15, 0x48, 0x10, 0x5C}, (void *)game::simulation::S4R_CMapObjectMgr_DebugDumpOwnersIfDevelopment, "CMapObjectMgr::DebugDumpOwnersIfDevelopment (0x481E20; plain ret)"},
+    {0x0058AA50, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_XmlParseError_CopyConstruct, "io::xml::XmlParseError::CopyConstruct (0x58AA50; thiscall; ret 4; returns this)"},
+    {0x0058B8C0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)io::xml::S4R_ElementContentModel_ReadMarkupDecl, "io::xml::ElementContentModel::ReadMarkupDecl (guess; 0x58B8C0; thiscall; ret 4)"},
+    {0x0058BA00, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadContentSpec, "io::xml::ElementContentModel::ReadContentSpec (guess; 0x58BA00; thiscall; ret 4)"},
+    {0x0058BBB0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadGroupWithSuffix, "io::xml::ElementContentModel::ReadGroupWithSuffix (guess; 0x58BBB0; thiscall; ret 4)"},
+    {0x0058BBF0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_ElementContentModel_ReadGroup, "io::xml::ElementContentModel::ReadGroup (guess; 0x58BBF0; thiscall; ret 8)"},
+    {0x0058AD30, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_KeywordAssign_ReadKeywordAssign, "io::xml::KeywordAssign::ReadKeywordAssign (guess; 0x58AD30; thiscall; ret 4)"},
+    {0x0059AE90, {0xA1, 0xF0, 0x2C, 0xA3, 0x00}, (void *)S4R_PerfTimer_InitCounters, "PerfTimer::InitCounters (0x59AE90)"},
+    {0x0059B050, {0x56, 0x8B, 0xF1, 0x56, 0xFF}, (void *)S4R_PerfTimer_Reset, "PerfTimer::Reset (0x59B050)"},
+    {0x0059B070, {0x83, 0xC1, 0x10, 0x51, 0xFF}, (void *)S4R_PerfTimer_Mark, "PerfTimer::Mark (0x59B070)"},
+    {0x0059B080, {0x56, 0x8B, 0xF1, 0x57, 0x8D}, (void *)S4R_PerfTimer_AddSinceMark, "PerfTimer::AddSinceMark (0x59B080)"},
+    {0x0059FFD0, {0x56, 0x57, 0x8B, 0xF1, 0x68}, (void *)S4R_AllocZeroedDwordTable, "AllocZeroedDwordTable (0x59FFD0)"},
+    {0x00484AB0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaMessageByName, "Lua number command: message by name (0x484AB0; cdecl; ret; guessed name)"},
+    {0x00485670, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaDepositPile, "Lua number command: DepositNear of the pile manager (0x485670; cdecl; ret; guessed name)"},
+    {0x00485750, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaKindCountOfPlayer, "Lua number command: KindCount of a player (0x485750; cdecl; ret; pushes; guessed name)"},
+    {0x00485FA0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaScreenOffsetIs3, "Lua number command: screen offset result is 3 (0x485FA0; cdecl; ret; pushes; guessed name)"},
+    {0x00486130, {0x83, 0xEC, 0x10, 0xA1, 0xA0}, (void *)game::script::S4R_LuaMarkCellIfFree, "Lua number command: MarkCell when the ring is free (0x486130; cdecl; ret; guessed name)"},
+    {0x004862A0, {0x83, 0xEC, 0x18, 0xA1, 0xA0}, (void *)game::script::S4R_LuaRemoveRingFlag40, "Lua number command: RemoveCellObject on ring cells with flag 0x40 (0x4862A0; cdecl; ret; guessed name)"},
+    {0x004863C0, {0x83, 0xEC, 0x10, 0xA1, 0xA0}, (void *)game::script::S4R_LuaMarkKindIfFree, "Lua number command: CreateObjectMarkingKind when the ring is free (0x4863C0; cdecl; ret; guessed name)"},
+    {0x00486530, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaRemoveKind6BTo6E, "Lua number command: RemoveCellObjectWithA4 for kinds 0x6B..0x6E (0x486530; cdecl; ret; guessed name)"},
+    {0x00486620, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaPushZero, "Lua number command: pushes 0.0 after reading arg1 (0x486620; cdecl; ret; pushes; guessed name)"},
+    {0x00486C10, {0x6A, 0xFF, 0x68, 0xD9, 0x4B}, (void *)game::script::S4R_LuaSendEvent26E, "Lua number command: CEvn_Event 0x26E send (0x486C10; cdecl; ret; SEH frame without cleanup)"},
+    {0x00486D80, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaDebugEventByName, "Lua number command: event 0x263 and debug text (0x486D80; cdecl; ret; guessed name)"},
+    {0x00487110, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::script::S4R_LuaSendLogicEvent198, "Lua number command: CEvn_Logic 0x198 send (0x487110; cdecl; ret; SEH frame without cleanup)"},
+    {0x00487440, {0x6A, 0xFF, 0x68, 0x88, 0x4C}, (void *)game::script::S4R_LuaAddSettlersAt, "Lua number command: AddSettler x3 with CEntityEvent 0x1C (0x487440; cdecl; ret; SEH frame without cleanup; guessed name)"},
+    {0x0048CF00, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CSupplyKindMap_CopyConstruct, "game::ecosector::supply::CSupplyKindMap::CopyConstruct (0x48CF00; thiscall; ret 4)"},
+    {0x004FC200, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_EcoRecordCopy_CopyPairRange, "game::ecosector::EcoRecordCopy::CopyPairRange (0x4FC200 same code as 0x49E8D0; stdcall; ret 0xC)"},
+    {0x004FE010, {0x8B, 0x44, 0x24, 0x08, 0x85}, (void *)S4R_EcoRecordCopy_FillPairs, "game::ecosector::EcoRecordCopy::FillPairs (0x4FE010 same code as 0x49E910; stdcall; ret 0xC)"},
+    {0x004FE0C0, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)S4R_CEcoFlaggedPairList_InitZero, "game::ecosector::CEcoFlaggedPairList::InitZero (0x4FE0C0; thiscall; ret 0)"},
+    {0x004FDB50, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CEcoTreeNode_Word2C, "game::ecosector::CEcoTreeNode::Word2C (0x4FDB50; thiscall; ret 4)"},
+    {0x004FDA00, {0x83, 0xEC, 0x30, 0x53, 0x56}, (void *)S4R_CEcoTreeNode_Aggregate, "game::ecosector::CEcoTreeNode::Aggregate (0x4FDA00; thiscall; ret 0; guessed name)"},
+    {0x00467AA0, {0x8B, 0x4C, 0x24, 0x0C, 0x33}, (void *)S4R_FindPathLandingCell, "game::astar::FindPathLandingCell (0x467AA0; cdecl; ret 0)"},
+    {0x005098F0, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_FindSectorIdByKey, "game::ecosector::FindSectorIdByKey (0x5098F0; cdecl; ret 0)"},
+    {0x00508BB0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_FindNearestKeyedEntry, "game::ai::FindNearestKeyedEntry (0x508BB0; cdecl; ret 0)"},
+    {0x0041B940, {0x51, 0x55, 0x57, 0x33, 0xFF}, (void *)S4R_CPileManager_LoadStartPiles, "game::simulation::CPileManager::LoadStartPiles (0x41B940; thiscall; ret 8)"},
+    {0x0046F030, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_FlyingEntityBuckets_Load, "game::simulation::FlyingEntityBuckets::Load (0x46F030)"},
+    {0x00481E50, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_481E50, "game::script::S4R_LuaCommand_481E50 (0x481E50; cdecl; void)"},
+    {0x00481EE0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_481EE0, "game::script::S4R_LuaCommand_481EE0 (0x481EE0; cdecl; void)"},
+    {0x00481F80, {0x83, 0xEC, 0x1C, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_481F80, "game::script::S4R_LuaCommand_481F80 (0x481F80; cdecl; void)"},
+    {0x004820A0, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_4820A0, "game::script::S4R_LuaCommand_4820A0 (0x4820A0; cdecl; void)"},
+    {0x00482110, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_482110, "game::script::S4R_LuaCommand_482110 (0x482110; cdecl; void)"},
+    {0x00482180, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_482180, "game::script::S4R_LuaCommand_482180 (0x482180; cdecl; void)"},
+    {0x00482220, {0xA1, 0xA0, 0x92, 0x77, 0x00}, (void *)game::script::S4R_LuaCommand_482220, "game::script::S4R_LuaCommand_482220 (0x482220; cdecl; void)"},
+    {0x00482350, {0x83, 0xEC, 0x18, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_482350, "game::script::S4R_LuaCommand_482350 (0x482350; cdecl; void)"},
+    {0x004825E0, {0x51, 0xA1, 0xA0, 0x92, 0x77}, (void *)game::script::S4R_LuaCommand_4825E0, "game::script::S4R_LuaCommand_4825E0 (0x4825E0; cdecl; void)"},
+    {0x00483070, {0x83, 0xEC, 0x10, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483070, "Lua command 483070 (0x00483070; cdecl; ret 0; pushes a number)"},
+    {0x00483280, {0x83, 0xEC, 0x08, 0xA1, 0xA0}, (void *)game::script::S4R_LuaCommand_483280, "Lua command 483280 (0x00483280; cdecl; ret 0; pushes a number)"},
+    {0x00483A10, {0x81, 0xEC, 0x90, 0x00, 0x00}, (void *)game::script::S4R_LuaCommand_483A10, "Lua command 483A10 (0x00483A10; cdecl; ret 0; pushes a number)"},
+    {0x0058B5A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_DocTypeDeclaration_ReadDocTypeDecl, "io::xml::DocTypeDeclaration::ReadDocTypeDecl (guess; 0x58B5A0; thiscall; ret 4; owner in ecx)"},
+    {0x0058C4C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_EntityDecl_ReadEntityDecl, "io::xml::EntityDecl::ReadEntityDecl (guess; 0x58C4C0; thiscall; ret 4; owner in ecx)"},
+    {0x0058C6B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_NDataDeclaration_ReadNDataDecl, "io::xml::NDataDeclaration::ReadNDataDecl (guess; 0x58C6B0; thiscall; ret 4; owner unused)"},
+    {0x0058AE20, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_NameToken_ReadName, "io::xml::NameToken::ReadName (guess; 0x58AE20; thiscall; ret 4; span via 0x58DFF0)"},
+    {0x0058AEE0, {0x83, 0xEC, 0x10, 0x56, 0x8B}, (void *)io::xml::S4R_NameToken_ReadNmtoken, "io::xml::NameToken::ReadNmtoken (guess; 0x58AEE0; thiscall; ret 4; span via 0x58DFF0)"},
+    {0x0058B6F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_ParameterEntityRef_ReadParameterEntityRef, "io::xml::ParameterEntityRef::ReadParameterEntityRef (guess; 0x58B6F0; thiscall; ret 4; owner unused)"},
+    {0x0058BA50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_MixedContent_ReadMixedContent, "io::xml::MixedContent::ReadMixedContent (guess; 0x58BA50; thiscall; ret 4; owner unused)"},
+    {0x0058BC90, {0x6A, 0xFF, 0x68, 0x99, 0xF4}, (void *)io::xml::S4R_ContentParticle_ReadContentParticle, "io::xml::ContentParticle::ReadContentParticle (guess; 0x58BC90; thiscall; ret 4; owner in ecx)"},
+    {0x0058BD90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadAttListDecl, "io::xml::AttListDeclaration::ReadAttListDecl (guess; 0x58BD90; thiscall; ret 4; owner in ecx)"},
+    {0x0058BE80, {0x6A, 0xFF, 0x68, 0xD9, 0xF4}, (void *)io::xml::S4R_AttListDeclaration_ReadAttDef, "io::xml::AttListDeclaration::ReadAttDef (guess; 0x58BE80; thiscall; ret 4; owner in ecx)"},
+    {0x0058BF90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::xml::S4R_AttListDeclaration_ReadAttType, "io::xml::AttListDeclaration::ReadAttType (guess; 0x58BF90; thiscall; ret 4; owner in ecx)"},
+    {0x0058C040, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadNotationType, "io::xml::AttListDeclaration::ReadNotationType (guess; 0x58C040; thiscall; ret 4; owner unused)"},
+    {0x0058C1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)io::xml::S4R_AttListDeclaration_ReadEnumeration, "io::xml::AttListDeclaration::ReadEnumeration (guess; 0x58C1D0; thiscall; ret 4; owner unused)"},
+    {0x0049B9B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CEcoSector_SendForBuilding, "game::ecosector::CEcoSector::SendForBuilding (0x49B9B0; thiscall; two stack arguments; ret 8; eax result)"},
+    {0x0049BD40, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CEcoSector_ShowEventMessage, "game::ecosector::CEcoSector::ShowEventMessage (0x49BD40; stdcall; five stack arguments; ret 0x14)"},
+    {0x005706B0, {0x8B, 0x44, 0x24, 0x08, 0x48}, (void *)S4R_GuiKindImages_StatisticImage, "GuiKindImages::StatisticImage (0x5706B0; cdecl; three arguments; ret 0)"},
+    {0x00571A90, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_GuiKindImages_TypeText, "GuiKindImages::TypeText (0x571A90; cdecl; two arguments; ret 0)"},
+    {0x00572190, {0x8B, 0x44, 0x24, 0x04, 0x48}, (void *)S4R_GuiKindImages_MaterialImage, "GuiKindImages::MaterialImage (0x572190; cdecl; one argument; ret 0)"},
+    {0x00571720, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_GuiKindImages_OwnerKindImage, "GuiKindImages::OwnerKindImage (0x571720; cdecl; two arguments; ret 0)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -18,10 +18,12 @@
  *   the name (MsvcString) of an element is at element +4 (FindNamed compares it with a C string)
  *
  * Iterators are slot addresses (void **). A position is a void ** variable holding an iterator (void ***).
- * Ported here: 0x590300, 0x590050, 0x590090, 0x5901F0, 0x590290 and the copies 0x590340 and 0x5903E0 (identical code, so the
- * copies share the member). Not ported: 0x590490, 0x590740, 0x5904B0, 0x590760 (constructors and destructors of the derived
- * classes; they call the base constructors and destructors 0x58F6E0, 0x58EF50, 0x58F740, which are still original) and
- * 0x5904D0 (a forwarder in the derived vtable 0x604D30, slot 1, which calls that vtable's slot 2).
+ * Ported here: 0x58F720 (the deleting destructor of the base), 0x590300, 0x590050, 0x590090, 0x5901F0, 0x590290 and the copies
+ * 0x590340 and 0x5903E0 (identical code, so the copies share the member). Not ported: 0x590490, 0x590740, 0x5904B0 (constructors
+ * and destructors of the derived classes; they call the base constructors and destructors 0x58F6E0, 0x58EF50, 0x58F740, which are
+ * still original) and 0x5904D0 (a forwarder in the derived vtable 0x604D30, slot 1, which calls that vtable's slot 2). The
+ * derived vtable 0x604D30 (the destructor 0x58C4B0 is a jump to 0x58F740) has no class name, so its members stay unported.
+ * The vtable 0x604D48 belongs to another class (its destructor base is 0x58F0B0, vtable 0x604CE8), not to this family.
  */
 #ifndef S4R_GAME_COWNEDOBJECTLIST_HPP
 #define S4R_GAME_COWNEDOBJECTLIST_HPP
@@ -32,6 +34,11 @@ namespace game {
 
 class COwnedObjectList {
 public:
+    /* 0x58F720 (thiscall, one stack argument (the flags); ret 4): the deleting destructor of this base class (vtable 0x604D18
+     * slot 0). Calls the destructor body 0x58F740 (original, not ported), then operator delete when bit 0 of flags is set.
+     * Returns the object in eax. */
+    COwnedObjectList *DeletingDestructor(uint32_t flags);
+
     /* 0x590300 (thiscall, two stack arguments (the value, the position); ret 8). Walks from the position to the end and
      * returns true at the first slot whose element equals value; the position stays on that slot. When nothing matches the
      * position is left at the end and the result is false. */
@@ -74,6 +81,7 @@ static_assert(offsetof(COwnedObjectList, capacityEnd) == 0x24, "capacityEnd");
 } /* namespace game */
 
 /* Hook entry points (thiscall; the stack arguments are as in the original, the callee pops them). */
+game::COwnedObjectList *CC_THISCALL S4R_COwnedObjectList_DeletingDestructor(game::COwnedObjectList *self, uint32_t flags); /* 0x58F720 */
 bool CC_THISCALL S4R_COwnedObjectList_FindValue(game::COwnedObjectList *self, void *value, void ***position);      /* 0x590300 */
 void CC_THISCALL S4R_COwnedObjectList_EraseAt(game::COwnedObjectList *self, void **slot);                           /* 0x590050 */
 void CC_THISCALL S4R_COwnedObjectList_Remove(game::COwnedObjectList *self, void *object);                           /* 0x590090 */

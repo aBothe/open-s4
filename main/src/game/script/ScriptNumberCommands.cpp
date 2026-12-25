@@ -7,8 +7,8 @@
  *   leaves at the ret is the Lua state pointer after that push, as in ScriptGameGetters.cpp, and the rebuild returns the
  *   same value. 0x4B72F0 is the rebuilt S4R_StatValueA. The callees 0x50EB40, 0x51DF30, 0x4B7760, 0x4B77A0 and 0x4B7940 are not
  *   rebuilt; they are called through casts with the original argument order.
- *   Not ported (in the batch, skipped): 0x484500 (float compares with a random roll), 0x484AB0 (string table lookup and a
- *   message call), 0x485670 and 0x485750 (not read to the end), 0x485FA0 (GfxEngine call), 0x4862A0 (not read to the end).
+ *   Not ported here: 0x484500 (float compares with a random roll). The other commands of this batch (0x484AB0 .. 0x487440)
+ *   are in ScriptNumberCommandsRest.cpp, except 0x48CF00 (a supply map copy, not a script command) and 0x484500.
  */
 
 #include "s4.h"

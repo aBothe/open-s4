@@ -27,6 +27,18 @@ const msvc6::MsvcString *ElementName(void *element)
 
 namespace game {
 
+/* 0x58F720 (thiscall, one stack argument; ret 4): push esi; mov esi, ecx; call 0x58F740 (the destructor body, original);
+   if bit 0 of the flags is set, operator delete (0x5AFEF6) of the object; return the object in eax. The body is called
+   through its original address, so its unwind frame still runs there. */
+COwnedObjectList *COwnedObjectList::DeletingDestructor(uint32_t flags)
+{
+    ((void(CC_THISCALL *)(COwnedObjectList *))0x0058F740)(this);
+    if ((flags & kDeleteFlag) != 0) {
+        msvc6::OperatorDelete(this);
+    }
+    return this;
+}
+
 /* 0x590300: the original compares the dword at each slot with the value (cmp [eax], esi) and writes the advanced position back
    through the argument on every step. The loop ends when the position reaches the end, and then the position is the end. */
 bool COwnedObjectList::FindValue(void *value, void ***position)
@@ -97,6 +109,11 @@ bool COwnedObjectList::FindNamed(const char *name, void *argument, void ***posit
 }
 
 } /* namespace game */
+
+game::COwnedObjectList *CC_THISCALL S4R_COwnedObjectList_DeletingDestructor(game::COwnedObjectList *self, uint32_t flags) /* 0x58F720 */
+{
+    return self->DeletingDestructor(flags);
+}
 
 bool CC_THISCALL S4R_COwnedObjectList_FindValue(game::COwnedObjectList *self, void *value, void ***position) /* 0x590300 */
 {

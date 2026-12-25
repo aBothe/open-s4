@@ -37,6 +37,17 @@ void CEcoFlaggedPairList::ClearItems()
     items.storageEnd = 0;
 }
 
+/* 0x4FE0C0 (thiscall, no arguments; plain ret; returns this): the original's first stores (a flag byte from ecx's top byte, then
+   the dwords at +4, +8, +0xC) are all overwritten by the second block, so the result is 16 zero bytes. */
+CEcoFlaggedPairList *CEcoFlaggedPairList::InitZero()
+{
+    flag = 0;
+    items.begin = 0;
+    items.end = 0;
+    items.storageEnd = 0;
+    return this;
+}
+
 } /* namespace game::ecosector */
 
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src)
@@ -47,4 +58,9 @@ game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFr
 void CC_THISCALL S4R_CEcoFlaggedPairList_ClearItems(game::ecosector::CEcoFlaggedPairList *self)
 {
     self->ClearItems();
+}
+
+game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_InitZero(game::ecosector::CEcoFlaggedPairList *self)
+{
+    return self->InitZero();
 }

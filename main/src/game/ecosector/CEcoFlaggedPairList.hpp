@@ -17,6 +17,9 @@ struct CEcoFlaggedPairList {
     /* 0x4FBFC0 (thiscall, ret 0): frees the items (the begin, even when null) and zeroes begin, end and storage end. The flag is
        not changed. */
     void ClearItems();
+    /* 0x4FE0C0 (thiscall, no arguments; plain ret; returns this): zeroes all 16 bytes (the flag and the three item pointers). The
+       original first stores a flag byte taken from the top byte of ecx, then overwrites all of it with zeros, so only zeros remain. */
+    CEcoFlaggedPairList *InitZero();
 
     uint8_t flag;                    /* +0x00: not known */
     uint8_t unknown01[3];            /* +0x01..+0x03: padding in the original's copy (the copy moves only the flag byte) */
@@ -30,5 +33,6 @@ static_assert(offsetof(CEcoFlaggedPairList, items) == 0x04, "CEcoFlaggedPairList
 
 game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src);
 void CC_THISCALL S4R_CEcoFlaggedPairList_ClearItems(game::ecosector::CEcoFlaggedPairList *self);
+game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_InitZero(game::ecosector::CEcoFlaggedPairList *self); /* 0x4FE0C0 (ret 0) */
 
 #endif

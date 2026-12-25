@@ -257,5 +257,6 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 252 | priest spell CreatePresents 0x4B4EE0 | When none of the eight running chance sums is above 0, the picked index is 8 and the good and amount arrays are read one past their end | kept |
 | 253 | priest spell TeleportPile 0x4B67C0 | The casting settler is read before it is checked for NULL: a cast without a casting settler faults | kept |
 | 254 | `CGameHost::OnPlayerCountRecord` 0x5793B0 | The received payload is copied into a 0x78-byte stack record with the length taken from the packet, without a bound check | kept |
+| 255 | `CEcoSector::SendForBuilding` 0x49B9B0 (`CEcoSector.cpp`) | When no pile is found, the call to `ShowEventMessage` (0x49BD40) passes the building id where the message switch expects values 4 to 31, so the intended "missing goods" message is shown only for a building whose id happens to be one of them | kept |
 
 Where the rebuild itself differs from the original (not bugs of the game): [docs/rebuild-differences.md](docs/rebuild-differences.md).

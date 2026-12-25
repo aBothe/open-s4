@@ -28,6 +28,10 @@ public:
     /* 0x58DFA0 (thiscall, three arguments: code, line, column; ret 0xC; returns this in eax) */
     void *Construct(uint32_t code, uint32_t line, uint32_t column);
 
+    /* 0x58AA50 (thiscall, one argument: the source object; ret 4; returns this in eax; guess: copy constructor): the base vptr
+     * 0x604CDC, then code, line and column copied from the source, then the vptr 0x604CD8 */
+    void *CopyConstruct(const XmlParseError *other);
+
     /* 0x58DFD0 (thiscall, one argument: flags; ret 4; returns this in eax): the base store of 0x604CDC, then operator
      * delete (0x5AFEF6) of the object when bit 0 of flags is set */
     void *ScalarDeletingDtor(uint32_t flags);
@@ -53,6 +57,7 @@ static_assert(sizeof(XmlParseError) == 0x10, "size");
 
 /* hook thunks: the original calling conventions */
 void *CC_THISCALL S4R_XmlParseError_Construct(io::xml::XmlParseError *self, uint32_t code, uint32_t line, uint32_t column); /* 0x58DFA0 */
+void *CC_THISCALL S4R_XmlParseError_CopyConstruct(io::xml::XmlParseError *self, const io::xml::XmlParseError *other); /* 0x58AA50 */
 void *CC_THISCALL S4R_XmlParseError_ScalarDeletingDtor(io::xml::XmlParseError *self, uint32_t flags); /* 0x58DFD0 */
 
 #endif

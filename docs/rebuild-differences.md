@@ -54,3 +54,4 @@ Fixed regression of the rebuild: CAIEcoSectorAIEx::DeletingDtor (0x507DA0) divid
 - `CGameHost` handlers 0x578D10 and 0x578F10 copy at most their buffer size from a received payload (BUGS.md 248); unused bytes are zero, where the original sends stack contents.
 - `CGameHost::OnSendChatText` (0x578D70): the message buffer is 0x1C0 bytes, not 0x100 (BUGS.md row 250).
 - `CAIDarkTribe::Start` (0x4FF6E0) ends the building chain at a missing or non-building entry; the original reads address 0x18 there and faults.
+- The Lua script command at 0x4825E0 returns when the object-table entry is missing; the original reads address 0xA there and faults.

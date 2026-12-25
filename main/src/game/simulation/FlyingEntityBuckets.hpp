@@ -9,6 +9,10 @@
 
 #include "msvc6.h"
 
+namespace io {
+class CMapFile;
+}
+
 namespace game {
 namespace simulation {
 
@@ -58,6 +62,12 @@ public:
        goes up by one, and when flag is nonzero the AI manager (the pointer at 0x65F01C) gets its virtual slot 11 with (0x14, owner, id, 0).
        Returns true. The EH frame of the original only frees the block when the constructor throws; it is not reproduced. The name is a guess. */
     bool Spawn(int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
+
+    /* 0x46F030 (thiscall: this is the list; one stack argument: the CMapFile; ret 4): the flying entities chunk 0xA8 of a save.
+       ClearBuckets, then the objects (count, then each object read by the registry: Insert into owner = high nibble of +0x20,
+       sub = word +0x0C, id = word +0x08; unknown0 = that id), then the 18 heads and the 18 counts as ints. A stream failure
+       (ios_base::failure) is caught and traced as "output defect". Implemented in FlyingEntityBuckets_Load.cpp. */
+    void Load(io::CMapFile &file);
 };
 
 }
@@ -78,5 +88,8 @@ void CC_THISCALL S4R_FlyingEntityBuckets_ClearBuckets(game::simulation::FlyingEn
 game::simulation::FlyingEntityBuckets *CC_CDECL S4R_FlyingEntityBuckets_ClearGlobal();
 /* the hook entry of Spawn: thiscall, the list in ecx, five stack arguments (ret 0x14; 0x46F280) */
 uint8_t CC_THISCALL S4R_FlyingEntityBuckets_Spawn(game::simulation::FlyingEntityBuckets *self, int kind, uint32_t lo, uint32_t hi, int owner, uint8_t flag);
+
+/* the hook entry of Load: thiscall, the list in ecx, one stack argument (ret 4; 0x46F030) */
+void CC_THISCALL S4R_FlyingEntityBuckets_Load(game::simulation::FlyingEntityBuckets *self, io::CMapFile *file);
 
 #endif
