@@ -39,14 +39,14 @@ public:
 
 private:
     /* 0x18C737D4 / 0x18C737D8: the pixel of the 8x8 block that the incremental passes handle this frame */
-    static int32_t &ScanX() { return GAME_VAR(int32_t, 0x18C737D4); }
-    static int32_t &ScanY() { return GAME_VAR(int32_t, 0x18C737D8); }
+    static int32_t &ScanX() { return s_scanX; }
+    static int32_t &ScanY() { return s_scanY; }
     /* the float colour factors of the minimap: -31/255 (red, and green on 555) and -63/255 (green on 565) */
     static const float &NegativeThirtyOneOver255() { return constants::kNegativeThirtyOneOver255; }
     static const float &NegativeSixtyThreeOver255() { return constants::kNegativeSixtyThreeOver255; }
     /* 0x18C6D150: per pixel, the frames until the object pass or the terrain pass may draw it again (0 = now; an object
      * with a minimap colour of its own, set by Redraw to 0xFF) */
-    static uint8_t *Countdown() { return reinterpret_cast<uint8_t *>(0x18C6D150); }
+    static uint8_t *Countdown() { return s_countdown; }
     /* 0x18C667C8: the minimap colour of each landscape type (cell byte 1) */
     static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>(0x18C667C8); }
     /* 0x18C739E0, indexed by the owner id (entries 1.. are copied from 0x18C337C0 by 0x18C11B90) */
@@ -54,6 +54,9 @@ private:
     /* the game's callbacks are EngineCallbacks::MiniMapColor() and EngineCallbacks::OwnerId() */
 
     static uint16_t TerrainPixel(const uint8_t *cell);
+
+    static int32_t s_scanX, s_scanY;
+    static uint8_t s_countdown[kGridStride * kGridStride];
 };
 
 static_assert(sizeof(MiniMapRenderer::Colour) == 12, "owner colour entry");

@@ -52,12 +52,20 @@ public:
     static uint32_t &TexelBase() { return GAME_VAR(uint32_t, 0x18CA1538); }
     static uint32_t &RowBase() { return GAME_VAR(uint32_t, 0x18CA153C); }
 
-    /* the float constants of the gradient and slope code (their values are read from the image; the names are GUESSES) */
-    static float &GradientNumerator() { return GAME_VAR(float, 0x18C3A718); }  /* 128: divided by the determinant */
-    static float &HalfConstant() { return GAME_VAR(float, 0x18C3A71C); }       /* 0.5 */
-    static float &FixedScale() { return GAME_VAR(float, 0x18C3A710); }         /* 2^18 */
-    static float &InverseNumerator() { return GAME_VAR(float, 0x18C3A728); }   /* divided by the row's height */
-    static float &PixelCentre() { return GAME_VAR(float, 0x18C3A720); }        /* added to the row's y */
+    /* the float constants of the clip, gradient and slope code (0x18C3A700..0x18C3A728; the names are GUESSES) */
+    static constexpr float kClipLowerBound = 0.0f;           /* 0x18C3A700 */
+    static constexpr float kColourScale = 8388608.0f;        /* 0x18C3A704: 2^23 */
+    static constexpr float kHalfColourScale = 4194304.0f;    /* 0x18C3A708: 2^22 */
+    static constexpr float kFixedScale = 262144.0f;          /* 0x18C3A710 */
+    static constexpr float kGradientNumerator = 128.0f;      /* 0x18C3A718 */
+    static constexpr float kHalfConstant = 0.5f;             /* 0x18C3A71C */
+    static constexpr float kPixelCentre = 0.5f;              /* 0x18C3A720 */
+    static constexpr float kInverseNumerator = 1.0f;         /* 0x18C3A728 */
+    static const float &GradientNumerator() { return kGradientNumerator; }  /* 128: divided by the determinant */
+    static const float &HalfConstant() { return kHalfConstant; }       /* 0.5 */
+    static const float &FixedScale() { return kFixedScale; }         /* 2^18 */
+    static const float &InverseNumerator() { return kInverseNumerator; }   /* divided by the row's height */
+    static const float &PixelCentre() { return kPixelCentre; }        /* added to the row's y */
     /* the shift count of the texel steps (cl is taken & 31 by the shift) */
     static uint32_t &TexelShift() { return GAME_VAR(uint32_t, 0x18C3A73C); }
 

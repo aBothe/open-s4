@@ -12,6 +12,14 @@
 
 namespace engine::gfxengine {
 
+/* the initial values of GfxEngine.dll's data section */
+float MiniMap::s_pixelsPerCell = 1.0f;
+float MiniMap::s_cellsPerPixel = 1.0f;
+float MiniMap::s_scale39FA0 = 1.0f;
+int32_t MiniMap::s_viewFrameWidth = 10;
+int32_t MiniMap::s_viewFrameHeight = 10;
+MiniMap::CellCounts MiniMap::s_counts;
+
 // Origin (inferred): compiler-generated from ordinary C++: frame-based x87 with stack temporaries (fild, fmul, fadd,
 // fstp dword), globals read directly, no MMX, no pushal.
 // Float to int: fistp under chop. The function sets _controlfp(0x300, 0x300) on entry and restores the old word

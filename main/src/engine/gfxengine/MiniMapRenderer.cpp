@@ -16,6 +16,10 @@
 
 namespace engine::gfxengine {
 
+int32_t MiniMapRenderer::s_scanX;
+int32_t MiniMapRenderer::s_scanY;
+uint8_t MiniMapRenderer::s_countdown[MiniMapRenderer::kGridStride * MiniMapRenderer::kGridStride];
+
 namespace {
 
 constexpr int kRowBytesOrigin = 0xA0;   /* byte offset of pixel 0 in the surface (x = 80) */

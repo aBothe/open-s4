@@ -30,18 +30,22 @@ public:
     /* 0x18C11A40 (cdecl, no arguments): clears the grid and counts the map cells of every minimap pixel */
     static void CountCells();
 
-    static float &PixelsPerCell() { return GAME_VAR(float, 0x18C39F98); }  /* 160 / map size */
-    static float &CellsPerPixel() { return GAME_VAR(float, 0x18C39F9C); }  /* map size * 0.00625 */
-    static float &Scale39FA0() { return GAME_VAR(float, 0x18C39FA0); }      /* CellsPerPixel * 8; use not named */
+    static float &PixelsPerCell() { return s_pixelsPerCell; }  /* 0x18C39F98: 160 / map size */
+    static float &CellsPerPixel() { return s_cellsPerPixel; }  /* 0x18C39F9C: map size * 0.00625 */
+    static float &Scale39FA0() { return s_scale39FA0; }        /* 0x18C39FA0: CellsPerPixel * 8; use not named */
     /* the float constants of UpdateScale (0x18C337B0 = 1/160, 0x18C337AC = 8, 0x18C337A8 = 160; named after their values) */
     static const float &OneOver160() { return constants::kOneOver160; }
     static const float &Eight() { return constants::kEight; }
     static const float &Width160() { return constants::kMiniMapWidth160; }
-    static int32_t &ViewFrameWidth() { return GAME_VAR(int32_t, 0x18C39FA4); }
-    static int32_t &ViewFrameHeight() { return GAME_VAR(int32_t, 0x18C39FA8); }
-    static CellCounts &Counts() { return GAME_VAR(CellCounts, 0x18C66AC8); }
+    static int32_t &ViewFrameWidth() { return s_viewFrameWidth; }   /* 0x18C39FA4 */
+    static int32_t &ViewFrameHeight() { return s_viewFrameHeight; } /* 0x18C39FA8 */
+    static CellCounts &Counts() { return s_counts; }                /* 0x18C66AC8 */
 
 private:
+    static float s_pixelsPerCell, s_cellsPerPixel, s_scale39FA0;
+    static int32_t s_viewFrameWidth, s_viewFrameHeight;
+    static CellCounts s_counts;
+
     /* the slots of the surface wrapper that GfxSurface::VTable does not name (thiscall on the wrapper) */
     typedef uint32_t(CC_THISCALL *LockFn)(GfxSurface *, uint32_t *pitchBytes, uint16_t **pixels, uint32_t arg3);
     typedef uint32_t(CC_THISCALL *UnlockFn)(GfxSurface *);

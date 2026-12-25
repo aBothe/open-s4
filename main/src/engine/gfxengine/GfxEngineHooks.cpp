@@ -901,7 +901,8 @@ void WipeMovedData(unsigned char *base)
         {0x18C310D0, 0x18C310D4}, {0x18C31138, 0x18C3113C}, {0x18C3119C, 0x18C331A8}, {0x18C331B4, 0x18C331C0},
         {0x18C333E4, 0x18C333EC}, {0x18C333F0, 0x18C333F4}, {0x18C33458, 0x18C335FC}, {0x18C33660, 0x18C33664},
         {0x18C336C8, 0x18C336CC}, {0x18C336D0, 0x18C336D4}, {0x18C33738, 0x18C3373C}, {0x18C337A0, 0x18C3382C},
-        {0x18C33858, 0x18C33B8C}, {0x18C353A8, 0x18C353B8}, {0x18C353D8, 0x18C353E8}, {0x18C355E8, 0x18C355F8},
+        {0x18C33858, 0x18C33B8C}, {0x18C353A8, 0x18C353B8}, {0x18C353D8, 0x18C353E8}, {0x18C355E8, 0x18C355F8}, {0x18C3A700, 0x18C3A70C},
+        {0x18C3A710, 0x18C3A714}, {0x18C3A718, 0x18C3A724}, {0x18C3A728, 0x18C3A72C},
         {0x18CB8030, 0x18CB8070}};
     for (const Range &range : kMoved) {
         unsigned char *start = base + (range.from - kImageBase);
@@ -916,7 +917,43 @@ void WipeMovedData(unsigned char *base)
     }
 }
 
+/* S4REBUILD_GFXWIPE: the variables that are C++ now. The originals are filled with 0xCC, so a reader left on them
+ * shows up; S4R_GfxCheckMovedState reports a writer left on them. */
+struct MovedRange { uintptr_t from, to; };
+constexpr MovedRange kMovedState[] = {
+    {0x18C39F98, 0x18C39FAC}, /* MiniMap: scales and view frame */
+    {0x18C66AC8, 0x18C6D14C}, /* MiniMap::Counts */
+    {0x18C6D150, 0x18C737DC}, /* MiniMapRenderer: countdown and scan position */
+};
+unsigned char *s_wipedBase = nullptr;
+
+void WipeMovedState(unsigned char *base)
+{
+    for (const MovedRange &range : kMovedState) {
+        unsigned char *start = base + (range.from - kImageBase);
+        DWORD old = 0;
+        if (!VirtualProtect(start, range.to - range.from, PAGE_READWRITE, &old)) {
+            S4R_Log("GfxEngine state wipe: VirtualProtect failed");
+            return;
+        }
+        memset(start, 0xCC, range.to - range.from);
+    }
+    s_wipedBase = base;
+}
+
 } /* namespace */
+
+void S4R_GfxCheckMovedState()
+{
+    if (!s_wipedBase)
+        return;
+    unsigned changed = 0;
+    for (const MovedRange &range : kMovedState)
+        for (uintptr_t at = range.from; at < range.to; at++)
+            if (s_wipedBase[at - kImageBase] != 0xCC && changed++ == 0)
+                S4R_Log("GfxEngine state wipe: the original variable at %p was written", (void *)at);
+    S4R_Log("GfxEngine state wipe: %u bytes written", changed);
+}
 
 /* installs the hooks once, into the GfxEngine.dll mapped at base. Returns true if all the non-skipped hooks are in. */
 bool S4R_GfxInstallHooks(unsigned char *base)
@@ -974,6 +1011,7 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     {
         WipeOriginalCode(base);
         WipeMovedData(base);
+        WipeMovedState(base);
         GfxStaticInit::RebuildFromZero();
     }
 

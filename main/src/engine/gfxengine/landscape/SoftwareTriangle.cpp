@@ -308,7 +308,7 @@ uint32_t ClipPass(uint32_t list, uint32_t count, uint32_t edi, bool yAxis)
 {
     const uint32_t ax = yAxis ? 4u : 0u;
     const uint32_t hiAddr = yAxis ? 0x18C3A738u : 0x18C3A734u;   /* the upper bound: 240 (y) or 320 (x) */
-    const uint32_t loAddr = 0x18C3A700u;                         /* the lower bound */
+    const uint32_t loAddr = (uint32_t)(uintptr_t)&SoftwareTriangle::kClipLowerBound;
 
     uint32_t esi = list;
     for (uint32_t n = count; n != 0; --n, esi += 4u) {
@@ -568,12 +568,12 @@ void EdgeSetup(uint32_t list, uint32_t count, const uint32_t *tri)
 
         /* the colour channels: 0x12 -> +0x3C00 (shift 7), 0x11 -> +0x5000 (7), 0x10 -> +0x6400 (7),
          * 0x16 -> +0x7800 (6), 0x15 -> +0x8C00 (6), 0x14 -> +0xA000 (6); constants 0x18C3A704 (2^23) and 0x18C3A708 (2^22) */
-        EdgeChannel(rowBase, top, bot, 0x12, 0x3C00u, 7u, 0x18C3A704u, inv, rows);
-        EdgeChannel(rowBase, top, bot, 0x11, 0x5000u, 7u, 0x18C3A704u, inv, rows);
-        EdgeChannel(rowBase, top, bot, 0x10, 0x6400u, 7u, 0x18C3A704u, inv, rows);
-        EdgeChannel(rowBase, top, bot, 0x16, 0x7800u, 6u, 0x18C3A708u, inv, rows);
-        EdgeChannel(rowBase, top, bot, 0x15, 0x8C00u, 6u, 0x18C3A708u, inv, rows);
-        EdgeChannel(rowBase, top, bot, 0x14, 0xA000u, 6u, 0x18C3A708u, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x12, 0x3C00u, 7u, (uint32_t)(uintptr_t)&SoftwareTriangle::kColourScale, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x11, 0x5000u, 7u, (uint32_t)(uintptr_t)&SoftwareTriangle::kColourScale, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x10, 0x6400u, 7u, (uint32_t)(uintptr_t)&SoftwareTriangle::kColourScale, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x16, 0x7800u, 6u, (uint32_t)(uintptr_t)&SoftwareTriangle::kHalfColourScale, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x15, 0x8C00u, 6u, (uint32_t)(uintptr_t)&SoftwareTriangle::kHalfColourScale, inv, rows);
+        EdgeChannel(rowBase, top, bot, 0x14, 0xA000u, 6u, (uint32_t)(uintptr_t)&SoftwareTriangle::kHalfColourScale, inv, rows);
     }
 }
 

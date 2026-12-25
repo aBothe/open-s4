@@ -21,6 +21,7 @@
  * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "s4.h"
 #include "startup.hpp"
 #include "util/SAppGlobals.hpp"
@@ -254,6 +255,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     DeleteFileA("Crashinfo.txt");
     if (util::SAppGlobals::InstanceMutex())
         CloseHandle(util::SAppGlobals::InstanceMutex());
+    engine::gfxengine::S4R_GfxCheckMovedState();
     S4R_Log("main loop left, normal exit");
     return (int)msg.wParam;
 }

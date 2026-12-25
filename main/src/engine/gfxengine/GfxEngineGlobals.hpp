@@ -70,6 +70,9 @@ inline bool DeviceRenderFrame(void *device) { return GfxRuntime::DeviceRenderFra
 /* installs the hooks above into GfxEngine.dll mapped at base (GfxEngineHooks.cpp); once per process */
 bool S4R_GfxInstallHooks(unsigned char *base);
 
+/* logs what was written to the original variables that S4REBUILD_GFXWIPE filled (nothing without the wipe) */
+void S4R_GfxCheckMovedState();
+
 } /* namespace engine::gfxengine */
 
 #endif
