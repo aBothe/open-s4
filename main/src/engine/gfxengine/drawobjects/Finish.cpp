@@ -89,13 +89,13 @@ void *ObjectAt(const GfxDevice *device, uint32_t offset)
 void FinalRow(Frame &f)
 {
     const int32_t row = f.row;
-    const int32_t s = GAME_VAR(int32_t, 0x18C39014);
+    const int32_t s = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24));
     const int32_t parity = row & 1;
     f.parity = parity;
 
     /* the first screen x of the row: the view origin less the span and the half columns, shifted by 16 */
     const int32_t span = static_cast<int32_t>(static_cast<uint32_t>(f.viewWidth) * 30u) >> 16;
-    int32_t screenX = GAME_VAR(int32_t, 0x18C39028) - span - (f.viewWidth >> 16) - GAME_VAR(int32_t, 0x18C3901C);
+    int32_t screenX = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38)) - span - (f.viewWidth >> 16) - GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x2C));
     screenX = static_cast<int32_t>(static_cast<uint32_t>(screenX) << 16);
     if (parity == 0)
         screenX += f.halfCellOffset;
@@ -152,18 +152,18 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
             f.rowCellIndex += f.stride;
             f.screenY += f.viewHeight;
             ++f.row;
-        } while (f.row < GAME_VAR(int32_t, 0x18C39018) + f.rowSpan + 0x10);
+        } while (f.row < GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28)) + f.rowSpan + 0x10);
     }
 
     /* 0x18C158C6: the device's call, then the surface and the bounding box (only for cameraView 0) */
     GfxDevice *device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0)
+    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0)
         ((void(CC_CDECL *)())0x18C0C320)();
 
-    int32_t *const bounds = GAME_VAR(int32_t *, 0x18C3905C);
+    int32_t *const bounds = GAME_VAR(int32_t *, (GFX_ADDR(S4R_viewState) + 0x6C));
     if (bounds != nullptr && cameraView == 0) {
         device = GfxDevice::Current();
-        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
+        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
             const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
             if (hr != 0) {
                 GfxRuntime::ReportError(hr, kTextLockFailed);
@@ -204,7 +204,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         uint8_t *edi = GAME_VAR(uint8_t *, 0x18C76724) + minB * pitch + minA + minA;
         uint8_t *const start = edi;
         uint8_t *esi = start + 2 * (maxA - minA);
-        const uint16_t word = GAME_VAR(uint16_t, 0x18C39068);
+        const uint16_t word = GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78));
         do {
             *reinterpret_cast<uint16_t *>(edi) = word;
             edi += 2;
@@ -228,7 +228,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         /* 0x18C15A63: in hardware mode the lock taken above is released (slot 8). Both jumps that skip this block in
          * the listing (no rectangle, cameraView set) skip the unlock too. */
         device = GfxDevice::Current();
-        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
+        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
             const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
             if (hr != 0) {
                 GfxRuntime::ReportError(hr, kTextEndFailed);
@@ -239,7 +239,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
 
     /* 0x18C15A8C: in hardware mode the scene ends (the object at +0x18, slot 6), otherwise the surface is unlocked */
     device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
+    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
         int32_t *const counter = CounterOf(device);
         if (*counter > 1)
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));

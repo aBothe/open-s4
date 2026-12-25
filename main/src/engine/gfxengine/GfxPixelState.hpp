@@ -11,7 +11,7 @@ namespace engine::gfxengine {
 
 struct GfxPixelState {
     /* the colour class: 1 or 2, from the primary surface's pixel format (IGfxEngine::GetGfxMode) */
-    static uint32_t &ColourClass() { return GAME_VAR(uint32_t, 0x18C39024); }
+    static uint32_t &ColourClass() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x34)); }
     static uint32_t IsClassOne() { return ColourClass() == 1 ? 1u : 0u; }
     /* the colour key pair of the cursors, by colour class: the value and its address */
     static uint32_t CursorKey() { return ColourClass() == 1 ? GAME_VAR(uint32_t, (GFX_ADDR(S4R_cursorKeys) + 0x8)) : GAME_VAR(uint32_t, (GFX_ADDR(S4R_cursorKeys) + 0x10)); }

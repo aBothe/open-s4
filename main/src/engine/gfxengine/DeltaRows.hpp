@@ -4,14 +4,15 @@
 #ifndef S4R_ENGINE_GFXENGINE_DELTAROWS_HPP
 #define S4R_ENGINE_GFXENGINE_DELTAROWS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 
 namespace engine::gfxengine {
 
 struct DeltaRows {
-    static int32_t &Min() { return GAME_VAR(int32_t, 0x18C39080); }
-    static int32_t &Max() { return GAME_VAR(int32_t, 0x18C39084); }
-    static uint8_t &Changed() { return GAME_VAR(uint8_t, 0x18C3906C); }
+    static int32_t &Min() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x90)); }
+    static int32_t &Max() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x94)); }
+    static uint8_t &Changed() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x7C)); }
 };
 
 } /* namespace engine::gfxengine */

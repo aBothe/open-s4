@@ -96,7 +96,7 @@ void *ObjectAt(const GfxDevice *device, uint32_t offset)
 Status Pieces::Setup(Frame &f)
 {
     /* 0x18C11BB0: every column starts with no delayed entry; the counts and the marks start at zero */
-    const int32_t stride = GAME_VAR(int32_t, 0x18C39008);
+    const int32_t stride = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x18));
     for (int32_t column = 0; column < stride; ++column)
         f.columnMap[column] = Frame::kNoDelayed;
     f.topCount = 0;
@@ -109,15 +109,15 @@ Status Pieces::Setup(Frame &f)
     /* the early exits: a missing callback or array ends DrawObjects with success (no trace) */
     if (ExportGlobals::ObjectInfoProc() == nullptr)
         return Status::Done;
-    if (GAME_VAR(int32_t, 0x18C39054) == 0)
+    if (GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x64)) == 0)
         return Status::Done;
-    if (GAME_VAR(int32_t, 0x18C39058) == 0)
+    if (GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x68)) == 0)
         return Status::Done;
     if (EngineCallbacks::OwnerId() == nullptr)
         return Status::Done;
 
     f.stride = stride;
-    f.cells = GAME_VAR(GfxMapCell *, 0x18C3900C);
+    f.cells = GAME_VAR(GfxMapCell *, (GFX_ADDR(S4R_viewState) + 0x1C));
     if (f.cells == nullptr) {
         Trace(kTextNoCells);
         return Status::Done;
@@ -125,9 +125,9 @@ Status Pieces::Setup(Frame &f)
 
     /* 0x18C11C48: the grid metrics, the cell size and the origin (16.16 where the listing shifts by 16) */
     const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
-    const int32_t origin = GAME_VAR(int32_t, 0x18C39028);
-    const int32_t cellWidth = GAME_VAR(int32_t, 0x18C38FF8);
-    const int32_t cellHeight = GAME_VAR(int32_t, 0x18C38FFC);
+    const int32_t origin = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38));
+    const int32_t cellWidth = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x8));
+    const int32_t cellHeight = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0xC));
     f.viewWidth = cellWidth;
     f.viewHeight = cellHeight;
     const uint32_t spanBase = (static_cast<uint32_t>(rows - origin) << 14) + static_cast<uint32_t>(cellWidth);
@@ -144,17 +144,17 @@ Status Pieces::Setup(Frame &f)
     f.lastRow = lastRow;
 
     f.heightOffset = static_cast<int32_t>(static_cast<uint32_t>(-cellHeight) << 3);
-    const int32_t scale = GAME_VAR(int32_t, 0x18C39020);
+    const int32_t scale = GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x30));
     f.screenY = f.heightOffset - static_cast<int32_t>(static_cast<uint32_t>(scale) << 16);
     const int32_t halfWidth = HalfOf(cellWidth);
     f.halfViewWidth = halfWidth;
     f.halfCellOffset = -halfWidth;
-    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, GAME_VAR(int32_t, 0x18C39014)));
-    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, GAME_VAR(int32_t, 0x18C39018)));
+    f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24))));
+    f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28))));
 
     /* the device: either its own draw (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, 0x18C3907A) != 0) {
+    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
         int32_t *const counter = CounterOf(device);
         if (*counter != 0) {
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
@@ -175,8 +175,8 @@ Status Pieces::Setup(Frame &f)
         }
         const uint32_t height = f.deviceHeight;
         const uint32_t width = f.deviceWidth;
-        const uint32_t heightOfRows = GAME_VAR(uint32_t, 0x18C38FF4) * height;
-        const uint32_t surfacePointer = (width + heightOfRows) + 2u * GAME_VAR(uint32_t, 0x18C38FF0);
+        const uint32_t heightOfRows = GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x4)) * height;
+        const uint32_t surfacePointer = (width + heightOfRows) + 2u * GAME_VAR(uint32_t, GFX_ADDR(S4R_viewState));
         GAME_VAR(uint32_t, 0x18C76720) = height;
         GAME_VAR(uint32_t, 0x18C76728) = surfacePointer;
         GAME_VAR(uint32_t, 0x18C76724) = surfacePointer;
@@ -191,7 +191,7 @@ Status Pieces::Setup(Frame &f)
     const int32_t firstRow = scrollY - 7;
     ExtraList *const extra = ExtraList::Current();
     if (extra != nullptr) {
-        const int32_t sHalf = HalfOf(firstRow) + GAME_VAR(int32_t, 0x18C39014);
+        const int32_t sHalf = HalfOf(firstRow) + GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24));
         const int32_t firstX = sHalf - 30;
         const int32_t middle = HalfOf(lastRow - firstRow) + firstX;
         const int32_t lastX = sHalf + middle + f.columnSpan + 9;

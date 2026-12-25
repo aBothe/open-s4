@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
 #define S4R_ENGINE_GFXENGINE_MAPVIEWGEOMETRY_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -15,13 +16,13 @@ extern "C" float S4R_viewWidthFloat;
 namespace engine::gfxengine {
 
 struct MapViewGeometry {
-    static int32_t &ViewWidth() { return GAME_VAR(int32_t, 0x18C38FF8); }          /* the triangle width, 16.16 */
-    static int32_t &ViewHeight() { return GAME_VAR(int32_t, 0x18C38FFC); }         /* the view height, 16.16 */
-    static int32_t &ScrollX() { return GAME_VAR(int32_t, 0x18C39014); }            /* scroll quotient and fraction */
-    static int32_t &ScrollY() { return GAME_VAR(int32_t, 0x18C39018); }
-    static int32_t &ScrollFracX() { return GAME_VAR(int32_t, 0x18C3901C); }
-    static int32_t &ScrollFracY() { return GAME_VAR(int32_t, 0x18C39020); }
-    static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, 0x18C39028); } /* SetWidthOfLeftGuiBorder */
+    static int32_t &ViewWidth() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x8)); }          /* the triangle width, 16.16 */
+    static int32_t &ViewHeight() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0xC)); }         /* the view height, 16.16 */
+    static int32_t &ScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24)); }            /* scroll quotient and fraction */
+    static int32_t &ScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28)); }
+    static int32_t &ScrollFracX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x2C)); }
+    static int32_t &ScrollFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x30)); }
+    static int32_t &LeftGuiBorderWidth() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38)); } /* SetWidthOfLeftGuiBorder */
     static int32_t &CameraMode() { static int32_t value = 1; return value; }         /* SetCameraMode */
     static const float &ScaleBase() { return constants::kViewScaleBase; }  /* a float constant of the view scale, read by the screen scale code (GUESS) */
     static float &ViewWidthFloat() { return S4R_viewWidthFloat; }         /* float(view width) */

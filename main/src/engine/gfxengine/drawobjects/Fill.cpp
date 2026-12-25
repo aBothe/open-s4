@@ -149,7 +149,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c13ff5 mov eax, dword ptr [0x18c74234] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c74234u)));
          /* 18c13ffa test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c13ffc je 0x18c147b6 */ if (fl.zf) goto L_18c147b6;
-         /* 18c14002 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>((0x18c3907au)))) & 0xFFu);
+         /* 18c14002 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>(((GFX_ADDR(S4R_viewState) + 0x8A))))) & 0xFFu);
          /* 18c14008 test cl, cl */ (void)Logic(fl, (ecx & 0xFFu) & (ecx & 0xFFu), 8);
          /* 18c1400a je 0x18c1407a */ if (fl.zf) goto L_18c1407a;
          /* 18c1400c xor edi, edi */ { uint32_t t = Logic(fl, edi ^ edi, 32); edi = t; }
@@ -667,7 +667,7 @@ bool Pieces::Fill(Frame &f)
         L_18c147b6: /* 18c147b6 mov eax, dword ptr [0x18c76308] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c76308u)));
          /* 18c147bb test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c147bd je 0x18c14f55 */ if (fl.zf) goto L_18c14f55;
-         /* 18c147c3 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>((0x18c3907au)))) & 0xFFu);
+         /* 18c147c3 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>(((GFX_ADDR(S4R_viewState) + 0x8A))))) & 0xFFu);
          /* 18c147c9 test cl, cl */ (void)Logic(fl, (ecx & 0xFFu) & (ecx & 0xFFu), 8);
          /* 18c147cb je 0x18c1482d */ if (fl.zf) goto L_18c1482d;
          /* 18c147cd xor edi, edi */ { uint32_t t = Logic(fl, edi ^ edi, 32); edi = t; }
@@ -1177,7 +1177,7 @@ bool Pieces::Fill(Frame &f)
         L_18c14f55: /* 18c14f55 mov eax, dword ptr [0x18c7630c] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c7630cu)));
          /* 18c14f5a test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c14f5c je 0x18c156f4 */ if (fl.zf) goto L_18c156f4;
-         /* 18c14f62 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>((0x18c3907au)))) & 0xFFu);
+         /* 18c14f62 mov cl, byte ptr [0x18c3907a] */ ecx = (ecx & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>(((GFX_ADDR(S4R_viewState) + 0x8A))))) & 0xFFu);
          /* 18c14f68 test cl, cl */ (void)Logic(fl, (ecx & 0xFFu) & (ecx & 0xFFu), 8);
          /* 18c14f6a je 0x18c14fcc */ if (fl.zf) goto L_18c14fcc;
          /* 18c14f6c xor edi, edi */ { uint32_t t = Logic(fl, edi ^ edi, 32); edi = t; }
@@ -1684,7 +1684,7 @@ bool Pieces::Fill(Frame &f)
          /* 18c156e8 mov dword ptr [ebp - 0x18], eax */ f.row = static_cast<decltype(f.row)>(eax);
          /* 18c156eb mov dword ptr [ebp - 0x28], edx */ f.rowCellIndex = static_cast<decltype(f.rowCellIndex)>(edx);
          /* 18c156ee jl 0x18c14fe5 */ if (fl.sf != fl.of) goto L_18c14fe5;
-        L_18c156f4: /* 18c156f4 mov al, byte ptr [0x18c39079] */ eax = (eax & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>((0x18c39079u)))) & 0xFFu);
+        L_18c156f4: /* 18c156f4 mov al, byte ptr [0x18c39079] */ eax = (eax & 0xFFFFFF00u) | ((static_cast<uint32_t>(At<uint8_t>(((GFX_ADDR(S4R_viewState) + 0x89))))) & 0xFFu);
          /* 18c156f9 test al, al */ (void)Logic(fl, (eax & 0xFFu) & (eax & 0xFFu), 8);
          /* 18c156fb je 0x18c158c6 */ if (fl.zf) return false; /* exit: skips the row loop, Finish at 0x18C158C6 */
          /* 18c15701 mov eax, dword ptr [0x18c76760] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c76760u)));
@@ -1693,13 +1693,13 @@ bool Pieces::Fill(Frame &f)
          /* 18c1570e mov eax, dword ptr [0x18c76764] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c76764u)));
          /* 18c15713 test eax, eax */ (void)Logic(fl, eax & eax, 32);
          /* 18c15715 je 0x18c158c6 */ if (fl.zf) return false; /* exit: skips the row loop, Finish at 0x18C158C6 */
-         /* 18c1571b mov ecx, dword ptr [0x18c39020] */ ecx = static_cast<uint32_t>(At<uint32_t>((0x18c39020u)));
+         /* 18c1571b mov ecx, dword ptr [0x18c39020] */ ecx = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_viewState) + 0x30))));
          /* 18c15721 mov eax, dword ptr [ebp - 0x74] */ eax = static_cast<uint32_t>(f.heightOffset);
          /* 18c15724 mov edx, dword ptr [ebp - 0x90] */ edx = static_cast<uint32_t>(f.rowSpan);
          /* 18c1572a shl ecx, 0x10 */ { uint32_t t = ecx << 16; ecx = t; }
          /* 18c1572d sub eax, ecx */ { uint32_t t = Sub(fl, eax, ecx, 32); eax = t; }
          /* 18c1572f mov dword ptr [ebp - 0xc], eax */ f.screenY = static_cast<decltype(f.screenY)>(eax);
-         /* 18c15732 mov eax, dword ptr [0x18c39018] */ eax = static_cast<uint32_t>(At<uint32_t>((0x18c39018u)));
+         /* 18c15732 mov eax, dword ptr [0x18c39018] */ eax = static_cast<uint32_t>(At<uint32_t>(((GFX_ADDR(S4R_viewState) + 0x28))));
          /* 18c15737 lea ecx, [eax - 7] */ ecx = (eax + 0xfffffff9u);
          /* 18c1573a lea eax, [eax + edx + 0x10] */ eax = (eax + edx + 0x10u);
          /* 18c1573e cmp ecx, eax */ (void)Sub(fl, ecx, eax, 32);

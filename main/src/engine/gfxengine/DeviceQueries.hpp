@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_DEVICEQUERIES_HPP
 #define S4R_ENGINE_GFXENGINE_DEVICEQUERIES_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/ShadeFormat.hpp"
 
@@ -22,7 +23,7 @@ public:
     static int32_t IsFlag6F4Set();
 
     /* the colour class (0x18C39024): 1 or 2, the global GetGfxMode returns */
-    static int32_t &ColourClass() { return GAME_VAR(int32_t, 0x18C39024); }
+    static int32_t &ColourClass() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x34)); }
 };
 
 } /* namespace engine::gfxengine */

@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 #define S4R_ENGINE_GFXENGINE_CAMERAVIEWSTATE_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxGuiScreenRects.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
@@ -49,17 +50,17 @@ public:
         int32_t width, height; /* also camera::CameraWidth() and camera::CameraHeight() */
     };
 
-    static Extent &View() { return GAME_VAR(Extent, 0x18C38FF8); }
-    static Extent &CameraView() { return GAME_VAR(Extent, 0x18C39000); }
-    static Scroll &ViewScroll() { return GAME_VAR(Scroll, 0x18C39014); }
-    static Scroll &CameraScroll() { return GAME_VAR(Scroll, 0x18C39030); }
-    static Window &CameraWindow() { return GAME_VAR(Window, 0x18C39040); }
+    static Extent &View() { return GAME_VAR(Extent, (GFX_ADDR(S4R_viewState) + 0x8)); }
+    static Extent &CameraView() { return GAME_VAR(Extent, (GFX_ADDR(S4R_viewState) + 0x10)); }
+    static Scroll &ViewScroll() { return GAME_VAR(Scroll, (GFX_ADDR(S4R_viewState) + 0x24)); }
+    static Scroll &CameraScroll() { return GAME_VAR(Scroll, (GFX_ADDR(S4R_viewState) + 0x40)); }
+    static Window &CameraWindow() { return GAME_VAR(Window, (GFX_ADDR(S4R_viewState) + 0x50)); }
     /* the first dword of CameraWindow (0x18C39040), read as a number by the column code (GUESS) */
-    static uint32_t &CameraWindowWord() { return GAME_VAR(uint32_t, 0x18C39040); }
+    static uint32_t &CameraWindowWord() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x50)); }
     static Point &CameraBase() { return reinterpret_cast<Point &>(s_guiScreenRects[9]); } /* read by the getters 0x18C08BE0 and 0x18C08BF0 */
     static const int32_t &CameraMaxWidth() { return constants::kCameraMaxWidth; } /* EnableCameraWindow's bounds */
     static const int32_t &CameraMaxHeight() { return constants::kCameraMaxHeight; }
-    static uint8_t &CameraWindowFlag() { return GAME_VAR(uint8_t, 0x18C39093); }
+    static uint8_t &CameraWindowFlag() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0xA3)); }
     /* the change flags (ViewChanged, Scrolled, CameraScrolled) are GfxFrameState's; the delta row range (Min, Max) and
      * its redraw byte (Changed) are DeltaRows' */
     /* per row the highest changed cell height */
@@ -78,8 +79,8 @@ public:
     }
 
     /* the triangle scale: float(view size) * ScaleConstant() */
-    static float &TriangleScale() { return GAME_VAR(float, 0x18C39060); }
-    static float &CameraTriangleScale() { return GAME_VAR(float, 0x18C39064); }
+    static float &TriangleScale() { return GAME_VAR(float, (GFX_ADDR(S4R_viewState) + 0x70)); }
+    static float &CameraTriangleScale() { return GAME_VAR(float, (GFX_ADDR(S4R_viewState) + 0x74)); }
     static const float &ScaleConstant() { return constants::kCameraScale; } /* 2/3 / 2^20 */
     /* ViewWidthFloat is MapViewGeometry's (0x18C3A508) */
     static float &CameraWidthFloat() { static float value = 24.0f; return value; }
@@ -89,13 +90,13 @@ public:
     static uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, 0x18C407A0); } /* the scale's bits */
 
     /* ShowCachePage's page and the two bits of its flags */
-    static uint32_t &CachePage() { return GAME_VAR(uint32_t, 0x18C3907C); }
-    static uint8_t &CachePageBit0() { return GAME_VAR(uint8_t, 0x18C39090); }
-    static uint8_t &CachePageBit1() { return GAME_VAR(uint8_t, 0x18C39091); }
+    static uint32_t &CachePage() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x8C)); }
+    static uint8_t &CachePageBit0() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0xA0)); }
+    static uint8_t &CachePageBit1() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0xA1)); }
 
     /* DrawRectangle's rectangle and colour */
-    static RECT *&Rectangle() { return GAME_VAR(RECT *, 0x18C3905C); }
-    static uint16_t &RectangleColor() { return GAME_VAR(uint16_t, 0x18C39068); }
+    static RECT *&Rectangle() { return GAME_VAR(RECT *, (GFX_ADDR(S4R_viewState) + 0x6C)); }
+    static uint16_t &RectangleColor() { return GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78)); }
 };
 
 static_assert(sizeof(CameraViewState::Extent) == 0x39000 - 0x38FF8, "CameraViewState::Extent");

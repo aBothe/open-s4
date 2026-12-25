@@ -23,9 +23,9 @@ struct ObjectDrawGlobals {
     /* 0x18C65ECC[a5 + 20 * info]: pointer to the stream record of the sixth draw (index in dwords) */
     static const uint8_t *&RecordOf(uint32_t a5, uint32_t info) { return GAME_VAR(const uint8_t *, 0x18C65ECC + (a5 + 20u * info) * 4); }
     /* 0x18C39060: float factor that turns the header offsets into pixels */
-    static float &OffsetScale() { return GAME_VAR(float, 0x18C39060); }
+    static float &OffsetScale() { return GAME_VAR(float, (GFX_ADDR(S4R_viewState) + 0x70)); }
     /* 0x18C39028: left edge of the clip rectangle */
-    static int32_t &ClipLeft() { return GAME_VAR(int32_t, 0x18C39028); }
+    static int32_t &ClipLeft() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38)); }
     /* 0x18C38FD8: right edge of the clip rectangle */
     static int32_t &ClipRight() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10)); }
     /* 0x18C38FDC: bottom edge of the clip rectangle */

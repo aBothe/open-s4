@@ -19,9 +19,9 @@ struct ObjectDrawSlot1Globals {
     /* 0x18C38FDC: the first row behind the clip rectangle */
     static int32_t &ClipBottom() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14)); }
     /* 0x18C39028: the leftmost column a draw may reach (the top edge is tested against 0 instead) */
-    static int32_t &ClipLeft() { return GAME_VAR(int32_t, 0x18C39028); }
+    static int32_t &ClipLeft() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x38)); }
     /* 0x18C39060: the zoom of the object draws (float, multiplies the header offsets and the rounding) */
-    static float &ZoomScale() { return GAME_VAR(float, 0x18C39060); }
+    static float &ZoomScale() { return GAME_VAR(float, (GFX_ADDR(S4R_viewState) + 0x70)); }
     /* 0x18C331B8: the factor a half-size draw multiplies the zoom with (float constant) */
     static const float &ZoomHalf() { return constants::kHalf; }
     /* 0x18C76318 points to the horizontal step (16.16) of the draws: a half-size draw halves it */

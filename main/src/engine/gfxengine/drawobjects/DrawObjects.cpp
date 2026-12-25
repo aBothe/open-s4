@@ -3,6 +3,7 @@
  * (Pieces.hpp): the delayed draw of a cell (0x18C12D92..0x18C12DEA), the column advance, the row's extra list
  * (0x18C12E15..0x18C12F74), the row advance and the single object after the map (0x18C12F92..0x18C13010).
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxObjectBlock.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
@@ -44,7 +45,7 @@ void DrawDelayed(Frame &f)
 int32_t ExtraCoordinate(const float &value, const float &bias)
 {
     int64_t result;
-    __asm__ __volatile__("flds %1\n\tfsubs %2\n\tfmuls 0x18C39060\n\tfistpll %0"
+    __asm__ __volatile__("flds %1\n\tfsubs %2\n\tfmuls _S4R_viewState+112\n\tfistpll %0"
                          : "=m"(result) : "m"(value), "m"(bias) : "st");
     return static_cast<int32_t>(result);
 }
@@ -61,7 +62,7 @@ void DrawExtras(Frame &f)
     ExtraList *const list = ExtraList::Current();
     if (list == NULL)
         return;
-    const GfxMapCell *const rowCells = GAME_VAR(GfxMapCell *, 0x18C3900C) + GAME_VAR(int32_t, 0x18C39008) * f.row;
+    const GfxMapCell *const rowCells = GAME_VAR(GfxMapCell *, (GFX_ADDR(S4R_viewState) + 0x1C)) + GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x18)) * f.row;
     ObjectRecord *record = list->First(f.row);
     if (record == NULL)
         return;

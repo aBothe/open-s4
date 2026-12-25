@@ -14,6 +14,7 @@ extern "C" {
 
 extern uint32_t S4R_cursorKeys[0x8];   /* 0x18C38FA8: the cursor state and the colour keys */
 extern uint32_t S4R_renderConfig[0xA];   /* 0x18C38FC8: the SGfxRenderConfiguration, with the surface size at +0x10 */
+extern uint32_t S4R_viewState[0x2A];   /* 0x18C38FF0: view origin, sizes, scroll positions, scales, flags and the delta rows */
 
 } /* extern "C" */
 

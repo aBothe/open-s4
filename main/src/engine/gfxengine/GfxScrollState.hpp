@@ -5,6 +5,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXSCROLLSTATE_HPP
 #define S4R_ENGINE_GFXENGINE_GFXSCROLLSTATE_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -15,8 +16,8 @@ struct GfxScrollState {
     int32_t fracX;
     int32_t fracY;
 
-    static GfxScrollState &Main()   { return GAME_VAR(GfxScrollState, 0x18C39014); }
-    static GfxScrollState &Camera() { return GAME_VAR(GfxScrollState, 0x18C39030); }
+    static GfxScrollState &Main()   { return GAME_VAR(GfxScrollState, (GFX_ADDR(S4R_viewState) + 0x24)); }
+    static GfxScrollState &Camera() { return GAME_VAR(GfxScrollState, (GFX_ADDR(S4R_viewState) + 0x40)); }
 };
 static_assert(sizeof(GfxScrollState) == 0x10, "GfxScrollState");
 

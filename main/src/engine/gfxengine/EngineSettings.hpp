@@ -6,12 +6,13 @@
 #define S4R_ENGINE_GFXENGINE_ENGINESETTINGS_HPP
 
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
 
 struct EngineSettings {
-    static uint8_t &IconLayerEnabled() { return GAME_VAR(uint8_t, 0x18C39079); }          /* EnableIconLayer */
+    static uint8_t &IconLayerEnabled() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x89)); }          /* EnableIconLayer */
     static void *&TickCounterAddress() { static void * value = {}; return value; }           /* SetTickCounterAdress */
     /* set when the cooperative level is exclusive fullscreen (the common init); cleared by the constructor */
     static uint8_t &ExclusiveModeSet() { static uint8_t value = {}; return value; }

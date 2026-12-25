@@ -13,6 +13,7 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/EngineSettings.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
 #include "msvc6.h"
@@ -56,13 +57,13 @@ typedef uint32_t(CC_CDECL *FlagOfCellFn)(const GfxMapCell *cell);
 /* 0x18C39008: cells per row (the row stride of the cell array) */
 int32_t Stride()
 {
-    return GAME_VAR(int32_t, 0x18C39008);
+    return GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x18));
 }
 
 /* 0x18C3900C: the cell array, four bytes a cell */
 GfxMapCell *Cells()
 {
-    return GAME_VAR(GfxMapCell *, 0x18C3900C);
+    return GAME_VAR(GfxMapCell *, (GFX_ADDR(S4R_viewState) + 0x1C));
 }
 
 /* 0x18CA07F8: the map size in cells; the rows and the columns of the loops stay below it */

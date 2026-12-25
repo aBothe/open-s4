@@ -26,6 +26,7 @@
  * Labels: each `L18Cxxxxx:` is the original address of the first instruction of that block. Only the labels that are
  * jumped to or are entries are used. All variables are declared at the top, so no goto jumps over an initialisation.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
@@ -722,9 +723,9 @@ L18C27609:
     ebx = (int32_t)S[0x80 / 4];                                 /* mov ebx,[esp+0x80] */
     edi = (int32_t)S[0xA4 / 4];                                 /* mov edi,[esp+0xa4] */
     ecx = Add32(ecx, eax);                                      /* add ecx,eax */
-    eax = (int32_t)Mem32(0x18C39028u);                          /* mov eax,[0x18c39028] */
+    eax = (int32_t)Mem32((GFX_ADDR(S4R_viewState) + 0x38));                          /* mov eax,[0x18c39028] */
     S[0x3C / 4] = (uint32_t)ecx;                                /* mov [esp+0x3c],ecx */
-    ecx = (int32_t)Mem32(0x18C3901Cu);                          /* mov ecx,[0x18c3901c] */
+    ecx = (int32_t)Mem32((GFX_ADDR(S4R_viewState) + 0x2C));                          /* mov ecx,[0x18c3901c] */
 
 /* 0x18C27637: the row loop (entered from the prologue with jmp 0x18c2584d) */
 L18C27637:

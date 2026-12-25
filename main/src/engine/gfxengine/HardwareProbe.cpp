@@ -4,6 +4,7 @@
  * caps and the texture formats and releases what it made. The error codes, the trace texts and the order of the calls
  * are the original's. COM calls are stdcall with the object pushed.
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
@@ -83,7 +84,7 @@ inline const void *IidDirectDraw7() { return constants::kIidDirectDraw7; }
 inline const void *IidDirect3D7() { return constants::kIidDirect3D7; }
 inline const void *IidHardwareDevice() { return constants::kIidHardwareDevice; }
 /* the largest texture width of the probed device */
-inline uint32_t &MaxTextureWidth() { return GAME_VAR(uint32_t, 0x18C3908C); }
+inline uint32_t &MaxTextureWidth() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x9C)); }
 
 /* a COM method of `object`: vtable slot `slot`, stdcall */
 template <class... Args>
