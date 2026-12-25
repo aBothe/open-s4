@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_GLOBALS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/landscape/TextureTables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "msvc6.h"
@@ -26,8 +27,8 @@ inline int32_t &CornerPhase() { return GAME_VAR(int32_t, 0x18CA11F8); }  /* set 
 inline uint32_t s_templateWord = 0;   /* 0x18CA155C: a dword of the vertex templates (GUESS: name from its uses) */
 inline uint32_t &TemplateWord() { return s_templateWord; }
 inline int32_t &TemplateWordSigned() { return reinterpret_cast<int32_t &>(s_templateWord); }  /* TemplateWord, read signed (the software triangle shifts it) */
-inline float &ColumnTempA() { return GAME_VAR(float, 0x18C76784); }  /* a float temporary of the column code (GUESS) */
-inline float &ColumnTempB() { return GAME_VAR(float, 0x18C76788); }  /* the float temporary of the column code (GUESS) */
+inline float &ColumnTempA() { return GAME_VAR(float, (GFX_ADDR(S4R_previousScroll) + 0xC)); }  /* a float temporary of the column code (GUESS) */
+inline float &ColumnTempB() { return GAME_VAR(float, (GFX_ADDR(S4R_previousScroll) + 0x10)); }  /* the float temporary of the column code (GUESS) */
 inline const float &ColumnThreshold() { return constants::kColumnThreshold; }  /* the column threshold (GUESS: a constant read by BeginColumn) */
 inline const float &ColumnBase() { return constants::kColumnBase; }  /* the column base constant (GUESS) */
 inline const float &ColumnStep() { return constants::kColumnStep; }  /* the column step constant (GUESS) */
@@ -57,11 +58,11 @@ inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, 0x18C76BDC); }  /
 inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, 0x18CA07EC); }
 inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, 0x18CA08C4); }
 inline int32_t &SavedFracX() { return GAME_VAR(int32_t, 0x18C76B90); }
-inline int32_t &SavedFracY() { return GAME_VAR(int32_t, 0x18C7678C); }
+inline int32_t &SavedFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x14)); }
 inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, 0x18CA08C0); }
 inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, 0x18CA07FC); }
-inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, 0x18C7677C); }
-inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, 0x18C76780); }
+inline int32_t &PreviousScrollY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x4)); }
+inline int32_t &PreviousScrollX() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x8)); }
 inline int32_t &PreviousFracX() { return GAME_VAR(int32_t, 0x18CA11C8); }
 inline int32_t &PreviousFracY() { return GAME_VAR(int32_t, 0x18C983E0); }
 

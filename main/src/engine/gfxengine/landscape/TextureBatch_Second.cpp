@@ -8,6 +8,7 @@
  * The float work uses double for the intermediate sums (x87 keeps 64-bit mantissas; a float store rounds the result),
  * so a stored value equals the original's up to the rounding of a double sum of two floats (exact in practice).
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -36,10 +37,10 @@ void TextureBatch::SelectSecond(GfxDevice *device, uint32_t index)
 
     /* 0x18C27C4A..0x18C27C5E: the float constants. V = [0x18C76788]; Q = V + [0x18C3396C] + [0x18C33970].
      * The stack argument slot (esp+4 after the pops) receives V here; later code reads and writes it again (argF). */
-    float V = FloatAt(0x18C76788);
+    float V = FloatAt((GFX_ADDR(S4R_previousScroll) + 0x10));
     float c1 = constants::kColumnStep;
     float c2 = constants::kColumnBase;
-    float T = FloatAt(0x18C76784);
+    float T = FloatAt((GFX_ADDR(S4R_previousScroll) + 0xC));
     float K = constants::kColumnScale;
     float argF = V;
     double Q = ((double)V + (double)c1) + (double)c2;

@@ -17,7 +17,7 @@ inline uint32_t &CameraGridScale() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_vie
 
 /* the camera view of the last frame (saved by CameraDraw::SetupView after its self-blit; the Previous* names are GUESSES
  * from that use). The values are the camera's own, not the landscape's (landscape::Previous* and Saved* are other dwords) */
-inline int32_t &CameraPreviousScrollX() { return GAME_VAR(int32_t, 0x18C76778); }
+inline int32_t &CameraPreviousScrollX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_previousScroll)); }
 inline int32_t &CameraPreviousScrollY() { return GAME_VAR(int32_t, 0x18CA08BC); }
 inline int32_t &CameraPreviousFracX() { return GAME_VAR(int32_t, 0x18CA07E8); }
 inline int32_t &CameraPreviousFracY() { return GAME_VAR(int32_t, 0x18CA07E4); }
