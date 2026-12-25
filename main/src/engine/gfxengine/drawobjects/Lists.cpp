@@ -6,7 +6,7 @@
  *   0xFFFFFFFF (-1) the sprite with word sizes; the cache key is the counter less 1000000 (18C13088);
  *   0xFFFFFFFE (-2) the sprite with byte sizes; the palette of the entry is copied first (18C137B3);
  *   any other id   an object: the info callback (fastcall, id, -1) and slot 2 (18C13F6A).
- * The -1 and -2 entries go to the cache helper (0x18C0AC40, HardwareHelpers::CacheEntry) when the flag 0x02 of
+ * The -1 and -2 entries go to the cache helper (0x18C0AC40, engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run) when the flag 0x02 of
  * [0x18C38FCC] is set, otherwise they are shaded (0x18C22F30) and drawn by the software blit.
  *
  * The blit bodies (listing 18C1314D..18C133EB unclipped, 18C133F4..18C137AA clipped) are inline assembly, generated from
@@ -26,7 +26,7 @@
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/drawobjects/Frame.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 
 namespace engine::gfxengine::drawobjects {
@@ -648,7 +648,7 @@ void DrawWordEntry(const ListDraw &e, uint32_t key)
     const uint8_t *header = HeaderOf(e.field0C);
     if ((LandscapeHwByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 0xC;
-        objectdraw::HardwareHelpers::CacheEntry(
+        engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(e.field10))),
             stream, ReadWord(header), ReadWord(header + 2), static_cast<float>(e.x), static_cast<float>(e.y),
             ShadeKey(e.a1), 0, 0, 0);
@@ -678,7 +678,7 @@ void DrawByteEntry(const ListDraw &e, uint32_t key)
 
     if ((LandscapeHwByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 8;
-        objectdraw::HardwareHelpers::CacheEntry(
+        engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key, reinterpret_cast<uint16_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), stream, header[0], header[1],
             static_cast<float>(e.x), static_cast<float>(e.y), ShadeKey(e.a1), 0, 0, 0);
         return;

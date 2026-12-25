@@ -4,6 +4,7 @@
  * icon; then the teardown: the device's call at 0x18C0C320, the surface lock (cameraView 0), the bounding box, the
  * fill of the rectangle, and the object's end calls. Returns Done for al=1 and Failed for al=0.
  */
+#include "engine/gfxengine/GfxRecordTable.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
@@ -159,7 +160,7 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
     /* 0x18C158C6: the device's call, then the surface and the bounding box (only for cameraView 0) */
     GfxDevice *device = GfxDevice::Current();
     if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0)
-        ((void(CC_CDECL *)())0x18C0C320)();
+        engine::gfxengine::S4R_GfxRecordTable_Flush();
 
     int32_t *const bounds = GAME_VAR(int32_t *, (GFX_ADDR(S4R_viewState) + 0x6C));
     if (bounds != nullptr && cameraView == 0) {

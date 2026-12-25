@@ -16,10 +16,10 @@
  * loads OffsetScale and compares it with PictureSizeLimit with fcomp, and reads only C0 (the 'below' bit, set when
  * unordered too), so flag = !(scale >= limit) ? 0x40 : 0 gives the same result for NaN.
  */
+#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include <stdint.h>
 #include "engine/gfxengine/GfxImports.hpp"
 #include "msvc6.h"
-#include "engine/gfxengine/objectdraw/CacheCalls.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -33,15 +33,13 @@ namespace engine::gfxengine::objectdraw {
 namespace {
 
 /* the 11-argument cdecl draw 0x18C0AC40 (not rebuilt yet; called by its address, the caller cleans) */
-typedef void(CC_CDECL *DrawFn11)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
-                                 uint32_t, uint32_t, uint32_t);
 
 /* 0x18C0AC40 with the arguments in the order of the listing's pushes: the first argument is the index */
 void CallDraw18C0AC40(uint32_t index, uint32_t a1, uint32_t a2, uint32_t width, uint32_t height, uint32_t a7,
                       uint32_t a8, uint32_t key, uint32_t ninth, uint32_t tenth, uint32_t eleventh)
 {
-    reinterpret_cast<DrawFn11>(static_cast<uintptr_t>(0x18C0AC40u))(index, a1, a2, width, height, a7, a8, key, ninth,
-                                                                     tenth, eleventh);
+    ObjectDrawCacheEntry::Run(index, reinterpret_cast<uint16_t *>(a1), reinterpret_cast<const uint8_t *>(a2), width, height,
+                              __builtin_bit_cast(float, a7), __builtin_bit_cast(float, a8), key, ninth, tenth, eleventh);
 }
 
 /* the trace of the size check: IAT slot 0x18C31000 (BBSupportTracePrintF), level 0 */
@@ -90,7 +88,7 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
     /* 3. a table pair with a non-zero first byte: the record goes to the record table */
     GfxTable40ED8 *table = GfxTable40ED8::Instance();
     if (table->pairs[a3][0] != 0) {
-        CacheCalls::Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
+        engine::gfxengine::S4R_GfxRecordTable_Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
         return 1;
     }
 
@@ -106,7 +104,7 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
             if (manager == nullptr)
                 break;
             /* the listing pushes the two out pointers first, so outX is [ebp-4] and outY is [ebp-8] */
-            if ((uint8_t)CacheCalls::AddEntry(manager, 0.0f, 0.0f, width, height, a10, (uint8_t)a11, &outX, &outY)) {
+            if ((uint8_t)engine::gfxengine::S4R_GfxCacheManager_AddEntry(manager, 0.0f, 0.0f, width, height, a10, (uint8_t)a11, &outX, &outY)) {
                 placed = true;
                 break;
             }
@@ -128,7 +126,7 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
     /* the out slots of LockSurface4 are the arguments: the pitch slot starts with the height, the surface slot with kind */
     uint32_t pitch = a6;
     uint32_t surface = a4;
-    CacheCalls::LockSurface4(manager, &pitch, &surface);
+    engine::gfxengine::S4R_GfxCacheManager_LockSurface4(manager, &pitch, &surface);
 
     const int32_t pitchBytes = (int32_t)pitch;
     /* dst = surface + 2 * ((pitch * y) / 2 + x), with the signed division of the listing (cdq, sub, sar) */
@@ -139,12 +137,12 @@ uint8_t CC_CDECL ObjectDrawHardwareCachedPicture::Run(uint32_t a1, uint32_t a2, 
                reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(a2)), dst, width, pitchBytes);
 
     /* the unlock, then SetPair (index, entry, the key count of the manager - 1) */
-    CacheCalls::UnlockSurface4(manager);
+    engine::gfxengine::S4R_GfxCacheManager_UnlockSurface4(manager);
     const uint32_t lastKey = manager->keyCount - 1u;
-    CacheCalls::SetPair(table, a3, (uint8_t)entry, (uint8_t)lastKey);
+    engine::gfxengine::S4R_GfxTable40ED8_SetPair(table, a3, (uint8_t)entry, (uint8_t)lastKey);
 
     /* the record again with the pair as SetPair left it */
-    CacheCalls::Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
+    engine::gfxengine::S4R_GfxRecordTable_Append(a10, a7, a8, table->pairs[a3][0], table->pairs[a3][1], a11, a12, a9);
     return 1;
 }
 

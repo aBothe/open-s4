@@ -28,7 +28,7 @@
  * the subtraction is the byte encoding DE E9 (fsubp st(1), st(1) = st(1) - st(0), pop), which is the listing's.
  */
 #include <string.h>
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include "s4.h"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot0.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot0Globals.hpp"
@@ -139,7 +139,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot0::Run(uint32_t a1, int32_t x, int32_t y,
             const uint32_t drawFlags =
                 ObjectDrawSlot0Globals::ScaleFactor() < ObjectDrawHardwareSlot0Globals::SizeLimit() ? 0x40u : 0u;
             const uint32_t recordKey = a1 * 0x10101u;
-            HardwareHelpers::CacheEntry(key, reinterpret_cast<uint16_t *>(ObjectDrawSlot0Globals::ScratchRow()),
+            engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(key, reinterpret_cast<uint16_t *>(ObjectDrawSlot0Globals::ScratchRow()),
                                       rec + 8, b0, b1, xs, ys, recordKey, 0, static_cast<uint8_t>(drawFlags), 0);
         }
     }

@@ -31,6 +31,20 @@
  * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
  * other functions, which is not what this function stores there).
  */
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot2.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot3.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot4.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot5.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot6.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot1.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot2.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot3.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot4.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot5.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot6.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
@@ -356,13 +370,13 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
             const uint32_t *triple = GfxHardwareState::TableTriple(i);
             ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], 2);
         }
-        GfxHardwareState::ObjectProcs()[0] = 0x18C08C50;
-        GfxHardwareState::ObjectProcs()[1] = 0x18C09F30;
-        GfxHardwareState::ObjectProcs()[2] = 0x18C0A3E0;
-        GfxHardwareState::ObjectProcs()[3] = 0x18C09230;
-        GfxHardwareState::ObjectProcs()[4] = 0x18C0A2C0;
-        GfxHardwareState::ObjectProcs()[5] = 0x18C0AB30;
-        GfxHardwareState::ObjectProcs()[6] = 0x18C09110;
+        GfxHardwareState::ObjectProcs()[0] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot0::Run);
+        GfxHardwareState::ObjectProcs()[1] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot1::Run);
+        GfxHardwareState::ObjectProcs()[2] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot2::Run);
+        GfxHardwareState::ObjectProcs()[3] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot3::Run);
+        GfxHardwareState::ObjectProcs()[4] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot4::Run);
+        GfxHardwareState::ObjectProcs()[5] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot5::Run);
+        GfxHardwareState::ObjectProcs()[6] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawHardwareSlot6::Run);
     } else {
         /* the same table calls with the mode value of 0x18C0DE80 as the last argument */
         for (uint32_t i = 0; i < 8; i++) {
@@ -370,13 +384,13 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
             uint32_t mode = ((DeviceValueFn)0x18C0DE80)(device);
             ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], mode);
         }
-        GfxHardwareState::ObjectProcs()[0] = 0x18C160A0;
-        GfxHardwareState::ObjectProcs()[1] = 0x18C1D060;
-        GfxHardwareState::ObjectProcs()[2] = 0x18C1EF70;
-        GfxHardwareState::ObjectProcs()[3] = 0x18C17350;
-        GfxHardwareState::ObjectProcs()[4] = 0x18C1E790;
-        GfxHardwareState::ObjectProcs()[5] = 0x18C22550;
-        GfxHardwareState::ObjectProcs()[6] = 0x18C16B70;
+        GfxHardwareState::ObjectProcs()[0] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot0::Run);
+        GfxHardwareState::ObjectProcs()[1] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot1::Run);
+        GfxHardwareState::ObjectProcs()[2] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot2::Run);
+        GfxHardwareState::ObjectProcs()[3] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot3::Run);
+        GfxHardwareState::ObjectProcs()[4] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot4::Run);
+        GfxHardwareState::ObjectProcs()[5] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot5::Run);
+        GfxHardwareState::ObjectProcs()[6] = reinterpret_cast<uint32_t>(&objectdraw::ObjectDrawSlot6::Run);
     }
 }
 

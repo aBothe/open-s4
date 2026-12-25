@@ -13,7 +13,7 @@
  */
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot4.hpp"
@@ -118,7 +118,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot4::Run(uint32_t a1, int32_t x, int32_t y,
     if (CompareSumWithFloat(sizes[srcRows], top, zero) & 0x100)                /* top + height < 0.0 */
         return 1;
 
-    HardwareHelpers::CachedPicture((uint32_t)(uintptr_t)row, (uint32_t)(uintptr_t)(record + 12),
+    engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run((uint32_t)(uintptr_t)row, (uint32_t)(uintptr_t)(record + 12),
                                          words[5], 0x20, (uint32_t)srcCols, (uint32_t)srcRows, FloatBits(left),
                                          FloatBits(top), 0, a1 * 0x10101u, 0, 0);
     return 1;

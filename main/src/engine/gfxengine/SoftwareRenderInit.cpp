@@ -1,4 +1,12 @@
 /* SoftwareRenderInit.cpp - see SoftwareRenderInit.hpp */
+#include "engine/gfxengine/objectdraw/ObjectDrawProc.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot2.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot3.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot4.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot5.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot6.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/SoftwareRenderInit.hpp"
@@ -67,10 +75,17 @@ bool SoftwareRenderInit::Run(GfxDevice *device)
     landscape::VertexTemplates::Build(0x100);
 
     /* the software drawing functions of the gui surfaces: the seven object procs (GfxHardwareState::ObjectProcs) */
-    const uint32_t softwareProcs[GfxHardwareState::kProcCount] = {0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350,
-                                                                  0x18C1E790, 0x18C22550, 0x18C16B70};
+    const objectdraw::ObjectDrawProc softwareProcs[GfxHardwareState::kProcCount] = {
+        objectdraw::ObjectDrawSlot0::Run,
+        objectdraw::ObjectDrawSlot1::Run,
+        objectdraw::ObjectDrawSlot2::Run,
+        objectdraw::ObjectDrawSlot3::Run,
+        objectdraw::ObjectDrawSlot4::Run,
+        objectdraw::ObjectDrawSlot5::Run,
+        objectdraw::ObjectDrawSlot6::Run,
+    };
     for (int i = 0; i < GfxHardwareState::kProcCount; i++)
-        GfxHardwareState::ObjectProcs()[i] = softwareProcs[i];
+        GfxHardwareState::ObjectProcs()[i] = reinterpret_cast<uint32_t>(softwareProcs[i]);
     device->initFlag6F4 = 1;
     GFX_TRACE("GFX ENGINE: Software init ok.");
     return true;

@@ -16,7 +16,7 @@
 #include "engine/gfxengine/drawobjects/BlitScratch.hpp"
 #include "engine/gfxengine/drawobjects/Frame.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
 
 __attribute__((used)) engine::gfxengine::drawobjects::BlitScratch S4R_blitScratch = {};
 
@@ -130,7 +130,7 @@ inline uint32_t FloatBitsOf(int32_t value)
 /* call 0x18C0BCB0 (cdecl, 12 dwords on the stack at esp, the first at the lowest address) */
 inline uint32_t CallCachedPicture(uint32_t esp)
 {
-    return objectdraw::HardwareHelpers::CachedPicture(
+    return engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run(
         At<uint32_t>(esp + 0), At<uint32_t>(esp + 4), At<uint32_t>(esp + 8), At<uint32_t>(esp + 12),
         At<uint32_t>(esp + 16), At<uint32_t>(esp + 20), At<uint32_t>(esp + 24), At<uint32_t>(esp + 28),
         At<uint32_t>(esp + 32), At<uint32_t>(esp + 36), At<uint32_t>(esp + 40), At<uint32_t>(esp + 44));

@@ -13,10 +13,24 @@
 #include "engine/gfxengine/GfxDevice_InitHardware.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/landscape/Draw.hpp"
-#include "engine/gfxengine/objectdraw/DrawShadow.hpp"
-#include "engine/gfxengine/drawobjects/DrawObjectsShadow.hpp"
-#include "engine/gfxengine/objectdraw/HardwareShadow.hpp"
-#include "engine/gfxengine/objectdraw/HelperShadow.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot2.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot3.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot4.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot5.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot6.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot1.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot2.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot3.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot4.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot5.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot6.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlit.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
+#include "engine/gfxengine/drawobjects/DrawObjects.hpp"
 #include "engine/gfxengine/landscape/Grid.hpp"
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
@@ -836,25 +850,25 @@ const GfxHook kGfxHooks[] = {
     /* wave: render exports */
     {0x18C15CD0, {0x8B, 0x44, 0x24, 0x1C, 0x81}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderResource, "RebuiltGfxEngine::RenderResource"},
     {0x18C15EF0, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)engine::gfxengine::S4R_RebuiltGfxEngine_RenderObject, "RebuiltGfxEngine::RenderObject"},
-    {0x18C11BB0, {0x55, 0x8B, 0xEC, 0xB8, 0x98}, (void *)engine::gfxengine::drawobjects::DrawObjectsShadow::Run, "DrawObjects"},
+    {0x18C11BB0, {0x55, 0x8B, 0xEC, 0xB8, 0x98}, (void *)engine::gfxengine::drawobjects::DrawObjects::Run, "DrawObjects"},
     /* the software object draws (the slots of GfxHardwareState::ObjectProcs) */
-    {0x18C160A0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<0>, "ObjectDraw0"},
-    {0x18C1D060, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<1>, "ObjectDraw1"},
-    {0x18C1EF70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<2>, "ObjectDraw2"},
-    {0x18C17350, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<3>, "ObjectDraw3"},
-    {0x18C1E790, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<4>, "ObjectDraw4"},
-    {0x18C22550, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<5>, "ObjectDraw5"},
-    {0x18C16B70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::DrawShadow::Run<6>, "ObjectDraw6"},
-    {0x18C08C50, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<0>, "ObjectDrawHardware0"},
-    {0x18C09F30, {0x83, 0xEC, 0x0C, 0x57, 0x8B}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<1>, "ObjectDrawHardware1"},
-    {0x18C0A3E0, {0x83, 0xEC, 0x38, 0x53, 0x55}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<2>, "ObjectDrawHardware2"},
-    {0x18C09230, {0x83, 0xEC, 0x4C, 0x53, 0x8B}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<3>, "ObjectDrawHardware3"},
-    {0x18C0A2C0, {0x53, 0x8B, 0x1D, 0x40, 0x65}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<4>, "ObjectDrawHardware4"},
-    {0x18C0AB30, {0x53, 0x8B, 0x1D, 0x58, 0x67}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<5>, "ObjectDrawHardware5"},
-    {0x18C09110, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)engine::gfxengine::objectdraw::HardwareShadow::Run<6>, "ObjectDrawHardware6"},
-    {0x18C0BCB0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::CachedPicture, "ObjectDrawCachedPicture"},
-    {0x18C0B5C0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::Blit, "ObjectDrawBlit"},
-    {0x18C0AC40, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::HelperShadow::CacheEntry, "ObjectDrawCacheEntry"},
+    {0x18C160A0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot0::Run, "ObjectDraw0"},
+    {0x18C1D060, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot1::Run, "ObjectDraw1"},
+    {0x18C1EF70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot2::Run, "ObjectDraw2"},
+    {0x18C17350, {0x55, 0x8B, 0xEC, 0x81, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot3::Run, "ObjectDraw3"},
+    {0x18C1E790, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot4::Run, "ObjectDraw4"},
+    {0x18C22550, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot5::Run, "ObjectDraw5"},
+    {0x18C16B70, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawSlot6::Run, "ObjectDraw6"},
+    {0x18C08C50, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot0::Run, "ObjectDrawHardware0"},
+    {0x18C09F30, {0x83, 0xEC, 0x0C, 0x57, 0x8B}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot1::Run, "ObjectDrawHardware1"},
+    {0x18C0A3E0, {0x83, 0xEC, 0x38, 0x53, 0x55}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot2::Run, "ObjectDrawHardware2"},
+    {0x18C09230, {0x83, 0xEC, 0x4C, 0x53, 0x8B}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot3::Run, "ObjectDrawHardware3"},
+    {0x18C0A2C0, {0x53, 0x8B, 0x1D, 0x40, 0x65}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot4::Run, "ObjectDrawHardware4"},
+    {0x18C0AB30, {0x53, 0x8B, 0x1D, 0x58, 0x67}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot5::Run, "ObjectDrawHardware5"},
+    {0x18C09110, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareSlot6::Run, "ObjectDrawHardware6"},
+    {0x18C0BCB0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run, "ObjectDrawCachedPicture"},
+    {0x18C0B5C0, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw, "ObjectDrawBlit"},
+    {0x18C0AC40, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run, "ObjectDrawCacheEntry"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
@@ -891,6 +905,28 @@ void WipeOriginalCode(unsigned char *base)
             start[i] = 0xCC;
     FlushInstructionCache(GetCurrentProcess(), start, size);
     S4R_Log("GfxEngine code wipe: the original code is gone");
+}
+
+/* S4REBUILD_GFXWIPE: the entries of functions that the rebuild only calls directly. Their jumps are filled with
+ * int3, so a caller still going through the original address stops there. */
+void WipeDirectlyCalledEntries(unsigned char *base)
+{
+    static const uint32_t kEntries[] = {
+        0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70, /* software object draws */
+        0x18C08C50, 0x18C09F30, 0x18C0A3E0, 0x18C09230, 0x18C0A2C0, 0x18C0AB30, 0x18C09110, /* hardware object draws */
+        0x18C0BCB0, 0x18C0B5C0, 0x18C0AC40,                                                 /* their helpers */
+        0x18C03740, 0x18C035B0, 0x18C041D0, 0x18C04250, 0x18C042D0, 0x18C04330, 0x18C04F20, 0x18C0C510, 0x18C0C320};
+    for (const uint32_t entry : kEntries) {
+        unsigned char *code = base + (entry - kImageBase);
+        DWORD old = 0;
+        if (!VirtualProtect(code, 5, PAGE_EXECUTE_READWRITE, &old)) {
+            S4R_Log("GfxEngine entry wipe: VirtualProtect failed");
+            return;
+        }
+        memset(code, 0xCC, 5);
+        VirtualProtect(code, 5, old, &old);
+        FlushInstructionCache(GetCurrentProcess(), code, 5);
+    }
 }
 
 /* S4REBUILD_GFXWIPE: overwrites the read-only data whose content is in C++ now, so a reader left on the original
@@ -1082,6 +1118,7 @@ bool S4R_GfxInstallHooks(unsigned char *base)
     if (left == 0 && GetEnvironmentVariableA("S4REBUILD_GFXWIPE", wipe, sizeof wipe) != 0 && wipe[0] == '1')
     {
         WipeOriginalCode(base);
+        WipeDirectlyCalledEntries(base);
         WipeMovedData(base);
         WipeMovedState(base);
     }

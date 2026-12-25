@@ -25,7 +25,6 @@
 #include <string.h>
 #include "engine/gfxengine/GfxImports.hpp"
 #include "msvc6.h"
-#include "engine/gfxengine/objectdraw/CacheCalls.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -223,14 +222,14 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     uint32_t entryIndex = 0;
     if (flag != 0) {
         /* 0x18C0B607..0x18C0B6AD: add the entry (a second try after Flush), keep its index, blit its strips */
-        if (static_cast<uint8_t>(CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX,
+        if (static_cast<uint8_t>(engine::gfxengine::S4R_GfxCacheManager_AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX,
                                                           &s_entryY)) == 0) {
-            CacheCalls::Flush();
-            CacheCalls::AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX, &s_entryY);
+            engine::gfxengine::S4R_GfxRecordTable_Flush();
+            engine::gfxengine::S4R_GfxCacheManager_AddEntry(CurrentCache(), x, y, width, height, key, 0, &s_entryX, &s_entryY);
         }
         const uint32_t index = CurrentCache()->keyCount - 1;
         entryIndex = index;
-        const uint32_t hr = CacheCalls::BltStrips(CurrentCache(), static_cast<int32_t>(index), top, bottom, left, right,
+        const uint32_t hr = engine::gfxengine::S4R_GfxCacheManager_BltStrips(CurrentCache(), static_cast<int32_t>(index), top, bottom, left, right,
                                                       CameraViewState::CachePageBit1());
         if (hr != 0)
             GfxRuntime::ReportError(hr, "EraseRectangularBuildingExtensions");
@@ -240,7 +239,7 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
      * surface + 2 * (half(pitch * (entryY + top)) + entryX + left) */
     uint32_t pitch = 0;
     uint32_t surface = 0;
-    CacheCalls::LockSurface0(CurrentCache(), &pitch, &surface);
+    engine::gfxengine::S4R_GfxCacheManager_LockSurface0(CurrentCache(), &pitch, &surface);
     const int32_t rowsOfEntry = Add32(static_cast<int32_t>(s_entryY), top);
     const int32_t firstOffset = Add32(Add32(HalfOfProduct(Mul32(rowsOfEntry, static_cast<int32_t>(pitch))),
                                             static_cast<int32_t>(s_entryX)),
@@ -250,8 +249,8 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     if (flag != 0) {
         /* 0x18C0B70A..0x18C0BB4A: the flag set blit */
         BlitWithFill(rowBuf, stream, dst, bodyWidth, static_cast<int32_t>(pitch));
-        CacheCalls::UnlockSurface0(CurrentCache());
-        CacheCalls::Append(key, FloatBits(x), FloatBits(y), 1, static_cast<uint8_t>(entryIndex), 0,
+        engine::gfxengine::S4R_GfxCacheManager_UnlockSurface0(CurrentCache());
+        engine::gfxengine::S4R_GfxRecordTable_Append(key, FloatBits(x), FloatBits(y), 1, static_cast<uint8_t>(entryIndex), 0,
                                0x10, static_cast<uint8_t>(recordFlag));
         return;
     }
@@ -261,7 +260,7 @@ void ObjectDrawHardwareBlit::Draw(uint32_t /*unusedArgument*/, uint16_t *rowBuf,
     dst = dst + static_cast<uint32_t>(Add32(rowsOffset, RoundLow32(x))) * 2u;
 
     BlitShade(rowBuf, stream, dst, bodyWidth, static_cast<int32_t>(pitch));
-    CacheCalls::UnlockSurface0(CurrentCache());
+    engine::gfxengine::S4R_GfxCacheManager_UnlockSurface0(CurrentCache());
 }
 
 } /* namespace engine::gfxengine::objectdraw */

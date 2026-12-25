@@ -60,7 +60,7 @@ Known harness artifacts: `GfxTable40ED8::Reset` (the original's callee is stubbe
 | `GfxSurfaceVTables.cpp` | the two surface vtables, defined here: the wrappers no longer use the DLL's, so `S4REBUILD_SKIP` of a surface hook does not reach calls through a vtable |
 | `GfxSurface.cpp`, `GfxSurfaceNonNt4.*` | the two surface wrappers around the DirectDraw surface (vtables 0x18C33214 and 0x18C331C0; the second name is a guess) |
 | `GfxCacheManager.*`, `GfxRecordTable.*`, `GfxGlobalSetters.*` | the cache manager's entry and lock methods, the 16-byte record list at 0x18C60F28, and small global setters (the last two names are guesses) |
-| `objectdraw\` | the seven software object draws (0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70; slots 0..6, namespace `engine::gfxengine::objectdraw`, `ObjectDrawSlot<n>`, names are guesses) and `DrawShadow`, their hook entries with the in-game comparison against the original; the seven hardware draws (`ObjectDrawHardwareSlot<n>`), their hook entries `HardwareShadow` and the helper addresses `HardwareHelpers`; the helpers (`ObjectDrawHardwareCachedPicture`, `ObjectDrawHardwareBlit`, `ObjectDrawCacheEntry`), their hook entries `HelperShadow` and their callee addresses `CacheCalls` |
+| `objectdraw\` | the seven software object draws (0x18C160A0, 0x18C1D060, 0x18C1EF70, 0x18C17350, 0x18C1E790, 0x18C22550, 0x18C16B70; slots 0..6, namespace `engine::gfxengine::objectdraw`, `ObjectDrawSlot<n>`, names are guesses); the seven hardware draws (`ObjectDrawHardwareSlot<n>`); the helpers (`ObjectDrawHardwareCachedPicture`, `ObjectDrawHardwareBlit`, `ObjectDrawCacheEntry`) |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\disasm.py`, string and IAT annotations) |
@@ -84,22 +84,9 @@ Verification plan:
 
 ## Comparing the object draws
 
-The ports are live. `S4REBUILD_DRAWDIFF=N` compares every Nth call of each draw: the original runs, the memory it
-wrote is put back (for draw 3 also the list entries and count it appends on its caller's stack), the port runs, and the data sections, the surface between its clip limits, the object record and
-the result are compared. Mismatches are logged and the original's result is kept. `S4REBUILD_DRAWDIFF_SLOT=0..6`
-compares one draw only; use it for the rare ones, because comparing every draw makes frames so slow that they get
-few calls. `S4REBUILD_SKIP=ObjectDraw<n>` leaves a port out. `tools\test\seedrun.ps1` does not see drawing errors.
-
-The hardware draws run only with both `LandscapeHardware = 1` and `ObjectHardware = 1` in `GameSettings.cfg`. With the
-same setting `HardwareShadow` compares them at the helper calls: the three helpers are replaced by recorders for one
-run of the original and one of the port, and the calls, their arguments, the scratch blocks, the data sections, the
-object record, the list of draw 3 and the result are compared. The original with the real helpers then draws the
-picture. `S4REBUILD_SKIP=ObjectDrawHardware<n>` leaves a port out.
-
-`S4REBUILD_HELPERDIFF=N` does the same for the three helpers: the cache and record functions of `CacheCalls.hpp` are
-replaced by recorders and a private buffer stands for the locked texture, which is compared too. Zoom during the run:
-the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPicture`, `ObjectDrawBlit` or
-`ObjectDrawCacheEntry` leaves a port out.
+The in-game comparisons against the original (`S4REBUILD_DRAWDIFF`, `HELPERDIFF`, `OBJDIFF`) were removed with their
+`*Shadow` files: the original code cannot run any more since the engine's variables moved to C++. The last state with
+them is the git tag `gfxengine-vars-in-dll`. The runs named below were made with them.
 
 ## Open
 
@@ -117,9 +104,7 @@ the scaled pass of 0x18C0AC40 runs only then. `S4REBUILD_SKIP=ObjectDrawCachedPi
   writes nothing in the ports, where the original's loop would run on through memory.
 - `DrawObjects` (0x18C11BB0) is rebuilt in `drawobjects/` (hook `DrawObjects`). Its pieces: `Setup`, `Ground`,
   `CellObjects`, `Lists`, `Fill` and `Finish` (`Pieces.hpp`), sharing the stack slots of the original in `Frame`.
-  `S4REBUILD_OBJDIFF=N` runs the original and the port on every Nth frame and compares the object draw calls and the
-  result, and with software object drawing also the data section and the surface pixels
-  (`S4REBUILD_OBJDIFF_CONTROL=1` compares the original with itself). No mismatches on software and hardware runs.
+  Compared with `S4REBUILD_OBJDIFF`: No mismatches on software and hardware runs.
 - Not reached by any run, checked against the listing only: the hardware loops of the three groups in `Fill` (the queues
   were empty in every hardware frame), queue C altogether, the software pixel copies and the byte-size (-2) entries of
   `Lists`, the edge-of-map checks of `Ground` and its early return for flag 0x40, the variant -1 and unknown-variant

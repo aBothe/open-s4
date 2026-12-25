@@ -14,7 +14,7 @@
  */
 #include <stdint.h>
 #include <string.h>
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot1Globals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawHardwareSlot1.hpp"
@@ -96,7 +96,7 @@ void ObjectDrawHardwareSlot1::Invoke(uint32_t row, uint32_t stream, uint32_t sha
     memcpy(&syBits, &sy, 4);
     /* the listing's pushes, last to first: row, stream+12, the word at +10, helperFlag, a, b, sx, sy (read back from
      * the argument slots that the positions were stored in), 0, shade * 0x10101 (built with shl/add), scaled, 0 */
-    HardwareHelpers::CachedPicture(row, stream + 12u, Load16(stream + 10u), helperFlag, a, b, sxBits, syBits, 0u,
+    engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run(row, stream + 12u, Load16(stream + 10u), helperFlag, a, b, sxBits, syBits, 0u,
                                    shade * 0x10101u, scaled, 0u);
 }
 

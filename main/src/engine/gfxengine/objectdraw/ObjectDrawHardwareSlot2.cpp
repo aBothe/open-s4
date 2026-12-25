@@ -37,7 +37,8 @@
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlit.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
@@ -195,7 +196,7 @@ void DrawOverlay(Info *obj, uint32_t a1, float fX, float fY, int32_t mainCols, i
     /* the listing's pushes: x = float(mainRows - overX), y = float(mainCols - overY) (see the header comment) */
     const float x = IntToFloat(Sub32(mainRows, overX));
     const float y = IntToFloat(Sub32(mainCols, overY));
-    HardwareHelpers::Blit(WordAt(overlay, 8), reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(obj->overlayRow)),
+    engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(WordAt(overlay, 8), reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(obj->overlayRow)),
                                  BytesAt(overlay + 12), cols, rows, x, y, 0, KeyOf(a1), overLeft, overRight, overTop,
                                  overBottom, 0);
 }
@@ -231,7 +232,7 @@ void DrawTable(uint8_t &index, int32_t xPx, int32_t yPx)
     if (CompareSumWithFloat(sizes[rows], y, zero) & 0x100)
         return;
 
-    HardwareHelpers::CachedPicture(
+    engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run(
         static_cast<uint32_t>(reinterpret_cast<uintptr_t>(ObjectDrawGlobals::RawSourceRow())), table + 12,
         static_cast<uint32_t>(extra), 0x40, static_cast<uint32_t>(cols), static_cast<uint32_t>(rows), FloatBits(x),
         FloatBits(y), 0, 0xFFFFFFu, 0, 0);
@@ -353,7 +354,7 @@ uint8_t CC_CDECL ObjectDrawHardwareSlot2::Run(uint32_t a1, int32_t x, int32_t y,
         const bool colsOk = (CompareSumWithInt(sizes[mainCols], fX, ObjectDrawGlobals::ClipLeft()) & 0x4100) != 0;
         const bool rowsOk = (CompareSumWithFloat(sizes[mainRows], fY, zero) & 0x100) == 0;
         if (colsOk && rowsOk) {
-            HardwareHelpers::Blit(WordAt(stream, 8), reinterpret_cast<uint16_t *>(ObjectDrawGlobals::ScaleSource()),
+            engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(WordAt(stream, 8), reinterpret_cast<uint16_t *>(ObjectDrawGlobals::ScaleSource()),
                                          BytesAt(stream + 12), mainCols, mainRows, fX, fY, obj->recordFlagWord >> 8,
                                          KeyOf(a1), overLeft, overRight, overTop, overBottom, 1);
         }

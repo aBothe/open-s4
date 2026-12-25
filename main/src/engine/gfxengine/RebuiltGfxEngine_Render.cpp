@@ -18,6 +18,8 @@
  * the original leaves the stack as it is).
  */
 
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot0.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawSlot1.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
@@ -57,12 +59,11 @@ inline const char *ResourceUnlockError() { return "UnlockRenderSurfaceForResourc
 inline const char *ObjectLockError() { return "LockRenderSurfaceForEditor"; }
 inline const char *ObjectUnlockError() { return "UnlockRenderSurfaceForEditor"; }
 
-/* the object draw routines (cdecl, four arguments; the caller removes them) */
-typedef void(CC_CDECL *ObjectDrawFn)(uint32_t alpha, uint32_t x, uint32_t y, void *info);
-inline void CallObjectDraw1D060(uint32_t x, uint32_t y, void *info)
-{ ((ObjectDrawFn)0x18C1D060)(0xFF, x, y, info); }
-inline void CallObjectDraw160A0(uint32_t x, uint32_t y, void *info)
-{ ((ObjectDrawFn)0x18C160A0)(0xFF, x, y, info); }
+/* the software object draws of slots 1 and 0, with full shade */
+inline void CallObjectDraw1(uint32_t x, uint32_t y, void *info)
+{ objectdraw::ObjectDrawSlot1::Run(0xFF, x, y, reinterpret_cast<uint32_t>(info), 0, 0); }
+inline void CallObjectDraw0(uint32_t x, uint32_t y, void *info)
+{ objectdraw::ObjectDrawSlot0::Run(0xFF, x, y, reinterpret_cast<uint32_t>(info), 0, 0); }
 
 /* the wrapper's vtable slots: 0x1C is Lock(pitch, bits, flags) and 0x20 is Unlock() (both thiscall) */
 typedef uint32_t(CC_THISCALL *SurfaceLockFn)(GfxSurface *self, uint32_t *pitch, uint32_t *bits, uint32_t flags);
@@ -235,13 +236,13 @@ bool RebuiltGfxEngine::RenderResource(int p1, int p2, void *p3, void *p4, void *
     FieldAt<uint32_t>(info, 4) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p3));
     FieldAt<uint8_t>(info, 0x16) = 0;
     FieldAt<uint8_t>(info, 0x2CA) = 1;
-    CallObjectDraw1D060(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
+    CallObjectDraw1(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
 
     /* the second draw: +0 = p5, +4 = the palette index, and the x offset less k */
     const int32_t k = LowDwordOfFloatTimesFloat(CameraViewState::TriangleScale(), ConstantC2());
     FieldAt<uint32_t>(info, 0) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(p5));
     FieldAt<uint32_t>(info, 4) = AccessoryIcons::PaletteIndex();
-    CallObjectDraw1D060(static_cast<uint32_t>(offX - k) << 16, static_cast<uint32_t>(offY) << 16, info);
+    CallObjectDraw1(static_cast<uint32_t>(offX - k) << 16, static_cast<uint32_t>(offY) << 16, info);
 
     /* restore the view pointer's value and the triangle scale */
     ViewWidthOver24() = oldView;
@@ -313,9 +314,9 @@ bool RebuiltGfxEngine::RenderObject(int p1, int p2, SGfxObjectInfo *info, int sc
 
     const uint8_t kind = *(reinterpret_cast<const uint8_t *>(info) + 0x2C8);
     if (kind == 1)
-        CallObjectDraw160A0(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
+        CallObjectDraw0(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
     else
-        CallObjectDraw1D060(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
+        CallObjectDraw1(static_cast<uint32_t>(offX) << 16, static_cast<uint32_t>(offY) << 16, info);
 
     ViewWidthOver24() = oldView;
     GfxViewState::TriangleScaleBits() = oldScaleBits;

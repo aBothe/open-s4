@@ -20,7 +20,6 @@
 #include <stdint.h>
 #include <string.h>
 #include "msvc6.h"
-#include "engine/gfxengine/objectdraw/CacheCalls.hpp"
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
@@ -87,7 +86,7 @@ GfxCacheManager *CurrentCache()
 /* 0x18C0AC40 + the Append: the record of the entry (argument 3 is 0, argument 5 is the index) */
 void AppendRecord(u32 recordKey, float x, float y, i32 index, u8 entryFlag, u8 drawFlags, u8 recordFlag)
 {
-    CacheCalls::Append(recordKey, FloatBits(x), FloatBits(y), 0, static_cast<u8>(index), entryFlag,
+    engine::gfxengine::S4R_GfxRecordTable_Append(recordKey, FloatBits(x), FloatBits(y), 0, static_cast<u8>(index), entryFlag,
                            static_cast<u8>(drawFlags | 0x10u), recordFlag);
 }
 
@@ -570,15 +569,15 @@ void ObjectDrawCacheEntry::Run(uint32_t key, uint16_t *rowBuf, const uint8_t *st
     /* 0x18C0ACAA..0x18C0ACD5: AddEntry; on failure Flush and AddEntry once more (0x18C0ACD9..0x18C0AD06) */
     uint32_t outX = 0;
     uint32_t outY = 0;
-    if (static_cast<uint8_t>(CacheCalls::AddEntry(cache, x, y, width, height, recordKey, entryFlag, &outX, &outY)) == 0) {
-        CacheCalls::Flush();
-        CacheCalls::AddEntry(cache, x, y, width, height, recordKey, entryFlag, &outX, &outY);
+    if (static_cast<uint8_t>(engine::gfxengine::S4R_GfxCacheManager_AddEntry(cache, x, y, width, height, recordKey, entryFlag, &outX, &outY)) == 0) {
+        engine::gfxengine::S4R_GfxRecordTable_Flush();
+        engine::gfxengine::S4R_GfxCacheManager_AddEntry(cache, x, y, width, height, recordKey, entryFlag, &outX, &outY);
     }
 
     /* 0x18C0AD06..0x18C0AD49: LockSurface0(&pitch, &surface); the first pixel of the entry */
     uint32_t pitch = 0;
     uint32_t surface = 0;
-    CacheCalls::LockSurface0(cache, &pitch, &surface);
+    engine::gfxengine::S4R_GfxCacheManager_LockSurface0(cache, &pitch, &surface);
     const int32_t product = static_cast<int32_t>(pitch * outY);
     const int32_t sign = product < 0 ? -1 : 0;                 /* cdq */
     const int32_t half = (product - sign) >> 1;                 /* sub eax,edx; sar eax,1 */
@@ -594,7 +593,7 @@ void ObjectDrawCacheEntry::Run(uint32_t key, uint16_t *rowBuf, const uint8_t *st
     }
 
     /* 0x18C0B563..0x18C0B5B4: UnlockSurface0; the key goes to the key table after the last entry; Append it */
-    CacheCalls::UnlockSurface0(cache);
+    engine::gfxengine::S4R_GfxCacheManager_UnlockSurface0(cache);
     cache = CurrentCache();
     const uint32_t keyCount = cache->keyCount;
     Wr32(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cache)) + 0x820u + keyCount * 4u, key);

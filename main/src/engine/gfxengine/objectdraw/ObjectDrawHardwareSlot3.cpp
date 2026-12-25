@@ -51,7 +51,9 @@
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stdint.h>
 #include <string.h>
-#include "engine/gfxengine/objectdraw/HardwareHelpers.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareBlit.hpp"
+#include "engine/gfxengine/objectdraw/ObjectDrawHardwareCachedPicture.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
@@ -215,7 +217,7 @@ struct Frame {
 void Blit(const Frame &f, uint32_t unused, uint32_t rowAddress, uint32_t streamAddress, int32_t w, int32_t h, float x,
           float y, uint32_t recordFlag, uint8_t flag)
 {
-    HardwareHelpers::Blit(unused, reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(rowAddress)),
+    engine::gfxengine::objectdraw::ObjectDrawHardwareBlit::Draw(unused, reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(rowAddress)),
                                  reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(streamAddress)), w, h, x, y,
                                  recordFlag, f.key, f.left, f.right, f.top, f.bottom, flag);
 }
@@ -372,7 +374,7 @@ void DrawCacheEntries(const Frame &f)
         const float yp = OffsetFloat(f.Y, Sub32(sy, ey), f.scale);
         if (Culled(xp, yp, w, h))
             continue;
-        HardwareHelpers::CacheEntry(static_cast<uint32_t>(SWordAt(p, 10)),
+        engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(static_cast<uint32_t>(SWordAt(p, 10)),
                                   reinterpret_cast<uint16_t *>(static_cast<uintptr_t>(rowBuf)),
                                   reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(p + 12)), w, h, xp, yp,
                                   f.key, 0, 0, 0);
@@ -397,7 +399,7 @@ void DrawSecondDraw(const Frame &f)
     const float ys = OffsetFloat(f.Y, offY, f.scale);
     if (Culled(xs, ys, w, h))
         return;
-    HardwareHelpers::CachedPicture(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawRow)), p + 12,
+    engine::gfxengine::objectdraw::ObjectDrawHardwareCachedPicture::Run(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(rawRow)), p + 12,
                                          WordAt(p, 10), 0x40, static_cast<uint32_t>(w), static_cast<uint32_t>(h),
                                          Bits(xs), Bits(ys), 0, 0xFFFFFFFFu, 0, 0);
 }
