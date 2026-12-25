@@ -46,6 +46,7 @@ extern uint32_t S4R_surfaceState[0x8];   /* 0x18C7671C: the draw surface: pitch,
 extern uint32_t S4R_engineCallbacks[0xF];   /* 0x18C7673C: the object draw routines, callbacks and lock flags */
 extern uint32_t S4R_previousScroll[0x6];   /* 0x18C76778: the previous scroll position and column temporaries */
 extern uint32_t S4R_rowMaxHeights[0x100];   /* 0x18C76790: RowMaxHeights */
+extern uint32_t S4R_savedFracX[0x2];   /* 0x18C76B90: the saved scroll fraction */
 
 } /* extern "C" */
 

@@ -57,7 +57,7 @@ inline uint32_t &SampleBUnsigned() { return GAME_VAR(uint32_t, 0x18C76BDC); }  /
  * names are GUESSES from their uses in Draw.cpp; the addresses are the original's */
 inline int32_t &SavedScrollX() { return GAME_VAR(int32_t, 0x18CA07EC); }
 inline int32_t &SavedScrollY() { return GAME_VAR(int32_t, 0x18CA08C4); }
-inline int32_t &SavedFracX() { return GAME_VAR(int32_t, 0x18C76B90); }
+inline int32_t &SavedFracX() { return GAME_VAR(int32_t, GFX_ADDR(S4R_savedFracX)); }
 inline int32_t &SavedFracY() { return GAME_VAR(int32_t, (GFX_ADDR(S4R_previousScroll) + 0x14)); }
 inline int32_t &DirtyColumnOrigin() { return GAME_VAR(int32_t, 0x18CA08C0); }
 inline int32_t &DirtyRowOrigin() { return GAME_VAR(int32_t, 0x18CA07FC); }

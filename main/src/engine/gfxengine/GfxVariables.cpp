@@ -39,5 +39,6 @@ uint32_t S4R_surfaceState[0x8];
 uint32_t S4R_engineCallbacks[0xF];
 uint32_t S4R_previousScroll[0x6];
 uint32_t S4R_rowMaxHeights[0x100];
+uint32_t S4R_savedFracX[0x2];
 
 } /* extern "C" */
