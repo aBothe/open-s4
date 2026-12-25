@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_VIDEOMODE_HPP
 
 #include <stddef.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
@@ -27,7 +28,7 @@ public:
 
     /* the configuration saved while the video mode is on (0x18C40900) */
     static engine::SGfxRenderConfiguration &SavedConfig()
-    { return GAME_VAR(engine::SGfxRenderConfiguration, 0x18C40900); }
+    { return GAME_VAR(engine::SGfxRenderConfiguration, GFX_ADDR(S4R_videoConfig)); }
 
     /* 0x18C08270, stdcall, ret 8: releases the surface slot 'index' of the device (result not used here) */
     static void ReleaseSlot(IGfxEngine *self, int index)
