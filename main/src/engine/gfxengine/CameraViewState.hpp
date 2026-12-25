@@ -87,7 +87,7 @@ public:
     static int32_t &TriangleTwentyFourth() { return reinterpret_cast<int32_t &>(GfxHardwareState::CacheDivisor()); } /* view width / 24 */
     static int32_t &CameraTriangleTwentyFourth() { static int32_t value = 0x10000; return value; }
     /* RenderMask (0x18C3A030) is GfxHardwareState::CacheMask() */
-    static uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, 0x18C407A0); } /* the scale's bits */
+    static uint32_t &TriangleScaleCopy() { return GAME_VAR(uint32_t, GFX_ADDR(S4R_scaleCopy)); } /* the scale's bits */
 
     /* ShowCachePage's page and the two bits of its flags */
     static uint32_t &CachePage() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x8C)); }
