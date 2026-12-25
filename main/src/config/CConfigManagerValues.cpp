@@ -6,7 +6,7 @@
  *   2. no section: the default is the result (GetInt, GetFloat) or a copy of it (GetString);
  *   3. a std::string of the key; the key map's find (0x599F90: out iterator, then the key; ecx = the map; ret 8); the key is released;
  *   4. the key is in the map and its element (the CConfigVar pointer at node +0x1C) is not 0: the element's virtual slot 0 (GetInt),
- *      slot 1 (GetFloat) or slot 8 with the out string (GetString) is the result;
+ *      slot 1 (GetFloat) or slot 2 (+8) with the out string (GetString) is the result;
  *   5. otherwise a second std::string of the key and the default are inserted into the section (ConfigSection::Insert, ecx = the
  *      section, two stack arguments, ret 8: 0x595920 for int, 0x595A30 for float, 0x595B40 for a string), and the default is the result.
  * The allocator byte that the original copies between the strings is an empty object here and is not reproduced. Their unwind actions
@@ -158,7 +158,7 @@ MsvcString *CConfigManager::GetStringValue(MsvcString *out, const char *sec, con
             element = ElementOf(node);
     }
     if (element != nullptr) {
-        ((void *(CC_THISCALL *)(void *, MsvcString *))VFUNC(element, 8))(element, out);
+        ((void *(CC_THISCALL *)(void *, MsvcString *))VFUNC(element, 2))(element, out);
         return out;
     }
 
