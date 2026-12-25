@@ -6,6 +6,7 @@
 
 #include "s4.h"
 #include "engine/gfxengine/GfxMapCell.hpp"
+#include "engine/gfxengine/TerrainCells.hpp"
 
 namespace engine::gfxengine {
 
@@ -32,10 +33,10 @@ public:
 
 private:
     /* the table's size is TerrainCells::MapSize() (0x18C3B6B4), stored by 0x18C02050; the cell array follows */
-    static GfxMapCell *Cells() { return GAME_VAR(GfxMapCell *, 0x18C3B6BC); }
+    static GfxMapCell *Cells() { return reinterpret_cast<GfxMapCell *>(TerrainCells::Cells()); }
     /* the changed row range, widened by 0x18C02310 */
-    static int32_t &MinRow() { return GAME_VAR(int32_t, 0x18C3B37C); }
-    static int32_t &MaxRow() { return GAME_VAR(int32_t, 0x18C3B6B8); }
+    static int32_t &MinRow() { static int32_t value = {}; return value; }
+    static int32_t &MaxRow() { static int32_t value = {}; return value; }
 };
 
 /* hook entry of DarkLandMap::UpdateCell (0x18C02310, cdecl; the original's eax is not read by any caller) */

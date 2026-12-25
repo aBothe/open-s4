@@ -27,7 +27,7 @@ public:
     /* the same dword as Current(), read as an integer (the delta prologue compares it as a number) */
     static int32_t &CurrentWord() { return GAME_VAR(int32_t, 0x18C664F4); }
     /* 0x18C3B378: a flag of CreateSoftware, cleared on entry (its meaning is not known; the name comes from its use) */
-    static uint8_t &CreateFlag() { return GAME_VAR(uint8_t, 0x18C3B378); }
+    static uint8_t &CreateFlag() { static uint8_t value = {}; return value; }
 
     /* 0x18C01950: the software DirectDraw creator. Creates the IDirectDraw object (stored here and in the global
      * 0x18C40958), sets the cooperative level and the mode, and the primary, test and capability surfaces.

@@ -12,6 +12,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
 #define S4R_ENGINE_GFXENGINE_GFXCACHEMANAGER_HPP
 
+#include "engine/gfxengine/GfxCacheVertex.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
 #include "msvc6.h"
@@ -19,13 +20,6 @@
 namespace engine::gfxengine {
 
 struct GfxCacheManager {
-    /* a record of the table at 0x18C3B7A0 that the constructor resets (0x240 records of 0x20 bytes) */
-    struct Record3B7A0 {
-        float f00;
-        float f04;
-        uint32_t u08;
-        uint8_t unknown0C[0x20 - 0x0C];
-    };
     /* the rectangle of an entry (AddEntry): 16-bit corners, 8 bytes per entry */
     struct Rect16 {
         uint16_t x0;
@@ -39,7 +33,7 @@ struct GfxCacheManager {
         float second;
     };
 
-    static constexpr int kRecordCount = 0x240;
+    static constexpr int kVertexCount = 0x240;
     static constexpr int kCoordinateCount = 512;
     static constexpr uint32_t kEntryCount = 0x60;       /* entries per manager (AddEntry refuses more) */
     static constexpr int32_t kTextureSize = 0x200;      /* the 512 x 512 texels of one cache texture */
@@ -47,12 +41,14 @@ struct GfxCacheManager {
     static constexpr uint32_t kDdErrSurfaceLost = 0x887601C2;
     static constexpr uint32_t kDdErrWasStillDrawing = 0x8876021C;
     static constexpr uint32_t kDdErrSurfaceBusy = 0x887601AE;
-    static Record3B7A0 *Records() { return &GAME_VAR(Record3B7A0, 0x18C3B7A0); }
-    static float *Coordinates() { return &GAME_VAR(float, 0x18C3FF9C); }   /* i / 512 + 1 / 1024 */
+    /* 0x18C3B798: the vertex buffer of AddRecord; the constructor presets z, rhw and the colour of every vertex */
+    static inline GfxCacheVertex s_vertices[kVertexCount] = {};
+    /* 0x18C3FF9C: i / 512 + 1 / 1024, the texture coordinate of texel i */
+    static inline float s_coordinates[kCoordinateCount] = {};
     /* 0x18C3319C: the float factor that UpdateTextureScale multiplies with ScaleBase (the name is a GUESS) */
     static const float &TextureScaleConstant() { return constants::kScale165; }
     /* 0x18C3FF98: the rounded texture scale that UpdateTextureScale stores (the name is a GUESS) */
-    static uint32_t &TextureScaleResult() { return GAME_VAR(uint32_t, 0x18C3FF98); }
+    static uint32_t &TextureScaleResult() { static uint32_t value = {}; return value; }
 
     void *surface0;            /* +0x000 the second constructor argument (unlocked by 0x18C042D0) */
     void *surface4;            /* +0x004 the first constructor argument (unlocked by 0x18C04330) */
@@ -111,7 +107,6 @@ struct GfxCacheManager {
     static uint32_t UpdateTextureScale();
 };
 
-static_assert(sizeof(GfxCacheManager::Record3B7A0) == 0x20, "Record3B7A0");
 static_assert(sizeof(GfxCacheManager::Rect16) == 8, "Rect16");
 static_assert(sizeof(GfxCacheManager::FloatPair) == 8, "FloatPair");
 static_assert(offsetof(GfxCacheManager, rects) == 0x01C, "rects");

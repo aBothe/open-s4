@@ -930,6 +930,13 @@ constexpr MovedRange kMovedState[] = {
     {0x18C386E8, 0x18C386EC}, /* MapViewGeometry::CameraMode */
     {0x18C386F0, 0x18C38708}, /* GfxPresentState::MiniMapSource, RowRange::Fogging */
     {0x18C3B6C0, 0x18C3B6C8}, /* CellRunWalker: cursors */
+    {0x18C3AF40, 0x18C3AF44}, /* GfxGlobalSetters::Global3AF40 */
+    {0x18C3AF48, 0x18C3B374}, /* HardwareProbe: the adapter identifier */
+    {0x18C3B378, 0x18C3B380}, /* GfxDevice::CreateFlag, DarkLandMap::MinRow */
+    {0x18C3B398, 0x18C3B39C}, /* TerrainCells::CellCount */
+    {0x18C3B6B4, 0x18C3B6C0}, /* TerrainCells and DarkLandMap */
+    {0x18C3B6C8, 0x18C3B794}, /* DdBltFx::FillB and FillA */
+    {0x18C3B798, 0x18C4079C}, /* GfxCacheManager: vertices, texture scale, coordinates */
     {0x18CB8000, 0x18CB8078}, /* SoftwareTriangle: gradients, colour constants, texel steps */
     {0x18C66AC8, 0x18C6D14C}, /* MiniMap::Counts */
     {0x18C6D150, 0x18C737DC}, /* MiniMapRenderer: countdown and scan position */
@@ -1022,6 +1029,11 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         WipeMovedData(base);
         WipeMovedState(base);
         GfxStaticInit::RebuildFromZero();
+    }
+    else
+    {
+        /* the DLL's own initializers wrote the DLL's copies; the moved variables need theirs */
+        GfxStaticInit::InitMoved();
     }
 
     ok = true;

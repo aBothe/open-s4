@@ -74,7 +74,11 @@ struct AdapterIdentifier {
 static_assert(offsetof(AdapterIdentifier, driverVersionLow) == 0x400, "AdapterIdentifier::driverVersionLow");
 static_assert(offsetof(AdapterIdentifier, whqlLevel) == 0x428, "AdapterIdentifier::whqlLevel");
 
-inline AdapterIdentifier &Adapter() { return GAME_VAR(AdapterIdentifier, 0x18C3AF48); }
+inline AdapterIdentifier &Adapter()
+{
+    static AdapterIdentifier value = {};
+    return value;
+}
 inline const void *IidDirectDraw7() { return constants::kIidDirectDraw7; }
 inline const void *IidDirect3D7() { return constants::kIidDirect3D7; }
 inline const void *IidHardwareDevice() { return constants::kIidHardwareDevice; }

@@ -6,6 +6,7 @@
 #define S4R_ENGINE_GFXENGINE_LAYERGRID_HPP
 
 #include "msvc6.h"
+#include "engine/gfxengine/TerrainCells.hpp"
 
 namespace engine::gfxengine {
 
@@ -15,8 +16,8 @@ public:
     static void Set(int32_t mapSize, void *cells);
 
     /* the map size is TerrainCells::MapSize() (0x18C3B6B4) */
-    static void *&Cells() { return GAME_VAR(void *, 0x18C3B6BC); }
-    static uint32_t &CellCount() { return GAME_VAR(uint32_t, 0x18C3B398); }
+    static void *&Cells() { return reinterpret_cast<void *&>(TerrainCells::Cells()); }
+    static uint32_t &CellCount() { return reinterpret_cast<uint32_t &>(TerrainCells::CellCount()); }
 };
 
 } /* namespace engine::gfxengine */

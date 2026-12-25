@@ -61,8 +61,8 @@ uint32_t GfxSurface::InitSolidFills(uint8_t *is555)
     const uint8_t flag = (format[0x14 / 4] == kGreen555Mask) ? 1 : 0;
     *is555 = flag;
     DdBltFx::StaticFill().SetFillColor(0, 0, 0, flag);
-    PackFillColour(0x18C3B730, 0, 0, 0, 0);
-    PackFillColour(0x18C3B6C8, 0, 0xFF, 0, 0xFF);
+    PackFillColour(reinterpret_cast<uintptr_t>(&DdBltFx::FillA()), 0, 0, 0, 0);
+    PackFillColour(reinterpret_cast<uintptr_t>(&DdBltFx::FillB()), 0, 0xFF, 0, 0xFF);
     return hr;
 }
 

@@ -1,7 +1,7 @@
 /*
  * GfxCacheManager_AddRecord.cpp - 0x18C03DF0, GfxCacheManager::AddRecord (thiscall, ret 0x1C, seven arguments).
  *
- * Builds the quad of one record in the vertex buffer at 0x18C3B798 (six vertices: two triangles) and, when `fraction`
+ * Builds the quad of one record in the vertex buffer s_vertices (six vertices: two triangles) and, when `fraction`
  * is not 0, a strip of triangles below it (3 * (W / 12) vertices), then draws them with DrawPrimitive(TRIANGLELIST,
  * FVF 0x1C4). Only the fields the original writes are stored (x, y, diffuse, tu, tv); z, rhw and specular keep their
  * old contents, as in the original.
@@ -17,14 +17,6 @@
 namespace engine::gfxengine {
 
 namespace {
-
-/* a vertex of DrawPrimitive with FVF 0x1C4 (the layout of landscape's Vertex) */
-struct TLVertex {
-    float x, y, z, rhw;
-    uint32_t diffuse, specular;
-    float tu, tv;
-};
-static_assert(sizeof(TLVertex) == 0x20, "TLVertex");
 
 constexpr uint32_t kPrimitiveTriangleList = 4;  /* D3DPT_TRIANGLELIST */
 constexpr uint32_t kFvfTlVertex = 0x1C4;        /* XYZRHW | DIFFUSE | SPECULAR | TEX1 */
@@ -45,13 +37,10 @@ inline float FloatFromBits(uint32_t bits)
     return c.f;
 }
 
-/* the vertex buffer of DrawPrimitive (0x18C3B798) */
-inline TLVertex *VertexBuffer() { return &GAME_VAR(TLVertex, 0x18C3B798); }
-
 /* the triangle scale as a float (its bits are at 0x18C407A0) */
 inline float TriangleScaleCopy() { return FloatFromBits(CameraViewState::TriangleScaleCopy()); }
 
-inline void SetVertex(TLVertex &v, float x, float y, uint32_t color, float tu, float tv)
+inline void SetVertex(GfxCacheVertex &v, float x, float y, uint32_t color, float tu, float tv)
 {
     v.x = x;
     v.y = y;
@@ -122,7 +111,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
     const float x1 = xs + wv;
     const float yb = q + ps;
 
-    const float *coords = Coordinates();
+    const float *coords = s_coordinates;
     const int32_t texR = left + width;   /* the last texel of the entry, x1 - 1 (or x1 - 2 inset) */
     const int32_t texB = rest + top;     /* the bottom texel row */
     const float uL = coords[left];
@@ -131,7 +120,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
     const float vB = coords[texB];
 
     /* the quad: vertices 0-5 */
-    TLVertex *vb = VertexBuffer();
+    GfxCacheVertex *vb = s_vertices;
     SetVertex(vb[0], xs, ps, color, uL, vT);
     SetVertex(vb[1], x1, yb, color, uR, vB);
     SetVertex(vb[2], xs, yb, color, uL, vB);
@@ -154,7 +143,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
 
             float xcur = xs;
             for (int32_t k = 0; k < t; ++k) {
-                TLVertex *b = vb + kPreludeVertices + 3 * k;   /* vertices 6 + 3k, 7 + 3k, 8 + 3k */
+                GfxCacheVertex *b = vb + kPreludeVertices + 3 * k;   /* vertices 6 + 3k, 7 + 3k, 8 + 3k */
                 const float *u = coords + left + 12 * k;       /* each triangle spans the next 12 texels */
                 SetVertex(b[0], xcur, ps, color, u[0], vT);
                 SetVertex(b[1], xcur + gap, pm, color, u[6], vM);

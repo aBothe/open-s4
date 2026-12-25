@@ -33,9 +33,9 @@ public:
      * neighbourType is in the list of type. The original keeps it as a function of its own (other callers). */
     static bool MayBorder(int32_t type, int32_t neighbourType);
 
-    static int32_t &MapSize() { return GAME_VAR(int32_t, 0x18C3B6B4); }   /* cells per row */
-    static Cell *&Cells() { return GAME_VAR(Cell *, 0x18C3B6BC); }
-    static int32_t &CellCount() { return GAME_VAR(int32_t, 0x18C3B398); } /* map size squared */
+    static int32_t &MapSize() { static int32_t value = {}; return value; }   /* cells per row */
+    static Cell *&Cells() { static Cell *value = {}; return value; }
+    static int32_t &CellCount() { static int32_t value = {}; return value; } /* map size squared */
 
 private:
     /* one row of the table 0x18C3119C per ground type: the ground types it may border, ended by -1 */

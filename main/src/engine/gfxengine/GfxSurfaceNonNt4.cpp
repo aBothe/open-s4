@@ -22,9 +22,6 @@ namespace {
 constexpr uint32_t kDdErrWasStillDrawing = 0x8876021Cu;
 constexpr uint32_t kDdErrSurfaceBusy = 0x887601AEu;
 constexpr uint32_t kBltAsyncColorFill = 0x600;
-/* the two packed solid-fill DDBLTFX objects (addresses as in GfxSurface.cpp; the names are by use, their meaning is not deduced) */
-constexpr uintptr_t kFillDdBltFxA = 0x18C3B730;
-constexpr uintptr_t kFillDdBltFxB = 0x18C3B6C8;
 
 /* the DDSURFACEDESC2 of GetSize and Lock (0x18C407A8) is GfxSurfaceDescPair::StaticDesc7(); the NT4 CreateSurface writes
    GfxSurfaceDescPair::StaticSurfaceDesc() (0x18C40824). Their fields are the Desc7 members. */
@@ -168,8 +165,8 @@ uint32_t GfxSurfaceNonNt4::GetPixelFormat(GfxSurfaceNonNt4 *self, uint8_t *is555
     uint32_t packedIs555 = (hr & 0xFFFFFF00u) | (pf[5] == 0x3E0 ? 1u : 0u);
     *is555 = (uint8_t)packedIs555;
     DdBltFx::StaticFill().SetFillColor(0, 0, 0, static_cast<uint8_t>(packedIs555));
-    reinterpret_cast<DdBltFx *>(kFillDdBltFxA)->SetFillColor4444(0, 0, 0, 0);
-    reinterpret_cast<DdBltFx *>(kFillDdBltFxB)->SetFillColor4444(0, 0xFF, 0, 0xFF);
+    DdBltFx::FillA().SetFillColor4444(0, 0, 0, 0);
+    DdBltFx::FillB().SetFillColor4444(0, 0xFF, 0, 0xFF);
     return hr;
 }
 

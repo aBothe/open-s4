@@ -8,6 +8,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxCacheManager.hpp"
+#include "engine/gfxengine/DdBltFx.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 
@@ -89,15 +90,13 @@ GfxCacheManager *GfxCacheManager::Construct(void *first, void *second, void *ren
     handle800 = 0;
     unknown804 = 0;
 
-    Record3B7A0 *records = Records();
-    for (int i = 0; i < kRecordCount; i++) {
-        records[i].u08 = 0x00FFFFFF;
-        records[i].f00 = 0.5f;
-        records[i].f04 = 0.5f;
+    for (GfxCacheVertex &vertex : s_vertices) {
+        vertex.diffuse = 0x00FFFFFF;
+        vertex.z = 0.5f;
+        vertex.rhw = 0.5f;
     }
-    float *coordinates = Coordinates();
     for (int i = 0; i < kCoordinateCount; i++)
-        coordinates[i] = static_cast<float>(i) * (1.0f / 512.0f) + (1.0f / 1024.0f); /* exact in any precision */
+        s_coordinates[i] = static_cast<float>(i) * (1.0f / 512.0f) + (1.0f / 1024.0f); /* exact in any precision */
     return this;
 }
 
@@ -119,7 +118,7 @@ uint32_t GfxCacheManager::BltStrips(int32_t index, int32_t topHeight, int32_t bo
                                     int32_t rightWidth, uint8_t fxSet)
 {
     uint32_t hr = 0;
-    void *fx = GameAddress(fxSet != 0 ? 0x18C3B6C8u : 0x18C3B730u);
+    void *fx = fxSet != 0 ? &DdBltFx::FillB() : &DdBltFx::FillA();
     if (index >= static_cast<int32_t>(keyCount))
         return hr;
 
