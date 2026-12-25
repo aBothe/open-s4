@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_PLAYERSHADETABLE_HPP
 #define S4R_ENGINE_GFXENGINE_PLAYERSHADETABLE_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/PlayerColor.hpp"
 #include "engine/gfxengine/ShadeFormat.hpp"
@@ -17,7 +18,7 @@ public:
 
     uint16_t shades[kPlayers][kShades];
 
-    static PlayerShadeTable &Instance() { return GAME_VAR(PlayerShadeTable, 0x18C737E0); }
+    static PlayerShadeTable &Instance() { return GAME_VAR(PlayerShadeTable, GFX_ADDR(S4R_playerColours)); }
 
     /* 0x18C22D10, thiscall, ret 0x14 (the colour by value): shade 31 is the colour, each lower shade is 8 darker per
      * component. The player index is not checked. Any other format writes nothing. */

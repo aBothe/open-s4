@@ -52,7 +52,7 @@ struct ObjectDrawSlot0Globals {
 
     /* the palette table (64-byte entries, 0x18C737E0) and the three scratch blocks the draw copies into: the
      * 0x180-byte block at 0x18C74A40 (also the first row the scaler reads), 0x18C74BC0 and 0x18C74C00 */
-    static uint8_t *PaletteEntry(uint32_t index) { return reinterpret_cast<uint8_t *>(uintptr_t(0x18C737E0u + index * 64u)); }
+    static uint8_t *PaletteEntry(uint32_t index) { return reinterpret_cast<uint8_t *>(uintptr_t(GFX_ADDR(S4R_playerColours) + index * 64u)); }
     static uint8_t *ScratchRow() { return reinterpret_cast<uint8_t *>(uintptr_t(0x18C74A40u)); }
     static uint8_t *ScratchPalette() { return reinterpret_cast<uint8_t *>(uintptr_t(0x18C74BC0u)); }
     static uint8_t *ScratchTable() { return reinterpret_cast<uint8_t *>(uintptr_t(0x18C74C00u)); }

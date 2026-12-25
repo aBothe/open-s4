@@ -51,7 +51,7 @@ private:
     /* 0x18C667C8: the minimap colour of each landscape type (cell byte 1) */
     static const TerrainColour *TerrainColours() { return reinterpret_cast<const TerrainColour *>((GFX_ADDR(S4R_terrainColours) + 0x200)); }
     /* 0x18C739E0, indexed by the owner id (entries 1.. are copied from 0x18C337C0 by 0x18C11B90) */
-    static const Colour *OwnerColours() { return reinterpret_cast<const Colour *>(0x18C739E0); }
+    static const Colour *OwnerColours() { return reinterpret_cast<const Colour *>((GFX_ADDR(S4R_playerColours) + 0x200)); }
     /* the game's callbacks are EngineCallbacks::MiniMapColor() and EngineCallbacks::OwnerId() */
 
     static uint16_t TerrainPixel(const uint8_t *cell);

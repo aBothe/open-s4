@@ -20,7 +20,7 @@ struct GfxHardwareState {
     /* the seven object draw routines (addresses of GfxEngine.dll), at 0x18C7673C..0x18C76754 */
     static uint32_t *ObjectProcs() { return &GAME_VAR(uint32_t, 0x18C7673C); }
     /* 8 triples that are passed to 0x18C22D10 */
-    static const uint32_t *TableTriple(uint32_t i) { return &GAME_VAR(uint32_t, 0x18C739EC + 12 * i); }
+    static const uint32_t *TableTriple(uint32_t i) { return &GAME_VAR(uint32_t, (GFX_ADDR(S4R_playerColours) + 0x20C) + 12 * i); }
     /* the view width (0x18C38FF8) is MapViewGeometry::ViewWidth(); the scale bits (0x18C39060, and their copy at
      * 0x18C407A0) are GfxViewState::TriangleScaleBits() and CameraViewState::TriangleScaleCopy() */
     static uint32_t &CacheDivisor() { static uint32_t value = 0x10000; return value; }  /* view width / 24 */

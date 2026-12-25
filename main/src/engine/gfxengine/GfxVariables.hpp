@@ -27,6 +27,7 @@ extern uint32_t S4R_cursorSettings[0xA];   /* 0x18C665A0: borderstone, cursor an
 extern uint32_t S4R_terrainColours[0x140];   /* 0x18C665C8: TerrainColourTable */
 extern uint32_t S4R_scaled6D14C[0x1];   /* 0x18C6D14C: a scaled constant */
 extern uint32_t S4R_miniMapColorProc[0x1];   /* 0x18C737DC: the mini map colour callback */
+extern uint32_t S4R_playerColours[0x9B];   /* 0x18C737E0: the player shade table, the owner colours and the player colour table */
 
 } /* extern "C" */
 

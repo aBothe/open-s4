@@ -31,6 +31,7 @@
  * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
  * other functions, which is not what this function stores there).
  */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -353,7 +354,7 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
         GfxTable40ED8::Instance()->Clear();
         for (uint32_t i = 0; i < 8; i++) {
             const uint32_t *triple = GfxHardwareState::TableTriple(i);
-            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, triple[0], triple[1], triple[2], 2);
+            ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], 2);
         }
         GfxHardwareState::ObjectProcs()[0] = 0x18C08C50;
         GfxHardwareState::ObjectProcs()[1] = 0x18C09F30;
@@ -367,7 +368,7 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
         for (uint32_t i = 0; i < 8; i++) {
             const uint32_t *triple = GfxHardwareState::TableTriple(i);
             uint32_t mode = ((DeviceValueFn)0x18C0DE80)(device);
-            ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, triple[0], triple[1], triple[2], mode);
+            ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, triple[0], triple[1], triple[2], mode);
         }
         GfxHardwareState::ObjectProcs()[0] = 0x18C160A0;
         GfxHardwareState::ObjectProcs()[1] = 0x18C1D060;

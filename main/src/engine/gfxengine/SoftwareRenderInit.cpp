@@ -1,4 +1,5 @@
 /* SoftwareRenderInit.cpp - see SoftwareRenderInit.hpp */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/SoftwareRenderInit.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
@@ -20,7 +21,7 @@ inline uint32_t &TexturePageMemory() { return GAME_VAR(uint32_t, 0x18CA11E4); }
 inline uint32_t &TexturePageSlot(int i) { return GAME_VAR(uint32_t, 0x18CA0804 + 4 * i); }
 
 /* one of the 8 triples at 0x18C739EC (the player colour table) */
-inline uint32_t PlayerColorWord(uint32_t player, uint32_t word) { return GAME_VAR(uint32_t, 0x18C739EC + 12 * player + 4 * word); }
+inline uint32_t PlayerColorWord(uint32_t player, uint32_t word) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_playerColours) + 0x20C) + 12 * player + 4 * word); }
 
 } // namespace
 
@@ -60,7 +61,7 @@ bool SoftwareRenderInit::Run(GfxDevice *device)
     typedef void(CC_THISCALL *TableSetupFn)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
     for (uint32_t i = 0; i < 8; i++) {
         const uint32_t mode = TableMode(device);
-        ((TableSetupFn)0x18C22D10)((void *)0x18C737E0, i, PlayerColorWord(i, 0), PlayerColorWord(i, 1),
+        ((TableSetupFn)0x18C22D10)((void *)GFX_ADDR(S4R_playerColours), i, PlayerColorWord(i, 0), PlayerColorWord(i, 1),
                                    PlayerColorWord(i, 2), mode);
     }
     landscape::VertexTemplates::Build(0x100);

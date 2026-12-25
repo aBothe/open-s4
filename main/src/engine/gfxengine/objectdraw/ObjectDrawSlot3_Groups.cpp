@@ -29,6 +29,7 @@
  * repeats in both forms. The state the groups read is the GroupFrame, which the mode draw fills from its stack slots.
  */
 #include <stdint.h>
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 #include "engine/gfxengine/PixelShade.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
@@ -41,7 +42,7 @@ namespace {
 constexpr uint32_t kRowCopy = 0x18C74A40;      /* 0x60 dwords copied from the row of an entry, then Scale'd */
 constexpr uint32_t kPaletteCopyB = 0x18C74BC0; /* 0x10 dwords from the palette table at palette * 64 */
 constexpr uint32_t kPaletteCopyC = 0x18C74C00; /* 0x10 dwords from the row of an entry at (palette + 8) * 64 */
-constexpr uint32_t kPaletteTable = 0x18C737E0; /* GUESS: palette table, 64 bytes per palette */
+const uint32_t kPaletteTable = GFX_ADDR(S4R_playerColours); /* GUESS: palette table, 64 bytes per palette */
 
 template <typename T>
 T Mem(uint32_t address)
