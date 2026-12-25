@@ -1,4 +1,5 @@
 /* TexturePageLoader.cpp - see TexturePageLoader.hpp */
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
 #include "engine/gfxengine/TexturePageLoader.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -20,7 +21,7 @@ bool TexturePageLoader::CopyPage(uint32_t index, const void *source, uint8_t har
         /* software: the page (0x10000 bytes) and its palette (0x300 bytes, after the page in the source) */
         uint8_t *const table = reinterpret_cast<uint8_t *>(uintptr_t(GfxDrawBuffers::Unknown11E4Word()));
         memcpy(table + (index << 16), source, 0x10000);
-        uint8_t *const palette = reinterpret_cast<uint8_t *>(uintptr_t(0x18C983E4)) + index * 0x300;
+        uint8_t *const palette = reinterpret_cast<uint8_t *>(uintptr_t(GFX_ADDR(S4R_texturePalettes))) + index * 0x300;
         memcpy(palette, static_cast<const uint8_t *>(source) + 0x10000, 0x300);
         return true;
     }
@@ -170,7 +171,7 @@ bool TexturePageLoader::Run()
          * page's palette (filled by 0x18C0F520) */
         typedef void(CC_CDECL *LuminanceFn)(const void *palette, uint32_t table);
         for (int i = 0; i < 44; i++) {
-            ((LuminanceFn)0x18C2E88A)(reinterpret_cast<const void *>(static_cast<uintptr_t>(0x18C983E4 + 0x300 * i)),
+            ((LuminanceFn)0x18C2E88A)(reinterpret_cast<const void *>(static_cast<uintptr_t>(GFX_ADDR(S4R_texturePalettes) + 0x300 * i)),
                                       GfxDrawBuffers::LuminanceTables() + 0x800 * i);
         }
         GFX_TRACE("GFX ENGINE: End set up luminance tables.");

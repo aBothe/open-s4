@@ -42,5 +42,6 @@ uint32_t S4R_rowMaxHeights[0x100];
 uint32_t S4R_savedFracX[0x2];
 uint32_t S4R_landscapeColours[0x8611];
 uint32_t S4R_previousFraction[0x2];
+uint32_t S4R_texturePalettes[0x2100];
 
 } /* extern "C" */

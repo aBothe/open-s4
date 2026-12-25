@@ -49,6 +49,7 @@ extern uint32_t S4R_rowMaxHeights[0x100];   /* 0x18C76790: RowMaxHeights */
 extern uint32_t S4R_savedFracX[0x2];   /* 0x18C76B90: the saved scroll fraction */
 extern uint32_t S4R_landscapeColours[0x8611];   /* 0x18C76B98: the colour ramps, the tile transitions and the shade table: one object */
 extern uint32_t S4R_previousFraction[0x2];   /* 0x18C983DC: the previous scroll fraction */
+extern uint32_t S4R_texturePalettes[0x2100];   /* 0x18C983E4: 44 palettes of 0x300 bytes */
 
 } /* extern "C" */
 
