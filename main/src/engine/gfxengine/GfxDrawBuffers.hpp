@@ -4,6 +4,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXDRAWBUFFERS_HPP
 #define S4R_ENGINE_GFXENGINE_GFXDRAWBUFFERS_HPP
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
 
 namespace engine::gfxengine {
@@ -12,7 +13,7 @@ struct GfxDrawBuffers {
     static constexpr int kTextureCount = 44;
 
     /* kTextureCount dwords that belong to the landscape textures of the device (cleared with them) */
-    static uint32_t *TextureTable() { return &GAME_VAR(uint32_t, 0x18CA0804); }
+    static uint32_t *TextureTable() { return &GAME_VAR(uint32_t, GFX_ADDR(S4R_texturePages)); }
     /* 0x18CA11D8, the end of the vertex batch, is landscape::VertexEnd() */
     static uint32_t &VertexCursorLimit() { return GAME_VAR(uint32_t, 0x18CA11DC); }
     static void *&Unknown11E4() { return GAME_VAR(void *, 0x18CA11E4); }           /* a heap block */

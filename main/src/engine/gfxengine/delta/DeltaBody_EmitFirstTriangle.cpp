@@ -23,6 +23,7 @@
  */
 #include <string.h>
 
+#include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/delta/DeltaBody.hpp"
@@ -286,7 +287,7 @@ L18C265FA:
         goto L18C26638;                                    /* test dl,1; jg 0x18c26638 */
 L18C26616:
     /* 0x18C26616..0x18C26630: the software path, the texture pixels of the slot */
-    edx = (int32_t)Rd32(0x18CA0804u + (uint32_t)eax * 4u); /* mov edx,[eax*4+0x18ca0804] */
+    edx = (int32_t)Rd32(GFX_ADDR(S4R_texturePages) + (uint32_t)eax * 4u); /* mov edx,[eax*4+0x18ca0804] */
     landscape::TexturePixels() = (uint32_t)edx;            /* mov [0x18ca11e0],edx */
     edx = (int32_t)GfxDrawBuffers::LuminanceTables();         /* mov edx,[0x18ca11ec] */
     eax = landscape::Shl32(eax, 11);                       /* shl eax,0xb */

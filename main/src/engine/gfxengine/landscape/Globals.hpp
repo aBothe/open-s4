@@ -71,7 +71,7 @@ inline const uint8_t &DrawnKindByte(uint32_t i) { return tables::kDrawnKind[i]; 
 inline const uint8_t &TextureKindByte(uint32_t i) { return tables::kTextureKind[i]; } /* 0x18C33868: the entry pair index of a drawn kind */
 inline const uint8_t &TextureSelectByte(uint32_t i) { return tables::kTextureSelect[i]; } /* 0x18C3398C: the texture select per index */
 /* 0x18CA0804 + 4 * slot: the texel base of each texture slot (TexturePixels is the one the draw uses) */
-inline uint32_t &TexturePixelTable(uint32_t slot) { return GAME_VAR(uint32_t, 0x18CA0804u + slot * 4u); }
+inline uint32_t &TexturePixelTable(uint32_t slot) { return GAME_VAR(uint32_t, GFX_ADDR(S4R_texturePages) + slot * 4u); }
 /* the 8-byte colour entries (offset = index * 8): the diffuse and the specular dword of a shade and light entry */
 inline uint32_t &ColourDiffuse(uint32_t offset) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x1844) + offset); }
 inline uint32_t &ColourSpecular(uint32_t offset) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_landscapeColours) + 0x1848) + offset); }

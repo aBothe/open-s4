@@ -18,7 +18,7 @@ constexpr int kTexturePageCount = 44;
 constexpr uint32_t kTexturePageBytes = 0x10000;
 
 inline uint32_t &TexturePageMemory() { return GAME_VAR(uint32_t, 0x18CA11E4); }
-inline uint32_t &TexturePageSlot(int i) { return GAME_VAR(uint32_t, 0x18CA0804 + 4 * i); }
+inline uint32_t &TexturePageSlot(int i) { return GAME_VAR(uint32_t, GFX_ADDR(S4R_texturePages) + 4 * i); }
 
 /* one of the 8 triples at 0x18C739EC (the player colour table) */
 inline uint32_t PlayerColorWord(uint32_t player, uint32_t word) { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_playerColours) + 0x20C) + 12 * player + 4 * word); }
