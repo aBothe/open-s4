@@ -385,6 +385,8 @@ public:
     void ApplyBoxSelection();
     /* 0x4AAA80 (thiscall, no arguments; ret 0): the update pump (gate calls, 0x4AF680, then the event loop of the CStateGame sub-object). */
     void RunUpdatePump();
+    /* scanMinX..scanMaxY = the cells on screen, clamped to the map */
+    void SetScanWindow();
     /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false): the drag window of the player; see the .cpp. */
     bool ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag);
     /* 0x4AFB20 (ret 0xC): the finer step of the building site scan (see CInputProcessor_Slots.cpp) */
