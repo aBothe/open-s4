@@ -83,6 +83,7 @@ S4Rebuild adds cheat codes of its own to the ones of the game. To use them in a 
 | Cheat | Effect |
 |---|---|
 | `!holymoly` | Gives you 100 mana. Type it again for 100 more. |
+| `!marcopolo` | Lifts the fog of war. Type it again to bring the fog back; the map stays explored. |
 
 These cheats do not work in multiplayer games.
 

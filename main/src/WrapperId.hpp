@@ -49,7 +49,7 @@
     X(CEntityTask_Write, 0x472E00, "wrapper:CEntityTask::CallWrite") \
     X(CAITaskForce_Delete, 0x514750, "wrapper:CAITaskForce::CallDelete") \
     X(CAIMain_Start, 0x50AED0, "wrapper:CAIMain::CallStart") \
-    X(CFogging_StoreHeapBlock28Key, 0x51A3A0, "wrapper:CFogging::CallStoreHeapBlock28Key") \
+    X(CFogging_SetLifted, 0x51A3A0, "wrapper:CFogging::CallSetLifted") \
     X(CTiling_ReturnGlobalDifference, 0x522F10, "wrapper:CTiling::CallReturnGlobalDifference") \
     X(CTiling_ExcludeCellRing, 0x5226C0, "wrapper:CTiling::CallExcludeCellRing") \
     X(CTiling_SetCellBit9, 0x522750, "wrapper:CTiling::CallSetCellBit9") \

@@ -44,20 +44,20 @@ static void CC_THISCALL CStateGame_ReleaseRecordString(void *record)
 
 namespace {
 /* CFogging's vtable slot 10 (0x51A3A0), one argument; its meaning is not decoded */
-/* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
-static void CallFogStoreHeapBlock28Key(::game::map::CFogging *fog, uint32_t seed)
+/* vtable slot 10 of the fog object (CFogging::SetLifted, 0x51A3A0; the only body of the slot, rebuilt): called directly */
+static void CallFogSetLifted(::game::map::CFogging *fog, ::game::map::CFogging::FogLift lift)
 {
-    S4R_COUNT_WRAPPER(CFogging_StoreHeapBlock28Key);
-    if (S4R_WRAPPER_VIRTUAL(CFogging_StoreHeapBlock28Key))
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, seed);
+    S4R_COUNT_WRAPPER(CFogging_SetLifted);
+    if (S4R_WRAPPER_VIRTUAL(CFogging_SetLifted))
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, static_cast<uint32_t>(lift));
     else
-        fog->StoreHeapBlock28Key(seed);
+        fog->SetLifted(lift);
 }
 
 void CallFogSlot10()
 {
     ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
-    CallFogStoreHeapBlock28Key(fog, 1);
+    CallFogSetLifted(fog, ::game::map::CFogging::FogLift::On);
 }
 }
 

@@ -19,8 +19,15 @@ class ObjectBase;
 namespace game::map {
 
 struct CFogging {
+    /* the argument of SetLifted (0x51A3A0). The original passes it as a dword and reads its low byte; 0 and 1 are the
+       only values. */
+    enum class FogLift : uint8_t {
+        Off = 0, /* the fog is updated (Update) */
+        On = 1,  /* the fog is lifted (the end of a game, the Lua command 0x486AA0, the cheat "!marcopolo") */
+    };
+
     static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063C); } /* the pointer at 0x66063C */
-    /* the base dword of the heap block key (HeapBlockKeyOk, StoreHeapBlock28Key); the name is a guess from those uses */
+    /* the base dword of the heap block key (HeapBlockKeyOk, SetLifted); the name is a guess from those uses */
     static uint32_t &HeapBlockBase() { return GAME_VAR(uint32_t, 0x008076C8); }
     /* the count of the spread entries at 0x66E5D6 (Spread, ClearSectorLevels); the name is a guess */
     static uint16_t &SpreadCount() { return GAME_VAR(uint16_t, 0x0066E5D6); }
@@ -118,11 +125,14 @@ struct CFogging {
     /* 0x51a340 / 0x51a360 (ret 4): bits 0-2 / bits 3-5 of cells[index].state */
     uint32_t GridPrimary(int index);
     uint32_t GridSecondary(int index);
-    /* 0x51a380 (ret 0): the first heap block exists and its first byte has bit 0 set */
-    bool HeapBlock28Ready();
-    /* 0x51a3a0 (ret 4): writes the key of the first heap block from the map width, the global at 0x8076c8 and the
-       argument (the low byte); the second dword of the block is derived from the first */
-    void StoreHeapBlock28Key(uint32_t seed);
+    /* 0x51a380 (ret 0): whether the fog is lifted: the first heap block exists and bit 0 of its key is set, which is the
+       lowest bit of the value given to SetLifted */
+    bool IsLifted();
+    /* 0x51a3a0 (ret 4): lifts the fog or resumes its updates: writes the key of the first heap block from the map
+       width, the global at 0x8076c8 and the value; the second dword of the block is derived from the first. While
+       lifted, the next mode switch passes clear the secondary levels and then stop updating the grid; cells seen
+       meanwhile stay explored. */
+    void SetLifted(FogLift lift);
     /* 0x51a3f0 (ret 4): sets flag4D to the argument (the low byte); flag4E is set when it changes */
     void SetFlag4D(uint32_t value);
     /* 0x51a410 (ret 0): flag4C takes flag4D, flag4 and flag4E are cleared, then the update (vfunc 4) runs */
@@ -247,8 +257,8 @@ uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::map::CFogging *self, i
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(game::map::CFogging *self, int index);
 uint32_t CC_THISCALL S4R_CFogging_GridPrimary(game::map::CFogging *self, int index);
 uint32_t CC_THISCALL S4R_CFogging_GridSecondary(game::map::CFogging *self, int index);
-bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(game::map::CFogging *self);
-void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(game::map::CFogging *self, uint32_t seed);
+bool CC_THISCALL S4R_CFogging_IsLifted(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_SetLifted(game::map::CFogging *self, uint32_t lift);
 void CC_THISCALL S4R_CFogging_SetFlag4D(game::map::CFogging *self, uint32_t value);
 void CC_THISCALL S4R_CFogging_CommitFlag4D(game::map::CFogging *self);
 void CC_THISCALL S4R_CFogging_SetByte34(game::map::CFogging *self, uint32_t value);

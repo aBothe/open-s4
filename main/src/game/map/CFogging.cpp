@@ -386,7 +386,7 @@ uint32_t CFogging::GridSecondary(int index)
 }
 
 /* 0x51a380 (ret 0) */
-bool CFogging::HeapBlock28Ready()
+bool CFogging::IsLifted()
 {
     if (heapBlock28 == NULL)
         return false;
@@ -394,15 +394,15 @@ bool CFogging::HeapBlock28Ready()
 }
 
 /* 0x51a3a0 (ret 4): the first dword of the block is ((width << 4) + base) << 4 + (seed & 0xFF) * 0x9745935, where
-   base is the dword at 0x8076c8; the second dword is ((first >> 2) + 0x3954857) ^ 0x865f5f29. No block: nothing. */
-void CFogging::StoreHeapBlock28Key(uint32_t seed)
+   base is the dword at 0x8076c8 and seed is 0 or 1 (FogLift); the second dword is ((first >> 2) + 0x3954857) ^ 0x865f5f29. No block: nothing. */
+void CFogging::SetLifted(FogLift lift)
 {
     if (heapBlock28 == NULL)
         return;
     const uint32_t width = (uint32_t)(::game::map::Landscape::Get().Size());
     const uint32_t base  = CFogging::HeapBlockBase();
     uint32_t first = ((width << 4) + base) << 4;
-    first += (seed & 0xFFu) * 0x9745935u;
+    first += static_cast<uint32_t>(lift) * 0x9745935u;
     uint32_t *block = (uint32_t *)heapBlock28;
     block[0] = first;
     block[1] = ((first >> 2) + 0x3954857u) ^ 0x865F5F29u;
@@ -446,8 +446,8 @@ uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(CFogging *self, int index) {
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(CFogging *self, int index) { return self->CellLevelsSecondary(index); }
 uint32_t CC_THISCALL S4R_CFogging_GridPrimary(CFogging *self, int index) { return self->GridPrimary(index); }
 uint32_t CC_THISCALL S4R_CFogging_GridSecondary(CFogging *self, int index) { return self->GridSecondary(index); }
-bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(CFogging *self) { return self->HeapBlock28Ready(); }
-void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(CFogging *self, uint32_t seed) { self->StoreHeapBlock28Key(seed); }
+bool CC_THISCALL S4R_CFogging_IsLifted(CFogging *self) { return self->IsLifted(); }
+void CC_THISCALL S4R_CFogging_SetLifted(CFogging *self, uint32_t lift) { self->SetLifted(static_cast<game::map::CFogging::FogLift>(lift)); }
 void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->SetFlag4D(value); }
 void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CommitFlag4D(); }
 void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->SetByte34(value); }
@@ -991,7 +991,7 @@ void CFogging::Update()
     ruleMode = FogRuleSwitchOnCounter;
     sliceStep = 0;
     switchCounter = 0;
-    StoreHeapBlock28Key(0);
+    SetLifted(FogLift::Off);
 
     if (heapBlock28 != NULL && heapBlock2C != NULL) {
         uint32_t *src = (uint32_t *)heapBlock28;

@@ -286,26 +286,25 @@ int CC_CDECL S4R_LuaKind1ByAttackerTotal(void)
     return r;
 }
 
-/* vtable slot 10 of the fog object (CFogging::StoreHeapBlock28Key, 0x51A3A0; the only body of the slot, rebuilt): called directly */
-static void CallFogStoreHeapBlock28Key(game::map::CFogging *fog, uint32_t seed)
+/* vtable slot 10 of the fog object (CFogging::SetLifted, 0x51A3A0; the only body of the slot, rebuilt): called directly */
+static void CallFogSetLifted(game::map::CFogging *fog, game::map::CFogging::FogLift lift)
 {
-    S4R_COUNT_WRAPPER(CFogging_StoreHeapBlock28Key);
-    if (S4R_WRAPPER_VIRTUAL(CFogging_StoreHeapBlock28Key))
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, seed);
+    S4R_COUNT_WRAPPER(CFogging_SetLifted);
+    if (S4R_WRAPPER_VIRTUAL(CFogging_SetLifted))
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(fog, 10))(fog, static_cast<uint32_t>(lift));
     else
-        fog->StoreHeapBlock28Key(seed);
+        fog->SetLifted(lift);
 }
 
 /* 0x486AA0 (cdecl, one argument; ret 0): virtual slot 10 (offset 0x28) of the fog object (0x66063C), thiscall with one stack
-   argument: the flag. The original tests the argument against 1 with sete al and pushes the whole eax, so the upper 24 bits of
-   the argument are kept in the flag; the rebuild does the same. The name is a guess. */
+   argument: FogLift::On when the argument is 1. The original tests it with sete al and pushes the whole eax, with the upper
+   24 bits of the argument; the callee reads the low byte only, so the rebuild drops them. The name is a guess. */
 void CC_CDECL S4R_LuaSetFogFlag(void)
 {
     SLuaHolder *holder = CurrentHolder();
     int value = ReadIntArg(holder, 1);
-    uint32_t flag = ((uint32_t)value & 0xFFFFFF00u) | ((value == 1) ? 1u : 0u);
     game::map::CFogging *const fog = game::map::CFogging::Current();
-    CallFogStoreHeapBlock28Key(fog, flag);
+    CallFogSetLifted(fog, value == 1 ? game::map::CFogging::FogLift::On : game::map::CFogging::FogLift::Off);
 }
 
 /* 0x486EF0 (cdecl, two arguments: dialog and control; ret 0): IGuiEngine::SelectControl(x, y, true) when x is in 0..0x4D and y

@@ -128,13 +128,13 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
     unsigned color = ::game::CPlayerManager::Info(::game::CPlayerManager::LocalPlayer()).colour;
     if ((unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()) == ev->wParam) {
-        ::game::map::CFogging::Current()->StoreHeapBlock28Key(1);
+        ::game::map::CFogging::Current()->SetLifted(::game::map::CFogging::FogLift::On);
         S4R_SendCommand(engine::EvnEventType::kShowNotice, 1);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text & 0xFFFF) : 0x8CF, color, 1);
     } else {
         if (me[0x84])
-            ::game::map::CFogging::Current()->StoreHeapBlock28Key(1);
+            ::game::map::CFogging::Current()->SetLifted(::game::map::CFogging::FogLift::On);
         S4R_SendCommand(engine::EvnEventType::kShowNotice, 0);
         unsigned text = ev->lParam;
         CTextMsgHandler::ShowMessage(text ? (int)(text >> 16) : 0x78E, color, 1);

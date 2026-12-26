@@ -3,7 +3,8 @@
  * @brief ChatCheats: the cheats typed into the chat
  * @details
  *   "!hjb" (CHJBMgr, works in network games too), "!incubation2" (switches the other cheats on or off), and with
- *   them on "!win" (of the original) and "!holymoly" (added by the rebuild: 100 mana for the local player).
+ *   them on "!win" (of the original) and, added by the rebuild, "!holymoly" (100 mana for the local player) and
+ *   "!marcopolo" (lifts the fog of war, or brings it back).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
 #include "s4.h"
@@ -11,6 +12,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/cheats/CHJBMgr.hpp"
+#include "game/map/CFogging.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
@@ -78,6 +80,10 @@ void ChatCheats::Command(MsvcString text)
     } else if (MSVCP60_EqCStr(&text, "!holymoly")) {
         /* not in the original */
         ::game::statistics::CStatistic::AddMana(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
+    } else if (MSVCP60_EqCStr(&text, "!marcopolo")) {
+        /* not in the original */
+        ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
+        fog->SetLifted(fog->IsLifted() ? ::game::map::CFogging::FogLift::Off : ::game::map::CFogging::FogLift::On);
     }
     text.Free();
 }
