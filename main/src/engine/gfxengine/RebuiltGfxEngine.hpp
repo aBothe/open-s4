@@ -76,6 +76,7 @@ public:
 
     /* plain stores into globals (stdcall, this first); no IAT wrapper in IGfxEngine.hpp */
     void SetWidthOfLeftGuiBorder(uint32_t width);       /* 0x18C06DB0: 0x18C39028 */
+    static void ApplyLeftGuiBorder();                   /* the border for the current screen height */
     void SetTickCounterAddress(void *address);          /* 0x18C06E30 (export spelled SetTickCounterAdress): 0x18C40950 */
     void ForceMiniMapRefresh();                         /* 0x18C06C00: 0x18C39078 = 1 */
     void SetIndexWave1(uint32_t index, uint8_t value);  /* 0x18C06E40: 0x18C66558 = index, 0x18C66544 = value */

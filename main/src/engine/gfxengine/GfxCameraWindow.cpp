@@ -12,8 +12,70 @@
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
 #include "engine/gfxengine/GfxViewport.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
+
+namespace {
+
+/* The camera window is drawn into the landscape surface, under the side panel. Where the map takes the whole width,
+ * the draw's copy of the previous frame would move those pixels into sight, so the map's pixels are put back after the
+ * window is shown. Software only (a CPU surface); in hardware RenderFrame draws the whole landscape when it scrolls. */
+class UnderCameraWindow {
+public:
+    /* the window's rectangle with a margin (the draw is not exact at the edges), clipped to the screen */
+    void Save(const RECT &window)
+    {
+        saved = false;
+        if (LandscapeHardwareActive() || MapViewGeometry::LeftGuiBorderWidth() != 0)
+            return;
+        left = Max(window.left - kMargin, 0);
+        top = Max(window.top - kMargin, 0);
+        width = Min(window.right + kMargin, MapViewGeometry::RenderWidth()) - left;
+        height = Min(window.bottom + kMargin, MapViewGeometry::RenderHeight()) - top;
+        if (width <= 0 || height <= 0 || width * height > kCapacity)
+            return;
+        saved = Copy(true);
+    }
+
+    void Restore()
+    {
+        if (saved)
+            Copy(false);
+        saved = false;
+    }
+
+private:
+    static constexpr int32_t kMargin = 64;
+    static constexpr int32_t kCapacity = 384 * 384;
+
+    static int32_t Max(int32_t a, int32_t b) { return a > b ? a : b; }
+    static int32_t Min(int32_t a, int32_t b) { return a < b ? a : b; }
+
+    bool Copy(bool save)
+    {
+        GfxSurface *surface = GfxDevice::Current()->landscapeSurface;
+        uint32_t pitch = 0;
+        uint16_t *bits = nullptr;
+        if (GfxSurfaceCalls::Lock(surface, &pitch, &bits, 1) != 0)
+            return false;
+        for (int32_t row = 0; row < height; ++row) {
+            uint16_t *line = reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(bits) + pitch * (top + row)) + left;
+            uint16_t *keep = pixels + row * width;
+            __builtin_memcpy(save ? keep : line, save ? line : keep, width * sizeof(uint16_t));
+        }
+        GfxSurfaceCalls::Unlock(surface);
+        return true;
+    }
+
+    uint16_t pixels[kCapacity];
+    int32_t left, top, width, height;
+    bool saved;
+};
+
+UnderCameraWindow s_underWindow;
+
+} /* namespace */
 
 bool GfxCameraWindow::Draw(uint32_t &status)
 {
@@ -33,6 +95,7 @@ bool GfxCameraWindow::Draw(uint32_t &status)
     window.right = static_cast<int32_t>(static_cast<uint32_t>(x) + static_cast<uint32_t>(width));
     window.bottom = static_cast<int32_t>(static_cast<uint32_t>(y) + static_cast<uint32_t>(height));
     GfxViewport::Set(device, x, y, width, height);
+    s_underWindow.Save(window);
 
     const int32_t originY = rect.y;
     const uint32_t mainHeightScale = GfxViewState::HeightScaleBits();
@@ -59,6 +122,8 @@ bool GfxCameraWindow::Draw(uint32_t &status)
         GfxDevice::Current()->flag718 = 1;
         return false;
     }
+
+    s_underWindow.Restore();
 
     GfxFrameState::CameraScrolled() = 0;
     GfxFrameState::ViewChanged() = 0;

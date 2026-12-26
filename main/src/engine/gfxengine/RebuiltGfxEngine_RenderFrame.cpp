@@ -21,6 +21,7 @@
 #include "engine/gfxengine/GfxScrollState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxTemporaryText.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 
 namespace engine::gfxengine {
 
@@ -100,6 +101,8 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
         return true;
     }
 
+    ApplyLeftGuiBorder(); /* the screen height changes with the resolution */
+
     GfxFrameCalls::TickCount();    /* the result is not used */
 
     /* status is the original's edi: the last draw or blit result; the function returns status == 0 at the end */
@@ -115,6 +118,11 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
     } else {
         full = LayerFullRedraw() != 0 || GfxFrameState::Scrolled() != 0;
     }
+    /* Where the map takes the whole width (ApplyLeftGuiBorder), the camera window's pixels in the landscape surface must
+     * not be moved into sight by the draw's copy of the previous frame. In hardware all of it is drawn anew; in software
+     * GfxCameraWindow puts the pixels back, so the copy stays. */
+    if (GfxFrameState::Scrolled() != 0 && LandscapeHardwareActive() && MapViewGeometry::LeftGuiBorderWidth() == 0)
+        LayerFullRedraw() = 1;
     if (full) {
         uint32_t y = static_cast<uint32_t>(GfxScrollState::Main().y);
         uint32_t x = static_cast<uint32_t>(GfxScrollState::Main().x);

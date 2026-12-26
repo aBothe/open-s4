@@ -334,10 +334,28 @@ void RebuiltGfxEngine::SetMiniMapColorCallback(GfxMiniMapColorProc proc)
     EngineCallbacks::MiniMapColor() = proc;
 }
 
+namespace {
+
+/* the height of the GUI's side panel: its graphics do not grow with the resolution */
+constexpr int32_t kSidePanelHeight = 1024;
+
+/* the width GuiEngine asked for with SetWidthOfLeftGuiBorder */
+int32_t s_sidePanelWidth = 0;
+
+} /* namespace */
+
+/* The map is drawn to the right of the side panel. On a screen taller than the panel that would leave the corner below
+ * it undrawn (black, or old pixels), so there the map takes the whole width and the panel lies over it. */
+void RebuiltGfxEngine::ApplyLeftGuiBorder()
+{
+    MapViewGeometry::LeftGuiBorderWidth() = MapViewGeometry::RenderHeight() > kSidePanelHeight ? 0 : s_sidePanelWidth;
+}
+
 /* 0x18C06DB0 */
 void RebuiltGfxEngine::SetWidthOfLeftGuiBorder(uint32_t width)
 {
-    MapViewGeometry::LeftGuiBorderWidth() = static_cast<int32_t>(width);
+    s_sidePanelWidth = static_cast<int32_t>(width);
+    ApplyLeftGuiBorder();
 }
 
 /* 0x18C06E30 */
