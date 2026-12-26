@@ -922,8 +922,8 @@ uint32_t CEcoSector::SendForBuilding(uint32_t buildingId, int32_t kind)
         if (candidate == 0) {
             if (buildingOwner == game::CPlayerManager::LocalPlayer()) {
                 game::CTextMsgHandler::ShowMessageAt(0x99B, buildingOwner, bx, by);
-                return static_cast<uint32_t>(kind); /* the original returns the kind here (its eax) */
             }
+            /* the original returns 0 here too: it reads back the stack slot of the kind, which the search above set to 0 */
             return 0;
         }
         const uint32_t candidateId = static_cast<uint32_t>(candidate);
