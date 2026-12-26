@@ -26,6 +26,7 @@
 #include "game/PanelDialog24MessageProc.hpp"
 #include "game/SoundDialog25MessageProc.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/SidePanelSize.hpp"
 #include "game/CGameClock.hpp"
 #include "game/statistics/CLocalStatisticGraph.hpp"
 #include "game/statistics/CPlayerStatisticGraph.hpp"
@@ -496,6 +497,11 @@ void CGuiEventHandler::Redraw(uint8_t flag)
     }
 
     int32_t rect[4]; /* left, top, right, bottom */
+    /* the camera dialog is the lowest part of the side panel: the map may take the whole width where it ends */
+    if (dialog34 != -1) {
+        GetDialogRect(dialog34, rect);
+        engine::gfxengine::SidePanelSize::Instance().height = rect[3] + 1;
+    }
     if (noticeDialog != -1) {
         GetDialogRect(NOTICE_DIALOG, rect);
         const int32_t half = (rect[2] - rect[0] + 1) / 2;
