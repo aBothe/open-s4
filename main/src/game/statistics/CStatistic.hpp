@@ -83,11 +83,11 @@ struct CStatistic {
     uint32_t   *AddToKindCounters(uint32_t player, uint32_t kind, int32_t amount);
     /* 0x4B7760 (cdecl, two arguments: the player, the amount; ret 0): adds the amount to the mana of player p,
        the value S4R_PlayerMana reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
-       is XOR kManaKey coded. Players outside 1..count do nothing. Static: it does not use this. */
+       is an EncodedMana. Players outside 1..count do nothing. Static: it does not use this. */
     static uint32_t AddMana(uint32_t player, uint32_t amount);
     /* 0x4B77A0 (cdecl, two arguments: the player, the amount; ret 0): takes the amount off the mana of player p,
        clamped at 0 (the decoded value below the amount becomes 0). The record and the flag are those of AddMana: the word
-       at +0 gets bit 0 set, the value at +4 is XOR kManaKey coded. Players outside 1..count do nothing. Static. */
+       at +0 gets bit 0 set, the value at +4 is an EncodedMana. Players outside 1..count do nothing. Static. */
     static uint32_t SubtractMana(uint32_t player, uint32_t amount);
     /* 0x4B7500 (cdecl, one argument: the player; ret 0): SubtractMana of the player by the global int at 0x7955D0 clamped to
        1..999 (signed compares). The return value is the eax that 0x4B77A0 leaves: the player when it is outside 1..count, else the
