@@ -125,9 +125,9 @@ void MoveDialog(int dialog, int x, int y)
 {
     Gui().MoveDialog(dialog, x, y);
 }
-void GetDialogRect(int dialog, int32_t *rect)
+void GetDialogRect(int dialog, engine::Rectangle &rectangle)
 {
-    Gui().GetDialogRect(dialog, rect);
+    Gui().GetDialogRect(dialog, &rectangle);
 }
 void SetDlgToIgnore(int dialog, bool ignore)
 {
@@ -173,12 +173,12 @@ void CGuiEventHandler::RefreshPanel()
  * and the counter is set to 3. The rectangle is read before the counter. */
 void CGuiEventHandler::ShakeTooltip()
 {
-    int32_t rect[4]; /* left, top, right, bottom */
+    engine::Rectangle rect;
     GetDialogRect(TOOLTIP_DIALOG, rect);
     if (--TooltipShakeCounter() > 0)
         return;
-    const int32_t left = rect[0];
-    const int32_t top = rect[1];
+    const int32_t left = rect.left;
+    const int32_t top = rect.top;
     if (TooltipShakeFlag() != 0) {
         MoveDialog(TOOLTIP_DIALOG, left + 10, top + 10);
         TooltipShakeFlag() = 0;
@@ -459,6 +459,7 @@ void CGuiEventHandler::ReleasePanel()
     CloseIfOpen(pad3c[1]);
     CloseIfOpen(tooltipDialog);
     CloseIfOpen(waitDialog);
+    s_showPerformanceDisplay = false; /* rebuild only */
 }
 
 /* 0x561430 (thiscall, one stack argument: a byte flag; ret 4; no caller reads eax). Lays the dialogs out for the screen size. With
@@ -496,32 +497,32 @@ void CGuiEventHandler::Redraw(uint8_t flag)
         }
     }
 
-    int32_t rect[4]; /* left, top, right, bottom */
+    engine::Rectangle rect;
     /* the camera dialog is the lowest part of the side panel: the map may take the whole width where it ends */
     if (dialog34 != -1) {
         GetDialogRect(dialog34, rect);
-        engine::gfxengine::SidePanelSize::Instance().height = rect[3] + 1;
+        engine::gfxengine::SidePanelSize::Instance().height = rect.bottom + 1;
     }
     if (noticeDialog != -1) {
         GetDialogRect(NOTICE_DIALOG, rect);
-        const int32_t half = (rect[2] - rect[0] + 1) / 2;
+        const int32_t half = rect.Width() / 2;
         MoveDialog(NOTICE_DIALOG, (screen[2] - 0xD2) / 2 - half + 0xD2, 10);
     }
     if (waitDialog != -1) {
         GetDialogRect(WAIT_DIALOG, rect);
-        MoveDialog(WAIT_DIALOG, screen[2] - rect[2] + rect[0] - 1, 0);
+        MoveDialog(WAIT_DIALOG, screen[2] - rect.Width(), 0);
     }
     if (menuDialog != -1) {
         GetDialogRect(menuDialog, rect);
-        MoveDialog(menuDialog, 0xD1, rect[1] - rect[3] + height - 1);
+        MoveDialog(menuDialog, 0xD1, height - rect.Height());
     } else if (barDialog != -1) {
         GetDialogRect(BAR_DIALOG, rect);
-        MoveDialog(BAR_DIALOG, 0xD1, rect[1] - rect[3] + height - 1);
+        MoveDialog(BAR_DIALOG, 0xD1, height - rect.Height());
     }
     if (MenuSetWord() != 0) {
         GetDialogRect(0x49, rect);
-        const int32_t y = screen[3] - rect[3] + rect[1] - 1;
-        const int32_t x = screen[2] - rect[2] + rect[0] - 1;
+        const int32_t y = screen[3] - rect.Height();
+        const int32_t x = screen[2] - rect.Width();
         MoveDialog(0x49, x, y);
     }
 }
@@ -729,9 +730,9 @@ uint8_t CGuiEventHandler::ShowNotice(const engine::CEvn_Event &message)
         return 1;
     Gui().OpenDialog(NOTICE_DIALOG, S4R_DialogProc_554560);
     noticeDialog = NOTICE_DIALOG;
-    int32_t rect[4]; /* left, top, right, bottom */
+    engine::Rectangle rect;
     GetDialogRect(NOTICE_DIALOG, rect);
-    int32_t width = rect[2] - rect[0] + 1;
+    int32_t width = rect.Width();
     MoveDialog(NOTICE_DIALOG, (screen[2] - 0xD2) / 2 - width / 2 + 0xD2, 0x0A);
     SetNoticeText(message.wParam);
     return 1;
@@ -943,6 +944,7 @@ uint8_t CGuiEventHandler::HandleEvent(const engine::CEvn_Event &message)
         }
         return 1;
     case engine::EvnEventType::kWaitClose:
+        s_showPerformanceDisplay = false; /* rebuild only */
         if (waitDialog != -1) {
             Gui().CloseDialog(WAIT_DIALOG);
             waitDialog = -1;
@@ -982,6 +984,12 @@ bool CGuiEventHandler::TooltipDialogProc(int32_t event, int32_t ctrl, int32_t pa
         break;
     }
     return true;
+}
+
+bool CGuiEventHandler::ShowsPerformanceDisplay()
+{
+    const CGuiEventHandler *handler = Current();
+    return s_showPerformanceDisplay && handler != nullptr && handler->waitDialog != -1 && WaitCountdownActive() == 0;
 }
 
 /* 0x55CA70 (GuiDialogProc of the wait dialog 0x4A; see CGuiEventHandler.hpp): the event engine is checked first. */

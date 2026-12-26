@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxDeviceCleanup.hpp"
+#include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 #include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine {
@@ -20,6 +21,7 @@ void GfxDeviceCleanup::Release(GfxDevice *device)
 {
     delete device->landscapeRenderer;
     device->landscapeRenderer = NULL;
+    ::engine::gfxengine::misc::PerformanceDisplayOverlay::Release(); /* the rebuild's own surface, gone before the DirectDraw object */
     DestroyWrapper(device->primarySurface);
     DestroyWrapper(device->testSurface);
     if (device->surface34 != NULL) {

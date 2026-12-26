@@ -15,6 +15,7 @@
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxCursorState.hpp"
 #include "engine/gfxengine/GfxDrawBuffers.hpp"
+#include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 #include "engine/gfxengine/GfxPixelState.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/landscape/Globals.hpp"
@@ -141,6 +142,7 @@ void GfxDeviceLifetime::ReleaseDrawBuffers(GfxDeviceFields *device)
 
 void GfxDeviceLifetime::ReleaseSurfaces(GfxDeviceFields *device)
 {
+    ::engine::gfxengine::misc::PerformanceDisplayOverlay::Release(); /* the rebuild's own surface */
     DeleteSurface(device->moveCursorSurface);
     for (int i = 13; i >= 0; i--)
         DeleteSurface(device->surfaces110[i]);

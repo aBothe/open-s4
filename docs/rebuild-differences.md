@@ -12,6 +12,8 @@ Bugs of the original are in [BUGS.md](../BUGS.md). This file lists where the reb
 - **Territory window:** `UpdateTerritory` (0x401E30, CMilitaryBuildingRole.cpp) keeps its 0x1B653-byte window in a heap block, not in the stack frame: the DLL links no `__chkstk` probe.
 - **Hook table:** the `assumedUnused` flag only marks entries; the trampolines only log (see [testing.md](testing.md), "Assumed-unused hooks").
 
+- **Performance lines under the map timer (F7), new:** frames per second (current and average since the game started), milliseconds per game tick with the target of the game speed, and a verdict: "Optimal" while the tick rate is at least 95% of the target, else "Slow: N% of full game speed" (game/misc/CPerformanceDisplay.cpp, engine/gfxengine/misc/PerformanceDisplayOverlay.cpp). The measured numbers and the verdict are green or orange; the labels stay white. The frame rate does not enter the verdict: about 14 frames per second is the full pace at normal speed. Shown only under the timer the player opened with F7, not under a script's countdown, which uses the same dialog. Behind the text is the same half shade as behind the timer.
+
 ## Differences and fixed regressions in detail
 
 ObjectBase::Load (0x472610, game/objects/ObjectBase_Load.cpp) did not read the record's version first: the save writes version 2 before the id (ObjectBase::Save), and the original checks it right after setting the vtable (a value other than 2 throws the invalid-entity-version error). The rebuild read the version as the id, so every later field was one read off and a pile's base record failed on the first short read (the save's text shows 10616874 where a short was expected). Found by logging the stream's text at the read pointer. Fixed in the same change.

@@ -113,6 +113,12 @@ public:
     static void SetMenuFontsAndSendEvent();
     /* 0x55C990 (cdecl, one stack argument: the tick; ret 0): the text of the wait dialog 0x4A (control 0x8B) */
     static void UpdateWaitText(uint32_t tick);
+    /* rebuild only: the wait dialog is open as the map timer the player asked for with F7: not a script's countdown, and not
+       the dialog opened by anything else */
+    static bool ShowsPerformanceDisplay();
+    /* rebuild only: set by the F7 key, cleared when the dialog closes (a static member: the layout of the handler is the
+       game's) */
+    static inline bool s_showPerformanceDisplay = false;
     /* 0x56DA60 (GuiDialogProc of the tooltip dialog 0x39, cdecl, three arguments: event, control, param; ret; returns al): false when the
        event engine (0xA32A10) does not exist. 0 (open): the tooltip shake flag is cleared. 8: the plain tooltip is the text of param (-1:
        empty). 9: the same on the ext tooltip. Other events: true. */

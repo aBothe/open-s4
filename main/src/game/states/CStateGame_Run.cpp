@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "CGuiEventHandler.hpp"
+#include "game/misc/CPerformanceDisplay.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -347,6 +348,7 @@ bool CStateGame::Run()
         BorderScroll();
 
     if (!Started()) {
+        ::game::misc::CPerformanceDisplay::Reset(); /* rebuild only */
         S4R_SendCommand(engine::EvnEventType::kPanelClosed);
         S4R_SendCommand(engine::EvnEventType::kSelectMenuButtons, 7);
         S4R_SendCommand(0x6A, 7);

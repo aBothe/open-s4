@@ -46,15 +46,15 @@ int32_t CC_STDCALL RebuiltGuiEngine::GetSliderPosition(void *, int32_t dialog, i
 }
 
 /* 0x188035B0 (ret 0xC): writes left, top, right = x + w - 1, bottom = y + h - 1 of the dialog; false when there is no dialog */
-bool CC_STDCALL RebuiltGuiEngine::GetDialogRect(void *, int32_t dialog, int32_t *rect)
+bool CC_STDCALL RebuiltGuiEngine::GetDialogRect(void *, int32_t dialog, Rectangle *rectangle)
 {
     GuiDialogRecord *d = FindDialog(dialog);
     if (d == nullptr)
         return false;
-    rect[0] = d->x;
-    rect[1] = d->y;
-    rect[2] = static_cast<int32_t>(d->w) + d->x - 1;
-    rect[3] = static_cast<int32_t>(d->h) + d->y - 1;
+    rectangle->left = d->x;
+    rectangle->top = d->y;
+    rectangle->right = static_cast<int32_t>(d->w) + d->x - 1;
+    rectangle->bottom = static_cast<int32_t>(d->h) + d->y - 1;
     return true;
 }
 

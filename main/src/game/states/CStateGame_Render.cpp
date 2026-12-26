@@ -23,6 +23,7 @@
 #include "game/CPlayerManager.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/misc/CPerformanceDisplay.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "util/TSparseMapU8.hpp"
@@ -53,6 +54,7 @@ static uint8_t *IconLayer()
 /* 0x4C6110 */
 bool CStateGame::DrawGame()
 {
+    ::game::misc::CPerformanceDisplay::OnFrame(); /* rebuild only: fps and tick time under the F7 map timer */
     DWORD start  = timeGetTime();
     bool  ok     = engine::IGfxEngine::Current()->RenderFrame(false, false);
     FrameDrawn() = 1;

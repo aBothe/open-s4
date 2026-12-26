@@ -58,6 +58,7 @@ uint8_t CGuiEventHandler::HandleMenuMessage(const engine::CEvn_Event &message)
 
     case kKeyWait:
         if (pad52 == 0) {
+            s_showPerformanceDisplay = waitDialog == -1; /* rebuild only: the player opens or closes the map timer */
             if (waitDialog != -1) {
                 SendMessageNoArgs(kWaitOpenMessage);
             } else {

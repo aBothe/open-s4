@@ -14,8 +14,7 @@ public:
      * wrappers, the render target and the DirectDraw object, clearing each pointer; the global DirectDraw
      * pointer is cleared with the last one. */
     static void Release(GfxDevice *device);
-
-private:
+    /* destroys and deletes a surface wrapper and clears the pointer; NULL is left alone */
     static void DestroyWrapper(GfxSurface *&wrapper);
 };
 

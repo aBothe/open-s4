@@ -3,6 +3,7 @@
 #define S4R_IGUIENGINE_HPP
 
 #include "msvc6.h"
+#include "engine/Rectangle.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "engine/guiengine/EditFlags.hpp"
 
@@ -60,7 +61,7 @@ public:
     }
     bool UnlockOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1240))(this, dialog, ctrl); }
     bool MoveDialog(int dialog, int x, int y) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1270))(this, dialog, x, y); }
-    bool GetDialogRect(int dialog, int32_t *rect) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int32_t *))IAT_PTR(0x005C1260))(this, dialog, rect); }
+    bool GetDialogRect(int dialog, Rectangle *rectangle) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, Rectangle *))IAT_PTR(0x005C1260))(this, dialog, rectangle); }
     void SetDlgToIgnore(int dialog, bool ignore) { ((void (CC_STDCALL *)(IGuiEngine *, int, bool))IAT_PTR(0x005C12B0))(this, dialog, ignore); }
     int32_t GetSliderPosition(int dialog, int ctrl) { return ((int32_t(CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1264))(this, dialog, ctrl); }
     /* the control status callback (the game passes nullptr to clear it) */

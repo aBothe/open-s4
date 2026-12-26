@@ -5,6 +5,7 @@
 #define S4R_GUI_REBUILTGUIENGINE_HPP
 
 #include <stdint.h>
+#include "engine/Rectangle.hpp"
 #include "msvc6.h"
 #include "engine/guiengine/GuiEngineGlobals.hpp"
 #include "engine/guiengine/EditFlags.hpp"
@@ -17,7 +18,7 @@ public:
     static void *CC_THISCALL CopyAssign(void *self, const void *src);
     static const char *CC_STDCALL GetText(void *self, int32_t dialog, int32_t ctrl);
     static int32_t CC_STDCALL GetSliderPosition(void *self, int32_t dialog, int32_t ctrl);
-    static bool CC_STDCALL GetDialogRect(void *self, int32_t dialog, int32_t *rect);
+    static bool CC_STDCALL GetDialogRect(void *self, int32_t dialog, Rectangle *rectangle);
     static bool CC_STDCALL SetFontTemplate(void *self, int32_t dialog, int32_t ctrl, int32_t font);
     static bool CC_STDCALL SetTooltipID(void *self, int32_t dialog, int32_t ctrl, int32_t text, int32_t text2);
     static bool CC_STDCALL SetImages(void *self, int32_t dialog, int32_t ctrl, int32_t image, int32_t image2);

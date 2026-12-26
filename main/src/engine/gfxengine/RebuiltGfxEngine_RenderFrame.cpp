@@ -22,6 +22,7 @@
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxTemporaryText.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
+#include "engine/gfxengine/misc/PerformanceDisplayOverlay.hpp"
 
 namespace engine::gfxengine {
 
@@ -197,6 +198,8 @@ bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged
 
     if (!GfxGuiSurfaceTable::Draw())
         GfxDevice::Current()->flag718 = 1;
+
+    ::engine::gfxengine::misc::PerformanceDisplayOverlay::Draw(); /* the rebuild's own: on top of the GUI */
 
     /* bug of the original kept: false when no blit replaced the initial status (bit 6 set, landscapeChanged 0, no full
      * or delta draw, no camera window; the minimap block is skipped with bit 6 set) */
