@@ -105,7 +105,8 @@ bool TriangleRenderer::Draw(const GfxCacheVertex *vertices, uint32_t count)
     glDisableClientState(GL_TEXTURE_COORD_ARRAY);
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_BLEND);
-    gl.bindFramebuffer(GlApi::kFramebuffer, 0);
+    /* the target stays bound: unbinding after every draw made the driver submit each sprite on its own, which took about
+     * half of the frame time of a large scene. GlPresenter binds the window again. */
     target->Drawn();
     return true;
 }

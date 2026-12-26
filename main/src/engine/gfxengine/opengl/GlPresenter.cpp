@@ -40,7 +40,9 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GlApi::kClampToEdge);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GlApi::kClampToEdge);
     }
-    /* the state a device may have left */
+    /* the state a device may have left: a renderer keeps its target bound */
+    if (GlApi::Get().bindFramebuffer != nullptr)
+        GlApi::Get().bindFramebuffer(GlApi::kFramebuffer, 0);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     glMatrixMode(GL_MODELVIEW);
