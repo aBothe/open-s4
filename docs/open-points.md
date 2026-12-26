@@ -3,7 +3,7 @@
 This is the one place for the status of the rewrite and for what is still open. It replaces `REWRITE.md`, the
 `docs/remaining-*.md` notes, `docs/ship-registry-map.md` and `docs/role-method-duplicates.md` (consolidated 2026-12-18).
 The facts about each rebuilt function (addresses, checks, quirks) are in the header comment of its source file; the
-folder map is in `README.md` ("Source files"); the bugs of the original are in `BUGS.md`. Dated test logs were dropped.
+folder map is in `development.md` ("Source files"); the bugs of the original are in `BUGS.md`. Dated test logs were dropped.
 
 Each open item says what is known, what is not, and what would settle it. "Unhooked" means that no `kHooks` entry has
 that address as its function entry (`main/src/dllmain.cpp`). Check with:

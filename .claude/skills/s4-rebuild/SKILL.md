@@ -8,7 +8,7 @@ allowed-tools: Agent
 
 Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
-Read `README.md` first ("Source files": the layout and where each file's details are; "Documentation": the other documents). The bugs found so far are in `BUGS.md`.
+Read `docs/development.md` first ("Source files": the layout and where each file's details are; "Documentation": the other documents). The bugs found so far are in `BUGS.md`.
 
 ## Agents
 Agents (the Agent tool) may always be used with this skill, without asking first. Tell an agent to report only (no edits,

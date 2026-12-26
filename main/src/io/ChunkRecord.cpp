@@ -12,7 +12,7 @@
  * checksum (0x404DA0, a CRC-16 of the packed bytes, with the table of the CRC-32 at 0xA34120).
  *
  * The encoder itself (0x5891C0 the state, 0x5891F0 the block, 0x589210 the release, and 0x59F410 under them) is
- * still original: the encoder is the packed format's compressor (README "Packed format") and is called through
+ * still original: the encoder is the packed format's compressor (docs/packed-format.md) and is called through
  * its original addresses here.
  */
 #include "s4.h"

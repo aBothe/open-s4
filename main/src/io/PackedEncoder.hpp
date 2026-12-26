@@ -1,5 +1,5 @@
 /* io/PackedEncoder.hpp - the packed format's encoder of the save files and the libraries (the compressor of
- * the chunk records, README "Packed format"): the state of the encoder (0x18 bytes, from 0x5891C0 / 0x59F300), its
+ * the chunk records, docs/packed-format.md): the state of the encoder (0x18 bytes, from 0x5891C0 / 0x59F300), its
  * code table (0x0C bytes, at +8), the window (64 KB ring, at +0), and the hash heads (at +0x14). The block
  * writer (0x59F410) keeps a bit writer on its stack (io::PackedBits, 0x1C bytes, the "ctx" of the original).
  *

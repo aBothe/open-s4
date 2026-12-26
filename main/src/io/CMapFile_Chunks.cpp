@@ -7,7 +7,7 @@
 
 /*
  * CMapFile_Chunks.cpp - the chunk writers of the save files, as members of CMapFile (io/CMapFile.hpp): the chunk
- * record (WriteChunk, the original 0x404AF0: compression and the file write, see README "Packed format"), the section
+ * record (WriteChunk, the original 0x404AF0: compression and the file write, see docs/packed-format.md), the section
  * header record (WriteHeader, 0x405020) and an object's chunk (WriteObjectChunk, 0x404F80). The free functions
  * S4R_CMapFile_WriteSection and S4R_CMapFile_WriteObject are the hook entry points: they call the members.
  */
