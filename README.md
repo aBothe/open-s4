@@ -71,6 +71,19 @@ Your savegames keep working: the original game can load saves written with S4Reb
 
 If something goes wrong, `S4Rebuild.log` next to the files says what happened. Please include it when you report a problem.
 
+## Cheats
+
+S4Rebuild adds cheat codes of its own to the ones of the game. To use them in a single-player game:
+
+1. Press Enter to open the chat, type `!incubation2` and press Enter. This is the original game's switch for cheats; it answers "Cheats activated!".
+2. Open the chat again and type the cheat.
+
+| Cheat | Effect |
+|---|---|
+| `!holymoly` | Gives you 100 mana. Type it again for 100 more. |
+
+These cheats do not work in multiplayer games.
+
 ## A rebuild in progress
 
 S4Rebuild is a rewrite of the game's program code in C++, one function at a time. Rewritten functions run in place of the old ones; everything else is still the original machine code. That is why the game can already be played while the work goes on, and why the fixes above became possible.
