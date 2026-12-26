@@ -1935,18 +1935,9 @@ static void CommitWindowRow(const CInputProcessor &self)
     uint32_t ecx = ((v >> 1) & 1u) | ((v & 1u) << 1);
     const uint32_t eax = (v & 0xFFFFFF00u) | (v & 0xFCu);
     ecx |= eax;
-    ecx += static_cast<uint32_t>(self.scanMinY);
+    ecx += static_cast<uint32_t>(self.scanWindow.top);
     CInputProcessor::ScanRowPending() = 0;
     CInputProcessor::ScanRow() = static_cast<int32_t>(ecx);
-}
-
-void CInputProcessor::SetScanWindow()
-{
-    const map::CellRectangle cells = BuildSiteMarkers::ScreenCells(BuildSiteMarkers::kScreenMargin);
-    scanMinX = cells.left;
-    scanMinY = cells.top;
-    scanMaxX = cells.right;
-    scanMaxY = cells.bottom - 1; /* the last row, the scan includes this row */
 }
 
 /* the icon map insert of the tile window (the map at 0x681CEC) */
@@ -1958,7 +1949,7 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
 /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is 0x0A (0x4A when 0x4262C0 of pos is nonzero): the
    local the original keeps in the stack slot next to the saved this (0x4AFEAA, 0x4AFEBE). With the flag: +0x20 = 0,
    the two GetClosestMapPoint of the gfx engine (1,1 and width-2, height-2), the four clamps to [4, [0x6829A8]-5], flag 0x794F00 = 1 and
-   the commit. Without the flag: returns true when +0x20 >= 4; else the commit when 0x794F00 is set. Then two passes over the rows
+   the commit (the rebuild takes the window from BuildSiteMarkers::ScreenCells, BUGS.md 265). Without the flag: returns true when +0x20 >= 4; else the commit when 0x794F00 is set. Then two passes over the rows
    (+0x24..+0x30) with the bit of the player in the tile flags at 0x832828: the tile is built by 0x427610 (boundary; thiscall on
    0x6E4F80; x, row, player, pos, 0) and each set cell gets a node. */
 bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag)
@@ -1966,7 +1957,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
     const BuildSpotIcon base = RecordKindIsSeven(pos) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
     if (flag != 0) {
         scanPass = 0;
-        SetScanWindow();
+        scanWindow = BuildSiteMarkers::ScreenCells(BuildSiteMarkers::kScreenMargin);
         ScanRowPending() = 1;
         CommitWindowRow(*this);
     } else {
@@ -1980,8 +1971,8 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
     const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
     int32_t pass = 0;
     do {
-        int32_t x = scanMinX;
-        while (x < scanMaxX) {
+        int32_t x = scanWindow.left;
+        while (x < scanWindow.right) {
             const int32_t row = ScanRow();
             const int32_t idx = ((row >> 4) << 6) + (x >> 4);
             if ((game::map::CTiling::BlockOwnerByte(2u * static_cast<uint32_t>(idx)) & mask) == 0) {
@@ -1999,7 +1990,7 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
         }
         const int32_t nextRow = ScanRow() + 4;
         ScanRow() = nextRow;
-        if (nextRow > scanMaxY) {
+        if (nextRow >= scanWindow.bottom) {
             scanPass += 1;
             pass = 0xA;
             ScanRowPending() = 1;
@@ -4685,7 +4676,6 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
         return true;
     }
     scanPass = 0x14;
-    SetScanWindow();
     BuildSiteMarkers::Instance().Start(player, pos);
     return false;
 }

@@ -12,6 +12,7 @@
 #ifndef S4R_CINPUTPROCESSOR_HPP
 #define S4R_CINPUTPROCESSOR_HPP
 
+#include "game/map/CellRectangle.hpp"
 #include "msvc6.h"
 #include "msvc6_vector.h"
 #include "engine/IEventEngine.hpp"
@@ -385,8 +386,6 @@ public:
     void ApplyBoxSelection();
     /* 0x4AAA80 (thiscall, no arguments; ret 0): the update pump (gate calls, 0x4AF680, then the event loop of the CStateGame sub-object). */
     void RunUpdatePump();
-    /* scanMinX..scanMaxY = the cells on screen, clamped to the map */
-    void SetScanWindow();
     /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false): the drag window of the player; see the .cpp. */
     bool ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag);
     /* 0x4AFB20 (ret 0xC): the finer step of the building site scan (see CInputProcessor_Slots.cpp) */
@@ -455,10 +454,7 @@ public:
     int32_t     lastGroup;         /* +0x18: the unit group (1 to 10) that SelectGroup selected last */
     uint32_t    replacedIcon;      /* +0x1C: the icon under the cursor that UpdateSiteCursor overwrote; written back when the cursor moves */
     int32_t     scanPass;          /* +0x20: the pass of the building site scan (ScanBuildingSites); 4 or more = done */
-    int32_t     scanMinX;          /* +0x24: the cells of the screen window the scan covers */
-    int32_t     scanMinY;          /* +0x28 */
-    int32_t     scanMaxX;          /* +0x2C */
-    int32_t     scanMaxY;          /* +0x30 */
+    map::CellRectangle scanWindow; /* +0x24..+0x30: the cells of the screen the refresh of the site scan covers */
     uint8_t     boxFinishPending;  /* +0x34: RunUpdatePump then runs 0x4AEA20 (the box selection, keeping the selection) */
     uint8_t     pad35[3];
     uint32_t    boxPlayer;         /* +0x38: the player of the box selection */
@@ -498,8 +494,7 @@ static_assert(offsetof(CInputProcessor, orderArgument) == 0x14, "orderArgument")
 static_assert(offsetof(CInputProcessor, lastGroup) == 0x18, "lastGroup");
 static_assert(offsetof(CInputProcessor, replacedIcon) == 0x1C, "replacedIcon");
 static_assert(offsetof(CInputProcessor, scanPass) == 0x20, "scanPass");
-static_assert(offsetof(CInputProcessor, scanMinX) == 0x24, "scanMinX");
-static_assert(offsetof(CInputProcessor, scanMaxY) == 0x30, "scanMaxY");
+static_assert(offsetof(CInputProcessor, scanWindow) == 0x24, "scanWindow");
 static_assert(offsetof(CInputProcessor, boxFinishPending) == 0x34, "boxFinishPending");
 static_assert(offsetof(CInputProcessor, boxPlayer) == 0x38, "boxPlayer");
 static_assert(offsetof(CInputProcessor, boxMinX) == 0x3C, "boxMinX");
