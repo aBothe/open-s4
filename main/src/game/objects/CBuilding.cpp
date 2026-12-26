@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/RttiTypes.hpp"
 #include "game/objects/CPile.hpp"
@@ -357,7 +358,7 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
         }
         FootprintWalk();
 
-        /* the tiling object's slot 4 with the removal state: the kind selects the constants */
+        /* the effect of the removal (the effects' slot 4): the size of the building selects the constants */
         uint32_t first  = 0x4Du;
         uint32_t second = 0x5Au;
         if (this->buildingKind != BuildingKind::Mushroomfarm) {
@@ -368,10 +369,8 @@ uint32_t CBuilding::RemoveFromMap(uint8_t value)
             first  = area < 0x5A ? 0x3Fu : 0x3Du;
             second = area < 0x5A ? 0x5Bu : 0x5Au;
         }
-        const uint8_t *tiling = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(
-            reinterpret_cast<uintptr_t>(game::simulation::CLogic::Current())) + 0x24u);
-        ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))VSlot41FBA0(tiling, 4))(
-            const_cast<uint8_t *>(tiling), first, second, x, static_cast<uint32_t>(y), 0u, 0u, 0u);
+        game::simulation::CLogic::Current()->effects->PlaceResourceEntry(static_cast<int32_t>(first), static_cast<int32_t>(second),
+                                                                         static_cast<int32_t>(x), y, 0, 0, 0);
     }
 
     /* the role's slot 25 with this object, then the map cell word (kinds other than 3) */
