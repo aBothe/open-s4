@@ -507,6 +507,8 @@ No test reached the new hooks of this round except the save list's destructor.
 
 ## GfxEngine: a black band with hardware rendering
 
+Seen with the Direct3D layer, before the OpenGL renderer replaced it; not checked since.
+
 With `ObjectHardware` and `LandscapeHardware` = 1, on `Map\User\2-building-test.map`, a screenshot a few seconds after
 the start sometimes shows a horizontal strip of landscape that was not drawn (buildings are drawn over it). Seen once in
 five runs with and once in five without `S4REBUILD_GFXWIPE`, so it does not come from the wiped code. Not compared with

@@ -18,11 +18,6 @@
  *   isPrimary           a8: the primary surface path (PRIMARYSURFACE)
  *   wantsBackBuffer     a10: with isPrimary, FLIP|COMPLEX and one back buffer (0x21 and 0x218)
  *   wantsFlipChain      a9 with a10 (offscreen path): video memory flip chain with BACKBUFFERCOUNT (caps 0x4018, flags 0x1027)
- * Rebuild difference: when useVideoMemory is 0 the rebuild asks for video memory first and, if CreateSurface fails,
- * creates the surface in system memory as the original does (kVideoFirst is false, so this is off).
- * Rebuild difference: the offscreen 2D surfaces of the sizes in IsKeyedSourceSize are created in system memory even when
- * the engine asks for video memory (the frame drops from about 350 ms to 80 ms of blit time). The sizes come from the
- * Romans 1 timing log of the ddraw shim; see README.md "Known issue: slow frames in a mission".
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
@@ -38,9 +33,6 @@
 namespace engine {
 
 using namespace gfxengine;
-
-/* the memory choice of the rebuild: video memory first for useVideoMemory == 0 */
-static const bool kVideoFirst = false; /* tested: video memory for the system-memory surfaces made the frame slower (about 970 ms against 415 ms) */
 
 /* the descriptor's caps are set; CreateSurface(this, ddsd, out, 0) through vtable slot 6 */
 static long CallCreateSurface(void *ddObj, void **out)
@@ -100,9 +92,7 @@ long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, u
             caps = kDdscapsOffscreenPlain;
         }
         /* the memory choice: 0 asks for system memory in the original */
-        if (useVideoMemory == 0 && kVideoFirst)
-            caps |= kDdscapsVideoMemory;
-        else if (useVideoMemory == 0)
+        if (useVideoMemory == 0)
             caps |= kDdscapsSystemMemory;
         else
             caps |= kDdscapsVideoMemory;
@@ -119,20 +109,8 @@ long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned width, u
         }
     }
 
-    /* rebuild difference: 2D offscreen surfaces (not 3D, not flip, not textures) go to system memory even when the engine
-     * asks for video memory. They are the sources of the color-keyed blits into the back buffer, which took about 350 ms per
-     * frame from video memory (Romans 1 timing log); from system memory the frame takes about 80 ms and the picture is correct.
-     * Textures keep their video memory: moving them too drew the landscape and objects black. */
-    if (!isPrimary && (desc.caps & kDdscapsOffscreenPlain) && !(desc.caps & kDdscaps3DDevice) && !(desc.caps & kDdscapsFlip))
-        desc.caps = (desc.caps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
     void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
-    long hr = CallCreateSurface(ddObj, out);
-    if (hr != 0 && kVideoFirst && useVideoMemory == 0 && (desc.caps & kDdscapsVideoMemory)) {
-        /* video memory failed: the original's system memory surface */
-        desc.caps = (desc.caps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
-        hr = CallCreateSurface(ddObj, out);
-    }
-    return hr;
+    return CallCreateSurface(ddObj, out);
 }
 
 /* installs the GfxEngine render path hooks (GfxEngineHooks.cpp) once GfxEngine.dll is loaded, before InitEngine runs */

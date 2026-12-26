@@ -43,7 +43,7 @@ Details are in [docs/known-issues.md](docs/known-issues.md).
 - **Slow menu** after a mission has been left (not fixed).
 - **Sawmill disappears** after a while (open, not reproduced).
 - **Save and load:** the "file could not be loaded: Gfx\9.p24" log line is not yet compared with the original.
-- Worked around or fixed: black bands with hardware landscape, slow frames in a mission, the random map crash.
+- Fixed: slow frames in a mission, the random map crash.
 
 ## Packed format
 The packed records of game.lib and gfx.lib and the save-file chunks use a custom compressor, not DEFLATE. Both the encoder (`io/PackedEncoder.cpp`) and the decoder (`io/PackedDecoder.cpp`) are rebuilt and checked byte for byte against the original on 177 and 292 cases. Details, addresses and the test switches: [docs/packed-format.md](docs/packed-format.md).
