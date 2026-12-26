@@ -2,7 +2,7 @@
  * GfxDevice_CreateRenderDevice.cpp - 0x18C0D140 (rebuilt): the render device creation of the GfxEngine (thiscall on the
  * device object, no stack arguments, bool in al). It is the "Interface 7" sibling of GfxDevice::InitCommon (0x18C0C5C0,
  * "Interface 3"): the same cursors, surfaces, clippers and cleanup order, but
- *   - the DirectDraw object comes from DirectDrawCreateEx (looked up in DDRAW.dll; IID_IDirectDraw7), not from the
+ *   - the DirectDraw object comes from DirectDrawCreateEx (DirectDrawBackend; IID_IDirectDraw7), not from the
  *     DirectDrawCreate thunk;
  *   - QueryInterface(IID_IDirectDraw7) fills the +0x34 slot, and the cooperative level, the display mode and the clippers
  *     are set on that object, not on the DirectDraw object at +0x04;
@@ -30,8 +30,6 @@ namespace engine::gfxengine {
 
 namespace {
 
-/* DirectDrawCreateEx (DDRAW.dll, stdcall): (lpGUID, lplpDD, iid, pUnkOuter) */
-typedef uint32_t(CC_STDCALL *DirectDrawCreateExFn)(const void *guid, void **dd, const void *iid, void *outer);
 /* IDirectDraw7 (stdcall): QueryInterface (slot 0), CreateClipper (slot 4), SetCooperativeLevel (20), SetDisplayMode (21) */
 typedef uint32_t(CC_STDCALL *QueryInterfaceFn)(void *self, const void *riid, void **ppv);
 typedef uint32_t(CC_STDCALL *DDCreateClipperFn)(void *self, uint32_t flags, void *clipper, void *outer);
@@ -98,20 +96,9 @@ bool GfxDevice::CreateRenderDevice()
         return false;
     }
 
-    /* the DirectDraw object: made once by DirectDrawCreateEx from DDRAW.dll, then shared through the global 0x18C40958 */
+    /* the DirectDraw object: made once by DirectDrawBackend::CreateEx, then shared through the global 0x18C40958 */
     if (DirectDrawGlobal() == NULL) {
-        HMODULE ddraw = engine::winapi::kernel32::GetModuleHandleA("DDRAW");
-        if (ddraw == NULL) {
-            GFX_TRACE("GFX ENGINE: Direct Draw is not accessible!");
-            return false;
-        }
-        DirectDrawCreateExFn createEx = (DirectDrawCreateExFn)(uintptr_t)engine::winapi::kernel32::GetProcAddress(ddraw, "DirectDrawCreateEx");
-        createEx = opengl::DirectDrawBackend::CreateEx(createEx);
-        if (createEx == NULL) {
-            GFX_TRACE("GFX ENGINE: DirectDrawCreateEx not found! Interface 7 or higher not available!");
-            return false;
-        }
-        uint32_t hr = createEx(NULL, reinterpret_cast<void **>(&this->dd), IID_IDirectDraw7Address(), NULL);
+        uint32_t hr = opengl::DirectDrawBackend::CreateEx(NULL, reinterpret_cast<void **>(&this->dd), IID_IDirectDraw7Address(), NULL);
         if (hr != 0) {
             ReportError(hr, "CreateDirectDrawObject");
             return false;

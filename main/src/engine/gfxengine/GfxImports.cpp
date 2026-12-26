@@ -18,9 +18,7 @@ template <class Function> bool Find(Function &function, const char *library, con
 
 bool GfxImports::Load()
 {
-    if (!Find(directDrawCreate, "ddraw.dll", "DirectDrawCreate"))
-        return false;
-    directDrawCreate = opengl::DirectDrawBackend::Create(directDrawCreate);
+    directDrawCreate = &opengl::DirectDrawBackend::Create;
     return Find(trace, "BB_Support.dll", "?BBSupportTracePrintF@@YAXIPBDZZ")
         && Find(operatorNew, "msvcrt.dll", "??2@YAPAXI@Z")
         && Find(free, "msvcrt.dll", "free")

@@ -2,8 +2,7 @@
  * HardwareProbe.cpp - GfxEngine.dll 0x18C01000 (the probe of IsHardwareRenderingAvailable). The probe creates an
  * IDirectDraw7 object, a primary and a test surface, checks the caps and releases what it made. The error codes, the
  * trace texts and the order of the calls are the original's; its checks of the Direct3D device and of the texture
- * formats are gone with Direct3D. The system's DirectDraw gets "not available": the hardware renderer
- * (opengl::TriangleRenderer) needs the rebuild's surfaces. COM calls are stdcall with the object pushed.
+ * formats are gone with Direct3D, those of loading ddraw.dll with the system's DirectDraw. COM calls are stdcall with the object pushed.
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -119,25 +118,7 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
         GFX_TRACE("GFX ENGINE: DirectDraw already loaded");
         return kCreateFailed;
     }
-    /* the hardware renderer draws on surfaces of the rebuild's DirectDraw only */
-    if (!opengl::DirectDrawBackend::Enabled()) {
-        GFX_TRACE("GFX ENGINE: No hardware rendering with the system's DirectDraw!");
-        return kQueryDirect3D;
-    }
-    HMODULE ddraw = engine::winapi::kernel32::GetModuleHandleA("DDRAW");
-    if (ddraw == nullptr) {
-        GFX_TRACE("GFX ENGINE: Direct Draw is not accessible!");
-        return kNoDirectDraw;
-    }
-    typedef uint32_t(CC_STDCALL *CreateExFn)(const void *guid, void **dd, const void *iid, void *outer);
-    CreateExFn createEx = reinterpret_cast<CreateExFn>(
-        engine::winapi::kernel32::GetProcAddress(ddraw, "DirectDrawCreateEx"));
-    createEx = opengl::DirectDrawBackend::CreateEx(createEx);
-    if (createEx == nullptr) {
-        GFX_TRACE("GFX ENGINE: DirectDrawCreateEx not found! Interface 7 or higher not available!");
-        return kNoCreateEx;
-    }
-    uint32_t hr = createEx(nullptr, reinterpret_cast<void **>(&dev->dd), IidDirectDraw7(), nullptr);
+    uint32_t hr = opengl::DirectDrawBackend::CreateEx(nullptr, reinterpret_cast<void **>(&dev->dd), IidDirectDraw7(), nullptr);
     if (hr != 0) {
         ReportError(hr, "CreateDirectDrawObject");
         return kCreateFailed;
