@@ -32,16 +32,23 @@ void BuildSiteMarkers::ScreenCells(int32_t margin, int32_t &left, int32_t &top, 
     engine::gfxengine::RebuiltGfxEngine *const engine = engine::gfxengine::RebuiltGfxEngine::From(gfx);
     const int32_t width = gfx->GetOutputWidth();
     const int32_t height = gfx->GetOutputHeight();
+    bool first = true;
+    left = top = right = bottom = 0;
     for (int32_t i = 0; i <= kSteps; ++i) {
         const int32_t screenX = 1 + (width - 3) * i / kSteps;
         for (int32_t edge = 0; edge < 2; ++edge) {
             int x = 0, y = 0;
-            engine->GetClosestMapPointOutsideMap(screenX, edge == 0 ? 1 : height - 2, x, y);
-            const bool first = i == 0 && edge == 0;
+            const int hit = engine->GetClosestMapPointOutsideMap(screenX, edge == 0 ? 1 : height - 2, x, y);
+            /* Near the map's edge the engine's walk over the terrain can leave the map; it then gives cell 0, 0, and the
+               box would reach across the whole map. The other points and the margin cover that part */
+            if (hit < 0 && x == 0 && y == 0) {
+                continue;
+            }
             left = first || x < left ? x : left;
             top = first || y < top ? y : top;
             right = first || x > right ? x : right;
             bottom = first || y > bottom ? y : bottom;
+            first = false;
         }
     }
     const int32_t limit = static_cast<int32_t>(map::Landscape::Get().Size()) - 5;
