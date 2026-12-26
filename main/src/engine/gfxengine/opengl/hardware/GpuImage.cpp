@@ -2,6 +2,10 @@
 #include "engine/gfxengine/opengl/hardware/GpuImage.hpp"
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+
+/* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
+void S4R_Log(const char *fmt, ...);
+
 namespace engine::gfxengine::opengl {
 
 namespace {
@@ -19,7 +23,19 @@ Layout LayoutOf(const SurfacePixels &pixels)
         return {GL_RGB5_A1, GlApi::kBgra, GlApi::kUnsignedShort1555Rev};
     if (pixels.greenMask == 0x3E0)
         return {GL_RGB5, GlApi::kBgra, GlApi::kUnsignedShort1555Rev};
-    return {GlApi::kRgb565, GL_RGB, GlApi::kUnsignedShort565};
+    /* GL_RGB565 as an internal format needs OpenGL 4.1; 8 bits a channel hold every 565 value exactly */
+    return {GlApi::kRgb8, GL_RGB, GlApi::kUnsignedShort565};
+}
+
+/* one line in the log for the first thing the driver rejects: the picture stays white or black then */
+void ReportOnce(const char *what, unsigned code, GLint internal, const SurfacePixels &pixels)
+{
+    static bool reported = false;
+    if (reported)
+        return;
+    reported = true;
+    S4R_Log("OpenGL: %s 0x%04X (internal format 0x%04X, %u x %u)", what, code, static_cast<unsigned>(internal),
+            pixels.width, pixels.height);
 }
 
 } /* namespace */
@@ -52,10 +68,14 @@ unsigned GpuImage::Texture(const SurfacePixels &pixels)
         const Layout layout = LayoutOf(pixels);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
         glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(pixels.pitch / 2));
-        if (fresh)
+        if (fresh) {
+            glGetError(); /* drop what is left of earlier calls */
             glTexImage2D(GL_TEXTURE_2D, 0, layout.internal, pixels.width, pixels.height, 0, layout.format,
                          layout.type, pixels.bits);
-        else
+            const GLenum error = glGetError();
+            if (error != GL_NO_ERROR)
+                ReportOnce("texture rejected, error", error, layout.internal, pixels);
+        } else
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pixels.width, pixels.height, layout.format, layout.type,
                             pixels.bits);
         cpuNewer = false;
@@ -88,6 +108,14 @@ bool GpuImage::BindTarget(const SurfacePixels &pixels)
         gl.genFramebuffers(1, &framebuffer);
         gl.bindFramebuffer(GlApi::kFramebuffer, framebuffer);
         gl.framebufferTexture2D(GlApi::kFramebuffer, GlApi::kColorAttachment0, GL_TEXTURE_2D, texture, 0);
+        const GLenum status = gl.checkFramebufferStatus(GlApi::kFramebuffer);
+        if (status != GlApi::kFramebufferComplete) {
+            ReportOnce("framebuffer incomplete, status", status, LayoutOf(pixels).internal, pixels);
+            gl.bindFramebuffer(GlApi::kFramebuffer, 0);
+            gl.deleteFramebuffers(1, &framebuffer);
+            framebuffer = 0;
+            return false;
+        }
     } else {
         gl.bindFramebuffer(GlApi::kFramebuffer, framebuffer);
     }

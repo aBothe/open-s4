@@ -16,10 +16,11 @@ struct GlApi {
     static constexpr GLenum kUnsignedShort565 = 0x8363;
     static constexpr GLenum kUnsignedShort1555Rev = 0x8366;
     static constexpr GLenum kUnsignedShort4444Rev = 0x8365;
-    static constexpr GLint kRgb565 = 0x8D62;
+    static constexpr GLint kRgb8 = 0x8051;
     static constexpr GLint kClampToEdge = 0x812F;
     static constexpr GLenum kFramebuffer = 0x8D40;
     static constexpr GLenum kColorAttachment0 = 0x8CE0;
+    static constexpr GLenum kFramebufferComplete = 0x8CD5;
     static constexpr GLenum kReadFramebuffer = 0x8CA8;
     static constexpr GLenum kDrawFramebuffer = 0x8CA9;
     static constexpr GLenum kColorSum = 0x8458;
@@ -35,6 +36,7 @@ struct GlApi {
     void(APIENTRY *genFramebuffers)(GLsizei, GLuint *);
     void(APIENTRY *deleteFramebuffers)(GLsizei, const GLuint *);
     void(APIENTRY *bindFramebuffer)(GLenum, GLuint);
+    GLenum(APIENTRY *checkFramebufferStatus)(GLenum);
     void(APIENTRY *framebufferTexture2D)(GLenum, GLenum, GLenum, GLuint, GLint);
     void(APIENTRY *blitFramebuffer)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
     void(APIENTRY *secondaryColorPointer)(GLint, GLenum, GLsizei, const void *);

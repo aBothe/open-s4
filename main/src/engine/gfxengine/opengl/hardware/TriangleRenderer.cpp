@@ -9,6 +9,35 @@
 
 namespace engine::gfxengine::opengl {
 
+namespace {
+
+/* a vertex colour 0xAARRGGBB as OpenGL takes it: red in the lowest byte */
+uint32_t RedFirst(uint32_t colour)
+{
+    return (colour & 0xFF00FF00u) | (colour >> 16 & 0xFFu) | (colour & 0xFFu) << 16;
+}
+
+/* the diffuse and specular colours of `count` vertices, in turn, red first. GL_BGRA as the size of a colour array, which
+ * would read the vertices as they are, needs OpenGL 3.2: an older driver rejects the call, leaves the pointer NULL and
+ * crashes in the draw. */
+const uint32_t *RedFirstColours(const GfxCacheVertex *vertices, uint32_t count)
+{
+    static uint32_t *colours = nullptr;
+    static uint32_t capacity = 0;
+    if (count > capacity) {
+        delete[] colours;
+        capacity = count;
+        colours = new uint32_t[capacity * 2];
+    }
+    for (uint32_t i = 0; i < count; ++i) {
+        colours[i * 2] = RedFirst(vertices[i].diffuse);
+        colours[i * 2 + 1] = RedFirst(vertices[i].specular);
+    }
+    return colours;
+}
+
+} /* namespace */
+
 TriangleRenderer::TriangleRenderer(void *renderTarget)
     : target(static_cast<SoftSurface *>(static_cast<IDirectDrawSurface7 *>(renderTarget)))
 {
@@ -127,12 +156,13 @@ bool TriangleRenderer::DrawNow(const GfxCacheVertex *vertices, uint32_t count)
     glEnableClientState(GL_VERTEX_ARRAY);
     glVertexPointer(2, GL_FLOAT, sizeof(GfxCacheVertex), &vertices->x);
     glEnableClientState(GL_COLOR_ARRAY);
-    glColorPointer(GlApi::kBgra, GL_UNSIGNED_BYTE, sizeof(GfxCacheVertex), &vertices->diffuse);
+    const uint32_t *colours = RedFirstColours(vertices, count);
+    glColorPointer(4, GL_UNSIGNED_BYTE, 2 * sizeof(uint32_t), colours);
     const bool addSpecular = specular && gl.secondaryColorPointer != nullptr;
     if (addSpecular) {
         glEnable(GlApi::kColorSum);
         glEnableClientState(GlApi::kSecondaryColorArray);
-        gl.secondaryColorPointer(GlApi::kBgra, GL_UNSIGNED_BYTE, sizeof(GfxCacheVertex), &vertices->specular);
+        gl.secondaryColorPointer(3, GL_UNSIGNED_BYTE, 2 * sizeof(uint32_t), colours + 1);
     }
 
     glDrawArrays(GL_TRIANGLES, 0, count);

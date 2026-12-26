@@ -23,6 +23,7 @@ const GlApi &GlApi::Get()
         Load(api.genFramebuffers, "glGenFramebuffers");
         Load(api.deleteFramebuffers, "glDeleteFramebuffers");
         Load(api.bindFramebuffer, "glBindFramebuffer");
+        Load(api.checkFramebufferStatus, "glCheckFramebufferStatus");
         Load(api.framebufferTexture2D, "glFramebufferTexture2D");
         Load(api.blitFramebuffer, "glBlitFramebuffer");
         Load(api.secondaryColorPointer, "glSecondaryColorPointer");
