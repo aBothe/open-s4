@@ -196,7 +196,8 @@ bool CC_CDECL S4R_GameRun_Exit();  /* CGameRun.cpp */
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/map/CFogging.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
+#include "game/cheats/ChatCheats.hpp"
 #include "game/simulation/CLogic.hpp"
 #include "game/map/CMapHeader.hpp"
 #include "game/buildings/CBuildingLists.hpp"
@@ -1476,7 +1477,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},
     {0x004C6CE0, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CStateGame_ApplyOptions, "CStateGame::ApplyOptions"},
     {0x004C7230, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_ApplySoundOptions, "CStateGame::ApplySoundOptions"},
-    {0x004C70D0, {0x6A, 0xFF, 0x68, 0xFB, 0x77}, (void *)S4R_CStateGame_CheatCommand, "CStateGame::CheatCommand"},
+    {0x004C70D0, {0x6A, 0xFF, 0x68, 0xFB, 0x77}, (void *)S4R_ChatCheats_Command, "CStateGame::CheatCommand"},
     {0x0051AD90, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CFogging_Reset, "map::CFogging::Reset"},
     {0x0051AD30, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CFogging_AttachGrid, "map::CFogging::AttachGrid"},
     {0x0051AB30, {0x55, 0x8B, 0xEC, 0x83, 0xEC}, (void *)S4R_CFogging_RefreshRows, "map::CFogging::RefreshRows", true},
@@ -6057,7 +6058,7 @@ static const hooks::Hook kHooks[] = {
     {0x0043A9D0, {0x33, 0xC0, 0x53, 0x33, 0xD2}, (void *)S4R_CStorageBuildingRole_CountKeysSet, "game::roles::buildings::CStorageBuildingRole::CountKeysSet (0x43A9D0; thiscall; ret 0)"},
     {0x0043A9F0, {0x55, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CStorageBuildingRole_CountPilesNotStateZero, "game::roles::buildings::CStorageBuildingRole::CountPilesNotStateZero (0x43A9F0; thiscall; ret 0)"},
     {0x0043ABE0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_CStorageBuildingRole_NextKeySet, "game::roles::buildings::CStorageBuildingRole::NextKeySet (0x43ABE0; thiscall; ret 4)"},
-    {0x0044E3C0, {0xB9, 0x08, 0xC4, 0x72, 0x00}, (void *)S4R_CHJBMgr_StaticInit, "game::CHJBMgr static initializer (0x44E3C0; cdecl; ret 0)"},
+    {0x0044E3C0, {0xB9, 0x08, 0xC4, 0x72, 0x00}, (void *)S4R_CHJBMgr_StaticInit, "game::cheats::CHJBMgr static initializer (0x44E3C0; cdecl; ret 0)"},
     {0x0048B470, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalToolsmith, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalToolsmith (0x48B470; cdecl; ret; static initializer wrapper with atexit)"},
     {0x0048B4E0, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalIronmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalIronmelt (0x48B4E0; cdecl; ret; static initializer wrapper with atexit)"},
     {0x0048B550, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CSupplyPriorityVar_RegisterCoalGoldmelt, "game::ecosector::supply::CSupplyPriorityVar::RegisterCoalGoldmelt (0x48B550; cdecl; ret; static initializer wrapper with atexit)"},

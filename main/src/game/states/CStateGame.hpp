@@ -6,8 +6,6 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/SGameOptions.hpp"
 
-/* The chat cheats are on: a byte of CStateGame at +0xDA, toggled by the chat line "!incubation2" (CStateGame_Input.cpp). */
-#define CSTATEGAME_CHEATS_ACTIVE_OFFSET 0xDA
 /* The game result event (0x37): wParam = the winning team. It is the event that ends a game with a win: a victory
    condition sends it, and so does the chat cheat "!win". Per the project notes it is used for nothing else; the
    rebuilt code only reads it in CStateGame::HandleEvent (not checked against every sender in the original). */
@@ -97,6 +95,7 @@ public:
     int      &Field70() { return *(int *)((char *)this + 0x70); }
     uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
     uint8_t  &FrameDrawn() { return *((uint8_t *)this + 0x85); } /* set by DrawGame */
+    uint8_t  &CheatsActive() { return *((uint8_t *)this + 0xDA); } /* toggled by the chat line "!incubation2" (game/cheats) */
     uint8_t  &Started() { return *((uint8_t *)this + 0xD9); }  /* the first frame has run */
     unsigned &Tick0xDC() { return *(unsigned *)((char *)this + 0xDC); }
     uint8_t  &SendFA8() { return *((uint8_t *)this + 0xE0); }
@@ -131,7 +130,6 @@ public:
     void    FillOptions();                  /* 0x4c66f0: the options panels' values from the settings */
     void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
-    void    CheatCommand(msvc6::MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
     bool    ClockRunning();                 /* 0x4c73d0: not while the right button scrolls (RightDragScrolling) nor with NoTicks */
     bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
@@ -178,7 +176,6 @@ bool CC_THISCALL S4R_CStateGame_ClockRunning(::game::states::game::CStateGame *s
 void CC_THISCALL S4R_CStateGame_FillOptions(::game::states::game::CStateGame *self);
 void CC_THISCALL S4R_CStateGame_ApplyOptions(::game::states::game::CStateGame *self);
 void CC_THISCALL S4R_CStateGame_ApplySoundOptions(::game::states::game::CStateGame *self);
-void CC_THISCALL S4R_CStateGame_CheatCommand(::game::states::game::CStateGame *self, msvc6::MsvcString text);
 void CC_THISCALL S4R_CStateGame_SendOrder(::game::states::game::CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 void *CC_THISCALL S4R_CStateGame_DeletingDestructor(::game::states::game::CStateGame *self, uint8_t flags); /* 0x4c5230 (slot 0, ret 4) */

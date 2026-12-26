@@ -2,7 +2,7 @@
  * @file CStateGame_Options.cpp
  * @brief CStateGame: the in-game options (`SGameOptions` at +0xE4, `SPlayerOption`)
  * @details
- *   FillOptions (0x4C66F0), ApplyOptions (0x4C6CE0), ApplySoundOptions (0x4C7230), CheatCommand (0x4C70D0, "!win").
+ *   FillOptions (0x4C66F0), ApplyOptions (0x4C6CE0), ApplySoundOptions (0x4C7230).
  *   The GUI controller's Refresh is CGuiEventHandler::Redraw (0x561430). Run at every game start: seed traces identical, and the end
  *   statistic screen works after them. The options panels themselves were not opened.
  */
@@ -237,19 +237,6 @@ void CStateGame::ApplySoundOptions()
     found.Free();
 }
 
-/* 0x4C70D0 (ret 0x10): the chat line "!win" (typed with a leading '!', see CStateGame_Input.cpp) sends event 0x37
-   with the local player's team */
-void CStateGame::CheatCommand(MsvcString text)
-{
-    bool win = MSVCP60_EqCStr(&text, "!win");
-    if (win) {
-        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)::game::CPlayerManager::Team(::game::CPlayerManager::LocalPlayer()), 0);
-        engine::IEventEngine::Current()->SendAMessage(ev);
-    }
-    text.Free();
-}
-
 void CC_THISCALL S4R_CStateGame_FillOptions(CStateGame *self) { self->FillOptions(); }
 void CC_THISCALL S4R_CStateGame_ApplyOptions(CStateGame *self) { self->ApplyOptions(); }
 void CC_THISCALL S4R_CStateGame_ApplySoundOptions(CStateGame *self) { self->ApplySoundOptions(); }
-void CC_THISCALL S4R_CStateGame_CheatCommand(CStateGame *self, MsvcString text) { self->CheatCommand(text); }

@@ -37,7 +37,7 @@
 #include "game/CPlayerManager.hpp"
 #include "CInputProcessor.hpp"
 #include "game/roles/piles/PileConstants.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
 #include "game/statistics/CStatistic.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
@@ -182,7 +182,7 @@ uint32_t CSettlers::ReleasePairedSettler(uint32_t buildingId, int32_t settlerCla
 void CSettlers::ClearGrids()
 {
     __builtin_memset(grids, 0, sizeof(grids));
-    game::CHJBMgr::Current()->Reset();
+    game::cheats::CHJBMgr::Current()->Reset();
 }
 
 /* 0x455570 (thiscall, one stack argument: the object id; ret 4): see CSettlers.hpp. The object's +0x64 is read as a role for every
@@ -220,8 +220,8 @@ void CSettlers::ReleaseById(unsigned id)
         UncountSettler(player, type);
     }
     --settlerCount;
-    if (game::CHJBMgr::ResetFlag() == static_cast<int32_t>(id))
-        game::CHJBMgr::ResetFlag() = 0;
+    if (game::cheats::CHJBMgr::ResetFlag() == static_cast<int32_t>(id))
+        game::cheats::CHJBMgr::ResetFlag() = 0;
 }
 
 namespace {

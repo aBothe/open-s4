@@ -30,7 +30,7 @@
 #include "game/simulation/CLogic.hpp"
 #include "msvc6_stream.h"
 #include "game/CGameType.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
 #include "game/states/CStateGame.hpp"
 
 /* the logic's sender (CLogic +0x24) gets its slot 4 with (code, 0, x, y, 0, 0, 0); returns eax. The sender is read from the
@@ -86,9 +86,9 @@ void CHJBRole::Slot3(game::simulation::ObjectBase *settler)
     reinterpret_cast<game::roles::settlers::CShamanRole *>(this)->SetGoalEntry(settler); /* 0x45B710 */
     if (settler->HasFlag(game::simulation::ObjectFlags::OutOfAction))
         return;
-    game::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
+    game::cheats::CHJBMgr::ActivePlayer() = static_cast<int>(settler->Player());
     GAME_VAR(uint32_t, 0x00629BC8) = static_cast<uint32_t>(settler->id);
-    game::CHJBMgr::Current()->Enabled();   /* vtable slot 0 (CHJBMgr has no subclass); the bool is not read */
+    game::cheats::CHJBMgr::Current()->Enabled();   /* vtable slot 0 (CHJBMgr has no subclass); the bool is not read */
 }
 
 /* 0x44E6D0 (thiscall, one argument: the settler; ret 4; virtual slot 7; returns eax). Steps, as the original:

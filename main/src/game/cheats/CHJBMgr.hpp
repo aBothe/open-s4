@@ -1,4 +1,4 @@
-/* game/CHJBMgr.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/cheats/CHJBMgr.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CHJBMGR_HPP
 #define S4R_CHJBMGR_HPP
 
@@ -12,12 +12,12 @@
    (the player in 0x72C41C). Which players may use cheats at all is decided by Validate: the game's data
    file HJB2001.dat must be present and have the right checksum. Slots 0..6 of its vtable are the functions
    below, in this order. */
-namespace game {
+namespace game::cheats {
 class CHJBMgr {
 public:
     static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCC); } /* the pointer at 0x629BCC (g_pCheats) */
     static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408); } /* the object at 0x72C408 */
-    /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (CStateGame_Input.cpp) */
+    /* the cheat code table's "enabled" override (0x629BC0): 1 / -1 after Validate, 0 off; -1 asks the table (ChatCheats.cpp) */
     static int &CheatsAllowed() { return GAME_VAR(int, 0x00629BC0); }
     /* the cached answer of Enabled() (0x629BC4): -1 not yet asked, else 0 / 1 */
     static int &EnabledCache() { return GAME_VAR(int, 0x00629BC4); }
@@ -62,16 +62,16 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CHJBMgr_Enabled(game::CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_IsCommand(game::CHJBMgr *self, const char *text);
-bool CC_THISCALL S4R_CHJBMgr_IsSecretName(game::CHJBMgr *self, const msvc6::MsvcWString *name);
-void CC_THISCALL S4R_CHJBMgr_Ask(game::CHJBMgr *self, int player);
-void CC_THISCALL S4R_CHJBMgr_Answer(game::CHJBMgr *self, int player, int yes);
-void CC_THISCALL S4R_CHJBMgr_Reset(game::CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_Validate(game::CHJBMgr *self);
-void CC_THISCALL S4R_CHJBMgr_Activate(game::CHJBMgr *self, int player);
-bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::CHJBMgr *self);
-game::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::CHJBMgr *self);
-game::CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit(); /* 0x44E3C0: the constructor on the object at 0x72C408, entered by a jump */
+bool CC_THISCALL S4R_CHJBMgr_Enabled(game::cheats::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_IsCommand(game::cheats::CHJBMgr *self, const char *text);
+bool CC_THISCALL S4R_CHJBMgr_IsSecretName(game::cheats::CHJBMgr *self, const msvc6::MsvcWString *name);
+void CC_THISCALL S4R_CHJBMgr_Ask(game::cheats::CHJBMgr *self, int player);
+void CC_THISCALL S4R_CHJBMgr_Answer(game::cheats::CHJBMgr *self, int player, int yes);
+void CC_THISCALL S4R_CHJBMgr_Reset(game::cheats::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_Validate(game::cheats::CHJBMgr *self);
+void CC_THISCALL S4R_CHJBMgr_Activate(game::cheats::CHJBMgr *self, int player);
+bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::cheats::CHJBMgr *self);
+game::cheats::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::cheats::CHJBMgr *self);
+game::cheats::CHJBMgr *CC_CDECL S4R_CHJBMgr_StaticInit(); /* 0x44E3C0: the constructor on the object at 0x72C408, entered by a jump */
 
 #endif

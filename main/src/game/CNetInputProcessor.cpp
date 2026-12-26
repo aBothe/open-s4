@@ -25,7 +25,7 @@
 #include "game/objects/CCatapult.hpp"
 #include "game/RaceKind.hpp"
 #include "CInputProcessor.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/simulation/CLogic.hpp"
@@ -455,13 +455,13 @@ void CNetInputProcessor::Process(engine::CEvn_Logic *event)
         break;
     }
     case 0x13BB: { /* slot 33: the cheat object's slot 3 with the sender */
-        void *mgr = static_cast<void *>(game::CHJBMgr::Current());
-        static_cast<game::CHJBMgr *>(mgr)->CallAsk(sender);
+        void *mgr = static_cast<void *>(game::cheats::CHJBMgr::Current());
+        static_cast<game::cheats::CHJBMgr *>(mgr)->CallAsk(sender);
         break;
     }
     case 0x13BC: { /* slot 34: the cheat object's slot 4 with the sender and wParam */
-        void *mgr = static_cast<void *>(game::CHJBMgr::Current());
-        static_cast<game::CHJBMgr *>(mgr)->CallAnswer(sender, wParam);
+        void *mgr = static_cast<void *>(game::cheats::CHJBMgr::Current());
+        static_cast<game::cheats::CHJBMgr *>(mgr)->CallAnswer(sender, wParam);
         break;
     }
     default:

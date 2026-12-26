@@ -16,11 +16,11 @@
 #include "game/CTextMsgHandler.hpp"
 using io::CFile;
 using msvc6::CatchAllFrame;
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerManager.hpp"
 #include "game/net/CNetGame.hpp"
-using game::CHJBMgr;
+using game::cheats::CHJBMgr;
 
 
 static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");

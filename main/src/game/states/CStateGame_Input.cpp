@@ -26,7 +26,7 @@
 #include "game/net/CGameHost.hpp"
 #include "game/CGameType.hpp"
 #include "game/CGameClock.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/ChatCheats.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/buildings/CBuildingLists.hpp"
 #include "game/states/PanelSetting.hpp"
@@ -63,7 +63,7 @@ using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using ::game::net::CGameHost;
 using ::game::CGameType;
-using ::game::CHJBMgr;
+using ::game::cheats::ChatCheats;
 using ::game::net::CNetGame;
 using ::game::buildings::CBuildingLists;
 using ::game::states::game::CStateGame;
@@ -631,7 +631,6 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
     PanelMessage(me, engine::EvnEventType::kPanelOpen, 0x148);
 }
 
-/* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
 /* takes the std::string by value and destroys it */
 static void SendChat(const MsvcString *text)
 {
@@ -645,10 +644,9 @@ static void SendChat(const MsvcString *text)
     CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::CPlayerManager::LocalPlayer() - 1) | CStateGame::ChatMask()));
 }
 
-/* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
+/* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats (game/cheats) */
 static void OnChatText(CStateGame *self, const CEvn_Event *ev)
 {
-    char             *me  = (char *)self;
     const MsvcString *str = (const MsvcString *)(uintptr_t)ev->wParam;
     if (!str || str->len == 0) {
         /* bug of the original kept: an empty line is sent as chat, and a NULL string crashes here */
@@ -656,47 +654,8 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         return;
     }
     const char *text = str->CStr();
-    if (!text || text[0] != '!') {
+    if (!text || text[0] != '!' || !ChatCheats::HandleLine(*self, *str))
         SendChat(str);
-        return;
-    }
-    if (::game::CHJBMgr::Current()->IsCommand(text)) {
-        /* a cheat code of the table */
-        bool allowed = ::game::CHJBMgr::CheatsAllowed() >= 0 ? ::game::CHJBMgr::CheatsAllowed() > 0
-                                            : ::game::CHJBMgr::Current()->Validate();
-        if (allowed &&
-            ::game::CHJBMgr::Current()->IsSecretName(&::game::CGameSettings::Current()->m_playerName[::game::CPlayerManager::LocalPlayer() - 1]) &&
-            !((CGameType *)(me + 0x20))->Flag67()) {
-            self->SendOrder(0x1E8, 0, 0, ::game::CPlayerManager::LocalPlayer(), 0, 0);
-            return;
-        }
-        SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
-        CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
-        return;
-    }
-    if (SG_BYTE(0x84)) {
-        SendChat(str);
-        return;
-    }
-    if (strcmp(text, "!incubation2") == 0) {
-        if (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET)) {
-            SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
-            CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
-        } else {
-            SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 1;
-            CTextMsgHandler::ShowText((const char *)0x00652378 /* "Cheats activated!" */, 9, 0, 0, 0);
-        }
-        return;
-    }
-    if (!SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET))
-        return;
-    MsvcString copy;
-    copy.allocator = str->allocator;
-    copy.ptr = NULL;
-    copy.len = 0;
-    copy.res = 0;
-    MSVCP60_AssignStr(&copy, str, 0, MSVCP60_npos);
-    self->CheatCommand(copy);
 }
 
 /* 0x25: leave the chat: the event itself goes to all other players as 0xfa4 */
@@ -808,7 +767,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         return TabOrUnhandled(ev);
     case VK_DELETE:
         /* with cheats on: ctrl+Delete ends the game */
-        if (!SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET))
+        if (!self->CheatsActive())
             return TabOrUnhandled(ev);
         if (ev->lParam & 8)
             S4R_SendCommand(0x17);
@@ -820,7 +779,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD5:
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
-        if (::game::CGameSettings::Current() && ::game::CGameSettings::Current()->m_gameMode != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
+        if (::game::CGameSettings::Current() && ::game::CGameSettings::Current()->m_gameMode != 2 && (self->CheatsActive() || key <= VK_NUMPAD3))
             ::game::states::game::CStateGame::GameSpeed() = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:

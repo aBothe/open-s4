@@ -33,7 +33,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
-#include "game/CHJBMgr.hpp"
+#include "game/cheats/CHJBMgr.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "game/simulation/CPileManager.hpp"
@@ -858,7 +858,7 @@ uintptr_t *CSettler::FillDrawRecord()
     }
 
     /* 0x4542F3: the object of the settler's id (+0x08) and the flag of the global 0x629BC4 gives the race 5 */
-    if (static_cast<uint32_t>(id) == static_cast<uint32_t>(game::CHJBMgr::ResetFlag()) && game::CHJBMgr::EnabledCache() > 0)
+    if (static_cast<uint32_t>(id) == static_cast<uint32_t>(game::cheats::CHJBMgr::ResetFlag()) && game::cheats::CHJBMgr::EnabledCache() > 0)
         race = 5;
 
     uintptr_t *out = reinterpret_cast<uintptr_t *>(0x00732C98u);
@@ -999,9 +999,9 @@ void CSettler::ChangeType(unsigned newType, uint8_t sendGoal, uint8_t addToSecto
     reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
 
     void *newRole;
-    if (game::CHJBMgr::ActivePlayer() != 0 && game::CHJBMgr::ActivePlayer() == static_cast<int>(Player())
-        && game::CHJBMgr::ResetFlag() == 0 && newType == 0x2C) {
-        game::CHJBMgr::ResetFlag() = id;
+    if (game::cheats::CHJBMgr::ActivePlayer() != 0 && game::cheats::CHJBMgr::ActivePlayer() == static_cast<int>(Player())
+        && game::cheats::CHJBMgr::ResetFlag() == 0 && newType == 0x2C) {
+        game::cheats::CHJBMgr::ResetFlag() = id;
         CHJBRole *const block = util::NewBytes<CHJBRole>(0x80);
         msvc6::UnwindGuard freeBlock([block] { util::Free(block); });
         newRole = block != nullptr ? block->Construct() : nullptr;

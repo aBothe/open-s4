@@ -111,7 +111,7 @@ CStateGame *CStateGame::Construct(int)
     RenderHistory() = 0;
     FieldD8() = 0;
     EndRequested() = 0;
-    *(reinterpret_cast<uint8_t *>(this) + CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
+    CheatsActive() = 0;
     GuiInputEnabled() = 1;
 
     CStateGame::Current()->Clock24() = ::game::net::CNetGame::Current()->host->Tick();

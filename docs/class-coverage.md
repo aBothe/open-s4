@@ -148,7 +148,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | covered (declared, hooked) | CGuiEventHandler.hpp | 33 |
 | CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 11 |
-| CHJBMgr | 5C7580 | covered (declared, hooked) | game/CHJBMgr.hpp | 9 |
+| CHJBMgr | 5C7580 | covered (declared, hooked) | game/cheats/CHJBMgr.hpp | 9 |
 | CHJBRole | 5C7674 | covered (declared, hooked) | game/roles/CHJBRole.hpp | 11 |
 | CHouseWorkerRole | 5C7890 | covered (declared, hooked) | game/roles/settlers/CHouseWorkerRole.hpp | 14 |
 | CHunterRole | 5C79F8 | covered (declared, hooked) | game/roles/settlers/CHunterRole.hpp | 16 |

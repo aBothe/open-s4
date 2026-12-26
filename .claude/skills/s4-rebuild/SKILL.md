@@ -63,7 +63,7 @@ helper structs in a `.cpp` file.
     in-game HUD, `game::script` for the Lua bindings and the command tables).
 - The subgroup moves are separate batches, after the `game` batches are merged, one move per commit.
 - Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
-  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game::ecosector`, `game/net/` -> `game::net`,
+  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game::ecosector`, `game/cheats/` -> `game::cheats`, `game/net/` -> `game::net`,
   `game/states/` -> `game::states`; its subgroups: `game::states::menus` (main menu, load game, tutorial, credits, the
   small menu states), `game::states::campaigns` (single player and Three Races, Dark Tribe), `game::states::addons`
   (the Add-On and Mission CD menus and briefings; some of their files are in `game/states/campaigns/`),

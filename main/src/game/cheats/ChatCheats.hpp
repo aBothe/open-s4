@@ -1,0 +1,27 @@
+/* game/cheats/ChatCheats.hpp - the cheats typed into the chat of a running game */
+#ifndef S4R_CHATCHEATS_HPP
+#define S4R_CHATCHEATS_HPP
+
+#include "msvc6.h"
+
+namespace game::states::game {
+class CStateGame;
+}
+
+namespace game::cheats {
+
+/* No class of the original: the cheat part of the chat case of CStateGame::HandleEvent and the function at 0x4C70D0
+   (the name is a guess from the job). */
+class ChatCheats {
+public:
+    /* a chat line that starts with '!'. False: it is no cheat of this game and is sent as chat (a network game) */
+    static bool HandleLine(::game::states::game::CStateGame &state, const msvc6::MsvcString &line);
+    /* 0x4C70D0 (thiscall on CStateGame, not read; ret 0x10): the commands that need "!incubation2"; destroys the text */
+    static void Command(msvc6::MsvcString text);
+};
+
+} /* namespace game::cheats */
+
+void CC_THISCALL S4R_ChatCheats_Command(::game::states::game::CStateGame *self, msvc6::MsvcString text);
+
+#endif
