@@ -8,6 +8,7 @@
  * The trace texts and the error codes are the original's. The SEH frame of IsHardwareRenderingAvailable (fs:[0]) is not
  * reproduced, as in IsSoftwareRenderingAvailable: it only restores the frame and does not throw here.
  */
+#include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "s4.h"
 #include <string.h>
 #include "engine/gfxengine/GfxHardwareState.hpp"
@@ -55,6 +56,8 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
 {
     if (renderingPossible == 0)
         return false;
+
+    opengl::quirks::SoftwareOnlyQuirk::Apply(cfg); /* the game keeps asking for what GameSettings.cfg says */
 
     /* the flag test reads the configuration before the validation (0x18C10520 changes the flags only with isNT4) */
     bool hwObject = cfg.Has(GraphicsFlags::LandscapeAndObjectHardware) && objectHardwarePossible != 0;

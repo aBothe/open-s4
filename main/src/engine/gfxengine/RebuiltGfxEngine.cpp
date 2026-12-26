@@ -9,6 +9,7 @@
  * they only restore the frame around the C++ calls, which do not throw here.
  */
 #include "engine/gfxengine/DisplayModeEnumerator.hpp"
+#include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/WinApi.hpp"
 #include "s4.h"
@@ -201,6 +202,9 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
         landscapeHardwareAvailable = IsHardwareRenderingAvailable() ? 1 : 0;
         outHardwareError = (int)hardwareError;
     }
+
+    opengl::quirks::SoftwareOnlyQuirk::Apply(cfg);
+    opengl::quirks::SoftwareOnlyQuirk::Apply(RenderConfig());
 
     if (mmxAllowed != 0) {
         softwareAvailable = IsSoftwareRenderingAvailable() ? 1 : 0;

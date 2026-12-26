@@ -42,7 +42,11 @@ struct GlApi {
     void(APIENTRY *blitFramebuffer)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
     void(APIENTRY *secondaryColorPointer)(GLint, GLenum, GLsizei, const void *);
 
-    /* the calls of the current context; a pointer is NULL when the driver lacks the function */
+    /* compatibility with OpenGL before 2.0, see quirks/PowerOfTwoTextureQuirk.hpp */
+    bool powerOfTwoTexturesOnly;
+
+    /* the calls of the current context; a pointer is NULL when the driver lacks the function.
+     * A context must be current */
     static const GlApi &Get();
 };
 

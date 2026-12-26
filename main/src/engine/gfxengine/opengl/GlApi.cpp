@@ -1,6 +1,7 @@
 /* GlApi.cpp - see GlApi.hpp. */
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/quirks/PowerOfTwoTextureQuirk.hpp"
 
 namespace engine::gfxengine::opengl {
 
@@ -27,6 +28,7 @@ const GlApi &GlApi::Get()
         Load(api.framebufferTexture2D, "glFramebufferTexture2D");
         Load(api.blitFramebuffer, "glBlitFramebuffer");
         Load(api.secondaryColorPointer, "glSecondaryColorPointer");
+        api.powerOfTwoTexturesOnly = quirks::PowerOfTwoTextureQuirk::Applies();
     }
     return api;
 }

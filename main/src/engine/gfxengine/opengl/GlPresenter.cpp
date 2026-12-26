@@ -3,7 +3,11 @@
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
 #include "engine/gfxengine/opengl/PixelTransfer.hpp"
+#include "engine/gfxengine/opengl/quirks/PowerOfTwoTextureQuirk.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
+
+/* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
+void S4R_Log(const char *fmt, ...);
 
 namespace engine::gfxengine::opengl {
 
@@ -14,15 +18,23 @@ void GlPresenter::Upload(SoftSurface &surface)
     glBindTexture(GL_TEXTURE_2D, texture);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    if (surface.Width() != textureWidth || surface.Height() != textureHeight) {
-        textureWidth = surface.Width();
-        textureHeight = surface.Height();
-        glTexImage2D(GL_TEXTURE_2D, 0, GlApi::kRgb8, textureWidth, textureHeight, 0, GlApi::kBgra,
-                     GlApi::kUnsignedInt8888Rev, wide);
-    } else {
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, textureWidth, textureHeight, GlApi::kBgra, GlApi::kUnsignedInt8888Rev,
-                        wide);
+    uint32_t width = surface.Width(), height = surface.Height();
+    if (GlApi::Get().powerOfTwoTexturesOnly) { /* quirk: the picture then fills only a part of the texture */
+        width = quirks::PowerOfTwoTextureQuirk::TextureSide(width);
+        height = quirks::PowerOfTwoTextureQuirk::TextureSide(height);
     }
+    if (width != textureWidth || height != textureHeight) {
+        textureWidth = width;
+        textureHeight = height;
+        glGetError(); /* drop what is left of earlier calls */
+        glTexImage2D(GL_TEXTURE_2D, 0, GlApi::kRgb8, width, height, 0, GlApi::kBgra, GlApi::kUnsignedInt8888Rev,
+                     nullptr);
+        const GLenum error = glGetError();
+        if (error != GL_NO_ERROR) /* the window stays white */
+            S4R_Log("OpenGL: screen texture %u x %u rejected, error 0x%04X", width, height, error);
+    }
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, surface.Width(), surface.Height(), GlApi::kBgra,
+                    GlApi::kUnsignedInt8888Rev, wide);
 }
 
 void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
@@ -66,10 +78,13 @@ void GlPresenter::Show(HWND hwnd, SoftSurface &surface)
         Upload(surface);
     }
 
-    const float left = static_cast<float>(origin.x) / pictureWidth;
-    const float top = static_cast<float>(origin.y) / pictureHeight;
-    const float right = static_cast<float>(origin.x + client.right) / pictureWidth;
-    const float bottom = static_cast<float>(origin.y + client.bottom) / pictureHeight;
+    /* with PowerOfTwoTextureQuirk the uploaded picture fills only a part of the screen texture */
+    const uint32_t sampledWidth = onGpu ? pictureWidth : textureWidth;
+    const uint32_t sampledHeight = onGpu ? pictureHeight : textureHeight;
+    const float left = static_cast<float>(origin.x) / sampledWidth;
+    const float top = static_cast<float>(origin.y) / sampledHeight;
+    const float right = static_cast<float>(origin.x + client.right) / sampledWidth;
+    const float bottom = static_cast<float>(origin.y + client.bottom) / sampledHeight;
     glViewport(0, 0, client.right, client.bottom);
     glBegin(GL_QUADS);
     glTexCoord2f(left, top);

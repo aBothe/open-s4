@@ -13,6 +13,7 @@
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/HardwareProbe.hpp"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
+#include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 
 namespace engine::gfxengine {
 
@@ -118,6 +119,8 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, 
         GFX_TRACE("GFX ENGINE: DirectDraw already loaded");
         return kCreateFailed;
     }
+    if (opengl::quirks::SoftwareOnlyQuirk::Detect(hwnd))
+        return kCreateDevice;
     uint32_t hr = opengl::DirectDrawBackend::CreateEx(nullptr, reinterpret_cast<void **>(&dev->dd), IidDirectDraw7(), nullptr);
     if (hr != 0) {
         ReportError(hr, "CreateDirectDrawObject");

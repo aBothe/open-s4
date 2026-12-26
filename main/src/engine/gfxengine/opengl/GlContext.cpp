@@ -1,5 +1,7 @@
 /* GlContext.cpp - see GlContext.hpp. */
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/GlApi.hpp"
+#include "engine/gfxengine/opengl/quirks/SoftwareOnlyQuirk.hpp"
 #include <GL/gl.h>
 
 /* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
@@ -58,6 +60,13 @@ bool GlContext::Create(HWND hwnd)
         swapInterval(1); /* no more frames than the screen shows; the original's asynchronous blit does not wait */
     S4R_Log("OpenGL: %s, %s", reinterpret_cast<const char *>(glGetString(GL_RENDERER)),
             reinterpret_cast<const char *>(glGetString(GL_VERSION)));
+    GLint largest = 0;
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &largest);
+    const GlApi &api = GlApi::Get();
+    S4R_Log("OpenGL: rendering to textures %s, largest texture %d", quirks::SoftwareOnlyQuirk::Needed() ? "no" : "yes",
+            static_cast<int>(largest));
+    if (api.powerOfTwoTexturesOnly)
+        S4R_Log("OpenGL: compatibility quirk for drivers before 2.0: textures with power-of-two sides");
     return true;
 }
 
