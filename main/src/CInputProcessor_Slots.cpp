@@ -8,6 +8,7 @@
  *   All are thiscall with one stack argument (ret 4).
  */
 #include "game/BuildSpotIcon.hpp"
+#include "game/BuildSiteMarkers.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -1939,99 +1940,15 @@ static void CommitWindowRow(const CInputProcessor &self)
     CInputProcessor::ScanRow() = static_cast<int32_t>(ecx);
 }
 
-/* the map cells on screen, for the building site scans. The original takes only the points at the top left and bottom
-   right of the screen (0x4AFB20, 0x4AFE90), so cells that the terrain height brings into view elsewhere, above all at
-   the top right, waited for the scan of the whole map (BUGS.md) */
 void CInputProcessor::SetScanWindow()
 {
-    constexpr int32_t kSteps = 8;  /* points along the top and the bottom edge of the screen */
-    constexpr int32_t kMargin = 2; /* cells, for the terrain between two points */
-
-    engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
-    const int32_t width = gfx->GetOutputWidth();
-    const int32_t height = gfx->GetOutputHeight();
-    gfx->GetClosestMapPoint(1, 1, scanMinX, scanMinY);
-    scanMaxX = scanMinX;
-    scanMaxY = scanMinY;
-    for (int32_t i = 0; i <= kSteps; ++i) {
-        const int32_t screenX = 1 + (width - 3) * i / kSteps;
-        for (int32_t edge = 0; edge < 2; ++edge) {
-            const int32_t screenY = edge == 0 ? 1 : height - 2;
-            int32_t x = 0, y = 0;
-            gfx->GetClosestMapPoint(screenX, screenY, x, y);
-            scanMinX = x < scanMinX ? x : scanMinX;
-            scanMinY = y < scanMinY ? y : scanMinY;
-            scanMaxX = x > scanMaxX ? x : scanMaxX;
-            scanMaxY = y > scanMaxY ? y : scanMaxY;
-        }
-    }
-    scanMinX -= kMargin;
-    scanMinY -= kMargin;
-    scanMaxX += kMargin;
-    scanMaxY += kMargin;
-    const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
-    ClampToRange(&scanMinX, 4, limit);
-    ClampToRange(&scanMinY, 4, limit);
-    ClampToRange(&scanMaxX, 4, limit);
-    ClampToRange(&scanMaxY, 4, limit);
-}
-
-/* one node of the icon sparse map (0x681CEC, bucket row, sorted by key x): the pool block (0xA34540) gets key x, value and the link
-   (0x4B0023-0x4B01E8; 0x4B0138 for the zero value). The pool guard, the refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. */
-/* the node pool of the icon map (0xA34540): a node of 12 bytes (key x at +0, link at +4, value byte at +8). The guard (0xA340FC), the
-   refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. Returns the node, or nullptr when the pool gives none. */
-static uint8_t *AllocSparseNode()
-{
-    util::BlockPool &pool = util::TSparseMapU8::Nodes();
-    const uint8_t guard = util::TSparseMapU8::NodePoolInitGuard();
-    if ((guard & 1u) == 0) {
-        util::TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
-        /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
-        pool.Init(12u, 0x10, 0u);
-        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
-    }
-    void *slot = pool.freeHead;
-    if (slot == nullptr) {
-        /* 0x5888A0 (boundary; thiscall on the pool; refill) */
-        pool.Refill();
-        slot = pool.freeHead;
-    }
-    pool.freeHead = *reinterpret_cast<void *const *>(slot);
-    void *node = slot;
-    if (pool.debug != 0) {
-        /* 0x5888E0: S4R_BlockPool_Mark (thiscall on the pool, one pointer argument; the debug mark) */
-        node = reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(S4R_BlockPool_Mark(&pool, &slot))));
-    }
-    return node == nullptr ? nullptr : static_cast<uint8_t *>(node);
-}
-
-/* 0x4B0940 (icon map insert; thiscall on the map, key x, row, value; ret 0xC; returns the new node or zero): the sorted row walk
-   (unsigned keys; the first node with key >= x), a node linked after the last smaller one, the count +1. No key check: a duplicate is
-   inserted before the existing node. The cursor (+0x24), the current row (+0x14) and the default byte (+0x28) are not touched. */
-static uint8_t *InsertSparseNode(util::TSparseMapU8 *map, int32_t x, uint32_t row, uint8_t value)
-{
-    util::TSparseMapU8::Node *prev = map->bucketsBegin[row];
-    util::TSparseMapU8::Node *node = prev->next;
-    while (node->key < static_cast<uint32_t>(x)) {
-        prev = node;
-        node = node->next;
-    }
-    util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(AllocSparseNode());
-    if (block == nullptr) {
-        return nullptr;
-    }
-    block->value = value;
-    block->key = static_cast<uint32_t>(x);
-    block->next = prev->next;
-    prev->next = block;
-    map->field20 += 1;
-    return reinterpret_cast<uint8_t *>(block);
+    BuildSiteMarkers::ScreenCells(BuildSiteMarkers::kScreenMargin, scanMinX, scanMinY, scanMaxX, scanMaxY);
 }
 
 /* the icon map insert of the tile window (the map at 0x681CEC) */
 static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
 {
-    InsertSparseNode(IconMap(), x, static_cast<uint32_t>(row), value);
+    IconMap()->Insert(x, static_cast<uint32_t>(row), value);
 }
 
 /* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is 0x0A (0x4A when 0x4262C0 of pos is nonzero): the
@@ -2752,7 +2669,7 @@ void CInputProcessor::UpdateSiteCursor()
         const uint32_t pending = replacedIcon;
         if (pending != 0) {
             uint8_t kind = static_cast<uint8_t>(pending);
-            InsertSparseNode(IconMap(), cachedX, static_cast<uint32_t>(cachedY), kind);
+            IconMap()->Insert(cachedX, static_cast<uint32_t>(cachedY), kind);
             replacedIcon = 0;
         }
         /* the value of the new cell: the levelling rating (0x427610, boundary) plus the code, or zero */
@@ -2761,7 +2678,7 @@ void CInputProcessor::UpdateSiteCursor()
         if (rating > game::buildings::LevellingRating::None) {
             value = BuildSpotValue(code, rating);
         }
-        InsertSparseNode(IconMap(), curX, static_cast<uint32_t>(curY), value);
+        IconMap()->Insert(curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
         const game::map::HexOffset *offsets = game::map::HexOffset::Neighbours();
         for (int i = 0; i < 6; ++i) {
@@ -3123,7 +3040,7 @@ uint32_t CC_CDECL S4R_CInputProcessor_FirstSelectedValue()
 
 uint8_t *CC_THISCALL S4R_SparseMap_InsertNode(uint8_t *map, int32_t x, uint32_t row, const uint8_t *value)
 {
-    return game::InsertSparseNode(reinterpret_cast<util::TSparseMapU8 *>(map), x, row, *value);
+    return reinterpret_cast<uint8_t *>(reinterpret_cast<util::TSparseMapU8 *>(map)->Insert(x, row, *value));
 }
 
 
@@ -4755,129 +4672,17 @@ using game::simulation::ObjectBase;
 
 namespace game {
 
-/* 0x4AFB20 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns al). The drag step of the tile window. The base value is
-   0x4A when 0x4262C0(pos) is nonzero, else 0x0A. With the flag (the low byte of the third argument): +0x20 = 0, the window corners from the
-   gfx engine ((1,1) and (width-2, height-2)) are clamped to [4, [0x6829A8]-5] (four clamps). Without the flag the call returns true when
-   +0x20 >= 0x14. Then the window rows are scanned: from +0x28 plus an offset with step 4 over columns +0x24..+0x2C when +0x20 < 4, else from
-   row +0x20 with step 0x10 over columns 4..limit. A tile whose bit for the player is set in the byte flags at 0x832828 gets a node of the icon
-   map (0x681CEC) unless its kind (the sparse-map cursor walk of the row's bucket; default at +0x28) is 0x0A..0x11 or 0x4A. The node value is
-   base + count - 1 (count from 0x427610: x, row, player, pos, 0). The node is inserted in key order and the map's +0x20 is incremented.
-   The exit increments this+0x20 and returns false. */
+/* The finer step of the building site scan (0x4AFB20). The original scans the two-corner window in four passes, one per
+   tick, and then the whole map in sixteen more. Here the call with the flag marks the cells around the view at once
+   (BuildSiteMarkers, which then follows the view). */
 bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t flag)
 {
-    const BuildSpotIcon base = RecordKindIsSeven(pos) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
-    const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
-    if (static_cast<uint8_t>(flag) != 0) {
-        scanPass = 0;
-        SetScanWindow();
-    } else if (scanPass >= 0x14) {
+    if (static_cast<uint8_t>(flag) == 0) {
         return true;
     }
-
-    /* the original does one pass over the window per call, so the markers on screen take four ticks; here the first call
-       does all four. Each later call does one pass over a part of the whole map */
-    do {
-        const int32_t c = scanPass;
-        int32_t xStart;
-        int32_t rowStart;
-        int32_t xEnd;
-        int32_t rowEnd;
-        int32_t step;
-        if (c < 4) {
-            const int32_t offset = ((c >> 1) & 1) | ((c & 1) << 1) | (c & ~3);
-            xStart = scanMinX;
-            rowStart = offset + scanMinY;
-            xEnd = scanMaxX;
-            rowEnd = scanMaxY;
-            step = 4;
-        } else {
-            xStart = 4;
-            rowStart = c;
-            xEnd = limit;
-            rowEnd = limit;
-            step = 0x10;
-        }
-
-        /* the player bit: (1 << player) >> 1 with the shift count masked to 5 bits; only its low byte is compared */
-        const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
-        util::TSparseMapU8 *const map = IconMap();
-        util::BlockPool &pool = util::TSparseMapU8::Nodes();
-
-        for (int32_t row = rowStart; row <= rowEnd; row += step) {
-            const int32_t rowBase = (row >> 4) << 6;
-            for (int32_t x = xStart; x < xEnd; x++) {
-                if ((game::map::CTiling::BlockOwnerByte(2u * static_cast<uint32_t>(rowBase + (x >> 4))) & mask) == 0) {
-                    x = (x + 16) & ~15;
-                    continue;
-                }
-
-                /* kind: the sparse-map cursor walk of the row's bucket (the cursor is kept in the map at +0x24) */
-                util::TSparseMapU8::Node *const sentinel = map->bucketsBegin[row];
-                util::TSparseMapU8::Node *cursor = sentinel->next;
-                map->field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
-                while (cursor->key < static_cast<uint32_t>(x)) {
-                    cursor = cursor->next;
-                    map->field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
-                }
-                const uint8_t kind = (cursor->key == static_cast<uint32_t>(x)) ? cursor->value : map->field28;
-                if ((kind >= static_cast<uint8_t>(BuildSpotIcon::FirstRating) && kind <= static_cast<uint8_t>(BuildSpotIcon::LastRating))
-                    || kind == static_cast<uint8_t>(BuildSpotIcon::Single)) {
-                    continue;
-                }
-
-                /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
-                const game::buildings::LevellingRating rating = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
-                if (rating <= game::buildings::LevellingRating::None) {
-                    continue;
-                }
-                const uint8_t value = BuildSpotValue(base, rating);
-
-                /* insertion point in the key-ordered bucket: prev is the sentinel or the last node with a smaller key */
-                util::TSparseMapU8::Node *prev = sentinel;
-                util::TSparseMapU8::Node *node = prev->next;
-                while (node->key < static_cast<uint32_t>(x)) {
-                    prev = node;
-                    node = node->next;
-                }
-
-                /* pool setup once: flag bit 0 of 0xA340FC, the pool init 0x4036E0 (ecx = pool; perChunk 0x10, debug 0), atexit 0x4036C0 */
-                const uint8_t guard = util::TSparseMapU8::NodePoolInitGuard();
-                if ((guard & 1u) == 0u) {
-                    util::TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
-                    S4R_BlockPool_InitWrapper4036E0(&pool, 0x10u, 0u);
-                    msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
-                }
-                if (static_cast<uint32_t>(pool.blockSize) < 0xCu) {
-                    /* 0x5B0280: throws the "Sizes mismatch." exception (a C++ throw, ThrowInfo 0x60C4C8); it does not return */
-                    const char *message = reinterpret_cast<const char *>(0x00626550u);
-                    msvc6::CxxThrowException(&message, util::BlockPool::ConstCharThrowInfo());
-                    continue;
-                }
-
-                /* pop the free list (refill 0x5888A0 when empty); the debug variant 0x5888E0 (ecx = pool, one argument) replaces the node */
-                uint8_t *fresh = static_cast<uint8_t *>(pool.freeHead);
-                if (fresh == nullptr) {
-                    S4R_BlockPool_Refill(&pool);
-                    fresh = static_cast<uint8_t *>(pool.freeHead);
-                }
-                pool.freeHead = *reinterpret_cast<void *const *>(fresh);
-                if (pool.debug != 0u) {
-                    fresh = reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(static_cast<uint32_t>(
-                        S4R_BlockPool_Mark(&pool, reinterpret_cast<void **>(&fresh)))));
-                }
-                if (fresh != nullptr) {
-                    util::TSparseMapU8::Node *const block = reinterpret_cast<util::TSparseMapU8::Node *>(fresh);
-                    block->value = value;
-                    block->key = static_cast<uint32_t>(x);
-                    block->next = prev->next;
-                    prev->next = block;
-                    map->field20 += 1;
-                }
-            }
-        }
-
-        scanPass += 1;
-    } while (scanPass < 4);
+    scanPass = 0x14;
+    SetScanWindow();
+    BuildSiteMarkers::Instance().Start(player, pos);
     return false;
 }
 

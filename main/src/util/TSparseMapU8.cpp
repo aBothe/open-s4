@@ -25,6 +25,33 @@ void FreeNode(TSparseMapU8::Node *node)
     TSparseMapU8::Nodes().FreeBlock(node);
 }
 
+/* the node pool of the icon map (0xA34540): a node of 12 bytes (key x at +0, link at +4, value byte at +8). The guard (0xA340FC), the
+   refill (0x5888A0) and the debug mark (0x5888E0) run as in the original. Returns the node, or nullptr when the pool gives none. */
+uint8_t *AllocInsertNode()
+{
+    BlockPool &pool = TSparseMapU8::Nodes();
+    const uint8_t guard = TSparseMapU8::NodePoolInitGuard();
+    if ((guard & 1u) == 0) {
+        TSparseMapU8::NodePoolInitGuard() = static_cast<uint8_t>(guard | 1u);
+        /* 0x4036E0 (boundary; thiscall on the pool, perChunk 0x10, debug 0) */
+        pool.Init(12u, 0x10, 0u);
+        msvc6::AtExit(reinterpret_cast<void *>(0x004036C0u));
+    }
+    void *slot = pool.freeHead;
+    if (slot == nullptr) {
+        /* 0x5888A0 (boundary; thiscall on the pool; refill) */
+        pool.Refill();
+        slot = pool.freeHead;
+    }
+    pool.freeHead = *reinterpret_cast<void *const *>(slot);
+    void *node = slot;
+    if (pool.debug != 0) {
+        /* 0x5888E0: S4R_BlockPool_Mark (thiscall on the pool, one pointer argument; the debug mark) */
+        node = reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(S4R_BlockPool_Mark(&pool, &slot))));
+    }
+    return node == nullptr ? nullptr : static_cast<uint8_t *>(node);
+}
+
 /* 0x403670 (no arguments; returns the pool): the pool of the sparse map at 0xA34540. Its guard is bit 0 of the byte at 0xA34520 (the
  * slot 0 listing uses this byte, not 0xA340FC of FreeNode above): on the first use the guard is set, the pool is initialised by
  * 0x4036E0 (perChunk 0x10, debug 0) and its atexit dtor 0x4036C0 is registered with 0x5B0204. */
@@ -87,6 +114,41 @@ void CopyBuckets(TSparseMapU8::Node **first, TSparseMapU8::Node **last, TSparseM
     }
 }
 
+}
+
+/* 0x4B0940 (thiscall, key x, row, value; ret 0xC): the sorted row walk (unsigned keys; the first node with key >= x), a node
+ * linked after the last smaller one, the count +1. No key check: a duplicate is inserted before the existing node. The
+ * cursor (+0x24), +0x14 and the default byte (+0x28) are not touched. */
+TSparseMapU8::Node *TSparseMapU8::Insert(int32_t x, uint32_t row, uint8_t value)
+{
+    Node *prev = bucketsBegin[row];
+    Node *node = prev->next;
+    while (node->key < static_cast<uint32_t>(x)) {
+        prev = node;
+        node = node->next;
+    }
+    Node *const block = reinterpret_cast<Node *>(AllocInsertNode());
+    if (block == nullptr) {
+        return nullptr;
+    }
+    block->value = value;
+    block->key = static_cast<uint32_t>(x);
+    block->next = prev->next;
+    prev->next = block;
+    field20 += 1;
+    return block;
+}
+
+/* the value of the first node of the key x in the row, or the default byte; the cursor at +0x24 follows the walk */
+uint8_t TSparseMapU8::Lookup(int32_t x, uint32_t row)
+{
+    Node *cursor = bucketsBegin[row]->next;
+    field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
+    while (cursor->key < static_cast<uint32_t>(x)) {
+        cursor = cursor->next;
+        field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
+    }
+    return cursor->key == static_cast<uint32_t>(x) ? cursor->value : field28;
 }
 
 /* 0x4AF420, the walk over the buckets. A node is freed only when another node follows it in its chain, so the last node of

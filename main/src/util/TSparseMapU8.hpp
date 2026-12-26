@@ -63,6 +63,10 @@ public:
 
     void ReleaseBuckets();
 
+    /* 0x4B0940: a node with the value in front of any node of the key x in the row; nullptr when the pool gives none */
+    Node *Insert(int32_t x, uint32_t row, uint8_t value);
+    uint8_t Lookup(int32_t x, uint32_t row);
+
     uint8_t *vtbl;             /* +0x00 */
     uint8_t  pad04;            /* +0x04 */
     Node   **bucketsBegin;     /* +0x08 */

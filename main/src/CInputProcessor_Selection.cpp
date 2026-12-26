@@ -17,6 +17,7 @@
 /* CInputProcessor_Selection.cpp - game::CInputProcessor, the selection: 0x4AF230 (RemoveId), 0x4B0240 (ClearIds) */
 #include "s4.h"
 #include "CInputProcessor.hpp"
+#include "game/BuildSiteMarkers.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/simulation/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -150,6 +151,7 @@ void CInputProcessor::UpdateSiteScan()
         selectionMode = SelectionMode::PlaceBuildingScan;
         return;
     case SelectionMode::PlaceBuildingScan:
+        BuildSiteMarkers::Instance().Follow(static_cast<uint32_t>(player), static_cast<uint32_t>(pos));
         if (!TileWindowStep(static_cast<uint32_t>(player), static_cast<uint32_t>(pos), 0u)) {
             UpdateSiteCursor();
             return;
@@ -160,6 +162,7 @@ void CInputProcessor::UpdateSiteScan()
         UpdateSiteCursor();
         return;
     case SelectionMode::PlaceBuildingRescan: {
+        BuildSiteMarkers::Instance().Follow(static_cast<uint32_t>(player), static_cast<uint32_t>(pos));
         const int counter = ScanRepeatCounter() + 1;
         ScanRepeatCounter() = counter;
         if (counter > 5) {
