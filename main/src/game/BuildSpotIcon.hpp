@@ -4,6 +4,7 @@
 #define S4R_GAME_BUILDSPOTICON_HPP
 
 #include <stdint.h>
+#include "game/buildings/LevellingRating.hpp"
 
 namespace game {
 
@@ -16,8 +17,8 @@ enum class BuildSpotIcon : uint8_t {
     SingleHighlighted = 0x4B,  /* the same under the cursor */
 };
 
-/* the value of a site rating (1 and up) counted from the first icon of the building (FirstRating or Single) */
-inline uint8_t BuildSpotValue(BuildSpotIcon first, int32_t rating)
+/* the value of a buildable rating (Least and up) counted from the first icon of the building (FirstRating or Single) */
+inline uint8_t BuildSpotValue(BuildSpotIcon first, buildings::LevellingRating rating)
 {
     return static_cast<uint8_t>(static_cast<uint32_t>(rating) + static_cast<uint8_t>(first) - 1u);
 }

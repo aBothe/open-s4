@@ -136,10 +136,10 @@ uint32_t CEcoManager::StepSiteSearch(uint32_t kind, uint32_t *kindDword)
                 continue;
             if (Slot<SearchFindObjectFn>(this, 11)(this, kind, static_cast<int32_t>(position)) != 0)
                 continue;
-            const int32_t score = game::buildings::CBuildingLists::Instance().FindSite427610(
+            const game::buildings::LevellingRating score = game::buildings::CBuildingLists::Instance().FindSite427610(
                 static_cast<int>(px), static_cast<int>(py), player, static_cast<int>(kind), 0);
-            if (score > 0) {
-                CEcoSiteCandidate candidate = {position, static_cast<uint8_t>(score), {0, 0, 0}};
+            if (score > game::buildings::LevellingRating::None) {
+                CEcoSiteCandidate candidate = {position, score, {0, 0, 0}};
                 sites.Insert(sites.end, 1, &candidate);
             }
         }

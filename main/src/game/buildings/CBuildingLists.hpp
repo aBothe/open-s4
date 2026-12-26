@@ -9,6 +9,7 @@
 #include "util/BlockPool.hpp"
 #include "game/buildings/BuildingCount.hpp"
 #include "game/buildings/BuildingSiteGrid.hpp"
+#include "game/buildings/LevellingRating.hpp"
 #include "game/map/MapPosition.hpp"
 
 /* CBuildingLists.cpp */
@@ -70,7 +71,7 @@ struct CBuildingLists {
        the first accepted one is tested once more (the result is dropped) and its position is returned. None gives 0. */
     uint32_t FindManakopterHallSite(uint32_t player);
     /* 0x427610 (thiscall, five stack arguments x, y, player, kind, mode; ret 0x14): the site search of a building (see CBuildingLists.cpp). */
-    int32_t FindSite427610(int x, int y, int player, int kind, int mode);
+    LevellingRating FindSite427610(int x, int y, int player, int kind, int mode);
     /* 0x424750 (thiscall, five stack arguments; ret 0x14): places one building of a kind for a player (see CBuildingLists.cpp). */
     uint32_t PlaceBuilding424750(int x, int y, int player, int kind, int flag);
     /* 0x428B90 (thiscall, two stack arguments: packed position, player; ret 8): adds a manakopter hall, 0 when the player has 20. */

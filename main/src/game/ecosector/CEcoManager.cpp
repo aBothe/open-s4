@@ -411,8 +411,8 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
     const int32_t value = reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(vptr, object);
     /* the stack order of the original (x, y, value, player, mode): the member's parameter names player and kind are swapped against it */
-    const int32_t result = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(x), static_cast<int>(y), static_cast<int>(value), static_cast<int>(player), 0);
-    return result > 0;
+    const game::buildings::LevellingRating result = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(x), static_cast<int>(y), static_cast<int>(value), static_cast<int>(player), 0);
+    return result > game::buildings::LevellingRating::None;
 }
 
 /* 0x4F8CF0 (slot 29, ret 0x10): the trace step of the command posts runs first with the format at 0x65E030 and the

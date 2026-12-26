@@ -176,7 +176,7 @@ uint32_t CAIDarkTribe::FindBuildCell()
                 x -= static_cast<int8_t>(*step);
             } else if (game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[width * y + x]).Sector() == sector) {
                 if (game::buildings::CBuildingLists::Instance().FindSite427610(
-                        x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > 0) {
+                        x, y, *reinterpret_cast<const int32_t *>(&player), 0x31, 0) > game::buildings::LevellingRating::None) {
                     void *const finder = game::GoalFinder::Current();
                     if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t))VFUNC(finder, 5))(
                             finder, *reinterpret_cast<const int32_t *>(&player), x, y) != 0) {

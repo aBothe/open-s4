@@ -4,12 +4,13 @@
 #define S4R_CECOSITECANDIDATE_HPP
 
 #include "msvc6.h"
+#include "game/buildings/LevellingRating.hpp"
 
 namespace game::ecosector {
 
 struct CEcoSiteCandidate {
     uint32_t position; /* +0x00: (y << 16) + x */
-    uint8_t  score;    /* +0x04: the low byte of CBuildingLists::FindSite427610's result */
+    buildings::LevellingRating score; /* +0x04: the result of CBuildingLists::FindSite427610 */
     uint8_t  pad05[3];
 };
 static_assert(sizeof(CEcoSiteCandidate) == 8, "CEcoSiteCandidate size");

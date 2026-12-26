@@ -707,8 +707,8 @@ bool CInputProcessor::SendPlaceBuilding(const engine::CEvn_Event &event)
     const uint32_t low = position & 0xFFFFu;
     const uint32_t high = position >> 16; /* a logical shift */
     /* 0x427610 (thiscall on 0x6E4F80, five stack arguments; ret 0x14; original, boundary; the decision is positive when > 0) */
-    const int decision = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(low), static_cast<int>(high), static_cast<int>(LocalPlayerIndex()), static_cast<int>(modeArgument), 0);
-    if (decision > 0) {
+    const game::buildings::LevellingRating decision = game::buildings::CBuildingLists::Instance().FindSite427610(static_cast<int>(low), static_cast<int>(high), static_cast<int>(LocalPlayerIndex()), static_cast<int>(modeArgument), 0);
+    if (decision > game::buildings::LevellingRating::None) {
         SendLogicToSession(engine::EvnEventType::kConstructBuilding, modeArgument, position);
         NotifySelectionReset(0);
         CallForwarder59BB90(this, 0x191, 0);
@@ -2039,9 +2039,9 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
                 x = (x + 16) & ~15;
             } else {
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
-                const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
-                if (count > 0) {
-                    InsertIconNode(row, x, BuildSpotValue(base, count));
+                const game::buildings::LevellingRating rating = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
+                if (rating > game::buildings::LevellingRating::None) {
+                    InsertIconNode(row, x, BuildSpotValue(base, rating));
                 } else {
                     InsertIconNode(row, x, static_cast<uint8_t>(BuildSpotIcon::None));
                 }
@@ -2727,11 +2727,11 @@ void CInputProcessor::UpdateSiteCursor()
             InsertSparseNode(IconMap(), cachedX, static_cast<uint32_t>(cachedY), kind);
             replacedIcon = 0;
         }
-        /* the value of the new cell: the building count (0x427610, boundary) plus the code, or zero */
-        const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(curX, curY, static_cast<int>(player), static_cast<int>(type), 0);
+        /* the value of the new cell: the levelling rating (0x427610, boundary) plus the code, or zero */
+        const game::buildings::LevellingRating rating = game::buildings::CBuildingLists::Instance().FindSite427610(curX, curY, static_cast<int>(player), static_cast<int>(type), 0);
         uint8_t value = 0;
-        if (count > 0) {
-            value = BuildSpotValue(code, count);
+        if (rating > game::buildings::LevellingRating::None) {
+            value = BuildSpotValue(code, rating);
         }
         InsertSparseNode(IconMap(), curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
@@ -2742,9 +2742,9 @@ void CInputProcessor::UpdateSiteCursor()
             if (static_cast<uint32_t>(nx) >= bound || static_cast<uint32_t>(ny) >= bound) {
                 continue;
             }
-            const int32_t n = game::buildings::CBuildingLists::Instance().FindSite427610(nx, ny, static_cast<int>(player), static_cast<int>(type), 0);
-            if (n > 0) {
-                InsertIconNode(ny, nx, BuildSpotValue(code, n));
+            const game::buildings::LevellingRating neighbour = game::buildings::CBuildingLists::Instance().FindSite427610(nx, ny, static_cast<int>(player), static_cast<int>(type), 0);
+            if (neighbour > game::buildings::LevellingRating::None) {
+                InsertIconNode(ny, nx, BuildSpotValue(code, neighbour));
             } else {
                 InsertIconNode(ny, nx, 0);
             }
@@ -4803,11 +4803,11 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             }
 
             /* 0x427610 (thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
-            const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
-            if (count <= 0) {
+            const game::buildings::LevellingRating rating = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
+            if (rating <= game::buildings::LevellingRating::None) {
                 continue;
             }
-            const uint8_t value = BuildSpotValue(base, count);
+            const uint8_t value = BuildSpotValue(base, rating);
 
             /* insertion point in the key-ordered bucket: prev is the sentinel or the last node with a smaller key */
             util::TSparseMapU8::Node *prev = sentinel;

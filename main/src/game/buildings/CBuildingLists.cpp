@@ -56,6 +56,7 @@ using game::buildings::BuildingMaskList;
 using game::buildings::BuildingFootprint;
 using game::buildings::BuildingSiteGrid;
 using game::buildings::CBuildingLists;
+using game::buildings::LevellingRating;
 
 /* 0x426020 */
 int CBuildingLists::FirstObject(int player, int kind)
@@ -668,27 +669,27 @@ inline void Poke32(uint32_t address, uint32_t value) { *reinterpret_cast<uint32_
 
 /* how much a site has to be levelled, from its height error (0x427D1A..0x427DB5): 1 for 1..0x27, 2 below 0x5A, 3 below 0x96, 4 below 0xDC, 5 below 0x12C,
    6 below 0x186, 7 below 0x1EA, else 8 (unsigned compares; 0 is 2) */
-int32_t LevellingRating(uint32_t value)
+LevellingRating RatingOfHeightError(uint32_t value)
 {
     if (value >= 1u && value < 0x28u) {
-        return 1;
+        return LevellingRating::Least;
     }
     if (value < 0x5Au) {
-        return 2;
+        return static_cast<LevellingRating>(2);
     }
     if (value < 0x96u) {
-        return 3;
+        return static_cast<LevellingRating>(3);
     }
     if (value < 0xDCu) {
-        return 4;
+        return static_cast<LevellingRating>(4);
     }
     if (value < 0x12Cu) {
-        return 5;
+        return static_cast<LevellingRating>(5);
     }
     if (value < 0x186u) {
-        return 6;
+        return static_cast<LevellingRating>(6);
     }
-    return value < 0x1EAu ? 7 : 8;
+    return value < 0x1EAu ? static_cast<LevellingRating>(7) : LevellingRating::Most;
 }
 
 } /* namespace */
@@ -701,13 +702,13 @@ int32_t LevellingRating(uint32_t value)
    (acc) and the result is 0x426D90's height error (when the counter is positive), then 0x424750 places the building and the
    grid of the site is filled from the scratch heights. Returns -1 when the square fails, 0 when no site or placement is
    possible, and a levelling rating 1..8 otherwise (1: the least digging). Unported callees are called at their original addresses. */
-int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
+LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
 
     /* 0x427621..0x42764E: both coordinates must satisfy (c - 16) < (width - 32), unsigned */
     if (!(static_cast<uint32_t>(x - 16) < width - 32u && static_cast<uint32_t>(y - 16) < width - 32u)) {
-        return -1;
+        return LevellingRating::Blocked;
     }
 
     /* 0x427651..0x42769D: the kinds 0x1F and 0x20 are resolved by 0x427DD0 (thiscall, four arguments x, y, player, the kind
@@ -717,7 +718,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         const uint32_t resolved = S4R_CallSiteKind427DD0(x, y, player, static_cast<int32_t>(kind == 0x1F ? 0x3Au : 0x34u));
         kind = static_cast<int32_t>(resolved);
         if (resolved == 0u) {
-            return -1;
+            return LevellingRating::Blocked;
         }
         flagged = true;
     }
@@ -743,7 +744,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             tag = 0x1Au;
         } else if (raceCase == 2u) {
             /* 0x4277CE: this path returns the result of 0x427E30 (thiscall, five arguments x, y, player, kind, mode; ret 0x14) */
-            return S4R_CBuildingLists_SiteFit427E30(this, x, y, player, kind, mode);
+            return static_cast<LevellingRating>(S4R_CBuildingLists_SiteFit427E30(this, x, y, player, kind, mode));
         } else {
             cls = 4;
             tag = 0x21Au;
@@ -775,11 +776,11 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         /* 0x427745..0x42775B: the cell of the origin is free of 0x5F, and its owner is ownerCheck (0x427761..0x42780) */
         const uint32_t cellIndex = width * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
         if ((game::map::Landscape::Get().CellFlags()[cellIndex] & 0x5Fu) != 0u) {
-            return -1;
+            return LevellingRating::Blocked;
         }
         const uint16_t cell = game::map::Landscape::Get().TerritoryIndex()[cellIndex];
         if ((game::map::TileRecord::At(cell).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
-            return -1;
+            return LevellingRating::Blocked;
         }
 
         /* 0x427786..0x4277F2: the count of the first list (0 when it has no begin); then the virtual slot 0x40 (index 16) of the
@@ -795,7 +796,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         const uint8_t ok = ((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, uint32_t, uint32_t))fn)(
             reinterpret_cast<void *>(static_cast<uintptr_t>(object)), x - dx, y - dy, count, begin, 0x5Fu);
         if (ok == 0u) {
-            return -1;
+            return LevellingRating::Blocked;
         }
 
         /* 0x427828..0x42785B: the first word of the list (the count from 0x420470 is taken again) */
@@ -844,12 +845,12 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 word <<= 1;
                 const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
-                    return -1;
+                    return LevellingRating::Blocked;
                 }
                 const engine::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
                 if (kind != engine::CellKind::GrassStony) {
                     if (!engine::IsInGroup(kind, engine::CellKind::Rock)) {
-                        return -1;
+                        return LevellingRating::Blocked;
                     }
                 }
                 if (kind == engine::CellKind::Rock) {
@@ -858,7 +859,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 /* 0x42792B..0x427949: the six blocking entries of 0x681E20 must not have the bit 1 of the cell */
                 for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                     if ((Peek8(Peek32(p) + flagsBase + cellIdx) & 1u) != 0u) {
-                        return -1;
+                        return LevellingRating::Blocked;
                     }
                 }
             }
@@ -901,22 +902,22 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
                 word <<= 1;
                 const uint16_t cellValue = game::map::Landscape::Get().TerritoryIndex()[cellIdx];
                 if ((game::map::TileRecord::At(cellValue).OwningPlayer()) != static_cast<uint32_t>(ownerCheck)) {
-                    return -1;
+                    return LevellingRating::Blocked;
                 }
                 const engine::CellKind kind = game::map::Landscape::Get().KindAt(cellIdx);
                 if (kind == engine::CellKind::GrassDark) {
-                    return -1;
+                    return LevellingRating::Blocked;
                 }
                 if (engine::IsInGroup(kind, engine::CellKind::Beach)) {
                     for (uint32_t p = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::movement::WalkTables::NearOffsets())); p < 0x00681E38u; p += 4u) {
                         if ((Peek8(Peek32(p) + static_cast<uint32_t>(reinterpret_cast<uintptr_t>(game::map::Landscape::Get().CellFlags())) + cellIdx) & 0x5Fu) != 0u) {
-                            return -1;
+                            return LevellingRating::Blocked;
                         }
                     }
                 }
                 const uint32_t bit = static_cast<uint32_t>(kind) >> 4;
                 if ((tag & (1u << (bit & 31u))) == 0u) {
-                    return -1;
+                    return LevellingRating::Blocked;
                 }
             }
         }
@@ -982,10 +983,10 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
 
     /* 0x427B50..0x427B54 */
     if (acc == 0) {
-        return 0;
+        return LevellingRating::None;
     }
     if (mode != 1) {
-        return LevellingRating(static_cast<uint32_t>(acc));
+        return RatingOfHeightError(static_cast<uint32_t>(acc));
     }
 
     /* 0x427B59..0x427BC4: the site index k: 0 for class 3, else the first free site of the player (0x427B88..0x427BB8) */
@@ -996,20 +997,20 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             ++k;
         }
         if (k == 30u) {
-            return 0;
+            return LevellingRating::None;
         }
     }
 
     /* 0x427BCC..0x427BE7: the placement (0x424750: thiscall, x, y, player, kind, 1) */
     const uint32_t placed = PlaceBuilding424750(x, y, player, kind, 1);
     if (placed == 0u) {
-        return 0;
+        return LevellingRating::None;
     }
     if (cls == 3) {
-        return LevellingRating(static_cast<uint32_t>(acc));
+        return RatingOfHeightError(static_cast<uint32_t>(acc));
     }
     if (acc == 1) {
-        return 1;
+        return LevellingRating::Least;
     }
 
     /* 0x427BF9..0x427C09: the new building's sub-object (+0x58) gets the call of 0x42B2A0 (thiscall, k, acc; ret 8) */
@@ -1052,13 +1053,13 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             m += 32u;
         } while (15 - x + colIndex < 31);
     }
-    return LevellingRating(static_cast<uint32_t>(acc));
+    return RatingOfHeightError(static_cast<uint32_t>(acc));
 }
 
 /* 0x427610 (thiscall, five stack arguments; ret 0x14) */
 int32_t CC_THISCALL S4R_CBuildingLists_FindSite427610(CBuildingLists *self, int x, int y, int player, int kind, int mode)
 {
-    const int32_t r = self->FindSite427610(x, y, player, kind, mode);
+    const int32_t r = static_cast<int32_t>(self->FindSite427610(x, y, player, kind, mode));
     /* not a tail call: a jump at the end would hide this function's ret 0x14 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
     return r;
