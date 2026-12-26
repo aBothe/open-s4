@@ -81,8 +81,6 @@ inline float FloatFromBits(uint32_t bits)
 inline void AddOrigin(uint32_t addr, int32_t origin) { MemF(addr) = FAdd(FIld(origin), MemF(addr)); }
 
 /* the COM and vtable calls of this range; the object is the first argument, as the original pushes it */
-typedef uint32_t(CC_STDCALL *Stdcall1Fn)(void *self);
-typedef void(CC_STDCALL *Stdcall3Fn)(void *self, uint32_t a, uint32_t b);
 typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
 
 } // namespace
@@ -329,14 +327,13 @@ bindTexturePage:
 /* ---- 0x18C270E4: the texture of the slot from its surface object (the flagged tail) ---- */
 setDeviceTexture:
     ecx = (int32_t)Mem32(EA(edi, (int32_t)((uint32_t)ebp * 4u + 0x48u)));   /* mov ecx,[edi+ebp*4+0x48] */
-    edx = (int32_t)Mem32(EA(edi, 0x14));                        /* mov edx,[edi+0x14] */
+    /* call [wrapper vtable+0x44]: the wrapped surface, which the renderer at device+0x14 takes as its texture (the
+     * original: SetTexture of the device) */
     eax = (int32_t)Mem32((uint32_t)ecx);                        /* mov eax,[ecx] */
-    esi = (int32_t)Mem32((uint32_t)edx);                        /* mov esi,[edx] */
     fn = Mem32(EA(eax, 0x44));
     eax = (int32_t)((Thiscall0Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx);   /* call [eax+0x44] */
-    ecx = (int32_t)Mem32(EA(edi, 0x14));                        /* mov ecx,[edi+0x14] */
-    fn = Mem32(EA(esi, 0x8C));
-    ((Stdcall3Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)ecx, 0u, (uint32_t)eax);   /* call [esi+0x8c] */
+    reinterpret_cast<opengl::TriangleRenderer *>(static_cast<uintptr_t>(Mem32(EA(edi, 0x14))))
+        ->SetTexture(reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(eax))));
     esi = (int32_t)landscape::VertexEnd();                      /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[0x20 / 4];                                 /* mov ecx,[esp+0x20] */
 

@@ -65,8 +65,6 @@ inline float FloatFromBits(uint32_t bits)
 }
 
 /* the COM and vtable calls of this range; the object is the first argument, as the original pushes it */
-typedef uint32_t(CC_STDCALL *Stdcall1Fn)(void *self);
-typedef void(CC_STDCALL *Stdcall3Fn)(void *self, uint32_t a, uint32_t b);
 typedef uint32_t(CC_THISCALL *Thiscall0Fn)(void *self);
 
 /* 0x18C2E4A5..0x18C2E544 and 0x18C2E6D7..0x18C2E776: the hardware flush when bit 0 of [0x18C38FCC] is set. The view
