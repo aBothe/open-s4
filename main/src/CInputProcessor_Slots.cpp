@@ -7,6 +7,7 @@
  *   SetOrderArgument (0x4ACB10, slot 168): this+0x14 = the dword at the argument's +8, returns true.
  *   All are thiscall with one stack argument (ret 4).
  */
+#include "game/BuildSpotIcon.hpp"
 #include "game/objects/TypeByteTable.hpp"
 #include "game/roles/SettlerTypeEntry.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -1996,18 +1997,15 @@ static void InsertIconNode(int32_t row, int32_t x, uint8_t value)
     InsertSparseNode(IconMap(), x, static_cast<uint32_t>(row), value);
 }
 
-/* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is the low byte of
-   this (or 0x4A when 0x4262C0 of pos is nonzero; the original reads the second stack argument, pos, not player): this is the original's behaviour, kept literally. With the flag: +0x20 = 0,
+/* 0x4AFE90 (thiscall, three stack arguments: player, pos, flag; ret 0xC; returns false). The base of the node values is 0x0A (0x4A when 0x4262C0 of pos is nonzero): the
+   local the original keeps in the stack slot next to the saved this (0x4AFEAA, 0x4AFEBE). With the flag: +0x20 = 0,
    the two GetClosestMapPoint of the gfx engine (1,1 and width-2, height-2), the four clamps to [4, [0x6829A8]-5], flag 0x794F00 = 1 and
    the commit. Without the flag: returns true when +0x20 >= 4; else the commit when 0x794F00 is set. Then two passes over the rows
    (+0x24..+0x30) with the bit of the player in the tile flags at 0x832828: the tile is built by 0x427610 (boundary; thiscall on
    0x6E4F80; x, row, player, pos, 0) and each set cell gets a node. */
 bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t flag)
 {
-    uint32_t base = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this));
-    if (RecordKindIsSeven(pos)) {
-        base = 0x4Au;
-    }
+    const BuildSpotIcon base = RecordKindIsSeven(pos) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
     const int32_t wLimit = static_cast<int32_t>(MapSize()) - 5;
     if (flag != 0) {
         scanPass = 0;
@@ -2043,9 +2041,9 @@ bool CInputProcessor::ScanBuildingSites(uint32_t player, uint32_t pos, uint32_t 
                 /* 0x427610 (boundary; thiscall on 0x6E4F80; x, row, player, pos, 0; ret 0x14) */
                 const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(x, row, static_cast<int>(player), static_cast<int>(pos), 0);
                 if (count > 0) {
-                    InsertIconNode(row, x, static_cast<uint8_t>(static_cast<uint32_t>(count) + static_cast<uint8_t>(base) - 1u));
+                    InsertIconNode(row, x, BuildSpotValue(base, count));
                 } else {
-                    InsertIconNode(row, x, 0);
+                    InsertIconNode(row, x, static_cast<uint8_t>(BuildSpotIcon::None));
                 }
             }
             x++;
@@ -2706,10 +2704,7 @@ void CInputProcessor::UpdateSiteCursor()
     }
     const uint32_t type = modeArgument;
     /* 0x4262C0 (boundary; cdecl, one argument; ret 0; the record kind is seven) */
-    uint32_t code = 0x0Au;
-    if (RecordKindIsSeven(type)) {
-        code = 0x4Au;
-    }
+    const BuildSpotIcon code = RecordKindIsSeven(type) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
     void *const state = game::states::game::CStateGame::Current();
     engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
     /* the mouse position of the CStateGame object */
@@ -2736,7 +2731,7 @@ void CInputProcessor::UpdateSiteCursor()
         const int32_t count = game::buildings::CBuildingLists::Instance().FindSite427610(curX, curY, static_cast<int>(player), static_cast<int>(type), 0);
         uint8_t value = 0;
         if (count > 0) {
-            value = static_cast<uint8_t>(static_cast<uint32_t>(count) + code - 1u);
+            value = BuildSpotValue(code, count);
         }
         InsertSparseNode(IconMap(), curX, static_cast<uint32_t>(curY), value);
         /* the six neighbours (table 0x5F7F68, pairs dx, dy), those inside the map */
@@ -2749,7 +2744,7 @@ void CInputProcessor::UpdateSiteCursor()
             }
             const int32_t n = game::buildings::CBuildingLists::Instance().FindSite427610(nx, ny, static_cast<int>(player), static_cast<int>(type), 0);
             if (n > 0) {
-                InsertIconNode(ny, nx, static_cast<uint8_t>(static_cast<uint32_t>(n) + code - 1u));
+                InsertIconNode(ny, nx, BuildSpotValue(code, n));
             } else {
                 InsertIconNode(ny, nx, 0);
             }
@@ -2763,16 +2758,16 @@ void CInputProcessor::UpdateSiteCursor()
         gfx->SetGfxObject(CursorMarker());
         return;
     }
-    if (icon >= 10 && icon <= 17) {
+    if (icon >= static_cast<uint8_t>(BuildSpotIcon::FirstRating) && icon <= static_cast<uint8_t>(BuildSpotIcon::LastRating)) {
         replacedIcon = icon;
         CursorCellX() = curX;
         CursorCellY() = curY;
-        InsertIconNode(curY, curX, static_cast<uint8_t>(icon - code + 0x12u));
-    } else if (icon == 0x4A) {
+        InsertIconNode(curY, curX, static_cast<uint8_t>(icon - static_cast<uint8_t>(code) + static_cast<uint8_t>(BuildSpotIcon::FirstHighlighted)));
+    } else if (icon == static_cast<uint8_t>(BuildSpotIcon::Single)) {
         replacedIcon = icon;
         CursorCellX() = curX;
         CursorCellY() = curY;
-        InsertIconNode(curY, curX, 0x4Bu);
+        InsertIconNode(curY, curX, static_cast<uint8_t>(BuildSpotIcon::SingleHighlighted));
     }
     /* the common tail: the gfx marker of the cell, the building image, the marker is set */
     CursorMarker()[1] = curX;
@@ -4742,10 +4737,7 @@ namespace game {
    The exit increments this+0x20 and returns false. */
 bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t flag)
 {
-    uint8_t base = 0x0Au;
-    if (RecordKindIsSeven(pos)) {
-        base = 0x4Au;
-    }
+    const BuildSpotIcon base = RecordKindIsSeven(pos) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
     const int32_t limit = static_cast<int32_t>(MapSize()) - 5;
     if (static_cast<uint8_t>(flag) != 0) {
         scanPass = 0;
@@ -4805,7 +4797,8 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
                 map->field24 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cursor));
             }
             const uint8_t kind = (cursor->key == static_cast<uint32_t>(x)) ? cursor->value : map->field28;
-            if ((kind >= 0x0Au && kind <= 0x11u) || kind == 0x4Au) {
+            if ((kind >= static_cast<uint8_t>(BuildSpotIcon::FirstRating) && kind <= static_cast<uint8_t>(BuildSpotIcon::LastRating))
+                || kind == static_cast<uint8_t>(BuildSpotIcon::Single)) {
                 continue;
             }
 
@@ -4814,7 +4807,7 @@ bool CInputProcessor::TileWindowStep(uint32_t player, uint32_t pos, uint32_t fla
             if (count <= 0) {
                 continue;
             }
-            const uint8_t value = static_cast<uint8_t>(static_cast<uint8_t>(base + static_cast<uint8_t>(count)) - 1u);
+            const uint8_t value = BuildSpotValue(base, count);
 
             /* insertion point in the key-ordered bucket: prev is the sentinel or the last node with a smaller key */
             util::TSparseMapU8::Node *prev = sentinel;
