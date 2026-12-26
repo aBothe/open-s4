@@ -224,6 +224,8 @@ public:
     /* 0x43F000 (thiscall, no arguments; ret 0; not virtual): the same sweep as SweepEntriesA for the other side of the entries (kind 1
        at 0x43F117, kind 2 at 0x43F0D6, kind 3 at 0x43F06E). The name is a guess. */
     void SweepEntriesB();
+    /* removes the record i of the entries; used by the two sweeps for a ship that is gone */
+    void DropEntry(uint32_t i);
 
     /* 0x43F190 (thiscall, no arguments; ret 0; not virtual): probes the object of word17C (its flags 0x3000000 block the branches),
        then the flags 0x27C, 0x294 and 0x288 of the role call one of the object routines (see the .cpp). The name is a guess. */

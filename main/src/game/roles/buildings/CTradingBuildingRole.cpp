@@ -3032,6 +3032,14 @@ int32_t game::roles::buildings::CTradingBuildingRole::ClearTable1D6Bits(int32_t 
     return index;
 }
 
+/* Not in the original (see BUGS.md 267). Drops record i itself, as KeyPairRemove does it (the last record is copied over it): that
+   function takes the first record with the id, and a reused id can own a valid record of another kind. */
+void game::roles::buildings::CTradingBuildingRole::DropEntry(uint32_t i)
+{
+    --entries2A4;
+    entries2A0[i] = *entries2A4;
+}
+
 /* 0x43EE50 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The entries are the 12-byte records from entries2A0 to
    entries2A4; begin and end are read again at every step, and the record is read by its index i (the original's ebx). A removal
    (KeyPairRemove, 0x43D230, with the id and the kind) steps i back by one before the step's increment, so the record that moved into
@@ -3045,8 +3053,8 @@ int32_t game::roles::buildings::CTradingBuildingRole::ClearTable1D6Bits(int32_t 
    again, SetOwnerValue(1) runs and 0x449240.
    Kind 3: the object of the id must be of kind 2 or 4 and CCart::GetPending138 must be 2; then ReleaseObjectB and Notify run and the
    record is removed with kind 3.
-   Bugs of the original kept: a null object or a kind-1 object with a null +0x64 reads address 0x64 (kind 2) or crashes on the kind
-   byte (kind 1); GetDwordB8 of a null object reads address 0xB8. */
+   Fixed here (BUGS.md 267): a kind-1 record whose object is gone is dropped; the original reads the kind byte of a null object.
+   Bug of the original kept: a null object or a kind-1 object with a null +0x64 reads address 0x64 (kind 2). */
 void game::roles::buildings::CTradingBuildingRole::SweepEntriesA()
 {
     uint32_t i = 0;
@@ -3062,7 +3070,11 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesA()
         if (kind == 1) {
             /* 0x43EF70 */
             game::simulation::ObjectBase *const obj = TradingObjectAt(id);
-            if (TradingKindOf(obj) == 2 && obj != nullptr) {
+            if (obj == nullptr) {
+                DropEntry(i);
+                continue;
+            }
+            if (TradingKindOf(obj) == 2) {
                 if (game::simulation::GetDwordB8(obj) == 2) {
                     /* 0x4688C0 (ClearSecondaryIdAndDispatch), then 0x4687F0 (RunSecondaryDispatch) on the ship */
                     game::simulation::CTransportShip *const ship = reinterpret_cast<game::simulation::CTransportShip *>(obj);
@@ -3113,8 +3125,9 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesA()
 
 /* 0x43F000 (thiscall, no arguments; ret 0; not virtual). The name is a guess. The same record walk as SweepEntriesA (begin and end read
    at every step, the index i, a removal steps i back). The eax left at the ret is not reproduced.
-   Kind 1: the object of the id is kept when its kind is 2 or 4 (else null, the original's select). GetDwordB8 of it (0x468BD0, a null
-   object crashes there) equal to 1 runs RunSecondaryDispatch (0x4687F0) and removes the record with kind 1.
+   Kind 1: the object of the id is kept when its kind is 2 or 4 (else null, the original's select). GetDwordB8 of it (0x468BD0) equal
+   to 1 runs RunSecondaryDispatch (0x4687F0) and removes the record with kind 1. Fixed here (BUGS.md 267): when the select gives null
+   the record is dropped; the original calls the getter with it and crashes at 0x468BD0.
    Kind 2: the object of the id must be of kind 1; its dword +0x64 is the task owner. When GetDwordAt40 of the owner is 1, 0x448DE0
    runs and the record is removed with kind 2.
    Kind 3: the object of the id must be of kind 2 or 4 and CCart::GetPending138 must be 1; then Notify runs and the record is removed
@@ -3139,6 +3152,10 @@ void game::roles::buildings::CTradingBuildingRole::SweepEntriesB()
                 const uint8_t objKind = TradingKindOf(obj);
                 if (objKind != 4 && objKind != 2)
                     obj = nullptr;
+            }
+            if (obj == nullptr) {
+                DropEntry(i);
+                continue;
             }
             if (game::simulation::GetDwordB8(obj) == 1) {
                 /* 0x4687F0 (RunSecondaryDispatch) on the ship */

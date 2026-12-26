@@ -107,11 +107,14 @@ void ArmObjectTaskB(void *self, unsigned id)
 }
 
 /* 0x43FEE0 (thiscall, the id; ret 4). The original calls the getter 0x468BD0 twice (for the value-2 test and, when that fails,
-   for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result. */
+   for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result.
+   Fixed here (BUGS.md 267): an id that names no ship ends after the pair is removed; the original reads +0xB8 of null. */
 void HandleKindOne(void *self, unsigned id)
 {
     ObjectBase *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 1);
+    if (target == nullptr)
+        return;
     uint32_t state = GetDwordB8(target);
     if (state == 2)
     {
