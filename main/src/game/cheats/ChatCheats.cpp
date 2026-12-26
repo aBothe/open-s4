@@ -3,13 +3,15 @@
  * @brief ChatCheats: the cheats typed into the chat
  * @details
  *   "!hjb" (CHJBMgr, works in network games too), "!incubation2" (switches the other cheats on or off), and with
- *   them on "!win" (of the original) and, added by the rebuild, "!holymoly" (100 mana for the local player) and
- *   "!marcopolo" (lifts the fog of war, or brings it back).
+ *   them on "!win" (of the original) and, added by the rebuild, "!holymoly" (100 mana for the local player),
+ *   "!marcopolo" (lifts the fog of war, or brings it back), "!cornucopia" (fills the production and deliver piles of the
+ *   local player's buildings).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
 #include "s4.h"
 #include <string.h>
 #include "engine/IEventEngine.hpp"
+#include "game/buildings/CBuildingLists.hpp"
 #include "game/cheats/ChatCheats.hpp"
 #include "game/cheats/CHJBMgr.hpp"
 #include "game/map/CFogging.hpp"
@@ -84,6 +86,9 @@ void ChatCheats::Command(MsvcString text)
         /* not in the original */
         ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
         fog->SetLifted(fog->IsLifted() ? ::game::map::CFogging::FogLift::Off : ::game::map::CFogging::FogLift::On);
+    } else if (MSVCP60_EqCStr(&text, "!cornucopia")) {
+        /* not in the original */
+        ::game::buildings::CBuildingLists::Instance().FillGoodPiles(::game::CPlayerManager::LocalPlayer());
     }
     text.Free();
 }

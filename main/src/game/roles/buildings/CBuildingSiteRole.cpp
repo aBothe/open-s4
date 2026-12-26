@@ -670,7 +670,7 @@ void CBuildingSiteRole::SendBatches(uint32_t x, int32_t y, uint32_t kind, uint32
     uint32_t count = delivered >> 1;
     void *sink = game::simulation::CPileManager::Instance();
     while (count > 0) {
-        const uint32_t batch = count > 8 ? 8u : count;
+        const uint32_t batch = count > game::simulation::CPile::kCapacity ? game::simulation::CPile::kCapacity : count;
         static_cast<game::simulation::CPileManager *>(sink)->DepositNear(static_cast<int>(x), y, static_cast<int>(kind), static_cast<int>(batch));
         count -= batch;
     }
@@ -1146,7 +1146,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     const uint32_t id = static_cast<uint32_t>(obj->id);
     if (boardPile != 0) {
         const int32_t reach = PileReach(boardPile);
-        if (reach < static_cast<int32_t>(boardsNeeded) - static_cast<int32_t>(boardsDelivered) && reach < 8) {
+        if (reach < static_cast<int32_t>(boardsNeeded) - static_cast<int32_t>(boardsDelivered) && reach < game::simulation::CPile::kCapacity) {
             void *sector = SectorOf(n);
             if (static_cast<uint8_t *>(sector)[0x1C] == 0 || boardClaim != 0)
                 static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 7u);
@@ -1154,7 +1154,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     }
     if (stonePile != 0) {
         const int32_t reach = PileReach(stonePile);
-        if (reach < static_cast<int32_t>(stoneNeeded) - static_cast<int32_t>(stonesDelivered) && reach < 8) {
+        if (reach < static_cast<int32_t>(stoneNeeded) - static_cast<int32_t>(stonesDelivered) && reach < game::simulation::CPile::kCapacity) {
             void *sector = SectorOf(n);
             if (static_cast<uint8_t *>(sector)[0x1D] == 0 || stoneClaim != 0)
                 static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0x20u);
@@ -1162,7 +1162,7 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     }
     if (goldPile != 0) {
         const int32_t reach = PileReach(goldPile);
-        if (reach < static_cast<int32_t>(goldNeeded) - static_cast<int32_t>(goldDelivered) && reach < 8) {
+        if (reach < static_cast<int32_t>(goldNeeded) - static_cast<int32_t>(goldDelivered) && reach < game::simulation::CPile::kCapacity) {
             void *sector = SectorOf(n);
             static_cast<game::ecosector::CEcoSector *>(sector)->PushToKindQueue(id, 0xEu);
         }

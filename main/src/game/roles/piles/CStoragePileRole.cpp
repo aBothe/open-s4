@@ -38,7 +38,7 @@ void CStoragePileRole::Save(msvc6::OStream &stream)
 void CStoragePileRole::Attach(game::simulation::CPile *pile)
 {
     IPileRole::Attach(pile);
-    pile->roleType = 2;
+    pile->roleType = game::simulation::PileRoleType::Storage;
     pile->flag50 = 1;
     S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
 }

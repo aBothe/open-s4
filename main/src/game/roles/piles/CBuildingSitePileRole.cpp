@@ -49,7 +49,7 @@ void CBuildingSitePileRole::Slot2(game::simulation::CPile *pile, void *unused)
 void CBuildingSitePileRole::Attach(game::simulation::CPile *pile)
 {
     IPileRole::Attach(pile);                /* 0x41BFB0 */
-    pile->roleType = 5;                     /* +0x48 of the pile */
+    pile->roleType = game::simulation::PileRoleType::BuildingSite;                     /* +0x48 of the pile */
     pile->flag50 = 0;
 }
 

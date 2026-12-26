@@ -51,7 +51,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
     IPileRole::Attach(pile);                /* 0x41BFB0, the interface attach */
     PILE_VT_SLOT26(pile);                   /* the pile's slot 26; the result is not used */
     pile->AddFlag(ObjectFlags::Visible);                 /* or dh, 1: bit 8 of the pile's dword at +0x14 */
-    pile->roleType = 3;                     /* +0x48 of the pile: the role type of an any-where pile */
+    pile->roleType = game::simulation::PileRoleType::AnyWhere;                     /* +0x48 of the pile: the role type of an any-where pile */
     pile->flag50 = 1;
     if (PILE_VT_GETBYTE21(pile) != 0) {
         S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);

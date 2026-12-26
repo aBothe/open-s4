@@ -637,7 +637,7 @@ void CDonkeyRole::DropCargo(game::simulation::ObjectBase *settler)
     for (int kind = 0; kind < 0x2B; ++kind) {
         int remaining = CarriedCount(kind);
         while (remaining != 0) {
-            const int batch = (remaining <= 8) ? remaining : 8;
+            const int batch = (remaining <= game::simulation::CPile::kCapacity) ? remaining : game::simulation::CPile::kCapacity;
             const game::map::MapPosition pos = settler->pos;
             game::simulation::CPileManager::Instance()->DepositNear(pos.X(), pos.Y(), kind, batch);
             TakeCarried(kind, batch);

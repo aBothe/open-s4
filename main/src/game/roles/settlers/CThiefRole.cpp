@@ -517,7 +517,7 @@ bool CThiefRole::FindCarryCell(game::simulation::ObjectBase *settler)
             continue;
         }
         auto *pile = static_cast<game::simulation::CPile *>(obj);
-        if (owner == settlerPlayer && pile->roleType != 3) {
+        if (owner == settlerPlayer && pile->roleType != game::simulation::PileRoleType::AnyWhere) {
             continue;
         }
         if (pile->HasFlag(game::simulation::ObjectFlags::Marked)) {

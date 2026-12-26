@@ -804,14 +804,14 @@ int32_t CTradingBuildingRole::KindShortfall(int32_t kind)
         const uint32_t value = pile->GetPileKind();
         game::roles::piles::CTradePileRole *const tradeRole = reinterpret_cast<game::roles::piles::CTradePileRole *>(role);
         if (value == found) {
-            sum += 8u - tradeRole->Counter();
+            sum += game::simulation::CPile::kCapacity - tradeRole->Counter();
             /* virtual slot 10 of the pile (its meaning is not named) */
             sum -= pile->GetAmountByte();
             sum -= pile->byte47;
         }
         const uint32_t state = tradeRole->State();
         if (state == 0 || state == 5)
-            sum += 8u;
+            sum += game::simulation::CPile::kCapacity;
         ++i;
     } while (i < static_cast<int8_t>(footprint->tradePileCount));
 
@@ -1121,7 +1121,7 @@ bool CTradingBuildingRole::AssignIdlePilesForIndex(game::simulation::CBuilding *
 
         /* the room: the byte +0x47 is read before slot 10, then slot 10 and Counter() are taken off the 8 */
         const int32_t byte47 = pile->byte47;
-        int32_t room = 8 - byte47;
+        int32_t room = game::simulation::CPile::kCapacity - byte47;
         room -= static_cast<int32_t>(pile->GetAmountByte());
         room -= static_cast<int32_t>(tradeRole->Counter());
         if (remaining < room)
@@ -1242,7 +1242,7 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
         if (slot15(pile) != index)
             continue;
         const int32_t byte47 = pile->byte47;
-        int32_t room = 8 - byte47;
+        int32_t room = game::simulation::CPile::kCapacity - byte47;
         room -= slot10(pile);
         room -= static_cast<int32_t>(tradeRole->Counter());
         const int32_t take = remaining < room ? remaining : room;
@@ -1272,7 +1272,7 @@ bool CTradingBuildingRole::AssignPilesForTable180(game::simulation::CBuilding *b
         if (S4R_AINode_KindLink(sector, static_cast<uint32_t>(index)) == 0)
             continue;
         const int32_t byte47 = pile->byte47;
-        int32_t room = 8 - byte47;
+        int32_t room = game::simulation::CPile::kCapacity - byte47;
         room -= slot10(pile);
         room -= static_cast<int32_t>(tradeRole->Counter());
         const int32_t take = remaining < room ? remaining : room;
@@ -1496,7 +1496,7 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
         (void)pile->CellIndex(); /* 0x472930: the original calls it and drops the result */
         const int32_t byte47 = static_cast<int32_t>(pile->byte47); /* read before the slot 10 call */
         const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
-        const int32_t room = 8 - byte47 - slot10 - static_cast<int32_t>(tradeRole->Counter());
+        const int32_t room = game::simulation::CPile::kCapacity - byte47 - slot10 - static_cast<int32_t>(tradeRole->Counter());
         const int32_t placed = (count >= room) ? room : count;
         if (placed != 0) {
             for (int32_t n = 0; n < placed; ++n)
@@ -1520,8 +1520,8 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
             accepted = (state == 5) || (state == 1) || (word17E == 0 && tradeRole->State() == 0);
         }
         const int32_t slot10 = static_cast<int32_t>(pile->GetAmountByte());
-        const int32_t amount = (count > 8) ? 8 : count;
-        const bool hasRoom = (8 - slot10) >= amount;
+        const int32_t amount = (count > game::simulation::CPile::kCapacity) ? game::simulation::CPile::kCapacity : count;
+        const bool hasRoom = (game::simulation::CPile::kCapacity - slot10) >= amount;
         if (!accepted || !hasRoom)
             continue;
         /* the second slot 10 call: a pile with work left is passed over */
@@ -1529,8 +1529,8 @@ int32_t CTradingBuildingRole::PlaceKeyOnPiles(int32_t key, int32_t count, uint32
             continue;
 
         int32_t placedHere;
-        if (count >= 8)
-            placedHere = 8;
+        if (count >= game::simulation::CPile::kCapacity)
+            placedHere = game::simulation::CPile::kCapacity;
         else if (count != 0)
             placedHere = count;
         else
@@ -1598,7 +1598,7 @@ void CTradingBuildingRole::ServeCarrierGoods()
         if (count != 0 && KindShortfall(kind) == 0) {
             int32_t remaining = count;
             do {
-                const int32_t chunk = (remaining > 8) ? 8 : remaining;
+                const int32_t chunk = (remaining > game::simulation::CPile::kCapacity) ? game::simulation::CPile::kCapacity : remaining;
                 const int32_t point = building->point4C;
                 game::simulation::CPileManager::Instance()->DepositNear(point & 0xFFFF, point >> 16, kind, chunk);
                 cart->RemoveGoods(kind, chunk);
@@ -2213,7 +2213,7 @@ void CTradingBuildingRole::SweepDonkeyTarget()
         if (c != 0 && KindShortfall(index) == 0) {
             while (c != 0) {
                 /* the chunk: c when it is at most 8 (a signed compare), else 8 */
-                const int32_t chunk = (c <= 8) ? c : 8;
+                const int32_t chunk = (c <= game::simulation::CPile::kCapacity) ? c : game::simulation::CPile::kCapacity;
                 const uint32_t point = static_cast<uint32_t>(static_cast<int>(donkey->pos));
                 game::simulation::CPileManager::Instance()->DepositNear(static_cast<int32_t>(point & 0xFFFFu), static_cast<int32_t>(point) >> 16, index, chunk);
                 task->TakeCarried(index, chunk);
@@ -2330,7 +2330,7 @@ void CTradingBuildingRole::SweepShipTarget()
         if (count != 0 && KindShortfall(index) == 0) {
             while (count != 0) {
                 /* the chunk: the count, at most eight (a signed compare, as the original's jle) */
-                const int32_t chunk = (count <= 8) ? count : 8;
+                const int32_t chunk = (count <= game::simulation::CPile::kCapacity) ? count : game::simulation::CPile::kCapacity;
                 const uint32_t point = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(owner)->point4C);
                 game::simulation::CPileManager::Instance()->DepositNear(static_cast<int32_t>(point & 0xFFFFu), static_cast<int32_t>(point) >> 16, index, chunk);
                 static_cast<game::simulation::CTransportShip *>(ship)->ConsumeCountForKey(static_cast<uint32_t>(index), static_cast<uint32_t>(chunk));
@@ -2490,7 +2490,7 @@ void CTradingBuildingRole::SetPileStatesFive(int32_t count)
             auto *role = reinterpret_cast<game::roles::piles::CTradePileRole *>(*reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(pile) + 0x58));
             if (role->State() == 0) {
                 role->SetState(5);
-                count -= 8;
+                count -= game::simulation::CPile::kCapacity;
             }
         }
     }
@@ -3376,7 +3376,7 @@ void game::roles::buildings::CTradingBuildingRole::RouteCartGoods()
             if (KindShortfall(kind) != 0)
                 continue;
             do {
-                const int32_t chunk = goods <= 8 ? goods : 8;
+                const int32_t chunk = goods <= game::simulation::CPile::kCapacity ? goods : game::simulation::CPile::kCapacity;
                 const uint32_t point = static_cast<uint32_t>(static_cast<game::simulation::CBuilding *>(building)->point4C);
                 game::simulation::CPileManager::Instance()->DepositNear(static_cast<int32_t>(point & 0xFFFFu),
                                                                         static_cast<int32_t>(point) >> 16, kind, chunk);

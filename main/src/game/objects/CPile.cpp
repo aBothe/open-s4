@@ -49,7 +49,6 @@ namespace game::simulation {
 #define PILE_RECORD_DWORDS    0xB4u
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
-#define PILE_CAPACITY         8                                  /* the most items a pile holds */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
 
@@ -89,7 +88,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     kind = ObjectKind::Pile;
     byte46 = 0;
     byte47 = 0;
-    roleType = 0;
+    roleType = PileRoleType::Production;
     word4C = word4CArg;
     word4E = word4EArg;
     word52 = 0;
@@ -115,7 +114,7 @@ int CPile::AddAmount(int count)
 {
     if (count <= 0)
         return 0;
-    int room = PILE_CAPACITY - byte47 - amountByte;
+    int room = kCapacity - byte47 - amountByte;
     if (room <= 0)
         return 0;
     if (count > room)
@@ -194,7 +193,7 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
     stream >> (&value);
     byte47 = (uint8_t)value;
     stream >> (&value);
-    roleType = (uint8_t)value;
+    roleType = static_cast<PileRoleType>(value);
     stream >> (&value);
     byte49 = (uint8_t)value;
     stream >> (&value);
@@ -364,11 +363,11 @@ void game::simulation::CPile::QueueStepSlot16(int32_t objectId)
    room that the count is also cut to. The amount and the reserved byte are written before CountAmount, as in the listing. */
 void game::simulation::CPile::AddFromReserve(int count)
 {
-    int room = 8 - static_cast<int>(amountByte);
+    int room = kCapacity - static_cast<int>(amountByte);
     const int reserved = static_cast<int>(byte47);
     if (room < 0) {
         room = 0;
-        amountByte = 8;
+        amountByte = kCapacity;
     }
     int n = count;
     if (n > room)
@@ -540,7 +539,7 @@ int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t 
    times is x125, shl 5 is x32). Both bytes are read zero-extended; the result is signed. The name is a guess. */
 int32_t game::simulation::CPile::RoomScore()
 {
-    const int32_t room = (8 - static_cast<int32_t>(amountByte)) * 2 - static_cast<int32_t>(byte47);
+    const int32_t room = (kCapacity - static_cast<int32_t>(amountByte)) * 2 - static_cast<int32_t>(byte47);
     return static_cast<int32_t>(static_cast<uint32_t>(room) * 4000u);
 }
 

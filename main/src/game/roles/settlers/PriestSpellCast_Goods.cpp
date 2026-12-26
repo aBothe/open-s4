@@ -97,8 +97,8 @@ int32_t PriestSpellCast::CreatePresents()
         if (most > 1) {
             const uint32_t spread = static_cast<uint32_t>((most + 2) >> 1);
             count = most - static_cast<int32_t>((game::CGameType::Running().NextRandom() >> 16) % spread);
-            if (count > 8)
-                count = 8;
+            if (count > game::simulation::CPile::kCapacity)
+                count = game::simulation::CPile::kCapacity;
         }
 
         const int pileId = game::simulation::CPileManager::Instance()->Create(cellX, cellY, static_cast<uint8_t>(good), count,

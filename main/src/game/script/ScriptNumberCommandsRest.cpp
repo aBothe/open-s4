@@ -12,6 +12,7 @@
  */
 
 #include "s4.h"
+#include "game/objects/CPile.hpp"
 #include "lua/LuaCore.hpp"
 #include "engine/IEventEngine.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -185,7 +186,7 @@ void CC_CDECL S4R_LuaDepositPile(void)
     const int y = IntArg(holder, 2);
     const int value = IntArg(holder, 3);
     const int count = IntArg(holder, 4);
-    if (CellInMap(x, y) && value > 0 && value < 0x2B && count > 0 && count <= 8)
+    if (CellInMap(x, y) && value > 0 && value < 0x2B && count > 0 && count <= game::simulation::CPile::kCapacity)
         S4R_CPileManager_DepositNear(game::simulation::CPileManager::Instance(), x, y, value, count);
 }
 

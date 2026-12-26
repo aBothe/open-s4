@@ -159,7 +159,7 @@ void CAnimalRanchRole::Slot3(game::simulation::ObjectBase *obj)
         game::simulation::ObjectBase *waiting = game::simulation::CObjectList::Instance()[
             reinterpret_cast<game::roles::buildings::CWorkUpBuildingRole *>(this)->word17E];
         const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth());
-        if (answer >= 8) {
+        if (answer >= game::simulation::CPile::kCapacity) {
             obj->RegisterForLogicUpdate(0x1F);
             return;
         }

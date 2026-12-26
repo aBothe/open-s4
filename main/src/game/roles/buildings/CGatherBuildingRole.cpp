@@ -146,7 +146,7 @@ void CGatherBuildingRole::Step(game::simulation::CBuilding *building)
         if (byte1D != 0 && building->HasFlag(ObjectFlags::Working)) {
             game::simulation::ObjectBase *found = CObjectList::Instance()[foundId];
             const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(found, 10))(found);
-            if (slot10 < 8) {
+            if (slot10 < game::simulation::CPile::kCapacity) {
                 if (building->type == 7) {
                     const uint32_t cellRecord = building->CellRecordHighWord();
                     const uint32_t point = static_cast<uint32_t>(building->point50);

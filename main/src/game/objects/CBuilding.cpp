@@ -14,6 +14,7 @@
 #include "game/map/TileRecord.hpp"
 #include "game/RttiTypes.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/GoodKind.hpp"
 #include "game/roles/TypedBuildingRole.hpp"
 #include "s4.h"
 #include "game/objects/DrawRecord.hpp"
@@ -1205,6 +1206,20 @@ int32_t CC_THISCALL S4R_CBuilding_HandleEventInRole(game::simulation::CBuilding 
     const int32_t result = self->HandleEventInRole(event);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void game::simulation::CBuilding::FillGoodPiles()
+{
+    for (ObjectIdList::Node *node = objects.sentinel->next; node != objects.sentinel; node = node->next) {
+        ObjectBase *const object = CObjectList::Instance()[node->id];
+        if (object == NULL || object->kind != ObjectKind::Pile)
+            continue;
+        CPile *const pile = static_cast<CPile *>(object);
+        if (static_cast<::game::GoodKind>(pile->pileKind) == ::game::GoodKind::NoGood)
+            continue;
+        if (pile->roleType == PileRoleType::Production || pile->roleType == PileRoleType::Deliver)
+            pile->AddAmount(CPile::kCapacity);
+    }
 }
 
 /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): the list at +0x5C gets the id, and the value is the word +8 of this building */

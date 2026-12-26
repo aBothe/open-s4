@@ -55,6 +55,7 @@
  *   building branch may not run in romans1.
  */
 #include "game/map/TileRecord.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/CTiling.hpp"
 #include "game/roles/settlers/CDonkeyRole.hpp"
@@ -1208,8 +1209,8 @@ bool CCart::DepositGarrisonPlans()
             /* the count is read again at every pass; a callee may change the plan */
             for (int done = 0; done < (int32_t)plan.word0;) {
                 int chunk = (int32_t)plan.word0 - done;
-                if (chunk > 8)
-                    chunk = 8;
+                if (chunk > game::simulation::CPile::kCapacity)
+                    chunk = game::simulation::CPile::kCapacity;
                 const game::map::MapPosition at(pos);
                 const int x = at.X();
                 const int y = at.Y();

@@ -324,7 +324,7 @@ void game::roles::buildings::CWorkUpBuildingRole::Slot3(game::simulation::Object
     }
     game::simulation::ObjectBase *waiting = CObjectList::Instance()[word17E];
     const int32_t answer = static_cast<int32_t>(waiting->CallGetHealth()); /* a full eax: cmp with 8, signed */
-    if (answer >= 8 || !AllIdsAmountAboveByte46(obj)) {
+    if (answer >= game::simulation::CPile::kCapacity || !AllIdsAmountAboveByte46(obj)) {
         obj->RegisterForLogicUpdate(0x1F);
         return;
     }

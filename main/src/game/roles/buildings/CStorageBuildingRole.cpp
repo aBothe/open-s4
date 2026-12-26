@@ -215,9 +215,9 @@ uint32_t CStorageBuildingRole::FindPileIdForKey(int32_t key)
         if (slot15 != key)
             continue;
         const int32_t health = static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetAmountByte());
-        if (health >= 8)
+        if (health >= game::simulation::CPile::kCapacity)
             continue;
-        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) < 8 - health)
+        if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) < game::simulation::CPile::kCapacity - health)
             return ids[i];
     }
     return 0;
@@ -238,12 +238,12 @@ uint32_t CStorageBuildingRole::SumForKey(int32_t key)
         /* 0x41CB60 (thiscall, no arguments; ret 0): the state of the pile role (the dword at +8 of the role) */
         const uint32_t state = reinterpret_cast<game::roles::piles::CTradePileRole *>(cpile->role)->State();
         if (state == 0) {
-            sum += 8u;
+            sum += game::simulation::CPile::kCapacity;
         } else if (state == 1 || state == 2) {
             if (static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->GetPileKind()) == key) {
                 const uint32_t byte47 = static_cast<uint32_t>(cpile->byte47);
                 const uint32_t slot10 = static_cast<game::simulation::CPile *>(pile)->GetAmountByte();
-                sum += 8u - byte47 - slot10;
+                sum += game::simulation::CPile::kCapacity - byte47 - slot10;
             }
         }
     }

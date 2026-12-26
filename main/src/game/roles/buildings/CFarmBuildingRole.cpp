@@ -98,7 +98,7 @@ void CFarmBuildingRole::Step(game::simulation::ObjectBase *obj)
 
         game::simulation::ObjectBase *target = CObjectList::Instance()[objectId];
         const int32_t slot10 = reinterpret_cast<int32_t (CC_THISCALL *)(void *)>(VFUNC(target, 10))(target);
-        if (slot10 < 8 && SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 0)) {
+        if (slot10 < game::simulation::CPile::kCapacity && SearchCandidate(static_cast<game::simulation::CBuilding *>(obj), 0)) {
             game::simulation::ObjectBase *t = CObjectList::Instance()[targetId];
             t->AddFlag(ObjectFlags::Visible);
             game::tasks::CEntityEvent event = {ENTITY_EVENT_VTBL, 5, 0, 0, static_cast<int>(word0C), field10};

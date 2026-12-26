@@ -125,6 +125,10 @@ public:
     /* 0x420380 (thiscall, one argument: the value; ret 4; virtual slot 31): the object list at +0x5C gets NotifyEach with the value (see ObjectIdList) */
     void NotifyIds(int32_t value);
 
+    /* not in the original (the cheat "!cornucopia"): the production and deliver piles in the object list at +0x5C are filled
+       with CPile::AddAmount, up to eight goods less the room reserved for goods on their way */
+    void FillGoodPiles();
+
     /* 0x420360 (thiscall, one argument: the value; ret 4; virtual slot 16): removes the value from the object list at +0x5C (RemoveIdAndNotify), then calls virtual slot 31 of the role at +0x58 with this and the value */
     void RemoveIdAndNotifyRole(int32_t value);
 

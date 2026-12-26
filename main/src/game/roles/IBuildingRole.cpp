@@ -1,6 +1,7 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x429A50 (slot 26), 0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "game/movement/WalkTables.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CellOffsetTable.hpp"
@@ -181,9 +182,9 @@ void DepositRun(const game::simulation::ObjectBase *obj, int value, int count)
 {
     if (count == 0)
         return;
-    while (count > 8) {
-        game::simulation::CPileManager::Instance()->DepositNear(obj->pos.X(), obj->pos.Y(), value, 8);
-        count -= 8;
+    while (count > game::simulation::CPile::kCapacity) {
+        game::simulation::CPileManager::Instance()->DepositNear(obj->pos.X(), obj->pos.Y(), value, game::simulation::CPile::kCapacity);
+        count -= game::simulation::CPile::kCapacity;
     }
     game::simulation::CPileManager::Instance()->DepositNear(obj->pos.X(), obj->pos.Y(), value, count);
 }

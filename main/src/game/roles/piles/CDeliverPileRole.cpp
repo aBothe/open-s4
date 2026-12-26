@@ -66,7 +66,7 @@ void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
 void CDeliverPileRole::Attach(game::simulation::CPile *pile)
 {
     IPileRole::Attach(pile);
-    pile->roleType = 1;
+    pile->roleType = game::simulation::PileRoleType::Deliver;
     pile->flag50 = 1;
 }
 
@@ -78,7 +78,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
 {
     if (pile->flag50 != 0)
         return;
-    if (pile->byte47 + pile->amountByte < 8) {
+    if (pile->byte47 + pile->amountByte < game::simulation::CPile::kCapacity) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = game::map::Landscape::Get().TileIds()[cell];
         unsigned index = PileTargetIndex(id);

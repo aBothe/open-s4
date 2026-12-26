@@ -472,7 +472,7 @@ uint32_t CWorkshopBuildingRole::FindIdWhereValueAndByteSum(int key)
             continue;
         const game::simulation::CPile *pile = static_cast<const game::simulation::CPile *>(object);
         const uint32_t sum = (uint32_t)pile->byte47 + (uint32_t)pile->amountByte;
-        if (sum < 8)
+        if (sum < game::simulation::CPile::kCapacity)
             return ids[i];
     }
     return 0;

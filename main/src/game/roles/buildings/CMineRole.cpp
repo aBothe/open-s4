@@ -212,7 +212,7 @@ void CMineRole::StartObjectTask(game::simulation::ObjectBase *object)
         return;
     }
     game::simulation::ObjectBase *watched = CObjectList::Instance()[word17E];
-    if (static_cast<int32_t>(watched->CallGetHealth()) >= 8) {
+    if (static_cast<int32_t>(watched->CallGetHealth()) >= game::simulation::CPile::kCapacity) {
         object->RegisterForLogicUpdate(0x1F);
         return;
     }
@@ -852,7 +852,7 @@ void game::roles::buildings::CMineRole::FillFirstPile()
     if (pile == nullptr || pile->kind != game::simulation::ObjectKind::Pile)
         return;
     const int32_t amount = ((int32_t(CC_THISCALL *)(void *))VFUNC(pile, 10))(pile);   /* slot 10: the pile's amount byte */
-    const int32_t room = 8 - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) - amount;
+    const int32_t room = game::simulation::CPile::kCapacity - static_cast<int32_t>(static_cast<game::simulation::CPile *>(pile)->byte47) - amount;
     if (room > 0)
         static_cast<game::simulation::CPile *>(pile)->AddAmount(room);
 }

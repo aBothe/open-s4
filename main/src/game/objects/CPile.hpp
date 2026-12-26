@@ -27,6 +27,7 @@
 #include "game/objects/DrawRecord.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/PileRoleType.hpp"
 #include "game/tasks/CTaskEntryList.hpp"
 
 namespace game {
@@ -39,6 +40,9 @@ namespace game::simulation {
 
 class CPile : public ObjectBase {
 public:
+    /* the most goods a pile holds: the amount (+0x45) plus the room reserved for goods on their way (+0x47) */
+    static constexpr int kCapacity = 8;
+
     /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor. The base ObjectBase::Construct(id) runs first,
        then the record fields, the vtable, the sub-object, the kind and the position; the cell words are set (0x401C40 with the
        id and the flags), the statistics of the amount (CountAmount, 0x41AAE0), and the role's slot 9 with this. x and y are
@@ -277,7 +281,7 @@ public:
     uint8_t  amountByte;             /* +0x45: the low byte of the amount */
     uint8_t  byte46;                 /* +0x46: zeroed by the constructor, read by the load */
     uint8_t  byte47;                 /* +0x47: zeroed by the constructor, read by the load */
-    uint8_t  roleType;               /* +0x48: the role's type, the argument of the role factory 0x41B4D0 (zeroed by the constructor) */
+    PileRoleType roleType;           /* +0x48: the role's type, the argument of the role factory 0x41B4D0 (zeroed by the constructor) */
     uint8_t  byte49;                 /* +0x49: the constructor's ninth argument */
     uint8_t  byte4A;                 /* +0x4A: the constructor's eighth argument */
     uint16_t word4C;                 /* +0x4C: the constructor's tenth argument (a short in the save) */

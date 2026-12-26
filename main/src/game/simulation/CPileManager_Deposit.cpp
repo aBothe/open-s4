@@ -69,10 +69,10 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
                 uint32_t v = MappedValue((uint32_t)value, ::game::map::TileRecord::At(game::map::Landscape::Get().TileIds()[cell]).OwningPlayer());
                 ObjectBase *obj = CObjectList::Instance()[pileId];
                 CPile *pile = static_cast<CPile *>(obj);
-                if (obj->CallSlot15() == v && pile->roleType == 3) {
+                if (obj->CallSlot15() == v && pile->roleType == game::simulation::PileRoleType::AnyWhere) {
                     int stored = pile->byte47;
-                    if (static_cast<int>(obj->CallGetHealth()) + stored < 8) {
-                        int room = 8 - stored - static_cast<int>(obj->CallGetHealth());
+                    if (static_cast<int>(obj->CallGetHealth()) + stored < game::simulation::CPile::kCapacity) {
+                        int room = game::simulation::CPile::kCapacity - stored - static_cast<int>(obj->CallGetHealth());
                         int add = room < remaining ? room : remaining;
                         pile->AddAmount(add);
                         remaining -= add;

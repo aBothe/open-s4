@@ -132,7 +132,7 @@ void CTradePileRole::Slot8(game::simulation::CPile *pile)
     int32_t current = static_cast<int32_t>(counter);
     uint32_t byte47 = pile->byte47;
     uint32_t got = PILE_VT_GETBYTE21(pile);
-    int32_t limit = 8 - static_cast<int32_t>(byte47) - static_cast<int32_t>(got);
+    int32_t limit = game::simulation::CPile::kCapacity - static_cast<int32_t>(byte47) - static_cast<int32_t>(got);
     if (current < limit)
         counter = static_cast<uint32_t>(current + 1);
 }
@@ -141,7 +141,7 @@ void CTradePileRole::Slot8(game::simulation::CPile *pile)
 void CTradePileRole::Attach(game::simulation::CPile *pile)
 {
     savedWord = pile->id;
-    pile->roleType = 4;
+    pile->roleType = game::simulation::PileRoleType::Trade;
     pile->word2A = 0;
     pile->word28 = 0;
     pile->flag50 = 0;

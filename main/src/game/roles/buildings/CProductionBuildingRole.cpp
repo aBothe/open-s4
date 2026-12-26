@@ -5,6 +5,7 @@
    Not rebuilt yet (original code): the stream constructor (around 0x436000) and the factory's inline
    constructor (0x424CE0). */
 #include "game/ecosector/EcoVector.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
@@ -714,7 +715,7 @@ bool game::roles::buildings::CProductionBuildingRole::SumListASlot10BelowEight()
         game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[begin[index]];
         sum += ((int32_t (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
     }
-    return sum < 8;
+    return sum < game::simulation::CPile::kCapacity;
 }
 
 /* 0x436B40 (thiscall, no argument read; ret 4; not virtual): true when the virtual slot 10 of each object of the second list

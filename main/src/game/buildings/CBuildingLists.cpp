@@ -64,6 +64,20 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
+/* not in the original (the cheat "!cornucopia") */
+void CBuildingLists::FillGoodPiles(int player)
+{
+    for (int kind = 0; kind < kBuildingTypes; kind++) {
+        for (uint32_t id = first[player][kind]; id != 0;) {
+            auto *const building = static_cast<game::simulation::CBuilding *>(game::simulation::CObjectList::Instance()[id]);
+            if (building == NULL)
+                break;
+            id = building->nextInList;
+            building->FillGoodPiles();
+        }
+    }
+}
+
 /* 0x423EA0 (thiscall, no arguments; ret 0): the clear of the object. The original zeroes each field group with rep stosd; the
    sizes are the members' sizes (siteGrids covers the gap up to scratchHeights, which the original clears with a final stosw). */
 void CBuildingLists::Clear()

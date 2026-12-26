@@ -63,7 +63,7 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
 void CProductionPileRole::Attach(game::simulation::CPile *pile)
 {
     IPileRole::Attach(pile);
-    pile->roleType = 0;
+    pile->roleType = game::simulation::PileRoleType::Production;
     pile->flag50 = 1;
     S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
     pile->RegisterForLogicUpdate(0x1F);
