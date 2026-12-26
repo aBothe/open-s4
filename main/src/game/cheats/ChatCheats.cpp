@@ -84,13 +84,17 @@ void ChatCheats::Command(MsvcString text)
     } else if (MSVCP60_EqCStr(&text, "!holymoly")) {
         /* not in the original */
         ::game::statistics::CStatistic::AddMana(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
+        CTextMsgHandler::ShowText("Mana received!", 9, 0, 0, 0);
     } else if (MSVCP60_EqCStr(&text, "!marcopolo")) {
         /* not in the original */
         ::game::map::CFogging *const fog = ::game::map::CFogging::Current();
-        fog->SetLifted(fog->IsLifted() ? ::game::map::CFogging::FogLift::Off : ::game::map::CFogging::FogLift::On);
+        const bool lift = !fog->IsLifted();
+        fog->SetLifted(lift ? ::game::map::CFogging::FogLift::On : ::game::map::CFogging::FogLift::Off);
+        CTextMsgHandler::ShowText(lift ? "Fog of war lifted!" : "Fog of war restored!", 9, 0, 0, 0);
     } else if (MSVCP60_EqCStr(&text, "!cornucopia")) {
         /* not in the original */
         ::game::buildings::CBuildingLists::Instance().FillGoodPiles(::game::CPlayerManager::LocalPlayer());
+        CTextMsgHandler::ShowText("Good stacks filled!", 9, 0, 0, 0);
     } else if (MSVCP60_EqCStr(&text, "!tugurium")) {
         /* not in the original */
         s_instantBuilding = !s_instantBuilding;
