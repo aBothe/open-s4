@@ -537,12 +537,12 @@ bool RebuiltGfxEngine::ShowFrame()
 
 /* 0x18C0FC90: whether display mode 0..4 can be set. The video memory must hold the frame buffer of the surface (bits
  * per pixel from the surface, size from the surface) besides the mode's amount (0x1C2000, 0x2BF200, 0x480000, 0x780000;
- * 0xAFC800 for mode 4), with a margin of 0xC350 and the extra 0x5CC600 or 0x173180 when the device flags say so. The
+ * 0xAFC800 for mode 4: width x height x 6), with a margin of 0xC350 and the extra 0x5CC600 or 0x173180 when the device flags say so. The
  * display modes are enumerated first (DirectDraw EnumDisplayModes with 0x18C10180 on the NT4 flag, the surface's slot
  * 0x20 with 0x18C100A0 otherwise); the result of each mode is kept in the device (resolutionPossible). */
 /* the part that 0x18C0FC90 (IsResolutionPossible) and 0x18C0FE60 (CheckRenderConfiguration) share: with the device
  * set up and enough video memory for the mode, the display modes are enumerated, which fills resolutionPossible */
-bool RebuiltGfxEngine::EnumerateModesFor(int mode)
+bool RebuiltGfxEngine::EnumerateModesFor(engine::ScreenMode::Id mode)
 {
     GfxDevice *dev = GfxDevice::Current();
     if (dev == NULL)
@@ -581,8 +581,9 @@ bool RebuiltGfxEngine::EnumerateModesFor(int mode)
     int32_t free = (int32_t)(total + (uint32_t)frameBytes - 0xEB988u);
     if (dev->initFlag6F5 != 0)
         free -= (dev->highTextureQuality != 0) ? 0x5CC600 : 0x173180;
-    static const int32_t kModeBytes[4] = {0x1C2000, 0x2BF200, 0x480000, 0x780000};
-    free -= (mode <= 3) ? kModeBytes[mode] : 0xAFC800;
+    /* the mode's amount: width x height x 6 (the constants of the original), so also right for a configured size */
+    const ScreenMode screen = ScreenMode::Of(mode);
+    free -= screen.width * screen.height * 6;
     if (free < 0xC350) {
         GFX_TRACE("GFX ENGINE: Not enough video memory for requested mode!");
         return false;
@@ -601,9 +602,9 @@ bool RebuiltGfxEngine::EnumerateModesFor(int mode)
     return true;
 }
 
-bool RebuiltGfxEngine::IsResolutionPossible(int mode)
+bool RebuiltGfxEngine::IsResolutionPossible(engine::ScreenMode::Id mode)
 {
-    if (mode < 0 || mode >= 5 || !EnumerateModesFor(mode))
+    if (!engine::ScreenMode::IsLegal(mode) || !EnumerateModesFor(mode))
         return false;
     return GfxDevice::Current()->resolutionPossible[mode] != 0;
 }

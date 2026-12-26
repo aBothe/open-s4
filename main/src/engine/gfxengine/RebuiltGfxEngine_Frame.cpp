@@ -124,7 +124,7 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     engine::SGfxRenderConfiguration &live = RenderConfig();
     live.Set(GraphicsFlags::LandscapeHardware, false);   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
     live.guiMode = true;         /* mov byte [0x18C38FCA], 1 */
-    live.mode = static_cast<GfxResolutionMode>(0);
+    live.mode = ScreenMode::k640x480;
     live.width = 640;
     live.height = 480;
     engine::SGfxRenderConfiguration cfg = RenderConfig();

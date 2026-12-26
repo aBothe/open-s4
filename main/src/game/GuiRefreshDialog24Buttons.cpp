@@ -76,8 +76,8 @@ void CC_CDECL S4R_RefreshDialog24Buttons(void)
 
     ResetRadio(kControlScreenMode2);
     switch (o.screenMode) {
-    case 2: Select(kControlScreenMode2); break;
-    case 3: Select(kControlScreenMode3); break;
+    case engine::ScreenMode::k1024x768: Select(kControlScreenMode2); break;
+    case engine::ScreenMode::k1280x1024: Select(kControlScreenMode3); break;
     default: Select(kControlScreenMode1); break;
     }
 

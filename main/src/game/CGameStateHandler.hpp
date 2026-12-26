@@ -9,11 +9,8 @@
 
 /* CGameStateHandler.cpp: CGameStateHandler (static members; the original keeps its data in globals) */
 namespace game {
-struct Resolution;      /* { width, height }, defined in CGameStateHandler_Render.cpp */
 class CGameStateHandler {
 public:
-    /* the game's resolution table (0x665B40), 8 bytes per mode; 1 = 800x600, the menus */
-    static const Resolution *Resolutions() { return reinterpret_cast<const Resolution *>(0x00665B40); }
     /* GfxEngine reported hardware objects as not usable / hardware rendering as not usable at all */
     static int &ObjectHardwareUnavailable() { return GAME_VAR(int, 0x007B8E70); }
     static int &LandscapeHardwareUnavailable() { return GAME_VAR(int, 0x007B8E6C); }

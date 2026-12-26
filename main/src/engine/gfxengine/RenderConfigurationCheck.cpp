@@ -4,55 +4,8 @@
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
-#include <stdlib.h>
-
-namespace {
-
-constexpr uint32_t kResolutionModeCount = 5;
-
-/* the sizes of the resolution modes (the switch of 0x18C10520); the last entry is the default for an illegal mode */
-struct ResolutionEntry {
-    int32_t width, height;
-};
-constexpr ResolutionEntry kResolutions[kResolutionModeCount + 1] = {
-    {640, 480}, {800, 600}, {1024, 768}, {1280, 1024}, {1600, 1200}, {800, 600},
-};
-
-/* the mode whose size the user may replace (the 1920x1080 patch of GfxEngine.dll replaced this one) */
-constexpr uint32_t kCustomMode = 2;
-
-/* S4REBUILD_MODE2=WIDTHxHEIGHT (for example 1920x1080) replaces the size of mode 2; anything else is ignored */
-void ApplyCustomSize(int32_t &width, int32_t &height)
-{
-    char text[32];
-    const DWORD length = GetEnvironmentVariableA("S4REBUILD_MODE2", text, sizeof text);
-    if (length == 0 || length >= sizeof text)
-        return;
-    char *end = nullptr;
-    const long w = strtol(text, &end, 10);
-    if (w <= 0 || (*end != 'x' && *end != 'X'))
-        return;
-    const long h = strtol(end + 1, &end, 10);
-    if (h <= 0 || *end != '\0')
-        return;
-    width = static_cast<int32_t>(w);
-    height = static_cast<int32_t>(h);
-}
-
-} /* namespace */
 
 namespace engine::gfxengine {
-
-void RenderConfigurationCheck::ResolutionSize(uint32_t mode, int32_t &width, int32_t &height)
-{
-    const uint32_t i = mode < kResolutionModeCount ? mode : kResolutionModeCount;
-    if (i == kResolutionModeCount)
-        GFX_TRACE("GFX ENGINE: Illegal resolution requested! Default resolution assumed: 800x600.");
-    width = kResolutions[i].width;
-    height = kResolutions[i].height;
-    if (i == kCustomMode)
-        ApplyCustomSize(width, height);
-}
 
 /* 0x18C10520 */
 bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
@@ -84,13 +37,13 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
     GFX_TRACE("GFX ENGINE: ---------------------");
 
     if (fullscreen != 0) {
-        const uint32_t mode = static_cast<uint32_t>(cfg->mode);
         cfg->y = 0;
         cfg->x = 0;
-        int32_t width, height;
-        ResolutionSize(mode, width, height);
-        cfg->width = width;
-        cfg->height = height;
+        if (!ScreenMode::IsLegal(cfg->mode))
+            GFX_TRACE("GFX ENGINE: Illegal resolution requested! Default resolution assumed: 800x600.");
+        const ScreenMode mode = ScreenMode::Of(cfg->mode);
+        cfg->width = mode.width;
+        cfg->height = mode.height;
     }
     if (cfg->width < 1)
         cfg->width = 1;
@@ -108,8 +61,8 @@ bool RenderConfigurationCheck::Run(engine::SGfxRenderConfiguration *cfg)
  * al, so the result is a bool. */
 bool RenderConfigurationCheck::CheckRenderConfiguration(engine::IGfxEngine *self, engine::SGfxRenderConfiguration cfg)
 {
-    const int32_t mode = static_cast<int32_t>(cfg.mode);
-    if (mode < 0 || mode >= static_cast<int32_t>(kResolutionModeCount))
+    const engine::ScreenMode::Id mode = cfg.mode;
+    if (!engine::ScreenMode::IsLegal(mode))
         return false;
 
     Run(&cfg);

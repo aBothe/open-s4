@@ -9,6 +9,7 @@
 #ifndef S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
 #define S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
 
+#include "engine/ScreenMode.hpp"
 #include <stddef.h>
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
@@ -73,7 +74,7 @@ public:
     uint8_t reserved150[0x6F4 - 0x150];
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
-    uint8_t resolutionPossible[5]; /* +0x6F6 per display mode 0..4: the mode can be set (filled by the mode enumeration) */
+    uint8_t resolutionPossible[engine::ScreenMode::kCount]; /* +0x6F6 per display mode 0..4: the mode can be set (filled by the mode enumeration) */
     uint8_t flag6FB;        /* +0x6FB read and cleared by IsGfxEngineRebuilded (its writer is not known yet) */
     uint8_t reserved6FC[0x718 - 0x6FC];
     uint8_t flag718;        /* +0x718 rendering is stopped (a lost primary surface, exclusive mode gone); ShowFrame stops */

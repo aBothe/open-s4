@@ -58,7 +58,7 @@ CStateMDCampaignsEcoConflict::CStateMDCampaignsEcoConflict(int)
     *(void **)this = (void *)0x005D9F4C;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ECO_DLG, (int)(uintptr_t)MD_ECO_PROC);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_ECO_MENU_ID;
     CStateMDCampaignsEcoConflict::ProgressA() = S4R_GetCampaignProgress(MD_ECO_CAMPAIGN_A);

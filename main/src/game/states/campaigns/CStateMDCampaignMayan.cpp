@@ -62,7 +62,7 @@ CStateMDCampaignMayan::CStateMDCampaignMayan(int)
     *(void **)this = (void *)0x005D9CA0;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_MAYAN_DLG, (int)(uintptr_t)MD_MAYAN_PROC);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_MAYAN_MENU_ID;
     CStateMDCampaignMayan::Progress() = S4R_GetCampaignProgress(MD_MAYAN_CAMPAIGN);

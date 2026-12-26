@@ -55,7 +55,7 @@ CStateLobbyMultiplayerType::CStateLobbyMultiplayerType(int)
     *(void **)this = (void *)MT_VTABLE;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     Open();
 }
 

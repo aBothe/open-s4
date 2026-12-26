@@ -77,19 +77,19 @@ void ControlEvent(unsigned control, unsigned wParam)
     game::states::game::SGameOptions &opt = Options();
     switch (control) {
     case kControlScreenMode1:
-        if (opt.screenMode == 1) return;
+        if (opt.screenMode == engine::ScreenMode::kMenu800x600) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(PanelSetting::ScreenMode, 1);
+        SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::kMenu800x600);
         return;
     case kControlScreenMode2:
-        if (opt.screenMode == 2) return;
+        if (opt.screenMode == engine::ScreenMode::k1024x768) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(PanelSetting::ScreenMode, 2);
+        SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::k1024x768);
         return;
     case kControlScreenMode3:
-        if (opt.screenMode == 3) return;
+        if (opt.screenMode == engine::ScreenMode::k1280x1024) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(PanelSetting::ScreenMode, 3);
+        SendPanelEvent(PanelSetting::ScreenMode, engine::ScreenMode::k1280x1024);
         return;
     case kControlTextureQualityLow:
         if (opt.textureQuality == 0) return;

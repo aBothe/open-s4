@@ -54,7 +54,7 @@ static inline void DeleteGameSettings()
 static inline void SetGuiModeIfNeeded()
 {
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
 }
 
 /* Run of the menu states: render the GUI at most every 30 ms (function-static timer) */

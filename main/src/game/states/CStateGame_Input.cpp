@@ -596,12 +596,12 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
         o->textureFiltering = ev->lParam;
         break;
     case PanelSetting::ScreenMode:
-        if (!S4R_CheckGfxMode(ev->lParam)) {
+        if (!S4R_CheckGfxMode(static_cast<engine::ScreenMode::Id>(ev->lParam))) {
             self->FillOptions();
             PanelMessage(me, engine::EvnEventType::kPanelOpen, 0xE4);
             return;
         }
-        o->screenMode = ev->lParam;
+        o->screenMode = static_cast<engine::ScreenMode::Id>(ev->lParam);
         break;
     }
     self->ApplyOptions();
@@ -759,14 +759,14 @@ static bool TabOrUnhandled(const CEvn_Event *ev)
 }
 
 /* F2, F3, F4: graphics mode 1, 2, 3 */
-static bool SetGfxMode(CStateGame *self, int mode)
+static bool SetGfxMode(CStateGame *self, engine::ScreenMode::Id mode)
 {
     char *me = (char *)self;
     if (self->LeftButtonDown() || self->RightButtonDown())
         return false;
     if (!S4R_CheckGfxMode(mode) || ::config::CConfigManager::GfxMode() == mode)
         return true;
-    ::config::CConfigManager::GfxMode() = static_cast<engine::GfxResolutionMode>(mode);
+    ::config::CConfigManager::GfxMode() = mode;
     S4R_SaveGameSettings();
     SendHandled(0x11);
     self->FillOptions();
@@ -851,11 +851,11 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
             S4R_SendCommand(0x29, 1);
         return true;
     case VK_F2:
-        return SetGfxMode(self, 1);
+        return SetGfxMode(self, engine::ScreenMode::kMenu800x600);
     case VK_F3:
-        return SetGfxMode(self, 2);
+        return SetGfxMode(self, engine::ScreenMode::k1024x768);
     case VK_F4:
-        return SetGfxMode(self, 3);
+        return SetGfxMode(self, engine::ScreenMode::k1280x1024);
     case '0': case '1': case '2': case '3': case '4':
     case '5': case '6': case '7': case '8': case '9': {
         /* settler groups: ctrl = define, twice within 6 ticks = jump there, else select */

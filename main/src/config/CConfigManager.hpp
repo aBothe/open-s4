@@ -7,7 +7,7 @@
 #include "msvc6_map.h"
 #include "msvc6_list.h"
 #include "config/ConfigSection.hpp"
-#include "engine/GfxResolutionMode.hpp"
+#include "engine/ScreenMode.hpp"
 #include "engine/GraphicsFlags.hpp"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
@@ -81,7 +81,7 @@ public:
     static int &MusicVolume() { return GAME_VAR(int, 0x007B8E48); }
     static int &Sound2On() { return GAME_VAR(int, 0x007B8C50); }
     static int &Sound2Volume() { return GAME_VAR(int, 0x007B8CD8); }
-    static ::engine::GfxResolutionMode &GfxMode() { return GAME_VAR(::engine::GfxResolutionMode, 0x007B8D88); } /* Screenmode */
+    static ::engine::ScreenMode::Id &GfxMode() { return GAME_VAR(::engine::ScreenMode::Id, 0x007B8D88); } /* Screenmode */
     static int &BorderScroll() { return GAME_VAR(int, 0x007B8E38); }
     static int &ScrollStep() { return GAME_VAR(int, 0x007B8D78); }
     static int &MsgHistory() { return GAME_VAR(int, 0x007B8CE8); }

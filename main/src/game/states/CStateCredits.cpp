@@ -49,7 +49,7 @@ CStateCredits::CStateCredits(int)
     /* the game's vtable 0x005D8D00 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
     *(void **)this = (void *)0x005D8D00;
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     Open();
     engine::IGuiEngine::Current()->EnableEventInput(false);
 }

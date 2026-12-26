@@ -67,7 +67,7 @@ CStateMDCampaignRoman::CStateMDCampaignRoman(int)
     *(void **)this = (void *)0x005D9D84;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_ROMAN_DLG, (int)(uintptr_t)MD_ROMAN_PROC);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_ROMAN_MENU_ID;
     CStateMDCampaignRoman::Progress() = S4R_GetCampaignProgress(MD_ROMAN_CAMPAIGN);

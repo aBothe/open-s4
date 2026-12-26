@@ -158,7 +158,7 @@ void CStateGame::FillOptions()
 void CStateGame::ApplyOptions()
 {
     SGameOptions *o = Options();
-    ::config::CConfigManager::GfxMode() = static_cast<::engine::GfxResolutionMode>(o->screenMode);
+    ::config::CConfigManager::GfxMode() = o->screenMode;
     S4R_SaveGameSettings();
     const bool landscape = o->landscapeHardware != 0;
     GraphicsFlags flags = WithGraphicsFlag(::config::CConfigManager::Graphics(), GraphicsFlags::LandscapeHardware, landscape);

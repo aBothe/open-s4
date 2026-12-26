@@ -49,7 +49,7 @@ namespace engine { void S4R_GfxInstallRenderHooks(); }
 
 #include "msvc6.h"
 #include "msvc6_heap.h"
-#include "engine/GfxResolutionMode.hpp"
+#include "engine/ScreenMode.hpp"
 
 namespace game::states::menus { struct SaveEntry; }
 
@@ -291,8 +291,8 @@ void  CC_CDECL    S4R_InitQuitDialog();                                         
 bool  CC_CDECL    S4R_InitGfxEngine();                                                        /* 0x4ec130 */
 bool  CC_CDECL    S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode);                     /* 0x4ec270 */
 bool  CC_CDECL    S4R_InitGfxManager();                                                       /* 0x4ec900 */
-bool  CC_CDECL    S4R_CheckGfxMode(int mode);                                                 /* 0x4ecbc0 */
-bool  CC_CDECL    S4R_SetGuiGfxMode(int mode);                                                /* 0x4ecc90 */
+bool  CC_CDECL    S4R_CheckGfxMode(engine::ScreenMode::Id mode);                                                 /* 0x4ecbc0 */
+bool  CC_CDECL    S4R_SetGuiGfxMode(engine::ScreenMode::Id mode);                                                /* 0x4ecc90 */
 void  CC_CDECL    S4R_SetWindowStyles();                                                      /* 0x4ed2b0 */
 SGfxObjectInfo *CC_FASTCALL S4R_GfxObjectInfo(unsigned id, int unused);                       /* 0x476d00 */
 SGfxColor      *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell);                               /* 0x402dd0 */

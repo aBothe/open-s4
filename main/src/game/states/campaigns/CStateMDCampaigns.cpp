@@ -70,7 +70,7 @@ CStateMDCampaigns::CStateMDCampaigns(int)
     S4R_Log("mission cd campaigns state created, progress %d", CStateMDCampaigns::Progress());
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD::Current()->ShowStartScreen(0, (int)(uintptr_t)MDCampaignsDialogProc);
     Open();
 }

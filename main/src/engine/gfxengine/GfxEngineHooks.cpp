@@ -225,7 +225,7 @@ bool CC_STDCALL HookIsHardwareRenderingPossible(IGfxEngine *self)
     return RebuiltGfxEngine::From(self)->IsHardwareRenderingPossible();
 }
 /* __stdcall in the original (ret 8: the object, then the mode) */
-bool CC_STDCALL HookIsResolutionPossible(IGfxEngine *self, int mode)
+bool CC_STDCALL HookIsResolutionPossible(IGfxEngine *self, engine::ScreenMode::Id mode)
 {
     return RebuiltGfxEngine::From(self)->IsResolutionPossible(mode);
 }

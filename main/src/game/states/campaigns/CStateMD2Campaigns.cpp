@@ -98,7 +98,7 @@ CStateMD2Campaigns::CStateMD2Campaigns(int)
     *(void **)this = (void *)0x005D9AD8;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD2::Current()->ShowStartScreen(MD2C_DLG, (int)(uintptr_t)MD2C_PROC);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = MD2C_INIT_TEXT_FIRST;
     CStateMD2Campaigns::ProgressCamp11() = S4R_GetCampaignProgress(MD2C_CAMPAIGN_11);

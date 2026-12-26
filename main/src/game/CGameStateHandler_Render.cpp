@@ -55,11 +55,6 @@ static SGfxRenderConfiguration &RenderConfig()
 {
     return *reinterpret_cast<SGfxRenderConfiguration *>(0x007B9398u);
 }
-namespace game {
-struct Resolution { int width, height; };
-}
-using game::Resolution;
-
 /* std::string::append(const char *, size_t) of MSVCP60 */
 
 /* CGfxManager (CGfxManager.cpp): the graphics files; file n is loaded when its images are */
@@ -141,10 +136,10 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     ::config::CConfigManager::Fullscreen() = 1;
     S4R_SaveGameSettings();
     cfg.fullscreen = ::config::CConfigManager::Fullscreen() != 0;
-    engine::GfxResolutionMode mode = ::config::CConfigManager::GfxMode();
+    engine::ScreenMode::Id mode = ::config::CConfigManager::GfxMode();
     if (allowGuiMode) {
         cfg.guiMode = game::states::game::CStateGame::Current() == NULL;
-        cfg.mode    = cfg.guiMode ? engine::kGfxModeMenu800x600 : mode;
+        cfg.mode    = cfg.guiMode ? engine::ScreenMode::kMenu800x600 : mode;
     } else {
         cfg.guiMode = false;
     }
@@ -157,8 +152,9 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.isNT4 = util::SSystemInfo::OsType() == 10;
     cfg.hwnd  = util::SAppGlobals::MainWindow();
     if (cfg.guiMode) {
-        cfg.width  = game::CGameStateHandler::Resolutions()[1].width;
-        cfg.height = game::CGameStateHandler::Resolutions()[1].height;
+        const engine::ScreenMode menu = engine::ScreenMode::Of(engine::ScreenMode::kMenu800x600);
+        cfg.width  = menu.width;
+        cfg.height = menu.height;
     } else {
         cfg.width  = rc.right - rc.left;
         cfg.height = rc.bottom - rc.top;
@@ -194,10 +190,11 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
         cfg.Set(GraphicsFlags::TextureFiltering | GraphicsFlags::LandscapeHardware, false);
         cfg.Set(GraphicsFlags::HighTextureQuality, true);
-        cfg.mode   = engine::kGfxModeMenu800x600;
-        cfg.width  = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].width;
-        cfg.height = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].height;
-        mode       = engine::kGfxModeMenu800x600;
+        cfg.mode   = engine::ScreenMode::kMenu800x600;
+        const engine::ScreenMode menu = engine::ScreenMode::Of(engine::ScreenMode::kMenu800x600);
+        cfg.width  = menu.width;
+        cfg.height = menu.height;
+        mode       = engine::ScreenMode::kMenu800x600;
         if (!engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg)) {
             msvc6::MsvcString text;
             text.InitEmpty();
@@ -239,13 +236,14 @@ void CC_CDECL S4R_SetWindowStyles()
     SetWindowLongA(util::SAppGlobals::MainWindow(), GWL_STYLE, style);
 
     int w, h;
+    const engine::ScreenMode screen = engine::ScreenMode::Of(cfg.mode);
     if (cfg.fullscreen) {
-        w = game::CGameStateHandler::Resolutions()[cfg.mode].width;
-        h = game::CGameStateHandler::Resolutions()[cfg.mode].height;
+        w = screen.width;
+        h = screen.height;
     } else {
         if (cfg.guiMode) {
-            w = game::CGameStateHandler::Resolutions()[cfg.mode].width;
-            h = game::CGameStateHandler::Resolutions()[cfg.mode].height;
+            w = screen.width;
+            h = screen.height;
         } else {
             w = ::config::CConfigManager::WindowWidth();
             h = ::config::CConfigManager::WindowHeight();
@@ -302,25 +300,25 @@ bool CC_CDECL S4R_InitGfxManager()
 }
 
 /* 0x4ECBC0: is resolution `mode` possible with the current configuration? */
-bool CC_CDECL S4R_CheckGfxMode(int mode)
+bool CC_CDECL S4R_CheckGfxMode(engine::ScreenMode::Id mode)
 {
     SGfxRenderConfiguration cfg = RenderConfig();
-    cfg.mode                    = static_cast<engine::GfxResolutionMode>(mode);
+    cfg.mode                    = mode;
     return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
 }
 
 /* 0x4ECC90: after a state change between the menus and the game (or mode = new resolution):
    rebuild the render environment, the window and the GUI graphics sets */
-bool CC_CDECL S4R_SetGuiGfxMode(int mode)
+bool CC_CDECL S4R_SetGuiGfxMode(engine::ScreenMode::Id mode)
 {
     bool                    noGame = game::states::game::CStateGame::Current() == NULL;
     SGfxRenderConfiguration old    = RenderConfig();
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1;
-    if (mode != -1)
-        RenderConfig().mode = static_cast<engine::GfxResolutionMode>(mode);
+    if (mode != engine::ScreenMode::kUnchanged)
+        RenderConfig().mode = mode;
     bool ok = S4R_SetupRenderConfig(true, true);
-    if (mode != -1)
+    if (mode != engine::ScreenMode::kUnchanged)
         RenderConfig().mode = old.mode;
     if (!ok) {
         if (engine::IEventEngine::Current())
@@ -405,10 +403,10 @@ void CC_CDECL S4R_CountResolutions()
 {
     ::game::CGameStateHandler::PossibleResolutions() = 1;
     for (;;) {
-        if (!engine::IGfxEngine::Current()->IsResolutionPossible(::game::CGameStateHandler::PossibleResolutions()))
+        if (!engine::IGfxEngine::Current()->IsResolutionPossible(static_cast<engine::ScreenMode::Id>(::game::CGameStateHandler::PossibleResolutions())))
             break;
         ::game::CGameStateHandler::PossibleResolutions()++;
-        if (::game::CGameStateHandler::PossibleResolutions() > 3)
+        if (::game::CGameStateHandler::PossibleResolutions() > engine::ScreenMode::k1280x1024)
             break;
     }
     ::game::CGameStateHandler::PossibleResolutions()--;

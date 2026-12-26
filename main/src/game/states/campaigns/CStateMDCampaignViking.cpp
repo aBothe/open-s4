@@ -56,7 +56,7 @@ CStateMDCampaignViking::CStateMDCampaignViking(int)
     *(void **)this = (void *)0x005DA030;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_VIKING_DLG, (int)(uintptr_t)MD_VIKING_PROC);
     ::game::states::campaigns::SCampaignMenuState::MenuId() = MD_VIKING_MENU_ID;
     CStateMDCampaignViking::Progress() = S4R_GetCampaignProgress(MD_VIKING_CAMPAIGN);

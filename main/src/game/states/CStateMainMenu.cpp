@@ -310,7 +310,7 @@ CStateMainMenu::CStateMainMenu(int param)
     }
     m_param = param;
     if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
     S4R_OpenStartScreens();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
     S4R_Log("main menu state created, parameter %d", param);

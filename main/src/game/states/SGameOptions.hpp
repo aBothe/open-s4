@@ -3,6 +3,7 @@
 #define S4R_GAME_STATES_SGAMEOPTIONS_HPP
 
 #include "msvc6.h"
+#include "engine/ScreenMode.hpp"
 #include "game/states/SPlayerOption.hpp"
 
 namespace game::states::game {
@@ -11,7 +12,7 @@ namespace game::states::game {
    (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
 struct SGameOptions {
     int     f00;              /* +0xE4: 0 */
-    int     screenMode;       /* +0xE8: Screenmode */
+    engine::ScreenMode::Id screenMode; /* +0xE8: Screenmode */
     int     possibleResolutions; /* +0xEC: how many of the screen modes 1..3 the GfxEngine accepts */
     /* the graphics options and whether their buttons are enabled */
     int     textureQuality;                  /* +0xF0: 0 low, 1 high */

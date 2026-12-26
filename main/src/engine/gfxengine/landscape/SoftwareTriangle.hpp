@@ -24,7 +24,7 @@ public:
 
     /* one side of the triangle, per screen row (0x18CA159C left, 0x18CAC99C right): x, and on the left side the start
      * values of the texture position and of the six colour channels */
-    static constexpr int32_t kRows = 1280;
+    static constexpr int32_t kRows = 4320; /* 1280 in the original; raised for configured screen heights */
     struct EdgeTable {
         uint32_t x[kRows];
         uint32_t u[kRows];          /* +0x1400: attribute +0x18, 16.16 */
@@ -36,7 +36,7 @@ public:
         uint32_t colour15[kRows];   /* +0x8C00 */
         uint32_t colour14[kRows];   /* +0xA000 */
     };
-    static_assert(sizeof(EdgeTable) == 0xB400, "one side of the edge tables");
+    static_assert(sizeof(EdgeTable) == 9 * 4 * kRows, "one side of the edge tables");
     static inline EdgeTable s_edges[2] = {};     /* [0] left, [1] right */
 
     static inline uint32_t s_poolCursor = 0;     /* 0x18CA1200: address of the next free vertex of the pool */

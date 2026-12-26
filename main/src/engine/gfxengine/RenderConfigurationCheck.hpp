@@ -18,10 +18,6 @@ public:
     /* 0x18C0FE60 (IGfxEngine::CheckRenderConfiguration, exported, stdcall, ret 0x2C: the engine and the configuration by
      * value). GUESS for the class: the check belongs with Run. Returns al. */
     static bool CheckRenderConfiguration(engine::IGfxEngine *self, engine::SGfxRenderConfiguration cfg);
-
-private:
-    /* the size of the resolution mode; an illegal mode is traced and gives the default */
-    static void ResolutionSize(uint32_t mode, int32_t &width, int32_t &height);
 };
 
 /* hook entry of 0x18C0FE60 (stdcall, ret 0x2C) */

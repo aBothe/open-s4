@@ -87,9 +87,9 @@ public:
     void SetCursorShape(bool show, int shape);          /* 0x18C0F9A0: the cursor handle table 0x18C65DCC, ShowCursor, SetCursor */
     void FixCursor(bool fix, bool hide);                /* 0x18C0FA60: keeps the cursor in the window; the shape is unk08 */
     bool ShowFrame();                                   /* 0x18C0F850: blits the render surface to the primary surface */
-    static bool EnumerateModesFor(int mode);
+    static bool EnumerateModesFor(engine::ScreenMode::Id mode);
 
-    bool IsResolutionPossible(int mode);                /* 0x18C0FC90: mode 0..4 fits the video memory and was enumerated */
+    bool IsResolutionPossible(engine::ScreenMode::Id mode); /* 0x18C0FC90: mode 0..4 fits the video memory and was enumerated */
 
     /* map coordinates (RebuiltGfxEngine_Coordinates.cpp) */
     int GetClosestMapPoint(int x, int y);                                     /* 0x18C05E30 */

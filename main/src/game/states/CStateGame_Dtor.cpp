@@ -127,7 +127,7 @@ CStateGame *CStateGame::Construct(int)
 
     if (InitGameRun()) {
         S4R_MiniMapPalette_Initialise();
-        S4R_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(engine::ScreenMode::kUnchanged);
         ::engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         ChatMask() = -1;
         FillOptions();
