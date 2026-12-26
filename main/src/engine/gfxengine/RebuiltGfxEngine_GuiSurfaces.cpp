@@ -97,7 +97,7 @@ int RebuiltGfxEngine::CreateGuiSurface(GfxGuiSurfaceDescription *desc)
         return -1;
 
     /* not initialized: the trace only (the original goes on) */
-    if (renderFlag == 0 && device->initFlag6F5 == 0 && device->initFlag6F4 == 0) {
+    if (renderingPossible == 0 && device->initFlag6F5 == 0 && device->initFlag6F4 == 0) {
         GuiSurfaceSlots::TraceLevel0("GFX ENGINE: Call to CreateGuiSurface without initializing the engine before!");
         device = GfxDevice::Current();
     }
@@ -140,7 +140,7 @@ int RebuiltGfxEngine::CreateGuiSurface(int surface, GfxGuiSurfaceDescription *de
         return -1;
 
     /* not initialized: the trace only (the original goes on) */
-    if (renderFlag == 0 && device->initFlag6F5 == 0 && device->initFlag6F4 == 0) {
+    if (renderingPossible == 0 && device->initFlag6F5 == 0 && device->initFlag6F4 == 0) {
         GuiSurfaceSlots::TraceLevel0("GFX ENGINE: Call to CreateGuiSurface without initializing the engine before!");
         device = GfxDevice::Current();
     }

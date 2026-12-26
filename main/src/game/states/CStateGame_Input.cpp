@@ -29,6 +29,8 @@
 #include "game/CHJBMgr.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/states/PanelSetting.hpp"
+#include "game/states/SGameOptions.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/GameEventType.hpp"
 #include "game/statistics/CStatistic.hpp"
@@ -574,29 +576,32 @@ static void PanelMessage(char *me, unsigned type, int dataOffset) { S4R_SendComm
 /* 0x1F: a setting of the panel at +0xe4 changed; wParam = which, lParam = value */
 static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
 {
+    using ::game::states::game::PanelSetting;
+    using ::game::states::game::SGameOptions;
     char *me = (char *)self;
-    switch (ev->wParam) {
-    case 0:
-        SG_INT(0xF0) = ev->lParam;
+    SGameOptions *o = self->Options();
+    switch (static_cast<PanelSetting>(ev->wParam)) {
+    case PanelSetting::TextureQuality:
+        o->textureQuality = ev->lParam;
         break;
-    case 1:
-        SG_INT(0xF8) = ev->lParam;
+    case PanelSetting::LandscapeHardware:
+        o->landscapeHardware = ev->lParam;
         if (ev->lParam != 0)
-            SG_INT(0xF0) = 0;
+            o->textureQuality = 0;
         break;
-    case 2:
-        SG_INT(0x100) = ev->lParam;
+    case PanelSetting::ObjectHardware:
+        o->objectHardware = ev->lParam;
         break;
-    case 3:
-        SG_INT(0x108) = ev->lParam;
+    case PanelSetting::TextureFiltering:
+        o->textureFiltering = ev->lParam;
         break;
-    case 4:
+    case PanelSetting::ScreenMode:
         if (!S4R_CheckGfxMode(ev->lParam)) {
             self->FillOptions();
             PanelMessage(me, engine::EvnEventType::kPanelOpen, 0xE4);
             return;
         }
-        SG_INT(0xE8) = ev->lParam;
+        o->screenMode = ev->lParam;
         break;
     }
     self->ApplyOptions();

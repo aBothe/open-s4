@@ -500,7 +500,7 @@ flushCheck:
     if ((uint32_t)esi < GfxDrawBuffers::VertexCursorLimit())    /* cmp esi,[0x18ca11dc]; jb */
         goto advanceColumn;
     /* 0x18C2E45F: the flush at the end of the draw; the batch is [device->vertices, VertexEnd()) */
-    al = LandscapeHwByte();                    /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                    /* mov al,[0x18c38fcc] */
     ebx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();   /* mov ebx,[0x18c664f4] */
     if (al & 1)                                            /* test al,1; jg 0x18c2e4a5 */
         goto flushHardware;
@@ -619,7 +619,7 @@ nextRow:
 
 /* ---- 0x18C2E690: the final batch flush (flag bit 0 at [0x18C38FCC] picks the hardware path) ---- */
 finish:
-    al = LandscapeHwByte();                    /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                    /* mov al,[0x18c38fcc] */
     edi = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();   /* mov edi,[0x18c664f4] */
     if (al & 1) {                                          /* test al,1; jg 0x18c2e6d7 */
         esi = (int32_t)FlushHardwareWithOrigin((uint32_t)edi, (uint32_t)esi);
@@ -648,7 +648,7 @@ finalFlushDone:
 
 /* ---- 0x18C2E77F: the screen's record pointer and the final flag test ---- */
     VertexEnd() = (uint32_t)eax;                           /* mov [0x18ca11d8],eax */
-    al = LandscapeHwByte();
+    al = GraphicsFlagsByte();
     if (al & 1)                                            /* test al,1; jg */
         goto unlockDirect3D;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();

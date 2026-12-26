@@ -38,7 +38,7 @@ GfxFrameMiniMap::Result GfxFrameMiniMap::Draw(uint32_t &status)
     GfxFrameCalls::MiniMapStep11B10();
 
     RECT src = GfxPresentState::MiniMapSource();
-    const bool flag40 = RenderConfig().Has(engine::GfxConfigFlags::Unknown40);
+    const bool flag40 = RenderConfig().Has(GraphicsFlags::Unknown40);
     RECT dst = MiniMapPlacement::ScreenRect();
     if (flag40)
         return Result::Continue;

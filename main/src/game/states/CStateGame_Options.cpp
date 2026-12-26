@@ -29,6 +29,8 @@
 #include "game/states/SGameOptions.hpp"
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "util/SSystemInfo.hpp"
 #include "msvc6_crt.h"
 
 using engine::CEvn_Event;
@@ -39,15 +41,13 @@ using msvc6::MsvcWString;
 using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
-/* the hardware flags (CStateGame::LandscapeHwCode and friends, CStateGame.hpp) are not config variables */
-
 /* the players of the running game (CStateGame_Input.cpp's PlayerInfo): record 0x30 bytes from 0x7D19B8, +0xC the
    message colour, +0x20 the type (2, 3 = computer) */
 
 static_assert(offsetof(SGameOptions, screenMode) == 0xE8 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, landscapeHardware) == 0xF8 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, objectHardware) == 0x100 - 0xE4, "SGameOptions");
-static_assert(offsetof(SGameOptions, filtering) == 0x108 - 0xE4, "SGameOptions");
+static_assert(offsetof(SGameOptions, textureFiltering) == 0x108 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, soundFXVolume) == 0x114 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, musicEnabled) == 0x124 - 0xE4, "SGameOptions");
 static_assert(offsetof(SGameOptions, extendedTooltip) == 0x12C - 0xE4, "SGameOptions");
@@ -64,42 +64,45 @@ static_assert(sizeof(SPlayerOption) == 0x1C, "SPlayerOption");
 void CStateGame::FillOptions()
 {
     SGameOptions *o = Options();
-    o->c10d = 1;
-    o->objectHardwareOn = 1;
-    o->c0fc = 1;
-    o->c0fd = 1;
-    o->c104 = 1;
-    o->c105 = 1;
-    o->c0f4 = 1;
-    o->c0f5 = 1;
-    if (CStateGame::LandscapeHwCode() == 0xA || CStateGame::NoLandscapeHw() != 0) {
-        ::config::CConfigManager::LandscapeHw() = 0;
+    o->textureFilteringEnabled     = 1;
+    o->textureFilteringHasObjects  = 1;
+    o->landscapeHardwareOnEnabled  = 1;
+    o->landscapeHardwareOffEnabled = 1;
+    o->objectHardwareOnEnabled     = 1;
+    o->objectHardwareOffEnabled    = 1;
+    o->textureQualityHighEnabled   = 1;
+    o->textureQualityLowEnabled    = 1;
+    if (util::SSystemInfo::OsType() == util::SSystemInfo::kOsWindowsNt4
+        || ::game::CGameStateHandler::LandscapeHardwareUnavailable() != 0) {
+        ::config::CConfigManager::SetGraphics(WithGraphicsFlag(::config::CConfigManager::Graphics(),
+                                                               GraphicsFlags::LandscapeHardware, false));
         S4R_SaveGameSettings();
-        o->c0fc = 0;
+        o->landscapeHardwareOnEnabled = 0;
     }
-    if (::config::CConfigManager::LandscapeHw() == 1) {
-        o->c104 = 1;
-        o->c0f5 = 1;
-    } else {
-        o->c104 = 0;
-        o->c0f5 = 0;
-        ::config::CConfigManager::TextureQuality() = 1;
+    GraphicsFlags flags = ::config::CConfigManager::Graphics();
+    const bool landscape = HasGraphicsFlag(flags, GraphicsFlags::LandscapeHardware);
+    o->objectHardwareOnEnabled  = landscape;
+    o->textureQualityLowEnabled = landscape;
+    if (!landscape)
+        flags = flags | GraphicsFlags::HighTextureQuality; /* the software renderer has only the high quality */
+    if (!landscape || ::game::CGameStateHandler::ObjectHardwareUnavailable() != 0) {
+        flags = WithGraphicsFlag(flags, GraphicsFlags::ObjectHardwareBit, false);
+        o->objectHardwareOnEnabled    = 0;
+        o->textureFilteringHasObjects = 0;
+    }
+    if (flags != ::config::CConfigManager::Graphics() || !landscape) {
+        ::config::CConfigManager::SetGraphics(flags);
         S4R_SaveGameSettings();
     }
-    if (::config::CConfigManager::LandscapeHw() != 1 || CStateGame::NoObjectHw() != 0) {
-        ::config::CConfigManager::ObjectHw() = 0;
-        S4R_SaveGameSettings();
-        o->c104 = 0;
-        o->objectHardwareOn = 0;
-    }
-    o->f00               = 0;
-    o->landscapeHardware = ::config::CConfigManager::LandscapeHw() == 1;
-    o->objectHardware    = ::config::CConfigManager::ObjectHw() == 1;
-    o->textureQuality    = ::config::CConfigManager::TextureQuality();
-    o->screenMode        = ::config::CConfigManager::GfxMode();
-    o->filtering         = ::config::CConfigManager::Filtering() == 1;
-    o->objectHardwareOn  = ::config::CConfigManager::ObjectHw() == 1;
-    o->f08               = CStateGame::OptionsSlot08();
+    const bool objects = HasGraphicsFlag(flags, GraphicsFlags::LandscapeAndObjectHardware);
+    o->f00                        = 0;
+    o->landscapeHardware          = landscape;
+    o->objectHardware             = objects;
+    o->textureQuality             = HasGraphicsFlag(flags, GraphicsFlags::HighTextureQuality);
+    o->screenMode                 = ::config::CConfigManager::GfxMode();
+    o->textureFiltering           = HasGraphicsFlag(flags, GraphicsFlags::TextureFiltering);
+    o->textureFilteringHasObjects = objects;
+    o->possibleResolutions        = ::game::CGameStateHandler::PossibleResolutions();
     o->f13c              = 3;
     o->msgHistory        = ::config::CConfigManager::MsgHistory();
     o->msgLevelMask      = ::config::CConfigManager::MsgLevelMask();
@@ -157,21 +160,16 @@ void CStateGame::ApplyOptions()
     SGameOptions *o = Options();
     ::config::CConfigManager::GfxMode() = static_cast<::engine::GfxResolutionMode>(o->screenMode);
     S4R_SaveGameSettings();
-    ::config::CConfigManager::LandscapeHw() = o->landscapeHardware != 0;
-    S4R_SaveGameSettings();
-    if (::config::CConfigManager::LandscapeHw() == 1) {
-        ::config::CConfigManager::ObjectHw() = o->objectHardware != 0;
-        S4R_SaveGameSettings();
-        ::config::CConfigManager::TextureQuality() = o->textureQuality != 0;
-    } else {
-        ::config::CConfigManager::TextureQuality() = 1;
-        S4R_SaveGameSettings();
-        ::config::CConfigManager::ObjectHw() = 0;
-        S4R_SaveGameSettings();
-        ::config::CConfigManager::Filtering() = 0;
+    const bool landscape = o->landscapeHardware != 0;
+    GraphicsFlags flags = WithGraphicsFlag(::config::CConfigManager::Graphics(), GraphicsFlags::LandscapeHardware, landscape);
+    if (landscape) {
+        flags = o->objectHardware != 0 ? flags | GraphicsFlags::LandscapeAndObjectHardware
+                                       : WithGraphicsFlag(flags, GraphicsFlags::ObjectHardwareBit, false);
     }
-    S4R_SaveGameSettings();
-    ::config::CConfigManager::Filtering() = ::config::CConfigManager::ObjectHw() == 1 ? (o->filtering != 0) : 0;
+    flags = WithGraphicsFlag(flags, GraphicsFlags::HighTextureQuality, !landscape || o->textureQuality != 0);
+    flags = WithGraphicsFlag(flags, GraphicsFlags::TextureFiltering,
+                             HasGraphicsFlag(flags, GraphicsFlags::LandscapeAndObjectHardware) && o->textureFiltering != 0);
+    ::config::CConfigManager::SetGraphics(flags);
     S4R_SaveGameSettings();
     ::config::CConfigManager::MsgHistory() = o->msgHistory;
     S4R_SaveGameSettings();

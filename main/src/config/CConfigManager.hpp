@@ -8,6 +8,7 @@
 #include "msvc6_list.h"
 #include "config/ConfigSection.hpp"
 #include "engine/GfxResolutionMode.hpp"
+#include "engine/GraphicsFlags.hpp"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
 namespace config {
@@ -51,16 +52,31 @@ public:
     static const void *Vtable() { return reinterpret_cast<const void *>(0x00604EF0); }
     /* GAMESETTINGS values: the config variables (globals at 0x7B8xxx), read and written by ReadSettings and the option screens */
     static int &Language() { return GAME_VAR(int, 0x007B8D48); } /* 1 = German */
-    static int &TextureQuality() { return GAME_VAR(int, 0x007B8B80); }
     static int &WindowHeight() { return GAME_VAR(int, 0x007B8CB0); }
-    static int &LandscapeHw() { return GAME_VAR(int, 0x007B8D28); }
     static int &Fullscreen() { return GAME_VAR(int, 0x007B8D98); } /* "gfxfullscreen" */
-    static int &ObjectHw() { return GAME_VAR(int, 0x007B8DB8); }
-    static int &PureSoftware() { return GAME_VAR(int, 0x007B8E08); }
-    static int &ForceBlit() { return GAME_VAR(int, 0x007B8D68); }
     static int &WindowWidth() { return GAME_VAR(int, 0x007B8DC8); }
     static int &PlayIntro() { return GAME_VAR(int, 0x007B8E28); } /* ShowVideos */
-    static int &Filtering() { return GAME_VAR(int, 0x007B8E68); }
+    /* the graphics options of GameSettings.cfg and Video.cfg as flags. Object hardware without landscape hardware
+       reads as off */
+    static GraphicsFlags Graphics()
+    {
+        GraphicsFlags flags = GraphicsFlags::None;
+        flags = WithGraphicsFlag(flags, GraphicsFlags::LandscapeHardware, StoredLandscapeHardware() == 1);
+        if (StoredLandscapeHardware() == 1 && StoredObjectHardware() == 1)
+            flags = flags | GraphicsFlags::LandscapeAndObjectHardware;
+        flags = WithGraphicsFlag(flags, GraphicsFlags::HighTextureQuality, StoredTextureQuality() != 0);
+        flags = WithGraphicsFlag(flags, GraphicsFlags::TextureFiltering, StoredFiltering() == 1);
+        flags = WithGraphicsFlag(flags, GraphicsFlags::PureSoftware, StoredPureSoftwareMode() != 0);
+        return WithGraphicsFlag(flags, GraphicsFlags::ForceBlit, StoredForceBlit() != 0);
+    }
+    /* stores the four options of GameSettings.cfg (saving the file is the caller's); the Video.cfg ones are only read */
+    static void SetGraphics(GraphicsFlags flags)
+    {
+        StoredLandscapeHardware() = HasGraphicsFlag(flags, GraphicsFlags::LandscapeHardware);
+        StoredObjectHardware() = HasGraphicsFlag(flags, GraphicsFlags::LandscapeAndObjectHardware);
+        StoredTextureQuality() = HasGraphicsFlag(flags, GraphicsFlags::HighTextureQuality);
+        StoredFiltering() = HasGraphicsFlag(flags, GraphicsFlags::TextureFiltering);
+    }
     static int &MusicOn() { return GAME_VAR(int, 0x007B8CC8); }
     static int &MusicVolume() { return GAME_VAR(int, 0x007B8E48); }
     static int &Sound2On() { return GAME_VAR(int, 0x007B8C50); }
@@ -92,6 +108,16 @@ public:
     static msvc6::MsvcString *NormUrlGerman() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8CF0); }
     static msvc6::MsvcString *ManualUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E10); }
     static msvc6::MsvcString *TipsUrl() { return reinterpret_cast<msvc6::MsvcString *>(0x007B8E50); }
+private:
+    /* the config variables behind Graphics() */
+    static int &StoredTextureQuality() { return GAME_VAR(int, 0x007B8B80); }
+    static int &StoredLandscapeHardware() { return GAME_VAR(int, 0x007B8D28); }
+    static int &StoredObjectHardware() { return GAME_VAR(int, 0x007B8DB8); }
+    static int &StoredPureSoftwareMode() { return GAME_VAR(int, 0x007B8E08); }
+    static int &StoredForceBlit() { return GAME_VAR(int, 0x007B8D68); }
+    static int &StoredFiltering() { return GAME_VAR(int, 0x007B8E68); }
+
+public:
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
     {
         ((void (CC_THISCALL *)(CConfigManager *, const char *, unsigned, char **))VFUNC(this, 2))(this, sec, argc, argv);

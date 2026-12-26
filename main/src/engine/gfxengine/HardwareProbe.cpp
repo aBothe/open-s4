@@ -110,9 +110,9 @@ void DestroyWrapper(GfxSurface *&surface)
 } /* namespace */
 
 /* 0x18C01000 */
-uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd)
+uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, uint32_t dwordAtCfgPlusOne, HWND hwnd)
 {
-    *outFlag = 0;
+    *outObjectHardwarePossible = 0;
     GfxDevice::CreateFlag() = 0;
     if (DirectDrawGlobal() != nullptr) {
         GFX_TRACE("GFX ENGINE: DirectDraw already loaded");
@@ -234,7 +234,7 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
         return kColorKeyCaps;
     }
 
-    *outFlag = 1; /* hardware object rendering */
+    *outObjectHardwarePossible = 1; /* hardware object rendering */
     MaxTextureWidth() = kMaxTextureWidth;
 
     DestroyWrapper(dev->primarySurface);
@@ -244,9 +244,9 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
 }
 
 /* the thiscall entry the hook installs at 0x18C01000 (ret 0xC) */
-uint32_t CC_THISCALL S4R_HardwareProbe_Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd)
+uint32_t CC_THISCALL S4R_HardwareProbe_Run(GfxDevice *dev, uint8_t *outObjectHardwarePossible, uint32_t dwordAtCfgPlusOne, HWND hwnd)
 {
-    return HardwareProbe::Run(dev, outFlag, dwordAtCfgPlusOne, hwnd);
+    return HardwareProbe::Run(dev, outObjectHardwarePossible, dwordAtCfgPlusOne, hwnd);
 }
 
 } /* namespace engine::gfxengine */

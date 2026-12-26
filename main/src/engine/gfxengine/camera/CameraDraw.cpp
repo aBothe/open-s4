@@ -64,7 +64,7 @@ bool CameraDraw::Prologue(bool &enterBody)
         return true; /* 0x18C2C26E: mov al,1; ret */
 
     /* 0x18C2C278..0x18C2C29E: the float constant is 1/512 (bit 2 set) or 1/256; the software path clears it */
-    uint8_t mode = LandscapeHwByte();
+    uint8_t mode = GraphicsFlagsByte();
     landscape::ColumnOffsetBits() = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
     GfxDevice *device = GfxDevice::Current();
@@ -281,7 +281,7 @@ bool CameraDraw::Run(uint32_t arg1, uint32_t arg2)
 
     /* 0x18C2C65A..0x18C2C777: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C2C777 -> 0x18C2C77C, which
      * runs BeginScene and then the body's block at 0x18C2C6EF) */
-    if ((LandscapeHwByte() & 1) != 0)
+    if ((GraphicsFlagsByte() & 1) != 0)
         return draw.Run(CameraBlock::StartDirect3D);
 
     /* 0x18C2C660..0x18C2C69C: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers

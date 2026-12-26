@@ -17,7 +17,7 @@ struct GfxHardwareState {
     static constexpr int kProcCount = 7;
 
     /* hardware object rendering: the object textures, the picture managers and the cache */
-    static uint8_t &ObjectHardware() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)); }
+    static uint8_t &ObjectHardwareActive() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)); }
     /* the seven object draw routines (addresses of GfxEngine.dll), at 0x18C7673C..0x18C76754 */
     static uint32_t *ObjectProcs() { return &GAME_VAR(uint32_t, GFX_ADDR(S4R_engineCallbacks)); }
     static uint32_t &ObjectProc(ObjectProcSlot slot) { return ObjectProcs()[static_cast<int>(slot)]; }

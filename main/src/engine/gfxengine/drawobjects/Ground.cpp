@@ -146,7 +146,7 @@ void DrawMarker(Frame &f, const GfxMapCell *cell)
     if (value <= 0x3Bu) {
         return;
     }
-    if ((LandscapeHwByte() & 0x40) != 0 && cell->byte1 <= 8) {
+    if ((GraphicsFlagsByte() & 0x40) != 0 && cell->byte1 <= 8) {
         return;
     }
     const int32_t owner = EngineCallbacks::OwnerId()(f.cellIndex); /* fastcall, the cell index in ecx */

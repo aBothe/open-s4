@@ -33,7 +33,7 @@ inline uint32_t Renderer(GfxDevice *device) { return static_cast<uint32_t>(reint
 
 void Bind(GfxDevice *device, int32_t slot)
 {
-    if (LandscapeHwBit()) {
+    if (LandscapeHardwareActive()) {
         /* the texture wrappers are the pointers from device +0x48 */
         void *texture = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(device) + 0x48 + slot * 4);
         device->landscapeRenderer->SetTexture(reinterpret_cast<GetTextureFn>(VTableOf(texture)[0x44 / 4])(texture));
@@ -48,7 +48,7 @@ void Bind(GfxDevice *device, int32_t slot)
 void TextureBatch::Flush(GfxDevice *device, bool addOrigin)
 {
     const uint32_t start = device->vertices;
-    if (!LandscapeHwBit()) {
+    if (!LandscapeHardwareActive()) {
         for (uint32_t triangle = start; triangle < VertexEnd(); triangle += 3 * sizeof(Vertex))
             SoftwareTriangle::Draw(triangle, triangle + 0x20u, triangle + 0x40u, TexturePixels(), 8u);
         return;

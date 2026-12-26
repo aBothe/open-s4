@@ -123,7 +123,7 @@ bool GfxFramePresenter::Present(GfxDevice *gfxDevice)
     GfxDeviceFields *device = GfxDeviceFields::Of(gfxDevice);
     const opengl::DirectDrawBackend::Frame frame; /* the frame and the minimap over it are shown together */
     uint32_t result = 0;
-    if (RenderConfig().Has(engine::GfxConfigFlags::Unknown40)) {
+    if (RenderConfig().Has(GraphicsFlags::Unknown40)) {
         if (!BlitWithMiniMap(device, result))
             return false;
     } else {

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "GfxResolutionMode.hpp"
 #include "engine/GfxGuiSurfaceDescription.hpp"
-#include "engine/GfxConfigFlags.hpp"
+#include "engine/GraphicsFlags.hpp"
 
 /* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
 namespace engine {
@@ -14,16 +14,16 @@ struct SGfxRenderConfiguration {
     bool     fullscreen;
     bool     guiMode;    /* the 800x600 menus (no game running) */
     bool     isNT4;
-    GfxConfigFlags flags;
+    GraphicsFlags flags;
     GfxResolutionMode mode; /* resolution index into game::CGameStateHandler::Resolutions() */
     HWND     hwnd;
     int      width, height;
     int      x, y;       /* client origin on the screen */
     int      f20, f24;   /* always 0 */
 
-    /* true when any of the given bits is set */
-    bool Has(GfxConfigFlags f) const { return (flags & f) != GfxConfigFlags::None; }
-    void Set(GfxConfigFlags f, bool on) { flags = on ? flags | f : flags & ~f; }
+    /* HasGraphicsFlag and WithGraphicsFlag (GraphicsFlags.hpp) on flags */
+    bool Has(GraphicsFlags f) const { return HasGraphicsFlag(flags, f); }
+    void Set(GraphicsFlags f, bool on) { flags = WithGraphicsFlag(flags, f, on); }
 };
 }
 static_assert(sizeof(engine::SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
@@ -55,10 +55,10 @@ public:
     {
         ((void (CC_STDCALL *)(IGfxEngine *, int, int, float *, float *))IAT_PTR(0x005C11FC))(this, x, y, &offsetX, &offsetY);
     }
-    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
+    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &softwareError, int &hardwareError, int &objectHardwareError)
     {
         return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration, bool, int *, int *, int *))IAT_PTR(0x005C11D4))(
-            this, cfg, mmx, &swError, &hwError, &hwInfo);
+            this, cfg, mmx, &softwareError, &hardwareError, &objectHardwareError);
     }
     bool RebuildRenderEnvironment(SGfxRenderConfiguration cfg)
     {

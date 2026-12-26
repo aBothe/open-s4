@@ -51,8 +51,8 @@ bool GfxDevice::InitCommon()
         return true;
     }
 
-    this->flag71A = 0;
-    this->flag719 = RenderConfig().Has(engine::GfxConfigFlags::TextureHq) ? 1 : 0;
+    this->pageFlipping = 0;
+    this->highTextureQuality = RenderConfig().Has(GraphicsFlags::HighTextureQuality) ? 1 : 0;
 
     /* a cursor of a previous init is put back on the window class */
     uint32_t oldCursor = GfxCursorState::ClassCursor();
@@ -125,7 +125,7 @@ bool GfxDevice::InitCommon()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    uint32_t primaryFlag = (Fullscreen() != 0 && this->flag71A != 0) ? 1u : 0u;
+    uint32_t primaryFlag = (Fullscreen() != 0 && this->pageFlipping != 0) ? 1u : 0u;
     hr = GfxSurfaceCalls::Create(this->primarySurface, Target(this, this->dd), RenderConfig().width,
                                                    RenderConfig().height, 1, 0, 0, GfxPixelState::IsClassOne(), 1, 0, primaryFlag);
     if (hr != 0) {
@@ -228,9 +228,9 @@ bool GfxDevice::InitCommon()
         GFX_TRACE("GFX ENGINE: Not enough memory to create surface object!");
         return false;
     }
-    uint32_t renderFlag = LandscapeHwBit() ? 1u : 0u;
+    uint32_t landscapeFlag = LandscapeHardwareActive() ? 1u : 0u;
     hr = GfxSurfaceCalls::Create(this->landscapeSurface, Target(this, this->dd), RenderConfig().width,
-                                                   RenderConfig().height, 1, renderFlag, 0, GfxPixelState::IsClassOne(), 0, 0,
+                                                   RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0, 0,
                                                    Fullscreen());
     if (hr != 0) {
         ReportError(hr, "CreateLandscapeSurface");
@@ -242,7 +242,7 @@ bool GfxDevice::InitCommon()
         return false;
     }
 
-    if (this->flag71A != 0 && Fullscreen() != 0) {
+    if (this->pageFlipping != 0 && Fullscreen() != 0) {
         /* the back buffer of the primary surface is the final surface */
         uint32_t backBuffer = GfxSurfaceCalls::BackBuffer(this->primarySurface);
         GfxSurfaceCalls::SetInner(this->finalRenderSurface, backBuffer);
@@ -253,8 +253,8 @@ bool GfxDevice::InitCommon()
     } else {
         /* the final render surface (+0x3C) */
         hr = GfxSurfaceCalls::Create(this->finalRenderSurface, Target(this, this->dd), RenderConfig().width,
-                                                       RenderConfig().height, 1, renderFlag, 0, GfxPixelState::IsClassOne(), 0,
-                                                       renderFlag, 0);
+                                                       RenderConfig().height, 1, landscapeFlag, 0, GfxPixelState::IsClassOne(), 0,
+                                                       landscapeFlag, 0);
         if (hr != 0) {
             ReportError(hr, "CreateFinalRenderSurface");
             return false;

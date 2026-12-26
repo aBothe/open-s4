@@ -60,14 +60,14 @@ bool CC_CDECL S4R_TexturePageLoader_CopyPage(uint32_t index, const void *source,
  * a byte at +3 (compared with count), the dword size at +4, the data at +8; the next record is at +size+8.
  * The original keeps the record in eax and the arguments on the stack. Its result is al: 1 on success, 0 on failure.
  * (The flag lives in the arg3 slot: the original's final read is after its push of edi, which moves it there.)
- * The reload callback takes bools: the rebuilt call passes flag719 and mode555 as 0 or 1, the original passes the
+ * The reload callback takes bools: the rebuilt call passes highTextureQuality and mode555 as 0 or 1, the original passes the
  * zero-extended bytes (a bool reads only the low byte). */
-bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count)
+bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t highTextureQuality, uint8_t mode555, int32_t count)
 {
     GfxReloadProc reload = EngineCallbacks::Reload();
     if (reload == NULL)
         return false;
-    uint8_t *rec = static_cast<uint8_t *>(reload(1, flag719 != 0, mode555 != 0));
+    uint8_t *rec = static_cast<uint8_t *>(reload(1, highTextureQuality != 0, mode555 != 0));
     if (rec == NULL)
         return false;
     if (static_cast<uint32_t>(rec[3]) != static_cast<uint32_t>(count))
@@ -103,7 +103,7 @@ bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_
             }
             source += 0x10300;
         }
-    } else if (flag719 == 0) {
+    } else if (highTextureQuality == 0) {
         /* hardware, narrow pages: 0x2000 dwords each */
         for (int32_t i = 0; i < count; i++) {
             if (!CopyPage(static_cast<uint32_t>(i), source, 1, 0)) {
@@ -115,7 +115,7 @@ bool TexturePageLoader::LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_
     } else {
         /* hardware, wide pages: 0x8000 dwords each */
         for (int32_t i = 0; i < count; i++) {
-            if (!CopyPage(static_cast<uint32_t>(i), source, 1, flag719)) {
+            if (!CopyPage(static_cast<uint32_t>(i), source, 1, highTextureQuality)) {
                 ok = false;
                 break;
             }
@@ -151,21 +151,21 @@ void TexturePageLoader::WidenPalette(const uint8_t *rgb, uint16_t *dst)
 bool TexturePageLoader::Run()
 {
     GFX_TRACE("GFX ENGINE: Read in all texture pages...");
-    /* the software mode sets flag719 (before the null check, as the original) */
-    if (!LandscapeHwBit())
-        GfxDevice::Current()->flag719 = 1;
+    /* the software mode sets highTextureQuality (before the null check, as the original) */
+    if (!LandscapeHardwareActive())
+        GfxDevice::Current()->highTextureQuality = 1;
     GfxDevice *device = GfxDevice::Current();
     if (device == NULL)
         return true;
 
     /* 0x18C0FB50 (cdecl, 4 arguments): loads the texture set through the reload callback */
-    if (!LoadTextureSet(static_cast<uint8_t>(LandscapeHwBit()), device->flag719,
+    if (!LoadTextureSet(static_cast<uint8_t>(LandscapeHardwareActive()), device->highTextureQuality,
                                         DeviceQueries::ColourClass() == 1 ? 1 : 0, 0x2C)) {
         engine::gfxengine::GfxImports::trace(0, "GFX ENGINE: Error while loading texture set!");
         return false;
     }
 
-    if (!LandscapeHwBit()) {
+    if (!LandscapeHardwareActive()) {
         GFX_TRACE("GFX ENGINE: Begin set up luminance tables.");
         /* 0x18C2E88A (cdecl: palette, table): builds 0x800 bytes of luminance table from the 0x300 bytes of the
          * page's palette (filled by 0x18C0F520) */

@@ -422,31 +422,16 @@ bool CC_CDECL S4R_RegisterConfigTables()
     return true;
 }
 
-/* 0x4e8ff0 - reset some settings that cannot be used on this system (saves GameSettings.cfg after each) */
+/* 0x4e8ff0 - without landscape hardware (NT4 never has it) every hardware rendering option is reset, and
+ * GameSettings.cfg saved */
 void CC_CDECL S4R_ApplyConfigOverrides()
 {
-    if (util::SSystemInfo::OsType() == 10) {
-        if (::config::CConfigManager::LandscapeHw() != 1)
-            goto check_others;
-        ::config::CConfigManager::LandscapeHw() = 0;
-        S4R_SaveGameSettings();
-    }
-    if (::config::CConfigManager::LandscapeHw() == 1)
+    const GraphicsFlags flags = ::config::CConfigManager::Graphics();
+    const bool nt4 = util::SSystemInfo::OsType() == util::SSystemInfo::kOsWindowsNt4;
+    if (!nt4 && HasGraphicsFlag(flags, GraphicsFlags::LandscapeHardware))
         return;
-
-check_others:
-    if (::config::CConfigManager::TextureQuality() != 0) {
-        ::config::CConfigManager::TextureQuality() = 0;
-        S4R_SaveGameSettings();
-    }
-    if (::config::CConfigManager::Filtering() == 1) {
-        ::config::CConfigManager::Filtering() = 0;
-        S4R_SaveGameSettings();
-    }
-    if (::config::CConfigManager::ObjectHw() == 1) {
-        ::config::CConfigManager::ObjectHw() = 0;
-        S4R_SaveGameSettings();
-    }
+    ::config::CConfigManager::SetGraphics(flags & (GraphicsFlags::PureSoftware | GraphicsFlags::ForceBlit));
+    S4R_SaveGameSettings();
 }
 
 /* the try block of ShowVersionTxt (0x582300): opens Version.txt, zeroes the 0x80-byte buffer, reads the file into it, closes

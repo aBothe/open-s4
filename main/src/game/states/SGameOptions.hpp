@@ -12,19 +12,23 @@ namespace game::states::game {
 struct SGameOptions {
     int     f00;              /* +0xE4: 0 */
     int     screenMode;       /* +0xE8: Screenmode */
-    int     f08;              /* +0xEC: the value of 0x7B8E74 */
-    int     textureQuality;   /* +0xF0 */
-    uint8_t c0f4, c0f5;       /* +0xF4: control enable flags */
+    int     possibleResolutions; /* +0xEC: how many of the screen modes 1..3 the GfxEngine accepts */
+    /* the graphics options and whether their buttons are enabled */
+    int     textureQuality;                  /* +0xF0: 0 low, 1 high */
+    uint8_t textureQualityHighEnabled;       /* +0xF4 */
+    uint8_t textureQualityLowEnabled;        /* +0xF5: needs landscape hardware */
     uint8_t padF6[2];
-    int     landscapeHardware; /* +0xF8 */
-    uint8_t c0fc, c0fd;       /* +0xFC */
+    int     landscapeHardware;               /* +0xF8 */
+    uint8_t landscapeHardwareOnEnabled;      /* +0xFC */
+    uint8_t landscapeHardwareOffEnabled;     /* +0xFD */
     uint8_t padFE[2];
-    int     objectHardware;   /* +0x100 */
-    uint8_t c104, c105;       /* +0x104 */
+    int     objectHardware;                  /* +0x100 */
+    uint8_t objectHardwareOnEnabled;         /* +0x104 */
+    uint8_t objectHardwareOffEnabled;        /* +0x105 */
     uint8_t pad106[2];
-    int     filtering;        /* +0x108 */
-    uint8_t objectHardwareOn; /* +0x10C */
-    uint8_t c10d;             /* +0x10D */
+    int     textureFiltering;                /* +0x108 */
+    uint8_t textureFilteringHasObjects;      /* +0x10C: object hardware is on, which filtering needs */
+    uint8_t textureFilteringEnabled;         /* +0x10D: both flags enable the button */
     uint8_t pad10E[2];
     int     f110;             /* +0x110: 1 */
     int     soundFXVolume;    /* +0x114 */

@@ -21,15 +21,19 @@
 #include "game/GuiRefreshDialogs.hpp"
 #include "game/PanelDialog24MessageProc.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/states/GraphicsPanelControl.hpp"
+#include "game/states/PanelSetting.hpp"
 #include "game/states/SGameOptions.hpp"
 #include "resources/CTextManager.hpp"
 
 namespace {
 
+using namespace game::states::game; /* the panel controls and settings */
+
 /* the controls of msg 3 (the low word of wParam) */
-constexpr unsigned CTRL_FIRST = 0x48D;
-constexpr unsigned CTRL_LAST = 0x496;
-constexpr unsigned CTRL_TOGGLE_BIT16 = 0x496; /* the one control whose event takes bit 16 of wParam */
+constexpr unsigned CTRL_FIRST = kControlScreenMode1;
+constexpr unsigned CTRL_LAST = kControlTextureFiltering;
+constexpr unsigned CTRL_TOGGLE_BIT16 = kControlTextureFiltering; /* the one control whose event takes bit 16 of wParam */
 
 /* the message numbers */
 constexpr int MSG_INIT = 0;
@@ -57,9 +61,9 @@ unsigned Bit16(unsigned word)
 }
 
 /* the event 0x1F with the two words, sent to the event engine (its sender is the engine's current handle) */
-void SendPanelEvent(unsigned wParam, unsigned lParam)
+void SendPanelEvent(PanelSetting setting, unsigned value)
 {
-    engine::CEvn_Event ev(EVENT_PANEL, wParam, lParam);
+    engine::CEvn_Event ev(EVENT_PANEL, static_cast<unsigned>(setting), value);
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
@@ -72,56 +76,56 @@ void ControlEvent(unsigned control, unsigned wParam)
         return;
     game::states::game::SGameOptions &opt = Options();
     switch (control) {
-    case 0x48D:
+    case kControlScreenMode1:
         if (opt.screenMode == 1) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(4, 1);
+        SendPanelEvent(PanelSetting::ScreenMode, 1);
         return;
-    case 0x48E:
+    case kControlScreenMode2:
         if (opt.screenMode == 2) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(4, 2);
+        SendPanelEvent(PanelSetting::ScreenMode, 2);
         return;
-    case 0x48F:
+    case kControlScreenMode3:
         if (opt.screenMode == 3) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(4, 3);
+        SendPanelEvent(PanelSetting::ScreenMode, 3);
         return;
-    case 0x490:
+    case kControlTextureQualityLow:
         if (opt.textureQuality == 0) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(0, 0);
+        SendPanelEvent(PanelSetting::TextureQuality, 0);
         return;
-    case 0x491:
+    case kControlTextureQualityHigh:
         if (opt.textureQuality == 1) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(0, 1);
+        SendPanelEvent(PanelSetting::TextureQuality, 1);
         return;
-    case 0x492:
+    case kControlObjectHardwareOff:
         if (opt.objectHardware == 0) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(2, 0);
+        SendPanelEvent(PanelSetting::ObjectHardware, 0);
         return;
-    case 0x493:
+    case kControlObjectHardwareOn:
         if (opt.objectHardware == 1) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(2, 1);
+        SendPanelEvent(PanelSetting::ObjectHardware, 1);
         return;
-    case 0x494:
+    case kControlLandscapeHardwareOff:
         if (opt.landscapeHardware == 0) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(1, 0);
+        SendPanelEvent(PanelSetting::LandscapeHardware, 0);
         return;
-    case 0x495:
+    case kControlLandscapeHardwareOn:
         if (opt.landscapeHardware == 1) return;
         S4R_GuiSound(SOUND_ON);
-        SendPanelEvent(1, 1);
+        SendPanelEvent(PanelSetting::LandscapeHardware, 1);
         return;
     default:
         break; /* 0x496 */
     }
     if (control == CTRL_TOGGLE_BIT16) {
-        SendPanelEvent(3, Bit16(wParam));
+        SendPanelEvent(PanelSetting::TextureFiltering, Bit16(wParam));
         S4R_GuiSound(SOUND_ON);
     }
 }

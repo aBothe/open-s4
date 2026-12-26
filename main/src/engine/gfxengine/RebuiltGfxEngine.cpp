@@ -76,13 +76,13 @@ RebuiltGfxEngine::RebuiltGfxEngine()
     EngineSettings::ExclusiveModeSet() = 0;
     DirectDrawGlobal() = NULL;
 
-    hwError = 0;
-    swError = 0;
-    renderSetupFlag = 0;
-    renderFlag = 0;
+    hardwareError = 0;
+    softwareError = 0;
+    videoModeActive = 0;
+    renderingPossible = 0;
     mmxAllowed = 0;
-    hwAvailable = 0;
-    swAvailable = 0;
+    landscapeHardwareAvailable = 0;
+    softwareAvailable = 0;
 
     GFX_TRACE("GFX ENGINE: Engine object successfully created.");
 }
@@ -118,7 +118,7 @@ bool RebuiltGfxEngine::InitRenderObject()
         return true;
 
     StaticGuiSurfaces::Create(this);
-    const bool initialized = LandscapeHwBit() ? OriginalRenderSetup::InitHardware(GfxDevice::Current())
+    const bool initialized = LandscapeHardwareActive() ? OriginalRenderSetup::InitHardware(GfxDevice::Current())
                                                              : SoftwareRenderInit::Run(GfxDevice::Current());
     if (!initialized)
         return false;
@@ -133,7 +133,7 @@ bool RebuiltGfxEngine::InitRenderObject()
 /* 0x18C078B0: the software probe. The configuration block is saved, a probe configuration (isNT4, flags 2, no window,
  * the saved mode and size) is installed, the device is made if there is none, and the software creator runs on it
  * when no DirectDraw object exists. The device is destroyed again and the saved block is restored on every exit.
- * The result is stored in swError (+0x20). */
+ * The result is stored in softwareError (+0x20). */
 bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
 {
     GfxDevice *dev = GfxDevice::Current();
@@ -146,7 +146,7 @@ bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
     probe.fullscreen = false;
     probe.guiMode = false;
     probe.isNT4 = true;
-    probe.flags = engine::GfxConfigFlags::ObjectHw;
+    probe.flags = GraphicsFlags::ObjectHardwareBit;
     probe.mode = saved.mode;
     probe.hwnd = NULL;
     probe.width = saved.width;
@@ -165,9 +165,9 @@ bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
 
     /* the software creator runs only when no DirectDraw object exists yet (otherwise the error code is 0) */
     if (DirectDrawGlobal() == NULL)
-        swError = dev->CreateSoftware(saved.fullscreen, saved.hwnd);
+        softwareError = dev->CreateSoftware(saved.fullscreen, saved.hwnd);
     else
-        swError = 0;
+        softwareError = 0;
 
     /* the probe device is destroyed, the saved configuration is restored */
     dev = GfxDevice::Current();
@@ -177,79 +177,79 @@ bool RebuiltGfxEngine::IsSoftwareRenderingAvailable()
     }
     GfxDevice::Current() = NULL;
     RenderConfig() = saved;
-    return swError == 0;
+    return softwareError == 0;
 }
 
 /* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Then: the hardware check
  * (not with isNT4: error 0x17), the software probe (only when mmx is set: otherwise error 0x16), the reports of both,
  * the hardware object flags, the render step, and the render object. */
-bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSwError, int &outHwError,
-                                  int &outHwInfo)
+bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSoftwareError, int &outHardwareError,
+                                  int &outObjectHardwareError)
 {
     mmxAllowed = mmx ? 1 : 0;
-    outHwInfo = 0x1B;
+    outObjectHardwareError = 0x1B;
 
     RenderConfigurationCheck::Run(&cfg);
     RenderConfig() = cfg;
 
     if (cfg.isNT4 != 0) {
-        hwError = 0x17;
-        outHwError = 0x17;
-        hwAvailable = 0;
+        hardwareError = 0x17;
+        outHardwareError = 0x17;
+        landscapeHardwareAvailable = 0;
     } else {
-        hwAvailable = IsHardwareRenderingAvailable() ? 1 : 0;
-        outHwError = (int)hwError;
+        landscapeHardwareAvailable = IsHardwareRenderingAvailable() ? 1 : 0;
+        outHardwareError = (int)hardwareError;
     }
 
     if (mmxAllowed != 0) {
-        swAvailable = IsSoftwareRenderingAvailable() ? 1 : 0;
-        outSwError = (int)swError;
+        softwareAvailable = IsSoftwareRenderingAvailable() ? 1 : 0;
+        outSoftwareError = (int)softwareError;
     } else {
-        swError = 0x16;
-        outSwError = 0x16;
-        swAvailable = 0;
+        softwareError = 0x16;
+        outSoftwareError = 0x16;
+        softwareAvailable = 0;
     }
 
-    GFX_TRACE(swAvailable ? "GFX ENGINE: Check setup: Software-rendering is possible."
+    GFX_TRACE(softwareAvailable ? "GFX ENGINE: Check setup: Software-rendering is possible."
                           : "GFX ENGINE: Check setup: Software-rendering is not possible.");
-    GFX_TRACE(hwAvailable ? "GFX ENGINE: Check setup: Hardware-rendering is possible."
+    GFX_TRACE(landscapeHardwareAvailable ? "GFX ENGINE: Check setup: Hardware-rendering is possible."
                           : "GFX ENGINE: Check setup: Hardware-rendering is not possible.");
-    if (hwAvailable == 0 && swAvailable == 0) {
+    if (landscapeHardwareAvailable == 0 && softwareAvailable == 0) {
         GFX_TRACE("GFX ENGINE: Check setup: No possible render setup found!");
         return false;
     }
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     LayerFullRedraw() = 1;
-    if (cfg.Has(engine::GfxConfigFlags::ObjectHw) && hwObjectPossible != 0) {
-        GfxHardwareState::ObjectHardware() = 1;
+    if (cfg.Has(GraphicsFlags::LandscapeAndObjectHardware) && objectHardwarePossible != 0) {
+        GfxHardwareState::ObjectHardwareActive() = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     } else {
-        GfxHardwareState::ObjectHardware() = 0;
+        GfxHardwareState::ObjectHardwareActive() = 0;
         GFX_TRACE("GFX ENGINE: Hardware object rendering disabled.");
     }
-    if (hwObjectPossible != 0) {
+    if (objectHardwarePossible != 0) {
         GFX_TRACE("GFX ENGINE: Check setup: Hardware object rendering is possible.");
-        outHwInfo = 0;
+        outObjectHardwareError = 0;
     } else {
         GFX_TRACE("GFX ENGINE: Check setup: Hardware object rendering is not possible.");
-        outHwInfo = 0x1B;
+        outObjectHardwareError = 0x1B;
     }
 
     OriginalRenderSetup::InitHardwareStep();
     if (!RenderDeviceCreation::Run())
         return false;
 
-    if (hwError == 0 || swError == 0)
-        renderFlag = 1;
+    if (hardwareError == 0 || softwareError == 0)
+        renderingPossible = 1;
 
     /* the configuration must be possible: flag 1 needs hardware, otherwise software is needed */
-    if (cfg.Has(engine::GfxConfigFlags::LandscapeHw)) {
-        if (hwAvailable == 0) {
+    if (cfg.Has(GraphicsFlags::LandscapeHardware)) {
+        if (landscapeHardwareAvailable == 0) {
             GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
             return false;
         }
-    } else if (swAvailable == 0) {
+    } else if (softwareAvailable == 0) {
         GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
         return false;
     }
@@ -481,7 +481,7 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
 }
 
 /* 0x18C0F850: the frame. A minimised window or the 0x18C40A5C flag ends with success. Without the device, or with
- * flag718 set, it ends with failure. With renderSetupFlag clear, the frame goes to the original blit 0x18C0EA50.
+ * flag718 set, it ends with failure. With videoModeActive clear, the frame goes to the original blit 0x18C0EA50.
  * Otherwise the render surface (finalRenderSurface, 0 to w x h, w and h capped at 640 x 480) is blitted to the primary surface
  * (primarySurface) at (0x18C38FE0, 0x18C38FE4): IDirectDrawSurface::Blt through the wrapper's slot 0x14, DDBLT_WAIT, with the
  * global DDBLTFX at 0x18C66490. A failed blit is reported. */
@@ -498,7 +498,7 @@ bool RebuiltGfxEngine::ShowFrame()
     }
     if (dev->flag718 != 0)
         return false;
-    if (renderSetupFlag == 0)
+    if (videoModeActive == 0)
         return DeviceRenderFrame(dev);
     if (dev->finalRenderSurface == NULL || dev->primarySurface == NULL) {
         /* the original passes the engine pointer as the error code on this path */
@@ -570,7 +570,7 @@ bool RebuiltGfxEngine::EnumerateModesFor(int mode)
     const uint32_t total = *(uint32_t *)(caps + 0x3C); /* dwVidMemTotal */
     int32_t free = (int32_t)(total + (uint32_t)frameBytes - 0xEB988u);
     if (dev->initFlag6F5 != 0)
-        free -= (dev->flag719 != 0) ? 0x5CC600 : 0x173180;
+        free -= (dev->highTextureQuality != 0) ? 0x5CC600 : 0x173180;
     static const int32_t kModeBytes[4] = {0x1C2000, 0x2BF200, 0x480000, 0x780000};
     free -= (mode <= 3) ? kModeBytes[mode] : 0xAFC800;
     if (free < 0xC350) {
@@ -610,24 +610,24 @@ bool RebuiltGfxEngine::IsCursorFixed()
     return GfxCursorState::CursorClipped() != 0;
 }
 
-/* 0x18C05CA0: without renderFlag the answer is false; with it, the configuration's flag bit 0 */
+/* 0x18C05CA0: without renderingPossible the answer is false; with it, the configuration's flag bit 0 */
 bool RebuiltGfxEngine::IsHardwareEngine()
 {
-    if (renderFlag == 0)
+    if (renderingPossible == 0)
         return false;
-    return LandscapeHwBit();
+    return LandscapeHardwareActive();
 }
 
 /* 0x18C02010 */
 bool RebuiltGfxEngine::IsHardwareRenderingPossible()
 {
-    return hwAvailable != 0;
+    return landscapeHardwareAvailable != 0;
 }
 
 /* 0x18C02020 */
 bool RebuiltGfxEngine::IsSoftwareRenderingPossible()
 {
-    return swAvailable != 0;
+    return softwareAvailable != 0;
 }
 
 /* 0x18C02030: copies the whole 0x28-byte object (rep movsd, 10 dwords) and returns this */

@@ -551,7 +551,7 @@ finish:
 /* ---- 0x18C25552: the screen's record pointer and the final flag test ---- */
     eax = (int32_t)Mem32((uint32_t)ebx);                   /* mov eax,[ebx] */
     VertexEnd() = (uint32_t)eax;
-    al = LandscapeHwByte();
+    al = GraphicsFlagsByte();
     if (al & 1)                                            /* test al,1; jg */
         goto unlockDirect3D;
     ecx = (int32_t)(uint32_t)(uintptr_t)GfxDevice::Current();

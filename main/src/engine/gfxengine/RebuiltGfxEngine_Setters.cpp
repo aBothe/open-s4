@@ -164,8 +164,8 @@ void RebuiltGfxEngine::SetEffectSystemInterfacePtr(void *ptr)
  * flag when bit 0 of 0x18C38FCC is set, and 0 otherwise. The result is a byte, as the original returns it in al. */
 uint8_t RebuiltGfxEngine::Use4444Palettes()
 {
-    if (LandscapeHwBit())
-        return GfxHardwareState::ObjectHardware();
+    if (LandscapeHardwareActive())
+        return GfxHardwareState::ObjectHardwareActive();
     return 0;
 }
 
@@ -173,7 +173,7 @@ uint8_t RebuiltGfxEngine::Use4444Palettes()
  * set, else of 0x18C0F500 (both plain calls; their eax is returned unchanged). */
 bool RebuiltGfxEngine::IsInitialized()
 {
-    if (LandscapeHwBit())
+    if (LandscapeHardwareActive())
         return DeviceByte6F5Set();
     return DeviceByte6F4Set();
 }
@@ -197,7 +197,7 @@ unsigned RebuiltGfxEngine::InterfaceVersion()
  * result is returned. */
 uint16_t *RebuiltGfxEngine::BeginWriteToVideoSurface(unsigned *pitch)
 {
-    if (renderSetupFlag == 0)
+    if (videoModeActive == 0)
         return nullptr;
     return reinterpret_cast<uint16_t *>(BeginWriteToSurface(0, reinterpret_cast<uint32_t>(pitch)));
 }
@@ -206,7 +206,7 @@ uint16_t *RebuiltGfxEngine::BeginWriteToVideoSurface(unsigned *pitch)
  * false. Otherwise the helper 0x18C083F0 (stdcall, ret 8) is called with (this, 0) and its result is compared with 0. */
 bool RebuiltGfxEngine::EndWriteToVideoSurface()
 {
-    if (renderSetupFlag == 0)
+    if (videoModeActive == 0)
         return false;
     return RebuiltGfxEngine::EndWriteToSurface(0);
 }

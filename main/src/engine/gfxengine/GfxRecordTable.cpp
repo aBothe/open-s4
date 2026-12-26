@@ -60,7 +60,7 @@ void GfxRecordTable::Flush()
     pictureB->CheckSurfaces(&hrB);
 
     /* the texture filter of the object renderer: linear when the configuration has filtering, else point */
-    const bool linear = RenderConfig().Has(engine::GfxConfigFlags::Filtering);
+    const bool linear = RenderConfig().Has(GraphicsFlags::TextureFiltering);
     device->objectRenderer->SetLinearFilter(linear);
 
     uint32_t pointSet = 0; /* the filter state the loop has set last: 1 point, 0 linear */

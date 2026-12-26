@@ -104,20 +104,20 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
     /* the cache size (edi): 0x80 when the flag at +0x719 is clear and the landscape HW bit is set, else 0x100 */
     landscape::VertexBuffer::Allocate(reinterpret_cast<uint32_t *>(GfxDevice::Current()), 0x100);
     uint32_t cacheSize = 0x100u;
-    if (GfxDevice::Current()->flag719 == 0 && LandscapeHwBit())
+    if (GfxDevice::Current()->highTextureQuality == 0 && LandscapeHardwareActive())
         cacheSize = 0x80u;
     landscape::VertexTemplates::Build(cacheSize);
 
     if (!CreateLandscapeTextures(gfxDevice, cacheSize))
         return false;
-    if (GfxHardwareState::ObjectHardware() && !CreateObjectTextures(gfxDevice))
+    if (GfxHardwareState::ObjectHardwareActive() && !CreateObjectTextures(gfxDevice))
         return false;
     CreateRenderers(device);
-    if (GfxHardwareState::ObjectHardware())
+    if (GfxHardwareState::ObjectHardwareActive())
         SetObjectStates(device);
     SetupDrawTables(gfxDevice);
 
-    if (GfxHardwareState::ObjectHardware()) {
+    if (GfxHardwareState::ObjectHardwareActive()) {
         if (!CreatePictureManagers(device) || !CreateCacheSurfaces(device))
             return false;
 
@@ -211,13 +211,13 @@ void GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
     S4R_GfxRecordTable_Clear();
     device->objectRenderer->SetTexture(GfxSurfaceCalls::Inner(device->objectTextures[0]));
     device->objectRenderer->SetAlphaBlend(true);
-    device->objectRenderer->SetLinearFilter(RenderConfig().Has(engine::GfxConfigFlags::Filtering));
+    device->objectRenderer->SetLinearFilter(RenderConfig().Has(GraphicsFlags::TextureFiltering));
 }
 
 /* the table calls (0x18C22D10) and the seven object draw routines, by hardware or software object drawing */
 void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
 {
-    if (GfxHardwareState::ObjectHardware()) {
+    if (GfxHardwareState::ObjectHardwareActive()) {
         GfxTable40ED8::Instance()->Clear();
         for (uint32_t i = 0; i < 8; i++) {
             const uint32_t *triple = GfxHardwareState::TableTriple(i);

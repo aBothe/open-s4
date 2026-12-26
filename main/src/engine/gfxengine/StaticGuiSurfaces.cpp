@@ -26,7 +26,7 @@ bool StaticGuiSurfaces::Create(IGfxEngine *engine)
     GFX_TRACE0("GFX ENGINE: Begin creating static gui surfaces...");
     uint8_t &guiMode = reinterpret_cast<uint8_t &>(RenderConfig().guiMode);
     const uint8_t savedGuiMode = guiMode;
-    const bool flag40 = RenderConfig().Has(engine::GfxConfigFlags::Unknown40);
+    const bool flag40 = RenderConfig().Has(GraphicsFlags::Unknown40);
     guiMode = 1;
 
     if (flag40) {

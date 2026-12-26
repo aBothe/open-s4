@@ -80,7 +80,7 @@ readMapSize:
 chooseColumnOffset:
     /* 0x18C25661..0x18C25674: the mode byte (bit 2 picks 1/512, else 1/256 as float, or 0 when the software path clears
      * it below) */
-    eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
+    eax = SetLow8(eax, GraphicsFlagsByte());     /* mov al,[0x18c38fcc] */
     landscape::ColumnOffsetBits() = 0x3B000000u;          /* 0x18C25666 */
     if (((uint8_t)eax & 4) != 0) goto checkSoftware;           /* 0x18C25672: test al,4; jg */
     landscape::ColumnOffsetBits() = 0x3B800000u;          /* 0x18C25674 */
@@ -173,7 +173,7 @@ computeScroll:
     S[0xB4 / 4] = (uint32_t)eax;                           /* mov [esp+0xb4],eax */
 
     /* 0x18C257A2..0x18C257A9: bit 0 of the mode byte picks the Direct3D path at 0x18C25852 */
-    eax = SetLow8(eax, LandscapeHwByte());     /* mov al,[0x18c38fcc] */
+    eax = SetLow8(eax, GraphicsFlagsByte());     /* mov al,[0x18c38fcc] */
     if (((uint8_t)eax & 1) != 0) goto beginScene;           /* test al,1; jg */
 
     /* 0x18C257AF..0x18C257CB: the software path: Lock on the landscape surface (+0x38, slot 7 at +0x1C), this = esi,

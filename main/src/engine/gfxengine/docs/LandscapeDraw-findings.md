@@ -24,7 +24,7 @@ triangles as the original (hardware path).
 | Address | Name | Evidence |
 | --- | --- | --- |
 | 0x18C38FC8 | `RenderConfig()` (`SGfxRenderConfiguration`) | struct layout in `IGfxEngine.hpp` |
-| 0x18C38FCC bit 0 | `LandscapeHwBit()` = `flags & GFX_CFG_LANDSCAPE_HW` | the draw's Direct3D dispatch |
+| 0x18C38FCC bit 0 | `LandscapeHardwareActive()` = `flags & GFX_CFG_LANDSCAPE_HW` | the draw's Direct3D dispatch |
 | 0x18C38FD8 / FDC | `RenderConfig().width` / `.height` | struct +0x10 / +0x14, defaults 640 x 480 |
 | 0x18C38FE0 / FE4 | `RenderConfig().x` / `.y` | struct +0x18 / +0x1C (blit origin) |
 | 0x18C39008 | `LayerMapSize()` | export `SetGfxLayerAccess` (0x18C05020) writes it |

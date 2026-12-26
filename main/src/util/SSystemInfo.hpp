@@ -15,7 +15,8 @@ struct SSystemInfo {
     /* the block itself (0x17 dwords): CheckSystem clears it before the checks */
     static void *Block() { return reinterpret_cast<void *>(0x007B8AD8); }
 
-    static int &OsType() { return GAME_VAR(int, 0x007B8AD8); }                  /* index into OsNames(); 10 = Windows NT 4.0 */
+    static int &OsType() { return GAME_VAR(int, 0x007B8AD8); }                  /* index into OsNames() */
+    static constexpr int kOsWindowsNt4 = 10;
     static char &HasMMX() { return GAME_VAR(char, 0x007B8AFC); }                /* 1 when CPUID(1) edx bit 23 (MMX) is set */
     static char &HasWinsock2() { return GAME_VAR(char, 0x007B8B30); }           /* set by CheckSystem from the Winsock loader */
 

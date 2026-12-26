@@ -46,19 +46,19 @@ inline bool RebuildRenderEnvironmentAt(IGfxEngine *self, engine::SGfxRenderConfi
 } /* namespace */
 
 /* 0x18C05CD0: RebuildRenderEnvironment (stdcall, ret 0x2C; this first, then the configuration by value).
- * Returns false when the engine has no render flag (renderFlag, +0x15) or when the configuration is not available.
- * Otherwise: the hardware object flag is set from the configuration's flag bit 1 and hwObjectPossible, the configuration
+ * Returns false when the engine has no render flag (renderingPossible, +0x15) or when the configuration is not available.
+ * Otherwise: the hardware object flag is set from the configuration's LandscapeAndObjectHardware and objectHardwarePossible, the configuration
  * is validated (0x18C10520; the copy passed in is the one the original edits, and the copy is what is stored), the GUI
  * mode clears the map layer globals, the render configuration is stored, the full redraw flag is set, and the render
  * object is made (0x18C0F5F0, its result is the result). */
 bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration cfg)
 {
-    if (renderFlag == 0)
+    if (renderingPossible == 0)
         return false;
 
     /* the flag test reads the configuration before the validation (0x18C10520 changes the flags only with isNT4) */
-    bool hwObject = cfg.Has(engine::GfxConfigFlags::ObjectHw) && hwObjectPossible != 0;
-    GfxHardwareState::ObjectHardware() = hwObject ? 1 : 0;
+    bool hwObject = cfg.Has(GraphicsFlags::LandscapeAndObjectHardware) && objectHardwarePossible != 0;
+    GfxHardwareState::ObjectHardwareActive() = hwObject ? 1 : 0;
     if (hwObject)
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     else
@@ -78,10 +78,10 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
     /* the configuration (read after the validation) must be available: the landscape hardware bit (bit 0) asks for the
      * hardware, otherwise the software renderer */
     bool available;
-    if (cfg.Has(engine::GfxConfigFlags::LandscapeHw))
-        available = hwAvailable != 0;
+    if (cfg.Has(GraphicsFlags::LandscapeHardware))
+        available = landscapeHardwareAvailable != 0;
     else
-        available = swAvailable != 0;
+        available = softwareAvailable != 0;
     if (!available) {
         GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
         return false;
@@ -93,7 +93,7 @@ bool RebuiltGfxEngine::RebuildRenderEnvironment(engine::SGfxRenderConfiguration 
     return InitRenderObjectAt(this);
 }
 
-/* 0x18C07380: EnableVideoMode (stdcall, ret 8; this, bool). The byte of the argument is compared with renderSetupFlag
+/* 0x18C07380: EnableVideoMode (stdcall, ret 8; this, bool). The byte of the argument is compared with videoModeActive
  * (+0x14). Nothing happens without a device (the global 0x18C664F4) or when the flag already has the wanted value.
  * Switching off restores the saved configuration and rebuilds the environment with it. Switching on saves the
  * configuration (0x18C40900), makes it a 640x480 GUI configuration in mode 0 with the landscape bits cleared, rebuilds the
@@ -103,12 +103,12 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
 {
     if (GfxDevice::Current() == NULL)
         return false;
-    if (on == renderSetupFlag)
+    if (on == videoModeActive)
         return false;
 
     if (on == 0) {
         /* 0x18C074A4..0x18C074E8: off */
-        renderSetupFlag = 0;
+        videoModeActive = 0;
         RenderConfig() = VideoMode::SavedConfig();
         VideoMode::ReleaseSlot(this, 0);
         engine::SGfxRenderConfiguration cfg = RenderConfig();
@@ -119,10 +119,10 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
     }
 
     /* 0x18C073BF..0x18C07414: on */
-    renderSetupFlag = 1;
+    videoModeActive = 1;
     VideoMode::SavedConfig() = RenderConfig();
     engine::SGfxRenderConfiguration &live = RenderConfig();
-    live.Set(engine::GfxConfigFlags::LandscapeHw | engine::GfxConfigFlags::ObjectHw, false);   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
+    live.Set(GraphicsFlags::LandscapeHardware, false);   /* and al,0xFE / and al,0xFD on the low byte: bits 0 and 1 of the flags */
     live.guiMode = true;         /* mov byte [0x18C38FCA], 1 */
     live.mode = static_cast<GfxResolutionMode>(0);
     live.width = 640;
@@ -153,8 +153,8 @@ bool RebuiltGfxEngine::EnableVideoMode(uint8_t on)
  * flags 0x6F4 and 0x6F5 are both clear. It saves the configuration and puts a probe configuration in its place (the
  * byte 0 is 1, isNT4 is 0, flags 2, the mode, width and height are kept; hwnd and the position are 0). Without a device,
  * a new one (0x76C bytes) is made; a failed allocation or construction reports the error and restores the configuration.
- * The probe (0x18C01000) runs on the device with the saved configuration's hwnd and its bytes 1..4; hwError (+0x1C)
- * receives its result. The device is then destroyed and the saved configuration is restored. The result is hwError == 0. */
+ * The probe (0x18C01000) runs on the device with the saved configuration's hwnd and its bytes 1..4; hardwareError (+0x1C)
+ * receives its result. The device is then destroyed and the saved configuration is restored. The result is hardwareError == 0. */
 bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
 {
     GfxDevice *dev = GfxDevice::Current();
@@ -183,7 +183,7 @@ bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
      * byte 1 (an unaligned read: fullscreen, guiMode, isNT4 and the low byte of the flags) and the saved hwnd. */
     uint32_t dwordAtOne;
     memcpy(&dwordAtOne, reinterpret_cast<uint8_t *>(&saved) + 1, sizeof(dwordAtOne));
-    hwError = HardwareProbe::Run(dev, &hwObjectPossible, dwordAtOne, saved.hwnd);
+    hardwareError = HardwareProbe::Run(dev, &objectHardwarePossible, dwordAtOne, saved.hwnd);
 
     GfxDevice *old = GfxDevice::Current();
     if (old != NULL) {
@@ -192,7 +192,7 @@ bool RebuiltGfxEngine::IsHardwareRenderingAvailable()
     }
     GfxDevice::Current() = NULL;
     RenderConfig() = saved;
-    return hwError == 0;
+    return hardwareError == 0;
 }
 
 } /* namespace engine::gfxengine */

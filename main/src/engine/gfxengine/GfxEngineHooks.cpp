@@ -93,10 +93,10 @@ namespace engine::gfxengine {
 namespace {
 
 /* trampolines with the calling convention of the original entry (the rebuilt bodies are plain C++ functions) */
-bool CC_STDCALL HookInitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *swError, int *hwError,
-                               int *hwInfo)
+bool CC_STDCALL HookInitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *softwareError, int *hardwareError,
+                               int *objectHardwareError)
 {
-    return RebuiltGfxEngine::From(self)->InitEngine(cfg, mmx, *swError, *hwError, *hwInfo);
+    return RebuiltGfxEngine::From(self)->InitEngine(cfg, mmx, *softwareError, *hardwareError, *objectHardwareError);
 }
 
 /* the constructor runs in place: the game allocated the 0x28 bytes (placement new) */
@@ -572,9 +572,9 @@ void CC_CDECL HookWidenPalette(const uint8_t *rgb, uint16_t *dst) { engine::gfxe
 /* 0x18C22F30: cdecl, two stack arguments (the pointer to the source pointer, the factor); no result */
 void CC_CDECL HookPixelShade(uint16_t **source, int32_t factor) { engine::gfxengine::PixelShade::Scale(source, factor); }
 /* 0x18C0FB50: cdecl, four stack arguments, the result in al (1 or 0) */
-bool CC_CDECL HookLoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count)
+bool CC_CDECL HookLoadTextureSet(uint8_t hardware, uint8_t highTextureQuality, uint8_t mode555, int32_t count)
 {
-    return engine::gfxengine::TexturePageLoader::LoadTextureSet(hardware, flag719, mode555, count);
+    return engine::gfxengine::TexturePageLoader::LoadTextureSet(hardware, highTextureQuality, mode555, count);
 }
 
 const GfxHook kGfxHooks[] = {

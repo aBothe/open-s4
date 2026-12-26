@@ -77,8 +77,8 @@ public:
     uint8_t flag6FB;        /* +0x6FB read and cleared by IsGfxEngineRebuilded (its writer is not known yet) */
     uint8_t reserved6FC[0x718 - 0x6FC];
     uint8_t flag718;        /* +0x718 rendering is stopped (a lost primary surface, exclusive mode gone); ShowFrame stops */
-    uint8_t flag719;        /* +0x719 the flags of the common init (set from the render flags, bit 4) */
-    uint8_t flag71A;        /* +0x71A the fullscreen primary surface flag */
+    uint8_t highTextureQuality;        /* +0x719 GraphicsFlags::HighTextureQuality; the software mode forces it */
+    uint8_t pageFlipping;        /* +0x71A a fullscreen primary surface flips pages: not GraphicsFlags::ForceBlit */
     uint8_t reserved71B;
     uint8_t cursor71C[0x28]; /* +0x71C the cursor object of the surface 0x148 (initialized by 0x18C10340) */
     uint8_t cursor744[0x28]; /* +0x744 the cursor object of the surface 0x14C (initialized by 0x18C10340) */
@@ -109,8 +109,8 @@ static_assert(offsetof(GfxDevice, initFlag6F5) == 0x6F5, "GfxDevice::initFlag6F5
 static_assert(offsetof(GfxDevice, resolutionPossible) == 0x6F6, "GfxDevice::resolutionPossible");
 static_assert(offsetof(GfxDevice, flag6FB) == 0x6FB, "GfxDevice::flag6FB");
 static_assert(offsetof(GfxDevice, flag718) == 0x718, "GfxDevice::flag718");
-static_assert(offsetof(GfxDevice, flag719) == 0x719, "GfxDevice::flag719");
-static_assert(offsetof(GfxDevice, flag71A) == 0x71A, "GfxDevice::flag71A");
+static_assert(offsetof(GfxDevice, highTextureQuality) == 0x719, "GfxDevice::highTextureQuality");
+static_assert(offsetof(GfxDevice, pageFlipping) == 0x71A, "GfxDevice::pageFlipping");
 static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");
 static_assert(offsetof(GfxDevice, cursor744) == 0x744, "GfxDevice::cursor744");
 static_assert(sizeof(GfxDevice) == 0x76C, "GfxDevice size (operator new(0x76C) in the original)");

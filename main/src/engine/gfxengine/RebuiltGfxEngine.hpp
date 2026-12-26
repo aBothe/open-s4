@@ -43,9 +43,9 @@ public:
     /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; the
      * hardware check (not with isNT4: error 0x17), the software probe (only with mmx: otherwise error 0x16), the
      * reports, the hardware object flags, the render step, and the render object. */
-    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSwError, int &outHwError, int &outHwInfo);
+    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSoftwareError, int &outHardwareError, int &outObjectHardwareError);
 
-    /* 0x18C078B0: the software probe (thiscall, ret 0). Stores its error code in swError. */
+    /* 0x18C078B0: the software probe (thiscall, ret 0). Stores its error code in softwareError. */
     bool IsSoftwareRenderingAvailable();
 
     /* 0x18C0F5F0: the render object (cdecl, ret 0): a new device, the common init or CreateRenderDevice, the tail. */
@@ -63,9 +63,9 @@ public:
     /* more exports of IGfxEngine with no IAT wrapper in IGfxEngine.hpp (stdcall, this first; see the .cpp) */
     bool IsCursorVisible();                /* 0x18C0FA50: the cursor-visible global (0x18C38FA8) */
     bool IsCursorFixed();                  /* 0x18C0FB40: the cursor-fixed global (0x18C665B0) */
-    bool IsHardwareEngine();               /* 0x18C05CA0: renderFlag set, and the configuration's flag bit 0 */
-    bool IsHardwareRenderingPossible();    /* 0x18C02010: hwAvailable (+0x17) */
-    bool IsSoftwareRenderingPossible();    /* 0x18C02020: swAvailable (+0x18) */
+    bool IsHardwareEngine();               /* 0x18C05CA0: renderingPossible set, and the configuration's flag bit 0 */
+    bool IsHardwareRenderingPossible();    /* 0x18C02010: landscapeHardwareAvailable (+0x17) */
+    bool IsSoftwareRenderingPossible();    /* 0x18C02020: softwareAvailable (+0x18) */
 
     /* callback registrations (stdcall, this first): the game's procs are kept in globals; the IGfxEngine wrappers of
      * the same names call these exports */
@@ -200,27 +200,27 @@ public:
     int32_t  unk08;             /* +0x08 constructor: 0 */
     int32_t  unk0C;             /* +0x0C constructor: -1 */
     int32_t  objectCount;       /* +0x10 PutLandscapeObject: objects left of the kind in unk0C */
-    uint8_t  renderSetupFlag;   /* +0x14 constructor: 0 (not read by the chain) */
-    uint8_t  renderFlag;        /* +0x15 set to 1 when the hardware or the software error code is 0 */
+    uint8_t  videoModeActive;   /* +0x14 constructor: 0 (not read by the chain) */
+    uint8_t  renderingPossible;        /* +0x15 set to 1 when the hardware or the software error code is 0 */
     uint8_t  mmxAllowed;        /* +0x16 InitEngine: the mmx argument; nonzero = the software probe runs */
-    uint8_t  hwAvailable;       /* +0x17 InitEngine: hardware rendering is possible (0 with isNT4) */
-    uint8_t  swAvailable;       /* +0x18 InitEngine: software rendering is possible (0 without mmx) */
+    uint8_t  landscapeHardwareAvailable;       /* +0x17 InitEngine: hardware rendering is possible (0 with isNT4) */
+    uint8_t  softwareAvailable;       /* +0x18 InitEngine: software rendering is possible (0 without mmx) */
     uint8_t  unk19[3];          /* +0x19 not written by the chain */
-    uint32_t hwError;           /* +0x1C hardware error code: 0x17 with isNT4, else from IsHardwareRenderingAvailable */
-    uint32_t swError;           /* +0x20 software error code: 0x16 without mmx, else the probe's result */
-    uint8_t  hwObjectPossible;  /* +0x24 hardware object rendering is possible (read by InitEngine) */
+    uint32_t hardwareError;           /* +0x1C hardware error code: 0x17 with isNT4, else from IsHardwareRenderingAvailable */
+    uint32_t softwareError;           /* +0x20 software error code: 0x16 without mmx, else the probe's result */
+    uint8_t  objectHardwarePossible;  /* +0x24 hardware object rendering is possible (read by InitEngine) */
 };
 
 static_assert(offsetof(RebuiltGfxEngine, unk00) == 0x00, "RebuiltGfxEngine::unk00");
 static_assert(offsetof(RebuiltGfxEngine, unk0C) == 0x0C, "RebuiltGfxEngine::unk0C");
-static_assert(offsetof(RebuiltGfxEngine, renderSetupFlag) == 0x14, "RebuiltGfxEngine::renderSetupFlag");
-static_assert(offsetof(RebuiltGfxEngine, renderFlag) == 0x15, "RebuiltGfxEngine::renderFlag");
+static_assert(offsetof(RebuiltGfxEngine, videoModeActive) == 0x14, "RebuiltGfxEngine::videoModeActive");
+static_assert(offsetof(RebuiltGfxEngine, renderingPossible) == 0x15, "RebuiltGfxEngine::renderingPossible");
 static_assert(offsetof(RebuiltGfxEngine, mmxAllowed) == 0x16, "RebuiltGfxEngine::mmxAllowed");
-static_assert(offsetof(RebuiltGfxEngine, hwAvailable) == 0x17, "RebuiltGfxEngine::hwAvailable");
-static_assert(offsetof(RebuiltGfxEngine, swAvailable) == 0x18, "RebuiltGfxEngine::swAvailable");
-static_assert(offsetof(RebuiltGfxEngine, hwError) == 0x1C, "RebuiltGfxEngine::hwError");
-static_assert(offsetof(RebuiltGfxEngine, swError) == 0x20, "RebuiltGfxEngine::swError");
-static_assert(offsetof(RebuiltGfxEngine, hwObjectPossible) == 0x24, "RebuiltGfxEngine::hwObjectPossible");
+static_assert(offsetof(RebuiltGfxEngine, landscapeHardwareAvailable) == 0x17, "RebuiltGfxEngine::landscapeHardwareAvailable");
+static_assert(offsetof(RebuiltGfxEngine, softwareAvailable) == 0x18, "RebuiltGfxEngine::softwareAvailable");
+static_assert(offsetof(RebuiltGfxEngine, hardwareError) == 0x1C, "RebuiltGfxEngine::hardwareError");
+static_assert(offsetof(RebuiltGfxEngine, softwareError) == 0x20, "RebuiltGfxEngine::softwareError");
+static_assert(offsetof(RebuiltGfxEngine, objectHardwarePossible) == 0x24, "RebuiltGfxEngine::objectHardwarePossible");
 /* the game allocates the object with game_new(0x28) (S4R_InitGfxEngine, CGameStateHandler_Render.cpp) */
 static_assert(sizeof(RebuiltGfxEngine) == 0x28, "RebuiltGfxEngine size (game_new(0x28) in the original)");
 

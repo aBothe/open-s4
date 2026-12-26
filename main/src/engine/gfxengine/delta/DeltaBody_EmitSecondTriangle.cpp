@@ -157,7 +157,7 @@ loaded:
     edx = landscape::TextureSlotBias();                         /* mov edx,[0x18ca11d4] */
     ebp = Add32(ebp, edx);                                      /* add ebp,edx */
     if (ebp == eax) goto writeTextureCoords;                             /* cmp ebp,eax; je */
-    if (LandscapeHwByte() & 1) goto flushHardware;      /* test byte [0x18c38fcc],1; jg */
+    if (GraphicsFlagsByte() & 1) goto flushHardware;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi) goto batchFlushed;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
@@ -203,7 +203,7 @@ newSlotLoaded:
     ebp = Add32(eax, 5);                                        /* lea ebp,[eax+5] */
     eax = landscape::TextureSlot();                             /* mov eax,[0x18ca11cc] */
     if (ebp == eax) goto writeTextureCoords;                             /* cmp ebp,eax; je */
-    if (LandscapeHwByte() & 1) goto copy2FlushHardware;      /* test byte [0x18c38fcc],1; jg */
+    if (GraphicsFlagsByte() & 1) goto copy2FlushHardware;      /* test byte [0x18c38fcc],1; jg */
     ebx = (int32_t)Mem32(EA(edi, 0));                           /* mov ebx,[edi] */
     if ((uint32_t)ebx >= (uint32_t)esi) goto copy2BatchFlushed;         /* cmp ebx,esi; jae */
     esi = Add32(ebx, 0x20);                                     /* lea esi,[ebx+0x20] */
@@ -259,7 +259,7 @@ copy2SoftwareDrawn:
 
 /* 0x18C26FE2: the common tail of the path: the vertex end, the slot and the flag test */
 copy2BatchFlushed:
-    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
@@ -307,7 +307,7 @@ softwareDrawn:
 
 /* 0x18C270AF: the common tail (the vertex end, the slot and the flag test), entered from DBA and 27002 */
 batchFlushed:
-    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                         /* mov al,[0x18c38fcc] */
     esi = (int32_t)Mem32(EA(edi, 0));                           /* mov esi,[edi] */
     eax = SetLow8(eax, al);
     landscape::VertexEnd() = (uint32_t)esi;                     /* mov [0x18ca11d8],esi */
@@ -616,7 +616,7 @@ storeCursor:
 /* 0x18C27477: entered from SelectSecondTexture (jne 0x18c26add) with esi set */
 flushCheck:
     if ((uint32_t)esi <= GfxDrawBuffers::VertexCursorLimit()) goto advanceColumn;   /* cmp esi,[0x18ca11dc]; jbe */
-    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto flushHardwareBatch;                                 /* test al,1; jg */
@@ -738,7 +738,7 @@ endOfRows:
 
 /* 0x18C2764F: the final flush of the batch and the epilogue (entered from the row loop with esi set) */
 finish:
-    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                         /* mov al,[0x18c38fcc] */
     ebx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ebx,[0x18c664f4] */
     eax = SetLow8(eax, al);
     if (al & 1) goto finalHardware;                                 /* test al,1; jg */
@@ -774,7 +774,7 @@ finalHardware:
 restoreCursor:
     eax = (int32_t)Mem32(EA(ebx, 0));                           /* mov eax,[ebx] */
     landscape::VertexEnd() = (uint32_t)eax;                     /* mov [0x18ca11d8],eax */
-    al = LandscapeHwByte();                         /* mov al,[0x18c38fcc] */
+    al = GraphicsFlagsByte();                         /* mov al,[0x18c38fcc] */
     eax = SetLow8(eax, al);
     if (al & 1) goto unlockDirect3D;                                 /* test al,1; jg */
     ecx = (int32_t)Mem32((GFX_ADDR(S4R_objectRecords) + 0x628));                          /* mov ecx,[0x18c664f4] */

@@ -57,7 +57,7 @@ bool Draw::Prologue(bool &enterBody)
         return true; /* 0x18C2311B: mov al,1; ret */
 
     /* 0x18C23128..0x18C2313B: the float constant is 1/512 (bit 2 set) or 1/256 */
-    uint8_t mode = LandscapeHwByte();
+    uint8_t mode = GraphicsFlagsByte();
     ColumnOffsetBits() = (mode & 4) ? 0x3B000000u : 0x3B800000u;
 
     GfxDevice *device = GfxDevice::Current();
@@ -261,7 +261,7 @@ bool Draw::Run(uint32_t arg1, uint32_t arg2)
     draw.State().Load(f, arg1, arg2, LayerCells());
 
     /* 0x18C2351B: bit 0 of the mode byte picks the Direct3D entry of the body (0x18C23620) */
-    if (LandscapeHwBit())
+    if (LandscapeHardwareActive())
         return draw.Run(BodyBlock::StartDirect3D);
 
     /* 0x18C23529..0x18C2354B: the non-Direct3D path calls the landscape surface (slot 7, +0x1C) with the out-pointers

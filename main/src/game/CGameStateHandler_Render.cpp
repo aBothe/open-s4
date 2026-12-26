@@ -47,7 +47,6 @@ using engine::IGfxEngine;
 #include "game/CGameStateHandler.hpp"
 #include "msvc6_crt.h"
 #include "msvc6_msvcp.h"
-using engine::GfxConfigFlags;
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
@@ -167,40 +166,34 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     cfg.x = origin.x;
     cfg.y = origin.y;
 
-    cfg.Set(GfxConfigFlags::Filtering, ::config::CConfigManager::Filtering() == 1);
-    cfg.Set(GfxConfigFlags::LandscapeHw, ::config::CConfigManager::LandscapeHw() == 1);
-    cfg.Set(GfxConfigFlags::ObjectHw, ::config::CConfigManager::ObjectHw() == 1);
-    cfg.Set(GfxConfigFlags::TextureHq, ::config::CConfigManager::TextureQuality() != 0);
-    cfg.Set(GfxConfigFlags::PureSoftware, ::config::CConfigManager::PureSoftware() != 0);
-    cfg.Set(GfxConfigFlags::ForceBlit, ::config::CConfigManager::ForceBlit() != 0);
-
-    int  swError = 0, hwError = 0, hwInfo = 0;
+    cfg.flags = (cfg.flags & GraphicsFlags::Unknown40) | ::config::CConfigManager::Graphics();
+    int  softwareError = 0, hardwareError = 0, objectHardwareError = 0;
     bool ok;
     engine::S4R_GfxInstallRenderHooks();
     if (rebuild) {
         ok = engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg);
     } else {
-        ok = engine::IGfxEngine::Current()->InitEngine(cfg, util::SSystemInfo::HasMMX() == 1, swError, hwError, hwInfo);
+        ok = engine::IGfxEngine::Current()->InitEngine(cfg, util::SSystemInfo::HasMMX() == 1, softwareError, hardwareError, objectHardwareError);
         engine::S4R_GfxInstallRenderHooks();
-        if (hwInfo == 0x1B) {
+        if (objectHardwareError == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
-            game::CGameStateHandler::HwObjectsOff() = 1;
+            game::CGameStateHandler::ObjectHardwareUnavailable() = 1;
         }
-        if (hwError != 0) {
+        if (hardwareError != 0) {
             S4R_Trace("GameStateHandler: HARDWARE IS COMPLETELY DISABLED!");
-            game::CGameStateHandler::HwOff() = 1;
-            game::CGameStateHandler::HwObjectsOff() = 1;
+            game::CGameStateHandler::LandscapeHardwareUnavailable() = 1;
+            game::CGameStateHandler::ObjectHardwareUnavailable() = 1;
         }
     }
 
     if (!ok) {
         /* tell the menus (event 0x6E, wParam 1: hardware error 0x1A), then fall back to software
            rendering in 800x600 with high texture quality */
-        CEvn_Event ev(0x6E, hwError == 0x1A ? 1 : 0, 0);
+        CEvn_Event ev(0x6E, hardwareError == 0x1A ? 1 : 0, 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
-        cfg.Set(GfxConfigFlags::Filtering | GfxConfigFlags::LandscapeHw | GfxConfigFlags::ObjectHw, false);
-        cfg.Set(GfxConfigFlags::TextureHq, true);
+        cfg.Set(GraphicsFlags::TextureFiltering | GraphicsFlags::LandscapeHardware, false);
+        cfg.Set(GraphicsFlags::HighTextureQuality, true);
         cfg.mode   = engine::kGfxModeMenu800x600;
         cfg.width  = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].width;
         cfg.height = game::CGameStateHandler::Resolutions()[engine::kGfxModeMenu800x600].height;
@@ -208,9 +201,9 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         if (!engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg)) {
             msvc6::MsvcString text;
             text.InitEmpty();
-            S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", swError, hwError);
-            const char *sw = IsDirectXError(swError) ? SwDirectXMessage() : SwErrorMessage();
-            const char *hw = IsDirectXError(hwError) ? HwDirectXMessage() : HwErrorMessage();
+            S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", softwareError, hardwareError);
+            const char *sw = IsDirectXError(softwareError) ? SwDirectXMessage() : SwErrorMessage();
+            const char *hw = IsDirectXError(hardwareError) ? HwDirectXMessage() : HwErrorMessage();
             msvcp_string_append(&text, sw, (unsigned)strlen(sw));
             msvcp_string_append(&text, "\n\n", 2);
             msvcp_string_append(&text, hw, (unsigned)strlen(hw));
@@ -225,13 +218,7 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
     ::config::CConfigManager::GfxMode() = cfg.mode;
     S4R_SaveGameSettings();
-    ::config::CConfigManager::Filtering() = cfg.Has(GfxConfigFlags::Filtering);
-    S4R_SaveGameSettings();
-    ::config::CConfigManager::ObjectHw() = cfg.Has(GfxConfigFlags::ObjectHw);
-    S4R_SaveGameSettings();
-    ::config::CConfigManager::LandscapeHw() = cfg.Has(GfxConfigFlags::LandscapeHw);
-    S4R_SaveGameSettings();
-    ::config::CConfigManager::TextureQuality() = cfg.Has(GfxConfigFlags::TextureHq);
+    ::config::CConfigManager::SetGraphics(cfg.flags);
     S4R_SaveGameSettings();
     return true;
 }
@@ -359,7 +346,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         RenderConfig().x      = origin.x;
         engine::IGfxEngine::Current()->RebuildRenderEnvironment(RenderConfig());
     }
-    if (old.Has(GfxConfigFlags::ObjectHw) != RenderConfig().Has(GfxConfigFlags::ObjectHw)) {
+    if (old.Has(GraphicsFlags::LandscapeAndObjectHardware) != RenderConfig().Has(GraphicsFlags::LandscapeAndObjectHardware)) {
         resources::CGfxManager::Current()->DisableGfxFile(-1);
         resources::CGfxManager::Current()->Init();
     }

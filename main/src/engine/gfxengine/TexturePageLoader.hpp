@@ -22,7 +22,7 @@ public:
 
     /* 0x18C0FB50 (cdecl, four arguments, the result in al): loads the texture set through the reload callback at
      * 0x18C665C0 and copies its pages with CopyPage. Returns true (1) on success, false (0) on failure. */
-    static bool LoadTextureSet(uint8_t hardware, uint8_t flag719, uint8_t mode555, int32_t count);
+    static bool LoadTextureSet(uint8_t hardware, uint8_t highTextureQuality, uint8_t mode555, int32_t count);
 
     /* 0x18C2E88A (cdecl, two arguments: the source palette and the destination): widens 256 palette entries of three
      * bytes into four words each (b2 << 7, b1 << 7, b0 << 7, 0). The original's inner loop is MMX (0x18C2FDEC). */

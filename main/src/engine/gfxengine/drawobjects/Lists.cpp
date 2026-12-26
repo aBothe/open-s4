@@ -642,7 +642,7 @@ void RunFill(bool clipped)
 void DrawWordEntry(const ListDraw &e, uint32_t key)
 {
     const uint8_t *header = HeaderOf(e.field0C);
-    if ((LandscapeHwByte() & kCacheFlag) != 0) {
+    if ((GraphicsFlagsByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 0xC;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key - kWordKeyOffset, reinterpret_cast<uint16_t *>(AddressOf(static_cast<uint32_t>(e.field10))),
@@ -672,7 +672,7 @@ void DrawByteEntry(const ListDraw &e, uint32_t key)
         AddressOf(static_cast<uint32_t>(e.field10) + ((shade + 8u) << 6)));
     CopyDwords(reinterpret_cast<uint32_t *>(objectdraw::ObjectDrawGlobals::RecordCopy()), recordRow, kRowDwords);
 
-    if ((LandscapeHwByte() & kCacheFlag) != 0) {
+    if ((GraphicsFlagsByte() & kCacheFlag) != 0) {
         const uint8_t *stream = header + 8;
         engine::gfxengine::objectdraw::ObjectDrawCacheEntry::Run(
             key, reinterpret_cast<uint16_t *>(objectdraw::ObjectDrawGlobals::ScaleSource()), stream, header[0], header[1],
