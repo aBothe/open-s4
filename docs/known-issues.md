@@ -23,7 +23,20 @@ After some time in a game the sawmill vanishes, leaving only the grass-less grou
 ## Building-spot markers are slow on large maps (open, to optimise later)
 Reported by the user for the original game: the frame rate drops severely on large maps when the markers are shown. Measured with the rebuild on 2026-12-26 on a map with about 360 settlers in view (hardware mode, 1280x1024, AMD Vega 8, about 1500 markers in the main view): drawing a frame takes 16 ms without markers and about 40 ms with them, of which the object pass is 13 ms and about 35 ms. The simulation takes under 1 ms per tick, so drawing is the cost, not the tick. The one exception is the first scan after a building is selected (about 400 ms of logic time spread over 2 s, worst tick 31 ms). The game kept its pace of 14 ticks per second (71 ms per tick) with no skipped frames; higher game speeds were not tried.
 
-Two candidates, not measured separately: each marker is its own draw call (`GfxCacheManager::AddRecord`), and `S4R_GfxIconGet` (0x402F30) walks its sorted row list from the start on every call. The lists hold several nodes per cell, because each scan pass inserts again (as the original does): about 780,000 list steps per frame after four passes.
+Split measured later the same day, with temporary timers, on the same map. Draw time is the average per frame of `DrawGame`; the frame budget at normal speed is 71 ms.
+
+| Screen, mode, view | Draw without markers | Draw with markers | Frames per second with markers |
+| --- | --- | --- | --- |
+| 1280x1024 hardware | 16 ms | 41 ms | 14 (full pace) |
+| 1280x1024 hardware, zoomed out | 27 ms | 75 ms | 12 |
+| 1920x1080 hardware | 23 ms | 56 ms | 14 |
+| 1920x1080 hardware, zoomed out | 39 ms | 108 ms | 8 |
+| 1280x1024 software | 8 ms | 12 ms | 14 |
+| 1920x1080 software | 12 ms | 19 ms | 14 |
+
+1920x1080 is mode 2 resized with `S4REBUILD_MODE2`. Scrolling adds 1 to 2 ms. The simulation took at most 1.1 ms per tick in all runs; with 10 ms ticks (`S4REBUILD_TICKMS=10`, 1280x1024 hardware) it held 100 ticks per second and the frame rate fell to 20 with markers.
+
+The cost is in hardware mode: every queued sprite is one `TriangleRenderer::Draw` call, which binds the target, sets the projection, texture and array state, draws and unbinds. One queued sprite costs 12 to 18 microseconds, markers like any other. At 1280x1024 the markers add about 1600 sprites per frame and 21 ms to `GfxRecordTable::Flush`. The likely fix is to collect consecutive records with the same texture and filter into one draw call (not tried). `S4R_GfxIconGet` (0x402F30) walks its sorted row list from the start on every call, about 0.9 to 1.8 million list steps per frame; that costs 2 to 4 ms (about 5 ms at 100 ticks per second, where the lists grow longer).
 
 ## Fixed: building-spot markers disappeared
 After a building was selected, the markers vanished a batch at a time. `CInputProcessor::ScanBuildingSites` (0x4AFE90) computed the marker value from the low byte of `this`, where the original uses a local set to 0x0A (0x4A for one building kind). The rescans put these wrong values in front of the right ones, and a value without a picture draws nothing. The values are now named in `game/BuildSpotIcon.hpp`.
