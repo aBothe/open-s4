@@ -77,6 +77,54 @@ static void GfxLoadIfNotLoaded(int set, int a)
 
 static void Fatal(const char *text) { util::ShowMessage(util::SAppGlobals::MainWindow(), text, "S4", MB_ICONWARNING); }
 
+/* whether the monitor has a display mode of this size (32 bit, as the rebuild's DirectDraw enumerates them) */
+static bool IsMonitorSize(int width, int height)
+{
+    DEVMODEA mode = {};
+    mode.dmSize = sizeof mode;
+    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &mode); ++i) {
+        if (mode.dmBitsPerPel == 32 && static_cast<int>(mode.dmPelsWidth) == width && static_cast<int>(mode.dmPelsHeight) == height)
+            return true;
+    }
+    return false;
+}
+
+/* not part of the original: screen settings that cannot work are corrected, saved and reported before the engine is made.
+ * An illegal Screenmode becomes the menus' mode; in mode 4 an unusable WindowWidth x WindowHeight becomes the size of the
+ * desktop */
+static void CorrectScreenSettings()
+{
+    using engine::ScreenMode;
+    char text[512];
+    ScreenMode::Id &mode = ::config::CConfigManager::GfxMode();
+    if (!ScreenMode::IsLegal(mode)) {
+        wsprintfA(text, "Screenmode = %d in Config\\GameSettings.cfg is not a screen mode (0 to %d).\n\nIt has been set to %d.",
+                  static_cast<int>(mode), ScreenMode::kCount - 1, static_cast<int>(ScreenMode::kMenu800x600));
+        mode = ScreenMode::kMenu800x600;
+    } else if (mode == ScreenMode::kConfigured) {
+        int &width = ::config::CConfigManager::WindowWidth();
+        int &height = ::config::CConfigManager::WindowHeight();
+        const ScreenMode minimum = ScreenMode::Of(ScreenMode::kMenu800x600);
+        const bool tooSmall = width < minimum.width || height < minimum.height;
+        if (!tooSmall && IsMonitorSize(width, height))
+            return;
+        DEVMODEA desktop = {};
+        desktop.dmSize = sizeof desktop;
+        if (!EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &desktop))
+            return;
+        wsprintfA(text, "The screen size %d x %d (WindowWidth and WindowHeight in Config\\GameSettings.cfg) cannot be used: %s."
+                        "\n\nIt has been set to the size of the desktop, %d x %d.",
+                  width, height, tooSmall ? "it is smaller than 800 x 600" : "the monitor does not offer it",
+                  static_cast<int>(desktop.dmPelsWidth), static_cast<int>(desktop.dmPelsHeight));
+        width = static_cast<int>(desktop.dmPelsWidth);
+        height = static_cast<int>(desktop.dmPelsHeight);
+    } else {
+        return;
+    }
+    S4R_SaveGameSettings();
+    util::ShowMessage(util::SAppGlobals::MainWindow(), text, "S4", MB_ICONWARNING | MB_SETFOREGROUND);
+}
+
 /* ------------------------------------------------------------------------ */
 /* creation and configuration                                                */
 /* ------------------------------------------------------------------------ */
@@ -90,6 +138,7 @@ bool CC_CDECL S4R_InitGfxEngine()
         /* bug of the original kept: success is returned without an engine */
         return true;
     }
+    CorrectScreenSettings();
     /* the GfxEngine hooks (the constructor too) are in place before the engine object is made */
     engine::S4R_GfxInstallRenderHooks();
     memset(&RenderConfig(), 0, sizeof(SGfxRenderConfiguration));
