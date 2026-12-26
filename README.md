@@ -7,7 +7,7 @@ Nothing in your installation is overwritten. S4Rebuild is two extra files next t
 ## What is better
 
 ### A known crash when moving ships
-The original game can stop with `Fatal error: Exception 0xc0000005 at 0x00468bd0` while you move ships. The cause we found: a harbor keeps a ship on its list after that ship is gone, and then reads from it anyway. S4Rebuild removes such an entry instead. The crash is rare and we could not reproduce it, so this fix comes from reading the game's code. If you still see the error, please report it.
+The original game can stop with `Fatal error: Exception 0xc0000005 at 0x00468bd0` while you move ships. The likely cause, found by reading the game's code: a harbor keeps a ship on its list after that ship is gone, and then reads from it anyway. S4Rebuild now removes such an entry. We could not reproduce the crash, so we cannot confirm that it is gone. If you still see the error, please report it.
 
 ### Graphics work on current Windows: OpenGL instead of DirectX
 The game was written for DirectDraw and Direct3D 7, which current Windows and graphics drivers handle badly. S4Rebuild draws the game with **OpenGL**: Direct3D is no longer used, and neither is the DirectDraw wrapper `ddraw.dll` for the game picture.
