@@ -185,7 +185,7 @@ int32_t CPriestRole::SpellAmount(int32_t race, int32_t spell)
 /* 0x4B6E50 (cdecl, six arguments; ret 0; returns -1, 0 or 1): see the header. Steps, as the original:
    1. player 1 .. count (0x7D207C), spell 0..7, else 0. The race comes from the player table, or from bits 24..26 of the flags
       with flag 0x8000000 (then the flags become (flags & 0xEFFFFFFD) | 5 and the id 0). A race of 5 or more: 0.
-   2. The player's record at 0x7D1B68 + 0x90 * player holds the mana (+4, xor 0x27356334) and the spell costs (+0x10, xor a
+   2. The player's record at 0x7D1B68 + 0x90 * player holds the mana (+4, xor kManaKey) and the spell costs (+0x10, xor a
       key of the spell). Flag 1: free; flag 2: half. Too little mana: -1.
    3. The place must be on the map. Without flag 4 and with a caster id, it must be within Threshold of the caster.
    4. With flag 0x10000000 the cast is only sent (slot 3 of the object at CLogic +0x20); else the spell function of the table
@@ -209,7 +209,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
 
     const uint32_t key = static_cast<uint32_t>(-1 - spell) * 0x6CB89CBBu;
     game::statistics::PlayerCounterRecord &record = game::statistics::PlayerCounterRecord::Of(static_cast<uint32_t>(player));
-    const int32_t mana = static_cast<int32_t>(record.valueA04 ^ 0x27356334u);
+    const int32_t mana = static_cast<int32_t>(record.encodedMana04 ^ game::statistics::PlayerCounterRecord::kManaKey);
     const int32_t cost = static_cast<int32_t>(record.slot10[spell] ^ key);
     const int32_t price = (flags & 1u) != 0 ? 0 : cost >> ((flags >> 1) & 1u);
     if (mana < price)
@@ -255,7 +255,7 @@ int32_t CPriestRole::CastSpell(int32_t player, int32_t spell, int32_t x, int32_t
 
     if (price > 0) {
         record.flags00 |= 1;
-        record.valueA04 = static_cast<uint32_t>(mana - price) ^ 0x27356334u;
+        record.encodedMana04 = static_cast<uint32_t>(mana - price) ^ game::statistics::PlayerCounterRecord::kManaKey;
         const int32_t raise = static_cast<int32_t>(static_cast<uint32_t>(game::roles::settlers::CPriestRole::SpellRaiseBase() >> ((flags >> 1) & 1u)) << 8) / 100;
         int32_t percent = reinterpret_cast<const int32_t *const *>(0x005D78D8)[race][spell + 2];
         if (percent < 1)

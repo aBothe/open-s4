@@ -81,36 +81,36 @@ struct CStatistic {
        4 * kind, the kind index is kind + 0x44A * player) and then to the dword at block+0x760 (block = this + 0x1128 * player). For
        kind 83 (0x53) the two are the same dword, so it gets the amount twice, as the original. The name is a guess. */
     uint32_t   *AddToKindCounters(uint32_t player, uint32_t kind, int32_t amount);
-    /* 0x4B7760 (cdecl, two arguments: the player, the amount; ret 0): adds the amount to the first coded value of player p,
-       the value S4R_StatValueA reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
-       is XOR 0x27356334 coded. Players outside 1..count do nothing. Static: it does not use this. */
-    static uint32_t AddToValueA(uint32_t player, uint32_t amount);
-    /* 0x4B77A0 (cdecl, two arguments: the player, the amount; ret 0): takes the amount off the first coded value of player p,
-       clamped at 0 (the decoded value below the amount becomes 0). The record and the flag are those of AddToValueA: the word
-       at +0 gets bit 0 set, the value at +4 is XOR 0x27356334 coded. Players outside 1..count do nothing. Static. */
-    static uint32_t SubtractFromValueA(uint32_t player, uint32_t amount);
-    /* 0x4B7500 (cdecl, one argument: the player; ret 0): SubtractFromValueA of the player by the global int at 0x7955D0 clamped to
+    /* 0x4B7760 (cdecl, two arguments: the player, the amount; ret 0): adds the amount to the mana of player p,
+       the value S4R_PlayerMana reads: the record at 0x7D1B68 + 0x90 * p, its word at +0 gets bit 0 set and its word at +4
+       is XOR kManaKey coded. Players outside 1..count do nothing. Static: it does not use this. */
+    static uint32_t AddMana(uint32_t player, uint32_t amount);
+    /* 0x4B77A0 (cdecl, two arguments: the player, the amount; ret 0): takes the amount off the mana of player p,
+       clamped at 0 (the decoded value below the amount becomes 0). The record and the flag are those of AddMana: the word
+       at +0 gets bit 0 set, the value at +4 is XOR kManaKey coded. Players outside 1..count do nothing. Static. */
+    static uint32_t SubtractMana(uint32_t player, uint32_t amount);
+    /* 0x4B7500 (cdecl, one argument: the player; ret 0): SubtractMana of the player by the global int at 0x7955D0 clamped to
        1..999 (signed compares). The return value is the eax that 0x4B77A0 leaves: the player when it is outside 1..count, else the
        record address 0x7D1B68 + 0x90 * p. The name is a guess (the global is not named). Static. */
     static uint32_t SubtractClampedAmount(uint32_t player);
     /* 0x4B7430 (cdecl, one argument; ret 0): adds the global amount (the int at 0x795770, clamped to 1..99) to the player's
-       first coded value (AddToValueA) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
+       mana (AddMana) and to the second (the word at +8 of the same record, XOR 0x17A65B3C). Static. */
     static void AddClampedAmount(uint32_t player);
     /* 0x4B7480 (cdecl, one argument: the player; ret 0): the global int at 0x795058 clamped to 0..999 (signed compares; its name is
-       not known) is added to the player's first coded value (AddToValueA, which checks the player), then to the word at +8 of the
+       not known) is added to the player's mana (AddMana, which checks the player), then to the word at +8 of the
        record (XOR 0x17A65B3C coded; no range check on the player, as the original). Returns the eax the original leaves: the record
        address 0x7D1B68 + 0x90 * p (recomputed after the calls). Static. */
     static uint32_t AddClampedAmountB(uint32_t player);
-    /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0): takes the value off the first coded value of player p when
+    /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0): takes the value off the mana of player p when
        the decoded value is at least the value (unsigned compare). The word at +0 of the record gets bit 0 set and the value is
        coded again. Returns the whole eax the original leaves: the player with the low byte cleared when the player is outside
        1..count; else the record address with the low byte cleared, and with the low byte 1 when the value was taken. Static. */
-    static uint32_t TrySubtractFromValueA(uint32_t player, uint32_t value);
+    static uint32_t TrySubtractMana(uint32_t player, uint32_t value);
     /* 0x4B7310 (cdecl, two arguments: the player and the slot; ret 0): the coded word of the slot of the player's record (+0x10 + 4 *
        slot, XOR (-1 - slot) * 0x6CB89CBB), returned when it is at least 1, else 1. Outside 1..NumPlayers or slot 8 and up: 1. Static. */
     static int32_t SlotWordOrOne(uint32_t player, uint32_t slot);
     /* 0x4B7540 (cdecl, three arguments: the player, the slot and the flags; ret 0): a count of 0..99 from the slot's coded word and the
-       record's first value (see the .cpp). 0 for a bad player, race or slot; 99 when flags bit 0 is set. Static. */
+       player's mana (see the .cpp). 0 for a bad player, race or slot; 99 when flags bit 0 is set. Static. */
     static int32_t SlotCount(uint32_t player, uint32_t slot, uint32_t flags);
     /* 0x4B9610 (thiscall, one stack argument: the player; ret 4): the dword at +8 of the player's block (stride 0x1128).
        The name is a guess: the field's meaning is not known. */
@@ -292,22 +292,22 @@ void CC_THISCALL S4R_Statistic_UpdateLand(char *self);
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self);
 void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self);
 void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player);
-int CC_CDECL S4R_StatValueA(int player);
+int CC_CDECL S4R_PlayerMana(int player);
 int CC_CDECL S4R_StatValueB(int player);
-/* 0x4B7760 (cdecl, ret 0): thunk to CStatistic::AddToValueA */
-uint32_t CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount);
+/* 0x4B7760 (cdecl, ret 0): thunk to CStatistic::AddMana */
+uint32_t CC_CDECL S4R_CStatistic_AddMana(uint32_t player, uint32_t amount);
 /* 0x4B7480 (cdecl, ret 0): thunk to CStatistic::AddClampedAmountB; returns the eax of the original */
 uint32_t CC_CDECL S4R_CStatistic_AddClampedAmountB(uint32_t player);
-/* 0x4B7800 (cdecl, ret 0): thunk to CStatistic::TrySubtractFromValueA; returns the whole eax of the original */
-uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t value);
+/* 0x4B7800 (cdecl, ret 0): thunk to CStatistic::TrySubtractMana; returns the whole eax of the original */
+uint32_t CC_CDECL S4R_CStatistic_TrySubtractMana(uint32_t player, uint32_t value);
 /* 0x4B7310 (cdecl, two arguments; ret 0): thunk to CStatistic::SlotWordOrOne */
 int32_t CC_CDECL S4R_CStatistic_SlotWordOrOne(uint32_t player, uint32_t slot);
 /* 0x4B7540 (cdecl, three arguments; ret 0): thunk to CStatistic::SlotCount */
 int32_t CC_CDECL S4R_CStatistic_SlotCount(uint32_t player, uint32_t slot, uint32_t flags);
 /* 0x4B7430 (cdecl, ret 0): thunk to CStatistic::AddClampedAmount */
 void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player);
-/* 0x4B77A0 (cdecl, ret 0): thunk to CStatistic::SubtractFromValueA */
-uint32_t CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount);
+/* 0x4B77A0 (cdecl, ret 0): thunk to CStatistic::SubtractMana */
+uint32_t CC_CDECL S4R_CStatistic_SubtractMana(uint32_t player, uint32_t amount);
 /* 0x4B7500 (cdecl, ret 0): thunk to CStatistic::SubtractClampedAmount; returns the eax of 0x4B77A0 as the original */
 uint32_t CC_CDECL S4R_CStatistic_SubtractClampedAmount(uint32_t player);
 /* 0x4B9610 (thiscall, one stack argument; ret 4): thunk to CStatistic::PlayerWord8 */

@@ -122,8 +122,8 @@ public:
        runs UpdateCellNeighbourhood at the cursor (x at 0x805EBC, y at 0x805EB8) that many times, moving the cursor along the
        rows of the map (limit at 0x805E3C); a wrap of the last row sets 0x805E2C to -1. */
     static void StepCursor();
-    /* 0x509690 (cdecl, one argument (the player), ret 0): PlayerStatValueA, the statistic value A of the player (S4R_StatValueA). */
-    static int32_t PlayerStatValueA(int player);
+    /* 0x509690 (cdecl, one argument (the player), ret 0): PlayerMana, the mana of the player (S4R_PlayerMana). */
+    static int32_t PlayerMana(int player);
     /* 0x507950 (cdecl, one argument: the player; ret 0): the first value of an AI player. When HasPlayer (slot 10, 0x50B0C0) holds
      * for the player, it is the kind of the player's slot (CAIPlayerSlotTable::Instance().slots[player].kind); otherwise 0.
      * Callers: SearchCandidate (IBuildingRole) and the statistic of a player (CStatistic). Static. */
@@ -205,7 +205,7 @@ void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to);   
 void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY);                      /* 0x50E900 (ret 0) */
 void CC_CDECL S4R_CAIMain_UpdateAroundPosition(int x, int y);                                 /* 0x50E980 (ret 0) */
 void CC_CDECL S4R_CAIMain_StepCursor(void);                                                    /* 0x50E890 (ret 0) */
-int32_t CC_CDECL S4R_CAIMain_PlayerStatValueA(int32_t player);                                 /* 0x509690 (ret 0) */
+int32_t CC_CDECL S4R_CAIMain_PlayerMana(int32_t player);                                 /* 0x509690 (ret 0) */
 int32_t CC_CDECL S4R_CAIMain_AiPlayerValue(int32_t player);                                    /* 0x507950 (ret 0) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */

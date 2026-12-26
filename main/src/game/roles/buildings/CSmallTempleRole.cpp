@@ -348,7 +348,7 @@ struct TempleMessageRecord {
     uint8_t     slot10Value; /* +0x15: the slot 10 value of the object of word +0x17C */
     uint8_t     pad16;      /* +0x16 */
     uint8_t     pad17;      /* +0x17 */
-    uint32_t    statValue;  /* +0x18: S4R_StatValueA of the object's player */
+    uint32_t    statValue;  /* +0x18: S4R_PlayerMana of the object's player */
 };
 static_assert(offsetof(TempleMessageRecord, entryByte) == 0x11, "entryByte");
 static_assert(offsetof(TempleMessageRecord, slot15Value) == 0x14, "slot15Value");
@@ -358,7 +358,7 @@ static_assert(offsetof(TempleMessageRecord, statValue) == 0x18, "statValue");
 
 /* 0x439AB0 (thiscall, two arguments: the object and the flag byte; ret 8): virtual slot 22. Fills the record at 0x7944A8 (kind 8):
    the object's type, race, role byte +0x1D, flags, the counts, the type entry's bytes, the slot 10 and slot 15 values of the object
-   at the role's word +0x17C, and the statistic value A of the object's player (0x4B72F0). Then it sends a CEvn_Event of type 0x25C
+   at the role's word +0x17C, and the mana of the object's player (0x4B72F0). Then it sends a CEvn_Event of type 0x25C
    (flag not 0) or 0x25A (flag 0) whose data is that record. The original's EH frame only runs the event's destructor while
    unwinding (no catch block), and it is not reproduced here. The engine is not checked for null before the send, as in the original. */
 void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBase *obj, uint8_t flag)
@@ -382,7 +382,7 @@ void game::roles::buildings::CSmallTempleRole::Slot22(game::simulation::ObjectBa
     game::simulation::ObjectBase *target = game::simulation::CObjectList::Instance()[word17C];
     rec.slot10Value = ((uint8_t (CC_THISCALL *)(void *))VFUNC(target, 10))(target);
     rec.slot15Value = static_cast<uint8_t>(target->CallSlot15());
-    rec.statValue = static_cast<uint32_t>(S4R_StatValueA(player));
+    rec.statValue = static_cast<uint32_t>(S4R_PlayerMana(player));
 
     const unsigned type = flag != 0 ? engine::EvnEventType::kInfoPanelRefresh : engine::EvnEventType::kInfoPanelOpen;
     engine::CEvn_Event ev(type, 0, 0x007944A8u);

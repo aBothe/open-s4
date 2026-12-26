@@ -258,7 +258,7 @@ void CGroupMgr::FillMagicSpellSideBar(void *exchange, uint8_t flag, uint32_t unu
         entry.index = i;
         entry.first = static_cast<uint32_t>(game::statistics::CStatistic::SlotCount(static_cast<uint32_t>(player), i, 0u));
         const uint32_t second = static_cast<uint32_t>(game::statistics::CStatistic::SlotWordOrOne(static_cast<uint32_t>(player), i));
-        const int32_t divisor = S4R_StatValueA(player); /* 0x4B72F0 */
+        const int32_t divisor = S4R_PlayerMana(player); /* 0x4B72F0 */
         entry.second = second;
         /* imul by 100 with no shift, then a signed division; a divisor that is not positive gives 0 */
         entry.quotient = divisor > 0 ? static_cast<int32_t>(second * 100u) / divisor : 0;

@@ -60,7 +60,7 @@ public:
     /* 0x46D1F0 (thiscall, no arguments; ret 0; returns eax, the caller keeps the low byte): the level table entry of the warship.
        The same code as CCatapult::LevelTableEntry (0x4639F0) with the table at 0x62C4F8 instead of 0x62C1DC. Its clamp differs
        from the catapult's pick only in the original's signed test: the index is 4 - q, a negative value becomes 0, above 4 becomes 4.
-       When the byte at +0x20 has the low nibble 1, the stat value A (0x4B72F0) of the high nibble clamps the cap 40 * n (n = the
+       When the byte at +0x20 has the low nibble 1, the mana (0x4B72F0) of the high nibble clamps the cap 40 * n (n = the
        dword at [0x5D78AC] + 8, 1 when not positive); a zero cap returns 0. Not a virtual slot. */
     uint32_t LevelTableEntry();
 

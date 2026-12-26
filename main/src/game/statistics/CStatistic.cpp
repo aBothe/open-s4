@@ -209,11 +209,11 @@ void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
     }
 }
 
-/* 0x4b72f0: the first coded value of player p (no range check, as the original): the word at 0x7D1B6C + 0x90 * p,
-   XOR 0x27356334 */
-int CC_CDECL S4R_StatValueA(int player)
+/* 0x4b72f0: the mana of player p (no range check, as the original): the word at 0x7D1B6C + 0x90 * p,
+   XOR kManaKey */
+int CC_CDECL S4R_PlayerMana(int player)
 {
-    return (int)(PlayerCounterRecord::Of(static_cast<uint32_t>(player)).valueA04 ^ 0x27356334u);
+    return (int)(PlayerCounterRecord::Of(static_cast<uint32_t>(player)).encodedMana04 ^ PlayerCounterRecord::kManaKey);
 }
 
 /* 0x4b74d0: the second coded value of player p, 0 when p is not in 1..count: the word at 0x7D1B70 + 0x90 * p,
@@ -248,7 +248,7 @@ int32_t game::statistics::CStatistic::SlotWordOrOne(uint32_t player, uint32_t sl
    0x5D78D8 (a pointer per race; its dwords from index 2 are the weights):
      s = (flags >> 1) & 1;  e1 = ((G1 >> s) << 8) / 100;
      w = weight[slot] clamped to 1..1000;  q = ((G2 + 100) * w) / 100;
-     a = record word at +4 XOR 0x27356334;  d = slot word XOR (-1 - slot) * 0x6CB89CBB.
+     a = record word at +4 XOR kManaKey;  d = slot word XOR (-1 - slot) * 0x6CB89CBB.
    When e1 > 0 and a >= d >> s: do { a -= d >> s; d = min(d + (d * e1 >> 8), q) (d + 1 when that adds nothing); } while count < 99 and
    a >= d >> s. Otherwise, when a >= d >> s: do { a -= d >> s; } while count < 99 and a >= d >> s. The count is cached and returned. */
 int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, uint32_t flags)
@@ -289,7 +289,7 @@ int32_t game::statistics::CStatistic::SlotCount(uint32_t player, uint32_t slot, 
     const int32_t q = x2 / 100;
     const uint32_t slotWord = PlayerCounterRecord::Slot(player, slot);
     int32_t d = static_cast<int32_t>(slotWord ^ ((0xFFFFFFFFu - slot) * 0x6CB89CBBu));
-    int32_t a = static_cast<int32_t>(record.valueA04 ^ 0x27356334u);
+    int32_t a = static_cast<int32_t>(record.encodedMana04 ^ PlayerCounterRecord::kManaKey);
 
     int32_t result = 0;
     if (e1 > 0) {
@@ -332,45 +332,45 @@ int32_t CC_CDECL S4R_CStatistic_SlotCount(uint32_t player, uint32_t slot, uint32
     return result;
 }
 
-/* 0x4B7760 (cdecl, two arguments; ret 0): the add to the first coded value of player p; the record at 0x7D1B68 + 0x90 * p
+/* 0x4B7760 (cdecl, two arguments; ret 0): the add to the mana of player p; the record at 0x7D1B68 + 0x90 * p
    (the word at +0 gets bit 0 set; the value at +4 is decoded, the amount is added (32 bits) and it is coded again).
    Players outside 1..count do nothing (the unsigned test as the original). */
-uint32_t game::statistics::CStatistic::AddToValueA(uint32_t player, uint32_t amount)
+uint32_t game::statistics::CStatistic::AddMana(uint32_t player, uint32_t amount)
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
     rec.flags00 |= 1u;
-    rec.valueA04 = ((rec.valueA04 ^ 0x27356334u) + amount) ^ 0x27356334u;
+    rec.encodedMana04 = ((rec.encodedMana04 ^ PlayerCounterRecord::kManaKey) + amount) ^ PlayerCounterRecord::kManaKey;
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 
-/* 0x4B7760: thunk to CStatistic::AddToValueA (cdecl, ret 0) */
-uint32_t CC_CDECL S4R_CStatistic_AddToValueA(uint32_t player, uint32_t amount)
+/* 0x4B7760: thunk to CStatistic::AddMana (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CStatistic_AddMana(uint32_t player, uint32_t amount)
 {
-    const uint32_t result = CStatistic::AddToValueA(player, amount); /* the eax the original leaves */
+    const uint32_t result = CStatistic::AddMana(player, amount); /* the eax the original leaves */
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
     return result;
 }
 
-/* 0x4B77A0 (cdecl, two arguments; ret 0): the subtract sibling of AddToValueA. The record is 0x7D1B68 + 0x90 * p; the word at +0
-   gets bit 0 set; the decoded value (+4 XOR 0x27356334) is reduced by the amount, or set to 0 when it is below the amount
+/* 0x4B77A0 (cdecl, two arguments; ret 0): the subtract sibling of AddMana. The record is 0x7D1B68 + 0x90 * p; the word at +0
+   gets bit 0 set; the decoded value (+4 XOR kManaKey) is reduced by the amount, or set to 0 when it is below the amount
    (unsigned compare, as the original); it is coded again. Players outside 1..count do nothing (the unsigned test). */
-uint32_t game::statistics::CStatistic::SubtractFromValueA(uint32_t player, uint32_t amount)
+uint32_t game::statistics::CStatistic::SubtractMana(uint32_t player, uint32_t amount)
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
-    uint32_t value = rec.valueA04 ^ 0x27356334u;
+    uint32_t value = rec.encodedMana04 ^ PlayerCounterRecord::kManaKey;
     rec.flags00 |= 1u;
-    rec.valueA04 = (value < amount ? 0u : value - amount) ^ 0x27356334u;
+    rec.encodedMana04 = (value < amount ? 0u : value - amount) ^ PlayerCounterRecord::kManaKey;
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
 }
 
-/* 0x4B77A0: thunk to CStatistic::SubtractFromValueA (cdecl, ret 0) */
-uint32_t CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t amount)
+/* 0x4B77A0: thunk to CStatistic::SubtractMana (cdecl, ret 0) */
+uint32_t CC_CDECL S4R_CStatistic_SubtractMana(uint32_t player, uint32_t amount)
 {
-    const uint32_t result = CStatistic::SubtractFromValueA(player, amount); /* the eax the original leaves */
+    const uint32_t result = CStatistic::SubtractMana(player, amount); /* the eax the original leaves */
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
     return result;
 }
@@ -378,7 +378,7 @@ uint32_t CC_CDECL S4R_CStatistic_SubtractFromValueA(uint32_t player, uint32_t am
 /* the global amount of AddClampedAmount (an int; its name is not known) */
 
 /* 0x4B7430 (cdecl, one argument; ret 0): the amount is the global clamped to 1..99 (signed compares, as the original).
-   It is added to the first value (AddToValueA, which checks the player) and then to the word at +8 of the player's
+   It is added to the mana (AddMana, which checks the player) and then to the word at +8 of the player's
    record (0x7D1B68 + 0x90 * p, the second value's word at 0x7D1B70), XOR 0x17A65B3C coded. The second add has no
    range check on the player, as the original. */
 void game::statistics::CStatistic::AddClampedAmount(uint32_t player)
@@ -388,7 +388,7 @@ void game::statistics::CStatistic::AddClampedAmount(uint32_t player)
         amount = 1;
     else if (amount > 99)
         amount = 99;
-    AddToValueA(player, static_cast<uint32_t>(amount));
+    AddMana(player, static_cast<uint32_t>(amount));
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
     rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
 }
@@ -403,7 +403,7 @@ void CC_CDECL S4R_CStatistic_AddClampedAmount(uint32_t player)
 /* the global int of AddClampedAmountB (an int; its name is not known) */
 
 /* 0x4B7480 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 0..999 (signed compares: below 0 gives 0,
-   above 999 gives 999). AddToValueA takes it on the player's first value (it checks the player); then the word at +8 of the
+   above 999 gives 999). AddMana takes it on the player's mana (it checks the player); then the word at +8 of the
    record (0x7D1B68 + 0x90 * p) gets it added, XOR 0x17A65B3C coded, with no range check on the player. The original leaves the
    record address in eax after its last computation, so the result is 0x7D1B68 + 0x90 * p. */
 uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
@@ -413,7 +413,7 @@ uint32_t game::statistics::CStatistic::AddClampedAmountB(uint32_t player)
         amount = 0;
     else if (amount > 999)
         amount = 999;
-    AddToValueA(player, static_cast<uint32_t>(amount));
+    AddMana(player, static_cast<uint32_t>(amount));
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
     rec.valueB08 = ((rec.valueB08 ^ 0x17A65B3Cu) + static_cast<uint32_t>(amount)) ^ 0x17A65B3Cu;
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
@@ -429,28 +429,28 @@ uint32_t CC_CDECL S4R_CStatistic_AddClampedAmountB(uint32_t player)
 
 /* 0x4B7800 (cdecl, two arguments: the player and the value; ret 0). The eax is kept whole, as the original leaves it:
    (1) the player outside 1..count: eax is the player, its low byte cleared (the xor al, al of the exit);
-   (2) the decoded value (the dword at +4, XOR 0x27356334) below the value: eax is the record address, low byte cleared; nothing
+   (2) the decoded value (the dword at +4, XOR kManaKey) below the value: eax is the record address, low byte cleared; nothing
        is written;
    (3) else the word at +0 gets bit 0 set, the value at +4 becomes (decoded - value) coded again, and eax is the record address
        with the low byte 1 (mov al, 1). */
-uint32_t game::statistics::CStatistic::TrySubtractFromValueA(uint32_t player, uint32_t value)
+uint32_t game::statistics::CStatistic::TrySubtractMana(uint32_t player, uint32_t value)
 {
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player & 0xFFFFFF00u;
     PlayerCounterRecord &rec = PlayerCounterRecord::Of(player);
     const uint32_t address = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&rec));
-    const uint32_t counter = rec.valueA04 ^ 0x27356334u;
+    const uint32_t counter = rec.encodedMana04 ^ PlayerCounterRecord::kManaKey;
     if (counter < value)
         return address & 0xFFFFFF00u;
     rec.flags00 |= 1u;
-    rec.valueA04 = (counter - value) ^ 0x27356334u;
+    rec.encodedMana04 = (counter - value) ^ PlayerCounterRecord::kManaKey;
     return (address & 0xFFFFFF00u) | 1u;
 }
 
-/* 0x4B7800: thunk to CStatistic::TrySubtractFromValueA (cdecl, ret 0; returns the whole eax of the original) */
-uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t value)
+/* 0x4B7800: thunk to CStatistic::TrySubtractMana (cdecl, ret 0; returns the whole eax of the original) */
+uint32_t CC_CDECL S4R_CStatistic_TrySubtractMana(uint32_t player, uint32_t value)
 {
-    const uint32_t result = CStatistic::TrySubtractFromValueA(player, value);
+    const uint32_t result = CStatistic::TrySubtractMana(player, value);
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -458,7 +458,7 @@ uint32_t CC_CDECL S4R_CStatistic_TrySubtractFromValueA(uint32_t player, uint32_t
 /* the global int of SubtractClampedAmount (its name is not known) */
 
 /* 0x4B7500 (cdecl, one argument: the player; ret 0): the amount is the global clamped to 1..999 (signed compares, as the original);
-   SubtractFromValueA takes it off the player's first value. The eax left by 0x4B77A0 is the return value: the player when the
+   SubtractMana takes it off the player's mana. The eax left by 0x4B77A0 is the return value: the player when the
    player is outside 1..count (the callee leaves before the record), else the record address 0x7D1B68 + 0x90 * p. */
 uint32_t game::statistics::CStatistic::SubtractClampedAmount(uint32_t player)
 {
@@ -467,7 +467,7 @@ uint32_t game::statistics::CStatistic::SubtractClampedAmount(uint32_t player)
         amount = 1;
     else if (amount > 999)
         amount = 999;
-    SubtractFromValueA(player, static_cast<uint32_t>(amount));
+    SubtractMana(player, static_cast<uint32_t>(amount));
     if (player - 1u >= (uint32_t)game::CPlayerManager::NumPlayers())
         return player;
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&PlayerCounterRecord::Of(player)));
@@ -989,13 +989,13 @@ uint32_t CC_THISCALL S4R_CStatistic_PlayerWord1068(game::statistics::CStatistic 
     return result;
 }
 
-/* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
+/* 0x4BA070: two values per player from S4R_PlayerMana / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {
     int n = game::CPlayerManager::NumPlayers();
     for (int p = 1; p <= n; p++) {
         int *v = (int *)((char *)self + 0x218C + 0x1128 * (p - 1));
-        v[0]   = S4R_StatValueA(p);
+        v[0]   = S4R_PlayerMana(p);
         v[1]   = S4R_StatValueB(p);
     }
 }

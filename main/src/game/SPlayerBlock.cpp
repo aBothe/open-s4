@@ -12,6 +12,7 @@
  * with 0xFFFFFFFF by rep stosd, which leaves eax at 0xFFFFFFFF for the ret. No exception frame. */
 #include "msvc6.h"
 #include "game/SPlayerBlock.hpp"
+#include "game/statistics/PlayerCounterRecord.hpp"
 
 namespace game {
 
@@ -19,7 +20,7 @@ namespace game {
 uint32_t SPlayerBlock::Init()
 {
     word00 = 1;
-    word04 = 0x27356334u;
+    encodedMana = game::statistics::PlayerCounterRecord::kManaKey; /* no mana */
     word08 = 0x17A65B3Cu;
     word0C = 0x83476350u;
 

@@ -5,7 +5,7 @@
  *   Each is a cdecl Lua C function. The argument reads are the original's: SLuaHolder::Select, S4R_LuaCheckArg, then
  *   lua_tonumber(lua_getparam(i)) and _ftol (a truncation). A number is pushed with lua_pushnumber; the eax the original
  *   leaves at the ret is the Lua state pointer after that push, as in ScriptGameGetters.cpp, and the rebuild returns the
- *   same value. 0x4B72F0 is the rebuilt S4R_StatValueA. The callees 0x50EB40, 0x51DF30, 0x4B7760, 0x4B77A0 and 0x4B7940 are not
+ *   same value. 0x4B72F0 is the rebuilt S4R_PlayerMana. The callees 0x50EB40, 0x51DF30, 0x4B7760, 0x4B77A0 and 0x4B7940 are not
  *   rebuilt; they are called through casts with the original argument order.
  *   Not ported here: 0x484500 (float compares with a random roll). The other commands of this batch (0x484AB0 .. 0x487440)
  *   are in ScriptNumberCommandsRest.cpp, except 0x48CF00 (a supply map copy, not a script command) and 0x484500.
@@ -210,7 +210,7 @@ int CC_CDECL S4R_LuaGet4B72F0(void)
     const int player = IntArg(holder, 1);
     int value = 0;
     if (PlayerEntryPositive(player))
-        value = S4R_StatValueA(player);
+        value = S4R_PlayerMana(player);
     return PushNumber(holder, (double)value);
 }
 
@@ -223,7 +223,7 @@ int CC_CDECL S4R_LuaCall4B7760(void)
     const int second = IntArg(holder, 2);
     int result = second;
     if ((uint32_t)(first - 1) < static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) && second > 0)
-        result = static_cast<int>(game::statistics::CStatistic::AddToValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
+        result = static_cast<int>(game::statistics::CStatistic::AddMana(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
 
@@ -235,7 +235,7 @@ int CC_CDECL S4R_LuaCall4B77A0(void)
     const int second = IntArg(holder, 2);
     int result = second;
     if ((uint32_t)(first - 1) < static_cast<uint32_t>(game::CPlayerManager::NumPlayers()) && second > 0)
-        result = static_cast<int>(game::statistics::CStatistic::SubtractFromValueA(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
+        result = static_cast<int>(game::statistics::CStatistic::SubtractMana(static_cast<uint32_t>(first), static_cast<uint32_t>(second)));
     return result;
 }
 

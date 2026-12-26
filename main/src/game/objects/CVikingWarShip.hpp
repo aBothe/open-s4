@@ -34,7 +34,7 @@ public:
        plain ret 4, so the eax it leaves is the caller's; a void port (the same as the other no-op slots). The name is a guess. */
     void NoOpArg(int32_t unused);
     /* 0x46DAB0 (thiscall, no arguments; ret 0; a vtable slot, 0x5CB514): with n = the dword at 0x5D78AC + 8 (1 when not positive) and
-       r = 0x4B72F0 (cdecl, the owner's stat value A, called by address), returns the bool r >= n in al. The rest of eax is r's. */
+       r = 0x4B72F0 (cdecl, the owner's mana, called by address), returns the bool r >= n in al. The rest of eax is r's. */
     uint32_t CompareOwnerStat();
     /* 0x46DAE0 (thiscall, no arguments; ret 0; a vtable slot, 0x5CB518): r / n, with r and n as above (unsigned division). */
     uint32_t OwnerStatShare();

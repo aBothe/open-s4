@@ -418,7 +418,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     /* the cadence: the tick is a multiple of 14 * c (unsigned div, the remainder must be zero) */
     const bool cadence = (a > 0 || b > 0) && c > 0
         && (tick % (static_cast<uint32_t>(c) * 14u)) == 0;
-    if (cadence && game::ai::CAIMain::PlayerStatValueA(static_cast<int32_t>(value0C)) < d) {
+    if (cadence && game::ai::CAIMain::PlayerMana(static_cast<int32_t>(value0C)) < d) {
         const int32_t n = static_cast<int32_t>(S4R_CBuildingLists_CountFor(value0C, 0x31, 1));
         const int32_t f = TruncatedSqrt(n);
         const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);

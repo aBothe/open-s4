@@ -77,7 +77,7 @@ void ChatCheats::Command(MsvcString text)
         engine::IEventEngine::Current()->SendAMessage(ev);
     } else if (MSVCP60_EqCStr(&text, "!holymoly")) {
         /* not in the original */
-        ::game::statistics::CStatistic::AddToValueA(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
+        ::game::statistics::CStatistic::AddMana(static_cast<uint32_t>(::game::CPlayerManager::LocalPlayer()), kHolyMolyMana);
     }
     text.Free();
 }

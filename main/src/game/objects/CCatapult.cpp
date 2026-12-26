@@ -399,7 +399,7 @@ uint32_t game::simulation::CCatapult::LevelTableEntry()
             n = 1;
         }
         const uint32_t w = Player();
-        uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(w)));
+        uint32_t r = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(w)));
         const uint32_t cap = static_cast<uint32_t>(n) * 40u;
         if (cap == 0) {
             return *reinterpret_cast<uint32_t *>(0x62C1DCu);

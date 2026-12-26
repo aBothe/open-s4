@@ -85,7 +85,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     (void)arg2;
     game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t p = owner->PlayerIndex();
-    uint32_t count = static_cast<uint32_t>(game::ai::CAIMain::PlayerStatValueA(static_cast<int32_t>(p)));
+    uint32_t count = static_cast<uint32_t>(game::ai::CAIMain::PlayerMana(static_cast<int32_t>(p)));
     if (count < AI_RECRUIT_PLAYER_MIN)
         return 1;
     uint32_t flags = AIPlayerSlotFlags(p);

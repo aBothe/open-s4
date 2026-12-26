@@ -523,14 +523,14 @@ void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value)
 /* 0x5096A0 (cdecl, two arguments; ret 0): the original 0x4B7760 does the add (see the header) */
 void CAIMain::AddToPlayerCounter(uint32_t player, uint32_t value)
 {
-    statistics::CStatistic::AddToValueA(player, value);
+    statistics::CStatistic::AddMana(player, value);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B7760) */
 }
 
 /* 0x5096C0 (cdecl, two arguments; ret 0): the original 0x4B77A0 does the subtraction (see the header) */
 void CAIMain::SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 {
-    statistics::CStatistic::SubtractFromValueA(player, value);
+    statistics::CStatistic::SubtractMana(player, value);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B77A0) */
 }
 

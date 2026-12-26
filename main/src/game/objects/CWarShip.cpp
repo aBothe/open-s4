@@ -196,7 +196,7 @@ uint32_t game::simulation::CWarShip::LevelTableEntry()
         n = 1;
     }
     const uint32_t w = static_cast<uint32_t>(byte20) >> 4;
-    uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(w)));
+    uint32_t r = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(w)));
     const uint32_t cap = static_cast<uint32_t>(n) * 40u;
     if (cap == 0) {
         return 0;                                   /* the original's shared "return 0" path */

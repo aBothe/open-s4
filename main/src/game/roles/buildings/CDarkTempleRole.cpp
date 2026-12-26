@@ -493,7 +493,7 @@ void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32
 }
 
 /* 0x42EEE0 (thiscall, one argument: the object; ret 4). The original's eax at each exit, as the code leaves it:
-   (1) the player's counter (dword at 0x7D1B6C + 144 * player, xor 0x27356334) when it is below 10 (its value);
+   (1) the player's counter (dword at 0x7D1B6C + 144 * player, xor kManaKey) when it is below 10 (its value);
    (2) else the timer flag: 1 when the tick (+0x20 of the global object at 0xA32A04) minus the role's +0x19C is above 30 and
        counters[1] is above 0, else 0; the scan of at most six indices from the role's +0x198 (indices 0 and 1 are skipped,
        a counter above 0 is chosen, the index moves on as (index + 1) % 6); when nothing is chosen and the flag is 0 the
@@ -507,7 +507,7 @@ void game::roles::buildings::CDarkTempleRole::UpdateCounter(int32_t index, int32
 uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::simulation::ObjectBase *obj)
 {
     const uint32_t player = obj->Player();
-    const uint32_t cnt = game::statistics::PlayerCounterRecord::Of(player).valueA04 ^ 0x27356334u;
+    const uint32_t cnt = game::statistics::PlayerCounterRecord::Of(player).encodedMana04 ^ game::statistics::PlayerCounterRecord::kManaKey;
     int32_t count = static_cast<int32_t>(cnt);
     uint32_t eax = cnt;
     if (count < 10)
@@ -542,7 +542,7 @@ uint32_t game::roles::buildings::CDarkTempleRole::ChooseAndSpendCounter(game::si
     void *const entry = reinterpret_cast<void *const *>(0x0072C32Cu)[timer];
     const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(entry) + 8);
     /* eax is kept whole, as the original leaves it (the flag is its low byte) */
-    eax = game::statistics::CStatistic::TrySubtractFromValueA(player, value);
+    eax = game::statistics::CStatistic::TrySubtractMana(player, value);
     if (static_cast<uint8_t>(eax) == 0) {
         field198 = timer;
         return eax;

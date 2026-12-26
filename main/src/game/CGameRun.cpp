@@ -5,7 +5,7 @@
  *   one game tick: CGameRun::Run (0x4E5030)
  *   Statistics: `S4R_PlayerStat_Update` (0x4B9CE0): the per-player statistic, the value from the record's tables, the AI object's flag at
  *   0x65F01C and the buildings' counts at 0x6E4F80 through 0x4261D0, clamped and scaled. The two coded values per player,
- *   `S4R_StatValueA` (0x4B72F0) and `S4R_StatValueB` (0x4B74D0), are XOR-coded words at 0x7D1B6C / 0x7D1B70. Seed traces of Romans 1,
+ *   `S4R_PlayerMana` (0x4B72F0) and `S4R_StatValueB` (0x4B74D0), are XOR-coded words at 0x7D1B6C / 0x7D1B70. Seed traces of Romans 1,
  *   Vikings 1 and Mayans 1 with and without them: identical.
  */
 

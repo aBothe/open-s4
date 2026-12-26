@@ -47,10 +47,10 @@ uint32_t OwnerOf(const CVikingWarShip *self)
     return reinterpret_cast<const ObjectBase *>(self)->Player();
 }
 
-/* 0x4B72F0 (cdecl, one argument; ret 0): the owner's stat value A, rebuilt as S4R_StatValueA (CStatistic.hpp) */
-uint32_t StatValueA(uint32_t player)
+/* 0x4B72F0 (cdecl, one argument; ret 0): the owner's mana, rebuilt as S4R_PlayerMana (CStatistic.hpp) */
+uint32_t OwnerMana(uint32_t player)
 {
-    return static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(player)));
+    return static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(player)));
 }
 
 } /* namespace */
@@ -65,7 +65,7 @@ void CVikingWarShip::NoOpArg(int32_t unused)
 uint32_t CVikingWarShip::CompareOwnerStat()
 {
     const uint32_t n = StatCountOrOne();
-    const uint32_t r = StatValueA(OwnerOf(this));
+    const uint32_t r = OwnerMana(OwnerOf(this));
     const uint32_t flag = (r >= n) ? 1u : 0u;
     return (r & 0xFFFFFF00u) | flag;
 }
@@ -74,7 +74,7 @@ uint32_t CVikingWarShip::CompareOwnerStat()
 uint32_t CVikingWarShip::OwnerStatShare()
 {
     const uint32_t n = StatCountOrOne();
-    const uint32_t r = StatValueA(OwnerOf(this));
+    const uint32_t r = OwnerMana(OwnerOf(this));
     return r / n;
 }
 

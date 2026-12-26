@@ -60,12 +60,12 @@ uint32_t CVikingCatapult::ReturnByte20HighNibble()
 }
 
 /* 0x464940 (thiscall, no arguments; ret 0): CompareOwnerStat (see CVikingCatapult.hpp). The owner is the high nibble of +0x20
-   (the same byte as ReturnByte20HighNibble); the stat value A is S4R_StatValueA (0x4B72F0). setae al: only the low byte is
+   (the same byte as ReturnByte20HighNibble); the mana is S4R_PlayerMana (0x4B72F0). setae al: only the low byte is
    the flag; the rest of eax is r's. */
 uint32_t CVikingCatapult::CompareOwnerStat()
 {
     const uint32_t n = StatCountOrOne();
-    const uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(ReturnByte20HighNibble())));
+    const uint32_t r = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(ReturnByte20HighNibble())));
     const uint32_t flag = (r >= n) ? 1u : 0u;
     return (r & 0xFFFFFF00u) | flag;
 }
@@ -74,7 +74,7 @@ uint32_t CVikingCatapult::CompareOwnerStat()
 uint32_t CVikingCatapult::OwnerStatShare()
 {
     const uint32_t n = StatCountOrOne();
-    const uint32_t r = static_cast<uint32_t>(S4R_StatValueA(static_cast<int>(ReturnByte20HighNibble())));
+    const uint32_t r = static_cast<uint32_t>(S4R_PlayerMana(static_cast<int>(ReturnByte20HighNibble())));
     return r / n;
 }
 

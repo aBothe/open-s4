@@ -1,6 +1,6 @@
 /**
  * @file CAIMain_StepCursor.cpp
- * @brief CAIMain::StepCursor (0x50E890) and CAIMain::PlayerStatValueA (0x509690), cdecl, ret 0; namespace game::ai.
+ * @brief CAIMain::StepCursor (0x50E890) and CAIMain::PlayerMana (0x509690), cdecl, ret 0; namespace game::ai.
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
@@ -41,11 +41,11 @@ void CAIMain::StepCursor()
     } while (count != 0);
 }
 
-/* 0x509690 (cdecl, one argument (the player); ret 0): PlayerStatValueA. The original pushes the argument and calls the statistic
-   value A (0x4B72F0, S4R_StatValueA) and returns its result unchanged. */
-int32_t CAIMain::PlayerStatValueA(int player)
+/* 0x509690 (cdecl, one argument (the player); ret 0): PlayerMana. The original pushes the argument and calls the player's
+   mana (0x4B72F0, S4R_PlayerMana) and returns its result unchanged. */
+int32_t CAIMain::PlayerMana(int player)
 {
-    return S4R_StatValueA(player);
+    return S4R_PlayerMana(player);
 }
 
 /* 0x507950 (cdecl, one argument (the player); ret 0): the manager (the pointer at 0x65F01C) gets HasPlayer (its slot 10, thiscall,
@@ -65,9 +65,9 @@ void CC_CDECL S4R_CAIMain_StepCursor(void)
     S4R_NO_TAIL_JUMP();
 }
 
-int32_t CC_CDECL S4R_CAIMain_PlayerStatValueA(int32_t player)
+int32_t CC_CDECL S4R_CAIMain_PlayerMana(int32_t player)
 {
-    const int32_t result = game::ai::CAIMain::PlayerStatValueA(player);
+    const int32_t result = game::ai::CAIMain::PlayerMana(player);
     S4R_NO_TAIL_JUMP();
     return result;
 }

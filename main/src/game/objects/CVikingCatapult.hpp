@@ -36,7 +36,7 @@ public:
     /* 0x464790 (thiscall, one stack argument, ret 4; virtual slot 39 of CVikingCatapult 0x5C9F60): does nothing; the argument is unused */
     void IgnoreArgument(uint32_t argument);
     /* 0x464940 (thiscall, no arguments; ret 0; virtual slot 51 of CVikingCatapult): with n = the dword at 0x5D78AC + 8 (1 when
-       not positive) and r = 0x4B72F0 (cdecl, the owner's stat value A, called by address; the owner is the high nibble of the
+       not positive) and r = 0x4B72F0 (cdecl, the owner's mana, called by address; the owner is the high nibble of the
        byte at +0x20), returns r >= n (unsigned) in al. The rest of eax is r's (setae writes only al). */
     uint32_t CompareOwnerStat();
     /* 0x464970 (thiscall, no arguments; ret 0; virtual slot 52 of CVikingCatapult): r / n with r and n as above (unsigned div). */
