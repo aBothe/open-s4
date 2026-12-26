@@ -85,6 +85,7 @@ S4Rebuild adds cheat codes of its own to the ones of the game. To use them in a 
 | `!holymoly` | Gives you 100 mana. Type it again for 100 more. |
 | `!marcopolo` | Lifts the fog of war. Type it again to bring the fog back; the map stays explored. |
 | `!cornucopia` | Fills the input and output stacks of all your buildings to 8 goods. Places reserved for goods that a carrier is already bringing fill when they arrive. Storage yards, trading posts and building sites are not changed. |
+| `!tugurium` | New building sites, yours and those of AI players, need no construction: no materials or workers are used, and the building is finished as soon as the settlers have left its ground. Type it again to switch it off. |
 
 These cheats do not work in multiplayer games.
 

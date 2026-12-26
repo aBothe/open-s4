@@ -18,6 +18,14 @@ public:
     static bool HandleLine(::game::states::game::CStateGame &state, const msvc6::MsvcString &line);
     /* 0x4C70D0 (thiscall on CStateGame, not read; ret 0x10): the commands that need "!incubation2"; destroys the text */
     static void Command(msvc6::MsvcString text);
+    /* not in the original (the cheat "!tugurium"): true when new building sites, those of AI players too, need no
+       construction */
+    static bool BuildsInstantly() { return s_instantBuilding; }
+    /* back to building sites: a new game, or the cheats switched off */
+    static void ResetInstantBuilding() { s_instantBuilding = false; }
+
+private:
+    static inline bool s_instantBuilding = false;
 };
 
 } /* namespace game::cheats */

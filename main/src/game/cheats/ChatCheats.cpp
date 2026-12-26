@@ -5,7 +5,7 @@
  *   "!hjb" (CHJBMgr, works in network games too), "!incubation2" (switches the other cheats on or off), and with
  *   them on "!win" (of the original) and, added by the rebuild, "!holymoly" (100 mana for the local player),
  *   "!marcopolo" (lifts the fog of war, or brings it back), "!cornucopia" (fills the production and deliver piles of the
- *   local player's buildings).
+ *   local player's buildings), "!tugurium" (new building sites of all players, AI players too, need no construction).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
 #include "s4.h"
@@ -46,6 +46,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
             return true;
         }
         state.CheatsActive() = 0;
+        ResetInstantBuilding();
         CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         return true;
     }
@@ -54,6 +55,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
     if (strcmp(text, "!incubation2") == 0) {
         if (state.CheatsActive()) {
             state.CheatsActive() = 0;
+            ResetInstantBuilding();
             CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         } else {
             state.CheatsActive() = 1;
@@ -89,6 +91,10 @@ void ChatCheats::Command(MsvcString text)
     } else if (MSVCP60_EqCStr(&text, "!cornucopia")) {
         /* not in the original */
         ::game::buildings::CBuildingLists::Instance().FillGoodPiles(::game::CPlayerManager::LocalPlayer());
+    } else if (MSVCP60_EqCStr(&text, "!tugurium")) {
+        /* not in the original */
+        s_instantBuilding = !s_instantBuilding;
+        CTextMsgHandler::ShowText(s_instantBuilding ? "Instant building activated!" : "Instant building deactivated!", 9, 0, 0, 0);
     }
     text.Free();
 }

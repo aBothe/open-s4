@@ -7,6 +7,7 @@
  */
 
 /* CStateGame_Dtor.cpp - CStateGame's scalar deleting destructor */
+#include "game/cheats/ChatCheats.hpp"
 #include "s4.h"
 #include "addons/SStartScreens.hpp"
 #include "msvc6_ehvec.h"
@@ -112,6 +113,7 @@ CStateGame *CStateGame::Construct(int)
     FieldD8() = 0;
     EndRequested() = 0;
     CheatsActive() = 0;
+    ::game::cheats::ChatCheats::ResetInstantBuilding(); /* not in the original */
     GuiInputEnabled() = 1;
 
     CStateGame::Current()->Clock24() = ::game::net::CNetGame::Current()->host->Tick();

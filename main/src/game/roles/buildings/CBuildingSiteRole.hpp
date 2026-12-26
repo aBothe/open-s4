@@ -192,6 +192,10 @@ public:
        is 4 or 2 by the record kind. See the .cpp */
     void PlaceCellsAndPiles(game::simulation::ObjectBase *obj);
 
+    /* not in the original (the cheat "!tugurium"): the materials count as delivered and the work as done. With no cells to
+       level, the next ticks go the normal way: the settlers leave the footprint, then the building is finished. */
+    void SkipConstruction();
+
     /* 0x42D460 (thiscall, no arguments; ret 0; not virtual; returns the value in eax): the site's progress in percent, 0 to 100.
        The x87 chain is inline asm in the .cpp. The name is a guess. */
     int32_t ProgressPercent();

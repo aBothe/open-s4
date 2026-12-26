@@ -1169,6 +1169,15 @@ void CBuildingSiteRole::UpdateSectorsOf(game::simulation::ObjectBase *obj)
     }
 }
 
+/* not in the original (the cheat "!tugurium"): see CBuildingSiteRole.hpp */
+void CBuildingSiteRole::SkipConstruction()
+{
+    boardsDelivered = boardsNeeded;
+    stonesDelivered = stoneNeeded;
+    goldDelivered = goldNeeded;
+    workDone = workTotal;
+}
+
 /* 0x42C200 (thiscall, one argument: the object; ret 4; not virtual): the site is ready. Traces "Building nr: %u ready" with the
    object's id. The original reads the id BEFORE its null test, so a null object faults there too (bug of the original kept).
    Then the sector id of the object's point (PointSectorId; zero returns after the trace): ReleaseFlaggedSector,

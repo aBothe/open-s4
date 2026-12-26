@@ -22,6 +22,7 @@
 #include "s4.h"
 #include "UnwindGuard.hpp"
 #include "game/buildings/CBuildingLists.hpp"
+#include "game/cheats/ChatCheats.hpp"
 #include "game/buildings/BuildingFootprint.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "CInputProcessor.hpp"
@@ -1023,6 +1024,11 @@ LevellingRating CBuildingLists::FindSite427610(int x, int y, int player, int kin
     if (cls == 3) {
         return RatingOfHeightError(static_cast<uint32_t>(acc));
     }
+    /* not in the original (the cheat "!tugurium"): the ground is levelled here, so the site gets no diggers */
+    if (game::cheats::ChatCheats::BuildsInstantly()) {
+        LevelSiteAtOnce(x, y);
+        return RatingOfHeightError(static_cast<uint32_t>(acc));
+    }
     if (acc == 1) {
         return LevellingRating::Least;
     }
@@ -1134,6 +1140,10 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
         obj->AddFlag(ObjectFlags::Bit16);
     }
     PushFront(player, static_cast<int32_t>(kindWord), static_cast<uint32_t>(id));
+    /* not in the original (the cheat "!tugurium"): the new site needs no construction */
+    if (flag == 1 && game::cheats::ChatCheats::BuildsInstantly()) {
+        reinterpret_cast<game::roles::buildings::CBuildingSiteRole *>(obj->role)->SkipConstruction();
+    }
 
     /* 0x426250: thiscall, four arguments (player, kind word, owned, 1) */
     AddToCounter(player, static_cast<int32_t>(kindWord), owned, 1);
@@ -1147,6 +1157,26 @@ uint32_t CBuildingLists::PlaceBuilding424750(int x, int y, int player, int kind,
     }
     /* the original returns ebx, which 0x424897 reloads with the object id (the caller indexes the object table with it) */
     return static_cast<uint32_t>(id);
+}
+
+/* not in the original (the cheat "!tugurium") */
+void CBuildingLists::LevelSiteAtOnce(int x, int y)
+{
+    const int32_t width = game::map::Landscape::Get().Size();
+    uint8_t *const map = game::map::Landscape::Get().Bytes();
+    engine::IGfxEngine *const gfx = engine::IGfxEngine::Current();
+    for (int32_t i = 0; i <= 30; ++i) {
+        for (int32_t j = 0; j <= 30; ++j) {
+            const int32_t column = x - 15 + i;
+            const int32_t row = y - 15 + j;
+            const uint8_t wanted = scratchHeights[i][j];
+            if (wanted == 0 || wanted == map[(width * row + column) * 4]) {
+                continue;
+            }
+            map[(width * row + column) * 4] = wanted;
+            gfx->UpdateWorldPosition(column, row);
+        }
+    }
 }
 
 /* 0x424750 (thiscall, five stack arguments; ret 0x14) */
