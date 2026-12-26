@@ -253,7 +253,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     ::game::map::Landscape::Get().CellWords()[width * (int)y + (int)x] = (uint16_t)id;
 
     kind = ObjectKind::Settler;
-    this->type = 0x45;
+    this->settlerKind = SettlerKind::Door;
     SetPlayer(typeIndex);
     SetRace(static_cast<game::RaceKind>(::game::CPlayerManager::Info(typeIndex).race));
     this->RemoveFlag(ObjectFlags::Visible | ObjectFlags::Bit11 | ObjectFlags::Selectable | ObjectFlags::Bit17);

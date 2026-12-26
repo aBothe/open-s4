@@ -11,6 +11,7 @@
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slot 4 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
+#include "game/cheats/ChatCheats.hpp"
 #include "game/CEffects.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/RttiTypes.hpp"
@@ -886,6 +887,9 @@ CC_THISCALL game::simulation::DrawRecord *S4R_CBuilding_StepAndDraw(game::simula
    lowers the health; at zero the role's slot 29 and 0x41FBA0 run (unless bit 0x20000000 of serial is set). */
 void game::simulation::CBuilding::SubHealthByRole(int32_t damage)
 {
+    /* not in the original (the cheat "!god"): before the role's slot 27, which also adjusts the garrison to the health */
+    if (game::cheats::ChatCheats::HasGodMode(*this))
+        return;
     void *const roleObject = role;
     void **const roleVtbl = *reinterpret_cast<void ***>(roleObject);
     const int32_t n = reinterpret_cast<int32_t(CC_THISCALL *)(void *, int32_t)>(roleVtbl[27])(roleObject, damage);

@@ -5,7 +5,8 @@
  *   "!hjb" (CHJBMgr, works in network games too), "!incubation2" (switches the other cheats on or off), and with
  *   them on "!win" (of the original) and, added by the rebuild, "!holymoly" (100 mana for the local player),
  *   "!marcopolo" (lifts the fog of war, or brings it back), "!cornucopia" (fills the production and deliver piles of the
- *   local player's buildings), "!tugurium" (new building sites of all players, AI players too, need no construction).
+ *   local player's buildings), "!tugurium" (new building sites of all players, AI players too, need no construction),
+ *   "!god" (the local player's soldiers, specialists, vehicles (war machines, ships, carts) and towers take no damage).
  *   The other cheats are off in a network game: the line is sent as chat there.
  */
 #include "s4.h"
@@ -15,6 +16,7 @@
 #include "game/cheats/ChatCheats.hpp"
 #include "game/cheats/CHJBMgr.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CPlayerManager.hpp"
@@ -26,6 +28,10 @@
 using engine::CEvn_Event;
 using game::cheats::ChatCheats;
 using game::cheats::CHJBMgr;
+using ::game::BuildingKind;
+using ::game::simulation::ObjectBase;
+using ::game::simulation::ObjectKind;
+using ::game::simulation::SettlerKind;
 using ::game::states::game::CStateGame;
 using msvc6::MsvcString;
 
@@ -46,7 +52,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
             return true;
         }
         state.CheatsActive() = 0;
-        ResetInstantBuilding();
+        ResetToggles();
         CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         return true;
     }
@@ -55,7 +61,7 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
     if (strcmp(text, "!incubation2") == 0) {
         if (state.CheatsActive()) {
             state.CheatsActive() = 0;
-            ResetInstantBuilding();
+            ResetToggles();
             CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         } else {
             state.CheatsActive() = 1;
@@ -73,6 +79,67 @@ bool ChatCheats::HandleLine(CStateGame &state, const MsvcString &line)
     MSVCP60_AssignStr(&copy, &line, 0, MSVCP60_npos);
     Command(copy);
     return true;
+}
+
+bool ChatCheats::HasGodMode(const ObjectBase &object)
+{
+    if (!s_godMode || object.Player() != static_cast<unsigned>(::game::CPlayerManager::LocalPlayer()))
+        return false;
+    switch (object.kind) {
+    case ObjectKind::Settler:
+        /* the soldiers, the specialists and the tower door */
+        switch (object.settlerKind) {
+        case SettlerKind::Door: /* of a tower: broken, the tower can be taken */
+        case SettlerKind::Swordsman_01:
+        case SettlerKind::Swordsman_02:
+        case SettlerKind::Swordsman_03:
+        case SettlerKind::Bowman_01:
+        case SettlerKind::Bowman_02:
+        case SettlerKind::Bowman_03:
+        case SettlerKind::Medic_01:
+        case SettlerKind::Medic_02:
+        case SettlerKind::Medic_03:
+        case SettlerKind::Axewarrior_01:
+        case SettlerKind::Axewarrior_02:
+        case SettlerKind::Axewarrior_03:
+        case SettlerKind::Blowgunwarrior_01:
+        case SettlerKind::Blowgunwarrior_02:
+        case SettlerKind::Blowgunwarrior_03:
+        case SettlerKind::Backpackcatapultist_01:
+        case SettlerKind::Backpackcatapultist_02:
+        case SettlerKind::Backpackcatapultist_03:
+        case SettlerKind::Angel_01:
+        case SettlerKind::Angel_02:
+        case SettlerKind::Angel_03:
+        case SettlerKind::Squadleader:
+        case SettlerKind::Priest:
+        case SettlerKind::Saboteur:
+        case SettlerKind::Pioneer:
+        case SettlerKind::Thief:
+        case SettlerKind::Geologist:
+        case SettlerKind::Gardener:
+            return true;
+        default:
+            return false;
+        }
+    case ObjectKind::Vehicle:
+    case ObjectKind::VehicleAlt:
+        return true;
+    case ObjectKind::Building:
+    case ObjectKind::BuildingAlt:
+        /* the military buildings */
+        switch (object.buildingKind) {
+        case BuildingKind::Lookouttower:
+        case BuildingKind::Guardtowersmall:
+        case BuildingKind::Guardtowerbig:
+        case BuildingKind::Castle:
+            return true;
+        default:
+            return false;
+        }
+    default:
+        return false;
+    }
 }
 
 /* 0x4C70D0: "!win" sends event 0x37 with the local player's team */
@@ -99,6 +166,10 @@ void ChatCheats::Command(MsvcString text)
         /* not in the original */
         s_instantBuilding = !s_instantBuilding;
         CTextMsgHandler::ShowText(s_instantBuilding ? "Instant building activated!" : "Instant building deactivated!", 9, 0, 0, 0);
+    } else if (MSVCP60_EqCStr(&text, "!god")) {
+        /* not in the original */
+        s_godMode = !s_godMode;
+        CTextMsgHandler::ShowText(s_godMode ? "God mode activated!" : "God mode deactivated!", 9, 0, 0, 0);
     }
     text.Free();
 }

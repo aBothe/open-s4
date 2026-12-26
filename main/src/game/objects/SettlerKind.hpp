@@ -74,6 +74,7 @@ enum class SettlerKind : uint16_t {
     Sunflowerfarmer = 0x40,   /* SETTLER_SUNFLOWERFARMER */
     Sunfloweroilmaker = 0x41,   /* SETTLER_SUNFLOWEROILMAKER */
     Manacoptermaster = 0x42,   /* SETTLER_MANACOPTERMASTER */
+    Door = 0x45,   /* the door of a military building (CSettler::Create); no name in the table */
 };
 
 }

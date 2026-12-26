@@ -6,6 +6,7 @@
  * Not rebuilt (other subsystems): 0x507EE0 (the destructor of the object at +0x10), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
  * update, thiscall, two arguments), 0x5AFEF6 (the free, as game_delete).
  */
+#include "game/cheats/ChatCheats.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
@@ -104,6 +105,9 @@ void ObjectBase::NotifyWithValue(int first, int value)
 void ObjectBase::SubHealth(int amount)
 {
     if (amount <= 0)
+        return;
+    /* not in the original (the cheat "!god") */
+    if (game::cheats::ChatCheats::HasGodMode(*this))
         return;
     unsigned cur = health;
     if (amount < (int)cur) {

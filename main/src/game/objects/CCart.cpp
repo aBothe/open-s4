@@ -54,6 +54,7 @@
  *   were not logged in any test run, so they are verified by reading and checkrets only. The ReleaseAndNotifyBuilding
  *   building branch may not run in romans1.
  */
+#include "game/cheats/ChatCheats.hpp"
 #include "game/map/TileRecord.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/map/Landscape.hpp"
@@ -122,6 +123,9 @@ namespace game::simulation {
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
 {
+    /* not in the original (the cheat "!god"): without directDamageD4 a hit does not reach SubHealth, but releases the cargo */
+    if (game::cheats::ChatCheats::HasGodMode(*this))
+        return;
     if (directDamageD4) {
         ObjectBase::SubHealth(amount);
         return;

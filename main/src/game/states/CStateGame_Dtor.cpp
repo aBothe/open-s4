@@ -113,7 +113,7 @@ CStateGame *CStateGame::Construct(int)
     FieldD8() = 0;
     EndRequested() = 0;
     CheatsActive() = 0;
-    ::game::cheats::ChatCheats::ResetInstantBuilding(); /* not in the original */
+    ::game::cheats::ChatCheats::ResetToggles(); /* not in the original */
     GuiInputEnabled() = 1;
 
     CStateGame::Current()->Clock24() = ::game::net::CNetGame::Current()->host->Tick();
