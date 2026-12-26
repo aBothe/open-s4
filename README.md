@@ -84,8 +84,6 @@ By size the picture is further along: 81 % of the code has been rewritten, becau
 ### What to expect
 This is work in progress. Single-player campaigns, saving and loading and random maps are what gets tested. **Multiplayer and windowed mode are untested**, and OpenGL has so far been tried on one AMD graphics chip only.
 
-One known open problem: a sawmill has been seen to vanish after a while, leaving only its building site. Other open issues are listed in [docs/known-issues.md](docs/known-issues.md).
-
 ## For developers
 Building from source, the source layout and the technical documents: [DEVELOPMENT.md](DEVELOPMENT.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).
 

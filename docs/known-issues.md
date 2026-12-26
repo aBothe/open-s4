@@ -2,9 +2,6 @@
 
 The README names what players should know. Bugs of the original game are in [BUGS.md](../BUGS.md); this file covers issues seen in the rebuilt game and their investigation.
 
-## Sawmill disappears (open, not reproduced)
-After some time in a game the sawmill vanishes, leaving only the grass-less ground site. Suspects: the object-code commits 93fd5bd (per-cell object lists), 96df94a (LoadObjectByKind), 0339c15 (ReleaseObjectTasks) and 601fadd (ReleaseTaskLists). Not suspected: the hook listing (the assumed-unused flag only marks entries; the trap only logs) and the release and callback changes 30d8354, 8e2eead and aa7a806, which call the functions the hooks already jumped to. To reproduce: run a mission (romans1 or a sawmill map) with the current build, then bisect the object commits.
-
 ## Building-spot markers are slow on large maps (mostly fixed)
 The measurements below were taken before the fix at the end of this section, unless they say otherwise; only the worst case was measured again after it.
 

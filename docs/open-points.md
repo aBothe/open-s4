@@ -362,11 +362,7 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
   line-ending commit.
 - **`dev.txt`** is a goal prompt for the rebuilding agent, not documentation.
 
-### 5.3 Known game bugs with open cause
-
-See [known-issues.md](known-issues.md) (sawmill).
-
-### 5.4 Other open checks
+### 5.3 Other open checks
 
 - **Gardener and geologist loads**: verify the entries by a save with gardeners (none in the tests).
 - **Hook for 0x46D560** (warship mixin slot 4): earlier crash came from a misread immediate; now fixed (`OwnerOf`).
