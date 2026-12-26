@@ -1,8 +1,9 @@
 /*
- * HardwareProbe.cpp - GfxEngine.dll 0x18C01000 (the probe of IsHardwareRenderingAvailable) and 0x18C01F20 (its texture
- * format callback). The probe creates an IDirectDraw7 device with Direct3D, a primary and a test surface, checks the
- * caps and the texture formats and releases what it made. The error codes, the trace texts and the order of the calls
- * are the original's. COM calls are stdcall with the object pushed.
+ * HardwareProbe.cpp - GfxEngine.dll 0x18C01000 (the probe of IsHardwareRenderingAvailable). The probe creates an
+ * IDirectDraw7 object, a primary and a test surface, checks the caps and releases what it made. The error codes, the
+ * trace texts and the order of the calls are the original's; its checks of the Direct3D device and of the texture
+ * formats are gone with Direct3D. The system's DirectDraw gets "not available": the hardware renderer
+ * (opengl::TriangleRenderer) needs the rebuild's surfaces. COM calls are stdcall with the object pushed.
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
@@ -18,19 +19,15 @@ namespace engine::gfxengine {
 
 namespace {
 
-/* DirectDraw, Direct3D and capability constants */
+/* DirectDraw and capability constants */
 constexpr uint32_t kCoopExclusive = 0x11;           /* DDSCL_FULLSCREEN | DDSCL_EXCLUSIVE */
 constexpr uint32_t kCoopNormal = 0x08;              /* DDSCL_NORMAL */
 constexpr uint32_t kHostIdentifier = 1;             /* DDGDI_GETHOSTIDENTIFIER */
 constexpr uint32_t kCapsBlt = 0x40;                 /* DDCAPS_BLT */
 constexpr uint32_t kCapsColorKey = 0x400000;        /* DDCAPS_COLORKEY */
 constexpr uint32_t kCapsBltColorFill = 0x04000000;  /* DDCAPS_BLTCOLORFILL */
-constexpr uint32_t kDeviceTextureCaps = 0x200 | 0x400; /* D3DDEVCAPS bits both required */
-constexpr uint32_t kRenderDepth16 = 0x400;          /* DDBD_16 */
-constexpr uint32_t kNeededDestBlend = 4;            /* D3DPBLENDCAPS bit of the destination blend */
 constexpr uint32_t kMinVideoMemory = 8000000;
-constexpr uint32_t kChipsetPermedia2 = 0x3D07;
-constexpr uint32_t kChipsetSavage[] = {0x8A22, 0x8A13, 0x9102};
+constexpr uint32_t kMaxTextureWidth = 2048;          /* of the renderer's textures */
 
 /* the error codes (0 = hardware rendering is possible) */
 enum ProbeError : uint32_t {
@@ -82,8 +79,6 @@ inline AdapterIdentifier &Adapter()
     return value;
 }
 inline const void *IidDirectDraw7() { return constants::kIidDirectDraw7; }
-inline const void *IidDirect3D7() { return constants::kIidDirect3D7; }
-inline const void *IidHardwareDevice() { return constants::kIidHardwareDevice; }
 /* the largest texture width of the probed device */
 inline uint32_t &MaxTextureWidth() { return GAME_VAR(uint32_t, (GFX_ADDR(S4R_viewState) + 0x9C)); }
 
@@ -115,28 +110,6 @@ void DestroyWrapper(GfxSurface *&surface)
 
 } /* namespace */
 
-/* 0x18C01F20 (stdcall, ret 8): notes which of the four 16 bit texture formats exist: found[0] 555, [1] 565,
- * [2] 4444, [3] 1555; 1 goes on with the enumeration */
-uint32_t CC_STDCALL HardwareProbe::NoteTextureFormat(const uint32_t *format, uint8_t *found)
-{
-    const uint32_t flags = format[1];
-    if ((flags & 0xE0000) != 0 || format[2] != 0 || format[3] != 16)
-        return 1;
-    const uint32_t red = format[4], green = format[5], blue = format[6], alpha = format[7];
-    if ((flags & 1) != 0) { /* DDPF_ALPHAPIXELS */
-        if (red == 0xF00 && green == 0xF0 && blue == 0xF && alpha == 0xF000)
-            found[2] = 1;
-        if (red == 0x7C00 && green == 0x3E0 && blue == 0x1F && alpha == 0x8000)
-            found[3] = 1;
-    } else {
-        if (red == 0x7C00 && green == 0x3E0 && blue == 0x1F && alpha == 0)
-            found[0] = 1;
-        if (red == 0xF800 && green == 0x7E0 && blue == 0x1F && alpha == 0)
-            found[1] = 1;
-    }
-    return 1;
-}
-
 /* 0x18C01000 */
 uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCfgPlusOne, HWND hwnd)
 {
@@ -145,6 +118,11 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
     if (DirectDrawGlobal() != nullptr) {
         GFX_TRACE("GFX ENGINE: DirectDraw already loaded");
         return kCreateFailed;
+    }
+    /* the hardware renderer draws on surfaces of the rebuild's DirectDraw only */
+    if (!opengl::DirectDrawBackend::Enabled()) {
+        GFX_TRACE("GFX ENGINE: No hardware rendering with the system's DirectDraw!");
+        return kQueryDirect3D;
     }
     HMODULE ddraw = engine::winapi::kernel32::GetModuleHandleA("DDRAW");
     if (ddraw == nullptr) {
@@ -166,10 +144,8 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
     }
     DirectDrawGlobal() = dev->dd;
 
-    /* the objects the probe makes: IDirectDraw7 (+0x34), IDirect3D7 (+0x10) and the device (+0x14) */
+    /* the object the probe makes: IDirectDraw7 (+0x34) */
     void *&dd7 = reinterpret_cast<void *&>(dev->surface34);
-    void *&d3d = reinterpret_cast<void *&>(dev->surface10);
-    void *&d3dDevice = reinterpret_cast<void *&>(dev->surface14);
 
     /* every later failure releases through the device's cleanup */
     const auto failCall = [dev](uint32_t result, const char *what, ProbeError code) {
@@ -213,10 +189,6 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
             return kDisplayMode;
         }
     }
-
-    hr = Com(dd7, 0, IidDirect3D7(), &d3d);
-    if (hr != 0)
-        return failCall(hr, "QueryD3DInterface", kQueryDirect3D);
 
     dev->primarySurface = NewSurface(false);
     if (dev->primarySurface == nullptr) {
@@ -281,68 +253,11 @@ uint32_t HardwareProbe::Run(GfxDevice *dev, uint8_t *outFlag, uint32_t dwordAtCf
         return kColorKeyCaps;
     }
 
-    /* IDirect3D7::CreateDevice on the test surface */
-    hr = Com(d3d, 4, IidHardwareDevice(), reinterpret_cast<void *>(GfxSurfaceCalls::Inner(dev->testSurface)), &d3dDevice);
-    if (hr != 0)
-        return failCall(hr, "CreateCheckDevice", kCreateDevice);
+    *outFlag = 1; /* hardware object rendering */
+    MaxTextureWidth() = kMaxTextureWidth;
 
-    uint32_t desc[0xEC / 4]; /* D3DDEVICEDESC7 */
-    desc[1] = 0x38;          /* the sizes of the two D3DPRIMCAPS */
-    desc[0x3C / 4] = 0x38;
-    hr = Com(d3dDevice, 3, static_cast<void *>(desc)); /* GetCaps */
-    if (hr != 0)
-        return failCall(hr, "Get3dCaps", kDeviceCaps);
-    const uint32_t maxTextureWidth = desc[0x84 / 4];
-    if ((desc[0] & kDeviceTextureCaps) != kDeviceTextureCaps || (desc[0x74 / 4] & kRenderDepth16) == 0
-        || desc[0x7C / 4] > 128 || desc[0x80 / 4] > 128 || maxTextureWidth < 256) {
-        GfxRuntime::DeviceCleanup(dev);
-        GFX_TRACE("GFX ENGINE: A needed basic capability for the hardware renderer is unsupported!");
-        return kBasicCapability;
-    }
-
-    *outFlag = maxTextureWidth >= 512 ? 1 : 0;
-    if (adapter.deviceId == kChipsetPermedia2) {
-        *outFlag = 0;
-        GFX_TRACE("GFX ENGINE: No HWO rendering with permedia2 chipset!");
-    }
-    MaxTextureWidth() = maxTextureWidth;
-    if ((desc[0x50 / 4] & kNeededDestBlend) == 0) { /* dpcTriCaps.dwDestBlendCaps */
-        GfxRuntime::DeviceCleanup(dev);
-        GFX_TRACE("GFX ENGINE: Needed alpha blend capabilities for hardware rendering unsupported!");
-        return kAlphaBlend;
-    }
-
-    uint8_t found[4] = {0, 0, 0, 0};
-    hr = Com(d3dDevice, 4, &HardwareProbe::NoteTextureFormat, static_cast<void *>(found)); /* EnumTextureFormats */
-    if (hr != 0) {
-        GfxRuntime::DeviceCleanup(dev);
-        *outFlag = 0;
-        ReportError(hr, "EnumerateTextureFormats");
-        return kEnumerateFormats;
-    }
-    if (found[0] == 0 && found[1] == 0) {
-        GfxRuntime::DeviceCleanup(dev);
-        *outFlag = 0;
-        GFX_TRACE("GFX ENGINE: The needed texture formats are not supported by the hardware!");
-        return kTextureFormats;
-    }
-    if (found[2] == 0) {
-        *outFlag = 0;
-        GFX_TRACE("GFX ENGINE: The needed 4444 format are not supported by the hardware!");
-    }
-    for (uint32_t savage : kChipsetSavage) {
-        if (adapter.deviceId == savage) {
-            *outFlag = 0;
-            GfxRuntime::DeviceCleanup(dev);
-            GFX_TRACE("GFX ENGINE: Savage chipset detected!");
-            return kSavage;
-        }
-    }
-
-    Release(d3dDevice);
     DestroyWrapper(dev->primarySurface);
     DestroyWrapper(dev->testSurface);
-    Release(d3d);
     Release(dd7);
     return kOk;
 }

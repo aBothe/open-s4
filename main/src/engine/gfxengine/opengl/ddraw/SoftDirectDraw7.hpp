@@ -1,6 +1,5 @@
 /*
- * SoftDirectDraw7.hpp - SoftDirectDraw7: the IDirectDraw7 of the DLL's own DirectDraw. Its IDirect3D7 (SoftDirect3D7)
- * draws through OpenGL. No original counterpart.
+ * SoftDirectDraw7.hpp - SoftDirectDraw7: the IDirectDraw7 of the DLL's own DirectDraw. No original counterpart.
  */
 #ifndef S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP
 #define S4R_ENGINE_GFXENGINE_OPENGL_DDRAW_SOFTDIRECTDRAW7_HPP

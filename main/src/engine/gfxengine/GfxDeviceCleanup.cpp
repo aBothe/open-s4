@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxDeviceCleanup.hpp"
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine {
 
@@ -17,16 +18,10 @@ void GfxDeviceCleanup::DestroyWrapper(GfxSurface *&wrapper)
 
 void GfxDeviceCleanup::Release(GfxDevice *device)
 {
-    if (device->surface14 != NULL) {
-        device->surface14->vtable->Release(device->surface14);
-        device->surface14 = NULL;
-    }
+    delete device->landscapeRenderer;
+    device->landscapeRenderer = NULL;
     DestroyWrapper(device->primarySurface);
     DestroyWrapper(device->testSurface);
-    if (device->surface10 != NULL) {
-        device->surface10->vtable->Release(device->surface10);
-        device->surface10 = NULL;
-    }
     if (device->surface34 != NULL) {
         device->surface34->vtable->Release(device->surface34);
         device->surface34 = NULL;

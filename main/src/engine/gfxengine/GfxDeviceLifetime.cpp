@@ -5,6 +5,7 @@
  * Callees at their addresses (thiscall, no stack arguments): 0x18C10260 (GfxCursor constructor), 0x18C27750 (clears the
  * landscape texture table). The manager destructors (0x18C035A0 and its jump 0x18C0F340) are CloseSurface0.
  */
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 #include "engine/gfxengine/GfxCursor.hpp"
 #include "engine/gfxengine/landscape/TextureBatch.hpp"
 #include "engine/WinApi.hpp"
@@ -91,9 +92,9 @@ GfxDevice *GfxDeviceLifetime::Construct(GfxDevice *gfxDevice)
     device->zoomCursorSurface = NULL;
     device->clipper2 = NULL;
     device->primaryClipper = NULL;
-    device->d3d = NULL;
-    device->landscapeDevice = NULL;
-    device->objectDevice = NULL;
+    device->unused10 = 0;
+    device->landscapeRenderer = NULL;
+    device->objectRenderer = NULL;
     device->vertices = NULL;
     for (int i = 0; i < 2; i++) {
         device->objectTextures[i] = NULL;
@@ -181,10 +182,8 @@ void GfxDeviceLifetime::Destruct(GfxDevice *gfxDevice)
         Release(device->primaryClipper);
     if (device->clipper2 != NULL)
         Release(device->clipper2);
-    if (device->objectDevice != NULL)
-        Release(device->objectDevice);
-    if (device->landscapeDevice != NULL)
-        Release(device->landscapeDevice);
+    delete device->objectRenderer;
+    delete device->landscapeRenderer;
 
     DeleteSurface(device->zoomCursorSurface);
     DeleteSurface(device->moveCursorSurface);
@@ -204,16 +203,14 @@ void GfxDeviceLifetime::Destruct(GfxDevice *gfxDevice)
     }
     if (device->renderTarget != NULL)
         Release(device->renderTarget);
-    if (device->d3d != NULL)
-        Release(device->d3d);
 
     void *vertices = device->vertices;
     device->dd = NULL; /* not released */
     device->renderTarget = NULL;
     device->primaryClipper = NULL;
-    device->d3d = NULL;
-    device->landscapeDevice = NULL;
-    device->objectDevice = NULL;
+    device->unused10 = 0;
+    device->landscapeRenderer = NULL;
+    device->objectRenderer = NULL;
     if (vertices != NULL) {
         GfxRuntime::Delete(vertices);
         device->vertices = NULL;

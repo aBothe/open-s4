@@ -165,7 +165,6 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
     }
 
     /* success: release the temporary surfaces and the test surface */
-    Release(this->surface14);
     if (this->primarySurface) {
         ((WrapVoidFn)VTable(this->primarySurface)[0])(this->primarySurface);
         GfxDelete(this->primarySurface);
@@ -176,7 +175,6 @@ uint32_t GfxDevice::CreateSoftware(bool fullscreen, void *hwnd)
         GfxDelete(this->testSurface);
         this->testSurface = NULL;
     }
-    Release(this->surface10);
     Release(this->surface34);
     return 0;
 }

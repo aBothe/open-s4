@@ -677,17 +677,8 @@ unlockDirect3D:
     /* falls into endScene */
 
 endScene:
-    eax = (int32_t)Mem32(EA(esi, 0x14));                   /* mov eax,[esi+0x14] */
-    /* push eax; mov ecx,[eax]; call [ecx+0x18]: stdcall, the object is the first argument */
-    ecx = (int32_t)Mem32((uint32_t)eax);
-    fn = Mem32(EA(ecx, 0x18));
-    eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);
-    if (eax == 0)                                          /* test eax,eax; je */
-        goto countUnlock;
-    ReportError((uint32_t)eax, "EndLandscapeScene");         /* push 0x18c3a518; push eax; call ReportError */
-    /* falls into countUnlock */
+    /* the original calls EndScene of the Direct3D device here */
 
-countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;    /* dec dword [esi+0x708] */
     /* falls into done */
 

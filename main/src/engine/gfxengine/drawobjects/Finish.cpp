@@ -23,19 +23,15 @@ namespace engine::gfxengine::drawobjects {
 
 namespace {
 
-/* the device fields that have no name yet: the object at +0x18 and the counter at +0x704 */
-constexpr uint32_t kDeviceObjectOffset = 0x18;
+/* the device field that has no name yet: the counter at +0x704 */
 constexpr uint32_t kDeviceCounterOffset = 0x704;
-/* vtable offsets: the surface lock (slot 7), the surface unlock (slot 8), the end of the
- * scene (slot 6, pushed) */
+/* vtable offsets: the surface lock (slot 7), the surface unlock (slot 8) */
 constexpr uint32_t kVtableOffsetLock = 0x1C;
 constexpr uint32_t kVtableOffsetEnd = 0x20;
-constexpr uint32_t kVtableOffsetPushedEnd = 0x18;
 /* the texts of the original */
 constexpr const char *kTextLockFailed = "LockSoftwareObjectSurface";
 constexpr const char *kTextEndFailed = "UnlockFinalObjectRenderSurface";
 constexpr const char *kTextCounter = "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1";
-constexpr const char *kTextCountFailed = "EndObjectScene";
 
 
 /* BBSupportTracePrintF (IAT 0x18C31000), level 0 */
@@ -65,27 +61,9 @@ uint32_t SurfaceLock(void *surface, uint32_t *height, uint32_t *width)
     return reinterpret_cast<ThiscallLock>(VTableEntry(surface, kVtableOffsetLock))(surface, height, width, 1u);
 }
 
-/* push obj; mov ecx,[obj]; call [ecx+offset]: the object is pushed as an argument and the callee pops it (ret 4) */
-uint32_t CallPushedObject(void *object, uint32_t offset)
-{
-    uint32_t result;
-    __asm__ __volatile__("pushl %1\n\t"
-                         "movl (%1), %%ecx\n\t"
-                         "call *%c2(%%ecx)"
-                         : "=a"(result)
-                         : "r"(object), "i"(offset)
-                         : "ecx", "edx", "memory", "cc");
-    return result;
-}
-
 int32_t *CounterOf(GfxDevice *device)
 {
     return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(device) + kDeviceCounterOffset);
-}
-
-void *ObjectAt(const GfxDevice *device, uint32_t offset)
-{
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(device) + offset);
 }
 
 /* one row of the final loop (18C15754..18C15891): the row's icon select, then the cells from the start column */
@@ -240,20 +218,15 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         }
     }
 
-    /* 0x18C15A8C: in hardware mode the scene ends (the object at +0x18, slot 6), otherwise the surface is unlocked */
+    /* 0x18C15A8C: in hardware mode the scene ends (the original calls EndScene of the Direct3D device), otherwise the
+     * surface is unlocked */
     device = GfxDevice::Current();
     if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
         int32_t *const counter = CounterOf(device);
         if (*counter > 1)
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
-        const uint32_t hr = CallPushedObject(ObjectAt(device, kDeviceObjectOffset), kVtableOffsetPushedEnd);
-        if (hr != 0)
-            GfxRuntime::ReportError(hr, kTextCountFailed);
         --*counter;
-        if (hr == 0)
-            return Status::Done;
-        GfxRuntime::ReportError(hr, kTextCountFailed);
-        return Status::Failed;
+        return Status::Done;
     }
 
     const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);

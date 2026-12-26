@@ -801,15 +801,8 @@ unlockDirect3D:
 
 /* 0x18C27719: the release of the scene object (stdcall, the object is the first argument) */
 endScene:
-    eax = (int32_t)Mem32(EA(esi, 0x14));                        /* mov eax,[esi+0x14] */
-    ecx = (int32_t)Mem32((uint32_t)eax);                        /* mov ecx,[eax] */
-    fn = Mem32(EA(ecx, 0x18));
-    eax = (int32_t)((Stdcall1Fn)(uintptr_t)fn)((void *)(uintptr_t)(uint32_t)eax);   /* push eax; call [ecx+0x18] */
-    if (eax == 0) goto countUnlock;                               /* test eax,eax; je */
-    gfxengine::ReportError((uint32_t)eax, "EndLandscapeScene");   /* 'EndLandscapeScene' */
+    /* the original calls EndScene of the Direct3D device here */
 
-/* 0x18C27734: the lock count goes down */
-countUnlock:
     Mem32(EA(esi, 0x708)) = Mem32(EA(esi, 0x708)) - 1u;         /* dec dword [esi+0x708] */
 
 /* 0x18C2773A: the result of the draw is the draw flag (the epilogue's al) */

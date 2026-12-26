@@ -1,5 +1,5 @@
 /*
- * GfxDevice_InitHardware.hpp - the hardware (Direct3D) init of the render engine, 0x18C0DEA0 of GfxEngine.dll
+ * GfxDevice_InitHardware.hpp - the hardware init of the render engine, 0x18C0DEA0 of GfxEngine.dll
  * (implemented in GfxDevice_InitHardware.cpp). The original is a thiscall on the GfxDevice object with no stack
  * arguments; the rebuild takes the object as a parameter.
  */

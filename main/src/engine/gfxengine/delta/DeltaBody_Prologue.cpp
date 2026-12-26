@@ -34,9 +34,6 @@ typedef uint32_t(CC_THISCALL *ThisRetFn)(void *self);
  * path: two out-pointers and the flag 1) */
 typedef uint32_t(CC_THISCALL *LockFn)(void *self, void *a1, void *a2, uint32_t a3);
 
-/* stdcall, this pushed, callee cleans: the Direct3D scene object's slot 5 (+0x14, BeginScene) */
-typedef uint32_t(CC_STDCALL *StdThisFn)(void *self);
-
 inline void *AddrPtr(int32_t v) { return (void *)(uintptr_t)(uint32_t)v; }
 /* mov reg,[base+off] and mov [base+off],reg, for a 32-bit pointer base */
 inline int32_t LoadWord(int32_t base, int32_t off) { return *(int32_t *)AddrPtr(Add32(base, off)); }
@@ -226,29 +223,21 @@ rowLoop:
     return Exit(DeltaBlock::NextRow);                              /* jmp 0x18C27637 */
 
 beginScene:
-    /* 0x18C25852..0x18C25866: the Direct3D path: the lock counter of the landscape scene (device +0x708) */
+    /* 0x18C25852..0x18C25866: the hardware path: the lock counter of the landscape scene (device +0x708) */
     eax = Add32(esi, 0x708);                               /* lea eax,[esi+0x708] */
     ebx = -1;                                              /* or ebx,0xffffffff */
     S[0x98 / 4] = (uint32_t)eax;                           /* mov [esp+0x98],eax */
     eax = LoadWord(eax, 0);                                /* mov eax,[eax] */
     if (eax != 0) goto lockCountError;                          /* test eax,eax; jne */
 
-    /* 0x18C25868..0x18C25873: BeginScene of the scene object (+0x14), stdcall with this pushed */
+    /* 0x18C25868..0x18C25893: the original calls BeginScene of the Direct3D device here; the lock counter is kept */
     esi = LoadWord(esi, 0x14);                             /* mov esi,[esi+0x14] */
-    eax = LoadWord(esi, 0);                                /* mov eax,[esi] */
-    ebx = (int32_t)((StdThisFn)((void **)AddrPtr(eax))[0x14 / 4])(AddrPtr(esi));   /* push esi; call [eax+0x14] */
-    if (ebx == 0) goto sceneLocked;                          /* test ebx,ebx; je */
-    ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* BeginLandscapeScene */
-
-sceneLocked:
-    /* 0x18C25885..0x18C25893: the lock counter is incremented; a failed BeginScene (ebx != 0) is an error */
+    ebx = 0;                                               /* BeginScene's result */
     eax = (int32_t)S[0x98 / 4];                            /* mov eax,[esp+0x98] */
     ecx = LoadWord(eax, 0);                                /* mov ecx,[eax] */
     ecx = Add32(ecx, 1);                                   /* inc ecx */
     StoreWord(eax, 0, ecx);                                /* mov [eax],ecx */
-    if (ebx == 0) goto startRows;                          /* je 0x18C25811 */
-    ReportError((uint32_t)ebx, "BeginLandscapeScene");   /* 0x18C2589F: jmp 0x18C257D5 */
-    return Finish(false);                                  /* 0x18C257DD */
+    goto startRows;                                        /* je 0x18C25811 */
 
 lockCountError:
     /* 0x18C258A4..0x18C258BB: the lock counter was not 0: the warning of BB_Support (level 0, the counter as argument),

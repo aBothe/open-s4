@@ -2,8 +2,8 @@
  * GfxCacheManager_AddRecord.cpp - 0x18C03DF0, GfxCacheManager::AddRecord (thiscall, ret 0x1C, seven arguments).
  *
  * Builds the quad of one record in the vertex buffer s_vertices (six vertices: two triangles) and, when `fraction`
- * is not 0, a strip of triangles below it (3 * (W / 12) vertices), then draws them with DrawPrimitive(TRIANGLELIST,
- * FVF 0x1C4). Only the fields the original writes are stored (x, y, diffuse, tu, tv); z, rhw and specular keep their
+ * is not 0, a strip of triangles below it (3 * (W / 12) vertices), then draws them as a triangle
+ * list. Only the fields the original writes are stored (x, y, diffuse, tu, tv); z, rhw and specular keep their
  * old contents, as in the original.
  */
 #include "s4.h"
@@ -12,14 +12,13 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/GfxViewState.hpp"
-#include "engine/directx/IDirect3DDevice7.hpp"
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
 
-constexpr uint32_t kPrimitiveTriangleList = 4;  /* D3DPT_TRIANGLELIST */
-constexpr uint32_t kFvfTlVertex = 0x1C4;        /* XYZRHW | DIFFUSE | SPECULAR | TEX1 */
+constexpr uint32_t kDrawFailed = 0x80004005u;   /* E_FAIL */
 constexpr uint32_t kFractionNone = 0xFF;        /* the fraction that returns 0 (checked after the device calls) */
 constexpr uint32_t kPreludeVertices = 6;        /* the quad: two triangles before the strip */
 constexpr int32_t kStripCap = 6;                /* the strip offset m is at most 6 */
@@ -57,8 +56,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
     if (static_cast<int32_t>(keyCount) <= 0)
         return 0;
 
-    /* device slot 0x8C: IDirect3DDevice7::SetTexture(stage 0, surface4); the result is not used */
-    reinterpret_cast<engine::directx::IDirect3DDevice7 *>(device)->SetTexture(0, surface4);
+    renderer->SetTexture(surface4);
     if (surface4Locked != 0)
         UnlockSurface4();
 
@@ -153,9 +151,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
         }
     }
 
-    /* device slot 0x64: IDirect3DDevice7::DrawPrimitive(TRIANGLELIST, 0x1C4, vertices, count, 0) */
-    return static_cast<uint32_t>(reinterpret_cast<engine::directx::IDirect3DDevice7 *>(device)->DrawPrimitive(
-        kPrimitiveTriangleList, kFvfTlVertex, vb, vertexCount, 0u));
+    return renderer->Draw(vb, vertexCount) ? 0 : kDrawFailed;
 }
 
 uint32_t CC_THISCALL S4R_GfxCacheManager_AddRecord(GfxCacheManager *self, int32_t index, float x, float y, uint32_t color,

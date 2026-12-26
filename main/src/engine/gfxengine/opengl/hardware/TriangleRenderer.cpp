@@ -1,0 +1,113 @@
+/* TriangleRenderer.cpp - see TriangleRenderer.hpp. */
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
+#include "engine/gfxengine/opengl/GlApi.hpp"
+#include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/SoftDisplay.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
+
+namespace engine::gfxengine::opengl {
+
+TriangleRenderer::TriangleRenderer(void *renderTarget)
+    : target(static_cast<SoftSurface *>(static_cast<IDirectDrawSurface7 *>(renderTarget)))
+{
+    target->AddRef();
+}
+
+TriangleRenderer::~TriangleRenderer()
+{
+    SetTexture(nullptr);
+    target->Release();
+}
+
+void TriangleRenderer::SetViewport(int32_t x, int32_t y, int32_t width, int32_t height)
+{
+    viewportX = x;
+    viewportY = y;
+    viewportWidth = width;
+    viewportHeight = height;
+}
+
+void TriangleRenderer::SetTexture(void *surface)
+{
+    SoftSurface *next = static_cast<SoftSurface *>(static_cast<IDirectDrawSurface7 *>(surface));
+    if (next != nullptr)
+        next->AddRef();
+    if (texture != nullptr)
+        texture->Release();
+    texture = next;
+}
+
+bool TriangleRenderer::Draw(const GfxCacheVertex *vertices, uint32_t count)
+{
+    if (count < 3 || !GlContext::Instance().Use(SoftDisplay::Instance().Window()))
+        return true;
+    const GlApi &gl = GlApi::Get();
+    if (!target->BindAsTarget())
+        return false;
+
+    const uint32_t width = target->Width(), height = target->Height();
+    glViewport(0, 0, width, height);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    glOrtho(0.0, width, 0.0, height, -1.0, 1.0); /* y is not turned: texture row 0 is surface row 0 */
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    /* the engine's coordinates have pixel centres at whole numbers (Direct3D 7); the little less than a half makes a
+     * centre that lies on a left or top edge count as inside, as Direct3D does */
+    glTranslatef(0.5f - 1.0f / 64.0f, 0.5f - 1.0f / 64.0f, 0.0f);
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(viewportX, viewportY, viewportWidth, viewportHeight);
+
+    if (texture != nullptr) {
+        texture->BindAsTexture();
+        glEnable(GL_TEXTURE_2D);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, linear ? GL_LINEAR : GL_NEAREST);
+        /* colour: texture * diffuse; alpha: the texture's alone */
+        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GlApi::kCombine);
+        glTexEnvi(GL_TEXTURE_ENV, GlApi::kCombineRgb, GL_MODULATE);
+        glTexEnvi(GL_TEXTURE_ENV, GlApi::kSource0Rgb, GL_TEXTURE);
+        glTexEnvi(GL_TEXTURE_ENV, GlApi::kSource1Rgb, GlApi::kPrimaryColor);
+        glTexEnvi(GL_TEXTURE_ENV, GlApi::kCombineAlpha, GL_REPLACE);
+        glTexEnvi(GL_TEXTURE_ENV, GlApi::kSource0Alpha, GL_TEXTURE);
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glTexCoordPointer(2, GL_FLOAT, sizeof(GfxCacheVertex), &vertices->tu);
+    } else {
+        glDisable(GL_TEXTURE_2D);
+    }
+    if (blend) {
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    } else {
+        glDisable(GL_BLEND);
+    }
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glVertexPointer(2, GL_FLOAT, sizeof(GfxCacheVertex), &vertices->x);
+    glEnableClientState(GL_COLOR_ARRAY);
+    glColorPointer(GlApi::kBgra, GL_UNSIGNED_BYTE, sizeof(GfxCacheVertex), &vertices->diffuse);
+    const bool addSpecular = specular && gl.secondaryColorPointer != nullptr;
+    if (addSpecular) {
+        glEnable(GlApi::kColorSum);
+        glEnableClientState(GlApi::kSecondaryColorArray);
+        gl.secondaryColorPointer(GlApi::kBgra, GL_UNSIGNED_BYTE, sizeof(GfxCacheVertex), &vertices->specular);
+    }
+
+    glDrawArrays(GL_TRIANGLES, 0, count - count % 3);
+
+    if (addSpecular) {
+        glDisableClientState(GlApi::kSecondaryColorArray);
+        glDisable(GlApi::kColorSum);
+    }
+    glDisableClientState(GL_COLOR_ARRAY);
+    glDisableClientState(GL_VERTEX_ARRAY);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_BLEND);
+    gl.bindFramebuffer(GlApi::kFramebuffer, 0);
+    target->Drawn();
+    return true;
+}
+
+} // namespace engine::gfxengine::opengl

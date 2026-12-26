@@ -28,9 +28,6 @@
 
 namespace engine::gfxengine::landscape {
 
-/* stdcall, this only: IDirect3DDevice7::BeginScene through the device's object (device +0x14, slot 5) */
-typedef uint32_t(CC_STDCALL *BeginSceneFn)(void *self);
-
 /* leaves the body at addr: the registers and flags go back into the state; the dispatcher runs the block at addr */
 static BodyBlock SaveNext(BodyState &st, BodyBlock addr, int32_t eax, int32_t ebx, int32_t ecx, int32_t edx,
                          int32_t ebp, int32_t edi, int32_t esi, uint8_t cl, uint8_t al, uint8_t dl)
@@ -78,9 +75,8 @@ BodyBlock Body::BeginColumn(BodyBlock entry)
 
 startDirect3D:
     {
-        /* 0x18C23620..0x18C2366A: the Direct3D entry. BeginScene is called on the object at device +0x14 (stdcall, this
-         * only); the counter at device +0x708 must be zero, otherwise it is traced and the draw fails (0x18C23670).
-         * A failed BeginScene is reported once here and again at 0x18C23665 (the second report), and the draw fails. */
+        /* 0x18C23620..0x18C2366A: the hardware entry. The counter at device +0x708 must be zero, otherwise it is traced
+         * and the draw fails (0x18C23670). The original calls BeginScene of the Direct3D device here. */
         uint8_t *device = reinterpret_cast<uint8_t *>(GfxDevice::Current());
         uint32_t *counter = (uint32_t *)(device + 0x708);
         if (*counter != 0) {
@@ -88,15 +84,8 @@ startDirect3D:
             ReportError(0xFFFFFFFFu, "BeginLandscapeScene");
             return Finish(st, false);
         }
-        void *scene = *(void **)(device + 0x14);
-        uint32_t hr = ((BeginSceneFn)VTableOf(scene)[0x14 / 4])(scene);   /* device slot 5 (+0x14) */
-        if (hr != 0)
-            ReportError(hr, "BeginLandscapeScene");          /* 0x18C2364E */
         *counter = *counter + 1;                                            /* 0x18C23656 */
-        if (hr == 0)
-            goto columnSetup;
-        ReportError(hr, "BeginLandscapeScene");              /* 0x18C23665 .. 0x18C23558 */
-        return Finish(st, false);
+        goto columnSetup;
     }
 
 columnSetup:

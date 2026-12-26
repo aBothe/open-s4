@@ -7,27 +7,15 @@
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine {
 
 namespace {
 
-constexpr uint32_t kStageMagFilter = 0x10;         /* D3DTSS_MAGFILTER */
-constexpr uint32_t kStageMinFilter = 0x11;         /* D3DTSS_MINFILTER */
-constexpr uint32_t kFilterPoint = 1;               /* D3DTEXF_POINT */
-constexpr uint32_t kFilterLinear = 2;              /* D3DTEXF_LINEAR */
-constexpr uint32_t kSlotSetTextureStageState = 0x94; /* IDirect3DDevice7::SetTextureStageState (stdcall) */
 constexpr uint8_t kFlagDPointBit = 0x08;           /* flagD: the point filter for the record */
 constexpr uint8_t kFlagDPictureBit = 0x10;         /* flagD: the record goes to a picture manager */
 constexpr uint8_t kFlagDSlowBit = 0x40;            /* flagD: with the size test below */
-
-/* the texture stage 0 state of the object device (IDirect3DDevice7 is the object pushed first: stdcall) */
-void SetStageState(void *objectDevice, uint32_t state, uint32_t value)
-{
-    void **vtable = *static_cast<void ***>(objectDevice);
-    reinterpret_cast<uint32_t(CC_STDCALL *)(void *, uint32_t, uint32_t, uint32_t)>(
-        vtable[kSlotSetTextureStageState / sizeof(void *)])(objectDevice, 0, state, value);
-}
 
 /* 0x18C03DF0 on a cache manager: the arguments in the order of the listing's call; p2 and p3 are float bits */
 void AddRecordToManager(void *manager, uint32_t p1, uint32_t p2, uint32_t p3, uint32_t p4, uint32_t p5, uint32_t p6,
@@ -71,11 +59,9 @@ void GfxRecordTable::Flush()
     pictureA->CheckSurfaces(&hrA);
     pictureB->CheckSurfaces(&hrB);
 
-    /* the texture filters of the object device: linear when the configuration has filtering, else point */
+    /* the texture filter of the object renderer: linear when the configuration has filtering, else point */
     const bool linear = RenderConfig().Has(engine::GfxConfigFlags::Filtering);
-    const uint32_t filter = linear ? kFilterLinear : kFilterPoint;
-    SetStageState(device->objectDevice, kStageMagFilter, filter);
-    SetStageState(device->objectDevice, kStageMinFilter, filter);
+    device->objectRenderer->SetLinearFilter(linear);
 
     uint32_t pointSet = 0; /* the filter state the loop has set last: 1 point, 0 linear */
     for (int32_t i = 0; i < Count(); ++i) {
@@ -84,12 +70,10 @@ void GfxRecordTable::Flush()
         const uint32_t pointBit = flagD & kFlagDPointBit;
         if (pointSet != pointBit) {
             if (pointBit != 0) {
-                SetStageState(device->objectDevice, kStageMagFilter, kFilterPoint);
-                SetStageState(device->objectDevice, kStageMinFilter, kFilterPoint);
+                device->objectRenderer->SetLinearFilter(false);
                 pointSet = 1;
             } else if (linear) {
-                SetStageState(device->objectDevice, kStageMagFilter, kFilterLinear);
-                SetStageState(device->objectDevice, kStageMinFilter, kFilterLinear);
+                device->objectRenderer->SetLinearFilter(true);
                 pointSet = 0;
             }
         }

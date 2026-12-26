@@ -19,6 +19,10 @@
 #include "engine/directx/IDirectDrawClipper.hpp"
 #include "engine/directx/IDirectDrawSurface7.hpp"
 
+namespace engine::gfxengine::opengl {
+class TriangleRenderer;
+}
+
 namespace engine::gfxengine {
 
 class GfxDevice {
@@ -50,9 +54,10 @@ public:
     engine::directx::IDirectDraw7 *dd;   /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
     engine::directx::IDirectDrawClipper *primaryClipper; /* +0x08 (CreateClipper, SetHWnd) */
     engine::directx::IDirectDrawClipper *clipper2;       /* +0x0C */
-    engine::directx::IDirectDrawSurface7 *surface10;     /* +0x10 released by the cleanup of CreateSoftware */
-    engine::directx::IDirectDrawSurface7 *surface14;     /* +0x14 released by the cleanup */
-    uint8_t reserved18[0x34 - 0x18];
+    uint32_t unused10;                                   /* +0x10 the original's IDirect3D7 */
+    opengl::TriangleRenderer *landscapeRenderer;         /* +0x14 */
+    opengl::TriangleRenderer *objectRenderer;            /* +0x18 */
+    uint8_t reserved1C[0x34 - 0x1C];                     /* the viewport (GfxViewport) */
     GfxRenderTarget *surface34;     /* +0x34 the render target of the non-NT4 path (GfxRenderTarget.hpp; the type is an invention:
                                        its interface is not known, the calls it receives are) */
     GfxSurface *landscapeSurface;   /* +0x38 wrapper: the landscape surface of the common init ("CreateLandscapeSurface") */
@@ -88,8 +93,8 @@ bool CC_THISCALL S4R_GfxDevice_BlitToDib(GfxDevice *self, HWND hwnd, uint32_t di
 static_assert(offsetof(GfxDevice, dd) == 0x04, "GfxDevice::dd");
 static_assert(offsetof(GfxDevice, primaryClipper) == 0x08, "GfxDevice::primaryClipper");
 static_assert(offsetof(GfxDevice, clipper2) == 0x0C, "GfxDevice::clipper2");
-static_assert(offsetof(GfxDevice, surface10) == 0x10, "GfxDevice::surface10");
-static_assert(offsetof(GfxDevice, surface14) == 0x14, "GfxDevice::surface14");
+static_assert(offsetof(GfxDevice, landscapeRenderer) == 0x14, "GfxDevice::landscapeRenderer");
+static_assert(offsetof(GfxDevice, objectRenderer) == 0x18, "GfxDevice::objectRenderer");
 static_assert(offsetof(GfxDevice, surface34) == 0x34, "GfxDevice::surface34");
 static_assert(offsetof(GfxDevice, landscapeSurface) == 0x38, "GfxDevice::landscapeSurface");
 static_assert(offsetof(GfxDevice, finalRenderSurface) == 0x3C, "GfxDevice::finalRenderSurface");

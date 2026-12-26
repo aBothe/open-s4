@@ -1,7 +1,6 @@
 /*
- * GfxViewport.hpp - the viewport that the device keeps at +0x1C (the first four dwords of a D3DVIEWPORT7: x, y, width,
- * height; this function does not write the two depth values after them) and 0x18C0E910, which sets it on the landscape
- * and on the object Direct3D device.
+ * GfxViewport.hpp - the viewport that the device keeps at +0x1C (x, y, width, height) and 0x18C0E910, which sets it
+ * on the landscape and on the object renderer.
  */
 #ifndef S4R_ENGINE_GFXENGINE_GFXVIEWPORT_HPP
 #define S4R_ENGINE_GFXENGINE_GFXVIEWPORT_HPP

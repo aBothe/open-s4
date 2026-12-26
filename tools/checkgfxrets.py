@@ -27,6 +27,8 @@ while True:
     if not 0x18C01000 <= orig < 0x18C40000:
         break
     rebuilt, tag = struct.unpack_from('<II', dimg, pos + 12)
+    if not 0 <= tag - dbase < len(dimg):    # past the table: unrelated data that looks like an address
+        break
     name = dimg[tag - dbase:dimg.index(b'\0', tag - dbase)].decode()
     o, r = ns['original_rets'](orig), ns['rebuilt_rets'](rebuilt)
     same = bytes(ns['eimg'][orig - ns['ebase']:orig - ns['ebase'] + 5]) == bytes(dimg[pos + 4:pos + 9])

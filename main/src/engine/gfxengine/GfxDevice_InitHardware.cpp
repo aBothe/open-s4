@@ -1,9 +1,10 @@
 /*
- * GfxDevice_InitHardware.cpp - 0x18C0DEA0 (rebuilt): the hardware (Direct3D) init of the render engine. Thiscall on the
- * device object in the original (no stack arguments, returns bool in al); here InitHardware(device), which runs
+ * GfxDevice_InitHardware.cpp - 0x18C0DEA0 (rebuilt): the hardware init of the render engine. Thiscall on the device
+ * object in the original (no stack arguments, returns bool in al); here InitHardware(device), which runs
  * GfxHardwareInit.
  * Ported from ..\..\GfxEngine.dll (listing scratchpad an\18c0dea0.asm); the trace texts, the error names, the error
  * codes and the order of the side effects are the original's. C++ EH of the original is not reproduced.
+ * The original sets up two Direct3D 7 devices; here they are two opengl::TriangleRenderer.
  *
  * Helper conventions (read from the prologues and rets of each helper):
  *   0x18C0FC80 ReportError(hr, what)       cdecl; a bare ret in this DLL (no-op), the calls are kept
@@ -23,13 +24,9 @@
  *   0x18C22D10 (index, d0, d1, d2, mode)   thiscall (ecx = 0x18C737E0), ret 0x14
  *   Wrapper (GfxSurface) slot 0x2C Create  thiscall, 10 args, ret 0x28; a8 and a10 are read as bytes
  *   Wrapper slot 0x44 (0x18C04BB0)         thiscall, no args, plain ret: returns the wrapped surface (+0x08)
- *   IDirect3D7::CreateDevice (slot 4)      stdcall; the original pushes its device out-pointer (esi+0x14/+0x18)
- *                                          before the slot 0x44 call, which does not pop it: it is the 4th argument
- *   IDirectDraw7 on surface34: QueryInterface (slot 0), CreateSurface (slot 6, 0x18), GetAvailableVidMem (slot 23, 0x5C)
- *   IDirect3DDevice7: SetViewport (13), SetRenderState (20), SetTexture (35); SetTextureStageState (37, 0x94) by slot
+ *   IDirectDraw7 on surface34: CreateSurface (slot 6, 0x18), GetAvailableVidMem (slot 23, 0x5C)
  *
- * Names: the device fields are those of GfxDeviceFields (GfxDevice.hpp names +0x10 and +0x14 surface10 and surface14 for
- * other functions, which is not what this function stores there).
+ * Names: the device fields are those of GfxDeviceFields.
  */
 #include "engine/gfxengine/landscape/VertexBuffer.hpp"
 #include "engine/gfxengine/landscape/VertexTemplates.hpp"
@@ -66,8 +63,7 @@
 #include "engine/gfxengine/GfxSurfaceDescPair.hpp"
 #include "engine/gfxengine/GfxTable40ED8.hpp"
 #include "engine/gfxengine/LandscapeColourRamps.hpp"
-#include "engine/directx/IDirect3D7.hpp"
-#include "engine/directx/IDirect3DDevice7.hpp"
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine {
 
@@ -79,11 +75,8 @@ namespace {
 /* the helper calls of GfxEngine.dll (calling conventions in the header comment above) */
 
 /* the COM methods that the headers do not declare (stdcall, the object first) */
-typedef uint32_t(CC_STDCALL *QueryInterfaceFn)(void *self, const void *riid, void **ppv);          /* slot 0 */
 typedef uint32_t(CC_STDCALL *DDCreateSurfaceFn)(void *self, void *desc, void **surface, void *outer); /* slot 6 (0x18) */
 typedef uint32_t(CC_STDCALL *DDAvailVidMemFn)(void *self, void *caps, uint32_t *total, uint32_t *freeMem); /* slot 23 (0x5C) */
-typedef uint32_t(CC_STDCALL *D3DSetTextureStageStateFn)(void *self, uint32_t stage, uint32_t state, uint32_t value); /* slot 37 (0x94) */
-
 inline void **VT(void *obj) { return *(void ***)obj; }
 
 /* the render configuration bytes of the original: fullscreen (0x18C38FC9), isNT4 (0x18C38FCB), the flags (0x18C38FCC) */
@@ -91,7 +84,6 @@ inline uint32_t FullscreenByte() { return RenderConfig().fullscreen ? 1u : 0u; }
 inline bool IsNT4() { return RenderConfig().isNT4; }
 /* the create target: the DirectDraw object for NT4, else the render target at +0x34 */
 inline void *Target(GfxDevice *d) { return IsNT4() ? (void *)d->dd : (void *)d->surface34; }
-inline engine::directx::IDirect3DDevice7 *Device7(void *p) { return static_cast<engine::directx::IDirect3DDevice7 *>(p); }
 /* the 32-bit value of a COM result */
 inline uint32_t Hr(long value) { return static_cast<uint32_t>(value); }
 
@@ -109,14 +101,6 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
 
     LandscapeColourRamps::Instance()->Fill();
 
-    /* the IDirect3D7 object: QueryInterface on the render target (surface34), kept at +0x10 */
-    uint32_t hr = ((QueryInterfaceFn)VT(device->renderTarget)[0])(device->renderTarget, const_cast<uint8_t *>(constants::kIidDirect3D7),
-                                                                  &device->d3d);
-    if (hr != 0) {
-        ReportError(hr, "QueryD3DInterface"); /* "QueryD3DInterface" */
-        return false;
-    }
-
     /* the cache size (edi): 0x80 when the flag at +0x719 is clear and the landscape HW bit is set, else 0x100 */
     landscape::VertexBuffer::Allocate(reinterpret_cast<uint32_t *>(GfxDevice::Current()), 0x100);
     uint32_t cacheSize = 0x100u;
@@ -128,10 +112,9 @@ bool GfxHardwareInit::Run(GfxDevice *gfxDevice)
         return false;
     if (GfxHardwareState::ObjectHardware() && !CreateObjectTextures(gfxDevice))
         return false;
-    if (!CreateRenderDevices(device) || !SetViewports(device) || !SetLandscapeStates(device))
-        return false;
-    if (GfxHardwareState::ObjectHardware() && !SetObjectStates(device))
-        return false;
+    CreateRenderers(device);
+    if (GfxHardwareState::ObjectHardware())
+        SetObjectStates(device);
     SetupDrawTables(gfxDevice);
 
     if (GfxHardwareState::ObjectHardware()) {
@@ -205,157 +188,30 @@ bool GfxHardwareInit::CreateObjectTextures(GfxDevice *device)
     return true;
 }
 
-bool GfxHardwareInit::CreateRenderDevices(GfxDeviceFields *device)
+/* the landscape renderer draws into the landscape surface, the object renderer into the final render surface; both
+ * use the whole render size */
+void GfxHardwareInit::CreateRenderers(GfxDeviceFields *device)
 {
-    /* the landscape render device: CreateDevice(IID_IDirect3DHALDevice, the landscape surface's wrapped surface,
-     * &device at +0x14); the device pointer is the 4th argument, pushed before the slot 0x44 call */
-    engine::directx::IDirect3D7 *d3d = static_cast<engine::directx::IDirect3D7 *>(device->d3d);
-    void *inner = GfxSurfaceCalls::Inner(device->landscapeSurface);
-    uint32_t hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->landscapeDevice));
-    if (hr != 0) {
-        ReportError(hr, "CreateLandscapeRenderDevice"); /* "CreateLandscapeRenderDevice" */
-        return false;
-    }
+    device->landscapeRenderer = new opengl::TriangleRenderer(GfxSurfaceCalls::Inner(device->landscapeSurface));
+    device->objectRenderer = new opengl::TriangleRenderer(GfxSurfaceCalls::Inner(device->finalRenderSurface));
 
-    /* the object render device at +0x18 (from the final render surface) */
-    inner = GfxSurfaceCalls::Inner(device->finalRenderSurface);
-    hr = Hr(d3d->CreateDevice(const_cast<uint8_t *>(constants::kIidHardwareDevice), inner, &device->objectDevice));
-    if (hr != 0) {
-        ReportError(hr, "CreateObjectRenderDevice"); /* "CreateObjectRenderDevice" */
-        return false;
-    }
-    return true;
+    device->viewport = {0, 0, static_cast<int32_t>(RenderConfig().width), static_cast<int32_t>(RenderConfig().height)};
+    const GfxViewport &viewport = device->viewport;
+    device->landscapeRenderer->SetViewport(viewport.x, viewport.y, viewport.width, viewport.height);
+    device->objectRenderer->SetViewport(viewport.x, viewport.y, viewport.width, viewport.height);
+
+    /* the landscape: the first texture, specular colour added, point filter, no blending */
+    device->landscapeRenderer->SetTexture(GfxSurfaceCalls::Inner(device->landscapeTextures[0]));
+    device->landscapeRenderer->SetSpecular(true);
 }
 
-bool GfxHardwareInit::SetViewports(GfxDeviceFields *device)
+/* the objects: alpha blending, the filter of the configuration, no specular colour */
+void GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
 {
-    uint32_t hr;
-    /* the viewport at +0x1C: (0, 0, width, height, 0.0, 1.0), set on both devices */
-    engine::directx::D3DViewport7 &viewport = device->viewport;
-    viewport.x = 0;
-    viewport.y = 0;
-    viewport.width = static_cast<uint32_t>(RenderConfig().width);
-    viewport.height = static_cast<uint32_t>(RenderConfig().height);
-    viewport.minZ = 0.0f;
-    viewport.maxZ = 1.0f;
-
-    engine::directx::IDirect3DDevice7 *landDev = Device7(device->landscapeDevice);
-    hr = Hr(landDev->SetViewport(&viewport));
-    if (hr != 0) {
-        ReportError(hr, "SetLandscapeViewport"); /* "SetLandscapeViewport" */
-        return false;
-    }
-    engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
-    hr = Hr(objDev->SetViewport(&viewport));
-    if (hr != 0) {
-        ReportError(hr, "SetObjectViewport"); /* "SetObjectViewport" */
-        return false;
-    }
-    return true;
-}
-
-bool GfxHardwareInit::SetLandscapeStates(GfxDeviceFields *device)
-{
-    uint32_t hr;
-    engine::directx::IDirect3DDevice7 *landDev = Device7(device->landscapeDevice);
-    /* the first landscape texture (+0x48) as the texture of stage 0 */
-    void *texture = GfxSurfaceCalls::Inner(device->landscapeTextures[0]);
-    hr = Hr(landDev->SetTexture(0, texture));
-    if (hr != 0) {
-        ReportError(hr, "SetDefaultLandscapeTexture"); /* "SetDefaultLandscapeTexture" */
-        return false;
-    }
-
-    hr = Hr(landDev->SetRenderState(0x16 /* D3DRENDERSTATE_CULLMODE */, 1));
-    if (hr != 0) {
-        ReportError(hr, "SetCulling"); /* "SetCulling" */
-        return false;
-    }
-    hr = Hr(landDev->SetRenderState(4 /* D3DRENDERSTATE_TEXTUREPERSPECTIVE */, 0));
-    if (hr != 0) {
-        ReportError(hr, "SetTextureCorrecture"); /* "SetTextureCorrecture" */
-        return false;
-    }
-    hr = Hr(landDev->SetRenderState(7 /* D3DRENDERSTATE_ZENABLE */, 0));
-    if (hr != 0) {
-        ReportError(hr, "DisableZBuffer"); /* "DisableZBuffer" */
-        return false;
-    }
-    hr = Hr(landDev->SetRenderState(0x8E, 0));
-    if (hr != 0) {
-        ReportError(hr, "DisableCameraView"); /* "DisableCameraView" */
-        return false;
-    }
-    /* SetTextureStageState(stage 0, D3DTSS_ADDRESS = 12, D3DTADDRESS_WRAP = 1) */
-    hr = Hr(((D3DSetTextureStageStateFn)VT(landDev)[0x94 / 4])(landDev, 0, 0xC, 1));
-    if (hr != 0) {
-        ReportError(hr, "SetTextureAdressMode"); /* "SetTextureAdressMode" */
-        return false;
-    }
-    hr = Hr(landDev->SetRenderState(9 /* D3DRENDERSTATE_SHADEMODE */, 2 /* D3DSHADE_GOURAUD */));
-    if (hr != 0) {
-        ReportError(hr, "SetLandscapeShading"); /* "SetLandscapeShading" */
-        return false;
-    }
-    hr = Hr(landDev->SetRenderState(0x1D /* D3DRENDERSTATE_LIGHTING */, 1));
-    if (hr != 0) {
-        ReportError(hr, "SetLandscapeLighting"); /* "SetLandscapeLighting" */
-        return false;
-    }
-    return true;
-}
-
-bool GfxHardwareInit::SetObjectStates(GfxDeviceFields *device)
-{
-    uint32_t hr;
-    engine::directx::IDirect3DDevice7 *objDev = Device7(device->objectDevice);
-    /* the object side (the object textures and render states) */
     S4R_GfxRecordTable_Clear();
-
-    void *objectTexture = GfxSurfaceCalls::Inner(device->objectTextures[0]);
-    hr = Hr(objDev->SetTexture(0, objectTexture));
-    if (hr != 0) {
-        ReportError(hr, "SetDefaultObjectTexture"); /* "SetDefaultObjectTexture" */
-        return false;
-    }
-    hr = Hr(objDev->SetRenderState(9, 1 /* D3DSHADE_FLAT */));
-    if (hr != 0) {
-        ReportError(hr, "SetObjectShading"); /* "SetObjectShading" */
-        return false;
-    }
-    hr = Hr(objDev->SetRenderState(0x1D, 0));
-    if (hr != 0) {
-        ReportError(hr, "SetObjectLighting"); /* "SetObjectLighting" */
-        return false;
-    }
-    hr = Hr(objDev->SetRenderState(0x1B /* D3DRENDERSTATE_ALPHABLENDENABLE */, 1));
-    if (hr != 0) {
-        ReportError(hr, "EnableAlphaBlending"); /* "EnableAlphaBlending" */
-        return false;
-    }
-    hr = Hr(objDev->SetRenderState(0x13 /* D3DRENDERSTATE_SRCBLEND */, 5 /* D3DBLEND_SRCALPHA */));
-    if (hr != 0) {
-        ReportError(hr, "SetSourceBlend"); /* "SetSourceBlend" */
-        return false;
-    }
-    hr = Hr(objDev->SetRenderState(0x14 /* D3DRENDERSTATE_DESTBLEND */, 6 /* D3DBLEND_INVSRCALPHA */));
-    if (hr != 0) {
-        ReportError(hr, "SetDestBlend"); /* "SetDestBlend" */
-        return false;
-    }
-    /* the filter: 2 (linear) when the flag bit 8 of the render flags is set, else 1 (point); MAG then MIN */
-    uint32_t filter = RenderConfig().Has(engine::GfxConfigFlags::Filtering) ? 2u : 1u;
-    hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x10 /* D3DTSS_MAGFILTER */, filter));
-    if (hr != 0) {
-        ReportError(hr, "SetObjectFiltering"); /* "SetObjectFiltering" */
-        return false;
-    }
-    hr = Hr(((D3DSetTextureStageStateFn)VT(objDev)[0x94 / 4])(objDev, 0, 0x11 /* D3DTSS_MINFILTER */, filter));
-    if (hr != 0) {
-        ReportError(hr, "SetObjectFiltering"); /* "SetObjectFiltering" */
-        return false;
-    }
-    return true;
+    device->objectRenderer->SetTexture(GfxSurfaceCalls::Inner(device->objectTextures[0]));
+    device->objectRenderer->SetAlphaBlend(true);
+    device->objectRenderer->SetLinearFilter(RenderConfig().Has(engine::GfxConfigFlags::Filtering));
 }
 
 /* the table calls (0x18C22D10) and the seven object draw routines, by hardware or software object drawing */
@@ -396,13 +252,13 @@ void GfxHardwareInit::SetupDrawTables(GfxDevice *device)
 bool GfxHardwareInit::CreatePictureManagers(GfxDeviceFields *device)
 {
     /* the two object managers (0x9A4 bytes each) at +0x6FC: the ctor takes the wrapped surfaces of +0xF8 and +0x100
-     * and the object device; the pointer is stored before the NULL check (as the original does) */
+     * and the object renderer; the pointer is stored before the NULL check (as the original does) */
     for (uint32_t i = 0; i < 2; i++) {
         void *manager = GfxRuntime::New(0x9A4);
         if (manager != NULL) {
             void *second = GfxSurfaceCalls::Inner(device->objectTexturesSystem[i]);
             void *first = GfxSurfaceCalls::Inner(device->objectTextures[i]);
-            static_cast<GfxCacheManager *>(manager)->Construct(first, second, device->objectDevice);
+            static_cast<GfxCacheManager *>(manager)->Construct(first, second, device->objectRenderer);
         }
         device->pictureManagers[i] = manager;
         if (manager == NULL) {
@@ -476,7 +332,7 @@ bool GfxHardwareInit::CreateCacheSurfaces(GfxDeviceFields *device)
 
                 void *cacheManager = GfxRuntime::New(sizeof(GfxCacheManager));
                 if (cacheManager != NULL)
-                    static_cast<GfxCacheManager *>(cacheManager)->Construct(device->cacheSurfaces[count], NULL, device->objectDevice);
+                    static_cast<GfxCacheManager *>(cacheManager)->Construct(device->cacheSurfaces[count], NULL, device->objectRenderer);
                 device->cacheManagers[count] = cacheManager;
                 count = device->cacheCount;
                 if (device->cacheManagers[count] == NULL) {

@@ -8,7 +8,7 @@ With hardware landscape rendering (`LandscapeHardware = 1` in `Config\GameSettin
 Findings so far:
 - With `LandscapeHardware = 0` (software landscape) the water is drawn correctly. Use this as a workaround.
 - GfxEngine.dll logs "Available vid mem for cache is -21544584": the free texture memory (about 4 GB on current drivers) minus 0x118C30 is tested as a signed number at 0x18C0E6B4, so the texture cache for the hardware landscape is not created. Making this test unsigned did not remove the pink, so it is not the (only) cause.
-- Probably the animated water texture pages are not uploaded correctly through the D3D7 emulation; not checked further.
+- Probably the animated water texture pages are not uploaded correctly to the hardware renderer; not checked further.
 
 ## Slow menu after a mission (not fixed, not checked against the original)
 After a mission has been left through Extras, Beenden and the end statistic, each frame of the main menu takes about 320 ms (19 frames, average 323 ms; at launch 3.3 ms per frame, 194 frames). The menu frames are drawn by the same GfxEngine call (`RenderFrame`) that draws the mission map, which takes about 410 ms per frame during a mission.

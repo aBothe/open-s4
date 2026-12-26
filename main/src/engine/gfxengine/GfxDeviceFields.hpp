@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include "engine/gfxengine/GfxDevice.hpp"
-#include "engine/directx/D3DViewport7.hpp"
+#include "engine/gfxengine/GfxViewport.hpp"
 
 namespace engine::gfxengine {
 
@@ -22,10 +22,11 @@ struct GfxDeviceFields {
     void *dd;                         /* +0x004 */
     void *primaryClipper;             /* +0x008 */
     void *clipper2;                   /* +0x00C */
-    void *d3d;                        /* +0x010 IDirect3D7 */
-    void *landscapeDevice;            /* +0x014 IDirect3DDevice7 */
-    void *objectDevice;               /* +0x018 IDirect3DDevice7 */
-    engine::directx::D3DViewport7 viewport; /* +0x01C */
+    uint32_t unused10;                /* +0x010 the original's IDirect3D7 */
+    opengl::TriangleRenderer *landscapeRenderer; /* +0x014 */
+    opengl::TriangleRenderer *objectRenderer;    /* +0x018 */
+    GfxViewport viewport;             /* +0x01C */
+    uint8_t reserved2C[8];            /* +0x02C the original's depth range */
     void *renderTarget;               /* +0x034 */
     GfxSurface *landscapeSurface;     /* +0x038 */
     GfxSurface *finalRenderSurface;   /* +0x03C */

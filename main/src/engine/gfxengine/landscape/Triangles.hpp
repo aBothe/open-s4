@@ -1,25 +1,25 @@
 /*
- * Triangles.hpp - the landscape draw's call of IDirect3DDevice7::DrawPrimitive (vtable slot 0x64).
+ * Triangles.hpp - the landscape draw's triangle call (0x1C4 vertices of 32 bytes, as a list).
  *
- * Every landscape site (EmitFirstTriangle, EmitSecondTriangle, TextureBatch) takes
- * the device from [GfxDevice + 0x14] and calls DrawPrimitive with TRIANGLELIST (4), FVF 0x1C4 (32-byte vertices), the
- * vertex pointer, the vertex count and flags 0. The original pushes the six arguments and does not pop them (stdcall).
- * The count is (end - start) >> 5 at the call site, so it is the number of vertices, not triangles.
+ * Every landscape site (EmitFirstTriangle, EmitSecondTriangle, TextureBatch) takes the renderer from [GfxDevice + 0x14]
+ * and passes the vertex pointer and the vertex count. The count is (end - start) >> 5 at the call site, so it is the
+ * number of vertices, not triangles.
  */
 #ifndef S4R_ENGINE_GFXENGINE_LANDSCAPE_TRIANGLES_HPP
 #define S4R_ENGINE_GFXENGINE_LANDSCAPE_TRIANGLES_HPP
 
 #include <stdint.h>
 
-#include "engine/directx/IDirect3DDevice7.hpp"
+#include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
 namespace engine::gfxengine::landscape {
 
-/* device, vertices and count are 32-bit addresses and counts of the original; the result is the HRESULT */
-inline uint32_t DrawTriangles(uint32_t device, uint32_t vertices, uint32_t count)
+/* renderer and vertices are 32-bit addresses of the original; 0 on success, else an error code for ReportError */
+inline uint32_t DrawTriangles(uint32_t renderer, uint32_t vertices, uint32_t count)
 {
-    return (uint32_t)reinterpret_cast<engine::directx::IDirect3DDevice7 *>(static_cast<uintptr_t>(device))
-        ->DrawPrimitive(4u, 0x1c4u, reinterpret_cast<const void *>(static_cast<uintptr_t>(vertices)), count, 0u);
+    constexpr uint32_t kFailed = 0x80004005u; /* E_FAIL */
+    auto *target = reinterpret_cast<opengl::TriangleRenderer *>(static_cast<uintptr_t>(renderer));
+    return target->Draw(reinterpret_cast<const GfxCacheVertex *>(static_cast<uintptr_t>(vertices)), count) ? 0 : kFailed;
 }
 
 } // namespace engine::gfxengine::landscape

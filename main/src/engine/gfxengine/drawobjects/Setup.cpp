@@ -21,16 +21,14 @@ namespace engine::gfxengine::drawobjects {
 
 namespace {
 
-/* the device fields that have no name yet: the object at +0x18 and the counter at +0x704 */
-constexpr uint32_t kDeviceObjectOffset = 0x18;
+/* the device field that has no name yet: the counter at +0x704 */
 constexpr uint32_t kDeviceCounterOffset = 0x704;
-/* vtable offsets: the object's draw (slot 5), the surface lock (slot 7) */
-constexpr uint32_t kVtableOffsetDraw = 0x14;
+/* vtable offset of the surface lock (slot 7) */
 constexpr uint32_t kVtableOffsetLock = 0x1C;
 /* the message ids of the original (IAT 0x18C31000 texts and the error texts) */
 constexpr const char *kTextNoCells = "GFX ENGINE: Can't render objects without having a world!";
 constexpr const char *kTextCounter = "GFX ENGINE: WARNING: ObjectScene Lockcounter is %d instead of 0";
-constexpr const char *kTextDrawFailed = "BeginObjectScene";
+constexpr const char *kTextDrawFailed = "BeginObjectScene";   /* the lock counter is not 0 */
 constexpr const char *kTextLockFailed = "LockObjectRenderSurfaceSW";
 
 
@@ -57,19 +55,6 @@ uint32_t SurfaceLock(void *surface, uint32_t *height, uint32_t *width)
     return reinterpret_cast<ThiscallLock>(VTableEntry(surface, kVtableOffsetLock))(surface, height, width, 1u);
 }
 
-/* push obj; mov ecx,[obj]; call [ecx+offset]: the object is pushed as an argument and the callee pops it (ret 4) */
-uint32_t CallPushedObject(void *object, uint32_t offset)
-{
-    uint32_t result;
-    __asm__ __volatile__("pushl %1\n\t"
-                         "movl (%1), %%ecx\n\t"
-                         "call *%c2(%%ecx)"
-                         : "=a"(result)
-                         : "r"(object), "i"(offset)
-                         : "ecx", "edx", "memory", "cc");
-    return result;
-}
-
 /* fild value; fmul scale; fimul factor; fistp qword: the rounded product in the original's order (no C++ float math) */
 int64_t RoundedProduct(const int32_t &value, const float &scale, const int32_t &factor)
 {
@@ -85,11 +70,6 @@ int64_t RoundedProduct(const int32_t &value, const float &scale, const int32_t &
 int32_t *CounterOf(GfxDevice *device)
 {
     return reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(device) + kDeviceCounterOffset);
-}
-
-void *ObjectAt(const GfxDevice *device, uint32_t offset)
-{
-    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(device) + offset);
 }
 
 } /* namespace */
@@ -153,7 +133,7 @@ Status Pieces::Setup(Frame &f)
     f.originX = static_cast<int32_t>(RoundedProduct(f.viewWidth, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x24))));
     f.originY = static_cast<int32_t>(RoundedProduct(f.viewHeight, constants::kOriginScale, GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28))));
 
-    /* the device: either its own draw (counted at +0x704) or the surface lock with the surface globals */
+    /* the device: either hardware drawing (counted at +0x704) or the surface lock with the surface globals */
     GfxDevice *const device = GfxDevice::Current();
     if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
         int32_t *const counter = CounterOf(device);
@@ -162,12 +142,7 @@ Status Pieces::Setup(Frame &f)
             GfxRuntime::ReportError(0xFFFFFFFFu, kTextDrawFailed);
             return Status::Failed;
         }
-        const uint32_t hr = CallPushedObject(ObjectAt(device, kDeviceObjectOffset), kVtableOffsetDraw);
-        ++*counter;
-        if (hr != 0) {
-            GfxRuntime::ReportError(hr, kTextDrawFailed);
-            return Status::Failed;
-        }
+        ++*counter; /* the original calls BeginScene of the Direct3D device here */
     } else {
         const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
         if (hr != 0) {

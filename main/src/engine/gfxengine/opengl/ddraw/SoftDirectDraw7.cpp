@@ -4,7 +4,6 @@
 #include <string.h>
 #include "engine/gfxengine/GfxConstants.hpp"
 #include "engine/gfxengine/opengl/DirectDrawBackend.hpp"
-#include "engine/gfxengine/opengl/hardware/SoftDirect3D7.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftClipper.hpp"
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
@@ -21,10 +20,6 @@ SoftDirectDraw7::SoftDirectDraw7() { SoftDisplay::Instance().AddDirectDraw(); }
 
 HRESULT WINAPI SoftDirectDraw7::QueryInterface(REFIID iid, LPVOID *out)
 {
-    if (memcmp(&iid, constants::kIidDirect3D7, sizeof constants::kIidDirect3D7) == 0) {
-        *out = static_cast<IDirect3D7 *>(new SoftDirect3D7());
-        return DD_OK;
-    }
     if (memcmp(&iid, constants::kIidDirectDraw7, sizeof constants::kIidDirectDraw7) != 0) {
         *out = NULL;
         return E_NOINTERFACE;

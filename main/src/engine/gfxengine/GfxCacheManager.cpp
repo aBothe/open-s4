@@ -4,7 +4,7 @@
  * 0x18C04360 and 0x18C04310.
  *
  * COM calls go through the vtable of the surface (IDirectDrawSurface slots: 5 Blt, 25 Lock, 27 Restore, 32 Unlock);
- * the device call of CheckSurfaces is slot 0xAC of the render device (not identified).
+ * CheckSurfaces copies with BltFast (the original: IDirect3DDevice7::Load).
  */
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "s4.h"
@@ -61,22 +61,22 @@ inline uint32_t SurfaceRestore(void *surface)
     return ((uint32_t(CC_STDCALL *)(void *))(*(void ***)surface)[27])(surface);
 }
 
-/* the device call of CheckSurfaces (stdcall, slot 0xAC, not identified): (device, surface4, &800, surface0, &808, 0) */
-inline uint32_t DeviceCallAc(void *device, void *surface4, uint32_t *out800, void *surface0, uint32_t *out808)
+/* IDirectDrawSurface7::BltFast (stdcall, slot 7): copies `from` of `source` to (x, y) */
+inline uint32_t SurfaceBltFast(void *surface, const POINT &at, void *source, RECT &from)
 {
-    return ((uint32_t(CC_STDCALL *)(void *, void *, uint32_t *, void *, uint32_t *, uint32_t))(
-        (*(void ***)device)[0xAC / 4]))(device, surface4, out800, surface0, out808, 0);
+    return ((uint32_t(CC_STDCALL *)(void *, uint32_t, uint32_t, void *, RECT *, uint32_t))(*(void ***)surface)[7])(
+        surface, at.x, at.y, source, &from, 0);
 }
 
 } /* namespace */
 
-GfxCacheManager *GfxCacheManager::Construct(void *first, void *second, void *renderDevice)
+GfxCacheManager *GfxCacheManager::Construct(void *first, void *second, opengl::TriangleRenderer *objectRenderer)
 {
     surface4 = first;
-    device = renderDevice;
+    renderer = objectRenderer;
     surface0 = second;
-    savedExtentY = 0x1FF;
-    savedExtentX = 0x1FF;
+    uploadRect.bottom = 0x1FF;
+    uploadRect.right = 0x1FF;
     shelfY = 0;
     shelfX = 0;
     extentY = 0;
@@ -86,10 +86,9 @@ GfxCacheManager *GfxCacheManager::Construct(void *first, void *second, void *ren
     surface0Locked = 0;
     lockedSurface = 0;
     lockedPitch = 0;
-    unknown80C = 0;
-    handle808 = 0;
-    handle800 = 0;
-    unknown804 = 0;
+    uploadRect.left = 0;
+    uploadRect.top = 0;
+    uploadPoint = {0, 0};
 
     for (GfxCacheVertex &vertex : s_vertices) {
         vertex.diffuse = 0x00FFFFFF;
@@ -221,7 +220,7 @@ uint32_t GfxCacheManager::ClearEntries()
 
 /*
  * 0x18C03D60, ret 4. Without entries it clears *outHr and returns outHr with its low byte cleared. Otherwise it
- * unlocks surface0 when locked (storing the result in *outHr), keeps the extents, and asks the device (slot 0xAC).
+ * unlocks surface0 when locked (storing the result in *outHr), and copies the used part of surface0 to surface4.
  * DDERR_SURFACELOST (0x887601C2) restores surface4 and clears the entries and returns 0. Any other result returns
  * that result with its low byte set to 1.
  */
@@ -234,9 +233,9 @@ uint32_t GfxCacheManager::CheckSurfaces(uint32_t *outHr)
     if (surface0Locked != 0)
         *outHr = UnlockSurface0();
 
-    savedExtentY = extentY;
-    savedExtentX = extentX;
-    uint32_t hr = DeviceCallAc(device, surface4, &handle800, surface0, &handle808);
+    uploadRect.bottom = static_cast<LONG>(extentY);
+    uploadRect.right = static_cast<LONG>(extentX);
+    uint32_t hr = SurfaceBltFast(surface4, uploadPoint, surface0, uploadRect);
     *outHr = hr;
     if (hr != kDdErrSurfaceLost)
         return (hr & 0xFFFFFF00u) | 1u;
@@ -363,9 +362,9 @@ uint32_t GfxCacheManager::UpdateTextureScale()
 }
 
 GfxCacheManager *CC_THISCALL S4R_GfxCacheManager_Construct(GfxCacheManager *self, void *first, void *second,
-                                                           void *renderDevice)
+                                                           opengl::TriangleRenderer *renderer)
 {
-    return self->Construct(first, second, renderDevice);
+    return self->Construct(first, second, renderer);
 }
 
 uint32_t CC_THISCALL S4R_GfxCacheManager_CloseSurface0(GfxCacheManager *self) { return self->CloseSurface0(); }

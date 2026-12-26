@@ -15,7 +15,12 @@
 #include "engine/gfxengine/GfxCacheVertex.hpp"
 #include "engine/gfxengine/GfxConstants.hpp"
 #include <stddef.h>
+#include <windows.h>
 #include "msvc6.h"
+
+namespace engine::gfxengine::opengl {
+class TriangleRenderer;
+}
 
 namespace engine::gfxengine {
 
@@ -52,7 +57,7 @@ struct GfxCacheManager {
 
     void *surface0;            /* +0x000 the second constructor argument (unlocked by 0x18C042D0) */
     void *surface4;            /* +0x004 the first constructor argument (unlocked by 0x18C04330) */
-    void *device;              /* +0x008 the object render device */
+    opengl::TriangleRenderer *renderer; /* +0x008 the object renderer */
     uint32_t shelfX;           /* +0x00C x of the next entry on the current shelf (AddEntry) */
     uint32_t shelfY;           /* +0x010 y of the current shelf (AddEntry) */
     uint32_t extentX;          /* +0x014 right edge of the used area (AddEntry) */
@@ -62,12 +67,9 @@ struct GfxCacheManager {
     uint32_t keys[kEntryCount];   /* +0x61C the key of each entry */
     uint8_t flags[kEntryCount];   /* +0x79C the flag byte of each entry */
     uint32_t keyCount;         /* +0x7FC the count of the entries; FindKey searches the keys at kKeyTableOffset */
-    uint32_t handle800;        /* +0x800 output of the device call of CheckSurfaces */
-    uint32_t unknown804;
-    uint32_t handle808;        /* +0x808 output of the device call of CheckSurfaces */
-    uint32_t unknown80C;
-    uint32_t savedExtentX;     /* +0x810 copy of extentX made by CheckSurfaces; 0x1FF after construction */
-    uint32_t savedExtentY;     /* +0x814 copy of extentY made by CheckSurfaces; 0x1FF after construction */
+    POINT uploadPoint;         /* +0x800 where CheckSurfaces copies to in surface4: (0, 0) */
+    RECT uploadRect;           /* +0x808 the part of surface0 it copies: from (0, 0) to the extents; 0x1FF after
+                                * construction */
     uint8_t surface0Locked;    /* +0x818 */
     uint8_t surface4Locked;    /* +0x819 */
     uint8_t unknown81A[2];
@@ -75,7 +77,7 @@ struct GfxCacheManager {
     uint32_t lockedPitch;      /* +0x820 the pitch of the locked surface (LockSurface0/4) */
 
     /* 0x18C034D0: returns this */
-    GfxCacheManager *Construct(void *first, void *second, void *renderDevice);
+    GfxCacheManager *Construct(void *first, void *second, opengl::TriangleRenderer *objectRenderer);
 
     /* 0x18C035A0 (guess name): while surface0 is locked it returns the lock byte; otherwise it unlocks it (UnlockSurface0) */
     uint32_t CloseSurface0();
@@ -89,9 +91,9 @@ struct GfxCacheManager {
     uint32_t ClearEntries();
     /* 0x18C03DF0, ret 0x1C: draws record `index` as a quad of two triangles and, with a fraction, a strip below it; x and
      * y are the screen offset and top; `fraction` is an 8.8 part of the height (0xFF draws nothing); `inset` shrinks the
-     * record by one texel; returns the DrawPrimitive result (guess name) */
+     * record by one texel; returns 0, or an error code of the draw (guess name) */
     uint32_t AddRecord(int32_t index, float x, float y, uint32_t color, uint8_t flagD, uint32_t fraction, uint8_t inset);
-    /* 0x18C03D60, ret 4: device query of the surfaces; when surface4 is lost it restores it (guess name) */
+    /* 0x18C03D60, ret 4: copies the used part of surface0 to surface4; when surface4 is lost it restores it (guess name) */
     uint32_t CheckSurfaces(uint32_t *outHr);
     /* 0x18C041D0, ret 8: locks surface0 (DDLOCK 0x21) and returns its pitch and bits */
     uint32_t LockSurface0(uint32_t *pitch, uint32_t *surface);
@@ -114,15 +116,15 @@ static_assert(offsetof(GfxCacheManager, pairs) == 0x31C, "pairs");
 static_assert(offsetof(GfxCacheManager, keys) == 0x61C, "keys");
 static_assert(offsetof(GfxCacheManager, flags) == 0x79C, "flags");
 static_assert(offsetof(GfxCacheManager, keyCount) == 0x7FC, "keyCount");
-static_assert(offsetof(GfxCacheManager, handle808) == 0x808, "handle808");
-static_assert(offsetof(GfxCacheManager, savedExtentX) == 0x810, "savedExtentX");
+static_assert(offsetof(GfxCacheManager, uploadPoint) == 0x800, "uploadPoint");
+static_assert(offsetof(GfxCacheManager, uploadRect) == 0x808, "uploadRect");
 static_assert(offsetof(GfxCacheManager, surface0Locked) == 0x818, "surface0Locked");
 static_assert(offsetof(GfxCacheManager, lockedSurface) == 0x81C, "lockedSurface");
 static_assert(sizeof(GfxCacheManager) == 0x824, "GfxCacheManager size (operator new(0x824))");
 
 /* hook entries (thiscall unless noted; the ret N of each original is its parameter count) */
 GfxCacheManager *CC_THISCALL S4R_GfxCacheManager_Construct(GfxCacheManager *self, void *first, void *second,
-                                                           void *renderDevice);
+                                                           opengl::TriangleRenderer *renderer);
 uint32_t CC_THISCALL S4R_GfxCacheManager_CloseSurface0(GfxCacheManager *self);
 uint32_t CC_THISCALL S4R_GfxCacheManager_BltStrips(GfxCacheManager *self, int32_t index, int32_t topHeight,
                                                    int32_t bottomHeight, int32_t leftWidth, int32_t rightWidth,

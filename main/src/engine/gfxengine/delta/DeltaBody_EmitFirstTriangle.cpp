@@ -345,27 +345,18 @@ batchFlushed:
         goto bindTexturePage;                                    /* test dl,1; jle 0x18c26616 */
 
 setDeviceTexture:
-    /* 0x18C2670C..0x18C26730: the texture wrapper of the slot (device+0x48) is bound: slot 0x44 gives the handle, slot 0x8C
-     * of the device sets it (SetTexture(device, 0, handle)) */
+    /* 0x18C2670C..0x18C26730: the texture wrapper of the slot (device+0x48) is bound: slot 0x44 gives the surface, which the
+     * renderer takes as its texture (the original: SetTexture of the device) */
     ecx = (int32_t)Rd32((uint32_t)edi + (uint32_t)eax * 4u + 0x48u);  /* mov ecx,[edi+eax*4+0x48] */
-    edx = (int32_t)Rd32((uint32_t)edi + 0x14u);            /* mov edx,[edi+0x14] */
-    eax = (int32_t)Rd32((uint32_t)ecx);                    /* mov eax,[ecx]: the wrapper's vtable */
-    esi = (int32_t)Rd32((uint32_t)edx);                    /* mov esi,[edx]: the device's vtable */
     {
-        /* call [eax+0x44]: thiscall, ecx = the wrapper, no arguments; eax = the result */
+        /* call [wrapper vtable+0x44]: thiscall, ecx = the wrapper, no arguments; the wrapped surface */
         const uint32_t wrapper = (uint32_t)ecx;
+        typedef void *(CC_THISCALL *WrapperGetFn)(void *self);
         const uint32_t slot44 = Rd32(Rd32(wrapper) + 0x44u);
-        typedef uint32_t(CC_THISCALL *WrapperGetFn)(void *self);
-        eax = (int32_t)reinterpret_cast<WrapperGetFn>(static_cast<uintptr_t>(slot44))(
+        void *surface = reinterpret_cast<WrapperGetFn>(static_cast<uintptr_t>(slot44))(
             reinterpret_cast<void *>(static_cast<uintptr_t>(wrapper)));
-    }
-    ecx = (int32_t)Rd32((uint32_t)edi + 0x14u);            /* mov ecx,[edi+0x14] */
-    {
-        /* push eax; push 0; push ecx; call [esi+0x8c]: stdcall, SetTexture(device, 0, handle) */
-        typedef void(CC_STDCALL *SetTextureFn)(void *device, uint32_t stage, uint32_t texture);
-        const uint32_t slot8c = Rd32((uint32_t)esi + 0x8Cu);
-        reinterpret_cast<SetTextureFn>(static_cast<uintptr_t>(slot8c))(
-            reinterpret_cast<void *>(static_cast<uintptr_t>((uint32_t)ecx)), 0u, (uint32_t)eax);
+        reinterpret_cast<opengl::TriangleRenderer *>(static_cast<uintptr_t>(Rd32((uint32_t)edi + 0x14u)))
+            ->SetTexture(surface);
     }
     esi = (int32_t)landscape::VertexEnd();         /* mov esi,[0x18ca11d8] */
     ecx = (int32_t)S[7];                                   /* mov ecx,[esp+0x1c] */
