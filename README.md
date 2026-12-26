@@ -87,7 +87,7 @@ This is work in progress. Single-player campaigns, saving and loading and random
 One known open problem: a sawmill has been seen to vanish after a while, leaving only its building site. Other open issues are listed in [docs/known-issues.md](docs/known-issues.md).
 
 ## For developers
-Building from source, the source layout and the technical documents: [docs/development.md](docs/development.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).
+Building from source, the source layout and the technical documents: [DEVELOPMENT.md](DEVELOPMENT.md). Bugs of the original game and how they are handled: [BUGS.md](BUGS.md).
 
 ## License
 GNU General Public License, version 3 ([LICENSE](LICENSE)).
