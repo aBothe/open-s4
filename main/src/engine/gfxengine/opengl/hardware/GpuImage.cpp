@@ -2,6 +2,7 @@
 #include "engine/gfxengine/opengl/hardware/GpuImage.hpp"
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/PixelTransfer.hpp"
 
 /* dllmain.cpp (declared in s4.h, which does not go with GL/gl.h) */
 void S4R_Log(const char *fmt, ...);
@@ -22,7 +23,7 @@ Layout LayoutOf(const SurfacePixels &pixels)
     if (pixels.alphaMask == 0x8000)
         return {GL_RGB5_A1, GlApi::kBgra, GlApi::kUnsignedShort1555Rev};
     if (pixels.greenMask == 0x3E0)
-        return {GL_RGB5, GlApi::kBgra, GlApi::kUnsignedShort1555Rev};
+        return {GlApi::kRgb8, GlApi::kBgra, GlApi::kUnsignedShort1555Rev};
     /* GL_RGB565 as an internal format needs OpenGL 4.1; 8 bits a channel hold every 565 value exactly */
     return {GlApi::kRgb8, GL_RGB, GlApi::kUnsignedShort565};
 }
@@ -66,18 +67,28 @@ unsigned GpuImage::Texture(const SurfacePixels &pixels)
     glBindTexture(GL_TEXTURE_2D, texture);
     if (fresh || cpuNewer) {
         const Layout layout = LayoutOf(pixels);
+        const void *data = pixels.bits;
+        GLenum format = layout.format, type = layout.type;
+        GLint rowPixels = static_cast<GLint>(pixels.pitch / 2);
+        /* a picture without alpha is widened here: see PixelTransfer */
+        if (pixels.alphaMask == 0 && pixels.bits != nullptr) {
+            data = PixelTransfer::Widen(reinterpret_cast<const uint16_t *>(pixels.bits), pixels.pitch / 2, pixels.width,
+                                        pixels.height, pixels.greenMask == 0x3E0);
+            format = GlApi::kBgra;
+            type = GlApi::kUnsignedInt8888Rev;
+            rowPixels = 0;
+        }
         glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-        glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(pixels.pitch / 2));
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, rowPixels);
         if (fresh) {
             glGetError(); /* drop what is left of earlier calls */
-            glTexImage2D(GL_TEXTURE_2D, 0, layout.internal, pixels.width, pixels.height, 0, layout.format,
-                         layout.type, pixels.bits);
+            glTexImage2D(GL_TEXTURE_2D, 0, layout.internal, pixels.width, pixels.height, 0, format, type, data);
             const GLenum error = glGetError();
             if (error != GL_NO_ERROR)
                 ReportOnce("texture rejected, error", error, layout.internal, pixels);
-        } else
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pixels.width, pixels.height, layout.format, layout.type,
-                            pixels.bits);
+        } else {
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, pixels.width, pixels.height, format, type, data);
+        }
         cpuNewer = false;
     }
     return texture;

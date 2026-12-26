@@ -14,6 +14,7 @@ namespace engine::gfxengine::opengl {
 struct GlApi {
     static constexpr GLenum kBgra = 0x80E1;
     static constexpr GLenum kUnsignedShort565 = 0x8363;
+    static constexpr GLenum kUnsignedInt8888Rev = 0x8367;
     static constexpr GLenum kUnsignedShort1555Rev = 0x8366;
     static constexpr GLenum kUnsignedShort4444Rev = 0x8365;
     static constexpr GLint kRgb8 = 0x8051;

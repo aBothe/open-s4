@@ -1,25 +1,27 @@
-/* GlPresenter.cpp - see GlPresenter.hpp. OpenGL 1.1 calls; the 16 bit pixel types are of OpenGL 1.2. */
+/* GlPresenter.cpp - see GlPresenter.hpp. OpenGL 1.1 calls; BGRA pixels are of OpenGL 1.2. */
 #include "engine/gfxengine/opengl/GlPresenter.hpp"
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/PixelTransfer.hpp"
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 
 namespace engine::gfxengine::opengl {
 
 void GlPresenter::Upload(SoftSurface &surface)
 {
-    const uint8_t *bits = surface.Bits();
+    const uint32_t *wide = PixelTransfer::Widen(reinterpret_cast<const uint16_t *>(surface.Bits()), surface.Pitch() / 2,
+                                                surface.Width(), surface.Height(), surface.Is555());
     glBindTexture(GL_TEXTURE_2D, texture);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(surface.Pitch() / 2));
-    const GLenum layout = surface.Is555() ? GlApi::kBgra : GL_RGB;
-    const GLenum type = surface.Is555() ? GlApi::kUnsignedShort1555Rev : GlApi::kUnsignedShort565;
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     if (surface.Width() != textureWidth || surface.Height() != textureHeight) {
         textureWidth = surface.Width();
         textureHeight = surface.Height();
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, textureWidth, textureHeight, 0, layout, type, bits);
+        glTexImage2D(GL_TEXTURE_2D, 0, GlApi::kRgb8, textureWidth, textureHeight, 0, GlApi::kBgra,
+                     GlApi::kUnsignedInt8888Rev, wide);
     } else {
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, textureWidth, textureHeight, layout, type, bits);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, textureWidth, textureHeight, GlApi::kBgra, GlApi::kUnsignedInt8888Rev,
+                        wide);
     }
 }
 
