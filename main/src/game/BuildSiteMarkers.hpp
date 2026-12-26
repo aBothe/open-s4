@@ -5,6 +5,7 @@
 #define S4R_GAME_BUILDSITEMARKERS_HPP
 
 #include <stdint.h>
+#include "game/map/CellRectangle.hpp"
 
 namespace game {
 
@@ -15,10 +16,10 @@ public:
     /* cells for the terrain between two of the screen points of ScreenCells */
     static constexpr int32_t kScreenMargin = 2;
 
-    /* The map cells on screen plus `margin` cells (columns left to right (end), rows top to bottom (last)), clamped to the
-       map. The original takes only the points at the top left and bottom right of the screen, which leaves out what the
-       terrain height brings into view elsewhere, above all at the top right (BUGS.md) */
-    static void ScreenCells(int32_t margin, int32_t &left, int32_t &top, int32_t &right, int32_t &bottom);
+    /* The map cells on screen plus `margin` cells, clamped to the map. The original takes only the points at the top
+       left and bottom right of the screen, which leaves out what the terrain height brings into view elsewhere, above
+       all at the top right (BUGS.md) */
+    static map::CellRectangle ScreenCells(int32_t margin);
 
     /* a building is picked: forget the marked cells and mark those around the view */
     void Start(uint32_t player, uint32_t pos);
@@ -29,14 +30,10 @@ public:
 private:
     static BuildSiteMarkers s_instance;
 
-    /* markers for the cells of columns x0..x1 (end) and rows y0..y1 (last) that have none yet */
-    static void Mark(uint32_t player, uint32_t pos, int32_t x0, int32_t y0, int32_t x1, int32_t y1);
+    /* markers for the cells of the rectangle that have none yet */
+    static void Mark(uint32_t player, uint32_t pos, const map::CellRectangle &cells);
 
-    /* the marked cells, as ScreenCells */
-    int32_t left_;
-    int32_t top_;
-    int32_t right_;
-    int32_t bottom_;
+    map::CellRectangle marked_; /* the cells marked so far */
 };
 
 } // namespace game

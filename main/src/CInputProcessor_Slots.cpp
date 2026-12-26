@@ -1942,7 +1942,11 @@ static void CommitWindowRow(const CInputProcessor &self)
 
 void CInputProcessor::SetScanWindow()
 {
-    BuildSiteMarkers::ScreenCells(BuildSiteMarkers::kScreenMargin, scanMinX, scanMinY, scanMaxX, scanMaxY);
+    const map::CellRectangle cells = BuildSiteMarkers::ScreenCells(BuildSiteMarkers::kScreenMargin);
+    scanMinX = cells.left;
+    scanMinY = cells.top;
+    scanMaxX = cells.right;
+    scanMaxY = cells.bottom - 1; /* the last row, the scan includes this row */
 }
 
 /* the icon map insert of the tile window (the map at 0x681CEC) */

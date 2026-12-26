@@ -23,7 +23,7 @@ constexpr int32_t kAheadMin = 8;
 
 BuildSiteMarkers BuildSiteMarkers::s_instance;
 
-void BuildSiteMarkers::ScreenCells(int32_t margin, int32_t &left, int32_t &top, int32_t &right, int32_t &bottom)
+map::CellRectangle BuildSiteMarkers::ScreenCells(int32_t margin)
 {
     constexpr int32_t kSteps = 8; /* points along the top and the bottom edge of the screen */
 
@@ -33,7 +33,7 @@ void BuildSiteMarkers::ScreenCells(int32_t margin, int32_t &left, int32_t &top, 
     const int32_t width = gfx->GetOutputWidth();
     const int32_t height = gfx->GetOutputHeight();
     bool first = true;
-    left = top = right = bottom = 0;
+    int32_t left = 0, top = 0, right = 0, bottom = 0;
     for (int32_t i = 0; i <= kSteps; ++i) {
         const int32_t screenX = 1 + (width - 3) * i / kSteps;
         for (int32_t edge = 0; edge < 2; ++edge) {
@@ -57,21 +57,23 @@ void BuildSiteMarkers::ScreenCells(int32_t margin, int32_t &left, int32_t &top, 
     top = clamp(top - margin);
     right = clamp(right + margin);
     bottom = clamp(bottom + margin);
+    /* as in the original, the column of the rightmost point is left out and the row of the lowest one is not */
+    return {left, top, right, bottom + 1};
 }
 
 /* The body of the original's passes (0x4AFB20): a cell of the player (bit in the flags at 0x832828) whose top node in
    the icon map is no marker gets the value of 0x427610, if that rates it. The original skips one more column after a
    block of another owner, which left gaps. */
-void BuildSiteMarkers::Mark(uint32_t player, uint32_t pos, int32_t x0, int32_t y0, int32_t x1, int32_t y1)
+void BuildSiteMarkers::Mark(uint32_t player, uint32_t pos, const map::CellRectangle &cells)
 {
     const BuildSpotIcon base = CInputProcessor::RecordKindIsSeven(pos) ? BuildSpotIcon::Single : BuildSpotIcon::FirstRating;
     /* the player bit: (1 << player) >> 1 with the shift count masked to 5 bits; only its low byte is compared */
     const uint8_t mask = static_cast<uint8_t>(static_cast<int32_t>(1u << (player & 31u)) >> 1);
     util::TSparseMapU8 &icons = *util::TSparseMapU8::IconLayer();
 
-    for (int32_t row = y0; row <= y1; ++row) {
+    for (int32_t row = cells.top; row < cells.bottom; ++row) {
         const int32_t rowBase = (row >> 4) << 6;
-        for (int32_t x = x0; x < x1; x++) {
+        for (int32_t x = cells.left; x < cells.right; x++) {
             if ((map::CTiling::BlockOwnerByte(2u * static_cast<uint32_t>(rowBase + (x >> 4))) & mask) == 0) {
                 x |= 15; /* to the end of the block of 16 cells */
                 continue;
@@ -93,29 +95,18 @@ void BuildSiteMarkers::Mark(uint32_t player, uint32_t pos, int32_t x0, int32_t y
 
 void BuildSiteMarkers::Start(uint32_t player, uint32_t pos)
 {
-    ScreenCells(kScreenMargin + kAhead, left_, top_, right_, bottom_);
-    Mark(player, pos, left_, top_, right_, bottom_);
+    marked_ = ScreenCells(kScreenMargin + kAhead);
+    Mark(player, pos, marked_);
 }
 
 void BuildSiteMarkers::Follow(uint32_t player, uint32_t pos)
 {
-    int32_t left, top, right, bottom;
-    ScreenCells(kScreenMargin + kAheadMin, left, top, right, bottom);
-    if (left >= left_ && top >= top_ && right <= right_ && bottom <= bottom_) {
+    if (marked_.Contains(ScreenCells(kScreenMargin + kAheadMin))) {
         return;
     }
-    ScreenCells(kScreenMargin + kAhead, left, top, right, bottom);
-    /* the parts of the new cells outside the marked ones: above, below, and left and right of the common rows */
-    const int32_t commonTop = top > top_ ? top : top_;
-    const int32_t commonBottom = bottom < bottom_ ? bottom : bottom_;
-    Mark(player, pos, left, top, right, bottom < top_ - 1 ? bottom : top_ - 1);
-    Mark(player, pos, left, top > bottom_ + 1 ? top : bottom_ + 1, right, bottom);
-    Mark(player, pos, left, commonTop, right < left_ ? right : left_, commonBottom);
-    Mark(player, pos, left > right_ ? left : right_, commonTop, right, commonBottom);
-    left_ = left;
-    top_ = top;
-    right_ = right;
-    bottom_ = bottom;
+    const map::CellRectangle wanted = ScreenCells(kScreenMargin + kAhead);
+    wanted.ForEachPartOutside(marked_, [player, pos](const map::CellRectangle &part) { Mark(player, pos, part); });
+    marked_ = wanted;
 }
 
 } // namespace game
