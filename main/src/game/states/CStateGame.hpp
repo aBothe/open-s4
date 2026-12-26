@@ -123,6 +123,7 @@ public:
     DWORD   &StartTime() { return *(DWORD *)((char *)this + 0xD4); } /* timeGetTime() taken by Begin; its use is not known (guess) */
     void    ZoomUp(int steps);              /* 0x4ca6c0: zoom value up (ret 4), sends event 0x25D */
     void    ZoomDown(int steps);            /* 0x4ca7c0: zoom value down (ret 4), sends event 0x25D */
+    void    ZoomAt(int steps, int x, int y); /* zoom (steps > 0: up) with the map point under screen (x, y) kept there */
     void    BorderScroll();                 /* 0x4ca9b0: scroll by the speed while the mouse is at a screen border */
     void    ResetViewRect();                /* 0x4ca9f0: the game's rectangle = the screen right of the 210 pixel panel */
     uint8_t TogglePause();                  /* 0x4c6530: no game ticks and no input; returns the new NoTicks */
@@ -148,6 +149,8 @@ public:
     uint8_t &MinimapDragging() { return *((uint8_t *)this + 0xAC); } /* the press was on the minimap; cleared by the release */
     /* 0x90/0x94 and 0x98/0x9C are reused: the centre scroll (both buttons) writes the left press point into 0x90/0x94
        and drag scrolling overwrites 0x98/0x9C with the cursor position, which OnRightUp restores. */
+    int     &MouseX() { return *(int *)((char *)this + 0x40); }       /* the cursor position of the last mouse move */
+    int     &MouseY() { return *(int *)((char *)this + 0x44); }
     int     &LeftPressX() { return *(int *)((char *)this + 0x90); }   /* the left press point (the centre press in centre scroll) */
     int     &LeftPressY() { return *(int *)((char *)this + 0x94); }
     int     &RightPressX() { return *(int *)((char *)this + 0x98); }  /* the right press point; the cursor position once drag scrolling starts */

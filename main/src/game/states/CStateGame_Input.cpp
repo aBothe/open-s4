@@ -379,8 +379,8 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         y = 0;
     if ((int16_t)x < 0)
         x = 0;
-    SG_INT(0x40) = x;
-    SG_INT(0x44) = y;
+    self->MouseX() = x;
+    self->MouseY() = y;
     if (self->MinimapDragging()) {
         /* dragging on the minimap */
         int pt[2] = {x, y}, map[2];
@@ -521,10 +521,8 @@ static void OnWheel(CStateGame *self, const CEvn_Event *ev)
         return;
     int16_t delta = (int16_t)(ev->wParam >> 16);
     /* bug of the original kept: the shift flag (4) is tested, but both branches do the same */
-    if (delta > 0)
-        self->ZoomUp(delta / 120 * 5);
-    else
-        self->ZoomDown(-delta / 120 * 5);
+    /* the original zooms about a fixed screen point; here about the cursor, as of the last mouse move */
+    self->ZoomAt(delta / 120 * 5, self->MouseX(), self->MouseY());
 }
 
 /* 0x0A: right button up: an order to the map point where the button was pressed */

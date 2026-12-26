@@ -21,6 +21,7 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "engine/gfxengine/MapViewGeometry.hpp"
 #include "game/CPlayerManager.hpp"
 #include "config/CConfigManager.hpp"
 
@@ -167,6 +168,28 @@ void CStateGame::ZoomDown(int steps)
     Zoom() = nz;
     UpdateView();
     SendZoomEvent(this, true);
+}
+
+/* not in the original (the mouse wheel there calls ZoomUp / ZoomDown only). The screen point that ZoomUp / ZoomDown
+   leave in place is (left border + width / 3, height / 2), see UpdateView. The offsets are scaled about (x, y) instead,
+   from their values before the zoom, since UpdateView may have clamped them after scaling about the other point */
+void CStateGame::ZoomAt(int steps, int x, int y)
+{
+    const int       oldZoom = Zoom();
+    const int       viewX = ViewX(), viewY = ViewY();
+    if (steps > 0)
+        ZoomUp(steps);
+    else
+        ZoomDown(-steps);
+    if (Zoom() == oldZoom)
+        return;
+    /* floating point: the product overflows 32 bit, and the DLL has no 64 bit division */
+    const double ratio = (double)Zoom() / oldZoom;
+    const int dx = x - engine::gfxengine::MapViewGeometry::LeftGuiBorderWidth() - engine::IGfxEngine::Current()->GetOutputWidth() / 3;
+    const int dy = y - engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+    ViewX() = (int)((viewX + dx) * ratio) - dx;
+    ViewY() = (int)((viewY + dy) * ratio) - dy;
+    UpdateView();
 }
 
 /* 0x4CA9B0: +0xB4 / +0xB8 are the border scroll directions set by the mouse position (x: 2 = right, other
