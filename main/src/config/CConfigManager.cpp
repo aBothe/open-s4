@@ -408,22 +408,29 @@ CConfigManager *CC_THISCALL S4R_CConfigManager_DeletingDtor(CConfigManager *self
 
 /* 0x5966F0 (virtual slot 16 of VTBL_ConfigManager; thiscall, two stack arguments: the path and the section; ret 8; returns bool).
    The original frame holds a 0x18-byte string temporary at ebp-0x28 (ebp-0x10 is the saved esp): the ctor 0x5A2D50 (thiscall, one
-   argument, ret 4) fills it from the path, the destructor 0x5A2FC0 (thiscall, ret 0) frees it. The core 0x596A70 (thiscall, the
-   temporary and the section, ret 8, returns al) runs inside a catch(...) of the original that returns false (xor al, al). */
+   argument, ret 4) fills it from the path, the destructor 0x5A2FC0 (thiscall, ret 0) frees it. A catch(...) of the original that
+   returns false (xor al, al) covers both the ctor, which throws for a missing file (a first start without GameSettings.cfg), and
+   the core 0x596A70 (thiscall, the temporary and the section, ret 8, returns al). The exceptions are the game's MSVC ones, which a
+   C++ catch of this DLL does not take: CATCH_ALL_TRY. */
 bool CConfigManager::LoadFileImpl(const char *path, const char *section)
 {
     alignas(8) unsigned char storage[sizeof(CEncodedTextFile)];
     CEncodedTextFile *const file = reinterpret_cast<CEncodedTextFile *>(storage);
-    ((void (CC_THISCALL *)(CEncodedTextFile *, const char *))0x005A2D50)(file, path);
 
+    volatile bool constructed = false;
     bool ok = false;
-    try {
+    volatile CatchAllFrame frame;
+    if (CATCH_ALL_TRY(frame)) {
+        ((void (CC_THISCALL *)(CEncodedTextFile *, const char *))0x005A2D50)(file, path);
+        constructed = true;
         ok = ((bool (CC_THISCALL *)(CConfigManager *, void *, const char *))0x00596A70)(this, file, section);
-    } catch (...) {
+        CatchAll_End(frame);
+    } else {
         ok = false;
     }
 
-    file->Destruct();
+    if (constructed)
+        file->Destruct();
     return ok;
 }
 
