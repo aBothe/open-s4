@@ -21,6 +21,8 @@ Not tested: the correct arguments to clear the layers on game end, and whether t
 After some time in a game the sawmill vanishes, leaving only the grass-less ground site. Suspects: the object-code commits 93fd5bd (per-cell object lists), 96df94a (LoadObjectByKind), 0339c15 (ReleaseObjectTasks) and 601fadd (ReleaseTaskLists). Not suspected: the hook listing (the assumed-unused flag only marks entries; the trap only logs) and the release and callback changes 30d8354, 8e2eead and aa7a806, which call the functions the hooks already jumped to. To reproduce: run a mission (romans1 or a sawmill map) with the current build, then bisect the object commits.
 
 ## Building-spot markers are slow on large maps (mostly fixed)
+The measurements below were taken before the fix at the end of this section, unless they say otherwise; only the worst case was measured again after it.
+
 Reported by the user for the original game: the frame rate drops severely on large maps when the markers are shown. Measured with the rebuild on 2026-12-26 on a map with about 360 settlers in view (hardware mode, 1280x1024, AMD Vega 8, about 1500 markers in the main view): drawing a frame takes 16 ms without markers and about 40 ms with them, of which the object pass is 13 ms and about 35 ms. The simulation takes under 1 ms per tick, so drawing is the cost, not the tick. The one exception is the first scan after a building is selected (about 400 ms of logic time spread over 2 s, worst tick 31 ms). The game kept its pace of 14 ticks per second (71 ms per tick) with no skipped frames; higher game speeds were not tried.
 
 Split measured later the same day, with temporary timers, on the same map. Draw time is the average per frame of `DrawGame`; the frame budget at normal speed is 71 ms.
