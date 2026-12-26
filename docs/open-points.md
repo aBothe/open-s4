@@ -364,7 +364,7 @@ Barrack; WorkUp), 16 (BuildingSite, Deliver), 18 (FarmBuilding, SmallTemple).
 
 ### 5.3 Known game bugs with open cause
 
-See [known-issues.md](known-issues.md) (sawmill, pink water, slow menu).
+See [known-issues.md](known-issues.md) (sawmill).
 
 ### 5.4 Other open checks
 

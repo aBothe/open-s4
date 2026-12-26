@@ -379,17 +379,14 @@ Comparing with the original:
   deterministic (checked: Romans 1, Vikings 1, Mayans 1).
 
 Pitfalls of the test scripts:
-- Pink landscape (flat FF B6 FF) in the first seconds of a mission is normal on this machine, in the original
-  too (Vikings 1 at 4 s: identical in both); it fills in later (clean at 23 s). Judge rendering only against an
-  original run with the same timing. In rebuilt runs with screenshots in the menus it stayed pink for 23 s
-  (not tried with the original), so leave `-MenuShots` out when judging the landscape.
+- Pink landscape or water (flat FF B6 FF) was an artifact of the old DirectDraw path, also seen in original runs
+  (`S4REBUILD=0`). In a rebuilt run treat it as a regression.
 - `System.Windows.Forms.Screen` keeps the screen size from its first use in a PowerShell process (a first
   screenshot in the 800x600 menu made later in-game ones 800x600 crops); `Save-Screenshot` reads the size with
   GetSystemMetrics on every call instead.
 - PowerShell variable names ignore case: `$s` overwrites `$S`.
 - Build from PowerShell (`cmd /c .\build.cmd`); from the Bash tool it silently does nothing. After each run
   check "N of N rebuilt functions installed" in `Exe\S4Rebuild.log`.
-- The pink water with hardware landscape rendering happens in the original too (docs/known-issues.md).
 
 ## MSVC6 ABI in C++ (`src\msvc6.h`, `src\s4.h`)
 - Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's MinGW tools;
