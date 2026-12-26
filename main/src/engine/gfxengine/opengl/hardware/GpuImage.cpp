@@ -63,6 +63,18 @@ unsigned GpuImage::Texture(const SurfacePixels &pixels)
     return texture;
 }
 
+void GpuImage::Write(const SurfacePixels &pixels, const RECT &area, const uint16_t *source, uint32_t rowPixels)
+{
+    Texture(pixels);
+    const Layout layout = LayoutOf(pixels);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(rowPixels));
+    glTexSubImage2D(GL_TEXTURE_2D, 0, area.left, area.top, area.right - area.left, area.bottom - area.top,
+                    layout.format, layout.type, source);
+}
+
+bool GpuImage::Lost() const { return generation != GlContext::Instance().Generation(); }
+
 bool GpuImage::BindTarget(const SurfacePixels &pixels)
 {
     const GlApi &gl = GlApi::Get();

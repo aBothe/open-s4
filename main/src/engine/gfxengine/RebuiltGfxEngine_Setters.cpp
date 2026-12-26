@@ -4,6 +4,7 @@
  * Conventions: the exports are stdcall with this first and the ret N of the original; the helpers called by address are
  * typed at their call sites with the convention of their own prologue and ret.
  */
+#include "engine/gfxengine/GfxSpriteAtlas.hpp"
 #include "s4.h"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
@@ -226,6 +227,7 @@ void RebuiltGfxEngine::SetObjectLayerAccess(GfxObjectInfoProc proc, uint16_t *ob
  * one), calls 0x18C2C1F0 (landscape, mapSize), 0x18C11990 and 0x18C11A40, and restores the control word. */
 void RebuiltGfxEngine::SetGfxLayerAccess(int32_t mapSize, void *landscape)
 {
+    GfxSpriteAtlas::Instance().Clear(); /* a new map: graphics may have been reloaded */
     LayerMapSize() = mapSize;
     LayerCells() = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(landscape));
     GfxFrameState::ViewChanged() = 1;

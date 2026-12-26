@@ -6,6 +6,7 @@
 #include "engine/gfxengine/GfxDeviceFields.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
+#include "engine/gfxengine/GfxSpriteAtlas.hpp"
 #include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 
@@ -47,6 +48,12 @@ void GfxRecordTable::Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, u
     Flush();
 }
 
+void GfxRecordTable::AppendAtlas(uint32_t color, uint32_t x, uint32_t y, int32_t entry, uint8_t flagD, uint8_t fraction)
+{
+    s_atlasEntries[Count()] = static_cast<uint16_t>(entry);
+    Append(color, x, y, kAtlasManager, 0, flagD, 0, fraction);
+}
+
 /* 0x18C0C320 */
 void GfxRecordTable::Flush()
 {
@@ -62,6 +69,9 @@ void GfxRecordTable::Flush()
     /* the texture filter of the object renderer: linear when the configuration has filtering, else point */
     const bool linear = RenderConfig().Has(GraphicsFlags::TextureFiltering);
     device->objectRenderer->SetLinearFilter(linear);
+
+    /* not in the original, which draws record by record: records of one cache texture and filter go out together */
+    device->objectRenderer->BeginBatch();
 
     uint32_t pointSet = 0; /* the filter state the loop has set last: 1 point, 0 linear */
     for (int32_t i = 0; i < Count(); ++i) {
@@ -83,6 +93,14 @@ void GfxRecordTable::Flush()
              * as !(A >= B), which is true for an unordered pair as the original's fcomp is */
             const bool smaller = !(CameraViewState::TriangleScale() >= PictureSizeLimit());
             const uint32_t slow = (smaller && (flagD & kFlagDSlowBit) != 0) ? 1 : 0;
+            if (record.flagA == kAtlasManager) {
+                GfxSpriteAtlas &atlas = GfxSpriteAtlas::Instance();
+                device->objectRenderer->SetImage(atlas.Image(), atlas.Pixels());
+                GfxCacheManager::DrawEntry(*device->objectRenderer, atlas.Rect(s_atlasEntries[i]), atlas.Coordinates(),
+                                           __builtin_bit_cast(float, record.y), __builtin_bit_cast(float, record.z),
+                                           record.x, flagD, record.flagC, static_cast<uint8_t>(slow));
+                continue;
+            }
             void *manager = device->pictureManagers[record.flagA];
             AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, record.flagC, slow);
         } else {
@@ -90,6 +108,8 @@ void GfxRecordTable::Flush()
             AddRecordToManager(manager, record.flagB, record.y, record.z, record.x, flagD, 0, 0);
         }
     }
+
+    device->objectRenderer->EndBatch();
 
     pictureA->ClearEntries();
     pictureB->ClearEntries();

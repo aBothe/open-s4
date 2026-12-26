@@ -2,7 +2,9 @@
 #include "engine/gfxengine/opengl/hardware/TriangleRenderer.hpp"
 #include "engine/gfxengine/opengl/GlApi.hpp"
 #include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/hardware/GpuImage.hpp"
 #include "engine/gfxengine/opengl/SoftDisplay.hpp"
+#include <string.h>
 #include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 
 namespace engine::gfxengine::opengl {
@@ -30,6 +32,9 @@ void TriangleRenderer::SetViewport(int32_t x, int32_t y, int32_t width, int32_t 
 void TriangleRenderer::SetTexture(void *surface)
 {
     SoftSurface *next = static_cast<SoftSurface *>(static_cast<IDirectDrawSurface7 *>(surface));
+    if (next != texture || image != nullptr)
+        Submit();
+    image = nullptr;
     if (next != nullptr)
         next->AddRef();
     if (texture != nullptr)
@@ -37,7 +42,40 @@ void TriangleRenderer::SetTexture(void *surface)
     texture = next;
 }
 
+void TriangleRenderer::SetImage(GpuImage &next, const SurfacePixels &pixels)
+{
+    if (image == &next)
+        return;
+    SetTexture(nullptr);
+    Submit();
+    image = &next;
+    imagePixels = &pixels;
+}
+
 bool TriangleRenderer::Draw(const GfxCacheVertex *vertices, uint32_t count)
+{
+    count -= count % 3;
+    if (!batching || count > kBatchVertices)
+    {
+        Submit();
+        return DrawNow(vertices, count);
+    }
+    if (queued + count > kBatchVertices)
+        Submit();
+    memcpy(queue + queued, vertices, count * sizeof(GfxCacheVertex));
+    queued += count;
+    return true;
+}
+
+void TriangleRenderer::Submit()
+{
+    if (queued == 0)
+        return;
+    DrawNow(queue, queued);
+    queued = 0;
+}
+
+bool TriangleRenderer::DrawNow(const GfxCacheVertex *vertices, uint32_t count)
 {
     if (count < 3 || !GlContext::Instance().Use(SoftDisplay::Instance().Window()))
         return true;
@@ -58,8 +96,11 @@ bool TriangleRenderer::Draw(const GfxCacheVertex *vertices, uint32_t count)
     glEnable(GL_SCISSOR_TEST);
     glScissor(viewportX, viewportY, viewportWidth, viewportHeight);
 
-    if (texture != nullptr) {
-        texture->BindAsTexture();
+    if (texture != nullptr || image != nullptr) {
+        if (image != nullptr)
+            image->Texture(*imagePixels);
+        else
+            texture->BindAsTexture();
         glEnable(GL_TEXTURE_2D);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -94,7 +135,7 @@ bool TriangleRenderer::Draw(const GfxCacheVertex *vertices, uint32_t count)
         gl.secondaryColorPointer(GlApi::kBgra, GL_UNSIGNED_BYTE, sizeof(GfxCacheVertex), &vertices->specular);
     }
 
-    glDrawArrays(GL_TRIANGLES, 0, count - count % 3);
+    glDrawArrays(GL_TRIANGLES, 0, count);
 
     if (addSpecular) {
         glDisableClientState(GlApi::kSecondaryColorArray);

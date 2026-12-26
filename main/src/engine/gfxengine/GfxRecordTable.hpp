@@ -44,6 +44,11 @@ public:
     static void Append(uint32_t a0, uint32_t a1, uint32_t a2, uint8_t a3, uint8_t a4, uint8_t a5, uint8_t a6,
                        uint8_t a7);
 
+    /* not in the original: a record of a GfxSpriteAtlas entry, drawn like a picture record */
+    static void AppendAtlas(uint32_t color, uint32_t x, uint32_t y, int32_t entry, uint8_t flagD, uint8_t fraction);
+    static constexpr uint8_t kAtlasManager = 2; /* flagA of such a record */
+    static inline uint16_t s_atlasEntries[kCapacity] = {};
+
     /* 0x18C0C320 (cdecl, plain ret 0): sets the texture filters of the object device from the records, adds each record
      * to its cache manager (a picture manager when flagD has 0x10), then clears the managers and the table */
     static void Flush();

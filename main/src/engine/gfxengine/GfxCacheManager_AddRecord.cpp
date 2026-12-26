@@ -60,11 +60,16 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
     if (surface4Locked != 0)
         UnlockSurface4();
 
+    return DrawEntry(*renderer, rects[index], s_coordinates, x, y, color, flagD, fraction, inset);
+}
+
+uint32_t GfxCacheManager::DrawEntry(opengl::TriangleRenderer &renderer, const Rect16 &rect, const float *coords, float x,
+                                    float y, uint32_t color, uint8_t flagD, uint32_t fraction, uint8_t inset)
+{
     if (fraction == kFractionNone)
         return 0;
 
     /* the inner texels of the entry: its first texel is x0 + 1 and its last is x1 - 2 (the rectangle has 1 texel border) */
-    const Rect16 &rect = rects[index];
     const int32_t left = static_cast<int32_t>(rect.x0) + 1;   /* ixL, edi */
     int32_t top = static_cast<int32_t>(rect.y0) + 1;          /* iyT, ecx: moved down by f below */
     int32_t width = static_cast<int32_t>(rect.x1) - left - 1; /* W = x1 - x0 - 2, ebx */
@@ -109,7 +114,6 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
     const float x1 = xs + wv;
     const float yb = q + ps;
 
-    const float *coords = s_coordinates;
     const int32_t texR = left + width;   /* the last texel of the entry, x1 - 1 (or x1 - 2 inset) */
     const int32_t texB = rest + top;     /* the bottom texel row */
     const float uL = coords[left];
@@ -151,7 +155,7 @@ uint32_t GfxCacheManager::AddRecord(int32_t index, float x, float y, uint32_t co
         }
     }
 
-    return renderer->Draw(vb, vertexCount) ? 0 : kDrawFailed;
+    return renderer.Draw(vb, vertexCount) ? 0 : kDrawFailed;
 }
 
 uint32_t CC_THISCALL S4R_GfxCacheManager_AddRecord(GfxCacheManager *self, int32_t index, float x, float y, uint32_t color,

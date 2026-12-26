@@ -23,6 +23,11 @@ public:
     /* binds a framebuffer that draws into the texture */
     bool BindTarget(const SurfacePixels &pixels);
     void Drawn() { gpuNewer = true; }
+    /* copies pixels from elsewhere (`rowPixels` to a row) into `area` of the texture; `pixels` gives its size and
+     * format, without bits: the texture has no copy in memory. A context must be current */
+    void Write(const SurfacePixels &pixels, const RECT &area, const uint16_t *source, uint32_t rowPixels);
+    /* the context of the texture is gone */
+    bool Lost() const;
 
     /* the current pixels are only on the GPU: copies and fills can stay there */
     bool OnGpu() const;

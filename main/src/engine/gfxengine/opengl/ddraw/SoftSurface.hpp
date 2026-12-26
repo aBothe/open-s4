@@ -31,6 +31,8 @@ public:
     }
     /* for a device: binds the current pixels as a texture, or as what is drawn to */
     void BindAsTexture() { image.Texture(Pixels()); }
+    /* the size and pixel format */
+    SurfacePixels Format() const { return Pixels(); }
     bool BindAsTarget() { return image.BindTarget(Pixels()); }
     void Drawn();
     bool OnGpu() const { return image.OnGpu(); }

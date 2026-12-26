@@ -93,6 +93,10 @@ struct GfxCacheManager {
      * y are the screen offset and top; `fraction` is an 8.8 part of the height (0xFF draws nothing); `inset` shrinks the
      * record by one texel; returns 0, or an error code of the draw (guess name) */
     uint32_t AddRecord(int32_t index, float x, float y, uint32_t color, uint8_t flagD, uint32_t fraction, uint8_t inset);
+    /* the drawing of AddRecord for an entry at `rect` of the texture the renderer has; `coords` gives the texture
+     * coordinate of each texel */
+    static uint32_t DrawEntry(opengl::TriangleRenderer &renderer, const Rect16 &rect, const float *coords, float x,
+                              float y, uint32_t color, uint8_t flagD, uint32_t fraction, uint8_t inset);
     /* 0x18C03D60, ret 4: copies the used part of surface0 to surface4; when surface4 is lost it restores it (guess name) */
     uint32_t CheckSurfaces(uint32_t *outHr);
     /* 0x18C041D0, ret 8: locks surface0 (DDLOCK 0x21) and returns its pitch and bits */

@@ -23,6 +23,10 @@
 #include "engine/gfxengine/GfxCacheManager.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
+#include "engine/gfxengine/GfxSpriteAtlas.hpp"
+#include "engine/gfxengine/opengl/GlContext.hpp"
+#include "engine/gfxengine/opengl/SoftDisplay.hpp"
+#include "engine/gfxengine/opengl/ddraw/SoftSurface.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawCacheEntry.hpp"
 #include "engine/gfxengine/objectdraw/ObjectDrawGlobals.hpp"
 
@@ -543,10 +547,71 @@ b558:
 
 } /* namespace */
 
+/* not in the original: the picture from the sprite atlas, decoded and uploaded only when it is new. False: not handled,
+ * the original's cache takes it */
+bool RunFromAtlas(u16 *rowBuf, const u8 *stream, i32 cols, i32 rows, float x, float y, u32 recordKey, u8 entryFlag,
+                  u8 drawFlags, u8 recordFlag)
+{
+    /* the decoded picture with a row of margin above and below, at most kMaxPictureSize each way */
+    constexpr i32 kRow = GfxSpriteAtlas::kMaxPictureSize;
+    static u16 decoded[(kRow + 4) * kRow];
+
+    const bool scaled = !(ObjectDrawGlobals::OffsetScale() >= GfxRecordTable::PictureSizeLimit());
+    const bool picture = scaled && (drawFlags & 0x40u) != 0;
+    i32 width = cols;
+    i32 height = rows;
+    if (picture) {
+        width = static_cast<i32>(ScaledRounded(cols, ObjectDrawGlobals::OffsetScale()) + 1u);
+        height = static_cast<i32>(ScaledRounded(rows, ObjectDrawGlobals::OffsetScale()) + 1u);
+    }
+    if (width <= 0 || height <= 0 || width >= kRow || height >= kRow)
+        return false;
+    opengl::GlContext &context = opengl::GlContext::Instance();
+    if (!context.Use(opengl::SoftDisplay::Instance().Window()))
+        return false;
+
+    GfxSpriteAtlas &atlas = GfxSpriteAtlas::Instance();
+    const GfxSpriteAtlas::Key key = {stream,
+                                     atlas.HashColours(rowBuf, stream),
+                                     picture ? FloatBits(ObjectDrawGlobals::OffsetScale()) : 0u,
+                                     static_cast<u16>(width),
+                                     static_cast<u16>(height),
+                                     static_cast<u16>(cols),
+                                     static_cast<u16>(rows)};
+    i32 entry = atlas.Find(key);
+    if (entry < 0) {
+        memset(decoded, 0, static_cast<size_t>(height + 4) * kRow * 2);
+        u16 *const first = decoded + 2 * kRow;
+        const u32 dst = static_cast<u32>(reinterpret_cast<uintptr_t>(first));
+        if (picture)
+            ScaledPass(dst, rowBuf, stream, kRow * 2, cols, ObjectDrawGlobals::Sizes()[cols],
+                       ObjectDrawGlobals::Sizes()[rows], *ObjectDrawGlobals::Step());
+        else
+            RawPass(dst, rowBuf, stream, kRow * 2, cols);
+
+        /* the cache texture of the original has the format the colours are made for */
+        const opengl::SurfacePixels format = static_cast<opengl::SoftSurface *>(
+            static_cast<IDirectDrawSurface7 *>(CurrentCache()->surface4))->Format();
+        entry = atlas.Add(key, first, kRow, format);
+        if (entry < 0) { /* full: draw what refers to it, then start over */
+            engine::gfxengine::S4R_GfxRecordTable_Flush();
+            atlas.Clear();
+            entry = atlas.Add(key, first, kRow, format);
+        }
+    }
+    GfxRecordTable::AppendAtlas(recordKey, FloatBits(x), FloatBits(y), entry,
+                                static_cast<u8>(entryFlag | drawFlags | 0x10u), recordFlag);
+    return true;
+}
+
 void ObjectDrawCacheEntry::Run(uint32_t key, uint16_t *rowBuf, const uint8_t *stream, int32_t cols, int32_t rows,
                                float x, float y, uint32_t recordKey, uint8_t entryFlag, uint8_t drawFlags,
                                uint8_t recordFlag)
 {
+    if (GfxSpriteAtlas::Enabled() &&
+        RunFromAtlas(rowBuf, stream, cols, rows, x, y, recordKey, entryFlag, drawFlags, recordFlag))
+        return;
+
     GfxCacheManager *cache = CurrentCache();
 
     /* 0x18C0AC51..0x18C0AC60: a key in the cache only appends the record (0x18C0B595) */
