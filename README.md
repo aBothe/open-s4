@@ -4,6 +4,8 @@ S4Rebuild makes *The Settlers IV Gold* run properly on a current Windows PC. It 
 
 Nothing in your installation is overwritten. S4Rebuild is two extra files next to the game; while it runs, it replaces parts of the game's code in memory with rewritten ones.
 
+> **Goal:** keep as much of the original game experience as possible, above all the graphics and the gameplay, and add only better compatibility, slight extensions and bug fixes.
+
 ## What is better
 
 ### A known crash when moving ships
