@@ -36,7 +36,20 @@ Split measured later the same day, with temporary timers, on the same map. Draw 
 
 1920x1080 is mode 2 resized with `S4REBUILD_MODE2`. Scrolling adds 1 to 2 ms. The simulation took at most 1.1 ms per tick in all runs; with 10 ms ticks (`S4REBUILD_TICKMS=10`, 1280x1024 hardware) it held 100 ticks per second and the frame rate fell to 20 with markers.
 
-The cost is mostly in hardware mode, in `GfxRecordTable::Flush`: every queued sprite ends in one `TriangleRenderer::Draw` call, which binds the target, sets the projection, texture and array state, draws and unbinds. Flush time divided by the number of sprites is 12 to 18 microseconds; this includes the texture uploads made during a flush, which were not timed apart. At 1280x1024 the markers add about 1600 sprites per frame and 21 ms to `GfxRecordTable::Flush`. The suspected main cost is the draw call per sprite; collecting consecutive records with the same texture and filter into one call is a candidate fix (not tried). A flush happens about 9 times per frame at 1280x1024 and 16 times at 1920x1080, at about 200 sprites each, below the table's 1248, so something else starts most flushes (inferred: a full texture atlas). `S4R_GfxIconGet` (0x402F30) walks its sorted row list from the start on every call, about 0.9 to 1.8 million list steps per frame; that costs 2 to 4 ms (about 5 ms at 100 ticks per second, where the lists grow longer).
+The cost is mostly in hardware mode, in `GfxRecordTable::Flush`: every queued sprite ends in one `TriangleRenderer::Draw` call, which binds the target, sets the projection, texture and array state, draws and unbinds. Flush time divided by the number of sprites is 12 to 18 microseconds; this includes the texture uploads made during a flush, which were not timed apart. At 1280x1024 the markers add about 1600 sprites per frame and 21 ms to `GfxRecordTable::Flush`. The main cost is the draw call per sprite (timed below); collecting consecutive records with the same texture and filter into one call is a candidate fix (not tried). A flush happens about 9 times per frame at 1280x1024 and 16 times at 1920x1080, at about 200 sprites each, below the table's 1248, so something else starts most flushes (inferred: a full texture atlas). `S4R_GfxIconGet` (0x402F30) walks its sorted row list from the start on every call, about 0.9 to 1.8 million list steps per frame; that costs 2 to 4 ms (about 5 ms at 100 ticks per second, where the lists grow longer).
+
+Draw calls and texture uploads timed apart, worst case only (1920x1080 hardware, zoomed out, markers shown: 113 ms per frame, 6705 `TriangleRenderer::Draw` calls):
+
+| Part of the draw calls (CPU time per frame) | ms |
+| --- | --- |
+| all `TriangleRenderer::Draw` calls | 94 |
+| of which the unbind of the framebuffer after the draw | 46 |
+| of which `glDrawArrays` | 28 |
+| of which state setup (the rest) | 12 |
+| of which binding the texture, including the atlas uploads (3.7 ms, 36 uploads, 9 Mpixel) | 5 |
+| of which binding the target | 4 |
+
+Uploads are a small part: without the re-uploads during draws a frame still took 106 ms. Without `glDrawArrays` it took 33 ms. With only the unbind left out (and framebuffer 0 bound in `GlPresenter` before it draws) it took 52 ms, the game ran at full pace again and the screenshot looked like the normal one. So most of the cost is that each sprite's draw is submitted on its own, forced by the unbind (inferred). The fix to try is to leave the framebuffer bound across draws and bind 0 where the window is drawn; batching the draws could come after that. Only tried as a temporary experiment, in one scene.
 
 ## Fixed: building-spot markers disappeared
 After a building was selected, the markers vanished a batch at a time. `CInputProcessor::ScanBuildingSites` (0x4AFE90) computed the marker value from the low byte of `this`, where the original uses a local set to 0x0A (0x4A for one building kind). The rescans put these wrong values in front of the right ones, and a value without a picture draws nothing. The values are now named in `game/BuildSpotIcon.hpp`.
