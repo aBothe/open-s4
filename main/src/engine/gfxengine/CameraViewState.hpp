@@ -94,9 +94,10 @@ public:
     static uint8_t &CachePageBit0() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0xA0)); }
     static uint8_t &CachePageBit1() { return GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0xA1)); }
 
-    /* DrawRectangle's rectangle and colour */
-    static RECT *&Rectangle() { return GAME_VAR(RECT *, (GFX_ADDR(S4R_viewState) + 0x6C)); }
-    static uint16_t &RectangleColor() { return GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78)); }
+    /* the selection rectangle that the game hands to IGfxEngine::DrawRectangle (two opposite corners, null without one)
+     * and its colour in the surface's format */
+    static RECT *&SelectionRectangle() { return GAME_VAR(RECT *, (GFX_ADDR(S4R_viewState) + 0x6C)); }
+    static uint16_t &SelectionRectangleColour() { return GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78)); }
 };
 
 static_assert(sizeof(CameraViewState::Extent) == 0x39000 - 0x38FF8, "CameraViewState::Extent");

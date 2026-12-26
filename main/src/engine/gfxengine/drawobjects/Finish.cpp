@@ -1,8 +1,8 @@
 /*
  * Finish.cpp - GfxEngine.dll 0x18C15754..0x18C15B30: Pieces::Finish (Pieces.hpp). The final row loop calls the icon
  * callbacks (EngineCallbacks::IconSelect per row, IconGet per cell) and the slot 5 object draw for each cell that has an
- * icon; then the teardown: the device's call at 0x18C0C320, the surface lock (cameraView 0), the bounding box, the
- * fill of the rectangle, and the object's end calls. Returns Done for al=1 and Failed for al=0.
+ * icon; then the teardown: the device's call at 0x18C0C320, the end calls, and the outline of the
+ * selection rectangle (cameraView 0). Returns Done for al=1 and Failed for al=0.
  */
 #include "engine/gfxengine/ObjectProcSlot.hpp"
 #include "engine/gfxengine/GfxRecordTable.hpp"
@@ -10,11 +10,14 @@
 #include "engine/gfxengine/GfxImports.hpp"
 #include "engine/gfxengine/GfxVariables.hpp"
 #include "msvc6.h"
+#include <ddraw.h>
+#include "engine/gfxengine/CameraViewState.hpp"
 #include "engine/gfxengine/EngineCallbacks.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxRuntime.hpp"
+#include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
 #include "engine/gfxengine/drawobjects/Math.hpp"
 #include "engine/gfxengine/drawobjects/Pieces.hpp"
@@ -25,11 +28,9 @@ namespace {
 
 /* the device field that has no name yet: the counter at +0x704 */
 constexpr uint32_t kDeviceCounterOffset = 0x704;
-/* vtable offsets: the surface lock (slot 7), the surface unlock (slot 8) */
-constexpr uint32_t kVtableOffsetLock = 0x1C;
+/* vtable offset: the surface unlock (slot 8) */
 constexpr uint32_t kVtableOffsetEnd = 0x20;
 /* the texts of the original */
-constexpr const char *kTextLockFailed = "LockSoftwareObjectSurface";
 constexpr const char *kTextEndFailed = "UnlockFinalObjectRenderSurface";
 constexpr const char *kTextCounter = "GFX ENGINE: WARNING: LandscapeScene Lockcounter is %d instead of 1";
 
@@ -41,7 +42,6 @@ void TraceCount(const char *text, uint32_t value) { engine::gfxengine::GfxImport
 int32_t HalfOf(int32_t value) { return (value - (value < 0 ? -1 : 0)) >> 1; }
 
 using ThiscallNoArgs = uint32_t(CC_THISCALL *)(void *);
-using ThiscallLock = uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *, uint32_t);
 
 void *VTableEntry(void *object, uint32_t offset)
 {
@@ -53,12 +53,6 @@ void *VTableEntry(void *object, uint32_t offset)
 uint32_t CallThiscall(void *object, uint32_t offset)
 {
     return reinterpret_cast<ThiscallNoArgs>(VTableEntry(object, offset))(object);
-}
-
-/* the surface lock: thiscall, the out-parameters in the order of the listing (height, width, 1) */
-uint32_t SurfaceLock(void *surface, uint32_t *height, uint32_t *width)
-{
-    return reinterpret_cast<ThiscallLock>(VTableEntry(surface, kVtableOffsetLock))(surface, height, width, 1u);
 }
 
 int32_t *CounterOf(GfxDevice *device)
@@ -136,104 +130,63 @@ Status Pieces::Finish(Frame &f, uint8_t cameraView, bool finalRows)
         } while (f.row < GAME_VAR(int32_t, (GFX_ADDR(S4R_viewState) + 0x28)) + f.rowSpan + 0x10);
     }
 
-    /* 0x18C158C6: the device's call, then the surface and the bounding box (only for cameraView 0) */
-    GfxDevice *device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0)
+    /* 0x18C158C6: the device's call: the objects still in the record table are drawn */
+    if (GfxDevice::Current()->initFlag6F5 != 0 && GfxHardwareState::ObjectHardwareActive() != 0)
         engine::gfxengine::S4R_GfxRecordTable_Flush();
-
-    int32_t *const bounds = GAME_VAR(int32_t *, (GFX_ADDR(S4R_viewState) + 0x6C));
-    if (bounds != nullptr && cameraView == 0) {
-        device = GfxDevice::Current();
-        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
-            const uint32_t hr = SurfaceLock(device->finalRenderSurface, &f.deviceHeight, &f.deviceWidth);
-            if (hr != 0) {
-                GfxRuntime::ReportError(hr, kTextLockFailed);
-                return Status::Failed;
-            }
-            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0xC)) = f.deviceWidth;
-            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x8)) = f.deviceWidth;
-            GAME_VAR(uint32_t, GFX_ADDR(S4R_drawState)) = static_cast<uint32_t>(GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10))) * 2u;
-            GAME_VAR(uint32_t, (GFX_ADDR(S4R_surfaceState) + 0x4)) = f.deviceHeight;
-        }
-
-        /* the bounding box: the two pairs in order (min and max), then clamped to the grid */
-        const int32_t a = bounds[0];
-        const int32_t b = bounds[1];
-        const int32_t c = bounds[2];
-        const int32_t d = bounds[3];
-        int32_t minA = a < c ? a : c;
-        int32_t maxA = a < c ? c : a;
-        int32_t minB = b < d ? b : d;
-        int32_t maxB = b < d ? d : b;
-        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x8)) = minA;
-        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0xC)) = minB;
-        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x10)) = maxA;
-        GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x14)) = maxB;
-        if (minA < 0)
-            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x8)) = minA = 0;
-        if (minB < 0)
-            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0xC)) = minB = 0;
-        const int32_t cols = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x14));
-        if (maxB >= cols)
-            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x14)) = maxB = cols - 1;
-        const int32_t rows = GAME_VAR(int32_t, (GFX_ADDR(S4R_renderConfig) + 0x10));
-        if (maxA >= rows)
-            GAME_VAR(int32_t, (GFX_ADDR(S4R_drawScratch) + 0x10)) = maxA = rows - 1;
-
-        /* the rectangle fill (pushal/popal in the listing): words of 0x18C39068 in the surface */
-        const int32_t pitch = GAME_VAR(int32_t, (GFX_ADDR(S4R_surfaceState) + 0x4));
-        uint8_t *edi = GAME_VAR(uint8_t *, (GFX_ADDR(S4R_surfaceState) + 0x8)) + minB * pitch + minA + minA;
-        uint8_t *const start = edi;
-        uint8_t *esi = start + 2 * (maxA - minA);
-        const uint16_t word = GAME_VAR(uint16_t, (GFX_ADDR(S4R_viewState) + 0x78));
-        do {
-            *reinterpret_cast<uint16_t *>(edi) = word;
-            edi += 2;
-        } while (reinterpret_cast<uintptr_t>(edi) <= reinterpret_cast<uintptr_t>(esi));
-        edi = start;
-        int32_t rowsLeft = maxB - minB;
-        if (rowsLeft != 0) {
-            do {
-                esi += pitch;
-                edi += pitch;
-                *reinterpret_cast<uint16_t *>(edi) = word;
-                *reinterpret_cast<uint16_t *>(esi) = word;
-                --rowsLeft;
-            } while (rowsLeft > 0);
-            do {
-                edi += 2;
-                *reinterpret_cast<uint16_t *>(edi) = word;
-            } while (reinterpret_cast<uintptr_t>(edi) < reinterpret_cast<uintptr_t>(esi));
-        }
-
-        /* 0x18C15A63: in hardware mode the lock taken above is released (slot 8). Both jumps that skip this block in
-         * the listing (no rectangle, cameraView set) skip the unlock too. */
-        device = GfxDevice::Current();
-        if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
-            const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
-            if (hr != 0) {
-                GfxRuntime::ReportError(hr, kTextEndFailed);
-                return Status::Failed;
-            }
-        }
-    }
 
     /* 0x18C15A8C: in hardware mode the scene ends (the original calls EndScene of the Direct3D device), otherwise the
      * surface is unlocked */
-    device = GfxDevice::Current();
-    if (device->initFlag6F5 != 0 && GAME_VAR(uint8_t, (GFX_ADDR(S4R_viewState) + 0x8A)) != 0) {
+    GfxDevice *const device = GfxDevice::Current();
+    if (device->initFlag6F5 != 0 && GfxHardwareState::ObjectHardwareActive() != 0) {
         int32_t *const counter = CounterOf(device);
         if (*counter > 1)
             TraceCount(kTextCounter, static_cast<uint32_t>(*counter));
         --*counter;
-        return Status::Done;
+    } else {
+        const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
+        if (hr != 0) {
+            GfxRuntime::ReportError(hr, kTextEndFailed);
+            return Status::Failed;
+        }
     }
 
-    const uint32_t hr = CallThiscall(device->finalRenderSurface, kVtableOffsetEnd);
-    if (hr == 0)
-        return Status::Done;
-    GfxRuntime::ReportError(hr, kTextEndFailed);
-    return Status::Failed;
+    /* the original draws it just before the end calls, into the locked surface */
+    if (cameraView == 0)
+        DrawSelectionOutline();
+    return Status::Done;
+}
+
+/* The original writes the pixels into the surface, which it locks for this in hardware mode. A lock reads the whole
+ * picture back from the GPU, so the four lines are DirectDraw colour fills here: the backend does them where the current
+ * picture is, on the GPU or in memory. */
+void Pieces::DrawSelectionOutline()
+{
+    const RECT *const selection = CameraViewState::SelectionRectangle();
+    if (selection == nullptr)
+        return;
+
+    /* the two corners in order, then clamped to the screen; all four edges are inside the outline */
+    const LONG lastX = RenderConfig().width - 1, lastY = RenderConfig().height - 1;
+    LONG left = selection->left < selection->right ? selection->left : selection->right;
+    LONG right = selection->left < selection->right ? selection->right : selection->left;
+    LONG top = selection->top < selection->bottom ? selection->top : selection->bottom;
+    LONG bottom = selection->top < selection->bottom ? selection->bottom : selection->top;
+    left = left < 0 ? 0 : left;
+    top = top < 0 ? 0 : top;
+    right = right > lastX ? lastX : right;
+    bottom = bottom > lastY ? lastY : bottom;
+
+    IDirectDrawSurface7 *const surface =
+        static_cast<IDirectDrawSurface7 *>(GfxSurfaceCalls::Inner(GfxDevice::Current()->finalRenderSurface));
+    DDBLTFX fx = {};
+    fx.dwSize = sizeof fx;
+    fx.dwFillColor = CameraViewState::SelectionRectangleColour();
+    RECT edges[] = {{left, top, right + 1, top + 1},
+                    {left, bottom, right + 1, bottom + 1},
+                    {left, top, left + 1, bottom + 1},
+                    {right, top, right + 1, bottom + 1}};
+    for (RECT &edge : edges)
+        surface->Blt(&edge, nullptr, nullptr, DDBLT_COLORFILL | DDBLT_WAIT, &fx);
 }
 
 } /* namespace engine::gfxengine::drawobjects */

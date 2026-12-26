@@ -3,6 +3,8 @@
 #include <string.h>
 #include <windows.h>
 
+void S4R_Log(const char *fmt, ...);
+
 namespace engine::gfxengine {
 
 namespace {
@@ -23,16 +25,11 @@ bool Same(const GfxSpriteAtlas::Key &a, const GfxSpriteAtlas::Key &b)
 } /* namespace */
 
 GfxSpriteAtlas GfxSpriteAtlas::s_instance;
+bool GfxSpriteAtlas::s_tooSlow = false;
 
-bool GfxSpriteAtlas::Enabled()
-{
-    static int state = 0; /* 0 not read, 1 on, 2 off */
-    if (state == 0) {
-        char value[4];
-        state = GetEnvironmentVariableA("S4REBUILD_SPRITEATLAS", value, sizeof value) == 1 && value[0] == '0' ? 2 : 1;
-    }
-    return state == 1;
-}
+bool GfxSpriteAtlas::Enabled() { return !s_tooSlow; }
+
+const char *GfxSpriteAtlas::StateText() { return s_tooSlow ? "off (the driver is too slow at changing it)" : "on"; }
 
 void GfxSpriteAtlas::Clear()
 {
@@ -115,7 +112,11 @@ int32_t GfxSpriteAtlas::Add(const Key &key, const uint16_t *source, uint32_t row
     pixels.greenMask = format.greenMask;
     pixels.alphaMask = format.alphaMask;
     const RECT area = {x, y, x + width, y + height};
+    LARGE_INTEGER before, after;
+    QueryPerformanceCounter(&before);
     image.Write(pixels, area, source, rowPixels);
+    QueryPerformanceCounter(&after);
+    CountSlowUpload(after.QuadPart - before.QuadPart); /* this entry stays usable either way */
 
     shelfX = x + width;
     shelfY = y;
@@ -126,6 +127,19 @@ int32_t GfxSpriteAtlas::Add(const Key &key, const uint16_t *source, uint32_t row
     keys[count] = key;
     slots[Slot(key)] = static_cast<uint16_t>(count + 1);
     return count++;
+}
+
+void GfxSpriteAtlas::CountSlowUpload(int64_t ticks)
+{
+    static int32_t slowUploads = 0;
+    LARGE_INTEGER frequency;
+    QueryPerformanceFrequency(&frequency);
+    /* in double: a 64 bit division needs a runtime helper that the DLL does not link */
+    const int32_t milliseconds = static_cast<int32_t>(static_cast<double>(ticks) * 1000.0 / static_cast<double>(frequency.QuadPart));
+    if (s_tooSlow || milliseconds <= kSlowUploadMilliseconds || ++slowUploads < kSlowUploadLimit)
+        return;
+    s_tooSlow = true;
+    S4R_Log("sprite atlas off: this driver is too slow at changing it (%d ms for one picture)", milliseconds);
 }
 
 } // namespace engine::gfxengine

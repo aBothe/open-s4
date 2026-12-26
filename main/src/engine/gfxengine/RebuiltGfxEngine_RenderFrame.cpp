@@ -17,8 +17,10 @@
 #include "engine/gfxengine/GfxFrameCalls.hpp"
 #include "engine/gfxengine/GfxFrameMiniMap.hpp"
 #include "engine/gfxengine/GfxFrameState.hpp"
+#include "engine/gfxengine/GfxHardwareState.hpp"
 #include "engine/gfxengine/GfxGuiSurfaceTable.hpp"
 #include "engine/gfxengine/GfxScrollState.hpp"
+#include "engine/gfxengine/RenderModeLog.hpp"
 #include "engine/gfxengine/GfxSurfaceCalls.hpp"
 #include "engine/gfxengine/GfxTemporaryText.hpp"
 #include "engine/gfxengine/MapViewGeometry.hpp"
@@ -41,6 +43,7 @@ inline void TraceFrame(const char *text) { engine::gfxengine::GfxImports::trace(
 bool RebuiltGfxEngine::RenderFrame(uint8_t forceRedraw, uint8_t landscapeChanged)
 {
     engine::SGfxRenderConfiguration &cfg = RenderConfig();
+    RenderModeLog::Update(LandscapeHardwareActive(), GfxHardwareState::ObjectHardwareActive() != 0, cfg.width, cfg.height);
     /* the bytes of the configuration that the original tests as bytes */
     const volatile uint8_t &fullscreenByte = *reinterpret_cast<const volatile uint8_t *>(&cfg.fullscreen);
     const volatile uint8_t &guiModeByte = *reinterpret_cast<const volatile uint8_t *>(&cfg.guiMode);

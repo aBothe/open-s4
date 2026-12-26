@@ -34,6 +34,8 @@ public:
     /* copies `from` of `source` (which is OnGpu) to `dest`; `replaced`: all pixels of this image are overwritten */
     bool Blit(const SurfacePixels &pixels, const RECT &dest, GpuImage &source, const SurfacePixels &sourcePixels,
               const RECT &from, bool replaced);
+    /* copies `from` to `dest` of the same size within this image (which is OnGpu); the two may overlap */
+    bool Move(const SurfacePixels &pixels, const RECT &dest, const RECT &from);
     /* draws `from` of the CPU pixels `source` to `dest` (stretched to its size), limited to `clip`, without the pixels
      * of the colour `key` when `keyed` */
     bool Draw(const SurfacePixels &pixels, const RECT &dest, const RECT &clip, const uint16_t *source,

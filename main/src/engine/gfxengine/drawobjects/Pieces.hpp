@@ -22,6 +22,8 @@ struct Pieces {
     static void Lists(Frame &f);                      /* Lists.cpp: 0x18C13011..0x18C13FF4 */
     static bool Fill(Frame &f);                       /* Fill.cpp: 0x18C13FF5..0x18C15753; true: run the final row loop */
     static Status Finish(Frame &f, uint8_t cameraView, bool finalRows); /* Finish.cpp: 0x18C15754..0x18C15B30 */
+    /* Finish.cpp: the outline of the selection rectangle on the final render surface (0x18C158C6..0x18C15A63) */
+    static void DrawSelectionOutline();
 };
 
 } /* namespace engine::gfxengine::drawobjects */

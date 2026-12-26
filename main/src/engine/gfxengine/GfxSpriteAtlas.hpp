@@ -26,8 +26,11 @@ public:
     };
 
     static GfxSpriteAtlas &Instance() { return s_instance; }
-    /* false with S4REBUILD_SPRITEATLAS=0: pictures go through the original's cache */
+    /* false after uploads into the atlas turned out to be too slow on this driver: pictures go through the original's
+     * cache */
     static bool Enabled();
+    /* "on", or "off" and why, for the log; the same pointer as long as the state is the same */
+    static const char *StateText();
     /* the hash of the colours of `colours` (16 bit, indexed by the stream's codes) that `stream` uses */
     uint64_t HashColours(const uint16_t *colours, const uint8_t *stream);
 
@@ -47,6 +50,10 @@ private:
     static constexpr int32_t kEntries = 0x4000;
     static constexpr uint32_t kSlots = 0x8000;   /* of the two hash tables, a power of two */
     static constexpr uint32_t kStreams = 0x4000; /* streams remembered */
+    /* some drivers (Intel HD Graphics with OpenGL 3.0) take almost 2 s to change a small part of a large texture that
+     * has been drawn from. No capability tells this, so the uploads are timed: kSlowUploadLimit of them over
+     * kSlowUploadMilliseconds (one may be a hiccup) turn the atlas off. */
+    static constexpr int32_t kSlowUploadMilliseconds = 100, kSlowUploadLimit = 2;
 
     struct Stream {
         const uint8_t *stream;
@@ -54,6 +61,8 @@ private:
     };
 
     static GfxSpriteAtlas s_instance; /* all zero is empty */
+    static bool s_tooSlow;
+    void CountSlowUpload(int64_t ticks);
     uint32_t ColourCount(const uint8_t *stream);
     uint32_t Slot(const Key &key) const; /* the slot of the key, or the free one it goes to */
 

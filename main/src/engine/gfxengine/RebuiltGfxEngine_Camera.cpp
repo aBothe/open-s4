@@ -222,8 +222,8 @@ bool RebuiltGfxEngine::CanChangeGround(int32_t x, int32_t y, int32_t value)
  * the 16-bit colour in the draw globals. */
 void RebuiltGfxEngine::DrawRectangle(RECT *rect, uint16_t color)
 {
-    CameraViewState::Rectangle() = rect;
-    CameraViewState::RectangleColor() = color;
+    CameraViewState::SelectionRectangle() = rect;
+    CameraViewState::SelectionRectangleColour() = color;
 }
 
 /* 0x18C08BE0: the camera base x (thiscall, ret 0): the first dword of the base point, which the original returns in eax */

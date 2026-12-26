@@ -152,6 +152,13 @@ HRESULT SoftSurface::Copy(RECT dest, SoftSurface &source, RECT from, bool keyed)
         if (image.Blit(Pixels(), clipped, source.image, source.Pixels(), part, whole))
             return DD_OK;
     }
+    /* a surface copied onto itself is the scroll of the view: it stays on the GPU too */
+    if (&source == this && !stretched && !(keyed && hasSourceKey) && image.OnGpu()) {
+        RECT part = clipped;
+        OffsetRect(&part, from.left - dest.left, from.top - dest.top);
+        if (image.Move(Pixels(), clipped, part))
+            return DD_OK;
+    }
     source.image.BeforeCpuAccess(source.Pixels());
     /* onto a picture that is on the GPU, CPU pixels are drawn there, not copied after a read back */
     if (&source != this && image.OnGpu()

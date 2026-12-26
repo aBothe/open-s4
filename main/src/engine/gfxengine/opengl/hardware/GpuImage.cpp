@@ -159,6 +159,53 @@ bool GpuImage::Blit(const SurfacePixels &pixels, const RECT &dest, GpuImage &sou
     return true;
 }
 
+bool GpuImage::Move(const SurfacePixels &pixels, const RECT &dest, const RECT &from)
+{
+    static unsigned spare = 0, spareFramebuffer = 0;
+    static uint32_t spareGeneration = 0, spareWidth = 0, spareHeight = 0;
+
+    const GlApi &gl = GlApi::Get();
+    if (gl.blitFramebuffer == nullptr || !BindTarget(pixels))
+        return false;
+    /* a blit whose source and destination overlap is undefined: the pixels go through a spare picture */
+    const uint32_t current = GlContext::Instance().Generation();
+    if (spareGeneration != current) {
+        spareGeneration = current;
+        spareWidth = spareHeight = 0;
+        glGenTextures(1, &spare);
+        gl.genFramebuffers(1, &spareFramebuffer);
+    }
+    if (pixels.width > spareWidth || pixels.height > spareHeight) {
+        spareWidth = pixels.width > spareWidth ? pixels.width : spareWidth;
+        spareHeight = pixels.height > spareHeight ? pixels.height : spareHeight;
+        glBindTexture(GL_TEXTURE_2D, spare);
+        glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        glTexImage2D(GL_TEXTURE_2D, 0, GlApi::kRgb8, spareWidth, spareHeight, 0, GlApi::kBgra, GL_UNSIGNED_BYTE,
+                     nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl.bindFramebuffer(GlApi::kFramebuffer, spareFramebuffer);
+        gl.framebufferTexture2D(GlApi::kFramebuffer, GlApi::kColorAttachment0, GL_TEXTURE_2D, spare, 0);
+        if (gl.checkFramebufferStatus(GlApi::kFramebuffer) != GlApi::kFramebufferComplete) {
+            spareWidth = spareHeight = 0;
+            gl.bindFramebuffer(GlApi::kFramebuffer, 0);
+            return false;
+        }
+    }
+    glDisable(GL_SCISSOR_TEST);
+    gl.bindFramebuffer(GlApi::kReadFramebuffer, framebuffer);
+    gl.bindFramebuffer(GlApi::kDrawFramebuffer, spareFramebuffer);
+    gl.blitFramebuffer(from.left, from.top, from.right, from.bottom, from.left, from.top, from.right, from.bottom,
+                       GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    gl.bindFramebuffer(GlApi::kReadFramebuffer, spareFramebuffer);
+    gl.bindFramebuffer(GlApi::kDrawFramebuffer, framebuffer);
+    gl.blitFramebuffer(from.left, from.top, from.right, from.bottom, dest.left, dest.top, dest.right, dest.bottom,
+                       GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    gl.bindFramebuffer(GlApi::kFramebuffer, 0);
+    gpuNewer = true;
+    return true;
+}
+
 bool GpuImage::Draw(const SurfacePixels &pixels, const RECT &dest, const RECT &clip, const uint16_t *source,
                     uint32_t sourcePitch, const RECT &from, bool keyed, uint16_t key)
 {
