@@ -9,10 +9,10 @@ namespace game {
 
 enum class BuildSpotIcon : uint8_t {
     None = 0,
-    FirstRating = 0x0A,        /* FindSite427610 result 1; the following values are the higher results */
-    LastRating = 0x11,         /* result 8 */
+    FirstRating = 0x0A,        /* FindSite427610 rating 1, the least digging; each following value needs more */
+    LastRating = 0x11,         /* rating 8, the most digging */
     FirstHighlighted = 0x12,   /* the rating under the cursor, result 1 */
-    Single = 0x4A,             /* the one marker of the buildings with record kind seven */
+    Single = 0x4A,             /* the one marker of the buildings that need stony ground or rock (mines): no rating */
     SingleHighlighted = 0x4B,  /* the same under the cursor */
 };
 

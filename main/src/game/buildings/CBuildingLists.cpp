@@ -666,9 +666,9 @@ inline uint8_t Peek8(uint32_t address) { return *reinterpret_cast<const uint8_t 
 inline void Poke8(uint32_t address, uint8_t value) { *reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(address)) = value; }
 inline void Poke32(uint32_t address, uint32_t value) { *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address)) = value; }
 
-/* the size class of a site (0x427D1A..0x427DB5): 1 for 1..0x27, 2 below 0x5A, 3 below 0x96, 4 below 0xDC, 5 below 0x12C,
+/* how much a site has to be levelled, from its height error (0x427D1A..0x427DB5): 1 for 1..0x27, 2 below 0x5A, 3 below 0x96, 4 below 0xDC, 5 below 0x12C,
    6 below 0x186, 7 below 0x1EA, else 8 (unsigned compares; 0 is 2) */
-int32_t SiteSizeClass(uint32_t value)
+int32_t LevellingRating(uint32_t value)
 {
     if (value >= 1u && value < 0x28u) {
         return 1;
@@ -700,7 +700,7 @@ int32_t SiteSizeClass(uint32_t value)
    fails when its owner is not ownerCheck or its kind byte blocks it. The two scans sum the kind bytes of the second list
    (acc) and the result is 0x426D90's height error (when the counter is positive), then 0x424750 places the building and the
    grid of the site is filled from the scratch heights. Returns -1 when the square fails, 0 when no site or placement is
-   possible, and a size class 1..8 otherwise. Unported callees are called at their original addresses. */
+   possible, and a levelling rating 1..8 otherwise (1: the least digging). Unported callees are called at their original addresses. */
 int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int mode)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -985,7 +985,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         return 0;
     }
     if (mode != 1) {
-        return SiteSizeClass(static_cast<uint32_t>(acc));
+        return LevellingRating(static_cast<uint32_t>(acc));
     }
 
     /* 0x427B59..0x427BC4: the site index k: 0 for class 3, else the first free site of the player (0x427B88..0x427BB8) */
@@ -1006,7 +1006,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
         return 0;
     }
     if (cls == 3) {
-        return SiteSizeClass(static_cast<uint32_t>(acc));
+        return LevellingRating(static_cast<uint32_t>(acc));
     }
     if (acc == 1) {
         return 1;
@@ -1052,7 +1052,7 @@ int32_t CBuildingLists::FindSite427610(int x, int y, int player, int kind, int m
             m += 32u;
         } while (15 - x + colIndex < 31);
     }
-    return SiteSizeClass(static_cast<uint32_t>(acc));
+    return LevellingRating(static_cast<uint32_t>(acc));
 }
 
 /* 0x427610 (thiscall, five stack arguments; ret 0x14) */
