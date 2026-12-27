@@ -7569,6 +7569,7 @@ static const hooks::Hook kHooks[] = {
     {0x0040C560, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CLoadedObjectMap_ConstructTree, "CLoadedObjectMap::ConstructTree (0x40C560; thiscall; ret 8)"},
     {0x004A22C0, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)S4R_CEffects_Entry_FillFromRecord, "CEffects::Entry::FillFromRecord (0x4A22C0; thiscall; six stack arguments; ret 0x18; eax result: the kind; fills the entry from its record at 0x5D6E18; the original fill of FillFreeHeadSpan)"},
     {0x00577540, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CGameHost_OnNewHostRecord, "game::net::CGameHost::OnNewHostRecord (handler key 0xA0; 0x577540; thiscall; ret 4; al = 1)"},
+    {0x005754C0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CGameHost_LoadIni, "CGameHost::LoadIni (0x5754C0; thiscall; ret 4; the net game ini reader)"},
     {0x0041A650, {0x8B, 0xC1, 0x50, 0x8A, 0x48}, (void *)S4R_CPile_AddReserve, "game::simulation::CPile::AddReserve (0x41A650)"},
     {0x0059AEF0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ProfileTimer_Start, "util::ProfileTimer::Start (0x59AEF0)"},
     {0x0059AF10, {0x56, 0x8B, 0xF1, 0x8D, 0x46}, (void *)S4R_ProfileTimer_Stop, "util::ProfileTimer::Stop (0x59AF10)"},

@@ -439,7 +439,10 @@ Seventh wave (hook total 6955): `CFile` member destructor (0x4039F0), `StateList
 - Not run by any test: 0x4039F0 (no unwind action), 0x577540 (multiplayer only; reviewed against the listing).
   `FillFromRecord` runs on the dark-test map with an unchanged seed trace; no effect was checked by eye.
 - Game code still original: 0x4034F0 (sparse map save; its loop cannot end, BUGS.md 277), 0x4E9F30 (state event
-  handler slot 0: a 0x77-case switch with nine callees to rebuild first), 0x5754C0 (netgame.ini reader, 7 KB).
+  handler slot 0: a 0x77-case switch with nine callees to rebuild first).
+- The netgame.ini reader (0x5754C0, hook total 6956) is ported too. No test reaches it (it needs a multiplayer lobby);
+  two reviews compared it with the listing. The stack cleanup of its virtual calls into the engine and the BBGC client
+  is taken from the call sites.
 
 ## 4. Merge candidates (report only, no code change)
 
@@ -677,7 +680,7 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   (0x5880B0), CFile::AppendModeText (0x588970).
 - Not exercised by a test: the four network functions (they need a multiplayer lobby), ChangeTypeForBuilding and
   ReadMapFileChecksum (no known caller), the parser-error path of LoadXml.
-- Skipped, still original: 0x5754C0 (netgame.ini reader, about 7 KB, SEH with a catch block; port it in two halves).
+- Skipped, still original: none.
 
 ## Eighth wave (17 ports)
 

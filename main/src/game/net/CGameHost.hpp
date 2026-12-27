@@ -109,6 +109,8 @@ public:
     /* 0x5795E0 (thiscall, one stack argument: flag; ret 4): sends 0x3F8 when flag is nonzero, else 0x3F0; returns true */
     bool  SendMessagePairB(uint32_t flag);
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
+    /* 0x5754c0 (thiscall, one stack argument: the ini file name; ret 4; returns al = 1): reads the net game ini file */
+    bool  LoadIni(const char *iniName);
     /* the game database connection (BBGC), or NULL: the pointer variable at 0xA31AF0 (reference: the session assigns it) */
     static void *&DatabaseConnection() { return GAME_VAR(void *, 0x00A31AF0); }
     /* the timeouts of the host, in milliseconds, and the ratio threshold of the sync test. Names are by use (the readers are the
@@ -439,6 +441,7 @@ void **CC_THISCALL S4R_CGameHost_EraseListBNode(game::net::CGameHost *self, void
 bool CC_THISCALL S4R_CGameHost_OnJoinRecordFromClient(game::net::CGameHost *self, const void *message); /* 0x57A310 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_OnGameInitFinished(game::net::CGameHost *self, const void *message);     /* 0x57AB40 (ret 4) */
 bool CC_THISCALL S4R_CGameHost_QueueListB(game::net::CGameHost *self, const uint8_t *record); /* 0x5773c0 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_LoadIni(game::net::CGameHost *self, const char *iniName);      /* 0x5754c0 (ret 4) */
 void CC_THISCALL S4R_CGameHost_ExpireListB(game::net::CGameHost *self);                       /* 0x5774c0 (plain ret) */
 msvc6::MsvcString *CC_THISCALL S4R_CGameHost_AddressText(game::net::CGameHost *self, msvc6::MsvcString *out, unsigned addr);
 bool CC_THISCALL S4R_CGameHost_SetStacksOnce(game::net::CGameHost *self, game::net::CMessageStacks *stacks); /* 0x579620 (ret 4) */
