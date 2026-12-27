@@ -33,7 +33,7 @@
  *
  * The C++ try/catch blocks of the original (catch (CBBFileException&) around the BaseLib file functions)
  * are emulated with CATCH_TYPE_TRY. Not rebuilt (no caller anywhere): 0x584640 (a loader of .gf5/.gf6
- * files), 0x587EB0, 0x587F90, 0x587FF0 and 0x588080 which only they call.
+ * files). 0x587EB0, 0x587F90, 0x587FF0 and 0x588080 (image lookups, no caller either) are in CGfxManager_Image.cpp.
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"

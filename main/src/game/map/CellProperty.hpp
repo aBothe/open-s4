@@ -1,5 +1,5 @@
 /* game/map/CellProperty.hpp - the cell property getters of the original's property table at 0x665500 (16-byte rows: tag
-   byte, getter, name text, zero). The table's names are the trace names of the getters (for example "Flag: Tower", "Height",
+   byte, getter, name text, cycle length). The table's names are the trace names of the getters (for example "Flag: Tower", "Height",
    "Sector Size"); the lookup at 0x581310 walks the rows and calls the getter of the matching tag. Every getter is stdcall with
    two arguments (x first, then y; the cell is y * Size() + x) and returns eax. The class names are guesses from the table text.
    Namespace game::map. */
@@ -12,8 +12,10 @@ namespace game::map {
 
 class CellProperty {
 public:
-    /* 0x00A325A4: the game mode the cell getters read */
+    /* 0x00A325A4: the game mode the cell getters read; the row lookup (LookupRowByTag) also uses it as its row counter */
     static int32_t &InGameMode() { return GAME_VAR(int32_t, 0x00A325A4); }
+    /* 0x006654F8: the table index of the row the last lookup found (-1 after a lookup that found none) */
+    static int32_t &LastRowIndex() { return GAME_VAR(int32_t, 0x006654F8); }
     /* 0x580C70 (stdcall; ret 8; table tag 0x4B "Flag: Deco Object"): bit 6 of the cell flags */
     static uint32_t FlagDecoObject(int32_t x, int32_t y);
     /* 0x580CA0 (stdcall; ret 8; tag 0x68 "Flag: Dig"): bit 4 of the cell flags */
@@ -91,6 +93,8 @@ public:
        when the table's first getter is null. Else the first row (its getter must not be null) whose name equals the name
        case-insensitively (_strnicmp, 256 characters) takes the tag byte: true. */
     static bool SetRowTagByName(const char *name, int32_t tag);
+    /* 0x581310 (cdecl, one argument: the tag byte; ret 0; returns eax): the getter of the row with that tag, else 0; see the .cpp */
+    static uint32_t LookupRowByTag(uint8_t tag);
     /* 0x580840 (stdcall; ret 8; name is a guess): the cell record of the block that holds (x, y) (records of 42 bytes at 0x7DB3A8,
        index BlockOf); the byte at +0x1F + the mode global when the mode is above zero, else the byte at +0x27 */
     static uint32_t RecordByteForMode(int32_t x, int32_t y);
@@ -169,6 +173,7 @@ int32_t CC_STDCALL S4R_CellProperty_SquareBorders(int32_t x, int32_t y);       /
 int32_t CC_STDCALL S4R_CellProperty_EntityDir(int32_t x, int32_t y);           /* 0x580A30 */
 int32_t CC_STDCALL S4R_CellProperty_EntityTask(int32_t x, int32_t y);          /* 0x580A80 */
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag); /* 0x581AF0 (cdecl; ret 0) */
+uint32_t CC_CDECL S4R_CellProperty_LookupRowByTag(uint8_t tag);                 /* 0x581310 (cdecl; ret 0) */
 uint32_t CC_STDCALL S4R_CellProperty_FlagBit2(int32_t x, int32_t y);           /* 0x580B20 */
 uint32_t CC_STDCALL S4R_CellProperty_CastByte67(int32_t x, int32_t y);         /* 0x580AC0 */
 

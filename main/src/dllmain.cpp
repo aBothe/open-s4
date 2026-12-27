@@ -17,6 +17,8 @@
  * kHooks is constant data: it must not need a dynamic initializer, since the
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
+#include "util/BugreportStringInitialiser.hpp"
+#include "util/MapFormatInitialisers.hpp"
 #include "game/names/NameValuePair.hpp"
 #include "GuiDialogRecordTables.hpp"
 #include "game/unnamed/FlagByteAndBufferTripleAt7D20B8.hpp"
@@ -838,6 +840,23 @@ struct Hook {
 static const hooks::Hook kHooks[] = {
     /* WinMain stays the first entry: tools/checkrets.py finds the table by it and skips anything above */
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x00587EB0, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CGfxManager_GetJobFrameImage, "CGfxManager::GetJobFrameImage (0x587EB0; thiscall; ret 0x14; no caller)"},
+    {0x00587F90, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)S4R_CGfxManager_GetImageByNumber, "CGfxManager::GetImageByNumber (0x587F90; thiscall; ret 0xC; no caller)"},
+    {0x00587FF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CGfxManager_HasDirectionImage, "CGfxManager::HasDirectionImage (0x587FF0; thiscall; ret 0xC; no caller)"},
+    {0x00588080, {0x51, 0x8B, 0x44, 0x24, 0x18}, (void *)S4R_CGfxManager_FindImageEntryWithoutIndex, "CGfxManager::FindImageEntryWithoutIndex (0x588080; thiscall; ret 0x14; no caller)"},
+    {0x005899A0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)io::S4R_CBlockCipher_XorStringWithKey, "CBlockCipher::XorStringWithKey (0x5899A0)"},
+    {0x00589A70, {0x56, 0x57, 0x32, 0xD2, 0xBE}, (void *)io::S4R_CBlockCipher_XorFirstRegisterByte, "CBlockCipher::XorFirstRegisterByte (0x589A70)"},
+    {0x00589B20, {0x6A, 0xFF, 0x68, 0xD8, 0xF2}, (void *)S4R_CFileEx_Construct, "CFileEx::Construct (0x589B20; thiscall; name mode map mostDerived; ret 0x10)"},
+    {0x004F4520, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_CrossFade, "CSoundManager::CrossFade (0x4F4520)"},
+    {0x004F45C0, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_FadeInSound, "CSoundManager::FadeInSound (0x4F45C0)"},
+    {0x00581310, {0x8A, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_CellProperty_LookupRowByTag, "game::map::CellProperty::LookupRowByTag (0x581310; cdecl; ret 0)"},
+    {0x004D6280, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4D6280, "StaticString init map formats Mission CD 2 (0x4D6280; thiscall; no arguments; ret 0)"},
+    {0x004DE410, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4DE410, "StaticString init map formats Mission CD 3 (0x4DE410; thiscall; no arguments; ret 0)"},
+    {0x004DCF20, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4DCF20, "StaticString init tutorial map format (0x4DCF20; thiscall; no arguments; ret 0)"},
+    {0x004E9DC0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticStringInit_4E9DC0, "StaticString init Bugreport message name (0x4E9DC0; thiscall; no arguments; ret 0)"},
+    {0x00465C90, {0x83, 0xEC, 0x64, 0x8B, 0x44}, (void *)S4R_CFerryShip_FindPathToFreeNeighbourCell, "game::simulation::CFerryShip::FindPathToFreeNeighbourCell (0x465C90; stdcall; ret 0xC)"},
+    {0x00532600, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_StaticString_532600, "StaticString initializer (0x532600; cdecl; ret 0; literal 0x660A58 into the string at 0xA0A520)"},
+    {0x0053EDC0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)S4R_SErrorDialogText_Init, "game::SErrorDialogText initializer (0x53EDC0; cdecl; ret 0; empty literal into the string at 0xA15890)"},
     {0x00453F20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSettler_ChangeTypeForBuilding, "game::simulation::CSettler::ChangeTypeForBuilding (0x453F20 ret 8 void; name guessed; no caller in image)"},
     {0x00468F60, {0x6A, 0xFF, 0x68, 0x6C, 0x40}, (void *)S4R_CVehicle_ConstructCreated, "CVehicle::ConstructCreated"},
     {0x0046C810, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CVehicleInfoMgr_LoadXml, "game::info::CVehicleInfoMgr::LoadXml (0x46C810; thiscall; ret 0)"},

@@ -27,8 +27,8 @@
  * original (catch (CBBFileException&) around the file functions) are emulated with CATCH_TYPE_TRY.
  * Volumes are computed with the original's x87 instructions and its _ftol, so the rounding is the same.
  *
- * Not rebuilt: 0x4F3660 (a looping GUI sound), 0x4F4520 (cross-fade), 0x4F45C0 (fade a sound in),
- * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
+ * Not rebuilt: 0x4F3660 (a looping GUI sound), 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
+ * 0x4F4520 (cross-fade) and 0x4F45C0 (fade a sound in) are in CSoundManager_Fade.cpp.
  */
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"

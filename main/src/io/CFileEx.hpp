@@ -17,6 +17,9 @@ struct CFileEx {                /* io::CFileEx : io::CFile, virtual IFileEx, 0x5
     int         field40, field44, field48;
     int         vtordisp;          /* +0x4c */
     const void *vbaseVptr;         /* +0x50: the virtual base IFileEx */
+
+    /* 0x589B20 (thiscall, four arguments: name, mode, map, most-derived flag; ret 0x10; returns this): the constructor with a name */
+    CFileEx *Construct(const char *name, int mode, bool map, int32_t mostDerived);
 };
 }
 #define VTBL_CFileEx        ((const void *)0x005C1C94)
@@ -25,6 +28,7 @@ struct CFileEx {                /* io::CFileEx : io::CFile, virtual IFileEx, 0x5
 #define VBTBL_CFileEx       ((const int *)0x005C1CDC)
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
 /* CFile.cpp: io::CFileEx (base = the IFileEx subobject at +0x50, as FileEx_Base gives it) */
+io::CFileEx *CC_THISCALL S4R_CFileEx_Construct(io::CFileEx *self, const char *name, int mode, bool map, int32_t mostDerived); /* 0x589B20 */
 void     CC_THISCALL S4R_CFileEx_Open(void *base, const msvc6::MsvcString *name, int mode, bool map, const char *file, int line);
 void     CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool map, const char *file, int line);
 int      CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, const char *file, int line);

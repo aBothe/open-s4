@@ -7,6 +7,7 @@
  * starts one character (2 bytes) before the text.
  */
 #include "util/StaticStrings.hpp"
+#include "msvc6_string.h"
 #include "config/CConfigManager.hpp"
 
 namespace {
@@ -91,7 +92,7 @@ void CC_CDECL S4R_StaticString_4E83D0(void)
 }
 
 /* 0x4E9EB0 (cdecl, ret 0): the string at 0x7B8E80 (ptr 0x7B8E84; its allocator byte at 0x7B8E80 is set by the Bugreport
- * assign at 0x4E9DC0, not ported) */
+ * assign at 0x4E9DC0, BugreportStringInitialiser.cpp) */
 void CC_CDECL S4R_StaticString_4E9EB0(void)
 {
     ReleaseStaticString(0x007B8E80);
@@ -104,5 +105,13 @@ void CC_CDECL S4R_StaticString_4E9EB0(void)
 void CC_CDECL S4R_StaticString_5326F0(void)
 {
     ReleaseStaticString(0x00A0A520);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x532600 (cdecl, no arguments; ret 0): the dynamic initializer of the string at 0xA0A520 from the literal at 0x660A58. The
+ * listing stores the top byte of the saved ecx as the allocator byte; it is written as the empty allocator (0). */
+void CC_CDECL S4R_StaticString_532600(void)
+{
+    msvc6::InitMsvcStringFromLiteral(util::StaticStringAt(0x00A0A520), reinterpret_cast<const char *>(0x00660A58));
     S4R_NO_TAIL_JUMP();
 }

@@ -123,6 +123,26 @@ template <> struct StringOps<wchar_t> {
     static unsigned        Length(const wchar_t *text) { return (unsigned)MSVCRT_wcslen(text); }
 };
 
+/* The dynamic initializer of a global std::string built from a literal (0x532600, 0x53EDC0). The listing zeroes the object (its
+ * allocator byte is the top byte of the saved ecx: it has no value, the allocator is empty), calls _Tidy(true), and stops for an empty text.
+ * Otherwise it calls _Copy(n), copies the bytes, sets len = n and the terminator. The listing's _Xlen check cannot fail for a
+ * literal, so it is not reproduced. */
+inline void InitMsvcStringFromLiteral(MsvcString &object, const char *text)
+{
+    object.allocator = 0;
+    object.ptr = 0;
+    object.len = 0;
+    object.res = 0;
+    unsigned n = StringOps<char>::Length(text);
+    MSVCP60_Tidy(&object, true);
+    if (n == 0)
+        return;
+    msvcp_string_copy_buffer(&object, n);
+    __builtin_memcpy(object.ptr, text, n);
+    object.len = n;
+    object.ptr[n] = 0;
+}
+
 }
 
 /* hook thunk for the two copies of BasicString<char>::ReleaseShared (0x4961E0, 0x496040); defined in msvc6_string.cpp */

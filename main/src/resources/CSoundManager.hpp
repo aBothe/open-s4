@@ -60,6 +60,8 @@ public:
     bool     LoadDirPlaylist(const char *dir);                     /* 0x4f38d0 */
     bool     LoadPlaylists(int race, const char *dir);             /* 0x4f3c10 */
     bool     LoadRacePlaylists(int race, const char *dir);         /* 0x4f3c80 */
+    unsigned CrossFade(unsigned first, unsigned soundId, int targetVolume, int fadeTime);      /* 0x4f4520 (CSoundManager_Fade.cpp) */
+    unsigned FadeInSound(unsigned soundId, int startVolume, int targetVolume, int fadeTime);   /* 0x4f45c0 (CSoundManager_Fade.cpp) */
 
     int           m_pan;            /* +0x00: pan of GUI sounds (0x40 = centre) */
     int           m_musicLevel;     /* +0x04: music volume as given to the engine, 0..127 */
@@ -101,6 +103,8 @@ void     CC_THISCALL S4R_CSoundManager_Update(resources::CSoundManager *self);
 bool     CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(resources::CSoundManager *self, const char *dir);
 bool     CC_THISCALL S4R_CSoundManager_LoadPlaylists(resources::CSoundManager *self, int race, const char *dir);
 bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(resources::CSoundManager *self, int race, const char *dir);
+unsigned CC_THISCALL S4R_CSoundManager_CrossFade(resources::CSoundManager *self, unsigned first, unsigned soundId, int targetVolume, int fadeTime); /* 0x4F4520 */
+unsigned CC_THISCALL S4R_CSoundManager_FadeInSound(resources::CSoundManager *self, unsigned soundId, int startVolume, int targetVolume, int fadeTime); /* 0x4F45C0 */
 const char *CC_CDECL S4R_CSoundManager_SoundName(unsigned id); /* 0x4F31E0 (cdecl; one stack argument; plain ret) */
 
 #endif

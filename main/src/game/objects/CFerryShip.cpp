@@ -237,7 +237,6 @@ int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
 uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
 {
     (void)unused;
-    using FindFn = uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t *, int32_t *);
     int32_t x = 0;
     int32_t y = 0;
     const int32_t best = SearchNeighbourCells(&x, &y);
@@ -256,7 +255,7 @@ uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
     if (distance >= limitAC) {
         return 0;
     }
-    if (reinterpret_cast<FindFn>(static_cast<uintptr_t>(0x00465C90u))(this, id, &x, &y) == 0) {
+    if (FindPathToFreeNeighbourCell(id, &x, &y) == 0) {
         return 0;
     }
     return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);

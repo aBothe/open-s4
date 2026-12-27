@@ -72,6 +72,10 @@ public:
     static uintptr_t &LastGetterD() { return GAME_VAR(uintptr_t, 0x00A326CC); }
     static uintptr_t &LastGetterE() { return GAME_VAR(uintptr_t, 0x00A329E8); }
     static uintptr_t &LastGetterF() { return GAME_VAR(uintptr_t, 0x00A329EC); }
+    /* written by GetJobFrameImage only: the table pointer of the job (other files), or of the direction (building files) */
+    static uintptr_t &LastGetterG() { return GAME_VAR(uintptr_t, 0x00A326C8); }
+    /* written by GetJobFrameImage only: the direction list (other files), or the image (building files) */
+    static uintptr_t &LastGetterH() { return GAME_VAR(uintptr_t, 0x00A3270C); }
     static uintptr_t *&LastJob() { return GAME_VAR(uintptr_t *, 0x00A329F0); }
     /* number of directions of a job, by file */
     static const int *DirectionCounts() { return reinterpret_cast<const int *>(0x00604A30); }
@@ -92,6 +96,18 @@ public:
     unsigned GetJobFrameCount(unsigned file, unsigned job, int dir);
     /* 0x5880B0 (thiscall, six arguments; ret 0x18; returns true on every path): the outputs are described in CGfxManager.cpp */
     bool     FindImageEntry(unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut);
+    /* 0x587EB0 (thiscall, five arguments: out, file, job, dir, frame; ret 0x14; returns eax: the image index of
+       FindImageEntry in the building files, else the palette of the job). A job of 0x16E or more is job 0. Building files
+       are 10..18 here (the original's bound 0x13), where FindImageEntry takes 10..19. */
+    uintptr_t GetJobFrameImage(uintptr_t *out, unsigned file, unsigned job, int dir, unsigned frame);
+    /* 0x587F90 (thiscall, three arguments: out, file, imageNumber; ret 0xC; returns eax: the index of FindImageEntry, -1 when none) */
+    int       GetImageByNumber(uintptr_t *out, unsigned file, unsigned imageNumber);
+    /* 0x587FF0 (thiscall, three arguments: file, job, direction; ret 0xC; returns al). Guessed meaning: whether the
+       direction of the job holds an image. The GUI file has one direction (0); building files take the job as a .dil entry
+       and need direction 0. */
+    bool      HasDirectionImage(unsigned file, unsigned job, unsigned direction);
+    /* 0x588080 (thiscall, five arguments: file, value, entryOut, subEntryOut, frameOut; ret 0x14; returns al) */
+    bool      FindImageEntryWithoutIndex(unsigned file, unsigned value, int *entryOut, int *subEntryOut, int *frameOut);
     bool     PutAccessoryIcons();
     bool     PutLandscapeObjects();
     bool     LoadGfx(int file, bool mapped, int version);
@@ -134,6 +150,10 @@ bool     CC_THISCALL S4R_CGfxManager_PutLandscapeObjects(resources::CGfxManager 
 unsigned CC_THISCALL S4R_CGfxManager_GetJobFrameCount(resources::CGfxManager *self, unsigned file, unsigned job, int dir);
 bool     CC_THISCALL S4R_CGfxManager_GetJobRange(resources::CGfxManager *self, unsigned file, int job, int *first, int *last);
 bool     CC_THISCALL S4R_CGfxManager_FindImageEntry(resources::CGfxManager *self, unsigned file, unsigned value, int *indexOut, int *entryOut, int *subEntryOut, int *frameOut); /* 0x5880B0 */
+uintptr_t CC_THISCALL S4R_CGfxManager_GetJobFrameImage(resources::CGfxManager *self, uintptr_t *out, unsigned file, unsigned job, int dir, unsigned frame); /* 0x587EB0 */
+int      CC_THISCALL S4R_CGfxManager_GetImageByNumber(resources::CGfxManager *self, uintptr_t *out, unsigned file, unsigned imageNumber); /* 0x587F90 */
+bool     CC_THISCALL S4R_CGfxManager_HasDirectionImage(resources::CGfxManager *self, unsigned file, unsigned job, unsigned direction); /* 0x587FF0 */
+bool     CC_THISCALL S4R_CGfxManager_FindImageEntryWithoutIndex(resources::CGfxManager *self, unsigned file, unsigned value, int *entryOut, int *subEntryOut, int *frameOut); /* 0x588080 */
 msvc6::MsvcString *CC_CDECL S4R_GfxConcat(msvc6::MsvcString *out, const msvc6::MsvcString *a, const char *b);
 void     CC_THISCALL S4R_GfxGetGuiImage(resources::CGfxManager *self, uintptr_t *out, unsigned idx);
 void     CC_THISCALL S4R_GfxGetGuiImage2(resources::CGfxManager *self, uintptr_t *out, int idx, int unused);

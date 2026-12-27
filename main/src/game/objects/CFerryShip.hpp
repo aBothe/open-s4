@@ -102,6 +102,13 @@ public:
        packed cell (y << 16) + x; otherwise 0. The name is a guess. */
     uint32_t PickNearbyCell(uint32_t unused, uint32_t id);
 
+    /* 0x465C90 (stdcall, three stack arguments: the object id, the pointers to x and y; ret 0xC; the answer is al; static, the
+       ferry is not used). The helper of PickNearbyCell: the neighbour cells of (*x, *y) are tried in order; a settler needs a
+       clear cell (flag bit 0 and a zero cell word), another kind needs util::PointAcceptedForKind as well; then the path search
+       (AStarTiling::FindPath from the object's position) must reach the cell. The first cell that passes is stored in *x and *y.
+       The name is a guess; the neighbour table and the path flags are in the .cpp. */
+    static uint8_t CC_STDCALL FindPathToFreeNeighbourCell(uint32_t id, int32_t *x, int32_t *y);
+
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -194,6 +201,7 @@ void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *se
 void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShip *self, void *target);
 int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY);
 uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
+uint32_t CC_STDCALL S4R_CFerryShip_FindPathToFreeNeighbourCell(uint32_t id, int32_t *x, int32_t *y); /* 0x465C90 (stdcall, ret 0xC) */
 void CC_THISCALL S4R_CFerryShip_ProcessEntries(game::simulation::CFerryShip *self); /* 0x4659C0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CFerryShip_ApplyEntries(game::simulation::CFerryShip *self); /* 0x465680 (thiscall, ret 0; slot 4) */
 void CC_THISCALL S4R_CFerryShip_StepWalkerAndEntries(game::simulation::CFerryShip *self); /* 0x4653E0 (thiscall, ret 0; slot 36) */

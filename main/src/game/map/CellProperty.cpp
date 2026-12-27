@@ -81,22 +81,39 @@ bool EitherOdd(int32_t x, int32_t y)
 
 /* the mode global at 0xA325A4 (its name is not known; read as a signed value by the getters that use it) */
 
-/* one row of the property table at 0x665500: the tag byte, the getter (zero ends the table), the name text and a zero dword */
+/* one row of the property table at 0x665500: the tag byte, the getter (zero ends the table), the name text and the cycle
+   length dword (the lookup's counter wraps to 0 at it; 0x581310) */
 struct PropertyRow {
     uint8_t     tag;      /* +0x00: the letter that selects the getter */
     uint8_t     pad01[3];
     void       *getter;   /* +0x04 */
     const char *name;     /* +0x08 */
-    uint32_t    zero;     /* +0x0C */
+    uint32_t    cycleLength; /* +0x0C */
 };
 static_assert(sizeof(PropertyRow) == 0x10, "PropertyRow size");
 static_assert(offsetof(PropertyRow, getter) == 0x04, "PropertyRow::getter");
 static_assert(offsetof(PropertyRow, name) == 0x08, "PropertyRow::name");
+static_assert(offsetof(PropertyRow, cycleLength) == 0x0C, "PropertyRow::cycleLength");
+
+/* one row of the second property table at 0x6657D0 (8 bytes): the tag byte and a value dword; a zero value ends the table */
+struct SecondaryPropertyRow {
+    uint8_t  tag;      /* +0x00 */
+    uint8_t  pad01[3];
+    uint32_t value;    /* +0x04 */
+};
+static_assert(sizeof(SecondaryPropertyRow) == 0x08, "SecondaryPropertyRow size");
+static_assert(offsetof(SecondaryPropertyRow, value) == 0x04, "SecondaryPropertyRow::value");
 
 /* _strnicmp of the game's C runtime import (the slot at 0x5C1614, cdecl) */
 int StrNiCmp(const char *a, const char *b, size_t count)
 {
     return ((int(CC_CDECL *)(const char *, const char *, size_t))(*reinterpret_cast<void *const *>(0x005C1614u)))(a, b, count);
+}
+
+/* 0x581450 (thiscall on the global string at 0x7B8E90, one argument: the text; ret 4): the original's string store, still called */
+void LogLine(const char *text)
+{
+    ((void(CC_THISCALL *)(void *, const char *))0x00581450u)(reinterpret_cast<void *>(0x007B8E90u), text);
 }
 
 } /* namespace */
@@ -546,6 +563,70 @@ bool CellProperty::SetRowTagByName(const char *name, int32_t tag)
     }
 }
 
+/* 0x581310 (cdecl; one argument: the tag byte; ret 0; returns eax): the getter of the first row of the property table whose tag is
+   the argument; 0 when there is none. The row's counter (InGameMode, 0xA325A4) counts the calls for the same row and wraps to 0 at
+   the row's cycle length. The row's name is logged through LogLine: "name (counter)" when the cycle length is above 0, else the
+   name. A row found by a different index than the last one restarts the counter, and a not-found tag resets the last index to -1
+   and the counter to 0. Without a row, a tag other than 0 is looked up in the second table (0x6657D0): the value of its row goes to
+   the object of [0x7792A0] + 0xC through 0x47F3A0, and the lookup returns 0. The object at 0x7792A0 is not known (guess: a manager). */
+uint32_t CellProperty::LookupRowByTag(uint8_t tag)
+{
+    PropertyRow *table = reinterpret_cast<PropertyRow *>(0x00665500u);
+    if (tag != 0 && table->getter != nullptr) {
+        PropertyRow *row = table;
+        for (;;) {
+            if (row->tag == tag) {
+                const int32_t rowIndex = static_cast<int32_t>(row - table);
+                int32_t counter;
+                if (LastRowIndex() != rowIndex) {
+                    LastRowIndex() = rowIndex;
+                    counter = 0;
+                } else {
+                    const int32_t nextCounter = InGameMode() + 1;
+                    counter = nextCounter >= static_cast<int32_t>(row->cycleLength) ? 0 : nextCounter;
+                }
+                InGameMode() = counter;
+                if (static_cast<int32_t>(row->cycleLength) > 0) {
+                    char buffer[0x400];
+                    __builtin_memset(buffer, 0, sizeof buffer);
+                    ((int(CC_CDECL *)(char *, size_t, const char *, ...))(*reinterpret_cast<void *const *>(0x005C1770u)))(
+                        buffer, 0x3FFu, "%s (%i)", row->name, counter);
+                    LogLine(buffer);
+                } else {
+                    LogLine(row->name);
+                }
+                return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(row->getter));
+            }
+            if (row[1].getter == nullptr) {
+                break;
+            }
+            ++row;
+        }
+    }
+    LastRowIndex() = -1;
+    InGameMode() = 0;
+    if (tag == 0) {
+        return 0;
+    }
+    SecondaryPropertyRow *second = reinterpret_cast<SecondaryPropertyRow *>(0x006657D0u);
+    if (second->value == 0) {
+        return 0;
+    }
+    for (;;) {
+        if (second->tag == tag) {
+            uint8_t *manager = GAME_VAR(uint8_t *, 0x007792A0u);
+            void *receiver = *reinterpret_cast<void **>(manager + 0x0C);
+            ((void(CC_THISCALL *)(void *, uint32_t))0x0047F3A0u)(receiver, second->value);
+            return 0;
+        }
+        if (second[1].value == 0) {
+            break;
+        }
+        ++second;
+    }
+    return 0;
+}
+
 } /* namespace game::map */
 
 /* hook entries: each one returns the value the original leaves in eax */
@@ -702,6 +783,13 @@ uint32_t CC_STDCALL S4R_CellProperty_XOrY(int32_t x, int32_t y)
 bool CC_CDECL S4R_CellProperty_SetRowTagByName(const char *name, int32_t tag)
 {
     return game::map::CellProperty::SetRowTagByName(name, tag);
+}
+
+uint32_t CC_CDECL S4R_CellProperty_LookupRowByTag(uint8_t tag)
+{
+    const uint32_t getter = game::map::CellProperty::LookupRowByTag(tag);
+    S4R_NO_TAIL_JUMP();
+    return getter;
 }
 
 uint32_t CC_STDCALL S4R_CellProperty_RecordByteForMode(int32_t x, int32_t y)

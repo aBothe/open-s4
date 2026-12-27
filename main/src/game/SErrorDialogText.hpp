@@ -15,4 +15,8 @@ struct SErrorDialogText {
    MSVCP60 _Tidy(true), so the pointer, length and capacity are cleared (SErrorDialogText.cpp). */
 void CC_CDECL S4R_SErrorDialogText_Release(void);
 
+/* 0x53EDC0 (cdecl, no arguments; ret 0): the dynamic initializer of the error text: an empty std::string (the literal at
+   0x6829C4 is ""), registered for its destructor 0x53EEB0 (SErrorDialogText.cpp). */
+void CC_CDECL S4R_SErrorDialogText_Init(void);
+
 #endif

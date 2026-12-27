@@ -586,3 +586,15 @@ the original yet (`S4REBUILD=0`); that would settle whether a port causes it.
   ReadMapFileChecksum (no known caller), the parser-error path of LoadXml.
 - Skipped, still original: 0x5754C0 (netgame.ini reader, about 7 KB, SEH with a catch block; port it in two halves),
   0x485480 (x87 code with an event), 0x469300 (CVehicle::LoadBase, stream reads), 0x577540 (frame layout not mapped).
+
+## Eighth wave (17 ports)
+
+- Ported: CGfxManager::GetJobFrameImage, GetImageByNumber, HasDirectionImage, FindImageEntryWithoutIndex (0x587EB0-0x588080),
+  CFileEx::Construct (0x589B20), CBlockCipher::XorStringWithKey and XorFirstRegisterByte (0x5899A0, 0x589A70),
+  CSoundManager::CrossFade and FadeInSound (0x4F4520, 0x4F45C0), CellProperty::LookupRowByTag (0x581310),
+  CFerryShip::FindPathToFreeNeighbourCell (0x465C90), and the string initialisers 0x4D6280, 0x4DE410, 0x4DCF20, 0x4E9DC0,
+  0x532600, 0x53EDC0.
+- No caller found: the four CGfxManager accessors, the two cipher functions, the two sound fades.
+- Skipped, still original: 0x589D10, 0x58A8C0, 0x588C30, 0x588DF0 (stack temporaries and unwind states not mapped),
+  0x47F630, 0x47F720, 0x47F870 (Lua helpers with no reference in the exe), 0x4F69F0 (log stream writer), 0x4F75F0, 0x4EA110,
+  0x581C90, 0x582000 (exception frames), 0x49B660, 0x51C5D0, 0x51DBE0, 0x520460, 0x5211B0 (classes or second halves not read).
