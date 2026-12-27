@@ -52,4 +52,4 @@ Folders under `main\src`: `engine\` holds the engine DLL interfaces (`IEventEngi
 
 Rules for types: one type per header; a new header is named after its type (`CellKind.hpp`). Some headers outside `src\game` still hold several types.
 
-`tools\` holds the analysis helpers (Python, Ghidra headless scripts, `checkrets.py`) and `tools\test\` the PowerShell test scripts. The rules for both are in `.claude\skills\s4-rebuild\SKILL.md`.
+`tools\` holds the analysis helpers (Python, Ghidra headless scripts, `checkrets.py`) and `tools\test\` the PowerShell test scripts. The rules for both are in `.claude\skills\s4-rebuild\SKILL.md`; the C++ coding rules are in `.claude\skills\s4-coding\SKILL.md`.

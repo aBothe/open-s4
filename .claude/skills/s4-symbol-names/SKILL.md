@@ -6,8 +6,9 @@ description: Deduce meaningful names for unnamed symbols (fields, offsets, gette
 # S4 symbol naming: decode names from evidence, make method code expressive
 
 Repository: `Exe\decomp\rebuild\` (the game is `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`). Read `.claude\skills\s4-rebuild\SKILL.md` for the
-shell rules (PowerShell for build, test and tools; Bash only for git), the namespace and class rules, and the build and
-test steps. This skill does not repeat them; it says how to find and apply names.
+shell rules (PowerShell for build, test and tools; Bash only for git) and the build and test steps. Before changing C++,
+load the `s4-coding` skill (`.claude\skills\s4-coding\SKILL.md`): it has the namespace, class, member, constant and
+table-type rules. This skill does not repeat them; it says how to find and apply names.
 
 ## 1. Rules that always hold
 - **Evidence first.** A name is given only when a caller, a string, a table, RTTI, a vtable slot or a Lua binding
@@ -53,58 +54,17 @@ Accept a name when at least two of these agree. Note the disagreement otherwise.
   `SetX`. Keep the thunk `S4R_<Class>_<Name>` in step with the member name.
 - Table indices: name the table by what it indexes (`killsByAttacker`, `killsByOwner`), not by a number.
 - Table types: a global table indexed by an id gets a class named after its content (`EcoSectorCells`), and its
-  element a struct named after one entry (`EcoSector`); section 4, rule 8.
+  element a struct named after one entry (`EcoSector`); "Tables indexed by an id" in `s4-coding`.
 - Constants: a game value gets a named constant at the top of the file (`kMaxDisplayedStrength = 0x180`); plain
-  arithmetic (shifts, `* 0x1128`, `+ 4`) stays literal (see the constants section of the s4-rebuild skill).
-- One type per header; a new type gets its own header named after it.
-- Namespaces and class placement as in the s4-rebuild skill. Do not add `using namespace` to a header.
+  arithmetic (shifts, `* 0x1128`, `+ 4`) stays literal ("Constants" in `s4-coding`).
+- Files, namespaces and class placement as in `s4-coding`.
 
 ## 4. Make method code expressive
-A rebuilt method should read as the game's logic, with the layout and the magic numbers in one place.
-Apply these steps to the functions you touch (do not sweep other files for them):
-1. **Replace raw offsets** on typed pointers with named members, and add a `static_assert(offsetof ...)` in the
-   header. Cast to `char *` only for the per-player block arithmetic and say so in the comment.
-2. **Replace repeated record arithmetic** (`this + 0x112C + 0x1128 * (p - 1)`) with one helper (`Record(p)`) that
-   returns the block, and use it everywhere in the class. Check the 1-based index (the code here uses `p - 1`).
-3. **Name the magic numbers** that mean something in the game: thresholds, limits, flags, scale factors with a
-   meaning (`100` for a percentage, `0x180` as a cap). Keep shifts and plain masks literal.
-4. **Split long functions** at their logical steps only when each step has a name the reader needs ("the value
-   scaled to the record", "the clamp to the minimum"). Keep the hook's signature and `ret` size unchanged.
-5. **Use the field names in comments** instead of offsets; keep the original address in the first line of the comment.
-6. **Keep the original's bugs** with a `/* bug of the original kept: ... */` comment; do not "fix" them while naming.
-7. **Give the function a name that says its job** when the `S4R_` name is a guess (the member name, not the address).
-8. **Extract table expressions into a table type.** An expression that indexes a global table by an id, such as
-   `GAME_VAR(int32_t, kEcoSectorCells + static_cast<uintptr_t>(id) * 4)`, `GAME_VAR(uint32_t, kEcoSectorCells + 4u * id) = 0`
-   or `GAME_VAR(int32_t, kEcoSectorCells + 4u * ecoSector) += 1`, is replaced by a table class and an element struct:
-   - **Check first** whether a type for the table or its element exists: `git grep -n -i "<table address>"` and
-     `git grep -n "class \w*\|struct \w*"` in the folder. Reuse it. Do not reuse a type for a different table: the game
-     object at 0x7798A4 (`CEcoSector`) is not the cell-count table at 0x8F3E0C, so the struct is `EcoSector`, not `CEcoSector`.
-   - **The table class** (`EcoSectorCells`) holds the table's address as `static constexpr uintptr_t kAddress` and the
-     entry count, and returns the element through `static Elem &At(uint32_t id)`. The name is what the table holds,
-     not its address. Put the address comment and the evidence in the header.
-   - **The element struct** (`EcoSector`) holds one dword or record. Each property is an accessor (`CellCount()`,
-     `SetCellCount(n)`) and a `static_assert(sizeof(...) == N)` pins the size. A step the original does
-     (`+= 1` in CountSectors) becomes a named method (`AddCell()`). The struct keeps the private field with its offset
-     comment, like `TileRecord`.
-   - **Namespace and files**: the folder's namespace (`game::map`), one type per header (`EcoSector.hpp`,
-     `EcoSectorCells.hpp`). The owner (`CTiling.cpp`) includes the new header; the owner's header keeps only the
-     comment that points to the table class.
-   - **The address arithmetic stays as the original computes it.** `At(id)` indexes an `Elem *` with `id`, which
-     gives the same bytes as `base + id * sizeof(Elem)` in 32-bit pointer arithmetic. The casts are dropped only when
-     the index type has the same bits.
-   - **Neighbouring globals and bulk loops.** Look at the addresses around the table (`findptr.py`, the owner's
-     constants): a scalar right in front of or behind it that the same functions use (the search cursor at 0x86BE00 in
-     front of the cache at 0x86BE04) belongs in the table class (`Cursor()`, `SetCursor()`). A loop that fills or clears
-     the whole table (RebuildSectors) becomes a static method of the table class (`MarkAllUnused()`, `Clear()`), written
-     with the original's element width (0x2000 dwords for a 0x4000-word table) so the bytes stay the same.
-     Two tables used by the same functions stay two classes: do not merge tables of different address or element size.
-   - **Index ranges the original does not check** (a key up to 0xFFFF into a 0x4000-entry table) are kept as the
-     original does them; write the overrun in the table header as a bug of the original kept (rule 6).
-   - Verify it as a rename (section 6): the trace must be identical.
-
-Do not add abstractions the original code does not need (no templates, no policy objects). A new class is allowed
-only for the table and element types of rule 8, and only when the table is used by the class. A helper that is used
-once and does not name a step is not expressive, it is noise.
+A rebuilt method reads as the game's logic, with the layout and the magic numbers in one place. Apply `s4-coding`
+("Members, not offsets", "Tables indexed by an id", "Constants") to the functions you touch. In addition:
+1. Use the field names in comments instead of offsets; keep the original address in the first line of the comment.
+2. Give the function a name that says its job when the `S4R_` name is a guess (the member name, not the address).
+3. A table-type change is verified like a rename (section 6): the trace must be identical.
 
 ## 5. Procedure for one symbol or one class
 1. Read the header and the `.cpp` of the class (`main\src\game\...`), its thunks in the header and the `kHooks[]`

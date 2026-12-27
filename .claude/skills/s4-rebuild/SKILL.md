@@ -10,6 +10,12 @@ Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is 
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
 Read `DEVELOPMENT.md` first ("Source files": the layout and where each file's details are; "Documentation": the other documents). The bugs found so far are in `BUGS.md`.
 
+## Coding rules: load `s4-coding`
+Before writing or changing C++ in `main\src`, load the `s4-coding` skill (Skill tool;
+`.claude\skills\s4-coding\SKILL.md`). It holds the rules for namespaces, classes and members, globals, constants,
+pointers, the MSVC6 ABI and the traps that compile and then break the game. An agent that writes or reviews code is
+told to read that file.
+
 ## Agents
 Agents (the Agent tool) may always be used with this skill, without asking first. Tell an agent to report only (no edits,
 no game starts) and verify its key claims in the disassembly (see "Porting methodology").
@@ -29,130 +35,8 @@ no game starts) and verify its key claims in the disassembly (see "Porting metho
   The DLL loads before the CRT static initializers run, so those can be hooked too.
 - `src\dllmain.cpp` `kHooks[]`: `{original address, {first 5 bytes}, replacement, name}`. The DLL checks the
   5 bytes, then writes `E9 rel32` at the original entry. `S4REBUILD=0` installs nothing (original runs).
-- S4_Main has no relocations: game globals and functions are fixed addresses. Globals are declared with their owner,
-  not in `src\s4.h` (see "Globals: owned by their class" below); original functions stay in `src\s4.h` or their owner
-  (`GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls). Imports are named in `msvc6_crt.h`, `msvc6_msvcp.h`,
-  `BBSupportImports.h`, `Win32Imports.h`, `GameDllImports.h` and the `engine\` classes; do not write `IAT_PTR` casts elsewhere.
+- S4_Main has no relocations: game globals and functions are fixed addresses (how to declare them: `s4-coding`).
 - Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
-
-## Namespaces: every class and struct has one
-Always assign a namespace to every class and struct you add or touch in `src`. No exceptions, including small
-helper structs in a `.cpp` file.
-- Layers (dependencies point down only: a lower layer never includes a higher one):
-  base (`msvc6`, `util`, `io`, `config`) -> engine (`engine` interfaces, `resources` managers) -> add-ons (`addons`)
-  -> simulation (`game::ecosector`, `game::movement`, `game::animals`, `game::roles`, `game::savegame`) -> scripting
-  (`game::script`) -> networking (`game::net`) -> UI and flow (`game::states`).
-- One namespace per folder, named after it. The eco-sector classes are in `game::ecosector` (see below).
-- Roles (`game/roles/`, namespace `game::roles`): the shared layer stays at the top of the folder and is included by the
-  families, never the other way round: `ISettlerRole`, `ISelectableSettlerRole`, `RoleEvent`, `RoleConstants`, `GoalTable`,
-  and the building and pile interfaces `IBuildingRole`, `IPileRole`. The families are subfolders with one namespace each:
-  `game/roles/settlers/` -> `game::roles::settlers` (settler roles: the vtable has the settler-role base step 0x458F20 in slot 4),
-  `game/roles/buildings/` -> `game::roles::buildings` (building roles, derived from IBuildingRole),
-  `game/roles/piles/` -> `game::roles::piles` (pile roles, derived from IPileRole). A family header includes the shared
-  layer by its path (`"game/roles/ISettlerRole.hpp"`); the shared layer never includes a family header. Classify a role
-  by its vtable shape, not by its catalog name (CHJBRole, slot 4 = 0x458F20, is a settler role).
-- Target subgroups, by responsibility (one class per file; a group never depends on a more specific one):
-  - `io::file`: opening, reading and seeking files through the game's file system: `CFile`, `CFileEx`, `CFileSystem`,
-    `FileLookup`, `FileExists`.
-  - `io::archive`: reading game archives such as `game.lib`: `CLibraryArchive`.
-  - `io::stream`: byte streams in memory or to a string: `CMemStream`, `COStrStream`.
-  - `io::codec`: transforming bytes, ciphers and the packed format: `Cipher`, `PackedDecoder`, `PackedEncoder`,
-    `PackedSort`.
-  - `io::chunk`: the chunked map and save format, built on the groups above: `CMapFile` (and its parts), `ChunkRecord`.
-  - Other folders are split the same way when they mix responsibilities (for example `game::states` for menus and the
-    in-game HUD, `game::script` for the Lua bindings and the command tables).
-- The subgroup moves are separate batches, after the `game` batches are merged, one move per commit.
-- Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
-  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game::ecosector`, `game/cheats/` -> `game::cheats`, `game/net/` -> `game::net`,
-  `game/states/` -> `game::states`; its subgroups: `game::states::menus` (main menu, load game, tutorial, credits, the
-  small menu states), `game::states::campaigns` (single player and Three Races, Dark Tribe), `game::states::addons`
-  (the Add-On and Mission CD menus and briefings; some of their files are in `game/states/campaigns/`),
-  `game::states::game` (CStateGame and its parts). Inside `game::states` a name from
-  the outer `game` or `addons` is written `::game::` / `::addons::` (a shadowing rule of the move).
-- MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
-- Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before
-  inventing a new top-level namespace for a whole folder.
-- Put the whole class and its out-of-line definitions inside the namespace block. Do not forward-declare a class
-  at file scope (`class X;`) when it lives in a namespace: the global one is a different type and shadows the real one.
-- Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
-
-## Globals: owned by their class
-- A game global whose type is a class is a singleton object at a fixed address. Declare it in the class's own header
-  as an accessor, and nothing else:
-  ```cpp
-  class CLibraryArchive {
-  public:
-      static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10); }
-  };
-  ```
-  Use `Instance()` for the object. Never use a function-local `static` (the game constructs the object at its fixed
-  address and the rebuild must not create a second one), and never a free `g_` variable of the class type.
-- The address is written once, in that accessor. A global that is a pointer stored at an address gets a separate
-  accessor that returns the pointer (`static T *Current()`), so the object and the pointer are not confused (the
-  `g_libraryManager` crash came from exactly that).
-- A global that is not a class (a flag, a counter, a table) is declared with its owner: a `static` member of the
-  class that uses it, or a named constant in the owner's header (`GAME_VAR` in that header, not in `s4.h`).
-- A file uses a global by including its owner's header. `s4.h` declares a global only while it is used by several
-  folders and has no owner yet; move it out when the owner is known.
-- Batch trims apply this rule to the globals of the folder they work on.
-
-## Using-directives and includes: include what you use
-- No `using namespace` in any header. Headers spell names with their namespace (`game::ecosector::supply::CBuildingSupplyPriority`).
-  A `using` declaration (`using game::ecosector::supply::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
-  a function.
-- `src\s4.h` is not an umbrella: no `using namespace` lines and no list of every class. It keeps only what almost every
-  file needs (the MSVC ABI basics, the common game globals). Trimming it is planned; do not add to it.
-- A `.cpp` includes the headers of the classes it uses, by path (`"game/CEcoSector.hpp"`). Do not rely on an include
-  from another header to bring a class in.
-- A global's owner header is included only by a file that calls the global's accessor (`Instance()`, `Current()`) or
-  names the type. A file that only receives the pointer from a call (a function parameter, a return value) does not
-  include the owner header; it needs only the type name, and a forward declaration if that is enough.
-- A per-folder header (e.g. `game/roles/RoleTypes.hpp`) is allowed only when most files of that folder need most of
-  what it declares. It is not the default; do not add one for a folder just to save includes.
-
-## Constants: name the game values, keep the arithmetic
-- Give a name (a `#define` or `constexpr` at the top of the file) to a value that means something in the game or in the
-  control flow: a probability or threshold, a kind or object id, a flag, a mode or state number, a tick period, a
-  special-case value, a game address (`GAME_VAR`), a vtable slot.
-- Keep the arithmetic as literal numbers: shifts (`>> 4`), offsets into structs and records (`+0x20`), sizes of records
-  and entries (`* 42`), bit masks used only for bit operations (`& 0xF`), and small bias or loop terms (`- 2`, `+ 2`,
-  `% 6`, `< 5`). Name a mask only when it is a game flag (`CELL_FLAG_BLOCKED`).
-- When the original code uses a number as an address or a constant, keep its comment with the original address.
-- Extract shared constants per folder or scope: when two or more files of one folder (or one class family, e.g.
-  the settler roles in `game\roles\`) use the same game address, vtable slot, flag or table layout, move it into one
-  `<folder>\<Scope>Constants.hpp` (e.g. `game\roles\RoleConstants.hpp`) that they include. Keep a name in the
-  file that uses it alone; keep per-class event types and states in that class's `.cpp`. When adding a constant
-  to a file, first check the folder's constants header and the other files in the folder for the same value.
-
-## Typed pointers: names, not offsets, for every type (now and later)
-- When a pointer's type is known (a class or struct from `src`, such as `ObjectBase *`, `MovingEntity *`,
-  `CGameSettings *`, `game::movement::CWalking *`), read and write its fields by name, not by `*(T *)(p + 0xNN)`.
-  A new type counts as soon as its header exists, even if it is still a guess.
-- Pin every named offset with a `static_assert(offsetof(...) == 0xNN)` in the header, so a wrong name fails to compile.
-- Arithmetic on a typed pointer scales by `sizeof`. `typed + 0x1E` compiles and silently reads the wrong address
-  (this broke the hunt map once). Offsets past the type's size stay bytes: cast to `uint8_t *` or `char *` first,
-  and comment which owner the field belongs to (for example `+0x2A: the next object of the list (not in Building)`).
-- Check every `+ N` on a pointer that you convert from a raw address: a raw `void *` or `char *` that gets a type
-  changes what `+ N` means.
-- When a type is introduced or extended, sweep its folder and the callers for raw offsets on pointers of that type,
-  and convert the ones the type covers. Leave the rest as bytes and list them in the commit message.
-- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousListId`) and
-  say in the comment where the name comes from; rename it when the meaning is known.
-- Verify each conversion with the build (no new errors), `checkrets.py`, and a short seed-trace comparison of the
-  hunt map with the affected hooks skipped and on.
-
-## References instead of pointers, where reasonable
-- Declare a parameter, local or return value as a reference (`T &`, `const T &` when it is only read) when it always
-  names an object: it is never null, it is not reseated, and nobody takes ownership of it. Examples: the object a
-  helper works on (`void ReleaseMapCell(ObjectBase &object)`), a list element inside a loop body, an accessor of an
-  object at a fixed address (`Instance()`).
-- Keep a pointer when null is a valid value or is checked, when the variable is reseated (list walks such as
-  `node = node->listNext`), when it is stored in a game structure or global, when it owns the object (`new` / delete,
-  scalar deleting destructors), for arrays and byte arithmetic, and for `void *` or untyped memory.
-- Check the original before converting: a `test reg, reg` on the argument, or a caller that passes 0, means pointer.
-- Hook entry points (`S4R_*` thunks) and function pointer types for original or virtual calls keep the signature of
-  the binary, with pointers. A thunk dereferences into the member or helper that takes the reference.
-- Apply it to new code and to the functions you touch; do not sweep other files only for this.
 
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
@@ -175,45 +59,7 @@ function calling a nested original that could be rewritten.
      `JAVA_HOME` / `GHIDRA_HOME` override the install paths.
    Ghidra's C is a guide only; the instruction listing is authoritative (argument order, `ret` size, inlined
    `std::string` code, EH state numbers).
-2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\<folder>\*.cpp`, the same folders as the class headers (new subsystem = new file; `build.cmd` finds every `.cpp` below `main\src`). Comment each function with its original address.
-   Name rebuilt functions `S4R_*`; give a still-original one a single named, typed declaration with its address in a comment.
-   A new class gets its own `src\<folder>\<ClassName>.hpp`, in a namespace (see "Namespaces" above), in the folder of its area (`engine`, `io`, `config`,
-   `resources`, `addons`, `game`, `game\states`; see the top of `s4.h`, a new area gets a new folder): include
-   guard, `#include "msvc6.h"` and the headers it needs by their path from `src` (`"io/CFileEx.hpp"`), the class
-   and its `S4R_<Class>_*` hook entry points. Add it to the class includes in `s4.h`.
-   **Classes rule:** before writing, search the RTTI (`tools\rtti.py <exe>`, filter by the subsystem's name) for the
-   class the function belongs to. If RTTI has one (the vtable, or the function is one of its vtable slots or is
-   called with `this` of that class), write a class: `src\<folder>\<ClassName>.hpp` with the named members (offsets
-   checked by `static_assert(offsetof ...)`), the member functions, and `S4R_<Class>_*` thunks for the hooks; name the
-   hook after the class (`"CEcoSector::Push"`). Do not leave such functions as free `S4R_Something` on `char *self`.
-   Objects without RTTI of their own (global managers, helper structs) get a class or struct as well, named after
-   their job and marked in the header comment as a guess. Group the functions of one class in one `.cpp`.
-   **Unnamed classes are allowed:** when the original has no class name for the object (no RTTI, no string, no
-   known owner), the class may stay unnamed in the original. Give it a name after its job (a guess), mark it as a guess
-   in the header comment with the vtable or the constructor it comes from, and rename it when the real name is known.
-   Such a class is still a class in a namespace, with its own file pair, and its functions are not free `S4R_` functions.
-   **Member functions rule:** always try to make a rebuilt function a member of its class, not a free function. A
-   function that takes `this`, reads or writes the object's fields, or is a vtable slot or called with the object's
-   `this` is a member (its hook thunk is `S4R_<Class>_<Name>`, and the member is declared in the class header). When
-   the function does not use `this` (a static helper, a table lookup, a thunk over a global), still try the class first:
-   make it a `static` member when it belongs to the class's job, and declare it in the class header. Use a free function
-   only when no class owns it, and say so in the file's header comment. Adding a member to an existing class is the
-   default; a new class is only needed when no class fits.
-   **Members by symbol rule:** always try to add class members and methods, so that rebuilt code reaches an object's data
-   through code symbols, never through raw offsets. When the original reads or writes a field at a fixed offset of an
-   object (`mov eax, [ecx + 0x20]`), declare the field as a named member of the class (with its offset and size in a
-   comment, and a `static_assert` on `offsetof` where the layout is known) and access it by that name; when the field is
-   read through a call or needs a check, add a getter or setter method and use that. Object layout that is still unknown
-   is recorded in the class header's comment, not hidden in a numeric literal in the function body. Table constants
-   (a global array, a stride) may stay as named constants in the `.cpp`'s anonymous namespace, but the object they index
-   gets a type.
-   **File naming rule:** a `.cpp` is named after the class it contains (`CEcoSector.cpp`, next to `CEcoSector.hpp`), one class
-   per `.cpp` and per `.hpp`; never put several classes in one file, and extract the class of a new function into its own
-   file when its file holds another class. A large class may be split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`).
-   Free functions that belong to no class (the startup code, the save list) go into a descriptively named file; helper
-   classes without a game counterpart (`SUShortVector`, `CTraceRing`) into `util\`, the network session into `game
-et\`.
-   `build.cmd` compiles every `.cpp` below `main\src`, so a new file needs no entry anywhere.
+2. **Write C++** by the rules of `s4-coding`, in the matching `main\src\<folder>\`.
 3. **Hook.** Add a `kHooks` line; take the 5 expected bytes from the exe with pefile, never type them by hand.
    Replace calls from already rebuilt code to the original with direct calls to the new function.
 4. **Build:** `build.cmd` (zig cc, `-target x86-windows-gnu`; `ziglang` Python package works).
@@ -233,46 +79,18 @@ et\`.
 - Check every field offset against the class header and its `static_assert`s. When an offset conflicts with the
   header (the military slot 6 port: `+4` read as a vector begin where the header names it `serial`), stop that function,
   write the conflict in the class header comment, and port the next one. Do not guess a layout to get the port done.
-- A cast to an original address states the callee's convention, and nothing checks it: read the callee's first
-  instructions (`ecx` used before written = `CC_THISCALL`, pass the object). `AddObjectRecord` called the thiscall
-  `0x41A2A0` without its pile for months. `& $env:PYTHON -I tools\checkcalls.py "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe"` checks every
-  such cast; run it after adding one (its header lists the known harmless hits).
 - An unmapped callee is called through its original address with an ORIG cast, named by its address and what is known
   about it (`((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00432AE0)(this, difference, 0);`). Do not port a
   callee only to port its caller.
 - A subagent's mapping of callees is a read-only report: verify its key claims (the `ret` size, the arithmetic) in
   the disassembly before relying on them.
 - Each hook's 5 expected bytes come from the exe with pefile. Labels in `kHooks` contain no commas.
-- **Pointer global or array: decide from the listing before writing the access.** An address holds either the data
-  itself or a pointer to the data, and the two ports compile equally well:
-  - `mov reg, [addr]`, then `[reg + idx*4]`: `addr` holds a **pointer**. Read it, then index the value.
-  - `[idx*4 + addr]` or `[reg + addr]`: `addr` is the **array base**. Index the address.
-
-  | Spelling | What it reads |
-  |---|---|
-  | `GAME_VAR(T *, addr)[i]`, `(*reinterpret_cast<T **>(addr))[i]` | through the pointer stored at `addr` |
-  | `reinterpret_cast<T *>(addr)[i]`, `((T *)addr)[i]` | the array at `addr` |
-
-  Using the second row for a pointer global reads whatever globals lie behind `addr`. `CLandAnimal::TargetSearch`
-  (`0x681E04`) and the slave role's `SameCellRecord` (`0x681DFC`) did this, the second behind a
-  `#define CELL_RECORD_TABLE` that hid the address.
-- **Use the owner's accessor, not the address.** For the map grids that is `game::map::Landscape::Get()` (`CellFlags()`,
-  `StepFlags()`, `TileIds()`, `CellWords()`, `TerritoryIndex()`, ...). An accessor fixes the number of dereferences in one
-  place. A new pointer global gets an accessor that returns the pointer's value; do not alias its address with a
-  `#define` or `constexpr` (`..._TABLE`, `..._PTR`).
-- **Sweep before the build**, casts and named addresses included, over the files you touched:
-  `rg -n "(reinterpret_cast<[^<>]*\*>\s*\(|\(\s*(const )?[\w:]+ ?\*\s*\))\s*(0x[0-9A-Fa-f]+[uU]?|[A-Z][A-Z0-9_]{5,}|k[A-Z]\w+)\s*\)*\s*\[" main/src`
-  and `rg -n "GAME_VAR\([^)]*\*\*, *0x[0-9A-Fa-f]+\)\[" main/src`. A hit is not a bug by itself (fixed arrays match
-  too): for each, find the address in the listing (`tools\findptr.py`, `tools\disasm.py`) and apply the rule above.
-- **A passing test does not clear this.** Both bugs above passed `checkrets`, the seed traces and the route tests;
-  storage slot 11 and military slot 27 had the same fault in branches no route reached. The listing is the check.
+- Before writing an access, the traps of `s4-coding` (pointer or array, signedness, return value in `eax`, slot index,
+  buffer sizes) are checked against the listing. A passing test does not clear them.
 - A port that reads a global only in one branch is checked on a route that takes that branch, or the branch is
   named as unverified in the commit message.
 
 ## Checks from batches 16 to 28: what the thunk table does not show
-- Compare the signedness of every bound. A `jl` / `jg` in the listing is a signed compare, `jb` / `ja` unsigned. The
-  rebuilt bound must use the same type: a `uint32_t row` with `row >= 5` disagrees with `jl` for a negative row.
-  CEcoManager::TableEntry was unsigned and was corrected to a signed compare (batch 26); TableByteB5A already had it.
 - Read the member's source against the disassembly at the same address, not only the thunk's name. A thunk can be
   named after a member that does something else. Compare the callees, the stores (vtable, flag bytes) and the order.
 - Scalar deleting destructors share one shape: `push esi; mov esi, ecx; call <body>; test byte [esp+8], 1; je; push
@@ -291,35 +109,6 @@ et\`.
   first five bytes at the address; a thunk that starts with `mov eax, [esp+4]` has `8B 44 24 04` and one more byte.
 - Entries that are not members (the GFX, WINSOCK, MSVCP and MSVCRT imports, the SIMPLENET data) are skipped by
   `find_thunks.py`; they are not part of the rebuild.
-
-## Generalizing same-behaving code: shared helpers, not copies
-- When two or more rebuilt functions run the same instructions with the same callees, the block goes into one helper
-  in the shared header of their group (`game/roles/buildings/BuildingConstants.hpp` for the building roles). The eye
-  catcher, storage and production slot 5 ports all had the level image (0x586770 into the out block at +0x68..+0x74)
-  and the record loop (0x41A2A0 for each listed object whose byte +0x49 is 1); these are `StoreLevelImage` and
-  `AddListedRecords` there.
-- Only identical behavior is shared. Similar-looking blocks that differ in one step (a bound, an extra check, an order of
-  calls) stay separate, or take that difference as a parameter, and the difference is written in the comment.
-- A helper keeps the original's order of side effects. The production slot 5 port calls the level image before the
-  base animation (0x429930), and that order is part of the behavior, not a detail of the layout.
-- Name the helper by what the game does, not by the caller that first needed it. Take the state the block reads as
-  explicit parameters (the role, the list pointers, the out block) rather than reaching into the caller's fields.
-- A header of helpers holds functions and macros only. A new type still gets its own header (one type per header).
-- Refactor the existing callers in the same commit that adds the helper. Build and run checkrets; the hook count must
-  not change and the mismatch count must stay 0. A refactor is not an addition: it does not count toward the batch of
-  three.
-- Do not share across groups to save a few lines. Roles of different groups (the military role and the building
-  roles) share a helper only when the same code is in both and the names still fit.
-
-## Turning a virtual call into a direct one
-- Only when `tools\vtcmp.py` says the slot has one body in the whole family (DIRECT).
-- **A `void` slot may still return something.** A body can leave a result in eax that no type declares and a caller of the
-  original reads (`CEffects::PopRing`'s record reaches GfxEngine through `UpdateCells`; inlining it crashed GfxEngine).
-  The member called directly is `__attribute__((noinline))`, and a caller that passes the result on returns it.
-- The wrapper gets a row in `main\src\WrapperId.hpp` and starts like the others (see `WrapperTrace.hpp`): it counts the
-  call (`$env:S4R_DEFINES='-DS4R_COUNT_WRAPPERS=1'`, logged at detach) and keeps the raw vtable call for
-  `S4REBUILD_SKIP` of the slot's hook or of `wrapper:Class::CallName`, both before the member call.
-  `-DS4R_COMPARE_EXE=0` compiles the vtable branches out (the final switch).
 
 ## Testing rules
 
@@ -388,28 +177,6 @@ Pitfalls of the test scripts:
 - Build from PowerShell (`cmd /c .\build.cmd`); from the Bash tool it silently does nothing. After each run
   check "N of N rebuilt functions installed" in `Exe\S4Rebuild.log`.
 
-## MSVC6 ABI in C++ (`src\msvc6.h`, `src\s4.h`)
-- Compiled with `zig clang --target=i686-pc-windows-msvc -fexceptions -fcxx-exceptions -fno-rtti`, linked with zig's MinGW tools;
-  `src\runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`.
-- A rebuilt state is a C++ class derived from `CGameState`; hook thunks (`S4R_STATE_THUNKS`) call its members
-  qualified, so the original factory, constructor and vtable slots can all be redirected.
-- Events: `CEvn_Event` (inline constructor as VC6 expands it) and `CEvn_Logic` (vtable import 0x5C10AC, 0x20 bytes);
-  some places use the imported constructor `??0CEvn_Event@@QAE@IIIE@Z` instead (`CEvn_Logic::FromImport`).
-- Large structs passed by value (e.g. the 0x9A70-byte statistics copy to 0x4A42A0) work as POD structs: clang
-  copies them to the stack and the thiscall callee pops them.
-- `CC_THISCALL` (this in ECX, callee pops), `CC_STDCALL`, `CC_CDECL`. Check every `ret N`.
-- `std::string` = `MsvcString` {allocator byte, ptr, len, res}, 16 bytes; refcount byte at `ptr[-1]`.
-  `std::wstring` = `MsvcWString` (same layout). Drive them only through MSVCP60 imports via the game's IAT
-  (`MsvcString_Construct`, `MsvcString_Destroy`, `MSVCP60_*`).
-- A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument.
-- Strings by value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
-- C++ exception frames of the original: write an unwind action as `msvc6::UnwindGuard` (`src\UnwindGuard.hpp`; `Dismiss()`
-  on success for a half-built object), a catch block as `try`/`catch`. Older code emulates `catch(...)` with an SEH frame
-
-  (`winmain.cpp`, `S4R_CatchAllHandler` in `CConfigManager.cpp`): record {next, handler, jmpbuf}, `fs:0`, RtlUnwind,
-  `__builtin_setjmp/longjmp`, and register the handler with `__asm__(".safeseh _Name")`.
-- Inlined C++ objects (e.g. BaseLib file classes) are laid out byte for byte as structs with the original vtables.
-
 ## Bugs of the original: always report them
 Whenever analysis shows a bug, quirk, dead code or misleading message in the original:
 1. Keep the original behaviour in the rebuild (unless the user asks for a fix) and mark it with a comment
@@ -419,19 +186,6 @@ Whenever analysis shows a bug, quirk, dead code or misleading message in the ori
    binary (strings with `findstr.py`, references with `Xrefs.java`) before writing them down.
 3. Mention new findings in the reply to the user.
 Differences introduced by the rebuild itself go in `docs/rebuild-differences.md`, not in the bug list.
-
-## Addresses and offsets: use the known symbol, not the raw number
-- Before writing a raw game address (`GAME_VAR(..., 0x009A4134)`, a call target, a table base) or a raw field offset
-  (`[ecx + 0x41B0]`, `+ 0x30`), check whether it already has a symbol:
-  - a field or class member of the object's type in its header (grep the class header and `static_assert`s for the offset);
-  - a named global or constant in the owner's `<Scope>Constants.hpp`, or a `GAME_VAR` name in another file of the folder;
-  - a function, method or thunk that already reaches the data (the getter or setter of that table, a rebuilt member);
-  - a symbol of the game or a DLL, as shown by `disasm.py` annotations (`GfxEngine.dll!?Convert...`), or in `kHooks` labels.
-- If a symbol exists, use it, and keep the address in a comment only where the symbol's comment does not already give it.
-- If no symbol exists, add one (a named member, a getter, or a constant) and say in the comment where the name comes from.
-  Do not add a new raw literal to a function body when a name for the same address is already in the repo.
-- Grep the repo for the address and the offset (`rg -n "0x009A4134|0x41B0"`) before writing them, and again before the
-  commit, so a second copy of a known address does not slip in.
 
 ## Finding code
 - Linear disassembly with `disasm.py` stops at data inside `.text`; disassemble with capstone `skipdata = True` to cover all of it.

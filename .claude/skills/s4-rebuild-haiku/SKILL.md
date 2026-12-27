@@ -11,6 +11,7 @@ Your C++ must do **exactly** what the original does, including its bugs.
 
 The repository is `A:\gog-games\Settlers 4 Gold\Exe\decomp\rebuild`. The game is `A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe`.
 The full rules are in `.claude\skills\s4-rebuild\SKILL.md`. Read a section there when this file does not cover your case.
+**Before writing C++, load the `s4-coding` skill** (Skill tool; `.claude\skills\s4-coding\SKILL.md`). It has the coding rules.
 
 ## Always
 1. Run build, test and Python commands with the **PowerShell** tool. Use Bash only for `git`.
@@ -68,18 +69,9 @@ Check each point before you write code:
 - [ ] `jl` / `jg` = signed compare. `jb` / `ja` = unsigned. My C++ types match.
 
 ## Step 2: write the C++
-- A function with `this` is a **member of its class**. Find the class with `rtti.py` and in `main\src`.
-- A function without `this` that belongs to a class is a `static` member.
-- A helper that no class owns (copy, fill, search in memory) is a free function in namespace `util`, in `main\src\util\`,
-  next to the most similar one.
-- One class per `.hpp` and `.cpp`, named after the class. Every class is inside a namespace named after its folder.
-- No `using namespace` in headers. Include what you use. `build.cmd` finds new `.cpp` files by itself.
-- Comment each function with its original address, the calling convention and the `ret` size.
-- Rebuild the helpers it calls if they belong to the same subsystem. Otherwise call the original:
-  `((void (CC_THISCALL *)(void *, int32_t))0x00432AE0)(this, value);`
-  **First check the callee in the disassembly**: if it reads `ecx` before writing it, it is `CC_THISCALL` and you must pass
-  the object. A call that leaves the object out compiles, passes checkrets and reads garbage. Check the existing casts to
-  an address you rebuild, too (Grep the address).
+Load `s4-coding` first and follow it: class members, namespaces, names instead of offsets, and its section "Traps".
+Copy the style of a nearby rebuilt function. Rebuild the helpers the function calls if they belong to the same
+subsystem; otherwise call the original (see "Calling an original" in `s4-coding`).
 
 **Calling a rebuilt function.** First leave rebuilt callers calling the original address, run the `-Skip` comparison of
 step 4 (it only tests calls that go through the address), then replace those calls with direct C++ calls, build and test
@@ -104,27 +96,6 @@ The label has no commas. Get the 5 bytes like this (never type them from memory)
 ```powershell
 & $env:PYTHON -I -c "import pefile,sys; pe=pefile.PE(sys.argv[1],fast_load=True); print(', '.join('0x%02X'%b for b in pe.get_data(int(sys.argv[2],16)-pe.OPTIONAL_HEADER.ImageBase,5)))" "A:\gog-games\Settlers 4 Gold\Exe\S4_Main.exe" 0x42F540
 ```
-
-### Traps that have broken the game
-**Pointer or array?** Look at the listing.
-| Listing | The address holds | Write |
-|---|---|---|
-| `mov reg,[addr]` then `[reg+idx*4]` | a pointer | `GAME_VAR(T *, addr)[i]` |
-| `[idx*4+addr]` | the array itself | `reinterpret_cast<T *>(addr)[i]` |
-
-Both compile. The wrong one reads garbage, and the tests may still pass.
-
-**Typed pointer + number scales.** `typedPtr + 0x1E` moves `0x1E * sizeof(*typedPtr)` bytes. For a byte offset write
-`reinterpret_cast<uint8_t *>(typedPtr) + 0x1E`.
-
-**Names, not numbers.** Use `obj->type`, not `*(uint16_t *)(p + 0x0C)`. Read the class header first. A global object is
-reached with `Class::Instance()` or `Class::Current()`. A new named field needs
-`static_assert(offsetof(Class, field) == 0xNN, "field");`.
-
-**The return value matters.** If a caller reads `eax` after the call, your function must return it, not `void`.
-
-**Shared code.** Before merging similar functions into one helper, compare every argument of every copy. One copy
-often differs (a field at another offset, an extra check).
 
 ### Stop and report instead of guessing
 - An offset disagrees with the class header.
