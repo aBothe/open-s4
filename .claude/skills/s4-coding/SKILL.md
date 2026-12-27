@@ -71,6 +71,8 @@ No exceptions, including small helper structs in a `.cpp` file.
 - Object data is reached through code symbols: named members and methods. When the original reads or writes a field at a
   fixed offset (`mov eax, [ecx + 0x20]`), declare the field in the class, with its offset and size in a comment and
   `static_assert(offsetof(Class, field) == 0xNN)`. A getter or setter does the reading when it needs a call or a check.
+- Table constants (a global array's address, a stride) may stay named constants in the `.cpp`'s anonymous namespace, but
+  the object they index gets a type.
 - A field whose meaning is not known gets a neutral member named after its use (`job`, `walker`, `previousListId`), with
   a comment saying where the name comes from. Unknown layout is recorded in the class header's comment.
 - A type counts as soon as its header exists, even if it is still a guess. When a type is introduced or extended, convert
@@ -90,7 +92,8 @@ No exceptions, including small helper structs in a `.cpp` file.
 An expression like `GAME_VAR(int32_t, kEcoSectorCells + 4u * id) += 1` becomes a table class and an element struct:
 - First look for an existing type (grep the table address). Do not reuse the type of a different table or object.
 - The table class (`EcoSectorCells`, named after its content) holds `static constexpr uintptr_t kAddress` and the entry
-  count, and returns `static Elem &At(uint32_t id)`.
+  count, and returns `static Elem &At(uint32_t id)`. `At(id)` gives the same bytes as the original's
+  `base + id * sizeof(Elem)`; drop a cast only when the index type has the same bits.
 - The element struct (`EcoSector`) holds one dword or record, with accessors, named methods for the original's steps
   (`AddCell()`) and `static_assert(sizeof(...) == N)`.
 - A scalar next to the table that the same functions use (a search cursor) belongs in the table class. A loop over the
