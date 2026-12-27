@@ -21,10 +21,9 @@ $Stages = @(
 )
 
 $failed = ""
-$env:S4REBUILD_MAP = "1,1"
 if ($Skip) { $env:S4REBUILD_SKIP = $Skip }
 try {
-    & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "S4REBUILD_MAP: briefing OK sent" -TimeoutSec 5 | Select-String "wait for"
+    & "$PSScriptRoot\run.ps1" -KeepRunning -Map "Campaign\roman01.map" -WaitFor "starting the game" -TimeoutSec 5 | Select-String "wait for"
     Start-Sleep -Seconds 3
     $n = 0
     foreach ($s in $Stages) {
@@ -36,7 +35,7 @@ try {
 } finally {
     Stop-Game
     Restore-Config
-    Remove-Item Env:S4REBUILD_MAP, Env:S4REBUILD_SKIP -ErrorAction SilentlyContinue
+    Remove-Item Env:S4REBUILD_SKIP -ErrorAction SilentlyContinue
 }
 if ($Skip) { Select-String -Path $Log -Pattern "left out" | ForEach-Object { ($_.Line -split "=")[0] } }
 if (-not $failed -and (Count-LogLines "main loop left, normal exit") -eq 0) { $failed = "no normal exit of the main loop" }

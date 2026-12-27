@@ -30,6 +30,8 @@
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/lobby/CStateLobbyGameSettings.hpp"
 #include "BBSupportImports.h"
+#include "util/MessageBox.hpp"
+#include "util/SAppGlobals.hpp"
 #include "msvc6_crt.h"
 
 using engine::CEvn_Event;
@@ -109,28 +111,6 @@ bool CC_CDECL CStateBriefing::CopyGfx35To1()
     return true;
 }
 
-/* test switch (not part of the original): S4REBUILD_MAP=campaign,mission (1-based, e.g. 1,1 for Romans 1) starts
-   that campaign mission from the main menu. The first briefing built after the start sends its OK once, so the
-   single player menus and the clicks are skipped; the mission then starts as with the button. Unset: no effect. */
-static bool s_autoStartPending = false;
-
-bool S4R_AutoStartBriefingParam(int *param)
-{
-    char v[32];
-    if (!GetEnvironmentVariableA("S4REBUILD_MAP", v, sizeof v))
-        return false;
-    int campaign = 0, mission = 0, i = 0;
-    while (v[i] >= '0' && v[i] <= '9') campaign = campaign * 10 + (v[i++] - '0');
-    if (v[i++] != ',')
-        return false;
-    while (v[i] >= '0' && v[i] <= '9') mission = mission * 10 + (v[i++] - '0');
-    if (campaign < 1 || campaign > 4 || mission < 1)
-        return false;
-    *param = campaign | ((mission - 1) << 16);
-    s_autoStartPending = true;
-    return true;
-}
-
 /* 0x4C2420: the four briefing texts of a campaign mission */
 void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 {
@@ -193,13 +173,6 @@ bool CStateBriefing::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(gu
 
 bool CStateBriefing::Run()
 {
-    /* S4REBUILD_MAP: the OK is sent from the first Run, not from the constructor: events sent while the state
-       switch blocks the input (InputBlocked) are dropped, and the briefing would wait for a click */
-    if (s_autoStartPending) {
-        s_autoStartPending = false;
-        S4R_Log("S4REBUILD_MAP: briefing OK sent");
-        S4R_SendCommand(CMD_BRIEFING_OK);
-    }
     if (!(CStateBriefing::RenderInit() & 1)) {
         CStateBriefing::RenderInit() |= 1;
         CStateBriefing::LastRender() = timeGetTime();
@@ -239,16 +212,113 @@ void CStateBriefing::ShowPreview(bool show)
     engine::IGuiEngine::Current()->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
 }
 
+/* paths of the map argument */
+static const size_t kMapPathSize = MAX_PATH; /* S4R_FileTitle copies the map's path into 260 bytes */
+
+static char LowerCase(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; }
+
+/* with a drive or starting at a root (also \\server\share) */
+static bool IsAbsolutePath(const char *path) { return path[0] == '\\' || (path[0] != 0 && path[1] == ':'); }
+
+static bool IsExistingFile(const char *path)
+{
+    const DWORD attributes = GetFileAttributesA(path);
+    return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+/* The next argument of a command line, without its quotes; `cursor` moves behind it. An argument too long for `out`
+   comes back empty. False at the end of the line. */
+static bool NextArgument(const char *&cursor, char *out, size_t size)
+{
+    while (*cursor == ' ' || *cursor == '\t')
+        cursor++;
+    if (!*cursor)
+        return false;
+    bool   quoted = false, tooLong = false;
+    size_t length = 0;
+    for (; *cursor && (quoted || (*cursor != ' ' && *cursor != '\t')); cursor++) {
+        if (*cursor == '"')
+            quoted = !quoted;
+        else if (length + 1 < size)
+            out[length++] = *cursor;
+        else
+            tooLong = true;
+    }
+    out[tooLong ? 0 : length] = 0;
+    return true;
+}
+
+/* a file name ending in ".map" that is not an option of the game ("/name", "-name" or "name=value") */
+static bool IsMapArgument(const char *argument)
+{
+    const size_t length = strlen(argument);
+    if (length < 5 || argument[0] == '/' || argument[0] == '-')
+        return false;
+    const char *extension = argument + length - 4;
+    if (extension[0] != '.' || LowerCase(extension[1]) != 'm' || LowerCase(extension[2]) != 'a' || LowerCase(extension[3]) != 'p')
+        return false;
+    for (const char *c = argument; *c && *c != '\\' && *c != ':'; c++)
+        if (*c == '=')
+            return false;
+    return true;
+}
+
+/* The first map file named on the command line, with backslashes. False when there is none. */
+static bool FindMapArgument(char *out, size_t size)
+{
+    const char *cursor = GetCommandLineA();
+    if (!NextArgument(cursor, out, size)) /* the program */
+        return false;
+    while (NextArgument(cursor, out, size)) {
+        for (char *c = out; *c; c++)
+            if (*c == '/' && c != out)
+                *c = '\\';
+        if (IsMapArgument(out))
+            return true;
+    }
+    return false;
+}
+
+/* The path StartMapFile takes: an absolute path inside the game folder (the current folder) becomes relative to it, so
+   that the game settings hold the same name as after a start through the menus; one outside stays absolute; a relative
+   path is relative to the game's Map folder. False when the result does not fit. */
+static bool ResolveMapPath(const char *argument, char (&path)[kMapPathSize])
+{
+    const char *prefix = "";
+    if (!IsAbsolutePath(argument)) {
+        prefix = "Map\\";
+    } else {
+        char        folder[kMapPathSize];
+        const DWORD length = GetCurrentDirectoryA(sizeof folder - 1, folder);
+        if (length != 0 && length < sizeof folder - 1) {
+            DWORD end = length;
+            if (folder[end - 1] != '\\')
+                folder[end++] = '\\';
+            DWORD i = 0;
+            while (i < end && LowerCase(argument[i]) == LowerCase(folder[i]))
+                i++;
+            if (i == end)
+                argument += end;
+        }
+    }
+    if (strlen(prefix) + strlen(argument) >= sizeof path)
+        return false;
+    crt_snprintf(path, sizeof path, "%s%s", prefix, argument);
+    return true;
+}
+
 /* "OK": load the campaign map into new game settings and start the game */
 /* the start of a map file: LoadMap, the network game and the game state. The campaign and mission numbers go
-   into the settings (0, 0 for a map that is not a campaign mission); `path` is the map's file name */
-static void StartMapFile(const char *path, int campaign, int mission, bool testMap = false)
+   into the settings (0, 0 for a map that is not a campaign mission); `path` is the map's file name, relative to the game
+   folder. An absolute path (only from the command line) is taken as it is: the file system does not find one.
+   Returns false when the game was not started. */
+static bool StartMapFile(const char *path, int campaign, int mission, bool fromCommandLine = false)
 {
     resources::CGfxManager::Current()->DisableGfxFile(1);
     if (!CStateBriefing::CopyGfx35To1()) {
         CGameStateHandler::PushState(&::game::states::menus::CStateMessageBox::Create, 0x95E);
         ::game::CGameStateHandler::StateListChanged() = 1;
-        return;
+        return false;
     }
     resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
     void *mem      = game_new(0x4C4);
@@ -257,25 +327,34 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
-    if (::io::CFileSystem::Current()->FindFile(&file, path, 0x300004)) {
+    bool found;
+    if (fromCommandLine && IsAbsolutePath(path)) {
+        file.Assign(path);
+        found = IsExistingFile(path);
+    } else {
+        found = ::io::CFileSystem::Current()->FindFile(&file, path, 0x300004);
+    }
+    if (found) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
         loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, ::game::CGameSettings::ChosenAILevel(), -1, 0, 0);
     }
     if (!loaded) {
-        ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
+        /* a start from the command line has no briefing to show the error on: the caller reports it */
+        if (!fromCommandLine)
+            ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
         /* misleading message of the original kept: also when the map was found but not loaded */
         BBSupportTracePrintF(3, "Campaign map '%s' not found!", path);
         engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         DeleteGameSettings();
         file.Free();
-        return;
+        return false;
     }
 
     char *gs = reinterpret_cast<char *>(::game::CGameSettings::Current());
-    /* test switch (S4REBUILD_MAP with a map file): an editor map without the campaign or release flags is started anyway */
-    if (testMap && (!gs[0x361] || gs[0x360] == 1))
-        S4R_Log("S4REBUILD_MAP: the campaign and release flags of %s are not set, started anyway", path);
+    /* not part of the original: a map named on the command line needs no campaign or release flag (editor maps) */
+    if (fromCommandLine && (!gs[0x361] || gs[0x360] == 1))
+        S4R_Log("map argument: the campaign and release flags of %s are not set, started anyway", path);
     else if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
@@ -283,7 +362,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
         engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         DeleteGameSettings();
         file.Free();
-        return;
+        return false;
     }
 
     engine::IGuiEngine::Current()->EnableEventInput(false);
@@ -300,9 +379,9 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
 
     ::game::CGameSettings::Current()->m_campaign = campaign;
     ::game::CGameSettings::Current()->m_mission = mission;
-    /* the game kind of the save: 3 for a campaign mission; a map started by the test switch is a free map (kind 1,
+    /* the game kind of the save: 3 for a campaign mission; a map named on the command line is a free map (kind 1,
        the "Free Maps" list; the original's free map start sets 1 at 0x4EDC49), so its quick save lists there */
-    ::game::CGameSettings::Current()->m_gameMode = testMap ? 1 : 3;
+    ::game::CGameSettings::Current()->m_gameMode = fromCommandLine ? 1 : 3;
     for (int i = 0; i < ::game::CGameSettings::Current()->m_playerCount; i++)
         ::game::CGameSettings::Current()->m_1a0[i] = 0;
     S4R_CNetGame_Start(::game::net::CNetGame::Current(), 1, 1, ::game::CGameSettings::Current()->m_playerCount, NULL);
@@ -310,6 +389,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     ::game::CGameStateHandler::StateListChanged() = 1;
     file.Free();
+    return true;
 }
 
 static void StartCampaignMission(int campaign, int mission)
@@ -319,52 +399,24 @@ static void StartCampaignMission(int campaign, int mission)
     StartMapFile(path, campaign, mission);
 }
 
-/* test switch (not part of the original): S4REBUILD_MAP=<map> starts that map at once, without the menus. <map> is a
-   file name in Map\Campaign (AO_maya1, or AO_maya1.map) or a path with a backslash. Returns false when the variable
-   is not set or holds "campaign,mission" (S4R_AutoStartBriefingParam). */
-bool S4R_StartMapFromEnv()
+/* Not part of the original: "S4Rebuild.exe <map file>" (the launcher passes its arguments on to the game, so this is also
+   what opening a .map file associated with it does) starts that map at once, without the menus. Returns false when no
+   map file is named or it cannot be started; the startup then goes on as usual. */
+bool S4R_StartMapFromCommandLine()
 {
-    char v[256];
-    if (!GetEnvironmentVariableA("S4REBUILD_MAP", v, sizeof v) || v[0] == 0 || (v[0] >= '0' && v[0] <= '9'))
+    char argument[2 * kMapPathSize]; /* an absolute path inside the game folder gets shorter */
+    if (!FindMapArgument(argument, sizeof argument))
         return false;
-    /* a full path (with a drive) is not found by the file system, which reads names relative to the game folder:
-       a path inside the current folder becomes relative to it (the game runs from the game folder) */
-    if (v[1] == ':') {
-        char cwd[300];
-        DWORD len = GetCurrentDirectoryA(sizeof cwd - 2, cwd);
-        if (len == 0 || len >= sizeof cwd - 2) return false;
-        if (cwd[len - 1] != '\\') cwd[len++] = '\\';
-        cwd[len] = 0;
-        bool inside = true;
-        for (DWORD i = 0; inside && i < len; i++) {
-            char a = v[i], b = cwd[i];
-            if (a >= 'a' && a <= 'z') a -= 32;
-            if (b >= 'a' && b <= 'z') b -= 32;
-            if (a == '/') a = '\\';
-            if (b == '/') b = '\\';
-            if (a != b) inside = false;
-        }
-        if (!inside) {
-            S4R_Log("S4REBUILD_MAP: %s is not inside the game folder, not started", v);
-            return false;
-        }
-        char rel[300];
-        crt_snprintf(rel, sizeof rel, "%s", v + len);
-        crt_snprintf(v, sizeof v, "%s", rel);
+    char path[kMapPathSize];
+    if (ResolveMapPath(argument, path)) {
+        S4R_Log("map argument: starting the map %s", path);
+        if (StartMapFile(path, 0, 0, true))
+            return true;
     }
-    bool hasSep = false, hasExt = false;
-    int  n = 0;
-    while (v[n]) {
-        if (v[n] == '\\') hasSep = true;
-        n++;
-    }
-    if (n >= 4 && v[n - 4] == '.' && v[n - 3] == 'm' && v[n - 2] == 'a' && v[n - 1] == 'p')
-        hasExt = true;
-    char path[300];
-    crt_snprintf(path, sizeof path, hasSep ? "%s%s" : "Map\\Campaign\\%s%s", v, hasExt ? "" : ".map");
-    S4R_Log("S4REBUILD_MAP: starting the map %s", path);
-    StartMapFile(path, 0, 0, true);
-    return true;
+    char message[sizeof argument + 40];
+    crt_snprintf(message, sizeof message, "Could not start the map\n%s", argument);
+    util::ShowMessage(util::SAppGlobals::MainWindow(), message, "S4Rebuild", MB_ICONWARNING);
+    return false;
 }
 
 bool CStateBriefing::HandleEvent(const CEvn_Event *ev)

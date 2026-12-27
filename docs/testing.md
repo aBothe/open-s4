@@ -14,7 +14,6 @@ These are for testing. None is part of the original game.
 | `S4REBUILD_TRAP=0` | Leaves out the trampolines that log assumed-unused hooks (see below). |
 | `S4REBUILD_TRACESEED=N` | Logs the random seed, the random counter and checksums of two map layers, of the statistics object and of the player colours every N game ticks. |
 | `S4REBUILD_TICKMS=N` | Milliseconds per game tick (the original uses 71 ms at normal speed). |
-| `S4REBUILD_MAP=...` | Starts a map without the menus (see below). |
 | `S4REBUILD_LOAD=<name>` | Loads the save `Save\<name>.exe` at startup, without the menus (`loadsave.ps1 -Save <name>`). The save is read in place, so it is not copied, changed or removed. |
 | `S4REBUILD_COUNT=1` | Counts the calls of every hook; the log gets a `hits <n> <name>` line for each hook that was called. |
 | `S4REBUILD_CALLERS=1` | Logs the callers of two original routines (debugging; `dllmain.cpp`). |
@@ -27,17 +26,17 @@ These are for testing. None is part of the original game.
 
 **Determinism check.** The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same `S4REBUILD_TRACESEED` lines. This is how `CLogic.cpp` and `CStateGame_Input.cpp` were checked, with the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 
-**`S4REBUILD_MAP`** starts a map at once (`tools\test\seedrun.ps1 -Fast`). It takes three forms:
-- `campaign,mission` (1-based, e.g. `1,1` for Romans 1) puts the Three Races briefing in place of the main menu, and its OK is sent from the briefing's first frame;
-- a map file name (`AO_maya1`, looked up in `Map\Campaign`) loads that map directly (`StartMapFile`, the same code as the briefing's OK);
-- a path to a `.map` file. A drive path (`A:\...`) must lie inside the game folder; any other path is taken relative to the game folder.
+**A map file on the command line** starts that map at once, without the menus: `S4Rebuild.exe <map file>` (also what opening a `.map` file associated with `S4Rebuild.exe` does), in the scripts `run.ps1 -Map <map file>` and `seedrun.ps1 -Map <map file>`.
+- The path is absolute (inside or outside the game folder) or relative to the game's `Map` folder (`Campaign\roman01.map`, `User\1-dark-test.map`). The `.map` extension is required, and the path used must be shorter than 260 characters.
+- The map starts as a free map, not as a campaign mission: winning it does not advance a campaign, and a quick save is listed under "Free Maps". An editor map without the campaign or release flags starts too.
+- A map that cannot be started is reported in a message box, and the game goes on to the main menu.
 
-Checked: Romans 1 fast start identical with the menu start (6 of 6 trace lines); `AO_maya1` fast start identical with the add-on's click route (Add On, Mayakampagne, 1. Mayamission, OK; 6 of 6 trace lines), and the same map on screen. Vikings 1 and Mayans 1 start their maps. The menu states are not created in the fast paths, so use the menu start for final checks.
+The menu states are not created on this route, so use the menu start (`menu.ps1`, `seedrun.ps1 -Menu`) for final checks.
 
 Speed: with `S4REBUILD_TICKMS=10`, a test mission runs about 58 ticks per second instead of about 14; the first 63 trace lines of the hunt map are identical to the default run. With 2 ms the speed is about the same (119 lines in 20 s), so the limit is the work per tick, not the timer.
 
 **Test maps** (copy to `Map\User` first):
-- `tools\test\maps\0-hunt-test.map`: a hunter's hut and forest; animals appear after about 20 s, a hunt by about 75 s. Start with `S4REBUILD_MAP=Map\User\0-hunt-test.map`.
+- `tools\test\maps\0-hunt-test.map`: a hunter's hut and forest; animals appear after about 20 s, a hunt by about 75 s. Start with `run.ps1 -KeepRunning -Map "User\0-hunt-test.map"`.
 - `tools\test\maps\3-trade-pile-test.map`: the trade test map.
 
 **Test saves** are in `tools\test\savegames\`. A save written by a build before a save-format fix can fail to load and has to be saved again.

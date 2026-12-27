@@ -117,16 +117,16 @@ function calling a nested original that could be rewritten.
 
 - **Lua** is the upstream library in `dependencies\lua-3.2.1`, not the exe's copy. Never name a `lua::` entry hook in
   `S4REBUILD_SKIP`: original callers would then run the exe's library with another heap on the same state. After script
-  or Lua changes, load tutorial 12 (`S4REBUILD_MAP`) with `S4REBUILD_LUACHECK=1` and expect `errors caught 4 of 4`,
+  or Lua changes, load tutorial 12 (`run.ps1 -Map "Tutorial\Tutorial12.map"`) with `S4REBUILD_LUACHECK=1` and expect `errors caught 4 of 4`,
   `ok 1782 bad 0` and `functions ok 170 bad 0`.
 Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
 config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:
-- `run.ps1 [-Original] [-KeepRunning] [-Shot n]` - check that the game is not running, back up `Config\*.cfg`,
+- `run.ps1 [-Original] [-KeepRunning] [-Shot n] [-Map file]` - check that the game is not running, back up `Config\*.cfg`,
   copy the built DLL and launcher next to the game, start it and wait for the main menu.
 - `menu.ps1 -Mission romans1|vikings1|mayans1 [-Original]` - from the main menu into that mission.
 - `mission.ps1 -Mission m [-Original] [-Shots 4] [-Name n]` - a whole run with screenshots `n-<sec>.png`
   seconds after the game start; closes the game and restores the config even when something fails.
-- `seedrun.ps1 -Mission m -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared. `-Skip` and `S4REBUILD_SKIP` match the FULL kHooks name, the whole text in quotes in src\dllmain.cpp, e.g. `"CTiling::BuildBlocks (0x5202F0; cdecl; no arguments)"`; a short name matches nothing and the run is then the rebuilt code against itself. Check the log line "N left out by S4REBUILD_SKIP=..." with N = the hooks you named. A skip removes the address hook only: a routine that other rebuilt code calls directly still runs rebuilt. The map is started with `S4REBUILD_MAP` (no menu clicks); `-Menu` clicks through the main menu instead. The two routes gave identical traces (romans1 6/6, vikings1 6/6, mayans1 6/6).
+- `seedrun.ps1 -Map file -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared. `-Skip` and `S4REBUILD_SKIP` match the FULL kHooks name, the whole text in quotes in src\dllmain.cpp, e.g. `"CTiling::BuildBlocks (0x5202F0; cdecl; no arguments)"`; a short name matches nothing and the run is then the rebuilt code against itself. Check the log line "N left out by S4REBUILD_SKIP=..." with N = the hooks you named. A skip removes the address hook only: a routine that other rebuilt code calls directly still runs rebuilt. The map is named on the launcher's command line (no menu clicks), as an absolute path or relative to the game's `Map` folder (default `Campaign\roman01.map`; `docs/testing.md`); `-Menu romans1` clicks through the main menu instead.
 - `savetest.ps1 -Name n [-Original]` - a mission, ctrl+S after 3 s, the quick save copied to `build\test\n.exe` and removed from `Save\` again (stops if a `QuickSave.exe` exists: that would be the user's). To load a save in the
   original: main menu "Spiel laden" 630,394, then single player saves 555,190, the first entry 360,120, OK 700,548.
 - `loadtest.ps1 [-Save saveR] [-Original] [-FixedWaits]` - copies `build\test\<Save>.exe` (from savetest) into `Save\`
@@ -151,12 +151,12 @@ Safety and the user's files:
 
 Batch rule (every three additions):
 - Test after every 3 new rebuilt functions, not after each one. The reduced set, in this order: `savetest.ps1 -Name n`,
-  `loadtest.ps1 -Save n -Name m` (alone, nothing else running), `seedrun.ps1 -Mission romans1`,
-  `seedrun.ps1 -Mission dark-test`, `random-map.ps1`, with `$env:S4REBUILD_COUNT='1'`.
+  `loadtest.ps1 -Save n -Name m` (alone, nothing else running), `seedrun.ps1` (romans1),
+  `seedrun.ps1 -Map "User\1-dark-test.map"`, `random-map.ps1`, with `$env:S4REBUILD_COUNT='1'`.
 - Pass: no `C0000005` in `Exe\S4Rebuild.log` and a normal exit of each step. Known noise: "TIMEOUT waiting for
   'starting the game'". Missing files are asked for with `io::CanOpenFile` before the open and only log "file could not be
   loaded"; a `CRASH exception 0xE06D7363` is a throw to look at (the game also throws C++ exceptions of its own).
-- Use `dark-test` for residence buildings (load `1-dark-test.map` through the env var).
+- Use `dark-test` for residence buildings (`-Map "User\1-dark-test.map"`).
 
 Keep runs short:
 - In a mission, take screenshots or traces a few seconds (about 3-5 s) after "starting the game", not 20 s or
@@ -204,7 +204,7 @@ Differences introduced by the rebuild itself go in `docs/rebuild-differences.md`
   quit confirmation 0x564390. Button coordinates (menus 800x600): Single Player 630,254; Three Races 440,170;
   Romans 1 297,164; Vikings 1 507,124; Mayans 1 257,404; OK 700,548; in game (1280x1024) Extras 20,62. Clicks should not wait a fixed time: `click.ps1 -WaitFor "<log text of the next screen>"` waits for that line (then 300 ms), e.g. "single player state created", "three races campaign state created", "briefing state created", "starting the game"; `tools\test\menu.ps1` does the whole path into a mission in about 5 s.
 - CStateGame::HandleEvent: unhandled events return false (0x4C9EFB); many key cases end at 0x4C92A8 (Tab check, else unhandled). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI controller at this+0xB0. The trace ring is at *0x65D588 (0x41EDD0 returns the next 0x18-byte entry, NULL when off). In-game input tests: `tools\test\input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2;rdrag:..."` works (unlike clicks on the Extras icon).
-- Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (`tools\test\seedrun.ps1 -Mission m -Skip ...` runs and compares both). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
+- Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (`tools\test\seedrun.ps1 -Map file -Skip ...` runs and compares both). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
 - Render (`CGameStateHandler_Render.cpp`): render configuration at 0x7B9398 (`SGfxRenderConfiguration`, 0x28 bytes, by value to GfxEngine), resolution table 0x665B40; GfxEngine traces "Requested render configuration" for each InitEngine / RebuildRenderEnvironment, so compare `Log\TraceNNN.txt` of a rebuilt and an original run. GfxEngine map callbacks are `__fastcall` (`CC_FASTCALL`).
 - Sound (`CSoundManager.cpp`): CSoundManager at `g_pMusic` (0x4F3380-0x4F4E50), ISoundEngine of SoundEngine.dll at `g_pSoundEngine`; GUI sounds 0x5723D0; Update 0x4F4C60 per tick. Audio cannot be heard in tests: check the engine handles with a temporary `S4R_Log` instead.
 - Graphics files (`CGfxManager.cpp`): CGfxManager at `g_pGfxManager` (0x583AA0-0x587EA0); its trace lines "GfxManager.cpp: Enabling / Disabling GfxFile n" in `Log\TraceNNN.txt` give the load order to compare with an original run.

@@ -86,7 +86,7 @@ You need **The Settlers IV Gold, version 2.50.1516** (for example the GOG releas
 
 1. Download `S4Rebuild.exe` and `S4Rebuild.dll` from the [nightly release](https://github.com/aBothe/open-s4/releases/tag/nightly).
 2. Copy both into the game's `Exe` folder, next to `S4_Main.exe`.
-3. Start `S4Rebuild.exe`. Make a shortcut to it if you like.
+3. Start `S4Rebuild.exe`. Make a shortcut to it if you like. To start a map directly, open a `.map` file with it (in Explorer: "Open with", then pick `S4Rebuild.exe` in the `Exe` folder).
 
 Keep all the other files of the game, including `ddraw.dll`.
 

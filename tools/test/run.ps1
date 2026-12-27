@@ -4,11 +4,14 @@
 #   -KeepRunning   leave the game running for further scripts; call Stop-Game and Restore-Config
 #                  (common.ps1) or mission.ps1 / seedrun.ps1 afterwards
 #   -Shot name     screenshot into build\test
+#   -Map file      start this map without the menus: an absolute path, or one relative to the game's Map folder
+#                  ("Campaign\roman01.map"); wait for "starting the game". The original code ignores it.
 # Backs up Config\*.cfg first (build\test\cfgbak_HHmmss); restores it when it closes the game itself.
 param(
     [string]$WaitFor = "main menu state created",
     [int]$TimeoutSec = 10,   # menu path (main menu); the direct env-var loads pass -TimeoutSec 5
     [string]$Shot = "",
+    [string]$Map = "",
     [switch]$Original,
     [switch]$KeepRunning
 )
@@ -23,7 +26,9 @@ if (Test-Path $Log) { Remove-Item $Log }
 if ($Original) { $env:S4REBUILD = "0" } else { Remove-Item Env:S4REBUILD -ErrorAction SilentlyContinue }
 
 $env:S4REBUILD_QUIET = "1"   # fatal errors go to the log only (no message box to confirm)
-Start-Process "$Exe\S4Rebuild.exe" -WorkingDirectory $Exe
+$launch = @{ FilePath = "$Exe\S4Rebuild.exe"; WorkingDirectory = $Exe }
+if ($Map) { $launch.ArgumentList = "`"$Map`"" }
+Start-Process @launch
 New-Item -ItemType Directory -Force "$Repo\build\test" | Out-Null; Set-Content -Path "$Repo\build\test\session.txt" -Value (Get-Date)
 $start = Get-Date
 $found = $false

@@ -1,8 +1,11 @@
 # Shared by the test scripts (dot-source it: . "$PSScriptRoot\common.ps1").
-# Paths come from this file's location: tools\test -> repository -> Exe\decomp\rebuild in the game folder.
+# Paths come from this file's location: tools\test -> repository; the game folder is the nearest folder above it with
+# Exe\S4_Main.exe (the repository is Exe\decomp\rebuild in it, a git worktree may lie deeper).
 # All output (screenshots, config backups, copied logs) goes to build\test, which git ignores.
 $Repo   = (Resolve-Path "$PSScriptRoot\..\..").Path
-$Game   = (Resolve-Path "$Repo\..\..\..").Path
+$Game   = $Repo
+while ($Game -and -not (Test-Path "$Game\Exe\S4_Main.exe")) { $Game = Split-Path $Game -Parent }
+if (-not $Game) { throw "no game folder (Exe\S4_Main.exe) above $Repo" }
 $Exe    = "$Game\Exe"
 $Log    = "$Exe\S4Rebuild.log"
 $OutDir = "$Repo\build\test"

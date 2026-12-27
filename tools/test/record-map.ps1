@@ -1,8 +1,9 @@
 # Starts a map and records the mouse buttons and keys pressed while the game window is in front, until the game is
 # closed. Writes build\test\<Name>.txt (ms since "starting the game", event, x, y) and a screenshot <Name>-<n>.png
 # about 0.8 s after each button release. The mouse wheel is not recorded. Restores the config afterwards.
-#   record-map.ps1 -Map "Map\User\2-building-test.map" -Name priest
-param([string]$Map = "Map\User\2-building-test.map", [string]$Name = "record")
+#   record-map.ps1 -Map "User\2-building-test.map" -Name priest
+# -Map is an absolute path, or one relative to the game's Map folder.
+param([string]$Map = "User\2-building-test.map", [string]$Name = "record")
 $ErrorActionPreference = "Stop"
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
@@ -22,9 +23,8 @@ public static class Recorder {
 "@
 }
 
-$env:S4REBUILD_MAP = $Map
 try {
-    & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "starting the game" -TimeoutSec 5
+    & "$PSScriptRoot\run.ps1" -KeepRunning -Map $Map -WaitFor "starting the game" -TimeoutSec 5
     $gamePid = (Get-Process S4_Main -ErrorAction SilentlyContinue).Id
     $file = Join-Path $OutDir "$Name.txt"
     Set-Content $file "# map $Map" -Encoding ascii
@@ -60,6 +60,5 @@ try {
     for ($i = 0; $i -lt $shots.Count; $i++) { $shots[$i].Save((Join-Path $OutDir "$Name-$($i + 1).png")) }
     Write-Output "recorded $((Get-Content $file).Count - 1) events, $($shots.Count) screenshots: $file"
 } finally {
-    Remove-Item Env:S4REBUILD_MAP -ErrorAction SilentlyContinue
     if (-not (Test-GameRunning)) { Restore-Config }
 }
